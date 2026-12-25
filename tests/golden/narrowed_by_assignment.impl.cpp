@@ -96,7 +96,7 @@ void snk_h_top()
     Node* node_1 = py::init_rooted(node_obj.make(), 1, nullptr);
             SNK_KEEP(node_1); SNK_CHECK_GC(40);
     Int h_1 = narrowed_by_assignment::h(node_1);  SNK_DROP(node_1); SNK_CHECK(40);
-    py::print(f_1, snk_u, snk_u_1, h_1);  SNK_KEEP(f_1, snk_u, snk_u_1); SNK_CHECK_GC(40);
+    py::print(f_1, snk_u, snk_u_1, h_1);  SNK_CHECK_GC(40);
 }
 
 // The module's initialisation (narrowed_by_assignment.py's top): it runs once, at the first import

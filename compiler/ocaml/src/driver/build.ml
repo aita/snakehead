@@ -159,6 +159,7 @@ let interface_cstdint (i : Cppgen.Cpp.file) text =
    checked and analysed already (read back from its JSON, Hirjson.Read). *)
 let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(header_hosts = false) ?(split_members = true) file : generated =
   let p = match program with Some p -> p | None -> Semantic.Front.load_program ~project file in
+  Semantic.Loading.refuse_compiled p;
   check_cycle_reads ();
   ignore (Opt.run p);
   if not modules then check_no_module_hosts project p else if not header_hosts || project.runner <> None || project.main <> None then check_header_hosts_in_modules p;
@@ -214,8 +215,8 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
            ~cycles:(List.map (fun (u, ms) -> (u, ms, closure u)) cycles)
            (List.map (fun ((m : Hir.module_), out, imports) -> (m, out, imports, closure m.mod_name)) lowered))) !Tree_dump.path;
   (* What an interface unit's declarations read: every name from another module is written fully
-     qualified (Cnames.qualify, "::snk::m::"), so an import whose namespace the interface's text
-     does not name is one only its bodies use. Leaving it to the implementation unit is safe by
+     qualified (Cnames.qualify, "::snk::m::"; a package's own shorter, Cppgen.Spelling), so an
+     import whose namespace the interface's text does not name is one only its bodies use. Leaving it to the implementation unit is safe by
      construction and breaks the serial chain of interface BMIs (COMPILER.md "Build speed"). The
      module is still initialised in the same order: the generated code calls each imported
      module's snk_h_init itself; C++ import declarations only carry names. *)
@@ -223,13 +224,10 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
     match List.assoc_opt n cycles with
     | Some ms -> List.map (fun (m : Hir.module_) -> Hir.namespace_of m.mod_name) ms
     | None -> [ Hir.namespace_of n ] in
-  let uses_namespace text ns =
-    try ignore (Str.search_forward (Str.regexp_string ("::" ^ ns ^ "::")) text 0); true
-    with Not_found -> false in
   let interface_imports ~unit ~text imports =
     List.filter (fun n ->
         (not (List.mem n names)) || n = unit
-        || List.exists (uses_namespace text) (unit_namespaces n)) imports in
+        || List.exists (Cppgen.Spelling.mentions ~within:(unit_namespaces unit) text) (unit_namespaces n)) imports in
   let interface_imports_of : (string, string list) Hashtbl.t = Hashtbl.create 64 in
   let record_interface_imports unit imports =
     Hashtbl.replace interface_imports_of unit (List.filter (fun n -> List.mem n names) imports) in

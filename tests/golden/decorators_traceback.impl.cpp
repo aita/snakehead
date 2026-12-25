@@ -30,7 +30,7 @@ Int checked_closure_0::operator()(Int x)
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("negative"))), 10);
     }
     // L11: return f(x)
-    Int result_1 = f(x);  SNK_KEEP(result_1, x); SNK_DROP(x); SNK_CHECK_GC(11);
+    Int result_1 = f(x);  SNK_KEEP(result_1); SNK_DROP(x); SNK_CHECK_GC(11);
     return result_1;
 }
 
@@ -129,13 +129,13 @@ void show(fn<Int(Int)> f, Int x)
 
     SNK_TRY {
         // L41: print(f(x))
-        Int result_1 = f(x);  SNK_KEEP(result_1, x); SNK_CHECK_GC(41);
-        py::print(result_1);  SNK_KEEP(result_1); SNK_CHECK_GC(41);
+        Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(41);
+        py::print(result_1);  SNK_CHECK_GC(41);
     } SNK_EXCEPT_OF(Exception, (ValueError, KeyError), e) {
         // L43: print(type(e).__name__, e)
         str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
-        py::print(snk_u, tmp_1);  SNK_KEEP(snk_u, tmp_1); SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(43);
+        py::print(snk_u, tmp_1);  SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(43);
     } SNK_END_TRY
 }
 

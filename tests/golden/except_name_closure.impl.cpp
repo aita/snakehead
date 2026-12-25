@@ -29,8 +29,7 @@ str g_closure_0::operator()()
     // L11: return repr(e)
     KeyError* tmp_1 = py::free_var(e->value, snk_h_clause_e->value, "e");
             SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
-    str tmp_2 = py::exception_repr(tmp_1);
-            SNK_KEEP(tmp_2, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(11);
+    str tmp_2 = py::exception_repr(tmp_1);  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(11);
     return tmp_2;
 }
 
@@ -53,7 +52,7 @@ fn<str()> ret_closure()
             fn<str()> g = g_closure_0{e, clause_e};  SNK_KEEP(g);
             // L12: print(g())
             str result_1 = g();  SNK_KEEP(result_1); SNK_CHECK_GC(12);
-            py::print(result_1);  SNK_KEEP(result_1); SNK_DROP(result_1); SNK_CHECK_GC(12);
+            py::print(result_1);  SNK_DROP(result_1); SNK_CHECK_GC(12);
             result = g;  SNK_KEEP(result);
             returning = true;
         } SNK_FINALLY {
@@ -69,11 +68,10 @@ str lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 23, str);  SNK_ROOTS((ValueError*) tmp_1, (str) tmp_2);
 
-    // L23: str(e))
+    // L23: str(e)
     ValueError* tmp_1 = py::free_var(e->value, snk_h_clause_e->value, "e");
             SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
-    str tmp_2 = py::exception_str(tmp_1);
-            SNK_KEEP(tmp_2, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(23);
+    str tmp_2 = py::exception_str(tmp_1);  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(23);
     return tmp_2;
 }
 
@@ -128,8 +126,7 @@ str g_closure_2::operator()()
     // L39: return str(e) + s
     ValueError* tmp_1 = py::free_var(e->value, snk_h_clause_e->value, "e");
             SNK_KEEP(tmp_1); SNK_CHECK_GC(39);
-    str tmp_2 = py::exception_str(tmp_1);
-            SNK_KEEP(tmp_2, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(39);
+    str tmp_2 = py::exception_str(tmp_1);  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(39);
     return tmp_2 + s;
 }
 
@@ -179,7 +176,7 @@ void snk_h_top()
     } SNK_EXCEPT(NameError, ex) {
         // L48: print("NE", ex)
         str tmp_1 = py::exception_str(ex);  SNK_KEEP(tmp_1); SNK_CHECK_GC(48);
-        py::print("NE", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(48);
+        py::print("NE", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(48);
     } SNK_END_TRY
     // L49: print(lam())
     list<str> lam_1 = except_name_closure::lam();  SNK_CHECK(49);

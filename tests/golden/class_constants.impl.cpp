@@ -98,12 +98,12 @@ str Shape::describe()
     str get0_area_unit_1 = snk_h_get0_area_unit();  SNK_KEEP(get0_area_unit_1);
     Color get0_default_color_1 = snk_h_get0_default_color();  SNK_KEEP(get0_default_color_1);
     str tmp_2 = str(enum_name_(get0_default_color_1));
-            SNK_KEEP(tmp_2, get0_default_color_1); SNK_DROP(get0_default_color_1); SNK_GC();
+            SNK_KEEP(tmp_2); SNK_DROP(get0_default_color_1); SNK_GC();
     Optional<str> get0_note_1 = snk_h_get0_note();  SNK_KEEP(get0_note_1);
     str value_1 = py::format(item_1, " ", tmp_1, " ", get0_area_unit_1, " ", tmp_2, " ",
             class_constants::union_text_(get0_note_1));
-            SNK_KEEP(value_1, item_1, tmp_1, get0_area_unit_1, tmp_2);
-            SNK_DROP(item_1, get0_area_unit_1, get0_note_1, tmp_2); SNK_CHECK_GC(45);
+            SNK_KEEP(value_1); SNK_DROP(item_1, get0_area_unit_1, get0_note_1, tmp_2);
+            SNK_CHECK_GC(45);
     return value_1;
 }
 
@@ -230,7 +230,7 @@ SNK_SMALL list<Int> noisy(str what)
 {
     SNK_DEF("noisy", 15, list<Int>);  SNK_ROOTS(what);
 
-    py::print("evaluated", what);  SNK_KEEP(what); SNK_CHECK_GC(16);
+    py::print("evaluated", what);  SNK_CHECK_GC(16);
     return list<Int>{py::len(what)};
 }
 
@@ -239,7 +239,7 @@ SNK_SMALL Shape* make(Int n)
 {
     SNK_DEF("make", 112, Shape*);  SNK_ROOTS(n);
 
-    py::print("make", n);  SNK_KEEP(n); SNK_CHECK_GC(113);
+    py::print("make", n);  SNK_CHECK_GC(113);
     // L114: return Right() if n else Plain()
     Shape* value_1;
     if (n != 0) {
@@ -293,7 +293,7 @@ void main()
         list<str> get0_names_1 = s->snk_h_get0_names();
         Int get0_sides_1 = s->snk_h_get0_sides();
         py::print(describe_1, snk_u, snk_u_1, info_1, get0_names_1, get0_sides_1);
-                SNK_KEEP(describe_1, snk_u, snk_u_1); SNK_DROP(describe_1); SNK_CHECK(122);
+                SNK_DROP(describe_1); SNK_CHECK(122);
     }
             SNK_DROP(shapes);
     // L123: print(Triangle.sides, Right.names, Right.sides, Right.area_unit, Triangle().note,
@@ -301,7 +301,7 @@ void main()
     Triangle* triangle_2 = py::init(triangle_obj.make());  SNK_KEEP(triangle_2); SNK_CHECK_GC(123);
     str snk_u_2 = triangle_2->snk_h_get1_note();  SNK_KEEP(snk_u_2); SNK_DROP(triangle_2);
     py::print(Triangle::sides, class_constants::snk_h_class_RightZd_names, Triangle::sides, "mm2",
-            snk_u_2, Shape::static_());  SNK_KEEP(snk_u_2); SNK_DROP(snk_u_2); SNK_CHECK_GC(123);
+            snk_u_2, Shape::static_());  SNK_DROP(snk_u_2); SNK_CHECK_GC(123);
     class_constants::snk_h_class_ShapeZd_names.append("more");
     // L125: print(Plain.names, len(Plain().names), Triangle.names)
     Plain* plain_2 = py::init(plain_obj.make());  SNK_KEEP(plain_2); SNK_CHECK_GC(125);
@@ -322,7 +322,7 @@ void main()
     Int get0_sides_2 = make_2->snk_h_get0_sides();  SNK_KEEP(get0_sides_2);
     Shape* make_3 = class_constants::make(1);  SNK_KEEP(make_3); SNK_CHECK(128);
     py::print(get0_names_3, get0_sides_2, make_3->snk_h_get0_SCALE());
-            SNK_KEEP(get0_names_3, get0_sides_2); SNK_DROP(make_3, get0_names_3); SNK_CHECK_GC(128);
+            SNK_DROP(make_3, get0_names_3); SNK_CHECK_GC(128);
     Item* i = py::init_rooted(item_obj.make(), "a", 1);  SNK_KEEP(i); SNK_GC();
     // L130: print(i, i.ok(), Item("c", 2).ok(), Item.rate, i.names, Item.KINDS)
     bool print_arg1 = i->ok();  SNK_CHECK(130);
@@ -337,13 +337,12 @@ void main()
     for (std::int64_t k = 0; k < 5; ) {  SNK_GC_POLL(132);
         const std::int64_t k_end_1 = py::range_block_end(k, 5, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
-            // L132: [st.push(k) for k in range(5)], st.items, Stack.LIMIT, st.kind)
             bool push_1 = st->push(py::small(k));
             comp.append(push_1);
         }
     }
     py::print(comp, st->items, snk_h_class_StackZd_LIMIT, "stack");
-            SNK_KEEP(comp); SNK_DROP(comp, st); SNK_CHECK_GC(132);
+            SNK_DROP(comp, st); SNK_CHECK_GC(132);
     list<AppError*> errors{py::exception_with<AppError>(py::box(str("x"))),
             py::exception_with<NotFound>(py::box(str("y")))};  SNK_KEEP(errors); SNK_GC();
     for (AppError* e : errors) {  SNK_KEEP(e); SNK_GC_POLL(134);
@@ -351,10 +350,9 @@ void main()
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0);
         Int print_arg2_2 = e->snk_h_get2_code();  SNK_KEEP(print_arg2_2);
         str print_arg3 = e->snk_h_get2_text();  SNK_KEEP(print_arg3);
-        str print_text1 = py::exception_str(e);  SNK_KEEP(e); SNK_CHECK(135);
+        str print_text1 = py::exception_str(e);  SNK_CHECK(135);
         py::print(print_arg0, print_text1, print_arg2_2, print_arg3);
-                SNK_KEEP(print_arg0, print_arg2_2, print_arg3); SNK_DROP(print_arg0, print_arg3);
-                SNK_CHECK(135);
+                SNK_DROP(print_arg0, print_arg3); SNK_CHECK(135);
     }
 }
 
@@ -405,19 +403,16 @@ void snk_h_top()
     Right* right_1 = py::init(right_obj.make());  SNK_KEEP(right_1); SNK_CHECK_GC(139);
     str describe_1 = right_1->describe();  SNK_KEEP(describe_1); SNK_DROP(right_1); SNK_CHECK(139);
     list<Int> comp_2;  SNK_KEEP(comp_2);
-    // L139: [t.sides for t in [Shape(), Triangle()]])
     Shape* shape_1 = py::init(py::make<Shape>());  SNK_KEEP(shape_1); SNK_CHECK(139);
     Triangle* triangle_1 = py::init(py::make<Triangle>());  SNK_KEEP(triangle_1); SNK_CHECK(139);
     {
         auto&& held = list<Shape*>{shape_1, triangle_1};  SNK_KEEP(held);
         for (Shape* t : held) {  SNK_KEEP(t); SNK_GC_POLL(139);
-            // L139: [t.sides for t in [Shape(), Triangle()]])
             Int get0_sides_1 = t->snk_h_get0_sides();
             comp_2.append(get0_sides_1);
         }
     }
-    py::print(describe_1, comp_2);
-            SNK_KEEP(describe_1, comp_2); SNK_DROP(describe_1, comp_2); SNK_CHECK_GC(139);
+    py::print(describe_1, comp_2);  SNK_DROP(describe_1, comp_2); SNK_CHECK_GC(139);
 }
 
 // The module's initialisation (class_constants.py's top): it runs once, at the first import of the

@@ -166,7 +166,7 @@ str keys()
         auto&& held = d;  SNK_KEEP(held);
         for (str k : held) {  SNK_KEEP(k); SNK_GC_POLL(63);
             d = dict<str, Node*>{{k + "a", py::init(py::make<Node>(), 1)}};  SNK_KEEP(d);
-            t = py::own::append(t, t_room, k);  SNK_KEEP(t, k, t);
+            t = py::own::append(t, t_room, k);  SNK_KEEP(t);
         }
     }
             SNK_CHECK(63);
@@ -206,24 +206,22 @@ void main()
     Int run_1 = world_1->run();  SNK_KEEP(run_1); SNK_DROP(world_1); SNK_CHECK(82);
     World* world_2 = py::init_rooted(world_obj_1.make(), 8);  SNK_KEEP(world_2); SNK_CHECK_GC(82);
     Int big_1 = world_2->big();  SNK_DROP(world_2); SNK_CHECK(82);
-    py::print(run_1, big_1);  SNK_KEEP(run_1); SNK_CHECK_GC(82);
+    py::print(run_1, big_1);  SNK_CHECK_GC(82);
     // L83: print(Pile([str(i) * 3 for i in range(9)]).walk())
     list<str> comp;  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 9; i++) {  SNK_GC();
-        // L83: [str(i) * 3 for i in range(9)]).walk())
         str value_1 = py::to_str(Int(i)) * 3;  SNK_CHECK(83);
         comp.append(value_1);
     }
     list<str> walk_1 = py::init(pile_obj.make(), comp)->walk();
             SNK_KEEP(walk_1); SNK_DROP(comp); SNK_CHECK_GC(83);
-    py::print(walk_1);  SNK_KEEP(walk_1); SNK_DROP(walk_1); SNK_CHECK_GC(83);
+    py::print(walk_1);  SNK_DROP(walk_1); SNK_CHECK_GC(83);
     // L84: print(local(), numbered(), keys(), of_module())
     Int local_1 = for_place_bound_again::local();  SNK_KEEP(local_1); SNK_CHECK(84);
     Int numbered_1 = for_place_bound_again::numbered();  SNK_KEEP(numbered_1); SNK_CHECK(84);
     str keys_1 = for_place_bound_again::keys();  SNK_KEEP(keys_1); SNK_CHECK(84);
     Int of_module_1 = for_place_bound_again::of_module();  SNK_CHECK(84);
-    py::print(local_1, numbered_1, keys_1, of_module_1);
-            SNK_KEEP(keys_1, local_1, numbered_1); SNK_DROP(keys_1); SNK_CHECK_GC(84);
+    py::print(local_1, numbered_1, keys_1, of_module_1);  SNK_DROP(keys_1); SNK_CHECK_GC(84);
 }
 
 // for_place_bound_again.py's top, which the initialisation runs.

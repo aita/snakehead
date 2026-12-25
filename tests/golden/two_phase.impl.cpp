@@ -60,7 +60,7 @@ SNK_SMALL void LabelledGrid::init_(str label, Int side)
     SNK_DEF("__init__", 27, void);  SNK_ROOTS(this, label, side, (str) value_1);
 
     this->label = py::stored<str>(this, label.upper());  SNK_DROP(label); SNK_GC();
-    Grid::init_(side, side);  SNK_KEEP(side); SNK_DROP(side); SNK_CHECK_GC(29);
+    Grid::init_(side, side);  SNK_DROP(side); SNK_CHECK_GC(29);
     // L30: self.title = self.label + " " + str(self.w * self.h)
     str value_1 = py::format(this->label, " ", this->w * this->h);
             SNK_KEEP(value_1); SNK_CHECK_GC(30);
@@ -157,7 +157,7 @@ void main()
     Grid* grid_1 = py::init_rooted(grid_obj.make(), 2, 3);  SNK_KEEP(grid_1); SNK_CHECK_GC(67);
     Int snk_u = grid_1->area();  SNK_KEEP(snk_u); SNK_DROP(grid_1);
     Int make_grid_1 = two_phase::make_grid(4);  SNK_CHECK(67);
-    py::print(snk_u, make_grid_1);  SNK_KEEP(snk_u); SNK_CHECK_GC(67);
+    py::print(snk_u, make_grid_1);  SNK_CHECK_GC(67);
     SNK_TRY {
         // L69: print(make_grid(0))
         Int make_grid_2 = two_phase::make_grid(0);  SNK_CHECK(69);

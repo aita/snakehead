@@ -24,5 +24,5 @@ f 58 63 6 made
 109 40 C.X = 1
 110 41 print(C.X, C.Y, E.X)
 113 42 print([d for d in Dir], Dir.WEST, Dir.DOWN.value)
-f 67 122 1 <module>
-126 11 W = 4
+f 67 121 1 <module>
+125 11 W = 4

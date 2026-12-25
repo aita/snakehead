@@ -31,7 +31,7 @@ SNK_SMALL Node* made(Int n)
 {
     SNK_DEF("made", 13, Node*);  SNK_ROOTS(n);
 
-    py::print("made", n);  SNK_KEEP(n); SNK_CHECK_GC(14);
+    py::print("made", n);  SNK_CHECK_GC(14);
     return n > 1 ? static_cast<Node*>(py::init(py::make<Leaf>(), n))
             : py::init(py::make<Node>(), n);
 }

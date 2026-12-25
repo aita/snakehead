@@ -24,28 +24,28 @@ f 52 57 22 named
 83 34 print(box.items is a, box.items is b, Box().items is Box().items)
 88 35 rows = [a, b, a]
 90 36 print([r is a for r in rows], rows[0] is rows[2], rows[0] is rows[1])
-98 37 print(pick(None, a), pick(a, a), pick(b, a))
-102 38 d = {"x": 1}
-104 39 print(named(box, d))
-106 40 box.names = d
-108 41 print(named(box, d), named(box, dict(d)), d is dict(d), d is not d.copy())
-112 42 s = {1, 2}
-113 43 t = s
-114 44 t |= {3}
-115 45 u = t | {4}
-116 46 print(s is t, u is t, s)
-118 47 raw = bytearray(b"ab")
-119 48 raw2 = raw
-120 49 raw2 += b"c"
-121 50 print(raw is raw2, raw is bytearray(raw), raw)
-123 51 if a is not b and a is c:
-124 52 print("branch")
-127 53 c += [3]
-128 54 print(c is a, a)
-129 55 c = c + [4]
-130 56 print(c is a, a)
-f 61 131 27 main
-134 5 EMPTY: list[int] = []
-f 135 139 1 <module>
-162 27 def main() -> None:
-167 60 main()
+97 37 print(pick(None, a), pick(a, a), pick(b, a))
+101 38 d = {"x": 1}
+103 39 print(named(box, d))
+105 40 box.names = d
+107 41 print(named(box, d), named(box, dict(d)), d is dict(d), d is not d.copy())
+111 42 s = {1, 2}
+112 43 t = s
+113 44 t |= {3}
+114 45 u = t | {4}
+115 46 print(s is t, u is t, s)
+117 47 raw = bytearray(b"ab")
+118 48 raw2 = raw
+119 49 raw2 += b"c"
+120 50 print(raw is raw2, raw is bytearray(raw), raw)
+122 51 if a is not b and a is c:
+123 52 print("branch")
+126 53 c += [3]
+127 54 print(c is a, a)
+128 55 c = c + [4]
+129 56 print(c is a, a)
+f 61 130 27 main
+133 5 EMPTY: list[int] = []
+f 134 138 1 <module>
+161 27 def main() -> None:
+166 60 main()

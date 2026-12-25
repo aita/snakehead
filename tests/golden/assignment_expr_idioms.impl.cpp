@@ -129,7 +129,7 @@ Int find(dict<str, Int> d, str k)
     Optional<Int> v;  SNK_ROOTS(d, k, v, (Int) w);
     // L22: if (v := d.get(k)) is not None:
     //          return v
-    v = d.get_or_none(k);  SNK_KEEP(v, k); SNK_GC();
+    v = d.get_or_none(k);  SNK_KEEP(v); SNK_GC();
     if (v != none) {
         return *v;
     }
@@ -137,15 +137,13 @@ Int find(dict<str, Int> d, str k)
     Int w;  SNK_KEEP(w);
     // L24: if k in d and (w := d[k]) > 3:
     //          return w
-    if (d.contains(k)) {  SNK_KEEP(k);
-        // L24: w := d[k]) > 3:
+    if (d.contains(k)) {
         Int item_1{};
         SNK_REQUIRE(d.item(k, item_1), 24);
         w = item_1;  SNK_KEEP(w);
         if (w > 3) {
             return w;
         }
-    } else {  SNK_KEEP(k);
     }
             SNK_DROP(d, k); SNK_GC();
     return -1;
@@ -187,27 +185,26 @@ void main()
     // L62: print(early(0), early(3))
     Int early_1 = assignment_expr_idioms::early(0);  SNK_KEEP(early_1); SNK_CHECK_GC(62);
     Int early_2 = assignment_expr_idioms::early(3);  SNK_CHECK(62);
-    py::print(early_1, early_2);  SNK_KEEP(early_1); SNK_CHECK_GC(62);
+    py::print(early_1, early_2);  SNK_CHECK_GC(62);
     // L63: print(find({"a": 1, "b": 5}, "b"), find({}, "a"))
     Int find_1 = assignment_expr_idioms::find(dict<str, Int>{{"a", 1}, {"b", 5}}, "b");
             SNK_KEEP(find_1); SNK_CHECK(63);
     Int find_2 = assignment_expr_idioms::find(dict<str, Int>(), "a");
             SNK_KEEP(find_2); SNK_CHECK_GC(63);
-    py::print(find_1, find_2);  SNK_KEEP(find_1, find_2); SNK_CHECK_GC(63);
+    py::print(find_1, find_2);  SNK_CHECK_GC(63);
     // L64: print(attr(None), attr(mk(4)), attr(P(1)))
     Int attr_1 = assignment_expr_idioms::attr(nullptr);  SNK_KEEP(attr_1); SNK_CHECK(64);
     P* mk_1 = assignment_expr_idioms::mk(4);  SNK_CHECK(64);
     Int attr_2 = assignment_expr_idioms::attr(mk_1);  SNK_KEEP(attr_2); SNK_CHECK(64);
     Int attr_3 = assignment_expr_idioms::attr(py::init(p_obj.make(), 1, nullptr));
             SNK_KEEP(attr_3); SNK_CHECK_GC(64);
-    py::print(attr_1, attr_2, attr_3);  SNK_KEEP(attr_1, attr_2, attr_3); SNK_CHECK_GC(64);
+    py::print(attr_1, attr_2, attr_3);  SNK_CHECK_GC(64);
     // L65: print([z.v for x in range(5) if (z := mk(x)) is not None])
     list<Int> comp;  SNK_KEEP(comp);
     for (std::int64_t x = 0; x < 5; ) {  SNK_GC_POLL(65);
         const std::int64_t x_end_1 = py::range_block_end(x, 5, 1);
         for (; x < x_end_1; x++) {  SNK_GC();
             P* z;
-            // L65: [z.v for x in range(5) if (z := mk(x)) is not None])
             z = assignment_expr_idioms::mk(py::small(x));  SNK_KEEP(z); SNK_CHECK(65);
             if (z != none) {
                 comp.append(z->v);
@@ -215,27 +212,26 @@ void main()
                     SNK_DROP(z);
         }
     }
-    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(65);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(65);
     // L66: print({x: y for x in range(5) if (y := x * x) % 2 == 0})
     dict<Int, Int> comp_2;  SNK_KEEP(comp_2);
     for (std::int64_t x_2 = 0; x_2 < 5; ) {  SNK_GC_POLL(66);
         const std::int64_t x_end_1_2 = py::range_block_end(x_2, 5, 1);
         for (; x_2 < x_end_1_2; x_2++) {
             std::int64_t y;
-            // L66: {x: y for x in range(5) if (y := x * x) % 2 == 0})
             y = x_2 * x_2;
             if (static_cast<std::int64_t>(static_cast<std::uint64_t>(y) & 1ULL) == 0) {  SNK_GC();
                 comp_2.set(x_2, y);
             }
         }
     }
-    py::print(comp_2);  SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(66);
+    py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(66);
     Lexer* lx = py::init(lexer_obj.make(), "abcdab");  SNK_KEEP(lx); SNK_GC();
     // L68: print(lx.all(), lx.load(4), lx.load(5))
     list<str> all_1 = lx->all();  SNK_KEEP(all_1); SNK_CHECK(68);
     Int load_1 = lx->load(4);  SNK_KEEP(load_1); SNK_CHECK(68);
     Int load_2 = lx->load(5);  SNK_DROP(lx); SNK_CHECK(68);
-    py::print(all_1, load_1, load_2);  SNK_KEEP(all_1, load_1); SNK_DROP(all_1); SNK_CHECK_GC(68);
+    py::print(all_1, load_1, load_2);  SNK_DROP(all_1); SNK_CHECK_GC(68);
     P* g;
     // L69: r = g.v if (g := mk(3)) is not None else 0
     g = assignment_expr_idioms::mk(3);  SNK_KEEP(g); SNK_CHECK(69);
@@ -256,17 +252,15 @@ void main()
     str s;  SNK_KEEP(s);
     // L75: print(max(xs := [3, 1, 2]), xs, len(s := "abc"), s)
     xs = list<Int>{3, 1, 2};  SNK_KEEP(xs);
-    Int tmp_1 = py::list_max(xs);  SNK_KEEP(tmp_1, xs); SNK_CHECK_GC(75);
+    Int tmp_1 = py::list_max(xs);  SNK_KEEP(tmp_1); SNK_CHECK_GC(75);
     s = "abc";  SNK_KEEP(s);
-    py::print(tmp_1, xs, py::len(s), s);  SNK_KEEP(s, tmp_1, xs); SNK_DROP(s, xs); SNK_CHECK_GC(75);
+    py::print(tmp_1, xs, py::len(s), s);  SNK_DROP(s, xs); SNK_CHECK_GC(75);
     str text = "a,b;c";  SNK_KEEP(text);
     // L77: print([p for part in text.split(";") if len(p := part.strip()) > 1])
     list<str> comp_3;  SNK_KEEP(comp_3);
-    // L77: [p for part in text.split(";") if len(p := part.strip()) > 1])
     list<str> tmp_2 = text.split(";");  SNK_KEEP(tmp_2); SNK_DROP(text); SNK_CHECK_GC(77);
     for (str part : tmp_2) {  SNK_KEEP(part); SNK_GC_POLL(77);
         str p;  SNK_KEEP(p);
-        // L77: [p for part in text.split(";") if len(p := part.strip()) > 1])
         p = part.strip();  SNK_KEEP(p);
         if (py::len(p) > 1) {
             comp_3.append(p);
@@ -274,7 +268,7 @@ void main()
                 SNK_DROP(p);
     }
             SNK_DROP(tmp_2);
-    py::print(comp_3);  SNK_KEEP(comp_3); SNK_DROP(comp_3); SNK_CHECK_GC(77);
+    py::print(comp_3);  SNK_DROP(comp_3); SNK_CHECK_GC(77);
 }
 
 // assignment_expr_idioms.py's top, which the initialisation runs.

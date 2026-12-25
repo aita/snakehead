@@ -117,8 +117,7 @@ void main()
     Int snk_u = ::snk::tools::double_(4);  SNK_KEEP(snk_u);
     Int snk_u_1 = ::snk::tools::triple(2);  SNK_KEEP(snk_u_1);
     Int bump_1 = py::init(counter_obj.make(), 3)->bump();  SNK_KEEP(bump_1); SNK_CHECK_GC(57);
-    py::print(snk_u, snk_u_1, bump_1, ::snk::tools::double_(5));
-            SNK_KEEP(bump_1, snk_u, snk_u_1); SNK_CHECK_GC(57);
+    py::print(snk_u, snk_u_1, bump_1, ::snk::tools::double_(5));  SNK_CHECK_GC(57);
     // L58: print(count_items([1, 2, 3]), shadowed(), lazy_area(2.0, 3.5), lazy_root(16.0),
     //         lazy_module(21), nested(4))
     Int count_items_1 = shelf::count_items(list<Int>{1, 2, 3});
@@ -129,7 +128,7 @@ void main()
     Int lazy_module_1 = shelf::lazy_module(21);  SNK_KEEP(lazy_module_1); SNK_CHECK(58);
     Int nested_1 = shelf::nested(4);  SNK_CHECK(58);
     py::print(count_items_1, shadowed_1, lazy_area_1, lazy_root_1, lazy_module_1, nested_1);
-            SNK_KEEP(count_items_1, lazy_module_1, shadowed_1); SNK_CHECK_GC(58);
+            SNK_CHECK_GC(58);
     // L59: print([tools * 2 for tools in range(3)], [measures for measures in "ab"])
     list<Int> comp;  SNK_KEEP(comp);
     for (std::int64_t tools = 0; tools < 3; tools++) {  SNK_GC();
@@ -142,7 +141,7 @@ void main()
             comp_2.append(measures);
         }
     }
-    py::print(comp, comp_2);  SNK_KEEP(comp, comp_2); SNK_DROP(comp, comp_2); SNK_CHECK_GC(59);
+    py::print(comp, comp_2);  SNK_DROP(comp, comp_2); SNK_CHECK_GC(59);
     py::print(::snk::measures::UNIT, ::snk::measures::area(1.0, 2.0),
             ::snk::measures::Box{2.0}.volume());  SNK_GC();
     ::snk::tools::lookup("missing");  SNK_CHECK(61);

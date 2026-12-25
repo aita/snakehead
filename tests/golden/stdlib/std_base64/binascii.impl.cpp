@@ -167,7 +167,7 @@ bytes a2b_hex(bytes hexstr)
             SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 2);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1);
+                SNK_KEEP(i_range_1);
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
             // L89: out.append(_digit(hexstr[i]) << 4 | _digit(hexstr[i + 1]))
@@ -214,7 +214,7 @@ bytes b2a_base64(bytes data, bool newline)
     std::int64_t n = py::len(data).value();
     std::int64_t whole = n - py::mod64(n, 3);
     Int v;  SNK_KEEP(v);
-    for (std::int64_t i = 0; i < whole; i = py::range_step(i, 3, whole)) {
+    for (std::int64_t i = 0; i < whole; i += 3) {
         // L104: v = data[i] << 16 | data[i + 1] << 8 | data[i + 2]
         std::int64_t tmp_1 = py::lshift64(data.unchecked(i).value(), 16);
         Int item_1{};
@@ -332,7 +332,7 @@ bytes a2b_base64(bytes data, bool strict_mode)
             SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1);
+                SNK_KEEP(i_range_1);
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
             Int c = data.unchecked(i_big_1.value());  SNK_KEEP(c);

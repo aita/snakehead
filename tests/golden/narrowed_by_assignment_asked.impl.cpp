@@ -56,10 +56,10 @@ SNK_SMALL Int joined(std::variant<Int, str> v)
 
     v = std::variant<Int, str>{std::in_place_index<0>, 5};  SNK_ROOTS(v);
     if (v.index() == 0) {
-        py::print(*std::get_if<0>(&v));  SNK_KEEP(v); SNK_CHECK_GC(32);
+        py::print(*std::get_if<0>(&v));  SNK_CHECK_GC(32);
     }
     if (v.index() == 1) {
-        py::print((*std::get_if<1>(&v)).upper());  SNK_KEEP(v); SNK_CHECK_GC(34);
+        py::print((*std::get_if<1>(&v)).upper());  SNK_CHECK_GC(34);
     }
     return *std::get_if<0>(&v) + 1;
 }
@@ -121,7 +121,7 @@ SNK_SMALL void displays(std::variant<Int, str> v)
             {"b", std::variant<Int, str>{std::in_place_index<1>, "c"}}},
             py::len(set<std::variant<Int, str>>{v,
             std::variant<Int, str>{std::in_place_index<1>, "b"}}), list<Int>{*std::get_if<0>(&v)});
-            SNK_KEEP(v); SNK_DROP(v); SNK_CHECK_GC(70);
+            SNK_DROP(v); SNK_CHECK_GC(70);
 }
 
 // L73: def subclass(p: A | None, q: A | int) -> int:
@@ -187,7 +187,7 @@ void snk_h_top()
                     std::variant<Int, str>{std::in_place_index<1>, "a"}),
                     narrowed_by_assignment_asked::three(
                     std::variant<Int, str, std::monostate>{std::in_place_index<2>}));
-            SNK_KEEP(snk_u, snk_u_1); SNK_CHECK_GC(96);
+            SNK_CHECK_GC(96);
     // L101: print(compared(None, None), subclass(None, 1), floats(None))
     Int compared_1 = narrowed_by_assignment_asked::compared(nullptr, Optional<Int>{py::nothing});
             SNK_KEEP(compared_1); SNK_CHECK(101);
@@ -196,7 +196,7 @@ void snk_h_top()
             SNK_KEEP(subclass_1); SNK_CHECK(101);
     py::print(compared_1, subclass_1,
             narrowed_by_assignment_asked::floats(Optional<double>{py::nothing}));
-            SNK_KEEP(compared_1, subclass_1); SNK_CHECK_GC(101);
+            SNK_CHECK_GC(101);
     narrowed_by_assignment_asked::displays(std::variant<Int, str>{std::in_place_index<1>, "a"});
             SNK_CHECK(102);
     // L103: print(looked_up({1: 5}, 1), looked_up({}, 2))
@@ -204,7 +204,7 @@ void snk_h_top()
             SNK_KEEP(looked_up_1); SNK_CHECK(103);
     Int looked_up_2 = narrowed_by_assignment_asked::looked_up(dict<Int, Int>(), 2);
             SNK_KEEP(looked_up_2); SNK_CHECK_GC(103);
-    py::print(looked_up_1, looked_up_2);  SNK_KEEP(looked_up_1, looked_up_2); SNK_CHECK_GC(103);
+    py::print(looked_up_1, looked_up_2);  SNK_CHECK_GC(103);
 }
 
 // The module's initialisation (narrowed_by_assignment_asked.py's top): it runs once, at the first

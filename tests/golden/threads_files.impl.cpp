@@ -155,11 +155,10 @@ void Own::run()
                         py::make<::snk::io::TextIOWrapper_ZuZuiter_Zu>(f);
                         SNK_KEEP(TextIOWrapper_iter_1);
                 while (TextIOWrapper_iter_1->snk_h_next(line)) {  SNK_KEEP(line); SNK_GC_POLL(49);
-                    // L49: int(line) for line in f)
-                    Int tmp_3 = py::parse_int(line);  SNK_KEEP(line); SNK_CHECK(49);
+                    Int tmp_3 = py::parse_int(line);  SNK_CHECK(49);
                     sum_of_comp += tmp_3;  SNK_KEEP(sum_of_comp);
                 }
-                        SNK_KEEP(line); SNK_DROP(TextIOWrapper_iter_1, line); SNK_CHECK(49);
+                        SNK_DROP(TextIOWrapper_iter_1, line); SNK_CHECK(49);
                 py::store(this, this->total, py::stored<Int>(this, old_1 + sum_of_comp));
             } SNK_END_WITH  SNK_PASS();
             // L50: self.total += len(open(name, "rb").read())
@@ -193,11 +192,10 @@ void writes(Int who)
         const std::int64_t i_end_1 = py::range_block_end(i, 500, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             // L15: SHARED.write(f"{who} {i} {'x' * (i % 90)}\n")
-            Int tmp_1 = py::int_text(who);  SNK_KEEP(tmp_1, who); SNK_CHECK(15);
+            Int tmp_1 = py::int_text(who);  SNK_KEEP(tmp_1); SNK_CHECK(15);
             std::int64_t tmp_2 = i;
             str value_1 = str("x") * py::mod64(i, 90);  SNK_CHECK(15);
-            str value_2 = py::format(tmp_1, " ", tmp_2, " ", value_1, "\n");
-                    SNK_KEEP(tmp_1); SNK_CHECK(15);
+            str value_2 = py::format(tmp_1, " ", tmp_2, " ", value_1, "\n");  SNK_CHECK(15);
             py::load_global(threads_files::SHARED)->write(value_2);  SNK_CHECK(15);
             // L16: RAW.write(bytes([who]) * 7)
             bytes tmp_3 = bytes::of_ints(list<Int>{who});  SNK_KEEP(tmp_3); SNK_CHECK(16);
@@ -231,7 +229,7 @@ Int garbage(Int turns)
             SNK_ROOTS(kept, n, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(57);
@@ -324,14 +322,13 @@ void main()
     // L75: print(len(lines), sorted(lines) == sorted(f"{w} {i} {'x' * (i % 90)}" for w in range(4)
     //         for i in range(500)))
     Int snk_u = py::len(lines);  SNK_KEEP(snk_u);
-    list<str> tmp_2 = py::sorted(lines, false);  SNK_KEEP(tmp_2, lines); SNK_DROP(lines); SNK_GC();
+    list<str> tmp_2 = py::sorted(lines, false);  SNK_KEEP(tmp_2); SNK_DROP(lines); SNK_GC();
     list<str> comp_2;  SNK_KEEP(comp_2);
     const bool comp_own_1 = comp_2.unshared();
     for (std::int64_t w_3 = 0; w_3 < 4; ) {  SNK_GC_POLL(75);
         const std::int64_t w_end_1_2 = py::range_block_end(w_3, 4, 1);
         for (; w_3 < w_end_1_2; w_3++) {  SNK_GC();
             for (std::int64_t i_2 = 0; i_2 < 500; i_2++) {  SNK_GC();
-                // L75: f"{w} {i} {'x' * (i % 90)}" for w in range(4) for i in range(500)))
                 std::int64_t tmp_3 = w_3;
                 std::int64_t tmp_4 = i_2;
                 str value_1 = str("x") * py::mod64(i_2, 90);  SNK_CHECK(75);
@@ -341,9 +338,8 @@ void main()
         }
     }
     comp_2.sort(false);  SNK_GC();
-    bool snk_u_1 = py::py_eq(tmp_2, comp_2);
-            SNK_KEEP(tmp_2, comp_2); SNK_DROP(comp_2, tmp_2); SNK_GC();
-    py::print(snk_u, snk_u_1);  SNK_KEEP(snk_u); SNK_GC();
+    bool snk_u_1 = py::py_eq(tmp_2, comp_2);  SNK_DROP(comp_2, tmp_2); SNK_GC();
+    py::print(snk_u, snk_u_1);  SNK_GC();
     bytes data;  SNK_KEEP(data);
     // L76: with open(os.path.join(ROOT, "raw.bin"), "rb") as b:
     //          data = b.read()
@@ -372,13 +368,11 @@ void main()
     list<Int> comp_3;  SNK_KEEP(comp_3);
     const bool comp_own_1_2 = comp_3.unshared();
     for (std::int64_t w_4 = 0; w_4 < 4; w_4++) {  SNK_GC();
-        // L78: [data.count(bytes([w])) for w in range(4)])
         bytes tmp_6 = bytes::of_ints(list<Int>{w_4});  SNK_KEEP(tmp_6); SNK_CHECK(78);
-        comp_3.append(data.count(tmp_6), py::Asked{comp_own_1_2});
-                SNK_KEEP(tmp_6); SNK_DROP(tmp_6);
+        comp_3.append(data.count(tmp_6), py::Asked{comp_own_1_2});  SNK_DROP(tmp_6);
     }
             SNK_DROP(data);
-    py::print(snk_u_2, comp_3);  SNK_KEEP(comp_3, snk_u_2); SNK_DROP(comp_3); SNK_CHECK_GC(78);
+    py::print(snk_u_2, comp_3);  SNK_DROP(comp_3); SNK_CHECK_GC(78);
 
     auto held = ::snk::os::pipe();  SNK_KEEP(held);
     auto& [r, w] = held;  SNK_CHECK(81);
@@ -464,7 +458,7 @@ void main()
             std::in_place_index<1>, py::load_global(threads_files::ROOT)});
             SNK_KEEP(listdir_1); SNK_CHECK(101);
     py::print(comp_5, py::sorted(listdir_1, false));
-            SNK_KEEP(listdir_1, comp_5); SNK_DROP(listdir_1, comp_5); SNK_CHECK_GC(101);
+            SNK_DROP(listdir_1, comp_5); SNK_CHECK_GC(101);
     {
         auto held_2 = list<str>{"shared.txt", "raw.bin"};  SNK_KEEP(held_2);
         for (str name : held_2) {  SNK_KEEP(name); SNK_GC_POLL(102);

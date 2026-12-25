@@ -60,14 +60,13 @@ list<str> Player::lines()
         for (; i < i_end_1; i++) {  SNK_GC();
             // L62: [super().describe() + str(i) for i in range(2)]
             str describe_1 = Entity::describe();  SNK_KEEP(describe_1); SNK_CHECK(62);
-            comp.append(py::format(describe_1, i));  SNK_KEEP(describe_1); SNK_DROP(describe_1);
+            comp.append(py::format(describe_1, i));  SNK_DROP(describe_1);
         }
     }
     list<str> a = comp;  SNK_KEEP(a); SNK_DROP(comp);
     // L63: b = sorted(p for p in super().parts())
     list<str> comp_2;  SNK_KEEP(comp_2);
     str p;  SNK_KEEP(p);
-    // L63: (p for p in super().parts())
     Iterator<str>* parts_1 = Mover::parts();  SNK_KEEP(parts_1); SNK_CHECK_GC(63);
     Iterator<str>* generator_1 = parts_1;  SNK_KEEP(generator_1); SNK_DROP(parts_1);
     SNK_TRY {
@@ -76,7 +75,7 @@ list<str> Player::lines()
         }
                 SNK_KEEP(p);
     } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
+        py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_1, p); SNK_CHECK(63);
     comp_2.sort(false);  SNK_GC();
     list<str> b = comp_2;  SNK_KEEP(b); SNK_DROP(comp_2);
@@ -154,9 +153,8 @@ bool Mover_parts::snk_h_step(str& out)
         if (py::delegate(inner_1, out)) {  SNK_KEEP(out);
             state = 1;
             return true;
-        } else {  SNK_KEEP(out);
         }
-                SNK_GC();
+                SNK_KEEP(out); SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 45);  SNK_GC();
             state = -1;
@@ -315,18 +313,17 @@ void main()
     // L74: print(str(p), f"{p}")
     str _str_1 = p->str_();  SNK_KEEP(_str_1); SNK_CHECK(74);
     str _format_1 = p->format_("");  SNK_KEEP(_format_1); SNK_CHECK(74);
-    py::print(_str_1, py::format(_format_1));
-            SNK_KEEP(_format_1, _str_1); SNK_DROP(_format_1, _str_1); SNK_CHECK_GC(74);
+    py::print(_str_1, py::format(_format_1));  SNK_DROP(_format_1, _str_1); SNK_CHECK_GC(74);
     str part;  SNK_KEEP(part);
     super_calls::Mover_parts* Mover_parts_1 = py::make<super_calls::Mover_parts>(p);
             SNK_KEEP(Mover_parts_1); SNK_DROP(p);
     SNK_TRY {
         while (Mover_parts_1->snk_h_next(part)) {  SNK_KEEP(part); SNK_GC_POLL(75);
-            py::print(part);  SNK_KEEP(part); SNK_CHECK(76);
+            py::print(part);  SNK_CHECK(76);
         }
                 SNK_KEEP(part); SNK_CHECK(75);
     } SNK_FINALLY {
-        py::close_generator(Mover_parts_1);  SNK_KEEP(Mover_parts_1); SNK_GC();
+        py::close_generator(Mover_parts_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(Mover_parts_1, part); SNK_PASS();
     Entity* m = py::init_rooted(mover_obj.make(), "bob", 2.0);  SNK_KEEP(m); SNK_CHECK_GC(77);
     // L78: print(m.update(0.25), m.log)

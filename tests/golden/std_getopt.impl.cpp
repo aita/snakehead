@@ -49,20 +49,20 @@ void run(list<str> args, str shortopts)
                     opts = values_2.first;  SNK_KEEP(opts);
                     rest = values_2.second;  SNK_KEEP(rest);
                 }
+                // L18: for name, value in opts:
                 for (auto held_2 : opts) {  SNK_KEEP(held_2); SNK_GC();
                     auto& [name, value] = held_2;  SNK_POLL(18);
                     py::print_with(" ", "; ", name, py::repr(value));  SNK_CHECK(19);
                 }
                         SNK_DROP(opts);
-                py::print(rest);  SNK_KEEP(rest); SNK_DROP(rest); SNK_CHECK(20);
+                py::print(rest);  SNK_DROP(rest); SNK_CHECK(20);
             } SNK_EXCEPT(::snk::getopt::GetoptError, e) {
                 // L22: print(e, "|", e.opt, "|", e.msg)
                 str print_arg2 = e->opt;  SNK_KEEP(print_arg2);
                 str print_arg4 = e->msg;  SNK_KEEP(print_arg4);
                 str print_text0 = py::exception_str(e);  SNK_CHECK(22);
                 py::print(print_text0, "|", print_arg2, "|", print_arg4);
-                        SNK_KEEP(print_arg2, print_arg4); SNK_DROP(print_arg2, print_arg4);
-                        SNK_CHECK(22);
+                        SNK_DROP(print_arg2, print_arg4); SNK_CHECK(22);
             } SNK_END_TRY
         }
     }
@@ -129,7 +129,7 @@ void snk_h_top()
     } SNK_EXCEPT(::snk::getopt::GetoptError, e) {
         // L31: print(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(31);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(31);
     } SNK_END_TRY
     // L32: opts, rest = getopt.getopt(["-v", "file"], "v")
     std::pair<list<std::pair<str, str>>, list<str>> values_1 =

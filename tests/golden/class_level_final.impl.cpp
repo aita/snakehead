@@ -209,7 +209,7 @@ void snk_h_top()
     str snk_u = py::type_attr_name(py::type_of(make_1));
             SNK_KEEP(snk_u); SNK_DROP(make_1); SNK_GC();
     Int count_1 = py::class_object<A>()->count();  SNK_KEEP(count_1); SNK_CHECK_GC(29);
-    py::print(snk_u, count_1);  SNK_KEEP(count_1, snk_u); SNK_DROP(snk_u); SNK_CHECK_GC(29);
+    py::print(snk_u, count_1);  SNK_DROP(snk_u); SNK_CHECK_GC(29);
     class_level_final::snk_h_class_LastZd_names = py::stored_global<list<str>>(list<str>{"l", "m"});
 
     // L70: print(type(Last.make(2)).__name__, type(Last.own(3)).__name__, Last.count())
@@ -218,28 +218,26 @@ void snk_h_top()
             SNK_KEEP(snk_u_1); SNK_DROP(make_2); SNK_GC();
     A* own_1 = py::class_object<Last>()->own(3);  SNK_KEEP(own_1); SNK_CHECK_GC(70);
     Last* tmp_1 = py::narrow_object<Last, A>(own_1);
-            SNK_KEEP(tmp_1, own_1); SNK_DROP(own_1); SNK_CHECK_GC(70);
+            SNK_KEEP(tmp_1); SNK_DROP(own_1); SNK_CHECK_GC(70);
     str snk_u_2 = py::type_attr_name(py::type_of(tmp_1));
             SNK_KEEP(snk_u_2); SNK_DROP(tmp_1); SNK_GC();
     Int count_2 = py::class_object<Last>()->count();  SNK_KEEP(count_2); SNK_CHECK_GC(70);
-    py::print(snk_u_1, snk_u_2, count_2);
-            SNK_KEEP(count_2, snk_u_1, snk_u_2); SNK_DROP(snk_u_1, snk_u_2); SNK_CHECK_GC(70);
+    py::print(snk_u_1, snk_u_2, count_2);  SNK_DROP(snk_u_1, snk_u_2); SNK_CHECK_GC(70);
     // L71: print(type(Low.make(2)).__name__, Low.own(3).twice(), Low.low().x)
     A* make_3 = py::class_object<Low>()->make(2);  SNK_KEEP(make_3); SNK_CHECK_GC(71);
     str snk_u_3 = py::type_attr_name(py::type_of(make_3));
             SNK_KEEP(snk_u_3); SNK_DROP(make_3); SNK_GC();
     A* own_2 = py::class_object<Low>()->own(3);  SNK_KEEP(own_2); SNK_CHECK_GC(71);
     Low* tmp_2 = py::narrow_object<Low, A>(own_2);
-            SNK_KEEP(tmp_2, own_2); SNK_DROP(own_2); SNK_CHECK_GC(71);
+            SNK_KEEP(tmp_2); SNK_DROP(own_2); SNK_CHECK_GC(71);
     Int snk_u_4 = tmp_2->twice();  SNK_KEEP(snk_u_4); SNK_DROP(tmp_2);
     Low* low_1 = py::class_object<Low>()->low();  SNK_KEEP(low_1); SNK_CHECK_GC(71);
     Int snk_u_5 = low_1->x;  SNK_DROP(low_1);
-    py::print(snk_u_3, snk_u_4, snk_u_5);
-            SNK_KEEP(snk_u_3, snk_u_4); SNK_DROP(snk_u_3); SNK_CHECK_GC(71);
+    py::print(snk_u_3, snk_u_4, snk_u_5);  SNK_DROP(snk_u_3); SNK_CHECK_GC(71);
     // L72: print(Square.unit().sides())
     Shape* unit_1 = py::class_object<Square>()->unit();  SNK_KEEP(unit_1); SNK_CHECK_GC(72);
     Square* tmp_3 = py::narrow_object<Square, Shape>(unit_1);
-            SNK_KEEP(tmp_3, unit_1); SNK_DROP(unit_1); SNK_CHECK_GC(72);
+            SNK_KEEP(tmp_3); SNK_DROP(unit_1); SNK_CHECK_GC(72);
     py::print(tmp_3->sides());  SNK_DROP(tmp_3); SNK_CHECK_GC(72);
     class_level_final::shape = py::stored_global<Shape*>(py::make<Square>());
     // L74: print(shape.another().sides())
@@ -269,11 +267,11 @@ void snk_h_top()
     // L79: print(Mid(4).copy().twice(), Low(1).copy().twice())
     A* copy_2 = py::init(mid_obj.make(), 4)->copy();  SNK_KEEP(copy_2); SNK_CHECK_GC(79);
     Mid* tmp_4 = py::narrow_object<Mid, A>(copy_2);
-            SNK_KEEP(tmp_4, copy_2); SNK_DROP(copy_2); SNK_CHECK_GC(79);
+            SNK_KEEP(tmp_4); SNK_DROP(copy_2); SNK_CHECK_GC(79);
     Int snk_u_7 = tmp_4->twice();  SNK_KEEP(snk_u_7); SNK_DROP(tmp_4);
     Low* copy_3 = py::init(low_obj.make(), 1)->copy();  SNK_KEEP(copy_3); SNK_CHECK_GC(79);
     Int snk_u_8 = copy_3->twice();  SNK_DROP(copy_3);
-    py::print(snk_u_7, snk_u_8);  SNK_KEEP(snk_u_7); SNK_CHECK_GC(79);
+    py::print(snk_u_7, snk_u_8);  SNK_CHECK_GC(79);
 }
 
 // The module's initialisation (class_level_final.py's top): it runs once, at the first import of

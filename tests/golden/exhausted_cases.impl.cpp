@@ -60,11 +60,11 @@ SNK_SMALL str Holder::text()
 
     std::variant<Circle*, Rect*> subject = this->held;  SNK_ROOTS(subject);
     if (subject.index() == 0) {
-        double r = (*std::get_if<0>(&subject))->r;  SNK_KEEP(subject); SNK_GC();
+        double r = (*std::get_if<0>(&subject))->r;  SNK_GC();
         return py::format("c", r);
     } else {
-        double w = (*std::get_if<1>(&subject))->w;  SNK_KEEP(subject); SNK_GC();
-        double h = (*std::get_if<1>(&subject))->h;  SNK_KEEP(subject); SNK_GC();
+        double w = (*std::get_if<1>(&subject))->w;  SNK_GC();
+        double h = (*std::get_if<1>(&subject))->h;  SNK_GC();
         return py::format("r", w, h);
     }
 }
@@ -98,10 +98,10 @@ SNK_SMALL str keywords(std::variant<Circle*, Rect*> s)
     SNK_DEF("keywords", 45, str);  SNK_ROOTS(s, (Circle*) c);
 
     if (s.index() == 1) {
-        double height = (*std::get_if<1>(&s))->h;  SNK_KEEP(s); SNK_GC();
+        double height = (*std::get_if<1>(&s))->h;  SNK_GC();
         return py::format("height ", height);
     } else {
-        Circle* c = *std::get_if<0>(&s);  SNK_KEEP(c, s); SNK_GC();
+        Circle* c = *std::get_if<0>(&s);  SNK_KEEP(c); SNK_GC();
         return py::format("circle ", c->r);
     }
 }
@@ -112,13 +112,13 @@ str nested(std::variant<Circle*, Rect*, std::monostate> s)
     SNK_DEF("nested", 55, str);
 
     bool matched = false;  SNK_ROOTS(s);
-    if (s.index() == 1 && (*std::get_if<1>(&s))->w == 1.0) {  SNK_KEEP(s);
-        double h = (*std::get_if<1>(&s))->h;  SNK_KEEP(s); SNK_GC();
+    if (s.index() == 1 && (*std::get_if<1>(&s))->w == 1.0) {
+        double h = (*std::get_if<1>(&s))->h;  SNK_GC();
         return py::format("narrow ", h);
-    } else {  SNK_KEEP(s);
+    } else {
         double w;
         if (s.index() == 1) {
-            w = (*std::get_if<1>(&s))->w;  SNK_KEEP(s); SNK_GC();
+            w = (*std::get_if<1>(&s))->w;  SNK_GC();
             if (w > 100) {
                 matched = true;
                 return "wide";
@@ -126,14 +126,14 @@ str nested(std::variant<Circle*, Rect*, std::monostate> s)
         }
         if (!matched) {
             if (s.index() == 1) {
-                w = (*std::get_if<1>(&s))->w;  SNK_KEEP(s); SNK_GC();
+                w = (*std::get_if<1>(&s))->w;  SNK_GC();
                 return py::format("rect ", w);
             } else if (s == none) {
                 return "none";
             } else {
-                if ((*std::get_if<0>(&s))->r == 0.0 || true) {  SNK_KEEP(s);
+                if ((*std::get_if<0>(&s))->r == 0.0 || true) {
                     return "circle";
-                } else {  SNK_KEEP(s);
+                } else {
                     py::raise_assertion(str("Expected code to be unreachable"));  SNK_CHECK_GC(68);
                 }
                         SNK_GC();
@@ -152,22 +152,22 @@ SNK_SMALL str values(std::variant<Dot, Pair*, Int, str> v)
             (str) value_3);
 
     if (v.index() == 0) {
-        Int x = (*std::get_if<0>(&v)).x;  SNK_KEEP(x, v); SNK_GC();
-        Int y = (*std::get_if<0>(&v)).y;  SNK_KEEP(y, v); SNK_GC();
+        Int x = (*std::get_if<0>(&v)).x;  SNK_KEEP(x); SNK_GC();
+        Int y = (*std::get_if<0>(&v)).y;  SNK_KEEP(y); SNK_GC();
         // L74: return f"dot {x} {y}"
-        str value_1 = py::format("dot ", x, " ", y);  SNK_KEEP(value_1, x, y); SNK_CHECK_GC(74);
+        str value_1 = py::format("dot ", x, " ", y);  SNK_KEEP(value_1); SNK_CHECK_GC(74);
         return value_1;
     } else if (v.index() == 1) {
-        Int a = (*std::get_if<1>(&v))->a;  SNK_KEEP(a, v); SNK_GC();
-        str b = (*std::get_if<1>(&v))->b;  SNK_KEEP(b, v); SNK_GC();
+        Int a = (*std::get_if<1>(&v))->a;  SNK_KEEP(a); SNK_GC();
+        str b = (*std::get_if<1>(&v))->b;  SNK_KEEP(b); SNK_GC();
         // L76: return f"pair {a} {b}"
         str value_2 = py::format("pair ", a, " ", b);
-                SNK_KEEP(value_2, a, b); SNK_DROP(b); SNK_CHECK_GC(76);
+                SNK_KEEP(value_2); SNK_DROP(b); SNK_CHECK_GC(76);
         return value_2;
     } else if (v.index() == 2) {
-        Int n = *std::get_if<2>(&v);  SNK_KEEP(n, v); SNK_GC();
+        Int n = *std::get_if<2>(&v);  SNK_KEEP(n); SNK_GC();
         // L78: return f"int {n}"
-        str value_3 = py::format("int ", n);  SNK_KEEP(value_3, n); SNK_CHECK_GC(78);
+        str value_3 = py::format("int ", n);  SNK_KEEP(value_3); SNK_CHECK_GC(78);
         return value_3;
     } else {
         return "str " + *std::get_if<3>(&v);
@@ -214,7 +214,7 @@ SNK_SMALL str colors(std::variant<Circle*, Color> c)
     if (c.index() == 1) {
         return str(enum_name_(*std::get_if<1>(&c)));
     } else {
-        double r = (*std::get_if<0>(&c))->r;  SNK_KEEP(c); SNK_GC();
+        double r = (*std::get_if<0>(&c))->r;  SNK_GC();
         return py::to_str(r);
     }
 }
@@ -229,12 +229,12 @@ SNK_SMALL str containers(std::variant<Box<Int>*, dict<str, Int>, list<Int>> v)
     } else if (v.index() == 1) {
         return py::format("dict ", py::len(*std::get_if<1>(&v)));
     } else {
-        if (*std::get_if<0>(&v) != none) {  SNK_KEEP(v);
+        if (*std::get_if<0>(&v) != none) {
             // L135: return f"box {v.x}"
             str value_1 = py::format("box ", (*std::get_if<0>(&v))->x);
-                    SNK_KEEP(value_1, v); SNK_CHECK_GC(135);
+                    SNK_KEEP(value_1); SNK_CHECK_GC(135);
             return value_1;
-        } else {  SNK_KEEP(v);
+        } else {
             py::raise_assertion(str("Expected code to be unreachable"));  SNK_CHECK_GC(137);
         }
                 SNK_GC();
@@ -310,8 +310,7 @@ void main()
             SNK_KEEP(keywords_1); SNK_CHECK(191);
     str keywords_2 = exhausted_cases::keywords(
             std::variant<Circle*, Rect*>{std::in_place_index<1>, r});  SNK_CHECK(191);
-    py::print(snk_u, snk_u_1, keywords_1, keywords_2);
-            SNK_KEEP(keywords_1); SNK_DROP(keywords_1); SNK_CHECK_GC(191);
+    py::print(snk_u, snk_u_1, keywords_1, keywords_2);  SNK_DROP(keywords_1); SNK_CHECK_GC(191);
     list<std::variant<Circle*, Rect*, std::monostate>> subjects{
             std::variant<Circle*, Rect*, std::monostate>{std::in_place_index<1>,
             py::init_rooted(py::make<Rect>(), 1.0, 7.0)},
@@ -327,12 +326,11 @@ void main()
     list<str> comp;  SNK_KEEP(comp);
     for (std::variant<Circle*, Rect*, std::monostate> s : subjects) {
                 SNK_KEEP(s); SNK_GC_POLL(193);
-        // L193: [nested(s) for s in subjects])
         str nested_1 = exhausted_cases::nested(s);  SNK_CHECK(193);
         comp.append(nested_1);
     }
             SNK_DROP(subjects);
-    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(193);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(193);
     // L194: print(values(Dot(1, 2)), values(Pair(3, "p")), values(4), values("five"))
     str values_1 = exhausted_cases::values(
             std::variant<Dot, Pair*, Int, str>{std::in_place_index<0>, Dot{1, 2}});
@@ -346,8 +344,7 @@ void main()
     str values_4 = exhausted_cases::values(
             std::variant<Dot, Pair*, Int, str>{std::in_place_index<3>, "five"});  SNK_CHECK(194);
     py::print(values_1, values_2, values_3, values_4);
-            SNK_KEEP(values_1, values_2, values_3); SNK_DROP(values_1, values_2, values_3);
-            SNK_CHECK_GC(194);
+            SNK_DROP(values_1, values_2, values_3); SNK_CHECK_GC(194);
     // L195: print(containers([1, 2]), containers({"a": 1}), containers(Box(3)))
     str containers_1 = exhausted_cases::containers(
             std::variant<Box<Int>*, dict<str, Int>, list<Int>>{std::in_place_index<2>,
@@ -359,7 +356,6 @@ void main()
             std::variant<Box<Int>*, dict<str, Int>, list<Int>>{std::in_place_index<0>,
             py::init(box_obj.make(), 3)});  SNK_KEEP(containers_3); SNK_CHECK_GC(195);
     py::print(containers_1, containers_2, containers_3);
-            SNK_KEEP(containers_1, containers_2, containers_3);
             SNK_DROP(containers_1, containers_2, containers_3); SNK_CHECK_GC(195);
     py::print(exhausted_cases::tests(
             std::variant<Circle*, Rect*, std::monostate>{std::in_place_index<2>}),
@@ -400,7 +396,6 @@ void main()
             py::init(py::make<Holder>(), std::variant<Circle*, Rect*>{std::in_place_index<0>,
             c})->kind(), py::init(py::make<Holder>(),
             std::variant<Circle*, Rect*>{std::in_place_index<1>, r})->kind());
-            SNK_KEEP(colors_1, colors_2, text_1, text_2);
             SNK_DROP(c, colors_1, colors_2, r, text_1, text_2); SNK_CHECK_GC(198);
 }
 

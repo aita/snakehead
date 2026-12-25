@@ -35,16 +35,16 @@ void churn(dict<Int, Int> d, Int n)
             if (py::len(seen) > 40) {
                 break;
             }
-            d.erase(k);  SNK_KEEP(k); SNK_CHECK(12);
+            d.erase(k);  SNK_CHECK(12);
             d.set(k + n, k);
         }
                 SNK_CHECK(8);
     } SNK_EXCEPT(RuntimeError, e) {
         // L15: print(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(15);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(15);
     } SNK_END_GUARD  SNK_DROP(n); SNK_PASS();
-    py::print(seen, d);  SNK_KEEP(d, seen); SNK_DROP(d, seen); SNK_CHECK_GC(16);
+    py::print(seen, d);  SNK_DROP(d, seen); SNK_CHECK_GC(16);
 }
 
 // L19: def again(d: dict[str, int], times: int) -> None:
@@ -57,6 +57,7 @@ void again(dict<str, Int> d, Int times)
                     (Int) _from_1, (Int) _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1,
                     (str) tmp_3);
     SNK_TRY {
+        // L22: for k, v in d.items():
         {
             auto&& held = d.items();  SNK_KEEP(held); SNK_GC();
             for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
@@ -77,7 +78,7 @@ void again(dict<str, Int> d, Int times)
                         SNK_KEEP(_from_1, _to_1);
                 if (_cut_1) {
                     py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                            SNK_KEEP(_range_1, _from_1, _to_1);
+                            SNK_KEEP(_range_1);
                     Int _big_1;  SNK_KEEP(_big_1);
                     for (; _range_1.next(_big_1); ) {
                                 SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(27);
@@ -101,9 +102,9 @@ void again(dict<str, Int> d, Int times)
     } SNK_EXCEPT(RuntimeError, e) {
         // L30: print(n, e)
         str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(30);
-        py::print(n, tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(30);
+        py::print(n, tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(30);
     } SNK_END_GUARD  SNK_DROP(times); SNK_PASS();
-    py::print(d);  SNK_KEEP(d); SNK_CHECK_GC(31);
+    py::print(d);  SNK_CHECK_GC(31);
 }
 
 // dict_entries_move.py's top, which the initialisation runs.
@@ -125,7 +126,6 @@ void snk_h_top()
             dict_entries_move::snk_h_set_size = true;
             // L35: churn({i: i for i in range(size)}, 100)
             dict<Int, Int> comp;  SNK_KEEP(comp);
-            // L35: {i: i for i in range(size)}, 100)
             Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
             Int size_1 = dict_entries_move::size;
             Int i_to_1 = size_1;  SNK_KEEP(i_to_1);
@@ -136,7 +136,7 @@ void snk_h_top()
                     SNK_KEEP(i_from_1, i_to_1);
             if (i_cut_1) {
                 py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                        SNK_KEEP(i_range_1, i_from_1, i_to_1);
+                        SNK_KEEP(i_range_1);
                 Int i_big_1;  SNK_KEEP(i_big_1);
                 for (; i_range_1.next(i_big_1); ) {
                             SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(35);
@@ -185,7 +185,7 @@ void snk_h_top()
     dict<Int, Int> snk_u = py::dict_merged(dict<Int, Int>(), dict_entries_move::base.copy());
             SNK_KEEP(snk_u); SNK_GC();
     dict_entries_move::churn(py::dict_merged(snk_u, dict<Int, Int>{{8, 1}}), 50);
-            SNK_KEEP(snk_u); SNK_DROP(snk_u); SNK_CHECK_GC(44);
+            SNK_DROP(snk_u); SNK_CHECK_GC(44);
     for (std::int64_t i_i_1 = 0; i_i_1 < 3; i_i_1++) {  SNK_GC();
         dict_entries_move::i = i_i_1;
         dict_entries_move::snk_h_set_i = true;

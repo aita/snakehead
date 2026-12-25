@@ -167,9 +167,8 @@ bool outer::snk_h_step(Int& out)
         if (py::delegate(inner_1, out)) {  SNK_KEEP(out);
             state = 1;
             return true;
-        } else {  SNK_KEEP(out);
         }
-                SNK_GC();
+                SNK_KEEP(out); SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 145);  SNK_GC();
             state = -1;
@@ -245,7 +244,7 @@ void comp_same_block()
         }
     }
     list<Int> r = comp;  SNK_DROP(comp);
-    py::print(r, _comp_24_8);  SNK_KEEP(_comp_24_8); SNK_DROP(_comp_24_8); SNK_CHECK_GC(25);
+    py::print(r, _comp_24_8);  SNK_DROP(_comp_24_8); SNK_CHECK_GC(25);
 }
 
 // L28: def comp_variable() -> None:
@@ -273,6 +272,7 @@ void unpacked_item()
     Int total = 0;
             SNK_ROOTS(_item37_8, total, (py::shadow::ErasedWide) held,
                     (py::shadow::ErasedWide) held_2);
+    // L40: for a, b in [(1, 2), (3, 4)]:
     {
         auto&& held = list<std::pair<Int, Int>>{std::pair<Int, Int>{1, 2},
                 std::pair<Int, Int>{3, 4}};  SNK_KEEP(held);
@@ -281,7 +281,7 @@ void unpacked_item()
             total += a * b;  SNK_KEEP(total);
         }
     }
-    py::print(total, _item37_8);  SNK_KEEP(_item37_8, total); SNK_DROP(_item37_8); SNK_CHECK_GC(42);
+    py::print(total, _item37_8);  SNK_DROP(_item37_8); SNK_CHECK_GC(42);
 }
 
 // L45: def formatted() -> None:
@@ -299,11 +299,9 @@ void formatted()
             SNK_ROOTS(_arg0, _arg1, _formatted, _arg0_52_8, _formatted_52_8, (str) arg1,
                     (str) formatted_2);
     str arg1 = py::format(3, "x");  SNK_KEEP(arg1); SNK_GC();
-    str formatted_2 = py::format(arg0, " ", arg1);
-            SNK_KEEP(formatted_2, arg1); SNK_DROP(arg1); SNK_GC();
+    str formatted_2 = py::format(arg0, " ", arg1);  SNK_KEEP(formatted_2); SNK_DROP(arg1); SNK_GC();
     str s = formatted_2;  SNK_DROP(formatted_2);
     py::print(s, _arg0, _arg1, _formatted, _arg0_52_8, _formatted_52_8);
-            SNK_KEEP(_arg0, _arg0_52_8, _arg1, _formatted, _formatted_52_8);
             SNK_DROP(_arg0, _arg0_52_8, _arg1, _formatted, _formatted_52_8); SNK_CHECK_GC(53);
 }
 
@@ -322,12 +320,11 @@ void reversed_start(Int a, Int n)
     Int i_by_1 = Int(1);
             SNK_ROOTS(out_, i_from_1, i_to_1, i_by_1, (py::RangeLoop<false>) i_range_1,
                     (Int) i_big_1);
-    const bool i_past_1 = py::range_past(i_from_1, i_to_1, i_by_1);
-            SNK_KEEP(i_from_1, i_to_1, i_by_1); SNK_GC();
+    const bool i_past_1 = py::range_past(i_from_1, i_to_1, i_by_1);  SNK_GC();
     if (i_past_1) {
         py::RangeLoop<false> i_range_1 =
                 py::RangeLoop<false>(py::range_last(i_from_1, i_to_1, i_by_1), i_from_1 - i_by_1,
-                -1);  SNK_KEEP(i_range_1, i_from_1, i_to_1, i_by_1); SNK_GC();
+                -1);  SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(60);
@@ -335,8 +332,7 @@ void reversed_start(Int a, Int n)
         }
                 SNK_GC();
     } else {
-        std::uint64_t i_left_1 = py::range_count(i_from_1, i_to_1, i_by_1);
-                SNK_KEEP(i_from_1, i_to_1, i_by_1); SNK_GC();
+        std::uint64_t i_left_1 = py::range_count(i_from_1, i_to_1, i_by_1);  SNK_GC();
         for (std::int64_t i = py::range_last(i_from_1, i_to_1, i_by_1).value(); i_left_1 != 0; ) {
                     SNK_GC_POLL(60);
             std::uint64_t i_block_1 = py::range_block_steps(i_left_1);
@@ -347,7 +343,7 @@ void reversed_start(Int a, Int n)
         }
                 SNK_GC();
     }
-    py::print(out_, _start60_22);  SNK_KEEP(out_); SNK_DROP(out_); SNK_CHECK_GC(62);
+    py::print(out_, _start60_22);  SNK_DROP(out_); SNK_CHECK_GC(62);
 }
 
 // L65: def any_all(xs: list[int]) -> None:
@@ -388,7 +384,7 @@ void sort_key(list<str> xs)
     // L74: print(sorted(xs, key=len), _key)
     list<str> tmp_1 = py::sorted_by(xs, lambda_closure_0{}, false);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(74);
-    py::print(tmp_1, _key);  SNK_KEEP(_key, tmp_1); SNK_DROP(_key, tmp_1); SNK_CHECK_GC(74);
+    py::print(tmp_1, _key);  SNK_DROP(_key, tmp_1); SNK_CHECK_GC(74);
 }
 
 // L83: def subject_and_parts(p: Point, q: tuple[int, int], d: dict[str, int]) -> None:
@@ -412,7 +408,7 @@ void subject_and_parts(Point* p, std::pair<Int, Int> q, dict<str, Int> d)
         Int yy = subject->y;  SNK_KEEP(yy);
         if (yy > 0) {
             matched = true;
-            py::print("first", yy);  SNK_KEEP(yy); SNK_CHECK_GC(91);
+            py::print("first", yy);  SNK_CHECK_GC(91);
         }
     }
     if (!matched) {
@@ -424,18 +420,18 @@ void subject_and_parts(Point* p, std::pair<Int, Int> q, dict<str, Int> d)
         }
     }
             SNK_DROP(subject);
-    Int subject0 = std::get<0>(q);  SNK_KEEP(subject0, q); SNK_GC();
-    Int subject1 = std::get<1>(q);  SNK_KEEP(subject1, q); SNK_DROP(q); SNK_GC();
+    Int subject0 = std::get<0>(q);  SNK_KEEP(subject0); SNK_GC();
+    Int subject1 = std::get<1>(q);  SNK_KEEP(subject1); SNK_DROP(q); SNK_GC();
     Int b;  SNK_KEEP(b);
     if (subject0 == 0) {
         b = subject1;  SNK_KEEP(b);
-        py::print("zero", b);  SNK_KEEP(b); SNK_CHECK_GC(98);
+        py::print("zero", b);  SNK_CHECK_GC(98);
     } else {
         Int a = subject0;
         b = subject1;  SNK_KEEP(b);
-        py::print("pair", a, b);  SNK_KEEP(b); SNK_CHECK_GC(100);
+        py::print("pair", a, b);  SNK_CHECK_GC(100);
     }
-    // L102: {"a": 1, **rest}:
+    // L102: {"a": 1, **rest}
     bool and_1 = d.contains("a");  SNK_GC();
     if (and_1) {
         Int item_1{};
@@ -444,6 +440,7 @@ void subject_and_parts(Point* p, std::pair<Int, Int> q, dict<str, Int> d)
     }
     if (and_1) {
         dict<str, Int> comp;  SNK_KEEP(comp);
+        // L102: {"a": 1, **rest}
         {
             auto&& held = d.items();  SNK_KEEP(held); SNK_GC();
             for (auto held_2 : held) {  SNK_KEEP(held_2);
@@ -462,7 +459,6 @@ void subject_and_parts(Point* p, std::pair<Int, Int> q, dict<str, Int> d)
     // L106: print(_subject_89_4, _matched_89_4, _subject0_96_4, _key_value(), _value)
     str _key_value_1 = hidden_names::_key_value();  SNK_CHECK(106);
     py::print(_subject_89_4, _matched_89_4, _subject0_96_4, _key_value_1, _value);
-            SNK_KEEP(_matched_89_4, _subject0_96_4, _subject_89_4, _value);
             SNK_DROP(_matched_89_4, _subject0_96_4, _subject_89_4, _value); SNK_CHECK_GC(106);
 }
 
@@ -521,9 +517,8 @@ void gen_item()
         auto& [a, b] = held;
         total += a + b;  SNK_KEEP(total);
     }
-            SNK_KEEP(item132_8); SNK_DROP(item132_8, two_1); SNK_CHECK_GC(132);
-    py::print(total, _item132_8);
-            SNK_KEEP(_item132_8, total); SNK_DROP(_item132_8); SNK_CHECK_GC(134);
+            SNK_DROP(item132_8, two_1); SNK_CHECK_GC(132);
+    py::print(total, _item132_8);  SNK_DROP(_item132_8); SNK_CHECK_GC(134);
 }
 
 // L148: def suspend_result() -> None:
@@ -535,13 +530,12 @@ void suspend_result()
     // L150: print(list(g))
     list<Int> comp;
     Int elt;
-    // L150: g))
     Generator<Int, py::NoneType, str>* generator_1 = g;  SNK_ROOTS(comp, elt, generator_1);
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(150);
         comp.append(elt);
     }
             SNK_KEEP(elt); SNK_DROP(generator_1); SNK_CHECK_GC(150);
-    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(150);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(150);
 }
 
 // L153: def nested_parts(xs: list[list[int]]) -> None:

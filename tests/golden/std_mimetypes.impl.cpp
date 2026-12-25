@@ -98,8 +98,7 @@ void main()
         std::pair<Optional<str>, Optional<str>> guess_file_type_1 =
                 types->guess_file_type(url, true);  SNK_CHECK(14);
         py::print(url, guess_type_1, guess_type_2, guess_file_type_1);
-                SNK_KEEP(guess_type_1, guess_type_2, url); SNK_DROP(guess_type_1, guess_type_2);
-                SNK_CHECK(14);
+                SNK_DROP(guess_type_1, guess_type_2); SNK_CHECK(14);
     }
             SNK_DROP(urls);
     {
@@ -116,8 +115,7 @@ void main()
                     SNK_KEEP(guess_extension_2); SNK_CHECK(16);
             py::print(t, snk_u, std_mimetypes::union_text_(guess_extension_1),
                     std_mimetypes::union_text_(guess_extension_2));
-                    SNK_KEEP(snk_u, t); SNK_DROP(guess_extension_1, guess_extension_2, snk_u);
-                    SNK_CHECK(16);
+                    SNK_DROP(guess_extension_1, guess_extension_2, snk_u); SNK_CHECK(16);
         }
     }
     ::snk::mimetypes::add_type("application/x-mine", ".mine", true);  SNK_CHECK(17);
@@ -138,7 +136,6 @@ void main()
             SNK_KEEP(guess_all_extensions_2); SNK_CHECK(19);
     py::print(guess_type_3, std_mimetypes::union_text_(guess_extension_3),
             py::line_arg(guess_type_4), guess_file_type_2, guess_all_extensions_2);
-            SNK_KEEP(guess_all_extensions_2, guess_file_type_2, guess_type_3);
             SNK_DROP(guess_all_extensions_2, guess_extension_3, guess_file_type_2, guess_type_3);
             SNK_DROP(guess_type_4); SNK_CHECK_GC(19);
     ::snk::os::makedirs(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
@@ -176,18 +173,16 @@ void main()
     list<str> guess_all_extensions_3 = db->guess_all_extensions("text/x-foo", true);
             SNK_KEEP(guess_all_extensions_3); SNK_DROP(db); SNK_CHECK(26);
     py::print(guess_type_6, guess_type_7, py::sorted(guess_all_extensions_3, false));
-            SNK_KEEP(guess_all_extensions_3, guess_type_6, guess_type_7);
             SNK_DROP(guess_all_extensions_3, guess_type_6, guess_type_7); SNK_CHECK_GC(26);
     Optional<dict<str, str>> made = ::snk::mimetypes::read_mime_types("build/std_mimetypes.types");
             SNK_KEEP(made); SNK_CHECK(27);
     if (made != none) {
         // L29: print(made[".foo"], made[".html"])
         str item_1{};
-        SNK_REQUIRE((*made).item(".foo", item_1), 29);  SNK_KEEP(item_1, made); SNK_GC();
+        SNK_REQUIRE((*made).item(".foo", item_1), 29);  SNK_KEEP(item_1); SNK_GC();
         str item_2{};
-        SNK_REQUIRE((*made).item(".html", item_2), 29);  SNK_KEEP(item_2, made); SNK_GC();
-        py::print(item_1, item_2);
-                SNK_KEEP(item_1, item_2); SNK_DROP(item_1, item_2); SNK_CHECK_GC(29);
+        SNK_REQUIRE((*made).item(".html", item_2), 29);  SNK_KEEP(item_2); SNK_GC();
+        py::print(item_1, item_2);  SNK_DROP(item_1, item_2); SNK_CHECK_GC(29);
     }
             SNK_DROP(made);
     // L30: print(mimetypes.read_mime_types("does-not-exist"))
@@ -219,7 +214,7 @@ void main()
     SNK_REQUIRE(::snk::mimetypes::common_types.item(".pic", item_5), 34);  SNK_KEEP(item_5);
     py::print(snk_u_1, snk_u_2, item_3, item_4,
             py::line_arg(item_5), py::len(::snk::mimetypes::knownfiles));
-            SNK_KEEP(item_3, item_4); SNK_DROP(item_3, item_4, item_5); SNK_CHECK_GC(34);
+            SNK_DROP(item_3, item_4, item_5); SNK_CHECK_GC(34);
 
     ::snk::os::remove(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             "build/std_mimetypes.types"});  SNK_CHECK(36);

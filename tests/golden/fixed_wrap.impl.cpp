@@ -198,7 +198,7 @@ void kept()
             static_cast<std::int64_t>(py::fixed_add<std::uint8_t>(p, static_cast<std::uint8_t>(1))),
             static_cast<std::int64_t>(q),
             static_cast<std::int64_t>(py::fixed_add<std::uint8_t>(a, static_cast<std::uint8_t>(1))),
-            static_cast<std::int64_t>(b));  SNK_KEEP(t); SNK_DROP(t); SNK_GC();
+            static_cast<std::int64_t>(b));  SNK_DROP(t); SNK_GC();
     bool c = static_cast<std::int64_t>(q) == 1;
     // L90: print((u8(250) if c else u8(1)) + 10, pick(c) + 10, max(u8(200), u8(100)) + 100,
     //         min(u8(3), u8(9), u8(1)) - 2)
@@ -245,36 +245,35 @@ void kept()
     py::print(tmp_7, snk_u_1, tmp_8, snk_u_2, snk_u_3, item_1,
             d.contains(static_cast<std::int64_t>(n)),
             str("ab").zfill(static_cast<std::int64_t>(
-            py::fixed_add<std::uint8_t>(n, static_cast<std::uint8_t>(2)))));
-            SNK_KEEP(item_1, snk_u_2, snk_u_3, tmp_7, tmp_8); SNK_CHECK_GC(98);
+            py::fixed_add<std::uint8_t>(n, static_cast<std::uint8_t>(2)))));  SNK_CHECK_GC(98);
     set<Int> s = set<Int>{1, 5};  SNK_KEEP(s);
-    py::discard_u64(s, m);  SNK_KEEP(s); SNK_GC();
+    py::discard_u64(s, m);  SNK_GC();
     // L101: print(m in xs, m not in d, m in s, d.get(m, -1), d.pop(m, -2), xs.count(m), len(s),
     //         bool(m), bool(u64(0)))
-    bool snk_u_4 = py::contains_u64(xs, m);  SNK_KEEP(xs); SNK_GC();
-    bool snk_u_5 = !py::contains_u64(d, m);  SNK_KEEP(d); SNK_GC();
-    bool snk_u_6 = py::contains_u64(s, m);  SNK_KEEP(s); SNK_GC();
-    Int snk_u_7 = py::get_u64(d, m, -1);  SNK_KEEP(snk_u_7, d); SNK_GC();
-    Int snk_u_8 = py::pop_u64(d, m, -2);  SNK_KEEP(snk_u_8, d); SNK_GC();
+    bool snk_u_4 = py::contains_u64(xs, m);  SNK_GC();
+    bool snk_u_5 = !py::contains_u64(d, m);  SNK_GC();
+    bool snk_u_6 = py::contains_u64(s, m);  SNK_GC();
+    Int snk_u_7 = py::get_u64(d, m, -1);  SNK_KEEP(snk_u_7); SNK_GC();
+    Int snk_u_8 = py::pop_u64(d, m, -2);  SNK_KEEP(snk_u_8); SNK_GC();
     py::print(snk_u_4, snk_u_5, snk_u_6, snk_u_7, snk_u_8, py::count_u64(xs, m), py::len(s),
             py::cmp_ne(m, 0), py::cmp_ne(static_cast<std::uint64_t>(0), 0));
-            SNK_KEEP(snk_u_7, snk_u_8, xs); SNK_DROP(s, xs); SNK_CHECK_GC(101);
+            SNK_DROP(s, xs); SNK_CHECK_GC(101);
     dict<Int, Int> dd = dict<Int, Int>{{1, 2}, {3, 4}};  SNK_KEEP(dd);
     std::uint64_t k3 = static_cast<std::uint64_t>(3);
     // L104: dd[k3] += 1
     Int item_2{};
     SNK_REQUIRE(py::item_u64(dd, k3, item_2), 104);  SNK_KEEP(item_2);
-    py::setitem_u64(dd, k3, item_2 + 1);  SNK_KEEP(dd); SNK_GC();
+    py::setitem_u64(dd, k3, item_2 + 1);  SNK_GC();
     // L105: dd[k3] *= 2
     Int item_3{};
     SNK_REQUIRE(py::item_u64(dd, k3, item_3), 105);  SNK_KEEP(item_3);
-    py::setitem_u64(dd, k3, item_3 * 2);  SNK_KEEP(dd); SNK_GC();
+    py::setitem_u64(dd, k3, item_3 * 2);  SNK_GC();
     // L106: print(dd, dd[k3])
     Int item_4{};
     SNK_REQUIRE(py::item_u64(dd, k3, item_4), 106);
-    py::print(dd, item_4);  SNK_KEEP(dd); SNK_CHECK_GC(106);
-    py::delitem_u64(dd, k3);  SNK_KEEP(dd); SNK_CHECK_GC(107);
-    py::print(dd);  SNK_KEEP(dd); SNK_DROP(dd); SNK_CHECK_GC(108);
+    py::print(dd, item_4);  SNK_CHECK_GC(106);
+    py::delitem_u64(dd, k3);  SNK_CHECK_GC(107);
+    py::print(dd);  SNK_DROP(dd); SNK_CHECK_GC(108);
     std::int64_t r = static_cast<std::int64_t>(static_cast<std::uint8_t>(250));
     // L110: print(r + 10, round(m >> 2) + 1, "%d %x %d" % (u8(250), u8(3), i64(-5)), "%*d|" %
     //         (u8(4), u8(7)))
@@ -284,13 +283,12 @@ void kept()
             " ", py::format_int(static_cast<std::int64_t>(-5), "d"));  SNK_KEEP(snk_u_9); SNK_GC();
     std::uint8_t arg1 = static_cast<std::uint8_t>(4);
     std::uint8_t arg2 = static_cast<std::uint8_t>(7);
-    // L110: "%*d|" % (u8(4), u8(7)))
     str tmp_9 = py::format_int(static_cast<std::int64_t>(arg2),
             py::format(py::percent_spec("", "d", "d", static_cast<std::int64_t>(arg1), false, 0)));
             SNK_KEEP(tmp_9); SNK_DROP(d); SNK_CHECK_GC(110);
-    str formatted = py::format(tmp_9, "|");  SNK_KEEP(formatted, tmp_9); SNK_DROP(tmp_9); SNK_GC();
+    str formatted = py::format(tmp_9, "|");  SNK_KEEP(formatted); SNK_DROP(tmp_9); SNK_GC();
     py::print(r + 10, Int::from_u64(py::fixed_rshift<std::uint64_t>(m, 2)) + 1, snk_u_9, formatted);
-            SNK_KEEP(formatted, snk_u_9); SNK_DROP(formatted, snk_u_9); SNK_CHECK_GC(110);
+            SNK_DROP(formatted, snk_u_9); SNK_CHECK_GC(110);
 }
 
 // L113: def main() -> None:
@@ -329,8 +327,7 @@ void main()
     SNK_REQUIRE(squares_1.item(-1, item_1), 120);
     Int print_arg4 = item_1;
     str print_text0 = b->str_();  SNK_DROP(b);
-    py::print(print_text0, print_arg1, print_arg2, print_arg3, print_arg4);
-            SNK_KEEP(print_arg1, print_arg2, print_arg3); SNK_CHECK_GC(120);
+    py::print(print_text0, print_arg1, print_arg2, print_arg3, print_arg4);  SNK_CHECK_GC(120);
     // L121: print(squares(king_moves(0)), squares(king_moves(63)), popcount(king_moves(27)))
     std::uint64_t king_moves_1 = fixed_wrap::king_moves(0);  SNK_CHECK(121);
     list<Int> squares_2 = fixed_wrap::squares(king_moves_1);  SNK_KEEP(squares_2); SNK_CHECK(121);
@@ -338,8 +335,7 @@ void main()
     list<Int> squares_3 = fixed_wrap::squares(king_moves_2);  SNK_KEEP(squares_3); SNK_CHECK(121);
     std::uint64_t king_moves_3 = fixed_wrap::king_moves(27);  SNK_CHECK(121);
     Int popcount_1 = fixed_wrap::popcount(king_moves_3);  SNK_CHECK(121);
-    py::print(squares_2, squares_3, popcount_1);
-            SNK_KEEP(squares_2, squares_3); SNK_DROP(squares_2, squares_3); SNK_CHECK_GC(121);
+    py::print(squares_2, squares_3, popcount_1);  SNK_DROP(squares_2, squares_3); SNK_CHECK_GC(121);
     std::uint64_t x = static_cast<std::uint64_t>(5);
     x = py::fixed_sub<std::uint64_t>(x, static_cast<std::uint64_t>(7));
     x = py::fixed_mul<std::uint64_t>(x, static_cast<std::uint64_t>(3));
@@ -398,11 +394,10 @@ void main()
     counts.set_unchecked(0, py::fixed_add<std::uint8_t>(counts.unchecked(0),
             static_cast<std::uint8_t>(3)));
     py::print(counts, py::sorted(list<std::uint64_t>{h8, static_cast<std::uint64_t>(1), ALL},
-            false));  SNK_KEEP(counts); SNK_DROP(counts); SNK_GC();
+            false));  SNK_DROP(counts); SNK_GC();
     Drone* d = py::init_rooted(py::make<Drone>(), static_cast<std::int32_t>(5));
             SNK_KEEP(d); SNK_GC();
-    py::reflect::set(d, "armour", py::box(Int(std::int64_t{1099511627783})));
-            SNK_KEEP(d); SNK_CHECK_GC(139);
+    py::reflect::set(d, "armour", py::box(Int(std::int64_t{1099511627783})));  SNK_CHECK_GC(139);
     py::print(static_cast<std::int64_t>(d->armour), d->str_());  SNK_DROP(d); SNK_CHECK_GC(140);
     fixed_wrap::kept();  SNK_CHECK(141);
 }

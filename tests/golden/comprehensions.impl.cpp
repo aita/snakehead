@@ -256,8 +256,7 @@ void main()
     Int min_of_comp = 0;  SNK_KEEP(min_of_comp);
     bool seen_of_comp_2 = false;
     for (Int x_5 : xs) {  SNK_KEEP(x_5); SNK_POLL(48);
-        Int item_of_comp_2 = -x_5;
-                SNK_KEEP(item_of_comp_2); SNK_GC_BIG(item_of_comp_2); SNK_KEEP(item_of_comp_2);
+        Int item_of_comp_2 = -x_5;  SNK_KEEP(item_of_comp_2); SNK_GC_BIG(item_of_comp_2);
         if (!seen_of_comp_2) {
             min_of_comp = item_of_comp_2;  SNK_KEEP(min_of_comp);
             seen_of_comp_2 = true;
@@ -268,8 +267,7 @@ void main()
     if (!seen_of_comp_2) {
         min_of_comp = py::list_min(list<Int>());  SNK_KEEP(min_of_comp); SNK_CHECK_GC(48);
     }
-    py::print(sum_of_comp, max_of_comp, min_of_comp);
-            SNK_KEEP(max_of_comp, min_of_comp, sum_of_comp); SNK_CHECK_GC(48);
+    py::print(sum_of_comp, max_of_comp, min_of_comp);  SNK_CHECK_GC(48);
     // L49: print(sorted(x % 4 for x in xs), sorted({x % 3 for x in xs}))
     list<Int> comp_2;  SNK_KEEP(comp_2);
     for (Int x_6 : xs) {  SNK_KEEP(x_6); SNK_GC_POLL(49);
@@ -280,8 +278,7 @@ void main()
     for (Int x_7 : xs) {  SNK_KEEP(x_7); SNK_GC_POLL(49);
         comp_3.add(x_7 % 3);
     }
-    py::print(comp_2, comp_3.sorted());
-            SNK_KEEP(comp_2); SNK_DROP(comp_2, comp_3); SNK_CHECK_GC(49);
+    py::print(comp_2, comp_3.sorted());  SNK_DROP(comp_2, comp_3); SNK_CHECK_GC(49);
     // L50: print(any(x > 8 for x in xs), all(x > 0 for x in xs), any(x > 100 for x in xs), all(x >
     //         1 for x in xs))
     bool comp_4 = false;
@@ -316,7 +313,6 @@ void main()
     // L51: print(any(noisy(x) > 3 for x in xs))
     bool comp_8 = false;
     for (Int x_12 : xs) {  SNK_POLL(51);
-        // L51: any(noisy(x) > 3 for x in xs))
         Int noisy_1 = comprehensions::noisy(x_12);  SNK_CHECK(51);
         if (noisy_1 > 3) {
             comp_8 = true;
@@ -327,7 +323,6 @@ void main()
     // L52: print(all(noisy(x) < 4 for x in xs))
     bool comp_9 = true;
     for (Int x_13 : xs) {  SNK_POLL(52);
-        // L52: all(noisy(x) < 4 for x in xs))
         Int noisy_2 = comprehensions::noisy(x_13);  SNK_CHECK(52);
         if (!(noisy_2 < 4)) {
             comp_9 = false;
@@ -363,7 +358,6 @@ void main()
         {
             auto&& held_3 = list<Int>{5, 9};  SNK_KEEP(held_3);
             for (Int y : held_3) {  SNK_KEEP(y); SNK_GC_POLL(54);
-                // L54: any(x == y for x in xs for y in [5, 9] if noisy(x) > 0))
                 Int noisy_3 = comprehensions::noisy(x_14);  SNK_CHECK(54);
                 if (noisy_3 > 0) {
                     if (x_14 == y) {
@@ -381,17 +375,15 @@ void main()
     // L55: print("-".join(str(x) for x in xs), list(x + 1 for x in xs), list(xs))
     list<str> comp_13;  SNK_KEEP(comp_13);
     for (Int x_15 : xs) {  SNK_KEEP(x_15); SNK_GC_POLL(55);
-        // L55: (str(x) for x in xs), list(x + 1 for x in xs), list(xs))
-        str tmp_1 = py::to_str(x_15);  SNK_KEEP(x_15); SNK_CHECK(55);
+        str tmp_1 = py::to_str(x_15);  SNK_CHECK(55);
         comp_13.append(tmp_1);
     }
-    str snk_u = str("-").join(comp_13);  SNK_KEEP(snk_u, comp_13); SNK_DROP(comp_13); SNK_GC();
+    str snk_u = str("-").join(comp_13);  SNK_KEEP(snk_u); SNK_DROP(comp_13); SNK_GC();
     list<Int> comp_14;  SNK_KEEP(comp_14);
     for (Int x_16 : xs) {  SNK_KEEP(x_16); SNK_GC_POLL(55);
         comp_14.append(x_16 + 1);
     }
-    py::print(snk_u, comp_14, xs.copy());
-            SNK_KEEP(comp_14, snk_u); SNK_DROP(comp_14, snk_u); SNK_CHECK_GC(55);
+    py::print(snk_u, comp_14, xs.copy());  SNK_DROP(comp_14, snk_u); SNK_CHECK_GC(55);
     dict<Int, list<Int>> comp_15;  SNK_KEEP(comp_15);
     for (std::int64_t k = 0; k < 4; ) {  SNK_GC_POLL(56);
         const std::int64_t k_end_1 = py::range_block_end(k, 4, 1);
@@ -417,7 +409,7 @@ void main()
         }
     }
             SNK_CHECK(57);
-    py::print(d, comp_17);  SNK_KEEP(d, comp_17); SNK_DROP(comp_17); SNK_CHECK_GC(57);
+    py::print(d, comp_17);  SNK_DROP(comp_17); SNK_CHECK_GC(57);
     Int n = 0;  SNK_KEEP(n);
     // L59: while sum(1 for x in xs if x > n) > 3:
     //          n += 1
@@ -430,9 +422,9 @@ void main()
         }
         if (!(sum_of_comp_2 > 3))
             break;  SNK_POLL(59);
-        n += 1;  SNK_KEEP(n); SNK_GC_BIG(n); SNK_KEEP(n);
+        n += 1;  SNK_KEEP(n); SNK_GC_BIG(n);
     }
-    py::print(n);  SNK_KEEP(n); SNK_CHECK_GC(61);
+    py::print(n);  SNK_CHECK_GC(61);
     // L62: ys = [x for x in xs] if n > 2 else [noisy(x) for x in xs]
     list<Int> value_1 = py::unset<list<Int>>();  SNK_KEEP(value_1);
     if (n > 2) {
@@ -444,7 +436,6 @@ void main()
     } else {
         list<Int> comp_19;  SNK_KEEP(comp_19);
         for (Int x_19 : xs) {  SNK_KEEP(x_19); SNK_GC_POLL(62);
-            // L62: [noisy(x) for x in xs]
             Int noisy_4 = comprehensions::noisy(x_19);  SNK_CHECK(62);
             comp_19.append(noisy_4);
         }
@@ -461,8 +452,7 @@ void main()
             len_of_comp_2 += 1;
         }
     }
-    py::print(ys, noisy_5 + py::small(len_of_comp_2));
-            SNK_KEEP(ys); SNK_DROP(ys); SNK_CHECK_GC(63);
+    py::print(ys, noisy_5 + py::small(len_of_comp_2));  SNK_DROP(ys); SNK_CHECK_GC(63);
     // L64: s = set(x * x for x in xs)
     set<Int> comp_20;  SNK_KEEP(comp_20);
     for (Int x_21 : xs) {  SNK_KEEP(x_21); SNK_GC_POLL(64);
@@ -483,7 +473,7 @@ void main()
         and_1 = comp_21;
     }
             SNK_DROP(xs);
-    py::print(snk_u_1, and_1);  SNK_KEEP(snk_u_1); SNK_DROP(snk_u_1); SNK_CHECK_GC(65);
+    py::print(snk_u_1, and_1);  SNK_DROP(snk_u_1); SNK_CHECK_GC(65);
     Int total = 0;  SNK_KEEP(total);
     // L67: for row in [[c * r for c in range(3)] for r in range(3)]:
     //          total += sum(v for v in row if v % 2 == 0)
@@ -509,7 +499,7 @@ void main()
         total += sum_of_comp_3;  SNK_KEEP(total);
     }
             SNK_DROP(comp_22);
-    py::print(total);  SNK_KEEP(total); SNK_CHECK_GC(69);
+    py::print(total);  SNK_CHECK_GC(69);
     list<Int> ws{3, 1, 4, 1, 5};  SNK_KEEP(ws);
     SNK_TRY {
         // L72: print(len([check(x) for x in ws]))
@@ -526,7 +516,6 @@ void main()
         // L76: print(any(check(x) > 3 for x in ws))
         bool comp_24 = false;
         for (Int x_24 : ws) {  SNK_POLL(76);
-            // L76: any(check(x) > 3 for x in ws))
             Int check_1 = comprehensions::check(x_24);  SNK_CHECK(76);
             if (check_1 > 3) {
                 comp_24 = true;
@@ -547,14 +536,12 @@ void main()
         comp_25.append(g);
     }
             SNK_KEEP(g); SNK_DROP(gen_1); SNK_CHECK(80);
-    py::print(result_1, comp_25);
-            SNK_KEEP(result_1, comp_25); SNK_DROP(result_1, comp_25); SNK_CHECK_GC(80);
+    py::print(result_1, comp_25);  SNK_DROP(result_1, comp_25); SNK_CHECK_GC(80);
     Box* b = py::init(box_obj.make(), ws);  SNK_KEEP(b); SNK_GC();
     // L82: print(b.big(), b.count(2), [p.x for p in [P(x) for x in ws]])
     list<Int> big_1 = b->big();  SNK_KEEP(big_1); SNK_CHECK(82);
     Int count_1 = b->count(2);  SNK_KEEP(count_1); SNK_DROP(b); SNK_CHECK(82);
     list<Int> comp_26;  SNK_KEEP(comp_26);
-    // L82: [p.x for p in [P(x) for x in ws]])
     list<P*> comp_27;  SNK_KEEP(comp_27);
     for (Int x_25 : ws) {  SNK_KEEP(x_25); SNK_GC_POLL(82);
         comp_27.append(py::init_rooted(py::make<P>(), x_25));
@@ -564,8 +551,7 @@ void main()
         comp_26.append(p->x);
     }
             SNK_DROP(comp_27);
-    py::print(big_1, count_1, comp_26);
-            SNK_KEEP(big_1, count_1, comp_26); SNK_DROP(big_1, comp_26); SNK_CHECK_GC(82);
+    py::print(big_1, count_1, comp_26);  SNK_DROP(big_1, comp_26); SNK_CHECK_GC(82);
     // L83: print([[y for y in range(x)] for x in range(3)], sum(sum(r) for r in [[1, 2], [3]]))
     list<list<Int>> comp_28;  SNK_KEEP(comp_28);
     for (std::int64_t x_26 = 0; x_26 < 3; ) {  SNK_GC_POLL(83);
@@ -585,11 +571,10 @@ void main()
     {
         auto&& held_7 = list<list<Int>>{list<Int>{1, 2}, list<Int>{3}};  SNK_KEEP(held_7);
         for (list<Int> r_2 : held_7) {  SNK_KEEP(r_2); SNK_GC_POLL(83);
-            sum_of_comp_4 += py::list_sum(r_2);  SNK_KEEP(sum_of_comp_4, r_2);
+            sum_of_comp_4 += py::list_sum(r_2);  SNK_KEEP(sum_of_comp_4);
         }
     }
-    py::print(comp_28, sum_of_comp_4);
-            SNK_KEEP(comp_28, sum_of_comp_4); SNK_DROP(comp_28); SNK_CHECK_GC(83);
+    py::print(comp_28, sum_of_comp_4);  SNK_DROP(comp_28); SNK_CHECK_GC(83);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

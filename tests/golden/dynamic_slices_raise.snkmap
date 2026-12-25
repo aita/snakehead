@@ -33,33 +33,33 @@ c 62 89 6 g
 121 32 f(a, v)
 l 121 122
 124 34 print(type(e).__name__, e, a)
-l 123 128
-f 117 129 30 tries
-132 37 def s1(a, v):
-136 38 a[1:3] = v
-f 133 138 37 s1
-141 41 def s2(a, v):
-145 42 a[::2] = v
-f 142 147 41 s2
-150 45 def s3(a, v):
-155 46 a.extend(v)
-f 151 156 45 s3
-159 49 def s4(a, v):
-163 50 a += v
-f 160 164 49 s4
-167 0 
-180 53 for f in (s1, s2, s3, s4):
-g 186
-187 53 for f in (s1, s2, s3, s4):
-g 194
-195 53 for f in (s1, s2, s3, s4):
-g 202
-203 53 for f in (s1, s2, s3, s4):
-g 210
-211 53 for f in (s1, s2, s3, s4):
-226 54 for v in (g, Bad, Bad2):
-g 230
-231 54 for v in (g, Bad, Bad2):
-243 55 tries(f, [1, 2, 3, 4], v())
-f 168 253 1 <module>
-257 0 
+l 123 127
+f 117 128 30 tries
+131 37 def s1(a, v):
+135 38 a[1:3] = v
+f 132 137 37 s1
+140 41 def s2(a, v):
+144 42 a[::2] = v
+f 141 146 41 s2
+149 45 def s3(a, v):
+154 46 a.extend(v)
+f 150 155 45 s3
+158 49 def s4(a, v):
+162 50 a += v
+f 159 163 49 s4
+166 0 
+179 53 for f in (s1, s2, s3, s4):
+g 185
+186 53 for f in (s1, s2, s3, s4):
+g 193
+194 53 for f in (s1, s2, s3, s4):
+g 201
+202 53 for f in (s1, s2, s3, s4):
+g 209
+210 53 for f in (s1, s2, s3, s4):
+224 54 for v in (g, Bad, Bad2):
+g 228
+229 54 for v in (g, Bad, Bad2):
+240 55 tries(f, [1, 2, 3, 4], v())
+f 167 250 1 <module>
+254 0 

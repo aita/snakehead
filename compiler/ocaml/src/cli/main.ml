@@ -27,6 +27,8 @@ let usage =
   fmt FILE...        format each file in place as ruff format does; --check lists the files
                      that would change (exit 1), --diff prints the change; --no-infer only
                      formats (the one mode for now)
+  vm --module FILE   compile a module, or a package's directory, alone: for a program on the register VM
+                     to load while it runs, with importlib.import_module (FILE.shbc, -o PATH)
   vm FILE            compile to an image for the register VM (FILE.shbc, -o PATH); with --run,
                      run it with shvm (docs/design/microcontroller.md); --uses PATH: also the list of the
                      instructions and natives it uses, a header for a firmware with no others
@@ -69,6 +71,10 @@ options:
   --size=small       build, run: a release build for size before speed (-Oz; gcc -Os, MSVC /O1); the same
                      program, some 20% smaller and slower where it computes; also build(size="small")
                      in snakehead.build, which --size=normal overrides. The dev profile is as it is
+  --cpu NAME         build, run: a release build that uses every instruction of the processor NAME, as the C++
+                     compiler names it: x86-64-v3 (AVX2), x86-64-v4 (AVX-512), znver4, native (this machine);
+                     it stops with an illegal instruction on one that lacks them. baseline (the default):
+                     any of the target's. The program's results are the same; also build(cpu="...")
   --static-cxx       build, run: the C++ standard library is linked into the program (Linux:
                      libstdc++ and libgcc; MSVC: /MT), which then runs where it is not installed;
                      also build(static_cxx=True) in snakehead.build. macOS has no static one
@@ -185,6 +191,7 @@ type opts = {
   mutable debug : bool;
   mutable debug_checks : bool;  (** --debug-checks: the runtime's debug checks in the release profile too *)
   mutable release : bool option;
+  mutable cpu : string option;  (** --cpu *)
   mutable small : bool option;  (** --size=small, --size=normal *)
   mutable static_cxx : bool;  (** --static-cxx, or the project's build(static_cxx=True) *)
   mutable shipping : bool;
@@ -205,6 +212,7 @@ type opts = {
   mutable write_record : string option;
   mutable jobs : int option;
   mutable vm_run : bool;  (** vm --run *)
+  mutable vm_module : bool;  (** vm --module: a module for importlib.import_module *)
   mutable vm_uses : string option;  (** vm --uses PATH *)
   mutable device : string option;  (** repl --device CMD *)
   mutable typed_repl : bool;  (** repl --typed *)
@@ -247,12 +255,12 @@ let int_size s =
   | None -> prerr_endline ("--int takes big, native, 64 or 32, not " ^ s); exit 2
 
 let parse_opts args =
-  let o = { file = None; out = None; cc = "clang"; cc_given = None; pack = None; shvm = None; kind = None; cpp_options = []; runtime = None; debug = true; debug_checks = false; release = None; small = None; static_cxx = false; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; relations = false; ranges = false; opts = false; no_opt = None; args = []; project = None; explain = false;
+  let o = { file = None; out = None; cc = "clang"; cc_given = None; pack = None; shvm = None; kind = None; cpp_options = []; runtime = None; debug = true; debug_checks = false; release = None; small = None; cpu = None; static_cxx = false; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; relations = false; ranges = false; opts = false; no_opt = None; args = []; project = None; explain = false;
             modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None; libs = None; int_size = None;
-            vm_run = false; vm_uses = None; device = None; typed_repl = false; dynamic = None; from_hir = false; analyse = false } in
+            vm_run = false; vm_module = false; vm_uses = None; device = None; typed_repl = false; dynamic = None; from_hir = false; analyse = false } in
   let cpp_only x =
-    List.mem x [ "--release"; "--size"; "--dev"; "--static-cxx"; "--debug-checks"; "--shipping"; "--gc"; "--no-debug"; "--modules"; "--no-modules"; "--assert-ranges"; "--no-eager-free"; "--timings"; "--explain" ]
-    || String.starts_with ~prefix:"--threads=" x || String.starts_with ~prefix:"--size=" x in
+    List.mem x [ "--release"; "--size"; "--cpu"; "--dev"; "--static-cxx"; "--debug-checks"; "--shipping"; "--gc"; "--no-debug"; "--modules"; "--no-modules"; "--assert-ranges"; "--no-eager-free"; "--timings"; "--explain" ]
+    || String.starts_with ~prefix:"--threads=" x || String.starts_with ~prefix:"--size=" x || String.starts_with ~prefix:"--cpu=" x in
   let rec go args =
     (match args with x :: _ when cpp_only x -> o.cpp_options <- o.cpp_options @ [ x ] | _ -> ());
     match args with
@@ -271,6 +279,7 @@ let parse_opts args =
     | "--debug-checks" :: rest -> o.debug_checks <- true; go rest
     | "--dump-cpp-tree" :: f :: rest -> Driver.Tree_dump.path := Some f; go rest
     | "--run" :: rest -> o.vm_run <- true; go rest
+    | "--module" :: rest -> o.vm_module <- true; go rest
     | "--uses" :: p :: rest -> o.vm_uses <- Some p; go rest
     | "--device" :: d :: rest -> o.device <- Some d; go rest
     | "--from-hir" :: rest -> o.from_hir <- true; go rest
@@ -293,6 +302,8 @@ let parse_opts args =
     | "--dev" :: rest -> o.release <- Some false; go rest
     | ("--size=small" | "--size=normal" as s) :: rest -> o.small <- Some (s = "--size=small"); go rest
     | "--size" :: ("small" | "normal" as s) :: rest -> o.small <- Some (s = "small"); go rest
+    | "--cpu" :: c :: rest -> o.cpu <- Some c; go rest
+    | s :: rest when String.starts_with ~prefix:"--cpu=" s -> o.cpu <- Some (String.sub s 6 (String.length s - 6)); go rest
     | "--size" :: s :: _ -> prerr_endline ("--size takes small or normal, not " ^ s); exit 2
     | "--static-cxx" :: rest -> o.static_cxx <- true; go rest
     | "--shipping" :: rest -> o.shipping <- true; go rest
@@ -338,7 +349,11 @@ let parse_opts args =
   o
 
 (* [release]: the project's default profile (build(release=True)), which --release and --dev override *)
-let toolchain ?(release = false) ?(small = false) ?(static_cxx = false) o ~build_dir =
+let toolchain ?(release = false) ?(small = false) ?(static_cxx = false) ?cpu o ~build_dir =
+  (fun t -> match (match o.cpu with Some _ as c -> c | None -> cpu) with
+    | None -> t
+    | Some c when Driver.Toolchain.valid_cpu c -> Driver.Toolchain.with_cpu c t
+    | Some c -> failwith (Printf.sprintf "--cpu takes a processor's name (x86-64-v3, native, baseline), not %S" c)) @@
   (fun t -> if Option.value o.small ~default:small then Driver.Toolchain.with_small t else t) @@
   (fun t -> if o.static_cxx || static_cxx then Driver.Toolchain.with_static_cxx t else t) @@
   let profile = if Option.value o.release ~default:release then Driver.Toolchain.Release else Driver.Toolchain.Dev in
@@ -528,6 +543,10 @@ let () =
     prerr_endline ("snakehead " ^ cmd ^ ": --from-hir reads a program for cpp, vm or hir");
     exit 2
   end;
+  if o.vm_module && (cmd <> "vm" || o.vm_run || o.from_hir) then begin
+    prerr_endline "--module compiles a module for a program to load: snakehead vm --module FILE [-o PATH]";
+    exit 2
+  end;
   if o.from_hir && o.int_size <> None then begin
     prerr_endline "--int and --no-bigint are of a program's check: its HIR says what int is";
     exit 2
@@ -641,6 +660,7 @@ let () =
       print_endline (file ^ ": ok")
     | "vm" ->
       if not !Syntax.Int_mode.bigint then failwith vm_without_bigint;
+      if o.vm_module then Vm_cmd.vm_module ~project ~out:o.out file else
       Vm_cmd.vm ?program ~project ?runtime:o.runtime ~libs ~out:o.out ~uses:o.vm_uses ~run:o.vm_run ~args:o.args file
     | "hir" ->
       let p = match program with
@@ -683,7 +703,7 @@ let () =
         place kind;
         (* (an .AppImage is for systems whose C++ library is another, or missing) *)
         let static_cxx = project.static_cxx || (kind = "native" && List.mem "appimage" packs) in
-        let t = toolchain ~release:project.release ~small:project.small ~static_cxx (if kind = "wasm" then { o with cc = "wasm" } else o) ~build_dir in
+        let t = toolchain ~release:project.release ~small:project.small ~static_cxx ?cpu:project.cpu (if kind = "wasm" then { o with cc = "wasm" } else o) ~build_dir in
         let exe = laid (Driver.Build.build t ~project ?runtime:o.runtime ~explain:o.explain ~modules ~shipping:o.shipping ~libs:(if packs = [ "file" ] then libs else libs_to_ship) ?jobs:o.jobs ~build_dir file) in
         (exe, fun () -> match t.kind with
           | Driver.Toolchain.Emscripten em -> Driver.Wasm.run ~em exe o.args
@@ -693,6 +713,7 @@ let () =
       if List.length kinds > 1 then Syntax.Diag.once_a_build ();
       (* the image first, which is checked before any kind writes a file *)
       let image = Option.map (fun kind -> place kind; Kinds.image ~kind ~project file) (List.find_opt Kinds.on_vm kinds) in
+      let loading = Vmgen.loads_modules () in
       (* (of the program as the image has it: a compiled kind loads it again) *)
       let needs = List.map (fun (l : Driver.Native.t) -> l.name) (Driver.Native.needed ()) in
       let built = List.map (fun kind ->
@@ -700,9 +721,9 @@ let () =
           | "bytecode" ->
             place kind;
             let out = laid (Kinds.write_bytecode ?runtime:o.runtime ~project ~build_dir file (Option.get image)) in
-            (out, fun () -> Driver.Toolchain.run ~program:true (Vm_cmd.shvm ?runtime:o.runtime ~libs ~project ()) (out :: o.args))
+            (out, fun () -> Driver.Toolchain.run ~program:true (Vm_cmd.shvm ?runtime:o.runtime ~libs ~project ~loading ()) (out :: o.args))
           | "bundle" ->
-            let shvm = Vm_cmd.shvm_to_ship ?runtime:o.runtime ?given:o.shvm ~libs:libs_to_ship ~project () in
+            let shvm = Vm_cmd.shvm_to_ship ?runtime:o.runtime ?given:o.shvm ~loading ~libs:libs_to_ship ~project () in
             place kind;
             let out = laid (Kinds.write_bundle ?runtime:o.runtime ~needs ~project ~build_dir ~shvm file (Option.get image)) in
             (out, fun () -> Driver.Toolchain.run ~program:true out o.args)

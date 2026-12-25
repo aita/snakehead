@@ -82,7 +82,6 @@ Int Calls::make()
         tcall_value = py::init(dog_obj.make(), py::small(tcall_arg0));
                 SNK_KEEP(tcall_value); SNK_GC();
     } else {
-        // L65: self.kind(3).n
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(
                 str(
@@ -174,8 +173,7 @@ void snk_h_top()
     Int snk_u_2 = class_constants_values::snk_h_class_CallsZd_other(Int(5));  SNK_KEEP(snk_u_2);
     Int snk_u_3 = class_constants_values::snk_h_class_CallsZd_named(Int(6));  SNK_KEEP(snk_u_3);
     Int through_1 = py::class_object<Calls>()->through();  SNK_KEEP(through_1); SNK_CHECK_GC(69);
-    py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, through_1);
-            SNK_KEEP(snk_u, snk_u_1, snk_u_2, snk_u_3, through_1); SNK_CHECK_GC(69);
+    py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, through_1);  SNK_CHECK_GC(69);
     Dog* tcall_value;
     // L70: print(Calls().make(), Calls.kind(5).n)
     Int make_1 = calls_obj.make()->make();  SNK_KEEP(make_1); SNK_CHECK_GC(70);
@@ -186,7 +184,6 @@ void snk_h_top()
         tcall_value = py::init(dog_obj.make(), py::small(tcall_arg0));
                 SNK_KEEP(tcall_value); SNK_GC();
     } else {
-        // L70: Calls.kind(5).n)
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(
                 str(
@@ -194,7 +191,7 @@ void snk_h_top()
                 70);
     }
             SNK_DROP(tcall_type);
-    py::print(make_1, tcall_value->n);  SNK_KEEP(make_1); SNK_DROP(tcall_value); SNK_CHECK_GC(70);
+    py::print(make_1, tcall_value->n);  SNK_DROP(tcall_value); SNK_CHECK_GC(70);
 }
 
 // The module's initialisation (class_constants_values.py's top): it runs once, at the first import

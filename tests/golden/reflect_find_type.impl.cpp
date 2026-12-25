@@ -75,7 +75,6 @@ void load(str name)
         str ftype_attr = ftype_name.slice(ftype_name.rfind(".") + 1, py::len(ftype_name));
                 SNK_KEEP(ftype_attr); SNK_GC();
         if (py::len(ftype_attr) > 4 && ftype_attr.startswith("__") && ftype_attr.endswith("__")) {
-            // L33: reflect.find_type(name, Plugin)
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("'", ftype_name, "' is not a class derived from Plugin"))),
                     33);
@@ -84,12 +83,10 @@ void load(str name)
         if (ftype_name == "Echo") {
             ftype_value = &Echo::descriptor;  SNK_KEEP(ftype_value);
         } else if (ftype_name == "LIMIT") {
-            // L33: reflect.find_type(name, Plugin)
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("'", ftype_name, "' is not a class derived from Plugin"))),
                     33);
         } else if (ftype_name == "Other") {
-            // L33: reflect.find_type(name, Plugin)
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("'", ftype_name, "' is not a class derived from Plugin"))),
                     33);
@@ -98,54 +95,44 @@ void load(str name)
         } else if (ftype_name == "__main__.Echo") {
             ftype_value = &Echo::descriptor;  SNK_KEEP(ftype_value);
         } else if (ftype_name == "__main__.LIMIT") {
-            // L33: reflect.find_type(name, Plugin)
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("'", ftype_name, "' is not a class derived from Plugin"))),
                     33);
         } else if (ftype_name == "__main__.Other") {
-            // L33: reflect.find_type(name, Plugin)
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("'", ftype_name, "' is not a class derived from Plugin"))),
                     33);
         } else if (ftype_name == "__main__.Plugin") {
             ftype_value = &Plugin::descriptor;  SNK_KEEP(ftype_value);
         } else if (ftype_name == "__main__.helper") {
-            // L33: reflect.find_type(name, Plugin)
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("'", ftype_name, "' is not a class derived from Plugin"))),
                     33);
         } else if (ftype_name == "__main__.load") {
-            // L33: reflect.find_type(name, Plugin)
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("'", ftype_name, "' is not a class derived from Plugin"))),
                     33);
         } else if (ftype_name == "__main__.main") {
-            // L33: reflect.find_type(name, Plugin)
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("'", ftype_name, "' is not a class derived from Plugin"))),
                     33);
         } else if (ftype_name == "__main__.reflect") {
-            // L33: reflect.find_type(name, Plugin)
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("'", ftype_name, "' is not a class derived from Plugin"))),
                     33);
         } else if (ftype_name == "helper") {
-            // L33: reflect.find_type(name, Plugin)
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("'", ftype_name, "' is not a class derived from Plugin"))),
                     33);
         } else if (ftype_name == "load") {
-            // L33: reflect.find_type(name, Plugin)
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("'", ftype_name, "' is not a class derived from Plugin"))),
                     33);
         } else if (ftype_name == "main") {
-            // L33: reflect.find_type(name, Plugin)
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("'", ftype_name, "' is not a class derived from Plugin"))),
                     33);
         } else if (ftype_name == "reflect") {
-            // L33: reflect.find_type(name, Plugin)
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("'", ftype_name, "' is not a class derived from Plugin"))),
                     33);
@@ -157,13 +144,13 @@ void load(str name)
     } SNK_EXCEPT(TypeError, e) {
         // L35: print("TypeError:", e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
-        py::print("TypeError:", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(35);
+        py::print("TypeError:", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(35);
         returning = true;
     } SNK_END_TRY
     if (returning)
         return;
     if (t == none) {
-        py::print(name, "not found");  SNK_KEEP(name); SNK_CHECK_GC(38);
+        py::print(name, "not found");  SNK_CHECK_GC(38);
     } else {
         Plugin* tcall_value;
         // L40: p = t(7)
@@ -176,7 +163,6 @@ void load(str name)
             tcall_value = py::init(plugin_obj.make(), py::small(tcall_arg0));
                     SNK_KEEP(tcall_value); SNK_GC();
         } else {
-            // L40: t(7)
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(
                     str(
@@ -186,9 +172,9 @@ void load(str name)
                 SNK_DROP(tcall_type);
         Plugin* p = tcall_value;  SNK_KEEP(p); SNK_DROP(tcall_value);
         // L41: print(name, t.__name__, p.run())
-        str snk_u = py::type_attr_name(t);  SNK_KEEP(snk_u, t); SNK_GC();
+        str snk_u = py::type_attr_name(t);  SNK_KEEP(snk_u); SNK_GC();
         str run_1 = p->run();  SNK_DROP(p); SNK_CHECK(41);
-        py::print(name, snk_u, run_1);  SNK_KEEP(name, snk_u); SNK_DROP(snk_u); SNK_CHECK_GC(41);
+        py::print(name, snk_u, run_1);  SNK_DROP(snk_u); SNK_CHECK_GC(41);
     }
 }
 

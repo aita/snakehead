@@ -41,7 +41,7 @@ SNK_SMALL str show(std::variant<P*, Int, list<Int>, str, std::monostate> v)
     if (v.index() == 0) {
         // L17: return f"P{v.n}"
         str value_1 = py::format("P", (*std::get_if<0>(&v))->n);
-                SNK_KEEP(value_1, v); SNK_CHECK_GC(17);
+                SNK_KEEP(value_1); SNK_CHECK_GC(17);
         return value_1;
     }
     if (v.index() == 3) {
@@ -50,12 +50,12 @@ SNK_SMALL str show(std::variant<P*, Int, list<Int>, str, std::monostate> v)
     if (v.index() == 2) {
         // L21: return f"list {v}"
         str value_2 = py::format("list ", *std::get_if<2>(&v));
-                SNK_KEEP(value_2, v); SNK_CHECK_GC(21);
+                SNK_KEEP(value_2); SNK_CHECK_GC(21);
         return value_2;
     }
     // L22: return f"int {v}"
     str value_3 = py::format("int ", *std::get_if<1>(&v));
-            SNK_KEEP(value_3, v); SNK_DROP(v); SNK_CHECK_GC(22);
+            SNK_KEEP(value_3); SNK_DROP(v); SNK_CHECK_GC(22);
     return value_3;
 }
 
@@ -86,12 +86,11 @@ void main()
     {
         auto&& held = list<str>{"a", "b", "c", "d", "e"};  SNK_KEEP(held);
         for (str k : held) {  SNK_KEEP(k); SNK_GC_POLL(27);
-            // L27: [show(d.get(k)) for k in ["a", "b", "c", "d", "e"]])
-            str show_1 = dict_get_union::show(d.get_or_none(k));  SNK_KEEP(k); SNK_CHECK(27);
+            str show_1 = dict_get_union::show(d.get_or_none(k));  SNK_CHECK(27);
             comp.append(show_1);
         }
     }
-    py::print(comp);  SNK_KEEP(comp); SNK_CHECK_GC(27);
+    py::print(comp);  SNK_CHECK_GC(27);
     // L28: print(show(d.get("a", None)), show(d.get("e", None)), show(d.get("e", "other")))
     str show_2 = dict_get_union::show(d.get_or_none("a"));  SNK_KEEP(show_2); SNK_CHECK_GC(28);
     str show_3 = dict_get_union::show(d.get_or_none("e"));  SNK_KEEP(show_3); SNK_CHECK_GC(28);
@@ -101,12 +100,11 @@ void main()
             std::in_place_type<std::decay_t<decltype(x)>>, x}; },
             d.get("e", std::variant<P*, Int, list<Int>, str>{std::in_place_index<3>, "other"})));
             SNK_KEEP(show_4); SNK_DROP(comp); SNK_CHECK_GC(28);
-    py::print(show_2, show_3, show_4);
-            SNK_KEEP(show_2, show_3, show_4); SNK_DROP(show_2, show_3, show_4); SNK_CHECK_GC(28);
+    py::print(show_2, show_3, show_4);  SNK_DROP(show_2, show_3, show_4); SNK_CHECK_GC(28);
     std::variant<P*, Int, list<Int>, str, std::monostate> v = d.get_or_none("a");
             SNK_KEEP(v); SNK_GC();
     if (v.index() == 1) {
-        py::print(*std::get_if<1>(&v) + 1);  SNK_KEEP(v); SNK_CHECK_GC(31);
+        py::print(*std::get_if<1>(&v) + 1);  SNK_CHECK_GC(31);
     }
             SNK_DROP(v);
     std::variant<P*, Int, list<Int>, str, std::monostate> w;  SNK_KEEP(w);
@@ -123,7 +121,7 @@ void main()
     str part_type_name;  SNK_KEEP(part_type_name);
     if (part_typed.index() == 0) {
         part_type_name = py::type_attr_name(py::type_of(*std::get_if<0>(&part_typed)));
-                SNK_KEEP(part_type_name, part_typed); SNK_GC();
+                SNK_KEEP(part_type_name); SNK_GC();
     } else if (part_typed.index() == 1) {
         part_type_name = "int";  SNK_KEEP(part_type_name);
     } else if (part_typed.index() == 2) {
@@ -134,13 +132,11 @@ void main()
         part_type_name = "NoneType";  SNK_KEEP(part_type_name);
     }
             SNK_DROP(part_typed);
-    py::print(show_5, part_type_name);
-            SNK_KEEP(show_5, part_type_name); SNK_DROP(show_5, part_type_name); SNK_CHECK_GC(34);
+    py::print(show_5, part_type_name);  SNK_DROP(show_5, part_type_name); SNK_CHECK_GC(34);
     // L35: print(show(d.pop("b", None)), show(d.pop("b", None)), len(d))
     str show_6 = dict_get_union::show(d.pop_or_none("b"));  SNK_KEEP(show_6); SNK_CHECK_GC(35);
     str show_7 = dict_get_union::show(d.pop_or_none("b"));  SNK_KEEP(show_7); SNK_CHECK_GC(35);
-    py::print(show_6, show_7, py::len(d));
-            SNK_KEEP(show_6, show_7); SNK_DROP(show_6, show_7); SNK_CHECK_GC(35);
+    py::print(show_6, show_7, py::len(d));  SNK_DROP(show_6, show_7); SNK_CHECK_GC(35);
     dict<Int, Optional<Int>> e = dict<Int, Optional<Int>>{{1, Optional<Int>{py::some, 5}},
             {2, Optional<Int>{py::nothing}}};  SNK_KEEP(e);
     // L37: print(e.get(1), e.get(2), e.get(3), e.get(1, 9), e.get(3, 9), e.pop(1, None), e.pop(1,
@@ -168,7 +164,7 @@ void main()
         comp_2.append(f.get(k_2, std::variant<Int, str, std::monostate>{std::in_place_index<2>}));
     }
             SNK_DROP(f);
-    py::print(comp_2);  SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(39);
+    py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(39);
     dict<Int, Optional<list<Int>>> g =
             dict<Int, Optional<list<Int>>>{{1, Optional<list<Int>>{py::some, list<Int>{5}}},
             {2, Optional<list<Int>>{py::nothing}}};  SNK_KEEP(g);

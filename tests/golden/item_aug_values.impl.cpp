@@ -49,7 +49,7 @@ void main()
                     (str) tmp_3, (str) tmp_4, (str) tmp_5);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(11);
@@ -75,7 +75,7 @@ void main()
     list<Int> old_2 = ll.unchecked(0);  SNK_KEEP(old_2);
     old_2 *= 2;  SNK_KEEP(old_2); SNK_CHECK_GC(17);
     ll.set_unchecked(0, old_2);  SNK_DROP(old_2);
-    py::print(xs, ll, inner);  SNK_KEEP(inner, ll, xs); SNK_DROP(ll); SNK_CHECK_GC(18);
+    py::print(xs, ll, inner);  SNK_DROP(ll); SNK_CHECK_GC(18);
     list<double> fs{1.0, 2.0};  SNK_KEEP(fs);
     fs.set_unchecked(1, fs.unchecked(1) / 4.0);
     dict<str, Int> d = dict<str, Int>{{"a", 1}};  SNK_KEEP(d);
@@ -107,8 +107,7 @@ void main()
     SNK_REQUIRE(b.put(1, item_5 + 1), 31);
     list<str> ss{"x"};  SNK_KEEP(ss);
     ss.set_unchecked(0, ss.unchecked(0) + "y");  SNK_GC();
-    py::print(fs, d, inner, alias.sorted(), b, ss);
-            SNK_KEEP(b, d, fs, inner, ss); SNK_DROP(alias, inner, ss); SNK_CHECK_GC(34);
+    py::print(fs, d, inner, alias.sorted(), b, ss);  SNK_DROP(alias, inner, ss); SNK_CHECK_GC(34);
     SNK_TRY {
         double r_1{};
         SNK_REQUIRE(py::div(fs.unchecked(0), 0.0, r_1), 36);
@@ -116,14 +115,14 @@ void main()
     } SNK_EXCEPT(ZeroDivisionError, e) {
         // L38: print("ZeroDivisionError", e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(38);
-        py::print("ZeroDivisionError", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(38);
+        py::print("ZeroDivisionError", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(38);
     } SNK_END_GUARD  SNK_DROP(fs); SNK_PASS();
     SNK_TRY {
         SNK_REQUIRE(xs.put(5, 1), 40);
     } SNK_EXCEPT(IndexError, e) {
         // L42: print("IndexError", e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(42);
-        py::print("IndexError", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(42);
+        py::print("IndexError", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(42);
     } SNK_END_TRY
     SNK_TRY {
         // L44: xs[-9] += 1
@@ -133,14 +132,14 @@ void main()
     } SNK_EXCEPT(IndexError, e) {
         // L46: print("IndexError", e)
         str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(46);
-        py::print("IndexError", tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(46);
+        py::print("IndexError", tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(46);
     } SNK_END_TRY
     SNK_TRY {
         SNK_REQUIRE(d.update("zz", py::aug_add{}, 1), 48);  SNK_GC();
     } SNK_EXCEPT(KeyError, e) {
         // L50: print("KeyError", e)
         str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(50);
-        py::print("KeyError", tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(50);
+        py::print("KeyError", tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(50);
     } SNK_END_TRY
     SNK_TRY {
         // L52: b[2] += 300
@@ -150,9 +149,9 @@ void main()
     } SNK_EXCEPT(ValueError, e) {
         // L54: print("ValueError", e)
         str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(54);
-        py::print("ValueError", tmp_5);  SNK_KEEP(tmp_5); SNK_DROP(tmp_5); SNK_CHECK_GC(54);
+        py::print("ValueError", tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(54);
     } SNK_END_TRY
-    py::print(xs, d, b);  SNK_KEEP(b, d, xs); SNK_DROP(b, d, xs); SNK_CHECK_GC(55);
+    py::print(xs, d, b);  SNK_DROP(b, d, xs); SNK_CHECK_GC(55);
 }
 
 }  // namespace snk::item_aug_values

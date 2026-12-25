@@ -51,8 +51,7 @@ void snk_h_top()
             Any rd_1 = dynamic_except_as_module::rd();  SNK_KEEP(rd_1); SNK_CHECK(12);
             str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {rd_1}));
                     SNK_KEEP(tmp_2); SNK_DROP(rd_1); SNK_CHECK_GC(12);
-            py::print(tmp_1, tmp_2);
-                    SNK_KEEP(tmp_1, tmp_2); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(12);
+            py::print(tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(12);
         } SNK_FINALLY {
             dynamic_except_as_module::snk_h_set_s = false;
         } SNK_END_TRY
@@ -64,7 +63,7 @@ void snk_h_top()
     } SNK_EXCEPT(NameError, x) {
         // L16: print(x)
         str tmp_3 = py::exception_str(x);  SNK_KEEP(tmp_3); SNK_CHECK_GC(16);
-        py::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(16);
+        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(16);
     } SNK_END_TRY
 }
 

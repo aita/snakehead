@@ -24,7 +24,7 @@ double lambda_closure_0::operator()(double snk_u_ZuZusnakehead_a0)
 {
     SNK_DEF("<lambda>", 23, double);
 
-    // L23: math.log2, log10]
+    // L23: math.log2
     double log2_1 = ::snk::math::log2(
             std::variant<double, Int>{std::in_place_index<0>, snk_u_ZuZusnakehead_a0});
             SNK_CHECK(23);
@@ -35,7 +35,7 @@ double lambda_closure_1::operator()(double snk_u_ZuZusnakehead_a0)
 {
     SNK_DEF("<lambda>", 23, double);
 
-    // L23: log10]
+    // L23: log10
     double log10_1 = ::snk::math::log10(
             std::variant<double, Int>{std::in_place_index<0>, snk_u_ZuZusnakehead_a0});
             SNK_CHECK(23);
@@ -256,7 +256,7 @@ void snk_h_top()
     } SNK_EXCEPT(ValueError, e) {
         // L29: print(e)
         str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(29);
-        py::print(tmp_6);  SNK_KEEP(tmp_6); SNK_DROP(tmp_6); SNK_CHECK_GC(29);
+        py::print(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK_GC(29);
     } SNK_END_TRY
 }
 

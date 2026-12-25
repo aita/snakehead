@@ -262,16 +262,14 @@ void main()
     Int snk_u = b->x;  SNK_KEEP(snk_u);
     Int snk_u_1 = b->twice();  SNK_KEEP(snk_u_1);
     str show_1 = b->show();  SNK_KEEP(show_1); SNK_CHECK(77);
-    py::print(snk_u, snk_u_1, show_1, b->label());
-            SNK_KEEP(show_1, snk_u, snk_u_1); SNK_DROP(b, show_1); SNK_CHECK_GC(77);
+    py::print(snk_u, snk_u_1, show_1, b->label());  SNK_DROP(b, show_1); SNK_CHECK_GC(77);
     Box<double>* f = py::init(box_obj_1.make(), 1.5);  SNK_KEEP(f); SNK_GC();
     f->bump();
     // L80: print(f.x, f.twice(), f.show(), f.label())
     double snk_u_2 = f->x;
     double snk_u_3 = f->twice();
     str show_2 = f->show();  SNK_KEEP(show_2); SNK_CHECK(80);
-    py::print(snk_u_2, snk_u_3, show_2, f->label());
-            SNK_KEEP(show_2); SNK_DROP(f, show_2); SNK_CHECK_GC(80);
+    py::print(snk_u_2, snk_u_3, show_2, f->label());  SNK_DROP(f, show_2); SNK_CHECK_GC(80);
     Acc<Int>* a = py::init_rooted(acc_obj.make(), 4);  SNK_KEEP(a); SNK_CHECK_GC(81);
     a->add(5);
     // L83: print(a.sum2())

@@ -81,11 +81,10 @@ Int isqrt(Int n)
     Int s_to_1 = math::_bit_length(c);  SNK_KEEP(s_to_1);
     Int s_by_1 = Int(1);  SNK_KEEP(s_by_1);
     const bool s_past_1 = py::range_past(s_from_1, s_to_1, s_by_1);
-            SNK_KEEP(s_from_1, s_to_1, s_by_1);
     if (s_past_1) {
         py::RangeLoop<false> s_range_1 =
                 py::RangeLoop<false>(py::range_last(s_from_1, s_to_1, s_by_1), s_from_1 - s_by_1,
-                -1);  SNK_KEEP(s_range_1, s_from_1, s_to_1, s_by_1);
+                -1);  SNK_KEEP(s_range_1);
         Int s_big_1;  SNK_KEEP(s_big_1);
         for (; s_range_1.next(s_big_1); ) {  SNK_KEEP(s_big_1); SNK_KEEP_MOVED(s_range_1);
             py::replace(prev, d);  SNK_KEEP(d, prev);
@@ -104,7 +103,6 @@ Int isqrt(Int n)
         }
     } else {
         std::uint64_t s_left_1 = py::range_count(s_from_1, s_to_1, s_by_1);
-                SNK_KEEP(s_from_1, s_to_1, s_by_1);
         for (std::int64_t s = py::range_last(s_from_1, s_to_1, s_by_1).value(); s_left_1-- != 0;
                 s = py::range_next(s, -1)) {
             py::replace(prev, d);  SNK_KEEP(d, prev);

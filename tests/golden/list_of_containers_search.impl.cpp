@@ -32,47 +32,45 @@ void main()
                     (list<Optional<list<str>>>) o, (list<list<list<Int>>>) n, (Int) tmp_4,
                     (list<bytearray>) b, (Int) tmp_5, (str) tmp_6);
     // L6: print([2, 3] in a, [9] in a, [1] not in a, a.index([2, 3]), a.count([2, 3]))
-    bool snk_u = py::py_contains(a, list<Int>{2, 3});  SNK_KEEP(a); SNK_GC();
-    bool snk_u_1 = py::py_contains(a, list<Int>{9});  SNK_KEEP(a); SNK_GC();
-    bool snk_u_2 = !py::py_contains(a, list<Int>{1});  SNK_KEEP(a); SNK_GC();
-    Int tmp_1 = py::py_index(a, list<Int>{2, 3});  SNK_KEEP(tmp_1, a); SNK_CHECK_GC(6);
-    py::print(snk_u, snk_u_1, snk_u_2, tmp_1, py::py_count(a, list<Int>{2, 3}));
-            SNK_KEEP(a, tmp_1); SNK_CHECK_GC(6);
-    py::py_remove(a, list<Int>{2, 3});  SNK_KEEP(a); SNK_CHECK_GC(7);
-    py::print(a);  SNK_KEEP(a); SNK_CHECK_GC(8);
+    bool snk_u = py::py_contains(a, list<Int>{2, 3});  SNK_GC();
+    bool snk_u_1 = py::py_contains(a, list<Int>{9});  SNK_GC();
+    bool snk_u_2 = !py::py_contains(a, list<Int>{1});  SNK_GC();
+    Int tmp_1 = py::py_index(a, list<Int>{2, 3});  SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
+    py::print(snk_u, snk_u_1, snk_u_2, tmp_1, py::py_count(a, list<Int>{2, 3}));  SNK_CHECK_GC(6);
+    py::py_remove(a, list<Int>{2, 3});  SNK_CHECK_GC(7);
+    py::print(a);  SNK_CHECK_GC(8);
     list<dict<Int, Int>> d{dict<Int, Int>{{1, 2}}, dict<Int, Int>{{3, 4}}};  SNK_KEEP(d);
     // L10: print({1: 2} in d, d.index({3: 4}), d.count({1: 3}))
-    bool snk_u_3 = py::py_contains(d, dict<Int, Int>{{1, 2}});  SNK_KEEP(d); SNK_GC();
-    Int tmp_2 = py::py_index(d, dict<Int, Int>{{3, 4}});  SNK_KEEP(tmp_2, d); SNK_CHECK_GC(10);
+    bool snk_u_3 = py::py_contains(d, dict<Int, Int>{{1, 2}});  SNK_GC();
+    Int tmp_2 = py::py_index(d, dict<Int, Int>{{3, 4}});  SNK_KEEP(tmp_2); SNK_CHECK_GC(10);
     py::print(snk_u_3, tmp_2, py::py_count(d, dict<Int, Int>{{1, 3}}));
-            SNK_KEEP(d, tmp_2); SNK_DROP(d); SNK_CHECK_GC(10);
+            SNK_DROP(d); SNK_CHECK_GC(10);
     list<set<Int>> s{set<Int>{1}, set<Int>{2}};  SNK_KEEP(s);
-    py::print(py::py_contains(s, set<Int>{2}));  SNK_KEEP(s); SNK_DROP(s); SNK_GC();
+    py::print(py::py_contains(s, set<Int>{2}));  SNK_DROP(s); SNK_GC();
     list<std::pair<Int, list<Int>>> t{std::pair<Int, list<Int>>{1, list<Int>{2}},
             std::pair<Int, list<Int>>{3, list<Int>{4}}};  SNK_KEEP(t);
     // L14: print((1, [2]) in t, t.index((3, [4])), t.count((1, [5])))
-    bool snk_u_4 = py::py_contains(t, std::pair<Int, list<Int>>{1, list<Int>{2}});
-            SNK_KEEP(t); SNK_GC();
+    bool snk_u_4 = py::py_contains(t, std::pair<Int, list<Int>>{1, list<Int>{2}});  SNK_GC();
     Int tmp_3 = py::py_index(t, std::pair<Int, list<Int>>{3, list<Int>{4}});
-            SNK_KEEP(tmp_3, t); SNK_CHECK_GC(14);
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(14);
     py::print(snk_u_4, tmp_3, py::py_count(t, std::pair<Int, list<Int>>{1, list<Int>{5}}));
-            SNK_KEEP(t, tmp_3); SNK_DROP(t); SNK_CHECK_GC(14);
+            SNK_DROP(t); SNK_CHECK_GC(14);
     list<list<double>> f{list<double>{1.5}, list<double>{2.0}};  SNK_KEEP(f);
     py::print(py::py_contains(f, list<double>{1.5}), py::py_contains(f, list<double>{2.5}));
-            SNK_KEEP(f); SNK_DROP(f); SNK_GC();
+            SNK_DROP(f); SNK_GC();
     list<Optional<list<str>>> o{Optional<list<str>>{py::some, list<str>{"a"}},
             Optional<list<str>>{py::nothing}};  SNK_KEEP(o);
     py::print(py::py_contains(o, Optional<list<str>>{py::some, list<str>{"a"}}),
             py::py_contains(o, Optional<list<str>>{py::nothing}),
             py::py_contains(o, Optional<list<str>>{py::some, list<str>{"b"}}));
-            SNK_KEEP(o); SNK_DROP(o); SNK_GC();
+            SNK_DROP(o); SNK_GC();
     list<list<list<Int>>> n{list<list<Int>>{list<Int>{1}}, list<list<Int>>{list<Int>{2}}};
             SNK_KEEP(n);
     // L20: print([[1]] in n, n.index([[2]]))
-    bool snk_u_5 = py::py_contains(n, list<list<Int>>{list<Int>{1}});  SNK_KEEP(n); SNK_GC();
+    bool snk_u_5 = py::py_contains(n, list<list<Int>>{list<Int>{1}});  SNK_GC();
     Int tmp_4 = py::py_index(n, list<list<Int>>{list<Int>{2}});
-            SNK_KEEP(tmp_4, n); SNK_DROP(n); SNK_CHECK_GC(20);
-    py::print(snk_u_5, tmp_4);  SNK_KEEP(tmp_4); SNK_CHECK_GC(20);
+            SNK_KEEP(tmp_4); SNK_DROP(n); SNK_CHECK_GC(20);
+    py::print(snk_u_5, tmp_4);  SNK_CHECK_GC(20);
     list<bytearray> b{bytearray::of_view(py::bytes_literal<"a">()),
             bytearray::of_view(py::bytes_literal<"b">())};  SNK_KEEP(b); SNK_GC();
     // L22: print(bytearray(b"b") in b, b.index(bytearray(b"b")), b.count(bytearray(b"a")))
@@ -80,13 +78,13 @@ void main()
     Int tmp_5 = b.index(bytearray::of_view(py::bytes_literal<"b">()));
             SNK_KEEP(tmp_5); SNK_CHECK_GC(22);
     py::print(snk_u_6, tmp_5, b.count(bytearray::of_view(py::bytes_literal<"a">())));
-            SNK_KEEP(tmp_5); SNK_DROP(b); SNK_CHECK_GC(22);
+            SNK_DROP(b); SNK_CHECK_GC(22);
     SNK_TRY {
-        py::py_remove(a, list<Int>{7});  SNK_KEEP(a); SNK_CHECK_GC(24);
+        py::py_remove(a, list<Int>{7});  SNK_CHECK_GC(24);
     } SNK_EXCEPT(ValueError, e) {
         // L26: print(e)
         str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(26);
-        py::print(tmp_6);  SNK_KEEP(tmp_6); SNK_DROP(tmp_6); SNK_CHECK_GC(26);
+        py::print(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK_GC(26);
     } SNK_END_TRY
 }
 

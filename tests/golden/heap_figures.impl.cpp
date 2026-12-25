@@ -99,7 +99,7 @@ SNK_SMALL Int kept_over(Int us)
     // L39: seen = [total(build(20)), int(collect_for(us)) * 0, total(kept)]
     Node* build_1 = heap_figures::build(20);  SNK_CHECK(39);
     Int total_1 = heap_figures::total(build_1);  SNK_KEEP(total_1); SNK_CHECK(39);
-    bool tmp_1 = py::collect_for(us);  SNK_KEEP(us); SNK_DROP(us); SNK_CHECK_GC(39);
+    bool tmp_1 = py::collect_for(us);  SNK_DROP(us); SNK_CHECK_GC(39);
     std::int64_t tmp_2 = Int(tmp_1).value() * 0;
     Int total_2 = heap_figures::total(kept);  SNK_DROP(kept); SNK_CHECK(39);
     list<Int> seen{total_1, tmp_2, total_2};
@@ -146,8 +146,7 @@ void main()
             []() noexcept { static constexpr py::bigint::Constant<4> k{&py::bigint::Big::gc_type, 4,
             4, {0u, 433305513u, 852086020u, 807u}}; return py::bigint::constant_int(k); }()));
             SNK_CHECK(59);
-    py::print(kept_over_1, kept_over_2, kept_over_3, kept_over_4);
-            SNK_KEEP(kept_over_1, kept_over_2, kept_over_3); SNK_CHECK_GC(59);
+    py::print(kept_over_1, kept_over_2, kept_over_3, kept_over_4);  SNK_CHECK_GC(59);
     bool ended = py::collect_for(0);  SNK_CHECK_GC(61);
     py::print(py::type_attr_name(&py::bool_type),
             py::type_attr_name(&::snk::_snakehead_heap::HeapInfo::descriptor),

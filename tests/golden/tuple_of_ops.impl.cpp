@@ -41,8 +41,7 @@ void main()
             2 * t, t * 0, t < tuple_of<Int>::of(py::spread(u)),
             py::py_eq(t, tuple_of<Int>::of(py::spread(u))),
             py::py_eq(tuple_of<Int>::of(py::spread(u)), t), tuple_of<Int>::of(py::spread(u)) < t,
-            !py::py_eq(t, tuple_of<Int>::of(py::spread(u))));
-            SNK_KEEP(t, u); SNK_DROP(u); SNK_CHECK_GC(12);
+            !py::py_eq(t, tuple_of<Int>::of(py::spread(u))));  SNK_DROP(u); SNK_CHECK_GC(12);
     tuple_of<Int> v = tuple_of_ops::collect(tuple_of<Int>{1, 2});  SNK_KEEP(v);
     tuple_of<Int> w = v;  SNK_KEEP(w);
     v = v + tuple_of<Int>{3};  SNK_KEEP(v); SNK_GC();
@@ -51,7 +50,7 @@ void main()
             !py::py_eq(v, tuple_of<Int>{1, 2, 3}),
             tuple_of_ops::collect(tuple_of<Int>()) < tuple_of<Int>{1},
             tuple_of<Int>{5} > tuple_of_ops::collect(tuple_of<Int>{4, 9}));
-            SNK_KEEP(v, w); SNK_DROP(v, w); SNK_CHECK_GC(16);
+            SNK_DROP(v, w); SNK_CHECK_GC(16);
     // L17: print(sorted([collect(2), collect(1, 5), collect(1)]), max(collect(1), collect(0, 9)),
     //         min([collect(3), collect(2, 1)]))
     list<tuple_of<Int>> snk_u = py::sorted(
@@ -63,15 +62,14 @@ void main()
     tuple_of<Int> tmp_1 = py::list_min(
             list<tuple_of<Int>>{tuple_of_ops::collect(tuple_of<Int>{3}),
             tuple_of_ops::collect(tuple_of<Int>{2, 1})});  SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
-    py::print(snk_u, snk_u_1, tmp_1);
-            SNK_KEEP(snk_u, snk_u_1, tmp_1); SNK_DROP(snk_u, snk_u_1, tmp_1); SNK_CHECK_GC(17);
+    py::print(snk_u, snk_u_1, tmp_1);  SNK_DROP(snk_u, snk_u_1, tmp_1); SNK_CHECK_GC(17);
     py::print(py::py_eq(tuple_of_ops::collect(tuple_of<Int>{1}) +
             tuple_of_ops::collect(tuple_of<Int>{2, 3}), tuple_of<Int>{1, 2, 3}),
             t <= tuple_of<Int>{1, 2}, t >= tuple_of<Int>{1, 2, 0});  SNK_DROP(t); SNK_GC();
     tuple_of<Int> r = tuple_of_ops::collect(tuple_of<Int>{7});  SNK_KEEP(r);
     tuple_of<Int> r2 = r;  SNK_KEEP(r2);
     r = r * 3;  SNK_KEEP(r); SNK_GC();
-    py::print(r, r2);  SNK_KEEP(r, r2); SNK_DROP(r, r2); SNK_CHECK_GC(22);
+    py::print(r, r2);  SNK_DROP(r, r2); SNK_CHECK_GC(22);
 }
 
 // tuple_of_ops.py's top, which the initialisation runs.

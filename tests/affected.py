@@ -157,6 +157,8 @@ SUITES = [
     suite("debug", 40, r"runtime/debug/", r"tests/debug/", r"runtime/include/snakehead/int\.hpp"),
     suite("io", 180, r"runtime/src/(interrupt|modules|ffi)", r"stdlib/(io|snakehead_|os/)", r"runtime/vm/", r"tests/io/", DRIVER),
     suite("cache", 300, DRIVER, r"compiler/ocaml/src/cpp/", r"tests/cache/", r"compiler/ocaml/src/semantic/(front|project|infer)\.ml"),
+    suite("loading", 60, r"compiler/ocaml/src/(vm/|syntax/loaded|semantic/(loading|front|dynamic))", r"runtime/vm/", r"stdlib/(importlib|_snakehead_)", r"tests/loading/",
+          r"tests/image_listing", args="--fuzz 2000"),
     suite("ffi", 330, r"compiler/ocaml/src/(semantic/(ffi|cdef|cdata_)|lower/ffi_cpp)", DRIVER, r"runtime/(src|include/snakehead)/ffi", r"tests/ffi/", args="--cc clang"),
     suite("expect", 420, r"tests/expect/", args=""),
     suite("expect-part", 80, CPP, RUNTIME, STDLIB, script="tests/expect_test.py", args="--shard 1/6", part="5 of 6 parts of expect_test"),

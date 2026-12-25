@@ -804,7 +804,7 @@ void main()
              return std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
             N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,
             std::monostate>{std::in_place_type<std::decay_t<decltype(x)>>, x}; }, a))}, "b"}};
-            SNK_KEEP(names, a); SNK_CHECK_GC(136);
+            SNK_KEEP(names); SNK_CHECK_GC(136);
     // L137: print(same(a, N3(N7(None, None), None)), same(a, N3(N8(None, None), None)),
     //         names[N19(a, a)], a in names)
     bool same_1 = union_many::same(a,
@@ -851,10 +851,9 @@ void main()
              return std::variant<N0*, N1*, N10*, N11*, N12*, N13*, N14*, N15*, N16*, N17*, N18*,
             N19*, N2*, N3*, N4*, N5*, N6*, N7*, N8*, N9*,
             std::monostate>{std::in_place_type<std::decay_t<decltype(x)>>, x}; }, a))}, item_1),
-            137);  SNK_KEEP(a, item_1); SNK_GC();
-    bool tmp_1 = names.contains(a);  SNK_KEEP(a); SNK_DROP(a, names); SNK_CHECK_GC(137);
-    py::print(same_1, same_2, item_1, tmp_1);
-            SNK_KEEP(item_1); SNK_DROP(item_1); SNK_CHECK_GC(137);
+            137);  SNK_KEEP(item_1); SNK_GC();
+    bool tmp_1 = names.contains(a);  SNK_DROP(a, names); SNK_CHECK_GC(137);
+    py::print(same_1, same_2, item_1, tmp_1);  SNK_DROP(item_1); SNK_CHECK_GC(137);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

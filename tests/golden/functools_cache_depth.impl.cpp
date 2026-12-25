@@ -50,8 +50,7 @@ Int snk_h_cached_deep(Int how, Int n)
 
     std::pair<Int, Int> key = std::pair<Int, Int>{how, n};  SNK_ROOTS_IN(py::ctx(), n, key);
 
-    if (functools_cache_depth::snk_h_cache_deep.contains(key)) {  SNK_KEEP(key);
-
+    if (functools_cache_depth::snk_h_cache_deep.contains(key)) {
         functools_cache_depth::snk_h_hits_deep += 1;
         functools_cache_depth::snk_h_hits_deep =
                 py::stored_global<Int>(functools_cache_depth::snk_h_hits_deep);
@@ -60,7 +59,6 @@ Int snk_h_cached_deep(Int how, Int n)
         Int item_1{};
         SNK_REQUIRE(functools_cache_depth::snk_h_cache_deep.item(key, item_1), 7);
         return item_1;
-    } else {  SNK_KEEP(key);
     }
 
     functools_cache_depth::snk_h_misses_deep += 1;

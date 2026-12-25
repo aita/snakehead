@@ -36,4 +36,4 @@ f 86 94 40 <lambda>
 105 45 return both(Bag([]), Bag([7, 7]))
 f 98 108 44 early
 111 56 print(After().go(), After().held, Bag([1, 2]).twice(), Before().go(), early())
-f 112 132 1 <module>
+f 112 131 1 <module>

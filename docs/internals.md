@@ -163,7 +163,7 @@ compiles one program, or `snakehead build` one program per run):
 | `Stubs.cache`, `Stubs.unusable` | stubs read, definitions left out | one program: `Front.load_program` resets the cache |
 | `Ffi.modules`, `Ffi.imports`, `Ffi.library_of`, `Ffi.web` | the modules the project's cffi build files generate, which of them each module imports, the library keys for the build's target (snakehead.ffi) | one program: `Front.load_program` sets them (`Ffi.web`: `Build.build`, before it) |
 | `Ffi.defined` | the program's functions under `@ffi.def_extern()`, which C calls | one program: `Ffi.reset`; `Cdata_check.callbacks` fills it as each module is loaded |
-| `Ffi.types_made`, `Cdata_check.classes` | the C types whose cdata each module makes (Ffi_cpp writes a `snakehead::ffi::CType` for each), and the class record of each C type | one program: `Ffi.reset` |
+| `Ffi.types_made`, `Cdata_check.classes` | the C types whose cdata each module makes (Ffi_cpp writes a `snakehead::ffi::CType` for each), and the class record of each C type, and of each module's library of `ffi.dlopen` | one program: `Ffi.reset` |
 | `Log_calls.places`, `scopes` | each module's Python name and file, and the functions of a file by their source ranges, for the place of a log call | one program: `Front.load_program_once` resets both |
 | `Opt.off` | the rewrites of the HIR left out (`--no-opt`) | the process: the command sets it |
 | `Facts.carried` | the facts a rewrite read, by the body it decided on | one program: `Opt.run` resets it |
@@ -249,6 +249,8 @@ python bench/host_frames/speed.py [--update]        # instructions a frame of lo
                                                     # release's (bench/README.md); the CI's job "speed"
 python tests/rejects_test.py                        # tests/rejects: the expected error at the expected place, by check and by cpp
 python tests/ffi_test.py [--cc msvc] [--cc wasm] [--modules]  # snakehead.ffi: tests/ffi against CPython's cffi (or tests/ffi/expected.json), with a library built from tests/ffi/tiny.c
+python tests/loading_test.py [--sanitize address] [--fuzz N] [--seed S]  # importlib.import_module on the VM: tests/loading as CPython, what is
+                                                    # refused, tests/cases as modules, whole images that lie, and damaged ones, which never end the VM
 python tests/io_test.py [--cc msvc] [--no-vm]        # tests/io: input(), a Ctrl+C while a read waits, few descriptors: as CPython
 python tests/expect_test.py [--cc msvc] [--modules] [--python EXE] [--stress]  # tests/expect: runtime checks that stop a program, at their line; CPython stops alike where marked
                                                     # (`# python: >= 3.14` among the header lines: an older CPython skips that check)

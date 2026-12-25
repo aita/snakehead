@@ -67,80 +67,68 @@ str describe(Any v)
         return "none";
     }
             SNK_GC();
-    if (py::any_is_bool(v)) {  SNK_KEEP(v);
+    if (py::any_is_bool(v)) {
         // L32: return f"bool {v}"
-        bool tmp_1 = py::unbox_bool(v, nullptr);  SNK_KEEP(v); SNK_CHECK_GC(32);
+        bool tmp_1 = py::unbox_bool(v, nullptr);  SNK_CHECK_GC(32);
         return py::format("bool ", tmp_1);
-    } else {  SNK_KEEP(v);
     }
             SNK_GC();
-    if (py::any_is_int(v)) {  SNK_KEEP(v);
+    if (py::any_is_int(v)) {
         // L34: return f"int {v + 1}"
-        Int tmp_2 = py::unbox_int(v, nullptr);  SNK_KEEP(tmp_2, v); SNK_CHECK_GC(34);
+        Int tmp_2 = py::unbox_int(v, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(34);
         str value_1 = py::format("int ", tmp_2 + 1);  SNK_KEEP(value_1); SNK_CHECK_GC(34);
         return value_1;
-    } else {  SNK_KEEP(v);
     }
             SNK_GC();
-    if (py::any_is_float(v)) {  SNK_KEEP(v);
+    if (py::any_is_float(v)) {
         // L36: return f"float {v * 2.0}"
-        double tmp_3 = py::unbox_float(v, nullptr);  SNK_KEEP(v); SNK_CHECK_GC(36);
+        double tmp_3 = py::unbox_float(v, nullptr);  SNK_CHECK_GC(36);
         return py::format("float ", tmp_3 * 2.0);
-    } else {  SNK_KEEP(v);
     }
             SNK_GC();
-    if (py::any_is_str(v)) {  SNK_KEEP(v);
+    if (py::any_is_str(v)) {
         // L38: return "str " + v.upper()
-        str tmp_4 = py::unbox_str(v, nullptr);  SNK_KEEP(tmp_4, v); SNK_CHECK_GC(38);
+        str tmp_4 = py::unbox_str(v, nullptr);  SNK_KEEP(tmp_4); SNK_CHECK_GC(38);
         return "str " + tmp_4.upper();
-    } else {  SNK_KEEP(v);
     }
             SNK_GC();
-    if (py::any_is_list(v)) {  SNK_KEEP(v);
+    if (py::any_is_list(v)) {
         // L40: return f"list of {len(v)}: " + ", ".join([describe(x) for x in v])
-        list<Any> tmp_5 = py::unbox_list(v, nullptr);  SNK_KEEP(tmp_5, v); SNK_CHECK_GC(40);
+        list<Any> tmp_5 = py::unbox_list(v, nullptr);  SNK_KEEP(tmp_5); SNK_CHECK_GC(40);
         Int tmp_6 = py::len(tmp_5);  SNK_KEEP(tmp_6); SNK_DROP(tmp_5);
         list<str> comp;  SNK_KEEP(comp);
-        // L40: [describe(x) for x in v])
-        list<Any> tmp_7 = py::unbox_list(v, nullptr);  SNK_KEEP(tmp_7, v); SNK_CHECK_GC(40);
+        list<Any> tmp_7 = py::unbox_list(v, nullptr);  SNK_KEEP(tmp_7); SNK_CHECK_GC(40);
         for (Any x : tmp_7) {  SNK_KEEP(x); SNK_GC_POLL(40);
-            // L40: [describe(x) for x in v])
             str describe_1 = any_values::describe(x);  SNK_CHECK(40);
             comp.append(describe_1);
         }
                 SNK_DROP(tmp_7);
-        str tmp_8 = str(", ").join(comp);  SNK_KEEP(tmp_8, comp); SNK_DROP(comp); SNK_GC();
+        str tmp_8 = str(", ").join(comp);  SNK_KEEP(tmp_8); SNK_DROP(comp); SNK_GC();
         return py::format("list of ", tmp_6, ": ", tmp_8);
-    } else {  SNK_KEEP(v);
     }
             SNK_GC();
-    if (py::any_is_dict(v)) {  SNK_KEEP(v);
+    if (py::any_is_dict(v)) {
         // L42: return "dict " + ", ".join([k + "=" + describe(v[k]) for k in v])
         list<str> comp_2;  SNK_KEEP(comp_2);
-        // L42: [k + "=" + describe(v[k]) for k in v])
-        dict<str, Any> tmp_9 = py::unbox_dict(v, nullptr);  SNK_KEEP(tmp_9, v); SNK_CHECK_GC(42);
+        dict<str, Any> tmp_9 = py::unbox_dict(v, nullptr);  SNK_KEEP(tmp_9); SNK_CHECK_GC(42);
         for (str k : tmp_9) {  SNK_KEEP(k); SNK_GC_POLL(42);
-            // L42: [k + "=" + describe(v[k]) for k in v])
-            dict<str, Any> tmp_10 = py::unbox_dict(v, nullptr);  SNK_KEEP(v); SNK_CHECK(42);
+            dict<str, Any> tmp_10 = py::unbox_dict(v, nullptr);  SNK_CHECK(42);
             Any item_1{};
             SNK_REQUIRE(tmp_10.item(k, item_1), 42);
             str describe_2 = any_values::describe(item_1);  SNK_KEEP(describe_2); SNK_CHECK(42);
-            comp_2.append(py::format(k, "=", describe_2));
-                    SNK_KEEP(describe_2, k); SNK_DROP(describe_2);
+            comp_2.append(py::format(k, "=", describe_2));  SNK_DROP(describe_2);
         }
                 SNK_DROP(tmp_9); SNK_CHECK(42);
         return "dict " + str(", ").join(comp_2);
-    } else {  SNK_KEEP(v);
     }
             SNK_GC();
-    if (py::any_is_object<Shape>(v)) {  SNK_KEEP(v);
+    if (py::any_is_object<Shape>(v)) {
         // L44: return f"{v.name} {v.area()}"
-        Shape* tmp_11 = py::unbox_object<Shape>(v, nullptr);  SNK_KEEP(tmp_11, v); SNK_CHECK_GC(44);
+        Shape* tmp_11 = py::unbox_object<Shape>(v, nullptr);  SNK_KEEP(tmp_11); SNK_CHECK_GC(44);
         str tmp_12 = tmp_11->name;  SNK_KEEP(tmp_12); SNK_DROP(tmp_11);
-        Shape* tmp_13 = py::unbox_object<Shape>(v, nullptr);  SNK_KEEP(tmp_13, v); SNK_CHECK_GC(44);
+        Shape* tmp_13 = py::unbox_object<Shape>(v, nullptr);  SNK_KEEP(tmp_13); SNK_CHECK_GC(44);
         double area_1 = tmp_13->area();  SNK_DROP(tmp_13);
         return py::format(tmp_12, " ", area_1);
-    } else {  SNK_KEEP(v);
     }
             SNK_DROP(v); SNK_GC();
     return "other";
@@ -164,11 +152,10 @@ Int total(list<Any> xs)
 
     Int n = 0;  SNK_ROOTS(xs, n, (Any) x);
     for (Any x : xs) {  SNK_KEEP(x); SNK_GC_POLL(54);
-        if (py::any_is_int(x) && !py::any_is_bool(x)) {  SNK_KEEP(x);
+        if (py::any_is_int(x) && !py::any_is_bool(x)) {
             // L56: n += x
-            Int tmp_1 = py::unbox_int(x, nullptr);  SNK_KEEP(x); SNK_CHECK(56);
+            Int tmp_1 = py::unbox_int(x, nullptr);  SNK_CHECK(56);
             n = py::own::add<1>(n, tmp_1);  SNK_KEEP(n);
-        } else {  SNK_KEEP(x);
         }
     }
     return n;
@@ -201,7 +188,7 @@ void main()
     Square* sq = py::init(py::make<Square>(), 3.0);  SNK_KEEP(sq); SNK_CHECK(67);
     list<Any> xs{py::box(Int(1)), py::box(2.5), py::box(str("two")), py::box(true), Any(),
             py::box(sq), py::box(list<Any>{py::box(Int(3)), py::box(str("four"))})};
-            SNK_KEEP(xs, sq); SNK_GC();
+            SNK_KEEP(xs); SNK_GC();
     for (Any x : xs) {  SNK_KEEP(x); SNK_GC_POLL(69);
         // L70: print(describe(x))
         str describe_1 = any_values::describe(x);  SNK_CHECK(70);
@@ -215,7 +202,7 @@ void main()
     // L73: print(len(xs), total(xs))
     Int snk_u = py::len(xs);  SNK_KEEP(snk_u);
     Int total_1 = any_values::total(xs);  SNK_CHECK(73);
-    py::print(snk_u, total_1);  SNK_KEEP(snk_u); SNK_CHECK_GC(73);
+    py::print(snk_u, total_1);  SNK_CHECK_GC(73);
 
     dict<str, Any> config = dict<str, Any>{{"width", py::box(Int(640))},
             {"title", py::box(str("game"))}, {"scale", py::box(1.5)},
@@ -225,23 +212,22 @@ void main()
     Any item_1{};
     SNK_REQUIRE(config.item("width", item_1), 77);
     Any w = item_1;  SNK_KEEP(w);
-    if (py::any_is_int(w)) {  SNK_KEEP(w);
+    if (py::any_is_int(w)) {
         // L79: print("width", w * 2)
-        Int tmp_1 = py::unbox_int(w, nullptr);  SNK_KEEP(tmp_1, w); SNK_CHECK_GC(79);
+        Int tmp_1 = py::unbox_int(w, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(79);
         py::print("width", tmp_1 * 2);  SNK_CHECK_GC(79);
-    } else {  SNK_KEEP(w);
     }
             SNK_DROP(w); SNK_GC();
     Any title = config.get("title", py::box(str("untitled")));  SNK_KEEP(title); SNK_GC();
-    if (py::any_is_str(title)) {  SNK_KEEP(title);
+    if (py::any_is_str(title)) {
         // L82: print("title", title)
-        str tmp_2 = py::unbox_str(title, nullptr);  SNK_KEEP(tmp_2, title); SNK_CHECK_GC(82);
-        py::print("title", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(82);
-    } else {  SNK_KEEP(title);
+        str tmp_2 = py::unbox_str(title, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(82);
+        py::print("title", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(82);
     }
             SNK_DROP(title); SNK_GC();
     Any missing = config.get("depth", Any());  SNK_KEEP(missing); SNK_GC();
     py::print("depth missing", missing.is_none());  SNK_DROP(missing); SNK_GC();
+    // L85: for key, value in config.items():
     {
         auto&& held = config.items();  SNK_KEEP(held); SNK_GC();
         for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
@@ -266,12 +252,12 @@ void main()
         // L93: print("slot", s.value)
         str tmp_4 = py::unbox_str(s->value, "field 'value' of 'Slot'");
                 SNK_KEEP(tmp_4); SNK_CHECK_GC(93);
-        py::print("slot", tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(93);
+        py::print("slot", tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(93);
     }
             SNK_GC();
-    s->value = py::stored<Any>(s, py::box(sq));  SNK_KEEP(sq); SNK_GC();
+    s->value = py::stored<Any>(s, py::box(sq));  SNK_GC();
     py::print("same object", py::any_is(s->value, py::box(sq)), !py::any_is(s->value, py::box(sq)));
-            SNK_KEEP(sq); SNK_DROP(sq); SNK_GC();
+            SNK_DROP(sq); SNK_GC();
     if (py::any_is_object<Square>(s->value)) {
         // L97: print("side", s.value.side)
         Square* tmp_5 = py::unbox_object<Square>(s->value, "field 'value' of 'Slot'");
@@ -281,11 +267,10 @@ void main()
             SNK_DROP(s); SNK_GC();
 
     Any a = any_values::first(xs);  SNK_KEEP(a); SNK_DROP(xs); SNK_CHECK(99);
-    if (py::any_is_int(a)) {  SNK_KEEP(a);
+    if (py::any_is_int(a)) {
         // L101: print("first", a)
-        Int tmp_6 = py::unbox_int(a, nullptr);  SNK_KEEP(tmp_6, a); SNK_CHECK_GC(101);
-        py::print("first", tmp_6);  SNK_KEEP(tmp_6); SNK_CHECK_GC(101);
-    } else {  SNK_KEEP(a);
+        Int tmp_6 = py::unbox_int(a, nullptr);  SNK_KEEP(tmp_6); SNK_CHECK_GC(101);
+        py::print("first", tmp_6);  SNK_CHECK_GC(101);
     }
             SNK_DROP(a); SNK_GC();
     // L102: print(describe(bump(5)), describe(bump("x")))
@@ -294,36 +279,35 @@ void main()
             SNK_KEEP(describe_4); SNK_DROP(bump_1); SNK_CHECK(102);
     Any bump_2 = any_values::bump(py::box(str("x")));  SNK_KEEP(bump_2); SNK_CHECK_GC(102);
     str describe_5 = any_values::describe(bump_2);  SNK_DROP(bump_2); SNK_CHECK(102);
-    py::print(describe_4, describe_5);
-            SNK_KEEP(describe_4); SNK_DROP(describe_4); SNK_CHECK_GC(102);
+    py::print(describe_4, describe_5);  SNK_DROP(describe_4); SNK_CHECK_GC(102);
 
     list<Any> nested{
             py::box(list<Any>{py::box(Int(1)),
             py::box(list<Any>{py::box(Int(2)), py::box(list<Any>{py::box(Int(3))})})})};
             SNK_KEEP(nested); SNK_GC();
     Int depth = 0;  SNK_KEEP(depth);
-    Any cur = py::box(nested);  SNK_KEEP(cur, nested); SNK_DROP(nested); SNK_GC();
+    Any cur = py::box(nested);  SNK_KEEP(cur); SNK_DROP(nested); SNK_GC();
     // L107: while isinstance(cur, list) and len(cur) > 0:
     //           depth += 1
     //           cur = cur[-1]
     while (true) {  SNK_GC();
-        bool and_1 = py::any_is_list(cur);  SNK_KEEP(cur);
+        bool and_1 = py::any_is_list(cur);
         if (and_1) {
-            list<Any> tmp_7 = py::unbox_list(cur, nullptr);  SNK_KEEP(cur); SNK_CHECK(107);
+            list<Any> tmp_7 = py::unbox_list(cur, nullptr);  SNK_CHECK(107);
             and_1 = py::len(tmp_7) > 0;
         }
         if (!and_1)
             break;  SNK_POLL(107);
         depth += 1;  SNK_KEEP(depth);
         // L109: cur = cur[-1]
-        list<Any> tmp_8 = py::unbox_list(cur, nullptr);  SNK_KEEP(cur); SNK_CHECK(109);
+        list<Any> tmp_8 = py::unbox_list(cur, nullptr);  SNK_CHECK(109);
         Any item_2{};
         SNK_REQUIRE(tmp_8.item(-1, item_2), 109);
         cur = item_2;  SNK_KEEP(cur);
     }
     // L110: print("depth", depth, describe(cur))
     str describe_6 = any_values::describe(cur);  SNK_DROP(cur); SNK_CHECK(110);
-    py::print("depth", depth, describe_6);  SNK_KEEP(depth); SNK_CHECK_GC(110);
+    py::print("depth", depth, describe_6);  SNK_CHECK_GC(110);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

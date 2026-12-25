@@ -84,8 +84,7 @@ void main()
 
     grow();  SNK_CHECK_GC(44);
     grow();  SNK_DROP(grow); SNK_CHECK_GC(45);
-    py::print(text->value, data->value, alias);
-            SNK_KEEP(alias); SNK_DROP(alias, data, text); SNK_CHECK_GC(46);
+    py::print(text->value, data->value, alias);  SNK_DROP(alias, data, text); SNK_CHECK_GC(46);
 }
 
 // field_aug_stores.py's top, which the initialisation runs.

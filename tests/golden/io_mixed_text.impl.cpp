@@ -142,7 +142,7 @@ void mixed(Int size, Optional<str> newline, str encoding, Int seed)
                     Int tmp_3 = py::int_text(seek_1);  SNK_KEEP(tmp_3); SNK_CHECK(36);
                     str choice_3 = rng->choice<str>(io_mixed_text::TEXT_);  SNK_CHECK(36);
                     Int write_1 = f->write(choice_3);  SNK_CHECK(36);
-                    str value_1 = py::format(tmp_3, " ", write_1);  SNK_KEEP(tmp_3); SNK_CHECK(36);
+                    str value_1 = py::format(tmp_3, " ", write_1);  SNK_CHECK(36);
                     got = value_1;  SNK_KEEP(got);
                     if (py::mod64(step, 3) == 0) {
                         f->flush();  SNK_CHECK(38);
@@ -183,13 +183,12 @@ void mixed(Int size, Optional<str> newline, str encoding, Int seed)
     str snk_u = str(io_mixed_text::union_repr_(newline));
             SNK_KEEP(snk_u); SNK_DROP(newline); SNK_GC();
     bytes tmp_5 = py::encode_utf8(str("\n").join(seen));
-            SNK_KEEP(tmp_5, seen); SNK_DROP(seen); SNK_CHECK_GC(46);
+            SNK_KEEP(tmp_5); SNK_DROP(seen); SNK_CHECK_GC(46);
     Int crc32_1 = ::snk::binascii::crc32(tmp_5, 0);
             SNK_KEEP(crc32_1); SNK_DROP(tmp_5); SNK_CHECK(46);
     Int snk_u_1 = py::len(data);  SNK_KEEP(snk_u_1);
     Int crc32_2 = ::snk::binascii::crc32(data, 0);  SNK_DROP(data); SNK_CHECK(46);
     py::print(size, snk_u, encoding, seed, crc32_1, snk_u_1, crc32_2);
-            SNK_KEEP(crc32_1, encoding, seed, size, snk_u, snk_u_1);
             SNK_DROP(encoding, seed, size, snk_u); SNK_CHECK_GC(46);
 }
 

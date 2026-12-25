@@ -80,7 +80,7 @@ void main()
     a = a + Vec{3.0, 4.0};  SNK_KEEP(a); SNK_GC();
     a = a - Vec{0.5, 0.5};  SNK_KEEP(a); SNK_GC();
     a = a * 2.0;  SNK_KEEP(a); SNK_GC();
-    py::print(a, same);  SNK_KEEP(a, same); SNK_DROP(a, same); SNK_CHECK_GC(39);
+    py::print(a, same);  SNK_DROP(a, same); SNK_CHECK_GC(39);
     Body* b = py::init(body_obj.make());  SNK_KEEP(b); SNK_GC();
     for (std::int64_t _ = 0; _ < 3; ) {  SNK_POLL(41);
         const std::int64_t _end_1 = py::range_block_end(_, 3, 1);
@@ -93,7 +93,7 @@ void main()
     Vec aug_item45_4 = vs.unchecked(1);  SNK_KEEP(aug_item45_4);
     aug_item45_4 = aug_item45_4 + vs.unchecked(0);  SNK_KEEP(aug_item45_4); SNK_GC();
     vs.set_unchecked(1, aug_item45_4);  SNK_DROP(aug_item45_4);
-    py::print(vs);  SNK_KEEP(vs); SNK_DROP(vs); SNK_CHECK_GC(46);
+    py::print(vs);  SNK_DROP(vs); SNK_CHECK_GC(46);
     py::print(static_cast<std::uint64_t>(static_cast<std::int64_t>(5ULL)),
             static_cast<std::uint64_t>(static_cast<std::int64_t>(18446744073709551615ULL)),
             static_cast<std::uint64_t>(static_cast<std::int64_t>(5ULL)),

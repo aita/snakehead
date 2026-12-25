@@ -30,8 +30,8 @@ void f(str s)
             py::len(str(std::string_view("a\000b", 3))),
             py::len(str(std::string_view("a\000b", 3)) + s),
             str(std::string_view("a\000b", 3)) == "a" + s.slice(1, py::len(s)),
-            py::repr(py::format("x\000", s, "y")));  SNK_KEEP(s); SNK_CHECK_GC(5);
-    py::print(py::format("a\000b", s));  SNK_KEEP(s); SNK_DROP(s); SNK_CHECK_GC(13);
+            py::repr(py::format("x\000", s, "y")));  SNK_CHECK_GC(5);
+    py::print(py::format("a\000b", s));  SNK_DROP(s); SNK_CHECK_GC(13);
 }
 
 // L19: def g(s: str) -> str:
@@ -43,11 +43,10 @@ str g(str s)
     out_room = 0;
     str out_ = "";  SNK_ROOTS(s, out_);
     for (std::int64_t i = 0; i < 3; i++) {  SNK_GC();
-        out_ = py::own::append(out_, out_room, str(std::string_view("\000", 1)));
-                SNK_KEEP(out_, out_);
-        out_ = py::own::append(out_, out_room, py::format("a\000", s));  SNK_KEEP(out_, out_, s);
+        out_ = py::own::append(out_, out_room, str(std::string_view("\000", 1)));  SNK_KEEP(out_);
+        out_ = py::own::append(out_, out_room, py::format("a\000", s));  SNK_KEEP(out_);
         out_ = py::own::append(out_, out_room, str(std::string_view("x\000y", 3)), s);
-                SNK_KEEP(out_, out_, s);
+                SNK_KEEP(out_);
     }
     return py::own::share(out_, out_room);
 }
@@ -65,7 +64,7 @@ void snk_h_top()
     str g_1 = str_literal_nul::g("k");  SNK_CHECK(28);
     Int snk_u = py::len(g_1);  SNK_KEEP(snk_u);
     str g_2 = str_literal_nul::g("k");  SNK_KEEP(g_2); SNK_CHECK(28);
-    py::print(snk_u, py::repr(g_2));  SNK_KEEP(g_2, snk_u); SNK_DROP(g_2); SNK_CHECK_GC(28);
+    py::print(snk_u, py::repr(g_2));  SNK_DROP(g_2); SNK_CHECK_GC(28);
     py::print_with(str(std::string_view("\000", 1)), str(std::string_view("\000\n", 2)),
             str(std::string_view("p\000q", 3)), 1);  SNK_GC();
     SNK_TRY {
@@ -109,8 +108,7 @@ void snk_h_top()
                     str(std::string_view("a\000b", 3)).contains(str(std::string_view("\000", 1))),
                     str(std::string_view("a\000b", 3)).replace(str(std::string_view("\000", 1)),
                     "-"), py::format("z", "\000", py::format_int(3, "d")) == "z\003",
-                    py::format(1, "\000", 2) == "1\002");
-            SNK_KEEP(snk_u_1); SNK_DROP(tmp_3); SNK_CHECK_GC(42);
+                    py::format(1, "\000", 2) == "1\002");  SNK_DROP(tmp_3); SNK_CHECK_GC(42);
 }
 
 // The module's initialisation (str_literal_nul.py's top): it runs once, at the first import of the

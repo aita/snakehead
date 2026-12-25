@@ -71,9 +71,9 @@ SNK_SMALL str said(BaseException* e)
         value_1 = "OverflowError";  SNK_KEEP(value_1);
     } else {
         str tmp_1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(tmp_1); SNK_GC();
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2, e); SNK_CHECK_GC(29);
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(29);
         value_1 = py::format(tmp_1, ": ", tmp_2);
-                SNK_KEEP(value_1, tmp_1, tmp_2); SNK_DROP(tmp_1, tmp_2); SNK_GC();
+                SNK_KEEP(value_1); SNK_DROP(tmp_1, tmp_2); SNK_GC();
     }
     return value_1;
 }
@@ -142,8 +142,7 @@ void main()
     list<str> tmp_2 = py::load(c->name).split(" ");  SNK_KEEP(tmp_2); SNK_DROP(c); SNK_CHECK_GC(45);
     str item_2{};
     SNK_REQUIRE(tmp_2.item(-1, item_2), 45);  SNK_DROP(tmp_2);
-    py::print(item_1, snk_u, item_2);
-            SNK_KEEP(item_1, snk_u); SNK_DROP(item_1, snk_u); SNK_CHECK_GC(45);
+    py::print(item_1, snk_u, item_2);  SNK_DROP(item_1, snk_u); SNK_CHECK_GC(45);
 
     double big = 1e30;
     a->start();  SNK_CHECK(48);

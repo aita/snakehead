@@ -118,7 +118,7 @@ void main()
             ::snk::heapq::heappush<Int>(h, x);  SNK_CHECK(18);
         }
     }
-    py::print(h);  SNK_KEEP(h); SNK_CHECK_GC(19);
+    py::print(h);  SNK_CHECK_GC(19);
     // L20: print(drain(h))
     list<Int> drain_1 = std_heapq::drain(h);  SNK_DROP(h); SNK_CHECK(20);
     py::print(drain_1);  SNK_CHECK_GC(20);
@@ -138,15 +138,15 @@ void main()
         return py::of_rows<list<Int>>(snk_rows_);
     }();  SNK_KEEP(xs);
     ::snk::heapq::heapify<Int>(xs);  SNK_CHECK(22);
-    py::print(xs);  SNK_KEEP(xs); SNK_CHECK_GC(23);
+    py::print(xs);  SNK_CHECK_GC(23);
     // L24: print(heapq.heappushpop(xs, -1), heapq.heappushpop(xs, 10), xs)
     Int heappushpop_1 = ::snk::heapq::heappushpop<Int>(xs, -1);
             SNK_KEEP(heappushpop_1); SNK_CHECK(24);
     Int heappushpop_2 = ::snk::heapq::heappushpop<Int>(xs, 10);  SNK_CHECK(24);
-    py::print(heappushpop_1, heappushpop_2, xs);  SNK_KEEP(heappushpop_1, xs); SNK_CHECK_GC(24);
+    py::print(heappushpop_1, heappushpop_2, xs);  SNK_CHECK_GC(24);
     // L25: print(heapq.heapreplace(xs, 4), xs)
     Int heapreplace_1 = ::snk::heapq::heapreplace<Int>(xs, 4);  SNK_CHECK(25);
-    py::print(heapreplace_1, xs);  SNK_KEEP(xs); SNK_DROP(xs); SNK_CHECK_GC(25);
+    py::print(heapreplace_1, xs);  SNK_DROP(xs); SNK_CHECK_GC(25);
     // L26: print(heapq.nsmallest(3, [5, 1, 4, 1, 5, 9, 2, 6]), heapq.nlargest(3, [5, 1, 4, 1, 5, 9,
     //         2, 6]))
     list<Int> nsmallest_1 = ::snk::heapq::nsmallest<Int>(3, py::iter_list([] {
@@ -175,15 +175,13 @@ void main()
         };
         return py::of_rows<list<Int>>(snk_rows_);
     }()));  SNK_KEEP(nlargest_1); SNK_CHECK_GC(26);
-    py::print(nsmallest_1, nlargest_1);
-            SNK_KEEP(nlargest_1, nsmallest_1); SNK_DROP(nlargest_1, nsmallest_1); SNK_CHECK_GC(26);
+    py::print(nsmallest_1, nlargest_1);  SNK_DROP(nlargest_1, nsmallest_1); SNK_CHECK_GC(26);
     // L27: print(heapq.nsmallest(0, [1]), heapq.nlargest(10, [3, 1, 2]))
     list<Int> nsmallest_2 = ::snk::heapq::nsmallest<Int>(0, py::iter_list(list<Int>{1}));
             SNK_KEEP(nsmallest_2); SNK_CHECK_GC(27);
     list<Int> nlargest_2 = ::snk::heapq::nlargest<Int>(10, py::iter_list(list<Int>{3, 1, 2}));
             SNK_KEEP(nlargest_2); SNK_CHECK_GC(27);
-    py::print(nsmallest_2, nlargest_2);
-            SNK_KEEP(nlargest_2, nsmallest_2); SNK_DROP(nlargest_2, nsmallest_2); SNK_CHECK_GC(27);
+    py::print(nsmallest_2, nlargest_2);  SNK_DROP(nlargest_2, nsmallest_2); SNK_CHECK_GC(27);
     list<std::pair<Int, str>> tasks;  SNK_KEEP(tasks);
     ::snk::heapq::heappush<std::pair<Int, str>>(tasks, std::pair<Int, str>{3, "write"});
             SNK_CHECK(30);
@@ -203,17 +201,17 @@ void main()
     ::snk::heapq::heapify<str>(words);  SNK_CHECK(38);
     // L39: print(heappop(words), words)
     str heappop_1 = ::snk::heapq::heappop<str>(words);  SNK_CHECK(39);
-    py::print(heappop_1, words);  SNK_KEEP(words); SNK_DROP(words); SNK_CHECK_GC(39);
+    py::print(heappop_1, words);  SNK_DROP(words); SNK_CHECK_GC(39);
     list<double> fs{2.5, -1.0, 0.5, -0.0, 0.0};  SNK_KEEP(fs);
     ::snk::heapq::heapify<double>(fs);  SNK_CHECK(41);
     // L42: print(fs, heappop(fs), fs, heapq.heapreplace(fs, 9.5), fs)
     double heappop_2 = ::snk::heapq::heappop<double>(fs);  SNK_CHECK(42);
     double heapreplace_2 = ::snk::heapq::heapreplace<double>(fs, 9.5);  SNK_CHECK(42);
-    py::print(fs, heappop_2, fs, heapreplace_2, fs);  SNK_KEEP(fs); SNK_DROP(fs); SNK_GC();
+    py::print(fs, heappop_2, fs, heapreplace_2, fs);  SNK_DROP(fs); SNK_GC();
     list<Int> empty;  SNK_KEEP(empty);
     // L44: print(heapq.heappushpop(empty, 4), empty)
     Int heappushpop_3 = ::snk::heapq::heappushpop<Int>(empty, 4);  SNK_CHECK(44);
-    py::print(heappushpop_3, empty);  SNK_KEEP(empty); SNK_CHECK_GC(44);
+    py::print(heappushpop_3, empty);  SNK_CHECK_GC(44);
     // L46: print(heapq.nsmallest(3, sevens(10)), heapq.nlargest(2, sevens(10)), heapq.nsmallest(2,
     //         "hello"), heapq.nlargest(5, iter([3, 1])))
     list<Int> nsmallest_3 = ::snk::heapq::nsmallest<Int>(3, py::make<std_heapq::sevens>(10));
@@ -225,7 +223,6 @@ void main()
     list<Int> nlargest_4 = ::snk::heapq::nlargest<Int>(5, py::iter_list(list<Int>{3, 1}));
             SNK_KEEP(nlargest_4); SNK_CHECK_GC(46);
     py::print(nsmallest_3, nlargest_3, nsmallest_4, nlargest_4);
-            SNK_KEEP(nlargest_3, nlargest_4, nsmallest_3, nsmallest_4);
             SNK_DROP(nlargest_3, nlargest_4, nsmallest_3, nsmallest_4); SNK_CHECK_GC(46);
     // L48: print([x for x in heapq.merge([1, 4, 7], [2, 5], [3], empty, [0, 9])])
     list<Int> comp;  SNK_KEEP(comp);
@@ -234,16 +231,16 @@ void main()
             py::make<::snk::heapq::merge<Int>>(
             tuple_of<Iterator<Int>*>{py::iter_list(list<Int>{1, 4, 7}),
             py::iter_list(list<Int>{2, 5}), py::iter_list(list<Int>{3}), py::iter_list(empty),
-            py::iter_list(list<Int>{0, 9})}, false);  SNK_KEEP(merge_1, empty); SNK_GC();
+            py::iter_list(list<Int>{0, 9})}, false);  SNK_KEEP(merge_1); SNK_GC();
     SNK_TRY {
         while (merge_1->snk_h_next(x_2)) {  SNK_KEEP(x_2); SNK_GC_POLL(48);
             comp.append(x_2);
         }
                 SNK_KEEP(x_2); SNK_CHECK(48);
     } SNK_FINALLY {
-        py::close_generator(merge_1);  SNK_KEEP(merge_1); SNK_GC();
+        py::close_generator(merge_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(merge_1); SNK_PASS();
-    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(48);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(48);
     // L49: print([x for x in heapq.merge([7, 4], [5, 2], empty, [9], reverse=True)], [x for x in
     //         heapq.merge(empty)])
     list<Int> comp_2;  SNK_KEEP(comp_2);
@@ -251,31 +248,29 @@ void main()
     ::snk::heapq::merge<Int>* merge_2 =
             py::make<::snk::heapq::merge<Int>>(
             tuple_of<Iterator<Int>*>{py::iter_list(list<Int>{7, 4}), py::iter_list(list<Int>{5, 2}),
-            py::iter_list(empty), py::iter_list(list<Int>{9})}, true);
-            SNK_KEEP(merge_2, empty); SNK_GC();
+            py::iter_list(empty), py::iter_list(list<Int>{9})}, true);  SNK_KEEP(merge_2); SNK_GC();
     SNK_TRY {
         while (merge_2->snk_h_next(x_3)) {  SNK_KEEP(x_3); SNK_GC_POLL(49);
             comp_2.append(x_3);
         }
                 SNK_KEEP(x_3); SNK_CHECK(49);
     } SNK_FINALLY {
-        py::close_generator(merge_2);  SNK_KEEP(merge_2); SNK_GC();
+        py::close_generator(merge_2);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(merge_2); SNK_PASS();
     list<Int> comp_3;  SNK_KEEP(comp_3);
     Int x_4;  SNK_KEEP(x_4);
     ::snk::heapq::merge<Int>* merge_3 =
             py::make<::snk::heapq::merge<Int>>(tuple_of<Iterator<Int>*>{py::iter_list(empty)},
-            false);  SNK_KEEP(merge_3, empty); SNK_DROP(empty); SNK_GC();
+            false);  SNK_KEEP(merge_3); SNK_DROP(empty); SNK_GC();
     SNK_TRY {
         while (merge_3->snk_h_next(x_4)) {  SNK_KEEP(x_4); SNK_GC_POLL(49);
             comp_3.append(x_4);
         }
                 SNK_KEEP(x_4); SNK_CHECK(49);
     } SNK_FINALLY {
-        py::close_generator(merge_3);  SNK_KEEP(merge_3); SNK_GC();
+        py::close_generator(merge_3);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(merge_3); SNK_PASS();
-    py::print(comp_2, comp_3);
-            SNK_KEEP(comp_2, comp_3); SNK_DROP(comp_2, comp_3); SNK_CHECK_GC(49);
+    py::print(comp_2, comp_3);  SNK_DROP(comp_2, comp_3); SNK_CHECK_GC(49);
     // L50: print([x for x in heapq.merge(["a", "c"], ["b"], "ad")], [x for x in
     //         heapq.merge(sevens(4), [2, 3])])
     list<str> comp_4;  SNK_KEEP(comp_4);
@@ -291,11 +286,10 @@ void main()
         }
                 SNK_KEEP(x_5); SNK_CHECK(50);
     } SNK_FINALLY {
-        py::close_generator(merge_4);  SNK_KEEP(merge_4); SNK_GC();
+        py::close_generator(merge_4);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(merge_4, x_5); SNK_PASS();
     list<Int> comp_5;  SNK_KEEP(comp_5);
     Int x_6;  SNK_KEEP(x_6);
-    // L50: [x for x in heapq.merge(sevens(4), [2, 3])])
     Iterator<Int>* sevens_1 = py::make<std_heapq::sevens>(4);  SNK_KEEP(sevens_1);
     ::snk::heapq::merge<Int>* merge_5 =
             py::make<::snk::heapq::merge<Int>>(
@@ -307,10 +301,9 @@ void main()
         }
                 SNK_KEEP(x_6); SNK_CHECK(50);
     } SNK_FINALLY {
-        py::close_generator(merge_5);  SNK_KEEP(merge_5); SNK_GC();
+        py::close_generator(merge_5);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(merge_5); SNK_PASS();
-    py::print(comp_4, comp_5);
-            SNK_KEEP(comp_4, comp_5); SNK_DROP(comp_4, comp_5); SNK_CHECK_GC(50);
+    py::print(comp_4, comp_5);  SNK_DROP(comp_4, comp_5); SNK_CHECK_GC(50);
     // L51: print([x for x in heapq.merge([0.0, 1.0], [-0.0, 1.0], [0.0])], [x for x in
     //         heapq.merge([-0.0], [0.0], reverse=True)])
     list<double> comp_6;  SNK_KEEP(comp_6);
@@ -326,7 +319,7 @@ void main()
         }
                 SNK_CHECK(51);
     } SNK_FINALLY {
-        py::close_generator(merge_6);  SNK_KEEP(merge_6); SNK_GC();
+        py::close_generator(merge_6);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(merge_6); SNK_PASS();
     list<double> comp_7;  SNK_KEEP(comp_7);
     double x_8;
@@ -340,9 +333,9 @@ void main()
         }
                 SNK_CHECK(51);
     } SNK_FINALLY {
-        py::close_generator(merge_7);  SNK_KEEP(merge_7); SNK_GC();
+        py::close_generator(merge_7);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(merge_7); SNK_PASS();
-    py::print(comp_6, comp_7);  SNK_KEEP(comp_6, comp_7); SNK_DROP(comp_6, comp_7); SNK_GC();
+    py::print(comp_6, comp_7);  SNK_DROP(comp_6, comp_7); SNK_GC();
     // L52: print([t for t in heapq.merge([(1, "b"), (2, "a")], [(1, "a"), (3, "c")])])
     list<std::pair<Int, str>> comp_8;  SNK_KEEP(comp_8);
     std::pair<Int, str> t;  SNK_KEEP(t);
@@ -359,9 +352,9 @@ void main()
         }
                 SNK_KEEP(t); SNK_CHECK(52);
     } SNK_FINALLY {
-        py::close_generator(merge_8);  SNK_KEEP(merge_8); SNK_GC();
+        py::close_generator(merge_8);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(merge_8, t); SNK_PASS();
-    py::print(comp_8);  SNK_KEEP(comp_8); SNK_DROP(comp_8); SNK_CHECK_GC(52);
+    py::print(comp_8);  SNK_DROP(comp_8); SNK_CHECK_GC(52);
     // L53: print([x for x in heapq.merge([3, 1], [2])])
     list<Int> comp_9;  SNK_KEEP(comp_9);
     Int x_9;  SNK_KEEP(x_9);
@@ -375,9 +368,9 @@ void main()
         }
                 SNK_KEEP(x_9); SNK_CHECK(53);
     } SNK_FINALLY {
-        py::close_generator(merge_9);  SNK_KEEP(merge_9); SNK_GC();
+        py::close_generator(merge_9);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(merge_9); SNK_PASS();
-    py::print(comp_9);  SNK_KEEP(comp_9); SNK_DROP(comp_9); SNK_CHECK_GC(53);
+    py::print(comp_9);  SNK_DROP(comp_9); SNK_CHECK_GC(53);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

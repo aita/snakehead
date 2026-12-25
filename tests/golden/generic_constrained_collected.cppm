@@ -89,12 +89,12 @@ template <class T> std::pair<list<T>, Node*> Joiner<T>::parts(T x, Int k)
                     (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(25);
             // L26: chain = Node("link" + str(i), chain)
-            str value_1 = py::format("link", i_big_1);  SNK_KEEP(i_big_1); SNK_CHECK(26);
+            str value_1 = py::format("link", i_big_1);  SNK_CHECK(26);
             chain = py::init(py::make<Node>(), value_1, chain);  SNK_KEEP(chain);
             out_.append(x + this->sep);
             generic_constrained_collected::churn(20);  SNK_CHECK(28);

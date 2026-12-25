@@ -44,8 +44,7 @@ list<Int> Row::snk_u_ZuZugetitem_Zu(::snk::snakehead_slice::slice* k)
             SNK_ROOTS(part_sliced, part_slice_bounds, (list<Int>) part_sliced_result);
     list<Int> part_sliced_result = part_sliced.slice(std::get<0>(part_slice_bounds),
             std::get<1>(part_slice_bounds), std::get<2>(part_slice_bounds));
-            SNK_KEEP(part_sliced_result, part_slice_bounds);
-            SNK_DROP(part_slice_bounds, part_sliced); SNK_CHECK_GC(9);
+            SNK_KEEP(part_sliced_result); SNK_DROP(part_slice_bounds, part_sliced); SNK_CHECK_GC(9);
     return part_sliced_result;
 }
 
@@ -81,18 +80,17 @@ void main()
             tuple_of<Optional<Int>>{Optional<Int>{py::nothing}, Optional<Int>{py::nothing}});
             SNK_KEEP(slice_3); SNK_CHECK(14);
     list<Int> _getitem_3 = r->snk_u_ZuZugetitem_Zu(slice_3);  SNK_KEEP(_getitem_3); SNK_CHECK(14);
-    py::print(_getitem_1, _getitem_2, _getitem_3);
-            SNK_KEEP(_getitem_1, _getitem_2, _getitem_3); SNK_CHECK_GC(14);
+    py::print(_getitem_1, _getitem_2, _getitem_3);  SNK_CHECK_GC(14);
     std::pair<Int, Int> pair = std::pair<Int, Int>{2, 5};  SNK_KEEP(pair);
     std::pair<Int, Int> part_range = pair;  SNK_KEEP(part_range);
-    Int i_from_1 = std::get<0>(part_range);  SNK_KEEP(i_from_1, part_range); SNK_GC();
-    Int i_to_1 = std::get<1>(part_range);  SNK_KEEP(i_to_1, part_range); SNK_GC();
+    Int i_from_1 = std::get<0>(part_range);  SNK_KEEP(i_from_1); SNK_GC();
+    Int i_to_1 = std::get<1>(part_range);  SNK_KEEP(i_to_1); SNK_GC();
     py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-            SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+            SNK_KEEP(i_range_1); SNK_GC();
     {
         Int i;  SNK_KEEP(i);
         for (; i_range_1.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(16);
-            py::print_with(" ", " ", i);  SNK_KEEP(i); SNK_CHECK(17);
+            py::print_with(" ", " ", i);  SNK_CHECK(17);
         }
                 SNK_GC();
     }
@@ -100,26 +98,20 @@ void main()
     list<Int> comp;  SNK_KEEP(comp);
     std::tuple<Int, Int, Int> part_range_2 = std::tuple<Int, Int, Int>{6, 0, -2};
             SNK_KEEP(part_range_2);
-    Int part_range_start = std::get<0>(part_range_2);
-            SNK_KEEP(part_range_start, part_range_2); SNK_GC();
-    Int part_range_stop = std::get<1>(part_range_2);
-            SNK_KEEP(part_range_stop, part_range_2); SNK_GC();
-    Int part_range_step = std::get<2>(part_range_2);
-            SNK_KEEP(part_range_step, part_range_2); SNK_GC();
+    Int part_range_start = std::get<0>(part_range_2);  SNK_KEEP(part_range_start); SNK_GC();
+    Int part_range_stop = std::get<1>(part_range_2);  SNK_KEEP(part_range_stop); SNK_GC();
+    Int part_range_step = std::get<2>(part_range_2);  SNK_KEEP(part_range_step); SNK_GC();
     if (part_range_step == 0) {
-        // L18: [j for j in range(*(6, 0, -2))])
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("range() arg 3 must not be zero"))),
                 18);
     }
             SNK_DROP(_getitem_1, _getitem_2, _getitem_3, pair, r, slice_1, slice_2, slice_3);
             SNK_DROP(part_range, part_range_2);
-    // L18: [j for j in range(*(6, 0, -2))])
     Int floordiv_1{};
     SNK_REQUIRE(py::own::floordiv<1>(
             py::own::sub<1>(py::own::add<1>(part_range_stop - part_range_start, part_range_step),
             part_range_step > 0 ? Int(1) : Int(0 - 1)), part_range_step, floordiv_1), 18);
     Int part_range_count = floordiv_1;
-    // L18: [j for j in range(*(6, 0, -2))])
     Int part_range_at_18_22_from_1 = Int(0);  SNK_KEEP(part_range_at_18_22_from_1);
     Int part_range_at_18_22_to_1 = part_range_count;  SNK_KEEP(part_range_at_18_22_to_1);
     std::int64_t part_range_at_18_22_a_1 = 0;
@@ -131,8 +123,7 @@ void main()
     if (part_range_at_18_22_cut_1) {
         py::RangeLoop<true> part_range_at_18_22_range_1 =
                 py::RangeLoop<true>(part_range_at_18_22_from_1, part_range_at_18_22_to_1, 1);
-                SNK_KEEP(part_range_at_18_22_range_1, part_range_at_18_22_from_1);
-                SNK_KEEP(part_range_at_18_22_to_1); SNK_GC();
+                SNK_KEEP(part_range_at_18_22_range_1); SNK_GC();
         Int part_range_at_18_22_big_1;  SNK_KEEP(part_range_at_18_22_big_1);
         for (; part_range_at_18_22_range_1.next(part_range_at_18_22_big_1); ) {
                     SNK_KEEP(part_range_at_18_22_big_1);
@@ -154,7 +145,7 @@ void main()
             }
         }
     }
-    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(18);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(18);
 }
 
 // slice_annotation.py's top, which the initialisation runs.

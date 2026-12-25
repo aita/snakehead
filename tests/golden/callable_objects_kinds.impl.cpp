@@ -278,34 +278,33 @@ void g(std::variant<Dbl*, Prop*> x)
     Iterator<Int>* value_1;
     if (x.index() == 0) {
         Iterator<Int>* items_1 = (*std::get_if<0>(&x))->items();
-                SNK_KEEP(items_1, x); SNK_CHECK_GC(44);
+                SNK_KEEP(items_1); SNK_CHECK_GC(44);
         value_1 = items_1;  SNK_KEEP(value_1); SNK_DROP(items_1);
     } else {
         Iterator<Int>* items_2 = (*std::get_if<1>(&x))->items();
-                SNK_KEEP(items_2, x); SNK_CHECK_GC(44);
+                SNK_KEEP(items_2); SNK_CHECK_GC(44);
         value_1 = items_2;  SNK_KEEP(value_1); SNK_DROP(items_2);
     }
     Iterator<Int>* generator_1 = value_1;  SNK_KEEP(generator_1); SNK_DROP(value_1);
     SNK_TRY {
         while (generator_1->next(i)) {  SNK_KEEP(i); SNK_GC_POLL(44);
-            py::print(i);  SNK_KEEP(i); SNK_CHECK(45);
+            py::print(i);  SNK_CHECK(45);
         }
                 SNK_KEEP(i);
     } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
+        py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_1); SNK_CHECK(44);
     // L46: print([i for i in x.items()], sum(x.items()))
     list<Int> comp;  SNK_KEEP(comp);
     Int i_2;  SNK_KEEP(i_2);
-    // L46: [i for i in x.items()], sum(x.items()))
     Iterator<Int>* value_2;
     if (x.index() == 0) {
         Iterator<Int>* items_3 = (*std::get_if<0>(&x))->items();
-                SNK_KEEP(items_3, x); SNK_CHECK_GC(46);
+                SNK_KEEP(items_3); SNK_CHECK_GC(46);
         value_2 = items_3;  SNK_KEEP(value_2); SNK_DROP(items_3);
     } else {
         Iterator<Int>* items_4 = (*std::get_if<1>(&x))->items();
-                SNK_KEEP(items_4, x); SNK_CHECK_GC(46);
+                SNK_KEEP(items_4); SNK_CHECK_GC(46);
         value_2 = items_4;  SNK_KEEP(value_2); SNK_DROP(items_4);
     }
     Iterator<Int>* generator_2 = value_2;  SNK_KEEP(generator_2); SNK_DROP(value_2);
@@ -315,19 +314,18 @@ void g(std::variant<Dbl*, Prop*> x)
         }
                 SNK_KEEP(i_2);
     } SNK_FINALLY {
-        py::close_generator(generator_2);  SNK_KEEP(generator_2); SNK_GC();
+        py::close_generator(generator_2);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_2); SNK_CHECK(46);
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     Int elt;  SNK_KEEP(elt);
-    // L46: x.items()))
     Iterator<Int>* value_3;
     if (x.index() == 0) {
         Iterator<Int>* items_5 = (*std::get_if<0>(&x))->items();
-                SNK_KEEP(items_5, x); SNK_CHECK_GC(46);
+                SNK_KEEP(items_5); SNK_CHECK_GC(46);
         value_3 = items_5;  SNK_KEEP(value_3); SNK_DROP(items_5);
     } else {
         Iterator<Int>* items_6 = (*std::get_if<1>(&x))->items();
-                SNK_KEEP(items_6, x); SNK_CHECK_GC(46);
+                SNK_KEEP(items_6); SNK_CHECK_GC(46);
         value_3 = items_6;  SNK_KEEP(value_3); SNK_DROP(items_6);
     }
             SNK_DROP(x);
@@ -338,9 +336,9 @@ void g(std::variant<Dbl*, Prop*> x)
         }
                 SNK_KEEP(elt);
     } SNK_FINALLY {
-        py::close_generator(generator_3);  SNK_KEEP(generator_3); SNK_GC();
+        py::close_generator(generator_3);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_3); SNK_CHECK(46);
-    py::print(comp, sum_of_comp);  SNK_KEEP(comp, sum_of_comp); SNK_DROP(comp); SNK_CHECK_GC(46);
+    py::print(comp, sum_of_comp);  SNK_DROP(comp); SNK_CHECK_GC(46);
 }
 
 // L47: def main() -> None:
@@ -360,6 +358,7 @@ void main()
     py::stack<Box<Int>> box_obj_3;  SNK_KEEP(box_obj_3);
     dict<str, Op*> ops = dict<str, Op*>{{"+", py::make<Plus>()}, {"*", py::make<Times>()}};
             SNK_KEEP(ops);
+    // L49: for k, op in ops.items():
     {
         auto&& held = ops.items();  SNK_KEEP(held); SNK_GC();
         for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
@@ -380,18 +379,17 @@ void main()
     Iterator<Int>* taken52_15 = py::make<Gen>()->snk_u_ZuZucall_Zu(4);  SNK_CHECK(52);
     list<Int> comp;  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
-    // L52: Gen()(4)))
     Iterator<Int>* generator_1 = taken52_15;  SNK_KEEP(generator_1);
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(52);
         comp.append(elt);
     }
             SNK_KEEP(elt); SNK_DROP(generator_1); SNK_CHECK(52);
-    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(52);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(52);
     // L53: print(each(Dbl(), [1, 2]))
     list<str> each_1 = callable_objects_kinds::each<Int, str>(
             py::bind_method(py::make<Dbl>(), &Dbl::snk_u_ZuZucall_Zu), list<Int>{1, 2});
             SNK_KEEP(each_1); SNK_CHECK_GC(53);
-    py::print(each_1);  SNK_KEEP(each_1); SNK_DROP(each_1); SNK_CHECK_GC(53);
+    py::print(each_1);  SNK_DROP(each_1); SNK_CHECK_GC(53);
     callable_objects_kinds::g(std::variant<Dbl*, Prop*>{std::in_place_index<0>, py::make<Dbl>()});
             SNK_CHECK(54);
     callable_objects_kinds::g(std::variant<Dbl*, Prop*>{std::in_place_index<1>, py::make<Prop>()});
@@ -400,26 +398,25 @@ void main()
             std::variant<Box<Int>*, Dbl*>{std::in_place_index<0>, py::init(box_obj_3.make(), 4)};
             SNK_KEEP(b); SNK_GC();
     if (!(b.index() == 1)) {
-        py::print((*std::get_if<0>(&b))->snk_u_ZuZucall_Zu());  SNK_KEEP(b); SNK_CHECK_GC(57);
+        py::print((*std::get_if<0>(&b))->snk_u_ZuZucall_Zu());  SNK_CHECK_GC(57);
     }
             SNK_DROP(b);
     Dbl* d = py::make<Dbl>();  SNK_KEEP(d);
-    fn<str(Int)> f = py::bind_method(d, &Dbl::snk_u_ZuZucall_Zu);  SNK_KEEP(f, d); SNK_GC();
+    fn<str(Int)> f = py::bind_method(d, &Dbl::snk_u_ZuZucall_Zu);  SNK_KEEP(f); SNK_GC();
     fn<str(Int)> fs = py::bind_method(d, &Dbl::snk_u_ZuZucall_Zu);
-            SNK_KEEP(fs, d); SNK_DROP(d); SNK_GC();
+            SNK_KEEP(fs); SNK_DROP(d); SNK_GC();
     if (fs != none) {
         // L62: print(f(1), fs(2))
         str result_1 = f(Int(1));  SNK_KEEP(result_1); SNK_CHECK_GC(62);
         str result_2 = fs(Int(2));  SNK_KEEP(result_2); SNK_CHECK_GC(62);
-        py::print(result_1, result_2);
-                SNK_KEEP(result_1, result_2); SNK_DROP(result_1, result_2); SNK_CHECK_GC(62);
+        py::print(result_1, result_2);  SNK_DROP(result_1, result_2); SNK_CHECK_GC(62);
     }
             SNK_DROP(f, fs);
     fn<str(Int)> h = py::bind_method(py::make<Dbl>(), &Dbl::snk_u_ZuZucall_Zu);
             SNK_KEEP(h); SNK_GC();
     // L64: print(h(3))
     str result_3 = h(Int(3));  SNK_KEEP(result_3); SNK_DROP(h); SNK_CHECK_GC(64);
-    py::print(result_3);  SNK_KEEP(result_3); SNK_DROP(result_3); SNK_CHECK_GC(64);
+    py::print(result_3);  SNK_DROP(result_3); SNK_CHECK_GC(64);
 }
 
 // callable_objects_kinds.py's top, which the initialisation runs.

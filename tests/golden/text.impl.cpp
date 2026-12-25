@@ -49,7 +49,6 @@ void main()
     str snk_u_3 = py::repr(str("ab").center(7));  SNK_KEEP(snk_u_3); SNK_GC();
     str tmp_1 = str("ab").center(6, "*");  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
     py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, py::repr(tmp_1));
-            SNK_KEEP(snk_u, snk_u_1, snk_u_2, snk_u_3, tmp_1);
             SNK_DROP(snk_u, snk_u_1, snk_u_2, snk_u_3, tmp_1); SNK_CHECK_GC(14);
     // L15: print(repr("ab".center(5)), repr("abc".center(6)), repr("x".ljust(4, "-")),
     //         repr("x".rjust(3)))
@@ -57,15 +56,14 @@ void main()
     str snk_u_5 = py::repr(str("abc").center(6));  SNK_KEEP(snk_u_5); SNK_GC();
     str tmp_2 = str("x").ljust(4, "-");  SNK_KEEP(tmp_2); SNK_CHECK_GC(15);
     py::print(snk_u_4, snk_u_5, py::repr(tmp_2), py::repr(str("x").rjust(3)));
-            SNK_KEEP(snk_u_4, snk_u_5, tmp_2); SNK_DROP(snk_u_4, snk_u_5, tmp_2); SNK_CHECK_GC(15);
+            SNK_DROP(snk_u_4, snk_u_5, tmp_2); SNK_CHECK_GC(15);
     // L16: print("banana".rfind("an"), "banana".rfind("z"), "banana".index("na"),
     //         "banana".rindex("a"))
     Int snk_u_6 = str("banana").rfind("an");  SNK_KEEP(snk_u_6); SNK_GC();
     Int snk_u_7 = str("banana").rfind("z");  SNK_KEEP(snk_u_7); SNK_GC();
     Int tmp_3 = str("banana").index("na");  SNK_KEEP(tmp_3); SNK_CHECK_GC(16);
     Int tmp_4 = str("banana").rindex("a");  SNK_KEEP(tmp_4); SNK_CHECK_GC(16);
-    py::print(snk_u_6, snk_u_7, tmp_3, tmp_4);
-            SNK_KEEP(snk_u_6, snk_u_7, tmp_3, tmp_4); SNK_CHECK_GC(16);
+    py::print(snk_u_6, snk_u_7, tmp_3, tmp_4);  SNK_CHECK_GC(16);
     list<str> letters;  SNK_KEEP(letters);
     {
         auto&& held = str("añb").chars();  SNK_KEEP(held); SNK_GC();
@@ -73,7 +71,7 @@ void main()
             letters.append(ch + "!");
         }
     }
-    py::print(letters, py::len(letters));  SNK_KEEP(letters); SNK_DROP(letters); SNK_CHECK_GC(20);
+    py::print(letters, py::len(letters));  SNK_DROP(letters); SNK_CHECK_GC(20);
     std::int64_t n = 1234567;
     double x = -3.14159;
     py::print(py::format("[", py::format_int(n, ">10"), "] [", py::format_int(n, "<10"), "] [",
@@ -99,7 +97,6 @@ void main()
     double tmp_10 = py::parse_float("inf");  SNK_CHECK_GC(26);
     py::print(py::format("[", x, "] [", tmp_5, "] [", tmp_6, "] [", tmp_7, "] [", tmp_8, "] [",
             tmp_9, "] [", py::fixed(-0.0, 1), "] [", py::format_float(tmp_10, "F"), "]"));
-            SNK_KEEP(tmp_5, tmp_6, tmp_7, tmp_8, tmp_9);
             SNK_DROP(tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(26);
     py::print(py::format("[", py::format_str("ab", ">5"), "] [", py::format_str("ab", "*^7"), "] [",
             py::format_str("abcdef", ".3"), "] [", py::format_str("ab", "<4"), "|] [",

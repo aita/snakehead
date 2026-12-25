@@ -164,7 +164,7 @@ str zero(Int n)
                     SNK_KEEP(a_from_1, a_to_1);
             if (a_cut_1) {
                 py::RangeLoop<true> a_range_1 = py::RangeLoop<true>(a_from_1, a_to_1, 1);
-                        SNK_KEEP(a_range_1, a_from_1, a_to_1);
+                        SNK_KEEP(a_range_1);
                 Int a_big_1;  SNK_KEEP(a_big_1);
                 for (; a_range_1.next(a_big_1); ) {
                             SNK_KEEP(a_big_1); SNK_KEEP_MOVED(a_range_1); SNK_GC_POLL(64);
@@ -176,9 +176,9 @@ str zero(Int n)
                         Int mod_1{};
                         SNK_REQUIRE(py::mod(a_big_1, py::small(b), mod_1), 66);  SNK_KEEP(mod_1);
                         out_ = py::own::append(out_, out_room, tmp_1, py::to_str(mod_1), ",");
-                                SNK_KEEP(out_, mod_1, out_, tmp_1); SNK_DROP(tmp_1);
+                                SNK_KEEP(out_); SNK_DROP(tmp_1);
                     } SNK_EXCEPT(ZeroDivisionError) {
-                        out_ = py::own::append(out_, out_room, "z,");  SNK_KEEP(out_, out_);
+                        out_ = py::own::append(out_, out_room, "z,");  SNK_KEEP(out_);
                     } SNK_END_TRY
                 }
             } else {
@@ -193,9 +193,9 @@ str zero(Int n)
                             Int mod_2{};
                             SNK_REQUIRE(py::mod(a, py::small(b), mod_2), 66);  SNK_KEEP(mod_2);
                             out_ = py::own::append(out_, out_room, tmp_2, py::to_str(mod_2), ",");
-                                    SNK_KEEP(out_, mod_2, out_, tmp_2); SNK_DROP(tmp_2);
+                                    SNK_KEEP(out_); SNK_DROP(tmp_2);
                         } SNK_EXCEPT(ZeroDivisionError) {
-                            out_ = py::own::append(out_, out_room, "z,");  SNK_KEEP(out_, out_);
+                            out_ = py::own::append(out_, out_room, "z,");  SNK_KEEP(out_);
                         } SNK_END_GUARD  py::expect_none_left();
                     }
                 }
@@ -232,7 +232,7 @@ str negative_count(Int n)
                     SNK_KEEP(a_from_1, a_to_1);
             if (a_cut_1) {
                 py::RangeLoop<true> a_range_1 = py::RangeLoop<true>(a_from_1, a_to_1, 1);
-                        SNK_KEEP(a_range_1, a_from_1, a_to_1);
+                        SNK_KEEP(a_range_1);
                 Int a_big_1;  SNK_KEEP(a_big_1);
                 for (; a_range_1.next(a_big_1); ) {
                             SNK_KEEP(a_big_1); SNK_KEEP_MOVED(a_range_1); SNK_GC_POLL(75);
@@ -245,9 +245,9 @@ str negative_count(Int n)
                         SNK_REQUIRE(py::rshift(a_big_1, py::small(c), rshift_1), 77);
                         str tmp_2 = py::to_str(rshift_1);  SNK_CHECK(77);
                         out_ = py::own::append(out_, out_room, tmp_1, tmp_2, ",");
-                                SNK_KEEP(out_, out_, tmp_1); SNK_DROP(tmp_1);
+                                SNK_KEEP(out_); SNK_DROP(tmp_1);
                     } SNK_EXCEPT(ValueError) {
-                        out_ = py::own::append(out_, out_room, "v,");  SNK_KEEP(out_, out_);
+                        out_ = py::own::append(out_, out_room, "v,");  SNK_KEEP(out_);
                     } SNK_END_GUARD  py::expect_none_left();
                 }
             } else {
@@ -263,9 +263,9 @@ str negative_count(Int n)
                             SNK_REQUIRE(py::rshift(Int(a), py::small(c), rshift_2), 77);
                             str tmp_4 = py::to_str(rshift_2);  SNK_CHECK(77);
                             out_ = py::own::append(out_, out_room, tmp_3, tmp_4, ",");
-                                    SNK_KEEP(out_, out_, tmp_3); SNK_DROP(tmp_3);
+                                    SNK_KEEP(out_); SNK_DROP(tmp_3);
                         } SNK_EXCEPT(ValueError) {
-                            out_ = py::own::append(out_, out_room, "v,");  SNK_KEEP(out_, out_);
+                            out_ = py::own::append(out_, out_room, "v,");  SNK_KEEP(out_);
                         } SNK_END_GUARD  py::expect_none_left();
                     }
                 }
@@ -289,30 +289,26 @@ str updates(Int n)
         h = py::mod64(h, 97);
         h = py::rshift64(h, 1);
         h = py::floordiv64(h, a);
-        out_ = py::own::append(out_, out_room, py::to_str(Int(h)), " ");  SNK_KEEP(out_, out_);
+        out_ = py::own::append(out_, out_room, py::to_str(Int(h)), " ");  SNK_KEEP(out_);
     }
     std::int64_t p = 12345;
     p = py::floordiv(Int(p), py::abs_int(n) + 1).value();
-    out_ = py::own::append(out_, out_room, py::to_str(Int(p)), " ");
-            SNK_KEEP(out_, out_); SNK_GC();
+    out_ = py::own::append(out_, out_room, py::to_str(Int(p)), " ");  SNK_KEEP(out_); SNK_GC();
     std::int64_t r = 12345;
     Int r_1{};
     SNK_REQUIRE(py::floordiv(Int(r), n, r_1), 100);
     r = r_1.value();
-    out_ = py::own::append(out_, out_room, py::to_str(Int(r)), " ");
-            SNK_KEEP(out_, out_); SNK_GC();
+    out_ = py::own::append(out_, out_room, py::to_str(Int(r)), " ");  SNK_KEEP(out_); SNK_GC();
     std::int64_t q = 3;
     q = py::lshift64(q, (n % 60).value());
-    out_ = py::own::append(out_, out_room, py::to_str(Int(q)), " ");
-            SNK_KEEP(out_, out_); SNK_GC();
+    out_ = py::own::append(out_, out_room, py::to_str(Int(q)), " ");  SNK_KEEP(out_); SNK_GC();
     Int m = 12345;  SNK_KEEP(m);
     Int r_2{};
     SNK_REQUIRE(py::mod(m, n, r_2), 106);  SNK_DROP(n);
     m = r_2;  SNK_KEEP(m);
     // L107: out += str(m) + " "
-    str tmp_1 = py::to_str(m);  SNK_KEEP(tmp_1, m); SNK_CHECK_GC(107);
-    out_ = py::own::append(out_, out_room, tmp_1, " ");
-            SNK_KEEP(out_, out_, tmp_1); SNK_DROP(tmp_1); SNK_GC();
+    str tmp_1 = py::to_str(m);  SNK_KEEP(tmp_1); SNK_CHECK_GC(107);
+    out_ = py::own::append(out_, out_room, tmp_1, " ");  SNK_KEEP(out_); SNK_DROP(tmp_1); SNK_GC();
     for (std::int64_t b = -1; b < 1; b++) {  SNK_GC();
         Int g = 100;  SNK_KEEP(g);
         g = py::rshift(g, Int(0));  SNK_KEEP(g);
@@ -321,20 +317,20 @@ str updates(Int n)
             SNK_REQUIRE(py::floordiv(g, Int(b), r_3), 112);
             g = r_3;  SNK_KEEP(g);
             // L113: out += str(g) + " "
-            str tmp_2 = py::to_str(g);  SNK_KEEP(g); SNK_CHECK(113);
-            out_ = py::own::append(out_, out_room, tmp_2, " ");  SNK_KEEP(out_, out_);
+            str tmp_2 = py::to_str(g);  SNK_CHECK(113);
+            out_ = py::own::append(out_, out_room, tmp_2, " ");  SNK_KEEP(out_);
         } SNK_EXCEPT(ZeroDivisionError) {
-            out_ = py::own::append(out_, out_room, "z ");  SNK_KEEP(out_, out_);
+            out_ = py::own::append(out_, out_room, "z ");  SNK_KEEP(out_);
         } SNK_END_TRY
         SNK_TRY {
             Int r_4{};
             SNK_REQUIRE(py::rshift(g, Int(b), r_4), 117);
             g = r_4;  SNK_KEEP(g);
             // L118: out += str(g) + " "
-            str tmp_3 = py::to_str(g);  SNK_KEEP(g); SNK_CHECK(118);
-            out_ = py::own::append(out_, out_room, tmp_3, " ");  SNK_KEEP(out_, out_);
+            str tmp_3 = py::to_str(g);  SNK_CHECK(118);
+            out_ = py::own::append(out_, out_room, tmp_3, " ");  SNK_KEEP(out_);
         } SNK_EXCEPT(ValueError) {
-            out_ = py::own::append(out_, out_room, "v ");  SNK_KEEP(out_, out_);
+            out_ = py::own::append(out_, out_room, "v ");  SNK_KEEP(out_);
         } SNK_END_GUARD  py::expect_none_left();
     }
     return py::own::share(out_, out_room);
@@ -347,14 +343,14 @@ void main()
 
     // L125: print(floors())
     Int floors_1 = int_machine_ops::floors();  SNK_KEEP(floors_1); SNK_CHECK_GC(125);
-    py::print(floors_1);  SNK_KEEP(floors_1); SNK_CHECK_GC(125);
+    py::print(floors_1);  SNK_CHECK_GC(125);
     // L126: print(by_constant())
     Int by_constant_1 = int_machine_ops::by_constant();  SNK_CHECK(126);
     py::print(by_constant_1);  SNK_CHECK_GC(126);
     // L127: print(hashing("the quick brown fox jumps over the lazy dog" * 3))
     Int hashing_1 = int_machine_ops::hashing(str("the quick brown fox jumps over the lazy dog") *
             3);  SNK_KEEP(hashing_1); SNK_CHECK_GC(127);
-    py::print(hashing_1);  SNK_KEEP(hashing_1); SNK_CHECK_GC(127);
+    py::print(hashing_1);  SNK_CHECK_GC(127);
     // L128: print(shifts())
     Int shifts_1 = int_machine_ops::shifts();  SNK_CHECK(128);
     py::print(shifts_1);  SNK_CHECK_GC(128);

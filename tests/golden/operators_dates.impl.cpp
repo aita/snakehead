@@ -114,7 +114,7 @@ std::variant<Int, timedelta*> timedelta::snk_u_ZuZufloordiv_Zu(std::variant<Int,
             part_operand_1 = "int";  SNK_KEEP(part_operand_1);
         } else {
             part_operand_1 = py::type_attr_name(py::type_of(*std::get_if<1>(&other)));
-                    SNK_KEEP(part_operand_1, other); SNK_GC();
+                    SNK_KEEP(part_operand_1); SNK_GC();
         }
         // L43: return NotImplemented
         SNK_RAISE(py::exception_with<TypeError>(
@@ -128,13 +128,13 @@ std::variant<Int, timedelta*> timedelta::snk_u_ZuZufloordiv_Zu(std::variant<Int,
         SNK_REQUIRE(py::own::floordiv<2>(us,
                 py::own::add<1>((*std::get_if<1>(&other))->days * 86400,
                 (*std::get_if<1>(&other))->seconds), floordiv_1), 46);
-                SNK_KEEP(floordiv_1, other); SNK_GC();
+                SNK_KEEP(floordiv_1); SNK_GC();
         return std::variant<Int, timedelta*>{std::in_place_index<0>, floordiv_1};
     }
     // L47: return timedelta(0, us // other)
     Int floordiv_2{};
     SNK_REQUIRE(py::floordiv(us, *std::get_if<0>(&other), floordiv_2), 47);
-            SNK_KEEP(floordiv_2, other); SNK_DROP(other); SNK_GC();
+            SNK_KEEP(floordiv_2); SNK_DROP(other); SNK_GC();
     return std::variant<Int, timedelta*>{std::in_place_index<1>,
             py::init(py::make<timedelta>(), 0, floordiv_2)};
 }
@@ -261,7 +261,7 @@ SNK_SMALL std::variant<date*, timedelta*> date::operator-(std::variant<date*, ti
         // L94: return self + timedelta(-other.days)
         date* _add_1 =
                 operator+(py::init(timedelta_obj.make(), -(*std::get_if<1>(&other))->days, 0));
-                SNK_KEEP(_add_1, other); SNK_CHECK_GC(94);
+                SNK_KEEP(_add_1); SNK_CHECK_GC(94);
         return std::variant<date*, timedelta*>{std::in_place_index<0>, _add_1};
     }
     return std::variant<date*, timedelta*>{std::in_place_index<1>,
@@ -332,7 +332,7 @@ void snk_h_top()
     str print_text5 = print_arg5->str_();  SNK_DROP(print_arg5); SNK_CHECK(102);
     str print_text7 = print_arg7->str_();  SNK_DROP(print_arg7); SNK_CHECK(102);
     py::print(print_text0, print_text1, print_text2, print_text3, print_arg4, print_text5,
-            print_arg6, print_text7, print_arg8);  SNK_KEEP(print_arg4); SNK_CHECK_GC(102);
+            print_arg6, print_text7, print_arg8);  SNK_CHECK_GC(102);
     // L103: print(d + t, t + d, d - t, d - date(1), (d - date(1)).days)
     date* print_arg0_2 = operators_dates::d->operator+(operators_dates::t);
             SNK_KEEP(print_arg0_2); SNK_CHECK(103);
@@ -351,14 +351,14 @@ void snk_h_top()
             std::variant<date*, timedelta*>{std::in_place_index<0>, py::init(date_obj.make(), 1)});
             SNK_KEEP(_sub_2); SNK_CHECK_GC(103);
     timedelta* print_arg3_2 = py::overload_member<1>(_sub_2, "date.__sub__", "timedelta",
-            "date|timedelta");  SNK_KEEP(print_arg3_2, _sub_2); SNK_DROP(_sub_2); SNK_CHECK_GC(103);
+            "date|timedelta");  SNK_KEEP(print_arg3_2); SNK_DROP(_sub_2); SNK_CHECK_GC(103);
     // L103: print(d + t, t + d, d - t, d - date(1), (d - date(1)).days)
     std::variant<date*, timedelta*> _sub_3 =
             operators_dates::d->operator-(
             std::variant<date*, timedelta*>{std::in_place_index<0>,
             py::init(date_obj_1.make(), 1)});  SNK_KEEP(_sub_3); SNK_CHECK_GC(103);
     timedelta* tmp_1 = py::overload_member<1>(_sub_3, "date.__sub__", "timedelta",
-            "date|timedelta");  SNK_KEEP(tmp_1, _sub_3); SNK_DROP(_sub_3); SNK_CHECK_GC(103);
+            "date|timedelta");  SNK_KEEP(tmp_1); SNK_DROP(_sub_3); SNK_CHECK_GC(103);
     Int print_arg4_2 = tmp_1->days;  SNK_DROP(tmp_1);
     str print_text0_2 = print_arg0_2->str_();  SNK_DROP(print_arg0_2); SNK_CHECK(103);
     str print_text1_2 = print_arg1_2->str_();  SNK_DROP(print_arg1_2); SNK_CHECK(103);
@@ -383,7 +383,7 @@ void snk_h_top()
     } SNK_EXCEPT(TypeError, e) {
         // L107: print(e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(107);
-        py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(107);
+        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(107);
     } SNK_END_TRY
 }
 

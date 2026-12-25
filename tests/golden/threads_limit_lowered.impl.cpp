@@ -56,7 +56,7 @@ void wait_deep(Int n, ::snk::threading::Event* deep, Flag* told, list<str> out_)
             SNK_DROP(n);
     // L24: out.append(str(step(1)))
     Int step_1 = threads_limit_lowered::step(1);  SNK_KEEP(step_1); SNK_CHECK_GC(24);
-    str tmp_1 = py::to_str(step_1);  SNK_KEEP(tmp_1, step_1); SNK_CHECK_GC(24);
+    str tmp_1 = py::to_str(step_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
     out_.append(tmp_1);  SNK_DROP(tmp_1);
     deep->set();  SNK_DROP(deep); SNK_CHECK(25);
     while (!py::load(told->on)) {  SNK_POLL(26);
@@ -95,8 +95,7 @@ void main()
     py::sys::setrecursionlimit(300);  SNK_CHECK_GC(41);
     py::store(told->on, true);
     t->join(Optional<double>{py::nothing});  SNK_DROP(t); SNK_CHECK(43);
-    py::print(out_, py::sys::getrecursionlimit());
-            SNK_KEEP(out_); SNK_DROP(out_); SNK_CHECK_GC(44);
+    py::print(out_, py::sys::getrecursionlimit());  SNK_DROP(out_); SNK_CHECK_GC(44);
 }
 
 // threads_limit_lowered.py's top, which the initialisation runs.

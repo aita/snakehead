@@ -61,7 +61,7 @@ void snk_h_top()
 
         comp.append(py::small(elt));
     }
-    bytes tmp_8 = bytes::of_ints(comp);  SNK_KEEP(tmp_8, comp); SNK_DROP(comp); SNK_CHECK_GC(5);
+    bytes tmp_8 = bytes::of_ints(comp);  SNK_KEEP(tmp_8); SNK_DROP(comp); SNK_CHECK_GC(5);
     std_base64::samples = py::stored_global<list<bytes>>(
             list<bytes>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8,
             py::bytes_literal<"\377">() * 7, py::bytes_literal<"\000">() * 9});
@@ -88,7 +88,6 @@ void snk_h_top()
                     SNK_KEEP(b64encode_2); SNK_DROP(data_4); SNK_CHECK(8);
             py::print(b64encode_1, standard_b64encode_1, urlsafe_b64encode_1,
                     py::line_arg(b64encode_2));
-                    SNK_KEEP(b64encode_1, standard_b64encode_1, urlsafe_b64encode_1);
                     SNK_DROP(b64encode_1, b64encode_2, standard_b64encode_1, urlsafe_b64encode_1);
             // L9: print(base64.b64decode(base64.b64encode(data)) == data,
             //         base64.urlsafe_b64decode(base64.urlsafe_b64encode(data)) == data,
@@ -124,7 +123,7 @@ void snk_h_top()
             bytes data_13 = std_base64::data;
             bytes b16encode_1 = ::snk::base64::b16encode(data_13);  SNK_CHECK(11);
             py::print(b32encode_1, b32hexencode_1, b16encode_1);
-                    SNK_KEEP(b32encode_1, b32hexencode_1); SNK_DROP(b32encode_1, b32hexencode_1);
+                    SNK_DROP(b32encode_1, b32hexencode_1);
             // L12: print(base64.b32decode(base64.b32encode(data)) == data,
             //         base64.b32hexdecode(base64.b32hexencode(data).lower(), True) == data,
             //            base64.b16decode(base64.b16encode(data)) == data)
@@ -163,7 +162,6 @@ void snk_h_top()
                     SNK_KEEP(b85decode_1); SNK_CHECK(14);
             bytes data_23 = std_base64::data;  SNK_KEEP(data_23);
             py::print(b85encode_1, b85encode_2, b85decode_1 == data_23);
-                    SNK_KEEP(b85encode_1, b85encode_2);
                     SNK_DROP(b85decode_1, b85encode_1, b85encode_2, data_23);
             // L15: print(base64.encodebytes(data), base64.decodebytes(base64.encodebytes(data)) ==
             //         data)
@@ -176,7 +174,7 @@ void snk_h_top()
                     SNK_KEEP(decodebytes_1); SNK_CHECK(15);
             bytes data_26 = std_base64::data;  SNK_KEEP(data_26);
             py::print(encodebytes_1, decodebytes_1 == data_26);
-                    SNK_KEEP(encodebytes_1); SNK_DROP(data_26, decodebytes_1, encodebytes_1);
+                    SNK_DROP(data_26, decodebytes_1, encodebytes_1);
         }
     }
     {
@@ -208,13 +206,12 @@ void snk_h_top()
                         bytes mapped_1 = std_base64::mapped;
                         bytes b32decode_2 = ::snk::base64::b32decode(text_2, fold_1, mapped_1);
                                 SNK_CHECK(19);
-                        py::print(text_1, b32decode_2);  SNK_KEEP(text_1); SNK_DROP(text_1);
+                        py::print(text_1, b32decode_2);  SNK_DROP(text_1);
                     } SNK_EXCEPT(::snk::binascii::Error, e) {
                         // L21: print(text, e)
                         bytes text_3 = std_base64::text;  SNK_KEEP(text_3);
                         str tmp_9 = py::exception_str(e);  SNK_CHECK(21);
-                        py::print(text_3, tmp_9);
-                                SNK_KEEP(text_3); SNK_DROP(text_3); SNK_CHECK(21);
+                        py::print(text_3, tmp_9);  SNK_DROP(text_3); SNK_CHECK(21);
                     } SNK_END_TRY
                 }
             }
@@ -233,7 +230,7 @@ void snk_h_top()
                         SNK_KEEP(b16decode_2); SNK_CHECK(24);
                 bytes text_5 = std_base64::text;
                 bytes b16decode_3 = ::snk::base64::b16decode(text_5, true);  SNK_CHECK(24);
-                py::print(b16decode_2, b16decode_3);  SNK_KEEP(b16decode_2); SNK_DROP(b16decode_2);
+                py::print(b16decode_2, b16decode_3);  SNK_DROP(b16decode_2);
             } SNK_EXCEPT(::snk::binascii::Error, e) {
                 // L26: print(e)
                 str tmp_10 = py::exception_str(e);  SNK_CHECK(26);

@@ -52,9 +52,9 @@ void twice(Int n)
         // L11: a, b, c = c, c, a + 1
         std::tuple<Int, Int, Int> values_1 = std::tuple<Int, Int, Int>{c, c, a + 1};
                 SNK_KEEP(values_1);
-        a = std::get<0>(values_1);  SNK_KEEP(a, values_1);
-        b = std::get<1>(values_1);  SNK_KEEP(b, values_1);
-        c = std::get<2>(values_1);  SNK_KEEP(c, values_1); SNK_DROP(values_1);
+        a = std::get<0>(values_1);  SNK_KEEP(a);
+        b = std::get<1>(values_1);  SNK_KEEP(b);
+        c = std::get<2>(values_1);  SNK_KEEP(c); SNK_DROP(values_1);
         a = a + 1;  SNK_KEEP(a);
         py::replace(d, py::own::add<1>(a * 3,
                 (
@@ -177,9 +177,9 @@ void rotated(Int n)
         // L36: a, b, c = b, c, a
         std::tuple<Int, Int, Int> values_1 = std::tuple<Int, Int, Int>{b, c, a};
                 SNK_KEEP(values_1);
-        a = std::get<0>(values_1);  SNK_KEEP(a, values_1);
-        b = std::get<1>(values_1);  SNK_KEEP(b, values_1);
-        c = std::get<2>(values_1);  SNK_KEEP(c, values_1); SNK_DROP(values_1);
+        a = std::get<0>(values_1);  SNK_KEEP(a);
+        b = std::get<1>(values_1);  SNK_KEEP(b);
+        c = std::get<2>(values_1);  SNK_KEEP(c); SNK_DROP(values_1);
         if (i == 2) {
             continue;
         }
@@ -187,7 +187,7 @@ void rotated(Int n)
         Int t = c;
         c = t * 2;  SNK_KEEP(c);
     }
-    py::print(a, b, c);  SNK_KEEP(a, b, c); SNK_CHECK_GC(42);
+    py::print(a, b, c);  SNK_CHECK_GC(42);
 }
 
 // L45: def main() -> None:

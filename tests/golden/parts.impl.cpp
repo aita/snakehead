@@ -56,7 +56,7 @@ SNK_SMALL str show(Part* p)
     SNK_REQUIRE(py::field_set_ok(p, &Part::fields_set_, 0, "n"), 16);
             SNK_ROOTS(p, tmp_1, (str) value_1);
     str value_1 = py::format(tmp_1, " / ", py::get_field(p, &Part::n, &Part::fields_set_, 0, "n"));
-            SNK_KEEP(value_1, tmp_1); SNK_DROP(p, tmp_1); SNK_CHECK_GC(16);
+            SNK_KEEP(value_1); SNK_DROP(p, tmp_1); SNK_CHECK_GC(16);
     return value_1;
 }
 

@@ -151,15 +151,14 @@ template <> inline Int dot<Int>(list<Int> a, list<Int> b, Int zero)
     std::pair<Int, Int> item18_28;
             SNK_ROOTS(a, b, zero, comp, item18_28, (Iterator<std::pair<Int, Int>>*) generator_1,
                     (py::shadow::ErasedWide) held);
-    // L18: [x * y for x, y in zip(a, b)], zero)
     Iterator<std::pair<Int, Int>>* generator_1 = py::zip_iter(py::iter_list(a), py::iter_list(b));
-            SNK_KEEP(generator_1, a, b); SNK_DROP(a, b); SNK_GC();
+            SNK_KEEP(generator_1); SNK_DROP(a, b); SNK_GC();
     while (generator_1->next(item18_28)) {  SNK_KEEP(item18_28); SNK_GC_POLL(18);
         auto held = item18_28;  SNK_KEEP(held);
         auto& [x, y] = held;
         comp.append(x * y);
     }
-            SNK_KEEP(item18_28); SNK_DROP(generator_1, item18_28); SNK_CHECK(18);
+            SNK_DROP(generator_1, item18_28); SNK_CHECK(18);
     Int total_1 = numeric_bound::total<Int>(comp, zero);  SNK_CHECK(18);
     return total_1;
 }
@@ -175,16 +174,15 @@ template <> inline std::int8_t dot<std::int8_t>(list<std::int8_t> a, list<std::i
             SNK_ROOTS(a, b, comp, item18_28,
                     (Iterator<std::pair<std::int8_t, std::int8_t>>*) generator_1,
                     (py::shadow::ErasedWide) held);
-    // L18: [x * y for x, y in zip(a, b)], zero)
     Iterator<std::pair<std::int8_t, std::int8_t>>* generator_1 =
             py::zip_iter(py::iter_list(a), py::iter_list(b));
-            SNK_KEEP(generator_1, a, b); SNK_DROP(a, b); SNK_GC();
+            SNK_KEEP(generator_1); SNK_DROP(a, b); SNK_GC();
     while (generator_1->next(item18_28)) {  SNK_KEEP(item18_28); SNK_GC_POLL(18);
         auto held = item18_28;  SNK_KEEP(held);
         auto& [x, y] = held;
         comp.append(py::fixed_mul<std::int8_t>(x, y));
     }
-            SNK_KEEP(item18_28); SNK_DROP(generator_1, item18_28); SNK_CHECK(18);
+            SNK_DROP(generator_1, item18_28); SNK_CHECK(18);
     std::int8_t total_1 = numeric_bound::total<std::int8_t>(comp, zero);  SNK_CHECK(18);
     return total_1;
 }

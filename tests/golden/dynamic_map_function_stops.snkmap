@@ -42,21 +42,21 @@ g 214
 g 228
 229 36 m = map(f, [1, 2, 3, 4, 5, 6, 7])
 235 37 print(list(m), list(m), list(m), next(m, -1))
-243 38 m = map(f, [1, 2, 3, 4, 5, 6, 7])
-g 249
-250 38 m = map(f, [1, 2, 3, 4, 5, 6, 7])
-258 39 for v in m:
-262 40 print(v)
-266 41 print(next(m, -1), next(m, -1), next(m, -1))
-274 42 print(sum(map(f, [1, 2, 3, 4])), 20 in map(f, [3, 2]))
-g 280
-281 42 print(sum(map(f, [1, 2, 3, 4])), 20 in map(f, [3, 2]))
-g 295
-296 42 print(sum(map(f, [1, 2, 3, 4])), 20 in map(f, [3, 2]))
-304 43 k = filter(keep, [1, 2, 3, 4, 6, 7])
-g 310
-311 43 k = filter(keep, [1, 2, 3, 4, 6, 7])
-317 44 print(list(k), list(k), list(k))
-f 172 326 32 main
-329 47 main()
-f 330 334 1 <module>
+242 38 m = map(f, [1, 2, 3, 4, 5, 6, 7])
+g 248
+249 38 m = map(f, [1, 2, 3, 4, 5, 6, 7])
+257 39 for v in m:
+261 40 print(v)
+265 41 print(next(m, -1), next(m, -1), next(m, -1))
+273 42 print(sum(map(f, [1, 2, 3, 4])), 20 in map(f, [3, 2]))
+g 279
+280 42 print(sum(map(f, [1, 2, 3, 4])), 20 in map(f, [3, 2]))
+g 294
+295 42 print(sum(map(f, [1, 2, 3, 4])), 20 in map(f, [3, 2]))
+303 43 k = filter(keep, [1, 2, 3, 4, 6, 7])
+g 309
+310 43 k = filter(keep, [1, 2, 3, 4, 6, 7])
+316 44 print(list(k), list(k), list(k))
+f 172 324 32 main
+327 47 main()
+f 328 332 1 <module>

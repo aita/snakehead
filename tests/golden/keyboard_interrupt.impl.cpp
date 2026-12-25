@@ -75,7 +75,7 @@ str guarded(Int n)
     SNK_TRY {
         // L21: return str(work(n))
         Int work_1 = keyboard_interrupt::work(n);  SNK_KEEP(work_1); SNK_CHECK_GC(21);
-        str tmp_1 = py::to_str(work_1);  SNK_KEEP(tmp_1, work_1); SNK_CHECK_GC(21);
+        str tmp_1 = py::to_str(work_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
         result = tmp_1;  SNK_KEEP(result);
     } SNK_EXCEPT(Exception) {
         result = "caught by except Exception";  SNK_KEEP(result);
@@ -95,7 +95,7 @@ void main()
     SNK_TRY {
         // L30: print(guarded(10))
         str guarded_1 = keyboard_interrupt::guarded(10);  SNK_KEEP(guarded_1); SNK_CHECK_GC(30);
-        py::print(guarded_1);  SNK_KEEP(guarded_1); SNK_DROP(guarded_1); SNK_CHECK_GC(30);
+        py::print(guarded_1);  SNK_DROP(guarded_1); SNK_CHECK_GC(30);
     } SNK_EXCEPT(KeyboardInterrupt, e) {
         // L32: print("interrupted:", type(e).__name__, len(e.args), str(e), isinstance(e,
         //         BaseException), isinstance(e, Exception))
@@ -103,11 +103,11 @@ void main()
         Int snk_u_1 = py::len(py::exception_args(e));  SNK_KEEP(snk_u_1); SNK_GC();
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(32);
         py::print("interrupted:", snk_u, snk_u_1, tmp_1, true, false);
-                SNK_KEEP(snk_u, snk_u_1, tmp_1); SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(32);
+                SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(32);
     } SNK_END_TRY
     // L33: print(guarded(2))
     str guarded_2 = keyboard_interrupt::guarded(2);  SNK_KEEP(guarded_2); SNK_CHECK_GC(33);
-    py::print(guarded_2);  SNK_KEEP(guarded_2); SNK_DROP(guarded_2); SNK_CHECK_GC(33);
+    py::print(guarded_2);  SNK_DROP(guarded_2); SNK_CHECK_GC(33);
     SNK_TRY {
         // L35: raise KeyboardInterrupt
         SNK_RAISE(py::exception_with<KeyboardInterrupt>(), 35);
@@ -115,7 +115,7 @@ void main()
         // L37: print(repr(e), str(e) == "")
         str tmp_2 = py::exception_repr(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(37);
         str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(37);
-        py::print(tmp_2, tmp_3 == "");  SNK_KEEP(tmp_2); SNK_DROP(tmp_2, tmp_3); SNK_CHECK_GC(37);
+        py::print(tmp_2, tmp_3 == "");  SNK_DROP(tmp_2, tmp_3); SNK_CHECK_GC(37);
     } SNK_END_TRY
     // L38: print(work(5))
     Int work_1 = keyboard_interrupt::work(5);  SNK_CHECK(38);

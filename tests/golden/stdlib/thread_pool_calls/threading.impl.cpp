@@ -218,9 +218,9 @@ SNK_SMALL void Condition::init_(std::variant<Lock*, RLock*, std::monostate> lock
     if (lock == none) {
         py::store(this, this->_rlock, py::init_rooted(py::make<RLock>()));
     } else if (lock.index() == 0) {
-        py::store(this, this->_lock, *std::get_if<0>(&lock));  SNK_KEEP(lock);
+        py::store(this, this->_lock, *std::get_if<0>(&lock));
     } else {
-        py::store(this, this->_rlock, *std::get_if<1>(&lock));  SNK_KEEP(lock);
+        py::store(this, this->_rlock, *std::get_if<1>(&lock));
     }
             SNK_DROP(lock);
     py::store(this, this->_waiters, py::stored<list<Lock*>>(this, list<Lock*>()));
@@ -383,12 +383,10 @@ bool Condition::wait(Optional<double> timeout)
             // L295: _lock_restore(self._lock)
             Lock* value_1 = py::load(this->_lock);  SNK_KEEP(value_1);
             SNK_REQUIRE(py::not_none_ok(value_1, "field '_lock' of 'Condition'", "Lock"), 295);
-                    SNK_KEEP(value_1);
             py::threading::lock_restore(py::not_none(value_1));  SNK_DROP(value_1);
         }
-        if (!gotit && py::load(this->_waiters).contains(waiter)) {  SNK_KEEP(waiter);
-            py::load(this->_waiters).remove(waiter);  SNK_KEEP(waiter); SNK_CHECK(297);
-        } else {  SNK_KEEP(waiter);
+        if (!gotit && py::load(this->_waiters).contains(waiter)) {
+            py::load(this->_waiters).remove(waiter);  SNK_CHECK(297);
         }
     } SNK_END_TRY
     return gotit;
@@ -412,13 +410,12 @@ bool Condition::wait_for(fn<bool()> predicate, Optional<double> timeout)
     while (!result) {
         if (waittime != none) {
             if (endtime < 0) {
-                endtime = py::time::perf_counter() + *waittime;  SNK_KEEP(waittime);
+                endtime = py::time::perf_counter() + *waittime;
             } else {
                 waittime = Optional<double>{py::some, endtime - py::time::perf_counter()};
                         SNK_KEEP(waittime);
-                if (*waittime <= 0) {  SNK_KEEP(waittime);
+                if (*waittime <= 0) {
                     break;
-                } else {  SNK_KEEP(waittime);
                 }
             }
         }
@@ -565,11 +562,11 @@ SNK_SMALL void Thread::init_(fn<void()> target, Optional<str> name, str _target_
     py::store(this, this->_target, py::stored<fn<void()>>(this, target));
     // L595: self.name = _newname(_target_name) if name is None or name == "" else name
     str value_1;  SNK_ROOTS_IN(py::ctx(), this, target, name, _target_name, value_1);
-    if (name == none || *name == "") {  SNK_KEEP(name);
+    if (name == none || *name == "") {
         str _newname_1 = threading::_newname(_target_name);  SNK_CHECK(595);
         value_1 = _newname_1;  SNK_KEEP(value_1);
-    } else {  SNK_KEEP(name);
-        value_1 = *name;  SNK_KEEP(value_1, name);
+    } else {
+        value_1 = *name;  SNK_KEEP(value_1);
     }
     py::store(this, this->name, py::stored<str>(this, value_1));
     py::store(this, this->_ident, 0);
@@ -696,7 +693,7 @@ SNK_SMALL void _thread_start(Thread* thread, str name, fn<void()> run)
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), thread, run);
 
-    py::threading::thread_start(thread, name, run);  SNK_KEEP(run, thread); SNK_CHECK(62);
+    py::threading::thread_start(thread, name, run);  SNK_CHECK(62);
 }
 
 // L66: def _thread_join(thread: Thread, timeout: float) -> bool:
@@ -705,7 +702,7 @@ SNK_SMALL bool _thread_join(Thread* thread, double timeout)
     SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), thread);
 
     // L66: def _thread_join(thread: Thread, timeout: float) -> bool: ...
-    bool tmp_1 = py::threading::thread_join(thread, timeout);  SNK_KEEP(thread); SNK_CHECK(66);
+    bool tmp_1 = py::threading::thread_join(thread, timeout);  SNK_CHECK(66);
     return tmp_1;
 }
 
@@ -780,13 +777,12 @@ str _newname(str target)
             SNK_PASS();
     if (target != "") {
         // L573: return f"Thread-{n} ({target})"
-        str value_1 = py::format("Thread-", n, " (", target, ")");
-                SNK_KEEP(n, target); SNK_CHECK(573);
+        str value_1 = py::format("Thread-", n, " (", target, ")");  SNK_CHECK(573);
         return value_1;
     }
             SNK_DROP(target);
     // L574: return f"Thread-{n}"
-    str value_2 = py::format("Thread-", n);  SNK_KEEP(n); SNK_CHECK(574);
+    str value_2 = py::format("Thread-", n);  SNK_CHECK(574);
     return value_2;
 }
 

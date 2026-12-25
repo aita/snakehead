@@ -106,60 +106,60 @@ f 263 315 93 n6
 332 118 if v is not None and v > 1:
 333 119 d[k] = None
 335 120 out.append(f"{k}{v}{d[k]}")
-342 121 elif v is not None and v != 0:
-343 122 out.append("one")
-346 124 out.append(str(v))
-353 125 return out
-f 319 354 114 n8
-357 128 def n9(a: int | str, b: int | str) -> str:
-361 129 if isinstance(a, int) and isinstance(b, int):
-363 130 return str(a + b)
-367 131 if isinstance(a, str) and isinstance(b, str):
-368 132 return a + b
-370 133 return "mixed" if isinstance(a, int) == isinstance(b, str) else "?"
-f 358 371 128 n9
-374 136 def n10(v: int | str | list[int]) -> str:
-378 138 case int():
-380 139 v = "now " + str(v)
-384 140 case str():
-385 141 v = [len(v)]
-388 143 v = sum(v)
-392 144 return repr(v)
-f 375 395 136 n10
-397 156 def swap() -> int:
-401 157 h.a = B(7)
-402 158 return 1
-f 398 403 156 swap
-405 172 def swap2() -> int:
-409 173 h.a = A(9)
-410 174 return 1
-f 406 411 172 swap2
-414 147 def main() -> None:
-424 148 a = A(4)
-426 149 print(n1(a, a.clear), n1(a, a.clear))
-432 150 print(n2(A(3)), n2(a))
-436 151 p, q = A(1), A(2)
-439 152 p.next = q
-441 153 print(n3(p, 5), n3(p, 1), n3(None, 1))
-445 154 h = H(B(6))
-447 156 def swap() -> int:
-450 160 print(n4(h, swap), n4(H(A(1)), swap))
-455 161 print(n5(None), n5("abc"), n5(8))
-465 162 print(n6([1, None, 3, None]))
-469 163 r = A(1)
-470 164 g = n7(r)
-472 165 print(next(g), next(g))
-475 166 r.clear()
-477 167 print(list(g))
-487 168 print(n8({"a": 1, "b": 2, "c": None, "d": 0}))
-493 169 print(n9(1, 2), n9("a", "b"), n9(1, "b"), n9("a", 2))
-504 170 print(n10(1), n10("abc"), n10([1, 2]))
-516 172 def swap2() -> int:
-518 176 try:
-520 177 print(n4(h, swap2))
-l 519 522
-523 179 print(type(e).__name__)
-l 523 524
-f 415 525 147 main
-528 182 main()
-f 529 533 1 <module>
+341 121 elif v is not None and v != 0:
+342 122 out.append("one")
+345 124 out.append(str(v))
+351 125 return out
+f 319 352 114 n8
+355 128 def n9(a: int | str, b: int | str) -> str:
+359 129 if isinstance(a, int) and isinstance(b, int):
+361 130 return str(a + b)
+365 131 if isinstance(a, str) and isinstance(b, str):
+366 132 return a + b
+368 133 return "mixed" if isinstance(a, int) == isinstance(b, str) else "?"
+f 356 369 128 n9
+372 136 def n10(v: int | str | list[int]) -> str:
+376 138 case int():
+378 139 v = "now " + str(v)
+382 140 case str():
+383 141 v = [len(v)]
+386 143 v = sum(v)
+390 144 return repr(v)
+f 373 393 136 n10
+395 156 def swap() -> int:
+399 157 h.a = B(7)
+400 158 return 1
+f 396 401 156 swap
+403 172 def swap2() -> int:
+407 173 h.a = A(9)
+408 174 return 1
+f 404 409 172 swap2
+412 147 def main() -> None:
+422 148 a = A(4)
+424 149 print(n1(a, a.clear), n1(a, a.clear))
+430 150 print(n2(A(3)), n2(a))
+434 151 p, q = A(1), A(2)
+437 152 p.next = q
+439 153 print(n3(p, 5), n3(p, 1), n3(None, 1))
+443 154 h = H(B(6))
+445 156 def swap() -> int:
+448 160 print(n4(h, swap), n4(H(A(1)), swap))
+453 161 print(n5(None), n5("abc"), n5(8))
+463 162 print(n6([1, None, 3, None]))
+467 163 r = A(1)
+468 164 g = n7(r)
+470 165 print(next(g), next(g))
+473 166 r.clear()
+475 167 print(list(g))
+484 168 print(n8({"a": 1, "b": 2, "c": None, "d": 0}))
+490 169 print(n9(1, 2), n9("a", "b"), n9(1, "b"), n9("a", 2))
+500 170 print(n10(1), n10("abc"), n10([1, 2]))
+511 172 def swap2() -> int:
+513 176 try:
+515 177 print(n4(h, swap2))
+l 514 517
+518 179 print(type(e).__name__)
+l 518 519
+f 413 520 147 main
+523 182 main()
+f 524 528 1 <module>

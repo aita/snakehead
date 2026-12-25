@@ -40,8 +40,7 @@ str tried(bytes data)
         // L11: return f"{type(e).__name__} {e}"
         str tmp_1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(tmp_1); SNK_GC();
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
-        result = py::format(tmp_1, " ", tmp_2);
-                SNK_KEEP(result, tmp_1, tmp_2); SNK_DROP(tmp_1, tmp_2); SNK_GC();
+        result = py::format(tmp_1, " ", tmp_2);  SNK_KEEP(result); SNK_DROP(tmp_1, tmp_2); SNK_GC();
     } SNK_END_TRY
     return result;
 }
@@ -86,13 +85,12 @@ void main()
     for (std::int64_t ZuZu17_18 = 0; ZuZu17_18 < 30000; ) {  SNK_GC_POLL(17);
         const std::int64_t ZuZu17_18_end_1 = py::range_block_end(ZuZu17_18, 30000, 1);
         for (; ZuZu17_18 < ZuZu17_18_end_1; ZuZu17_18++) {  SNK_GC();
-            // L17: [rng.randrange(256) for _ in range(30000)])
             Int randrange_1 = rng->randrange(256, Optional<Int>{py::nothing}, 1);  SNK_CHECK(17);
             comp.append(randrange_1);
         }
     }
             SNK_DROP(rng);
-    bytes noise = bytes::of_ints(comp);  SNK_KEEP(noise, comp); SNK_DROP(comp); SNK_CHECK_GC(17);
+    bytes noise = bytes::of_ints(comp);  SNK_KEEP(noise); SNK_DROP(comp); SNK_CHECK_GC(17);
     bytes packed;  SNK_KEEP(packed);
     ::snk::_bz2::BZ2Compressor* c;
     ::snk::_bz2::BZ2Decompressor* d;
@@ -114,8 +112,7 @@ void main()
                     bytes decompress_1 = ::snk::_bz2::decompress(packed);  SNK_CHECK(21);
                     bool snk_u_3 = decompress_1 == data;
                     py::print(snk_u, level, snk_u_1, snk_u_2, snk_u_3);
-                            SNK_KEEP(level, snk_u, snk_u_1, snk_u_2); SNK_DROP(snk_u_2);
-                            SNK_CHECK(21);
+                            SNK_DROP(snk_u_2); SNK_CHECK(21);
                 }
             }
             c = py::init_rooted(bz2compressor_obj.make(), 9);  SNK_KEEP(c); SNK_CHECK(23);
@@ -123,8 +120,6 @@ void main()
             //         7001)]) + c.flush()
             bytes snk_u_4 = py::bytes_literal<"">();  SNK_KEEP(snk_u_4);
             list<bytes> comp_2;  SNK_KEEP(comp_2);
-            // L24: [c.compress(data[at:at + 7001]) for at in range(0, len(data), 7001)]) +
-            //         c.flush()
             Int at_from_1_2 = Int(0);  SNK_KEEP(at_from_1_2);
             Int at_to_1_2 = py::len(data);  SNK_KEEP(at_to_1_2);
             std::int64_t at_a_1 = 0;
@@ -134,30 +129,25 @@ void main()
                     SNK_KEEP(at_from_1_2, at_to_1_2);
             if (at_cut_1) {
                 py::RangeLoop<true> at_range_1_2 =
-                        py::RangeLoop<true>(at_from_1_2, at_to_1_2, 7001);
-                        SNK_KEEP(at_range_1_2, at_from_1_2, at_to_1_2);
+                        py::RangeLoop<true>(at_from_1_2, at_to_1_2, 7001);  SNK_KEEP(at_range_1_2);
                 Int at_big_1;  SNK_KEEP(at_big_1);
                 for (; at_range_1_2.next(at_big_1); ) {
                             SNK_KEEP(at_big_1); SNK_KEEP_MOVED(at_range_1_2); SNK_GC_POLL(24);
-                    // L24: [c.compress(data[at:at + 7001]) for at in range(0, len(data), 7001)]) +
-                    //         c.flush()
                     bytes compress_1 = c->compress(data.slice(at_big_1, at_big_1.value() + 7001));
-                            SNK_KEEP(at_big_1); SNK_CHECK(24);
+                            SNK_CHECK(24);
                     comp_2.append(compress_1);
                 }
             } else {
                 for (std::int64_t at_2 = at_a_1; at_2 < at_b_1; ) {  SNK_GC_POLL(24);
                     const std::int64_t at_end_1 = py::range_block_end(at_2, at_b_1, 7001);
                     for (; at_2 < at_end_1; at_2 += 7001) {  SNK_GC();
-                        // L24: [c.compress(data[at:at + 7001]) for at in range(0, len(data),
-                        //         7001)]) + c.flush()
                         bytes compress_2 = c->compress(data.slice(at_2, at_2 + 7001));
                                 SNK_CHECK(24);
                         comp_2.append(compress_2);
                     }
                 }
             }
-            bytes tmp_1 = snk_u_4.join(comp_2);  SNK_KEEP(tmp_1, comp_2); SNK_DROP(comp_2, snk_u_4);
+            bytes tmp_1 = snk_u_4.join(comp_2);  SNK_KEEP(tmp_1); SNK_DROP(comp_2, snk_u_4);
             bytes flush_1 = c->flush();  SNK_KEEP(flush_1); SNK_CHECK(24);
             bytes out_ = tmp_1 + flush_1;  SNK_KEEP(out_); SNK_DROP(flush_1, tmp_1);
             d = py::init_rooted(bz2decompressor_obj.make());  SNK_KEEP(d); SNK_CHECK(25);
@@ -170,7 +160,7 @@ void main()
                         SNK_KEEP(at); SNK_KEEP_MOVED(at_range_1); SNK_GC_POLL(27);
                 // L28: got += d.decompress(out[at:at + 101])
                 bytes decompress_2 = d->decompress(out_.slice(at, at.value() + 101), -1);
-                        SNK_KEEP(at); SNK_CHECK(28);
+                        SNK_CHECK(28);
                 got += decompress_2;  SNK_KEEP(got);
             }
             // L29: print(out == bz2.compress(data), got == data, d.eof, d.needs_input,
@@ -192,7 +182,7 @@ void main()
         got += decompress_3;  SNK_KEEP(got);
     }
     py::print(steps, got == text, d->unused_data, d->needs_input);
-            SNK_KEEP(steps); SNK_DROP(got, steps); SNK_CHECK_GC(37);
+            SNK_DROP(got, steps); SNK_CHECK_GC(37);
     d = py::init_rooted(bz2decompressor_obj_2.make());  SNK_KEEP(d); SNK_CHECK_GC(38);
     // L39: print(d.decompress(packed[:20], 0), d.decompress(packed[20:], 0), d.needs_input,
     //         d.decompress(b"") == text, d.eof)
@@ -206,7 +196,7 @@ void main()
             SNK_KEEP(decompress_6); SNK_CHECK_GC(39);
     bool snk_u_7 = decompress_6 == text;  SNK_DROP(decompress_6);
     py::print(decompress_4, decompress_5, snk_u_6, snk_u_7, d->eof);
-            SNK_KEEP(decompress_4, decompress_5); SNK_DROP(decompress_4, decompress_5); SNK_GC();
+            SNK_DROP(decompress_4, decompress_5); SNK_GC();
     // L40: print(bz2.decompress(b""), bz2.decompress(packed + packed) == text * 2,
     //         bz2.decompress(packed + b"no stream") == text)
     bytes decompress_7 = ::snk::_bz2::decompress(py::bytes_literal<"">());
@@ -217,8 +207,7 @@ void main()
     bytes decompress_9 = ::snk::_bz2::decompress(packed + py::bytes_literal<"no stream">());
             SNK_KEEP(decompress_9); SNK_CHECK_GC(40);
     py::print(decompress_7, decompress_8 == value_1, decompress_9 == text);
-            SNK_KEEP(decompress_7); SNK_DROP(decompress_7, decompress_8, decompress_9, value_1);
-            SNK_GC();
+            SNK_DROP(decompress_7, decompress_8, decompress_9, value_1); SNK_GC();
     // L41: print(tried(b"no stream"), tried(packed[:-1]), tried(packed[:30]), tried(b"BZ"),
     //         tried(b"BZh9"))
     str tried_1 = std_bz2::tried(py::bytes_literal<"no stream">());
@@ -228,14 +217,13 @@ void main()
     str tried_4 = std_bz2::tried(py::bytes_literal<"BZ">());  SNK_KEEP(tried_4); SNK_CHECK_GC(41);
     str tried_5 = std_bz2::tried(py::bytes_literal<"BZh9">());  SNK_KEEP(tried_5); SNK_CHECK_GC(41);
     py::print(tried_1, tried_2, tried_3, tried_4, tried_5);
-            SNK_KEEP(tried_1, tried_2, tried_3, tried_4, tried_5);
             SNK_DROP(tried_1, tried_2, tried_3, tried_4, tried_5); SNK_CHECK_GC(41);
     {
         auto&& held_3 = list<Int>{0, 3, 6, 12, 40, py::len(packed).value() - 1};  SNK_KEEP(held_3);
         for (Int at_item_1 : held_3) {  SNK_KEEP(at_item_1); SNK_GC();
             at = at_item_1;  SNK_KEEP(at); SNK_POLL(42);
             // L43: print(at, tried(packed[:at] + bytes([packed[at] ^ 64]) + packed[at + 1:]))
-            bytes tmp_2 = packed.slice(0, at);  SNK_KEEP(tmp_2, at);
+            bytes tmp_2 = packed.slice(0, at);  SNK_KEEP(tmp_2);
             Int item_1{};
             SNK_REQUIRE(packed.item(at, item_1), 43);  SNK_KEEP(item_1);
             bytes tmp_3 = bytes::of_ints(list<Int>{item_1.value() ^ 64});
@@ -244,7 +232,7 @@ void main()
                     packed.slice(at.value() + 1,
                     py::int_constant<std::int64_t{9223372036854775807}>()));
                     SNK_DROP(tmp_2, tmp_3); SNK_CHECK(43);
-            py::print(at, tried_6);  SNK_KEEP(at); SNK_CHECK(43);
+            py::print(at, tried_6);  SNK_CHECK(43);
         }
     }
     for (std::int64_t turn = 0; turn < 7; ) {  SNK_GC_POLL(44);
@@ -289,8 +277,7 @@ void main()
                 // L71: print(turn, type(e).__name__, e)
                 str snk_u_8 = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u_8);
                 str tmp_4 = py::exception_str(e);  SNK_CHECK(71);
-                py::print(turn, snk_u_8, tmp_4);
-                        SNK_KEEP(snk_u_8); SNK_DROP(snk_u_8); SNK_CHECK(71);
+                py::print(turn, snk_u_8, tmp_4);  SNK_DROP(snk_u_8); SNK_CHECK(71);
             } SNK_END_TRY
         }
     }

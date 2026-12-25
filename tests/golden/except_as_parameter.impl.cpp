@@ -29,12 +29,12 @@ Int parse(str e)
     Int result = 0;  SNK_ROOTS(e, result, (Int) tmp_1, (str) tmp_2);
     SNK_TRY {
         // L7: return int(e)
-        Int tmp_1 = py::parse_int(e);  SNK_KEEP(tmp_1, e); SNK_CHECK_GC(7);
+        Int tmp_1 = py::parse_int(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
         result = tmp_1;  SNK_KEEP(result);
     } SNK_EXCEPT(ValueError, e) {
         // L9: print("bad", str(e))
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(9);
-        py::print("bad", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(9);
+        py::print("bad", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(9);
         result = 0;  SNK_KEEP(result);
     } SNK_END_TRY
     return result;
@@ -48,7 +48,7 @@ SNK_SMALL void main()
     // L14: print(parse("3"), parse("x"))
     Int parse_1 = except_as_parameter::parse("3");  SNK_KEEP(parse_1); SNK_CHECK_GC(14);
     Int parse_2 = except_as_parameter::parse("x");  SNK_CHECK(14);
-    py::print(parse_1, parse_2);  SNK_KEEP(parse_1); SNK_CHECK_GC(14);
+    py::print(parse_1, parse_2);  SNK_CHECK_GC(14);
 }
 
 // except_as_parameter.py's top, which the initialisation runs.

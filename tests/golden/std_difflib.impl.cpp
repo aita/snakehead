@@ -77,18 +77,17 @@ void main()
     // L15: print(longest.size, longest)
     Int snk_u = longest->size;  SNK_KEEP(snk_u);
     str _str_1 = longest->str_();  SNK_KEEP(_str_1); SNK_CHECK(15);
-    py::print(snk_u, _str_1);  SNK_KEEP(_str_1, snk_u); SNK_CHECK_GC(15);
+    py::print(snk_u, _str_1);  SNK_CHECK_GC(15);
     // L16: print(difflib.get_close_matches("appel", ["ape", "apple", "peach", "puppy"]))
     list<str> get_close_matches_1 = ::snk::difflib::get_close_matches("appel",
             py::box(list<Any>{py::box(str("ape")), py::box(str("apple")), py::box(str("peach")),
             py::box(str("puppy"))}), 3, 0.6);  SNK_KEEP(get_close_matches_1); SNK_CHECK_GC(16);
-    py::print(get_close_matches_1);  SNK_KEEP(get_close_matches_1); SNK_CHECK_GC(16);
+    py::print(get_close_matches_1);  SNK_CHECK_GC(16);
     list<str> a = str("one\ntwo\nthree\n").splitlines(true);  SNK_KEEP(a); SNK_GC();
     list<str> b = str("ore\ntree\nemu\n").splitlines(true);  SNK_KEEP(b); SNK_GC();
     // L19: delta: list[str] = list(difflib.ndiff(a, b))
     list<str> comp;  SNK_KEEP(comp);
     str elt;  SNK_KEEP(elt);
-    // L19: difflib.ndiff(a, b))
     Any tmp_2 = py::dyn::box_list(a, "list[str]");  SNK_KEEP(tmp_2); SNK_CHECK_GC(19);
     Any tmp_3 = py::dyn::box_list(b, "list[str]");  SNK_KEEP(tmp_3); SNK_CHECK_GC(19);
     Iterator<str>* ndiff_1 = ::snk::difflib::ndiff(tmp_2, tmp_3, Any(),
@@ -100,14 +99,13 @@ void main()
         }
                 SNK_KEEP(elt);
     } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
+        py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_CHECK(19);
     list<str> delta = comp;  SNK_KEEP(delta);
-    py::print_with(" ", "", str("").join(delta));  SNK_KEEP(delta); SNK_CHECK_GC(20);
+    py::print_with(" ", "", str("").join(delta));  SNK_CHECK_GC(20);
     // L21: print("".join(difflib.restore(delta, 1)), end="")
     list<str> comp_2;  SNK_KEEP(comp_2);
     str elt_2;  SNK_KEEP(elt_2);
-    // L21: difflib.restore(delta, 1)), end="")
     Any tmp_4 = py::dyn::box_list(delta, "list[str]");  SNK_KEEP(tmp_4); SNK_CHECK_GC(21);
     ::snk::difflib::restore* restore_1 = py::make<::snk::difflib::restore>(tmp_4, 1);
             SNK_KEEP(restore_1);
@@ -117,9 +115,9 @@ void main()
         }
                 SNK_KEEP(elt_2); SNK_CHECK(21);
     } SNK_FINALLY {
-        py::close_generator(restore_1);  SNK_KEEP(restore_1); SNK_GC();
+        py::close_generator(restore_1);  SNK_GC();
     } SNK_END_TRY
-    py::print_with(" ", "", str("").join(comp_2));  SNK_KEEP(comp_2); SNK_CHECK_GC(21);
+    py::print_with(" ", "", str("").join(comp_2));  SNK_CHECK_GC(21);
     str line;  SNK_KEEP(line);
     // L22: for line in difflib.unified_diff(a, b, "before", "after", n=1):
     //          print(line, end="")
@@ -130,16 +128,15 @@ void main()
             "\n");  SNK_KEEP(unified_diff_1);
     SNK_TRY {
         while (unified_diff_1->snk_h_next(line)) {  SNK_KEEP(line); SNK_GC_POLL(22);
-            py::print_with(" ", "", line);  SNK_KEEP(line); SNK_CHECK(23);
+            py::print_with(" ", "", line);  SNK_CHECK(23);
         }
                 SNK_KEEP(line); SNK_CHECK(22);
     } SNK_FINALLY {
-        py::close_generator(unified_diff_1);  SNK_KEEP(unified_diff_1); SNK_GC();
+        py::close_generator(unified_diff_1);  SNK_GC();
     } SNK_END_TRY
     // L24: print("".join(list(difflib.context_diff(a, b, "x", "y"))), end="")
     list<str> comp_3;  SNK_KEEP(comp_3);
     str elt_3;  SNK_KEEP(elt_3);
-    // L24: difflib.context_diff(a, b, "x", "y"))), end="")
     Any tmp_7 = py::dyn::box_list(a, "list[str]");  SNK_KEEP(tmp_7); SNK_CHECK_GC(24);
     Any tmp_8 = py::dyn::box_list(b, "list[str]");  SNK_KEEP(tmp_8); SNK_CHECK_GC(24);
     ::snk::difflib::context_diff* context_diff_1 =
@@ -151,9 +148,9 @@ void main()
         }
                 SNK_KEEP(elt_3); SNK_CHECK(24);
     } SNK_FINALLY {
-        py::close_generator(context_diff_1);  SNK_KEEP(context_diff_1); SNK_GC();
+        py::close_generator(context_diff_1);  SNK_GC();
     } SNK_END_TRY
-    py::print_with(" ", "", str("").join(comp_3));  SNK_KEEP(comp_3); SNK_CHECK_GC(24);
+    py::print_with(" ", "", str("").join(comp_3));  SNK_CHECK_GC(24);
     // L25: print(difflib.HtmlDiff(wrapcolumn=20).make_table(a, b, "x", "y", context=True,
     //         numlines=1))
     ::snk::difflib::HtmlDiff* self_1 =

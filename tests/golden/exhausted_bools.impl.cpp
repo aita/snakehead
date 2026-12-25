@@ -127,18 +127,14 @@ SNK_SMALL str among(std::variant<bool, double, str> b)
 {
     SNK_DEF("among", 58, str);  SNK_ROOTS(b);
 
-    if (b.index() == 0 && *std::get_if<0>(&b)) {  SNK_KEEP(b);
+    if (b.index() == 0 && *std::get_if<0>(&b)) {
         return "yes";
-    } else {  SNK_KEEP(b);
-        if (b.index() == 0 && !*std::get_if<0>(&b)) {  SNK_KEEP(b);
-            return "no";
-        } else {  SNK_KEEP(b);
-            if (b.index() == 2) {
-                return *std::get_if<2>(&b);
-            } else {
-                return py::to_str(*std::get_if<1>(&b) + 1.0);
-            }
-        }
+    } else if (b.index() == 0 && !*std::get_if<0>(&b)) {
+        return "no";
+    } else if (b.index() == 2) {
+        return *std::get_if<2>(&b);
+    } else {
+        return py::to_str(*std::get_if<1>(&b) + 1.0);
     }
 }
 
@@ -168,7 +164,6 @@ void main()
                     SNK_KEEP(among_1); SNK_CHECK(87);
             str text_1 = py::init(switch_obj.make(), b)->text();  SNK_CHECK(87);
             py::print(matched_1, tested_1, not_first_1, none_first_1, none_last_1, among_1, text_1);
-                    SNK_KEEP(among_1, matched_1, none_first_1, none_last_1, not_first_1, tested_1);
                     SNK_DROP(among_1, not_first_1); SNK_CHECK(87);
         }
     }
@@ -182,8 +177,7 @@ void main()
             SNK_KEEP(among_2); SNK_CHECK_GC(88);
     str among_3 = exhausted_bools::among(
             std::variant<bool, double, str>{std::in_place_index<2>, "s"});  SNK_CHECK(88);
-    py::print(none_first_2, none_last_2, among_2, among_3);
-            SNK_KEEP(among_2, none_first_2, none_last_2); SNK_DROP(among_2); SNK_CHECK_GC(88);
+    py::print(none_first_2, none_last_2, among_2, among_3);  SNK_DROP(among_2); SNK_CHECK_GC(88);
 }
 
 // exhausted_bools.py's top, which the initialisation runs.

@@ -91,7 +91,7 @@ void main()
     Child* c = py::init_rooted(py::make<Child>());  SNK_KEEP(c); SNK_CHECK_GC(32);
     // L33: for k, v in vars(c).items():
     //          print(k)
-    dict<str, Any> tmp_1 = py::reflect::vars(c);  SNK_KEEP(tmp_1, c); SNK_DROP(c); SNK_CHECK_GC(33);
+    dict<str, Any> tmp_1 = py::reflect::vars(c);  SNK_KEEP(tmp_1); SNK_DROP(c); SNK_CHECK_GC(33);
     {
         auto&& held = tmp_1.items();  SNK_KEEP(held); SNK_GC();
         for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();

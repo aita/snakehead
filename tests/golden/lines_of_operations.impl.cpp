@@ -37,31 +37,31 @@ void fails(Int k, Int big, Int zero, list<Int> xs, str s)
         // L8: print("a" + s +
         //           str(big) +
         //           s)
-        Int tmp_1 = py::int_text(big);  SNK_KEEP(tmp_1, big); SNK_CHECK_GC(9);
+        Int tmp_1 = py::int_text(big);  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
         str value_1 = py::format("a", s,
-                py::line_arg(tmp_1), s);  SNK_KEEP(value_1, s); SNK_CHECK_GC(9);
-        py::print(value_1);  SNK_KEEP(value_1); SNK_DROP(value_1); SNK_CHECK_GC(9);
+                py::line_arg(tmp_1), s);  SNK_KEEP(value_1); SNK_CHECK_GC(9);
+        py::print(value_1);  SNK_DROP(value_1); SNK_CHECK_GC(9);
     } else if (k == 1) {
         // L12: print("a", s,
         //            repr([big]),
         //            s)
         str tmp_2 = str(repr_text(list<Int>{big}));  SNK_KEEP(tmp_2); SNK_CHECK_GC(13);
         py::print("a", s,
-                py::line_arg(tmp_2), s);  SNK_KEEP(s); SNK_DROP(tmp_2); SNK_CHECK_GC(13);
+                py::line_arg(tmp_2), s);  SNK_DROP(tmp_2); SNK_CHECK_GC(13);
     } else if (k == 2) {
         // L16: print(s, 1.0 +
         //            float(big))
         double value_2{};
         SNK_REQUIRE(py::to_float(big, value_2), 17);
         py::print(s, 1.0 +
-                value_2);  SNK_KEEP(s); SNK_CHECK_GC(17);
+                value_2);  SNK_CHECK_GC(17);
     } else if (k == 3) {
         // L19: print(s,
         //            big / 3)
         double truediv_1{};
         SNK_REQUIRE(py::truediv(big, 3, truediv_1), 20);
         py::print(s,
-                py::line_arg(truediv_1));  SNK_KEEP(s); SNK_CHECK_GC(20);
+                py::line_arg(truediv_1));  SNK_CHECK_GC(20);
     } else if (k == 4) {
         // L22: print(s,
         //            1.0 / zero)
@@ -70,7 +70,7 @@ void fails(Int k, Int big, Int zero, list<Int> xs, str s)
         double div_1{};
         SNK_REQUIRE(py::div(1.0, value_3, div_1), 23);
         py::print(s,
-                py::line_arg(div_1));  SNK_KEEP(s); SNK_CHECK_GC(23);
+                py::line_arg(div_1));  SNK_CHECK_GC(23);
     } else if (k == 5) {
         // L25: print(s, len(xs) +
         //            xs[7] +
@@ -79,14 +79,14 @@ void fails(Int k, Int big, Int zero, list<Int> xs, str s)
         Int item_1{};
         SNK_REQUIRE(xs.item(7, item_1), 26);  SNK_KEEP(item_1);
         py::print(s, py::own::add<1>(tmp_3 +
-                item_1, py::len(s)));  SNK_KEEP(s); SNK_CHECK_GC(26);
+                item_1, py::len(s)));  SNK_CHECK_GC(26);
     } else if (k == 6) {
         // L29: print(s,
         //            1 << (zero - 1))
         Int lshift_1{};
         SNK_REQUIRE(py::lshift(Int(1), zero - 1, lshift_1), 30);  SNK_KEEP(lshift_1);
         py::print(s,
-                py::line_arg(lshift_1));  SNK_KEEP(s); SNK_CHECK_GC(30);
+                py::line_arg(lshift_1));  SNK_CHECK_GC(30);
     } else if (k == 7) {
         // L32: print(s,
         //            big // zero,
@@ -94,14 +94,14 @@ void fails(Int k, Int big, Int zero, list<Int> xs, str s)
         Int floordiv_1{};
         SNK_REQUIRE(py::floordiv(big, zero, floordiv_1), 33);  SNK_KEEP(floordiv_1);
         py::print(s,
-                py::line_arg(floordiv_1), py::len(s));  SNK_KEEP(s); SNK_CHECK_GC(33);
+                py::line_arg(floordiv_1), py::len(s));  SNK_CHECK_GC(33);
     } else if (k == 8) {
         // L36: print(s,
         //            big % zero)
         Int mod_1{};
         SNK_REQUIRE(py::mod(big, zero, mod_1), 37);  SNK_KEEP(mod_1);
         py::print(s,
-                py::line_arg(mod_1));  SNK_KEEP(s); SNK_CHECK_GC(37);
+                py::line_arg(mod_1));  SNK_CHECK_GC(37);
     } else if (k == 9) {
         // L39: print(s, [
         //          0.0 ** (zero - 1),
@@ -112,7 +112,7 @@ void fails(Int k, Int big, Int zero, list<Int> xs, str s)
         double fpow_1{};
         SNK_REQUIRE(py::fpow(0.0, value_4, fpow_1), 40);  SNK_GC();
         py::print(s, list<double>{
-                fpow_1, 1.0});  SNK_KEEP(s); SNK_CHECK_GC(40);
+                fpow_1, 1.0});  SNK_CHECK_GC(40);
     }
 }
 
@@ -223,7 +223,7 @@ void snk_h_top()
                 SNK_REQUIRE(extract_tb_1.item(1, item_1), 49);
                 Optional<Int> snk_u_1 = item_1->lineno;  SNK_KEEP(snk_u_1);
                 py::print(k_2, snk_u, lines_of_operations::union_text_(snk_u_1));
-                        SNK_KEEP(k_2, snk_u); SNK_DROP(snk_u, snk_u_1); SNK_CHECK(49);
+                        SNK_DROP(snk_u, snk_u_1); SNK_CHECK(49);
             } SNK_END_TRY
         }
     }

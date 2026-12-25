@@ -129,7 +129,7 @@ void main()
     Box* box = py::init(box_obj.make(), "field");  SNK_KEEP(box); SNK_GC();
     // L101: print(box.show(), box.count())
     str show_1 = box->show();  SNK_KEEP(show_1); SNK_CHECK(101);
-    py::print(show_1, box->count());  SNK_KEEP(show_1); SNK_DROP(box, show_1); SNK_CHECK_GC(101);
+    py::print(show_1, box->count());  SNK_DROP(box, show_1); SNK_CHECK_GC(101);
     py::print(initorder::NEXT, initorder::PICK(initorder::NEXT));  SNK_CHECK_GC(102);
     py::print(initorder::DOUBLE, initorder::TRIPLE, initorder::union_text_(initorder::NOTHING),
             initorder::KINDS.sorted());  SNK_CHECK_GC(103);
@@ -146,7 +146,7 @@ void main()
         }
     }
     py::print(initorder::FROM_HANDLER, initorder::FROM_CALLBACK, snk_u, comp, initorder::NO_LATER);
-            SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(104);
+            SNK_DROP(comp); SNK_CHECK_GC(104);
     SNK_TRY {
         initorder::load();  SNK_CHECK(106);
     } SNK_EXCEPT(::snk::state_::Flaky) {
@@ -155,7 +155,7 @@ void main()
     // L109: print(load(), load())
     Int load_1 = initorder::load();  SNK_KEEP(load_1); SNK_CHECK(109);
     Int load_2 = initorder::load();  SNK_CHECK(109);
-    py::print(load_1, load_2);  SNK_KEEP(load_1); SNK_CHECK_GC(109);
+    py::print(load_1, load_2);  SNK_CHECK_GC(109);
     // L110: print(LATE_COUNT, late_count())
     Int late_count_1 = initorder::late_count();  SNK_CHECK(110);
     py::print(initorder::LATE_COUNT, late_count_1);  SNK_CHECK_GC(110);

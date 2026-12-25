@@ -102,9 +102,7 @@ void snk_h_top()
             py::print(snk_u, split_1, splitext_1, snk_u_1,
                     ::snk::posixpath::splitdrive(
                     std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-                    p_5}));
-                    SNK_KEEP(snk_u, snk_u_1, split_1, splitext_1);
-                    SNK_DROP(p_5, snk_u, snk_u_1, split_1, splitext_1); SNK_CHECK(9);
+                    p_5}));  SNK_DROP(p_5, snk_u, snk_u_1, split_1, splitext_1); SNK_CHECK(9);
             // L10: print(repr(basename(p)), repr(posixpath.dirname(p)),
             //         repr(posixpath.normpath(p)), posixpath.isabs(p),
             //            repr(posixpath.normcase(p)))
@@ -133,8 +131,7 @@ void snk_h_top()
                     std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
                     p_10}));  SNK_DROP(p_10);
             py::print(snk_u_2, snk_u_3, snk_u_4, snk_u_5, snk_u_6);
-                    SNK_KEEP(snk_u_2, snk_u_3, snk_u_4); SNK_DROP(snk_u_2, snk_u_3, snk_u_4);
-                    SNK_CHECK(10);
+                    SNK_DROP(snk_u_2, snk_u_3, snk_u_4); SNK_CHECK(10);
         }
     }
     {
@@ -187,7 +184,6 @@ void snk_h_top()
                             std::variant<::snk::snakehead_files::PathLike*, str>{
                             std::in_place_index<1>, p_14},
                             tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>())));
-                            SNK_KEEP(snk_u_7, snk_u_8, snk_u_9);
                             SNK_DROP(p_14, snk_u_7, snk_u_8, snk_u_9); SNK_CHECK(14);
                 }
             }
@@ -204,13 +200,13 @@ void snk_h_top()
             // L17: print(repr(posixpath.commonpath(paths)), repr(posixpath.commonprefix(paths)))
             list<str> paths_1 = std_posixpath::paths;  SNK_KEEP(paths_1);
             str commonpath_1 = ::snk::posixpath::commonpath(py::iter_list(paths_1));
-                    SNK_KEEP(paths_1); SNK_DROP(paths_1); SNK_CHECK(17);
+                    SNK_DROP(paths_1); SNK_CHECK(17);
             str snk_u_10 = py::repr(commonpath_1);  SNK_KEEP(snk_u_10);
             list<str> paths_2 = std_posixpath::paths;  SNK_KEEP(paths_2);
             str commonprefix_1 = ::snk::posixpath::commonprefix(py::iter_list(paths_2));
-                    SNK_KEEP(paths_2); SNK_DROP(paths_2); SNK_CHECK(17);
+                    SNK_DROP(paths_2); SNK_CHECK(17);
             str snk_u_11 = py::repr(commonprefix_1);
-            py::print(snk_u_10, snk_u_11);  SNK_KEEP(snk_u_10); SNK_DROP(snk_u_10); SNK_CHECK(17);
+            py::print(snk_u_10, snk_u_11);  SNK_DROP(snk_u_10); SNK_CHECK(17);
         }
     }
     {
@@ -223,7 +219,7 @@ void snk_h_top()
                 // L20: print(posixpath.commonpath(bad))
                 list<str> bad_1 = std_posixpath::bad;  SNK_KEEP(bad_1);
                 str commonpath_2 = ::snk::posixpath::commonpath(py::iter_list(bad_1));
-                        SNK_KEEP(bad_1); SNK_DROP(bad_1); SNK_CHECK(20);
+                        SNK_DROP(bad_1); SNK_CHECK(20);
                 py::print(commonpath_2);  SNK_CHECK(20);
             } SNK_EXCEPT(ValueError, e) {
                 // L22: print(e)
@@ -235,8 +231,7 @@ void snk_h_top()
     // L23: print(repr(posixpath.commonprefix([])))
     str commonprefix_2 = ::snk::posixpath::commonprefix(py::iter_list(list<str>()));
             SNK_KEEP(commonprefix_2); SNK_CHECK_GC(23);
-    py::print(py::repr(commonprefix_2));
-            SNK_KEEP(commonprefix_2); SNK_DROP(commonprefix_2); SNK_CHECK_GC(23);
+    py::print(py::repr(commonprefix_2));  SNK_DROP(commonprefix_2); SNK_CHECK_GC(23);
     py::print(::snk::posixpath::sep, ::snk::posixpath::curdir, ::snk::posixpath::pardir,
             ::snk::posixpath::extsep, ::snk::posixpath::pathsep, ::snk::posixpath::defpath,
             ::snk::posixpath::devnull);  SNK_CHECK_GC(24);

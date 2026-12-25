@@ -160,7 +160,7 @@ void snk_h_top()
 
     str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(47);
 
-    py::print(print_arg0, print_text1, print_arg2);  SNK_KEEP(print_arg0); SNK_CHECK_GC(47);
+    py::print(print_arg0, print_text1, print_arg2);  SNK_CHECK_GC(47);
     // L52: print(of_bound([W(5), W(1), W(3)]).n, of_bound([V(9), V(2)]).n)
     W* of_bound_1 = ordered_listed::of_bound<W*>(
             list<W*>{py::init(py::make<W>(), 5), py::init(py::make<W>(), 1),
@@ -169,7 +169,7 @@ void snk_h_top()
     V* of_bound_2 = ordered_listed::of_bound<V*>(
             list<V*>{py::init(py::make<V>(), 9), py::init(py::make<V>(), 2)});  SNK_CHECK(52);
     Int snk_u_1 = of_bound_2->n;
-    py::print(snk_u, snk_u_1);  SNK_KEEP(snk_u); SNK_CHECK_GC(52);
+    py::print(snk_u, snk_u_1);  SNK_CHECK_GC(52);
 }
 
 // The module's initialisation (ordered_listed.py's top): it runs once, at the first import of the

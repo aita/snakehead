@@ -121,18 +121,17 @@ void main()
     Later* later_1 = py::init(later_obj.make());  SNK_KEEP(later_1); SNK_CHECK_GC(74);
     str show_3 = super_init_skipped_protocol::show<Later*>(later_1);
             SNK_DROP(later_1); SNK_CHECK(74);
-    py::print(show_1, show_2, show_3);
-            SNK_KEEP(show_1, show_2); SNK_DROP(show_1, show_2); SNK_CHECK_GC(74);
+    py::print(show_1, show_2, show_3);  SNK_DROP(show_1, show_2); SNK_CHECK_GC(74);
     // L75: a: Named = Lazy(True)
     Lazy* lazy_2 = py::init(py::make<Lazy>(), true);  SNK_CHECK(75);
     Named* a = named_of_obj.make(lazy_2);  SNK_KEEP(a); SNK_GC();
     // L76: print(a.name)
-    SNK_REQUIRE(py::proto_ready(Named_name_(a), "name"), 76);  SNK_KEEP(a); SNK_GC();
-    py::print(py::proto_get(Named_name_(a), "name"));  SNK_KEEP(a); SNK_DROP(a); SNK_CHECK_GC(76);
+    SNK_REQUIRE(py::proto_ready(Named_name_(a), "name"), 76);  SNK_GC();
+    py::print(py::proto_get(Named_name_(a), "name"));  SNK_DROP(a); SNK_CHECK_GC(76);
     Named* p = named_of_obj_1.make(py::init(py::make<Plain>()));  SNK_KEEP(p); SNK_GC();
     // L78: print(p.name)
-    SNK_REQUIRE(py::proto_ready(Named_name_(p), "name"), 78);  SNK_KEEP(p); SNK_GC();
-    py::print(py::proto_get(Named_name_(p), "name"));  SNK_KEEP(p); SNK_DROP(p); SNK_CHECK_GC(78);
+    SNK_REQUIRE(py::proto_ready(Named_name_(p), "name"), 78);  SNK_GC();
+    py::print(py::proto_get(Named_name_(p), "name"));  SNK_DROP(p); SNK_CHECK_GC(78);
     Lazy* late = py::init(lazy_obj_1.make(), false);  SNK_KEEP(late); SNK_CHECK_GC(79);
     super_init_skipped_protocol::rename<Lazy*>(late, "set later");  SNK_CHECK(80);
     // L81: print(late.name, show(late))
@@ -153,21 +152,20 @@ void main()
                 SNK_KEEP(both_1); SNK_CHECK(84);
         Named* keep_1 = super_init_skipped_protocol::keep<Labelled*>(h);
                 SNK_KEEP(keep_1); SNK_CHECK(84);
-        SNK_REQUIRE(py::proto_ready(Named_name_(keep_1), "name"), 84);  SNK_KEEP(keep_1);
-        str snk_u_1 = py::proto_get(Named_name_(keep_1), "name");
-                SNK_KEEP(keep_1); SNK_DROP(keep_1);
+        SNK_REQUIRE(py::proto_ready(Named_name_(keep_1), "name"), 84);
+        str snk_u_1 = py::proto_get(Named_name_(keep_1), "name");  SNK_DROP(keep_1);
         str show_5 = super_init_skipped_protocol::show<Labelled*>(h);  SNK_CHECK(84);
-        py::print(both_1, snk_u_1, show_5);  SNK_KEEP(both_1); SNK_DROP(both_1); SNK_CHECK(84);
+        py::print(both_1, snk_u_1, show_5);  SNK_DROP(both_1); SNK_CHECK(84);
     }
             SNK_DROP(held);
     // L85: b: Named = Lazy(False)
     Lazy* lazy_4 = py::init(py::make<Lazy>(), false);  SNK_CHECK(85);
     Named* b = named_of_obj_2.make(lazy_4);  SNK_KEEP(b); SNK_GC();
-    py::proto_set(Named_name_(b)) = py::stored<str>(b, "via the protocol");  SNK_KEEP(b); SNK_GC();
+    py::proto_set(Named_name_(b)) = py::stored<str>(b, "via the protocol");  SNK_GC();
     // L87: print(b.name, hasattr(late, "size"))
-    SNK_REQUIRE(py::proto_ready(Named_name_(b), "name"), 87);  SNK_KEEP(b); SNK_GC();
+    SNK_REQUIRE(py::proto_ready(Named_name_(b), "name"), 87);  SNK_GC();
     py::print(py::proto_get(Named_name_(b), "name"), py::field_is_set(late, &Base::fields_set_, 1));
-            SNK_KEEP(b); SNK_DROP(b, late); SNK_CHECK_GC(87);
+            SNK_DROP(b, late); SNK_CHECK_GC(87);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

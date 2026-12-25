@@ -40,7 +40,7 @@ SNK_SMALL str Row::with_(tuple_of<str> more)
     // L41: return join(*self.cells, *more)
     str join_1 = star_args_order::join(
             tuple_of<str>::of(py::spread(this->cells), py::spread(more)));
-            SNK_KEEP(join_1, more); SNK_DROP(more); SNK_CHECK_GC(41);
+            SNK_KEEP(join_1); SNK_DROP(more); SNK_CHECK_GC(41);
     return join_1;
 }
 
@@ -52,7 +52,7 @@ SNK_SMALL void Wide::init_(list<str> names)
     // L46: super().__init__(*names, last=grow(names, "s"))
     str grow_1 = star_args_order::grow(names, "s");  SNK_KEEP(grow_1); SNK_GC();
     Row::init_(tuple_of<str>::of(py::spread(names)), grow_1);
-            SNK_KEEP(grow_1, names); SNK_DROP(grow_1, names); SNK_CHECK_GC(46);
+            SNK_DROP(grow_1, names); SNK_CHECK_GC(46);
 }
 
 // L7: def grow(xs: list[str], x: str) -> str:
@@ -123,14 +123,14 @@ void plain_calls(list<str> names)
     //          ended("e", *names, end="!"),
     //      )
     str join_1 = star_args_order::join(tuple_of<str>::of(py::spread(names)));
-            SNK_KEEP(join_1, names); SNK_CHECK_GC(51);
+            SNK_KEEP(join_1); SNK_CHECK_GC(51);
     str join_2 = star_args_order::join(tuple_of<str>::of(py::spread(names), "x"));
-            SNK_KEEP(join_2, names); SNK_CHECK_GC(52);
+            SNK_KEEP(join_2); SNK_CHECK_GC(52);
     str join_3 = star_args_order::join(
             tuple_of<str>::of(py::spread(names), star_args_order::quiet("y")));
-            SNK_KEEP(join_3, names); SNK_CHECK_GC(53);
+            SNK_KEEP(join_3); SNK_CHECK_GC(53);
     str ended_1 = star_args_order::ended("e", tuple_of<str>::of(py::spread(names)), "!");
-            SNK_KEEP(ended_1, names); SNK_DROP(names); SNK_CHECK_GC(54);
+            SNK_KEEP(ended_1); SNK_DROP(names); SNK_CHECK_GC(54);
     py::print(
             py::line_arg(join_1),
             py::line_arg(join_2),
@@ -161,8 +161,8 @@ void keywords(list<str> names)
     // L66: print(only(*names, end=grow(names, "p")), names)
     str grow_1 = star_args_order::grow(names, "p");  SNK_KEEP(grow_1); SNK_GC();
     str only_1 = star_args_order::only(tuple_of<str>::of(py::spread(names)), "", grow_1);
-            SNK_KEEP(only_1, names); SNK_DROP(grow_1); SNK_CHECK_GC(66);
-    py::print(only_1, names);  SNK_KEEP(names, only_1); SNK_DROP(only_1); SNK_CHECK_GC(66);
+            SNK_KEEP(only_1); SNK_DROP(grow_1); SNK_CHECK_GC(66);
+    py::print(only_1, names);  SNK_DROP(only_1); SNK_CHECK_GC(66);
     Row* row = py::init_rooted(row_obj.make(), tuple_of<str>{"a", "b"}, "");
             SNK_KEEP(row); SNK_CHECK_GC(67);
     list<str> held68 = py::unset<list<str>>();  SNK_KEEP(held68);
@@ -170,18 +170,18 @@ void keywords(list<str> names)
     held68 = row->cells;  SNK_KEEP(held68);
     str held68_2 = star_args_order::renew(row, "q");  SNK_KEEP(held68_2); SNK_CHECK(68);
     str only_2 = star_args_order::only(tuple_of<str>::of(py::spread(held68)), "", held68_2);
-            SNK_KEEP(only_2, held68); SNK_DROP(held68, held68_2); SNK_CHECK_GC(68);
-    py::print(only_2, row->cells);  SNK_KEEP(only_2); SNK_DROP(only_2); SNK_CHECK_GC(68);
+            SNK_KEEP(only_2); SNK_DROP(held68, held68_2); SNK_CHECK_GC(68);
+    py::print(only_2, row->cells);  SNK_DROP(only_2); SNK_CHECK_GC(68);
     list<str> held69 = py::unset<list<str>>();  SNK_KEEP(held69);
     // L69: print(only(*row.cells, start=renew(row, "r"), end=renew(row, "s")), row.cells)
     held69 = row->cells;  SNK_KEEP(held69);
     str held69_2 = star_args_order::renew(row, "r");  SNK_KEEP(held69_2); SNK_CHECK(69);
     str renew_1 = star_args_order::renew(row, "s");  SNK_KEEP(renew_1); SNK_CHECK(69);
     str only_3 = star_args_order::only(tuple_of<str>::of(py::spread(held69)), held69_2, renew_1);
-            SNK_KEEP(only_3, held69); SNK_DROP(renew_1, held69, held69_2); SNK_CHECK_GC(69);
-    py::print(only_3, row->cells);  SNK_KEEP(only_3); SNK_DROP(only_3, row); SNK_CHECK_GC(69);
+            SNK_KEEP(only_3); SNK_DROP(renew_1, held69, held69_2); SNK_CHECK_GC(69);
+    py::print(only_3, row->cells);  SNK_DROP(only_3, row); SNK_CHECK_GC(69);
     // L70: print(ended(*["x"], *names, end=grow(names, "t")))
-    tuple_of<str> held70 = tuple_of<str>::of(py::spread(names));  SNK_KEEP(held70, names); SNK_GC();
+    tuple_of<str> held70 = tuple_of<str>::of(py::spread(names));  SNK_KEEP(held70); SNK_GC();
     str grow_2 = star_args_order::grow(names, "t");  SNK_DROP(names);
     str ended_1 = star_args_order::ended("x", held70, grow_2);  SNK_DROP(held70); SNK_CHECK(70);
     py::print(ended_1);  SNK_CHECK_GC(70);
@@ -209,89 +209,84 @@ void main()
     list<str> names{"up", "down"};  SNK_KEEP(names);
     star_args_order::plain_calls(names);  SNK_CHECK_GC(75);
     // L76: print(join(*names, grow(names, "a")), names)
-    tuple_of<str> held76 = tuple_of<str>::of(py::spread(names));  SNK_KEEP(held76, names); SNK_GC();
+    tuple_of<str> held76 = tuple_of<str>::of(py::spread(names));  SNK_KEEP(held76); SNK_GC();
     str grow_1 = star_args_order::grow(names, "a");  SNK_KEEP(grow_1);
     str join_1 = star_args_order::join(tuple_of<str>::of(py::spread(held76), grow_1));
-            SNK_KEEP(join_1, held76, grow_1); SNK_DROP(grow_1, held76); SNK_CHECK_GC(76);
-    py::print(join_1, names);  SNK_KEEP(join_1, names); SNK_DROP(join_1); SNK_CHECK_GC(76);
+            SNK_KEEP(join_1); SNK_DROP(grow_1, held76); SNK_CHECK_GC(76);
+    py::print(join_1, names);  SNK_DROP(join_1); SNK_CHECK_GC(76);
     // L77: print(ended("e", *names, end=grow(names, "b")), names)
-    tuple_of<str> held77 = tuple_of<str>::of(py::spread(names));  SNK_KEEP(held77, names); SNK_GC();
+    tuple_of<str> held77 = tuple_of<str>::of(py::spread(names));  SNK_KEEP(held77); SNK_GC();
     str grow_2 = star_args_order::grow(names, "b");
     str ended_1 = star_args_order::ended("e", held77, grow_2);  SNK_DROP(held77); SNK_CHECK(77);
-    py::print(ended_1, names);  SNK_KEEP(names); SNK_CHECK_GC(77);
+    py::print(ended_1, names);  SNK_CHECK_GC(77);
     // L78: print(ended(grow(names, "c"), *names), names)  # evaluated before the list is spread
     str grow_3 = star_args_order::grow(names, "c");  SNK_KEEP(grow_3);
     str ended_2 = star_args_order::ended(grow_3, tuple_of<str>::of(py::spread(names)), "");
-            SNK_KEEP(ended_2, names); SNK_DROP(grow_3); SNK_CHECK_GC(78);
-    py::print(ended_2, names);  SNK_KEEP(ended_2, names); SNK_DROP(ended_2); SNK_CHECK_GC(78);
+            SNK_KEEP(ended_2); SNK_DROP(grow_3); SNK_CHECK_GC(78);
+    py::print(ended_2, names);  SNK_DROP(ended_2); SNK_CHECK_GC(78);
     // L79: print(join("h", *names, *names, grow(names, "d"), *names))
-    tuple_of<str> held79 = tuple_of<str>::of(py::spread(names));  SNK_KEEP(held79, names); SNK_GC();
-    tuple_of<str> held79_2 = tuple_of<str>::of(py::spread(names));
-            SNK_KEEP(held79_2, names); SNK_GC();
+    tuple_of<str> held79 = tuple_of<str>::of(py::spread(names));  SNK_KEEP(held79); SNK_GC();
+    tuple_of<str> held79_2 = tuple_of<str>::of(py::spread(names));  SNK_KEEP(held79_2); SNK_GC();
     str grow_4 = star_args_order::grow(names, "d");  SNK_KEEP(grow_4);
     str join_2 = star_args_order::join(
             tuple_of<str>::of("h", py::spread(held79), py::spread(held79_2), grow_4,
             py::spread(names)));
-            SNK_KEEP(join_2, held79, held79_2, grow_4, names); SNK_DROP(grow_4, held79, held79_2);
-            SNK_CHECK_GC(79);
-    py::print(join_2);  SNK_KEEP(join_2); SNK_DROP(join_2); SNK_CHECK_GC(79);
+            SNK_KEEP(join_2); SNK_DROP(grow_4, held79, held79_2); SNK_CHECK_GC(79);
+    py::print(join_2);  SNK_DROP(join_2); SNK_CHECK_GC(79);
     // L80: print(join(*names, *[grow(names, k) for k in "ef"]))
-    tuple_of<str> held80 = tuple_of<str>::of(py::spread(names));  SNK_KEEP(held80, names); SNK_GC();
+    tuple_of<str> held80 = tuple_of<str>::of(py::spread(names));  SNK_KEEP(held80); SNK_GC();
     list<str> comp;  SNK_KEEP(comp);
     {
         auto&& held = str("ef").chars();  SNK_KEEP(held); SNK_GC();
         for (str k_2 : held) {  SNK_KEEP(k_2); SNK_GC_POLL(80);
-            // L80: [grow(names, k) for k in "ef"]))
             str grow_5 = star_args_order::grow(names, k_2);
             comp.append(grow_5);
         }
     }
     str join_3 = star_args_order::join(tuple_of<str>::of(py::spread(held80), py::spread(comp)));
-            SNK_KEEP(join_3, held80, comp); SNK_DROP(comp, held80); SNK_CHECK_GC(80);
-    py::print(join_3);  SNK_KEEP(join_3); SNK_DROP(join_3); SNK_CHECK_GC(80);
+            SNK_KEEP(join_3); SNK_DROP(comp, held80); SNK_CHECK_GC(80);
+    py::print(join_3);  SNK_DROP(join_3); SNK_CHECK_GC(80);
     // L81: print(join(*names, join(*names, grow(names, "i"))), len(names))
-    tuple_of<str> held81 = tuple_of<str>::of(py::spread(names));  SNK_KEEP(held81, names); SNK_GC();
-    tuple_of<str> held81_2 = tuple_of<str>::of(py::spread(names));
-            SNK_KEEP(held81_2, names); SNK_GC();
+    tuple_of<str> held81 = tuple_of<str>::of(py::spread(names));  SNK_KEEP(held81); SNK_GC();
+    tuple_of<str> held81_2 = tuple_of<str>::of(py::spread(names));  SNK_KEEP(held81_2); SNK_GC();
     str grow_6 = star_args_order::grow(names, "i");  SNK_KEEP(grow_6);
     str join_4 = star_args_order::join(tuple_of<str>::of(py::spread(held81_2), grow_6));
-            SNK_KEEP(join_4, held81_2, grow_6); SNK_DROP(grow_6, held81_2); SNK_CHECK_GC(81);
+            SNK_KEEP(join_4); SNK_DROP(grow_6, held81_2); SNK_CHECK_GC(81);
     str join_5 = star_args_order::join(tuple_of<str>::of(py::spread(held81), join_4));
-            SNK_KEEP(join_5, held81, join_4); SNK_DROP(join_4, held81); SNK_CHECK_GC(81);
-    py::print(join_5, py::len(names));  SNK_KEEP(join_5); SNK_DROP(join_5); SNK_CHECK_GC(81);
+            SNK_KEEP(join_5); SNK_DROP(join_4, held81); SNK_CHECK_GC(81);
+    py::print(join_5, py::len(names));  SNK_DROP(join_5); SNK_CHECK_GC(81);
     list<Int> ns{1, 2, 3,
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }())};  SNK_KEEP(ns);
     // L83: print(total(*ns, pop(ns)), total(*ns, -pop(ns), *ns), ns)
-    tuple_of<Int> held83 = tuple_of<Int>::of(py::spread(ns));  SNK_KEEP(held83, ns); SNK_GC();
+    tuple_of<Int> held83 = tuple_of<Int>::of(py::spread(ns));  SNK_KEEP(held83); SNK_GC();
     Int pop_1 = star_args_order::pop(ns);  SNK_KEEP(pop_1); SNK_CHECK(83);
     Int total_1 = star_args_order::total(tuple_of<Int>::of(py::spread(held83), pop_1));
-            SNK_KEEP(total_1, held83, pop_1); SNK_DROP(held83); SNK_CHECK_GC(83);
-    tuple_of<Int> held83_2 = tuple_of<Int>::of(py::spread(ns));  SNK_KEEP(held83_2, ns); SNK_GC();
+            SNK_KEEP(total_1); SNK_DROP(held83); SNK_CHECK_GC(83);
+    tuple_of<Int> held83_2 = tuple_of<Int>::of(py::spread(ns));  SNK_KEEP(held83_2); SNK_GC();
     Int pop_2 = star_args_order::pop(ns);  SNK_KEEP(pop_2); SNK_CHECK(83);
     Int total_2 = star_args_order::total(
             tuple_of<Int>::of(py::spread(held83_2), -pop_2, py::spread(ns)));
-            SNK_KEEP(total_2, held83_2, ns); SNK_DROP(held83_2); SNK_CHECK_GC(83);
-    py::print(total_1, total_2, ns);
-            SNK_KEEP(ns, total_1, total_2); SNK_DROP(ns); SNK_CHECK_GC(83);
+            SNK_KEEP(total_2); SNK_DROP(held83_2); SNK_CHECK_GC(83);
+    py::print(total_1, total_2, ns);  SNK_DROP(ns); SNK_CHECK_GC(83);
     list<str> held84 = py::unset<list<str>>();  SNK_KEEP(held84);
     // L84: row = Row(*names[:2], last=grow(names, "j"))
     held84 = names.slice(0, 2);  SNK_KEEP(held84); SNK_GC();
     str held84_2 = star_args_order::grow(names, "j");  SNK_KEEP(held84_2);
     Row* row = py::init_rooted(row_obj.make(), tuple_of<str>::of(py::spread(held84)), held84_2);
-            SNK_KEEP(row, held84); SNK_DROP(held84, held84_2); SNK_CHECK_GC(84);
+            SNK_KEEP(row); SNK_DROP(held84, held84_2); SNK_CHECK_GC(84);
     // L85: print(row.with_(*names, grow(row.cells, "k")), row.cells)
-    tuple_of<str> held85 = tuple_of<str>::of(py::spread(names));  SNK_KEEP(held85, names); SNK_GC();
+    tuple_of<str> held85 = tuple_of<str>::of(py::spread(names));  SNK_KEEP(held85); SNK_GC();
     str grow_7 = star_args_order::grow(row->cells, "k");  SNK_KEEP(grow_7);
     str with_1 = row->with_(tuple_of<str>::of(py::spread(held85), grow_7));
-            SNK_KEEP(with_1, held85, grow_7); SNK_DROP(grow_7, held85); SNK_CHECK_GC(85);
-    py::print(with_1, row->cells);  SNK_KEEP(with_1); SNK_DROP(row, with_1); SNK_CHECK_GC(85);
+            SNK_KEEP(with_1); SNK_DROP(grow_7, held85); SNK_CHECK_GC(85);
+    py::print(with_1, row->cells);  SNK_DROP(row, with_1); SNK_CHECK_GC(85);
     // L86: print(Row(*names, last=grow(names, "l")).cells == names)
     str grow_8 = star_args_order::grow(names, "l");  SNK_KEEP(grow_8);
     Row* row_1 = py::init_rooted(row_obj_1.make(), tuple_of<str>::of(py::spread(names)), grow_8);
-            SNK_KEEP(row_1, names); SNK_DROP(grow_8); SNK_CHECK_GC(86);
-    py::print(py::py_eq(row_1->cells, names));  SNK_KEEP(names); SNK_DROP(row_1); SNK_GC();
+            SNK_KEEP(row_1); SNK_DROP(grow_8); SNK_CHECK_GC(86);
+    py::print(py::py_eq(row_1->cells, names));  SNK_DROP(row_1); SNK_GC();
     // L87: print(Wide(names).cells[-2:], names[-1])
     Wide* wide_1 = py::init_rooted(wide_obj.make(), names);  SNK_KEEP(wide_1); SNK_CHECK_GC(87);
     list<str> snk_u = wide_1->cells.slice(-2,
@@ -299,24 +294,23 @@ void main()
             SNK_KEEP(snk_u); SNK_DROP(wide_1); SNK_GC();
     str item_1{};
     SNK_REQUIRE(names.item(-1, item_1), 87);
-    py::print(snk_u, item_1);  SNK_KEEP(snk_u); SNK_DROP(snk_u); SNK_CHECK_GC(87);
+    py::print(snk_u, item_1);  SNK_DROP(snk_u); SNK_CHECK_GC(87);
     star_args_order::keywords(names.slice(0, 2));  SNK_CHECK_GC(88);
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(89);
         const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             // L90: if len(join(*names, grow(names, str(i)))) > 40:
             //          print(i, join(*names, grow(names, "m")).count("m"))
-            tuple_of<str> held90 = tuple_of<str>::of(py::spread(names));  SNK_KEEP(held90, names);
+            tuple_of<str> held90 = tuple_of<str>::of(py::spread(names));  SNK_KEEP(held90);
             str grow_9 = star_args_order::grow(names, py::to_str(Int(i)));  SNK_KEEP(grow_9);
             str join_6 = star_args_order::join(tuple_of<str>::of(py::spread(held90), grow_9));
-                    SNK_KEEP(join_6, held90, grow_9); SNK_DROP(grow_9, held90); SNK_CHECK(90);
+                    SNK_KEEP(join_6); SNK_DROP(grow_9, held90); SNK_CHECK(90);
             if (py::len(join_6) > 40) {
                 // L91: print(i, join(*names, grow(names, "m")).count("m"))
-                tuple_of<str> held91 = tuple_of<str>::of(py::spread(names));
-                        SNK_KEEP(held91, names);
+                tuple_of<str> held91 = tuple_of<str>::of(py::spread(names));  SNK_KEEP(held91);
                 str grow_10 = star_args_order::grow(names, "m");  SNK_KEEP(grow_10);
                 str join_7 = star_args_order::join(tuple_of<str>::of(py::spread(held91), grow_10));
-                        SNK_KEEP(join_7, held91, grow_10); SNK_DROP(grow_10, held91); SNK_CHECK(91);
+                        SNK_KEEP(join_7); SNK_DROP(grow_10, held91); SNK_CHECK(91);
                 py::print(i, join_7.count("m"));  SNK_DROP(join_7); SNK_CHECK(91);
             }
                     SNK_DROP(join_6);

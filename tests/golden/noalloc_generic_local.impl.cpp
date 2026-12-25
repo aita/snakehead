@@ -67,10 +67,10 @@ void main()
             Int item_1{};
             SNK_REQUIRE(noalloc_generic_local::pick<list<Int>>(x, y, py::mod64(i, 2) == 0).item(0,
                     item_1), 60);
-            n += item_1;  SNK_KEEP(n); SNK_GC_BIG(n); SNK_KEEP(n);
+            n += item_1;  SNK_KEEP(n); SNK_GC_BIG(n);
         }
     }
-    py::print(n, x, y);  SNK_KEEP(n, x, y); SNK_CHECK_GC(61);
+    py::print(n, x, y);  SNK_CHECK_GC(61);
     py::print(noalloc_generic_local::pick<dict<str, Int>>(dict<str, Int>{{"a", 1}},
             dict<str, Int>{{"b", 2}}, false),
             noalloc_generic_local::pick<set<Int>>(set<Int>{1}, set<Int>{2}, true),
@@ -103,8 +103,7 @@ void main()
     dict<str, Int> a_1 = dict<str, Int>{{"b", 1}};  SNK_KEEP(a_1);
     frozenset<Int> tmp_2 = py::frozenset_of(list<Int>{5});  SNK_KEEP(tmp_2); SNK_CHECK_GC(77);
     py::print(snk_u, noalloc_generic_local::swapped<str>(a_1,
-            py::line_arg(tmp_2), "k", false));
-            SNK_KEEP(snk_u); SNK_DROP(a_1, snk_u, tmp_2); SNK_CHECK_GC(77);
+            py::line_arg(tmp_2), "k", false));  SNK_DROP(a_1, snk_u, tmp_2); SNK_CHECK_GC(77);
     std::variant<list<Int>, str> u =
             std::variant<list<Int>, str>{std::in_place_index<0>, list<Int>{3}};  SNK_KEEP(u);
     std::variant<list<Int>, str> v = std::variant<list<Int>, str>{std::in_place_index<1>, "w"};
@@ -125,7 +124,7 @@ void main()
     while (both_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(83);
         comp.append(elt);
     }
-            SNK_KEEP(elt); SNK_DROP(both_1, elt); SNK_CHECK(83);
+            SNK_DROP(both_1, elt); SNK_CHECK(83);
     list<str> comp_2;  SNK_KEEP(comp_2);
     str elt_2;  SNK_KEEP(elt_2);
     noalloc_generic_local::both<str>* both_2 = py::make<noalloc_generic_local::both<str>>("s", "t");
@@ -133,7 +132,7 @@ void main()
     while (both_2->snk_h_next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(83);
         comp_2.append(elt_2);
     }
-            SNK_KEEP(elt_2); SNK_DROP(both_2, elt_2); SNK_CHECK(83);
+            SNK_DROP(both_2, elt_2); SNK_CHECK(83);
     list<Int> comp_3;  SNK_KEEP(comp_3);
     Point* p = nullptr;
     noalloc_generic_local::both<Point*>* both_3 =
@@ -142,9 +141,8 @@ void main()
     while (both_3->snk_h_next(p)) {  SNK_KEEP(p); SNK_GC_POLL(83);
         comp_3.append(p->x);
     }
-            SNK_KEEP(p); SNK_DROP(both_3, p); SNK_CHECK(83);
-    py::print(comp, comp_2, comp_3);
-            SNK_KEEP(comp, comp_2, comp_3); SNK_DROP(comp, comp_2, comp_3); SNK_CHECK_GC(82);
+            SNK_DROP(both_3, p); SNK_CHECK(83);
+    py::print(comp, comp_2, comp_3);  SNK_DROP(comp, comp_2, comp_3); SNK_CHECK_GC(82);
 }
 
 // noalloc_generic_local.py's top, which the initialisation runs.

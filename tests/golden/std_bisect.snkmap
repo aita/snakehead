@@ -41,21 +41,21 @@ f 28 37 7 grade
 44 14 xs = [1, 2, 2, 2, 3, 5, 8]
 52 15 for x in [0, 1, 2, 4, 8, 9]:
 56 16 print(x, bisect_left(xs, x), bisect_right(xs, x), bisect.bisect(xs, x))
-68 17 print(bisect_left(xs, 2, 2), bisect_right(xs, 2, 0, 3), bisect_left(xs, 5, hi=4), bisect_right(xs, 9, lo=7))
-79 18 print(bisect_left(xs, 2, 0, -1), bisect_right(xs, 2, 5, 2))
-85 19 print([grade(s) for s in [33, 99, 77, 70, 89, 90, 100]])
-95 20 ys: list[int] = []
-96 21 for v in [5, 1, 4, 1, 5, 9, 2, 6]:
-111 22 insort(ys, v)
-114 23 print(ys)
-115 24 bisect.insort_left(ys, 4)
-116 25 bisect.insort_right(ys, 4, 0, len(ys))
-118 26 print(ys)
-119 27 words = ["apple", "fig", "kiwi"]
-120 28 bisect.insort(words, "grape")
-122 29 print(words, bisect_left(words, "fig"), bisect_right(words, "zzz"))
-128 30 fs = [0.5, 1.5, 2.5]
-130 31 print(bisect_left(fs, 1.5), bisect_right(fs, -0.0))
-135 32 pairs = [(1, "a"), (2, "b"), (2, "d")]
-138 33 print(bisect_left(pairs, (2, "c")), bisect_right(pairs, (2, "b")))
-f 41 145 13 main
+67 17 print(bisect_left(xs, 2, 2), bisect_right(xs, 2, 0, 3), bisect_left(xs, 5, hi=4), bisect_right(xs, 9, lo=7))
+77 18 print(bisect_left(xs, 2, 0, -1), bisect_right(xs, 2, 5, 2))
+83 19 print([grade(s) for s in [33, 99, 77, 70, 89, 90, 100]])
+92 20 ys: list[int] = []
+93 21 for v in [5, 1, 4, 1, 5, 9, 2, 6]:
+108 22 insort(ys, v)
+111 23 print(ys)
+112 24 bisect.insort_left(ys, 4)
+113 25 bisect.insort_right(ys, 4, 0, len(ys))
+115 26 print(ys)
+116 27 words = ["apple", "fig", "kiwi"]
+117 28 bisect.insort(words, "grape")
+119 29 print(words, bisect_left(words, "fig"), bisect_right(words, "zzz"))
+124 30 fs = [0.5, 1.5, 2.5]
+126 31 print(bisect_left(fs, 1.5), bisect_right(fs, -0.0))
+131 32 pairs = [(1, "a"), (2, "b"), (2, "d")]
+134 33 print(bisect_left(pairs, (2, "c")), bisect_right(pairs, (2, "b")))
+f 41 141 13 main

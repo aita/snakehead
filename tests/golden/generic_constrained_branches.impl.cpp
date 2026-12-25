@@ -65,13 +65,12 @@ void main()
     bytes part_2 = py::init(text_obj_3.make(), py::bytes_literal<"abc">())->part(2);
             SNK_KEEP(part_2); SNK_CHECK_GC(53);
     py::print(plain_1, plain_2, part_1, part_2);
-            SNK_KEEP(part_1, part_2, plain_1, plain_2); SNK_DROP(part_1, part_2, plain_1, plain_2);
-            SNK_CHECK_GC(53);
+            SNK_DROP(part_1, part_2, plain_1, plain_2); SNK_CHECK_GC(53);
     // L54: print(Text("abc").code(1), Text(b"abc").code(1))
     Int code_1 = py::init(text_obj_4.make(), "abc")->code(1);  SNK_KEEP(code_1); SNK_CHECK_GC(54);
     Int code_2 = py::init(text_obj_5.make(), py::bytes_literal<"abc">())->code(1);
             SNK_KEEP(code_2); SNK_CHECK_GC(54);
-    py::print(code_1, code_2);  SNK_KEEP(code_1, code_2); SNK_CHECK_GC(54);
+    py::print(code_1, code_2);  SNK_CHECK_GC(54);
     // L55: print(ends("hello"), ends(b"hello"), encoded("", "xé"), encoded(b"", "xé"))
     str ends_1 = generic_constrained_branches::ends<str>("hello");  SNK_KEEP(ends_1); SNK_CHECK(55);
     bytes ends_2 = generic_constrained_branches::ends<bytes>(py::bytes_literal<"hello">());
@@ -81,14 +80,12 @@ void main()
     bytes encoded_2 = generic_constrained_branches::encoded<bytes>(py::bytes_literal<"">(), "xé");
             SNK_KEEP(encoded_2); SNK_CHECK_GC(55);
     py::print(ends_1, ends_2, encoded_1, encoded_2);
-            SNK_KEEP(encoded_1, encoded_2, ends_1, ends_2);
             SNK_DROP(encoded_1, encoded_2, ends_1, ends_2); SNK_CHECK_GC(55);
     // L56: print(kind("a"), kind(b"a"))
     str kind_1 = generic_constrained_branches::kind<str>("a");  SNK_KEEP(kind_1); SNK_CHECK(56);
     str kind_2 = generic_constrained_branches::kind<bytes>(py::bytes_literal<"a">());
             SNK_KEEP(kind_2); SNK_CHECK_GC(56);
-    py::print(kind_1, kind_2);
-            SNK_KEEP(kind_1, kind_2); SNK_DROP(kind_1, kind_2); SNK_CHECK_GC(56);
+    py::print(kind_1, kind_2);  SNK_DROP(kind_1, kind_2); SNK_CHECK_GC(56);
 }
 
 // generic_constrained_branches.py's top, which the initialisation runs.

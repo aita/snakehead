@@ -101,7 +101,7 @@ void main()
     } SNK_EXCEPT(ValueError, e) {
         // L33: print("caught", e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
-        py::print("caught", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(33);
+        py::print("caught", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(33);
     } SNK_END_TRY
     SNK_TRY {
         // L35: r = a != Strict(0)
@@ -111,7 +111,7 @@ void main()
     } SNK_EXCEPT(KeyError, e) {
         // L38: print("caught", e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(38);
-        py::print("caught", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(38);
+        py::print("caught", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(38);
     } SNK_END_TRY
     // L39: print(a == Strict(1), a != Strict(2))
     bool eq_2 = a->eq_(py::init(strict_obj_3.make(), 1));  SNK_CHECK_GC(39);
@@ -127,7 +127,7 @@ void main()
     } SNK_EXCEPT(ValueError, e) {
         // L43: print("caught in call", e)
         str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(43);
-        py::print("caught in call", tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(43);
+        py::print("caught in call", tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(43);
     } SNK_END_TRY
     // L44: print(a == Strict(-2) or True)
     bool eq_3 = a->eq_(py::init(strict_obj_7.make(), -2));  SNK_DROP(a); SNK_CHECK_GC(44);

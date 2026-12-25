@@ -70,6 +70,7 @@ f 142 151 80 looked_up
 179 96 joined("a"),
 182 93 print(
 183 96 joined("a"),
+190 93 print(
 192 101 print(compared(None, None), subclass(None, 1), floats(None))
 200 102 displays("a")
 203 103 print(looked_up({1: 5}, 1), looked_up({}, 2))

@@ -102,6 +102,10 @@ std::string type_text(const Image* im, std::uint32_t t);
 Word box_as(Word v, const Image* im, std::uint32_t t, bool member)
 {
     const TypeDesc& d = im->types[t];
+#if SNAKEHEAD_VM_LOADING
+    if ((d.tag == T_TUPLE || d.tag == T_TUPOF) && v.p == nullptr)   // (a loaded module's field that is not set)
+        return v;
+#endif
     switch (d.tag) {
     case T_INT: return box_int(iv(v));
     case T_FLOAT: return box_float(v.f);
@@ -1666,7 +1670,12 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member)
     case T_CLASS: return k == A_OBJ && is_instance(w.p, im->classrefs[d.a].desc);
     case T_EXC: return k == A_OBJ && is_instance(w.p, &BaseException::descriptor);
     case T_FUNC: return k == A_OBJ && w.p->type == &fn_class_gctype();
-    case T_GEN: return k == A_OBJ && w.p->type == &gen_class_gctype();
+    case T_GEN:
+#if SNAKEHEAD_VM_LOADING
+        if (k == A_OBJ && im->loaded && w.p->type == &gen_class_gctype() && !yields_anys(w.p))
+            return throw_text<TypeError>("a generator whose values have a type of the program's is not supported here in a loaded module"), false;
+#endif
+        return k == A_OBJ && w.p->type == &gen_class_gctype();
     case T_ENUM:
         if ((d.b & 32) != 0) {   // (a Flag: its value, an int)
             if (k != A_INT)
@@ -3310,6 +3319,10 @@ bool exception_attr(Word v, std::string_view name, Word* out)
 
 bool try_getattr(Word v, std::string_view name, Word* out)
 {
+#if SNAKEHEAD_VM_LOADING
+    if (is_module(v))
+        return module_getattr(v, name, out);
+#endif
     if (is_typebox(v))
         return type_getattr(v, name, out);
     if (const VClass* c = script_class(v)) {
@@ -3398,6 +3411,10 @@ bool enum_prim(Word w, bool text, Word* out)
 // yet of a built-in type's too). methods: a method's name with "(" after it, for completion.
 std::vector<std::string> attribute_names(Word v, bool methods)
 {
+#if SNAKEHEAD_VM_LOADING
+    if (is_module(v))
+        return module_names(v);
+#endif
     struct Name {
         std::string text;
         bool method;
@@ -3492,6 +3509,15 @@ std::vector<std::string> attribute_names(Word v, bool methods)
 Word dyn_getattr(Word v, std::string_view name)
 {
     SNAKEHEAD_VM_DEFER(foreign(v), defer(DOp::GetAttr, name, {v}))
+#if SNAKEHEAD_VM_LOADING
+    if (is_module(v)) {
+        Word out;
+        out.u = 0;
+        if (!module_getattr(v, name, &out))
+            no_module_attribute(v, name);
+        return raised() ? Word() : out;
+    }
+#endif
     if (is_typebox(v)) {
         Word w;
         if (type_getattr(v, name, &w))
@@ -3553,6 +3579,10 @@ void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
         if (raised() || snakehead::dyn::set_exception_attr(v.p, name, to_any(x), items))
             return;
     }
+#if SNAKEHEAD_VM_LOADING
+    if (is_module(v))
+        return module_setattr(v, name, x);
+#endif
     if (const VClass* c = script_class(v)) {
         if (!put && c->namedtuple)
             return snakehead::dyn::namedtuple_set_error(short_name(c), name, field_of(c, name) >= 0, has_method(v, name));
@@ -4506,7 +4536,11 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
         args[0] = wp(any_list_of(v.p));
         return dyn_callmethod_kw(args, n, name, kws);
     }
-    if (is_typebox(v)) {   // dict.fromkeys(xs), str.upper(s)
+    bool has_attributes = is_typebox(v);   // dict.fromkeys(xs), str.upper(s)
+#if SNAKEHEAD_VM_LOADING
+    has_attributes = has_attributes || is_module(v);   // (a module's function)
+#endif
+    if (has_attributes) {
         list<Word> call;
         call.append(dyn_getattr(v, name));
         if (raised())
@@ -5870,6 +5904,10 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
             return box_bool(false);
         if (npos == 3)
             return x[2];
+#if SNAKEHEAD_VM_LOADING
+        if (is_module(x[0]))
+            return no_module_attribute(x[0], attr), Word();
+#endif
         return snakehead::dyn::attribute_error(to_any(x[0]), attr), Word();
     }
     if (name == "map" || name == "filter") {
@@ -6296,8 +6334,11 @@ Word dyn_exec(DOp op, std::string_view name, Word* x, std::uint32_t n)
         if (snakehead::dyn::format(to_any(x[0]), name, r))
             return from_any(r);
         const Word spec = of_str(str(name));
-        if (Word out, s = spec; dunder(x[0], "__format__", &s, 1, &out))
+        if (Word out, s = spec; dunder(x[0], "__format__", &s, 1, &out)) {
+            if (!raised() && (any_kind(out) != A_OBJ || out.p->type != &StrObject::gc_type))
+                return throw_text<TypeError>(std::string("__format__ must return a str, not ") + any_type_name(out)), Word();
             return out;
+        }
         if (name.empty())
             return of_str(str(any_text(x[0], true)));
         return throw_text<TypeError>(std::string("unsupported format string passed to ") + any_type_name(x[0]) + ".__format__"), Word();

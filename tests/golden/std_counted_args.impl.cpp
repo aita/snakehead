@@ -46,33 +46,33 @@ void main()
                     (Iterator<Int>*) islice_3, (Iterator<Int>*) generator_3);
     // L17: print(reduce(add, xs, initial=5))
     Int reduce_1 = ::snk::functools::reduce<Int>(std_counted_args::add, py::iter_list(xs),
-            tuple_of<Int>{5});  SNK_KEEP(reduce_1, xs); SNK_CHECK_GC(17);
-    py::print(reduce_1);  SNK_KEEP(reduce_1); SNK_CHECK_GC(17);
+            tuple_of<Int>{5});  SNK_KEEP(reduce_1); SNK_CHECK_GC(17);
+    py::print(reduce_1);  SNK_CHECK_GC(17);
     // L18: print(functools.reduce(add, xs, initial=7))
     Int reduce_2 = ::snk::functools::reduce<Int>(std_counted_args::add, py::iter_list(xs),
-            tuple_of<Int>{7});  SNK_KEEP(reduce_2, xs); SNK_CHECK_GC(18);
-    py::print(reduce_2);  SNK_KEEP(reduce_2); SNK_CHECK_GC(18);
+            tuple_of<Int>{7});  SNK_KEEP(reduce_2); SNK_CHECK_GC(18);
+    py::print(reduce_2);  SNK_CHECK_GC(18);
     list<Int> empty;  SNK_KEEP(empty);
     // L20: print(reduce(add, empty, initial=0))
     Int reduce_3 = ::snk::functools::reduce<Int>(std_counted_args::add, py::iter_list(empty),
-            tuple_of<Int>{0});  SNK_KEEP(reduce_3, empty); SNK_DROP(empty); SNK_CHECK_GC(20);
-    py::print(reduce_3);  SNK_KEEP(reduce_3); SNK_CHECK_GC(20);
+            tuple_of<Int>{0});  SNK_KEEP(reduce_3); SNK_DROP(empty); SNK_CHECK_GC(20);
+    py::print(reduce_3);  SNK_CHECK_GC(20);
     list<Int> one{0};  SNK_KEEP(one);
     // L22: print(reduce(add, xs, *one))
     Int reduce_4 = ::snk::functools::reduce<Int>(std_counted_args::add, py::iter_list(xs),
             tuple_of<Int>::of(py::spread(one)));
-            SNK_KEEP(reduce_4, xs, one); SNK_DROP(one); SNK_CHECK_GC(22);
-    py::print(reduce_4);  SNK_KEEP(reduce_4); SNK_CHECK_GC(22);
+            SNK_KEEP(reduce_4); SNK_DROP(one); SNK_CHECK_GC(22);
+    py::print(reduce_4);  SNK_CHECK_GC(22);
     list<Int> two{1, 2};  SNK_KEEP(two);
     SNK_TRY {
         // L25: print(reduce(add, xs, *two))
         Int reduce_5 = ::snk::functools::reduce<Int>(std_counted_args::add, py::iter_list(xs),
-                tuple_of<Int>::of(py::spread(two)));  SNK_KEEP(reduce_5, xs, two); SNK_CHECK_GC(25);
-        py::print(reduce_5);  SNK_KEEP(reduce_5); SNK_CHECK_GC(25);
+                tuple_of<Int>::of(py::spread(two)));  SNK_KEEP(reduce_5); SNK_CHECK_GC(25);
+        py::print(reduce_5);  SNK_CHECK_GC(25);
     } SNK_EXCEPT(TypeError, e) {
         // L27: print("TypeError", e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
-        py::print("TypeError", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(27);
+        py::print("TypeError", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(27);
     } SNK_END_GUARD  SNK_DROP(two); SNK_PASS();
     list<Optional<Int>> stop{Optional<Int>{py::some, 2}};  SNK_KEEP(stop);
     Int x;  SNK_KEEP(x);
@@ -80,15 +80,15 @@ void main()
     //          print(x)
     Iterator<Int>* islice_1 = ::snk::itertools::islice<Int>(py::iter_list(xs),
             tuple_of<Optional<Int>>::of(py::spread(stop)));
-            SNK_KEEP(islice_1, xs, stop); SNK_DROP(stop); SNK_CHECK_GC(29);
+            SNK_KEEP(islice_1); SNK_DROP(stop); SNK_CHECK_GC(29);
     Iterator<Int>* generator_1 = islice_1;  SNK_KEEP(generator_1); SNK_DROP(islice_1);
     SNK_TRY {
         while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(29);
-            py::print(x);  SNK_KEEP(x); SNK_CHECK(30);
+            py::print(x);  SNK_CHECK(30);
         }
                 SNK_KEEP(x);
     } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
+        py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_1); SNK_CHECK(29);
     list<Optional<Int>> four{Optional<Int>{py::some, 1}, Optional<Int>{py::some, 2},
             Optional<Int>{py::some, 3}, Optional<Int>{py::some, 4}};  SNK_KEEP(four);
@@ -97,34 +97,34 @@ void main()
         //          print(x)
         Iterator<Int>* islice_2 = ::snk::itertools::islice<Int>(py::iter_list(xs),
                 tuple_of<Optional<Int>>::of(py::spread(four)));
-                SNK_KEEP(islice_2, xs, four); SNK_CHECK_GC(33);
+                SNK_KEEP(islice_2); SNK_CHECK_GC(33);
         Iterator<Int>* generator_2 = islice_2;  SNK_KEEP(generator_2); SNK_DROP(islice_2);
         SNK_TRY {
             while (generator_2->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(33);
-                py::print(x);  SNK_KEEP(x); SNK_CHECK(34);
+                py::print(x);  SNK_CHECK(34);
             }
                     SNK_KEEP(x);
         } SNK_FINALLY {
-            py::close_generator(generator_2);  SNK_KEEP(generator_2); SNK_GC();
+            py::close_generator(generator_2);  SNK_GC();
         } SNK_END_GUARD  SNK_DROP(generator_2); SNK_CHECK(33);
     } SNK_EXCEPT(TypeError, e) {
         // L36: print("TypeError", e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(36);
-        py::print("TypeError", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(36);
+        py::print("TypeError", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(36);
     } SNK_END_GUARD  SNK_DROP(four); SNK_PASS();
     // L37: for x in itertools.islice(xs, 1, None):
     //          print(x)
     Iterator<Int>* islice_3 = ::snk::itertools::islice<Int>(py::iter_list(xs),
             tuple_of<Optional<Int>>{Optional<Int>{py::some, 1}, Optional<Int>{py::nothing}});
-            SNK_KEEP(islice_3, xs); SNK_DROP(xs); SNK_CHECK_GC(37);
+            SNK_KEEP(islice_3); SNK_DROP(xs); SNK_CHECK_GC(37);
     Iterator<Int>* generator_3 = islice_3;  SNK_KEEP(generator_3); SNK_DROP(islice_3);
     SNK_TRY {
         while (generator_3->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(37);
-            py::print(x);  SNK_KEEP(x); SNK_CHECK(38);
+            py::print(x);  SNK_CHECK(38);
         }
                 SNK_KEEP(x);
     } SNK_FINALLY {
-        py::close_generator(generator_3);  SNK_KEEP(generator_3); SNK_GC();
+        py::close_generator(generator_3);  SNK_GC();
     } SNK_END_GUARD  SNK_CHECK(37);
 }
 

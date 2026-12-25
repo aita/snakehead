@@ -714,7 +714,7 @@ template <class T,
 {
     SNK_LIB_DEF_RECURSIVE(Any);  SNK_ROOTS(ended);
 
-    fn(ended);  SNK_KEEP(ended); SNK_CHECK_GC(310);
+    fn(ended);  SNK_CHECK_GC(310);
     return Any();
 }
 
@@ -757,10 +757,8 @@ template <class A, class T> Iterator<T>* _map1(ThreadPoolExecutor* executor, py:
     // L337: return _results([_submit1(executor, fn, x) for x in xs], timeout, end_time)
     list<::snk::concurrent::futures::_base::Future<T>*> comp;
     A x = py::unset<A>();
-    // L337: [_submit1(executor, fn, x) for x in xs], timeout, end_time)
     Iterator<A>* generator_1 = xs;  SNK_ROOTS_IN(py::ctx(), executor, fn, xs, comp, x, generator_1);
     while (generator_1->next(x)) {  SNK_KEEP(x);
-        // L337: [_submit1(executor, fn, x) for x in xs], timeout, end_time)
         ::snk::concurrent::futures::_base::Future<T>* _submit1_1 =
                 thread::_submit1<A, T>(executor, fn, x);  SNK_CHECK(337);
         comp.append(_submit1_1);
@@ -784,13 +782,11 @@ template <class A, class B, class T> Iterator<T>* _map2(ThreadPoolExecutor* exec
     std::pair<A, B> item343_54 = py::unset<std::pair<A, B>>();
             SNK_ROOTS_IN(py::ctx(), executor, fn, xs, ys, comp, item343_54,
                     (Iterator<std::pair<A, B>>*) generator_1, (py::shadow::ErasedWide) held);
-    // L343: [_submit2(executor, fn, x, y) for x, y in zip(xs, ys)], timeout, end_time)
     Iterator<std::pair<A, B>>* generator_1 = py::zip_iter(py::borrow(xs), py::borrow(ys));
-            SNK_KEEP(generator_1, xs, ys);
+            SNK_KEEP(generator_1);
     while (generator_1->next(item343_54)) {  SNK_KEEP(item343_54);
         auto held = item343_54;  SNK_KEEP(held);
         auto& [x, y] = held;
-        // L343: [_submit2(executor, fn, x, y) for x, y in zip(xs, ys)], timeout, end_time)
         ::snk::concurrent::futures::_base::Future<T>* _submit2_1 =
                 thread::_submit2<A, B, T>(executor, fn, x, y);  SNK_CHECK(343);
         comp.append(_submit2_1);

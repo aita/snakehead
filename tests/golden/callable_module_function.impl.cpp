@@ -101,7 +101,7 @@ void snk_h_top()
             comp.append(f());
         }
     }
-    py::print(comp);  SNK_KEEP(comp); SNK_GC();
+    py::print(comp);  SNK_GC();
 
     callable_module_function::table =
             py::stored_global<dict<str, fn<bool()>>>(
@@ -119,7 +119,7 @@ void snk_h_top()
     }
             SNK_CHECK(53);
     comp_2.sort(false);  SNK_GC();
-    py::print(comp_2);  SNK_KEEP(comp_2); SNK_CHECK_GC(53);
+    py::print(comp_2);  SNK_CHECK_GC(53);
 
     callable_module_function::o = py::stored_global<Opts*>(
             py::init_rooted(py::make<Opts>(), callable_module_function::yes, "o"));  SNK_GC();

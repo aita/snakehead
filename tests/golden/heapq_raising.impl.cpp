@@ -99,7 +99,7 @@ bool lambda_closure_0::operator()(Job* left, Job* right)
 {
     SNK_DEF("<lambda>", 47, bool);
 
-    // L47: eapq.heappush(heap, Job("new", 1))
+    // L47: heapq.heappush(heap, Job("new", 1))
     bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(47);
     return _lt_1;
 }
@@ -108,7 +108,7 @@ bool lambda_closure_1::operator()(Job* left, Job* right)
 {
     SNK_DEF("<lambda>", 51, bool);
 
-    // L51: eapq.heappop(heap).name)
+    // L51: heapq.heappop(heap)
     bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(51);
     return _lt_1;
 }
@@ -117,7 +117,7 @@ bool lambda_closure_2::operator()(Job* left, Job* right)
 {
     SNK_DEF("<lambda>", 54, bool);
 
-    // L54: eapq.heapreplace(heap, Job("new", 7)).name)
+    // L54: heapq.heapreplace(heap, Job("new", 7))
     bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(54);
     return _lt_1;
 }
@@ -126,7 +126,7 @@ bool lambda_closure_3::operator()(Job* left, Job* right)
 {
     SNK_DEF("<lambda>", 56, bool);
 
-    // L56: eapq.heappushpop(heap, Job("new", 7)).name)
+    // L56: heapq.heappushpop(heap, Job("new", 7))
     bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(56);
     return _lt_1;
 }
@@ -135,7 +135,7 @@ bool lambda_closure_4::operator()(Job* left, Job* right)
 {
     SNK_DEF("<lambda>", 58, bool);
 
-    // L58: eapq.heapify(heap)
+    // L58: heapq.heapify(heap)
     bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(58);
     return _lt_1;
 }
@@ -187,8 +187,7 @@ void tried(str what)
     } SNK_EXCEPT(ValueError, e) {
         // L60: print(what, e, end=": ")
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(60);
-        py::print_with(" ", ": ", what, tmp_1);
-                SNK_KEEP(tmp_1, what); SNK_DROP(tmp_1); SNK_CHECK_GC(60);
+        py::print_with(" ", ": ", what, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(60);
     } SNK_END_GUARD  SNK_DROP(what); SNK_PASS();
     // L61: print(names(heap))
     list<str> names_1 = heapq_raising::names(heap);  SNK_DROP(heap); SNK_CHECK(61);
@@ -199,7 +198,7 @@ bool lambda_closure_5::operator()(Grows* left, Grows* right)
 {
     SNK_DEF("<lambda>", 67, bool);  SNK_ROOTS(left);
 
-    // L67: eapq.heappush(held, Grows(n, how))
+    // L67: heapq.heappush(held, Grows(n, how))
     bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_DROP(left); SNK_CHECK_GC(67);
     return _lt_1;
 }
@@ -208,7 +207,7 @@ bool lambda_closure_6::operator()(Grows* left, Grows* right)
 {
     SNK_DEF("<lambda>", 74, bool);  SNK_ROOTS(left);
 
-    // L74: eapq.heappop(held).n)
+    // L74: heapq.heappop(held)
     bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_DROP(left); SNK_CHECK_GC(74);
     return _lt_1;
 }
@@ -217,7 +216,7 @@ bool lambda_closure_7::operator()(Grows* left, Grows* right)
 {
     SNK_DEF("<lambda>", 80, bool);  SNK_ROOTS(left);
 
-    // L80: eapq.heappushpop(held, Grows(n)).n)
+    // L80: heapq.heappushpop(held, Grows(n))
     bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_DROP(left); SNK_CHECK_GC(80);
     return _lt_1;
 }
@@ -238,8 +237,7 @@ void grown(str how, Int n)
             comp.append(py::init(py::make<Grows>(), py::small(k), ""));
         }
     }
-    heapq_raising::held.set_slice(nullptr, nullptr, comp);
-            SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(65);
+    heapq_raising::held.set_slice(nullptr, nullptr, comp);  SNK_DROP(comp); SNK_CHECK_GC(65);
     SNK_TRY {
         // L67: heapq.heappush(held, Grows(n, how))
         Grows* item = py::init(py::make<Grows>(), n, how);
@@ -252,8 +250,7 @@ void grown(str how, Int n)
         std::int64_t print_arg2 = py::len(heapq_raising::held).value();
         str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(70);
         py::print(print_arg0, print_text1, print_arg2);
-                SNK_KEEP(print_arg0, print_text1); SNK_DROP(print_arg0, print_text1);
-                SNK_CHECK_GC(70);
+                SNK_DROP(print_arg0, print_text1); SNK_CHECK_GC(70);
     } SNK_END_TRY
     list<Grows*> comp_2;  SNK_KEEP(comp_2);
     for (std::int64_t k_2 = 0; k_2 < 6; ) {  SNK_GC_POLL(71);
@@ -262,8 +259,7 @@ void grown(str how, Int n)
             comp_2.append(py::init(py::make<Grows>(), py::small(k_2), ""));
         }
     }
-    heapq_raising::held.set_slice(nullptr, nullptr, comp_2);
-            SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(71);
+    heapq_raising::held.set_slice(nullptr, nullptr, comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(71);
     // L72: held[1].how = how
     Grows* item_1 = nullptr;
     SNK_REQUIRE(heapq_raising::held.item(1, item_1), 72);
@@ -279,8 +275,7 @@ void grown(str how, Int n)
         std::int64_t print_arg2_2 = py::len(heapq_raising::held).value();
         str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(76);
         py::print(print_arg0_2, print_text1_2, print_arg2_2);
-                SNK_KEEP(print_arg0_2, print_text1_2); SNK_DROP(print_arg0_2, print_text1_2);
-                SNK_CHECK_GC(76);
+                SNK_DROP(print_arg0_2, print_text1_2); SNK_CHECK_GC(76);
     } SNK_END_TRY
     list<Grows*> comp_3;  SNK_KEEP(comp_3);
     for (std::int64_t k_3 = 0; k_3 < 6; ) {  SNK_GC_POLL(77);
@@ -289,8 +284,7 @@ void grown(str how, Int n)
             comp_3.append(py::init(py::make<Grows>(), py::small(k_3), ""));
         }
     }
-    heapq_raising::held.set_slice(nullptr, nullptr, comp_3);
-            SNK_KEEP(comp_3); SNK_DROP(comp_3); SNK_CHECK_GC(77);
+    heapq_raising::held.set_slice(nullptr, nullptr, comp_3);  SNK_DROP(comp_3); SNK_CHECK_GC(77);
     // L78: held[0].how = how
     Grows* item_2 = nullptr;
     SNK_REQUIRE(heapq_raising::held.item(0, item_2), 78);
@@ -309,8 +303,7 @@ void grown(str how, Int n)
         std::int64_t print_arg2_3 = py::len(heapq_raising::held).value();
         str print_text1_3 = py::exception_str(e);  SNK_KEEP(print_text1_3); SNK_CHECK_GC(82);
         py::print(print_arg0_3, print_text1_3, print_arg2_3);
-                SNK_KEEP(print_arg0_3, print_text1_3); SNK_DROP(print_arg0_3, print_text1_3);
-                SNK_CHECK_GC(82);
+                SNK_DROP(print_arg0_3, print_text1_3); SNK_CHECK_GC(82);
     } SNK_END_TRY
 }
 
@@ -318,7 +311,7 @@ bool lambda_closure_8::operator()(Job* left, Job* right)
 {
     SNK_DEF("<lambda>", 92, bool);
 
-    // L92: eapq.heapify(good)
+    // L92: heapq.heapify(good)
     bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(92);
     return _lt_1;
 }
@@ -327,7 +320,7 @@ bool lambda_closure_9::operator()(Job* left, Job* right)
 {
     SNK_DEF("<lambda>", 94, bool);
 
-    // L94: eapq.heappop(good).name for _ in range(11)])
+    // L94: heapq.heappop(good)
     bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_CHECK(94);
     return _lt_1;
 }
@@ -370,14 +363,13 @@ void main()
     for (std::int64_t ZuZu94_10 = 0; ZuZu94_10 < 11; ) {  SNK_GC_POLL(94);
         const std::int64_t ZuZu94_10_end_1 = py::range_block_end(ZuZu94_10, 11, 1);
         for (; ZuZu94_10 < ZuZu94_10_end_1; ZuZu94_10++) {  SNK_GC();
-            // L94: [heapq.heappop(good).name for _ in range(11)])
             Job* _heappop_objects_1 = ::snk::heapq::_heappop_objects<Job*>(good,
                     lambda_closure_9{});  SNK_CHECK(94);
             comp_2.append(_heappop_objects_1->name);
         }
     }
             SNK_DROP(good);
-    py::print(comp_2);  SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(94);
+    py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(94);
 }
 
 // heapq_raising.py's top, which the initialisation runs.

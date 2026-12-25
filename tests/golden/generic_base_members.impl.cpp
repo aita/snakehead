@@ -96,8 +96,7 @@ void snk_h_top()
     Int set_1 = generic_base_members::b->set(5);  SNK_KEEP(set_1); SNK_CHECK(84);
     Int snk_u = generic_base_members::b->item;  SNK_KEEP(snk_u);
     Int add_1 = generic_base_members::b->add(3);
-    py::print(set_1, snk_u, add_1, generic_base_members::b->items);
-            SNK_KEEP(set_1, snk_u); SNK_CHECK_GC(84);
+    py::print(set_1, snk_u, add_1, generic_base_members::b->items);  SNK_CHECK_GC(84);
     // L85: late = Late()
     Late* late_1 = py::init_rooted(py::make<Late>());  SNK_KEEP(late_1); SNK_CHECK_GC(85);
     generic_base_members::late = py::stored_global<Late*>(late_1);  SNK_DROP(late_1); SNK_CHECK(85);
@@ -122,8 +121,7 @@ void snk_h_top()
     Text* tmp_4 = py::narrow_object<Text, Below<str>>(again_1);  SNK_KEEP(tmp_4); SNK_CHECK_GC(88);
     Text* tmp_5 = py::narrow_object<Text, Box<str>>(tmp_4->me());
             SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(88);
-    py::print(snk_u_1, get_1, tmp_5->item);
-            SNK_KEEP(get_1, snk_u_1); SNK_DROP(get_1, tmp_5); SNK_CHECK_GC(88);
+    py::print(snk_u_1, get_1, tmp_5->item);  SNK_DROP(get_1, tmp_5); SNK_CHECK_GC(88);
     // L89: t = Text("q")
     Text* text_2 = py::init_rooted(py::make<Text>(), "q");  SNK_KEEP(text_2); SNK_CHECK_GC(89);
     generic_base_members::t = py::stored_global<Text*>(text_2);  SNK_DROP(text_2); SNK_CHECK(89);
@@ -132,7 +130,6 @@ void snk_h_top()
     str get_2 = generic_base_members::t->get();  SNK_CHECK(91);
     py::print(get_2);  SNK_CHECK_GC(91);
     // L92: maybe = Below(2).when(True)
-    // L92: Below(2).when(True)
     Below<Int>* below_3 = py::init_rooted(py::make<Below<Int>>(), 2);
             SNK_KEEP(below_3); SNK_CHECK_GC(92);
     Box<Int>* self_result = below_3->when(true);  SNK_KEEP(self_result); SNK_DROP(below_3);
@@ -141,7 +138,7 @@ void snk_h_top()
         self_narrowed = none;  SNK_KEEP(self_narrowed);
     } else {
         self_narrowed = py::narrow_object<Below<Int>, Box<Int>>(self_result);
-                SNK_KEEP(self_narrowed, self_result); SNK_CHECK_GC(92);
+                SNK_KEEP(self_narrowed); SNK_CHECK_GC(92);
     }
             SNK_DROP(self_result);
     generic_base_members::maybe = py::stored_global<Below<Int>*>(self_narrowed);
@@ -149,7 +146,6 @@ void snk_h_top()
     if (generic_base_members::maybe != none) {
         // L94: print(maybe.get(), Below(2).when(False) is None)
         Int get_3 = generic_base_members::maybe->get();  SNK_KEEP(get_3); SNK_CHECK(94);
-        // L94: Below(2).when(False) is None)
         Below<Int>* below_4 = py::init_rooted(py::make<Below<Int>>(), 2);
                 SNK_KEEP(below_4); SNK_CHECK_GC(94);
         Box<Int>* self_result_2 = below_4->when(false);  SNK_KEEP(self_result_2); SNK_DROP(below_4);
@@ -158,11 +154,10 @@ void snk_h_top()
             self_narrowed_2 = none;  SNK_KEEP(self_narrowed_2);
         } else {
             self_narrowed_2 = py::narrow_object<Below<Int>, Box<Int>>(self_result_2);
-                    SNK_KEEP(self_narrowed_2, self_result_2); SNK_CHECK_GC(94);
+                    SNK_KEEP(self_narrowed_2); SNK_CHECK_GC(94);
         }
                 SNK_DROP(self_result_2);
-        py::print(get_3, self_narrowed_2 == none);
-                SNK_KEEP(get_3); SNK_DROP(self_narrowed_2); SNK_CHECK_GC(94);
+        py::print(get_3, self_narrowed_2 == none);  SNK_DROP(self_narrowed_2); SNK_CHECK_GC(94);
     }
     // L95: with Below(5) as w:
     //          print(w.get(), w.items)
@@ -170,7 +165,6 @@ void snk_h_top()
             SNK_KEEP(below_5); SNK_CHECK_GC(95);
     SNK_WITH(below_5, 95, Box<Int>* self_result_3) {
                 SNK_KEEP(self_result_3);
-        // L95: w:
         Below<Int>* tmp_6 = py::narrow_object<Below<Int>, Box<Int>>(self_result_3);
                 SNK_KEEP(tmp_6); SNK_CHECK_GC(95);
         generic_base_members::w = py::stored_global<Below<Int>*>(tmp_6);
@@ -185,7 +179,6 @@ void snk_h_top()
     Text* text_3 = py::init_rooted(py::make<Text>(), "in");  SNK_KEEP(text_3); SNK_CHECK_GC(98);
     SNK_WITH(text_3, 98, Box<str>* self_result_4) {
                 SNK_KEEP(self_result_4);
-        // L98: tw:
         Text* tmp_7 = py::narrow_object<Text, Box<str>>(self_result_4);
                 SNK_KEEP(tmp_7); SNK_CHECK_GC(98);
         generic_base_members::tw = py::stored_global<Text*>(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK(98);
@@ -212,7 +205,7 @@ void snk_h_top()
     IntBox* intbox_3 = py::init_rooted(intbox_obj_1.make(), 3);
             SNK_KEEP(intbox_3); SNK_CHECK_GC(109);
     py::print(swap_in_1, swap_in_2, generic_base_members::value_or<Int>(intbox_3, 4));
-            SNK_KEEP(swap_in_1); SNK_DROP(intbox_3); SNK_CHECK_GC(109);
+            SNK_DROP(intbox_3); SNK_CHECK_GC(109);
     // L110: boxes: list[Box[int]] = [IntBox(7)]
     IntBox* intbox_4 = py::init_rooted(py::make<IntBox>(), 7);
             SNK_KEEP(intbox_4); SNK_CHECK_GC(110);

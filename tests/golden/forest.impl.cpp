@@ -43,7 +43,7 @@ void Payload::init_(Int seed)
     }
     this->values = py::stored<list<Int>>(this, comp);  SNK_DROP(comp);
     // L20: self.label = f"p{seed}"
-    str value_1 = py::format("p", seed);  SNK_KEEP(value_1, seed); SNK_DROP(seed); SNK_CHECK_GC(20);
+    str value_1 = py::format("p", seed);  SNK_KEEP(value_1); SNK_DROP(seed); SNK_CHECK_GC(20);
     this->label = py::stored<str>(this, value_1);
 }
 
@@ -84,8 +84,8 @@ SNK_SMALL void Item::show()
     str tmp_3 = str(",").join(this->tags);  SNK_KEEP(tmp_3); SNK_GC();
     std::int64_t child_count_1 = py::host_call(tree::child_count, this);  SNK_CHECK_GC(34);
     str value_1 = py::format("  ", tmp_1, "/", tmp_2, " tags ", tmp_3, " children ", child_count_1);
-            SNK_KEEP(value_1, tmp_1, tmp_2, tmp_3); SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(34);
-    py::print(value_1);  SNK_KEEP(value_1); SNK_DROP(value_1); SNK_CHECK_GC(34);
+            SNK_KEEP(value_1); SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(34);
+    py::print(value_1);  SNK_DROP(value_1); SNK_CHECK_GC(34);
 }
 
 // L40: def __init__(self) -> None:
@@ -138,15 +138,14 @@ void on_linked_closure_0::operator()(tree::TreeNode* p, tree::TreeNode* c)
     // L69: log.weight += c.weight()
     double old_1 = log->weight;  SNK_ROOTS(p, c);
     double weight_1 = py::host_method_virtual(
-            [](const auto& o, auto... a) { return o->weight(a...); }, c);
-            SNK_KEEP(c); SNK_CHECK_GC(69);
+            [](const auto& o, auto... a) { return o->weight(a...); }, c);  SNK_CHECK_GC(69);
     log->weight = old_1 + weight_1;
     if (log->count % 60 == 0) {
         py::print("links", log->count, "weight", log->weight);  SNK_CHECK_GC(71);
         py::host_method_virtual([](const auto& o, auto... a) { return o->show(a...); }, p);
-                SNK_KEEP(p); SNK_CHECK_GC(72);
+                SNK_CHECK_GC(72);
         py::host_method_virtual([](const auto& o, auto... a) { return o->show(a...); }, c);
-                SNK_KEEP(c); SNK_CHECK_GC(73);
+                SNK_CHECK_GC(73);
     }
 }
 
@@ -212,17 +211,17 @@ tree::TreeNode* build(Int count)
             SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(94);
             // L95: it = Item(f"n{i}", i)
-            str value_1 = py::format("n", i_big_1);  SNK_KEEP(value_1, i_big_1); SNK_CHECK(95);
+            str value_1 = py::format("n", i_big_1);  SNK_KEEP(value_1); SNK_CHECK(95);
             Item* it = py::init_rooted(py::make<Item>(), value_1, i_big_1);
                     SNK_KEEP(it); SNK_DROP(value_1); SNK_CHECK(95);
             py::host_call_allocating(tree::link,
                     made.unchecked(py::mod64(i_big_1.value() * 7, py::len(made).value())), it);
-                    SNK_KEEP(it); SNK_CHECK(96);
+                    SNK_CHECK(96);
             made.append(it);  SNK_DROP(it);
         }
                 SNK_GC();
@@ -234,7 +233,7 @@ tree::TreeNode* build(Int count)
                         SNK_KEEP(it); SNK_CHECK(95);
                 py::host_call_allocating(tree::link,
                         made.unchecked(py::mod64(i * 7, py::len(made).value())), it);
-                        SNK_KEEP(it); SNK_CHECK(96);
+                        SNK_CHECK(96);
                 made.append(it);  SNK_DROP(it);
             }
         }
@@ -255,17 +254,14 @@ tree::TreeNode* pick(tree::TreeNode* root, Int seed)
     //           n = child(n, s % child_count(n))
     //           s = s // 2
     while (true) {  SNK_GC();
-        std::int64_t child_count_1 = py::host_call(tree::child_count, n);
-                SNK_KEEP(n); SNK_CHECK(106);
+        std::int64_t child_count_1 = py::host_call(tree::child_count, n);  SNK_CHECK(106);
         if (!(child_count_1 > 0 && s % 5 != 0))
             break;  SNK_POLL(106);
         // L107: n = child(n, s % child_count(n))
-        std::int64_t child_count_2 = py::host_call(tree::child_count, n);
-                SNK_KEEP(n); SNK_CHECK(107);
+        std::int64_t child_count_2 = py::host_call(tree::child_count, n);  SNK_CHECK(107);
         Int mod_1{};
         SNK_REQUIRE(py::mod(s, child_count_2, mod_1), 107);  SNK_KEEP(mod_1);
-        n = py::host_call(tree::child, n, py::host_int(mod_1));
-                SNK_KEEP(n, mod_1, n); SNK_CHECK(107);
+        n = py::host_call(tree::child, n, py::host_int(mod_1));  SNK_KEEP(n); SNK_CHECK(107);
         s = py::floordiv(s, Int(2));  SNK_KEEP(s);
     }
     return n;
@@ -291,12 +287,11 @@ void step(tree::TreeNode* root, Int i)
                     SNK_KEEP(b); SNK_CHECK(117);
             // L118: if has_parent(a) and not is_within(b, a):
             //           link(b, a)
-            bool has_parent_1 = py::host_call(tree::has_parent, a);  SNK_KEEP(a); SNK_CHECK(118);
+            bool has_parent_1 = py::host_call(tree::has_parent, a);  SNK_CHECK(118);
             if (has_parent_1) {
-                bool is_within_1 = py::host_call(tree::is_within, b, a);
-                        SNK_KEEP(b, a); SNK_CHECK(118);
+                bool is_within_1 = py::host_call(tree::is_within, b, a);  SNK_CHECK(118);
                 if (!is_within_1) {
-                    py::host_call_allocating(tree::link, b, a);  SNK_KEEP(a, b); SNK_CHECK(119);
+                    py::host_call_allocating(tree::link, b, a);  SNK_CHECK(119);
                 }
             }
                     SNK_DROP(a, b);
@@ -307,13 +302,12 @@ void step(tree::TreeNode* root, Int i)
                 SNK_KEEP(victim); SNK_CHECK_GC(122);
         // L123: if has_parent(victim) and child_count(victim) < 6:
         //           unlink(victim)
-        bool has_parent_2 = py::host_call(tree::has_parent, victim);
-                SNK_KEEP(victim); SNK_CHECK_GC(123);
+        bool has_parent_2 = py::host_call(tree::has_parent, victim);  SNK_CHECK_GC(123);
         if (has_parent_2) {
             std::int64_t child_count_1 = py::host_call(tree::child_count, victim);
-                    SNK_KEEP(victim); SNK_CHECK_GC(123);
+                    SNK_CHECK_GC(123);
             if (child_count_1 < 6) {
-                py::host_call(tree::unlink, victim);  SNK_KEEP(victim); SNK_CHECK_GC(124);
+                py::host_call(tree::unlink, victim);  SNK_CHECK_GC(124);
             }
         }
                 SNK_DROP(victim);
@@ -323,7 +317,7 @@ void step(tree::TreeNode* root, Int i)
         const std::int64_t k_end_2 = py::range_block_end(k, 2 + (i % 3).value(), 1);
         for (; k < k_end_2; k++) {  SNK_GC();
             // L128: fresh.append(Item(f"s{i}.{k}", i * 3 + k))
-            str value_1 = py::format("s", i, ".", k);  SNK_KEEP(value_1, i); SNK_CHECK(128);
+            str value_1 = py::format("s", i, ".", k);  SNK_KEEP(value_1); SNK_CHECK(128);
             Item* item_1 = py::init_rooted(py::make<Item>(), value_1,
                     py::own::add<1>(i * 3, py::small(k)));  SNK_DROP(value_1); SNK_CHECK(128);
             fresh.append(item_1);
@@ -333,11 +327,11 @@ void step(tree::TreeNode* root, Int i)
     tree::TreeNode* pick_1 = forest::pick(root, py::own::add<1>(i * 3, Int(1)));
             SNK_KEEP(pick_1); SNK_DROP(root); SNK_CHECK_GC(129);
     py::host_call_allocating(tree::adopt_all, pick_1, fresh);
-            SNK_KEEP(fresh, pick_1); SNK_DROP(fresh, pick_1); SNK_CHECK_GC(129);
+            SNK_DROP(fresh, pick_1); SNK_CHECK_GC(129);
     list<str> junk;  SNK_KEEP(junk);
     for (std::int64_t k = 0; k < 120; k++) {  SNK_GC();
         // L133: junk.append(f"g{i}-{k}")
-        str value_2 = py::format("g", i, "-", k);  SNK_KEEP(i); SNK_CHECK(133);
+        str value_2 = py::format("g", i, "-", k);  SNK_CHECK(133);
         junk.append(value_2);
     }
             SNK_DROP(junk);
@@ -370,45 +364,43 @@ void report(tree::TreeNode* root)
         //           m = parent(m)
         //           d += 1
         while (true) {  SNK_GC();
-            bool has_parent_1 = py::host_call(tree::has_parent, m);  SNK_KEEP(m); SNK_CHECK(148);
+            bool has_parent_1 = py::host_call(tree::has_parent, m);  SNK_CHECK(148);
             if (!has_parent_1)
                 break;  SNK_POLL(148);
-            m = py::host_call(tree::parent, m);  SNK_KEEP(m, m); SNK_CHECK(149);
+            m = py::host_call(tree::parent, m);  SNK_KEEP(m); SNK_CHECK(149);
             d = py::own::add<1>(d, Int(1));  SNK_KEEP(d);
         }
         depth_sum += d;  SNK_KEEP(depth_sum);
         // L152: linked += times_linked(n)
         Int times_linked_1 = py::host_call(tree::times_linked, n);
-                SNK_KEEP(times_linked_1, n); SNK_CHECK(152);
+                SNK_KEEP(times_linked_1); SNK_CHECK(152);
         linked += times_linked_1;  SNK_KEEP(linked);
         // L153: total += n.weight()
         double weight_1 = py::host_method_virtual(
-                [](const auto& o, auto... a) { return o->weight(a...); }, n);
-                SNK_KEEP(n); SNK_CHECK(153);
+                [](const auto& o, auto... a) { return o->weight(a...); }, n);  SNK_CHECK(153);
         total += weight_1;
         // L154: if child_count(n) > 0 and shown < 6:
         //           shown += 1
         //           n.show()
         //           child(n, 0).show()
-        std::int64_t child_count_1 = py::host_call(tree::child_count, n);
-                SNK_KEEP(n); SNK_CHECK(154);
+        std::int64_t child_count_1 = py::host_call(tree::child_count, n);  SNK_CHECK(154);
         if (child_count_1 > 0 && shown < 6) {
             shown += 1;
             py::host_method_virtual([](const auto& o, auto... a) { return o->show(a...); }, n);
-                    SNK_KEEP(n); SNK_CHECK(156);
+                    SNK_CHECK(156);
             // L157: child(n, 0).show()
             tree::TreeNode* child_1 = py::host_call(tree::child, n, 0);
-                    SNK_KEEP(child_1, n); SNK_CHECK(157);
+                    SNK_KEEP(child_1); SNK_CHECK(157);
             py::host_method_virtual([](const auto& o, auto... a) { return o->show(a...); },
-                    child_1);  SNK_KEEP(child_1); SNK_DROP(child_1); SNK_CHECK(157);
+                    child_1);  SNK_DROP(child_1); SNK_CHECK(157);
         }
                 SNK_DROP(m);
     }
             SNK_DROP(all_nodes, root);
     // L158: print(f"weight {total}, depth {depth_sum}, links {linked}")
     str value_1 = py::format("weight ", total, ", depth ", depth_sum, ", links ", linked);
-            SNK_KEEP(value_1, depth_sum, linked); SNK_CHECK_GC(158);
-    py::print(value_1);  SNK_KEEP(value_1); SNK_DROP(value_1); SNK_GC();
+            SNK_KEEP(value_1); SNK_CHECK_GC(158);
+    py::print(value_1);  SNK_DROP(value_1); SNK_GC();
 }
 
 // L161: def downcasts(root: TreeNode) -> None:
@@ -421,7 +413,7 @@ void downcasts(tree::TreeNode* root)
     Marker* m = py::init(py::make<Marker>());
             SNK_ROOTS(root, m, (Int) names, (list<tree::TreeNode*>) nodes_1, (tree::TreeNode*) n,
                     (tree::TreeNode*) parent_1, (str) snk_u);
-    py::host_call_allocating(tree::link, root, m);  SNK_KEEP(m, root); SNK_CHECK_GC(165);
+    py::host_call_allocating(tree::link, root, m);  SNK_CHECK_GC(165);
     std::int64_t items = 0;
     Int names = 0;  SNK_KEEP(names);
     // L168: for n in nodes(root):
@@ -442,13 +434,13 @@ void downcasts(tree::TreeNode* root)
             str snk_u = py::type_attr_name(py::type_of(parent_1));
                     SNK_KEEP(snk_u); SNK_DROP(parent_1);
             py::print("marker under", snk_u, "weight", static_cast<Marker*>(n)->weight());
-                    SNK_KEEP(snk_u); SNK_DROP(snk_u); SNK_CHECK(173);
+                    SNK_DROP(snk_u); SNK_CHECK(173);
         }
     }
             SNK_DROP(nodes_1);
     py::print("items", items, "name length", names, py::type_attr_name(py::type_of(root)),
-            py::is<Item>(root), false);  SNK_KEEP(names); SNK_DROP(root); SNK_CHECK_GC(174);
-    py::host_call(tree::unlink, m);  SNK_KEEP(m); SNK_DROP(m); SNK_CHECK_GC(175);
+            py::is<Item>(root), false);  SNK_DROP(root); SNK_CHECK_GC(174);
+    py::host_call(tree::unlink, m);  SNK_DROP(m); SNK_CHECK_GC(175);
 }
 
 // L178: def boundary() -> None:
@@ -493,16 +485,16 @@ void boundary()
                         SNK_KEEP(kind_name_2); SNK_CHECK(188);
                 str value_1 = str("é") * s;  SNK_KEEP(value_1); SNK_CHECK(188);
                 py::host_call_allocating(tree::measure, list<str>{kind_name_2, value_1}, sizes);
-                        SNK_KEEP(sizes); SNK_DROP(kind_name_2, value_1); SNK_CHECK(188);
+                        SNK_DROP(kind_name_2, value_1); SNK_CHECK(188);
             }
         }
     }
-    py::print("sizes", sizes);  SNK_KEEP(sizes); SNK_CHECK_GC(189);
+    py::print("sizes", sizes);  SNK_CHECK_GC(189);
     list<Int> xs{5, 6, 7};  SNK_KEEP(xs);
     // L191: print("took", take_last(xs), take_last(xs), xs)
-    std::int64_t take_last_1 = py::host_call(tree::take_last, xs);  SNK_KEEP(xs); SNK_CHECK_GC(191);
-    std::int64_t take_last_2 = py::host_call(tree::take_last, xs);  SNK_KEEP(xs); SNK_CHECK_GC(191);
-    py::print("took", take_last_1, take_last_2, xs);  SNK_KEEP(xs); SNK_DROP(xs); SNK_CHECK_GC(191);
+    std::int64_t take_last_1 = py::host_call(tree::take_last, xs);  SNK_CHECK_GC(191);
+    std::int64_t take_last_2 = py::host_call(tree::take_last, xs);  SNK_CHECK_GC(191);
+    py::print("took", take_last_1, take_last_2, xs);  SNK_DROP(xs); SNK_CHECK_GC(191);
 }
 
 // L194: def shrinking() -> int:
@@ -526,7 +518,7 @@ Int shrinking()
             SNK_ROOTS(xs, total, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(199);
@@ -534,7 +526,7 @@ Int shrinking()
             Int item_1{};
             SNK_REQUIRE(xs.item(i_big_1, item_1), 200);
             total = py::own::add<1>(total, item_1);  SNK_KEEP(total);
-            py::host_call(tree::take_last, xs);  SNK_KEEP(xs); SNK_CHECK(201);
+            py::host_call(tree::take_last, xs);  SNK_CHECK(201);
         }
                 SNK_GC();
     } else {
@@ -545,7 +537,7 @@ Int shrinking()
                 Int item_2{};
                 SNK_REQUIRE(xs.item(i, item_2), 200);
                 total = py::own::add<1>(total, item_2);  SNK_KEEP(total);
-                py::host_call(tree::take_last, xs);  SNK_KEEP(xs); SNK_CHECK(201);
+                py::host_call(tree::take_last, xs);  SNK_CHECK(201);
             }
         }
     }

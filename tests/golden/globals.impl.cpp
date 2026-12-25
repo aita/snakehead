@@ -50,8 +50,7 @@ void main()
             SNK_KEEP(elt); SNK_DROP(ticker_1); SNK_CHECK(21);
     Int snk_u = ::snk::score::TICKS;  SNK_KEEP(snk_u);
     Int counter_1 = ::snk::score::counter();  SNK_CHECK(21);
-    py::print(comp, snk_u, counter_1, ::snk::score::TICKS);
-            SNK_KEEP(comp, snk_u); SNK_DROP(comp); SNK_CHECK_GC(21);
+    py::print(comp, snk_u, counter_1, ::snk::score::TICKS);  SNK_DROP(comp); SNK_CHECK_GC(21);
     globals::double_();
     globals::double_();
     py::print(globals::LOCAL);  SNK_CHECK_GC(24);

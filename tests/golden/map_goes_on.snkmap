@@ -63,52 +63,52 @@ f 292 311 100 run
 365 38 print(x)
 370 39 print(next(it))
 373 40 print(list(map(f, [1, 2, 3])))
-386 51 m = map(f, g())
-391 52 print(next(m))
-393 53 try:
-394 54 next(m)
-l 394 395
-396 56 print("v")
-l 396 397
-399 57 print(next(m, 77))
-402 73 try:
-405 74 for y in map(inv, held()):
-414 75 print(y)
-l 411 417
-l 418 419
-l 403 420
-421 77 print("caught")
-l 421 422
-423 78 try:
-425 79 print(list(map(inv, held())))
-l 434 437
-l 438 439
-l 424 441
-442 81 print("caught")
-l 442 443
-444 82 try:
-446 83 print(sum(map(inv, map(int, held())), 0.0))
-l 458 467
-l 468 469
-l 445 474
-475 85 print("caught")
-l 475 476
-477 86 try:
-478 87 for i, y in enumerate(map(inv, held())):
-497 88 print(y)
-l 488 500
+385 51 m = map(f, g())
+390 52 print(next(m))
+392 53 try:
+393 54 next(m)
+l 393 394
+395 56 print("v")
+l 395 396
+398 57 print(next(m, 77))
+401 73 try:
+404 74 for y in map(inv, held()):
+413 75 print(y)
+l 410 416
+l 417 418
+l 402 419
+420 77 print("caught")
+l 420 421
+422 78 try:
+424 79 print(list(map(inv, held())))
+l 432 435
+l 436 437
+l 423 439
+440 81 print("caught")
+l 440 441
+442 82 try:
+444 83 print(sum(map(inv, map(int, held())), 0.0))
+l 455 464
+l 465 466
+l 443 471
+472 85 print("caught")
+l 472 473
+474 86 try:
+475 87 for i, y in enumerate(map(inv, held())):
+494 88 print(y)
+l 485 497
+l 498 499
+l 475 500
+501 90 print("caught")
 l 501 502
-l 478 503
-504 90 print("caught")
-l 504 505
-507 91 n = map(inv, held())
-512 92 try:
-515 93 for y in n:
-519 94 print(y)
-l 513 523
-524 96 print("caught")
-l 524 525
-527 97 print(next(n))
-530 108 run()
-f 320 531 1 <module>
-535 32 print(drain(map(f, [1, 2, 3, 4, 5])))
+504 91 n = map(inv, held())
+509 92 try:
+512 93 for y in n:
+516 94 print(y)
+l 510 520
+521 96 print("caught")
+l 521 522
+524 97 print(next(n))
+527 108 run()
+f 320 528 1 <module>
+532 32 print(drain(map(f, [1, 2, 3, 4, 5])))

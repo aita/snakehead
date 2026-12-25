@@ -160,7 +160,7 @@ Int garbage(Int turns)
             SNK_ROOTS(kept, n, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(37);
@@ -213,7 +213,7 @@ void main()
     }
     // L49: print(garbage(20_000))
     Int garbage_1 = threads_children::garbage(20000);  SNK_KEEP(garbage_1); SNK_CHECK_GC(49);
-    py::print(garbage_1);  SNK_KEEP(garbage_1); SNK_CHECK_GC(49);
+    py::print(garbage_1);  SNK_CHECK_GC(49);
     for (Runs* t_item_2 : threads) {  SNK_KEEP(t_item_2); SNK_GC();
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(50);
         t->join(Optional<double>{py::nothing});  SNK_CHECK(51);
@@ -225,7 +225,7 @@ void main()
     for (Runs* t_2 : threads.each_asked(threads_own_1)) {  SNK_KEEP(t_2); SNK_GC_POLL(52);
         comp_2.append(py::load(t_2->right), py::Asked{comp_own_1});
     }
-    py::print(comp_2);  SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(52);
+    py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(52);
     // L53: child = Popen(["sh", "-c", "sleep 0.2; exit 5"])
     std::variant<::snk::subprocess::_snk_class_Popen_bytes*,
             ::snk::subprocess::_snk_class_Popen_str*> _snk_new_Popen_1 =
@@ -278,7 +278,7 @@ void main()
         comp_4.append(py::load(w_2->code), py::Asked{comp_own_1_2});
     }
     py::print(comp_4, threads_children::union_text_(py::load(child->returncode)));
-            SNK_KEEP(comp_4); SNK_DROP(comp_4); SNK_CHECK_GC(60);
+            SNK_DROP(comp_4); SNK_CHECK_GC(60);
 }
 
 // threads_children.py's top, which the initialisation runs.

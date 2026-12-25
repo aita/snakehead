@@ -30,7 +30,6 @@ bytes noise(::snk::random::Random* rng, Int size, Int kinds)
 
     // L35: return bytes([rng.randrange(kinds) for _ in range(size)])
     list<Int> comp;
-    // L35: [rng.randrange(kinds) for _ in range(size)])
     Int ZuZu35_17_from_1 = Int(0);
     Int ZuZu35_17_to_1 = size;
     std::int64_t ZuZu35_17_a_1 = 0;
@@ -43,11 +42,10 @@ bytes noise(::snk::random::Random* rng, Int size, Int kinds)
     if (ZuZu35_17_cut_1) {
         py::RangeLoop<true> ZuZu35_17_range_1 =
                 py::RangeLoop<true>(ZuZu35_17_from_1, ZuZu35_17_to_1, 1);
-                SNK_KEEP(ZuZu35_17_range_1, ZuZu35_17_from_1, ZuZu35_17_to_1); SNK_GC();
+                SNK_KEEP(ZuZu35_17_range_1); SNK_GC();
         Int ZuZu35_17_big_1;  SNK_KEEP(ZuZu35_17_big_1);
         for (; ZuZu35_17_range_1.next(ZuZu35_17_big_1); ) {
                     SNK_KEEP(ZuZu35_17_big_1); SNK_KEEP_MOVED(ZuZu35_17_range_1); SNK_GC_POLL(35);
-            // L35: [rng.randrange(kinds) for _ in range(size)])
             Int randrange_1 = rng->randrange(kinds, Optional<Int>{py::nothing}, 1);  SNK_CHECK(35);
             comp.append(randrange_1);
         }
@@ -57,7 +55,6 @@ bytes noise(::snk::random::Random* rng, Int size, Int kinds)
                     SNK_GC_POLL(35);
             const std::int64_t ZuZu35_17_end_1 = py::range_block_end(ZuZu35_17, ZuZu35_17_b_1, 1);
             for (; ZuZu35_17 < ZuZu35_17_end_1; ZuZu35_17++) {  SNK_GC();
-                // L35: [rng.randrange(kinds) for _ in range(size)])
                 Int randrange_2 = rng->randrange(kinds, Optional<Int>{py::nothing}, 1);
                         SNK_CHECK(35);
                 comp.append(randrange_2);
@@ -65,7 +62,7 @@ bytes noise(::snk::random::Random* rng, Int size, Int kinds)
         }
     }
             SNK_DROP(kinds, rng);
-    bytes tmp_1 = bytes::of_ints(comp);  SNK_KEEP(tmp_1, comp); SNK_DROP(comp); SNK_CHECK_GC(35);
+    bytes tmp_1 = bytes::of_ints(comp);  SNK_KEEP(tmp_1); SNK_DROP(comp); SNK_CHECK_GC(35);
     return tmp_1;
 }
 
@@ -137,7 +134,7 @@ void round_trips()
         }
     }
             SNK_DROP(rng);
-    py::print("round trips", good);  SNK_KEEP(good); SNK_CHECK_GC(51);
+    py::print("round trips", good);  SNK_CHECK_GC(51);
 }
 
 // L54: def pieces() -> None:
@@ -172,8 +169,7 @@ void pieces()
                 step = rng->randrange(1, Optional<Int>{py::some, 1500}, 1);
                         SNK_KEEP(step); SNK_CHECK(63);
                 // L64: packed += c.compress(data[at:at + step])
-                bytes compress_1 = c->compress(data.slice(at, at + step));
-                        SNK_KEEP(at); SNK_CHECK(64);
+                bytes compress_1 = c->compress(data.slice(at, at + step));  SNK_CHECK(64);
                 packed += compress_1;  SNK_KEEP(packed);
                 // L65: if rng.random() < 0.2:
                 //          packed += c.flush(rng.choice([zlib.Z_SYNC_FLUSH, zlib.Z_FULL_FLUSH,
@@ -203,7 +199,7 @@ void pieces()
                 step = rng->randrange(1, Optional<Int>{py::some, 400}, 1);
                         SNK_KEEP(step); SNK_CHECK(74);
                 bytes part = d->decompress(d->unconsumed_tail + packed.slice(at, at + step), limit);
-                        SNK_KEEP(at); SNK_CHECK(75);
+                        SNK_CHECK(75);
                 at += step;  SNK_KEEP(at);
                 good = py::own::add<1>(good, Int(py::len(part) <= limit));  SNK_KEEP(good);
                 out_ += part;  SNK_KEEP(out_);
@@ -256,6 +252,7 @@ void damaged()
     ::snk::random::Random* rng = py::init_rooted(py::make<::snk::random::Random>(),
             Optional<Int>{py::some, 9});  SNK_KEEP(rng); SNK_CHECK_GC(93);
     Int _;  SNK_KEEP(_);
+    // L94: for stream, wbits in [(STREAM, 15), (RAW, -15), (GZIP, 31), (GZIP, 47)]:
     {
         auto&& held = list<std::pair<bytes, Int>>{std::pair<bytes, Int>{std_zlib::STREAM, 15},
                 std::pair<bytes, Int>{std_zlib::RAW, -15},
@@ -267,8 +264,7 @@ void damaged()
             str outcome_1 = std_zlib::outcome(stream, wbits);  SNK_KEEP(outcome_1); SNK_CHECK(95);
             str outcome_2 = std_zlib::outcome(stream + py::bytes_literal<"more">(), wbits);
                     SNK_CHECK(95);
-            py::print(outcome_1, outcome_2);
-                    SNK_KEEP(outcome_1); SNK_DROP(outcome_1); SNK_CHECK(95);
+            py::print(outcome_1, outcome_2);  SNK_DROP(outcome_1); SNK_CHECK(95);
             for (std::int64_t _i_1 = 0; _i_1 < 25; ) {  SNK_GC_POLL(96);
                 const std::int64_t _i_1_end_1 = py::range_block_end(_i_1, 25, 1);
                 for (; _i_1 < _i_1_end_1; _i_1++) {  SNK_GC();
@@ -279,7 +275,7 @@ void damaged()
                             SNK_CHECK(98);
                     Int _to_1 = randrange_1;
                     py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                            SNK_KEEP(_range_1, _from_1);
+                            SNK_KEEP(_range_1);
                     for (; _range_1.next(_); ) {
                                 SNK_KEEP(_); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(98);
                         // L99: bad[rng.randrange(len(bad))] ^= 1 << rng.randrange(8)
@@ -296,7 +292,7 @@ void damaged()
                     }
                     // L100: print(outcome(bytes(bad), wbits))
                     str outcome_3 = std_zlib::outcome(bytes::of_view(bad), wbits);
-                            SNK_KEEP(bad); SNK_DROP(bad); SNK_CHECK(100);
+                            SNK_DROP(bad); SNK_CHECK(100);
                     py::print(outcome_3);  SNK_CHECK(100);
                 }
             }
@@ -306,8 +302,7 @@ void damaged()
                 for (Int cut : held_3) {  SNK_KEEP(cut); SNK_GC_POLL(101);
                     // L102: print(cut < len(stream), outcome(stream[:cut], wbits))
                     bool snk_u = cut < py::len(stream);
-                    str outcome_4 = std_zlib::outcome(stream.slice(0, cut), wbits);
-                            SNK_KEEP(cut); SNK_CHECK(102);
+                    str outcome_4 = std_zlib::outcome(stream.slice(0, cut), wbits);  SNK_CHECK(102);
                     py::print(snk_u, outcome_4);  SNK_CHECK(102);
                 }
             }
@@ -366,7 +361,7 @@ void objects()
     bytes snk_u_2 = d->unused_data;  SNK_KEEP(snk_u_2);
     bytes flush_2 = d->flush(16384);  SNK_CHECK(115);
     py::print(decompress_1, snk_u_2, flush_2, d->unused_data);
-            SNK_KEEP(decompress_1, snk_u_2); SNK_DROP(decompress_1, snk_u_2); SNK_GC();
+            SNK_DROP(decompress_1, snk_u_2); SNK_GC();
     d = ::snk::zlib::decompressobj(15, py::bytes_literal<"">());  SNK_KEEP(d); SNK_CHECK_GC(116);
     // L117: print(d.decompress(STREAM[:-6]) == TEXT[:0], d.eof, d.flush(10)[:9], d.eof)
     bytes decompress_2 = d->decompress(std_zlib::STREAM.slice(0, -6), 0);
@@ -375,8 +370,7 @@ void objects()
     bool snk_u_4 = d->eof;
     bytes flush_3 = d->flush(10);  SNK_KEEP(flush_3); SNK_CHECK(117);
     bytes snk_u_5 = flush_3.slice(0, 9);  SNK_KEEP(snk_u_5); SNK_DROP(flush_3); SNK_GC();
-    py::print(snk_u_3, snk_u_4, snk_u_5, d->eof);
-            SNK_KEEP(snk_u_5); SNK_DROP(d, snk_u_5); SNK_GC();
+    py::print(snk_u_3, snk_u_4, snk_u_5, d->eof);  SNK_DROP(d, snk_u_5); SNK_GC();
 
     ::snk::zlib::Compress_* c = ::snk::zlib::compressobj(-1, 8, 15, 8, 0, py::bytes_literal<"">());
             SNK_KEEP(c); SNK_CHECK_GC(119);
@@ -419,7 +413,7 @@ void objects()
                 // L134: print(type(err).__name__, err)
                 str snk_u_8 = py::type_attr_name(py::type_of(err));  SNK_KEEP(snk_u_8);
                 str tmp_3 = py::exception_str(err);  SNK_CHECK(134);
-                py::print(snk_u_8, tmp_3);  SNK_KEEP(snk_u_8); SNK_DROP(snk_u_8); SNK_CHECK(134);
+                py::print(snk_u_8, tmp_3);  SNK_DROP(snk_u_8); SNK_CHECK(134);
             } SNK_END_TRY
         }
     }
@@ -468,7 +462,7 @@ void objects()
                         } else {
                             value_1 = "raw";  SNK_KEEP(value_1);
                         }
-                        py::print(value_1);  SNK_KEEP(value_1); SNK_DROP(value_1); SNK_CHECK(145);
+                        py::print(value_1);  SNK_DROP(value_1); SNK_CHECK(145);
                     } SNK_END_TRY
                 }
             }
@@ -590,7 +584,7 @@ void errors()
                 // L196: print(turn, type(err).__name__, err)
                 str snk_u = py::type_attr_name(py::type_of(err));  SNK_KEEP(snk_u);
                 str tmp_1 = py::exception_str(err);  SNK_CHECK(196);
-                py::print(turn, snk_u, tmp_1);  SNK_KEEP(snk_u); SNK_DROP(snk_u); SNK_CHECK(196);
+                py::print(turn, snk_u, tmp_1);  SNK_DROP(snk_u); SNK_CHECK(196);
             } SNK_END_TRY
         }
     }
@@ -623,11 +617,11 @@ void checksums()
             //         zlib.adler32(data))
             Int crc32_1 = ::snk::zlib::crc32(
                     data.slice(half, py::int_constant<std::int64_t{9223372036854775807}>()),
-                    ::snk::zlib::crc32(data.slice(0, half), 0));  SNK_KEEP(crc32_1, half);
+                    ::snk::zlib::crc32(data.slice(0, half), 0));  SNK_KEEP(crc32_1);
             Int crc32_2 = ::snk::zlib::crc32(data, 0);  SNK_KEEP(crc32_2);
             Int adler32_1 = ::snk::zlib::adler32(
                     data.slice(half, py::int_constant<std::int64_t{9223372036854775807}>()),
-                    ::snk::zlib::adler32(data.slice(0, half), 1));  SNK_KEEP(adler32_1, half);
+                    ::snk::zlib::adler32(data.slice(0, half), 1));  SNK_KEEP(adler32_1);
             Int adler32_2 = ::snk::zlib::adler32(data, 1);  SNK_KEEP(adler32_2); SNK_DROP(data);
             py::print(crc32_1 == crc32_2, adler32_1 == adler32_2);
         }
@@ -641,7 +635,7 @@ void checksums()
             3, {5u, 0u, 1024u}}; return py::bigint::constant_int(k); }()));
             SNK_KEEP(snk_u_5); SNK_GC();
     Int snk_u_6 = ::snk::zlib::adler32(py::bytes_literal<"ab">(), -1);  SNK_KEEP(snk_u_6); SNK_GC();
-    py::print(snk_u_4, snk_u_5, snk_u_6);  SNK_KEEP(snk_u_4, snk_u_5, snk_u_6); SNK_CHECK_GC(207);
+    py::print(snk_u_4, snk_u_5, snk_u_6);  SNK_CHECK_GC(207);
 }
 
 // L210: def many() -> None:
@@ -688,7 +682,7 @@ void snk_h_top()
 
         comp.append(py::small(elt));
     }
-    bytes tmp_2 = bytes::of_ints(comp);  SNK_KEEP(tmp_2, comp); SNK_DROP(comp); SNK_CHECK_GC(7);
+    bytes tmp_2 = bytes::of_ints(comp);  SNK_KEEP(tmp_2); SNK_DROP(comp); SNK_CHECK_GC(7);
     std_zlib::TEXT_ = py::stored_global<bytes>(tmp_1 + tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_GC();
     // L8: STREAM = bytes.fromhex(
     //         "789c0bce4bcc4ecd484d4c5148cecf2dc8cc492d56485428a92c484d51282e4d2a4e2d51c84f5308a82cc9c8cf5328c95770"

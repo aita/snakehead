@@ -211,7 +211,7 @@ str a(std::variant<Int, str> x, Int n)
         if (x.index() == 1) {
             value_1 = "?";  SNK_KEEP(value_1);
         } else {
-            str tmp_1 = py::to_str(*std::get_if<0>(&x) + 1);  SNK_KEEP(tmp_1, x); SNK_CHECK_GC(17);
+            str tmp_1 = py::to_str(*std::get_if<0>(&x) + 1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
             value_1 = tmp_1;  SNK_KEEP(value_1); SNK_DROP(tmp_1);
         }
         return value_1;
@@ -236,7 +236,7 @@ Int b(Optional<Int> x, Int n)
             SNK_WITH(held, 23, void) {
                 // L24: x += boom(n)
                 Int boom_1 = with_reraising_manager::boom(n);  SNK_KEEP(boom_1); SNK_CHECK(24);
-                x = Optional<Int>{py::some, *x + boom_1};  SNK_KEEP(x, x); SNK_GC();
+                x = Optional<Int>{py::some, *x + boom_1};  SNK_KEEP(x); SNK_GC();
                 if (n == 0) {
                     x = Optional<Int>{py::some, 100};  SNK_KEEP(x);
                 }
@@ -330,12 +330,11 @@ void snk_h_top()
     Int b_3 = with_reraising_manager::b(Optional<Int>{py::some, 5}, 2);
             SNK_KEEP(b_3); SNK_CHECK(56);
     Int b_4 = with_reraising_manager::b(Optional<Int>{py::nothing}, 0);  SNK_CHECK(56);
-    py::print(a_1, a_2, a_3, b_1, b_2, b_3, b_4);
-            SNK_KEEP(a_1, a_2, a_3, b_1, b_2, b_3); SNK_DROP(a_1, a_2, a_3); SNK_CHECK_GC(56);
+    py::print(a_1, a_2, a_3, b_1, b_2, b_3, b_4);  SNK_DROP(a_1, a_2, a_3); SNK_CHECK_GC(56);
     // L57: print(c(1), d(1))
     Int c_1 = with_reraising_manager::c(1);  SNK_KEEP(c_1); SNK_CHECK(57);
     Int d_1 = with_reraising_manager::d(1);  SNK_CHECK(57);
-    py::print(c_1, d_1);  SNK_KEEP(c_1); SNK_CHECK_GC(57);
+    py::print(c_1, d_1);  SNK_CHECK_GC(57);
     {
         auto&& held = list<fn<Int(Int)>>{with_reraising_manager::c, with_reraising_manager::d};
                 SNK_KEEP(held);
@@ -350,7 +349,7 @@ void snk_h_top()
                 // L62: print(repr(e), repr(e.__cause__))
                 str tmp_1 = py::exception_repr(e);  SNK_KEEP(tmp_1); SNK_CHECK(62);
                 str tmp_2 = py::exception_repr_or_none(py::exception_cause(e));  SNK_CHECK(62);
-                py::print(tmp_1, tmp_2);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK(62);
+                py::print(tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK(62);
             } SNK_END_TRY
         }
     }

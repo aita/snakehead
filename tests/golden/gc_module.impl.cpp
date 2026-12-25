@@ -49,7 +49,7 @@ Int churn(Int rounds)
                     (Node*) node);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(19);
@@ -143,7 +143,7 @@ void main()
     list<Node*> keep = comp;  SNK_KEEP(keep); SNK_DROP(comp);
     // L55: print(held(50000), gc.isenabled())
     Int held_1 = gc_module::held(50000);  SNK_KEEP(held_1); SNK_CHECK(55);
-    py::print(held_1, ::snk::gc::isenabled());  SNK_KEEP(held_1); SNK_CHECK_GC(55);
+    py::print(held_1, ::snk::gc::isenabled());  SNK_CHECK_GC(55);
     ::snk::gc::disable();
     ::snk::gc::disable();
     py::print(::snk::gc::isenabled());  SNK_GC();
@@ -154,11 +154,10 @@ void main()
     bool snk_u_2 = ::snk::gc::isenabled();
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     for (Node* node : keep) {  SNK_KEEP(node); SNK_POLL(62);
-        sum_of_comp += node->n;
-                SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp); SNK_KEEP(sum_of_comp);
+        sum_of_comp += node->n;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
     }
             SNK_DROP(keep);
-    py::print(snk_u_2, sum_of_comp);  SNK_KEEP(sum_of_comp); SNK_CHECK_GC(62);
+    py::print(snk_u_2, sum_of_comp);  SNK_CHECK_GC(62);
     ::snk::gc::enable();
     // L64: print(isenabled(), churn(50000))
     bool snk_u_3 = ::snk::gc::isenabled();

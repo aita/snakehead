@@ -47,12 +47,12 @@ list<str> job(Int n)
             SNK_ROOTS(comp, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(14);
             // L14: [f"r{i}" for i in range(n)]
-            str value_1 = py::format("r", i_big_1);  SNK_KEEP(i_big_1); SNK_CHECK(14);
+            str value_1 = py::format("r", i_big_1);  SNK_CHECK(14);
             comp.append(value_1, py::Asked{comp_own_1});
         }
                 SNK_GC();
@@ -84,7 +84,7 @@ Int fails(Int n)
 
     if (static_cast<std::int64_t>(n.low_bits() & 1ULL) == 0) {
         // L23: raise ValueError(f"no {n}")
-        str value_1 = py::format("no ", n);  SNK_KEEP(value_1, n); SNK_CHECK_GC(23);
+        str value_1 = py::format("no ", n);  SNK_KEEP(value_1); SNK_CHECK_GC(23);
         SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 23);
     }
     // L24: return [1, 2][n + 5]
@@ -160,7 +160,7 @@ void submits(py::Executor* pool, Int k, ::snk::threading::Lock* lock, list<Int> 
         // L54: [pool.submit(job, k + i) for i in range(20)]
         py::Future<list<str>>* tmp_1 = py::submit_job(pool,
                 +[](Int a0) -> list<str> { return threads_futures::job(a0); }, k + py::small(i));
-                SNK_KEEP(pool); SNK_CHECK(54);
+                SNK_CHECK(54);
         comp.append(tmp_1);
     }
             SNK_DROP(k, pool);
@@ -168,7 +168,6 @@ void submits(py::Executor* pool, Int k, ::snk::threading::Lock* lock, list<Int> 
     // L55: total = sum(len(f.result()) for f in fs)
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     for (py::Future<list<str>>* f : fs) {  SNK_KEEP(f); SNK_GC_POLL(55);
-        // L55: len(f.result()) for f in fs)
         list<str> tmp_2 = f->result();  SNK_CHECK(55);
         sum_of_comp += py::len(tmp_2);  SNK_KEEP(sum_of_comp);
     }
@@ -206,10 +205,10 @@ Int lambda_closure_0::operator()(Int x)
 {
     SNK_DEF("<lambda>", 70, Int);  SNK_ROOTS(x, (py::Future<list<str>>*) tmp_1);
 
-    // L70: len(pool.submit(job, x).result()))
+    // L70: len(pool.submit(job, x).result())
     py::Future<list<str>>* tmp_1 = py::submit_job(pool,
             +[](Int a0) -> list<str> { return threads_futures::job(a0); }, x);
-            SNK_KEEP(tmp_1, x); SNK_DROP(x); SNK_CHECK_GC(70);
+            SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(70);
     list<str> tmp_2 = tmp_1->result();  SNK_CHECK(70);
     return py::len(tmp_2);
 }
@@ -259,13 +258,13 @@ void main()
             for (; k < k_end_1; k++) {  SNK_GC();
                 py::Future<list<str>>* f = py::submit_job(pool,
                         +[](Int a0) -> list<str> { return threads_futures::job(a0); }, 500 + k);
-                        SNK_KEEP(f, pool); SNK_CHECK(79);
+                        SNK_KEEP(f); SNK_CHECK(79);
                 py::Future<str>* g = py::submit_job(pool,
                         +[](Int a0) -> str { return threads_futures::small(a0); }, k);
-                        SNK_KEEP(g, pool); SNK_CHECK(80);
+                        SNK_KEEP(g); SNK_CHECK(80);
                 py::Future<Int>* e = py::submit_job(pool,
                         +[](Int a0) -> Int { return threads_futures::fails(a0); }, k);
-                        SNK_KEEP(e, pool); SNK_CHECK(81);
+                        SNK_KEEP(e); SNK_CHECK(81);
                 list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
                 for (std::int64_t ZuZu82_17 = 0; ZuZu82_17 < 3; ) {  SNK_GC_POLL(82);
                     const std::int64_t ZuZu82_17_end_1 = py::range_block_end(ZuZu82_17, 3, 1);
@@ -295,7 +294,6 @@ void main()
                 for (std::int64_t ZuZu84_18 = 0; ZuZu84_18 < 2; ) {  SNK_GC_POLL(84);
                     const std::int64_t ZuZu84_18_end_1 = py::range_block_end(ZuZu84_18, 2, 1);
                     for (; ZuZu84_18 < ZuZu84_18_end_1; ZuZu84_18++) {  SNK_GC();
-                        // L84: [Thread(target=take_error, args=(e, errors)) for _ in range(2)]
                         fn<void()> _call2_2 = ::snk::threading::_call2<py::Future<Int>*, list<str>>(
                                 threads_futures::take_error, e, errors);  SNK_KEEP(_call2_2);
                         ::snk::threading::Thread* thread_3 =
@@ -322,15 +320,13 @@ void main()
     } SNK_END_GUARD  SNK_DROP(executor); SNK_PASS();
     // L89: print(len(out), sum(out), min(out), sum(seen))
     Int snk_u = py::len(out_);  SNK_KEEP(snk_u);
-    Int snk_u_1 = py::list_sum(out_);  SNK_KEEP(snk_u_1, out_); SNK_GC();
-    Int tmp_1 = py::list_min(out_);  SNK_KEEP(tmp_1, out_); SNK_DROP(out_); SNK_CHECK_GC(89);
-    py::print(snk_u, snk_u_1, tmp_1, py::list_sum(seen));
-            SNK_KEEP(seen, snk_u, snk_u_1, tmp_1); SNK_DROP(seen); SNK_CHECK_GC(89);
+    Int snk_u_1 = py::list_sum(out_);  SNK_KEEP(snk_u_1); SNK_GC();
+    Int tmp_1 = py::list_min(out_);  SNK_KEEP(tmp_1); SNK_DROP(out_); SNK_CHECK_GC(89);
+    py::print(snk_u, snk_u_1, tmp_1, py::list_sum(seen));  SNK_DROP(seen); SNK_CHECK_GC(89);
     // L90: print(len(errors), sorted(set(errors)))
     Int snk_u_2 = py::len(errors);  SNK_KEEP(snk_u_2);
-    set<str> tmp_2 = py::set_of(errors);
-            SNK_KEEP(tmp_2, errors); SNK_DROP(errors); SNK_CHECK_GC(90);
-    py::print(snk_u_2, tmp_2.sorted());  SNK_KEEP(snk_u_2); SNK_DROP(tmp_2); SNK_CHECK_GC(90);
+    set<str> tmp_2 = py::set_of(errors);  SNK_KEEP(tmp_2); SNK_DROP(errors); SNK_CHECK_GC(90);
+    py::print(snk_u_2, tmp_2.sorted());  SNK_DROP(tmp_2); SNK_CHECK_GC(90);
 
     list<Int> totals;  SNK_KEEP(totals);
     list<Int> made;  SNK_KEEP(made);
@@ -360,7 +356,6 @@ void main()
         for (std::int64_t ZuZu97_14 = 0; ZuZu97_14 < 2; ) {  SNK_GC_POLL(97);
             const std::int64_t ZuZu97_14_end_1 = py::range_block_end(ZuZu97_14, 2, 1);
             for (; ZuZu97_14 < ZuZu97_14_end_1; ZuZu97_14++) {  SNK_GC();
-                // L97: [Thread(target=churn, args=(made,)) for _ in range(2)]
                 fn<void()> _call1_1 = ::snk::threading::_call1<list<Int>>(threads_futures::churn,
                         made);  SNK_KEEP(_call1_1);
                 ::snk::threading::Thread* thread_5 =
@@ -388,8 +383,7 @@ void main()
         for (std::int64_t i_2 = 0; i_2 < 41; i_2++) {  SNK_GC();
             comp_6.append(py::small(i_2), py::Asked{comp_own_1_2});
         }
-        py::print(py::py_eq(by_result_1, comp_6));
-                SNK_KEEP(by_result_1, comp_6); SNK_DROP(by_result_1, comp_6); SNK_GC();
+        py::print(py::py_eq(by_result_1, comp_6));  SNK_DROP(by_result_1, comp_6); SNK_GC();
         for (::snk::threading::Thread* t_item_4 : ts) {  SNK_KEEP(t_item_4); SNK_GC();
             t = t_item_4;  SNK_KEEP(t); SNK_POLL(101);
             t->join(Optional<double>{py::nothing});  SNK_CHECK(102);
@@ -398,7 +392,7 @@ void main()
         executor_2->shutdown(true);
     } SNK_END_GUARD  SNK_DROP(lock, pool, executor_2, t, ts); SNK_PASS();
     py::print(py::sorted(totals, false), py::len(made), py::list_sum(made));
-            SNK_KEEP(made, totals); SNK_DROP(made, totals); SNK_CHECK_GC(103);
+            SNK_DROP(made, totals); SNK_CHECK_GC(103);
 }
 
 // threads_futures.py's top, which the initialisation runs.

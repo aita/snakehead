@@ -170,7 +170,7 @@ void local()
     x = 5;  SNK_KEEP(x);
     held_object18_4 += x;
     x = held_object18_4;  SNK_KEEP(x);
-    py::print(x);  SNK_KEEP(x); SNK_CHECK_GC(19);
+    py::print(x);  SNK_CHECK_GC(19);
     x = 1;  SNK_KEEP(x);
     // L21: print([x, (x := 2), x])
     Int held_read21_11 = x;  SNK_KEEP(held_read21_11);
@@ -188,7 +188,7 @@ void local()
     i = 2;
     Int held_value25_13 = i;
     xs.set_unchecked(i, held_value25_13);
-    py::print(xs, i);  SNK_KEEP(xs); SNK_CHECK_GC(26);
+    py::print(xs, i);  SNK_CHECK_GC(26);
     i = 0;
     list<Int> held_object28_4 = xs;
     // L28: xs[i] += (i := 2)
@@ -198,7 +198,7 @@ void local()
     Int old_1 = held_object28_4.unchecked(held_index28_7.value());
     i = 2;
     held_object28_4.set_unchecked(held_index28_7.value(), old_1 + i);
-    py::print(xs, i);  SNK_KEEP(xs); SNK_DROP(xs); SNK_CHECK_GC(29);
+    py::print(xs, i);  SNK_DROP(xs); SNK_CHECK_GC(29);
     x = 1;  SNK_KEEP(x);
     // L31: print(g(x, r=(x := 2), q=x))
     Int held_read31_12 = x;
@@ -220,9 +220,9 @@ void local()
     Int held_read35_29 = x;
     Int tmp_2 = py::int_text(held_read35_29);  SNK_KEEP(tmp_2); SNK_CHECK_GC(35);
     x = 9;  SNK_KEEP(x);
-    str value_1 = py::format(tmp_2, x, x);  SNK_KEEP(value_1, tmp_2, x); SNK_CHECK_GC(35);
+    str value_1 = py::format(tmp_2, x, x);  SNK_KEEP(value_1); SNK_CHECK_GC(35);
     py::print(held_read35_10, walrus35_14, held_read35_23, value_1);
-            SNK_KEEP(held_read35_10, held_read35_23, value_1); SNK_DROP(value_1); SNK_CHECK_GC(35);
+            SNK_DROP(value_1); SNK_CHECK_GC(35);
     x = 1;  SNK_KEEP(x);
     // L37: print(x < (x := 5) < x + 1, x)
     Int held_read37_10 = x;
@@ -234,7 +234,7 @@ void local()
     if (chain_1) {
         chain_1 = tmp_4 < x + 1;
     }
-    py::print(chain_1, x);  SNK_KEEP(x); SNK_CHECK_GC(37);
+    py::print(chain_1, x);  SNK_CHECK_GC(37);
     // L38: d = {x: (x := 6), x + 1: (x := 8)}
     Int held_read38_9 = x;
     std::int64_t walrus38_13 = 6;
@@ -243,11 +243,11 @@ void local()
     Int snk_u = held_read38_22 + 1;
     x = 8;  SNK_KEEP(x);
     dict<Int, Int> d = dict<Int, Int>{{held_read38_9, walrus38_13}, {snk_u, x}};  SNK_KEEP(d);
-    py::print(d, x);  SNK_KEEP(d, x); SNK_CHECK_GC(39);
+    py::print(d, x);  SNK_CHECK_GC(39);
     // L40: print((x, (x := 1), x), x)
     Int held_read40_11 = x;  SNK_KEEP(held_read40_11);
     x = 1;  SNK_KEEP(x);
-    py::print(std::tuple<Int, Int, Int>{held_read40_11, x, x}, x);  SNK_KEEP(x); SNK_CHECK_GC(40);
+    py::print(std::tuple<Int, Int, Int>{held_read40_11, x, x}, x);  SNK_CHECK_GC(40);
     x = 3;  SNK_KEEP(x);
     // L42: print((x + 1) * (x := 2), -x + (x := 10))
     Int held_read42_11 = x;
@@ -275,20 +275,19 @@ void local()
     // L46: s += (s := "b")
     s = "b";  SNK_KEEP(s);
     held_object46_4 = py::own::append(held_object46_4, held_object46_4_room, s);
-            SNK_KEEP(held_object46_4, s, held_object46_4); SNK_GC();
+            SNK_KEEP(held_object46_4); SNK_GC();
     s = py::own::share(held_object46_4, held_object46_4_room);
             SNK_KEEP(s); SNK_DROP(held_object46_4);
     // L47: print(s + (s := s + "c") + s)
     str held_read47_10 = s;  SNK_KEEP(held_read47_10);
     s = s + "c";  SNK_KEEP(s); SNK_GC();
-    py::print(py::format(held_read47_10, s, s));
-            SNK_KEEP(s, held_read47_10); SNK_DROP(held_read47_10); SNK_CHECK_GC(47);
+    py::print(py::format(held_read47_10, s, s));  SNK_DROP(held_read47_10); SNK_CHECK_GC(47);
     // L48: s = s + "d" + (s := "e")
     str held_read48_8 = s;
     s = "e";  SNK_KEEP(s);
-    s = py::format(held_read48_8, "d", s);  SNK_KEEP(s, s); SNK_DROP(d); SNK_GC();
+    s = py::format(held_read48_8, "d", s);  SNK_KEEP(s); SNK_DROP(d); SNK_GC();
     s += "f";  SNK_KEEP(s);
-    py::print(s);  SNK_KEEP(s); SNK_DROP(s); SNK_CHECK_GC(50);
+    py::print(s);  SNK_DROP(s); SNK_CHECK_GC(50);
 }
 
 // L53: def global_() -> None:
@@ -346,9 +345,9 @@ void global_()
     assignment_expr_order::gx = 9;
     Int bound_value63 = assignment_expr_order::gx;
     str value_1 = py::format(tmp_3, bound_value63, assignment_expr_order::gx);
-            SNK_KEEP(value_1, tmp_3); SNK_CHECK_GC(63);
+            SNK_KEEP(value_1); SNK_CHECK_GC(63);
     py::print(held_read63_10, walrus63_15, held_read63_25, value_1);
-            SNK_KEEP(held_read63_10, held_read63_25, value_1); SNK_DROP(value_1); SNK_CHECK_GC(63);
+            SNK_DROP(value_1); SNK_CHECK_GC(63);
 }
 
 Int inner_closure_0::operator()()
@@ -399,7 +398,7 @@ void cell()
     // L76: print(inner(), x)
 
     Int result_1 = inner();  SNK_KEEP(result_1); SNK_CHECK_GC(76);
-    py::print(result_1, x->value);  SNK_KEEP(result_1); SNK_CHECK_GC(76);
+    py::print(result_1, x->value);  SNK_CHECK_GC(76);
     x->value = 1;
     // L78: print(x + (x := 2) + x)
     Int held_read78_10 = x->value;
@@ -434,7 +433,7 @@ void cell()
     str g_1 = assignment_expr_order::g(held_read82_12, bound_value82, x->value);
             SNK_KEEP(g_1); SNK_DROP(x); SNK_CHECK(82);
     Int result_2 = inner();  SNK_KEEP(result_2); SNK_DROP(inner); SNK_CHECK_GC(82);
-    py::print(g_1, result_2);  SNK_KEEP(g_1, result_2); SNK_DROP(g_1); SNK_CHECK_GC(82);
+    py::print(g_1, result_2);  SNK_DROP(g_1); SNK_CHECK_GC(82);
 }
 
 Int lambda_closure_1::operator()(Int a)
@@ -465,11 +464,11 @@ void main()
         comp.append(elt);
     }
             SNK_KEEP(elt); SNK_DROP(gen_1); SNK_CHECK(101);
-    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(101);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(101);
     fn<Int(Int)> f = lambda_closure_1{};  SNK_KEEP(f);
     // L103: print(f(3))
     Int result_1 = f(Int(3));  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(103);
-    py::print(result_1);  SNK_KEEP(result_1); SNK_CHECK_GC(103);
+    py::print(result_1);  SNK_CHECK_GC(103);
 }
 
 // assignment_expr_order.py's top, which the initialisation runs.

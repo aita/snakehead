@@ -58,9 +58,9 @@ SNK_SMALL Any M::_make(Any iterable)
 
     const py::Descriptor* made = py::type_of(this);
             SNK_ROOTS(this, iterable, made, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
-    // L15: NamedTuple):
+    // L15: NamedTuple
 
-    Any snk_u = py::box(made);  SNK_KEEP(snk_u, made); SNK_GC();
+    Any snk_u = py::box(made);  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {iterable});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(15);
@@ -75,7 +75,7 @@ SNK_SMALL str M::repr_()
     SNK_DEF("__repr__", 15, str);
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2, (str) tmp_3);
-    // L15: NamedTuple):
+    // L15: NamedTuple
 
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
     str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->x}));
@@ -110,9 +110,9 @@ SNK_SMALL Any Q::_make(Any iterable)
 
     const py::Descriptor* made = py::type_of(this);
             SNK_ROOTS(this, iterable, made, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
-    // L26: NamedTuple):
+    // L26: NamedTuple
 
-    Any snk_u = py::box(made);  SNK_KEEP(snk_u, made); SNK_GC();
+    Any snk_u = py::box(made);  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {iterable});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(26);
@@ -127,7 +127,7 @@ SNK_SMALL str Q::repr_()
     SNK_DEF("__repr__", 26, str);
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (str) tmp_2);
-    // L26: NamedTuple):
+    // L26: NamedTuple
 
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
     str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->k}));
@@ -143,12 +143,12 @@ void t(fn<Any()> f)
     SNK_TRY {
         // L38: print(f())
         Any result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(38);
-        py::print(result_1);  SNK_KEEP(result_1); SNK_DROP(result_1); SNK_CHECK_GC(38);
+        py::print(result_1);  SNK_DROP(result_1); SNK_CHECK_GC(38);
     } SNK_EXCEPT(Exception, e) {
         // L40: print(type(e).__name__, e)
         str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(40);
-        py::print(snk_u, tmp_1);  SNK_KEEP(snk_u, tmp_1); SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(40);
+        py::print(snk_u, tmp_1);  SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(40);
     } SNK_END_TRY
 }
 
@@ -161,7 +161,7 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 46, Any);  SNK_ROOTS((Any) tmp_1);
 
-    // L46: setattr(f, "a", 9))
+    // L46: setattr(f, "a", 9)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "setattr", {f, py::box(str("a")), py::box(Int(9))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(46);
     return tmp_1;
@@ -181,11 +181,11 @@ Any lambda_closure_3::operator()()
     static constinit const py::dyn::Site site_asdict_1{"_asdict"};
             SNK_ROOTS((Any) tmp_1, (str) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_6, (Any) tmp_7,
                     (Any) tmp_8, (Any) tmp_9);
-    // L48: (m.total(), str(m), m, tuple(m), m == (1, 2), m._replace(y=7).total(), m._asdict()))
+    // L48: (m.total(), str(m), m, tuple(m), m == (1, 2), m._replace(y=7).total(), m._asdict())
     Any tmp_1 = py::dyn::callmethod(site_total_1, m, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(48);
     str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {m}));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(48);
-    Any tmp_3 = py::box(tmp_2);  SNK_KEEP(tmp_3, tmp_2); SNK_GC();
+    Any tmp_3 = py::box(tmp_2);  SNK_KEEP(tmp_3); SNK_GC();
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "tuple", {m});  SNK_KEEP(tmp_4); SNK_CHECK_GC(48);
     bool tmp_5 = py::dyn::eq(m, py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}));
             SNK_CHECK_GC(48);
@@ -205,7 +205,7 @@ Any lambda_closure_4::operator()()
 
     static constinit const py::dyn::Site site_index_1{"index"};
             SNK_ROOTS((Any) tmp_2, (Any) tmp_3, (Any) tmp_5, (Any) tmp_7, (Any) tmp_8);
-    // L49: (q == 3, hash(q), q == (9,), (9,) == q, [q].index((8,))))
+    // L49: (q == 3, hash(q), q == (9,), (9,) == q, [q].index((8,)))
     bool tmp_1 = py::dyn::eq(q, py::box(Int(3)));  SNK_CHECK_GC(49);
     Any tmp_2 = py::box(tmp_1);  SNK_KEEP(tmp_2); SNK_GC();
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "hash", {q});  SNK_KEEP(tmp_3); SNK_CHECK_GC(49);
@@ -222,7 +222,7 @@ Any lambda_closure_5::operator()()
 {
     SNK_DEF("<lambda>", 50, Any);
 
-    // L50: M(1, [2]) == (1, [2]))
+    // L50: M(1, [2]) == (1, [2])
     bool tmp_1 =
             py::dyn::eq(
             py::box(py::init_rooted(py::make<M>(), py::box(Int(1)),
@@ -236,7 +236,7 @@ Any lambda_closure_6::operator()()
 {
     SNK_DEF("<lambda>", 51, Any);  SNK_ROOTS((Any) tmp_1);
 
-    // L51: hash([M(1, [2])][0]))
+    // L51: hash([M(1, [2])][0])
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash",
             {
             py::box(
@@ -250,7 +250,7 @@ Any lambda_closure_7::operator()()
 {
     SNK_DEF("<lambda>", 52, Any);
 
-    // L52: m < (1, 3))
+    // L52: m < (1, 3)
     bool tmp_1 = py::dyn::lt(m, py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(3))}));
             SNK_CHECK_GC(52);
     return py::box(tmp_1);
@@ -260,7 +260,7 @@ Any lambda_closure_8::operator()()
 {
     SNK_DEF("<lambda>", 53, Any);  SNK_ROOTS((Any) tmp_1);
 
-    // L53: sorted([[M(3)][0], (1, 9), m]))
+    // L53: sorted([[M(3)][0], (1, 9), m])
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sorted",
             {
             py::box(
@@ -276,7 +276,7 @@ Any lambda_closure_9::operator()()
 {
     SNK_DEF("<lambda>", 54, Any);
 
-    // L54: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
+    // L54: [M((1, M(4)))][0] == ((1, (4, 2)), 2)
     bool tmp_1 =
             py::dyn::eq(
             py::box(

@@ -29,16 +29,16 @@ void ops(set<Int> a, set<Int> b)
 {
     SNK_DEF("ops", 7, void);  SNK_ROOTS(a, b, (set<Int>) c);
 
-    py::print(a, b);  SNK_KEEP(a, b); SNK_CHECK_GC(8);
+    py::print(a, b);  SNK_CHECK_GC(8);
     py::print(a | b, a & b, a - b, b - a, a ^ b);  SNK_CHECK_GC(9);
     set<Int> c = a | b;  SNK_KEEP(c); SNK_GC();
     c -= b;  SNK_KEEP(c); SNK_GC();
-    py::print(c);  SNK_KEEP(c); SNK_CHECK_GC(12);
+    py::print(c);  SNK_CHECK_GC(12);
     c ^= a;  SNK_KEEP(c); SNK_GC();
-    py::print(c);  SNK_KEEP(c); SNK_CHECK_GC(14);
+    py::print(c);  SNK_CHECK_GC(14);
     c |= b;  SNK_KEEP(c); SNK_DROP(b); SNK_GC();
     c &= a;  SNK_KEEP(c); SNK_DROP(a); SNK_GC();
-    py::print(c, py::len(c));  SNK_KEEP(c); SNK_DROP(c); SNK_CHECK_GC(17);
+    py::print(c, py::len(c));  SNK_DROP(c); SNK_CHECK_GC(17);
 }
 
 // L20: def main() -> None:
@@ -63,36 +63,33 @@ void main()
     set<Int> tmp_1 = py::set_of(list<Int>{1, 2, 3, 4, 17});  SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
     py::print(snk_u, snk_u_1, snk_u_2,
             py::line_arg(tmp_1), py::set_constant<Int>({-1, -2, 5}));
-            SNK_KEEP(snk_u, snk_u_1, snk_u_2); SNK_DROP(snk_u, snk_u_1, snk_u_2, tmp_1);
-            SNK_CHECK_GC(22);
+            SNK_DROP(snk_u, snk_u_1, snk_u_2, tmp_1); SNK_CHECK_GC(22);
     set_text::ops(py::set_constant<Int>({1, 9, 17, 25}),
             py::set_constant<Int>({9, 100, 3, 4, 5, 6}));  SNK_CHECK_GC(24);
     set<Int> s;  SNK_KEEP(s);
     // L26: print(s, str(s), repr(s), f"{s}")
-    str tmp_2 = str(repr_text(s));  SNK_KEEP(tmp_2, s); SNK_CHECK_GC(26);
-    str tmp_3 = str(repr_text(s));  SNK_KEEP(tmp_3, s); SNK_CHECK_GC(26);
-    str value_1 = py::format(s);  SNK_KEEP(value_1, s); SNK_CHECK_GC(26);
-    py::print(s, tmp_2, tmp_3, value_1);
-            SNK_KEEP(s, tmp_2, tmp_3, value_1); SNK_DROP(tmp_2, tmp_3, value_1); SNK_CHECK_GC(26);
+    str tmp_2 = str(repr_text(s));  SNK_KEEP(tmp_2); SNK_CHECK_GC(26);
+    str tmp_3 = str(repr_text(s));  SNK_KEEP(tmp_3); SNK_CHECK_GC(26);
+    str value_1 = py::format(s);  SNK_KEEP(value_1); SNK_CHECK_GC(26);
+    py::print(s, tmp_2, tmp_3, value_1);  SNK_DROP(tmp_2, tmp_3, value_1); SNK_CHECK_GC(26);
     std::int64_t i;
     for (std::int64_t i = 0; i < 200; i += 7) {  SNK_GC();
         s.add(py::mod64(i * 37, 101));
     }
-    py::print(s);  SNK_KEEP(s); SNK_CHECK_GC(29);
+    py::print(s);  SNK_CHECK_GC(29);
     for (std::int64_t i = 0; i < 60; i++) {  SNK_GC();
         s.discard(i);
     }
-    py::print(s);  SNK_KEEP(s); SNK_CHECK_GC(32);
+    py::print(s);  SNK_CHECK_GC(32);
     for (std::int64_t i = 0; i < 60; i += 9) {  SNK_GC();
         s.add(i);
     }
     // L35: print(s, sorted(s) == sorted(set(s)), set(s))
     list<Int> tmp_4 = s.sorted();  SNK_KEEP(tmp_4); SNK_GC();
-    set<Int> tmp_5 = py::set_of(s);  SNK_KEEP(tmp_5, s); SNK_CHECK_GC(35);
-    bool snk_u_3 = py::py_eq(tmp_4, tmp_5.sorted());
-            SNK_KEEP(tmp_4); SNK_DROP(tmp_4, tmp_5); SNK_GC();
-    set<Int> tmp_6 = py::set_of(s);  SNK_KEEP(tmp_6, s); SNK_CHECK_GC(35);
-    py::print(s, snk_u_3, tmp_6);  SNK_KEEP(s, tmp_6); SNK_DROP(s, tmp_6); SNK_CHECK_GC(35);
+    set<Int> tmp_5 = py::set_of(s);  SNK_KEEP(tmp_5); SNK_CHECK_GC(35);
+    bool snk_u_3 = py::py_eq(tmp_4, tmp_5.sorted());  SNK_DROP(tmp_4, tmp_5); SNK_GC();
+    set<Int> tmp_6 = py::set_of(s);  SNK_KEEP(tmp_6); SNK_CHECK_GC(35);
+    py::print(s, snk_u_3, tmp_6);  SNK_DROP(s, tmp_6); SNK_CHECK_GC(35);
     // L36: print(
     //          {1.5, 2.0, -0.0, 1e300},
     //          {True, False, True},
@@ -104,7 +101,7 @@ void main()
     py::print(tmp_7, py::set_constant<bool>({true, false, true}),
             py::set_constant<str>({"b", "a", "cc", "é"}),
             py::set_constant<bytes>({py::bytes_literal<"x">(), py::bytes_literal<"yy">(),
-            py::bytes_literal<"z">()}));  SNK_KEEP(tmp_7); SNK_DROP(tmp_7); SNK_CHECK_GC(36);
+            py::bytes_literal<"z">()}));  SNK_DROP(tmp_7); SNK_CHECK_GC(36);
     py::print(py::set_constant<std::pair<Int, str>>(
             {std::pair<Int, str>{1, "a"}, std::pair<Int, str>{2, "b"},
             std::pair<Int, str>{0, "c"}}),
@@ -123,8 +120,7 @@ void main()
         comp.set(k_2, set<Int>{k_2, k_2 + 1});
     }
             SNK_DROP(d); SNK_CHECK(49);
-    py::print(tmp_8, tmp_9, comp);
-            SNK_KEEP(comp, tmp_8, tmp_9); SNK_DROP(comp, tmp_8, tmp_9); SNK_CHECK_GC(49);
+    py::print(tmp_8, tmp_9, comp);  SNK_DROP(comp, tmp_8, tmp_9); SNK_CHECK_GC(49);
     frozenset<Int> f = py::frozenset_of(list<Int>{3, 40, 8, 16, 24, 1});
             SNK_KEEP(f); SNK_CHECK_GC(50);
     // L51: print(
@@ -135,7 +131,7 @@ void main()
     //          f | frozenset([2]),
     //          f - frozenset([3]),
     //      )
-    set<Int> tmp_10 = py::set_of(f);  SNK_KEEP(tmp_10, f); SNK_CHECK_GC(54);
+    set<Int> tmp_10 = py::set_of(f);  SNK_KEEP(tmp_10); SNK_CHECK_GC(54);
     frozenset<Int> tmp_11 = py::frozenset_of(py::set_constant<Int>({9, 8, 7}));
             SNK_KEEP(tmp_11); SNK_CHECK_GC(55);
     frozenset<Int> tmp_12 = py::frozenset_of(list<Int>{2});  SNK_KEEP(tmp_12); SNK_CHECK_GC(56);
@@ -145,15 +141,14 @@ void main()
     py::print(f, f,
             py::line_arg(tmp_10),
             py::line_arg(tmp_11), snk_u_4, f -
-            tmp_13);
-            SNK_KEEP(f, snk_u_4); SNK_DROP(snk_u_4, tmp_10, tmp_11, tmp_13); SNK_CHECK_GC(57);
+            tmp_13);  SNK_DROP(snk_u_4, tmp_10, tmp_11, tmp_13); SNK_CHECK_GC(57);
     frozenset<Int> e = py::frozenset_of(set<Int>());  SNK_KEEP(e); SNK_CHECK_GC(59);
     // L60: print(e, str(f), {frozenset([1, 2]), frozenset([3])})
-    str tmp_14 = str(repr_text(f));  SNK_KEEP(tmp_14, f); SNK_DROP(f); SNK_CHECK_GC(60);
+    str tmp_14 = str(repr_text(f));  SNK_KEEP(tmp_14); SNK_DROP(f); SNK_CHECK_GC(60);
     frozenset<Int> tmp_15 = py::frozenset_of(list<Int>{1, 2});  SNK_KEEP(tmp_15); SNK_CHECK_GC(60);
     frozenset<Int> tmp_16 = py::frozenset_of(list<Int>{3});  SNK_KEEP(tmp_16); SNK_CHECK_GC(60);
     py::print(e, tmp_14, set<frozenset<Int>>{tmp_15, tmp_16});
-            SNK_KEEP(e, tmp_14); SNK_DROP(e, tmp_14, tmp_15, tmp_16); SNK_CHECK_GC(60);
+            SNK_DROP(e, tmp_14, tmp_15, tmp_16); SNK_CHECK_GC(60);
     // L61: print({x * x for x in range(12)}, set("hello world"), set(range(20, 0, -3)))
     set<Int> comp_2;  SNK_KEEP(comp_2);
     for (std::int64_t x = 0; x < 12; x++) {  SNK_GC();
@@ -164,8 +159,7 @@ void main()
     for (std::int64_t elt = 20; elt > 0; elt += -3) {  SNK_GC();
         comp_3.add(elt);
     }
-    py::print(comp_2, tmp_17, comp_3);
-            SNK_KEEP(comp_2, comp_3, tmp_17); SNK_DROP(comp_2, comp_3, tmp_17); SNK_CHECK_GC(61);
+    py::print(comp_2, tmp_17, comp_3);  SNK_DROP(comp_2, comp_3, tmp_17); SNK_CHECK_GC(61);
     set<std::variant<Int, str, std::monostate>> u =
             py::set_constant<std::variant<Int, str, std::monostate>>(
             {std::variant<Int, str, std::monostate>{std::in_place_index<0>, 1},
@@ -184,7 +178,7 @@ void main()
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             -3, {167772160u, 407897377u, 8673617u}}; return py::bigint::constant_int(k); }())}));
-            SNK_KEEP(u); SNK_DROP(u); SNK_CHECK_GC(63);
+            SNK_DROP(u); SNK_CHECK_GC(63);
     std::int64_t n = 5;
     py::print(set<Int>{n, 6, 7, 8, 29}, py::set_constant<Int>({5, 6, 7, 8, 29}),
             py::set_constant<Int>({5, 6, 7, 8, 29}));  SNK_CHECK_GC(65);

@@ -34,17 +34,17 @@ void main()
                     (list<std::pair<Int, str>>) tasks, (py::shadow::ErasedWide) held,
                     (std::pair<Int, str>) t, (list<std::pair<Int, str>>) comp);
     ::snk::heapq::heapify_max<Int>(h);  SNK_CHECK_GC(10);
-    py::print(h);  SNK_KEEP(h); SNK_CHECK_GC(11);
+    py::print(h);  SNK_CHECK_GC(11);
     ::snk::heapq::heappush_max<Int>(h, 6);  SNK_CHECK(12);
     ::snk::heapq::heappush_max<Int>(h, 10);  SNK_CHECK(13);
-    py::print(h);  SNK_KEEP(h); SNK_CHECK_GC(14);
+    py::print(h);  SNK_CHECK_GC(14);
     list<Int> out_;  SNK_KEEP(out_);
     while (py::len(h) != 0) {  SNK_GC_POLL(16);
         // L17: out.append(heapq.heappop_max(h))
         Int heappop_max_1 = ::snk::heapq::heappop_max<Int>(h);  SNK_CHECK(17);
         out_.append(heappop_max_1);
     }
-    py::print(out_);  SNK_KEEP(out_); SNK_DROP(out_); SNK_CHECK_GC(18);
+    py::print(out_);  SNK_DROP(out_); SNK_CHECK_GC(18);
     h = list<Int>{7, 3, 5};  SNK_KEEP(h);
     ::snk::heapq::heapify_max<Int>(h);  SNK_CHECK(20);
     // L21: print(heapq.heapreplace_max(h, 1), h, heapq.heappushpop_max(h, 9), h,
@@ -55,21 +55,21 @@ void main()
             SNK_KEEP(heappushpop_max_1); SNK_CHECK(21);
     Int heappushpop_max_2 = ::snk::heapq::heappushpop_max<Int>(h, 2);  SNK_CHECK(21);
     py::print(heapreplace_max_1, h, heappushpop_max_1, h, heappushpop_max_2, h);
-            SNK_KEEP(h, heappushpop_max_1, heapreplace_max_1); SNK_DROP(h); SNK_CHECK_GC(21);
+            SNK_DROP(h); SNK_CHECK_GC(21);
     list<Int> empty;  SNK_KEEP(empty);
     // L23: print(heapq.heappushpop_max(empty, 4), empty)
     Int heappushpop_max_3 = ::snk::heapq::heappushpop_max<Int>(empty, 4);  SNK_CHECK(23);
-    py::print(heappushpop_max_3, empty);  SNK_KEEP(empty); SNK_DROP(empty); SNK_CHECK_GC(23);
+    py::print(heappushpop_max_3, empty);  SNK_DROP(empty); SNK_CHECK_GC(23);
     list<str> words{"pear", "fig", "apple", "kiwi"};  SNK_KEEP(words);
     ::snk::heapq::heapify_max<str>(words);  SNK_CHECK(25);
     // L26: print(heapq.heappop_max(words), words)
     str heappop_max_2 = ::snk::heapq::heappop_max<str>(words);  SNK_CHECK(26);
-    py::print(heappop_max_2, words);  SNK_KEEP(words); SNK_DROP(words); SNK_CHECK_GC(26);
+    py::print(heappop_max_2, words);  SNK_DROP(words); SNK_CHECK_GC(26);
     list<double> fs{2.5, -1.0, 0.5, -0.0, 0.0};  SNK_KEEP(fs);
     ::snk::heapq::heapify_max<double>(fs);  SNK_CHECK(28);
     // L29: print(fs, heapq.heappop_max(fs), fs)
     double heappop_max_3 = ::snk::heapq::heappop_max<double>(fs);  SNK_CHECK(29);
-    py::print(fs, heappop_max_3, fs);  SNK_KEEP(fs); SNK_DROP(fs); SNK_GC();
+    py::print(fs, heappop_max_3, fs);  SNK_DROP(fs); SNK_GC();
     list<std::pair<Int, str>> tasks;  SNK_KEEP(tasks);
     {
         auto&& held = list<std::pair<Int, str>>{std::pair<Int, str>{3, "write"},
@@ -84,14 +84,13 @@ void main()
     for (std::int64_t ZuZu33_10 = 0; ZuZu33_10 < 4; ) {  SNK_GC_POLL(33);
         const std::int64_t ZuZu33_10_end_1 = py::range_block_end(ZuZu33_10, 4, 1);
         for (; ZuZu33_10 < ZuZu33_10_end_1; ZuZu33_10++) {  SNK_GC();
-            // L33: [heapq.heappop_max(tasks) for _ in range(4)])
             std::pair<Int, str> heappop_max_4 =
                     ::snk::heapq::heappop_max<std::pair<Int, str>>(tasks);  SNK_CHECK(33);
             comp.append(heappop_max_4);
         }
     }
             SNK_DROP(tasks);
-    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(33);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(33);
 }
 
 }  // namespace snk::std_heapq_max

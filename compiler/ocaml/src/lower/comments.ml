@@ -14,20 +14,77 @@ let src_line src n =
     if String.length l > 0 && l.[String.length l - 1] = '\r' then String.sub l 0 (String.length l - 1) else l
   else ""
 
+(* What follows the statement on its last line belongs to it in a comment (a remark), but not where it is the rest of an
+   expression: the element of a comprehension, whose loop has it as its statement. *)
+let ends_inside src (loc : Syntax.Ast.loc) =
+  let l = src_line src loc.end_line in
+  let n = String.length l in
+  (loc.line < loc.end_line || loc.col < loc.end_col) && loc.end_col > 0 && loc.end_col < n
+  && (match String.trim (String.sub l loc.end_col (n - loc.end_col)) with
+      | "" -> false
+      | rest -> rest.[0] <> '#' && rest.[0] <> ';')
+
 (* The statement's source as comment lines: `L12: first line`, continuation
    lines kept in place under it. *)
 let stmt_comment src (loc : Syntax.Ast.loc) =
   let loc = Syntax.Ast.written loc in
+  (* (a place the checker moved by a column, to tell it from its call's: max(xs)) *)
+  let loc =
+    let l = src_line src loc.line in
+    let rec word k = if k > 0 && k <= String.length l && Cppgen.Spelling.is_ident_char l.[k - 1] then word (k - 1) else k in
+    { loc with col = word loc.col } in
   let prefix = Printf.sprintf "L%d: " loc.line in
+  let inside = ends_inside src loc in
   List.init (loc.end_line - loc.line + 1) (fun k ->
       let n = loc.line + k in
       let l = src_line src n in
+      let l = if n = loc.end_line && inside then String.sub l 0 loc.end_col else l in
       if k = 0 then prefix ^ String.sub l (min loc.col (String.length l)) (String.length l - min loc.col (String.length l))
       else
         let drop = min loc.col (String.length l - String.length (String.trim l |> fun t -> t) |> max 0) in
         let rest = if String.length l > drop then String.sub l drop (String.length l - drop) else "" in
         String.make (String.length prefix) ' ' ^ rest)
   |> List.map (fun l -> let n = String.length l in let k = ref n in while !k > 0 && l.[!k - 1] = ' ' do decr k done; String.sub l 0 !k)
+
+(* A comment whose lines are a part of those of the last one above it goes: a comprehension's element, under the
+   statement that has it. *)
+let no_repeats (body : Cppgen.Cpp.stmt list) : Cppgen.Cpp.stmt list =
+  let module C = Cppgen.Cpp in
+  (* `L12: text` and what follows: the first line's number, and the lines *)
+  let quoted = function
+    | first :: rest -> (match Scanf.sscanf_opt first "L%u: %n" (fun n k -> (n, k)) with
+        | Some (n, k) -> Some (n, List.map String.trim (String.sub first k (String.length first - k) :: rest))
+        | None -> None)
+    | [] -> None in
+  let above = ref None in
+  let repeats (n, lines) =
+    match !above with
+    | Some (m, had) when n >= m && n + List.length lines <= m + List.length had ->
+      let had = List.filteri (fun i _ -> i >= n - m && i < n - m + List.length lines) had in
+      had <> lines && List.for_all2 (fun h l -> Cppgen.Spelling.contains h l) had lines
+    | _ -> false in
+  let rec block xs = List.filter_map stmt xs
+  and stmt (x : C.stmt) =
+    match x.st with
+    | C.Comment ls -> (match quoted ls with
+        | Some q when repeats q -> None
+        | q -> (if q <> None then above := q); Some x)
+    | _ ->
+      Some { x with C.st = (match x.st with
+          | C.If (c, a, b) -> let a = block a in C.If (c, a, block b)
+          | C.While (c, a) -> C.While (c, block a)
+          | C.For (h, a) -> C.For (h, block a)
+          | C.ForEach (t, n, r, a) -> C.ForEach (t, n, r, block a)
+          | C.Block a -> C.Block (block a)
+          | C.Switch (c, a) -> C.Switch (c, block a)
+          | C.TryGuard (a, hs, e, f) ->
+            let a = block a in
+            let hs = List.map (fun (t, v, h) -> (t, v, block h)) hs in
+            let e = Option.map block e in
+            C.TryGuard (a, hs, e, Option.map block f)
+          | C.WithGuard (g, t, v, a, b, l) -> let a = block a in C.WithGuard (g, t, v, a, block b, l)
+          | st -> st) } in
+  block body
 
 (* The source's blank lines between the statements of a body: one before the first C++ statement of each Python
    statement with a blank line above it (above the comments over it), before the comment that quotes it. Last, when
@@ -68,7 +125,7 @@ let blank_lines (m : module_) (body : Cppgen.Cpp.stmt list) : Cppgen.Cpp.stmt li
             C.TryGuard (block a, List.map (fun (t, v, h) -> (t, v, block h)) hs, Option.map block e, Option.map block f)
           | C.WithGuard (g, t, v, a, b, l) -> C.WithGuard (g, t, v, block a, block b, l)
           | st -> st) } in
-  block body
+  block (no_repeats body)
 
 (* A definition's header (decorators, `def ...:` up to its colon) as comment lines. *)
 let header_comment src ~(decorators : Syntax.Ast.loc list) (loc : Syntax.Ast.loc) =

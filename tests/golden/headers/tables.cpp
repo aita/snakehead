@@ -35,7 +35,7 @@ str Walker::where()
     str item_1{};
     SNK_REQUIRE(tables::NAMES.item(0, item_1), 34);
     str value_1 = py::format(tmp_1, ",", tmp_2, " ", item_1, " ", tables::SCALE);
-            SNK_KEEP(value_1, tmp_1, tmp_2); SNK_CHECK_GC(34);
+            SNK_KEEP(value_1); SNK_CHECK_GC(34);
     return value_1;
 }
 
@@ -80,7 +80,7 @@ void main()
     str snk_u_1 = py::init_rooted(py::make<::snk::registry::Player>(), "z")->name;
             SNK_KEEP(snk_u_1); SNK_GC();
     py::print(where_1, snk_u, snk_u_1, py::len(::snk::registry::REGISTRY));
-            SNK_KEEP(snk_u, snk_u_1, where_1); SNK_DROP(snk_u, snk_u_1, where_1); SNK_CHECK_GC(52);
+            SNK_DROP(snk_u, snk_u_1, where_1); SNK_CHECK_GC(52);
     tables::NAMES.append("c");
     // L54: print(NAMES, LOOKUP, area(), START)
     Int area_1 = tables::area();  SNK_CHECK(54);
@@ -89,7 +89,7 @@ void main()
     // L56: print(counted(), counted())
     Int counted_1 = tables::counted();  SNK_KEEP(counted_1); SNK_CHECK(56);
     Int counted_2 = tables::counted();  SNK_CHECK(56);
-    py::print(counted_1, counted_2);  SNK_KEEP(counted_1); SNK_CHECK_GC(56);
+    py::print(counted_1, counted_2);  SNK_CHECK_GC(56);
     py::print(::snk::registry::EVENTS);  SNK_CHECK_GC(57);
 }
 

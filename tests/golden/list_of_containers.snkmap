@@ -59,32 +59,32 @@ f 62 66 46 among
 201 67 print(len(u))
 203 68 fz = [frozenset({1}), frozenset({2, 3})]
 208 69 print(frozenset({3, 2}) in fz)
-211 70 x = [[1, 2]]
-213 71 print([1, 2] not in x, [i for i in [[1], [2]] if i in [[2]]])
-225 72 try:
-226 73 x.remove([5])
-l 226 227
-229 75 print(e)
-l 228 231
-232 76 try:
-233 77 x.index([5])
-l 233 234
-236 79 print(e)
-l 235 238
-240 83 uv: list[int | list[int]] = [1, [2]]
-245 84 print(uv[1] in uv, uv.index(uv[1]), uv.count(uv[0]))
-251 85 ux: int | list[int] = [2]
-253 86 print(ux in uv)
-254 87 ux = 5
-256 88 print(ux in uv, ux not in uv)
-258 89 uw: list[str | dict[str, int] | None] = ["a", {"b": 1}, None]
-266 90 print(uw[1] in uw, uw.index(uw[2]), uw.count(uw[0]))
-272 91 uv.remove(uv[1])
-273 92 print(len(uv))
-274 93 one = K(1)
-275 94 uk: list[K | int] = [one, 3, K(1)]
-280 95 print(uk[0] in uk, uk.index(uk[2]), uk.count(uk[1]))
-289 96 ut: list[tuple[int, int | list[int]]] = [(1, 2), (3, [4])]
-296 97 print(ut[1] in ut, ut.index(ut[1]))
-f 70 301 1 <module>
-305 14 a = [[1], [2, 3], [1]]
+210 70 x = [[1, 2]]
+212 71 print([1, 2] not in x, [i for i in [[1], [2]] if i in [[2]]])
+223 72 try:
+224 73 x.remove([5])
+l 224 225
+227 75 print(e)
+l 226 229
+230 76 try:
+231 77 x.index([5])
+l 231 232
+234 79 print(e)
+l 233 236
+238 83 uv: list[int | list[int]] = [1, [2]]
+243 84 print(uv[1] in uv, uv.index(uv[1]), uv.count(uv[0]))
+249 85 ux: int | list[int] = [2]
+251 86 print(ux in uv)
+252 87 ux = 5
+254 88 print(ux in uv, ux not in uv)
+256 89 uw: list[str | dict[str, int] | None] = ["a", {"b": 1}, None]
+264 90 print(uw[1] in uw, uw.index(uw[2]), uw.count(uw[0]))
+270 91 uv.remove(uv[1])
+271 92 print(len(uv))
+272 93 one = K(1)
+273 94 uk: list[K | int] = [one, 3, K(1)]
+278 95 print(uk[0] in uk, uk.index(uk[2]), uk.count(uk[1]))
+287 96 ut: list[tuple[int, int | list[int]]] = [(1, 2), (3, [4])]
+294 97 print(ut[1] in ut, ut.index(ut[1]))
+f 70 299 1 <module>
+303 14 a = [[1], [2, 3], [1]]

@@ -20,25 +20,25 @@ f 50 56 35 __init__
 89 46 print(d.line)
 93 47 if p is None or p.line == 3:
 95 48 return
-99 49 both: list[A | Plain] = [p, p]
-102 50 print(p.line, [q.line for q in both])
-111 51 if not isinstance(p, A):
-112 52 for k in p.kids:
-115 53 print(k.line, end=" ")
-121 54 print(p.kids[0].line, p.kids[1].line + p.kids[0].line)
-f 74 144 43 many
-147 57 def pick(n: int) -> A | B:
-151 58 print("pick", n)
-152 59 return A(n, "") if n % 2 == 0 else B(n, n)
-f 148 155 57 pick
-158 62 def deep(d: D) -> str:
-163 63 return f"{d.next.line}" if d.next is not None else "end"
-f 159 181 62 deep
-184 66 print(f(A(1, "")), f(B(2, 1)), f(C(5)), pick(3).line, pick(4).line * 10)
-225 67 pl = Plain(9)
-228 68 pl.kids += [A(4, "x"), Plain(8)]
-235 69 many(A(7, ""), D("dd", None), pl)
-243 70 many(None, A(1, ""), Plain(3))
-250 71 print(deep(D("a", A(6, ""))), deep(D("a", D("in", None))), deep(D("a", None)))
-f 185 266 1 <module>
-270 66 print(f(A(1, "")), f(B(2, 1)), f(C(5)), pick(3).line, pick(4).line * 10)
+98 49 both: list[A | Plain] = [p, p]
+101 50 print(p.line, [q.line for q in both])
+109 51 if not isinstance(p, A):
+110 52 for k in p.kids:
+113 53 print(k.line, end=" ")
+118 54 print(p.kids[0].line, p.kids[1].line + p.kids[0].line)
+f 74 137 43 many
+140 57 def pick(n: int) -> A | B:
+144 58 print("pick", n)
+145 59 return A(n, "") if n % 2 == 0 else B(n, n)
+f 141 148 57 pick
+151 62 def deep(d: D) -> str:
+156 63 return f"{d.next.line}" if d.next is not None else "end"
+f 152 174 62 deep
+177 66 print(f(A(1, "")), f(B(2, 1)), f(C(5)), pick(3).line, pick(4).line * 10)
+217 67 pl = Plain(9)
+220 68 pl.kids += [A(4, "x"), Plain(8)]
+227 69 many(A(7, ""), D("dd", None), pl)
+235 70 many(None, A(1, ""), Plain(3))
+242 71 print(deep(D("a", A(6, ""))), deep(D("a", D("in", None))), deep(D("a", None)))
+f 178 257 1 <module>
+261 66 print(f(A(1, "")), f(B(2, 1)), f(C(5)), pick(3).line, pick(4).line * 10)

@@ -31,7 +31,7 @@ SNK_SMALL void Worker::init_(Int n)
     SNK_DEF("__init__", 49, void);  SNK_ROOTS(this, n, (str) value_1);
 
     // L50: super().__init__(name=f"worker {n}")
-    str value_1 = py::format("worker ", n);  SNK_KEEP(value_1, n); SNK_CHECK_GC(50);
+    str value_1 = py::format("worker ", n);  SNK_KEEP(value_1); SNK_CHECK_GC(50);
     ::snk::threading::Thread::init_(nullptr, Optional<str>{py::some, value_1}, "");  SNK_CHECK(50);
     py::store(this, this->n, py::stored<Int>(this, n));
     py::store(this, this->result, 0);
@@ -53,7 +53,7 @@ void Worker::run()
             SNK_ROOTS(this, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(55);
@@ -93,10 +93,10 @@ void divide(list<str> out_, Int n)
         SNK_REQUIRE(out_.put(1000, "x"), 19);
     } SNK_EXCEPT(IndexError, e) {
         // L21: out.append(f"{total} {e}")
-        Int tmp_1 = py::int_text(total);  SNK_KEEP(tmp_1, total); SNK_CHECK_GC(21);
+        Int tmp_1 = py::int_text(total);  SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(21);
         str value_1 = py::format(tmp_1, " ", tmp_2);
-                SNK_KEEP(value_1, tmp_1, tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(21);
+                SNK_KEEP(value_1); SNK_DROP(tmp_2); SNK_CHECK_GC(21);
         out_.append(value_1);
     } SNK_END_TRY
 }
@@ -218,9 +218,9 @@ void main()
         t->join(Optional<double>{py::nothing});  SNK_CHECK(73);
     }
     {
-        auto held = py::sorted(out_, false);  SNK_KEEP(held, out_); SNK_GC();
+        auto held = py::sorted(out_, false);  SNK_KEEP(held); SNK_GC();
         for (str line : held) {  SNK_KEEP(line); SNK_GC_POLL(74);
-            py::print(line);  SNK_KEEP(line); SNK_CHECK(75);
+            py::print(line);  SNK_CHECK(75);
         }
     }
     out_ = list<str>();  SNK_KEEP(out_); SNK_GC();
@@ -250,7 +250,7 @@ void main()
         t->join(Optional<double>{py::nothing});  SNK_CHECK(83);
     }
             SNK_DROP(ts);
-    py::print(py::sorted(out_, false));  SNK_KEEP(out_); SNK_DROP(out_); SNK_CHECK_GC(84);
+    py::print(py::sorted(out_, false));  SNK_DROP(out_); SNK_CHECK_GC(84);
     ::snk::threading::Event* done = py::init_rooted(py::make<::snk::threading::Event>());
             SNK_KEEP(done); SNK_GC();
     // L86: t = Thread(target=leave, args=(done,))
@@ -290,7 +290,7 @@ void main()
                 py::Asked{comp_own_1});
     }
             SNK_DROP(ws);
-    py::print(comp_4);  SNK_KEEP(comp_4); SNK_DROP(comp_4); SNK_CHECK_GC(95);
+    py::print(comp_4);  SNK_DROP(comp_4); SNK_CHECK_GC(95);
     ::snk::threading::Lock* lock = py::init(py::make<::snk::threading::Lock>());  SNK_KEEP(lock);
     // L97: t = Thread(target=chain, args=(lock,), name="chained")
     fn<void()> _call1_2 = ::snk::threading::_call1<::snk::threading::Lock*>(threads_errors::chain,
@@ -306,7 +306,7 @@ void main()
     } SNK_EXCEPT(RuntimeError, e) {
         // L104: print(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(104);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(104);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(104);
     } SNK_END_GUARD  SNK_DROP(t); SNK_PASS();
     SNK_TRY {
         // L106: Thread(target=chain, args=(lock,)).join()
@@ -319,7 +319,7 @@ void main()
     } SNK_EXCEPT(RuntimeError, e) {
         // L108: print(e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(108);
-        py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(108);
+        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(108);
     } SNK_END_TRY
 }
 

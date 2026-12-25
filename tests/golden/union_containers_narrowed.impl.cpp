@@ -78,7 +78,7 @@ SNK_SMALL Int strs(std::variant<dict<str, Int>, Int> d)
     if (d.index() == 0) {
         // L26: return d["a"] + sum(d.values())
         Int item_1{};
-        SNK_REQUIRE((*std::get_if<0>(&d)).item("a", item_1), 26);  SNK_KEEP(d, item_1); SNK_GC();
+        SNK_REQUIRE((*std::get_if<0>(&d)).item("a", item_1), 26);  SNK_KEEP(item_1); SNK_GC();
         return item_1 + py::list_sum((*std::get_if<0>(&d)).values_view().list());
     }
     return *std::get_if<1>(&d);
@@ -111,7 +111,7 @@ A* first(Optional<dict<Int, A*>> d)
         return py::init_rooted(py::make<A>(), 0);
     }
     {
-        auto&& held = (*d).items();  SNK_KEEP(held, d); SNK_GC();
+        auto&& held = (*d).items();  SNK_KEEP(held); SNK_GC();
         for (auto [k, v] : held) {  SNK_POLL(43);
             if (k > 1) {
                 return v;
@@ -120,7 +120,7 @@ A* first(Optional<dict<Int, A*>> d)
     }
     // L46: return d[1]
     A* item_1 = nullptr;
-    SNK_REQUIRE((*d).item(1, item_1), 46);  SNK_KEEP(d, item_1); SNK_GC();
+    SNK_REQUIRE((*d).item(1, item_1), 46);  SNK_KEEP(item_1); SNK_GC();
     return item_1;
 }
 
@@ -133,7 +133,7 @@ SNK_SMALL Int by_class(std::variant<B*, dict<A*, Int>, Int> d)
         // L51: return d[A(1)]
         Int item_1{};
         SNK_REQUIRE((*std::get_if<1>(&d)).item(py::init_rooted(py::make<A>(), 1), item_1), 51);
-                SNK_KEEP(d, item_1); SNK_GC();
+                SNK_KEEP(item_1); SNK_GC();
         return item_1;
     }
     if (d.index() == 0) {
@@ -152,7 +152,7 @@ SNK_SMALL bool two(Optional<dict<bool, Int>> d, Optional<dict<A*, Int>> e)
     }
     // L60: return d[True] == 1 and e == {A(1): 2}
     Int item_1{};  SNK_ROOTS(d, e, item_1);
-    SNK_REQUIRE((*d).item(true, item_1), 60);  SNK_KEEP(d, item_1); SNK_DROP(d); SNK_GC();
+    SNK_REQUIRE((*d).item(true, item_1), 60);  SNK_KEEP(item_1); SNK_DROP(d); SNK_GC();
     return item_1 == 1 && py::py_eq(e,
             Optional<dict<A*, Int>>{py::some,
             dict<A*, Int>{{py::init_rooted(py::make<A>(), 1), 2}}});
@@ -164,7 +164,7 @@ SNK_SMALL Int grown(Optional<set<Int>> s)
     SNK_DEF("grown", 63, Int);  SNK_ROOTS(s);
 
     if (s != none) {
-        (*s).add(7);  SNK_KEEP(s); SNK_GC();
+        (*s).add(7);  SNK_GC();
         return py::small(py::len(*s).value() + ((*s).contains(7) ? Int(1) : Int(0)).value());
     }
     return -1;
@@ -288,15 +288,14 @@ void main()
             SNK_KEEP(ints_2); SNK_CHECK(122);
     Int ints_3 = union_containers_narrowed::ints(Optional<dict<Int, Int>>{py::nothing});
             SNK_CHECK(122);
-    py::print(ints_1, ints_2, ints_3, shared);
-            SNK_KEEP(ints_1, ints_2, shared); SNK_DROP(shared); SNK_CHECK_GC(122);
+    py::print(ints_1, ints_2, ints_3, shared);  SNK_DROP(shared); SNK_CHECK_GC(122);
     // L123: print(strs({"a": 1, "b": 2}), strs(5))
     Int strs_1 = union_containers_narrowed::strs(
             std::variant<dict<str, Int>, Int>{std::in_place_index<0>,
             dict<str, Int>{{"a", 1}, {"b", 2}}});  SNK_KEEP(strs_1); SNK_CHECK(123);
     Int strs_2 = union_containers_narrowed::strs(
             std::variant<dict<str, Int>, Int>{std::in_place_index<1>, 5});  SNK_CHECK(123);
-    py::print(strs_1, strs_2);  SNK_KEEP(strs_1); SNK_CHECK_GC(123);
+    py::print(strs_1, strs_2);  SNK_CHECK_GC(123);
     // L124: print(objects({"a": A(3)}), objects(A(4)), objects(None))
     Int objects_1 = union_containers_narrowed::objects(
             std::variant<A*, dict<str, A*>, std::monostate>{std::in_place_index<1>,
@@ -308,7 +307,7 @@ void main()
     Int objects_3 = union_containers_narrowed::objects(
             std::variant<A*, dict<str, A*>, std::monostate>{std::in_place_index<2>});
             SNK_CHECK(124);
-    py::print(objects_1, objects_2, objects_3);  SNK_KEEP(objects_1, objects_2); SNK_CHECK_GC(124);
+    py::print(objects_1, objects_2, objects_3);  SNK_CHECK_GC(124);
     // L125: print(first({1: A(1), 2: A(2)}), first({1: A(1)}), first(None))
     A* print_arg0 = union_containers_narrowed::first(
             Optional<dict<Int, A*>>{py::some,
@@ -334,8 +333,7 @@ void main()
             py::init_rooted(py::make<B>(), 3)});  SNK_KEEP(by_class_2); SNK_CHECK_GC(126);
     Int by_class_3 = union_containers_narrowed::by_class(
             std::variant<B*, dict<A*, Int>, Int>{std::in_place_index<2>, 7});  SNK_CHECK(126);
-    py::print(by_class_1, by_class_2, by_class_3);
-            SNK_KEEP(by_class_1, by_class_2); SNK_CHECK_GC(126);
+    py::print(by_class_1, by_class_2, by_class_3);  SNK_CHECK_GC(126);
     // L127: print(two({True: 1}, {A(1): 2}), two({True: 1}, {A(1): 3}), two(None, None))
     bool two_1 = union_containers_narrowed::two(
             Optional<dict<bool, Int>>{py::some, dict<bool, Int>{{true, 1}}},
@@ -357,8 +355,7 @@ void main()
             union_containers_narrowed::set_or_int(
             std::variant<Int, set<Int>>{std::in_place_index<1>, set<Int>{1, 2}}),
             union_containers_narrowed::set_or_int(
-            std::variant<Int, set<Int>>{std::in_place_index<0>, 5}));
-            SNK_KEEP(grown_1, grown_2); SNK_CHECK_GC(128);
+            std::variant<Int, set<Int>>{std::in_place_index<0>, 5}));  SNK_CHECK_GC(128);
     // L129: print(frozen(frozenset(["a"])), frozen(None))
     frozenset<str> tmp_1 = py::frozenset_of(list<str>{"a"});  SNK_KEEP(tmp_1); SNK_CHECK_GC(129);
     bool frozen_1 = union_containers_narrowed::frozen(Optional<frozenset<str>>{py::some, tmp_1});

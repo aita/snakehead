@@ -50,8 +50,7 @@ void snk_h_top()
             SNK_CHECK(26);  SNK_ROOTS(both_1, (Int) made_1);
     Int made_1 = numeric_listed::made<Int>(4);  SNK_KEEP(made_1); SNK_CHECK_GC(26);
     double made_2 = numeric_listed::made<double>(2.5);  SNK_CHECK(26);
-    py::print(both_1, both_2, static_cast<std::int64_t>(poly_1), made_1, made_2);
-            SNK_KEEP(both_1, made_1); SNK_CHECK_GC(26);
+    py::print(both_1, both_2, static_cast<std::int64_t>(poly_1), made_1, made_2);  SNK_CHECK_GC(26);
 }
 
 // The module's initialisation (numeric_listed.py's top): it runs once, at the first import of the

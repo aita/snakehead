@@ -74,14 +74,14 @@ void show(str pattern, bool recursive, bool hidden, Optional<str> root)
             std::visit([](const auto& x) {
              return std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; }, root), recursive, hidden);
-            SNK_KEEP(glob_1, root); SNK_CHECK_GC(22);
+            SNK_KEEP(glob_1); SNK_CHECK_GC(22);
     for (str p : glob_1) {  SNK_KEEP(p); SNK_GC_POLL(22);
         comp.append(p.replace(::snk::os::path::sep, "/"));
     }
             SNK_DROP(glob_1);
     list<str> found = comp;  SNK_KEEP(found); SNK_DROP(comp);
     py::print(pattern, recursive, hidden, std_glob::union_text_(root), py::sorted(found, false));
-            SNK_KEEP(found, pattern); SNK_DROP(found, pattern, root); SNK_CHECK_GC(23);
+            SNK_DROP(found, pattern, root); SNK_CHECK_GC(23);
 }
 
 // L26: def clean() -> None:
@@ -117,7 +117,7 @@ void clean()
                     d}})});  SNK_CHECK(31);
         }
     }
-            SNK_KEEP(item27_8); SNK_DROP(item27_8, walk_1); SNK_CHECK_GC(27);
+            SNK_DROP(item27_8, walk_1); SNK_CHECK_GC(27);
     // L32: if os.path.isdir(ROOT):
     //          os.rmdir(ROOT)
     bool isdir_1 = ::snk::posixpath::isdir(
@@ -149,19 +149,18 @@ void main()
         for (str pat_item_1 : held) {  SNK_KEEP(pat_item_1); SNK_GC();
             pat = pat_item_1;  SNK_KEEP(pat); SNK_POLL(37);
             // L38: print(repr(pat), [n for n in NAMES if fnmatch.fnmatchcase(n, pat)])
-            str snk_u = py::repr(pat);  SNK_KEEP(snk_u, pat);
+            str snk_u = py::repr(pat);  SNK_KEEP(snk_u);
             list<str> comp;  SNK_KEEP(comp);
             {
                 auto&& held_2 = std_glob::NAMES;  SNK_KEEP(held_2);
                 for (str n : held_2) {  SNK_KEEP(n); SNK_GC_POLL(38);
-                    // L38: [n for n in NAMES if fnmatch.fnmatchcase(n, pat)])
                     bool fnmatchcase_1 = ::snk::fnmatch::fnmatchcase(n, pat);  SNK_CHECK(38);
                     if (fnmatchcase_1) {
                         comp.append(n);
                     }
                 }
             }
-            py::print(snk_u, comp);  SNK_KEEP(comp, snk_u); SNK_DROP(comp, snk_u); SNK_CHECK(38);
+            py::print(snk_u, comp);  SNK_DROP(comp, snk_u); SNK_CHECK(38);
         }
     }
     // L39: print(fnmatch.filter(["a.py", "b.txt", "c.py"], "*.py"), fnmatch.filterfalse(["a.py",
@@ -172,7 +171,7 @@ void main()
             "*.py");  SNK_KEEP(filterfalse_1); SNK_CHECK_GC(39);
     bool fnmatch_1 = ::snk::fnmatch::fnmatch("a.py", "a.*");  SNK_CHECK(39);
     py::print(filter_1, filterfalse_1, fnmatch_1);
-            SNK_KEEP(filter_1, filterfalse_1); SNK_DROP(filter_1, filterfalse_1); SNK_CHECK_GC(39);
+            SNK_DROP(filter_1, filterfalse_1); SNK_CHECK_GC(39);
     std_glob::clean();  SNK_CHECK(40);
     {
         auto&& held_3 = [] {
@@ -282,7 +281,6 @@ void main()
                     SNK_KEEP(translate_4); SNK_CHECK(54);
             py::print(translate_1, translate_2, translate_3,
                     py::line_arg(translate_4));
-                    SNK_KEEP(translate_1, translate_2, translate_3);
                     SNK_DROP(translate_1, translate_2, translate_3, translate_4); SNK_CHECK(54);
         }
     }
@@ -290,15 +288,14 @@ void main()
     // L55: print(glob.escape("a*b?[c]"), glob.has_magic("a*"), glob.has_magic("a"))
     str escape_2 = ::snk::glob::escape("a*b?[c]");  SNK_KEEP(escape_2);
     py::print(escape_2, ::snk::snakehead_pattern::has_magic("a*"),
-            ::snk::snakehead_pattern::has_magic("a"));
-            SNK_KEEP(escape_2); SNK_DROP(a, escape_2); SNK_CHECK_GC(55);
+            ::snk::snakehead_pattern::has_magic("a"));  SNK_DROP(a, escape_2); SNK_CHECK_GC(55);
     Iterator<str>* it = py::make<::snk::glob::iglob>("*.txt",
             std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
             std::in_place_index<1>, std_glob::ROOT}, false, false);  SNK_KEEP(it);
     // L57: print(next(it), next(it, "end"))
-    str tmp_1 = py::next_or_stop(it);  SNK_KEEP(tmp_1, it); SNK_CHECK_GC(57);
-    str tmp_2 = py::next_or(it, "end");  SNK_KEEP(tmp_2, it); SNK_CHECK_GC(57);
-    py::print(tmp_1, tmp_2);  SNK_KEEP(tmp_1, tmp_2); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(57);
+    str tmp_1 = py::next_or_stop(it);  SNK_KEEP(tmp_1); SNK_CHECK_GC(57);
+    str tmp_2 = py::next_or(it, "end");  SNK_KEEP(tmp_2); SNK_CHECK_GC(57);
+    py::print(tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(57);
     std_glob::clean();  SNK_CHECK(58);
 }
 

@@ -144,7 +144,7 @@ bytes decompress(bytes data)
                 SNK_KEEP(do_); SNK_CHECK(99);
         bytes decompressed = do_->decompress(
                 data.slice(start, py::int_constant<std::int64_t{9223372036854775807}>()), 0);
-                SNK_KEEP(decompressed, start); SNK_CHECK(101);
+                SNK_KEEP(decompressed); SNK_CHECK(101);
         if (!do_->eof || py::len(do_->unused_data) < 8) {
             // L103: raise EOFError("Compressed file ended before the end-of-stream marker was
             //         reached")

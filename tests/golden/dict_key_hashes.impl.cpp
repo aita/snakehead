@@ -104,7 +104,7 @@ void main()
     Optional<Int> tmp_2 = d.get_or_none(py::init(py::make<Key>(), 100));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(42);
     py::print(item_3, tmp_1, dict_key_hashes::union_text_(tmp_2));
-            SNK_KEEP(item_3); SNK_DROP(tmp_2); SNK_CHECK_GC(42);
+            SNK_DROP(tmp_2); SNK_CHECK_GC(42);
     dict_key_hashes::counts("looked up");  SNK_CHECK(43);
     // L44: d[keys[2]] += 1
     Key* item_5 = nullptr;
@@ -129,14 +129,14 @@ void main()
     Key* item_10 = nullptr;
     SNK_REQUIRE(keys.item(6, item_10), 48);
     Int tmp_5 = d.setdefault(item_10, 0);  SNK_KEEP(tmp_5); SNK_CHECK_GC(48);
-    py::print(tmp_3, tmp_4, tmp_5);  SNK_KEEP(tmp_3, tmp_4, tmp_5); SNK_CHECK_GC(48);
+    py::print(tmp_3, tmp_4, tmp_5);  SNK_CHECK_GC(48);
     dict_key_hashes::counts("pop, setdefault");  SNK_CHECK(49);
     dict<Key*, Int> c = d.copy();  SNK_KEEP(c); SNK_DROP(d); SNK_CHECK_GC(50);
     dict_key_hashes::counts("copy");  SNK_CHECK(51);
     // L52: print(len(c))
     Int tmp_6 = py::len(c);  SNK_DROP(c); SNK_CHECK(52);
     py::print(tmp_6);  SNK_GC();
-    set<Key*> s = py::set_of(keys);  SNK_KEEP(s, keys); SNK_DROP(keys); SNK_CHECK_GC(53);
+    set<Key*> s = py::set_of(keys);  SNK_KEEP(s); SNK_DROP(keys); SNK_CHECK_GC(53);
     dict_key_hashes::counts("set");  SNK_CHECK(54);
     // L55: t = s | {Key(50)}
     set<Key*> tmp_7 = set<Key*>{py::init(py::make<Key>(), 50)};  SNK_KEEP(tmp_7); SNK_CHECK(55);
@@ -149,7 +149,7 @@ void main()
     Int tmp_9 = py::len(value_2);  SNK_KEEP(tmp_9); SNK_DROP(value_2); SNK_CHECK(57);
     set<Key*> value_3 = t - s;  SNK_KEEP(value_3); SNK_DROP(s, t); SNK_CHECK_GC(57);
     Int tmp_10 = py::len(value_3);  SNK_DROP(value_3); SNK_CHECK(57);
-    py::print(tmp_8, tmp_9, tmp_10);  SNK_KEEP(tmp_8, tmp_9); SNK_GC();
+    py::print(tmp_8, tmp_9, tmp_10);  SNK_GC();
     dict_key_hashes::counts("ops");  SNK_CHECK(58);
     dict_key_hashes::LOG->hashes = 0;
     dict_key_hashes::LOG->fail_at = 7;
@@ -174,7 +174,7 @@ void main()
         comp_2.append(q->n);
     }
             SNK_DROP(f);
-    py::print(tmp_12, comp_2);  SNK_KEEP(comp_2, tmp_12); SNK_DROP(comp_2); SNK_CHECK_GC(69);
+    py::print(tmp_12, comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(69);
 }
 
 // dict_key_hashes.py's top, which the initialisation runs.

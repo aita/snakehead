@@ -255,7 +255,7 @@ void snk_h_top()
             py::line_arg(eq_1),
             py::line_arg(tr_1),
             py::line_arg(loop_1),
-            py::line_arg(lam_1));  SNK_KEEP(snk_u, snk_u_1, snk_u_2); SNK_CHECK_GC(112);
+            py::line_arg(lam_1));  SNK_CHECK_GC(112);
 
     // L141: print(k(1), m(2), n(3))
     Int snk_u_3 = narrowed_by_assignment_tests::k(

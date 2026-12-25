@@ -75,7 +75,7 @@ void Tried::init_()
     } SNK_EXCEPT(AttributeError, e) {
         // L31: print("caught", e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
-        py::print("caught", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(31);
+        py::print("caught", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(31);
     } SNK_END_TRY
     py::set_field(this, &Tried::c, &Tried::fields_set_, 0) = py::stored<str>(this, str("x") * 40);
             SNK_GC();
@@ -168,7 +168,7 @@ void main()
     } SNK_EXCEPT(AttributeError, e) {
         // L72: print(e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(72);
-        py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(72);
+        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(72);
     } SNK_END_TRY
 }
 

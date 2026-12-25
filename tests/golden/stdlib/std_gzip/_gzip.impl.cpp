@@ -162,8 +162,7 @@ bytes compress(bytes data, Int compresslevel, Optional<double> mtime)
     //         gzip_data[10:]])
     bytes snk_u = py::bytes_literal<"">();  SNK_KEEP(snk_u);
     bytes tmp_3 = gzip_data.slice(0, 4);  SNK_KEEP(tmp_3);
-    bytes tmp_4 = py::int_to_bytes(seconds, 4, "little", false);
-            SNK_KEEP(tmp_4, seconds); SNK_CHECK(88);
+    bytes tmp_4 = py::int_to_bytes(seconds, 4, "little", false);  SNK_KEEP(tmp_4); SNK_CHECK(88);
     return snk_u.join(list<bytes>{tmp_3, tmp_4, gzip_data.slice(8, 9), py::bytes_literal<"\377">(),
             gzip_data.slice(10, py::int_constant<std::int64_t{9223372036854775807}>())});
 }
@@ -185,7 +184,7 @@ bytes decompress(bytes data)
                 SNK_KEEP(do_); SNK_CHECK(99);
         bytes decompressed = do_->decompress(
                 data.slice(start, py::int_constant<std::int64_t{9223372036854775807}>()), 0);
-                SNK_KEEP(decompressed, start); SNK_CHECK(101);
+                SNK_KEEP(decompressed); SNK_CHECK(101);
         if (!do_->eof || py::len(do_->unused_data) < 8) {
             // L103: raise EOFError("Compressed file ended before the end-of-stream marker was
             //         reached")

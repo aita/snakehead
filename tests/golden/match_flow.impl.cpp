@@ -201,34 +201,31 @@ std::tuple<Int, Int, Int> run(list<std::variant<Move*, Quit*, Say*>> commands)
     for (std::variant<Move*, Quit*, Say*> c : commands) {  SNK_KEEP(c); SNK_GC_POLL(86);
         bool matched = false;
         if (c.index() == 0 && (*std::get_if<0>(&c))->dx == 0 && (*std::get_if<0>(&c))->dy == 0) {
-                    SNK_KEEP(c);
             continue;
-        } else {  SNK_KEEP(c);
-            if (c.index() == 0) {
-                Int dx = (*std::get_if<0>(&c))->dx;  SNK_KEEP(dx, c);
-                Int dy = (*std::get_if<0>(&c))->dy;  SNK_KEEP(c);
-                x += dx;  SNK_KEEP(x);
-                y += dy;  SNK_KEEP(y);
-            } else {
-                str text;  SNK_KEEP(text);
-                if (c.index() == 2) {
-                    text = (*std::get_if<2>(&c))->text;  SNK_KEEP(text, c);
-                    if (text == "") {
-                        matched = true;
-                        py::print("(silence)");
-                    }
+        } else if (c.index() == 0) {
+            Int dx = (*std::get_if<0>(&c))->dx;  SNK_KEEP(dx);
+            Int dy = (*std::get_if<0>(&c))->dy;
+            x += dx;  SNK_KEEP(x);
+            y += dy;  SNK_KEEP(y);
+        } else {
+            str text;  SNK_KEEP(text);
+            if (c.index() == 2) {
+                text = (*std::get_if<2>(&c))->text;  SNK_KEEP(text);
+                if (text == "") {
+                    matched = true;
+                    py::print("(silence)");
                 }
-                if (!matched) {
-                    if (c.index() == 2) {
-                        text = (*std::get_if<2>(&c))->text;  SNK_KEEP(text, c);
-                        py::print("say", text);  SNK_KEEP(text); SNK_CHECK(96);
-                    } else {
-                        code = (*std::get_if<1>(&c))->code;  SNK_KEEP(code, c);
-                        break;
-                    }
-                }
-                        SNK_DROP(text);
             }
+            if (!matched) {
+                if (c.index() == 2) {
+                    text = (*std::get_if<2>(&c))->text;  SNK_KEEP(text);
+                    py::print("say", text);  SNK_CHECK(96);
+                } else {
+                    code = (*std::get_if<1>(&c))->code;  SNK_KEEP(code);
+                    break;
+                }
+            }
+                    SNK_DROP(text);
         }
     }
     return {x, y, code};
@@ -241,19 +238,19 @@ str nested(std::variant<Int, str, std::monostate> v, Optional<Int> w)
 
     bool matched = false;  SNK_ROOTS(v, w, (Int) n, (str) value_1, (Int) m, (str) value_2, (str) s);
     if (v.index() == 0) {
-        Int n = *std::get_if<0>(&v);  SNK_KEEP(n, v); SNK_GC();
+        Int n = *std::get_if<0>(&v);  SNK_KEEP(n); SNK_GC();
         if (n > 0) {
             matched = true;
             if (w == none) {
                 // L120: return f"positive {n}, no w"
                 str value_1 = py::format("positive ", n, ", no w");
-                        SNK_KEEP(value_1, n); SNK_CHECK_GC(120);
+                        SNK_KEEP(value_1); SNK_CHECK_GC(120);
                 return value_1;
             } else {
-                Int m = *w;  SNK_KEEP(m, w); SNK_GC();
+                Int m = *w;  SNK_KEEP(m); SNK_GC();
                 // L122: return f"positive {n}, w {m}"
                 str value_2 = py::format("positive ", n, ", w ", m);
-                        SNK_KEEP(value_2, n, m); SNK_CHECK_GC(122);
+                        SNK_KEEP(value_2); SNK_CHECK_GC(122);
                 return value_2;
             }
         }
@@ -263,7 +260,7 @@ str nested(std::variant<Int, str, std::monostate> v, Optional<Int> w)
         if (v.index() == 0) {
             return "not positive";
         } else if (v.index() == 1) {
-            str s = *std::get_if<1>(&v);  SNK_KEEP(s, v); SNK_GC();
+            str s = *std::get_if<1>(&v);  SNK_KEEP(s); SNK_GC();
             return "text " + s;
         } else {
             return "none";
@@ -311,8 +308,7 @@ void main()
             SNK_KEEP(evaluated_once_2); SNK_CHECK(144);
     str evaluated_once_3 = match_flow::evaluated_once(3);
             SNK_KEEP(evaluated_once_3); SNK_CHECK(144);
-    py::print(evaluated_once_1, evaluated_once_2, evaluated_once_3);
-            SNK_KEEP(evaluated_once_1, evaluated_once_2, evaluated_once_3); SNK_CHECK_GC(144);
+    py::print(evaluated_once_1, evaluated_once_2, evaluated_once_3);  SNK_CHECK_GC(144);
     // L145: print(run([Move(1, 2), Move(0, 0), Say(""), Say("hi"), Move(3, 3), Quit(4), Move(100,
     //         100)]))
     std::tuple<Int, Int, Int> run_1 =
@@ -331,13 +327,13 @@ void main()
             py::init_rooted(py::make<Quit>(), 4)},
             std::variant<Move*, Quit*, Say*>{std::in_place_index<0>,
             py::init_rooted(py::make<Move>(), 100, 100)}});  SNK_KEEP(run_1); SNK_CHECK_GC(145);
-    py::print(run_1);  SNK_KEEP(run_1); SNK_CHECK_GC(145);
+    py::print(run_1);  SNK_CHECK_GC(145);
     // L146: print(run([Move(1, 1)]))
     std::tuple<Int, Int, Int> run_2 =
             match_flow::run(list<std::variant<Move*, Quit*, Say*>>{
             std::variant<Move*, Quit*, Say*>{std::in_place_index<0>,
             py::init_rooted(py::make<Move>(), 1, 1)}});  SNK_KEEP(run_2); SNK_CHECK_GC(146);
-    py::print(run_2);  SNK_KEEP(run_2); SNK_CHECK_GC(146);
+    py::print(run_2);  SNK_CHECK_GC(146);
     list<str> out_;  SNK_KEEP(out_);
     str t;  SNK_KEEP(t);
     match_flow::tokens* tokens_1 = py::make<match_flow::tokens>(
@@ -348,8 +344,8 @@ void main()
     while (tokens_1->snk_h_next(t)) {  SNK_KEEP(t); SNK_GC_POLL(148);
         out_.append(t);
     }
-            SNK_KEEP(t); SNK_DROP(t, tokens_1); SNK_CHECK(148);
-    py::print(out_);  SNK_KEEP(out_); SNK_DROP(out_); SNK_CHECK_GC(150);
+            SNK_DROP(t, tokens_1); SNK_CHECK(148);
+    py::print(out_);  SNK_DROP(out_); SNK_CHECK_GC(150);
     // L151: print(nested(5, None), nested(5, 6), nested(-1, None), nested("x", 1), nested(None,
     //         None))
     str nested_1 = match_flow::nested(
@@ -368,7 +364,6 @@ void main()
             std::variant<Int, str, std::monostate>{std::in_place_index<2>},
             Optional<Int>{py::nothing});  SNK_CHECK(151);
     py::print(nested_1, nested_2, nested_3, nested_4, nested_5);
-            SNK_KEEP(nested_1, nested_2, nested_3, nested_4);
             SNK_DROP(nested_1, nested_2, nested_3, nested_4); SNK_CHECK_GC(151);
     py::print(match_flow::level(Level::LOW), match_flow::level(Level::HIGH));  SNK_CHECK_GC(152);
 }

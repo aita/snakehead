@@ -38,7 +38,7 @@ SNK_SMALL Int add_clear(Int v)
 {
     SNK_DEF("add_clear", 16, Int);  SNK_ROOTS(v);
 
-    sort_modified_empty::xs.insert(0, v);  SNK_KEEP(v); SNK_GC();
+    sort_modified_empty::xs.insert(0, v);  SNK_GC();
     sort_modified_empty::xs.clear();  SNK_GC();
     return v;
 }
@@ -92,7 +92,7 @@ void main()
         for (fn<Int(Int)> key : held) {  SNK_KEEP(key); SNK_GC_POLL(43);
             sort_modified_empty::xs.set_slice(nullptr, nullptr, list<Int>{3, 1, 2});  SNK_CHECK(44);
             SNK_TRY {
-                sort_modified_empty::xs.sort_by(key, false);  SNK_KEEP(key); SNK_CHECK(46);
+                sort_modified_empty::xs.sort_by(key, false);  SNK_CHECK(46);
                 py::print("sorted", sort_modified_empty::xs);  SNK_CHECK(47);
             } SNK_EXCEPT(ValueError, e) {
                 // L49: print("ValueError:", e, xs)

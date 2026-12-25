@@ -83,22 +83,19 @@ void main()
     H* h = py::init_rooted(h_obj.make());  SNK_KEEP(h); SNK_CHECK_GC(24);
     // L25: print(sum((x for x in h.xs), h.swap()))
     list<Int> taken25_26 = h->xs;  SNK_KEEP(taken25_26);
-    // L25: sum((x for x in h.xs), h.swap()))
     Int arg1_of_comp = h->swap();  SNK_CHECK(25);
     Int sum_of_comp = arg1_of_comp;  SNK_KEEP(sum_of_comp);
     for (Int x : taken25_26) {  SNK_KEEP(x); SNK_POLL(25);
-        sum_of_comp += x;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp); SNK_KEEP(sum_of_comp);
+        sum_of_comp += x;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
     }
             SNK_DROP(taken25_26);
     Int taken_items25_10 = sum_of_comp;
     py::print(taken_items25_10);  SNK_CHECK_GC(25);
     // L26: print(max((x for x in range(N)), default=set_n(6)))
     Int taken26_32 = taken_source_first::N;
-    // L26: max((x for x in range(N)), default=set_n(6)))
     Int arg1_of_comp_2 = taken_source_first::set_n(6);  SNK_KEEP(arg1_of_comp_2);
     Int max_of_comp = 0;  SNK_KEEP(max_of_comp);
     bool seen_of_comp = false;
-    // L26: (x for x in range(N)), default=set_n(6)))
     Int x_from_1 = Int(0);  SNK_KEEP(x_from_1);
     Int x_to_1 = taken26_32;  SNK_KEEP(x_to_1);
     std::int64_t x_a_1 = 0;
@@ -108,7 +105,7 @@ void main()
             SNK_KEEP(x_from_1, x_to_1);
     if (x_cut_1) {
         py::RangeLoop<true> x_range_1 = py::RangeLoop<true>(x_from_1, x_to_1, 1);
-                SNK_KEEP(x_range_1, x_from_1, x_to_1); SNK_GC();
+                SNK_KEEP(x_range_1); SNK_GC();
         Int x_big_1;  SNK_KEEP(x_big_1);
         for (; x_range_1.next(x_big_1); ) {
                     SNK_KEEP(x_big_1); SNK_KEEP_MOVED(x_range_1); SNK_GC_POLL(26);
@@ -141,13 +138,10 @@ void main()
     h = py::init_rooted(h_obj_1.make());  SNK_KEEP(h); SNK_CHECK_GC(27);
     // L28: print(sorted(iter(h.xs), reverse=h.swap() == 1))
     Iterator<Int>* taken28_17 = py::iter_list(h->xs);  SNK_KEEP(taken28_17); SNK_GC();
-    // L28: sorted(iter(h.xs), reverse=h.swap() == 1))
-    // L28: h.swap() == 1))
     Int swap_1 = h->swap();  SNK_CHECK(28);
     bool arg1_of_comp_3 = swap_1 == 1;
     list<Int> comp;  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
-    // L28: iter(h.xs), reverse=h.swap() == 1))
     Iterator<Int>* generator_1 = taken28_17;  SNK_KEEP(generator_1); SNK_DROP(taken28_17);
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(28);
         comp.append(elt);
@@ -159,13 +153,10 @@ void main()
     h = py::init_rooted(h_obj_2.make());  SNK_KEEP(h); SNK_CHECK_GC(29);
     // L30: print(sorted(reversed(h.xs), reverse=h.swap() == 1))
     Iterator<Int>* taken30_17 = py::reversed_list(h->xs);  SNK_KEEP(taken30_17); SNK_GC();
-    // L30: sorted(reversed(h.xs), reverse=h.swap() == 1))
-    // L30: h.swap() == 1))
     Int swap_2 = h->swap();  SNK_CHECK(30);
     bool arg1_of_comp_4 = swap_2 == 1;
     list<Int> comp_2;  SNK_KEEP(comp_2);
     Int elt_2;  SNK_KEEP(elt_2);
-    // L30: reversed(h.xs), reverse=h.swap() == 1))
     Iterator<Int>* generator_2 = taken30_17;  SNK_KEEP(generator_2); SNK_DROP(taken30_17);
     while (generator_2->next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(30);
         comp_2.append(elt_2);
@@ -176,17 +167,13 @@ void main()
     py::print(taken_items30_10);  SNK_CHECK_GC(30);
     h = py::init_rooted(h_obj_3.make());  SNK_KEEP(h); SNK_CHECK_GC(31);
     // L32: print(sorted(map(lambda x: x + 1, h.xs), reverse=h.swap() == 1))
-    // L32: sorted(map(lambda x: x + 1, h.xs), reverse=h.swap() == 1))
     fn<Int(Int)> snk_u = lambda_closure_1{};  SNK_KEEP(snk_u);
     Iterator<Int>* taken32_17 = py::map_iter(snk_u, py::iter_list(h->xs));
-            SNK_KEEP(taken32_17, snk_u); SNK_DROP(snk_u); SNK_GC();
-    // L32: sorted(map(lambda x: x + 1, h.xs), reverse=h.swap() == 1))
-    // L32: h.swap() == 1))
+            SNK_KEEP(taken32_17); SNK_DROP(snk_u); SNK_GC();
     Int swap_3 = h->swap();  SNK_DROP(h); SNK_CHECK(32);
     bool arg1_of_comp_5 = swap_3 == 1;
     list<Int> comp_3;  SNK_KEEP(comp_3);
     Int elt_3;  SNK_KEEP(elt_3);
-    // L32: map(lambda x: x + 1, h.xs), reverse=h.swap() == 1))
     Iterator<Int>* generator_3 = taken32_17;  SNK_KEEP(generator_3); SNK_DROP(taken32_17);
     while (generator_3->next(elt_3)) {  SNK_KEEP(elt_3); SNK_GC_POLL(32);
         comp_3.append(elt_3);
@@ -202,10 +189,6 @@ void main()
     // L40: print(sum((y for y in ys), put()))
     list<Int> taken40_26 = ys->value;  SNK_KEEP(taken40_26); SNK_DROP(ys);
 
-
-
-    // L40: sum((y for y in ys), put()))
-    // L40: put()))
     Int result_1 = put();  SNK_KEEP(result_1); SNK_DROP(put); SNK_CHECK_GC(40);
     Int arg1_of_comp_6 = result_1;
 
@@ -214,11 +197,12 @@ void main()
     for (Int y : taken40_26) {  SNK_KEEP(y); SNK_POLL(40);
 
 
-        sum_of_comp_2 += y;
-                SNK_KEEP(sum_of_comp_2); SNK_GC_BIG(sum_of_comp_2); SNK_KEEP(sum_of_comp_2);
+        sum_of_comp_2 += y;  SNK_KEEP(sum_of_comp_2); SNK_GC_BIG(sum_of_comp_2);
     }
             SNK_DROP(taken40_26);
+
     Int taken_items40_10 = sum_of_comp_2;
+
     py::print(taken_items40_10);  SNK_CHECK_GC(40);
 }
 
@@ -248,11 +232,9 @@ void snk_h_top()
         // L52: print(sum((k for k in d.keys()), grow(d)))
         Iterator<Int>* taken52_26 = py::iter_view(taken_source_first::d.keys_view());
                 SNK_KEEP(taken52_26); SNK_GC();
-        // L52: sum((k for k in d.keys()), grow(d)))
         Int arg1_of_comp = taken_source_first::grow(taken_source_first::d);  SNK_CHECK(52);
         Int sum_of_comp = arg1_of_comp;  SNK_KEEP(sum_of_comp);
         Int k;  SNK_KEEP(k);
-        // L52: (k for k in d.keys()), grow(d)))
         Iterator<Int>* generator_1 = taken52_26;  SNK_KEEP(generator_1); SNK_DROP(taken52_26);
         while (generator_1->next(k)) {  SNK_KEEP(k); SNK_GC_POLL(52);
             sum_of_comp += k;  SNK_KEEP(sum_of_comp);
@@ -263,18 +245,16 @@ void snk_h_top()
     } SNK_EXCEPT(RuntimeError, e) {
         // L54: print(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(54);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(54);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(54);
     } SNK_END_TRY
     taken_source_first::d = py::stored_global<dict<Int, Int>>(dict<Int, Int>{{1, 1}, {2, 2}});
     SNK_TRY {
         // L57: print(sum((k for k in d), grow(d)))
         Iterator<Int>* taken57_26 = py::iter_view(taken_source_first::d.keys_view());
                 SNK_KEEP(taken57_26); SNK_GC();
-        // L57: sum((k for k in d), grow(d)))
         Int arg1_of_comp_2 = taken_source_first::grow(taken_source_first::d);  SNK_CHECK(57);
         Int sum_of_comp_2 = arg1_of_comp_2;  SNK_KEEP(sum_of_comp_2);
         Int k_2;  SNK_KEEP(k_2);
-        // L57: (k for k in d), grow(d)))
         Iterator<Int>* generator_2 = taken57_26;  SNK_KEEP(generator_2); SNK_DROP(taken57_26);
         while (generator_2->next(k_2)) {  SNK_KEEP(k_2); SNK_GC_POLL(57);
             sum_of_comp_2 += k_2;  SNK_KEEP(sum_of_comp_2);
@@ -285,7 +265,7 @@ void snk_h_top()
     } SNK_EXCEPT(RuntimeError, e) {
         // L59: print(e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(59);
-        py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(59);
+        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(59);
     } SNK_END_TRY
 }
 

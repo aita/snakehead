@@ -292,9 +292,8 @@ bool chained<Int>::snk_h_step(Int& out)
         if (py::delegate(inner_1, out)) {  SNK_KEEP(out);
             state = 1;
             return true;
-        } else {  SNK_KEEP(out);
         }
-                SNK_GC();
+                SNK_KEEP(out); SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 22);  SNK_GC();
             state = -1;
@@ -358,9 +357,8 @@ bool chained<double>::snk_h_step(double& out)
         if (py::delegate(inner_1, out)) {  SNK_KEEP(out);
             state = 1;
             return true;
-        } else {  SNK_KEEP(out);
         }
-                SNK_GC();
+                SNK_KEEP(out); SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 22);  SNK_GC();
             state = -1;
@@ -796,7 +794,7 @@ void main()
                     (std::pair<double, double>) j,
                     (generic_constrained_generator::sums<double, double>*) sums_2);
     while (doubles_1->snk_h_next(a)) {  SNK_KEEP(a); SNK_GC_POLL(38);
-        py::print(a);  SNK_KEEP(a); SNK_CHECK(39);
+        py::print(a);  SNK_CHECK(39);
     }
             SNK_KEEP(a); SNK_DROP(doubles_1); SNK_CHECK_GC(38);
     double b;
@@ -811,7 +809,7 @@ void main()
             py::make<generic_constrained_generator::labelled<Int>>(list<Int>{1, 2});
             SNK_KEEP(labelled_1);
     while (labelled_1->snk_h_next(c)) {  SNK_KEEP(c); SNK_GC_POLL(42);
-        py::print(c);  SNK_KEEP(c); SNK_CHECK(43);
+        py::print(c);  SNK_CHECK(43);
     }
             SNK_KEEP(c); SNK_DROP(labelled_1); SNK_CHECK(42);
     double d;
@@ -826,7 +824,7 @@ void main()
     generic_constrained_generator::chained<Int>* chained_1 =
             py::make<generic_constrained_generator::chained<Int>>(5);  SNK_KEEP(chained_1);
     while (chained_1->snk_h_next(e)) {  SNK_KEEP(e); SNK_GC_POLL(46);
-        py::print(e);  SNK_KEEP(e); SNK_CHECK(47);
+        py::print(e);  SNK_CHECK(47);
     }
             SNK_KEEP(e); SNK_DROP(chained_1); SNK_CHECK(46);
     double f;
@@ -844,11 +842,11 @@ void main()
     Iterator<Int>* generator_1 = items_1;  SNK_KEEP(generator_1);
     SNK_TRY {
         while (generator_1->next(g)) {  SNK_KEEP(g); SNK_GC_POLL(51);
-            py::print(g);  SNK_KEEP(g); SNK_CHECK(52);
+            py::print(g);  SNK_CHECK(52);
         }
                 SNK_KEEP(g);
     } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
+        py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_1); SNK_CHECK(51);
     double h;
     // L53: for h in s.items(1.5):
@@ -860,21 +858,21 @@ void main()
             py::print(h);
         }
     } SNK_FINALLY {
-        py::close_generator(generator_2);  SNK_KEEP(generator_2); SNK_GC();
+        py::close_generator(generator_2);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_2); SNK_CHECK(53);
     std::pair<Int, Int> i;  SNK_KEEP(i);
     generic_constrained_generator::sums<Int, Int>* sums_1 =
             py::make<generic_constrained_generator::sums<Int, Int>>(1, 2);  SNK_KEEP(sums_1);
     while (sums_1->snk_h_next(i)) {  SNK_KEEP(i); SNK_GC_POLL(55);
-        py::print(i);  SNK_KEEP(i); SNK_CHECK(56);
+        py::print(i);  SNK_CHECK(56);
     }
-            SNK_KEEP(i); SNK_DROP(i, sums_1); SNK_CHECK(55);
+            SNK_DROP(i, sums_1); SNK_CHECK(55);
     std::pair<double, double> j;  SNK_KEEP(j);
     generic_constrained_generator::sums<double, double>* sums_2 =
             py::make<generic_constrained_generator::sums<double, double>>(1.5, 0.5);
             SNK_KEEP(sums_2);
     while (sums_2->snk_h_next(j)) {  SNK_KEEP(j); SNK_GC_POLL(57);
-        py::print(j);  SNK_KEEP(j);
+        py::print(j);
     }
             SNK_KEEP(j); SNK_CHECK(57);
 }

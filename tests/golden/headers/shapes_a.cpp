@@ -39,7 +39,7 @@ SNK_SMALL str describe(Shape* s)
     str label_1 = ::snk::shapes_b::label(s);  SNK_KEEP(label_1); SNK_CHECK_GC(26);
     Int area_1 = s->area();  SNK_DROP(s);
     str value_1 = py::format(label_1, " of area ", area_1);
-            SNK_KEEP(value_1, label_1); SNK_DROP(label_1); SNK_CHECK_GC(26);
+            SNK_KEEP(value_1); SNK_DROP(label_1); SNK_CHECK_GC(26);
     return value_1;
 }
 

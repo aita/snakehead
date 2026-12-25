@@ -236,6 +236,14 @@ a host with a build of its own that includes a generated header needs the option
   takes 24% longer, and `str()` of an int nearly twice as long. The dev profile stays as it is. For
   the microcontroller boards see [design/consoles.md](design/consoles.md), section 4. What is smaller still changes results,
   so it is asked for by itself: `--int 64` or `32` (SPEC.md 3.3).
+- **`--cpu NAME`** (or `build(cpu="NAME")` in snakehead.build, which `--cpu baseline` overrides) is a release
+  build that may use every instruction of the processor NAME, in a directory of its own
+  (`<toolchain>-release-<NAME>`), the runtime too. NAME is the C++ compiler's (`-march`): `x86-64-v3` has AVX2,
+  `x86-64-v4` AVX-512, `native` is the machine that builds; MSVC takes the three levels `x86-64-v2` to
+  `-v4`. Without it a build runs on every machine of its target, and loops are vectorised for that
+  one's instructions (SSE2 on x86-64). The results are the same, floats included (no `a * b + c` becomes one operation).
+  On a processor without those instructions the program is stopped by the system: `--cpu native` is for a
+  program that stays where it was built. The dev profile does not change.
 - **A Windows executable reserves 8 MiB of stack** in both profiles and with every toolchain
   (`/STACK:8388608`; `-Wl,/STACK:8388608` with clang; `-Wl,--stack,8388608` with MinGW's GCC),
   Linux's default, instead of the linkers' 1 MiB: 4.3's depth limit of 1000 activations
@@ -349,6 +357,8 @@ A prototype, for microcontrollers first: [design/microcontroller.md](design/micr
 - `snakehead vm FILE` compiles FILE to an image for the register VM (FILE.shbc, or `-o PATH`).
   With `--run` it also runs it with `shvm`, the VM on this machine. The VM covers a subset;
   anything else is an error saying "not supported by the VM yet".
+- `snakehead vm --module FILE.py` (or a package's directory) compiles a module alone, for a program to load while it
+  runs: "Modules loaded while a program runs", below.
 - `snakehead repl` is the REPL. Each chunk you type is compiled on the host, with what is defined so
   far as context, and runs on the device, which keeps the definitions and the globals. A chunk is a
   line, more of them while a bracket or a triple-quoted string is open or the line ends with a
@@ -404,6 +414,63 @@ A prototype, for microcontrollers first: [design/microcontroller.md](design/micr
 - `python tests/vm_test.py` compares the VM with CPython (tests/vm/cases), replays a REPL
   transcript, and types sessions at the REPL and at CPython's prompt (tests/vm/repl_sessions.txt).
   `--device CMD` runs the transcript and the sessions against another device.
+
+## Modules loaded while a program runs
+
+A program that runs on the register VM (`snakehead vm --run`, `--kind=bytecode`, `--kind=bundle`) can load modules that it
+did not know when it was compiled: plug-ins, a user's scripts ([design/loading.md](design/loading.md), section 3).
+
+```python
+# app.py
+import importlib
+import sys
+
+import api
+
+sys.path.insert(0, "plugins")
+for name in ["greet"]:
+    importlib.import_module(name).register(api.App())
+```
+
+```python
+# plugins/greet.py
+import api
+
+
+def register(app: api.App) -> None:
+    app.add("greet", lambda who: f"hello {who}")
+```
+
+```python
+# snakehead.build, beside app.py: what the modules it loads may import of it
+build(register=["api"])
+```
+
+```bash
+snakehead vm --module plugins/greet.py    # plugins/greet.shbc
+snakehead vm app.py --run                 # or: snakehead build app.py --kind=bundle
+```
+
+CPython runs the same files, from `greet.py`.
+
+- **Where it is found**: among the modules imported already, then the program's own, then `NAME.shbc` in the directories of
+  `sys.path`, which is empty until the program adds to it. A package is one image: `snakehead vm --module plugins/pack` makes
+  `plugins/pack.shbc` of `plugins/pack/__init__.py` and all its modules.
+- **What it gives** is a module whose attributes are read when the program runs: a module of the program that imports
+  `importlib` is taken as with `--dynamic`. Its functions, classes and variables are the module's own; an exception
+  of a class of its own is caught with `except Exception` and tested with `isinstance(e, m.Error)`.
+- **What a loaded module is**: dynamic code. Its hints are not read, as CPython does not either, so an argument
+  of another type than a hint says is no error of the call; the functions of the program that it calls check theirs. It has of the
+  standard library `typing`, `dataclasses`, `enum`, `abc`, `collections`, `functools`, `itertools`, `operator`, `bisect`, `heapq`,
+  `math`, `time`, `sys`, `string`, `textwrap`, `pprint`, `graphlib` and `colorsys`, each a copy of its own
+  in the image; an import of another is an error of `vm --module`. The program gives it files and the rest, by functions in a module it exports.
+- **What it may import** of the program: the modules that `build(register=[...])` names, with their public names. Another
+  module of the program is an `ImportError` that says so.
+- **It is checked before it runs**: its instructions against the types of their operands, its tables, its version. A
+  damaged file, one made by another version, or one that is not what `vm --module` writes, is an `ImportError` naming the file and what is wrong; it
+  never reads or writes memory that is not its. That is no sandbox: a module that is loaded calls whatever the program exports, may
+  run without end, and may take all the memory there is.
+- A program compiled to C++ loads none: `importlib.import_module` is an error when it is compiled. Nor does a board's firmware.
 
 ## The formatter
 

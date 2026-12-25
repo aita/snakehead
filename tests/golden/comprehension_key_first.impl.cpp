@@ -58,12 +58,10 @@ void snk_h_top()
         for (Int k : held) {  SNK_KEEP(k); SNK_GC_POLL(10);
 
 
-            // L10: {say(1, k): [say(2, i) for i in range(k)] for k in [1, 2]})
             Int say_1 = comprehension_key_first::say(1, k);  SNK_KEEP(say_1); SNK_CHECK(10);
 
             list<Int> comp_2;  SNK_KEEP(comp_2);
 
-            // L10: [say(2, i) for i in range(k)] for k in [1, 2]})
             Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
             Int i_to_1 = k;  SNK_KEEP(i_to_1);
             std::int64_t i_a_1 = 0;
@@ -73,13 +71,12 @@ void snk_h_top()
                     SNK_KEEP(i_from_1, i_to_1);
             if (i_cut_1) {
                 py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                        SNK_KEEP(i_range_1, i_from_1, i_to_1);
+                        SNK_KEEP(i_range_1);
                 Int i_big_1;  SNK_KEEP(i_big_1);
                 for (; i_range_1.next(i_big_1); ) {
                             SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(10);
 
 
-                    // L10: [say(2, i) for i in range(k)] for k in [1, 2]})
                     Int say_2 = comprehension_key_first::say(2, i_big_1);  SNK_CHECK(10);
                     comp_2.append(say_2);
                 }
@@ -89,7 +86,6 @@ void snk_h_top()
                     const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
                     for (; i < i_end_1; i++) {  SNK_GC();
 
-                        // L10: [say(2, i) for i in range(k)] for k in [1, 2]})
                         Int say_3 = comprehension_key_first::say(2, i);  SNK_CHECK(10);
                         comp_2.append(say_3);
                     }
@@ -99,16 +95,14 @@ void snk_h_top()
         }
     }
 
-    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(10);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(10);
     // L11: print({say(3, k) + 1: {say(4, i): i for i in range(k)} for k in [1]})
     dict<Int, dict<Int, Int>> comp_3;  SNK_KEEP(comp_3);
     {
         auto&& held_2 = list<Int>{1};  SNK_KEEP(held_2);
         for (Int k_2 : held_2) {  SNK_KEEP(k_2); SNK_GC_POLL(11);
-            // L11: {say(3, k) + 1: {say(4, i): i for i in range(k)} for k in [1]})
             Int say_4 = comprehension_key_first::say(3, k_2);  SNK_KEEP(say_4); SNK_CHECK(11);
             dict<Int, Int> comp_4;  SNK_KEEP(comp_4);
-            // L11: {say(4, i): i for i in range(k)} for k in [1]})
             Int i_from_1_2 = Int(0);  SNK_KEEP(i_from_1_2);
             Int i_to_1_2 = k_2;  SNK_KEEP(i_to_1_2);
             std::int64_t i_a_1_2 = 0;
@@ -118,11 +112,10 @@ void snk_h_top()
                     SNK_KEEP(i_from_1_2, i_to_1_2);
             if (i_cut_1_2) {
                 py::RangeLoop<true> i_range_1_2 = py::RangeLoop<true>(i_from_1_2, i_to_1_2, 1);
-                        SNK_KEEP(i_range_1_2, i_from_1_2, i_to_1_2);
+                        SNK_KEEP(i_range_1_2);
                 Int i_big_1_2;  SNK_KEEP(i_big_1_2);
                 for (; i_range_1_2.next(i_big_1_2); ) {
                             SNK_KEEP(i_big_1_2); SNK_KEEP_MOVED(i_range_1_2); SNK_GC_POLL(11);
-                    // L11: {say(4, i): i for i in range(k)} for k in [1]})
                     Int say_5 = comprehension_key_first::say(4, i_big_1_2);  SNK_CHECK(11);
                     comp_4.set(say_5, i_big_1_2);
                 }
@@ -130,7 +123,6 @@ void snk_h_top()
                 for (std::int64_t i_2 = i_a_1_2; i_2 < i_b_1_2; ) {  SNK_GC_POLL(11);
                     const std::int64_t i_end_1_2 = py::range_block_end(i_2, i_b_1_2, 1);
                     for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
-                        // L11: {say(4, i): i for i in range(k)} for k in [1]})
                         Int say_6 = comprehension_key_first::say(4, i_2);  SNK_CHECK(11);
                         comp_4.set(say_6, i_2);
                     }
@@ -139,14 +131,13 @@ void snk_h_top()
             comp_3.set(say_4 + 1, comp_4);  SNK_DROP(comp_4);
         }
     }
-    py::print(comp_3);  SNK_KEEP(comp_3); SNK_DROP(comp_3); SNK_CHECK_GC(11);
+    py::print(comp_3);  SNK_DROP(comp_3); SNK_CHECK_GC(11);
     // L12: print({k: [say(5, i) for i in range(k)] for k in [2]})
     dict<Int, list<Int>> comp_5;  SNK_KEEP(comp_5);
     {
         auto&& held_3 = list<Int>{2};  SNK_KEEP(held_3);
         for (Int k_3 : held_3) {  SNK_KEEP(k_3); SNK_GC_POLL(12);
             list<Int> comp_6;  SNK_KEEP(comp_6);
-            // L12: [say(5, i) for i in range(k)] for k in [2]})
             Int i_from_1_3 = Int(0);  SNK_KEEP(i_from_1_3);
             Int i_to_1_3 = k_3;  SNK_KEEP(i_to_1_3);
             std::int64_t i_a_1_3 = 0;
@@ -156,11 +147,10 @@ void snk_h_top()
                     SNK_KEEP(i_from_1_3, i_to_1_3);
             if (i_cut_1_3) {
                 py::RangeLoop<true> i_range_1_3 = py::RangeLoop<true>(i_from_1_3, i_to_1_3, 1);
-                        SNK_KEEP(i_range_1_3, i_from_1_3, i_to_1_3);
+                        SNK_KEEP(i_range_1_3);
                 Int i_big_1_3;  SNK_KEEP(i_big_1_3);
                 for (; i_range_1_3.next(i_big_1_3); ) {
                             SNK_KEEP(i_big_1_3); SNK_KEEP_MOVED(i_range_1_3); SNK_GC_POLL(12);
-                    // L12: [say(5, i) for i in range(k)] for k in [2]})
                     Int say_7 = comprehension_key_first::say(5, i_big_1_3);  SNK_CHECK(12);
                     comp_6.append(say_7);
                 }
@@ -168,7 +158,6 @@ void snk_h_top()
                 for (std::int64_t i_3 = i_a_1_3; i_3 < i_b_1_3; ) {  SNK_GC_POLL(12);
                     const std::int64_t i_end_1_3 = py::range_block_end(i_3, i_b_1_3, 1);
                     for (; i_3 < i_end_1_3; i_3++) {  SNK_GC();
-                        // L12: [say(5, i) for i in range(k)] for k in [2]})
                         Int say_8 = comprehension_key_first::say(5, i_3);  SNK_CHECK(12);
                         comp_6.append(say_8);
                     }
@@ -177,14 +166,13 @@ void snk_h_top()
             comp_5.set(k_3, comp_6);  SNK_DROP(comp_6);
         }
     }
-    py::print(comp_5);  SNK_KEEP(comp_5); SNK_DROP(comp_5); SNK_CHECK_GC(12);
+    py::print(comp_5);  SNK_DROP(comp_5); SNK_CHECK_GC(12);
     // L13: print({"a": [say(6, i) for i in range(k)] for k in [1]})
     dict<str, list<Int>> comp_7;  SNK_KEEP(comp_7);
     {
         auto&& held_4 = list<Int>{1};  SNK_KEEP(held_4);
         for (Int k_4 : held_4) {  SNK_KEEP(k_4); SNK_GC_POLL(13);
             list<Int> comp_8;  SNK_KEEP(comp_8);
-            // L13: [say(6, i) for i in range(k)] for k in [1]})
             Int i_from_1_4 = Int(0);  SNK_KEEP(i_from_1_4);
             Int i_to_1_4 = k_4;  SNK_KEEP(i_to_1_4);
             std::int64_t i_a_1_4 = 0;
@@ -194,11 +182,10 @@ void snk_h_top()
                     SNK_KEEP(i_from_1_4, i_to_1_4);
             if (i_cut_1_4) {
                 py::RangeLoop<true> i_range_1_4 = py::RangeLoop<true>(i_from_1_4, i_to_1_4, 1);
-                        SNK_KEEP(i_range_1_4, i_from_1_4, i_to_1_4);
+                        SNK_KEEP(i_range_1_4);
                 Int i_big_1_4;  SNK_KEEP(i_big_1_4);
                 for (; i_range_1_4.next(i_big_1_4); ) {
                             SNK_KEEP(i_big_1_4); SNK_KEEP_MOVED(i_range_1_4); SNK_GC_POLL(13);
-                    // L13: [say(6, i) for i in range(k)] for k in [1]})
                     Int say_9 = comprehension_key_first::say(6, i_big_1_4);  SNK_CHECK(13);
                     comp_8.append(say_9);
                 }
@@ -206,7 +193,6 @@ void snk_h_top()
                 for (std::int64_t i_4 = i_a_1_4; i_4 < i_b_1_4; ) {  SNK_GC_POLL(13);
                     const std::int64_t i_end_1_4 = py::range_block_end(i_4, i_b_1_4, 1);
                     for (; i_4 < i_end_1_4; i_4++) {  SNK_GC();
-                        // L13: [say(6, i) for i in range(k)] for k in [1]})
                         Int say_10 = comprehension_key_first::say(6, i_4);  SNK_CHECK(13);
                         comp_8.append(say_10);
                     }
@@ -215,21 +201,19 @@ void snk_h_top()
             comp_7.set("a", comp_8);  SNK_DROP(comp_8);
         }
     }
-    py::print(comp_7);  SNK_KEEP(comp_7); SNK_DROP(comp_7); SNK_CHECK_GC(13);
+    py::print(comp_7);  SNK_DROP(comp_7); SNK_CHECK_GC(13);
     SNK_TRY {
         // L15: print({1 // k: [say(7, i) for i in range(2)] for k in [0]})
         dict<Int, list<Int>> comp_9;  SNK_KEEP(comp_9);
         {
             auto&& held_5 = list<Int>{0};  SNK_KEEP(held_5);
             for (Int k_5 : held_5) {  SNK_KEEP(k_5); SNK_GC_POLL(15);
-                // L15: {1 // k: [say(7, i) for i in range(2)] for k in [0]})
                 Int floordiv_1{};
                 SNK_REQUIRE(py::floordiv(Int(1), k_5, floordiv_1), 15);  SNK_KEEP(floordiv_1);
                 list<Int> comp_10;  SNK_KEEP(comp_10);
                 for (std::int64_t i_5 = 0; i_5 < 2; ) {  SNK_GC_POLL(15);
                     const std::int64_t i_end_1_5 = py::range_block_end(i_5, 2, 1);
                     for (; i_5 < i_end_1_5; i_5++) {  SNK_GC();
-                        // L15: [say(7, i) for i in range(2)] for k in [0]})
                         Int say_11 = comprehension_key_first::say(7, py::small(i_5));
                                 SNK_CHECK(15);
                         comp_10.append(say_11);
@@ -238,11 +222,11 @@ void snk_h_top()
                 comp_9.set(floordiv_1, comp_10);  SNK_DROP(comp_10);
             }
         }
-        py::print(comp_9);  SNK_KEEP(comp_9); SNK_DROP(comp_9); SNK_CHECK_GC(15);
+        py::print(comp_9);  SNK_DROP(comp_9); SNK_CHECK_GC(15);
     } SNK_EXCEPT(ZeroDivisionError, e) {
         // L17: print(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(17);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(17);
     } SNK_END_TRY
 }
 

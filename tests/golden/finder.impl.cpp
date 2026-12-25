@@ -42,7 +42,6 @@ void load(str name)
         str ftype_attr = ftype_name.slice(ftype_name.rfind(".") + 1, py::len(ftype_name));
                 SNK_KEEP(ftype_attr); SNK_GC();
         if (py::len(ftype_attr) > 4 && ftype_attr.startswith("__") && ftype_attr.endswith("__")) {
-            // L11: reflect.find_type(name, Plugin)
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("'", ftype_name, "' is not a class derived from Plugin"))),
                     11);
@@ -51,73 +50,60 @@ void load(str name)
         if (ftype_name == "Plugin") {
             ftype_value = &::snk::addons::Plugin::descriptor;  SNK_KEEP(ftype_value);
         } else if (ftype_name == "Settings") {
-            // L11: reflect.find_type(name, Plugin)
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("'", ftype_name, "' is not a class derived from Plugin"))),
                     11);
         } else if (ftype_name == "__main__.Plugin") {
             ftype_value = &::snk::addons::Plugin::descriptor;  SNK_KEEP(ftype_value);
         } else if (ftype_name == "__main__.Settings") {
-            // L11: reflect.find_type(name, Plugin)
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("'", ftype_name, "' is not a class derived from Plugin"))),
                     11);
         } else if (ftype_name == "__main__.get_type_hints") {
-            // L11: reflect.find_type(name, Plugin)
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("'", ftype_name, "' is not a class derived from Plugin"))),
                     11);
         } else if (ftype_name == "__main__.load") {
-            // L11: reflect.find_type(name, Plugin)
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("'", ftype_name, "' is not a class derived from Plugin"))),
                     11);
         } else if (ftype_name == "__main__.main") {
-            // L11: reflect.find_type(name, Plugin)
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("'", ftype_name, "' is not a class derived from Plugin"))),
                     11);
         } else if (ftype_name == "__main__.reflect") {
-            // L11: reflect.find_type(name, Plugin)
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("'", ftype_name, "' is not a class derived from Plugin"))),
                     11);
         } else if (ftype_name == "addons.DEFAULT") {
-            // L11: reflect.find_type(name, Plugin)
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("'", ftype_name, "' is not a class derived from Plugin"))),
                     11);
         } else if (ftype_name == "addons.Plugin") {
             ftype_value = &::snk::addons::Plugin::descriptor;  SNK_KEEP(ftype_value);
         } else if (ftype_name == "addons.Settings") {
-            // L11: reflect.find_type(name, Plugin)
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("'", ftype_name, "' is not a class derived from Plugin"))),
                     11);
         } else if (ftype_name == "addons.Upper") {
             ftype_value = &::snk::addons::Upper::descriptor;  SNK_KEEP(ftype_value);
         } else if (ftype_name == "addons.dataclass") {
-            // L11: reflect.find_type(name, Plugin)
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("'", ftype_name, "' is not a class derived from Plugin"))),
                     11);
         } else if (ftype_name == "get_type_hints") {
-            // L11: reflect.find_type(name, Plugin)
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("'", ftype_name, "' is not a class derived from Plugin"))),
                     11);
         } else if (ftype_name == "load") {
-            // L11: reflect.find_type(name, Plugin)
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("'", ftype_name, "' is not a class derived from Plugin"))),
                     11);
         } else if (ftype_name == "main") {
-            // L11: reflect.find_type(name, Plugin)
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("'", ftype_name, "' is not a class derived from Plugin"))),
                     11);
         } else if (ftype_name == "reflect") {
-            // L11: reflect.find_type(name, Plugin)
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("'", ftype_name, "' is not a class derived from Plugin"))),
                     11);
@@ -129,13 +115,13 @@ void load(str name)
     } SNK_EXCEPT(TypeError, e) {
         // L13: print("TypeError:", e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
-        py::print("TypeError:", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(13);
+        py::print("TypeError:", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(13);
         returning = true;
     } SNK_END_TRY
     if (returning)
         return;
     if (t == none) {
-        py::print(name, "not found");  SNK_KEEP(name); SNK_CHECK_GC(16);
+        py::print(name, "not found");  SNK_CHECK_GC(16);
         return;
     }
     ::snk::addons::Plugin* tcall_value;
@@ -149,7 +135,6 @@ void load(str name)
         tcall_value = py::init(py::make<::snk::addons::Plugin>(), py::small(tcall_arg0));
                 SNK_KEEP(tcall_value);
     } else {
-        // L18: t(3)
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(
                 str(
@@ -158,29 +143,25 @@ void load(str name)
     }
     ::snk::addons::Plugin* p = tcall_value;  SNK_KEEP(p);
     // L19: print(name, t.__name__, t.__module__, p.run())
-    str snk_u = py::type_attr_name(t);  SNK_KEEP(snk_u, t); SNK_GC();
-    str snk_u_1 = py::type_attr_module(t);  SNK_KEEP(snk_u_1, t); SNK_GC();
+    str snk_u = py::type_attr_name(t);  SNK_KEEP(snk_u); SNK_GC();
+    str snk_u_1 = py::type_attr_module(t);  SNK_KEEP(snk_u_1); SNK_GC();
     str run_1 = p->run();  SNK_KEEP(run_1); SNK_CHECK(19);
-    py::print(name, snk_u, snk_u_1, run_1);
-            SNK_KEEP(name, run_1, snk_u, snk_u_1); SNK_CHECK_GC(19);
+    py::print(name, snk_u, snk_u_1, run_1);  SNK_CHECK_GC(19);
     SNK_TRY {
         fn<str(str)> rmeth_value;  SNK_KEEP(rmeth_value);
         // L21: shout = reflect.method(p, "shout", str, str)
         ::snk::addons::Plugin* rmeth_obj = p;  SNK_KEEP(rmeth_obj);
         str rmeth_name = "shout";  SNK_KEEP(rmeth_name);
         if (rmeth_name == "n") {
-            // L21: reflect.method(p, "shout", str, str)
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("'n' of '", py::type_attr_name(py::type_of(rmeth_obj)),
                     "' is not a method"))), 21);
         } else if (rmeth_name == "run") {
-            // L21: reflect.method(p, "shout", str, str)
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("method 'run' of '",
                     py::type_attr_name(py::type_of(rmeth_obj)), "' is not a (str) -> str"))), 21);
         } else if (rmeth_name == "shout") {
             if (py::is<::snk::addons::Upper>(rmeth_obj)) {
-                // L21: reflect.method(p, "shout", str, str)
                 SNK_REQUIRE(
                         (py::narrowed_ok<::snk::addons::Upper, ::snk::addons::Plugin>(rmeth_obj,
                         nullptr)), 21);
@@ -188,13 +169,11 @@ void load(str name)
                         py::narrowed_cast<::snk::addons::Upper, ::snk::addons::Plugin>(rmeth_obj),
                         &::snk::addons::Upper::shout);  SNK_KEEP(rmeth_value); SNK_GC();
             } else {
-                // L21: reflect.method(p, "shout", str, str)
                 SNK_RAISE(py::exception_with<AttributeError>(
                         py::box(py::format("'", py::type_attr_name(py::type_of(rmeth_obj)),
                         "' object has no attribute '", rmeth_name, "'"))), 21);
             }
         } else {
-            // L21: reflect.method(p, "shout", str, str)
             SNK_RAISE(py::exception_with<AttributeError>(
                     py::box(py::format("'", py::type_attr_name(py::type_of(rmeth_obj)),
                     "' object has no attribute '", rmeth_name, "'"))), 21);
@@ -203,11 +182,11 @@ void load(str name)
         fn<str(str)> shout = rmeth_value;  SNK_KEEP(shout); SNK_DROP(rmeth_value);
         // L22: print(shout("hi"))
         str result_1 = shout("hi");  SNK_KEEP(result_1); SNK_DROP(shout); SNK_CHECK_GC(22);
-        py::print(result_1);  SNK_KEEP(result_1); SNK_DROP(result_1); SNK_CHECK_GC(22);
+        py::print(result_1);  SNK_DROP(result_1); SNK_CHECK_GC(22);
     } SNK_EXCEPT(AttributeError, e) {
         // L24: print("AttributeError:", e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(24);
-        py::print("AttributeError:", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(24);
+        py::print("AttributeError:", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(24);
     } SNK_END_TRY
 }
 

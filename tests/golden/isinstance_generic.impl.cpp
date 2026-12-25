@@ -31,16 +31,14 @@ SNK_SMALL str kind(A* a)
 {
     SNK_DEF("kind", 38, str);  SNK_ROOTS(a, (str) name_1);
 
-    if (py::is_of_generic(a, py::type_id("__main__", "Box"))) {  SNK_KEEP(a);
+    if (py::is_of_generic(a, py::type_id("__main__", "Box"))) {
         // L40: return "box " + a.name()
         str name_1 = a->name();  SNK_KEEP(name_1);
         return "box " + name_1;
-    } else {  SNK_KEEP(a);
     }
             SNK_GC();
-    if (py::is_of_generic(a, py::type_id("__main__", "Num")) || py::is<Other>(a)) {  SNK_KEEP(a);
+    if (py::is_of_generic(a, py::type_id("__main__", "Num")) || py::is<Other>(a)) {
         return "num or other";
-    } else {  SNK_KEEP(a);
     }
             SNK_DROP(a); SNK_GC();
     return "plain";
@@ -63,7 +61,7 @@ SNK_SMALL str member(std::variant<Box<Int>*, str> x)
     if (x.index() == 0) {
         // L54: return f"box of {x.v + 1}"
         str value_1 = py::format("box of ", (*std::get_if<0>(&x))->v + 1);
-                SNK_KEEP(value_1, x); SNK_CHECK_GC(54);
+                SNK_KEEP(value_1); SNK_CHECK_GC(54);
         return value_1;
     }
     return (*std::get_if<1>(&x)).upper();
@@ -85,7 +83,7 @@ SNK_SMALL str three(std::variant<Pair<Int, str>*, Pair<str, Int>*, Int> x)
 
     if (x.index() == 2) {
         // L66: return str(x + 1)
-        str tmp_1 = py::to_str(*std::get_if<2>(&x) + 1);  SNK_KEEP(tmp_1, x); SNK_CHECK_GC(66);
+        str tmp_1 = py::to_str(*std::get_if<2>(&x) + 1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(66);
         return tmp_1;
     }
     if (x.index() == 0 || x.index() == 1) {
@@ -110,9 +108,9 @@ Int total(std::variant<Leaf<Int>*, Node<Int>*> t)
     }
     // L90: return total(t.left) + total(t.right)
     Int total_1 = isinstance_generic::total((*std::get_if<1>(&t))->left);
-            SNK_KEEP(total_1, t); SNK_CHECK_GC(90);
+            SNK_KEEP(total_1); SNK_CHECK_GC(90);
     Int total_2 = isinstance_generic::total((*std::get_if<1>(&t))->right);
-            SNK_KEEP(total_2, t); SNK_DROP(t); SNK_CHECK_GC(90);
+            SNK_KEEP(total_2); SNK_DROP(t); SNK_CHECK_GC(90);
     return total_1 + total_2;
 }
 
@@ -150,16 +148,15 @@ void main()
     // L95: print([kind(a) for a in things], [isinstance(a, Num) for a in things])
     list<str> comp;  SNK_KEEP(comp);
     for (A* a : things) {  SNK_KEEP(a); SNK_GC_POLL(95);
-        // L95: [kind(a) for a in things], [isinstance(a, Num) for a in things])
         str kind_1 = isinstance_generic::kind(a);  SNK_CHECK(95);
         comp.append(kind_1);
     }
     list<bool> comp_2;  SNK_KEEP(comp_2);
     for (A* a_2 : things) {  SNK_KEEP(a_2); SNK_GC_POLL(95);
-        comp_2.append(py::is_of_generic(a_2, py::type_id("__main__", "Num")));  SNK_KEEP(a_2);
+        comp_2.append(py::is_of_generic(a_2, py::type_id("__main__", "Num")));
     }
             SNK_DROP(things);
-    py::print(comp, comp_2);  SNK_KEEP(comp, comp_2); SNK_DROP(comp, comp_2); SNK_CHECK_GC(95);
+    py::print(comp, comp_2);  SNK_DROP(comp, comp_2); SNK_CHECK_GC(95);
     // L96: print(opt(None), opt(Box(4)), member(Box(5)), member("s"))
     Int snk_u = isinstance_generic::opt(nullptr);  SNK_KEEP(snk_u);
     Int snk_u_1 = isinstance_generic::opt(py::init(box_obj.make(), 4));
@@ -169,8 +166,7 @@ void main()
             SNK_KEEP(member_1); SNK_CHECK_GC(96);
     str member_2 = isinstance_generic::member(
             std::variant<Box<Int>*, str>{std::in_place_index<1>, "s"});  SNK_CHECK(96);
-    py::print(snk_u, snk_u_1, member_1, member_2);
-            SNK_KEEP(member_1, snk_u, snk_u_1); SNK_DROP(member_1); SNK_CHECK_GC(96);
+    py::print(snk_u, snk_u_1, member_1, member_2);  SNK_DROP(member_1); SNK_CHECK_GC(96);
     // L97: print(
     //          either(Pair(1, "a")),
     //          either(Pair("a", 1)),
@@ -196,7 +192,6 @@ void main()
     py::print(snk_u_2, snk_u_3, snk_u_4,
             py::line_arg(three_1),
             py::line_arg(three_2));
-            SNK_KEEP(snk_u_2, snk_u_3, snk_u_4);
             SNK_DROP(snk_u_2, snk_u_3, snk_u_4, three_1, three_2); SNK_CHECK_GC(102);
     py::print(isinstance_generic::not_box(nullptr),
             isinstance_generic::not_box(py::init(box_obj_2.make(), 2.5)),
@@ -226,7 +221,7 @@ void main()
             py::init_rooted(py::make<Node<Int>>(), n, n)});  SNK_KEEP(total_3); SNK_CHECK_GC(111);
     py::print(
             py::line_arg(total_1), total_2, total_3, n.index() == 0, n.index() == 1);
-            SNK_KEEP(total_2, total_3); SNK_DROP(n); SNK_CHECK_GC(111);
+            SNK_DROP(n); SNK_CHECK_GC(111);
 }
 
 // isinstance_generic.py's top, which the initialisation runs.

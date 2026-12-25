@@ -118,6 +118,7 @@ void main()
                     (Part*) p_2, (list<Strict*>) strict, (list<Int>) comp_2, (Strict*) s,
                     (Int) snk_u, (Int) sum_of_comp, (Part*) p_3, (Int) sum_of_comp_2, (Part*) p_4);
     Part* p;
+    // L51: for name, size in [("a", 1), ("b", -1), ("s1", 3), ("s2", 30), ("c", 2)]:
     {
         auto&& held = list<std::pair<str, Int>>{std::pair<str, Int>{"a", 1},
                 std::pair<str, Int>{"b", -1}, std::pair<str, Int>{"s1", 3},
@@ -152,7 +153,7 @@ void main()
         comp_2.append(s->limit);
     }
             SNK_DROP(strict);
-    py::print(comp_2);  SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(60);
+    py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(60);
     seen.clear();  SNK_GC();
     std::int64_t refused = 0;
     for (std::int64_t i = 0; i < 20000; ) {  SNK_GC_POLL(63);
@@ -173,17 +174,14 @@ void main()
     Int snk_u = py::len(seen);  SNK_KEEP(snk_u);
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     for (Part* p_3 : seen) {  SNK_KEEP(p_3); SNK_POLL(70);
-        sum_of_comp += p_3->size;
-                SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp); SNK_KEEP(sum_of_comp);
+        sum_of_comp += p_3->size;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
     }
     Int sum_of_comp_2 = 0;  SNK_KEEP(sum_of_comp_2);
     for (Part* p_4 : seen) {  SNK_KEEP(p_4); SNK_POLL(70);
-        sum_of_comp_2 += py::len(p_4->parts);
-                SNK_KEEP(sum_of_comp_2); SNK_GC_BIG(sum_of_comp_2); SNK_KEEP(sum_of_comp_2);
+        sum_of_comp_2 += py::len(p_4->parts);  SNK_KEEP(sum_of_comp_2); SNK_GC_BIG(sum_of_comp_2);
     }
             SNK_DROP(seen);
-    py::print(snk_u, refused, sum_of_comp, sum_of_comp_2);
-            SNK_KEEP(sum_of_comp, sum_of_comp_2, snk_u); SNK_CHECK_GC(70);
+    py::print(snk_u, refused, sum_of_comp, sum_of_comp_2);  SNK_CHECK_GC(70);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

@@ -64,9 +64,8 @@ bool again::snk_h_step(Int& out)
         if (py::delegate(inner_1, out)) {  SNK_KEEP(out);
             state = 1;
             return true;
-        } else {  SNK_KEEP(out);
         }
-                SNK_GC();
+                SNK_KEEP(out); SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 55);  SNK_GC();
             state = -1;
@@ -135,16 +134,16 @@ void main()
                     (Int) tmp_1, (Int) tmp_2, (Int) tmp_3, (Iterator<Int>*) g, (Int) tmp_4,
                     (Int) tmp_5, (Int) tmp_6);
     while (each_1->snk_h_next(n)) {  SNK_KEEP(n); SNK_GC_POLL(61);
-        py::print(n);  SNK_KEEP(n); SNK_CHECK(62);
+        py::print(n);  SNK_CHECK(62);
     }
             SNK_KEEP(n); SNK_DROP(each_1); SNK_CHECK_GC(61);
     str s;  SNK_KEEP(s);
     generator_generic::each<str>* each_2 =
             py::make<generator_generic::each<str>>(list<str>{"a", "b"});  SNK_KEEP(each_2);
     while (each_2->snk_h_next(s)) {  SNK_KEEP(s); SNK_GC_POLL(63);
-        py::print(s);  SNK_KEEP(s); SNK_CHECK(64);
+        py::print(s);  SNK_CHECK(64);
     }
-            SNK_KEEP(s); SNK_DROP(each_2, s); SNK_CHECK(63);
+            SNK_DROP(each_2, s); SNK_CHECK(63);
     Point* p = nullptr;
     generator_generic::each<Point*>* each_3 =
             py::make<generator_generic::each<Point*>>(
@@ -161,7 +160,7 @@ void main()
     generator_generic::again* again_1 = py::make<generator_generic::again>(list<Int>{4, 5});
             SNK_KEEP(again_1);
     while (again_1->snk_h_next(v)) {  SNK_KEEP(v); SNK_GC_POLL(67);
-        py::print("again", v);  SNK_KEEP(v); SNK_CHECK(68);
+        py::print("again", v);  SNK_CHECK(68);
     }
             SNK_KEEP(v); SNK_DROP(again_1); SNK_CHECK(67);
     Int t;  SNK_KEEP(t);
@@ -169,14 +168,14 @@ void main()
             py::make<generator_generic::tagged<Int>>(list<Int>{7, 8, 9});  SNK_KEEP(tagged_1);
     SNK_TRY {
         while (tagged_1->snk_h_next(t)) {  SNK_KEEP(t); SNK_GC_POLL(69);
-            py::print(t);  SNK_KEEP(t); SNK_CHECK(70);
+            py::print(t);  SNK_CHECK(70);
             if (t == 8) {
                 break;
             }
         }
                 SNK_KEEP(t); SNK_CHECK(69);
     } SNK_FINALLY {
-        py::close_generator(tagged_1);  SNK_KEEP(tagged_1); SNK_GC();
+        py::close_generator(tagged_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(tagged_1); SNK_PASS();
     std::pair<str, double> item73_8;  SNK_KEEP(item73_8);
     generator_generic::pairs<str, double>* pairs_1 =
@@ -187,7 +186,7 @@ void main()
         auto& [k, v2] = held;
         py::print(k, v2);  SNK_CHECK(74);
     }
-            SNK_KEEP(item73_8); SNK_DROP(pairs_1, item73_8); SNK_CHECK(73);
+            SNK_DROP(pairs_1, item73_8); SNK_CHECK(73);
     str w;  SNK_KEEP(w);
     // L75: for w in Bag(["p", "q"]).twice(2):
     //          print("bag", w)
@@ -196,26 +195,25 @@ void main()
     Iterator<str>* generator_1 = twice_1;  SNK_KEEP(generator_1);
     SNK_TRY {
         while (generator_1->next(w)) {  SNK_KEEP(w); SNK_GC_POLL(75);
-            py::print("bag", w);  SNK_KEEP(w); SNK_CHECK(76);
+            py::print("bag", w);  SNK_CHECK(76);
         }
                 SNK_KEEP(w);
     } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
+        py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_1, w); SNK_CHECK(75);
     Bag<Int>* bag = py::init(py::make<Bag<Int>>(), list<Int>{1, 2});  SNK_KEEP(bag);
     Iterator<Int>* it = bag->each();  SNK_KEEP(it); SNK_CHECK(78);
     // L79: print("bag next", next(it), next(it), next(it, 0))
-    Int tmp_1 = py::next_or_stop(it);  SNK_KEEP(tmp_1, it); SNK_CHECK_GC(79);
-    Int tmp_2 = py::next_or_stop(it);  SNK_KEEP(tmp_2, it); SNK_CHECK_GC(79);
-    Int tmp_3 = py::next_or(it, 0);  SNK_KEEP(tmp_3, it); SNK_DROP(it); SNK_CHECK_GC(79);
-    py::print("bag next", tmp_1, tmp_2, tmp_3);
-            SNK_KEEP(tmp_1, tmp_2, tmp_3); SNK_DROP(bag); SNK_CHECK_GC(79);
+    Int tmp_1 = py::next_or_stop(it);  SNK_KEEP(tmp_1); SNK_CHECK_GC(79);
+    Int tmp_2 = py::next_or_stop(it);  SNK_KEEP(tmp_2); SNK_CHECK_GC(79);
+    Int tmp_3 = py::next_or(it, 0);  SNK_KEEP(tmp_3); SNK_DROP(it); SNK_CHECK_GC(79);
+    py::print("bag next", tmp_1, tmp_2, tmp_3);  SNK_DROP(bag); SNK_CHECK_GC(79);
     Iterator<Int>* g = py::make<generator_generic::each<Int>>(list<Int>{10, 20});  SNK_KEEP(g);
     // L81: print(next(g), next(g), next(g, -1))
-    Int tmp_4 = py::next_or_stop(g);  SNK_KEEP(tmp_4, g); SNK_CHECK_GC(81);
-    Int tmp_5 = py::next_or_stop(g);  SNK_KEEP(tmp_5, g); SNK_CHECK_GC(81);
-    Int tmp_6 = py::next_or(g, -1);  SNK_KEEP(tmp_6, g); SNK_DROP(g); SNK_CHECK_GC(81);
-    py::print(tmp_4, tmp_5, tmp_6);  SNK_KEEP(tmp_4, tmp_5, tmp_6); SNK_CHECK_GC(81);
+    Int tmp_4 = py::next_or_stop(g);  SNK_KEEP(tmp_4); SNK_CHECK_GC(81);
+    Int tmp_5 = py::next_or_stop(g);  SNK_KEEP(tmp_5); SNK_CHECK_GC(81);
+    Int tmp_6 = py::next_or(g, -1);  SNK_KEEP(tmp_6); SNK_DROP(g); SNK_CHECK_GC(81);
+    py::print(tmp_4, tmp_5, tmp_6);  SNK_CHECK_GC(81);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

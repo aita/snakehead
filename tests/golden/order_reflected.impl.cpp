@@ -92,7 +92,7 @@ SNK_SMALL Version* made(Int n, bool dev)
 {
     SNK_DEF("made", 54, Version*);  SNK_ROOTS(n);
 
-    py::print("made", n);  SNK_KEEP(n); SNK_CHECK_GC(55);
+    py::print("made", n);  SNK_CHECK_GC(55);
     return dev ? static_cast<Version*>(py::init(py::make<Dev>(), n))
             : py::init(py::make<Version>(), n);
 }
@@ -105,7 +105,6 @@ str shown(list<Version*> vs)
     // L60: return " ".join(f"{type(v).__name__}{v.n}" for v in vs)
     list<str> comp;  SNK_ROOTS(vs, comp, (Version*) v);
     for (Version* v : vs) {  SNK_KEEP(v); SNK_GC_POLL(60);
-        // L60: (f"{type(v).__name__}{v.n}" for v in vs)
         str value_1 = py::format(py::type_attr_name(py::type_of(v)), v->n);  SNK_CHECK(60);
         comp.append(value_1);
     }
@@ -117,7 +116,7 @@ bool lambda_closure_0::operator()(Version* left, Version* right)
 {
     SNK_DEF("<lambda>", 71, bool);
 
-    // L71: orted(vs)))
+    // L71: sorted(vs)
     bool value_1;
     if (py::reflected_first(left, right)) {
         bool _gt_1 = right->snk_u_ZuZugt_Zu(left);  SNK_CHECK(71);
@@ -133,7 +132,7 @@ bool lambda_closure_1::operator()(Version* left, Version* right)
 {
     SNK_DEF("<lambda>", 72, bool);
 
-    // L72: orted(vs, reverse=True)))
+    // L72: sorted(vs, reverse=True)
     bool value_1;
     if (py::reflected_first(left, right)) {
         bool _gt_1 = right->snk_u_ZuZugt_Zu(left);  SNK_CHECK(72);
@@ -149,7 +148,7 @@ bool lambda_closure_2::operator()(Version* left, Version* right)
 {
     SNK_DEF("<lambda>", 73, bool);
 
-    // L73: in(vs).n, max(vs).n, min(vs[0], vs[1]).n, max(vs[0], vs[1]).n)
+    // L73: min(vs)
     bool value_1;
     if (py::reflected_first(left, right)) {
         bool _gt_1 = right->snk_u_ZuZugt_Zu(left);  SNK_CHECK(73);
@@ -165,7 +164,7 @@ bool lambda_closure_3::operator()(Version* left, Version* right)
 {
     SNK_DEF("<lambda>", 73, bool);
 
-    // L73: ax(vs).n, min(vs[0], vs[1]).n, max(vs[0], vs[1]).n)
+    // L73: max(vs)
     bool value_1;
     if (py::reflected_first(left, right)) {
         bool _lt_1 = right->snk_u_ZuZult_Zu(left);  SNK_CHECK(73);
@@ -181,7 +180,7 @@ bool lambda_closure_4::operator()(Version* left, Version* right)
 {
     SNK_DEF("<lambda>", 73, bool);
 
-    // L73: in(vs[0], vs[1]).n, max(vs[0], vs[1]).n)
+    // L73: min(vs[0], vs[1])
     bool value_1;
     if (py::reflected_first(left, right)) {
         bool _gt_1 = right->snk_u_ZuZugt_Zu(left);  SNK_CHECK(73);
@@ -197,7 +196,7 @@ bool lambda_closure_5::operator()(Version* left, Version* right)
 {
     SNK_DEF("<lambda>", 73, bool);
 
-    // L73: ax(vs[0], vs[1]).n)
+    // L73: max(vs[0], vs[1])
     bool value_1;
     if (py::reflected_first(left, right)) {
         bool _lt_1 = right->snk_u_ZuZult_Zu(left);  SNK_CHECK(73);
@@ -213,7 +212,7 @@ bool lambda_closure_6::operator()(Version* left, Version* right)
 {
     SNK_DEF("<lambda>", 76, bool);
 
-    // L76: eapq.heappush(heap, x)
+    // L76: heapq.heappush(heap, x)
     bool value_1;
     if (py::reflected_first(left, right)) {
         bool _gt_1 = right->snk_u_ZuZugt_Zu(left);  SNK_CHECK(76);
@@ -229,7 +228,7 @@ bool lambda_closure_7::operator()(Version* left, Version* right)
 {
     SNK_DEF("<lambda>", 78, bool);
 
-    // L78: eapq.heappop(heap) for _ in vs]))
+    // L78: heapq.heappop(heap)
     bool value_1;
     if (py::reflected_first(left, right)) {
         bool _gt_1 = right->snk_u_ZuZugt_Zu(left);  SNK_CHECK(78);
@@ -245,7 +244,7 @@ bool lambda_closure_8::operator()(Version* left, Version* right)
 {
     SNK_DEF("<lambda>", 79, bool);
 
-    // L79: s.sort()
+    // L79: vs.sort()
     bool value_1;
     if (py::reflected_first(left, right)) {
         bool _gt_1 = right->snk_u_ZuZugt_Zu(left);  SNK_CHECK(79);
@@ -261,7 +260,7 @@ bool lambda_closure_9::operator()(Version* left, Version* right)
 {
     SNK_DEF("<lambda>", 80, bool);
 
-    // L80: isect.bisect_left(vs, Version(2)), bisect.bisect_right(vs, Dev(4)))
+    // L80: bisect.bisect_left(vs, Version(2))
     bool value_1;
     if (py::reflected_first(left, right)) {
         bool _gt_1 = right->snk_u_ZuZugt_Zu(left);  SNK_CHECK(80);
@@ -277,7 +276,7 @@ bool lambda_closure_10::operator()(Version* left, Version* right)
 {
     SNK_DEF("<lambda>", 80, bool);
 
-    // L80: isect.bisect_right(vs, Dev(4)))
+    // L80: bisect.bisect_right(vs, Dev(4))
     bool value_1;
     if (py::reflected_first(left, right)) {
         bool _gt_1 = right->snk_u_ZuZugt_Zu(left);  SNK_CHECK(80);
@@ -402,7 +401,6 @@ void main()
     Version* part_ordered_5 = order_reflected::made(1, false);
             SNK_KEEP(part_ordered_5); SNK_CHECK(69);
     Version* part_ordered_with_5 = order_reflected::made(2, true);  SNK_CHECK(69);
-    // L69: made(1, False) < made(2, True), made(3, True) < made(2, False))
     bool value_7;
     if (py::reflected_first(part_ordered_5, part_ordered_with_5)) {
         bool _gt_6 = part_ordered_with_5->snk_u_ZuZugt_Zu(part_ordered_5);  SNK_CHECK(69);
@@ -416,7 +414,6 @@ void main()
     Version* part_ordered_6 = order_reflected::made(3, true);
             SNK_KEEP(part_ordered_6); SNK_CHECK(69);
     Version* part_ordered_with_6 = order_reflected::made(2, false);  SNK_CHECK(69);
-    // L69: made(3, True) < made(2, False))
     bool value_8;
     if (py::reflected_first(part_ordered_6, part_ordered_with_6)) {
         bool _gt_7 = part_ordered_with_6->snk_u_ZuZugt_Zu(part_ordered_6);  SNK_CHECK(69);
@@ -433,20 +430,18 @@ void main()
             py::init(py::make<Nightly>(), 4), py::init(py::make<Version>(), 2)};  SNK_KEEP(vs);
     // L71: print(shown(sorted(vs)))
     list<Version*> tmp_1 = py::sorted_less(vs, lambda_closure_0{}, false);
-            SNK_KEEP(tmp_1, vs); SNK_CHECK_GC(71);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(71);
     str shown_1 = order_reflected::shown(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(71);
     py::print(shown_1);  SNK_CHECK_GC(71);
     // L72: print(shown(sorted(vs, reverse=True)))
     list<Version*> tmp_2 = py::sorted_less(vs, lambda_closure_1{}, true);
-            SNK_KEEP(tmp_2, vs); SNK_CHECK_GC(72);
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(72);
     str shown_2 = order_reflected::shown(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(72);
     py::print(shown_2);  SNK_CHECK_GC(72);
     // L73: print(min(vs).n, max(vs).n, min(vs[0], vs[1]).n, max(vs[0], vs[1]).n)
-    Version* tmp_3 = py::list_min_less(vs, lambda_closure_2{});
-            SNK_KEEP(tmp_3, vs); SNK_CHECK_GC(73);
+    Version* tmp_3 = py::list_min_less(vs, lambda_closure_2{});  SNK_KEEP(tmp_3); SNK_CHECK_GC(73);
     Int snk_u_4 = tmp_3->n;  SNK_KEEP(snk_u_4); SNK_DROP(tmp_3);
-    Version* tmp_4 = py::list_max_less(vs, lambda_closure_3{});
-            SNK_KEEP(tmp_4, vs); SNK_CHECK_GC(73);
+    Version* tmp_4 = py::list_max_less(vs, lambda_closure_3{});  SNK_KEEP(tmp_4); SNK_CHECK_GC(73);
     Int snk_u_5 = tmp_4->n;  SNK_KEEP(snk_u_5); SNK_DROP(tmp_4);
     Version* item_1 = nullptr;
     SNK_REQUIRE(vs.item(0, item_1), 73);
@@ -464,8 +459,7 @@ void main()
     fn<bool(Version*, Version*)> snk_u_10 = lambda_closure_5{};
     Version* tmp_6 = py::list_max_less(snk_u_9, snk_u_10);  SNK_KEEP(tmp_6); SNK_CHECK_GC(73);
     Int snk_u_11 = tmp_6->n;  SNK_DROP(tmp_6);
-    py::print(snk_u_4, snk_u_5, snk_u_8, snk_u_11);
-            SNK_KEEP(snk_u_4, snk_u_5, snk_u_8); SNK_CHECK_GC(73);
+    py::print(snk_u_4, snk_u_5, snk_u_8, snk_u_11);  SNK_CHECK_GC(73);
     list<Version*> heap;  SNK_KEEP(heap);
     for (Version* x : vs) {  SNK_KEEP(x); SNK_GC_POLL(75);
         ::snk::heapq::_heappush_objects<Version*>(heap, x, lambda_closure_6{});  SNK_CHECK(76);
@@ -476,7 +470,6 @@ void main()
     // L78: print(shown([heapq.heappop(heap) for _ in vs]))
     list<Version*> comp;  SNK_KEEP(comp);
     for (Version* ZuZu78_16 : vs) {  SNK_GC_POLL(78);
-        // L78: [heapq.heappop(heap) for _ in vs]))
         Version* _heappop_objects_1 = ::snk::heapq::_heappop_objects<Version*>(heap,
                 lambda_closure_7{});  SNK_CHECK(78);
         comp.append(_heappop_objects_1);
@@ -494,8 +487,7 @@ void main()
     fn<bool(Version*, Version*)> less_1 = lambda_closure_10{};
     Int _bisect_right_objects_1 = ::snk::bisect::_bisect_right_objects<Version*>(vs, x_2, 0,
             Optional<Int>{py::nothing}, less_1);  SNK_DROP(vs); SNK_CHECK(80);
-    py::print(_bisect_left_objects_1, _bisect_right_objects_1);
-            SNK_KEEP(_bisect_left_objects_1); SNK_CHECK_GC(80);
+    py::print(_bisect_left_objects_1, _bisect_right_objects_1);  SNK_CHECK_GC(80);
     // L81: print(Alone(1) < Alone(2), Alone(1) > Alone(2))
     Alone* part_ordered_7 = py::init(alone_obj.make(), 1);  SNK_KEEP(part_ordered_7); SNK_GC();
     Alone* part_ordered_with_7 = py::init(alone_obj_1.make(), 2);

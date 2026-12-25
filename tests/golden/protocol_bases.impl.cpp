@@ -75,7 +75,7 @@ SNK_SMALL str Loud::read(Int n)
 {
     SNK_DEF("read", 61, str);  SNK_ROOTS(n);
 
-    py::print("read", n);  SNK_KEEP(n); SNK_CHECK_GC(62);
+    py::print("read", n);  SNK_CHECK_GC(62);
     // L63: return super().read(n)
     str read_1 = Text::read(n);  SNK_CHECK(63);
     return read_1;
@@ -100,12 +100,11 @@ void snk_h_top()
     Text* same_2 = protocol_bases::same<Text*>(protocol_bases::t);  SNK_CHECK(93);
     Int snk_u_1 = same_2->tell();
     Int finish_1 = protocol_bases::finish<Text*>(protocol_bases::t);  SNK_CHECK(93);
-    py::print(twice_1, snk_u, snk_u_1, finish_1);
-            SNK_KEEP(twice_1); SNK_DROP(twice_1); SNK_CHECK_GC(93);
+    py::print(twice_1, snk_u, snk_u_1, finish_1);  SNK_DROP(twice_1); SNK_CHECK_GC(93);
     // L94: print(twice(Loud("xyzw")))
     str twice_2 = protocol_bases::twice<Loud*>(py::init(loud_obj.make(), "xyzw"));
             SNK_KEEP(twice_2); SNK_CHECK_GC(94);
-    py::print(twice_2);  SNK_KEEP(twice_2); SNK_DROP(twice_2); SNK_CHECK_GC(94);
+    py::print(twice_2);  SNK_DROP(twice_2); SNK_CHECK_GC(94);
     protocol_bases::files = py::stored_global<list<File*>>(
             list<File*>{py::make<File_of<Text*>>(py::init(py::make<Text>(), "12345")),
             py::make<File_of<Loud*>>(py::init(py::make<Loud>(), "6789"))});
@@ -121,8 +120,7 @@ void snk_h_top()
             str head_1 = protocol_bases::head<File*>(f_2);  SNK_CHECK(97);
             File* f_3 = protocol_bases::f;
             Int finish_2 = protocol_bases::finish<File*>(f_3);  SNK_CHECK(97);
-            py::print(twice_3, head_1, finish_2);
-                    SNK_KEEP(twice_3); SNK_DROP(twice_3); SNK_CHECK(97);
+            py::print(twice_3, head_1, finish_2);  SNK_DROP(twice_3); SNK_CHECK(97);
         }
     }
     protocol_bases::kept = py::stored_global<ReadSeeker*>(

@@ -278,7 +278,7 @@ bool File_lines::body_1(str& out)
 
     switch (tstate_1) {
     case 0:
-        // L94: inner:
+        // L94: inner
         tmp_1 = py::narrow_object<File, Resource>(snk_h_self_result_94_23);
         if (py::raised()) {
             py::tb_here(&fn_, 94);
@@ -525,12 +525,11 @@ void main()
     Circle* grow_1 = c->grow();  SNK_CHECK(140);
     Int snk_u_1 = grow_1->radius;  SNK_KEEP(snk_u_1);
     str show_2 = c->show();  SNK_CHECK(140);
-    py::print(show_1, snk_u, snk_u_1, show_2);
-            SNK_KEEP(show_1, snk_u, snk_u_1); SNK_DROP(show_1); SNK_CHECK_GC(140);
+    py::print(show_1, snk_u, snk_u_1, show_2);  SNK_DROP(show_1); SNK_CHECK_GC(140);
     // L141: d = Dot.make("dot").set_radius(9)
     Shape* make_1 = py::class_object<Dot>()->make("dot");  SNK_KEEP(make_1); SNK_CHECK_GC(141);
     Dot* tmp_1 = py::narrow_object<Dot, Shape>(make_1);
-            SNK_KEEP(tmp_1, make_1); SNK_DROP(make_1); SNK_CHECK_GC(141);
+            SNK_KEEP(tmp_1); SNK_DROP(make_1); SNK_CHECK_GC(141);
     Circle* set_radius_1 = tmp_1->set_radius(9);  SNK_DROP(tmp_1);
     Dot* d = py::narrow_object<Dot, Circle>(set_radius_1);  SNK_KEEP(d); SNK_CHECK_GC(141);
     // L142: print(d.show(), d.radius, d.me.radius, type(d.renamed("x")).__name__)
@@ -542,9 +541,7 @@ void main()
     Dot* tmp_3 = py::narrow_object<Dot, Shape>(renamed_1);  SNK_KEEP(tmp_3); SNK_CHECK_GC(142);
     str snk_u_4 = py::type_attr_name(py::type_of(tmp_3));
             SNK_KEEP(snk_u_4); SNK_DROP(tmp_3); SNK_GC();
-    py::print(show_3, snk_u_2, snk_u_3, snk_u_4);
-            SNK_KEEP(show_3, snk_u_2, snk_u_3, snk_u_4); SNK_DROP(show_3, snk_u_4);
-            SNK_CHECK_GC(142);
+    py::print(show_3, snk_u_2, snk_u_3, snk_u_4);  SNK_DROP(show_3, snk_u_4); SNK_CHECK_GC(142);
     // L143: found = d.find("x")
     Shape* self_result = d->find("x");  SNK_KEEP(self_result);
     Dot* self_narrowed;
@@ -552,7 +549,7 @@ void main()
         self_narrowed = none;  SNK_KEEP(self_narrowed);
     } else {
         self_narrowed = py::narrow_object<Dot, Shape>(self_result);
-                SNK_KEEP(self_narrowed, self_result); SNK_CHECK_GC(143);
+                SNK_KEEP(self_narrowed); SNK_CHECK_GC(143);
     }
             SNK_DROP(self_result);
     Dot* found = self_narrowed;  SNK_KEEP(found); SNK_DROP(self_narrowed);
@@ -560,7 +557,7 @@ void main()
         // L145: print(found.radius, found.show())
         Int snk_u_5 = found->radius;  SNK_KEEP(snk_u_5);
         str show_4 = found->show();  SNK_CHECK(145);
-        py::print(snk_u_5, show_4);  SNK_KEEP(snk_u_5); SNK_CHECK_GC(145);
+        py::print(snk_u_5, show_4);  SNK_CHECK_GC(145);
     }
             SNK_DROP(found);
     // L146: print(d.find("nope") is None, d.bigger(Dot("big").set_scale(50.0)).radius)
@@ -570,7 +567,7 @@ void main()
         self_narrowed_2 = none;  SNK_KEEP(self_narrowed_2);
     } else {
         self_narrowed_2 = py::narrow_object<Dot, Shape>(self_result_2);
-                SNK_KEEP(self_narrowed_2, self_result_2); SNK_CHECK_GC(146);
+                SNK_KEEP(self_narrowed_2); SNK_CHECK_GC(146);
     }
             SNK_DROP(self_result_2);
     bool snk_u_6 = self_narrowed_2 == none;  SNK_DROP(self_narrowed_2);
@@ -591,8 +588,7 @@ void main()
     Shape* set_scale_4 = make_2->set_scale(4.0);
             SNK_KEEP(set_scale_4); SNK_DROP(make_2); SNK_CHECK(148);
     str show_7 = set_scale_4->show();  SNK_DROP(set_scale_4); SNK_CHECK(148);
-    py::print(show_5, show_6, show_7);
-            SNK_KEEP(show_5, show_6); SNK_DROP(show_5, show_6); SNK_CHECK_GC(148);
+    py::print(show_5, show_6, show_7);  SNK_DROP(show_5, show_6); SNK_CHECK_GC(148);
     // L149: a = Shape("a").under(Shape("b").under(Shape("c")))
     Shape* self_1 = py::init(py::make<Shape>(), "a");
     Shape* under_1 = py::init(py::make<Shape>(), "b")->under(py::init(py::make<Shape>(), "c"));
@@ -606,16 +602,15 @@ void main()
     while (Shape_chain_1->snk_h_next(n)) {  SNK_KEEP(n); SNK_GC_POLL(150);
         comp.append(n->name);
     }
-            SNK_KEEP(n); SNK_DROP(Shape_chain_1, n); SNK_CHECK(150);
+            SNK_DROP(Shape_chain_1, n); SNK_CHECK(150);
     list<Shape*> twins_1 = a->twins();  SNK_KEEP(twins_1); SNK_DROP(a); SNK_CHECK(150);
-    py::print(comp, py::len(twins_1));  SNK_KEEP(comp); SNK_DROP(comp, twins_1); SNK_CHECK_GC(150);
+    py::print(comp, py::len(twins_1));  SNK_DROP(comp, twins_1); SNK_CHECK_GC(150);
     File* f;
     // L151: with File() as f:
     //           print(f.write("hello"))
     File* file_1 = py::init_rooted(py::make<File>());  SNK_KEEP(file_1); SNK_CHECK_GC(151);
     SNK_WITH(file_1, 151, Resource* self_result_3) {
                 SNK_KEEP(self_result_3);
-        // L151: f:
         File* tmp_6 = py::narrow_object<File, Resource>(self_result_3);
                 SNK_KEEP(tmp_6); SNK_CHECK_GC(151);
         f = tmp_6;  SNK_KEEP(f); SNK_DROP(tmp_6);
@@ -632,7 +627,6 @@ void main()
     File* file_2 = py::init_rooted(py::make<File>());  SNK_KEEP(file_2); SNK_CHECK_GC(154);
     SNK_WITH(file_2, 154, Resource* self_result_4) {
                 SNK_KEEP(self_result_4);
-        // L154: g, Resource() as h:
         File* tmp_7 = py::narrow_object<File, Resource>(self_result_4);
                 SNK_KEEP(tmp_7); SNK_CHECK_GC(154);
         g = tmp_7;  SNK_KEEP(g); SNK_DROP(tmp_7);
@@ -661,11 +655,9 @@ void main()
         }
                 SNK_KEEP(x); SNK_CHECK(157);
     } SNK_FINALLY {
-        py::close_generator(File_lines_1);  SNK_KEEP(File_lines_1); SNK_GC();
+        py::close_generator(File_lines_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(File_lines_1, x); SNK_PASS();
-    py::print(snk_u_8, snk_u_9, comp_2);
-            SNK_KEEP(comp_2, snk_u_8, snk_u_9); SNK_DROP(comp_2, snk_u_8, snk_u_9);
-            SNK_CHECK_GC(157);
+    py::print(snk_u_8, snk_u_9, comp_2);  SNK_DROP(comp_2, snk_u_8, snk_u_9); SNK_CHECK_GC(157);
     py::print(Vec{}.unit() + Vec{2, 3}, Vec{1, 2}.times(3));  SNK_CHECK_GC(158);
     Tree* t = py::init_rooted(tree_obj.make(), 1,
             py::init_rooted(py::make<Tree>(), 2, nullptr, nullptr),
@@ -676,7 +668,7 @@ void main()
     Int total_1 = t->total();  SNK_KEEP(total_1); SNK_CHECK(160);
     Tree* copy_1 = t->copy();  SNK_DROP(t); SNK_CHECK(160);
     str _str_1 = copy_1->str_();  SNK_CHECK(160);
-    py::print(total_1, _str_1);  SNK_KEEP(total_1); SNK_CHECK_GC(160);
+    py::print(total_1, _str_1);  SNK_CHECK_GC(160);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

@@ -39,11 +39,9 @@ str describe(Perm p)
     {
         auto&& held = enum_members_(Perm{});  SNK_KEEP(held); SNK_GC();
         for (Perm m : held) {  SNK_KEEP(m); SNK_GC_POLL(63);
-            Optional<str> n = enum_name_or_none_(m);  SNK_KEEP(n, m);
-            if (enum_contains_(p, m)) {  SNK_KEEP(m);
-                out_ = py::own::append(out_, out_room, n != py::none ? *n : "?");
-                        SNK_KEEP(out_, n, out_);
-            } else {  SNK_KEEP(m);
+            Optional<str> n = enum_name_or_none_(m);  SNK_KEEP(n);
+            if (enum_contains_(p, m)) {
+                out_ = py::own::append(out_, out_room, n != py::none ? *n : "?");  SNK_KEEP(out_);
             }
                     SNK_DROP(n);
         }
@@ -68,16 +66,15 @@ void main()
                     (Color) Color_first_1, (str) Color_mix_1, (Suit) print_arg0, (str) print_arg1,
                     (list<Suit>) print_arg2, (str) print_arg3, (str) print_arg4);
     py::print(rw, str(repr_text(rw)), enum_features::union_text_(enum_name_or_none_(rw)),
-            enum_value_(rw), rw == Perm::RW);  SNK_KEEP(rw); SNK_CHECK_GC(72);
+            enum_value_(rw), rw == Perm::RW);  SNK_CHECK_GC(72);
     Perm rx = Perm::X | Perm::R;  SNK_KEEP(rx);
     py::print(rx, str(repr_text(rx)), enum_contains_(rx, Perm::R), enum_contains_(rx, Perm::W),
-            !enum_contains_(rx, Perm::W));  SNK_KEEP(rx); SNK_GC();
+            !enum_contains_(rx, Perm::W));  SNK_GC();
     Perm none = rw & Perm::X;  SNK_KEEP(none);
     py::print(none, str(repr_text(none)), enum_features::union_text_(enum_name_or_none_(none)),
-            enum_value_(none) != 0, enum_value_(rw) != 0);  SNK_KEEP(none, rw); SNK_CHECK_GC(76);
-    if (!(enum_value_(none) != 0)) {  SNK_KEEP(none);
+            enum_value_(none) != 0, enum_value_(rw) != 0);  SNK_CHECK_GC(76);
+    if (!(enum_value_(none) != 0)) {
         py::print("empty");  SNK_GC();
-    } else {  SNK_KEEP(none);
     }
             SNK_DROP(none); SNK_GC();
     list<Perm> comp;  SNK_KEEP(comp);
@@ -90,20 +87,19 @@ void main()
     list<Perm> perms = comp;  SNK_KEEP(perms); SNK_DROP(comp);
     // L80: print(~Perm.R, ~rw, rw ^ Perm.RW, Perm(5), Perm["RW"], perms, len(Perm))
     Perm snk_u = enum_invert_(Perm::R);  SNK_KEEP(snk_u); SNK_GC();
-    Perm snk_u_1 = enum_invert_(rw);  SNK_KEEP(snk_u_1, rw); SNK_GC();
+    Perm snk_u_1 = enum_invert_(rw);  SNK_KEEP(snk_u_1); SNK_GC();
     Perm snk_u_2 = rw ^ Perm::RW;  SNK_KEEP(snk_u_2);
     std::int64_t member_1 = enum_index_(Perm{}, 5);  SNK_GC();
     if (member_1 < 0) {
         py::raise_kind(py::FaultKind::ValueError, enum_missing_(Perm{}, 5, 80));  SNK_CHECK_GC(80);
     }
     py::print(snk_u, snk_u_1, snk_u_2, static_cast<Perm>(member_1), Perm::RW, perms, 3);
-            SNK_KEEP(perms, snk_u, snk_u_1, snk_u_2); SNK_DROP(perms, snk_u, snk_u_1, snk_u_2);
-            SNK_CHECK_GC(80);
+            SNK_DROP(perms, snk_u, snk_u_1, snk_u_2); SNK_CHECK_GC(80);
     list<Optional<str>> comp_2;  SNK_KEEP(comp_2);
     {
         auto&& held_2 = enum_members_(Perm{});  SNK_KEEP(held_2); SNK_GC();
         for (Perm m_2 : held_2) {  SNK_KEEP(m_2); SNK_GC_POLL(81);
-            comp_2.append(enum_name_or_none_(m_2));  SNK_KEEP(m_2);
+            comp_2.append(enum_name_or_none_(m_2));
         }
     }
     list<Optional<str>> names = comp_2;  SNK_KEEP(names); SNK_DROP(comp_2);
@@ -111,21 +107,20 @@ void main()
     str describe_1 = enum_features::describe(rx);
             SNK_KEEP(describe_1); SNK_DROP(rx); SNK_CHECK(82);
     str describe_2 = enum_features::describe(Perm::RW);  SNK_CHECK(82);
-    py::print(describe_1, describe_2, names);
-            SNK_KEEP(describe_1, names); SNK_DROP(describe_1, names); SNK_CHECK_GC(82);
+    py::print(describe_1, describe_2, names);  SNK_DROP(describe_1, names); SNK_CHECK_GC(82);
     dict<Perm, str> flags = dict<Perm, str>{{Perm::R, "read"}, {rw, "read-write"}};
             SNK_KEEP(flags);
     // L84: print(flags[Perm.RW], Perm.R | Perm.W in flags)
     str item_1{};
     SNK_REQUIRE(flags.item(Perm::RW, item_1), 84);  SNK_KEEP(item_1);
     py::print(item_1, flags.contains(Perm::R | Perm::W));
-            SNK_KEEP(item_1); SNK_DROP(flags, item_1); SNK_CHECK_GC(84);
+            SNK_DROP(flags, item_1); SNK_CHECK_GC(84);
     Mode m = Mode::A | Mode::C;  SNK_KEEP(m);
     // L86: print(m, repr(m), m.name, m + 1, m | 4, repr(Mode.A | 4), ~Mode.A, repr(~Mode.A),
     //         Mode(16))
-    str snk_u_3 = str(repr_text(m));  SNK_KEEP(snk_u_3, m); SNK_GC();
-    Optional<str> snk_u_4 = enum_name_or_none_(m);  SNK_KEEP(snk_u_4, m); SNK_GC();
-    Int snk_u_5 = enum_value_(m) + 1;  SNK_KEEP(snk_u_5, m); SNK_GC();
+    str snk_u_3 = str(repr_text(m));  SNK_KEEP(snk_u_3); SNK_GC();
+    Optional<str> snk_u_4 = enum_name_or_none_(m);  SNK_KEEP(snk_u_4); SNK_GC();
+    Int snk_u_5 = enum_value_(m) + 1;  SNK_KEEP(snk_u_5); SNK_GC();
     std::int64_t member_2 = enum_index_(Mode{}, 4);  SNK_GC();
     if (member_2 < 0) {
         py::raise_kind(py::FaultKind::ValueError, enum_missing_(Mode{}, 4, 86));  SNK_CHECK_GC(86);
@@ -146,10 +141,9 @@ void main()
     }
     py::print(m, snk_u_3, enum_features::union_text_(snk_u_4), snk_u_5, snk_u_6, snk_u_7, snk_u_8,
             snk_u_9, static_cast<Mode>(member_4));
-            SNK_KEEP(m, snk_u_3, snk_u_5, snk_u_6, snk_u_7, snk_u_8, snk_u_9);
             SNK_DROP(snk_u_3, snk_u_4, snk_u_6, snk_u_7, snk_u_8, snk_u_9); SNK_CHECK_GC(86);
     py::print(py::format(m), py::format(rw), m & Mode::B, enum_value_(Mode::B).value() * 2,
-            enum_value_(Mode::B).value() * 2);  SNK_KEEP(m, rw); SNK_DROP(m, rw); SNK_CHECK_GC(87);
+            enum_value_(Mode::B).value() * 2);  SNK_DROP(m, rw); SNK_CHECK_GC(87);
     list<Color> comp_3;  SNK_KEEP(comp_3);
     {
         auto&& held_3 = enum_members_(Color{});  SNK_KEEP(held_3); SNK_GC();
@@ -168,8 +162,7 @@ void main()
         py::raise_kind(py::FaultKind::ValueError, enum_missing_(Color{}, 2, 90));  SNK_CHECK_GC(90);
     }
     py::print(crimson, snk_u_10, snk_u_11, static_cast<Color>(member_5), Color::RED, 3, colors);
-            SNK_KEEP(colors, crimson, snk_u_11); SNK_DROP(colors, crimson, snk_u_11);
-            SNK_CHECK_GC(90);
+            SNK_DROP(colors, crimson, snk_u_11); SNK_CHECK_GC(90);
     // L91: print(Color.parse("blue"), Color.first(), Color.count(), Color.RED.warm,
     //         Color.BLUE.warm)
     Color Color_parse_1 = enum_features::Color_parse("blue");
@@ -177,14 +170,12 @@ void main()
     Color Color_first_1 = enum_features::Color_first();  SNK_KEEP(Color_first_1); SNK_CHECK(91);
     py::print(Color_parse_1, Color_first_1, enum_features::Color_count(),
             enum_features::Color_warm(Color::RED), enum_features::Color_warm(Color::BLUE));
-            SNK_KEEP(Color_first_1, Color_parse_1); SNK_DROP(Color_first_1, Color_parse_1);
-            SNK_CHECK_GC(91);
+            SNK_DROP(Color_first_1, Color_parse_1); SNK_CHECK_GC(91);
     // L92: print(Color.RED.mix(Color.LIME), Color.GREEN.parse("red"))
     str Color_mix_1 = enum_features::Color_mix(Color::RED, Color::GREEN);
             SNK_KEEP(Color_mix_1); SNK_CHECK(92);
     Color Color_parse_2 = enum_features::Color_parse("red");  SNK_CHECK(92);
-    py::print(Color_mix_1, Color_parse_2);
-            SNK_KEEP(Color_mix_1); SNK_DROP(Color_mix_1); SNK_CHECK_GC(92);
+    py::print(Color_mix_1, Color_parse_2);  SNK_DROP(Color_mix_1); SNK_CHECK_GC(92);
     // L93: print(Suit.HEARTS, repr(Suit.SPADES), [Suit.HEARTS, Suit.SPADES], f"{Suit.SPADES}",
     //         str(Suit.HEARTS))
     Suit print_arg0 = Suit::HEARTS;  SNK_KEEP(print_arg0);
@@ -197,7 +188,6 @@ void main()
     str print_arg4 = enum_features::Suit_str_(Suit::HEARTS);  SNK_KEEP(print_arg4); SNK_CHECK(93);
     str print_text0 = enum_features::Suit_str_(print_arg0);  SNK_DROP(print_arg0); SNK_CHECK(93);
     py::print(print_text0, print_arg1, print_arg2, print_arg3, print_arg4);
-            SNK_KEEP(print_arg1, print_arg2, print_arg3, print_arg4);
             SNK_DROP(print_arg1, print_arg2, print_arg3, print_arg4); SNK_CHECK_GC(93);
     // L94: print(Perm(8))
     std::int64_t member_6 = enum_index_(Perm{}, 8);  SNK_GC();
@@ -214,9 +204,9 @@ SNK_SMALL Color Color_parse(str s)
 
     // L30: return Color[s.upper()]
     str value_1 = s.upper();  SNK_KEEP(value_1); SNK_DROP(s); SNK_GC();
-    int member_1 = enum_name_index_(Color{}, value_1);  SNK_KEEP(value_1); SNK_GC();
+    int member_1 = enum_name_index_(Color{}, value_1);  SNK_GC();
     if (member_1 < 0) {
-        py::raise_key_error(py::box(value_1));  SNK_KEEP(value_1); SNK_CHECK_GC(30);
+        py::raise_key_error(py::box(value_1));  SNK_CHECK_GC(30);
     }
     return static_cast<Color>(member_1);
 }

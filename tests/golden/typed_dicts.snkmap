@@ -9,31 +9,31 @@ file typed_dicts.impl.cpp typed_dicts.py
 114 25 def describe(m: Movie) -> str:
 118 26 if "year" in m:
 120 27 return m["title"] + " (" + str(m["year"]) + ")"
-128 28 return m["title"]
-f 115 129 25 describe
-132 31 def make(title: str) -> Movie:
-136 32 return {"title": title}
-f 133 137 31 make
-140 35 def main() -> None:
-152 36 m: Movie = {"title": "Alien", "year": 1979}
-154 37 print(m, describe(m), len(m))
-157 38 n = make("Heat")
-159 39 print(n, describe(n), "year" in n, "year" not in n, n.get("year"), n.get("year", 0))
-164 40 n["year"] = 1995
-166 41 print(n, n.get("year"), n["year"] + 1)
-171 42 del n["year"]
-172 43 print(n, len(n))
-173 44 late: Movie = {"year": 2001, "title": "Late"}
-174 45 print(late, late == {"title": "Late", "year": 2001}, late == m)
-176 46 alias = late
-177 47 alias["title"] = "Later"
-178 48 print(late["title"], late.get("title"))
-179 49 o = Options(name="run", level=2)
-180 50 print(o, "verbose" in o)
-181 51 o["verbose"] = True
-182 52 print(o)
-183 53 shelf: Shelf = {"label": "sci-fi", "movies": [m, {"title": "Dune"}]}
-187 54 shelf["movies"].append(make("Moon"))
-190 55 print(shelf, len(shelf["movies"]))
-192 56 print(n["year"])
-f 141 194 35 main
+127 28 return m["title"]
+f 115 128 25 describe
+131 31 def make(title: str) -> Movie:
+135 32 return {"title": title}
+f 132 136 31 make
+139 35 def main() -> None:
+151 36 m: Movie = {"title": "Alien", "year": 1979}
+153 37 print(m, describe(m), len(m))
+155 38 n = make("Heat")
+157 39 print(n, describe(n), "year" in n, "year" not in n, n.get("year"), n.get("year", 0))
+162 40 n["year"] = 1995
+164 41 print(n, n.get("year"), n["year"] + 1)
+169 42 del n["year"]
+170 43 print(n, len(n))
+171 44 late: Movie = {"year": 2001, "title": "Late"}
+172 45 print(late, late == {"title": "Late", "year": 2001}, late == m)
+174 46 alias = late
+175 47 alias["title"] = "Later"
+176 48 print(late["title"], late.get("title"))
+177 49 o = Options(name="run", level=2)
+178 50 print(o, "verbose" in o)
+179 51 o["verbose"] = True
+180 52 print(o)
+181 53 shelf: Shelf = {"label": "sci-fi", "movies": [m, {"title": "Dune"}]}
+185 54 shelf["movies"].append(make("Moon"))
+188 55 print(shelf, len(shelf["movies"]))
+190 56 print(n["year"])
+f 140 192 35 main

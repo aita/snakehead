@@ -114,7 +114,7 @@ void main()
     Int snk_u_1 = c_macro_names::snk_u_Zuleave(1, 5);  SNK_KEEP(snk_u_1);
     Based_* _based_1 = py::init_rooted(_based_obj.make(), 3);  SNK_KEEP(_based_1); SNK_CHECK_GC(55);
     Int _raise_1 = _based_1->snk_u_Zuraise(4);  SNK_DROP(_based_1); SNK_CHECK(55);
-    py::print(snk_u, snk_u_1, _raise_1);  SNK_KEEP(snk_u, snk_u_1); SNK_CHECK_GC(55);
+    py::print(snk_u, snk_u_1, _raise_1);  SNK_CHECK_GC(55);
     py::print(c_macro_names::M_PI_, c_macro_names::DBL_MAX_, c_macro_names::EINVAL_,
             c_macro_names::SEEK_SET_, c_macro_names::PATH_MAX_);  SNK_CHECK_GC(56);
     py::print(c_macro_names::FLT_MAX_(1, 7), c_macro_names::FLT_MAX_(1, 2),
@@ -133,8 +133,7 @@ void main()
     for (std::int64_t M_PI_Zu66_24 = 0; M_PI_Zu66_24 < 3; M_PI_Zu66_24++) {  SNK_GC();
         comp.append(py::small(M_PI_Zu66_24));
     }
-    py::print(STDIN_FILENO_, comp);
-            SNK_KEEP(STDIN_FILENO_, comp); SNK_DROP(STDIN_FILENO_, comp); SNK_CHECK_GC(66);
+    py::print(STDIN_FILENO_, comp);  SNK_DROP(STDIN_FILENO_, comp); SNK_CHECK_GC(66);
 }
 
 // c_macro_names.py's top, which the initialisation runs.

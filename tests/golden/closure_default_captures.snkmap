@@ -53,6 +53,6 @@ f 112 122 23 outer
 127 34 return z + q
 131 50 b = Base()
 138 51 print(b.go(), b.texts("x"), b.made(), Base.cm(1))
-145 52 print(Box("a").get(1), Box(3).get(0))
-f 132 148 1 <module>
-152 50 b = Base()
+144 52 print(Box("a").get(1), Box(3).get(0))
+f 132 147 1 <module>
+151 50 b = Base()

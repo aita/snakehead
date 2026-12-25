@@ -133,7 +133,7 @@ Int churn(Int n)
             SNK_ROOTS(total, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(61);
@@ -229,7 +229,7 @@ Int change(Store* s, Int i, Int k)
     out_.append(tmp_2);
     // L90: items.insert(n % 11, pair(n + 2))
     Node* pair_3 = threads_racefree_marks::pair(n + 2);  SNK_KEEP(pair_3); SNK_CHECK(90);
-    items.insert(n % 11, pair_3);  SNK_KEEP(pair_3); SNK_GC();
+    items.insert(n % 11, pair_3);  SNK_GC();
     if (i % 9 == 0) {
         out_ += items.slice(5, 25);  SNK_KEEP(out_); SNK_GC();
         list<Node*> comp;  SNK_KEEP(comp);
@@ -241,18 +241,18 @@ Int change(Store* s, Int i, Int k)
                 comp.append(pair_4);
             }
         }
-        items.set_slice(5, 25, comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(93);
+        items.set_slice(5, 25, comp);  SNK_DROP(comp); SNK_CHECK_GC(93);
         items.reverse();  SNK_GC();
     }
     if (i % 23 == 0) {
-        out_.extend(items);  SNK_KEEP(items); SNK_GC();
+        out_.extend(items);  SNK_GC();
         list<Node*> kept = items.slice(0, py::int_constant<std::int64_t{9223372036854775807}>());
                 SNK_KEEP(kept); SNK_GC();
         items.clear();  SNK_GC();
-        items.extend(kept);  SNK_KEEP(kept); SNK_DROP(kept); SNK_GC();
+        items.extend(kept);  SNK_DROP(kept); SNK_GC();
     }
     str name = py::to_str(n % 40);  SNK_KEEP(name); SNK_GC();
-    Node* old = py::load(s->names).get_or_none(name);  SNK_KEEP(old, name); SNK_GC();
+    Node* old = py::load(s->names).get_or_none(name);  SNK_KEEP(old); SNK_GC();
     if (old != none) {
         out_.append(old);
     }
@@ -295,7 +295,7 @@ Int change(Store* s, Int i, Int k)
         {
             auto held = py::load(s->pairs).slice(0, 30);  SNK_KEEP(held); SNK_GC();
             for (std::pair<Int, Node*> p : held) {  SNK_KEEP(p); SNK_GC_POLL(119);
-                comp_2.append(std::get<1>(p));  SNK_KEEP(p);
+                comp_2.append(std::get<1>(p));
             }
         }
         out_ += comp_2;  SNK_KEEP(out_); SNK_DROP(comp_2); SNK_GC();
@@ -318,7 +318,7 @@ Int change(Store* s, Int i, Int k)
     }
     py::store(s, s->either, py::stored<std::variant<Node*, str, std::monostate>>(s, value_1));
     if (was.index() == 0) {
-        out_.append(*std::get_if<0>(&was));  SNK_KEEP(was); SNK_GC();
+        out_.append(*std::get_if<0>(&was));  SNK_GC();
     }
     out_.append(std::get<0>(py::load(s->both)));  SNK_GC();
     // L128: s.both = (pair(n), "both" + name)
@@ -437,7 +437,7 @@ void main()
         t->join(Optional<double>{py::nothing});  SNK_CHECK(158);
     }
             SNK_DROP(t, ts);
-    py::print(bads);  SNK_KEEP(bads); SNK_DROP(bads); SNK_CHECK_GC(159);
+    py::print(bads);  SNK_DROP(bads); SNK_CHECK_GC(159);
     {
         auto held = py::load_global(threads_racefree_marks::STORES);  SNK_KEEP(held);
         for (Store* s : held) {  SNK_KEEP(s); SNK_GC_POLL(160);
@@ -450,7 +450,6 @@ void main()
             Int snk_u = py::len(
                     py::line_arg(py::load(s->items)));  SNK_KEEP(snk_u);
             bool comp_3 = true;
-            // L163: all([x.whole() == 0 for x in s.items]),
             list<bool> comp_4;  SNK_KEEP(comp_4);
             const bool comp_own_1_2 = comp_4.unshared();
             {
@@ -467,7 +466,6 @@ void main()
             }
                     SNK_DROP(comp_4);
             bool comp_5 = true;
-            // L164: all([x.whole() == 0 for x in s.names.values()]),
             list<bool> comp_6;  SNK_KEEP(comp_6);
             {
                 auto held_3 = py::load(s->names).values();  SNK_KEEP(held_3);
@@ -485,7 +483,6 @@ void main()
                     SNK_DROP(comp_6);
             py::print(snk_u, comp_3, comp_5,
                     py::load(s->count) == py::load_global(threads_racefree_marks::BIG));
-                    SNK_KEEP(snk_u);
         }
     }
 }

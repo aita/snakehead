@@ -145,66 +145,66 @@ file math.impl.cpp ../../stdlib/math.py
 635 724 a = 1
 636 725 d = 0
 642 726 for s in reversed(range(_bit_length(c))):
-653 727 prev = d
-655 728 d = c >> s
-657 729 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
-672 727 prev = d
-674 728 d = c >> s
-676 729 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
-688 731 return a - 1 if a > n // a else a
-705 734 def comb(n: int, k: int, /) -> int:
-709 747 if n < 0:
-711 748 raise ValueError("n must be a non-negative integer")
-714 749 if k < 0:
-716 750 raise ValueError("k must be a non-negative integer")
-719 751 if k > n:
-720 752 return 0
-722 753 k = min(k, n - k)
-723 758 factors = [n - k + j for j in range(1, k + 1)]
-744 759 composite = [False] * (k + 1)
-746 760 first = n - k + 1
-766 761 for p in range(2, k + 1):
-776 762 if composite[p]:
-777 763 continue
-779 764 m = 2 * p
-780 765 while m <= k:
-781 766 composite[m] = True
-782 767 m += p
-784 768 e = 0
-785 769 q = k
-786 770 while q > 0:
-787 771 q //= p
-788 772 e += q
-790 773 j = (p - first % p) % p   # the first factor p divides; then every p-th
-793 774 while e > 0:
-797 775 while e > 0 and factors[j] % p == 0:
-806 776 factors[j] //= p
-808 777 e -= 1
-810 778 j += p
-815 762 if composite[p]:
-816 763 continue
-818 764 m = 2 * p
-819 765 while m <= k:
-820 766 composite[m] = True
-821 767 m += p
-823 768 e = 0
-824 769 q = k
-825 770 while q > 0:
-826 771 q //= p
-827 772 e += q
-829 773 j = (p - first % p) % p   # the first factor p divides; then every p-th
-830 774 while e > 0:
-834 775 while e > 0 and factors[j] % p == 0:
-843 776 factors[j] //= p
-845 777 e -= 1
-847 778 j += p
-851 779 r = 1
-852 780 for f in factors:
-853 781 r *= f
-855 782 return r
-859 46 inf: Final = float("inf")
-867 47 nan: Final = float("nan")
-873 46 inf: Final = float("inf")
+652 727 prev = d
+654 728 d = c >> s
+656 729 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
+670 727 prev = d
+672 728 d = c >> s
+674 729 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
+686 731 return a - 1 if a > n // a else a
+703 734 def comb(n: int, k: int, /) -> int:
+707 747 if n < 0:
+709 748 raise ValueError("n must be a non-negative integer")
+712 749 if k < 0:
+714 750 raise ValueError("k must be a non-negative integer")
+717 751 if k > n:
+718 752 return 0
+720 753 k = min(k, n - k)
+721 758 factors = [n - k + j for j in range(1, k + 1)]
+742 759 composite = [False] * (k + 1)
+744 760 first = n - k + 1
+764 761 for p in range(2, k + 1):
+774 762 if composite[p]:
+775 763 continue
+777 764 m = 2 * p
+778 765 while m <= k:
+779 766 composite[m] = True
+780 767 m += p
+782 768 e = 0
+783 769 q = k
+784 770 while q > 0:
+785 771 q //= p
+786 772 e += q
+788 773 j = (p - first % p) % p   # the first factor p divides; then every p-th
+791 774 while e > 0:
+795 775 while e > 0 and factors[j] % p == 0:
+804 776 factors[j] //= p
+806 777 e -= 1
+808 778 j += p
+813 762 if composite[p]:
+814 763 continue
+816 764 m = 2 * p
+817 765 while m <= k:
+818 766 composite[m] = True
+819 767 m += p
+821 768 e = 0
+822 769 q = k
+823 770 while q > 0:
+824 771 q //= p
+825 772 e += q
+827 773 j = (p - first % p) % p   # the first factor p divides; then every p-th
+828 774 while e > 0:
+832 775 while e > 0 and factors[j] % p == 0:
+841 776 factors[j] //= p
+843 777 e -= 1
+845 778 j += p
+849 779 r = 1
+850 780 for f in factors:
+851 781 r *= f
+853 782 return r
+857 46 inf: Final = float("inf")
+865 47 nan: Final = float("nan")
+871 46 inf: Final = float("inf")
 file raising_operations.cppm raising_operations.py
 file raising_operations.impl.cpp raising_operations.py
 30 9 def op(k: int, n: int, z: int, s: str, xs: list[int], f: float) -> str:
@@ -244,83 +244,83 @@ file raising_operations.impl.cpp raising_operations.py
 209 44 elif k == 32: r = str(z ** -1)
 216 45 elif k == 33: r = str(xs[n])
 222 46 elif k == 34: r = str(xs[::z])
-229 47 elif k == 35: xs[::2] = [1]
-231 48 elif k == 36: r = s[n]
-236 49 elif k == 37: r = str(ord(s))
-240 50 elif k == 38: r = s.encode("ascii").decode()
-246 51 elif k == 39: r = str(int("9" * 5000))
-251 52 elif k == 40: r = str(n * 10**5000)
-333 53 elif k == 41: r = str(math.gcd(n, z)) + str(math.comb(3, -1))
-341 54 elif k == 42: r = str(s.index("Q"))
-346 55 elif k == 43: r = str(min([x for x in xs if x > 99]))
-367 56 elif k == 44: r = str(math.fsum([math.inf, -math.inf]))
-373 57 elif k == 45: r = s.ljust(5, "ab")
-377 58 elif k == 46: r = str(sum([f, 1.0], n * 1.0))
-384 59 elif k == 47: r = str(round(f * 1e308, -308))
-388 60 elif k == 48: r = str(math.fmod(math.inf, 1.0))
-392 61 elif k == 49: r = str(math.hypot(f, n))
-397 62 elif k == 50: r = str(math.floor(n / 1))
-405 63 elif k == 51: r = str(max(f, n * 1.0))
-410 64 elif k == 52: r = str(f > n) + str(f == n) + str(n < f)
-412 65 elif k == 53: r = str(xs.index(n))
-417 66 elif k == 54: xs.remove(n)
-419 67 elif k == 55: r = s.partition("")[0]
-423 68 elif k == 56: r = str(s.count("", n))
-427 69 elif k == 57: r = str(bytearray([n]))
-432 70 elif k == 58: r = s.expandtabs(n)
-436 71 elif k == 59: r = str(int(s, 99))
-l 47 442
-443 73 r = "wrong"
-l 443 444
-445 74 print("  after op", k)
-446 75 return r
-f 31 447 9 op
-450 78 def mid(k: int, n: int) -> str:
-454 79 xs = [1, 2, 3, 4]
-455 80 r = op(k, n, 0, "aé,b", xs, 1.5)
-456 81 print("  after mid", k, xs)
-457 82 return r + "."
-f 451 458 78 mid
-462 85 def direct(k: int, n: int, z: int) -> float:
-466 87 t = 0.0
-467 88 for i in range(3):
-470 89 try:
-471 90 if k == 0: t += n / 3
-476 91 elif k == 1: t = t + n * 0.5
-481 92 elif k == 2: t -= math.sqrt(n)
-487 93 elif k == 3: t += max(0.5, n / 7)
-492 94 elif k == 4: t = [n / 3, 1.0][0]
-497 95 elif k == 5: t = {1: n / 3}[1]
-504 96 elif k == 6: t = (n / 3, 2.0)[1]
-509 97 elif k == 7: t = abs(n / 3)
-514 98 elif k == 8: t = 1.0 if n / 3 > 5 else 2.0
-519 99 elif k == 9: t = float(n / 3 > 5 and z == 0)
-524 100 elif k == 10: t = -float(n)
-529 101 elif k == 11: t = sum([x / 3 for x in [1, n, 2]], 0.0)
-l 471 554
-555 103 t += 1.0
-556 104 print("  cleanup", i)
-l 555 557
-558 105 print("  next", i)
-561 106 return t
-f 463 562 85 direct
-565 109 def main() -> None:
-572 110 for k in range(60):
-575 111 try:
-577 112 print(k, mid(k, BIG)[:60])
-l 576 580
-583 115 print(k, type(e).__name__, "" if k == 19 else str(e)[:90])
-l 582 593
-596 116 for k in range(12):
-599 117 for n in (4, BIG):
-602 118 try:
-604 119 print(k, direct(k, n, 0))
-l 603 607
-609 121 print(k, e)
-l 608 611
-f 566 616 109 main
-619 4 import math
-625 6 BIG = 10**400
-635 124 main()
-f 620 636 1 <module>
-640 4 import math
+228 47 elif k == 35: xs[::2] = [1]
+230 48 elif k == 36: r = s[n]
+235 49 elif k == 37: r = str(ord(s))
+239 50 elif k == 38: r = s.encode("ascii").decode()
+245 51 elif k == 39: r = str(int("9" * 5000))
+250 52 elif k == 40: r = str(n * 10**5000)
+332 53 elif k == 41: r = str(math.gcd(n, z)) + str(math.comb(3, -1))
+339 54 elif k == 42: r = str(s.index("Q"))
+344 55 elif k == 43: r = str(min([x for x in xs if x > 99]))
+364 56 elif k == 44: r = str(math.fsum([math.inf, -math.inf]))
+370 57 elif k == 45: r = s.ljust(5, "ab")
+374 58 elif k == 46: r = str(sum([f, 1.0], n * 1.0))
+381 59 elif k == 47: r = str(round(f * 1e308, -308))
+385 60 elif k == 48: r = str(math.fmod(math.inf, 1.0))
+389 61 elif k == 49: r = str(math.hypot(f, n))
+394 62 elif k == 50: r = str(math.floor(n / 1))
+402 63 elif k == 51: r = str(max(f, n * 1.0))
+407 64 elif k == 52: r = str(f > n) + str(f == n) + str(n < f)
+409 65 elif k == 53: r = str(xs.index(n))
+414 66 elif k == 54: xs.remove(n)
+416 67 elif k == 55: r = s.partition("")[0]
+420 68 elif k == 56: r = str(s.count("", n))
+424 69 elif k == 57: r = str(bytearray([n]))
+429 70 elif k == 58: r = s.expandtabs(n)
+433 71 elif k == 59: r = str(int(s, 99))
+l 47 439
+440 73 r = "wrong"
+l 440 441
+442 74 print("  after op", k)
+443 75 return r
+f 31 444 9 op
+447 78 def mid(k: int, n: int) -> str:
+451 79 xs = [1, 2, 3, 4]
+452 80 r = op(k, n, 0, "aé,b", xs, 1.5)
+453 81 print("  after mid", k, xs)
+454 82 return r + "."
+f 448 455 78 mid
+459 85 def direct(k: int, n: int, z: int) -> float:
+463 87 t = 0.0
+464 88 for i in range(3):
+467 89 try:
+468 90 if k == 0: t += n / 3
+473 91 elif k == 1: t = t + n * 0.5
+478 92 elif k == 2: t -= math.sqrt(n)
+484 93 elif k == 3: t += max(0.5, n / 7)
+489 94 elif k == 4: t = [n / 3, 1.0][0]
+494 95 elif k == 5: t = {1: n / 3}[1]
+501 96 elif k == 6: t = (n / 3, 2.0)[1]
+506 97 elif k == 7: t = abs(n / 3)
+511 98 elif k == 8: t = 1.0 if n / 3 > 5 else 2.0
+516 99 elif k == 9: t = float(n / 3 > 5 and z == 0)
+521 100 elif k == 10: t = -float(n)
+526 101 elif k == 11: t = sum([x / 3 for x in [1, n, 2]], 0.0)
+l 468 550
+551 103 t += 1.0
+552 104 print("  cleanup", i)
+l 551 553
+554 105 print("  next", i)
+557 106 return t
+f 460 558 85 direct
+561 109 def main() -> None:
+568 110 for k in range(60):
+571 111 try:
+573 112 print(k, mid(k, BIG)[:60])
+l 572 576
+579 115 print(k, type(e).__name__, "" if k == 19 else str(e)[:90])
+l 578 588
+591 116 for k in range(12):
+594 117 for n in (4, BIG):
+597 118 try:
+599 119 print(k, direct(k, n, 0))
+l 598 602
+604 121 print(k, e)
+l 603 606
+f 562 611 109 main
+614 4 import math
+620 6 BIG = 10**400
+630 124 main()
+f 615 631 1 <module>
+635 4 import math

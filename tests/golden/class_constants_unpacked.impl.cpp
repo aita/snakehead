@@ -97,12 +97,12 @@ void snk_h_top()
             C::Q, C::R, class_constants_unpacked::snk_h_class_CZd_S,
             class_constants_unpacked::snk_h_class_CZd_T,
             class_constants_unpacked::snk_h_class_CZd_U,
-            class_constants_unpacked::snk_h_class_CZd_V);  SNK_KEEP(get0_B_1); SNK_CHECK_GC(36);
+            class_constants_unpacked::snk_h_class_CZd_V);  SNK_CHECK_GC(36);
     // L37: print(E.A, E().B, E.X, E().both())
     Int snk_u = e_obj.make()->snk_h_get0_B();  SNK_KEEP(snk_u); SNK_GC();
     Int snk_u_1 = class_constants_unpacked::snk_h_class_CZd_X;  SNK_KEEP(snk_u_1);
     Int both_1 = e_obj_1.make()->both();  SNK_KEEP(both_1); SNK_CHECK_GC(37);
-    py::print(E::A, snk_u, snk_u_1, both_1);  SNK_KEEP(both_1, snk_u, snk_u_1); SNK_CHECK_GC(37);
+    py::print(E::A, snk_u, snk_u_1, both_1);  SNK_CHECK_GC(37);
     class_constants_unpacked::snk_h_class_CZd_L.append(2);
     py::print(class_constants_unpacked::snk_h_class_CZd_M,
             class_constants_unpacked::snk_h_class_CZd_L);  SNK_CHECK_GC(39);
@@ -117,8 +117,7 @@ void snk_h_top()
             comp.append(d);
         }
     }
-    py::print(comp, Dir::LEFT, enum_value_(Dir::DOWN));
-            SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(42);
+    py::print(comp, Dir::LEFT, enum_value_(Dir::DOWN));  SNK_DROP(comp); SNK_CHECK_GC(42);
 }
 
 // The module's initialisation (class_constants_unpacked.py's top): it runs once, at the first

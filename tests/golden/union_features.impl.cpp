@@ -98,7 +98,7 @@ SNK_SMALL str show(std::variant<Int, str> x)
     if (x.index() == 0) {
         // L39: return "number " + str(x)
         str value_1 = py::format("number ", *std::get_if<0>(&x));
-                SNK_KEEP(value_1, x); SNK_CHECK_GC(39);
+                SNK_KEEP(value_1); SNK_CHECK_GC(39);
         return value_1;
     }
     return "text " + *std::get_if<1>(&x);
@@ -121,7 +121,7 @@ SNK_SMALL str kind(std::variant<double, Int, str, std::monostate> x)
     // L48: return show(x)
     str show_1 = union_features::show(
             std::variant<Int, str>{std::in_place_index<1>, *std::get_if<2>(&x)});
-            SNK_KEEP(show_1, x); SNK_DROP(x); SNK_CHECK_GC(48);
+            SNK_KEEP(show_1); SNK_DROP(x); SNK_CHECK_GC(48);
     return show_1;
 }
 
@@ -148,7 +148,7 @@ SNK_SMALL str first_word(Node* n)
     if (v != none) {
         // L62: return show(v)
         str show_1 = union_features::show(py::union_cast<std::variant<Int, str>>(v));
-                SNK_KEEP(show_1, v); SNK_CHECK_GC(62);
+                SNK_KEEP(show_1); SNK_CHECK_GC(62);
         return show_1;
     }
     return "-";
@@ -169,8 +169,7 @@ void main()
     // L69: print(a.describe(), b.describe())
     str describe_1 = a->describe();  SNK_KEEP(describe_1); SNK_CHECK_GC(69);
     str describe_2 = b->describe();  SNK_CHECK(69);
-    py::print(describe_1, describe_2);
-            SNK_KEEP(describe_1); SNK_DROP(describe_1); SNK_CHECK_GC(69);
+    py::print(describe_1, describe_2);  SNK_DROP(describe_1); SNK_CHECK_GC(69);
     a->next = b;
     // L71: print(a.describe())
     str describe_3 = a->describe();  SNK_CHECK(71);
@@ -184,8 +183,7 @@ void main()
     str value_text_2 = b->value_text();  SNK_KEEP(value_text_2); SNK_CHECK(74);
     str value_text_3 = py::init(py::make<Node>(), "c")->value_text();  SNK_CHECK(74);
     py::print(value_text_1, value_text_2, value_text_3);
-            SNK_KEEP(value_text_1, value_text_2); SNK_DROP(value_text_1, value_text_2);
-            SNK_CHECK_GC(74);
+            SNK_DROP(value_text_1, value_text_2); SNK_CHECK_GC(74);
     // L75: if a.next is not None and a.next.value is not None:
     //          print("next has", a.next.value)
     if (a->next != none) {
@@ -202,8 +200,7 @@ void main()
     str first_word_2 = union_features::first_word(b);  SNK_KEEP(first_word_2); SNK_CHECK(77);
     str first_word_3 = union_features::first_word(py::init(py::make<Node>(), "z"));  SNK_CHECK(77);
     py::print(first_word_1, first_word_2, first_word_3);
-            SNK_KEEP(first_word_1, first_word_2); SNK_DROP(first_word_1, first_word_2);
-            SNK_CHECK_GC(77);
+            SNK_DROP(first_word_1, first_word_2); SNK_CHECK_GC(77);
     // L78: print(kind(3), kind(2.5), kind("s"), kind(None))
     str kind_1 = union_features::kind(
             std::variant<double, Int, str, std::monostate>{std::in_place_index<1>, 3});
@@ -216,14 +213,13 @@ void main()
             SNK_KEEP(kind_3); SNK_CHECK(78);
     str kind_4 = union_features::kind(
             std::variant<double, Int, str, std::monostate>{std::in_place_index<3>});  SNK_CHECK(78);
-    py::print(kind_1, kind_2, kind_3, kind_4);
-            SNK_KEEP(kind_1, kind_2, kind_3); SNK_DROP(kind_1, kind_2, kind_3); SNK_CHECK_GC(78);
+    py::print(kind_1, kind_2, kind_3, kind_4);  SNK_DROP(kind_1, kind_2, kind_3); SNK_CHECK_GC(78);
     list<std::variant<Int, str>> mixed{std::variant<Int, str>{std::in_place_index<0>, 1},
             std::variant<Int, str>{std::in_place_index<1>, "two"},
             std::variant<Int, str>{std::in_place_index<0>, 3}};  SNK_KEEP(mixed);
     // L80: print(mixed, total(mixed))
     Int total_1 = union_features::total(mixed);  SNK_CHECK(80);
-    py::print(mixed, total_1);  SNK_KEEP(mixed); SNK_CHECK_GC(80);
+    py::print(mixed, total_1);  SNK_CHECK_GC(80);
     list<Optional<Int>> maybe{Optional<Int>{py::nothing}, Optional<Int>{py::some, 4}};
     py::print(maybe, dict<str, list<std::variant<Int, str>>>{{"k", mixed}});
             SNK_DROP(mixed); SNK_CHECK_GC(82);
@@ -241,8 +237,7 @@ void main()
             SNK_KEEP(item_2);
     py::print(item_1, item_2, tags.contains(std::variant<Int, str>{std::in_place_index<0>, 2}),
             tags.contains(std::variant<Int, str>{std::in_place_index<1>, "y"}), py::len(tags),
-            tags);
-            SNK_KEEP(item_1, item_2, tags); SNK_DROP(item_1, item_2, tags); SNK_CHECK_GC(85);
+            tags);  SNK_DROP(item_1, item_2, tags); SNK_CHECK_GC(85);
     set<std::variant<Int, str, std::monostate>> seen =
             py::set_constant<std::variant<Int, str, std::monostate>>(
             {std::variant<Int, str, std::monostate>{std::in_place_index<0>, 1},

@@ -88,7 +88,7 @@ SNK_SMALL void by_name(Any o, str name, Any value)
     SNK_DEF("by_name", 44, void);  SNK_ROOTS(o, name, value);
 
     py::dyn::run(py::dyn::Op(49), "setattr", {o, py::box(name), value});
-            SNK_KEEP(name); SNK_DROP(name, o, value); SNK_CHECK_GC(45);
+            SNK_DROP(name, o, value); SNK_CHECK_GC(45);
 }
 
 // L48: def row(n: int) -> Any:
@@ -98,7 +98,6 @@ Any row(Int n)
 
     // L49: return tuple([i * i if i % 2 else str(i) for i in range(n)])
     list<Any> comp;
-    // L49: [i * i if i % 2 else str(i) for i in range(n)])
     Int i_from_1 = Int(0);
     Int i_to_1 = n;
     std::int64_t i_a_1 = 0;
@@ -109,16 +108,15 @@ Any row(Int n)
                     (Any) value_1, (Any) tmp_2);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(49);
-            // L49: [i * i if i % 2 else str(i) for i in range(n)])
             Any value_1;  SNK_KEEP(value_1);
             if (static_cast<std::int64_t>(i_big_1.low_bits() & 1ULL) != 0) {
                 value_1 = py::box(i_big_1 * i_big_1);  SNK_KEEP(value_1);
             } else {
-                str tmp_1 = py::to_str(i_big_1);  SNK_KEEP(i_big_1); SNK_CHECK(49);
+                str tmp_1 = py::to_str(i_big_1);  SNK_CHECK(49);
                 value_1 = py::box(tmp_1);  SNK_KEEP(value_1);
             }
             comp.append(value_1);  SNK_DROP(value_1); SNK_CHECK(49);
@@ -134,7 +132,7 @@ Any row(Int n)
         }
     }
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "tuple", {py::box(comp)});
-            SNK_KEEP(tmp_2, comp); SNK_DROP(n, comp); SNK_CHECK_GC(49);
+            SNK_KEEP(tmp_2); SNK_DROP(n, comp); SNK_CHECK_GC(49);
     return tmp_2;
 }
 

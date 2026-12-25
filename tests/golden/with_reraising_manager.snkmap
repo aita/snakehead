@@ -123,12 +123,12 @@ l 300 306
 f 289 308 50 d
 311 1 from collections.abc import Iterator
 320 56 print(a(1, 1), a(1, 2), a("t", 0), b(5, 0), b(5, 1), b(5, 2), b(None, 0))
-336 57 print(c(1), d(1))
-339 58 for f in (c, d):
-345 59 try:
-347 60 f(2)
-l 346 349
-351 62 print(repr(e), repr(e.__cause__))
-l 350 354
-f 312 357 1 <module>
-361 1 from collections.abc import Iterator
+335 57 print(c(1), d(1))
+338 58 for f in (c, d):
+344 59 try:
+346 60 f(2)
+l 345 348
+350 62 print(repr(e), repr(e.__cause__))
+l 349 353
+f 312 356 1 <module>
+360 1 from collections.abc import Iterator

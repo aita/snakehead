@@ -66,7 +66,7 @@ SNK_SMALL void main()
     // L38: print(shifted(2), squares())
     Int snk_u = type_checking_annotations::shifted(2);  SNK_KEEP(snk_u);
     list<Int> squares_1 = type_checking_annotations::squares();  SNK_CHECK(38);
-    py::print(snk_u, squares_1);  SNK_KEEP(snk_u); SNK_CHECK_GC(38);
+    py::print(snk_u, squares_1);  SNK_CHECK_GC(38);
 }
 
 // type_checking_annotations.py's top, which the initialisation runs.

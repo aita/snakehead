@@ -185,7 +185,7 @@ Int summed(tuple_of<Int> args)
             SNK_KEEP(others); SNK_DROP(items39_4); SNK_GC();
     // L40: return x + summed(*others)
     Int summed_1 = star_targets_module::summed(tuple_of<Int>::of(py::spread(others)));
-            SNK_KEEP(summed_1, others); SNK_DROP(others); SNK_CHECK_GC(40);
+            SNK_KEEP(summed_1); SNK_DROP(others); SNK_CHECK_GC(40);
     return x + summed_1;
 }
 
@@ -282,10 +282,8 @@ void snk_h_top()
     std::tuple<str, str, str> unpacked8_0 = std::tuple<str, str, str>{"a", "b", "c"};
             SNK_KEEP(unpacked8_0);
     star_targets_module::lead = py::stored_global<list<str>>(
-            list<str>{std::get<0>(unpacked8_0), std::get<1>(unpacked8_0)});
-            SNK_KEEP(unpacked8_0); SNK_GC();
-    star_targets_module::tail = py::stored_global<str>(std::get<2>(unpacked8_0));
-            SNK_KEEP(unpacked8_0); SNK_GC();
+            list<str>{std::get<0>(unpacked8_0), std::get<1>(unpacked8_0)});  SNK_GC();
+    star_targets_module::tail = py::stored_global<str>(std::get<2>(unpacked8_0));  SNK_GC();
     py::print(star_targets_module::lead, star_targets_module::tail);  SNK_CHECK_GC(9);
     {
         auto&& held = list<list<Int>>{list<Int>{1, 2}, list<Int>{3}};  SNK_KEEP(held);
@@ -328,7 +326,7 @@ void snk_h_top()
             SNK_KEEP(unpacked13_2); SNK_DROP(unpacked13_0); SNK_GC();
     star_targets_module::i = py::stored_global<Int>(unpacked13);
     star_targets_module::xs.set_slice(1, nullptr, unpacked13_2);
-            SNK_KEEP(unpacked13_2); SNK_DROP(unpacked13_2); SNK_CHECK_GC(13);
+            SNK_DROP(unpacked13_2); SNK_CHECK_GC(13);
     py::print(star_targets_module::xs, star_targets_module::i);  SNK_CHECK_GC(14);
 
     // L43: print(list(g([[1, 2], [3]])), outer([5, 6, 7]), summed(1, 2, 3), rest)
@@ -347,13 +345,13 @@ void snk_h_top()
     Int outer_1 = star_targets_module::outer(list<Int>{5, 6, 7});  SNK_KEEP(outer_1); SNK_CHECK(43);
     Int summed_1 = star_targets_module::summed(tuple_of<Int>{1, 2, 3});  SNK_CHECK(43);
     py::print(comp, outer_1, summed_1, star_targets_module::rest);
-            SNK_KEEP(outer_1, comp); SNK_DROP(comp); SNK_CHECK_GC(43);
+            SNK_DROP(comp); SNK_CHECK_GC(43);
 
     // L51: print(same([1, 2]), same(["a", "b"]))
     list<Int> same_1 = star_targets_module::same<Int>(list<Int>{1, 2});
             SNK_KEEP(same_1); SNK_CHECK(51);
     list<str> same_2 = star_targets_module::same<str>(list<str>{"a", "b"});  SNK_CHECK(51);
-    py::print(same_1, same_2);  SNK_KEEP(same_1); SNK_DROP(same_1); SNK_CHECK_GC(51);
+    py::print(same_1, same_2);  SNK_DROP(same_1); SNK_CHECK_GC(51);
 
     // L71: print(rebound(), first, rest, shared(), rest)
     Int rebound_1 = star_targets_module::rebound();  SNK_KEEP(rebound_1); SNK_CHECK(71);
@@ -361,7 +359,7 @@ void snk_h_top()
     list<Int> snk_u_1 = star_targets_module::rest;  SNK_KEEP(snk_u_1);
     list<Int> shared_1 = star_targets_module::shared();  SNK_CHECK(71);
     py::print(rebound_1, snk_u, snk_u_1, shared_1, star_targets_module::rest);
-            SNK_KEEP(rebound_1, snk_u, snk_u_1); SNK_DROP(snk_u_1); SNK_CHECK_GC(71);
+            SNK_DROP(snk_u_1); SNK_CHECK_GC(71);
 }
 
 // The module's initialisation (star_targets_module.py's top): it runs once, at the first import of

@@ -241,11 +241,10 @@ Dialect* make_dialect(std::variant<Dialect*, str> dialect, Optional<str> delimit
     // L102: base = get_dialect(dialect) if isinstance(dialect, str) else dialect
     Dialect* value_1;
     if (dialect.index() == 1) {
-        Dialect* get_dialect_1 = _core::get_dialect(*std::get_if<1>(&dialect));
-                SNK_KEEP(dialect); SNK_CHECK(102);
+        Dialect* get_dialect_1 = _core::get_dialect(*std::get_if<1>(&dialect));  SNK_CHECK(102);
         value_1 = get_dialect_1;  SNK_KEEP(value_1);
     } else {
-        value_1 = *std::get_if<0>(&dialect);  SNK_KEEP(value_1, dialect);
+        value_1 = *std::get_if<0>(&dialect);  SNK_KEEP(value_1);
     }
             SNK_DROP(dialect);
     Dialect* base = value_1;  SNK_KEEP(base); SNK_DROP(value_1);
@@ -254,7 +253,6 @@ Dialect* make_dialect(std::variant<Dialect*, str> dialect, Optional<str> delimit
     if (lineterminator == none) {
         str attribute_value_10;  SNK_KEEP(attribute_value_10);
         if (py::field_is_set(base, &Dialect::fields_set_, 5)) {
-            // L103: base.lineterminator:
             SNK_REQUIRE(py::field_set_ok(base, &Dialect::fields_set_, 5, "lineterminator"), 103);
             attribute_value_10 = py::get_field(base, &Dialect::lineterminator,
                     &Dialect::fields_set_, 5, "lineterminator");  SNK_KEEP(attribute_value_10);
@@ -273,7 +271,6 @@ Dialect* make_dialect(std::variant<Dialect*, str> dialect, Optional<str> delimit
     if (quoting == none) {
         Int attribute_value_11;  SNK_KEEP(attribute_value_11);
         if (py::field_is_set(base, &Dialect::fields_set_, 6)) {
-            // L105: base.quoting == -1:
             SNK_REQUIRE(py::field_set_ok(base, &Dialect::fields_set_, 6, "quoting"), 105);
             attribute_value_11 = py::get_field(base, &Dialect::quoting, &Dialect::fields_set_, 6,
                     "quoting");  SNK_KEEP(attribute_value_11);
@@ -291,7 +288,6 @@ Dialect* make_dialect(std::variant<Dialect*, str> dialect, Optional<str> delimit
     if (delimiter == none) {
         str attribute_value_12;
         if (py::field_is_set(base, &Dialect::fields_set_, 0)) {
-            // L107: base.delimiter if delimiter is None else delimiter, "")
             SNK_REQUIRE(py::field_set_ok(base, &Dialect::fields_set_, 0, "delimiter"), 107);
             attribute_value_12 = py::get_field(base, &Dialect::delimiter, &Dialect::fields_set_, 0,
                     "delimiter");
@@ -300,14 +296,13 @@ Dialect* make_dialect(std::variant<Dialect*, str> dialect, Optional<str> delimit
         }
         value_2 = attribute_value_12;  SNK_KEEP(value_2);
     } else {
-        value_2 = *delimiter;  SNK_KEEP(value_2, delimiter);
+        value_2 = *delimiter;  SNK_KEEP(value_2);
     }
     str d = _core::_one_char("delimiter", value_2, "");
             SNK_KEEP(d); SNK_DROP(value_2); SNK_CHECK(107);
     // L108: q = base.quotechar
     Optional<str> attribute_value_14;  SNK_KEEP(attribute_value_14);
     if (py::field_is_set(base, &Dialect::fields_set_, 1)) {
-        // L108: base.quotechar
         SNK_REQUIRE(py::field_set_ok(base, &Dialect::fields_set_, 1, "quotechar"), 108);
         attribute_value_14 = py::get_field(base, &Dialect::quotechar, &Dialect::fields_set_, 1,
                 "quotechar");  SNK_KEEP(attribute_value_14);
@@ -316,13 +311,12 @@ Dialect* make_dialect(std::variant<Dialect*, str> dialect, Optional<str> delimit
     }
     Optional<str> q = attribute_value_14;  SNK_KEEP(q); SNK_DROP(attribute_value_14);
     if (q != none) {
-        _core::_one_char("quotechar", *q, " or None");  SNK_KEEP(q); SNK_CHECK(110);
+        _core::_one_char("quotechar", *q, " or None");  SNK_CHECK(110);
     }
     // L111: if base.escapechar is not None:
     //           _one_char("escapechar", base.escapechar, " or None")
     Optional<str> attribute_value_16;  SNK_KEEP(attribute_value_16);
     if (py::field_is_set(base, &Dialect::fields_set_, 2)) {
-        // L111: base.escapechar is not None:
         SNK_REQUIRE(py::field_set_ok(base, &Dialect::fields_set_, 2, "escapechar"), 111);
         attribute_value_16 = py::get_field(base, &Dialect::escapechar, &Dialect::fields_set_, 2,
                 "escapechar");  SNK_KEEP(attribute_value_16);
@@ -333,7 +327,6 @@ Dialect* make_dialect(std::variant<Dialect*, str> dialect, Optional<str> delimit
         // L112: _one_char("escapechar", base.escapechar, " or None")
         Optional<str> attribute_value_17;  SNK_KEEP(attribute_value_17);
         if (py::field_is_set(base, &Dialect::fields_set_, 2)) {
-            // L112: base.escapechar, " or None")
             SNK_REQUIRE(py::field_set_ok(base, &Dialect::fields_set_, 2, "escapechar"), 112);
             attribute_value_17 = py::get_field(base, &Dialect::escapechar, &Dialect::fields_set_, 2,
                     "escapechar");  SNK_KEEP(attribute_value_17);
@@ -343,22 +336,19 @@ Dialect* make_dialect(std::variant<Dialect*, str> dialect, Optional<str> delimit
         }
         SNK_REQUIRE(py::holds_member<0>(attribute_value_17, nullptr, "str", "str|NoneType"), 112);
         _core::_one_char("escapechar", *attribute_value_17, " or None");
-                SNK_KEEP(attribute_value_17); SNK_DROP(attribute_value_17); SNK_CHECK(112);
+                SNK_DROP(attribute_value_17); SNK_CHECK(112);
     }
             SNK_DROP(attribute_value_16);
     if (quotechar == none) {
         q = Optional<str>{py::nothing};  SNK_KEEP(q);
-    } else if (*quotechar != "") {  SNK_KEEP(quotechar);
+    } else if (*quotechar != "") {
         // L116: q = _one_char("quotechar", quotechar, " or None")
-        str _one_char_1 = _core::_one_char("quotechar", *quotechar, " or None");
-                SNK_KEEP(quotechar); SNK_CHECK(116);
+        str _one_char_1 = _core::_one_char("quotechar", *quotechar, " or None");  SNK_CHECK(116);
         q = Optional<str>{py::some, _one_char_1};  SNK_KEEP(q);
-    } else {  SNK_KEEP(quotechar);
     }
     // L117: e = base.escapechar
     Optional<str> attribute_value_18;  SNK_KEEP(attribute_value_18);
     if (py::field_is_set(base, &Dialect::fields_set_, 2)) {
-        // L117: base.escapechar
         SNK_REQUIRE(py::field_set_ok(base, &Dialect::fields_set_, 2, "escapechar"), 117);
         attribute_value_18 = py::get_field(base, &Dialect::escapechar, &Dialect::fields_set_, 2,
                 "escapechar");  SNK_KEEP(attribute_value_18);
@@ -368,19 +358,16 @@ Dialect* make_dialect(std::variant<Dialect*, str> dialect, Optional<str> delimit
     Optional<str> e = attribute_value_18;  SNK_KEEP(e); SNK_DROP(attribute_value_18);
     if (escapechar == none) {
         e = Optional<str>{py::nothing};  SNK_KEEP(e);
-    } else if (*escapechar != "") {  SNK_KEEP(escapechar);
+    } else if (*escapechar != "") {
         // L121: e = _one_char("escapechar", escapechar, " or None")
-        str _one_char_2 = _core::_one_char("escapechar", *escapechar, " or None");
-                SNK_KEEP(escapechar); SNK_CHECK(121);
+        str _one_char_2 = _core::_one_char("escapechar", *escapechar, " or None");  SNK_CHECK(121);
         e = Optional<str>{py::some, _one_char_2};  SNK_KEEP(e);
-    } else {  SNK_KEEP(escapechar);
     }
     // L122: term = base.lineterminator if lineterminator is None else lineterminator
     str value_3;  SNK_KEEP(value_3);
     if (lineterminator == none) {
         str attribute_value_20;
         if (py::field_is_set(base, &Dialect::fields_set_, 5)) {
-            // L122: base.lineterminator if lineterminator is None else lineterminator
             SNK_REQUIRE(py::field_set_ok(base, &Dialect::fields_set_, 5, "lineterminator"), 122);
             attribute_value_20 = py::get_field(base, &Dialect::lineterminator,
                     &Dialect::fields_set_, 5, "lineterminator");
@@ -389,7 +376,7 @@ Dialect* make_dialect(std::variant<Dialect*, str> dialect, Optional<str> delimit
         }
         value_3 = attribute_value_20;  SNK_KEEP(value_3);
     } else {
-        value_3 = *lineterminator;  SNK_KEEP(value_3, lineterminator);
+        value_3 = *lineterminator;  SNK_KEEP(value_3);
     }
             SNK_DROP(lineterminator);
     str term = value_3;  SNK_KEEP(term); SNK_DROP(value_3);
@@ -398,7 +385,6 @@ Dialect* make_dialect(std::variant<Dialect*, str> dialect, Optional<str> delimit
     if (quoting == none) {
         Int attribute_value_22;
         if (py::field_is_set(base, &Dialect::fields_set_, 6)) {
-            // L123: base.quoting if quoting is None else quoting
             SNK_REQUIRE(py::field_set_ok(base, &Dialect::fields_set_, 6, "quoting"), 123);
             attribute_value_22 = py::get_field(base, &Dialect::quoting, &Dialect::fields_set_, 6,
                     "quoting");
@@ -407,7 +393,7 @@ Dialect* make_dialect(std::variant<Dialect*, str> dialect, Optional<str> delimit
         }
         value_4 = attribute_value_22;  SNK_KEEP(value_4);
     } else {
-        value_4 = *quoting;  SNK_KEEP(value_4, quoting);
+        value_4 = *quoting;  SNK_KEEP(value_4);
     }
     Int how = value_4;  SNK_KEEP(how);
     // L124: skip = base.skipinitialspace if skipinitialspace is None else skipinitialspace
@@ -415,7 +401,6 @@ Dialect* make_dialect(std::variant<Dialect*, str> dialect, Optional<str> delimit
     if (skipinitialspace == none) {
         bool attribute_value_24;
         if (py::field_is_set(base, &Dialect::fields_set_, 4)) {
-            // L124: base.skipinitialspace if skipinitialspace is None else skipinitialspace
             SNK_REQUIRE(py::field_set_ok(base, &Dialect::fields_set_, 4, "skipinitialspace"), 124);
             attribute_value_24 = py::get_field(base, &Dialect::skipinitialspace,
                     &Dialect::fields_set_, 4, "skipinitialspace");
@@ -442,29 +427,26 @@ Dialect* make_dialect(std::variant<Dialect*, str> dialect, Optional<str> delimit
             SNK_DROP(quoting);
     _core::_check_char("delimiter", d, term, true);  SNK_CHECK(131);
     if (e != none) {
-        _core::_check_char("escapechar", *e, term, !skip);  SNK_KEEP(e); SNK_CHECK(133);
+        _core::_check_char("escapechar", *e, term, !skip);  SNK_CHECK(133);
     }
     if (q != none) {
-        _core::_check_char("quotechar", *q, term, !skip);  SNK_KEEP(q); SNK_CHECK(135);
+        _core::_check_char("quotechar", *q, term, !skip);  SNK_CHECK(135);
     }
-    if (e != none && d == *e) {  SNK_KEEP(e);
+    if (e != none && d == *e) {
         // L137: raise ValueError("bad delimiter or escapechar value")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("bad delimiter or escapechar value"))),
                 137);
-    } else {  SNK_KEEP(e);
     }
-    if (q != none && d == *q) {  SNK_KEEP(q);
+    if (q != none && d == *q) {
         // L139: raise ValueError("bad delimiter or quotechar value")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("bad delimiter or quotechar value"))),
                 139);
-    } else {  SNK_KEEP(q);
     }
             SNK_DROP(delimiter);
-    if (q != none && e != none && *e == *q) {  SNK_KEEP(e, q);
+    if (q != none && e != none && *e == *q) {
         // L141: raise ValueError("bad escapechar or quotechar value")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("bad escapechar or quotechar value"))),
                 141);
-    } else {  SNK_KEEP(e, q);
     }
             SNK_DROP(escapechar, quotechar);
     // L142: return _settings(d, q, e, base.doublequote if doublequote is None else doublequote,
@@ -474,7 +456,6 @@ Dialect* make_dialect(std::variant<Dialect*, str> dialect, Optional<str> delimit
     if (doublequote == none) {
         bool attribute_value_26;
         if (py::field_is_set(base, &Dialect::fields_set_, 3)) {
-            // L142: base.doublequote if doublequote is None else doublequote, skip, term, how,
             SNK_REQUIRE(py::field_set_ok(base, &Dialect::fields_set_, 3, "doublequote"), 142);
             attribute_value_26 = py::get_field(base, &Dialect::doublequote, &Dialect::fields_set_,
                     3, "doublequote");
@@ -489,7 +470,6 @@ Dialect* make_dialect(std::variant<Dialect*, str> dialect, Optional<str> delimit
     if (strict == none) {
         bool attribute_value_27;
         if (py::field_is_set(base, &Dialect::fields_set_, 7)) {
-            // L143: base.strict if strict is None else strict)
             SNK_REQUIRE(py::field_set_ok(base, &Dialect::fields_set_, 7, "strict"), 143);
             attribute_value_27 = py::get_field(base, &Dialect::strict, &Dialect::fields_set_, 7,
                     "strict");
@@ -593,7 +573,6 @@ str join_strs(list<str> row, Dialect* d)
     // L187: how = d.quoting
     Int attribute_value_2;
     if (py::field_is_set(d, &Dialect::fields_set_, 6)) {
-        // L187: d.quoting
         SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_, 6, "quoting"), 187);
         attribute_value_2 = py::get_field(d, &Dialect::quoting, &Dialect::fields_set_, 6,
                 "quoting");
@@ -623,7 +602,6 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
     // L197: delimiter = d.delimiter
     str attribute_value_5;
     if (py::field_is_set(d, &Dialect::fields_set_, 0)) {
-        // L197: d.delimiter
         SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_, 0, "delimiter"), 197);
         attribute_value_5 = py::get_field(d, &Dialect::delimiter, &Dialect::fields_set_, 0,
                 "delimiter");
@@ -634,7 +612,6 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
     // L198: quote = d.quotechar
     Optional<str> attribute_value_7;
     if (py::field_is_set(d, &Dialect::fields_set_, 1)) {
-        // L198: d.quotechar
         SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_, 1, "quotechar"), 198);
         attribute_value_7 = py::get_field(d, &Dialect::quotechar, &Dialect::fields_set_, 1,
                 "quotechar");
@@ -645,7 +622,6 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
     // L199: escape = d.escapechar
     Optional<str> attribute_value_9;
     if (py::field_is_set(d, &Dialect::fields_set_, 2)) {
-        // L199: d.escapechar
         SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_, 2, "escapechar"), 199);
         attribute_value_9 = py::get_field(d, &Dialect::escapechar, &Dialect::fields_set_, 2,
                 "escapechar");
@@ -656,7 +632,6 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
     // L200: terminator = d.lineterminator
     str attribute_value_11;
     if (py::field_is_set(d, &Dialect::fields_set_, 5)) {
-        // L200: d.lineterminator
         SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_, 5, "lineterminator"), 200);
         attribute_value_11 = py::get_field(d, &Dialect::lineterminator, &Dialect::fields_set_, 5,
                 "lineterminator");
@@ -732,7 +707,7 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
                     (Int) attribute_value_30);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1);
+                SNK_KEEP(i_range_1);
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
             str field = fields.unchecked(i_big_1.value());  SNK_KEEP(field);
@@ -749,7 +724,6 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
             if (py::len(field) == 0 && delimiter == " ") {
                 bool attribute_value_16;
                 if (py::field_is_set(d, &Dialect::fields_set_, 4)) {
-                    // L204: d.skipinitialspace:
                     SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_, 4, "skipinitialspace"),
                             204);
                     attribute_value_16 = py::get_field(d, &Dialect::skipinitialspace,
@@ -764,8 +738,6 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
                     //         skipinitialspace is true")
                     Int attribute_value_17;  SNK_KEEP(attribute_value_17);
                     if (py::field_is_set(d, &Dialect::fields_set_, 6)) {
-                        // L205: d.quoting == QUOTE_NONE or (nulls[i] and (d.quoting ==
-                        //         QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
                         SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_, 6, "quoting"), 205);
                         attribute_value_17 = py::get_field(d, &Dialect::quoting,
                                 &Dialect::fields_set_, 6, "quoting");  SNK_KEEP(attribute_value_17);
@@ -780,7 +752,6 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
                         if (and_1) {
                             Int attribute_value_18;
                             if (py::field_is_set(d, &Dialect::fields_set_, 6)) {
-                                // L205: d.quoting == QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
                                 SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_, 6,
                                         "quoting"), 205);
                                 attribute_value_18 = py::get_field(d, &Dialect::quoting,
@@ -792,7 +763,6 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
                             if (!or_2) {
                                 Int attribute_value_19;
                                 if (py::field_is_set(d, &Dialect::fields_set_, 6)) {
-                                    // L205: d.quoting == QUOTE_NOTNULL)):
                                     SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_, 6,
                                             "quoting"), 205);
                                     attribute_value_19 = py::get_field(d, &Dialect::quoting,
@@ -820,16 +790,15 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
             }
             bool special = field.contains(delimiter) || field.contains("\n") ||
                     field.contains("\r") || quote != none && field.contains(*quote) ||
-                    escape != none && field.contains(*escape);  SNK_KEEP(delimiter, quote, escape);
+                    escape != none && field.contains(*escape);
             str c;  SNK_KEEP(c);
             if (!special && terminator != "\r\n" && terminator != "\n") {
                 {
                     auto&& held = terminator.chars();  SNK_KEEP(held);
                     for (str c_item_3 : held) {  SNK_KEEP(c_item_3);
                         c = c_item_3;  SNK_KEEP(c);
-                        if (field.contains(c)) {  SNK_KEEP(c);
+                        if (field.contains(c)) {
                             special = true;
-                        } else {  SNK_KEEP(c);
                         }
                     }
                 }
@@ -840,7 +809,6 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
                 //                 and (quote is None or d.doublequote or quote not in field))
                 Int attribute_value_22;  SNK_KEEP(attribute_value_22);
                 if (py::field_is_set(d, &Dialect::fields_set_, 6)) {
-                    // L216: d.quoting != QUOTE_NONE and (escape is None or escape not in field)
                     SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_, 6, "quoting"), 216);
                     attribute_value_22 = py::get_field(d, &Dialect::quoting, &Dialect::fields_set_,
                             6, "quoting");  SNK_KEEP(attribute_value_22);
@@ -849,14 +817,13 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
                 }
                 bool and_2 = attribute_value_22 != QUOTE_NONE;
                 if (and_2) {
-                    and_2 = escape == none || !field.contains(*escape);  SNK_KEEP(escape);
+                    and_2 = escape == none || !field.contains(*escape);
                 }
                 if (and_2) {
                     bool or_3 = quote == none;
                     if (!or_3) {
                         bool attribute_value_23;
                         if (py::field_is_set(d, &Dialect::fields_set_, 3)) {
-                            // L217: d.doublequote or quote not in field))
                             SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_, 3,
                                     "doublequote"), 217);
                             attribute_value_23 = py::get_field(d, &Dialect::doublequote,
@@ -867,15 +834,14 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
                         or_3 = attribute_value_23;
                     }
                     if (!or_3) {
-                        or_3 = !field.contains(*quote);  SNK_KEEP(quote);
+                        or_3 = !field.contains(*quote);
                     }
                     and_2 = or_3;
                 }
                 bool simple = and_2;
                 if (simple) {
-                    if (quote != none && field.contains(*quote)) {  SNK_KEEP(quote);
-                        field = field.replace(*quote, *quote + *quote);  SNK_KEEP(field, quote);
-                    } else {  SNK_KEEP(quote);
+                    if (quote != none && field.contains(*quote)) {
+                        field = field.replace(*quote, *quote + *quote);  SNK_KEEP(field);
                     }
                     wrap = true;
                 } else {
@@ -886,7 +852,7 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
                             c = c_item_4;  SNK_KEEP(c);
                             if (c == delimiter || Optional<str>{py::some, c} == escape ||
                                     Optional<str>{py::some, c} == quote || c == "\n" || c == "\r" ||
-                                    terminator.contains(c)) {  SNK_KEEP(c);
+                                    terminator.contains(c)) {
                                 bool want_escape = false;
                                 // L227: if d.quoting == QUOTE_NONE:
                                 //           want_escape = True
@@ -902,7 +868,6 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
                                 //               wrap = True
                                 Int attribute_value_27;  SNK_KEEP(attribute_value_27);
                                 if (py::field_is_set(d, &Dialect::fields_set_, 6)) {
-                                    // L227: d.quoting == QUOTE_NONE:
                                     SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_, 6,
                                             "quoting"), 227);
                                     attribute_value_27 = py::get_field(d, &Dialect::quoting,
@@ -922,7 +887,6 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
                                         //           want_escape = True
                                         bool attribute_value_28;
                                         if (py::field_is_set(d, &Dialect::fields_set_, 3)) {
-                                            // L231: d.doublequote:
                                             SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_,
                                                     3, "doublequote"), 231);
                                             attribute_value_28 =
@@ -952,19 +916,18 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
                                                 str("need to escape, but no escapechar set"))),
                                                 241);
                                     }
-                                    chars.append(*escape);  SNK_KEEP(escape);
+                                    chars.append(*escape);
                                 }
-                            } else {  SNK_KEEP(c);
                             }
                             chars.append(c);
                         }
                     }
-                    field = str("").join(chars);  SNK_KEEP(field, chars); SNK_DROP(chars);
+                    field = str("").join(chars);  SNK_KEEP(field); SNK_DROP(chars);
                 }
             }
                     SNK_DROP(c);
             if (wrap && quote != none) {
-                field = py::format(*quote, field, *quote);  SNK_KEEP(field, field, quote);
+                field = py::format(*quote, field, *quote);  SNK_KEEP(field);
             }
             out_.append(field);
         }
@@ -984,7 +947,6 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
             if (py::len(field) == 0 && delimiter == " ") {
                 bool attribute_value_16;
                 if (py::field_is_set(d, &Dialect::fields_set_, 4)) {
-                    // L204: d.skipinitialspace:
                     SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_, 4, "skipinitialspace"),
                             204);
                     attribute_value_16 = py::get_field(d, &Dialect::skipinitialspace,
@@ -999,8 +961,6 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
                     //         skipinitialspace is true")
                     Int attribute_value_17;  SNK_KEEP(attribute_value_17);
                     if (py::field_is_set(d, &Dialect::fields_set_, 6)) {
-                        // L205: d.quoting == QUOTE_NONE or (nulls[i] and (d.quoting ==
-                        //         QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
                         SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_, 6, "quoting"), 205);
                         attribute_value_17 = py::get_field(d, &Dialect::quoting,
                                 &Dialect::fields_set_, 6, "quoting");  SNK_KEEP(attribute_value_17);
@@ -1015,7 +975,6 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
                         if (and_3) {
                             Int attribute_value_18;
                             if (py::field_is_set(d, &Dialect::fields_set_, 6)) {
-                                // L205: d.quoting == QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
                                 SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_, 6,
                                         "quoting"), 205);
                                 attribute_value_18 = py::get_field(d, &Dialect::quoting,
@@ -1027,7 +986,6 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
                             if (!or_5) {
                                 Int attribute_value_19;
                                 if (py::field_is_set(d, &Dialect::fields_set_, 6)) {
-                                    // L205: d.quoting == QUOTE_NOTNULL)):
                                     SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_, 6,
                                             "quoting"), 205);
                                     attribute_value_19 = py::get_field(d, &Dialect::quoting,
@@ -1055,16 +1013,15 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
             }
             bool special = field.contains(delimiter) || field.contains("\n") ||
                     field.contains("\r") || quote != none && field.contains(*quote) ||
-                    escape != none && field.contains(*escape);  SNK_KEEP(delimiter, quote, escape);
+                    escape != none && field.contains(*escape);
             str c;  SNK_KEEP(c);
             if (!special && terminator != "\r\n" && terminator != "\n") {
                 {
                     auto&& held_3 = terminator.chars();  SNK_KEEP(held_3);
                     for (str c_item_1 : held_3) {  SNK_KEEP(c_item_1);
                         c = c_item_1;  SNK_KEEP(c);
-                        if (field.contains(c)) {  SNK_KEEP(c);
+                        if (field.contains(c)) {
                             special = true;
-                        } else {  SNK_KEEP(c);
                         }
                     }
                 }
@@ -1075,7 +1032,6 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
                 //                 and (quote is None or d.doublequote or quote not in field))
                 Int attribute_value_22;  SNK_KEEP(attribute_value_22);
                 if (py::field_is_set(d, &Dialect::fields_set_, 6)) {
-                    // L216: d.quoting != QUOTE_NONE and (escape is None or escape not in field)
                     SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_, 6, "quoting"), 216);
                     attribute_value_22 = py::get_field(d, &Dialect::quoting, &Dialect::fields_set_,
                             6, "quoting");  SNK_KEEP(attribute_value_22);
@@ -1084,14 +1040,13 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
                 }
                 bool and_4 = attribute_value_22 != QUOTE_NONE;
                 if (and_4) {
-                    and_4 = escape == none || !field.contains(*escape);  SNK_KEEP(escape);
+                    and_4 = escape == none || !field.contains(*escape);
                 }
                 if (and_4) {
                     bool or_6 = quote == none;
                     if (!or_6) {
                         bool attribute_value_23;
                         if (py::field_is_set(d, &Dialect::fields_set_, 3)) {
-                            // L217: d.doublequote or quote not in field))
                             SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_, 3,
                                     "doublequote"), 217);
                             attribute_value_23 = py::get_field(d, &Dialect::doublequote,
@@ -1102,15 +1057,14 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
                         or_6 = attribute_value_23;
                     }
                     if (!or_6) {
-                        or_6 = !field.contains(*quote);  SNK_KEEP(quote);
+                        or_6 = !field.contains(*quote);
                     }
                     and_4 = or_6;
                 }
                 bool simple = and_4;
                 if (simple) {
-                    if (quote != none && field.contains(*quote)) {  SNK_KEEP(quote);
-                        field = field.replace(*quote, *quote + *quote);  SNK_KEEP(field, quote);
-                    } else {  SNK_KEEP(quote);
+                    if (quote != none && field.contains(*quote)) {
+                        field = field.replace(*quote, *quote + *quote);  SNK_KEEP(field);
                     }
                     wrap = true;
                 } else {
@@ -1121,7 +1075,7 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
                             c = c_item_2;  SNK_KEEP(c);
                             if (c == delimiter || Optional<str>{py::some, c} == escape ||
                                     Optional<str>{py::some, c} == quote || c == "\n" || c == "\r" ||
-                                    terminator.contains(c)) {  SNK_KEEP(c);
+                                    terminator.contains(c)) {
                                 bool want_escape = false;
                                 // L227: if d.quoting == QUOTE_NONE:
                                 //           want_escape = True
@@ -1137,7 +1091,6 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
                                 //               wrap = True
                                 Int attribute_value_27;  SNK_KEEP(attribute_value_27);
                                 if (py::field_is_set(d, &Dialect::fields_set_, 6)) {
-                                    // L227: d.quoting == QUOTE_NONE:
                                     SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_, 6,
                                             "quoting"), 227);
                                     attribute_value_27 = py::get_field(d, &Dialect::quoting,
@@ -1157,7 +1110,6 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
                                         //           want_escape = True
                                         bool attribute_value_28;
                                         if (py::field_is_set(d, &Dialect::fields_set_, 3)) {
-                                            // L231: d.doublequote:
                                             SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_,
                                                     3, "doublequote"), 231);
                                             attribute_value_28 =
@@ -1187,25 +1139,24 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
                                                 str("need to escape, but no escapechar set"))),
                                                 241);
                                     }
-                                    chars.append(*escape);  SNK_KEEP(escape);
+                                    chars.append(*escape);
                                 }
-                            } else {  SNK_KEEP(c);
                             }
                             chars.append(c);
                         }
                     }
-                    field = str("").join(chars);  SNK_KEEP(field, chars); SNK_DROP(chars);
+                    field = str("").join(chars);  SNK_KEEP(field); SNK_DROP(chars);
                 }
             }
                     SNK_DROP(c);
             if (wrap && quote != none) {
-                field = py::format(*quote, field, *quote);  SNK_KEEP(field, field, quote);
+                field = py::format(*quote, field, *quote);  SNK_KEEP(field);
             }
             out_.append(field);
         }
     }
             SNK_DROP(escape);
-    str line = delimiter.join(out_);  SNK_KEEP(line, out_); SNK_DROP(delimiter, out_);
+    str line = delimiter.join(out_);  SNK_KEEP(line); SNK_DROP(delimiter, out_);
     if (py::len(fields) > 0 && py::len(line) == 0) {
         // L251: if d.quoting == QUOTE_NONE or (
         //               nulls[len(nulls) - 1] and (d.quoting == QUOTE_STRINGS or d.quoting ==
@@ -1213,7 +1164,6 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
         //           raise Error("single empty field record must be quoted")
         Int attribute_value_30;  SNK_KEEP(attribute_value_30);
         if (py::field_is_set(d, &Dialect::fields_set_, 6)) {
-            // L251: d.quoting == QUOTE_NONE or (
             SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_, 6, "quoting"), 251);
             attribute_value_30 = py::get_field(d, &Dialect::quoting, &Dialect::fields_set_, 6,
                     "quoting");  SNK_KEEP(attribute_value_30);
@@ -1229,7 +1179,6 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
             if (and_5) {
                 Int attribute_value_31;
                 if (py::field_is_set(d, &Dialect::fields_set_, 6)) {
-                    // L252: d.quoting == QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
                     SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_, 6, "quoting"), 252);
                     attribute_value_31 = py::get_field(d, &Dialect::quoting, &Dialect::fields_set_,
                             6, "quoting");
@@ -1240,7 +1189,6 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
                 if (!or_8) {
                     Int attribute_value_32;
                     if (py::field_is_set(d, &Dialect::fields_set_, 6)) {
-                        // L252: d.quoting == QUOTE_NOTNULL)):
                         SNK_REQUIRE(py::field_set_ok(d, &Dialect::fields_set_, 6, "quoting"), 252);
                         attribute_value_32 = py::get_field(d, &Dialect::quoting,
                                 &Dialect::fields_set_, 6, "quoting");
@@ -1259,7 +1207,7 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
                     py::box(str("single empty field record must be quoted"))), 253);
         }
         if (quote != none) {
-            line = *quote + *quote;  SNK_KEEP(line, quote);
+            line = *quote + *quote;  SNK_KEEP(line);
         }
     }
             SNK_DROP(d, fields, nulls, quote, quoted);

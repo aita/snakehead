@@ -180,11 +180,11 @@ void main()
                                     auto&& held_6 = d->value;  SNK_KEEP(held_6);
                                     for (std::pair<Int, str> k_2 : held_6) {
                                                 SNK_KEEP(k_2); SNK_GC_POLL(55);
-                                        comp.append(d->value.pop(k_2, 0) != 0);  SNK_KEEP(k_2);
+                                        comp.append(d->value.pop(k_2, 0) != 0);
                                     }
                                 }
                                         SNK_CHECK(55);
-                                py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp);
+                                py::print(comp);  SNK_DROP(comp);
                             } else if (how == 6) {
                                 {
                                     auto&& held_7 = d->value;  SNK_KEEP(held_7);
@@ -225,8 +225,7 @@ void main()
                         dict<std::pair<Int, str>, Int> print_arg4 = d->value;  SNK_KEEP(print_arg4);
                         str print_text3 = py::exception_str(e);  SNK_CHECK(68);
                         py::print(print_arg0, how, print_arg2, print_text3, print_arg4);
-                                SNK_KEEP(print_arg0, print_arg2, print_arg4); SNK_DROP(print_arg4);
-                                SNK_CHECK(68);
+                                SNK_DROP(print_arg4); SNK_CHECK(68);
                     } SNK_END_GUARD  SNK_DROP(change); SNK_PASS();
                 }
             }
@@ -243,7 +242,7 @@ void main()
     } SNK_EXCEPT(RuntimeError, e) {
         // L74: print(e, o)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(74);
-        py::print(tmp_1, o);  SNK_KEEP(o, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(74);
+        py::print(tmp_1, o);  SNK_DROP(tmp_1); SNK_CHECK_GC(74);
     } SNK_END_GUARD  SNK_DROP(o); SNK_PASS();
     dict<double, Int> f = dict<double, Int>{{1.5, 1}};  SNK_KEEP(f); SNK_CHECK(75);
     SNK_TRY {
@@ -257,7 +256,7 @@ void main()
     } SNK_EXCEPT(RuntimeError, e) {
         // L80: print(e, f)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(80);
-        py::print(tmp_2, f);  SNK_KEEP(f, tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(80);
+        py::print(tmp_2, f);  SNK_DROP(tmp_2); SNK_CHECK_GC(80);
     } SNK_END_TRY
 }
 

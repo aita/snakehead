@@ -77,29 +77,29 @@ f 280 291 54 <lambda>
 f 295 314 52 st
 316 64 def g() -> int:
 321 65 t = sum(v for e in d for v in e)
-335 66 t += len([v for e in d for v in e]) + len({v for e in d for v in e}) + len({v: e for e in range(2) for v in d[e]})
-365 67 for v in d[0]:
-368 68 t += v
-370 69 return t
-f 317 371 64 g
-373 71 f: Callable[[], list[int]] = lambda: [v for e in d for w in e for v in [w, w]]
-f 374 399 71 <lambda>
-402 60 def after(d: list[list[int]]) -> int:
-408 61 for v in [1, 2]:
-411 62 print(v)
-415 64 def g() -> int:
-417 71 f: Callable[[], list[int]] = lambda: [v for e in d for w in e for v in [w, w]]
-419 72 return g() + len(f())
-f 403 422 60 after
-424 77 f: Callable[[], int] = lambda: sum(x + v for e in d for x in e)
-f 425 436 77 <lambda>
-439 75 def still(d: list[list[int]]) -> int:
-444 76 v = 10
-445 77 f: Callable[[], int] = lambda: sum(x + v for e in d for x in e)
-446 78 v = 20
-448 79 return f() + sum(v for e in d for v in e) + v
-f 440 457 75 still
-460 82 m = [[1, 2], [3]]
-469 83 print(a(m), b(m), c(m), h(m), k(m), one([1, 2]), st(m), after(m), still(m))
-f 461 488 1 <module>
-492 82 m = [[1, 2], [3]]
+334 66 t += len([v for e in d for v in e]) + len({v for e in d for v in e}) + len({v: e for e in range(2) for v in d[e]})
+363 67 for v in d[0]:
+366 68 t += v
+368 69 return t
+f 317 369 64 g
+371 71 f: Callable[[], list[int]] = lambda: [v for e in d for w in e for v in [w, w]]
+f 372 397 71 <lambda>
+400 60 def after(d: list[list[int]]) -> int:
+406 61 for v in [1, 2]:
+409 62 print(v)
+413 64 def g() -> int:
+415 71 f: Callable[[], list[int]] = lambda: [v for e in d for w in e for v in [w, w]]
+417 72 return g() + len(f())
+f 401 420 60 after
+422 77 f: Callable[[], int] = lambda: sum(x + v for e in d for x in e)
+f 423 434 77 <lambda>
+437 75 def still(d: list[list[int]]) -> int:
+442 76 v = 10
+443 77 f: Callable[[], int] = lambda: sum(x + v for e in d for x in e)
+444 78 v = 20
+446 79 return f() + sum(v for e in d for v in e) + v
+f 438 455 75 still
+458 82 m = [[1, 2], [3]]
+467 83 print(a(m), b(m), c(m), h(m), k(m), one([1, 2]), st(m), after(m), still(m))
+f 459 485 1 <module>
+489 82 m = [[1, 2], [3]]

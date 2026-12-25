@@ -41,13 +41,11 @@ void snk_h_top()
             bytearray snk_u = bytearray::of_view(b_2);  SNK_KEEP(snk_u);
             bytes b_3 = bytearray_repr_quotes::b;  SNK_KEEP(b_3);
             str snk_u_1 = str(repr_text(bytearray::of_view(b_3)));
-                    SNK_KEEP(snk_u_1, b_3); SNK_DROP(b_3);
+                    SNK_KEEP(snk_u_1); SNK_DROP(b_3);
             bytes b_4 = bytearray_repr_quotes::b;  SNK_KEEP(b_4);
-            str snk_u_2 = py::format(bytearray::of_view(b_4));
-                    SNK_KEEP(snk_u_2, b_4); SNK_DROP(b_4);
+            str snk_u_2 = py::format(bytearray::of_view(b_4));  SNK_KEEP(snk_u_2); SNK_DROP(b_4);
             bytes b_5 = bytearray_repr_quotes::b;  SNK_KEEP(b_5);
             py::print(b_1, snk_u, snk_u_1, snk_u_2, list<bytearray>{bytearray::of_view(b_5)});
-                    SNK_KEEP(b_1, b_5, snk_u, snk_u_1, snk_u_2);
                     SNK_DROP(b_1, b_5, snk_u, snk_u_1, snk_u_2); SNK_CHECK(4);
         }
     }

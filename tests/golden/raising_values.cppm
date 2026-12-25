@@ -80,9 +80,8 @@ template <class T> T first_of(list<T> xs, fn<bool(T)> test)
     SNK_DEF("first_of", 47, T);  SNK_ROOTS(xs, test, (T) x);
 
     for (T x : xs) {  SNK_KEEP(x); SNK_GC_POLL(48);
-        if (test(x)) {  SNK_KEEP(x);
+        if (test(x)) {
             return x;
-        } else {  SNK_KEEP(x);
         }
     }
     // L51: raise Stop("none matched")

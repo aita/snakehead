@@ -44,11 +44,10 @@ void main()
     Any item_1{};
     SNK_REQUIRE(d.item("title", item_1), 9);
     Any title = item_1;  SNK_KEEP(title);
-    if (py::any_is_str(title)) {  SNK_KEEP(title);
+    if (py::any_is_str(title)) {
         // L11: print(title.upper())
-        str tmp_1 = py::unbox_str(title, nullptr);  SNK_KEEP(tmp_1, title); SNK_CHECK_GC(11);
+        str tmp_1 = py::unbox_str(title, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
         py::print(tmp_1.upper());  SNK_DROP(tmp_1); SNK_CHECK_GC(11);
-    } else {  SNK_KEEP(title);
     }
             SNK_GC();
     py::print(d.contains("s"), py::len(d));  SNK_GC();
@@ -103,12 +102,11 @@ void main()
         str print_arg4 = e->msg;  SNK_KEEP(print_arg4);
         str print_text0 = py::exception_own_str(e);  SNK_KEEP(print_text0); SNK_CHECK_GC(23);
         py::print(print_text0, print_arg1, print_arg2, print_arg3, print_arg4);
-                SNK_KEEP(print_arg1, print_arg2, print_arg3, print_arg4, print_text0);
                 SNK_DROP(print_arg4, print_text0); SNK_CHECK_GC(23);
     } SNK_EXCEPT(ValueError, e) {
         // L25: print("ValueError", e)
         str tmp_4 = py::exception_own_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(25);
-        py::print("ValueError", tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(25);
+        py::print("ValueError", tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(25);
     } SNK_END_TRY
 }
 

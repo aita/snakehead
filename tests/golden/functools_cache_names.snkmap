@@ -11,27 +11,27 @@ file functools_cache_names.impl.cpp functools_cache_names.py
 38 7 @lru_cache(maxsize=2)
 40 9 return len * 2
 48 7 @lru_cache(maxsize=2)
-f 102 110 7 f
-135 12 @cache
-139 14 return len(x)
-f 136 140 12 h
-147 12 @cache
-f 189 197 12 h
-218 17 def len(x: str) -> int:
-220 18 return -1
-224 21 def g(cache: dict[int, int], k: int) -> int:
-229 22 return cache[k]
-f 225 232 21 g
-235 25 def local() -> int:
-239 26 lru_cache = [1, 2, 3]
-240 27 wraps = [cache for cache in lru_cache]
-246 28 return sum(cache * 2 for cache in wraps) + lru_cache[0]
-f 236 251 25 local
-254 1 """Names of functools and of the built-ins that a cached function's module uses for its own."""
-263 7 @lru_cache(maxsize=2)
-271 12 @cache
-280 36 print(f(1), f(2), f(3), f(1), f.cache_info(), h("abc"), h("abc"))
-296 37 print(g({1: 5}, 1), C(4).cache, local())
-300 38 print(f.cache_info().currsize)
-f 255 301 1 <module>
-305 1 """Names of functools and of the built-ins that a cached function's module uses for its own."""
+f 97 105 7 f
+130 12 @cache
+134 14 return len(x)
+f 131 135 12 h
+142 12 @cache
+f 182 190 12 h
+211 17 def len(x: str) -> int:
+213 18 return -1
+217 21 def g(cache: dict[int, int], k: int) -> int:
+222 22 return cache[k]
+f 218 225 21 g
+228 25 def local() -> int:
+232 26 lru_cache = [1, 2, 3]
+233 27 wraps = [cache for cache in lru_cache]
+239 28 return sum(cache * 2 for cache in wraps) + lru_cache[0]
+f 229 244 25 local
+247 1 """Names of functools and of the built-ins that a cached function's module uses for its own."""
+256 7 @lru_cache(maxsize=2)
+264 12 @cache
+273 36 print(f(1), f(2), f(3), f(1), f.cache_info(), h("abc"), h("abc"))
+288 37 print(g({1: 5}, 1), C(4).cache, local())
+292 38 print(f.cache_info().currsize)
+f 248 293 1 <module>
+297 1 """Names of functools and of the built-ins that a cached function's module uses for its own."""

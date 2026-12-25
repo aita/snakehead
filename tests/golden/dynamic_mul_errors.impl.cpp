@@ -43,7 +43,7 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 29, Any);  SNK_ROOTS((Any) tmp_1);
 
-    // L29: s * x, lambda: x * s):
+    // L29: s * x
     Any tmp_1 = py::dyn::mul(s->value, x->value);  SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
     return tmp_1;
 }
@@ -52,7 +52,7 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 29, Any);  SNK_ROOTS((Any) tmp_1);
 
-    // L29: x * s):
+    // L29: x * s
     Any tmp_1 = py::dyn::mul(x->value, s->value);  SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
     return tmp_1;
 }

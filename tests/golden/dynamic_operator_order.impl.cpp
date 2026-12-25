@@ -104,12 +104,11 @@ void tried(Any what, Any f)
     SNK_TRY {
         // L47: print(what, f())
         Any tmp_1 = py::dyn::call(f, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(47);
-        py::print(what, tmp_1);  SNK_KEEP(tmp_1, what); SNK_DROP(tmp_1); SNK_CHECK_GC(47);
+        py::print(what, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(47);
     } SNK_EXCEPT(TypeError, e) {
         // L49: print(what, "TypeError", e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(49);
-        py::print(what, "TypeError", tmp_2);
-                SNK_KEEP(tmp_2, what); SNK_DROP(tmp_2); SNK_CHECK_GC(49);
+        py::print(what, "TypeError", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(49);
     } SNK_END_TRY
 }
 
@@ -117,7 +116,7 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 57, Any);  SNK_ROOTS((Any) tmp_1);
 
-    // L57: a + b)
+    // L57: a + b
     Any tmp_1 = py::dyn::add(a->value, b->value);  SNK_KEEP(tmp_1); SNK_CHECK_GC(57);
     return tmp_1;
 }
@@ -126,7 +125,7 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 58, Any);  SNK_ROOTS((Any) tmp_1);
 
-    // L58: a - b)
+    // L58: a - b
     Any tmp_1 = py::dyn::sub(a->value, b->value);  SNK_KEEP(tmp_1); SNK_CHECK_GC(58);
     return tmp_1;
 }
@@ -180,7 +179,7 @@ void main()
                     SNK_KEEP(tmp_5); SNK_CHECK(56);
             str tmp_6 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {b->value}));
                     SNK_KEEP(tmp_6); SNK_CHECK(56);
-            names = py::box(py::format(tmp_5, " ", tmp_6));  SNK_KEEP(names, tmp_5, tmp_6);
+            names = py::box(py::format(tmp_5, " ", tmp_6));  SNK_KEEP(names);
             // L57: tried(names + " +", lambda: a + b)
             Any tmp_7 = py::dyn::add(names, py::box(str(" +")));  SNK_KEEP(tmp_7); SNK_CHECK(57);
             Any tmp_8 = py::dyn::function(fn<Any()>(lambda_closure_0{b, a}),
@@ -200,7 +199,7 @@ void main()
                     SNK_DROP(tmp_5, tmp_6, tmp_7, tmp_8); SNK_CHECK(58);
             dynamic_operator_order::tried(tmp_9, tmp_10);  SNK_DROP(tmp_9); SNK_CHECK(58);
         }
-                SNK_KEEP(_dyn_b_55_8); SNK_DROP(_dyn_b_55_8, generator_2, tmp_4); SNK_CHECK(55);
+                SNK_DROP(_dyn_b_55_8, generator_2, tmp_4); SNK_CHECK(55);
     }
             SNK_KEEP(_dyn_a_54_4); SNK_CHECK(54);
 }

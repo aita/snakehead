@@ -260,8 +260,7 @@ void instances()
             SNK_ROOTS(scaled_1, (Int) filled_1, (py::shadow::ErasedWide) held, (Int) n);
     Int filled_1 = opt_simplify::filled<Int>(2, 3);  SNK_KEEP(filled_1); SNK_CHECK_GC(95);
     double filled_2 = opt_simplify::filled<double>(0.5, 3);  SNK_CHECK(95);
-    py::print(scaled_1, scaled_2, filled_1, filled_2);
-            SNK_KEEP(filled_1, scaled_1); SNK_CHECK_GC(95);
+    py::print(scaled_1, scaled_2, filled_1, filled_2);  SNK_CHECK_GC(95);
     {
         auto&& held =
                 list<Int>{4,
@@ -301,13 +300,12 @@ void main()
     // L105: print(conditions(1), "/", conditions(3))
     str conditions_1 = opt_simplify::conditions(1);  SNK_KEEP(conditions_1); SNK_CHECK(105);
     str conditions_2 = opt_simplify::conditions(3);  SNK_CHECK(105);
-    py::print(conditions_1, "/", conditions_2);
-            SNK_KEEP(conditions_1); SNK_DROP(conditions_1); SNK_CHECK_GC(105);
+    py::print(conditions_1, "/", conditions_2);  SNK_DROP(conditions_1); SNK_CHECK_GC(105);
     // L106: print(jumps([1, 2, 3]), jumps([1, 5]), jumps([4, 5]))
     Int jumps_1 = opt_simplify::jumps(list<Int>{1, 2, 3});  SNK_KEEP(jumps_1); SNK_CHECK(106);
     Int jumps_2 = opt_simplify::jumps(list<Int>{1, 5});  SNK_KEEP(jumps_2); SNK_CHECK(106);
     Int jumps_3 = opt_simplify::jumps(list<Int>{4, 5});  SNK_CHECK(106);
-    py::print(jumps_1, jumps_2, jumps_3);  SNK_KEEP(jumps_1, jumps_2); SNK_CHECK_GC(106);
+    py::print(jumps_1, jumps_2, jumps_3);  SNK_CHECK_GC(106);
     // L107: print(list(nothing()), list(one()), nested()(4))
     list<Int> comp;  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
@@ -324,8 +322,7 @@ void main()
     }
             SNK_KEEP(elt_2); SNK_DROP(one_1); SNK_CHECK(107);
     fn<Int(Int)> nested_1 = opt_simplify::nested();  SNK_KEEP(nested_1); SNK_CHECK(107);
-    py::print(comp, comp_2, nested_1(Int(4)));
-            SNK_KEEP(comp, comp_2); SNK_DROP(nested_1, comp, comp_2); SNK_CHECK_GC(107);
+    py::print(comp, comp_2, nested_1(Int(4)));  SNK_DROP(nested_1, comp, comp_2); SNK_CHECK_GC(107);
     if (opt_simplify::DEBUG) {
         py::print("debug");  SNK_GC();
     }
@@ -340,8 +337,7 @@ void main()
             comp_4.append(py::small(x_2));
         }
     }
-    py::print(comp_3, comp_4);
-            SNK_KEEP(comp_3, comp_4); SNK_DROP(comp_3, comp_4); SNK_CHECK_GC(110);
+    py::print(comp_3, comp_4);  SNK_DROP(comp_3, comp_4); SNK_CHECK_GC(110);
 }
 
 // opt_simplify.py's top, which the initialisation runs.

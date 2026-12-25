@@ -338,9 +338,8 @@ bool outer::snk_h_step(Int& out)
         if (py::delegate(inner_1, out)) {  SNK_KEEP(out);
             state = 1;
             return true;
-        } else {  SNK_KEEP(out);
         }
-                SNK_GC();
+                SNK_KEEP(out); SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 54);  SNK_GC();
             state = -1;
@@ -409,7 +408,7 @@ void snk_h_top()
 
         comp.append(elt);
     }
-            SNK_KEEP(elt); SNK_DROP(nodes_1, elt); SNK_CHECK_GC(36);
+            SNK_DROP(nodes_1, elt); SNK_CHECK_GC(36);
 
     list<Node*> comp_2;  SNK_KEEP(comp_2);
     Node* n = nullptr;
@@ -422,18 +421,17 @@ void snk_h_top()
             comp_2.append(n);
         }
     }
-            SNK_KEEP(n); SNK_DROP(nodes_2, n); SNK_CHECK(36);
+            SNK_DROP(nodes_2, n); SNK_CHECK(36);
     Node* tmp_1 = py::next_or_stop(py::make<none_yielded::nodes>());
             SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
-    py::print(comp, comp_2, tmp_1 == none);
-            SNK_KEEP(comp, comp_2); SNK_DROP(comp, comp_2, tmp_1); SNK_CHECK_GC(36);
+    py::print(comp, comp_2, tmp_1 == none);  SNK_DROP(comp, comp_2, tmp_1); SNK_CHECK_GC(36);
     none_yielded::g = py::stored_global<Generator<Node*, Node*, Node*>*>(
             py::make<none_yielded::snk_u_sent>());
     // L38: print(next(g), g.send(Node(5)))
     Node* tmp_2 = py::next_or_stop(none_yielded::g);  SNK_KEEP(tmp_2); SNK_CHECK_GC(38);
     Node* tmp_3 = py::send(none_yielded::g, py::init(py::make<Node>(), 5));
             SNK_KEEP(tmp_3); SNK_CHECK_GC(38);
-    py::print(tmp_2, tmp_3);  SNK_KEEP(tmp_2, tmp_3); SNK_DROP(tmp_2, tmp_3); SNK_CHECK_GC(38);
+    py::print(tmp_2, tmp_3);  SNK_DROP(tmp_2, tmp_3); SNK_CHECK_GC(38);
     none_yielded::count = 0;
     none_yielded::beats* beats_1 = py::make<none_yielded::beats>();  SNK_KEEP(beats_1);
     while (beats_1->snk_h_next(none_yielded::_)) {  SNK_GC_POLL(40);
@@ -449,14 +447,14 @@ void snk_h_top()
     while (beats_2->snk_h_next(ZuZu42_13)) {  SNK_KEEP(ZuZu42_13); SNK_GC_POLL(42);
         comp_3.append(1);
     }
-            SNK_KEEP(ZuZu42_13); SNK_DROP(beats_2, ZuZu42_13); SNK_CHECK(42);
+            SNK_DROP(beats_2, ZuZu42_13); SNK_CHECK(42);
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     py::NoneType ZuZu42_38;  SNK_KEEP(ZuZu42_38);
     none_yielded::beats* beats_3 = py::make<none_yielded::beats>();  SNK_KEEP(beats_3);
     while (beats_3->snk_h_next(ZuZu42_38)) {  SNK_KEEP(ZuZu42_38); SNK_GC_POLL(42);
         sum_of_comp += 2;  SNK_KEEP(sum_of_comp);
     }
-            SNK_KEEP(ZuZu42_38); SNK_DROP(beats_3, ZuZu42_38); SNK_CHECK(42);
+            SNK_DROP(beats_3, ZuZu42_38); SNK_CHECK(42);
     bool comp_4 = false;
     py::NoneType ZuZu42_60;  SNK_KEEP(ZuZu42_60);
     none_yielded::beats* beats_4 = py::make<none_yielded::beats>();  SNK_KEEP(beats_4);
@@ -464,9 +462,9 @@ void snk_h_top()
         comp_4 = true;
         break;
     }
-            SNK_KEEP(ZuZu42_60); SNK_DROP(beats_4, ZuZu42_60); SNK_CHECK(42);
+            SNK_DROP(beats_4, ZuZu42_60); SNK_CHECK(42);
     py::print(none_yielded::count, comp_3, sum_of_comp, comp_4);
-            SNK_KEEP(comp_3, sum_of_comp); SNK_DROP(comp_3); SNK_CHECK_GC(42);
+            SNK_DROP(comp_3); SNK_CHECK_GC(42);
     none_yielded::h = py::stored_global<Iterator<py::NoneType>*>(py::make<none_yielded::beats>());
     py::next_or(none_yielded::h, nullptr);  SNK_CHECK_GC(44);
 
@@ -482,7 +480,7 @@ void snk_h_top()
         comp_5.append(elt_2);
     }
             SNK_KEEP(elt_2); SNK_DROP(outer_1); SNK_CHECK(58);
-    py::print(comp_5);  SNK_KEEP(comp_5); SNK_DROP(comp_5); SNK_CHECK_GC(58);
+    py::print(comp_5);  SNK_DROP(comp_5); SNK_CHECK_GC(58);
 }
 
 // The module's initialisation (none_yielded.py's top): it runs once, at the first import of the

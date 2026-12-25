@@ -25,7 +25,7 @@ str lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 11, str);  SNK_ROOTS((str) value_1);
 
-    // L11: f"int {n}")
+    // L11: f"int {n}"
     str value_1 = py::format("int ", n->value);  SNK_KEEP(value_1); SNK_CHECK_GC(11);
     return value_1;
 }
@@ -45,10 +45,10 @@ void describe_all(list<std::variant<Int, str>> xs)
     list<fn<str()>> fs;  SNK_ROOTS(xs, n, s, fs, (std::variant<Int, str>) x, (fn<str()>) g);
     for (std::variant<Int, str> x : xs) {  SNK_KEEP(x); SNK_POLL(8);
         if (x.index() == 0) {  SNK_GC();
-            n->value = py::stored<Int>(n, *std::get_if<0>(&x));  SNK_KEEP(x);
+            n->value = py::stored<Int>(n, *std::get_if<0>(&x));
             fs.append(lambda_closure_0{n});  SNK_CHECK(11);
         } else {  SNK_GC();
-            s->value = py::stored<str>(s, *std::get_if<1>(&x));  SNK_KEEP(x);
+            s->value = py::stored<str>(s, *std::get_if<1>(&x));
             fs.append(lambda_closure_1{s});  SNK_CHECK(13);
         }
     }

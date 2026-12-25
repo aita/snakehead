@@ -48,7 +48,7 @@ Int at(list<Int> xs, Int i)
     Int result = 0;  SNK_ROOTS(xs, i, result, (Int) tmp_1);
     SNK_TRY {
         // L20: return xs.pop(i)
-        Int tmp_1 = xs.pop(i);  SNK_KEEP(tmp_1, i); SNK_CHECK_GC(20);
+        Int tmp_1 = xs.pop(i);  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
         result = tmp_1;  SNK_KEEP(result);
     } SNK_EXCEPT(OverflowError) {
         result = -1;  SNK_KEEP(result);
@@ -84,7 +84,7 @@ void main()
             3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()));
             SNK_KEEP(added_1); SNK_CHECK(28);
     Int at_1 = noraise_dict_pop::at(list<Int>{1, 2}, 0);  SNK_CHECK(28);
-    py::print(added_1, at_1);  SNK_KEEP(added_1); SNK_CHECK_GC(28);
+    py::print(added_1, at_1);  SNK_CHECK_GC(28);
 }
 
 // noraise_dict_pop.py's top, which the initialisation runs.

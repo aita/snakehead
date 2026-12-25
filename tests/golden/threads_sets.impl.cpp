@@ -115,15 +115,15 @@ void adds(Shared* s, Int who, Int rounds, list<Int> lost)
             SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(33);
             Int mine = py::own::add<3>(who * 10000, i_big_1 % 50);  SNK_KEEP(mine);
-            py::load(s->ints).add(mine);  SNK_KEEP(mine);
+            py::load(s->ints).add(mine);
             // L36: s.words.add(f"w{mine}")
             set<str> snk_u_1 = py::load(s->words);  SNK_KEEP(snk_u_1);
-            str value_1 = py::format("w", mine);  SNK_KEEP(mine); SNK_CHECK(36);
+            str value_1 = py::format("w", mine);  SNK_CHECK(36);
             snk_u_1.add(value_1);  SNK_DROP(snk_u_1);
             // L37: s.keys.add(Key(mine))
             set<Key*> snk_u_2 = py::load(s->keys);  SNK_KEEP(snk_u_2);
@@ -131,7 +131,7 @@ void adds(Shared* s, Int who, Int rounds, list<Int> lost)
             snk_u_2.add(key_1);  SNK_DROP(snk_u_2); SNK_CHECK(37);
             // L38: s.pairs.add((mine, f"p{mine}"))
             set<std::pair<Int, str>> snk_u_3 = py::load(s->pairs);  SNK_KEEP(snk_u_3);
-            str value_2 = py::format("p", mine);  SNK_KEEP(value_2, mine); SNK_CHECK(38);
+            str value_2 = py::format("p", mine);  SNK_KEEP(value_2); SNK_CHECK(38);
             snk_u_3.add(std::pair<Int, str>{mine, value_2});  SNK_DROP(snk_u_3, value_2);
             // L39: ok = (
             //          mine in s.ints
@@ -140,9 +140,9 @@ void adds(Shared* s, Int who, Int rounds, list<Int> lost)
             //          and (mine, f"p{mine}") in s.pairs
             //      )
             bool and_1 =
-                    py::load(s->ints).contains(mine);  SNK_KEEP(mine);
+                    py::load(s->ints).contains(mine);
             if (and_1) {
-                str value_3 = py::format("w", mine);  SNK_KEEP(mine); SNK_CHECK(40);
+                str value_3 = py::format("w", mine);  SNK_CHECK(40);
                 and_1 =
                         py::load(s->words).contains(value_3);
             }
@@ -153,17 +153,17 @@ void adds(Shared* s, Int who, Int rounds, list<Int> lost)
                 and_1 = tmp_1;
             }
             if (and_1) {
-                str value_4 = py::format("p", mine);  SNK_KEEP(value_4, mine); SNK_CHECK(42);
+                str value_4 = py::format("p", mine);  SNK_KEEP(value_4); SNK_CHECK(42);
                 and_1 =
                         py::load(s->pairs).contains(std::pair<Int, str>{mine, value_4});
                         SNK_DROP(value_4);
             }
             bool ok = and_1;
             if (i_big_1 % 3 == 0) {
-                py::load(s->ints).remove(mine);  SNK_KEEP(mine); SNK_CHECK(46);
+                py::load(s->ints).remove(mine);  SNK_CHECK(46);
                 // L47: s.words.discard(f"w{mine}")
                 set<str> snk_u_4 = py::load(s->words);  SNK_KEEP(snk_u_4);
-                str value_5 = py::format("w", mine);  SNK_KEEP(mine); SNK_CHECK(47);
+                str value_5 = py::format("w", mine);  SNK_CHECK(47);
                 snk_u_4.discard(value_5);  SNK_DROP(snk_u_4);
                 // L48: s.keys.remove(Key(mine))
                 set<Key*> snk_u_5 = py::load(s->keys);  SNK_KEEP(snk_u_5);
@@ -171,12 +171,12 @@ void adds(Shared* s, Int who, Int rounds, list<Int> lost)
                 snk_u_5.remove(key_3);  SNK_DROP(snk_u_5); SNK_CHECK(48);
                 // L49: s.pairs.discard((mine, f"p{mine}"))
                 set<std::pair<Int, str>> snk_u_6 = py::load(s->pairs);  SNK_KEEP(snk_u_6);
-                str value_6 = py::format("p", mine);  SNK_KEEP(value_6, mine); SNK_CHECK(49);
+                str value_6 = py::format("p", mine);  SNK_KEEP(value_6); SNK_CHECK(49);
                 snk_u_6.discard(std::pair<Int, str>{mine, value_6});  SNK_DROP(snk_u_6, value_6);
                 // L50: ok = ok and mine not in s.ints and Key(mine) not in s.keys
                 bool and_2 = ok;
                 if (and_2) {
-                    and_2 = !py::load(s->ints).contains(mine);  SNK_KEEP(mine);
+                    and_2 = !py::load(s->ints).contains(mine);
                 }
                 if (and_2) {
                     Key* key_4 = py::init_rooted(key_obj_1.make(), mine);  SNK_CHECK(50);
@@ -209,10 +209,10 @@ void adds(Shared* s, Int who, Int rounds, list<Int> lost)
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
                 Int mine = py::own::add<3>(who * 10000, Int(i) % 50);  SNK_KEEP(mine);
-                py::load(s->ints).add(mine);  SNK_KEEP(mine);
+                py::load(s->ints).add(mine);
                 // L36: s.words.add(f"w{mine}")
                 set<str> snk_u = py::load(s->words);  SNK_KEEP(snk_u);
-                str value_7 = py::format("w", mine);  SNK_KEEP(mine); SNK_CHECK(36);
+                str value_7 = py::format("w", mine);  SNK_CHECK(36);
                 snk_u.add(value_7);  SNK_DROP(snk_u);
                 // L37: s.keys.add(Key(mine))
                 set<Key*> snk_u_7 = py::load(s->keys);  SNK_KEEP(snk_u_7);
@@ -220,7 +220,7 @@ void adds(Shared* s, Int who, Int rounds, list<Int> lost)
                 snk_u_7.add(key_6);  SNK_DROP(snk_u_7); SNK_CHECK(37);
                 // L38: s.pairs.add((mine, f"p{mine}"))
                 set<std::pair<Int, str>> snk_u_8 = py::load(s->pairs);  SNK_KEEP(snk_u_8);
-                str value_8 = py::format("p", mine);  SNK_KEEP(value_8, mine); SNK_CHECK(38);
+                str value_8 = py::format("p", mine);  SNK_KEEP(value_8); SNK_CHECK(38);
                 snk_u_8.add(std::pair<Int, str>{mine, value_8});  SNK_DROP(snk_u_8, value_8);
                 // L39: ok = (
                 //          mine in s.ints
@@ -229,9 +229,9 @@ void adds(Shared* s, Int who, Int rounds, list<Int> lost)
                 //          and (mine, f"p{mine}") in s.pairs
                 //      )
                 bool and_3 =
-                        py::load(s->ints).contains(mine);  SNK_KEEP(mine);
+                        py::load(s->ints).contains(mine);
                 if (and_3) {
-                    str value_9 = py::format("w", mine);  SNK_KEEP(mine); SNK_CHECK(40);
+                    str value_9 = py::format("w", mine);  SNK_CHECK(40);
                     and_3 =
                             py::load(s->words).contains(value_9);
                 }
@@ -243,17 +243,17 @@ void adds(Shared* s, Int who, Int rounds, list<Int> lost)
                     and_3 = tmp_4;
                 }
                 if (and_3) {
-                    str value_10 = py::format("p", mine);  SNK_KEEP(value_10, mine); SNK_CHECK(42);
+                    str value_10 = py::format("p", mine);  SNK_KEEP(value_10); SNK_CHECK(42);
                     and_3 =
                             py::load(s->pairs).contains(std::pair<Int, str>{mine, value_10});
                             SNK_DROP(value_10);
                 }
                 bool ok = and_3;
                 if (Int(i) % 3 == 0) {
-                    py::load(s->ints).remove(mine);  SNK_KEEP(mine); SNK_CHECK(46);
+                    py::load(s->ints).remove(mine);  SNK_CHECK(46);
                     // L47: s.words.discard(f"w{mine}")
                     set<str> snk_u_9 = py::load(s->words);  SNK_KEEP(snk_u_9);
-                    str value_11 = py::format("w", mine);  SNK_KEEP(mine); SNK_CHECK(47);
+                    str value_11 = py::format("w", mine);  SNK_CHECK(47);
                     snk_u_9.discard(value_11);  SNK_DROP(snk_u_9);
                     // L48: s.keys.remove(Key(mine))
                     set<Key*> snk_u_10 = py::load(s->keys);  SNK_KEEP(snk_u_10);
@@ -261,13 +261,13 @@ void adds(Shared* s, Int who, Int rounds, list<Int> lost)
                     snk_u_10.remove(key_8);  SNK_DROP(snk_u_10); SNK_CHECK(48);
                     // L49: s.pairs.discard((mine, f"p{mine}"))
                     set<std::pair<Int, str>> snk_u_11 = py::load(s->pairs);  SNK_KEEP(snk_u_11);
-                    str value_12 = py::format("p", mine);  SNK_KEEP(value_12, mine); SNK_CHECK(49);
+                    str value_12 = py::format("p", mine);  SNK_KEEP(value_12); SNK_CHECK(49);
                     snk_u_11.discard(std::pair<Int, str>{mine, value_12});
                             SNK_DROP(snk_u_11, value_12);
                     // L50: ok = ok and mine not in s.ints and Key(mine) not in s.keys
                     bool and_4 = ok;
                     if (and_4) {
-                        and_4 = !py::load(s->ints).contains(mine);  SNK_KEEP(mine);
+                        and_4 = !py::load(s->ints).contains(mine);
                     }
                     if (and_4) {
                         Key* key_9 = py::init_rooted(key_obj_1.make(), mine);  SNK_CHECK(50);
@@ -324,7 +324,7 @@ void reads(Shared* s, Int rounds, list<Int> lost)
                     (set<Int>) both, (set<Int>) some);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_KEEP(_range_1, _from_1, _to_1); SNK_GC();
+                SNK_KEEP(_range_1); SNK_GC();
         Int _big_1;  SNK_KEEP(_big_1);
         for (; _range_1.next(_big_1); ) {
                     SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(59);
@@ -445,7 +445,6 @@ void main()
     for (std::int64_t k = 0; k < 3; ) {  SNK_GC_POLL(74);
         const std::int64_t k_end_1 = py::range_block_end(k, 3, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
-            // L74: [Thread(target=adds, args=(s, k, 300, lost)) for k in range(3)] + [
             fn<void()> _call4_1 = ::snk::threading::_call4<Shared*, Int, Int, list<Int>>(
                     threads_sets::adds, s, py::small(k), 300, lost);  SNK_KEEP(_call4_1);
             ::snk::threading::Thread* thread_1 =
@@ -492,12 +491,12 @@ void main()
     //          len(s.pairs) == len(left),
     //      )
     bool snk_u = py::py_eq(
-            py::load(s->ints).sorted(), left);  SNK_KEEP(left); SNK_GC();
+            py::load(s->ints).sorted(), left);  SNK_GC();
     Int tmp_1 = py::len(
             py::line_arg(py::load(s->keys)));  SNK_KEEP(tmp_1); SNK_CHECK(86);
     py::print(lost, snk_u, tmp_1 == py::len(left), py::len(
             py::line_arg(py::load(s->pairs))) == py::len(left));
-            SNK_KEEP(lost); SNK_DROP(left, lost); SNK_CHECK_GC(87);
+            SNK_DROP(left, lost); SNK_CHECK_GC(87);
     // L89: print(
     //          sorted(s.updated) == [k * 10000 + i for k in range(3) for i in range(50)],
     //          len(s.marks),
@@ -514,8 +513,7 @@ void main()
             }
         }
     }
-    bool snk_u_1 = py::py_eq(tmp_2, comp_3);
-            SNK_KEEP(tmp_2, comp_3); SNK_DROP(comp_3, tmp_2); SNK_GC();
+    bool snk_u_1 = py::py_eq(tmp_2, comp_3);  SNK_DROP(comp_3, tmp_2); SNK_GC();
     Int tmp_3 = py::len(
             py::line_arg(py::load(s->marks)));  SNK_DROP(s); SNK_CHECK(91);
     py::print(snk_u_1, tmp_3);  SNK_GC();

@@ -81,7 +81,6 @@ void main()
     for (std::int64_t ZuZu25_10 = 0; ZuZu25_10 < 2; ) {  SNK_GC_POLL(25);
         const std::int64_t ZuZu25_10_end_1 = py::range_block_end(ZuZu25_10, 2, 1);
         for (; ZuZu25_10 < ZuZu25_10_end_1; ZuZu25_10++) {  SNK_GC();
-            // L25: [Thread(target=repeat, args=(start, ba, xs)) for _ in range(2)]
             fn<void()> _call3_2 =
                     ::snk::threading::_call3<::snk::threading::Event*, bytearray, list<Int>>(
                     threads_repeat::repeat, start, ba, xs);  SNK_KEEP(_call3_2);
@@ -107,11 +106,10 @@ void main()
     Int snk_u = py::len(ba);  SNK_KEEP(snk_u);
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     for (Int b : ba) {  SNK_KEEP(b); SNK_POLL(31);
-        sum_of_comp += b;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp); SNK_KEEP(sum_of_comp);
+        sum_of_comp += b;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
     }
             SNK_DROP(ba);
-    py::print(snk_u, sum_of_comp, py::len(xs), py::list_sum(xs));
-            SNK_KEEP(sum_of_comp, snk_u, xs); SNK_DROP(xs); SNK_CHECK_GC(31);
+    py::print(snk_u, sum_of_comp, py::len(xs), py::list_sum(xs));  SNK_DROP(xs); SNK_CHECK_GC(31);
 }
 
 // threads_repeat.py's top, which the initialisation runs.

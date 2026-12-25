@@ -50,28 +50,26 @@ void main()
     Node* local = py::init(node_obj.make(), -1);  SNK_KEEP(local); SNK_GC();
     list<Int> comp;  SNK_KEEP(comp);
     for (Node* x : xs) {  SNK_KEEP(x); SNK_GC_POLL(15);
-        comp.append(py::id_of(x));  SNK_KEEP(x);
+        comp.append(py::id_of(x));
     }
     list<Int> ids = comp;  SNK_KEEP(ids); SNK_DROP(comp);
     dict<Int, Int> d;  SNK_KEEP(d);
     set<Int> s;  SNK_KEEP(s);
     list<Int> others{py::id_of(local), py::id_of(xs), py::id_of(d), py::id_of(s), py::id_of(ids)};
-            SNK_KEEP(others, local, xs, d, s, ids); SNK_DROP(d, s); SNK_GC();
+            SNK_KEEP(others); SNK_DROP(d, s); SNK_GC();
     // L19: print(len(set(ids)), len(set(others)), len(set(ids + others)))
-    set<Int> tmp_1 = py::set_of(ids);  SNK_KEEP(tmp_1, ids); SNK_CHECK_GC(19);
+    set<Int> tmp_1 = py::set_of(ids);  SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
     Int snk_u = py::len(tmp_1);  SNK_KEEP(snk_u); SNK_DROP(tmp_1);
-    set<Int> tmp_2 = py::set_of(others);  SNK_KEEP(tmp_2, others); SNK_CHECK_GC(19);
+    set<Int> tmp_2 = py::set_of(others);  SNK_KEEP(tmp_2); SNK_CHECK_GC(19);
     Int snk_u_1 = py::len(tmp_2);  SNK_KEEP(snk_u_1); SNK_DROP(tmp_2);
     set<Int> tmp_3 = py::set_of(ids + others);  SNK_KEEP(tmp_3); SNK_CHECK_GC(19);
-    py::print(snk_u, snk_u_1, py::len(tmp_3));  SNK_KEEP(snk_u, snk_u_1); SNK_DROP(tmp_3); SNK_GC();
+    py::print(snk_u, snk_u_1, py::len(tmp_3));  SNK_DROP(tmp_3); SNK_GC();
     // L20: print(all(id(x) == n for x, n in zip(xs, ids)), id(local) == others[0])
     bool comp_2 = true;
     bool part_running = false;
     std::pair<Node*, Int> item20_29;  SNK_KEEP(item20_29);
-    // L20: all(id(x) == n for x, n in zip(xs, ids)), id(local) == others[0])
     Iterator<std::pair<Node*, Int>>* generator_1 =
-            py::zip_iter(py::iter_list(xs), py::iter_list(ids));
-            SNK_KEEP(generator_1, xs, ids); SNK_GC();
+            py::zip_iter(py::iter_list(xs), py::iter_list(ids));  SNK_KEEP(generator_1); SNK_GC();
     while (generator_1->next(item20_29)) {  SNK_KEEP(item20_29); SNK_GC_POLL(20);
         part_running = true;
         auto held = item20_29;  SNK_KEEP(held);
@@ -81,8 +79,8 @@ void main()
             break;
         }
     }
-            SNK_KEEP(item20_29); SNK_DROP(generator_1, item20_29); SNK_CHECK(20);
-    Int tmp_4 = py::id_of(local);  SNK_KEEP(tmp_4, local); SNK_DROP(local); SNK_GC();
+            SNK_DROP(generator_1, item20_29); SNK_CHECK(20);
+    Int tmp_4 = py::id_of(local);  SNK_KEEP(tmp_4); SNK_DROP(local); SNK_GC();
     Int item_1{};
     SNK_REQUIRE(others.item(0, item_1), 20);  SNK_KEEP(item_1);
     py::print(comp_2, tmp_4 == item_1);  SNK_GC();
@@ -101,7 +99,7 @@ void main()
     Int tmp_6 = py::id_of(item_3);  SNK_KEEP(tmp_6); SNK_GC();
     Int item_4{};
     SNK_REQUIRE(ids.item(99, item_4), 23);  SNK_KEEP(item_4); SNK_DROP(ids);
-    Int tmp_7 = py::id_of(xs);  SNK_KEEP(tmp_7, xs); SNK_DROP(xs); SNK_GC();
+    Int tmp_7 = py::id_of(xs);  SNK_KEEP(tmp_7); SNK_DROP(xs); SNK_GC();
     Int item_5{};
     SNK_REQUIRE(others.item(1, item_5), 23);  SNK_KEEP(item_5); SNK_DROP(others);
     py::print(tmp_5 == item_2, tmp_6 == item_4, tmp_7 == item_5);  SNK_GC();

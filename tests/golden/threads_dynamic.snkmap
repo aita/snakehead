@@ -74,11 +74,11 @@ l 311 315
 317 569 with _counter_lock:
 318 572 if target != "":
 320 573 return f"Thread-{n} ({target})"
-326 574 return f"Thread-{n}"
-335 30 TIMEOUT_MAX: float = 9223372036.0
-339 400 _counter_lock = Lock()
-341 401 _counter: int = 0
-346 30 TIMEOUT_MAX: float = 9223372036.0
+325 574 return f"Thread-{n}"
+334 30 TIMEOUT_MAX: float = 9223372036.0
+338 400 _counter_lock = Lock()
+340 401 _counter: int = 0
+345 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_dynamic.cppm threads_dynamic.py
 0 61 main()
 29 7 class Box:
@@ -124,13 +124,13 @@ f 122 156 36 read
 168 50 b = Box()
 169 51 bad: list[str] = []
 172 52 ts = [Thread(target=write, args=(b, w)) for w in (1, 2)] + [Thread(target=read, args=(b, bad)) for _ in range(2)]
-202 53 for t in ts:
-204 54 t.start()
-206 55 for t in ts:
-208 56 t.join()
-211 57 print(bad, len(b.table), len(b.items), b.name in ("n1", "n2"))
-f 160 214 49 main
-217 1 """T7 for values whose type is known at run time: Any fields and items, and fields read and written
-f 218 222 1 <module>
-237 49 def main() -> None:
-242 61 main()
+199 53 for t in ts:
+201 54 t.start()
+203 55 for t in ts:
+205 56 t.join()
+208 57 print(bad, len(b.table), len(b.items), b.name in ("n1", "n2"))
+f 160 211 49 main
+214 1 """T7 for values whose type is known at run time: Any fields and items, and fields read and written
+f 215 219 1 <module>
+234 49 def main() -> None:
+239 61 main()

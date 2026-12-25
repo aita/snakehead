@@ -23,15 +23,14 @@ Any f(Any a)
     SNK_DEF("f", 3, Any);
     SNK_ROOTS(a, (Int) tmp_1, (Any) tmp_2, (Int) tmp_3, (Any) tmp_4, (Any) tmp_5);
 
-    if (py::any_is_int(a)) {  SNK_KEEP(a);
+    if (py::any_is_int(a)) {
         // L5: return [int(a), +a, round(a), a]
         Int tmp_1 = py::dyn::whole_of(a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
-        Any tmp_2 = py::box(tmp_1);  SNK_KEEP(tmp_2, tmp_1); SNK_GC();
+        Any tmp_2 = py::box(tmp_1);  SNK_KEEP(tmp_2); SNK_GC();
         Int tmp_3 = py::dyn::whole_of(a);  SNK_KEEP(tmp_3); SNK_CHECK(5);
-        Any tmp_4 = py::box(tmp_3);  SNK_KEEP(tmp_4, tmp_3); SNK_GC();
+        Any tmp_4 = py::box(tmp_3);  SNK_KEEP(tmp_4); SNK_GC();
         Any tmp_5 = py::dyn::run(py::dyn::Op(49), "round", {a});  SNK_KEEP(tmp_5); SNK_CHECK_GC(5);
         return py::box(list<Any>{tmp_2, tmp_4, tmp_5, a});
-    } else {  SNK_KEEP(a);
     }
             SNK_DROP(a); SNK_GC();
     return Any();
@@ -43,17 +42,16 @@ SNK_SMALL str g(Any a)
     SNK_DEF("g", 9, str);
     SNK_ROOTS(a, (Int) tmp_1, (Int) tmp_2, (Int) tmp_3, (Int) tmp_4, (str) value_1);
 
-    if (py::any_is_int(a)) {  SNK_KEEP(a);
+    if (py::any_is_int(a)) {
         // L11: a = int(a)
         Int tmp_1 = py::dyn::whole_of(a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
-        a = py::box(tmp_1);  SNK_KEEP(a, tmp_1); SNK_GC();
+        a = py::box(tmp_1);  SNK_KEEP(a); SNK_GC();
         // L12: return str(a) + f"{a}"
-        Int tmp_2 = py::unbox_int(a, nullptr);  SNK_KEEP(tmp_2, a); SNK_CHECK_GC(12);
-        Int tmp_3 = py::int_text(tmp_2);  SNK_KEEP(tmp_3, tmp_2); SNK_CHECK_GC(12);
-        Int tmp_4 = py::unbox_int(a, nullptr);  SNK_KEEP(tmp_4, a); SNK_CHECK_GC(12);
-        str value_1 = py::format(tmp_3, tmp_4);  SNK_KEEP(value_1, tmp_3, tmp_4); SNK_CHECK_GC(12);
+        Int tmp_2 = py::unbox_int(a, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(12);
+        Int tmp_3 = py::int_text(tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK_GC(12);
+        Int tmp_4 = py::unbox_int(a, nullptr);  SNK_KEEP(tmp_4); SNK_CHECK_GC(12);
+        str value_1 = py::format(tmp_3, tmp_4);  SNK_KEEP(value_1); SNK_CHECK_GC(12);
         return value_1;
-    } else {  SNK_KEEP(a);
     }
             SNK_DROP(a); SNK_GC();
     return "no";
@@ -80,16 +78,13 @@ void snk_h_top()
             4, {0u, 433305513u, 852086020u, 807u}}; return py::bigint::constant_int(k); }())));
             SNK_KEEP(f_4); SNK_CHECK_GC(16);
     Any f_5 = dyn_int_of_bool::f(py::box(str("x")));  SNK_KEEP(f_5); SNK_CHECK_GC(16);
-    py::print(f_1, f_2, f_3, snk_u, f_4, f_5);
-            SNK_KEEP(f_1, f_2, f_3, f_4, f_5, snk_u); SNK_DROP(f_1, f_2, f_3, f_4, f_5);
-            SNK_CHECK_GC(16);
+    py::print(f_1, f_2, f_3, snk_u, f_4, f_5);  SNK_DROP(f_1, f_2, f_3, f_4, f_5); SNK_CHECK_GC(16);
     // L17: print(g(True), g(False), g(7), g(2.0))
     str g_1 = dyn_int_of_bool::g(py::box(true));  SNK_KEEP(g_1); SNK_CHECK_GC(17);
     str g_2 = dyn_int_of_bool::g(py::box(false));  SNK_KEEP(g_2); SNK_CHECK_GC(17);
     str g_3 = dyn_int_of_bool::g(py::box(Int(7)));  SNK_KEEP(g_3); SNK_CHECK_GC(17);
     str g_4 = dyn_int_of_bool::g(py::box(2.0));  SNK_KEEP(g_4); SNK_CHECK_GC(17);
-    py::print(g_1, g_2, g_3, g_4);
-            SNK_KEEP(g_1, g_2, g_3, g_4); SNK_DROP(g_1, g_2, g_3, g_4); SNK_CHECK_GC(17);
+    py::print(g_1, g_2, g_3, g_4);  SNK_DROP(g_1, g_2, g_3, g_4); SNK_CHECK_GC(17);
 }
 
 // The module's initialisation (dyn_int_of_bool.py's top): it runs once, at the first import of the

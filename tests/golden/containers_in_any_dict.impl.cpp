@@ -69,20 +69,19 @@ void values()
                     (dict<E, dict<str, E>>) f, (set<std::pair<E, Int>>) s, (Int) snk_u_2,
                     (frozenset<E>) tmp_1, (frozenset<E>) tmp_2);
     if (p != none) {
-        std::get<0>(*p).append(2);  SNK_KEEP(p); SNK_GC();
-        auto held = *p;  SNK_KEEP(held, p); SNK_GC();
+        std::get<0>(*p).append(2);  SNK_GC();
+        auto held = *p;  SNK_KEEP(held); SNK_GC();
         auto& [ys, k] = held;
         ys.append(3);
     }
-    py::print(xs, containers_in_any_dict::union_text_(p));
-            SNK_KEEP(xs); SNK_DROP(p, xs); SNK_CHECK_GC(33);
+    py::print(xs, containers_in_any_dict::union_text_(p));  SNK_DROP(p, xs); SNK_CHECK_GC(33);
     dict<E, list<E>> d = dict<E, list<E>>{{E::A, list<E>{E::B}}};  SNK_KEEP(d);
     // L35: print(d, d == {E.A: [E.B]}, d[E.A], list(d.values()), list(d.items()))
-    bool snk_u = py::py_eq(d, dict<E, list<E>>{{E::A, list<E>{E::B}}});  SNK_KEEP(d); SNK_GC();
+    bool snk_u = py::py_eq(d, dict<E, list<E>>{{E::A, list<E>{E::B}}});  SNK_GC();
     list<E> item_1 = py::unfilled<list<E>>();
     SNK_REQUIRE(d.item(E::A, item_1), 35);  SNK_KEEP(item_1);
     py::print(d, snk_u, item_1, d.values_view().list(), d.items_view().list());
-            SNK_KEEP(d, item_1); SNK_DROP(d, item_1); SNK_CHECK_GC(35);
+            SNK_DROP(d, item_1); SNK_CHECK_GC(35);
     dict<std::pair<Int, Int>, list<std::pair<Int, str>>> e =
             dict<std::pair<Int, Int>, list<std::pair<Int, str>>>{
             {std::pair<Int, Int>{1, 2}, list<std::pair<Int, str>>{std::pair<Int, str>{3, "x"}}}};
@@ -92,15 +91,15 @@ void values()
             dict<std::pair<Int, Int>, list<std::pair<Int, str>>>{
             {std::pair<Int, Int>{1, 2}, list<std::pair<Int, str>>{std::pair<Int, str>{3, "x"}}}}),
             containers_in_any_dict::union_text_(e.get_or_none(std::pair<Int, Int>{1, 2})));
-            SNK_KEEP(e); SNK_DROP(e); SNK_CHECK_GC(37);
+            SNK_DROP(e); SNK_CHECK_GC(37);
     dict<E, dict<str, E>> f = dict<E, dict<str, E>>{{E::A, dict<str, E>{{"k", E::B}}}};
             SNK_KEEP(f);
     // L39: print(f, f == {E.A: {"k": E.B}}, f[E.A])
     bool snk_u_1 = py::py_eq(f, dict<E, dict<str, E>>{{E::A, dict<str, E>{{"k", E::B}}}});
-            SNK_KEEP(f); SNK_GC();
+            SNK_GC();
     dict<str, E> item_2 = py::unfilled<dict<str, E>>();
     SNK_REQUIRE(f.item(E::A, item_2), 39);
-    py::print(f, snk_u_1, item_2);  SNK_KEEP(f); SNK_DROP(f); SNK_CHECK_GC(39);
+    py::print(f, snk_u_1, item_2);  SNK_DROP(f); SNK_CHECK_GC(39);
     dict<double, std::pair<E, bool>> g =
             dict<double, std::pair<E, bool>>{{1.5, std::pair<E, bool>{E::A, true}}};  SNK_CHECK(40);
     // L41: print(g, g[1.5], [g], {"a": g})
@@ -115,8 +114,7 @@ void values()
     bool snk_u_3 = s.contains(std::pair<E, Int>{E::A, 1});  SNK_DROP(s); SNK_GC();
     frozenset<E> tmp_1 = py::frozenset_of(list<E>{E::A});  SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
     frozenset<E> tmp_2 = py::frozenset_of(list<E>{E::A});  SNK_KEEP(tmp_2); SNK_CHECK_GC(43);
-    py::print(snk_u_2, snk_u_3, tmp_1 == tmp_2);
-            SNK_KEEP(snk_u_2); SNK_DROP(tmp_1, tmp_2); SNK_GC();
+    py::print(snk_u_2, snk_u_3, tmp_1 == tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_GC();
     dict<E, list<Int>> i = dict<E, list<Int>>{{E::A, list<Int>{1}}};
     // L45: i[E.A].append(2)
     list<Int> item_4 = py::unfilled<list<Int>>();
@@ -157,9 +155,10 @@ void tuples()
                     (
                     std::variant<list<tuple_of<E>>, std::pair<list<E>, dict<Int, E>>,
                     std::monostate>) f_5);
-    std::get<0>(x).set("j", 3);  SNK_KEEP(x); SNK_GC();
-    std::get<1>(x).append(E::A);  SNK_KEEP(x); SNK_GC();
-    py::print(d, x);  SNK_KEEP(d, x); SNK_DROP(x); SNK_CHECK_GC(54);
+    std::get<0>(x).set("j", 3);  SNK_GC();
+    std::get<1>(x).append(E::A);  SNK_GC();
+    py::print(d, x);  SNK_DROP(x); SNK_CHECK_GC(54);
+    // L55: for k, v in d.items():
     {
         auto&& held = d.items();  SNK_KEEP(held); SNK_GC();
         for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
@@ -175,15 +174,14 @@ void tuples()
     py::print(std::get<1>(item_2), py::py_eq(d,
             dict<E, std::tuple<dict<str, Int>, list<E>, Int>>{
             {E::A, std::tuple<dict<str, Int>, list<E>, Int>{dict<str, Int>{{"k", 1}, {"j", 3}},
-            list<E>{E::B, E::A, E::B}, 2}}}));
-            SNK_KEEP(d, item_2); SNK_DROP(item_2); SNK_CHECK_GC(58);
+            list<E>{E::B, E::A, E::B}, 2}}}));  SNK_DROP(item_2); SNK_CHECK_GC(58);
     list<E> ys{E::A};  SNK_KEEP(ys);
     dict<Int, E> m = dict<Int, E>{{1, E::B}};  SNK_KEEP(m);
     std::variant<list<tuple_of<E>>, std::pair<list<E>, dict<Int, E>>, std::monostate> r =
             containers_in_any_dict::f(2, ys, m);  SNK_KEEP(r); SNK_CHECK(61);
     if (r.index() == 1) {
-        std::get<0>(*std::get_if<1>(&r)).append(E::B);  SNK_KEEP(r); SNK_GC();
-        std::get<1>(*std::get_if<1>(&r)).set(2, E::A);  SNK_KEEP(r); SNK_GC();
+        std::get<0>(*std::get_if<1>(&r)).append(E::B);  SNK_GC();
+        std::get<1>(*std::get_if<1>(&r)).set(2, E::A);  SNK_GC();
     }
     // L65: print(
     //          r, ys, m, f(1, ys, m), f(0, ys, m), f(1, ys, m) == f(1, ys, m), r == f(2, ys, m)
@@ -196,12 +194,12 @@ void tuples()
             containers_in_any_dict::f(1, ys, m);  SNK_KEEP(f_3); SNK_CHECK(66);
     std::variant<list<tuple_of<E>>, std::pair<list<E>, dict<Int, E>>, std::monostate> f_4 =
             containers_in_any_dict::f(1, ys, m);  SNK_CHECK(66);
-    bool snk_u = py::py_eq(f_3, f_4);  SNK_KEEP(f_3); SNK_DROP(f_3); SNK_GC();
+    bool snk_u = py::py_eq(f_3, f_4);  SNK_DROP(f_3); SNK_GC();
     std::variant<list<tuple_of<E>>, std::pair<list<E>, dict<Int, E>>, std::monostate> f_5 =
             containers_in_any_dict::f(2, ys, m);  SNK_KEEP(f_5); SNK_CHECK(66);
     py::print(containers_in_any_dict::union_text_(r), ys, m, containers_in_any_dict::union_text_(
             py::line_arg(f_1)), containers_in_any_dict::union_text_(f_2), snk_u, py::py_eq(r, f_5));
-            SNK_KEEP(f_5, m, r, ys); SNK_DROP(f_1, f_2, f_5, m, r, ys); SNK_CHECK_GC(66);
+            SNK_DROP(f_1, f_2, f_5, m, r, ys); SNK_CHECK_GC(66);
 }
 
 // containers_in_any_dict.py's top, which the initialisation runs.

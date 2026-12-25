@@ -281,13 +281,12 @@ void objects(Base* b, dict<Key*, Int> d, Key* k)
     threads_vars::say(act_1);  SNK_DROP(act_1); SNK_CHECK(143);
     d.set(py::init(py::make<Key>(), 2), 5);  SNK_CHECK(144);
     // L145: say(str(d.get(k, 0)))
-    Int tmp_1 = d.get(k, 0);  SNK_KEEP(tmp_1, k); SNK_DROP(d); SNK_CHECK_GC(145);
-    str tmp_2 = py::to_str(tmp_1);  SNK_KEEP(tmp_2, tmp_1); SNK_CHECK_GC(145);
+    Int tmp_1 = d.get(k, 0);  SNK_KEEP(tmp_1); SNK_DROP(d); SNK_CHECK_GC(145);
+    str tmp_2 = py::to_str(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(145);
     threads_vars::say(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(145);
     // L146: say(f"{k}")
     str _format_1 = k->format_("");  SNK_KEEP(_format_1); SNK_CHECK(146);
-    threads_vars::say(py::format(_format_1));
-            SNK_KEEP(_format_1); SNK_DROP(_format_1); SNK_CHECK_GC(146);
+    threads_vars::say(py::format(_format_1));  SNK_DROP(_format_1); SNK_CHECK_GC(146);
     // L147: say(k.shown)
     str shown_1 = k->shown();  SNK_CHECK(147);
     threads_vars::say(shown_1);  SNK_CHECK(147);
@@ -353,10 +352,10 @@ void sorts()
     Note* item_1 = nullptr;
     SNK_REQUIRE(py::load_global(threads_vars::BY_KEY).item(0, item_1), 173);
     str tmp_1 = py::load(item_1->text);  SNK_KEEP(tmp_1);
-    str tmp_2 = str(repr_text(xs));  SNK_KEEP(tmp_2, xs); SNK_DROP(xs); SNK_CHECK_GC(173);
+    str tmp_2 = str(repr_text(xs));  SNK_KEEP(tmp_2); SNK_DROP(xs); SNK_CHECK_GC(173);
     Int counted_1 = threads_vars::counted();  SNK_CHECK(173);
     str value_1 = py::format(tmp_1, " ", tmp_2, " ", counted_1);
-            SNK_KEEP(value_1, tmp_1, tmp_2); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(173);
+            SNK_KEEP(value_1); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(173);
     threads_vars::say(value_1);  SNK_CHECK(173);
 }
 
@@ -392,7 +391,7 @@ void lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 198, void);
 
-    // L198: say(BY_LAMBDA[0].text)),
+    // L198: say(BY_LAMBDA[0].text)
     Note* item_1 = nullptr;
     SNK_REQUIRE(py::load_global(threads_vars::BY_LAMBDA).item(0, item_1), 198);  SNK_ROOTS(item_1);
     threads_vars::say(py::load(item_1->text));  SNK_DROP(item_1); SNK_CHECK_GC(198);
@@ -464,7 +463,7 @@ void main()
                     Optional<str>{py::nothing}, "<lambda>");
                     SNK_KEEP(thread_4); SNK_DROP(_call0_2); SNK_CHECK(198);
             fn<void()> _call0_3 = ::snk::threading::_call0<bool>(
-                    py::bind_method(worker, &Worker::go), false);  SNK_KEEP(_call0_3, worker);
+                    py::bind_method(worker, &Worker::go), false);  SNK_KEEP(_call0_3);
             ::snk::threading::Thread* thread_5 =
                     py::init_rooted(py::make<::snk::threading::Thread>(), _call0_3,
                     Optional<str>{py::nothing}, "go");

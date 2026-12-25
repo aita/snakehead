@@ -71,10 +71,10 @@ list<str> words()
     {
         auto&& held = list<str>{"a", "b", "a"};  SNK_KEEP(held);
         for (str w : held) {  SNK_KEEP(w); SNK_GC_POLL(34);
-            Int n = seen.get(w, 0);  SNK_KEEP(w);
+            Int n = seen.get(w, 0);
             seen.set(w, n + 1);
             // L38: got.append(f"{w}{n}")
-            str value_1 = py::format(w, n);  SNK_KEEP(w); SNK_CHECK(38);
+            str value_1 = py::format(w, n);  SNK_CHECK(38);
             got.append(value_1);
         }
     }
@@ -117,7 +117,6 @@ void snk_h_top()
     Int closure_1 = local_declared::closure();  SNK_KEEP(closure_1); SNK_CHECK(54);
     py::print(pick_1, pick_2, local_declared::union_text_(first_1),
             local_declared::union_text_(first_2), words_1, closure_1);
-            SNK_KEEP(closure_1, pick_1, pick_2, words_1);
             SNK_DROP(first_1, first_2, pick_1, pick_2, words_1); SNK_CHECK_GC(54);
 }
 

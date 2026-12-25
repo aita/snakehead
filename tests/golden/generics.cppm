@@ -73,7 +73,7 @@ template <class T, class U> list<U> map_list(list<T> xs, fn<U(T)> f)
     list<U> out_;  SNK_ROOTS(xs, f, out_, (T) x);
     for (T x : xs) {  SNK_KEEP(x); SNK_GC_POLL(26);
         // L27: out.append(f(x))
-        U result_1 = f(x);  SNK_KEEP(x); SNK_CHECK(27);
+        U result_1 = f(x);  SNK_CHECK(27);
         out_.append(result_1);
     }
     return out_;
@@ -86,9 +86,8 @@ template <class T> list<T> keep(list<T> xs, fn<bool(T)> test)
 
     list<T> out_;  SNK_ROOTS(xs, test, out_, (T) x);
     for (T x : xs) {  SNK_KEEP(x); SNK_GC_POLL(33);
-        if (test(x)) {  SNK_KEEP(x);
+        if (test(x)) {
             out_.append(x);
-        } else {  SNK_KEEP(x);
         }
     }
     return out_;

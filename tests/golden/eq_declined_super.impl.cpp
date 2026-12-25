@@ -69,7 +69,7 @@ void main()
             SNK_CHECK_GC(20);
     bool tmp_1 = py::py_contains(list<Named*>{a}, a);  SNK_CHECK_GC(20);
     Int tmp_2 = py::py_index(list<Named*>{a}, a);  SNK_KEEP(tmp_2); SNK_CHECK_GC(20);
-    py::print(eq_1, ne_1, eq_2, eq_3, tmp_1, tmp_2);  SNK_KEEP(tmp_2); SNK_CHECK_GC(20);
+    py::print(eq_1, ne_1, eq_2, eq_3, tmp_1, tmp_2);  SNK_CHECK_GC(20);
 }
 
 // eq_declined_super.py's top, which the initialisation runs.

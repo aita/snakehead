@@ -54,7 +54,7 @@ Int Y::go()
     SNK_DEF("go", 86, Int);
 
     std::variant<A*, B*> subject = this->x->e;
-    // L88: A() if self.x.e.n > 100:
+    // L88: A()
     bool and_1 = subject.index() == 0;  SNK_ROOTS(this, subject);
     if (and_1) {
         SNK_REQUIRE(py::holds_member<0>(this->x->e, "field 'e' of 'X'", "A", "A|B"), 88);
@@ -239,7 +239,7 @@ void snk_h_top()
             SNK_KEEP(go_1); SNK_CHECK_GC(100);
     Int go_2 = py::init(y_obj_1.make(), match_subject_field::b)->go();
             SNK_KEEP(go_2); SNK_CHECK_GC(100);
-    py::print(go_1, go_2);  SNK_KEEP(go_1, go_2); SNK_CHECK_GC(100);
+    py::print(go_1, go_2);  SNK_CHECK_GC(100);
 }
 
 // The module's initialisation (match_subject_field.py's top): it runs once, at the first import of

@@ -77,7 +77,7 @@ SNK_SMALL void FrameSummary::init_(str filename, Optional<Int> lineno, str name,
             SNK_ROOTS_IN(py::ctx(), this, lineno, line, text, (list<str>) tmp_1);
     if (line != none) {
         // L111: text = line.split("\n", 1)[0].strip()
-        list<str> tmp_1 = (*line).split("\n", 1);  SNK_KEEP(tmp_1, line); SNK_CHECK(111);
+        list<str> tmp_1 = (*line).split("\n", 1);  SNK_KEEP(tmp_1); SNK_CHECK(111);
         text = Optional<str>{py::some, tmp_1.unchecked(0).strip()};  SNK_KEEP(text);
     } else if (lineno != none) {
         text = Optional<str>{py::some, ""};  SNK_KEEP(text);
@@ -158,21 +158,20 @@ list<FrameSummary*> extract_tb(py::Traceback* tb, Optional<Int> limit)
     while (tb != none) {
         // L145: frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb),
         //         line=_tb_source(tb)))
-        str filename = py::traceback_filename(tb);  SNK_KEEP(filename, tb);
-        Optional<Int> lineno = Optional<Int>{py::some, py::traceback_lineno(tb)};
-                SNK_KEEP(lineno, tb);
-        str name = py::traceback_name(tb);  SNK_KEEP(name, tb);
-        Optional<str> line = Optional<str>{py::some, py::traceback_source(tb)};  SNK_KEEP(line, tb);
+        str filename = py::traceback_filename(tb);  SNK_KEEP(filename);
+        Optional<Int> lineno = Optional<Int>{py::some, py::traceback_lineno(tb)};  SNK_KEEP(lineno);
+        str name = py::traceback_name(tb);  SNK_KEEP(name);
+        Optional<str> line = Optional<str>{py::some, py::traceback_source(tb)};  SNK_KEEP(line);
         FrameSummary* framesummary_1 = py::init_rooted(py::make<FrameSummary>(), filename, lineno,
                 name, line);  SNK_DROP(filename, line, lineno, name); SNK_CHECK(145);
         frames.append(framesummary_1);
-        tb = py::traceback_next(tb);  SNK_KEEP(tb, tb);
+        tb = py::traceback_next(tb);  SNK_KEEP(tb);
     }
             SNK_DROP(tb);
     if (limit != none) {
         frames = *limit >= 0 ? frames.slice(0, *limit)
                 : frames.slice(*limit, py::int_constant<std::int64_t{9223372036854775807}>());
-                SNK_KEEP(frames, limit);
+                SNK_KEEP(frames);
     }
     return frames;
 }

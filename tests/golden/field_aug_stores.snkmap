@@ -36,9 +36,9 @@ f 43 48 39 grow
 85 44 grow()
 86 45 grow()
 87 46 print(text, data, alias)
-f 52 89 20 main
-92 16 name = "m"
-97 17 parts: list[str] = []
-99 49 main()
-f 93 100 1 <module>
-104 16 name = "m"
+f 52 88 20 main
+91 16 name = "m"
+96 17 parts: list[str] = []
+98 49 main()
+f 92 99 1 <module>
+103 16 name = "m"

@@ -69,7 +69,7 @@ B* B::go()
     // L69: return self.each(3).pick(self).pick()
     A* each_1 = each(3);  SNK_KEEP(each_1); SNK_CHECK_GC(69);
     B* tmp_1 = py::narrow_object<B, A>(each_1);
-            SNK_KEEP(tmp_1, each_1); SNK_DROP(each_1); SNK_CHECK_GC(69);
+            SNK_KEEP(tmp_1); SNK_DROP(each_1); SNK_CHECK_GC(69);
     A* pick_1 = tmp_1->pick(this);  SNK_DROP(tmp_1); SNK_CHECK(69);
     B* tmp_2 = py::narrow_object<B, A>(pick_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(69);
     A* pick_2 = tmp_2->pick(nullptr);  SNK_DROP(tmp_2); SNK_CHECK(69);
@@ -107,11 +107,11 @@ A* A::each(Int k)
             SNK_ROOTS(add, f, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(50);
-            add(i_big_1);  SNK_KEEP(i_big_1);
+            add(i_big_1);
         }
                 SNK_GC();
     } else {
@@ -169,14 +169,14 @@ void main()
         // L74: raise F.of(3).tagged("note")
         E* of_1 = py::class_object<F>()->of(3);  SNK_KEEP(of_1); SNK_CHECK_GC(74);
         F* tmp_1 = py::narrow_object<F, E>(of_1);
-                SNK_KEEP(tmp_1, of_1); SNK_DROP(of_1); SNK_CHECK_GC(74);
+                SNK_KEEP(tmp_1); SNK_DROP(of_1); SNK_CHECK_GC(74);
         E* tagged_1 = tmp_1->tagged("note");  SNK_DROP(tmp_1); SNK_CHECK(74);
         F* tmp_2 = py::narrow_object<F, E>(tagged_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(74);
         SNK_RAISE(tmp_2, 74);
     } SNK_EXCEPT(F, e) {
         // L76: print(e, e.extra)
         str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(76);
-        py::print(tmp_3, F::extra);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(76);
+        py::print(tmp_3, F::extra);  SNK_DROP(tmp_3); SNK_CHECK_GC(76);
     } SNK_END_TRY
     py::print(P{1, 2}.swap());  SNK_CHECK_GC(77);
     // L78: b = Box(3).put(4).put(5)
@@ -189,15 +189,14 @@ void main()
     Int snk_u_2 = py::len(both_1);
     Box<str>* put_2 = py::init(py::make<Box<str>>(), "a")->put("b");  SNK_DROP(b);
     str snk_u_3 = put_2->x;
-    py::print(snk_u, snk_u_1, snk_u_2, snk_u_3);  SNK_KEEP(snk_u, snk_u_1); SNK_CHECK_GC(79);
+    py::print(snk_u, snk_u_1, snk_u_2, snk_u_3);  SNK_CHECK_GC(79);
     // L80: print(B().go().v, B().each(2).w, A().pair()[1])
     B* go_1 = py::init(py::make<B>())->go();  SNK_CHECK(80);
     Int snk_u_4 = go_1->v;  SNK_KEEP(snk_u_4);
     A* each_1 = py::init(py::make<B>())->each(2);  SNK_CHECK(80);
     B* tmp_4 = py::narrow_object<B, A>(each_1);  SNK_KEEP(tmp_4); SNK_CHECK_GC(80);
     Int snk_u_5 = tmp_4->snk_h_get1_w();  SNK_KEEP(snk_u_5); SNK_DROP(tmp_4);
-    py::print(snk_u_4, snk_u_5, std::get<1>(py::init(py::make<A>())->pair()));
-            SNK_KEEP(snk_u_4, snk_u_5); SNK_CHECK_GC(80);
+    py::print(snk_u_4, snk_u_5, std::get<1>(py::init(py::make<A>())->pair()));  SNK_CHECK_GC(80);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

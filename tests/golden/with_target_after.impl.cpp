@@ -245,8 +245,7 @@ void snk_h_top()
     }
             SNK_KEEP(elt); SNK_DROP(gen_1); SNK_CHECK(64);
     py::print(plain_1, swallowed_1, maybe_1, maybe_2, shared_1, comp);
-            SNK_KEEP(maybe_1, maybe_2, plain_1, shared_1, comp, swallowed_1); SNK_DROP(comp);
-            SNK_CHECK_GC(64);
+            SNK_DROP(comp); SNK_CHECK_GC(64);
 }
 
 // The module's initialisation (with_target_after.py's top): it runs once, at the first import of

@@ -36,23 +36,23 @@ g 81
 131 59 a, b, c = A(), B(), C()
 134 60 w = 5
 136 61 print(f"{a}|{a!s}|{a!r}|{a:q}|{a!s:>4}|{a!r:<4}|{a!s:{w}}|")
-149 62 print(f"{b}|{b!s}|{b!r}|{b:q}|{b!s:>4}|{b!r:<4}|")
-159 63 print(f"{c}|{c!s}|{c!r}|{c!s:^6}|")
-163 64 print(format(str(a), ">5"), format(repr(a), ">5"), format(a, "u"), format(a), str(a), repr(a), format(str(c)))
-177 65 print(g(a), g(b))
-180 66 y: A = b
-182 67 print(f"{y!s}{y=}{y=!s}{y=:k}")
-190 68 print(f"{[a]!s}|{(a, 1)!r}|{1.5!s:>6}|{3!r:>4}|{None!s:>6}|{True!r}")
-196 69 o: A | None = a if w > 2 else None
-197 70 n: A | None = None if w > 2 else a
-198 71 s: str | None = "q" if w > 2 else None
-200 72 u: A | int = a if w > 2 else 3
-203 73 print(f"{o!s}|{o!r}|{n!s}|{n!r}|{s!s}|{s!r}|{u!s}|{u!r}|{s!r:>5}|{o!s:>3}|{u!r:>3}")
-225 74 print("{}|{!s}|{!r}|{:>3}|{!s:>4}|{!r:<4}|".format(a, a, a, a, a, a))
-236 75 print("%s|%r|%4s|%-4r|%s" % (a, a, a, a, b), "%s" % a, "%r" % (c,))
-244 76 one = {1: a}
-246 77 print(str([a, b]), f"{[a, b]}", f"{one}", f"{(a, b)!s:>10}")
-254 78 print(f"{D()!s}|{D()!r}|{D()}|{D():x}|{E()!s}|{E()}|{E():x}")
-261 79 x = 3
-263 80 print(f"{x!s}{x!r}{x!s:>3}{x + 1!r:<3}|{2.5!s:>5}|{'s'!r:>5}|{True!s:>5}")
-f 107 269 58 main
+148 62 print(f"{b}|{b!s}|{b!r}|{b:q}|{b!s:>4}|{b!r:<4}|")
+157 63 print(f"{c}|{c!s}|{c!r}|{c!s:^6}|")
+161 64 print(format(str(a), ">5"), format(repr(a), ">5"), format(a, "u"), format(a), str(a), repr(a), format(str(c)))
+174 65 print(g(a), g(b))
+177 66 y: A = b
+179 67 print(f"{y!s}{y=}{y=!s}{y=:k}")
+186 68 print(f"{[a]!s}|{(a, 1)!r}|{1.5!s:>6}|{3!r:>4}|{None!s:>6}|{True!r}")
+192 69 o: A | None = a if w > 2 else None
+193 70 n: A | None = None if w > 2 else a
+194 71 s: str | None = "q" if w > 2 else None
+196 72 u: A | int = a if w > 2 else 3
+199 73 print(f"{o!s}|{o!r}|{n!s}|{n!r}|{s!s}|{s!r}|{u!s}|{u!r}|{s!r:>5}|{o!s:>3}|{u!r:>3}")
+218 74 print("{}|{!s}|{!r}|{:>3}|{!s:>4}|{!r:<4}|".format(a, a, a, a, a, a))
+228 75 print("%s|%r|%4s|%-4r|%s" % (a, a, a, a, b), "%s" % a, "%r" % (c,))
+235 76 one = {1: a}
+237 77 print(str([a, b]), f"{[a, b]}", f"{one}", f"{(a, b)!s:>10}")
+244 78 print(f"{D()!s}|{D()!r}|{D()}|{D():x}|{E()!s}|{E()}|{E():x}")
+251 79 x = 3
+253 80 print(f"{x!s}{x!r}{x!s:>3}{x + 1!r:<3}|{2.5!s:>5}|{'s'!r:>5}|{True!s:>5}")
+f 107 259 58 main

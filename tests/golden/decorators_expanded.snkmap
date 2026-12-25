@@ -80,14 +80,14 @@ f 307 315 81 wrapper
 318 86 def main() -> None:
 323 87 print(inc(1), dec(5), down(3))
 331 88 print(area(3), area(3, 4, 5, 6, unit="m"), area(w=2, h=3))
-340 89 print(greet("bob"), greet(name="al"))
-343 90 nothing()
-344 91 g = inc
-346 92 print([g(i) for i in range(3)], list(map(inc, [5, 6])))
-f 319 367 86 main
-370 5 import functools
-374 60 @add(10, m=2)
-376 71 @shout("!")
-378 95 main()
-f 371 379 1 <module>
-383 5 import functools
+339 89 print(greet("bob"), greet(name="al"))
+342 90 nothing()
+343 91 g = inc
+345 92 print([g(i) for i in range(3)], list(map(inc, [5, 6])))
+f 319 364 86 main
+367 5 import functools
+371 60 @add(10, m=2)
+373 71 @shout("!")
+375 95 main()
+f 368 376 1 <module>
+380 5 import functools

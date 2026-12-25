@@ -37,7 +37,7 @@ void main()
     // L11: print(tcheck_a.describe(Shape(3)))
     str describe_1 = ::snk::tcheck_a::describe(py::init(shape_obj.make(), 3));
             SNK_KEEP(describe_1); SNK_CHECK_GC(11);
-    py::print(describe_1);  SNK_KEEP(describe_1); SNK_DROP(describe_1); SNK_CHECK_GC(11);
+    py::print(describe_1);  SNK_DROP(describe_1); SNK_CHECK_GC(11);
     // L12: print(tcheck_b.B(7).text())
     ::snk::tcheck_b::B* b_1 = py::init(b_obj.make(), 7);  SNK_KEEP(b_1); SNK_CHECK_GC(12);
     str text_1 = b_1->text();  SNK_DROP(b_1); SNK_CHECK(12);

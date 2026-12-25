@@ -68,4 +68,4 @@ l 177 180
 183 78 b = Box(3).put(4).put(5)
 186 79 print(b.x, b.n, len(b.both(Box(1))), Box[str]("a").put("b").x)
 194 80 print(B().go().v, B().each(2).w, A().pair()[1])
-f 163 201 72 main
+f 163 200 72 main

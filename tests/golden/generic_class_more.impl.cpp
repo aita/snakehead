@@ -112,17 +112,16 @@ void main()
     Point<double>* p = py::init_rooted(point_obj.make(), 1.5, 2.5);  SNK_KEEP(p); SNK_GC();
     // L70: print(p, p == Point(1.5, 2.5), p.x + p.y)
     bool eq_5 = p->eq_(py::init_rooted(point_obj_1.make(), 1.5, 2.5));  SNK_CHECK_GC(70);
-    py::print(p, eq_5, p->x + p->y);  SNK_KEEP(p); SNK_DROP(p); SNK_CHECK_GC(70);
+    py::print(p, eq_5, p->x + p->y);  SNK_DROP(p); SNK_CHECK_GC(70);
     Point<str>* q = py::init_rooted(point_obj_2.make(), "a", "b");  SNK_KEEP(q); SNK_GC();
-    py::print(q, q->y);  SNK_KEEP(q); SNK_DROP(q); SNK_CHECK_GC(72);
+    py::print(q, q->y);  SNK_DROP(q); SNK_CHECK_GC(72);
     Branch* br = py::init_rooted(branch_obj.make(), "top",
             list<Leaf*>{py::init_rooted(py::make<Leaf>(), "l1")});  SNK_KEEP(br); SNK_GC();
     br->leaves.append(py::init_rooted(py::make<Leaf>(), "l2"));  SNK_GC();
     py::print(br,
             br->eq_(py::init_rooted(branch_obj_1.make(), "top",
             list<Leaf*>{py::init_rooted(py::make<Leaf>(), "l1"),
-            py::init_rooted(py::make<Leaf>(), "l2")})));
-            SNK_KEEP(br); SNK_DROP(br); SNK_CHECK_GC(75);
+            py::init_rooted(py::make<Leaf>(), "l2")})));  SNK_DROP(br); SNK_CHECK_GC(75);
     Holder* h = py::init(py::make<Holder>());  SNK_KEEP(h);
     // L77: print(h.apply(3), h.apply("s"), h.maker(2.5)(), h.counted([1, 2, 3]), h.counted(["a"]))
     Int apply_1 = h->apply<Int>(3);  SNK_KEEP(apply_1); SNK_CHECK(77);
@@ -132,8 +131,7 @@ void main()
     Int counted_1 = h->counted<Int>(list<Int>{1, 2, 3});  SNK_KEEP(counted_1); SNK_CHECK(77);
     Int counted_2 = h->counted<str>(list<str>{"a"});  SNK_DROP(a, h); SNK_CHECK(77);
     py::print(apply_1, apply_2, result_1, counted_1, counted_2);
-            SNK_KEEP(apply_1, apply_2, counted_1, result_1); SNK_DROP(apply_2, result_1);
-            SNK_CHECK_GC(77);
+            SNK_DROP(apply_2, result_1); SNK_CHECK_GC(77);
     Box<str>* b = py::init(py::make<Box<str>>(), "x");  SNK_KEEP(b);
     fn<str()> g = b->getter();  SNK_KEEP(g); SNK_CHECK(79);
     b->item = py::stored<str>(b, "y");
@@ -143,8 +141,7 @@ void main()
             SNK_KEEP(pair_with_1); SNK_DROP(b); SNK_CHECK(81);
     std::pair<str, Int> snk_u_1 = pair_with_1();
             SNK_KEEP(snk_u_1); SNK_DROP(pair_with_1); SNK_GC();
-    py::print(snk_u, snk_u_1);
-            SNK_KEEP(snk_u, snk_u_1); SNK_DROP(snk_u, snk_u_1); SNK_CHECK_GC(81);
+    py::print(snk_u, snk_u_1);  SNK_DROP(snk_u, snk_u_1); SNK_CHECK_GC(81);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

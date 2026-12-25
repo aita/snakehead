@@ -28,7 +28,7 @@ dict<str, Int> word_counts(list<str> words)
 
     dict<str, Int> counts;  SNK_ROOTS(words, counts, (str) w);
     for (str w : words) {  SNK_KEEP(w); SNK_GC_POLL(7);
-        counts.add_or(w, 0, 1);  SNK_KEEP(w);
+        counts.add_or(w, 0, 1);
     }
     return counts;
 }
@@ -53,7 +53,7 @@ void main()
             std::pair<str, Int> values_1 = item17_8;
             str word = values_1.first;
             n = values_1.second;  SNK_KEEP(n);
-            py::print(word, n);  SNK_KEEP(n); SNK_CHECK(18);
+            py::print(word, n);  SNK_CHECK(18);
         }
     }
     // L19: print(len(counts), counts["b"], counts.get("z", 0), "a" in counts, "z" not in counts)
@@ -61,30 +61,30 @@ void main()
     Int item_1{};
     SNK_REQUIRE(counts.item("b", item_1), 19);  SNK_KEEP(item_1);
     py::print(snk_u, item_1, counts.get("z", 0), counts.contains("a"), !counts.contains("z"));
-            SNK_KEEP(item_1, snk_u); SNK_CHECK_GC(19);
-    py::print(counts);  SNK_KEEP(counts); SNK_CHECK_GC(20);
+            SNK_CHECK_GC(19);
+    py::print(counts);  SNK_CHECK_GC(20);
     Int total = 0;  SNK_KEEP(total);
     {
         auto&& held_2 = counts.values();  SNK_KEEP(held_2); SNK_GC();
         for (Int n_item_1 : held_2) {  SNK_KEEP(n_item_1);
             n = n_item_1;  SNK_KEEP(n); SNK_POLL(22);
-            total += n;  SNK_KEEP(total); SNK_GC_BIG(total); SNK_KEEP(total);
+            total += n;  SNK_KEEP(total); SNK_GC_BIG(total);
         }
     }
     for (str k : counts) {  SNK_KEEP(k); SNK_POLL(24);
-        total += py::len(k);  SNK_KEEP(total); SNK_GC_BIG(total); SNK_KEEP(total);
+        total += py::len(k);  SNK_KEEP(total); SNK_GC_BIG(total);
     }
-    py::print("total", total);  SNK_KEEP(total); SNK_CHECK_GC(26);
+    py::print("total", total);  SNK_CHECK_GC(26);
     Int removed = counts.pop("a");  SNK_KEEP(removed); SNK_CHECK_GC(27);
     counts.setdefault("d", 9);  SNK_GC();
     counts.erase("c");  SNK_CHECK_GC(29);
-    py::print(removed, counts, counts.pop("q", -1));  SNK_KEEP(counts, removed); SNK_CHECK_GC(30);
+    py::print(removed, counts, counts.pop("q", -1));  SNK_CHECK_GC(30);
 
     set<Int> seen;  SNK_KEEP(seen);
     {
         auto&& held_3 = list<Int>{5, 3, 5, 1, 3, 8};  SNK_KEEP(held_3);
         for (Int x : held_3) {  SNK_KEEP(x); SNK_GC_POLL(33);
-            seen.add(x);  SNK_KEEP(x);
+            seen.add(x);
         }
     }
     seen.discard(8);  SNK_GC();
@@ -95,8 +95,7 @@ void main()
     dict<Int, Int> squares = dict<Int, Int>{{1, 1}, {2, 4}, {3, 9}};  SNK_KEEP(squares);
     squares.set(4, 16);
     squares.set(2, 0);
-    py::print(squares, py::len(squares) != 0, py::len(squares) == 0);
-            SNK_KEEP(squares); SNK_CHECK_GC(42);
+    py::print(squares, py::len(squares) != 0, py::len(squares) == 0);  SNK_CHECK_GC(42);
     dict<Int, Int> empty;  SNK_KEEP(empty);
     if (py::len(empty) == 0) {
         py::print("empty");  SNK_GC();

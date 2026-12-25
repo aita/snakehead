@@ -199,8 +199,7 @@ void main()
     Int count_below_1 = int_comparisons::count_below(py::small(n - 2), py::small(n + 4),
             py::small(n + 1));  SNK_KEEP(count_below_1); SNK_CHECK_GC(82);
     Int count_range_1 = int_comparisons::count_range(py::small(n + 2));  SNK_CHECK(82);
-    py::print(snk_u, snk_u_1, count_below_1, count_range_1);
-            SNK_KEEP(count_below_1); SNK_CHECK_GC(82);
+    py::print(snk_u, snk_u_1, count_below_1, count_range_1);  SNK_CHECK_GC(82);
     int_comparisons::literals(py::small(n));  SNK_CHECK(83);
     int_comparisons::literals(py::small(n + 2));  SNK_CHECK(84);
     std::int64_t top = std::int64_t{9223372036854775807};

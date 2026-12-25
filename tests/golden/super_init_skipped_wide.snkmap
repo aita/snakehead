@@ -239,23 +239,24 @@ f 414 436 248 describe
 443 259 a = Lazy(True)
 444 260 b = Lazy(False)
 446 261 print(a.f000, a.f063, a.f064, a.f127, a.f128, a.f129)
-465 262 print(hasattr(b, "f000"), hasattr(b, "f064"), hasattr(b, "f128"), getattr(b, "f129", -1))
-477 263 b.f064 = 7
-478 264 setattr(b, ["f128"][0], 8)
-488 265 print(
-491 269 hasattr(b, ["f128"][0]),
-493 270 b.f064,
+464 262 print(hasattr(b, "f000"), hasattr(b, "f064"), hasattr(b, "f128"), getattr(b, "f129", -1))
+476 263 b.f064 = 7
+477 264 setattr(b, ["f128"][0], 8)
+486 265 print(
+489 269 hasattr(b, ["f128"][0]),
+490 270 b.f064,
+491 265 print(
+492 270 b.f064,
+493 271 b.f128,
 494 265 print(
-495 270 b.f064,
+495 269 hasattr(b, ["f128"][0]),
 496 271 b.f128,
 497 265 print(
-498 269 hasattr(b, ["f128"][0]),
-499 271 b.f128,
-502 273 print(f100_of(a), describe(a), describe(b), describe(Wide(0)))
-512 274 b.f129 = 0
-514 275 print(describe(b))
-516 276 c = Late()
-518 277 print(c.g00, c.g63, c.g64, c.g69, hasattr(c, ["g69"][0]))
-531 278 print(hasattr(b, ["f100"][0]), getattr(b, "f100", -1))
-543 279 print(f100_of(b))
-f 440 545 258 main
+499 273 print(f100_of(a), describe(a), describe(b), describe(Wide(0)))
+508 274 b.f129 = 0
+510 275 print(describe(b))
+512 276 c = Late()
+514 277 print(c.g00, c.g63, c.g64, c.g69, hasattr(c, ["g69"][0]))
+526 278 print(hasattr(b, ["f100"][0]), getattr(b, "f100", -1))
+537 279 print(f100_of(b))
+f 440 539 258 main

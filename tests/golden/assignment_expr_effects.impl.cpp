@@ -94,11 +94,11 @@ void late()
     SNK_TRY {
         // L33: print(show())
         Int result_1 = show();  SNK_KEEP(result_1); SNK_CHECK_GC(33);
-        py::print(result_1);  SNK_KEEP(result_1); SNK_CHECK_GC(33);
+        py::print(result_1);  SNK_CHECK_GC(33);
     } SNK_EXCEPT(NameError, e) {
         // L35: print(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(35);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(35);
     } SNK_END_TRY
     value->value = 3;
     bound_value->value = true;
@@ -107,7 +107,7 @@ void late()
     bound_value->value = true;  SNK_DROP(bound_value);
     value->value = py::stored<Int>(value, walrus37_11);  SNK_DROP(value);
     Int result_2 = show();  SNK_KEEP(result_2); SNK_DROP(show); SNK_CHECK_GC(37);
-    py::print(walrus37_11, result_2);  SNK_KEEP(result_2); SNK_CHECK_GC(37);
+    py::print(walrus37_11, result_2);  SNK_CHECK_GC(37);
 }
 
 // assignment_expr_effects.py's top, which the initialisation runs.
@@ -123,7 +123,7 @@ void snk_h_top()
     Int low_2 = assignment_expr_effects::low(3);  SNK_KEEP(low_2); SNK_CHECK(40);
     double sm_1 = assignment_expr_effects::sm(1.5);  SNK_CHECK(40);
     Int run_1 = py::init(later_obj.make())->run();  SNK_KEEP(run_1); SNK_CHECK_GC(40);
-    py::print(low_1, low_2, sm_1, run_1);  SNK_KEEP(low_1, low_2, run_1); SNK_CHECK_GC(40);
+    py::print(low_1, low_2, sm_1, run_1);  SNK_CHECK_GC(40);
     assignment_expr_effects::late();  SNK_CHECK(41);
 }
 

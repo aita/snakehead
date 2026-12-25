@@ -232,9 +232,9 @@ list<Int> C::both()
     list_of_generator_method::C_it* C_it_1 = py::make<list_of_generator_method::C_it>(this);
             SNK_KEEP(C_it_1);
     while (C_it_1->snk_h_next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(19);
-        comp_2.add(elt_2);  SNK_KEEP(elt_2);
+        comp_2.add(elt_2);
     }
-            SNK_KEEP(elt_2); SNK_DROP(C_it_1, elt_2); SNK_CHECK(19);
+            SNK_DROP(C_it_1, elt_2); SNK_CHECK(19);
     return comp + list<Int>{py::len(comp_2)};
 }
 
@@ -252,7 +252,7 @@ list<str> local()
     while (C_it_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(28);
         comp.append(elt);
     }
-            SNK_KEEP(elt); SNK_DROP(C_it_1, elt); SNK_CHECK_GC(28);
+            SNK_DROP(C_it_1, elt); SNK_CHECK_GC(28);
     return comp;
 }
 
@@ -290,11 +290,10 @@ void snk_h_top()
             py::make<list_of_generator_method::C_it>(list_of_generator_method::obj);
             SNK_KEEP(C_it_1);
     while (C_it_1->snk_h_next(elt_3)) {  SNK_KEEP(elt_3); SNK_GC_POLL(32);
-        comp_3.add(elt_3);  SNK_KEEP(elt_3);
+        comp_3.add(elt_3);
     }
-            SNK_KEEP(elt_3); SNK_DROP(C_it_1, elt_3); SNK_CHECK(32);
+            SNK_DROP(C_it_1, elt_3); SNK_CHECK(32);
     py::print(comp, comp_2, local_1, both_1, comp_3.sorted());
-            SNK_KEEP(both_1, local_1, comp, comp_2);
             SNK_DROP(both_1, local_1, comp, comp_2, comp_3); SNK_CHECK_GC(32);
 }
 

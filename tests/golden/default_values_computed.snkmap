@@ -67,13 +67,13 @@ f 178 187 85 recursive
 264 70 def late(w: int = W, tup: tuple[int, list[int]] = (W, [W]), up: Callable[[int], int] = lambda v: v + W) -> int:
 275 75 print(f(), f(1), f(h=2), P().n)
 282 76 print(g(), g(), g(P(9)), g(q=None), ORIGIN.n)
-296 77 print(h(), h(), h([5]), h())
-305 78 c = C()
-307 79 print(c.m(), c.m(5), c.m(names=[]), c.n(), c.n() is c.n())
-331 80 print(D().m(), D().m(), c.m())
-339 81 W = 100
-341 82 print(late(), late(1), late())
-351 85 def recursive(n: int, acc: list[int] = []) -> list[int]:
-355 92 print(recursive(3), recursive(2), recursive(1, []))
-f 196 366 1 <module>
-370 6 W = 3
+295 77 print(h(), h(), h([5]), h())
+304 78 c = C()
+306 79 print(c.m(), c.m(5), c.m(names=[]), c.n(), c.n() is c.n())
+329 80 print(D().m(), D().m(), c.m())
+337 81 W = 100
+339 82 print(late(), late(1), late())
+349 85 def recursive(n: int, acc: list[int] = []) -> list[int]:
+353 92 print(recursive(3), recursive(2), recursive(1, []))
+f 196 363 1 <module>
+367 6 W = 3

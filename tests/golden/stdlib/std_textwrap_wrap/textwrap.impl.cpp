@@ -76,7 +76,7 @@ list<str> TextWrapper::_split(str text)
         {
             auto&& held = str("\t\n\013\014\r ").slice(0, -1).chars();  SNK_KEEP(held);
             for (str c : held) {  SNK_KEEP(c);
-                text = text.replace(c, " ");  SNK_KEEP(text, c);
+                text = text.replace(c, " ");  SNK_KEEP(text);
             }
         }
     }
@@ -86,7 +86,7 @@ list<str> TextWrapper::_split(str text)
     bool hyphens = this->break_on_hyphens;
     while (i < py::small(n)) {
         Int j = textwrap::_chunk_end(text, i, hyphens);  SNK_KEEP(j); SNK_CHECK(174);
-        chunks.append(text.slice(i, j));  SNK_KEEP(i, j);
+        chunks.append(text.slice(i, j));
         i = j;  SNK_KEEP(i);
     }
     return chunks;
@@ -149,15 +149,14 @@ void TextWrapper::_handle_long_word(list<str> reversed_chunks, list<str> cur_lin
         SNK_REQUIRE(reversed_chunks.item(-1, item_1), 204);
         str chunk = item_1;  SNK_KEEP(chunk);
         if (this->break_on_hyphens && py::len(chunk) > space_left) {
-            Int hyphen = chunk.rfind("-", 0, space_left);  SNK_KEEP(hyphen, space_left);
+            Int hyphen = chunk.rfind("-", 0, space_left);  SNK_KEEP(hyphen);
             // L208: if hyphen > 0 and any([c != "-" for c in chunk[:hyphen]]):
             //           end = hyphen + 1
             if (hyphen > 0) {
                 bool comp = false;
-                // L208: any([c != "-" for c in chunk[:hyphen]]):
                 list<bool> comp_2;  SNK_KEEP(comp_2);
                 {
-                    auto&& held = chunk.slice(0, hyphen).chars();  SNK_KEEP(held, hyphen);
+                    auto&& held = chunk.slice(0, hyphen).chars();  SNK_KEEP(held);
                     for (str c : held) {
                         comp_2.append(c != "-");
                     }
@@ -174,8 +173,8 @@ void TextWrapper::_handle_long_word(list<str> reversed_chunks, list<str> cur_lin
                 }
             }
         }
-        cur_line.append(chunk.slice(0, end));  SNK_KEEP(end);
-        reversed_chunks.set(-1, chunk.slice(end, py::len(chunk)));  SNK_KEEP(end);
+        cur_line.append(chunk.slice(0, end));
+        reversed_chunks.set(-1, chunk.slice(end, py::len(chunk)));
     } else if (py::len(cur_line) == 0) {
         // L214: cur_line.append(reversed_chunks.pop())
         str tmp_1 = reversed_chunks.pop();  SNK_CHECK(214);
@@ -202,8 +201,7 @@ list<str> TextWrapper::_wrap_chunks(list<str> chunks)
     Optional<Int> max_lines = this->max_lines;  SNK_KEEP(max_lines);
     str indent;  SNK_KEEP(indent);
     if (max_lines != none) {
-        indent = *max_lines > 1 ? this->subsequent_indent : this->initial_indent;
-                SNK_KEEP(indent, max_lines);
+        indent = *max_lines > 1 ? this->subsequent_indent : this->initial_indent;  SNK_KEEP(indent);
         if (py::small(py::len(indent).value() + py::len(this->placeholder.lstrip()).value()) >
                 this->width) {
             // L225: raise ValueError("placeholder too large for max width")
@@ -248,14 +246,13 @@ list<str> TextWrapper::_wrap_chunks(list<str> chunks)
                     (py::len(chunks) == 0 ||
                     this->drop_whitespace && py::len(chunks) == 1 &&
                             py::len(chunks.unchecked(0).strip()) == 0) && cur_len <= width) {
-                        SNK_KEEP(max_lines);
-                lines.append(indent + str("").join(cur_line));  SNK_KEEP(cur_line);
-            } else {  SNK_KEEP(max_lines);
+                lines.append(indent + str("").join(cur_line));
+            } else {
                 while (py::len(cur_line) != 0) {
                     if (py::len(cur_line[-1].strip()) != 0 &&
                             cur_len + py::len(this->placeholder) <= width) {
                         cur_line.append(this->placeholder);
-                        lines.append(indent + str("").join(cur_line));  SNK_KEEP(cur_line);
+                        lines.append(indent + str("").join(cur_line));
                         return lines;
                     }
                     cur_len -= py::len(cur_line[-1]);  SNK_KEEP(cur_len);
@@ -588,9 +585,8 @@ str indent(str text, str prefix, fn<bool(str)> predicate)
     {
         auto&& held = text.splitlines(true);  SNK_KEEP(held);
         for (str line : held) {  SNK_KEEP(line);
-            if (predicate == none ? !line.isspace_() : predicate(line)) {  SNK_KEEP(line);
+            if (predicate == none ? !line.isspace_() : predicate(line)) {
                 prefixed_lines.append(prefix);
-            } else {  SNK_KEEP(line);
             }
             prefixed_lines.append(line);
         }

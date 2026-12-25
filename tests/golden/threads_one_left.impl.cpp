@@ -58,7 +58,7 @@ void change(Board* b, Int start, Int count)
         for (; i_range_1.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(26);
             py::load(b->items).append(i);
             py::load(b->seen).set(i % 97, i);
-            py::load(b->names).add(i);  SNK_KEEP(i);
+            py::load(b->names).add(i);
             Note* note = py::init(py::make<Note>(), i, py::init(py::make<Note>(), -i, nullptr));
             py::store(b, b->last, note);
             py::load(b->notes).append(note);
@@ -152,7 +152,6 @@ void main()
     {
         auto held_3 = py::load(b->notes);  SNK_KEEP(held_3);
         for (Note* n_2 : held_3) {  SNK_KEEP(n_2); SNK_POLL(73);
-            // L73: all(n.before is not None and n.before.n == -n.n for n in b.notes))
             bool and_1 = py::load(n_2->before) != none;
             if (and_1) {  SNK_GC();
                 Note* value_1 = py::load(n_2->before);
@@ -177,8 +176,7 @@ void main()
             comp_2.append(py::small(elt), py::Asked{comp_own_1});
         }
     }
-    py::print(py::py_eq(tmp_1, comp_2));
-            SNK_KEEP(comp_2, tmp_1); SNK_DROP(comp_2, tmp_1); SNK_GC();
+    py::print(py::py_eq(tmp_1, comp_2));  SNK_DROP(comp_2, tmp_1); SNK_GC();
 }
 
 // threads_one_left.py's top, which the initialisation runs.

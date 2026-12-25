@@ -52,15 +52,15 @@ void show(Exception* e)
         for (; k < k_end_1; k++) {  SNK_GC();
             SNK_TRY {
                 if (k == 0) {
-                    str s = py::exception_str(e);  SNK_KEEP(e); SNK_CHECK(18);
+                    str s = py::exception_str(e);  SNK_CHECK(18);
                     exception_text_raises::after(s);  SNK_CHECK(19);
                 } else if (k == 1) {
                     // L21: after(repr(e))
-                    str tmp_1 = py::exception_repr(e);  SNK_KEEP(e); SNK_CHECK(21);
+                    str tmp_1 = py::exception_repr(e);  SNK_CHECK(21);
                     exception_text_raises::after(tmp_1);  SNK_CHECK(21);
                 } else if (k == 2) {
                     // L23: print(f"{e} {after('a')}")
-                    str tmp_2 = py::exception_str(e);  SNK_KEEP(e); SNK_CHECK(23);
+                    str tmp_2 = py::exception_str(e);  SNK_CHECK(23);
                     Int after_1 = exception_text_raises::after("a");  SNK_CHECK(23);
                     str value_1 = py::format(tmp_2, " ", after_1);  SNK_CHECK(23);
                     py::print(value_1);  SNK_CHECK(23);
@@ -68,14 +68,14 @@ void show(Exception* e)
                     // L25: print(e, after("b"))
                     Int print_arg1 = exception_text_raises::after("b");
                             SNK_KEEP(print_arg1); SNK_CHECK(25);
-                    str print_text0 = py::exception_str(e);  SNK_KEEP(e); SNK_CHECK(25);
-                    py::print(print_text0, print_arg1);  SNK_KEEP(print_arg1); SNK_CHECK(25);
+                    str print_text0 = py::exception_str(e);  SNK_CHECK(25);
+                    py::print(print_text0, print_arg1);  SNK_CHECK(25);
                 } else if (k == 4) {
                     str x = exception_text_raises::quiet(e);  SNK_CHECK(27);
                     exception_text_raises::after(x);  SNK_CHECK(28);
                 } else {
                     // L30: d = {str(e): 1}
-                    str tmp_3 = py::exception_str(e);  SNK_KEEP(e); SNK_CHECK(30);
+                    str tmp_3 = py::exception_str(e);  SNK_CHECK(30);
                     dict<str, Int> d = dict<str, Int>{{tmp_3, 1}};  SNK_KEEP(d);
                     exception_text_raises::after(py::to_str(py::len(d)));
                             SNK_DROP(d); SNK_CHECK(31);

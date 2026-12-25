@@ -84,7 +84,7 @@ str nested(Int n)
                 SNK_KEEP(i_from_1, i_to_1);
         if (i_cut_1) {
             py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                    SNK_KEEP(i_range_1, i_from_1, i_to_1);
+                    SNK_KEEP(i_range_1);
             Int i_big_1;  SNK_KEEP(i_big_1);
             for (; i_range_1.next(i_big_1); ) {
                         SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(30);
@@ -100,10 +100,10 @@ str nested(Int n)
             }
         }
         // L33: text = f"{n} rounds"
-        str value_1 = py::format(n, " rounds");  SNK_KEEP(n); SNK_CHECK(33);
+        str value_1 = py::format(n, " rounds");  SNK_CHECK(33);
         text = value_1;  SNK_KEEP(text);
         while (n > 0) {  SNK_POLL(34);
-            n -= 2;  SNK_KEEP(n); SNK_GC_BIG(n); SNK_KEEP(n);
+            n -= 2;  SNK_KEEP(n); SNK_GC_BIG(n);
             if (n == 4) {
                 break;
             }
@@ -143,7 +143,7 @@ str guarded(list<Int> xs)
             v = -1;
             breaking = true;
         } SNK_FINALLY {
-            py::print("tried", i);  SNK_KEEP(i); SNK_CHECK(56);
+            py::print("tried", i);  SNK_CHECK(56);
         } SNK_END_TRY
         if (breaking)
             break;
@@ -183,12 +183,12 @@ void snk_h_top()
     // L66: print(nested(9), "/", nested(1))
     str nested_1 = while_true_assigns::nested(9);  SNK_KEEP(nested_1); SNK_CHECK(66);
     str nested_2 = while_true_assigns::nested(1);  SNK_CHECK(66);
-    py::print(nested_1, "/", nested_2);  SNK_KEEP(nested_1); SNK_DROP(nested_1); SNK_CHECK_GC(66);
+    py::print(nested_1, "/", nested_2);  SNK_DROP(nested_1); SNK_CHECK_GC(66);
     // L67: print(guarded([0, 0, 5]), guarded([0]))
     str guarded_1 = while_true_assigns::guarded(list<Int>{0, 0, 5});
             SNK_KEEP(guarded_1); SNK_CHECK(67);
     str guarded_2 = while_true_assigns::guarded(list<Int>{0});  SNK_CHECK(67);
-    py::print(guarded_1, guarded_2);  SNK_KEEP(guarded_1); SNK_DROP(guarded_1); SNK_CHECK_GC(67);
+    py::print(guarded_1, guarded_2);  SNK_DROP(guarded_1); SNK_CHECK_GC(67);
 }
 
 // The module's initialisation (while_true_assigns.py's top): it runs once, at the first import of

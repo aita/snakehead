@@ -70,7 +70,7 @@ Int lambda_closure_4::operator()(Int q)
 {
     SNK_DEF_RECURSIVE("<lambda>", 45, Int);  SNK_ROOTS((Int) result_1);
 
-    // L45: f(q)))
+    // L45: f(q)
     Int result_1 = f(q);  SNK_KEEP(result_1); SNK_CHECK_GC(45);
     return result_1;
 }
@@ -83,9 +83,9 @@ Int w_closure_5::operator()(Int x)
     list<Int> snk_u = list<Int>{3, 1, 2, x};
     fn<Int(Int)> snk_u_1 = lambda_closure_4{f};  SNK_ROOTS(x, (list<Int>) tmp_1, (Int) result_1);
     list<Int> tmp_1 = py::sorted_by(snk_u, snk_u_1, false);  SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
-    py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(45);
+    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(45);
     // L46: return f(x)
-    Int result_1 = f(x);  SNK_KEEP(result_1, x); SNK_DROP(x); SNK_CHECK_GC(46);
+    Int result_1 = f(x);  SNK_KEEP(result_1); SNK_DROP(x); SNK_CHECK_GC(46);
     return result_1;
 }
 
@@ -406,7 +406,7 @@ Int up(Int x)
     list<Int> snk_u = list<Int>{3, 1, 2, x};
     fn<Int(Int)> snk_u_1 = lambda_closure_15{};  SNK_ROOTS(x, (list<Int>) tmp_1);
     list<Int> tmp_1 = py::sorted_by(snk_u, snk_u_1, false);  SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
-    py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(45);
+    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(45);
     return decorators_closures::_decorated_up(x);
 }
 
@@ -440,7 +440,7 @@ Int down(Int x)
     list<Int> snk_u = list<Int>{3, 1, 2, x};
     fn<Int(Int)> snk_u_1 = lambda_closure_16{};  SNK_ROOTS(x, (list<Int>) tmp_1);
     list<Int> tmp_1 = py::sorted_by(snk_u, snk_u_1, false);  SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
-    py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(45);
+    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(45);
     return decorators_closures::_decorated_down(x);
 }
 
@@ -458,19 +458,19 @@ void snk_h_top()
     Int one_1 = decorators_closures::one(5);  SNK_KEEP(one_1); SNK_CHECK_GC(98);
     str two_1 = decorators_closures::two("ab", 3);  SNK_KEEP(two_1); SNK_CHECK(98);
     Int one_2 = decorators_closures::one(6);  SNK_CHECK(98);
-    py::print(one_1, two_1, one_2);  SNK_KEEP(one_1, two_1); SNK_DROP(two_1); SNK_CHECK_GC(98);
+    py::print(one_1, two_1, one_2);  SNK_DROP(two_1); SNK_CHECK_GC(98);
     // L99: print(three(1), four("a"))
     Int three_1 = decorators_closures::three(1);  SNK_KEEP(three_1); SNK_CHECK(99);
     str four_1 = decorators_closures::four("a");  SNK_CHECK(99);
-    py::print(three_1, four_1);  SNK_KEEP(three_1); SNK_CHECK_GC(99);
+    py::print(three_1, four_1);  SNK_CHECK_GC(99);
     // L100: print(a(1), b(1))
     Int a_1 = decorators_closures::a(1);  SNK_KEEP(a_1); SNK_CHECK(100);
     Int b_1 = decorators_closures::b(1);  SNK_CHECK(100);
-    py::print(a_1, b_1);  SNK_KEEP(a_1); SNK_CHECK_GC(100);
+    py::print(a_1, b_1);  SNK_CHECK_GC(100);
     // L101: print(up(5), down(5))
     Int up_1 = decorators_closures::up(5);  SNK_KEEP(up_1); SNK_CHECK(101);
     Int down_1 = decorators_closures::down(5);  SNK_CHECK(101);
-    py::print(up_1, down_1);  SNK_KEEP(up_1); SNK_CHECK_GC(101);
+    py::print(up_1, down_1);  SNK_CHECK_GC(101);
     decorators_closures::bad(0.5);  SNK_CHECK(102);
     decorators_closures::bad(2.0);  SNK_CHECK(103);
 }

@@ -57,9 +57,8 @@ bool ping::snk_h_step(Int& out)
             if (py::delegate(inner_1, out)) {  SNK_KEEP(out);
                 state = 1;
                 return true;
-            } else {  SNK_KEEP(out);
             }
-                    SNK_GC();
+                    SNK_KEEP(out); SNK_GC();
             if (py::raised()) {
                 py::tb_here(&fn_, 10);  SNK_GC();
                 state = -1;
@@ -281,9 +280,8 @@ bool pong::snk_h_step(Int& out)
         if (py::delegate(inner_1, out)) {  SNK_KEEP(out);
             state = 2;
             return true;
-        } else {  SNK_KEEP(out);
         }
-                SNK_GC();
+                SNK_KEEP(out); SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 15);  SNK_GC();
             state = -1;
@@ -356,9 +354,8 @@ bool walk_item::snk_h_step(str& out)
             if (py::delegate(inner_1, out)) {  SNK_KEEP(out);
                 state = 2;
                 return true;
-            } else {  SNK_KEEP(out);
             }
-                    SNK_LEAVE_CHECK(43);
+                    SNK_KEEP(out); SNK_LEAVE_CHECK(43);
         }
                 SNK_GC();
     }
@@ -401,7 +398,7 @@ void main()
                     (generators_mutual::walk_group*) walk_group_1,
                     (generators_mutual::walk_group*) walk_group_2);
     while (ping_1->snk_h_next(x)) {  SNK_KEEP(x); SNK_GC_POLL(47);
-        py::print(x);  SNK_KEEP(x); SNK_CHECK(48);
+        py::print(x);  SNK_CHECK(48);
     }
             SNK_KEEP(x); SNK_DROP(ping_1); SNK_CHECK_GC(47);
     Group* leaf = py::init(py::make<Group>(), "leaf",
@@ -416,22 +413,22 @@ void main()
             SNK_KEEP(walk_group_1);
     SNK_TRY {
         while (walk_group_1->snk_h_next(line)) {  SNK_KEEP(line); SNK_GC_POLL(51);
-            py::print(line);  SNK_KEEP(line); SNK_CHECK(52);
+            py::print(line);  SNK_CHECK(52);
         }
                 SNK_KEEP(line); SNK_CHECK(51);
     } SNK_FINALLY {
-        py::close_generator(walk_group_1);  SNK_KEEP(walk_group_1); SNK_GC();
+        py::close_generator(walk_group_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(walk_group_1); SNK_PASS();
     generators_mutual::walk_group* walk_group_2 = py::make<generators_mutual::walk_group>(root, 0);
             SNK_KEEP(walk_group_2); SNK_DROP(root);
     SNK_TRY {
         while (walk_group_2->snk_h_next(line)) {  SNK_KEEP(line); SNK_GC_POLL(53);
-            py::print("first only:", line);  SNK_KEEP(line); SNK_CHECK(54);
+            py::print("first only:", line);  SNK_CHECK(54);
             break;
         }
                 SNK_KEEP(line); SNK_CHECK(53);
     } SNK_FINALLY {
-        py::close_generator(walk_group_2);  SNK_KEEP(walk_group_2); SNK_GC();
+        py::close_generator(walk_group_2);  SNK_GC();
     } SNK_END_TRY
 }
 

@@ -114,11 +114,11 @@ SNK_SMALL void Thread::init_(fn<void()> target, Optional<str> name, str _target_
     py::store(this, this->_target, py::stored<fn<void()>>(this, target));
     // L595: self.name = _newname(_target_name) if name is None or name == "" else name
     str value_1;  SNK_ROOTS_IN(py::ctx(), this, name, _target_name, value_1);
-    if (name == none || *name == "") {  SNK_KEEP(name);
+    if (name == none || *name == "") {
         str _newname_1 = threading::_newname(_target_name);  SNK_CHECK(595);
         value_1 = _newname_1;  SNK_KEEP(value_1);
-    } else {  SNK_KEEP(name);
-        value_1 = *name;  SNK_KEEP(value_1, name);
+    } else {
+        value_1 = *name;  SNK_KEEP(value_1);
     }
     py::store(this, this->name, py::stored<str>(this, value_1));
     py::store(this, this->_ident, 0);
@@ -317,13 +317,12 @@ str _newname(str target)
             SNK_PASS();
     if (target != "") {
         // L573: return f"Thread-{n} ({target})"
-        str value_1 = py::format("Thread-", n, " (", target, ")");
-                SNK_KEEP(n, target); SNK_CHECK(573);
+        str value_1 = py::format("Thread-", n, " (", target, ")");  SNK_CHECK(573);
         return value_1;
     }
             SNK_DROP(target);
     // L574: return f"Thread-{n}"
-    str value_2 = py::format("Thread-", n);  SNK_KEEP(n); SNK_CHECK(574);
+    str value_2 = py::format("Thread-", n);  SNK_CHECK(574);
     return value_2;
 }
 

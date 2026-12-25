@@ -63,7 +63,7 @@ Any Text_::read(Any size)
     // L36: self.pos += len(chars)
     Int tmp_2 = py::dyn::len(chars);  SNK_KEEP(tmp_2); SNK_CHECK(36);
     aug_item36_8 = py::dyn::iadd(aug_item36_8, py::box(tmp_2));
-            SNK_KEEP(aug_item36_8, tmp_2); SNK_CHECK(36);
+            SNK_KEEP(aug_item36_8); SNK_CHECK(36);
     this->pos = py::stored<Any>(this, aug_item36_8);
     return chars;
 }
@@ -137,9 +137,8 @@ void shlex::init_(Any instream, Any infile, bool posix, Any punctuation_chars)
     Any t = py::dyn::unbound();  SNK_CHECK(68);
             SNK_ROOTS_IN(py::ctx(), this, instream, infile, punctuation_chars, t, (Any) snk_u,
                     (Any) tmp_5, (Any) tmp_6, (Any) snk_u_1, (Any) snk_u_2, (Any) tmp_7);
-    if (py::any_is_str(instream)) {  SNK_KEEP(instream);
+    if (py::any_is_str(instream)) {
         instream = py::box(py::init(py::make<Text_>(), instream));  SNK_KEEP(instream);
-    } else {  SNK_KEEP(instream);
     }
     if (instream.is_none()) {
         instream = py::box(py::make<NoInput_>());  SNK_KEEP(instream);
@@ -241,10 +240,10 @@ SNK_SMALL void shlex::push_token(str tok)
     static constinit const py::dyn::Site site_insert_1{"insert"};
             SNK_ROOTS_IN(py::ctx(), this, tok);
     if (this->debug >= 1) {
-        py::print("shlex: pushing token " + py::repr(tok));  SNK_KEEP(tok); SNK_CHECK(118);
+        py::print("shlex: pushing token " + py::repr(tok));  SNK_CHECK(118);
     }
     py::dyn::callmethod(site_insert_1, this->pushback, {py::box(Int(0)), py::box(tok)});
-            SNK_KEEP(tok); SNK_CHECK(119);
+            SNK_CHECK(119);
 }
 
 // L121: def push_source(self, newstream: Any, newfile: str | None = None) -> None:
@@ -255,16 +254,15 @@ void shlex::push_source(Any newstream, Optional<str> newfile)
 
     static constinit const py::dyn::Site site_insert_1{"insert"};
             SNK_ROOTS_IN(py::ctx(), this, newstream, newfile);
-    if (py::any_is_str(newstream)) {  SNK_KEEP(newstream);
+    if (py::any_is_str(newstream)) {
         newstream = py::box(py::init(py::make<Text_>(), newstream));  SNK_KEEP(newstream);
-    } else {  SNK_KEEP(newstream);
     }
     py::dyn::callmethod(site_insert_1, this->filestack,
             {py::box(Int(0)),
             py::box(std::tuple<Any, Any, Any>{this->infile, this->instream,
             py::box(this->lineno)})});  SNK_CHECK(125);
     this->infile = py::stored<Any>(this,
-            std::visit([](const auto& v) { return py::box(v); }, newfile));  SNK_KEEP(newfile);
+            std::visit([](const auto& v) { return py::box(v); }, newfile));
     this->instream = py::stored<Any>(this, newstream);  SNK_DROP(newstream);
     this->lineno = 1;
     if (this->debug != 0) {
@@ -352,13 +350,13 @@ Optional<str> shlex::get_token()
                 {tok, py::box(str("str | None")), py::box(&py::StrObject::descriptor),
                 py::box(&py::none_type)});  SNK_KEEP(tmp_3); SNK_CHECK_GC(150);
         Optional<str> tmp_4 = py::dyn::to_union<Optional<str>>(tmp_3, "str | None");
-                SNK_KEEP(tmp_4, tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(150);
+                SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(150);
         return tmp_4;
     }
     // L152: raw = self.read_token()
     Optional<str> read_token_1 = read_token();  SNK_KEEP(read_token_1); SNK_CHECK(152);
     raw = std::visit([](const auto& v) { return py::box(v); }, read_token_1);
-            SNK_KEEP(raw, read_token_1); SNK_GC();
+            SNK_KEEP(raw); SNK_GC();
     if (!this->source.is_none()) {
         // L155: while raw == self.source:
         //           spec = self.sourcehook(self.read_token())
@@ -373,7 +371,7 @@ Optional<str> shlex::get_token()
             // L156: spec = self.sourcehook(self.read_token())
             Optional<str> read_token_2 = read_token();  SNK_KEEP(read_token_2); SNK_CHECK(156);
             spec = sourcehook(std::visit([](const auto& v) { return py::box(v); }, read_token_2));
-                    SNK_KEEP(spec, read_token_2); SNK_CHECK(156);
+                    SNK_KEEP(spec); SNK_CHECK(156);
             // L157: if spec:
             //           (newfile, newstream) = spec
             //           self.push_source(newstream, newfile)
@@ -395,7 +393,7 @@ Optional<str> shlex::get_token()
             // L160: raw = self.get_token()
             Optional<str> get_token_1 = get_token();  SNK_KEEP(get_token_1); SNK_CHECK(160);
             raw = std::visit([](const auto& v) { return py::box(v); }, get_token_1);
-                    SNK_KEEP(raw, get_token_1); SNK_DROP(get_token_1, read_token_2);
+                    SNK_KEEP(raw); SNK_DROP(get_token_1, read_token_2);
         }
     }
             SNK_GC();
@@ -428,7 +426,7 @@ Optional<str> shlex::get_token()
             // L167: raw = self.get_token()
             Optional<str> get_token_2 = get_token();  SNK_KEEP(get_token_2); SNK_CHECK(167);
             raw = std::visit([](const auto& v) { return py::box(v); }, get_token_2);
-                    SNK_KEEP(raw, get_token_2); SNK_DROP(get_token_2);
+                    SNK_KEEP(raw); SNK_DROP(get_token_2);
         }
     }
     if (this->debug >= 1) {
@@ -453,7 +451,7 @@ Optional<str> shlex::get_token()
             SNK_KEEP(tmp_15); SNK_DROP(newfile, newstream, raw, read_token_1, spec, tok);
             SNK_CHECK_GC(174);
     Optional<str> tmp_16 = py::dyn::to_union<Optional<str>>(tmp_15, "str | None");
-            SNK_KEEP(tmp_16, tmp_15); SNK_DROP(tmp_15); SNK_CHECK_GC(174);
+            SNK_KEEP(tmp_16); SNK_DROP(tmp_15); SNK_CHECK_GC(174);
     return tmp_16;
 }
 
@@ -716,7 +714,7 @@ Optional<str> shlex::read_token()
                     //           else:
                     //               continue
                     str tmp_9 = py::dyn::to_str(nextchar);  SNK_KEEP(tmp_9); SNK_CHECK(196);
-                    if (this->whitespace.contains(tmp_9)) {  SNK_KEEP(tmp_9);
+                    if (this->whitespace.contains(tmp_9)) {
                         if (this->debug >= 2) {
                             py::print("shlex: I see whitespace in whitespace state");
                         }
@@ -740,7 +738,7 @@ Optional<str> shlex::read_token()
                         } else {
                             continue;
                         }
-                    } else {  SNK_KEEP(tmp_9);
+                    } else {
                         // L203: elif nextchar in self.commenters:
                         //           self.instream.readline()
                         //           self.lineno += 1
@@ -767,11 +765,11 @@ Optional<str> shlex::read_token()
                         //           else:
                         //               continue
                         str tmp_13 = py::dyn::to_str(nextchar);  SNK_KEEP(tmp_13); SNK_CHECK(203);
-                        if (this->commenters.contains(tmp_13)) {  SNK_KEEP(tmp_13);
+                        if (this->commenters.contains(tmp_13)) {
                             py::dyn::callmethod(site_readline_1, this->instream, {});
                                     SNK_CHECK(204);
                             this->lineno += 1;
-                        } else {  SNK_KEEP(tmp_13);
+                        } else {
                             // L206: elif self.posix and nextchar in self.escape:
                             //           escapedstate = 'a'
                             //           self.state = nextchar
@@ -825,10 +823,10 @@ Optional<str> shlex::read_token()
                                 //               continue
                                 str tmp_16 = py::dyn::to_str(nextchar);
                                         SNK_KEEP(tmp_16); SNK_CHECK(209);
-                                if (this->wordchars.contains(tmp_16)) {  SNK_KEEP(tmp_16);
+                                if (this->wordchars.contains(tmp_16)) {
                                     this->token = py::stored<Any>(this, nextchar);
                                     this->state_ = py::stored<Any>(this, py::box(str("a")));
-                                } else {  SNK_KEEP(tmp_16);
+                                } else {
                                     // L212: elif nextchar in self.punctuation_chars:
                                     //           self.token = nextchar
                                     //           self.state = 'c'
@@ -867,7 +865,7 @@ Optional<str> shlex::read_token()
                                         //               continue
                                         str tmp_18 = py::dyn::to_str(nextchar);
                                                 SNK_KEEP(tmp_18); SNK_CHECK(215);
-                                        if (this->quotes.contains(tmp_18)) {  SNK_KEEP(tmp_18);
+                                        if (this->quotes.contains(tmp_18)) {
                                             // L216: if not self.posix:
                                             //           self.token = nextchar
                                             bool tmp_19 = py::dyn::truth(this->posix);
@@ -876,36 +874,33 @@ Optional<str> shlex::read_token()
                                                 this->token = py::stored<Any>(this, nextchar);
                                             }
                                             this->state_ = py::stored<Any>(this, nextchar);
-                                        } else {  SNK_KEEP(tmp_18);
-                                            if (this->whitespace_split) {
-                                                this->token = py::stored<Any>(this, nextchar);
-                                                this->state_ = py::stored<Any>(this,
-                                                        py::box(str("a")));
-                                            } else {
-                                                this->token = py::stored<Any>(this, nextchar);
-                                                // L224: if self.token or (self.posix and quoted):
-                                                //           break   # emit current token
-                                                //       else:
-                                                //           continue
-                                                bool tmp_20 = py::dyn::truth(this->token);
+                                        } else if (this->whitespace_split) {
+                                            this->token = py::stored<Any>(this, nextchar);
+                                            this->state_ = py::stored<Any>(this, py::box(str("a")));
+                                        } else {
+                                            this->token = py::stored<Any>(this, nextchar);
+                                            // L224: if self.token or (self.posix and quoted):
+                                            //           break   # emit current token
+                                            //       else:
+                                            //           continue
+                                            bool tmp_20 = py::dyn::truth(this->token);
+                                                    SNK_CHECK(224);
+                                            bool or_2 = tmp_20;
+                                            if (!or_2) {
+                                                bool tmp_21 = py::dyn::truth(this->posix);
                                                         SNK_CHECK(224);
-                                                bool or_2 = tmp_20;
-                                                if (!or_2) {
-                                                    bool tmp_21 = py::dyn::truth(this->posix);
+                                                bool and_4 = tmp_21;
+                                                if (and_4) {
+                                                    bool tmp_22 = py::dyn::truth(quoted);
                                                             SNK_CHECK(224);
-                                                    bool and_4 = tmp_21;
-                                                    if (and_4) {
-                                                        bool tmp_22 = py::dyn::truth(quoted);
-                                                                SNK_CHECK(224);
-                                                        and_4 = tmp_22;
-                                                    }
-                                                    or_2 = and_4;
+                                                    and_4 = tmp_22;
                                                 }
-                                                if (or_2) {
-                                                    break;
-                                                } else {
-                                                    continue;
-                                                }
+                                                or_2 = and_4;
+                                            }
+                                            if (or_2) {
+                                                break;
+                                            } else {
+                                                continue;
                                             }
                                         }
                                                 SNK_DROP(tmp_18);
@@ -1003,7 +998,7 @@ Optional<str> shlex::read_token()
                 //               else:
                 //                   continue
                 str tmp_23 = py::dyn::to_str(this->state_);  SNK_KEEP(tmp_23); SNK_CHECK(228);
-                if (this->quotes.contains(tmp_23)) {  SNK_KEEP(tmp_23);
+                if (this->quotes.contains(tmp_23)) {
                     quoted = py::box(true);  SNK_KEEP(quoted);
                     // L230: if not nextchar:      # end of file
                     //           if self.debug >= 2:
@@ -1081,7 +1076,7 @@ Optional<str> shlex::read_token()
                                     SNK_DROP(aug_item247_20);
                         }
                     }
-                } else {  SNK_KEEP(tmp_23);
+                } else {
                     // L248: elif self.state in self.escape:
                     //           if not nextchar:      # end of file
                     //               if self.debug >= 2:
@@ -1146,7 +1141,7 @@ Optional<str> shlex::read_token()
                     //               else:
                     //                   continue
                     str tmp_30 = py::dyn::to_str(this->state_);  SNK_KEEP(tmp_30); SNK_CHECK(248);
-                    if (this->escape.contains(tmp_30)) {  SNK_KEEP(tmp_30);
+                    if (this->escape.contains(tmp_30)) {
                         // L249: if not nextchar:      # end of file
                         //           if self.debug >= 2:
                         //               print("shlex: I see EOF in escape state")
@@ -1166,7 +1161,7 @@ Optional<str> shlex::read_token()
                         //           self.token += self.state
                         str tmp_32 = py::dyn::to_str(escapedstate);
                                 SNK_KEEP(tmp_32); SNK_CHECK(256);
-                        if (this->quotes.contains(tmp_32)) {  SNK_KEEP(tmp_32);
+                        if (this->quotes.contains(tmp_32)) {
                             bool tmp_33 = py::dyn::ne(nextchar, this->state_);  SNK_CHECK(257);
                             if (
                                     tmp_33) {
@@ -1179,7 +1174,6 @@ Optional<str> shlex::read_token()
                                             SNK_DROP(aug_item258_20);
                                 }
                             }
-                        } else {  SNK_KEEP(tmp_32);
                         }
                                 SNK_DROP(tmp_32);
                         Any aug_item259_16 = this->token;  SNK_KEEP(aug_item259_16);
@@ -1188,7 +1182,7 @@ Optional<str> shlex::read_token()
                         this->token = py::stored<Any>(this, aug_item259_16);
                                 SNK_DROP(aug_item259_16);
                         this->state_ = py::stored<Any>(this, escapedstate);
-                    } else {  SNK_KEEP(tmp_30);
+                    } else {
                         // L261: elif self.state in ('a', 'c'):
                         //           if not nextchar:
                         //               self.state = None   # end of file
@@ -1349,7 +1343,7 @@ Optional<str> shlex::read_token()
                                 //               continue
                                 str tmp_38 = py::dyn::to_str(nextchar);
                                         SNK_KEEP(tmp_38); SNK_CHECK(265);
-                                if (this->whitespace.contains(tmp_38)) {  SNK_KEEP(tmp_38);
+                                if (this->whitespace.contains(tmp_38)) {
                                     if (this->debug >= 2) {
                                         py::print("shlex: I see whitespace in word state");
                                     }
@@ -1374,7 +1368,7 @@ Optional<str> shlex::read_token()
                                     } else {
                                         continue;
                                     }
-                                } else {  SNK_KEEP(tmp_38);
+                                } else {
                                     // L273: elif nextchar in self.commenters:
                                     //           self.instream.readline()
                                     //           self.lineno += 1
@@ -1416,7 +1410,7 @@ Optional<str> shlex::read_token()
                                     //               continue
                                     str tmp_42 = py::dyn::to_str(nextchar);
                                             SNK_KEEP(tmp_42); SNK_CHECK(273);
-                                    if (this->commenters.contains(tmp_42)) {  SNK_KEEP(tmp_42);
+                                    if (this->commenters.contains(tmp_42)) {
                                         py::dyn::callmethod(site_readline_2, this->instream, {});
                                                 SNK_CHECK(274);
                                         this->lineno += 1;
@@ -1453,7 +1447,7 @@ Optional<str> shlex::read_token()
                                                 continue;
                                             }
                                         }
-                                    } else {  SNK_KEEP(tmp_42);
+                                    } else {
                                         // L282: elif self.state == 'c':
                                         //           if nextchar in self.punctuation_chars:
                                         //               self.token += nextchar
@@ -1513,14 +1507,12 @@ Optional<str> shlex::read_token()
                                                 str tmp_49 = py::dyn::to_str(nextchar);
                                                         SNK_KEEP(tmp_49); SNK_CHECK(286);
                                                 if (!this->whitespace.contains(tmp_49)) {
-                                                            SNK_KEEP(tmp_49);
                                                     // L287: self._pushback_chars.append(nextchar)
                                                     Any tmp_50 = py::dyn::getattr(
                                                             site_pushback_chars_3, py::box(this));
                                                             SNK_CHECK(287);
                                                     py::dyn::callmethod(site_append_1, tmp_50,
                                                             {nextchar});  SNK_CHECK(287);
-                                                } else {  SNK_KEEP(tmp_49);
                                                 }
                                                         SNK_DROP(tmp_49);
                                                 this->state_ = py::stored<Any>(this,
@@ -1624,7 +1616,6 @@ Optional<str> shlex::read_token()
                                                     str tmp_55 = py::dyn::to_str(nextchar);
                                                             SNK_KEEP(tmp_55); SNK_CHECK(295);
                                                     bool or_6 = this->wordchars.contains(tmp_55);
-                                                            SNK_KEEP(tmp_55);
                                                     if (!or_6) {
                                                         str tmp_56 = py::dyn::to_str(nextchar);
                                                                 SNK_CHECK(295);
@@ -1800,7 +1791,7 @@ str shlex::error_leader(Optional<str> infile, Optional<Int> lineno)
     Any tmp_2 = py::dyn::mod(py::box(str("\"%s\", line %d: ")),
             py::box(
             std::pair<Any, Any>{std::visit([](const auto& v) { return py::box(v); }, infile),
-            py::box(*lineno)}));  SNK_KEEP(infile, lineno); SNK_CHECK(332);
+            py::box(*lineno)}));  SNK_CHECK(332);
     str tmp_3 = py::dyn::to_str(tmp_2);  SNK_CHECK(332);
     return tmp_3;
 }
@@ -1821,7 +1812,7 @@ str shlex::snk_u_ZuZunext_Zu()
     // L338: token = self.get_token()
     Optional<str> get_token_1 = get_token();  SNK_KEEP(get_token_1); SNK_CHECK(338);
     token = std::visit([](const auto& v) { return py::box(v); }, get_token_1);
-            SNK_KEEP(token, get_token_1); SNK_DROP(get_token_1);
+            SNK_KEEP(token); SNK_DROP(get_token_1);
     // L339: if token == self.eof:
     //           raise StopIteration
     bool tmp_1 = py::dyn::eq(token, this->eof);  SNK_CHECK(339);
@@ -1845,8 +1836,8 @@ list<str> split(str s, bool comments, bool posix)
             SNK_ROOTS_IN(py::ctx(), s, lex, (shlex*) shlex_1);
     // L346: lex = shlex(s, posix=posix)
     shlex* shlex_1 = py::init_rooted(py::make<shlex>(), py::box(s), Any(), posix, py::box(false));
-            SNK_KEEP(shlex_1, s); SNK_CHECK(346);
-    lex = py::box(shlex_1);  SNK_KEEP(lex, shlex_1);
+            SNK_KEEP(shlex_1); SNK_CHECK(346);
+    lex = py::box(shlex_1);  SNK_KEEP(lex);
     py::dyn::setattr(site_whitespace_split_1, lex, py::box(true));  SNK_CHECK(347);
     if (!comments) {
         py::dyn::setattr(site_commenters_1, lex, py::box(str("")));  SNK_CHECK(349);
@@ -1870,24 +1861,20 @@ str join(Any split_command)
             SNK_ROOTS_IN(py::ctx(), split_command, comp, (Any) arg, (Iterator<Any>*) generator_1);
     SNK_TRY {
         Any arg;  SNK_KEEP(arg);
-        // L355: (quote(arg) for arg in split_command)
         Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {split_command}));
                 SNK_CHECK(355);
         Iterator<Any>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
         while (generator_1->next(arg)) {  SNK_KEEP(arg);
             part_running = true;
-            // L355: (quote(arg) for arg in split_command)
             str tmp_2 = py::dyn::to_str(arg);  SNK_CHECK(355);
             str quote_1 = ::snk::shlex::quote(tmp_2);  SNK_CHECK(355);
             comp.append(quote_1);
         }
-                SNK_KEEP(arg); SNK_DROP(generator_1, arg); SNK_CHECK(355);
+                SNK_DROP(generator_1, arg); SNK_CHECK(355);
     } SNK_EXCEPT(StopIteration, part_stop) {
         if (!part_running) {
-            // L355: (quote(arg) for arg in split_command)
             py::raise(part_stop);  SNK_PASS();
         }
-        // L355: (quote(arg) for arg in split_command)
         SNK_RAISE(
                 py::with_cause(py::exception_with<RuntimeError>(
                 py::box(str("generator raised StopIteration"))), part_stop), 355);
@@ -1914,10 +1901,9 @@ str quote(str s)
     //         == 64 or c == 37):
     //               safe = False
     //               break
-    bytes tmp_1 = py::encode_named(s, "utf-8", "surrogatepass");
-            SNK_KEEP(tmp_1, s); SNK_CHECK(364);
+    bytes tmp_1 = py::encode_named(s, "utf-8", "surrogatepass");  SNK_KEEP(tmp_1); SNK_CHECK(364);
     for (Int _dyn_c_364_4 : tmp_1) {  SNK_KEEP(_dyn_c_364_4);
-        c = py::box(_dyn_c_364_4);  SNK_KEEP(c, _dyn_c_364_4);
+        c = py::box(_dyn_c_364_4);  SNK_KEEP(c);
         // L366: if not (97 <= c <= 122 or 65 <= c <= 90 or 43 <= c <= 58 or c == 95 or c == 61 or c
         //         == 64 or c == 37):
         //           safe = False

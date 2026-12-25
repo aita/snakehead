@@ -163,7 +163,7 @@ template <class K, class V> V Table<K, V>::snk_u_ZuZugetitem_Zu(K k)
 
     // L63: if k not in self.d:
     //          self.d[k] = self.make()
-    bool tmp_1 = !this->d.contains(k);  SNK_KEEP(k); SNK_CHECK_GC(63);
+    bool tmp_1 = !this->d.contains(k);  SNK_CHECK_GC(63);
     if (tmp_1) {
         // L64: self.d[k] = self.make()
         V result_1 = this->make();  SNK_KEEP(result_1); SNK_CHECK_GC(64);
@@ -412,7 +412,7 @@ template <class T> T first(Box<T>* b)
         }
                 SNK_KEEP(x);
     } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
+        py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_1, x); SNK_CHECK(75);
     if (returning)
         return result;  SNK_DROP(result);

@@ -364,7 +364,7 @@ SNK_SMALL str shape(B* o)
     SNK_DEF("shape", 175, str);
 
     if (py::field_is_readable(o, &B::fields_set_, 1, 1)) {
-        // L177: yy):
+        // L177: yy
         SNK_REQUIRE(py::field_readable_ok(o, &B::fields_set_, 1, 1, "y"), 177);
         str yy = py::get_field_d(o, &B::y, &B::fields_set_, 1, 1, "y");
         return "y=" + yy;
@@ -390,12 +390,11 @@ void show(str name, B* o)
             SNK_ROOTS(name, o, value_1, y, (Any) by_name, (str) value_2, (str) shape_1,
                     (str) value_3, (str) tmp_2, (str) value_4);
     Any by_name = py::reflect::getattr_or(o, list<str>{"y"}.unchecked(0), py::box(str("?")));
-            SNK_KEEP(by_name, o); SNK_CHECK_GC(189);
+            SNK_KEEP(by_name); SNK_CHECK_GC(189);
     // L190: print(name, hasattr(o, "y"), hasattr(o, ["y"][0]), y, getattr(o, "y", "?"), shape(o),
     //         names_b(o))
     bool snk_u = py::field_is_readable(o, &B::fields_set_, 1, 1);
-    bool tmp_1 = py::reflect::hasattr(o, list<str>{"y"}.unchecked(0));
-            SNK_KEEP(o); SNK_CHECK_GC(190);
+    bool tmp_1 = py::reflect::hasattr(o, list<str>{"y"}.unchecked(0));  SNK_CHECK_GC(190);
     str value_2;  SNK_KEEP(value_2);
     if (py::field_is_readable(o, &B::fields_set_, 1, 1)) {
         SNK_REQUIRE(py::field_readable_ok(o, &B::fields_set_, 1, 1, "y"), 190);
@@ -407,14 +406,14 @@ void show(str name, B* o)
             SNK_KEEP(shape_1); SNK_CHECK(190);
     list<str> names_b_1 = super_init_skipped_class_default_mro::names_b(o);  SNK_CHECK(190);
     py::print(name, snk_u, tmp_1, y, value_2, shape_1, names_b_1);
-            SNK_KEEP(name, shape_1, value_2, y); SNK_DROP(shape_1, value_2, y); SNK_CHECK_GC(190);
+            SNK_DROP(shape_1, value_2, y); SNK_CHECK_GC(190);
     // L191: print("  by name", by_name if isinstance(by_name, str) else "", "protocol", y_of(o) if
     //         hasattr(o, "y") else "-")
     str value_3;  SNK_KEEP(value_3);
-    if (py::any_is_str(by_name)) {  SNK_KEEP(by_name);
-        str tmp_2 = py::unbox_str(by_name, nullptr);  SNK_KEEP(tmp_2, by_name); SNK_CHECK_GC(191);
+    if (py::any_is_str(by_name)) {
+        str tmp_2 = py::unbox_str(by_name, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(191);
         value_3 = tmp_2;  SNK_KEEP(value_3); SNK_DROP(tmp_2);
-    } else {  SNK_KEEP(by_name);
+    } else {
         value_3 = "";  SNK_KEEP(value_3);
     }
             SNK_DROP(by_name); SNK_GC();
@@ -427,7 +426,7 @@ void show(str name, B* o)
     }
             SNK_DROP(o);
     py::print("  by name", value_3, "protocol", value_4);
-            SNK_KEEP(value_3, value_4); SNK_DROP(name, value_3, value_4); SNK_CHECK_GC(191);
+            SNK_DROP(name, value_3, value_4); SNK_CHECK_GC(191);
 }
 
 // L194: def main() -> None:
@@ -463,7 +462,7 @@ void main()
         value_1 = Int(-1);  SNK_KEEP(value_1);
     }
             SNK_DROP(a);
-    py::print("add", snk_u, value_1);  SNK_KEEP(value_1); SNK_CHECK_GC(199);
+    py::print("add", snk_u, value_1);  SNK_CHECK_GC(199);
     super_init_skipped_class_default_mro::show("redeclare", py::init(py::make<SkipRedeclare>()));
             SNK_CHECK(200);
     super_init_skipped_class_default_mro::show("factory", py::init(py::make<SkipFactory>()));
@@ -482,8 +481,7 @@ void main()
     // L208: print("slots over B", hasattr(sb, "y"), hasattr(sb, ["y"][0]), getattr(sb, "y", "?"),
     //         shape(sb))
     bool snk_u_1 = py::field_is_readable(sb, &B::fields_set_, 1, 1);
-    bool tmp_1 = py::reflect::hasattr(sb, list<str>{"y"}.unchecked(0));
-            SNK_KEEP(sb); SNK_CHECK_GC(208);
+    bool tmp_1 = py::reflect::hasattr(sb, list<str>{"y"}.unchecked(0));  SNK_CHECK_GC(208);
     str value_2;  SNK_KEEP(value_2);
     if (py::field_is_readable(sb, &B::fields_set_, 1, 1)) {
         SNK_REQUIRE(py::field_readable_ok(sb, &B::fields_set_, 1, 1, "y"), 208);
@@ -493,12 +491,12 @@ void main()
     }
     str shape_1 = super_init_skipped_class_default_mro::shape(sb);  SNK_DROP(sb); SNK_CHECK(208);
     py::print("slots over B", snk_u_1, tmp_1, value_2, shape_1);
-            SNK_KEEP(value_2); SNK_DROP(value_2); SNK_CHECK_GC(208);
+            SNK_DROP(value_2); SNK_CHECK_GC(208);
     Slots* s = py::init(py::make<SkipSlots>());  SNK_KEEP(s);
     // L210: print("slots", hasattr(s, "y"), hasattr(s, ["y"][0]))
     bool snk_u_2 = py::field_is_readable(s, &Slots::fields_set_, 1, 1);
     bool tmp_2 = py::reflect::hasattr(s, list<str>{"y"}.unchecked(0));
-            SNK_KEEP(s); SNK_DROP(s); SNK_CHECK_GC(210);
+            SNK_DROP(s); SNK_CHECK_GC(210);
     py::print("slots", snk_u_2, tmp_2);  SNK_GC();
     Slots* o = py::init(skipoverslots_obj.make());  SNK_KEEP(o); SNK_GC();
     // L212: print("over slots", hasattr(o, "y"), hasattr(o, "z"), o.z if hasattr(o, "z") else -1)
@@ -525,7 +523,7 @@ void main()
         value_3 = Int(-1);  SNK_KEEP(value_3);
     }
             SNK_DROP(o);
-    py::print("over slots", snk_u_3, and_1, value_3);  SNK_KEEP(value_3); SNK_CHECK_GC(212);
+    py::print("over slots", snk_u_3, and_1, value_3);  SNK_CHECK_GC(212);
     Slots* g = py::init(skipoverslotsagain_obj.make());  SNK_KEEP(g); SNK_GC();
     // L214: print("over slots again", hasattr(g, "y"), g.y if hasattr(g, "y") else "-")
     bool snk_u_4 = py::field_is_readable(g, &Slots::fields_set_, 1, 1);
@@ -537,24 +535,23 @@ void main()
         value_5 = "-";  SNK_KEEP(value_5);
     }
             SNK_DROP(g);
-    py::print("over slots again", snk_u_4, value_5);
-            SNK_KEEP(value_5); SNK_DROP(value_5); SNK_CHECK_GC(214);
+    py::print("over slots again", snk_u_4, value_5);  SNK_DROP(value_5); SNK_CHECK_GC(214);
     SkipOverride* r = py::init(py::make<SkipOverride>());  SNK_KEEP(r);
     py::set_field(r, &B::x, &B::fields_set_, 0, &B::fields_order_, 0) = 1;
     // L217: print(repr(r), names_b(r))
-    str tmp_3 = str(repr_text(r));  SNK_KEEP(tmp_3, r); SNK_CHECK_GC(217);
+    str tmp_3 = str(repr_text(r));  SNK_KEEP(tmp_3); SNK_CHECK_GC(217);
     list<str> names_b_1 = super_init_skipped_class_default_mro::names_b(r);  SNK_CHECK(217);
-    py::print(tmp_3, names_b_1);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(217);
+    py::print(tmp_3, names_b_1);  SNK_DROP(tmp_3); SNK_CHECK_GC(217);
     // L218: r.y += "!"
     SNK_REQUIRE(py::field_readable_ok(r, &B::fields_set_, 1, 1, "y"), 218);
     py::touch_field(r, &B::y, &B::fields_set_, 1, 1, "y", &B::fields_order_, 1) =
             py::stored<str>(r, py::touch_field(r, &B::y, &B::fields_set_, 1, 1, "y",
-            &B::fields_order_, 1) + "!");  SNK_KEEP(r); SNK_GC();
+            &B::fields_order_, 1) + "!");  SNK_GC();
     // L219: print(repr(r), names_b(r))
-    str tmp_4 = str(repr_text(r));  SNK_KEEP(tmp_4, r); SNK_CHECK_GC(219);
+    str tmp_4 = str(repr_text(r));  SNK_KEEP(tmp_4); SNK_CHECK_GC(219);
     list<str> names_b_2 = super_init_skipped_class_default_mro::names_b(r);
             SNK_DROP(r); SNK_CHECK(219);
-    py::print(tmp_4, names_b_2);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(219);
+    py::print(tmp_4, names_b_2);  SNK_DROP(tmp_4); SNK_CHECK_GC(219);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

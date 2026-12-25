@@ -58,60 +58,52 @@ str kind(Any x)
             (list<Any>) tmp_5, (Int) tmp_6, (list<str>) comp, (list<Any>) tmp_7, (Any) y,
             (str) tmp_8, (str) tmp_9, (Int) tmp_10, (str) value_1);
 
-    if (py::any_is_bytes(x)) {  SNK_KEEP(x);
+    if (py::any_is_bytes(x)) {
         // L9: return f"bytes {x!r} {len(x)}"
-        bytes tmp_1 = py::unbox_bytes(x, nullptr);  SNK_KEEP(tmp_1, x); SNK_CHECK_GC(9);
-        bytes tmp_2 = py::unbox_bytes(x, nullptr);  SNK_KEEP(tmp_2, x); SNK_CHECK_GC(9);
+        bytes tmp_1 = py::unbox_bytes(x, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
+        bytes tmp_2 = py::unbox_bytes(x, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(9);
         return py::format("bytes ", tmp_1, " ", py::len(tmp_2));
-    } else {  SNK_KEEP(x);
     }
             SNK_GC();
-    if (py::any_is_bytearray(x)) {  SNK_KEEP(x);
+    if (py::any_is_bytearray(x)) {
         // L11: x.append(33)
-        bytearray tmp_3 = py::unbox_bytearray(x, nullptr);  SNK_KEEP(tmp_3, x); SNK_CHECK_GC(11);
+        bytearray tmp_3 = py::unbox_bytearray(x, nullptr);  SNK_KEEP(tmp_3); SNK_CHECK_GC(11);
         tmp_3.append(33);  SNK_DROP(tmp_3); SNK_CHECK(11);
         // L12: return f"bytearray {x!r}"
-        bytearray tmp_4 = py::unbox_bytearray(x, nullptr);  SNK_KEEP(tmp_4, x); SNK_CHECK_GC(12);
+        bytearray tmp_4 = py::unbox_bytearray(x, nullptr);  SNK_KEEP(tmp_4); SNK_CHECK_GC(12);
         return py::format("bytearray ", tmp_4);
-    } else {  SNK_KEEP(x);
     }
             SNK_GC();
-    if (py::any_is_tuple(x)) {  SNK_KEEP(x);
+    if (py::any_is_tuple(x)) {
         // L14: return f"tuple of {len(x)}: " + ", ".join([kind(y) for y in x])
-        list<Any> tmp_5 = py::unbox_tuple(x, nullptr);  SNK_KEEP(tmp_5, x); SNK_CHECK_GC(14);
+        list<Any> tmp_5 = py::unbox_tuple(x, nullptr);  SNK_KEEP(tmp_5); SNK_CHECK_GC(14);
         Int tmp_6 = py::len(tmp_5);  SNK_KEEP(tmp_6); SNK_DROP(tmp_5);
         list<str> comp;  SNK_KEEP(comp);
-        // L14: [kind(y) for y in x])
-        list<Any> tmp_7 = py::unbox_tuple(x, nullptr);  SNK_KEEP(tmp_7, x); SNK_CHECK_GC(14);
+        list<Any> tmp_7 = py::unbox_tuple(x, nullptr);  SNK_KEEP(tmp_7); SNK_CHECK_GC(14);
         for (Any y : tmp_7) {  SNK_KEEP(y); SNK_GC_POLL(14);
-            // L14: [kind(y) for y in x])
             str kind_1 = any_bytes_tuples::kind(y);  SNK_CHECK(14);
             comp.append(kind_1);
         }
                 SNK_DROP(tmp_7);
-        str tmp_8 = str(", ").join(comp);  SNK_KEEP(tmp_8, comp); SNK_DROP(comp); SNK_GC();
+        str tmp_8 = str(", ").join(comp);  SNK_KEEP(tmp_8); SNK_DROP(comp); SNK_GC();
         return py::format("tuple of ", tmp_6, ": ", tmp_8);
-    } else {  SNK_KEEP(x);
     }
             SNK_GC();
-    if (py::any_is_str(x)) {  SNK_KEEP(x);
+    if (py::any_is_str(x)) {
         // L16: return "str " + x
-        str tmp_9 = py::unbox_str(x, nullptr);  SNK_KEEP(tmp_9, x); SNK_CHECK_GC(16);
+        str tmp_9 = py::unbox_str(x, nullptr);  SNK_KEEP(tmp_9); SNK_CHECK_GC(16);
         return "str " + tmp_9;
-    } else {  SNK_KEEP(x);
     }
             SNK_GC();
-    if (py::any_is_bool(x)) {  SNK_KEEP(x);
+    if (py::any_is_bool(x)) {
         return "bool";
-    } else {  SNK_KEEP(x);
     }
             SNK_GC();
-    if (py::any_is_int(x)) {  SNK_KEEP(x);
+    if (py::any_is_int(x)) {
         // L20: return f"int {x + 1}"
-        Int tmp_10 = py::unbox_int(x, nullptr);  SNK_KEEP(tmp_10, x); SNK_CHECK_GC(20);
+        Int tmp_10 = py::unbox_int(x, nullptr);  SNK_KEEP(tmp_10); SNK_CHECK_GC(20);
         str value_1 = py::format("int ", tmp_10 + 1);  SNK_KEEP(value_1); SNK_CHECK_GC(20);
         return value_1;
-    } else {  SNK_KEEP(x);
     }
             SNK_GC();
     return x.is_none() ? str("None") : str("other");
@@ -122,26 +114,20 @@ str matched(Any x)
 {
     SNK_DEF("matched", 24, str);  SNK_ROOTS(x, (bytes) tmp_1, (bytearray) tmp_2, (list<Any>) tmp_3);
 
-    if (py::any_is_bytes(x)) {  SNK_KEEP(x);
+    if (py::any_is_bytes(x)) {
         // L27: return "b" + x.hex()
-        bytes tmp_1 = py::unbox_bytes(x, nullptr);  SNK_KEEP(tmp_1, x); SNK_CHECK_GC(27);
+        bytes tmp_1 = py::unbox_bytes(x, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
         return "b" + tmp_1.hex();
-    } else {  SNK_KEEP(x);
-        if (py::any_is_bytearray(x)) {  SNK_KEEP(x);
-            // L29: return f"ba{len(x)}"
-            bytearray tmp_2 = py::unbox_bytearray(x, nullptr);
-                    SNK_KEEP(tmp_2, x); SNK_CHECK_GC(29);
-            return py::format("ba", py::len(tmp_2));
-        } else {  SNK_KEEP(x);
-            if (py::any_is_tuple(x)) {  SNK_KEEP(x);
-                // L31: return f"t{len(x)}"
-                list<Any> tmp_3 = py::unbox_tuple(x, nullptr);
-                        SNK_KEEP(tmp_3, x); SNK_CHECK_GC(31);
-                return py::format("t", py::len(tmp_3));
-            } else {  SNK_KEEP(x);
-                return "?";
-            }
-        }
+    } else if (py::any_is_bytearray(x)) {
+        // L29: return f"ba{len(x)}"
+        bytearray tmp_2 = py::unbox_bytearray(x, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(29);
+        return py::format("ba", py::len(tmp_2));
+    } else if (py::any_is_tuple(x)) {
+        // L31: return f"t{len(x)}"
+        list<Any> tmp_3 = py::unbox_tuple(x, nullptr);  SNK_KEEP(tmp_3); SNK_CHECK_GC(31);
+        return py::format("t", py::len(tmp_3));
+    } else {
+        return "?";
     }
 }
 
@@ -163,12 +149,12 @@ list<Any> parts(Int n)
                     (str) tmp_1, (bytes) value_1, (str) tmp_2, (bytes) value_2);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(38);
             // L39: out.append((str(i), b"x" * i))
-            str tmp_1 = py::to_str(i_big_1);  SNK_KEEP(tmp_1, i_big_1); SNK_CHECK(39);
+            str tmp_1 = py::to_str(i_big_1);  SNK_KEEP(tmp_1); SNK_CHECK(39);
             bytes value_1 = py::bytes_literal<"x">() * i_big_1;  SNK_KEEP(value_1); SNK_CHECK(39);
             out_.append(py::box(std::pair<str, bytes>{tmp_1, value_1}));  SNK_DROP(tmp_1, value_1);
         }
@@ -213,10 +199,9 @@ void main()
             SNK_KEEP(kind_1); SNK_CHECK_GC(59);
     str kind_2 = any_bytes_tuples::kind(py::box(py::bytes_literal<"">()));
             SNK_KEEP(kind_2); SNK_CHECK_GC(59);
-    str kind_3 = any_bytes_tuples::kind(py::box(ba));  SNK_KEEP(kind_3, ba); SNK_CHECK_GC(59);
+    str kind_3 = any_bytes_tuples::kind(py::box(ba));  SNK_KEEP(kind_3); SNK_CHECK_GC(59);
     py::print(kind_1, "|", kind_2, "|", kind_3, "|", ba);
-            SNK_KEEP(ba, kind_1, kind_2, kind_3); SNK_DROP(kind_1, kind_2, kind_3);
-            SNK_CHECK_GC(59);
+            SNK_DROP(kind_1, kind_2, kind_3); SNK_CHECK_GC(59);
     // L60: print(kind((1, "a")), "|", kind(("a", b"b")), "|", kind(some), "|", kind(maybe), "|",
     //         kind(((1, 2), "z")))
     str kind_4 = any_bytes_tuples::kind(py::box(std::pair<Int, str>{1, "a"}));
@@ -225,14 +210,13 @@ void main()
             py::box(std::pair<str, bytes>{"a", py::bytes_literal<"b">()}));
             SNK_KEEP(kind_5); SNK_CHECK_GC(60);
     str kind_6 = any_bytes_tuples::kind(py::box(some));
-            SNK_KEEP(kind_6, some); SNK_DROP(some); SNK_CHECK_GC(60);
+            SNK_KEEP(kind_6); SNK_DROP(some); SNK_CHECK_GC(60);
     str kind_7 = any_bytes_tuples::kind(py::box(maybe));
-            SNK_KEEP(kind_7, maybe); SNK_DROP(maybe); SNK_CHECK_GC(60);
+            SNK_KEEP(kind_7); SNK_DROP(maybe); SNK_CHECK_GC(60);
     str kind_8 = any_bytes_tuples::kind(
             py::box(std::pair<std::pair<Int, Int>, str>{std::pair<Int, Int>{1, 2}, "z"}));
             SNK_KEEP(kind_8); SNK_CHECK_GC(60);
     py::print(kind_4, "|", kind_5, "|", kind_6, "|", kind_7, "|", kind_8);
-            SNK_KEEP(kind_4, kind_5, kind_6, kind_7, kind_8);
             SNK_DROP(kind_4, kind_5, kind_6, kind_7, kind_8); SNK_CHECK_GC(60);
     // L61: print(kind("s"), "|", kind(3), "|", kind(True), "|", kind(None), "|", kind([1.5]))
     str kind_9 = any_bytes_tuples::kind(py::box(str("s")));  SNK_KEEP(kind_9); SNK_CHECK_GC(61);
@@ -242,19 +226,17 @@ void main()
     str kind_13 = any_bytes_tuples::kind(py::box(list<Any>{py::box(1.5)}));
             SNK_KEEP(kind_13); SNK_CHECK_GC(61);
     py::print(kind_9, "|", kind_10, "|", kind_11, "|", kind_12, "|", kind_13);
-            SNK_KEEP(kind_10, kind_11, kind_12, kind_13, kind_9);
             SNK_DROP(kind_10, kind_11, kind_12, kind_13, kind_9); SNK_CHECK_GC(61);
     // L62: print(matched(b"az"), matched(ba), matched((1, 2)), matched("t"))
     str matched_1 = any_bytes_tuples::matched(py::box(py::bytes_literal<"az">()));
             SNK_KEEP(matched_1); SNK_CHECK_GC(62);
     str matched_2 = any_bytes_tuples::matched(py::box(ba));
-            SNK_KEEP(matched_2, ba); SNK_DROP(ba); SNK_CHECK_GC(62);
+            SNK_KEEP(matched_2); SNK_DROP(ba); SNK_CHECK_GC(62);
     str matched_3 = any_bytes_tuples::matched(py::box(std::pair<Int, Int>{1, 2}));
             SNK_KEEP(matched_3); SNK_CHECK_GC(62);
     str matched_4 = any_bytes_tuples::matched(py::box(str("t")));
             SNK_KEEP(matched_4); SNK_CHECK_GC(62);
     py::print(matched_1, matched_2, matched_3, matched_4);
-            SNK_KEEP(matched_1, matched_2, matched_3, matched_4);
             SNK_DROP(matched_1, matched_2, matched_3, matched_4); SNK_CHECK_GC(62);
     // L63: for p in parts(3):
     //          if isinstance(p, tuple):
@@ -262,12 +244,12 @@ void main()
     //              print(kind(a), kind(b))
     list<Any> parts_1 = any_bytes_tuples::parts(3);  SNK_KEEP(parts_1); SNK_CHECK(63);
     for (Any p : parts_1) {  SNK_KEEP(p); SNK_GC_POLL(63);
-        if (py::any_is_tuple(p)) {  SNK_KEEP(p);
+        if (py::any_is_tuple(p)) {
             // L65: a, b = p[0], p[1]
-            tuple_of<Any> tmp_1 = py::unbox_tuple(p, nullptr);  SNK_KEEP(p); SNK_CHECK(65);
+            tuple_of<Any> tmp_1 = py::unbox_tuple(p, nullptr);  SNK_CHECK(65);
             Any item_1{};
             SNK_REQUIRE(tmp_1.item(0, item_1), 65);  SNK_KEEP(item_1);
-            tuple_of<Any> tmp_2 = py::unbox_tuple(p, nullptr);  SNK_KEEP(p); SNK_CHECK(65);
+            tuple_of<Any> tmp_2 = py::unbox_tuple(p, nullptr);  SNK_CHECK(65);
             Any item_2{};
             SNK_REQUIRE(tmp_2.item(1, item_2), 65);
             auto held = std::pair<Any, Any>{item_1, item_2};  SNK_KEEP(held); SNK_DROP(item_1);
@@ -275,8 +257,7 @@ void main()
             // L66: print(kind(a), kind(b))
             str kind_14 = any_bytes_tuples::kind(a);  SNK_KEEP(kind_14); SNK_CHECK(66);
             str kind_15 = any_bytes_tuples::kind(b);  SNK_CHECK(66);
-            py::print(kind_14, kind_15);  SNK_KEEP(kind_14); SNK_DROP(kind_14); SNK_CHECK(66);
-        } else {  SNK_KEEP(p);
+            py::print(kind_14, kind_15);  SNK_DROP(kind_14); SNK_CHECK(66);
         }
     }
             SNK_DROP(parts_1);
@@ -287,7 +268,7 @@ void main()
             SNK_KEEP(size_2); SNK_CHECK_GC(67);
     Int size_3 = py::init(box_obj_2.make(), py::box(str("x")))->size();
             SNK_KEEP(size_3); SNK_CHECK_GC(67);
-    py::print(size_1, size_2, size_3);  SNK_KEEP(size_1, size_2, size_3); SNK_CHECK_GC(67);
+    py::print(size_1, size_2, size_3);  SNK_CHECK_GC(67);
     dict<str, Any> d = dict<str, Any>{{"b", py::box(py::bytes_literal<"1">())},
             {"t", py::box(std::pair<Int, Int>{1, 2})}};  SNK_KEEP(d); SNK_GC();
     // L69: print(kind(d["b"]), kind(d["t"]))
@@ -297,7 +278,7 @@ void main()
     Any item_4{};
     SNK_REQUIRE(d.item("t", item_4), 69);
     str kind_17 = any_bytes_tuples::kind(item_4);  SNK_CHECK(69);
-    py::print(kind_16, kind_17);  SNK_KEEP(kind_16); SNK_DROP(kind_16); SNK_CHECK_GC(69);
+    py::print(kind_16, kind_17);  SNK_DROP(kind_16); SNK_CHECK_GC(69);
     SNK_TRY {
         // L71: narrow(bytes, d["t"])
         Any item_5{};
@@ -306,7 +287,7 @@ void main()
     } SNK_EXCEPT(TypeError, e) {
         // L73: print(e)
         str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(73);
-        py::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(73);
+        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(73);
     } SNK_END_TRY
 }
 

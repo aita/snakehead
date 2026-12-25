@@ -63,17 +63,16 @@ void main()
             return py::of_rows<list<Int>>(snk_rows_);
         }();  SNK_KEEP(held);
         for (Int level : held) {  SNK_KEEP(level); SNK_GC_POLL(14);
-            if (py::log::wanted("log_colors", level)) {  SNK_KEEP(level);
+            if (py::log::wanted("log_colors", level)) {
                 Optional<dict<str, Any>> made_15_48_ =
                         py::log::emit("log_colors", level, "m", "key d", "log_colors.py", 15,
                         "main", "v", dict<str, Any>{{"x", py::box(Int(1))}});
-                        SNK_KEEP(made_15_48_, level); SNK_CHECK(15);
+                        SNK_KEEP(made_15_48_); SNK_CHECK(15);
                 if (made_15_48_ != none) {
                     ::snk::_snakehead_log::_deliver(*made_15_48_, "log_colors", level, "m",
-                            "log_colors.py", 15, "main");  SNK_KEEP(made_15_48_);
+                            "log_colors.py", 15, "main");
                 }
                         SNK_DROP(made_15_48_);
-            } else {  SNK_KEEP(level);
             }
         }
     }
@@ -93,7 +92,7 @@ void main()
                         SNK_KEEP(made_23_51_); SNK_CHECK_GC(23);
                 if (made_23_51_ != none) {
                     ::snk::_snakehead_log::_deliver(*made_23_51_, "log_colors", 40, "failed",
-                            "log_colors.py", 23, "main");  SNK_KEEP(made_23_51_); SNK_GC();
+                            "log_colors.py", 23, "main");  SNK_GC();
                 }
                         SNK_DROP(made_23_51_);
             }

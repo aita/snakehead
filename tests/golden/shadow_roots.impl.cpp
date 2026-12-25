@@ -57,7 +57,7 @@ SNK_SMALL void Boom::init_(str tag)
 {
     SNK_DEF("__init__", 53, void);  SNK_ROOTS(this, tag);
 
-    py::set_exception_args(this, py::box(tag));  SNK_KEEP(tag); SNK_GC();
+    py::set_exception_args(this, py::box(tag));  SNK_GC();
     this->tag = py::stored<str>(this, tag);
 }
 
@@ -274,12 +274,12 @@ Int churn(Int n)
                     (str) tmp_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(15);
             // L16: xs = [str(i)] * 20
-            str tmp_1 = py::to_str(i_big_1);  SNK_KEEP(tmp_1, i_big_1); SNK_CHECK(16);
+            str tmp_1 = py::to_str(i_big_1);  SNK_KEEP(tmp_1); SNK_CHECK(16);
             list<str> xs = list<str>{tmp_1} * 20;  SNK_DROP(tmp_1);
             t = py::own::add<1>(t, py::len(xs));  SNK_KEEP(t);
         }
@@ -304,7 +304,7 @@ Int inner(Int i)
     Int result = 0;  SNK_ROOTS(i, result, (str) value_1, (Boom*) boom_1, (Int) churn_1);
     SNK_TRY {
         // L60: raise Boom("inner" + str(i))
-        str value_1 = py::format("inner", i);  SNK_KEEP(value_1, i); SNK_CHECK_GC(60);
+        str value_1 = py::format("inner", i);  SNK_KEEP(value_1); SNK_CHECK_GC(60);
         Boom* boom_1 = py::init_rooted(py::make<Boom>(), value_1);
                 SNK_KEEP(boom_1); SNK_DROP(value_1); SNK_CHECK_GC(60);
         SNK_RAISE(boom_1, 60);
@@ -368,7 +368,7 @@ Int generators()
         shadow_roots::churn(1);  SNK_CHECK(80);
         total = py::own::add<3>(total, py::len(name) + py::list_sum(xs));  SNK_KEEP(total);
     }
-            SNK_KEEP(item79_8); SNK_DROP(pairs_1, item79_8); SNK_CHECK(79);
+            SNK_DROP(pairs_1, item79_8); SNK_CHECK(79);
     Iterator<list<str>>* g = py::make<shadow_roots::chunks>(40);
     // L83: for c in g:
     //          total += len(c)
@@ -376,7 +376,7 @@ Int generators()
     while (generator_1->next(c)) {  SNK_KEEP(c); SNK_GC_POLL(83);
         total = py::own::add<1>(total, py::len(c));  SNK_KEEP(total);
     }
-            SNK_KEEP(c); SNK_DROP(c, generator_1); SNK_CHECK(83);
+            SNK_DROP(c, generator_1); SNK_CHECK(83);
     // L85: total += sum(len(c) for c in chunks(80))
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     list<str> c_2 = py::unset<list<str>>();  SNK_KEEP(c_2);
@@ -493,7 +493,7 @@ Int calls()
             str indent_1 = ::snk::textwrap::indent("a\nb", py::format("> ", i), nullptr);
                     SNK_KEEP(indent_1); SNK_DROP(a);
             total = py::own::add<1>(total, py::len(py::format(i, indent_1)));
-                    SNK_KEEP(total, indent_1); SNK_DROP(indent_1);
+                    SNK_KEEP(total); SNK_DROP(indent_1);
         }
     }
     return total;
@@ -528,10 +528,10 @@ Int bigints()
             Int y = shadow_roots::big(py::small(i));  SNK_KEEP(y); SNK_CHECK(137);
             shadow_roots::churn(2);  SNK_CHECK(138);
             // L139: total += (x * y) % 1000003 + len(str(x)) + len(str(y))
-            str tmp_1 = py::to_str(x);  SNK_KEEP(x); SNK_CHECK(139);
+            str tmp_1 = py::to_str(x);  SNK_CHECK(139);
             std::int64_t tmp_2 = py::own::mod<1>(x * y, Int(1000003)).value() +
                     py::len(tmp_1).value();
-            str tmp_3 = py::to_str(y);  SNK_KEEP(y); SNK_CHECK(139);
+            str tmp_3 = py::to_str(y);  SNK_CHECK(139);
             total += tmp_2 + py::len(tmp_3).value();
         }
     }
@@ -569,7 +569,7 @@ Int dead(Int n, Resource* first)
             SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(148);
@@ -714,7 +714,7 @@ str local()
         for (str e : held) {  SNK_KEEP(e); SNK_GC_POLL(248);
             q = list<str>{"other"};  SNK_KEEP(q);
             shadow_roots::churn(3);  SNK_CHECK(250);
-            out_ = py::own::append(out_, out_room, e);  SNK_KEEP(out_, e, out_);
+            out_ = py::own::append(out_, out_room, e);  SNK_KEEP(out_);
         }
     }
     // L252: return out + q[0]
@@ -752,7 +752,7 @@ str closure()
         for (str e : held) {  SNK_KEEP(e); SNK_GC_POLL(263);
             swap();  SNK_CHECK(264);
             shadow_roots::churn(3);  SNK_CHECK(265);
-            out_ = py::own::append(out_, out_room, e);  SNK_KEEP(out_, e, out_);
+            out_ = py::own::append(out_, out_room, e);  SNK_KEEP(out_);
         }
     }
             SNK_DROP(swap);
@@ -788,7 +788,7 @@ str module_var()
         for (str e : held) {  SNK_KEEP(e); SNK_GC_POLL(279);
             shadow_roots::swap_global();  SNK_CHECK(280);
             shadow_roots::churn(3);  SNK_CHECK(281);
-            out_ = py::own::append(out_, out_room, e);  SNK_KEEP(out_, e, out_);
+            out_ = py::own::append(out_, out_room, e);  SNK_KEEP(out_);
         }
     }
     return py::own::share(out_, out_room);
@@ -819,7 +819,7 @@ str field(Box* b)
         for (str e : held) {  SNK_KEEP(e); SNK_GC_POLL(293);
             shadow_roots::swap_field(b);  SNK_CHECK(294);
             shadow_roots::churn(3);  SNK_CHECK(295);
-            out_ = py::own::append(out_, out_room, e);  SNK_KEEP(out_, e, out_);
+            out_ = py::own::append(out_, out_room, e);  SNK_KEEP(out_);
         }
     }
     return py::own::share(out_, out_room);
@@ -844,6 +844,7 @@ Int mapping()
     }
     dict<str, list<str>> d = comp;  SNK_KEEP(d); SNK_DROP(comp);
     Int n = 0;  SNK_KEEP(n);
+    // L303: for k, v in d.items():
     {
         auto&& held = d.items();  SNK_KEEP(held); SNK_GC();
         for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
@@ -876,7 +877,7 @@ str text()
         for (str c : held) {  SNK_KEEP(c); SNK_GC_POLL(313);
             s = "x";  SNK_KEEP(s);
             shadow_roots::churn(3);  SNK_CHECK(315);
-            out_ = py::own::append(out_, out_room, c);  SNK_KEEP(out_, c, out_);
+            out_ = py::own::append(out_, out_room, c);  SNK_KEEP(out_);
         }
     }
     return py::own::share(out_, out_room);
@@ -904,7 +905,7 @@ str numbered()
             shadow_roots::churn(3);  SNK_CHECK(325);
             // L326: out += e + str(i)
             str tmp_1 = py::to_str(i);  SNK_CHECK(326);
-            out_ = py::own::append(out_, out_room, e, tmp_1);  SNK_KEEP(out_, out_);
+            out_ = py::own::append(out_, out_room, e, tmp_1);  SNK_KEEP(out_);
         }
     }
     return py::own::share(out_, out_room);
@@ -932,7 +933,7 @@ void snk_h_top()
     // L330: print(dead(100, Resource("first")))
     Int dead_1 = shadow_roots::dead(100, py::init(resource_obj.make(), "first"));
             SNK_KEEP(dead_1); SNK_CHECK_GC(330);
-    py::print(dead_1);  SNK_KEEP(dead_1); SNK_CHECK_GC(330);
+    py::print(dead_1);  SNK_CHECK_GC(330);
     // L331: print(generators())
     Int generators_1 = shadow_roots::generators();  SNK_CHECK(331);
     py::print(generators_1);  SNK_CHECK_GC(331);
@@ -951,11 +952,11 @@ void snk_h_top()
     // L336: print(nested(Quiet(), Mgr(), True))
     str nested_1 = shadow_roots::nested(quiet_obj.make(), mgr_obj.make(), true);
             SNK_KEEP(nested_1); SNK_CHECK_GC(336);
-    py::print(nested_1);  SNK_KEEP(nested_1); SNK_DROP(nested_1); SNK_CHECK_GC(336);
+    py::print(nested_1);  SNK_DROP(nested_1); SNK_CHECK_GC(336);
     // L337: print(text_first(Quiet(), Mgr(), True))
     str text_first_1 = shadow_roots::text_first(quiet_obj_1.make(), mgr_obj_1.make(), true);
             SNK_KEEP(text_first_1); SNK_CHECK_GC(337);
-    py::print(text_first_1);  SNK_KEEP(text_first_1); SNK_DROP(text_first_1); SNK_CHECK_GC(337);
+    py::print(text_first_1);  SNK_DROP(text_first_1); SNK_CHECK_GC(337);
     // L338: print(replaced())
     str replaced_1 = shadow_roots::replaced();  SNK_CHECK(338);
     py::print(replaced_1);  SNK_CHECK_GC(338);
@@ -966,14 +967,12 @@ void snk_h_top()
     Box* box_1 = py::init_rooted(box_obj.make());  SNK_KEEP(box_1); SNK_CHECK_GC(339);
     str field_1 = shadow_roots::field(box_1);  SNK_DROP(box_1); SNK_CHECK(339);
     py::print(local_1, closure_1, module_var_1, field_1);
-            SNK_KEEP(closure_1, local_1, module_var_1); SNK_DROP(closure_1, local_1, module_var_1);
-            SNK_CHECK_GC(339);
+            SNK_DROP(closure_1, local_1, module_var_1); SNK_CHECK_GC(339);
     // L340: print(mapping(), text(), numbered())
     Int mapping_1 = shadow_roots::mapping();  SNK_KEEP(mapping_1); SNK_CHECK(340);
     str text_1 = shadow_roots::text();  SNK_KEEP(text_1); SNK_CHECK(340);
     str numbered_1 = shadow_roots::numbered();  SNK_CHECK(340);
-    py::print(mapping_1, text_1, numbered_1);
-            SNK_KEEP(mapping_1, text_1); SNK_DROP(text_1); SNK_CHECK_GC(340);
+    py::print(mapping_1, text_1, numbered_1);  SNK_DROP(text_1); SNK_CHECK_GC(340);
 }
 
 // The module's initialisation (shadow_roots.py's top): it runs once, at the first import of the

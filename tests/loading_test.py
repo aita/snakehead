@@ -1,0 +1,491 @@
+# SPDX-License-Identifier: MIT
+"""Modules loaded while a program runs (docs/design/loading.md, 3): importlib.import_module on the register VM.
+
+    python tests/loading_test.py [--snakehead EXE] [--shvm EXE] [--sanitize address] [--gc checked] [--fuzz N] [--seed S]
+        [--corpus K]
+
+- tests/loading/app.py imports the modules of tests/loading/plugins, under CPython from their .py files and on the VM from
+  the images `snakehead vm --module` makes: the output is the same.
+- What is refused, and with what message: a module's image for another VM, of another module, cut or changed; a module of
+  the program's that it does not export; what `vm --module` does not compile; a program compiled to C++.
+- The programs of tests/cases (every Kth: --corpus) as modules: what compiles, the VM's check accepts, or it names what
+  a loaded module may not use.
+- Whole images that lie (LIED): one function given code written here, honest and with one thing wrong. The honest one runs, the
+  other is refused by name.
+- --fuzz: N damaged images (default 3000), each loaded and its functions called in a process of its own. It is refused
+  with an ImportError or it runs: it never ends the VM.
+
+shvm is built first (runtime/vm/build.py --loading, into build/vm-loading) unless --shvm names one; with --sanitize address
+under Clang's AddressSanitizer, with an arena of 1 MiB so that the collector runs often.
+"""
+from __future__ import annotations
+
+import argparse
+import collections
+import os
+import random
+import re
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import image_listing
+from oracle import require_oracle
+
+ROOT = Path(__file__).resolve().parent.parent
+HERE = ROOT / "tests" / "loading"
+PLUGINS = ("hello.py", "maths.py", "pack", "fails.py", "needs.py", "shapes.py", "one.py", "two.py")
+
+# (a module that does not compile, what the error says)
+NOT_COMPILED = {
+    "star": ("from api import *\n", "import *: what api defines is known when it is imported"),
+    "standard": ("import json\n", "import of json: a module that is loaded while the program runs has only these of the standard library: typing, "),
+    "standard_from": ("from os.path import join\n", "import of os.path: a module that is loaded"),
+    "files": ("def f(p):\n    with open(p) as g:\n        return g.read()\n", "import of io: a module that is loaded"),
+    "named_twice": ("import api\n\n\ndef f():\n    e = 1\n    try:\n        api.fail(1)\n    except api.ApiError as e:\n        print(e)\n    return e\n",
+                    "e is the exception of this except clause, and a variable of the same function too"),
+    "base": ("import api\n\n\nclass C(api.Base):\n    pass\n", "class C: its base is of a module that is imported while the program runs"),
+}
+# The programs of tests/cases whose code the check does not follow as modules, though nothing is wrong with it
+NOT_FOLLOWED = {"std_itertools_inline"}
+# A module whose function victim(x) is given other code: whole images that lie
+LIES = """import math
+
+WORD = "abc"
+
+
+class Thing:
+    def __init__(self, n):
+        self.n = n
+        self.word = "w"
+
+    def show(self):
+        return self.n
+
+
+def numbers():
+    yield 1
+    yield 2
+
+
+def second(a, b):
+    return b
+
+
+def victim(x):
+    global WORD
+    t = Thing(x)
+    for i in numbers():
+        WORD = second(t.show(), math.sqrt(2.5))
+    try:
+        xs = [1, "a"]
+        d = {"a": 1}
+        print(xs, d, x.name)
+    except ValueError as e:
+        print(e)
+    return len(WORD)
+"""
+# Code of victim(x: Any) -> Any in tests/image_listing.py's notation, x in register 0: honest code that runs, and the same
+# with a lie, `{honest;lie}` (or several lies, each an image), and what the refusal says of it. `try:`, `out:` and `caught:` are
+# the range of a handler of any exception (register 9) and its target.
+JOIN = "LOADB 1 1\nJF 1 >other\nLOADK 2 K=abc\nJMP 0 >meet\nother:\n"
+LIED: list[tuple[str, str, list[str]]] = [
+    ("a number used as a reference", "LOADK 1 K=abc\n{;LOADI 1 4096}\nSTRLEN 2 1\nBOX 3 2 | T=int\nRET 3", ["holds an int, not a str"]),
+    ("a number returned as an Any", "LOADI 1 4096\nBOX 2 1 | T=int\nRET {2;1}", ["a result of another type"]),
+    ("a float used as a list", "LOADK 1 K=abc\nBOX 2 1 | T=Any\nLOADI 3 5\nI2F 4 3\n{;LLEN 5 4}\nBOX 2 3 | T=int\nRET 2", ["the length of what is no list"]),
+    ("a box of another type", "LOADI 1 4096\nBOX 2 1 | {T=int;T=list;T=exc;T=gen;T=bool}\nRET 2", ["holds an int, not a value of type list[Any]", "holds an int, not a value of type BaseException", "holds an int, not a value of type generator", "holds an int, not a value of type bool"]),
+    ("two paths that meet", JOIN + "{LOADK 2 K=w;LOADI 2 77;NOP 0}\nmeet:\nSTRLEN 3 2\nBOX 4 3 | T=int\nRET 4", ["(STRLEN): register 2 holds nothing known, not a str", "(STRLEN): register 2 holds an object or None of type str, not a str"]),
+    ("two bools and an int", "LOADB 1 1\nLOADB 2 0\n{;LOADI 2 77}\nBOR 3 1 2\nBOX 4 3 | T=bool\nRET 4", ["holds an int, not a value of type bool"]),
+    ("an exception's edge", "LOADK 2 K=abc\ntry:\nDYN 3 0 1 | {len}\n{;LOADI 2 77}\nDYN 3 0 1 | {len}\nout:\nRET 0\ncaught:\nSTRLEN 3 2\nBOX 4 3 | T=int\nRET 4", ["(STRLEN): register 2 holds nothing known, not a str"]),
+    ("a loop's jump back", "LOADK 1 K=abc\nLOADI 4 0\nLOADI 5 3\nLOADI 6 1\nagain:\nSTRLEN 2 1\nLOADK 1 K=w\n{;LOADI 1 77}\nFORLT 4 5 6 | >again\nBOX 3 2 | T=int\nRET 3", ["(STRLEN): register 1 holds"]),
+    ("a field's offset", "NEW 7 C=lies.Thing\nMOV 8 7\nMOV 9 0\nCALL 8 2 | F=lies.Thing.__init__\nGETF 1 7 {0;2;3;200}\nNOTNONE 1 3 | 0\nRET 1", ["a field out of range"] * 3),
+    ("a field set to another type", "NEW 7 C=lies.Thing\nLOADI 1 4096\nBOX 2 1 | T=int\nSETF 7 0 {2;1}\nRET 0", ["holds an int, not a value of type Any"]),
+    ("a field of what is no object", "NEW 7 C=lies.Thing\nMOV 8 7\nMOV 9 0\nCALL 8 2 | F=lies.Thing.__init__\nGETF 1 {7;0} 0\nRET 0", ["holds an Any, not an object of a class of the module's"]),
+    ("a field used as another type", "NEW 7 C=lies.Thing\nMOV 8 7\nMOV 9 0\nCALL 8 2 | F=lies.Thing.__init__\nGETF 1 7 1\n{;STRLEN 2 1}\nRET 0", ["holds an Any, not a str"]),
+    ("the constants' end", "LOADK 1 {K=abc;K=+;K=+9000}\nRET 0", ["a constant out of range", "a constant out of range"]),
+    ("the variables' end", "GETG 1 {G=lies.WORD;G=+;G=+9000}\nSETG 0 G=lies.WORD\nRET 0", ["a variable out of range", "a variable out of range"]),
+    ("the variables' end, set", "SETG 0 {G=lies.WORD;G=+;G=lies.$done}\nRET 0", ["a variable out of range", "holds an Any, not a value of type bool"]),
+    ("the functions' end", "MOV 8 0\nMOV 9 0\nCALL 8 2 | {F=lies.second;F=+;F=+90000}\nRET 8", ["a function out of range", "a function out of range"]),
+    ("the natives' end", "LOADK 8 K=abc\nLOADI 1 2\nI2F 8 1\nCALLN 8 1 | {N=math.sqrt;N=+;N=+90000}\nRET 0", ["a native out of range", "a native out of range"]),
+    ("the classes' end", "NEW 7 {C=lies.Thing;C=+;C=+9000}\nRET 0", ["a class out of range", "a class out of range"]),
+    ("the types' end", "LOADI 1 1\nBOX 2 1 | {T=int;T=+;T=+90000}\nRET 2", ["a type out of range", "a type out of range"]),
+    ("the methods' end", "NEW 7 C=lies.Thing\nMOV 8 7\nMOV 9 0\nCALL 8 2 | F=lies.Thing.__init__\nMOV 8 7\nCALLV 8 1 | {1;2;-1}\nRET 0", ["a method out of range", "a method out of range"]),
+    ("the registers' end", "MOV {8;16;255} 0\nRET 0", ["a register out of range"] * 2),
+    ("the code's end", "LOADB 1 1\nJF 1 {0;2;-3;9000}\nRET 0", ["a jump out of the function"] * 3),
+    ("a jump into an instruction", "LOADB 1 1\nJF 1 {2;1}\nBOX 2 0 | T=Any\nRET 0", ["a jump to no instruction"]),
+    ("no return", "MOV 1 0\n{RET 0;MOV 2 0}", ["its code runs past its end"]),
+    ("too few arguments", "MOV 8 0\nMOV 9 0\nCALL 8 {2;1;0;3} | F=lies.second\nRET 8", ["another number of arguments"] * 3),
+    ("arguments past the registers", "MOV 14 0\nMOV 15 0\nCALL {14;15} 2 | F=lies.second\nRET 0", ["arguments out of range"]),
+    ("arguments of another type", "MOV 8 0\nMOV 9 0\n{;LOADI 9 4096}\nCALL 8 2 | F=lies.second\nRET 8", ["holds an int, not a value of type Any"]),
+    ("a native's signature", "LOADI 1 2\nI2F 8 1\n{;LOADK 8 K=abc;MOV 8 1;MOV 8 0}\nCALLN 8 1 | N=math.sqrt\nRET 0", ["not what the native takes (f)"] * 3),
+    ("a native's arguments", "LOADI 1 2\nI2F 8 1\nI2F 9 1\nCALLN 8 {1;0;2} | N=math.sqrt\nRET 0", ["a native with too few arguments", "a native with too many arguments"]),
+    ("a native's result", "LOADI 1 2\nI2F 8 1\nCALLN 8 1 | N=math.sqrt\nBOX 2 8 | {T=float;T=Any}\nRET 2", ["holds a float"]),
+    ("a generator that is none", "CALL 8 0 | F=lies.numbers\nLOADNIL 7 0\nRESUME 9 {8;0;7} 7 | 1\nRET 0", ["what is no generator"] * 2),
+    ("a generator's own object", "NEW 7 C=lies.Thing\nCALL 8 0 | F=lies.numbers\nLOADNIL 6 0\nRESUME 9 {8;7} 6 | 1\nRET 0", ["what is no generator"]),
+    ("a generator's value", "CALL 8 0 | F=lies.numbers\nLOADNIL 7 0\nRESUME 9 8 7 | 1\nJT 10 >end\n{;STRLEN 1 9}\nend:\nRET 0", ["not a str"]),
+    ("a generator out of an Any", "DYNTO 8 0 | T=gen\nLOADNIL 7 0\nRESUME 9 8 7 | 1\n{;STRLEN 1 9}\nRET 0", ["holds a loop's value, not a str"]),
+    ("a generator's frame", "{MOV 1 0;GEN 0;YIELD 0}\nRET 0", ["a generator that says not what it yields", "a yield outside a generator"]),
+    ("a generator's frame, later", "MOV 1 0\n{;GEN 0}\nRET 0", ["a generator that begins elsewhere"]),
+    ("a resumption's end", "CALL 8 0 | F=lies.numbers\nLOADNIL 7 0\nRESUME {14;15} 8 7 | 1\nRET 0", ["a resumption's result out of range"]),
+    ("an operation's window", "MOV 14 0\nMOV 15 0\nDYN 1 {14;15} 2 | 0\nRET 0", ["operands out of range"]),
+    ("a list's items", "LOADI 1 4096\nBOX 2 1 | T=int\nNEWLIST 3 {2;1} 1 | 0\nNOP 3 T=list\nBOX 4 3 1 | T=list\nRET 4", ["holds an int, not a value of type Any"]),
+    ("a list's kind", "NEWLIST 3 0 1 | {0;1;4;900}\nNOP 3 T=list\nBOX 4 3 1 | T=list\nRET 4", ["a list of another kind than its type's"] * 3),
+]
+# (a module that is refused when it is loaded, what the ImportError says)
+NOT_LOADED = {
+    "aside": ("import other\n", "ImportError the program has the module 'other' but does not export it: name it in snakehead.build's register="),
+    "nameless": ("from api import nothing\n", "ImportError cannot import name 'nothing' from 'api' (unknown location)"),
+}
+# a program that loads a module and calls its functions with a few values
+CALLER = '''import importlib
+import sys
+from typing import Any
+
+import api
+import other
+
+
+class App:
+    def add(self, name: str, f: Any) -> int:
+        try:
+            print(name, f(3))
+        except Exception as e:
+            print(type(e).__name__)
+        return 1
+
+
+def use(x: Any) -> None:
+    str(x)
+    repr(x)
+    if hasattr(x, "greet"):
+        x.greet()
+    if hasattr(x, "__iter__"):
+        for i, _ in enumerate(x):
+            if i > 20:
+                break
+
+
+def main() -> None:
+    api.note(other.WHAT)
+    sys.path.append(sys.argv[1])
+    sys.setrecursionlimit(200)
+    try:
+        m = importlib.import_module(sys.argv[2])
+    except BaseException as e:   # (a module's own sys.exit() too)
+        print(type(e).__name__, e)
+        return
+    arguments: list[Any] = [(), (App(),), (3,), ("a b",), (2, [1, "x"])]
+    for name in sys.argv[3].split(","):
+        f = getattr(m, name, None)
+        for xs in arguments:
+            if callable(f):
+                try:
+                    use(f(*xs))
+                except BaseException as e:
+                    str(e)
+    print("called")
+
+
+main()
+'''
+
+
+class Suite:
+    def __init__(self, snakehead: Path, shvm: Path, out: Path) -> None:
+        self.snakehead, self.shvm, self.out = snakehead, shvm, out
+        # (AddressSanitizer's own limit on the memory a process holds: an address space's would not leave it room)
+        self.env = {**os.environ, "SNAKEHEAD_SHVM": str(shvm), "ASAN_OPTIONS": "hard_rss_limit_mb=1500"}
+        self.failures = 0
+
+    def fail(self, what: str, detail: str = "") -> None:
+        self.failures += 1
+        print(f"FAIL {what}" + (f"\n{detail}" if detail else ""))
+
+    def module(self, source: Path, image: Path) -> subprocess.CompletedProcess[str]:
+        return subprocess.run([str(self.snakehead), "vm", "--module", str(source), "-o", str(image)], capture_output=True, text=True, encoding="utf-8", timeout=120)
+
+    def verify(self, name: str, image: Path) -> str:
+        r = subprocess.run([str(self.shvm), "--verify", name, str(image)], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+        return "" if r.returncode == 0 else (r.stdout + r.stderr).strip() or f"exit status {r.returncode}"
+
+    # -- the same as CPython ----------------------------------------------------------------
+
+    def compare(self) -> None:
+        images = self.out / "images"
+        images.mkdir()
+        for p in PLUGINS:
+            r = self.module(HERE / "plugins" / p, images / (Path(p).stem + ".shbc"))
+            if r.returncode != 0:
+                self.fail(f"plugins/{p}", r.stderr)
+        want = subprocess.run([sys.executable, "-B", "app.py", "plugins"], cwd=HERE, capture_output=True, text=True, encoding="utf-8", timeout=60)
+        got = subprocess.run([str(self.snakehead), "vm", "app.py", "-o", str(self.out / "app.shbc"), "--run", "--", str(images)], cwd=HERE, env=self.env,
+                             capture_output=True, text=True, encoding="utf-8", timeout=600)
+        if (want.returncode, want.stdout) != (got.returncode, got.stdout) or want.returncode != 0:
+            self.fail("app.py", f"CPython ({want.returncode}):\n{want.stdout}{want.stderr}\nthe VM ({got.returncode}):\n{got.stdout}{got.stderr}")
+        # what CPython has no word for: a source without its image, and what the file's name is
+        shutil.copy(HERE / "plugins" / "maths.py", images / "only_source.py")
+        for name, says in [("only_source", f"ModuleNotFoundError No module named 'only_source' ({images}/only_source.py is there, but a program loads bytecode: "
+                            f"make it with `snakehead vm --module {images}/only_source.py`)")]:
+            self.expect(name, self.call(images, name, "register"), says)
+
+    def expect(self, what: str, got: str, says: str) -> None:
+        if says.replace("\\", "/") not in got.replace("\\", "/"):
+            self.fail(what, f"  wanted: {says}\n  got:    {got.strip()}")
+
+    # -- what is refused ----------------------------------------------------------------------
+
+    def caller(self) -> None:
+        d = self.out / "caller"
+        d.mkdir()
+        shutil.copy(HERE / "api.py", d)
+        shutil.copy(HERE / "snakehead.build", d)
+        (d / "other.py").write_text('WHAT = "x"\n', encoding="utf-8")
+        (d / "caller.py").write_text(CALLER, encoding="utf-8")
+        r = subprocess.run([str(self.snakehead), "vm", "caller.py", "-o", str(self.out / "caller.shbc")], cwd=d, capture_output=True, text=True, timeout=120)
+        if r.returncode != 0:
+            sys.exit(f"the program that loads does not compile:\n{r.stderr}")
+        r = subprocess.run([str(self.snakehead), "cpp", "caller.py", "-o", str(d / "cpp")], cwd=d, capture_output=True, text=True, timeout=120)
+        self.expect("a program compiled to C++", r.stderr, "caller.py:1:1: error: importlib.import_module and sys.path load bytecode, which is not supported yet in a program compiled to C++")
+
+    def run(self, directory: Path, name: str, functions: str, timeout: float = 60, limit: int = 0) -> subprocess.CompletedProcess[bytes]:
+        def bounded() -> None:
+            import resource
+            resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
+        return subprocess.run([str(self.shvm), str(self.out / "caller.shbc"), str(directory), name, functions], capture_output=True, stdin=subprocess.DEVNULL, env=self.env,
+                              timeout=timeout, preexec_fn=bounded if limit and os.name != "nt" else None)
+
+    def call(self, directory: Path, name: str, functions: str) -> str:
+        r = self.run(directory, name, functions)
+        return (r.stdout + r.stderr).decode("utf-8", "replace")
+
+    def refusals(self) -> None:
+        d = self.out / "refused"
+        d.mkdir()
+        for name, (source, says) in NOT_COMPILED.items():
+            (d / f"{name}.py").write_text(source, encoding="utf-8")
+            r = self.module(d / f"{name}.py", d / f"{name}.shbc")
+            if r.returncode == 0:
+                self.fail(name, "it compiles")
+            self.expect(name, r.stderr, says)
+        for name, (source, says) in NOT_LOADED.items():
+            (d / f"{name}.py").write_text(source, encoding="utf-8")
+            r = self.module(d / f"{name}.py", d / f"{name}.shbc")
+            if r.returncode != 0:
+                self.fail(name, r.stderr)
+            self.expect(name, self.call(d, name, "f"), says)
+        good = (self.out / "images" / "hello.shbc").read_bytes()
+        image = image_listing.read_image(good)
+        end = image.parts[-1][2]
+        first = next(f for f in image.funcs if f.name == "hello.cube")
+        code = bytearray(good)
+        struct.pack_into("<I", code, first.code_at, image_listing.OPS.index("ADDF") | 0 << 8)
+        damaged = {
+            "version": (good[:4] + b"\x07\0" + good[6:], "it is an image of version 7, where this program runs version "),
+            "instructions": (good[:end] + b"\0\0\0\0" + good[end + 4:], "it is made for another set of instructions"),
+            "program": ((self.out / "caller.shbc").read_bytes(), "it is a program, not a module"),
+            "text": (b"print('hello')\n", "it is no image (it has no SHBC header)"),
+            "short": (good[: len(good) // 2], "the image is truncated"),
+            "types": (bytes(code), "hello.cube, instruction 0 (ADDF): register 0 holds an Any, not a float"),
+        }
+        for what, (data, says) in damaged.items():
+            place = self.out / "refused" / what
+            place.mkdir()
+            (place / "hello.shbc").write_bytes(data)
+            self.expect(what, self.call(place, "hello", "cube"), f"ImportError cannot load {place}/hello.shbc: ")
+            self.expect(what, self.call(place, "hello", "cube"), says)
+        (d / "renamed.shbc").write_bytes(good)
+        self.expect("renamed", self.call(d, "renamed", "cube"), "renamed.shbc: it defines hello.")
+
+    # -- the corpus ------------------------------------------------------------------------------
+
+    def corpus(self, every: int) -> list[Path]:
+        d = self.out / "corpus"
+        d.mkdir()
+        files = sorted((ROOT / "tests" / "cases").glob("*.py"))[::every]
+
+        def one(f: Path) -> tuple[Path | None, str]:
+            image = d / f"{f.stem}.shbc"
+            if self.module(f, image).returncode != 0:
+                return None, "does not compile"
+            return image, self.verify(f.stem, image)
+        counts: collections.Counter[str] = collections.Counter()
+        accepted = []
+        with ThreadPoolExecutor(max(1, (os.cpu_count() or 2) - 1)) as ex:
+            for f, (image, why) in zip(files, ex.map(one, files)):
+                if image is None:
+                    counts["not compiled"] += 1
+                elif not why:
+                    counts["accepted"] += 1
+                    accepted.append(image)
+                elif f.stem in NOT_FOLLOWED or re.search(r"which a loaded module may not|that a loaded module may not", why):
+                    counts["refused by name"] += 1
+                else:
+                    self.fail(f"tests/cases/{f.name} as a module", why)
+        print("the corpus as modules:", ", ".join(f"{n} {k}" for k, n in counts.items()))
+        return accepted
+
+    # -- lies -------------------------------------------------------------------------------------
+
+    def lies(self) -> None:
+        """Whole images whose code is wrong: each is refused, and the same code without the lie is loaded and runs."""
+        d = self.out / "lies"
+        d.mkdir()
+        (d / "lies.py").write_text(LIES, encoding="utf-8")
+        r = self.module(d / "lies.py", d / "lies.shbc")
+        if r.returncode != 0:
+            return self.fail("lies", r.stderr)
+        data = (d / "lies.shbc").read_bytes()
+        image = image_listing.read_image(data)
+        length = str(image_listing.dyn_names().index("Len"))
+        jobs = []
+        for what, code, says in LIED:
+            code = code.replace("{len}", length)
+            count = max(len(m.split(";")) for m in re.findall(r"\{(.*?)\}", code))
+            assert count == len(says) + 1, what
+            for i in range(count):
+                text = re.sub(r"\{(.*?)\}", lambda m, i=i: m[1].split(";")[i], code)
+                handlers = [("try", "out", "caught", -1, 9)] if "try:" in code else []
+                jobs.append((what if i == 0 else f"{what}, {i}", image_listing.with_code(data, image, "lies.victim", text, handlers, []), says[i - 1] if i else None))
+
+        def one(job: tuple[int, tuple[str, bytes, str | None]]) -> str:
+            i, (_, changed, _) = job
+            place = d / str(i)
+            place.mkdir()
+            (place / "lies.shbc").write_bytes(changed)
+            r = self.run(place, "lies", "victim")
+            return (f"exit status {r.returncode}: " if r.returncode != 0 else "") + (r.stdout + r.stderr).decode("utf-8", "replace")
+        with ThreadPoolExecutor(os.cpu_count() or 2) as ex:
+            results = list(ex.map(one, enumerate(jobs)))
+        for (what, _, says), got in zip(jobs, results, strict=True):
+            if says is None:
+                if got.strip().splitlines()[-1:] != ["called"]:
+                    self.fail(f"lies: {what}: the honest code", got)
+            elif not got.startswith(f"ImportError cannot load {d}") or not says or says not in got:
+                self.fail(f"lies: {what}", f"{got}\nnot: {says}")
+        print("images that lie:", sum(1 for _, _, says in jobs if says is not None), "and", len(LIED), "without the lie")
+
+    # -- damage ------------------------------------------------------------------------------------
+
+    def fuzz(self, images: list[Path], count: int, seed: int, sanitized: bool) -> None:
+        rnd = random.Random(seed)
+        read = []
+        for p in images:
+            data = p.read_bytes()
+            image = image_listing.read_image(data)
+            names = {f.name[len(p.stem) + 1:].split(".")[0].split("@")[0] for f in image.funcs if f.name.startswith(p.stem + ".") and "$" not in f.name}
+            read.append((p.stem, data, image, ",".join(sorted(names)) or "-"))
+        d = self.out / "fuzz"
+        d.mkdir()
+
+        def one(job: tuple[int, str, bytes, str]) -> str:
+            i, name, data, functions = job
+            place = d / str(i)
+            place.mkdir()
+            (place / f"{name}.shbc").write_bytes(data)
+            try:
+                r = self.run(place, name, functions, timeout=60 if sanitized else 10, limit=0 if sanitized else 1500 << 20)
+            except subprocess.TimeoutExpired:   # (a loop that the damage made: the program's own)
+                shutil.rmtree(place)
+                return "ran on"
+            out = r.stdout + r.stderr
+            exhausted = b"memory exhaustion" in out or b"hard rss limit exhausted" in out
+            # (a str as long as a damaged number says: the program's own, where the check itself accepts the image)
+            if exhausted or b"std::bad_alloc" in out and self.verify(name, place / f"{name}.shbc") == "":
+                shutil.rmtree(place)
+                return "ran out of memory"
+            if r.returncode in (0, 1) and b"Sanitizer" not in out and b"Fatal error" not in out:
+                shutil.rmtree(place)
+                return "refused" if b"ImportError cannot load" in out else "ran"
+            kept = ROOT / "build" / "loading-fuzz" / f"{seed}-{i}"
+            shutil.rmtree(kept, ignore_errors=True)
+            shutil.copytree(place, kept)
+            return f"exit status {r.returncode} for {kept.relative_to(ROOT)}/{name}.shbc {functions}\n" + out.decode("utf-8", "replace")[-1500:]
+        jobs = []
+        for i in range(count):
+            name, data, image, functions = rnd.choice(read)
+            jobs.append((i, name, damage(rnd, data, image), functions))
+        counts: collections.Counter[str] = collections.Counter()
+        with ThreadPoolExecutor(os.cpu_count() or 2) as ex:
+            for result in ex.map(one, jobs):
+                if result.startswith("exit status"):
+                    self.fail("a damaged image", result)
+                    counts["ended the VM"] += 1
+                else:
+                    counts[result] += 1
+        print(f"damaged images (seed {seed}):", ", ".join(f"{n} {k}" for k, n in counts.items()))
+
+
+def damage(rnd: random.Random, data: bytes, image: image_listing.Image) -> bytes:
+    """The image with one to three changes: most in its code (an operand, an opcode, a whole word, another
+    instruction's), others in a word of its tables, a bit anywhere, or its end cut off."""
+    out = bytearray(data)
+    for _ in range(rnd.choice([1, 1, 1, 2, 3])):
+        kind = rnd.random()
+        if kind < 0.72:
+            f = rnd.choice([f for f in image.funcs if f.code])
+            at = f.code_at + 4 * rnd.randrange(len(f.code))
+            how = rnd.random()
+            if how < 0.35:
+                out[at + rnd.randrange(1, 4)] = rnd.choice([0, 1, 2, 3, 4, 5, rnd.randrange(16), rnd.randrange(256)])
+            elif how < 0.6:
+                out[at] = rnd.randrange(len(image_listing.OPS))
+            elif how < 0.8:
+                struct.pack_into("<I", out, at, rnd.choice([0, 1, 2, 3, rnd.randrange(40), rnd.randrange(1 << 32)]))
+            else:
+                other = f.code_at + 4 * rnd.randrange(len(f.code))
+                out[at:at + 4] = out[other:other + 4]
+        elif kind < 0.9:
+            at = rnd.randrange(8, len(out) - 4)
+            v = struct.unpack_from("<I", out, at)[0]
+            struct.pack_into("<I", out, at, rnd.choice([v + 1, v - 1, 0, 1, 2, 5, 0xFFFFFFFF, 0x7FFFFFFF, rnd.randrange(64)]) & 0xFFFFFFFF)
+        elif kind < 0.98:
+            out[rnd.randrange(len(out))] ^= 1 << rnd.randrange(8)
+        else:
+            return bytes(out[: rnd.randrange(len(out))])
+    return bytes(out)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
+    ap.add_argument("--shvm", type=Path)
+    ap.add_argument("--sanitize", choices=["address"])
+    ap.add_argument("--fuzz", type=int, default=3000)
+    ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--corpus", type=int, default=6)
+    ap.add_argument("--gc", choices=["mini", "checked"], default="mini", help="checked: the desktop's collector, at work at every safe point, each mark "
+                    "checked by a second one (runtime/vm/build.py --gc-stress)")
+    a = ap.parse_args()
+    if a.sanitize and a.gc != "mini":
+        ap.error("--sanitize is with the mini collector")
+    require_oracle("loading_test")
+    shvm = a.shvm
+    if shvm is None:
+        out = ROOT / "build" / ("vm-loading-asan" if a.sanitize else "vm-loading-checked" if a.gc == "checked" else "vm-loading")
+        options = ["--sanitize", a.sanitize, "--arena", str(1 << 20)] if a.sanitize else ["--gc", "desktop", "--gc-stress"] if a.gc == "checked" else []
+        r = subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py"), "-o", str(out), "--loading", *options], stdout=subprocess.PIPE, text=True)
+        if r.returncode != 0:
+            return 1
+        shvm = Path(r.stdout.strip().splitlines()[-1])
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        s = Suite(a.snakehead.resolve(), shvm.resolve(), Path(tmp).resolve())
+        s.caller()
+        s.compare()
+        s.refusals()
+        s.lies()
+        accepted = s.corpus(a.corpus)
+        if a.fuzz:
+            # (not those that end the program themselves, or take long)
+            calm = [p for p in accepted if not re.match(r"int_|system_exit|keyboard_|time_|heap_|threads", p.stem)]
+            own = [s.out / "images" / f"{n}.shbc" for n in ("hello", "maths", "pack", "shapes")]
+            s.fuzz(own * 8 + calm, a.fuzz, a.seed, a.sanitize is not None)
+    print("ok" if s.failures == 0 else f"{s.failures} failed")
+    return 1 if s.failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

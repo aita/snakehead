@@ -88,8 +88,7 @@ void snk_h_top()
                 py::int_constant<std::int64_t{9223372036854775807}>());
                 SNK_KEEP(snk_u_2); SNK_GC();
         bytes read_2 = io_large::f->read(Optional<Int>{py::some, -1});  SNK_CHECK(13);
-        py::print(snk_u, snk_u_1, snk_u_2, read_2);
-                SNK_KEEP(snk_u, snk_u_1, snk_u_2); SNK_DROP(snk_u_1, snk_u_2); SNK_GC();
+        py::print(snk_u, snk_u_1, snk_u_2, read_2);  SNK_DROP(snk_u_1, snk_u_2); SNK_GC();
     } SNK_END_WITH  SNK_PASS();
     // L14: with open(path, "rb") as f:
     //          d = f.read()
@@ -134,7 +133,7 @@ void snk_h_top()
         Int snk_u_3 = py::len(read_4);  SNK_KEEP(snk_u_3);
         str read_5 = io_large::t->read(Optional<Int>{py::some, -1});
                 SNK_KEEP(read_5); SNK_CHECK(18);
-        py::print(snk_u_3, read_5 == "");  SNK_KEEP(snk_u_3); SNK_DROP(read_5); SNK_GC();
+        py::print(snk_u_3, read_5 == "");  SNK_DROP(read_5); SNK_GC();
     } SNK_END_WITH  SNK_PASS();
     // L19: print(bytes(3), bytes(0), len(bytes(300000)), any(bytes(300000)))
     bytes tmp_5 = bytes::of_count(3);  SNK_KEEP(tmp_5); SNK_CHECK_GC(19);
@@ -142,7 +141,6 @@ void snk_h_top()
     bytes tmp_7 = bytes::of_count(300000);  SNK_KEEP(tmp_7); SNK_CHECK_GC(19);
     Int snk_u_4 = py::len(tmp_7);  SNK_KEEP(snk_u_4); SNK_DROP(tmp_7);
     bool comp = false;
-    // L19: any(bytes(300000)))
     bytes tmp_8 = bytes::of_count(300000);  SNK_KEEP(tmp_8); SNK_CHECK_GC(19);
     for (Int elt : tmp_8) {  SNK_KEEP(elt); SNK_GC_POLL(19);
         if (elt != 0) {
@@ -151,8 +149,7 @@ void snk_h_top()
         }
     }
             SNK_DROP(tmp_8);
-    py::print(tmp_5, tmp_6, snk_u_4, comp);
-            SNK_KEEP(snk_u_4, tmp_5, tmp_6); SNK_DROP(tmp_5, tmp_6); SNK_GC();
+    py::print(tmp_5, tmp_6, snk_u_4, comp);  SNK_DROP(tmp_5, tmp_6); SNK_GC();
     ::snk::os::remove(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             io_large::path});  SNK_CHECK(20);
 }

@@ -65,9 +65,9 @@ str join(std::variant<::snk::snakehead_files::PathLike*, str> a,
             path_room = 0;
             path = b;  SNK_KEEP(path);
         } else if (path.endswith("/")) {
-            path = py::own::append(path, path_room, b);  SNK_KEEP(path, b, path);
+            path = py::own::append(path, path_room, b);  SNK_KEEP(path);
         } else {
-            path = py::own::append(path, path_room, "/", b);  SNK_KEEP(path, b, path);
+            path = py::own::append(path, path_room, "/", b);  SNK_KEEP(path);
         }
                 SNK_DROP(b);
     }
@@ -84,7 +84,7 @@ std::pair<str, str> split(std::variant<::snk::snakehead_files::PathLike*, str> p
     str name = ::snk::snakehead_files::fspath(p);
             SNK_ROOTS_IN(py::ctx(), name, (Int) i, (str) head, (str) value_1);
     Int i = name.rfind("/") + 1;  SNK_KEEP(i);
-    str head = name.slice(0, i);  SNK_KEEP(head, i);
+    str head = name.slice(0, i);  SNK_KEEP(head);
     // L67: if head and head != "/" * len(head):
     //          head = head.rstrip("/")
     if (py::len(head) != 0) {
@@ -207,7 +207,7 @@ str normpath(std::variant<::snk::snakehead_files::PathLike*, str> path)
         }
     }
             SNK_DROP(tmp_1);
-    str whole = root + str("/").join(kept);  SNK_KEEP(kept);
+    str whole = root + str("/").join(kept);
     return py::len(whole) != 0 ? whole : ".";
 }
 
@@ -240,7 +240,6 @@ str commonpath(Iterator<str>* paths)
     // L297: names = list(paths)
     list<str> comp;
     str elt;
-    // L297: paths)
     Iterator<str>* generator_1 = paths;
             SNK_ROOTS_IN(py::ctx(), paths, comp, elt, generator_1, (list<str>) names, (str) path,
                     (str) path_item_1, (list<str>) comp_2, (list<str>) common,
@@ -284,7 +283,6 @@ str commonpath(Iterator<str>* paths)
             // L306: common = common[: _common(common, [c for c in path.split("/") if c and c !=
             //         "."])]
             list<str> comp_3;  SNK_KEEP(comp_3);
-            // L306: [c for c in path.split("/") if c and c != "."])]
             list<str> tmp_2 = path.split("/");  SNK_CHECK(306);
             for (str c_2 : tmp_2) {
                 if (py::len(c_2) != 0 && c_2 != ".") {
@@ -308,7 +306,6 @@ str commonprefix(Iterator<str>* m)
     // L406: names = list(m)
     list<str> comp;
     str elt;
-    // L406: m)
     Iterator<str>* generator_1 = m;
             SNK_ROOTS_IN(py::ctx(), comp, elt, generator_1, (list<str>) names, (str) s1, (str) s2,
                     (py::shadow::ErasedWide) held, (str) counted411_16,
@@ -316,13 +313,13 @@ str commonprefix(Iterator<str>* m)
     while (generator_1->next(elt)) {  SNK_KEEP(elt);
         comp.append(elt);
     }
-            SNK_KEEP(elt); SNK_DROP(generator_1, elt); SNK_CHECK(406);
+            SNK_DROP(generator_1, elt); SNK_CHECK(406);
     list<str> names = comp;  SNK_KEEP(names); SNK_DROP(comp);
     if (py::len(names) == 0) {
         return "";
     }
-    str s1 = py::list_min(names);  SNK_KEEP(s1, names); SNK_CHECK(409);
-    str s2 = py::list_max(names);  SNK_KEEP(s2, names); SNK_DROP(names); SNK_CHECK(410);
+    str s1 = py::list_min(names);  SNK_KEEP(s1); SNK_CHECK(409);
+    str s2 = py::list_max(names);  SNK_KEEP(s2); SNK_DROP(names); SNK_CHECK(410);
     std::int64_t count411_16 = 0;
     {
         auto&& held = s1.chars();  SNK_KEEP(held);

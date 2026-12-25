@@ -278,7 +278,7 @@ bool lambda_closure_1::operator()(Version* left, Version* right)
 {
     SNK_DEF("<lambda>", 148, bool);
 
-    // L148: isect.bisect_left(vs, Version(3)), bisect.bisect(vs, Version(3)))
+    // L148: bisect.bisect_left(vs, Version(3))
     bool value_1;
     if (py::reflected_first(left, right)) {
         bool _gt_1 = right->snk_u_ZuZugt_Zu(left);  SNK_CHECK(148);
@@ -294,7 +294,7 @@ bool lambda_closure_2::operator()(Version* left, Version* right)
 {
     SNK_DEF("<lambda>", 148, bool);
 
-    // L148: isect.bisect(vs, Version(3)))
+    // L148: bisect.bisect(vs, Version(3))
     bool value_1;
     if (py::reflected_first(left, right)) {
         bool _gt_1 = right->snk_u_ZuZugt_Zu(left);  SNK_CHECK(148);
@@ -358,7 +358,7 @@ void main()
             list<Version*>{py::init(py::make<Version>(), 4, ""),
             py::init(py::make<Version>(), 2, "")});  SNK_CHECK(135);
     Int snk_u_1 = smallest_1->n;
-    py::print(snk_u, snk_u_1);  SNK_KEEP(snk_u); SNK_CHECK_GC(135);
+    py::print(snk_u, snk_u_1);  SNK_CHECK_GC(135);
     // L136: print(largest([Card(2, "h"), Card(2, "s")]), largest([Point(1, 2), Point(1, 9)]))
     Card* print_arg0 = ordered_objects::largest<Card*>(
             list<Card*>{py::init_rooted(py::make<Card>(), 2, "h"),
@@ -378,7 +378,7 @@ void main()
             py::init_rooted(py::make<Card>(), 2, "a"), py::init_rooted(py::make<Card>(), 3, "a"));
             SNK_KEEP(clamp_3); SNK_CHECK_GC(137);
     str _str_1 = clamp_3->str_();  SNK_DROP(clamp_3); SNK_CHECK(137);
-    py::print(snk_u_2, clamp_2, _str_1);  SNK_KEEP(clamp_2, snk_u_2); SNK_CHECK_GC(137);
+    py::print(snk_u_2, clamp_2, _str_1);  SNK_CHECK_GC(137);
     // L138: print(same(Version(1), Version(1)), same(Version(1), Version(2)), same(Card(1, "a"),
     //         Card(1, "a")), same(Point(1, 2), Point(1, 2)))
     std::pair<bool, bool> same_1 = ordered_objects::same<Version*>(
@@ -392,8 +392,7 @@ void main()
             SNK_KEEP(same_3); SNK_CHECK_GC(138);
     std::pair<bool, bool> same_4 = ordered_objects::same<Point>(Point{1, 2}, Point{1, 2});
             SNK_CHECK(138);
-    py::print(same_1, same_2, same_3, same_4);
-            SNK_KEEP(same_1, same_2, same_3); SNK_DROP(same_1, same_2, same_3); SNK_GC();
+    py::print(same_1, same_2, same_3, same_4);  SNK_DROP(same_1, same_2, same_3); SNK_GC();
     list<Version*> mixed{py::init(py::make<Version>(), 2, "v"), py::init(py::make<Beta>(), 2, "b"),
             py::init(py::make<Version>(), 1, "w")};
     // L140: print(largest(mixed).name, smallest(mixed).name)
@@ -401,7 +400,7 @@ void main()
     str snk_u_3 = largest_5->name;  SNK_KEEP(snk_u_3);
     Version* smallest_2 = ordered_objects::smallest<Version*>(mixed);  SNK_CHECK(140);
     str snk_u_4 = smallest_2->name;
-    py::print(snk_u_3, snk_u_4);  SNK_KEEP(snk_u_3); SNK_DROP(snk_u_3); SNK_CHECK_GC(140);
+    py::print(snk_u_3, snk_u_4);  SNK_DROP(snk_u_3); SNK_CHECK_GC(140);
     Sorted<Version*>* s = py::init_rooted(sorted_obj.make());  SNK_KEEP(s); SNK_CHECK_GC(141);
     {
         auto&& held = list<Int>{3, 1, 2};  SNK_KEEP(held);
@@ -418,7 +417,7 @@ void main()
         }
     }
     Version* top_1 = s->top();  SNK_KEEP(top_1); SNK_CHECK(144);
-    py::print(comp, top_1->n);  SNK_KEEP(comp); SNK_DROP(comp, top_1); SNK_CHECK_GC(144);
+    py::print(comp, top_1->n);  SNK_DROP(comp, top_1); SNK_CHECK_GC(144);
     // L145: print(operator.lt(Version(1), Version(2)), operator.ge(Version(1), Version(2)))
     bool lt_1 = ::snk::operator_::lt<Version*>(py::init(version_obj_4.make(), 1, ""),
             py::init(version_obj_5.make(), 2, ""));  SNK_CHECK_GC(145);
@@ -446,8 +445,7 @@ void main()
     fn<bool(Version*, Version*)> less_1 = lambda_closure_2{};
     Int _bisect_right_objects_1 = ::snk::bisect::_bisect_right_objects<Version*>(vs, x_1, 0,
             Optional<Int>{py::nothing}, less_1);  SNK_DROP(vs); SNK_CHECK(148);
-    py::print(_bisect_left_objects_1, _bisect_right_objects_1);
-            SNK_KEEP(_bisect_left_objects_1); SNK_CHECK_GC(148);
+    py::print(_bisect_left_objects_1, _bisect_right_objects_1);  SNK_CHECK_GC(148);
     {
         auto&& held_3 = list<list<Strict*>>{
                 list<Strict*>{py::init(py::make<Strict>(), 1), py::init(py::make<Strict>(), 2)},

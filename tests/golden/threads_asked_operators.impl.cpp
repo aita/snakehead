@@ -116,10 +116,9 @@ void grow()
             auto held = list<Optional<list<Int>>>{tmp_1, tmp_2, value_1};  SNK_KEEP(held);
             for (Optional<list<Int>> xs : held) {  SNK_KEEP(xs); SNK_GC_POLL(16);
                 if (xs != none) {
-                    (*xs).append(1);  SNK_KEEP(xs);
-                    if (py::len(*xs) > 300) {  SNK_KEEP(xs);
-                        (*xs).erase_slice(8, nullptr);  SNK_KEEP(xs); SNK_CHECK(20);
-                    } else {  SNK_KEEP(xs);
+                    (*xs).append(1);
+                    if (py::len(*xs) > 300) {
+                        (*xs).erase_slice(8, nullptr);  SNK_CHECK(20);
                     }
                 }
             }
@@ -150,14 +149,14 @@ Int contains(list<Int> xs, list<W*> ws, W* w)
                     (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(51);
             // L52: if i == 1000 and w in ws:
             //          bad += 1
             if (i_big_1 == 1000) {
-                bool tmp_1 = py::py_contains(ws, w);  SNK_KEEP(ws, w); SNK_CHECK(52);
+                bool tmp_1 = py::py_contains(ws, w);  SNK_CHECK(52);
                 if (tmp_1) {
                     bad = py::own::add<1>(bad, Int(1));  SNK_KEEP(bad);
                 }
@@ -179,7 +178,7 @@ Int contains(list<Int> xs, list<W*> ws, W* w)
                 // L52: if i == 1000 and w in ws:
                 //          bad += 1
                 if (i == 1000) {
-                    bool tmp_2 = py::py_contains(ws, w);  SNK_KEEP(ws, w); SNK_CHECK(52);
+                    bool tmp_2 = py::py_contains(ws, w);  SNK_CHECK(52);
                     if (tmp_2) {
                         bad = py::own::add<1>(bad, Int(1));  SNK_KEEP(bad);
                     }
@@ -220,14 +219,14 @@ Int index(list<Int> xs, list<W*> ws, W* w)
                     (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(62);
             // L63: if i == 1000 and ws.count(w) == 9:
             //          bad += 1
             if (i_big_1 == 1000) {
-                Int tmp_1 = py::py_count(ws, w);  SNK_KEEP(ws, w); SNK_CHECK(63);
+                Int tmp_1 = py::py_count(ws, w);  SNK_CHECK(63);
                 if (tmp_1 == 9) {
                     bad = py::own::add<1>(bad, Int(1));  SNK_KEEP(bad);
                 }
@@ -249,7 +248,7 @@ Int index(list<Int> xs, list<W*> ws, W* w)
                 // L63: if i == 1000 and ws.count(w) == 9:
                 //          bad += 1
                 if (i == 1000) {
-                    Int tmp_2 = py::py_count(ws, w);  SNK_KEEP(ws, w); SNK_CHECK(63);
+                    Int tmp_2 = py::py_count(ws, w);  SNK_CHECK(63);
                     if (tmp_2 == 9) {
                         bad = py::own::add<1>(bad, Int(1));  SNK_KEEP(bad);
                     }
@@ -290,14 +289,14 @@ Int made_a_set(list<Int> xs, list<W*> ws)
                     (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(73);
             // L74: if i == 1000 and len(set(ws)) == 9:
             //          bad += 1
             if (i_big_1 == 1000) {
-                set<W*> tmp_1 = py::set_of(ws);  SNK_KEEP(ws); SNK_CHECK(74);
+                set<W*> tmp_1 = py::set_of(ws);  SNK_CHECK(74);
                 Int tmp_2 = py::len(tmp_1);  SNK_CHECK(74);
                 if (tmp_2 == 9) {
                     bad = py::own::add<1>(bad, Int(1));  SNK_KEEP(bad);
@@ -320,7 +319,7 @@ Int made_a_set(list<Int> xs, list<W*> ws)
                 // L74: if i == 1000 and len(set(ws)) == 9:
                 //          bad += 1
                 if (i == 1000) {
-                    set<W*> tmp_3 = py::set_of(ws);  SNK_KEEP(ws); SNK_CHECK(74);
+                    set<W*> tmp_3 = py::set_of(ws);  SNK_CHECK(74);
                     Int tmp_4 = py::len(tmp_3);  SNK_CHECK(74);
                     if (tmp_4 == 9) {
                         bad = py::own::add<1>(bad, Int(1));  SNK_KEEP(bad);
@@ -362,7 +361,7 @@ Int set_in_place(list<Int> xs, set<W*> s, set<W*> t)
                     (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(84);
@@ -422,14 +421,14 @@ Int as_text(list<Int> xs, list<W*> ws)
                     (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(95);
             // L96: if i == 1000 and repr(ws) == "":
             //          bad += 1
             if (i_big_1 == 1000) {
-                str tmp_1 = str(repr_text(ws));  SNK_KEEP(ws); SNK_CHECK(96);
+                str tmp_1 = str(repr_text(ws));  SNK_CHECK(96);
                 if (tmp_1 == "") {
                     bad = py::own::add<1>(bad, Int(1));  SNK_KEEP(bad);
                 }
@@ -451,7 +450,7 @@ Int as_text(list<Int> xs, list<W*> ws)
                 // L96: if i == 1000 and repr(ws) == "":
                 //          bad += 1
                 if (i == 1000) {
-                    str tmp_2 = str(repr_text(ws));  SNK_KEEP(ws); SNK_CHECK(96);
+                    str tmp_2 = str(repr_text(ws));  SNK_CHECK(96);
                     if (tmp_2 == "") {
                         bad = py::own::add<1>(bad, Int(1));  SNK_KEEP(bad);
                     }
@@ -495,7 +494,7 @@ Int dict_in_place()
             SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(108);
@@ -560,7 +559,7 @@ Int dict_in_a_list()
             SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(121);
@@ -633,7 +632,7 @@ Int list_in_place()
             SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(134);
@@ -735,8 +734,7 @@ void main()
             Int dict_in_a_list_1 = threads_asked_operators::dict_in_a_list();
                     SNK_KEEP(dict_in_a_list_1); SNK_CHECK(162);
             Int list_in_place_1 = threads_asked_operators::list_in_place();  SNK_CHECK(162);
-            py::print(dict_in_place_1, dict_in_a_list_1, list_in_place_1);
-                    SNK_KEEP(dict_in_a_list_1, dict_in_place_1); SNK_CHECK(162);
+            py::print(dict_in_place_1, dict_in_a_list_1, list_in_place_1);  SNK_CHECK(162);
         }
     }
     SNK_REQUIRE(py::load_global(threads_asked_operators::STOP).put(0, true), 163);

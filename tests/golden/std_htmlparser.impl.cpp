@@ -32,7 +32,7 @@ SNK_SMALL void P::handle_starttag(str tag, list<std::pair<str, Optional<str>>> a
     SNK_DEF("handle_starttag", 7, void);  SNK_ROOTS(this, tag, attrs);
 
     py::print("start", tag, attrs, getpos(), std_htmlparser::union_text_(get_starttag_text()));
-            SNK_KEEP(attrs, tag); SNK_DROP(attrs, tag); SNK_CHECK_GC(8);
+            SNK_DROP(attrs, tag); SNK_CHECK_GC(8);
 }
 
 // L10: def handle_endtag(self, tag: str) -> None:
@@ -48,7 +48,7 @@ SNK_SMALL void P::handle_data(str data)
 {
     SNK_DEF("handle_data", 13, void);  SNK_ROOTS(data);
 
-    py::print("data", py::repr(data));  SNK_KEEP(data); SNK_DROP(data); SNK_CHECK_GC(14);
+    py::print("data", py::repr(data));  SNK_DROP(data); SNK_CHECK_GC(14);
 }
 
 // L16: def handle_comment(self, data: str) -> None:
@@ -56,7 +56,7 @@ SNK_SMALL void P::handle_comment(str data)
 {
     SNK_DEF("handle_comment", 16, void);  SNK_ROOTS(data);
 
-    py::print("comment", py::repr(data));  SNK_KEEP(data); SNK_DROP(data); SNK_CHECK_GC(17);
+    py::print("comment", py::repr(data));  SNK_DROP(data); SNK_CHECK_GC(17);
 }
 
 // L19: def handle_decl(self, decl: str) -> None:
@@ -64,7 +64,7 @@ SNK_SMALL void P::handle_decl(str decl)
 {
     SNK_DEF("handle_decl", 19, void);  SNK_ROOTS(decl);
 
-    py::print("decl", py::repr(decl));  SNK_KEEP(decl); SNK_DROP(decl); SNK_CHECK_GC(20);
+    py::print("decl", py::repr(decl));  SNK_DROP(decl); SNK_CHECK_GC(20);
 }
 
 // L22: def handle_pi(self, data: str) -> None:
@@ -72,7 +72,7 @@ SNK_SMALL void P::handle_pi(str data)
 {
     SNK_DEF("handle_pi", 22, void);  SNK_ROOTS(data);
 
-    py::print("pi", py::repr(data));  SNK_KEEP(data); SNK_DROP(data); SNK_CHECK_GC(23);
+    py::print("pi", py::repr(data));  SNK_DROP(data); SNK_CHECK_GC(23);
 }
 
 // L25: def unknown_decl(self, data: str) -> None:
@@ -80,7 +80,7 @@ SNK_SMALL void P::unknown_decl(str data)
 {
     SNK_DEF("unknown_decl", 25, void);  SNK_ROOTS(data);
 
-    py::print("unknown", py::repr(data));  SNK_KEEP(data); SNK_DROP(data); SNK_CHECK_GC(26);
+    py::print("unknown", py::repr(data));  SNK_DROP(data); SNK_CHECK_GC(26);
 }
 
 // L28: def handle_charref(self, name: str) -> None:
@@ -145,14 +145,14 @@ void run(str doc, bool convert, Int step)
     if (part_range_at_cut_1) {
         py::RangeLoop<true> part_range_at_range_1 =
                 py::RangeLoop<true>(part_range_at_from_1, part_range_at_to_1, 1);
-                SNK_KEEP(part_range_at_range_1, part_range_at_from_1, part_range_at_to_1); SNK_GC();
+                SNK_KEEP(part_range_at_range_1); SNK_GC();
         Int part_range_at_big_1;  SNK_KEEP(part_range_at_big_1);
         for (; part_range_at_range_1.next(part_range_at_big_1); ) {
                     SNK_KEEP(part_range_at_big_1); SNK_KEEP_MOVED(part_range_at_range_1);
                     SNK_GC_POLL(51);
             Int i = py::own::add<2>(py::small(part_range_start),
                     part_range_at_big_1 * part_range_step);  SNK_KEEP(i);
-            p->feed(doc.slice(i, i + step));  SNK_KEEP(i); SNK_CHECK(52);
+            p->feed(doc.slice(i, i + step));  SNK_CHECK(52);
         }
                 SNK_GC();
     } else {
@@ -163,7 +163,7 @@ void run(str doc, bool convert, Int step)
             for (; part_range_at < part_range_at_end_1; part_range_at++) {  SNK_GC();
                 Int i = py::own::add<2>(py::small(part_range_start),
                         Int(part_range_at) * part_range_step);  SNK_KEEP(i);
-                p->feed(doc.slice(i, i + step));  SNK_KEEP(i); SNK_CHECK(52);
+                p->feed(doc.slice(i, i + step));  SNK_CHECK(52);
             }
         }
     }
@@ -210,7 +210,7 @@ void main()
                             py::len(std_htmlparser::PIECES).value(), mod64_1), 69);
                     str item_1{};
                     SNK_REQUIRE(std_htmlparser::PIECES.item(mod64_1, item_1), 69);
-                    doc = py::own::append(doc, doc_room, item_1);  SNK_KEEP(doc, doc);
+                    doc = py::own::append(doc, doc_room, item_1);  SNK_KEEP(doc);
                 }
             }
             py::print(py::repr(py::own::share(doc, doc_room)));  SNK_CHECK(70);

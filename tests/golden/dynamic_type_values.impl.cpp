@@ -36,12 +36,11 @@ P* make(const py::Descriptor* t, Int v)
     Int tcall_arg0 = v;  SNK_KEEP(tcall_arg0);
     if (tcall_type == &Q::descriptor) {
         tcall_value = py::init(py::make<Q>(), py::box(tcall_arg0));
-                SNK_KEEP(tcall_value, tcall_arg0); SNK_GC();
+                SNK_KEEP(tcall_value); SNK_GC();
     } else if (tcall_type == &P::descriptor) {
         tcall_value = py::init(py::make<P>(), py::box(tcall_arg0));
-                SNK_KEEP(tcall_value, tcall_arg0); SNK_GC();
+                SNK_KEEP(tcall_value); SNK_GC();
     } else {
-        // L12: t(v)
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(
                 str(
@@ -66,7 +65,7 @@ void snk_h_top()
     // L16: print(t.__name__, t)
     Any tmp_1 = py::dyn::getattr(site_name_1, dynamic_type_values::t);
             SNK_KEEP(tmp_1); SNK_CHECK(16);
-    py::print(tmp_1, dynamic_type_values::t);  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
+    py::print(tmp_1, dynamic_type_values::t);  SNK_CHECK_GC(16);
     // L17: print(type(Q(1)) is t, t == Q, t is P)
     bool tmp_2 =
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "",
@@ -87,12 +86,12 @@ void snk_h_top()
     // L21: print(d[Q])
     Any tmp_5 = py::dyn::getitem(dynamic_type_values::d, py::box(&Q::descriptor));
             SNK_KEEP(tmp_5); SNK_CHECK_GC(21);
-    py::print(tmp_5);  SNK_KEEP(tmp_5); SNK_CHECK_GC(21);
+    py::print(tmp_5);  SNK_CHECK_GC(21);
     // L22: print(hasattr(t, "nothing"))
     Any tmp_6 = py::dyn::run(py::dyn::Op(49), "hasattr",
             {dynamic_type_values::t, py::box(str("nothing"))});
             SNK_KEEP(tmp_6); SNK_DROP(make_1, tmp_1, tmp_4, tmp_5); SNK_CHECK_GC(22);
-    py::print(tmp_6);  SNK_KEEP(tmp_6); SNK_DROP(tmp_6); SNK_CHECK_GC(22);
+    py::print(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK_GC(22);
 }
 
 // The module's initialisation (dynamic_type_values.py's top): it runs once, at the first import of

@@ -258,7 +258,7 @@ template <class T> bool lambda_closure_6<T>::operator()(T left, T right)
 {
     SNK_DEF("<lambda>", 79, bool);
 
-    // L79: elf.xs.sort()
+    // L79: self.xs.sort()
     bool order_1 = py::param_lt<T>(left, right);  SNK_CHECK(79);
     return order_1;
 }
@@ -267,7 +267,7 @@ template <class T> bool lambda_closure_7<T>::operator()(T left, T right)
 {
     SNK_DEF("<lambda>", 83, bool);
 
-    // L83: ax(self.xs)
+    // L83: max(self.xs)
     bool order_1 = py::param_gt<T>(left, right);  SNK_CHECK(83);
     return order_1;
 }
@@ -278,7 +278,7 @@ template <class T> bool lambda_closure_8<T>::operator()(T left, T right)
 {
     SNK_DEF("<lambda>", 88, bool);
 
-    // L88: in(self.xs)
+    // L88: min(self.xs)
     bool order_1 = py::param_lt<T>(left, right);  SNK_CHECK(88);
     return order_1;
 }
@@ -295,7 +295,7 @@ template <class T> bool lambda_closure_0<T>::operator()(T left, T right)
 {
     SNK_DEF("<lambda>", 44, bool);
 
-    // L44: orted(xs)[len(xs) // 2]
+    // L44: sorted(xs)
     bool order_1 = py::param_lt<T>(left, right);  SNK_CHECK(44);
     return order_1;
 }
@@ -309,7 +309,7 @@ template <class T> T middle(list<T> xs)
 
     // L44: return sorted(xs)[len(xs) // 2]
     list<T> tmp_1 = py::sorted_less(xs, lambda_closure_0<T>{}, false);
-            SNK_KEEP(tmp_1, xs); SNK_CHECK_GC(44);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(44);
     T item_1 = py::unfilled<T>();
     SNK_REQUIRE(tmp_1.item(py::floordiv64(py::len(xs).value(), 2), item_1), 44);
     return item_1;
@@ -337,7 +337,7 @@ template <class T> bool lambda_closure_1<T>::operator()(T left, T right)
 {
     SNK_DEF("<lambda>", 52, bool);
 
-    // L52: in(xs), max(xs)
+    // L52: min(xs)
     bool order_1 = py::param_lt<T>(left, right);  SNK_CHECK(52);
     return order_1;
 }
@@ -356,7 +356,7 @@ template <class T> bool lambda_closure_2<T>::operator()(T left, T right)
 {
     SNK_DEF("<lambda>", 52, bool);
 
-    // L52: ax(xs)
+    // L52: max(xs)
     bool order_1 = py::param_gt<T>(left, right);  SNK_CHECK(52);
     return order_1;
 }
@@ -369,9 +369,9 @@ template <class T> std::pair<T, T> ends(list<T> xs)
     SNK_DEF("ends", 51, std::pair<T, T>);  SNK_ROOTS(xs, (T) tmp_1, (T) tmp_2);
 
     // L52: return min(xs), max(xs)
-    T tmp_1 = py::list_min_less(xs, lambda_closure_1<T>{});  SNK_KEEP(tmp_1, xs); SNK_CHECK_GC(52);
+    T tmp_1 = py::list_min_less(xs, lambda_closure_1<T>{});  SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
     T tmp_2 = py::list_max_less(xs, lambda_closure_2<T>{});
-            SNK_KEEP(tmp_2, xs); SNK_DROP(xs); SNK_CHECK_GC(52);
+            SNK_KEEP(tmp_2); SNK_DROP(xs); SNK_CHECK_GC(52);
     return {tmp_1, tmp_2};
 }
 
@@ -387,7 +387,7 @@ template <class T> bool lambda_closure_3<T>::operator()(T left, T right)
 {
     SNK_DEF("<lambda>", 56, bool);
 
-    // L56: ax(a, b)
+    // L56: max(a, b)
     bool order_1 = py::param_gt<T>(left, right);  SNK_CHECK(56);
     return order_1;
 }
@@ -418,7 +418,7 @@ template <class T> bool lambda_closure_4<T>::operator()(T left, T right)
 {
     SNK_DEF("<lambda>", 60, bool);
 
-    // L60: in(xs, default=other)
+    // L60: min(xs, default=other)
     bool order_1 = py::param_lt<T>(left, right);  SNK_CHECK(60);
     return order_1;
 }
@@ -448,7 +448,7 @@ template <class T> bool lambda_closure_5<T>::operator()(T left, T right)
 {
     SNK_DEF("<lambda>", 64, bool);
 
-    // L64: s.sort(reverse=True)
+    // L64: xs.sort(reverse=True)
     bool order_1 = py::param_lt<T>(left, right);  SNK_CHECK(64);
     return order_1;
 }

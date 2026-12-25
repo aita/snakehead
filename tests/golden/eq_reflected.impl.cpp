@@ -184,50 +184,44 @@ void main()
     py::print("b1 == s");  SNK_GC();
     // L82: print(b1 == s)
     bool eq_1 = py::reflected(b1, s,
-            [](auto* snk_l, auto* snk_r) { return snk_l->eq_(py::box(snk_r)); });
-            SNK_KEEP(b1, s); SNK_CHECK_GC(82);
+            [](auto* snk_l, auto* snk_r) { return snk_l->eq_(py::box(snk_r)); });  SNK_CHECK_GC(82);
     py::print(eq_1);  SNK_GC();
     py::print("s == b1");  SNK_GC();
     // L84: print(s == b1)
     bool eq_2 = py::reflected(s, b1,
-            [](auto* snk_l, auto* snk_r) { return snk_l->eq_(py::box(snk_r)); });
-            SNK_KEEP(s, b1); SNK_CHECK_GC(84);
+            [](auto* snk_l, auto* snk_r) { return snk_l->eq_(py::box(snk_r)); });  SNK_CHECK_GC(84);
     py::print(eq_2);  SNK_GC();
     py::print("b1 != s");  SNK_GC();
     // L86: print(b1 != s)
     bool ne_1 = py::reflected(b1, s,
-            [](auto* snk_l, auto* snk_r) { return snk_l->ne_(py::box(snk_r)); });
-            SNK_KEEP(b1, s); SNK_CHECK_GC(86);
+            [](auto* snk_l, auto* snk_r) { return snk_l->ne_(py::box(snk_r)); });  SNK_CHECK_GC(86);
     py::print(ne_1);  SNK_GC();
     py::print("b1 != n");  SNK_GC();
     // L88: print(b1 != n)
     bool ne_2 = py::reflected(b1, n,
-            [](auto* snk_l, auto* snk_r) { return snk_l->ne_(py::box(snk_r)); });
-            SNK_KEEP(b1, n); SNK_CHECK_GC(88);
+            [](auto* snk_l, auto* snk_r) { return snk_l->ne_(py::box(snk_r)); });  SNK_CHECK_GC(88);
     py::print(ne_2);  SNK_GC();
     py::print("n != b1");  SNK_GC();
     // L90: print(n != b1)
     bool ne_3 = py::reflected(n, b1,
-            [](auto* snk_l, auto* snk_r) { return snk_l->ne_(py::box(snk_r)); });
-            SNK_KEEP(n, b1); SNK_CHECK_GC(90);
+            [](auto* snk_l, auto* snk_r) { return snk_l->ne_(py::box(snk_r)); });  SNK_CHECK_GC(90);
     py::print(ne_3);  SNK_GC();
     py::print("b1 == b2");  SNK_GC();
     // L92: print(b1 == b2)
     bool eq_3 = py::reflected(b1, b2,
-            [](auto* snk_l, auto* snk_r) { return snk_l->eq_(py::box(snk_r)); });
-            SNK_KEEP(b1, b2); SNK_CHECK_GC(92);
+            [](auto* snk_l, auto* snk_r) { return snk_l->eq_(py::box(snk_r)); });  SNK_CHECK_GC(92);
     py::print(eq_3);  SNK_GC();
     py::print("s == d");  SNK_GC();
     // L94: print(s == d)
     bool eq_4 =
             py::reflected(s, d, [](auto* snk_l, auto* snk_r) { return snk_l->eq_(py::box(snk_r));
-            });  SNK_KEEP(s, d); SNK_CHECK_GC(94);
+            });  SNK_CHECK_GC(94);
     py::print(eq_4);  SNK_GC();
     py::print("d == s");  SNK_GC();
     // L96: print(d == s)
     bool eq_5 =
             py::reflected(d, s, [](auto* snk_l, auto* snk_r) { return snk_l->eq_(py::box(snk_r));
-            });  SNK_KEEP(d, s); SNK_CHECK_GC(96);
+            });  SNK_CHECK_GC(96);
     py::print(eq_5);  SNK_GC();
     py::print("same");  SNK_GC();
     // L98: print(same(b1, s), same(b2, b1))
@@ -243,34 +237,34 @@ void main()
     // L102: print(b1 == Sub(6))
     bool eq_6 = py::reflected(b1, py::init(sub_obj.make(), 6),
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(py::box(snk_r)); });
-            SNK_KEEP(b1); SNK_CHECK_GC(102);
+            SNK_CHECK_GC(102);
     py::print(eq_6);  SNK_GC();
     py::print("in a list");  SNK_GC();
     // L104: print(s in [b1], b1 in [s], b2 in [b1])
-    bool tmp_1 = py::py_contains(list<Base*>{b1}, s);  SNK_KEEP(s); SNK_CHECK_GC(104);
-    bool tmp_2 = py::py_contains(list<Base*>{s}, b1);  SNK_KEEP(b1); SNK_CHECK_GC(104);
-    bool tmp_3 = py::py_contains(list<Base*>{b1}, b2);  SNK_KEEP(b2); SNK_CHECK_GC(104);
+    bool tmp_1 = py::py_contains(list<Base*>{b1}, s);  SNK_CHECK_GC(104);
+    bool tmp_2 = py::py_contains(list<Base*>{s}, b1);  SNK_CHECK_GC(104);
+    bool tmp_3 = py::py_contains(list<Base*>{b1}, b2);  SNK_CHECK_GC(104);
     py::print(tmp_1, tmp_2, tmp_3);  SNK_GC();
     list<Base*> xs{b1, b2};  SNK_KEEP(xs);
     py::print("index, count");  SNK_GC();
     // L107: print(xs.index(Base(2)), xs.count(s))
     Int tmp_4 = py::py_index(xs, py::init(py::make<Base>(), 2));
-            SNK_KEEP(tmp_4, xs); SNK_CHECK_GC(107);
-    Int tmp_5 = py::py_count(xs, s);  SNK_KEEP(tmp_5, xs, s); SNK_CHECK_GC(107);
-    py::print(tmp_4, tmp_5);  SNK_KEEP(tmp_4, tmp_5); SNK_CHECK_GC(107);
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(107);
+    Int tmp_5 = py::py_count(xs, s);  SNK_KEEP(tmp_5); SNK_CHECK_GC(107);
+    py::print(tmp_4, tmp_5);  SNK_CHECK_GC(107);
     py::print("in a set");  SNK_GC();
     // L109: print(s in {b1}, b1 in {s})
     set<Base*> tmp_6 = set<Base*>{b1};  SNK_KEEP(tmp_6); SNK_CHECK(109);
-    bool tmp_7 = tmp_6.contains(s);  SNK_KEEP(s); SNK_CHECK_GC(109);
+    bool tmp_7 = tmp_6.contains(s);  SNK_CHECK_GC(109);
     set<Base*> tmp_8 = set<Base*>{s};  SNK_KEEP(tmp_8); SNK_CHECK(109);
-    bool tmp_9 = tmp_8.contains(b1);  SNK_KEEP(b1); SNK_CHECK_GC(109);
+    bool tmp_9 = tmp_8.contains(b1);  SNK_CHECK_GC(109);
     py::print(tmp_7, tmp_9);  SNK_GC();
     py::print("in a dict");  SNK_GC();
     // L111: print(s in {b1: 1}, {b1: 1}.get(s))
     dict<Base*, Int> tmp_10 = dict<Base*, Int>{{b1, 1}};  SNK_KEEP(tmp_10); SNK_CHECK(111);
-    bool tmp_11 = tmp_10.contains(s);  SNK_KEEP(s); SNK_CHECK_GC(111);
+    bool tmp_11 = tmp_10.contains(s);  SNK_CHECK_GC(111);
     dict<Base*, Int> tmp_12 = dict<Base*, Int>{{b1, 1}};  SNK_KEEP(tmp_12); SNK_CHECK(111);
-    Optional<Int> tmp_13 = tmp_12.get_or_none(s);  SNK_KEEP(tmp_13, s); SNK_CHECK_GC(111);
+    Optional<Int> tmp_13 = tmp_12.get_or_none(s);  SNK_KEEP(tmp_13); SNK_CHECK_GC(111);
     py::print(tmp_11, eq_reflected::union_text_(tmp_13));  SNK_CHECK_GC(111);
     py::print("list ==");  SNK_GC();
     // L113: print([b1] == [s], [s] == [b1])
@@ -283,8 +277,8 @@ void main()
             b1)->eq_(py::init_rooted(holder_obj_1.make(), s));  SNK_CHECK_GC(115);
     py::print(eq_7);  SNK_GC();
     py::print("TypedDict field");  SNK_GC();
-    Entry* e1 = entry_obj.make(py::KeyOrder<1>{0}, b1);  SNK_KEEP(e1, b1); SNK_GC();
-    Entry* e2 = entry_obj_1.make(py::KeyOrder<1>{0}, s);  SNK_KEEP(e2, s); SNK_GC();
+    Entry* e1 = entry_obj.make(py::KeyOrder<1>{0}, b1);  SNK_KEEP(e1); SNK_GC();
+    Entry* e2 = entry_obj_1.make(py::KeyOrder<1>{0}, s);  SNK_KEEP(e2); SNK_GC();
     // L119: print(e1 == e2)
     bool eq_8 = e1->eq_(e2);  SNK_KEEP(e2); SNK_CHECK(119);
     py::print(eq_8);  SNK_GC();
@@ -294,24 +288,24 @@ void main()
     // L123: print(lo == hi, hi == lo, lo != hi, hi == Right(3))
     bool eq_9 = py::reflected(lo, hi,
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(py::box(snk_r)); });
-            SNK_KEEP(lo, hi); SNK_CHECK_GC(123);
+            SNK_CHECK_GC(123);
     bool eq_10 = py::reflected(hi, lo,
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(py::box(snk_r)); });
-            SNK_KEEP(hi, lo); SNK_CHECK_GC(123);
+            SNK_CHECK_GC(123);
     bool ne_4 = py::reflected(lo, hi,
             [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(py::box(snk_r)); });
-            SNK_KEEP(lo, hi); SNK_CHECK_GC(123);
+            SNK_CHECK_GC(123);
     bool eq_11 = py::reflected(hi, py::init(right_obj.make(), 3),
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(py::box(snk_r)); });
-            SNK_KEEP(hi); SNK_DROP(b1, b2, d, e1, e2, n, s, tmp_10);
-            SNK_DROP(tmp_12, tmp_13, tmp_6, tmp_8, xs); SNK_CHECK_GC(123);
+            SNK_DROP(b1, b2, d, e1, e2, n, s, tmp_10); SNK_DROP(tmp_12, tmp_13, tmp_6, tmp_8, xs);
+            SNK_CHECK_GC(123);
     py::print(eq_9, eq_10, ne_4, eq_11);  SNK_GC();
     // L124: print(hi in [lo], lo in [hi], [lo].count(hi))
-    bool tmp_14 = py::py_contains(list<Left*>{lo}, hi);  SNK_KEEP(hi); SNK_CHECK_GC(124);
-    bool tmp_15 = py::py_contains(list<Left*>{hi}, lo);  SNK_KEEP(lo); SNK_CHECK_GC(124);
+    bool tmp_14 = py::py_contains(list<Left*>{lo}, hi);  SNK_CHECK_GC(124);
+    bool tmp_15 = py::py_contains(list<Left*>{hi}, lo);  SNK_CHECK_GC(124);
     Int tmp_16 = py::py_count(list<Left*>{lo}, hi);
-            SNK_KEEP(tmp_16, hi); SNK_DROP(hi, lo); SNK_CHECK_GC(124);
-    py::print(tmp_14, tmp_15, tmp_16);  SNK_KEEP(tmp_16); SNK_CHECK_GC(124);
+            SNK_KEEP(tmp_16); SNK_DROP(hi, lo); SNK_CHECK_GC(124);
+    py::print(tmp_14, tmp_15, tmp_16);  SNK_CHECK_GC(124);
 }
 
 // eq_reflected.py's top, which the initialisation runs.

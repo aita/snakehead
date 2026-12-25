@@ -69,7 +69,7 @@ void read()
             py::make<::snk::csv::Reader_Zusnk_iterate>(reader_1->snk_u_ZuZuiter_Zu());
             SNK_KEEP(Reader_snk_iterate_1); SNK_DROP(reader_1);
     while (Reader_snk_iterate_1->snk_h_next(row)) {  SNK_KEEP(row); SNK_GC_POLL(19);
-        py::print(row);  SNK_KEEP(row); SNK_CHECK(20);
+        py::print(row);  SNK_CHECK(20);
     }
             SNK_KEEP(row); SNK_DROP(Reader_snk_iterate_1); SNK_CHECK(19);
     ::snk::csv::Reader* r = ::snk::csv::reader(py::iter_list(std_csv::LINES),
@@ -85,7 +85,7 @@ void read()
             py::make<::snk::csv::Reader_Zusnk_iterate>(r->snk_u_ZuZuiter_Zu());
             SNK_KEEP(Reader_snk_iterate_2);
     while (Reader_snk_iterate_2->snk_h_next(row)) {  SNK_KEEP(row); SNK_GC_POLL(23);
-        py::print(row);  SNK_KEEP(row); SNK_CHECK(24);
+        py::print(row);  SNK_CHECK(24);
     }
             SNK_KEEP(row); SNK_DROP(Reader_snk_iterate_2); SNK_CHECK(23);
     // L25: for row in csv.reader(["a\tb\t'c d'"], delimiter="\t", quotechar="'"):
@@ -100,7 +100,7 @@ void read()
             py::make<::snk::csv::Reader_Zusnk_iterate>(reader_2->snk_u_ZuZuiter_Zu());
             SNK_KEEP(Reader_snk_iterate_3); SNK_DROP(reader_2);
     while (Reader_snk_iterate_3->snk_h_next(row)) {  SNK_KEEP(row); SNK_GC_POLL(25);
-        py::print(row);  SNK_KEEP(row); SNK_CHECK(26);
+        py::print(row);  SNK_CHECK(26);
     }
             SNK_KEEP(row); SNK_DROP(Reader_snk_iterate_3); SNK_CHECK(25);
     // L27: for row in csv.reader(["a|b"], "unix", delimiter="|"):
@@ -115,13 +115,12 @@ void read()
             py::make<::snk::csv::Reader_Zusnk_iterate>(reader_3->snk_u_ZuZuiter_Zu());
             SNK_KEEP(Reader_snk_iterate_4); SNK_DROP(reader_3);
     while (Reader_snk_iterate_4->snk_h_next(row)) {  SNK_KEEP(row); SNK_GC_POLL(27);
-        py::print(row);  SNK_KEEP(row); SNK_CHECK(28);
+        py::print(row);  SNK_CHECK(28);
     }
-            SNK_KEEP(row); SNK_DROP(Reader_snk_iterate_4, row); SNK_CHECK(27);
+            SNK_DROP(Reader_snk_iterate_4, row); SNK_CHECK(27);
     // L29: print(list(csv.reader(['a,"b'])), list(csv.reader(["a,b"], quoting=csv.QUOTE_NONE)))
     list<list<str>> comp;  SNK_KEEP(comp);
     list<str> elt = py::unset<list<str>>();  SNK_KEEP(elt);
-    // L29: csv.reader(['a,"b'])), list(csv.reader(["a,b"], quoting=csv.QUOTE_NONE)))
     ::snk::csv::Reader* reader_4 = ::snk::csv::reader(py::iter_list(list<str>{"a,\"b"}),
             std::variant<::snk::csv::_core::Dialect*, str>{std::in_place_index<1>, "excel"},
             Optional<str>{py::nothing}, Optional<str>{py::some, ""}, Optional<str>{py::some, ""},
@@ -134,10 +133,9 @@ void read()
     while (Reader_snk_iterate_5->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(29);
         comp.append(elt);
     }
-            SNK_KEEP(elt); SNK_DROP(Reader_snk_iterate_5, elt); SNK_CHECK(29);
+            SNK_DROP(Reader_snk_iterate_5, elt); SNK_CHECK(29);
     list<list<str>> comp_2;  SNK_KEEP(comp_2);
     list<str> elt_2 = py::unset<list<str>>();  SNK_KEEP(elt_2);
-    // L29: csv.reader(["a,b"], quoting=csv.QUOTE_NONE)))
     ::snk::csv::Reader* reader_5 = ::snk::csv::reader(py::iter_list(list<str>{"a,b"}),
             std::variant<::snk::csv::_core::Dialect*, str>{std::in_place_index<1>, "excel"},
             Optional<str>{py::nothing}, Optional<str>{py::some, ""}, Optional<str>{py::some, ""},
@@ -150,8 +148,8 @@ void read()
     while (Reader_snk_iterate_6->snk_h_next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(29);
         comp_2.append(elt_2);
     }
-            SNK_KEEP(elt_2); SNK_DROP(Reader_snk_iterate_6, elt_2); SNK_CHECK(29);
-    py::print(comp, comp_2);  SNK_KEEP(comp, comp_2); SNK_DROP(comp, comp_2); SNK_CHECK_GC(29);
+            SNK_DROP(Reader_snk_iterate_6, elt_2); SNK_CHECK(29);
+    py::print(comp, comp_2);  SNK_DROP(comp, comp_2); SNK_CHECK_GC(29);
     {
         auto&& held = list<list<str>>{list<str>{"\"a\"b"}, list<str>{"\"abc"}};  SNK_KEEP(held);
         for (list<str> bad : held) {  SNK_KEEP(bad); SNK_GC_POLL(30);
@@ -159,23 +157,21 @@ void read()
                 // L32: print(list(csv.reader(bad, strict=True)))
                 list<list<str>> comp_3;  SNK_KEEP(comp_3);
                 list<str> elt_3 = py::unset<list<str>>();  SNK_KEEP(elt_3);
-                // L32: csv.reader(bad, strict=True)))
                 ::snk::csv::Reader* reader_6 =
                         ::snk::csv::reader(py::iter_list(bad),
                         std::variant<::snk::csv::_core::Dialect*, str>{std::in_place_index<1>,
                         "excel"}, Optional<str>{py::nothing}, Optional<str>{py::some, ""},
                         Optional<str>{py::some, ""}, Optional<bool>{py::nothing},
                         Optional<bool>{py::nothing}, Optional<str>{py::nothing},
-                        Optional<Int>{py::nothing}, Optional<bool>{py::some, true});
-                        SNK_KEEP(bad); SNK_CHECK(32);
+                        Optional<Int>{py::nothing}, Optional<bool>{py::some, true});  SNK_CHECK(32);
                 ::snk::csv::Reader_Zusnk_iterate* Reader_snk_iterate_7 =
                         py::make<::snk::csv::Reader_Zusnk_iterate>(reader_6->snk_u_ZuZuiter_Zu());
                         SNK_KEEP(Reader_snk_iterate_7);
                 while (Reader_snk_iterate_7->snk_h_next(elt_3)) {  SNK_KEEP(elt_3); SNK_GC_POLL(32);
                     comp_3.append(elt_3);
                 }
-                        SNK_KEEP(elt_3); SNK_DROP(Reader_snk_iterate_7, elt_3); SNK_CHECK(32);
-                py::print(comp_3);  SNK_KEEP(comp_3); SNK_DROP(comp_3); SNK_CHECK(32);
+                        SNK_DROP(Reader_snk_iterate_7, elt_3); SNK_CHECK(32);
+                py::print(comp_3);  SNK_DROP(comp_3); SNK_CHECK(32);
             } SNK_EXCEPT(::snk::csv::_core::Error, e) {
                 // L34: print(e)
                 str tmp_1 = py::exception_str(e);  SNK_CHECK(34);
@@ -203,7 +199,7 @@ void write()
             Optional<str>{py::nothing}, Optional<str>{py::some, ""}, Optional<str>{py::some, ""},
             Optional<bool>{py::nothing}, Optional<bool>{py::nothing}, Optional<str>{py::nothing},
             Optional<Int>{py::nothing}, Optional<bool>{py::nothing});
-            SNK_KEEP(w, out_); SNK_CHECK_GC(39);
+            SNK_KEEP(w); SNK_CHECK_GC(39);
     w->writerow(
             py::box(list<Any>{py::box(str("a")), py::box(str("b,c")), py::box(str("d\"e")),
             py::box(str("f\ng")), py::box(str(""))}));  SNK_CHECK_GC(40);
@@ -212,7 +208,7 @@ void write()
             py::box(true)}));  SNK_CHECK_GC(41);
     w->writerow(py::box(std::pair<str, Int>{"t", 2}));  SNK_CHECK_GC(42);
     list<Any> mixed{py::box(str("Alice")), py::box(Int(30))};  SNK_KEEP(mixed); SNK_GC();
-    w->writerow(py::box(mixed));  SNK_KEEP(mixed); SNK_CHECK_GC(44);
+    w->writerow(py::box(mixed));  SNK_CHECK_GC(44);
     w->writerow(py::box(list<Any>{py::box(str(""))}));  SNK_CHECK_GC(45);
     w->writerow(py::box(list<Any>()));  SNK_CHECK_GC(46);
     list<list<str>> table{list<str>{"1", "2"}, list<str>{"3", " 4 "}};
@@ -231,7 +227,7 @@ void write()
                     Optional<str>{py::some, ""}, Optional<bool>{py::nothing},
                     Optional<bool>{py::nothing}, Optional<str>{py::some, ";"},
                     Optional<Int>{py::some, quoting}, Optional<bool>{py::nothing});
-                    SNK_KEEP(writer_1, out_); SNK_CHECK(50);
+                    SNK_KEEP(writer_1); SNK_CHECK(50);
             writer_1->writerow(
                     py::box(list<Any>{py::box(str("s")), py::box(Int(1)), py::box(2.0), Any()}));
                     SNK_DROP(writer_1); SNK_CHECK(50);
@@ -244,7 +240,7 @@ void write()
             Optional<str>{py::nothing}, Optional<str>{py::some, ""}, Optional<str>{py::some, "\\"},
             Optional<bool>{py::nothing}, Optional<bool>{py::nothing}, Optional<str>{py::nothing},
             Optional<Int>{py::some, ::snk::csv::_core::QUOTE_NONE}, Optional<bool>{py::nothing});
-            SNK_KEEP(writer_2, out_); SNK_CHECK_GC(51);
+            SNK_KEEP(writer_2); SNK_CHECK_GC(51);
     writer_2->writerow(py::box(list<Any>{py::box(str("a,b")), py::box(str("c\"d"))}));
             SNK_DROP(writer_2); SNK_CHECK_GC(51);
     // L52: csv.writer(out, "excel-tab").writerow(["a\tb", "c"])
@@ -254,7 +250,7 @@ void write()
             Optional<str>{py::nothing}, Optional<str>{py::some, ""}, Optional<str>{py::some, ""},
             Optional<bool>{py::nothing}, Optional<bool>{py::nothing}, Optional<str>{py::nothing},
             Optional<Int>{py::nothing}, Optional<bool>{py::nothing});
-            SNK_KEEP(writer_3, out_); SNK_CHECK_GC(52);
+            SNK_KEEP(writer_3); SNK_CHECK_GC(52);
     writer_3->writerow(py::box(list<Any>{py::box(str("a\tb")), py::box(str("c"))}));
             SNK_DROP(writer_3); SNK_CHECK_GC(52);
     // L53: csv.writer(out, "unix").writerow(["a", "b"])
@@ -264,7 +260,7 @@ void write()
             Optional<str>{py::nothing}, Optional<str>{py::some, ""}, Optional<str>{py::some, ""},
             Optional<bool>{py::nothing}, Optional<bool>{py::nothing}, Optional<str>{py::nothing},
             Optional<Int>{py::nothing}, Optional<bool>{py::nothing});
-            SNK_KEEP(writer_4, out_); SNK_CHECK_GC(53);
+            SNK_KEEP(writer_4); SNK_CHECK_GC(53);
     writer_4->writerow(py::box(list<Any>{py::box(str("a")), py::box(str("b"))}));
             SNK_DROP(writer_4); SNK_CHECK_GC(53);
     // L54: csv.writer(out, doublequote=False, escapechar="!").writerow(['q"q'])
@@ -274,13 +270,13 @@ void write()
             Optional<str>{py::nothing}, Optional<str>{py::some, ""}, Optional<str>{py::some, "!"},
             Optional<bool>{py::some, false}, Optional<bool>{py::nothing},
             Optional<str>{py::nothing}, Optional<Int>{py::nothing}, Optional<bool>{py::nothing});
-            SNK_KEEP(writer_5, out_); SNK_CHECK_GC(54);
+            SNK_KEEP(writer_5); SNK_CHECK_GC(54);
     writer_5->writerow(py::box(list<Any>{py::box(str("q\"q"))}));
             SNK_DROP(writer_5); SNK_CHECK_GC(54);
     {
         auto&& held_2 = out_->parts;  SNK_KEEP(held_2);
         for (str part : held_2) {  SNK_KEEP(part); SNK_GC_POLL(55);
-            py::print(py::repr(part));  SNK_KEEP(part); SNK_CHECK(56);
+            py::print(py::repr(part));  SNK_CHECK(56);
         }
     }
     SNK_TRY {
@@ -292,13 +288,13 @@ void write()
                 Optional<str>{py::some, ""}, Optional<bool>{py::nothing},
                 Optional<bool>{py::nothing}, Optional<str>{py::nothing},
                 Optional<Int>{py::some, ::snk::csv::_core::QUOTE_NONE},
-                Optional<bool>{py::nothing});  SNK_KEEP(writer_6, out_); SNK_CHECK_GC(58);
+                Optional<bool>{py::nothing});  SNK_KEEP(writer_6); SNK_CHECK_GC(58);
         writer_6->writerow(py::box(list<Any>{py::box(str("a,b"))}));
                 SNK_DROP(writer_6); SNK_CHECK_GC(58);
     } SNK_EXCEPT(::snk::csv::_core::Error, e) {
         // L60: print(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(60);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(60);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(60);
     } SNK_END_TRY
 }
 
@@ -339,9 +335,9 @@ void dicts()
         str item_3{};
         SNK_REQUIRE(row.item("city", item_3), 67);  SNK_KEEP(item_3);
         py::print(item_1, item_2, py::repr(item_3));
-                SNK_KEEP(item_1, item_2, item_3); SNK_DROP(item_1, item_2, item_3); SNK_CHECK(67);
+                SNK_DROP(item_1, item_2, item_3); SNK_CHECK(67);
     }
-            SNK_KEEP(row); SNK_DROP(DictReader_snk_iterate_1, row); SNK_CHECK(66);
+            SNK_DROP(DictReader_snk_iterate_1, row); SNK_CHECK(66);
     Out* out_ = py::init_rooted(py::make<Out>());  SNK_KEEP(out_); SNK_CHECK_GC(68);
     ::snk::csv::DictWriter* w = py::init_rooted(dictwriter_obj.make(),
             py::make<::snk::csv::SupportsWrite_of<Out*>>(out_), list<str>{"name", "age"}, "",
@@ -359,7 +355,7 @@ void dicts()
     } SNK_EXCEPT(ValueError, e) {
         // L76: print(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(76);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(76);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(76);
     } SNK_END_TRY
     ::snk::csv::DictWriter* n = py::init_rooted(dictwriter_obj_1.make(),
             py::make<::snk::csv::SupportsWrite_of<Out*>>(out_), list<str>{"k", "v"}, "-", "ignore",
@@ -415,7 +411,6 @@ void snk_h_top()
             SNK_KEEP(snk_u); SNK_GC();
     list<list<str>> comp;  SNK_KEEP(comp);
     list<str> elt = py::unset<list<str>>();  SNK_KEEP(elt);
-    // L86: csv.reader(['|a|'], "pipes")))
     ::snk::csv::Reader* reader_1 = ::snk::csv::reader(py::iter_list(list<str>{"|a|"}),
             std::variant<::snk::csv::_core::Dialect*, str>{std::in_place_index<1>, "pipes"},
             Optional<str>{py::nothing}, Optional<str>{py::some, ""}, Optional<str>{py::some, ""},
@@ -428,8 +423,8 @@ void snk_h_top()
     while (Reader_snk_iterate_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(86);
         comp.append(elt);
     }
-            SNK_KEEP(elt); SNK_DROP(Reader_snk_iterate_1, elt); SNK_CHECK(86);
-    py::print(snk_u, comp);  SNK_KEEP(comp, snk_u); SNK_DROP(comp, snk_u); SNK_CHECK_GC(86);
+            SNK_DROP(Reader_snk_iterate_1, elt); SNK_CHECK(86);
+    py::print(snk_u, comp);  SNK_DROP(comp, snk_u); SNK_CHECK_GC(86);
     ::snk::csv::_core::unregister_dialect("pipes");  SNK_CHECK(87);
     {
         auto&& held = list<str>{"pipes", "nope"};  SNK_KEEP(held);
@@ -489,7 +484,7 @@ void snk_h_top()
                 // L97: print(type(e).__name__, e)
                 str snk_u_1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u_1);
                 str tmp_2 = py::exception_str(e);  SNK_CHECK(97);
-                py::print(snk_u_1, tmp_2);  SNK_KEEP(snk_u_1); SNK_DROP(snk_u_1); SNK_CHECK(97);
+                py::print(snk_u_1, tmp_2);  SNK_DROP(snk_u_1); SNK_CHECK(97);
             } SNK_END_TRY
         }
     }

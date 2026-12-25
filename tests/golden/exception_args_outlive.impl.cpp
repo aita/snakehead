@@ -37,7 +37,7 @@ SNK_SMALL void Sup::init_(K* k)
 {
     SNK_DEF("__init__", 17, void);  SNK_ROOTS(this, k);
 
-    py::set_exception_args(this, py::box(k), py::box(Int(1)));  SNK_KEEP(k); SNK_DROP(k); SNK_GC();
+    py::set_exception_args(this, py::box(k), py::box(Int(1)));  SNK_DROP(k); SNK_GC();
 }
 
 // L29: def f(i: int, how: int) -> None:
@@ -127,23 +127,20 @@ SNK_SMALL str show(Any a)
 {
     SNK_DEF("show", 52, str);  SNK_ROOTS(a, (K*) tmp_1, (str) value_1);
 
-    if (py::any_is_object<K>(a)) {  SNK_KEEP(a);
+    if (py::any_is_object<K>(a)) {
         // L53: return f"K{a.n}"
-        K* tmp_1 = py::unbox_object<K>(a, nullptr);  SNK_KEEP(tmp_1, a); SNK_CHECK_GC(53);
+        K* tmp_1 = py::unbox_object<K>(a, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(53);
         str value_1 = py::format("K", tmp_1->n);
                 SNK_KEEP(value_1); SNK_DROP(tmp_1); SNK_CHECK_GC(53);
         return value_1;
-    } else {  SNK_KEEP(a);
     }
             SNK_GC();
-    if (py::any_is_list(a)) {  SNK_KEEP(a);
+    if (py::any_is_list(a)) {
         return "list";
-    } else {  SNK_KEEP(a);
     }
             SNK_GC();
-    if (py::any_is_dict(a)) {  SNK_KEEP(a);
+    if (py::any_is_dict(a)) {
         return "dict";
-    } else {  SNK_KEEP(a);
     }
             SNK_DROP(a); SNK_GC();
     return "other";
@@ -170,12 +167,11 @@ void main()
                         {
                             auto&& held = py::exception_args(e);  SNK_KEEP(held);
                             for (Any a : held) {  SNK_KEEP(a); SNK_GC_POLL(66);
-                                // L66: [show(a) for a in e.args])
                                 str show_1 = exception_args_outlive::show(a);  SNK_CHECK(66);
                                 comp.append(show_1);
                             }
                         }
-                        py::print(how, s, comp);  SNK_KEEP(s, comp); SNK_DROP(comp); SNK_CHECK(66);
+                        py::print(how, s, comp);  SNK_DROP(comp); SNK_CHECK(66);
                     } SNK_END_TRY
                 }
             }

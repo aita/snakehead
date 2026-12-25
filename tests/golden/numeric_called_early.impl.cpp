@@ -97,8 +97,7 @@ void snk_h_top()
     double a_2 = py::init(v_obj_1.make(), 1.5)->a();  SNK_CHECK_GC(57);
     Int f_1 = numeric_called_early::f<Int>(1);  SNK_CHECK(57);
     double f_2 = numeric_called_early::f<double>(0.5);  SNK_CHECK(57);
-    py::print(plain_1, go_1, go_2, lo_1, lo_2, a_1, a_2, f_1, f_2);
-            SNK_KEEP(a_1, go_1, lo_1); SNK_CHECK_GC(57);
+    py::print(plain_1, go_1, go_2, lo_1, lo_2, a_1, a_2, f_1, f_2);  SNK_CHECK_GC(57);
 }
 
 // The module's initialisation (numeric_called_early.py's top): it runs once, at the first import of

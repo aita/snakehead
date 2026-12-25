@@ -69,45 +69,45 @@ g 94
 122 102 unique([1, 2, 1]),
 124 103 unique(["a", "b", "a"]),
 126 104 [v.n for v in unique([V(1), V(2), V(1)])],
-142 105 unique([(1, "a"), (1, "a")]),
-146 101 print(
-147 102 unique([1, 2, 1]),
-148 103 unique(["a", "b", "a"]),
-149 105 unique([(1, "a"), (1, "a")]),
-156 108 unique([P(1, "p"), P(1, "p"), P(2, "q")]),
-159 109 ranks(["b", "a"]),
-161 110 {v.n: r for v, r in ranks([V(5), V(3)]).items()},
-178 107 print(
-179 108 unique([P(1, "p"), P(1, "p"), P(2, "q")]),
-180 109 ranks(["b", "a"]),
-183 112 print(top([3, 1, 2]), top([V(1), V(9)]).n)
-197 114 buckets([1, 2, 3, 8], 4),
-199 115 buckets([V(0), V(1), V(6)], 3),
-208 116 buckets([True, False], 2),
-210 117 buckets([1.5, 2.0], 5),
-212 113 print(
-213 114 buckets([1, 2, 3, 8], 4),
-214 115 buckets([V(0), V(1), V(6)], 3),
-215 116 buckets([True, False], 2),
-216 117 buckets([1.5, 2.0], 5),
-225 120 same_hash(1, 1),
-226 121 same_hash("ab", "ab"),
-227 122 same_hash((1, 2.5), (1, 2.5)),
-229 123 same_hash(V(0), V(0)),
-235 124 hash(V(0)),
-236 119 print(
-237 120 same_hash(1, 1),
-238 121 same_hash("ab", "ab"),
-239 122 same_hash((1, 2.5), (1, 2.5)),
-240 123 same_hash(V(0), V(0)),
-241 124 hash(V(0)),
-243 126 print(names([V(2), V(1), V(2)]))
-253 127 m = Memo[tuple[int, str], int]()
-259 128 print(m.put((1, "a"), 5), m.known)
-261 129 try:
-263 130 print(same_hash(Strict(), Strict()))
-l 262 266
-268 132 print(e)
-l 267 270
-f 101 271 1 <module>
-275 101 print(
+140 105 unique([(1, "a"), (1, "a")]),
+145 101 print(
+146 102 unique([1, 2, 1]),
+147 103 unique(["a", "b", "a"]),
+148 105 unique([(1, "a"), (1, "a")]),
+155 108 unique([P(1, "p"), P(1, "p"), P(2, "q")]),
+158 109 ranks(["b", "a"]),
+160 110 {v.n: r for v, r in ranks([V(5), V(3)]).items()},
+176 107 print(
+177 108 unique([P(1, "p"), P(1, "p"), P(2, "q")]),
+178 109 ranks(["b", "a"]),
+180 112 print(top([3, 1, 2]), top([V(1), V(9)]).n)
+194 114 buckets([1, 2, 3, 8], 4),
+196 115 buckets([V(0), V(1), V(6)], 3),
+205 116 buckets([True, False], 2),
+207 117 buckets([1.5, 2.0], 5),
+209 113 print(
+210 114 buckets([1, 2, 3, 8], 4),
+211 115 buckets([V(0), V(1), V(6)], 3),
+212 116 buckets([True, False], 2),
+213 117 buckets([1.5, 2.0], 5),
+222 120 same_hash(1, 1),
+223 121 same_hash("ab", "ab"),
+224 122 same_hash((1, 2.5), (1, 2.5)),
+226 123 same_hash(V(0), V(0)),
+232 124 hash(V(0)),
+233 119 print(
+234 120 same_hash(1, 1),
+235 121 same_hash("ab", "ab"),
+236 122 same_hash((1, 2.5), (1, 2.5)),
+237 123 same_hash(V(0), V(0)),
+238 124 hash(V(0)),
+240 126 print(names([V(2), V(1), V(2)]))
+250 127 m = Memo[tuple[int, str], int]()
+256 128 print(m.put((1, "a"), 5), m.known)
+258 129 try:
+260 130 print(same_hash(Strict(), Strict()))
+l 259 263
+265 132 print(e)
+l 264 267
+f 101 268 1 <module>
+272 101 print(

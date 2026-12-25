@@ -65,46 +65,46 @@ f 171 175 80 pick
 234 96 n = u8(1)
 235 97 xs.insert(n, 9)
 238 98 print(xs.pop(n), n in xs, xs.index(n), xs.count(n), d.get(n, 0), d[n], n in d, "ab".zfill(n + 2))
-250 99 s = {1, 5}
-251 100 s.discard(m)
-254 101 print(m in xs, m not in d, m in s, d.get(m, -1), d.pop(m, -2), xs.count(m), len(s), bool(m), bool(u64(0)))
-262 102 dd = {1: 2, 3: 4}
-263 103 k3 = u64(3)
-265 104 dd[k3] += 1
-269 105 dd[k3] *= 2
-273 106 print(dd, dd[k3])
-276 107 del dd[k3]
-277 108 print(dd)
-278 109 r = round(u8(250))
-281 110 print(r + 10, round(m >> 2) + 1, "%d %x %d" % (u8(250), u8(3), i64(-5)), "%*d|" % (u8(4), u8(7)))
-f 179 294 84 kept
-297 113 def main() -> None:
-305 114 print(FILE_A, FILE_H, RANK_8, ALL)
-306 115 print(ALL == u64(18446744073709551615), ALL > 0, RANK_8 > FILE_A, ALL == u64(-1))
-309 116 h8 = u64(1) << 63
-311 117 print(h8, h8 << 1, north(RANK_8), west(h8), east(h8))
-315 118 b = Board(u64(0xFFFF), RANK_8 | u64(0x00FF000000000000))
-318 119 occ = b.occupied()
-320 120 print(b, popcount(occ), popcount(~occ), lsb(b.black), squares(RANK_8)[-1])
-335 121 print(squares(king_moves(0)), squares(king_moves(63)), popcount(king_moves(27)))
-343 122 x = u64(5)
-344 123 x -= 7
-345 124 x *= 3
-346 125 print(x, x // 2, x % 1000, x ^ ALL, -x, +x)
-349 126 y = u8(250)
-350 127 y += 10
-351 128 print(y, u8(200) * 2, u8(3) - 5, ~u8(0), u8(255) << 4, u8(255) >> 4)
-362 129 z = i8(127)
-363 130 z += 1
-364 131 print(z, -i8(-128), i8(-7) // 2, i8(-7) % 2, i8(-128) // -1, i8(-1) >> 10)
-374 132 print(i32(2147483647) + 1, i64(-9223372036854775807) - 2, u32(0) - 1, u16(65535) + 1)
-383 133 print(1 + u8(255), 3 - u16(5), 1 << u8(10), u32(7) / 2, u8(3) ** 2)
-392 134 print(int(h8 >> 1) + 1, int(u8(255)) * 2, f"{h8:x} {ALL}", str(RANK_8), repr(u64(9)))
-396 135 counts: list[u8] = [u8(254), u8(1)]
-398 136 counts[0] += 3
-400 137 print(counts, sorted([h8, u64(1), ALL]))
-402 138 d = Drone()
-404 139 reflect.set(d, "armour", (1 << 40) + 7)   # kept modulo 2**32, as i32(x) is
-406 140 print(d.armour, d)
-407 141 kept()
-f 298 408 113 main
+249 99 s = {1, 5}
+250 100 s.discard(m)
+253 101 print(m in xs, m not in d, m in s, d.get(m, -1), d.pop(m, -2), xs.count(m), len(s), bool(m), bool(u64(0)))
+261 102 dd = {1: 2, 3: 4}
+262 103 k3 = u64(3)
+264 104 dd[k3] += 1
+268 105 dd[k3] *= 2
+272 106 print(dd, dd[k3])
+275 107 del dd[k3]
+276 108 print(dd)
+277 109 r = round(u8(250))
+280 110 print(r + 10, round(m >> 2) + 1, "%d %x %d" % (u8(250), u8(3), i64(-5)), "%*d|" % (u8(4), u8(7)))
+f 179 292 84 kept
+295 113 def main() -> None:
+303 114 print(FILE_A, FILE_H, RANK_8, ALL)
+304 115 print(ALL == u64(18446744073709551615), ALL > 0, RANK_8 > FILE_A, ALL == u64(-1))
+307 116 h8 = u64(1) << 63
+309 117 print(h8, h8 << 1, north(RANK_8), west(h8), east(h8))
+313 118 b = Board(u64(0xFFFF), RANK_8 | u64(0x00FF000000000000))
+316 119 occ = b.occupied()
+318 120 print(b, popcount(occ), popcount(~occ), lsb(b.black), squares(RANK_8)[-1])
+332 121 print(squares(king_moves(0)), squares(king_moves(63)), popcount(king_moves(27)))
+339 122 x = u64(5)
+340 123 x -= 7
+341 124 x *= 3
+342 125 print(x, x // 2, x % 1000, x ^ ALL, -x, +x)
+345 126 y = u8(250)
+346 127 y += 10
+347 128 print(y, u8(200) * 2, u8(3) - 5, ~u8(0), u8(255) << 4, u8(255) >> 4)
+358 129 z = i8(127)
+359 130 z += 1
+360 131 print(z, -i8(-128), i8(-7) // 2, i8(-7) % 2, i8(-128) // -1, i8(-1) >> 10)
+370 132 print(i32(2147483647) + 1, i64(-9223372036854775807) - 2, u32(0) - 1, u16(65535) + 1)
+379 133 print(1 + u8(255), 3 - u16(5), 1 << u8(10), u32(7) / 2, u8(3) ** 2)
+388 134 print(int(h8 >> 1) + 1, int(u8(255)) * 2, f"{h8:x} {ALL}", str(RANK_8), repr(u64(9)))
+392 135 counts: list[u8] = [u8(254), u8(1)]
+394 136 counts[0] += 3
+396 137 print(counts, sorted([h8, u64(1), ALL]))
+398 138 d = Drone()
+400 139 reflect.set(d, "armour", (1 << 40) + 7)   # kept modulo 2**32, as i32(x) is
+401 140 print(d.armour, d)
+402 141 kept()
+f 296 403 113 main

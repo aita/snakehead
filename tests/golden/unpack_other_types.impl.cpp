@@ -36,7 +36,7 @@ void f(Optional<Int> a, Optional<Int> b)
     if (a != none) {
         // L8: a, b = b, a
         std::pair<Optional<Int>, Int> values_1 = std::pair<Optional<Int>, Int>{b, *a};
-                SNK_KEEP(values_1, a); SNK_GC();
+                SNK_KEEP(values_1); SNK_GC();
         a = values_1.first;  SNK_KEEP(a);
         Int unpacked8 = values_1.second;  SNK_DROP(values_1);
         b = Optional<Int>{py::some, unpacked8};  SNK_KEEP(b);
@@ -45,14 +45,14 @@ void f(Optional<Int> a, Optional<Int> b)
             SNK_CHECK_GC(9);
     if (a != none && b != none) {
         auto held = std::pair<std::pair<Int, Int>, Int>{std::pair<Int, Int>{*b, *a}, *a};
-                SNK_KEEP(held, b, a); SNK_GC();
+                SNK_KEEP(held); SNK_GC();
         auto& [unpacked11, unpacked11_2] = held;
         auto held_2 = unpacked11;  SNK_KEEP(held_2);
         auto& [unpacked11_3, unpacked11_4] = held_2;
         a = Optional<Int>{py::some, unpacked11_3};  SNK_KEEP(a);
         b = Optional<Int>{py::some, unpacked11_4};  SNK_KEEP(b);
         Int c = unpacked11_2;  SNK_KEEP(c);
-        py::print(*a, *b, c);  SNK_KEEP(a, b, c); SNK_CHECK_GC(12);
+        py::print(*a, *b, c);  SNK_CHECK_GC(12);
     }
 }
 
@@ -138,8 +138,7 @@ void snk_h_top()
     str snk_u = py::type_attr_name(py::type_of(g_1));  SNK_KEEP(snk_u); SNK_DROP(g_1); SNK_GC();
     A* g_2 = unpack_other_types::g(py::make<B>());  SNK_KEEP(g_2); SNK_CHECK(33);
     str snk_u_1 = py::type_attr_name(py::type_of(g_2));  SNK_KEEP(snk_u_1); SNK_DROP(g_2); SNK_GC();
-    py::print(snk_u, snk_u_1);
-            SNK_KEEP(snk_u, snk_u_1); SNK_DROP(snk_u, snk_u_1); SNK_CHECK_GC(33);
+    py::print(snk_u, snk_u_1);  SNK_DROP(snk_u, snk_u_1); SNK_CHECK_GC(33);
 
     unpack_other_types::h(std::variant<Int, str>{std::in_place_index<0>, 3}, 1.5,
             list<std::pair<Int, str>>{std::pair<Int, str>{8, "e"}});  SNK_CHECK(52);

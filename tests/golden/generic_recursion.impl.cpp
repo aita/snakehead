@@ -36,8 +36,7 @@ void main()
     Int swap_2 = generic_recursion::swap<Int, str>(1, "a", 4);  SNK_KEEP(swap_2); SNK_CHECK(76);
     str fixed_1 = generic_recursion::fixed<str>("x", 3);  SNK_KEEP(fixed_1); SNK_CHECK(76);
     Int larger_1 = generic_recursion::larger<double>(1.5, 2);  SNK_CHECK(76);
-    py::print(swap_1, swap_2, fixed_1, larger_1);
-            SNK_KEEP(fixed_1, swap_1, swap_2); SNK_DROP(fixed_1); SNK_CHECK_GC(76);
+    py::print(swap_1, swap_2, fixed_1, larger_1);  SNK_DROP(fixed_1); SNK_CHECK_GC(76);
     // L77: print(even("e", 4), odd(1, 4), apply(lambda v: v * 2, 3, 4))
     bool even_1 = generic_recursion::even<str>("e", 4);  SNK_CHECK(77);
     bool odd_1 = generic_recursion::odd<Int>(1, 4);  SNK_CHECK(77);
@@ -53,8 +52,7 @@ void main()
     Node<std::pair<Int, str>>* of_1 = n->of<str>("y");  SNK_KEEP(of_1); SNK_DROP(n); SNK_CHECK(79);
     Node<std::pair<std::pair<Int, str>, double>>* of_2 = of_1->of<double>(2.5);
             SNK_KEEP(of_2); SNK_DROP(of_1); SNK_CHECK(79);
-    py::print(count_1, snk_u, of_2->x);
-            SNK_KEEP(count_1, snk_u); SNK_DROP(of_2, snk_u); SNK_CHECK_GC(79);
+    py::print(count_1, snk_u, of_2->x);  SNK_DROP(of_2, snk_u); SNK_CHECK_GC(79);
 }
 
 // generic_recursion.py's top, which the initialisation runs.

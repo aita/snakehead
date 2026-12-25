@@ -23,7 +23,7 @@ Int lambda_closure_0::operator()(str k)
 {
     SNK_DEF("<lambda>", 6, Int);
 
-    // L6: d[k]))
+    // L6: d[k]
     Int item_1{};
     SNK_REQUIRE(d.item(k, item_1), 6);
     return item_1;
@@ -46,9 +46,8 @@ void main()
     list<str> snk_u = d.keys_view().list();  SNK_KEEP(snk_u); SNK_GC();
     fn<Int(str)> snk_u_3 = lambda_closure_0{d};
     list<str> tmp_1 = py::sorted_by(snk_u, snk_u_3, false);
-            SNK_KEEP(tmp_1, snk_u); SNK_DROP(snk_u); SNK_CHECK_GC(6);
-    py::print(snk_u_1, snk_u_2, tmp_1);
-            SNK_KEEP(snk_u_1, snk_u_2, tmp_1); SNK_DROP(snk_u_1, snk_u_2, tmp_1); SNK_CHECK_GC(6);
+            SNK_KEEP(tmp_1); SNK_DROP(snk_u); SNK_CHECK_GC(6);
+    py::print(snk_u_1, snk_u_2, tmp_1);  SNK_DROP(snk_u_1, snk_u_2, tmp_1); SNK_CHECK_GC(6);
     // L7: print(list(d), tuple(d), sorted(set(d)), min(d), max(d))
     list<str> snk_u_4 = d.keys_view().list();  SNK_KEEP(snk_u_4); SNK_GC();
     tuple_of<str> snk_u_5 = py::to_tuple(d.keys_view().list());  SNK_KEEP(snk_u_5); SNK_GC();
@@ -57,17 +56,15 @@ void main()
     str tmp_3 = py::list_min(d.keys_view().list());  SNK_KEEP(tmp_3); SNK_CHECK_GC(7);
     str tmp_4 = py::list_max(d.keys_view().list());  SNK_KEEP(tmp_4); SNK_CHECK_GC(7);
     py::print(snk_u_4, snk_u_5, snk_u_6, tmp_3, tmp_4);
-            SNK_KEEP(snk_u_4, snk_u_5, snk_u_6, tmp_3, tmp_4);
             SNK_DROP(snk_u_4, snk_u_5, snk_u_6, tmp_3, tmp_4); SNK_CHECK_GC(7);
     list<str> ks = d.keys_view().list();  SNK_KEEP(ks); SNK_GC();
     d.set("z", 9);
-    py::print(ks, d.keys_view().list());  SNK_KEEP(ks); SNK_DROP(d, ks); SNK_CHECK_GC(10);
+    py::print(ks, d.keys_view().list());  SNK_DROP(d, ks); SNK_CHECK_GC(10);
     dict<Int, double> e = dict<Int, double>{{3, 0.5}, {1, 1.5}};  SNK_KEEP(e);
     // L12: print(sorted(e), max(e), list(e))
     list<Int> snk_u_7 = py::sorted(e.keys_view().list(), false);  SNK_KEEP(snk_u_7); SNK_GC();
     Int tmp_5 = py::list_max(e.keys_view().list());  SNK_KEEP(tmp_5); SNK_CHECK_GC(12);
-    py::print(snk_u_7, tmp_5, e.keys_view().list());
-            SNK_KEEP(snk_u_7, tmp_5); SNK_DROP(e, snk_u_7); SNK_CHECK_GC(12);
+    py::print(snk_u_7, tmp_5, e.keys_view().list());  SNK_DROP(e, snk_u_7); SNK_CHECK_GC(12);
     dict<Int, Int> empty;  SNK_KEEP(empty);
     py::print(empty.keys_view().list(), py::sorted(empty.keys_view().list(), false));
             SNK_DROP(empty); SNK_CHECK_GC(14);

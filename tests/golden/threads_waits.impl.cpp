@@ -172,7 +172,7 @@ SNK_SMALL void on_result()
     // L79: OUT.append(f"result {FUTURE.result()}")
     Int tmp_1 = py::load_global(threads_waits::FUTURE)->result();
             SNK_KEEP(tmp_1); SNK_CHECK_GC(79);
-    str value_1 = py::format("result ", tmp_1);  SNK_KEEP(value_1, tmp_1); SNK_CHECK_GC(79);
+    str value_1 = py::format("result ", tmp_1);  SNK_KEEP(value_1); SNK_CHECK_GC(79);
     py::load_global(threads_waits::OUT_).append(value_1);
 }
 
@@ -211,7 +211,7 @@ void during(fn<void()> wait, fn<void()> replace)
     waiter->join(Optional<double>{py::nothing});  SNK_DROP(waiter); SNK_CHECK(95);
     // L96: print(OUT.pop(), n)
     str tmp_1 = py::load_global(threads_waits::OUT_).pop();  SNK_KEEP(tmp_1); SNK_CHECK_GC(96);
-    py::print(tmp_1, n);  SNK_KEEP(n, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(96);
+    py::print(tmp_1, n);  SNK_DROP(tmp_1); SNK_CHECK_GC(96);
 }
 
 // L99: def new_lock() -> None:

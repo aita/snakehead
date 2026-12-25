@@ -103,9 +103,9 @@ template <class R> R wrapper_closure_4<R>::operator()(Int x)
 {
     SNK_DEF_RECURSIVE("wrapper", 54, R);  SNK_ROOTS(x, (R) result_1);
 
-    py::print("call", x);  SNK_KEEP(x); SNK_CHECK_GC(55);
+    py::print("call", x);  SNK_CHECK_GC(55);
     // L56: return f(x)
-    R result_1 = f(x);  SNK_KEEP(result_1, x); SNK_DROP(x); SNK_CHECK_GC(56);
+    R result_1 = f(x);  SNK_KEEP(result_1); SNK_DROP(x); SNK_CHECK_GC(56);
     return result_1;
 }
 

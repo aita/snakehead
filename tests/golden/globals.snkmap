@@ -44,14 +44,14 @@ file globals.impl.cpp globals.py
 41 19 score.Board().reset()
 42 20 print(score.SCORE, score.HISTORY, HISTORY)
 44 21 print(list(ticker(3)), score.TICKS, score.counter(), score.TICKS)
-55 22 double()
-56 23 double()
-57 24 print(LOCAL)
-f 30 58 14 main
-61 3 import score
-66 4 from score import HISTORY, NAME, SCORE, add, ticker
-70 6 LOCAL = 1
-f 62 71 1 <module>
-75 3 import score
-94 14 def main() -> None:
-99 28 main()
+54 22 double()
+55 23 double()
+56 24 print(LOCAL)
+f 30 57 14 main
+60 3 import score
+65 4 from score import HISTORY, NAME, SCORE, add, ticker
+69 6 LOCAL = 1
+f 61 70 1 <module>
+74 3 import score
+93 14 def main() -> None:
+98 28 main()

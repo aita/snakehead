@@ -80,7 +80,7 @@ void main()
             Int snk_u = py::len(py::exception_args(e));  SNK_KEEP(snk_u);
             str tmp_2 = py::exception_repr(e);  SNK_KEEP(tmp_2); SNK_CHECK(31);
             py::print("caught", system_exit::union_text_(tmp_1), snk_u, tmp_2);
-                    SNK_KEEP(snk_u, tmp_2); SNK_DROP(tmp_1, tmp_2); SNK_CHECK(31);
+                    SNK_DROP(tmp_1, tmp_2); SNK_CHECK(31);
         } SNK_END_TRY
     }
             SNK_DROP(codes);
@@ -122,7 +122,7 @@ void main()
                 SNK_KEEP(tmp_5); SNK_CHECK_GC(50);
         str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(50);
         py::print(snk_u_1, system_exit::union_text_(tmp_5), tmp_6);
-                SNK_KEEP(snk_u_1, tmp_6); SNK_DROP(snk_u_1, tmp_5, tmp_6); SNK_CHECK_GC(50);
+                SNK_DROP(snk_u_1, tmp_5, tmp_6); SNK_CHECK_GC(50);
     } SNK_END_TRY
     SNK_TRY {
         // L52: raise SystemExit
@@ -144,7 +144,7 @@ void main()
                 SNK_KEEP(tmp_8); SNK_CHECK_GC(59);
         code = tmp_8;  SNK_KEEP(code); SNK_DROP(tmp_8);
         if (code.index() == 1) {
-            py::print((*std::get_if<1>(&code)).upper());  SNK_KEEP(code); SNK_CHECK_GC(61);
+            py::print((*std::get_if<1>(&code)).upper());  SNK_CHECK_GC(61);
         }
     } SNK_END_GUARD  SNK_DROP(code); SNK_PASS();
     bool flag = true;

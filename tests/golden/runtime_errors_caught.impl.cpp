@@ -56,7 +56,7 @@ str saug(str s, Int n)
     } SNK_EXCEPT(OverflowError, e) {
         // L18: print("s", s, e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
-        py::print("s", s, tmp_1);  SNK_KEEP(s, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(18);
+        py::print("s", s, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(18);
     } SNK_END_TRY
     return s;
 }
@@ -110,24 +110,24 @@ void main()
                     double half_1 = runtime_errors_caught::half(big);  SNK_CHECK(40);
                     py::print(half_1);
                 } else if (k == 4) {
-                    xs.insert(big, 1);  SNK_KEEP(big); SNK_CHECK(42);
+                    xs.insert(big, 1);  SNK_CHECK(42);
                 } else if (k == 5) {
-                    xs.pop(big);  SNK_KEEP(big); SNK_CHECK(44);
+                    xs.pop(big);  SNK_CHECK(44);
                 } else if (k == 6) {
                     // L46: print("a".center(big))
-                    str tmp_1 = str("a").center(big);  SNK_KEEP(big); SNK_CHECK(46);
+                    str tmp_1 = str("a").center(big);  SNK_CHECK(46);
                     py::print(tmp_1);  SNK_CHECK(46);
                 } else if (k == 7) {
                     // L48: print("a".zfill(big))
-                    str tmp_2 = str("a").zfill(big);  SNK_KEEP(big); SNK_CHECK(48);
+                    str tmp_2 = str("a").zfill(big);  SNK_CHECK(48);
                     py::print(tmp_2);  SNK_CHECK(48);
                 } else if (k == 8) {
                     // L50: print("a b".split(" ", big))
-                    list<str> tmp_3 = str("a b").split(" ", big);  SNK_KEEP(big); SNK_CHECK(50);
+                    list<str> tmp_3 = str("a b").split(" ", big);  SNK_CHECK(50);
                     py::print(tmp_3);  SNK_CHECK(50);
                 } else if (k == 9) {
                     // L52: print("a".replace("a", "b", big))
-                    str tmp_4 = str("a").replace("a", "b", big);  SNK_KEEP(big); SNK_CHECK(52);
+                    str tmp_4 = str("a").replace("a", "b", big);  SNK_CHECK(52);
                     py::print(tmp_4);  SNK_CHECK(52);
                 } else if (k == 10) {
                     // L54: print(xs[::0])
@@ -143,18 +143,18 @@ void main()
                             SNK_CHECK(58);
                     py::print(tmp_7);
                 } else if (k == 13) {
-                    xs.erase(big);  SNK_KEEP(big); SNK_CHECK(60);
+                    xs.erase(big);  SNK_CHECK(60);
                 } else if (k == 14) {
-                    b.insert(big, 1);  SNK_KEEP(big); SNK_CHECK(62);
+                    b.insert(big, 1);  SNK_CHECK(62);
                 } else if (k == 15) {
                     b.insert(0, 256);  SNK_CHECK(64);
                 } else if (k == 16) {
-                    b.pop(big);  SNK_KEEP(big); SNK_CHECK(66);
+                    b.pop(big);  SNK_CHECK(66);
                 } else if (k == 17) {
                     b.append(300);  SNK_CHECK(68);
                 } else if (k == 18) {
                     // L70: print(bytes(big))
-                    bytes tmp_8 = bytes::of_count(big);  SNK_KEEP(big); SNK_CHECK(70);
+                    bytes tmp_8 = bytes::of_count(big);  SNK_CHECK(70);
                     py::print(tmp_8);
                 } else if (k == 19) {
                     // L72: print(bytearray(-1))
@@ -168,7 +168,7 @@ void main()
                     b *= big;  SNK_KEEP(b); SNK_CHECK(76);
                 } else if (k == 22) {
                     // L78: print(chr(big))
-                    str tmp_10 = py::chr(big);  SNK_KEEP(big); SNK_CHECK(78);
+                    str tmp_10 = py::chr(big);  SNK_CHECK(78);
                     py::print(tmp_10);  SNK_CHECK(78);
                 } else if (k == 23) {
                     // L80: print(f"{big:.2f}")
@@ -177,25 +177,24 @@ void main()
                     py::print(py::format(py::fixed(value_2, 2)));
                 } else if (k == 24) {
                     // L82: print(str(big**20))
-                    str tmp_11 = py::to_str(py::ipow(big, 20));  SNK_KEEP(big); SNK_CHECK(82);
+                    str tmp_11 = py::to_str(py::ipow(big, 20));  SNK_CHECK(82);
                     py::print(tmp_11);
                 } else if (k == 25) {
-                    py::print(list<Int>{py::ipow(big, 20)});  SNK_KEEP(big); SNK_CHECK(84);
+                    py::print(list<Int>{py::ipow(big, 20)});  SNK_CHECK(84);
                 } else if (k == 26) {
                     // L86: print(f"{big**20}")
-                    str value_3 = py::format(py::ipow(big, 20));  SNK_KEEP(big); SNK_CHECK(86);
+                    str value_3 = py::format(py::ipow(big, 20));  SNK_CHECK(86);
                     py::print(value_3);
                 } else if (k == 27) {
                     // L88: print("%*d" % (big, 3))
                     str tmp_12 = py::percent_spec("", "d", "d", big, false, 0);
-                            SNK_KEEP(tmp_12, big); SNK_CHECK(88);
+                            SNK_KEEP(tmp_12); SNK_CHECK(88);
                     str tmp_13 = py::format_int(3, py::format(tmp_12));
-                            SNK_KEEP(tmp_13, tmp_12); SNK_DROP(tmp_12); SNK_CHECK(88);
-                    py::print(py::format(tmp_13));
-                            SNK_KEEP(tmp_13); SNK_DROP(tmp_13); SNK_CHECK(88);
+                            SNK_KEEP(tmp_13); SNK_DROP(tmp_12); SNK_CHECK(88);
+                    py::print(py::format(tmp_13));  SNK_DROP(tmp_13); SNK_CHECK(88);
                 } else if (k == 28) {
                     // L90: print("a".expandtabs(big))
-                    str tmp_14 = str("a").expandtabs(big);  SNK_KEEP(big); SNK_CHECK(90);
+                    str tmp_14 = str("a").expandtabs(big);  SNK_CHECK(90);
                     py::print(tmp_14);  SNK_CHECK(90);
                 } else if (k == 29) {
                     // L92: print(big / 3)
@@ -244,11 +243,11 @@ void main()
                 // L114: print(k, type(e).__name__, e)
                 str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u);
                 str tmp_22 = py::exception_str(e);  SNK_CHECK(114);
-                py::print(k, snk_u, tmp_22);  SNK_KEEP(snk_u); SNK_DROP(snk_u); SNK_CHECK(114);
+                py::print(k, snk_u, tmp_22);  SNK_DROP(snk_u); SNK_CHECK(114);
             } SNK_END_TRY
         }
     }
-    py::print(xs, b);  SNK_KEEP(b, xs); SNK_DROP(b, xs); SNK_CHECK_GC(115);
+    py::print(xs, b);  SNK_DROP(b, xs); SNK_CHECK_GC(115);
 }
 
 // runtime_errors_caught.py's top, which the initialisation runs.

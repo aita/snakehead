@@ -180,15 +180,15 @@ void main()
     py::print(get_1);  SNK_CHECK_GC(86);
     element_errors::aug(xs, 1, 5);  SNK_CHECK(87);
     element_errors::put(xs, 0, 9);  SNK_CHECK(88);
-    py::print(xs);  SNK_KEEP(xs); SNK_CHECK_GC(89);
+    py::print(xs);  SNK_CHECK_GC(89);
     dict<str, Int> d = dict<str, Int>{{"a", 1}};  SNK_KEEP(d);
     element_errors::daug(d, "a");  SNK_CHECK(91);
     // L92: print(d, text("xa", 1))
     bool text_1 = element_errors::text("xa", 1);  SNK_CHECK(92);
-    py::print(d, text_1);  SNK_KEEP(d); SNK_CHECK_GC(92);
+    py::print(d, text_1);  SNK_CHECK_GC(92);
     dict<str, list<Int>> e = dict<str, list<Int>>{{"k", list<Int>{0}}};  SNK_KEEP(e);
     element_errors::daug2(e, "k");  SNK_CHECK(94);
-    py::print(e);  SNK_KEEP(e); SNK_CHECK_GC(95);
+    py::print(e);  SNK_CHECK_GC(95);
     bytearray b = bytearray::of_view(py::bytes_literal<"abc">());  SNK_KEEP(b); SNK_GC();
     // L97: print(by(b, 0, 7))
     Int by_1 = element_errors::by(b, 0, 7);  SNK_CHECK(97);
@@ -204,8 +204,7 @@ void main()
                 str print_arg3 = py::exception_repr(x);  SNK_KEEP(print_arg3); SNK_CHECK(102);
                 str print_text2 = py::exception_str(x);  SNK_CHECK(102);
                 py::print(n, print_arg1, print_text2, print_arg3);
-                        SNK_KEEP(print_arg1, print_arg3); SNK_DROP(print_arg1, print_arg3);
-                        SNK_CHECK(102);
+                        SNK_DROP(print_arg1, print_arg3); SNK_CHECK(102);
             } SNK_END_TRY
         }
     }

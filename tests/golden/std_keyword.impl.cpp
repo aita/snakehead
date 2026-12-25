@@ -51,7 +51,7 @@ void snk_h_top()
             bool snk_u = ::snk::keyword::iskeyword(word_2);
             str word_3 = std_keyword::word;  SNK_KEEP(word_3);
             py::print(word_1, snk_u, ::snk::keyword::issoftkeyword(word_3));
-                    SNK_KEEP(word_1); SNK_DROP(word_1, word_3); SNK_CHECK(7);
+                    SNK_DROP(word_1, word_3); SNK_CHECK(7);
         }
     }
 }

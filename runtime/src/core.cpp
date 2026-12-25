@@ -697,6 +697,8 @@ static void collector_step()
 #endif
     const std::uint32_t depth = snakehead::gc::unrooted_frames();
 #if defined(SNAKEHEAD_THREADS)
+    if (threading::pass_wanted())
+        threading::at_safe_point();
     if (threading::stop_wanted())
         threading::stopping_point(depth == ctx().rooted_depth);
 #endif

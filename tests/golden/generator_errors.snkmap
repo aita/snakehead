@@ -109,44 +109,44 @@ l 663 664
 672 122 print(ei.send(3))
 675 123 try:
 676 124 ei.send("s")
-l 676 678
-679 126 print("either done")
-l 679 680
-682 128 s = selfish()
-683 129 holder.g = s
-686 130 print(next(s))
-689 131 print(next(s))
-691 132 try:
-692 133 next(s)
-l 692 693
-694 135 print("selfish done")
-l 694 695
-697 137 st = stubborn()
-700 138 print(next(st))
-702 139 try:
-703 140 st.close()
-l 703 704
-706 142 print("RuntimeError:", err)
-l 705 708
-710 143 print("still running:", next(st))
-712 144 try:
-713 145 next(st)
-l 713 714
-715 147 print("stubborn done")
-l 715 716
-718 149 fresh = echo()
-719 150 try:
-720 151 fresh.throw(KeyError("thrown"))
-l 720 722
-724 153 print("KeyError:", k)
-l 723 726
-727 154 try:
-728 155 next(fresh)
-l 728 729
-730 157 print("fresh done")
-l 730 731
-f 609 732 92 main
-735 50 holder = Holder()
-f 736 740 1 <module>
-763 92 def main() -> None:
-768 161 main()
+l 676 677
+678 126 print("either done")
+l 678 679
+681 128 s = selfish()
+682 129 holder.g = s
+685 130 print(next(s))
+688 131 print(next(s))
+690 132 try:
+691 133 next(s)
+l 691 692
+693 135 print("selfish done")
+l 693 694
+696 137 st = stubborn()
+699 138 print(next(st))
+701 139 try:
+702 140 st.close()
+l 702 703
+705 142 print("RuntimeError:", err)
+l 704 707
+709 143 print("still running:", next(st))
+711 144 try:
+712 145 next(st)
+l 712 713
+714 147 print("stubborn done")
+l 714 715
+717 149 fresh = echo()
+718 150 try:
+719 151 fresh.throw(KeyError("thrown"))
+l 719 721
+723 153 print("KeyError:", k)
+l 722 725
+726 154 try:
+727 155 next(fresh)
+l 727 728
+729 157 print("fresh done")
+l 729 730
+f 609 731 92 main
+734 50 holder = Holder()
+f 735 739 1 <module>
+762 92 def main() -> None:
+767 161 main()

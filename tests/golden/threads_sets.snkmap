@@ -84,11 +84,11 @@ l 311 315
 317 569 with _counter_lock:
 318 572 if target != "":
 320 573 return f"Thread-{n} ({target})"
-326 574 return f"Thread-{n}"
-335 30 TIMEOUT_MAX: float = 9223372036.0
-339 400 _counter_lock = Lock()
-341 401 _counter: int = 0
-346 30 TIMEOUT_MAX: float = 9223372036.0
+325 574 return f"Thread-{n}"
+334 30 TIMEOUT_MAX: float = 9223372036.0
+338 400 _counter_lock = Lock()
+340 401 _counter: int = 0
+345 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_sets.cppm threads_sets.py
 0 114 main()
 31 7 class Key:
@@ -200,36 +200,36 @@ f 391 425 98 changes
 439 72 s = Shared()
 440 73 lost: list[int] = []
 444 74 ts = [Thread(target=adds, args=(s, k, 300, lost)) for k in range(3)] + [
-457 75 Thread(target=reads, args=(s, 60, lost))
-463 74 ts = [Thread(target=adds, args=(s, k, 300, lost)) for k in range(3)] + [
-464 75 Thread(target=reads, args=(s, 60, lost))
-466 77 for t in ts:
-468 78 t.start()
-470 79 for t in ts:
-472 80 t.join()
-475 82 left = [k * 10000 + i for k in range(3) for i in range(50) if (250 + i) % 3 != 0]
-494 83 print(
-495 85 sorted(s.ints) == left,
-496 83 print(
-497 86 len(s.keys) == len(left),
-498 83 print(
-499 87 len(s.pairs) == len(left),
-505 89 print(
-506 90 sorted(s.updated) == [k * 10000 + i for k in range(3) for i in range(50)],
-517 89 print(
-520 91 len(s.marks),
-521 89 print(
-523 94 order = {i * 37 % 101 for i in range(40)}
-531 95 box = Shared()
-532 96 box.ints = order
-534 98 def changes() -> None:
-537 106 t = Thread(target=changes)
-540 107 t.start()
-541 108 t.join()
-542 109 print(box.ints)
-543 110 print(box.ints | {1000, 1001}, box.ints - {1, 2}, box.ints ^ {2, 3})
-f 429 545 71 main
-548 1 """Sets that several threads change at once: each operation is one, with elements the runtime compares and
-f 549 553 1 <module>
-568 71 def main() -> None:
-573 114 main()
+456 75 Thread(target=reads, args=(s, 60, lost))
+462 74 ts = [Thread(target=adds, args=(s, k, 300, lost)) for k in range(3)] + [
+463 75 Thread(target=reads, args=(s, 60, lost))
+465 77 for t in ts:
+467 78 t.start()
+469 79 for t in ts:
+471 80 t.join()
+474 82 left = [k * 10000 + i for k in range(3) for i in range(50) if (250 + i) % 3 != 0]
+493 83 print(
+494 85 sorted(s.ints) == left,
+495 83 print(
+496 86 len(s.keys) == len(left),
+497 83 print(
+498 87 len(s.pairs) == len(left),
+504 89 print(
+505 90 sorted(s.updated) == [k * 10000 + i for k in range(3) for i in range(50)],
+516 89 print(
+518 91 len(s.marks),
+519 89 print(
+521 94 order = {i * 37 % 101 for i in range(40)}
+529 95 box = Shared()
+530 96 box.ints = order
+532 98 def changes() -> None:
+535 106 t = Thread(target=changes)
+538 107 t.start()
+539 108 t.join()
+540 109 print(box.ints)
+541 110 print(box.ints | {1000, 1001}, box.ints - {1, 2}, box.ints ^ {2, 3})
+f 429 543 71 main
+546 1 """Sets that several threads change at once: each operation is one, with elements the runtime compares and
+f 547 551 1 <module>
+566 71 def main() -> None:
+571 114 main()

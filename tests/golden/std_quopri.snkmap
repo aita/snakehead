@@ -123,8 +123,8 @@ file std_quopri.impl.cpp std_quopri.py
 65 10 coded = quopri.encodestring(data)
 71 11 print(coded, quopri.decodestring(coded) == data)
 79 12 print(quopri.encodestring(data, True), quopri.encodestring(data, header=True))
-87 13 print(binascii.b2a_qp(data, istext=False))
-92 14 for text in [b"=", b"=\n", b"=3", b"=41=62", b"a=\r\nb", b"==41", b"=zz", b"a_b", b"=\rxyz\nrest"]:
-103 15 print(quopri.decodestring(text), quopri.decodestring(text, header=True), binascii.a2b_qp(text))
-f 23 116 1 <module>
-120 2 import binascii
+86 13 print(binascii.b2a_qp(data, istext=False))
+91 14 for text in [b"=", b"=\n", b"=3", b"=41=62", b"a=\r\nb", b"==41", b"=zz", b"a_b", b"=\rxyz\nrest"]:
+102 15 print(quopri.decodestring(text), quopri.decodestring(text, header=True), binascii.a2b_qp(text))
+f 23 114 1 <module>
+118 2 import binascii

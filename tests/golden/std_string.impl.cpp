@@ -110,8 +110,7 @@ void substitution()
     str safe_substitute_2 = t->safe_substitute(
             Optional<dict<str, str>>{py::some, dict<str, str>{{"what", "tea"}}});
             SNK_DROP(t); SNK_CHECK(13);
-    py::print(safe_substitute_1, safe_substitute_2);
-            SNK_KEEP(safe_substitute_1); SNK_DROP(safe_substitute_1); SNK_CHECK_GC(13);
+    py::print(safe_substitute_1, safe_substitute_2);  SNK_DROP(safe_substitute_1); SNK_CHECK_GC(13);
     // L14: print(Template("").substitute(), Template("no placeholders")
     //            .substitute(), Template("no placeholders").safe_substitute())
     str substitute_2 = py::init(template_obj_1.make(),
@@ -125,18 +124,17 @@ void substitution()
             SNK_KEEP(safe_substitute_3); SNK_CHECK_GC(15);
     py::print(substitute_2, substitute_3,
             py::line_arg(safe_substitute_3));
-            SNK_KEEP(substitute_2, substitute_3);
             SNK_DROP(safe_substitute_3, substitute_2, substitute_3); SNK_CHECK_GC(15);
     // L16: print(Template("$a$b$a").substitute({"a": "x", "b": "y"}))
     str substitute_4 = py::init(template_obj_4.make(),
             "$a$b$a")->substitute(Optional<dict<str, str>>{py::some,
             dict<str, str>{{"a", "x"}, {"b", "y"}}});  SNK_KEEP(substitute_4); SNK_CHECK_GC(16);
-    py::print(substitute_4);  SNK_KEEP(substitute_4); SNK_DROP(substitute_4); SNK_CHECK_GC(16);
+    py::print(substitute_4);  SNK_DROP(substitute_4); SNK_CHECK_GC(16);
     // L17: print(Template("${a}${b}").substitute({"a": "1", "b": "2"}))
     str substitute_5 = py::init(template_obj_5.make(),
             "${a}${b}")->substitute(Optional<dict<str, str>>{py::some,
             dict<str, str>{{"a", "1"}, {"b", "2"}}});  SNK_KEEP(substitute_5); SNK_CHECK_GC(17);
-    py::print(substitute_5);  SNK_KEEP(substitute_5); SNK_DROP(substitute_5); SNK_CHECK_GC(17);
+    py::print(substitute_5);  SNK_DROP(substitute_5); SNK_CHECK_GC(17);
     // L18: print(Template("$$").substitute(), Template("$$$a").substitute({"a": "v"}),
     //            Template("$$$").safe_substitute(), Template("a$$b").substitute())
     str substitute_6 = py::init(template_obj_6.make(),
@@ -153,7 +151,6 @@ void substitution()
             SNK_KEEP(substitute_8); SNK_CHECK_GC(19);
     py::print(substitute_6, substitute_7,
             py::line_arg(safe_substitute_4), substitute_8);
-            SNK_KEEP(substitute_6, substitute_7, substitute_8);
             SNK_DROP(safe_substitute_4, substitute_6, substitute_7, substitute_8); SNK_CHECK_GC(19);
     // L21: print(Template("$_a1_2").substitute({"_a1_2": "u"}), Template("$A").substitute({"A":
     //         "upper"}))
@@ -164,8 +161,7 @@ void substitution()
             "$A")->substitute(Optional<dict<str, str>>{py::some, dict<str, str>{{"A", "upper"}}});
             SNK_KEEP(substitute_10); SNK_CHECK_GC(21);
     py::print(substitute_9, substitute_10);
-            SNK_KEEP(substitute_10, substitute_9); SNK_DROP(substitute_10, substitute_9);
-            SNK_CHECK_GC(21);
+            SNK_DROP(substitute_10, substitute_9); SNK_CHECK_GC(21);
     // L22: print(Template("$aé").substitute({"a": "X"}), Template("$a1b2").substitute({"a1b2":
     //         "digits"}))
     str substitute_11 = py::init(template_obj_12.make(),
@@ -175,8 +171,7 @@ void substitution()
             "$a1b2")->substitute(Optional<dict<str, str>>{py::some,
             dict<str, str>{{"a1b2", "digits"}}});  SNK_KEEP(substitute_12); SNK_CHECK_GC(22);
     py::print(substitute_11, substitute_12);
-            SNK_KEEP(substitute_11, substitute_12); SNK_DROP(substitute_11, substitute_12);
-            SNK_CHECK_GC(22);
+            SNK_DROP(substitute_11, substitute_12); SNK_CHECK_GC(22);
     // L23: print(Template("${ä}").safe_substitute(), Template("$1").safe_substitute(),
     //            Template("${1}").safe_substitute(), Template("${}").safe_substitute())
     str safe_substitute_5 = py::init(template_obj_14.make(),
@@ -193,7 +188,6 @@ void substitution()
             SNK_KEEP(safe_substitute_8); SNK_CHECK_GC(24);
     py::print(safe_substitute_5, safe_substitute_6,
             py::line_arg(safe_substitute_7), safe_substitute_8);
-            SNK_KEEP(safe_substitute_5, safe_substitute_6, safe_substitute_8);
             SNK_DROP(safe_substitute_5, safe_substitute_6, safe_substitute_7, safe_substitute_8);
             SNK_CHECK_GC(24);
     // L26: print(Template("$").safe_substitute(), Template("${").safe_substitute(),
@@ -220,7 +214,6 @@ void substitution()
     py::print(safe_substitute_9, safe_substitute_10,
             py::line_arg(safe_substitute_11), safe_substitute_12,
             py::line_arg(safe_substitute_13), safe_substitute_14);
-            SNK_KEEP(safe_substitute_10, safe_substitute_12, safe_substitute_14, safe_substitute_9);
             SNK_DROP(safe_substitute_10, safe_substitute_11, safe_substitute_12);
             SNK_DROP(safe_substitute_13, safe_substitute_14, safe_substitute_9); SNK_CHECK_GC(28);
     // L30: print(Template("100$ and 5$").safe_substitute(), Template("$$$").safe_substitute(),
@@ -236,7 +229,6 @@ void substitution()
             SNK_KEEP(safe_substitute_17); SNK_CHECK_GC(31);
     py::print(safe_substitute_15, safe_substitute_16,
             py::line_arg(safe_substitute_17));
-            SNK_KEEP(safe_substitute_15, safe_substitute_16);
             SNK_DROP(safe_substitute_15, safe_substitute_16, safe_substitute_17); SNK_CHECK_GC(31);
     // L33: print(Template("plain").substitute(), Template("plain").safe_substitute())
     str substitute_13 = py::init(template_obj_27.make(),
@@ -246,7 +238,6 @@ void substitution()
             "plain")->safe_substitute(Optional<dict<str, str>>{py::nothing});
             SNK_KEEP(safe_substitute_18); SNK_CHECK_GC(33);
     py::print(substitute_13, safe_substitute_18);
-            SNK_KEEP(safe_substitute_18, substitute_13);
             SNK_DROP(safe_substitute_18, substitute_13); SNK_CHECK_GC(33);
 }
 
@@ -284,7 +275,7 @@ void validity_and_ids()
             text = text_item_1;  SNK_KEEP(text); SNK_POLL(37);
             // L38: print(text, Template(text).is_valid())
             bool is_valid_1 = py::init(template_obj.make(), text)->is_valid();  SNK_CHECK(38);
-            py::print(text, is_valid_1);  SNK_KEEP(text); SNK_CHECK(38);
+            py::print(text, is_valid_1);  SNK_CHECK(38);
         }
     }
     {
@@ -309,7 +300,7 @@ void validity_and_ids()
             text = text_item_2;  SNK_KEEP(text); SNK_POLL(39);
             // L40: print(text, Template(text).is_valid())
             bool is_valid_2 = py::init(template_obj_1.make(), text)->is_valid();  SNK_CHECK(40);
-            py::print(text, is_valid_2);  SNK_KEEP(text); SNK_CHECK(40);
+            py::print(text, is_valid_2);  SNK_CHECK(40);
         }
     }
     {
@@ -336,7 +327,7 @@ void validity_and_ids()
             // L43: print(text, Template(text).get_identifiers())
             list<str> get_identifiers_1 = py::init(template_obj_2.make(), text)->get_identifiers();
                     SNK_CHECK(43);
-            py::print(text, get_identifiers_1);  SNK_KEEP(text); SNK_CHECK(43);
+            py::print(text, get_identifiers_1);  SNK_CHECK(43);
         }
     }
 }

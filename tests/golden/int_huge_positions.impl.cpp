@@ -55,71 +55,67 @@ void bounds(Int n)
     auto& [b, ba] = held_2;
     // L15: print(s[n:], s[:n], s[1:n], s[n:3], t[n:], t[:n], t[1:n], t[n:3], s[n:n], t[::n],
     //         s[n::-1], s[:n:-1])
-    str snk_u = s.slice(n, py::len(s));  SNK_KEEP(snk_u, n); SNK_GC();
-    str snk_u_1 = s.slice(0, n);  SNK_KEEP(snk_u_1, n); SNK_GC();
-    str snk_u_2 = s.slice(1, n);  SNK_KEEP(snk_u_2, n); SNK_GC();
-    str snk_u_3 = s.slice(n, 3);  SNK_KEEP(snk_u_3, n); SNK_GC();
-    str snk_u_4 = t.slice(n, py::len(t));  SNK_KEEP(snk_u_4, n); SNK_GC();
-    str snk_u_5 = t.slice(0, n);  SNK_KEEP(snk_u_5, n); SNK_GC();
-    str snk_u_6 = t.slice(1, n);  SNK_KEEP(snk_u_6, n); SNK_GC();
-    str snk_u_7 = t.slice(n, 3);  SNK_KEEP(snk_u_7, n); SNK_GC();
-    str snk_u_8 = s.slice(n, n);  SNK_KEEP(snk_u_8, n); SNK_GC();
-    str tmp_1 = t.slice(nullptr, nullptr, n);  SNK_KEEP(tmp_1, n); SNK_CHECK_GC(15);
-    str tmp_2 = s.slice(n, nullptr, -1);  SNK_KEEP(tmp_2, n); SNK_CHECK_GC(15);
-    str tmp_3 = s.slice(nullptr, n, -1);  SNK_KEEP(tmp_3, n); SNK_CHECK_GC(15);
+    str snk_u = s.slice(n, py::len(s));  SNK_KEEP(snk_u); SNK_GC();
+    str snk_u_1 = s.slice(0, n);  SNK_KEEP(snk_u_1); SNK_GC();
+    str snk_u_2 = s.slice(1, n);  SNK_KEEP(snk_u_2); SNK_GC();
+    str snk_u_3 = s.slice(n, 3);  SNK_KEEP(snk_u_3); SNK_GC();
+    str snk_u_4 = t.slice(n, py::len(t));  SNK_KEEP(snk_u_4); SNK_GC();
+    str snk_u_5 = t.slice(0, n);  SNK_KEEP(snk_u_5); SNK_GC();
+    str snk_u_6 = t.slice(1, n);  SNK_KEEP(snk_u_6); SNK_GC();
+    str snk_u_7 = t.slice(n, 3);  SNK_KEEP(snk_u_7); SNK_GC();
+    str snk_u_8 = s.slice(n, n);  SNK_KEEP(snk_u_8); SNK_GC();
+    str tmp_1 = t.slice(nullptr, nullptr, n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
+    str tmp_2 = s.slice(n, nullptr, -1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(15);
+    str tmp_3 = s.slice(nullptr, n, -1);  SNK_KEEP(tmp_3); SNK_CHECK_GC(15);
     py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5, snk_u_6, snk_u_7, snk_u_8, tmp_1,
             tmp_2, tmp_3);
-            SNK_KEEP(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5, snk_u_6, snk_u_7);
-            SNK_KEEP(snk_u_8, tmp_1, tmp_2, tmp_3);
             SNK_DROP(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5, snk_u_6, snk_u_7);
             SNK_DROP(snk_u_8, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(15);
     // L16: print(xs[n:], xs[:n], xs[1:n], xs[n:3], xs[::n], xs[n::-1])
     list<Int> snk_u_9 = xs.slice(n, py::int_constant<std::int64_t{9223372036854775807}>());
-            SNK_KEEP(snk_u_9, n); SNK_GC();
-    list<Int> snk_u_10 = xs.slice(0, n);  SNK_KEEP(snk_u_10, n); SNK_GC();
-    list<Int> snk_u_11 = xs.slice(1, n);  SNK_KEEP(snk_u_11, n); SNK_GC();
-    list<Int> snk_u_12 = xs.slice(n, 3);  SNK_KEEP(snk_u_12, n); SNK_GC();
-    list<Int> tmp_4 = xs.slice(nullptr, nullptr, n);  SNK_KEEP(tmp_4, n); SNK_CHECK_GC(16);
-    list<Int> tmp_5 = xs.slice(n, nullptr, -1);  SNK_KEEP(tmp_5, n); SNK_CHECK_GC(16);
+            SNK_KEEP(snk_u_9); SNK_GC();
+    list<Int> snk_u_10 = xs.slice(0, n);  SNK_KEEP(snk_u_10); SNK_GC();
+    list<Int> snk_u_11 = xs.slice(1, n);  SNK_KEEP(snk_u_11); SNK_GC();
+    list<Int> snk_u_12 = xs.slice(n, 3);  SNK_KEEP(snk_u_12); SNK_GC();
+    list<Int> tmp_4 = xs.slice(nullptr, nullptr, n);  SNK_KEEP(tmp_4); SNK_CHECK_GC(16);
+    list<Int> tmp_5 = xs.slice(n, nullptr, -1);  SNK_KEEP(tmp_5); SNK_CHECK_GC(16);
     py::print(snk_u_9, snk_u_10, snk_u_11, snk_u_12, tmp_4, tmp_5);
-            SNK_KEEP(snk_u_10, snk_u_11, snk_u_12, snk_u_9, tmp_4, tmp_5);
             SNK_DROP(snk_u_10, snk_u_11, snk_u_12, snk_u_9, tmp_4, tmp_5); SNK_CHECK_GC(16);
     // L17: print(b[n:], b[:n], b[1:n], b[::n], ba[n:], ba[:n], ba[1:n], ba[::n])
     bytes snk_u_13 = b.slice(n, py::int_constant<std::int64_t{9223372036854775807}>());
-            SNK_KEEP(snk_u_13, n); SNK_GC();
-    bytes snk_u_14 = b.slice(0, n);  SNK_KEEP(snk_u_14, n); SNK_GC();
-    bytes snk_u_15 = b.slice(1, n);  SNK_KEEP(snk_u_15, n); SNK_GC();
-    bytes tmp_6 = b.slice(nullptr, nullptr, n);  SNK_KEEP(tmp_6, n); SNK_CHECK_GC(17);
+            SNK_KEEP(snk_u_13); SNK_GC();
+    bytes snk_u_14 = b.slice(0, n);  SNK_KEEP(snk_u_14); SNK_GC();
+    bytes snk_u_15 = b.slice(1, n);  SNK_KEEP(snk_u_15); SNK_GC();
+    bytes tmp_6 = b.slice(nullptr, nullptr, n);  SNK_KEEP(tmp_6); SNK_CHECK_GC(17);
     bytearray snk_u_16 = ba.slice(n, py::int_constant<std::int64_t{9223372036854775807}>());
-            SNK_KEEP(snk_u_16, n); SNK_GC();
-    bytearray snk_u_17 = ba.slice(0, n);  SNK_KEEP(snk_u_17, n); SNK_GC();
-    bytearray snk_u_18 = ba.slice(1, n);  SNK_KEEP(snk_u_18, n); SNK_GC();
-    bytearray tmp_7 = ba.slice(nullptr, nullptr, n);  SNK_KEEP(tmp_7, n); SNK_CHECK_GC(17);
+            SNK_KEEP(snk_u_16); SNK_GC();
+    bytearray snk_u_17 = ba.slice(0, n);  SNK_KEEP(snk_u_17); SNK_GC();
+    bytearray snk_u_18 = ba.slice(1, n);  SNK_KEEP(snk_u_18); SNK_GC();
+    bytearray tmp_7 = ba.slice(nullptr, nullptr, n);  SNK_KEEP(tmp_7); SNK_CHECK_GC(17);
     py::print(snk_u_13, snk_u_14, snk_u_15, tmp_6, snk_u_16, snk_u_17, snk_u_18, tmp_7);
-            SNK_KEEP(snk_u_13, snk_u_14, snk_u_15, snk_u_16, snk_u_17, snk_u_18, tmp_6, tmp_7);
             SNK_DROP(snk_u_13, snk_u_14, snk_u_15, snk_u_16, snk_u_17, snk_u_18, tmp_6, tmp_7);
             SNK_GC();
     py::print(s.find("a", n), s.find("b", 0, n), s.rfind("a", n), s.rfind("a", 0, n),
-            s.count("a", n), s.count("a", 0, n));  SNK_KEEP(n); SNK_CHECK_GC(18);
+            s.count("a", n), s.count("a", 0, n));  SNK_CHECK_GC(18);
     py::print(t.find("é", n), t.find("漢", 0, n), t.rfind("é", n), t.rfind("é", 0, n),
-            t.count("é", n), t.count("é", 0, n));  SNK_KEEP(n); SNK_CHECK_GC(19);
+            t.count("é", n), t.count("é", 0, n));  SNK_CHECK_GC(19);
     py::print(s.startswith("a", n), s.startswith("a", 0, n), s.endswith("b", n),
-            s.endswith("b", 0, n));  SNK_KEEP(n); SNK_GC();
+            s.endswith("b", 0, n));  SNK_GC();
     py::print(b.find(py::bytes_literal<"a">(), n), b.find(py::bytes_literal<"b">(), 0, n),
             b.count(py::bytes_literal<"a">(), n), b.startswith(py::bytes_literal<"a">(), n),
             b.endswith(py::bytes_literal<"b">(), 0, n), ba.find(py::bytes_literal<"a">(), n));
-            SNK_KEEP(n); SNK_CHECK_GC(21);
+            SNK_CHECK_GC(21);
     list<Int> ys = xs.slice(0, py::int_constant<std::int64_t{9223372036854775807}>());
             SNK_KEEP(ys); SNK_DROP(xs); SNK_GC();
-    ys.set_slice(n, nullptr, list<Int>{7});  SNK_KEEP(n); SNK_CHECK_GC(23);
-    py::print(ys);  SNK_KEEP(ys); SNK_CHECK_GC(24);
-    ys.set_slice(nullptr, n, list<Int>{8, 9});  SNK_KEEP(n); SNK_CHECK_GC(25);
-    py::print(ys);  SNK_KEEP(ys); SNK_CHECK_GC(26);
-    ys.erase_slice(1, n);  SNK_KEEP(n); SNK_CHECK_GC(27);
-    py::print(ys);  SNK_KEEP(ys); SNK_DROP(ys); SNK_CHECK_GC(28);
-    ba.set_slice(n, nullptr, py::bytes_literal<"xy">());  SNK_KEEP(n); SNK_CHECK_GC(29);
+    ys.set_slice(n, nullptr, list<Int>{7});  SNK_CHECK_GC(23);
+    py::print(ys);  SNK_CHECK_GC(24);
+    ys.set_slice(nullptr, n, list<Int>{8, 9});  SNK_CHECK_GC(25);
+    py::print(ys);  SNK_CHECK_GC(26);
+    ys.erase_slice(1, n);  SNK_CHECK_GC(27);
+    py::print(ys);  SNK_DROP(ys); SNK_CHECK_GC(28);
+    ba.set_slice(n, nullptr, py::bytes_literal<"xy">());  SNK_CHECK_GC(29);
     py::print(ba);  SNK_GC();
-    ba.erase_slice(nullptr, n);  SNK_KEEP(n); SNK_DROP(n); SNK_CHECK_GC(31);
+    ba.erase_slice(nullptr, n);  SNK_DROP(n); SNK_CHECK_GC(31);
     py::print(ba);  SNK_GC();
 }
 
@@ -162,13 +158,13 @@ void attempt(Int k, Int n)
     } else if (k == 3) {
         SNK_REQUIRE(xs.put(n, 4), 46);
     } else if (k == 4) {
-        xs.erase(n);  SNK_KEEP(n); SNK_CHECK_GC(48);
+        xs.erase(n);  SNK_CHECK_GC(48);
     } else if (k == 5) {
         // L50: print(xs.pop(n))
-        Int tmp_1 = xs.pop(n);  SNK_KEEP(tmp_1, n); SNK_CHECK_GC(50);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(50);
+        Int tmp_1 = xs.pop(n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(50);
+        py::print(tmp_1);  SNK_CHECK_GC(50);
     } else if (k == 6) {
-        xs.insert(n, 5);  SNK_KEEP(n); SNK_CHECK_GC(52);
+        xs.insert(n, 5);  SNK_CHECK_GC(52);
     } else if (k == 7) {
         // L54: print(b[n])
         Int item_4{};
@@ -184,155 +180,154 @@ void attempt(Int k, Int n)
     } else if (k == 10) {
         SNK_REQUIRE(ba.put(0, n), 60);
     } else if (k == 11) {
-        ba.erase(n);  SNK_KEEP(n); SNK_CHECK_GC(62);
+        ba.erase(n);  SNK_CHECK_GC(62);
     } else if (k == 12) {
         // L64: print(ba.pop(n))
-        Int tmp_2 = ba.pop(n);  SNK_KEEP(tmp_2, n); SNK_CHECK_GC(64);
-        py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_CHECK_GC(64);
+        Int tmp_2 = ba.pop(n);  SNK_KEEP(tmp_2); SNK_CHECK_GC(64);
+        py::print(tmp_2);  SNK_CHECK_GC(64);
     } else if (k == 13) {
-        ba.insert(n, 5);  SNK_KEEP(n); SNK_CHECK_GC(66);
+        ba.insert(n, 5);  SNK_CHECK_GC(66);
     } else if (k == 14) {
         ba.append(n);  SNK_CHECK(68);
     } else if (k == 15) {
         // L70: print(bytes([1, n]))
         bytes tmp_3 = bytes::of_ints(list<Int>{1, n});  SNK_KEEP(tmp_3); SNK_CHECK_GC(70);
-        py::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_GC();
+        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_GC();
     } else if (k == 16) {
         // L72: print(bytearray([1, n]))
         bytearray tmp_4 = bytearray::of_ints(list<Int>{1, n});  SNK_KEEP(tmp_4); SNK_CHECK_GC(72);
-        py::print(tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_GC();
+        py::print(tmp_4);  SNK_DROP(tmp_4); SNK_GC();
     } else if (k == 17) {
         // L74: print(bytes(n))
-        bytes tmp_5 = bytes::of_count(n);  SNK_KEEP(tmp_5, n); SNK_CHECK_GC(74);
-        py::print(tmp_5);  SNK_KEEP(tmp_5); SNK_DROP(tmp_5); SNK_GC();
+        bytes tmp_5 = bytes::of_count(n);  SNK_KEEP(tmp_5); SNK_CHECK_GC(74);
+        py::print(tmp_5);  SNK_DROP(tmp_5); SNK_GC();
     } else if (k == 18) {
         // L76: print(bytearray(n))
-        bytearray tmp_6 = bytearray::of_count(n);  SNK_KEEP(tmp_6, n); SNK_CHECK_GC(76);
-        py::print(tmp_6);  SNK_KEEP(tmp_6); SNK_DROP(tmp_6); SNK_GC();
+        bytearray tmp_6 = bytearray::of_count(n);  SNK_KEEP(tmp_6); SNK_CHECK_GC(76);
+        py::print(tmp_6);  SNK_DROP(tmp_6); SNK_GC();
     } else if (k == 19) {
         // L78: print(chr(n))
-        str tmp_7 = py::chr(n);  SNK_KEEP(tmp_7, n); SNK_CHECK_GC(78);
-        py::print(tmp_7);  SNK_KEEP(tmp_7); SNK_DROP(tmp_7); SNK_CHECK_GC(78);
+        str tmp_7 = py::chr(n);  SNK_KEEP(tmp_7); SNK_CHECK_GC(78);
+        py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(78);
     } else if (k == 20) {
         // L80: print(s * n)
         str value_1 = s * n;  SNK_KEEP(value_1); SNK_CHECK_GC(80);
-        py::print(value_1);  SNK_KEEP(value_1); SNK_DROP(value_1); SNK_CHECK_GC(80);
+        py::print(value_1);  SNK_DROP(value_1); SNK_CHECK_GC(80);
     } else if (k == 21) {
         // L82: print(xs * n)
         list<Int> value_2 = xs * n;  SNK_KEEP(value_2); SNK_CHECK_GC(82);
-        py::print(value_2);  SNK_KEEP(value_2); SNK_DROP(value_2); SNK_CHECK_GC(82);
+        py::print(value_2);  SNK_DROP(value_2); SNK_CHECK_GC(82);
     } else if (k == 22) {
         // L84: print(b * n)
         bytes value_3 = b * n;  SNK_KEEP(value_3); SNK_CHECK_GC(84);
-        py::print(value_3);  SNK_KEEP(value_3); SNK_DROP(value_3); SNK_GC();
+        py::print(value_3);  SNK_DROP(value_3); SNK_GC();
     } else if (k == 23) {
         // L86: print(ba * n)
         bytearray value_4 = ba * n;  SNK_KEEP(value_4); SNK_CHECK_GC(86);
-        py::print(value_4);  SNK_KEEP(value_4); SNK_DROP(value_4); SNK_GC();
+        py::print(value_4);  SNK_DROP(value_4); SNK_GC();
     } else if (k == 24) {
         // L88: print(s.split("b", n))
-        list<str> tmp_8 = s.split("b", n);  SNK_KEEP(tmp_8, n); SNK_CHECK_GC(88);
-        py::print(tmp_8);  SNK_KEEP(tmp_8); SNK_DROP(tmp_8); SNK_CHECK_GC(88);
+        list<str> tmp_8 = s.split("b", n);  SNK_KEEP(tmp_8); SNK_CHECK_GC(88);
+        py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(88);
     } else if (k == 25) {
         // L90: print(s.rsplit(None, n))
-        list<str> tmp_9 = s.split_whitespace(n, true);  SNK_KEEP(tmp_9, n); SNK_CHECK_GC(90);
-        py::print(tmp_9);  SNK_KEEP(tmp_9); SNK_DROP(tmp_9); SNK_CHECK_GC(90);
+        list<str> tmp_9 = s.split_whitespace(n, true);  SNK_KEEP(tmp_9); SNK_CHECK_GC(90);
+        py::print(tmp_9);  SNK_DROP(tmp_9); SNK_CHECK_GC(90);
     } else if (k == 26) {
         // L92: print(s.replace("a", "x", n))
-        str tmp_10 = s.replace("a", "x", n);  SNK_KEEP(tmp_10, n); SNK_CHECK_GC(92);
-        py::print(tmp_10);  SNK_KEEP(tmp_10); SNK_DROP(tmp_10); SNK_CHECK_GC(92);
+        str tmp_10 = s.replace("a", "x", n);  SNK_KEEP(tmp_10); SNK_CHECK_GC(92);
+        py::print(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK_GC(92);
     } else if (k == 27) {
         // L94: print(s.center(n))
-        str tmp_11 = s.center(n);  SNK_KEEP(tmp_11, n); SNK_CHECK_GC(94);
-        py::print(tmp_11);  SNK_KEEP(tmp_11); SNK_DROP(tmp_11); SNK_CHECK_GC(94);
+        str tmp_11 = s.center(n);  SNK_KEEP(tmp_11); SNK_CHECK_GC(94);
+        py::print(tmp_11);  SNK_DROP(tmp_11); SNK_CHECK_GC(94);
     } else if (k == 28) {
         // L96: print(s.ljust(n))
-        str tmp_12 = s.ljust(n);  SNK_KEEP(tmp_12, n); SNK_CHECK_GC(96);
-        py::print(tmp_12);  SNK_KEEP(tmp_12); SNK_DROP(tmp_12); SNK_CHECK_GC(96);
+        str tmp_12 = s.ljust(n);  SNK_KEEP(tmp_12); SNK_CHECK_GC(96);
+        py::print(tmp_12);  SNK_DROP(tmp_12); SNK_CHECK_GC(96);
     } else if (k == 29) {
         // L98: print(s.zfill(n))
-        str tmp_13 = s.zfill(n);  SNK_KEEP(tmp_13, n); SNK_CHECK_GC(98);
-        py::print(tmp_13);  SNK_KEEP(tmp_13); SNK_DROP(tmp_13); SNK_CHECK_GC(98);
+        str tmp_13 = s.zfill(n);  SNK_KEEP(tmp_13); SNK_CHECK_GC(98);
+        py::print(tmp_13);  SNK_DROP(tmp_13); SNK_CHECK_GC(98);
     } else if (k == 30) {
         // L100: print(s.expandtabs(n))
-        str tmp_14 = s.expandtabs(n);  SNK_KEEP(tmp_14, n); SNK_CHECK_GC(100);
-        py::print(tmp_14);  SNK_KEEP(tmp_14); SNK_DROP(tmp_14); SNK_CHECK_GC(100);
+        str tmp_14 = s.expandtabs(n);  SNK_KEEP(tmp_14); SNK_CHECK_GC(100);
+        py::print(tmp_14);  SNK_DROP(tmp_14); SNK_CHECK_GC(100);
     } else if (k == 31) {
         // L102: print(b.split(b"b", n))
         list<bytes> tmp_15 = b.split(py::bytes_literal<"b">(), n);
-                SNK_KEEP(tmp_15, n); SNK_CHECK_GC(102);
-        py::print(tmp_15);  SNK_KEEP(tmp_15); SNK_DROP(tmp_15); SNK_CHECK_GC(102);
+                SNK_KEEP(tmp_15); SNK_CHECK_GC(102);
+        py::print(tmp_15);  SNK_DROP(tmp_15); SNK_CHECK_GC(102);
     } else if (k == 32) {
         // L104: print(b.replace(b"a", b"x", n))
         bytes tmp_16 = b.replace(py::bytes_literal<"a">(), py::bytes_literal<"x">(), n);
-                SNK_KEEP(tmp_16, n); SNK_CHECK_GC(104);
-        py::print(tmp_16);  SNK_KEEP(tmp_16); SNK_DROP(tmp_16); SNK_GC();
+                SNK_KEEP(tmp_16); SNK_CHECK_GC(104);
+        py::print(tmp_16);  SNK_DROP(tmp_16); SNK_GC();
     } else if (k == 33) {
         // L106: print(b.split(None, n))
-        list<bytes> tmp_17 = b.split_whitespace(n);  SNK_KEEP(tmp_17, n); SNK_CHECK_GC(106);
-        py::print(tmp_17);  SNK_KEEP(tmp_17); SNK_DROP(tmp_17); SNK_CHECK_GC(106);
+        list<bytes> tmp_17 = b.split_whitespace(n);  SNK_KEEP(tmp_17); SNK_CHECK_GC(106);
+        py::print(tmp_17);  SNK_DROP(tmp_17); SNK_CHECK_GC(106);
     } else if (k == 34) {
         // L108: print(n in b)
-        bool tmp_18 = b.contains(n);  SNK_KEEP(n); SNK_CHECK_GC(108);
+        bool tmp_18 = b.contains(n);  SNK_CHECK_GC(108);
         py::print(tmp_18);  SNK_GC();
     } else if (k == 35) {
         ba.extend(list<Int>{n});  SNK_CHECK_GC(110);
     } else if (k == 36) {
         // L112: print(round(1.5, n))
-        double tmp_19 = py::round_float_digits(1.5, n);  SNK_KEEP(n); SNK_CHECK_GC(112);
+        double tmp_19 = py::round_float_digits(1.5, n);  SNK_CHECK_GC(112);
         py::print(tmp_19);  SNK_GC();
     } else if (k == 37) {
-        xs.set_slice(nullptr, nullptr, n, list<Int>{3});  SNK_KEEP(n); SNK_CHECK_GC(114);
-        py::print(xs);  SNK_KEEP(xs); SNK_CHECK_GC(115);
+        xs.set_slice(nullptr, nullptr, n, list<Int>{3});  SNK_CHECK_GC(114);
+        py::print(xs);  SNK_CHECK_GC(115);
     } else if (k == 38) {
-        xs.erase_slice(nullptr, nullptr, n);  SNK_KEEP(n); SNK_CHECK_GC(117);
-        py::print(xs);  SNK_KEEP(xs); SNK_CHECK_GC(118);
+        xs.erase_slice(nullptr, nullptr, n);  SNK_CHECK_GC(117);
+        py::print(xs);  SNK_CHECK_GC(118);
     } else if (k == 39) {
         // L120: xs[n] += 1
         Int item_6{};
         SNK_REQUIRE(xs.item(n, item_6), 120);
         SNK_REQUIRE(xs.put(n, item_6 + 1), 120);
     } else if (k == 40) {
-        ba.remove(n);  SNK_KEEP(n); SNK_CHECK_GC(122);
+        ba.remove(n);  SNK_CHECK_GC(122);
     } else if (k == 41) {
         // L124: print("" * n, [0][:0] * n, b"" * n)
         str value_5 = str("") * n;  SNK_KEEP(value_5); SNK_CHECK_GC(124);
         list<Int> value_6 = list<Int>{0}.slice(0, 0) * n;  SNK_KEEP(value_6); SNK_CHECK_GC(124);
         bytes value_7 = py::bytes_literal<"">() * n;  SNK_KEEP(value_7); SNK_CHECK_GC(124);
         py::print(value_5, value_6, value_7);
-                SNK_KEEP(value_5, value_6, value_7); SNK_DROP(value_5, value_6, value_7);
-                SNK_CHECK_GC(124);
+                SNK_DROP(value_5, value_6, value_7); SNK_CHECK_GC(124);
     } else if (k == 42) {
         xs *= n;  SNK_KEEP(xs); SNK_CHECK_GC(126);
-        py::print(xs);  SNK_KEEP(xs); SNK_CHECK_GC(127);
+        py::print(xs);  SNK_CHECK_GC(127);
     } else if (k == 43) {
         // L129: print(b.find(n), b.count(n))
-        Int tmp_20 = b.find(n);  SNK_KEEP(tmp_20, n); SNK_CHECK_GC(129);
-        Int tmp_21 = b.count(n);  SNK_KEEP(tmp_21, n); SNK_CHECK_GC(129);
-        py::print(tmp_20, tmp_21);  SNK_KEEP(tmp_20, tmp_21); SNK_CHECK_GC(129);
+        Int tmp_20 = b.find(n);  SNK_KEEP(tmp_20); SNK_CHECK_GC(129);
+        Int tmp_21 = b.count(n);  SNK_KEEP(tmp_21); SNK_CHECK_GC(129);
+        py::print(tmp_20, tmp_21);  SNK_CHECK_GC(129);
     } else if (k == 44) {
         // L131: print(f"{n:c}")
-        str tmp_22 = py::format_int(n, "c");  SNK_KEEP(tmp_22, n); SNK_CHECK_GC(131);
-        py::print(py::format(tmp_22));  SNK_KEEP(tmp_22); SNK_DROP(tmp_22); SNK_CHECK_GC(131);
+        str tmp_22 = py::format_int(n, "c");  SNK_KEEP(tmp_22); SNK_CHECK_GC(131);
+        py::print(py::format(tmp_22));  SNK_DROP(tmp_22); SNK_CHECK_GC(131);
     } else if (k == 45) {
         // L133: print("%c" % n)
-        str tmp_23 = py::percent_chr(n);  SNK_KEEP(tmp_23, n); SNK_CHECK_GC(133);
-        py::print(py::format(tmp_23));  SNK_KEEP(tmp_23); SNK_DROP(tmp_23); SNK_CHECK_GC(133);
+        str tmp_23 = py::percent_chr(n);  SNK_KEEP(tmp_23); SNK_CHECK_GC(133);
+        py::print(py::format(tmp_23));  SNK_DROP(tmp_23); SNK_CHECK_GC(133);
     } else if (k == 46) {
         ba *= n;  SNK_KEEP(held_2); SNK_CHECK_GC(135);
         py::print(ba);  SNK_GC();
     } else if (k == 47) {
         // L138: print(f"{1.5:.{n}f}")
-        str value_8 = py::format(".", n, "f");  SNK_KEEP(value_8, n); SNK_CHECK_GC(138);
+        str value_8 = py::format(".", n, "f");  SNK_KEEP(value_8); SNK_CHECK_GC(138);
         str tmp_24 = py::format_float(1.5, value_8);
-                SNK_KEEP(tmp_24, value_8); SNK_DROP(value_8); SNK_CHECK_GC(138);
-        py::print(py::format(tmp_24));  SNK_KEEP(tmp_24); SNK_DROP(tmp_24); SNK_CHECK_GC(138);
+                SNK_KEEP(tmp_24); SNK_DROP(value_8); SNK_CHECK_GC(138);
+        py::print(py::format(tmp_24));  SNK_DROP(tmp_24); SNK_CHECK_GC(138);
     } else if (k == 48) {
         // L140: print(f"{1.5:{n}}")
-        str value_9 = py::format(n);  SNK_KEEP(value_9, n); SNK_CHECK_GC(140);
+        str value_9 = py::format(n);  SNK_KEEP(value_9); SNK_CHECK_GC(140);
         str tmp_25 = py::format_float(1.5, value_9);
-                SNK_KEEP(tmp_25, value_9); SNK_DROP(value_9); SNK_CHECK_GC(140);
-        py::print(py::format(tmp_25));  SNK_KEEP(tmp_25); SNK_DROP(tmp_25); SNK_CHECK_GC(140);
+                SNK_KEEP(tmp_25); SNK_DROP(value_9); SNK_CHECK_GC(140);
+        py::print(py::format(tmp_25));  SNK_DROP(tmp_25); SNK_CHECK_GC(140);
     }
 }
 
@@ -360,8 +355,7 @@ void main()
                         // L150: print(k, sign, type(e).__name__, e)
                         str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u);
                         str tmp_1 = py::exception_str(e);  SNK_CHECK(150);
-                        py::print(k, sign, snk_u, tmp_1);
-                                SNK_KEEP(sign, snk_u); SNK_DROP(snk_u); SNK_CHECK(150);
+                        py::print(k, sign, snk_u, tmp_1);  SNK_DROP(snk_u); SNK_CHECK(150);
                     } SNK_END_TRY
                 }
             }

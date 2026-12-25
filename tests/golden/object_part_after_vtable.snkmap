@@ -38,14 +38,14 @@ f 139 156 51 names
 181 68 shapes.append(Square(i))
 183 70 shapes.append(Shape(i))
 188 71 print(repr(kept[2]), names(kept[2]), repr(kept[5]), names(Point(4)))
-197 72 s = kept[3]
-198 73 label = getattr(s, ["label"][0], "?")
-202 74 print(repr(s), names(s), label if isinstance(label, str) else "", isinstance(s, Labelled))
-216 75 print(sum((sh.area() for sh in shapes), 0.0))
-233 76 total = 0
-234 77 for p in kept:
-236 78 total += p.x if isinstance(p, Labelled) and not isinstance(p, Skipping) else 0
-247 79 print(total)
-f 160 248 58 main
-251 82 main()
-f 252 256 1 <module>
+196 72 s = kept[3]
+197 73 label = getattr(s, ["label"][0], "?")
+201 74 print(repr(s), names(s), label if isinstance(label, str) else "", isinstance(s, Labelled))
+214 75 print(sum((sh.area() for sh in shapes), 0.0))
+231 76 total = 0
+232 77 for p in kept:
+234 78 total += p.x if isinstance(p, Labelled) and not isinstance(p, Skipping) else 0
+245 79 print(total)
+f 160 246 58 main
+249 82 main()
+f 250 254 1 <module>

@@ -51,7 +51,7 @@ void main()
             SNK_KEEP(grow_1); SNK_CHECK_GC(25);
     std::pair<double, double> grow_2 =
             alias_beside_module_var::grow(std::pair<double, double>{0.5, 0.5});  SNK_CHECK(25);
-    py::print(grow_1, grow_2);  SNK_KEEP(grow_1); SNK_DROP(grow_1); SNK_GC();
+    py::print(grow_1, grow_2);  SNK_DROP(grow_1); SNK_GC();
     py::print(alias_beside_module_var::count(alias_beside_module_var::history),
             alias_beside_module_var::history);  SNK_CHECK_GC(26);
 }

@@ -65,9 +65,9 @@ f 156 160 76 signs
 187 81 b = {-0.0, 1.0}
 190 82 c = {-0.0}
 194 83 print(signs(a & b), signs(b & a), signs(a & c), signs(c & a), signs(a | c), signs(c | a), signs(a - {1.0}))
-218 84 a &= c
-221 85 print(signs(a))
-224 86 f = frozenset([0.0, 2.0]) & frozenset([-0.0])
-230 87 print(sorted(f))
-f 164 231 1 <module>
-235 9 BOX = Box()
+217 84 a &= c
+220 85 print(signs(a))
+223 86 f = frozenset([0.0, 2.0]) & frozenset([-0.0])
+229 87 print(sorted(f))
+f 164 230 1 <module>
+234 9 BOX = Box()

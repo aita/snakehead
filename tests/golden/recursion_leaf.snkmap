@@ -286,18 +286,18 @@ f 1409 1426 229 at_the_limit
 1444 238 p = Point(3, 4)
 1445 239 base = deepest(0, p, 0)
 1447 241 print([abs(deepest(k, p, 0) - base) <= 5 for k in range(7)], 990 < base < 1001)
-1458 242 print(many_leaves(5000), at_the_limit(0, p))
-1461 244 try:
-1462 245 p.put([], 2)
-l 1462 1463
-1465 247 print("IndexError", e)
-l 1464 1467
-1469 248 print(deepest(0, p, 0) == base, p == Point(3, 9), p != Point(1, 1))
-1474 249 print(str(Text()), repr(Shown()), str(Shown()))
-1478 250 sys.setrecursionlimit(200)
-1480 251 print(base - deepest(0, p, 0))
-1482 252 sys.setrecursionlimit(1000)
-1484 253 print(deepest(0, p, 0) == base, bottom())
-1488 254 sys.setrecursionlimit(100_000)
-1490 255 print(bottom(), ended(0))
-f 1430 1493 237 main
+1457 242 print(many_leaves(5000), at_the_limit(0, p))
+1460 244 try:
+1461 245 p.put([], 2)
+l 1461 1462
+1464 247 print("IndexError", e)
+l 1463 1466
+1468 248 print(deepest(0, p, 0) == base, p == Point(3, 9), p != Point(1, 1))
+1473 249 print(str(Text()), repr(Shown()), str(Shown()))
+1477 250 sys.setrecursionlimit(200)
+1479 251 print(base - deepest(0, p, 0))
+1481 252 sys.setrecursionlimit(1000)
+1483 253 print(deepest(0, p, 0) == base, bottom())
+1487 254 sys.setrecursionlimit(100_000)
+1489 255 print(bottom(), ended(0))
+f 1430 1492 237 main

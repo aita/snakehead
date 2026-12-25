@@ -235,7 +235,7 @@ void main()
     // L117: print(at([1, 2], 3), at([1, 2], 2))
     Int at_1 = claims::at(list<Int>{1, 2}, 3);  SNK_KEEP(at_1); SNK_CHECK(117);
     Int at_2 = claims::at(list<Int>{1, 2}, 2);  SNK_CHECK(117);
-    py::print(at_1, at_2);  SNK_KEEP(at_1); SNK_CHECK_GC(117);
+    py::print(at_1, at_2);  SNK_CHECK_GC(117);
     Rock* r = py::init(rock_obj.make(), Vec{1.0, 1.0}, Vec{-2.0, 0.5});  SNK_KEEP(r); SNK_GC();
     // L119: print(r.label(), r.speed(), b.label())
     str snk_u = r->label();

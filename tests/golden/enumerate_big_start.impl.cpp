@@ -43,12 +43,12 @@ Int churn(Int n)
                     (str) tmp_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(7);
             // L8: total += len([str(i), str(i + 1)])
-            str tmp_1 = py::to_str(i_big_1);  SNK_KEEP(tmp_1, i_big_1); SNK_CHECK(8);
+            str tmp_1 = py::to_str(i_big_1);  SNK_KEEP(tmp_1); SNK_CHECK(8);
             str tmp_2 = py::to_str(i_big_1 + 1);  SNK_CHECK(8);
             total = py::own::add<1>(total, py::len(list<str>{tmp_1, tmp_2}));
                     SNK_KEEP(total); SNK_DROP(tmp_1);
@@ -95,7 +95,7 @@ void main()
     for (std::int64_t _ = 0; _ < 4; ) {  SNK_GC_POLL(16);
         const std::int64_t _end_1 = py::range_block_end(_, 4, 1);
         for (; _ < _end_1; _++) {  SNK_GC();
-            auto held = py::next_or_stop(it);  SNK_KEEP(held, it);
+            auto held = py::next_or_stop(it);  SNK_KEEP(held);
             auto& [n, x] = held;  SNK_CHECK(17);
             // L18: total += churn(30)
             Int churn_1 = enumerate_big_start::churn(30);  SNK_CHECK(18);

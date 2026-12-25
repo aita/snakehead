@@ -122,7 +122,6 @@ void main()
             std::variant<A, B*, std::monostate>{std::in_place_index<1>,
             py::init_rooted(py::make<B>(), "z")}});  SNK_KEEP(show_3); SNK_CHECK_GC(44);
     py::print(snk_u, snk_u_1, show_1, show_2, show_3);
-            SNK_KEEP(show_1, show_2, show_3, snk_u, snk_u_1);
             SNK_DROP(show_1, show_2, show_3, snk_u, snk_u_1); SNK_CHECK_GC(44);
     list<std::pair<Int, std::variant<A, B*>>> xs{
             std::pair<Int, std::variant<A, B*>>{1,
@@ -140,7 +139,7 @@ void main()
             {"x", std::pair<Int, Optional<A>>{1, Optional<A>{py::nothing}}}};
     d.set("y", std::pair<Int, Optional<A>>{2, Optional<A>{py::some, A{5}}});
     d.set("z", std::pair<Int, Optional<A>>{3, Optional<A>{py::nothing}});
-    py::print(xs, ys, d);  SNK_KEEP(xs, ys); SNK_CHECK_GC(53);
+    py::print(xs, ys, d);  SNK_CHECK_GC(53);
     py::print(tuple_of_unions::union_text_(tuple_of_unions::maybe(0)),
             tuple_of_unions::union_text_(tuple_of_unions::maybe(1)),
             tuple_of_unions::union_text_(tuple_of_unions::maybe(2)));  SNK_CHECK_GC(54);
@@ -149,27 +148,26 @@ void main()
     py::print(tuple_of_unions::union_text_(again == none ? Optional<str>{py::nothing}
             : Optional<str>{py::some, std::get<1>(*again)}),
             tuple_of_unions::union_text_(py::len(xs) > 0 ? Optional<Int>{py::nothing}
-            : std::get<1>(tuple_of_unions::pair(3))));
-            SNK_KEEP(again); SNK_DROP(again, xs); SNK_CHECK_GC(56);
+            : std::get<1>(tuple_of_unions::pair(3))));  SNK_DROP(again, xs); SNK_CHECK_GC(56);
     std::pair<Optional<Int>, std::pair<str, Optional<double>>> t =
             std::pair<Optional<Int>, std::pair<str, Optional<double>>>{Optional<Int>{py::nothing},
             std::pair<str, Optional<double>>{"n", Optional<double>{py::nothing}}};  SNK_KEEP(t);
-    py::print(t);  SNK_KEEP(t); SNK_CHECK_GC(58);
+    py::print(t);  SNK_CHECK_GC(58);
     t = std::pair<Optional<Int>, std::pair<str, Optional<double>>>{Optional<Int>{py::some, 4},
             std::pair<str, Optional<double>>{"n", Optional<double>{py::some, 2.5}}};  SNK_KEEP(t);
     py::print(t,
             py::py_eq(t,
             std::pair<Optional<Int>, std::pair<str, Optional<double>>>{Optional<Int>{py::some, 4},
             std::pair<str, Optional<double>>{"n", Optional<double>{py::some, 2.5}}}));
-            SNK_KEEP(t); SNK_DROP(t); SNK_CHECK_GC(60);
+            SNK_DROP(t); SNK_CHECK_GC(60);
     std::pair<Base*, list<std::variant<A, B*>>> o =
             std::pair<Base*, list<std::variant<A, B*>>>{py::make<Sub>(),
             list<std::variant<A, B*>>{std::variant<A, B*>{std::in_place_index<0>, A{1}},
             std::variant<A, B*>{std::in_place_index<1>, py::init_rooted(py::make<B>(), "b")}}};
             SNK_KEEP(o); SNK_GC();
     // L62: print(o[0].name(), o[1])
-    str name_1 = std::get<0>(o)->name();  SNK_KEEP(name_1, o); SNK_GC();
-    py::print(name_1, std::get<1>(o));  SNK_KEEP(name_1, o); SNK_DROP(name_1, o); SNK_CHECK_GC(62);
+    str name_1 = std::get<0>(o)->name();  SNK_KEEP(name_1); SNK_GC();
+    py::print(name_1, std::get<1>(o));  SNK_DROP(name_1, o); SNK_CHECK_GC(62);
     list<std::pair<Int, Base*>> ob{std::pair<Int, Base*>{1, none},
             std::pair<Int, Base*>{2, py::make<Sub>()}};  SNK_KEEP(ob);
     ob.append(std::pair<Int, Base*>{3, py::make<Base>()});
@@ -178,7 +176,6 @@ void main()
     list<std::pair<Int, Optional<str>>> comp;  SNK_KEEP(comp);
     for (auto held : ob) {  SNK_KEEP(held); SNK_GC();
         auto& [n, b] = held;  SNK_POLL(66);
-        // L66: [(n, None if b is None else b.name()) for n, b in ob])
         Optional<str> value_1;
         if (b == none) {
             value_1 = Optional<str>{py::nothing};
@@ -189,7 +186,8 @@ void main()
         comp.append(std::pair<Int, Optional<str>>{n, value_1});
     }
             SNK_DROP(ob);
-    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(66);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(66);
+    // L67: for a, c in ys:
     for (auto held_2 : ys) {  SNK_KEEP(held_2);
         auto& [a, c] = held_2;  SNK_POLL(67);
         if (c == none) {  SNK_GC();

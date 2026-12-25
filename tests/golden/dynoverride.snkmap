@@ -87,30 +87,30 @@ f 159 166 87 __lt__
 f 170 176 90 __add__
 179 38 def run(b: Base) -> None:
 194 39 print(
-208 48 b.note("t")
-f 180 209 38 run
-212 51 def named(b: Base) -> str:
-217 52 try:
-219 53 return b.name(Item(4))
-l 218 221
-223 55 return f"TypeError {e}"
-l 222 226
-228 57 return f"ValueError {e}"
-l 227 231
-232 52 try:
-f 213 233 51 named
-236 94 def show(t: T) -> None:
-243 95 print(t.off(), t.f(2) is None, t.pair(3), t.names())
-f 237 250 94 show
-252 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
-f 253 259 100 <lambda>
-262 98 def same(a: U, b: U) -> None:
-268 99 try:
-270 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
-l 269 286
-288 102 print("Bad", e)
-l 287 290
-f 263 291 98 same
+207 48 b.note("t")
+f 180 208 38 run
+211 51 def named(b: Base) -> str:
+216 52 try:
+218 53 return b.name(Item(4))
+l 217 220
+222 55 return f"TypeError {e}"
+l 221 224
+226 57 return f"ValueError {e}"
+l 225 228
+229 52 try:
+f 212 230 51 named
+233 94 def show(t: T) -> None:
+240 95 print(t.off(), t.f(2) is None, t.pair(3), t.names())
+f 234 247 94 show
+249 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
+f 250 256 100 <lambda>
+259 98 def same(a: U, b: U) -> None:
+265 99 try:
+267 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
+l 266 282
+284 102 print("Bad", e)
+l 283 286
+f 260 287 98 same
 file dynoverride.cppm dynoverride.py
 32 9 class A(bases.Base):
 76 31 class B(A):
@@ -239,33 +239,33 @@ f 462 466 102 off
 555 57 a.size,
 556 59 b = B()
 558 60 print(b.count(1), b.count(1, 1, more=1), bases.named(b), bases.named(a))
-571 61 for o in [a, b]:
-580 62 print(o.count(3), o.count(3, more=1))
-589 63 print(getattr(a, "count")(5, more=2), hasattr(a, "count"))
-597 64 f = b.count
-600 65 print(f(2, more=1))
-605 66 print(bases.Base().count(2))
-608 67 print(C().ident(bases.Item(1)) is None, C().name(3))
-616 106 u = bases.U()
-619 107 print(u.off(), u.off(8), u.off(k=9))
-631 108 bases.show(u)
-634 109 bases.show(V(4))
-635 110 bases.same(V(1), V(2))
-637 111 bases.same(V(13), V(2))
-640 112 bases.same(u, bases.U())
-645 113 print(V(1) == V(1), V(1) == 3, V(5).off(1, 2), V(5).off(extra=1), V(1) + 5, V(1) < V(2))
-666 114 try:
-667 115 [u][0].off(1, 2)
-l 667 669
-671 117 print(e)
-l 670 673
-674 118 try:
-676 119 [V(1)][0].off(1, 2, 3)
-l 675 682
-684 121 print(e)
-l 683 686
-687 122 x = X()
-689 123 print(x.pair(1), x.names(), x.off())
-697 124 bases.show(x)
-f 470 700 1 <module>
-704 6 import bases
+570 61 for o in [a, b]:
+579 62 print(o.count(3), o.count(3, more=1))
+588 63 print(getattr(a, "count")(5, more=2), hasattr(a, "count"))
+596 64 f = b.count
+599 65 print(f(2, more=1))
+604 66 print(bases.Base().count(2))
+607 67 print(C().ident(bases.Item(1)) is None, C().name(3))
+615 106 u = bases.U()
+618 107 print(u.off(), u.off(8), u.off(k=9))
+629 108 bases.show(u)
+632 109 bases.show(V(4))
+633 110 bases.same(V(1), V(2))
+635 111 bases.same(V(13), V(2))
+638 112 bases.same(u, bases.U())
+643 113 print(V(1) == V(1), V(1) == 3, V(5).off(1, 2), V(5).off(extra=1), V(1) + 5, V(1) < V(2))
+663 114 try:
+664 115 [u][0].off(1, 2)
+l 664 666
+668 117 print(e)
+l 667 670
+671 118 try:
+673 119 [V(1)][0].off(1, 2, 3)
+l 672 679
+681 121 print(e)
+l 680 683
+684 122 x = X()
+686 123 print(x.pair(1), x.names(), x.off())
+693 124 bases.show(x)
+f 470 696 1 <module>
+700 6 import bases

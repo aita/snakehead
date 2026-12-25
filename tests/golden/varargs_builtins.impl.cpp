@@ -46,29 +46,26 @@ void describe(tuple_of<Int> xs)
                     (Iterator<Int>*) generator_2, (list<Int>) comp_2, (Int) elt_3,
                     (fn<bool(Int)>) snk_u_3, (Iterator<Int>*) generator_3, (frozenset<Int>) tmp_4,
                     (frozenset<Int>) tmp_5, (frozenset<Int>) tmp_6);
-    list<Int> snk_u_1 = py::sorted(xs, false);  SNK_KEEP(snk_u_1, xs); SNK_GC();
+    list<Int> snk_u_1 = py::sorted(xs, false);  SNK_KEEP(snk_u_1); SNK_GC();
     list<Int> comp;  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
-    // L6: reversed(xs)))
-    Iterator<Int>* generator_1 = py::reversed_list(xs);  SNK_KEEP(generator_1, xs); SNK_GC();
+    Iterator<Int>* generator_1 = py::reversed_list(xs);  SNK_KEEP(generator_1); SNK_GC();
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(6);
         comp.append(elt);
     }
             SNK_KEEP(elt); SNK_DROP(generator_1); SNK_CHECK(6);
-    py::print(snk_u, snk_u_1, comp);
-            SNK_KEEP(comp, snk_u, snk_u_1); SNK_DROP(comp, snk_u_1); SNK_CHECK_GC(6);
-    Iterator<Int>* it = py::iter_list(xs);  SNK_KEEP(it, xs); SNK_GC();
+    py::print(snk_u, snk_u_1, comp);  SNK_DROP(comp, snk_u_1); SNK_CHECK_GC(6);
+    Iterator<Int>* it = py::iter_list(xs);  SNK_KEEP(it); SNK_GC();
     // L8: print(next(it), next(it))
-    Int tmp_1 = py::next_or_stop(it);  SNK_KEEP(tmp_1, it); SNK_CHECK_GC(8);
-    Int tmp_2 = py::next_or_stop(it);  SNK_KEEP(tmp_2, it); SNK_DROP(it); SNK_CHECK_GC(8);
-    py::print(tmp_1, tmp_2);  SNK_KEEP(tmp_1, tmp_2); SNK_CHECK_GC(8);
+    Int tmp_1 = py::next_or_stop(it);  SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
+    Int tmp_2 = py::next_or_stop(it);  SNK_KEEP(tmp_2); SNK_DROP(it); SNK_CHECK_GC(8);
+    py::print(tmp_1, tmp_2);  SNK_CHECK_GC(8);
     // L9: print(sum(map(abs, xs)), list(filter(lambda v: v > 0, xs)))
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     Int elt_2;  SNK_KEEP(elt_2);
-    // L9: map(abs, xs)), list(filter(lambda v: v > 0, xs)))
     fn<Int(Int)> snk_u_2 = lambda_closure_0{};  SNK_KEEP(snk_u_2);
     Iterator<Int>* tmp_3 = py::map_iter(snk_u_2, py::iter_list(xs));
-            SNK_KEEP(tmp_3, snk_u_2, xs); SNK_DROP(snk_u_2); SNK_CHECK_GC(9);
+            SNK_KEEP(tmp_3); SNK_DROP(snk_u_2); SNK_CHECK_GC(9);
     Iterator<Int>* generator_2 = tmp_3;  SNK_KEEP(generator_2); SNK_DROP(tmp_3);
     while (generator_2->next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(9);
         sum_of_comp += elt_2;  SNK_KEEP(sum_of_comp);
@@ -76,22 +73,19 @@ void describe(tuple_of<Int> xs)
             SNK_KEEP(elt_2); SNK_DROP(generator_2); SNK_CHECK(9);
     list<Int> comp_2;  SNK_KEEP(comp_2);
     Int elt_3;  SNK_KEEP(elt_3);
-    // L9: filter(lambda v: v > 0, xs)))
     fn<bool(Int)> snk_u_3 = lambda_closure_1{};  SNK_KEEP(snk_u_3);
     Iterator<Int>* generator_3 = py::filter_iter(snk_u_3, py::iter_list(xs));
-            SNK_KEEP(generator_3, snk_u_3, xs); SNK_DROP(snk_u_3); SNK_GC();
+            SNK_KEEP(generator_3); SNK_DROP(snk_u_3); SNK_GC();
     while (generator_3->next(elt_3)) {  SNK_KEEP(elt_3); SNK_GC_POLL(9);
         comp_2.append(elt_3);
     }
             SNK_KEEP(elt_3); SNK_DROP(generator_3); SNK_CHECK(9);
-    py::print(sum_of_comp, comp_2);
-            SNK_KEEP(comp_2, sum_of_comp); SNK_DROP(comp_2); SNK_CHECK_GC(9);
+    py::print(sum_of_comp, comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(9);
     // L10: print(frozenset(xs) == frozenset(sorted(xs)), sorted(frozenset(xs)))
-    frozenset<Int> tmp_4 = py::frozenset_of(xs);  SNK_KEEP(tmp_4, xs); SNK_CHECK_GC(10);
+    frozenset<Int> tmp_4 = py::frozenset_of(xs);  SNK_KEEP(tmp_4); SNK_CHECK_GC(10);
     frozenset<Int> tmp_5 = py::frozenset_of(py::sorted(xs, false));
-            SNK_KEEP(tmp_5, xs); SNK_CHECK_GC(10);
-    frozenset<Int> tmp_6 = py::frozenset_of(xs);
-            SNK_KEEP(tmp_6, xs); SNK_DROP(xs); SNK_CHECK_GC(10);
+            SNK_KEEP(tmp_5); SNK_CHECK_GC(10);
+    frozenset<Int> tmp_6 = py::frozenset_of(xs);  SNK_KEEP(tmp_6); SNK_DROP(xs); SNK_CHECK_GC(10);
     py::print(tmp_4 == tmp_5, tmp_6.sorted());  SNK_DROP(tmp_4, tmp_5, tmp_6); SNK_CHECK_GC(10);
 }
 

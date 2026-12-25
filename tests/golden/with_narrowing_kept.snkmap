@@ -101,10 +101,10 @@ f 175 194 30 use
 197 1 from collections.abc import Iterator
 204 38 db = DB()
 207 39 print(f(1), f("a"), use(db, 3), db.log)
-215 40 try:
-216 41 use(db, None)
-l 216 218
-220 43 print(e, db.log)
-l 219 225
-f 198 226 1 <module>
-230 1 from collections.abc import Iterator
+214 40 try:
+215 41 use(db, None)
+l 215 217
+219 43 print(e, db.log)
+l 218 222
+f 198 223 1 <module>
+227 1 from collections.abc import Iterator

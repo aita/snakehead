@@ -137,15 +137,15 @@ void main()
     } SNK_EXCEPT(TypeError, e) {
         // L19: print(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(19);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(19);
     } SNK_END_TRY
     // L20: print(next(g))
     Any tmp_2 = py::dyn::run(py::dyn::Op(42), "", {g});  SNK_KEEP(tmp_2); SNK_CHECK_GC(20);
-    py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_CHECK_GC(20);
+    py::print(tmp_2);  SNK_CHECK_GC(20);
     // L21: print(g.send("s"))
     Any tmp_3 = py::dyn::callmethod(site_send_2, g, {py::box(str("s"))});
             SNK_KEEP(tmp_3); SNK_CHECK_GC(21);
-    py::print(tmp_3);  SNK_KEEP(tmp_3); SNK_CHECK_GC(21);
+    py::print(tmp_3);  SNK_CHECK_GC(21);
     SNK_TRY {
         py::dyn::callmethod(site_send_3, g, {py::box(list<Any>{py::box(Int(3))})});
                 SNK_CHECK_GC(23);
@@ -161,14 +161,14 @@ void main()
     dynamic_generator_send::echo* echo_1 = py::make<dynamic_generator_send::echo>();
             SNK_KEEP(echo_1);
     while (echo_1->snk_h_next(v)) {  SNK_KEEP(v); SNK_GC_POLL(30);
-        py::print(v);  SNK_KEEP(v); SNK_CHECK(31);
+        py::print(v);  SNK_CHECK(31);
     }
             SNK_KEEP(v); SNK_CHECK(30);
     h = py::dyn::from_generator(py::make<dynamic_generator_send::echo>());  SNK_KEEP(h); SNK_GC();
     // L33: print(h.send(None), next(h))
     Any tmp_4 = py::dyn::callmethod(site_send_4, h, {Any()});  SNK_KEEP(tmp_4); SNK_CHECK_GC(33);
     Any tmp_5 = py::dyn::run(py::dyn::Op(42), "", {h});  SNK_KEEP(tmp_5); SNK_CHECK_GC(33);
-    py::print(tmp_4, tmp_5);  SNK_KEEP(tmp_4, tmp_5); SNK_CHECK_GC(33);
+    py::print(tmp_4, tmp_5);  SNK_CHECK_GC(33);
     SNK_TRY {
         py::dyn::run(py::dyn::Op(42), "", {h});  SNK_CHECK_GC(35);
     } SNK_EXCEPT(StopIteration, e) {
@@ -184,9 +184,9 @@ void main()
     }
             SNK_KEEP(ZuZu38_13); SNK_CHECK(38);
     Any tmp_6 = py::dyn::run(py::dyn::Op(49), "sum", {py::box(comp)});
-            SNK_KEEP(tmp_6, comp); SNK_DROP(echo_1, echo_2, g, h, comp, ZuZu38_13, tmp_2, tmp_3);
+            SNK_KEEP(tmp_6); SNK_DROP(echo_1, echo_2, g, h, comp, ZuZu38_13, tmp_2, tmp_3);
             SNK_DROP(tmp_4, tmp_5, v); SNK_CHECK_GC(38);
-    py::print(tmp_6);  SNK_KEEP(tmp_6); SNK_DROP(tmp_6); SNK_CHECK_GC(38);
+    py::print(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK_GC(38);
 }
 
 // dynamic_generator_send.py's top, which the initialisation runs.

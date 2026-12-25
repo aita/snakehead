@@ -122,14 +122,14 @@ void attributes(::snk::creatures::Animal* a)
     Int value_1;  SNK_KEEP(value_1);
     if (py::is<::snk::creatures::Dog>(a)) {
         SNK_REQUIRE((py::attr_ok<::snk::creatures::Dog, ::snk::creatures::Animal>(a, "tricks")),
-                46);  SNK_KEEP(a); SNK_GC();
+                46);  SNK_GC();
         value_1 = py::narrowed_cast<::snk::creatures::Dog, ::snk::creatures::Animal>(a)->tricks;
                 SNK_KEEP(value_1);
     } else {
         value_1 = Int(-1);  SNK_KEEP(value_1);
     }
     py::print("tricks:", value_1, py::is<Lion>(a), py::is<::snk::creatures::Puppy>(a));
-            SNK_KEEP(value_1); SNK_CHECK_GC(46);
+            SNK_CHECK_GC(46);
     if (py::is<Cat>(a)) {
         static_cast<Cat*>(a)->lives = py::stored<Int>(static_cast<Cat*>(a),
                 static_cast<Cat*>(a)->lives - 1);
@@ -156,9 +156,9 @@ void tags()
         const py::Descriptor* print_arg1 = py::type_of(t);  SNK_KEEP(print_arg1);
         bool print_arg2 = t->eq_(py::init_rooted(badge_obj.make(), "b", 2));
         str print_text0 = t->str_();  SNK_KEEP(print_text0); SNK_CHECK(61);
-        str print_text1 = py::type_repr(print_arg1);  SNK_KEEP(print_arg1); SNK_DROP(print_arg1);
+        str print_text1 = py::type_repr(print_arg1);  SNK_DROP(print_arg1);
         py::print(print_text0, print_text1, print_arg2, true, ::snk::creatures::Tag::KIND);
-                SNK_KEEP(print_text0); SNK_DROP(print_text0); SNK_CHECK(61);
+                SNK_DROP(print_text0); SNK_CHECK(61);
         if (py::is<Medal>(t)) {
             py::print("medal", static_cast<Medal*>(t)->metal, static_cast<Medal*>(t)->level);
                     SNK_CHECK(63);
@@ -169,14 +169,13 @@ void tags()
         Int value_1;  SNK_KEEP(value_1);
         if (py::is<::snk::creatures::Badge>(t)) {
             SNK_REQUIRE((py::attr_ok<::snk::creatures::Badge, ::snk::creatures::Tag>(t, "level")),
-                    66);  SNK_KEEP(t);
+                    66);
             value_1 = py::narrowed_cast<::snk::creatures::Badge, ::snk::creatures::Tag>(t)->level;
                     SNK_KEEP(value_1);
         } else {
             value_1 = Int(0);  SNK_KEEP(value_1);
         }
-        py::print(py::is<::snk::creatures::Badge>(t), value_1, py::is<Medal>(t));
-                SNK_KEEP(value_1); SNK_CHECK(66);
+        py::print(py::is<::snk::creatures::Badge>(t), value_1, py::is<Medal>(t));  SNK_CHECK(66);
     }
             SNK_DROP(all_tags);
     ::snk::creatures::Spot s{1, 2};  SNK_KEEP(s);
@@ -187,7 +186,7 @@ void tags()
     Int print_arg4 = s.x;  SNK_KEEP(print_arg4);
     str print_text1_2 = py::type_repr(print_arg1_2);  SNK_KEEP(print_text1_2); SNK_GC();
     py::print(s, print_text1_2, print_arg2_2, print_arg3, print_arg4, "creatures");
-            SNK_KEEP(s, print_arg4, print_text1_2); SNK_DROP(s, print_text1_2); SNK_CHECK_GC(68);
+            SNK_DROP(s, print_text1_2); SNK_CHECK_GC(68);
 }
 
 // L71: def main() -> None:
@@ -215,22 +214,21 @@ void main()
         Int snk_u = ::snk::creatures::tricks_of(a);  SNK_KEEP(snk_u);
         str kind_1 = ::snk::creatures::kind(a);  SNK_CHECK(74);
         py::print(describe_1, "|", sound_1, "|", snk_u, "|", kind_1);
-                SNK_KEEP(describe_1, snk_u, sound_1); SNK_DROP(describe_1, sound_1); SNK_CHECK(74);
+                SNK_DROP(describe_1, sound_1); SNK_CHECK(74);
         // L75: print(type(a), type(a).__name__, type(a) is Cat, isinstance(a, Dog))
         const py::Descriptor* print_arg0 = py::type_of(a);  SNK_KEEP(print_arg0);
         str print_arg1 = py::type_attr_name(py::type_of(a));  SNK_KEEP(print_arg1);
         bool print_arg2 = py::type_of(a) == &Cat::descriptor;
         bool print_arg3 = py::is<::snk::creatures::Dog>(a);
-        str print_text0 = py::type_repr(print_arg0);  SNK_KEEP(print_arg0); SNK_DROP(print_arg0);
+        str print_text0 = py::type_repr(print_arg0);  SNK_DROP(print_arg0);
         py::print(print_text0, print_arg1, print_arg2, print_arg3);
-                SNK_KEEP(print_arg1); SNK_DROP(print_arg1); SNK_CHECK(75);
+                SNK_DROP(print_arg1); SNK_CHECK(75);
         kinds::attributes(a);  SNK_CHECK(76);
         py::print(a->name);  SNK_CHECK(77);
     }
     ::snk::creatures::Animal* leo = zoo.unchecked(3);  SNK_KEEP(leo); SNK_DROP(zoo);
     // L79: print(getattr(leo, "mane"))
-    SNK_REQUIRE((py::attr_ok<Lion, ::snk::creatures::Animal>(leo, "mane")), 79);
-            SNK_KEEP(leo); SNK_GC();
+    SNK_REQUIRE((py::attr_ok<Lion, ::snk::creatures::Animal>(leo, "mane")), 79);  SNK_GC();
     py::print(py::narrowed_cast<Lion, ::snk::creatures::Animal>(leo)->mane);
             SNK_DROP(leo); SNK_GC();
     py::print("creatures", "__main__", "Lion");  SNK_GC();

@@ -1351,7 +1351,7 @@ Int deepest(Int kind, Point* p, Int depth)
             recursion_leaf::made(depth);  SNK_CHECK_GC(210);
         } else {
             fn<Int(Int)> f = lambda_closure_0{};  SNK_KEEP(f);
-            f(depth);  SNK_KEEP(depth); SNK_DROP(f); SNK_GC();
+            f(depth);  SNK_DROP(f); SNK_GC();
         }
     } SNK_EXCEPT(RecursionError) {
         result = depth;  SNK_KEEP(result);
@@ -1448,22 +1448,21 @@ void main()
     for (std::int64_t k = 0; k < 7; ) {  SNK_GC_POLL(241);
         const std::int64_t k_end_1 = py::range_block_end(k, 7, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
-            // L241: [abs(deepest(k, p, 0) - base) <= 5 for k in range(7)], 990 < base < 1001)
             Int deepest_1 = recursion_leaf::deepest(py::small(k), p, 0);  SNK_CHECK(241);
             comp.append(py::abs_int(deepest_1 - base) <= 5);
         }
     }
-    py::print(comp, 990 < base && base < 1001);  SNK_KEEP(comp); SNK_DROP(comp); SNK_GC();
+    py::print(comp, 990 < base && base < 1001);  SNK_DROP(comp); SNK_GC();
     // L242: print(many_leaves(5000), at_the_limit(0, p))
     Int many_leaves_1 = recursion_leaf::many_leaves(5000);  SNK_KEEP(many_leaves_1); SNK_CHECK(242);
     str at_the_limit_1 = recursion_leaf::at_the_limit(0, p);  SNK_CHECK(242);
-    py::print(many_leaves_1, at_the_limit_1);  SNK_KEEP(many_leaves_1); SNK_CHECK_GC(242);
+    py::print(many_leaves_1, at_the_limit_1);  SNK_CHECK_GC(242);
     SNK_TRY {
         p->put(list<Int>(), 2);  SNK_CHECK_GC(245);
     } SNK_EXCEPT(IndexError, e) {
         // L247: print("IndexError", e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(247);
-        py::print("IndexError", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(247);
+        py::print("IndexError", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(247);
     } SNK_END_TRY
     // L248: print(deepest(0, p, 0) == base, p == Point(3, 9), p != Point(1, 1))
     Int deepest_2 = recursion_leaf::deepest(0, p, 0);  SNK_CHECK(248);
@@ -1474,7 +1473,7 @@ void main()
     str snk_u_1 = text_obj.make()->str_();  SNK_KEEP(snk_u_1); SNK_GC();
     str tmp_2 = str(repr_text(shown_obj.make()));  SNK_KEEP(tmp_2); SNK_CHECK_GC(249);
     py::print(snk_u_1, tmp_2, shown_obj_1.make()->str_());
-            SNK_KEEP(snk_u_1, tmp_2); SNK_DROP(snk_u_1, tmp_2); SNK_CHECK_GC(249);
+            SNK_DROP(snk_u_1, tmp_2); SNK_CHECK_GC(249);
     py::sys::setrecursionlimit(200);  SNK_CHECK_GC(250);
     // L251: print(base - deepest(0, p, 0))
     Int deepest_3 = recursion_leaf::deepest(0, p, 0);  SNK_KEEP(deepest_3); SNK_CHECK(251);
@@ -1489,7 +1488,7 @@ void main()
     // L255: print(bottom(), ended(0))
     str bottom_2 = recursion_leaf::bottom();  SNK_KEEP(bottom_2); SNK_CHECK(255);
     Int ended_1 = recursion_leaf::ended(0);  SNK_CHECK(255);
-    py::print(bottom_2, ended_1);  SNK_KEEP(bottom_2); SNK_DROP(bottom_2); SNK_CHECK_GC(255);
+    py::print(bottom_2, ended_1);  SNK_DROP(bottom_2); SNK_CHECK_GC(255);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

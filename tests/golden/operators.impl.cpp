@@ -114,7 +114,7 @@ void main()
     py::print(py::mod(7.5, 2.0), py::mod(-7.5, 2.0), py::mod(7.5, -2.0), py::floordiv(7.5, 2.0),
             py::floordiv(-7.5, 2.0), py::floordiv(7.0, 2.5), py::mod(-0.0, 3.0));  SNK_GC();
     Int x = 3;  SNK_KEEP(x);
-    x = py::ipow(x, 4);  SNK_KEEP(x, x); SNK_GC();
+    x = py::ipow(x, 4);  SNK_KEEP(x); SNK_GC();
     x = py::lshift(x, Int(2));  SNK_KEEP(x);
     x = x & Int(255);  SNK_KEEP(x);
     x = x | Int(1);  SNK_KEEP(x);
@@ -126,14 +126,13 @@ void main()
     double r_1{};
     SNK_REQUIRE(py::fpow(f, 2.0, r_1), 35);  SNK_GC();
     f = r_1;
-    py::print(x, f);  SNK_KEEP(x); SNK_CHECK_GC(36);
+    py::print(x, f);  SNK_CHECK_GC(36);
     // L37: print(squares(5), evens_of([1, 2, 3, 4, 6]), flags(0b10110001))
     list<Int> squares_1 = operators::squares(5);  SNK_KEEP(squares_1); SNK_CHECK(37);
     list<Int> evens_of_1 = operators::evens_of(list<Int>{1, 2, 3, 4, 6});
             SNK_KEEP(evens_of_1); SNK_CHECK(37);
     list<Int> flags_1 = operators::flags(177);  SNK_CHECK(37);
-    py::print(squares_1, evens_of_1, flags_1);
-            SNK_KEEP(evens_of_1, squares_1); SNK_DROP(evens_of_1, squares_1); SNK_CHECK_GC(37);
+    py::print(squares_1, evens_of_1, flags_1);  SNK_DROP(evens_of_1, squares_1); SNK_CHECK_GC(37);
     list<str> words{"apple", "fig", "banana"};  SNK_KEEP(words);
     list<Int> comp;  SNK_KEEP(comp);
     for (str w : words) {  SNK_KEEP(w); SNK_POLL(39);
@@ -157,6 +156,7 @@ void main()
     list<Int> pairs = comp_2;  SNK_KEEP(pairs); SNK_DROP(comp_2);
     dict<str, Int> ages = dict<str, Int>{{"ann", 31}, {"bob", 42}};  SNK_KEEP(ages);
     list<str> comp_3;  SNK_KEEP(comp_3);
+    // L42: [k + "=" + str(v) for k, v in ages.items()]
     {
         auto&& held = ages.items();  SNK_KEEP(held); SNK_GC();
         for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
@@ -191,8 +191,7 @@ void main()
     }
     list<double> halves = comp_6;  SNK_DROP(comp_6);
     py::print(lengths, pairs, names, grid, halves);
-            SNK_KEEP(grid, lengths, names, pairs); SNK_DROP(grid, lengths, names, pairs);
-            SNK_CHECK_GC(45);
+            SNK_DROP(grid, lengths, names, pairs); SNK_CHECK_GC(45);
     dict<str, Int> comp_7;  SNK_KEEP(comp_7);
     for (str w_2 : words) {  SNK_KEEP(w_2); SNK_POLL(46);
         if (w_2 != "fig") {  SNK_GC();
@@ -209,6 +208,7 @@ void main()
     }
     set<str> initials = comp_8;  SNK_KEEP(initials); SNK_DROP(comp_8);
     dict<str, list<Int>> comp_9;  SNK_KEEP(comp_9);
+    // L48: {k: [v * i for i in range(3)] for k, v in ages.items()}
     {
         auto&& held_4 = ages.items();  SNK_KEEP(held_4); SNK_GC();
         for (auto held_5 : held_4) {  SNK_KEEP(held_5); SNK_GC();
@@ -228,8 +228,7 @@ void main()
     }
     set<Int> mods = comp_11;  SNK_KEEP(mods); SNK_DROP(comp_11);
     py::print(squares_of, initials.sorted(), nested, py::len(mods));
-            SNK_KEEP(nested, squares_of); SNK_DROP(initials, mods, nested, squares_of);
-            SNK_CHECK_GC(50);
+            SNK_DROP(initials, mods, nested, squares_of); SNK_CHECK_GC(50);
     if (!(py::len(words) == 3)) {
         py::raise_assertion(str("three words"));  SNK_CHECK_GC(51);
     }

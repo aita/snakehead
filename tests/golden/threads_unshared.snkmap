@@ -79,11 +79,11 @@ l 311 315
 317 569 with _counter_lock:
 318 572 if target != "":
 320 573 return f"Thread-{n} ({target})"
-326 574 return f"Thread-{n}"
-335 30 TIMEOUT_MAX: float = 9223372036.0
-339 400 _counter_lock = Lock()
-341 401 _counter: int = 0
-346 30 TIMEOUT_MAX: float = 9223372036.0
+325 574 return f"Thread-{n}"
+334 30 TIMEOUT_MAX: float = 9223372036.0
+338 400 _counter_lock = Lock()
+340 401 _counter: int = 0
+345 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_unshared.cppm threads_unshared.py
 35 10 class Own:
 51 21 class OwnBelow(Own):
@@ -230,23 +230,23 @@ f 289 299 190 with_captured
 331 190 def with_captured() -> None:
 333 194 threads: list[Thread] = [Thread(target=with_captured) for _ in range(2)]
 354 195 threads += [Thread(target=bound.go) for _ in range(2)]
-368 196 for _ in range(2):
-372 197 threads.append(Runs(arg))
-377 198 threads += [Thread(target=work, args=(g, h, b, box, later, out)) for _ in range(3)]
-395 199 for t in threads:
-397 200 t.start()
-399 201 mine = own_work(3)
-400 202 for t in threads:
-402 203 t.join()
+367 196 for _ in range(2):
+371 197 threads.append(Runs(arg))
+376 198 threads += [Thread(target=work, args=(g, h, b, box, later, out)) for _ in range(3)]
+393 199 for t in threads:
+395 200 t.start()
+397 201 mine = own_work(3)
+398 202 for t in threads:
+400 203 t.join()
+406 204 print(
+407 205 g.n, h.field.n, table["a"][0].n, b_made.inner.n, box.item.n, c.n, bound.n, arg.n
 408 204 print(
-409 205 g.n, h.field.n, table["a"][0].n, b_made.inner.n, box.item.n, c.n, bound.n, arg.n
-410 204 print(
-419 207 print(sorted(m.n for m in made), out == [mine + 5] * 3)
-f 303 430 175 main
-433 1 """Classes whose objects another thread comes to, each by its own way, and some that none comes to (Thread_types).
-439 129 lock = Lock()
-442 130 table: dict[str, list[InGlobal]] = {}
-444 131 made: list[MadeThere] = []
-447 210 main()
-f 434 448 1 <module>
-452 1 """Classes whose objects another thread comes to, each by its own way, and some that none comes to (Thread_types).
+417 207 print(sorted(m.n for m in made), out == [mine + 5] * 3)
+f 303 428 175 main
+431 1 """Classes whose objects another thread comes to, each by its own way, and some that none comes to (Thread_types).
+437 129 lock = Lock()
+440 130 table: dict[str, list[InGlobal]] = {}
+442 131 made: list[MadeThere] = []
+445 210 main()
+f 432 446 1 <module>
+450 1 """Classes whose objects another thread comes to, each by its own way, and some that none comes to (Thread_types).

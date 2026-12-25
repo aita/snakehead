@@ -139,7 +139,7 @@ template <class T> void insort_right(list<T> a, T x, Int lo = 0,
 
     // L88: a.insert(bisect_right(a, x, lo, hi), x)
     Int bisect_right_1 = bisect::bisect_right<T>(a, x, lo, hi);  SNK_CHECK(88);
-    a.insert(bisect_right_1, x);  SNK_KEEP(x); SNK_CHECK(88);
+    a.insert(bisect_right_1, x);  SNK_CHECK(88);
 }
 
 // L91: def insort_left[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
@@ -160,7 +160,7 @@ template <class T> void insort_left(list<T> a, T x, Int lo = 0,
 
     // L103: a.insert(bisect_left(a, x, lo, hi), x)
     Int bisect_left_1 = bisect::bisect_left<T>(a, x, lo, hi);  SNK_CHECK(103);
-    a.insert(bisect_left_1, x);  SNK_KEEP(x); SNK_CHECK(103);
+    a.insert(bisect_left_1, x);  SNK_CHECK(103);
 }
 
 // L106: def bisect[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:

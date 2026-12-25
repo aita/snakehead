@@ -75,7 +75,7 @@ SNK_SMALL Any N::_make(Any iterable)
 
     made = py::box(py::type_of(this));  SNK_KEEP(made); SNK_GC();
 
-    // L52: NamedTuple):
+    // L52: NamedTuple
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {iterable});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(52);
@@ -90,14 +90,14 @@ SNK_SMALL str N::repr_()
     SNK_DEF("__repr__", 52, str);
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (Int) tmp_2, (str) tmp_3, (str) value_1);
-    // L52: NamedTuple):
+    // L52: NamedTuple
 
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
     Int tmp_2 = py::int_text(this->a);  SNK_KEEP(tmp_2); SNK_CHECK_GC(52);
     str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {this->b}));
             SNK_KEEP(tmp_3); SNK_CHECK_GC(52);
     str value_1 = py::format(tmp_1, "(a=", tmp_2, ", b=", tmp_3, ")");
-            SNK_KEEP(value_1, tmp_1, tmp_2, tmp_3); SNK_DROP(tmp_1, tmp_3); SNK_CHECK_GC(52);
+            SNK_KEEP(value_1); SNK_DROP(tmp_1, tmp_3); SNK_CHECK_GC(52);
     return value_1;
 }
 
@@ -172,15 +172,13 @@ void main()
                                         SNK_DROP(tmp_6, tmp_7); SNK_CHECK(72);
                                 // L73: print(c.__name__, args, kw, "ok")
                                 Any tmp_8 = py::dyn::getattr(site_name_1, c);  SNK_CHECK(73);
-                                py::print(tmp_8, args, kw, "ok");
-                                        SNK_KEEP(args, kw); SNK_CHECK(73);
+                                py::print(tmp_8, args, kw, "ok");  SNK_CHECK(73);
                             } SNK_EXCEPT(TypeError, e) {
                                 // L75: print(c.__name__, args, kw, e)
                                 Any tmp_9 = py::dyn::getattr(site_name_2, c);
                                         SNK_KEEP(tmp_9); SNK_CHECK(75);
                                 str tmp_10 = py::exception_own_str(e);  SNK_CHECK(75);
-                                py::print(tmp_9, args, kw, tmp_10);
-                                        SNK_KEEP(args, kw, tmp_9); SNK_DROP(tmp_9); SNK_CHECK(75);
+                                py::print(tmp_9, args, kw, tmp_10);  SNK_DROP(tmp_9); SNK_CHECK(75);
                             } SNK_END_TRY
                         }
                     }

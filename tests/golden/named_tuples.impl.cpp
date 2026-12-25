@@ -244,18 +244,18 @@ void main()
     Point q{1, 0};  SNK_KEEP(q);
     // L42: print(p, q, p.norm1(), q.y)
     Int norm1_1 = p.norm1();  SNK_CHECK(42);
-    py::print(p, q, norm1_1, q.y);  SNK_KEEP(p, q); SNK_CHECK_GC(42);
+    py::print(p, q, norm1_1, q.y);  SNK_CHECK_GC(42);
     py::print(p.x, p.y, p.y, 2);  SNK_CHECK_GC(43);
-    auto held = as_tuple_(p);  SNK_KEEP(held, p); SNK_GC();
+    auto held = as_tuple_(p);  SNK_KEEP(held); SNK_GC();
     auto& [x, y] = held;
     py::print(x + y);  SNK_CHECK_GC(45);
     py::print(p.eq_(Point{3, -4}), !p.eq_(q), p.lt_(q), q.lt_(p), p.le_(p), q.ge_(p), p.gt_(q));
-            SNK_KEEP(p, q); SNK_GC();
+            SNK_GC();
     py::print(named_tuples::shift(p, 2), Point{p.x, 9});  SNK_CHECK_GC(47);
     list<Point> points{Point{2, 1}, Point{1, 5}, Point{2, 0}};  SNK_KEEP(points);
     Int total = 0;  SNK_KEEP(total);
     for (const Point& item50_8 : points) {  SNK_KEEP(item50_8); SNK_GC_POLL(50);
-        auto held_2 = as_tuple_(item50_8);  SNK_KEEP(held_2, item50_8);
+        auto held_2 = as_tuple_(item50_8);  SNK_KEEP(held_2);
         auto& [a, b] = held_2;
         total += a * b;  SNK_KEEP(total);
     }
@@ -263,27 +263,26 @@ void main()
     py::print(total, py::init_rooted(grade_obj.make(), "math",
             3)->lt_(py::init_rooted(grade_obj_1.make(), "math", 4)),
             py::init_rooted(grade_obj_2.make(), "art",
-            9)->gt_(py::init_rooted(grade_obj_3.make(), "math", 1)));
-            SNK_KEEP(total); SNK_CHECK_GC(52);
+            9)->gt_(py::init_rooted(grade_obj_3.make(), "math", 1)));  SNK_CHECK_GC(52);
     set<Point> seen = set<Point>{p, Point{3, -4}, q};  SNK_KEEP(seen); SNK_DROP(p);
     py::print(py::len(seen), seen.contains(Point{1, 0}));  SNK_DROP(seen); SNK_GC();
     dict<Grade*, str> best = dict<Grade*, str>{
             {py::init_rooted(py::make<Grade>(), "art", 9), "top"}};  SNK_KEEP(best); SNK_GC();
     best.set(py::init_rooted(py::make<Grade>(), "art", 9), "still top");  SNK_GC();
-    py::print(best);  SNK_KEEP(best); SNK_DROP(best); SNK_CHECK_GC(57);
+    py::print(best);  SNK_DROP(best); SNK_CHECK_GC(57);
     Person* ann = py::init_rooted(person_obj.make(), "Ann", 31, list<str>{"a"});
             SNK_KEEP(ann); SNK_GC();
     ann->tags.append("b");
     py::print(ann, ann->name,
             ann->eq_(py::init_rooted(person_obj_1.make(), "Ann", 31, list<str>{"a", "b"})));
-            SNK_KEEP(ann); SNK_CHECK_GC(60);
+            SNK_CHECK_GC(60);
     Person* older = py::init_rooted(person_obj_2.make(), ann->name, 32, ann->tags);
             SNK_KEEP(older); SNK_GC();
     py::print(older->age, py::len(older->tags), older->eq_(ann));
-            SNK_KEEP(ann); SNK_DROP(ann, older); SNK_CHECK_GC(62);
+            SNK_DROP(ann, older); SNK_CHECK_GC(62);
     Marked m{Point{1, 2}, 1};  SNK_KEEP(m);
     py::print(m, m.lt_(Marked{Point{1, 3}, 0}), m.ge_(Marked{Point{1, 2}, 1}),
-            m.eq_(Marked{Point{1, 2}, 1}));  SNK_KEEP(m); SNK_CHECK_GC(64);
+            m.eq_(Marked{Point{1, 2}, 1}));  SNK_CHECK_GC(64);
     set<Marked> marks = set<Marked>{m, Marked{Point{1, 2}, 1}, Marked{q, 0}};
             SNK_KEEP(marks); SNK_DROP(m, q);
     py::print(py::len(marks), marks.contains(Marked{Point{1, 0}, 0}));  SNK_DROP(marks); SNK_GC();

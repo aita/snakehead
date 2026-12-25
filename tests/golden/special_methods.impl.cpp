@@ -183,7 +183,6 @@ Bag* Bag::snk_u_ZuZuand_Zu(Bag* other)
     // L39: return Bag([x for x in self.xs if x in other])
     list<Int> comp;
     for (Int x : this->xs) {  SNK_POLL(39);
-        // L39: [x for x in self.xs if x in other])
         bool _contains_1 = other->snk_u_ZuZucontains_Zu(x);  SNK_CHECK(39);
         if (_contains_1) {  SNK_GC_WITH(this, other, comp, x);
             comp.append(x);
@@ -248,7 +247,7 @@ str maybe(Bag* b)
         if (tmp_1 != 0) {
             // L84: return f"some {len(b)}"
             Int tmp_2 = py::len_result(b->snk_u_ZuZulen_Zu());  SNK_KEEP(tmp_2); SNK_CHECK_GC(84);
-            str value_1 = py::format("some ", tmp_2);  SNK_KEEP(value_1, tmp_2); SNK_CHECK_GC(84);
+            str value_1 = py::format("some ", tmp_2);  SNK_KEEP(value_1); SNK_CHECK_GC(84);
             return value_1;
         }
     }
@@ -269,7 +268,7 @@ str lambda_closure_0::operator()(Int key)
 {
     SNK_DEF("<lambda>", 101, str);  SNK_ROOTS((str) tmp_1);
 
-    // L101: str, b)), list(zip(b, b)), any(x > 3 for x in b), max(b))
+    // L101: str
     str tmp_1 = py::to_str(key);  SNK_KEEP(tmp_1); SNK_CHECK_GC(101);
     return tmp_1;
 }
@@ -321,7 +320,7 @@ void main()
     bool _contains_2 = b->snk_u_ZuZucontains_Zu(7);  SNK_CHECK(92);
     bool _contains_3 = b->snk_u_ZuZucontains_Zu(7);  SNK_CHECK(92);
     py::print(tmp_1, _getitem_1, _getitem_2, _contains_1, _contains_2, !_contains_3);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(92);
+            SNK_CHECK_GC(92);
     b->snk_u_ZuZusetitem_Zu(1, 10);  SNK_CHECK(93);
     // L94: bag(b)[key(2)] = val(5)
     Int val_1 = special_methods::val(5);  SNK_CHECK(94);
@@ -343,7 +342,7 @@ void main()
     special_methods::Bag_ZuZuiter_Zu* Bag_iter_1 = py::make<special_methods::Bag_ZuZuiter_Zu>(b);
             SNK_KEEP(Bag_iter_1);
     while (Bag_iter_1->snk_h_next(x)) {  SNK_KEEP(x); SNK_GC_POLL(98);
-        py::print(x);  SNK_KEEP(x); SNK_CHECK(99);
+        py::print(x);  SNK_CHECK(99);
     }
             SNK_KEEP(x); SNK_DROP(Bag_iter_1); SNK_CHECK(98);
     // L100: print(list(b), sorted(b), sum(b), list(reversed(b)), [x * 2 for x in b])
@@ -374,7 +373,6 @@ void main()
             SNK_KEEP(elt_3); SNK_DROP(Bag_iter_4); SNK_CHECK(100);
     list<Int> comp_3;  SNK_KEEP(comp_3);
     Int elt_4;  SNK_KEEP(elt_4);
-    // L100: reversed(b)), [x * 2 for x in b])
     Iterator<Int>* _reversed_1 = b->snk_u_ZuZureversed_Zu();  SNK_CHECK(100);
     Iterator<Int>* generator_1 = _reversed_1;  SNK_KEEP(generator_1);
     SNK_TRY {
@@ -383,7 +381,7 @@ void main()
         }
                 SNK_KEEP(elt_4);
     } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
+        py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_1); SNK_CHECK(100);
     list<Int> comp_4;  SNK_KEEP(comp_4);
     Int x_2;  SNK_KEEP(x_2);
@@ -394,16 +392,14 @@ void main()
     }
             SNK_KEEP(x_2); SNK_DROP(Bag_iter_5); SNK_CHECK(100);
     py::print(comp, comp_2, sum_of_comp, comp_3, comp_4);
-            SNK_KEEP(comp, comp_2, comp_3, comp_4, sum_of_comp);
             SNK_DROP(comp, comp_2, comp_3, comp_4); SNK_CHECK_GC(100);
     // L101: print(list(map(str, b)), list(zip(b, b)), any(x > 3 for x in b), max(b))
     list<str> comp_5;  SNK_KEEP(comp_5);
     str elt_5;  SNK_KEEP(elt_5);
-    // L101: map(str, b)), list(zip(b, b)), any(x > 3 for x in b), max(b))
     fn<str(Int)> snk_u = lambda_closure_0{};  SNK_KEEP(snk_u);
     Iterator<Int>* _iter_1 = b->snk_u_ZuZuiter_Zu();  SNK_CHECK(101);
     Iterator<str>* tmp_2 = py::map_iter(snk_u, _iter_1);
-            SNK_KEEP(tmp_2, snk_u); SNK_DROP(snk_u); SNK_CHECK_GC(101);
+            SNK_KEEP(tmp_2); SNK_DROP(snk_u); SNK_CHECK_GC(101);
     Iterator<str>* generator_2 = tmp_2;  SNK_KEEP(generator_2); SNK_DROP(tmp_2);
     SNK_TRY {
         while (generator_2->next(elt_5)) {  SNK_KEEP(elt_5); SNK_GC_POLL(101);
@@ -411,22 +407,21 @@ void main()
         }
                 SNK_KEEP(elt_5);
     } SNK_FINALLY {
-        py::close_generator(generator_2);  SNK_KEEP(generator_2); SNK_GC();
+        py::close_generator(generator_2);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_2, elt_5); SNK_CHECK(101);
     list<std::pair<Int, Int>> comp_6;  SNK_KEEP(comp_6);
     std::pair<Int, Int> elt_6;  SNK_KEEP(elt_6);
-    // L101: zip(b, b)), any(x > 3 for x in b), max(b))
     Iterator<Int>* _iter_2 = b->snk_u_ZuZuiter_Zu();  SNK_KEEP(_iter_2); SNK_CHECK(101);
     Iterator<Int>* _iter_3 = b->snk_u_ZuZuiter_Zu();  SNK_CHECK(101);
     Iterator<std::pair<Int, Int>>* generator_3 = py::zip_iter(_iter_2, _iter_3);
-            SNK_KEEP(generator_3, _iter_2); SNK_DROP(_iter_2); SNK_GC();
+            SNK_KEEP(generator_3); SNK_DROP(_iter_2); SNK_GC();
     SNK_TRY {
         while (generator_3->next(elt_6)) {  SNK_KEEP(elt_6); SNK_GC_POLL(101);
             comp_6.append(elt_6);
         }
                 SNK_KEEP(elt_6);
     } SNK_FINALLY {
-        py::close_generator(generator_3);  SNK_KEEP(generator_3); SNK_GC();
+        py::close_generator(generator_3);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_3, elt_6); SNK_CHECK(101);
     bool comp_7 = false;
     Int x_3;  SNK_KEEP(x_3);
@@ -456,8 +451,7 @@ void main()
     if (!seen_of_comp) {
         max_of_comp = py::list_max(list<Int>());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(101);
     }
-    py::print(comp_5, comp_6, comp_7, max_of_comp);
-            SNK_KEEP(comp_5, comp_6, max_of_comp); SNK_DROP(comp_5, comp_6); SNK_CHECK_GC(101);
+    py::print(comp_5, comp_6, comp_7, max_of_comp);  SNK_DROP(comp_5, comp_6); SNK_CHECK_GC(101);
     Int count102_16 = 0;  SNK_KEEP(count102_16);
     Int counted102_16;  SNK_KEEP(counted102_16);
     special_methods::Bag_ZuZuiter_Zu* Bag_iter_8 = py::make<special_methods::Bag_ZuZuiter_Zu>(b);
@@ -468,7 +462,7 @@ void main()
         Int i = values_1.first;
         x = values_1.second;  SNK_KEEP(x);
         count102_16 += 1;  SNK_KEEP(count102_16);
-        py::print(i, x);  SNK_KEEP(x); SNK_CHECK(103);
+        py::print(i, x);  SNK_CHECK(103);
     }
             SNK_KEEP(counted102_16); SNK_DROP(Bag_iter_8); SNK_CHECK(102);
     Bag* c = b->operator+(py::init(bag_obj.make(), list<Int>{1}));  SNK_KEEP(c); SNK_CHECK_GC(104);
@@ -495,7 +489,6 @@ void main()
     bool snk_u_1 = py::same_object(c, d);  SNK_DROP(d);
     list<Int> comp_10;  SNK_KEEP(comp_10);
     Int elt_10;  SNK_KEEP(elt_10);
-    // L107: c & Bag([9, 1])), b < c, c < b)
     Bag* _and_1 = c->snk_u_ZuZuand_Zu(py::init(bag_obj_2.make(), list<Int>{9, 1}));
             SNK_KEEP(_and_1); SNK_CHECK_GC(107);
     special_methods::Bag_ZuZuiter_Zu* Bag_iter_11 =
@@ -508,7 +501,7 @@ void main()
     bool _lt_1 = b->snk_u_ZuZult_Zu(c);  SNK_CHECK(107);
     bool _lt_2 = c->snk_u_ZuZult_Zu(b);  SNK_CHECK(107);
     py::print(comp_8, comp_9, snk_u_1, comp_10, _lt_1, _lt_2);
-            SNK_KEEP(comp_8, comp_9, comp_10); SNK_DROP(comp_8, comp_9, comp_10); SNK_CHECK_GC(107);
+            SNK_DROP(comp_8, comp_9, comp_10); SNK_CHECK_GC(107);
     Holder* h = py::init_rooted(holder_obj.make());  SNK_KEEP(h); SNK_CHECK_GC(108);
     Bag* aug_item109_4 = h->bag;  SNK_KEEP(aug_item109_4);
     aug_item109_4 = aug_item109_4->snk_u_ZuZuiadd_Zu(py::init(bag_obj_3.make(), list<Int>{4}));
@@ -523,14 +516,13 @@ void main()
         comp_11.append(elt_11);
     }
             SNK_KEEP(elt_11); SNK_DROP(Bag_iter_12); SNK_CHECK(110);
-    py::print(comp_11);  SNK_KEEP(comp_11); SNK_DROP(comp_11); SNK_CHECK_GC(110);
+    py::print(comp_11);  SNK_DROP(comp_11); SNK_CHECK_GC(110);
     // L111: print(maybe(None), maybe(Bag([])), maybe(b))
     str maybe_1 = special_methods::maybe(nullptr);  SNK_KEEP(maybe_1); SNK_CHECK(111);
     str maybe_2 = special_methods::maybe(py::init(bag_obj_4.make(), list<Int>()));
             SNK_KEEP(maybe_2); SNK_CHECK_GC(111);
     str maybe_3 = special_methods::maybe(b);  SNK_CHECK(111);
-    py::print(maybe_1, maybe_2, maybe_3);
-            SNK_KEEP(maybe_1, maybe_2); SNK_DROP(maybe_1, maybe_2); SNK_CHECK_GC(111);
+    py::print(maybe_1, maybe_2, maybe_3);  SNK_DROP(maybe_1, maybe_2); SNK_CHECK_GC(111);
     // L112: print(bool(Bag([])), bool(b), not b, bool(Flag(True)), "x" if Flag(False) else "y")
     Int tmp_3 = py::len_result(py::init(bag_obj_5.make(), list<Int>())->snk_u_ZuZulen_Zu());
             SNK_KEEP(tmp_3); SNK_CHECK_GC(112);
@@ -551,20 +543,20 @@ void main()
     // L115: print(len(c))
     Int tmp_7 = py::len_result(c->snk_u_ZuZulen_Zu());
             SNK_KEEP(tmp_7); SNK_DROP(c); SNK_CHECK_GC(115);
-    py::print(tmp_7);  SNK_KEEP(tmp_7); SNK_CHECK_GC(115);
+    py::print(tmp_7);  SNK_CHECK_GC(115);
     Iterator<Int>* e = b->snk_u_ZuZuiter_Zu();  SNK_DROP(b); SNK_CHECK(116);
     // L117: print(next(e))
     Int tmp_8 = py::next_or_stop(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(117);
-    py::print(tmp_8);  SNK_KEEP(tmp_8); SNK_CHECK_GC(117);
+    py::print(tmp_8);  SNK_CHECK_GC(117);
     SNK_TRY {
         // L119: print(len(Neg()))
         Int tmp_9 = py::len_result(neg_obj.make()->snk_u_ZuZulen_Zu());
                 SNK_KEEP(tmp_9); SNK_CHECK_GC(119);
-        py::print(tmp_9);  SNK_KEEP(tmp_9); SNK_CHECK_GC(119);
+        py::print(tmp_9);  SNK_CHECK_GC(119);
     } SNK_EXCEPT(ValueError, err) {
         // L121: print("ValueError", err)
         str tmp_10 = py::exception_str(err);  SNK_KEEP(tmp_10); SNK_CHECK_GC(121);
-        py::print("ValueError", tmp_10);  SNK_KEEP(tmp_10); SNK_DROP(tmp_10); SNK_CHECK_GC(121);
+        py::print("ValueError", tmp_10);  SNK_DROP(tmp_10); SNK_CHECK_GC(121);
     } SNK_END_TRY
 }
 

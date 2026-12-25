@@ -208,9 +208,8 @@ Any TopologicalSorter::_get_nodeinfo(Any node)
     if (result.is_none()) {
         NodeInfo_* chained70_12 = py::init_rooted(py::make<NodeInfo_>(), node);
                 SNK_KEEP(chained70_12);
-        py::dyn::setitem(this->_node2info, node, py::box(chained70_12));
-                SNK_KEEP(chained70_12); SNK_CHECK(70);
-        result = py::box(chained70_12);  SNK_KEEP(result, chained70_12);
+        py::dyn::setitem(this->_node2info, node, py::box(chained70_12));  SNK_CHECK(70);
+        result = py::box(chained70_12);  SNK_KEEP(result);
     }
     return result;
 }
@@ -301,8 +300,8 @@ void TopologicalSorter::prepare()
                         py::line_arg(tmp_6));  SNK_CHECK(116);
             }
         }
-                SNK_KEEP(i); SNK_DROP(generator_1, i); SNK_CHECK(116);
-        this->_ready_nodes = py::stored<Any>(this, py::box(comp));  SNK_KEEP(comp); SNK_DROP(comp);
+                SNK_DROP(generator_1, i); SNK_CHECK(116);
+        this->_ready_nodes = py::stored<Any>(this, py::box(comp));  SNK_DROP(comp);
     }
     cycle = _find_cycle();  SNK_KEEP(cycle); SNK_CHECK(122);
     // L123: if cycle:
@@ -347,19 +346,18 @@ tuple_of<Any> TopologicalSorter::get_ready()
         Any tmp_2 = py::dyn::getitem(n2i, node);  SNK_CHECK(143);
         py::dyn::setattr(site_npredecessors_1, tmp_2, graphlib::NODE_OUT_);  SNK_CHECK(143);
     }
-            SNK_KEEP(_dyn_node_142_8); SNK_DROP(_dyn_node_142_8, generator_1, n2i, node);
-            SNK_CHECK(142);
+            SNK_DROP(_dyn_node_142_8, generator_1, n2i, node); SNK_CHECK(142);
 
     py::dyn::callmethod(site_clear_1, this->_ready_nodes, {});  SNK_CHECK(147);
     Any aug_item148_8 = this->_npassedout;  SNK_KEEP(aug_item148_8);
     // L148: self._npassedout += len(result)
     Int tmp_3 = py::dyn::len(result);  SNK_KEEP(tmp_3); SNK_CHECK(148);
     aug_item148_8 = py::dyn::iadd(aug_item148_8, py::box(tmp_3));
-            SNK_KEEP(aug_item148_8, tmp_3); SNK_CHECK(148);
+            SNK_KEEP(aug_item148_8); SNK_CHECK(148);
     this->_npassedout = py::stored<Any>(this, aug_item148_8);  SNK_DROP(aug_item148_8);
 
     // L150: return result
-    tuple_of<Any> tmp_4 = py::dyn::to_tuple(result);  SNK_KEEP(result); SNK_CHECK(150);
+    tuple_of<Any> tmp_4 = py::dyn::to_tuple(result);  SNK_CHECK(150);
     return tmp_4;
 }
 
@@ -500,7 +498,7 @@ void TopologicalSorter::done(tuple_of<Any> nodes)
                             SNK_KEEP(tmp_8); SNK_CHECK(202);
                     py::raise_assertion(
                             str(py::format("node ", tmp_7, ": unknown status ", tmp_8)));
-                            SNK_KEEP(tmp_7, tmp_8); SNK_DROP(tmp_7, tmp_8); SNK_CHECK(202);
+                            SNK_DROP(tmp_7, tmp_8); SNK_CHECK(202);
                 }
             }
         }
@@ -538,8 +536,7 @@ void TopologicalSorter::done(tuple_of<Any> nodes)
                         SNK_CHECK(213);
             }
         }
-                SNK_KEEP(_dyn_successor_209_12); SNK_DROP(_dyn_successor_209_12, generator_1);
-                SNK_CHECK(209);
+                SNK_DROP(_dyn_successor_209_12, generator_1); SNK_CHECK(209);
         Any aug_item214_12 = this->_nfinished;  SNK_KEEP(aug_item214_12);
         aug_item214_12 = py::dyn::iadd(aug_item214_12, py::box(Int(1)));
                 SNK_KEEP(aug_item214_12); SNK_CHECK(214);
@@ -659,8 +656,7 @@ Any TopologicalSorter::_find_cycle()
                 py::dyn::callmethod(site_append_1, itstack, {tmp_11});  SNK_CHECK(236);
                 // L237: node2stacki[node] = len(stack)
                 Int tmp_12 = py::dyn::len(stack);  SNK_KEEP(tmp_12); SNK_CHECK(237);
-                py::dyn::setitem(node2stacki, node, py::box(tmp_12));
-                        SNK_KEEP(tmp_12); SNK_CHECK(237);
+                py::dyn::setitem(node2stacki, node, py::box(tmp_12));  SNK_CHECK(237);
                 py::dyn::callmethod(site_append_2, stack, {node});  SNK_CHECK(238);
             }
 
@@ -705,7 +701,6 @@ Any TopologicalSorter::_find_cycle()
             }
         }
     }
-            SNK_KEEP(_dyn_node_223_8);
             SNK_DROP(_dyn_node_223_8, generator_1, itstack, n2i, node, node2stacki, seen, stack);
             SNK_DROP(tmp_1); SNK_CHECK(223);
     return Any();

@@ -29,12 +29,12 @@ void show(double v, str spec)
 
     SNK_TRY {
         // L8: print(f"{v:{spec}}")
-        str tmp_1 = py::format_float(v, py::format(spec));  SNK_KEEP(tmp_1, spec); SNK_CHECK_GC(8);
-        py::print(py::format(tmp_1));  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(8);
+        str tmp_1 = py::format_float(v, py::format(spec));  SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
+        py::print(py::format(tmp_1));  SNK_DROP(tmp_1); SNK_CHECK_GC(8);
     } SNK_EXCEPT(ValueError, e) {
         // L10: print("ValueError", e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(10);
-        py::print("ValueError", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(10);
+        py::print("ValueError", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(10);
     } SNK_END_TRY
 }
 
@@ -52,7 +52,7 @@ void main()
     } SNK_EXCEPT(ValueError, e) {
         // L21: print("ValueError", e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
-        py::print("ValueError", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(21);
+        py::print("ValueError", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(21);
     } SNK_END_TRY
 }
 

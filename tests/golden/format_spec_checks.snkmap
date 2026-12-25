@@ -5,39 +5,39 @@ file format_spec_checks.impl.cpp format_spec_checks.py
 31 5 try:
 32 6 if k == 0:
 34 7 return f"{65:{spec}}"
-39 8 if k == 1:
-41 9 return f"{1.5:{spec}}"
-46 10 if k == 2:
-48 11 return f"{'ab':{spec}}"
-54 12 return f"{True:{spec}}"
-l 32 57
-59 14 return str(e)
+38 8 if k == 1:
+40 9 return f"{1.5:{spec}}"
+44 10 if k == 2:
+46 11 return f"{'ab':{spec}}"
+51 12 return f"{True:{spec}}"
+l 32 53
+55 14 return str(e)
+l 54 57
+59 16 return str(e)
 l 58 61
-63 16 return str(e)
-l 62 65
-66 5 try:
-f 25 67 4 one
-70 19 def mix(h: int, r: str) -> int:
-75 20 return (h * 31 + sum([ord(c) * (j + 1) for j, c in enumerate(r)])) & 0xFFFFFFFF
-f 71 94 19 mix
-97 23 def main() -> None:
-106 24 for spec in [",s", "+,", " ", "#_", "z.3", "._", ".,_", ",_", ",.3y", "é", "\t", ".3,n", "c,", "+c"]:
-128 25 print(spec, [one(k, spec) for k in range(4)])
-140 26 n = 0
-141 27 h1 = 0
-142 28 for a in ["", "="]:
-145 29 for s in ["", "+", " "]:
-148 30 for z in ["", "z"]:
-151 31 for h in ["", "#"]:
-154 32 for w in ["", "07"]:
-157 33 for g in ["", ",", "_", ",,", "_,", ",_"]:
-162 34 for p in ["", ".3", ".", "._"]:
-168 35 for t in ["", "d", "x", "c", "n", "s", "f", "%", "y", "ss", "é"]:
-189 36 for k in range(4):
-195 37 r = one(k, a + s + z + h + w + g + p + t)
-202 38 n += 1
-203 39 h1 = mix(h1, r)
-224 40 print(n, h1)
-f 98 225 23 main
-228 43 main()
-f 229 233 1 <module>
+62 5 try:
+f 25 63 4 one
+66 19 def mix(h: int, r: str) -> int:
+71 20 return (h * 31 + sum([ord(c) * (j + 1) for j, c in enumerate(r)])) & 0xFFFFFFFF
+f 67 88 19 mix
+91 23 def main() -> None:
+100 24 for spec in [",s", "+,", " ", "#_", "z.3", "._", ".,_", ",_", ",.3y", "é", "\t", ".3,n", "c,", "+c"]:
+122 25 print(spec, [one(k, spec) for k in range(4)])
+133 26 n = 0
+134 27 h1 = 0
+135 28 for a in ["", "="]:
+138 29 for s in ["", "+", " "]:
+141 30 for z in ["", "z"]:
+144 31 for h in ["", "#"]:
+147 32 for w in ["", "07"]:
+150 33 for g in ["", ",", "_", ",,", "_,", ",_"]:
+155 34 for p in ["", ".3", ".", "._"]:
+161 35 for t in ["", "d", "x", "c", "n", "s", "f", "%", "y", "ss", "é"]:
+182 36 for k in range(4):
+188 37 r = one(k, a + s + z + h + w + g + p + t)
+194 38 n += 1
+195 39 h1 = mix(h1, r)
+216 40 print(n, h1)
+f 92 217 23 main
+220 43 main()
+f 221 225 1 <module>

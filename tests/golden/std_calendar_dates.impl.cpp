@@ -51,7 +51,7 @@ void snk_h_top()
         ::snk::datetime::snk_h_type_date* d_2 = std_calendar_dates::d;
         Int print_arg1 = d_2->weekday();  SNK_KEEP(print_arg1); SNK_CHECK(7);
         str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(7);
-        py::print_with(" ", "; ", print_text0, print_arg1);  SNK_KEEP(print_arg1); SNK_CHECK(7);
+        py::print_with(" ", "; ", print_text0, print_arg1);  SNK_CHECK(7);
     }
             SNK_DROP(Calendar_itermonthdates_1); SNK_CHECK(6);
     py::print();  SNK_GC();
@@ -71,7 +71,7 @@ void snk_h_top()
             //                  print(one.isoformat(), end=" ")
             //          print()
             Any week_1 = std_calendar_dates::week;  SNK_KEEP(week_1);
-            if (py::any_is_list(week_1)) {  SNK_KEEP(week_1);
+            if (py::any_is_list(week_1)) {
                 // L13: for one in week:
                 //          if isinstance(one, datetime.date):
                 //              print(one.isoformat(), end=" ")
@@ -84,7 +84,6 @@ void snk_h_top()
                     //          print(one.isoformat(), end=" ")
                     Any one_1 = std_calendar_dates::one;  SNK_KEEP(one_1);
                     if (py::any_is_object<::snk::datetime::snk_h_type_date>(one_1)) {
-                                SNK_KEEP(one_1);
                         // L15: print(one.isoformat(), end=" ")
                         Any one_2 = std_calendar_dates::one;
                         ::snk::datetime::snk_h_type_date* tmp_2 =
@@ -92,13 +91,11 @@ void snk_h_top()
                                 SNK_KEEP(tmp_2); SNK_CHECK(15);
                         str isoformat_1 = tmp_2->isoformat();  SNK_DROP(tmp_2); SNK_CHECK(15);
                         py::print_with(" ", " ", isoformat_1);  SNK_CHECK(15);
-                    } else {  SNK_KEEP(one_1);
                     }
                             SNK_DROP(one_1);
                 }
                         SNK_DROP(tmp_1);
                 py::print();
-            } else {  SNK_KEEP(week_1);
             }
                     SNK_DROP(week_1);
         }
@@ -167,7 +164,7 @@ void snk_h_top()
                     }
                     value_1 = value_2;  SNK_KEEP(value_1); SNK_DROP(value_2);
                 }
-                py::print(value_1);  SNK_KEEP(value_1); SNK_DROP(value_1); SNK_CHECK(26);
+                py::print(value_1);  SNK_DROP(value_1); SNK_CHECK(26);
             } SNK_END_TRY
         }
     }

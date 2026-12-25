@@ -113,7 +113,7 @@ void main()
     } SNK_EXCEPT(ValueError, e) {
         // L26: print(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(26);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(26);
     } SNK_END_TRY
     py::Executor* executor = py::make_executor(2);  SNK_KEEP(executor); SNK_CHECK_GC(27);
     py::Executor* ex;
@@ -121,13 +121,13 @@ void main()
         ex = executor;  SNK_KEEP(ex);
         py::Future<Int>* a = py::submit_job(ex,
                 +[](Int a0) -> Int { return job_errors_caught::bad(a0); }, 1);
-                SNK_KEEP(a, ex); SNK_CHECK_GC(28);
+                SNK_KEEP(a); SNK_CHECK_GC(28);
         py::Future<Int>* b = py::submit_job(ex,
                 +[](Int a0) -> Int { return job_errors_caught::bad(a0); }, 5);
-                SNK_KEEP(b, ex); SNK_CHECK_GC(29);
+                SNK_KEEP(b); SNK_CHECK_GC(29);
         py::Future<Int>* c = py::submit_job(ex,
                 +[](str a0) -> Int { return job_errors_caught::key(a0); }, "z");
-                SNK_KEEP(c, ex); SNK_CHECK_GC(30);
+                SNK_KEEP(c); SNK_CHECK_GC(30);
         // L31: print(a.result())
         Int tmp_2 = a->result();  SNK_DROP(a); SNK_CHECK(31);
         py::print(tmp_2);  SNK_CHECK_GC(31);
@@ -142,12 +142,12 @@ void main()
                     Int tmp_4 = c->result();  SNK_CHECK(34);
                     value_1 = tmp_4;  SNK_KEEP(value_1);
                 }
-                py::print(value_1);  SNK_KEEP(value_1); SNK_CHECK(34);
+                py::print(value_1);  SNK_CHECK(34);
             } SNK_EXCEPT_OF(LookupError, (IndexError, KeyError), e) {
                 // L36: print(type(e).__name__, e)
                 str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u);
                 str tmp_5 = py::exception_str(e);  SNK_CHECK(36);
-                py::print(snk_u, tmp_5);  SNK_KEEP(snk_u); SNK_DROP(snk_u); SNK_CHECK(36);
+                py::print(snk_u, tmp_5);  SNK_DROP(snk_u); SNK_CHECK(36);
             } SNK_END_TRY
         }
                 SNK_DROP(b, c);
@@ -156,11 +156,11 @@ void main()
     } SNK_END_TRY
     SNK_TRY {
         py::drop_job(py::submit_job(ex, +[](Int a0) -> Int { return job_errors_caught::bad(a0); },
-                1));  SNK_KEEP(ex); SNK_CHECK_GC(38);
+                1));  SNK_CHECK_GC(38);
     } SNK_EXCEPT(RuntimeError, e) {
         // L40: print(e)
         str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(40);
-        py::print(tmp_6);  SNK_KEEP(tmp_6); SNK_DROP(tmp_6); SNK_CHECK_GC(40);
+        py::print(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK_GC(40);
     } SNK_END_GUARD  SNK_DROP(ex, executor); SNK_PASS();
     Int n = 0;  SNK_KEEP(n);
     Int v;  SNK_KEEP(v);
@@ -176,7 +176,7 @@ void main()
         }
     }
             SNK_KEEP(v); SNK_DROP(gen_1); SNK_CHECK(42);
-    py::print(n);  SNK_KEEP(n); SNK_CHECK_GC(46);
+    py::print(n);  SNK_CHECK_GC(46);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

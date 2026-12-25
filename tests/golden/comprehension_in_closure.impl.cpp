@@ -79,7 +79,7 @@ Int b(list<list<Int>> d)
 
         for (Int v : held) {  SNK_KEEP(v); SNK_GC_POLL(16);
 
-            py::print(v);  SNK_KEEP(v); SNK_CHECK(17);
+            py::print(v);  SNK_CHECK(17);
         }
     }
     // L18: return g()
@@ -111,7 +111,7 @@ list<Int> c(list<list<Int>> d)
     {
         auto&& held = list<Int>{1, 2};  SNK_KEEP(held);
         for (Int v : held) {  SNK_KEEP(v); SNK_GC_POLL(23);
-            py::print(v);  SNK_KEEP(v); SNK_CHECK(24);
+            py::print(v);  SNK_CHECK(24);
         }
     }
     // L25: return f()
@@ -142,7 +142,7 @@ Int h(list<list<Int>> d)
     {
         auto&& held = list<Int>{1, 2};  SNK_KEEP(held);
         for (Int v : held) {  SNK_KEEP(v); SNK_GC_POLL(29);
-            py::print(v);  SNK_KEEP(v); SNK_CHECK(30);
+            py::print(v);  SNK_CHECK(30);
         }
     }
     fn<Int()> f = lambda_closure_3{d};  SNK_KEEP(f); SNK_DROP(d);
@@ -190,13 +190,13 @@ Int k(list<list<Int>> d)
         for (Int v_2 : e_2) {  SNK_KEEP(v_2); SNK_POLL(39);
 
 
-            sum_of_comp += v_2;
-                    SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp); SNK_KEEP(sum_of_comp);
+            sum_of_comp += v_2;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
         }
     }
             SNK_DROP(d);
 
     Int x = sum_of_comp;  SNK_KEEP(x);
+    // L40: for v, e in [(1, 2)]:
     {
         auto&& held = list<std::pair<Int, Int>>{std::pair<Int, Int>{1, 2}};  SNK_KEEP(held);
         for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
@@ -248,7 +248,7 @@ Int one(list<Int> d)
     {
         auto&& held = list<Int>{1, 2};  SNK_KEEP(held);
         for (Int v : held) {  SNK_KEEP(v); SNK_GC_POLL(47);
-            py::print(v);  SNK_KEEP(v); SNK_CHECK(48);
+            py::print(v);  SNK_CHECK(48);
         }
     }
     // L49: return f()
@@ -284,7 +284,7 @@ set<Int> lambda_closure_7::operator()()
     set<Int> comp;  SNK_ROOTS(comp, (list<Int>) e, (Int) v);
     for (list<Int> e : d) {  SNK_KEEP(e); SNK_GC_POLL(54);
         for (Int v : e) {  SNK_KEEP(v); SNK_GC_POLL(54);
-            comp.add(v);  SNK_KEEP(v);
+            comp.add(v);
         }
     }
     return comp;
@@ -302,7 +302,7 @@ Int st(list<list<Int>> d)
     {
         auto&& held = list<Int>{1, 2};  SNK_KEEP(held);
         for (Int v : held) {  SNK_KEEP(v); SNK_GC_POLL(55);
-            py::print(v);  SNK_KEEP(v); SNK_CHECK(56);
+            py::print(v);  SNK_CHECK(56);
         }
     }
     // L57: return len(f()) + len(g())
@@ -325,8 +325,7 @@ Int g_closure_8::operator()()
                     (Int) v);
     for (list<Int> e : d) {  SNK_KEEP(e); SNK_GC_POLL(65);
         for (Int v_2 : e) {  SNK_KEEP(v_2); SNK_POLL(65);
-            sum_of_comp += v_2;
-                    SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp); SNK_KEEP(sum_of_comp);
+            sum_of_comp += v_2;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
         }
     }
     Int t = sum_of_comp;  SNK_KEEP(t);
@@ -341,7 +340,7 @@ Int g_closure_8::operator()()
     set<Int> comp;  SNK_KEEP(comp);
     for (list<Int> e_3 : d) {  SNK_KEEP(e_3); SNK_GC_POLL(66);
         for (Int v_4 : e_3) {  SNK_KEEP(v_4); SNK_GC_POLL(66);
-            comp.add(v_4);  SNK_KEEP(v_4);
+            comp.add(v_4);
         }
     }
     Int tmp_1 = len_of_comp + py::len(comp);  SNK_KEEP(tmp_1); SNK_DROP(comp);
@@ -349,7 +348,6 @@ Int g_closure_8::operator()()
     for (std::int64_t e_4 = 0; e_4 < 2; ) {  SNK_GC_POLL(66);
         const std::int64_t e_end_1 = py::range_block_end(e_4, 2, 1);
         for (; e_4 < e_end_1; e_4++) {  SNK_GC();
-            // L66: {v: e for e in range(2) for v in d[e]})
             list<Int> item_1 = py::unfilled<list<Int>>();
             SNK_REQUIRE(d.item(e_4, item_1), 66);  SNK_KEEP(item_1);
             for (Int v_5 : item_1) {  SNK_KEEP(v_5); SNK_GC_POLL(66);
@@ -365,7 +363,7 @@ Int g_closure_8::operator()()
     list<Int> item_2 = py::unfilled<list<Int>>();
     SNK_REQUIRE(d.item(0, item_2), 67);  SNK_KEEP(item_2);
     for (Int v : item_2) {  SNK_KEEP(v); SNK_POLL(67);
-        t += v;  SNK_KEEP(t); SNK_GC_BIG(t); SNK_KEEP(t);
+        t += v;  SNK_KEEP(t); SNK_GC_BIG(t);
     }
     return t;
 }
@@ -408,7 +406,7 @@ Int after(list<list<Int>> d)
     {
         auto&& held = list<Int>{1, 2};  SNK_KEEP(held);
         for (Int v : held) {  SNK_KEEP(v); SNK_GC_POLL(61);
-            py::print(v);  SNK_KEEP(v); SNK_CHECK(62);
+            py::print(v);  SNK_CHECK(62);
         }
     }
 
@@ -483,8 +481,7 @@ void snk_h_top()
             SNK_KEEP(after_1); SNK_CHECK(83);
     Int still_1 = comprehension_in_closure::still(comprehension_in_closure::m);  SNK_CHECK(83);
     py::print(a_1, b_1, c_1, h_1, k_1, one_1, st_1, after_1, still_1);
-            SNK_KEEP(a_1, after_1, b_1, c_1, h_1, k_1, one_1, st_1); SNK_DROP(c_1);
-            SNK_CHECK_GC(83);
+            SNK_DROP(c_1); SNK_CHECK_GC(83);
 }
 
 // The module's initialisation (comprehension_in_closure.py's top): it runs once, at the first

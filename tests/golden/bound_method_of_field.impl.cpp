@@ -34,9 +34,8 @@ bool Inner::ask(Int n)
 {
     SNK_DEF("ask", 13, bool);  SNK_ROOTS(this, n);
 
-    if (this->seen.contains(n)) {  SNK_KEEP(n);
+    if (this->seen.contains(n)) {
         return false;
-    } else {  SNK_KEEP(n);
     }
             SNK_GC();
     this->seen.set(n, true);
@@ -64,8 +63,7 @@ Int Outer::count(list<Int> xs)
     // L31: return len([x for x in xs if ask(x)])
     std::int64_t len_of_comp = 0;
     for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(31);
-        // L31: [x for x in xs if ask(x)])
-        bool result_1 = ask(x);  SNK_KEEP(x); SNK_CHECK(31);
+        bool result_1 = ask(x);  SNK_CHECK(31);
         if (result_1) {
             len_of_comp += 1;
         }
@@ -143,14 +141,13 @@ void main()
     SNK_REQUIRE(named.item("a", item_1), 52);  SNK_KEEP(item_1); SNK_DROP(named);
     auto held_2 = std::pair<fn<bool(Int)>, fn<bool(Int)>>{tmp_1,
             py::bind_method(item_1, &Inner::ask)};
-            SNK_KEEP(held_2, item_1); SNK_DROP(item_1, tmp_1); SNK_GC();
+            SNK_KEEP(held_2); SNK_DROP(item_1, tmp_1); SNK_GC();
     auto& [of_item, of_value] = held_2;
     // L53: print(of_item(5), of_value(5), list(map(inners[0].ask, [0, 1, 1])))
     bool result_3 = of_item(Int(5));  SNK_CHECK_GC(53);
     bool result_4 = of_value(Int(5));  SNK_CHECK_GC(53);
     list<bool> comp;  SNK_KEEP(comp);
     bool elt;
-    // L53: map(inners[0].ask, [0, 1, 1])))
     Iterator<bool>* tmp_2 = py::map_iter(py::bind_method(inners.unchecked(0), &Inner::ask),
             py::iter_list(list<Int>{0, 1, 1}));
             SNK_KEEP(tmp_2); SNK_DROP(inners); SNK_CHECK_GC(53);
@@ -159,7 +156,7 @@ void main()
         comp.append(elt);
     }
             SNK_DROP(generator_1); SNK_CHECK(53);
-    py::print(result_3, result_4, comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_GC();
+    py::print(result_3, result_4, comp);  SNK_DROP(comp); SNK_GC();
 }
 
 // bound_method_of_field.py's top, which the initialisation runs.

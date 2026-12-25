@@ -107,7 +107,7 @@ bool same(str s)
         //          return False
         str tmp_1 = s.slice(a, b, 3);  SNK_KEEP(tmp_1); SNK_CHECK(39);
         list<str> tmp_2 = chars.slice(a, b, 3);  SNK_KEEP(tmp_2); SNK_CHECK(39);
-        bool or_1 = tmp_1 != str("").join(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_1, tmp_2);
+        bool or_1 = tmp_1 != str("").join(tmp_2);  SNK_DROP(tmp_1, tmp_2);
         if (!or_1) {
             Int tmp_3 = s.find(chars.unchecked(j), a);  SNK_KEEP(tmp_3);
             Int index_from_1 = str_index_compare::index_from(chars,
@@ -200,11 +200,11 @@ std::tuple<Int, Int, Int> grow(str piece, Int n)
                     (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(72);
-            s = py::own::append(s, s_room, piece);  SNK_KEEP(s, piece, s);
+            s = py::own::append(s, s_room, piece);  SNK_KEEP(s);
             // L74: if s[-1] == "é":
             //          quotes += 1
             char32_t code_1{};
@@ -242,7 +242,7 @@ std::tuple<Int, Int, Int> grow(str piece, Int n)
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(72);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
-                s = py::own::append(s, s_room, piece);  SNK_KEEP(s, piece, s);
+                s = py::own::append(s, s_room, piece);  SNK_KEEP(s);
                 // L74: if s[-1] == "é":
                 //          quotes += 1
                 char32_t code_4{};
@@ -303,7 +303,7 @@ str after(Int n)
                     (py::RangeLoop<true>) i_range_2, (Int) i_big_2, (char32_t) code_1, (str) tmp_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(87);
@@ -311,7 +311,7 @@ str after(Int n)
             str item_1{};
             SNK_REQUIRE(str("x€").item(static_cast<std::int64_t>(i_big_1.low_bits() & 1ULL),
                     item_1), 88);  SNK_KEEP(item_1);
-            s = py::own::append(s, s_room, item_1);  SNK_KEEP(s, item_1, s); SNK_DROP(item_1);
+            s = py::own::append(s, s_room, item_1);  SNK_KEEP(s); SNK_DROP(item_1);
         }
                 SNK_GC();
     } else {
@@ -323,7 +323,7 @@ str after(Int n)
                 SNK_REQUIRE(str("x€").item(
                         static_cast<std::int64_t>(static_cast<std::uint64_t>(i) & 1ULL), item_2),
                         88);  SNK_KEEP(item_2);
-                s = py::own::append(s, s_room, item_2);  SNK_KEEP(s, item_2, s); SNK_DROP(item_2);
+                s = py::own::append(s, s_room, item_2);  SNK_KEEP(s); SNK_DROP(item_2);
             }
         }
     }
@@ -345,17 +345,17 @@ str after(Int n)
             SNK_KEEP(i_from_2, i_to_2);
     if (i_cut_2) {
         py::RangeLoop<true> i_range_2 = py::RangeLoop<true>(i_from_2, i_to_2, 37);
-                SNK_KEEP(i_range_2, i_from_2, i_to_2); SNK_GC();
+                SNK_KEEP(i_range_2); SNK_GC();
         Int i_big_2;  SNK_KEEP(i_big_2);
         for (; i_range_2.next(i_big_2); ) {
                     SNK_KEEP(i_big_2); SNK_KEEP_MOVED(i_range_2); SNK_GC_POLL(90);
             if (s.code_unchecked(i_big_2.value()) == U'€') {
-                out_ = py::own::append(out_, out_room, "e");  SNK_KEEP(out_, out_);
+                out_ = py::own::append(out_, out_room, "e");  SNK_KEEP(out_);
             } else if (py::text_has("xyz", s.code_unchecked(i_big_2.value()))) {
                 out_ = py::own::append(out_, out_room, s.unchecked(i_big_2.value()));
-                        SNK_KEEP(out_, out_);
+                        SNK_KEEP(out_);
             } else {
-                out_ = py::own::append(out_, out_room, "?");  SNK_KEEP(out_, out_);
+                out_ = py::own::append(out_, out_room, "?");  SNK_KEEP(out_);
             }
         }
                 SNK_GC();
@@ -364,11 +364,11 @@ str after(Int n)
             const std::int64_t i_end_2 = py::range_block_end(i, i_b_2, 37);
             for (; i < i_end_2; i += 37) {  SNK_GC();
                 if (s.code_unchecked(i) == U'€') {
-                    out_ = py::own::append(out_, out_room, "e");  SNK_KEEP(out_, out_);
+                    out_ = py::own::append(out_, out_room, "e");  SNK_KEEP(out_);
                 } else if (py::text_has("xyz", s.code_unchecked(i))) {
-                    out_ = py::own::append(out_, out_room, s.unchecked(i));  SNK_KEEP(out_, out_);
+                    out_ = py::own::append(out_, out_room, s.unchecked(i));  SNK_KEEP(out_);
                 } else {
-                    out_ = py::own::append(out_, out_room, "?");  SNK_KEEP(out_, out_);
+                    out_ = py::own::append(out_, out_room, "?");  SNK_KEEP(out_);
                 }
             }
         }
@@ -381,7 +381,7 @@ str after(Int n)
     } SNK_EXCEPT(IndexError, e) {
         // L100: print(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(100);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(100);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(100);
     } SNK_END_TRY
     return py::own::share(out_, out_room);
 }
@@ -402,7 +402,6 @@ void main()
             SNK_KEEP(text); SNK_GC();
     // L106: print([kind(text, i) for i in range(len(text))])
     list<str> comp;  SNK_KEEP(comp);
-    // L106: [kind(text, i) for i in range(len(text))])
     Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
     Int i_to_1 = py::len(text);  SNK_KEEP(i_to_1);
     std::int64_t i_a_1 = 0;
@@ -412,11 +411,10 @@ void main()
             SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(106);
-            // L106: [kind(text, i) for i in range(len(text))])
             str kind_1 = str_index_compare::kind(text, i_big_1);  SNK_CHECK(106);
             comp.append(kind_1);
         }
@@ -425,13 +423,12 @@ void main()
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(106);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
-                // L106: [kind(text, i) for i in range(len(text))])
                 str kind_2 = str_index_compare::kind(text, py::small(i));  SNK_CHECK(106);
                 comp.append(kind_2);
             }
         }
     }
-    py::print(comp);  SNK_KEEP(comp); SNK_CHECK_GC(106);
+    py::print(comp);  SNK_CHECK_GC(106);
     // L107: print(kind(text, -1), kind(text, -2), text[-1] == "\x00", text[18] in "w\x00")
     str kind_3 = str_index_compare::kind(text, -1);  SNK_KEEP(kind_3); SNK_CHECK(107);
     str kind_4 = str_index_compare::kind(text, -2);  SNK_KEEP(kind_4); SNK_CHECK(107);
@@ -441,7 +438,7 @@ void main()
     str item_1{};
     SNK_REQUIRE(text.item(18, item_1), 107);  SNK_KEEP(item_1);
     py::print(kind_3, kind_4, snk_u, str(std::string_view("w\000", 2)).contains(item_1));
-            SNK_KEEP(item_1, kind_3, kind_4); SNK_CHECK_GC(107);
+            SNK_CHECK_GC(107);
     {
         auto&& held = [] {
             static constexpr py::TextRow snk_rows_[] = {
@@ -481,7 +478,7 @@ void main()
                 for (Int n : held_2) {  SNK_KEEP(n); SNK_GC_POLL(118);
                     // L119: s = (unit * n)[:n]
                     str value_1 = unit * n;  SNK_KEEP(value_1); SNK_CHECK(119);
-                    str s = value_1.slice(0, n);  SNK_KEEP(s, n); SNK_DROP(value_1);
+                    str s = value_1.slice(0, n);  SNK_KEEP(s); SNK_DROP(value_1);
                     // L120: if not same(s) or not same("a" * (n % 70) + s + "z"):
                     //           print("differs", len(unit), n)
                     bool same_1 = str_index_compare::same(s);  SNK_CHECK(120);
@@ -489,12 +486,12 @@ void main()
                     if (!or_1) {
                         str value_2 = str("a") * (n % 70);  SNK_KEEP(value_2); SNK_CHECK(120);
                         bool same_2 = str_index_compare::same(py::format(value_2, s, "z"));
-                                SNK_KEEP(value_2, s); SNK_DROP(value_2); SNK_CHECK(120);
+                                SNK_DROP(value_2); SNK_CHECK(120);
                         or_1 = !same_2;
                     }
                             SNK_DROP(s);
                     if (or_1) {
-                        py::print("differs", py::len(unit), n);  SNK_KEEP(n); SNK_CHECK(121);
+                        py::print("differs", py::len(unit), n);  SNK_CHECK(121);
                     }
                 }
             }
@@ -537,12 +534,11 @@ void main()
     std::tuple<Int, Int, Int> grow_2 = str_index_compare::grow("aé", 300);
             SNK_KEEP(grow_2); SNK_CHECK(133);
     std::tuple<Int, Int, Int> grow_3 = str_index_compare::grow("€b", 300);  SNK_CHECK(133);
-    py::print(grow_1, grow_2, grow_3);
-            SNK_KEEP(grow_1, grow_2); SNK_DROP(grow_1, grow_2); SNK_CHECK_GC(133);
+    py::print(grow_1, grow_2, grow_3);  SNK_DROP(grow_1, grow_2); SNK_CHECK_GC(133);
     // L134: print(after(400), after(10))
     str after_1 = str_index_compare::after(400);  SNK_KEEP(after_1); SNK_CHECK(134);
     str after_2 = str_index_compare::after(10);  SNK_CHECK(134);
-    py::print(after_1, after_2);  SNK_KEEP(after_1); SNK_DROP(after_1); SNK_CHECK_GC(134);
+    py::print(after_1, after_2);  SNK_DROP(after_1); SNK_CHECK_GC(134);
 }
 
 }  // namespace snk::str_index_compare

@@ -42,24 +42,23 @@ void main()
     dict<std::pair<Int, str>, Int> snk_u_1 =
             py::dict_merged(snk_u,
             dict<std::pair<Int, str>, Int>{{std::pair<Int, str>{9, "z"}, 0}});
-            SNK_KEEP(snk_u_1, snk_u); SNK_DROP(snk_u); SNK_GC();
+            SNK_KEEP(snk_u_1); SNK_DROP(snk_u); SNK_GC();
     dict<std::pair<Int, str>, Int> snk_u_2 = py::dict_merged(snk_u_1, e.copy());
-            SNK_KEEP(snk_u_2, snk_u_1); SNK_DROP(snk_u_1); SNK_GC();
+            SNK_KEEP(snk_u_2); SNK_DROP(snk_u_1); SNK_GC();
     dict<std::pair<Int, str>, Int> snk_u_3 =
             py::dict_merged(dict<std::pair<Int, str>, Int>(), d.copy());
             SNK_KEEP(snk_u_3); SNK_GC();
-    py::print(d | e, snk_u_2, snk_u_3);
-            SNK_KEEP(snk_u_2, snk_u_3); SNK_DROP(snk_u_2, snk_u_3); SNK_CHECK_GC(5);
+    py::print(d | e, snk_u_2, snk_u_3);  SNK_DROP(snk_u_2, snk_u_3); SNK_CHECK_GC(5);
     dict<std::pair<Int, str>, Int> f = d;  SNK_KEEP(f);
     f |= e;  SNK_KEEP(f); SNK_GC();
-    py::print(d, f, e);  SNK_KEEP(d, e, f); SNK_DROP(e, f); SNK_CHECK_GC(8);
+    py::print(d, f, e);  SNK_DROP(e, f); SNK_CHECK_GC(8);
     list<dict<std::pair<Int, str>, Int>> xs{d};  SNK_KEEP(xs);
     // L10: xs[0] |= {(7, "q"): 7}
     dict<std::pair<Int, str>, Int> old_1 = xs.unchecked(0);  SNK_KEEP(old_1);
     old_1 |= dict<std::pair<Int, str>, Int>{{std::pair<Int, str>{7, "q"}, 7}};
             SNK_KEEP(old_1); SNK_GC();
     xs.set_unchecked(0, old_1);  SNK_DROP(old_1);
-    py::print(d, py::len(xs.unchecked(0)));  SNK_KEEP(d); SNK_DROP(d, xs); SNK_CHECK_GC(11);
+    py::print(d, py::len(xs.unchecked(0)));  SNK_DROP(d, xs); SNK_CHECK_GC(11);
 }
 
 // dict_union_other_keys.py's top, which the initialisation runs.

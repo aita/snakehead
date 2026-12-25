@@ -160,7 +160,7 @@ bool Caught::eq_(K* other)
     } SNK_EXCEPT(ValueError, e) {
         // L71: print(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(71);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(71);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(71);
     } SNK_END_TRY
     return true;
 }
@@ -222,12 +222,12 @@ void Late::checked()
                 SNK_KEEP(raising_2); SNK_CHECK_GC(93);
         bool eq_1 = py::asked<false>(raising_1, raising_2,
                 [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-                SNK_KEEP(raising_1, raising_2); SNK_DROP(raising_1, raising_2); SNK_CHECK_GC(93);
+                SNK_DROP(raising_1, raising_2); SNK_CHECK_GC(93);
         py::print(eq_1);  SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
         // L95: print("caught", e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(95);
-        py::print("caught", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(95);
+        py::print("caught", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(95);
     } SNK_END_TRY
 }
 
@@ -287,11 +287,10 @@ void main()
     K* item_2 = nullptr;
     SNK_REQUIRE(u.item(1, item_2), 104);  SNK_KEEP(item_2);
     bool eq_6 = py::asked<false>(item_1, item_2,
-            [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-            SNK_KEEP(item_1, item_2); SNK_CHECK_GC(104);
+            [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK_GC(104);
     K* item_3 = nullptr;
     SNK_REQUIRE(u.item(0, item_3), 104);  SNK_KEEP(item_3);
-    bool tmp_2 = py::py_contains(u, item_3);  SNK_KEEP(u, item_3); SNK_CHECK_GC(104);
+    bool tmp_2 = py::py_contains(u, item_3);  SNK_CHECK_GC(104);
     py::print(eq_5, eq_6, tmp_2);  SNK_GC();
     // L105: c: list[K] = [Caught(1), Caught(2)]
     Caught* caught_1 = py::init_rooted(py::make<Caught>(), Optional<Int>{py::some, 1});
@@ -319,16 +318,14 @@ void main()
     K* item_5 = nullptr;
     SNK_REQUIRE(f.item(1, item_5), 108);  SNK_KEEP(item_5);
     bool eq_9 = py::asked<false>(item_4, item_5,
-            [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-            SNK_KEEP(item_4, item_5); SNK_CHECK_GC(108);
+            [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK_GC(108);
     K* item_6 = nullptr;
     SNK_REQUIRE(f.item(1, item_6), 108);  SNK_KEEP(item_6);
     bool ne_4 = py::asked<true>(item_6, f.unchecked(1),
-            [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });
-            SNK_KEEP(item_6); SNK_CHECK_GC(108);
+            [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });  SNK_CHECK_GC(108);
     K* item_7 = nullptr;
     SNK_REQUIRE(f.item(1, item_7), 108);  SNK_KEEP(item_7);
-    bool tmp_3 = py::py_contains(f, item_7);  SNK_KEEP(f, item_7); SNK_CHECK_GC(108);
+    bool tmp_3 = py::py_contains(f, item_7);  SNK_CHECK_GC(108);
     py::print(eq_8, eq_9, ne_4, tmp_3);  SNK_GC();
     // L109: b: list[K] = [Branch(None), Branch(7), K(None)]
     Branch* branch_1 = py::init_rooted(py::make<Branch>(), Optional<Int>{py::nothing});

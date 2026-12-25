@@ -201,35 +201,31 @@ void snk_h_top()
     {
         auto&& held = match_or_tested::nodes;  SNK_KEEP(held);
         for (std::variant<Leaf*, Neg*, Test*> e : held) {  SNK_KEEP(e); SNK_GC_POLL(61);
-            // L61: [last(Holder(e)) for e in nodes])
             Int last_1 = match_or_tested::last(py::init_rooted(py::make<Holder>(), e));
                     SNK_CHECK(61);
             comp.append(last_1);
         }
     }
-    py::print(comp);  SNK_KEEP(comp); SNK_CHECK_GC(61);
+    py::print(comp);  SNK_CHECK_GC(61);
     // L62: print([first(e) for e in nodes])
     list<Int> comp_2;  SNK_KEEP(comp_2);
     {
         auto&& held_2 = match_or_tested::nodes;  SNK_KEEP(held_2);
         for (std::variant<Leaf*, Neg*, Test*> e_2 : held_2) {  SNK_KEEP(e_2); SNK_GC_POLL(62);
-            // L62: [first(e) for e in nodes])
             Int first_1 = match_or_tested::first(e_2);  SNK_CHECK(62);
             comp_2.append(first_1);
         }
     }
-    py::print(comp_2);  SNK_KEEP(comp_2); SNK_CHECK_GC(62);
+    py::print(comp_2);  SNK_CHECK_GC(62);
     // L63: print([three(e) for e in nodes], three(None))
     list<Int> comp_3;  SNK_KEEP(comp_3);
     {
         auto&& held_3 = match_or_tested::nodes;  SNK_KEEP(held_3);
         for (std::variant<Leaf*, Neg*, Test*> e_3 : held_3) {  SNK_KEEP(e_3); SNK_GC_POLL(63);
-            // L63: [three(e) for e in nodes], three(None))
             Int three_1 = match_or_tested::three(
                     std::visit([](const auto& x) {
                      return std::variant<Leaf*, Neg*, Test*, std::monostate>{
-                    std::in_place_type<std::decay_t<decltype(x)>>, x}; }, e_3));
-                    SNK_KEEP(e_3); SNK_CHECK(63);
+                    std::in_place_type<std::decay_t<decltype(x)>>, x}; }, e_3));  SNK_CHECK(63);
             comp_3.append(three_1);
         }
     }
@@ -237,7 +233,7 @@ void snk_h_top()
     Int three_2 = match_or_tested::three(
             std::variant<Leaf*, Neg*, Test*, std::monostate>{std::in_place_index<3>});
             SNK_CHECK(63);
-    py::print(comp_3, three_2);  SNK_KEEP(comp_3); SNK_DROP(comp_3); SNK_CHECK_GC(63);
+    py::print(comp_3, three_2);  SNK_DROP(comp_3); SNK_CHECK_GC(63);
 }
 
 // The module's initialisation (match_or_tested.py's top): it runs once, at the first import of the

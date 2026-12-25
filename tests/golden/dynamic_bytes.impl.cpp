@@ -69,7 +69,7 @@ void tr(Any f, tuple_of<Any> _dyn_a)
     SNK_ROOTS(f, _dyn_a, (Any) a, (Any) r, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (str) snk_u,
             (str) tmp_4);
 
-    Any a = py::box(_dyn_a);  SNK_KEEP(a, _dyn_a); SNK_GC();
+    Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     Any r = py::dyn::unbound();  SNK_KEEP(r); SNK_CHECK(32);
     SNK_TRY {
         // L33: r = f(*a)
@@ -80,12 +80,12 @@ void tr(Any f, tuple_of<Any> _dyn_a)
         Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
                 SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(33);
         r = tmp_3;  SNK_KEEP(r); SNK_DROP(tmp_3);
-        py::print(r);  SNK_KEEP(r); SNK_CHECK_GC(34);
+        py::print(r);  SNK_CHECK_GC(34);
     } SNK_EXCEPT(Exception, e) {
         // L36: print(type(e).__name__, e)
         str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
         str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(36);
-        py::print(snk_u, tmp_4);  SNK_KEEP(snk_u, tmp_4); SNK_DROP(snk_u, tmp_4); SNK_CHECK_GC(36);
+        py::print(snk_u, tmp_4);  SNK_DROP(snk_u, tmp_4); SNK_CHECK_GC(36);
     } SNK_END_TRY
 }
 
@@ -175,7 +175,7 @@ SNK_SMALL str either(std::variant<bytes, Int, str> x)
     }
     // L82: return f"i {x + 1}"
     str value_1 = py::format("i ", *std::get_if<1>(&x) + 1);
-            SNK_KEEP(value_1, x); SNK_DROP(x); SNK_CHECK_GC(82);
+            SNK_KEEP(value_1); SNK_DROP(x); SNK_CHECK_GC(82);
     return value_1;
 }
 
@@ -185,7 +185,7 @@ SNK_SMALL str pair(std::pair<bytes, Int> x)
     SNK_DEF("pair", 85, str);  SNK_ROOTS(x, (str) tmp_1);
 
     // L86: return repr(x)
-    str tmp_1 = str(py::repr_text(x));  SNK_KEEP(tmp_1, x); SNK_DROP(x); SNK_CHECK_GC(86);
+    str tmp_1 = str(py::repr_text(x));  SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(86);
     return tmp_1;
 }
 
@@ -200,7 +200,7 @@ Int rest(tuple_of<bytes> xs)
         comp.append(py::box(py::len(x)));  SNK_CHECK(90);
     }
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sum", {py::box(comp)});
-            SNK_KEEP(tmp_1, comp); SNK_DROP(comp, xs); SNK_CHECK_GC(90);
+            SNK_KEEP(tmp_1); SNK_DROP(comp, xs); SNK_CHECK_GC(90);
     Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(90);
     return tmp_2;
 }
@@ -213,9 +213,8 @@ SNK_SMALL bytes make(Int k)
     // L94: return bytes([k, k + 1])
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "bytes",
             {py::box(list<Any>{py::box(k), py::box(k + 1)})});
-            SNK_KEEP(tmp_1, k); SNK_DROP(k); SNK_CHECK_GC(94);
-    bytes tmp_2 = py::dyn::to_bytes(tmp_1);
-            SNK_KEEP(tmp_2, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(94);
+            SNK_KEEP(tmp_1); SNK_DROP(k); SNK_CHECK_GC(94);
+    bytes tmp_2 = py::dyn::to_bytes(tmp_1);  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(94);
     return tmp_2;
 }
 
@@ -519,10 +518,10 @@ void run(Any b)
             SNK_KEEP(tmp_30); SNK_CHECK_GC(119);
     dynamic_bytes::tr(tmp_30, tuple_of<Any>{b});  SNK_CHECK(119);
     // L120: r = Rec(b, bytearray(b))
-    bytes tmp_31 = py::dyn::to_bytes(b);  SNK_KEEP(tmp_31, b); SNK_CHECK_GC(120);
+    bytes tmp_31 = py::dyn::to_bytes(b);  SNK_KEEP(tmp_31); SNK_CHECK_GC(120);
     Any tmp_32 = py::dyn::run(py::dyn::Op(49), "bytearray", {b});
             SNK_KEEP(tmp_32); SNK_CHECK_GC(120);
-    bytearray tmp_33 = py::dyn::to_bytearray(tmp_32);  SNK_KEEP(tmp_33, tmp_32); SNK_CHECK_GC(120);
+    bytearray tmp_33 = py::dyn::to_bytearray(tmp_32);  SNK_KEEP(tmp_33); SNK_CHECK_GC(120);
     r = py::box(py::init_rooted(py::make<Rec>(), tmp_31, tmp_33, Optional<bytes>{py::nothing}, 0));
             SNK_KEEP(r); SNK_GC();
     // L121: r.buf.append(1)
@@ -533,23 +532,23 @@ void run(Any b)
     Any tmp_35 = py::dyn::getattr(site_tag_1, r);  SNK_KEEP(tmp_35); SNK_CHECK(123);
     Any tmp_36 = py::dyn::getattr(site_buf_2, r);  SNK_KEEP(tmp_36); SNK_CHECK(123);
     Any tmp_37 = py::dyn::getattr(site_opt_2, r);  SNK_KEEP(tmp_37); SNK_CHECK(123);
-    py::print(r, tmp_35, tmp_36, tmp_37);  SNK_KEEP(r, tmp_35, tmp_36, tmp_37); SNK_CHECK_GC(123);
+    py::print(r, tmp_35, tmp_36, tmp_37);  SNK_CHECK_GC(123);
     py::dyn::setattr(site_tag_2, r, py::box(py::bytes_literal<"new">()));  SNK_CHECK_GC(124);
     // L125: print(r.tag[0], r)
     Any tmp_38 = py::dyn::getattr(site_tag_3, r);  SNK_KEEP(tmp_38); SNK_CHECK(125);
     Any tmp_39 = py::dyn::getitem(tmp_38, py::box(Int(0)));  SNK_KEEP(tmp_39); SNK_CHECK_GC(125);
-    py::print(tmp_39, r);  SNK_KEEP(r, tmp_39); SNK_CHECK_GC(125);
+    py::print(tmp_39, r);  SNK_CHECK_GC(125);
 
     // L127: print(join_typed([b, b"x"]), opt(b), opt(None), either(b), either("abc"), either(4),
     //         pair((b, 1)))
-    bytes tmp_40 = py::dyn::to_bytes(b);  SNK_KEEP(tmp_40, b); SNK_CHECK_GC(127);
+    bytes tmp_40 = py::dyn::to_bytes(b);  SNK_KEEP(tmp_40); SNK_CHECK_GC(127);
     bytes join_typed_1 = dynamic_bytes::join_typed(list<bytes>{tmp_40, py::bytes_literal<"x">()});
             SNK_KEEP(join_typed_1); SNK_CHECK_GC(127);
     Any tmp_41 = py::dyn::run(py::dyn::Op(49), "union",
             {b, py::box(str("bytes | None")), py::box(&py::BytesObject::descriptor),
             py::box(&py::none_type)});  SNK_KEEP(tmp_41); SNK_CHECK_GC(127);
     Optional<bytes> tmp_42 = py::dyn::to_union<Optional<bytes>>(tmp_41, "bytes | None");
-            SNK_KEEP(tmp_42, tmp_41); SNK_CHECK_GC(127);
+            SNK_KEEP(tmp_42); SNK_CHECK_GC(127);
     str opt_1 = dynamic_bytes::opt(tmp_42);  SNK_KEEP(opt_1); SNK_CHECK(127);
     str opt_2 = dynamic_bytes::opt(Optional<bytes>{py::nothing});  SNK_KEEP(opt_2); SNK_CHECK(127);
     Any tmp_43 = py::dyn::run(py::dyn::Op(49), "union",
@@ -558,36 +557,33 @@ void run(Any b)
             SNK_KEEP(tmp_43); SNK_CHECK_GC(127);
     std::variant<bytes, Int, str> tmp_44 =
             py::dyn::to_union<std::variant<bytes, Int, str>>(tmp_43, "bytes | int | str");
-            SNK_KEEP(tmp_44, tmp_43); SNK_CHECK_GC(127);
+            SNK_KEEP(tmp_44); SNK_CHECK_GC(127);
     str either_1 = dynamic_bytes::either(tmp_44);  SNK_KEEP(either_1); SNK_CHECK(127);
     str either_2 = dynamic_bytes::either(
             std::variant<bytes, Int, str>{std::in_place_index<2>, "abc"});
             SNK_KEEP(either_2); SNK_CHECK(127);
     str either_3 = dynamic_bytes::either(std::variant<bytes, Int, str>{std::in_place_index<1>, 4});
             SNK_KEEP(either_3); SNK_CHECK(127);
-    bytes tmp_45 = py::dyn::to_bytes(b);  SNK_KEEP(tmp_45, b); SNK_CHECK_GC(127);
+    bytes tmp_45 = py::dyn::to_bytes(b);  SNK_KEEP(tmp_45); SNK_CHECK_GC(127);
     str pair_1 = dynamic_bytes::pair(std::pair<bytes, Int>{tmp_45, 1});
             SNK_KEEP(pair_1); SNK_CHECK(127);
-    py::print(join_typed_1, opt_1, opt_2, either_1, either_2, either_3, pair_1);
-            SNK_KEEP(either_1, either_2, either_3, join_typed_1, opt_1, opt_2, pair_1);
-            SNK_CHECK_GC(127);
+    py::print(join_typed_1, opt_1, opt_2, either_1, either_2, either_3, pair_1);  SNK_CHECK_GC(127);
     // L128: print(rest(b, b"zz"), make(65), parts(), make(1) in [b"\x01\x02"])
-    bytes tmp_46 = py::dyn::to_bytes(b);  SNK_KEEP(tmp_46, b); SNK_CHECK_GC(128);
+    bytes tmp_46 = py::dyn::to_bytes(b);  SNK_KEEP(tmp_46); SNK_CHECK_GC(128);
     Int rest_1 = dynamic_bytes::rest(tuple_of<bytes>{tmp_46, py::bytes_literal<"zz">()});
             SNK_KEEP(rest_1); SNK_CHECK_GC(128);
     bytes make_1 = dynamic_bytes::make(65);  SNK_KEEP(make_1); SNK_CHECK(128);
     list<bytes> parts_1 = dynamic_bytes::parts();  SNK_KEEP(parts_1); SNK_CHECK(128);
     bytes make_2 = dynamic_bytes::make(1);  SNK_KEEP(make_2); SNK_CHECK(128);
-    Any snk_u = py::box(make_2);  SNK_KEEP(snk_u, make_2); SNK_GC();
+    Any snk_u = py::box(make_2);  SNK_KEEP(snk_u); SNK_GC();
     bool tmp_47 =
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
             {snk_u, py::box(list<Any>{py::box(py::bytes_literal<"\001\002">())})}));
             SNK_CHECK_GC(128);
-    py::print(rest_1, make_1, parts_1, tmp_47);
-            SNK_KEEP(make_1, parts_1, rest_1); SNK_CHECK_GC(128);
+    py::print(rest_1, make_1, parts_1, tmp_47);  SNK_CHECK_GC(128);
     // L129: f = Free(b)
     Free* free_1 = py::init_rooted(py::make<Free>(), b);  SNK_KEEP(free_1); SNK_CHECK_GC(129);
-    f = py::box(free_1);  SNK_KEEP(f, free_1); SNK_GC();
+    f = py::box(free_1);  SNK_KEEP(f); SNK_GC();
     // L130: f.parts[1][0] = 90
     Any snk_u_1 = py::box(Int(90));  SNK_KEEP(snk_u_1); SNK_GC();
     Any tmp_48 = py::dyn::getattr(site_parts_1, f);  SNK_KEEP(tmp_48); SNK_CHECK(130);
@@ -596,7 +592,7 @@ void run(Any b)
     // L131: print(f.data, f.parts)
     Any tmp_50 = py::dyn::getattr(site_data_1, f);  SNK_KEEP(tmp_50); SNK_CHECK(131);
     Any tmp_51 = py::dyn::getattr(site_parts_2, f);  SNK_KEEP(tmp_51); SNK_CHECK(131);
-    py::print(tmp_50, tmp_51);  SNK_KEEP(tmp_50, tmp_51); SNK_CHECK_GC(131);
+    py::print(tmp_50, tmp_51);  SNK_CHECK_GC(131);
     c = ::snk::copy::copy(f);  SNK_KEEP(c); SNK_CHECK(132);
     d = ::snk::copy::deepcopy(f, Any());  SNK_KEEP(d); SNK_CHECK_GC(133);
     // L134: d.parts[1][0] = 89
@@ -611,7 +607,7 @@ void run(Any b)
     Any tmp_57 = py::dyn::getattr(site_parts_7, f);  SNK_KEEP(tmp_57); SNK_CHECK(135);
     bool tmp_58 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {tmp_56, tmp_57}));
             SNK_CHECK_GC(135);
-    py::print(tmp_54, tmp_55, tmp_58);  SNK_KEEP(tmp_54, tmp_55); SNK_CHECK_GC(135);
+    py::print(tmp_54, tmp_55, tmp_58);  SNK_CHECK_GC(135);
     Any chained136_4 = py::dyn::run(py::dyn::Op(49), "bytearray", {b});
             SNK_KEEP(chained136_4); SNK_CHECK_GC(136);
     x = chained136_4;  SNK_KEEP(x);
@@ -620,20 +616,20 @@ void run(Any b)
     x = py::dyn::arith(py::dyn::Op(52), x, py::box(Int(2)));  SNK_KEEP(x); SNK_CHECK_GC(138);
     // L139: print(x, y, x is y)
     bool tmp_59 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {x, y}));  SNK_CHECK_GC(139);
-    py::print(x, y, tmp_59);  SNK_KEEP(x, y); SNK_CHECK_GC(139);
+    py::print(x, y, tmp_59);  SNK_CHECK_GC(139);
     z = b;  SNK_KEEP(z);
     z = py::dyn::iadd(z, py::box(py::bytes_literal<"!">()));  SNK_KEEP(z); SNK_CHECK_GC(141);
-    py::print(z, b);  SNK_KEEP(b, z); SNK_CHECK_GC(142);
+    py::print(z, b);  SNK_CHECK_GC(142);
     Any unpacked143_4 = b;  SNK_KEEP(unpacked143_4);
     std::tuple<Any, Any, Any> items143_4 =
             [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
             py::dyn::item(t, 1), py::dyn::item(t, 2)};
             }(py::dyn::run(py::dyn::Op(48), "2*0", {unpacked143_4}));
             SNK_KEEP(items143_4); SNK_CHECK_GC(143);
-    p = std::get<0>(items143_4);  SNK_KEEP(p, items143_4); SNK_GC();
-    q = std::get<1>(items143_4);  SNK_KEEP(q, items143_4); SNK_GC();
-    s = std::get<2>(items143_4);  SNK_KEEP(s, items143_4); SNK_GC();
-    py::print(p, q, s);  SNK_KEEP(p, q, s); SNK_CHECK_GC(144);
+    p = std::get<0>(items143_4);  SNK_KEEP(p); SNK_GC();
+    q = std::get<1>(items143_4);  SNK_KEEP(q); SNK_GC();
+    s = std::get<2>(items143_4);  SNK_KEEP(s); SNK_GC();
+    py::print(p, q, s);  SNK_CHECK_GC(144);
     ba = py::box(bytearray::of_view(py::bytes_literal<"ab">()));  SNK_KEEP(ba); SNK_GC();
     Any _dyn_v_146_4;  SNK_KEEP(_dyn_v_146_4);
     // L146: for v in ba:
@@ -645,7 +641,7 @@ void run(Any b)
     Iterator<Any>* generator_1 = tmp_60;  SNK_KEEP(generator_1);
     while (generator_1->next(_dyn_v_146_4)) {  SNK_KEEP(_dyn_v_146_4); SNK_GC_POLL(146);
         v = _dyn_v_146_4;  SNK_KEEP(v);
-        py::print_with(" ", " ", v);  SNK_KEEP(v); SNK_CHECK(147);
+        py::print_with(" ", " ", v);  SNK_CHECK(147);
         // L148: if len(ba) < 6:
         //           ba.append(v + 1)
         Int tmp_61 = py::dyn::len(ba);  SNK_KEEP(tmp_61); SNK_CHECK(148);
@@ -656,12 +652,12 @@ void run(Any b)
         }
     }
             SNK_KEEP(_dyn_v_146_4); SNK_CHECK(146);
-    py::print(ba);  SNK_KEEP(ba); SNK_CHECK_GC(150);
+    py::print(ba);  SNK_CHECK_GC(150);
     it = py::dyn::run(py::dyn::Op(49), "iter", {b});  SNK_KEEP(it); SNK_CHECK_GC(151);
     // L152: print(next(it), list(it))
     Any tmp_63 = py::dyn::run(py::dyn::Op(42), "", {it});  SNK_KEEP(tmp_63); SNK_CHECK_GC(152);
     Any tmp_64 = py::dyn::run(py::dyn::Op(49), "list", {it});  SNK_KEEP(tmp_64); SNK_CHECK_GC(152);
-    py::print(tmp_63, tmp_64);  SNK_KEEP(tmp_63, tmp_64); SNK_CHECK_GC(152);
+    py::print(tmp_63, tmp_64);  SNK_CHECK_GC(152);
     // L153: print(f"{b} {b!r} {b!s}", "%s" % b, "{}".format(b), str(b))
     str tmp_65 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {b}));
             SNK_KEEP(tmp_65); SNK_CHECK_GC(153);
@@ -669,16 +665,14 @@ void run(Any b)
             SNK_KEEP(tmp_66); SNK_CHECK_GC(153);
     str tmp_67 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {b}));
             SNK_KEEP(tmp_67); SNK_CHECK_GC(153);
-    str snk_u_3 = py::format(tmp_65, " ", tmp_66, " ", tmp_67);
-            SNK_KEEP(snk_u_3, tmp_65, tmp_66, tmp_67); SNK_GC();
+    str snk_u_3 = py::format(tmp_65, " ", tmp_66, " ", tmp_67);  SNK_KEEP(snk_u_3); SNK_GC();
     Any tmp_68 = py::dyn::mod(py::box(str("%s")), b);  SNK_KEEP(tmp_68); SNK_CHECK_GC(153);
     str tmp_69 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {b}));
             SNK_KEEP(tmp_69); SNK_CHECK_GC(153);
-    str snk_u_4 = py::format(tmp_69);  SNK_KEEP(snk_u_4, tmp_69); SNK_GC();
+    str snk_u_4 = py::format(tmp_69);  SNK_KEEP(snk_u_4); SNK_GC();
     str tmp_70 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {b}));
             SNK_KEEP(tmp_70); SNK_CHECK_GC(153);
-    py::print(snk_u_3, tmp_68, snk_u_4, tmp_70);
-            SNK_KEEP(snk_u_3, snk_u_4, tmp_68, tmp_70); SNK_CHECK_GC(153);
+    py::print(snk_u_3, tmp_68, snk_u_4, tmp_70);  SNK_CHECK_GC(153);
     // L154: print({b: 1, bytearray(b).decode(): 2}, {b, b}, (b, 1) in {(b, 1): 2})
     Any snk_u_5 = py::box(Int(1));  SNK_KEEP(snk_u_5); SNK_GC();
     Any tmp_71 = py::dyn::run(py::dyn::Op(49), "bytearray", {b});
@@ -694,26 +688,22 @@ void run(Any b)
             SNK_KEEP(tmp_75); SNK_CHECK_GC(154);
     bool tmp_76 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {snk_u_6, tmp_75}));
             SNK_CHECK_GC(154);
-    py::print(tmp_73, tmp_74, tmp_76);  SNK_KEEP(tmp_73, tmp_74); SNK_CHECK_GC(154);
+    py::print(tmp_73, tmp_74, tmp_76);  SNK_CHECK_GC(154);
     // L155: print(b"".join([bytes([i]) for i in b]), dict(enumerate(b)), list(zip(b, b"xyz")),
     //         sum(b), b or 1, not b)
     Any snk_u_7 = py::box(py::bytes_literal<"">());  SNK_KEEP(snk_u_7); SNK_GC();
     list<Any> comp;  SNK_KEEP(comp);
     Any i;  SNK_KEEP(i);
-    // L155: [bytes([i]) for i in b]), dict(enumerate(b)), list(zip(b, b"xyz")), sum(b), b or 1, not
-    //         b)
     Iterator<Any>* tmp_77 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {b}));
             SNK_KEEP(tmp_77); SNK_CHECK_GC(155);
     Iterator<Any>* generator_2 = tmp_77;  SNK_KEEP(generator_2);
     while (generator_2->next(i)) {  SNK_KEEP(i); SNK_GC_POLL(155);
-        // L155: [bytes([i]) for i in b]), dict(enumerate(b)), list(zip(b, b"xyz")), sum(b), b or 1,
-        //         not b)
         Any tmp_78 = py::dyn::run(py::dyn::Op(49), "bytes", {py::box(list<Any>{i})});
                 SNK_CHECK(155);
         comp.append(tmp_78);  SNK_CHECK(155);
     }
             SNK_KEEP(i); SNK_CHECK(155);
-    Any snk_u_8 = py::box(comp);  SNK_KEEP(snk_u_8, comp); SNK_GC();
+    Any snk_u_8 = py::box(comp);  SNK_KEEP(snk_u_8); SNK_GC();
     Any tmp_79 = py::dyn::callmethod(site_join_1, snk_u_7, {snk_u_8});
             SNK_KEEP(tmp_79); SNK_CHECK(155);
     Any tmp_80 = py::dyn::run(py::dyn::Op(49), "enumerate", {b});
@@ -726,14 +716,12 @@ void run(Any b)
             SNK_KEEP(tmp_83); SNK_CHECK_GC(155);
     Any tmp_84 = py::dyn::run(py::dyn::Op(49), "sum", {b});  SNK_KEEP(tmp_84); SNK_CHECK_GC(155);
     Any boolop = b;  SNK_KEEP(boolop);
-    // L155: b or 1, not b)
     bool tmp_85 = py::dyn::truth(boolop);  SNK_CHECK(155);
     if (!tmp_85) {
         boolop = py::box(Int(1));  SNK_KEEP(boolop); SNK_GC();
     }
     bool tmp_86 = py::dyn::truth(b);  SNK_CHECK(155);
-    py::print(tmp_79, tmp_81, tmp_83, tmp_84, boolop, !tmp_86);
-            SNK_KEEP(boolop, tmp_79, tmp_81, tmp_83, tmp_84); SNK_CHECK_GC(155);
+    py::print(tmp_79, tmp_81, tmp_83, tmp_84, boolop, !tmp_86);  SNK_CHECK_GC(155);
     // L156: print(getattr(b, "hex")(), hasattr(b, "append"), hasattr(bytearray(), "append"), [m(b)
     //         for m in (len, max, bytes, bytearray)])
     Any tmp_87 = py::dyn::run(py::dyn::Op(49), "getattr", {b, py::box(str("hex"))});
@@ -744,7 +732,6 @@ void run(Any b)
     Any tmp_90 = py::dyn::run(py::dyn::Op(49), "hasattr",
             {py::box(bytearray()), py::box(str("append"))});  SNK_KEEP(tmp_90); SNK_CHECK_GC(156);
     list<Any> comp_2;  SNK_KEEP(comp_2);
-    // L156: [m(b) for m in (len, max, bytes, bytearray)])
     Any tmp_91 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::len_>,
             fn<Any(Any)>>(::snk::_dyn_builtins::len_,
@@ -772,23 +759,21 @@ void run(Any b)
     {
         auto&& held_2 = list<Any>{tmp_91, tmp_92, tmp_93, tmp_94};  SNK_KEEP(held_2);
         for (Any m : held_2) {  SNK_KEEP(m); SNK_GC_POLL(156);
-            // L156: [m(b) for m in (len, max, bytes, bytearray)])
             Any tmp_95 = py::dyn::call(m, {b});  SNK_CHECK(156);
             comp_2.append(tmp_95);  SNK_CHECK(156);
         }
     }
-    py::print(tmp_88, tmp_89, tmp_90, py::box(comp_2));
-            SNK_KEEP(comp_2, tmp_88, tmp_89, tmp_90); SNK_CHECK_GC(156);
+    py::print(tmp_88, tmp_89, tmp_90, py::box(comp_2));  SNK_CHECK_GC(156);
     // L157: print(isinstance(b, (str, bytes)), isinstance(b, (int, str)), type(b), type(b) ==
     //         bytes, type(b) is bytearray)
-    bool or_1 = py::any_is_str(b);  SNK_KEEP(b); SNK_GC();
+    bool or_1 = py::any_is_str(b);  SNK_GC();
     if (!or_1) {
         bool tmp_96 = py::dyn::as_bool(
                 py::dyn::run(py::dyn::Op(49), "isinstance_builtin", {b, py::box(str("bytes"))}));
                 SNK_CHECK_GC(157);
         or_1 = tmp_96;
     }
-    bool snk_u_9 = py::any_is_int(b) || py::any_is_str(b);  SNK_KEEP(b); SNK_GC();
+    bool snk_u_9 = py::any_is_int(b) || py::any_is_str(b);  SNK_GC();
     Any tmp_97 = py::dyn::run(py::dyn::Op(49), "type", {b});  SNK_KEEP(tmp_97); SNK_CHECK_GC(157);
     bool tmp_98 =
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "typeis", {b, py::box(str("bytes"))}));
@@ -796,7 +781,7 @@ void run(Any b)
     bool tmp_99 =
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "typeis",
             {b, py::box(str("bytearray"))}));  SNK_CHECK_GC(157);
-    py::print(or_1, snk_u_9, tmp_97, tmp_98, tmp_99);  SNK_KEEP(tmp_97); SNK_CHECK_GC(157);
+    py::print(or_1, snk_u_9, tmp_97, tmp_98, tmp_99);  SNK_CHECK_GC(157);
     // L158: print(b is b, b"" == bytes(), b == bytearray(b), b[:0], b[5:], b[-2:])
     bool tmp_100 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {b, b}));  SNK_CHECK_GC(158);
     bool snk_u_10 = py::bytes_literal<"">() == bytes();  SNK_GC();
@@ -825,8 +810,7 @@ void run(Any b)
             SNK_DROP(tmp_84, tmp_87, tmp_88, tmp_89, tmp_9, tmp_90, tmp_97, v); SNK_DROP(x, y, z);
             SNK_CHECK_GC(158);
     py::print(tmp_100, snk_u_10, tmp_102, tmp_103, tmp_104, tmp_105);
-            SNK_KEEP(tmp_103, tmp_104, tmp_105); SNK_DROP(tmp_103, tmp_104, tmp_105);
-            SNK_CHECK_GC(158);
+            SNK_DROP(tmp_103, tmp_104, tmp_105); SNK_CHECK_GC(158);
 }
 
 // dynamic_bytes.py's top, which the initialisation runs.
@@ -859,7 +843,6 @@ void snk_h_top()
                 SNK_KEEP(print_arg2); SNK_CHECK_GC(165);
         str print_text0 = py::exception_str(e);  SNK_KEEP(print_text0); SNK_CHECK_GC(165);
         py::print(print_text0, print_arg1, print_arg2);
-                SNK_KEEP(print_arg1, print_arg2, print_text0);
                 SNK_DROP(print_arg1, print_arg2, print_text0); SNK_CHECK_GC(165);
     } SNK_END_TRY
     SNK_TRY {
@@ -872,7 +855,7 @@ void snk_h_top()
     } SNK_EXCEPT(KeyError, e) {
         // L169: print("KeyError", e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(169);
-        py::print("KeyError", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(169);
+        py::print("KeyError", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(169);
     } SNK_END_TRY
     dynamic_bytes::h = py::stored_global<Any>(py::box(str("616263")));  SNK_GC();
     // L171: print(b"abc".rfind(b"c"), b"abc".title(), bytes.fromhex(h), bytearray.fromhex(h),
@@ -890,7 +873,6 @@ void snk_h_top()
             py::box(list<Any>{py::box(py::bytes_literal<"1">()),
             py::box(py::bytes_literal<"2">())})});  SNK_KEEP(tmp_9); SNK_CHECK_GC(171);
     py::print(tmp_3, tmp_4, tmp_6, tmp_8, tmp_9);
-            SNK_KEEP(tmp_3, tmp_4, tmp_6, tmp_8, tmp_9);
             SNK_DROP(tmp_3, tmp_4, tmp_6, tmp_8, tmp_9); SNK_CHECK_GC(171);
     dynamic_bytes::n = py::stored_global<Any>(py::box(Int(258)));  SNK_GC();
     // L173: print((258).to_bytes(2, "big"), n.to_bytes(2, "little"))
@@ -898,8 +880,7 @@ void snk_h_top()
             {py::box(Int(2)), py::box(str("big"))});  SNK_KEEP(tmp_10); SNK_CHECK_GC(173);
     Any tmp_11 = py::dyn::callmethod(site_to_bytes_2, dynamic_bytes::n,
             {py::box(Int(2)), py::box(str("little"))});  SNK_KEEP(tmp_11); SNK_CHECK_GC(173);
-    py::print(tmp_10, tmp_11);
-            SNK_KEEP(tmp_10, tmp_11); SNK_DROP(tmp_10, tmp_11); SNK_CHECK_GC(173);
+    py::print(tmp_10, tmp_11);  SNK_DROP(tmp_10, tmp_11); SNK_CHECK_GC(173);
 }
 
 // The module's initialisation (dynamic_bytes.py's top): it runs once, at the first import of the

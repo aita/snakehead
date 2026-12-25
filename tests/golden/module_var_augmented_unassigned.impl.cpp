@@ -70,7 +70,7 @@ void inner()
     } SNK_EXCEPT(NameError, e) {
         // L36: print("inner", e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
-        py::print("inner", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(36);
+        py::print("inner", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(36);
     } SNK_END_TRY
     module_var_augmented_unassigned::n = 5;
     module_var_augmented_unassigned::snk_h_set_n = true;

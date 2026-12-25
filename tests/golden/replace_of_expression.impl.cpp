@@ -140,21 +140,18 @@ void snk_h_top()
     str print_text2 = print_arg2->str_();  SNK_CHECK(25);
     str print_text3 = replace_of_expression::h->str_();  SNK_CHECK(25);
     py::print(print_arg0, print_arg1, print_text2, print_text3);
-            SNK_KEEP(print_arg0, print_arg1); SNK_DROP(print_arg0, print_arg1); SNK_CHECK_GC(25);
-
+            SNK_DROP(print_arg0, print_arg1); SNK_CHECK_GC(25);
 
     // L38: print(replace(ch(h).a, x=later(h)), h)
-    // L38: ch(h).a, x=later(h)), h)
     H* ch_1 = replace_of_expression::ch(replace_of_expression::h);
     A* part_replaced_4 = ch_1->a;  SNK_KEEP(part_replaced_4);
 
-    // L38: replace(ch(h).a, x=later(h)), h)
     Int later_1 = replace_of_expression::later(replace_of_expression::h);  SNK_KEEP(later_1);
     A* part_replaced_result_4 = py::init_rooted(a_obj_2.make(), later_1, part_replaced_4->y);
             SNK_KEEP(part_replaced_result_4); SNK_DROP(part_replaced_4); SNK_GC();
+
     str _str_1 = replace_of_expression::h->str_();  SNK_CHECK(38);
-    py::print(part_replaced_result_4, _str_1);
-            SNK_KEEP(part_replaced_result_4); SNK_DROP(part_replaced_result_4); SNK_CHECK_GC(38);
+    py::print(part_replaced_result_4, _str_1);  SNK_DROP(part_replaced_result_4); SNK_CHECK_GC(38);
     replace_of_expression::hh = py::stored_global<H*>(
             py::init_rooted(py::make<H>(), py::init_rooted(py::make<A>(), 1, "a"),
             py::init_rooted(py::make<H>(), py::init_rooted(py::make<A>(), 2, "b"), nullptr)));
@@ -164,12 +161,9 @@ void snk_h_top()
         //         y="both"))
         // L41: print(replace(hh.b, a=replace(hh.b.a, y="new")), replace(replace(hh.a, x=8),
         //         y="both"))
-        // L41: hh.b, a=replace(hh.b.a, y="new")), replace(replace(hh.a, x=8), y="both"))
         SNK_REQUIRE(py::not_none_ok(replace_of_expression::hh->b, "field 'b' of 'H'", "H"), 41);
                 SNK_GC();
         H* part_replaced_5 = py::not_none(replace_of_expression::hh->b);  SNK_KEEP(part_replaced_5);
-        // L41: replace(hh.b, a=replace(hh.b.a, y="new")), replace(replace(hh.a, x=8), y="both"))
-        // L41: hh.b.a, y="new")), replace(replace(hh.a, x=8), y="both"))
         SNK_REQUIRE(py::not_none_attr_ok(replace_of_expression::hh->b, "a"), 41);
         A* part_replaced_6 = py::not_none(replace_of_expression::hh->b)->a;
                 SNK_KEEP(part_replaced_6);
@@ -183,7 +177,6 @@ void snk_h_top()
                 SNK_KEEP(print_arg0_2); SNK_DROP(part_replaced_result_6);
         // L41: print(replace(hh.b, a=replace(hh.b.a, y="new")), replace(replace(hh.a, x=8),
         //         y="both"))
-        // L41: replace(hh.a, x=8), y="both"))
         A* part_replaced_7 = replace_of_expression::hh->a;  SNK_KEEP(part_replaced_7);
         A* part_replaced_result_7 = py::init_rooted(a_obj_3.make(), 8, part_replaced_7->y);
                 SNK_KEEP(part_replaced_result_7); SNK_DROP(part_replaced_7); SNK_GC();

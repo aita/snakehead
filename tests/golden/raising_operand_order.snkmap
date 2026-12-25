@@ -34,35 +34,35 @@ f 35 39 11 show
 297 41 if k == 21: return show(2.0 ** 5000, tick("a"), 1)
 307 42 if k == 22: return show(1.5 / z, tick("a"), 1)
 319 43 if k == 23: return f"{xs[90]} {tick('a')}"
-329 44 if k == 24: return f"{tick('a')} {n / 3} {tick('b')}"
-340 45 if k == 25: return str(xs[90] < tick("a"))
-347 46 if k == 26: return str(tick("a") < xs[90] < tick("b"))
-362 47 if k == 27: return str(max(xs[90], tick("a")))
-371 48 if k == 28: return strs(f"{n:c}", str(tick("a")))
-379 49 if k == 29: return strs(b"\xff".decode(), str(tick("a")))
-386 50 if k == 30: return strs(s.split("")[0], str(tick("a")))
-394 51 if k == 31: return str(xs[tick("a"):z:z]) + str(tick("b"))
-406 52 if k == 32: return show(round(n * 1.0), tick("a"), 1)
-419 53 if k == 33: return str([n * 1.5, float(tick("a"))])
-428 54 if k == 34: return str(pow(3, -1, z) + tick("a"))
-435 55 if k == 35: return str(sum([1.5], n * 1.0) + tick("a"))
-446 56 if k == 36: return str(-(n / 2) - tick("a"))
-455 57 if k == 37: return str(divmod(5, z)[0] + tick("a"))
-464 58 if k == 38: return strs("%d" % xs[90], str(tick("a")))
-475 59 if k == 39: return strs(s.center(n), str(tick("a")))
-482 60 return "?"
-f 50 483 19 attempt
-486 63 def main() -> None:
-490 64 for k in range(40):
-493 65 LOG.clear()
-495 66 try:
-497 67 r = attempt(k, 10**400 + 99, 0, [1, 2], "abc", {"a": 1}, b"xy")
-l 496 510
-512 69 r = type(e).__name__
-l 512 513
-514 70 print(k, r[:60], LOG)
-f 487 517 63 main
-520 3 LOG: list[str] = []
-526 73 main()
-f 521 527 1 <module>
-531 3 LOG: list[str] = []
+328 44 if k == 24: return f"{tick('a')} {n / 3} {tick('b')}"
+339 45 if k == 25: return str(xs[90] < tick("a"))
+346 46 if k == 26: return str(tick("a") < xs[90] < tick("b"))
+361 47 if k == 27: return str(max(xs[90], tick("a")))
+370 48 if k == 28: return strs(f"{n:c}", str(tick("a")))
+378 49 if k == 29: return strs(b"\xff".decode(), str(tick("a")))
+385 50 if k == 30: return strs(s.split("")[0], str(tick("a")))
+393 51 if k == 31: return str(xs[tick("a"):z:z]) + str(tick("b"))
+404 52 if k == 32: return show(round(n * 1.0), tick("a"), 1)
+417 53 if k == 33: return str([n * 1.5, float(tick("a"))])
+426 54 if k == 34: return str(pow(3, -1, z) + tick("a"))
+433 55 if k == 35: return str(sum([1.5], n * 1.0) + tick("a"))
+444 56 if k == 36: return str(-(n / 2) - tick("a"))
+453 57 if k == 37: return str(divmod(5, z)[0] + tick("a"))
+462 58 if k == 38: return strs("%d" % xs[90], str(tick("a")))
+473 59 if k == 39: return strs(s.center(n), str(tick("a")))
+480 60 return "?"
+f 50 481 19 attempt
+484 63 def main() -> None:
+488 64 for k in range(40):
+491 65 LOG.clear()
+493 66 try:
+495 67 r = attempt(k, 10**400 + 99, 0, [1, 2], "abc", {"a": 1}, b"xy")
+l 494 508
+510 69 r = type(e).__name__
+l 510 511
+512 70 print(k, r[:60], LOG)
+f 485 515 63 main
+518 3 LOG: list[str] = []
+524 73 main()
+f 519 525 1 <module>
+529 3 LOG: list[str] = []

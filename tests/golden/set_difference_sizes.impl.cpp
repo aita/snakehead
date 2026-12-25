@@ -75,7 +75,7 @@ void main()
                             if (i_cut_1) {
                                 py::RangeLoop<true> i_range_1 =
                                         py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                                        SNK_KEEP(i_range_1, i_from_1, i_to_1);
+                                        SNK_KEEP(i_range_1);
                                 Int i_big_1;  SNK_KEEP(i_big_1);
                                 for (; i_range_1.next(i_big_1); ) {
                                             SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
@@ -111,7 +111,7 @@ void main()
                             if (i_cut_1_2) {
                                 py::RangeLoop<true> i_range_1_2 =
                                         py::RangeLoop<true>(i_from_1_2, i_to_1_2, 1);
-                                        SNK_KEEP(i_range_1_2, i_from_1_2, i_to_1_2);
+                                        SNK_KEEP(i_range_1_2);
                                 Int i_big_1_2;  SNK_KEEP(i_big_1_2);
                                 for (; i_range_1_2.next(i_big_1_2); ) {
                                             SNK_KEEP(i_big_1_2); SNK_KEEP_MOVED(i_range_1_2);
@@ -153,7 +153,7 @@ void main()
                             if (i_cut_1_3) {
                                 py::RangeLoop<true> i_range_1_3 =
                                         py::RangeLoop<true>(i_from_1_3, i_to_1_3, 1);
-                                        SNK_KEEP(i_range_1_3, i_from_1_3, i_to_1_3);
+                                        SNK_KEEP(i_range_1_3);
                                 Int i_big_1_3;  SNK_KEEP(i_big_1_3);
                                 for (; i_range_1_3.next(i_big_1_3); ) {
                                             SNK_KEEP(i_big_1_3); SNK_KEEP_MOVED(i_range_1_3);

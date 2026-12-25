@@ -95,7 +95,7 @@ template <class T> void one(list<T> xs, list<T> make, Random* r)
     T x = item_1;
     std::int64_t n = py::len(xs).value();  SNK_ROOTS(xs, make, r, k, x, (Int) a);
     if (n < 40) {
-        xs.extend(make);  SNK_KEEP(make); SNK_GC();
+        xs.extend(make);  SNK_GC();
     } else if (n > 400) {
         xs.erase_slice(60, nullptr);  SNK_CHECK_GC(46);
     } else if (k == 0) {
@@ -109,7 +109,7 @@ template <class T> void one(list<T> xs, list<T> make, Random* r)
     } else if (k == 3) {
         // L54: xs.insert(r.below(n), x)
         Int below_3 = r->below(py::small(n));  SNK_CHECK(54);
-        xs.insert(below_3, x);  SNK_KEEP(x); SNK_CHECK_GC(54);
+        xs.insert(below_3, x);  SNK_CHECK_GC(54);
     } else if (k == 4) {
         // L56: del xs[r.below(n)]
         Int below_4 = r->below(py::small(n));  SNK_CHECK(56);
@@ -121,17 +121,17 @@ template <class T> void one(list<T> xs, list<T> make, Random* r)
     } else if (k == 6) {
         xs.reverse();  SNK_GC();
     } else if (k == 7) {
-        xs.set_slice(nullptr, nullptr, make);  SNK_KEEP(make); SNK_CHECK_GC(62);
+        xs.set_slice(nullptr, nullptr, make);  SNK_CHECK_GC(62);
     } else if (k == 8) {
         Int a = r->below(py::small(n - 20));  SNK_KEEP(a); SNK_CHECK(64);
-        xs.set_slice(a, a + 20, make.slice(0, 10));  SNK_KEEP(a); SNK_CHECK_GC(65);
+        xs.set_slice(a, a + 20, make.slice(0, 10));  SNK_CHECK_GC(65);
     } else if (k == 9) {
         xs.set_slice(0, 20, 2, make.slice(0, 10));  SNK_CHECK_GC(67);
     } else if (k == 10) {
         xs.erase_slice(nullptr, nullptr, 3);  SNK_CHECK_GC(69);
     } else if (k == 11) {
         xs.clear();  SNK_GC();
-        xs.extend(make);  SNK_KEEP(make); SNK_GC();
+        xs.extend(make);  SNK_GC();
     } else if (k == 12) {
         xs *= 2;  SNK_KEEP(xs); SNK_CHECK_GC(74);
     } else if (k == 13) {

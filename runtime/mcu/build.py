@@ -192,7 +192,7 @@ def newest_header() -> float:
     host APIs', the VM's opcode list and its dynamic operations (an object older than one is compiled again)."""
     files = list((RUNTIME / "include").rglob("*.hpp")) + list((RUNTIME / "include").rglob("*.h"))
     files += list(HERE.rglob("*.hpp")) + list(HERE.rglob("*.h"))
-    files += [RUNTIME / "vm" / "vm.hpp", RUNTIME / "vm" / "vm_host.hpp", RUNTIME / "vm" / "opcodes.def", RUNTIME / "vm" / "dynamic.inc"]
+    files += [RUNTIME / "vm" / "vm.hpp", RUNTIME / "vm" / "image_format.hpp", RUNTIME / "vm" / "vm_host.hpp", RUNTIME / "vm" / "opcodes.def", RUNTIME / "vm" / "dynamic.inc"]
     return max(f.stat().st_mtime for f in files if f.exists())
 
 

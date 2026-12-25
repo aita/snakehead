@@ -756,9 +756,8 @@ template <class T> bool Bag_twice<T>::snk_h_step(T& out)
             if (py::delegate(inner_1, out)) {  SNK_KEEP(out);
                 state = 1;
                 return true;
-            } else {  SNK_KEEP(out);
             }
-                    SNK_LEAVE_CHECK(51);
+                    SNK_KEEP(out); SNK_LEAVE_CHECK(51);
         }
                 SNK_GC();
     }

@@ -32,16 +32,16 @@ f 292 321 110 objs
 340 127 return q
 344 130 for e in E:
 370 131 print(e.value, end=" ")
-375 132 print()
-376 133 for i, s in enumerate(S):
-388 134 print(i, s.name, s, end=" ")
-397 135 print([e for e in E if e % 7 == 0], [s.value for s in S][:3], {s: s.value for s in S}[S.B4])
-426 136 print(len(E), len(S))
-428 137 print(sum(int(e) for e in walk()), "".join(texts()), objs(), sum(wide()))
-454 138 m = many()
-458 139 print(m[0], m[-1], len(m), "t3" in m)
-462 140 for x in reversed([e for e in E]):
-474 141 print(int(x), end=",")
-480 142 print(any(e > 39 for e in E), [a.name + b.name for a, b in zip([e for e in E], [s for s in S])][:2])
-f 345 521 1 <module>
-525 130 for e in E:
+374 132 print()
+375 133 for i, s in enumerate(S):
+387 134 print(i, s.name, s, end=" ")
+396 135 print([e for e in E if e % 7 == 0], [s.value for s in S][:3], {s: s.value for s in S}[S.B4])
+423 136 print(len(E), len(S))
+425 137 print(sum(int(e) for e in walk()), "".join(texts()), objs(), sum(wide()))
+449 138 m = many()
+453 139 print(m[0], m[-1], len(m), "t3" in m)
+457 140 for x in reversed([e for e in E]):
+469 141 print(int(x), end=",")
+475 142 print(any(e > 39 for e in E), [a.name + b.name for a, b in zip([e for e in E], [s for s in S])][:2])
+f 345 512 1 <module>
+516 130 for e in E:

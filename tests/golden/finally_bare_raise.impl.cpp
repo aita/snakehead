@@ -32,7 +32,7 @@ void in_flight()
     } SNK_EXCEPT(KeyError, e) {
         // L9: print("handling", repr(e))
         str tmp_1 = py::exception_repr(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
-        py::print("handling", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(9);
+        py::print("handling", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(9);
         SNK_TRY {
             // L11: raise ValueError("b")
             SNK_RAISE(py::exception_with<ValueError>(py::box(str("b"))), 11);
@@ -54,7 +54,7 @@ void nothing_in_flight()
     } SNK_EXCEPT(KeyError, e) {
         // L20: print("handling", repr(e))
         str tmp_1 = py::exception_repr(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
-        py::print("handling", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(20);
+        py::print("handling", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(20);
         SNK_TRY {
             py::print("body");  SNK_GC();
         } SNK_FINALLY {
@@ -76,8 +76,7 @@ void main()
         str tmp_1 = py::exception_repr(v);  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
         str tmp_2 = py::exception_repr_or_none(py::exception_context(v));
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(31);
-        py::print("caught", tmp_1, tmp_2);
-                SNK_KEEP(tmp_1, tmp_2); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(31);
+        py::print("caught", tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(31);
     } SNK_END_TRY
     SNK_TRY {
         finally_bare_raise::nothing_in_flight();  SNK_CHECK_GC(33);
@@ -86,8 +85,7 @@ void main()
         str tmp_3 = py::exception_repr(k);  SNK_KEEP(tmp_3); SNK_CHECK_GC(35);
         str tmp_4 = py::exception_repr_or_none(py::exception_context(k));
                 SNK_KEEP(tmp_4); SNK_CHECK_GC(35);
-        py::print("caught", tmp_3, tmp_4);
-                SNK_KEEP(tmp_3, tmp_4); SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(35);
+        py::print("caught", tmp_3, tmp_4);  SNK_DROP(tmp_3, tmp_4); SNK_CHECK_GC(35);
     } SNK_END_TRY
 }
 

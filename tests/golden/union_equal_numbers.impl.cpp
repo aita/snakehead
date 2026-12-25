@@ -33,7 +33,7 @@ Int where(std::variant<double, Int, str> v)
     Int result = 0;  SNK_ROOTS(v, result, (Int) tmp_1);
     SNK_TRY {
         // L15: return xs.index(v)
-        Int tmp_1 = py::py_index(union_equal_numbers::xs, v);  SNK_KEEP(tmp_1, v); SNK_CHECK_GC(15);
+        Int tmp_1 = py::py_index(union_equal_numbers::xs, v);  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
         result = tmp_1;  SNK_KEEP(result);
     } SNK_EXCEPT(ValueError) {
         result = -1;  SNK_KEEP(result);
@@ -118,8 +118,7 @@ void snk_h_top()
             SNK_KEEP(where_5); SNK_CHECK(20);
     Int where_6 = union_equal_numbers::where(
             std::variant<double, Int, str>{std::in_place_index<1>, 9});  SNK_CHECK(20);
-    py::print(where_1, where_2, where_3, where_4, where_5, where_6);
-            SNK_KEEP(where_1, where_2, where_3, where_4, where_5); SNK_CHECK_GC(20);
+    py::print(where_1, where_2, where_3, where_4, where_5, where_6);  SNK_CHECK_GC(20);
     union_equal_numbers::zs = py::stored_global<list<std::variant<double, Int, str>>>(
             union_equal_numbers::xs.copy());  SNK_GC();
     SNK_TRY {
@@ -130,7 +129,7 @@ void snk_h_top()
     } SNK_EXCEPT(ValueError, e) {
         // L26: print(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(26);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(26);
     } SNK_END_TRY
     py::print(union_equal_numbers::zs);  SNK_CHECK_GC(27);
     union_equal_numbers::o = py::stored_global<std::variant<double, Int, std::monostate>>(

@@ -118,7 +118,7 @@ void lists(list<Int> xs)
     Int first = unpacked19_4.unchecked(0);  SNK_KEEP(first);
     list<Int> rest = unpacked19_4.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
             SNK_KEEP(rest); SNK_GC();
-    py::print(first, rest);  SNK_KEEP(first, rest); SNK_CHECK_GC(20);
+    py::print(first, rest);  SNK_CHECK_GC(20);
     list<Int> unpacked21_4 = xs;  SNK_KEEP(unpacked21_4);
     if (py::len(unpacked21_4) < 1) {
         // L21: *init, last = xs
@@ -128,7 +128,7 @@ void lists(list<Int> xs)
     }
     list<Int> init = unpacked21_4.slice(0, -1);  SNK_KEEP(init); SNK_GC();
     Int last = unpacked21_4[-1];  SNK_KEEP(last);
-    py::print(init, last);  SNK_KEEP(init, last); SNK_CHECK_GC(22);
+    py::print(init, last);  SNK_CHECK_GC(22);
     list<Int> unpacked23_4 = xs;  SNK_KEEP(unpacked23_4);
     if (py::len(unpacked23_4) < 2) {
         // L23: a, *mid, z = xs
@@ -139,11 +139,11 @@ void lists(list<Int> xs)
     Int a = unpacked23_4.unchecked(0);  SNK_KEEP(a);
     list<Int> mid = unpacked23_4.slice(1, -1);  SNK_KEEP(mid); SNK_GC();
     Int z = unpacked23_4[-1];  SNK_KEEP(z);
-    py::print(a, mid, z);  SNK_KEEP(a, mid, z); SNK_CHECK_GC(24);
+    py::print(a, mid, z);  SNK_CHECK_GC(24);
     list<Int> unpacked25_5 = xs;  SNK_KEEP(unpacked25_5);
     list<Int> every = unpacked25_5.slice(0, py::int_constant<std::int64_t{9223372036854775807}>());
             SNK_KEEP(every); SNK_GC();
-    py::print(every, py::py_eq(every, xs));  SNK_KEEP(every, xs); SNK_CHECK_GC(26);
+    py::print(every, py::py_eq(every, xs));  SNK_CHECK_GC(26);
     list<Int> unpacked27_5 = xs;  SNK_KEEP(unpacked27_5);
     if (py::len(unpacked27_5) < 2) {
         // L27: [p, q, *r] = xs
@@ -157,7 +157,7 @@ void lists(list<Int> xs)
     Int q = unpacked27_5.unchecked(1);  SNK_KEEP(q);
     list<Int> r = unpacked27_5.slice(2, py::int_constant<std::int64_t{9223372036854775807}>());
             SNK_KEEP(r); SNK_DROP(unpacked27_5); SNK_GC();
-    py::print(p, q, r);  SNK_KEEP(p, q, r); SNK_DROP(r); SNK_CHECK_GC(28);
+    py::print(p, q, r);  SNK_DROP(r); SNK_CHECK_GC(28);
 }
 
 // L31: def others(t: tuple[int, ...], u: tuple[int, str, float], d: dict[str, int]) -> None:
@@ -190,22 +190,21 @@ void others(tuple_of<Int> t, std::tuple<Int, str, double> u, dict<str, Int> d)
     Int b = items32_4.unchecked(0);  SNK_KEEP(b);
     list<Int> s = items32_4.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
             SNK_KEEP(s); SNK_GC();
-    py::print(b, s);  SNK_KEEP(b, s); SNK_CHECK_GC(33);
+    py::print(b, s);  SNK_CHECK_GC(33);
     std::tuple<Int, str, double> unpacked34_4 = u;  SNK_KEEP(unpacked34_4);
-    Int c2 = std::get<0>(unpacked34_4);  SNK_KEEP(c2, unpacked34_4); SNK_GC();
-    list<str> v2{std::get<1>(unpacked34_4)};  SNK_KEEP(v2, unpacked34_4); SNK_GC();
-    double e2 = std::get<2>(unpacked34_4);  SNK_KEEP(unpacked34_4); SNK_GC();
-    py::print(c2, v2, e2);  SNK_KEEP(c2, v2); SNK_CHECK_GC(35);
+    Int c2 = std::get<0>(unpacked34_4);  SNK_KEEP(c2); SNK_GC();
+    list<str> v2{std::get<1>(unpacked34_4)};  SNK_KEEP(v2); SNK_GC();
+    double e2 = std::get<2>(unpacked34_4);  SNK_GC();
+    py::print(c2, v2, e2);  SNK_CHECK_GC(35);
     dict<str, Int> unpacked36_5 = d;  SNK_KEEP(unpacked36_5);
     list<str> items36_5 = unpacked36_5.keys_view().list();  SNK_KEEP(items36_5); SNK_GC();
     list<str> k = items36_5.slice(0, py::int_constant<std::int64_t{9223372036854775807}>());
             SNK_KEEP(k); SNK_GC();
-    py::print(k);  SNK_KEEP(k); SNK_CHECK_GC(37);
+    py::print(k);  SNK_CHECK_GC(37);
     Iterator<Int>* unpacked38_4 = py::make<star_targets::gen>(5);  SNK_KEEP(unpacked38_4);
     // L38: *o, q = gen(5)
     list<Int> comp;  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
-    // L38: gen(5)
     Iterator<Int>* generator_1 = unpacked38_4;  SNK_KEEP(generator_1);
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(38);
         comp.append(elt);
@@ -220,7 +219,7 @@ void others(tuple_of<Int> t, std::tuple<Int, str, double> u, dict<str, Int> d)
     }
     list<Int> o = items38_4.slice(0, -1);  SNK_KEEP(o); SNK_GC();
     Int q = items38_4[-1];  SNK_KEEP(q);
-    py::print(o, q);  SNK_KEEP(o, q); SNK_CHECK_GC(39);
+    py::print(o, q);  SNK_CHECK_GC(39);
     // L40: *w, z = range(3)
     list<Int> comp_2;  SNK_KEEP(comp_2);
     for (std::int64_t elt_2 = 0; elt_2 < 3; elt_2++) {  SNK_GC();
@@ -235,22 +234,21 @@ void others(tuple_of<Int> t, std::tuple<Int, str, double> u, dict<str, Int> d)
     }
     list<Int> w = unpacked40_4.slice(0, -1);  SNK_KEEP(w); SNK_GC();
     Int z = unpacked40_4[-1];  SNK_KEEP(z);
-    py::print(w, z);  SNK_KEEP(w, z); SNK_CHECK_GC(41);
+    py::print(w, z);  SNK_CHECK_GC(41);
     std::tuple<Int, Int, Int> unpacked42_4 = std::tuple<Int, Int, Int>{1, 2, 3};
             SNK_KEEP(unpacked42_4);
-    Int q1 = std::get<0>(unpacked42_4);  SNK_KEEP(q1, unpacked42_4); SNK_GC();
-    list<Int> q2{std::get<1>(unpacked42_4), std::get<2>(unpacked42_4)};
-            SNK_KEEP(q2, unpacked42_4, unpacked42_4); SNK_GC();
-    py::print(q1, q2);  SNK_KEEP(q1, q2); SNK_CHECK_GC(43);
+    Int q1 = std::get<0>(unpacked42_4);  SNK_KEEP(q1); SNK_GC();
+    list<Int> q2{std::get<1>(unpacked42_4), std::get<2>(unpacked42_4)};  SNK_KEEP(q2); SNK_GC();
+    py::print(q1, q2);  SNK_CHECK_GC(43);
     {
         auto&& held = list<std::tuple<Int, Int, Int>>{std::tuple<Int, Int, Int>{1, 2, 3},
                 std::tuple<Int, Int, Int>{4, 5, 6}};  SNK_KEEP(held);
         for (std::tuple<Int, Int, Int> item44_8 : held) {  SNK_KEEP(item44_8); SNK_GC_POLL(44);
             std::tuple<Int, Int, Int> unpacked44_8 = item44_8;  SNK_KEEP(unpacked44_8);
-            Int h = std::get<0>(unpacked44_8);  SNK_KEEP(h, unpacked44_8);
+            Int h = std::get<0>(unpacked44_8);  SNK_KEEP(h);
             list<Int> i{std::get<1>(unpacked44_8), std::get<2>(unpacked44_8)};
-                    SNK_KEEP(unpacked44_8, unpacked44_8); SNK_DROP(unpacked44_8);
-            py::print(h, i);  SNK_KEEP(h); SNK_CHECK(45);
+                    SNK_DROP(unpacked44_8);
+            py::print(h, i);  SNK_CHECK(45);
         }
     }
     {
@@ -266,7 +264,7 @@ void others(tuple_of<Int> t, std::tuple<Int, str, double> u, dict<str, Int> d)
             Int h2 = unpacked46_8.unchecked(0);  SNK_KEEP(h2);
             list<Int> i2 = unpacked46_8.slice(1,
                     py::int_constant<std::int64_t{9223372036854775807}>());  SNK_DROP(unpacked46_8);
-            py::print(h2, i2);  SNK_KEEP(h2); SNK_CHECK(47);
+            py::print(h2, i2);  SNK_CHECK(47);
         }
     }
     // L48: print([j for _, *j in [[1, 2, 3], [4]]])
@@ -276,7 +274,6 @@ void others(tuple_of<Int> t, std::tuple<Int, str, double> u, dict<str, Int> d)
         for (list<Int> item48_17 : held_3) {  SNK_KEEP(item48_17); SNK_GC_POLL(48);
             list<Int> unpacked48_17 = item48_17;  SNK_KEEP(unpacked48_17);
             if (py::len(unpacked48_17) < 1) {
-                // L48: [j for _, *j in [[1, 2, 3], [4]]])
                 SNK_RAISE(py::exception_with<ValueError>(
                         py::box(py::format("not enough values to unpack (expected at least 1, got ",
                         py::len(unpacked48_17), ")"))), 48);
@@ -288,7 +285,7 @@ void others(tuple_of<Int> t, std::tuple<Int, str, double> u, dict<str, Int> d)
             comp_3.append(j);
         }
     }
-    py::print(comp_3);  SNK_KEEP(comp_3); SNK_CHECK_GC(48);
+    py::print(comp_3);  SNK_CHECK_GC(48);
     auto held_4 = std::pair<Int, list<Int>>{1, list<Int>{2, 3, 4}};  SNK_KEEP(held_4);
     auto& [unpacked49, unpacked49_2] = held_4;
     Int x = unpacked49;  SNK_KEEP(x);
@@ -305,7 +302,7 @@ void others(tuple_of<Int> t, std::tuple<Int, str, double> u, dict<str, Int> d)
     Int y = unpacked49_8.unchecked(0);  SNK_KEEP(y);
     list<Int> ys = unpacked49_8.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
             SNK_KEEP(ys); SNK_DROP(unpacked49_8); SNK_GC();
-    py::print(x, y, ys);  SNK_KEEP(x, y, ys); SNK_DROP(ys); SNK_CHECK_GC(50);
+    py::print(x, y, ys);  SNK_DROP(ys); SNK_CHECK_GC(50);
 }
 
 // L53: def targets() -> None:
@@ -334,7 +331,7 @@ void targets()
             SNK_KEEP(unpacked57_2); SNK_GC();
     xs.set_unchecked(1, unpacked57);
     p->b = py::stored<list<Int>>(p, unpacked57_2);
-    py::print(xs, p->b);  SNK_KEEP(xs); SNK_CHECK_GC(58);
+    py::print(xs, p->b);  SNK_CHECK_GC(58);
     list<list<Int>> unpacked59_4{xs, list<Int>{5}};  SNK_KEEP(unpacked59_4);
     if (py::len(unpacked59_4) < 1) {
         // L59: xs, *_ = [xs, [5]]
@@ -348,10 +345,10 @@ void targets()
     list<double> fl;  SNK_KEEP(fl);
     std::tuple<Int, double, double> unpacked61_4 = std::tuple<Int, double, double>{1, 2.0, 3.5};
             SNK_KEEP(unpacked61_4);
-    Int x4 = std::get<0>(unpacked61_4);  SNK_KEEP(x4, unpacked61_4); SNK_GC();
+    Int x4 = std::get<0>(unpacked61_4);  SNK_KEEP(x4); SNK_GC();
     fl = list<double>{std::get<1>(unpacked61_4), std::get<2>(unpacked61_4)};
-            SNK_KEEP(fl, unpacked61_4); SNK_GC();
-    py::print(x4, fl);  SNK_KEEP(fl, x4); SNK_CHECK_GC(62);
+            SNK_KEEP(fl); SNK_GC();
+    py::print(x4, fl);  SNK_CHECK_GC(62);
     list<Int> rest{0};  SNK_KEEP(rest);
     list<Int> unpacked64_4 = xs;  SNK_KEEP(unpacked64_4);
     if (py::len(unpacked64_4) < 1) {
@@ -364,7 +361,7 @@ void targets()
     Int n = unpacked64_4.unchecked(0);  SNK_KEEP(n);
     rest = unpacked64_4.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
             SNK_KEEP(rest); SNK_DROP(unpacked64_4); SNK_GC();
-    py::print(n, rest);  SNK_KEEP(n, rest); SNK_DROP(rest); SNK_CHECK_GC(65);
+    py::print(n, rest);  SNK_DROP(rest); SNK_CHECK_GC(65);
 }
 
 // L68: def short(xs: list[int]) -> None:
@@ -385,11 +382,11 @@ void short_(list<Int> xs)
         Int b = unpacked70_8.unchecked(1);  SNK_KEEP(b);
         list<Int> c = unpacked70_8.slice(2, py::int_constant<std::int64_t{9223372036854775807}>());
                 SNK_KEEP(c); SNK_DROP(unpacked70_8); SNK_GC();
-        py::print(a, b, c);  SNK_KEEP(a, b, c); SNK_DROP(c); SNK_CHECK_GC(71);
+        py::print(a, b, c);  SNK_DROP(c); SNK_CHECK_GC(71);
     } SNK_EXCEPT(ValueError, e) {
         // L73: print("ValueError", e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(73);
-        py::print("ValueError", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(73);
+        py::print("ValueError", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(73);
     } SNK_END_TRY
 }
 
@@ -411,7 +408,6 @@ void main()
     // L83: a, *b = gen(0)
     list<Int> comp;  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
-    // L83: gen(0)
     Iterator<Int>* generator_1 = unpacked83_4;  SNK_KEEP(generator_1);
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(83);
         comp.append(elt);
@@ -428,7 +424,7 @@ void main()
     Int a = items83_4.unchecked(0);  SNK_KEEP(a);
     list<Int> b = items83_4.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
             SNK_KEEP(b); SNK_DROP(items83_4); SNK_GC();
-    py::print(a, b);  SNK_KEEP(a, b); SNK_DROP(b); SNK_CHECK_GC(84);
+    py::print(a, b);  SNK_DROP(b); SNK_CHECK_GC(84);
 }
 
 // star_targets.py's top, which the initialisation runs.

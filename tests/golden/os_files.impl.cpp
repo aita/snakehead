@@ -64,11 +64,11 @@ SNK_SMALL void fails(str what, OSError* e)
 
     // L19: print(what, type(e).__name__, str(e).replace("\\\\", "/"), e.errno == errno.ENOENT)
     str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
-    str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1, e); SNK_CHECK_GC(19);
+    str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
     str snk_u_1 = tmp_1.replace("\\\\", "/");  SNK_KEEP(snk_u_1); SNK_DROP(tmp_1); SNK_GC();
-    Optional<Int> tmp_2 = py::os_error_errno(e);  SNK_KEEP(tmp_2, e); SNK_DROP(e); SNK_CHECK_GC(19);
+    Optional<Int> tmp_2 = py::os_error_errno(e);  SNK_KEEP(tmp_2); SNK_DROP(e); SNK_CHECK_GC(19);
     py::print(what, snk_u, snk_u_1, tmp_2 == Optional<Int>{py::some, ::snk::errno_::ENOENT_});
-            SNK_KEEP(snk_u, snk_u_1, what); SNK_DROP(snk_u, snk_u_1, tmp_2, what); SNK_CHECK_GC(19);
+            SNK_DROP(snk_u, snk_u_1, tmp_2, what); SNK_CHECK_GC(19);
 }
 
 // L22: def clear(top: str) -> None:
@@ -134,7 +134,7 @@ void clear(str top)
         }
                 SNK_DROP(name);
     }
-            SNK_KEEP(item25_8); SNK_DROP(item25_8, walk_1); SNK_CHECK(25);
+            SNK_DROP(item25_8, walk_1); SNK_CHECK(25);
     ::snk::os::rmdir(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             top});  SNK_CHECK(34);
 }
@@ -250,8 +250,7 @@ void directories()
             py::make<::snk::snakehead_files::PathLike_of<Named*>>(
             py::init(py::make<Named>(), "a"))});  SNK_CHECK(60);
     list<str> snk_u_1 = py::sorted(listdir_2, false);  SNK_KEEP(snk_u_1); SNK_GC();
-    py::print(snk_u, snk_u_1);
-            SNK_KEEP(snk_u, snk_u_1); SNK_DROP(snk_u, snk_u_1); SNK_CHECK_GC(60);
+    py::print(snk_u, snk_u_1);  SNK_DROP(snk_u, snk_u_1); SNK_CHECK_GC(60);
     {
         auto&& held = list<str>{"rmdir", "listdir", "remove", "stat", "chdir", "rename", "scandir"};
                 SNK_KEEP(held);
@@ -351,7 +350,7 @@ void directories()
         while (ScandirIterator_snk_iterate_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(84);
             comp.append(elt);
         }
-                SNK_KEEP(elt); SNK_DROP(ScandirIterator_snk_iterate_1, elt); SNK_CHECK(84);
+                SNK_DROP(ScandirIterator_snk_iterate_1, elt); SNK_CHECK(84);
         comp.sort_by(lambda_closure_1{}, false);  SNK_CHECK_GC(84);
         for (::snk::os::DirEntry* entry : comp) {  SNK_KEEP(entry); SNK_GC_POLL(84);
             // L85: print(entry, name_of(entry), entry.is_dir(), entry.is_file(),
@@ -369,7 +368,7 @@ void directories()
                     entry->path});  SNK_CHECK(85);
             str print_text0 = entry->str_();
             py::print(print_text0, print_arg1, print_arg2, print_arg3, print_arg4, print_arg5,
-                    print_arg6);  SNK_KEEP(print_arg1); SNK_DROP(print_arg1); SNK_CHECK(85);
+                    print_arg6);  SNK_DROP(print_arg1); SNK_CHECK(85);
         }
     } SNK_END_WITH  SNK_PASS();
 }
@@ -407,10 +406,9 @@ void walking()
             while (walk_1->snk_h_next(item90_12)) {  SNK_KEEP(item90_12); SNK_GC_POLL(90);
                 // L90: for here, dirs, files in os.walk(ROOT, topdown=top_down):
                 std::tuple<str, list<str>, list<str>> values_1 = item90_12;  SNK_KEEP(values_1);
-                here = std::get<0>(values_1);  SNK_KEEP(here, values_1);
-                dirs = std::get<1>(values_1);  SNK_KEEP(dirs, values_1);
-                list<str> files = std::get<2>(values_1);
-                        SNK_KEEP(files, values_1); SNK_DROP(values_1);
+                here = std::get<0>(values_1);  SNK_KEEP(here);
+                dirs = std::get<1>(values_1);  SNK_KEEP(dirs);
+                list<str> files = std::get<2>(values_1);  SNK_KEEP(files); SNK_DROP(values_1);
                 dirs.sort(false);
                 // L92: print(top_down, os.path.relpath(here, ROOT).replace(os.sep, "/"), dirs,
                 //         sorted(files))
@@ -423,9 +421,9 @@ void walking()
                 str snk_u = relpath_1.replace(::snk::os::path::sep, "/");
                         SNK_KEEP(snk_u); SNK_DROP(relpath_1);
                 py::print(top_down, snk_u, dirs, py::sorted(files, false));
-                        SNK_KEEP(dirs, files, snk_u); SNK_DROP(files, snk_u); SNK_CHECK(92);
+                        SNK_DROP(files, snk_u); SNK_CHECK(92);
             }
-                    SNK_KEEP(item90_12); SNK_DROP(item90_12, walk_1); SNK_CHECK(90);
+                    SNK_DROP(item90_12, walk_1); SNK_CHECK(90);
         }
     }
     std::tuple<str, list<str>, list<str>> item93_8 =
@@ -436,23 +434,21 @@ void walking()
     while (walk_2->snk_h_next(item93_8)) {  SNK_KEEP(item93_8); SNK_GC_POLL(93);
         // L93: for here, dirs, _ in os.walk(ROOT):
         std::tuple<str, list<str>, list<str>> values_2 = item93_8;  SNK_KEEP(values_2);
-        here = std::get<0>(values_2);  SNK_KEEP(here, values_2);
-        dirs = std::get<1>(values_2);  SNK_KEEP(dirs, values_2);
-        list<str> _ = std::get<2>(values_2);  SNK_KEEP(values_2); SNK_DROP(values_2);
+        here = std::get<0>(values_2);  SNK_KEEP(here);
+        dirs = std::get<1>(values_2);  SNK_KEEP(dirs);
+        list<str> _ = std::get<2>(values_2);  SNK_DROP(values_2);
         // L94: print(os.path.basename(here), len(dirs))
         str basename_1 = ::snk::os::path::basename(
                 std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, here});
                 SNK_KEEP(basename_1); SNK_CHECK(94);
-        py::print(basename_1, py::len(dirs));
-                SNK_KEEP(basename_1); SNK_DROP(basename_1); SNK_CHECK(94);
+        py::print(basename_1, py::len(dirs));  SNK_DROP(basename_1); SNK_CHECK(94);
         dirs.clear();
     }
-            SNK_KEEP(item93_8); SNK_DROP(dirs, item93_8, walk_2); SNK_CHECK_GC(93);
+            SNK_DROP(dirs, item93_8, walk_2); SNK_CHECK_GC(93);
     // L96: print(list(os.walk(os.path.join(ROOT, "none"))))
     list<std::tuple<str, list<str>, list<str>>> comp;  SNK_KEEP(comp);
     std::tuple<str, list<str>, list<str>> elt = py::unset<std::tuple<str, list<str>, list<str>>>();
             SNK_KEEP(elt);
-    // L96: os.walk(os.path.join(ROOT, "none"))))
     str join_1 = ::snk::os::path::join(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             os_files::ROOT},
@@ -465,8 +461,8 @@ void walking()
     while (walk_3->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(96);
         comp.append(elt);
     }
-            SNK_KEEP(elt); SNK_DROP(elt, walk_3); SNK_CHECK(96);
-    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(96);
+            SNK_DROP(elt, walk_3); SNK_CHECK(96);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(96);
     py::make<::snk::os::walk>(std::variant<::snk::snakehead_files::PathLike*, str>{
             std::in_place_index<1>, os_files::ROOT}, true, nullptr, false);
     std::tuple<str, list<str>, list<str>> place =
@@ -485,7 +481,7 @@ void walking()
     ::snk::os::walk* walk_4 = py::make<::snk::os::walk>(top, true, onerror, false);
             SNK_KEEP(walk_4);
     while (walk_4->snk_h_next(place)) {  SNK_KEEP(place); SNK_GC_POLL(98);
-        py::print("not here", place);  SNK_KEEP(place); SNK_CHECK(99);
+        py::print("not here", place);  SNK_CHECK(99);
     }
             SNK_KEEP(place); SNK_CHECK(98);
 }
@@ -521,7 +517,7 @@ void files()
     str filemode_1 = ::snk::stat::filemode(st->st_mode);  SNK_KEEP(filemode_1); SNK_CHECK(105);
     str snk_u_3 = filemode_1.slice(0, 4);  SNK_KEEP(snk_u_3); SNK_DROP(filemode_1); SNK_GC();
     py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, st->st_nlink);
-            SNK_KEEP(snk_u, snk_u_3); SNK_DROP(snk_u_3); SNK_CHECK_GC(105);
+            SNK_DROP(snk_u_3); SNK_CHECK_GC(105);
     // L106: print(st.st_mtime == st.st_mtime_ns // 10**9 + 1e-9 * (st.st_mtime_ns % 10**9),
     //         os.path.getsize(p), os.path.getmtime(p) == st.st_mtime)
     double tmp_1 = st->st_mtime_;
@@ -536,7 +532,7 @@ void files()
             std::variant<::snk::snakehead_files::PathLike*, Int, str>{std::in_place_index<2>, p});
             SNK_CHECK(106);
     py::print(tmp_1 == value_1 + 1e-9 * value_2, getsize_1, getmtime_1 == st->st_mtime_);
-            SNK_KEEP(getsize_1); SNK_DROP(st); SNK_CHECK_GC(106);
+            SNK_DROP(st); SNK_CHECK_GC(106);
     ::snk::os::utime(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             p}, Optional<std::pair<double, double>>{py::some,
             std::pair<double, double>{1000000000.0, 1234567890.5}},
@@ -572,7 +568,7 @@ void files()
             std::variant<::snk::snakehead_files::PathLike*, Int, str>{std::in_place_index<2>, p},
             true);  SNK_CHECK(110);
     double snk_u_7 = stat_5->st_mtime_;
-    py::print(snk_u_6, snk_u_7);  SNK_KEEP(snk_u_6); SNK_CHECK_GC(110);
+    py::print(snk_u_6, snk_u_7);  SNK_CHECK_GC(110);
     // L111: print(os.stat(p) == os.lstat(p), os.stat(p) == os.stat(ROOT), len({os.stat(p),
     //         os.lstat(p)}))
     ::snk::snakehead_osbase::stat_result* stat_6 =
@@ -653,7 +649,7 @@ void files()
         ::snk::snakehead_osbase::stat_result* fstat_1 = ::snk::os::fstat(fileno_2);
                 SNK_KEEP(fstat_1); SNK_CHECK(116);
         py::print(read_1, fileno_1 == fstat_1->st_size);
-                SNK_KEEP(read_1); SNK_DROP(fstat_1, read_1); SNK_CHECK_GC(116);
+                SNK_DROP(fstat_1, read_1); SNK_CHECK_GC(116);
     } SNK_END_WITH  SNK_PASS();
     ::snk::os::link(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<0>,
             py::make<::snk::snakehead_files::PathLike_of<Named*>>(
@@ -724,8 +720,7 @@ void descriptors()
     bytes read_1 = ::snk::os::read(r, 4);  SNK_KEEP(read_1); SNK_CHECK(131);
     bytes read_2 = ::snk::os::read(r, 100);  SNK_CHECK(131);
     bool isatty_1 = ::snk::os::isatty(r);  SNK_CHECK(131);
-    py::print(write_1, read_1, read_2, isatty_1);
-            SNK_KEEP(read_1, write_1); SNK_DROP(read_1); SNK_CHECK_GC(131);
+    py::print(write_1, read_1, read_2, isatty_1);  SNK_DROP(read_1); SNK_CHECK_GC(131);
     ::snk::os::close(w);  SNK_CHECK(132);
     // L133: print(os.read(r, 10))
     bytes read_3 = ::snk::os::read(r, 10);  SNK_CHECK(133);
@@ -738,7 +733,7 @@ void descriptors()
         Optional<Int> tmp_1 = py::os_error_errno(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(138);
         bool snk_u = tmp_1 == Optional<Int>{py::some, ::snk::errno_::EBADF_};  SNK_DROP(tmp_1);
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(138);
-        py::print(snk_u, tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(138);
+        py::print(snk_u, tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(138);
     } SNK_END_TRY
     // L139: with open(Named("fd.bin"), "wb") as f:
     //           fd = f.fileno()
@@ -767,7 +762,7 @@ void descriptors()
         Int lseek_1 = ::snk::os::lseek(fd, 0, ::snk::os::SEEK_CUR_);
                 SNK_KEEP(lseek_1); SNK_CHECK(142);
         Int lseek_2 = ::snk::os::lseek(fd, 2, ::snk::os::SEEK_SET_);  SNK_CHECK(142);
-        py::print(lseek_1, lseek_2);  SNK_KEEP(lseek_1); SNK_CHECK_GC(142);
+        py::print(lseek_1, lseek_2);  SNK_CHECK_GC(142);
         ::snk::os::ftruncate(fd, 5);  SNK_CHECK(143);
         ::snk::os::fsync(fd);  SNK_CHECK(144);
         // L145: with open(os.dup(fd), "wb") as g:
@@ -790,7 +785,7 @@ void descriptors()
             bool snk_u_1 = fileno_1 != fd;
             Int write_2 = g->write(py::bytes_literal<"AB">());
                     SNK_KEEP(write_2); SNK_CHECK_GC(146);
-            py::print(snk_u_1, write_2);  SNK_KEEP(write_2); SNK_CHECK_GC(146);
+            py::print(snk_u_1, write_2);  SNK_CHECK_GC(146);
         } SNK_END_WITH  SNK_PASS();
     } SNK_END_WITH  SNK_PASS();
     // L147: with open(Named("fd.bin"), "rb") as h:
@@ -833,8 +828,7 @@ void environment()
             os_files::union_text_(::snk::os::getenv("SNAKEHEAD_TEST", Optional<str>{py::nothing})),
             ::snk::snakehead_osbase::environ_->snk_u_ZuZucontains_Zu("SNAKEHEAD_TEST"),
             os_files::union_text_(::snk::snakehead_osbase::environ_->get("SNAKEHEAD_NONE",
-            Optional<str>{py::nothing})));
-            SNK_KEEP(_getitem_1); SNK_DROP(_getitem_1); SNK_CHECK_GC(153);
+            Optional<str>{py::nothing})));  SNK_DROP(_getitem_1); SNK_CHECK_GC(153);
     // L154: print(os.getenv("SNAKEHEAD_NONE", "default"),
     //         os.path.expandvars("$SNAKEHEAD_TEST/${SNAKEHEAD_TEST}x/$SNAKEHEAD_NONE/$"))
     Optional<str> snk_u = ::snk::os::getenv("SNAKEHEAD_NONE", Optional<str>{py::some, "default"});
@@ -844,7 +838,7 @@ void environment()
             "$SNAKEHEAD_TEST/${SNAKEHEAD_TEST}x/$SNAKEHEAD_NONE/$"});
             SNK_KEEP(expandvars_1); SNK_CHECK(154);
     py::print(os_files::union_text_(snk_u), expandvars_1);
-            SNK_KEEP(expandvars_1); SNK_DROP(expandvars_1, snk_u); SNK_CHECK_GC(154);
+            SNK_DROP(expandvars_1, snk_u); SNK_CHECK_GC(154);
     // L155: print(os.environ.pop("SNAKEHEAD_TEST"), "SNAKEHEAD_TEST" in os.environ,
     //         os.environ.setdefault("SNAKEHEAD_TWO", "2"))
     Optional<str> pop_1 = ::snk::snakehead_osbase::environ_->pop("SNAKEHEAD_TEST",
@@ -853,7 +847,7 @@ void environment()
     str setdefault_1 = ::snk::snakehead_osbase::environ_->setdefault("SNAKEHEAD_TWO", "2");
             SNK_KEEP(setdefault_1); SNK_CHECK(155);
     py::print(os_files::union_text_(pop_1), snk_u_1, setdefault_1);
-            SNK_KEEP(setdefault_1); SNK_DROP(pop_1, setdefault_1); SNK_CHECK_GC(155);
+            SNK_DROP(pop_1, setdefault_1); SNK_CHECK_GC(155);
     ::snk::snakehead_osbase::environ_->snk_u_ZuZudelitem_Zu("SNAKEHEAD_TWO");  SNK_CHECK(156);
     SNK_TRY {
         // L158: print(os.environ["SNAKEHEAD_TWO"])
@@ -863,7 +857,7 @@ void environment()
     } SNK_EXCEPT(KeyError, e) {
         // L160: print("KeyError", e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(160);
-        py::print("KeyError", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(160);
+        py::print("KeyError", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(160);
     } SNK_END_TRY
     // L161: print(len(os.environ) > 0, all(isinstance(k, str) for k in os.environ), os.getpid() >
     //         0, os.getppid() > 0)
@@ -875,7 +869,7 @@ void environment()
             ::snk::snakehead_osbase::environ_);  SNK_KEEP(Environ_iter_1);
     while (Environ_iter_1->snk_h_next(k)) {  SNK_KEEP(k); SNK_GC_POLL(161);
     }
-            SNK_KEEP(k); SNK_DROP(Environ_iter_1, k); py::expect_none_left(); SNK_GC();
+            SNK_DROP(Environ_iter_1, k); py::expect_none_left(); SNK_GC();
     Int getpid_1 = ::snk::os::getpid();  SNK_KEEP(getpid_1); SNK_CHECK(161);
     Int getppid_1 = ::snk::os::getppid();  SNK_KEEP(getppid_1); SNK_CHECK(161);
     py::print(snk_u_2, comp, getpid_1 > 0, getppid_1 > 0);  SNK_GC();
@@ -913,7 +907,7 @@ void main()
     bool exists_1 = ::snk::posixpath::exists(
             std::variant<::snk::snakehead_files::PathLike*, Int, str>{std::in_place_index<2>,
             "one.txt"});  SNK_CHECK(178);
-    py::print(basename_1, exists_1);  SNK_KEEP(basename_1); SNK_DROP(basename_1); SNK_CHECK_GC(178);
+    py::print(basename_1, exists_1);  SNK_DROP(basename_1); SNK_CHECK_GC(178);
     ::snk::os::chdir(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             here});  SNK_DROP(here); SNK_CHECK(179);
     // L180: print(len(os.urandom(300)), os.strerror(errno.ENOENT), os.cpu_count() is not None,
@@ -925,8 +919,7 @@ void main()
     Optional<Int> cpu_count_1 = ::snk::os::cpu_count();  SNK_CHECK(180);
     bool snk_u_1 = cpu_count_1 != none;
     py::print(snk_u, strerror_1, snk_u_1, ::snk::os::name == "posix" || ::snk::os::name == "nt",
-            py::len(::snk::os::linesep));
-            SNK_KEEP(snk_u, strerror_1); SNK_DROP(strerror_1); SNK_CHECK_GC(180);
+            py::len(::snk::os::linesep));  SNK_DROP(strerror_1); SNK_CHECK_GC(180);
     // L181: print(repr(os.fspath(Named("x")).replace(os.sep, "/")), os.curdir, os.pardir,
     //         os.extsep)
     str fspath_1 = ::snk::snakehead_files::fspath(

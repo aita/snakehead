@@ -28,5 +28,5 @@ f 217 239 18 both
 f 243 257 26 local
 260 31 obj = C()
 266 32 print(list(obj.gen()), list(gen()), local(), obj.both(), sorted(set(obj.it())))
-f 261 299 1 <module>
-303 31 obj = C()
+f 261 298 1 <module>
+302 31 obj = C()

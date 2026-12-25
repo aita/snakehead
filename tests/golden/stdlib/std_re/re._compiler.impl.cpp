@@ -65,20 +65,19 @@ void Dis_::line(Int start, str text, Int to)
             SNK_ROOTS_IN(py::ctx(), this, start, text, to, (str) mark, (str) tmp_1, (str) tmp_2,
                     (str) value_2);
     if (to >= 0) {
-        this->labels.add(to);  SNK_KEEP(to);
+        this->labels.add(to);
         // L692: text += f" (to {to})"
-        str value_1 = py::format(" (to ", to, ")");  SNK_KEEP(to); SNK_CHECK(692);
-        text = py::own::append(text, text_room, value_1);  SNK_KEEP(text, text);
+        str value_1 = py::format(" (to ", to, ")");  SNK_CHECK(692);
+        text = py::own::append(text, text_room, value_1);  SNK_KEEP(text);
     }
             SNK_DROP(to);
-    str mark = this->labels.contains(start) ? str(":") : str(".");  SNK_KEEP(mark, start);
+    str mark = this->labels.contains(start) ? str(":") : str(".");  SNK_KEEP(mark);
     // L694: print(str(start).rjust(self.offset_width) + mark + " " + "  " * (self.level - 1) +
     //         text)
-    str tmp_1 = py::to_str(start);  SNK_KEEP(tmp_1, start); SNK_DROP(start); SNK_CHECK(694);
+    str tmp_1 = py::to_str(start);  SNK_KEEP(tmp_1); SNK_DROP(start); SNK_CHECK(694);
     str tmp_2 = tmp_1.rjust(this->offset_width);  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(694);
     str value_2 = str("  ") * (this->level - 1);  SNK_KEEP(value_2); SNK_CHECK(694);
-    py::print(py::format(tmp_2, mark, " ", value_2, text));
-            SNK_KEEP(mark, text, tmp_2, value_2); SNK_CHECK(694);
+    py::print(py::format(tmp_2, mark, " ", value_2, text));  SNK_CHECK(694);
 }
 
 // L696: def more(self, text: str) -> None:
@@ -119,7 +118,7 @@ void Dis_::dis(Int start, Int end)
         Int item_1{};
         SNK_REQUIRE(code.item(i, item_1), 706);  SNK_KEEP(item_1);
         Int op = item_1;  SNK_KEEP(op);
-        i += 1;  SNK_KEEP(i); SNK_GC_BIG(i); SNK_KEEP(i);
+        i += 1;  SNK_KEEP(i); SNK_GC_BIG(i);
         // L708: name = names[op]
         str item_2{};
         SNK_REQUIRE(names.item(op, item_2), 708);  SNK_KEEP(item_2);
@@ -140,10 +139,10 @@ void Dis_::dis(Int start, Int end)
             // L716: self.line(start, f"{name} {code[i]:#02x} ({chr(code[i])!r})")
             Int item_3{};
             SNK_REQUIRE(code.item(i, item_3), 716);  SNK_KEEP(item_3);
-            str tmp_1 = py::format_int(item_3, "#02x");  SNK_KEEP(tmp_1, item_3);
+            str tmp_1 = py::format_int(item_3, "#02x");  SNK_KEEP(tmp_1);
             str tmp_2 = py::chr(code[i]);  SNK_KEEP(tmp_2); SNK_CHECK(716);
             line(start, py::format(name, " ", tmp_1, " (", py::repr(tmp_2), ")"), -1);
-                    SNK_KEEP(name, tmp_1, tmp_2); SNK_DROP(tmp_1, tmp_2); SNK_CHECK(716);
+                    SNK_DROP(tmp_1, tmp_2); SNK_CHECK(716);
             i += 1;  SNK_KEEP(i);
         } else if (op == ::snk::re::_constants::AT) {  SNK_GC();
             // L719: self.line(start, f"{name} {atnames()[code[i]][3:]}")
@@ -154,7 +153,7 @@ void Dis_::dis(Int start, Int end)
             SNK_REQUIRE(atnames_1.item(item_4, item_5), 719);  SNK_KEEP(item_5);
             line(start, py::format(name, " ",
                     item_5.slice(3, py::int_constant<std::int64_t{9223372036854775807}>())), -1);
-                    SNK_KEEP(name); SNK_DROP(item_5); SNK_CHECK(719);
+                    SNK_DROP(item_5); SNK_CHECK(719);
             i += 1;  SNK_KEEP(i);
         } else if (op == ::snk::re::_constants::CATEGORY) {  SNK_GC();
             // L722: self.line(start, f"{name} {chnames()[code[i]][9:]}")
@@ -165,7 +164,7 @@ void Dis_::dis(Int start, Int end)
             SNK_REQUIRE(chnames_1.item(item_6, item_7), 722);  SNK_KEEP(item_7);
             line(start, py::format(name, " ",
                     item_7.slice(9, py::int_constant<std::int64_t{9223372036854775807}>())), -1);
-                    SNK_KEEP(name); SNK_DROP(item_7); SNK_CHECK(722);
+                    SNK_DROP(item_7); SNK_CHECK(722);
             i += 1;  SNK_KEEP(i);
         } else {
             Int skip;  SNK_KEEP(skip);
@@ -177,7 +176,7 @@ void Dis_::dis(Int start, Int end)
                 SNK_REQUIRE(code.item(i, item_8), 725);
                 skip = item_8;  SNK_KEEP(skip);
                 // L726: self.line(start, f"{name} {skip}", i + skip)
-                str value_1 = py::format(name, " ", skip);  SNK_KEEP(name, skip); SNK_CHECK(726);
+                str value_1 = py::format(name, " ", skip);  SNK_CHECK(726);
                 line(start, value_1, i + skip);  SNK_CHECK(726);
                 dis(py::small(i.value() + 1), i + skip);  SNK_CHECK(727);
                 i += skip;  SNK_KEEP(i);
@@ -193,21 +192,20 @@ void Dis_::dis(Int start, Int end)
                 Int hi = item_10;  SNK_KEEP(hi);
                 i += 2;  SNK_KEEP(i);
                 // L733: self.line(start, f"{name} {lo:#02x} {hi:#02x} ({chr(lo)!r}-{chr(hi)!r})")
-                str tmp_3 = py::format_int(lo, "#02x");  SNK_KEEP(tmp_3, lo);
-                str tmp_4 = py::format_int(hi, "#02x");  SNK_KEEP(tmp_4, hi);
-                str tmp_5 = py::chr(lo);  SNK_KEEP(tmp_5, lo); SNK_CHECK(733);
-                str tmp_6 = py::repr(tmp_5);  SNK_KEEP(tmp_6, tmp_5);
-                str tmp_7 = py::chr(hi);  SNK_KEEP(tmp_7, hi); SNK_CHECK(733);
+                str tmp_3 = py::format_int(lo, "#02x");  SNK_KEEP(tmp_3);
+                str tmp_4 = py::format_int(hi, "#02x");  SNK_KEEP(tmp_4);
+                str tmp_5 = py::chr(lo);  SNK_KEEP(tmp_5); SNK_CHECK(733);
+                str tmp_6 = py::repr(tmp_5);  SNK_KEEP(tmp_6);
+                str tmp_7 = py::chr(hi);  SNK_KEEP(tmp_7); SNK_CHECK(733);
                 line(start, py::format(name, " ", tmp_3, " ", tmp_4, " (", tmp_6, "-",
                         py::repr(tmp_7), ")"), -1);
-                        SNK_KEEP(name, tmp_3, tmp_4, tmp_6, tmp_7);
                         SNK_DROP(tmp_3, tmp_4, tmp_5, tmp_6, tmp_7); SNK_CHECK(733);
             } else if (op == ::snk::re::_constants::CHARSET) {  SNK_GC();
                 // L735: self.line(start, f"{name} {_hex_code(code[i:i + 8])}")
                 str _hex_code_1 = _compiler::_hex_code(code.slice(i, i.value() + 8));
-                        SNK_KEEP(_hex_code_1, i);
+                        SNK_KEEP(_hex_code_1);
                 line(start, py::format(name, " ", _hex_code_1), -1);
-                        SNK_KEEP(_hex_code_1, name); SNK_DROP(_hex_code_1); SNK_CHECK(735);
+                        SNK_DROP(_hex_code_1); SNK_CHECK(735);
                 i += 8;  SNK_KEEP(i);
             } else if (op == ::snk::re::_constants::BIGCHARSET) {  SNK_GC();
                 // L738: arg = code[i]
@@ -218,7 +216,7 @@ void Dis_::dis(Int start, Int end)
                 list<Int> mapping;  SNK_KEEP(mapping);
                 std::int64_t j;
                 {
-                    auto&& held = code.slice(i, i.value() + 64);  SNK_KEEP(held, i);
+                    auto&& held = code.slice(i, i.value() + 64);  SNK_KEEP(held);
                     for (Int word : held) {  SNK_KEEP(word); SNK_GC_POLL(741);
                         for (std::int64_t j = 0; j < 4; j++) {  SNK_GC();
                             mapping.append(py::small(
@@ -230,7 +228,7 @@ void Dis_::dis(Int start, Int end)
                 }
                 // L744: self.line(start, f"{name} {arg} {mapping}")
                 str value_2 = py::format(name, " ", arg, " ", mapping);
-                        SNK_KEEP(name, arg, mapping); SNK_DROP(mapping); SNK_CHECK(744);
+                        SNK_DROP(mapping); SNK_CHECK(744);
                 line(start, value_2, -1);  SNK_CHECK(744);
                 i += 64;  SNK_KEEP(i);
                 this->level += 1;
@@ -246,12 +244,12 @@ void Dis_::dis(Int start, Int end)
                         SNK_KEEP(j_from_1, j_to_1);
                 if (j_cut_1) {
                     py::RangeLoop<true> j_range_1 = py::RangeLoop<true>(j_from_1, j_to_1, 1);
-                            SNK_KEEP(j_range_1, j_from_1, j_to_1);
+                            SNK_KEEP(j_range_1);
                     Int j_big_1;  SNK_KEEP(j_big_1);
                     for (; j_range_1.next(j_big_1); ) {
                                 SNK_KEEP(j_big_1); SNK_KEEP_MOVED(j_range_1); SNK_GC_POLL(747);
                         // L748: self.more(_hex_code(code[i:i + 8]))
-                        str _hex_code_2 = _compiler::_hex_code(code.slice(i, i + 8));  SNK_KEEP(i);
+                        str _hex_code_2 = _compiler::_hex_code(code.slice(i, i + 8));
                         more(_hex_code_2);  SNK_CHECK(748);
                         i += 8;  SNK_KEEP(i);
                     }
@@ -261,7 +259,6 @@ void Dis_::dis(Int start, Int end)
                         for (; j < j_end_1; j++) {  SNK_GC();
                             // L748: self.more(_hex_code(code[i:i + 8]))
                             str _hex_code_3 = _compiler::_hex_code(code.slice(i, i + 8));
-                                    SNK_KEEP(i);
                             more(_hex_code_3);  SNK_CHECK(748);
                             i += 8;  SNK_KEEP(i);
                         }
@@ -275,7 +272,7 @@ void Dis_::dis(Int start, Int end)
                 // L753: self.line(start, f"{name} {code[i]}")
                 Int item_12{};
                 SNK_REQUIRE(code.item(i, item_12), 753);
-                str value_3 = py::format(name, " ", item_12);  SNK_KEEP(name); SNK_CHECK(753);
+                str value_3 = py::format(name, " ", item_12);  SNK_CHECK(753);
                 line(start, value_3, -1);  SNK_CHECK(753);
                 i += 1;  SNK_KEEP(i);
             } else if (op == ::snk::re::_constants::JUMP) {  SNK_GC();
@@ -284,7 +281,7 @@ void Dis_::dis(Int start, Int end)
                 SNK_REQUIRE(code.item(i, item_13), 756);
                 skip = item_13;  SNK_KEEP(skip);
                 // L757: self.line(start, f"{name} {skip}", i + skip)
-                str value_4 = py::format(name, " ", skip);  SNK_KEEP(name, skip); SNK_CHECK(757);
+                str value_4 = py::format(name, " ", skip);  SNK_CHECK(757);
                 line(start, value_4, i + skip);  SNK_CHECK(757);
                 i += 1;  SNK_KEEP(i);
             } else if (op == ::snk::re::_constants::BRANCH) {  SNK_GC();
@@ -293,7 +290,7 @@ void Dis_::dis(Int start, Int end)
                 SNK_REQUIRE(code.item(i, item_14), 760);
                 skip = item_14;  SNK_KEEP(skip);
                 // L761: self.line(start, f"{name} {skip}", i + skip)
-                str value_5 = py::format(name, " ", skip);  SNK_KEEP(name, skip); SNK_CHECK(761);
+                str value_5 = py::format(name, " ", skip);  SNK_CHECK(761);
                 line(start, value_5, i + skip);  SNK_CHECK(761);
                 while (skip != 0) {  SNK_GC_POLL(762);
                     dis(i + 1, i + skip);  SNK_CHECK(763);
@@ -305,7 +302,7 @@ void Dis_::dis(Int start, Int end)
                     skip = item_15;  SNK_KEEP(skip);
                     if (skip != 0) {
                         // L768: self.line(start, f"branch {skip}", i + skip)
-                        str value_6 = py::format("branch ", skip);  SNK_KEEP(skip); SNK_CHECK(768);
+                        str value_6 = py::format("branch ", skip);  SNK_CHECK(768);
                         line(start, value_6, i + skip);  SNK_CHECK(768);
                     } else {
                         line(start, "FAILURE", -1);  SNK_CHECK(770);
@@ -323,7 +320,7 @@ void Dis_::dis(Int start, Int end)
                 skip = item_16;  SNK_KEEP(skip);
                 // L775: self.line(start, f"{name} {skip} {code[i + 1]} {_count(code[i + 2])}", i +
                 //         skip)
-                Int tmp_8 = py::int_text(skip);  SNK_KEEP(tmp_8, skip); SNK_CHECK(775);
+                Int tmp_8 = py::int_text(skip);  SNK_KEEP(tmp_8); SNK_CHECK(775);
                 Int item_17{};
                 SNK_REQUIRE(code.item(i.value() + 1, item_17), 775);
                 Int tmp_9 = py::int_text(item_17);  SNK_KEEP(tmp_9); SNK_CHECK(775);
@@ -331,7 +328,7 @@ void Dis_::dis(Int start, Int end)
                 SNK_REQUIRE(code.item(i.value() + 2, item_18), 775);
                 str _count_1 = _compiler::_count(item_18);  SNK_CHECK(775);
                 str value_7 = py::format(name, " ", tmp_8, " ", tmp_9, " ", _count_1);
-                        SNK_KEEP(name, tmp_8, tmp_9); SNK_CHECK(775);
+                        SNK_CHECK(775);
                 line(start, value_7, i + skip);  SNK_CHECK(775);
                 dis(py::small(i.value() + 3), i + skip);  SNK_CHECK(776);
                 i += skip;  SNK_KEEP(i);
@@ -341,8 +338,7 @@ void Dis_::dis(Int start, Int end)
                 SNK_REQUIRE(code.item(i.value() + 1, item_19), 779);
                 skip = item_19;  SNK_KEEP(skip);
                 // L780: self.line(start, f"{name} {code[i]} {skip}", i + skip)
-                str value_8 = py::format(name, " ", code[i], " ", skip);
-                        SNK_KEEP(name, skip); SNK_CHECK(780);
+                str value_8 = py::format(name, " ", code[i], " ", skip);  SNK_CHECK(780);
                 line(start, value_8, i + skip);  SNK_CHECK(780);
                 i += 2;  SNK_KEEP(i);
             } else if (op == ::snk::re::_constants::ASSERT ||
@@ -352,11 +348,10 @@ void Dis_::dis(Int start, Int end)
                 SNK_REQUIRE(code.item(i, item_20), 783);
                 skip = item_20;  SNK_KEEP(skip);
                 // L784: self.line(start, f"{name} {skip} {code[i + 1]}", i + skip)
-                Int tmp_10 = py::int_text(skip);  SNK_KEEP(skip); SNK_CHECK(784);
+                Int tmp_10 = py::int_text(skip);  SNK_CHECK(784);
                 Int item_21{};
                 SNK_REQUIRE(code.item(i.value() + 1, item_21), 784);
-                str value_9 = py::format(name, " ", tmp_10, " ", item_21);
-                        SNK_KEEP(name); SNK_CHECK(784);
+                str value_9 = py::format(name, " ", tmp_10, " ", item_21);  SNK_CHECK(784);
                 line(start, value_9, i + skip);  SNK_CHECK(784);
                 dis(py::small(i.value() + 2), i + skip);  SNK_CHECK(785);
                 i += skip;  SNK_KEEP(i);
@@ -366,7 +361,7 @@ void Dis_::dis(Int start, Int end)
                 SNK_REQUIRE(code.item(i, item_22), 788);
                 skip = item_22;  SNK_KEEP(skip);
                 // L789: self.line(start, f"{name} {skip}", i + skip)
-                str value_10 = py::format(name, " ", skip);  SNK_KEEP(name, skip); SNK_CHECK(789);
+                str value_10 = py::format(name, " ", skip);  SNK_CHECK(789);
                 line(start, value_10, i + skip);  SNK_CHECK(789);
                 dis(py::small(i.value() + 1), i + skip);  SNK_CHECK(790);
                 i += skip;  SNK_KEEP(i);
@@ -381,17 +376,16 @@ void Dis_::dis(Int start, Int end)
                 Int flags = item_24;  SNK_KEEP(flags);
                 // L795: self.line(start, f"{name} {skip} {flags:#b} {code[i + 2]} {_count(code[i +
                 //         3])}", i + skip)
-                Int tmp_11 = py::int_text(skip);  SNK_KEEP(tmp_11, skip); SNK_CHECK(795);
-                str tmp_12 = py::format_int(flags, "#b");  SNK_KEEP(tmp_12, flags);
+                Int tmp_11 = py::int_text(skip);  SNK_KEEP(tmp_11); SNK_CHECK(795);
+                str tmp_12 = py::format_int(flags, "#b");  SNK_KEEP(tmp_12);
                 Int item_25{};
                 SNK_REQUIRE(code.item(i.value() + 2, item_25), 795);  SNK_KEEP(item_25);
-                Int tmp_13 = py::int_text(item_25);  SNK_KEEP(tmp_13, item_25); SNK_CHECK(795);
+                Int tmp_13 = py::int_text(item_25);  SNK_KEEP(tmp_13); SNK_CHECK(795);
                 Int item_26{};
                 SNK_REQUIRE(code.item(i.value() + 3, item_26), 795);  SNK_KEEP(item_26);
                 str _count_2 = _compiler::_count(item_26);  SNK_KEEP(_count_2); SNK_CHECK(795);
                 str value_11 = py::format(name, " ", tmp_11, " ", tmp_12, " ", tmp_13, " ",
-                        _count_2);
-                        SNK_KEEP(value_11, name, tmp_11, tmp_12, tmp_13, _count_2); SNK_CHECK(795);
+                        _count_2);  SNK_KEEP(value_11); SNK_CHECK(795);
                 line(start, value_11, i + skip);  SNK_CHECK(795);
                 Int at = py::small(i.value() + 4);  SNK_KEEP(at);
                 if (static_cast<std::int64_t>(flags.low_bits() & 1ULL) != 0) {
@@ -403,32 +397,30 @@ void Dis_::dis(Int start, Int end)
                     Int item_28{};
                     SNK_REQUIRE(code.item(i.value() + 5, item_28), 799);  SNK_KEEP(item_28);
                     str value_12 = py::format("  prefix_skip ", item_28);
-                            SNK_KEEP(value_12, item_28); SNK_CHECK(799);
+                            SNK_KEEP(value_12); SNK_CHECK(799);
                     more(value_12);  SNK_CHECK(799);
                     at = py::small(i.value() + 6);  SNK_KEEP(at);
-                    list<Int> prefix = code.slice(at, at + prefix_len);  SNK_KEEP(prefix, at);
+                    list<Int> prefix = code.slice(at, at + prefix_len);  SNK_KEEP(prefix);
                     // L802: text = "".join([chr(x) for x in prefix])
                     list<str> comp;  SNK_KEEP(comp);
                     for (Int x : prefix) {  SNK_KEEP(x); SNK_GC_POLL(802);
-                        // L802: [chr(x) for x in prefix])
-                        str tmp_14 = py::chr(x);  SNK_KEEP(x); SNK_CHECK(802);
+                        str tmp_14 = py::chr(x);  SNK_CHECK(802);
                         comp.append(tmp_14);
                     }
-                    str text = str("").join(comp);  SNK_KEEP(text, comp);
+                    str text = str("").join(comp);  SNK_KEEP(text);
                     // L803: self.more("  prefix [" + ", ".join([f"{x:#02x}" for x in prefix]) + f"]
                     //         ({text!r})")
                     list<str> comp_2;  SNK_KEEP(comp_2);
                     for (Int x_2 : prefix) {  SNK_KEEP(x_2); SNK_GC_POLL(803);
-                        comp_2.append(py::format(py::format_int(x_2, "#02x")));  SNK_KEEP(x_2);
+                        comp_2.append(py::format(py::format_int(x_2, "#02x")));
                     }
-                    str tmp_15 = str(", ").join(comp_2);  SNK_KEEP(tmp_15, comp_2);
+                    str tmp_15 = str(", ").join(comp_2);  SNK_KEEP(tmp_15);
                     more(py::format("  prefix [", tmp_15, "] (", py::repr(text), ")"));
-                            SNK_KEEP(text, tmp_15);
                             SNK_DROP(prefix, comp, comp_2, text, tmp_15, value_12); SNK_CHECK(803);
                     at += prefix_len;  SNK_KEEP(at);
                     // L805: self.more(f"  overlap {code[at:at + prefix_len]}")
                     str value_13 = py::format("  overlap ", code.slice(at, at + prefix_len));
-                            SNK_KEEP(at); SNK_CHECK(805);
+                            SNK_CHECK(805);
                     more(value_13);  SNK_CHECK(805);
                     at += prefix_len;  SNK_KEEP(at);
                 }
@@ -534,10 +526,10 @@ void _compile_literal(list<Int> code, Int op, Int av, Int flags, Int mode)
         if (mode == ASCII_CASE) {
             code.append(::snk::re::_constants::op_ignore(op));
             code.append(lo);
-        } else if (!::snk::re::_casefix::EXTRA_CASES.contains(lo)) {  SNK_KEEP(lo);
+        } else if (!::snk::re::_casefix::EXTRA_CASES.contains(lo)) {
             code.append(::snk::re::_constants::op_unicode_ignore(op));
             code.append(lo);
-        } else {  SNK_KEEP(lo);
+        } else {
             code.append(::snk::re::_constants::IN_UNI_IGNORE);
             std::int64_t skip = py::len(code).value();
             code.append(0);
@@ -805,8 +797,7 @@ void _compile(list<Int> code, ::snk::re::_parser::SubPattern* pattern, Int flags
                             py::init_rooted(py::make<::snk::re::_constants::PatternError>(),
                             py::format("internal: unsupported operand type ", item_1),
                             std::variant<bytes, str, std::monostate>{std::in_place_index<2>},
-                            Optional<Int>{py::nothing});
-                            SNK_KEEP(item_1); SNK_DROP(item_1); SNK_CHECK(252);
+                            Optional<Int>{py::nothing});  SNK_DROP(item_1); SNK_CHECK(252);
                     SNK_RAISE(patternerror_3, 252);
                 }
                         SNK_DROP(sub);
@@ -859,8 +850,7 @@ void _compile_charset(list<::snk::re::_parser::Item*> charset, Int flags, list<I
                     py::init_rooted(py::make<::snk::re::_constants::PatternError>(),
                     py::format("internal: unsupported set operator ", item_1),
                     std::variant<bytes, str, std::monostate>{std::in_place_index<2>},
-                    Optional<Int>{py::nothing});
-                    SNK_KEEP(item_1); SNK_DROP(item_1); SNK_CHECK(280);
+                    Optional<Int>{py::nothing});  SNK_DROP(item_1); SNK_CHECK(280);
             SNK_RAISE(patternerror_1, 280);
         }
     }
@@ -912,7 +902,7 @@ bool _put_range(bytearray charmap, Int lo, Int hi, Int mode)
             return false;
         }
         SNK_REQUIRE(charmap.put(c, 1), 304);
-        if (mode == UNICODE_CASE && ::snk::re::_casefix::EXTRA_CASES.contains(c)) {  SNK_KEEP(c);
+        if (mode == UNICODE_CASE && ::snk::re::_casefix::EXTRA_CASES.contains(c)) {
             // L306: for k in EXTRA_CASES[c]:
             //           if k >= size:
             //               return False
@@ -925,7 +915,6 @@ bool _put_range(bytearray charmap, Int lo, Int hi, Int mode)
                 }
                 SNK_REQUIRE(charmap.put(k, 1), 309);
             }
-        } else {  SNK_KEEP(c);
         }
     }
     return true;
@@ -1071,7 +1060,7 @@ std::pair<list<::snk::re::_parser::Item*>, bool> _optimize_charset(
     bool few = true;
     Int p;  SNK_KEEP(p);
     while (true) {
-        p = charmap.find(1, q);  SNK_KEEP(p, q); SNK_CHECK(400);
+        p = charmap.find(1, q);  SNK_KEEP(p); SNK_CHECK(400);
         if (p < 0) {
             break;
         }
@@ -1079,7 +1068,7 @@ std::pair<list<::snk::re::_parser::Item*>, bool> _optimize_charset(
             few = false;
             break;
         }
-        q = charmap.find(0, p);  SNK_KEEP(q, p); SNK_CHECK(406);
+        q = charmap.find(0, p);  SNK_KEEP(q); SNK_CHECK(406);
         if (q < 0) {
             runs.append(std::pair<Int, Int>{p, py::len(charmap)});
             break;
@@ -1106,7 +1095,7 @@ std::pair<list<::snk::re::_parser::Item*>, bool> _optimize_charset(
                         Optional<list<Int>>{py::nothing}));
             }
         }
-        out_.extend(tail);  SNK_KEEP(tail);
+        out_.extend(tail);
         if (hascased || py::len(out_) < py::len(charset)) {
             return {out_, hascased};
         }
@@ -1121,18 +1110,18 @@ std::pair<list<::snk::re::_parser::Item*>, bool> _optimize_charset(
                 0, 0, 0, Optional<list<::snk::re::_parser::Item*>>{py::nothing}, nullptr, nullptr,
                 Optional<list<::snk::re::_parser::SubPattern*>>{py::nothing},
                 Optional<list<Int>>{py::some, _mk_bitmap_1}));
-        out_.extend(tail);  SNK_KEEP(tail);
+        out_.extend(tail);
         return {out_, hascased};
     }
 
-    bytes whole = bytes::of_view(charmap);  SNK_KEEP(whole, charmap); SNK_DROP(charmap);
+    bytes whole = bytes::of_view(charmap);  SNK_KEEP(whole); SNK_DROP(charmap);
     dict<bytes, Int> comps;  SNK_KEEP(comps);
     list<Int> mapping;  SNK_KEEP(mapping);
     bytearray chunks = bytearray();  SNK_KEEP(chunks);
     std::int64_t i;
     for (std::int64_t i = 0; i < 65536; i += 256) {
         bytes chunk = whole.slice(i, i + 256);  SNK_KEEP(chunk);
-        Int block = comps.get(chunk, -1);  SNK_KEEP(block, chunk);
+        Int block = comps.get(chunk, -1);  SNK_KEEP(block);
         if (block < 0) {
             block = py::len(comps);  SNK_KEEP(block);
             comps.set(chunk, block);
@@ -1165,7 +1154,7 @@ std::pair<list<::snk::re::_parser::Item*>, bool> _optimize_charset(
             0, 0, Optional<list<::snk::re::_parser::Item*>>{py::nothing}, nullptr, nullptr,
             Optional<list<::snk::re::_parser::SubPattern*>>{py::nothing},
             Optional<list<Int>>{py::some, data}));  SNK_DROP(data);
-    out_.extend(tail);  SNK_KEEP(tail);
+    out_.extend(tail);
     return {out_, hascased};
 }
 
@@ -1522,11 +1511,10 @@ void _compile_info(list<Int> code, ::snk::re::_parser::SubPattern* pattern, Int 
             Optional<list<::snk::re::_parser::Item*>> first =
                     _compiler::_get_charset_prefix(pattern, flags);
                     SNK_KEEP(first); SNK_CHECK(625);
-            if (first != none && py::len(*first) > 0) {  SNK_KEEP(first);
+            if (first != none && py::len(*first) > 0) {
                 // L627: charset, hascased = _optimize_charset(first, CASED)
                 std::pair<list<::snk::re::_parser::Item*>, bool> values_1 =
-                        _compiler::_optimize_charset(*first, CASED);
-                        SNK_KEEP(first); SNK_CHECK(627);
+                        _compiler::_optimize_charset(*first, CASED);  SNK_CHECK(627);
                 charset = values_1.first;  SNK_KEEP(charset);
                 bool hascased = values_1.second;
                 if (!(!hascased)) {
@@ -1535,7 +1523,6 @@ void _compile_info(list<Int> code, ::snk::re::_parser::SubPattern* pattern, Int 
                 if (_compiler::_is_charset_all(charset)) {
                     charset = list<::snk::re::_parser::Item*>();  SNK_KEEP(charset);
                 }
-            } else {  SNK_KEEP(first);
             }
                     SNK_DROP(first);
         }
@@ -1560,7 +1547,7 @@ void _compile_info(list<Int> code, ::snk::re::_parser::SubPattern* pattern, Int 
     if (py::len(prefix) != 0) {
         code.append(py::len(prefix));
         code.append(found->skip >= 0 ? found->skip : py::len(prefix));
-        code.extend(prefix);  SNK_KEEP(prefix);
+        code.extend(prefix);
         // L654: code.extend(_generate_overlap_table(prefix))
         list<Int> _generate_overlap_table_1 = _compiler::_generate_overlap_table(prefix);
                 SNK_CHECK(654);
@@ -1603,7 +1590,7 @@ str _hex_code(list<Int> code)
     // L677: return "[" + ", ".join([f"{x:#010x}" for x in code]) + "]"
     list<str> comp;  SNK_ROOTS_IN(py::ctx(), code, comp, (Int) x);
     for (Int x : code) {  SNK_KEEP(x);
-        comp.append(py::format(py::format_int(x, "#010x")));  SNK_KEEP(x);
+        comp.append(py::format(py::format_int(x, "#010x")));
     }
             SNK_DROP(code);
     return py::format("[", str(", ").join(comp), "]");
@@ -1619,7 +1606,7 @@ SNK_SMALL str _count(Int n)
     if (n == ::snk::re::_constants::MAXREPEAT) {
         value_1 = "MAXREPEAT";  SNK_KEEP(value_1);
     } else {
-        str tmp_1 = py::to_str(n);  SNK_KEEP(n); SNK_CHECK(820);
+        str tmp_1 = py::to_str(n);  SNK_CHECK(820);
         value_1 = tmp_1;  SNK_KEEP(value_1);
     }
     return value_1;

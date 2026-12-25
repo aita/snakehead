@@ -354,12 +354,12 @@ void main()
             // L46: print("got", s, xs[k])
             Int item_1{};
             SNK_REQUIRE(xs.item(k, item_1), 46);
-            py::print("got", s, item_1);  SNK_KEEP(s); SNK_CHECK(46);
+            py::print("got", s, item_1);  SNK_CHECK(46);
             k += 1;
         }
                 SNK_KEEP(s); SNK_CHECK_GC(45);
     } SNK_FINALLY {
-        py::close_generator(stack_1);  SNK_KEEP(stack_1); SNK_GC();
+        py::close_generator(stack_1);  SNK_GC();
     } SNK_END_TRY
 }
 

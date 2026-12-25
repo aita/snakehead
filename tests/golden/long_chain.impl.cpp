@@ -1427,7 +1427,7 @@ void main()
             total += ints_3;  SNK_KEEP(total);
         }
     }
-    py::print(total);  SNK_KEEP(total); SNK_CHECK_GC(1633);
+    py::print(total);  SNK_CHECK_GC(1633);
 }
 
 }  // namespace snk::long_chain

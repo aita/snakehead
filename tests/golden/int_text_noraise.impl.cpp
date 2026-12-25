@@ -60,7 +60,7 @@ SNK_SMALL str ranged(Int n)
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {0u, 0u, 8u}}; return py::bigint::constant_int(k); }())) {
         // L20: return str(n)
-        str tmp_1 = py::to_str(n);  SNK_KEEP(tmp_1, n); SNK_CHECK_GC(20);
+        str tmp_1 = py::to_str(n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
         return tmp_1;
     }
             SNK_DROP(n); SNK_GC();
@@ -76,7 +76,7 @@ str caught(Int n)
     str result = {};  SNK_ROOTS(n, result, (str) value_1);
     SNK_TRY {
         // L27: return f"<{n}>"
-        str value_1 = py::format("<", n, ">");  SNK_KEEP(value_1, n); SNK_CHECK_GC(27);
+        str value_1 = py::format("<", n, ">");  SNK_KEEP(value_1); SNK_CHECK_GC(27);
         result = value_1;  SNK_KEEP(result); SNK_DROP(value_1);
     } SNK_EXCEPT(ValueError) {
         result = "too long";  SNK_KEEP(result);
@@ -114,7 +114,7 @@ void bounded(Int n, list<Int> xs, str s)
     py::print(py::format(py::format_int(n, "x")).slice(0, 5),
             py::format(py::format_int(n, "#b")).slice(0, 5),
             py::format(py::format_int(n, "#x")).slice(0, 5), xs.count(1), s.find("b"));
-            SNK_KEEP(n); SNK_DROP(s); SNK_CHECK_GC(54);
+            SNK_DROP(s); SNK_CHECK_GC(54);
     std::int64_t count55_16 = 1;
     for (Int counted55_16 : xs) {  SNK_KEEP(counted55_16); SNK_GC_POLL(55);
         auto held = std::pair<Int, Int>{count55_16, counted55_16};  SNK_KEEP(held);

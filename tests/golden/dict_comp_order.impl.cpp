@@ -39,13 +39,12 @@ void main()
     for (std::int64_t i = 0; i < 2; ) {  SNK_GC_POLL(11);
         const std::int64_t i_end_1 = py::range_block_end(i, 2, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            // L11: {f("k", i): f("v", i) for i in range(2)})
             Int f_1 = dict_comp_order::f("k", py::small(i));  SNK_CHECK(11);
             Int f_2 = dict_comp_order::f("v", py::small(i));  SNK_CHECK(11);
             comp.set(f_1, f_2);
         }
     }
-    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(11);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(11);
     dict<Int, Int> d;
     // L13: d[f("key", 1)] = f("value", 2)
     Int f_3 = dict_comp_order::f("value", 2);  SNK_CHECK(13);

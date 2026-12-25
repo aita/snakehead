@@ -169,8 +169,7 @@ void snk_h_top()
     str show_1 = narrowed_by_assignment_shared::show(narrowed_by_assignment_shared::last);
             SNK_KEEP(show_1); SNK_CHECK(71);
     py::print(show_1, narrowed_by_assignment_shared::union_text_(narrowed_by_assignment_shared::u),
-            py::is<D>(narrowed_by_assignment_shared::last));
-            SNK_KEEP(show_1); SNK_DROP(show_1); SNK_CHECK_GC(71);
+            py::is<D>(narrowed_by_assignment_shared::last));  SNK_DROP(show_1); SNK_CHECK_GC(71);
 
     // L78: print(compared(1, 1), compared(1, "1"), compared("a", "a"))
     bool compared_1 = narrowed_by_assignment_shared::compared(

@@ -57,11 +57,11 @@ void main()
 
     // L22: print(total(1, 2, 3))
     Int total_1 = for_tuple_items::total(1, 2, 3);  SNK_KEEP(total_1); SNK_CHECK_GC(22);
-    py::print(total_1);  SNK_KEEP(total_1); SNK_CHECK_GC(22);
+    py::print(total_1);  SNK_CHECK_GC(22);
     {
         auto&& held = list<str>{"a", "b"};  SNK_KEEP(held);
         for (str s : held) {  SNK_KEEP(s); SNK_GC_POLL(23);
-            py::print(s);  SNK_KEEP(s); SNK_CHECK(24);
+            py::print(s);  SNK_CHECK(24);
         }
     }
     R* r = py::init(py::make<R>(), 1);  SNK_KEEP(r);

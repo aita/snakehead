@@ -40,7 +40,7 @@ SNK_SMALL Any P::_make(Any iterable)
 
     made = py::box(py::type_of(this));  SNK_KEEP(made); SNK_GC();
 
-    // L9: NamedTuple):
+    // L9: NamedTuple
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {iterable});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(9);
@@ -56,7 +56,7 @@ SNK_SMALL str P::repr_()
 
     py::Unrooted unrooted_;
             SNK_ROOTS(this, (str) tmp_1, (Int) tmp_2, (str) tmp_3, (str) tmp_4, (str) value_1);
-    // L9: NamedTuple):
+    // L9: NamedTuple
 
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
     Int tmp_2 = py::int_text(this->x);  SNK_KEEP(tmp_2); SNK_CHECK_GC(9);
@@ -65,8 +65,7 @@ SNK_SMALL str P::repr_()
             SNK_KEEP(tmp_4); SNK_CHECK_GC(9);
     str value_1 = py::format(tmp_1, "(x=", tmp_2, ", ys=", tmp_3, ", any=", tmp_4, ", z=",
             py::repr(this->z), ")");
-            SNK_KEEP(value_1, tmp_1, tmp_2, tmp_3, tmp_4); SNK_DROP(tmp_1, tmp_3, tmp_4);
-            SNK_CHECK_GC(9);
+            SNK_KEEP(value_1); SNK_DROP(tmp_1, tmp_3, tmp_4); SNK_CHECK_GC(9);
     return value_1;
 }
 
@@ -133,7 +132,7 @@ void main()
     a = values_1.first;  SNK_KEEP(a);
     b = values_1.second;  SNK_KEEP(b);
     py::dyn::callmethod(site_append_1, held, {py::box(Int(4))});  SNK_CHECK_GC(33);
-    py::print(p, a, b);  SNK_KEEP(a, b, p); SNK_CHECK_GC(34);
+    py::print(p, a, b);  SNK_CHECK_GC(34);
     // L35: print(a == p, b == p, a is p, type(a).__name__, type(b).__name__, a.any is held, b.any
     //         is held)
     bool tmp_1 = py::dyn::eq(a, p);  SNK_CHECK(35);
@@ -149,11 +148,10 @@ void main()
     Any tmp_8 = py::dyn::getattr(site_any_2, b);  SNK_KEEP(tmp_8); SNK_CHECK(35);
     bool tmp_9 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {tmp_8, held}));
             SNK_CHECK_GC(35);
-    py::print(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_7, tmp_9);
-            SNK_KEEP(tmp_4, tmp_5); SNK_CHECK_GC(35);
+    py::print(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_7, tmp_9);  SNK_CHECK_GC(35);
     // L36: f = F(p, p, {"k": 1})
-    P* tmp_10 = py::dyn::to_object<P>(p, false);  SNK_KEEP(tmp_10, p); SNK_CHECK_GC(36);
-    P* tmp_11 = py::dyn::to_object<P>(p, false);  SNK_KEEP(tmp_11, p); SNK_CHECK_GC(36);
+    P* tmp_10 = py::dyn::to_object<P>(p, false);  SNK_KEEP(tmp_10); SNK_CHECK_GC(36);
+    P* tmp_11 = py::dyn::to_object<P>(p, false);  SNK_KEEP(tmp_11); SNK_CHECK_GC(36);
     Any tmp_12 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("k")), py::box(Int(1))});
             SNK_KEEP(tmp_12); SNK_CHECK_GC(36);
     f = py::box(py::init_rooted(py::make<F>(), tmp_10, tmp_11, tmp_12));  SNK_KEEP(f); SNK_GC();
@@ -164,7 +162,7 @@ void main()
     c = values_2.first;  SNK_KEEP(c);
     g = values_2.second;  SNK_KEEP(g);
     py::dyn::callmethod(site_append_2, held, {py::box(Int(5))});  SNK_CHECK_GC(38);
-    py::print(f, c, g);  SNK_KEEP(c, f, g); SNK_CHECK_GC(39);
+    py::print(f, c, g);  SNK_CHECK_GC(39);
     // L40: print(g.p is g.q, g.p is p, c.p is p, c == f, g == f)
     Any tmp_13 = py::dyn::getattr(site_p_1, g);  SNK_KEEP(tmp_13); SNK_CHECK(40);
     Any tmp_14 = py::dyn::getattr(site_q_1, g);  SNK_KEEP(tmp_14); SNK_CHECK(40);
@@ -190,14 +188,14 @@ void main()
     Any tmp_26 = py::dyn::getattr(site_v_3, e);  SNK_KEEP(tmp_26); SNK_CHECK(42);
     bool tmp_27 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(21), "", {tmp_26, p}));
             SNK_CHECK_GC(42);
-    py::print(tmp_22, tmp_25, tmp_27);  SNK_KEEP(tmp_22); SNK_CHECK_GC(42);
+    py::print(tmp_22, tmp_25, tmp_27);  SNK_CHECK_GC(42);
     // L43: print(copy.deepcopy([p, (p, 1), {"a": p}]))
     Any tmp_28 = py::box(std::pair<Any, Any>{p, py::box(Int(1))});  SNK_KEEP(tmp_28); SNK_GC();
     Any tmp_29 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("a")), p});
             SNK_KEEP(tmp_29); SNK_CHECK_GC(43);
     Any x = py::box(list<Any>{p, tmp_28, tmp_29});  SNK_KEEP(x); SNK_GC();
     Any deepcopy_3 = ::snk::copy::deepcopy(x, Any());  SNK_KEEP(deepcopy_3); SNK_CHECK_GC(43);
-    py::print(deepcopy_3);  SNK_KEEP(deepcopy_3); SNK_CHECK_GC(43);
+    py::print(deepcopy_3);  SNK_CHECK_GC(43);
     // L44: for o, n in ((p, "x"), (a, "z"), (f, "p"), (g, "d"), (e.v, "ys")):
     //          try:
     //              setattr(o, n, 1)
@@ -227,7 +225,7 @@ void main()
                 // L48: print(type(err).__name__, err)
                 str snk_u = py::type_attr_name(py::type_of(err));  SNK_KEEP(snk_u);
                 str tmp_36 = py::exception_own_str(err);  SNK_CHECK(48);
-                py::print(snk_u, tmp_36);  SNK_KEEP(snk_u); SNK_DROP(snk_u); SNK_CHECK(48);
+                py::print(snk_u, tmp_36);  SNK_DROP(snk_u); SNK_CHECK(48);
             } SNK_END_TRY
         }
     }

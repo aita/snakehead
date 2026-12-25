@@ -142,7 +142,7 @@ Node* Tree::deepest()
             best = n;  SNK_KEEP(best);
         }
     }
-            SNK_KEEP(n); SNK_DROP(Node_walk_1, n); SNK_CHECK_GC(44);
+            SNK_DROP(Node_walk_1, n); SNK_CHECK_GC(44);
     return best;
 }
 
@@ -183,7 +183,7 @@ Int total(Tree* tree)
     while (Node_walk_1->snk_h_next(n)) {  SNK_KEEP(n); SNK_GC_POLL(59);
         sum_of_comp += n->value;  SNK_KEEP(sum_of_comp);
     }
-            SNK_KEEP(n); SNK_DROP(Node_walk_1, n); SNK_CHECK_GC(59);
+            SNK_DROP(Node_walk_1, n); SNK_CHECK_GC(59);
     return sum_of_comp;
 }
 
@@ -216,12 +216,12 @@ void main()
     // L71: print(tree.count, total(tree))
     Int snk_u = tree->count;  SNK_KEEP(snk_u);
     Int total_1 = future_annotations::total(tree);  SNK_CHECK(71);
-    py::print(snk_u, total_1);  SNK_KEEP(snk_u); SNK_CHECK_GC(71);
+    py::print(snk_u, total_1);  SNK_CHECK_GC(71);
     // L72: print(tree.deepest().value, depth(tree.root))
     Node* deepest_1 = tree->deepest();  SNK_CHECK(72);
     Int snk_u_1 = deepest_1->value;  SNK_KEEP(snk_u_1);
     Int depth_1 = future_annotations::depth(tree->root);  SNK_CHECK(72);
-    py::print(snk_u_1, depth_1);  SNK_KEEP(snk_u_1); SNK_CHECK_GC(72);
+    py::print(snk_u_1, depth_1);  SNK_CHECK_GC(72);
     // L73: print([n.value for n in tree.root.walk()])
     list<Int> comp;  SNK_KEEP(comp);
     Node* n = nullptr;
@@ -231,8 +231,8 @@ void main()
     while (Node_walk_1->snk_h_next(n)) {  SNK_KEEP(n); SNK_GC_POLL(73);
         comp.append(n->value);
     }
-            SNK_KEEP(n); SNK_DROP(Node_walk_1, n); SNK_CHECK(73);
-    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(73);
+            SNK_DROP(Node_walk_1, n); SNK_CHECK(73);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(73);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

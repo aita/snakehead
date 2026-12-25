@@ -84,10 +84,10 @@ void main()
                 Optional<dict<str, Any>> made_22_34_ =
                         py::log::emit("log_inject", 20, s, "v d", "log_inject.py", 22, "main", s,
                         dict<str, Any>{{s, py::box(Int(1))}});
-                        SNK_KEEP(made_22_34_, s); SNK_CHECK(22);
+                        SNK_KEEP(made_22_34_); SNK_CHECK(22);
                 if (made_22_34_ != none) {
                     ::snk::_snakehead_log::_deliver(*made_22_34_, "log_inject", 20, s,
-                            "log_inject.py", 22, "main");  SNK_KEEP(made_22_34_); SNK_CHECK(22);
+                            "log_inject.py", 22, "main");  SNK_CHECK(22);
                 }
                         SNK_DROP(made_22_34_);
             }
@@ -100,7 +100,7 @@ void main()
                         "", "log_inject.py", 23, "main");  SNK_KEEP(made_23_31_);
                 if (made_23_31_ != none) {
                     ::snk::_snakehead_log::_deliver(*made_23_31_, logger_23_31_->_name, 20, "m",
-                            "log_inject.py", 23, "main");  SNK_KEEP(made_23_31_); SNK_CHECK(23);
+                            "log_inject.py", 23, "main");  SNK_CHECK(23);
                 }
                         SNK_DROP(made_23_31_);
             }
@@ -115,7 +115,7 @@ void main()
                             "main", e);  SNK_KEEP(made_27_35_);
                     if (made_27_35_ != none) {
                         ::snk::_snakehead_log::_deliver(*made_27_35_, "log_inject", 40, "e",
-                                "log_inject.py", 27, "main");  SNK_KEEP(made_27_35_); SNK_CHECK(27);
+                                "log_inject.py", 27, "main");  SNK_CHECK(27);
                     }
                             SNK_DROP(made_27_35_);
                 }
@@ -140,7 +140,7 @@ void main()
     str line;  SNK_KEEP(line);
     for (str line_item_1 : lines) {  SNK_KEEP(line_item_1); SNK_GC();
         line = line_item_1;  SNK_KEEP(line); SNK_POLL(33);
-        py::print(line);  SNK_KEEP(line); SNK_CHECK(34);
+        py::print(line);  SNK_CHECK(34);
     }
             SNK_DROP(lines);
     // L35: for line in json.text.split("\n"):
@@ -187,11 +187,10 @@ void short_texts()
             if (py::log::on<"log_inject", 20>()) {
                 Optional<dict<str, Any>> made_47_32_ =
                         py::log::emit("log_inject", 20, whole, "v", "log_inject.py", 47,
-                        "short_texts", whole);  SNK_KEEP(made_47_32_, whole);
+                        "short_texts", whole);  SNK_KEEP(made_47_32_);
                 if (made_47_32_ != none) {
                     ::snk::_snakehead_log::_deliver(*made_47_32_, "log_inject", 20, whole,
-                            "log_inject.py", 47, "short_texts");
-                            SNK_KEEP(made_47_32_); SNK_CHECK(47);
+                            "log_inject.py", 47, "short_texts");  SNK_CHECK(47);
                 }
                         SNK_DROP(made_47_32_);
             }
@@ -203,16 +202,15 @@ void short_texts()
                                 SNK_KEEP(held);
                         for (str c : held) {  SNK_KEEP(c); SNK_GC_POLL(49);
                             str s = py::format(whole.slice(0, at), c,
-                                    whole.slice(at + 1, py::len(whole)));  SNK_KEEP(s, c);
+                                    whole.slice(at + 1, py::len(whole)));  SNK_KEEP(s);
                             if (py::log::on<"log_inject", 20>()) {
                                 Optional<dict<str, Any>> made_51_34_ =
                                         py::log::emit("log_inject", 20, s, "v", "log_inject.py", 51,
                                         "short_texts", list<Any>{py::box(s)});
-                                        SNK_KEEP(made_51_34_, s); SNK_CHECK(51);
+                                        SNK_KEEP(made_51_34_); SNK_CHECK(51);
                                 if (made_51_34_ != none) {
                                     ::snk::_snakehead_log::_deliver(*made_51_34_, "log_inject", 20,
-                                            s, "log_inject.py", 51, "short_texts");
-                                            SNK_KEEP(made_51_34_); SNK_CHECK(51);
+                                            s, "log_inject.py", 51, "short_texts");  SNK_CHECK(51);
                                 }
                                         SNK_DROP(made_51_34_);
                             }
@@ -233,8 +231,7 @@ void short_texts()
             // L54: print(ascii_only(line[line.index("msg"):line.index(",\"file")]))
             Int tmp_2 = line.index("msg");  SNK_KEEP(tmp_2); SNK_CHECK(54);
             Int tmp_3 = line.index(",\"file");  SNK_KEEP(tmp_3); SNK_CHECK(54);
-            str ascii_only_1 = log_inject::ascii_only(line.slice(tmp_2, tmp_3));
-                    SNK_KEEP(tmp_2, tmp_3); SNK_CHECK(54);
+            str ascii_only_1 = log_inject::ascii_only(line.slice(tmp_2, tmp_3));  SNK_CHECK(54);
             py::print(ascii_only_1);  SNK_CHECK(54);
         }
     }
@@ -251,14 +248,12 @@ str ascii_only(str s)
     {
         auto&& held = s.chars();  SNK_KEEP(held); SNK_GC();
         for (str c : held) {  SNK_KEEP(c); SNK_GC_POLL(58);
-            // L58: [c if " " <= c <= "~" else f"<{ord(c):x}>" for c in s])
             str value_1;  SNK_KEEP(value_1);
             if (" " <= c && c <= "~") {
                 value_1 = c;  SNK_KEEP(value_1);
             } else {
                 Int tmp_1 = py::ord(c);  SNK_KEEP(tmp_1); SNK_CHECK(58);
-                value_1 = py::format("<", py::format_int(tmp_1, "x"), ">");
-                        SNK_KEEP(value_1, tmp_1);
+                value_1 = py::format("<", py::format_int(tmp_1, "x"), ">");  SNK_KEEP(value_1);
             }
             comp.append(value_1);  SNK_DROP(value_1);
         }

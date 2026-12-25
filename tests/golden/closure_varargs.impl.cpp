@@ -27,7 +27,7 @@ str f_closure_0::operator()(Int a, tuple_of<Int> rest, Int k, str m)
     // L9: return f"{a} {sum(rest)} {k} {m}"
     Int tmp_1 = py::int_text(a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
     str value_1 = py::format(tmp_1, " ", py::list_sum(rest), " ", k, " ", m);
-            SNK_KEEP(value_1, tmp_1, rest, k, m); SNK_DROP(k, m, rest); SNK_CHECK_GC(9);
+            SNK_KEEP(value_1); SNK_DROP(k, m, rest); SNK_CHECK_GC(9);
     return value_1;
 }
 
@@ -47,21 +47,21 @@ void outer(Int base)
     // L11: print(f(1))
 
     str result_1 = f(Int(1), tuple_of<Int>(), f_k_default, "x");
-            SNK_KEEP(result_1, f_k_default); SNK_CHECK_GC(11);
-    py::print(result_1);  SNK_KEEP(result_1); SNK_DROP(result_1); SNK_CHECK_GC(11);
+            SNK_KEEP(result_1); SNK_CHECK_GC(11);
+    py::print(result_1);  SNK_DROP(result_1); SNK_CHECK_GC(11);
     // L12: print(f(1, 2, 3, k=5))
     str result_2 = f(Int(1), tuple_of<Int>{2, 3}, Int(5), "x");
             SNK_KEEP(result_2); SNK_CHECK_GC(12);
-    py::print(result_2);  SNK_KEEP(result_2); SNK_DROP(result_2); SNK_CHECK_GC(12);
+    py::print(result_2);  SNK_DROP(result_2); SNK_CHECK_GC(12);
     // L13: print(f(1, m="y"))
     str result_3 = f(Int(1), tuple_of<Int>(), f_k_default, "y");
-            SNK_KEEP(result_3, f_k_default); SNK_CHECK_GC(13);
-    py::print(result_3);  SNK_KEEP(result_3); SNK_DROP(result_3); SNK_CHECK_GC(13);
+            SNK_KEEP(result_3); SNK_CHECK_GC(13);
+    py::print(result_3);  SNK_DROP(result_3); SNK_CHECK_GC(13);
     list<Int> xs{4, 5};  SNK_KEEP(xs);
     // L15: print(f(0, *xs))
     str result_4 = f(Int(0), tuple_of<Int>::of(py::spread(xs)), f_k_default, "x");
-            SNK_KEEP(result_4, xs, f_k_default); SNK_DROP(f, xs); SNK_CHECK_GC(15);
-    py::print(result_4);  SNK_KEEP(result_4); SNK_DROP(result_4); SNK_CHECK_GC(15);
+            SNK_KEEP(result_4); SNK_DROP(f, xs); SNK_CHECK_GC(15);
+    py::print(result_4);  SNK_DROP(result_4); SNK_CHECK_GC(15);
 }
 
 // L18: def main() -> None:

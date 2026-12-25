@@ -274,131 +274,131 @@ l 1659 1662
 f 1649 1669 155 returns
 1672 161 def show(e: BaseException) -> None:
 1678 162 print(type(e).__name__, e, repr(e.__context__), repr(e.__cause__))
-f 1673 1688 161 show
-1691 165 def main() -> None:
-1722 166 with tag("a") as a:
-1726 167 print("body", a)
-l 1724 1727
-1730 168 with swallow("x", "y"):
-1735 169 raise KeyError("k")
-l 1733 1736
-1737 170 print("after swallow")
-1738 171 try:
-1742 172 with reraise() as one:
-1746 173 print(one)
-1748 174 raise ValueError("v")
-l 1744 1749
-l 1739 1750
-1751 176 show(e)
-l 1751 1752
-1753 177 try:
-1756 178 with replace():
-1760 179 raise ValueError("v2")
-l 1758 1761
-l 1754 1762
-1763 181 show(e)
-l 1763 1764
-1765 182 try:
-1768 183 with other():
-1772 184 raise ValueError("v3")
-l 1770 1773
-l 1766 1774
-1775 186 show(e)
-l 1775 1776
-1777 187 try:
-1780 188 with reraise():
-1784 189 raise KeyError("not handled there")
-l 1782 1785
-l 1778 1786
-1787 191 show(e)
-l 1787 1788
-1789 192 try:
-1792 193 with maybe(False):
-1795 194 print("not reached")
-l 1794 1796
-l 1790 1797
-1798 196 show(e)
-l 1798 1799
-1802 197 with maybe(True) as m:
-1806 198 print(m)
-l 1804 1807
-1808 199 try:
-1811 200 with twice() as w:
-1815 201 print(w)
-l 1813 1816
-l 1809 1817
-1818 203 show(e)
-l 1818 1819
-1820 204 try:
-1823 205 with stubborn():
-1827 206 raise ValueError("v4")
-l 1825 1828
-l 1821 1829
-1830 208 show(e)
-l 1830 1831
-1832 209 try:
-1835 210 with tag("stop"):
-1839 211 raise StopIteration(10)
-l 1837 1840
-l 1833 1841
-1843 213 print("StopIteration", repr(e))
-l 1842 1845
-1846 214 try:
-1849 215 with late_error():
-1852 216 print("late")
-l 1851 1853
-l 1847 1854
-1855 218 show(e)
-l 1855 1856
-1859 219 with counted(1) as c1, counted(2, 3, label="m") as c2:
-1869 220 print(c1, c2)
-l 1867 1870
-l 1861 1871
-1874 221 with first(["x", "y"]) as f:
-1879 222 print(f)
-l 1877 1880
-1883 223 with first([1.5]) as g:
-1887 224 print(g)
-l 1886 1888
-1891 225 with dotted() as d:
-1895 226 print(d)
-l 1893 1896
-1899 227 with short() as sh:
-1903 228 print(sh, _contextmanager_tag())
-l 1901 1904
-1905 229 nested("n")
-1906 230 acct = Account(100)
-1909 231 with acct.transaction(30) as left:
-1913 232 print("left", left)
-l 1911 1914
-1917 233 with acct.transaction(50):
-1921 234 raise ValueError("cancel")
-l 1919 1922
-1923 235 print(acct.balance)
-1927 236 with tag("outer"):
-1932 237 with tag("inner") as i:
-1936 238 print(i)
-l 1934 1937
-l 1929 1938
-1940 239 for s in inside():
-1944 240 print(s)
-l 1943 1947
-l 1948 1949
-1951 241 print(returns())
-1953 242 for k in range(3):
-1962 243 with tag("loop" + str(k)):
-1966 244 if k == 0:
-1967 245 continue
-1970 246 if k == 2:
-1971 247 break
-1974 248 print("k", k)
-l 1965 1975
-1979 243 with tag("loop" + str(k)):
-1987 249 with tag("last"):
-1991 250 raise ValueError("uncaught")
-l 1989 1992
-f 1692 1993 165 main
-1996 1 """@contextmanager (C7, SPEC.md 4.2): the body's exception thrown into the generator at
-2000 253 main()
-f 1997 2001 1 <module>
-2005 1 """@contextmanager (C7, SPEC.md 4.2): the body's exception thrown into the generator at
+f 1673 1686 161 show
+1689 165 def main() -> None:
+1720 166 with tag("a") as a:
+1724 167 print("body", a)
+l 1722 1725
+1728 168 with swallow("x", "y"):
+1733 169 raise KeyError("k")
+l 1731 1734
+1735 170 print("after swallow")
+1736 171 try:
+1740 172 with reraise() as one:
+1744 173 print(one)
+1746 174 raise ValueError("v")
+l 1742 1747
+l 1737 1748
+1749 176 show(e)
+l 1749 1750
+1751 177 try:
+1754 178 with replace():
+1758 179 raise ValueError("v2")
+l 1756 1759
+l 1752 1760
+1761 181 show(e)
+l 1761 1762
+1763 182 try:
+1766 183 with other():
+1770 184 raise ValueError("v3")
+l 1768 1771
+l 1764 1772
+1773 186 show(e)
+l 1773 1774
+1775 187 try:
+1778 188 with reraise():
+1782 189 raise KeyError("not handled there")
+l 1780 1783
+l 1776 1784
+1785 191 show(e)
+l 1785 1786
+1787 192 try:
+1790 193 with maybe(False):
+1793 194 print("not reached")
+l 1792 1794
+l 1788 1795
+1796 196 show(e)
+l 1796 1797
+1800 197 with maybe(True) as m:
+1804 198 print(m)
+l 1802 1805
+1806 199 try:
+1809 200 with twice() as w:
+1813 201 print(w)
+l 1811 1814
+l 1807 1815
+1816 203 show(e)
+l 1816 1817
+1818 204 try:
+1821 205 with stubborn():
+1825 206 raise ValueError("v4")
+l 1823 1826
+l 1819 1827
+1828 208 show(e)
+l 1828 1829
+1830 209 try:
+1833 210 with tag("stop"):
+1837 211 raise StopIteration(10)
+l 1835 1838
+l 1831 1839
+1841 213 print("StopIteration", repr(e))
+l 1840 1843
+1844 214 try:
+1847 215 with late_error():
+1850 216 print("late")
+l 1849 1851
+l 1845 1852
+1853 218 show(e)
+l 1853 1854
+1857 219 with counted(1) as c1, counted(2, 3, label="m") as c2:
+1867 220 print(c1, c2)
+l 1865 1868
+l 1859 1869
+1872 221 with first(["x", "y"]) as f:
+1877 222 print(f)
+l 1875 1878
+1881 223 with first([1.5]) as g:
+1885 224 print(g)
+l 1884 1886
+1889 225 with dotted() as d:
+1893 226 print(d)
+l 1891 1894
+1897 227 with short() as sh:
+1901 228 print(sh, _contextmanager_tag())
+l 1899 1902
+1903 229 nested("n")
+1904 230 acct = Account(100)
+1907 231 with acct.transaction(30) as left:
+1911 232 print("left", left)
+l 1909 1912
+1915 233 with acct.transaction(50):
+1919 234 raise ValueError("cancel")
+l 1917 1920
+1921 235 print(acct.balance)
+1925 236 with tag("outer"):
+1930 237 with tag("inner") as i:
+1934 238 print(i)
+l 1932 1935
+l 1927 1936
+1938 239 for s in inside():
+1942 240 print(s)
+l 1941 1945
+l 1946 1947
+1949 241 print(returns())
+1951 242 for k in range(3):
+1960 243 with tag("loop" + str(k)):
+1964 244 if k == 0:
+1965 245 continue
+1968 246 if k == 2:
+1969 247 break
+1972 248 print("k", k)
+l 1963 1973
+1977 243 with tag("loop" + str(k)):
+1985 249 with tag("last"):
+1989 250 raise ValueError("uncaught")
+l 1987 1990
+f 1690 1991 165 main
+1994 1 """@contextmanager (C7, SPEC.md 4.2): the body's exception thrown into the generator at
+1998 253 main()
+f 1995 1999 1 <module>
+2003 1 """@contextmanager (C7, SPEC.md 4.2): the body's exception thrown into the generator at

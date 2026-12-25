@@ -123,13 +123,13 @@ void main()
     } SNK_EXCEPT(ValueError, e) {
         // L42: print("caught", e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(42);
-        py::print("caught", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(42);
+        py::print("caught", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(42);
     } SNK_END_TRY
     Range* x = py::init(range_obj_2.make(), 3);  SNK_KEEP(x); SNK_CHECK_GC(44);
     Range* y = py::init(range_obj_3.make(), 3);  SNK_KEEP(y); SNK_CHECK_GC(45);
     // L46: print(x, y, x == y, x == r)
     bool print_arg2 = x->eq_(y);  SNK_KEEP(y);
-    bool print_arg3 = x->eq_(r);  SNK_KEEP(r); SNK_DROP(r);
+    bool print_arg3 = x->eq_(r);  SNK_DROP(r);
     str print_text0_3 = x->str_();  SNK_DROP(x); SNK_CHECK(46);
     str print_text1 = y->str_();  SNK_DROP(y); SNK_CHECK(46);
     py::print(print_text0_3, print_text1, print_arg2, print_arg3);  SNK_CHECK_GC(46);

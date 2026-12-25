@@ -23,61 +23,61 @@ l 59 63
 70 13 print(rd())
 l 69 72
 74 15 print(type(x).__name__, x)
-l 73 78
-79 16 e = 6
-81 17 print(rd(), (lambda: e)())
-f 42 85 2 f
-87 27 def up():
-92 29 e += 1
-96 30 return e
-f 88 97 27 up
-100 24 def g():
-106 25 e = 1
-112 27 def up():
-115 32 print(up())
-117 33 try:
-119 34 raise ValueError("a")
-l 118 120
-121 35 except ValueError as e:
-l 122 123
-l 124 128
-l 121 129
-130 37 try:
-132 38 print(up())
-l 131 134
-136 40 print(type(x).__name__, x)
-l 135 139
-140 41 try:
-142 42 print([e for _ in range(2)])
-l 141 149
-151 44 print(type(x).__name__, x)
-l 150 155
-f 101 156 24 g
-158 51 def rd():
-163 52 return e
-f 159 165 51 rd
-168 48 def h():
-174 49 e = 5
-179 51 def rd():
-182 54 print(rd())
-184 55 try:
-186 56 raise ValueError("x")
-l 185 187
-188 57 except ValueError as e:
-191 58 print(e)
-l 189 193
-196 57 except ValueError as e:
-l 194 198
-l 188 199
-200 59 try:
-202 60 print(rd())
+l 73 77
+78 16 e = 6
+80 17 print(rd(), (lambda: e)())
+f 42 83 2 f
+85 27 def up():
+90 29 e += 1
+94 30 return e
+f 86 95 27 up
+98 24 def g():
+104 25 e = 1
+110 27 def up():
+113 32 print(up())
+115 33 try:
+117 34 raise ValueError("a")
+l 116 118
+119 35 except ValueError as e:
+l 120 121
+l 122 126
+l 119 127
+128 37 try:
+130 38 print(up())
+l 129 132
+134 40 print(type(x).__name__, x)
+l 133 137
+138 41 try:
+140 42 print([e for _ in range(2)])
+l 139 146
+148 44 print(type(x).__name__, x)
+l 147 151
+f 99 152 24 g
+154 51 def rd():
+159 52 return e
+f 155 161 51 rd
+164 48 def h():
+170 49 e = 5
+175 51 def rd():
+178 54 print(rd())
+180 55 try:
+182 56 raise ValueError("x")
+l 181 183
+184 57 except ValueError as e:
+187 58 print(e)
+l 185 189
+192 57 except ValueError as e:
+l 190 194
+l 184 195
+196 59 try:
+198 60 print(rd())
+l 197 200
+202 62 print("NameError", x)
 l 201 204
-206 62 print("NameError", x)
-l 205 208
-f 169 209 48 h
-212 20 f(1)
-217 21 f(0)
-219 47 g()
-221 65 h()
-f 213 222 1 <module>
-226 20 f(1)
+f 165 205 48 h
+208 20 f(1)
+213 21 f(0)
+215 47 g()
+217 65 h()
+f 209 218 1 <module>
+222 20 f(1)

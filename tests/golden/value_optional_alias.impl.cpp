@@ -69,7 +69,7 @@ SNK_SMALL str describe(Optional<Reg> r)
     if (r == none) {
         value_1 = "none";  SNK_KEEP(value_1);
     } else {
-        str value_2 = py::format("r", (*r).num);  SNK_KEEP(value_2, r); SNK_CHECK_GC(23);
+        str value_2 = py::format("r", (*r).num);  SNK_KEEP(value_2); SNK_CHECK_GC(23);
         value_1 = value_2;  SNK_KEEP(value_1);
     }
     return value_1;
@@ -85,7 +85,7 @@ void run()
             SNK_KEEP(m); SNK_GC();
     Mem* n = py::init_rooted(py::make<Mem>(), Optional<Reg>{py::some, Reg{3}}, 8);
             SNK_KEEP(n); SNK_GC();
-    py::print(m, n, m->base == none, n->base != none);  SNK_KEEP(m, n); SNK_CHECK_GC(29);
+    py::print(m, n, m->base == none, n->base != none);  SNK_CHECK_GC(29);
     // L30: print(describe(), describe(Reg(5)), describe(n.base), m == Mem(None, 4))
     str describe_1 = value_optional_alias::describe(Optional<Reg>{py::nothing});
             SNK_KEEP(describe_1); SNK_CHECK(30);
@@ -95,7 +95,6 @@ void run()
             SNK_KEEP(describe_3); SNK_DROP(n); SNK_CHECK(30);
     py::print(describe_1, describe_2, describe_3,
             m->eq_(py::init_rooted(py::make<Mem>(), Optional<Reg>{py::nothing}, 4)));
-            SNK_KEEP(describe_1, describe_2, describe_3);
             SNK_DROP(describe_1, describe_2, describe_3, m); SNK_CHECK_GC(30);
 }
 

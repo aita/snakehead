@@ -11,12 +11,12 @@ file keys.impl.cpp keys.py
 37 16 d[1e300 * 10] = "inf"
 38 17 d[2.5] = "x"
 40 18 print(d, len(d), 0.5 in d, -0.0 in d, d.get(3.0, "none"), d[0.0])
-56 19 del d[0.5]
-58 20 print(d, d.pop(2.5), d)
-60 21 grid: dict[tuple[int, int], str] = {(0, 0): "origin", (1, 2): "a"}
-63 22 grid[(2, 1)] = "b"
-64 23 grid[1, 2] = "c"
-66 24 print(grid, (1, 2) in grid, (2, 2) in grid, grid[(2, 1)])
+55 19 del d[0.5]
+57 20 print(d, d.pop(2.5), d)
+59 21 grid: dict[tuple[int, int], str] = {(0, 0): "origin", (1, 2): "a"}
+62 22 grid[(2, 1)] = "b"
+63 23 grid[1, 2] = "c"
+65 24 print(grid, (1, 2) in grid, (2, 2) in grid, grid[(2, 1)])
 71 25 for key, name in grid.items():
 75 26 print(key, name)
 78 27 seen: set[tuple[int, str]] = set()
@@ -31,8 +31,8 @@ file keys.impl.cpp keys.py
 93 36 sides: dict[tuple[Side, float], int] = {(Side.LEFT, 0.5): 1}
 96 37 sides[(Side.RIGHT, 0.5)] = 2
 99 38 print(len(sides), sides[(Side.LEFT, 0.5)], sorted({(a, b, a + b) for a in range(2) for b in range(2)}))
-116 39 tri = {(1, 2.5, "x"): True}
-120 40 print(tri, tri.get((1, 2.5, "x"), False), tri.get((1, 2.5, "y"), False))
-123 41 sq = {x / 2: x * x for x in range(5)}
-129 42 print(sq, sq.setdefault(9.5, 0), sq)
-f 30 131 11 main
+115 39 tri = {(1, 2.5, "x"): True}
+119 40 print(tri, tri.get((1, 2.5, "x"), False), tri.get((1, 2.5, "y"), False))
+122 41 sq = {x / 2: x * x for x in range(5)}
+128 42 print(sq, sq.setdefault(9.5, 0), sq)
+f 30 130 11 main

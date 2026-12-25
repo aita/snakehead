@@ -128,15 +128,14 @@ void snk_h_top()
                 Int snk_u = py::len(tmp_1);  SNK_KEEP(snk_u);
                 ValueError* a_2 = exception_text_deep::a;
                 str tmp_2 = py::exception_str(a_2);  SNK_KEEP(tmp_2); SNK_CHECK(25);
-                py::print(k_3, snk_u, py::len(tmp_2));
-                        SNK_KEEP(k_3, snk_u); SNK_DROP(tmp_2); SNK_CHECK(25);
+                py::print(k_3, snk_u, py::len(tmp_2));  SNK_DROP(tmp_2); SNK_CHECK(25);
                 // L26: print(len(repr(b)), len(str(b)))
                 ValueError* b_1 = exception_text_deep::b;
                 str tmp_3 = py::exception_repr(b_1);  SNK_CHECK(26);
                 Int snk_u_1 = py::len(tmp_3);  SNK_KEEP(snk_u_1);
                 ValueError* b_2 = exception_text_deep::b;
                 str tmp_4 = py::exception_str(b_2);  SNK_KEEP(tmp_4); SNK_CHECK(26);
-                py::print(snk_u_1, py::len(tmp_4));  SNK_KEEP(snk_u_1); SNK_DROP(tmp_4);
+                py::print(snk_u_1, py::len(tmp_4));  SNK_DROP(tmp_4);
             } SNK_EXCEPT(RecursionError, r) {
                 // L28: print(k, "rec")
                 Int k_4 = exception_text_deep::k;

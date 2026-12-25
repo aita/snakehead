@@ -38,7 +38,7 @@ void Seq::init_()
         }
                 SNK_KEEP(x);
     } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
+        py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_1); SNK_CHECK(12);
     // L14: self.n = len(self)
     Int _len_1 = snk_u_ZuZulen_Zu();
@@ -97,7 +97,7 @@ SNK_SMALL void main()
     Int snk_u_1 = other_1->total;  SNK_KEEP(snk_u_1); SNK_DROP(other_1);
     Longer* longer_1 = py::init_rooted(longer_obj.make());  SNK_KEEP(longer_1); SNK_CHECK_GC(34);
     Int snk_u_2 = longer_1->total;  SNK_DROP(longer_1);
-    py::print(snk_u, snk_u_1, snk_u_2);  SNK_KEEP(snk_u, snk_u_1); SNK_CHECK_GC(34);
+    py::print(snk_u, snk_u_1, snk_u_2);  SNK_CHECK_GC(34);
     // L35: print(Seq().n, Other().n, Longer().n)
     Seq* seq_2 = py::init_rooted(seq_obj_1.make());  SNK_KEEP(seq_2); SNK_CHECK_GC(35);
     Int snk_u_3 = seq_2->n;  SNK_KEEP(snk_u_3); SNK_DROP(seq_2);
@@ -105,7 +105,7 @@ SNK_SMALL void main()
     Int snk_u_4 = other_2->n;  SNK_KEEP(snk_u_4); SNK_DROP(other_2);
     Longer* longer_2 = py::init_rooted(longer_obj_1.make());  SNK_KEEP(longer_2); SNK_CHECK_GC(35);
     Int snk_u_5 = longer_2->n;  SNK_DROP(longer_2);
-    py::print(snk_u_3, snk_u_4, snk_u_5);  SNK_KEEP(snk_u_3, snk_u_4); SNK_CHECK_GC(35);
+    py::print(snk_u_3, snk_u_4, snk_u_5);  SNK_CHECK_GC(35);
 }
 
 // init_dispatch_special.py's top, which the initialisation runs.

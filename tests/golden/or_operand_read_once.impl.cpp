@@ -65,14 +65,12 @@ void main()
     T* other = py::init(t_obj.make(), "other", true);  SNK_KEEP(other); SNK_GC();
     // L29: print((holder.t or other).name)
     T* part_operand = or_operand_read_once::holder->t;  SNK_KEEP(part_operand);
-    // L29: holder.t or other).name)
     bool _bool_1 = part_operand->snk_u_ZuZubool_Zu();  SNK_CHECK(29);
     T* part_chosen = _bool_1 ? part_operand : other;  SNK_KEEP(part_chosen); SNK_DROP(part_operand);
     py::print(part_chosen->name);  SNK_DROP(part_chosen); SNK_CHECK_GC(29);
     or_operand_read_once::holder->t = py::init(py::make<T>(), "field", false);
     // L31: print((holder.t and other).name)
     T* part_operand_2 = or_operand_read_once::holder->t;  SNK_KEEP(part_operand_2);
-    // L31: holder.t and other).name)
     bool _bool_2 = part_operand_2->snk_u_ZuZubool_Zu();  SNK_CHECK(31);
     T* part_chosen_2 = _bool_2 ? other : part_operand_2;
             SNK_KEEP(part_chosen_2); SNK_DROP(part_operand_2);
@@ -80,7 +78,6 @@ void main()
     or_operand_read_once::current = py::stored_global<T*>(py::init(py::make<T>(), "global", true));
     // L33: print((current or other).name)
     T* part_operand_3 = or_operand_read_once::current;  SNK_KEEP(part_operand_3);
-    // L33: current or other).name)
     bool _bool_3 = part_operand_3->snk_u_ZuZubool_Zu();  SNK_CHECK(33);
     T* part_chosen_3 = _bool_3 ? part_operand_3 : other;
             SNK_KEEP(part_chosen_3); SNK_DROP(part_operand_3);
@@ -88,7 +85,6 @@ void main()
     or_operand_read_once::current = py::stored_global<T*>(py::init(py::make<T>(), "global", false));
     // L35: print((current and other).name)
     T* part_operand_4 = or_operand_read_once::current;  SNK_KEEP(part_operand_4);
-    // L35: current and other).name)
     bool _bool_4 = part_operand_4->snk_u_ZuZubool_Zu();  SNK_CHECK(35);
     T* part_chosen_4 = _bool_4 ? other : part_operand_4;
             SNK_KEEP(part_chosen_4); SNK_DROP(part_operand_4);
@@ -100,20 +96,18 @@ void main()
     // L43: print((local and other).name, change(), (local or other).name)
     T* part_operand_5 = local->value;  SNK_KEEP(part_operand_5);
 
-
-    // L43: local and other).name, change(), (local or other).name)
     bool _bool_5 = part_operand_5->snk_u_ZuZubool_Zu();  SNK_CHECK(43);
     T* part_chosen_5 = _bool_5 ? other : part_operand_5;  SNK_DROP(part_operand_5);
+
     str snk_u = part_chosen_5->name;  SNK_KEEP(snk_u);
     bool result_1 = change();  SNK_DROP(change); SNK_CHECK_GC(43);
 
     T* part_operand_6 = local->value;  SNK_KEEP(part_operand_6); SNK_DROP(local);
 
-    // L43: local or other).name)
     bool _bool_6 = part_operand_6->snk_u_ZuZubool_Zu();  SNK_CHECK(43);
     T* part_chosen_6 = _bool_6 ? part_operand_6 : other;  SNK_DROP(other, part_operand_6);
     str snk_u_1 = part_chosen_6->name;
-    py::print(snk_u, result_1, snk_u_1);  SNK_KEEP(snk_u); SNK_DROP(snk_u); SNK_CHECK_GC(43);
+    py::print(snk_u, result_1, snk_u_1);  SNK_DROP(snk_u); SNK_CHECK_GC(43);
 }
 
 // or_operand_read_once.py's top, which the initialisation runs.
@@ -130,17 +124,15 @@ void snk_h_top()
     or_operand_read_once::top = py::stored_global<T*>(py::init(py::make<T>(), "top", true));
     // L48: print((current or top).name, (top or current).name)
     T* part_operand = or_operand_read_once::current;  SNK_KEEP(part_operand);
-    // L48: current or top).name, (top or current).name)
     bool _bool_1 = part_operand->snk_u_ZuZubool_Zu();  SNK_CHECK(48);
     T* part_chosen = _bool_1 ? part_operand : or_operand_read_once::top;  SNK_DROP(part_operand);
     str snk_u = part_chosen->name;  SNK_KEEP(snk_u);
     T* part_operand_2 = or_operand_read_once::top;  SNK_KEEP(part_operand_2);
-    // L48: top or current).name)
     bool _bool_2 = part_operand_2->snk_u_ZuZubool_Zu();  SNK_CHECK(48);
     T* part_chosen_2 = _bool_2 ? part_operand_2 : or_operand_read_once::current;
             SNK_DROP(part_operand_2);
     str snk_u_1 = part_chosen_2->name;
-    py::print(snk_u, snk_u_1);  SNK_KEEP(snk_u); SNK_DROP(snk_u); SNK_CHECK_GC(48);
+    py::print(snk_u, snk_u_1);  SNK_DROP(snk_u); SNK_CHECK_GC(48);
 }
 
 // The module's initialisation (or_operand_read_once.py's top): it runs once, at the first import of

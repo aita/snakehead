@@ -128,8 +128,7 @@ void SubPattern::dump(Int level)
                     str tmp_1 = py::to_str(item->hi);  SNK_CHECK(283);
                     value_5 = tmp_1;  SNK_KEEP(value_5);
                 }
-                py::print("", snk_u, value_5);
-                        SNK_KEEP(snk_u, value_5); SNK_DROP(value_5); SNK_CHECK(283);
+                py::print("", snk_u, value_5);  SNK_DROP(value_5); SNK_CHECK(283);
             } else if (op == ::snk::re::_constants::SUBPATTERN) {
                 // L285: print("", "None" if item.arg == 0 else str(item.arg), item.lo, item.hi)
                 str value_6;  SNK_KEEP(value_6);
@@ -139,8 +138,7 @@ void SubPattern::dump(Int level)
                     str tmp_2 = py::to_str(item->arg);  SNK_CHECK(285);
                     value_6 = tmp_2;  SNK_KEEP(value_6);
                 }
-                py::print("", value_6, item->lo, item->hi);
-                        SNK_KEEP(value_6); SNK_DROP(value_6); SNK_CHECK(285);
+                py::print("", value_6, item->lo, item->hi);  SNK_DROP(value_6); SNK_CHECK(285);
             } else {
                 py::print("", item->arg);  SNK_CHECK(287);
             }
@@ -226,17 +224,17 @@ std::pair<Int, Int> SubPattern::getwidth()
         } else if (op == ::snk::re::_constants::ANY || op == ::snk::re::_constants::RANGE ||
                 op == ::snk::re::_constants::IN_ || op == ::snk::re::_constants::LITERAL ||
                 op == ::snk::re::_constants::NOT_LITERAL || op == ::snk::re::_constants::CATEGORY) {
-            lo = lo + 1;  SNK_KEEP(lo); SNK_GC_BIG(lo); SNK_KEEP(lo);
-            hi = hi + 1;  SNK_KEEP(hi); SNK_GC_BIG(hi); SNK_KEEP(hi);
+            lo = lo + 1;  SNK_KEEP(lo); SNK_GC_BIG(lo);
+            hi = hi + 1;  SNK_KEEP(hi); SNK_GC_BIG(hi);
         } else if (op == ::snk::re::_constants::GROUPREF) {
             // L327: lo = lo + self.state.groupwidths_lo[item.arg]
             Int item_1{};
             SNK_REQUIRE(this->state_->groupwidths_lo.item(item->arg, item_1), 327);
-            lo = lo + item_1;  SNK_KEEP(lo); SNK_GC_BIG(lo); SNK_KEEP(lo);
+            lo = lo + item_1;  SNK_KEEP(lo); SNK_GC_BIG(lo);
             // L328: hi = hi + self.state.groupwidths_hi[item.arg]
             Int item_2{};
             SNK_REQUIRE(this->state_->groupwidths_hi.item(item->arg, item_2), 328);
-            hi = hi + item_2;  SNK_KEEP(hi); SNK_GC_BIG(hi); SNK_KEEP(hi);
+            hi = hi + item_2;  SNK_KEEP(hi); SNK_GC_BIG(hi);
         } else if (op == ::snk::re::_constants::GROUPREF_EXISTS) {  SNK_GC();
             // L330: l, h = item.get_sub().getwidth()
             SubPattern* get_sub_3 = item->get_sub();  SNK_KEEP(get_sub_3); SNK_CHECK(330);
@@ -322,10 +320,10 @@ void Tokenizer::_advance()
                      return std::variant<bytes, str, std::monostate>{
                     std::in_place_type<std::decay_t<decltype(x)>>, x}; }, pattern),
                     Optional<Int>{py::some, py::len(this->string).value() - 1});
-                    SNK_KEEP(pattern); SNK_DROP(pattern, value_1); SNK_CHECK(383);
+                    SNK_DROP(pattern, value_1); SNK_CHECK(383);
             SNK_RAISE(patternerror_1, 383);
         }
-        char_ = py::own::append(char_, char_room, this->string[index]);  SNK_KEEP(char_, char_);
+        char_ = py::own::append(char_, char_room, this->string[index]);  SNK_KEEP(char_);
     }
     this->index = py::small(index.value() + 1);
     this->next = py::stored<Optional<str>>(this,
@@ -397,8 +395,7 @@ str Tokenizer::getwhile(Int n, str charset)
             SNK_ROOTS_IN(py::ctx(), this, charset, result, _from_1, _to_1,
                     (py::RangeLoop<true>) _range_1, (Int) _big_1);
     if (_cut_1) {
-        py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_KEEP(_range_1, _from_1, _to_1);
+        py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);  SNK_KEEP(_range_1);
         Int _big_1;  SNK_KEEP(_big_1);
         for (; _range_1.next(_big_1); ) {  SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1);
             if (!next_in(charset)) {
@@ -406,7 +403,7 @@ str Tokenizer::getwhile(Int n, str charset)
             }
             // L416: result += self.take()
             str take_1 = take();  SNK_CHECK(416);
-            result = py::own::append(result, result_room, take_1);  SNK_KEEP(result, result);
+            result = py::own::append(result, result_room, take_1);  SNK_KEEP(result);
         }
     } else {
         for (std::int64_t _ = _a_1; _ < _b_1; _++) {
@@ -415,7 +412,7 @@ str Tokenizer::getwhile(Int n, str charset)
             }
             // L416: result += self.take()
             str take_2 = take();  SNK_CHECK(416);
-            result = py::own::append(result, result_room, take_2);  SNK_KEEP(result, result);
+            result = py::own::append(result, result_room, take_2);  SNK_KEEP(result);
         }
     }
     return py::own::share(result, result_room);
@@ -442,10 +439,10 @@ str Tokenizer::getuntil(str terminator, str name)
             // L427: raise self.error(f"missing {terminator}, unterminated name", len(result))
             ::snk::re::_constants::PatternError* error_2 =
                     error(py::format("missing ", terminator, ", unterminated name"),
-                    py::len(result));  SNK_KEEP(terminator); SNK_CHECK(427);
+                    py::len(result));  SNK_CHECK(427);
             SNK_RAISE(error_2, 427);
         }
-        if (*c == terminator) {  SNK_KEEP(c);
+        if (*c == terminator) {
             if (py::len(result) == 0) {
                 // L430: raise self.error("missing " + name, 1)
                 ::snk::re::_constants::PatternError* error_3 = error("missing " + name, 1);
@@ -453,10 +450,8 @@ str Tokenizer::getuntil(str terminator, str name)
                 SNK_RAISE(error_3, 430);
             }
             break;
-        } else {  SNK_KEEP(c);
         }
-        result = py::own::append(result, result_room, *c);
-                SNK_KEEP(result, c, result); SNK_DROP(c);
+        result = py::own::append(result, result_room, *c);  SNK_KEEP(result); SNK_DROP(c);
     }
     return py::own::share(result, result_room);
 }
@@ -511,7 +506,7 @@ void Tokenizer::checkgroupname(str name, Int offset)
     if (!(this->istext || name.isascii_())) {
         // L450: raise self.error("bad character in group name " + _ascii(repr(name)), len(name) +
         //         offset)
-        str _ascii_1 = _parser::_ascii(py::repr(name));  SNK_KEEP(_ascii_1, name); SNK_CHECK(450);
+        str _ascii_1 = _parser::_ascii(py::repr(name));  SNK_KEEP(_ascii_1); SNK_CHECK(450);
         ::snk::re::_constants::PatternError* error_1 =
                 error("bad character in group name " + _ascii_1, py::len(name) + offset);
                 SNK_DROP(_ascii_1); SNK_CHECK(450);
@@ -521,7 +516,7 @@ void Tokenizer::checkgroupname(str name, Int offset)
         // L452: raise self.error(f"bad character in group name {name!r}", len(name) + offset)
         ::snk::re::_constants::PatternError* error_2 =
                 error(py::format("bad character in group name ", py::repr(name)),
-                py::len(name) + offset);  SNK_KEEP(name); SNK_CHECK(452);
+                py::len(name) + offset);  SNK_CHECK(452);
         SNK_RAISE(error_2, 452);
     }
 }
@@ -695,19 +690,19 @@ Int State::opengroup(Optional<str> name)
         SNK_RAISE(patternerror_1, 211);
     }
     if (name != none) {
-        Int ogid = this->groupdict.get(*name, 0);  SNK_KEEP(ogid, name);
+        Int ogid = this->groupdict.get(*name, 0);  SNK_KEEP(ogid);
         if (ogid != 0) {
             // L215: raise PatternError(f"redefinition of group name {name!r} as group {gid}; "
             //                          f"was group {ogid}")
             str value_1 = py::format("redefinition of group name ", py::repr(*name), " as group ",
-                    gid, "; was group ", ogid);  SNK_KEEP(value_1, name, gid, ogid); SNK_CHECK(215);
+                    gid, "; was group ", ogid);  SNK_KEEP(value_1); SNK_CHECK(215);
             ::snk::re::_constants::PatternError* patternerror_2 =
                     py::init_rooted(py::make<::snk::re::_constants::PatternError>(), value_1,
                     std::variant<bytes, str, std::monostate>{std::in_place_index<2>},
                     Optional<Int>{py::nothing});  SNK_DROP(value_1); SNK_CHECK(215);
             SNK_RAISE(patternerror_2, 215);
         }
-        this->groupdict.set(*name, gid);  SNK_KEEP(name);
+        this->groupdict.set(*name, gid);
     }
     return gid;
 }
@@ -1018,7 +1013,7 @@ std::pair<str, Int> _hex_escape(Tokenizer* source, str escape, Int digits)
     std::uint64_t escape_room = 0;  SNK_ROOTS_IN(py::ctx(), source, escape, digits);
     // L461: escape += source.getwhile(digits, HEXDIGITS)
     str getwhile_1 = source->getwhile(digits, "0123456789abcdefABCDEF");  SNK_CHECK(461);
-    escape = py::own::append(escape, escape_room, getwhile_1);  SNK_KEEP(escape, escape);
+    escape = py::own::append(escape, escape_room, getwhile_1);  SNK_KEEP(escape);
     if (py::len(escape) != digits + 2) {
         // L463: raise source.error("incomplete escape " + escape, len(escape))
         ::snk::re::_constants::PatternError* error_1 =
@@ -1040,7 +1035,7 @@ SNK_SMALL ::snk::re::_constants::PatternError* _octal_error(Tokenizer* source, s
     //         len(escape))
     ::snk::re::_constants::PatternError* error_1 =
             source->error(py::format("octal escape value ", escape, " outside of range 0-0o377"),
-            py::len(escape));  SNK_KEEP(escape); SNK_CHECK(468);
+            py::len(escape));  SNK_CHECK(468);
     return error_1;
 }
 
@@ -1128,7 +1123,7 @@ Item* _class_escape(Tokenizer* source, str escape)
     if (py::text_has("01234567", c)) {
         // L509: escape += source.getwhile(2, OCTDIGITS)
         str getwhile_1 = source->getwhile(2, "01234567");  SNK_CHECK(509);
-        escape = py::own::append(escape, escape_room, getwhile_1);  SNK_KEEP(escape, escape);
+        escape = py::own::append(escape, escape_room, getwhile_1);  SNK_KEEP(escape);
         Int value = py::parse_int_base(escape.slice(1, py::len(escape)), 8);
                 SNK_KEEP(value); SNK_CHECK(510);
         if (value > 255) {
@@ -1188,7 +1183,7 @@ Item* _escape(Tokenizer* source, str escape, State* state_)
     if (c == "0") {
         // L533: escape += source.getwhile(2, OCTDIGITS)
         str getwhile_1 = source->getwhile(2, "01234567");  SNK_CHECK(533);
-        escape = py::own::append(escape, escape_room, getwhile_1);  SNK_KEEP(escape, escape);
+        escape = py::own::append(escape, escape_room, getwhile_1);  SNK_KEEP(escape);
         // L534: return Item(LITERAL, int(escape[1:], 8))
         Int tmp_1 = py::parse_int_base(escape.slice(1, py::len(escape)), 8);  SNK_CHECK(534);
         return py::init(py::make<Item>(), ::snk::re::_constants::LITERAL, tmp_1, 0, 0,
@@ -1199,7 +1194,7 @@ Item* _escape(Tokenizer* source, str escape, State* state_)
         if (source->next_in("0123456789")) {
             // L538: escape += source.take()
             str take_1 = source->take();  SNK_CHECK(538);
-            escape = py::own::append(escape, escape_room, take_1);  SNK_KEEP(escape, escape);
+            escape = py::own::append(escape, escape_room, take_1);  SNK_KEEP(escape);
             // L539: if escape[1] in OCTDIGITS and escape[2] in OCTDIGITS and
             //         source.next_in(OCTDIGITS):
             //           # got three octal digits; this is an octal escape
@@ -1214,8 +1209,7 @@ Item* _escape(Tokenizer* source, str escape, State* state_)
                 if (py::text_has("01234567", code_1) && source->next_in("01234567")) {
                     // L541: escape += source.take()
                     str take_2 = source->take();  SNK_CHECK(541);
-                    escape = py::own::append(escape, escape_room, take_2);
-                            SNK_KEEP(escape, escape);
+                    escape = py::own::append(escape, escape_room, take_2);  SNK_KEEP(escape);
                     Int value = py::parse_int_base(escape.slice(1, py::len(escape)), 8);
                             SNK_KEEP(value); SNK_CHECK(542);
                     if (value > 255) {
@@ -1253,7 +1247,7 @@ Item* _escape(Tokenizer* source, str escape, State* state_)
         }
         // L553: raise source.error(f"invalid group reference {group}", len(escape) - 1)
         str value_1 = py::format("invalid group reference ", group);
-                SNK_KEEP(value_1, group); SNK_CHECK(553);
+                SNK_KEEP(value_1); SNK_CHECK(553);
         ::snk::re::_constants::PatternError* error_2 =
                 source->error(value_1, py::small(py::len(escape).value() - 1));
                 SNK_DROP(value_1); SNK_CHECK(553);
@@ -1284,10 +1278,9 @@ list<Item*> _uniq(list<Item*> items)
         std::tuple<Int, Int, Int, Int> key =
                 std::tuple<Int, Int, Int, Int>{item->op, item->arg, item->lo, item->hi};
                 SNK_KEEP(key);
-        if (!seen.contains(key)) {  SNK_KEEP(key);
-            seen.add(key);  SNK_KEEP(key);
+        if (!seen.contains(key)) {
+            seen.add(key);
             result.append(item);
-        } else {  SNK_KEEP(key);
         }
                 SNK_DROP(key);
     }
@@ -1451,21 +1444,20 @@ Item* _parse_set(Tokenizer* source, Int here)
             SNK_RAISE(error_1, 635);
         }
         Item* code1;
-        if (*this_ == "]" && py::len(members) != 0) {  SNK_KEEP(this_);
+        if (*this_ == "]" && py::len(members) != 0) {
             break;
-        } else {  SNK_KEEP(this_);
+        } else {
             // L638: elif this[0] == "\\":
             //           code1 = _class_escape(source, this)
             //       else:
             //           code1 = Item(LITERAL, ord(this))
             char32_t code_1{};  SNK_KEEP(code_1);
-            SNK_REQUIRE((*this_).code(0, code_1), 638);  SNK_KEEP(this_);
+            SNK_REQUIRE((*this_).code(0, code_1), 638);
             if (code_1 == U'\\') {
-                code1 = _parser::_class_escape(source, *this_);
-                        SNK_KEEP(code1, this_); SNK_CHECK(639);
+                code1 = _parser::_class_escape(source, *this_);  SNK_KEEP(code1); SNK_CHECK(639);
             } else {
                 // L641: code1 = Item(LITERAL, ord(this))
-                Int tmp_1 = py::ord(*this_);  SNK_KEEP(this_); SNK_CHECK(641);
+                Int tmp_1 = py::ord(*this_);  SNK_CHECK(641);
                 code1 = py::init(py::make<Item>(), ::snk::re::_constants::LITERAL, tmp_1, 0, 0,
                         Optional<list<Item*>>{py::nothing}, nullptr, nullptr,
                         Optional<list<SubPattern*>>{py::nothing}, Optional<list<Int>>{py::nothing});
@@ -1506,7 +1498,7 @@ Item* _parse_set(Tokenizer* source, Int here)
                         SNK_CHECK(646);
                 SNK_RAISE(error_2, 646);
             }
-            if (*that == "]") {  SNK_KEEP(that);
+            if (*that == "]") {
                 if (code1->op == ::snk::re::_constants::IN_) {
                     // L649: code1 = code1.get_items()[0]
                     list<Item*> get_items_1 = code1->get_items();  SNK_CHECK(649);
@@ -1520,7 +1512,6 @@ Item* _parse_set(Tokenizer* source, Int here)
                         Optional<list<SubPattern*>>{py::nothing},
                         Optional<list<Int>>{py::nothing}));
                 break;
-            } else {  SNK_KEEP(that);
             }
             Item* code2;
             // L653: if that[0] == "\\":
@@ -1528,13 +1519,12 @@ Item* _parse_set(Tokenizer* source, Int here)
             //       else:
             //           code2 = Item(LITERAL, ord(that))
             char32_t code_2{};  SNK_KEEP(code_2);
-            SNK_REQUIRE((*that).code(0, code_2), 653);  SNK_KEEP(that);
+            SNK_REQUIRE((*that).code(0, code_2), 653);
             if (code_2 == U'\\') {
-                code2 = _parser::_class_escape(source, *that);
-                        SNK_KEEP(code2, that); SNK_CHECK(654);
+                code2 = _parser::_class_escape(source, *that);  SNK_KEEP(code2); SNK_CHECK(654);
             } else {
                 // L656: code2 = Item(LITERAL, ord(that))
-                Int tmp_2 = py::ord(*that);  SNK_KEEP(that); SNK_CHECK(656);
+                Int tmp_2 = py::ord(*that);  SNK_CHECK(656);
                 code2 = py::init(py::make<Item>(), ::snk::re::_constants::LITERAL, tmp_2, 0, 0,
                         Optional<list<Item*>>{py::nothing}, nullptr, nullptr,
                         Optional<list<SubPattern*>>{py::nothing}, Optional<list<Int>>{py::nothing});
@@ -1548,7 +1538,7 @@ Item* _parse_set(Tokenizer* source, Int here)
                 ::snk::re::_constants::PatternError* error_3 =
                         source->error(py::format("bad character range ", *this_, "-", *that),
                         py::small(py::len(*this_).value() + 1 + py::len(*that).value()));
-                        SNK_KEEP(this_, that); SNK_CHECK(658);
+                        SNK_CHECK(658);
                 SNK_RAISE(error_3, 658);
             }
                     SNK_DROP(that);
@@ -1596,8 +1586,8 @@ void _parse_repeat(Tokenizer* source, State* state_, SubPattern* subpattern, str
 {
     SNK_LIB_FRAME(void);
 
-    std::uint64_t lo_digits_room = 0;
     std::uint64_t hi_digits_room = 0;
+    std::uint64_t lo_digits_room = 0;
     Int here = source->tell();
     Int lo = 0;
     Int hi = ::snk::re::_constants::MAXREPEAT;
@@ -1621,8 +1611,7 @@ void _parse_repeat(Tokenizer* source, State* state_, SubPattern* subpattern, str
         while (source->next_in("0123456789")) {
             // L696: lo_digits += source.take()
             str take_1 = source->take();  SNK_CHECK(696);
-            lo_digits = py::own::append(lo_digits, lo_digits_room, take_1);
-                    SNK_KEEP(lo_digits, lo_digits);
+            lo_digits = py::own::append(lo_digits, lo_digits_room, take_1);  SNK_KEEP(lo_digits);
         }
         // L697: if source.match(","):
         //           while source.next_in(DIGITS):
@@ -1635,7 +1624,7 @@ void _parse_repeat(Tokenizer* source, State* state_, SubPattern* subpattern, str
                 // L699: hi_digits += source.take()
                 str take_2 = source->take();  SNK_CHECK(699);
                 hi_digits = py::own::append(hi_digits, hi_digits_room, take_2);
-                        SNK_KEEP(hi_digits, hi_digits);
+                        SNK_KEEP(hi_digits);
             }
         } else {
             hi_digits_room = 0;
@@ -1776,28 +1765,24 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, Int nested, b
         if (this_ == none) {
             break;
         }
-        if (*this_ == "|" || *this_ == ")") {  SNK_KEEP(this_);
+        if (*this_ == "|" || *this_ == ")") {
             break;
-        } else {  SNK_KEEP(this_);
         }
         source->get();  SNK_CHECK(755);
 
         if (verbose) {
-            if (py::text_has(" \t\n\r\013\014", *this_)) {  SNK_KEEP(this_);
+            if (py::text_has(" \t\n\r\013\014", *this_)) {
                 continue;
-            } else {  SNK_KEEP(this_);
             }
-            if (*this_ == "#") {  SNK_KEEP(this_);
+            if (*this_ == "#") {
                 while (true) {  SNK_GC_POLL(762);
                     Optional<str> skipped = source->get();  SNK_KEEP(skipped); SNK_CHECK(763);
-                    if (skipped == none || *skipped == "\n") {  SNK_KEEP(skipped);
+                    if (skipped == none || *skipped == "\n") {
                         break;
-                    } else {  SNK_KEEP(skipped);
                     }
                             SNK_DROP(skipped);
                 }
                 continue;
-            } else {  SNK_KEEP(this_);
             }
         }
 
@@ -1952,574 +1937,445 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, Int nested, b
         //       else:   # "$"
         //           subpattern.data.append(Item(AT, AT_END))
         char32_t code_1{};  SNK_KEEP(code_1);
-        SNK_REQUIRE((*this_).code(0, code_1), 768);  SNK_KEEP(this_);
+        SNK_REQUIRE((*this_).code(0, code_1), 768);
         if (code_1 == U'\\') {
             // L769: subpattern.data.append(_escape(source, this, state))
             list<Item*> snk_u = subpattern->data;  SNK_KEEP(snk_u);
-            Item* _escape_1 = _parser::_escape(source, *this_, state_);
-                    SNK_KEEP(this_); SNK_CHECK(769);
+            Item* _escape_1 = _parser::_escape(source, *this_, state_);  SNK_CHECK(769);
             snk_u.append(_escape_1);  SNK_DROP(snk_u);
-        } else if (!py::text_has(".\\[{()*+?^$|", *this_)) {  SNK_KEEP(this_);
+        } else if (!py::text_has(".\\[{()*+?^$|", *this_)) {
             // L772: subpattern.data.append(Item(LITERAL, ord(this)))
             list<Item*> snk_u_1 = subpattern->data;  SNK_KEEP(snk_u_1);
-            Int tmp_1 = py::ord(*this_);  SNK_KEEP(this_); SNK_CHECK(772);
+            Int tmp_1 = py::ord(*this_);  SNK_CHECK(772);
             snk_u_1.append(py::init(py::make<Item>(), ::snk::re::_constants::LITERAL, tmp_1, 0, 0,
                     Optional<list<Item*>>{py::nothing}, nullptr, nullptr,
                     Optional<list<SubPattern*>>{py::nothing}, Optional<list<Int>>{py::nothing}));
                     SNK_DROP(snk_u_1);
-        } else {  SNK_KEEP(this_);
-
-            if (*this_ == "[") {  SNK_KEEP(this_);
-                // L775: subpattern.data.append(_parse_set(source, source.tell() - 1))
-                list<Item*> snk_u_2 = subpattern->data;  SNK_KEEP(snk_u_2);
-                Item* _parse_set_1 = _parser::_parse_set(source, source->tell() - 1);
-                        SNK_CHECK(775);
-                snk_u_2.append(_parse_set_1);  SNK_DROP(snk_u_2);
-            } else {  SNK_KEEP(this_);
-
-                if (py::text_has("*+?{", *this_)) {  SNK_KEEP(this_);
-                    _parser::_parse_repeat(source, state_, subpattern, *this_);
-                            SNK_KEEP(this_); SNK_CHECK(778);
-                } else {  SNK_KEEP(this_);
-
-                    if (*this_ == ".") {  SNK_KEEP(this_);
+        } else if (*this_ == "[") {
+            // L775: subpattern.data.append(_parse_set(source, source.tell() - 1))
+            list<Item*> snk_u_2 = subpattern->data;  SNK_KEEP(snk_u_2);
+            Item* _parse_set_1 = _parser::_parse_set(source, source->tell() - 1);  SNK_CHECK(775);
+            snk_u_2.append(_parse_set_1);  SNK_DROP(snk_u_2);
+        } else if (py::text_has("*+?{", *this_)) {
+            _parser::_parse_repeat(source, state_, subpattern, *this_);  SNK_CHECK(778);
+        } else if (*this_ == ".") {
+            subpattern->data.append(py::init(py::make<Item>(), ::snk::re::_constants::ANY, 0, 0, 0,
+                    Optional<list<Item*>>{py::nothing}, nullptr, nullptr,
+                    Optional<list<SubPattern*>>{py::nothing}, Optional<list<Int>>{py::nothing}));
+        } else if (*this_ == "(") {
+            Int start = source->tell() - 1;  SNK_KEEP(start);
+            bool capture = true;
+            bool atomic = false;
+            Optional<str> name = Optional<str>{py::nothing};  SNK_KEEP(name);
+            Int add_flags = 0;  SNK_KEEP(add_flags);
+            Int del_flags = 0;  SNK_KEEP(del_flags);
+            SubPattern* p;
+            // L790: if source.match("?"):
+            //           # options
+            //           char = source.get()
+            //           if char is None:
+            //               raise source.error("unexpected end of pattern")
+            //           if char == "P":
+            //               # python extensions
+            //               if source.match("<"):
+            //                   # named group: skip forward to end of name
+            //                   groupname = source.getuntil(">", "group name")
+            //                   source.checkgroupname(groupname, 1)
+            //                   name = groupname
+            //               elif source.match("="):
+            //                   # named backreference
+            //                   refname = source.getuntil(")", "group name")
+            //                   source.checkgroupname(refname, 1)
+            //                   gid = state.groupdict.get(refname, 0)
+            //                   if gid == 0:
+            //                       raise source.error(f"unknown group name {refname!r}",
+            //         len(refname) + 1)
+            //                   if not state.checkgroup(gid):
+            //                       raise source.error("cannot refer to an open group",
+            //         len(refname) + 1)
+            //                   state.checklookbehindgroup(gid, source)
+            //                   subpattern.data.append(Item(GROUPREF, gid))
+            //                   continue
+            //
+            //               else:
+            //                   char = source.get()
+            //                   if char is None:
+            //                       raise source.error("unexpected end of pattern")
+            //                   raise source.error("unknown extension ?P" + char, len(char) + 2)
+            //           elif char == ":":
+            //               # non-capturing group
+            //               capture = False
+            //           elif char == "#":
+            //               # comment
+            //               while True:
+            //                   if source.next is None:
+            //                       raise source.error("missing ), unterminated comment",
+            //                                          source.tell() - start)
+            //                   if source.get() == ")":
+            //                       break
+            //               continue
+            //
+            //           elif char == "=" or char == "!" or char == "<":
+            //               # lookahead assertions
+            //               direction = 1
+            //               lookbehindgroups = -1
+            //               if char == "<":
+            //                   char = source.get()
+            //                   if char is None:
+            //                       raise source.error("unexpected end of pattern")
+            //                   if char != "=" and char != "!":
+            //                       raise source.error("unknown extension ?<" + char, len(char) +
+            //         2)
+            //                   direction = -1   # lookbehind
+            //                   lookbehindgroups = state.lookbehindgroups
+            //                   if lookbehindgroups < 0:
+            //                       state.lookbehindgroups = state.groups()
+            //               p = _parse_sub(source, state, verbose, nested + 1)
+            //               if direction < 0:
+            //                   if lookbehindgroups < 0:
+            //                       state.lookbehindgroups = -1
+            //               if not source.match(")"):
+            //                   raise source.error("missing ), unterminated subpattern",
+            //                                      source.tell() - start)
+            //               if char == "=":
+            //                   subpattern.data.append(Item(ASSERT, direction, sub=p))
+            //               elif p.data:
+            //                   subpattern.data.append(Item(ASSERT_NOT, direction, sub=p))
+            //               else:
+            //                   subpattern.data.append(Item(FAILURE))
+            //               continue
+            //
+            //           elif char == "(":
+            //               # conditional backreference group
+            //               subpattern.data.append(_parse_conditional(source, state, verbose,
+            //         nested, start))
+            //               continue
+            //
+            //           elif char == ">":
+            //               # non-capturing, atomic group
+            //               capture = False
+            //               atomic = True
+            //           elif char in FLAG_LETTERS or char == "-":
+            //               # flags
+            //               flags = _parse_flags(source, state, char)
+            //               if flags is None:   # global flags
+            //                   if not first or subpattern.data:
+            //                       raise source.error("global flags not at the start "
+            //                                          "of the expression",
+            //                                          source.tell() - start)
+            //                   verbose = state.flags & SRE_FLAG_VERBOSE != 0
+            //                   continue
+            //
+            //               add_flags, del_flags = flags
+            //               capture = False
+            //           else:
+            //               raise source.error("unknown extension ?" + char, len(char) + 1)
+            bool match_1 = source->match("?");  SNK_CHECK(790);
+            if (match_1) {
+                Optional<str> char_ = source->get();  SNK_KEEP(char_); SNK_CHECK(792);
+                if (char_ == none) {
+                    // L794: raise source.error("unexpected end of pattern")
+                    ::snk::re::_constants::PatternError* error_1 =
+                            source->error("unexpected end of pattern", 0);  SNK_CHECK(794);
+                    SNK_RAISE(error_1, 794);
+                }
+                if (*char_ == "P") {
+                    // L797: if source.match("<"):
+                    //           # named group: skip forward to end of name
+                    //           groupname = source.getuntil(">", "group name")
+                    //           source.checkgroupname(groupname, 1)
+                    //           name = groupname
+                    //       elif source.match("="):
+                    //           # named backreference
+                    //           refname = source.getuntil(")", "group name")
+                    //           source.checkgroupname(refname, 1)
+                    //           gid = state.groupdict.get(refname, 0)
+                    //           if gid == 0:
+                    //               raise source.error(f"unknown group name {refname!r}",
+                    //         len(refname) + 1)
+                    //           if not state.checkgroup(gid):
+                    //               raise source.error("cannot refer to an open group",
+                    //         len(refname) + 1)
+                    //           state.checklookbehindgroup(gid, source)
+                    //           subpattern.data.append(Item(GROUPREF, gid))
+                    //           continue
+                    //
+                    //       else:
+                    //           char = source.get()
+                    //           if char is None:
+                    //               raise source.error("unexpected end of pattern")
+                    //           raise source.error("unknown extension ?P" + char, len(char) + 2)
+                    bool match_2 = source->match("<");  SNK_CHECK(797);
+                    if (match_2) {
+                        str groupname = source->getuntil(">", "group name");
+                                SNK_KEEP(groupname); SNK_CHECK(799);
+                        source->checkgroupname(groupname, 1);  SNK_CHECK(800);
+                        name = Optional<str>{py::some, groupname};
+                                SNK_KEEP(name); SNK_DROP(groupname);
+                    } else {
+                        // L802: elif source.match("="):
+                        //           # named backreference
+                        //           refname = source.getuntil(")", "group name")
+                        //           source.checkgroupname(refname, 1)
+                        //           gid = state.groupdict.get(refname, 0)
+                        //           if gid == 0:
+                        //               raise source.error(f"unknown group name {refname!r}",
+                        //         len(refname) + 1)
+                        //           if not state.checkgroup(gid):
+                        //               raise source.error("cannot refer to an open group",
+                        //         len(refname) + 1)
+                        //           state.checklookbehindgroup(gid, source)
+                        //           subpattern.data.append(Item(GROUPREF, gid))
+                        //           continue
+                        //
+                        //       else:
+                        //           char = source.get()
+                        //           if char is None:
+                        //               raise source.error("unexpected end of pattern")
+                        //           raise source.error("unknown extension ?P" + char, len(char) +
+                        //         2)
+                        bool match_3 = source->match("=");  SNK_CHECK(802);
+                        if (match_3) {
+                            str refname = source->getuntil(")", "group name");
+                                    SNK_KEEP(refname); SNK_CHECK(804);
+                            source->checkgroupname(refname, 1);  SNK_CHECK(805);
+                            Int gid = state_->groupdict.get(refname, 0);  SNK_KEEP(gid);
+                            if (gid == 0) {
+                                // L808: raise source.error(f"unknown group name {refname!r}",
+                                //         len(refname) + 1)
+                                ::snk::re::_constants::PatternError* error_2 =
+                                        source->error(py::format("unknown group name ",
+                                        py::repr(refname)),
+                                        py::small(py::len(refname).value() + 1));  SNK_CHECK(808);
+                                SNK_RAISE(error_2, 808);
+                            }
+                            // L809: if not state.checkgroup(gid):
+                            //           raise source.error("cannot refer to an open group",
+                            //         len(refname) + 1)
+                            bool checkgroup_1 = state_->checkgroup(gid);  SNK_CHECK(809);
+                            if (!checkgroup_1) {
+                                // L810: raise source.error("cannot refer to an open group",
+                                //         len(refname) + 1)
+                                ::snk::re::_constants::PatternError* error_3 =
+                                        source->error("cannot refer to an open group",
+                                        py::small(py::len(refname).value() + 1));  SNK_CHECK(810);
+                                SNK_RAISE(error_3, 810);
+                            }
+                                    SNK_DROP(refname);
+                            state_->checklookbehindgroup(gid, source);  SNK_CHECK(811);
+                            subpattern->data.append(
+                                    py::init(py::make<Item>(), ::snk::re::_constants::GROUPREF, gid,
+                                    0, 0, Optional<list<Item*>>{py::nothing}, nullptr, nullptr,
+                                    Optional<list<SubPattern*>>{py::nothing},
+                                    Optional<list<Int>>{py::nothing}));
+                            continue;
+                        } else {
+                            char_ = source->get();  SNK_KEEP(char_); SNK_CHECK(816);
+                            if (char_ == none) {
+                                // L818: raise source.error("unexpected end of pattern")
+                                ::snk::re::_constants::PatternError* error_4 =
+                                        source->error("unexpected end of pattern", 0);
+                                        SNK_CHECK(818);
+                                SNK_RAISE(error_4, 818);
+                            }
+                            // L819: raise source.error("unknown extension ?P" + char, len(char) +
+                            //         2)
+                            ::snk::re::_constants::PatternError* error_5 =
+                                    source->error("unknown extension ?P" + *char_,
+                                    py::small(py::len(*char_).value() + 2));  SNK_CHECK(819);
+                            SNK_RAISE(error_5, 819);
+                        }
+                    }
+                } else if (*char_ == ":") {
+                    capture = false;
+                } else if (*char_ == "#") {
+                    while (true) {  SNK_GC_POLL(825);
+                        if (source->next == none) {
+                            // L827: raise source.error("missing ), unterminated comment",
+                            //                          source.tell() - start)
+                            ::snk::re::_constants::PatternError* error_6 =
+                                    source->error("missing ), unterminated comment",
+                                    source->tell() - start);  SNK_CHECK(827);
+                            SNK_RAISE(error_6, 827);
+                        }
+                        // L829: if source.get() == ")":
+                        //           break
+                        Optional<str> get_1 = source->get();  SNK_CHECK(829);
+                        if (get_1 == Optional<str>{py::some, ")"}) {
+                            break;
+                        }
+                    }
+                    continue;
+                } else if (*char_ == "=" || *char_ == "!" || *char_ == "<") {
+                    std::int64_t direction = 1;
+                    Int lookbehindgroups = -1;  SNK_KEEP(lookbehindgroups);
+                    if (*char_ == "<") {
+                        char_ = source->get();  SNK_KEEP(char_); SNK_CHECK(838);
+                        if (char_ == none) {
+                            // L840: raise source.error("unexpected end of pattern")
+                            ::snk::re::_constants::PatternError* error_7 =
+                                    source->error("unexpected end of pattern", 0);  SNK_CHECK(840);
+                            SNK_RAISE(error_7, 840);
+                        }
+                        if (*char_ != "=" && *char_ != "!") {
+                            // L842: raise source.error("unknown extension ?<" + char, len(char) +
+                            //         2)
+                            ::snk::re::_constants::PatternError* error_8 =
+                                    source->error("unknown extension ?<" + *char_,
+                                    py::small(py::len(*char_).value() + 2));  SNK_CHECK(842);
+                            SNK_RAISE(error_8, 842);
+                        }
+                        direction = -1;
+                        lookbehindgroups = state_->lookbehindgroups;  SNK_KEEP(lookbehindgroups);
+                        if (lookbehindgroups < 0) {
+                            state_->lookbehindgroups = py::stored<Int>(state_, state_->groups());
+                        }
+                    }
+                    p = _parser::_parse_sub(source, state_, verbose, nested + 1);
+                            SNK_KEEP(p); SNK_CHECK(847);
+                    if (direction < 0) {
+                        if (lookbehindgroups < 0) {
+                            state_->lookbehindgroups = py::stored<Int>(state_, -1);
+                        }
+                    }
+                    // L851: if not source.match(")"):
+                    //           raise source.error("missing ), unterminated subpattern",
+                    //                              source.tell() - start)
+                    bool match_4 = source->match(")");  SNK_CHECK(851);
+                    if (!match_4) {
+                        // L852: raise source.error("missing ), unterminated subpattern",
+                        //                          source.tell() - start)
+                        ::snk::re::_constants::PatternError* error_9 =
+                                source->error("missing ), unterminated subpattern",
+                                source->tell() - start);  SNK_CHECK(852);
+                        SNK_RAISE(error_9, 852);
+                    }
+                    if (*char_ == "=") {
                         subpattern->data.append(py::init(py::make<Item>(),
-                                ::snk::re::_constants::ANY, 0, 0, 0,
+                                ::snk::re::_constants::ASSERT, py::small(direction), 0, 0,
+                                Optional<list<Item*>>{py::nothing}, p, nullptr,
+                                Optional<list<SubPattern*>>{py::nothing},
+                                Optional<list<Int>>{py::nothing}));
+                    } else if (py::len(p->data) != 0) {
+                        subpattern->data.append(py::init(py::make<Item>(),
+                                ::snk::re::_constants::ASSERT_NOT, py::small(direction), 0, 0,
+                                Optional<list<Item*>>{py::nothing}, p, nullptr,
+                                Optional<list<SubPattern*>>{py::nothing},
+                                Optional<list<Int>>{py::nothing}));
+                    } else {
+                        subpattern->data.append(py::init(py::make<Item>(),
+                                ::snk::re::_constants::FAILURE, 0, 0, 0,
                                 Optional<list<Item*>>{py::nothing}, nullptr, nullptr,
                                 Optional<list<SubPattern*>>{py::nothing},
                                 Optional<list<Int>>{py::nothing}));
-                    } else {  SNK_KEEP(this_);
-
-                        if (*this_ == "(") {  SNK_KEEP(this_);
-                            Int start = source->tell() - 1;  SNK_KEEP(start);
-                            bool capture = true;
-                            bool atomic = false;
-                            Optional<str> name = Optional<str>{py::nothing};  SNK_KEEP(name);
-                            Int add_flags = 0;  SNK_KEEP(add_flags);
-                            Int del_flags = 0;  SNK_KEEP(del_flags);
-                            SubPattern* p;
-                            // L790: if source.match("?"):
-                            //           # options
-                            //           char = source.get()
-                            //           if char is None:
-                            //               raise source.error("unexpected end of pattern")
-                            //           if char == "P":
-                            //               # python extensions
-                            //               if source.match("<"):
-                            //                   # named group: skip forward to end of name
-                            //                   groupname = source.getuntil(">", "group name")
-                            //                   source.checkgroupname(groupname, 1)
-                            //                   name = groupname
-                            //               elif source.match("="):
-                            //                   # named backreference
-                            //                   refname = source.getuntil(")", "group name")
-                            //                   source.checkgroupname(refname, 1)
-                            //                   gid = state.groupdict.get(refname, 0)
-                            //                   if gid == 0:
-                            //                       raise source.error(f"unknown group name
-                            //         {refname!r}", len(refname) + 1)
-                            //                   if not state.checkgroup(gid):
-                            //                       raise source.error("cannot refer to an open
-                            //         group", len(refname) + 1)
-                            //                   state.checklookbehindgroup(gid, source)
-                            //                   subpattern.data.append(Item(GROUPREF, gid))
-                            //                   continue
-                            //
-                            //               else:
-                            //                   char = source.get()
-                            //                   if char is None:
-                            //                       raise source.error("unexpected end of pattern")
-                            //                   raise source.error("unknown extension ?P" + char,
-                            //         len(char) + 2)
-                            //           elif char == ":":
-                            //               # non-capturing group
-                            //               capture = False
-                            //           elif char == "#":
-                            //               # comment
-                            //               while True:
-                            //                   if source.next is None:
-                            //                       raise source.error("missing ), unterminated
-                            //         comment",
-                            //                                          source.tell() - start)
-                            //                   if source.get() == ")":
-                            //                       break
-                            //               continue
-                            //
-                            //           elif char == "=" or char == "!" or char == "<":
-                            //               # lookahead assertions
-                            //               direction = 1
-                            //               lookbehindgroups = -1
-                            //               if char == "<":
-                            //                   char = source.get()
-                            //                   if char is None:
-                            //                       raise source.error("unexpected end of pattern")
-                            //                   if char != "=" and char != "!":
-                            //                       raise source.error("unknown extension ?<" +
-                            //         char, len(char) + 2)
-                            //                   direction = -1   # lookbehind
-                            //                   lookbehindgroups = state.lookbehindgroups
-                            //                   if lookbehindgroups < 0:
-                            //                       state.lookbehindgroups = state.groups()
-                            //               p = _parse_sub(source, state, verbose, nested + 1)
-                            //               if direction < 0:
-                            //                   if lookbehindgroups < 0:
-                            //                       state.lookbehindgroups = -1
-                            //               if not source.match(")"):
-                            //                   raise source.error("missing ), unterminated
-                            //         subpattern",
-                            //                                      source.tell() - start)
-                            //               if char == "=":
-                            //                   subpattern.data.append(Item(ASSERT, direction,
-                            //         sub=p))
-                            //               elif p.data:
-                            //                   subpattern.data.append(Item(ASSERT_NOT, direction,
-                            //         sub=p))
-                            //               else:
-                            //                   subpattern.data.append(Item(FAILURE))
-                            //               continue
-                            //
-                            //           elif char == "(":
-                            //               # conditional backreference group
-                            //               subpattern.data.append(_parse_conditional(source,
-                            //         state, verbose, nested, start))
-                            //               continue
-                            //
-                            //           elif char == ">":
-                            //               # non-capturing, atomic group
-                            //               capture = False
-                            //               atomic = True
-                            //           elif char in FLAG_LETTERS or char == "-":
-                            //               # flags
-                            //               flags = _parse_flags(source, state, char)
-                            //               if flags is None:   # global flags
-                            //                   if not first or subpattern.data:
-                            //                       raise source.error("global flags not at the
-                            //         start "
-                            //                                          "of the expression",
-                            //                                          source.tell() - start)
-                            //                   verbose = state.flags & SRE_FLAG_VERBOSE != 0
-                            //                   continue
-                            //
-                            //               add_flags, del_flags = flags
-                            //               capture = False
-                            //           else:
-                            //               raise source.error("unknown extension ?" + char,
-                            //         len(char) + 1)
-                            bool match_1 = source->match("?");  SNK_CHECK(790);
-                            if (match_1) {
-                                Optional<str> char_ = source->get();
-                                        SNK_KEEP(char_); SNK_CHECK(792);
-                                if (char_ == none) {
-                                    // L794: raise source.error("unexpected end of pattern")
-                                    ::snk::re::_constants::PatternError* error_1 =
-                                            source->error("unexpected end of pattern", 0);
-                                            SNK_CHECK(794);
-                                    SNK_RAISE(error_1, 794);
-                                }
-                                if (*char_ == "P") {  SNK_KEEP(char_);
-                                    // L797: if source.match("<"):
-                                    //           # named group: skip forward to end of name
-                                    //           groupname = source.getuntil(">", "group name")
-                                    //           source.checkgroupname(groupname, 1)
-                                    //           name = groupname
-                                    //       elif source.match("="):
-                                    //           # named backreference
-                                    //           refname = source.getuntil(")", "group name")
-                                    //           source.checkgroupname(refname, 1)
-                                    //           gid = state.groupdict.get(refname, 0)
-                                    //           if gid == 0:
-                                    //               raise source.error(f"unknown group name
-                                    //         {refname!r}", len(refname) + 1)
-                                    //           if not state.checkgroup(gid):
-                                    //               raise source.error("cannot refer to an open
-                                    //         group", len(refname) + 1)
-                                    //           state.checklookbehindgroup(gid, source)
-                                    //           subpattern.data.append(Item(GROUPREF, gid))
-                                    //           continue
-                                    //
-                                    //       else:
-                                    //           char = source.get()
-                                    //           if char is None:
-                                    //               raise source.error("unexpected end of pattern")
-                                    //           raise source.error("unknown extension ?P" + char,
-                                    //         len(char) + 2)
-                                    bool match_2 = source->match("<");  SNK_CHECK(797);
-                                    if (match_2) {
-                                        str groupname = source->getuntil(">", "group name");
-                                                SNK_KEEP(groupname); SNK_CHECK(799);
-                                        source->checkgroupname(groupname, 1);  SNK_CHECK(800);
-                                        name = Optional<str>{py::some, groupname};
-                                                SNK_KEEP(name); SNK_DROP(groupname);
-                                    } else {
-                                        // L802: elif source.match("="):
-                                        //           # named backreference
-                                        //           refname = source.getuntil(")", "group name")
-                                        //           source.checkgroupname(refname, 1)
-                                        //           gid = state.groupdict.get(refname, 0)
-                                        //           if gid == 0:
-                                        //               raise source.error(f"unknown group name
-                                        //         {refname!r}", len(refname) + 1)
-                                        //           if not state.checkgroup(gid):
-                                        //               raise source.error("cannot refer to an open
-                                        //         group", len(refname) + 1)
-                                        //           state.checklookbehindgroup(gid, source)
-                                        //           subpattern.data.append(Item(GROUPREF, gid))
-                                        //           continue
-                                        //
-                                        //       else:
-                                        //           char = source.get()
-                                        //           if char is None:
-                                        //               raise source.error("unexpected end of
-                                        //         pattern")
-                                        //           raise source.error("unknown extension ?P" +
-                                        //         char, len(char) + 2)
-                                        bool match_3 = source->match("=");  SNK_CHECK(802);
-                                        if (match_3) {
-                                            str refname = source->getuntil(")", "group name");
-                                                    SNK_KEEP(refname); SNK_CHECK(804);
-                                            source->checkgroupname(refname, 1);  SNK_CHECK(805);
-                                            Int gid = state_->groupdict.get(refname, 0);
-                                                    SNK_KEEP(gid, refname);
-                                            if (gid == 0) {
-                                                // L808: raise source.error(f"unknown group name
-                                                //         {refname!r}", len(refname) + 1)
-                                                ::snk::re::_constants::PatternError* error_2 =
-                                                        source->error(py::format(
-                                                        "unknown group name ", py::repr(refname)),
-                                                        py::small(py::len(refname).value() + 1));
-                                                        SNK_KEEP(refname); SNK_CHECK(808);
-                                                SNK_RAISE(error_2, 808);
-                                            }
-                                            // L809: if not state.checkgroup(gid):
-                                            //           raise source.error("cannot refer to an open
-                                            //         group", len(refname) + 1)
-                                            bool checkgroup_1 = state_->checkgroup(gid);
-                                                    SNK_CHECK(809);
-                                            if (!checkgroup_1) {
-                                                // L810: raise source.error("cannot refer to an open
-                                                //         group", len(refname) + 1)
-                                                ::snk::re::_constants::PatternError* error_3 =
-                                                        source->error(
-                                                        "cannot refer to an open group",
-                                                        py::small(py::len(refname).value() + 1));
-                                                        SNK_CHECK(810);
-                                                SNK_RAISE(error_3, 810);
-                                            }
-                                                    SNK_DROP(refname);
-                                            state_->checklookbehindgroup(gid, source);
-                                                    SNK_CHECK(811);
-                                            subpattern->data.append(
-                                                    py::init(py::make<Item>(),
-                                                    ::snk::re::_constants::GROUPREF, gid, 0, 0,
-                                                    Optional<list<Item*>>{py::nothing}, nullptr,
-                                                    nullptr,
-                                                    Optional<list<SubPattern*>>{py::nothing},
-                                                    Optional<list<Int>>{py::nothing}));
-                                            continue;
-                                        } else {
-                                            char_ = source->get();  SNK_KEEP(char_); SNK_CHECK(816);
-                                            if (char_ == none) {
-                                                // L818: raise source.error("unexpected end of
-                                                //         pattern")
-                                                ::snk::re::_constants::PatternError* error_4 =
-                                                        source->error("unexpected end of pattern",
-                                                        0);  SNK_CHECK(818);
-                                                SNK_RAISE(error_4, 818);
-                                            }
-                                            // L819: raise source.error("unknown extension ?P" +
-                                            //         char, len(char) + 2)
-                                            ::snk::re::_constants::PatternError* error_5 =
-                                                    source->error("unknown extension ?P" + *char_,
-                                                    py::small(py::len(*char_).value() + 2));
-                                                    SNK_KEEP(char_); SNK_CHECK(819);
-                                            SNK_RAISE(error_5, 819);
-                                        }
-                                    }
-                                } else {  SNK_KEEP(char_);
-                                    if (*char_ == ":") {  SNK_KEEP(char_);
-                                        capture = false;
-                                    } else {  SNK_KEEP(char_);
-                                        if (*char_ == "#") {  SNK_KEEP(char_);
-                                            while (true) {  SNK_GC_POLL(825);
-                                                if (source->next == none) {
-                                                    // L827: raise source.error("missing ),
-                                                    //         unterminated comment",
-                                                    //                          source.tell() -
-                                                    //         start)
-                                                    ::snk::re::_constants::PatternError* error_6 =
-                                                            source->error(
-                                                            "missing ), unterminated comment",
-                                                            source->tell() - start);
-                                                            SNK_CHECK(827);
-                                                    SNK_RAISE(error_6, 827);
-                                                }
-                                                // L829: if source.get() == ")":
-                                                //           break
-                                                Optional<str> get_1 = source->get();
-                                                        SNK_CHECK(829);
-                                                if (get_1 == Optional<str>{py::some, ")"}) {
-                                                    break;
-                                                }
-                                            }
-                                            continue;
-                                        } else {  SNK_KEEP(char_);
-
-                                            if (*char_ == "=" || *char_ == "!" || *char_ == "<") {
-                                                        SNK_KEEP(char_);
-                                                std::int64_t direction = 1;
-                                                Int lookbehindgroups = -1;
-                                                        SNK_KEEP(lookbehindgroups);
-                                                if (*char_ == "<") {  SNK_KEEP(char_);
-                                                    char_ = source->get();
-                                                            SNK_KEEP(char_); SNK_CHECK(838);
-                                                    if (char_ == none) {
-                                                        // L840: raise source.error("unexpected end
-                                                        //         of pattern")
-                                                        ::snk::re::_constants::PatternError* error_7 =
-                                                                source->error(
-                                                                "unexpected end of pattern", 0);
-                                                                SNK_CHECK(840);
-                                                        SNK_RAISE(error_7, 840);
-                                                    }
-                                                    if (*char_ != "=" && *char_ != "!") {
-                                                                SNK_KEEP(char_);
-                                                        // L842: raise source.error("unknown
-                                                        //         extension ?<" + char, len(char) +
-                                                        //         2)
-                                                        ::snk::re::_constants::PatternError* error_8 =
-                                                                source->error(
-                                                                "unknown extension ?<" + *char_,
-                                                                py::small(py::len(*char_).value() +
-                                                                2));
-                                                                SNK_KEEP(char_); SNK_CHECK(842);
-                                                        SNK_RAISE(error_8, 842);
-                                                    } else {  SNK_KEEP(char_);
-                                                    }
-                                                    direction = -1;
-                                                    lookbehindgroups = state_->lookbehindgroups;
-                                                            SNK_KEEP(lookbehindgroups);
-                                                    if (lookbehindgroups < 0) {
-                                                        state_->lookbehindgroups =
-                                                                py::stored<Int>(state_,
-                                                                state_->groups());
-                                                    }
-                                                } else {  SNK_KEEP(char_);
-                                                }
-                                                p = _parser::_parse_sub(source, state_, verbose,
-                                                        nested + 1);  SNK_KEEP(p); SNK_CHECK(847);
-                                                if (direction < 0) {
-                                                    if (lookbehindgroups < 0) {
-                                                        state_->lookbehindgroups =
-                                                                py::stored<Int>(state_, -1);
-                                                    }
-                                                }
-                                                // L851: if not source.match(")"):
-                                                //           raise source.error("missing ),
-                                                //         unterminated subpattern",
-                                                //                              source.tell() -
-                                                //         start)
-                                                bool match_4 = source->match(")");  SNK_CHECK(851);
-                                                if (!match_4) {
-                                                    // L852: raise source.error("missing ),
-                                                    //         unterminated subpattern",
-                                                    //                          source.tell() -
-                                                    //         start)
-                                                    ::snk::re::_constants::PatternError* error_9 =
-                                                            source->error(
-                                                            "missing ), unterminated subpattern",
-                                                            source->tell() - start);
-                                                            SNK_CHECK(852);
-                                                    SNK_RAISE(error_9, 852);
-                                                }
-                                                if (*char_ == "=") {  SNK_KEEP(char_);
-                                                    subpattern->data.append(
-                                                            py::init(py::make<Item>(),
-                                                            ::snk::re::_constants::ASSERT,
-                                                            py::small(direction), 0, 0,
-                                                            Optional<list<Item*>>{py::nothing}, p,
-                                                            nullptr,
-                                                            Optional<list<SubPattern*>>{
-                                                            py::nothing},
-                                                            Optional<list<Int>>{py::nothing}));
-                                                } else {  SNK_KEEP(char_);
-                                                    if (py::len(p->data) != 0) {
-                                                        subpattern->data.append(
-                                                                py::init(py::make<Item>(),
-                                                                ::snk::re::_constants::ASSERT_NOT,
-                                                                py::small(direction), 0, 0,
-                                                                Optional<list<Item*>>{py::nothing},
-                                                                p, nullptr,
-                                                                Optional<list<SubPattern*>>{
-                                                                py::nothing},
-                                                                Optional<list<Int>>{py::nothing}));
-                                                    } else {
-                                                        subpattern->data.append(
-                                                                py::init(py::make<Item>(),
-                                                                ::snk::re::_constants::FAILURE, 0,
-                                                                0, 0,
-                                                                Optional<list<Item*>>{py::nothing},
-                                                                nullptr, nullptr,
-                                                                Optional<list<SubPattern*>>{
-                                                                py::nothing},
-                                                                Optional<list<Int>>{py::nothing}));
-                                                    }
-                                                }
-                                                continue;
-                                            } else {  SNK_KEEP(char_);
-
-                                                if (*char_ == "(") {  SNK_KEEP(char_);
-                                                    // L864: subpattern.data.append(_parse_conditional(source, state, verbose, nested, start))
-                                                    list<Item*> snk_u_3 = subpattern->data;
-                                                            SNK_KEEP(snk_u_3);
-                                                    Item* _parse_conditional_1 =
-                                                            _parser::_parse_conditional(source,
-                                                            state_, verbose, nested, start);
-                                                            SNK_CHECK(864);
-                                                    snk_u_3.append(_parse_conditional_1);
-                                                            SNK_DROP(snk_u_3);
-                                                    continue;
-                                                } else {  SNK_KEEP(char_);
-
-                                                    if (*char_ == ">") {  SNK_KEEP(char_);
-                                                        capture = false;
-                                                        atomic = true;
-                                                    } else {  SNK_KEEP(char_);
-                                                        if (py::text_has("iLmsxau", *char_) ||
-                                                                *char_ == "-") {  SNK_KEEP(char_);
-                                                            Optional<std::pair<Int, Int>> flags =
-                                                                    _parser::_parse_flags(source,
-                                                                    state_, *char_);
-                                                                    SNK_KEEP(flags, char_);
-                                                                    SNK_CHECK(873);
-                                                            if (flags == none) {
-                                                                if (!first ||
-                                                                        py::len(subpattern->data) !=
-                                                                        0) {
-                                                                    // L876: raise
-                                                                    //         source.error("global
-                                                                    //         flags not at the
-                                                                    //         start "
-                                                                    //                          "of
-                                                                    //         the expression",
-                                                                    //                          source.tell() - start)
-                                                                    ::snk::re::_constants::PatternError* error_10 =
-                                                                            source->error(
-                                                                            "global flags not at the start of the expression",
-                                                                            source->tell() - start);
-                                                                            SNK_CHECK(876);
-                                                                    SNK_RAISE(error_10, 876);
-                                                                }
-                                                                verbose = static_cast<std::int64_t>(
-                                                                        state_->flags.low_bits(
-                                                                        ) & 64ULL) != 0;
-                                                                continue;
-                                                            }
-
-                                                            // L882: add_flags, del_flags = flags
-                                                            std::pair<Int, Int> values_1 = *flags;
-                                                                    SNK_KEEP(flags);
-                                                                    SNK_DROP(flags);
-                                                            add_flags = values_1.first;
-                                                                    SNK_KEEP(add_flags);
-                                                            del_flags = values_1.second;
-                                                                    SNK_KEEP(del_flags);
-                                                            capture = false;
-                                                        } else {  SNK_KEEP(char_);
-                                                            // L885: raise source.error("unknown
-                                                            //         extension ?" + char,
-                                                            //         len(char) + 1)
-                                                            ::snk::re::_constants::PatternError* error_11 =
-                                                                    source->error(
-                                                                    "unknown extension ?" + *char_,
-                                                                    py::small(py::len(*char_).value(
-                                                                    ) + 1));
-                                                                    SNK_KEEP(char_); SNK_CHECK(885);
-                                                            SNK_RAISE(error_11, 885);
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                                        SNK_DROP(char_);
-                            }
-
-                            Int group = 0;  SNK_KEEP(group);
-                            if (capture) {
-                                SNK_TRY {
-                                    // L891: group = state.opengroup(name)
-                                    Int opengroup_1 = state_->opengroup(name);  SNK_CHECK(891);
-                                    group = opengroup_1;  SNK_KEEP(group);
-                                } SNK_EXCEPT(::snk::re::_constants::PatternError, err) {
-                                    // L893: raise source.error(err.msg, (0 if name is None else
-                                    //         len(name)) + 1) from None
-                                    ::snk::re::_constants::PatternError* error_12 =
-                                            source->error(err->msg,
-                                            py::small((name == none ? Int(0)
-                                            : py::len(*name)).value() + 1));
-                                            SNK_KEEP(name); SNK_CHECK(893);
-                                    SNK_RAISE(py::with_cause(error_12, nullptr), 893);
-                                } SNK_END_TRY
-                            }
-                                    SNK_DROP(name);
-                            bool sub_verbose = (verbose ||
-                                    static_cast<std::int64_t>(add_flags.low_bits() & 64ULL) != 0) &&
-                                    static_cast<std::int64_t>(del_flags.low_bits() & 64ULL) == 0;
-                            p = _parser::_parse_sub(source, state_, sub_verbose, nested + 1);
-                                    SNK_KEEP(p); SNK_CHECK(896);
-                            // L897: if not source.match(")"):
-                            //           raise source.error("missing ), unterminated subpattern",
-                            //         source.tell() - start)
-                            bool match_5 = source->match(")");  SNK_CHECK(897);
-                            if (!match_5) {
-                                // L898: raise source.error("missing ), unterminated subpattern",
-                                //         source.tell() - start)
-                                ::snk::re::_constants::PatternError* error_13 =
-                                        source->error("missing ), unterminated subpattern",
-                                        source->tell() - start);  SNK_CHECK(898);
-                                SNK_RAISE(error_13, 898);
-                            }
-                            if (group != 0) {
-                                state_->closegroup(group, p);  SNK_CHECK(900);
-                            }
-                            if (atomic) {
-                                subpattern->data.append(
-                                        py::init(py::make<Item>(),
-                                        ::snk::re::_constants::ATOMIC_GROUP, 0, 0, 0,
-                                        Optional<list<Item*>>{py::nothing}, p, nullptr,
-                                        Optional<list<SubPattern*>>{py::nothing},
-                                        Optional<list<Int>>{py::nothing}));
-                            } else {
-                                subpattern->data.append(
-                                        py::init(py::make<Item>(),
-                                        ::snk::re::_constants::SUBPATTERN, group, add_flags,
-                                        del_flags, Optional<list<Item*>>{py::nothing}, p, nullptr,
-                                        Optional<list<SubPattern*>>{py::nothing},
-                                        Optional<list<Int>>{py::nothing}));
-                            }
-                                    SNK_DROP(p);
-                        } else {  SNK_KEEP(this_);
-
-                            if (*this_ == "^") {  SNK_KEEP(this_);
-                                subpattern->data.append(
-                                        py::init(py::make<Item>(), ::snk::re::_constants::AT,
-                                        ::snk::re::_constants::AT_BEGINNING, 0, 0,
-                                        Optional<list<Item*>>{py::nothing}, nullptr, nullptr,
-                                        Optional<list<SubPattern*>>{py::nothing},
-                                        Optional<list<Int>>{py::nothing}));
-                            } else {  SNK_KEEP(this_);
-                                subpattern->data.append(
-                                        py::init(py::make<Item>(), ::snk::re::_constants::AT,
-                                        ::snk::re::_constants::AT_END, 0, 0,
-                                        Optional<list<Item*>>{py::nothing}, nullptr, nullptr,
-                                        Optional<list<SubPattern*>>{py::nothing},
-                                        Optional<list<Int>>{py::nothing}));
-                            }
-                        }
                     }
+                    continue;
+                } else if (*char_ == "(") {
+                    // L864: subpattern.data.append(_parse_conditional(source, state, verbose,
+                    //         nested, start))
+                    list<Item*> snk_u_3 = subpattern->data;  SNK_KEEP(snk_u_3);
+                    Item* _parse_conditional_1 =
+                            _parser::_parse_conditional(source, state_, verbose, nested, start);
+                            SNK_CHECK(864);
+                    snk_u_3.append(_parse_conditional_1);  SNK_DROP(snk_u_3);
+                    continue;
+                } else if (*char_ == ">") {
+                    capture = false;
+                    atomic = true;
+                } else if (py::text_has("iLmsxau", *char_) || *char_ == "-") {
+                    Optional<std::pair<Int, Int>> flags =
+                            _parser::_parse_flags(source, state_, *char_);
+                            SNK_KEEP(flags); SNK_CHECK(873);
+                    if (flags == none) {
+                        if (!first || py::len(subpattern->data) != 0) {
+                            // L876: raise source.error("global flags not at the start "
+                            //                          "of the expression",
+                            //                          source.tell() - start)
+                            ::snk::re::_constants::PatternError* error_10 =
+                                    source->error("global flags not at the start of the expression",
+                                    source->tell() - start);  SNK_CHECK(876);
+                            SNK_RAISE(error_10, 876);
+                        }
+                        verbose = static_cast<std::int64_t>(state_->flags.low_bits() & 64ULL) != 0;
+                        continue;
+                    }
+
+                    // L882: add_flags, del_flags = flags
+                    std::pair<Int, Int> values_1 = *flags;  SNK_DROP(flags);
+                    add_flags = values_1.first;  SNK_KEEP(add_flags);
+                    del_flags = values_1.second;  SNK_KEEP(del_flags);
+                    capture = false;
+                } else {
+                    // L885: raise source.error("unknown extension ?" + char, len(char) + 1)
+                    ::snk::re::_constants::PatternError* error_11 =
+                            source->error("unknown extension ?" + *char_,
+                            py::small(py::len(*char_).value() + 1));  SNK_CHECK(885);
+                    SNK_RAISE(error_11, 885);
                 }
+                        SNK_DROP(char_);
             }
+
+            Int group = 0;  SNK_KEEP(group);
+            if (capture) {
+                SNK_TRY {
+                    // L891: group = state.opengroup(name)
+                    Int opengroup_1 = state_->opengroup(name);  SNK_CHECK(891);
+                    group = opengroup_1;  SNK_KEEP(group);
+                } SNK_EXCEPT(::snk::re::_constants::PatternError, err) {
+                    // L893: raise source.error(err.msg, (0 if name is None else len(name)) + 1)
+                    //         from None
+                    ::snk::re::_constants::PatternError* error_12 =
+                            source->error(err->msg,
+                            py::small((name == none ? Int(0) : py::len(*name)).value() + 1));
+                            SNK_CHECK(893);
+                    SNK_RAISE(py::with_cause(error_12, nullptr), 893);
+                } SNK_END_TRY
+            }
+                    SNK_DROP(name);
+            bool sub_verbose = (verbose ||
+                    static_cast<std::int64_t>(add_flags.low_bits() & 64ULL) != 0) &&
+                    static_cast<std::int64_t>(del_flags.low_bits() & 64ULL) == 0;
+            p = _parser::_parse_sub(source, state_, sub_verbose, nested + 1);
+                    SNK_KEEP(p); SNK_CHECK(896);
+            // L897: if not source.match(")"):
+            //           raise source.error("missing ), unterminated subpattern", source.tell() -
+            //         start)
+            bool match_5 = source->match(")");  SNK_CHECK(897);
+            if (!match_5) {
+                // L898: raise source.error("missing ), unterminated subpattern", source.tell() -
+                //         start)
+                ::snk::re::_constants::PatternError* error_13 =
+                        source->error("missing ), unterminated subpattern", source->tell() - start);
+                        SNK_CHECK(898);
+                SNK_RAISE(error_13, 898);
+            }
+            if (group != 0) {
+                state_->closegroup(group, p);  SNK_CHECK(900);
+            }
+            if (atomic) {
+                subpattern->data.append(py::init(py::make<Item>(),
+                        ::snk::re::_constants::ATOMIC_GROUP, 0, 0, 0,
+                        Optional<list<Item*>>{py::nothing}, p, nullptr,
+                        Optional<list<SubPattern*>>{py::nothing},
+                        Optional<list<Int>>{py::nothing}));
+            } else {
+                subpattern->data.append(py::init(py::make<Item>(),
+                        ::snk::re::_constants::SUBPATTERN, group, add_flags, del_flags,
+                        Optional<list<Item*>>{py::nothing}, p, nullptr,
+                        Optional<list<SubPattern*>>{py::nothing},
+                        Optional<list<Int>>{py::nothing}));
+            }
+                    SNK_DROP(p);
+        } else if (*this_ == "^") {
+            subpattern->data.append(py::init(py::make<Item>(), ::snk::re::_constants::AT,
+                    ::snk::re::_constants::AT_BEGINNING, 0, 0, Optional<list<Item*>>{py::nothing},
+                    nullptr, nullptr, Optional<list<SubPattern*>>{py::nothing},
+                    Optional<list<Int>>{py::nothing}));
+        } else {
+            subpattern->data.append(py::init(py::make<Item>(), ::snk::re::_constants::AT,
+                    ::snk::re::_constants::AT_END, 0, 0, Optional<list<Item*>>{py::nothing},
+                    nullptr, nullptr, Optional<list<SubPattern*>>{py::nothing},
+                    Optional<list<Int>>{py::nothing}));
         }
                 SNK_DROP(code_1, this_);
     }
@@ -2557,13 +2413,13 @@ Item* _parse_conditional(Tokenizer* source, State* state_, bool verbose, Int nes
     Int condgroup;  SNK_KEEP(condgroup);
     if (!(condname.isdecimal_() && condname.isascii_())) {
         source->checkgroupname(condname, 1);  SNK_CHECK(929);
-        condgroup = state_->groupdict.get(condname, 0);  SNK_KEEP(condgroup, condname); SNK_GC();
+        condgroup = state_->groupdict.get(condname, 0);  SNK_KEEP(condgroup); SNK_GC();
         if (condgroup == 0) {
             // L932: raise source.error(f"unknown group name {condname!r}", len(condname) + 1)
             ::snk::re::_constants::PatternError* error_1 =
                     source->error(py::format("unknown group name ", py::repr(condname)),
                     py::small(py::len(condname).value() + 1));
-                    SNK_KEEP(error_1, condname); SNK_CHECK_GC(932);
+                    SNK_KEEP(error_1); SNK_CHECK_GC(932);
             SNK_RAISE(error_1, 932);
         }
     } else {
@@ -2575,10 +2431,9 @@ Item* _parse_conditional(Tokenizer* source, State* state_, bool verbose, Int nes
                     SNK_CHECK(936);
             SNK_RAISE(error_2, 936);
         }
-        if (!state_->grouprefpos.contains(condgroup)) {  SNK_KEEP(condgroup);
+        if (!state_->grouprefpos.contains(condgroup)) {
             state_->grouprefpos.set(condgroup,
                     py::own::sub<1>(source->tell() - py::len(condname), Int(1)));
-        } else {  SNK_KEEP(condgroup);
         }
                 SNK_GC();
     }
@@ -2695,7 +2550,7 @@ Optional<std::pair<Int, Int>> _parse_flags(Tokenizer* source, State* state_, str
                         source->error("missing -, : or )", 0);  SNK_CHECK(976);
                 SNK_RAISE(error_4, 976);
             }
-            char_ = *following;  SNK_KEEP(char_, following);
+            char_ = *following;  SNK_KEEP(char_);
             if (char_ == ")" || char_ == "-" || char_ == ":") {
                 break;
             }
@@ -2728,7 +2583,7 @@ Optional<std::pair<Int, Int>> _parse_flags(Tokenizer* source, State* state_, str
                     SNK_CHECK(991);
             SNK_RAISE(error_7, 991);
         }
-        char_ = *following;  SNK_KEEP(char_, following);
+        char_ = *following;  SNK_KEEP(char_);
         if (!py::text_has("iLmsxau", char_)) {
             msg = char_.isalpha_() ? str("unknown flag") : str("missing flag");  SNK_KEEP(msg);
             // L995: raise source.error(msg, len(char))
@@ -2754,7 +2609,7 @@ Optional<std::pair<Int, Int>> _parse_flags(Tokenizer* source, State* state_, str
                         SNK_CHECK(1003);
                 SNK_RAISE(error_10, 1003);
             }
-            char_ = *following;  SNK_KEEP(char_, following);
+            char_ = *following;  SNK_KEEP(char_);
             if (char_ == ":") {
                 break;
             }
@@ -2869,7 +2724,7 @@ SubPattern* parse(str string, bool istext, Int flags)
                     value_1 = std::variant<bytes, str>{std::in_place_index<1>, string};
                             SNK_KEEP(value_1);
                 } else {
-                    bytes tmp_1 = py::encode_latin1(string);  SNK_KEEP(string); SNK_CHECK(1051);
+                    bytes tmp_1 = py::encode_latin1(string);  SNK_CHECK(1051);
                     value_1 = std::variant<bytes, str>{std::in_place_index<0>, tmp_1};
                             SNK_KEEP(value_1);
                 }
@@ -2877,7 +2732,7 @@ SubPattern* parse(str string, bool istext, Int flags)
                 // L1052: raise PatternError(f"invalid group reference {g}", pattern,
                 //         state.grouprefpos[g])
                 str value_2 = py::format("invalid group reference ", g);
-                        SNK_KEEP(value_2, g); SNK_CHECK(1052);
+                        SNK_KEEP(value_2); SNK_CHECK(1052);
                 Int item_1{};
                 SNK_REQUIRE(state_->grouprefpos.item(g, item_1), 1052);  SNK_KEEP(item_1);
                 ::snk::re::_constants::PatternError* patternerror_1 =
@@ -2886,7 +2741,7 @@ SubPattern* parse(str string, bool istext, Int flags)
                          return std::variant<bytes, str, std::monostate>{
                         std::in_place_type<std::decay_t<decltype(x)>>, x}; }, pattern),
                         Optional<Int>{py::some, item_1});
-                        SNK_KEEP(pattern); SNK_DROP(pattern, value_1, value_2); SNK_CHECK(1052);
+                        SNK_DROP(pattern, value_1, value_2); SNK_CHECK(1052);
                 SNK_RAISE(patternerror_1, 1052);
             }
         }
@@ -2928,15 +2783,15 @@ std::pair<list<str>, list<Int>> parse_template(str source, bool istext, Int grou
         //            literal.append(this)
         //            continue
         char32_t code_1{};  SNK_KEEP(code_1);
-        SNK_REQUIRE((*this_).code(0, code_1), 1074);  SNK_KEEP(this_);
+        SNK_REQUIRE((*this_).code(0, code_1), 1074);
         if (code_1 != U'\\') {
-            literal.append(*this_);  SNK_KEEP(this_);
+            literal.append(*this_);
             continue;
         }
                 SNK_DROP(code_1);
         // L1077: c = this[1]
         str item_1{};
-        SNK_REQUIRE((*this_).item(1, item_1), 1077);  SNK_KEEP(item_1, this_);
+        SNK_REQUIRE((*this_).item(1, item_1), 1077);  SNK_KEEP(item_1);
         str c = item_1;  SNK_KEEP(c); SNK_DROP(item_1);
         Int index = -1;  SNK_KEEP(index);
         std::int64_t pos = 0;
@@ -2954,7 +2809,7 @@ std::pair<list<str>, list<Int>> parse_template(str source, bool istext, Int grou
             pos = py::len(name).value() + 1;
             if (!(name.isdecimal_() && name.isascii_())) {
                 s->checkgroupname(name, 1);  SNK_CHECK(1086);
-                index = groupindex.get(name, -1);  SNK_KEEP(index, name);
+                index = groupindex.get(name, -1);  SNK_KEEP(index);
                 if (index < 0) {
                     // L1089: raise IndexError(f"unknown group name {name!r}")
                     SNK_RAISE(py::exception_with<IndexError>(
@@ -2969,18 +2824,18 @@ std::pair<list<str>, list<Int>> parse_template(str source, bool istext, Int grou
                 // L1094: this += s.take()
                 str take_1 = s->take();  SNK_KEEP(take_1); SNK_CHECK(1094);
                 this_ = Optional<str>{py::some, *this_ + take_1};
-                        SNK_KEEP(this_, this_); SNK_DROP(take_1);
+                        SNK_KEEP(this_); SNK_DROP(take_1);
                 if (s->next_in("01234567")) {
                     // L1096: this += s.take()
                     str take_2 = s->take();  SNK_KEEP(take_2); SNK_CHECK(1096);
                     this_ = Optional<str>{py::some, *this_ + take_2};
-                            SNK_KEEP(this_, this_); SNK_DROP(take_2);
+                            SNK_KEEP(this_); SNK_DROP(take_2);
                 }
             }
             // L1097: literal.append(chr(int(this[1:], 8) & 0xff))
             Int tmp_1 = py::parse_int_base(
                     (*this_).slice(1, py::int_constant<std::int64_t{9223372036854775807}>()), 8);
-                    SNK_KEEP(tmp_1, this_); SNK_CHECK(1097);
+                    SNK_KEEP(tmp_1); SNK_CHECK(1097);
             str tmp_2 = py::chr(static_cast<std::int64_t>(tmp_1.low_bits() & 255ULL));
                     SNK_CHECK(1097);
             literal.append(tmp_2);
@@ -2990,7 +2845,7 @@ std::pair<list<str>, list<Int>> parse_template(str source, bool istext, Int grou
                 // L1101: this += s.take()
                 str take_3 = s->take();  SNK_KEEP(take_3); SNK_CHECK(1101);
                 this_ = Optional<str>{py::some, *this_ + take_3};
-                        SNK_KEEP(this_, this_); SNK_DROP(take_3);
+                        SNK_KEEP(this_); SNK_DROP(take_3);
                 // L1102: if c in OCTDIGITS and this[2] in OCTDIGITS and s.next_in(OCTDIGITS):
                 //            this += s.take()
                 //            isoctal = True
@@ -3000,26 +2855,25 @@ std::pair<list<str>, list<Int>> parse_template(str source, bool istext, Int grou
                 //            literal.append(chr(value))
                 if (py::text_has("01234567", c)) {
                     char32_t code_2{};  SNK_KEEP(code_2);
-                    SNK_REQUIRE((*this_).code(2, code_2), 1102);  SNK_KEEP(this_);
+                    SNK_REQUIRE((*this_).code(2, code_2), 1102);
                     if (py::text_has("01234567", code_2) && s->next_in("01234567")) {
                         // L1103: this += s.take()
                         str take_4 = s->take();  SNK_KEEP(take_4); SNK_CHECK(1103);
                         this_ = Optional<str>{py::some, *this_ + take_4};
-                                SNK_KEEP(this_, this_); SNK_DROP(take_4);
+                                SNK_KEEP(this_); SNK_DROP(take_4);
                         isoctal = true;
                         Int value = py::parse_int_base(
                                 (*this_).slice(1,
                                 py::int_constant<std::int64_t{9223372036854775807}>()), 8);
-                                SNK_KEEP(value, this_); SNK_CHECK(1105);
+                                SNK_KEEP(value); SNK_CHECK(1105);
                         if (value > 255) {
                             // L1107: raise _octal_error(s, this)
                             ::snk::re::_constants::PatternError* _octal_error_1 =
-                                    _parser::_octal_error(s, *this_);
-                                    SNK_KEEP(this_); SNK_CHECK(1107);
+                                    _parser::_octal_error(s, *this_);  SNK_CHECK(1107);
                             SNK_RAISE(_octal_error_1, 1107);
                         }
                         // L1108: literal.append(chr(value))
-                        str tmp_3 = py::chr(value);  SNK_KEEP(value); SNK_CHECK(1108);
+                        str tmp_3 = py::chr(value);  SNK_CHECK(1108);
                         literal.append(tmp_3);
                     }
                             SNK_DROP(code_2);
@@ -3029,41 +2883,40 @@ std::pair<list<str>, list<Int>> parse_template(str source, bool istext, Int grou
                 index =
                         py::parse_int((*this_).slice(1,
                         py::int_constant<std::int64_t{9223372036854775807}>()));
-                        SNK_KEEP(index, this_); SNK_CHECK(1110);
-                pos = py::len(*this_).value() - 1;  SNK_KEEP(this_);
+                        SNK_KEEP(index); SNK_CHECK(1110);
+                pos = py::len(*this_).value() - 1;
             }
         } else {
             Int char_ = _parser::_escape_char(c);  SNK_KEEP(char_);
             if (char_ >= 0) {
                 // L1115: this = chr(char)
-                str tmp_4 = py::chr(char_);  SNK_KEEP(char_); SNK_CHECK(1115);
+                str tmp_4 = py::chr(char_);  SNK_CHECK(1115);
                 this_ = Optional<str>{py::some, tmp_4};  SNK_KEEP(this_);
             } else if (py::text_has("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ", c)) {
                 // L1117: raise s.error("bad escape " + this, len(this))
                 ::snk::re::_constants::PatternError* error_2 =
-                        s->error("bad escape " + *this_, py::len(*this_));
-                        SNK_KEEP(this_); SNK_CHECK(1117);
+                        s->error("bad escape " + *this_, py::len(*this_));  SNK_CHECK(1117);
                 SNK_RAISE(error_2, 1117);
             }
-            literal.append(*this_);  SNK_KEEP(this_);
+            literal.append(*this_);
         }
                 SNK_DROP(c, this_);
         if (index >= 0) {
             if (index > groups) {
                 // L1121: raise s.error(f"invalid group reference {index}", pos)
                 str value_1 = py::format("invalid group reference ", index);
-                        SNK_KEEP(value_1, index); SNK_CHECK(1121);
+                        SNK_KEEP(value_1); SNK_CHECK(1121);
                 ::snk::re::_constants::PatternError* error_3 = s->error(value_1, py::small(pos));
                         SNK_DROP(value_1); SNK_CHECK(1121);
                 SNK_RAISE(error_3, 1121);
             }
-            literals.append(str("").join(literal));  SNK_KEEP(literal);
+            literals.append(str("").join(literal));
             literal.clear();
             indices.append(index);
         }
     }
             SNK_DROP(groupindex, groups, s);
-    literals.append(str("").join(literal));  SNK_KEEP(literal);
+    literals.append(str("").join(literal));
     return {literals, indices};
 }
 

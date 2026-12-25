@@ -56,7 +56,7 @@ str lambda_closure_1::operator()(str w)
 {
     SNK_DEF_LEAF("<lambda>", 50, str);
 
-    // L50: w[-1], reverse=True)
+    // L50: w[-1]
     str item_1{};
     SNK_REQUIRE(w.item(-1, item_1), 50);
     return item_1;
@@ -163,15 +163,13 @@ void main()
     list<Int> tmp_6 = xs.slice(nullptr, -3, -1);  SNK_KEEP(tmp_6); SNK_CHECK_GC(27);
     list<Int> tmp_7 = xs.slice(100, 0, -3);  SNK_KEEP(tmp_7); SNK_CHECK_GC(27);
     py::print(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7);
-            SNK_KEEP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7);
             SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7); SNK_CHECK_GC(27);
     std::int64_t n = -2;
     // L29: print(xs[::n], xs[2:8:n], xs[8:2:n])
     list<Int> tmp_8 = xs.slice(nullptr, nullptr, n);  SNK_KEEP(tmp_8); SNK_CHECK_GC(29);
     list<Int> tmp_9 = xs.slice(2, 8, n);  SNK_KEEP(tmp_9); SNK_CHECK_GC(29);
     list<Int> tmp_10 = xs.slice(8, 2, n);  SNK_KEEP(tmp_10); SNK_CHECK_GC(29);
-    py::print(tmp_8, tmp_9, tmp_10);
-            SNK_KEEP(tmp_10, tmp_8, tmp_9); SNK_DROP(tmp_10, tmp_8, tmp_9); SNK_CHECK_GC(29);
+    py::print(tmp_8, tmp_9, tmp_10);  SNK_DROP(tmp_10, tmp_8, tmp_9); SNK_CHECK_GC(29);
     str s = "héllo wörld";  SNK_KEEP(s);
     // L31: print(s[::2], s[::-1], s[1:9:3], "abcdef"[::-2], s[3:5:1], ""[::-1])
     str tmp_11 = s.slice(nullptr, nullptr, 2);  SNK_KEEP(tmp_11); SNK_CHECK_GC(31);
@@ -181,106 +179,96 @@ void main()
     str tmp_15 = s.slice(3, 5, 1);  SNK_KEEP(tmp_15); SNK_DROP(s); SNK_CHECK_GC(31);
     str tmp_16 = str("").slice(nullptr, nullptr, -1);  SNK_KEEP(tmp_16); SNK_CHECK_GC(31);
     py::print(tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16);
-            SNK_KEEP(tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16);
             SNK_DROP(tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16); SNK_CHECK_GC(31);
     list<Int> ys = xs.copy();  SNK_KEEP(ys); SNK_DROP(xs); SNK_GC();
     ys.set_slice(2, 5, list<Int>{20, 30});  SNK_CHECK_GC(33);
-    py::print(ys);  SNK_KEEP(ys); SNK_CHECK_GC(34);
+    py::print(ys);  SNK_CHECK_GC(34);
     ys.set_slice(nullptr, nullptr, 3, list<Int>{-1, -2, -3});  SNK_CHECK_GC(35);
-    py::print(ys);  SNK_KEEP(ys); SNK_CHECK_GC(36);
+    py::print(ys);  SNK_CHECK_GC(36);
     ys.set_slice(1, 1, list<Int>{7, 7, 7});  SNK_CHECK_GC(37);
-    py::print(ys);  SNK_KEEP(ys); SNK_CHECK_GC(38);
-    ys.set_slice(nullptr, nullptr, ys);  SNK_KEEP(ys); SNK_CHECK_GC(39);
+    py::print(ys);  SNK_CHECK_GC(38);
+    ys.set_slice(nullptr, nullptr, ys);  SNK_CHECK_GC(39);
     ys.set_slice(5, 2, list<Int>{0});  SNK_CHECK_GC(40);
-    py::print(ys);  SNK_KEEP(ys); SNK_CHECK_GC(41);
+    py::print(ys);  SNK_CHECK_GC(41);
     ys.erase_slice(nullptr, nullptr, 2);  SNK_CHECK_GC(42);
-    py::print(ys);  SNK_KEEP(ys); SNK_CHECK_GC(43);
+    py::print(ys);  SNK_CHECK_GC(43);
     ys.erase_slice(1, 3);  SNK_CHECK_GC(44);
     ys.erase_slice(nullptr, nullptr, -3);  SNK_CHECK_GC(45);
-    py::print(ys);  SNK_KEEP(ys); SNK_DROP(ys); SNK_CHECK_GC(46);
+    py::print(ys);  SNK_DROP(ys); SNK_CHECK_GC(46);
     list<str> words{"pear", "fig", "banana", "kiwi", "apple"};  SNK_KEEP(words);
     words.sort_by(lambda_closure_0{}, false);  SNK_CHECK_GC(48);
-    py::print(words);  SNK_KEEP(words); SNK_CHECK_GC(49);
+    py::print(words);  SNK_CHECK_GC(49);
     words.sort_by(lambda_closure_1{}, true);  SNK_CHECK_GC(50);
-    py::print(words);  SNK_KEEP(words); SNK_CHECK_GC(51);
+    py::print(words);  SNK_CHECK_GC(51);
     // L52: print(sorted(words, key=by_len), sorted(words, reverse=True, key=lambda w: (len(w), w)),
     //         words)
     list<str> tmp_17 = py::sorted_by(words, sequences::by_len, false);
-            SNK_KEEP(tmp_17, words); SNK_CHECK_GC(52);
+            SNK_KEEP(tmp_17); SNK_CHECK_GC(52);
     list<str> tmp_18 = py::sorted_by(words, lambda_closure_2{}, true);
-            SNK_KEEP(tmp_18, words); SNK_CHECK_GC(52);
-    py::print(tmp_17, tmp_18, words);
-            SNK_KEEP(tmp_17, tmp_18, words); SNK_DROP(tmp_17, tmp_18); SNK_CHECK_GC(52);
+            SNK_KEEP(tmp_18); SNK_CHECK_GC(52);
+    py::print(tmp_17, tmp_18, words);  SNK_DROP(tmp_17, tmp_18); SNK_CHECK_GC(52);
     list<Unit*> units{py::init_rooted(py::make<Unit>(), "a", 5, 1.5),
             py::init_rooted(py::make<Unit>(), "b", 3, 2.5),
             py::init_rooted(py::make<Unit>(), "c", 5, 0.5),
             py::init_rooted(py::make<Unit>(), "d", 1, 2.5)};  SNK_KEEP(units); SNK_GC();
     // L54: print([u.name for u in sorted(units, key=lambda u: u.hp)])
     list<str> comp;  SNK_KEEP(comp);
-    // L54: [u.name for u in sorted(units, key=lambda u: u.hp)])
     list<Unit*> tmp_19 = py::sorted_by(units, lambda_closure_3{}, false);
-            SNK_KEEP(tmp_19, units); SNK_CHECK_GC(54);
+            SNK_KEEP(tmp_19); SNK_CHECK_GC(54);
     for (Unit* u : tmp_19) {  SNK_KEEP(u); SNK_GC_POLL(54);
         comp.append(u->name);
     }
             SNK_DROP(tmp_19);
-    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(54);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(54);
     // L55: print([u.name for u in sorted(units, key=lambda u: u.speed, reverse=True)])
     list<str> comp_2;  SNK_KEEP(comp_2);
-    // L55: [u.name for u in sorted(units, key=lambda u: u.speed, reverse=True)])
     list<Unit*> tmp_20 = py::sorted_by(units, lambda_closure_4{}, true);
-            SNK_KEEP(tmp_20, units); SNK_CHECK_GC(55);
+            SNK_KEEP(tmp_20); SNK_CHECK_GC(55);
     for (Unit* u_2 : tmp_20) {  SNK_KEEP(u_2); SNK_GC_POLL(55);
         comp_2.append(u_2->name);
     }
             SNK_DROP(tmp_20);
-    py::print(comp_2);  SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(55);
+    py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(55);
     // L56: print(max(units, key=score).name, min(units, key=lambda u: u.speed).name)
-    Unit* tmp_21 = py::list_max_by(units, sequences::score);
-            SNK_KEEP(tmp_21, units); SNK_CHECK_GC(56);
+    Unit* tmp_21 = py::list_max_by(units, sequences::score);  SNK_KEEP(tmp_21); SNK_CHECK_GC(56);
     str snk_u = tmp_21->name;  SNK_KEEP(snk_u); SNK_DROP(tmp_21);
-    Unit* tmp_22 = py::list_min_by(units, lambda_closure_5{});
-            SNK_KEEP(tmp_22, units); SNK_CHECK_GC(56);
+    Unit* tmp_22 = py::list_min_by(units, lambda_closure_5{});  SNK_KEEP(tmp_22); SNK_CHECK_GC(56);
     str snk_u_1 = tmp_22->name;  SNK_DROP(tmp_22);
-    py::print(snk_u, snk_u_1);  SNK_KEEP(snk_u); SNK_DROP(snk_u); SNK_CHECK_GC(56);
+    py::print(snk_u, snk_u_1);  SNK_DROP(snk_u); SNK_CHECK_GC(56);
     // L57: print(max(units, key=lambda u: u.hp).name, min(units, key=lambda u: u.hp).name)
-    Unit* tmp_23 = py::list_max_by(units, lambda_closure_6{});
-            SNK_KEEP(tmp_23, units); SNK_CHECK_GC(57);
+    Unit* tmp_23 = py::list_max_by(units, lambda_closure_6{});  SNK_KEEP(tmp_23); SNK_CHECK_GC(57);
     str snk_u_2 = tmp_23->name;  SNK_KEEP(snk_u_2); SNK_DROP(tmp_23);
-    Unit* tmp_24 = py::list_min_by(units, lambda_closure_7{});
-            SNK_KEEP(tmp_24, units); SNK_CHECK_GC(57);
+    Unit* tmp_24 = py::list_min_by(units, lambda_closure_7{});  SNK_KEEP(tmp_24); SNK_CHECK_GC(57);
     str snk_u_3 = tmp_24->name;  SNK_DROP(tmp_24);
-    py::print(snk_u_2, snk_u_3);  SNK_KEEP(snk_u_2); SNK_DROP(snk_u_2); SNK_CHECK_GC(57);
+    py::print(snk_u_2, snk_u_3);  SNK_DROP(snk_u_2); SNK_CHECK_GC(57);
     list<Unit*> empty;  SNK_KEEP(empty);
     list<Int> noints;  SNK_KEEP(noints);
     Unit* best = py::list_max_by(empty, lambda_closure_8{}, nullptr);
-            SNK_KEEP(best, empty); SNK_CHECK_GC(60);
+            SNK_KEEP(best); SNK_CHECK_GC(60);
     // L61: print(best is None, max(empty, default=units[0], key=score).name)
     Unit* item_1 = nullptr;
     SNK_REQUIRE(units.item(0, item_1), 61);  SNK_DROP(units);
     Unit* tmp_25 = py::list_max_by(empty, sequences::score, item_1);
-            SNK_KEEP(tmp_25, empty); SNK_DROP(empty); SNK_CHECK_GC(61);
+            SNK_KEEP(tmp_25); SNK_DROP(empty); SNK_CHECK_GC(61);
     py::print(best == none, tmp_25->name);  SNK_DROP(best, tmp_25); SNK_CHECK_GC(61);
     // L62: print(min([3, 1, 2], default=0), max(noints, default=7), min(words, key=len), max("ab",
     //         "c", "de", key=len))
     Int snk_u_4 = py::list_min_or(list<Int>{3, 1, 2}, 0);  SNK_KEEP(snk_u_4); SNK_GC();
-    Int snk_u_5 = py::list_max_or(noints, 7);
-            SNK_KEEP(snk_u_5, noints); SNK_DROP(noints); SNK_GC();
+    Int snk_u_5 = py::list_max_or(noints, 7);  SNK_KEEP(snk_u_5); SNK_DROP(noints); SNK_GC();
     str tmp_26 = py::list_min_by(words, lambda_closure_9{});
-            SNK_KEEP(tmp_26, words); SNK_DROP(words); SNK_CHECK_GC(62);
+            SNK_KEEP(tmp_26); SNK_DROP(words); SNK_CHECK_GC(62);
     str tmp_27 = py::max_by(lambda_closure_10{}, "ab", "c", "de");
             SNK_KEEP(tmp_27); SNK_CHECK_GC(62);
-    py::print(snk_u_4, snk_u_5, tmp_26, tmp_27);
-            SNK_KEEP(snk_u_4, snk_u_5, tmp_26, tmp_27); SNK_DROP(tmp_26, tmp_27); SNK_CHECK_GC(62);
+    py::print(snk_u_4, snk_u_5, tmp_26, tmp_27);  SNK_DROP(tmp_26, tmp_27); SNK_CHECK_GC(62);
     // L63: print(max(3, 1, 2, key=lambda x: -x), min(2.5, 1.5, key=lambda v: v * v))
     Int tmp_28 = py::max_by(lambda_closure_11{}, 3, 1, 2);  SNK_KEEP(tmp_28); SNK_CHECK_GC(63);
     double tmp_29 = py::min_by(lambda_closure_12{}, 2.5, 1.5);  SNK_CHECK_GC(63);
-    py::print(tmp_28, tmp_29);  SNK_KEEP(tmp_28); SNK_CHECK_GC(63);
+    py::print(tmp_28, tmp_29);  SNK_CHECK_GC(63);
     list<double> fs = list<double>{0.1} * 10;  SNK_KEEP(fs); SNK_GC();
     py::print(py::list_fsum(fs, 0.0), py::list_fsum(list<double>{1e100, 1.0, -1e100}, 0.0),
             py::list_fsum(list<double>{0.1, 0.2, 0.3}, 0.0), py::list_fsum(fs, 1.0),
             py::list_fsum(list<double>{-0.0}, 0.0), py::list_fsum(list<double>{-0.0}, -0.0));
-            SNK_KEEP(fs); SNK_DROP(fs); SNK_GC();
+            SNK_DROP(fs); SNK_GC();
     // L66: print(sum([1.5, float("inf"), 2.0], 0.0), sum([float("inf"), float("-inf")], 0.0),
     //         sum((x / 3 for x in range(10)), 0.0), sum([1, 2], 10))
     double tmp_30 = py::parse_float("inf");  SNK_CHECK_GC(66);
@@ -325,19 +313,18 @@ void main()
     SNK_REQUIRE(py::ipow(Int(7), py::small(k - 3), ipow_4), 69);  SNK_KEEP(ipow_4); SNK_GC();
     Int ipow_5{};
     SNK_REQUIRE(py::ipow(Int(1), py::small(k - 3), ipow_5), 69);  SNK_KEEP(ipow_5); SNK_GC();
-    py::print(ipow_1, ipow_2, ipow_3, ipow_4, ipow_5);
-            SNK_KEEP(ipow_1, ipow_2, ipow_3, ipow_4, ipow_5); SNK_CHECK_GC(69);
+    py::print(ipow_1, ipow_2, ipow_3, ipow_4, ipow_5);  SNK_CHECK_GC(69);
     for (std::int64_t i = -1; i < 2; i++) {
         if (i >= 0) {  SNK_GC();
             // L72: print(2 ** i)
             Int ipow_6{};
             SNK_REQUIRE(py::ipow(Int(2), py::small(i), ipow_6), 72);  SNK_KEEP(ipow_6);
-            py::print(ipow_6);  SNK_KEEP(ipow_6); SNK_CHECK(72);
+            py::print(ipow_6);  SNK_CHECK(72);
         }
     }
     list<Int> zs{5, 3};  SNK_KEEP(zs);
     zs.sort_by(lambda_closure_13{zs}, false);  SNK_CHECK_GC(74);
-    py::print(zs);  SNK_KEEP(zs); SNK_CHECK_GC(75);
+    py::print(zs);  SNK_CHECK_GC(75);
     if (py::len(py::sys::argv) > 0) {
         zs.set_slice(nullptr, nullptr, 2, list<Int>{1, 2});  SNK_CHECK_GC(77);
     }

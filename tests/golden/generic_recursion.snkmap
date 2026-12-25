@@ -64,9 +64,9 @@ file generic_recursion.impl.cpp generic_recursion.py
 19 77 print(even("e", 4), odd(1, 4), apply(lambda v: v * 2, 3, 4))
 25 75 def main() -> None:
 35 76 print(swap(1, "a", 3), swap(1, "a", 4), fixed("x", 3), larger(1.5, 2))
-42 77 print(even("e", 4), odd(1, 4), apply(lambda v: v * 2, 3, 4))
-46 78 n = Node(1, Node(2, None))
-49 79 print(n.count(), n.wrap().wrap().x, n.of("y").of(2.5).x)
-f 26 58 75 main
-61 82 main()
-f 62 66 1 <module>
+41 77 print(even("e", 4), odd(1, 4), apply(lambda v: v * 2, 3, 4))
+45 78 n = Node(1, Node(2, None))
+48 79 print(n.count(), n.wrap().wrap().x, n.of("y").of(2.5).x)
+f 26 56 75 main
+59 82 main()
+f 60 64 1 <module>

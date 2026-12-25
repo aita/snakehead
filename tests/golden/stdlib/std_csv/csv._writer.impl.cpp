@@ -80,10 +80,10 @@ Any Writer::writerow(Any row)
             // L31: fields.append(value if isinstance(value, str) else "" if value is None else
             //         str(value))
             str value_1;  SNK_KEEP(value_1);
-            if (py::any_is_str(value)) {  SNK_KEEP(value);
-                str tmp_5 = py::unbox_str(value, nullptr);  SNK_KEEP(value); SNK_CHECK(31);
+            if (py::any_is_str(value)) {
+                str tmp_5 = py::unbox_str(value, nullptr);  SNK_CHECK(31);
                 value_1 = tmp_5;  SNK_KEEP(value_1);
-            } else {  SNK_KEEP(value);
+            } else {
                 str value_2;  SNK_KEEP(value_2);
                 if (value.is_none()) {
                     value_2 = "";  SNK_KEEP(value_2);
@@ -141,7 +141,7 @@ Any Writer::writerow(Any row)
                     SNK_CHECK(37);
             value_3 = tmp_11;  SNK_KEEP(value_3);
         }
-        text = py::box(value_3);  SNK_KEEP(text, value_3); SNK_DROP(value_3);
+        text = py::box(value_3);  SNK_KEEP(text); SNK_DROP(value_3);
         // L38: if how == 2:
         //          wrap = not isinstance(value, (int, float))
         //      elif how == 4:
@@ -152,8 +152,7 @@ Any Writer::writerow(Any row)
         //          wrap = False
         bool tmp_12 = py::dyn::eq(how, py::box(Int(2)));  SNK_CHECK(38);
         if (tmp_12) {
-            wrap = py::box(!(py::any_is_int(value) || py::any_is_float(value)));
-                    SNK_KEEP(wrap, value);
+            wrap = py::box(!(py::any_is_int(value) || py::any_is_float(value)));  SNK_KEEP(wrap);
         } else {
             // L40: elif how == 4:
             //          wrap = isinstance(value, str)
@@ -163,7 +162,7 @@ Any Writer::writerow(Any row)
             //          wrap = False
             bool tmp_13 = py::dyn::eq(how, py::box(Int(4)));  SNK_CHECK(40);
             if (tmp_13) {
-                wrap = py::box(py::any_is_str(value));  SNK_KEEP(wrap, value);
+                wrap = py::box(py::any_is_str(value));  SNK_KEEP(wrap);
             } else {
                 // L42: elif how == 5:
                 //          wrap = not null
@@ -220,12 +219,11 @@ void Writer::writerows(list<list<str>> rows)
         Any from56 = row;  SNK_KEEP(from56);
         ::snk::csv::_core::Dialect* arg56 =
                 py::dyn::to_object<::snk::csv::_core::Dialect>(dialect, false);
-                SNK_KEEP(arg56, dialect); SNK_CHECK(56);
-        list<str> list56 = py::dyn::to_list_str(from56);
-                SNK_KEEP(from56); SNK_DROP(from56); SNK_CHECK(56);
+                SNK_KEEP(arg56); SNK_CHECK(56);
+        list<str> list56 = py::dyn::to_list_str(from56);  SNK_DROP(from56); SNK_CHECK(56);
         str gives56 = ::snk::csv::_core::join_strs(list56, arg56);  SNK_DROP(arg56); SNK_CHECK(56);
         str gave56 = gives56;  SNK_KEEP(gave56);
-        py::dyn::call(write, {py::box(gave56)});  SNK_KEEP(gave56); SNK_DROP(gave56); SNK_CHECK(56);
+        py::dyn::call(write, {py::box(gave56)});  SNK_DROP(gave56); SNK_CHECK(56);
     }
 }
 

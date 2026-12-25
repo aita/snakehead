@@ -23,22 +23,22 @@ f 39 43 15 __init__
 66 28 print(h.item.name)
 l 65 68
 70 30 print("AttributeError:", e)
-l 69 73
-75 31 h.item = Item("b")
-76 32 if h.item is not None:
-78 33 print(h.item.describe())
-80 34 h.clear()
-81 35 try:
-83 36 print(h.item.describe())
-l 82 85
-87 38 print("AttributeError:", e)
-l 86 90
-92 39 h.item = Item("c")
-93 40 if h.item is not None:
-94 41 h.clear()
-95 42 try:
-97 43 h.item.name = "d"
-l 96 99
-101 45 print("AttributeError:", e)
-l 100 104
-f 53 106 22 main
+l 69 72
+74 31 h.item = Item("b")
+75 32 if h.item is not None:
+77 33 print(h.item.describe())
+79 34 h.clear()
+80 35 try:
+82 36 print(h.item.describe())
+l 81 84
+86 38 print("AttributeError:", e)
+l 85 88
+90 39 h.item = Item("c")
+91 40 if h.item is not None:
+92 41 h.clear()
+93 42 try:
+95 43 h.item.name = "d"
+l 94 97
+99 45 print("AttributeError:", e)
+l 98 101
+f 53 103 22 main

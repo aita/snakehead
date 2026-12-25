@@ -101,8 +101,7 @@ void g(Optional<Int> o, std::variant<Int, str> u, std::variant<double, Int> m)
                             SNK_KEEP(tmp_4); SNK_CHECK(23);
                     str tmp_5 = str(int_text_pieces::union_text_(u));  SNK_CHECK(23);
                     Int boom_4 = int_text_pieces::boom();  SNK_CHECK(23);
-                    str value_4 = py::format(tmp_4, tmp_5, boom_4);
-                            SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK(23);
+                    str value_4 = py::format(tmp_4, tmp_5, boom_4);  SNK_DROP(tmp_4); SNK_CHECK(23);
                     py::print(value_4);  SNK_CHECK(23);
                 } else if (k == 4) {
                     // L25: print(f"{[o]} {boom()}")
@@ -117,8 +116,7 @@ void g(Optional<Int> o, std::variant<Int, str> u, std::variant<double, Int> m)
                     str tmp_7 = str(int_text_pieces::union_text_(o));  SNK_CHECK(27);
                     Int boom_6 = int_text_pieces::boom();  SNK_CHECK(27);
                     str value_7 = py::format(tmp_7, boom_6);  SNK_CHECK(27);
-                    py::print_with("", "\n", value_6, value_7);
-                            SNK_KEEP(value_6); SNK_DROP(value_6); SNK_CHECK(27);
+                    py::print_with("", "\n", value_6, value_7);  SNK_DROP(value_6); SNK_CHECK(27);
                 }
             } SNK_EXCEPT_OF(Exception, (KeyError, ValueError), e) {
                 py::print(k, py::type_attr_name(py::type_of(e)));  SNK_CHECK(29);
@@ -139,8 +137,7 @@ SNK_SMALL str loc(Optional<Int> a, std::variant<Int, str> b, list<Int> xs)
     Int tmp_3 = xs.pop();  SNK_KEEP(tmp_3); SNK_CHECK_GC(38);
     str value_1 = py::format(tmp_1, " ", tmp_2, " ", tmp_3, " ", int_text_pieces::union_text_(a),
             " ", py::len(xs), " ", int_text_pieces::union_text_(b));
-            SNK_KEEP(value_1, tmp_1, tmp_2, tmp_3); SNK_DROP(a, b, tmp_1, tmp_2, xs);
-            SNK_CHECK_GC(38);
+            SNK_KEEP(value_1); SNK_DROP(a, b, tmp_1, tmp_2, xs); SNK_CHECK_GC(38);
     return value_1;
 }
 
@@ -161,7 +158,7 @@ void h(D* d, D* e, std::variant<D*, str> w)
                     py::print(value_1);  SNK_CHECK(54);
                 } else if (k == 1) {
                     // L56: print(f"{e} {boom()}")
-                    str tmp_1 = py::to_str(e);  SNK_KEEP(e); SNK_CHECK(56);
+                    str tmp_1 = py::to_str(e);  SNK_CHECK(56);
                     Int boom_2 = int_text_pieces::boom();  SNK_CHECK(56);
                     str value_2 = py::format(tmp_1, " ", boom_2);  SNK_CHECK(56);
                     py::print(value_2);  SNK_CHECK(56);
@@ -276,7 +273,7 @@ void snk_h_top()
             SNK_KEEP(loc_1); SNK_CHECK(41);
     str loc_2 = int_text_pieces::loc(Optional<Int>{py::nothing},
             std::variant<Int, str>{std::in_place_index<0>, 2}, list<Int>{3});  SNK_CHECK(41);
-    py::print(loc_1, loc_2);  SNK_KEEP(loc_1); SNK_DROP(loc_1); SNK_CHECK_GC(41);
+    py::print(loc_1, loc_2);  SNK_DROP(loc_1); SNK_CHECK_GC(41);
 
     int_text_pieces::h(py::init_rooted(d_obj.make(), int_text_pieces::n, nullptr),
             py::init_rooted(d_obj_1.make(), 1,

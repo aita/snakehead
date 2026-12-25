@@ -123,7 +123,7 @@ SNK_SMALL Int chain(Node* a)
     if (py::load(a->next) != none) {
         // L74: a.next.next = b
         Node* value_1 = py::load(a->next);  SNK_KEEP(value_1);
-        SNK_REQUIRE(py::not_none_store_ok(value_1, "next"), 74);  SNK_KEEP(value_1); SNK_GC();
+        SNK_REQUIRE(py::not_none_store_ok(value_1, "next"), 74);  SNK_GC();
         py::store(py::not_none(value_1)->next, b);  SNK_DROP(value_1);
     }
             SNK_DROP(b);
@@ -265,7 +265,7 @@ void add(Shared* s, Int n)
                     (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(143);
@@ -339,20 +339,18 @@ void main()
     bool big_1 = threads_kept_values::big(a);
     Int chain_1 = threads_kept_values::chain(a);  SNK_DROP(a); SNK_CHECK(158);
     py::print(two_names_1, two_names_2,
-            py::line_arg(through_calls_1), big_1, chain_1);
-            SNK_KEEP(two_names_1, two_names_2); SNK_CHECK_GC(158);
+            py::line_arg(through_calls_1), big_1, chain_1);  SNK_CHECK_GC(158);
     // L160: print([branches(Node(0, 0.0), k) for k in range(5)])
     list<Int> comp;  SNK_KEEP(comp);
     for (std::int64_t k = 0; k < 5; ) {  SNK_GC_POLL(160);
         const std::int64_t k_end_1 = py::range_block_end(k, 5, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
-            // L160: [branches(Node(0, 0.0), k) for k in range(5)])
             Int branches_1 = threads_kept_values::branches(py::init(node_obj_1.make(), 0, 0.0),
                     py::small(k));  SNK_CHECK(160);
             comp.append(branches_1);
         }
     }
-    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(160);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(160);
     Shared* s = py::load_own_global(threads_kept_values::ALL);  SNK_KEEP(s);
     // L162: t = Thread(target=finish, args=(s,))
     fn<void()> _call1_1 = ::snk::threading::_call1<Shared*>(threads_kept_values::finish, s);

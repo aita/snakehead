@@ -6,8 +6,8 @@ file textwrap.impl.cpp ../../stdlib/textwrap.py
 48 375 for line in text.splitlines(True):
 51 376 if (not line.isspace()) if predicate is None else predicate(line):
 52 377 prefixed_lines.append(prefix)
-55 378 prefixed_lines.append(line)
-59 379 return "".join(prefixed_lines)
+54 378 prefixed_lines.append(line)
+58 379 return "".join(prefixed_lines)
 file shadow_roots.cppm shadow_roots.py
 35 39 class Resource:
 55 52 class Boom(Exception):
@@ -272,43 +272,43 @@ f 807 826 290 field
 829 300 def mapping() -> int:
 833 301 d = {"a" + str(i): fresh(i) for i in range(4)}
 846 302 n = 0
-847 303 for k, v in d.items():
-851 304 d = {"z": ["y"]}
-852 305 churn(3)
-854 306 n += len(k) + len(v[0])
-860 303 for k, v in d.items():
-861 307 return n
-f 830 862 300 mapping
-865 310 def text() -> str:
-871 311 s = "abc" + str(123456)
-872 312 out = ""
-874 313 for c in s:
-877 314 s = "x"
-878 315 churn(3)
-879 316 out += c
-882 317 return out
-f 866 883 310 text
-886 320 def numbered() -> str:
-893 321 q = fresh(40)
-894 322 out = ""
-896 323 for i, e in enumerate(q):
-903 324 q = ["other"]
-904 325 churn(3)
-906 326 out += e + str(i)
-910 327 return out
-f 887 911 320 numbered
-914 8 import textwrap
-930 238 GLOBAL: list[str] = []
-933 330 print(dead(100, Resource("first")))
-937 331 print(generators())
-940 332 print(withs())
-943 333 print(excepts())
-946 334 print(calls())
-949 335 print(bigints())
-952 336 print(nested(Quiet(), Mgr(), True))
-956 337 print(text_first(Quiet(), Mgr(), True))
-960 338 print(replaced())
-963 339 print(local(), closure(), module_var(), field(Box()))
+848 303 for k, v in d.items():
+852 304 d = {"z": ["y"]}
+853 305 churn(3)
+855 306 n += len(k) + len(v[0])
+861 303 for k, v in d.items():
+862 307 return n
+f 830 863 300 mapping
+866 310 def text() -> str:
+872 311 s = "abc" + str(123456)
+873 312 out = ""
+875 313 for c in s:
+878 314 s = "x"
+879 315 churn(3)
+880 316 out += c
+883 317 return out
+f 867 884 310 text
+887 320 def numbered() -> str:
+894 321 q = fresh(40)
+895 322 out = ""
+897 323 for i, e in enumerate(q):
+904 324 q = ["other"]
+905 325 churn(3)
+907 326 out += e + str(i)
+911 327 return out
+f 888 912 320 numbered
+915 8 import textwrap
+931 238 GLOBAL: list[str] = []
+934 330 print(dead(100, Resource("first")))
+938 331 print(generators())
+941 332 print(withs())
+944 333 print(excepts())
+947 334 print(calls())
+950 335 print(bigints())
+953 336 print(nested(Quiet(), Mgr(), True))
+957 337 print(text_first(Quiet(), Mgr(), True))
+961 338 print(replaced())
+964 339 print(local(), closure(), module_var(), field(Box()))
 972 340 print(mapping(), text(), numbered())
-f 915 977 1 <module>
-981 8 import textwrap
+f 916 976 1 <module>
+980 8 import textwrap

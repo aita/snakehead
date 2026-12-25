@@ -40,7 +40,7 @@ SNK_SMALL Int Out::write(str s)
         s = "{" + s.slice(tmp_1 + 1, py::len(s));  SNK_KEEP(s); SNK_GC();
     }
             SNK_GC();
-    py::print_with(" ", "", s);  SNK_KEEP(s); SNK_CHECK_GC(17);
+    py::print_with(" ", "", s);  SNK_CHECK_GC(17);
     return py::len(s);
 }
 
@@ -133,7 +133,7 @@ void scalars()
                 nullptr, true, false);  SNK_KEEP(made_78_45_); SNK_GC();
         if (made_78_45_ != none) {
             ::snk::_snakehead_log::_deliver(*made_78_45_, "log_values", 20, "none", "log_values.py",
-                    78, "scalars");  SNK_KEEP(made_78_45_); SNK_CHECK_GC(78);
+                    78, "scalars");  SNK_CHECK_GC(78);
         }
                 SNK_DROP(made_78_45_);
     }
@@ -154,10 +154,10 @@ void scalars()
         Optional<dict<str, Any>> made_79_82_ =
                 py::log::emit("log_values", 20, "ints", "a b c d e f g", "log_values.py", 79,
                 "scalars", 0, b_79_82_, c_79_82_, d_79_82_, e_79_82_, f_79_82_, g_79_82_);
-                SNK_KEEP(made_79_82_, d_79_82_, e_79_82_); SNK_GC();
+                SNK_KEEP(made_79_82_); SNK_GC();
         if (made_79_82_ != none) {
             ::snk::_snakehead_log::_deliver(*made_79_82_, "log_values", 20, "ints", "log_values.py",
-                    79, "scalars");  SNK_KEEP(made_79_82_); SNK_CHECK_GC(79);
+                    79, "scalars");  SNK_CHECK_GC(79);
         }
                 SNK_DROP(made_79_82_);
     }
@@ -255,10 +255,10 @@ void scalars()
     if (py::log::on<"log_values", 20>()) {
         Optional<dict<str, Any>> made_80_41_ =
                 py::log::emit("log_values", 20, "long", "n m", "log_values.py", 80, "scalars",
-                n_80_41_, m_80_41_);  SNK_KEEP(made_80_41_, n_80_41_, m_80_41_); SNK_GC();
+                n_80_41_, m_80_41_);  SNK_KEEP(made_80_41_); SNK_GC();
         if (made_80_41_ != none) {
             ::snk::_snakehead_log::_deliver(*made_80_41_, "log_values", 20, "long", "log_values.py",
-                    80, "scalars");  SNK_KEEP(made_80_41_); SNK_CHECK_GC(80);
+                    80, "scalars");  SNK_CHECK_GC(80);
         }
                 SNK_DROP(made_80_41_);
     }
@@ -274,7 +274,7 @@ void scalars()
                 SNK_KEEP(made_81_102_); SNK_GC();
         if (made_81_102_ != none) {
             ::snk::_snakehead_log::_deliver(*made_81_102_, "log_values", 20, "floats",
-                    "log_values.py", 81, "scalars");  SNK_KEEP(made_81_102_); SNK_CHECK_GC(81);
+                    "log_values.py", 81, "scalars");  SNK_CHECK_GC(81);
         }
                 SNK_DROP(made_81_102_);
     }
@@ -286,7 +286,7 @@ void scalars()
                 "back\\slash");  SNK_KEEP(made_82_138_); SNK_GC();
         if (made_82_138_ != none) {
             ::snk::_snakehead_log::_deliver(*made_82_138_, "log_values", 20, "strs",
-                    "log_values.py", 82, "scalars");  SNK_KEEP(made_82_138_); SNK_CHECK_GC(82);
+                    "log_values.py", 82, "scalars");  SNK_CHECK_GC(82);
         }
                 SNK_DROP(made_82_138_);
     }
@@ -295,11 +295,10 @@ void scalars()
     if (py::log::on<"log_values", 20>()) {
         Optional<dict<str, Any>> made_83_82_ =
                 py::log::emit("log_values", 20, "odd", "a b c d e", "log_values.py", 83, "scalars",
-                " ", b_83_82_, "\033[31m", "\177", " ");
-                SNK_KEEP(made_83_82_, b_83_82_); SNK_GC();
+                " ", b_83_82_, "\033[31m", "\177", " ");  SNK_KEEP(made_83_82_); SNK_GC();
         if (made_83_82_ != none) {
             ::snk::_snakehead_log::_deliver(*made_83_82_, "log_values", 20, "odd", "log_values.py",
-                    83, "scalars");  SNK_KEEP(made_83_82_); SNK_CHECK_GC(83);
+                    83, "scalars");  SNK_CHECK_GC(83);
         }
                 SNK_DROP(made_83_82_);
     }
@@ -311,11 +310,10 @@ void scalars()
     if (py::log::on<"log_values", 20>()) {
         Optional<dict<str, Any>> made_84_78_ =
                 py::log::emit("log_values", 20, "unions", "a b c d", "log_values.py", 84, "scalars",
-                a_84_78_, b_84_78_, c_84_78_, d_84_78_);
-                SNK_KEEP(made_84_78_, a_84_78_, b_84_78_, c_84_78_, d_84_78_); SNK_GC();
+                a_84_78_, b_84_78_, c_84_78_, d_84_78_);  SNK_KEEP(made_84_78_); SNK_GC();
         if (made_84_78_ != none) {
             ::snk::_snakehead_log::_deliver(*made_84_78_, "log_values", 20, "unions",
-                    "log_values.py", 84, "scalars");  SNK_KEEP(made_84_78_); SNK_CHECK_GC(84);
+                    "log_values.py", 84, "scalars");  SNK_CHECK_GC(84);
         }
                 SNK_DROP(made_84_78_);
     }
@@ -342,7 +340,7 @@ void containers()
                 SNK_KEEP(made_88_102_); SNK_CHECK_GC(88);
         if (made_88_102_ != none) {
             ::snk::_snakehead_log::_deliver(*made_88_102_, "log_values", 20, "lists",
-                    "log_values.py", 88, "containers");  SNK_KEEP(made_88_102_); SNK_CHECK_GC(88);
+                    "log_values.py", 88, "containers");  SNK_CHECK_GC(88);
         }
                 SNK_DROP(made_88_102_);
     }
@@ -356,7 +354,7 @@ void containers()
                 list<Any>());  SNK_KEEP(made_89_67_); SNK_CHECK_GC(89);
         if (made_89_67_ != none) {
             ::snk::_snakehead_log::_deliver(*made_89_67_, "log_values", 20, "tuples",
-                    "log_values.py", 89, "containers");  SNK_KEEP(made_89_67_); SNK_CHECK_GC(89);
+                    "log_values.py", 89, "containers");  SNK_CHECK_GC(89);
         }
                 SNK_DROP(made_89_67_);
     }
@@ -370,7 +368,7 @@ void containers()
                 {"x=y", py::box(Int(3))}});  SNK_KEEP(made_90_91_); SNK_CHECK_GC(90);
         if (made_90_91_ != none) {
             ::snk::_snakehead_log::_deliver(*made_90_91_, "log_values", 20, "dicts",
-                    "log_values.py", 90, "containers");  SNK_KEEP(made_90_91_); SNK_CHECK_GC(90);
+                    "log_values.py", 90, "containers");  SNK_CHECK_GC(90);
         }
                 SNK_DROP(made_90_91_);
     }
@@ -382,10 +380,10 @@ void containers()
     if (py::log::on<"log_values", 20>()) {
         Optional<dict<str, Any>> made_94_54_ =
                 py::log::emit("log_values", 20, "typed", "xs names pairs", "log_values.py", 94,
-                "containers", xs, names, pairs);  SNK_KEEP(made_94_54_, xs, names, pairs); SNK_GC();
+                "containers", xs, names, pairs);  SNK_KEEP(made_94_54_); SNK_GC();
         if (made_94_54_ != none) {
             ::snk::_snakehead_log::_deliver(*made_94_54_, "log_values", 20, "typed",
-                    "log_values.py", 94, "containers");  SNK_KEEP(made_94_54_); SNK_CHECK_GC(94);
+                    "log_values.py", 94, "containers");  SNK_CHECK_GC(94);
         }
                 SNK_DROP(made_94_54_);
     }
@@ -399,7 +397,7 @@ void containers()
                 {"Accept", py::box(str("*/*"))}})}});  SNK_KEEP(made_95_93_); SNK_CHECK_GC(95);
         if (made_95_93_ != none) {
             ::snk::_snakehead_log::_deliver(*made_95_93_, "log_values", 20, "nested",
-                    "log_values.py", 95, "containers");  SNK_KEEP(made_95_93_); SNK_CHECK_GC(95);
+                    "log_values.py", 95, "containers");  SNK_CHECK_GC(95);
         }
                 SNK_DROP(made_95_93_);
     }
@@ -461,10 +459,10 @@ void objects()
         Optional<dict<str, Any>> made_99_111_ =
                 py::log::emit("log_values", 20, "enums", "a b c d e f g", "log_values.py", 99,
                 "objects", Color::RED, Color::BLUE, Level::LOW, Kind::A, Perm::R, f_99_111_,
-                g_99_111_);  SNK_KEEP(made_99_111_, f_99_111_, g_99_111_); SNK_GC();
+                g_99_111_);  SNK_KEEP(made_99_111_); SNK_GC();
         if (made_99_111_ != none) {
             ::snk::_snakehead_log::_deliver(*made_99_111_, "log_values", 20, "enums",
-                    "log_values.py", 99, "objects");  SNK_KEEP(made_99_111_); SNK_CHECK_GC(99);
+                    "log_values.py", 99, "objects");  SNK_CHECK_GC(99);
         }
                 SNK_DROP(made_99_111_);
     }
@@ -475,7 +473,7 @@ void objects()
                 list<Color>{Color::RED, Color::BLUE});  SNK_KEEP(made_100_53_); SNK_GC();
         if (made_100_53_ != none) {
             ::snk::_snakehead_log::_deliver(*made_100_53_, "log_values", 20, "enum list",
-                    "log_values.py", 100, "objects");  SNK_KEEP(made_100_53_); SNK_CHECK_GC(100);
+                    "log_values.py", 100, "objects");  SNK_CHECK_GC(100);
         }
                 SNK_DROP(made_100_53_);
     }
@@ -491,11 +489,10 @@ void objects()
         Optional<dict<str, Any>> made_101_110_ =
                 py::log::emit("log_values", 20, "objects", "p n ns by", "log_values.py", 101,
                 "objects", p_101_110_, n_101_110_, ns_101_110_, by_101_110_);
-                SNK_KEEP(made_101_110_, p_101_110_, n_101_110_, ns_101_110_, by_101_110_);
-                SNK_CHECK_GC(101);
+                SNK_KEEP(made_101_110_); SNK_CHECK_GC(101);
         if (made_101_110_ != none) {
             ::snk::_snakehead_log::_deliver(*made_101_110_, "log_values", 20, "objects",
-                    "log_values.py", 101, "objects");  SNK_KEEP(made_101_110_); SNK_CHECK_GC(101);
+                    "log_values.py", 101, "objects");  SNK_CHECK_GC(101);
         }
                 SNK_DROP(made_101_110_);
     }
@@ -506,11 +503,10 @@ void objects()
     if (py::log::on<"log_values", 20>()) {
         Optional<dict<str, Any>> made_102_60_ =
                 py::log::emit("log_values", 20, "broken", "b q bs", "log_values.py", 102, "objects",
-                b_102_60_, q_102_60_, bs_102_60_);
-                SNK_KEEP(made_102_60_, b_102_60_, q_102_60_, bs_102_60_); SNK_CHECK_GC(102);
+                b_102_60_, q_102_60_, bs_102_60_);  SNK_KEEP(made_102_60_); SNK_CHECK_GC(102);
         if (made_102_60_ != none) {
             ::snk::_snakehead_log::_deliver(*made_102_60_, "log_values", 20, "broken",
-                    "log_values.py", 102, "objects");  SNK_KEEP(made_102_60_); SNK_CHECK_GC(102);
+                    "log_values.py", 102, "objects");  SNK_CHECK_GC(102);
         }
                 SNK_DROP(made_102_60_);
     }
@@ -521,10 +517,10 @@ void objects()
     if (py::log::on<"log_values", 20>()) {
         Optional<dict<str, Any>> made_103_55_ =
                 py::log::emit("log_values", 20, "bytes", "a b", "log_values.py", 103, "objects",
-                a_103_55_, b_103_55_);  SNK_KEEP(made_103_55_, a_103_55_, b_103_55_); SNK_GC();
+                a_103_55_, b_103_55_);  SNK_KEEP(made_103_55_); SNK_GC();
         if (made_103_55_ != none) {
             ::snk::_snakehead_log::_deliver(*made_103_55_, "log_values", 20, "bytes",
-                    "log_values.py", 103, "objects");  SNK_KEEP(made_103_55_); SNK_CHECK_GC(103);
+                    "log_values.py", 103, "objects");  SNK_CHECK_GC(103);
         }
                 SNK_DROP(made_103_55_);
     }
@@ -547,11 +543,10 @@ void objects()
         Optional<dict<str, Any>> made_105_50_ =
                 py::log::emit("log_values", 20, "datetimes", "a b c d e", "log_values.py", 104,
                 "objects", a_105_50_, b_105_50_, c_105_50_, d_105_50_, e_105_50_);
-                SNK_KEEP(made_105_50_, a_105_50_, b_105_50_, c_105_50_, d_105_50_, e_105_50_);
-                SNK_CHECK_GC(104);
+                SNK_KEEP(made_105_50_); SNK_CHECK_GC(104);
         if (made_105_50_ != none) {
             ::snk::_snakehead_log::_deliver(*made_105_50_, "log_values", 20, "datetimes",
-                    "log_values.py", 104, "objects");  SNK_KEEP(made_105_50_); SNK_CHECK_GC(104);
+                    "log_values.py", 104, "objects");  SNK_CHECK_GC(104);
         }
                 SNK_DROP(made_105_50_);
     }
@@ -615,11 +610,10 @@ void objects()
         Optional<dict<str, Any>> made_107_36_ =
                 py::log::emit("log_values", 20, "deltas", "a b c d e", "log_values.py", 106,
                 "objects", a_107_36_, b_107_36_, c_107_36_, d_107_36_, e_107_36_);
-                SNK_KEEP(made_107_36_, a_107_36_, b_107_36_, c_107_36_, d_107_36_, e_107_36_);
-                SNK_CHECK_GC(106);
+                SNK_KEEP(made_107_36_); SNK_CHECK_GC(106);
         if (made_107_36_ != none) {
             ::snk::_snakehead_log::_deliver(*made_107_36_, "log_values", 20, "deltas",
-                    "log_values.py", 106, "objects");  SNK_KEEP(made_107_36_); SNK_CHECK_GC(106);
+                    "log_values.py", 106, "objects");  SNK_CHECK_GC(106);
         }
                 SNK_DROP(made_107_36_);
     }
@@ -634,10 +628,10 @@ SNK_SMALL void held(Any x)
     if (py::log::on<"log_values", 20>()) {
         Optional<dict<str, Any>> made_111_35_ =
                 py::log::emit("log_values", 20, "any", "x xs", "log_values.py", 111, "held", x,
-                list<Any>{x, x});  SNK_KEEP(made_111_35_, x); SNK_CHECK_GC(111);
+                list<Any>{x, x});  SNK_KEEP(made_111_35_); SNK_CHECK_GC(111);
         if (made_111_35_ != none) {
             ::snk::_snakehead_log::_deliver(*made_111_35_, "log_values", 20, "any", "log_values.py",
-                    111, "held");  SNK_KEEP(made_111_35_); SNK_CHECK_GC(111);
+                    111, "held");  SNK_CHECK_GC(111);
         }
                 SNK_DROP(made_111_35_);
     }
@@ -685,8 +679,7 @@ void exceptions()
                     "exceptions", e);  SNK_KEEP(made_128_36_); SNK_GC();
             if (made_128_36_ != none) {
                 ::snk::_snakehead_log::_deliver(*made_128_36_, "log_values", 40, "failed",
-                        "log_values.py", 128, "exceptions");
-                        SNK_KEEP(made_128_36_); SNK_CHECK_GC(128);
+                        "log_values.py", 128, "exceptions");  SNK_CHECK_GC(128);
             }
                     SNK_DROP(made_128_36_);
         }
@@ -698,8 +691,7 @@ void exceptions()
                     SNK_KEEP(made_129_42_); SNK_CHECK_GC(129);
             if (made_129_42_ != none) {
                 ::snk::_snakehead_log::_deliver(*made_129_42_, "log_values", 40, "in a list",
-                        "log_values.py", 129, "exceptions");
-                        SNK_KEEP(made_129_42_); SNK_CHECK_GC(129);
+                        "log_values.py", 129, "exceptions");  SNK_CHECK_GC(129);
             }
                     SNK_DROP(made_129_42_);
         }
@@ -711,8 +703,7 @@ void exceptions()
                     "exceptions", e, 1);  SNK_KEEP(made_131_44_); SNK_GC();
             if (made_131_44_ != none) {
                 ::snk::_snakehead_log::_deliver(*made_131_44_, "log_values", 40, "noted",
-                        "log_values.py", 131, "exceptions");
-                        SNK_KEEP(made_131_44_); SNK_CHECK_GC(131);
+                        "log_values.py", 131, "exceptions");  SNK_CHECK_GC(131);
             }
                     SNK_DROP(made_131_44_);
         }
@@ -732,8 +723,7 @@ void exceptions()
                     "exceptions", e);  SNK_KEEP(made_138_36_); SNK_GC();
             if (made_138_36_ != none) {
                 ::snk::_snakehead_log::_deliver(*made_138_36_, "log_values", 40, "caused",
-                        "log_values.py", 138, "exceptions");
-                        SNK_KEEP(made_138_36_); SNK_CHECK_GC(138);
+                        "log_values.py", 138, "exceptions");  SNK_CHECK_GC(138);
             }
                     SNK_DROP(made_138_36_);
         }
@@ -753,8 +743,7 @@ void exceptions()
                     "exceptions", e);  SNK_KEEP(made_145_44_); SNK_GC();
             if (made_145_44_ != none) {
                 ::snk::_snakehead_log::_deliver(*made_145_44_, "log_values", 40, "while handling",
-                        "log_values.py", 145, "exceptions");
-                        SNK_KEEP(made_145_44_); SNK_CHECK_GC(145);
+                        "log_values.py", 145, "exceptions");  SNK_CHECK_GC(145);
             }
                     SNK_DROP(made_145_44_);
         }
@@ -765,10 +754,10 @@ void exceptions()
     if (py::log::on<"log_values", 40>()) {
         Optional<dict<str, Any>> made_146_60_ =
                 py::log::emit("log_values", 40, "never raised", "error", "log_values.py", 146,
-                "exceptions", error_146_60_);  SNK_KEEP(made_146_60_, error_146_60_); SNK_GC();
+                "exceptions", error_146_60_);  SNK_KEEP(made_146_60_); SNK_GC();
         if (made_146_60_ != none) {
             ::snk::_snakehead_log::_deliver(*made_146_60_, "log_values", 40, "never raised",
-                    "log_values.py", 146, "exceptions");  SNK_KEEP(made_146_60_); SNK_CHECK_GC(146);
+                    "log_values.py", 146, "exceptions");  SNK_CHECK_GC(146);
         }
                 SNK_DROP(made_146_60_);
     }
@@ -786,28 +775,28 @@ void cycles()
             (ValueError*) top, (ValueError*) e, (Optional<dict<str, Any>>) made_168_32_);
 
     list<Any> xs{py::box(Int(1))};  SNK_KEEP(xs); SNK_GC();
-    xs.append(py::box(xs));  SNK_KEEP(xs); SNK_GC();
+    xs.append(py::box(xs));  SNK_GC();
     if (py::log::on<"log_values", 20>()) {
         Optional<dict<str, Any>> made_152_27_ =
                 py::log::emit("log_values", 20, "list", "xs", "log_values.py", 152, "cycles", xs);
-                SNK_KEEP(made_152_27_, xs); SNK_CHECK_GC(152);
+                SNK_KEEP(made_152_27_); SNK_CHECK_GC(152);
         if (made_152_27_ != none) {
             ::snk::_snakehead_log::_deliver(*made_152_27_, "log_values", 20, "list",
-                    "log_values.py", 152, "cycles");  SNK_KEEP(made_152_27_); SNK_CHECK_GC(152);
+                    "log_values.py", 152, "cycles");  SNK_CHECK_GC(152);
         }
                 SNK_DROP(made_152_27_);
     }
             SNK_GC();
     dict<str, Any> d = dict<str, Any>{{"a", py::box(Int(1))}};  SNK_KEEP(d); SNK_GC();
-    d.set("self", py::box(d));  SNK_KEEP(d); SNK_GC();
-    d.set("xs", py::box(list<Any>{py::box(d), py::box(d)}));  SNK_KEEP(d); SNK_DROP(xs); SNK_GC();
+    d.set("self", py::box(d));  SNK_GC();
+    d.set("xs", py::box(list<Any>{py::box(d), py::box(d)}));  SNK_DROP(xs); SNK_GC();
     if (py::log::on<"log_values", 20>()) {
         Optional<dict<str, Any>> made_156_25_ =
                 py::log::emit("log_values", 20, "dict", "d", "log_values.py", 156, "cycles", d);
-                SNK_KEEP(made_156_25_, d); SNK_CHECK_GC(156);
+                SNK_KEEP(made_156_25_); SNK_CHECK_GC(156);
         if (made_156_25_ != none) {
             ::snk::_snakehead_log::_deliver(*made_156_25_, "log_values", 20, "dict",
-                    "log_values.py", 156, "cycles");  SNK_KEEP(made_156_25_); SNK_CHECK_GC(156);
+                    "log_values.py", 156, "cycles");  SNK_CHECK_GC(156);
         }
                 SNK_DROP(made_156_25_);
     }
@@ -819,7 +808,7 @@ void cycles()
                 list<list<Int>>{same, same});  SNK_KEEP(made_158_37_); SNK_GC();
         if (made_158_37_ != none) {
             ::snk::_snakehead_log::_deliver(*made_158_37_, "log_values", 20, "twice",
-                    "log_values.py", 158, "cycles");  SNK_KEEP(made_158_37_); SNK_CHECK_GC(158);
+                    "log_values.py", 158, "cycles");  SNK_CHECK_GC(158);
         }
                 SNK_DROP(made_158_37_);
     }
@@ -840,7 +829,7 @@ void cycles()
                 a);  SNK_KEEP(made_162_32_); SNK_GC();
         if (made_162_32_ != none) {
             ::snk::_snakehead_log::_deliver(*made_162_32_, "log_values", 40, "errors",
-                    "log_values.py", 162, "cycles");  SNK_KEEP(made_162_32_); SNK_CHECK_GC(162);
+                    "log_values.py", 162, "cycles");  SNK_CHECK_GC(162);
         }
                 SNK_DROP(made_162_32_);
     }
@@ -858,10 +847,10 @@ void cycles()
     if (py::log::on<"log_values", 40>()) {
         Optional<dict<str, Any>> made_168_32_ =
                 py::log::emit("log_values", 40, "deep", "error", "log_values.py", 168, "cycles",
-                top);  SNK_KEEP(made_168_32_, top); SNK_GC();
+                top);  SNK_KEEP(made_168_32_); SNK_GC();
         if (made_168_32_ != none) {
             ::snk::_snakehead_log::_deliver(*made_168_32_, "log_values", 40, "deep",
-                    "log_values.py", 168, "cycles");  SNK_KEEP(made_168_32_); SNK_CHECK_GC(168);
+                    "log_values.py", 168, "cycles");  SNK_CHECK_GC(168);
         }
                 SNK_DROP(made_168_32_);
     }

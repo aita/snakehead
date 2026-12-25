@@ -52,7 +52,6 @@ bool Manager::exit_(const py::Descriptor* exc_type, BaseException* exc, py::Trac
     str print_arg3 = py::exception_repr_or_none(exc);  SNK_KEEP(print_arg3); SNK_CHECK_GC(21);
     str print_text1 = py::type_repr(exc_type);  SNK_KEEP(print_text1); SNK_GC();
     py::print(print_arg0, print_text1, print_arg2, print_arg3, shown);
-            SNK_KEEP(print_arg0, print_arg2, print_arg3, print_text1);
             SNK_DROP(print_arg0, print_arg2, print_arg3, print_text1); SNK_CHECK_GC(21);
     return this->name == "swallow";
 }
@@ -206,7 +205,7 @@ void main()
     } SNK_EXCEPT(ValueError, e) {
         // L50: print("outside", e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(50);
-        py::print("outside", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(50);
+        py::print("outside", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(50);
     } SNK_END_TRY
     {
         auto&& held_4 = py::make<Quiet>();  SNK_KEEP(held_4);
@@ -219,18 +218,18 @@ void main()
     exit_arguments::numbers* numbers_1 = py::make<exit_arguments::numbers>();  SNK_KEEP(numbers_1);
     SNK_TRY {
         while (numbers_1->snk_h_next(n)) {  SNK_KEEP(n); SNK_GC_POLL(53);
-            py::print(n);  SNK_KEEP(n); SNK_CHECK(54);
+            py::print(n);  SNK_CHECK(54);
         }
                 SNK_KEEP(n); SNK_CHECK_GC(53);
     } SNK_FINALLY {
-        py::close_generator(numbers_1);  SNK_KEEP(numbers_1); SNK_GC();
+        py::close_generator(numbers_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(numbers_1); SNK_PASS();
     Generator<Int, py::NoneType, py::NoneType>* g = py::make<exit_arguments::numbers>();
             SNK_KEEP(g);
     // L56: print(next(g))
-    Int tmp_2 = py::next_or_stop(g);  SNK_KEEP(tmp_2, g); SNK_CHECK_GC(56);
-    py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_CHECK_GC(56);
-    py::close_by_hand(g);  SNK_KEEP(g); SNK_DROP(g); SNK_CHECK_GC(57);
+    Int tmp_2 = py::next_or_stop(g);  SNK_KEEP(tmp_2); SNK_CHECK_GC(56);
+    py::print(tmp_2);  SNK_CHECK_GC(56);
+    py::close_by_hand(g);  SNK_DROP(g); SNK_CHECK_GC(57);
 }
 
 // exit_arguments.py's top, which the initialisation runs.

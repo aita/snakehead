@@ -165,24 +165,24 @@ f 294 307 148 <lambda>
 363 136 print(largest([Card(2, "h"), Card(2, "s")]), largest([Point(1, 2), Point(1, 9)]))
 372 137 print(clamp(Version(7), Version(1), Version(5)).n, clamp(3, 1, 5), clamp(Card(1, "a"), Card(2, "a"), Card(3, "a")))
 384 138 print(same(Version(1), Version(1)), same(Version(1), Version(2)), same(Card(1, "a"), Card(1, "a")), same(Point(1, 2), Point(1, 2)))
-397 139 mixed: list[Version] = [Version(2, "v"), Beta(2, "b"), Version(1, "w")]
-400 140 print(largest(mixed).name, smallest(mixed).name)
-405 141 s: Sorted[Version] = Sorted()
-406 142 for n in [3, 1, 2]:
-409 143 s.add(Version(n))
-413 144 print([v.n for v in s.items], s.top().n)
-423 145 print(operator.lt(Version(1), Version(2)), operator.ge(Version(1), Version(2)))
-430 146 print(Range(1, 5).has(5), Range(Version(1), Version(5)).has(Version(3)), Range(Card(1, "a"), Card(1, "c")).has(Card(1, "b")))
-438 147 vs = [Version(1), Version(3), Version(5)]
-441 148 print(bisect.bisect_left(vs, Version(3)), bisect.bisect(vs, Version(3)))
-451 149 for xs in [[Strict(1), Strict(2)], [Strict(1), Strict(-2)]]:
-457 150 try:
-459 151 print(largest(xs).n)
-l 458 462
-464 153 print("raised", e)
-l 463 466
-f 311 469 133 main
-472 4 import bisect
-476 156 main()
-f 473 477 1 <module>
-481 4 import bisect
+396 139 mixed: list[Version] = [Version(2, "v"), Beta(2, "b"), Version(1, "w")]
+399 140 print(largest(mixed).name, smallest(mixed).name)
+404 141 s: Sorted[Version] = Sorted()
+405 142 for n in [3, 1, 2]:
+408 143 s.add(Version(n))
+412 144 print([v.n for v in s.items], s.top().n)
+422 145 print(operator.lt(Version(1), Version(2)), operator.ge(Version(1), Version(2)))
+429 146 print(Range(1, 5).has(5), Range(Version(1), Version(5)).has(Version(3)), Range(Card(1, "a"), Card(1, "c")).has(Card(1, "b")))
+437 147 vs = [Version(1), Version(3), Version(5)]
+440 148 print(bisect.bisect_left(vs, Version(3)), bisect.bisect(vs, Version(3)))
+449 149 for xs in [[Strict(1), Strict(2)], [Strict(1), Strict(-2)]]:
+455 150 try:
+457 151 print(largest(xs).n)
+l 456 460
+462 153 print("raised", e)
+l 461 464
+f 311 467 133 main
+470 4 import bisect
+474 156 main()
+f 471 475 1 <module>
+479 4 import bisect

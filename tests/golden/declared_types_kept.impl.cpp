@@ -41,7 +41,7 @@ void Grid::init_(Int w, Int h)
     if (ZuZu6_37_cut_1) {
         py::RangeLoop<true> ZuZu6_37_range_1 =
                 py::RangeLoop<true>(ZuZu6_37_from_1, ZuZu6_37_to_1, 1);
-                SNK_KEEP(ZuZu6_37_range_1, ZuZu6_37_from_1, ZuZu6_37_to_1); SNK_GC();
+                SNK_KEEP(ZuZu6_37_range_1); SNK_GC();
         Int ZuZu6_37_big_1;  SNK_KEEP(ZuZu6_37_big_1);
         for (; ZuZu6_37_range_1.next(ZuZu6_37_big_1); ) {
                     SNK_KEEP(ZuZu6_37_big_1); SNK_KEEP_MOVED(ZuZu6_37_range_1); SNK_GC_POLL(6);
@@ -91,7 +91,7 @@ void Grid::reset(Int n)
     if (ZuZu14_20_cut_1) {
         py::RangeLoop<true> ZuZu14_20_range_1 =
                 py::RangeLoop<true>(ZuZu14_20_from_1, ZuZu14_20_to_1, 1);
-                SNK_KEEP(ZuZu14_20_range_1, ZuZu14_20_from_1, ZuZu14_20_to_1); SNK_GC();
+                SNK_KEEP(ZuZu14_20_range_1); SNK_GC();
         Int ZuZu14_20_big_1;  SNK_KEEP(ZuZu14_20_big_1);
         for (; ZuZu14_20_range_1.next(ZuZu14_20_big_1); ) {
                     SNK_KEEP(ZuZu14_20_big_1); SNK_KEEP_MOVED(ZuZu14_20_range_1); SNK_GC_POLL(14);
@@ -119,12 +119,12 @@ void Grid::reset(Int n)
             SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(15);
             // L15: {str(i): [] for i in range(n)}
-            str tmp_1 = py::to_str(i_big_1);  SNK_KEEP(tmp_1, i_big_1); SNK_CHECK(15);
+            str tmp_1 = py::to_str(i_big_1);  SNK_KEEP(tmp_1); SNK_CHECK(15);
             comp_2.set(tmp_1, list<Int>());  SNK_DROP(tmp_1);
         }
                 SNK_GC();
@@ -148,7 +148,7 @@ void Grid::reset(Int n)
             SNK_KEEP(i_from_1_2, i_to_1_2);
     if (i_cut_1_2) {
         py::RangeLoop<true> i_range_1_2 = py::RangeLoop<true>(i_from_1_2, i_to_1_2, 1);
-                SNK_KEEP(i_range_1_2, i_from_1_2, i_to_1_2); SNK_GC();
+                SNK_KEEP(i_range_1_2); SNK_GC();
         Int i_big_1_2;  SNK_KEEP(i_big_1_2);
         for (; i_range_1_2.next(i_big_1_2); ) {
                     SNK_KEEP(i_big_1_2); SNK_KEEP_MOVED(i_range_1_2); SNK_GC_POLL(16);
@@ -178,7 +178,7 @@ void Grid::reset(Int n)
             SNK_KEEP(i_from_1_3, i_to_1_3);
     if (i_cut_1_3) {
         py::RangeLoop<true> i_range_1_3 = py::RangeLoop<true>(i_from_1_3, i_to_1_3, 1);
-                SNK_KEEP(i_range_1_3, i_from_1_3, i_to_1_3); SNK_GC();
+                SNK_KEEP(i_range_1_3); SNK_GC();
         Int i_big_1_3;  SNK_KEEP(i_big_1_3);
         for (; i_range_1_3.next(i_big_1_3); ) {
                     SNK_KEEP(i_big_1_3); SNK_KEEP_MOVED(i_range_1_3); SNK_GC_POLL(17);
@@ -207,7 +207,7 @@ void Grid::reset(Int n)
     if (ZuZu18_20_cut_1) {
         py::RangeLoop<true> ZuZu18_20_range_1 =
                 py::RangeLoop<true>(ZuZu18_20_from_1, ZuZu18_20_to_1, 1);
-                SNK_KEEP(ZuZu18_20_range_1, ZuZu18_20_from_1, ZuZu18_20_to_1); SNK_GC();
+                SNK_KEEP(ZuZu18_20_range_1); SNK_GC();
         Int ZuZu18_20_big_1;  SNK_KEEP(ZuZu18_20_big_1);
         for (; ZuZu18_20_range_1.next(ZuZu18_20_big_1); ) {
                     SNK_KEEP(ZuZu18_20_big_1); SNK_KEEP_MOVED(ZuZu18_20_range_1); SNK_GC_POLL(18);
@@ -245,11 +245,10 @@ void loops(Optional<str> v, std::variant<Int, str> x, Shape* s)
         auto&& held = list<str>{"a", "b"};  SNK_KEEP(held);
         for (str item31_8 : held) {  SNK_KEEP(item31_8); SNK_GC_POLL(31);
             v = Optional<str>{py::some, item31_8};  SNK_KEEP(v);
-            if (*v == "a") {  SNK_KEEP(v);
+            if (*v == "a") {
                 continue;
-            } else {  SNK_KEEP(v);
             }
-            py::print((*v).upper());  SNK_KEEP(v); SNK_CHECK(34);
+            py::print((*v).upper());  SNK_CHECK(34);
         }
     }
     py::print(declared_types_kept::union_text_(v));  SNK_CHECK_GC(35);
@@ -257,10 +256,9 @@ void loops(Optional<str> v, std::variant<Int, str> x, Shape* s)
         auto&& held_2 = list<Int>{1, 2};  SNK_KEEP(held_2);
         for (Int item36_8 : held_2) {  SNK_KEEP(item36_8); SNK_GC_POLL(36);
             x = std::variant<Int, str>{std::in_place_index<0>, item36_8};  SNK_KEEP(x);
-            py::print(*std::get_if<0>(&x) + 1);  SNK_KEEP(x); SNK_CHECK(37);
-            if (*std::get_if<0>(&x) == 2) {  SNK_KEEP(x);
+            py::print(*std::get_if<0>(&x) + 1);  SNK_CHECK(37);
+            if (*std::get_if<0>(&x) == 2) {
                 break;
-            } else {  SNK_KEEP(x);
             }
         }
     }
@@ -291,9 +289,9 @@ void loops(Optional<str> v, std::variant<Int, str> x, Shape* s)
     for (std::int64_t item47_8 = 0; item47_8 < 2; item47_8++) {  SNK_GC();
         x = std::variant<Int, str>{std::in_place_index<0>, item47_8};  SNK_KEEP(x);
         // L48: x = str(x)
-        str tmp_1 = py::to_str(*std::get_if<0>(&x));  SNK_KEEP(x); SNK_CHECK(48);
+        str tmp_1 = py::to_str(*std::get_if<0>(&x));  SNK_CHECK(48);
         x = std::variant<Int, str>{std::in_place_index<1>, tmp_1};  SNK_KEEP(x);
-        py::print(*std::get_if<1>(&x) + "!");  SNK_KEEP(x); SNK_CHECK(49);
+        py::print(*std::get_if<1>(&x) + "!");  SNK_CHECK(49);
     }
 }
 

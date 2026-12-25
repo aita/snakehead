@@ -593,8 +593,7 @@ void snk_h_top()
     str print_text3 = print_arg3->str_();  SNK_DROP(print_arg3); SNK_CHECK(72);
     str print_text5 = print_arg5->str_();  SNK_DROP(print_arg5); SNK_CHECK(72);
     py::print(print_text0, print_text1, print_text2, print_text3, print_arg4, print_text5,
-            print_arg6, print_arg7, print_arg8, print_arg9);
-            SNK_KEEP(print_arg8); SNK_CHECK_GC(72);
+            print_arg6, print_arg7, print_arg8, print_arg9);  SNK_CHECK_GC(72);
     // L84: print(c + c, c.twice(), c.dot(c), -c)
     Vec<std::int8_t>* print_arg0_2 = numeric_class::c->operator+(numeric_class::c);
             SNK_KEEP(print_arg0_2); SNK_CHECK(84);

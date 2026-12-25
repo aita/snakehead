@@ -65,7 +65,7 @@ str first(str path)
     ::snk::io::TextIOWrapper* tmp_1 =
             py::overload_member<4>(open_1, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_1, open_1); SNK_DROP(open_1); SNK_CHECK_GC(17);
+            SNK_KEEP(tmp_1); SNK_DROP(open_1); SNK_CHECK_GC(17);
     ::snk::io::TextIOBase_Zusnk_then_close_iterate* TextIOBase_snk_then_close_iterate_1 =
             py::make<::snk::io::TextIOBase_Zusnk_then_close_iterate>(tmp_1);
             SNK_KEEP(TextIOBase_snk_then_close_iterate_1); SNK_DROP(tmp_1);
@@ -78,8 +78,7 @@ str first(str path)
         }
                 SNK_KEEP(line); SNK_CHECK(17);
     } SNK_FINALLY {
-        py::close_generator(TextIOBase_snk_then_close_iterate_1);
-                SNK_KEEP(TextIOBase_snk_then_close_iterate_1); SNK_GC();
+        py::close_generator(TextIOBase_snk_then_close_iterate_1);  SNK_GC();
     } SNK_END_TRY
     if (returning)
         return result;
@@ -157,18 +156,17 @@ void loops(str path)
         while (TextIOBase_snk_then_close_iterate_1->snk_h_next(line)) {
                     SNK_KEEP(line); SNK_GC_POLL(30);
             // L31: print(repr(line), free() - before)
-            str snk_u = py::repr(line);  SNK_KEEP(snk_u, line);
+            str snk_u = py::repr(line);  SNK_KEEP(snk_u);
             Int free_1 = io_unnamed::free();  SNK_CHECK(31);
             Int snk_u_1 = free_1 - before;
-            py::print(snk_u, snk_u_1);  SNK_KEEP(snk_u); SNK_DROP(snk_u); SNK_CHECK(31);
+            py::print(snk_u, snk_u_1);  SNK_DROP(snk_u); SNK_CHECK(31);
             if (line == "two\n") {
                 break;
             }
         }
                 SNK_KEEP(line); SNK_CHECK(30);
     } SNK_FINALLY {
-        py::close_generator(TextIOBase_snk_then_close_iterate_1);
-                SNK_KEEP(TextIOBase_snk_then_close_iterate_1); SNK_GC();
+        py::close_generator(TextIOBase_snk_then_close_iterate_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(TextIOBase_snk_then_close_iterate_1); SNK_PASS();
     // L34: print("break", free() - before)
     Int free_2 = io_unnamed::free();  SNK_KEEP(free_2); SNK_CHECK(34);
@@ -197,12 +195,11 @@ void loops(str path)
             Int i = values_1.first;  SNK_KEEP(i);
             line = values_1.second;  SNK_KEEP(line);
             count35_19 += 1;  SNK_KEEP(count35_19);
-            py::print(i, py::repr(line));  SNK_KEEP(i, line); SNK_CHECK(36);
+            py::print(i, py::repr(line));  SNK_CHECK(36);
         }
                 SNK_KEEP(counted35_19); SNK_CHECK(35);
     } SNK_FINALLY {
-        py::close_generator(TextIOBase_snk_then_close_iterate_2);
-                SNK_KEEP(TextIOBase_snk_then_close_iterate_2); SNK_GC();
+        py::close_generator(TextIOBase_snk_then_close_iterate_2);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(TextIOBase_snk_then_close_iterate_2, counted35_19); SNK_PASS();
     // L37: print("enumerate", free() - before)
     Int free_3 = io_unnamed::free();  SNK_KEEP(free_3); SNK_CHECK(37);
@@ -210,7 +207,7 @@ void loops(str path)
     // L38: print(first(path), free() - before)
     str first_1 = io_unnamed::first(path);  SNK_KEEP(first_1); SNK_CHECK(38);
     Int free_4 = io_unnamed::free();  SNK_KEEP(free_4); SNK_CHECK(38);
-    py::print(first_1, free_4 - before);  SNK_KEEP(first_1); SNK_DROP(first_1); SNK_CHECK_GC(38);
+    py::print(first_1, free_4 - before);  SNK_DROP(first_1); SNK_CHECK_GC(38);
     SNK_TRY {
         // L40: for line in open(path):
         //          fails(1)
@@ -234,8 +231,7 @@ void loops(str path)
             }
                     SNK_KEEP(line); SNK_CHECK(40);
         } SNK_FINALLY {
-            py::close_generator(TextIOBase_snk_then_close_iterate_3);
-                    SNK_KEEP(TextIOBase_snk_then_close_iterate_3); SNK_GC();
+            py::close_generator(TextIOBase_snk_then_close_iterate_3);  SNK_GC();
         } SNK_END_GUARD  SNK_DROP(TextIOBase_snk_then_close_iterate_3); SNK_PASS();
     } SNK_EXCEPT(ValueError, e) {
         // L43: print("raised", e, free() - before)
@@ -243,13 +239,11 @@ void loops(str path)
         Int free_5 = io_unnamed::free();  SNK_CHECK(43);
         Int print_arg2 = free_5 - before;  SNK_KEEP(print_arg2);
         str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(43);
-        py::print("raised", print_text1, print_arg2);
-                SNK_KEEP(print_arg2, print_text1); SNK_DROP(print_text1); SNK_CHECK_GC(43);
+        py::print("raised", print_text1, print_arg2);  SNK_DROP(print_text1); SNK_CHECK_GC(43);
     } SNK_END_TRY
     // L44: print([line.strip() for line in open(path)], free() - before)
     list<str> comp;  SNK_KEEP(comp);
     str line_2;  SNK_KEEP(line_2);
-    // L44: [line.strip() for line in open(path)], free() - before)
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_4 =
             ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
@@ -269,15 +263,13 @@ void loops(str path)
         }
                 SNK_KEEP(line_2); SNK_CHECK(44);
     } SNK_FINALLY {
-        py::close_generator(TextIOBase_snk_then_close_iterate_4);
-                SNK_KEEP(TextIOBase_snk_then_close_iterate_4); SNK_GC();
+        py::close_generator(TextIOBase_snk_then_close_iterate_4);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(TextIOBase_snk_then_close_iterate_4, line_2); SNK_PASS();
     Int free_6 = io_unnamed::free();  SNK_KEEP(free_6); SNK_CHECK(44);
-    py::print(comp, free_6 - before);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(44);
+    py::print(comp, free_6 - before);  SNK_DROP(comp); SNK_CHECK_GC(44);
     // L45: print(list(open(path)), sorted(open(path)), free() - before)
     list<str> comp_2;  SNK_KEEP(comp_2);
     str elt;  SNK_KEEP(elt);
-    // L45: open(path)), sorted(open(path)), free() - before)
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_5 =
             ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
@@ -297,12 +289,10 @@ void loops(str path)
         }
                 SNK_KEEP(elt); SNK_CHECK(45);
     } SNK_FINALLY {
-        py::close_generator(TextIOBase_snk_then_close_iterate_5);
-                SNK_KEEP(TextIOBase_snk_then_close_iterate_5); SNK_GC();
+        py::close_generator(TextIOBase_snk_then_close_iterate_5);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(TextIOBase_snk_then_close_iterate_5, elt); SNK_PASS();
     list<str> comp_3;  SNK_KEEP(comp_3);
     str elt_2;  SNK_KEEP(elt_2);
-    // L45: open(path)), free() - before)
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_6 =
             ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
@@ -322,17 +312,14 @@ void loops(str path)
         }
                 SNK_KEEP(elt_2); SNK_CHECK(45);
     } SNK_FINALLY {
-        py::close_generator(TextIOBase_snk_then_close_iterate_6);
-                SNK_KEEP(TextIOBase_snk_then_close_iterate_6); SNK_GC();
+        py::close_generator(TextIOBase_snk_then_close_iterate_6);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(TextIOBase_snk_then_close_iterate_6, elt_2); SNK_PASS();
     comp_3.sort(false);  SNK_GC();
     Int free_7 = io_unnamed::free();  SNK_KEEP(free_7); SNK_CHECK(45);
-    py::print(comp_2, comp_3, free_7 - before);
-            SNK_KEEP(comp_2, comp_3); SNK_DROP(comp_2, comp_3); SNK_CHECK_GC(45);
+    py::print(comp_2, comp_3, free_7 - before);  SNK_DROP(comp_2, comp_3); SNK_CHECK_GC(45);
     // L46: print(sum([len(line) for line in open(path, "rb")]), free() - before)
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     bytes line_3;  SNK_KEEP(line_3);
-    // L46: [len(line) for line in open(path, "rb")]), free() - before)
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_7 =
             ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
@@ -352,11 +339,10 @@ void loops(str path)
         }
                 SNK_KEEP(line_3); SNK_CHECK(46);
     } SNK_FINALLY {
-        py::close_generator(BinaryBase_snk_then_close_iterate_1);
-                SNK_KEEP(BinaryBase_snk_then_close_iterate_1); SNK_GC();
+        py::close_generator(BinaryBase_snk_then_close_iterate_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(BinaryBase_snk_then_close_iterate_1, line_3); SNK_PASS();
     Int free_8 = io_unnamed::free();  SNK_KEEP(free_8); SNK_CHECK(46);
-    py::print(sum_of_comp, free_8 - before);  SNK_KEEP(sum_of_comp); SNK_CHECK_GC(46);
+    py::print(sum_of_comp, free_8 - before);  SNK_CHECK_GC(46);
     // L47: print(next(open(path)), next(open(path, "rb")), free() - before)
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_8 =
@@ -382,7 +368,6 @@ void loops(str path)
             SNK_KEEP(_snk_then_close_next_2); SNK_DROP(tmp_9); SNK_CHECK(47);
     Int free_9 = io_unnamed::free();  SNK_KEEP(free_9); SNK_CHECK(47);
     py::print(_snk_then_close_next_1, _snk_then_close_next_2, free_9 - before);
-            SNK_KEEP(_snk_then_close_next_1, _snk_then_close_next_2);
             SNK_DROP(_snk_then_close_next_1, _snk_then_close_next_2); SNK_CHECK_GC(47);
     // L48: print(next(open(path), "none"), next(open("/dev/null" if os.name == "posix" else "nul"),
     //         "none"), free() - before)
@@ -406,18 +391,15 @@ void loops(str path)
     ::snk::io::TextIOWrapper* tmp_12 =
             py::overload_member<4>(open_11, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_12, open_11); SNK_DROP(open_11); SNK_CHECK_GC(48);
+            SNK_KEEP(tmp_12); SNK_DROP(open_11); SNK_CHECK_GC(48);
     Iterator<str>* _snk_then_close_first_2 = tmp_12->_snk_then_close_first();  SNK_DROP(tmp_12);
     str tmp_13 = py::next_or(_snk_then_close_first_2, "none");  SNK_KEEP(tmp_13); SNK_CHECK_GC(48);
     Int free_10 = io_unnamed::free();  SNK_KEEP(free_10); SNK_CHECK(48);
-    py::print(tmp_11, tmp_13, free_10 - before);
-            SNK_KEEP(tmp_11, tmp_13); SNK_DROP(tmp_11, tmp_13); SNK_CHECK_GC(48);
+    py::print(tmp_11, tmp_13, free_10 - before);  SNK_DROP(tmp_11, tmp_13); SNK_CHECK_GC(48);
     // L49: print({line[0]: len(line) for line in open(path)}, any(line == "two\n" for line in
     //         open(path)), free() - before)
     dict<str, Int> comp_4;  SNK_KEEP(comp_4);
     str line_4;  SNK_KEEP(line_4);
-    // L49: {line[0]: len(line) for line in open(path)}, any(line == "two\n" for line in
-    //         open(path)), free() - before)
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_12 =
             ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
@@ -433,20 +415,16 @@ void loops(str path)
     SNK_TRY {
         while (TextIOBase_snk_then_close_iterate_7->snk_h_next(line_4)) {
                     SNK_KEEP(line_4); SNK_GC_POLL(49);
-            // L49: {line[0]: len(line) for line in open(path)}, any(line == "two\n" for line in
-            //         open(path)), free() - before)
             str item_1{};
             SNK_REQUIRE(line_4.item(0, item_1), 49);
             comp_4.set(item_1, py::len(line_4));
         }
                 SNK_KEEP(line_4); SNK_CHECK(49);
     } SNK_FINALLY {
-        py::close_generator(TextIOBase_snk_then_close_iterate_7);
-                SNK_KEEP(TextIOBase_snk_then_close_iterate_7); SNK_GC();
+        py::close_generator(TextIOBase_snk_then_close_iterate_7);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(TextIOBase_snk_then_close_iterate_7, line_4); SNK_PASS();
     bool comp_5 = false;
     str line_5;  SNK_KEEP(line_5);
-    // L49: any(line == "two\n" for line in open(path)), free() - before)
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_13 =
             ::snk::io::open(std::variant<::snk::snakehead_files::PathLike*, Int, str>{
@@ -469,12 +447,10 @@ void loops(str path)
         }
                 SNK_KEEP(line_5); SNK_CHECK(49);
     } SNK_FINALLY {
-        py::close_generator(TextIOBase_snk_then_close_iterate_8);
-                SNK_KEEP(TextIOBase_snk_then_close_iterate_8); SNK_GC();
+        py::close_generator(TextIOBase_snk_then_close_iterate_8);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(TextIOBase_snk_then_close_iterate_8, line_5); SNK_PASS();
     Int free_11 = io_unnamed::free();  SNK_KEEP(free_11); SNK_CHECK(49);
-    py::print(comp_4, comp_5, free_11 - before);
-            SNK_KEEP(comp_4); SNK_DROP(comp_4); SNK_CHECK_GC(49);
+    py::print(comp_4, comp_5, free_11 - before);  SNK_DROP(comp_4); SNK_CHECK_GC(49);
     // L50: for line in open(path):
     //          for other in open(path):
     //              if other == line:
@@ -523,13 +499,11 @@ void loops(str path)
                         SNK_KEEP(other); SNK_CHECK(51);
             } SNK_FINALLY {
                 py::close_generator(TextIOBase_snk_then_close_iterate_10);
-                        SNK_KEEP(TextIOBase_snk_then_close_iterate_10);
             } SNK_END_GUARD  SNK_DROP(TextIOBase_snk_then_close_iterate_10, other); SNK_PASS();
         }
                 SNK_KEEP(line); SNK_CHECK(50);
     } SNK_FINALLY {
-        py::close_generator(TextIOBase_snk_then_close_iterate_9);
-                SNK_KEEP(TextIOBase_snk_then_close_iterate_9); SNK_GC();
+        py::close_generator(TextIOBase_snk_then_close_iterate_9);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(TextIOBase_snk_then_close_iterate_9, line, path); SNK_PASS();
     // L55: print("else", free() - before)
     Int free_12 = io_unnamed::free();  SNK_KEEP(free_12); SNK_CHECK(55);
@@ -594,7 +568,7 @@ void statements(str path)
             path});  SNK_KEEP(getsize_1); SNK_CHECK(61);
     Int free_1 = io_unnamed::free();  SNK_KEEP(free_1); SNK_CHECK(61);
     py::print(_snk_then_close_read_1, getsize_1 > 0, free_1 - before);
-            SNK_KEEP(_snk_then_close_read_1); SNK_DROP(_snk_then_close_read_1); SNK_CHECK_GC(61);
+            SNK_DROP(_snk_then_close_read_1); SNK_CHECK_GC(61);
     // L62: print(open(path, "rb").read(3), open(path).readline(), open(path).readlines(), free() -
     //         before)
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
@@ -634,8 +608,6 @@ void statements(str path)
     Int free_2 = io_unnamed::free();  SNK_KEEP(free_2); SNK_CHECK(62);
     py::print(_snk_then_close_read_2, _snk_then_close_readline_1, _snk_then_close_readlines_1,
             free_2 - before);
-            SNK_KEEP(_snk_then_close_read_2, _snk_then_close_readline_1);
-            SNK_KEEP(_snk_then_close_readlines_1);
             SNK_DROP(_snk_then_close_read_2, _snk_then_close_readline_1);
             SNK_DROP(_snk_then_close_readlines_1); SNK_CHECK_GC(62);
     // L63: open(path, "a").writelines(["four\n", "five\n"])
@@ -678,8 +650,7 @@ void statements(str path)
             SNK_KEEP(snk_u_1); SNK_DROP(_snk_then_close_read_4); SNK_GC();
     Int free_3 = io_unnamed::free();  SNK_CHECK(64);
     Int snk_u_2 = free_3 - before;
-    py::print(snk_u, snk_u_1, snk_u_2);
-            SNK_KEEP(snk_u, snk_u_1); SNK_DROP(snk_u_1); SNK_CHECK_GC(64);
+    py::print(snk_u, snk_u_1, snk_u_2);  SNK_DROP(snk_u_1); SNK_CHECK_GC(64);
     SNK_TRY {
         // L66: open(path, "a").write(fails(1))
         std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
@@ -704,8 +675,7 @@ void statements(str path)
         Int free_4 = io_unnamed::free();  SNK_CHECK(68);
         Int print_arg2 = free_4 - before;  SNK_KEEP(print_arg2);
         str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(68);
-        py::print("argument", print_text1, print_arg2);
-                SNK_KEEP(print_arg2, print_text1); SNK_DROP(print_text1); SNK_CHECK_GC(68);
+        py::print("argument", print_text1, print_arg2);  SNK_DROP(print_text1); SNK_CHECK_GC(68);
     } SNK_END_TRY
     SNK_TRY {
         // L70: open(path).write("x")
@@ -727,7 +697,7 @@ void statements(str path)
         Int print_arg2_2 = free_5 - before;  SNK_KEEP(print_arg2_2);
         str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(72);
         py::print("method", print_text1_2, print_arg2_2);
-                SNK_KEEP(print_arg2_2, print_text1_2); SNK_DROP(print_text1_2); SNK_CHECK_GC(72);
+                SNK_DROP(print_text1_2); SNK_CHECK_GC(72);
     } SNK_END_TRY
     // L73: print("six", file=open(path, "a"))
     str data = py::format("six", "\n");  SNK_KEEP(data); SNK_GC();
@@ -757,7 +727,7 @@ void statements(str path)
             SNK_KEEP(snk_u_3); SNK_DROP(_snk_then_close_read_5); SNK_GC();
     Int free_6 = io_unnamed::free();  SNK_CHECK(74);
     Int snk_u_4 = free_6 - before;
-    py::print(snk_u_3, snk_u_4);  SNK_KEEP(snk_u_3); SNK_DROP(snk_u_3); SNK_CHECK_GC(74);
+    py::print(snk_u_3, snk_u_4);  SNK_DROP(snk_u_3); SNK_CHECK_GC(74);
     // L75: open(path + ".new", "w")
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_13 =
@@ -768,14 +738,14 @@ void statements(str path)
     ::snk::io::TextIOWrapper* tmp_13 =
             py::overload_member<4>(open_13, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_KEEP(tmp_13, open_13); SNK_DROP(open_13); SNK_CHECK_GC(75);
+            SNK_KEEP(tmp_13); SNK_DROP(open_13); SNK_CHECK_GC(75);
     tmp_13->close();  SNK_DROP(tmp_13); SNK_CHECK(75);
     // L76: print(os.path.getsize(path + ".new"), free() - before)
     Int getsize_2 = ::snk::posixpath::getsize(
             std::variant<::snk::snakehead_files::PathLike*, Int, str>{std::in_place_index<2>,
             path + ".new"});  SNK_KEEP(getsize_2); SNK_CHECK_GC(76);
     Int free_7 = io_unnamed::free();  SNK_KEEP(free_7); SNK_CHECK(76);
-    py::print(getsize_2, free_7 - before);  SNK_KEEP(getsize_2); SNK_CHECK_GC(76);
+    py::print(getsize_2, free_7 - before);  SNK_CHECK_GC(76);
     ::snk::os::remove(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             path + ".new"});  SNK_CHECK_GC(77);
     // L78: print(Path(path).open().readline(), free() - before)
@@ -796,8 +766,7 @@ void statements(str path)
             SNK_KEEP(_snk_then_close_readline_2); SNK_DROP(tmp_14); SNK_CHECK(78);
     Int free_8 = io_unnamed::free();  SNK_KEEP(free_8); SNK_CHECK(78);
     py::print(_snk_then_close_readline_2, free_8 - before);
-            SNK_KEEP(_snk_then_close_readline_2); SNK_DROP(_snk_then_close_readline_2);
-            SNK_CHECK_GC(78);
+            SNK_DROP(_snk_then_close_readline_2); SNK_CHECK_GC(78);
     str line;  SNK_KEEP(line);
     // L79: for line in Path(path).open():
     //          print(line.strip())
@@ -824,8 +793,7 @@ void statements(str path)
         }
                 SNK_KEEP(line); SNK_CHECK(79);
     } SNK_FINALLY {
-        py::close_generator(TextIOBase_snk_then_close_iterate_1);
-                SNK_KEEP(TextIOBase_snk_then_close_iterate_1); SNK_GC();
+        py::close_generator(TextIOBase_snk_then_close_iterate_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(TextIOBase_snk_then_close_iterate_1, line); SNK_PASS();
     // L81: print("path", free() - before)
     Int free_9 = io_unnamed::free();  SNK_KEEP(free_9); SNK_CHECK(81);

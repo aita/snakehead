@@ -121,14 +121,13 @@ void snk_h_top()
     for (std::int64_t i_3 = 0; i_3 < 2; ) {  SNK_GC_POLL(19);
         const std::int64_t i_end_1_3 = py::range_block_end(i_3, 2, 1);
         for (; i_3 < i_end_1_3; i_3++) {  SNK_GC();
-            // L19: {str(k(i)): v(i) for i in range(2)})
             Int k_14 = dict_eval_order::k(py::small(i_3));  SNK_CHECK(19);
             str tmp_1 = py::to_str(k_14);  SNK_CHECK(19);
             Int v_15 = dict_eval_order::v(py::small(i_3));  SNK_CHECK(19);
             comp_3.set(tmp_1, v_15);
         }
     }
-    py::print(dict_eval_order::f, comp_3);  SNK_KEEP(comp_3); SNK_DROP(comp_3); SNK_CHECK_GC(19);
+    py::print(dict_eval_order::f, comp_3);  SNK_DROP(comp_3); SNK_CHECK_GC(19);
 }
 
 // The module's initialisation (dict_eval_order.py's top): it runs once, at the first import of the

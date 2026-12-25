@@ -62,11 +62,9 @@ void main()
         for (str pattern : held) {  SNK_KEEP(pattern); SNK_GC_POLL(9);
             // L10: print(repr(pattern), [n for n in names if fnmatch.fnmatchcase(n, pattern)],
             //         repr(fnmatch.translate(pattern)))
-            str snk_u = py::repr(pattern);  SNK_KEEP(snk_u, pattern);
+            str snk_u = py::repr(pattern);  SNK_KEEP(snk_u);
             list<str> comp;  SNK_KEEP(comp);
             for (str n : names) {  SNK_KEEP(n); SNK_GC_POLL(10);
-                // L10: [n for n in names if fnmatch.fnmatchcase(n, pattern)],
-                //         repr(fnmatch.translate(pattern)))
                 bool fnmatchcase_1 = ::snk::fnmatch::fnmatchcase(n, pattern);  SNK_CHECK(10);
                 if (fnmatchcase_1) {
                     comp.append(n);
@@ -74,18 +72,17 @@ void main()
             }
             str translate_1 = ::snk::fnmatch::translate(pattern);  SNK_CHECK(10);
             str snk_u_1 = py::repr(translate_1);
-            py::print(snk_u, comp, snk_u_1);
-                    SNK_KEEP(comp, snk_u); SNK_DROP(comp, snk_u); SNK_CHECK(10);
+            py::print(snk_u, comp, snk_u_1);  SNK_DROP(comp, snk_u); SNK_CHECK(10);
         }
     }
     // L11: print(fnmatch.filter(names, "*.py"))
     list<str> filter_1 = ::snk::fnmatch::filter(py::iter_list(names), "*.py");
-            SNK_KEEP(filter_1, names); SNK_CHECK_GC(11);
-    py::print(filter_1);  SNK_KEEP(filter_1); SNK_DROP(filter_1); SNK_CHECK_GC(11);
+            SNK_KEEP(filter_1); SNK_CHECK_GC(11);
+    py::print(filter_1);  SNK_DROP(filter_1); SNK_CHECK_GC(11);
     // L12: print(fnmatch.filterfalse(names, "*.py"))
     list<str> filterfalse_1 = ::snk::fnmatch::filterfalse(py::iter_list(names), "*.py");
-            SNK_KEEP(filterfalse_1, names); SNK_DROP(names); SNK_CHECK_GC(12);
-    py::print(filterfalse_1);  SNK_KEEP(filterfalse_1); SNK_DROP(filterfalse_1); SNK_CHECK_GC(12);
+            SNK_KEEP(filterfalse_1); SNK_DROP(names); SNK_CHECK_GC(12);
+    py::print(filterfalse_1);  SNK_DROP(filterfalse_1); SNK_CHECK_GC(12);
     // L13: print(fnmatch.fnmatch("main.py", "main.*"), fnmatch.fnmatchcase("main.py", "MAIN.*"))
     bool fnmatch_1 = ::snk::fnmatch::fnmatch("main.py", "main.*");  SNK_CHECK(13);
     bool fnmatchcase_2 = ::snk::fnmatch::fnmatchcase("main.py", "MAIN.*");  SNK_CHECK(13);

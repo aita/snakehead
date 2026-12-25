@@ -6,34 +6,34 @@ file dynamic_when_run_mixed.impl.cpp dynamic_when_run_mixed.py
 f 27 34 8 p
 37 12 def ip(x, e):
 41 13 x **= e
-43 14 return x
-f 38 44 12 ip
-47 17 def code(f):
-54 18 try:
-55 19 f()
-l 55 56
-58 21 return e.code
-l 57 61
-62 18 try:
-f 48 65 17 code
-68 24 def a():
-73 25 raise SystemExit((1, 2))
-f 69 75 24 a
-78 28 def b():
-83 29 raise SystemExit([3])
-f 79 84 28 b
-87 32 def c():
-92 33 sys.exit(4)
-f 88 93 32 c
-96 36 def d():
-101 37 raise SystemExit
-f 97 102 36 d
-105 40 mix = [1, "a"]
-114 41 for m in mix:
-119 42 m = m * 2
-121 43 print(m)
-124 44 m = None
-126 45 print(p(2, -1), p(2, 3), ip(2, -2), ip(3, 2), pow(2, int("-3")), pow(2, int("3")))
-142 46 print(code(a), code(b), code(c), code(d))
-f 106 151 1 <module>
-155 40 mix = [1, "a"]
+42 14 return x
+f 38 43 12 ip
+46 17 def code(f):
+53 18 try:
+54 19 f()
+l 54 55
+57 21 return e.code
+l 56 60
+61 18 try:
+f 47 64 17 code
+67 24 def a():
+72 25 raise SystemExit((1, 2))
+f 68 74 24 a
+77 28 def b():
+82 29 raise SystemExit([3])
+f 78 83 28 b
+86 32 def c():
+91 33 sys.exit(4)
+f 87 92 32 c
+95 36 def d():
+100 37 raise SystemExit
+f 96 101 36 d
+104 40 mix = [1, "a"]
+113 41 for m in mix:
+118 42 m = m * 2
+120 43 print(m)
+123 44 m = None
+125 45 print(p(2, -1), p(2, 3), ip(2, -2), ip(3, 2), pow(2, int("-3")), pow(2, int("3")))
+140 46 print(code(a), code(b), code(c), code(d))
+f 105 148 1 <module>
+152 40 mix = [1, "a"]

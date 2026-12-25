@@ -168,12 +168,11 @@ void main()
     // L68: print([describe(k) for k in keys])
     list<str> comp;  SNK_KEEP(comp);
     for (std::variant<Int, str, std::monostate> k : keys) {  SNK_KEEP(k); SNK_GC_POLL(68);
-        // L68: [describe(k) for k in keys])
         str describe_1 = union_operations::describe(k);  SNK_CHECK(68);
         comp.append(describe_1);
     }
             SNK_DROP(keys);
-    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(68);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(68);
     std::variant<Color, Int> shade = std::variant<Color, Int>{std::in_place_index<0>, Color::RED};
             SNK_KEEP(shade);
     py::print(shade == std::variant<Color, Int>{std::in_place_index<0>, Color::RED},

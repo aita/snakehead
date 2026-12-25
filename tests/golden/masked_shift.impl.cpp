@@ -140,7 +140,7 @@ void main()
                 for (Int n : held_2) {  SNK_KEEP(n); SNK_GC_POLL(48);
                     // L49: print(x, n, masked(x, n))
                     list<Int> masked_1 = masked_shift::masked(x, n);  SNK_CHECK(49);
-                    py::print(x, n, masked_1);  SNK_KEEP(n, x); SNK_CHECK(49);
+                    py::print(x, n, masked_1);  SNK_CHECK(49);
                 }
             }
         }
@@ -158,8 +158,7 @@ void main()
     Int calls_4 = masked_shift::calls(log, 6);
     Int lshift_masked_2{};
     SNK_REQUIRE(py::lshift_masked(calls_3, calls_4, std::int64_t{4294967295}, lshift_masked_2), 54);
-    py::print(lshift_masked_1, lshift_masked_2, log);
-            SNK_KEEP(log, lshift_masked_1); SNK_DROP(log); SNK_CHECK_GC(54);
+    py::print(lshift_masked_1, lshift_masked_2, log);  SNK_DROP(log); SNK_CHECK_GC(54);
     py::print(101130240 & -256, -256 & -101130240, std::int64_t{4611686018427387904} & LOW);
             SNK_GC();
     std::int64_t mask = M32;
@@ -170,25 +169,23 @@ void main()
     for (std::int64_t ZuZu61_10 = 0; ZuZu61_10 < 8; ) {  SNK_GC_POLL(61);
         const std::int64_t ZuZu61_10_end_1 = py::range_block_end(ZuZu61_10, 8, 1);
         for (; ZuZu61_10 < ZuZu61_10_end_1; ZuZu61_10++) {  SNK_GC();
-            // L61: [rng.next() for _ in range(8)], rng.state)
             Int next_1 = rng->next();
             comp.append(next_1);
         }
     }
-    py::print(comp, rng->state_);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(61);
+    py::print(comp, rng->state_);  SNK_DROP(comp); SNK_CHECK_GC(61);
     rng = py::init(rng_obj_1.make(), py::int_constant<BIG>());  SNK_KEEP(rng); SNK_GC();
     // L63: print([rng.next() for _ in range(4)])
     list<Int> comp_2;  SNK_KEEP(comp_2);
     for (std::int64_t ZuZu63_10 = 0; ZuZu63_10 < 4; ) {  SNK_GC_POLL(63);
         const std::int64_t ZuZu63_10_end_1 = py::range_block_end(ZuZu63_10, 4, 1);
         for (; ZuZu63_10 < ZuZu63_10_end_1; ZuZu63_10++) {  SNK_GC();
-            // L63: [rng.next() for _ in range(4)])
             Int next_2 = rng->next();
             comp_2.append(next_2);
         }
     }
             SNK_DROP(rng);
-    py::print(comp_2);  SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(63);
+    py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(63);
     Int b;  SNK_KEEP(b);
     {
         auto&& held_3 = list<Int>{0, 1, 7, 8, 12345, py::int_constant<BIG>(),
@@ -201,7 +198,7 @@ void main()
                     b = b_item_1;  SNK_KEEP(b); SNK_POLL(65);
                     // L66: print(a, b, mods(a, b))
                     list<Int> mods_1 = masked_shift::mods(a, b);  SNK_CHECK(66);
-                    py::print(a, b, mods_1);  SNK_KEEP(a, b); SNK_CHECK(66);
+                    py::print(a, b, mods_1);  SNK_CHECK(66);
                 }
             }
         }
@@ -215,8 +212,7 @@ void main()
             list<Int> lowest_1 = masked_shift::lowest(py::int_constant<LOW>(), b);
                     SNK_KEEP(lowest_1); SNK_CHECK(68);
             list<Int> lowest_2 = masked_shift::lowest(b, py::int_constant<LOW>());  SNK_CHECK(68);
-            py::print(b, lowest_1, lowest_2);
-                    SNK_KEEP(b, lowest_1); SNK_DROP(lowest_1); SNK_CHECK(68);
+            py::print(b, lowest_1, lowest_2);  SNK_DROP(lowest_1); SNK_CHECK(68);
         }
     }
 }

@@ -41,25 +41,25 @@ file collections.cppm ../../stdlib/collections.py
 260 419 self._in_repr = True
 261 420 try:
 263 421 return f"defaultdict({shown}, {self._d!r})"
-l 262 266
-267 423 self._in_repr = False
-l 267 268
-269 420 try:
-277 425 def popitem(self) -> tuple[K, V]:
-282 431 return self._d.popitem()
-288 433 def copy(self) -> "defaultdict[K, V]":
-293 435 return defaultdict(self.default_factory, _mapping=self._d, _shown=self._shown)
-301 437 def __copy__(self) -> "defaultdict[K, V]":
-306 439 return self.copy()
-311 441 def __eq__(self, other: object) -> bool:
-313 444 return self._d == other._d
-317 446 def __or__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
-322 447 d = self.copy()
-323 448 d._d.update(value)
-324 449 return d
-328 451 def __ior__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
-332 452 self._d.update(value)
-333 453 return self
+l 262 265
+266 423 self._in_repr = False
+l 266 267
+268 420 try:
+276 425 def popitem(self) -> tuple[K, V]:
+281 431 return self._d.popitem()
+287 433 def copy(self) -> "defaultdict[K, V]":
+292 435 return defaultdict(self.default_factory, _mapping=self._d, _shown=self._shown)
+300 437 def __copy__(self) -> "defaultdict[K, V]":
+305 439 return self.copy()
+310 441 def __eq__(self, other: object) -> bool:
+312 444 return self._d == other._d
+316 446 def __or__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
+321 447 d = self.copy()
+322 448 d._d.update(value)
+323 449 return d
+327 451 def __ior__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
+331 452 self._d.update(value)
+332 453 return self
 file collections.impl.cpp ../../stdlib/collections.py
 file type_as_function.cppm type_as_function.py
 64 11 class Name:
@@ -74,40 +74,40 @@ f 105 111 19 of
 f 128 141 23 read_all
 144 27 def best[T: Ordered](text: str, parse: Callable[[str], T]) -> T:
 149 28 return max(read_all(parse, text))
-f 145 154 27 best
-157 31 def convert[S, T](xs: list[S], f: Callable[[S], T]) -> list[T]:
-161 32 return [f(x) for x in xs]
-f 158 168 31 convert
-171 35 def first[S, T](f: Callable[[S], T], xs: list[S]) -> T:
-176 36 return f(xs[0])
-f 172 180 35 first
-183 39 def make[T](f: Callable[[], T]) -> T:
-187 40 return f()
-f 184 188 39 make
-191 43 def maybe[T](text: str, f: Callable[[str], T] | None) -> T | None:
-196 44 return None if f is None else f(text)
-f 192 204 43 maybe
-207 48 read_all(int, "1 2 3"),
-214 49 read_all(float, "1 2.5"),
-221 50 read_all(str, "a b"),
-228 51 read_all(bool, "x"),
-235 54 read_all(Name, "ann bob"),
-242 55 best("3 20 1", int),
-249 56 best("3 20 1", str),
-256 57 best("3 20.5", float),
-263 60 convert([1.5, -2.5], int),
-270 61 convert(["1", "2"], float),
-277 62 convert([1, 0], bool),
-284 63 convert([1, 2], str),
-291 66 first(int, ["7"]),
-298 67 first(float, [3]),
-305 68 first(str, [2.0]),
-312 69 make(int),
-319 70 make(float),
-326 71 make(str) == "",
-333 73 print(Box(int).of("12"), Box(float).of("1e3"), maybe("4", int))
-354 74 counts = defaultdict(int, {"a": 1})
-361 78 read_all(int, "1 x")
+f 145 153 27 best
+156 31 def convert[S, T](xs: list[S], f: Callable[[S], T]) -> list[T]:
+160 32 return [f(x) for x in xs]
+f 157 167 31 convert
+170 35 def first[S, T](f: Callable[[S], T], xs: list[S]) -> T:
+175 36 return f(xs[0])
+f 171 179 35 first
+182 39 def make[T](f: Callable[[], T]) -> T:
+186 40 return f()
+f 183 187 39 make
+190 43 def maybe[T](text: str, f: Callable[[str], T] | None) -> T | None:
+195 44 return None if f is None else f(text)
+f 191 203 43 maybe
+206 48 read_all(int, "1 2 3"),
+213 49 read_all(float, "1 2.5"),
+220 50 read_all(str, "a b"),
+227 51 read_all(bool, "x"),
+234 54 read_all(Name, "ann bob"),
+241 55 best("3 20 1", int),
+248 56 best("3 20 1", str),
+255 57 best("3 20.5", float),
+262 60 convert([1.5, -2.5], int),
+269 61 convert(["1", "2"], float),
+276 62 convert([1, 0], bool),
+283 63 convert([1, 2], str),
+290 66 first(int, ["7"]),
+297 67 first(float, [3]),
+304 68 first(str, [2.0]),
+311 69 make(int),
+318 70 make(float),
+325 71 make(str) == "",
+332 73 print(Box(int).of("12"), Box(float).of("1e3"), maybe("4", int))
+353 74 counts = defaultdict(int, {"a": 1})
+360 78 read_all(int, "1 x")
 file type_as_function.impl.cpp type_as_function.py
 g 30
 g 36

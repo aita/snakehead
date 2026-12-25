@@ -72,7 +72,7 @@ void main()
             std::variant<Pattern<bytes>*, bytes>{std::in_place_index<0>, b});
             SNK_KEEP(compiled_2); SNK_CHECK(44);
     py::print(snk_u, snk_u_1, snk_u_2, compiled_2->text);
-            SNK_KEEP(snk_u, snk_u_1); SNK_DROP(compiled_2, snk_u, snk_u_1); SNK_CHECK_GC(44);
+            SNK_DROP(compiled_2, snk_u, snk_u_1); SNK_CHECK_GC(44);
     // L45: print(size("ab", "c"), size(a, "cde"), size(b"abc", b""), size(b, b"q"))
     Int size_1 = generic_param_unions::size<str>(
             std::variant<Pattern<str>*, str>{std::in_place_index<1>, "ab"}, "c");
@@ -87,8 +87,7 @@ void main()
     Int size_4 = generic_param_unions::size<bytes>(
             std::variant<Pattern<bytes>*, bytes>{std::in_place_index<0>, b},
             py::bytes_literal<"q">());  SNK_KEEP(size_4); SNK_CHECK_GC(45);
-    py::print(size_1, size_2, size_3, size_4);
-            SNK_KEEP(size_1, size_2, size_3, size_4); SNK_CHECK_GC(45);
+    py::print(size_1, size_2, size_3, size_4);  SNK_CHECK_GC(45);
     py::print(a->same(std::variant<Pattern<str>*, str>{std::in_place_index<1>, "xy"}),
             a->same(std::variant<Pattern<str>*, str>{std::in_place_index<0>,
             py::init(pattern_obj.make(), "x")}),
@@ -110,7 +109,6 @@ void main()
             std::variant<Pattern<bytes>*, bytes, std::monostate>{std::in_place_index<0>, b},
             py::bytes_literal<"z">());  SNK_KEEP(first_4); SNK_CHECK_GC(47);
     py::print(first_1, first_2, first_3, first_4);
-            SNK_KEEP(first_1, first_2, first_3, first_4);
             SNK_DROP(first_1, first_2, first_3, first_4); SNK_CHECK_GC(47);
     py::print(generic_param_unions::plain(
             std::variant<Pattern<bytes>*, Pattern<str>*, bytes, str>{std::in_place_index<3>, "a"}),

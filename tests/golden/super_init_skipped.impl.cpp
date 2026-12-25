@@ -56,7 +56,7 @@ SNK_SMALL void Maybe::init_(Int n, bool ready)
 
     this->ready = ready;  SNK_ROOTS(this, n);
     if (ready) {
-        Base::init_(n);  SNK_KEEP(n); SNK_CHECK_GC(22);
+        Base::init_(n);  SNK_CHECK_GC(22);
     }
 }
 
@@ -90,7 +90,7 @@ void Retry::init_(Int tries)
             SNK_ROOTS(i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(31);
@@ -143,7 +143,7 @@ SNK_SMALL str show(Base* b)
     SNK_REQUIRE(py::field_set_ok(b, &Base::fields_set_, 0, "n"), 49);
             SNK_ROOTS(b, tmp_1, (str) value_1);
     str value_1 = py::format(tmp_1, " / ", py::get_field(b, &Base::n, &Base::fields_set_, 0, "n"));
-            SNK_KEEP(value_1, tmp_1); SNK_DROP(b, tmp_1); SNK_CHECK_GC(49);
+            SNK_KEEP(value_1); SNK_DROP(b, tmp_1); SNK_CHECK_GC(49);
     return value_1;
 }
 

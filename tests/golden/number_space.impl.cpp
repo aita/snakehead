@@ -29,8 +29,8 @@ str as_int(str s)
     str result = {};  SNK_ROOTS(s, result, (Int) tmp_1, (str) tmp_2, (str) tmp_3);
     SNK_TRY {
         // L7: return str(int(s))
-        Int tmp_1 = py::parse_int(s);  SNK_KEEP(tmp_1, s); SNK_CHECK_GC(7);
-        str tmp_2 = py::to_str(tmp_1);  SNK_KEEP(tmp_2, tmp_1); SNK_CHECK_GC(7);
+        Int tmp_1 = py::parse_int(s);  SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
+        str tmp_2 = py::to_str(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(7);
         result = tmp_2;  SNK_KEEP(result);
     } SNK_EXCEPT(ValueError, e) {
         // L9: return str(e)
@@ -48,8 +48,8 @@ str as_base(str s, Int base)
     str result = {};  SNK_ROOTS(s, base, result, (Int) tmp_1, (str) tmp_2, (str) tmp_3);
     SNK_TRY {
         // L14: return str(int(s, base))
-        Int tmp_1 = py::parse_int_base(s, base);  SNK_KEEP(tmp_1, s, base); SNK_CHECK_GC(14);
-        str tmp_2 = py::to_str(tmp_1);  SNK_KEEP(tmp_2, tmp_1); SNK_CHECK_GC(14);
+        Int tmp_1 = py::parse_int_base(s, base);  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
+        str tmp_2 = py::to_str(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(14);
         result = tmp_2;  SNK_KEEP(result);
     } SNK_EXCEPT(ValueError, e) {
         // L16: return str(e)
@@ -67,7 +67,7 @@ str as_float(str s)
     str result = {};  SNK_ROOTS(s, result, (str) tmp_2);
     SNK_TRY {
         // L21: return str(float(s))
-        double tmp_1 = py::parse_float(s);  SNK_KEEP(s); SNK_CHECK_GC(21);
+        double tmp_1 = py::parse_float(s);  SNK_CHECK_GC(21);
         result = py::to_str(tmp_1);  SNK_KEEP(result); SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
         // L23: return str(e)
@@ -84,11 +84,10 @@ void show(str c)
     SNK_ROOTS(c, (py::shadow::ErasedWide) held, (str) s, (str) as_int_1, (str) as_base_1,
             (str) as_base_2, (str) big, (str) as_int_2, (str) as_base_3);
 
-    py::print(py::repr(c), c.isspace_(), py::len(py::format(c, "5", c).strip()));
-            SNK_KEEP(c); SNK_CHECK_GC(27);
+    py::print(py::repr(c), c.isspace_(), py::len(py::format(c, "5", c).strip()));  SNK_CHECK_GC(27);
     {
         auto&& held = list<str>{c + "5", "5" + c, py::format(" ", c, "5 "), c + "٥",
-                py::format("5", c, "5")};  SNK_KEEP(held, c); SNK_GC();
+                py::format("5", c, "5")};  SNK_KEEP(held); SNK_GC();
         for (str s : held) {  SNK_KEEP(s); SNK_GC_POLL(28);
             // L29: print("  ", as_int(s), "|", as_base(s, 16), "|", as_base(s, 0), "|",
             //         as_float(s))
@@ -97,7 +96,6 @@ void show(str c)
             str as_base_2 = number_space::as_base(s, 0);  SNK_KEEP(as_base_2); SNK_CHECK(29);
             str as_float_1 = number_space::as_float(s);  SNK_CHECK(29);
             py::print("  ", as_int_1, "|", as_base_1, "|", as_base_2, "|", as_float_1);
-                    SNK_KEEP(as_base_1, as_base_2, as_int_1);
                     SNK_DROP(as_base_1, as_base_2, as_int_1); SNK_CHECK(29);
         }
     }
@@ -106,8 +104,7 @@ void show(str c)
     str as_int_2 = number_space::as_int(c + big);  SNK_KEEP(as_int_2); SNK_CHECK_GC(31);
     str as_base_3 = number_space::as_base(big + c, 16);
             SNK_KEEP(as_base_3); SNK_DROP(big); SNK_CHECK_GC(31);
-    py::print("  ", as_int_2, "|", as_base_3);
-            SNK_KEEP(as_base_3, as_int_2); SNK_DROP(as_base_3, as_int_2); SNK_CHECK_GC(31);
+    py::print("  ", as_int_2, "|", as_base_3);  SNK_DROP(as_base_3, as_int_2); SNK_CHECK_GC(31);
 }
 
 // L34: def main() -> None:
@@ -144,7 +141,7 @@ void main()
         }();  SNK_KEEP(held);
         for (Int code : held) {  SNK_KEEP(code); SNK_GC_POLL(35);
             // L37: show(chr(code))
-            str tmp_1 = py::chr(code);  SNK_KEEP(code); SNK_CHECK(37);
+            str tmp_1 = py::chr(code);  SNK_CHECK(37);
             number_space::show(tmp_1);  SNK_CHECK(37);
         }
     }

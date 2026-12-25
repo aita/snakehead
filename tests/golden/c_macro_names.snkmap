@@ -42,12 +42,12 @@ f 57 65 50 _raise
 128 64 print(_environ, _doserrno)
 129 65 STDIN_FILENO = [EINVAL, SEEK_SET]
 132 66 print(STDIN_FILENO, [M_PI for M_PI in range(3)])
-f 101 138 54 main
-141 5 M_PI: float = 3.14159
-144 6 DBL_MAX: float = 1.5
-145 7 EINVAL: int = 22
-146 8 SEEK_SET: int = 0
-147 9 PATH_MAX: int = 4096
-152 5 M_PI: float = 3.14159
-171 54 def main() -> None:
-176 70 main()
+f 101 137 54 main
+140 5 M_PI: float = 3.14159
+143 6 DBL_MAX: float = 1.5
+144 7 EINVAL: int = 22
+145 8 SEEK_SET: int = 0
+146 9 PATH_MAX: int = 4096
+151 5 M_PI: float = 3.14159
+170 54 def main() -> None:
+175 70 main()

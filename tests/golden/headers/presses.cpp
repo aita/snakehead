@@ -85,27 +85,25 @@ str forward(controls::Controls* controls, tuple_of<str> keys, str pad)
             [](const auto& o, auto... a) { return o->button(a...); }, controls,
             py::host_items<std::string_view>(py::HostParts(), py::spread(keys), "x").span(),
             py::host_array<std::string_view, 1>{{pad.view()}}.span(),
-            py::host_none<std::string_view>());
-            SNK_KEEP(button_1, controls, keys); SNK_CHECK_GC(31);
+            py::host_none<std::string_view>());  SNK_KEEP(button_1); SNK_CHECK_GC(31);
     str text_1 =
             str(py::host_call([](const auto& o, auto... a) { return o->text(a...); }, button_1));
-            SNK_KEEP(text_1, button_1); SNK_CHECK_GC(31);
+            SNK_KEEP(text_1); SNK_CHECK_GC(31);
     controls::Button* button_2 = py::host_call_allocating(
             [](const auto& o, auto... a) { return o->button(a...); }, controls,
             py::host_items<std::string_view>(py::HostParts(), "y", py::spread(keys)).span(),
             py::host_none<std::string_view>(), py::host_none<std::string_view>());
-            SNK_KEEP(button_2, controls, keys); SNK_CHECK_GC(31);
+            SNK_KEEP(button_2); SNK_CHECK_GC(31);
     str text_2 =
             str(py::host_call([](const auto& o, auto... a) { return o->text(a...); }, button_2));
-            SNK_KEEP(text_2, button_2); SNK_CHECK_GC(31);
+            SNK_KEEP(text_2); SNK_CHECK_GC(31);
     controls::Button* button_3 = py::host_call_allocating(
             [](const auto& o, auto... a) { return o->button(a...); }, controls,
             py::host_items<std::string_view>(keys).span(), py::host_none<std::string_view>(),
-            py::host_none<std::string_view>());
-            SNK_KEEP(button_3, controls, keys); SNK_CHECK_GC(31);
+            py::host_none<std::string_view>());  SNK_KEEP(button_3); SNK_CHECK_GC(31);
     str text_3 =
             str(py::host_call([](const auto& o, auto... a) { return o->text(a...); }, button_3));
-            SNK_KEEP(text_3, button_3); SNK_DROP(button_1, button_2, button_3, controls, keys, pad);
+            SNK_KEEP(text_3); SNK_DROP(button_1, button_2, button_3, controls, keys, pad);
             SNK_CHECK_GC(31);
     return py::format(text_1, text_2, text_3);
 }
@@ -184,65 +182,64 @@ void buttons()
             [](const auto& o, auto... a) { return o->button(a...); }, controls,
             py::host_array<std::string_view, 2>{{"space", "w"}}.span(),
             py::host_array<std::string_view, 1>{{"a"}}.span(), py::host_none<std::string_view>());
-            SNK_KEEP(button_1, controls); SNK_CHECK_GC(62);
+            SNK_KEEP(button_1); SNK_CHECK_GC(62);
     str text_1 =
             str(py::host_call([](const auto& o, auto... a) { return o->text(a...); }, button_1));
-            SNK_KEEP(text_1, button_1); SNK_CHECK_GC(62);
-    py::print(text_1);  SNK_KEEP(text_1); SNK_CHECK_GC(62);
+            SNK_KEEP(text_1); SNK_CHECK_GC(62);
+    py::print(text_1);  SNK_CHECK_GC(62);
     // L63: print(controls.button("x", pad=["b", "r2"], mouse="left").text())
     controls::Button* button_2 = py::host_call_allocating(
             [](const auto& o, auto... a) { return o->button(a...); }, controls,
             py::host_array<std::string_view, 1>{{"x"}}.span(),
             py::host_array<std::string_view, 2>{{"b", "r2"}}.span(),
             py::host_array<std::string_view, 1>{{"left"}}.span());
-            SNK_KEEP(button_2, controls); SNK_CHECK_GC(63);
+            SNK_KEEP(button_2); SNK_CHECK_GC(63);
     str text_2 =
             str(py::host_call([](const auto& o, auto... a) { return o->text(a...); }, button_2));
-            SNK_KEEP(text_2, button_2); SNK_CHECK_GC(63);
-    py::print(text_2);  SNK_KEEP(text_2); SNK_CHECK_GC(63);
+            SNK_KEEP(text_2); SNK_CHECK_GC(63);
+    py::print(text_2);  SNK_CHECK_GC(63);
     // L64: print(controls.button().text(), controls.button(mouse=["left"]).text(),
     //         controls.button("q", pad=[]).text())
     controls::Button* button_3 = py::host_call_allocating(
             [](const auto& o, auto... a) { return o->button(a...); }, controls,
             py::host_none<std::string_view>(), py::host_none<std::string_view>(),
-            py::host_none<std::string_view>());  SNK_KEEP(button_3, controls); SNK_CHECK_GC(64);
+            py::host_none<std::string_view>());  SNK_KEEP(button_3); SNK_CHECK_GC(64);
     str text_3 =
             str(py::host_call([](const auto& o, auto... a) { return o->text(a...); }, button_3));
-            SNK_KEEP(text_3, button_3); SNK_CHECK_GC(64);
+            SNK_KEEP(text_3); SNK_CHECK_GC(64);
     controls::Button* button_4 = py::host_call_allocating(
             [](const auto& o, auto... a) { return o->button(a...); }, controls,
             py::host_none<std::string_view>(), py::host_none<std::string_view>(),
             py::host_array<std::string_view, 1>{{"left"}}.span());
-            SNK_KEEP(button_4, controls); SNK_CHECK_GC(64);
+            SNK_KEEP(button_4); SNK_CHECK_GC(64);
     str text_4 =
             str(py::host_call([](const auto& o, auto... a) { return o->text(a...); }, button_4));
-            SNK_KEEP(text_4, button_4); SNK_CHECK_GC(64);
+            SNK_KEEP(text_4); SNK_CHECK_GC(64);
     controls::Button* button_5 = py::host_call_allocating(
             [](const auto& o, auto... a) { return o->button(a...); }, controls,
             py::host_array<std::string_view, 1>{{"q"}}.span(), py::host_none<std::string_view>(),
-            py::host_none<std::string_view>());  SNK_KEEP(button_5, controls); SNK_CHECK_GC(64);
+            py::host_none<std::string_view>());  SNK_KEEP(button_5); SNK_CHECK_GC(64);
     str text_5 =
             str(py::host_call([](const auto& o, auto... a) { return o->text(a...); }, button_5));
-            SNK_KEEP(text_5, button_5); SNK_CHECK_GC(64);
-    py::print(text_3, text_4, text_5);  SNK_KEEP(text_3, text_4, text_5); SNK_CHECK_GC(64);
+            SNK_KEEP(text_5); SNK_CHECK_GC(64);
+    py::print(text_3, text_4, text_5);  SNK_CHECK_GC(64);
     list<str> names{"up", "down"};  SNK_KEEP(names);
     // L66: print(controls.button(*names, pad=names).text())
     controls::Button* button_6 = py::host_call_allocating(
             [](const auto& o, auto... a) { return o->button(a...); }, controls,
             py::host_items<std::string_view>(names).span(),
             py::host_items<std::string_view>(names).span(), py::host_none<std::string_view>());
-            SNK_KEEP(button_6, controls, names); SNK_CHECK_GC(66);
+            SNK_KEEP(button_6); SNK_CHECK_GC(66);
     str text_6 =
             str(py::host_call([](const auto& o, auto... a) { return o->text(a...); }, button_6));
-            SNK_KEEP(text_6, button_6); SNK_CHECK_GC(66);
-    py::print(text_6);  SNK_KEEP(text_6); SNK_CHECK_GC(66);
+            SNK_KEEP(text_6); SNK_CHECK_GC(66);
+    py::print(text_6);  SNK_CHECK_GC(66);
     // L67: print(controls.button("first", *names, "last", *[name(i) for i in range(20)]).text())
-    tuple_of<str> held67 = tuple_of<str>::of(py::spread(names));  SNK_KEEP(held67, names); SNK_GC();
+    tuple_of<str> held67 = tuple_of<str>::of(py::spread(names));  SNK_KEEP(held67); SNK_GC();
     list<str> comp;  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 20; ) {  SNK_GC_POLL(67);
         const std::int64_t i_end_1 = py::range_block_end(i, 20, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            // L67: [name(i) for i in range(20)]).text())
             str name_1 = presses::name(py::small(i));  SNK_CHECK(67);
             comp.append(name_1);
         }
@@ -251,12 +248,11 @@ void buttons()
             [](const auto& o, auto... a) { return o->button(a...); }, controls,
             py::host_items<std::string_view>(py::HostParts(), "first", py::spread(held67), "last",
             py::spread(comp)).span(), py::host_none<std::string_view>(),
-            py::host_none<std::string_view>());
-            SNK_KEEP(button_7, controls, held67, comp); SNK_CHECK_GC(67);
+            py::host_none<std::string_view>());  SNK_KEEP(button_7); SNK_CHECK_GC(67);
     str text_7 =
             str(py::host_call([](const auto& o, auto... a) { return o->text(a...); }, button_7));
-            SNK_KEEP(text_7, button_7); SNK_CHECK_GC(67);
-    py::print(text_7);  SNK_KEEP(text_7); SNK_CHECK_GC(67);
+            SNK_KEEP(text_7); SNK_CHECK_GC(67);
+    py::print(text_7);  SNK_CHECK_GC(67);
     // L68: print(controls.button(name(1), name(2), pad=name(3), mouse=[name(4), "m" +
     //         name(5)]).text())
     str name_2 = presses::name(1);  SNK_KEEP(name_2); SNK_CHECK(68);
@@ -269,11 +265,11 @@ void buttons()
             py::host_array<std::string_view, 2>{{name_2.view(), name_3.view()}}.span(),
             py::host_array<std::string_view, 1>{{name_4.view()}}.span(),
             py::host_array<std::string_view, 2>{{name_5.view(), ("m" + name_6).view()}}.span());
-            SNK_KEEP(button_8, controls); SNK_CHECK_GC(68);
+            SNK_KEEP(button_8); SNK_CHECK_GC(68);
     str text_8 =
             str(py::host_call([](const auto& o, auto... a) { return o->text(a...); }, button_8));
-            SNK_KEEP(text_8, button_8); SNK_CHECK_GC(68);
-    py::print(text_8);  SNK_KEEP(text_8); SNK_CHECK_GC(68);
+            SNK_KEEP(text_8); SNK_CHECK_GC(68);
+    py::print(text_8);  SNK_CHECK_GC(68);
     // L69: print(controls.button(pad=either(True), mouse=either(False)).text(), controls.made())
     std::variant<list<str>, str> either_1 = presses::either(true);
             SNK_KEEP(either_1); SNK_CHECK(69);
@@ -283,24 +279,24 @@ void buttons()
             [](const auto& o, auto... a) { return o->button(a...); }, controls,
             py::host_none<std::string_view>(), py::host_items<std::string_view>(either_1).span(),
             py::host_items<std::string_view>(either_2).span());
-            SNK_KEEP(button_9, controls, either_1, either_2); SNK_CHECK_GC(69);
+            SNK_KEEP(button_9); SNK_CHECK_GC(69);
     str text_9 =
             str(py::host_call([](const auto& o, auto... a) { return o->text(a...); }, button_9));
-            SNK_KEEP(text_9, button_9); SNK_CHECK_GC(69);
+            SNK_KEEP(text_9); SNK_CHECK_GC(69);
     Int made_1 = py::host_call([](const auto& o, auto... a) { return o->made(a...); }, controls);
-            SNK_KEEP(made_1, controls); SNK_CHECK_GC(69);
-    py::print(text_9, made_1);  SNK_KEEP(made_1, text_9); SNK_CHECK_GC(69);
+            SNK_KEEP(made_1); SNK_CHECK_GC(69);
+    py::print(text_9, made_1);  SNK_CHECK_GC(69);
     std::pair<str, str> pair = std::pair<str, str>{"left", "right"};  SNK_KEEP(pair);
     // L71: print(controls.button(*pair, "up").text())
     controls::Button* button_10 = py::host_call_allocating(
             [](const auto& o, auto... a) { return o->button(a...); }, controls,
             py::host_items<std::string_view>(py::HostParts(), py::spread(pair), "up").span(),
             py::host_none<std::string_view>(), py::host_none<std::string_view>());
-            SNK_KEEP(button_10, controls, pair); SNK_CHECK_GC(71);
+            SNK_KEEP(button_10); SNK_CHECK_GC(71);
     str text_10 =
             str(py::host_call([](const auto& o, auto... a) { return o->text(a...); }, button_10));
-            SNK_KEEP(text_10, button_10); SNK_CHECK_GC(71);
-    py::print(text_10);  SNK_KEEP(text_10); SNK_CHECK_GC(71);
+            SNK_KEEP(text_10); SNK_CHECK_GC(71);
+    py::print(text_10);  SNK_CHECK_GC(71);
     list<str> log;  SNK_KEEP(log);
     // L73: b = controls.button(logged("a", log), logged("b", log), mouse=logged("c", log),
     //         pad=[logged("d", log), logged("e", log)])
@@ -314,11 +310,11 @@ void buttons()
             py::host_array<std::string_view, 2>{{logged_1.view(), logged_2.view()}}.span(),
             py::host_array<std::string_view, 2>{{logged_4.view(), logged_5.view()}}.span(),
             py::host_array<std::string_view, 1>{{logged_3.view()}}.span());
-            SNK_KEEP(b, controls); SNK_CHECK_GC(73);
+            SNK_KEEP(b); SNK_CHECK_GC(73);
     // L74: print(b.text(), log)   # evaluated in the order written
     str text_11 = str(py::host_call([](const auto& o, auto... a) { return o->text(a...); }, b));
-            SNK_KEEP(text_11, b); SNK_CHECK_GC(74);
-    py::print(text_11, log);  SNK_KEEP(log, text_11); SNK_CHECK_GC(74);
+            SNK_KEEP(text_11); SNK_CHECK_GC(74);
+    py::print(text_11, log);  SNK_CHECK_GC(74);
     list<str> comp_2;  SNK_KEEP(comp_2);
     for (std::int64_t i_2 = 0; i_2 < 40; ) {  SNK_GC_POLL(75);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 40, 1);
@@ -333,66 +329,63 @@ void buttons()
     controls::Button* button_11 = py::host_call_allocating(
             [](const auto& o, auto... a) { return o->button(a...); }, controls,
             py::host_items<std::string_view>(big).span(), py::host_none<std::string_view>(),
-            py::host_none<std::string_view>());
-            SNK_KEEP(button_11, controls, big); SNK_CHECK_GC(76);
+            py::host_none<std::string_view>());  SNK_KEEP(button_11); SNK_CHECK_GC(76);
     str text_12 =
             str(py::host_call([](const auto& o, auto... a) { return o->text(a...); }, button_11));
-            SNK_KEEP(text_12, button_11); SNK_CHECK_GC(76);
+            SNK_KEEP(text_12); SNK_CHECK_GC(76);
     Int snk_u = py::len(text_12);  SNK_KEEP(snk_u);
     controls::Button* button_12 = py::host_call_allocating(
             [](const auto& o, auto... a) { return o->button(a...); }, controls,
             py::host_none<std::string_view>(), py::host_items<std::string_view>(big).span(),
-            py::host_none<std::string_view>());
-            SNK_KEEP(button_12, controls, big); SNK_CHECK_GC(76);
+            py::host_none<std::string_view>());  SNK_KEEP(button_12); SNK_CHECK_GC(76);
     str text_13 =
             str(py::host_call([](const auto& o, auto... a) { return o->text(a...); }, button_12));
-            SNK_KEEP(text_13, button_12); SNK_CHECK_GC(76);
+            SNK_KEEP(text_13); SNK_CHECK_GC(76);
     Int snk_u_1 = py::len(text_13);  SNK_KEEP(snk_u_1);
-    py::print(snk_u, snk_u_1);  SNK_KEEP(snk_u, snk_u_1); SNK_GC();
+    py::print(snk_u, snk_u_1);  SNK_GC();
     controls::Button* one = py::host_call_allocating(
             [](const auto& o, auto... a) { return o->button(a...); }, controls,
             py::host_array<std::string_view, 1>{{"x"}}.span(), py::host_none<std::string_view>(),
-            py::host_none<std::string_view>());  SNK_KEEP(one, controls); SNK_CHECK_GC(77);
+            py::host_none<std::string_view>());  SNK_KEEP(one); SNK_CHECK_GC(77);
     // L78: best = controls.longest(one, controls.button("a long name"), controls.button("y"))
     controls::Button* button_13 = py::host_call_allocating(
             [](const auto& o, auto... a) { return o->button(a...); }, controls,
             py::host_array<std::string_view, 1>{{"a long name"}}.span(),
             py::host_none<std::string_view>(), py::host_none<std::string_view>());
-            SNK_KEEP(button_13, controls); SNK_CHECK_GC(78);
+            SNK_KEEP(button_13); SNK_CHECK_GC(78);
     controls::Button* button_14 = py::host_call_allocating(
             [](const auto& o, auto... a) { return o->button(a...); }, controls,
             py::host_array<std::string_view, 1>{{"y"}}.span(), py::host_none<std::string_view>(),
-            py::host_none<std::string_view>());  SNK_KEEP(button_14, controls); SNK_CHECK_GC(78);
+            py::host_none<std::string_view>());  SNK_KEEP(button_14); SNK_CHECK_GC(78);
     controls::Button* best = py::host_call(
             [](const auto& o, auto... a) { return o->longest(a...); }, controls,
             py::host_array<controls::Button*, 3>{{one, button_13, button_14}}.span());
-            SNK_KEEP(best, controls); SNK_CHECK_GC(78);
+            SNK_KEEP(best); SNK_CHECK_GC(78);
     // L79: print(best.text() if best is not None else "none", controls.longest() is None)
     str value_1;  SNK_KEEP(value_1);
     if (best != none) {
         str text_14 =
                 str(py::host_call([](const auto& o, auto... a) { return o->text(a...); }, best));
-                SNK_KEEP(text_14, best); SNK_CHECK_GC(79);
+                SNK_KEEP(text_14); SNK_CHECK_GC(79);
         value_1 = text_14;  SNK_KEEP(value_1); SNK_DROP(text_14);
     } else {
         value_1 = "none";  SNK_KEEP(value_1);
     }
     controls::Button* longest_1 = py::host_call(
             [](const auto& o, auto... a) { return o->longest(a...); }, controls,
-            py::host_none<controls::Button*>());  SNK_KEEP(longest_1, controls); SNK_CHECK_GC(79);
-    py::print(value_1, longest_1 == none);  SNK_KEEP(value_1); SNK_CHECK_GC(79);
+            py::host_none<controls::Button*>());  SNK_KEEP(longest_1); SNK_CHECK_GC(79);
+    py::print(value_1, longest_1 == none);  SNK_CHECK_GC(79);
     // L80: print([controls.button(k, pad=k + "!").text() for k in names])
     list<str> comp_3;  SNK_KEEP(comp_3);
     for (str k : names) {  SNK_KEEP(k); SNK_GC_POLL(80);
-        // L80: [controls.button(k, pad=k + "!").text() for k in names])
         controls::Button* button_15 = py::host_call_allocating(
                 [](const auto& o, auto... a) { return o->button(a...); }, controls,
                 py::host_array<std::string_view, 1>{{k.view()}}.span(),
                 py::host_array<std::string_view, 1>{{(k + "!").view()}}.span(),
-                py::host_none<std::string_view>());  SNK_KEEP(button_15, controls); SNK_CHECK(80);
+                py::host_none<std::string_view>());  SNK_KEEP(button_15); SNK_CHECK(80);
         str text_15 =
                 str(py::host_call([](const auto& o, auto... a) { return o->text(a...); },
-                button_15));  SNK_KEEP(button_15); SNK_DROP(button_15); SNK_CHECK(80);
+                button_15));  SNK_DROP(button_15); SNK_CHECK(80);
         comp_3.append(text_15);
     }
             SNK_DROP(b, best, big, button_1, button_10, button_11, button_12, button_13);
@@ -402,7 +395,7 @@ void buttons()
             SNK_DROP(name_6, names, one, pair, comp, comp_2, held67, text_1);
             SNK_DROP(text_10, text_11, text_12, text_13, text_2, text_3, text_4, text_5);
             SNK_DROP(text_6, text_7, text_8, text_9, value_1);
-    py::print(comp_3);  SNK_KEEP(comp_3); SNK_DROP(comp_3); SNK_CHECK_GC(80);
+    py::print(comp_3);  SNK_DROP(comp_3); SNK_CHECK_GC(80);
 }
 
 // L83: def constructors() -> None:
@@ -422,39 +415,39 @@ void constructors()
             py::host_none<std::string_view>(), 0.0);  SNK_KEEP(button_1); SNK_CHECK_GC(84);
     str text_1 =
             str(py::host_call([](const auto& o, auto... a) { return o->text(a...); }, button_1));
-            SNK_KEEP(text_1, button_1); SNK_CHECK_GC(84);
+            SNK_KEEP(text_1); SNK_CHECK_GC(84);
     controls::Button* button_2 = py::host_call_allocating(
             [](auto... a) { return py::make<controls::Button>(a...); }, "jump",
             py::host_array<std::string_view, 1>{{"space"}}.span(), 0.0);
             SNK_KEEP(button_2); SNK_CHECK_GC(84);
     str text_2 =
             str(py::host_call([](const auto& o, auto... a) { return o->text(a...); }, button_2));
-            SNK_KEEP(text_2, button_2); SNK_CHECK_GC(84);
+            SNK_KEEP(text_2); SNK_CHECK_GC(84);
     controls::Button* button_3 = py::host_call_allocating(
             [](auto... a) { return py::make<controls::Button>(a...); }, "run",
             py::host_array<std::string_view, 2>{{"shift", "r"}}.span(), 0.5);
             SNK_KEEP(button_3); SNK_CHECK_GC(84);
     str text_3 =
             str(py::host_call([](const auto& o, auto... a) { return o->text(a...); }, button_3));
-            SNK_KEEP(text_3, button_3); SNK_CHECK_GC(84);
-    py::print(text_1, text_2, text_3);  SNK_KEEP(text_1, text_2, text_3); SNK_CHECK_GC(84);
+            SNK_KEEP(text_3); SNK_CHECK_GC(84);
+    py::print(text_1, text_2, text_3);  SNK_CHECK_GC(84);
     controls::Button* b = py::host_call_allocating(
             [](auto... a) { return py::make<controls::Button>(a...); }, "fire",
             py::host_array<std::string_view, 1>{{"f"}}.span(), 1.5);  SNK_KEEP(b); SNK_CHECK_GC(85);
     // L86: print(b.text(), b.hold())
     str text_4 = str(py::host_call([](const auto& o, auto... a) { return o->text(a...); }, b));
-            SNK_KEEP(text_4, b); SNK_CHECK_GC(86);
+            SNK_KEEP(text_4); SNK_CHECK_GC(86);
     double hold_1 = py::host_call([](const auto& o, auto... a) { return o->hold(a...); }, b);
-            SNK_KEEP(b); SNK_CHECK_GC(86);
-    py::print(text_4, hold_1);  SNK_KEEP(text_4); SNK_CHECK_GC(86);
+            SNK_CHECK_GC(86);
+    py::print(text_4, hold_1);  SNK_CHECK_GC(86);
     Combo* combo = py::init(py::make<Combo>(), list<str>{"down", "punch"});
             SNK_KEEP(combo); SNK_CHECK(87);
     // L88: print(combo.text(), combo.hold(), combo.size)
     str text_5 = str(py::host_call([](const auto& o, auto... a) { return o->text(a...); }, combo));
-            SNK_KEEP(text_5, combo); SNK_CHECK_GC(88);
+            SNK_KEEP(text_5); SNK_CHECK_GC(88);
     double hold_2 = py::host_call([](const auto& o, auto... a) { return o->hold(a...); }, combo);
-            SNK_KEEP(combo); SNK_CHECK_GC(88);
-    py::print(text_5, hold_2, combo->size);  SNK_KEEP(text_5); SNK_CHECK_GC(88);
+            SNK_CHECK_GC(88);
+    py::print(text_5, hold_2, combo->size);  SNK_CHECK_GC(88);
     list<str> comp;  SNK_KEEP(comp);
     for (std::int64_t k = 0; k < 2; ) {  SNK_GC_POLL(89);
         const std::int64_t k_end_1 = py::range_block_end(k, 2, 1);
@@ -469,7 +462,7 @@ void constructors()
     //         Plain().text())
     Plain* plain_1 = py::host_call_allocating([](auto... a) { return py::make<Plain>(a...); }, "p",
             py::host_items<std::string_view>(keys).span(), 0.0);
-            SNK_KEEP(plain_1, keys); SNK_CHECK_GC(90);
+            SNK_KEEP(plain_1); SNK_CHECK_GC(90);
     str twice_1 = plain_1->twice();  SNK_KEEP(twice_1); SNK_CHECK(90);
     str name_2 = presses::name(3);  SNK_KEEP(name_2); SNK_CHECK(90);
     str name_3 = presses::name(4);  SNK_KEEP(name_3); SNK_CHECK(90);
@@ -478,17 +471,16 @@ void constructors()
             SNK_KEEP(plain_2); SNK_CHECK_GC(90);
     str text_6 =
             str(py::host_call([](const auto& o, auto... a) { return o->text(a...); }, plain_2));
-            SNK_KEEP(text_6, plain_2); SNK_CHECK_GC(90);
+            SNK_KEEP(text_6); SNK_CHECK_GC(90);
     Plain* plain_3 = py::host_call_allocating([](auto... a) { return py::make<Plain>(a...); }, "",
             py::host_none<std::string_view>(), 0.0);  SNK_KEEP(plain_3); SNK_CHECK_GC(90);
     str text_7 =
             str(py::host_call([](const auto& o, auto... a) { return o->text(a...); }, plain_3));
-            SNK_KEEP(text_7, plain_3);
+            SNK_KEEP(text_7);
             SNK_DROP(b, button_1, button_2, button_3, combo, keys, name_2, name_3);
             SNK_DROP(plain_1, plain_2, plain_3, comp, text_1, text_2, text_3, text_4);
             SNK_DROP(text_5); SNK_CHECK_GC(90);
-    py::print(twice_1, text_6, text_7);
-            SNK_KEEP(text_6, text_7, twice_1); SNK_DROP(text_6, text_7, twice_1); SNK_CHECK_GC(90);
+    py::print(twice_1, text_6, text_7);  SNK_DROP(text_6, text_7, twice_1); SNK_CHECK_GC(90);
 }
 
 // L93: def numbers() -> None:
@@ -516,7 +508,7 @@ void numbers()
         comp.append(py::small(10 * k));
     }
     std::int64_t sum_3 = py::host_call(controls::sum, 0, py::host_items<std::int64_t>(comp).span());
-            SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(95);
+            SNK_DROP(comp); SNK_CHECK_GC(95);
     std::int64_t sum_4 = py::host_call(controls::sum, 5,
             py::host_array<std::int64_t, 3>{{1, 2, 3}}.span());  SNK_CHECK_GC(95);
     py::print(sum_1, sum_2, sum_3, sum_4);  SNK_CHECK_GC(95);
@@ -538,7 +530,7 @@ void numbers()
         comp_2.append(py::mod64(k_2, 3) == 0);
     }
     std::int64_t count_2 = py::host_call(controls::count, py::host_items<bool>(comp_2).span());
-            SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(97);
+            SNK_DROP(comp_2); SNK_CHECK_GC(97);
     py::print(count_1, count_2);  SNK_CHECK_GC(97);
     // L98: print(clamp(5), clamp(500), clamp(-5, low=-3), clamp(50, high=10, low=1))
     std::int64_t clamp_1 = py::host_call(controls::clamp, 5, 0, 100);  SNK_CHECK_GC(98);
@@ -582,39 +574,35 @@ void spreads()
             SNK_KEEP(forward_1); SNK_CHECK_GC(105);
     str forward_2 = presses::forward(controls, tuple_of<str>(), "");
             SNK_KEEP(forward_2); SNK_CHECK_GC(105);
-    py::print(forward_1, forward_2);  SNK_KEEP(forward_1, forward_2); SNK_CHECK_GC(105);
+    py::print(forward_1, forward_2);  SNK_CHECK_GC(105);
     // L106: print(add_up(1, 2, 3))
     Int add_up_1 = presses::add_up(tuple_of<Int>{1, 2, 3});  SNK_KEEP(add_up_1); SNK_CHECK(106);
-    py::print(add_up_1);  SNK_KEEP(add_up_1); SNK_CHECK_GC(106);
+    py::print(add_up_1);  SNK_CHECK_GC(106);
     list<str> names{"up", "down"};  SNK_KEEP(names);
     // L108: print(controls.button(*names, grow(names, "z")).text(), names)
-    tuple_of<str> held108 = tuple_of<str>::of(py::spread(names));
-            SNK_KEEP(held108, names); SNK_GC();
+    tuple_of<str> held108 = tuple_of<str>::of(py::spread(names));  SNK_KEEP(held108); SNK_GC();
     str grow_1 = presses::grow(names, "z");  SNK_KEEP(grow_1);
     controls::Button* button_1 = py::host_call_allocating(
             [](const auto& o, auto... a) { return o->button(a...); }, controls,
             py::host_items<std::string_view>(py::HostParts(), py::spread(held108),
             grow_1.view()).span(), py::host_none<std::string_view>(),
-            py::host_none<std::string_view>());
-            SNK_KEEP(button_1, controls, held108); SNK_CHECK_GC(108);
+            py::host_none<std::string_view>());  SNK_KEEP(button_1); SNK_CHECK_GC(108);
     str text_1 =
             str(py::host_call([](const auto& o, auto... a) { return o->text(a...); }, button_1));
-            SNK_KEEP(text_1, button_1); SNK_CHECK_GC(108);
-    py::print(text_1, names);  SNK_KEEP(names, text_1); SNK_CHECK_GC(108);
+            SNK_KEEP(text_1); SNK_CHECK_GC(108);
+    py::print(text_1, names);  SNK_CHECK_GC(108);
     // L109: print(controls.button("s", *names, pad=grow(names, "y")).text())
-    tuple_of<str> held109 = tuple_of<str>::of(py::spread(names));
-            SNK_KEEP(held109, names); SNK_GC();
+    tuple_of<str> held109 = tuple_of<str>::of(py::spread(names));  SNK_KEEP(held109); SNK_GC();
     str grow_2 = presses::grow(names, "y");  SNK_KEEP(grow_2);
     controls::Button* button_2 = py::host_call_allocating(
             [](const auto& o, auto... a) { return o->button(a...); }, controls,
             py::host_items<std::string_view>(py::HostParts(), "s", py::spread(held109)).span(),
             py::host_array<std::string_view, 1>{{grow_2.view()}}.span(),
-            py::host_none<std::string_view>());
-            SNK_KEEP(button_2, controls, held109); SNK_CHECK_GC(109);
+            py::host_none<std::string_view>());  SNK_KEEP(button_2); SNK_CHECK_GC(109);
     str text_2 =
             str(py::host_call([](const auto& o, auto... a) { return o->text(a...); }, button_2));
-            SNK_KEEP(text_2, button_2); SNK_CHECK_GC(109);
-    py::print(text_2);  SNK_KEEP(text_2); SNK_CHECK_GC(109);
+            SNK_KEEP(text_2); SNK_CHECK_GC(109);
+    py::print(text_2);  SNK_CHECK_GC(109);
     // L110: print(controls.button(*names, pad=grow(names, "w")).text())   # the only one: read
     //         after the keywords
     str grow_3 = presses::grow(names, "w");  SNK_KEEP(grow_3);
@@ -622,12 +610,11 @@ void spreads()
             [](const auto& o, auto... a) { return o->button(a...); }, controls,
             py::host_items<std::string_view>(names).span(),
             py::host_array<std::string_view, 1>{{grow_3.view()}}.span(),
-            py::host_none<std::string_view>());
-            SNK_KEEP(button_3, controls, names); SNK_CHECK_GC(110);
+            py::host_none<std::string_view>());  SNK_KEEP(button_3); SNK_CHECK_GC(110);
     str text_3 =
             str(py::host_call([](const auto& o, auto... a) { return o->text(a...); }, button_3));
-            SNK_KEEP(text_3, button_3); SNK_CHECK_GC(110);
-    py::print(text_3);  SNK_KEEP(text_3); SNK_CHECK_GC(110);
+            SNK_KEEP(text_3); SNK_CHECK_GC(110);
+    py::print(text_3);  SNK_CHECK_GC(110);
     // L111: print(controls.button("s", pad=names, mouse=grow(names, "v")).text())   # a list is
     //         passed as itself
     str grow_4 = presses::grow(names, "v");  SNK_KEEP(grow_4);
@@ -636,14 +623,14 @@ void spreads()
             py::host_array<std::string_view, 1>{{"s"}}.span(),
             py::host_items<std::string_view>(names).span(),
             py::host_array<std::string_view, 1>{{grow_4.view()}}.span());
-            SNK_KEEP(button_4, controls, names); SNK_CHECK_GC(111);
+            SNK_KEEP(button_4); SNK_CHECK_GC(111);
     str text_4 =
             str(py::host_call([](const auto& o, auto... a) { return o->text(a...); }, button_4));
-            SNK_KEEP(text_4, button_4);
+            SNK_KEEP(text_4);
             SNK_DROP(button_1, button_2, button_3, button_4, controls, forward_1, forward_2);
             SNK_DROP(grow_1, grow_2, grow_3, grow_4, names, held108, held109, text_1);
             SNK_DROP(text_2, text_3); SNK_CHECK_GC(111);
-    py::print(text_4);  SNK_KEEP(text_4); SNK_DROP(text_4); SNK_CHECK_GC(111);
+    py::print(text_4);  SNK_DROP(text_4); SNK_CHECK_GC(111);
     fn<double(std::variant<double, list<double>>, double)> f = lambda_closure_0{};  SNK_KEEP(f);
     // L113: print(f([1.0, 2.0], 2.0), f(4.0, 0.5))
     double result_1 =
@@ -667,7 +654,7 @@ void errors()
     } SNK_EXCEPT(ValueError, e) {
         // L120: print("ValueError:", e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(120);
-        py::print("ValueError:", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(120);
+        py::print("ValueError:", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(120);
     } SNK_END_TRY
     SNK_TRY {
         // L122: print(sum(1, 2, 2**70))
@@ -683,7 +670,7 @@ void errors()
     } SNK_EXCEPT(OverflowError, e) {
         // L124: print("OverflowError:", e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(124);
-        py::print("OverflowError:", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(124);
+        py::print("OverflowError:", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(124);
     } SNK_END_TRY
     SNK_TRY {
         // L126: print(sum(1, *[2**70, 1]))
@@ -699,7 +686,7 @@ void errors()
     } SNK_EXCEPT(OverflowError, e) {
         // L128: print("OverflowError:", e)
         str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(128);
-        py::print("OverflowError:", tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(128);
+        py::print("OverflowError:", tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(128);
     } SNK_END_TRY
     // L129: print(sum(1, 2**62))
     std::int64_t sum_3 = py::host_call(controls::sum, 1,
@@ -739,7 +726,6 @@ void derived()
         for (Int more : held_2) {  SNK_KEEP(more); SNK_GC_POLL(136);
             // L137: combos += [Combo(["up"]) for _ in range(more)]
             list<Combo*> comp_2;  SNK_KEEP(comp_2);
-            // L137: [Combo(["up"]) for _ in range(more)]
             Int ZuZu137_18_from_1 = Int(0);  SNK_KEEP(ZuZu137_18_from_1);
             Int ZuZu137_18_to_1 = more;  SNK_KEEP(ZuZu137_18_to_1);
             std::int64_t ZuZu137_18_a_1 = 0;
@@ -750,12 +736,11 @@ void derived()
             if (ZuZu137_18_cut_1) {
                 py::RangeLoop<true> ZuZu137_18_range_1 =
                         py::RangeLoop<true>(ZuZu137_18_from_1, ZuZu137_18_to_1, 1);
-                        SNK_KEEP(ZuZu137_18_range_1, ZuZu137_18_from_1, ZuZu137_18_to_1);
+                        SNK_KEEP(ZuZu137_18_range_1);
                 Int ZuZu137_18_big_1;  SNK_KEEP(ZuZu137_18_big_1);
                 for (; ZuZu137_18_range_1.next(ZuZu137_18_big_1); ) {
                             SNK_KEEP(ZuZu137_18_big_1); SNK_KEEP_MOVED(ZuZu137_18_range_1);
                             SNK_GC_POLL(137);
-                    // L137: [Combo(["up"]) for _ in range(more)]
                     Combo* combo_2 = py::init(py::make<Combo>(), list<str>{"up"});  SNK_CHECK(137);
                     comp_2.append(combo_2);
                 }
@@ -765,7 +750,6 @@ void derived()
                     const std::int64_t ZuZu137_18_end_1 =
                             py::range_block_end(ZuZu137_18, ZuZu137_18_b_1, 1);
                     for (; ZuZu137_18 < ZuZu137_18_end_1; ZuZu137_18++) {  SNK_GC();
-                        // L137: [Combo(["up"]) for _ in range(more)]
                         Combo* combo_3 = py::init(py::make<Combo>(), list<str>{"up"});
                                 SNK_CHECK(137);
                         comp_2.append(combo_3);
@@ -775,7 +759,7 @@ void derived()
             combos += comp_2;  SNK_KEEP(combos);
             best = py::host_call([](const auto& o, auto... a) { return o->longest(a...); }, c,
                     py::host_items<controls::Button*>(combos).span());
-                    SNK_KEEP(best, c, combos); SNK_CHECK(138);
+                    SNK_KEEP(best); SNK_CHECK(138);
             // L139: print(best is combos[1], best.text() if best is not None else "none")
             Combo* item_1 = nullptr;
             SNK_REQUIRE(combos.item(1, item_1), 139);  SNK_KEEP(item_1);
@@ -784,13 +768,13 @@ void derived()
             if (best != none) {
                 str text_1 =
                         str(py::host_call([](const auto& o, auto... a) { return o->text(a...); },
-                        best));  SNK_KEEP(best); SNK_CHECK(139);
+                        best));  SNK_CHECK(139);
                 value_2 = text_1;  SNK_KEEP(value_2);
             } else {
                 value_2 = "none";  SNK_KEEP(value_2);
             }
                     SNK_DROP(item_1, comp_2);
-            py::print(snk_u, value_2);  SNK_KEEP(value_2); SNK_DROP(value_2); SNK_CHECK(139);
+            py::print(snk_u, value_2);  SNK_DROP(value_2); SNK_CHECK(139);
         }
     }
     // L140: best = c.longest(Button("a long one", ["with", "several", "keys"]), *combos,
@@ -805,20 +789,19 @@ void derived()
     SNK_REQUIRE(combos.item(1, item_3), 140);  SNK_KEEP(item_3);
     best = py::host_call([](const auto& o, auto... a) { return o->longest(a...); }, c,
             py::host_items<controls::Button*>(py::HostParts(), button_1, py::spread(combos), item_2,
-            item_3).span());
-            SNK_KEEP(best, button_1, c, combos, item_2, item_3); SNK_CHECK_GC(140);
+            item_3).span());  SNK_KEEP(best); SNK_CHECK_GC(140);
     // L141: print(best.text() if best is not None else "none")
     str value_3;  SNK_KEEP(value_3);
     if (best != none) {
         str text_2 =
                 str(py::host_call([](const auto& o, auto... a) { return o->text(a...); }, best));
-                SNK_KEEP(text_2, best); SNK_CHECK_GC(141);
+                SNK_KEEP(text_2); SNK_CHECK_GC(141);
         value_3 = text_2;  SNK_KEEP(value_3); SNK_DROP(text_2);
     } else {
         value_3 = "none";  SNK_KEEP(value_3);
     }
             SNK_DROP(best, button_1, c, combos, item_2, item_3, comp);
-    py::print(value_3);  SNK_KEEP(value_3); SNK_DROP(value_3); SNK_CHECK_GC(141);
+    py::print(value_3);  SNK_DROP(value_3); SNK_CHECK_GC(141);
 }
 
 // L144: def main() -> None:

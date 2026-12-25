@@ -10,19 +10,19 @@ file traceback.impl.cpp ../../stdlib/traceback.py
 106 234 return ["NoneType: None\n"]
 110 235 text = _safe_str(exc)
 111 236 lines = [f"{_type_name(exc)}: {text}\n" if text != "" else f"{_type_name(exc)}\n"]
-115 237 try:
-117 238 notes = exc.__notes__
-l 116 119
-120 240 notes = []
-l 120 121
-122 241 for note in notes:
-125 242 for part in note.split("\n"):
-127 243 lines.append(part + "\n")
-131 244 return lines
-139 45 _RECURSIVE_CUTOFF = 3
-143 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
-145 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
-151 45 _RECURSIVE_CUTOFF = 3
+114 237 try:
+116 238 notes = exc.__notes__
+l 115 118
+119 240 notes = []
+l 119 120
+121 241 for note in notes:
+124 242 for part in note.split("\n"):
+126 243 lines.append(part + "\n")
+130 244 return lines
+138 45 _RECURSIVE_CUTOFF = 3
+142 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
+144 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
+150 45 _RECURSIVE_CUTOFF = 3
 file exception_in_args_text.cppm exception_in_args_text.py
 25 4 class Loud(Exception):
 39 12 class Bad(Exception):
@@ -42,18 +42,18 @@ f 45 50 18 __init__
 53 23 def show(e: Exception) -> None:
 59 24 try:
 61 25 print(str(e), "|", repr(e), "|", f"{e}")
-l 60 96
-98 27 print("KeyError", k)
-l 97 100
-f 54 101 23 show
-104 1 import traceback
-120 30 errors: list[Exception] = [ValueError(Loud("a")), Wrap(Loud("b"), 1), RuntimeError([Loud("c")]), KeyError(Loud("d")),
-144 33 for x in errors:
-150 34 show(x)
-154 35 try:
-156 36 raise ValueError(Loud("k")) from RuntimeError(1, Loud("l"))
-l 155 161
-163 38 print("".join(traceback.format_exception_only(v)), end="")
-l 162 168
-f 105 169 1 <module>
-173 1 import traceback
+l 60 95
+97 27 print("KeyError", k)
+l 96 99
+f 54 100 23 show
+103 1 import traceback
+119 30 errors: list[Exception] = [ValueError(Loud("a")), Wrap(Loud("b"), 1), RuntimeError([Loud("c")]), KeyError(Loud("d")),
+143 33 for x in errors:
+149 34 show(x)
+153 35 try:
+155 36 raise ValueError(Loud("k")) from RuntimeError(1, Loud("l"))
+l 154 160
+162 38 print("".join(traceback.format_exception_only(v)), end="")
+l 161 166
+f 104 167 1 <module>
+171 1 import traceback

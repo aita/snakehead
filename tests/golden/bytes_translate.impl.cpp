@@ -28,12 +28,12 @@ void attempt(bytes table, bytes data)
 
     SNK_TRY {
         // L4: print(data.translate(table))
-        bytes tmp_1 = data.translate(table);  SNK_KEEP(tmp_1, table); SNK_CHECK_GC(4);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_GC();
+        bytes tmp_1 = data.translate(table);  SNK_KEEP(tmp_1); SNK_CHECK_GC(4);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
         // L6: print("ValueError", e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(6);
-        py::print("ValueError", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(6);
+        py::print("ValueError", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(6);
     } SNK_END_TRY
 }
 
@@ -44,12 +44,12 @@ void pair(bytes a, bytearray b)
 
     SNK_TRY {
         // L9: print(len(bytes.maketrans(a, b)))
-        bytes tmp_1 = py::bytes_maketrans(a, b);  SNK_KEEP(tmp_1, a, b); SNK_CHECK_GC(9);
+        bytes tmp_1 = py::bytes_maketrans(a, b);  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
         py::print(py::len(tmp_1));  SNK_DROP(tmp_1); SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
         // L11: print("ValueError", e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
-        py::print("ValueError", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(11);
+        py::print("ValueError", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(11);
     } SNK_END_TRY
 }
 
@@ -64,21 +64,19 @@ void main()
             SNK_KEEP(t); SNK_CHECK_GC(13);
     // L14: print(b"aabbcc".translate(t), b"abcd".translate(None, b"bd"), b"abcd".translate(t,
     //         delete=b"a"))
-    bytes tmp_1 = py::bytes_literal<"aabbcc">().translate(t);  SNK_KEEP(tmp_1, t); SNK_CHECK_GC(14);
+    bytes tmp_1 = py::bytes_literal<"aabbcc">().translate(t);  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
     bytes snk_u = py::bytes_literal<"abcd">().delete_bytes(py::bytes_literal<"bd">());
             SNK_KEEP(snk_u); SNK_GC();
     bytes tmp_2 = py::bytes_literal<"abcd">().translate(t, py::bytes_literal<"a">());
-            SNK_KEEP(tmp_2, t); SNK_CHECK_GC(14);
-    py::print(tmp_1, snk_u, tmp_2);
-            SNK_KEEP(snk_u, tmp_1, tmp_2); SNK_DROP(snk_u, tmp_1, tmp_2); SNK_GC();
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(14);
+    py::print(tmp_1, snk_u, tmp_2);  SNK_DROP(snk_u, tmp_1, tmp_2); SNK_GC();
     bytearray b = bytearray::of_view(py::bytes_literal<"abc\000\377">());  SNK_KEEP(b); SNK_GC();
     // L16: print(b.translate(t), b, b.translate(None), b.translate(bytearray(t), b"\xff"))
-    bytearray tmp_3 = b.translate(t);  SNK_KEEP(tmp_3, t); SNK_CHECK_GC(16);
+    bytearray tmp_3 = b.translate(t);  SNK_KEEP(tmp_3); SNK_CHECK_GC(16);
     bytearray snk_u_1 = b.delete_bytes(py::bytes_literal<"">());  SNK_KEEP(snk_u_1); SNK_GC();
     bytearray tmp_4 = b.translate(bytearray::of_view(t), py::bytes_literal<"\377">());
-            SNK_KEEP(tmp_4, t); SNK_CHECK_GC(16);
-    py::print(tmp_3, b, snk_u_1, tmp_4);
-            SNK_KEEP(b, snk_u_1, tmp_3, tmp_4); SNK_DROP(b, snk_u_1, tmp_3, tmp_4); SNK_GC();
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(16);
+    py::print(tmp_3, b, snk_u_1, tmp_4);  SNK_DROP(b, snk_u_1, tmp_3, tmp_4); SNK_GC();
     bytes_translate::attempt(t.slice(0, 255), py::bytes_literal<"">());  SNK_CHECK_GC(17);
     bytes_translate::attempt(t, py::bytes_literal<"">());  SNK_DROP(t); SNK_CHECK_GC(18);
     bytes_translate::pair(py::bytes_literal<"ab">(), bytearray::of_view(py::bytes_literal<"x">()));
@@ -89,8 +87,8 @@ void main()
             SNK_KEEP(u); SNK_CHECK_GC(21);
     // L22: print(isinstance(u, bytes), b"aba".translate(u))
     bytes tmp_5 = py::bytes_literal<"aba">().translate(u);
-            SNK_KEEP(tmp_5, u); SNK_DROP(u); SNK_CHECK_GC(22);
-    py::print(true, tmp_5);  SNK_KEEP(tmp_5); SNK_DROP(tmp_5); SNK_GC();
+            SNK_KEEP(tmp_5); SNK_DROP(u); SNK_CHECK_GC(22);
+    py::print(true, tmp_5);  SNK_DROP(tmp_5); SNK_GC();
 }
 
 // bytes_translate.py's top, which the initialisation runs.

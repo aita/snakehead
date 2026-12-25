@@ -25,7 +25,7 @@ SNK_SMALL void Named::init_(str name, Int n)
 
     // L71: super().__init__(name * n)
     str value_1 = name * n;  SNK_KEEP(value_1); SNK_DROP(name); SNK_CHECK_GC(71);
-    Box<str>::init_(value_1);  SNK_KEEP(value_1); SNK_DROP(value_1); SNK_CHECK_GC(71);
+    Box<str>::init_(value_1);  SNK_DROP(value_1); SNK_CHECK_GC(71);
     this->n = py::stored<Int>(this, n);
 }
 
@@ -159,8 +159,7 @@ void main()
     Int double_1 = b->double_();  SNK_KEEP(double_1); SNK_CHECK(151);
     Int snk_u_1 = b->size();  SNK_KEEP(snk_u_1);
     str show_1 = b->show();  SNK_CHECK(151);
-    py::print(get_1, snk_u, double_1, snk_u_1, show_1);
-            SNK_KEEP(double_1, get_1, snk_u, snk_u_1); SNK_CHECK_GC(151);
+    py::print(get_1, snk_u, double_1, snk_u_1, show_1);  SNK_CHECK_GC(151);
     b->put(5);  SNK_CHECK(152);
     // L153: print(b.log, b.with_item(6).double(), b.show())
     list<Int> snk_u_2 = b->log;  SNK_KEEP(snk_u_2);
@@ -169,8 +168,7 @@ void main()
             SNK_KEEP(tmp_1); SNK_CHECK_GC(153);
     Int double_2 = tmp_1->double_();  SNK_KEEP(double_2); SNK_DROP(tmp_1); SNK_CHECK(153);
     str show_2 = b->show();  SNK_CHECK(153);
-    py::print(snk_u_2, double_2, show_2);
-            SNK_KEEP(double_2, snk_u_2); SNK_DROP(snk_u_2); SNK_CHECK_GC(153);
+    py::print(snk_u_2, double_2, show_2);  SNK_DROP(snk_u_2); SNK_CHECK_GC(153);
     // L154: boxes: list[Box[int]] = [Box(1), b, Deep(7)]
     Box<Int>* box_1 = py::init_rooted(py::make<Box<Int>>(), 1);  SNK_KEEP(box_1); SNK_CHECK_GC(154);
     Deep* deep_1 = py::init_rooted(py::make<Deep>(), 7);  SNK_KEEP(deep_1); SNK_CHECK_GC(154);
@@ -181,21 +179,21 @@ void main()
         str show_3 = x->show();  SNK_KEEP(show_3); SNK_CHECK(157);
         Int get_2 = x->get();  SNK_KEEP(get_2); SNK_CHECK(157);
         py::print(show_3, get_2, py::is<IntBox>(x), py::type_of(x) == &Deep::descriptor);
-                SNK_KEEP(get_2, show_3); SNK_DROP(show_3); SNK_CHECK(157);
+                SNK_DROP(show_3); SNK_CHECK(157);
     }
     // L158: print(total(boxes), first(boxes[2]))
     Int total_1 = generic_base::total(boxes);  SNK_KEEP(total_1); SNK_CHECK(158);
     Box<Int>* item_1 = nullptr;
     SNK_REQUIRE(boxes.item(2, item_1), 158);
     Int first_1 = generic_base::first<Int>(item_1);  SNK_CHECK(158);
-    py::print(total_1, first_1);  SNK_KEEP(total_1); SNK_CHECK_GC(158);
+    py::print(total_1, first_1);  SNK_CHECK_GC(158);
     boxes.unchecked(0)->swap(b);  SNK_CHECK(159);
     // L160: print(boxes[0].get(), b.get())
     Box<Int>* item_2 = nullptr;
     SNK_REQUIRE(boxes.item(0, item_2), 160);  SNK_KEEP(item_2);
     Int get_3 = item_2->get();  SNK_KEEP(get_3); SNK_DROP(item_2); SNK_CHECK(160);
     Int get_4 = b->get();  SNK_CHECK(160);
-    py::print(get_3, get_4);  SNK_KEEP(get_3); SNK_CHECK_GC(160);
+    py::print(get_3, get_4);  SNK_CHECK_GC(160);
     Named* n = py::init_rooted(named_obj.make(), "ab", 2);  SNK_KEEP(n); SNK_CHECK_GC(161);
     // L162: print(n.get(), n.item, n.n, n.show(), Named.kind(), IntBox.kind())
     str get_5 = n->get();  SNK_KEEP(get_5); SNK_CHECK(162);
@@ -204,7 +202,6 @@ void main()
     str show_4 = n->show();  SNK_KEEP(show_4); SNK_DROP(n); SNK_CHECK(162);
     str kind_1 = py::class_object<Named>()->kind();  SNK_KEEP(kind_1); SNK_GC();
     py::print(get_5, snk_u_3, snk_u_4, show_4, kind_1, py::class_object<IntBox>()->kind());
-            SNK_KEEP(get_5, kind_1, show_4, snk_u_3, snk_u_4);
             SNK_DROP(get_5, kind_1, show_4, snk_u_3); SNK_CHECK_GC(162);
     Stack<str>* s = py::init_rooted(stack_obj.make(), "a", 3);  SNK_KEEP(s); SNK_CHECK_GC(163);
     // L164: print(s.push("b"), s.push("c"), s.push("d"), s.all(), s.limit, s.show())
@@ -215,7 +212,7 @@ void main()
     Int snk_u_6 = s->limit;  SNK_KEEP(snk_u_6);
     str show_5 = s->show();  SNK_DROP(s); SNK_CHECK(164);
     py::print(push_1, push_2, push_3, snk_u_5, snk_u_6, show_5);
-            SNK_KEEP(snk_u_5, snk_u_6); SNK_DROP(snk_u_5); SNK_CHECK_GC(164);
+            SNK_DROP(snk_u_5); SNK_CHECK_GC(164);
     Stack<Int>* t = py::init_rooted(stack_obj_1.make(), 1, 9);  SNK_KEEP(t); SNK_CHECK_GC(165);
     // L166: print(t.push(2), t.all(), sum(t.log))
     bool push_4 = t->push(2);  SNK_CHECK(166);
@@ -234,7 +231,7 @@ void main()
     str first_2 = w->first();  SNK_KEEP(first_2); SNK_CHECK(171);
     str join_1 = w->join();  SNK_KEEP(join_1); SNK_CHECK(171);
     py::print(first_2, join_1, w->all(), w->limit);
-            SNK_KEEP(first_2, join_1); SNK_DROP(first_2, join_1, w); SNK_CHECK_GC(171);
+            SNK_DROP(first_2, join_1, w); SNK_CHECK_GC(171);
     // L172: print(ItemBox(Item(3)).weight())
     ItemBox* itembox_1 = py::init_rooted(itembox_obj.make(), py::init(py::make<Item>(), 3));
             SNK_KEEP(itembox_1); SNK_CHECK_GC(172);
@@ -254,12 +251,10 @@ void main()
             SNK_KEEP(named_1); SNK_CHECK_GC(173);
     list<str> get0_tags_1 = named_1->snk_h_get0_tags();  SNK_DROP(named_1);
     py::print(info_1, info_2, info_3, snk_u_7, get0_tags_1);
-            SNK_KEEP(info_1, info_2, info_3, snk_u_7); SNK_DROP(info_1, info_2, info_3);
-            SNK_CHECK_GC(173);
+            SNK_DROP(info_1, info_2, info_3); SNK_CHECK_GC(173);
     // L174: print([x.is_int() for x in boxes], IntBox(2).same().get(), Deep(3).same().show())
     list<bool> comp;  SNK_KEEP(comp);
     for (Box<Int>* x_2 : boxes) {  SNK_KEEP(x_2); SNK_GC_POLL(174);
-        // L174: [x.is_int() for x in boxes], IntBox(2).same().get(), Deep(3).same().show())
         bool is_int_1 = x_2->is_int();  SNK_CHECK(174);
         comp.append(is_int_1);
     }
@@ -269,7 +264,7 @@ void main()
     Int get_6 = intbox_2->same()->get();  SNK_KEEP(get_6); SNK_DROP(intbox_2); SNK_CHECK(174);
     Deep* deep_3 = py::init_rooted(py::make<Deep>(), 3);  SNK_KEEP(deep_3); SNK_CHECK_GC(174);
     str show_7 = deep_3->same()->show();  SNK_DROP(deep_3); SNK_CHECK(174);
-    py::print(comp, get_6, show_7);  SNK_KEEP(get_6, comp); SNK_DROP(comp); SNK_CHECK_GC(174);
+    py::print(comp, get_6, show_7);  SNK_DROP(comp); SNK_CHECK_GC(174);
     SNK_TRY {
         // L176: raise IntFault(41)
         IntFault* intfault_1 = py::init_rooted(py::make<IntFault>(), 41);
@@ -279,8 +274,7 @@ void main()
         // L178: print(e, e.value + 1)
         Int print_arg1 = e->value + 1;  SNK_KEEP(print_arg1);
         str print_text0 = py::exception_str(e);  SNK_KEEP(print_text0); SNK_CHECK_GC(178);
-        py::print(print_text0, print_arg1);
-                SNK_KEEP(print_arg1, print_text0); SNK_DROP(print_text0); SNK_CHECK_GC(178);
+        py::print(print_text0, print_arg1);  SNK_DROP(print_text0); SNK_CHECK_GC(178);
     } SNK_END_TRY
 }
 

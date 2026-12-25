@@ -72,13 +72,11 @@ double mixed(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 2, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(n, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 2);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(25);
+                SNK_GC_WITH(n, i_range_1);
+        Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(n, i_range_1, i_big_1); SNK_POLL(25);
             // L26: acc += i / n + float(i * STEP)
             double truediv_1{};
             SNK_REQUIRE(py::truediv(i_big_1, n, truediv_1), 26);
@@ -88,10 +86,10 @@ double mixed(Int n)
         }
                 SNK_GC();
     } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(25);
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(n); SNK_POLL(25);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 2);
-            for (; i < i_end_1; i = py::range_step(i, 2, i_end_1)) {  SNK_GC();
-                acc += py::truediv(i, n) + py::to_float(Int(i) * Int(STEP));  SNK_KEEP(n);
+            for (; i < i_end_1; i = py::range_step(i, 2, i_end_1)) {  SNK_GC_WITH(n);
+                acc += py::truediv(i, n) + py::to_float(Int(i) * Int(STEP));
             }
         }
     }
@@ -210,13 +208,13 @@ void main()
     Int triangle_1 = ints::triangle(LIMIT);  SNK_KEEP(triangle_1); SNK_CHECK_GC(58);
     double mixed_1 = ints::mixed(5);  SNK_CHECK(58);
     Int weighted_1 = ints::weighted(list<Int>{3, 1, 4, 1, 5});  SNK_CHECK(58);
-    py::print(triangle_1, mixed_1, weighted_1);  SNK_KEEP(triangle_1); SNK_CHECK_GC(58);
+    py::print(triangle_1, mixed_1, weighted_1);  SNK_CHECK_GC(58);
     ints::floors();  SNK_CHECK(59);
     // L60: print(last_index([2, 7, 2, 9], 2), countdown(10), LIMIT * 2)
     Int last_index_1 = ints::last_index(list<Int>{2, 7, 2, 9}, 2);
             SNK_KEEP(last_index_1); SNK_CHECK(60);
     Int countdown_1 = ints::countdown(10);  SNK_CHECK(60);
-    py::print(last_index_1, countdown_1, LIMIT * 2);  SNK_KEEP(last_index_1); SNK_CHECK_GC(60);
+    py::print(last_index_1, countdown_1, LIMIT * 2);  SNK_CHECK_GC(60);
     std::int64_t k = -7;
     for (std::int64_t i = -2; i < 3; i++) {  SNK_GC();
         py::print(py::abs_int(i), py::abs_int(k * i), py::abs_int(-LIMIT));  SNK_CHECK(63);

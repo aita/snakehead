@@ -81,12 +81,12 @@ void attempt(fn<Any()> f)
     SNK_TRY {
         // L34: print(f())
         Any result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(34);
-        py::print(result_1);  SNK_KEEP(result_1); SNK_DROP(result_1); SNK_CHECK_GC(34);
+        py::print(result_1);  SNK_DROP(result_1); SNK_CHECK_GC(34);
     } SNK_EXCEPT(Exception, e) {
         // L36: print(type(e).__name__, e)
         str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
-        py::print(snk_u, tmp_1);  SNK_KEEP(snk_u, tmp_1); SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(36);
+        py::print(snk_u, tmp_1);  SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(36);
     } SNK_END_TRY
 }
 
@@ -94,7 +94,7 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 41, Any);  SNK_ROOTS((Int) tmp_1);
 
-    // L41: len(a))
+    // L41: len(a)
     Int tmp_1 = py::dyn::len(a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(41);
     return py::box(tmp_1);
 }
@@ -103,9 +103,9 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 42, Any);  SNK_ROOTS((A*) a_1, (Int) tmp_1);
 
-    // L42: len(A(True)))
+    // L42: len(A(True))
     A* a_1 = py::init(py::make<A>(), py::box(true));  SNK_KEEP(a_1); SNK_CHECK_GC(42);
-    Int tmp_1 = py::dyn::len(py::box(a_1));  SNK_KEEP(tmp_1, a_1); SNK_DROP(a_1); SNK_CHECK_GC(42);
+    Int tmp_1 = py::dyn::len(py::box(a_1));  SNK_KEEP(tmp_1); SNK_DROP(a_1); SNK_CHECK_GC(42);
     return py::box(tmp_1);
 }
 
@@ -113,7 +113,7 @@ Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 43, Any);
 
-    // L43: float(a))
+    // L43: float(a)
     double tmp_1 = py::dyn::number_of(a);  SNK_CHECK_GC(43);
     return py::box(tmp_1);
 }
@@ -122,9 +122,9 @@ Any lambda_closure_3::operator()()
 {
     SNK_DEF("<lambda>", 44, Any);
 
-    // L44: bool(C(-1)))
+    // L44: bool(C(-1))
     C* c_1 = py::init(py::make<C>(), -1);  SNK_CHECK(44);  SNK_ROOTS(c_1);
-    bool tmp_1 = py::dyn::truth(py::box(c_1));  SNK_KEEP(c_1); SNK_DROP(c_1); SNK_CHECK_GC(44);
+    bool tmp_1 = py::dyn::truth(py::box(c_1));  SNK_DROP(c_1); SNK_CHECK_GC(44);
     return py::box(tmp_1);
 }
 
@@ -132,9 +132,9 @@ Any lambda_closure_4::operator()()
 {
     SNK_DEF("<lambda>", 45, Any);
 
-    // L45: bool(C(0)))
+    // L45: bool(C(0))
     C* c_1 = py::init(py::make<C>(), 0);  SNK_CHECK(45);  SNK_ROOTS(c_1);
-    bool tmp_1 = py::dyn::truth(py::box(c_1));  SNK_KEEP(c_1); SNK_DROP(c_1); SNK_CHECK_GC(45);
+    bool tmp_1 = py::dyn::truth(py::box(c_1));  SNK_DROP(c_1); SNK_CHECK_GC(45);
     return py::box(tmp_1);
 }
 
@@ -143,7 +143,7 @@ Any lambda_closure_5::operator()()
     SNK_DEF("<lambda>", 46, Any);
 
     py::stack<C> c_obj;
-    // L46: "yes" if C(-2) else "no")
+    // L46: "yes" if C(-2) else "no"
     C* c_1 = py::init(c_obj.make(), -2);  SNK_CHECK(46);
     Int _len_1 = c_1->snk_u_ZuZulen_Zu();  SNK_CHECK(46);
     Int tmp_1 = py::len_result(_len_1);  SNK_CHECK(46);
@@ -157,7 +157,7 @@ void main()
 
     // L40: a: Any = A(-1)
     A* a_1 = py::init(py::make<A>(), py::box(Int(-1)));  SNK_KEEP(a_1); SNK_CHECK_GC(40);
-    Any a = py::box(a_1);  SNK_KEEP(a, a_1); SNK_DROP(a_1); SNK_GC();
+    Any a = py::box(a_1);  SNK_KEEP(a); SNK_DROP(a_1); SNK_GC();
     dynamic_special_results::attempt(lambda_closure_0{a});  SNK_CHECK(41);
     dynamic_special_results::attempt(lambda_closure_1{});  SNK_CHECK(42);
     dynamic_special_results::attempt(lambda_closure_2{a});  SNK_DROP(a); SNK_CHECK(43);

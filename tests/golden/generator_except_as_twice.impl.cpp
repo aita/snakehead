@@ -56,7 +56,7 @@ bool g::snk_h_step(Int& out)
                     py::tb_here(&fn_, 12);  SNK_GC();
                     return;
                 }
-                py::print("v", tmp_1);  SNK_KEEP(tmp_1); SNK_GC();
+                py::print("v", tmp_1);  SNK_GC();
                 if (py::raised()) {
                     py::tb_here(&fn_, 12);  SNK_GC();
                     return;
@@ -75,7 +75,7 @@ bool g::snk_h_step(Int& out)
                     py::tb_here(&fn_, 16);  SNK_GC();
                     return;
                 }
-                py::print("t", tmp_2);  SNK_KEEP(tmp_2); SNK_GC();
+                py::print("t", tmp_2);  SNK_GC();
                 if (py::raised()) {
                     py::tb_here(&fn_, 16);  SNK_GC();
                     return;
@@ -120,7 +120,7 @@ void main()
     generator_except_as_twice::g* g_1 = py::make<generator_except_as_twice::g>();
             SNK_ROOTS(v, g_1);
     while (g_1->snk_h_next(v)) {  SNK_KEEP(v); SNK_GC_POLL(20);
-        py::print(v);  SNK_KEEP(v); SNK_CHECK(21);
+        py::print(v);  SNK_CHECK(21);
     }
             SNK_KEEP(v); SNK_DROP(g_1); SNK_CHECK_GC(20);
 }

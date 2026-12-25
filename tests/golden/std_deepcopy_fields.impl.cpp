@@ -102,9 +102,9 @@ void main()
     k->o = py::stored<Optional<Int>>(k, Optional<Int>{py::some, 4});
     // L51: s = copy.deepcopy(r)
     Any deepcopy_1 = ::snk::copy::deepcopy(py::box(r), Any());
-            SNK_KEEP(deepcopy_1, r); SNK_CHECK_GC(51);
+            SNK_KEEP(deepcopy_1); SNK_CHECK_GC(51);
     Tree* s = py::dyn::to_object<Tree>(deepcopy_1, false);
-            SNK_KEEP(s, deepcopy_1); SNK_DROP(deepcopy_1); SNK_CHECK_GC(51);
+            SNK_KEEP(s); SNK_DROP(deepcopy_1); SNK_CHECK_GC(51);
     k->name = py::stored<str>(k, "changed");
     // L53: r.ps[0].x = 9
     P* item_1 = nullptr;
@@ -129,20 +129,19 @@ void main()
     py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5, snk_u_6,
             std_deepcopy_fields::union_text_(snk_u_7), std_deepcopy_fields::union_text_(snk_u_8),
             snk_u_9, snk_u_10, s->ps, s->pairs, s->big, s->fl, s->bs, py::len(s->d));
-            SNK_KEEP(snk_u, snk_u_1, snk_u_10, snk_u_4, snk_u_5, snk_u_6, snk_u_9);
             SNK_DROP(s, snk_u, snk_u_1, snk_u_4, snk_u_5, snk_u_6, snk_u_7, snk_u_8);
             SNK_DROP(snk_u_9); SNK_CHECK_GC(55);
     // L56: s2 = copy.copy(r)
-    Any copy_1 = ::snk::copy::copy(py::box(r));  SNK_KEEP(copy_1, r); SNK_CHECK_GC(56);
+    Any copy_1 = ::snk::copy::copy(py::box(r));  SNK_KEEP(copy_1); SNK_CHECK_GC(56);
     Tree* s2 = py::dyn::to_object<Tree>(copy_1, false);
-            SNK_KEEP(s2, copy_1); SNK_DROP(copy_1); SNK_CHECK_GC(56);
+            SNK_KEEP(s2); SNK_DROP(copy_1); SNK_CHECK_GC(56);
     // L57: print(s2.name, s2.ps == r.ps, s2.kids[0] is k)
     str snk_u_11 = s2->name;  SNK_KEEP(snk_u_11);
     bool snk_u_12 = py::py_eq(s2->ps, r->ps);  SNK_DROP(r); SNK_GC();
     Tree* item_3 = nullptr;
     SNK_REQUIRE(s2->kids.item(0, item_3), 57);  SNK_KEEP(item_3); SNK_DROP(s2);
     py::print(snk_u_11, snk_u_12, py::same_object(item_3, k));
-            SNK_KEEP(snk_u_11); SNK_DROP(item_3, k, snk_u_11); SNK_CHECK_GC(57);
+            SNK_DROP(item_3, k, snk_u_11); SNK_CHECK_GC(57);
 }
 
 // std_deepcopy_fields.py's top, which the initialisation runs.

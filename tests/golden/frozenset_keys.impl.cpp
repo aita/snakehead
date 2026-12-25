@@ -55,7 +55,7 @@ void main()
     frozenset<std::int32_t> tmp_2 = py::frozenset_of(
             list<std::int32_t>{static_cast<std::int32_t>(1)});  SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
     py::print(keys, item_1, tmp_1 == tmp_2);
-            SNK_KEEP(item_1, keys); SNK_DROP(item_1, keys, tmp_1, tmp_2); SNK_CHECK_GC(11);
+            SNK_DROP(item_1, keys, tmp_1, tmp_2); SNK_CHECK_GC(11);
 }
 
 }  // namespace snk::frozenset_keys

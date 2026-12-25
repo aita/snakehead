@@ -149,7 +149,7 @@ void write(Int rounds)
     const bool names_own_1 = names.unshared();
     const bool comp_own_1_7 = comp_7.unshared();
     for (str n : names.each_asked(names_own_1)) {  SNK_KEEP(n); SNK_GC_POLL(77);
-        comp_7.set(n, py::format(n, ":", n), py::Asked{comp_own_1_7});  SNK_KEEP(n);
+        comp_7.set(n, py::format(n, ":", n), py::Asked{comp_own_1_7});
     }
     dict<str, str> texts = comp_7;  SNK_KEEP(texts); SNK_DROP(comp_7);
     dict<str, Node*> comp_8;  SNK_KEEP(comp_8);
@@ -187,7 +187,7 @@ void write(Int rounds)
     const bool places_own_1 = places.unshared();
     const bool comp_own_1_10 = comp_11.unshared();
     for (std::pair<Int, Int> p : places.each_asked(places_own_1)) {  SNK_KEEP(p); SNK_GC_POLL(81);
-        comp_11.set(p, 5 * std::get<0>(p), py::Asked{comp_own_1_10});  SNK_KEEP(p);
+        comp_11.set(p, 5 * std::get<0>(p), py::Asked{comp_own_1_10});
     }
     dict<std::pair<Int, Int>, Int> by_pair = comp_11;  SNK_KEEP(by_pair); SNK_DROP(comp_11);
     Random* r = py::init(random_obj.make(), 99);  SNK_KEEP(r); SNK_GC();
@@ -212,7 +212,7 @@ void write(Int rounds)
             SNK_KEEP(k_from_1, k_to_1);
     if (k_cut_1) {
         py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
-                SNK_KEEP(k_range_1, k_from_1, k_to_1); SNK_GC();
+                SNK_KEEP(k_range_1); SNK_GC();
         Int k_big_1;  SNK_KEEP(k_big_1);
         for (; k_range_1.next(k_big_1); ) {
                     SNK_KEEP(k_big_1); SNK_KEEP_MOVED(k_range_1); SNK_GC_POLL(83);
@@ -253,7 +253,6 @@ void write(Int rounds)
                 for (std::int64_t i_10 = 0; i_10 < 60; ) {  SNK_GC_POLL(94);
                     const std::int64_t i_end_2 = py::range_block_end(i_10, 60, 1);
                     for (; i_10 < i_end_2; i_10++) {  SNK_GC();
-                        // L94: [text(i) for i in range(60)]
                         str text_2 = threads_reads_dicts::text(py::small(i_10));  SNK_CHECK(94);
                         comp_13.append(text_2, py::Asked{comp_own_2});
                     }
@@ -304,7 +303,6 @@ void write(Int rounds)
                     for (std::int64_t i_10 = 0; i_10 < 60; ) {  SNK_GC_POLL(94);
                         const std::int64_t i_end_1_2 = py::range_block_end(i_10, 60, 1);
                         for (; i_10 < i_end_1_2; i_10++) {  SNK_GC();
-                            // L94: [text(i) for i in range(60)]
                             str text_3 = threads_reads_dicts::text(py::small(i_10));  SNK_CHECK(94);
                             comp_13.append(text_3, py::Asked{comp_own_1_11});
                         }
@@ -335,9 +333,7 @@ void read(Int seed, list<str> bad)
         Int i = r->below(80);  SNK_KEEP(i); SNK_CHECK(103);
         str name = threads_reads_dicts::text(i);  SNK_KEEP(name); SNK_CHECK(104);
         if (py::load(py::load_global(threads_reads_dicts::ALL)->numbers).get(i, 7 * i) != 7 * i) {
-                    SNK_KEEP(i);
             bad.append("number");
-        } else {  SNK_KEEP(i);
         }
         if (py::load(py::load_global(threads_reads_dicts::ALL)->numbers).get(1000, 0) % 7 != 0) {
             bad.append("counted");
@@ -346,20 +342,16 @@ void read(Int seed, list<str> bad)
                 py::load_global(threads_reads_dicts::BIG) + i);  SNK_KEEP(b);
         if (b != none && *b != py::own::add<2>(py::load_global(threads_reads_dicts::BIG),
                 py::own::mul<2>(Int(7), py::load_global(threads_reads_dicts::BIG) + i))) {
-                    SNK_KEEP(b);
             bad.append("big");
-        } else {  SNK_KEEP(b);
         }
                 SNK_DROP(b);
         Optional<str> t = py::load(py::load_global(threads_reads_dicts::ALL)->texts).get_or_none(
-                name);  SNK_KEEP(t, name);
-        if (t != none && *t != py::format(name, ":", name)) {  SNK_KEEP(name, t);
+                name);  SNK_KEEP(t);
+        if (t != none && *t != py::format(name, ":", name)) {
             bad.append("text");
-        } else {  SNK_KEEP(name, t);
         }
                 SNK_DROP(t);
         Node* n = py::load(py::load_global(threads_reads_dicts::ALL)->nodes).get_or_none(name);
-                SNK_KEEP(name);
         if (n != none && py::load(n->twice) != 2 * py::load(n->v)) {
             bad.append("node");
         }
@@ -406,7 +398,7 @@ void read(Int seed, list<str> bad)
         bool there = py::load(py::load_global(threads_reads_dicts::ALL)->numbers).contains(i) ||
                 py::load(py::load_global(threads_reads_dicts::ALL)->texts).contains(name) ||
                 py::load(py::load_global(threads_reads_dicts::ALL)->pairs).contains(i);
-                SNK_KEEP(i, name); SNK_DROP(name);
+                SNK_DROP(name);
         if (i >= 60 &&
                 (there ||
                 py::load(py::load_global(threads_reads_dicts::ALL)->big).contains(

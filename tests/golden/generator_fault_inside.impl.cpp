@@ -371,11 +371,11 @@ void main()
                 py::make<generator_fault_inside::middle>(list<Int>{1, 2});  SNK_KEEP(middle_1);
         SNK_TRY {
             while (middle_1->snk_h_next(m)) {  SNK_KEEP(m); SNK_GC_POLL(44);
-                py::print("got", m);  SNK_KEEP(m); SNK_CHECK(45);
+                py::print("got", m);  SNK_CHECK(45);
             }
                     SNK_KEEP(m); SNK_CHECK_GC(44);
         } SNK_FINALLY {
-            py::close_generator(middle_1);  SNK_KEEP(middle_1); SNK_GC();
+            py::close_generator(middle_1);  SNK_GC();
         } SNK_END_TRY
     } SNK_FINALLY {
         py::print("main finally");  SNK_GC();

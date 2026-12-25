@@ -110,48 +110,48 @@ void main()
     // L39: print(a == b, a == c, a != b, a != c)
     bool eq_1 =
             py::reflected(a, b, [](auto* snk_l, auto* snk_r) { return snk_l->eq_(py::box(snk_r));
-            });  SNK_KEEP(a, b); SNK_CHECK_GC(39);
+            });  SNK_CHECK_GC(39);
     bool eq_2 =
             py::reflected(a, c, [](auto* snk_l, auto* snk_r) { return snk_l->eq_(py::box(snk_r));
-            });  SNK_KEEP(a, c); SNK_CHECK_GC(39);
+            });  SNK_CHECK_GC(39);
     bool ne_1 =
             py::reflected(a, b, [](auto* snk_l, auto* snk_r) { return snk_l->ne_(py::box(snk_r));
-            });  SNK_KEEP(a, b); SNK_CHECK_GC(39);
+            });  SNK_CHECK_GC(39);
     bool ne_2 =
             py::reflected(a, c, [](auto* snk_l, auto* snk_r) { return snk_l->ne_(py::box(snk_r));
-            });  SNK_KEEP(a, c); SNK_CHECK_GC(39);
+            });  SNK_CHECK_GC(39);
     py::print(eq_1, eq_2, ne_1, ne_2);  SNK_GC();
     set<Key*> s = set<Key*>{a};  SNK_KEEP(s); SNK_CHECK(40);
     // L41: print(b in s, c in s)
-    bool tmp_1 = s.contains(b);  SNK_KEEP(b); SNK_CHECK_GC(41);
-    bool tmp_2 = s.contains(c);  SNK_KEEP(c); SNK_CHECK_GC(41);
+    bool tmp_1 = s.contains(b);  SNK_CHECK_GC(41);
+    bool tmp_2 = s.contains(c);  SNK_CHECK_GC(41);
     py::print(tmp_1, tmp_2);  SNK_GC();
-    s.discard(b);  SNK_KEEP(b); SNK_CHECK_GC(42);
+    s.discard(b);  SNK_CHECK_GC(42);
     // L43: print(len(s))
     Int tmp_3 = py::len(s);  SNK_DROP(s); SNK_CHECK(43);
     py::print(tmp_3);  SNK_GC();
     dict<Key*, Int> d = dict<Key*, Int>{{a, 1}};  SNK_KEEP(d); SNK_CHECK(44);
     // L45: print(b in d, d[b], d.get(b), len(d))
-    bool tmp_4 = d.contains(b);  SNK_KEEP(b); SNK_CHECK_GC(45);
+    bool tmp_4 = d.contains(b);  SNK_CHECK_GC(45);
     Int item_1{};
     SNK_REQUIRE(d.item(b, item_1), 45);  SNK_KEEP(item_1); SNK_GC();
-    Optional<Int> tmp_5 = d.get_or_none(b);  SNK_KEEP(tmp_5, b); SNK_CHECK_GC(45);
+    Optional<Int> tmp_5 = d.get_or_none(b);  SNK_KEEP(tmp_5); SNK_CHECK_GC(45);
     Int tmp_6 = py::len(d);  SNK_KEEP(tmp_6); SNK_CHECK(45);
     py::print(tmp_4, item_1, eq_any_dunder::union_text_(tmp_5), tmp_6);
-            SNK_KEEP(item_1, tmp_6); SNK_DROP(tmp_5); SNK_CHECK_GC(45);
+            SNK_DROP(tmp_5); SNK_CHECK_GC(45);
     d.set(b, 2);  SNK_CHECK(46);
     // L47: print(len(d), d[a])
     Int tmp_7 = py::len(d);  SNK_KEEP(tmp_7); SNK_CHECK(47);
     Int item_2{};
     SNK_REQUIRE(d.item(a, item_2), 47);  SNK_KEEP(item_2); SNK_DROP(d); SNK_GC();
-    py::print(tmp_7, item_2);  SNK_KEEP(item_2, tmp_7); SNK_CHECK_GC(47);
+    py::print(tmp_7, item_2);  SNK_CHECK_GC(47);
     list<Key*> xs{a, c};  SNK_KEEP(xs);
     // L49: print(b in xs, xs.index(b), xs.count(b))
-    bool tmp_8 = py::py_contains(xs, b);  SNK_KEEP(xs, b); SNK_CHECK_GC(49);
-    Int tmp_9 = py::py_index(xs, b);  SNK_KEEP(tmp_9, xs, b); SNK_CHECK_GC(49);
-    Int tmp_10 = py::py_count(xs, b);  SNK_KEEP(tmp_10, xs, b); SNK_CHECK_GC(49);
-    py::print(tmp_8, tmp_9, tmp_10);  SNK_KEEP(tmp_10, tmp_9); SNK_CHECK_GC(49);
-    py::py_remove(xs, b);  SNK_KEEP(b, xs); SNK_CHECK_GC(50);
+    bool tmp_8 = py::py_contains(xs, b);  SNK_CHECK_GC(49);
+    Int tmp_9 = py::py_index(xs, b);  SNK_KEEP(tmp_9); SNK_CHECK_GC(49);
+    Int tmp_10 = py::py_count(xs, b);  SNK_KEEP(tmp_10); SNK_CHECK_GC(49);
+    py::print(tmp_8, tmp_9, tmp_10);  SNK_CHECK_GC(49);
+    py::py_remove(xs, b);  SNK_CHECK_GC(50);
     // L51: print(len(xs), xs[0].v)
     Int tmp_11 = py::len(xs);  SNK_CHECK(51);
     Key* item_3 = nullptr;
@@ -160,8 +160,8 @@ void main()
     Ne* n1 = py::init(ne_obj.make(), 1);  SNK_KEEP(n1); SNK_GC();
     Ne* n2 = py::init(ne_obj_1.make(), 1);  SNK_KEEP(n2); SNK_GC();
     // L54: print(n1 != n2, n1 == n2)
-    bool ne_3 = n1->ne_(py::box(n2));  SNK_KEEP(n2); SNK_CHECK_GC(54);
-    bool eq_3 = n1->eq_(py::box(n2));  SNK_KEEP(n2); SNK_DROP(n1, n2); SNK_CHECK_GC(54);
+    bool ne_3 = n1->ne_(py::box(n2));  SNK_CHECK_GC(54);
+    bool eq_3 = n1->eq_(py::box(n2));  SNK_DROP(n1, n2); SNK_CHECK_GC(54);
     py::print(ne_3, eq_3);  SNK_GC();
     // L55: print(Box(a) == Box(b), Box(a) == Box(c), Box(a) != Box(b))
     bool eq_4 = py::init_rooted(box_obj.make(), a)->eq_(py::init_rooted(box_obj_1.make(), b));

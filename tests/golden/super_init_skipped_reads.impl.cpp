@@ -107,8 +107,7 @@ void main()
     } else {
         value_3 = "none";  SNK_KEEP(value_3);
     }
-    py::print(value_1, value_2, value_3);
-            SNK_KEEP(value_1, value_2, value_3); SNK_DROP(value_3); SNK_CHECK_GC(37);
+    py::print(value_1, value_2, value_3);  SNK_DROP(value_3); SNK_CHECK_GC(37);
     py::set_field(b, &Base::label, &Base::fields_set_, 1, &Base::fields_order_, 1) =
             py::stored<str>(b, "direct");
     // L39: print(hasattr(b, "label"), getattr(b, "label", "none"))
@@ -122,7 +121,7 @@ void main()
         value_4 = "none";  SNK_KEEP(value_4);
     }
             SNK_DROP(b);
-    py::print(snk_u, value_4);  SNK_KEEP(value_4); SNK_DROP(value_4); SNK_CHECK_GC(39);
+    py::print(snk_u, value_4);  SNK_DROP(value_4); SNK_CHECK_GC(39);
     Base* x = py::init(late_obj.make(), 1);  SNK_KEEP(x); SNK_CHECK_GC(40);
     Base* y = py::init(late_obj_1.make(), 0);  SNK_KEEP(y); SNK_CHECK_GC(41);
     // L42: print(hasattr(x, "extra"), hasattr(y, "extra"), getattr(x, "extra", -1), getattr(y,
@@ -144,7 +143,7 @@ void main()
     }
     Int value_5;  SNK_KEEP(value_5);
     if (and_3) {
-        SNK_REQUIRE((py::attr_ok<Late, Base>(x, "extra")), 42);  SNK_KEEP(x); SNK_GC();
+        SNK_REQUIRE((py::attr_ok<Late, Base>(x, "extra")), 42);  SNK_GC();
         Late* value_6 = py::narrowed_cast<Late, Base>(x);
         SNK_REQUIRE(py::field_set_ok(value_6, &Late::fields_set_, 0, "extra"), 42);
         value_5 = py::get_field(value_6, &Late::extra, &Late::fields_set_, 0, "extra");
@@ -160,7 +159,7 @@ void main()
     }
     Int value_7;  SNK_KEEP(value_7);
     if (and_4) {
-        SNK_REQUIRE((py::attr_ok<Late, Base>(y, "extra")), 42);  SNK_KEEP(y); SNK_GC();
+        SNK_REQUIRE((py::attr_ok<Late, Base>(y, "extra")), 42);  SNK_GC();
         Late* value_8 = py::narrowed_cast<Late, Base>(y);
         SNK_REQUIRE(py::field_set_ok(value_8, &Late::fields_set_, 0, "extra"), 42);
         value_7 = py::get_field(value_8, &Late::extra, &Late::fields_set_, 0, "extra");
@@ -169,21 +168,19 @@ void main()
         value_7 = Int(-1);  SNK_KEEP(value_7);
     }
             SNK_DROP(y);
-    py::print(and_1, and_2, value_5, value_7);  SNK_KEEP(value_5, value_7); SNK_CHECK_GC(42);
+    py::print(and_1, and_2, value_5, value_7);  SNK_CHECK_GC(42);
     str name = str("la") + str("bel");  SNK_KEEP(name); SNK_GC();
     Base* ok = py::init(py::make<Base>(), 1);  SNK_KEEP(ok);
-    Any v = py::reflect::getattr(ok, name);  SNK_KEEP(v, ok, name); SNK_CHECK_GC(46);
-    if (py::any_is_str(v)) {  SNK_KEEP(v);
+    Any v = py::reflect::getattr(ok, name);  SNK_KEEP(v); SNK_CHECK_GC(46);
+    if (py::any_is_str(v)) {
         // L48: print(v)
-        str tmp_1 = py::unbox_str(v, nullptr);  SNK_KEEP(tmp_1, v); SNK_CHECK_GC(48);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(48);
-    } else {  SNK_KEEP(v);
+        str tmp_1 = py::unbox_str(v, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(48);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(48);
     }
             SNK_DROP(v); SNK_GC();
     // L49: for k, w in vars(ok).items():
     //          print(k)
-    dict<str, Any> tmp_2 = py::reflect::vars(ok);
-            SNK_KEEP(tmp_2, ok); SNK_DROP(ok); SNK_CHECK_GC(49);
+    dict<str, Any> tmp_2 = py::reflect::vars(ok);  SNK_KEEP(tmp_2); SNK_DROP(ok); SNK_CHECK_GC(49);
     {
         auto&& held = tmp_2.items();  SNK_KEEP(held); SNK_GC();
         for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
@@ -193,13 +190,12 @@ void main()
     }
     Lazy* c = py::init(py::make<Lazy>(), false);  SNK_KEEP(c); SNK_CHECK(51);
     Any u = py::reflect::getattr_or(c, str("n") + str(""), py::box(Int(-1)));
-            SNK_KEEP(u, c); SNK_CHECK_GC(52);
-    if (py::any_is_int(u)) {  SNK_KEEP(u);
+            SNK_KEEP(u); SNK_CHECK_GC(52);
+    if (py::any_is_int(u)) {
         // L54: print(hasattr(c, name), u)
-        bool tmp_3 = py::reflect::hasattr(c, name);  SNK_KEEP(c, name); SNK_CHECK_GC(54);
-        Int tmp_4 = py::unbox_int(u, nullptr);  SNK_KEEP(tmp_4, u); SNK_CHECK_GC(54);
-        py::print(tmp_3, tmp_4);  SNK_KEEP(tmp_4); SNK_CHECK_GC(54);
-    } else {  SNK_KEEP(u);
+        bool tmp_3 = py::reflect::hasattr(c, name);  SNK_CHECK_GC(54);
+        Int tmp_4 = py::unbox_int(u, nullptr);  SNK_KEEP(tmp_4); SNK_CHECK_GC(54);
+        py::print(tmp_3, tmp_4);  SNK_CHECK_GC(54);
     }
             SNK_DROP(u); SNK_GC();
     py::set_field(c, &Base::n, &Base::fields_set_, 0, &Base::fields_order_, 0) = 9;
@@ -207,8 +203,7 @@ void main()
     SNK_REQUIRE(py::field_set_ok(c, &Base::fields_set_, 0, "n"), 56);
     py::print(py::get_field(c, &Base::n, &Base::fields_set_, 0, "n"),
             py::field_is_set(c, &Base::fields_set_, 0));  SNK_CHECK_GC(56);
-    py::reflect::setattr(c, name, py::box(str("dyn")));
-            SNK_KEEP(c, name); SNK_DROP(name); SNK_CHECK_GC(57);
+    py::reflect::setattr(c, name, py::box(str("dyn")));  SNK_DROP(name); SNK_CHECK_GC(57);
     // L58: print(c.label, hasattr(c, "label"))
     SNK_REQUIRE(py::field_set_ok(c, &Base::fields_set_, 1, "label"), 58);
     py::print(py::get_field(c, &Base::label, &Base::fields_set_, 1, "label"),

@@ -90,7 +90,7 @@ g 193
 249 50 show(f, v)
 f 140 254 42 main
 261 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
-297 4 import math
-303 53 main()
-f 298 304 1 <module>
-308 4 import math
+295 4 import math
+301 53 main()
+f 296 302 1 <module>
+306 4 import math

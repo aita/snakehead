@@ -384,7 +384,7 @@ list<Int> scaled(list<Int> xs, Int k)
         }
                 SNK_KEEP(y);
     } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
+        py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_CHECK(15);
 
     return comp;
@@ -417,7 +417,7 @@ void first_two(list<str> xs)
     Iterator<str>* generator_1 = result_1;  SNK_KEEP(generator_1); SNK_DROP(result_1);
     SNK_TRY {
         while (generator_1->next(s)) {  SNK_KEEP(s); SNK_GC_POLL(29);
-            py::print(s);  SNK_KEEP(s); SNK_CHECK(30);
+            py::print(s);  SNK_CHECK(30);
             n = py::own::add<1>(n, Int(1));  SNK_KEEP(n);
             if (n == 2) {
                 break;
@@ -425,7 +425,7 @@ void first_two(list<str> xs)
         }
                 SNK_KEEP(s);
     } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
+        py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_CHECK(29);
 }
 
@@ -467,11 +467,11 @@ void middle_closure_4::operator()()
     SNK_TRY {
         while (generator_1->next(s)) {  SNK_KEEP(s); SNK_GC_POLL(52);
 
-            py::print(s);  SNK_KEEP(s); SNK_CHECK(53);
+            py::print(s);  SNK_CHECK(53);
         }
                 SNK_KEEP(s);
     } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
+        py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_CHECK(52);
 }
 
@@ -510,13 +510,13 @@ void averages()
             SNK_KEEP(result_1); SNK_DROP(avg); SNK_CHECK_GC(69);
     Generator<double, double, py::NoneType>* g = result_1;  SNK_KEEP(g); SNK_DROP(result_1);
     // L70: print(next(g))
-    double tmp_1 = py::next_or_stop(g);  SNK_KEEP(g); SNK_CHECK_GC(70);
+    double tmp_1 = py::next_or_stop(g);  SNK_CHECK_GC(70);
     py::print(tmp_1);  SNK_GC();
     // L71: print(g.send(1.0))
-    double tmp_2 = py::send(g, 1.0);  SNK_KEEP(g); SNK_CHECK_GC(71);
+    double tmp_2 = py::send(g, 1.0);  SNK_CHECK_GC(71);
     py::print(tmp_2);  SNK_GC();
     // L72: print(g.send(3.0))
-    double tmp_3 = py::send(g, 3.0);  SNK_KEEP(g); SNK_DROP(g); SNK_CHECK_GC(72);
+    double tmp_3 = py::send(g, 3.0);  SNK_DROP(g); SNK_CHECK_GC(72);
     py::print(tmp_3);  SNK_GC();
 }
 
@@ -530,7 +530,7 @@ void main()
     // L76: print(scaled([1, 2, 3], 2))
     list<Int> scaled_1 = generator_nested::scaled(list<Int>{1, 2, 3}, 2);
             SNK_KEEP(scaled_1); SNK_CHECK_GC(76);
-    py::print(scaled_1);  SNK_KEEP(scaled_1); SNK_DROP(scaled_1); SNK_CHECK_GC(76);
+    py::print(scaled_1);  SNK_DROP(scaled_1); SNK_CHECK_GC(76);
     generator_nested::first_two(list<str>{"a", "b", "c"});  SNK_CHECK(77);
     fn<Iterator<Int>*(Int)> c = generator_nested::make_counter(10);  SNK_KEEP(c); SNK_CHECK(78);
     Int v;  SNK_KEEP(v);
@@ -540,11 +540,11 @@ void main()
     Iterator<Int>* generator_1 = result_1;  SNK_KEEP(generator_1); SNK_DROP(result_1);
     SNK_TRY {
         while (generator_1->next(v)) {  SNK_KEEP(v); SNK_GC_POLL(79);
-            py::print("count", v);  SNK_KEEP(v); SNK_CHECK(80);
+            py::print("count", v);  SNK_CHECK(80);
         }
                 SNK_KEEP(v);
     } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
+        py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_1); SNK_CHECK(79);
     generator_nested::outer(list<str>{"x", "y"});  SNK_CHECK(81);
     generator_nested::averages();  SNK_CHECK(82);

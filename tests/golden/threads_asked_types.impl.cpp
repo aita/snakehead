@@ -104,7 +104,7 @@ Int picks(list<Item*> items)
                     (Item*) item);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(61);
@@ -163,7 +163,7 @@ Int by_subclass(list<Item*> items, Bag* bag, Int turn)
                     (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(72);
@@ -229,7 +229,7 @@ Int by_base(list<Item*> items, SmallBag* bag, Int turn)
                     (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(85);
@@ -295,7 +295,7 @@ Int deeper(list<Item*> items, Link* link, Int turn)
                     (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(98);
@@ -363,14 +363,13 @@ Int by_object(list<Item*> items, Bag* bag, Int turn)
                     (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(111);
             if (i_big_1 == 0) {
                 py::store(py::load_global(threads_asked_types::WORLD)->any,
                         py::stored<Any>(py::load_global(threads_asked_types::WORLD), py::box(bag)));
-                        SNK_KEEP(bag);
                 py::store(py::load_global(threads_asked_types::WORLD)->ready,
                         py::stored<Int>(py::load_global(threads_asked_types::WORLD), turn));
             }
@@ -391,7 +390,7 @@ Int by_object(list<Item*> items, Bag* bag, Int turn)
                 if (i == 0) {
                     py::store(py::load_global(threads_asked_types::WORLD)->any,
                             py::stored<Any>(py::load_global(threads_asked_types::WORLD),
-                            py::box(bag)));  SNK_KEEP(bag);
+                            py::box(bag)));
                     py::store(py::load_global(threads_asked_types::WORLD)->ready,
                             py::stored<Int>(py::load_global(threads_asked_types::WORLD), turn));
                 }
@@ -434,7 +433,7 @@ Int grid(list<list<Item*>> rows)
                     (py::RangeLoop<true>) x_range_1, (Int) x_big_1);
     if (y_cut_1) {
         py::RangeLoop<true> y_range_1 = py::RangeLoop<true>(y_from_1, y_to_1, 1);
-                SNK_KEEP(y_range_1, y_from_1, y_to_1); SNK_GC();
+                SNK_KEEP(y_range_1); SNK_GC();
         Int y_big_1;  SNK_KEEP(y_big_1);
         for (; y_range_1.next(y_big_1); ) {
                     SNK_KEEP(y_big_1); SNK_KEEP_MOVED(y_range_1); SNK_GC_POLL(125);
@@ -455,7 +454,7 @@ Int grid(list<list<Item*>> rows)
                     SNK_KEEP(x_from_2, x_to_2);
             {
                 py::RangeLoop<true> x_range_2 = py::RangeLoop<true>(x_from_2, x_to_2, 1);
-                        SNK_KEEP(x_range_2, x_from_2, x_to_2);
+                        SNK_KEEP(x_range_2);
                 Int x_big_2;  SNK_KEEP(x_big_2);
                 for (; x_range_2.next(x_big_2); ) {
                             SNK_KEEP(x_big_2); SNK_KEEP_MOVED(x_range_2); SNK_GC_POLL(127);
@@ -492,7 +491,7 @@ Int grid(list<list<Item*>> rows)
                         SNK_KEEP(x_from_1, x_to_1);
                 if (x_cut_1) {
                     py::RangeLoop<true> x_range_1 = py::RangeLoop<true>(x_from_1, x_to_1, 1);
-                            SNK_KEEP(x_range_1, x_from_1, x_to_1);
+                            SNK_KEEP(x_range_1);
                     Int x_big_1;  SNK_KEEP(x_big_1);
                     for (; x_range_1.next(x_big_1); ) {
                                 SNK_KEEP(x_big_1); SNK_KEEP_MOVED(x_range_1); SNK_GC_POLL(127);
@@ -551,7 +550,7 @@ list<Item*> found(Int which)
         SNK_REQUIRE(py::load(py::load_global(threads_asked_types::WORLD)->pairs).item(-1, item_1),
                 141);  SNK_KEEP(item_1);
         Link* below = py::load(std::get<1>(item_1)->below);
-                SNK_KEEP(below, item_1); SNK_DROP(item_1); SNK_GC();
+                SNK_KEEP(below); SNK_DROP(item_1); SNK_GC();
         SmallBag* bag = below != none ? static_cast<SmallBag*>(py::load(below->bag)) : nullptr;
                 SNK_KEEP(bag); SNK_DROP(below);
         return bag != none ? py::load(bag->items) : list<Item*>();
@@ -560,11 +559,10 @@ list<Item*> found(Int which)
     Any held = py::load(py::load_global(threads_asked_types::WORLD)->any);  SNK_KEEP(held);
     // L145: return held.items if isinstance(held, Bag) else []
     list<Item*> value_1 = py::unset<list<Item*>>();  SNK_KEEP(value_1);
-    if (py::any_is_object<Bag>(held)) {  SNK_KEEP(held);
-        Bag* tmp_1 = py::unbox_object<Bag>(held, nullptr);
-                SNK_KEEP(tmp_1, held); SNK_CHECK_GC(145);
+    if (py::any_is_object<Bag>(held)) {
+        Bag* tmp_1 = py::unbox_object<Bag>(held, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(145);
         value_1 = py::load(tmp_1->items);  SNK_KEEP(value_1); SNK_DROP(tmp_1);
-    } else {  SNK_KEEP(held);
+    } else {
         value_1 = list<Item*>();  SNK_KEEP(value_1); SNK_GC();
     }
             SNK_DROP(held); SNK_GC();
@@ -609,7 +607,7 @@ void main()
     Int picks_1 = threads_asked_types::picks(items);  SNK_KEEP(picks_1); SNK_CHECK_GC(158);
     Int grid_1 = threads_asked_types::grid(list<list<Item*>>{items, items, list<Item*>()});
             SNK_KEEP(grid_1); SNK_DROP(items); SNK_CHECK_GC(158);
-    py::print(picks_1, grid_1);  SNK_KEEP(grid_1, picks_1); SNK_CHECK_GC(158);
+    py::print(picks_1, grid_1);  SNK_CHECK_GC(158);
     for (std::int64_t round_ = 0; round_ < 3; ) {  SNK_GC_POLL(159);
         const std::int64_t round_end_1 = py::range_block_end(round_, 3, 1);
         for (; round_ < round_end_1; round_++) {  SNK_GC();
@@ -654,8 +652,7 @@ void main()
                     }
                             SNK_DROP(bag);
                     t->join(Optional<double>{py::nothing});  SNK_DROP(t); SNK_CHECK(174);
-                    py::print(round_, which, good, py::len(own));
-                            SNK_KEEP(good); SNK_DROP(own); SNK_CHECK(175);
+                    py::print(round_, which, good, py::len(own));  SNK_DROP(own); SNK_CHECK(175);
                 }
             }
         }

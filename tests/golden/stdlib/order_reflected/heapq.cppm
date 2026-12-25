@@ -239,7 +239,7 @@ template <class T> void _siftup_objects(list<T> heap, Int pos, fn<bool(T, T)> le
             T item_1 = py::unfilled<T>();
             SNK_REQUIRE(heap.item(childpos, item_1), 468);  SNK_KEEP(item_1);
             bool result_1 = less(item_1, heap[childpos.value() + 1]);
-                    SNK_KEEP(item_1); SNK_DROP(item_1); SNK_CHECK(468);
+                    SNK_DROP(item_1); SNK_CHECK(468);
             if (!result_1) {
                 childpos += 1;  SNK_KEEP(childpos);
             }

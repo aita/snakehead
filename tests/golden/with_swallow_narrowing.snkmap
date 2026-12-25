@@ -41,5 +41,5 @@ f 111 135 39 field
 138 46 raised(None)
 143 47 raised(3)
 145 48 print(asserted(None), asserted(4), field(Node(None)), field(Node(5)))
-f 139 157 1 <module>
-161 46 raised(None)
+f 139 156 1 <module>
+160 46 raised(None)

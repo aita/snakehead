@@ -14,22 +14,22 @@ file dynamic_repr_cycles.impl.cpp dynamic_repr_cycles.py
 48 12 print(repr(b))
 51 13 print(str(b))
 54 14 print(b, [b], xs)
-58 15 d = {"a": 1}
-60 16 d["d"] = d
-62 17 print(d, ValueError(d))
-65 18 t = (1, xs)
-66 19 xs.append(t)
-67 20 print(t)
-68 21 print(xs)
-70 22 print(repr(ValueError(t)))
-74 23 print(str(ValueError(X("a"))))
-78 24 return b
-f 31 79 7 f
-82 27 f(1)
-88 28 e = f(2)
-90 29 c = ValueError("in")
-92 30 for i in range(150):
-95 31 c = ValueError(c)
-99 32 print(repr(c), str(c))
-f 83 102 1 <module>
-106 27 f(1)
+57 15 d = {"a": 1}
+59 16 d["d"] = d
+61 17 print(d, ValueError(d))
+64 18 t = (1, xs)
+65 19 xs.append(t)
+66 20 print(t)
+67 21 print(xs)
+69 22 print(repr(ValueError(t)))
+73 23 print(str(ValueError(X("a"))))
+77 24 return b
+f 31 78 7 f
+81 27 f(1)
+87 28 e = f(2)
+89 29 c = ValueError("in")
+91 30 for i in range(150):
+94 31 c = ValueError(c)
+98 32 print(repr(c), str(c))
+f 82 101 1 <module>
+105 27 f(1)

@@ -178,21 +178,17 @@ void main()
         // L80: print([a == b for b in all_], [a != b for b in all_])
         list<bool> comp;  SNK_KEEP(comp);
         for (Animal* b : all_) {  SNK_KEEP(b); SNK_GC_POLL(80);
-            // L80: [a == b for b in all_], [a != b for b in all_])
             bool eq_1 = py::asked<false>(a, b,
-                    [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
-                    SNK_KEEP(a, b); SNK_CHECK(80);
+                    [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK(80);
             comp.append(eq_1);
         }
         list<bool> comp_2;  SNK_KEEP(comp_2);
         for (Animal* b_2 : all_) {  SNK_KEEP(b_2); SNK_GC_POLL(80);
-            // L80: [a != b for b in all_])
             bool ne_1 = py::asked<true>(a, b_2,
-                    [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });
-                    SNK_KEEP(a, b_2); SNK_CHECK(80);
+                    [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });  SNK_CHECK(80);
             comp_2.append(ne_1);
         }
-        py::print(comp, comp_2);  SNK_KEEP(comp, comp_2); SNK_DROP(comp, comp_2);
+        py::print(comp, comp_2);  SNK_DROP(comp, comp_2);
     }
     // L81: print(rex == dog, dog == rex, dog != rex, dog == pug, dog != pug)
     bool eq_2 = py::asked<false>(rex, static_cast<Animal*>(dog),
@@ -209,12 +205,12 @@ void main()
     list<Animal*> dogs{dog};  SNK_KEEP(dogs);
     // L83: print(rex in dogs, all_.index(dog), all_.count(pug), [rex, dog] == [dog, rex], [dog] ==
     //         [pug])
-    bool tmp_1 = py::py_contains(dogs, rex);  SNK_KEEP(dogs); SNK_CHECK_GC(83);
-    Int tmp_2 = py::py_index(all_, dog);  SNK_KEEP(tmp_2, all_); SNK_CHECK_GC(83);
-    Int tmp_3 = py::py_count(all_, pug);  SNK_KEEP(tmp_3, all_); SNK_CHECK_GC(83);
+    bool tmp_1 = py::py_contains(dogs, rex);  SNK_CHECK_GC(83);
+    Int tmp_2 = py::py_index(all_, dog);  SNK_KEEP(tmp_2); SNK_CHECK_GC(83);
+    Int tmp_3 = py::py_count(all_, pug);  SNK_KEEP(tmp_3); SNK_CHECK_GC(83);
     bool value_1 = py::py_eq(list<Animal*>{rex, dog}, list<Animal*>{dog, rex});  SNK_CHECK_GC(83);
     bool value_2 = py::py_eq(list<Dog*>{dog}, list<Dog*>{pug});  SNK_CHECK_GC(83);
-    py::print(tmp_1, tmp_2, tmp_3, value_1, value_2);  SNK_KEEP(tmp_2, tmp_3); SNK_CHECK_GC(83);
+    py::print(tmp_1, tmp_2, tmp_3, value_1, value_2);  SNK_CHECK_GC(83);
     // L84: print((rex, 1) == (dog, 1), Pen(rex, 1) == Pen(dog, 1), Pen(dog, 1) == Pen(pug, 1))
     bool value_3 = py::py_eq(std::pair<Animal*, Int>{rex, 1},
             std::pair<Animal*, Int>{static_cast<Animal*>(dog), 1});  SNK_CHECK_GC(84);
@@ -230,8 +226,7 @@ void main()
     Optional<Int> tmp_6 = owners.get_or_none(cat);  SNK_KEEP(tmp_6); SNK_CHECK_GC(86);
     set<Animal*> tmp_7 = set<Animal*>{rex, dog, pug};  SNK_KEEP(tmp_7); SNK_CHECK(86);
     Int tmp_8 = py::len(tmp_7);  SNK_KEEP(tmp_8); SNK_CHECK(86);
-    py::print(tmp_4, tmp_5, eq_declined::union_text_(tmp_6), tmp_8);
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(86);
+    py::print(tmp_4, tmp_5, eq_declined::union_text_(tmp_6), tmp_8);  SNK_CHECK_GC(86);
     auto held_2 = std::tuple<Draft*, Draft*, Draft*>{
             py::init(py::make<Draft>(), Optional<Int>{py::nothing}),
             py::init(py::make<Draft>(), Optional<Int>{py::nothing}),
@@ -261,7 +256,7 @@ void main()
     bool tmp_9 = py::py_contains(list<Draft*>{none}, none);  SNK_CHECK_GC(90);
     bool tmp_10 = py::py_contains(list<Draft*>{other}, none);  SNK_CHECK_GC(90);
     Int tmp_11 = py::py_index(list<Draft*>{none}, none);  SNK_KEEP(tmp_11); SNK_CHECK_GC(90);
-    py::print(tmp_9, tmp_10, tmp_11);  SNK_KEEP(tmp_11); SNK_CHECK_GC(90);
+    py::print(tmp_9, tmp_10, tmp_11);  SNK_CHECK_GC(90);
     auto held_3 = std::pair<Odd*, Odd*>{py::init(py::make<Odd>(), 1), py::init(py::make<Odd>(), 0)};
             SNK_KEEP(held_3);
     auto& [o, z] = held_3;

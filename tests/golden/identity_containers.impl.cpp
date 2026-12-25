@@ -68,7 +68,7 @@ void main()
                     (list<bool>) comp, (list<Int>) r, (dict<str, Int>) d, (set<Int>) s,
                     (set<Int>) t, (set<Int>) u, (bytearray) raw, (bytearray) raw2);
     py::print(py::same_object(a, b), !py::same_object(a, b), py::py_eq(a, b), py::same_object(a, c),
-            !py::same_object(c, a));  SNK_KEEP(a, b); SNK_GC();
+            !py::same_object(c, a));  SNK_GC();
     // L32: print(grown(a, 0) is a, grown(a, 1) is a, grown(EMPTY, 0) is EMPTY)
     list<Int> grown_1 = identity_containers::grown(a, 0);  SNK_CHECK(32);
     bool snk_u = py::same_object(grown_1, a);
@@ -92,8 +92,7 @@ void main()
         comp.append(py::same_object(r, a));
     }
     py::print(comp, py::same_object(rows.unchecked(0), rows.unchecked(2)),
-            py::same_object(rows.unchecked(0), rows.unchecked(1)));
-            SNK_KEEP(comp); SNK_DROP(rows, comp); SNK_GC();
+            py::same_object(rows.unchecked(0), rows.unchecked(1)));  SNK_DROP(rows, comp); SNK_GC();
     // L37: print(pick(None, a), pick(a, a), pick(b, a))
     bool pick_1 = identity_containers::pick(Optional<list<Int>>{py::nothing}, a);  SNK_CHECK(37);
     bool pick_2 = identity_containers::pick(Optional<list<Int>>{py::some, a}, a);  SNK_CHECK(37);
@@ -114,20 +113,20 @@ void main()
     t |= set<Int>{3};  SNK_KEEP(t); SNK_GC();
     set<Int> u = t | set<Int>{4};  SNK_KEEP(u); SNK_GC();
     py::print(py::same_object(s, t), py::same_object(u, t), s);
-            SNK_KEEP(s); SNK_DROP(s, t, u); SNK_CHECK_GC(46);
+            SNK_DROP(s, t, u); SNK_CHECK_GC(46);
     bytearray raw = bytearray::of_view(py::bytes_literal<"ab">());  SNK_KEEP(raw); SNK_GC();
     bytearray raw2 = raw;  SNK_KEEP(raw2);
     raw2 += py::bytes_literal<"c">();  SNK_KEEP(raw2); SNK_GC();
     py::print(py::same_object(raw, raw2), py::same_object(raw, bytearray::of_view(raw)), raw);
-            SNK_KEEP(raw); SNK_DROP(raw, raw2); SNK_GC();
+            SNK_DROP(raw, raw2); SNK_GC();
     if (!py::same_object(a, b) && py::same_object(a, c)) {
         py::print("branch");  SNK_GC();
     }
             SNK_DROP(b);
     c += list<Int>{3};  SNK_KEEP(c); SNK_GC();
-    py::print(py::same_object(c, a), a);  SNK_KEEP(a); SNK_CHECK_GC(54);
+    py::print(py::same_object(c, a), a);  SNK_CHECK_GC(54);
     c = c + list<Int>{4};  SNK_KEEP(c); SNK_GC();
-    py::print(py::same_object(c, a), a);  SNK_KEEP(a); SNK_DROP(a, c); SNK_CHECK_GC(56);
+    py::print(py::same_object(c, a), a);  SNK_DROP(a, c); SNK_CHECK_GC(56);
 }
 
 // identity_containers.py's top, which the initialisation runs.

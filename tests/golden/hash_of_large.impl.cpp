@@ -71,7 +71,7 @@ void main()
     py::stack<W> w_obj_1;  SNK_KEEP(w_obj_1);
     // L26: print(hash(U(1, 2)))
     Int _hash_1 = py::init(u_obj.make(), 1, 2)->hash_();  SNK_KEEP(_hash_1); SNK_CHECK_GC(26);
-    py::print(py::hash_result(_hash_1));  SNK_KEEP(_hash_1); SNK_CHECK_GC(26);
+    py::print(py::hash_result(_hash_1));  SNK_CHECK_GC(26);
     {
         auto&& held = list<Int>{std::int64_t{2305843009213693952},
                 std::int64_t{2305843009213693951}, std::int64_t{9223372036854775807},
@@ -136,7 +136,7 @@ void main()
     set<U*> tmp_1 = set<U*>{py::init(py::make<U>(), 1, 2), py::init(py::make<U>(), 1, 2)};
             SNK_CHECK(31);
     Int tmp_2 = py::len(tmp_1);  SNK_CHECK(31);
-    py::print(item_1, item_2, snk_u, snk_u_1, tmp_2);  SNK_KEEP(item_1, item_2); SNK_CHECK_GC(31);
+    py::print(item_1, item_2, snk_u, snk_u_1, tmp_2);  SNK_CHECK_GC(31);
 }
 
 // hash_of_large.py's top, which the initialisation runs.

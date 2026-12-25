@@ -14,10 +14,10 @@ file nan_sign_formats.impl.cpp nan_sign_formats.py
 48 9 neg2 = math.copysign(pos, -1.0)
 50 11 for x in (neg, pos, neg2, -inf):
 60 12 print(f"{x:.2f}", f"{x:.0f}", f"{x:.30f}", f"{x:f}", f"{x:.3F}")
-74 13 print(f"{x:.2e}", f"{x:e}", f"{x:.2g}", f"{x:g}", f"{x:%}", f"{x:.1%}", f"{x}", f"{x!r}")
-96 14 print(f"{x:10.2f}|{x:<10.2f}|{x:^10.2f}|{x:+.2f}|{x: .2f}|{x:z.2f}|{x:+z.2f}|{x:010.2f}")
-116 15 print(f"{x:+f}|{x: f}|{x:+e}|{x:+g}|{x:+10.1%}|{x:z}|{x:+}")
-135 16 print("%.2f" % x, "%f" % x, "%.0f" % x, "%e" % x, "%g" % x, "%10.2f" % x, "%+.2f" % x, "% .2f" % x)
-157 17 print(format(x, ".3f"), format(x, ""), str(x), repr(x), round(x, 2), str(x) + "!")
-f 28 173 1 <module>
-177 4 import math
+73 13 print(f"{x:.2e}", f"{x:e}", f"{x:.2g}", f"{x:g}", f"{x:%}", f"{x:.1%}", f"{x}", f"{x!r}")
+94 14 print(f"{x:10.2f}|{x:<10.2f}|{x:^10.2f}|{x:+.2f}|{x: .2f}|{x:z.2f}|{x:+z.2f}|{x:010.2f}")
+113 15 print(f"{x:+f}|{x: f}|{x:+e}|{x:+g}|{x:+10.1%}|{x:z}|{x:+}")
+131 16 print("%.2f" % x, "%f" % x, "%.0f" % x, "%e" % x, "%g" % x, "%10.2f" % x, "%+.2f" % x, "% .2f" % x)
+152 17 print(format(x, ".3f"), format(x, ""), str(x), repr(x), round(x, 2), str(x) + "!")
+f 28 167 1 <module>
+171 4 import math

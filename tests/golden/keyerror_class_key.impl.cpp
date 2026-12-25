@@ -72,7 +72,7 @@ void classes()
                     Int item_1{};
                     SNK_REQUIRE(u.item(std::variant<A, B*>{std::in_place_index<0>, A{9}}, item_1),
                             27);  SNK_KEEP(item_1);
-                    py::print(item_1);  SNK_KEEP(item_1); SNK_CHECK(27);
+                    py::print(item_1);  SNK_CHECK(27);
                 } else if (i == 1) {
                     // L29: print(u.pop(B("q")))
                     Int tmp_1 =
@@ -83,12 +83,12 @@ void classes()
                     // L31: print(d[A(3)])
                     Int item_2{};
                     SNK_REQUIRE(d.item(A{3}, item_2), 31);  SNK_KEEP(item_2);
-                    py::print(item_2);  SNK_KEEP(item_2); SNK_CHECK(31);
+                    py::print(item_2);  SNK_CHECK(31);
                 } else if (i == 3) {
                     // L33: print(t[(A(3), 1)])
                     Int item_3{};
                     SNK_REQUIRE(t.item(std::pair<A, Int>{A{3}, 1}, item_3), 33);  SNK_KEEP(item_3);
-                    py::print(item_3);  SNK_KEEP(item_3); SNK_CHECK(33);
+                    py::print(item_3);  SNK_CHECK(33);
                 } else {
                     s.remove(A{5});  SNK_CHECK(35);
                 }
@@ -98,7 +98,7 @@ void classes()
                 std::int64_t print_arg2 = py::len(py::exception_args(e)).value();
                 str print_text0 = py::exception_str(e);  SNK_CHECK(37);
                 py::print(print_text0, print_arg1, print_arg2);
-                        SNK_KEEP(print_arg1); SNK_DROP(print_arg1); SNK_CHECK(37);
+                        SNK_DROP(print_arg1); SNK_CHECK(37);
             } SNK_END_TRY
         }
     }
@@ -120,8 +120,7 @@ void fixed(std::uint64_t m, dict<Int, Int> k)
         std::int64_t print_arg2 = py::len(py::exception_args(e)).value();  SNK_GC();
         str print_text0 = py::exception_str(e);  SNK_KEEP(print_text0); SNK_CHECK_GC(44);
         py::print(print_text0, print_arg1, print_arg2);
-                SNK_KEEP(print_arg1, print_text0); SNK_DROP(print_arg1, print_text0);
-                SNK_CHECK_GC(44);
+                SNK_DROP(print_arg1, print_text0); SNK_CHECK_GC(44);
     } SNK_END_TRY
 }
 

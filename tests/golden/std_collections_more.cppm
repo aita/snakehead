@@ -111,7 +111,7 @@ template <class T> str Tree<T>::repr_()
     // L35: return f"Tree({self.v!r}, {self.kids!r})"
     str tmp_1 = str(repr_text(this->v));  SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
     str value_1 = py::format("Tree(", tmp_1, ", ", this->kids, ")");
-            SNK_KEEP(value_1, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(35);
+            SNK_KEEP(value_1); SNK_DROP(tmp_1); SNK_CHECK_GC(35);
     return value_1;
 }
 

@@ -237,8 +237,7 @@ void main()
     Any tmp_10 = py::dyn::run(py::dyn::Op(49), "list", {m});  SNK_KEEP(tmp_10); SNK_CHECK_GC(37);
     Any tmp_11 = py::dyn::run(py::dyn::Op(42), "", {m, py::box(Int(-1))});
             SNK_KEEP(tmp_11); SNK_CHECK_GC(37);
-    py::print(tmp_8, tmp_9, tmp_10, tmp_11);
-            SNK_KEEP(tmp_10, tmp_11, tmp_8, tmp_9); SNK_CHECK_GC(37);
+    py::print(tmp_8, tmp_9, tmp_10, tmp_11);  SNK_CHECK_GC(37);
     // L38: m = map(f, [1, 2, 3, 4, 5, 6, 7])
     Any tmp_12 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_map_function_stops::f>,
@@ -259,7 +258,7 @@ void main()
             SNK_KEEP(tmp_13); SNK_CHECK_GC(39);
     Iterator<Any>* generator_1 = tmp_13;  SNK_KEEP(generator_1);
     while (generator_1->next(v)) {  SNK_KEEP(v); SNK_GC_POLL(39);
-        py::print(v);  SNK_KEEP(v); SNK_CHECK(40);
+        py::print(v);  SNK_CHECK(40);
     }
             SNK_KEEP(v); SNK_CHECK(39);
     // L41: print(next(m, -1), next(m, -1), next(m, -1))
@@ -269,7 +268,7 @@ void main()
             SNK_KEEP(tmp_15); SNK_CHECK_GC(41);
     Any tmp_16 = py::dyn::run(py::dyn::Op(42), "", {m, py::box(Int(-1))});
             SNK_KEEP(tmp_16); SNK_CHECK_GC(41);
-    py::print(tmp_14, tmp_15, tmp_16);  SNK_KEEP(tmp_14, tmp_15, tmp_16); SNK_CHECK_GC(41);
+    py::print(tmp_14, tmp_15, tmp_16);  SNK_CHECK_GC(41);
     // L42: print(sum(map(f, [1, 2, 3, 4])), 20 in map(f, [3, 2]))
     Any tmp_17 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_map_function_stops::f>,
@@ -299,7 +298,7 @@ void main()
             SNK_KEEP(tmp_21); SNK_CHECK_GC(42);
     bool tmp_22 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "", {snk_u, tmp_21}));
             SNK_CHECK_GC(42);
-    py::print(tmp_19, tmp_22);  SNK_KEEP(tmp_19); SNK_CHECK_GC(42);
+    py::print(tmp_19, tmp_22);  SNK_CHECK_GC(42);
     // L43: k = filter(keep, [1, 2, 3, 4, 6, 7])
     Any tmp_23 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_map_function_stops::keep>,
@@ -321,8 +320,7 @@ void main()
             SNK_DROP(tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_2);
             SNK_DROP(tmp_20, tmp_21, tmp_23, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7);
             SNK_DROP(tmp_8, tmp_9, v); SNK_CHECK_GC(44);
-    py::print(tmp_24, tmp_25, tmp_26);
-            SNK_KEEP(tmp_24, tmp_25, tmp_26); SNK_DROP(tmp_24, tmp_25, tmp_26); SNK_CHECK_GC(44);
+    py::print(tmp_24, tmp_25, tmp_26);  SNK_DROP(tmp_24, tmp_25, tmp_26); SNK_CHECK_GC(44);
 }
 
 // dynamic_map_function_stops.py's top, which the initialisation runs.

@@ -132,15 +132,13 @@ list<Int> chain(Int n)
         value_1 = list<Int>();  SNK_KEEP(value_1); SNK_GC();
     } else {
         list<Int> part_display;  SNK_KEEP(part_display);
-        // L29: [*chain(n - 1), n]
         list<Int> comp;  SNK_KEEP(comp);
-        // L29: chain(n - 1), n]
         list<Int> chain_1 = list_starred::chain(n - 1);  SNK_KEEP(chain_1); SNK_CHECK_GC(29);
         for (Int elt : chain_1) {  SNK_KEEP(elt); SNK_GC_POLL(29);
             comp.append(elt);
         }
                 SNK_DROP(chain_1);
-        part_display.extend(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_GC();
+        part_display.extend(comp);  SNK_DROP(comp); SNK_GC();
         part_display.extend(list<Int>{n});  SNK_GC();
         value_1 = part_display;  SNK_KEEP(value_1);
     }
@@ -152,7 +150,7 @@ SNK_SMALL list<Int> side(list<Int> xs, Int n)
 {
     SNK_DEF("side", 37, list<Int>);  SNK_ROOTS(xs, n);
 
-    py::print("side", n);  SNK_KEEP(n); SNK_CHECK_GC(38);
+    py::print("side", n);  SNK_CHECK_GC(38);
     xs.append(n);
     return xs;
 }
@@ -165,7 +163,6 @@ void parts()
     list<Int> xs{1};
     // L45: print([[y for y in xs], *[side(xs, 2)], [y + 1 for y in xs], *([z] for z in xs)])
     list<list<Int>> part_display;
-    // L45: [[y for y in xs], *[side(xs, 2)], [y + 1 for y in xs], *([z] for z in xs)])
     list<Int> comp;
             SNK_ROOTS(xs, part_display, comp, (Int) y, (list<Int>) side_1, (list<Int>) comp_2,
                     (Int) y_2, (list<list<Int>>) comp_3, (Int) z, (list<Int>) part_display_2,
@@ -180,98 +177,79 @@ void parts()
         comp.append(y);
     }
     part_display.extend(list<list<Int>>{comp});  SNK_DROP(comp); SNK_GC();
-    // L45: [[y for y in xs], *[side(xs, 2)], [y + 1 for y in xs], *([z] for z in xs)])
     list<Int> side_1 = list_starred::side(xs, 2);  SNK_KEEP(side_1); SNK_CHECK(45);
     part_display.extend(list<list<Int>>{side_1});  SNK_DROP(side_1); SNK_GC();
-    // L45: [[y for y in xs], *[side(xs, 2)], [y + 1 for y in xs], *([z] for z in xs)])
     list<Int> comp_2;  SNK_KEEP(comp_2);
     for (Int y_2 : xs) {  SNK_KEEP(y_2); SNK_GC_POLL(45);
         comp_2.append(y_2 + 1);
     }
     part_display.extend(list<list<Int>>{comp_2});  SNK_DROP(comp_2); SNK_GC();
-    // L45: [[y for y in xs], *[side(xs, 2)], [y + 1 for y in xs], *([z] for z in xs)])
     list<list<Int>> comp_3;  SNK_KEEP(comp_3);
     for (Int z : xs) {  SNK_KEEP(z); SNK_GC_POLL(45);
         comp_3.append(list<Int>{z});
     }
-    part_display.extend(comp_3);  SNK_KEEP(comp_3); SNK_DROP(comp_3); SNK_GC();
-    py::print(part_display);  SNK_KEEP(part_display); SNK_DROP(part_display); SNK_CHECK_GC(45);
+    part_display.extend(comp_3);  SNK_DROP(comp_3); SNK_GC();
+    py::print(part_display);  SNK_DROP(part_display); SNK_CHECK_GC(45);
     // L46: print(
     //          [*side(xs, 3), *side(xs, 4), len(xs), *xs],
     //          [len([*xs, 1]), *[1, *[2, *[3, *xs]]]],
     //      )
     list<Int> part_display_2;  SNK_KEEP(part_display_2);
-    // L47: [*side(xs, 3), *side(xs, 4), len(xs), *xs],
     list<Int> comp_4;  SNK_KEEP(comp_4);
-    // L47: side(xs, 3), *side(xs, 4), len(xs), *xs],
     list<Int> side_2 = list_starred::side(xs, 3);  SNK_KEEP(side_2); SNK_CHECK(47);
     for (Int elt : side_2) {  SNK_KEEP(elt); SNK_GC_POLL(47);
         comp_4.append(elt);
     }
             SNK_DROP(side_2);
-    part_display_2.extend(comp_4);  SNK_KEEP(comp_4); SNK_DROP(comp_4); SNK_GC();
-    // L47: [*side(xs, 3), *side(xs, 4), len(xs), *xs],
+    part_display_2.extend(comp_4);  SNK_DROP(comp_4); SNK_GC();
     list<Int> comp_5;  SNK_KEEP(comp_5);
-    // L47: side(xs, 4), len(xs), *xs],
     list<Int> side_3 = list_starred::side(xs, 4);  SNK_KEEP(side_3); SNK_CHECK(47);
     for (Int elt_2 : side_3) {  SNK_KEEP(elt_2); SNK_GC_POLL(47);
         comp_5.append(elt_2);
     }
             SNK_DROP(side_3);
-    part_display_2.extend(comp_5);  SNK_KEEP(comp_5); SNK_DROP(comp_5); SNK_GC();
+    part_display_2.extend(comp_5);  SNK_DROP(comp_5); SNK_GC();
     part_display_2.extend(list<Int>{py::len(xs)});  SNK_GC();
-    part_display_2.extend(xs);  SNK_KEEP(xs); SNK_GC();
+    part_display_2.extend(xs);  SNK_GC();
     list<Int> part_display_3;  SNK_KEEP(part_display_3);
-    // L48: [len([*xs, 1]), *[1, *[2, *[3, *xs]]]],
     list<Int> part_display_4;  SNK_KEEP(part_display_4);
-    part_display_4.extend(xs);  SNK_KEEP(xs); SNK_GC();
+    part_display_4.extend(xs);  SNK_GC();
     part_display_4.extend(list<Int>{1});  SNK_GC();
     part_display_3.extend(list<Int>{py::len(part_display_4)});  SNK_DROP(part_display_4); SNK_GC();
-    // L48: [len([*xs, 1]), *[1, *[2, *[3, *xs]]]],
     list<Int> part_display_5{1};  SNK_KEEP(part_display_5);
-    // L48: [1, *[2, *[3, *xs]]]],
     list<Int> part_display_6{2};  SNK_KEEP(part_display_6);
-    // L48: [2, *[3, *xs]]]],
     list<Int> part_display_7{3};  SNK_KEEP(part_display_7);
-    part_display_7.extend(xs);  SNK_KEEP(xs); SNK_DROP(xs); SNK_GC();
-    part_display_6.extend(part_display_7);
-            SNK_KEEP(part_display_7); SNK_DROP(part_display_7); SNK_GC();
-    part_display_5.extend(part_display_6);
-            SNK_KEEP(part_display_6); SNK_DROP(part_display_6); SNK_GC();
-    part_display_3.extend(part_display_5);
-            SNK_KEEP(part_display_5); SNK_DROP(part_display_5); SNK_GC();
+    part_display_7.extend(xs);  SNK_DROP(xs); SNK_GC();
+    part_display_6.extend(part_display_7);  SNK_DROP(part_display_7); SNK_GC();
+    part_display_5.extend(part_display_6);  SNK_DROP(part_display_6); SNK_GC();
+    part_display_3.extend(part_display_5);  SNK_DROP(part_display_5); SNK_GC();
     py::print(part_display_2, part_display_3);
-            SNK_KEEP(part_display_2, part_display_3); SNK_DROP(part_display_2, part_display_3);
-            SNK_CHECK_GC(46);
+            SNK_DROP(part_display_2, part_display_3); SNK_CHECK_GC(46);
     list<C*> cs{py::init_rooted(py::make<C>(), 5, 0)};  SNK_KEEP(cs); SNK_GC();
     // L51: items: list[A] = [A(1), *cs]
     list<A*> part_display_8{py::init_rooted(py::make<A>(), 1)};  SNK_KEEP(part_display_8); SNK_GC();
-    // L51: [A(1), *cs]
     list<A*> comp_6;  SNK_KEEP(comp_6);
     for (C* elt_3 : cs) {  SNK_KEEP(elt_3); SNK_GC_POLL(51);
         comp_6.append(elt_3);
     }
-    part_display_8.extend(comp_6);  SNK_KEEP(comp_6); SNK_DROP(comp_6); SNK_GC();
+    part_display_8.extend(comp_6);  SNK_DROP(comp_6); SNK_GC();
     list<A*> items = part_display_8;  SNK_KEEP(items); SNK_DROP(part_display_8);
     // L52: print(items, [A(3), *cs], [*cs, A(4)])
     list<A*> part_display_9{py::init_rooted(py::make<A>(), 3)};  SNK_KEEP(part_display_9); SNK_GC();
-    // L52: [A(3), *cs], [*cs, A(4)])
     list<A*> comp_7;  SNK_KEEP(comp_7);
     for (C* elt_4 : cs) {  SNK_KEEP(elt_4); SNK_GC_POLL(52);
         comp_7.append(elt_4);
     }
-    part_display_9.extend(comp_7);  SNK_KEEP(comp_7); SNK_DROP(comp_7); SNK_GC();
+    part_display_9.extend(comp_7);  SNK_DROP(comp_7); SNK_GC();
     list<A*> part_display_10;  SNK_KEEP(part_display_10);
-    // L52: [*cs, A(4)])
     list<A*> comp_8;  SNK_KEEP(comp_8);
     for (C* elt_5 : cs) {  SNK_KEEP(elt_5); SNK_GC_POLL(52);
         comp_8.append(elt_5);
     }
             SNK_DROP(cs);
-    part_display_10.extend(comp_8);  SNK_KEEP(comp_8); SNK_DROP(comp_8); SNK_GC();
+    part_display_10.extend(comp_8);  SNK_DROP(comp_8); SNK_GC();
     part_display_10.extend(list<A*>{py::init_rooted(py::make<A>(), 4)});  SNK_GC();
     py::print(items, part_display_9, part_display_10);
-            SNK_KEEP(items, part_display_9, part_display_10);
             SNK_DROP(items, part_display_9, part_display_10); SNK_CHECK_GC(52);
 }
 
@@ -426,146 +404,146 @@ Int many(list<Int> xs)
     //          ]
     //      )
     list<Int> part_display;  SNK_ROOTS(xs, part_display);
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_DROP(xs); SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_GC();
+    part_display.extend(xs);  SNK_DROP(xs); SNK_GC();
     part_display.extend(list<Int>{1});  SNK_GC();
     return py::len(part_display);
 }
@@ -597,44 +575,39 @@ void main()
     list<Int> xs{1, 2};  SNK_KEEP(xs);
     // L207: print([0, *xs, 3], [*xs], [*xs, *xs, 7, 8, *xs], [*xs, grow(xs)], [grow(xs), *xs])
     list<Int> part_display{0};  SNK_KEEP(part_display);
-    part_display.extend(xs);  SNK_KEEP(xs); SNK_GC();
+    part_display.extend(xs);  SNK_GC();
     part_display.extend(list<Int>{3});  SNK_GC();
     list<Int> part_display_2;  SNK_KEEP(part_display_2);
-    part_display_2.extend(xs);  SNK_KEEP(xs); SNK_GC();
+    part_display_2.extend(xs);  SNK_GC();
     list<Int> part_display_3;  SNK_KEEP(part_display_3);
-    part_display_3.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    part_display_3.extend(xs);  SNK_KEEP(xs); SNK_GC();
+    part_display_3.extend(xs);  SNK_GC();
+    part_display_3.extend(xs);  SNK_GC();
     part_display_3.extend(list<Int>{7, 8});  SNK_GC();
-    part_display_3.extend(xs);  SNK_KEEP(xs); SNK_GC();
+    part_display_3.extend(xs);  SNK_GC();
     list<Int> part_display_4;  SNK_KEEP(part_display_4);
-    part_display_4.extend(xs);  SNK_KEEP(xs); SNK_GC();
-    // L207: [*xs, grow(xs)], [grow(xs), *xs])
+    part_display_4.extend(xs);  SNK_GC();
     Int grow_1 = list_starred::grow(xs);  SNK_KEEP(grow_1);
     part_display_4.extend(list<Int>{grow_1});  SNK_GC();
-    // L207: [grow(xs), *xs])
     Int grow_2 = list_starred::grow(xs);
     list<Int> part_display_5{grow_2};  SNK_KEEP(part_display_5);
-    part_display_5.extend(xs);  SNK_KEEP(xs); SNK_GC();
+    part_display_5.extend(xs);  SNK_GC();
     py::print(part_display, part_display_2, part_display_3, part_display_4, part_display_5);
-            SNK_KEEP(part_display, part_display_2, part_display_3, part_display_4, part_display_5);
             SNK_DROP(part_display, part_display_2, part_display_3, part_display_4, part_display_5);
             SNK_CHECK_GC(207);
     // L208: ys = [*xs]
     list<Int> part_display_6;  SNK_KEEP(part_display_6);
-    part_display_6.extend(xs);  SNK_KEEP(xs); SNK_GC();
+    part_display_6.extend(xs);  SNK_GC();
     list<Int> ys = part_display_6;  SNK_KEEP(ys); SNK_DROP(part_display_6);
     ys.append(5);
     // L210: print(xs, ys, [*range(3), 10], [*(4, 5)], [*"ab", "c"], [*{"k": 1, "l": 2}])
     list<Int> part_display_7;  SNK_KEEP(part_display_7);
-    // L210: [*range(3), 10], [*(4, 5)], [*"ab", "c"], [*{"k": 1, "l": 2}])
     list<Int> comp;  SNK_KEEP(comp);
     for (std::int64_t elt = 0; elt < 3; elt++) {  SNK_GC();
         comp.append(py::small(elt));
     }
-    part_display_7.extend(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_GC();
+    part_display_7.extend(comp);  SNK_DROP(comp); SNK_GC();
     part_display_7.extend(list<Int>{10});  SNK_GC();
     list<Int> part_display_8;  SNK_KEEP(part_display_8);
-    // L210: [*(4, 5)], [*"ab", "c"], [*{"k": 1, "l": 2}])
     list<Int> comp_2;  SNK_KEEP(comp_2);
     {
         auto&& held = list<Int>{4, 5};  SNK_KEEP(held);
@@ -642,9 +615,8 @@ void main()
             comp_2.append(elt_2);
         }
     }
-    part_display_8.extend(comp_2);  SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_GC();
+    part_display_8.extend(comp_2);  SNK_DROP(comp_2); SNK_GC();
     list<str> part_display_9;  SNK_KEEP(part_display_9);
-    // L210: [*"ab", "c"], [*{"k": 1, "l": 2}])
     list<str> comp_3;  SNK_KEEP(comp_3);
     {
         auto&& held_2 = str("ab").chars();  SNK_KEEP(held_2); SNK_GC();
@@ -652,10 +624,9 @@ void main()
             comp_3.append(elt_3);
         }
     }
-    part_display_9.extend(comp_3);  SNK_KEEP(comp_3); SNK_DROP(comp_3); SNK_GC();
+    part_display_9.extend(comp_3);  SNK_DROP(comp_3); SNK_GC();
     part_display_9.extend(list<str>{"c"});  SNK_GC();
     list<str> part_display_10;  SNK_KEEP(part_display_10);
-    // L210: [*{"k": 1, "l": 2}])
     list<str> comp_4;  SNK_KEEP(comp_4);
     {
         auto&& held_3 = dict<str, Int>{{"k", 1}, {"l", 2}};  SNK_KEEP(held_3);
@@ -663,14 +634,12 @@ void main()
             comp_4.append(elt_4);
         }
     }
-    part_display_10.extend(comp_4);  SNK_KEEP(comp_4); SNK_DROP(comp_4); SNK_GC();
+    part_display_10.extend(comp_4);  SNK_DROP(comp_4); SNK_GC();
     py::print(xs, ys, part_display_7, part_display_8, part_display_9, part_display_10);
-            SNK_KEEP(part_display_7, part_display_8, part_display_9, part_display_10, xs, ys);
             SNK_DROP(part_display_7, part_display_8, part_display_9, part_display_10, ys);
             SNK_CHECK_GC(210);
     // L211: print([*count(2), 7, *count(1)], chain(5), [*(x + 1 for x in xs), 0])
     list<Int> part_display_11;  SNK_KEEP(part_display_11);
-    // L211: [*count(2), 7, *count(1)], chain(5), [*(x + 1 for x in xs), 0])
     list<Int> comp_5;  SNK_KEEP(comp_5);
     Int elt_5;  SNK_KEEP(elt_5);
     list_starred::count* count_1 = py::make<list_starred::count>(2);  SNK_KEEP(count_1);
@@ -678,9 +647,8 @@ void main()
         comp_5.append(elt_5);
     }
             SNK_KEEP(elt_5); SNK_DROP(count_1); SNK_CHECK(211);
-    part_display_11.extend(comp_5);  SNK_KEEP(comp_5); SNK_DROP(comp_5); SNK_GC();
+    part_display_11.extend(comp_5);  SNK_DROP(comp_5); SNK_GC();
     part_display_11.extend(list<Int>{7});  SNK_GC();
-    // L211: [*count(2), 7, *count(1)], chain(5), [*(x + 1 for x in xs), 0])
     list<Int> comp_6;  SNK_KEEP(comp_6);
     Int elt_6;  SNK_KEEP(elt_6);
     list_starred::count* count_2 = py::make<list_starred::count>(1);  SNK_KEEP(count_2);
@@ -688,18 +656,16 @@ void main()
         comp_6.append(elt_6);
     }
             SNK_KEEP(elt_6); SNK_DROP(count_2); SNK_CHECK(211);
-    part_display_11.extend(comp_6);  SNK_KEEP(comp_6); SNK_DROP(comp_6); SNK_GC();
+    part_display_11.extend(comp_6);  SNK_DROP(comp_6); SNK_GC();
     list<Int> chain_1 = list_starred::chain(5);  SNK_KEEP(chain_1); SNK_CHECK(211);
     list<Int> part_display_12;  SNK_KEEP(part_display_12);
-    // L211: [*(x + 1 for x in xs), 0])
     list<Int> comp_7;  SNK_KEEP(comp_7);
     for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(211);
         comp_7.append(x + 1);
     }
-    part_display_12.extend(comp_7);  SNK_KEEP(comp_7); SNK_DROP(comp_7); SNK_GC();
+    part_display_12.extend(comp_7);  SNK_DROP(comp_7); SNK_GC();
     part_display_12.extend(list<Int>{0});  SNK_GC();
     py::print(part_display_11, chain_1, part_display_12);
-            SNK_KEEP(chain_1, part_display_11, part_display_12);
             SNK_DROP(chain_1, part_display_11, part_display_12); SNK_CHECK_GC(211);
     // L212: items: list[A | B] = [A(1), *[B("b")], *[A(2)]]
     list<std::variant<A*, B*>> part_display_13{
@@ -714,28 +680,26 @@ void main()
     list<std::variant<A*, B*>> items = part_display_13;  SNK_KEEP(items); SNK_DROP(part_display_13);
     // L213: some: list[int | None] = [None, *xs]
     list<Optional<Int>> part_display_14{Optional<Int>{py::nothing}};  SNK_KEEP(part_display_14);
-    // L213: [None, *xs]
     list<Optional<Int>> comp_8;  SNK_KEEP(comp_8);
     for (Int elt_7 : xs) {  SNK_KEEP(elt_7); SNK_GC_POLL(213);
         comp_8.append(Optional<Int>{py::some, elt_7});
     }
-    part_display_14.extend(comp_8);  SNK_KEEP(comp_8); SNK_DROP(comp_8); SNK_GC();
+    part_display_14.extend(comp_8);  SNK_DROP(comp_8); SNK_GC();
     list<Optional<Int>> some = part_display_14;  SNK_KEEP(some); SNK_DROP(part_display_14);
     // L214: print(items, some, [[1], *[[2, 3]]], sum([1, *xs]))
     list<list<Int>> part_display_15{list<Int>{1}};  SNK_KEEP(part_display_15);
     part_display_15.extend(list<list<Int>>{list<Int>{2, 3}});  SNK_GC();
     list<Int> part_display_16{1};  SNK_KEEP(part_display_16);
-    part_display_16.extend(xs);  SNK_KEEP(xs); SNK_GC();
+    part_display_16.extend(xs);  SNK_GC();
     py::print(items, some, part_display_15, py::list_sum(part_display_16));
-            SNK_KEEP(items, part_display_15, part_display_16, some);
             SNK_DROP(items, part_display_15, part_display_16, some); SNK_CHECK_GC(214);
     // L215: for v in [*xs, 1000]:
     //           print(v, end=" ")
     list<Int> part_display_17;  SNK_KEEP(part_display_17);
-    part_display_17.extend(xs);  SNK_KEEP(xs); SNK_DROP(xs); SNK_GC();
+    part_display_17.extend(xs);  SNK_DROP(xs); SNK_GC();
     part_display_17.extend(list<Int>{1000});  SNK_GC();
     for (Int v : part_display_17) {  SNK_KEEP(v); SNK_GC_POLL(215);
-        py::print_with(" ", " ", v);  SNK_KEEP(v); SNK_CHECK(216);
+        py::print_with(" ", " ", v);  SNK_CHECK(216);
     }
             SNK_DROP(part_display_17);
     py::print();  SNK_GC();

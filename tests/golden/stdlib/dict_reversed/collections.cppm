@@ -156,11 +156,11 @@ template <class K, class V> void defaultdict<K, V>::init_(fn<V()> default_factor
             auto& [k, v] = held;
             this->_d.set(k, v);  SNK_CHECK(379);
         }
-                SNK_KEEP(item378_16); SNK_DROP(generator_1, item378_16); SNK_CHECK(378);
+                SNK_DROP(generator_1, item378_16); SNK_CHECK(378);
     }
             SNK_DROP(iterable);
     if (_mapping != none) {
-        this->_d.update(*_mapping);  SNK_KEEP(_mapping); SNK_CHECK(381);
+        this->_d.update(*_mapping);  SNK_CHECK(381);
     }
 }
 
@@ -216,7 +216,7 @@ template <class K, class V> V defaultdict<K, V>::snk_u_ZuZugetitem_Zu(K key)
     fn<V()> factory = this->default_factory;  SNK_ROOTS_IN(py::ctx(), this, key, factory);
     // L403: if key in self._d or factory is None:
     //           return self._d[key]
-    bool tmp_1 = this->_d.contains(key);  SNK_KEEP(key); SNK_CHECK(403);
+    bool tmp_1 = this->_d.contains(key);  SNK_CHECK(403);
     if (tmp_1 || factory == none) {
         // L404: return self._d[key]
         V item_1 = py::unfilled<V>();
@@ -259,8 +259,7 @@ template <class K, class V> str defaultdict<K, V>::repr_()
     this->_in_repr = true;
     SNK_TRY {
         // L421: return f"defaultdict({shown}, {self._d!r})"
-        str value_1 = py::format("defaultdict(", shown, ", ", this->_d, ")");
-                SNK_KEEP(shown); SNK_CHECK(421);
+        str value_1 = py::format("defaultdict(", shown, ", ", this->_d, ")");  SNK_CHECK(421);
         result = value_1;  SNK_KEEP(result);
     } SNK_FINALLY {
         this->_in_repr = false;
@@ -319,7 +318,7 @@ template <class K, class V> defaultdict<K, V>* defaultdict<K, V>::snk_u_ZuZuor_Z
     SNK_ROOTS_IN(py::ctx(), this, value, (defaultdict<K, V>*) d);
 
     defaultdict<K, V>* d = copy();  SNK_KEEP(d); SNK_CHECK(447);
-    d->_d.update(value);  SNK_KEEP(value); SNK_CHECK(448);
+    d->_d.update(value);  SNK_CHECK(448);
     return d;
 }
 

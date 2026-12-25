@@ -113,7 +113,7 @@ template <class T> T heappushpop(list<T> heap, T item)
 {
     SNK_LIB_FRAME(T);  SNK_ROOTS_IN(py::ctx(), heap, item, (T) returnitem);
 
-    if (py::len(heap) != 0 && py::param_lt<T>(heap.unchecked(0), item)) {  SNK_KEEP(item);
+    if (py::len(heap) != 0 && py::param_lt<T>(heap.unchecked(0), item)) {
         // L77: returnitem = heap[0]
         T item_1 = py::unfilled<T>();
         SNK_REQUIRE(heap.item(0, item_1), 77);
@@ -121,7 +121,6 @@ template <class T> T heappushpop(list<T> heap, T item)
         heap.set_unchecked(0, item);
         heapq::_siftup<T>(heap, 0);  SNK_CHECK(79);
         return returnitem;
-    } else {  SNK_KEEP(item);
     }
     return item;
 }
@@ -139,7 +138,6 @@ template <class T> void heapify(list<T> heap)
     Int i_to_1 = Int(py::floordiv64(n, 2));
     Int i_by_1 = Int(1);  SNK_ROOTS_IN(py::ctx(), heap, i_from_1, i_to_1, i_by_1);
     std::uint64_t i_left_1 = py::range_count(i_from_1, i_to_1, i_by_1);
-            SNK_KEEP(i_from_1, i_to_1, i_by_1);
     for (std::int64_t i = py::range_last(i_from_1, i_to_1, i_by_1).value(); i_left_1-- != 0;
             i = py::range_next(i, -1)) {
         heapq::_siftup<T>(heap, i);  SNK_CHECK(88);
@@ -198,9 +196,8 @@ template <class T> void _siftup(list<T> heap, Int pos)
             SNK_REQUIRE(heap.item(childpos, item_2), 309);  SNK_KEEP(item_2);
             T item_3 = py::unfilled<T>();
             SNK_REQUIRE(heap.item(rightpos, item_3), 309);  SNK_KEEP(item_3);
-            if (!py::param_lt<T>(item_2, item_3)) {  SNK_KEEP(item_2, item_3);
+            if (!py::param_lt<T>(item_2, item_3)) {
                 childpos = rightpos;  SNK_KEEP(childpos);
-            } else {  SNK_KEEP(item_2, item_3);
             }
                     SNK_DROP(item_2, item_3);
         }
@@ -276,7 +273,7 @@ template <class T> T _heappushpop_objects(list<T> heap, T item, fn<bool(T, T)> l
     //           _siftup_objects(heap, 0, less)
     //           return returnitem
     if (py::len(heap) != 0) {
-        bool result_1 = less(heap.unchecked(0), item);  SNK_KEEP(item); SNK_CHECK(423);
+        bool result_1 = less(heap.unchecked(0), item);  SNK_CHECK(423);
         if (result_1) {
             if (py::len(heap) == 0) {
                 // L425: raise IndexError("index out of range")  # emptied by the comparison
@@ -303,7 +300,6 @@ template <class T> void _heapify_objects(list<T> heap, fn<bool(T, T)> less)
     Int i_to_1 = Int(py::floordiv64(n, 2));
     Int i_by_1 = Int(1);  SNK_ROOTS_IN(py::ctx(), heap, less, i_from_1, i_to_1, i_by_1);
     std::uint64_t i_left_1 = py::range_count(i_from_1, i_to_1, i_by_1);
-            SNK_KEEP(i_from_1, i_to_1, i_by_1);
     for (std::int64_t i = py::range_last(i_from_1, i_to_1, i_by_1).value(); i_left_1-- != 0;
             i = py::range_next(i, -1)) {
         heapq::_siftup_objects<T>(heap, i, less);  SNK_CHECK(436);
@@ -364,7 +360,7 @@ template <class T> void _siftup_objects(list<T> heap, Int pos, fn<bool(T, T)> le
             T item_1 = py::unfilled<T>();
             SNK_REQUIRE(heap.item(childpos, item_1), 468);  SNK_KEEP(item_1);
             bool result_1 = less(item_1, heap[childpos.value() + 1]);
-                    SNK_KEEP(item_1); SNK_DROP(item_1); SNK_CHECK(468);
+                    SNK_DROP(item_1); SNK_CHECK(468);
             if (!result_1) {
                 childpos += 1;  SNK_KEEP(childpos);
             }

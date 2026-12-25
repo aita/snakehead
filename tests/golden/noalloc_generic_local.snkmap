@@ -49,17 +49,17 @@ file noalloc_generic_local.impl.cpp noalloc_generic_local.py
 104 77 swapped({"b": 1}, frozenset([5]), "k", False),
 105 75 print(
 106 77 swapped({"b": 1}, frozenset([5]), "k", False),
-108 79 u: list[int] | str = [3]
-110 80 v: list[int] | str = "w"
-112 81 print(pick(u, v, True), pick(u, v, False))
-120 83 list(both(x, y)), list(both("s", "t")), [p.x for p in both(Point(3), Point(4))]
-121 82 print(
-122 83 list(both(x, y)), list(both("s", "t")), [p.x for p in both(Point(3), Point(4))]
-130 82 print(
-131 83 list(both(x, y)), list(both("s", "t")), [p.x for p in both(Point(3), Point(4))]
-138 82 print(
-139 83 list(both(x, y)), list(both("s", "t")), [p.x for p in both(Point(3), Point(4))]
-146 82 print(
-f 50 148 55 main
-151 87 main()
-f 152 156 1 <module>
+107 79 u: list[int] | str = [3]
+109 80 v: list[int] | str = "w"
+111 81 print(pick(u, v, True), pick(u, v, False))
+119 83 list(both(x, y)), list(both("s", "t")), [p.x for p in both(Point(3), Point(4))]
+120 82 print(
+121 83 list(both(x, y)), list(both("s", "t")), [p.x for p in both(Point(3), Point(4))]
+129 82 print(
+130 83 list(both(x, y)), list(both("s", "t")), [p.x for p in both(Point(3), Point(4))]
+137 82 print(
+138 83 list(both(x, y)), list(both("s", "t")), [p.x for p in both(Point(3), Point(4))]
+145 82 print(
+f 50 146 55 main
+149 87 main()
+f 150 154 1 <module>

@@ -103,9 +103,8 @@ bool count::snk_h_step(Int& out)
             if (py::delegate(inner_1, out)) {  SNK_KEEP(out);
                 state = 2;
                 return true;
-            } else {  SNK_KEEP(out);
             }
-                    SNK_GC();
+                    SNK_KEEP(out); SNK_GC();
             if (py::raised()) {
                 py::tb_here(&fn_, 39);  SNK_GC();
                 state = -1;
@@ -148,11 +147,11 @@ Int total(std::variant<Leaf, Sum*> e)
     SNK_ROOTS(e, (Int) v, (std::variant<Leaf, Sum*>) a, (Leaf) b, (Int) total_1);
 
     if (e.index() == 0) {
-        Int v = (*std::get_if<0>(&e)).value;  SNK_KEEP(v, e); SNK_GC();
+        Int v = (*std::get_if<0>(&e)).value;  SNK_KEEP(v); SNK_GC();
         return v;
     } else {
-        std::variant<Leaf, Sum*> a = (*std::get_if<1>(&e))->left;  SNK_KEEP(a, e); SNK_GC();
-        Leaf b = (*std::get_if<1>(&e))->right;  SNK_KEEP(b, e); SNK_GC();
+        std::variant<Leaf, Sum*> a = (*std::get_if<1>(&e))->left;  SNK_KEEP(a); SNK_GC();
+        Leaf b = (*std::get_if<1>(&e))->right;  SNK_KEEP(b); SNK_GC();
         // L26: return total(a) + total(b)
         Int total_1 = recursion_limit_deep::total(a);
                 SNK_KEEP(total_1); SNK_DROP(a); SNK_CHECK(26);
@@ -179,7 +178,7 @@ std::variant<Leaf, Sum*> nested(Int n)
             SNK_ROOTS(e, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(31);
@@ -211,15 +210,15 @@ void deep()
     // L44: print(total(e), e == nested(1050), e == nested(1049), {e: 1}[nested(1050)])
     Int total_1 = recursion_limit_deep::total(e);  SNK_KEEP(total_1); SNK_CHECK(44);
     std::variant<Leaf, Sum*> nested_1 = recursion_limit_deep::nested(1050);  SNK_CHECK(44);
-    bool value_1 = py::py_eq(e, nested_1);  SNK_KEEP(e); SNK_CHECK_GC(44);
+    bool value_1 = py::py_eq(e, nested_1);  SNK_CHECK_GC(44);
     std::variant<Leaf, Sum*> nested_2 = recursion_limit_deep::nested(1049);  SNK_CHECK(44);
-    bool value_2 = py::py_eq(e, nested_2);  SNK_KEEP(e); SNK_CHECK_GC(44);
+    bool value_2 = py::py_eq(e, nested_2);  SNK_CHECK_GC(44);
     dict<std::variant<Leaf, Sum*>, Int> tmp_1 = dict<std::variant<Leaf, Sum*>, Int>{{e, 1}};
             SNK_KEEP(tmp_1); SNK_CHECK(44);
     std::variant<Leaf, Sum*> nested_3 = recursion_limit_deep::nested(1050);  SNK_CHECK(44);
     Int item_1{};
     SNK_REQUIRE(tmp_1.item(nested_3, item_1), 44);  SNK_KEEP(item_1); SNK_DROP(tmp_1); SNK_GC();
-    py::print(total_1, value_1, value_2, item_1);  SNK_KEEP(item_1, total_1); SNK_CHECK_GC(44);
+    py::print(total_1, value_1, value_2, item_1);  SNK_CHECK_GC(44);
     // L45: print(len(repr(e)))
     str tmp_2 = str(recursion_limit_deep::union_repr_(e));
             SNK_KEEP(tmp_2); SNK_DROP(e); SNK_CHECK_GC(45);
@@ -233,7 +232,7 @@ void deep()
         sum_of_comp += elt;  SNK_KEEP(sum_of_comp);
     }
             SNK_KEEP(elt); SNK_DROP(count_1); SNK_CHECK(46);
-    py::print(sum_of_comp);  SNK_KEEP(sum_of_comp); SNK_CHECK_GC(46);
+    py::print(sum_of_comp);  SNK_CHECK_GC(46);
 }
 
 // L49: def main() -> None:

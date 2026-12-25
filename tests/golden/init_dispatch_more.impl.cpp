@@ -72,7 +72,7 @@ SNK_SMALL void Shown::init_()
     // L32: self.f = f"{self!r}|{self}"
     str tmp_1 = str(repr_text(this));  SNK_KEEP(tmp_1); SNK_GC();
     this->f = py::stored<str>(this, py::format(tmp_1, "|", format_("")));
-            SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_GC();
+            SNK_DROP(tmp_1); SNK_GC();
     this->s = py::stored<str>(this, str_());
 }
 
@@ -210,7 +210,7 @@ void main()
     Int snk_u = biglam_1->out_;  SNK_KEEP(snk_u); SNK_DROP(biglam_1);
     Lam* lam_1 = py::init_rooted(py::make<Lam>(), 2);  SNK_KEEP(lam_1); SNK_CHECK_GC(107);
     Int snk_u_1 = lam_1->out_;  SNK_DROP(lam_1);
-    py::print(snk_u, snk_u_1);  SNK_KEEP(snk_u); SNK_CHECK_GC(107);
+    py::print(snk_u, snk_u_1);  SNK_CHECK_GC(107);
     // L108: print(Shown().r, Shown().f, Shown().s)
     Shown* shown_1 = py::init_rooted(shown_obj.make());  SNK_KEEP(shown_1); SNK_CHECK_GC(108);
     str snk_u_2 = shown_1->r;  SNK_KEEP(snk_u_2); SNK_DROP(shown_1);
@@ -218,8 +218,7 @@ void main()
     str snk_u_3 = shown_2->f;  SNK_KEEP(snk_u_3); SNK_DROP(shown_2);
     Shown* shown_3 = py::init_rooted(shown_obj_2.make());  SNK_KEEP(shown_3); SNK_CHECK_GC(108);
     str snk_u_4 = shown_3->s;  SNK_DROP(shown_3);
-    py::print(snk_u_2, snk_u_3, snk_u_4);
-            SNK_KEEP(snk_u_2, snk_u_3); SNK_DROP(snk_u_2, snk_u_3); SNK_CHECK_GC(108);
+    py::print(snk_u_2, snk_u_3, snk_u_4);  SNK_DROP(snk_u_2, snk_u_3); SNK_CHECK_GC(108);
     // L109: print(Shown2().r, Shown2().f, Shown2().s)
     Shown2* shown2_1 = py::init_rooted(shown2_obj.make());  SNK_KEEP(shown2_1); SNK_CHECK_GC(109);
     str snk_u_5 = shown2_1->r;  SNK_KEEP(snk_u_5); SNK_DROP(shown2_1);
@@ -227,8 +226,7 @@ void main()
     str snk_u_6 = shown2_2->f;  SNK_KEEP(snk_u_6); SNK_DROP(shown2_2);
     Shown2* shown2_3 = py::init_rooted(shown2_obj_2.make());  SNK_KEEP(shown2_3); SNK_CHECK_GC(109);
     str snk_u_7 = shown2_3->s;  SNK_DROP(shown2_3);
-    py::print(snk_u_5, snk_u_6, snk_u_7);
-            SNK_KEEP(snk_u_5, snk_u_6); SNK_DROP(snk_u_5, snk_u_6); SNK_CHECK_GC(109);
+    py::print(snk_u_5, snk_u_6, snk_u_7);  SNK_DROP(snk_u_5, snk_u_6); SNK_CHECK_GC(109);
     // L110: print(Box("s").text, Box[int](3).text, GBox(4).label, GBox[str]("x").label,
     //         Labelled().label)
     Box<str>* box_1 = py::init(box_obj.make(), "s");  SNK_KEEP(box_1); SNK_CHECK_GC(110);
@@ -244,7 +242,6 @@ void main()
             SNK_KEEP(labelled_1); SNK_CHECK_GC(110);
     str snk_u_12 = labelled_1->label;  SNK_DROP(labelled_1);
     py::print(snk_u_8, snk_u_9, snk_u_10, snk_u_11, snk_u_12);
-            SNK_KEEP(snk_u_10, snk_u_11, snk_u_8, snk_u_9);
             SNK_DROP(snk_u_10, snk_u_11, snk_u_8, snk_u_9); SNK_CHECK_GC(110);
     Tip* t = py::init(tip_obj.make(), "t");  SNK_KEEP(t); SNK_CHECK_GC(111);
     // L112: print(t.tag, t.k, Mid().tag, Root().tag)
@@ -255,8 +252,7 @@ void main()
     Root* root_1 = py::init(root_obj.make());  SNK_KEEP(root_1); SNK_CHECK_GC(112);
     str snk_u_16 = root_1->tag;  SNK_DROP(root_1);
     py::print(snk_u_13, snk_u_14, snk_u_15, snk_u_16);
-            SNK_KEEP(snk_u_13, snk_u_14, snk_u_15); SNK_DROP(snk_u_13, snk_u_14, snk_u_15);
-            SNK_CHECK_GC(112);
+            SNK_DROP(snk_u_13, snk_u_14, snk_u_15); SNK_CHECK_GC(112);
     // L113: print(EqA().same, EqB().same)
     EqA* eqa_1 = py::init(eqa_obj.make());  SNK_KEEP(eqa_1); SNK_CHECK_GC(113);
     bool snk_u_17 = eqa_1->same;  SNK_DROP(eqa_1);

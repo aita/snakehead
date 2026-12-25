@@ -67,7 +67,7 @@ void g()
         comp.append(py::set_constant<Int>({8, 72, 136}));
     }
     py::print(snk_u, comp, py::set_constant<Int>({8, 72, 136}));
-            SNK_KEEP(comp, snk_u); SNK_DROP(comp, snk_u); SNK_CHECK_GC(14);
+            SNK_DROP(comp, snk_u); SNK_CHECK_GC(14);
 }
 
 Int lambda_closure_0::operator()(Int x)
@@ -102,10 +102,9 @@ void snk_h_top()
 
     Int elt;  SNK_KEEP(elt);
 
-    // L17: map(lambda x: len({x, 0}) + len({100, 4, 68}), [1]))
     fn<Int(Int)> snk_u = lambda_closure_0{};  SNK_KEEP(snk_u);
     Iterator<Int>* tmp_1 = py::map_iter(snk_u, py::iter_list(list<Int>{1}));
-            SNK_KEEP(tmp_1, snk_u); SNK_DROP(snk_u); SNK_CHECK_GC(17);
+            SNK_KEEP(tmp_1); SNK_DROP(snk_u); SNK_CHECK_GC(17);
     Iterator<Int>* generator_1 = tmp_1;  SNK_KEEP(generator_1); SNK_DROP(tmp_1);
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(17);
 
@@ -125,8 +124,7 @@ void snk_h_top()
 
     // L31: print(C().m(), {71, 7, 135})
     str m_1 = c_obj.make()->m();  SNK_KEEP(m_1); SNK_CHECK_GC(31);
-    py::print(m_1, py::set_constant<Int>({135, 71, 7}));
-            SNK_KEEP(m_1); SNK_DROP(m_1); SNK_CHECK_GC(31);
+    py::print(m_1, py::set_constant<Int>({135, 71, 7}));  SNK_DROP(m_1); SNK_CHECK_GC(31);
     py::print(py::set_constant<Int>({3, 11, 19}).contains(3), py::set_constant<Int>({3, 11, 19}));
             SNK_CHECK_GC(32);
     {
@@ -147,8 +145,7 @@ void snk_h_top()
             SNK_KEEP(tmp_3); SNK_CHECK_GC(36);
     set<double> tmp_4 = py::set_constant<double>({0.0, 1.0, 0.0});
             SNK_KEEP(tmp_4); SNK_CHECK_GC(36);
-    py::print(tmp_2, tmp_3, tmp_4);
-            SNK_KEEP(tmp_2, tmp_3, tmp_4); SNK_DROP(tmp_2, tmp_3, tmp_4); SNK_CHECK_GC(36);
+    py::print(tmp_2, tmp_3, tmp_4);  SNK_DROP(tmp_2, tmp_3, tmp_4); SNK_CHECK_GC(36);
     py::print(py::set_constant<Int>({8, 16, 0}), py::set_constant<Int>({8, 16, 0}),
             py::set_constant<Int>({8, 16, 0}), py::set_constant<Int>({8, 16, 0}),
             py::set_constant<Int>({8, 16, 0}), py::set_constant<Int>({8, 16, 0}),
@@ -165,9 +162,7 @@ void snk_h_top()
             SNK_KEEP(tmp_7); SNK_CHECK_GC(48);
     set<double> tmp_8 = py::set_constant<double>({py::truediv(1, 2), 8.0, 16.0});
             SNK_KEEP(tmp_8); SNK_CHECK_GC(48);
-    py::print(tmp_5, tmp_6, tmp_7, tmp_8);
-            SNK_KEEP(tmp_5, tmp_6, tmp_7, tmp_8); SNK_DROP(tmp_5, tmp_6, tmp_7, tmp_8);
-            SNK_CHECK_GC(48);
+    py::print(tmp_5, tmp_6, tmp_7, tmp_8);  SNK_DROP(tmp_5, tmp_6, tmp_7, tmp_8); SNK_CHECK_GC(48);
     py::print(py::set_constant<str>({str("a") + str("b"), "c", "d"}),
             py::set_constant<str>({str("a") + str("b"), "c", "d"}));  SNK_CHECK_GC(49);
     py::print(py::set_constant<Int>({33, 1, 65, 33, 1}), py::set_constant<Int>({33, 1, 65}),
@@ -231,8 +226,7 @@ void snk_h_top()
     set<double> tmp_12 = py::set_constant<double>({
             truediv_2, 8.0, 16.0});  SNK_KEEP(tmp_12); SNK_CHECK_GC(76);
     py::print(tmp_9, tmp_10, tmp_11, tmp_12);
-            SNK_KEEP(tmp_10, tmp_11, tmp_12, tmp_9); SNK_DROP(tmp_10, tmp_11, tmp_12, tmp_9);
-            SNK_CHECK_GC(76);
+            SNK_DROP(tmp_10, tmp_11, tmp_12, tmp_9); SNK_CHECK_GC(76);
     py::print(py::set_constant<str>({str("a") * 3, "b", "c"}),
             py::set_constant<str>({str("a") * 3, "b", "c"}),
             py::set_constant<str>({py::format("a"), "b", "c"}),
@@ -261,8 +255,7 @@ void snk_h_top()
             item_2, "x", "y"}),
                     py::set_constant<str>({str("abc").slice(1, py::len("abc")), "x", "y"}),
                     py::set_constant<str>({str("abc").slice(1, py::len("abc")), "x", "y"}));
-            SNK_KEEP(snk_u_1, snk_u_2, snk_u_3); SNK_DROP(item_2, snk_u_1, snk_u_2, snk_u_3);
-            SNK_CHECK_GC(90);
+            SNK_DROP(item_2, snk_u_1, snk_u_2, snk_u_3); SNK_CHECK_GC(90);
     py::print(py::set_constant<std::pair<Int, Int>>(
             {py::tuple_concat(std::tuple<Int>{1}, std::tuple<Int>{2}), std::pair<Int, Int>{3, 4},
             std::pair<Int, Int>{5, 6}}),
@@ -295,9 +288,7 @@ void snk_h_top()
     str item_6{};
     SNK_REQUIRE(str("éa").item(0, item_6), 105);  SNK_KEEP(item_6); SNK_GC();
     py::print(snk_u_4, snk_u_5, snk_u_6, snk_u_7, py::set_constant<str>({
-            item_6, "b", "c"}));
-            SNK_KEEP(snk_u_4, snk_u_5, snk_u_7); SNK_DROP(item_6, snk_u_4, snk_u_5, snk_u_7);
-            SNK_CHECK_GC(105);
+            item_6, "b", "c"}));  SNK_DROP(item_6, snk_u_4, snk_u_5, snk_u_7); SNK_CHECK_GC(105);
     // L108: print(
     //           {"abc"[-2:], "x", "y"},
     //           {"y", "x", "bc"},
@@ -317,7 +308,6 @@ void snk_h_top()
     str tmp_14 = str("abc").slice(0, 3, 2);  SNK_KEEP(tmp_14); SNK_CHECK_GC(113);
     py::print(snk_u_8, snk_u_9, snk_u_10, snk_u_11, py::set_constant<str>({
             tmp_14, "x", "z"}));
-            SNK_KEEP(snk_u_10, snk_u_11, snk_u_8, snk_u_9);
             SNK_DROP(snk_u_10, snk_u_11, snk_u_8, snk_u_9, tmp_14); SNK_CHECK_GC(113);
     // L115: print(
     //           {"h\u00e9\u00e9"[1:], "x", "y"},
@@ -336,9 +326,7 @@ void snk_h_top()
     str item_8{};
     SNK_REQUIRE(str("hé").item(1, item_8), 119);  SNK_KEEP(item_8); SNK_GC();
     py::print(snk_u_12, snk_u_13, snk_u_14, py::set_constant<str>({
-            item_8, "x", "y"}));
-            SNK_KEEP(snk_u_12, snk_u_13, snk_u_14); SNK_DROP(item_8, snk_u_12, snk_u_13, snk_u_14);
-            SNK_CHECK_GC(119);
+            item_8, "x", "y"}));  SNK_DROP(item_8, snk_u_12, snk_u_13, snk_u_14); SNK_CHECK_GC(119);
     // L121: print(
     //           {(-(2**63)) // 3, 16, 8},
     //           {16, 8, -3074457345618258603},
@@ -366,7 +354,6 @@ void snk_h_top()
     set<double> tmp_16 = py::set_constant<double>({value_4 * 1.0, 16.0, 8.0});
             SNK_KEEP(tmp_16); SNK_CHECK_GC(124);
     py::print(snk_u_15, snk_u_16, tmp_15, tmp_16);
-            SNK_KEEP(snk_u_15, snk_u_16, tmp_15, tmp_16);
             SNK_DROP(snk_u_15, snk_u_16, tmp_15, tmp_16); SNK_CHECK_GC(124);
     py::print(py::set_constant<Int>(
             {

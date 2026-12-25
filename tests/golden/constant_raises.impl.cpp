@@ -35,33 +35,33 @@ void main()
         Int floordiv_1{};
         SNK_REQUIRE(py::floordiv(Int(1), Int(0), floordiv_1), 8);
         x = floordiv_1;  SNK_KEEP(x);
-        py::print("no", x);  SNK_KEEP(x); SNK_CHECK_GC(9);
+        py::print("no", x);  SNK_CHECK_GC(9);
     } SNK_EXCEPT(ZeroDivisionError, e) {
         // L11: print("div", str(e))
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
-        py::print("div", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(11);
+        py::print("div", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(11);
     } SNK_END_TRY
     SNK_TRY {
         // L13: x = 1 % 0
         std::int64_t mod64_1{};
         SNK_REQUIRE(py::mod64(1, 0, mod64_1), 13);
         x = py::small(mod64_1);  SNK_KEEP(x);
-        py::print("no", x);  SNK_KEEP(x); SNK_CHECK_GC(14);
+        py::print("no", x);  SNK_CHECK_GC(14);
     } SNK_EXCEPT(ZeroDivisionError, e) {
         // L16: print("mod", str(e))
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(16);
-        py::print("mod", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(16);
+        py::print("mod", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(16);
     } SNK_END_TRY
     SNK_TRY {
         // L18: x = 1 << -1
         Int lshift_1{};
         SNK_REQUIRE(py::lshift(Int(1), Int(-1), lshift_1), 18);
         x = lshift_1;  SNK_KEEP(x);
-        py::print("no", x);  SNK_KEEP(x); SNK_CHECK_GC(19);
+        py::print("no", x);  SNK_CHECK_GC(19);
     } SNK_EXCEPT(ValueError, e) {
         // L21: print("shift", str(e))
         str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(21);
-        py::print("shift", tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(21);
+        py::print("shift", tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(21);
     } SNK_END_TRY
     std::int64_t a = 3;
     SNK_TRY {
@@ -69,20 +69,20 @@ void main()
         Int rshift_1{};
         SNK_REQUIRE(py::rshift(py::small(a), Int(-2), rshift_1), 24);
         x = rshift_1;  SNK_KEEP(x);
-        py::print("no", x);  SNK_KEEP(x); SNK_CHECK_GC(25);
+        py::print("no", x);  SNK_CHECK_GC(25);
     } SNK_EXCEPT(ValueError, e) {
         // L27: print("rshift", str(e))
         str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(27);
-        py::print("rshift", tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(27);
+        py::print("rshift", tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(27);
     } SNK_END_TRY
     SNK_TRY {
         // L29: print("no", int("10", 1))
         Int tmp_5 = py::parse_int_base("10", 1);  SNK_KEEP(tmp_5); SNK_CHECK_GC(29);
-        py::print("no", tmp_5);  SNK_KEEP(tmp_5); SNK_CHECK_GC(29);
+        py::print("no", tmp_5);  SNK_CHECK_GC(29);
     } SNK_EXCEPT(ValueError, e) {
         // L31: print("base", str(e))
         str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(31);
-        py::print("base", tmp_6);  SNK_KEEP(tmp_6); SNK_DROP(tmp_6); SNK_CHECK_GC(31);
+        py::print("base", tmp_6);  SNK_DROP(tmp_6); SNK_CHECK_GC(31);
     } SNK_END_TRY
     SNK_TRY {
         // L33: print("no", 1.5 / 0.0)
@@ -92,7 +92,7 @@ void main()
     } SNK_EXCEPT(ZeroDivisionError, e) {
         // L35: print("float", str(e))
         str tmp_7 = py::exception_str(e);  SNK_KEEP(tmp_7); SNK_CHECK_GC(35);
-        py::print("float", tmp_7);  SNK_KEEP(tmp_7); SNK_DROP(tmp_7); SNK_CHECK_GC(35);
+        py::print("float", tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(35);
     } SNK_END_TRY
 }
 

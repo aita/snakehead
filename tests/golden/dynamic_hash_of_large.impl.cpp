@@ -51,7 +51,7 @@ SNK_SMALL bool U::eq_(Any o)
     static constinit const py::dyn::Site site_b_1{"b"};
             SNK_ROOTS(this, o, (Any) snk_u, (Any) snk_u_1);
     // L12: return isinstance(o, U) and self.a == o.a and self.b == o.b
-    bool and_1 = py::any_is_object<U>(o);  SNK_KEEP(o); SNK_GC();
+    bool and_1 = py::any_is_object<U>(o);  SNK_GC();
     if (and_1) {
         Any snk_u = py::box(this->a);  SNK_KEEP(snk_u); SNK_GC();
         Any tmp_1 = py::dyn::getattr(site_a_1, o);  SNK_CHECK(12);
@@ -93,7 +93,7 @@ void main()
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "hash",
             {py::box(std::pair<Any, Any>{tmp_3, py::box(Int(3))})});
             SNK_KEEP(tmp_4); SNK_CHECK_GC(24);
-    py::print(tmp_2, tmp_4);  SNK_KEEP(tmp_2, tmp_4); SNK_CHECK_GC(24);
+    py::print(tmp_2, tmp_4);  SNK_CHECK_GC(24);
     {
         auto&& held = list<Int>{std::int64_t{2305843009213693952},
                 std::int64_t{2305843009213693951}, std::int64_t{9223372036854775807},
@@ -118,7 +118,7 @@ void main()
                     {
                     py::box(std::pair<Any, Any>{py::box(py::init(py::make<W>(), h)),
                     py::box(Int(1))})});  SNK_CHECK(26);
-            py::print(tmp_5, tmp_6);  SNK_KEEP(tmp_5); SNK_CHECK(26);
+            py::print(tmp_5, tmp_6);  SNK_CHECK(26);
         }
     }
 }

@@ -92,7 +92,7 @@ SNK_SMALL str show_default(std::variant<double, Int> x, std::variant<double, Int
             {
             py::box(std::pair<Any, Any>{std::visit([](const auto& v) { return py::box(v); }, x),
             std::visit([](const auto& v) { return py::box(v); }, y)})}));
-            SNK_KEEP(tmp_1, x, y); SNK_DROP(x, y); SNK_CHECK_GC(28);
+            SNK_KEEP(tmp_1); SNK_DROP(x, y); SNK_CHECK_GC(28);
     return tmp_1;
 }
 
@@ -114,7 +114,7 @@ SNK_SMALL std::variant<double, Int> result(Any x)
             SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(36);
     std::variant<double, Int> tmp_2 =
             py::dyn::to_union<std::variant<double, Int>>(tmp_1, "float | int");
-            SNK_KEEP(tmp_2, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(36);
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(36);
     return tmp_2;
 }
 
@@ -124,7 +124,7 @@ SNK_SMALL str pair(std::pair<std::variant<double, Int>, str> x)
     SNK_DEF("pair", 39, str);  SNK_ROOTS(x, (str) tmp_1);
 
     // L40: return repr(x)
-    str tmp_1 = str(py::repr_text(x));  SNK_KEEP(tmp_1, x); SNK_DROP(x); SNK_CHECK_GC(40);
+    str tmp_1 = str(py::repr_text(x));  SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(40);
     return tmp_1;
 }
 
@@ -134,7 +134,7 @@ SNK_SMALL str rest(tuple_of<std::variant<double, Int>> xs)
     SNK_DEF("rest", 43, str);  SNK_ROOTS(xs, (str) tmp_1);
 
     // L44: return repr(xs)
-    str tmp_1 = str(repr_text(xs));  SNK_KEEP(tmp_1, xs); SNK_DROP(xs); SNK_CHECK_GC(44);
+    str tmp_1 = str(repr_text(xs));  SNK_KEEP(tmp_1); SNK_DROP(xs); SNK_CHECK_GC(44);
     return tmp_1;
 }
 
@@ -150,7 +150,7 @@ str lambda_closure_0::operator()(std::variant<double, Int> shorter_arg0)
 {
     SNK_DEF("<lambda>", 59, str);  SNK_ROOTS((str) result_2);
 
-    // L59: show_default, back, result]:
+    // L59: show_default
     str result_2 = snk_h_shorter_fn_59_41(shorter_arg0,
             std::variant<double, Int>{std::in_place_index<1>, 2});
             SNK_KEEP(result_2); SNK_CHECK_GC(59);
@@ -187,28 +187,28 @@ void one(Any v)
             SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
     std::variant<double, Int> tmp_2 =
             py::dyn::to_union<std::variant<double, Int>>(tmp_1, "float | int");
-            SNK_KEEP(tmp_2, tmp_1); SNK_CHECK_GC(52);
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(52);
     str show_1 = dynamic_int_or_float::show(tmp_2);  SNK_KEEP(show_1); SNK_CHECK(52);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "union",
             {v, py::box(str("float | int | None")), py::box(&py::float_type),
             py::box(&py::int_type), py::box(&py::none_type)});  SNK_KEEP(tmp_3); SNK_CHECK_GC(52);
     std::variant<double, Int, std::monostate> tmp_4 =
             py::dyn::to_union<std::variant<double, Int, std::monostate>>(tmp_3,
-            "float | int | None");  SNK_KEEP(tmp_4, tmp_3); SNK_CHECK_GC(52);
+            "float | int | None");  SNK_KEEP(tmp_4); SNK_CHECK_GC(52);
     str show_none_1 = dynamic_int_or_float::show_none(tmp_4);  SNK_KEEP(show_none_1); SNK_CHECK(52);
     Any tmp_5 = py::dyn::run(py::dyn::Op(49), "union",
             {v, py::box(str("float | int | str")), py::box(&py::float_type), py::box(&py::int_type),
             py::box(&py::StrObject::descriptor)});  SNK_KEEP(tmp_5); SNK_CHECK_GC(52);
     std::variant<double, Int, str> tmp_6 =
             py::dyn::to_union<std::variant<double, Int, str>>(tmp_5, "float | int | str");
-            SNK_KEEP(tmp_6, tmp_5); SNK_CHECK_GC(52);
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(52);
     str show_str_1 = dynamic_int_or_float::show_str(tmp_6);  SNK_KEEP(show_str_1); SNK_CHECK(52);
     Any tmp_7 = py::dyn::run(py::dyn::Op(49), "union",
             {v, py::box(str("float | int")), py::box(&py::float_type), py::box(&py::int_type)});
             SNK_KEEP(tmp_7); SNK_CHECK_GC(52);
     std::variant<double, Int> tmp_8 =
             py::dyn::to_union<std::variant<double, Int>>(tmp_7, "float | int");
-            SNK_KEEP(tmp_8, tmp_7); SNK_CHECK_GC(52);
+            SNK_KEEP(tmp_8); SNK_CHECK_GC(52);
     str show_default_1 = dynamic_int_or_float::show_default(tmp_8,
             std::variant<double, Int>{std::in_place_index<1>, 2});
             SNK_KEEP(show_default_1); SNK_CHECK(52);
@@ -217,7 +217,7 @@ void one(Any v)
             SNK_KEEP(tmp_9); SNK_CHECK_GC(52);
     std::variant<double, Int> tmp_10 =
             py::dyn::to_union<std::variant<double, Int>>(tmp_9, "float | int");
-            SNK_KEEP(tmp_10, tmp_9); SNK_CHECK_GC(52);
+            SNK_KEEP(tmp_10); SNK_CHECK_GC(52);
     str show_default_2 = dynamic_int_or_float::show_default(
             std::variant<double, Int>{std::in_place_index<1>, std::int64_t{9007199254740993}},
             tmp_10);  SNK_KEEP(show_default_2); SNK_CHECK(52);
@@ -226,13 +226,12 @@ void one(Any v)
             SNK_KEEP(tmp_11); SNK_CHECK_GC(52);
     std::variant<double, Int> tmp_12 =
             py::dyn::to_union<std::variant<double, Int>>(tmp_11, "float | int");
-            SNK_KEEP(tmp_12, tmp_11); SNK_CHECK_GC(52);
+            SNK_KEEP(tmp_12); SNK_CHECK_GC(52);
     std::variant<double, Int> snk_u = dynamic_int_or_float::back(tmp_12);  SNK_KEEP(snk_u);
     std::variant<double, Int> result_2 = dynamic_int_or_float::result(v);
             SNK_KEEP(result_2); SNK_CHECK(52);
     py::print(show_1, show_none_1, show_str_1, show_default_1, show_default_2,
             dynamic_int_or_float::union_text_(snk_u), dynamic_int_or_float::union_text_(result_2));
-            SNK_KEEP(show_1, show_default_1, show_default_2, show_none_1, show_str_1);
             SNK_CHECK_GC(52);
     // L53: b = Box(v)
     Any tmp_13 = py::dyn::run(py::dyn::Op(49), "union",
@@ -240,7 +239,7 @@ void one(Any v)
             SNK_KEEP(tmp_13); SNK_CHECK_GC(53);
     std::variant<double, Int> tmp_14 =
             py::dyn::to_union<std::variant<double, Int>>(tmp_13, "float | int");
-            SNK_KEEP(tmp_14, tmp_13); SNK_CHECK_GC(53);
+            SNK_KEEP(tmp_14); SNK_CHECK_GC(53);
     Box* b = py::init_rooted(py::make<Box>(), tmp_14,
             std::variant<double, Int>{std::in_place_index<1>, 7});  SNK_KEEP(b); SNK_GC();
     // L54: print(b, b.v, isinstance(b.v, int))
@@ -248,14 +247,14 @@ void one(Any v)
     bool print_arg2 = b->v.index() == 1;
     str print_text0 = b->str_();  SNK_KEEP(print_text0); SNK_CHECK(54);
     py::print(print_text0, dynamic_int_or_float::union_text_(print_arg1), print_arg2);
-            SNK_KEEP(print_text0); SNK_CHECK_GC(54);
+            SNK_CHECK_GC(54);
     // L55: b.w = v
     Any tmp_15 = py::dyn::run(py::dyn::Op(49), "union",
             {v, py::box(str("float | int")), py::box(&py::float_type), py::box(&py::int_type)});
             SNK_KEEP(tmp_15); SNK_CHECK_GC(55);
     std::variant<double, Int> tmp_16 =
             py::dyn::to_union<std::variant<double, Int>>(tmp_15, "float | int");
-            SNK_KEEP(tmp_16, tmp_15); SNK_CHECK_GC(55);
+            SNK_KEEP(tmp_16); SNK_CHECK_GC(55);
     b->w = py::stored<std::variant<double, Int>>(b, tmp_16);
     // L56: print(b, b.w, isinstance(back(v), int))
     std::variant<double, Int> print_arg1_2 = b->w;  SNK_KEEP(print_arg1_2);
@@ -265,25 +264,25 @@ void one(Any v)
             SNK_KEEP(tmp_17); SNK_CHECK_GC(56);
     std::variant<double, Int> tmp_18 =
             py::dyn::to_union<std::variant<double, Int>>(tmp_17, "float | int");
-            SNK_KEEP(tmp_18, tmp_17); SNK_CHECK_GC(56);
+            SNK_KEEP(tmp_18); SNK_CHECK_GC(56);
     bool print_arg2_2 = dynamic_int_or_float::back(tmp_18).index() == 1;
     str print_text0_2 = b->str_();  SNK_KEEP(print_text0_2); SNK_CHECK(56);
     py::print(print_text0_2, dynamic_int_or_float::union_text_(print_arg1_2), print_arg2_2);
-            SNK_KEEP(print_text0_2); SNK_CHECK_GC(56);
+            SNK_CHECK_GC(56);
     // L57: local: int | float = v
     Any tmp_19 = py::dyn::run(py::dyn::Op(49), "union",
             {v, py::box(str("float | int")), py::box(&py::float_type), py::box(&py::int_type)});
             SNK_KEEP(tmp_19); SNK_CHECK_GC(57);
     std::variant<double, Int> local =
             py::dyn::to_union<std::variant<double, Int>>(tmp_19, "float | int");
-            SNK_KEEP(local, tmp_19); SNK_CHECK_GC(57);
+            SNK_KEEP(local); SNK_CHECK_GC(57);
     // L58: print(local, pair((v, "a")), rest(v, 1, v))
     Any tmp_20 = py::dyn::run(py::dyn::Op(49), "union",
             {v, py::box(str("float | int")), py::box(&py::float_type), py::box(&py::int_type)});
             SNK_KEEP(tmp_20); SNK_CHECK_GC(58);
     std::variant<double, Int> tmp_21 =
             py::dyn::to_union<std::variant<double, Int>>(tmp_20, "float | int");
-            SNK_KEEP(tmp_21, tmp_20); SNK_CHECK_GC(58);
+            SNK_KEEP(tmp_21); SNK_CHECK_GC(58);
     str pair_1 = dynamic_int_or_float::pair(std::pair<std::variant<double, Int>, str>{tmp_21, "a"});
             SNK_KEEP(pair_1); SNK_CHECK(58);
     Any tmp_22 = py::dyn::run(py::dyn::Op(49), "union",
@@ -291,19 +290,18 @@ void one(Any v)
             SNK_KEEP(tmp_22); SNK_CHECK_GC(58);
     std::variant<double, Int> tmp_23 =
             py::dyn::to_union<std::variant<double, Int>>(tmp_22, "float | int");
-            SNK_KEEP(tmp_23, tmp_22); SNK_CHECK_GC(58);
+            SNK_KEEP(tmp_23); SNK_CHECK_GC(58);
     Any tmp_24 = py::dyn::run(py::dyn::Op(49), "union",
             {v, py::box(str("float | int")), py::box(&py::float_type), py::box(&py::int_type)});
             SNK_KEEP(tmp_24); SNK_CHECK_GC(58);
     std::variant<double, Int> tmp_25 =
             py::dyn::to_union<std::variant<double, Int>>(tmp_24, "float | int");
-            SNK_KEEP(tmp_25, tmp_24); SNK_CHECK_GC(58);
+            SNK_KEEP(tmp_25); SNK_CHECK_GC(58);
     str rest_1 = dynamic_int_or_float::rest(
             tuple_of<std::variant<double, Int>>{tmp_23,
             std::variant<double, Int>{std::in_place_index<1>, 1}, tmp_25});
             SNK_KEEP(rest_1); SNK_CHECK(58);
-    py::print(dynamic_int_or_float::union_text_(local), pair_1, rest_1);
-            SNK_KEEP(pair_1, rest_1); SNK_CHECK_GC(58);
+    py::print(dynamic_int_or_float::union_text_(local), pair_1, rest_1);  SNK_CHECK_GC(58);
     // L59: for f in [show, show_none, show_str, show_default, back, result]:
     //          print(f(v), end=" ")
     Any tmp_26 =
@@ -432,7 +430,6 @@ void snk_h_top()
     str float_or_str_2 = dynamic_int_or_float::float_or_str(
             std::variant<double, str>{std::in_place_index<0>, 2.5});  SNK_CHECK(71);
     py::print(show_none_1, show_str_1, show_default_1, float_or_str_1, float_or_str_2);
-            SNK_KEEP(float_or_str_1, show_default_1, show_none_1, show_str_1);
             SNK_DROP(float_or_str_1, show_default_1, show_none_1, show_str_1); SNK_CHECK_GC(71);
 }
 

@@ -41,14 +41,13 @@ void shown(str name, fn<std::variant<bytes, Int>()> call)
     SNK_TRY {
         // L16: print(name, call())
         std::variant<bytes, Int> result_1 = call();  SNK_KEEP(result_1); SNK_CHECK_GC(16);
-        py::print(name, os_pread::union_text_(result_1));
-                SNK_KEEP(name); SNK_DROP(result_1); SNK_CHECK_GC(16);
+        py::print(name, os_pread::union_text_(result_1));  SNK_DROP(result_1); SNK_CHECK_GC(16);
     } SNK_EXCEPT(OSError, e) {
         // L18: print(name, "OSError", e.errno, e)
         Optional<Int> tmp_1 = py::os_error_errno(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(18);
         py::print(name, "OSError", os_pread::union_text_(tmp_1), tmp_2);
-                SNK_KEEP(name, tmp_2); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(18);
+                SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(18);
     } SNK_END_TRY
 }
 
@@ -56,7 +55,7 @@ std::variant<bytes, Int> lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 25, std::variant<bytes, Int>);  SNK_ROOTS((bytes) pread_1);
 
-    // L25: os.pread(fd, 4, 2))
+    // L25: os.pread(fd, 4, 2)
     bytes pread_1 = ::snk::os::pread(fd, 4, 2);  SNK_KEEP(pread_1); SNK_CHECK_GC(25);
     return std::variant<bytes, Int>{std::in_place_index<0>, pread_1};
 }
@@ -65,7 +64,7 @@ std::variant<bytes, Int> lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 26, std::variant<bytes, Int>);  SNK_ROOTS((bytes) pread_1);
 
-    // L26: os.pread(fd, 100, 7))
+    // L26: os.pread(fd, 100, 7)
     bytes pread_1 = ::snk::os::pread(fd, 100, 7);  SNK_KEEP(pread_1); SNK_CHECK_GC(26);
     return std::variant<bytes, Int>{std::in_place_index<0>, pread_1};
 }
@@ -74,7 +73,7 @@ std::variant<bytes, Int> lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 27, std::variant<bytes, Int>);  SNK_ROOTS((bytes) pread_1);
 
-    // L27: os.pread(fd, 5, 10))
+    // L27: os.pread(fd, 5, 10)
     bytes pread_1 = ::snk::os::pread(fd, 5, 10);  SNK_KEEP(pread_1); SNK_CHECK_GC(27);
     return std::variant<bytes, Int>{std::in_place_index<0>, pread_1};
 }
@@ -83,7 +82,7 @@ std::variant<bytes, Int> lambda_closure_3::operator()()
 {
     SNK_DEF("<lambda>", 28, std::variant<bytes, Int>);  SNK_ROOTS((bytes) pread_1);
 
-    // L28: os.pread(fd, 0, 0))
+    // L28: os.pread(fd, 0, 0)
     bytes pread_1 = ::snk::os::pread(fd, 0, 0);  SNK_KEEP(pread_1); SNK_CHECK_GC(28);
     return std::variant<bytes, Int>{std::in_place_index<0>, pread_1};
 }
@@ -92,7 +91,7 @@ std::variant<bytes, Int> lambda_closure_4::operator()()
 {
     SNK_DEF("<lambda>", 29, std::variant<bytes, Int>);  SNK_ROOTS((Int) pwrite_1);
 
-    // L29: os.pwrite(fd, b"ab\0cd", 1))
+    // L29: os.pwrite(fd, b"ab\0cd", 1)
     Int pwrite_1 = ::snk::os::pwrite(fd, py::bytes_literal<"ab\000cd">(), 1);
             SNK_KEEP(pwrite_1); SNK_CHECK_GC(29);
     return std::variant<bytes, Int>{std::in_place_index<1>, pwrite_1};
@@ -102,7 +101,7 @@ std::variant<bytes, Int> lambda_closure_5::operator()()
 {
     SNK_DEF("<lambda>", 30, std::variant<bytes, Int>);  SNK_ROOTS((Int) pwrite_1);
 
-    // L30: os.pwrite(fd, b"", 1))
+    // L30: os.pwrite(fd, b"", 1)
     Int pwrite_1 = ::snk::os::pwrite(fd, py::bytes_literal<"">(), 1);
             SNK_KEEP(pwrite_1); SNK_CHECK_GC(30);
     return std::variant<bytes, Int>{std::in_place_index<1>, pwrite_1};
@@ -112,7 +111,7 @@ std::variant<bytes, Int> lambda_closure_6::operator()()
 {
     SNK_DEF("<lambda>", 31, std::variant<bytes, Int>);  SNK_ROOTS((Int) pwrite_1);
 
-    // L31: os.pwrite(fd, b"Z", 12))
+    // L31: os.pwrite(fd, b"Z", 12)
     Int pwrite_1 = ::snk::os::pwrite(fd, py::bytes_literal<"Z">(), 12);
             SNK_KEEP(pwrite_1); SNK_CHECK_GC(31);
     return std::variant<bytes, Int>{std::in_place_index<1>, pwrite_1};
@@ -122,7 +121,7 @@ std::variant<bytes, Int> lambda_closure_7::operator()()
 {
     SNK_DEF("<lambda>", 34, std::variant<bytes, Int>);  SNK_ROOTS((bytes) pread_1);
 
-    // L34: os.pread(fd, -1, 0))
+    // L34: os.pread(fd, -1, 0)
     bytes pread_1 = ::snk::os::pread(fd, -1, 0);  SNK_KEEP(pread_1); SNK_CHECK_GC(34);
     return std::variant<bytes, Int>{std::in_place_index<0>, pread_1};
 }
@@ -131,7 +130,7 @@ std::variant<bytes, Int> lambda_closure_8::operator()()
 {
     SNK_DEF("<lambda>", 35, std::variant<bytes, Int>);  SNK_ROOTS((bytes) read_1);
 
-    // L35: os.read(fd, -1))
+    // L35: os.read(fd, -1)
     bytes read_1 = ::snk::os::read(fd, -1);  SNK_KEEP(read_1); SNK_CHECK_GC(35);
     return std::variant<bytes, Int>{std::in_place_index<0>, read_1};
 }
@@ -140,7 +139,7 @@ std::variant<bytes, Int> lambda_closure_9::operator()()
 {
     SNK_DEF("<lambda>", 36, std::variant<bytes, Int>);  SNK_ROOTS((bytes) pread_1);
 
-    // L36: os.pread(fd, 1, -1))
+    // L36: os.pread(fd, 1, -1)
     bytes pread_1 = ::snk::os::pread(fd, 1, -1);  SNK_KEEP(pread_1); SNK_CHECK_GC(36);
     return std::variant<bytes, Int>{std::in_place_index<0>, pread_1};
 }
@@ -149,7 +148,7 @@ std::variant<bytes, Int> lambda_closure_10::operator()()
 {
     SNK_DEF("<lambda>", 37, std::variant<bytes, Int>);  SNK_ROOTS((Int) pwrite_1);
 
-    // L37: os.pwrite(fd, b"x", -1))
+    // L37: os.pwrite(fd, b"x", -1)
     Int pwrite_1 = ::snk::os::pwrite(fd, py::bytes_literal<"x">(), -1);
             SNK_KEEP(pwrite_1); SNK_CHECK_GC(37);
     return std::variant<bytes, Int>{std::in_place_index<1>, pwrite_1};
@@ -159,7 +158,7 @@ std::variant<bytes, Int> lambda_closure_11::operator()()
 {
     SNK_DEF("<lambda>", 41, std::variant<bytes, Int>);  SNK_ROOTS((bytes) pread_1);
 
-    // L41: os.pread(fd, 1, 0))
+    // L41: os.pread(fd, 1, 0)
     bytes pread_1 = ::snk::os::pread(fd, 1, 0);  SNK_KEEP(pread_1); SNK_CHECK_GC(41);
     return std::variant<bytes, Int>{std::in_place_index<0>, pread_1};
 }
@@ -168,7 +167,7 @@ std::variant<bytes, Int> lambda_closure_12::operator()()
 {
     SNK_DEF("<lambda>", 42, std::variant<bytes, Int>);  SNK_ROOTS((Int) pwrite_1);
 
-    // L42: os.pwrite(fd, b"x", 0))
+    // L42: os.pwrite(fd, b"x", 0)
     Int pwrite_1 = ::snk::os::pwrite(fd, py::bytes_literal<"x">(), 0);
             SNK_KEEP(pwrite_1); SNK_CHECK_GC(42);
     return std::variant<bytes, Int>{std::in_place_index<1>, pwrite_1};
@@ -192,7 +191,7 @@ void main()
     Int write_1 = ::snk::os::write(fd, py::bytes_literal<"0123456789">());
             SNK_KEEP(write_1); SNK_CHECK_GC(24);
     Int lseek_1 = ::snk::os::lseek(fd, 3, ::snk::os::SEEK_SET_);  SNK_CHECK(24);
-    py::print(write_1, lseek_1);  SNK_KEEP(write_1); SNK_CHECK_GC(24);
+    py::print(write_1, lseek_1);  SNK_CHECK_GC(24);
     os_pread::shown("some", lambda_closure_0{fd});  SNK_CHECK(25);
     os_pread::shown("past the end", lambda_closure_1{fd});  SNK_CHECK(26);
     os_pread::shown("at the end", lambda_closure_2{fd});  SNK_CHECK(27);
@@ -203,7 +202,7 @@ void main()
     // L32: print("position", os.lseek(fd, 0, os.SEEK_CUR), os.read(fd, 100))
     Int lseek_2 = ::snk::os::lseek(fd, 0, ::snk::os::SEEK_CUR_);  SNK_KEEP(lseek_2); SNK_CHECK(32);
     bytes read_1 = ::snk::os::read(fd, 100);  SNK_CHECK(32);
-    py::print("position", lseek_2, read_1);  SNK_KEEP(lseek_2); SNK_CHECK_GC(32);
+    py::print("position", lseek_2, read_1);  SNK_CHECK_GC(32);
     // L33: print(os.pread(fd, 1 << 20, 0))
     bytes pread_1 = ::snk::os::pread(fd, 1048576, 0);  SNK_CHECK(33);
     py::print(pread_1);  SNK_GC();
@@ -216,7 +215,7 @@ void main()
     for (std::int64_t elt = 0; elt < 256; elt++) {  SNK_GC();
         comp.append(py::small(elt));
     }
-    bytes tmp_1 = bytes::of_ints(comp);  SNK_KEEP(tmp_1, comp); SNK_DROP(comp); SNK_CHECK_GC(38);
+    bytes tmp_1 = bytes::of_ints(comp);  SNK_KEEP(tmp_1); SNK_DROP(comp); SNK_CHECK_GC(38);
     bytes value_1 = tmp_1 * 4096;  SNK_KEEP(value_1); SNK_DROP(tmp_1); SNK_CHECK_GC(38);
     bytes big = value_1;  SNK_KEEP(big); SNK_DROP(value_1);
     // L39: print(os.pwrite(fd, big, 5) == len(big), os.pread(fd, len(big), 5) == big)

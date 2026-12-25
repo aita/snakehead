@@ -112,8 +112,7 @@ void main()
     str describe_1 = generic_features::describe<Circle*>(circle_2);
             SNK_KEEP(describe_1); SNK_DROP(circle_2); SNK_CHECK(114);
     str describe_2 = generic_features::describe<Square*>(big);  SNK_DROP(big); SNK_CHECK(114);
-    py::print(snk_u, describe_1, describe_2);
-            SNK_KEEP(describe_1, snk_u); SNK_DROP(describe_1, snk_u); SNK_CHECK_GC(114);
+    py::print(snk_u, describe_1, describe_2);  SNK_DROP(describe_1, snk_u); SNK_CHECK_GC(114);
     // L115: print(total([1, 2, 3, 4]))
     Int total_1 = generic_features::total<Int>(list<Int>{1, 2, 3, 4});  SNK_CHECK(115);
     py::print(total_1);  SNK_CHECK_GC(115);
@@ -124,8 +123,7 @@ void main()
     Int biggest_1 = generic_features::biggest<Int>(3, 7);  SNK_CHECK(116);
     double biggest_2 = generic_features::biggest<double>(2.5, -1.0);  SNK_CHECK(116);
     str biggest_3 = generic_features::biggest<str>("pear", "apple");  SNK_CHECK(116);
-    py::print(twice_1, twice_2, biggest_1, biggest_2, biggest_3);
-            SNK_KEEP(twice_1); SNK_CHECK_GC(116);
+    py::print(twice_1, twice_2, biggest_1, biggest_2, biggest_3);  SNK_CHECK_GC(116);
     // L117: print(pad([1, 2], 0), pad(["a"], "-", n=4), pad(fill=9, xs=[5]), pad(n=2, fill="z",
     //         xs=["x"]))
     list<Int> pad_1 = generic_features::pad<Int>(list<Int>{1, 2}, 0, 3);
@@ -135,13 +133,12 @@ void main()
     list<Int> pad_3 = generic_features::pad<Int>(list<Int>{5}, 9, 3);
             SNK_KEEP(pad_3); SNK_CHECK(117);
     list<str> pad_4 = generic_features::pad<str>(list<str>{"x"}, "z", 2);  SNK_CHECK(117);
-    py::print(pad_1, pad_2, pad_3, pad_4);
-            SNK_KEEP(pad_1, pad_2, pad_3); SNK_DROP(pad_1, pad_2, pad_3); SNK_CHECK_GC(117);
+    py::print(pad_1, pad_2, pad_3, pad_4);  SNK_DROP(pad_1, pad_2, pad_3); SNK_CHECK_GC(117);
     fn<str(list<str>)> pick = generic_features::first<str>;  SNK_KEEP(pick);
     // L119: print(pick(["p", "q"]))
     str result_1 = pick(list<str>{"p", "q"});
             SNK_KEEP(result_1); SNK_DROP(pick); SNK_CHECK_GC(119);
-    py::print(result_1);  SNK_KEEP(result_1); SNK_DROP(result_1); SNK_CHECK_GC(119);
+    py::print(result_1);  SNK_DROP(result_1); SNK_CHECK_GC(119);
     fn<Int(list<Int>)> get_int = generic_features::first<Int>;
     // L121: print(apply(get_int, [4, 5]))
     Int apply_1 = generic_features::apply<list<Int>, Int>(get_int, list<Int>{4, 5});
@@ -154,7 +151,7 @@ void main()
     str item_1{};
     SNK_REQUIRE(words.item(1, item_1), 124);  SNK_DROP(words);
     Int result_3 = c(item_1);  SNK_KEEP(result_3); SNK_DROP(c); SNK_CHECK_GC(124);
-    py::print(result_2, result_3);  SNK_KEEP(result_2, result_3); SNK_CHECK_GC(124);
+    py::print(result_2, result_3);  SNK_CHECK_GC(124);
     // L125: print(map_with([1, 2], lambda v: v * 3, 2), map_with(["x"], lambda s: s + "!", 3))
     list<Int> xs = list<Int>{1, 2};
     fn<Int(Int)> f = lambda_closure_2{};
@@ -163,8 +160,7 @@ void main()
     list<str> xs_1 = list<str>{"x"};
     fn<str(str)> f_1 = lambda_closure_3{};
     list<str> map_with_2 = generic_features::map_with<str>(xs_1, f_1, 3);  SNK_CHECK(125);
-    py::print(map_with_1, map_with_2);
-            SNK_KEEP(map_with_1); SNK_DROP(map_with_1); SNK_CHECK_GC(125);
+    py::print(map_with_1, map_with_2);  SNK_DROP(map_with_1); SNK_CHECK_GC(125);
     Labeler* lab = py::init(labeler_obj.make(), "#");  SNK_KEEP(lab); SNK_GC();
     // L127: print(lab.tag(3.5), lab.tag("s"), lab.pick([10, 20], 1), lab.pick(i=0, xs=["k"]),
     //         lab.count)
@@ -173,7 +169,7 @@ void main()
     Int pick_1 = lab->pick<Int>(list<Int>{10, 20}, 1);  SNK_KEEP(pick_1); SNK_CHECK(127);
     str pick_2 = lab->pick<str>(list<str>{"k"}, 0);  SNK_CHECK(127);
     py::print(tag_1, tag_2, pick_1, pick_2, lab->count);
-            SNK_KEEP(pick_1, tag_1, tag_2); SNK_DROP(lab, tag_1, tag_2); SNK_CHECK_GC(127);
+            SNK_DROP(lab, tag_1, tag_2); SNK_CHECK_GC(127);
     list<Int> empty;
     // L129: print(first(empty))
     Int first_1 = generic_features::first<Int>(empty);  SNK_CHECK(129);

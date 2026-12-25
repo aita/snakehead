@@ -86,44 +86,41 @@ void show(Rect* o, str n)
     SNK_ROOTS(o, n, (Any) v, (str) tmp_2, (str) tmp_3, (str) tmp_5, (Any) d, (Any) w, (str) tmp_6);
 
     SNK_TRY {
-        Any v = py::reflect::getattr(o, n);  SNK_KEEP(v, o, n); SNK_CHECK_GC(44);
-        if (py::any_is_float(v)) {  SNK_KEEP(v);
+        Any v = py::reflect::getattr(o, n);  SNK_KEEP(v); SNK_CHECK_GC(44);
+        if (py::any_is_float(v)) {
             // L46: print(n, "=", v)
-            double tmp_1 = py::unbox_float(v, nullptr);  SNK_KEEP(v); SNK_CHECK_GC(46);
-            py::print(n, "=", tmp_1);  SNK_KEEP(n); SNK_CHECK_GC(46);
-        } else {  SNK_KEEP(v);
-            py::print(n, "is something");  SNK_KEEP(n); SNK_CHECK_GC(48);
+            double tmp_1 = py::unbox_float(v, nullptr);  SNK_CHECK_GC(46);
+            py::print(n, "=", tmp_1);  SNK_CHECK_GC(46);
+        } else {
+            py::print(n, "is something");  SNK_CHECK_GC(48);
         }
                 SNK_DROP(v); SNK_GC();
     } SNK_EXCEPT(AttributeError, e) {
         // L50: print(n, "AttributeError", e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(50);
-        py::print(n, "AttributeError", tmp_2);
-                SNK_KEEP(n, tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(50);
+        py::print(n, "AttributeError", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(50);
     } SNK_EXCEPT(ValueError, e) {
         // L52: print(n, "ValueError", e)
         str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(52);
-        py::print(n, "ValueError", tmp_3);  SNK_KEEP(n, tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(52);
+        py::print(n, "ValueError", tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(52);
     } SNK_END_TRY
     SNK_TRY {
         // L54: print("has", n, hasattr(o, n))
-        bool tmp_4 = py::reflect::hasattr(o, n);  SNK_KEEP(o, n); SNK_CHECK_GC(54);
-        py::print("has", n, tmp_4);  SNK_KEEP(n); SNK_CHECK_GC(54);
+        bool tmp_4 = py::reflect::hasattr(o, n);  SNK_CHECK_GC(54);
+        py::print("has", n, tmp_4);  SNK_CHECK_GC(54);
     } SNK_EXCEPT(ValueError, e) {
         // L56: print("has", n, "ValueError", e)
         str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(56);
-        py::print("has", n, "ValueError", tmp_5);
-                SNK_KEEP(n, tmp_5); SNK_DROP(tmp_5); SNK_CHECK_GC(56);
+        py::print("has", n, "ValueError", tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(56);
     } SNK_END_TRY
     Any d = py::box(str("dflt"));  SNK_KEEP(d); SNK_GC();
     SNK_TRY {
-        Any w = py::reflect::getattr_or(o, n, d);  SNK_KEEP(w, o, n, d); SNK_CHECK_GC(59);
-        py::print("or", n, py::any_is_str(w));  SNK_KEEP(n, w); SNK_DROP(w); SNK_CHECK_GC(60);
+        Any w = py::reflect::getattr_or(o, n, d);  SNK_KEEP(w); SNK_CHECK_GC(59);
+        py::print("or", n, py::any_is_str(w));  SNK_DROP(w); SNK_CHECK_GC(60);
     } SNK_EXCEPT(ValueError, e) {
         // L62: print("or", n, "ValueError", e)
         str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(62);
-        py::print("or", n, "ValueError", tmp_6);
-                SNK_KEEP(n, tmp_6); SNK_DROP(tmp_6); SNK_CHECK_GC(62);
+        py::print("or", n, "ValueError", tmp_6);  SNK_DROP(tmp_6); SNK_CHECK_GC(62);
     } SNK_END_TRY
 }
 
@@ -133,11 +130,11 @@ void write(Rect* o, str n)
     SNK_DEF("write", 71, void);  SNK_ROOTS(o, n, (str) tmp_1);
 
     SNK_TRY {
-        py::reflect::setattr(o, n, py::box(3.0));  SNK_KEEP(n, o); SNK_CHECK_GC(73);
+        py::reflect::setattr(o, n, py::box(3.0));  SNK_CHECK_GC(73);
     } SNK_EXCEPT(AttributeError, e) {
         // L75: print(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(75);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(75);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(75);
     } SNK_END_TRY
 }
 
@@ -188,7 +185,7 @@ void snk_h_top()
         // L82: print(type(e).__name__, e)
         str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(82);
-        py::print(snk_u, tmp_1);  SNK_KEEP(snk_u, tmp_1); SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(82);
+        py::print(snk_u, tmp_1);  SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(82);
     } SNK_END_TRY
     SNK_TRY {
         py::reflect::get<double, double>(reflect_properties::r, "area", &py::float_type);
@@ -197,19 +194,17 @@ void snk_h_top()
         // L86: print(type(e).__name__, e)
         str snk_u_1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u_1); SNK_GC();
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(86);
-        py::print(snk_u_1, tmp_2);
-                SNK_KEEP(snk_u_1, tmp_2); SNK_DROP(snk_u_1, tmp_2); SNK_CHECK_GC(86);
+        py::print(snk_u_1, tmp_2);  SNK_DROP(snk_u_1, tmp_2); SNK_CHECK_GC(86);
     } SNK_END_TRY
     // L87: print([f.name for f in reflect.fields(r)])
     list<str> comp;  SNK_KEEP(comp);
-    // L87: [f.name for f in reflect.fields(r)])
     list<py::reflect::FieldInfo*> tmp_3 = py::reflect::fields(reflect_properties::r);
             SNK_KEEP(tmp_3); SNK_CHECK_GC(87);
     for (py::reflect::FieldInfo* f : tmp_3) {  SNK_KEEP(f); SNK_GC_POLL(87);
         comp.append(f->name);
     }
             SNK_DROP(tmp_3);
-    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(87);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(87);
     // L88: for k, v in vars(r).items():
     //          print(k)
     dict<str, Any> tmp_4 = py::reflect::vars(reflect_properties::r);

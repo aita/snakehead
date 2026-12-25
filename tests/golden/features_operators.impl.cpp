@@ -105,22 +105,21 @@ void slices()
     py::print(snk_u, tmp_1, tmp_2, xs.slice(-2,
             py::int_constant<std::int64_t{9223372036854775807}>()),
             xs.slice(10, py::int_constant<std::int64_t{9223372036854775807}>()));
-            SNK_KEEP(snk_u, tmp_1, tmp_2); SNK_DROP(snk_u, tmp_1, tmp_2); SNK_CHECK_GC(41);
+            SNK_DROP(snk_u, tmp_1, tmp_2); SNK_CHECK_GC(41);
     xs.set_slice(1, 3, list<Int>{9, 8, 7});  SNK_CHECK_GC(42);
-    py::print(xs);  SNK_KEEP(xs); SNK_CHECK_GC(43);
+    py::print(xs);  SNK_CHECK_GC(43);
     xs.set_slice(nullptr, nullptr, 2, list<Int>{100, 200, 300, 400});  SNK_CHECK_GC(44);
-    py::print(xs);  SNK_KEEP(xs); SNK_CHECK_GC(45);
+    py::print(xs);  SNK_CHECK_GC(45);
     xs.erase_slice(1, 3);  SNK_CHECK_GC(46);
-    py::print(xs);  SNK_KEEP(xs); SNK_CHECK_GC(47);
+    py::print(xs);  SNK_CHECK_GC(47);
     xs.erase_slice(nullptr, nullptr, 2);  SNK_CHECK_GC(48);
-    py::print(xs);  SNK_KEEP(xs); SNK_DROP(xs); SNK_CHECK_GC(49);
+    py::print(xs);  SNK_DROP(xs); SNK_CHECK_GC(49);
     str s = "abcdef";  SNK_KEEP(s);
     // L51: print(s[1:4], s[::-1], s[::2])
     str snk_u_1 = s.slice(1, 4);  SNK_KEEP(snk_u_1); SNK_GC();
     str tmp_3 = s.slice(nullptr, nullptr, -1);  SNK_KEEP(tmp_3); SNK_CHECK_GC(51);
     str tmp_4 = s.slice(nullptr, nullptr, 2);  SNK_KEEP(tmp_4); SNK_DROP(s); SNK_CHECK_GC(51);
-    py::print(snk_u_1, tmp_3, tmp_4);
-            SNK_KEEP(snk_u_1, tmp_3, tmp_4); SNK_DROP(snk_u_1, tmp_3, tmp_4); SNK_CHECK_GC(51);
+    py::print(snk_u_1, tmp_3, tmp_4);  SNK_DROP(snk_u_1, tmp_3, tmp_4); SNK_CHECK_GC(51);
 }
 
 Int lambda_closure_0::operator()(str key)
@@ -156,15 +155,14 @@ void builtins()
     std::pair<Int, Int> tmp_2 = py::divmod_int(a, -b.value());  SNK_KEEP(tmp_2); SNK_CHECK_GC(56);
     Int tmp_3 = py::pow_mod(3, 4, 5);  SNK_KEEP(tmp_3); SNK_CHECK_GC(56);
     Int tmp_4 = py::pow_mod(2, -1, 5);  SNK_KEEP(tmp_4); SNK_CHECK_GC(56);
-    py::print(tmp_1, tmp_2, 1024, tmp_3, tmp_4);
-            SNK_KEEP(tmp_1, tmp_2, tmp_3, tmp_4); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(56);
+    py::print(tmp_1, tmp_2, 1024, tmp_3, tmp_4);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(56);
     // L57: print(round(2.5), round(3.5), round(2.675, 2), round(-2.5), round(1234, -2), abs(-2.5))
     Int tmp_5 = py::round_float(2.5);  SNK_KEEP(tmp_5); SNK_CHECK_GC(57);
     Int tmp_6 = py::round_float(3.5);  SNK_KEEP(tmp_6); SNK_CHECK_GC(57);
     double tmp_7 = py::round_float_digits(2.675, 2);  SNK_CHECK_GC(57);
     Int tmp_8 = py::round_float(-2.5);  SNK_KEEP(tmp_8); SNK_CHECK_GC(57);
     py::print(tmp_5, tmp_6, tmp_7, tmp_8, py::round_int_digits(1234, -2), py::abs(-2.5));
-            SNK_KEEP(tmp_5, tmp_6, tmp_8); SNK_CHECK_GC(57);
+            SNK_CHECK_GC(57);
     py::print(py::format(py::format_int(255, "#x")), py::format(py::format_int(10, "#b")),
             py::format(py::format_int(8, "#o")), py::format(py::format_int(42, ">6")),
             py::format(py::format_int(255, "x")), py::format(py::fixed(1234.5, 2)));
@@ -173,12 +171,11 @@ void builtins()
     Int snk_u = py::hash_int(42);  SNK_KEEP(snk_u);
     Int tmp_9 = py::hash_float(2.0);  SNK_KEEP(tmp_9); SNK_CHECK(59);
     py::print(snk_u, tmp_9, py::hash_bool(true), py::hash_tuple(std::pair<Int, Int>{1, 2}));
-            SNK_KEEP(snk_u, tmp_9); SNK_CHECK_GC(59);
+            SNK_CHECK_GC(59);
     // L60: print(min(3, 1, 2), max([4, 9, 2]), sorted([3, 1, 2], reverse=True))
     Int snk_u_1 = py::min_of<Int>(py::min_of<Int>(3, 1), 2);  SNK_KEEP(snk_u_1);
     Int tmp_10 = py::list_max(list<Int>{4, 9, 2});  SNK_KEEP(tmp_10); SNK_CHECK_GC(60);
-    py::print(snk_u_1, tmp_10, py::sorted(list<Int>{3, 1, 2}, true));
-            SNK_KEEP(snk_u_1, tmp_10); SNK_CHECK_GC(60);
+    py::print(snk_u_1, tmp_10, py::sorted(list<Int>{3, 1, 2}, true));  SNK_CHECK_GC(60);
     // L61: print(sorted(["bbb", "a", "cc"], key=len), min(["bbb", "a", "cc"], key=len), max(["bbb",
     //         "a"], key=len))
     list<str> snk_u_2 = list<str>{"bbb", "a", "cc"};
@@ -190,21 +187,17 @@ void builtins()
     list<str> snk_u_6 = list<str>{"bbb", "a"};
     fn<Int(str)> snk_u_7 = lambda_closure_2{};
     str tmp_13 = py::list_max_by(snk_u_6, snk_u_7);  SNK_KEEP(tmp_13); SNK_CHECK_GC(61);
-    py::print(tmp_11, tmp_12, tmp_13);
-            SNK_KEEP(tmp_11, tmp_12, tmp_13); SNK_DROP(tmp_11, tmp_12, tmp_13); SNK_CHECK_GC(61);
+    py::print(tmp_11, tmp_12, tmp_13);  SNK_DROP(tmp_11, tmp_12, tmp_13); SNK_CHECK_GC(61);
     // L62: print("%(name)s" % {"name": "x"}, "%s %d" % ("a", 2), "%5.2f" % 3.14159)
     dict<str, str> arg0 = dict<str, str>{{"name", "x"}};
-    // L62: "%(name)s" % {"name": "x"}, "%s %d" % ("a", 2), "%5.2f" % 3.14159)
     str item_1{};
     SNK_REQUIRE(arg0.item("name", item_1), 62);
     str formatted = py::format(item_1);  SNK_KEEP(formatted); SNK_GC();
     py::print(formatted, py::format("a", " ", py::format_int(2, "d")),
-            py::format(py::format_float(3.14159, "5.2f")));
-            SNK_KEEP(formatted); SNK_DROP(formatted); SNK_CHECK_GC(62);
+            py::format(py::format_float(3.14159, "5.2f")));  SNK_DROP(formatted); SNK_CHECK_GC(62);
     // L63: print("{0[1]}-{0[0]}-{p[x]}".format([10, 20], p={"x": 99}))
     list<Int> arg0_2{10, 20};
     dict<str, Int> arg1 = dict<str, Int>{{"x", 99}};
-    // L63: "{0[1]}-{0[0]}-{p[x]}".format([10, 20], p={"x": 99}))
     Int tmp_14 = arg0_2.unchecked(1);
     Int tmp_15 = arg0_2.unchecked(0);
     Int item_2{};
@@ -231,8 +224,7 @@ void builtins()
     for (std::int64_t n_4 = 0; n_4 < 4; n_4++) {
         sum_of_comp += n_4;
     }
-    py::print(comp, comp_2, comp_3, sum_of_comp);
-            SNK_KEEP(comp, comp_2, comp_3); SNK_DROP(comp, comp_2, comp_3); SNK_CHECK_GC(64);
+    py::print(comp, comp_2, comp_3, sum_of_comp);  SNK_DROP(comp, comp_2, comp_3); SNK_CHECK_GC(64);
 }
 
 // L67: def fixed_width() -> None:

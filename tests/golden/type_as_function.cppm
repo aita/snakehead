@@ -133,7 +133,7 @@ template <class T> list<T> read_all(fn<T(str)> parse, str text)
         auto&& held = text.split();  SNK_KEEP(held); SNK_GC();
         for (str x : held) {  SNK_KEEP(x); SNK_GC_POLL(24);
             // L24: [parse(x) for x in text.split()]
-            T result_1 = parse(x);  SNK_KEEP(x); SNK_CHECK(24);
+            T result_1 = parse(x);  SNK_CHECK(24);
             comp.append(result_1);
         }
     }
@@ -148,8 +148,7 @@ template <class T> T best(str text, fn<T(str)> parse)
     // L28: return max(read_all(parse, text))
     list<T> read_all_1 = type_as_function::read_all<T>(parse, text);
             SNK_KEEP(read_all_1); SNK_CHECK_GC(28);
-    T tmp_1 = py::list_max(read_all_1);
-            SNK_KEEP(tmp_1, read_all_1); SNK_DROP(read_all_1); SNK_CHECK_GC(28);
+    T tmp_1 = py::list_max(read_all_1);  SNK_KEEP(tmp_1); SNK_DROP(read_all_1); SNK_CHECK_GC(28);
     return tmp_1;
 }
 
@@ -161,7 +160,7 @@ template <class S, class T> list<T> convert(list<S> xs, fn<T(S)> f)
     list<T> comp;  SNK_ROOTS(xs, f, comp, (S) x);
     for (S x : xs) {  SNK_KEEP(x); SNK_GC_POLL(32);
         // L32: [f(x) for x in xs]
-        T result_1 = f(x);  SNK_KEEP(x); SNK_CHECK(32);
+        T result_1 = f(x);  SNK_CHECK(32);
         comp.append(result_1);
     }
     return comp;
@@ -197,7 +196,7 @@ template <class T> Optional<T> maybe(str text, fn<T(str)> f)
     if (f == none) {
         value_1 = Optional<T>{py::nothing};  SNK_KEEP(value_1);
     } else {
-        T result_1 = f(text);  SNK_KEEP(result_1, text); SNK_CHECK_GC(44);
+        T result_1 = f(text);  SNK_KEEP(result_1); SNK_CHECK_GC(44);
         value_1 = Optional<T>{py::some, result_1};  SNK_KEEP(value_1);
     }
     return value_1;

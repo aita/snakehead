@@ -83,9 +83,7 @@ void main()
     str joined_1 = typevar_generics::joined<str>("a", "b");  SNK_KEEP(joined_1); SNK_CHECK(84);
     bytes joined_2 = typevar_generics::joined<bytes>(py::bytes_literal<"a">(),
             py::bytes_literal<"b">());  SNK_KEEP(joined_2); SNK_CHECK_GC(84);
-    py::print(snk_u, joined_1, joined_2);
-            SNK_KEEP(joined_1, joined_2, snk_u); SNK_DROP(joined_1, joined_2, snk_u);
-            SNK_CHECK_GC(84);
+    py::print(snk_u, joined_1, joined_2);  SNK_DROP(joined_1, joined_2, snk_u); SNK_CHECK_GC(84);
     Box<Int>* b = py::init(box_obj.make(), 3);  SNK_KEEP(b); SNK_GC();
     py::print(b->get(), b->both<str>("k"),
             typevar_generics::union_text_(

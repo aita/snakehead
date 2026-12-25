@@ -41,7 +41,7 @@ std::pair<str, str> split(std::variant<::snk::snakehead_files::PathLike*, str> p
     str name = ::snk::snakehead_files::fspath(p);
             SNK_ROOTS_IN(py::ctx(), p, name, (Int) i, (str) head, (str) value_1);
     Int i = name.rfind("/") + 1;  SNK_KEEP(i);
-    str head = name.slice(0, i);  SNK_KEEP(head, i);
+    str head = name.slice(0, i);  SNK_KEEP(head);
     // L67: if head and head != "/" * len(head):
     //          head = head.rstrip("/")
     if (py::len(head) != 0) {

@@ -141,11 +141,8 @@ str go(Int k)
         SNK_REQUIRE(py::holds_member<0>(global_narrowed_others::s, nullptr, "str", "str|NoneType"),
                 46);
         str print_arg4 = (*global_narrowed_others::s).upper();  SNK_KEEP(print_arg4); SNK_GC();
-        str print_text1 = py::exception_str(print_arg1);
-                SNK_KEEP(print_text1, print_arg1); SNK_CHECK_GC(46);
-        py::print(print_arg0, print_text1, print_arg2, print_arg3, print_arg4);
-                SNK_KEEP(print_arg0, print_arg2, print_arg3, print_arg4, print_text1);
-                SNK_CHECK_GC(46);
+        str print_text1 = py::exception_str(print_arg1);  SNK_KEEP(print_text1); SNK_CHECK_GC(46);
+        py::print(print_arg0, print_text1, print_arg2, print_arg3, print_arg4);  SNK_CHECK_GC(46);
         global_narrowed_others::clear();
         if (k == 0) {
             // L49: return str(next(it))
@@ -153,13 +150,12 @@ str go(Int k)
                     SNK_GC();
             Int tmp_1 = py::next_or_stop(py::not_none(global_narrowed_others::it));
                     SNK_KEEP(tmp_1); SNK_CHECK_GC(49);
-            str tmp_2 = py::to_str(tmp_1);  SNK_KEEP(tmp_2, tmp_1); SNK_CHECK_GC(49);
+            str tmp_2 = py::to_str(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(49);
             return tmp_2;
         }
         if (k == 2) {
             E* tcall_value;
             // L51: return type(ty()).__name__
-            // L51: ty()).__name__
             SNK_REQUIRE(py::not_none_ok(global_narrowed_others::ty, nullptr, "type[E]"), 51);
                     SNK_GC();
             const py::Descriptor* tcall_type = py::not_none(global_narrowed_others::ty);
@@ -167,7 +163,6 @@ str go(Int k)
             if (tcall_type == &E::descriptor) {
                 tcall_value = py::make<E>();  SNK_KEEP(tcall_value);
             } else {
-                // L51: ty()).__name__
                 SNK_RAISE(py::exception_with<TypeError>(
                         py::box(
                         str(
@@ -185,7 +180,7 @@ str go(Int k)
             Int item_2{};
             SNK_REQUIRE((*global_narrowed_others::xs).item(0, item_2), 53);
                     SNK_KEEP(item_2); SNK_GC();
-            str tmp_3 = py::to_str(item_2);  SNK_KEEP(tmp_3, item_2); SNK_CHECK_GC(53);
+            str tmp_3 = py::to_str(item_2);  SNK_KEEP(tmp_3); SNK_CHECK_GC(53);
             return tmp_3;
         }
         // L54: return s.upper()

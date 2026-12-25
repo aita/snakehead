@@ -229,7 +229,7 @@ bytes ZstdFile::_rest()
         Any tmp_3 = py::dyn::callmethod(site_flush_1, c, {py::box(Int(2))});  SNK_CHECK(116);
         value_1 = tmp_3;  SNK_KEEP(value_1);
     }
-    bytes tmp_4 = py::dyn::to_bytes(value_1);  SNK_KEEP(value_1); SNK_CHECK(116);
+    bytes tmp_4 = py::dyn::to_bytes(value_1);  SNK_CHECK(116);
     return tmp_4;
 }
 
@@ -288,17 +288,15 @@ void ZstdFile::snk_h_own_5_flush_ZZstdFile(Int mode)
     // L142: if c.last_mode == mode:
     //           return
     Any tmp_1 = py::dyn::getattr(site_last_mode_1, c);  SNK_KEEP(tmp_1); SNK_CHECK(142);
-    bool tmp_2 = py::dyn::eq(tmp_1, py::box(mode));
-            SNK_KEEP(mode); SNK_DROP(tmp_1); SNK_CHECK_GC(142);
+    bool tmp_2 = py::dyn::eq(tmp_1, py::box(mode));  SNK_DROP(tmp_1); SNK_CHECK_GC(142);
     if (tmp_2) {
         return;
     }
     // L144: self._fp.write(c.flush(mode))
     ::snk::io::BinaryBase_* self_1 = py::load(this->_fp);  SNK_KEEP(self_1);
     Any tmp_3 = py::dyn::callmethod(site_flush_1, c, {py::box(mode)});
-            SNK_KEEP(tmp_3, mode); SNK_DROP(mode); SNK_CHECK_GC(144);
-    bytes tmp_4 = py::dyn::to_bytes(tmp_3);
-            SNK_KEEP(tmp_4, tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(144);
+            SNK_KEEP(tmp_3); SNK_DROP(mode); SNK_CHECK_GC(144);
+    bytes tmp_4 = py::dyn::to_bytes(tmp_3);  SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(144);
     self_1->write(tmp_4);  SNK_DROP(self_1, tmp_4); SNK_CHECK(144);
     py::load(this->_fp)->flush();  SNK_CHECK(145);
 }
@@ -338,7 +336,7 @@ std::variant<::snk::io::TextIOWrapper*, ZstdFile*> open(
     //         zstd_dict=zstd_dict)
     ZstdFile* zstdfile_1 = py::init_rooted(py::make<ZstdFile>(), file, mode.replace("t", ""), level,
             options, zstd_dict);  SNK_KEEP(zstdfile_1); SNK_CHECK(192);
-    binary = py::box(zstdfile_1);  SNK_KEEP(binary, zstdfile_1);
+    binary = py::box(zstdfile_1);  SNK_KEEP(binary);
     // L193: if text:
     //           return as_text(binary, encoding, errors, newline)
     bool tmp_1 = py::dyn::truth(text);  SNK_CHECK(193);
@@ -346,7 +344,7 @@ std::variant<::snk::io::TextIOWrapper*, ZstdFile*> open(
         // L194: return as_text(binary, encoding, errors, newline)
         ::snk::compression::_streams::CompressedFile* tmp_2 =
                 py::dyn::to_object<::snk::compression::_streams::CompressedFile>(binary, false);
-                SNK_KEEP(binary); SNK_CHECK(194);
+                SNK_CHECK(194);
         ::snk::io::TextIOWrapper* as_text_1 =
                 ::snk::compression::_streams::as_text(tmp_2, encoding, errors, newline);
                 SNK_CHECK(194);

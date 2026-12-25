@@ -46,8 +46,7 @@ void snk_h_top()
             SNK_KEEP(tmp_2); SNK_CHECK_GC(8);
     py::print(snk_u, snk_u_1, std::get<2>(tmp_2),
             str_find_periodic::s.find(str_find_periodic::n, 10, 900000),
-            str_find_periodic::s.rfind(str_find_periodic::n, 5));
-            SNK_KEEP(snk_u, snk_u_1, tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(8);
+            str_find_periodic::s.rfind(str_find_periodic::n, 5));  SNK_DROP(tmp_2); SNK_CHECK_GC(8);
     // L9: print((r + "bacba" * 100000).rfind(r), s.rfind("b" + n), s.index(n), s.count("abcab" *
     //         40), s.find("ab" * 40))
     Int snk_u_2 = (str_find_periodic::r + str("bacba") * 100000).rfind(str_find_periodic::r);
@@ -56,8 +55,7 @@ void snk_h_top()
             SNK_KEEP(snk_u_3); SNK_GC();
     Int tmp_3 = str_find_periodic::s.index(str_find_periodic::n);  SNK_KEEP(tmp_3); SNK_CHECK_GC(9);
     py::print(snk_u_2, snk_u_3, tmp_3, str_find_periodic::s.count(str("abcab") * 40),
-            str_find_periodic::s.find(str("ab") * 40));
-            SNK_KEEP(snk_u_2, snk_u_3, tmp_3); SNK_CHECK_GC(9);
+            str_find_periodic::s.find(str("ab") * 40));  SNK_CHECK_GC(9);
 }
 
 // The module's initialisation (str_find_periodic.py's top): it runs once, at the first import of

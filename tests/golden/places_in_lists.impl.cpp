@@ -52,7 +52,7 @@ str put(list<Int> xs, Int i)
     SNK_TRY {
         SNK_REQUIRE(xs.put(i, i), 14);
         // L15: return str(xs)
-        str tmp_1 = str(repr_text(xs));  SNK_KEEP(tmp_1, xs); SNK_CHECK_GC(15);
+        str tmp_1 = str(repr_text(xs));  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
         result = tmp_1;  SNK_KEEP(result);
     } SNK_EXCEPT(IndexError, e) {
         // L17: return str(e)
@@ -102,13 +102,12 @@ Int near_(list<Int> xs, Int i, dict<Int, Int> d)
     if (i < py::small(py::len(xs).value() - 1)) {
         Int item_2{};
         SNK_REQUIRE(xs.item(i + 1, item_2), 31);  SNK_KEEP(item_2);
-        if (item_2 == 0 && d.contains(i)) {  SNK_KEEP(i);
+        if (item_2 == 0 && d.contains(i)) {
             Int item_3{};
             SNK_REQUIRE(d.item(i, item_3), 31);
             if (item_3 > 1) {
                 n += 10;
             }
-        } else {  SNK_KEEP(i);
         }
                 SNK_GC();
     }
@@ -146,7 +145,7 @@ void main()
     for (list<Int> xs : lists) {  SNK_KEEP(xs); SNK_GC_POLL(43);
         {
             auto&& held = list<Int>{0, 1, 2, 3, -1, -2, -3, -4, far_, -far_, -far_ - 1,
-                    Int::from_i128(py::i128(far_) + 1),
+                    py::add64(far_, 1),
                     (
                     []() noexcept { static constexpr py::bigint::Constant<4> k{
                     &py::bigint::Big::gc_type, 4, 4, {0u, 433305513u, 852086020u, 807u}};
@@ -161,13 +160,11 @@ void main()
                 str put_1 = places_in_lists::put(xs.copy(), i);  SNK_KEEP(put_1); SNK_CHECK(45);
                 list<std::pair<Int, str>> comp;  SNK_KEEP(comp);
                 for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(45);
-                    // L45: [(x, f"<{x}>") for x in xs], i))
-                    str value_1 = py::format("<", x, ">");  SNK_KEEP(x); SNK_CHECK(45);
+                    str value_1 = py::format("<", x, ">");  SNK_CHECK(45);
                     comp.append(std::pair<Int, str>{x, value_1});
                 }
                 str part_1 = places_in_lists::part(comp, i);  SNK_DROP(comp); SNK_CHECK(45);
-                py::print(i, at_1, put_1, part_1);
-                        SNK_KEEP(at_1, i, put_1); SNK_DROP(at_1, put_1); SNK_CHECK(45);
+                py::print(i, at_1, put_1, part_1);  SNK_DROP(at_1, put_1); SNK_CHECK(45);
             }
         }
         for (std::int64_t k = -4; k < 5; ) {  SNK_GC_POLL(46);
@@ -184,7 +181,6 @@ void main()
     list<Int> ys{0, 1, 0, 0, 3, 0};  SNK_KEEP(ys);
     // L50: print([near(ys, i, {2: 2, 4: 1, 1: 7}) for i in range(len(ys))])
     list<Int> comp_2;  SNK_KEEP(comp_2);
-    // L50: [near(ys, i, {2: 2, 4: 1, 1: 7}) for i in range(len(ys))])
     Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
     Int i_to_1 = py::len(ys);  SNK_KEEP(i_to_1);
     std::int64_t i_a_1 = 0;
@@ -194,11 +190,10 @@ void main()
             SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(50);
-            // L50: [near(ys, i, {2: 2, 4: 1, 1: 7}) for i in range(len(ys))])
             Int near_1 = places_in_lists::near_(ys, i_big_1,
                     dict<Int, Int>{{2, 2}, {4, 1}, {1, 7}});  SNK_CHECK(50);
             comp_2.append(near_1);
@@ -208,20 +203,19 @@ void main()
         for (std::int64_t i_2 = i_a_1; i_2 < i_b_1; ) {  SNK_GC_POLL(50);
             const std::int64_t i_end_1 = py::range_block_end(i_2, i_b_1, 1);
             for (; i_2 < i_end_1; i_2++) {  SNK_GC();
-                // L50: [near(ys, i, {2: 2, 4: 1, 1: 7}) for i in range(len(ys))])
                 Int near_2 = places_in_lists::near_(ys, py::small(i_2),
                         dict<Int, Int>{{2, 2}, {4, 1}, {1, 7}});  SNK_CHECK(50);
                 comp_2.append(near_2);
             }
         }
     }
-    py::print(comp_2);  SNK_KEEP(comp_2); SNK_DROP(comp_2); SNK_CHECK_GC(50);
+    py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(50);
     SNK_TRY {
         places_in_lists::near_(ys, 6, dict<Int, Int>());  SNK_CHECK_GC(52);
     } SNK_EXCEPT(IndexError, e) {
         // L54: print(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(54);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(54);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(54);
     } SNK_END_TRY
 }
 

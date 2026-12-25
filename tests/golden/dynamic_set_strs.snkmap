@@ -4,7 +4,7 @@ file dynamic_set_strs.impl.cpp dynamic_set_strs.py
 23 4 print({"a" + "b", "c", 3}, {3, "c", "ab"})
 37 5 xs = ["x", "yy", "", "zé", 4, "a longer one", ("t", 1)]
 42 6 print(set(xs), hash("c"), hash(("a", "")))
-51 7 d = {"b": 1, "a": 2}
-53 8 print(d, d["a"], "b" in d)
-f 24 57 1 <module>
-61 4 print({"a" + "b", "c", 3}, {3, "c", "ab"})
+50 7 d = {"b": 1, "a": 2}
+52 8 print(d, d["a"], "b" in d)
+f 24 55 1 <module>
+59 4 print({"a" + "b", "c", 3}, {3, "c", "ab"})

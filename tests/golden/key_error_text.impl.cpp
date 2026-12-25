@@ -91,8 +91,7 @@ void enums(dict<Color, Int> d, dict<Level, Int> e)
         std::int64_t print_arg2 = py::len(py::exception_args(k)).value();  SNK_GC();
         str print_text0 = py::exception_str(k);  SNK_KEEP(print_text0); SNK_CHECK_GC(41);
         py::print(print_text0, print_arg1, print_arg2);
-                SNK_KEEP(print_arg1, print_text0); SNK_DROP(print_arg1, print_text0);
-                SNK_CHECK_GC(41);
+                SNK_DROP(print_arg1, print_text0); SNK_CHECK_GC(41);
     } SNK_END_GUARD  SNK_DROP(d); SNK_PASS();
     SNK_TRY {
         e.erase(Level::HIGH);  SNK_CHECK_GC(43);
@@ -101,8 +100,7 @@ void enums(dict<Color, Int> d, dict<Level, Int> e)
         str print_arg1_2 = py::exception_repr(k);  SNK_KEEP(print_arg1_2); SNK_CHECK_GC(45);
         str print_text0_2 = py::exception_str(k);  SNK_KEEP(print_text0_2); SNK_CHECK_GC(45);
         py::print(print_text0_2, print_arg1_2);
-                SNK_KEEP(print_arg1_2, print_text0_2); SNK_DROP(print_arg1_2, print_text0_2);
-                SNK_CHECK_GC(45);
+                SNK_DROP(print_arg1_2, print_text0_2); SNK_CHECK_GC(45);
     } SNK_END_TRY
 }
 
@@ -131,7 +129,7 @@ Int deeper(Int n)
     // L54: return sum(xs) if n == 0 else deeper(n - 1)
     Int value_1;  SNK_KEEP(value_1);
     if (n == 0) {
-        value_1 = py::list_sum(xs);  SNK_KEEP(value_1, xs); SNK_GC();
+        value_1 = py::list_sum(xs);  SNK_KEEP(value_1); SNK_GC();
     } else {
         Int deeper_1 = key_error_text::deeper(n - 1);  SNK_KEEP(deeper_1); SNK_CHECK_GC(54);
         value_1 = deeper_1;  SNK_KEEP(value_1);
@@ -152,31 +150,29 @@ void objects()
         Int spots_1 = key_error_text::spots(
                 dict<Spot*, Int>{{py::init_rooted(py::make<Spot>(), 1, "a"), 1}});
                 SNK_KEEP(spots_1); SNK_CHECK_GC(59);
-        py::print(spots_1);  SNK_KEEP(spots_1); SNK_CHECK_GC(59);
+        py::print(spots_1);  SNK_CHECK_GC(59);
     } SNK_EXCEPT(KeyError, k) {
         // L61: print(deeper(20))
         Int deeper_1 = key_error_text::deeper(20);  SNK_KEEP(deeper_1); SNK_CHECK_GC(61);
-        py::print(deeper_1);  SNK_KEEP(deeper_1); SNK_CHECK_GC(61);
+        py::print(deeper_1);  SNK_CHECK_GC(61);
         // L62: print(k, repr(k))
         str print_arg1 = py::exception_repr(k);  SNK_KEEP(print_arg1); SNK_CHECK_GC(62);
         str print_text0 = py::exception_str(k);  SNK_KEEP(print_text0); SNK_CHECK_GC(62);
-        py::print(print_text0, print_arg1);
-                SNK_KEEP(print_arg1, print_text0); SNK_DROP(print_arg1, print_text0);
-                SNK_CHECK_GC(62);
+        py::print(print_text0, print_arg1);  SNK_DROP(print_arg1, print_text0); SNK_CHECK_GC(62);
     } SNK_END_TRY
     dict<Named*, Int> d = dict<Named*, Int>{{py::init(py::make<Named>(), "a"), 1}};
             SNK_KEEP(d); SNK_CHECK(63);
     SNK_TRY {
         // L65: print(d.pop(Named("b")))
         Int tmp_1 = d.pop(py::init(py::make<Named>(), "b"));  SNK_KEEP(tmp_1); SNK_CHECK_GC(65);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(65);
+        py::print(tmp_1);  SNK_CHECK_GC(65);
     } SNK_EXCEPT(KeyError, k) {
         // L67: print(deeper(20))
         Int deeper_2 = key_error_text::deeper(20);  SNK_KEEP(deeper_2); SNK_CHECK_GC(67);
-        py::print(deeper_2);  SNK_KEEP(deeper_2); SNK_CHECK_GC(67);
+        py::print(deeper_2);  SNK_CHECK_GC(67);
         // L68: print(k)
         str tmp_2 = py::exception_str(k);  SNK_KEEP(tmp_2); SNK_CHECK_GC(68);
-        py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(68);
+        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(68);
     } SNK_END_GUARD  SNK_DROP(d); SNK_PASS();
     set<Spot*> s = set<Spot*>{py::init_rooted(py::make<Spot>(), 1, "a")};  SNK_KEEP(s); SNK_GC();
     SNK_TRY {
@@ -184,7 +180,7 @@ void objects()
     } SNK_EXCEPT(KeyError, k) {
         // L73: print(k)
         str tmp_3 = py::exception_str(k);  SNK_KEEP(tmp_3); SNK_CHECK_GC(73);
-        py::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(73);
+        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(73);
     } SNK_END_TRY
 }
 
@@ -200,11 +196,11 @@ void bytes_and_enum_tuples()
         // L79: print(b[b"\xff"])
         Int item_1{};
         SNK_REQUIRE(b.item(py::bytes_literal<"\377">(), item_1), 79);  SNK_KEEP(item_1); SNK_GC();
-        py::print(item_1);  SNK_KEEP(item_1); SNK_CHECK_GC(79);
+        py::print(item_1);  SNK_CHECK_GC(79);
     } SNK_EXCEPT(KeyError, k) {
         // L81: print(k)
         str tmp_1 = py::exception_str(k);  SNK_KEEP(tmp_1); SNK_CHECK_GC(81);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(81);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(81);
     } SNK_END_GUARD  SNK_DROP(b); SNK_PASS();
     dict<std::pair<Color, Int>, Int> t =
             dict<std::pair<Color, Int>, Int>{{std::pair<Color, Int>{Color::RED, 1}, 1}};
@@ -217,7 +213,7 @@ void bytes_and_enum_tuples()
     } SNK_EXCEPT(KeyError, k) {
         // L86: print(k)
         str tmp_2 = py::exception_str(k);  SNK_KEEP(tmp_2); SNK_CHECK_GC(86);
-        py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(86);
+        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(86);
     } SNK_END_TRY
 }
 

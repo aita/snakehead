@@ -86,7 +86,7 @@ void snk_h_top()
     str fill_1 = ::snk::textwrap::fill(std_textwrap_wrap::TEXT_, 40, "* ", "  ", true, true, false,
             true, true, true, 8, Optional<Int>{py::nothing}, " [...]");
             SNK_KEEP(fill_1); SNK_CHECK_GC(17);
-    py::print(fill_1);  SNK_KEEP(fill_1); SNK_CHECK_GC(17);
+    py::print(fill_1);  SNK_CHECK_GC(17);
     // L18: print(shorten(TEXT, 30), shorten("Hello  world!", width=12), shorten("Hello  world!",
     //         width=11, placeholder="..."))
     str shorten_1 = ::snk::textwrap::shorten(std_textwrap_wrap::TEXT_, 30, "", "", true, true,
@@ -95,8 +95,7 @@ void snk_h_top()
             true, true, 8, " [...]");  SNK_KEEP(shorten_2); SNK_CHECK(18);
     str shorten_3 = ::snk::textwrap::shorten("Hello  world!", 11, "", "", true, true, false, true,
             true, true, 8, "...");  SNK_KEEP(shorten_3); SNK_CHECK(18);
-    py::print(shorten_1, shorten_2, shorten_3);
-            SNK_KEEP(shorten_1, shorten_2, shorten_3); SNK_CHECK_GC(18);
+    py::print(shorten_1, shorten_2, shorten_3);  SNK_CHECK_GC(18);
     std_textwrap_wrap::w = py::stored_global<::snk::textwrap::TextWrapper*>(
             py::init(py::make<::snk::textwrap::TextWrapper>(), 20, "", "", true, true, false, true,
             true, true, 8, Optional<Int>{py::some, 3}, " (more)"));
@@ -121,15 +120,14 @@ void snk_h_top()
     str snk_u = py::repr(shorten_4);  SNK_KEEP(snk_u); SNK_GC();
     list<str> wrap_8 = ::snk::textwrap::wrap("a b c", 2, "", "", true, true, false, true, true,
             true, 8, Optional<Int>{py::nothing}, " [...]");  SNK_CHECK(24);
-    py::print(wrap_7, fill_3, snk_u, wrap_8);
-            SNK_KEEP(fill_3, snk_u, wrap_7); SNK_DROP(fill_3, snk_u, wrap_7); SNK_CHECK_GC(24);
+    py::print(wrap_7, fill_3, snk_u, wrap_8);  SNK_DROP(fill_3, snk_u, wrap_7); SNK_CHECK_GC(24);
     SNK_TRY {
         ::snk::textwrap::wrap(std_textwrap_wrap::TEXT_, 0, "", "", true, true, false, true, true,
                 true, 8, Optional<Int>{py::nothing}, " [...]");  SNK_CHECK(26);
     } SNK_EXCEPT(ValueError, e) {
         // L28: print(e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(28);
-        py::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(28);
+        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(28);
     } SNK_END_TRY
 }
 

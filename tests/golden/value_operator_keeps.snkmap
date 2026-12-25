@@ -45,8 +45,8 @@ f 100 110 54 fill
 130 66 nodes.append(back(i))
 133 67 total += fill(i + 100)
 138 68 print(total, [p.n for p in KEPT], [p.n for p in nodes])
-f 114 152 61 main
-155 12 KEPT: list[Node] = []
-161 71 main()
-f 156 162 1 <module>
-166 12 KEPT: list[Node] = []
+f 114 151 61 main
+154 12 KEPT: list[Node] = []
+160 71 main()
+f 155 161 1 <module>
+165 12 KEPT: list[Node] = []

@@ -155,7 +155,7 @@ bytes DecompressReader::more(Int size)
             if (following == none) {
                 break;
             }
-            data = *following;  SNK_KEEP(data, following); SNK_DROP(following);
+            data = *following;  SNK_KEEP(data); SNK_DROP(following);
         } else {
             raw = py::bytes_literal<"">();  SNK_KEEP(raw);
             // L111: if self._decoder.needs_input():
@@ -317,7 +317,7 @@ bytes DecompressReader::readline(Int limit)
         if (limit >= 0) {
             stop = py::min_of<Int>(stop, py::load(this->_at) + left);  SNK_KEEP(stop);
         }
-        bytes part = py::load(this->_data).slice(py::load(this->_at), stop);  SNK_KEEP(part, stop);
+        bytes part = py::load(this->_data).slice(py::load(this->_at), stop);  SNK_KEEP(part);
         py::store(this, this->_at, py::stored<Int>(this, stop));
         left -= py::len(part);  SNK_KEEP(left);
         parts.append(part);
@@ -365,7 +365,7 @@ Int DecompressReader::seek(Int offset, Int whence)
     if (whence < 0 || whence > 2) {
         // L200: raise ValueError(f"whence value {whence} unsupported")
         str value_1 = py::format("whence value ", whence, " unsupported");
-                SNK_KEEP(value_1, whence); SNK_CHECK_GC(200);
+                SNK_KEEP(value_1); SNK_CHECK_GC(200);
         SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 200);
     }
     // L201: if not self.seekable():
@@ -625,7 +625,7 @@ bytes CompressedFile::read(Optional<Int> size)
     DecompressReader* _reading_1 = _reading();  SNK_CHECK(330);
             SNK_ROOTS(size, _reading_1, (bytes) read_1);
     bytes read_1 = _reading_1->read(size == none ? Int(-1) : *size);
-            SNK_KEEP(read_1, size); SNK_DROP(_reading_1, size); SNK_CHECK_GC(330);
+            SNK_KEEP(read_1); SNK_DROP(_reading_1, size); SNK_CHECK_GC(330);
     return read_1;
 }
 
@@ -642,7 +642,7 @@ SNK_SMALL bytes CompressedFile::read1(Optional<Int> size)
     DecompressReader* reader = _reading();  SNK_CHECK(339);  SNK_ROOTS_IN(py::ctx(), size, reader);
     // L340: return reader.read1(io.DEFAULT_BUFFER_SIZE if size is None or size < 0 else size)
     bytes read1_1 = reader->read1(size == none || *size < 0 ? Int(::snk::io::DEFAULT_BUFFER_SIZE)
-            : *size);  SNK_KEEP(size); SNK_CHECK(340);
+            : *size);  SNK_CHECK(340);
     return read1_1;
 }
 
@@ -659,8 +659,7 @@ SNK_SMALL bytes CompressedFile::readline(Optional<Int> size)
     // L349: return self._reading().readline(-1 if size is None else size)
     DecompressReader* _reading_1 = _reading();  SNK_CHECK(349);
             SNK_ROOTS_IN(py::ctx(), size, _reading_1);
-    bytes readline_1 = _reading_1->readline(size == none ? Int(-1) : *size);
-            SNK_KEEP(size); SNK_CHECK(349);
+    bytes readline_1 = _reading_1->readline(size == none ? Int(-1) : *size);  SNK_CHECK(349);
     return readline_1;
 }
 
@@ -777,7 +776,7 @@ SNK_SMALL ::snk::io::BinaryBase_* underlying(
              return std::variant<::snk::snakehead_files::PathLike*, Int, str>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; },
             py::union_cast<std::variant<::snk::snakehead_files::PathLike*, str>>(file)), mode,
-            true);  SNK_KEEP(raw, file); SNK_CHECK(27);
+            true);  SNK_KEEP(raw); SNK_CHECK(27);
     // L28: return io.BufferedReader(raw) if "r" in mode else io.BufferedWriter(raw)
     ::snk::io::BinaryBase_* value_1;
     if (mode.contains("r")) {

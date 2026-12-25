@@ -4,15 +4,15 @@ file dyn_int_of_bool.impl.cpp dyn_int_of_bool.py
 21 3 def f(a):
 26 4 if isinstance(a, int):
 28 5 return [int(a), +a, round(a), a]
-37 6 return None
-f 22 38 3 f
-41 9 def g(a):
-46 10 if isinstance(a, int):
-48 11 a = int(a)
-51 12 return str(a) + f"{a}"
-59 13 return "no"
-f 42 60 9 g
-63 16 print(f(True), f(False), f(3), int(True), f(10**30), f("x"))
-87 17 print(g(True), g(False), g(7), g(2.0))
-f 64 93 1 <module>
-97 16 print(f(True), f(False), f(3), int(True), f(10**30), f("x"))
+36 6 return None
+f 22 37 3 f
+40 9 def g(a):
+45 10 if isinstance(a, int):
+47 11 a = int(a)
+50 12 return str(a) + f"{a}"
+57 13 return "no"
+f 41 58 9 g
+61 16 print(f(True), f(False), f(3), int(True), f(10**30), f("x"))
+83 17 print(g(True), g(False), g(7), g(2.0))
+f 62 88 1 <module>
+92 16 print(f(True), f(False), f(3), int(True), f(10**30), f("x"))

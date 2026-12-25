@@ -90,14 +90,14 @@ void one(Int k, Int n)
                 SNK_KEEP(zstdcompressor_1); SNK_CHECK_GC(19);
         zstdcompressor_1->set_pledged_input_size(Optional<Int>{py::some, n});  SNK_CHECK(19);
     } else if (k == 4) {
-        ::snk::_zstd::train_dict(py::iter_list(samples), n);  SNK_KEEP(samples); SNK_CHECK_GC(21);
+        ::snk::_zstd::train_dict(py::iter_list(samples), n);  SNK_CHECK_GC(21);
     } else {
         // L23: zstd.finalize_dict(zstd.ZstdDict(b"x" * 100, is_raw=True), samples, n, 1)
         ::snk::_zstd::ZstdDict* zstddict_1 =
                 py::init_rooted(zstddict_obj.make(), py::bytes_literal<"x">() * 100, true);
                 SNK_KEEP(zstddict_1); SNK_CHECK_GC(23);
         ::snk::_zstd::finalize_dict(zstddict_1, py::iter_list(samples), n, 1);
-                SNK_KEEP(samples); SNK_DROP(zstddict_1); SNK_CHECK_GC(23);
+                SNK_DROP(zstddict_1); SNK_CHECK_GC(23);
     }
 }
 
@@ -174,8 +174,7 @@ void snk_h_top()
                         Int k_5 = std_compression_big_ints::k;  SNK_KEEP(k_5);
                         str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u);
                         str tmp_1 = py::exception_str(e);  SNK_CHECK(32);
-                        py::print(k_5, snk_u, tmp_1);
-                                SNK_KEEP(k_5, snk_u); SNK_DROP(snk_u); SNK_CHECK(32);
+                        py::print(k_5, snk_u, tmp_1);  SNK_DROP(snk_u); SNK_CHECK(32);
                     } SNK_END_TRY
                 }
             }

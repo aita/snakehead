@@ -79,8 +79,7 @@ void main()
                 (
                 []() noexcept { static constexpr py::bigint::Constant<3> k{
                 &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
-                return py::bigint::constant_int(k); }()) + py::small(k_2), 20000);
-                SNK_KEEP(ex); SNK_CHECK(18);
+                return py::bigint::constant_int(k); }()) + py::small(k_2), 20000);  SNK_CHECK(18);
         comp.append(tmp_1);
     }
     list<py::Future<Int>*> futures = comp;  SNK_KEEP(futures); SNK_DROP(comp);
@@ -91,7 +90,7 @@ void main()
         py::print(r % 1000000007);
     }
             SNK_DROP(futures);
-    py::print(whole);  SNK_KEEP(whole); SNK_CHECK_GC(24);
+    py::print(whole);  SNK_CHECK_GC(24);
     ex->shutdown(true);
 }
 

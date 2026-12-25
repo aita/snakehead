@@ -39,12 +39,12 @@ f 47 51 27 <lambda>
 95 23 print(min(s, key=len))
 97 24 elif k == 7:
 99 25 print(max(t, key=lambda x: (x[1], x[0])))
-102 26 elif k == 8:
-104 27 print(min(t, key=lambda x: x[0]))
-110 29 print(min(i, default=3), max(s, default="none"), min(i, key=lambda x: x, default=4))
-l 69 116
-118 31 print(k, e)
-l 117 120
-f 60 122 3 main
-125 34 main()
-f 126 130 1 <module>
+101 26 elif k == 8:
+103 27 print(min(t, key=lambda x: x[0]))
+108 29 print(min(i, default=3), max(s, default="none"), min(i, key=lambda x: x, default=4))
+l 69 113
+115 31 print(k, e)
+l 114 117
+f 60 119 3 main
+122 34 main()
+f 123 127 1 <module>

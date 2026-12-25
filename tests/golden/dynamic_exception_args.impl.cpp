@@ -100,7 +100,7 @@ void snk_h_top()
                 Any v_1 = dynamic_exception_args::v;
                 Int f_1 = dynamic_exception_args::f(v_1);  SNK_KEEP(f_1); SNK_CHECK(21);
                 Int total_1 = dynamic_exception_args::total(3);  SNK_CHECK(21);
-                py::print(f_1, total_1);  SNK_KEEP(f_1); SNK_CHECK(21);
+                py::print(f_1, total_1);  SNK_CHECK(21);
             } SNK_EXCEPT(ValueError, e) {
                 // L23: print(e.args, e.args[1], len(e.args))
                 Any tmp_1 = py::dyn::getattr(site_args_1, py::box(e));
@@ -112,7 +112,7 @@ void snk_h_top()
                 Any tmp_4 = py::dyn::getattr(site_args_3, py::box(e));
                         SNK_KEEP(tmp_4); SNK_CHECK(23);
                 Int tmp_5 = py::dyn::len(tmp_4);  SNK_KEEP(tmp_5); SNK_CHECK(23);
-                py::print(tmp_1, tmp_3, tmp_5);  SNK_KEEP(tmp_1, tmp_3, tmp_5); SNK_CHECK(23);
+                py::print(tmp_1, tmp_3, tmp_5);  SNK_CHECK(23);
                 // L24: a = e.args
                 Any tmp_6 = py::dyn::getattr(site_args_4, py::box(e));
                         SNK_KEEP(tmp_6); SNK_CHECK(24);
@@ -123,7 +123,6 @@ void snk_h_top()
                 str tmp_7 = py::exception_repr(e);  SNK_KEEP(tmp_7); SNK_CHECK(25);
                 list<Any> comp;  SNK_KEEP(comp);
                 Any x;  SNK_KEEP(x);
-                // L25: [x for x in e.args])
                 Any tmp_8 = py::dyn::getattr(site_args_5, py::box(e));
                         SNK_KEEP(tmp_8); SNK_CHECK(25);
                 Iterator<Any>* tmp_9 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_8}));
@@ -132,9 +131,8 @@ void snk_h_top()
                 while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(25);
                     comp.append(x);  SNK_CHECK(25);
                 }
-                        SNK_KEEP(x); SNK_DROP(generator_1, x); SNK_CHECK(25);
-                py::print(a_1, tmp_7, py::box(comp));
-                        SNK_KEEP(a_1, comp, tmp_7); SNK_DROP(a_1, comp, tmp_7); SNK_CHECK(25);
+                        SNK_DROP(generator_1, x); SNK_CHECK(25);
+                py::print(a_1, tmp_7, py::box(comp));  SNK_DROP(a_1, comp, tmp_7); SNK_CHECK(25);
                 // L26: x, y = e.args
                 Any tmp_10 = py::dyn::getattr(site_args_6, py::box(e));
                         SNK_KEEP(tmp_10); SNK_CHECK(26);

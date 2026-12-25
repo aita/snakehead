@@ -51,7 +51,7 @@ void Template::_invalid(Int i)
     SNK_LIB_FRAME(void);
     SNK_ROOTS_IN(py::ctx(), this, i, (list<str>) lines, (Int) colno, (str) value_1);
 
-    list<str> lines = this->template_.slice(0, i).splitlines(true);  SNK_KEEP(lines, i);
+    list<str> lines = this->template_.slice(0, i).splitlines(true);  SNK_KEEP(lines);
     Int colno;  SNK_KEEP(colno);
     std::int64_t lineno;
     if (py::len(lines) == 0) {
@@ -64,7 +64,7 @@ void Template::_invalid(Int i)
             SNK_DROP(i, lines);
     // L89: raise ValueError(f"Invalid placeholder in string: line {lineno}, col {colno}")
     str value_1 = py::format("Invalid placeholder in string: line ", lineno, ", col ", colno);
-            SNK_KEEP(value_1, colno); SNK_CHECK(89);
+            SNK_KEEP(value_1); SNK_CHECK(89);
     SNK_RAISE(py::exception_with<ValueError>(py::box(value_1)), 89);
 }
 
@@ -122,13 +122,13 @@ str Template::_substitute(dict<str, str> mapping, bool safe)
     std::int64_t n = py::len(this->template_).value();
             SNK_ROOTS_IN(py::ctx(), this, mapping, out_, i, (Int) j, (py::shadow::ErasedWide) held);
     while (i < py::small(n)) {
-        Int j = this->template_.find("$", i);  SNK_KEEP(j, i);
+        Int j = this->template_.find("$", i);  SNK_KEEP(j);
         if (j < 0) {
             out_.append(this->template_.slice(i,
-                    py::int_constant<std::int64_t{9223372036854775807}>()));  SNK_KEEP(i);
+                    py::int_constant<std::int64_t{9223372036854775807}>()));
             break;
         }
-        out_.append(this->template_.slice(i, j));  SNK_KEEP(i, j);
+        out_.append(this->template_.slice(i, j));
         auto held = _match(py::small(j.value() + 1));  SNK_KEEP(held);
         auto& [kind, name, k] = held;  SNK_CHECK(128);
         if (kind == "escaped") {
@@ -145,7 +145,7 @@ str Template::_substitute(dict<str, str> mapping, bool safe)
             SNK_REQUIRE(mapping.item(name, item_1), 137);
             out_.append(item_1);
         } else if (safe) {
-            out_.append(this->template_.slice(j, k));  SNK_KEEP(j);
+            out_.append(this->template_.slice(j, k));
         } else {
             // L141: out.append(str(mapping[name]))
             str item_2{};
@@ -171,7 +171,7 @@ SNK_SMALL str Template::substitute(Optional<dict<str, str>> mapping)
         return _substitute_1;
     }
     // L150: return self._substitute(mapping, False)
-    str _substitute_2 = _substitute(*mapping, false);  SNK_KEEP(mapping); SNK_CHECK(150);
+    str _substitute_2 = _substitute(*mapping, false);  SNK_CHECK(150);
     return _substitute_2;
 }
 
@@ -187,7 +187,7 @@ SNK_SMALL str Template::safe_substitute(Optional<dict<str, str>> mapping)
         return _substitute_1;
     }
     // L156: return self._substitute(mapping, True)
-    str _substitute_2 = _substitute(*mapping, true);  SNK_KEEP(mapping); SNK_CHECK(156);
+    str _substitute_2 = _substitute(*mapping, true);  SNK_CHECK(156);
     return _substitute_2;
 }
 
@@ -201,7 +201,7 @@ bool Template::is_valid()
     std::int64_t n = py::len(this->template_).value();
             SNK_ROOTS_IN(py::ctx(), this, i, (Int) j, (py::shadow::ErasedWide) held);
     while (i < py::small(n)) {
-        Int j = this->template_.find("$", i);  SNK_KEEP(j, i);
+        Int j = this->template_.find("$", i);  SNK_KEEP(j);
         if (j < 0) {
             return true;
         }
@@ -226,7 +226,7 @@ list<str> Template::get_identifiers()
     std::int64_t n = py::len(this->template_).value();
             SNK_ROOTS_IN(py::ctx(), this, ids, i, (Int) j, (py::shadow::ErasedWide) held);
     while (i < py::small(n)) {
-        Int j = this->template_.find("$", i);  SNK_KEEP(j, i);
+        Int j = this->template_.find("$", i);  SNK_KEEP(j);
         if (j < 0) {
             break;
         }

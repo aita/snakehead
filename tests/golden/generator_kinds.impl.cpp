@@ -245,9 +245,8 @@ bool animals::snk_h_step(Animal*& out)
         if (py::delegate(inner_1, out)) {  SNK_KEEP(out);
             state = 2;
             return true;
-        } else {  SNK_KEEP(out);
         }
-                SNK_GC();
+                SNK_KEEP(out); SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 38);  SNK_GC();
             state = -1;
@@ -308,9 +307,8 @@ bool mixed::snk_h_step(std::variant<Int, str>& out)
         if (py::delegate(inner_1, out)) {  SNK_KEEP(out);
             state = 1;
             return true;
-        } else {  SNK_KEEP(out);
         }
-                SNK_GC();
+                SNK_KEEP(out); SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 43);  SNK_GC();
             state = -1;
@@ -322,9 +320,8 @@ bool mixed::snk_h_step(std::variant<Int, str>& out)
         if (py::delegate(inner_2, out)) {  SNK_KEEP(out);
             state = 2;
             return true;
-        } else {  SNK_KEEP(out);
         }
-                SNK_GC();
+                SNK_KEEP(out); SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 44);  SNK_GC();
             state = -1;
@@ -398,9 +395,8 @@ bool maybe::snk_h_step(std::variant<Int, str, std::monostate>& out)
         if (py::delegate(inner_1, out)) {  SNK_KEEP(out);
             state = 2;
             return true;
-        } else {  SNK_KEEP(out);
         }
-                SNK_GC();
+                SNK_KEEP(out); SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 50);  SNK_GC();
             state = -1;
@@ -554,9 +550,8 @@ bool wrapper::snk_h_step(Animal*& out)
         if (py::delegate(inner_1, out)) {  SNK_KEEP(out);
             state = 1;
             return true;
-        } else {  SNK_KEEP(out);
         }
-                SNK_GC();
+                SNK_KEEP(out); SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 62);  SNK_GC();
             state = -1;
@@ -680,9 +675,8 @@ bool dog_greeter::snk_h_step(str& out)
         if (py::delegate(inner_1, out)) {  SNK_KEEP(out);
             state = 1;
             return true;
-        } else {  SNK_KEEP(out);
         }
-                SNK_GC();
+                SNK_KEEP(out); SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 73);  SNK_GC();
             state = -1;
@@ -731,14 +725,14 @@ void main()
                     (generator_kinds::maybe*) maybe_1, (Generator<str, Dog*, py::NoneType>*) dg,
                     (str) tmp_3, (str) tmp_4, (str) tmp_5,
                     (Generator<Animal*, py::NoneType, py::NoneType>*) wr, (Animal*) tmp_6);
-    Optional<Int> a = py::next_or(g, Optional<Int>{py::nothing});  SNK_KEEP(a, g); SNK_CHECK_GC(78);
-    Optional<Int> b = py::next_or(g, Optional<Int>{py::nothing});  SNK_KEEP(b, g); SNK_CHECK_GC(79);
+    Optional<Int> a = py::next_or(g, Optional<Int>{py::nothing});  SNK_KEEP(a); SNK_CHECK_GC(78);
+    Optional<Int> b = py::next_or(g, Optional<Int>{py::nothing});  SNK_KEEP(b); SNK_CHECK_GC(79);
     Optional<Int> c = py::next_or(g, Optional<Int>{py::nothing});
-            SNK_KEEP(c, g); SNK_DROP(g); SNK_CHECK_GC(80);
+            SNK_KEEP(c); SNK_DROP(g); SNK_CHECK_GC(80);
     py::print(generator_kinds::union_text_(a), generator_kinds::union_text_(b),
             generator_kinds::union_text_(c));  SNK_DROP(b); SNK_CHECK_GC(81);
     if (a != none) {
-        py::print("first", *a + 1);  SNK_KEEP(a); SNK_CHECK_GC(83);
+        py::print("first", *a + 1);  SNK_CHECK_GC(83);
     }
             SNK_DROP(a);
     if (c == none) {
@@ -748,11 +742,10 @@ void main()
     Iterator<str>* w = py::make<generator_kinds::words>();  SNK_KEEP(w);
     // L87: print(next(w, 0), next(w, 0))
     std::variant<Int, str> tmp_1 = py::next_or(w,
-            std::variant<Int, str>{std::in_place_index<0>, 0});
-            SNK_KEEP(tmp_1, w); SNK_CHECK_GC(87);
+            std::variant<Int, str>{std::in_place_index<0>, 0});  SNK_KEEP(tmp_1); SNK_CHECK_GC(87);
     std::variant<Int, str> tmp_2 = py::next_or(w,
             std::variant<Int, str>{std::in_place_index<0>, 0});
-            SNK_KEEP(tmp_2, w); SNK_DROP(w); SNK_CHECK_GC(87);
+            SNK_KEEP(tmp_2); SNK_DROP(w); SNK_CHECK_GC(87);
     py::print(generator_kinds::union_text_(tmp_1), generator_kinds::union_text_(tmp_2));
             SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(87);
     Animal* an = nullptr;
@@ -764,38 +757,37 @@ void main()
         str sound_1 = an->sound();
         py::print(snk_u, sound_1);  SNK_CHECK(89);
     }
-            SNK_KEEP(an); SNK_DROP(an, animals_1); SNK_CHECK(88);
+            SNK_DROP(an, animals_1); SNK_CHECK(88);
     std::variant<Int, str> m;  SNK_KEEP(m);
     generator_kinds::mixed* mixed_1 = py::make<generator_kinds::mixed>();  SNK_KEEP(mixed_1);
     while (mixed_1->snk_h_next(m)) {  SNK_KEEP(m); SNK_GC_POLL(90);
         py::print("mixed", generator_kinds::union_text_(m));  SNK_CHECK(91);
     }
-            SNK_KEEP(m); SNK_DROP(m, mixed_1); SNK_CHECK(90);
+            SNK_DROP(m, mixed_1); SNK_CHECK(90);
     std::variant<Int, str, std::monostate> v;  SNK_KEEP(v);
     generator_kinds::maybe* maybe_1 = py::make<generator_kinds::maybe>();  SNK_KEEP(maybe_1);
     while (maybe_1->snk_h_next(v)) {  SNK_KEEP(v); SNK_GC_POLL(92);
         py::print("maybe", generator_kinds::union_text_(v));  SNK_CHECK(93);
     }
-            SNK_KEEP(v); SNK_DROP(maybe_1, v); SNK_CHECK(92);
+            SNK_DROP(maybe_1, v); SNK_CHECK(92);
     Generator<str, Dog*, py::NoneType>* dg = py::make<generator_kinds::dog_greeter>();
             SNK_KEEP(dg);
     // L95: print(next(dg))
-    str tmp_3 = py::next_or_stop(dg);  SNK_KEEP(tmp_3, dg); SNK_CHECK_GC(95);
-    py::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(95);
+    str tmp_3 = py::next_or_stop(dg);  SNK_KEEP(tmp_3); SNK_CHECK_GC(95);
+    py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(95);
     // L96: print(dg.send(Dog("rex")))
-    str tmp_4 = py::send(dg, py::init(py::make<Dog>(), "rex"));
-            SNK_KEEP(tmp_4, dg); SNK_CHECK_GC(96);
-    py::print(tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(96);
+    str tmp_4 = py::send(dg, py::init(py::make<Dog>(), "rex"));  SNK_KEEP(tmp_4); SNK_CHECK_GC(96);
+    py::print(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(96);
     // L97: print(dg.send(Dog("max")))
     str tmp_5 = py::send(dg, py::init(py::make<Dog>(), "max"));
-            SNK_KEEP(tmp_5, dg); SNK_DROP(dg); SNK_CHECK_GC(97);
-    py::print(tmp_5);  SNK_KEEP(tmp_5); SNK_DROP(tmp_5); SNK_CHECK_GC(97);
+            SNK_KEEP(tmp_5); SNK_DROP(dg); SNK_CHECK_GC(97);
+    py::print(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(97);
     Generator<Animal*, py::NoneType, py::NoneType>* wr = py::make<generator_kinds::wrapper>();
             SNK_KEEP(wr);
     // L99: print(next(wr).name)
-    Animal* tmp_6 = py::next_or_stop(wr);  SNK_KEEP(tmp_6, wr); SNK_CHECK_GC(99);
+    Animal* tmp_6 = py::next_or_stop(wr);  SNK_KEEP(tmp_6); SNK_CHECK_GC(99);
     py::print(tmp_6->name);  SNK_DROP(tmp_6); SNK_CHECK_GC(99);
-    py::close_by_hand(wr);  SNK_KEEP(wr); SNK_DROP(wr); SNK_CHECK_GC(100);
+    py::close_by_hand(wr);  SNK_DROP(wr); SNK_CHECK_GC(100);
     py::print("closed");  SNK_GC();
 }
 

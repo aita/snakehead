@@ -363,7 +363,7 @@ template <class T,
 {
     SNK_LIB_DEF_RECURSIVE(Any);  SNK_ROOTS(ended);
 
-    fn(ended);  SNK_KEEP(ended); SNK_CHECK_GC(310);
+    fn(ended);  SNK_CHECK_GC(310);
     return Any();
 }
 

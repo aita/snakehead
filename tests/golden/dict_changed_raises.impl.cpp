@@ -96,6 +96,7 @@ void pairs(dict<Int, str> d)
 {
     SNK_DEF("pairs", 15, void);
 
+    // L16: for k, v in d.items():
     for (auto [k, v] : d.items()) {  SNK_POLL(16);
         py::print(k, v);  SNK_CHECK(17);
         d.erase(k);  SNK_CHECK(18);
@@ -109,7 +110,7 @@ void swap(dict<Int, Int> d)
     SNK_DEF("swap", 26, void);  SNK_ROOTS(d, (Int) k);
 
     for (Int k : d) {  SNK_KEEP(k); SNK_GC_POLL(27);
-        d.erase(k);  SNK_KEEP(k); SNK_CHECK(28);
+        d.erase(k);  SNK_CHECK(28);
         d.set(k + 100, 1);
     }
             SNK_CHECK(27);
@@ -123,7 +124,7 @@ list<Int> comp(dict<Int, Int> d)
     list<Int> comp_2;  SNK_ROOTS(d, comp_2, (Int) k);
     for (Int k : d) {  SNK_KEEP(k); SNK_GC_POLL(33);
         // L33: [d.pop(k) for k in d]
-        Int tmp_1 = d.pop(k);  SNK_KEEP(k); SNK_CHECK(33);
+        Int tmp_1 = d.pop(k);  SNK_CHECK(33);
         comp_2.append(tmp_1);
     }
             SNK_CHECK(33);
@@ -153,7 +154,7 @@ void main()
                     while (gen_1->snk_h_next(v)) {  SNK_KEEP(v); SNK_GC_POLL(45);
                         e.set(5, v);
                     }
-                            SNK_KEEP(v); SNK_DROP(e, gen_1, v); SNK_CHECK(45);
+                            SNK_DROP(e, gen_1, v); SNK_CHECK(45);
                 } else if (i == 3) {
                     dict_changed_raises::swap(dict<Int, Int>{{1, 1}, {2, 2}});  SNK_CHECK(48);
                 } else {
@@ -172,7 +173,7 @@ void main()
         auto&& held = d.keys();  SNK_KEEP(held); SNK_GC();
         for (Int k_item_1 : held) {  SNK_KEEP(k_item_1); SNK_GC();
             k = k_item_1;  SNK_KEEP(k); SNK_POLL(54);
-            SNK_REQUIRE(d.update(k, py::aug_add{}, 1), 55);  SNK_KEEP(k);
+            SNK_REQUIRE(d.update(k, py::aug_add{}, 1), 55);
             if (k == 1) {
                 break;
             }
@@ -183,7 +184,7 @@ void main()
         d.set(k, 7);
     }
             SNK_CHECK(58);
-    py::print(d);  SNK_KEEP(d); SNK_CHECK_GC(60);
+    py::print(d);  SNK_CHECK_GC(60);
 }
 
 // dict_changed_raises.py's top, which the initialisation runs.

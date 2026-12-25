@@ -28,30 +28,30 @@ file std_http.impl.cpp std_http.py
 26 6 def show() -> None:
 37 8 for code in [100, 101, 102, 103, 200, 201, 202, 203, 204, 205, 206, 207, 208, 226, 300, 301, 302, 303, 304,
 107 12 s = HTTPStatus(code)
-116 13 print(int(s), s, s.name, s.phrase, s.description, repr(s))
-126 14 print(s.is_informational, s.is_success, s.is_redirection, s.is_client_error, s.is_server_error)
-133 15 for m in HTTPMethod:
-137 16 print(m, m.name, m.value, m.description, repr(m), f"{m}")
-148 17 ok = HTTPStatus(200)
-157 18 print(ok == 200, ok == HTTPStatus.OK, ok is HTTPStatus.OK, ok < 300, ok + 1, f"{ok}", f"{ok:5d}|")
-168 19 print(HTTPStatus["NOT_FOUND"].phrase, http.HTTPStatus.IM_A_TEAPOT.value)
-174 20 print(HTTPStatus.CONTENT_TOO_LARGE, HTTPStatus(422).name, HTTPStatus(416).name, HTTPStatus(413).name)
-201 21 print(HTTPMethod("GET") == "GET", HTTPMethod["POST"] is HTTPMethod.POST, HTTPMethod.PUT.lower())
-208 22 codes: dict[int, str] = {200: "fine"}
-209 23 print(codes.get(HTTPStatus.OK), codes.get(HTTPStatus.NOT_FOUND, "none"))
-212 24 for bad in [999, 0]:
-215 25 try:
-217 26 HTTPStatus(bad)
-l 216 224
-226 28 print(e)
-l 225 228
-231 29 try:
-233 30 HTTPMethod("get")
-l 232 239
-241 32 print(e)
-l 240 243
-f 27 244 6 show
-247 2 import http
-253 35 show()
-f 248 254 1 <module>
-258 2 import http
+115 13 print(int(s), s, s.name, s.phrase, s.description, repr(s))
+124 14 print(s.is_informational, s.is_success, s.is_redirection, s.is_client_error, s.is_server_error)
+131 15 for m in HTTPMethod:
+135 16 print(m, m.name, m.value, m.description, repr(m), f"{m}")
+145 17 ok = HTTPStatus(200)
+154 18 print(ok == 200, ok == HTTPStatus.OK, ok is HTTPStatus.OK, ok < 300, ok + 1, f"{ok}", f"{ok:5d}|")
+165 19 print(HTTPStatus["NOT_FOUND"].phrase, http.HTTPStatus.IM_A_TEAPOT.value)
+171 20 print(HTTPStatus.CONTENT_TOO_LARGE, HTTPStatus(422).name, HTTPStatus(416).name, HTTPStatus(413).name)
+197 21 print(HTTPMethod("GET") == "GET", HTTPMethod["POST"] is HTTPMethod.POST, HTTPMethod.PUT.lower())
+204 22 codes: dict[int, str] = {200: "fine"}
+205 23 print(codes.get(HTTPStatus.OK), codes.get(HTTPStatus.NOT_FOUND, "none"))
+208 24 for bad in [999, 0]:
+211 25 try:
+213 26 HTTPStatus(bad)
+l 212 219
+221 28 print(e)
+l 220 223
+226 29 try:
+228 30 HTTPMethod("get")
+l 227 234
+236 32 print(e)
+l 235 238
+f 27 239 6 show
+242 2 import http
+248 35 show()
+f 243 249 1 <module>
+253 2 import http

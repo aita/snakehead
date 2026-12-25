@@ -1677,13 +1677,11 @@ void show(BaseException* e)
     // L162: print(type(e).__name__, e, repr(e.__context__), repr(e.__cause__))
     str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
     str print_arg2 = py::exception_repr_or_none(py::exception_context(e));
-            SNK_KEEP(print_arg2, e); SNK_CHECK_GC(162);
+            SNK_KEEP(print_arg2); SNK_CHECK_GC(162);
     str print_arg3 = py::exception_repr_or_none(py::exception_cause(e));
-            SNK_KEEP(print_arg3, e); SNK_CHECK_GC(162);
-    str print_text1 = py::exception_str(e);
-            SNK_KEEP(print_text1, e); SNK_DROP(e); SNK_CHECK_GC(162);
+            SNK_KEEP(print_arg3); SNK_CHECK_GC(162);
+    str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_DROP(e); SNK_CHECK_GC(162);
     py::print(print_arg0, print_text1, print_arg2, print_arg3);
-            SNK_KEEP(print_arg0, print_arg2, print_arg3, print_text1);
             SNK_DROP(print_arg0, print_arg2, print_arg3, print_text1); SNK_CHECK_GC(162);
 }
 
@@ -1841,7 +1839,7 @@ void main()
     } SNK_EXCEPT(StopIteration, e) {
         // L213: print("StopIteration", repr(e))
         str tmp_1 = py::exception_repr(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(213);
-        py::print("StopIteration", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(213);
+        py::print("StopIteration", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(213);
     } SNK_END_TRY
     SNK_TRY {
         // L215: with late_error():
@@ -1941,11 +1939,11 @@ void main()
             SNK_KEEP(inside_1);
     SNK_TRY {
         while (inside_1->snk_h_next(s)) {  SNK_KEEP(s); SNK_GC_POLL(239);
-            py::print(s);  SNK_KEEP(s); SNK_CHECK(240);
+            py::print(s);  SNK_CHECK(240);
         }
                 SNK_KEEP(s); SNK_CHECK(239);
     } SNK_FINALLY {
-        py::close_generator(inside_1);  SNK_KEEP(inside_1); SNK_GC();
+        py::close_generator(inside_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(inside_1, s); SNK_PASS();
     // L241: print(returns())
     Int returns_1 = contextlib_contextmanager::returns();  SNK_CHECK(241);

@@ -30,7 +30,7 @@ Int wrapper_closure_0::operator()(Int x)
 
     // L15: return f(f(x))
     Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(15);
-    Int result_2 = f(result_1);  SNK_KEEP(result_2, result_1); SNK_CHECK_GC(15);
+    Int result_2 = f(result_1);  SNK_KEEP(result_2); SNK_CHECK_GC(15);
     return result_2;
 }
 
@@ -64,7 +64,7 @@ Int inner_closure_1::operator()(Int x)
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);  SNK_KEEP(_from_1, _to_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_KEEP(_range_1, _from_1, _to_1); SNK_GC();
+                SNK_KEEP(_range_1); SNK_GC();
         Int _big_1;  SNK_KEEP(_big_1);
         for (; _range_1.next(_big_1); ) {
                     SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(24);
@@ -75,7 +75,7 @@ Int inner_closure_1::operator()(Int x)
         for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_POLL(24);
             const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {
-                total += n;  SNK_KEEP(total); SNK_GC_BIG(total); SNK_KEEP(total);
+                total += n;  SNK_KEEP(total); SNK_GC_BIG(total);
             }
         }
     }
@@ -195,7 +195,7 @@ SNK_SMALL str _decorated_area(Int w, Int h, tuple_of<Int> more, str unit)
 
     // L67: return f"{w * h + sum(more)}{unit}"
     str value_1 = py::format(py::own::add<1>(w * h, py::list_sum(more)), unit);
-            SNK_KEEP(value_1, more, unit); SNK_DROP(h, more, unit, w); SNK_CHECK_GC(67);
+            SNK_KEEP(value_1); SNK_DROP(h, more, unit, w); SNK_CHECK_GC(67);
     return value_1;
 }
 
@@ -326,7 +326,7 @@ void main()
                     (Iterator<Int>*) tmp_1, (Iterator<Int>*) generator_1);
     Int dec_1 = decorators_expanded::dec(5);  SNK_KEEP(dec_1); SNK_CHECK_GC(87);
     Int down_1 = decorators_expanded::down(3);  SNK_CHECK(87);
-    py::print(inc_1, dec_1, down_1);  SNK_KEEP(dec_1, inc_1); SNK_CHECK_GC(87);
+    py::print(inc_1, dec_1, down_1);  SNK_CHECK_GC(87);
     // L88: print(area(3), area(3, 4, 5, 6, unit="m"), area(w=2, h=3))
     str area_1 = decorators_expanded::area(3, 2, tuple_of<Int>(), "cm");
             SNK_KEEP(area_1); SNK_CHECK_GC(88);
@@ -334,12 +334,11 @@ void main()
             SNK_KEEP(area_2); SNK_CHECK(88);
     str area_3 = decorators_expanded::area(2, 3, tuple_of<Int>(), "cm");
             SNK_KEEP(area_3); SNK_CHECK_GC(88);
-    py::print(area_1, area_2, area_3);
-            SNK_KEEP(area_1, area_2, area_3); SNK_DROP(area_1, area_2, area_3); SNK_CHECK_GC(88);
+    py::print(area_1, area_2, area_3);  SNK_DROP(area_1, area_2, area_3); SNK_CHECK_GC(88);
     // L89: print(greet("bob"), greet(name="al"))
     str greet_1 = decorators_expanded::greet("bob");  SNK_KEEP(greet_1); SNK_CHECK(89);
     str greet_2 = decorators_expanded::greet("al");  SNK_CHECK(89);
-    py::print(greet_1, greet_2);  SNK_KEEP(greet_1); SNK_DROP(greet_1); SNK_CHECK_GC(89);
+    py::print(greet_1, greet_2);  SNK_DROP(greet_1); SNK_CHECK_GC(89);
     decorators_expanded::nothing();  SNK_CHECK(90);
     fn<Int(Int)> g = decorators_expanded::inc;  SNK_KEEP(g);
     // L92: print([g(i) for i in range(3)], list(map(inc, [5, 6])))
@@ -347,7 +346,6 @@ void main()
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(92);
         const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            // L92: [g(i) for i in range(3)], list(map(inc, [5, 6])))
             Int result_1 = g(Int(i));  SNK_CHECK(92);
             comp.append(result_1);
         }
@@ -355,7 +353,6 @@ void main()
             SNK_DROP(g);
     list<Int> comp_2;  SNK_KEEP(comp_2);
     Int elt;  SNK_KEEP(elt);
-    // L92: map(inc, [5, 6])))
     Iterator<Int>* tmp_1 = py::map_iter(decorators_expanded::inc, py::iter_list(list<Int>{5, 6}));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(92);
     Iterator<Int>* generator_1 = tmp_1;  SNK_KEEP(generator_1); SNK_DROP(tmp_1);
@@ -363,7 +360,7 @@ void main()
         comp_2.append(elt);
     }
             SNK_KEEP(elt); SNK_DROP(generator_1); SNK_CHECK(92);
-    py::print(comp, comp_2);  SNK_KEEP(comp, comp_2); SNK_DROP(comp, comp_2); SNK_CHECK_GC(92);
+    py::print(comp, comp_2);  SNK_DROP(comp, comp_2); SNK_CHECK_GC(92);
 }
 
 // decorators_expanded.py's top, which the initialisation runs.

@@ -599,7 +599,7 @@ std::tuple<Int, str, str> count(std::variant<Base*, W128*, W129*, W64*, W65*> o)
         // L523: for k, v in vars(o).items():
         //           names.append(k)
         dict<str, Any> tmp_1 = py::reflect::vars(*std::get_if<3>(&o));
-                SNK_KEEP(tmp_1, o); SNK_CHECK_GC(523);
+                SNK_KEEP(tmp_1); SNK_CHECK_GC(523);
         {
             auto&& held = tmp_1.items();  SNK_KEEP(held); SNK_GC();
             for (std::pair<str, Any> item523_12 : held) {  SNK_KEEP(item523_12); SNK_GC_POLL(523);
@@ -614,7 +614,7 @@ std::tuple<Int, str, str> count(std::variant<Base*, W128*, W129*, W64*, W65*> o)
         // L526: for k, v in vars(o).items():
         //           names.append(k)
         dict<str, Any> tmp_2 = py::reflect::vars(*std::get_if<4>(&o));
-                SNK_KEEP(tmp_2, o); SNK_CHECK_GC(526);
+                SNK_KEEP(tmp_2); SNK_CHECK_GC(526);
         {
             auto&& held_2 = tmp_2.items();  SNK_KEEP(held_2); SNK_GC();
             for (std::pair<str, Any> item526_12 : held_2) {  SNK_KEEP(item526_12); SNK_GC_POLL(526);
@@ -629,7 +629,7 @@ std::tuple<Int, str, str> count(std::variant<Base*, W128*, W129*, W64*, W65*> o)
         // L529: for k, v in vars(o).items():
         //           names.append(k)
         dict<str, Any> tmp_3 = py::reflect::vars(*std::get_if<1>(&o));
-                SNK_KEEP(tmp_3, o); SNK_CHECK_GC(529);
+                SNK_KEEP(tmp_3); SNK_CHECK_GC(529);
         {
             auto&& held_3 = tmp_3.items();  SNK_KEEP(held_3); SNK_GC();
             for (std::pair<str, Any> item529_12 : held_3) {  SNK_KEEP(item529_12); SNK_GC_POLL(529);
@@ -644,7 +644,7 @@ std::tuple<Int, str, str> count(std::variant<Base*, W128*, W129*, W64*, W65*> o)
         // L532: for k, v in vars(o).items():
         //           names.append(k)
         dict<str, Any> tmp_4 = py::reflect::vars(*std::get_if<2>(&o));
-                SNK_KEEP(tmp_4, o); SNK_CHECK_GC(532);
+                SNK_KEEP(tmp_4); SNK_CHECK_GC(532);
         {
             auto&& held_4 = tmp_4.items();  SNK_KEEP(held_4); SNK_GC();
             for (std::pair<str, Any> item532_12 : held_4) {  SNK_KEEP(item532_12); SNK_GC_POLL(532);
@@ -659,7 +659,7 @@ std::tuple<Int, str, str> count(std::variant<Base*, W128*, W129*, W64*, W65*> o)
         // L535: for k, v in vars(o).items():
         //           names.append(k)
         dict<str, Any> tmp_5 = py::reflect::vars(*std::get_if<0>(&o));
-                SNK_KEEP(tmp_5, o); SNK_CHECK_GC(535);
+                SNK_KEEP(tmp_5); SNK_CHECK_GC(535);
         {
             auto&& held_5 = tmp_5.items();  SNK_KEEP(held_5); SNK_GC();
             for (std::pair<str, Any> item535_12 : held_5) {  SNK_KEEP(item535_12); SNK_GC_POLL(535);
@@ -699,11 +699,9 @@ void main()
             py::field_is_set(d, &W129::fields_set_, 128));  SNK_GC();
     py::set_field(a, &W64::a063, &W64::fields_set_, 63, &W64::fields_order_, 63) = 1;
     py::set_field(b, &W65::a064, &W65::fields_set_, 64, &W65::fields_order_, 64) = 2;
-    py::reflect::setattr(c, list<str>{"a127"}.unchecked(0), py::box(Int(3)));
-            SNK_KEEP(c); SNK_CHECK_GC(548);
+    py::reflect::setattr(c, list<str>{"a127"}.unchecked(0), py::box(Int(3)));  SNK_CHECK_GC(548);
     py::set_field(d, &W129::a128, &W129::fields_set_, 128, &W129::fields_order_, 128) = 4;
-    py::reflect::setattr(d, list<str>{"a064"}.unchecked(0), py::box(Int(5)));
-            SNK_KEEP(d); SNK_CHECK_GC(550);
+    py::reflect::setattr(d, list<str>{"a064"}.unchecked(0), py::box(Int(5)));  SNK_CHECK_GC(550);
     py::print(py::field_is_set(a, &W64::fields_set_, 63),
             py::field_is_set(b, &W65::fields_set_, 64),
             py::field_is_set(c, &W128::fields_set_, 127),
@@ -727,8 +725,7 @@ void main()
             std::variant<Base*, W128*, W129*, W64*, W65*>{std::in_place_index<2>, d});
             SNK_DROP(d); SNK_CHECK(552);
     py::print(count_1, count_2, count_3, count_4);
-            SNK_KEEP(count_1, count_2, count_3); SNK_DROP(count_1, count_2, count_3);
-            SNK_CHECK_GC(552);
+            SNK_DROP(count_1, count_2, count_3); SNK_CHECK_GC(552);
     // L553: print(count(LazyW64(True)), count(LazyW65(True)), count(LazyW128(True)),
     //         count(LazyW129(True)))
     LazyW64* lazyw64_1 = py::init(py::make<LazyW64>(), true);  SNK_KEEP(lazyw64_1); SNK_CHECK(553);
@@ -754,8 +751,7 @@ void main()
             std::variant<Base*, W128*, W129*, W64*, W65*>{std::in_place_index<2>, lazyw129_1});
             SNK_DROP(lazyw129_1); SNK_CHECK(553);
     py::print(count_5, count_6, count_7, count_8);
-            SNK_KEEP(count_5, count_6, count_7); SNK_DROP(count_5, count_6, count_7);
-            SNK_CHECK_GC(553);
+            SNK_DROP(count_5, count_6, count_7); SNK_CHECK_GC(553);
     Late65* e = py::init(py::make<Late65>());  SNK_KEEP(e); SNK_CHECK(554);
     // L555: print(count(e), e.b64)
     std::tuple<Int, str, str> count_9 =
@@ -764,7 +760,7 @@ void main()
             SNK_KEEP(count_9); SNK_CHECK(555);
     SNK_REQUIRE(py::field_set_ok(e, &Late65::fields_set_, 64, "b64"), 555);
     py::print(count_9, py::get_field(e, &Late65::b64, &Late65::fields_set_, 64, "b64"));
-            SNK_KEEP(count_9); SNK_DROP(count_9, e); SNK_CHECK_GC(555);
+            SNK_DROP(count_9, e); SNK_CHECK_GC(555);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

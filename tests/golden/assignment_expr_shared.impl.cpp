@@ -81,7 +81,6 @@ bool chain::snk_h_step(Int& out)
         while (snk_h_v_it_58_13_it_1 != snk_h_v_it_58_13_seq_1.end()) {  SNK_GC();
             snk_h_v_it_58_13 = *snk_h_v_it_58_13_it_1;
             ++snk_h_v_it_58_13_it_1;  SNK_LEAVE_POLL();
-            // L58: (last := it).v for it in items)
             last = snk_h_v_it_58_13;
             snk_h_sum_of_comp_58_13 += last->v;
         }
@@ -96,7 +95,6 @@ bool chain::snk_h_step(Int& out)
             return py::raised_out(this);
         }
         // L59: yield last.v if (last := items[0]).v == 0 else 9
-        // L59: last := items[0]).v == 0 else 9
         item_1 = nullptr;
         if (!items.item(0, item_1)) {
             py::tb_here(&fn_, 59);  SNK_GC();
@@ -161,13 +159,11 @@ Int use_global(Int k)
     Node* n;
     // L31: if (cur := make(k)) is not None and (n := cur.next) is not None:
     //          return cur.v + n.v + cur.twice
-    // L31: cur := make(k)) is not None and (n := cur.next) is not None:
     Node* make_1 = assignment_expr_shared::make(k);  SNK_KEEP(make_1); SNK_CHECK_GC(31);
     assignment_expr_shared::cur = py::stored_global<Node*>(make_1);
             SNK_DROP(make_1); SNK_CHECK(31);
     Node* bound_value31 = assignment_expr_shared::cur;
     if (bound_value31 != none) {
-        // L31: n := cur.next) is not None:
         SNK_REQUIRE(py::not_none_attr_ok(assignment_expr_shared::cur, "next"), 31);
         n = py::not_none(assignment_expr_shared::cur)->next;  SNK_KEEP(n);
         if (n != none) {
@@ -181,7 +177,6 @@ Int use_global(Int k)
             SNK_DROP(n);
     // L33: if (cur := make(k + 1)) is None:
     //          return -1
-    // L33: cur := make(k + 1)) is None:
     Node* make_2 = assignment_expr_shared::make(k + 1);  SNK_CHECK(33);
     assignment_expr_shared::cur = py::stored_global<Node*>(make_2);  SNK_CHECK(33);
     Node* bound_value33 = assignment_expr_shared::cur;
@@ -199,7 +194,6 @@ Int step_closure_0::operator()()
 
     // L43: if (seen := make(k)) is None:
     //          return 0
-    // L43: seen := make(k)) is None:
     Node* make_1 = assignment_expr_shared::make(k->value);  SNK_KEEP(make_1); SNK_CHECK_GC(43);
     seen->value = py::stored<Node*>(seen, make_1);  SNK_CHECK(43);
     Node* bound_value43 = seen->value;
@@ -237,8 +231,7 @@ fn<Int()> cells(Int k_arg)
     // L48: print(step(), seen is None, k)
 
     Int result_1 = step();  SNK_KEEP(result_1); SNK_CHECK_GC(48);
-    py::print(result_1, seen->value == none, k->value);
-            SNK_KEEP(result_1); SNK_DROP(k, seen); SNK_CHECK_GC(48);
+    py::print(result_1, seen->value == none, k->value);  SNK_DROP(k, seen); SNK_CHECK_GC(48);
     return step;
 }
 
@@ -365,7 +358,7 @@ Int bounds(list<Int> xs)
             } SNK_EXCEPT(IndexError, e) {
                 // L105: print(e, j)
                 str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(105);
-                py::print(tmp_1, j);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(105);
+                py::print(tmp_1, j);  SNK_DROP(tmp_1); SNK_CHECK_GC(105);
             } SNK_END_TRY
         }
     }
@@ -404,7 +397,7 @@ void held()
         comp_2.append(n_2->next == none);
     }
             SNK_DROP(nodes);
-    py::print(comp, comp_2);  SNK_KEEP(comp, comp_2); SNK_DROP(comp, comp_2); SNK_CHECK_GC(113);
+    py::print(comp, comp_2);  SNK_DROP(comp, comp_2); SNK_CHECK_GC(113);
     list<Node*> xs{py::init(py::make<Node>(), 5, nullptr)};  SNK_KEEP(xs);
     // L115: ys = xs + (xs := [Node(6), Node(7)]) + xs
     list<Node*> held_read115_9 = xs;  SNK_KEEP(held_read115_9);
@@ -418,7 +411,7 @@ void held()
         comp_3.append(n_3->v);
     }
             SNK_DROP(ys);
-    py::print(comp_3);  SNK_KEEP(comp_3); SNK_DROP(comp_3); SNK_CHECK_GC(116);
+    py::print(comp_3);  SNK_DROP(comp_3); SNK_CHECK_GC(116);
     dict<str, Node*> names = dict<str, Node*>{{"a", a}};  SNK_KEEP(names);
     // L118: names[str(a.v)] = (a := Node(8))
     a = py::init(py::make<Node>(), 8, nullptr);  SNK_KEEP(a);
@@ -435,7 +428,7 @@ void held()
             comp_4.append(std::pair<str, Int>{k, n_4->v});
         }
     }
-    py::print(comp_4, a->v);  SNK_KEEP(comp_4); SNK_DROP(a, comp_4); SNK_CHECK_GC(119);
+    py::print(comp_4, a->v);  SNK_DROP(a, comp_4); SNK_CHECK_GC(119);
 }
 
 // L122: def main() -> None:
@@ -452,13 +445,12 @@ void main()
     Int use_global_1 = assignment_expr_shared::use_global(3);
             SNK_KEEP(use_global_1); SNK_CHECK(124);
     Int use_global_2 = assignment_expr_shared::use_global(0);  SNK_CHECK(124);
-    py::print(use_global_1, use_global_2, assignment_expr_shared::count);
-            SNK_KEEP(use_global_1); SNK_CHECK_GC(124);
+    py::print(use_global_1, use_global_2, assignment_expr_shared::count);  SNK_CHECK_GC(124);
     fn<Int()> s = assignment_expr_shared::cells(2);  SNK_KEEP(s); SNK_CHECK(125);
     // L126: print(s(), s())
     Int result_1 = s();  SNK_KEEP(result_1); SNK_CHECK_GC(126);
     Int result_2 = s();  SNK_KEEP(result_2); SNK_DROP(s); SNK_CHECK_GC(126);
-    py::print(result_1, result_2);  SNK_KEEP(result_1, result_2); SNK_CHECK_GC(126);
+    py::print(result_1, result_2);  SNK_CHECK_GC(126);
     // L127: print(list(chain(Node(1, Node(2, Node(100))))))
     list<Int> comp;  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
@@ -470,13 +462,13 @@ void main()
         comp.append(elt);
     }
             SNK_KEEP(elt); SNK_DROP(chain_1); SNK_CHECK(127);
-    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(127);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(127);
     // L128: print(deep(Node(1, Node(2, Node(3, Node(4))))))
     Int deep_1 = assignment_expr_shared::deep(
             py::init(node_obj.make(), 1, py::init(py::make<Node>(), 2,
             py::init(py::make<Node>(), 3, py::init(py::make<Node>(), 4, nullptr)))));
             SNK_KEEP(deep_1); SNK_CHECK_GC(128);
-    py::print(deep_1);  SNK_KEEP(deep_1); SNK_CHECK_GC(128);
+    py::print(deep_1);  SNK_CHECK_GC(128);
     // L129: print(strings(["ab", "cd", "ef"]))
     str strings_1 = assignment_expr_shared::strings(list<str>{"ab", "cd", "ef"});  SNK_CHECK(129);
     py::print(strings_1);  SNK_CHECK_GC(129);
@@ -487,7 +479,7 @@ void main()
     Int bounds_1 = assignment_expr_shared::bounds(list<Int>{1, 2, 3, 4});
             SNK_KEEP(bounds_1); SNK_CHECK(131);
     Int bounds_2 = assignment_expr_shared::bounds(list<Int>{5});  SNK_CHECK(131);
-    py::print(bounds_1, bounds_2);  SNK_KEEP(bounds_1); SNK_CHECK_GC(131);
+    py::print(bounds_1, bounds_2);  SNK_CHECK_GC(131);
 }
 
 // assignment_expr_shared.py's top, which the initialisation runs.

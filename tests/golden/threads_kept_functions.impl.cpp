@@ -177,8 +177,7 @@ void work(Work* w)
                 "threads_kept_functions.py", 92, "work");  SNK_KEEP(made_92_32_); SNK_GC();
         if (made_92_32_ != none) {
             ::snk::_snakehead_log::_deliver(*made_92_32_, "threads_kept_functions", 30,
-                    "from a thread", "threads_kept_functions.py", 92, "work");
-                    SNK_KEEP(made_92_32_); SNK_GC();
+                    "from a thread", "threads_kept_functions.py", 92, "work");  SNK_GC();
         }
                 SNK_DROP(made_92_32_);
     }

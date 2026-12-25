@@ -140,9 +140,6 @@ void snk_h_top()
 
             Base* tcall_value;
 
-
-            // L66: [registry[k]().hi() for k in sorted(registry)], order)
-            // L66: registry[k]().hi() for k in sorted(registry)], order)
             const py::Descriptor* item_1 = nullptr;
             SNK_REQUIRE(decorators_classes::registry.item(k, item_1), 66);  SNK_KEEP(item_1);
             const py::Descriptor* tcall_type = item_1;  SNK_KEEP(tcall_type);
@@ -156,7 +153,6 @@ void snk_h_top()
             } else if (tcall_type == &Base::descriptor) {
                 tcall_value = base_obj.make();  SNK_KEEP(tcall_value);
             } else {
-                // L66: registry[k]().hi() for k in sorted(registry)], order)
                 SNK_RAISE(py::exception_with<TypeError>(
                         py::box(
                         str(
@@ -164,20 +160,19 @@ void snk_h_top()
                         66);
             }
                     SNK_DROP(item_1, tcall_type);
+
             str hi_1 = tcall_value->hi();  SNK_DROP(tcall_value);
             comp.append(hi_1);
         }
     }
             SNK_DROP(tagged_1, tagged_2);
-    py::print(snk_u, comp, decorators_classes::order);
-            SNK_KEEP(comp, snk_u); SNK_DROP(comp, snk_u); SNK_CHECK_GC(66);
+    py::print(snk_u, comp, decorators_classes::order);  SNK_DROP(comp, snk_u); SNK_CHECK_GC(66);
     // L67: print(A().hi(), P(2), P().x)
     str print_arg0 = a_obj_1.make()->hi();  SNK_KEEP(print_arg0); SNK_GC();
     P* print_arg1 = py::init_rooted(p_obj.make(), 2);  SNK_KEEP(print_arg1); SNK_GC();
     Int print_arg2 = py::init_rooted(p_obj_1.make(), 1)->x;  SNK_KEEP(print_arg2); SNK_GC();
     str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(67);
-    py::print(print_arg0, print_text1, print_arg2);
-            SNK_KEEP(print_arg0, print_arg2); SNK_DROP(print_arg0); SNK_CHECK_GC(67);
+    py::print(print_arg0, print_text1, print_arg2);  SNK_DROP(print_arg0); SNK_CHECK_GC(67);
 }
 
 // The module's initialisation (decorators_classes.py's top): it runs once, at the first import of

@@ -9,73 +9,73 @@ file functools_cache_calls.impl.cpp functools_cache_calls.py
 37 15 return 0 if n == 0 else 1 + deep(n - 1)
 f 33 46 13 deep
 53 13 @cache
-f 95 103 13 deep
-128 18 @lru_cache(None)
-132 20 print("pick", c.name, xs, flag)
-133 21 return [xs[0]]
-f 129 134 18 pick
-141 18 @lru_cache(None)
-f 186 194 18 pick
-219 24 @lru_cache(maxsize=1)
-223 26 print("again", n)
-225 27 return n if n == 0 else again(n - 1) + 1
-f 220 233 24 again
-240 24 @lru_cache(maxsize=1)
-f 294 302 24 again
-327 30 @cache
-331 32 print("maybe", s, k)
-333 33 return s
-f 328 334 30 maybe
-341 30 @cache
-f 386 394 30 maybe
-419 36 @cache
-423 38 print("now")
-424 39 return 7
-f 420 425 36 now
-432 36 @cache
-f 474 482 36 now
-503 42 def apply(f: Callable[[int], int], n: int) -> int:
-508 43 return f(n) + f(n)
-f 504 511 42 apply
-514 46 def main() -> None:
-524 47 print(deep(150))  # (a deep one: functools_cache_depth.py)
-527 48 a = pick(Color.RED, (1, "x"))
-529 49 a.append(5)
-535 51 pick(Color.RED, (1, "x")),
-537 52 pick(Color.BLUE, (1, "x"), flag=True),
-539 53 pick(Color.RED, (1, "x"), False),
-541 50 print(
-542 51 pick(Color.RED, (1, "x")),
-543 52 pick(Color.BLUE, (1, "x"), flag=True),
-544 53 pick(Color.RED, (1, "x"), False),
-547 55 print(again(3), again(3), again.cache_info())
-554 56 print(maybe(None), maybe(None), maybe("a", 1), maybe("a", k=1), maybe("a", 1))
-577 57 print(now(), now(), now.cache_info())
-584 58 print(apply(again, 2), again.cache_info())
-588 59 again.cache_clear()
-589 60 print(again.cache_info())
-f 515 590 46 main
-597 63 @cache
-601 65 if n == 0:
-603 66 raise KeyError("zero")
-606 67 return fail(n - 1)
-f 598 609 63 fail
-616 63 @cache
-f 658 666 63 fail
-687 1 """Recursion depth, tracebacks and exceptions of cached functions."""
-691 13 @cache
-699 18 @lru_cache(None)
-707 24 @lru_cache(maxsize=1)
-715 30 @cache
-723 36 @cache
-730 63 @cache
-738 70 main()
-739 71 try:
-740 72 deep.cache_clear()
-741 73 deep(5000)
-l 740 742
-744 75 print("RecursionError", e)
-l 743 746
-747 76 fail(2)
-f 688 748 1 <module>
-752 1 """Recursion depth, tracebacks and exceptions of cached functions."""
+f 93 101 13 deep
+126 18 @lru_cache(None)
+130 20 print("pick", c.name, xs, flag)
+131 21 return [xs[0]]
+f 127 132 18 pick
+139 18 @lru_cache(None)
+f 182 190 18 pick
+215 24 @lru_cache(maxsize=1)
+219 26 print("again", n)
+221 27 return n if n == 0 else again(n - 1) + 1
+f 216 229 24 again
+236 24 @lru_cache(maxsize=1)
+f 286 294 24 again
+319 30 @cache
+323 32 print("maybe", s, k)
+325 33 return s
+f 320 326 30 maybe
+333 30 @cache
+f 376 384 30 maybe
+409 36 @cache
+413 38 print("now")
+414 39 return 7
+f 410 415 36 now
+422 36 @cache
+f 462 470 36 now
+491 42 def apply(f: Callable[[int], int], n: int) -> int:
+496 43 return f(n) + f(n)
+f 492 499 42 apply
+502 46 def main() -> None:
+512 47 print(deep(150))  # (a deep one: functools_cache_depth.py)
+515 48 a = pick(Color.RED, (1, "x"))
+517 49 a.append(5)
+523 51 pick(Color.RED, (1, "x")),
+525 52 pick(Color.BLUE, (1, "x"), flag=True),
+527 53 pick(Color.RED, (1, "x"), False),
+529 50 print(
+530 51 pick(Color.RED, (1, "x")),
+531 52 pick(Color.BLUE, (1, "x"), flag=True),
+532 53 pick(Color.RED, (1, "x"), False),
+535 55 print(again(3), again(3), again.cache_info())
+542 56 print(maybe(None), maybe(None), maybe("a", 1), maybe("a", k=1), maybe("a", 1))
+565 57 print(now(), now(), now.cache_info())
+572 58 print(apply(again, 2), again.cache_info())
+575 59 again.cache_clear()
+576 60 print(again.cache_info())
+f 503 577 46 main
+584 63 @cache
+588 65 if n == 0:
+590 66 raise KeyError("zero")
+593 67 return fail(n - 1)
+f 585 596 63 fail
+603 63 @cache
+f 643 651 63 fail
+672 1 """Recursion depth, tracebacks and exceptions of cached functions."""
+676 13 @cache
+684 18 @lru_cache(None)
+692 24 @lru_cache(maxsize=1)
+700 30 @cache
+708 36 @cache
+715 63 @cache
+723 70 main()
+724 71 try:
+725 72 deep.cache_clear()
+726 73 deep(5000)
+l 725 727
+729 75 print("RecursionError", e)
+l 728 731
+732 76 fail(2)
+f 673 733 1 <module>
+737 1 """Recursion depth, tracebacks and exceptions of cached functions."""

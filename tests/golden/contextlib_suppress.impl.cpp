@@ -280,7 +280,7 @@ void main()
     } SNK_EXCEPT(AppError, e) {
         // L70: print("passed", repr(e))
         str tmp_1 = py::exception_repr(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(70);
-        py::print("passed", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(70);
+        py::print("passed", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(70);
     } SNK_END_TRY
     SNK_TRY {
         {
@@ -295,7 +295,7 @@ void main()
     } SNK_EXCEPT(ValueError, e) {
         // L75: print("passed", repr(e))
         str tmp_2 = py::exception_repr(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(75);
-        py::print("passed", tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(75);
+        py::print("passed", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(75);
     } SNK_END_TRY
     {
         auto&& held_6 = py::init(suppress_obj_5.make(),
@@ -359,9 +359,9 @@ void main()
         }
                 SNK_KEEP(elt); SNK_CHECK(87);
     } SNK_FINALLY {
-        py::close_generator(lookups_1);  SNK_KEEP(lookups_1); SNK_GC();
+        py::close_generator(lookups_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(lookups_1); SNK_PASS();
-    py::print(comp);  SNK_KEEP(comp); SNK_DROP(comp); SNK_CHECK_GC(87);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(87);
     Resource* r = py::init(py::make<Resource>(), "a");  SNK_KEEP(r);
     {
         auto&& held_11 = py::init(closing_obj.make(), r);  SNK_KEEP(held_11); SNK_GC();
@@ -385,7 +385,7 @@ void main()
     } SNK_EXCEPT(KeyError, e) {
         // L96: print("after", repr(e))
         str tmp_3 = py::exception_repr(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(96);
-        py::print("after", tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(96);
+        py::print("after", tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(96);
     } SNK_END_TRY
     {
         auto&& held_13 = _nullcontext_obj.make();  SNK_KEEP(held_13); SNK_GC();
@@ -451,7 +451,7 @@ void main()
     } SNK_EXCEPT(AppError, e) {
         // L112: print("passed", repr(e))
         str tmp_4 = py::exception_repr(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(112);
-        py::print("passed", tmp_4);  SNK_KEEP(tmp_4); SNK_DROP(tmp_4); SNK_CHECK_GC(112);
+        py::print("passed", tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(112);
     } SNK_END_TRY
     {
         auto&& held_20 = py::init(suppress_obj_11.make(),

@@ -52,7 +52,7 @@ f 312 328 35 halves
 l 343 347
 l 348 349
 352 42 print(b.total(), tens, b.names(), b.halves())
-357 43 d = {"x": 1}
+356 43 d = {"x": 1}
 358 44 for k, v in d.items():
 362 45 print(k, v)
 f 332 365 39 main

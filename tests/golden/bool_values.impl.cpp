@@ -67,7 +67,7 @@ SNK_SMALL str said(str s)
 {
     SNK_DEF("said", 14, str);  SNK_ROOTS(s);
 
-    py::print("said", py::repr(s));  SNK_KEEP(s); SNK_CHECK_GC(15);
+    py::print("said", py::repr(s));  SNK_CHECK_GC(15);
     return s;
 }
 
@@ -96,26 +96,24 @@ str found(Named* n, Optional<str> s, Optional<Int> k)
     }
             SNK_ROOTS(n, s, k, (str) label_1, (str) value_1, (str) label_2, (str) label_3,
                     (str) tmp_1);
-    if (py::truthy(s) && py::truthy(k)) {  SNK_KEEP(k, s);
+    if (py::truthy(s) && py::truthy(k)) {
         // L47: return n.label() + s.upper() + str(k + 1)
         str label_1 = n->label();  SNK_KEEP(label_1); SNK_CHECK_GC(47);
         str value_1 = py::format(label_1, (*s).upper(), *k + 1);
-                SNK_KEEP(value_1, label_1, s, k); SNK_DROP(label_1); SNK_CHECK_GC(47);
+                SNK_KEEP(value_1); SNK_DROP(label_1); SNK_CHECK_GC(47);
         return value_1;
-    } else {  SNK_KEEP(k, s);
     }
             SNK_GC();
-    if (!py::truthy(s)) {  SNK_KEEP(s);
+    if (!py::truthy(s)) {
         // L49: return n.label() + " " + repr(s)
         str label_2 = n->label();  SNK_KEEP(label_2); SNK_CHECK(49);
         return py::format(label_2, " ", str(bool_values::union_repr_(s)));
-    } else {  SNK_KEEP(s);
     }
             SNK_GC();
-    while (k == none || *k != 0) {  SNK_KEEP(k); SNK_GC_POLL(50);
-        k = Optional<Int>{py::some, (py::truthy(k) ? *k : Int(3)) - 1};  SNK_KEEP(k, k);
+    while (k == none || *k != 0) {  SNK_GC_POLL(50);
+        k = Optional<Int>{py::some, (py::truthy(k) ? *k : Int(3)) - 1};  SNK_KEEP(k);
     }
-            SNK_KEEP(k); SNK_GC();
+            SNK_GC();
     // L52: return n.label() + s + str(k)
     str label_3 = n->label();  SNK_KEEP(label_3); SNK_DROP(n); SNK_CHECK(52);
     str tmp_1 = str(bool_values::union_text_(k));  SNK_KEEP(tmp_1); SNK_DROP(k); SNK_CHECK_GC(52);
@@ -138,13 +136,11 @@ void main()
     py::stack<Tree> tree_obj_1;  SNK_KEEP(tree_obj_1);
     // L56: print(said("") or said("b") or said("c"))
     str part_operand = bool_values::said("");  SNK_KEEP(part_operand); SNK_CHECK_GC(56);
-    // L56: said("") or said("b") or said("c"))
     str value_1;  SNK_KEEP(value_1);
     if (py::len(part_operand) != 0) {
         value_1 = part_operand;  SNK_KEEP(value_1);
     } else {
         str part_operand_2 = bool_values::said("b");  SNK_KEEP(part_operand_2); SNK_CHECK(56);
-        // L56: said("") or said("b") or said("c"))
         str value_2;  SNK_KEEP(value_2);
         if (py::len(part_operand_2) != 0) {
             value_2 = part_operand_2;  SNK_KEEP(value_2);
@@ -161,7 +157,6 @@ void main()
     py::print(part_chosen);  SNK_CHECK_GC(56);
     // L57: print(said("a") or said("b"))
     str part_operand_3 = bool_values::said("a");  SNK_KEEP(part_operand_3); SNK_CHECK(57);
-    // L57: said("a") or said("b"))
     str value_3;  SNK_KEEP(value_3);
     if (py::len(part_operand_3) != 0) {
         value_3 = part_operand_3;  SNK_KEEP(value_3);
@@ -174,7 +169,6 @@ void main()
     py::print(part_chosen_2);  SNK_CHECK_GC(57);
     // L58: print(said("a") and said("b"), said("") and said("b"))
     str part_operand_4 = bool_values::said("a");  SNK_KEEP(part_operand_4); SNK_CHECK(58);
-    // L58: said("a") and said("b"), said("") and said("b"))
     str value_4;  SNK_KEEP(value_4);
     if (py::len(part_operand_4) != 0) {
         str said_3 = bool_values::said("b");  SNK_CHECK(58);
@@ -185,7 +179,6 @@ void main()
             SNK_DROP(part_operand_4);
     str part_chosen_3 = value_4;  SNK_KEEP(part_chosen_3); SNK_DROP(value_4);
     str part_operand_5 = bool_values::said("");  SNK_KEEP(part_operand_5); SNK_CHECK(58);
-    // L58: said("") and said("b"))
     str value_5;  SNK_KEEP(value_5);
     if (py::len(part_operand_5) != 0) {
         str said_4 = bool_values::said("b");  SNK_CHECK(58);
@@ -195,8 +188,7 @@ void main()
     }
             SNK_DROP(part_operand_5);
     str part_chosen_4 = value_5;  SNK_DROP(value_5);
-    py::print(part_chosen_3, part_chosen_4);
-            SNK_KEEP(part_chosen_3); SNK_DROP(part_chosen_3); SNK_CHECK_GC(58);
+    py::print(part_chosen_3, part_chosen_4);  SNK_DROP(part_chosen_3); SNK_CHECK_GC(58);
     // L59: print(Named(None).label(), Named("").label(), Named("n").label())
     str label_1 = py::init(py::make<Named>(), Optional<str>{py::nothing})->label();
             SNK_KEEP(label_1); SNK_CHECK(59);
@@ -204,8 +196,7 @@ void main()
             SNK_KEEP(label_2); SNK_CHECK(59);
     str label_3 = py::init(py::make<Named>(), Optional<str>{py::some, "n"})->label();
             SNK_CHECK(59);
-    py::print(label_1, label_2, label_3);
-            SNK_KEEP(label_1, label_2); SNK_DROP(label_1, label_2); SNK_CHECK_GC(59);
+    py::print(label_1, label_2, label_3);  SNK_DROP(label_1, label_2); SNK_CHECK_GC(59);
     // L60: print(first(None), first([]), first([3]))
     list<Int> first_1 = bool_values::first(Optional<list<Int>>{py::nothing});
             SNK_KEEP(first_1); SNK_CHECK(60);
@@ -213,8 +204,7 @@ void main()
             SNK_KEEP(first_2); SNK_CHECK_GC(60);
     list<Int> first_3 = bool_values::first(Optional<list<Int>>{py::some, list<Int>{3}});
             SNK_CHECK(60);
-    py::print(first_1, first_2, first_3);
-            SNK_KEEP(first_1, first_2); SNK_DROP(first_1, first_2); SNK_CHECK_GC(60);
+    py::print(first_1, first_2, first_3);  SNK_DROP(first_1, first_2); SNK_CHECK_GC(60);
     py::print(bool_values::limit(Optional<Int>{py::nothing}),
             bool_values::limit(Optional<Int>{py::some, 0}),
             bool_values::limit(Optional<Int>{py::some, 4}));  SNK_CHECK_GC(61);
@@ -222,13 +212,11 @@ void main()
     std::int64_t y = (x != 0 ? Int(x + 1) : Int(x)).value();
     py::print(x, y);  SNK_GC();
     Optional<list<Int>> empty = Optional<list<Int>>{py::nothing};  SNK_KEEP(empty);
-    list<Int> ys = py::truthy(empty) ? *empty : list<Int>();  SNK_KEEP(ys, empty); SNK_GC();
+    list<Int> ys = py::truthy(empty) ? *empty : list<Int>();  SNK_KEEP(ys); SNK_GC();
     ys.append(1);
-    py::print(ys, bool_values::union_text_(empty));
-            SNK_KEEP(ys); SNK_DROP(empty, ys); SNK_CHECK_GC(68);
+    py::print(ys, bool_values::union_text_(empty));  SNK_DROP(empty, ys); SNK_CHECK_GC(68);
     Optional<dict<str, Int>> d = Optional<dict<str, Int>>{py::nothing};  SNK_KEEP(d);
-    py::print((py::truthy(d) ? *d : dict<str, Int>()).get("a", 5));
-            SNK_KEEP(d); SNK_DROP(d); SNK_CHECK_GC(70);
+    py::print((py::truthy(d) ? *d : dict<str, Int>()).get("a", 5));  SNK_DROP(d); SNK_CHECK_GC(70);
     Named* n = nullptr;  SNK_KEEP(n);
     // L72: print((n or Named("other")).label())
     str label_4 = (n != none && n != none ? n
@@ -243,8 +231,7 @@ void main()
     str text_2 = py::init(tree_obj_1.make(),
             py::init(py::make<Named>(), Optional<str>{py::some, "oak"}))->text();
             SNK_KEEP(text_2); SNK_CHECK_GC(75);
-    py::print(text_1, text_2);
-            SNK_KEEP(text_1, text_2); SNK_DROP(text_1, text_2); SNK_CHECK_GC(75);
+    py::print(text_1, text_2);  SNK_DROP(text_1, text_2); SNK_CHECK_GC(75);
     // L76: print(found(None, None, None), found(Named("a"), None, 1), found(Named("a"), "", 1))
     str found_1 = bool_values::found(nullptr, Optional<str>{py::nothing},
             Optional<Int>{py::nothing});  SNK_KEEP(found_1); SNK_CHECK(76);
@@ -253,8 +240,7 @@ void main()
             SNK_KEEP(found_2); SNK_CHECK(76);
     str found_3 = bool_values::found(py::init(py::make<Named>(), Optional<str>{py::some, "a"}),
             Optional<str>{py::some, ""}, Optional<Int>{py::some, 1});  SNK_CHECK(76);
-    py::print(found_1, found_2, found_3);
-            SNK_KEEP(found_1, found_2); SNK_DROP(found_1, found_2); SNK_CHECK_GC(76);
+    py::print(found_1, found_2, found_3);  SNK_DROP(found_1, found_2); SNK_CHECK_GC(76);
     // L77: print(found(Named("a"), "b", 1), found(Named("a"), "b", None), found(Named("a"), "b",
     //         0))
     str found_4 = bool_values::found(py::init(py::make<Named>(), Optional<str>{py::some, "a"}),
@@ -265,8 +251,7 @@ void main()
             SNK_KEEP(found_5); SNK_CHECK(77);
     str found_6 = bool_values::found(py::init(py::make<Named>(), Optional<str>{py::some, "a"}),
             Optional<str>{py::some, "b"}, Optional<Int>{py::some, 0});  SNK_CHECK(77);
-    py::print(found_4, found_5, found_6);
-            SNK_KEEP(found_4, found_5); SNK_DROP(found_4, found_5); SNK_CHECK_GC(77);
+    py::print(found_4, found_5, found_6);  SNK_DROP(found_4, found_5); SNK_CHECK_GC(77);
     py::print(0.0 != 0.0 ? 0.0 : 1.5, 2.5 != 0.0 ? 3.5 : 2.5);  SNK_GC();
 }
 

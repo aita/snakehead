@@ -494,38 +494,38 @@ void main()
                     (generator_value_loops::all_corners*) all_corners_2);
     SNK_TRY {
         while (doubled_1->snk_h_next(v)) {  SNK_KEEP(v); SNK_GC_POLL(47);
-            py::print("doubled", v);  SNK_KEEP(v); SNK_CHECK(48);
+            py::print("doubled", v);  SNK_CHECK(48);
         }
                 SNK_KEEP(v); SNK_CHECK_GC(47);
     } SNK_FINALLY {
-        py::close_generator(doubled_1);  SNK_KEEP(doubled_1); SNK_GC();
+        py::close_generator(doubled_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(doubled_1); SNK_PASS();
     // L49: print("left", next(src))
-    Int tmp_1 = py::next_or_stop(src);  SNK_KEEP(tmp_1, src); SNK_DROP(src); SNK_CHECK_GC(49);
-    py::print("left", tmp_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(49);
+    Int tmp_1 = py::next_or_stop(src);  SNK_KEEP(tmp_1); SNK_DROP(src); SNK_CHECK_GC(49);
+    py::print("left", tmp_1);  SNK_CHECK_GC(49);
     list<Shape*> shapes{py::make<Shape>(), py::make<Square>()};  SNK_KEEP(shapes);
     Int c;  SNK_KEEP(c);
     generator_value_loops::all_corners* all_corners_1 =
             py::make<generator_value_loops::all_corners>(shapes);  SNK_KEEP(all_corners_1);
     SNK_TRY {
         while (all_corners_1->snk_h_next(c)) {  SNK_KEEP(c); SNK_GC_POLL(51);
-            py::print("all", c);  SNK_KEEP(c); SNK_CHECK(52);
+            py::print("all", c);  SNK_CHECK(52);
         }
                 SNK_KEEP(c); SNK_CHECK(51);
     } SNK_FINALLY {
-        py::close_generator(all_corners_1);  SNK_KEEP(all_corners_1); SNK_GC();
+        py::close_generator(all_corners_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(all_corners_1); SNK_PASS();
     generator_value_loops::all_corners* all_corners_2 =
             py::make<generator_value_loops::all_corners>(shapes);
             SNK_KEEP(all_corners_2); SNK_DROP(shapes);
     SNK_TRY {
         while (all_corners_2->snk_h_next(c)) {  SNK_KEEP(c); SNK_GC_POLL(53);
-            py::print("first", c);  SNK_KEEP(c); SNK_CHECK(54);
+            py::print("first", c);  SNK_CHECK(54);
             break;
         }
                 SNK_KEEP(c); SNK_CHECK(53);
     } SNK_FINALLY {
-        py::close_generator(all_corners_2);  SNK_KEEP(all_corners_2); SNK_GC();
+        py::close_generator(all_corners_2);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(all_corners_2); SNK_PASS();
     py::print("end");  SNK_GC();
 }

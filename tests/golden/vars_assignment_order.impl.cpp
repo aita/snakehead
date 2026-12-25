@@ -74,7 +74,7 @@ void Child::hook()
             names.append(k);
         }
     }
-    py::print("in hook", names);  SNK_KEEP(names); SNK_DROP(names); SNK_CHECK_GC(32);
+    py::print("in hook", names);  SNK_DROP(names); SNK_CHECK_GC(32);
 }
 
 // L36: def __init__(self, x: int) -> None:
@@ -166,7 +166,7 @@ list<str> names(std::variant<Base*, Point*, Root*> o)
         // L88: for k, v in vars(o).items():
         //          out.append(k)
         dict<str, Any> tmp_1 = py::reflect::vars(*std::get_if<0>(&o));
-                SNK_KEEP(tmp_1, o); SNK_CHECK_GC(88);
+                SNK_KEEP(tmp_1); SNK_CHECK_GC(88);
         {
             auto&& held = tmp_1.items();  SNK_KEEP(held); SNK_GC();
             for (std::pair<str, Any> item88_12 : held) {  SNK_KEEP(item88_12); SNK_GC_POLL(88);
@@ -181,7 +181,7 @@ list<str> names(std::variant<Base*, Point*, Root*> o)
         // L91: for k, v in vars(o).items():
         //          out.append(k)
         dict<str, Any> tmp_2 = py::reflect::vars(*std::get_if<1>(&o));
-                SNK_KEEP(tmp_2, o); SNK_CHECK_GC(91);
+                SNK_KEEP(tmp_2); SNK_CHECK_GC(91);
         {
             auto&& held_2 = tmp_2.items();  SNK_KEEP(held_2); SNK_GC();
             for (std::pair<str, Any> item91_12 : held_2) {  SNK_KEEP(item91_12); SNK_GC_POLL(91);
@@ -196,7 +196,7 @@ list<str> names(std::variant<Base*, Point*, Root*> o)
         // L94: for k, v in vars(o).items():
         //          out.append(k)
         dict<str, Any> tmp_3 = py::reflect::vars(*std::get_if<2>(&o));
-                SNK_KEEP(tmp_3, o); SNK_CHECK_GC(94);
+                SNK_KEEP(tmp_3); SNK_CHECK_GC(94);
         {
             auto&& held_3 = tmp_3.items();  SNK_KEEP(held_3); SNK_GC();
             for (std::pair<str, Any> item94_12 : held_3) {  SNK_KEEP(item94_12); SNK_GC_POLL(94);
@@ -218,7 +218,7 @@ SNK_SMALL void show(str name, std::variant<Base*, Point*, Root*> o)
 
     // L100: print(name, names(o))
     list<str> names_1 = vars_assignment_order::names(o);  SNK_KEEP(names_1); SNK_CHECK_GC(100);
-    py::print(name, names_1);  SNK_KEEP(name, names_1); SNK_DROP(name, names_1); SNK_CHECK_GC(100);
+    py::print(name, names_1);  SNK_DROP(name, names_1); SNK_CHECK_GC(100);
 }
 
 // L103: def main() -> None:
@@ -246,8 +246,7 @@ void main()
             py::stored<str>(b, "late");
     vars_assignment_order::show("Lazy",
             std::variant<Base*, Point*, Root*>{std::in_place_index<1>, b});  SNK_CHECK(110);
-    py::reflect::setattr(b, list<str>{"x"}.unchecked(0), py::box(Int(3)));
-            SNK_KEEP(b); SNK_CHECK_GC(111);
+    py::reflect::setattr(b, list<str>{"x"}.unchecked(0), py::box(Int(3)));  SNK_CHECK_GC(111);
     vars_assignment_order::show("Lazy",
             std::variant<Base*, Point*, Root*>{std::in_place_index<1>, b});  SNK_CHECK(112);
     py::set_field(b, &Point::y, &Point::fields_set_, 2, &Point::fields_order_, 2) = 8;

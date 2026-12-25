@@ -42,11 +42,11 @@ void main()
             }
         }
     }
-    py::print(seen, a);  SNK_KEEP(a, seen); SNK_DROP(seen); SNK_CHECK_GC(12);
+    py::print(seen, a);  SNK_DROP(seen); SNK_CHECK_GC(12);
     for (Int x_item_2 : a) {  SNK_KEEP(x_item_2); SNK_GC();
         x = x_item_2;  SNK_KEEP(x); SNK_POLL(13);
         a.clear();
-        py::print(x);  SNK_KEEP(x); SNK_CHECK(15);
+        py::print(x);  SNK_CHECK(15);
     }
     bytearray b = bytearray::of_view(py::bytes_literal<"xyz">());  SNK_KEEP(b); SNK_GC();
     {
@@ -54,7 +54,7 @@ void main()
         for (Int x_item_3 : held_2) {  SNK_KEEP(x_item_3); SNK_GC();
             x = x_item_3;  SNK_KEEP(x); SNK_POLL(17);
             b = bytearray::of_view(py::bytes_literal<"other">());  SNK_KEEP(b);
-            py::print_with(" ", " ", x);  SNK_KEEP(x); SNK_CHECK(19);
+            py::print_with(" ", " ", x);  SNK_CHECK(19);
         }
     }
     // L20: print(b, [y + 1 for y in b], [y for y in b if y > 110])
@@ -68,8 +68,7 @@ void main()
             comp_2.append(y_2);
         }
     }
-    py::print(b, comp, comp_2);
-            SNK_KEEP(b, comp, comp_2); SNK_DROP(comp, comp_2); SNK_CHECK_GC(20);
+    py::print(b, comp, comp_2);  SNK_DROP(comp, comp_2); SNK_CHECK_GC(20);
 }
 
 // bytearray_loop_changes.py's top, which the initialisation runs.

@@ -71,11 +71,11 @@ void snk_h_top()
     } SNK_EXCEPT(RuntimeError, x) {
         // L26: print(x)
         str tmp_1 = py::exception_str(x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(26);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(26);
     } SNK_END_TRY
     // L27: print(h())
     Int h_1 = except_as_leaving::h();  SNK_KEEP(h_1); SNK_CHECK_GC(27);
-    py::print(h_1);  SNK_KEEP(h_1); SNK_CHECK_GC(27);
+    py::print(h_1);  SNK_CHECK_GC(27);
 }
 
 // The module's initialisation (except_as_leaving.py's top): it runs once, at the first import of

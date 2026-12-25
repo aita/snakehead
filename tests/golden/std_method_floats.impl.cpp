@@ -108,7 +108,6 @@ void snk_h_top()
     // L21: print(timedelta(hours=2, seconds=1.5), timedelta(1) * 2, sorted(Counter("aab")))
     list<str> comp;  SNK_KEEP(comp);
     str elt;  SNK_KEEP(elt);
-    // L21: Counter("aab")))
     ::snk::collections::Counter<str>* counter_1 =
             py::init_rooted(counter_obj.make(), py::iter_list(str("aab").chars()),
             Optional<dict<str, Int>>{py::nothing});  SNK_KEEP(counter_1); SNK_CHECK_GC(21);
@@ -120,7 +119,7 @@ void snk_h_top()
         }
                 SNK_KEEP(elt);
     } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
+        py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_1, elt); SNK_CHECK(21);
     comp.sort(false);  SNK_GC();
     list<str> print_arg2 = comp;  SNK_KEEP(print_arg2); SNK_DROP(comp);
@@ -128,7 +127,7 @@ void snk_h_top()
             SNK_KEEP(print_text0); SNK_DROP(print_arg0); SNK_CHECK(21);
     str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(21);
     py::print(print_text0, print_text1, print_arg2);
-            SNK_KEEP(print_arg2, print_text0); SNK_DROP(print_arg2, print_text0); SNK_CHECK_GC(21);
+            SNK_DROP(print_arg2, print_text0); SNK_CHECK_GC(21);
     // L22: print(R(3).twice())
     R* r_1 = py::init_rooted(py::make<R>(), Optional<Int>{py::some, 3});
             SNK_KEEP(r_1); SNK_CHECK_GC(22);

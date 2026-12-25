@@ -12,33 +12,33 @@ f 25 30 9 __init__
 33 13 def ask(self, n: int) -> bool:
 37 14 if n in self.seen:
 38 15 return False
-42 16 self.seen[n] = True
-43 17 return n > self.limit
-f 34 44 13 ask
-47 21 def ask(self, n: int) -> bool:
-49 22 return n <= self.limit
-53 26 def __init__(self, inner: Inner) -> None:
-55 27 self.inner = inner
-59 29 def count(self, xs: list[int]) -> int:
-63 30 ask = self.inner.ask
-65 31 return len([x for x in xs if ask(x)])
-f 60 74 29 count
-77 33 def test(self) -> Callable[[int], bool]:
-81 34 return self.inner.ask
-f 78 82 33 test
-85 38 def __init__(self, outer: Outer) -> None:
-87 39 self.outer = outer
-91 42 def main() -> None:
-109 43 for inner in (Inner(2), Quiet(2)):
-114 44 around = Around(Outer(inner))
-117 45 print(around.outer.count([1, 3, 4, 3]))
-119 46 ask = around.outer.inner.ask
-121 48 around.outer.inner = Inner(100)
-124 49 print(ask(9), around.outer.test()(9), around.outer.inner.ask(101))
-132 50 inners = [Inner(0), Quiet(0)]
-136 51 named = {"a": Inner(1)}
-140 52 of_item, of_value = inners[1].ask, named["a"].ask
-149 53 print(of_item(5), of_value(5), list(map(inners[0].ask, [0, 1, 1])))
-f 92 163 42 main
-166 56 main()
-f 167 171 1 <module>
+41 16 self.seen[n] = True
+42 17 return n > self.limit
+f 34 43 13 ask
+46 21 def ask(self, n: int) -> bool:
+48 22 return n <= self.limit
+52 26 def __init__(self, inner: Inner) -> None:
+54 27 self.inner = inner
+58 29 def count(self, xs: list[int]) -> int:
+62 30 ask = self.inner.ask
+64 31 return len([x for x in xs if ask(x)])
+f 59 72 29 count
+75 33 def test(self) -> Callable[[int], bool]:
+79 34 return self.inner.ask
+f 76 80 33 test
+83 38 def __init__(self, outer: Outer) -> None:
+85 39 self.outer = outer
+89 42 def main() -> None:
+107 43 for inner in (Inner(2), Quiet(2)):
+112 44 around = Around(Outer(inner))
+115 45 print(around.outer.count([1, 3, 4, 3]))
+117 46 ask = around.outer.inner.ask
+119 48 around.outer.inner = Inner(100)
+122 49 print(ask(9), around.outer.test()(9), around.outer.inner.ask(101))
+130 50 inners = [Inner(0), Quiet(0)]
+134 51 named = {"a": Inner(1)}
+138 52 of_item, of_value = inners[1].ask, named["a"].ask
+147 53 print(of_item(5), of_value(5), list(map(inners[0].ask, [0, 1, 1])))
+f 90 160 42 main
+163 56 main()
+f 164 168 1 <module>

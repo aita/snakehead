@@ -43,9 +43,8 @@ SNK_SMALL void show(str what, Exception* e)
 
     // L17: print(what, type(e).__name__, repr(str(e)))
     str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
-    str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1, e); SNK_DROP(e); SNK_CHECK_GC(17);
-    py::print(what, snk_u, py::repr(tmp_1));
-            SNK_KEEP(snk_u, tmp_1, what); SNK_DROP(snk_u, tmp_1, what); SNK_CHECK_GC(17);
+    str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_DROP(e); SNK_CHECK_GC(17);
+    py::print(what, snk_u, py::repr(tmp_1));  SNK_DROP(snk_u, tmp_1, what); SNK_CHECK_GC(17);
 }
 
 // L20: def lists(n: int) -> None:
@@ -83,7 +82,7 @@ void lists(Int n)
     } SNK_EXCEPT(MemoryError, e) {
         memory_sizes::show("xs *= n", e);  SNK_CHECK_GC(37);
     } SNK_END_TRY
-    py::print(xs);  SNK_KEEP(xs); SNK_DROP(xs); SNK_CHECK_GC(38);
+    py::print(xs);  SNK_DROP(xs); SNK_CHECK_GC(38);
     list<str> words{"a", "b"};  SNK_KEEP(words);
     SNK_TRY {
         // L41: print(len(words * 2**61))   # 2**62 elements: 2**65 bytes, wrapping to 0 in 64 bits
@@ -98,7 +97,7 @@ void lists(Int n)
     list<Int> value_5 = empty * n;  SNK_KEEP(value_5); SNK_DROP(empty); SNK_CHECK_GC(45);
     Int snk_u = py::len(value_5);  SNK_KEEP(snk_u); SNK_DROP(value_5);
     list<Int> value_6 = list<Int>{7} * -n;  SNK_KEEP(value_6); SNK_DROP(n); SNK_CHECK_GC(45);
-    py::print(snk_u, py::len(value_6));  SNK_KEEP(snk_u); SNK_DROP(value_6); SNK_GC();
+    py::print(snk_u, py::len(value_6));  SNK_DROP(value_6); SNK_GC();
 }
 
 // L48: def strs(n: int) -> None:
@@ -166,7 +165,7 @@ void strs(Int n)
     } SNK_END_TRY
     // L78: print(s, "" * n == "")
     str value_7 = str("") * n;  SNK_KEEP(value_7); SNK_DROP(n); SNK_CHECK_GC(78);
-    py::print(s, value_7 == "");  SNK_KEEP(s); SNK_DROP(s, value_7); SNK_CHECK_GC(78);
+    py::print(s, value_7 == "");  SNK_DROP(s, value_7); SNK_CHECK_GC(78);
 }
 
 // L81: def byte_seqs(n: int) -> None:
@@ -209,10 +208,10 @@ void byte_seqs(Int n)
     } SNK_END_TRY
     // L99: print(ba, b"" * n == b"")
     bytes value_4 = py::bytes_literal<"">() * n;  SNK_KEEP(value_4); SNK_CHECK_GC(99);
-    py::print(ba, value_4 == py::bytes_literal<"">());  SNK_KEEP(ba); SNK_GC();
+    py::print(ba, value_4 == py::bytes_literal<"">());  SNK_GC();
     SNK_TRY {
         // L101: print(len(bytes(n)))
-        bytes tmp_1 = bytes::of_count(n);  SNK_KEEP(tmp_1, n); SNK_CHECK_GC(101);
+        bytes tmp_1 = bytes::of_count(n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(101);
         py::print(py::len(tmp_1));  SNK_DROP(tmp_1); SNK_GC();
     } SNK_EXCEPT(MemoryError, e) {
         memory_sizes::show("bytes(n)", e);  SNK_CHECK_GC(103);
@@ -244,7 +243,7 @@ void main()
     // L115: print(small_repeats())
     Int small_repeats_1 = memory_sizes::small_repeats();
             SNK_KEEP(small_repeats_1); SNK_CHECK_GC(115);
-    py::print(small_repeats_1);  SNK_KEEP(small_repeats_1); SNK_CHECK_GC(115);
+    py::print(small_repeats_1);  SNK_CHECK_GC(115);
     std::int64_t n = std::int64_t{1000000000000000000};
     memory_sizes::lists(py::small(n));  SNK_CHECK(117);
     memory_sizes::strs(std::int64_t{2305843009213693952});  SNK_CHECK(118);

@@ -140,7 +140,7 @@ list<Node*> make(Int n, Int base)
             SNK_ROOTS(base, comp, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(28);
@@ -324,7 +324,7 @@ void churn(Int n)
             SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
+                SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(154);
@@ -432,7 +432,7 @@ void main()
                     if (got != want || py::len(ys) != 200) {
                         // L205: bad.append(f"round {r}, {which}: {got} for {want}")
                         str value_1 = py::format("round ", r, ", ", which, ": ", got, " for ",
-                                want);  SNK_KEEP(got, want); SNK_CHECK(205);
+                                want);  SNK_CHECK(205);
                         bad.append(value_1);
                     }
                             SNK_DROP(ys);
@@ -442,7 +442,7 @@ void main()
         }
     }
             SNK_DROP(above, spins, waits);
-    py::print(bad);  SNK_KEEP(bad); SNK_DROP(bad); SNK_CHECK_GC(207);
+    py::print(bad);  SNK_DROP(bad); SNK_CHECK_GC(207);
 }
 
 // threads_roots.py's top, which the initialisation runs.

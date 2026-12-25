@@ -235,7 +235,7 @@ SNK_SMALL str show(More* m)
     str value_1 = py::format(tmp_1, " ",
             typing_forms::union_text_(py::has_key(m, 2) ? Optional<str>{py::some, m->note}
             : Optional<str>{py::nothing}), " ", py::has_key(m, 3), " ", py::key_count(m));
-            SNK_KEEP(value_1, tmp_1, m); SNK_DROP(m); SNK_CHECK_GC(57);
+            SNK_KEEP(value_1); SNK_DROP(m); SNK_CHECK_GC(57);
     return value_1;
 }
 
@@ -259,29 +259,27 @@ void main()
     py::stack<Scale> scale_obj;  SNK_KEEP(scale_obj);
     py::stack<Scale> scale_obj_1;  SNK_KEEP(scale_obj_1);
     Point p{3, 0.5};  SNK_KEEP(p);
-    py::print(p, p.x, p.y, p.eq_(Point{3, 0.5}), Point{2, 1.5}, Empty{});
-            SNK_KEEP(p); SNK_CHECK_GC(62);
+    py::print(p, p.x, p.y, p.eq_(Point{3, 0.5}), Point{2, 1.5}, Empty{});  SNK_CHECK_GC(62);
     Movie* movie = movie_obj.make(py::KeyOrder<2>{0, 1}, "Alien", 1979);  SNK_KEEP(movie); SNK_GC();
     Partial* part = partial_obj.make(py::KeyOrder<2>{1}, str{}, 3);  SNK_KEEP(part); SNK_GC();
     py::print(movie, movie->year, part,
             typing_forms::union_text_(py::has_key(part, 0) ? Optional<str>{py::some, part->name}
             : Optional<str>{py::nothing}), py::has_key(part, 0));
-            SNK_KEEP(movie, part); SNK_DROP(movie, part); SNK_CHECK_GC(65);
+            SNK_DROP(movie, part); SNK_CHECK_GC(65);
     More* more = more_obj.make(py::KeyOrder<4>{0, 2}, 1, str{}, "n", Point{});
             SNK_KEEP(more); SNK_GC();
     // L67: print(more, show(more), show({"id": 2, "at": p, "tag": "t"}))
     str show_1 = typing_forms::show(more);  SNK_KEEP(show_1); SNK_CHECK(67);
     str show_2 = typing_forms::show(more_obj_1.make(py::KeyOrder<4>{0, 3, 1}, 2, "t", str{}, p));
-            SNK_KEEP(show_2, p); SNK_DROP(p); SNK_CHECK_GC(67);
-    py::print(more, show_1, show_2);
-            SNK_KEEP(more, show_1, show_2); SNK_DROP(more, show_1, show_2); SNK_CHECK_GC(67);
+            SNK_KEEP(show_2); SNK_DROP(p); SNK_CHECK_GC(67);
+    py::print(more, show_1, show_2);  SNK_DROP(more, show_1, show_2); SNK_CHECK_GC(67);
     Most* most = most_obj.make(py::KeyOrder<5>{4, 0}, 4, str{}, str{}, Point{}, true);
             SNK_KEEP(most); SNK_GC();
-    py::print(most, most->last);  SNK_KEEP(most); SNK_DROP(most); SNK_CHECK_GC(69);
+    py::print(most, most->last);  SNK_DROP(most); SNK_CHECK_GC(69);
     Both* both = both_obj.make(py::KeyOrder<5>{0, 1, 4}, "Aliens", 1986, str{}, Int{}, 8.5);
             SNK_KEEP(both); SNK_GC();
-    py::key_add(both, 3)->size = 9;  SNK_KEEP(both); SNK_GC();
-    py::print(both);  SNK_KEEP(both); SNK_DROP(both); SNK_CHECK_GC(72);
+    py::key_add(both, 3)->size = 9;  SNK_GC();
+    py::print(both);  SNK_DROP(both); SNK_CHECK_GC(72);
     // L73: print(whole(2.75), whole(-3), ratio(3, 2), ratio(1.5, 0.5), ratio(1, 4.0))
     Int whole_1 = typing_forms::whole<double>(2.75);  SNK_CHECK(73);
     Int whole_2 = typing_forms::whole<Int>(-3);  SNK_CHECK(73);
@@ -295,7 +293,7 @@ void main()
     double size_1 = typing_forms::size(-3, -2.5);  SNK_CHECK(74);
     double of_1 = py::init(scale_obj.make(), 2.0)->of<double>(3.9, 1);  SNK_CHECK_GC(74);
     double of_2 = py::init(scale_obj_1.make(), 0.5)->of<Int>(4, 3);  SNK_CHECK_GC(74);
-    py::print(item_1, size_1, of_1, of_2);  SNK_KEEP(item_1); SNK_DROP(item_1); SNK_CHECK_GC(74);
+    py::print(item_1, size_1, of_1, of_2);  SNK_DROP(item_1); SNK_CHECK_GC(74);
     SNK_TRY {
         // L76: print(ratio(1, 0.0))
         double ratio_4 = typing_forms::ratio<Int, double>(1, 0.0);  SNK_CHECK(76);
@@ -303,7 +301,7 @@ void main()
     } SNK_EXCEPT(ZeroDivisionError, e) {
         // L78: print(e)
         str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(78);
-        py::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(78);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(78);
     } SNK_END_TRY
 }
 

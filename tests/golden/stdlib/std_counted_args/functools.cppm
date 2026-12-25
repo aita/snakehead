@@ -81,7 +81,7 @@ template <class T> T reduce(fn<T(T, T)> function, Iterator<T>* iterable, tuple_o
     //          value = function(value, element)
     Iterator<T>* generator_1 = it;  SNK_KEEP(generator_1); SNK_DROP(it);
     while (generator_1->next(element)) {  SNK_KEEP(element);
-        value = function(value, element);  SNK_KEEP(value, element, value);
+        value = function(value, element);  SNK_KEEP(value);
     }
             SNK_KEEP(element); SNK_CHECK(57);
     return value;
@@ -103,7 +103,7 @@ template <class T> list<T> _take(Iterator<T>* it)
     while (generator_1->next(x)) {  SNK_KEEP(x);
         return list<T>{x};
     }
-            SNK_KEEP(x); SNK_DROP(generator_1, x); SNK_CHECK(63);
+            SNK_DROP(generator_1, x); SNK_CHECK(63);
     return list<T>();
 }
 

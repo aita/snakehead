@@ -36,12 +36,12 @@ f 100 104 25 <lambda>
 164 28 b = Vec(1.0, 3.0)
 166 29 c = Vec(nan(), 1.0)
 168 30 print(a < b, b < a, a <= b, b >= a, a > b)
-172 31 print(c < a, a < c, c <= Vec(nan(), 1.0), c >= Vec(nan(), 0.0), Vec(0.5, nan()) < Vec(0.5, 1.0))
-180 32 xs = [nan(), 1.0]
-184 33 print(xs == [nan(), 1.0], [1.0, 2.0] == [1.0, 2.0], nan() in xs, 1.0 in xs, xs.count(nan()))
-194 34 print((nan(), 1) == (nan(), 1), (1.0, 1) == (1.0, 1))
-f 118 200 17 main
-203 4 import math
-f 204 208 1 <module>
-226 17 def main() -> None:
-231 38 main()
+171 31 print(c < a, a < c, c <= Vec(nan(), 1.0), c >= Vec(nan(), 0.0), Vec(0.5, nan()) < Vec(0.5, 1.0))
+179 32 xs = [nan(), 1.0]
+183 33 print(xs == [nan(), 1.0], [1.0, 2.0] == [1.0, 2.0], nan() in xs, 1.0 in xs, xs.count(nan()))
+193 34 print((nan(), 1) == (nan(), 1), (1.0, 1) == (1.0, 1))
+f 118 199 17 main
+202 4 import math
+f 203 207 1 <module>
+225 17 def main() -> None:
+230 38 main()

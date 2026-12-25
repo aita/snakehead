@@ -30,7 +30,7 @@ list<str> order(dict<str, Any> graph)
 
     ::snk::graphlib::TopologicalSorter* ts =
             py::init_rooted(py::make<::snk::graphlib::TopologicalSorter>(), py::box(graph));
-            SNK_KEEP(ts, graph); SNK_DROP(graph); SNK_CHECK_GC(11);
+            SNK_KEEP(ts); SNK_DROP(graph); SNK_CHECK_GC(11);
     list<str> out_;  SNK_KEEP(out_);
     ts->prepare();  SNK_CHECK(13);
     // L14: while ts.is_active():
@@ -47,8 +47,7 @@ list<str> order(dict<str, Any> graph)
         //          out.append(node)
         list<str> comp;  SNK_KEEP(comp);
         for (Any n : ready) {  SNK_KEEP(n); SNK_GC_POLL(16);
-            // L16: narrow(str, n) for n in ready]):
-            str tmp_1 = py::narrow_any_str(n);  SNK_KEEP(n); SNK_CHECK(16);
+            str tmp_1 = py::narrow_any_str(n);  SNK_CHECK(16);
             comp.append(tmp_1);
         }
         comp.sort(false);
@@ -75,7 +74,7 @@ void main()
             dict<str, Any>{{"D", py::box(list<Any>{py::box(str("B")), py::box(str("C"))})},
             {"C", py::box(list<Any>{py::box(str("A"))})},
             {"B", py::box(list<Any>{py::box(str("A"))})}});  SNK_KEEP(order_1); SNK_CHECK_GC(23);
-    py::print(order_1);  SNK_KEEP(order_1); SNK_DROP(order_1); SNK_CHECK_GC(23);
+    py::print(order_1);  SNK_DROP(order_1); SNK_CHECK_GC(23);
     SNK_TRY {
         std_graphlib::order(dict<str, Any>{{"a", py::box(list<Any>{py::box(str("b"))})},
                 {"b", py::box(list<Any>{py::box(str("a"))})}});  SNK_CHECK_GC(25);
@@ -85,8 +84,8 @@ void main()
         Any item_1{};
         SNK_REQUIRE(py::exception_args(e).item(0, item_1), 27);  SNK_KEEP(item_1); SNK_GC();
         str tmp_1 = py::narrow_any_str(item_1);
-                SNK_KEEP(tmp_1, item_1); SNK_DROP(item_1); SNK_CHECK_GC(27);
-        py::print(snk_u, tmp_1);  SNK_KEEP(snk_u, tmp_1); SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(27);
+                SNK_KEEP(tmp_1); SNK_DROP(item_1); SNK_CHECK_GC(27);
+        py::print(snk_u, tmp_1);  SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(27);
     } SNK_END_TRY
     ::snk::graphlib::TopologicalSorter* ts =
             py::init_rooted(py::make<::snk::graphlib::TopologicalSorter>(),
@@ -100,20 +99,19 @@ void main()
     SNK_TRY {
         while (TopologicalSorter_static_order_1->snk_h_next(n)) {  SNK_KEEP(n); SNK_GC_POLL(30);
             // L31: print(narrow(str, n))
-            str tmp_2 = py::narrow_any_str(n);  SNK_KEEP(n); SNK_CHECK(31);
+            str tmp_2 = py::narrow_any_str(n);  SNK_CHECK(31);
             py::print(tmp_2);  SNK_CHECK(31);
         }
                 SNK_KEEP(n); SNK_CHECK(30);
     } SNK_FINALLY {
-        py::close_generator(TopologicalSorter_static_order_1);
-                SNK_KEEP(TopologicalSorter_static_order_1); SNK_GC();
+        py::close_generator(TopologicalSorter_static_order_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(TopologicalSorter_static_order_1, n); SNK_PASS();
     SNK_TRY {
         ts->add(py::box(str("late")), tuple_of<Any>());  SNK_CHECK_GC(33);
     } SNK_EXCEPT(ValueError, e) {
         // L35: print(e)
         str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(35);
-        py::print(tmp_3);  SNK_KEEP(tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(35);
+        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(35);
     } SNK_END_TRY
 }
 

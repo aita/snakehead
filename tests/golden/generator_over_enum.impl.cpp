@@ -273,7 +273,7 @@ void snk_h_top()
         }
                 SNK_KEEP(elt); SNK_CHECK_GC(42);
     } SNK_FINALLY {
-        py::close_generator(names_1);  SNK_KEEP(names_1); SNK_GC();
+        py::close_generator(names_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(names_1, elt); SNK_PASS();
 
     list<std::pair<Color, Int>> comp_2;  SNK_KEEP(comp_2);
@@ -286,7 +286,7 @@ void snk_h_top()
 
         comp_2.append(elt_2);
     }
-            SNK_KEEP(elt_2); SNK_DROP(pairs_1, elt_2); SNK_CHECK_GC(42);
+            SNK_DROP(pairs_1, elt_2); SNK_CHECK_GC(42);
 
     list<Perm> comp_3;  SNK_KEEP(comp_3);
     Perm elt_3 = py::unset<Perm>();  SNK_KEEP(elt_3);
@@ -298,9 +298,8 @@ void snk_h_top()
 
         comp_3.append(elt_3);
     }
-            SNK_KEEP(elt_3); SNK_DROP(perms_1, elt_3); SNK_CHECK(42);
-    py::print(comp, comp_2, comp_3);
-            SNK_KEEP(comp, comp_2, comp_3); SNK_DROP(comp, comp_2, comp_3); SNK_CHECK_GC(42);
+            SNK_DROP(perms_1, elt_3); SNK_CHECK(42);
+    py::print(comp, comp_2, comp_3);  SNK_DROP(comp, comp_2, comp_3); SNK_CHECK_GC(42);
     Int count43_17 = 0;  SNK_KEEP(count43_17);
     std::pair<Color, Int> counted43_17;  SNK_KEEP(counted43_17);
     generator_over_enum::pairs* pairs_2 = py::make<generator_over_enum::pairs>();

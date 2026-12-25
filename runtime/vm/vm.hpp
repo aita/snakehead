@@ -7,6 +7,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <string>
 
 namespace snakehead::vm {
 
@@ -46,6 +47,9 @@ std::uint64_t call(const char* name, const std::uint64_t* args, std::uint32_t n)
 // exception left it (pending). An exception pending at the call (a cancel) is thrown in where it
 // waits.
 int resume(std::uint64_t gen, std::uint64_t* out);
+// Why the bytes may not be loaded as the module (or the package) `name`, or an empty text: the check of an image
+// from outside the program (docs/design/loading.md, 3), where the VM is built to load modules (else: that it is not).
+std::string verify(const std::uint8_t* bytes, std::size_t size, const std::string& name);
 // The register file's size in slots (a frame's registers are a window into it).
 std::size_t register_slots();
 

@@ -33,36 +33,36 @@ f 134 140 12 again
 f 144 158 30 positive
 162 39 def old(a: List[int], b: Dict[str, int], c: Tuple[int, ...], d: Set[int], e: Type[Parser], g: FrozenSet[int], h: Text) -> List[str]:
 172 40 return [str(len(a) + b["a"] + len(c) + len(d) + len(g)), e("1").text, h]
-f 164 192 39 old
-195 43 def literal(q: LiteralString) -> str:
-197 44 return q + "!"
-201 47 def kind(x: int | str | None | float) -> str:
-203 48 if isinstance(x, int | str):
-204 49 return "int or str"
-206 50 if isinstance(x, NoneType):
-207 51 return "none"
-209 52 return "float"
-213 55 def some(x: int | str | None) -> bool:
-215 56 return isinstance(x, int | None)
-219 69 def main() -> None:
-233 70 print(positive(3), Parser("12").number())
-238 71 for x in (None, -1):
-242 72 try:
-244 73 print(positive(x))
-l 243 246
-248 75 print("ValueError", e)
-l 247 250
-253 76 try:
-254 77 Parser("x").number()
-l 254 255
-257 79 print("SyntaxError", e)
-l 256 259
-261 80 print(old([1], {"a": 2}, (1, 2), {1}, Parser, frozenset({1}), "t"), literal("lit"))
-270 81 print(kind(1), kind("a"), kind(None), kind(1.5), some(None), some("a"), some(1))
-283 82 n = assert_type(len("abc"), int)
-285 83 print(n, list(numbers()))
-293 84 row: Row = {"a": 1, "b": "x"}
-294 85 print(row["a"])
-f 220 295 69 main
-298 88 main()
-f 299 303 1 <module>
+f 164 191 39 old
+194 43 def literal(q: LiteralString) -> str:
+196 44 return q + "!"
+200 47 def kind(x: int | str | None | float) -> str:
+202 48 if isinstance(x, int | str):
+203 49 return "int or str"
+205 50 if isinstance(x, NoneType):
+206 51 return "none"
+208 52 return "float"
+212 55 def some(x: int | str | None) -> bool:
+214 56 return isinstance(x, int | None)
+218 69 def main() -> None:
+232 70 print(positive(3), Parser("12").number())
+237 71 for x in (None, -1):
+241 72 try:
+243 73 print(positive(x))
+l 242 245
+247 75 print("ValueError", e)
+l 246 249
+252 76 try:
+253 77 Parser("x").number()
+l 253 254
+256 79 print("SyntaxError", e)
+l 255 258
+260 80 print(old([1], {"a": 2}, (1, 2), {1}, Parser, frozenset({1}), "t"), literal("lit"))
+268 81 print(kind(1), kind("a"), kind(None), kind(1.5), some(None), some("a"), some(1))
+281 82 n = assert_type(len("abc"), int)
+283 83 print(n, list(numbers()))
+291 84 row: Row = {"a": 1, "b": "x"}
+292 85 print(row["a"])
+f 219 293 69 main
+296 88 main()
+f 297 301 1 <module>
