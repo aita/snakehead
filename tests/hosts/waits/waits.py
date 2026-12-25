@@ -15,19 +15,14 @@ class World:
     def __init__(self) -> None:
         self.items = [Item(i) for i in range(1000)]
         self.rounds = 0
-        self.longest = 0.0
         self.done = False
 
 
 def work(w: World) -> None:
-    last = time.perf_counter()
     while not w.done:
         for i in range(len(w.items)):
             w.items[i] = Item(w.items[i].n + 1)
         w.rounds += 1
-        now = time.perf_counter()
-        w.longest = max(w.longest, now - last)
-        last = now
 
 
 THREADS: list[Thread] = []
@@ -50,8 +45,8 @@ def frame(w: World, seconds: float) -> int:
     return n
 
 
-def finish(w: World) -> str:
+def finish(w: World, went_on: bool) -> str:
+    """`went_on`: what the host saw of the worker while it left it alone."""
     w.done = True
     THREADS.pop().join()
-    went_on = w.longest < 0.6 and w.rounds > 0
     return f"{len(w.items)} items, the worker {'went on' if went_on else 'was held'}, {w.items[7].n - w.rounds}"

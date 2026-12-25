@@ -6336,7 +6336,7 @@ and translate_plain env (k : key) : F.func =
     let data = List.find (fun (k : cls) -> k.dataclass && k.deq) (user_mro c) in
     let compared = List.filter (fun (f : field) -> List.exists (fun (g : field) -> g.fname = f.fname && g.fopts.fcompare) data.dfields) (layout c) in
     let read sub o (f : field) = if may_be_unset c f then checked_field env ctx sub o c f else F.Field (o, cls_index env c, field_index c f) in
-    (* CPython 3.13 on: self.x == other.x and self.y == other.y ... *)
+    (* CPython 3.13 on: True of the same object, whatever its fields' == say; then self.x == other.x and self.y == other.y ... *)
     let checks = List.concat_map (fun (f : field) ->
         let x = fresh ctx and y = fresh ctx in
         let sub = ref [] in
@@ -6382,7 +6382,8 @@ and translate_plain env (k : key) : F.func =
         stmts_of sub @ [ F.If (eq, [], [ F.Return (Some (F.Bool false)) ]) ]) compared in
     let same = xp (F.PCmp F.Eq0) [ xp F.PTypeName [ F.Local 0 ]; xp F.PTypeName [ F.Local 1 ] ] in
     { F.fparams = [ F.TNone; F.TNone ]; fextra = List.init (ctx.n - 2) (fun _ -> F.TNone); fret = F.TNone;
-      fbody = [ F.If (same, stmts_of pre @ checks @ [ F.Return (Some (F.Bool true)) ],
+      fbody = [ F.If (xp F.PIs [ F.Local 0; F.Local 1 ], [ F.Return (Some (F.Bool true)) ], []);
+                F.If (same, stmts_of pre @ checks @ [ F.Return (Some (F.Bool true)) ],
                       [ F.Return (Some (xp F.PIs [ F.Local 0; F.Local 1 ])) ]) ] }
   | KDefault "__eq__" -> { F.fparams = [ F.TNone; F.TNone ]; fextra = []; fret = F.TNone; fbody = [ F.Return (Some (xp (F.PCmp F.Eq0) [ F.Local 0; F.Local 1 ])) ] }
   | KDefault _ ->

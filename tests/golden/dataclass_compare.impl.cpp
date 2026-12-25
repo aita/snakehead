@@ -313,7 +313,7 @@ bool Group::eq_(const Group* other) const
     if (!recursion_depth_)
         return false;
     return this == other || py::py_eq(members, other->members) && py::py_eq(owner, other->owner) &&
-            py::py_eq(parent, other->parent);
+            py::objects_eq(parent, other->parent);
 }
 
 // L71: def main() -> None:

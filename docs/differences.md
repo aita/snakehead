@@ -34,6 +34,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   cannot make `x << n`, which raises there (`(5 << 2**62) & 7`: MemoryError): the shift itself is never made
   (docs/design/integers.md section 9).
 
+- In a program with threads, the values of one f-string are read from module variables and fields before the first of them is
+  turned into text: in `f"{a} {a}"`, with a `__str__` that assigns `a`, both are the first object, where CPython shows the new one second.
+
 - `snakehead.log` under CPython is its twin, which writes the same lines but for times, thread numbers and, in an exception's
   `frames`, what SPEC.md 8.1 item 4 allows. Its keys and values are checked when compiling, where the twin raises ValueError or
   TypeError at the call (stdlib.md, "The log library").

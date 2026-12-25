@@ -440,7 +440,8 @@ def repl_reload(cmd: list[str], env: dict[str, str]) -> int:
                 got.append(line)
         p.stdin.close()
         p.wait(timeout=60)
-    got = [l.replace(str(Path(d).resolve()) + os.sep, "").replace(d + os.sep, "") for l in got[1:] if l and not l.startswith((" ", "Traceback "))]
+    # (the compiler writes a module's path with "/", on Windows too)
+    got = [re.sub(f"({re.escape(str(Path(d).resolve()))}|{re.escape(d)})[/{re.escape(os.sep)}]", "", l) for l in got[1:] if l and not l.startswith((" ", "Traceback "))]
     if got != want:
         print(f"FAIL repl %reload:\n  got  {got}\n  want {want}")
         return 1
@@ -549,6 +550,10 @@ def main() -> int:
             print(r.stdout + r.stderr)
             print("FAIL: shvm does not build")
             return 1
+        # (its path and nothing else, which the driver reads: a linker's notes do not belong there)
+        if len(r.stdout.splitlines()) != 1:
+            print(f"FAIL: runtime/vm/build.py's stdout is not shvm's path alone: {r.stdout!r}")
+            failures += 1
         shvm = Path(r.stdout.strip().splitlines()[-1])
     if args.gc == "checked":
         os.environ["SNAKEHEAD_VM_GC_STEPS"] = "1"

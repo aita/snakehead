@@ -3912,9 +3912,9 @@ bool object_equal(Object* a, Object* b, bool direct = false)
     if (!c->dataclass_eq)
         return false;
     // field by field, as CPython 3.13's (self.x == other.x and ...): a field not set raises
-    // AttributeError where the comparison reaches it; one object in both is asked all the same
+    // AttributeError where the comparison reaches it; one object in both is asked all the same (but in a NamedTuple, a tuple)
     for (const std::uint32_t i : c->eq_fields) {
-        if (!unset_field_check(a, &i, 1) || !unset_field_check(b, &i, 1) || !equal(field_value(a, i), field_value(b, i), c->image, c->field_types[i], true))
+        if (!unset_field_check(a, &i, 1) || !unset_field_check(b, &i, 1) || !equal(field_value(a, i), field_value(b, i), c->image, c->field_types[i], !c->namedtuple))
             return false;
     }
     return true;

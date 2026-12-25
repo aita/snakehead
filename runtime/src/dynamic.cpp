@@ -5620,6 +5620,17 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         enum_members_given(enum_twin((str_of(x[0]).text() + "." + str_of(x[1]).text()).c_str()), x[2].object());
         return Any();
     }
+    if (is("module_attribute"))   // (m, name): a name that module m does not have
+        return raise_built(FaultKind::AttributeError, [&] {
+            return "module '" + std::string(str_of(x[0]).view()) + "' has no attribute '" + std::string(str_of(x[1]).view()) + "'";
+        }), Any();
+    if (is("bytes_like")) {   // a standard module's parameter `data`: the bytes of what holds bytes, as they are now
+        if (is_bytes(x[0]))
+            return x[0];
+        if (is_bytearray(x[0]))
+            return box(bytes(byte_view(x[0])));
+        return type_error(std::string("a bytes-like object is required, not '") + type_name(x[0]) + "'"), Any();
+    }
     if (is("__clone__")) {
         if (is_bytearray(x[0]))
             return box(bytearray(byte_view(x[0])));

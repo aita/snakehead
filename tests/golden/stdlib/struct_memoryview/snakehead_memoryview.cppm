@@ -119,7 +119,8 @@ struct memoryview : Object {
     str _format{};
     bool _readonly{};
     bool _released{};
-    Optional<Int> _hash{};
+    bool _hashed{};
+    Int _hash{};
 
     void init_(std::variant<Memory*, bytearray, bytes, memoryview*> object);
 
@@ -252,7 +253,7 @@ inline std::int64_t MAPPED_{};
 inline str INTS_{};
 inline bytearray NOTHING_ = bytearray::of_object(nullptr);
 
-// L338: def __iter__(self) -> Iterator[int]:
+// L339: def __iter__(self) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct memoryview_ZuZuiter_Zu final : Generator<Int, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
@@ -281,7 +282,7 @@ struct memoryview_ZuZuiter_Zu final : Generator<Int, py::NoneType, py::NoneType>
     void trace_fields(py::Tracer& t) const;
 };
 
-// L348: def __reversed__(self) -> Iterator[int]:
+// L349: def __reversed__(self) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct memoryview_ZuZureversed_Zu final : Generator<Int, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;

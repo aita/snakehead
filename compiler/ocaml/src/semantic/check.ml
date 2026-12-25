@@ -3836,7 +3836,9 @@ and bind_args ?(floats = false) ?(iters = `No) ?recv fs loc (params : param list
     else
       let x = std_arg p.pty a in
       (* (every parameter `data` of a standard module takes what holds bytes: what they are at the call) *)
-      let x = if floats && p.pty = TBytes && p.pname = "data" then Bytes_check.as_bytes x else x in
+      let x = if not (floats && p.pty = TBytes && p.pname = "data") then x
+        else if x.ty = TAny && dynamic_now () && not (Stdmods.in_std_module ()) then dyn_to a.loc ~target:TBytes (dyn "builtin:bytes_like" TAny a.loc [ x ])
+        else Bytes_check.as_bytes x in
       expect_ty a.loc ~target:p.pty x in
   let n = List.length params in
   let positional = List.filter (fun p -> p.pkind = Positional || p.pkind = PosOnly) params in
@@ -4668,6 +4670,20 @@ and call_builtin_fn fs loc n args kws =
   settling uses (fun () -> call_builtin_fn_ fs loc n args kws)
 
 and call_builtin_fn_ fs loc n args kws =
+  match (n, args) with
+  (* hasattr() of a module that is no file (Front answers the others') *)
+  | "hasattr", [ { desc = A.Name m; _ }; { desc = A.Constant (A.Str x); _ } ]
+    when kws = [] && lookup_local fs m = None && (match global_of fs m with Some (GModule (MSys | MArray)) -> true | _ -> false) ->
+    let m = match global_of fs m with Some (GModule MSys) -> "sys" | _ -> "array" in
+    (match Stdmods.defines m x with
+     | Ok b -> mk (Bool b) TBool loc
+     | Error why -> error loc "hasattr() of module %s: %s" m why)
+  (* (Front's, no name that a program can write) *)
+  | _, [ m; x ] when n = Names.module_attribute ->
+    dyn "builtin:module_attribute" TAny loc [ check_expr fs m; check_expr fs x ]
+  | _ -> call_builtin_values fs loc n args kws
+
+and call_builtin_values fs loc n args kws =
   let one () = match simple_args fs loc n args kws 1 with [ x ] -> x | _ -> assert false in
   let empty_literal = match args with
     | [ { desc = A.List [] | A.Tuple [] | A.Dict ([], []); _ } ] -> kws = []
@@ -4688,7 +4704,7 @@ and call_builtin_fn_ fs loc n args kws =
            && List.for_all (fun (k : A.keyword) -> k.arg <> None) kws ->
       (* a generator expression that the built-in consumes whole: a list comprehension (the
          values and their effects are the same, in the same order) *)
-      let eager = List.mem n [ "sorted"; "sum"; "min"; "max"; "list"; "tuple"; "dict"; "set"; "frozenset" ] in
+      let eager = List.mem n [ "sorted"; "sum"; "min"; "max"; "list"; "tuple"; "dict"; "set"; "frozenset"; "bytes"; "bytearray" ] in
       let genexp = List.exists (fun (a : A.expr) -> match a.desc with A.GeneratorExp _ -> true | _ -> false) args in
       if genexp && not eager then None else
       let args = List.map (fun (a : A.expr) -> match a.desc with A.GeneratorExp _ -> genexp_as_list a | _ -> a) args in
@@ -4698,7 +4714,10 @@ and call_builtin_fn_ fs loc n args kws =
       if genexp && not (dyn_boxable all) then error loc "%s() of a generator expression with these arguments is not supported in dynamic code yet" n;
       (* bytes(x) of typed values stays typed, as str(x) does; str(b, encoding) has no typed form *)
       let of_any = match n with
-        | "bytes" | "bytearray" -> List.exists (fun (x : expr) -> match x.ty with TAny | TList TAny | TTupleOf TAny -> true | _ -> false) all
+        | "bytes" | "bytearray" -> List.exists (fun (x : expr) -> match x.ty with
+            | TAny | TList TAny | TTupleOf TAny -> true
+            | TTuple ts -> List.exists (fun t -> t <> TInt) ts   (* (or its TypeError, when it runs) *)
+            | _ -> false) all
         | "str" -> List.length all > 1
         | _ -> true in
       if of_any && (all <> [] || List.mem n [ "list"; "tuple"; "dict"; "set"; "object"; "frozenset" ]) && dyn_boxable all then
@@ -7269,12 +7288,12 @@ and sys_exit fs loc args kws =
     | [ a ] ->
       let x = check_expr fs a in
       let rec ok = function
-        | TInt | TBool | TStr | TNone -> true
+        | TInt | TBool | TStr | TNone | TAny -> true
         | TLiteral (b, _) -> ok b
         | TOptional t -> ok t
         | TUnion ts -> List.for_all ok ts
         | _ -> false in
-      if not (ok x.ty) then
+      if not (ok x.ty) && not (dynamic_now () && dyn_boxable [ x ]) then
         error a.loc "sys.exit() takes an int, a str or None (typeshed's sys._ExitCode), not %s" (ty_name x.ty);
       [ to_any a.loc x ]
     | _ -> error loc "sys.exit() takes at most 1 argument (%d given)" (List.length args) in

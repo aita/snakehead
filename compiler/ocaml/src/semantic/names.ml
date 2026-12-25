@@ -54,6 +54,9 @@ let reserved name =
 (* The prefixes of the names the compiler makes (hidden_prefix) and of the escaped Python names
    (escape_prefix), the only C++ names that begin with "snk_" but the runtime's own (snk_ret_,
    snk_fn_ and snk_named_ of snakehead/check.hpp's macros, none beginning with these two). *)
+(* What a read of a name that a module does not have calls, in dynamic code (Semantic.Front.absent) *)
+let module_attribute = "module attribute"
+
 let hidden_prefix = "snk_h_"
 let escape_prefix = "snk_u_"
 

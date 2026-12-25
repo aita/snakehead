@@ -224,6 +224,8 @@ PROGRAMS += [
     ("genexpat", "tests/modules/genexpat/genexpat.py", "tests/modules/genexpat/genexpat.py", []),
     ("maybeset", "tests/modules/maybeset/maybeset.py", "tests/modules/maybeset/maybeset.py", []),
     ("excshown", "tests/modules/excshown/excshown.py", "tests/modules/excshown/excshown.py", []),
+    # hasattr() of a module of the program's, answered when compiling
+    ("hasnames", "tests/modules/hasnames/hasnames.py", "tests/modules/hasnames/hasnames.py", []),
     # classes below another module's generic one, keyed by a third module's classes
     ("repos", "tests/modules/repos/repos.py", "tests/modules/repos/repos.py", []),
     ("dynexit", "tests/modules/dynexit/dynexit.py", "tests/modules/dynexit/dynexit.py", []),
@@ -266,6 +268,8 @@ PROGRAMS += [
     # CPython's built-in/frozen modules (sys, math, time, itertools, abc) are not shadowed by a file
     # beside the program; the standard modules keep their own math too
     ("shadow_math", "tests/modules/shadow_math/main.py", "tests/modules/shadow_math/main.py", []),
+    # dynamic code: a module that another one passes on, asked for names it lacks
+    ("dynmodname", "tests/modules/dynmodname/app", "tests/modules/dynmodname/app", []),
     ("arcade", "tests/modules/arcade/arcade", "tests/modules/arcade/arcade", []),
     # python -m launch: the package's __init__.py runs before __main__.py, which imports nothing of it
     ("log_names", "tests/modules/log_names/shop", "tests/modules/log_names/shop", []),

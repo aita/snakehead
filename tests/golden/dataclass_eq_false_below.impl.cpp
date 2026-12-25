@@ -120,7 +120,7 @@ void snk_h_top()
             SNK_GC();
     dataclass_eq_false_below::o = py::stored_global<E*>(py::len("a") == 1
             ? py::init_rooted(py::make<E>(), 1, 1) : nullptr);  SNK_GC();
-    py::print(py::py_eq(dataclass_eq_false_below::e, dataclass_eq_false_below::o),
+    py::print(py::objects_eq(dataclass_eq_false_below::e, dataclass_eq_false_below::o),
             py::py_eq(dataclass_eq_false_below::o, dataclass_eq_false_below::e),
             dataclass_eq_false_below::o != none);  SNK_GC();
 }
