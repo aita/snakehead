@@ -329,3 +329,51 @@ using LockedPairWrite = LockedPair;
 #endif
 
 }  // namespace snakehead
+
+// How the program is built with threads, for the linker: names that say it, as of the int's size (int.hpp), which
+// the runtime defines (core.cpp) and each object of the header form refers to. A host's library
+// compiled another way would lay out a list, or take an object's lock, as the rest of the program does not.
+#if defined(SNAKEHEAD_NO_MODULES) && !defined(SNAKEHEAD_MCU)
+#if !defined(SNAKEHEAD_THREADS)
+#define SNAKEHEAD_THREADS_NAME snakehead_program_does_not_import_threading
+#define SNAKEHEAD_THREADS_TEXT "none: the program does not import threading"
+#elif defined(SNAKEHEAD_THREADS_ALONE)
+#define SNAKEHEAD_THREADS_NAME snakehead_program_imports_threading_and_starts_no_thread
+#define SNAKEHEAD_THREADS_TEXT "threading is imported, and no thread started"
+#elif defined(SNAKEHEAD_THREADS_RACY)
+#define SNAKEHEAD_THREADS_NAME snakehead_option_threads_racy
+#define SNAKEHEAD_THREADS_TEXT "--threads=racy"
+#else
+#define SNAKEHEAD_THREADS_NAME snakehead_option_threads_atomic
+#define SNAKEHEAD_THREADS_TEXT "--threads=atomic"
+#endif
+#if defined(SNAKEHEAD_HOST_KEEPS)
+#define SNAKEHEAD_SHARES_NAME snakehead_build_without_host_shares
+#define SNAKEHEAD_SHARES_TEXT "False"
+#else
+#define SNAKEHEAD_SHARES_NAME snakehead_build_with_host_shares
+#define SNAKEHEAD_SHARES_TEXT "True"
+#endif
+extern "C" const char SNAKEHEAD_THREADS_NAME;
+#if defined(SNAKEHEAD_THREADS)
+extern "C" const char SNAKEHEAD_SHARES_NAME;
+#endif
+#if defined(_MSC_VER)
+#pragma detect_mismatch("snakehead --threads", SNAKEHEAD_THREADS_TEXT)
+#if defined(SNAKEHEAD_THREADS)
+#pragma detect_mismatch("snakehead build(host_shares=)", SNAKEHEAD_SHARES_TEXT)
+#endif
+#else
+#if defined(__ELF__) && defined(__has_attribute)
+#if __has_attribute(retain)
+[[gnu::retain]]   // (or --gc-sections drops it, and with it the check)
+#endif
+#endif
+[[gnu::used]] static const char* const snakehead_threads_wanted[] = {
+    &SNAKEHEAD_THREADS_NAME,
+#if defined(SNAKEHEAD_THREADS)
+    &SNAKEHEAD_SHARES_NAME,
+#endif
+};
+#endif
+#endif

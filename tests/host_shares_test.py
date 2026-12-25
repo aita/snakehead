@@ -5,7 +5,8 @@
 
 tests/hosts/shares, built once for each thing its host may do, with the word in the project file and without it:
 Handle::share() that does not compile, begin_sharing() and a second thread that end with a fatal error which names the
-word, and the program with it, used by two threads. Needs the compiler, and clang++.
+word, and the program with it, used by two threads. And a unit compiled for another way of threads than the
+runtime does not link (lock.hpp's names). Needs the compiler, and clang++.
 """
 
 from __future__ import annotations
@@ -31,6 +32,43 @@ CASES: dict[str, tuple[str, bool, str, list[str]]] = {
     "begin_sharing(), said": ("BEGINS", True, "runs", ["1000 ['first']"]),
     "a second thread, not said": ("ENTERS", False, "ends", ["a second thread enters", WORD]),
 }
+
+# how a unit may be compiled: its macros, and the names that it asks the runtime for
+WAYS: dict[str, tuple[list[str], list[str]]] = {
+    "no threading": ([], ["snakehead_program_does_not_import_threading"]),
+    "atomic": (["SNAKEHEAD_THREADS"], ["snakehead_option_threads_atomic", "snakehead_build_with_host_shares"]),
+    "atomic, the host keeps": (["SNAKEHEAD_THREADS", "SNAKEHEAD_HOST_KEEPS"], ["snakehead_option_threads_atomic", "snakehead_build_without_host_shares"]),
+    "racy": (["SNAKEHEAD_THREADS", "SNAKEHEAD_THREADS_RACY"], ["snakehead_option_threads_racy", "snakehead_build_with_host_shares"]),
+    "alone": (
+        ["SNAKEHEAD_THREADS", "SNAKEHEAD_THREADS_RACY", "SNAKEHEAD_THREADS_ALONE", "SNAKEHEAD_HOST_KEEPS"],
+        ["snakehead_program_imports_threading_and_starts_no_thread", "snakehead_build_without_host_shares"],
+    ),
+}
+
+
+def linked(tmp: Path) -> list[str]:
+    """Each way's unit with each way's runtime, which is its names alone: what does not end as it should."""
+    (tmp / "host.cpp").write_text('#include "snakehead/snakehead.hpp"\nint main() { return 0; }\n', encoding="utf-8")
+    ways = list(WAYS.values())
+
+    def compiled(i: int) -> None:
+        macros, names = ways[i]
+        (tmp / f"runtime{i}.cpp").write_text("".join(f'extern "C" const char {n} = 0;\n' for n in [*names, "snakehead_int_is_of_any_size"]), encoding="utf-8")
+        flags = ["-std=c++20", "-fno-exceptions", "-fno-rtti", "-DSNAKEHEAD_NO_MODULES", *(f"-D{m}" for m in macros), f"-I{ROOT / 'runtime' / 'include'}"]
+        subprocess.run(["clang++", *flags, "-c", str(tmp / "host.cpp"), "-o", str(tmp / f"host{i}.o")], check=True, capture_output=True)
+
+    def link(pair: tuple[int, int]) -> str | None:
+        h, r = pair
+        done = subprocess.run(
+            ["clang++", str(tmp / f"host{h}.o"), str(tmp / f"runtime{r}.cpp"), "-Wl,--gc-sections", "-o", str(tmp / f"linked{h}_{r}")], capture_output=True, text=True
+        )
+        lacks = [n for n in ways[h][1] if n not in ways[r][1]]
+        said = [n for n in ways[h][1] if n in done.stderr]
+        return None if said == lacks else f"a unit of {ways[h]} with a runtime of {ways[r]}: {done.stderr[-600:]}"
+
+    with ThreadPoolExecutor(max(1, (os.cpu_count() or 2) // 2)) as pool:
+        list(pool.map(compiled, range(len(ways))))
+        return [w for w in pool.map(link, [(h, r) for h in range(len(ways)) for r in range(len(ways))]) if w is not None]
 
 
 def main() -> int:
@@ -60,6 +98,11 @@ def main() -> int:
     with ThreadPoolExecutor(max(1, (os.cpu_count() or 2) // 2)) as pool:
         wrong = [w for w in pool.map(one, CASES.items()) if w is not None]
     print("\n".join([*wrong, f"{len(CASES) - len(wrong)} of {len(CASES)} as they should be"]))
+    if sys.platform == "linux":
+        with tempfile.TemporaryDirectory() as tmp:
+            mixed = linked(Path(tmp))
+        print("\n".join(mixed) or f"{len(WAYS)} ways of threads: none links with another's runtime")
+        wrong += mixed
     return 1 if wrong else 0
 
 

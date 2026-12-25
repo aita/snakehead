@@ -886,6 +886,10 @@ implemented and tested.
   the two: `share()` of such an object does not compile, and `begin_sharing()` is a fatal error, each with a text that names
   this option. `host_threads=True` includes it. A program that starts threads itself needs neither: the compiler sees what it gives them.
   tests/hosts/shares is an example.
+  A library of the host's that includes the runtime's headers is compiled with the same macros as the program (`snakehead
+  build` gives them to each source that it compiles itself): one compiled for another `--threads`, for a program without `threading`, or for
+  another `host_shares` does not link, and the name that the linker misses says which (`snakehead_option_threads_racy`,
+  `snakehead_build_with_host_shares`).
 
   `build(register=True)`, or a list of modules, writes a record of the program's public functions and classes, which
   a host finds by name ("A host that finds its script classes by name").

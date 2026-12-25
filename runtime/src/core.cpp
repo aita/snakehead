@@ -1297,3 +1297,9 @@ extern "C" void snakehead_memory_figures(unsigned long long* live_bytes, unsigne
 #ifdef SNAKEHEAD_INT_SIZE_NAME   // the int's size for the linker (int.hpp)
 extern "C" const char SNAKEHEAD_INT_SIZE_NAME = 0;
 #endif
+#ifdef SNAKEHEAD_THREADS_NAME   // and how it is built with threads (lock.hpp)
+extern "C" const char SNAKEHEAD_THREADS_NAME = 0;
+#if defined(SNAKEHEAD_THREADS)
+extern "C" const char SNAKEHEAD_SHARES_NAME = 0;
+#endif
+#endif
