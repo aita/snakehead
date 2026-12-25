@@ -47,7 +47,7 @@ inline Any ACT{};
 inline Any LOG{};
 
 // L25: def show(a, b=""):
-SNK_SMALL void show(Any a, Any b = py::box(str("")));
+void show(Any a, Any b = py::box(str("")));
 
 // L34: def cut():
 struct cut_closure_0 {

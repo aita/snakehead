@@ -100,9 +100,9 @@ void main()
     py::Cell<Any>* color = py::make<py::Cell<Any>>();
             SNK_ROOTS(color, (py::stack<snk_u_OuterZpItemZpDeep>) outer_item_deep_obj,
                     (py::stack<snk_u_OuterZpItemZpDeep>) outer_item_deep_obj_1, (Any) tmp_1,
-                    (py::shadow::ErasedWide) held, (Any) x, (Any) snk_u, (str) tmp_2, (str) snk_u_1,
-                    (Any) tmp_3, (str) tmp_4, (str) print_arg0, (str) print_arg1,
-                    (str) print_text2);
+                    (py::shadow::ErasedWide) held, (Any) x, (Any) held43, (Any) held43_2,
+                    (str) tmp_2, (str) held43_3, (Any) held43_4, (str) held43_5, (str) held43_6,
+                    (str) print_arg0, (str) print_arg1, (str) print_text2);
     py::stack<snk_u_OuterZpItemZpDeep> outer_item_deep_obj;  SNK_KEEP(outer_item_deep_obj);
     static constinit const py::dyn::Site site_qualname_1{"__qualname__"};
     py::stack<snk_u_OuterZpItemZpDeep> outer_item_deep_obj_1;  SNK_KEEP(outer_item_deep_obj_1);
@@ -121,18 +121,25 @@ void main()
                 SNK_KEEP(held); SNK_GC();
         for (Any x : held) {  SNK_KEEP(x); SNK_GC_POLL(42);
             // L43: print(x, [x], f"{x!r}", type(x), type(x).__name__, type(x).__qualname__)
-            Any snk_u = py::box(list<Any>{x});  SNK_KEEP(snk_u);
+            Any held43 = x;  SNK_KEEP(held43);
+            Any held43_2 = py::box(list<Any>{x});  SNK_KEEP(held43_2);
+            // L43: print(x, [x], f"{x!r}", type(x), type(x).__name__, type(x).__qualname__)
             str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {x}));
                     SNK_KEEP(tmp_2); SNK_CHECK(43);
-            str snk_u_1 = py::format(tmp_2);  SNK_KEEP(snk_u_1);
-            Any tmp_3 = py::dyn::run(py::dyn::Op(49), "type", {x});  SNK_KEEP(tmp_3); SNK_CHECK(43);
-            str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {x}));
-                    SNK_KEEP(tmp_4); SNK_CHECK(43);
-            Any tmp_5 = py::dyn::run(py::dyn::Op(49), "type", {x});  SNK_DROP(tmp_2); SNK_CHECK(43);
-            Any tmp_6 = py::dyn::getattr(site_qualname_1, tmp_5);  SNK_CHECK(43);
-            str tmp_7 = py::dyn::to_str(tmp_6);  SNK_CHECK(43);
-            py::print(x, snk_u, snk_u_1, tmp_3, tmp_4, tmp_7);
-                    SNK_DROP(snk_u, snk_u_1, tmp_3, tmp_4); SNK_CHECK(43);
+            str held43_3 = py::format(tmp_2);  SNK_KEEP(held43_3);
+            Any held43_4 = py::dyn::run(py::dyn::Op(49), "type", {x});
+                    SNK_KEEP(held43_4); SNK_CHECK(43);
+            str held43_5 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {x}));
+                    SNK_KEEP(held43_5); SNK_CHECK(43);
+            // L43: print(x, [x], f"{x!r}", type(x), type(x).__name__, type(x).__qualname__)
+            Any tmp_3 = py::dyn::run(py::dyn::Op(49), "type", {x});  SNK_DROP(tmp_2); SNK_CHECK(43);
+            Any tmp_4 = py::dyn::getattr(site_qualname_1, tmp_3);  SNK_CHECK(43);
+            str held43_6 = py::dyn::to_str(tmp_4);  SNK_KEEP(held43_6); SNK_CHECK(43);
+            py::print_with(" ", " ", held43);  SNK_DROP(held43); SNK_CHECK(43);
+            py::print_with(" ", " ", held43_2, held43_3);
+                    SNK_DROP(held43_2, held43_3); SNK_CHECK(43);
+            py::print_with(" ", "\n", held43_4, held43_5, held43_6);
+                    SNK_DROP(held43_4, held43_5, held43_6); SNK_CHECK(43);
         }
     }
             SNK_DROP(tmp_1);

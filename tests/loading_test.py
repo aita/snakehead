@@ -116,7 +116,8 @@ def victim(x):
     try:
         xs = [1, "a"]
         d = {"a": 1}
-        print(xs, d, x.name)
+        d["n"] = xs
+        print(x.name)
     except ValueError as e:
         print(e)
     return len(WORD)

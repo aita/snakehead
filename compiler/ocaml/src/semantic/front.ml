@@ -3389,6 +3389,7 @@ and load_program_once ~again ~project source : program =
     type_only_guards (List.combine st.order modules);
     if cycles <> [] then Syntax.Timing.phase "cycle guards" (fun () -> cycle_guards st cycles (List.combine st.order modules));
     let p = { name = prog_name; root = List.nth modules (List.length modules - 1); modules } in
+    Hold.unseen_classes := !loaded <> None || !loads;
     Hold.program p;
     Syntax.Timing.phase "analyses" (fun () -> Passes.analyse ~trial:!Anys.trial p);
     p in

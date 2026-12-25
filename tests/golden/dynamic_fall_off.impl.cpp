@@ -133,8 +133,8 @@ list<Any> outer(Int n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Box>) box_obj, (py::stack<Box>) box_obj_1, (Any) tried_1, (Any) get_1,
-            (Any) get_2, (list<Any>) outer_1);
+    SNK_ROOTS((py::stack<Box>) box_obj, (py::stack<Box>) box_obj_1, (Any) held44, (Any) held44_2,
+            (Any) held45, (Any) held45_2, (Any) held45_3);
 
     py::stack<Box> box_obj;  SNK_KEEP(box_obj);
     py::stack<Box> box_obj_1;  SNK_KEEP(box_obj_1);
@@ -149,14 +149,18 @@ void snk_h_top()
     Any find_2 = dynamic_fall_off::find(list<Int>{1, 2, 3}, 9);  SNK_CHECK(43);
     py::print(find_1, find_2);  SNK_CHECK_GC(43);
     // L44: print(tried("12"), tried("x"))
-    Any tried_1 = dynamic_fall_off::tried("12");  SNK_KEEP(tried_1); SNK_CHECK(44);
-    Any tried_2 = dynamic_fall_off::tried("x");  SNK_CHECK(44);
-    py::print(tried_1, tried_2);  SNK_DROP(tried_1); SNK_CHECK_GC(44);
+    Any held44 = dynamic_fall_off::tried("12");  SNK_KEEP(held44); SNK_CHECK(44);
+    Any held44_2 = dynamic_fall_off::tried("x");  SNK_KEEP(held44_2); SNK_CHECK(44);
+    py::print_with(" ", " ", held44);  SNK_DROP(held44); SNK_CHECK_GC(44);
+    py::print_with(" ", "\n", held44_2);  SNK_DROP(held44_2); SNK_CHECK_GC(44);
     // L45: print(Box(5).get(1), Box(5).get(0), outer(3))
-    Any get_1 = py::init(box_obj.make(), 5)->get(1);  SNK_KEEP(get_1); SNK_CHECK_GC(45);
-    Any get_2 = py::init(box_obj_1.make(), 5)->get(0);  SNK_KEEP(get_2); SNK_CHECK_GC(45);
-    list<Any> outer_1 = dynamic_fall_off::outer(3);  SNK_KEEP(outer_1); SNK_CHECK(45);
-    py::print(get_1, get_2, py::box(outer_1));  SNK_DROP(get_1, get_2, outer_1); SNK_CHECK_GC(45);
+    Any held45 = py::init(box_obj.make(), 5)->get(1);  SNK_KEEP(held45); SNK_CHECK_GC(45);
+    Any held45_2 = py::init(box_obj_1.make(), 5)->get(0);  SNK_KEEP(held45_2); SNK_CHECK_GC(45);
+    // L45: print(Box(5).get(1), Box(5).get(0), outer(3))
+    list<Any> outer_1 = dynamic_fall_off::outer(3);  SNK_CHECK(45);
+    Any held45_3 = py::box(outer_1);  SNK_KEEP(held45_3); SNK_GC();
+    py::print_with(" ", " ", held45, held45_2);  SNK_DROP(held45_2, held45); SNK_CHECK_GC(45);
+    py::print_with(" ", "\n", held45_3);  SNK_DROP(held45_3); SNK_CHECK_GC(45);
 }
 
 // The module's initialisation (dynamic_fall_off.py's top): it runs once, at the first import of the

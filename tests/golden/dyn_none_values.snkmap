@@ -101,6 +101,6 @@ f 198 300 42 many
 f 304 308 37 show
 311 0 
 323 34 print(S().loop(2), T().go([1]))
-329 52 print(U().many(2), U().many(0))
-f 312 332 1 <module>
-336 0 
+333 52 print(U().many(2), U().many(0))
+f 312 340 1 <module>
+344 0 

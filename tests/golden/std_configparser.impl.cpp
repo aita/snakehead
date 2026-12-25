@@ -251,8 +251,9 @@ void edit()
     SNK_ROOTS((::snk::configparser::ConfigParser*) c,
             (::snk::configparser::SectionProxy*) _getitem_1, (list<str>) snk_u,
             (list<std::pair<str, str>>) items_1, (::snk::configparser::SectionProxy*) _getitem_2,
-            (::snk::configparser::SectionProxy*) _getitem_4, (list<str>) snk_u_1,
-            (std::pair<str, ::snk::configparser::SectionProxy*>) popitem_1, (str) value_1);
+            (::snk::configparser::SectionProxy*) _getitem_4, (list<str>) held80,
+            (std::pair<str, ::snk::configparser::SectionProxy*>) held80_2, (list<str>) held80_3,
+            (str) value_1);
 
     ::snk::configparser::ConfigParser* c =
             py::init_rooted(py::make<::snk::configparser::ConfigParser>(),
@@ -296,10 +297,12 @@ void edit()
     c->write(_sys_stdout_2, false);  SNK_CHECK(78);
     c->snk_u_ZuZudelitem_Zu("b");  SNK_CHECK(79);
     // L80: print(c.sections(), c.popitem(), c.sections())
-    list<str> snk_u_1 = c->sections();  SNK_KEEP(snk_u_1);
-    std::pair<str, ::snk::configparser::SectionProxy*> popitem_1 = c->popitem();
-            SNK_KEEP(popitem_1); SNK_CHECK(80);
-    py::print(snk_u_1, popitem_1, c->sections());  SNK_DROP(popitem_1, snk_u_1); SNK_CHECK_GC(80);
+    list<str> held80 = c->sections();  SNK_KEEP(held80);
+    std::pair<str, ::snk::configparser::SectionProxy*> held80_2 = c->popitem();
+            SNK_KEEP(held80_2); SNK_CHECK(80);
+    list<str> held80_3 = c->sections();  SNK_KEEP(held80_3);
+    py::print_with(" ", " ", held80);  SNK_DROP(held80); SNK_CHECK_GC(80);
+    py::print_with(" ", "\n", held80_2, held80_3);  SNK_DROP(held80_2, held80_3); SNK_CHECK_GC(80);
     for (std::int64_t k = 0; k < 4; ) {  SNK_GC_POLL(81);
         const std::int64_t k_end_1 = py::range_block_end(k, 4, 1);
         for (; k < k_end_1; k++) {  SNK_GC();

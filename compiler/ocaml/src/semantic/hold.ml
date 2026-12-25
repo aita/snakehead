@@ -149,7 +149,19 @@ let rec fixed (x : expr) = match x.e with
 
 let text_of (y : expr) = mk (Format [ FValue y ]) TStr y.loc
 
-let text_stores (y : expr) = y.ty <> TStr && Runtime_calls.runs_text y.ty && Levels.expr_level (text_of y) = Heap
+(* Whether the text of an Any may store: the class of its object is any of the program's, or, where modules are
+   loaded or typed at the prompt, one that is not seen here *)
+let any_stores : bool option ref = ref None
+let unseen_classes = ref false   (* (a program that loads modules, or a module that is loaded: Front) *)
+let any_text_stores () = match !any_stores with
+  | Some b -> b
+  | None ->
+    let method_stores (m : meth) = List.mem m.mname [ "__str__"; "__repr__"; "__format__" ] && Levels.callee_level (Method m) = Heap in
+    let b = !Class_consts.open_ended || !unseen_classes || List.exists (fun (c : cls) -> not c.cbuiltin && List.exists method_stores c.methods) !all_classes in
+    any_stores := Some b; b
+
+let text_stores (y : expr) =
+  y.ty <> TStr && Runtime_calls.runs_text y.ty && ((Types.mentions_any y.ty && any_text_stores ()) || Levels.expr_level (text_of y) = Heap)
 
 let texts_in_order (parts : fpart list) =
   let rec go = function
@@ -159,32 +171,52 @@ let texts_in_order (parts : fpart list) =
     | [] -> [] in
   go parts
 
-(* print(a, b): every value is read before the first text is made. The runtime makes the texts of what it is given, in
-   order, and is given a module variable, a field or an item by its place: where a text before it may store,
-   the values are held first. (Of texts made before the call, as a union's: Check.) *)
+(* print(a, b): every value is read before the first text is made. The runtime makes the texts of what it is given, all
+   before it writes, and is given a module variable, a field or an item by its place: where a text may store, or write or raise,
+   the values after it are held first, and what is before it is written by a call of its own. (Of texts made before
+   the call, as a union's: Check.) *)
 let values_first (x : expr) =
   match x.e with
-  | Call (Builtin { bk = Print (_, sep_end); _ } as c, xs, order) ->
+  | Call (Builtin { bk = Print (stderr, sep_end); _ } as c, xs, order) ->
     let first = if sep_end then 2 else 0 in
     let rec placed (y : expr) = match y.e with
       | Local v -> v.vglobal <> None || v.boxed
       | Field _ | Index _ -> true
       | Widen y | NarrowedAs (y, _, _, _) -> placed y
       | _ -> false in
-    let _, _, late = List.fold_left (fun (k, stores, late) y ->
-        if k < first then (k + 1, stores, late) else (k + 1, stores || text_stores y, late || (stores && placed y))) (0, false, false) xs in
+    let stores = Array.of_list (List.mapi (fun k y -> k >= first && text_stores y) xs) in
+    let _, _, late = List.fold_left (fun (k, stored, late) y ->
+        (k + 1, stored || stores.(k), late || (stores.(k) && k > first) || (stored && placed y))) (0, false, false) xs in
     if not late then x
     else begin
       let arr = Array.of_list xs and before = ref [] and last = ref None in
-      let keep i (y : expr) =
-        let t = fresh "held" y.ty y.loc in
-        before := mk_stmt (Assign (t, y)) y.loc :: !before;
-        last := Some t;
-        arr.(i) <- mk (Local t) y.ty y.loc in
-      List.iter (fun i -> if not (fixed arr.(i)) then keep i arr.(i)) order;
-      match !last with
-      | None -> x
-      | Some t -> { x with e = Comp (List.rev (mk_stmt (ExprStmt { x with e = Call (c, Array.to_list arr, order) }) x.loc :: !before), t) }
+      let n = Array.length arr in
+      let order = let given = List.filter (fun i -> i >= 0 && i < n) order in
+        given @ List.filter (fun i -> not (List.mem i given)) (List.init n Fun.id) in
+      let does s = before := mk_stmt s x.loc :: !before in
+      List.iter (fun i ->
+          let y = arr.(i) in
+          (* (a local of dynamic code may not be there yet: its error comes before anything is written) *)
+          if not (fixed y) || (match y.e with Local _ -> y.ty = TAny | _ -> false) then begin
+            let t = fresh "held" y.ty y.loc in
+            does (Assign (t, y));
+            last := Some t;
+            arr.(i) <- mk (Local t) y.ty y.loc
+          end) order;
+      let str s = mk (Str s) TStr x.loc in
+      let sep = if sep_end then arr.(0) else str " " and end_ = if sep_end then arr.(1) else str "\n" in
+      let write from until =   (* the values [from, until), each written with what follows it *)
+        let items = Array.to_list (Array.sub arr from (until - from)) in
+        if from = first && until = n then does (ExprStmt { x with e = Call (c, Array.to_list arr, order) })
+        else does (ExprStmt (Builtins.call_builtin_ (Print (stderr, true)) TNone x.loc (sep :: (if until = n then end_ else sep) :: items)
+                               (List.init (List.length items + 2) Fun.id))) in
+      let from = ref first in
+      for i = first + 1 to n - 1 do
+        if stores.(i) then begin write !from i; from := i end
+      done;
+      write !from n;
+      let t = match !last with Some t -> t | None -> let t = fresh "held" TBool x.loc in does (Assign (t, mk (Bool true) TBool x.loc)); t in
+      { x with e = Comp (List.rev !before, t) }
     end
   | _ -> x
 
@@ -361,6 +393,7 @@ let program (p : program) =
     let b = if holds then body b else b in
     if declines then declining me b else b in
   let seen = ref [] in   (* a function may be found in two of the lists *)
+  any_stores := None;
   if !any_spread || !any_text then Levels.compute p;
   if holds || declines then
     List.iter (fun (m : module_) ->

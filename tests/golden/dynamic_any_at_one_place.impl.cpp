@@ -732,7 +732,8 @@ void snk_h_top()
     static constinit const py::dyn::Site site_b_1{"b"};
     static constinit const py::dyn::Site site_xs_1{"xs"};
             SNK_ROOTS((Any) loads_1, (Buf*) buf_1, (py::shadow::ErasedWide) held,
-                    (str) _dyn_k_76_0_item_1, (str) _dyn_k_76_0_1, (Buf*) buf_2, (Any) tmp_1);
+                    (str) _dyn_k_76_0_item_1, (str) _dyn_k_76_0_1, (Buf*) buf_2, (Any) held102,
+                    (Any) held102_2);
     ::snk::json::snk_h_init();  SNK_CHECK_GC(4);
     dynamic_any_at_one_place::d = py::stored_global<Any>(Any());  SNK_GC();
     dynamic_any_at_one_place::c = py::stored_global<Any>(Any());  SNK_GC();
@@ -807,10 +808,12 @@ void snk_h_top()
     dynamic_any_at_one_place::show(lambda_closure_21{});  SNK_CHECK(100);
     dynamic_any_at_one_place::show(lambda_closure_22{});  SNK_CHECK(101);
     // L102: print(c.b, c.xs)
-    Any tmp_1 = py::dyn::getattr(site_b_1, dynamic_any_at_one_place::c);
-            SNK_KEEP(tmp_1); SNK_CHECK(102);
-    Any tmp_2 = py::dyn::getattr(site_xs_1, dynamic_any_at_one_place::c);  SNK_CHECK(102);
-    py::print(tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK_GC(102);
+    Any held102 = py::dyn::getattr(site_b_1, dynamic_any_at_one_place::c);
+            SNK_KEEP(held102); SNK_CHECK(102);
+    Any held102_2 = py::dyn::getattr(site_xs_1, dynamic_any_at_one_place::c);
+            SNK_KEEP(held102_2); SNK_CHECK(102);
+    py::print_with(" ", " ", held102);  SNK_DROP(held102); SNK_CHECK_GC(102);
+    py::print_with(" ", "\n", held102_2);  SNK_DROP(held102_2); SNK_CHECK_GC(102);
 }
 
 // The module's initialisation (dynamic_any_at_one_place.py's top): it runs once, at the first

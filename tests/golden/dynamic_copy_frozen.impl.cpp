@@ -114,9 +114,10 @@ void main()
     Any o = py::dyn::unbound();  SNK_CHECK(30);
     Any n = py::dyn::unbound();  SNK_CHECK(30);
             SNK_ROOTS(held, p, a, b, f, c, g, e, o, n, (Any) copy_1, (Any) deepcopy_1,
-                    (std::pair<Any, Any>) values_1, (str) tmp_4, (str) tmp_5, (Any) tmp_6,
-                    (Any) tmp_8, (P*) tmp_10, (P*) tmp_11, (Any) tmp_12, (Any) copy_2,
-                    (Any) deepcopy_2, (std::pair<Any, Any>) values_2, (Any) tmp_13, (Any) tmp_14,
+                    (std::pair<Any, Any>) values_1, (Any) held34, (Any) held34_2, (Any) held34_3,
+                    (str) tmp_4, (str) tmp_5, (Any) tmp_6, (Any) tmp_8, (P*) tmp_10, (P*) tmp_11,
+                    (Any) tmp_12, (Any) copy_2, (Any) deepcopy_2, (std::pair<Any, Any>) values_2,
+                    (Any) held39, (Any) held39_2, (Any) held39_3, (Any) tmp_13, (Any) tmp_14,
                     (Any) tmp_16, (Any) tmp_18, (Any) tmp_22, (Any) tmp_23, (Any) tmp_24,
                     (Any) tmp_26, (Any) tmp_28, (Any) tmp_29, (Any) x, (Any) deepcopy_3,
                     (std::pair<Any, Any>) tmp_30, (std::pair<Any, Any>) tmp_31,
@@ -133,7 +134,13 @@ void main()
     a = values_1.first;  SNK_KEEP(a);
     b = values_1.second;  SNK_KEEP(b);
     py::dyn::callmethod(site_append_1, held, {py::box(Int(4))});  SNK_CHECK_GC(33);
-    py::print(p, a, b);  SNK_CHECK_GC(34);
+    // L34: print(p, a, b)
+    Any held34 = p;  SNK_KEEP(held34);
+    Any held34_2 = a;  SNK_KEEP(held34_2);
+    Any held34_3 = b;  SNK_KEEP(held34_3);
+    py::print_with(" ", " ", held34);  SNK_CHECK_GC(34);
+    py::print_with(" ", " ", held34_2);  SNK_CHECK_GC(34);
+    py::print_with(" ", "\n", held34_3);  SNK_CHECK_GC(34);
     // L35: print(a == p, b == p, a is p, type(a).__name__, type(b).__name__, a.any is held, b.any
     //         is held)
     bool tmp_1 = py::dyn::eq(a, p);  SNK_CHECK(35);
@@ -163,7 +170,13 @@ void main()
     c = values_2.first;  SNK_KEEP(c);
     g = values_2.second;  SNK_KEEP(g);
     py::dyn::callmethod(site_append_2, held, {py::box(Int(5))});  SNK_CHECK_GC(38);
-    py::print(f, c, g);  SNK_CHECK_GC(39);
+    // L39: print(f, c, g)
+    Any held39 = f;  SNK_KEEP(held39);
+    Any held39_2 = c;  SNK_KEEP(held39_2);
+    Any held39_3 = g;  SNK_KEEP(held39_3);
+    py::print_with(" ", " ", held39);  SNK_CHECK_GC(39);
+    py::print_with(" ", " ", held39_2);  SNK_CHECK_GC(39);
+    py::print_with(" ", "\n", held39_3);  SNK_CHECK_GC(39);
     // L40: print(g.p is g.q, g.p is p, c.p is p, c == f, g == f)
     Any tmp_13 = py::dyn::getattr(site_p_1, g);  SNK_KEEP(tmp_13); SNK_CHECK(40);
     Any tmp_14 = py::dyn::getattr(site_q_1, g);  SNK_KEEP(tmp_14); SNK_CHECK(40);

@@ -66,12 +66,14 @@ void pop()
     SNK_DEF_RECURSIVE("pop", 25, void);
 
     // L26: print("pop", D[0].popitem(), end="; ")
+    // L26: print("pop", D[0].popitem(), end="; ")
     dict<K*, Int> item_1 = py::unfilled<dict<K*, Int>>();
     SNK_REQUIRE(dict_changed_in_eq::D.item(0, item_1), 26);
-            SNK_ROOTS(item_1, (std::pair<K*, Int>) tmp_1);
-    std::pair<K*, Int> tmp_1 = item_1.popitem();
-            SNK_KEEP(tmp_1); SNK_DROP(item_1); SNK_CHECK_GC(26);
-    py::print_with(" ", "; ", "pop", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(26);
+            SNK_ROOTS(item_1, (std::pair<K*, Int>) held26);
+    std::pair<K*, Int> held26 = item_1.popitem();
+            SNK_KEEP(held26); SNK_DROP(item_1); SNK_CHECK_GC(26);
+    py::print_with(" ", " ", "pop");  SNK_GC();
+    py::print_with(" ", "; ", held26);  SNK_DROP(held26); SNK_CHECK_GC(26);
 }
 
 // L29: def pop_all() -> None:

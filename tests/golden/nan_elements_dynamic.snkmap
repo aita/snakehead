@@ -17,25 +17,25 @@ l 39 60
 l 61 65
 f 29 68 22 store
 71 0 
-87 5 n = float("nan")
-89 6 for x in [n, (1, n), 2.5]:
-100 7 d = {1.0: "one"}
-104 8 s = {1.0, 2.0}
-108 9 print(x in d, d.get(x, "none"), d.pop(x, "gone"), x in s, x in d.keys())
-126 10 s.discard(x)
-129 11 print(len(s), len(s & {1.0}))
-135 12 try:
-137 13 print(d[x])
-l 136 140
-142 15 print("KeyError", e)
-l 141 145
-146 16 try:
-147 17 s.remove(x)
-l 147 149
-151 19 print("KeyError", e)
-l 150 154
-158 38 store(2.5)
-159 39 store(n)
-160 40 store((1, n))
-f 72 163 1 <module>
-167 0 
+88 5 n = float("nan")
+90 6 for x in [n, (1, n), 2.5]:
+101 7 d = {1.0: "one"}
+105 8 s = {1.0, 2.0}
+109 9 print(x in d, d.get(x, "none"), d.pop(x, "gone"), x in s, x in d.keys())
+130 10 s.discard(x)
+133 11 print(len(s), len(s & {1.0}))
+139 12 try:
+141 13 print(d[x])
+l 140 144
+146 15 print("KeyError", e)
+l 145 149
+150 16 try:
+151 17 s.remove(x)
+l 151 153
+155 19 print("KeyError", e)
+l 154 158
+162 38 store(2.5)
+163 39 store(n)
+164 40 store((1, n))
+f 72 167 1 <module>
+171 0 
