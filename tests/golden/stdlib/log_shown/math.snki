@@ -1,0 +1,15 @@
+snakehead-interface 1
+module math (../../stdlib/math.py)
+imports 
+def _floor(x: float) -> int: may raise ValueError, OverflowError; may allocate
+def floor(x: float | int) -> int: may raise ValueError, OverflowError; may allocate; escapes x
+def _frexp_mantissa(x: float) -> float: noalloc
+def _frexp_exponent(x: float) -> int: noalloc
+def frexp(x: float) -> tuple[float, int]: noalloc
+def isnan(x: float) -> bool: noalloc
+def isinf(x: float) -> bool: noalloc
+def isfinite(x: float) -> bool: noalloc
+def _gcd2(a: int, b: int) -> int: may allocate
+def gcd(integers: tuple[int, ...]) -> int: may allocate
+def $init() -> None: may raise ValueError; noalloc
+cpp-interface 6b721d537bca9b8ed0ef19e073bb2091

@@ -138,10 +138,11 @@ class Texts:
     def note_held(self) -> None:
         if self.logs:
             self.hold(self.boxed)
+        # (a held class's bases too: it may have its text from one of them)
         self.held = [
             m
             for k in reversed(self.program.declared)
-            if not k.builtin and (self.holds_anything or any(subclass(k, c) for c in self.held_classes))
+            if not k.builtin and (self.holds_anything or any(subclass(k, c) or subclass(c, k) for c in self.held_classes))
             for m in k.methods
             if m.name == "__str__" or m.name == "__repr__"
         ]

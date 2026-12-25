@@ -1,0 +1,94 @@
+snakehead-interface 1
+module fractions (../../stdlib/fractions.py)
+imports math snakehead_rational
+class _SupportsIntegerRatio: heap
+  def as_integer_ratio() -> tuple[int, int]: noalloc
+def _room(a: int, b: int) -> None: may raise ValueError, OverflowError; may allocate; escapes a, b
+def _power_of_10(n: int) -> int: may raise OverflowError, ZeroDivisionError, ValueError; may allocate
+def _power(base: int, n: int) -> int: may raise OverflowError, ZeroDivisionError, ValueError; may allocate; escapes base
+def _float_ratio(x: float) -> tuple[int, int]: may raise ValueError, OverflowError; may allocate
+def _product(a: int, b: int) -> int: may allocate
+def _hash_algorithm(numerator: int, denominator: int) -> int: may allocate; escapes numerator, denominator
+def _digits(s: str, i: int) -> int: may raise IndexError; may allocate; escapes s, i
+def _parse(text: str) -> tuple[int, int] | None: may raise IndexError, ValueError, OverflowError, ZeroDivisionError; may allocate
+def _round_to_exponent(n: int, d: int, exponent: int, no_neg_zero: bool) -> tuple[bool, int]: may raise OverflowError, ZeroDivisionError, ValueError; may allocate; escapes n, d
+def _round_to_figures(n: int, d: int, figures: int) -> tuple[bool, int, int]: may raise OverflowError, ZeroDivisionError, ValueError; may allocate; escapes n, d
+def _number(s: str, i: int) -> int: may raise IndexError; may allocate; escapes i
+def _float_power(base: float, exponent: float) -> float: may raise ValueError, OverflowError, ZeroDivisionError; may allocate; escapes exponent
+class _Spec: heap
+  field fill: str
+  field align: str
+  field sign: str
+  field no_neg_zero: str
+  field alt: str
+  field zeropad: str
+  field minimumwidth: str
+  field thousands_sep: str
+  field precision: str
+  field frac_separators: str
+  field presentation_type: str
+  def __init__() -> None: noalloc
+def _one_of(spec: str, i: int, chars: str) -> str: may allocate; escapes spec, i
+def _parse_spec(spec: str, of_float: bool) -> _Spec | None: may raise IndexError; may allocate; escapes spec
+def _coprime(numerator: int, denominator: int) -> Fraction: may raise IndexError, ValueError, OverflowError, ZeroDivisionError, TypeError; may allocate; escapes numerator, denominator
+def _add(a: Fraction, b: Fraction) -> Fraction: may raise ZeroDivisionError, OverflowError, IndexError, ValueError, TypeError; may allocate
+def _sub(a: Fraction, b: Fraction) -> Fraction: may raise ZeroDivisionError, OverflowError, IndexError, ValueError, TypeError; may allocate
+def _mul(a: Fraction, b: Fraction) -> Fraction: may raise OverflowError, IndexError, ValueError, ZeroDivisionError, TypeError; may allocate
+def _div(a: Fraction, b: Fraction) -> Fraction: may raise ZeroDivisionError, OverflowError, IndexError, ValueError, TypeError; may allocate
+def _floordiv(a: Fraction, b: Fraction) -> int: may raise ValueError, OverflowError, ZeroDivisionError; may allocate
+def _divmod(a: Fraction, b: Fraction) -> tuple[int, Fraction]: may raise OverflowError, ZeroDivisionError, IndexError, ValueError, TypeError; may allocate
+def _mod(a: Fraction, b: Fraction) -> Fraction: may raise OverflowError, ZeroDivisionError, IndexError, ValueError, TypeError; may allocate
+class Fraction(snakehead_rational.Rational): heap
+  field _numerator: int
+  field _denominator: int
+  def __init__(numerator: Fraction | _SupportsIntegerRatio | float | int | str, denominator: Fraction | int | None) -> None: may raise IndexError, ValueError, OverflowError, ZeroDivisionError, TypeError; may allocate; escapes numerator, denominator
+  def from_number(number: Fraction | _SupportsIntegerRatio | float | int) -> Fraction: may raise IndexError, ValueError, OverflowError, ZeroDivisionError, TypeError; may allocate; escapes number
+  def from_float(f: float | int) -> Fraction: may raise IndexError, ValueError, OverflowError, ZeroDivisionError, TypeError; may allocate; escapes f
+  def is_integer() -> bool: noalloc
+  def as_integer_ratio() -> tuple[int, int]: noalloc
+  def limit_denominator(max_denominator: int) -> Fraction: may raise ValueError, IndexError, OverflowError, ZeroDivisionError, TypeError; may allocate; escapes self
+  def numerator() -> int: noalloc
+  def denominator() -> int: noalloc
+  def __repr__() -> str: may raise ValueError; may allocate
+  def __str__() -> str: may raise ValueError; may allocate
+  def _format_general(match: _Spec) -> str: may raise ValueError, OverflowError, MemoryError; may allocate
+  def _format_float_style(match: _Spec) -> str: may raise ValueError, OverflowError, ZeroDivisionError, MemoryError; may allocate
+  def __format__(format_spec: str) -> str: may raise IndexError, ValueError, OverflowError, MemoryError, ZeroDivisionError; may allocate; escapes format_spec
+  def __add__(other: Fraction | float | int) -> Fraction | float: may raise ZeroDivisionError, OverflowError, IndexError, ValueError, TypeError; may allocate; escapes other
+  def __radd__(other: float | int) -> Fraction | float: may raise IndexError, ValueError, OverflowError, ZeroDivisionError, TypeError; may allocate; escapes other
+  def __sub__(other: Fraction | float | int) -> Fraction | float: may raise ZeroDivisionError, OverflowError, IndexError, ValueError, TypeError; may allocate; escapes other
+  def __rsub__(other: float | int) -> Fraction | float: may raise IndexError, ValueError, OverflowError, ZeroDivisionError, TypeError; may allocate; escapes other
+  def __mul__(other: Fraction | float | int) -> Fraction | float: may raise OverflowError, IndexError, ValueError, ZeroDivisionError, TypeError; may allocate; escapes other
+  def __rmul__(other: float | int) -> Fraction | float: may raise IndexError, ValueError, OverflowError, ZeroDivisionError, TypeError; may allocate; escapes other
+  def __truediv__(other: Fraction | float | int) -> Fraction | float: may raise ZeroDivisionError, OverflowError, IndexError, ValueError, TypeError; may allocate; escapes other
+  def __rtruediv__(other: float | int) -> Fraction | float: may raise IndexError, ValueError, OverflowError, ZeroDivisionError, TypeError; may allocate; escapes other
+  def __floordiv__(other: Fraction | float | int) -> float | int: may raise OverflowError, ZeroDivisionError, IndexError, ValueError, TypeError; may allocate; escapes other
+  def __rfloordiv__(other: float | int) -> float | int: may raise IndexError, ValueError, OverflowError, ZeroDivisionError, TypeError; may allocate; escapes other
+  def __divmod__(other: Fraction | int) -> tuple[int, Fraction]: may raise OverflowError, ZeroDivisionError, IndexError, ValueError, TypeError; may allocate; escapes other
+  def __mod__(other: Fraction | float | int) -> Fraction | float: may raise OverflowError, ZeroDivisionError, IndexError, ValueError, TypeError; may allocate; escapes other
+  def __rmod__(other: float | int) -> Fraction | float: may raise IndexError, ValueError, OverflowError, ZeroDivisionError, TypeError; may allocate; escapes other
+  def _raised(power: int) -> Fraction: may raise OverflowError, ZeroDivisionError, ValueError, IndexError, TypeError; may allocate
+  def __pow__(other: Fraction | float | int) -> Fraction | float: may raise OverflowError, ZeroDivisionError, ValueError, IndexError, TypeError; may allocate; escapes other
+  def __rpow__(other: float | int) -> Fraction | float | int: may raise OverflowError, ZeroDivisionError, ValueError, IndexError, TypeError; may allocate; escapes self, other
+  def __pos__() -> Fraction: may raise IndexError, ValueError, OverflowError, ZeroDivisionError, TypeError; may allocate
+  def __neg__() -> Fraction: may raise IndexError, ValueError, OverflowError, ZeroDivisionError, TypeError; may allocate
+  def __abs__() -> Fraction: may raise IndexError, ValueError, OverflowError, ZeroDivisionError, TypeError; may allocate
+  def __int__() -> int: may raise ZeroDivisionError; may allocate
+  def __float__() -> float: may raise OverflowError, ZeroDivisionError; noalloc
+  def __trunc__() -> int: may raise ZeroDivisionError; may allocate
+  def __floor__() -> int: may raise ZeroDivisionError; may allocate
+  def __ceil__() -> int: may raise ZeroDivisionError; may allocate
+  def __round__(ndigits: int | None) -> Fraction | int: may raise ZeroDivisionError, OverflowError, ValueError, IndexError, TypeError, RecursionError, KeyboardInterrupt; may allocate; escapes ndigits
+  def __hash__() -> int: may allocate
+  def _snakehead_ratio() -> tuple[int, int]: noalloc
+  def __eq__(other: Fraction) -> bool: noalloc
+  def _compared(other: Fraction | float | int) -> int: may raise IndexError, ValueError, OverflowError, ZeroDivisionError, TypeError, RecursionError, KeyboardInterrupt; may allocate; escapes other
+  def __lt__(other: Fraction | float | int) -> bool: may raise IndexError, ValueError, OverflowError, ZeroDivisionError, TypeError, RecursionError, KeyboardInterrupt; may allocate; escapes other
+  def __gt__(other: Fraction | float | int) -> bool: may raise IndexError, ValueError, OverflowError, ZeroDivisionError, TypeError, RecursionError, KeyboardInterrupt; may allocate; escapes other
+  def __le__(other: Fraction | float | int) -> bool: may raise IndexError, ValueError, OverflowError, ZeroDivisionError, TypeError, RecursionError, KeyboardInterrupt; may allocate; escapes other
+  def __ge__(other: Fraction | float | int) -> bool: may raise IndexError, ValueError, OverflowError, ZeroDivisionError, TypeError, RecursionError, KeyboardInterrupt; may allocate; escapes other
+  def __bool__() -> bool: noalloc
+  def __copy__() -> Fraction: noalloc; escapes self
+  def __deepcopy__(memo: dict[int, Any]) -> Fraction: noalloc; escapes self
+def $init() -> None: may raise ValueError; may allocate
+cpp-interface 0770a902a1584940cdef5c6f8b45323b

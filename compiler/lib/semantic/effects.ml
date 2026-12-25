@@ -1154,7 +1154,8 @@ let note_held_texts (bodies : stmt list list) =
       List.iter (iter_expr (fun x -> made x; match x.e with Comp (b, _) -> block b | _ -> ())) (stmt_exprs s))) b in
   List.iter block bodies;
   if !logs then List.iter arg !boxed;
-  held_classes := List.filter (fun (k : cls) -> not k.cbuiltin && (!any || List.exists (subclass k) !held)) !all_classes;
+  (* (a held class's bases too: it may have its text from one of them) *)
+  held_classes := List.filter (fun (k : cls) -> not k.cbuiltin && (!any || List.exists (fun h -> subclass k h || subclass h k) !held)) !all_classes;
   held_texts := List.concat_map (fun (k : cls) -> List.filter (fun (m : meth) -> m.mname = "__str__" || m.mname = "__repr__") k.methods) !held_classes
 
 (* Whether the text of an exception shows objects of [c] by the __repr__ @dataclass generates: not

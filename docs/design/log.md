@@ -294,8 +294,7 @@ so that the two agree.
 - **No hook like slog's `LogValuer`** and no dataclass as a group. A dataclass with a field
   `password` would then be written field by field past its own `__repr__`. The few types of the
   standard library with a text everyone means (the table's dates, `Path`, `UUID`, `Decimal`) are
-  a closed list, not a hook; of them 0.3 has the module `datetime`, and the others come with
-  their modules. Given up:
+  a closed list, not a hook; of them 0.3 has all but `UUID`, whose module it does not have. Given up:
   `user=user` as a JSON object; write `user={"id": user.id, "name": user.name}`.
 - **Secrets by key.** A value whose key (at any depth) is in the redact list is written as
   `"***"`. The list starts as `password`, `passwd`, `secret`, `authorization`, `cookie`,
