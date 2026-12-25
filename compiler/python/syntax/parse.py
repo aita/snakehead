@@ -29,9 +29,8 @@ KINDS = {
 # How deep a tree may be: as the OCaml's, what the stack holds
 DEPTH = 100_000
 
-# `type X = T` is held as `X: TypeAlias = T`, whose annotation has this place; the grammar gives it this name
-TYPE_STATEMENT = A.Loc(-1, 0, 0, 0)
-TYPE_STATEMENT_NAME = "type statement"
+# `type X = T` is held as `X: TypeAlias = T`, whose annotation has the place -1 0 0 0
+TYPE_ALIAS = G.Name("TypeAlias", G.Loc(G.Pos(0, -1, 0), G.Pos(0, 0, 0)))
 
 HELD = "\0"
 
@@ -106,6 +105,8 @@ class Parser:
                 value = G.V_list_Expr([self.part(p) for p in t.parts])
             case "AUGASSIGN":
                 value = G.V_Binop(G.Binop(t.what))
+            case "TYPE":
+                value = G.V_Expr(TYPE_ALIAS)
             case _:
                 value = G.Value()
         return G.Token(KINDS[t.kind], value, loc, "")
@@ -122,11 +123,8 @@ class Parser:
         return [self.optional(x) for x in xs]
 
     def expr(self, x: G.Expr) -> A.Expr:
-        if isinstance(x, G.Name):
-            if x._0.startswith(HELD):
-                return self.held[int(x._0[1:])]
-            if x._0 == TYPE_STATEMENT_NAME:
-                return A.Expr(A.Name("TypeAlias"), TYPE_STATEMENT)
+        if isinstance(x, G.Name) and x._0.startswith(HELD):
+            return self.held[int(x._0[1:])]
         return A.Expr(self.expr_desc(x), place(x.loc))
 
     def expr_desc(self, x: G.Expr) -> A.ExprDesc:

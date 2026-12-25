@@ -4,7 +4,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 
 ## Building and running
 
-Needs OCaml 5.1 or later, dune, Menhir and yojson (opam), and clang++, MSVC, Emscripten or (Linux,
+Needs OCaml 5.1 or later, dune and yojson (opam), and clang++, MSVC, Emscripten or (Linux,
 the header form) g++ 13 or later for `build`.
 
 ```

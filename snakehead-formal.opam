@@ -13,7 +13,6 @@ license: "MIT"
 depends: [
   "ocaml" {>= "5.1"}
   "dune" {>= "3.0"}
-  "menhir" {>= "20230608"}
   "yojson" {>= "2.0"}
   "zarith" {>= "1.12"}
 ]

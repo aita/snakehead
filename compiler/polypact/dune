@@ -1,5 +1,0 @@
-; the trial of polypact's parser (docs/design/parser-generator.md), which compare.py builds: not in what `dune build` builds
-(executable
- (name trial)
- (flags (:standard -w -a))
- (libraries syntax unix))
