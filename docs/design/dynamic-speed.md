@@ -272,7 +272,8 @@ them"), its operands and result in registers:
 
 - ints of the small range are added, subtracted and compared inline, and floats; the bit operations and mixed numbers first thing in the call;
 - the commonest operands are asked for first: an item of a list by an int in its range is read and written at the place, one of a
-  bytes or a bytearray one call deep, in a function that saves no register; a class's method, an Enum's value and an error come after
+  bytes or a bytearray one call deep, in a function that saves no register (written at the place too, the engine of section 9 took 3%
+  fewer instructions, no less time, and 45 KB more); a class's method, an Enum's value and an error come after
   all of the runtime's own types; `[a, b] * n` and `list(xs)` copy blocks;
 - a place that names an attribute (`Site`) keeps how the class it saw last answers: a field's offset, a method, a class attribute. The answers
   (`Answer`) are made once for a class and a name, never changed, and read without a lock: one word, so that a thread never pairs one class

@@ -1,0 +1,12 @@
+snakehead-interface 1
+module dyn_zlib_bytearray (dyn_zlib_bytearray.py)
+imports struct_ zlib
+class Png: heap
+  field buf: Any
+  field parts: Any
+  def __init__() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, zlib.error; may allocate
+  def chunk(tag: bytes, data: Any) -> tuple[int, int, int, int]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, zlib.error, UnicodeEncodeError, MemoryError, Exception, BufferError; may allocate; escapes tag, data
+def bad(x: Any) -> None: may raise AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, zlib.error, UnicodeEncodeError; may allocate; escapes x
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, zlib.error, UnicodeEncodeError, MemoryError, Exception, BufferError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, zlib.error, UnicodeEncodeError, MemoryError, Exception, BufferError, KeyboardInterrupt; may allocate
+cpp-interface af42e00cc900cddc1f761ca8ae9ad9c1

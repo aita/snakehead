@@ -63,8 +63,8 @@ bool snk_u_TreeZpNode::eq_(const snk_u_TreeZpNode* other) const
     py::recursion_guard recursion_depth_;
     if (!recursion_depth_)
         return false;
-    return this == other || value == other->value && py::py_eq(left, other->left) &&
-            py::py_eq(right, other->right);
+    return this == other || value == other->value && py::objects_eq(left, other->left) &&
+            py::objects_eq(right, other->right);
 }
 
 // L20: def total(self) -> int:

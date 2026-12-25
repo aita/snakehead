@@ -224,6 +224,8 @@ PROGRAMS += [
     ("genexpat", "tests/modules/genexpat/genexpat.py", "tests/modules/genexpat/genexpat.py", []),
     ("maybeset", "tests/modules/maybeset/maybeset.py", "tests/modules/maybeset/maybeset.py", []),
     ("excshown", "tests/modules/excshown/excshown.py", "tests/modules/excshown/excshown.py", []),
+    # hasattr() of a module of the program's, answered when compiling
+    ("hasnames", "tests/modules/hasnames/hasnames.py", "tests/modules/hasnames/hasnames.py", []),
     # classes below another module's generic one, keyed by a third module's classes
     ("repos", "tests/modules/repos/repos.py", "tests/modules/repos/repos.py", []),
     ("dynexit", "tests/modules/dynexit/dynexit.py", "tests/modules/dynexit/dynexit.py", []),

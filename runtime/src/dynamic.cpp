@@ -1245,7 +1245,7 @@ void attribute_error(const Any& a, std::string_view name)
 void no_setter(const Any& a, std::string_view name)
 {
     for (const Descriptor* d = a.type(); d != nullptr; d = d->base)   // (an Enum's member: stdlib/_enum.py)
-        if (d->module != nullptr && std::strcmp(d->module, "_enum") == 0)
+        if (d->module != nullptr && d->module[0] == '_' && std::strcmp(d->module, "_enum") == 0)
             return raise_built(FaultKind::AttributeError, [&] { return "<enum 'Enum'> cannot set attribute '" + std::string(name) + "'"; });
     return raise_built(FaultKind::AttributeError, [&] {
         return "property '" + std::string(name) + "' of " + quoted(a) + " object has no setter";
@@ -2118,15 +2118,15 @@ Answer* make_answer(const Descriptor* type, const Site& s, Object* o)
 [[gnu::noinline]] const Answer* find_answer(const Site& s, const Any& o)
 {
     const Descriptor* const type = o.type();
-    if (!has_table(o))
-        return &no_answer;
     std::atomic<Answer*>& chain = answers[(s.hash ^ (reinterpret_cast<std::uintptr_t>(type) >> 4)) & (answer_chains - 1)];
     Answer* const head = chain.load(std::memory_order_acquire);
     for (Answer* a = head; a != nullptr; a = a->next)
-        if (a->type == type && a->hash == s.hash && std::string_view(a->name) == std::string_view(s.name, s.size)) {
+        if (a->type == type && a->hash == s.hash && (a->name == s.name || std::string_view(a->name) == std::string_view(s.name, s.size))) [[likely]] {
             s.last.store(a, std::memory_order_release);
             return a;
         }
+    if (!has_table(o))   // (asked last: a place that classes take turns at misses often)
+        return &no_answer;
     Answer* const made = make_answer(type, s, o.object());
     made->next = head;
     while (!chain.compare_exchange_weak(made->next, made, std::memory_order_acq_rel, std::memory_order_acquire)) {}   // (one made twice is as good)
@@ -5636,6 +5636,13 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
         enum_members_given(enum_twin((str_of(x[0]).text() + "." + str_of(x[1]).text()).c_str()), x[2].object());
         return Any();
     }
+    if (is("bytes_like")) {   // a standard module's parameter `data`: the bytes of what holds bytes, as they are now
+        if (is_bytes(x[0]))
+            return x[0];
+        if (is_bytearray(x[0]))
+            return box(bytes(byte_view(x[0])));
+        return type_error(std::string("a bytes-like object is required, not '") + type_name(x[0]) + "'"), Any();
+    }
     if (is("__clone__")) {
         if (is_bytearray(x[0]))
             return box(bytearray(byte_view(x[0])));
@@ -6453,7 +6460,7 @@ bool enum_prim(const Any& a, bool text, Any& out)
     if (a.object() == nullptr || known(a))
         return false;
     for (const Descriptor* d = a.type(); d != nullptr; d = d->base)
-        if (d->module != nullptr && std::strcmp(d->module, "_enum") == 0)
+        if (d->module != nullptr && d->module[0] == '_' && std::strcmp(d->module, "_enum") == 0)
             if (type_short_name(d) == std::string_view(text ? "StrEnum" : "IntEnum"))
                 return enum_member_value(a, out);
     return false;
@@ -6931,10 +6938,17 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
     case Op::IMod: case Op::IPow: case Op::ILShift: case Op::IRShift: case Op::IAnd: case Op::IOr: case Op::IXor:
         return inplace(static_cast<Op>(static_cast<int>(op) - static_cast<int>(Op::IAdd)), x[0], x[1]);
     case Op::Is: case Op::IsNot: {
-        const bool same = is_sdict(x[0]) && is_sdict(x[1]) ? identity(x[0]) == identity(x[1]) : x[0].type() == x[1].type()
-                          && (x[0].object() != nullptr || x[1].object() != nullptr ? identity(x[0]) == identity(x[1])
-                              : x[0].kind() == Kind::None || equal(x[0], x[1])
-                                    || (x[0].kind() == Kind::Float && std::isnan(x[0].float_value()) && std::isnan(x[1].float_value())));
+        // (numbers by their value, as in PyPy: a float by its bits, and there is one nan, as there is one empty tuple)
+        const auto same_value = [&] {
+            if (x[0].kind() != Kind::Float)
+                return x[0].kind() == Kind::None || equal(x[0], x[1]);
+            const double a = x[0].float_value(), b = x[1].float_value();
+            return std::bit_cast<std::uint64_t>(a) == std::bit_cast<std::uint64_t>(b) || (std::isnan(a) && std::isnan(b));
+        };
+        const auto empty = [](const Any& a) { return is_plain_tuple(a) && list<Any>::of_object(static_cast<ListObject<Any>*>(a.object())).size() == 0; };
+        const bool same = (is_sdict(x[0]) && is_sdict(x[1]) ? identity(x[0]) == identity(x[1])
+                           : x[0].type() == x[1].type() && (x[0].object() != nullptr || x[1].object() != nullptr ? identity(x[0]) == identity(x[1]) : same_value()))
+                          || (empty(x[0]) && empty(x[1]));
         if (!same && is_list(x[0]) && is_list(x[1]) && is_field_list(x[0]) != is_field_list(x[1])) [[unlikely]]
             is_field_list(x[0]) ? check_same_list(x[1].object(), field_list(x[0])->of) : check_same_list(x[0].object(), field_list(x[1])->of);
         return Any::of_bool(same == (op == Op::Is));

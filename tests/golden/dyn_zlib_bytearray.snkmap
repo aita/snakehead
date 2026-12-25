@@ -1,0 +1,335 @@
+snakehead-sourcemap 1
+file struct_.cppm ../../stdlib/struct.py
+67 52 class error(Exception):
+file struct_.impl.cpp ../../stdlib/struct.py
+61 87 def _write_int(out: bytearray, at: int, size: int, little: bool, value: int, /) -> None: ...
+67 91 def _write_float(out: bytearray, at: int, size: int, little: bool, value: float, /) -> None: ...
+75 95 def _write_bytes(out: bytearray, at: int, n: int, value: bytes, /) -> None: ...
+81 99 def _write_pascal(out: bytearray, at: int, n: int, value: bytes, /) -> None: ...
+91 103 def _native_long() -> int: ...
+97 107 def _native_pointer() -> int: ...
+103 111 def _number(value: Any, kind: int, /) -> Any: ...
+118 123 def _int(value: int, code: str, size: int, signed: bool) -> int:
+122 125 bits = 8 * size
+124 126 low = -(1 << (bits - 1)) if signed else 0
+134 127 high = (1 << (bits - 1)) - 1 if signed else (1 << bits) - 1
+145 128 if code == "P":
+148 130 if not -(1 << (bits - 1)) <= value < 1 << bits:
+159 131 raise error("int too large to convert")
+162 132 return value if value >= 0 else value + (1 << bits)
+172 133 if not low <= value <= high:
+174 134 raise error(f"'{code}' format requires {low} <= number <= {high}")
+178 135 return value
+182 138 def _char(value: bytes) -> bytes:
+186 139 if len(value) != 1:
+188 140 raise error("char format requires a bytes object of length 1")
+191 141 return value
+195 144 def _count(function: str, expected: int, got: int) -> None:
+199 145 if got != expected:
+201 146 raise error(f"{function} expected {expected} items for packing (got {got})")
+213 212 def _item_size(code: str, native: bool) -> int:
+215 214 if code in "xcbB?sp":
+216 215 return 1
+218 216 if code in "hHe":
+219 217 return 2
+221 218 if code in "iIf":
+222 219 return 4
+224 220 if code in "qQd":
+225 221 return 8
+227 222 if code in "lL":
+228 223 return _native_long() if native else 4
+230 224 if native and code in "nNP":
+231 225 return _native_pointer()
+233 226 return 0
+238 229 def _groups(format: str) -> tuple[list[tuple[str, int, int, int]], int]:
+242 231 groups: list[tuple[str, int, int, int]] = []
+243 232 native = True
+244 233 i = 0
+245 234 n = len(format)
+246 235 if n and format[0] in "@=<>!":
+247 236 native = format[0] == "@"
+248 237 i = 1
+250 238 size = 0
+251 239 while i < n:
+252 240 c = format[i]
+253 241 i += 1
+254 242 if c in " \t\n\r\f\v":
+255 243 continue
+257 244 count = 1
+258 245 if c in "0123456789":
+260 246 count = ord(c) - ord("0")
+263 247 while i < n and format[i] in "0123456789":
+265 248 digit = ord(format[i]) - ord("0")
+268 249 if count > (_MAX - digit) // 10:
+272 250 raise error("total struct size too long")
+275 251 count = count * 10 + digit
+276 252 i += 1
+278 253 if i >= n:
+280 254 raise error("repeat count given without format specifier")
+283 255 c = format[i]
+284 256 i += 1
+286 257 item = _item_size(c, native)
+287 258 if item == 0:
+289 259 raise error("bad char in struct format")
+291 260 if native and item > 1:
+292 261 size = (size + item - 1) // item * item
+297 262 if count > (_MAX - size) // item:
+301 263 raise error("total struct size too long")
+303 264 groups.append((c, count, size, item))
+304 265 size += count * item
+306 266 return groups, size
+311 269 def _text(format: str | bytes) -> str:
+316 271 if isinstance(format, bytes):
+317 272 text = format.decode("latin-1")
+319 274 format.encode("ascii")
+320 275 text = format
+323 276 if "\0" in text:
+325 277 raise error("embedded null character")
+327 278 return text
+331 313 def _as_int(value: Any) -> int:
+335 314 if isinstance(value, bool):
+337 315 return 1 if value else 0
+340 316 if isinstance(value, int):
+342 317 return value
+345 318 made = _number(value, _AS_INT)
+347 319 if isinstance(made, int):
+349 320 return made
+354 321 raise error("required argument is not an integer")
+358 324 def _as_float(value: Any) -> float:
+364 325 if isinstance(value, float):
+366 326 return value
+369 327 if isinstance(value, bool):
+371 328 return 1.0 if value else 0.0
+374 330 try:
+375 331 made = _number(value, _AS_FLOAT)
+376 332 if isinstance(made, float):
+378 333 return made
+383 334 if isinstance(made, int):
+385 335 return float(made)
+l 375 393
+l 394 395
+396 330 try:
+399 338 raise error("required argument is not a float")
+403 341 def _as_bytes(value: Any, code: str) -> bytes:
+407 342 if isinstance(value, bytes):
+409 343 return value
+412 344 if isinstance(value, bytearray) and code != "c":
+414 345 return bytes(value)
+418 346 if code == "c":
+420 347 raise error("char format requires a bytes object of length 1")
+424 348 raise error(f"argument for '{code}' must be a bytes object")
+429 351 def _truth(value: Any) -> bool:
+433 352 if isinstance(value, bool):
+435 353 return value
+438 354 if isinstance(value, int):
+440 355 return value != 0
+443 356 if isinstance(value, float):
+445 357 return value != 0.0
+448 358 if isinstance(value, str):
+450 359 return len(value) > 0
+453 360 if isinstance(value, bytes):
+455 361 return len(value) > 0
+458 362 if isinstance(value, bytearray):
+460 363 return len(value) > 0
+463 364 if isinstance(value, list):
+465 365 return len(value) > 0
+468 366 if isinstance(value, dict):
+470 367 return len(value) > 0
+473 368 if value is None:
+474 369 return False
+476 370 made = _number(value, _AS_BOOL)
+478 371 if isinstance(made, bool):
+480 372 return made
+485 373 raise error("a '?' takes a bool, a number, a str, bytes, a list, a dict or None here")
+492 376 def _unchanged(out: bytearray, length: int) -> None:
+496 378 if len(out) != length:
+498 379 raise BufferError("Existing exports of data: object cannot be re-sized")
+504 382 def _fill(format: str, out: bytearray, start: int, values: tuple[Any, ...]) -> None:
+513 383 little = not format.startswith((">", "!"))
+514 384 length = len(out)
+515 385 i = 0
+542 386 for code, count, offset, size in _groups(format)[0]:
+548 387 at = start + offset
+549 388 if code == "s":
+551 389 _write_bytes(out, at, count, _as_bytes(values[i], code))
+555 390 i += 1
+556 391 elif code == "p":
+558 392 _write_pascal(out, at, count, _as_bytes(values[i], code))
+562 393 i += 1
+563 394 elif code != "x":
+581 395 for k in range(count):
+595 396 value = values[i]
+598 397 i += 1
+599 398 if code == "c":
+601 399 _write_bytes(out, at + k, 1, _char(_as_bytes(value, code)))
+604 400 elif code == "?":
+606 401 bit = 1 if _truth(value) else 0
+608 402 _unchanged(out, length)
+609 403 _write_int(out, at + k, 1, little, bit)
+610 404 elif code in "efd":
+611 405 real = _as_float(value)
+612 406 _unchanged(out, length)
+613 407 _write_float(out, at + k * size, size, little, real)
+617 409 whole = _int(_as_int(value), code, size, code in "bhilqn")
+620 410 _unchanged(out, length)
+621 411 _write_int(out, at + k * size, size, little, whole)
+629 396 value = values[i]
+632 397 i += 1
+633 398 if code == "c":
+635 399 _write_bytes(out, at + k, 1, _char(_as_bytes(value, code)))
+640 400 elif code == "?":
+642 401 bit = 1 if _truth(value) else 0
+644 402 _unchanged(out, length)
+645 403 _write_int(out, at + k, 1, little, bit)
+646 404 elif code in "efd":
+647 405 real = _as_float(value)
+648 406 _unchanged(out, length)
+649 407 _write_float(out, at + k * size, size, little, real)
+653 409 whole = _int(_as_int(value), code, size, code in "bhilqn")
+656 410 _unchanged(out, length)
+657 411 _write_int(out, at + k * size, size, little, whole)
+670 414 def _expected(format: str) -> int:
+674 416 n = 0
+683 417 for code, count, _offset, _size in _groups(format)[0]:
+689 418 if code in "sp":
+690 419 n += 1
+691 420 elif code != "x":
+692 421 n += count
+696 422 return n
+705 461 def pack(format: str | bytes, /, *values: Any) -> bytes:
+711 463 text = _text(format)
+713 464 out = bytearray(_groups(text)[1])
+718 465 _count("pack", _expected(text), len(values))
+720 466 _fill(text, out, 0, values)
+721 467 return bytes(out)
+725 115 _AS_INT = 0  # its __index__()
+728 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
+729 117 _AS_BOOL = 2  # bool() of it, and of any value
+730 118 _TYPE_NAME = 3  # the name of any value's type
+735 115 _AS_INT = 0  # its __index__()
+file zlib.cppm ../../stdlib/zlib.py
+58 131 class error(Exception):
+66 167 class _Compress:
+g 257
+258 167 class _Compress:
+g 260
+261 167 class _Compress:
+g 264
+265 167 class _Compress:
+g 268
+269 167 class _Compress:
+g 271
+272 167 class _Compress:
+g 274
+275 167 class _Compress:
+file zlib.impl.cpp ../../stdlib/zlib.py
+50 168 def __init__(self, stream: Any) -> None:
+52 169 self._stream: Any = stream
+64 171 def compress(self, data: bytes, /) -> bytes:
+68 181 reply = _deflate(self._stream, data, Z_NO_FLUSH)
+69 182 _check(reply)
+71 183 return _data(reply)
+83 185 def flush(self, mode: int = 4, /) -> bytes:
+89 196 if _c_int(mode) == Z_NO_FLUSH:
+92 197 return b""
+94 198 reply = _deflate(self._stream, b"", mode)
+96 199 _check(reply)
+98 200 return _data(reply)
+104 202 def copy(self) -> _Compress:
+108 204 reply = _copy(self._stream)
+109 205 _check(reply)
+111 206 return _Compress(_made(reply))
+116 208 def __copy__(self) -> _Compress:
+121 209 return self.copy()
+126 211 def __deepcopy__(self, memo: Any, /) -> _Compress:
+131 212 return self.copy()
+140 44 def _failure(reply: Any) -> int: ...
+150 48 def _message(reply: Any) -> str: ...
+160 52 def _data(reply: Any) -> bytes: ...
+170 64 def _made(reply: Any) -> Any: ...
+180 72 def _decompress(data: bytes, wbits: int, bufsize: int) -> Any: ...
+187 76 def _open_deflate(level: int, method: int, wbits: int, mem_level: int, strategy: int, zdict: bytes) -> Any: ...
+194 84 def _deflate(stream: Any, data: bytes, flush: int) -> Any: ...
+204 92 def _copy(stream: Any) -> Any: ...
+214 96 def _crc32(data: bytes, value: int) -> int: ...
+220 100 def _adler32(data: bytes, value: int) -> int: ...
+226 104 def _version(runtime: bool) -> str: ...
+233 139 def _check(reply: Any) -> None:
+237 141 failure = _failure(reply)
+238 142 if failure == 1:
+240 143 raise error(_message(reply))
+243 144 if failure == 2:
+245 145 raise ValueError(_message(reply))
+248 146 if failure == 3:
+250 147 raise MemoryError(_message(reply))
+256 150 def _c_int(value: int) -> int:
+260 151 if value > 2147483647 or value < -2147483648:
+262 152 raise OverflowError("Python int too large to convert to C int")
+265 153 return value
+269 156 def _c_ssize_t(value: int) -> int:
+273 157 if value > 9223372036854775807 or value < -9223372036854775808:
+276 158 raise OverflowError("Python int too large to convert to C ssize_t")
+279 159 return value
+283 162 def _check_zdict(zdict: bytes) -> None:
+287 163 if len(zdict) > 4294967295:
+289 164 raise OverflowError("zdict length does not fit in an unsigned int")
+307 367 def decompress(data: bytes, /, wbits: int = 15, bufsize: int = 16384) -> bytes:
+311 377 _c_int(wbits)
+314 378 if _c_ssize_t(bufsize) < 0:
+318 379 raise ValueError("bufsize must be non-negative")
+321 380 reply = _decompress(data, wbits, bufsize)
+322 381 _check(reply)
+324 382 return _data(reply)
+353 385 def compressobj(level: int = -1, method: int = 8, wbits: int = 15,
+357 411 _check_zdict(zdict)
+360 412 reply = _open_deflate(_c_int(level), _c_int(method), _c_int(wbits), _c_int(memLevel), _c_int(strategy), zdict)
+366 413 _check(reply)
+368 414 return _Compress(_made(reply))
+379 432 def crc32(data: bytes, value: int = 0, /) -> int:
+381 440 return _crc32(data, value & 0xFFFFFFFF)
+391 443 def adler32(data: bytes, value: int = 1, /) -> int:
+393 451 return _adler32(data, value & 0xFFFFFFFF)
+397 127 ZLIB_VERSION: str = _version(False)
+400 128 ZLIB_RUNTIME_VERSION: str = _version(True)
+405 127 ZLIB_VERSION: str = _version(False)
+file dyn_zlib_bytearray.cppm dyn_zlib_bytearray.py
+29 9 class Png:
+g 86
+87 9 class Png:
+g 89
+90 9 class Png:
+file dyn_zlib_bytearray.impl.cpp dyn_zlib_bytearray.py
+29 10 def __init__(self):
+33 11 self.buf = bytearray()
+35 12 self.parts = {"a": bytearray(b"xyz")}
+f 30 39 10 __init__
+42 14 def chunk(self, tag, data):
+46 15 body = bytearray(tag)
+53 16 body += data
+54 17 self.buf += struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body) & 0xFFFFFFFF)
+75 18 return zlib.crc32(self.parts["a"]), zlib.crc32(self.buf), z.crc32(self.buf, 3), crc32(self.buf)
+f 43 97 14 chunk
+100 32 def bad(x):
+104 33 try:
+106 34 print(zlib.crc32(x))
+l 105 110
+112 36 print(e)
+l 111 114
+f 101 115 32 bad
+118 3 import struct
+131 4 import zlib
+134 22 p = Png()
+137 23 print(p.chunk(b"IHDR", b"123"), p.chunk(b"IDAT", bytearray(b"123")), p.buf)
+146 24 print([zlib.crc32(v) for v in (b"a", bytearray(b"a"))])
+157 25 c = 0
+158 26 for v in [bytearray(b"a"), b"b"]:
+165 27 c = zlib.crc32(v, c)
+173 28 print(c)
+174 29 print(zlib.crc32(*[bytearray(b"a")]))
+179 39 for x in (3, "a", [1], None):
+191 40 bad(x)
+196 41 co = zlib.compressobj()
+202 42 packed = co.compress(p.buf) + co.flush()
+210 43 print(zlib.decompress(bytearray(packed)) == p.buf, zlib.adler32(p.buf))
+f 119 221 1 <module>
+225 3 import struct

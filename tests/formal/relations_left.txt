@@ -1,9 +1,9 @@
-# indexes: 2771 of 3229; 2336 of 2786; 1284 of 1414
+# indexes: 2784 of 3243; 2349 of 2800; 1297 of 1428
 # divisors: 149 of 150; 87 of 88; 52 of 52
 # shift counts: 346 of 348; 219 of 219; 61 of 65
-# pop()s: 111 of 131; 96 of 116; 66 of 70
-# bounds: 22450 of 23688; none claimed; none claimed
-# programs with threads, not checked: 103 of 1354; 102 of 1333; 89 of 1226
+# pop()s: 112 of 132; 97 of 117; 67 of 71
+# bounds: 22458 of 23696; none claimed; none claimed
+# programs with threads, not checked: 103 of 1363; 102 of 1342; 89 of 1235
 tests/cases/abstract_class_methods.py:
 tests/cases/alias_beside_module_var.py:
 tests/cases/any_bytes.py:
@@ -222,6 +222,7 @@ tests/cases/dyn_int_of_bool.py:
 tests/cases/dyn_operator.py:
 tests/cases/dyn_slice_texts.py:
 tests/cases/dyn_vars_loop.py:
+tests/cases/dynamic_and_or_mixed.py:
 tests/cases/dynamic_bytes.py:
 tests/cases/dynamic_bytes_basics.py:
 tests/cases/dynamic_bytes_errors.py:
@@ -234,6 +235,7 @@ tests/cases/dynamic_cpp.py:
 tests/cases/dynamic_cpp_classes.py:
 tests/cases/dynamic_cpp_containers.py:
 tests/cases/dynamic_cpp_functions.py:
+tests/cases/dynamic_declined_by_name.py:
 tests/cases/dynamic_dict_changed_in_loop.py:
 tests/cases/dynamic_dict_or.py:
 tests/cases/dynamic_dict_probes.py:
@@ -273,7 +275,9 @@ tests/cases/dynamic_namedtuple_values.py:
 tests/cases/dynamic_nested_class_names.py:
 tests/cases/dynamic_object_identity.py:
 tests/cases/dynamic_object_index.py:
+tests/cases/dynamic_operator_defaults.py:
 tests/cases/dynamic_operator_order.py:
+tests/cases/dynamic_percent_huge_width.py:
 tests/cases/dynamic_properties.py:
 tests/cases/dynamic_property_called.py:
 tests/cases/dynamic_repr_cycles.py:
@@ -283,6 +287,7 @@ tests/cases/dynamic_set_strs.py:
 tests/cases/dynamic_slices_raise.py:
 tests/cases/dynamic_sort_changed.py:
 tests/cases/dynamic_special_results.py:
+tests/cases/dynamic_top_lambdas.py:
 tests/cases/dynamic_type_values.py:
 tests/cases/dynamic_typed_list_changes.py:
 tests/cases/dynamic_typed_list_places.py:
@@ -401,6 +406,7 @@ tests/cases/frame_reuse_shapes.py:
 tests/cases/frames.py:
 tests/cases/from_iterables.py:
 tests/cases/frozenset_keys.py:
+tests/cases/fstring_counter_and_call.py:
 tests/cases/function_values_in_comprehension.py:
 tests/cases/functools_cache.py:
 tests/cases/functools_cache_calls.py:
@@ -2236,6 +2242,10 @@ tests/cases/unset_field_of_field.py:
   TextIOWrapper.read: bound  to 281474976710656 (x2)
   TextIOWrapper.read: bound 0 to
 tests/cases/value_aug_operator.py:
+tests/cases/value_classes.py:
+  main: index
+tests/cases/value_classes_held.py:
+tests/cases/value_classes_kept.py:
 tests/cases/value_operator_keeps.py:
 tests/cases/value_operators.py:
 tests/cases/value_optional_alias.py:
