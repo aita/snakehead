@@ -116,6 +116,7 @@ JOBS = [
         py("tests/certificates.py", "--programs"),
         py("tools/unicode_tables.py", "--check"),
         py("tools/number_tables.py", "--check"),
+        py("compiler/polypact/generate.py", "--check"),
     ]),
     Job("front-end-slow", FULL, FRONT, [
         py("tests/parser/diff_test.py", "--stdlib"),
@@ -127,7 +128,7 @@ JOBS = [
         py("tests/cpython_lib_test.py"),
     ]),
     # the parts of the compiler written in Python give what the OCaml ones give
-    Job("selfhost", FULL, FORMAL, [py("tests/selfhost_test.py"), py("tests/lexer_test.py"), py("tests/syntax_passes_test.py"), py("tests/checker_parts_test.py"),
+    Job("selfhost", FULL, FORMAL, [py("tests/selfhost_test.py"), py("tests/lexer_test.py"), py("tests/parser_port_test.py"), py("tests/syntax_passes_test.py"), py("tests/checker_parts_test.py"),
                                    py("tests/analyses_test.py"), py("tests/checker_replay_test.py")]),
     # the checks extracted from the proofs (formal/), on every test program; then the proofs
     # themselves, and that the extraction snakehead-formal is built with is theirs

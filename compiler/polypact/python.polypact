@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// The grammar of compiler/lib/syntax/parser.mly for polypact (docs/design/parser-generator.md): a trial, no part
+// The grammar of compiler/ocaml/src/syntax/parser.mly for polypact (docs/design/parser-generator.md): a trial, no part
 // of the compiler. The tokens come from the hand-written lexer.
 grammar Pygram
 

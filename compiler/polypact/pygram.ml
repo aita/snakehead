@@ -343,6 +343,15 @@ let ty_float_of_string (s : string) (loc : loc) : float =
 (* The location from the start of one to the end of another, and the empty one at a position *)
 let ty_range_loc (a : loc) (b : loc) : loc = { start = a.start; end_ = b.end_ }
 let ty_empty_loc (p : pos) : loc = { start = p; end_ = p }
+let[@inline] ty_is_empty (l : loc) : bool = l.start.offset = l.end_.offset && l.start.line = l.end_.line && l.start.col = l.end_.col
+
+(* The location of the symbols of a right-hand side: from the first that is not empty to the last *)
+let rec ty_covered (locs : loc list) : loc =
+  match locs with
+  | [ l ] -> l
+  | l :: rest when ty_is_empty l -> ty_covered rest
+  | l :: rest -> ty_range_loc l (List.nth rest (List.length rest - 1))
+  | [] -> no_loc
 
 (* ---------------- S-expressions (canonical form for cross-language tests) ---------------- *)
 
@@ -1090,6 +1099,11 @@ type ty_cx = externs
 type ty_action = Obj.t -> loc -> ty_stack -> loc -> ty_cx -> Obj.t
 
 (* The stack without its first [n] symbols *)
+(* The location of a right-hand side: [l] is that of its last symbol, and the [n] others are on the stack *)
+let ty_stack_loc (s : ty_stack) (n : int) (l : loc) : loc =
+  let rec go (s : ty_stack) n start = if n = 0 then start else go s.ty_b (n - 1) (if ty_is_empty s.ty_l then start else s.ty_l.start) in
+  { start = go s n (if ty_is_empty l then l.end_ else l.start); end_ = l.end_ }
+
 let rec ty_nth (s : ty_stack) (n : int) : ty_stack = if n = 0 then s else ty_nth s.ty_b (n - 1)
 
 (* Actions that several specs need. Symbols are given by their place in the stack: 0 is the last one of
@@ -1534,7 +1548,7 @@ let ty_reduce (env : env) (prod : int) : env =
       (b, { ty_s = f.fstate; ty_v = f.fvalue; ty_l = f.floc; ty_d = f.fdepth; ty_b = rest })
   in
   let f, s = take env.top n in
-  let loc = if n > 0 then ty_range_loc (ty_nth s (n - 1)).ty_l s.ty_l else ty_empty_loc f.floc.end_ in
+  let loc = if n > 0 then ty_stack_loc s.ty_b (n - 1) s.ty_l else ty_empty_loc f.floc.end_ in
   (* The action does not run without the values *)
   let nesting = t.prod_nesting.(prod) in
   let depth = if !void then 0 else if Array.length nesting = 0 then (if n = 1 then s.ty_d else 0) else ty_depth nesting s in
@@ -1548,7 +1562,7 @@ let ty_reduce_void (h : handling_error) : env =
   let t = e.tables in
   let end_ = e.top.floc.end_ in
   let rec below (f : ty_frame) start n =
-    if n = 0 then (f, start) else below (match f.below with Some b -> b | None -> assert false) f.floc.start (n - 1)
+    if n = 0 then (f, start) else below (match f.below with Some b -> b | None -> assert false) (if ty_is_empty f.floc then start else f.floc.start) (n - 1)
   in
   let f, start = below e.top end_ t.prod_len.(h.failed) in
   let e = ty_push e (ty_goto t f.fstate t.prod_lhs.(h.failed)) ty_void { start; end_ } (Some f) in
@@ -2265,14 +2279,28 @@ let ty_glr_syntax_error (t : ty_tables) (g : ty_gss) (frontier : int list) (live
   let desc, _ = ty_describe t (r :: List.map (fun n -> ty_state_error t.state_error (ty_node g n).gstate) frontier) kinds kinds in
   ty_error tok.loc (ty_unexpected desc (ty_err_ctx t r) (ty_text found)) expected found
 
-let rec ty_glr_span_end (g : ty_gss) (e : int) (last : bool) : pos =
-  let ed = ty_edge g e in
-  match ed.leaf with
-  | Some tok -> if last then tok.loc.end_ else tok.loc.start
-  | None ->
-      let d = List.nth ed.derivs (List.length ed.derivs - 1) in
-      let nk = Array.length d.dkids in
-      if nk = 0 then d.dend else ty_glr_span_end g (if last then d.dkids.(nk - 1) else d.dkids.(0)) last
+let ty_glr_span (g : ty_gss) (e : int) : loc =
+  let first ed = List.nth ed.derivs (List.length ed.derivs - 1) in
+  let rec last e =
+    let ed = ty_edge g e in
+    match ed.leaf with
+    | Some tok -> tok.loc.end_
+    | None ->
+        let d = first ed in
+        let nk = Array.length d.dkids in
+        if nk = 0 then d.dend else last d.dkids.(nk - 1)
+  in
+  let end_ = last e in
+  (* The first token that is not empty *)
+  let rec start = function
+    | [] -> end_
+    | e :: todo -> (
+        let ed = ty_edge g e in
+        match ed.leaf with
+        | Some tok -> if ty_is_empty tok.loc then start todo else tok.loc.start
+        | None -> start (Array.fold_right (fun k todo -> k :: todo) (first ed).dkids todo))
+  in
+  { start = start [ e ]; end_ }
 
 (* Find the best readings of every edge below [root], and score it by them: the number of #[prefer]
    productions they contain. The highest score is the best. *)
@@ -2341,7 +2369,7 @@ let ty_glr_eval (t : ty_tables) (g : ty_gss) (root : int) (errors : syntax_error
         | None -> (
             let d, ties = ty_glr_choose ed in
             if ties > 1 && not first then begin
-              let loc = { start = ty_glr_span_end g e false; end_ = ty_glr_span_end g e true } in
+              let loc = ty_glr_span g e in
               fail ed (ty_error_of (ty_msg "ambiguous input: {0} ways to read this as {1}" [ string_of_int ties; ty_text t.nt_names.(t.prod_lhs.(d.dprod)) ]) loc) loc;
               go rest
             end
@@ -2352,7 +2380,7 @@ let ty_glr_eval (t : ty_tables) (g : ty_gss) (root : int) (errors : syntax_error
                   let get k = match (ty_edge g k).gvalue with Some v -> v | None -> assert false in
                   let push below k = let v, l, d = get k in { ty_s = 0; ty_v = v; ty_l = l; ty_d = d; ty_b = below } in
                   let s = Array.fold_left push ty_no_stack d.dkids in
-                  let loc = if d.dkids = [||] then ty_empty_loc d.dend else ty_range_loc (let _, l, _ = get d.dkids.(0) in l) s.ty_l in
+                  let loc = if d.dkids = [||] then ty_empty_loc d.dend else ty_stack_loc s.ty_b (Array.length d.dkids - 1) s.ty_l in
                   Option.iter (fun f -> f false d.dprod loc) seen;
                   if Array.exists (fun k -> (ty_edge g k).gvoid) d.dkids then begin
                     ed.gvoid <- true;
@@ -5096,7 +5124,7 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     ty_loop c toks tok (ty_goto_known c.ft state (Array.unsafe_get c.ft.prod_lhs prod)) (Obj.repr []) loc 0 b0
   | 3 | 15 | 81 | 89 | 100 | 149 | 222 | 227 | 234 | 319 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s (Array.unsafe_get c.ft.prod_lhs prod)) (Obj.repr (v :: (Obj.obj below.ty_v : Obj.t list))) loc (ty_max d below.ty_d) b2
   | 4 | 16 | 40 | 49 | 72 | 82 | 90 | 97 | 101 | 107 | 150 | 173 | 223 | 228 | 235 | 320 | 397 ->
     ty_loop c toks tok (ty_goto_known c.ft below.ty_s (Array.unsafe_get c.ft.prod_lhs prod)) (Obj.repr (List.rev (Obj.obj v : Obj.t list))) l d below
@@ -5108,18 +5136,18 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     ty_loop c toks tok (ty_goto_known c.ft below.ty_s 4) (ty_a9 v l below l c.fx) l d below
   | 10 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 7) (ty_a10 v l below loc c.fx) loc (ty_max d below.ty_d) b2
   | 11 ->
     ty_loop c toks tok (ty_goto_known c.ft below.ty_s 13) (ty_m_empty v l below l c.fx) l d below
   | 12 | 115 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s (Array.unsafe_get c.ft.prod_lhs prod)) (ty_m_empty v l below loc c.fx) loc 0 b2
   | 13 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s 13) (ty_a13 v l below loc c.fx) loc (ty_max d below.ty_d) b3
   | 14 | 38 | 47 | 70 | 80 | 88 | 95 | 105 | 148 | 171 | 221 | 226 | 233 ->
     ty_loop c toks tok (ty_goto_known c.ft below.ty_s (Array.unsafe_get c.ft.prod_lhs prod)) (Obj.repr [ v ]) l d below
@@ -5127,7 +5155,7 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
     let b4 = b3.ty_b in
-    let loc = ty_range_loc b3.ty_l l in
+    let loc = if ty_is_empty b3.ty_l then ty_stack_loc below 3 l else ty_range_loc b3.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b4.ty_s 18) (ty_a17 v l below loc c.fx) loc below.ty_d b4
   | 19 | 20 ->
     let deep = d + 1 in
@@ -5143,7 +5171,7 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
     let b4 = b3.ty_b in
-    let loc = ty_range_loc b3.ty_l l in
+    let loc = if ty_is_empty b3.ty_l then ty_stack_loc below 3 l else ty_range_loc b3.ty_l l in
     let deep = (ty_max (ty_max d below.ty_d) b3.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     (match (ty_a23 v l below loc c.fx) with
@@ -5154,14 +5182,14 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
     let b4 = b3.ty_b in
-    let loc = ty_range_loc b3.ty_l l in
+    let loc = if ty_is_empty b3.ty_l then ty_stack_loc below 3 l else ty_range_loc b3.ty_l l in
     let deep = d + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b4.ty_s 12) (ty_a24 v l below loc c.fx) loc deep b4
   | 25 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     (match (ty_a25 v l below loc c.fx) with
     | exception Ty_error (m, at) -> ty_failed c toks tok state v l d below prod m at
     | value ->
@@ -5169,7 +5197,7 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
   | 26 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     let deep = (ty_max d b2.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     (match (ty_a26 v l below loc c.fx) with
@@ -5179,7 +5207,7 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
   | 27 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     let deep = (ty_max d b2.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     (match (ty_a27 v l below loc c.fx) with
@@ -5194,7 +5222,7 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     ty_loop c toks tok (ty_goto_known c.ft below.ty_s 12) (ty_a30 v l below l c.fx) l d below
   | 33 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     let deep = d + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 12) (ty_a33 v l below loc c.fx) loc deep b2
@@ -5203,26 +5231,26 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
   | 37 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     let deep = (ty_max d below.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s 12) (ty_a37 v l below loc c.fx) loc deep b3
   | 39 | 48 | 71 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s (Array.unsafe_get c.ft.prod_lhs prod)) (Obj.repr (v :: (Obj.obj b2.ty_v : Obj.t list))) loc 0 b3
   | 41 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 12) (ty_a41 v l below loc c.fx) loc 0 b2
   | 42 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 12) (ty_a42 v l below loc c.fx) loc 0 b2
   | 43 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     let deep = d + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     (match (ty_a43 v l below loc c.fx) with
@@ -5232,35 +5260,35 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
   | 46 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     let deep = (ty_max d below.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s 12) (ty_a46 v l below loc c.fx) loc deep b3
   | 50 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 12) (ty_a50 v l below loc c.fx) loc 0 b2
   | 51 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
     let b4 = b3.ty_b in
-    let loc = ty_range_loc b3.ty_l l in
+    let loc = if ty_is_empty b3.ty_l then ty_stack_loc below 3 l else ty_range_loc b3.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b4.ty_s 12) (ty_a51 v l below loc c.fx) loc 0 b4
   | 54 ->
     ty_loop c toks tok (ty_goto_known c.ft below.ty_s 32) (ty_a54 v l below l c.fx) l d below
   | 55 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s 32) (ty_a55 v l below loc c.fx) loc (ty_max d b2.ty_d) b3
   | 57 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s 57) (ty_a57 v l below loc c.fx) loc 0 b3
   | 60 | 61 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s (Array.unsafe_get c.ft.prod_lhs prod)) (ty_a60 v l below loc c.fx) loc 0 b2
   | 62 ->
     ty_loop c toks tok (ty_goto_known c.ft below.ty_s 58) (ty_a62 v l below l c.fx) l d below
@@ -5268,14 +5296,14 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     ty_loop c toks tok (ty_goto_known c.ft below.ty_s 58) (ty_a63 v l below l c.fx) l d below
   | 64 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     (match (ty_a64 v l below loc c.fx) with
     | exception Ty_error (m, at) -> ty_failed c toks tok state v l d below prod m at
     | value ->
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 58) value loc 0 b2)
   | 65 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     (match (ty_a65 v l below loc c.fx) with
     | exception Ty_error (m, at) -> ty_failed c toks tok state v l d below prod m at
     | value ->
@@ -5284,7 +5312,7 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     ty_loop c toks tok (ty_goto_known c.ft below.ty_s 37) (ty_a66 v l below l c.fx) l d below
   | 67 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 37) (ty_a67 v l below loc c.fx) loc 0 b2
   | 68 ->
     ty_loop c toks tok (ty_goto_known c.ft below.ty_s 37) (ty_a68 v l below l c.fx) l d below
@@ -5293,23 +5321,23 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
   | 74 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s 38) below.ty_v loc 0 b3
   | 75 ->
     ty_loop c toks tok (ty_goto_known c.ft below.ty_s 60) (ty_a75 v l below l c.fx) l d below
   | 76 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 60) (ty_a76 v l below loc c.fx) loc 0 b2
   | 77 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s 60) (ty_a77 v l below loc c.fx) loc 0 b3
   | 78 | 104 | 120 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s (Array.unsafe_get c.ft.prod_lhs prod)) v loc d b3
   | 83 ->
     let b2 = below.ty_b in
@@ -5318,7 +5346,7 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     let b5 = b4.ty_b in
     let b6 = b5.ty_b in
     let b7 = b6.ty_b in
-    let loc = ty_range_loc b6.ty_l l in
+    let loc = if ty_is_empty b6.ty_l then ty_stack_loc below 6 l else ty_range_loc b6.ty_l l in
     let deep = (ty_max below.ty_d b5.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b7.ty_s 8) (ty_a83 v l below loc c.fx) loc deep b7
@@ -5327,7 +5355,7 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     let b3 = b2.ty_b in
     let b4 = b3.ty_b in
     let b5 = b4.ty_b in
-    let loc = ty_range_loc b4.ty_l l in
+    let loc = if ty_is_empty b4.ty_l then ty_stack_loc below 4 l else ty_range_loc b4.ty_l l in
     let deep = (ty_max (ty_max d below.ty_d) b3.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b5.ty_s 8) (ty_a86 v l below loc c.fx) loc deep b5
@@ -5338,7 +5366,7 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     let b5 = b4.ty_b in
     let b6 = b5.ty_b in
     let b7 = b6.ty_b in
-    let loc = ty_range_loc b6.ty_l l in
+    let loc = if ty_is_empty b6.ty_l then ty_stack_loc below 6 l else ty_range_loc b6.ty_l l in
     let deep = (ty_max (ty_max (ty_max d below.ty_d) b3.ty_d) b5.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     (match (ty_a87 v l below loc c.fx) with
@@ -5351,7 +5379,7 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     let b4 = b3.ty_b in
     let b5 = b4.ty_b in
     let b6 = b5.ty_b in
-    let loc = ty_range_loc b5.ty_l l in
+    let loc = if ty_is_empty b5.ty_l then ty_stack_loc below 5 l else ty_range_loc b5.ty_l l in
     let deep = (ty_max (ty_max (ty_max d below.ty_d) b2.ty_d) b3.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b6.ty_s 8) (ty_a93 v l below loc c.fx) loc deep b6
@@ -5359,26 +5387,26 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
     let b4 = b3.ty_b in
-    let loc = ty_range_loc b3.ty_l l in
+    let loc = if ty_is_empty b3.ty_l then ty_stack_loc below 3 l else ty_range_loc b3.ty_l l in
     let deep = (ty_max d below.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b4.ty_s 8) (ty_a94 v l below loc c.fx) loc deep b4
   | 96 | 106 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s (Array.unsafe_get c.ft.prod_lhs prod)) (Obj.repr (v :: (Obj.obj b2.ty_v : Obj.t list))) loc (ty_max d b2.ty_d) b3
   | 98 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
     let b4 = b3.ty_b in
-    let loc = ty_range_loc b3.ty_l l in
+    let loc = if ty_is_empty b3.ty_l then ty_stack_loc below 3 l else ty_range_loc b3.ty_l l in
     let deep = (ty_max d b2.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b4.ty_s 8) (ty_a98 v l below loc c.fx) loc deep b4
   | 102 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     let deep = (ty_max d below.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     (match (ty_a102 v l below loc c.fx) with
@@ -5387,7 +5415,7 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 8) value loc deep b2)
   | 103 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     let deep = (ty_max d below.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     (match (ty_a103 v l below loc c.fx) with
@@ -5397,7 +5425,7 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
   | 108 | 116 | 117 | 155 | 298 | 299 | 414 | 416 | 427 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s (Array.unsafe_get c.ft.prod_lhs prod)) below.ty_v loc below.ty_d b3
   | 111 ->
     let b2 = below.ty_b in
@@ -5408,7 +5436,7 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     let b7 = b6.ty_b in
     let b8 = b7.ty_b in
     let b9 = b8.ty_b in
-    let loc = ty_range_loc b8.ty_l l in
+    let loc = if ty_is_empty b8.ty_l then ty_stack_loc below 8 l else ty_range_loc b8.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b9.ty_s 25) (ty_a111 v l below loc c.fx) loc (ty_max (ty_max (ty_max d b2.ty_d) b4.ty_d) b6.ty_d) b9
   | 112 ->
     let b2 = below.ty_b in
@@ -5420,7 +5448,7 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     let b8 = b7.ty_b in
     let b9 = b8.ty_b in
     let b10 = b9.ty_b in
-    let loc = ty_range_loc b9.ty_l l in
+    let loc = if ty_is_empty b9.ty_l then ty_stack_loc below 9 l else ty_range_loc b9.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b10.ty_s 25) (ty_a112 v l below loc c.fx) loc (ty_max (ty_max (ty_max d b2.ty_d) b4.ty_d) b6.ty_d) b10
   | 113 ->
     let b2 = below.ty_b in
@@ -5428,7 +5456,7 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     let b4 = b3.ty_b in
     let b5 = b4.ty_b in
     let b6 = b5.ty_b in
-    let loc = ty_range_loc b5.ty_l l in
+    let loc = if ty_is_empty b5.ty_l then ty_stack_loc below 5 l else ty_range_loc b5.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b6.ty_s 26) (ty_a113 v l below loc c.fx) loc (ty_max (ty_max d b2.ty_d) b3.ty_d) b6
   | 114 | 119 | 133 | 326 | 342 | 353 | 358 | 370 ->
     let b0 = { ty_s = state; ty_v = v; ty_l = l; ty_d = d; ty_b = below } in
@@ -5439,7 +5467,7 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     let b3 = b2.ty_b in
     let b4 = b3.ty_b in
     let b5 = b4.ty_b in
-    let loc = ty_range_loc b4.ty_l l in
+    let loc = if ty_is_empty b4.ty_l then ty_stack_loc below 4 l else ty_range_loc b4.ty_l l in
     let deep = (ty_max (ty_max d below.ty_d) b3.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b5.ty_s (Array.unsafe_get c.ft.prod_lhs prod)) (ty_a118 v l below loc c.fx) loc deep b5
@@ -5448,14 +5476,14 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     let b3 = b2.ty_b in
     let b4 = b3.ty_b in
     let b5 = b4.ty_b in
-    let loc = ty_range_loc b4.ty_l l in
+    let loc = if ty_is_empty b4.ty_l then ty_stack_loc below 4 l else ty_range_loc b4.ty_l l in
     let deep = (ty_max (ty_max d below.ty_d) b3.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b5.ty_s 39) (ty_a121 v l below loc c.fx) loc deep b5
   | 122 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     let deep = d + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s 21) (ty_a122 v l below loc c.fx) loc deep b3
@@ -5464,21 +5492,21 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     let b3 = b2.ty_b in
     let b4 = b3.ty_b in
     let b5 = b4.ty_b in
-    let loc = ty_range_loc b4.ty_l l in
+    let loc = if ty_is_empty b4.ty_l then ty_stack_loc below 4 l else ty_range_loc b4.ty_l l in
     let deep = (ty_max d b3.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b5.ty_s 21) (ty_a123 v l below loc c.fx) loc deep b5
   | 126 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 73) (ty_a126 v l below loc c.fx) loc d b2
   | 127 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 73) (ty_a127 v l below loc c.fx) loc 0 b2
   | 128 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     (match (ty_a128 v l below loc c.fx) with
     | exception Ty_error (m, at) -> ty_failed c toks tok state v l d below prod m at
     | value ->
@@ -5487,21 +5515,21 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
     let b4 = b3.ty_b in
-    let loc = ty_range_loc b3.ty_l l in
+    let loc = if ty_is_empty b3.ty_l then ty_stack_loc below 3 l else ty_range_loc b3.ty_l l in
     (match (ty_a129 v l below loc c.fx) with
     | exception Ty_error (m, at) -> ty_failed c toks tok state v l d below prod m at
     | value ->
     ty_loop c toks tok (ty_goto_known c.ft b4.ty_s 73) value loc 0 b4)
   | 132 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     (match (ty_a132 v l below loc c.fx) with
     | exception Ty_error (m, at) -> ty_failed c toks tok state v l d below prod m at
     | value ->
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 23) value loc (ty_max d below.ty_d) b2)
   | 135 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     let deep = d + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 87) (ty_a135 v l below loc c.fx) loc deep b2
@@ -5509,14 +5537,14 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     ty_loop c toks tok (ty_goto_known c.ft below.ty_s 81) (ty_a136 v l below l c.fx) l d below
   | 138 | 202 | 209 | 278 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     let deep = below.ty_d + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s (Array.unsafe_get c.ft.prod_lhs prod)) (ty_a138 v l below loc c.fx) loc deep b2
   | 139 | 203 | 210 | 279 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     let deep = (ty_max d b2.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s (Array.unsafe_get c.ft.prod_lhs prod)) (ty_a139 v l below loc c.fx) loc deep b3
@@ -5525,7 +5553,7 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     let b3 = b2.ty_b in
     let b4 = b3.ty_b in
     let b5 = b4.ty_b in
-    let loc = ty_range_loc b4.ty_l l in
+    let loc = if ty_is_empty b4.ty_l then ty_stack_loc below 4 l else ty_range_loc b4.ty_l l in
     let deep = (ty_max (ty_max d b2.ty_d) b3.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b5.ty_s 16) (ty_a142 v l below loc c.fx) loc deep b5
@@ -5536,7 +5564,7 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
   | 146 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     let deep = b2.ty_d + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     (match (ty_a146 v l below loc c.fx) with
@@ -5545,7 +5573,7 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s 62) value loc deep b3)
   | 151 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     let deep = (ty_max d below.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 72) (ty_a151 v l below loc c.fx) loc deep b2
@@ -5559,18 +5587,18 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     ty_loop c toks tok (ty_goto_known c.ft below.ty_s 84) (ty_a154 v l below l c.fx) l deep below
   | 156 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 84) (ty_a156 v l below loc c.fx) loc 0 b2
   | 157 | 158 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     let deep = below.ty_d + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s 84) (ty_a157 v l below loc c.fx) loc deep b3
   | 159 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 84) (ty_a159 v l below loc c.fx) loc 0 b2
   | 161 ->
     ty_loop c toks tok (ty_goto_known c.ft below.ty_s 144) (ty_a161 v l below l c.fx) l d below
@@ -5578,13 +5606,13 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
     let b4 = b3.ty_b in
-    let loc = ty_range_loc b3.ty_l l in
+    let loc = if ty_is_empty b3.ty_l then ty_stack_loc below 3 l else ty_range_loc b3.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b4.ty_s 84) (ty_a162 v l below loc c.fx) loc 0 b4
   | 163 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
     let b4 = b3.ty_b in
-    let loc = ty_range_loc b3.ty_l l in
+    let loc = if ty_is_empty b3.ty_l then ty_stack_loc below 3 l else ty_range_loc b3.ty_l l in
     let deep = b2.ty_d + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b4.ty_s 84) (ty_a163 v l below loc c.fx) loc deep b4
@@ -5594,7 +5622,7 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     let b4 = b3.ty_b in
     let b5 = b4.ty_b in
     let b6 = b5.ty_b in
-    let loc = ty_range_loc b5.ty_l l in
+    let loc = if ty_is_empty b5.ty_l then ty_stack_loc below 5 l else ty_range_loc b5.ty_l l in
     let deep = b4.ty_d + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b6.ty_s 84) (ty_a164 v l below loc c.fx) loc deep b6
@@ -5602,14 +5630,14 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
     let b4 = b3.ty_b in
-    let loc = ty_range_loc b3.ty_l l in
+    let loc = if ty_is_empty b3.ty_l then ty_stack_loc below 3 l else ty_range_loc b3.ty_l l in
     let deep = (ty_max below.ty_d b3.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b4.ty_s 84) (ty_a165 v l below loc c.fx) loc deep b4
   | 166 | 181 | 269 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     let deep = b2.ty_d + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s (Array.unsafe_get c.ft.prod_lhs prod)) (ty_a166 v l below loc c.fx) loc deep b3
@@ -5617,21 +5645,21 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     ty_loop c toks tok (ty_goto_known c.ft below.ty_s (Array.unsafe_get c.ft.prod_lhs prod)) (ty_a167 v l below l c.fx) l d below
   | 168 | 179 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s (Array.unsafe_get c.ft.prod_lhs prod)) (ty_a168 v l below loc c.fx) loc 0 b2
   | 169 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s 95) (ty_a169 v l below loc c.fx) loc 0 b3
   | 170 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s 95) (ty_a170 v l below loc c.fx) loc 0 b3
   | 172 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 146) (Obj.repr (v :: (Obj.obj below.ty_v : Obj.t list))) loc 0 b2
   | 174 ->
     (match (ty_a174 v l below l c.fx) with
@@ -5649,15 +5677,15 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
   | 182 | 341 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s (Array.unsafe_get c.ft.prod_lhs prod)) (ty_a182 v l below loc c.fx) loc (ty_max d b2.ty_d) b3
   | 184 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 70) (ty_a184 v l below loc c.fx) loc 0 b2
   | 185 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     (match (ty_a185 v l below loc c.fx) with
     | exception Ty_error (m, at) -> ty_failed c toks tok state v l d below prod m at
     | value ->
@@ -5667,17 +5695,17 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
   | 187 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s 98) (ty_a187 v l below loc c.fx) loc (ty_max d b2.ty_d) b3
   | 188 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s 107) (ty_a188 v l below loc c.fx) loc d b3
   | 189 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s 107) (ty_a188 v l below loc c.fx) loc (ty_max d b2.ty_d) b3
   | 190 ->
     let b0 = { ty_s = state; ty_v = v; ty_l = l; ty_d = d; ty_b = below } in
@@ -5685,40 +5713,40 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     ty_loop c toks tok (ty_goto_known c.ft state 100) (ty_a190 v l b0 loc c.fx) loc 0 b0
   | 191 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 100) (ty_a191 v l below loc c.fx) loc below.ty_d b2
   | 192 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 100) (ty_a192 v l below loc c.fx) loc below.ty_d b2
   | 193 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
     let b4 = b3.ty_b in
-    let loc = ty_range_loc b3.ty_l l in
+    let loc = if ty_is_empty b3.ty_l then ty_stack_loc below 3 l else ty_range_loc b3.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b4.ty_s 100) (ty_a193 v l below loc c.fx) loc (ty_max below.ty_d b3.ty_d) b4
   | 194 | 339 | 403 ->
     ty_loop c toks tok (ty_goto_known c.ft below.ty_s (Array.unsafe_get c.ft.prod_lhs prod)) (ty_a194 v l below l c.fx) l d below
   | 195 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s 108) (ty_a195 v l below loc c.fx) loc (ty_max d b2.ty_d) b3
   | 196 ->
     ty_loop c toks tok (ty_goto_known c.ft below.ty_s 109) (ty_a196 v l below l c.fx) l d below
   | 197 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s 109) (ty_a197 v l below loc c.fx) loc (ty_max d b2.ty_d) b3
   | 198 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s 110) (ty_a198 v l below loc c.fx) loc d b3
   | 204 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     let deep = d + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 27) (ty_a204 v l below loc c.fx) loc deep b2
@@ -5727,20 +5755,20 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
   | 212 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     let deep = d + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s 6) (ty_a212 v l below loc c.fx) loc deep b3
   | 213 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     let deep = d + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 6) (ty_a213 v l below loc c.fx) loc deep b2
   | 216 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     let deep = d + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s 44) (ty_a216 v l below loc c.fx) loc deep b3
@@ -5749,7 +5777,7 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     let b3 = b2.ty_b in
     let b4 = b3.ty_b in
     let b5 = b4.ty_b in
-    let loc = ty_range_loc b4.ty_l l in
+    let loc = if ty_is_empty b4.ty_l then ty_stack_loc below 4 l else ty_range_loc b4.ty_l l in
     let deep = (ty_max (ty_max d b2.ty_d) b4.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b5.ty_s 11) (ty_a218 v l below loc c.fx) loc deep b5
@@ -5757,7 +5785,7 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
     let b4 = b3.ty_b in
-    let loc = ty_range_loc b3.ty_l l in
+    let loc = if ty_is_empty b3.ty_l then ty_stack_loc below 3 l else ty_range_loc b3.ty_l l in
     let deep = (ty_max d b2.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     (match (ty_a219 v l below loc c.fx) with
@@ -5766,25 +5794,25 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     ty_loop c toks tok (ty_goto_known c.ft b4.ty_s 11) value loc deep b4)
   | 224 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     let deep = (ty_max d below.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 28) (ty_a224 v l below loc c.fx) loc deep b2
   | 229 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     let deep = (ty_max d below.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 54) (ty_a229 v l below loc c.fx) loc deep b2
   | 230 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     let deep = d + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 67) (ty_a230 v l below loc c.fx) loc deep b2
   | 236 | 413 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     let deep = (ty_max d below.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s (Array.unsafe_get c.ft.prod_lhs prod)) (ty_a236 v l below loc c.fx) loc deep b2
@@ -5804,126 +5832,126 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     ty_loop c toks tok (ty_goto_known c.ft below.ty_s 105) (ty_a243 v l below l c.fx) l d below
   | 244 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 105) (ty_a244 v l below loc c.fx) loc 0 b2
   | 245 ->
     ty_loop c toks tok (ty_goto_known c.ft below.ty_s 105) (ty_a245 v l below l c.fx) l d below
   | 246 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 105) (ty_a246 v l below loc c.fx) loc 0 b2
   | 247 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     let deep = (ty_max d b2.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s 53) (ty_a247 v l below loc c.fx) loc deep b3
   | 248 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     let deep = (ty_max d b2.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s 53) (ty_a248 v l below loc c.fx) loc deep b3
   | 249 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     let deep = (ty_max d b2.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s 53) (ty_a249 v l below loc c.fx) loc deep b3
   | 250 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     let deep = (ty_max d b2.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s 53) (ty_a250 v l below loc c.fx) loc deep b3
   | 251 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     let deep = (ty_max d b2.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s 53) (ty_a251 v l below loc c.fx) loc deep b3
   | 252 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     let deep = (ty_max d b2.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s 53) (ty_a252 v l below loc c.fx) loc deep b3
   | 253 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     let deep = (ty_max d b2.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s 53) (ty_a253 v l below loc c.fx) loc deep b3
   | 254 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     let deep = (ty_max d b2.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s 53) (ty_a254 v l below loc c.fx) loc deep b3
   | 255 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     let deep = (ty_max d b2.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s 53) (ty_a255 v l below loc c.fx) loc deep b3
   | 256 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     let deep = (ty_max d b2.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s 53) (ty_a256 v l below loc c.fx) loc deep b3
   | 257 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     let deep = (ty_max d b2.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s 53) (ty_a257 v l below loc c.fx) loc deep b3
   | 258 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     let deep = (ty_max d b2.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s 53) (ty_a258 v l below loc c.fx) loc deep b3
   | 259 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     let deep = (ty_max d b2.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s 53) (ty_a259 v l below loc c.fx) loc deep b3
   | 260 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     let deep = d + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 53) (ty_a260 v l below loc c.fx) loc deep b2
   | 261 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     let deep = d + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 53) (ty_a261 v l below loc c.fx) loc deep b2
   | 262 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     let deep = d + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 53) (ty_a262 v l below loc c.fx) loc deep b2
   | 263 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     let deep = d + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 53) (ty_a263 v l below loc c.fx) loc deep b2
@@ -5931,7 +5959,7 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
     let b4 = b3.ty_b in
-    let loc = ty_range_loc b3.ty_l l in
+    let loc = if ty_is_empty b3.ty_l then ty_stack_loc below 3 l else ty_range_loc b3.ty_l l in
     let deep = (ty_max below.ty_d b3.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     (match (ty_a266 v l below loc c.fx) with
@@ -5940,7 +5968,7 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     ty_loop c toks tok (ty_goto_known c.ft b4.ty_s 66) value loc deep b4)
   | 267 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     let deep = (ty_max d below.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 66) (ty_a267 v l below loc c.fx) loc deep b2
@@ -5948,7 +5976,7 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
     let b4 = b3.ty_b in
-    let loc = ty_range_loc b3.ty_l l in
+    let loc = if ty_is_empty b3.ty_l then ty_stack_loc below 3 l else ty_range_loc b3.ty_l l in
     let deep = (ty_max below.ty_d b3.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b4.ty_s 66) (ty_a268 v l below loc c.fx) loc deep b4
@@ -5956,7 +5984,7 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
     let b4 = b3.ty_b in
-    let loc = ty_range_loc b3.ty_l l in
+    let loc = if ty_is_empty b3.ty_l then ty_stack_loc below 3 l else ty_range_loc b3.ty_l l in
     let deep = (ty_max below.ty_d b2.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b4.ty_s (Array.unsafe_get c.ft.prod_lhs prod)) (ty_a270 v l below loc c.fx) loc deep b4
@@ -5965,19 +5993,19 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
   | 273 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     let deep = d + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s 88) (ty_a273 v l below loc c.fx) loc deep b3
   | 274 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     let deep = d + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 88) (ty_a274 v l below loc c.fx) loc deep b2
   | 275 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     let deep = d + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 88) (ty_a275 v l below loc c.fx) loc deep b2
@@ -5988,13 +6016,13 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
   | 282 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     let deep = (ty_max d b2.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s 92) (ty_a282 v l below loc c.fx) loc deep b3
   | 283 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     let deep = d + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 92) (ty_a283 v l below loc c.fx) loc deep b2
@@ -6008,16 +6036,16 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     ty_loop c toks tok (ty_goto_known c.ft below.ty_s 104) (ty_a286 v l below l c.fx) l d below
   | 287 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 104) (ty_a287 v l below loc c.fx) loc below.ty_d b2
   | 288 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 104) (ty_a288 v l below loc c.fx) loc d b2
   | 289 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s 104) (ty_a289 v l below loc c.fx) loc (ty_max d b2.ty_d) b3
   | 292 | 409 ->
     (match (ty_a292 v l below l c.fx) with
@@ -6028,12 +6056,12 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     ty_loop c toks tok (ty_goto_known c.ft below.ty_s (Array.unsafe_get c.ft.prod_lhs prod)) (ty_a293 v l below l c.fx) l d below
   | 297 | 410 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s (Array.unsafe_get c.ft.prod_lhs prod)) (ty_a297 v l below loc c.fx) loc 0 b2
   | 300 | 415 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     (match (ty_a300 v l below loc c.fx) with
     | exception Ty_error (m, at) -> ty_failed c toks tok state v l d below prod m at
     | value ->
@@ -6042,7 +6070,7 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
     let b4 = b3.ty_b in
-    let loc = ty_range_loc b3.ty_l l in
+    let loc = if ty_is_empty b3.ty_l then ty_stack_loc below 3 l else ty_range_loc b3.ty_l l in
     let deep = b2.ty_d + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b4.ty_s (Array.unsafe_get c.ft.prod_lhs prod)) (ty_a301 v l below loc c.fx) loc deep b4
@@ -6051,18 +6079,18 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     let b3 = b2.ty_b in
     let b4 = b3.ty_b in
     let b5 = b4.ty_b in
-    let loc = ty_range_loc b4.ty_l l in
+    let loc = if ty_is_empty b4.ty_l then ty_stack_loc below 4 l else ty_range_loc b4.ty_l l in
     let deep = (ty_max below.ty_d b3.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b5.ty_s (Array.unsafe_get c.ft.prod_lhs prod)) (ty_a302 v l below loc c.fx) loc deep b5
   | 304 | 411 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s (Array.unsafe_get c.ft.prod_lhs prod)) (ty_a304 v l below loc c.fx) loc 0 b2
   | 305 | 417 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     let deep = below.ty_d + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s (Array.unsafe_get c.ft.prod_lhs prod)) (ty_a305 v l below loc c.fx) loc deep b3
@@ -6070,18 +6098,18 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
     let b4 = b3.ty_b in
-    let loc = ty_range_loc b3.ty_l l in
+    let loc = if ty_is_empty b3.ty_l then ty_stack_loc below 3 l else ty_range_loc b3.ty_l l in
     let deep = (ty_max below.ty_d b2.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b4.ty_s (Array.unsafe_get c.ft.prod_lhs prod)) (ty_a306 v l below loc c.fx) loc deep b4
   | 307 | 412 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s (Array.unsafe_get c.ft.prod_lhs prod)) (ty_a307 v l below loc c.fx) loc 0 b2
   | 308 | 418 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     let deep = below.ty_d + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s (Array.unsafe_get c.ft.prod_lhs prod)) (ty_a308 v l below loc c.fx) loc deep b3
@@ -6089,14 +6117,14 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
     let b4 = b3.ty_b in
-    let loc = ty_range_loc b3.ty_l l in
+    let loc = if ty_is_empty b3.ty_l then ty_stack_loc below 3 l else ty_range_loc b3.ty_l l in
     let deep = (ty_max below.ty_d b2.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b4.ty_s (Array.unsafe_get c.ft.prod_lhs prod)) (ty_a309 v l below loc c.fx) loc deep b4
   | 310 | 419 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     let deep = below.ty_d + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s (Array.unsafe_get c.ft.prod_lhs prod)) (ty_a310 v l below loc c.fx) loc deep b3
@@ -6106,18 +6134,18 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     let b4 = b3.ty_b in
     let b5 = b4.ty_b in
     let b6 = b5.ty_b in
-    let loc = ty_range_loc b5.ty_l l in
+    let loc = if ty_is_empty b5.ty_l then ty_stack_loc below 5 l else ty_range_loc b5.ty_l l in
     let deep = (ty_max (ty_max below.ty_d b2.ty_d) b4.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     ty_loop c toks tok (ty_goto_known c.ft b6.ty_s (Array.unsafe_get c.ft.prod_lhs prod)) (ty_a311 v l below loc c.fx) loc deep b6
   | 314 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s 103) (ty_a314 v l below loc c.fx) loc (ty_max d b2.ty_d) b3
   | 315 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 103) (ty_a315 v l below loc c.fx) loc d b2
   | 316 ->
     ty_loop c toks tok (ty_goto_known c.ft below.ty_s 89) (ty_a316 v l below l c.fx) l d below
@@ -6129,7 +6157,7 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     let b4 = b3.ty_b in
     let b5 = b4.ty_b in
     let b6 = b5.ty_b in
-    let loc = ty_range_loc b5.ty_l l in
+    let loc = if ty_is_empty b5.ty_l then ty_stack_loc below 5 l else ty_range_loc b5.ty_l l in
     let deep = (ty_max (ty_max (ty_max d below.ty_d) b2.ty_d) b4.ty_d) + 1 in
     if deep > c.ft.max_depth then ty_too_deep c toks tok state v l d below prod loc else
     (match (ty_a321 v l below loc c.fx) with
@@ -6138,67 +6166,67 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     ty_loop c toks tok (ty_goto_known c.ft b6.ty_s 90) value loc deep b6)
   | 322 | 323 | 324 | 328 | 329 | 330 | 337 | 338 | 355 | 356 | 369 | 384 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s (Array.unsafe_get c.ft.prod_lhs prod)) v loc d b2
   | 325 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 47) v loc 0 b2
   | 331 | 350 | 386 | 398 ->
     ty_loop c toks tok (ty_goto_known c.ft below.ty_s (Array.unsafe_get c.ft.prod_lhs prod)) (ty_a331 v l below l c.fx) l d below
   | 332 | 351 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s (Array.unsafe_get c.ft.prod_lhs prod)) (ty_a332 v l below loc c.fx) loc below.ty_d b2
   | 333 | 352 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s (Array.unsafe_get c.ft.prod_lhs prod)) (ty_a333 v l below loc c.fx) loc (ty_max d b2.ty_d) b3
   | 334 | 344 | 347 | 363 | 395 ->
     ty_loop c toks tok (ty_goto_known c.ft below.ty_s (Array.unsafe_get c.ft.prod_lhs prod)) (ty_a334 v l below l c.fx) l d below
   | 335 | 345 | 348 | 364 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s (Array.unsafe_get c.ft.prod_lhs prod)) (ty_a335 v l below loc c.fx) loc below.ty_d b2
   | 336 | 346 | 349 | 365 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s (Array.unsafe_get c.ft.prod_lhs prod)) (ty_a336 v l below loc c.fx) loc (ty_max d b2.ty_d) b3
   | 340 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 83) (ty_a340 v l below loc c.fx) loc below.ty_d b2
   | 357 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 94) (ty_a357 v l below loc c.fx) loc d b2
   | 360 | 396 | 431 ->
     ty_loop c toks tok (ty_goto_known c.ft below.ty_s (Array.unsafe_get c.ft.prod_lhs prod)) (ty_a360 v l below l c.fx) l d below
   | 361 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 75) (ty_a361 v l below loc c.fx) loc below.ty_d b2
   | 362 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s 75) (ty_a362 v l below loc c.fx) loc (ty_max d b2.ty_d) b3
   | 366 ->
     ty_loop c toks tok (ty_goto_known c.ft below.ty_s 91) (ty_a366 v l below l c.fx) l d below
   | 367 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 91) (ty_a367 v l below loc c.fx) loc below.ty_d b2
   | 368 ->
     let b2 = below.ty_b in
     let b3 = b2.ty_b in
-    let loc = ty_range_loc b2.ty_l l in
+    let loc = if ty_is_empty b2.ty_l then ty_stack_loc below 2 l else ty_range_loc b2.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b3.ty_s 91) (ty_a368 v l below loc c.fx) loc (ty_max d b2.ty_d) b3
   | 374 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 74) (ty_a374 v l below loc c.fx) loc (ty_max d below.ty_d) b2
   | 375 | 380 ->
     ty_loop c toks tok (ty_goto_known c.ft below.ty_s (Array.unsafe_get c.ft.prod_lhs prod)) (ty_a375 v l below l c.fx) l d below
@@ -6206,23 +6234,23 @@ and ty_reduce (c : ty_fast) (toks : token list) (tok : token) (state : int) (v :
     ty_loop c toks tok (ty_goto_known c.ft below.ty_s (Array.unsafe_get c.ft.prod_lhs prod)) (ty_a376 v l below l c.fx) l d below
   | 377 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 74) (ty_a377 v l below loc c.fx) loc d b2
   | 378 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 74) (ty_a378 v l below loc c.fx) loc d b2
   | 379 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 69) (ty_a374 v l below loc c.fx) loc d b2
   | 382 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 69) (ty_a377 v l below loc c.fx) loc 0 b2
   | 383 ->
     let b2 = below.ty_b in
-    let loc = ty_range_loc below.ty_l l in
+    let loc = if ty_is_empty below.ty_l then ty_stack_loc below 1 l else ty_range_loc below.ty_l l in
     ty_loop c toks tok (ty_goto_known c.ft b2.ty_s 69) (ty_a378 v l below loc c.fx) loc 0 b2
   | _ -> assert false
 
