@@ -191,6 +191,7 @@ extern "C" void *(*const snakehead_ffi_snakehead_system_map_new)(std::int64_t, s
                                                                  std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_map_failed)(void *);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_map_length)(void *);
+extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_map_address)(void *, std::int64_t);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_map_pin)(void *);
 extern "C" void (*const snakehead_ffi_snakehead_system_map_unpin)(void *);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_map_exports)(void *);
@@ -1398,6 +1399,20 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_map_length_(const
         return {};
     }
     return snakehead::ffi::result(snakehead_ffi_snakehead_system_map_length(reinterpret_cast<void *>(a0->data)));
+}
+
+// snakehead_system.lib.map_address (linked): map_address(sys_map *, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_map_address_(const snakehead::ffi::CData* a0,
+                                                                            snakehead::Int a1) noexcept
+{
+    if (!snakehead::ffi::in_use(a0)) {
+        return {};
+    }
+    if (!snakehead::ffi::fits<std::int64_t>(a1)) {
+        return {};
+    }
+    return snakehead::ffi::result(snakehead_ffi_snakehead_system_map_address(reinterpret_cast<void *>(a0->data),
+                                                                             static_cast<std::int64_t>(a1.low_bits())));
 }
 
 // snakehead_system.lib.map_pin (linked): map_pin(sys_map *) -> int64_t
@@ -2921,8 +2936,8 @@ namespace snk::shutil {
 bool _destinsrc(snakehead::str src, snakehead::str dst)
 {
     SNK_LIB_FRAME(bool);
-    std::uint64_t a_room = 0;
     std::uint64_t b_room = 0;
+    std::uint64_t a_room = 0;
     a_room = 0;
     SNK_ROOTS(snakehead::ctx(), decltype(src), decltype(dst), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, src);

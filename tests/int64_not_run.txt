@@ -89,6 +89,7 @@ std_decimal_threads: decimal needs ints of any size
 std_deepcopy_fields: ints past 64 bits
 std_ipaddress: ipaddress needs ints of any size
 std_json: a number past 64 bits is parsed
+std_mmap: ints past 64 bits
 std_random: getrandbits() of more bits than an int holds
 std_statistics: statistics needs ints of any size
 std_statistics_spread: statistics needs ints of any size

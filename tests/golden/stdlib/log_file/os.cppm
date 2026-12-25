@@ -409,6 +409,10 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_map_failed_(const
 // snakehead_system.lib.map_length (linked): map_length(sys_map *) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_map_length_(const snakehead::ffi::CData* a0) noexcept;
 
+// snakehead_system.lib.map_address (linked): map_address(sys_map *, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_map_address_(const snakehead::ffi::CData* a0,
+                                                                            snakehead::Int a1) noexcept;
+
 // snakehead_system.lib.map_pin (linked): map_pin(sys_map *) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_map_pin_(const snakehead::ffi::CData* a0) noexcept;
 

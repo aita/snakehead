@@ -449,280 +449,279 @@ file gc.impl.cpp ../../stdlib/gc.py
 49 49 _collect()
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
-1580 48 def check_signals() -> None:
-1589 53 def taken(n: int) -> bytes:
-1595 55 return ffi.buffer(lib.sys_data(), n)[:]
-1611 58 def _text(code: int) -> str:
-1617 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
-1636 62 def os_error(code: int) -> OSError:
-1641 64 if code <= -65536:
-1643 65 return OSError(0, _text(code), None, -code - 65536)
-1653 66 return OSError(-code, _text(code))
+1595 48 def check_signals() -> None:
+1604 53 def taken(n: int) -> bytes:
+1610 55 return ffi.buffer(lib.sys_data(), n)[:]
+1626 58 def _text(code: int) -> str:
+1632 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
+1651 62 def os_error(code: int) -> OSError:
+1656 64 if code <= -65536:
+1658 65 return OSError(0, _text(code), None, -code - 65536)
+1668 66 return OSError(-code, _text(code))
 file mmap.cppm ../../stdlib/mmap.py
-490 59 class _Views(Export):
-507 70 class mmap(Memory):
-624 200 def __iter__(self) -> Iterator[bytes]:
+494 59 class _Views(Export):
+511 70 class mmap(Memory):
+629 199 def __iter__(self) -> Iterator[bytes]:
 file mmap.impl.cpp ../../stdlib/mmap.py
-1647 202 i = 0
-1651 203 while i < len(self):
-1660 204 yield self._copy(i, 1)
-1673 205 i += 1
-1720 62 def __init__(self, memory: mmap, start: int, stop: int, readonly: bool) -> None:
-1728 63 super().__init__(memory, i64(start), i64(stop), readonly)
-1734 64 self._held = ffi.gc(lib.export_new(memory._map), lib.export_free)
-1741 66 def _count(self, more: int) -> None:
-1744 67 lib.export_count(self._held, more)
-1753 71 def __init__(self, fileno: int, length: int, flags: int | None = None, prot: int | None = None, access: int = ACCESS_DEFAULT,
-1768 73 if length < 0:
-1770 74 raise OverflowError("memory mapped length must be positive")
-1773 75 if offset < 0:
-1775 76 raise OverflowError("memory mapped offset must be positive")
-1778 77 if access != ACCESS_DEFAULT and (flags is not None and flags != MAP_SHARED or prot is not None and prot != PROT_READ | PROT_WRITE):
-1782 78 raise ValueError("mmap can't specify both access and flags, prot.")
-1788 79 how = 1
-1790 80 protection = PROT_READ | PROT_WRITE
-1792 81 if access == ACCESS_READ:
-1793 82 protection = PROT_READ
-1794 83 elif access == ACCESS_COPY:
-1795 84 how = 2
-1796 85 elif access == ACCESS_DEFAULT:
-1797 86 if flags is not None:
-1798 87 how = 256 + flags
-1801 88 if prot is not None:
-1802 89 protection = prot
-1805 90 if protection & 3 == PROT_READ:
-1806 91 access = ACCESS_READ
-1807 92 elif protection & 3 == PROT_WRITE:
-1808 93 access = ACCESS_WRITE
-1810 94 elif access != ACCESS_WRITE:
-1812 95 raise ValueError("mmap invalid access parameter.")
-1818 96 self._map = ffi.gc(lib.map_new(fileno, length, how, protection, offset), lib.map_free)
-1829 97 self._access = access
-1831 98 self._offset = offset
-1832 99 self._pos = 0
-1833 100 failed = lib.map_failed(self._map)
-1837 101 if failed == 1:
-1839 102 raise ValueError("mmap length is greater than file size")
-1843 103 if failed == 2:
-1845 104 raise ValueError("mmap offset is greater than file size")
-1849 105 if failed == 3:
-1851 106 raise ValueError("cannot mmap an empty file")
-1854 107 if failed != 0:
-1856 108 raise os_error(failed)
-1861 109 self._length: int = lib.map_length(self._map)
-1868 113 def _pin(self) -> int:
-1871 114 at = lib.map_pin(self._map)
-1874 115 if at == 0:
-1876 116 raise ValueError(_CLOSED)
-1879 117 return at
-1883 119 def _open(self) -> None:
-1888 120 if self.closed:
-1892 121 raise ValueError(_CLOSED)
-1898 123 def _writable(self) -> None:
-1901 124 if self._access == ACCESS_READ:
-1903 125 raise TypeError(_READ_ONLY)
-1909 127 def _copy(self, at: int, n: int) -> bytes:
-1913 128 base = self._pin()
-1922 129 try:
-1924 130 return copied(i64(base + at), n)
-l 1923 1926
-1929 132 lib.map_unpin(self._map)
-l 1927 1931
-1932 129 try:
-1937 134 def _store(self, at: int, data: bytes) -> None:
-1940 135 base = self._pin()
-1942 136 put(i64(base + at), data)
-1944 137 lib.map_unpin(self._map)
-1949 139 def _exported(self) -> Export:
-1953 140 base = self._pin()
-1960 141 try:
-1964 142 return _Views(self, base, base + self._length, self._access == ACCESS_READ)
-l 1961 1968
-1971 144 lib.map_unpin(self._map)
-l 1969 1973
-1974 141 try:
-1979 146 def _place(self, i: int) -> int:
-1982 147 self._open()
-1984 148 if (~i if i < 0 else i).bit_length() > 63:
-1986 149 raise IndexError("cannot fit 'int' into an index-sized integer")
-1989 150 at = i + self._length if i < 0 else i
-1990 151 if at < 0 or at >= self._length:
-1992 152 raise IndexError("mmap index out of range")
-1995 153 return at
-1999 155 def _bounds(self, key: slice) -> tuple[int, int]:
-2002 156 self._open()
-2004 157 start, stop, step = key.indices(self._length)
-2006 158 if step != 1:
-2008 159 raise NotImplementedError("mmap: a slice with a step is not supported by Snakehead")
-2011 160 return start, max(start, stop)
-2015 162 def __len__(self) -> int:
-2018 163 self._open()
-2020 164 return self._length
-2024 170 def __getitem__(self, key: int | slice) -> int | bytes:
-2031 171 if isinstance(key, int):
-2033 172 return self._copy(self._place(key), 1)[0]
-2040 173 start, stop = self._bounds(key)
-2047 174 return self._copy(start, stop - start)
-2053 180 def __setitem__(self, key: int | slice, value: int | bytes) -> None:
-2057 181 self._open()
-2059 182 self._writable()
-2066 183 if isinstance(key, int):
-2067 184 at = self._place(key)
-2071 185 if isinstance(value, int):
-2072 186 if value < 0 or value > 255:
-2075 187 raise ValueError("mmap item value must be in range(0, 256)")
-2081 188 self._store(at, bytes([value]))
-2088 190 raise TypeError("mmap item value must be an int")
-2092 192 start, stop = self._bounds(key)
-2097 193 if isinstance(value, bytes):
-2098 194 if len(value) != stop - start:
-2101 195 raise IndexError("mmap slice assignment is wrong size")
-2106 196 self._store(start, value)
-2111 198 raise TypeError("a bytes-like object is required, not 'int'")
-2119 200 def __iter__(self) -> Iterator[bytes]:
-2125 207 def _find(self, sub: bytes, start: int, stop: int, last: int) -> int:
-2129 208 n = self._length
-2130 209 start = max(start + n, 0) if start < 0 else min(start, n)
-2132 210 stop = max(stop + n, 0) if stop < 0 else min(stop, n)
-2134 211 self._pin()
-2137 212 at = lib.map_find(self._map, sub, len(sub), start, stop, last)
-2165 213 lib.map_unpin(self._map)
-2167 214 return at
-2171 216 def find(self, sub: bytes, start: int | None = None, stop: int | None = None, /) -> int:
-2181 217 return self._find(sub, self._pos if start is None else start, self._length if stop is None else stop, 0)
-2190 219 def rfind(self, sub: bytes, start: int | None = None, stop: int | None = None, /) -> int:
-2200 220 return self._find(sub, self._pos if start is None else start, self._length if stop is None else stop, 1)
-2209 224 def tell(self) -> int:
-2212 225 self._open()
-2214 226 return self._pos
-2218 228 def seek(self, pos: int, whence: int = 0, /) -> int:
-2221 229 self._open()
-2223 230 if whence < 0 or whence > 2:
-2225 231 raise ValueError("unknown seek type")
-2228 232 at = pos if whence == 0 else self._pos + pos if whence == 1 else self._length + pos
-2229 233 if at < 0 or at > self._length:
-2231 234 raise ValueError("seek out of range")
-2234 235 self._pos = at
-2235 236 return at
-2239 238 def seekable(self) -> bool:
-2241 239 return True
-2245 241 def read(self, n: int | None = None, /) -> bytes:
-2248 242 self._open()
-2250 243 left = max(self._length - self._pos, 0)
-2255 244 size = left if n is None or n < 0 or n > left else n
-2260 245 data = self._copy(self._pos, size)
-2262 246 self._pos += size
-2263 247 return data
-2267 249 def read_byte(self) -> int:
-2270 250 self._open()
-2274 251 if self._pos >= self._length:
-2276 252 raise ValueError("read byte out of range")
-2280 253 x = self._copy(self._pos, 1)[0]
-2283 254 self._pos += 1
-2284 255 return x
-2288 257 def readline(self) -> bytes:
-2291 258 self._open()
-2295 259 at = self._find(b"\n", self._pos, self._length, 0)
-2297 260 end = self._length if at < 0 else at + 1
-2299 261 data = self._copy(self._pos, end - self._pos)
-2301 262 self._pos = end
-2302 263 return data
-2306 265 def write(self, data: bytes, /) -> int:
-2309 266 self._open()
-2311 267 self._writable()
-2313 268 if self._pos + len(data) > self._length:
-2315 269 raise ValueError("data out of range")
-2318 270 self._store(self._pos, data)
-2320 271 self._pos += len(data)
-2321 272 return len(data)
-2325 274 def write_byte(self, byte: int, /) -> None:
-2328 275 self._open()
-2333 276 if byte > 255:
-2335 277 raise OverflowError("unsigned byte integer is greater than maximum")
-2338 278 if byte < 0:
-2340 279 raise OverflowError("unsigned byte integer is less than minimum")
-2343 280 self._writable()
-2345 281 if self._pos >= self._length:
-2347 282 raise ValueError("write byte out of range")
-2351 283 self._store(self._pos, bytes([byte]))
-2357 284 self._pos += 1
-2361 286 def move(self, dest: int, src: int, count: int, /) -> None:
-2364 287 self._open()
-2366 288 self._writable()
-2368 289 n = self._length
-2369 290 if dest < 0 or src < 0 or count < 0 or n - dest < count or n - src < count:
-2371 291 raise ValueError("source, destination, or count out of range")
-2374 292 self._pin()
-2376 293 lib.map_move(self._map, dest, src, count)
-2379 294 lib.map_unpin(self._map)
-2384 296 def size(self) -> int:
-2387 297 self._open()
-2391 298 n = lib.map_size(self._map)
-2395 299 if n < 0:
-2397 300 raise os_error(n)
-2401 301 return n
-2405 303 def flush(self, offset: int = 0, size: int | None = None, /) -> None:
-2408 304 self._open()
-2415 305 n = self._length - offset if size is None else size
-2419 306 if n < 0 or offset < 0 or self._length - offset < n:
-2421 307 raise ValueError("flush values out of range")
-2424 308 if self._access == ACCESS_READ or self._access == ACCESS_COPY:
-2425 309 return
-2427 310 self._pin()
-2429 311 r = lib.map_flush(self._map, offset, n)
-2436 312 lib.map_unpin(self._map)
-2438 313 if r < 0:
-2440 314 raise os_error(r)
-2447 316 def madvise(self, option: int, start: int = 0, length: int | None = None, /) -> None:
-2451 317 self._open()
-2459 318 n = self._length if length is None else length
-2462 319 if start < 0 or start >= self._length:
-2464 320 raise ValueError("madvise start out of bounds")
-2467 321 if n < 0:
-2469 322 raise ValueError("madvise length invalid")
-2473 323 self._pin()
-2475 324 r = lib.map_advise(self._map, option, start, min(n, self._length - start))
-2484 325 lib.map_unpin(self._map)
-2486 326 if r < 0:
-2488 327 raise os_error(r)
-2495 332 def closed(self) -> bool:
-2500 333 if lib.map_pin(self._map) == 0:
-2504 334 return True
-2506 335 lib.map_unpin(self._map)
-2508 336 return False
-2512 338 def close(self) -> None:
-2519 339 if lib.map_exports(self._map) > 0:
-2524 340 collect()   # (the views that the program let go of are gone then)
-2527 341 r = lib.map_close(self._map)
-2531 342 while r < 0:
-2532 343 check_signals()
-2534 344 r = lib.map_close(self._map)
-2538 345 if r == 0:
-2540 346 raise BufferError("cannot close exported pointers exist")
-2546 348 def __enter__(self) -> mmap:
-2549 349 self._open()
-2551 350 return self
-2555 352 def __exit__(self, *args: object) -> None:
-2561 353 self.close()
-2567 355 def __repr__(self) -> str:
-2574 356 if self.closed:
-2577 357 return "<mmap.mmap closed=True>"
-2581 358 access = ("ACCESS_DEFAULT", "ACCESS_READ", "ACCESS_WRITE", "ACCESS_COPY")[self._access]
-2586 359 return f"<mmap.mmap closed=False, access={access}, length={self._length}, pos={self._pos}, offset={self._offset}>"
-2591 2 """mmap: a file's bytes, or anonymous memory, in the program's address space.
-2594 20 from snakehead_memoryview import Export, Memory, copied, put
-2596 44 MAP_SHARED: int = lib.map_constant(0)
-2602 45 MAP_PRIVATE: int = lib.map_constant(1)
-2608 46 MAP_ANONYMOUS: int = lib.map_constant(2)
-2613 47 MAP_ANON: int = MAP_ANONYMOUS
-2615 48 MAP_POPULATE: int = lib.map_constant(3)
-2621 49 MADV_HUGEPAGE: int = lib.map_constant(4)
-2627 50 PAGESIZE: int = lib.map_constant(5)
-2633 51 ALLOCATIONGRANULARITY: int = lib.map_constant(6)
-2638 53 error = OSError
-2639 55 _CLOSED = "mmap closed or invalid"
-2640 56 _READ_ONLY = "mmap can't modify a readonly memory map."
-2644 2 """mmap: a file's bytes, or anonymous memory, in the program's address space.
+1663 201 i = 0
+1667 202 while i < len(self):
+1676 203 yield self._copy(i, 1)
+1689 204 i += 1
+1736 62 def __init__(self, memory: mmap, start: i64, stop: i64, readonly: bool) -> None:
+1742 63 super().__init__(memory, start, stop, readonly)
+1744 64 self._held = ffi.gc(lib.export_new(memory._map), lib.export_free)
+1751 66 def _count(self, more: int) -> None:
+1754 67 lib.export_count(self._held, more)
+1763 71 def __init__(self, fileno: int, length: int, flags: int | None = None, prot: int | None = None, access: int = ACCESS_DEFAULT,
+1778 73 if length < 0:
+1780 74 raise OverflowError("memory mapped length must be positive")
+1783 75 if offset < 0:
+1785 76 raise OverflowError("memory mapped offset must be positive")
+1788 77 if access != ACCESS_DEFAULT and (flags is not None and flags != MAP_SHARED or prot is not None and prot != PROT_READ | PROT_WRITE):
+1792 78 raise ValueError("mmap can't specify both access and flags, prot.")
+1798 79 how = 1
+1800 80 protection = PROT_READ | PROT_WRITE
+1802 81 if access == ACCESS_READ:
+1803 82 protection = PROT_READ
+1804 83 elif access == ACCESS_COPY:
+1805 84 how = 2
+1806 85 elif access == ACCESS_DEFAULT:
+1807 86 if flags is not None:
+1808 87 how = 256 + flags
+1811 88 if prot is not None:
+1812 89 protection = prot
+1815 90 if protection & 3 == PROT_READ:
+1816 91 access = ACCESS_READ
+1817 92 elif protection & 3 == PROT_WRITE:
+1818 93 access = ACCESS_WRITE
+1820 94 elif access != ACCESS_WRITE:
+1822 95 raise ValueError("mmap invalid access parameter.")
+1828 96 self._map = ffi.gc(lib.map_new(fileno, length, how, protection, offset), lib.map_free)
+1839 97 self._access = access
+1841 98 self._offset = offset
+1842 99 self._pos = 0
+1843 100 failed = lib.map_failed(self._map)
+1847 101 if failed == 1:
+1849 102 raise ValueError("mmap length is greater than file size")
+1853 103 if failed == 2:
+1855 104 raise ValueError("mmap offset is greater than file size")
+1859 105 if failed == 3:
+1861 106 raise ValueError("cannot mmap an empty file")
+1864 107 if failed != 0:
+1866 108 raise os_error(failed)
+1871 109 self._length: int = lib.map_length(self._map)
+1876 110 self._base = i64(lib.map_address(self._map, 2)) << i64(48) | i64(lib.map_address(self._map, 1)) << i64(24) | i64(lib.map_address(self._map, 0))
+1898 114 def _pin(self) -> None:
+1903 115 if lib.map_pin(self._map) == 0:
+1908 116 raise ValueError(_CLOSED)
+1914 118 def _open(self) -> None:
+1919 119 if self.closed:
+1923 120 raise ValueError(_CLOSED)
+1929 122 def _writable(self) -> None:
+1932 123 if self._access == ACCESS_READ:
+1934 124 raise TypeError(_READ_ONLY)
+1940 126 def _copy(self, at: int, n: int) -> bytes:
+1944 127 self._pin()
+1951 128 try:
+1953 129 return copied(self._base + i64(at), n)
+l 1952 1955
+1958 131 lib.map_unpin(self._map)
+l 1956 1960
+1961 128 try:
+1966 133 def _store(self, at: int, data: bytes) -> None:
+1969 134 self._pin()
+1971 135 put(self._base + i64(at), data)
+1973 136 lib.map_unpin(self._map)
+1978 138 def _exported(self) -> Export:
+1982 139 self._pin()
+1987 140 try:
+1991 141 return _Views(self, self._base, self._base + i64(self._length), self._access == ACCESS_READ)
+l 1988 1996
+1999 143 lib.map_unpin(self._map)
+l 1997 2001
+2002 140 try:
+2007 145 def _place(self, i: int) -> int:
+2010 146 self._open()
+2012 147 if (~i if i < 0 else i).bit_length() > 63:
+2014 148 raise IndexError("cannot fit 'int' into an index-sized integer")
+2017 149 at = i + self._length if i < 0 else i
+2018 150 if at < 0 or at >= self._length:
+2020 151 raise IndexError("mmap index out of range")
+2023 152 return at
+2027 154 def _bounds(self, key: slice) -> tuple[int, int]:
+2030 155 self._open()
+2032 156 start, stop, step = key.indices(self._length)
+2034 157 if step != 1:
+2036 158 raise NotImplementedError("mmap: a slice with a step is not supported by Snakehead")
+2039 159 return start, max(start, stop)
+2043 161 def __len__(self) -> int:
+2046 162 self._open()
+2048 163 return self._length
+2052 169 def __getitem__(self, key: int | slice) -> int | bytes:
+2059 170 if isinstance(key, int):
+2061 171 return self._copy(self._place(key), 1)[0]
+2068 172 start, stop = self._bounds(key)
+2075 173 return self._copy(start, stop - start)
+2081 179 def __setitem__(self, key: int | slice, value: int | bytes) -> None:
+2085 180 self._open()
+2087 181 self._writable()
+2094 182 if isinstance(key, int):
+2095 183 at = self._place(key)
+2099 184 if isinstance(value, int):
+2100 185 if value < 0 or value > 255:
+2103 186 raise ValueError("mmap item value must be in range(0, 256)")
+2109 187 self._store(at, bytes([value]))
+2116 189 raise TypeError("mmap item value must be an int")
+2120 191 start, stop = self._bounds(key)
+2125 192 if isinstance(value, bytes):
+2126 193 if len(value) != stop - start:
+2129 194 raise IndexError("mmap slice assignment is wrong size")
+2134 195 self._store(start, value)
+2139 197 raise TypeError("a bytes-like object is required, not 'int'")
+2147 199 def __iter__(self) -> Iterator[bytes]:
+2153 206 def _find(self, sub: bytes, start: int, stop: int, last: int) -> int:
+2157 207 n = self._length
+2158 208 start = max(start + n, 0) if start < 0 else min(start, n)
+2160 209 stop = max(stop + n, 0) if stop < 0 else min(stop, n)
+2162 210 self._pin()
+2165 211 at = lib.map_find(self._map, sub, len(sub), start, stop, last)
+2193 212 lib.map_unpin(self._map)
+2195 213 return at
+2199 215 def find(self, sub: bytes, start: int | None = None, stop: int | None = None, /) -> int:
+2209 216 return self._find(sub, self._pos if start is None else start, self._length if stop is None else stop, 0)
+2218 218 def rfind(self, sub: bytes, start: int | None = None, stop: int | None = None, /) -> int:
+2228 219 return self._find(sub, self._pos if start is None else start, self._length if stop is None else stop, 1)
+2237 223 def tell(self) -> int:
+2240 224 self._open()
+2242 225 return self._pos
+2246 227 def seek(self, pos: int, whence: int = 0, /) -> int:
+2249 228 self._open()
+2251 229 if whence < 0 or whence > 2:
+2253 230 raise ValueError("unknown seek type")
+2256 231 at = pos if whence == 0 else self._pos + pos if whence == 1 else self._length + pos
+2257 232 if at < 0 or at > self._length:
+2259 233 raise ValueError("seek out of range")
+2262 234 self._pos = at
+2263 235 return at
+2267 237 def seekable(self) -> bool:
+2269 238 return True
+2273 240 def read(self, n: int | None = None, /) -> bytes:
+2276 241 self._open()
+2278 242 left = max(self._length - self._pos, 0)
+2283 243 size = left if n is None or n < 0 or n > left else n
+2288 244 data = self._copy(self._pos, size)
+2290 245 self._pos += size
+2291 246 return data
+2295 248 def read_byte(self) -> int:
+2298 249 self._open()
+2302 250 if self._pos >= self._length:
+2304 251 raise ValueError("read byte out of range")
+2308 252 x = self._copy(self._pos, 1)[0]
+2311 253 self._pos += 1
+2312 254 return x
+2316 256 def readline(self) -> bytes:
+2319 257 self._open()
+2323 258 at = self._find(b"\n", self._pos, self._length, 0)
+2325 259 end = self._length if at < 0 else at + 1
+2327 260 data = self._copy(self._pos, end - self._pos)
+2329 261 self._pos = end
+2330 262 return data
+2334 264 def write(self, data: bytes, /) -> int:
+2337 265 self._open()
+2339 266 self._writable()
+2341 267 if self._pos + len(data) > self._length:
+2343 268 raise ValueError("data out of range")
+2346 269 self._store(self._pos, data)
+2348 270 self._pos += len(data)
+2349 271 return len(data)
+2353 273 def write_byte(self, byte: int, /) -> None:
+2356 274 self._open()
+2361 275 if byte > 255:
+2363 276 raise OverflowError("unsigned byte integer is greater than maximum")
+2366 277 if byte < 0:
+2368 278 raise OverflowError("unsigned byte integer is less than minimum")
+2371 279 self._writable()
+2373 280 if self._pos >= self._length:
+2375 281 raise ValueError("write byte out of range")
+2379 282 self._store(self._pos, bytes([byte]))
+2385 283 self._pos += 1
+2389 285 def move(self, dest: int, src: int, count: int, /) -> None:
+2392 286 self._open()
+2394 287 self._writable()
+2396 288 n = self._length
+2397 289 if dest < 0 or src < 0 or count < 0 or n - dest < count or n - src < count:
+2399 290 raise ValueError("source, destination, or count out of range")
+2402 291 self._pin()
+2404 292 lib.map_move(self._map, dest, src, count)
+2407 293 lib.map_unpin(self._map)
+2412 295 def size(self) -> int:
+2415 296 self._open()
+2419 297 n = lib.map_size(self._map)
+2423 298 if n < 0:
+2425 299 raise os_error(n)
+2429 300 return n
+2433 302 def flush(self, offset: int = 0, size: int | None = None, /) -> None:
+2436 303 self._open()
+2443 304 n = self._length - offset if size is None else size
+2447 305 if n < 0 or offset < 0 or self._length - offset < n:
+2449 306 raise ValueError("flush values out of range")
+2452 307 if self._access == ACCESS_READ or self._access == ACCESS_COPY:
+2453 308 return
+2455 309 self._pin()
+2457 310 r = lib.map_flush(self._map, offset, n)
+2464 311 lib.map_unpin(self._map)
+2466 312 if r < 0:
+2468 313 raise os_error(r)
+2475 315 def madvise(self, option: int, start: int = 0, length: int | None = None, /) -> None:
+2479 316 self._open()
+2487 317 n = self._length if length is None else length
+2490 318 if start < 0 or start >= self._length:
+2492 319 raise ValueError("madvise start out of bounds")
+2495 320 if n < 0:
+2497 321 raise ValueError("madvise length invalid")
+2501 322 self._pin()
+2503 323 r = lib.map_advise(self._map, option, start, min(n, self._length - start))
+2512 324 lib.map_unpin(self._map)
+2514 325 if r < 0:
+2516 326 raise os_error(r)
+2523 331 def closed(self) -> bool:
+2528 332 if lib.map_pin(self._map) == 0:
+2532 333 return True
+2534 334 lib.map_unpin(self._map)
+2536 335 return False
+2540 337 def close(self) -> None:
+2547 338 if lib.map_exports(self._map) > 0:
+2552 339 collect()   # (the views that the program let go of are gone then)
+2555 340 r = lib.map_close(self._map)
+2559 341 while r < 0:
+2560 342 check_signals()
+2562 343 r = lib.map_close(self._map)
+2566 344 if r == 0:
+2568 345 raise BufferError("cannot close exported pointers exist")
+2574 347 def __enter__(self) -> mmap:
+2577 348 self._open()
+2579 349 return self
+2583 351 def __exit__(self, *args: object) -> None:
+2589 352 self.close()
+2595 354 def __repr__(self) -> str:
+2602 355 if self.closed:
+2605 356 return "<mmap.mmap closed=True>"
+2609 357 access = ("ACCESS_DEFAULT", "ACCESS_READ", "ACCESS_WRITE", "ACCESS_COPY")[self._access]
+2614 358 return f"<mmap.mmap closed=False, access={access}, length={self._length}, pos={self._pos}, offset={self._offset}>"
+2619 2 """mmap: a file's bytes, or anonymous memory, in the program's address space.
+2622 20 from snakehead_memoryview import Export, Memory, copied, put
+2624 44 MAP_SHARED: int = lib.map_constant(0)
+2630 45 MAP_PRIVATE: int = lib.map_constant(1)
+2636 46 MAP_ANONYMOUS: int = lib.map_constant(2)
+2641 47 MAP_ANON: int = MAP_ANONYMOUS
+2643 48 MAP_POPULATE: int = lib.map_constant(3)
+2649 49 MADV_HUGEPAGE: int = lib.map_constant(4)
+2655 50 PAGESIZE: int = lib.map_constant(5)
+2661 51 ALLOCATIONGRANULARITY: int = lib.map_constant(6)
+2666 53 error = OSError
+2667 55 _CLOSED = "mmap closed or invalid"
+2668 56 _READ_ONLY = "mmap can't modify a readonly memory map."
+2672 2 """mmap: a file's bytes, or anonymous memory, in the program's address space.
 file mmap_views_dropped.cppm mmap_views_dropped.py
 file mmap_views_dropped.impl.cpp mmap_views_dropped.py
 25 5 def total(m: mmap.mmap) -> int:

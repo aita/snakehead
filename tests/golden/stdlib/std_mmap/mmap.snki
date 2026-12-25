@@ -10,7 +10,7 @@ const PROT_WRITE: int = 2
 const MADV_WILLNEED: int = 3
 class _Views(snakehead_memoryview.Export): heap
   field _held: cdata_struct_Ssys_export_P_Msnakehead_system
-  def __init__(memory: mmap, start: int, stop: int, readonly: bool) -> None: may raise Exception; may allocate; escapes memory, start, stop, readonly
+  def __init__(memory: mmap, start: i64, stop: i64, readonly: bool) -> None: may raise Exception; may allocate; escapes memory, start, stop, readonly
   def _count(more: int) -> None: may raise Exception; noalloc; escapes more
 class mmap(snakehead_memoryview.Memory): heap
   field _map: cdata_struct_Ssys_map_P_Msnakehead_system
@@ -18,12 +18,13 @@ class mmap(snakehead_memoryview.Memory): heap
   field _offset: int
   field _pos: int
   field _length: int
+  field _base: i64
   def __init__(fileno: int, length: int, flags: int | None, prot: int | None, access: int, offset: int) -> None: may raise OverflowError, ValueError, Exception, IndexError, RuntimeError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate; escapes fileno, length, prot, access, offset
-  def _pin() -> int: may raise Exception, ValueError; may allocate
+  def _pin() -> None: may raise Exception, ValueError; may allocate
   def _open() -> None: may raise Exception, ValueError; may allocate
   def _writable() -> None: may raise TypeError; noalloc
-  def _copy(at: int, n: int) -> bytes: may raise Exception, ValueError; may allocate; escapes n
-  def _store(at: int, data: bytes) -> None: may raise Exception, ValueError; may allocate
+  def _copy(at: int, n: int) -> bytes: may raise Exception, ValueError; may allocate; escapes at, n
+  def _store(at: int, data: bytes) -> None: may raise Exception, ValueError; may allocate; escapes at
   def _exported() -> Export: may raise Exception, ValueError; may allocate; escapes self
   def _place(i: int) -> int: may raise Exception, ValueError, IndexError; may allocate; escapes i
   def _bounds(key: slice) -> tuple[int, int]: may raise Exception, ValueError, TypeError, NotImplementedError; may allocate
@@ -53,4 +54,4 @@ class mmap(snakehead_memoryview.Memory): heap
   def __repr__() -> str: may raise Exception, IndexError; may allocate
 def mmap___iter__(self: mmap) -> Iterator[bytes]: generator; may raise ValueError, Exception; may allocate; escapes self
 def $init() -> None: may raise Exception; may allocate
-cpp-interface 4570fc2d2387a17b173031c6dcc8e7b2
+cpp-interface 457c5c32d16f887d70d4b4dc1eaa51ab

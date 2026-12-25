@@ -59,8 +59,8 @@ _READ_ONLY = "mmap can't modify a readonly memory map."
 class _Views(Export):
     """The system layer counts it until the collector frees it."""
 
-    def __init__(self, memory: mmap, start: int, stop: int, readonly: bool) -> None:
-        super().__init__(memory, i64(start), i64(stop), readonly)
+    def __init__(self, memory: mmap, start: i64, stop: i64, readonly: bool) -> None:
+        super().__init__(memory, start, stop, readonly)
         self._held = ffi.gc(lib.export_new(memory._map), lib.export_free)
 
     def _count(self, more: int) -> None:
@@ -107,14 +107,13 @@ class mmap(Memory):
         if failed != 0:
             raise os_error(failed)
         self._length: int = lib.map_length(self._map)
+        self._base = i64(lib.map_address(self._map, 2)) << i64(48) | i64(lib.map_address(self._map, 1)) << i64(24) | i64(lib.map_address(self._map, 0))
 
     # (Each operation holds the memory from _pin() to unpin, so that another thread's close() cannot take it away.)
 
-    def _pin(self) -> int:
-        at = lib.map_pin(self._map)
-        if at == 0:
+    def _pin(self) -> None:
+        if lib.map_pin(self._map) == 0:
             raise ValueError(_CLOSED)
-        return at
 
     def _open(self) -> None:
         if self.closed:
@@ -125,21 +124,21 @@ class mmap(Memory):
             raise TypeError(_READ_ONLY)
 
     def _copy(self, at: int, n: int) -> bytes:
-        base = self._pin()
+        self._pin()
         try:
-            return copied(i64(base + at), n)
+            return copied(self._base + i64(at), n)
         finally:
             lib.map_unpin(self._map)
 
     def _store(self, at: int, data: bytes) -> None:
-        base = self._pin()
-        put(i64(base + at), data)
+        self._pin()
+        put(self._base + i64(at), data)
         lib.map_unpin(self._map)
 
     def _exported(self) -> Export:
-        base = self._pin()
+        self._pin()
         try:
-            return _Views(self, base, base + self._length, self._access == ACCESS_READ)
+            return _Views(self, self._base, self._base + i64(self._length), self._access == ACCESS_READ)
         finally:
             lib.map_unpin(self._map)
 

@@ -116,6 +116,7 @@ ffibuilder.cdef("""
     sys_map *map_new(int64_t fd, int64_t length, int64_t shared, int64_t prot, int64_t offset);
     int64_t map_failed(sys_map *m);
     int64_t map_length(sys_map *m);
+    int64_t map_address(sys_map *m, int64_t which);
     int64_t map_pin(sys_map *m);
     void map_unpin(sys_map *m);
     int64_t map_exports(sys_map *m);
@@ -2835,16 +2836,22 @@ static sys_map *map_new(int64_t fd, int64_t length, int64_t shared, int64_t prot
 static int64_t map_failed(sys_map *m) { return m->failed; }
 static int64_t map_length(sys_map *m) { return m->length; }
 
-/* Where the memory is, held there until map_unpin(); 0: closed */
+/* Where the memory is, 24 bits at a time from the lowest on: a program's int may have 32 */
+static int64_t map_address(sys_map *m, int64_t which)
+{
+    return (int64_t)(((uint64_t)(uintptr_t)m->base >> (24 * which)) & 0xffffff);
+}
+
+/* Holds the memory there until map_unpin(); 0: closed */
 static int64_t map_pin(sys_map *m)
 {
-    int64_t at;
+    int open;
     sys_enter();
-    at = (int64_t)(intptr_t)m->at;
-    if (at != 0)
+    open = m->at != NULL;
+    if (open)
         m->pins++;
     sys_leave();
-    return at;
+    return open;
 }
 
 static void map_unpin(sys_map *m)

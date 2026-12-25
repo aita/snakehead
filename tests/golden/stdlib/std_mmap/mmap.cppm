@@ -411,6 +411,10 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_map_failed_(const
 // snakehead_system.lib.map_length (linked): map_length(sys_map *) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_map_length_(const snakehead::ffi::CData* a0) noexcept;
 
+// snakehead_system.lib.map_address (linked): map_address(sys_map *, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_map_address_(const snakehead::ffi::CData* a0,
+                                                                            snakehead::Int a1) noexcept;
+
 // snakehead_system.lib.map_pin (linked): map_pin(sys_map *) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_map_pin_(const snakehead::ffi::CData* a0) noexcept;
 
@@ -493,7 +497,7 @@ struct Views_ : ::snk::snakehead_memoryview::Export {
     static const snakehead::Descriptor descriptor;
     snakehead::member<snakehead::ffi::CData> _held{};
 
-    SNK_SMALL void init_(mmap* memory, snakehead::Int start, snakehead::Int stop, bool readonly);
+    SNK_SMALL void init_(mmap* memory, std::int64_t start, std::int64_t stop, bool readonly);
 
     SNK_SMALL void _count(snakehead::Int more) override;
 
@@ -513,6 +517,7 @@ struct mmap : ::snk::snakehead_memoryview::Memory {
     snakehead::Int _offset{};
     snakehead::Int _pos{};
     snakehead::Int _length{};
+    std::int64_t _base{};
 
     void init_(snakehead::Int fileno, snakehead::Int length, std::variant<snakehead::Int,
                std::monostate> flags = std::variant<snakehead::Int,
@@ -521,7 +526,7 @@ struct mmap : ::snk::snakehead_memoryview::Memory {
                std::monostate>{std::in_place_index<1>}, snakehead::Int access = ACCESS_DEFAULT,
                snakehead::Int offset = 0);
 
-    snakehead::Int _pin();
+    void _pin();
 
     void _open();
 
@@ -619,7 +624,7 @@ inline const snakehead::Descriptor* error{};
 inline snakehead::str CLOSED_{};
 inline snakehead::str READ_ONLY_{};
 
-// L200: def __iter__(self) -> Iterator[bytes]:
+// L199: def __iter__(self) -> Iterator[bytes]:
 // Each byte as a bytes, as CPython's.
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct mmap_ZuZuiter_Zu final : snakehead::Generator<snakehead::bytes, snakehead::NoneType, snakehead::NoneType> {

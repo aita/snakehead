@@ -138,6 +138,7 @@ std_islice_stop_min: a literal past 32 bits
 std_json: a number past 32 bits is parsed
 std_math: a literal past 32 bits
 std_method_floats: datetime computes past 32 bits
+std_mmap: ints past 32 bits
 std_quopri: binascii, which quopri uses, computes past 32 bits
 std_random: getrandbits() of more bits than an int holds
 std_statistics: statistics needs ints of any size
