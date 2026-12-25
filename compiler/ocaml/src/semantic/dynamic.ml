@@ -333,6 +333,23 @@ let rec gives_value (body : A.stmt list) =
 (* The hidden parameter of a `*args` or `**kwargs` *)
 let packed_name n = "_dyn_" ^ n
 
+(* What the module's top binds, and whether the module speaks of bytes at all (Typed_loops) *)
+let module_binds : (string, unit) Hashtbl.t Lazy.t ref = ref (lazy (Hashtbl.create 1))
+let speaks_of_bytes = ref false
+let note_module (m : A.module_) =
+  module_binds := lazy (
+    let t = Ast_walk.assigned_names m.body in
+    List.iter (fun (s : A.stmt) ->
+        Option.iter (fun n -> Hashtbl.replace t n ()) (Ast_walk.def_name s);
+        List.iter (fun n -> Hashtbl.replace t n ()) (Ast_walk.import_names s)) m.body;
+    t);
+  let found = ref false in
+  let look (e : A.expr) = (match e.desc with
+      | A.Name ("bytes" | "bytearray") | A.Constant (A.Bytes _) -> found := true
+      | _ -> ()); e in
+  if !Typed_loops.enabled then List.iter (fun s -> ignore (Ctxmgr.map_stmt look s)) m.body;
+  speaks_of_bytes := !found
+
 let rec func ~at ~is_method ?(may_lack = true) ~class_fields (f : A.funcdef) : A.funcdef =
   let any n = local at n || (is_method && is_dunder f.fname) in
   let ann (x : A.arg) = match x.annotation with
@@ -375,6 +392,7 @@ let rec func ~at ~is_method ?(may_lack = true) ~class_fields (f : A.funcdef) : A
   let params = List.map (fun (x : A.arg) -> x.name) (fargs.posonlyargs @ fargs.args @ fargs.kwonlyargs)
                @ List.map (fun (x : A.arg) -> x.name) (Option.to_list fargs.vararg @ Option.to_list fargs.kwarg) in
   let params = List.map (fun (x : A.arg) -> x.name) packed @ params in
+  let f = { f with body = Typed_loops.body ~path:!path ~any:(local at) ~module_binds:!module_binds ~bytes:!speaks_of_bytes ~params f.body } in
   let declared = List.filter (local at) (to_declare ~params f.body) in
   let body = loops (List.map (fun (x : A.arg) -> x.name) packed @ declared) (nested f.body) in
   let body = if is_method && f.fname = "__init__" then fields ~may_lack (class_fields @ typed_fields body) body else body in
@@ -1075,6 +1093,7 @@ let module_ ~path:p ?(known = []) ?(note = fun (_ : A.module_) -> ()) (m : A.mod
   needs_field := false;
   let m = { A.body = defaults ~loop:false body } in
   note m;
+  note_module m;
   let m = { A.body = class_attrs m.body } in
   let declared = List.filter global (to_declare ~params:[] m.body) in
   let declared = known @ List.filter (fun n -> not (List.mem n known)) declared in

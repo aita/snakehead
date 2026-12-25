@@ -300,6 +300,10 @@ let deferring st (u : unit_) ~none f =
 
 (* -- scopes ----------------------------------------------------------------------- *)
 
+(* Dynamic code reads [x] of module [m], which has no such name: CPython's AttributeError where that runs. The
+   parts that follow it. *)
+exception Absent of string * string * string list
+
 (* What a name stands for in a scope, as far as imports go: a module, another module's
    definition (the name the checker sees bound to it), or a local of the scope that hides
    both. An import inside a function binds its names only after it ([since]). *)
@@ -1251,6 +1255,7 @@ and resolve (v : unit_) x =
    import, or listed in __all__. *)
 and hidden (v : unit_) x =
   (Hashtbl.mem v.names x || Hashtbl.mem v.aliases x)
+  && not (Hashtbl.mem Types.dynamic_mods v.cname)   (* (mypy reads no unhinted code so) *)
   && not (Hashtbl.mem v.exported x || (match all_names v.ast.body with Some ns -> List.mem x ns | None -> false))
 
 (* Whether an import of a built-in module or host API in [v] binding [n] re-exports it ([as_itself]:
@@ -1350,8 +1355,9 @@ and module_ref st (u : unit_) (env : env) ~quiet (parts : string list) loc =
           | None when quiet -> None
           | None ->
             (match find_file st m with Some _ -> miss st (require st u m loc) | None -> ());
-            if (match find_file st m with Some _ -> hidden (require st u m loc) x | None -> false) then not_reexported loc m x
-            else no_name loc m x)
+            if (match find_file st m with Some _ -> hidden (require st u m loc) x | None -> false) then not_reexported loc m x;
+            if absent st u m x then raise (Absent (m, x, tail));
+            no_name loc m x)
     in
     walk (Option.get (module_of env first)) first rest
   | _ -> None
@@ -1526,6 +1532,15 @@ and live_operands st u env o (xs : A.expr list) =
       | Some _ -> live_operands st u env o rest
       | None -> x :: live_operands st u env o rest)
 
+(* Whether a read of [x] of module [m] by [u] is left to run: only in dynamic code, and where CPython has not the
+   name either (what Snakehead lacks stays an error). *)
+and absent st (u : unit_) m x =
+  Hashtbl.mem Types.dynamic_mods u.cname && not (String.starts_with ~prefix:"__" x)
+  && (match find_file st m with
+      | Some (path, _) when not (Stdmods.in_dir path) -> true
+      | Some _ -> Stdmods.defines m x = Ok false
+      | None -> false)
+
 and rewrite_expr st u (env : env) (e : A.expr) : A.expr =
   let r = rewrite_expr st u env in
   match e.desc with
@@ -1555,7 +1570,13 @@ and rewrite_expr st u (env : env) (e : A.expr) : A.expr =
     match deferring st u ~none:None (fun () -> module_ref st u env ~quiet:false (Option.get (W.dotted_parts e)) e.loc) with
     | Some (name, tail) ->
       List.fold_left (fun (acc : A.expr) x -> { A.desc = A.Attribute (acc, x); loc = e.loc }) { A.desc = A.Name name; loc = e.loc } tail
-    | None -> e)
+    | None -> e
+    | exception Absent (m, x, tail) ->
+      Syntax.Diag.warn Syntax.Diag.Raises e.loc ~hint:"test hasattr() of the module first"
+        "module %s has no name %s: AttributeError when it runs, as in CPython" m x;
+      let at desc = { A.desc; loc = e.loc } in
+      let raises = at (A.Call (at (A.Name Names.module_attribute), [ at (A.Constant (A.Str (if m = "os.path" then "posixpath" else m))); at (A.Constant (A.Str x)) ], [])) in
+      List.fold_left (fun acc x -> at (A.Attribute (acc, x))) raises tail)
   | A.Name n -> (
     match lookup env n with
     | Some { bind = BKey k; _ } -> check_since env n e.loc; { e with desc = A.Name k }
@@ -2948,11 +2969,12 @@ let forget_sources () =
    concerned as Anys, more of them until it does, at last all of them (Anys). The error of a program that does
    not pass so either is that of all of them taken as Anys. *)
 let rec load_program ?(project : Project.t = Project.empty) source : program =
-  Anys.reset (); Types.typed_rules := false; Types.typed_takes := false;
+  Anys.reset (); Typed_loops.reset (); Types.typed_rules := false; Types.typed_takes := false;
   let first_id = !next_id and first_site = !next_site and first_var = Context.pctx.var_count in
   Pools.on := false;
   forget_sources (); last_reach := None; Hashtbl.reset Types.hinted_sites;
   let runs = ref 0 in
+  let loop_refused (l : A.loc) m = if !Dynamic.why then prerr_endline (Printf.sprintf "%d line %d: this loop is written once, for: %s" !runs l.line m) in
   let rec go again =
     Infer.notes := []; Anys.failures := []; Anys.start_round (); Anys.imports_asked := false;
     incr runs;
@@ -2963,6 +2985,8 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
       else if !Anys.trial then (Anys.trial := false; go false)
       else p
     | exception Class_consts.Load_again -> go true
+    | exception Syntax.Diag.Error (l, m) when Typed_loops.refuse l -> loop_refused l m; go again
+    | exception Anys.Widened when List.exists (fun (_, l, m, _) -> Typed_loops.refuse l && (loop_refused l m; true)) !Anys.failures -> go again
     | exception Anys.Widened when !Anys.imports_asked && !Anys.failures = [] && Hashtbl.length Anys.added = 0 -> go false
     | exception Pools.Load_again -> forget_sources (); go again
     | exception ((Syntax.Diag.Error _ | Failure _ | Anys.Widened) as e)

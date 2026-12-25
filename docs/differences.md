@@ -212,8 +212,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   tell two readings of one field apart (`d.p is d.p` is False). `==`, `hash()` and `in` are CPython's.
 - A bool that dynamic code gives to typed code as an `int` (an argument, a field, an item of a `list[int]`) arrives
   as the int 1 or 0: read back, it prints so, where CPython keeps the `True`.
-- A bytearray is resized while a `memoryview` of it lives: CPython raises `BufferError`; here, as in PyPy, it is done and the view
-  shows the bytearray as it is then. A part keeps its place, and an index past the bytearray's new end is an `IndexError`.
+- A bytearray is resized while a `memoryview` of it lives: CPython raises `BufferError`; here it is done and the view
+  shows the bytearray as it is then. A program that drops its views before it resizes, as CPython asks, gives the same result. A part keeps its place, and an index past the bytearray's new end is an `IndexError`.
 - `struct.pack_into()` of a view of an `mmap` writes nothing where a value does not fit; CPython has cleared the bytes, and written the items before it.
 - `mmap.close()` of a map that had views waits, in a program with threads, until each other thread was at a safe point (it may be reading a
   released view). In a `--shipping` program a loop that neither allocates nor waits has none, so `close()` waits until the loop ends.
@@ -242,6 +242,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - A nan looked up in a dict or a set (`in`, `get()`, `d[nan]`, `discard()`) is not found in dynamic code
   and in the VM, as in CPython where none was stored; typed code compiled to C++ raises the
   `ValueError` of SPEC.md 4.3 row 7. So a typed program may raise there and go on in the VM.
+- The same nan object in a list or a tuple is not found there either in dynamic code (`nan in [nan]`, `index()`, `count()`,
+  `[nan] == [nan]`): a float has no identity in Snakehead, and CPython finds the object, not the value.
 - In the VM an exception's `args` read twice by dynamic code are two equal tuples (`e.args is e.args` is `False`).
 - `g.send(x)` in dynamic code to a generator that delegates with `yield from` is a `TypeError` in the VM (`send() to this
   generator by dynamic code is not supported yet`): the value has to go to a variable of the generator's own (`got = yield v`).

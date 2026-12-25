@@ -565,11 +565,13 @@ Any lambda_closure_5::operator()()
 Any lambda_closure_6::operator()()
 {
     SNK_DEF("<lambda>", 55, Any);
-    SNK_ROOTS((::snk::snakehead_memoryview::memoryview*) memoryview_1);
+    SNK_ROOTS((py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj,
+            (::snk::snakehead_memoryview::memoryview*) memoryview_1);
 
+    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;  SNK_KEEP(memoryview_obj);
     // L55: put(memoryview(b"abcdef"), 0, 1)
     ::snk::snakehead_memoryview::memoryview* memoryview_1 =
-            py::init_rooted(py::make<::snk::snakehead_memoryview::memoryview>(),
+            py::init_rooted(memoryview_obj.make(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<2>,
             py::bytes_literal<"abcdef">()});  SNK_KEEP(memoryview_1); SNK_CHECK_GC(55);
@@ -836,12 +838,14 @@ void writes(bytearray a)
 void main()
 {
     SNK_DEF("main", 64, void);
+    SNK_ROOTS((py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj, (list<Int>) comp,
+            (bytearray) a, (::snk::snakehead_memoryview::memoryview*) memoryview_1,
+            (::snk::snakehead_memoryview::memoryview*) memoryview_2,
+            (::snk::snakehead_memoryview::memoryview*) memoryview_3);
 
+    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;  SNK_KEEP(memoryview_obj);
     // L65: a = bytearray(range(20))
-    list<Int> comp;
-            SNK_ROOTS(comp, (bytearray) a, (::snk::snakehead_memoryview::memoryview*) memoryview_1,
-                    (::snk::snakehead_memoryview::memoryview*) memoryview_2,
-                    (::snk::snakehead_memoryview::memoryview*) memoryview_3);
+    list<Int> comp;  SNK_KEEP(comp);
     for (std::int64_t elt = 0; elt < 20; elt++) {  SNK_GC();
         comp.append(py::small(elt));
     }
@@ -862,7 +866,7 @@ void main()
     struct_memoryview::reads(memoryview_2);  SNK_DROP(memoryview_2); SNK_CHECK(67);
     // L68: reads(memoryview(b"xx" + bytes(a))[2:])
     ::snk::snakehead_memoryview::memoryview* memoryview_3 =
-            py::init_rooted(py::make<::snk::snakehead_memoryview::memoryview>(),
+            py::init_rooted(memoryview_obj.make(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<2>,
             py::bytes_literal<"xx">() + bytes::of_view(a)});

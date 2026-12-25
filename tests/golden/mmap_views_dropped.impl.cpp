@@ -86,11 +86,13 @@ Int total(::snk::mmap::mmap* m)
 SNK_SMALL ::snk::snakehead_memoryview::memoryview* kept(::snk::mmap::mmap* m)
 {
     SNK_DEF("kept", 10, ::snk::snakehead_memoryview::memoryview*);
-    SNK_ROOTS(m, (::snk::snakehead_memoryview::memoryview*) memoryview_1);
+    SNK_ROOTS(m, (py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj,
+            (::snk::snakehead_memoryview::memoryview*) memoryview_1);
 
+    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;  SNK_KEEP(memoryview_obj);
     // L11: return memoryview(m)[4:6]
     ::snk::snakehead_memoryview::memoryview* memoryview_1 =
-            py::init_rooted(py::make<::snk::snakehead_memoryview::memoryview>(),
+            py::init_rooted(memoryview_obj.make(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<0>, m});
             SNK_KEEP(memoryview_1); SNK_CHECK_GC(11);
@@ -119,10 +121,12 @@ void shut(str what, ::snk::mmap::mmap* m)
 void part_of_released(::snk::mmap::mmap* m)
 {
     SNK_DEF("part_of_released", 22, void);
-    SNK_ROOTS(m, (::snk::snakehead_memoryview::memoryview*) v);
+    SNK_ROOTS(m, (py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj,
+            (::snk::snakehead_memoryview::memoryview*) v);
 
+    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;  SNK_KEEP(memoryview_obj);
     ::snk::snakehead_memoryview::memoryview* v =
-            py::init_rooted(py::make<::snk::snakehead_memoryview::memoryview>(),
+            py::init_rooted(memoryview_obj.make(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<0>, m});
             SNK_KEEP(v); SNK_CHECK_GC(23);
@@ -139,12 +143,14 @@ void part_of_released(::snk::mmap::mmap* m)
 void cast_of_released(::snk::mmap::mmap* m)
 {
     SNK_DEF("cast_of_released", 29, void);
-    SNK_ROOTS(m, (::snk::snakehead_memoryview::memoryview*) v,
+    SNK_ROOTS(m, (py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj,
+            (::snk::snakehead_memoryview::memoryview*) v,
             (::snk::snakehead_memoryview::memoryview*) _part_1,
             (::snk::snakehead_memoryview::memoryview*) cast_1);
 
+    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;  SNK_KEEP(memoryview_obj);
     ::snk::snakehead_memoryview::memoryview* v =
-            py::init_rooted(py::make<::snk::snakehead_memoryview::memoryview>(),
+            py::init_rooted(memoryview_obj.make(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<0>, m});
             SNK_KEEP(v); SNK_CHECK_GC(30);
@@ -167,10 +173,12 @@ void cast_of_released(::snk::mmap::mmap* m)
 void of_a_view_in_use(::snk::mmap::mmap* m)
 {
     SNK_DEF("of_a_view_in_use", 37, void);
-    SNK_ROOTS(m, (::snk::snakehead_memoryview::memoryview*) v);
+    SNK_ROOTS(m, (py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj,
+            (::snk::snakehead_memoryview::memoryview*) v);
 
+    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;  SNK_KEEP(memoryview_obj);
     ::snk::snakehead_memoryview::memoryview* v =
-            py::init_rooted(py::make<::snk::snakehead_memoryview::memoryview>(),
+            py::init_rooted(memoryview_obj.make(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<0>, m});
             SNK_KEEP(v); SNK_CHECK_GC(38);

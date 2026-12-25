@@ -223,16 +223,45 @@ functions (nothing else changed), the engine with bytes takes 57 million instruc
 are 24 million for 58. In `flat_col` without hints 38% of the instructions are the tests of the operations and their
 results' two words, 18% the arithmetic, 12% values put into their roots, 7% the test for an exception after each operation.
 
-**The plan** (not built): a pass over the HIR of a function, after the inference. A loop's *kinds* are found by going round it: a name is
-of a kind (int, float, bool, bytes, bytearray, str) where each of its assignments in the loop gives that kind, if the names it reads are of theirs; the operations say what
-they give (int and int an int, `/` a float, an item of a bytes an int, `int()` an int, a comparison a bool). The names that come from outside are
-tested once at the loop's head, and the loop is written twice: with typed locals, which is ordinary HIR, so that both back ends and
-every later pass take it as it is, and as today behind it. An innermost loop only, of at least some eight such operations, under a size limit; what the loop calls
-or an item of a list gives stays an `Any` in the typed copy. The errors are the typed operations', whose texts must be compared with the dynamic
-ones' first.
+### Loops written twice
 
-Without the second loop, knowledge inside one body is a smaller step: a name tested stays known until it is assigned, a result that is an
-int or a float needs no root and no test for an exception. It cannot take the tests of the names that go round the loop.
+`semantic/typed_loops.ml`, called by the rewrite of a dynamic module, writes an innermost loop twice: with typed locals, taken where the values
+that come into the loop have those types, and as it is.
+
+```python
+if type(i) is int and type(n) is int and type(data) in (bytes, bytearray):   # (in the tree, not in the source)
+    i2: int = i
+    while i2 < n2: ...
+    i = i2
+else:
+    while i < n: ...
+```
+
+The copy is ordinary typed code on the syntax tree, so the checker, every later pass and both back ends take it as it is. There is one test, at the
+loop's head and not at the function's entry: a function whose loop comes after a local of its own needs that, and the general loop behind
+it is the same code either way.
+
+- **The kinds** are int, float, bool, bytes or bytearray that is only read, and bytearray that is stored into. They are guessed from what the
+  loop does, the surest evidence first: what is shifted, masked, an index of bytes or a `range()`'s stop is an int; then what meets a float
+  is one; then what meets an int. A name whose every assignment in the loop does not give its kind has none, and stays the `Any` it was in the copy too. A
+  wrong guess costs the copy, never a result: a bool, an Enum's member, an object, an int where a float was guessed all take the
+  general loop.
+- **The names** come back at each way out. One that the loop reads before it sets it is tested, held in the typed local, and given its value
+  after the loop (the end, `break`, `else`); a `return` or an exception leaves the function, so nothing reads it. One that the loop is the first
+  to bind is given its value at each assignment, so that after no round it is unbound as before; only names read outside the loop need any of this.
+- **Not written twice**: a loop in a `try`, or with a nested function, a comprehension, a `yield` or a `:=` in it; a name that a closure or another scope
+  shares keeps its `Any`; a loop of fewer than 6 operations on typed names, or of more than 600 nodes. An error of the checker
+  in a copy takes that copy away, and the program is loaded again (`SNAKEHEAD_DYNAMIC_WHY=1` prints it).
+- **A bytearray's length** is asked at each access, as the loop may call what changes it.
+- **What is told of the program** is told once: the copy's places are the loop's (`Ast.loop_copies`), its names are hidden ones, a warning in it is
+  not printed, and `check` and `annotate` make no copies (but `check --certificates`, whose proofs are those of what is built).
+- `SNAKEHEAD_TYPED_LOOPS=0` makes no copy, `=all` one of every loop that can have one, for a test.
+
+**Measured** on the engine: 99.2 million instructions a frame become 59.1, near the 57 of the hints by hand; five loops are written twice, 0.8% more
+machine code, 0.9% more of the VM's image, 6% more time of the compiler before C++. Of the 326 dynamic programs of the tests two change.
+
+**What it does not reach**: a loop whose values come out of lists, attributes or calls (`fannkuch`, `nbody`, `chaos` of pyperformance): nothing that comes
+in at the head says what those are, so they stay `Any`s. That needs a test where the value is read.
 
 ## 6. The VM
 

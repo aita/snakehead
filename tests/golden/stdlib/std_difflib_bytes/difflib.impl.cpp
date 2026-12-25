@@ -60,8 +60,8 @@ namespace snk::difflib {
 
 namespace py = snakehead;
 using py::Any, py::Generator, py::Int, py::Iterator, py::KeyError, py::LookupError, py::Object,
-        py::Optional, py::RuntimeError, py::StopIteration, py::TypeError, py::ValueError, py::bytes,
-        py::fn, py::list, py::none, py::str, py::tuple_of;
+        py::Optional, py::RuntimeError, py::StopIteration, py::TypeError, py::ValueError,
+        py::bytearray, py::bytes, py::fn, py::list, py::none, py::str, py::tuple_of;
 using py::operator*;
 
 // L54: def __init__(self, a: int, b: int, size: int) -> None:
@@ -7267,18 +7267,26 @@ Any SequenceMatcher::_longest(Any alo, Any ahi, Any blo, Any bhi)
     // L407: a, b, b2j, isbjunk = self.a, self.b, self.b2j, self.bjunk.__contains__
     Any tmp_1 = this->a;
     Any tmp_2 = this->b;
-            SNK_ROOTS_IN(py::ctx(), this, alo, ahi, blo, bhi, a, b, b2j, isbjunk, besti, bestj,
-                    bestsize, j2len, nothing, i, j2lenget, newj2len, j, k, tmp_1, tmp_2,
-                    (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-                    (std::tuple<Any, Any, Any, Any>) values_1, (std::tuple<Any, Any, Any>) values_2,
-                    (Any) tmp_6, (Int) tmp_7, (Int) _dyn_i_414_8_from_1, (Any) tmp_8, (Int) tmp_9,
-                    (Int) _dyn_i_414_8_to_1, (py::RangeLoop<true>) _dyn_i_414_8_range_1,
-                    (Int) _dyn_i_414_8, (Any) _dyn_j_419_12, (Any) tmp_10, (Any) tmp_11,
-                    (Iterator<Any>*) generator_1, (Any) tmp_15, (Any) tmp_16, (Any) tmp_18,
-                    (Any) tmp_19, (Any) tmp_20, (std::tuple<Any, Any, Any>) values_3, (Any) tmp_29,
-                    (Any) tmp_33, (Any) tmp_34, (std::tuple<Any, Any, Any>) values_4, (Any) tmp_45,
-                    (Any) tmp_56, (Any) tmp_60, (Any) tmp_61, (std::tuple<Any, Any, Any>) values_5,
-                    (Any) tmp_72);
+            SNK_ROOTS_GROUPS_IN(py::ctx(),
+                    (this, alo, ahi, blo, bhi, a, b, b2j, isbjunk, besti, bestj, bestsize, j2len,
+                    nothing, i, j2lenget, newj2len, j, k, tmp_1, tmp_2, (Any) tmp_3, (Any) tmp_4,
+                    (Any) tmp_5, (std::tuple<Any, Any, Any, Any>) values_1,
+                    (std::tuple<Any, Any, Any>) values_2, (Any) tmp_6, (Int) tmp_7,
+                    (Int) _dyn_i_414_8_from_1, (Any) tmp_8, (Int) tmp_9, (Int) _dyn_i_414_8_to_1,
+                    (py::RangeLoop<true>) _dyn_i_414_8_range_1, (Int) _dyn_i_414_8,
+                    (Any) _dyn_j_419_12, (Any) tmp_10, (Any) tmp_11, (Iterator<Any>*) generator_1,
+                    (Any) tmp_15, (Any) tmp_16, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20,
+                    (std::tuple<Any, Any, Any>) values_3, (Int) alo_2, (Int) besti_2, (Int) bestj_2,
+                    (Int) bestsize_2, (Int) blo_2, (Int) value_1, (Int) value_2, (Int) value_3,
+                    (std::tuple<Any, Any, Any>) held, (Any) tmp_37, (Any) tmp_41, (Any) tmp_42,
+                    (std::tuple<Any, Any, Any>) values_4, (Int) ahi_2, (Int) besti_3, (Int) bestj_3,
+                    (Int) bestsize_3, (Int) bhi_2, (Int) value_4, (Int) value_5),
+                    ((Int) value_6, (Any) tmp_61, (Int) alo_3, (Int) besti_4, (Int) bestj_4,
+                    (Int) bestsize_4, (Int) blo_3, (Int) value_7, (Int) value_8, (Int) value_9,
+                    (std::tuple<Any, Any, Any>) held_2, (Any) tmp_80, (Any) tmp_84, (Any) tmp_85,
+                    (std::tuple<Any, Any, Any>) values_5, (Int) ahi_3, (Int) besti_5, (Int) bestj_5,
+                    (Int) bestsize_5, (Int) bhi_3, (Int) value_10, (Int) value_11, (Int) value_12,
+                    (Any) tmp_104));
     Any tmp_3 = py::dyn::getattr(site_b2j_1, py::box(this));  SNK_KEEP(tmp_3); SNK_CHECK(407);
     Any tmp_4 = py::dyn::getattr(site_bjunk_1, py::box(this));  SNK_KEEP(tmp_4); SNK_CHECK(407);
     Any tmp_5 = py::dyn::getattr(site_contains_1, tmp_4);  SNK_KEEP(tmp_5); SNK_CHECK(407);
@@ -7374,158 +7382,495 @@ Any SequenceMatcher::_longest(Any alo, Any ahi, Any blo, Any bhi)
             j2len = newj2len;  SNK_KEEP(j2len);
         }
     }
-            SNK_DROP(b2j, i, j, j2len, j2lenget, k, newj2len, nothing);
-            SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_8, values_1); SNK_DROP(values_2);
 
-    // L434: while besti > alo and bestj > blo and \ (end of line)
-    //             not isbjunk(b[bestj-1]) and \ (end of line)
-    //             a[besti-1] == b[bestj-1]:
-    //           besti, bestj, bestsize = besti-1, bestj-1, bestsize+1
-    while (true) {
-        bool tmp_22 = py::dyn::gt(besti, alo);  SNK_CHECK(434);
-        bool and_1 = tmp_22;
-        if (and_1) {
-            bool tmp_23 = py::dyn::gt(bestj, blo);  SNK_CHECK(434);
-            and_1 = tmp_23;
+    if ((py::any_is_bytes(a) || py::any_is_bytearray(a)) &&
+            (py::any_is_int(alo) && !py::any_is_bool(alo)) &&
+            (py::any_is_bytes(b) || py::any_is_bytearray(b)) &&
+            (py::any_is_int(besti) && !py::any_is_bool(besti)) &&
+            (py::any_is_int(bestj) && !py::any_is_bool(bestj)) &&
+            (py::any_is_int(bestsize) && !py::any_is_bool(bestsize)) &&
+            (py::any_is_int(blo) && !py::any_is_bool(blo))) {
+        Int alo_2 = py::unbox_int(alo, nullptr);  SNK_KEEP(alo_2); SNK_CHECK(434);
+
+        Int besti_2 = py::unbox_int(besti, nullptr);  SNK_KEEP(besti_2); SNK_CHECK(434);
+
+        Int bestj_2 = py::unbox_int(bestj, nullptr);  SNK_KEEP(bestj_2); SNK_CHECK(434);
+
+        Int bestsize_2 = py::unbox_int(bestsize, nullptr);  SNK_KEEP(bestsize_2); SNK_CHECK(434);
+
+        Int blo_2 = py::unbox_int(blo, nullptr);  SNK_KEEP(blo_2); SNK_CHECK(434);
+
+        // L434: while besti > alo and bestj > blo and \ (end of line)
+        //             not isbjunk(b[bestj-1]) and \ (end of line)
+        //             a[besti-1] == b[bestj-1]:
+        //           besti, bestj, bestsize = besti-1, bestj-1, bestsize+1
+        while (true) {
+            bool and_1 = besti_2 > alo_2;
+            if (and_1) {
+                and_1 = bestj_2 > blo_2;
+            }
+            if (and_1) {
+                Int value_1;  SNK_KEEP(value_1);
+                if (py::any_is_bytes(b)) {
+                    bytes tmp_22 = py::unbox_bytes(b, nullptr);  SNK_CHECK(435);
+                    Int item_1{};
+                    SNK_REQUIRE(tmp_22.item(bestj_2 - 1, item_1), 435);
+                    value_1 = item_1;  SNK_KEEP(value_1);
+                } else {
+                    bytearray tmp_23 = py::unbox_bytearray(b, nullptr);  SNK_CHECK(435);
+                    Int item_2{};
+                    SNK_REQUIRE(tmp_23.item(bestj_2 - 1, item_2), 435);
+                    value_1 = item_2;  SNK_KEEP(value_1);
+                }
+                Any tmp_24 = py::dyn::call(isbjunk, {py::box(value_1)});  SNK_CHECK(435);
+                bool tmp_25 = py::dyn::truth(tmp_24);  SNK_CHECK(435);
+                and_1 = !
+                        tmp_25;
+            }
+            if (and_1) {
+                Int value_2;  SNK_KEEP(value_2);
+                if (py::any_is_bytes(a)) {
+                    bytes tmp_26 = py::unbox_bytes(a, nullptr);  SNK_CHECK(436);
+                    Int item_3{};
+                    SNK_REQUIRE(tmp_26.item(besti_2 - 1, item_3), 436);
+                    value_2 =
+                            item_3;  SNK_KEEP(value_2);
+                } else {
+                    bytearray tmp_27 = py::unbox_bytearray(a, nullptr);  SNK_CHECK(436);
+                    Int item_4{};
+                    SNK_REQUIRE(tmp_27.item(besti_2 - 1, item_4), 436);
+                    value_2 = item_4;  SNK_KEEP(value_2);
+                }
+                Int value_3;  SNK_KEEP(value_3);
+                if (py::any_is_bytes(b)) {
+                    bytes tmp_28 = py::unbox_bytes(b, nullptr);  SNK_CHECK(436);
+                    Int item_5{};
+                    SNK_REQUIRE(tmp_28.item(bestj_2 - 1, item_5), 436);
+                    value_3 = item_5;  SNK_KEEP(value_3);
+                } else {
+                    bytearray tmp_29 = py::unbox_bytearray(b, nullptr);  SNK_CHECK(436);
+                    Int item_6{};
+                    SNK_REQUIRE(tmp_29.item(bestj_2 - 1, item_6), 436);
+                    value_3 = item_6;  SNK_KEEP(value_3);
+                }
+                and_1 = value_2 == value_3;
+            }
+            if (!and_1)
+                break;
+            std::tuple<Any, Any, Any> held =
+                    [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
+                    py::dyn::item(t, 1), py::dyn::item(t, 2)};
+                    }(
+                    py::dyn::unpacked(
+                    py::box(std::tuple<Any, Any, Any>{py::box(besti_2 - 1), py::box(bestj_2 - 1),
+                    py::box(bestsize_2 + 1)}), 3));  SNK_KEEP(held);
+            auto& [unpacked437, unpacked437_2, unpacked437_3] = held;  SNK_CHECK(437);
+            besti_2 = py::dyn::to_int(unpacked437);  SNK_KEEP(besti_2); SNK_CHECK(437);
+            bestj_2 = py::dyn::to_int(unpacked437_2);  SNK_KEEP(bestj_2); SNK_CHECK(437);
+            bestsize_2 = py::dyn::to_int(unpacked437_3);  SNK_KEEP(bestsize_2); SNK_CHECK(437);
         }
-        if (and_1) {
-            Any tmp_24 = py::dyn::sub(bestj, py::box(Int(1)));  SNK_CHECK(435);
-            Any tmp_25 = py::dyn::getitem(b, tmp_24);  SNK_CHECK(435);
-            Any tmp_26 = py::dyn::call(isbjunk, {tmp_25});  SNK_CHECK(435);
-            bool tmp_27 = py::dyn::truth(tmp_26);  SNK_CHECK(435);
-            and_1 = !
-                    tmp_27;
+
+        besti = py::box(besti_2);  SNK_KEEP(besti);
+
+        bestj = py::box(bestj_2);  SNK_KEEP(bestj);
+
+        bestsize = py::box(bestsize_2);  SNK_KEEP(bestsize);
+    } else {
+        // L434: while besti > alo and bestj > blo and \ (end of line)
+        //             not isbjunk(b[bestj-1]) and \ (end of line)
+        //             a[besti-1] == b[bestj-1]:
+        //           besti, bestj, bestsize = besti-1, bestj-1, bestsize+1
+        while (true) {
+            bool tmp_30 = py::dyn::gt(besti, alo);  SNK_CHECK(434);
+            bool and_2 = tmp_30;
+            if (and_2) {
+                bool tmp_31 = py::dyn::gt(bestj, blo);  SNK_CHECK(434);
+                and_2 = tmp_31;
+            }
+            if (and_2) {
+                Any tmp_32 = py::dyn::sub(bestj, py::box(Int(1)));  SNK_CHECK(435);
+                Any tmp_33 = py::dyn::getitem(b, tmp_32);  SNK_CHECK(435);
+                Any tmp_34 = py::dyn::call(isbjunk, {tmp_33});  SNK_CHECK(435);
+                bool tmp_35 = py::dyn::truth(tmp_34);  SNK_CHECK(435);
+                and_2 = !
+                        tmp_35;
+            }
+            if (and_2) {
+                Any tmp_36 = py::dyn::sub(besti, py::box(Int(1)));  SNK_CHECK(436);
+                Any tmp_37 = py::dyn::getitem(a, tmp_36);  SNK_KEEP(tmp_37); SNK_CHECK(436);
+                Any tmp_38 = py::dyn::sub(bestj, py::box(Int(1)));  SNK_CHECK(436);
+                Any tmp_39 = py::dyn::getitem(b, tmp_38);  SNK_CHECK(436);
+                bool tmp_40 = py::dyn::eq(tmp_37, tmp_39);  SNK_DROP(tmp_37); SNK_CHECK(436);
+                and_2 =
+                        tmp_40;
+            }
+            if (!and_2)
+                break;
+            // L437: besti, bestj, bestsize = besti-1, bestj-1, bestsize+1
+            Any tmp_41 = py::dyn::sub(besti, py::box(Int(1)));  SNK_KEEP(tmp_41); SNK_CHECK(437);
+            Any tmp_42 = py::dyn::sub(bestj, py::box(Int(1)));  SNK_KEEP(tmp_42); SNK_CHECK(437);
+            Any tmp_43 = py::dyn::add(bestsize, py::box(Int(1)));  SNK_CHECK(437);
+            std::tuple<Any, Any, Any> values_4 = std::tuple<Any, Any, Any>{tmp_41, tmp_42, tmp_43};
+                    SNK_KEEP(values_4); SNK_DROP(tmp_41, tmp_42);
+            besti = std::get<0>(values_4);  SNK_KEEP(besti);
+            bestj = std::get<1>(values_4);  SNK_KEEP(bestj);
+            bestsize = std::get<2>(values_4);  SNK_KEEP(bestsize); SNK_DROP(values_4);
         }
-        if (and_1) {
-            Any tmp_28 = py::dyn::sub(besti, py::box(Int(1)));  SNK_CHECK(436);
-            Any tmp_29 = py::dyn::getitem(a, tmp_28);  SNK_KEEP(tmp_29); SNK_CHECK(436);
-            Any tmp_30 = py::dyn::sub(bestj, py::box(Int(1)));  SNK_CHECK(436);
-            Any tmp_31 = py::dyn::getitem(b, tmp_30);  SNK_CHECK(436);
-            bool tmp_32 = py::dyn::eq(tmp_29, tmp_31);  SNK_DROP(tmp_29); SNK_CHECK(436);
-            and_1 =
-                    tmp_32;
-        }
-        if (!and_1)
-            break;
-        // L437: besti, bestj, bestsize = besti-1, bestj-1, bestsize+1
-        Any tmp_33 = py::dyn::sub(besti, py::box(Int(1)));  SNK_KEEP(tmp_33); SNK_CHECK(437);
-        Any tmp_34 = py::dyn::sub(bestj, py::box(Int(1)));  SNK_KEEP(tmp_34); SNK_CHECK(437);
-        Any tmp_35 = py::dyn::add(bestsize, py::box(Int(1)));  SNK_CHECK(437);
-        std::tuple<Any, Any, Any> values_4 = std::tuple<Any, Any, Any>{tmp_33, tmp_34, tmp_35};
-                SNK_KEEP(values_4); SNK_DROP(tmp_33, tmp_34);
-        besti = std::get<0>(values_4);  SNK_KEEP(besti);
-        bestj = std::get<1>(values_4);  SNK_KEEP(bestj);
-        bestsize = std::get<2>(values_4);  SNK_KEEP(bestsize); SNK_DROP(values_4);
     }
-    // L438: while besti+bestsize < ahi and bestj+bestsize < bhi and \ (end of line)
-    //             not isbjunk(b[bestj+bestsize]) and \ (end of line)
-    //             a[besti+bestsize] == b[bestj+bestsize]:
-    //           bestsize += 1
-    while (true) {
-        Any tmp_36 = py::dyn::add(besti, bestsize);  SNK_CHECK(438);
-        bool tmp_37 = py::dyn::lt(tmp_36, ahi);  SNK_CHECK(438);
-        bool and_2 = tmp_37;
-        if (and_2) {
-            Any tmp_38 = py::dyn::add(bestj, bestsize);  SNK_CHECK(438);
-            bool tmp_39 = py::dyn::lt(tmp_38, bhi);  SNK_CHECK(438);
-            and_2 = tmp_39;
+    if ((py::any_is_bytes(a) || py::any_is_bytearray(a)) &&
+            (py::any_is_int(ahi) && !py::any_is_bool(ahi)) &&
+            (py::any_is_bytes(b) || py::any_is_bytearray(b)) &&
+            (py::any_is_int(besti) && !py::any_is_bool(besti)) &&
+            (py::any_is_int(bestj) && !py::any_is_bool(bestj)) &&
+            (py::any_is_int(bestsize) && !py::any_is_bool(bestsize)) &&
+            (py::any_is_int(bhi) && !py::any_is_bool(bhi))) {
+        Int ahi_2 = py::unbox_int(ahi, nullptr);  SNK_KEEP(ahi_2); SNK_CHECK(438);
+        Int besti_3 = py::unbox_int(besti, nullptr);  SNK_KEEP(besti_3); SNK_CHECK(438);
+        Int bestj_3 = py::unbox_int(bestj, nullptr);  SNK_KEEP(bestj_3); SNK_CHECK(438);
+        Int bestsize_3 = py::unbox_int(bestsize, nullptr);  SNK_KEEP(bestsize_3); SNK_CHECK(438);
+        Int bhi_2 = py::unbox_int(bhi, nullptr);  SNK_KEEP(bhi_2); SNK_CHECK(438);
+        // L438: while besti+bestsize < ahi and bestj+bestsize < bhi and \ (end of line)
+        //             not isbjunk(b[bestj+bestsize]) and \ (end of line)
+        //             a[besti+bestsize] == b[bestj+bestsize]:
+        //           bestsize += 1
+        while (true) {
+            bool and_3 = besti_3 + bestsize_3 < ahi_2;
+            if (and_3) {
+                and_3 = bestj_3 + bestsize_3 < bhi_2;
+            }
+            if (and_3) {
+                Int value_4;  SNK_KEEP(value_4);
+                if (py::any_is_bytes(b)) {
+                    bytes tmp_44 = py::unbox_bytes(b, nullptr);  SNK_CHECK(439);
+                    Int item_7{};
+                    SNK_REQUIRE(tmp_44.item(bestj_3 + bestsize_3, item_7), 439);
+                    value_4 = item_7;  SNK_KEEP(value_4);
+                } else {
+                    bytearray tmp_45 = py::unbox_bytearray(b, nullptr);  SNK_CHECK(439);
+                    Int item_8{};
+                    SNK_REQUIRE(tmp_45.item(bestj_3 + bestsize_3, item_8), 439);
+                    value_4 = item_8;  SNK_KEEP(value_4);
+                }
+                Any tmp_46 = py::dyn::call(isbjunk, {py::box(value_4)});  SNK_CHECK(439);
+                bool tmp_47 = py::dyn::truth(tmp_46);  SNK_CHECK(439);
+                and_3 = !
+                        tmp_47;
+            }
+            if (and_3) {
+                Int value_5;  SNK_KEEP(value_5);
+                if (py::any_is_bytes(a)) {
+                    bytes tmp_48 = py::unbox_bytes(a, nullptr);  SNK_CHECK(440);
+                    Int item_9{};
+                    SNK_REQUIRE(tmp_48.item(besti_3 + bestsize_3, item_9), 440);
+                    value_5 =
+                            item_9;  SNK_KEEP(value_5);
+                } else {
+                    bytearray tmp_49 = py::unbox_bytearray(a, nullptr);  SNK_CHECK(440);
+                    Int item_10{};
+                    SNK_REQUIRE(tmp_49.item(besti_3 + bestsize_3, item_10), 440);
+                    value_5 = item_10;  SNK_KEEP(value_5);
+                }
+                Int value_6;  SNK_KEEP(value_6);
+                if (py::any_is_bytes(b)) {
+                    bytes tmp_50 = py::unbox_bytes(b, nullptr);  SNK_CHECK(440);
+                    Int item_11{};
+                    SNK_REQUIRE(tmp_50.item(bestj_3 + bestsize_3, item_11), 440);
+                    value_6 = item_11;  SNK_KEEP(value_6);
+                } else {
+                    bytearray tmp_51 = py::unbox_bytearray(b, nullptr);  SNK_CHECK(440);
+                    Int item_12{};
+                    SNK_REQUIRE(tmp_51.item(bestj_3 + bestsize_3, item_12), 440);
+                    value_6 = item_12;  SNK_KEEP(value_6);
+                }
+                and_3 = value_5 == value_6;
+            }
+            if (!and_3)
+                break;
+            bestsize_3 += 1;  SNK_KEEP(bestsize_3);
         }
-        if (and_2) {
-            Any tmp_40 = py::dyn::add(bestj, bestsize);  SNK_CHECK(439);
-            Any tmp_41 = py::dyn::getitem(b, tmp_40);  SNK_CHECK(439);
-            Any tmp_42 = py::dyn::call(isbjunk, {tmp_41});  SNK_CHECK(439);
-            bool tmp_43 = py::dyn::truth(tmp_42);  SNK_CHECK(439);
-            and_2 = !
-                    tmp_43;
+        bestsize = py::box(bestsize_3);  SNK_KEEP(bestsize);
+    } else {
+        // L438: while besti+bestsize < ahi and bestj+bestsize < bhi and \ (end of line)
+        //             not isbjunk(b[bestj+bestsize]) and \ (end of line)
+        //             a[besti+bestsize] == b[bestj+bestsize]:
+        //           bestsize += 1
+        while (true) {
+            Any tmp_52 = py::dyn::add(besti, bestsize);  SNK_CHECK(438);
+            bool tmp_53 = py::dyn::lt(tmp_52, ahi);  SNK_CHECK(438);
+            bool and_4 = tmp_53;
+            if (and_4) {
+                Any tmp_54 = py::dyn::add(bestj, bestsize);  SNK_CHECK(438);
+                bool tmp_55 = py::dyn::lt(tmp_54, bhi);  SNK_CHECK(438);
+                and_4 = tmp_55;
+            }
+            if (and_4) {
+                Any tmp_56 = py::dyn::add(bestj, bestsize);  SNK_CHECK(439);
+                Any tmp_57 = py::dyn::getitem(b, tmp_56);  SNK_CHECK(439);
+                Any tmp_58 = py::dyn::call(isbjunk, {tmp_57});  SNK_CHECK(439);
+                bool tmp_59 = py::dyn::truth(tmp_58);  SNK_CHECK(439);
+                and_4 = !
+                        tmp_59;
+            }
+            if (and_4) {
+                Any tmp_60 = py::dyn::add(besti, bestsize);  SNK_CHECK(440);
+                Any tmp_61 = py::dyn::getitem(a, tmp_60);  SNK_KEEP(tmp_61); SNK_CHECK(440);
+                Any tmp_62 = py::dyn::add(bestj, bestsize);  SNK_CHECK(440);
+                Any tmp_63 = py::dyn::getitem(b, tmp_62);  SNK_CHECK(440);
+                bool tmp_64 = py::dyn::eq(tmp_61, tmp_63);  SNK_DROP(tmp_61); SNK_CHECK(440);
+                and_4 =
+                        tmp_64;
+            }
+            if (!and_4)
+                break;
+            bestsize = py::dyn::iadd(bestsize, py::box(Int(1)));
+                    SNK_KEEP(bestsize); SNK_CHECK(441);
         }
-        if (and_2) {
-            Any tmp_44 = py::dyn::add(besti, bestsize);  SNK_CHECK(440);
-            Any tmp_45 = py::dyn::getitem(a, tmp_44);  SNK_KEEP(tmp_45); SNK_CHECK(440);
-            Any tmp_46 = py::dyn::add(bestj, bestsize);  SNK_CHECK(440);
-            Any tmp_47 = py::dyn::getitem(b, tmp_46);  SNK_CHECK(440);
-            bool tmp_48 = py::dyn::eq(tmp_45, tmp_47);  SNK_DROP(tmp_45); SNK_CHECK(440);
-            and_2 =
-                    tmp_48;
-        }
-        if (!and_2)
-            break;
-        bestsize = py::dyn::iadd(bestsize, py::box(Int(1)));  SNK_KEEP(bestsize); SNK_CHECK(441);
     }
 
-    // L450: while besti > alo and bestj > blo and \ (end of line)
-    //             isbjunk(b[bestj-1]) and \ (end of line)
-    //             a[besti-1] == b[bestj-1]:
-    //           besti, bestj, bestsize = besti-1, bestj-1, bestsize+1
-    while (true) {
-        bool tmp_49 = py::dyn::gt(besti, alo);  SNK_CHECK(450);
-        bool and_3 = tmp_49;
-        if (and_3) {
-            bool tmp_50 = py::dyn::gt(bestj, blo);  SNK_CHECK(450);
-            and_3 = tmp_50;
+    if ((py::any_is_bytes(a) || py::any_is_bytearray(a)) &&
+            (py::any_is_int(alo) && !py::any_is_bool(alo)) &&
+            (py::any_is_bytes(b) || py::any_is_bytearray(b)) &&
+            (py::any_is_int(besti) && !py::any_is_bool(besti)) &&
+            (py::any_is_int(bestj) && !py::any_is_bool(bestj)) &&
+            (py::any_is_int(bestsize) && !py::any_is_bool(bestsize)) &&
+            (py::any_is_int(blo) && !py::any_is_bool(blo))) {
+        Int alo_3 = py::unbox_int(alo, nullptr);  SNK_KEEP(alo_3); SNK_CHECK(450);
+
+        Int besti_4 = py::unbox_int(besti, nullptr);  SNK_KEEP(besti_4); SNK_CHECK(450);
+
+        Int bestj_4 = py::unbox_int(bestj, nullptr);  SNK_KEEP(bestj_4); SNK_CHECK(450);
+
+        Int bestsize_4 = py::unbox_int(bestsize, nullptr);  SNK_KEEP(bestsize_4); SNK_CHECK(450);
+
+        Int blo_3 = py::unbox_int(blo, nullptr);  SNK_KEEP(blo_3); SNK_CHECK(450);
+
+        // L450: while besti > alo and bestj > blo and \ (end of line)
+        //             isbjunk(b[bestj-1]) and \ (end of line)
+        //             a[besti-1] == b[bestj-1]:
+        //           besti, bestj, bestsize = besti-1, bestj-1, bestsize+1
+        while (true) {
+            bool and_5 = besti_4 > alo_3;
+            if (and_5) {
+                and_5 = bestj_4 > blo_3;
+            }
+            if (and_5) {
+                Int value_7;  SNK_KEEP(value_7);
+                if (py::any_is_bytes(b)) {
+                    bytes tmp_65 = py::unbox_bytes(b, nullptr);  SNK_CHECK(451);
+                    Int item_13{};
+                    SNK_REQUIRE(tmp_65.item(bestj_4 - 1, item_13), 451);
+                    value_7 = item_13;  SNK_KEEP(value_7);
+                } else {
+                    bytearray tmp_66 = py::unbox_bytearray(b, nullptr);  SNK_CHECK(451);
+                    Int item_14{};
+                    SNK_REQUIRE(tmp_66.item(bestj_4 - 1, item_14), 451);
+                    value_7 = item_14;  SNK_KEEP(value_7);
+                }
+                Any tmp_67 = py::dyn::call(isbjunk, {py::box(value_7)});  SNK_CHECK(451);
+                bool tmp_68 = py::dyn::truth(tmp_67);  SNK_CHECK(451);
+                and_5 =
+                        tmp_68;
+            }
+            if (and_5) {
+                Int value_8;  SNK_KEEP(value_8);
+                if (py::any_is_bytes(a)) {
+                    bytes tmp_69 = py::unbox_bytes(a, nullptr);  SNK_CHECK(452);
+                    Int item_15{};
+                    SNK_REQUIRE(tmp_69.item(besti_4 - 1, item_15), 452);
+                    value_8 =
+                            item_15;  SNK_KEEP(value_8);
+                } else {
+                    bytearray tmp_70 = py::unbox_bytearray(a, nullptr);  SNK_CHECK(452);
+                    Int item_16{};
+                    SNK_REQUIRE(tmp_70.item(besti_4 - 1, item_16), 452);
+                    value_8 = item_16;  SNK_KEEP(value_8);
+                }
+                Int value_9;  SNK_KEEP(value_9);
+                if (py::any_is_bytes(b)) {
+                    bytes tmp_71 = py::unbox_bytes(b, nullptr);  SNK_CHECK(452);
+                    Int item_17{};
+                    SNK_REQUIRE(tmp_71.item(bestj_4 - 1, item_17), 452);
+                    value_9 = item_17;  SNK_KEEP(value_9);
+                } else {
+                    bytearray tmp_72 = py::unbox_bytearray(b, nullptr);  SNK_CHECK(452);
+                    Int item_18{};
+                    SNK_REQUIRE(tmp_72.item(bestj_4 - 1, item_18), 452);
+                    value_9 = item_18;  SNK_KEEP(value_9);
+                }
+                and_5 = value_8 == value_9;
+            }
+            if (!and_5)
+                break;
+            std::tuple<Any, Any, Any> held_2 =
+                    [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
+                    py::dyn::item(t, 1), py::dyn::item(t, 2)};
+                    }(
+                    py::dyn::unpacked(
+                    py::box(std::tuple<Any, Any, Any>{py::box(besti_4 - 1), py::box(bestj_4 - 1),
+                    py::box(bestsize_4 + 1)}), 3));  SNK_KEEP(held_2);
+            auto& [unpacked453, unpacked453_2, unpacked453_3] = held_2;  SNK_CHECK(453);
+            besti_4 = py::dyn::to_int(unpacked453);  SNK_KEEP(besti_4); SNK_CHECK(453);
+            bestj_4 = py::dyn::to_int(unpacked453_2);  SNK_KEEP(bestj_4); SNK_CHECK(453);
+            bestsize_4 = py::dyn::to_int(unpacked453_3);  SNK_KEEP(bestsize_4); SNK_CHECK(453);
         }
-        if (and_3) {
-            Any tmp_51 = py::dyn::sub(bestj, py::box(Int(1)));  SNK_CHECK(451);
-            Any tmp_52 = py::dyn::getitem(b, tmp_51);  SNK_CHECK(451);
-            Any tmp_53 = py::dyn::call(isbjunk, {tmp_52});  SNK_CHECK(451);
-            bool tmp_54 = py::dyn::truth(tmp_53);  SNK_CHECK(451);
-            and_3 =
-                    tmp_54;
+
+        besti = py::box(besti_4);  SNK_KEEP(besti);
+
+        bestj = py::box(bestj_4);  SNK_KEEP(bestj);
+
+        bestsize = py::box(bestsize_4);  SNK_KEEP(bestsize);
+    } else {
+        // L450: while besti > alo and bestj > blo and \ (end of line)
+        //             isbjunk(b[bestj-1]) and \ (end of line)
+        //             a[besti-1] == b[bestj-1]:
+        //           besti, bestj, bestsize = besti-1, bestj-1, bestsize+1
+        while (true) {
+            bool tmp_73 = py::dyn::gt(besti, alo);  SNK_CHECK(450);
+            bool and_6 = tmp_73;
+            if (and_6) {
+                bool tmp_74 = py::dyn::gt(bestj, blo);  SNK_CHECK(450);
+                and_6 = tmp_74;
+            }
+            if (and_6) {
+                Any tmp_75 = py::dyn::sub(bestj, py::box(Int(1)));  SNK_CHECK(451);
+                Any tmp_76 = py::dyn::getitem(b, tmp_75);  SNK_CHECK(451);
+                Any tmp_77 = py::dyn::call(isbjunk, {tmp_76});  SNK_CHECK(451);
+                bool tmp_78 = py::dyn::truth(tmp_77);  SNK_CHECK(451);
+                and_6 =
+                        tmp_78;
+            }
+            if (and_6) {
+                Any tmp_79 = py::dyn::sub(besti, py::box(Int(1)));  SNK_CHECK(452);
+                Any tmp_80 = py::dyn::getitem(a, tmp_79);  SNK_KEEP(tmp_80); SNK_CHECK(452);
+                Any tmp_81 = py::dyn::sub(bestj, py::box(Int(1)));  SNK_CHECK(452);
+                Any tmp_82 = py::dyn::getitem(b, tmp_81);  SNK_CHECK(452);
+                bool tmp_83 = py::dyn::eq(tmp_80, tmp_82);  SNK_DROP(tmp_80); SNK_CHECK(452);
+                and_6 =
+                        tmp_83;
+            }
+            if (!and_6)
+                break;
+            // L453: besti, bestj, bestsize = besti-1, bestj-1, bestsize+1
+            Any tmp_84 = py::dyn::sub(besti, py::box(Int(1)));  SNK_KEEP(tmp_84); SNK_CHECK(453);
+            Any tmp_85 = py::dyn::sub(bestj, py::box(Int(1)));  SNK_KEEP(tmp_85); SNK_CHECK(453);
+            Any tmp_86 = py::dyn::add(bestsize, py::box(Int(1)));  SNK_CHECK(453);
+            std::tuple<Any, Any, Any> values_5 = std::tuple<Any, Any, Any>{tmp_84, tmp_85, tmp_86};
+                    SNK_KEEP(values_5); SNK_DROP(tmp_84, tmp_85);
+            besti = std::get<0>(values_5);  SNK_KEEP(besti);
+            bestj = std::get<1>(values_5);  SNK_KEEP(bestj);
+            bestsize = std::get<2>(values_5);  SNK_KEEP(bestsize); SNK_DROP(values_5);
         }
-        if (and_3) {
-            Any tmp_55 = py::dyn::sub(besti, py::box(Int(1)));  SNK_CHECK(452);
-            Any tmp_56 = py::dyn::getitem(a, tmp_55);  SNK_KEEP(tmp_56); SNK_CHECK(452);
-            Any tmp_57 = py::dyn::sub(bestj, py::box(Int(1)));  SNK_CHECK(452);
-            Any tmp_58 = py::dyn::getitem(b, tmp_57);  SNK_CHECK(452);
-            bool tmp_59 = py::dyn::eq(tmp_56, tmp_58);  SNK_DROP(tmp_56); SNK_CHECK(452);
-            and_3 =
-                    tmp_59;
-        }
-        if (!and_3)
-            break;
-        // L453: besti, bestj, bestsize = besti-1, bestj-1, bestsize+1
-        Any tmp_60 = py::dyn::sub(besti, py::box(Int(1)));  SNK_KEEP(tmp_60); SNK_CHECK(453);
-        Any tmp_61 = py::dyn::sub(bestj, py::box(Int(1)));  SNK_KEEP(tmp_61); SNK_CHECK(453);
-        Any tmp_62 = py::dyn::add(bestsize, py::box(Int(1)));  SNK_CHECK(453);
-        std::tuple<Any, Any, Any> values_5 = std::tuple<Any, Any, Any>{tmp_60, tmp_61, tmp_62};
-                SNK_KEEP(values_5); SNK_DROP(tmp_60, tmp_61);
-        besti = std::get<0>(values_5);  SNK_KEEP(besti);
-        bestj = std::get<1>(values_5);  SNK_KEEP(bestj);
-        bestsize = std::get<2>(values_5);  SNK_KEEP(bestsize); SNK_DROP(values_5);
     }
-            SNK_DROP(alo, blo);
-    // L454: while besti+bestsize < ahi and bestj+bestsize < bhi and \ (end of line)
-    //             isbjunk(b[bestj+bestsize]) and \ (end of line)
-    //             a[besti+bestsize] == b[bestj+bestsize]:
-    //           bestsize = bestsize + 1
-    while (true) {
-        Any tmp_63 = py::dyn::add(besti, bestsize);  SNK_CHECK(454);
-        bool tmp_64 = py::dyn::lt(tmp_63, ahi);  SNK_CHECK(454);
-        bool and_4 = tmp_64;
-        if (and_4) {
-            Any tmp_65 = py::dyn::add(bestj, bestsize);  SNK_CHECK(454);
-            bool tmp_66 = py::dyn::lt(tmp_65, bhi);  SNK_CHECK(454);
-            and_4 = tmp_66;
+            SNK_DROP(alo, b2j, blo, i, j, j2len, j2lenget, k);
+            SNK_DROP(newj2len, nothing, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
+            SNK_DROP(tmp_8, values_1, values_2);
+    if ((py::any_is_bytes(a) || py::any_is_bytearray(a)) &&
+            (py::any_is_int(ahi) && !py::any_is_bool(ahi)) &&
+            (py::any_is_bytes(b) || py::any_is_bytearray(b)) &&
+            (py::any_is_int(besti) && !py::any_is_bool(besti)) &&
+            (py::any_is_int(bestj) && !py::any_is_bool(bestj)) &&
+            (py::any_is_int(bestsize) && !py::any_is_bool(bestsize)) &&
+            (py::any_is_int(bhi) && !py::any_is_bool(bhi))) {
+        Int ahi_3 = py::unbox_int(ahi, nullptr);  SNK_KEEP(ahi_3); SNK_CHECK(454);
+        Int besti_5 = py::unbox_int(besti, nullptr);  SNK_KEEP(besti_5); SNK_CHECK(454);
+        Int bestj_5 = py::unbox_int(bestj, nullptr);  SNK_KEEP(bestj_5); SNK_CHECK(454);
+        Int bestsize_5 = py::unbox_int(bestsize, nullptr);  SNK_KEEP(bestsize_5); SNK_CHECK(454);
+        Int bhi_3 = py::unbox_int(bhi, nullptr);  SNK_KEEP(bhi_3); SNK_CHECK(454);
+        // L454: while besti+bestsize < ahi and bestj+bestsize < bhi and \ (end of line)
+        //             isbjunk(b[bestj+bestsize]) and \ (end of line)
+        //             a[besti+bestsize] == b[bestj+bestsize]:
+        //           bestsize = bestsize + 1
+        while (true) {
+            bool and_7 = besti_5 + bestsize_5 < ahi_3;
+            if (and_7) {
+                and_7 = bestj_5 + bestsize_5 < bhi_3;
+            }
+            if (and_7) {
+                Int value_10;  SNK_KEEP(value_10);
+                if (py::any_is_bytes(b)) {
+                    bytes tmp_87 = py::unbox_bytes(b, nullptr);  SNK_CHECK(455);
+                    Int item_19{};
+                    SNK_REQUIRE(tmp_87.item(bestj_5 + bestsize_5, item_19), 455);
+                    value_10 = item_19;  SNK_KEEP(value_10);
+                } else {
+                    bytearray tmp_88 = py::unbox_bytearray(b, nullptr);  SNK_CHECK(455);
+                    Int item_20{};
+                    SNK_REQUIRE(tmp_88.item(bestj_5 + bestsize_5, item_20), 455);
+                    value_10 = item_20;  SNK_KEEP(value_10);
+                }
+                Any tmp_89 = py::dyn::call(isbjunk, {py::box(value_10)});  SNK_CHECK(455);
+                bool tmp_90 = py::dyn::truth(tmp_89);  SNK_CHECK(455);
+                and_7 =
+                        tmp_90;
+            }
+            if (and_7) {
+                Int value_11;  SNK_KEEP(value_11);
+                if (py::any_is_bytes(a)) {
+                    bytes tmp_91 = py::unbox_bytes(a, nullptr);  SNK_CHECK(456);
+                    Int item_21{};
+                    SNK_REQUIRE(tmp_91.item(besti_5 + bestsize_5, item_21), 456);
+                    value_11 =
+                            item_21;  SNK_KEEP(value_11);
+                } else {
+                    bytearray tmp_92 = py::unbox_bytearray(a, nullptr);  SNK_CHECK(456);
+                    Int item_22{};
+                    SNK_REQUIRE(tmp_92.item(besti_5 + bestsize_5, item_22), 456);
+                    value_11 = item_22;  SNK_KEEP(value_11);
+                }
+                Int value_12;  SNK_KEEP(value_12);
+                if (py::any_is_bytes(b)) {
+                    bytes tmp_93 = py::unbox_bytes(b, nullptr);  SNK_CHECK(456);
+                    Int item_23{};
+                    SNK_REQUIRE(tmp_93.item(bestj_5 + bestsize_5, item_23), 456);
+                    value_12 = item_23;  SNK_KEEP(value_12);
+                } else {
+                    bytearray tmp_94 = py::unbox_bytearray(b, nullptr);  SNK_CHECK(456);
+                    Int item_24{};
+                    SNK_REQUIRE(tmp_94.item(bestj_5 + bestsize_5, item_24), 456);
+                    value_12 = item_24;  SNK_KEEP(value_12);
+                }
+                and_7 = value_11 == value_12;
+            }
+            if (!and_7)
+                break;
+            bestsize_5 = bestsize_5 + 1;  SNK_KEEP(bestsize_5);
         }
-        if (and_4) {
-            Any tmp_67 = py::dyn::add(bestj, bestsize);  SNK_CHECK(455);
-            Any tmp_68 = py::dyn::getitem(b, tmp_67);  SNK_CHECK(455);
-            Any tmp_69 = py::dyn::call(isbjunk, {tmp_68});  SNK_CHECK(455);
-            bool tmp_70 = py::dyn::truth(tmp_69);  SNK_CHECK(455);
-            and_4 =
-                    tmp_70;
+        bestsize = py::box(bestsize_5);  SNK_KEEP(bestsize);
+    } else {
+        // L454: while besti+bestsize < ahi and bestj+bestsize < bhi and \ (end of line)
+        //             isbjunk(b[bestj+bestsize]) and \ (end of line)
+        //             a[besti+bestsize] == b[bestj+bestsize]:
+        //           bestsize = bestsize + 1
+        while (true) {
+            Any tmp_95 = py::dyn::add(besti, bestsize);  SNK_CHECK(454);
+            bool tmp_96 = py::dyn::lt(tmp_95, ahi);  SNK_CHECK(454);
+            bool and_8 = tmp_96;
+            if (and_8) {
+                Any tmp_97 = py::dyn::add(bestj, bestsize);  SNK_CHECK(454);
+                bool tmp_98 = py::dyn::lt(tmp_97, bhi);  SNK_CHECK(454);
+                and_8 = tmp_98;
+            }
+            if (and_8) {
+                Any tmp_99 = py::dyn::add(bestj, bestsize);  SNK_CHECK(455);
+                Any tmp_100 = py::dyn::getitem(b, tmp_99);  SNK_CHECK(455);
+                Any tmp_101 = py::dyn::call(isbjunk, {tmp_100});  SNK_CHECK(455);
+                bool tmp_102 = py::dyn::truth(tmp_101);  SNK_CHECK(455);
+                and_8 =
+                        tmp_102;
+            }
+            if (and_8) {
+                Any tmp_103 = py::dyn::add(besti, bestsize);  SNK_CHECK(456);
+                Any tmp_104 = py::dyn::getitem(a, tmp_103);  SNK_KEEP(tmp_104); SNK_CHECK(456);
+                Any tmp_105 = py::dyn::add(bestj, bestsize);  SNK_CHECK(456);
+                Any tmp_106 = py::dyn::getitem(b, tmp_105);  SNK_CHECK(456);
+                bool tmp_107 = py::dyn::eq(tmp_104, tmp_106);  SNK_DROP(tmp_104); SNK_CHECK(456);
+                and_8 =
+                        tmp_107;
+            }
+            if (!and_8)
+                break;
+            bestsize = py::dyn::add(bestsize, py::box(Int(1)));  SNK_KEEP(bestsize); SNK_CHECK(457);
         }
-        if (and_4) {
-            Any tmp_71 = py::dyn::add(besti, bestsize);  SNK_CHECK(456);
-            Any tmp_72 = py::dyn::getitem(a, tmp_71);  SNK_KEEP(tmp_72); SNK_CHECK(456);
-            Any tmp_73 = py::dyn::add(bestj, bestsize);  SNK_CHECK(456);
-            Any tmp_74 = py::dyn::getitem(b, tmp_73);  SNK_CHECK(456);
-            bool tmp_75 = py::dyn::eq(tmp_72, tmp_74);  SNK_DROP(tmp_72); SNK_CHECK(456);
-            and_4 =
-                    tmp_75;
-        }
-        if (!and_4)
-            break;
-        bestsize = py::dyn::add(bestsize, py::box(Int(1)));  SNK_KEEP(bestsize); SNK_CHECK(457);
     }
             SNK_DROP(a, ahi, b, bhi, isbjunk);
 
@@ -8380,8 +8725,9 @@ void HtmlDiff::_split_line(Any data_list, Any line_num, Any text)
     Any line1 = py::dyn::unbound();  SNK_CHECK(1818);
     Any line2 = py::dyn::unbound();  SNK_CHECK(1818);
             SNK_ROOTS(this, data_list, line_num, text, size, max, i, n, mark, line1, line2,
-                    (Int) tmp_2, (Any) tmp_4, (Any) tmp_5, (Any) tmp_10, (Any) tmp_12,
-                    (Any) tmp_15);
+                    (Int) tmp_2, (Any) tmp_4, (Any) tmp_5, (Int) i_2, (Int) max_2, (Int) n_2,
+                    (Int) size_2, (Int) value_1, (Int) value_2, (Int) value_3, (Any) tmp_16,
+                    (Any) tmp_18, (Any) tmp_21);
     // L1827: if not line_num:
     //            data_list.append((line_num,text))
     //            return
@@ -8419,62 +8765,143 @@ void HtmlDiff::_split_line(Any data_list, Any line_num, Any text)
     i = py::box(Int(0));  SNK_KEEP(i); SNK_GC();
     n = py::box(Int(0));  SNK_KEEP(n); SNK_GC();
     mark = py::box(str(""));  SNK_KEEP(mark); SNK_GC();
-    // L1843: while n < max and i < size:
-    //            if text[i] == '\0':
-    //                i += 1
-    //                mark = text[i]
-    //                i += 1
-    //            elif text[i] == '\1':
-    //                i += 1
-    //                mark = ''
-    //            else:
-    //                i += 1
-    //                n += 1
-    while (true) {  SNK_GC();
-        bool tmp_8 = py::dyn::lt(n, max);  SNK_CHECK(1843);
-        bool and_1 = tmp_8;
-        if (and_1) {
-            bool tmp_9 = py::dyn::lt(i, size);  SNK_CHECK(1843);
-            and_1 = tmp_9;
-        }
-        if (!and_1)
-            break;  SNK_POLL(1843);
-        // L1844: if text[i] == '\0':
-        //            i += 1
-        //            mark = text[i]
-        //            i += 1
-        //        elif text[i] == '\1':
-        //            i += 1
-        //            mark = ''
-        //        else:
-        //            i += 1
-        //            n += 1
-        Any tmp_10 = py::dyn::getitem(text, i);  SNK_KEEP(tmp_10); SNK_CHECK(1844);
-        bool tmp_11 = py::dyn::eq(tmp_10, py::box(str(std::string_view("\000", 1))));
-                SNK_DROP(tmp_10); SNK_CHECK(1844);
-        if (tmp_11) {
-            i = py::dyn::iadd(i, py::box(Int(1)));  SNK_KEEP(i); SNK_CHECK(1845);
-            mark = py::dyn::getitem(text, i);  SNK_KEEP(mark); SNK_CHECK(1846);
-            i = py::dyn::iadd(i, py::box(Int(1)));  SNK_KEEP(i); SNK_CHECK(1847);
-        } else {
-            // L1848: elif text[i] == '\1':
+    if (py::any_is_int(i) && !py::any_is_bool(i) &&
+            (py::any_is_int(max) && !py::any_is_bool(max)) &&
+            (py::any_is_int(n) && !py::any_is_bool(n)) &&
+            (py::any_is_int(size) && !py::any_is_bool(size)) &&
+            (py::any_is_bytes(text) || py::any_is_bytearray(text))) {
+        Int i_2 = py::unbox_int(i, nullptr);  SNK_KEEP(i_2); SNK_CHECK_GC(1843);
+        Int max_2 = py::unbox_int(max, nullptr);  SNK_KEEP(max_2); SNK_CHECK_GC(1843);
+        Int n_2 = py::unbox_int(n, nullptr);  SNK_KEEP(n_2); SNK_CHECK_GC(1843);
+        Int size_2 = py::unbox_int(size, nullptr);  SNK_KEEP(size_2); SNK_CHECK_GC(1843);
+        while (n_2 < max_2 && i_2 < size_2) {  SNK_GC_POLL(1843);
+            // L1844: if text[i] == '\0':
+            //            i += 1
+            //            mark = text[i]
+            //            i += 1
+            //        elif text[i] == '\1':
             //            i += 1
             //            mark = ''
             //        else:
             //            i += 1
             //            n += 1
-            Any tmp_12 = py::dyn::getitem(text, i);  SNK_KEEP(tmp_12); SNK_CHECK(1848);
-            bool tmp_13 = py::dyn::eq(tmp_12, py::box(str("\001")));
-                    SNK_DROP(tmp_12); SNK_CHECK(1848);
-            if (tmp_13) {
-                i = py::dyn::iadd(i, py::box(Int(1)));  SNK_KEEP(i); SNK_CHECK(1849);
-                mark = py::box(str(""));  SNK_KEEP(mark);
+            Int value_1;  SNK_KEEP(value_1);
+            if (py::any_is_bytes(text)) {
+                bytes tmp_8 = py::unbox_bytes(text, nullptr);  SNK_CHECK(1844);
+                Int item_1{};
+                SNK_REQUIRE(tmp_8.item(i_2, item_1), 1844);
+                value_1 = item_1;  SNK_KEEP(value_1);
             } else {
-                i = py::dyn::iadd(i, py::box(Int(1)));  SNK_KEEP(i); SNK_CHECK(1852);
-                n = py::dyn::iadd(n, py::box(Int(1)));  SNK_KEEP(n); SNK_CHECK(1853);
+                bytearray tmp_9 = py::unbox_bytearray(text, nullptr);  SNK_CHECK(1844);
+                Int item_2{};
+                SNK_REQUIRE(tmp_9.item(i_2, item_2), 1844);
+                value_1 = item_2;  SNK_KEEP(value_1);
+            }
+            if (py::dyn::eq(py::box(value_1), py::box(str(std::string_view("\000", 1))))) {
+                i_2 += 1;  SNK_KEEP(i_2);
+                // L1846: mark = text[i]
+                Int value_2;  SNK_KEEP(value_2);
+                if (py::any_is_bytes(text)) {
+                    bytes tmp_10 = py::unbox_bytes(text, nullptr);  SNK_CHECK(1846);
+                    Int item_3{};
+                    SNK_REQUIRE(tmp_10.item(i_2, item_3), 1846);
+                    value_2 = item_3;  SNK_KEEP(value_2);
+                } else {
+                    bytearray tmp_11 = py::unbox_bytearray(text, nullptr);  SNK_CHECK(1846);
+                    Int item_4{};
+                    SNK_REQUIRE(tmp_11.item(i_2, item_4), 1846);
+                    value_2 = item_4;  SNK_KEEP(value_2);
+                }
+                mark = py::box(value_2);  SNK_KEEP(mark);
+                i_2 += 1;  SNK_KEEP(i_2);
+            } else {
+                // L1848: elif text[i] == '\1':
+                //            i += 1
+                //            mark = ''
+                //        else:
+                //            i += 1
+                //            n += 1
+                Int value_3;  SNK_KEEP(value_3);
+                if (py::any_is_bytes(text)) {
+                    bytes tmp_12 = py::unbox_bytes(text, nullptr);  SNK_CHECK(1848);
+                    Int item_5{};
+                    SNK_REQUIRE(tmp_12.item(i_2, item_5), 1848);
+                    value_3 = item_5;  SNK_KEEP(value_3);
+                } else {
+                    bytearray tmp_13 = py::unbox_bytearray(text, nullptr);  SNK_CHECK(1848);
+                    Int item_6{};
+                    SNK_REQUIRE(tmp_13.item(i_2, item_6), 1848);
+                    value_3 = item_6;  SNK_KEEP(value_3);
+                }
+                if (py::dyn::eq(py::box(value_3), py::box(str("\001")))) {
+                    i_2 += 1;  SNK_KEEP(i_2);
+                    mark = py::box(str(""));  SNK_KEEP(mark);
+                } else {
+                    i_2 += 1;  SNK_KEEP(i_2);
+                    n_2 += 1;  SNK_KEEP(n_2);
+                }
+            }
+        }
+        i = py::box(i_2);  SNK_KEEP(i); SNK_GC();
+    } else {
+        // L1843: while n < max and i < size:
+        //            if text[i] == '\0':
+        //                i += 1
+        //                mark = text[i]
+        //                i += 1
+        //            elif text[i] == '\1':
+        //                i += 1
+        //                mark = ''
+        //            else:
+        //                i += 1
+        //                n += 1
+        while (true) {  SNK_GC();
+            bool tmp_14 = py::dyn::lt(n, max);  SNK_CHECK(1843);
+            bool and_1 = tmp_14;
+            if (and_1) {
+                bool tmp_15 = py::dyn::lt(i, size);  SNK_CHECK(1843);
+                and_1 = tmp_15;
+            }
+            if (!and_1)
+                break;  SNK_POLL(1843);
+            // L1844: if text[i] == '\0':
+            //            i += 1
+            //            mark = text[i]
+            //            i += 1
+            //        elif text[i] == '\1':
+            //            i += 1
+            //            mark = ''
+            //        else:
+            //            i += 1
+            //            n += 1
+            Any tmp_16 = py::dyn::getitem(text, i);  SNK_KEEP(tmp_16); SNK_CHECK(1844);
+            bool tmp_17 = py::dyn::eq(tmp_16, py::box(str(std::string_view("\000", 1))));
+                    SNK_DROP(tmp_16); SNK_CHECK(1844);
+            if (tmp_17) {
+                i = py::dyn::iadd(i, py::box(Int(1)));  SNK_KEEP(i); SNK_CHECK(1845);
+                mark = py::dyn::getitem(text, i);  SNK_KEEP(mark); SNK_CHECK(1846);
+                i = py::dyn::iadd(i, py::box(Int(1)));  SNK_KEEP(i); SNK_CHECK(1847);
+            } else {
+                // L1848: elif text[i] == '\1':
+                //            i += 1
+                //            mark = ''
+                //        else:
+                //            i += 1
+                //            n += 1
+                Any tmp_18 = py::dyn::getitem(text, i);  SNK_KEEP(tmp_18); SNK_CHECK(1848);
+                bool tmp_19 = py::dyn::eq(tmp_18, py::box(str("\001")));
+                        SNK_DROP(tmp_18); SNK_CHECK(1848);
+                if (tmp_19) {
+                    i = py::dyn::iadd(i, py::box(Int(1)));  SNK_KEEP(i); SNK_CHECK(1849);
+                    mark = py::box(str(""));  SNK_KEEP(mark);
+                } else {
+                    i = py::dyn::iadd(i, py::box(Int(1)));  SNK_KEEP(i); SNK_CHECK(1852);
+                    n = py::dyn::iadd(n, py::box(Int(1)));  SNK_KEEP(n); SNK_CHECK(1853);
+                }
             }
         }
     }
+            SNK_GC();
 
     line1 = py::dyn::run(py::dyn::Op(44), "", {text, Any(), i, Any()});
             SNK_KEEP(line1); SNK_CHECK_GC(1856);
@@ -8484,13 +8911,13 @@ void HtmlDiff::_split_line(Any data_list, Any line_num, Any text)
     // L1862: if mark:
     //            line1 = line1 + '\1'
     //            line2 = '\0' + mark + line2
-    bool tmp_14 = py::dyn::truth(mark);  SNK_CHECK(1862);
-    if (tmp_14) {
+    bool tmp_20 = py::dyn::truth(mark);  SNK_CHECK(1862);
+    if (tmp_20) {
         line1 = py::dyn::add(line1, py::box(str("\001")));  SNK_KEEP(line1); SNK_CHECK_GC(1863);
         // L1864: line2 = '\0' + mark + line2
-        Any tmp_15 = py::dyn::add(py::box(str(std::string_view("\000", 1))), mark);
-                SNK_KEEP(tmp_15); SNK_CHECK_GC(1864);
-        line2 = py::dyn::add(tmp_15, line2);  SNK_KEEP(line2); SNK_DROP(tmp_15); SNK_CHECK(1864);
+        Any tmp_21 = py::dyn::add(py::box(str(std::string_view("\000", 1))), mark);
+                SNK_KEEP(tmp_21); SNK_CHECK_GC(1864);
+        line2 = py::dyn::add(tmp_21, line2);  SNK_KEEP(line2); SNK_DROP(tmp_21); SNK_CHECK(1864);
     }
             SNK_DROP(mark);
 

@@ -118,7 +118,8 @@ void read(::snk::mmap::mmap* m, list<str> out_, Int at)
 void written(::snk::mmap::mmap* m, Int n)
 {
     SNK_DEF("written", 23, void);
-    SNK_ROOTS(m, n, (::snk::snakehead_memoryview::memoryview*) whole,
+    SNK_ROOTS(m, n, (py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj,
+            (::snk::snakehead_memoryview::memoryview*) whole,
             (list<::snk::threading::Thread*>) comp,
             (fn<void(::snk::snakehead_memoryview::memoryview*, Int)>) function,
             (::snk::snakehead_memoryview::memoryview*) _part_1, (fn<void()>) _call2_1,
@@ -128,8 +129,9 @@ void written(::snk::mmap::mmap* m, Int n)
             (list<Int>) comp_3, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
             (Int) i_big_1, (bytes) tmp_1);
 
+    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;  SNK_KEEP(memoryview_obj);
     ::snk::snakehead_memoryview::memoryview* whole =
-            py::init_rooted(py::make<::snk::snakehead_memoryview::memoryview>(),
+            py::init_rooted(memoryview_obj.make(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<0>, m});
             SNK_KEEP(whole); SNK_CHECK_GC(24);
