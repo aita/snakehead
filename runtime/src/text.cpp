@@ -471,11 +471,12 @@ struct How {
     bool marked = true;   // escape_marks() holds
 };
 
-// A piece of a text into the stream (the lock held). On Windows "\n" becomes "\r\n", as in CPython's.
+// A piece of a text into the stream (the lock held). On Windows "\n" becomes "\r\n", as in CPython's,
+// but not where a host reads the output (escape_marks): it takes answers from it and writes the lines' ends itself.
 std::int32_t put_piece(Stream stream, std::string_view t, How how)
 {
 #if defined(_WIN32)
-    const bool lines = !how.raw;
+    const bool lines = !how.raw && !(marks_escaped && stream == Stream::out);
 #else
     constexpr bool lines = false;
 #endif

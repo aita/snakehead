@@ -260,8 +260,9 @@ JOBS = [
         py("tests/cache_test.py", "--cc", "msvc"),
         py("tests/ffi_test.py", "--cc", "msvc"),
         py("tests/io_test.py", "--cc", "msvc", "--no-vm"),
-        # (shvm with the image's clang++, which finds MSVC's libraries; not the whole vm_test)
+        # (shvm with the image's clang++, which finds MSVC's libraries; of vm_test the REPL alone)
         py("tests/build_kinds_test.py", "--kind", "bytecode", "--kind", "bundle", "--vm-cases"),
+        py("tests/vm_test.py", "--repl"),
     ]),
     Job("modules-msvc", FULL, MSVC, [
         py("tests/cache_test.py", "--cc", "msvc", "--modules"),
