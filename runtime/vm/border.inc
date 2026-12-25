@@ -487,12 +487,72 @@ struct Crossing {
 Any over(Word w, Crossing& c);
 bool is_vm_generator(const Object* o) { return o->type == &VmIterator::gc_type && static_cast<const VmIterator*>(o)->of->type == &gen_class_gctype(); }
 
-// Whether o, a list, a dict or a set, may change its form now: not while C++ walks one
-bool settled(Word w)
+// A container that went over: its type is the program's from now on (also where it never comes back)
+void note_foreign(const snakehead::gc::Type* t)
 {
-    if (walking != 0)
-        throw_text<TypeError>(std::string("a ") + any_type_name(w) + " cannot go from a loaded module to the program while a list, a dict or a set of the module's is compared, printed or searched");
-    return walking == 0;
+    if (std::find(foreign_types.begin(), foreign_types.end(), t) != foreign_types.end())
+        return;
+    foreign_types.push_back(t);
+    last_own = nullptr;
+}
+
+// Whether w may go over with all that it holds, asked before anything of it changes its form: a list half converted would lose
+// what cannot. Not while the VM works on a container of them (Holding), and not one that typed code of the module holds.
+bool can_go(Word w)
+{
+    std::unordered_set<const Object*> seen;
+    std::vector<Word> todo{w};
+    const auto on = [&](Word x) {
+        if (any_kind(x) == A_OBJ && x.p != nullptr)
+            todo.push_back(x);
+    };
+    while (!todo.empty()) {
+        const Word x = todo.back();
+        todo.pop_back();
+        Object* const o = x.p;
+        if (any_kind(x) != A_OBJ || o == nullptr || foreign(x) || is_typebox(x))
+            continue;
+        const bool l = o->type == &ListObject<Word>::gc_type, d = is_a_dict(o), s = o->type == dict_variant<str, v_refs>(), set = is_set_object(o);
+        if (dview_kind(o) >= 0) {
+            on(fields_of(o)[0]);
+            continue;
+        }
+        if (!l && !d && !s && !set && !is_tuple_object(o)) {
+            if (is_own_object(o) && script_class(x) == nullptr && !is_module_object(x))
+                return throw_text<TypeError>(std::string("a ") + any_type_name(x) + " of a loaded module does not go to the program yet"), false;
+            continue;
+        }
+        if (!seen.insert(o).second)
+            continue;
+        for (const Holding* h = is_tuple_object(o) ? nullptr : Holding::innermost; h != nullptr; h = h->outer)
+            if (h->o == o || h->o == nullptr)
+                return throw_text<TypeError>(std::string("a ") + any_type_name(x) + " cannot go from a loaded module to the program while "
+                                             + (h->o == o ? "an operation on it is under way" : "a key of a dict or a set is hashed or compared")), false;
+        if (l)
+            for (const Word& e : static_cast<ListObject<Word>*>(o)->items)
+                on(e);
+        else if (d)
+            for (const auto& e : static_cast<VDictA*>(o)->table.entries) {
+                if (e.live) {
+                    on(e.key.w);
+                    on(e.value);
+                }
+            }
+        else if (s)
+            for (const auto& e : static_cast<VDictS*>(o)->table.entries) {
+                if (e.live)
+                    on(e.value);
+            }
+        else if (set)
+            for (std::uint64_t i = 0; i <= sf(o)[SF_MASK].u; i++) {
+                if (const Word k = st(o)[2 * i]; k.u != SLOT_EMPTY && k.u != SLOT_DUMMY)
+                    on(k);
+            }
+        else
+            for (std::int64_t i = 0; i < tuple_size(o); i++)
+                on(fields_of(o)[i]);
+    }
+    return true;
 }
 
 static_assert(sizeof(ListObject<Word>) == sizeof(ListObject<Any>));
@@ -503,6 +563,7 @@ Any list_over(Object* o, Crossing& c)
     const list<Word> held;
     held.object()->items.swap(static_cast<ListObject<Word>*>(o)->items);
     o->type = &ListObject<Any>::gc_type;
+    note_foreign(o->type);
     const auto l = list<Any>::of_object(static_cast<ListObject<Any>*>(o));
     for (std::int64_t i = 0; i < held.size().value(); i++)
         l.append(over(held.unchecked(i), c));
@@ -528,6 +589,7 @@ Any dict_over(Object* o, Crossing& c)
     auto& from = held.object()->table;
     swap_tables(from, static_cast<VDictA*>(o)->table);
     dict_begin(o);
+    note_foreign(o->type);
     for (std::size_t i = 0; i < from.entries.size(); i++) {
         const auto e = from.entries[i];
         dict_entry(o, e.live ? over(e.key.w, c) : Any(), e.live ? over(e.value, c) : Any(), e.live, e.hash);
@@ -543,6 +605,7 @@ Any str_dict_over(Object* o, Crossing& c)
     swap_tables(from, static_cast<VDictS*>(o)->table);
     auto* const d = static_cast<DictObject<str, Any>*>(o);
     d->type = &DictObject<str, Any>::gc_type;
+    note_foreign(d->type);
     auto& to = d->table;
     for (std::size_t i = 0; i < from.entries.size(); i++) {
         const auto e = from.entries[i];
@@ -574,6 +637,7 @@ Any set_over(Object* o, Crossing& c)
     if (frozen)
         c.tuples.push_back({o, to});
     set_begin(to, mask + 1);
+    note_foreign(to->type);
     for (std::uint64_t i = 0; i <= mask; i++)
         if (const Word k = fields_of(table)[2 * i]; k.u != SLOT_EMPTY)
             set_slot(to, i, k.u == SLOT_DUMMY ? Any() : over(k, c), fields_of(table)[2 * i + 1].i, k.u == SLOT_DUMMY);
@@ -646,8 +710,6 @@ Any over(Word w, Crossing& c)
         return to_any(w);
     }
     if (const bool l = o->type == &ListObject<Word>::gc_type, d = o->type == &VDictA::gc_type, s = o->type == dict_variant<str, v_refs>() || is_dict_a_strs(o); l || d || s) {
-        if (!settled(w))
-            return Any();
         return l ? list_over(o, c) : d || is_dict_a_strs(o) ? dict_over(o, c) : str_dict_over(o, c);
     }
     if (o->type == &fn_class_gctype() || is_native_bound(w))
@@ -664,7 +726,7 @@ Any over(Word w, Crossing& c)
         for (const auto& [from, to] : c.tuples)
             if (from == o)
                 return snakehead::dyn::border::set_value(to, true);
-        return settled(w) ? set_over(o, c) : Any();
+        return set_over(o, c);
     }
     if (is_tuple_object(o)) {
         for (const auto& [from, to] : c.tuples)
@@ -686,6 +748,8 @@ Any over(Word w, Crossing& c)
 }
 Any over(Word w)
 {
+    if (any_kind(w) == A_OBJ && w.p != nullptr && !foreign(w) && is_own_object(w.p) && script_class(w) == nullptr && !can_go(w))
+        return Any();
     Crossing c;
     return over(w, c);
 }
@@ -721,8 +785,7 @@ Word back(const Any& a)
     if (t == &StrObject::gc_type || t == &BytesObject::gc_type || t == &snakehead::ByteArrayObject::gc_type || t->trace == trace_vobj || is_typebox(w) || is_module_object(w)
         || is_instance(w.p, &BaseException::descriptor))
         return w;
-    foreign_types.push_back(t);
-    last_own = nullptr;
+    note_foreign(t);
     return w;
 }
 

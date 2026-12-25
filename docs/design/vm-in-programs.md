@@ -61,8 +61,24 @@ are right without further work. Two rules make it so:
 A `ClassTable`'s functions are given the object alone, and one C++ function would serve all methods. So there is a function for each of 128
 places (12 KB or so), and the object's class says which member is at the place.
 
-**Not while it is walked.** An `__eq__` or a `__repr__` of the program may run while C++ of the VM's walks a container, with a view of its form. A list, a dict
-or a set does not cross then: a TypeError says so (`settled`).
+**What each side may rely on.**
+
+| | holds |
+|---|---|
+| who changes a container's form | the VM alone, in `over`, once, from the VM's form to the runtime's; never back. The runtime sees none of the VM's form, so compiled code that holds a block of a container, or an iterator of its own, is never surprised |
+| who holds a pointer into a block | on the VM's side C++ of the VM, while an operation runs, and no one between two instructions: registers, frames, generators and iterators hold the object, and a compiled instruction reads the block anew. An operation that may run code of the program, and then goes on with the container in the form it had, holds it by name (`Holding`): it does not go over |
+| an iterator of the VM's | the object and a place in it, an index, which means the same in both forms: a dict keeps its entries, dead ones too, and a set its slots. Each step asks for the form |
+| an operation of the VM's | asks for the form at its start (`defer`), and again after an `__index__` where it does not hold the container |
+| what a shared container holds | the runtime's form, all of it: what goes in crosses first |
+| the types of shared containers | are the program's from the first crossing on (`note_foreign`), also where none came back |
+
+**What is refused**, by a TypeError before anything has changed (`can_go` looks at all that would cross; a list half converted would lose what cannot):
+
+- a container while an operation of the VM's on it is under way: its own `sort()` with a key that gives it away, an `extend()` from a generator that does, its repr;
+- any container, while a key of a dict or a set is hashed or compared by the program's code (an `__eq__` or a `__hash__` that hands one over): the table that asks is not known there;
+- what holds a list that typed code of the module holds.
+
+CPython has none of these. `tests/loading/holding.py` goes through the operations: the program gets the container, or it is refused and whole.
 
 **The collector** (section 4) scans the C stack from the outermost entry into the VM on. When the VM calls compiled code, that code's safe points may collect too, with the
 VM's frames and registers as roots.
