@@ -8751,11 +8751,11 @@ int run(Image* image, bool program)
     const StackTop top;   // (what this holds while a dropped generator's cleanup runs)
 #endif
     exit_asked = false;
+    own_register_file();   // (also of a program with nothing at its top: a host calls its functions)
     if (image->entry == nullptr)
         return 0;
     if (program)
         set_stand_alone();
-    own_register_file();
     nframes = 0;
     if (!push_frame(image->entry, regs, 0)) {
         take_raised();

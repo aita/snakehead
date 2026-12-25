@@ -6922,10 +6922,17 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
     case Op::IMod: case Op::IPow: case Op::ILShift: case Op::IRShift: case Op::IAnd: case Op::IOr: case Op::IXor:
         return inplace(static_cast<Op>(static_cast<int>(op) - static_cast<int>(Op::IAdd)), x[0], x[1]);
     case Op::Is: case Op::IsNot: {
-        const bool same = is_sdict(x[0]) && is_sdict(x[1]) ? identity(x[0]) == identity(x[1]) : x[0].type() == x[1].type()
-                          && (x[0].object() != nullptr || x[1].object() != nullptr ? identity(x[0]) == identity(x[1])
-                              : x[0].kind() == Kind::None || equal(x[0], x[1])
-                                    || (x[0].kind() == Kind::Float && std::isnan(x[0].float_value()) && std::isnan(x[1].float_value())));
+        // (numbers by their value, as in PyPy: a float by its bits, and there is one nan, as there is one empty tuple)
+        const auto same_value = [&] {
+            if (x[0].kind() != Kind::Float)
+                return x[0].kind() == Kind::None || equal(x[0], x[1]);
+            const double a = x[0].float_value(), b = x[1].float_value();
+            return std::bit_cast<std::uint64_t>(a) == std::bit_cast<std::uint64_t>(b) || (std::isnan(a) && std::isnan(b));
+        };
+        const auto empty = [](const Any& a) { return is_plain_tuple(a) && list<Any>::of_object(static_cast<ListObject<Any>*>(a.object())).size() == 0; };
+        const bool same = (is_sdict(x[0]) && is_sdict(x[1]) ? identity(x[0]) == identity(x[1])
+                           : x[0].type() == x[1].type() && (x[0].object() != nullptr || x[1].object() != nullptr ? identity(x[0]) == identity(x[1]) : same_value()))
+                          || (empty(x[0]) && empty(x[1]));
         if (!same && is_list(x[0]) && is_list(x[1]) && is_field_list(x[0]) != is_field_list(x[1])) [[unlikely]]
             is_field_list(x[0]) ? check_same_list(x[1].object(), field_list(x[0])->of) : check_same_list(x[0].object(), field_list(x[1])->of);
         return Any::of_bool(same == (op == Op::Is));

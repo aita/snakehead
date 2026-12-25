@@ -2662,6 +2662,17 @@ int ranges_or_views_equal(Word a, Word b)
     return views(a, b) ? view_compare(DOp::Eq, a, b) : -1;
 }
 
+// Whether two objects are one to `is` by their value, as in PyPy: ints that are too large for a word, whose boxes come and go,
+// and the empty tuple and bytes
+bool same_value(Word a, Word b)
+{
+    if (any_kind(a) == A_INT)
+        return any_kind(b) == A_INT && is_intbox(a) && is_intbox(b) && any_Int(a) == any_Int(b);
+    if (any_kind(a) != A_OBJ || any_kind(b) != A_OBJ || a.p->type != b.p->type)
+        return false;
+    return is_tuple_object(a.p) ? tuple_size(a.p) == 0 && tuple_size(b.p) == 0 : a.p->type == &BytesObject::gc_type && bview(a).size == 0 && bview(b).size == 0;
+}
+
 bool dyn_compare(DOp op, Word a, Word b)
 {
     SNAKEHEAD_VM_DEFER((foreign(a) || foreign(b)) && op != DOp::Is && op != DOp::IsNot, defer_truth(op, {a, b}))
@@ -2671,7 +2682,7 @@ bool dyn_compare(DOp op, Word a, Word b)
             snakehead::dyn::check_same_list(other.p, static_cast<FieldListW*>(typed.p)->of);
     }
     if (op == DOp::Is || op == DOp::IsNot)
-        return (a.u == b.u || same_typebox(a, b)
+        return (a.u == b.u || same_typebox(a, b) || same_value(a, b)
                 || (is_field_list(a) && is_field_list(b) && static_cast<FieldListW*>(a.p)->of == static_cast<FieldListW*>(b.p)->of))
             == (op == DOp::Is);
     if ((op == DOp::Eq || op == DOp::Ne) && a.u == b.u && is_set(a))   // s == s looks its elements up, as set_richcompare

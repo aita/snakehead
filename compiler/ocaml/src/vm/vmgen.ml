@@ -3663,7 +3663,7 @@ and stmt fc (s : stmt) =
      let t = temps loc fc 2 in
      let top = here fc in
      abc fc "RESUME" t g sent;
-     word fc ((if yields_any e && x = None then 6 else 1) lor 0x80);   (* what was sent to this generator, None or not, sent on *)
+     word fc (1 lor 0x80);   (* what was sent to this generator, None or not, sent on *)
      let check = here fc in
      let jt = jump fc "JT" (t + 1) in
      let ystart = here fc in

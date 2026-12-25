@@ -359,11 +359,12 @@ A prototype, for microcontrollers first: [design/microcontroller.md](design/micr
 - `snakehead vm FILE` compiles FILE to an image for the register VM (FILE.shbc, or `-o PATH`).
   With `--run` it also runs it with `shvm`, the VM on this machine. The VM covers a subset;
   anything else is an error saying "not supported by the VM yet".
-- `--gc incremental` gives the VM the collector of programs compiled to C++, which works in small steps beside the program:
-  `snakehead vm FILE --run --gc incremental`, `snakehead repl --gc incremental`, `snakehead run --kind=bytecode --gc incremental FILE`,
-  `snakehead build --kind=bundle --gc incremental FILE`, or `build(vm_options=["gc=incremental"])` in the project file. The default, `--gc default`, is
-  `mini`, the boards' collector, which stops the program for each collection. [memory.md](memory.md), "The two collectors", compares them.
-  It is another `shvm`, built when it is first asked for (about 45 seconds on four cores) and kept beside the first. A board has the mini collector alone, so
+- The VM on this machine has the collector of programs compiled to C++, which works in small steps beside the program. `--gc mini` gives it
+  the boards' instead, which stops the program for each collection, to try what a board will do:
+  `snakehead vm FILE --run --gc mini`, `snakehead repl --gc mini`, `snakehead run --kind=bytecode --gc mini FILE`,
+  `snakehead build --kind=bundle --gc mini FILE`, or `build(vm_options=["gc=mini"])` in the project file (`--gc default` goes back to the
+  other). [memory.md](memory.md), "The two collectors", compares them. It is another `shvm`, built when it is first asked for (about 45 seconds on four
+  cores) and kept beside the first. A board has the mini collector alone, so
   `--gc incremental` is an error with `--device` and with a board's `vm_profile`; so is `--gc` where the VM is given (`SNAKEHEAD_SHVM`, `--shvm`).
 - `snakehead vm --module FILE.py` (or a package's directory) compiles a module alone, for a program to load while it
   runs: "Modules loaded while a program runs", below.

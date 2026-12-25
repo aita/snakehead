@@ -113,12 +113,13 @@ def main() -> int:
     ap.add_argument("--target", help="build for this system (clang's --target=, x86_64-w64-windows-gnu say), not for this machine's")
     ap.add_argument("--ship", action="store_true", help="for a program to distribute (snakehead build --kind=bundle): no debug information, "
                     "no symbols, the C++ library linked in")
-    ap.add_argument("--gc", choices=["mini", "incremental"], default=profiles.DEFAULT_GC, help=f"the collector (default {profiles.DEFAULT_GC}): the mini one, which stops the program and scans its "
-                    "stack (the boards'), or the incremental one, which marks beside the program (docs/design/vm-in-programs.md, 4)")
+    ap.add_argument("--gc", choices=["mini", "incremental"], help=f"the collector (default {profiles.DEFAULT_GC}): the mini one, which stops the program and scans its "
+                    "stack (the boards', and the default with a board's profile, --uses, --arena or --gc-measure), or the incremental one, which marks beside the program "
+                    "(docs/design/vm-in-programs.md, 4)")
     ap.add_argument("--gc-stress", action="store_true", help="tests only, with --gc incremental: a whole collection at every safe point, "
                     "or with SNAKEHEAD_VM_GC_STEPS set a step that checks each mark; freed cells poisoned")
-    ap.add_argument("--arena", type=int, default=64 << 20,
-                    help="the collector's arena in bytes (default 64 MiB; a small one makes it collect often)")
+    ap.add_argument("--arena", type=int,
+                    help="the mini collector's arena in bytes (default 64 MiB; a small one makes it collect often)")
     ap.add_argument("--gc-measure", action="store_true",
                     help="build the collector's measurement of what moving objects would gain (docs/design/moving_gc.md)")
     ap.add_argument("--jit", action=argparse.BooleanOptionalAction, default={"1": True, "0": False}.get(os.environ.get("SNAKEHEAD_SHVM_JIT", "")),
@@ -143,6 +144,12 @@ def main() -> int:
     a = ap.parse_args()
     if a.gc == "incremental" and a.profile != "desktop":
         ap.error("--gc incremental: a board has the mini collector")
+    if a.gc == "incremental" and (a.arena is not None or a.gc_measure):
+        ap.error("--arena and --gc-measure are the mini collector's")
+    if a.gc is None:
+        a.gc = "mini" if a.profile != "desktop" or a.uses or a.arena is not None or a.gc_measure else profiles.DEFAULT_GC
+    if a.arena is None:
+        a.arena = 64 << 20
     vm_options = profiles.options(a)
     out = pathlib.Path(a.out)
     held = alone(out)  # noqa: F841 (closed when this ends)

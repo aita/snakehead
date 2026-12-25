@@ -99,9 +99,9 @@ options:
   --gc mini|incremental|default
                      the collector. mini: the microcontrollers', which stops the program while it collects
                      (docs/design/microcontroller.md); incremental: in small steps beside the program. default: what no
-                     option gives, incremental for a program compiled to C++ (build, run; clang), mini for one on the
-                     register VM (vm --run, repl, and build and run with --kind=bytecode or bundle; or
-                     build(vm_options=["gc=incremental"]) in the project file). docs/memory.md compares them
+                     option gives, incremental, for a program compiled to C++ (build, run; clang) and for one on the
+                     register VM here (vm --run, repl, and build and run with --kind=bytecode or bundle; or
+                     build(vm_options=["gc=mini"]) in the project file); a board has mini. docs/memory.md compares them
   --threads=racy     a program that imports threading: no lock and no atomic read, for one that
                      synchronises its shared use itself (SPEC.md 5.3 T2: a data race has no guarantee)
   --int big|native|64|32
