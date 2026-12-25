@@ -69,6 +69,7 @@ log_inject: snakehead.log keeps times in nanoseconds, past 32 bits
 log_levels: snakehead.log keeps times in nanoseconds, past 32 bits
 log_limits: snakehead.log keeps times in nanoseconds, past 32 bits
 log_names: snakehead.log keeps times in nanoseconds, past 32 bits
+log_shown: snakehead.log keeps times in nanoseconds, past 32 bits
 log_pipe: snakehead.log keeps times in nanoseconds, past 32 bits
 log_sinks: snakehead.log keeps times in nanoseconds, past 32 bits
 log_values: snakehead.log keeps times in nanoseconds, past 32 bits
