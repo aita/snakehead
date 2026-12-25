@@ -2,6 +2,7 @@
 # snakehead: dynamic
 # What a set or a dict is filled from gives its values one at a time: what comes after an error does not run
 log = []
+indices = [3, 1, "a"]
 
 
 def gen(xs):
@@ -146,6 +147,27 @@ def main():
     t(lambda xs: tuple(g(x) for x in xs), [1, [], 3])
     t(lambda xs: {(x, y) for x in xs for y in {x, 1}}, [1, 2])
     t(lambda xs: {x: {y for y in range(x)} for x in xs}, [1, 2])
+    t(lambda xs: dict((g(x), g(1)) for x in xs), [1, [], 3])
+    t(lambda xs: dict((x, g(x)) for x in xs if x), [2, 0, 1])
+    t(
+        lambda xs: [
+            2 in gen(xs),
+            7 not in gen(xs),
+            max(gen(xs), key=lambda x: -x),
+            min(gen(xs)),
+            sum(gen(xs), 0.5),
+        ],
+        [1, 2, 3],
+    )
+    t(
+        lambda xs: [
+            indices[1:],
+            indices[:-1] + indices[5:],
+            indices[:2] + [None],
+            tuple(indices)[1:] + (4,),
+        ],
+        [],
+    )
     for k in [0, 1]:
         x = Late(k)
         t(late, x, "a")

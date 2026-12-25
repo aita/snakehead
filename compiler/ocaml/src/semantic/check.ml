@@ -308,6 +308,8 @@ let endless fkey (tys : ty list) =
    inferred *)
 let any_display = ref false
 let stmt_call : A.expr option ref = ref None   (* the expression that is the statement being checked *)
+let not_starred (e : A.expr) = match e.desc with A.Starred _ -> false | _ -> true
+
 let displays_any expected = dynamic_now () && (expected <> None || !any_display || not (mixed_now ()))
 
 (* What a value of type `T | Any` (Hir.TMaybe) raises for None in the arguments of a built-in
@@ -4729,7 +4731,10 @@ and call_builtin_values fs loc n args kws =
          values and their effects are the same, in the same order). Not a set's: it hashes each value as it comes *)
       let eager = List.mem n [ "sorted"; "sum"; "min"; "max"; "list"; "tuple"; "dict"; "set"; "frozenset"; "bytes"; "bytearray" ] in
       let genexp = List.exists (fun (a : A.expr) -> match a.desc with A.GeneratorExp _ -> true | _ -> false) args in
-      if genexp && (not eager || (n = "set" && kws = [] && List.length args = 1)) then None else
+      let in_step = kws = [] && (match args with
+          | [ { desc = A.GeneratorExp (x, _); _ } ] -> n = "set" || (n = "dict" && (match x.desc with A.Tuple [ k; v ] -> not_starred k && not_starred v | _ -> false))
+          | _ -> false) in
+      if genexp && (not eager || in_step) then None else
       let args = List.map (fun (a : A.expr) -> match a.desc with A.GeneratorExp _ -> genexp_as_list a | _ -> a) args in
       let xs = List.map (fun a -> as_bound (check_any fs a)) args in
       let ks = List.map (fun (k : A.keyword) -> (Option.get k.arg, as_bound (check_any fs k.value))) kws in
@@ -4857,6 +4862,14 @@ and call_builtin_values fs loc n args kws =
   | "set" when kws = [] && (match args with [ a ] -> iterator_arg fs a | _ -> false) -> (
     match (as_list_arg fs (List.hd args)).desc with
     | A.ListComp (x, gens) -> comp_of fs loc `Set [ x ] gens
+    | _ -> assert false)
+  (* dict((k, v) for ...) of dynamic code: the dict comprehension, each pair put in as it comes *)
+  | "dict" when kws = [] && dynamic_now () && (match args with
+      | [ { desc = A.GeneratorExp ({ desc = A.Tuple [ k; v ]; _ }, _); _ } ] -> not_starred k && not_starred v | _ -> false) -> (
+    match (List.hd args).desc with
+    | A.GeneratorExp ({ desc = A.Tuple [ k; v ]; _ }, gens) ->
+      no_super_in_genexp (List.hd args);
+      comp_of fs ?expected:(if displays_any None then Some TAny else None) loc `Dict [ k; v ] (as_genexp gens)
     | _ -> assert false)
   | "dict" when kws = [] && (match args with [ a ] -> iterator_arg fs a && Dunders.as_dict (check_expr fs a).ty = None | _ -> false) ->
     (* dict(zip(ks, vs)), dict(it) of pairs: the dict comprehension taking them *)
@@ -10988,7 +11001,7 @@ and comp_append fs (cs : comp_state) loc =
       r in
   let target = mk (Local res) res.vty loc in
   (* a set's __hash__ and __eq__ of an element: its consumer's work, once the element is made *)
-  let runs_code = cs.cs_running <> None && cs.cs_kind = `Set && (cs.cs_any || List.exists (fun (x : expr) -> classes_in_ty [] x.ty <> []) xs) in
+  let runs_code = cs.cs_running <> None && (cs.cs_kind = `Set || cs.cs_any) && (cs.cs_any || List.exists (fun (x : expr) -> classes_in_ty [] x.ty <> []) xs) in
   let held, xs = if not runs_code then ([], xs)
     else List.split (List.map (fun (x : expr) ->
         let v, s = hold_hidden fs loc "element" x.loc x in (s, mk (Local v) x.ty x.loc)) xs) in

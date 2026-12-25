@@ -811,6 +811,11 @@ public:
         const LockedRead hold(o_);
         const SliceRange r = slice_range(start, stop, step, static_cast<std::int64_t>(o_->items.size()));
         out.o_->items.reserve(static_cast<std::size_t>(r.count));
+        if (r.step == 1) {
+            const auto* const from = o_->items.begin() + r.start;
+            out.o_->items.insert(out.o_->items.end(), from, from + r.count);
+            return out;
+        }
         for (std::int64_t k = 0; k < r.count; ++k)
             out.o_->items.push_back(o_->items[static_cast<std::size_t>(r.start + k * r.step)]);
         return out;
