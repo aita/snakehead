@@ -410,17 +410,15 @@ SNK_SMALL double held(Holder* h)
     }
     // L122: if isinstance(h.item, Circle) and h.item.r > 1.0:
     //           return h.item.r
-    bool and_1 = snakehead::is<Circle>(h->item);
-    if (and_1) {
+    if (snakehead::is<Circle>(h->item)) {
         SNK_REQUIRE((snakehead::narrowed_ok<Circle, Shape>(h->item, "field 'item' of 'Holder'", "r", false)),
                     122);
-        and_1 = snakehead::narrowed_cast<Circle, Shape>(h->item)->r > 1.0;
-    }
-    if (and_1) {
-        // L123: return h.item.r
-        SNK_REQUIRE((snakehead::narrowed_ok<Circle, Shape>(h->item, "field 'item' of 'Holder'", "r", false)),
-                    123);
-        return snakehead::narrowed_cast<Circle, Shape>(h->item)->r;
+        if (snakehead::narrowed_cast<Circle, Shape>(h->item)->r > 1.0) {
+            // L123: return h.item.r
+            SNK_REQUIRE((snakehead::narrowed_ok<Circle, Shape>(h->item, "field 'item' of 'Holder'", "r", false)),
+                        123);
+            return snakehead::narrowed_cast<Circle, Shape>(h->item)->r;
+        }
     }
     return -1.0;
 }

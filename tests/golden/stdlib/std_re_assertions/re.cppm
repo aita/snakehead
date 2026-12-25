@@ -2029,25 +2029,22 @@ template <> inline snakehead::str _marked<snakehead::str>(snakehead::str string,
     SNK_LIB_FRAME(snakehead::str);
     // L628: if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
     //           return _cut(string, st.marks[2 * i] - st.begin, st.marks[2 * i + 1] - st.begin)
-    bool and_1 = 2 * i < st->lastmark;
-    if (and_1) {
-        std::int64_t item_1{};
-        SNK_REQUIRE(st->marks.item(2 * i, item_1), 628);
-        and_1 = item_1 >= 0;
-    }
-    if (and_1) {
-        std::int64_t item_2{};
-        SNK_REQUIRE(st->marks.item(2 * i.value() + 1, item_2), 628);
-        and_1 = item_2 >= 0;
-    }
     SNK_ROOTS(snakehead::ctx(), decltype(string), decltype(st), decltype(i));
     snakehead::shadow::root<0>(snk_roots_, string);
     snakehead::shadow::root<1>(snk_roots_, st);
     snakehead::shadow::root<2>(snk_roots_, i);
-    if (and_1) {
-        return ::snk::re::_cut<snakehead::str>(string,
-                                               snakehead::fixed_sub<std::int64_t>(st->marks[2 * i.value()], st->begin),
-                                               snakehead::fixed_sub<std::int64_t>(st->marks[2 * i.value() + 1], st->begin));
+    if (2 * i < st->lastmark) {
+        std::int64_t item_1{};
+        SNK_REQUIRE(st->marks.item(2 * i, item_1), 628);
+        if (item_1 >= 0) {
+            std::int64_t item_2{};
+            SNK_REQUIRE(st->marks.item(2 * i.value() + 1, item_2), 628);
+            if (item_2 >= 0) {
+                return ::snk::re::_cut<snakehead::str>(string,
+                                                       snakehead::fixed_sub<std::int64_t>(st->marks[2 * i.value()], st->begin),
+                                                       snakehead::fixed_sub<std::int64_t>(st->marks[2 * i.value() + 1], st->begin));
+            }
+        }
     }
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
@@ -2061,25 +2058,22 @@ template <> inline snakehead::bytes _marked<snakehead::bytes>(snakehead::bytes s
     SNK_LIB_FRAME(snakehead::bytes);
     // L628: if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
     //           return _cut(string, st.marks[2 * i] - st.begin, st.marks[2 * i + 1] - st.begin)
-    bool and_1 = 2 * i < st->lastmark;
-    if (and_1) {
-        std::int64_t item_1{};
-        SNK_REQUIRE(st->marks.item(2 * i, item_1), 628);
-        and_1 = item_1 >= 0;
-    }
-    if (and_1) {
-        std::int64_t item_2{};
-        SNK_REQUIRE(st->marks.item(2 * i.value() + 1, item_2), 628);
-        and_1 = item_2 >= 0;
-    }
     SNK_ROOTS(snakehead::ctx(), decltype(string), decltype(st), decltype(i));
     snakehead::shadow::root<0>(snk_roots_, string);
     snakehead::shadow::root<1>(snk_roots_, st);
     snakehead::shadow::root<2>(snk_roots_, i);
-    if (and_1) {
-        return ::snk::re::_cut<snakehead::bytes>(string,
-                                                 snakehead::fixed_sub<std::int64_t>(st->marks[2 * i.value()], st->begin),
-                                                 snakehead::fixed_sub<std::int64_t>(st->marks[2 * i.value() + 1], st->begin));
+    if (2 * i < st->lastmark) {
+        std::int64_t item_1{};
+        SNK_REQUIRE(st->marks.item(2 * i, item_1), 628);
+        if (item_1 >= 0) {
+            std::int64_t item_2{};
+            SNK_REQUIRE(st->marks.item(2 * i.value() + 1, item_2), 628);
+            if (item_2 >= 0) {
+                return ::snk::re::_cut<snakehead::bytes>(string,
+                                                         snakehead::fixed_sub<std::int64_t>(st->marks[2 * i.value()], st->begin),
+                                                         snakehead::fixed_sub<std::int64_t>(st->marks[2 * i.value() + 1], st->begin));
+            }
+        }
     }
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);

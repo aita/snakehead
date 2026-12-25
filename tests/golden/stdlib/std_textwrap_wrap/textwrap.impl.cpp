@@ -169,8 +169,7 @@ void TextWrapper::_handle_long_word(snakehead::list<snakehead::str> reversed_chu
             snakehead::shadow::root<3>(snk_roots_, space_left);
             // L208: if hyphen > 0 and any([c != "-" for c in chunk[:hyphen]]):
             //           end = hyphen + 1
-            bool and_1 = hyphen > 0;
-            if (and_1) {
+            if (hyphen > 0) {
                 bool snk_h_comp_208_34 = false;
                 // L208: any([c != "-" for c in chunk[:hyphen]]):
                 snakehead::list<bool> snk_h_comp_208_38;
@@ -190,10 +189,10 @@ void TextWrapper::_handle_long_word(snakehead::list<snakehead::str> reversed_chu
                     }
                 }
                 snakehead::shadow::unroot<7>(snk_roots_);
-                and_1 = snk_h_comp_208_34;
-            }
-            if (and_1) {
-                snakehead::shadow::root<4>(snk_roots_, end = snakehead::small(hyphen.value() + 1));
+                if (snk_h_comp_208_34) {
+                    snakehead::shadow::root<4>(snk_roots_,
+                                               end = snakehead::small(hyphen.value() + 1));
+                }
             }
         }
         cur_line.append(chunk.slice(0, end));
@@ -516,7 +515,7 @@ snakehead::Int _chunk_end(snakehead::str text, snakehead::Int i, bool hyphens)
         }
         return j;
     }
-    SNK_ROOTS(snakehead::ctx(), decltype(text), decltype(i), snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(text), decltype(i), snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, text);
     snakehead::shadow::root<1>(snk_roots_, i);
     snakehead::shadow::root<2>(snk_roots_, j);
@@ -525,21 +524,18 @@ snakehead::Int _chunk_end(snakehead::str text, snakehead::Int i, bool hyphens)
         //          end = _dashes_then_word(text, i)
         //          if end:
         //              return end
-        bool and_1 = i != 0;
-        if (and_1) {
-            and_1 = text.code_at(i) == U'-';
-        }
-        if (and_1) {
+        if (i != 0 && text.code_at(i) == U'-') {
             snakehead::str item_1{};
             SNK_REQUIRE(text.item(i.value() - 1, item_1), 80);
-            and_1 = ::snk::textwrap::_is_word_punct(item_1);
-        }
-        if (and_1) {
-            snakehead::Int end = ::snk::textwrap::_dashes_then_word(text, i);
-            SNK_CHECK(81);
-            if (end != 0) {
-                return end;
+            snakehead::shadow::root<3>(snk_roots_, item_1);
+            if (::snk::textwrap::_is_word_punct(item_1)) {
+                snakehead::Int end = ::snk::textwrap::_dashes_then_word(text, i);
+                SNK_CHECK(81);
+                if (end != 0) {
+                    return end;
+                }
             }
+            snakehead::shadow::unroot<3>(snk_roots_);
         }
     }
     snakehead::shadow::unroot<1>(snk_roots_);
@@ -547,25 +543,21 @@ snakehead::Int _chunk_end(snakehead::str text, snakehead::Int i, bool hyphens)
         if (hyphens) {
             // L87: if text[j] == "-" and _hyphen_break(text, j):
             //          return j + 1
-            bool and_2 = text.code_at(j) == U'-';
-            if (and_2) {
+            if (text.code_at(j) == U'-') {
                 bool _hyphen_break_1 = ::snk::textwrap::_hyphen_break(text, j);
                 SNK_CHECK(87);
-                and_2 = _hyphen_break_1;
-            }
-            if (and_2) {
-                return snakehead::small(j.value() + 1);
+                if (_hyphen_break_1) {
+                    return snakehead::small(j.value() + 1);
+                }
             }
             // L89: if _is_word_punct(text[j - 1]) and _dashes_then_word(text, j):
             //          return j
-            bool and_3 = ::snk::textwrap::_is_word_punct(text[j.value() - 1]);
-            if (and_3) {
+            if (::snk::textwrap::_is_word_punct(text[j.value() - 1])) {
                 snakehead::Int _dashes_then_word_1 = ::snk::textwrap::_dashes_then_word(text, j);
                 SNK_CHECK(89);
-                and_3 = _dashes_then_word_1 != 0;
-            }
-            if (and_3) {
-                return j;
+                if (_dashes_then_word_1 != 0) {
+                    return j;
+                }
             }
         }
         snakehead::shadow::root<2>(snk_roots_, j += 1);

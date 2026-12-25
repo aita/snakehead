@@ -185,19 +185,21 @@ snakehead::Int find(snakehead::dict<snakehead::str, snakehead::Int> d, snakehead
     snakehead::shadow::root<3>(snk_roots_, w);
     // L24: if k in d and (w := d[k]) > 3:
     //          return w
-    bool and_1 = d.contains(k);
-    snakehead::shadow::root<1>(snk_roots_, k);
-    snakehead::shadow::safe_point();
-    if (and_1) {
+    if (d.contains(k)) {
+        snakehead::shadow::root<1>(snk_roots_, k);
         // L24: w := d[k]) > 3:
         snakehead::Int item_1{};
         SNK_REQUIRE(d.item(k, item_1), 24);
         snakehead::shadow::root<3>(snk_roots_, w = item_1);
-        and_1 = w > 3;
+        if (w > 3) {
+            return w;
+        }
+    } else {
+        snakehead::shadow::root<1>(snk_roots_, k);
     }
-    if (and_1) {
-        return w;
-    }
+    snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::safe_point();
     return -1;
 }
 
@@ -211,17 +213,14 @@ snakehead::Int attr(P* p)
     snakehead::Int q;
     // L30: if p is not None and (n := p.nxt) is not None and (q := n.v) > 2:
     //          return p.v + n.v + q
-    bool and_1 = p != nullptr;
-    if (and_1) {
+    if (p != nullptr) {
         n = p->nxt;
-        and_1 = n != nullptr;
-    }
-    if (and_1) {
-        q = n->v;
-        and_1 = q > 2;
-    }
-    if (and_1) {
-        return snakehead::own::add<1>(p->v + n->v, q);
+        if (n != nullptr) {
+            q = n->v;
+            if (q > 2) {
+                return snakehead::own::add<1>(p->v + n->v, q);
+            }
+        }
     }
     return 0;
 }

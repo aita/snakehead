@@ -81,12 +81,12 @@ file heapq.cppm ../../stdlib/heapq.py
 660 379 while childpos < endpos:
 661 380 rightpos = childpos + 1
 664 381 if rightpos < endpos and not _merge_before(values, orders, h[childpos], h[rightpos], reverse):
-676 382 childpos = rightpos
-679 383 h[pos] = h[childpos]
-682 384 pos = childpos
-683 385 childpos = 2 * pos + 1
-685 386 h[pos] = newitem
-686 387 _merge_siftdown(h, startpos, pos, values, orders, reverse)
+673 382 childpos = rightpos
+677 383 h[pos] = h[childpos]
+680 384 pos = childpos
+681 385 childpos = 2 * pos + 1
+683 386 h[pos] = newitem
+684 387 _merge_siftdown(h, startpos, pos, values, orders, reverse)
 file heapq.impl.cpp ../../stdlib/heapq.py
 file sort_listsort.cppm sort_listsort.py
 0 154 main()

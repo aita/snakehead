@@ -415,15 +415,13 @@ bool match_from(snakehead::list<snakehead::str> names, snakehead::Int i,
                         SNK_REQUIRE(names.item(i, item_2), 175);
                         and_1 = snakehead::len(item_2) == 0;
                     }
-                    bool and_2 = !and_1;
-                    if (and_2) {
+                    if (!and_1) {
                         bool match_from_1 = ::snk::snakehead_pattern::match_from(names, j, parts,
                                                                                  snakehead::small(k.value() + 1));
                         SNK_CHECK(175);
-                        and_2 = match_from_1;
-                    }
-                    if (and_2) {
-                        return true;
+                        if (match_from_1) {
+                            return true;
+                        }
                     }
                 }
             }
@@ -433,13 +431,13 @@ bool match_from(snakehead::list<snakehead::str> names, snakehead::Int i,
         //           return False
         bool or_1 = i >= snakehead::len(names);
         if (!or_1) {
-            bool and_3 = part->some;
-            if (and_3) {
+            bool and_2 = part->some;
+            if (and_2) {
                 snakehead::str item_3{};
                 SNK_REQUIRE(names.item(i, item_3), 178);
-                and_3 = snakehead::len(item_3) == 0;
+                and_2 = snakehead::len(item_3) == 0;
             }
-            or_1 = and_3;
+            or_1 = and_2;
         }
         if (!or_1) {
             Pattern* self_1 = part->pattern;

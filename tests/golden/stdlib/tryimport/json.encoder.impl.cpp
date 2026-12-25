@@ -1321,15 +1321,13 @@ snakehead::Any JSONEncoder::_plain(snakehead::Any o)
             bool tmp_1 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(22), "",
                                                                      {option, snakehead::box(true)}));
             SNK_CHECK(146);
-            bool and_1 = tmp_1;
-            if (and_1) {
+            if (tmp_1) {
                 bool tmp_2 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(22), "",
                                                                          {option, snakehead::box(false)}));
                 SNK_CHECK(146);
-                and_1 = tmp_2;
-            }
-            if (and_1) {
-                return snakehead::Any();
+                if (tmp_2) {
+                    return snakehead::Any();
+                }
             }
         }
     }

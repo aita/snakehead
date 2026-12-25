@@ -232,21 +232,21 @@ snakehead::Int use_global(snakehead::Int k)
     snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(31);
     Node* snk_h_bound_value31_8_1 = ::snk::assignment_expr_shared::cur;
-    bool and_1 = snk_h_bound_value31_8_1 != nullptr;
-    if (and_1) {
+    if (snk_h_bound_value31_8_1 != nullptr) {
         // L31: n := cur.next) is not None:
         SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::assignment_expr_shared::cur, "next"), 31);
         snakehead::shadow::root<1>(snk_roots_,
                                    n = snakehead::not_none(::snk::assignment_expr_shared::cur)->next);
-        and_1 = n != nullptr;
-    }
-    if (and_1) {
-        // L32: return cur.v + n.v + cur.twice
-        SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::assignment_expr_shared::cur, "v"), 32);
-        snakehead::Int tmp_1 = snakehead::not_none(::snk::assignment_expr_shared::cur)->v + n->v;
-        SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::assignment_expr_shared::cur, "twice"), 32);
-        return snakehead::own::add<1>(tmp_1,
-                                      snakehead::not_none(::snk::assignment_expr_shared::cur)->twice());
+        if (n != nullptr) {
+            // L32: return cur.v + n.v + cur.twice
+            SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::assignment_expr_shared::cur, "v"), 32);
+            snakehead::Int tmp_1 = snakehead::not_none(::snk::assignment_expr_shared::cur)->v +
+                                   n->v;
+            SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::assignment_expr_shared::cur, "twice"),
+                        32);
+            return snakehead::own::add<1>(tmp_1,
+                                          snakehead::not_none(::snk::assignment_expr_shared::cur)->twice());
+        }
     }
     snakehead::shadow::unroot<1>(snk_roots_);
     // L33: if (cur := make(k + 1)) is None:
@@ -480,34 +480,32 @@ snakehead::Int bounds(snakehead::list<snakehead::Int> xs)
     //               t += xs[j]
     //           except IndexError as e:
     //               print(e, j)
-    bool and_1 = j < 3;
-    if (and_1) {
+    if (j < 3) {
         j = 7;
-        and_1 = j > 5;
-    }
-    if (and_1) {
-        snakehead::try_(
-            [&] {
-                SNK_FRAME(void);
-                // L103: t += xs[j]
-                snakehead::Int item_1{};
-                SNK_REQUIRE(xs.item(j, item_1), 103);
-                snakehead::shadow::root<1>(snk_roots_, t = snakehead::own::add<1>(t, item_1));
-            },
-            snakehead::except<snakehead::IndexError>([&](snakehead::IndexError* e) {
-                SNK_FRAME(void);
-                // L105: print(e, j)
-                snakehead::str tmp_1 = snakehead::exception_str(e);
-                snakehead::shadow::root<4>(snk_roots_, tmp_1);
-                SNK_CHECK(105);
-                snakehead::shadow::safe_point();
-                snakehead::print(tmp_1, j);
-                snakehead::shadow::root<4>(snk_roots_, tmp_1);
-                snakehead::shadow::unroot<4>(snk_roots_);
-                SNK_CHECK(105);
-                snakehead::shadow::safe_point();
-            }));
-        SNK_PASS
+        if (j > 5) {
+            snakehead::try_(
+                [&] {
+                    SNK_FRAME(void);
+                    // L103: t += xs[j]
+                    snakehead::Int item_1{};
+                    SNK_REQUIRE(xs.item(j, item_1), 103);
+                    snakehead::shadow::root<1>(snk_roots_, t = snakehead::own::add<1>(t, item_1));
+                },
+                snakehead::except<snakehead::IndexError>([&](snakehead::IndexError* e) {
+                    SNK_FRAME(void);
+                    // L105: print(e, j)
+                    snakehead::str tmp_1 = snakehead::exception_str(e);
+                    snakehead::shadow::root<4>(snk_roots_, tmp_1);
+                    SNK_CHECK(105);
+                    snakehead::shadow::safe_point();
+                    snakehead::print(tmp_1, j);
+                    snakehead::shadow::root<4>(snk_roots_, tmp_1);
+                    snakehead::shadow::unroot<4>(snk_roots_);
+                    SNK_CHECK(105);
+                    snakehead::shadow::safe_point();
+                }));
+            SNK_PASS
+        }
     }
     return t;
 }

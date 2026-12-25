@@ -625,46 +625,41 @@ std::pair<snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>> pars
                 //            if value > 0o377:
                 //                raise _octal_error(s, this)
                 //            literal.append(chr(value))
-                bool and_1 = snakehead::text_has("01234567", c);
-                if (and_1) {
+                if (snakehead::text_has("01234567", c)) {
                     char32_t code_2{};
                     snakehead::shadow::root<17>(snk_roots_, code_2);
                     SNK_REQUIRE((*std::get_if<0>(&this_)).code(2, code_2), 1102);
                     snakehead::shadow::root<7>(snk_roots_, this_);
-                    and_1 = snakehead::text_has("01234567", code_2);
-                    snakehead::shadow::unroot<17>(snk_roots_);
-                }
-                if (and_1) {
-                    and_1 = s->next_in("01234567");
-                }
-                if (and_1) {
-                    // L1103: this += s.take()
-                    snakehead::str take_4 = s->take();
-                    snakehead::shadow::root<18>(snk_roots_, take_4);
-                    SNK_CHECK(1103);
-                    snakehead::shadow::root<7>(snk_roots_, this_ = std::variant<snakehead::str,
-                                               std::monostate>{std::in_place_index<0>, *std::get_if<0>(&this_) + take_4});
-                    snakehead::shadow::root<7>(snk_roots_, this_);
-                    snakehead::shadow::unroot<18>(snk_roots_);
-                    isoctal = true;
-                    snakehead::Int value = snakehead::parse_int_base((*std::get_if<0>(&this_)).slice(1, snakehead::int_constant<std::int64_t{9223372036854775807}>()),
-                                                                     8);
-                    snakehead::shadow::root<19>(snk_roots_, value);
-                    snakehead::shadow::root<7>(snk_roots_, this_);
-                    SNK_CHECK(1105);
-                    if (value > 255) {
-                        // L1107: raise _octal_error(s, this)
-                        ::snk::re::_constants::PatternError* _octal_error_1 = ::snk::re::_parser::_octal_error(s,
-                                                                                                               *std::get_if<0>(&this_));
+                    if (snakehead::text_has("01234567", code_2) && s->next_in("01234567")) {
+                        // L1103: this += s.take()
+                        snakehead::str take_4 = s->take();
+                        snakehead::shadow::root<18>(snk_roots_, take_4);
+                        SNK_CHECK(1103);
+                        snakehead::shadow::root<7>(snk_roots_, this_ = std::variant<snakehead::str,
+                                                   std::monostate>{std::in_place_index<0>, *std::get_if<0>(&this_) + take_4});
                         snakehead::shadow::root<7>(snk_roots_, this_);
-                        SNK_CHECK(1107);
-                        SNK_RAISE(_octal_error_1, 1107);
+                        snakehead::shadow::unroot<18>(snk_roots_);
+                        isoctal = true;
+                        snakehead::Int value = snakehead::parse_int_base((*std::get_if<0>(&this_)).slice(1, snakehead::int_constant<std::int64_t{9223372036854775807}>()),
+                                                                         8);
+                        snakehead::shadow::root<19>(snk_roots_, value);
+                        snakehead::shadow::root<7>(snk_roots_, this_);
+                        SNK_CHECK(1105);
+                        if (value > 255) {
+                            // L1107: raise _octal_error(s, this)
+                            ::snk::re::_constants::PatternError* _octal_error_1 = ::snk::re::_parser::_octal_error(s,
+                                                                                                                   *std::get_if<0>(&this_));
+                            snakehead::shadow::root<7>(snk_roots_, this_);
+                            SNK_CHECK(1107);
+                            SNK_RAISE(_octal_error_1, 1107);
+                        }
+                        // L1108: literal.append(chr(value))
+                        snakehead::str tmp_3 = snakehead::chr(value);
+                        snakehead::shadow::root<19>(snk_roots_, value);
+                        SNK_CHECK(1108);
+                        literal.append(tmp_3);
                     }
-                    // L1108: literal.append(chr(value))
-                    snakehead::str tmp_3 = snakehead::chr(value);
-                    snakehead::shadow::root<19>(snk_roots_, value);
-                    SNK_CHECK(1108);
-                    literal.append(tmp_3);
+                    snakehead::shadow::unroot<17>(snk_roots_);
                 }
             }
             if (!isoctal) {

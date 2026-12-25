@@ -340,8 +340,8 @@ public:
         {
             const LockedRead hold(o_);
             n = static_cast<std::int64_t>(o_->items.size());
-            const std::int64_t i = at < 0 ? at + n : at;
-            if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
+            std::int64_t i;
+            if (!detail::placed(at, n, i)) [[unlikely]]
                 return false;
             out = Slot::get(o_->items[static_cast<std::size_t>(i)]);
         }
@@ -362,8 +362,8 @@ public:
         if (marked_now()) [[unlikely]]
             return itself().store_shared(at, std::move(value));
         const auto n = static_cast<std::int64_t>(o_->items.shown_size());
-        const std::int64_t i = at < 0 ? at + n : at;
-        if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]] {
+        std::int64_t i;
+        if (!detail::placed(at, n, i)) [[unlikely]] {
             if constexpr (atomic_operations)
                 return itself().store_shared(at, std::move(value));   // (shared, or outside)
             else
@@ -378,8 +378,8 @@ public:
         (void)stored(o_, value);   // (published before the lock is taken)
         const Locked hold(o_);
         const auto n = static_cast<std::int64_t>(o_->items.size());
-        const std::int64_t i = at < 0 ? at + n : at;
-        if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
+        std::int64_t i;
+        if (!detail::placed(at, n, i)) [[unlikely]]
             return false;
         detail::dropping(Slot::get(o_->items[static_cast<std::size_t>(i)]));
         o_->items.write_item(&o_->items.in_place(static_cast<std::size_t>(i)), typename Slot::type(std::move(value)));
@@ -397,8 +397,8 @@ public:
         if (!detail::index_fits(index, at)) [[unlikely]]
             return false;
         const auto n = static_cast<std::int64_t>(o_->items.shown_size());
-        const std::int64_t i = at < 0 ? at + n : at;
-        if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]] {
+        std::int64_t i;
+        if (!detail::placed(at, n, i)) [[unlikely]] {
             if constexpr (atomic_operations)
                 return item_read(at, out);   // (shared, or outside)
             raise_index_error();
@@ -415,8 +415,8 @@ public:
         if (!detail::index_fits(index, at)) [[unlikely]]
             return false;
         const auto n = static_cast<std::int64_t>(o_->items.shown_size());
-        const std::int64_t i = at < 0 ? at + n : at;
-        if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]] {
+        std::int64_t i;
+        if (!detail::placed(at, n, i)) [[unlikely]] {
             raise_index_error();
             return false;
         }
@@ -445,12 +445,11 @@ public:
             }
         }
 #endif
-        // (into a value of its own: a function apart that is given `out` keeps the caller's local in memory, at each read of
-        // a list that no other thread reaches as well)
-        T value = out;
-        const bool found = itself().item_shared(at, value);
-        out = std::move(value);
-        return found;
+        T own = unfilled<T>();   // (as detail::by_way)
+        if (!itself().item_shared(at, own)) [[unlikely]]
+            return false;
+        out = own;
+        return true;
     }
     // (Apart: inline, the calls on the way to a lock
     // made what the loop around it computes be kept in memory.)
@@ -1326,8 +1325,8 @@ private:
             n = static_cast<std::int64_t>(o_->items.size_now());
             if (lock.load(std::memory_order_acquire) != before) [[unlikely]]   // (the two are of one moment: i is inside the block)
                 return Read::not_now;
-            const std::int64_t i = at < 0 ? at + n : at;
-            if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
+            std::int64_t i;
+            if (!detail::placed(at, n, i)) [[unlikely]]
                 return Read::outside;
             const typename Slot::type v = detail::load_word_after(data[i]);
             if (lock.load(std::memory_order_relaxed) != before) [[unlikely]]

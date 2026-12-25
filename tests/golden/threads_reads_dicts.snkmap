@@ -375,31 +375,31 @@ f 143 542 70 write
 644 126 bad.append("by pair")
 l 614 646
 651 128 if i < 60 and len(str(e)) == 0:
-658 129 bad.append("key")
-l 647 660
-661 118 try:
-662 130 there = i in ALL.numbers or name in ALL.texts or i in ALL.pairs
-666 131 if i >= 60 and (there or BIG + i in ALL.big):
-667 132 bad.append("absent")
-669 133 if len(ALL.numbers) > 61 or len(ALL.nodes) > 60 or len(ALL.by_pair) > 60:
-670 134 bad.append("length")
-f 546 673 98 read
-676 137 def main() -> None:
-681 138 bads: list[list[str]] = [[] for _ in range(3)]
-699 139 ts = [Thread(target=read, args=(i + 1, bad)) for i, bad in enumerate(bads)]
-729 140 ts.append(Thread(target=write, args=(700,)))
-745 141 for t in ts:
-750 142 t.start()
-753 143 for t in ts:
-758 144 t.join()
-763 145 for bad in bads:
-768 146 print(len(bad), bad[:3])
-f 677 771 137 main
-774 1 """d[k], d.get(k), k in d and len(d) of a shared dict take no lock where its keys are ints or strs
-782 24 BIG = 1 << 80
-785 25 ALL = Dicts()
-793 26 DONE = Event()
-f 775 796 1 <module>
-799 1 """d[k], d.get(k), k in d and len(d) of a shared dict take no lock where its keys are ints or strs
-815 137 def main() -> None:
-820 150 main()
+655 129 bad.append("key")
+l 647 658
+659 118 try:
+660 130 there = i in ALL.numbers or name in ALL.texts or i in ALL.pairs
+664 131 if i >= 60 and (there or BIG + i in ALL.big):
+665 132 bad.append("absent")
+667 133 if len(ALL.numbers) > 61 or len(ALL.nodes) > 60 or len(ALL.by_pair) > 60:
+668 134 bad.append("length")
+f 546 671 98 read
+674 137 def main() -> None:
+679 138 bads: list[list[str]] = [[] for _ in range(3)]
+697 139 ts = [Thread(target=read, args=(i + 1, bad)) for i, bad in enumerate(bads)]
+727 140 ts.append(Thread(target=write, args=(700,)))
+743 141 for t in ts:
+748 142 t.start()
+751 143 for t in ts:
+756 144 t.join()
+761 145 for bad in bads:
+766 146 print(len(bad), bad[:3])
+f 675 769 137 main
+772 1 """d[k], d.get(k), k in d and len(d) of a shared dict take no lock where its keys are ints or strs
+780 24 BIG = 1 << 80
+783 25 ALL = Dicts()
+791 26 DONE = Event()
+f 773 794 1 <module>
+797 1 """d[k], d.get(k), k in d and len(d) of a shared dict take no lock where its keys are ints or strs
+813 137 def main() -> None:
+818 150 main()

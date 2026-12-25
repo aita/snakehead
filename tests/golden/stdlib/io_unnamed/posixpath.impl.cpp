@@ -76,7 +76,8 @@ std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_fi
 {
     SNK_LIB_FRAME(std::pair<snakehead::str, snakehead::str>);
     snakehead::str name = ::snk::snakehead_files::fspath(p);
-    SNK_ROOTS(snakehead::ctx(), decltype(p), snakehead::str, snakehead::Int, snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), decltype(p), snakehead::str, snakehead::Int, snakehead::str,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, p);
     snakehead::shadow::root<1>(snk_roots_, name);
     snakehead::Int i = name.rfind("/") + 1;
@@ -86,14 +87,14 @@ std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_fi
     snakehead::shadow::root<2>(snk_roots_, i);
     // L67: if head and head != "/" * len(head):
     //          head = head.rstrip("/")
-    bool and_1 = snakehead::len(head) != 0;
-    if (and_1) {
+    if (snakehead::len(head) != 0) {
         snakehead::str value_1 = snakehead::str("/") * snakehead::len(head);
+        snakehead::shadow::root<4>(snk_roots_, value_1);
         SNK_CHECK(67);
-        and_1 = head != value_1;
-    }
-    if (and_1) {
-        snakehead::shadow::root<3>(snk_roots_, head = head.rstrip("/"));
+        if (head != value_1) {
+            snakehead::shadow::root<3>(snk_roots_, head = head.rstrip("/"));
+        }
+        snakehead::shadow::unroot<4>(snk_roots_);
     }
     return {head, name.slice(i, snakehead::len(name))};
 }
@@ -446,21 +447,19 @@ snakehead::str realpath(std::variant<::snk::snakehead_files::PathLike*, snakehea
                 continuing = false;
                 // L258: if strictly and not (missing and e.errno == ENOENT):
                 //           raise
-                bool and_1 = strictly;
-                if (and_1) {
-                    bool and_2 = missing;
-                    if (and_2) {
+                if (strictly) {
+                    bool and_1 = missing;
+                    if (and_1) {
                         std::variant<snakehead::Int, std::monostate> tmp_1 = snakehead::os_error_errno(e);
                         SNK_CHECK(258);
-                        and_2 = tmp_1 == std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
+                        and_1 = tmp_1 == std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
                                                                                       ::snk::errno_::ENOENT_};
                     }
-                    and_1 = !and_2;
-                }
-                if (and_1) {
-                    // L259: raise
-                    snakehead::raise(e);
-                    SNK_PASS
+                    if (!and_1) {
+                        // L259: raise
+                        snakehead::raise(e);
+                        SNK_PASS
+                    }
                 }
                 snakehead::shadow::root<6>(snk_roots_, path = newpath);
                 continuing = true;

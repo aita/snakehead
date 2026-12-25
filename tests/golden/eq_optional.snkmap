@@ -49,6 +49,6 @@ f 317 366 64 values
 518 69 values(None, V(2))
 521 70 values(None, None)
 526 71 if make(5) == T(5) and make(-1) == None:
-562 72 print("done")
-f 370 565 1 <module>
-568 50 compare(T(), T(), None)
+559 72 print("done")
+f 370 563 1 <module>
+566 50 compare(T(), T(), None)

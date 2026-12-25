@@ -646,42 +646,37 @@ std::tuple<std::variant<snakehead::str, std::monostate>, std::variant<snakehead:
     //                   break
     //           if valid:
     //               scheme, url = url[:i].lower(), url[i + 1:]
-    bool and_1 = i > 0;
-    if (and_1) {
+    if (i > 0) {
         snakehead::str item_1{};
         SNK_REQUIRE(url.item(0, item_1), 453);
         snakehead::shadow::root<7>(snk_roots_, item_1);
-        and_1 = item_1.isascii_();
-        snakehead::shadow::unroot<7>(snk_roots_);
-    }
-    if (and_1) {
-        and_1 = url.unchecked(0).isalpha_();
-    }
-    if (and_1) {
-        bool valid = true;
-        {
-            auto&& snk_held_31 = url.slice(0, i).chars();
-            snakehead::shadow::root<8>(snk_roots_, snk_held_31);
-            snakehead::shadow::root<5>(snk_roots_, i);
-            for (snakehead::str c_item_1 : snk_held_31) {
-                snakehead::shadow::root<6>(snk_roots_, c = c_item_1);
-                if (!snakehead::text_has("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+-.",
-                                         c)) {
-                    valid = false;
-                    break;
+        if (item_1.isascii_() && url.unchecked(0).isalpha_()) {
+            bool valid = true;
+            {
+                auto&& snk_held_31 = url.slice(0, i).chars();
+                snakehead::shadow::root<8>(snk_roots_, snk_held_31);
+                snakehead::shadow::root<5>(snk_roots_, i);
+                for (snakehead::str c_item_1 : snk_held_31) {
+                    snakehead::shadow::root<6>(snk_roots_, c = c_item_1);
+                    if (!snakehead::text_has("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+-.",
+                                             c)) {
+                        valid = false;
+                        break;
+                    }
                 }
             }
+            if (valid) {
+                // L460: scheme, url = url[:i].lower(), url[i + 1:]
+                std::pair<snakehead::str, snakehead::str> values_1 = std::pair<snakehead::str, snakehead::str>{url.slice(0, i).lower(),
+                                                                                                               url.slice(i.value() + 1, snakehead::len(url))};
+                snakehead::shadow::root<5>(snk_roots_, i);
+                snakehead::str snk_h_unpacked460_12_0 = values_1.first;
+                snakehead::shadow::root<0>(snk_roots_, url = values_1.second);
+                snakehead::shadow::root<1>(snk_roots_, scheme = std::variant<snakehead::str,
+                                           std::monostate>{std::in_place_index<0>, snk_h_unpacked460_12_0});
+            }
         }
-        if (valid) {
-            // L460: scheme, url = url[:i].lower(), url[i + 1:]
-            std::pair<snakehead::str, snakehead::str> values_1 = std::pair<snakehead::str, snakehead::str>{url.slice(0, i).lower(),
-                                                                                                           url.slice(i.value() + 1, snakehead::len(url))};
-            snakehead::shadow::root<5>(snk_roots_, i);
-            snakehead::str snk_h_unpacked460_12_0 = values_1.first;
-            snakehead::shadow::root<0>(snk_roots_, url = values_1.second);
-            snakehead::shadow::root<1>(snk_roots_, scheme = std::variant<snakehead::str,
-                                       std::monostate>{std::in_place_index<0>, snk_h_unpacked460_12_0});
-        }
+        snakehead::shadow::unroot<7>(snk_roots_);
     }
     if (url.slice(0, 2) == "//") {
         snakehead::Int delim = snakehead::len(url);

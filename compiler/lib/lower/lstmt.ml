@@ -530,6 +530,21 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
       match (pre, unread ce) with
       | [], [] -> [ comment () ]
       | _, rest -> split pre rest))
+  | If ({ e = And xs; _ }, b, []) when fx.gen = None && not (List.exists static_true xs) ->
+    (* where an operand after the first has statements before it (an element read, a call, each tested): an if in an
+       if, not a bool that is set and tested again. (In a generator a yield of the body would jump past them.) *)
+    let lowered = List.map (lexpr fx sx) xs in
+    let cb = lblock fx sx b in
+    let rec nested = function
+      | [] -> cb
+      | (pre, c) :: rest ->
+        let rec joined c = function ([], d) :: rest -> joined (C.Bin ("&&", c, d)) rest | rest -> (c, rest) in
+        let c, rest = joined c rest in
+        pre @ [ C.s (C.If (c, nested rest, [])) ] in
+    if List.for_all (fun (pre, _) -> pre = []) (List.tl lowered) then
+      let pre, _ = List.hd lowered in
+      split pre (List.filteri (fun i _ -> i >= List.length pre) (nested lowered))
+    else comment () :: mark (nested lowered)
   | If (c, b, o) ->
     let pre, cc = lexpr fx sx c in
     let cb = lblock fx sx b and co = lblock fx sx o in

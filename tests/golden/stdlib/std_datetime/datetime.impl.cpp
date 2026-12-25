@@ -4091,15 +4091,13 @@ std::pair<snakehead::Int, snakehead::Int> _iso_week(snakehead::Int ordinal, snak
         // L347: elif week >= 52 and ordinal >= _isoweek1monday(year + 1):
         //           year += 1
         //           week = 0
-        bool and_1 = week >= 52;
-        if (and_1) {
+        if (week >= 52) {
             snakehead::Int _isoweek1monday_3 = ::snk::datetime::_isoweek1monday(year + 1);
             SNK_CHECK(347);
-            and_1 = ordinal >= _isoweek1monday_3;
-        }
-        if (and_1) {
-            year += 1;
-            snakehead::replace(week, snakehead::Int(0));
+            if (ordinal >= _isoweek1monday_3) {
+                year += 1;
+                snakehead::replace(week, snakehead::Int(0));
+            }
         }
     }
     return {year, week + 1};

@@ -770,39 +770,37 @@ snakehead::Any JSONObject(snakehead::Any decoder, snakehead::Any s, snakehead::A
         //           nextchar = s[end:end + 1]
         bool tmp_3 = snakehead::dyn::truth(nextchar);
         SNK_CHECK(104);
-        bool and_1 = tmp_3;
-        if (and_1) {
+        if (tmp_3) {
             bool tmp_4 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(19), "",
                                                                      {nextchar, _ws}));
             SNK_CHECK(104);
             snakehead::shadow::safe_point();
-            and_1 = tmp_4;
-        }
-        if (and_1) {
-            // L105: end = _space(s, end)
-            snakehead::str tmp_5 = snakehead::dyn::to_str(s);
-            snakehead::shadow::root<13>(snk_roots_, tmp_5);
-            SNK_CHECK(105);
-            snakehead::Int tmp_6 = snakehead::dyn::to_int(end);
-            snakehead::shadow::root<14>(snk_roots_, tmp_6);
-            SNK_CHECK(105);
-            snakehead::Int _space_1 = ::snk::json::decoder::_space(tmp_5, tmp_6);
-            snakehead::shadow::root<15>(snk_roots_, _space_1);
-            SNK_CHECK(105);
-            snakehead::shadow::root<2>(snk_roots_, end = snakehead::box(_space_1));
-            snakehead::shadow::root<15>(snk_roots_, _space_1);
-            snakehead::shadow::safe_point();
-            // L106: nextchar = s[end:end + 1]
-            snakehead::Any tmp_7 = snakehead::dyn::add(end, snakehead::box(snakehead::Int(1)));
-            snakehead::shadow::root<16>(snk_roots_, tmp_7);
-            SNK_CHECK(106);
-            snakehead::shadow::safe_point();
-            snakehead::shadow::root<7>(snk_roots_,
-                                       nextchar = snakehead::dyn::run(snakehead::dyn::Op(44), "", {s, end, tmp_7, snakehead::Any()}));
-            snakehead::shadow::unroot<13>(snk_roots_);
-            snakehead::shadow::unroot<16>(snk_roots_);
-            SNK_CHECK(106);
-            snakehead::shadow::safe_point();
+            if (tmp_4) {
+                // L105: end = _space(s, end)
+                snakehead::str tmp_5 = snakehead::dyn::to_str(s);
+                snakehead::shadow::root<13>(snk_roots_, tmp_5);
+                SNK_CHECK(105);
+                snakehead::Int tmp_6 = snakehead::dyn::to_int(end);
+                snakehead::shadow::root<14>(snk_roots_, tmp_6);
+                SNK_CHECK(105);
+                snakehead::Int _space_1 = ::snk::json::decoder::_space(tmp_5, tmp_6);
+                snakehead::shadow::root<15>(snk_roots_, _space_1);
+                SNK_CHECK(105);
+                snakehead::shadow::root<2>(snk_roots_, end = snakehead::box(_space_1));
+                snakehead::shadow::root<15>(snk_roots_, _space_1);
+                snakehead::shadow::safe_point();
+                // L106: nextchar = s[end:end + 1]
+                snakehead::Any tmp_7 = snakehead::dyn::add(end, snakehead::box(snakehead::Int(1)));
+                snakehead::shadow::root<16>(snk_roots_, tmp_7);
+                SNK_CHECK(106);
+                snakehead::shadow::safe_point();
+                snakehead::shadow::root<7>(snk_roots_,
+                                           nextchar = snakehead::dyn::run(snakehead::dyn::Op(44), "", {s, end, tmp_7, snakehead::Any()}));
+                snakehead::shadow::unroot<13>(snk_roots_);
+                snakehead::shadow::unroot<16>(snk_roots_);
+                SNK_CHECK(106);
+                snakehead::shadow::safe_point();
+            }
         }
         // L108: if nextchar == '}':
         //           if object_pairs_hook is not None:
@@ -1536,7 +1534,7 @@ snakehead::Any _number(snakehead::Any s, snakehead::Any idx)
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Int, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::Any);
+              snakehead::Any, snakehead::str, snakehead::str, snakehead::Any, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::shadow::root<1>(snk_roots_, idx);
     snakehead::shadow::root<2>(snk_roots_, size);
@@ -1638,55 +1636,55 @@ snakehead::Any _number(snakehead::Any s, snakehead::Any idx)
     SNK_CHECK(230);
     bool tmp_15 = snakehead::dyn::eq(tmp_14, snakehead::box(snakehead::str(".")));
     SNK_CHECK(230);
-    bool and_2 = tmp_15;
-    if (and_2) {
+    if (tmp_15) {
         snakehead::Any tmp_16 = snakehead::dyn::add(pos, snakehead::box(snakehead::Int(1)));
+        snakehead::shadow::root<15>(snk_roots_, tmp_16);
         SNK_CHECK(230);
         bool tmp_17 = snakehead::dyn::lt(tmp_16, size);
         SNK_CHECK(230);
-        and_2 = tmp_17;
-    }
-    if (and_2) {
-        snakehead::Any tmp_18 = snakehead::dyn::add(pos, snakehead::box(snakehead::Int(1)));
-        snakehead::shadow::root<15>(snk_roots_, tmp_18);
-        SNK_CHECK(230);
-        snakehead::Any tmp_19 = snakehead::dyn::getitem(s, tmp_18);
-        snakehead::shadow::root<16>(snk_roots_, tmp_19);
-        SNK_CHECK(230);
-        bool tmp_20 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(19), "",
-                                                                  {tmp_19, digits}));
-        snakehead::shadow::unroot<15>(snk_roots_);
-        snakehead::shadow::unroot<16>(snk_roots_);
-        SNK_CHECK(230);
-        and_2 = tmp_20;
-    }
-    if (and_2) {
-        snakehead::shadow::root<5>(snk_roots_, real = snakehead::box(true));
-        snakehead::shadow::root<4>(snk_roots_,
-                                   pos = snakehead::dyn::iadd(pos, snakehead::box(snakehead::Int(1))));
-        SNK_CHECK(232);
-        // L233: while pos < size and s[pos] in digits:
-        //           pos += 1
-        while (true) {
-            bool tmp_21 = snakehead::dyn::lt(pos, size);
-            SNK_CHECK(233);
-            bool and_3 = tmp_21;
-            if (and_3) {
-                snakehead::Any tmp_22 = snakehead::dyn::getitem(s, pos);
-                snakehead::shadow::root<17>(snk_roots_, tmp_22);
-                SNK_CHECK(233);
-                bool tmp_23 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(19),
-                                                                          "", {tmp_22, digits}));
-                snakehead::shadow::unroot<17>(snk_roots_);
-                SNK_CHECK(233);
-                and_3 = tmp_23;
+        if (tmp_17) {
+            snakehead::Any tmp_18 = snakehead::dyn::add(pos, snakehead::box(snakehead::Int(1)));
+            snakehead::shadow::root<16>(snk_roots_, tmp_18);
+            SNK_CHECK(230);
+            snakehead::Any tmp_19 = snakehead::dyn::getitem(s, tmp_18);
+            snakehead::shadow::root<17>(snk_roots_, tmp_19);
+            SNK_CHECK(230);
+            bool tmp_20 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(19), "",
+                                                                      {tmp_19, digits}));
+            SNK_CHECK(230);
+            if (tmp_20) {
+                snakehead::shadow::root<5>(snk_roots_, real = snakehead::box(true));
+                snakehead::shadow::root<4>(snk_roots_,
+                                           pos = snakehead::dyn::iadd(pos, snakehead::box(snakehead::Int(1))));
+                SNK_CHECK(232);
+                // L233: while pos < size and s[pos] in digits:
+                //           pos += 1
+                while (true) {
+                    bool tmp_21 = snakehead::dyn::lt(pos, size);
+                    SNK_CHECK(233);
+                    bool and_2 = tmp_21;
+                    if (and_2) {
+                        snakehead::Any tmp_22 = snakehead::dyn::getitem(s, pos);
+                        snakehead::shadow::root<18>(snk_roots_, tmp_22);
+                        SNK_CHECK(233);
+                        bool tmp_23 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(19),
+                                                                                  "",
+                                                                                  {tmp_22, digits}));
+                        snakehead::shadow::unroot<18>(snk_roots_);
+                        SNK_CHECK(233);
+                        and_2 = tmp_23;
+                    }
+                    if (!and_2)
+                        break;
+                    snakehead::shadow::root<4>(snk_roots_,
+                                               pos = snakehead::dyn::iadd(pos, snakehead::box(snakehead::Int(1))));
+                    SNK_CHECK(234);
+                }
             }
-            if (!and_3)
-                break;
-            snakehead::shadow::root<4>(snk_roots_,
-                                       pos = snakehead::dyn::iadd(pos, snakehead::box(snakehead::Int(1))));
-            SNK_CHECK(234);
+            snakehead::shadow::unroot<16>(snk_roots_);
+            snakehead::shadow::unroot<17>(snk_roots_);
         }
+        snakehead::shadow::unroot<15>(snk_roots_);
     }
     // L235: if pos < size and s[pos] in "eE":
     //           at = pos + 1
@@ -1699,80 +1697,80 @@ snakehead::Any _number(snakehead::Any s, snakehead::Any idx)
     //               pos = at
     bool tmp_24 = snakehead::dyn::lt(pos, size);
     SNK_CHECK(235);
-    bool and_4 = tmp_24;
-    if (and_4) {
+    if (tmp_24) {
         snakehead::Any tmp_25 = snakehead::dyn::getitem(s, pos);
+        snakehead::shadow::root<19>(snk_roots_, tmp_25);
         SNK_CHECK(235);
         snakehead::str tmp_26 = snakehead::dyn::to_str(tmp_25);
+        snakehead::shadow::root<20>(snk_roots_, tmp_26);
         SNK_CHECK(235);
-        and_4 = snakehead::text_has("eE", tmp_26);
-    }
-    if (and_4) {
-        snakehead::shadow::root<6>(snk_roots_,
-                                   at = snakehead::dyn::add(pos, snakehead::box(snakehead::Int(1))));
-        SNK_CHECK(236);
-        // L237: if at < size and s[at] in "+-":
-        //           at += 1
-        bool tmp_27 = snakehead::dyn::lt(at, size);
-        SNK_CHECK(237);
-        bool and_5 = tmp_27;
-        if (and_5) {
-            snakehead::Any tmp_28 = snakehead::dyn::getitem(s, at);
-            SNK_CHECK(237);
-            snakehead::str tmp_29 = snakehead::dyn::to_str(tmp_28);
-            SNK_CHECK(237);
-            and_5 = snakehead::text_has("+-", tmp_29);
-        }
-        if (and_5) {
+        if (snakehead::text_has("eE", tmp_26)) {
             snakehead::shadow::root<6>(snk_roots_,
-                                       at = snakehead::dyn::iadd(at, snakehead::box(snakehead::Int(1))));
-            SNK_CHECK(238);
-        }
-        // L239: if at < size and s[at] in digits:
-        //           real = True
-        //           while at < size and s[at] in digits:
-        //               at += 1
-        //           pos = at
-        bool tmp_30 = snakehead::dyn::lt(at, size);
-        SNK_CHECK(239);
-        bool and_6 = tmp_30;
-        if (and_6) {
-            snakehead::Any tmp_31 = snakehead::dyn::getitem(s, at);
-            snakehead::shadow::root<18>(snk_roots_, tmp_31);
-            SNK_CHECK(239);
-            bool tmp_32 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(19), "",
-                                                                      {tmp_31, digits}));
-            snakehead::shadow::unroot<18>(snk_roots_);
-            SNK_CHECK(239);
-            and_6 = tmp_32;
-        }
-        if (and_6) {
-            snakehead::shadow::root<5>(snk_roots_, real = snakehead::box(true));
-            // L241: while at < size and s[at] in digits:
+                                       at = snakehead::dyn::add(pos, snakehead::box(snakehead::Int(1))));
+            SNK_CHECK(236);
+            // L237: if at < size and s[at] in "+-":
             //           at += 1
-            while (true) {
-                bool tmp_33 = snakehead::dyn::lt(at, size);
-                SNK_CHECK(241);
-                bool and_7 = tmp_33;
-                if (and_7) {
-                    snakehead::Any tmp_34 = snakehead::dyn::getitem(s, at);
-                    snakehead::shadow::root<19>(snk_roots_, tmp_34);
-                    SNK_CHECK(241);
-                    bool tmp_35 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(19),
-                                                                              "",
-                                                                              {tmp_34, digits}));
-                    snakehead::shadow::unroot<19>(snk_roots_);
-                    SNK_CHECK(241);
-                    and_7 = tmp_35;
+            bool tmp_27 = snakehead::dyn::lt(at, size);
+            SNK_CHECK(237);
+            if (tmp_27) {
+                snakehead::Any tmp_28 = snakehead::dyn::getitem(s, at);
+                SNK_CHECK(237);
+                snakehead::str tmp_29 = snakehead::dyn::to_str(tmp_28);
+                snakehead::shadow::root<21>(snk_roots_, tmp_29);
+                SNK_CHECK(237);
+                if (snakehead::text_has("+-", tmp_29)) {
+                    snakehead::shadow::root<6>(snk_roots_,
+                                               at = snakehead::dyn::iadd(at, snakehead::box(snakehead::Int(1))));
+                    SNK_CHECK(238);
                 }
-                if (!and_7)
-                    break;
-                snakehead::shadow::root<6>(snk_roots_,
-                                           at = snakehead::dyn::iadd(at, snakehead::box(snakehead::Int(1))));
-                SNK_CHECK(242);
+                snakehead::shadow::unroot<21>(snk_roots_);
             }
-            snakehead::shadow::root<4>(snk_roots_, pos = at);
+            // L239: if at < size and s[at] in digits:
+            //           real = True
+            //           while at < size and s[at] in digits:
+            //               at += 1
+            //           pos = at
+            bool tmp_30 = snakehead::dyn::lt(at, size);
+            SNK_CHECK(239);
+            if (tmp_30) {
+                snakehead::Any tmp_31 = snakehead::dyn::getitem(s, at);
+                snakehead::shadow::root<22>(snk_roots_, tmp_31);
+                SNK_CHECK(239);
+                bool tmp_32 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(19),
+                                                                          "", {tmp_31, digits}));
+                SNK_CHECK(239);
+                if (tmp_32) {
+                    snakehead::shadow::root<5>(snk_roots_, real = snakehead::box(true));
+                    // L241: while at < size and s[at] in digits:
+                    //           at += 1
+                    while (true) {
+                        bool tmp_33 = snakehead::dyn::lt(at, size);
+                        SNK_CHECK(241);
+                        bool and_3 = tmp_33;
+                        if (and_3) {
+                            snakehead::Any tmp_34 = snakehead::dyn::getitem(s, at);
+                            snakehead::shadow::root<23>(snk_roots_, tmp_34);
+                            SNK_CHECK(241);
+                            bool tmp_35 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(19),
+                                                                                      "",
+                                                                                      {tmp_34, digits}));
+                            snakehead::shadow::unroot<23>(snk_roots_);
+                            SNK_CHECK(241);
+                            and_3 = tmp_35;
+                        }
+                        if (!and_3)
+                            break;
+                        snakehead::shadow::root<6>(snk_roots_,
+                                                   at = snakehead::dyn::iadd(at, snakehead::box(snakehead::Int(1))));
+                        SNK_CHECK(242);
+                    }
+                    snakehead::shadow::root<4>(snk_roots_, pos = at);
+                }
+                snakehead::shadow::unroot<22>(snk_roots_);
+            }
         }
+        snakehead::shadow::unroot<19>(snk_roots_);
+        snakehead::shadow::unroot<20>(snk_roots_);
     }
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
@@ -2016,8 +2014,7 @@ snakehead::Any _scan_once(snakehead::Any decoder, snakehead::Any string, snakehe
                                                          snakehead::box(snakehead::str("f")));
                         SNK_CHECK(264);
                         snakehead::shadow::safe_point();
-                        bool and_3 = tmp_24;
-                        if (and_3) {
+                        if (tmp_24) {
                             snakehead::Any tmp_25 = snakehead::dyn::add(idx,
                                                                         snakehead::box(snakehead::Int(5)));
                             snakehead::shadow::root<20>(snk_roots_, tmp_25);
@@ -2034,20 +2031,19 @@ snakehead::Any _scan_once(snakehead::Any decoder, snakehead::Any string, snakehe
                             snakehead::shadow::unroot<21>(snk_roots_);
                             SNK_CHECK(264);
                             snakehead::shadow::safe_point();
-                            and_3 = tmp_27;
-                        }
-                        if (and_3) {
-                            // L265: return False, idx + 5
-                            snakehead::Any tmp_28 = snakehead::box(false);
-                            snakehead::shadow::root<22>(snk_roots_, tmp_28);
-                            snakehead::shadow::safe_point();
-                            snakehead::Any tmp_29 = snakehead::dyn::add(idx,
-                                                                        snakehead::box(snakehead::Int(5)));
-                            snakehead::shadow::root<23>(snk_roots_, tmp_29);
-                            SNK_CHECK(265);
-                            snakehead::shadow::safe_point();
-                            return snakehead::box(std::pair<snakehead::Any,
-                                                  snakehead::Any>{tmp_28, tmp_29});
+                            if (tmp_27) {
+                                // L265: return False, idx + 5
+                                snakehead::Any tmp_28 = snakehead::box(false);
+                                snakehead::shadow::root<22>(snk_roots_, tmp_28);
+                                snakehead::shadow::safe_point();
+                                snakehead::Any tmp_29 = snakehead::dyn::add(idx,
+                                                                            snakehead::box(snakehead::Int(5)));
+                                snakehead::shadow::root<23>(snk_roots_, tmp_29);
+                                SNK_CHECK(265);
+                                snakehead::shadow::safe_point();
+                                return snakehead::box(std::pair<snakehead::Any,
+                                                      snakehead::Any>{tmp_28, tmp_29});
+                            }
                         }
                     }
                 }
@@ -2098,8 +2094,8 @@ snakehead::Any _scan_once(snakehead::Any decoder, snakehead::Any string, snakehe
         bool tmp_33 = snakehead::dyn::eq(nextchar, snakehead::box(snakehead::str("N")));
         SNK_CHECK(274);
         snakehead::shadow::safe_point();
-        bool and_4 = tmp_33;
-        if (and_4) {
+        bool and_3 = tmp_33;
+        if (and_3) {
             snakehead::Any tmp_34 = snakehead::dyn::add(idx, snakehead::box(snakehead::Int(3)));
             snakehead::shadow::root<27>(snk_roots_, tmp_34);
             SNK_CHECK(274);
@@ -2114,9 +2110,9 @@ snakehead::Any _scan_once(snakehead::Any decoder, snakehead::Any string, snakehe
             snakehead::shadow::unroot<28>(snk_roots_);
             SNK_CHECK(274);
             snakehead::shadow::safe_point();
-            and_4 = tmp_36;
+            and_3 = tmp_36;
         }
-        if (and_4) {
+        if (and_3) {
             // L275: return decoder.parse_constant('NaN'), idx + 3
             snakehead::Any tmp_37 = snakehead::dyn::callmethod(site_parse_constant_1, decoder,
                                                                {snakehead::box(snakehead::str("NaN"))});
@@ -2138,8 +2134,8 @@ snakehead::Any _scan_once(snakehead::Any decoder, snakehead::Any string, snakehe
             bool tmp_39 = snakehead::dyn::eq(nextchar, snakehead::box(snakehead::str("I")));
             SNK_CHECK(276);
             snakehead::shadow::safe_point();
-            bool and_5 = tmp_39;
-            if (and_5) {
+            bool and_4 = tmp_39;
+            if (and_4) {
                 snakehead::Any tmp_40 = snakehead::dyn::add(idx, snakehead::box(snakehead::Int(8)));
                 snakehead::shadow::root<31>(snk_roots_, tmp_40);
                 SNK_CHECK(276);
@@ -2155,9 +2151,9 @@ snakehead::Any _scan_once(snakehead::Any decoder, snakehead::Any string, snakehe
                 snakehead::shadow::unroot<32>(snk_roots_);
                 SNK_CHECK(276);
                 snakehead::shadow::safe_point();
-                and_5 = tmp_42;
+                and_4 = tmp_42;
             }
-            if (and_5) {
+            if (and_4) {
                 // L277: return decoder.parse_constant('Infinity'), idx + 8
                 snakehead::Any tmp_43 = snakehead::dyn::callmethod(site_parse_constant_2, decoder,
                                                                    {snakehead::box(snakehead::str("Infinity"))});
@@ -2177,8 +2173,8 @@ snakehead::Any _scan_once(snakehead::Any decoder, snakehead::Any string, snakehe
                 bool tmp_45 = snakehead::dyn::eq(nextchar, snakehead::box(snakehead::str("-")));
                 SNK_CHECK(278);
                 snakehead::shadow::safe_point();
-                bool and_6 = tmp_45;
-                if (and_6) {
+                bool and_5 = tmp_45;
+                if (and_5) {
                     snakehead::Any tmp_46 = snakehead::dyn::add(idx,
                                                                 snakehead::box(snakehead::Int(9)));
                     snakehead::shadow::root<35>(snk_roots_, tmp_46);
@@ -2195,9 +2191,9 @@ snakehead::Any _scan_once(snakehead::Any decoder, snakehead::Any string, snakehe
                     snakehead::shadow::unroot<36>(snk_roots_);
                     SNK_CHECK(278);
                     snakehead::shadow::safe_point();
-                    and_6 = tmp_48;
+                    and_5 = tmp_48;
                 }
-                if (and_6) {
+                if (and_5) {
                     // L279: return decoder.parse_constant('-Infinity'), idx + 9
                     snakehead::Any tmp_49 = snakehead::dyn::callmethod(site_parse_constant_3,
                                                                        decoder,

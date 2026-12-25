@@ -169,17 +169,15 @@ template <> inline snakehead::Int positive<snakehead::Int>(snakehead::list<snake
     // L24: if (n := len(xs)) > 1 and (last := xs[n - 1]) > 0:
     //          total = total + last + (last := total) + last
     n = snakehead::len(xs).value();
-    bool and_1 = n > 1;
-    if (and_1) {
+    if (n > 1) {
         last = xs.unchecked(n - 1);
-        and_1 = last > 0;
-    }
-    if (and_1) {
-        // L25: total = total + last + (last := total) + last
-        snakehead::Int snk_h_held_read25_24 = last;
-        snakehead::Int tmp_1 = total + snk_h_held_read25_24;
-        last = total;
-        total = snakehead::own::add<1>(snakehead::own::add<1>(tmp_1, last), last);
+        if (last > 0) {
+            // L25: total = total + last + (last := total) + last
+            snakehead::Int snk_h_held_read25_24 = last;
+            snakehead::Int tmp_1 = total + snk_h_held_read25_24;
+            last = total;
+            total = snakehead::own::add<1>(snakehead::own::add<1>(tmp_1, last), last);
+        }
     }
     return total;
 }
@@ -198,17 +196,15 @@ template <> inline double positive<double>(snakehead::list<double> xs)
     // L24: if (n := len(xs)) > 1 and (last := xs[n - 1]) > 0:
     //          total = total + last + (last := total) + last
     n = snakehead::len(xs).value();
-    bool and_1 = n > 1;
-    if (and_1) {
+    if (n > 1) {
         last = xs.unchecked(n - 1);
-        and_1 = last > 0;
-    }
-    if (and_1) {
-        // L25: total = total + last + (last := total) + last
-        double snk_h_held_read25_24 = last;
-        double tmp_1 = total + snk_h_held_read25_24;
-        last = total;
-        total = tmp_1 + last + last;
+        if (last > 0) {
+            // L25: total = total + last + (last := total) + last
+            double snk_h_held_read25_24 = last;
+            double tmp_1 = total + snk_h_held_read25_24;
+            last = total;
+            total = tmp_1 + last + last;
+        }
     }
     return total;
 }

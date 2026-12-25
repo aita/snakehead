@@ -207,7 +207,7 @@ file posixpath.impl.cpp ../../stdlib/posixpath.py
 94 65 i = name.rfind("/") + 1
 96 66 head = name[:i]
 101 67 if head and head != "/" * len(head):
-108 68 head = head.rstrip("/")
+106 68 head = head.rstrip("/")
 110 69 return head, name[i:]
 118 72 def splitext(p: StrPath) -> tuple[str, str]:
 122 77 name = fspath(p)

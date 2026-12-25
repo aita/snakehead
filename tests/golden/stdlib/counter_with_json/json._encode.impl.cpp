@@ -207,8 +207,7 @@ void PlainEncoder::value(snakehead::Any o, snakehead::Int level)
                         snakehead::shadow::root<1>(snk_roots_, o);
                         // L133: if not self.allow_nan and (o != o or o == float("inf") or o == float("-inf")):
                         //           raise _Other   # json.encoder's notes name where it is
-                        bool and_1 = !allow_nan;
-                        if (and_1) {
+                        if (!allow_nan) {
                             double tmp_5 = snakehead::unbox_float(o, nullptr);
                             snakehead::shadow::root<1>(snk_roots_, o);
                             SNK_CHECK(133);
@@ -238,11 +237,10 @@ void PlainEncoder::value(snakehead::Any o, snakehead::Int level)
                                 snakehead::shadow::safe_point();
                                 or_1 = tmp_9 == tmp_10;
                             }
-                            and_1 = or_1;
-                        }
-                        if (and_1) {
-                            // L134: raise _Other   # json.encoder's notes name where it is
-                            SNK_RAISE(snakehead::make<Other_>(), 134);
+                            if (or_1) {
+                                // L134: raise _Other   # json.encoder's notes name where it is
+                                SNK_RAISE(snakehead::make<Other_>(), 134);
+                            }
                         }
                         // L135: out.append(float_text(o, True))
                         double tmp_11 = snakehead::unbox_float(o, nullptr);

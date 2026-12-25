@@ -45,16 +45,14 @@ bool Strict::ne_(snakehead::Any other)
     SNK_ENTER();
     // L19: if isinstance(other, Strict) and other.v == 0:
     //          raise KeyError("zero")
-    bool and_1 = snakehead::any_is_object<Strict>(other);
-    if (and_1) {
+    if (snakehead::any_is_object<Strict>(other)) {
         Strict* tmp_1 = snakehead::unbox_object<Strict>(other, nullptr);
         SNK_CHECK(19);
-        and_1 = tmp_1->v == 0;
-    }
-    if (and_1) {
-        // L20: raise KeyError("zero")
-        SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("zero"))),
-                  20);
+        if (tmp_1->v == 0) {
+            // L20: raise KeyError("zero")
+            SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("zero"))),
+                      20);
+        }
     }
     // L21: return not isinstance(other, Strict) or self.v != other.v
     bool or_1 = !snakehead::any_is_object<Strict>(other);

@@ -2887,8 +2887,7 @@ snakehead::Any parse_basic_str_escape(snakehead::Any src, snakehead::Any pos,
     //           return pos, ""
     bool tmp_2 = snakehead::dyn::truth(multiline);
     SNK_CHECK(526);
-    bool and_1 = tmp_2;
-    if (and_1) {
+    if (tmp_2) {
         snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "set_ofc",
                                                    {snakehead::box(snakehead::str("\\ ")), snakehead::box(snakehead::str("\\\t")), snakehead::box(snakehead::str("\\\n"))});
         snakehead::shadow::root<7>(snk_roots_, tmp_3);
@@ -2897,72 +2896,71 @@ snakehead::Any parse_basic_str_escape(snakehead::Any src, snakehead::Any pos,
                                                                  {escape_id, tmp_3}));
         snakehead::shadow::unroot<7>(snk_roots_);
         SNK_CHECK(526);
-        and_1 = tmp_4;
-    }
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    if (and_1) {
-        // L529: if escape_id != "\\\n":
-        //           pos = skip_chars(src, pos, TOML_WS)
-        //           try:
-        //               char = src[pos]
-        //           except IndexError:
-        //               return pos, ""
-        //           if char != "\n":
-        //               raise TOMLDecodeError("Unescaped '\\' in a string", src, pos)
-        //           pos += 1
-        bool tmp_5 = snakehead::dyn::ne(escape_id, snakehead::box(snakehead::str("\\\n")));
-        SNK_CHECK(529);
-        if (tmp_5) {
-            snakehead::shadow::root<1>(snk_roots_,
-                                       pos = ::snk::tomllib::_parser::skip_chars(src, pos, ::snk::tomllib::_parser::TOML_WS));
-            SNK_CHECK(530);
-            snakehead::try_(
-                [&] {
-                    SNK_LIB_FRAME(void);
-                    // L532: char = src[pos]
-                    snakehead::Any tmp_6 = snakehead::dyn::getitem(src, pos);
-                    SNK_CHECK(532);
-                    snakehead::shadow::root<5>(snk_roots_, char_ = tmp_6);
-                },
-                snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
-                    snakehead::shadow::root<3>(snk_roots_,
-                                               result = snakehead::box(std::pair<snakehead::Any, snakehead::Any>{pos, snakehead::box(snakehead::str(""))}));
-                    returning = true;
-                }));
-            SNK_PASS
-            if (returning)
-                return result;
-            // L535: if char != "\n":
-            //           raise TOMLDecodeError("Unescaped '\\' in a string", src, pos)
-            bool tmp_7 = snakehead::dyn::ne(char_, snakehead::box(snakehead::str("\n")));
-            SNK_CHECK(535);
-            if (tmp_7) {
-                // L536: raise TOMLDecodeError("Unescaped '\\' in a string", src, pos)
-                snakehead::str tmp_8 = snakehead::dyn::to_str(src);
-                snakehead::shadow::root<8>(snk_roots_, tmp_8);
-                SNK_CHECK(536);
-                snakehead::Int tmp_9 = snakehead::dyn::to_int(pos);
-                snakehead::shadow::root<9>(snk_roots_, tmp_9);
-                SNK_CHECK(536);
-                TOMLDecodeError* tomldecodeerror_1 = snakehead::init_rooted(snakehead::make<TOMLDecodeError>(),
-                                                                            "Unescaped '\\' in a string",
-                                                                            tmp_8, tmp_9);
-                snakehead::shadow::unroot<8>(snk_roots_);
-                SNK_CHECK(536);
-                SNK_RAISE(tomldecodeerror_1, 536);
+        if (tmp_4) {
+            // L529: if escape_id != "\\\n":
+            //           pos = skip_chars(src, pos, TOML_WS)
+            //           try:
+            //               char = src[pos]
+            //           except IndexError:
+            //               return pos, ""
+            //           if char != "\n":
+            //               raise TOMLDecodeError("Unescaped '\\' in a string", src, pos)
+            //           pos += 1
+            bool tmp_5 = snakehead::dyn::ne(escape_id, snakehead::box(snakehead::str("\\\n")));
+            SNK_CHECK(529);
+            if (tmp_5) {
+                snakehead::shadow::root<1>(snk_roots_,
+                                           pos = ::snk::tomllib::_parser::skip_chars(src, pos, ::snk::tomllib::_parser::TOML_WS));
+                SNK_CHECK(530);
+                snakehead::try_(
+                    [&] {
+                        SNK_LIB_FRAME(void);
+                        // L532: char = src[pos]
+                        snakehead::Any tmp_6 = snakehead::dyn::getitem(src, pos);
+                        SNK_CHECK(532);
+                        snakehead::shadow::root<5>(snk_roots_, char_ = tmp_6);
+                    },
+                    snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
+                        snakehead::shadow::root<3>(snk_roots_,
+                                                   result = snakehead::box(std::pair<snakehead::Any, snakehead::Any>{pos, snakehead::box(snakehead::str(""))}));
+                        returning = true;
+                    }));
+                SNK_PASS
+                if (returning)
+                    return result;
+                // L535: if char != "\n":
+                //           raise TOMLDecodeError("Unescaped '\\' in a string", src, pos)
+                bool tmp_7 = snakehead::dyn::ne(char_, snakehead::box(snakehead::str("\n")));
+                SNK_CHECK(535);
+                if (tmp_7) {
+                    // L536: raise TOMLDecodeError("Unescaped '\\' in a string", src, pos)
+                    snakehead::str tmp_8 = snakehead::dyn::to_str(src);
+                    snakehead::shadow::root<8>(snk_roots_, tmp_8);
+                    SNK_CHECK(536);
+                    snakehead::Int tmp_9 = snakehead::dyn::to_int(pos);
+                    snakehead::shadow::root<9>(snk_roots_, tmp_9);
+                    SNK_CHECK(536);
+                    TOMLDecodeError* tomldecodeerror_1 = snakehead::init_rooted(snakehead::make<TOMLDecodeError>(),
+                                                                                "Unescaped '\\' in a string",
+                                                                                tmp_8, tmp_9);
+                    snakehead::shadow::unroot<8>(snk_roots_);
+                    SNK_CHECK(536);
+                    SNK_RAISE(tomldecodeerror_1, 536);
+                }
+                snakehead::shadow::root<1>(snk_roots_,
+                                           pos = snakehead::dyn::iadd(pos, snakehead::box(snakehead::Int(1))));
+                SNK_CHECK(537);
             }
             snakehead::shadow::root<1>(snk_roots_,
-                                       pos = snakehead::dyn::iadd(pos, snakehead::box(snakehead::Int(1))));
-            SNK_CHECK(537);
+                                       pos = ::snk::tomllib::_parser::skip_chars(src, pos, ::snk::tomllib::_parser::TOML_WS_AND_NEWLINE));
+            SNK_CHECK(538);
+            return snakehead::box(std::pair<snakehead::Any,
+                                  snakehead::Any>{pos, snakehead::box(snakehead::str(""))});
         }
-        snakehead::shadow::root<1>(snk_roots_,
-                                   pos = ::snk::tomllib::_parser::skip_chars(src, pos, ::snk::tomllib::_parser::TOML_WS_AND_NEWLINE));
-        SNK_CHECK(538);
-        return snakehead::box(std::pair<snakehead::Any,
-                              snakehead::Any>{pos, snakehead::box(snakehead::str(""))});
     }
     snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
     // L540: if escape_id == "\\u":
     //           return parse_hex_char(src, pos, 4)
     bool tmp_10 = snakehead::dyn::eq(escape_id, snakehead::box(snakehead::str("\\u")));

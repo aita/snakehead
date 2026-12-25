@@ -528,26 +528,26 @@ f 101 107 30 opt
 196 37 print(1 if loud(xs[0]) else 2, bool(loud(xs[2])))
 216 38 x = xs[0]
 221 39 if x and len(x) > 0:
-236 40 print("and")
-241 41 while x:
-249 42 x.n -= 1
-253 43 print(opt(None), opt(deque()), opt(deque([1])))
-284 44 d: deque[int] = deque(maxlen=2)
-291 45 for i in range(5):
-297 46 d.append(i)
-299 47 assert len(d) <= 2
-306 48 print(d)
-312 49 grid: defaultdict[tuple[int, int], int] = defaultdict(int)
-323 50 grid[0, 1] += 2
-332 51 grid[0, 1] -= 1
-342 52 print(grid[0, 1], (0, 1) in grid, (9, 9) in grid)
-353 53 f: defaultdict[str, float] = defaultdict(float)
-363 54 f["a"] += 1.5
-369 55 print(f)
-376 56 c = Counter(len(w) for w in ["a", "bb", "cc"])
-399 57 print(c.most_common(1)[0][0], c)
-f 125 410 34 main
-413 3 from collections import deque, Counter, defaultdict
-418 60 main()
-f 414 421 1 <module>
-424 3 from collections import deque, Counter, defaultdict
+233 40 print("and")
+239 41 while x:
+247 42 x.n -= 1
+251 43 print(opt(None), opt(deque()), opt(deque([1])))
+282 44 d: deque[int] = deque(maxlen=2)
+289 45 for i in range(5):
+295 46 d.append(i)
+297 47 assert len(d) <= 2
+304 48 print(d)
+310 49 grid: defaultdict[tuple[int, int], int] = defaultdict(int)
+321 50 grid[0, 1] += 2
+330 51 grid[0, 1] -= 1
+340 52 print(grid[0, 1], (0, 1) in grid, (9, 9) in grid)
+351 53 f: defaultdict[str, float] = defaultdict(float)
+361 54 f["a"] += 1.5
+367 55 print(f)
+374 56 c = Counter(len(w) for w in ["a", "bb", "cc"])
+397 57 print(c.most_common(1)[0][0], c)
+f 125 408 34 main
+411 3 from collections import deque, Counter, defaultdict
+416 60 main()
+f 412 419 1 <module>
+422 3 from collections import deque, Counter, defaultdict

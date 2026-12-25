@@ -1730,30 +1730,26 @@ void makedirs(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> na
     //               pass
     //           if tail == curdir:   # xxx/newdir/. exists if xxx/newdir exists
     //               return
-    bool and_1 = snakehead::len(head) != 0;
-    if (and_1) {
-        and_1 = snakehead::len(tail) != 0;
-    }
-    if (and_1) {
+    if (snakehead::len(head) != 0 && snakehead::len(tail) != 0) {
         bool exists_1 = ::snk::posixpath::exists(std::variant<::snk::snakehead_files::PathLike*,
                                                  snakehead::Int,
                                                  snakehead::str>{std::in_place_index<2>, head});
         SNK_CHECK(112);
-        and_1 = !exists_1;
-    }
-    if (and_1) {
-        snakehead::try_(
-            [&] {
-                SNK_LIB_FRAME(void);
-                ::snk::os::makedirs(std::variant<::snk::snakehead_files::PathLike*,
-                                    snakehead::str>{std::in_place_index<1>, head}, 511, exist_ok);
-                SNK_CHECK(114);
-            },
-            snakehead::except<snakehead::FileExistsError>([&](snakehead::FileExistsError*) {
-            }));
-        SNK_PASS
-        if (tail == ::snk::os::path::curdir) {
-            return;
+        if (!exists_1) {
+            snakehead::try_(
+                [&] {
+                    SNK_LIB_FRAME(void);
+                    ::snk::os::makedirs(std::variant<::snk::snakehead_files::PathLike*,
+                                        snakehead::str>{std::in_place_index<1>, head}, 511,
+                                        exist_ok);
+                    SNK_CHECK(114);
+                },
+                snakehead::except<snakehead::FileExistsError>([&](snakehead::FileExistsError*) {
+                }));
+            SNK_PASS
+            if (tail == ::snk::os::path::curdir) {
+                return;
+            }
         }
     }
     snakehead::try_(

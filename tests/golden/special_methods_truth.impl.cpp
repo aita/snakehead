@@ -223,18 +223,16 @@ void main()
     snakehead::shadow::root<15>(snk_roots_, tmp_4);
     SNK_CHECK(39);
     snakehead::shadow::safe_point();
-    bool and_1 = tmp_4 != 0;
-    if (and_1) {
+    if (tmp_4 != 0) {
         snakehead::Int _len_5 = x->snk_u_ZuZulen_Zu();
         snakehead::Int tmp_5 = snakehead::len_result(_len_5);
         snakehead::shadow::root<16>(snk_roots_, tmp_5);
         SNK_CHECK(39);
         snakehead::shadow::safe_point();
-        and_1 = tmp_5 > 0;
-    }
-    if (and_1) {
-        snakehead::print("and");
-        snakehead::shadow::safe_point();
+        if (tmp_5 > 0) {
+            snakehead::print("and");
+            snakehead::shadow::safe_point();
+        }
     }
     // L41: while x:
     //          x.n -= 1

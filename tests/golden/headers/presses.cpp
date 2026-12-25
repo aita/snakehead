@@ -228,16 +228,14 @@ double level(snakehead::list<double> xs)
                                        2>{{"space", "w"}}.span(),
                                        snakehead::host_array<std::string_view, 1>{{"a"}}.span());
     SNK_CHECK(55);
-    bool and_1 = held_1;
-    if (and_1) {
+    if (held_1) {
         bool held_2 = snakehead::host_call(controls::held, snakehead::host_array<std::string_view,
                                            1>{{"x"}}.span(),
                                            snakehead::host_none<std::string_view>());
         SNK_CHECK(55);
-        and_1 = !held_2;
-    }
-    if (and_1) {
-        t += 1.0;
+        if (!held_2) {
+            t += 1.0;
+        }
     }
     return t;
 }

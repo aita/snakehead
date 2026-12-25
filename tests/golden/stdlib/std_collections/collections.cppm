@@ -2002,17 +2002,16 @@ template <class T> void deque<T>::append(T x)
     _state += 1;
     // L107: if self._limit >= 0 and len(self) > self._limit:
     //           self.popleft()
-    bool and_1 = _limit >= 0;
-    if (and_1) {
-        snakehead::Int _len_1 = snk_u_ZuZulen_Zu();
-        SNK_CHECK(107);
-        and_1 = _len_1 > _limit;
-    }
-    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, this);
-    if (and_1) {
-        popleft();
-        SNK_CHECK(108);
+    if (_limit >= 0) {
+        snakehead::Int _len_1 = snk_u_ZuZulen_Zu();
+        snakehead::shadow::root<1>(snk_roots_, _len_1);
+        SNK_CHECK(107);
+        if (_len_1 > _limit) {
+            popleft();
+            SNK_CHECK(108);
+        }
     }
 }
 
@@ -2026,17 +2025,16 @@ template <class T> void deque<T>::appendleft(T x)
     _state += 1;
     // L114: if self._limit >= 0 and len(self) > self._limit:
     //           self.pop()
-    bool and_1 = _limit >= 0;
-    if (and_1) {
-        snakehead::Int _len_1 = snk_u_ZuZulen_Zu();
-        SNK_CHECK(114);
-        and_1 = _len_1 > _limit;
-    }
-    SNK_ROOTS(snakehead::ctx(), decltype(this));
+    SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, this);
-    if (and_1) {
-        pop();
-        SNK_CHECK(115);
+    if (_limit >= 0) {
+        snakehead::Int _len_1 = snk_u_ZuZulen_Zu();
+        snakehead::shadow::root<1>(snk_roots_, _len_1);
+        SNK_CHECK(114);
+        if (_len_1 > _limit) {
+            pop();
+            SNK_CHECK(115);
+        }
     }
 }
 

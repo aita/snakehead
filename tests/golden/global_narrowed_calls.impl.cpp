@@ -69,27 +69,23 @@ SNK_SMALL snakehead::Int a1()
                                                                                      1));
     // L31: if cur is not None and clear():
     //          return -1
-    bool and_1 = ::snk::global_narrowed_calls::cur != nullptr;
-    if (and_1) {
+    if (::snk::global_narrowed_calls::cur != nullptr) {
         bool clear_1 = ::snk::global_narrowed_calls::clear();
-        and_1 = clear_1;
-    }
-    if (and_1) {
-        return -1;
+        if (clear_1) {
+            return -1;
+        }
     }
     ::snk::global_narrowed_calls::cur = snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(),
                                                                                      2));
     // L34: if cur is not None and clear():
     //          return cur.n
-    bool and_2 = ::snk::global_narrowed_calls::cur != nullptr;
-    if (and_2) {
+    if (::snk::global_narrowed_calls::cur != nullptr) {
         bool clear_2 = ::snk::global_narrowed_calls::clear();
-        and_2 = clear_2;
-    }
-    if (and_2) {
-        // L35: return cur.n
-        SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_calls::cur, "n"), 35);
-        return snakehead::not_none(::snk::global_narrowed_calls::cur)->n;
+        if (clear_2) {
+            // L35: return cur.n
+            SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_calls::cur, "n"), 35);
+            return snakehead::not_none(::snk::global_narrowed_calls::cur)->n;
+        }
     }
     return 0;
 }

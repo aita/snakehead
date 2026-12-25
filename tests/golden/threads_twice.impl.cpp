@@ -659,9 +659,8 @@ snakehead::Int collected(snakehead::list<snakehead::Int> nums, snakehead::list<d
             }
             // L110: if sorted(nums) and not 1 <= sorted(nums + [1])[0] <= 100:
             //           bad += 1
-            bool and_1 = snakehead::len(snakehead::sorted(nums, false)) != 0;
-            snakehead::shadow::root<0>(snk_roots_, nums);
-            if (and_1) {
+            if (snakehead::len(snakehead::sorted(nums, false)) != 0) {
+                snakehead::shadow::root<0>(snk_roots_, nums);
                 bool chain_1 = false;
                 snakehead::Int item_1{};
                 SNK_REQUIRE(snakehead::sorted(nums + snakehead::list<snakehead::Int>{1}, false).item(0, item_1),
@@ -672,11 +671,12 @@ snakehead::Int collected(snakehead::list<snakehead::Int> nums, snakehead::list<d
                 if (chain_1) {
                     chain_1 = tmp_6 <= 100;
                 }
-                and_1 = !chain_1;
-            }
-            if (and_1) {
-                snakehead::shadow::root<2>(snk_roots_,
-                                           bad = snakehead::own::add<1>(bad, snakehead::Int(1)));
+                if (!chain_1) {
+                    snakehead::shadow::root<2>(snk_roots_,
+                                               bad = snakehead::own::add<1>(bad, snakehead::Int(1)));
+                }
+            } else {
+                snakehead::shadow::root<0>(snk_roots_, nums);
             }
         }
         snakehead::shadow::safe_point();
@@ -782,9 +782,8 @@ snakehead::Int collected(snakehead::list<snakehead::Int> nums, snakehead::list<d
                 }
                 // L110: if sorted(nums) and not 1 <= sorted(nums + [1])[0] <= 100:
                 //           bad += 1
-                bool and_2 = snakehead::len(snakehead::sorted(nums, false)) != 0;
-                snakehead::shadow::root<0>(snk_roots_, nums);
-                if (and_2) {
+                if (snakehead::len(snakehead::sorted(nums, false)) != 0) {
+                    snakehead::shadow::root<0>(snk_roots_, nums);
                     bool chain_2 = false;
                     snakehead::Int item_2{};
                     SNK_REQUIRE(snakehead::sorted(nums + snakehead::list<snakehead::Int>{1}, false).item(0, item_2),
@@ -795,11 +794,12 @@ snakehead::Int collected(snakehead::list<snakehead::Int> nums, snakehead::list<d
                     if (chain_2) {
                         chain_2 = tmp_12 <= 100;
                     }
-                    and_2 = !chain_2;
-                }
-                if (and_2) {
-                    snakehead::shadow::root<2>(snk_roots_,
-                                               bad = snakehead::own::add<1>(bad, snakehead::Int(1)));
+                    if (!chain_2) {
+                        snakehead::shadow::root<2>(snk_roots_,
+                                                   bad = snakehead::own::add<1>(bad, snakehead::Int(1)));
+                    }
+                } else {
+                    snakehead::shadow::root<0>(snk_roots_, nums);
                 }
             }
         }

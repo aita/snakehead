@@ -345,13 +345,11 @@ SNK_SMALL snakehead::Int truth_and_read(snakehead::Int w)
         //           return 1
         bool _bool_1 = ::snk::global_narrowed_dunders::bag->snk_u_ZuZubool_Zu();
         SNK_CHECK(155);
-        bool and_1 = _bool_1;
-        if (and_1) {
+        if (_bool_1) {
             SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_dunders::cur, "k"), 155);
-            and_1 = snakehead::not_none(::snk::global_narrowed_dunders::cur)->k > 0;
-        }
-        if (and_1) {
-            return 1;
+            if (snakehead::not_none(::snk::global_narrowed_dunders::cur)->k > 0) {
+                return 1;
+            }
         }
     }
     return 0;

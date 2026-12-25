@@ -208,7 +208,7 @@ bool big_to_float(bigint::word w, double& out)
 }
 
 #if SNAKEHEAD_BIGINT   // (without, every int is small: int.hpp)
-bool big_fits(Int v, std::int64_t& out, FaultKind kind, const char* why)
+bool big_value_fits(Int v, std::int64_t& out, FaultKind kind, const char* why)
 {
     if (bigint::to_i64(v.word(), out))
         return true;

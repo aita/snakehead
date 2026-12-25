@@ -648,14 +648,12 @@ void read(snakehead::Int seed, snakehead::list<snakehead::str> bad)
                 SNK_FRAME(void);
                 // L128: if i < 60 and len(str(e)) == 0:
                 //           bad.append("key")
-                bool and_1 = i < 60;
-                if (and_1) {
+                if (i < 60) {
                     snakehead::str tmp_1 = snakehead::exception_str(e);
                     SNK_CHECK(128);
-                    and_1 = snakehead::len(tmp_1) == 0;
-                }
-                if (and_1) {
-                    bad.append("key");
+                    if (snakehead::len(tmp_1) == 0) {
+                        bad.append("key");
+                    }
                 }
             }));
         SNK_PASS

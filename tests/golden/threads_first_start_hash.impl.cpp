@@ -124,17 +124,15 @@ snakehead::Int work(snakehead::list<W*> ws)
             snakehead::shadow::safe_point();
             // L39: if i == 1000 and len(set(ws)) != 1:
             //          bad += 1
-            bool and_1 = i == 1000;
-            if (and_1) {
+            if (i == 1000) {
                 snakehead::set<W*> tmp_1 = snakehead::set_of(ws);
                 snakehead::shadow::root<0>(snk_roots_, ws);
                 SNK_CHECK(39);
                 snakehead::Int tmp_2 = snakehead::len(tmp_1);
                 SNK_CHECK(39);
-                and_1 = tmp_2 != 1;
-            }
-            if (and_1) {
-                bad += 1;
+                if (tmp_2 != 1) {
+                    bad += 1;
+                }
             }
             SNK_REQUIRE(xs.put(0, snakehead::small(i)), 41);
             // L42: if xs[0] != i:

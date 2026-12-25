@@ -307,11 +307,12 @@ Dialect* make_dialect(std::variant<Dialect*, snakehead::str> dialect, std::varia
     // L102: base = get_dialect(dialect) if isinstance(dialect, str) else dialect
     SNK_ROOTS(snakehead::ctx(), decltype(dialect), decltype(delimiter), decltype(quotechar),
               decltype(escapechar), decltype(lineterminator), decltype(quoting), Dialect*, Dialect*,
-              snakehead::str, snakehead::str, std::variant<snakehead::str, std::monostate>,
+              snakehead::str, snakehead::Int, snakehead::str, snakehead::str,
               std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str,
               std::monostate>, std::variant<snakehead::str, std::monostate>,
               std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str,
-              std::monostate>, snakehead::str, snakehead::str, snakehead::Int, snakehead::Int);
+              std::monostate>, std::variant<snakehead::str, std::monostate>, snakehead::str,
+              snakehead::str, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, dialect);
     snakehead::shadow::root<1>(snk_roots_, delimiter);
     snakehead::shadow::root<2>(snk_roots_, quotechar);
@@ -334,49 +335,49 @@ Dialect* make_dialect(std::variant<Dialect*, snakehead::str> dialect, std::varia
     snakehead::shadow::unroot<6>(snk_roots_);
     // L103: if lineterminator is None and not base.lineterminator:
     //           raise TypeError('"lineterminator" must be a string')
-    bool and_1 = lineterminator.index() == 1;
-    if (and_1) {
+    if (lineterminator.index() == 1) {
         snakehead::str snk_h_attribute_value_10;
+        snakehead::shadow::root<8>(snk_roots_, snk_h_attribute_value_10);
         if (snakehead::field_is_set(base, &Dialect::fields_set_, 5)) {
             // L103: base.lineterminator:
             SNK_REQUIRE(snakehead::field_set_ok(base, &Dialect::fields_set_, 5, "lineterminator"),
                         103);
-            snk_h_attribute_value_10 = snakehead::get_field(base, &Dialect::lineterminator,
-                                                            &Dialect::fields_set_, 5,
-                                                            "lineterminator");
+            snakehead::shadow::root<8>(snk_roots_,
+                                       snk_h_attribute_value_10 = snakehead::get_field(base, &Dialect::lineterminator, &Dialect::fields_set_, 5, "lineterminator"));
         } else {
-            snk_h_attribute_value_10 = base->snk_h_get0_lineterminator();
+            snakehead::shadow::root<8>(snk_roots_,
+                                       snk_h_attribute_value_10 = base->snk_h_get0_lineterminator());
         }
-        and_1 = snakehead::len(snk_h_attribute_value_10) == 0;
-    }
-    if (and_1) {
-        // L104: raise TypeError('"lineterminator" must be a string')
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("\"lineterminator\" must be a string"))),
-                  104);
+        if (snakehead::len(snk_h_attribute_value_10) == 0) {
+            // L104: raise TypeError('"lineterminator" must be a string')
+            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("\"lineterminator\" must be a string"))),
+                      104);
+        }
+        snakehead::shadow::unroot<8>(snk_roots_);
     }
     // L105: if quoting is None and base.quoting == -1:
     //           raise TypeError('"quoting" must be an integer, not NoneType')
-    bool and_2 = quoting.index() == 1;
-    if (and_2) {
+    if (quoting.index() == 1) {
         snakehead::Int snk_h_attribute_value_11;
+        snakehead::shadow::root<9>(snk_roots_, snk_h_attribute_value_11);
         if (snakehead::field_is_set(base, &Dialect::fields_set_, 6)) {
             // L105: base.quoting == -1:
             SNK_REQUIRE(snakehead::field_set_ok(base, &Dialect::fields_set_, 6, "quoting"), 105);
-            snk_h_attribute_value_11 = snakehead::get_field(base, &Dialect::quoting,
-                                                            &Dialect::fields_set_, 6, "quoting");
+            snakehead::shadow::root<9>(snk_roots_,
+                                       snk_h_attribute_value_11 = snakehead::get_field(base, &Dialect::quoting, &Dialect::fields_set_, 6, "quoting"));
         } else {
-            snk_h_attribute_value_11 = base->snk_h_get0_quoting();
+            snakehead::shadow::root<9>(snk_roots_,
+                                       snk_h_attribute_value_11 = base->snk_h_get0_quoting());
         }
-        and_2 = snk_h_attribute_value_11 == -1;
-    }
-    if (and_2) {
-        // L106: raise TypeError('"quoting" must be an integer, not NoneType')
-        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("\"quoting\" must be an integer, not NoneType"))),
-                  106);
+        if (snk_h_attribute_value_11 == -1) {
+            // L106: raise TypeError('"quoting" must be an integer, not NoneType')
+            SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("\"quoting\" must be an integer, not NoneType"))),
+                      106);
+        }
     }
     // L107: d = _one_char("delimiter", base.delimiter if delimiter is None else delimiter, "")
     snakehead::str value_2;
-    snakehead::shadow::root<8>(snk_roots_, value_2);
+    snakehead::shadow::root<10>(snk_roots_, value_2);
     if (delimiter.index() == 1) {
         snakehead::str snk_h_attribute_value_12;
         if (snakehead::field_is_set(base, &Dialect::fields_set_, 0)) {
@@ -387,72 +388,72 @@ Dialect* make_dialect(std::variant<Dialect*, snakehead::str> dialect, std::varia
         } else {
             snk_h_attribute_value_12 = base->snk_h_get0_delimiter();
         }
-        snakehead::shadow::root<8>(snk_roots_, value_2 = snk_h_attribute_value_12);
+        snakehead::shadow::root<10>(snk_roots_, value_2 = snk_h_attribute_value_12);
     } else {
-        snakehead::shadow::root<8>(snk_roots_, value_2 = *std::get_if<0>(&delimiter));
+        snakehead::shadow::root<10>(snk_roots_, value_2 = *std::get_if<0>(&delimiter));
         snakehead::shadow::root<1>(snk_roots_, delimiter);
     }
     snakehead::str d = ::snk::csv::_core::_one_char("delimiter", value_2, "");
-    snakehead::shadow::root<9>(snk_roots_, d);
-    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::root<11>(snk_roots_, d);
+    snakehead::shadow::unroot<10>(snk_roots_);
     SNK_CHECK(107);
     // L108: q = base.quotechar
     std::variant<snakehead::str, std::monostate> snk_h_attribute_value_14;
-    snakehead::shadow::root<10>(snk_roots_, snk_h_attribute_value_14);
+    snakehead::shadow::root<12>(snk_roots_, snk_h_attribute_value_14);
     if (snakehead::field_is_set(base, &Dialect::fields_set_, 1)) {
         // L108: base.quotechar
         SNK_REQUIRE(snakehead::field_set_ok(base, &Dialect::fields_set_, 1, "quotechar"), 108);
-        snakehead::shadow::root<10>(snk_roots_,
+        snakehead::shadow::root<12>(snk_roots_,
                                     snk_h_attribute_value_14 = snakehead::get_field(base, &Dialect::quotechar, &Dialect::fields_set_, 1, "quotechar"));
     } else {
-        snakehead::shadow::root<10>(snk_roots_,
+        snakehead::shadow::root<12>(snk_roots_,
                                     snk_h_attribute_value_14 = base->snk_h_get0_quotechar());
     }
     std::variant<snakehead::str, std::monostate> q = snk_h_attribute_value_14;
-    snakehead::shadow::root<11>(snk_roots_, q);
-    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::shadow::root<13>(snk_roots_, q);
+    snakehead::shadow::unroot<12>(snk_roots_);
     if (q.index() != 1) {
         ::snk::csv::_core::_one_char("quotechar", *std::get_if<0>(&q), " or None");
-        snakehead::shadow::root<11>(snk_roots_, q);
+        snakehead::shadow::root<13>(snk_roots_, q);
         SNK_CHECK(110);
     }
     // L111: if base.escapechar is not None:
     //           _one_char("escapechar", base.escapechar, " or None")
     std::variant<snakehead::str, std::monostate> snk_h_attribute_value_16;
-    snakehead::shadow::root<12>(snk_roots_, snk_h_attribute_value_16);
+    snakehead::shadow::root<14>(snk_roots_, snk_h_attribute_value_16);
     if (snakehead::field_is_set(base, &Dialect::fields_set_, 2)) {
         // L111: base.escapechar is not None:
         SNK_REQUIRE(snakehead::field_set_ok(base, &Dialect::fields_set_, 2, "escapechar"), 111);
-        snakehead::shadow::root<12>(snk_roots_,
+        snakehead::shadow::root<14>(snk_roots_,
                                     snk_h_attribute_value_16 = snakehead::get_field(base, &Dialect::escapechar, &Dialect::fields_set_, 2, "escapechar"));
     } else {
-        snakehead::shadow::root<12>(snk_roots_,
+        snakehead::shadow::root<14>(snk_roots_,
                                     snk_h_attribute_value_16 = ::snk::csv::_core::snk_h_class_DialectZd_escapechar);
     }
     if (snk_h_attribute_value_16.index() != 1) {
         // L112: _one_char("escapechar", base.escapechar, " or None")
         std::variant<snakehead::str, std::monostate> snk_h_attribute_value_17;
-        snakehead::shadow::root<13>(snk_roots_, snk_h_attribute_value_17);
+        snakehead::shadow::root<15>(snk_roots_, snk_h_attribute_value_17);
         if (snakehead::field_is_set(base, &Dialect::fields_set_, 2)) {
             // L112: base.escapechar, " or None")
             SNK_REQUIRE(snakehead::field_set_ok(base, &Dialect::fields_set_, 2, "escapechar"), 112);
-            snakehead::shadow::root<13>(snk_roots_,
+            snakehead::shadow::root<15>(snk_roots_,
                                         snk_h_attribute_value_17 = snakehead::get_field(base, &Dialect::escapechar, &Dialect::fields_set_, 2, "escapechar"));
         } else {
-            snakehead::shadow::root<13>(snk_roots_,
+            snakehead::shadow::root<15>(snk_roots_,
                                         snk_h_attribute_value_17 = ::snk::csv::_core::snk_h_class_DialectZd_escapechar);
         }
         SNK_REQUIRE(snakehead::holds_member<0>(snk_h_attribute_value_17, nullptr, "str", "str|NoneType"),
                     112);
         ::snk::csv::_core::_one_char("escapechar", *std::get_if<0>(&snk_h_attribute_value_17),
                                      " or None");
-        snakehead::shadow::root<13>(snk_roots_, snk_h_attribute_value_17);
-        snakehead::shadow::unroot<13>(snk_roots_);
+        snakehead::shadow::root<15>(snk_roots_, snk_h_attribute_value_17);
+        snakehead::shadow::unroot<15>(snk_roots_);
         SNK_CHECK(112);
     }
-    snakehead::shadow::unroot<12>(snk_roots_);
+    snakehead::shadow::unroot<14>(snk_roots_);
     if (quotechar.index() == 1) {
-        snakehead::shadow::root<11>(snk_roots_, q = std::variant<snakehead::str,
+        snakehead::shadow::root<13>(snk_roots_, q = std::variant<snakehead::str,
                                     std::monostate>{std::in_place_index<1>});
     } else if (*std::get_if<0>(&quotechar) != "") {
         snakehead::shadow::root<2>(snk_roots_, quotechar);
@@ -462,28 +463,28 @@ Dialect* make_dialect(std::variant<Dialect*, snakehead::str> dialect, std::varia
                                                                   " or None");
         snakehead::shadow::root<2>(snk_roots_, quotechar);
         SNK_CHECK(116);
-        snakehead::shadow::root<11>(snk_roots_, q = std::variant<snakehead::str,
+        snakehead::shadow::root<13>(snk_roots_, q = std::variant<snakehead::str,
                                     std::monostate>{std::in_place_index<0>, _one_char_1});
     } else {
         snakehead::shadow::root<2>(snk_roots_, quotechar);
     }
     // L117: e = base.escapechar
     std::variant<snakehead::str, std::monostate> snk_h_attribute_value_18;
-    snakehead::shadow::root<14>(snk_roots_, snk_h_attribute_value_18);
+    snakehead::shadow::root<16>(snk_roots_, snk_h_attribute_value_18);
     if (snakehead::field_is_set(base, &Dialect::fields_set_, 2)) {
         // L117: base.escapechar
         SNK_REQUIRE(snakehead::field_set_ok(base, &Dialect::fields_set_, 2, "escapechar"), 117);
-        snakehead::shadow::root<14>(snk_roots_,
+        snakehead::shadow::root<16>(snk_roots_,
                                     snk_h_attribute_value_18 = snakehead::get_field(base, &Dialect::escapechar, &Dialect::fields_set_, 2, "escapechar"));
     } else {
-        snakehead::shadow::root<14>(snk_roots_,
+        snakehead::shadow::root<16>(snk_roots_,
                                     snk_h_attribute_value_18 = ::snk::csv::_core::snk_h_class_DialectZd_escapechar);
     }
     std::variant<snakehead::str, std::monostate> e = snk_h_attribute_value_18;
-    snakehead::shadow::root<15>(snk_roots_, e);
-    snakehead::shadow::unroot<14>(snk_roots_);
+    snakehead::shadow::root<17>(snk_roots_, e);
+    snakehead::shadow::unroot<16>(snk_roots_);
     if (escapechar.index() == 1) {
-        snakehead::shadow::root<15>(snk_roots_, e = std::variant<snakehead::str,
+        snakehead::shadow::root<17>(snk_roots_, e = std::variant<snakehead::str,
                                     std::monostate>{std::in_place_index<1>});
     } else if (*std::get_if<0>(&escapechar) != "") {
         snakehead::shadow::root<3>(snk_roots_, escapechar);
@@ -493,14 +494,14 @@ Dialect* make_dialect(std::variant<Dialect*, snakehead::str> dialect, std::varia
                                                                   " or None");
         snakehead::shadow::root<3>(snk_roots_, escapechar);
         SNK_CHECK(121);
-        snakehead::shadow::root<15>(snk_roots_, e = std::variant<snakehead::str,
+        snakehead::shadow::root<17>(snk_roots_, e = std::variant<snakehead::str,
                                     std::monostate>{std::in_place_index<0>, _one_char_2});
     } else {
         snakehead::shadow::root<3>(snk_roots_, escapechar);
     }
     // L122: term = base.lineterminator if lineterminator is None else lineterminator
     snakehead::str value_3;
-    snakehead::shadow::root<16>(snk_roots_, value_3);
+    snakehead::shadow::root<18>(snk_roots_, value_3);
     if (lineterminator.index() == 1) {
         snakehead::str snk_h_attribute_value_20;
         if (snakehead::field_is_set(base, &Dialect::fields_set_, 5)) {
@@ -513,18 +514,18 @@ Dialect* make_dialect(std::variant<Dialect*, snakehead::str> dialect, std::varia
         } else {
             snk_h_attribute_value_20 = base->snk_h_get0_lineterminator();
         }
-        snakehead::shadow::root<16>(snk_roots_, value_3 = snk_h_attribute_value_20);
+        snakehead::shadow::root<18>(snk_roots_, value_3 = snk_h_attribute_value_20);
     } else {
-        snakehead::shadow::root<16>(snk_roots_, value_3 = *std::get_if<0>(&lineterminator));
+        snakehead::shadow::root<18>(snk_roots_, value_3 = *std::get_if<0>(&lineterminator));
         snakehead::shadow::root<4>(snk_roots_, lineterminator);
     }
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::str term = value_3;
-    snakehead::shadow::root<17>(snk_roots_, term);
-    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::shadow::root<19>(snk_roots_, term);
+    snakehead::shadow::unroot<18>(snk_roots_);
     // L123: how = base.quoting if quoting is None else quoting
     snakehead::Int value_4;
-    snakehead::shadow::root<18>(snk_roots_, value_4);
+    snakehead::shadow::root<20>(snk_roots_, value_4);
     if (quoting.index() == 1) {
         snakehead::Int snk_h_attribute_value_22;
         if (snakehead::field_is_set(base, &Dialect::fields_set_, 6)) {
@@ -535,13 +536,13 @@ Dialect* make_dialect(std::variant<Dialect*, snakehead::str> dialect, std::varia
         } else {
             snk_h_attribute_value_22 = base->snk_h_get0_quoting();
         }
-        snakehead::shadow::root<18>(snk_roots_, value_4 = snk_h_attribute_value_22);
+        snakehead::shadow::root<20>(snk_roots_, value_4 = snk_h_attribute_value_22);
     } else {
-        snakehead::shadow::root<18>(snk_roots_, value_4 = *std::get_if<0>(&quoting));
+        snakehead::shadow::root<20>(snk_roots_, value_4 = *std::get_if<0>(&quoting));
         snakehead::shadow::root<5>(snk_roots_, quoting);
     }
     snakehead::Int how = value_4;
-    snakehead::shadow::root<19>(snk_roots_, how);
+    snakehead::shadow::root<21>(snk_roots_, how);
     // L124: skip = base.skipinitialspace if skipinitialspace is None else skipinitialspace
     bool value_5;
     if (skipinitialspace.index() == 1) {
@@ -567,7 +568,7 @@ Dialect* make_dialect(std::variant<Dialect*, snakehead::str> dialect, std::varia
                   126);
     }
     if (quotechar.index() == 1 && quoting.index() == 1) {
-        snakehead::shadow::root<19>(snk_roots_, how = QUOTE_NONE);
+        snakehead::shadow::root<21>(snk_roots_, how = QUOTE_NONE);
     }
     if (how != QUOTE_NONE && q.index() == 1) {
         // L130: raise TypeError("quotechar must be set if quoting enabled")
@@ -579,40 +580,40 @@ Dialect* make_dialect(std::variant<Dialect*, snakehead::str> dialect, std::varia
     SNK_CHECK(131);
     if (e.index() != 1) {
         ::snk::csv::_core::_check_char("escapechar", *std::get_if<0>(&e), term, !skip);
-        snakehead::shadow::root<15>(snk_roots_, e);
+        snakehead::shadow::root<17>(snk_roots_, e);
         SNK_CHECK(133);
     }
     if (q.index() != 1) {
         ::snk::csv::_core::_check_char("quotechar", *std::get_if<0>(&q), term, !skip);
-        snakehead::shadow::root<11>(snk_roots_, q);
+        snakehead::shadow::root<13>(snk_roots_, q);
         SNK_CHECK(135);
     }
     if (e.index() != 1 && d == *std::get_if<0>(&e)) {
-        snakehead::shadow::root<15>(snk_roots_, e);
+        snakehead::shadow::root<17>(snk_roots_, e);
         // L137: raise ValueError("bad delimiter or escapechar value")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("bad delimiter or escapechar value"))),
                   137);
     } else {
-        snakehead::shadow::root<15>(snk_roots_, e);
+        snakehead::shadow::root<17>(snk_roots_, e);
     }
     if (q.index() != 1 && d == *std::get_if<0>(&q)) {
-        snakehead::shadow::root<11>(snk_roots_, q);
+        snakehead::shadow::root<13>(snk_roots_, q);
         // L139: raise ValueError("bad delimiter or quotechar value")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("bad delimiter or quotechar value"))),
                   139);
     } else {
-        snakehead::shadow::root<11>(snk_roots_, q);
+        snakehead::shadow::root<13>(snk_roots_, q);
     }
     snakehead::shadow::unroot<1>(snk_roots_);
     if (q.index() != 1 && e.index() != 1 && *std::get_if<0>(&e) == *std::get_if<0>(&q)) {
-        snakehead::shadow::root<15>(snk_roots_, e);
-        snakehead::shadow::root<11>(snk_roots_, q);
+        snakehead::shadow::root<17>(snk_roots_, e);
+        snakehead::shadow::root<13>(snk_roots_, q);
         // L141: raise ValueError("bad escapechar or quotechar value")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("bad escapechar or quotechar value"))),
                   141);
     } else {
-        snakehead::shadow::root<15>(snk_roots_, e);
-        snakehead::shadow::root<11>(snk_roots_, q);
+        snakehead::shadow::root<17>(snk_roots_, e);
+        snakehead::shadow::root<13>(snk_roots_, q);
     }
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
@@ -909,11 +910,7 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
             //           if d.quoting == QUOTE_NONE or (nulls[i] and (d.quoting == QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
             //               raise Error("empty field must be quoted if delimiter is a space and skipinitialspace is true")
             //           wrap = True
-            bool and_1 = snakehead::len(field) == 0;
-            if (and_1) {
-                and_1 = delimiter == " ";
-            }
-            if (and_1) {
+            if (snakehead::len(field) == 0 && delimiter == " ") {
                 bool snk_h_attribute_value_16;
                 if (snakehead::field_is_set(d, &Dialect::fields_set_, 4)) {
                     // L204: d.skipinitialspace:
@@ -925,66 +922,66 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                 } else {
                     snk_h_attribute_value_16 = d->snk_h_get0_skipinitialspace();
                 }
-                and_1 = snk_h_attribute_value_16;
-            }
-            if (and_1) {
-                // L205: if d.quoting == QUOTE_NONE or (nulls[i] and (d.quoting == QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
-                //           raise Error("empty field must be quoted if delimiter is a space and skipinitialspace is true")
-                snakehead::Int snk_h_attribute_value_17;
-                snakehead::shadow::root<18>(snk_roots_, snk_h_attribute_value_17);
-                if (snakehead::field_is_set(d, &Dialect::fields_set_, 6)) {
-                    // L205: d.quoting == QUOTE_NONE or (nulls[i] and (d.quoting == QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
-                    SNK_REQUIRE(snakehead::field_set_ok(d, &Dialect::fields_set_, 6, "quoting"),
-                                205);
-                    snakehead::shadow::root<18>(snk_roots_,
-                                                snk_h_attribute_value_17 = snakehead::get_field(d, &Dialect::quoting, &Dialect::fields_set_, 6, "quoting"));
-                } else {
-                    snakehead::shadow::root<18>(snk_roots_,
-                                                snk_h_attribute_value_17 = d->snk_h_get0_quoting());
-                }
-                bool or_1 = snk_h_attribute_value_17 == QUOTE_NONE;
-                if (!or_1) {
-                    bool item_2{};
-                    SNK_REQUIRE(nulls.item(i_big_1, item_2), 205);
-                    bool and_2 = item_2;
-                    if (and_2) {
-                        snakehead::Int snk_h_attribute_value_18;
-                        if (snakehead::field_is_set(d, &Dialect::fields_set_, 6)) {
-                            // L205: d.quoting == QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
-                            SNK_REQUIRE(snakehead::field_set_ok(d, &Dialect::fields_set_, 6, "quoting"),
-                                        205);
-                            snk_h_attribute_value_18 = snakehead::get_field(d, &Dialect::quoting,
-                                                                            &Dialect::fields_set_,
-                                                                            6, "quoting");
-                        } else {
-                            snk_h_attribute_value_18 = d->snk_h_get0_quoting();
-                        }
-                        bool or_2 = snk_h_attribute_value_18 == QUOTE_STRINGS;
-                        if (!or_2) {
-                            snakehead::Int snk_h_attribute_value_19;
+                if (snk_h_attribute_value_16) {
+                    // L205: if d.quoting == QUOTE_NONE or (nulls[i] and (d.quoting == QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
+                    //           raise Error("empty field must be quoted if delimiter is a space and skipinitialspace is true")
+                    snakehead::Int snk_h_attribute_value_17;
+                    snakehead::shadow::root<18>(snk_roots_, snk_h_attribute_value_17);
+                    if (snakehead::field_is_set(d, &Dialect::fields_set_, 6)) {
+                        // L205: d.quoting == QUOTE_NONE or (nulls[i] and (d.quoting == QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
+                        SNK_REQUIRE(snakehead::field_set_ok(d, &Dialect::fields_set_, 6, "quoting"),
+                                    205);
+                        snakehead::shadow::root<18>(snk_roots_,
+                                                    snk_h_attribute_value_17 = snakehead::get_field(d, &Dialect::quoting, &Dialect::fields_set_, 6, "quoting"));
+                    } else {
+                        snakehead::shadow::root<18>(snk_roots_,
+                                                    snk_h_attribute_value_17 = d->snk_h_get0_quoting());
+                    }
+                    bool or_1 = snk_h_attribute_value_17 == QUOTE_NONE;
+                    if (!or_1) {
+                        bool item_2{};
+                        SNK_REQUIRE(nulls.item(i_big_1, item_2), 205);
+                        bool and_1 = item_2;
+                        if (and_1) {
+                            snakehead::Int snk_h_attribute_value_18;
                             if (snakehead::field_is_set(d, &Dialect::fields_set_, 6)) {
-                                // L205: d.quoting == QUOTE_NOTNULL)):
+                                // L205: d.quoting == QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
                                 SNK_REQUIRE(snakehead::field_set_ok(d, &Dialect::fields_set_, 6, "quoting"),
                                             205);
-                                snk_h_attribute_value_19 = snakehead::get_field(d,
+                                snk_h_attribute_value_18 = snakehead::get_field(d,
                                                                                 &Dialect::quoting,
                                                                                 &Dialect::fields_set_,
                                                                                 6, "quoting");
                             } else {
-                                snk_h_attribute_value_19 = d->snk_h_get0_quoting();
+                                snk_h_attribute_value_18 = d->snk_h_get0_quoting();
                             }
-                            or_2 = snk_h_attribute_value_19 == QUOTE_NOTNULL;
+                            bool or_2 = snk_h_attribute_value_18 == QUOTE_STRINGS;
+                            if (!or_2) {
+                                snakehead::Int snk_h_attribute_value_19;
+                                if (snakehead::field_is_set(d, &Dialect::fields_set_, 6)) {
+                                    // L205: d.quoting == QUOTE_NOTNULL)):
+                                    SNK_REQUIRE(snakehead::field_set_ok(d, &Dialect::fields_set_, 6, "quoting"),
+                                                205);
+                                    snk_h_attribute_value_19 = snakehead::get_field(d,
+                                                                                    &Dialect::quoting,
+                                                                                    &Dialect::fields_set_,
+                                                                                    6, "quoting");
+                                } else {
+                                    snk_h_attribute_value_19 = d->snk_h_get0_quoting();
+                                }
+                                or_2 = snk_h_attribute_value_19 == QUOTE_NOTNULL;
+                            }
+                            and_1 = or_2;
                         }
-                        and_2 = or_2;
+                        or_1 = and_1;
                     }
-                    or_1 = and_2;
+                    if (or_1) {
+                        // L206: raise Error("empty field must be quoted if delimiter is a space and skipinitialspace is true")
+                        SNK_RAISE(snakehead::exception_with<Error>(snakehead::box(snakehead::str("empty field must be quoted if delimiter is a space and skipinitialspace is true"))),
+                                  206);
+                    }
+                    wrap = true;
                 }
-                if (or_1) {
-                    // L206: raise Error("empty field must be quoted if delimiter is a space and skipinitialspace is true")
-                    SNK_RAISE(snakehead::exception_with<Error>(snakehead::box(snakehead::str("empty field must be quoted if delimiter is a space and skipinitialspace is true"))),
-                              206);
-                }
-                wrap = true;
             }
             bool special = field.contains(delimiter) || field.contains("\n") ||
                            field.contains("\r") || quote.index() != 1 &&
@@ -1026,12 +1023,12 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                     snakehead::shadow::root<22>(snk_roots_,
                                                 snk_h_attribute_value_22 = d->snk_h_get0_quoting());
                 }
-                bool and_3 = snk_h_attribute_value_22 != QUOTE_NONE;
-                if (and_3) {
-                    and_3 = escape.index() == 1 || !field.contains(*std::get_if<0>(&escape));
+                bool and_2 = snk_h_attribute_value_22 != QUOTE_NONE;
+                if (and_2) {
+                    and_2 = escape.index() == 1 || !field.contains(*std::get_if<0>(&escape));
                     snakehead::shadow::root<10>(snk_roots_, escape);
                 }
-                if (and_3) {
+                if (and_2) {
                     bool or_3 = quote.index() == 1;
                     if (!or_3) {
                         bool snk_h_attribute_value_23;
@@ -1052,9 +1049,9 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                         or_3 = !field.contains(*std::get_if<0>(&quote));
                         snakehead::shadow::root<8>(snk_roots_, quote);
                     }
-                    and_3 = or_3;
+                    and_2 = or_3;
                 }
-                bool simple = and_3;
+                bool simple = and_2;
                 if (simple) {
                     if (quote.index() != 1 && field.contains(*std::get_if<0>(&quote))) {
                         snakehead::shadow::root<8>(snk_roots_, quote);
@@ -1179,11 +1176,7 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
             //           if d.quoting == QUOTE_NONE or (nulls[i] and (d.quoting == QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
             //               raise Error("empty field must be quoted if delimiter is a space and skipinitialspace is true")
             //           wrap = True
-            bool and_4 = snakehead::len(field) == 0;
-            if (and_4) {
-                and_4 = delimiter == " ";
-            }
-            if (and_4) {
+            if (snakehead::len(field) == 0 && delimiter == " ") {
                 bool snk_h_attribute_value_16;
                 if (snakehead::field_is_set(d, &Dialect::fields_set_, 4)) {
                     // L204: d.skipinitialspace:
@@ -1195,66 +1188,66 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                 } else {
                     snk_h_attribute_value_16 = d->snk_h_get0_skipinitialspace();
                 }
-                and_4 = snk_h_attribute_value_16;
-            }
-            if (and_4) {
-                // L205: if d.quoting == QUOTE_NONE or (nulls[i] and (d.quoting == QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
-                //           raise Error("empty field must be quoted if delimiter is a space and skipinitialspace is true")
-                snakehead::Int snk_h_attribute_value_17;
-                snakehead::shadow::root<18>(snk_roots_, snk_h_attribute_value_17);
-                if (snakehead::field_is_set(d, &Dialect::fields_set_, 6)) {
-                    // L205: d.quoting == QUOTE_NONE or (nulls[i] and (d.quoting == QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
-                    SNK_REQUIRE(snakehead::field_set_ok(d, &Dialect::fields_set_, 6, "quoting"),
-                                205);
-                    snakehead::shadow::root<18>(snk_roots_,
-                                                snk_h_attribute_value_17 = snakehead::get_field(d, &Dialect::quoting, &Dialect::fields_set_, 6, "quoting"));
-                } else {
-                    snakehead::shadow::root<18>(snk_roots_,
-                                                snk_h_attribute_value_17 = d->snk_h_get0_quoting());
-                }
-                bool or_4 = snk_h_attribute_value_17 == QUOTE_NONE;
-                if (!or_4) {
-                    bool item_4{};
-                    SNK_REQUIRE(nulls.item(i, item_4), 205);
-                    bool and_5 = item_4;
-                    if (and_5) {
-                        snakehead::Int snk_h_attribute_value_18;
-                        if (snakehead::field_is_set(d, &Dialect::fields_set_, 6)) {
-                            // L205: d.quoting == QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
-                            SNK_REQUIRE(snakehead::field_set_ok(d, &Dialect::fields_set_, 6, "quoting"),
-                                        205);
-                            snk_h_attribute_value_18 = snakehead::get_field(d, &Dialect::quoting,
-                                                                            &Dialect::fields_set_,
-                                                                            6, "quoting");
-                        } else {
-                            snk_h_attribute_value_18 = d->snk_h_get0_quoting();
-                        }
-                        bool or_5 = snk_h_attribute_value_18 == QUOTE_STRINGS;
-                        if (!or_5) {
-                            snakehead::Int snk_h_attribute_value_19;
+                if (snk_h_attribute_value_16) {
+                    // L205: if d.quoting == QUOTE_NONE or (nulls[i] and (d.quoting == QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
+                    //           raise Error("empty field must be quoted if delimiter is a space and skipinitialspace is true")
+                    snakehead::Int snk_h_attribute_value_17;
+                    snakehead::shadow::root<18>(snk_roots_, snk_h_attribute_value_17);
+                    if (snakehead::field_is_set(d, &Dialect::fields_set_, 6)) {
+                        // L205: d.quoting == QUOTE_NONE or (nulls[i] and (d.quoting == QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
+                        SNK_REQUIRE(snakehead::field_set_ok(d, &Dialect::fields_set_, 6, "quoting"),
+                                    205);
+                        snakehead::shadow::root<18>(snk_roots_,
+                                                    snk_h_attribute_value_17 = snakehead::get_field(d, &Dialect::quoting, &Dialect::fields_set_, 6, "quoting"));
+                    } else {
+                        snakehead::shadow::root<18>(snk_roots_,
+                                                    snk_h_attribute_value_17 = d->snk_h_get0_quoting());
+                    }
+                    bool or_4 = snk_h_attribute_value_17 == QUOTE_NONE;
+                    if (!or_4) {
+                        bool item_4{};
+                        SNK_REQUIRE(nulls.item(i, item_4), 205);
+                        bool and_3 = item_4;
+                        if (and_3) {
+                            snakehead::Int snk_h_attribute_value_18;
                             if (snakehead::field_is_set(d, &Dialect::fields_set_, 6)) {
-                                // L205: d.quoting == QUOTE_NOTNULL)):
+                                // L205: d.quoting == QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
                                 SNK_REQUIRE(snakehead::field_set_ok(d, &Dialect::fields_set_, 6, "quoting"),
                                             205);
-                                snk_h_attribute_value_19 = snakehead::get_field(d,
+                                snk_h_attribute_value_18 = snakehead::get_field(d,
                                                                                 &Dialect::quoting,
                                                                                 &Dialect::fields_set_,
                                                                                 6, "quoting");
                             } else {
-                                snk_h_attribute_value_19 = d->snk_h_get0_quoting();
+                                snk_h_attribute_value_18 = d->snk_h_get0_quoting();
                             }
-                            or_5 = snk_h_attribute_value_19 == QUOTE_NOTNULL;
+                            bool or_5 = snk_h_attribute_value_18 == QUOTE_STRINGS;
+                            if (!or_5) {
+                                snakehead::Int snk_h_attribute_value_19;
+                                if (snakehead::field_is_set(d, &Dialect::fields_set_, 6)) {
+                                    // L205: d.quoting == QUOTE_NOTNULL)):
+                                    SNK_REQUIRE(snakehead::field_set_ok(d, &Dialect::fields_set_, 6, "quoting"),
+                                                205);
+                                    snk_h_attribute_value_19 = snakehead::get_field(d,
+                                                                                    &Dialect::quoting,
+                                                                                    &Dialect::fields_set_,
+                                                                                    6, "quoting");
+                                } else {
+                                    snk_h_attribute_value_19 = d->snk_h_get0_quoting();
+                                }
+                                or_5 = snk_h_attribute_value_19 == QUOTE_NOTNULL;
+                            }
+                            and_3 = or_5;
                         }
-                        and_5 = or_5;
+                        or_4 = and_3;
                     }
-                    or_4 = and_5;
+                    if (or_4) {
+                        // L206: raise Error("empty field must be quoted if delimiter is a space and skipinitialspace is true")
+                        SNK_RAISE(snakehead::exception_with<Error>(snakehead::box(snakehead::str("empty field must be quoted if delimiter is a space and skipinitialspace is true"))),
+                                  206);
+                    }
+                    wrap = true;
                 }
-                if (or_4) {
-                    // L206: raise Error("empty field must be quoted if delimiter is a space and skipinitialspace is true")
-                    SNK_RAISE(snakehead::exception_with<Error>(snakehead::box(snakehead::str("empty field must be quoted if delimiter is a space and skipinitialspace is true"))),
-                              206);
-                }
-                wrap = true;
             }
             bool special = field.contains(delimiter) || field.contains("\n") ||
                            field.contains("\r") || quote.index() != 1 &&
@@ -1296,12 +1289,12 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                     snakehead::shadow::root<22>(snk_roots_,
                                                 snk_h_attribute_value_22 = d->snk_h_get0_quoting());
                 }
-                bool and_6 = snk_h_attribute_value_22 != QUOTE_NONE;
-                if (and_6) {
-                    and_6 = escape.index() == 1 || !field.contains(*std::get_if<0>(&escape));
+                bool and_4 = snk_h_attribute_value_22 != QUOTE_NONE;
+                if (and_4) {
+                    and_4 = escape.index() == 1 || !field.contains(*std::get_if<0>(&escape));
                     snakehead::shadow::root<10>(snk_roots_, escape);
                 }
-                if (and_6) {
+                if (and_4) {
                     bool or_6 = quote.index() == 1;
                     if (!or_6) {
                         bool snk_h_attribute_value_23;
@@ -1322,9 +1315,9 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                         or_6 = !field.contains(*std::get_if<0>(&quote));
                         snakehead::shadow::root<8>(snk_roots_, quote);
                     }
-                    and_6 = or_6;
+                    and_4 = or_6;
                 }
-                bool simple = and_6;
+                bool simple = and_4;
                 if (simple) {
                     if (quote.index() != 1 && field.contains(*std::get_if<0>(&quote))) {
                         snakehead::shadow::root<8>(snk_roots_, quote);
@@ -1463,9 +1456,9 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
         if (!or_7) {
             bool item_5{};
             SNK_REQUIRE(nulls.item(snakehead::len(nulls).value() - 1, item_5), 252);
-            bool and_7 =
+            bool and_5 =
                     item_5;
-            if (and_7) {
+            if (and_5) {
                 snakehead::Int snk_h_attribute_value_31;
                 if (snakehead::field_is_set(d, &Dialect::fields_set_, 6)) {
                     // L252: d.quoting == QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
@@ -1492,9 +1485,9 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                     }
                     or_8 = snk_h_attribute_value_32 == QUOTE_NOTNULL;
                 }
-                and_7 = or_8;
+                and_5 = or_8;
             }
-            or_7 = and_7;
+            or_7 = and_5;
         }
         if (or_7) {
             // L253: raise Error("single empty field record must be quoted")
