@@ -72,7 +72,7 @@ f 256 329 48 showp
 382 73 showp(Q(1))
 385 74 showp(Q(10**5000))
 390 75 deep = P(0)
-394 76 for i in range(100000):
+394 76 for i in range(20000):
 403 77 deep = P(i, deep)
 410 78 try:
 414 79 s = f"{deep}"

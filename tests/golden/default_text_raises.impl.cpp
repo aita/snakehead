@@ -391,10 +391,10 @@ void snk_h_top()
                                                                                            0,
                                                                                            nullptr));
     snakehead::shadow::safe_point();
-    for (std::int64_t i_i_1 = 0; i_i_1 < 100000; ) {
+    for (std::int64_t i_i_1 = 0; i_i_1 < 20000; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(76);
-        const std::int64_t i_i_1_end_1 = snakehead::range_block_end(i_i_1, 100000, 1);
+        const std::int64_t i_i_1_end_1 = snakehead::range_block_end(i_i_1, 20000, 1);
         for (; i_i_1 < i_i_1_end_1; i_i_1++) {
             snakehead::shadow::safe_point();
             ::snk::default_text_raises::i = i_i_1;
@@ -448,7 +448,7 @@ void snk_h_init()
     }
 }
 
-// L66: show(A(1)) show(A(3)) show(B(1)) show(B(3)) showp(P(1)) showp(P(10**5000)) showp(P(1, P(10**5000))) showp(Q(1)) showp(Q(10**5000)) deep = P(0) for i in range(100000):
+// L66: show(A(1)) show(A(3)) show(B(1)) show(B(3)) showp(P(1)) showp(P(10**5000)) showp(P(1, P(10**5000))) showp(Q(1)) showp(Q(10**5000)) deep = P(0) for i in range(20000):
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);

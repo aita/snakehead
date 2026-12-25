@@ -1120,7 +1120,7 @@ def main() -> int:
         if args.gc_mini is not None and program in MINI_NOT_RUN:
             rows.append(f"| {program} | | not run with the mini collector: {MINI_NOT_RUN[program]} | | | |")
             continue
-        if uses_threads(py_file) and (args.gc_mini is not None or args.store_entry or toolchains == ["wasm"]):
+        if (uses_threads(py_file) or uses_threads(snakehead_file)) and (args.gc_mini is not None or args.store_entry or toolchains == ["wasm"]):
             rows.append(f"| {program} | | not run: it imports threading (SPEC.md 5.3: no WebAssembly, no mini collector; T7's store entry is always on) | | | |")
             continue
         if program in size_not_run:
