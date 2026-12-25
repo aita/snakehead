@@ -1,0 +1,93 @@
+snakehead-sourcemap 1
+file class_declared_fields.cppm class_declared_fields.py
+0 137 main()
+30 8 class Expr:
+62 15 class Num(Expr):
+93 21 class Add(Expr):
+127 28 class Bare(Expr):
+164 32 class Own(Expr):
+187 37 class Point:
+226 50 class Named(Point):
+258 59 class Box[T]:
+274 63 def __init__(self, item: T) -> None:
+276 64 self.item = item
+296 67 class Counted(Point):
+327 73 class Failure(Exception):
+file class_declared_fields.impl.cpp class_declared_fields.py
+0 137 main()
+g 90
+g 96
+116 33 def __init__(self, loc: int) -> None:
+118 34 self.loc = loc
+136 42 def __init__(self, x: int, y: int) -> None:
+138 43 self.x = x
+140 44 self.y = y
+145 46 def total(self) -> int:
+147 47 return self.x + self.y
+166 54 def __init__(self) -> None:
+173 55 super().__init__(1, 2)
+175 56 self.extra = ["a"]
+f 167 177 54 __init__
+210 76 def __init__(self, code: int) -> None:
+219 77 super().__init__(f"code {code}")
+228 78 self.code = code
+f 211 229 76 __init__
+248 81 def where(e: Expr) -> int:
+253 82 return e.loc
+f 249 255 81 where
+258 85 def try_where(e: Expr) -> str:
+267 86 try:
+271 87 return str(where(e))
+l 268 278
+282 89 return str(x)
+l 279 287
+288 86 try:
+f 259 290 85 try_where
+293 92 def listed(p: Point) -> str:
+299 93 out = ""
+306 94 for k, v in vars(p).items():
+319 95 out += k.upper() if isinstance(v, str) else k
+324 96 return out
+f 294 325 92 listed
+328 99 def main() -> None:
+348 100 a = Add(Num(1, 10), Num(2, 20), 30)
+354 101 print(where(a), where(a.left))
+361 102 for e in [Bare("b"), Own(5), Expr(), a]:
+372 103 print(try_where(e))
+378 104 b = Bare("c")
+381 105 d = Bare("d")
+384 106 b.loc = 7
+386 107 print(b, where(b), hasattr(d, "loc"), hasattr(b, "loc"))
+396 108 p = Point(3, 4)
+398 109 print(p.total())
+401 110 try:
+405 111 print(p.name)
+l 402 409
+413 113 print(x)
+l 410 422
+423 110 try:
+425 114 print(listed(p))
+430 115 p.name = "p"
+433 116 print(p.name, listed(p))
+444 117 b2 = Box("s")
+447 118 print(b2.item, hasattr(b2, "size"))
+450 119 b2.size = len(b2.item)
+454 120 print(b2.size)
+460 121 c = Counted(5, 6)
+463 122 try:
+467 123 c.count += 1
+l 464 469
+473 125 print(x)
+l 470 482
+483 122 try:
+484 126 c.count = c.total()
+487 127 print(c.count)
+492 128 n = Named()
+496 129 print(n.total(), n.extra)
+500 130 try:
+504 131 raise Failure(4)
+l 501 509
+513 133 print(f, f.code)
+l 510 525
+526 130 try:
+f 329 527 99 main

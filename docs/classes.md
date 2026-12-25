@@ -372,6 +372,11 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   `def __format__(self, spec: str) -> str`), in frozen value dataclasses too: `print`, `str()`
   and `%s` call `__str__`, f-string `{x}` and `format(x)` call `__format__` (with the spec,
   `""` for none), `repr()`, `!r` and containers `__repr__`.
+- **A field declared in the class body**, `x: T` with no value (`tests/cases/class_declared_fields.py`), in an ordinary
+  or an exception class: the field's type, whichever code gives it its value. `__init__` may then assign it without an
+  annotation. A field that `__init__` does not assign, or of a class that has none (a base that only says what its
+  subclasses have, dataclasses too), may be read before it is set: such a read is CPython's `AttributeError`
+  (`Unset.late_fields`). A subclass that declares it again, in the same type, has the one field; in another type, an error.
 - **Constants of a class** (`tests/cases/class_constants.py`, `class_constants_values.py`, `tests/modules/classconsts`): a
   name bound in the class body (`NAMES = ["a", "b"]`, `sides = 3`, `limit: int | None = None`),
   a class-level `Final` and a `ClassVar` of any type, in ordinary classes, exception classes, generic

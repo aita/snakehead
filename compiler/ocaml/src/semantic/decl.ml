@@ -1447,6 +1447,16 @@ let dc_field menv ~const ~kw_default ?(tags = []) (f : string) (loc : A.loc) ty 
     fopts = { finit = !init; frepr = !repr; fcompare = !compare; fhash = !hash; fkw_only = !kw; ffactory = !factory;
               ffactory_x = None; finitvar = initvar; ftags_src = tags; ftags = []; fmeta_src = !meta; fmeta = [] } }
 
+(* Whether a class above [cls] has [f] as a field already, which it declares (`f: T` in its body): the one
+   member serves both *)
+let declared_above (cls : cls) (f : field) =
+  match Option.bind cls.base (fun b -> find_field b f.fname) with
+  | None -> false
+  | Some g ->
+    if not (equal_ty f.fty g.fty) then
+      error f.floc "field %s redefines a base class's field of type %s with type %s: not supported" f.fname (ty_name g.fty) (ty_name f.fty);
+    true
+
 (* A dataclass's fields as CPython collects them ([own]: those its body declares): the nearest
    dataclass above it first (a field redefined keeps its place), then the new ones; its C++
    members are only the new ones (a redefined field stays the base's member). *)
@@ -1484,7 +1494,7 @@ let dc_fields_of (cls : cls) (own : field list) =
         | None -> g) inherited
     @ List.filter (fun f -> not (redefined f)) own in
   cls.dfields <- dfields;
-  cls.fields <- List.filter (fun (f : field) -> not f.fopts.finitvar && not (redefined f)) own;
+  cls.fields <- List.filter (fun (f : field) -> not f.fopts.finitvar && not (redefined f) && not (declared_above cls f)) own;
   List.iter (fun (k : const) ->
       if List.exists (fun (f : field) -> f.fname = k.kname) dfields then error k.kvalue.loc "%s is both a ClassVar and a field" k.kname) cls.classvars;
   List.iter (fun (f : field) ->
@@ -1647,7 +1657,18 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
         kw_marker := true;
         []
       | A.AnnAssign ({ desc = A.Name f; loc }, ann, d, _) ->
-        if not cls.dataclass then error s.sloc "class-level fields are supported only in dataclasses yet";
+        if not cls.dataclass then begin
+          (* `x: T` alone: a field that __init__, a subclass or some other code gives its value; until
+             then a read of it is CPython's AttributeError (Unset.late_fields) *)
+          if d <> None || cls.ckind <> CKPlain then error s.sloc "a class-level field with a value is not supported here";
+          let fld = { fname = f; fty = ann_ty menv ann; fdefault = None; floc = loc; fopts = plain_fopts () } in
+          if List.exists (fun (g : field) -> g.fname = f) cls.fields then error loc "field %s is defined twice" f;
+          if not (declared_above cls fld) then begin
+            note_field cls.cmod fld;
+            cls.fields <- cls.fields @ [ fld ]
+          end;
+          []
+        end else
         let initvar, ann = match wrapped_ann menv "InitVar" ann with Some t -> (true, t) | None -> (false, ann) in
         (* Annotated[T, extras...]: the field is a T; its extras are its tags (R1, N5) *)
         let tags = match annotated_parts menv ann with Some (_, xs) -> xs | None -> [] in
