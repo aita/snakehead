@@ -193,14 +193,18 @@ let shvm_with_host ?runtime ?entry ?(loading = false) ~libs ~(project : Semantic
 let report_unsupported file (l : Syntax.Ast.loc) msg =
   prerr_endline (Syntax.Diag.format ~file l ("not supported by the VM yet: " ^ msg))
 
+(* The path of a module's file as the loader makes it (Front.find_in), with "/" on Windows too: what is compiled
+   alone is known by it (Front.loaded, Dynamic.forced). *)
+let within dir f = dir ^ "/" ^ f
+
 (* The files of the package in the directory [dir], each with its module's name, a package's __init__.py first *)
 let rec package_files name dir =
   let entries = List.sort compare (Array.to_list (Sys.readdir dir)) in
   let python f = Filename.check_suffix f ".py" && f <> "__init__.py" && f <> "__main__.py" in
-  (name, Filename.concat dir "__init__.py")
-  :: List.filter_map (fun f -> if python f then Some (name ^ "." ^ Filename.chop_suffix f ".py", Filename.concat dir f) else None) entries
+  (name, within dir "__init__.py")
+  :: List.filter_map (fun f -> if python f then Some (name ^ "." ^ Filename.chop_suffix f ".py", within dir f) else None) entries
   @ List.concat_map (fun f ->
-      let d = Filename.concat dir f in
+      let d = within dir f in
       if Sys.is_directory d && Sys.file_exists (Filename.concat d "__init__.py") then package_files (name ^ "." ^ f) d else []) entries
 
 (* `snakehead vm --module FILE`: the image of a module, or of the package in a directory, alone, which a program
@@ -215,7 +219,7 @@ let vm_module ~(project : Semantic.Project.t) ~out file =
   let ident = name <> "" && not (name.[0] >= '0' && name.[0] <= '9') && String.for_all (fun c -> c = '_' || (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || Char.code c >= 128) name in
   if not ident then failwith (Printf.sprintf "%s: %S is not a module's name" file name);
   let dir = Filename.dirname file in
-  let file = Filename.concat dir (Filename.basename file) in   (* (as the loader names what it finds beside the program) *)
+  let file = within dir (Filename.basename file) in
   let files = if package then package_files name file else [ (name, file) ] in
   let root = Filename.concat dir "<load>.py" in
   let text = String.concat "" (List.map (fun (m, _) -> "import " ^ m ^ "\n") files) in
