@@ -916,7 +916,6 @@ class Pieces:
         "TestNormalDist.test_slots": "vars() of an object",
         "TestNormalDist.test_alternative_constructor": "a class made in a method",
         "TestNormalDist.test_sample_generation": "a str as a seed",
-        "TestNormalDist.test_translation_and_scaling": "an int right of a NormalDist in dynamic code",
         "TestNormalDist.test_equality": "NormalDist's __eq__ is given no other class that answers it",
         "TestNormalDist.test_copy": "copy of a typed object",
         "TestNormalDist.test_pickle": "no pickle"}),
@@ -1531,7 +1530,7 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
             "walk_follow_symlinks"
         ).split()},
         **{f"CompatiblePathTest.test_{t}": "a statement in a class's body" for t in (
-            "truediv rtruediv"
+            "truediv"
         ).split()},
     },
     "pathlib.windows": {
@@ -1572,7 +1571,7 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
             "walk_follow_symlinks"
         ).split()},
         **{f"CompatiblePathTest.test_{t}": "a statement in a class's body" for t in (
-            "truediv rtruediv"
+            "truediv"
         ).split()},
     },
     "pathlib": {
@@ -1655,7 +1654,7 @@ FILES_NOT_RUN: dict[str, dict[str, str]] = {
             "with_name_empty with_stem_empty"
         ).split()},
         **{f"CompatiblePathTest.test_{t}": "a statement in a class's body" for t in (
-            "truediv rtruediv"
+            "truediv"
         ).split()},
     },
     "shutil": {

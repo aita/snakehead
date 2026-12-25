@@ -131,6 +131,8 @@ dict.prev_pos
 dict.setdefault
 dict.update
 divmod_f
+dyn.hand = snakehead::dyn::hand
+dyn.handed = snakehead::dyn::handed_over
 encode_ascii = snakehead::encode_ascii
 encode_latin1 = snakehead::encode_latin1
 encode_named = snakehead::encode_named
@@ -214,6 +216,7 @@ list.erase_slice
 list.extend
 list.insert
 list.irepeat
+list.own = snakehead::dyn::own_list
 list.pop
 list.repeat
 list.reverse

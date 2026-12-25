@@ -289,6 +289,10 @@ void srt_closure_1::operator()(snakehead::list<snakehead::Int> l)
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(l));
     snakehead::shadow::root<0>(snk_roots_, l);
+    snakehead::dyn::own_list(l);
+    snakehead::shadow::root<0>(snk_roots_, l);
+    SNK_CHECK(71);
+    snakehead::shadow::safe_point();
     l.sort(false);
     snakehead::shadow::safe_point();
     l.sort_by(lambda_closure_0{}, false);
@@ -305,13 +309,22 @@ snakehead::Int walk_closure_2::operator()(snakehead::list<snakehead::Int> l)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::Int n = 0;
+    SNK_ROOTS(depth_.context(), decltype(l), snakehead::Int, snakehead::shadow::ErasedWide,
+              snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, l);
+    snakehead::shadow::root<1>(snk_roots_, n);
     {
-        auto snk_held_1 = l;
+        auto&& snk_held_1 = l;
+        snakehead::shadow::root<2>(snk_roots_, snk_held_1);
         for (snakehead::Int v : snk_held_1) {
-            snakehead::shadow::safe_point_with(l, n, snk_held_1, v);
+            snakehead::shadow::root<3>(snk_roots_, v);
+            snakehead::shadow::safe_point();
             SNK_SAFEPOINT(79);
-            n = snakehead::own::add<1>(n, v);
+            snakehead::shadow::root<1>(snk_roots_, n = snakehead::own::add<1>(n, v));
             if (snakehead::len(l) < 9) {
+                snakehead::dyn::own_list(l);
+                snakehead::shadow::root<0>(snk_roots_, l);
+                SNK_CHECK(82);
                 l.append(1);
             }
         }
@@ -457,6 +470,10 @@ void clear_closure_4::operator()(snakehead::list<snakehead::Int> l)
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(l));
     snakehead::shadow::root<0>(snk_roots_, l);
+    snakehead::dyn::own_list(l);
+    snakehead::shadow::root<0>(snk_roots_, l);
+    SNK_CHECK(104);
+    snakehead::shadow::safe_point();
     l.clear();
     snakehead::shadow::safe_point();
     snakehead::shadow::root<0>(snk_roots_, l *= 2);

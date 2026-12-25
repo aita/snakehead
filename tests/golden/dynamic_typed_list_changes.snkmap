@@ -67,22 +67,22 @@ f 267 525 25 change
 535 62 l[::2] = [1]
 f 529 540 61 steps
 543 65 def ends(l):
-551 66 print(l.pop(), l)
-560 67 del l[0]
-563 68 print(l)
-566 69 l.clear()
-568 70 print(l)
-f 544 572 65 ends
-575 73 t = T()
-588 74 xs = t.xs
-590 75 change(t.xs, 7)
-599 76 change(t.fs, 2.5)
-607 77 print(t.xs is xs)
-610 78 t.xs.extend([1, 2, 3, 4])
-613 79 tries(steps, t.xs)
-g 615
-616 79 tries(steps, t.xs)
-631 80 ends(t.ps)
-633 81 print(t.ps, t.xs)
-f 576 636 1 <module>
-639 73 t = T()
+549 66 print(l.pop(), l)
+568 67 del l[0]
+575 68 print(l)
+578 69 l.clear()
+580 70 print(l)
+f 544 584 65 ends
+587 73 t = T()
+600 74 xs = t.xs
+602 75 change(t.xs, 7)
+611 76 change(t.fs, 2.5)
+619 77 print(t.xs is xs)
+622 78 t.xs.extend([1, 2, 3, 4])
+625 79 tries(steps, t.xs)
+g 627
+628 79 tries(steps, t.xs)
+643 80 ends(t.ps)
+645 81 print(t.ps, t.xs)
+f 588 648 1 <module>
+651 73 t = T()

@@ -666,8 +666,47 @@ void lend(const Any& a, const Object* typed, Given how, const char* type, bool s
 void lend_list(Object* list, const Object* typed, Given how, const char* type, bool same);
 bool take_back(Object* list, const Object* typed, const GcType* plain, bool* changed);
 bool is_lent(const Object* list);
+// A typed list that was made of one of dynamic code (lend, Keep) has a header type of its own, by which dynamic code
+// knows it: a change of it would not reach the other. Typed code's own operations do not look.
+struct CopyType : GcType {
+    std::string text;
+    const GcType* plain;   // the type it would have
+};
+inline bool is_copy(const Object* list) { return list->type->id == snakehead::detail::copy_type; }
+[[noreturn]] SNAKEHEAD_COLD void refuse_copy(const Object* list);
+// `is` between a list of dynamic code and a typed one that may be the copy of it: CPython has one list there
+void check_same_list(const Object* list, const Object* typed);
+inline void changing_typed(const Object* list)
+{
+    if (is_copy(list)) [[unlikely]]
+        refuse_copy(list);
+}
+// (compiled dynamic code, before it changes a typed list that it did not make itself)
+template <class T>
+SNAKEHEAD_INLINE void own_list(const list<T>& xs)
+{
+    if (const Object* const o = xs.object(); o != nullptr && o->type != &ListObject<T>::gc_type) [[unlikely]]
+        changing_typed(o);
+}
 // The end of the call that `typed` (a list by reference) was made for of the list a: as `lend` said
 void give_back(const Any& a, const Any& typed);
+// A list that dynamic code writes in an operation (h.xs = [1], rows.append([2]), f([3]) of a value f) is nobody else's:
+// where a typed list is made of it, there is no second list, and no mark. Compiled code says so (Opt.Lend, handing):
+// hand(x, levels) as the operation's argument, handed_over(r) after it. It holds for the conversions at the level of calls
+// the operation is at, not for those of the code it calls, which may hold the list. levels: 1, the list alone; 2, the
+// lists in it too, and so on; -1, each list that the operation converts (rows += [[1], [2]]), -2, and those in it.
+Any hand(Any x, Int levels);
+Any handed_over(Any r);
+// (of both engines, whose levels of calls are numbers of their own)
+void hand_list(const Object* list, int levels, std::int64_t at);
+int is_handed(const Object* list, std::int64_t at);   // 0: it is not
+int is_handed(const Any& a);
+// while the items of a list are converted that was handed with so many levels
+struct HandedItems {
+    int before;
+    explicit HandedItems(int levels);
+    ~HandedItems();
+};
 template <class T>
 struct Lending {
     static void of(const Any&, const T&, Given) {}
@@ -690,8 +729,14 @@ template <class T>
 struct Lending<list<T>> {
     static void of(const Any& a, const list<T>& typed, Given how)
     {
-        if (typed.object() == nullptr || !any_is_list(a) || typed_list<T>(a) == typed.object())   // (None; the list itself)
+        if (typed.object() == nullptr || !any_is_list(a))   // (None)
             return;
+        if (typed_list<T>(a) == typed.object()) {   // the list itself
+            if (how == Given::Back || how == Given::Refuse)
+                changing_typed(typed.object());
+            return;
+        }
+        const int hand = how == Given::Keep && snakehead::handed_now != 0 ? is_handed(a) : 0;
         static const std::string text = HeldText<list<T>>::of();
         const list<Any> items = items_given(a);
         const std::int64_t n = std::min(items.size().value(), typed.size().value());
@@ -699,7 +744,9 @@ struct Lending<list<T>> {
         if (how == Given::Back)
             for (std::int64_t i = 0; i < n; i++)
                 same = same && same_item(items[Int(i)], typed[Int(i)]);
-        lend(a, typed.object(), how, text.c_str(), same);
+        if (hand == 0)
+            lend(a, typed.object(), how, text.c_str(), same);
+        const HandedItems inside{hand - 1};
         for (std::int64_t i = 0; i < n; i++)
             lend_all(items[Int(i)], T(typed[Int(i)]), how);
     }
@@ -941,7 +988,7 @@ template <class T>
 Object* field_list(Object* self, snakehead::list<T>& f, Object* set, bool fill)
 {
     if (set != nullptr) {
-        if (set->type != &ListObject<T>::gc_type)
+        if (set->type != &ListObject<T>::gc_type && !dyn::is_copy(set))
             return nullptr;
         const auto l = snakehead::list<T>::of_object(static_cast<ListObject<T>*>(set));
         if (fill)
