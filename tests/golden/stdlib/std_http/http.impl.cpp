@@ -8,8 +8,8 @@
 //
 // CPython 3.14's HTTPStatus and HTTPMethod, with their phrases and descriptions. Snakehead: the two
 // enums only (no http.client, http.server or http.cookies: a program has no network), and an enum
-// class is not a value (no list(HTTPStatus), no `in`); `for s in HTTPStatus` does not build in C++
-// yet, the VM runs it.
+// class is not a value (no `in`), but the iterable of a loop or a built-in (`for s in HTTPStatus`,
+// `list(HTTPStatus)`).
 //
 // The members, their texts and the properties are CPython 3.14's Lib/http/__init__.py.
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
