@@ -133,7 +133,7 @@ every heap class
 - Pages of one cell size, aligned to their size, start with bitmaps: allocated cells, cells the
   mark reached, and cells whose object keeps its `Object` part after a vtable pointer
   (`make<T>` notes it). The sweep frees unreached cells into their class's free list, which
-  the inline allocation takes first. Large objects (over 256 bytes) come from pages of a
+  the inline allocation takes first. Large objects (over 1024 bytes) come from pages of a
   medium size class, or from runs of pages of their own.
 - An object has its type before its constructor runs (SPEC.md 5.2 A1): cells come zeroed,
   `make<T>` writes the type (`&T::gc_type`) into the cell and records the

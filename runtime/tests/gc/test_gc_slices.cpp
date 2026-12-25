@@ -73,7 +73,7 @@ constexpr std::uint64_t MAGIC = 0x5eed5eed5eed5eedULL;
 struct Blob : Object {
     static const Type info;
     std::uint64_t magic = MAGIC;
-    unsigned char pad[496];
+    unsigned char pad[1024];
 };
 
 const Type Blob::info{sizeof(Blob), nullptr, nullptr, false, 3};
