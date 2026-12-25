@@ -92,8 +92,8 @@ those above the entry's are marked finished (`finish_running` in `errors.cpp`).
 - **A generator nested in a function** (or an async def) becomes a module generator,
   `each_gen`, taking what it captures as its first parameters, and the nested name a closure
   whose call makes it: what it captures is read when it is made, as a closure reads it (a
-  variable assigned again, or nonlocal in it, is rejected). Not in a method or a generic
-  function yet.
+  variable assigned again, or nonlocal in it, is rejected). In a method it captures `self` too. Not in a
+  generic function yet, and only with plain parameters (no defaults, `/`, `*`).
 - **A closure sharing a generator's variable** (assigning it with nonlocal, or reading it
   after the generator changes it): the variable is a field holding its cell, made when the
   generator starts.
