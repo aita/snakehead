@@ -83,6 +83,14 @@ constants, Enums, exceptions, generators and generic functions, as in one module
   so a `typing.py` beside the program does not break `string`'s `from typing import Final`.
   `snakehead` stays the runtime's: it is the support package a program takes its decorators and
   types from.
+- **`hasattr(m, "name")`** of a module `m` with a constant name is a bool constant. Of a standard module it says
+  what CPython 3.14's has (`semantic/module_names.ml`, written by `tools/module_names.py`), also where Snakehead does not
+  have the name yet. Of the program's own it is True where the module's top always binds the name. A test made of these
+  (with `not`, `and`, `or`) leaves out the branch that never runs, so that one may use names that are not there:
+  `if hasattr(time, "ticks_ms"): t = time.ticks_ms()`. It is a compile error where the answer is not known when
+  compiling: a name bound in only some branch or deleted, a module of an import cycle still being imported, a name of
+  Windows alone (`os.startfile`), and, compiling on another system than Linux, the names of `os`, `sys`, `errno`, `mmap`,
+  `subprocess`, `time` and `stat`.
 - **`__name__`** is a str constant of each module: `"__main__"` in the first module (a
   package's `__main__.py` too, as `python -m package` runs it), the dotted name in the others
   (`"geometry.vec"`). `m.__name__` of an imported module (`import pkg.m as m`, `from . import

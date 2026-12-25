@@ -1133,15 +1133,15 @@ and load_unit ?(again = false) st (u : unit_) =
      two scopes (W.def_time); the main guard, `if __name__ == "__main__": main()`, stays as
      written (its __name__ too); a guard with any other body keeps its test as written, for
      W.main_block, and has its body rewritten *)
-  u.ast <- { body = List.map (fun (s : A.stmt) ->
-      if W.is_main_guard s <> None then s
+  u.ast <- { body = List.concat_map (fun (s : A.stmt) ->
+      if W.is_main_guard s <> None then [ s ]
       else if W.main_block s <> None then
         match s.s, (in_scope s.sloc (fun () -> rewrite_stmt st u env ~fn_env:env s)).s with
-        | A.If (test, _, _), A.If (_, body, orelse) -> { s with s = A.If (test, body, orelse) }
-        | _, r -> { s with s = r }
+        | A.If (test, _, _), A.If (_, body, orelse) -> [ { s with s = A.If (test, body, orelse) } ]
+        | _, r -> [ { s with s = r } ]
       else
         let scope = match s.s with A.FunctionDef _ -> W.def_time s.sloc | _ -> s.sloc in
-        in_scope scope (fun () -> rewrite_stmt st u env ~fn_env:env s)) u.ast.body };
+        in_scope scope (fun () -> rewrite_stmts st u env ~fn_env:env s)) u.ast.body };
   u.ast <- { body = imported_aliases st u u.ast.body };
   (* the definitions as rewritten: what the program reaches is found from them *)
   List.iter (fun (s : A.stmt) -> match W.def_name s with
@@ -1459,9 +1459,78 @@ and receivers_class st (u : unit_) (env : env) (parts : string list) loc =
         (inner_key u k loc, rest)) (inner_of st (u, x) b)
   | _ -> None
 
+(* hasattr(m, "name") of a module: of a standard one what CPython's says, whether or not the name is supported here; of
+   the program's own whether it defines the name, always and before anything can ask. *)
+and module_has st (u : unit_) (env : env) m x loc =
+  let unsure why = error loc "hasattr() of module %s: %s" m why in
+  match find_file st m with
+  | _ when module_of env (m ^ "." ^ x) <> None -> true   (* (a submodule that is imported) *)
+  | Some (path, _) when not (Stdmods.in_dir path) ->
+    if still_loading st u m then unsure "it is being imported (an import cycle), and what it defines by then is not known when compiling";
+    let v = require st u m loc in
+    let rec binds (s : A.stmt) = W.def_name s = Some x || (match s.s with
+        | A.Assign (ts, _) -> List.exists (fun (t : A.expr) -> List.mem x (W.target_names t)) ts
+        | A.AnnAssign ({ desc = A.Name n; _ }, _, value, _) -> n = x && value <> None
+        | _ -> false) in
+    let dropped (s : A.stmt) = match s.s with A.Delete ts -> List.exists (fun (t : A.expr) -> t.desc = A.Name x) ts | _ -> false in
+    if List.exists dropped v.ast.body then unsure (Printf.sprintf "whether %s is there still is known only when the program runs" x);
+    if List.exists binds v.ast.body || Hashtbl.mem v.names x || Hashtbl.mem v.aliases x then true
+    else if List.mem x [ "__name__"; "__file__"; "__doc__"; "__dict__"; "__spec__"; "__loader__"; "__package__"; "__builtins__" ] then true
+    else if Hashtbl.mem v.defs x then unsure (Printf.sprintf "whether %s is assigned is known only when the program runs" x)
+    else false
+  | _ -> (match Stdmods.defines m x with Ok b -> b | Error why -> unsure why)
+
+(* The answer of hasattr(m, "name") for a module m, where [e] is one; of a test made of them (not, and,
+   or), its answer where they decide it: what it leaves out is not compiled, so that it may use the names
+   that are not there, as CPython never runs it. *)
+and module_test st (u : unit_) (env : env) (e : A.expr) : bool option =
+  match e.desc with
+  | A.Call ({ desc = A.Name "hasattr"; _ }, [ m; { desc = A.Constant (A.Str x); _ } ], [])
+    when lookup env "hasattr" = None && not (Hashtbl.mem u.defs "hasattr" || Hashtbl.mem u.names "hasattr") -> (
+    match W.dotted_parts m with
+    | None -> None
+    | Some parts -> (
+      match module_path st u env parts e.loc with
+      | Some path ->
+        top_use u (List.hd parts);
+        Some (module_has st u env path x e.loc)
+      | None -> (
+        (* sys and array are no files: an import at the module's top binds them *)
+        let bound (s : A.stmt) = match s.s with
+          | A.Import aliases ->
+            List.find_map (fun (a : A.alias) ->
+                if List.mem a.aname [ "sys"; "array" ] && [ Option.value a.asname ~default:a.aname ] = parts then Some a.aname else None) aliases
+          | _ -> None in
+        match parts, List.find_map bound u.ast.body with
+        | [ n ], Some path when (match lookup env n with Some { top; _ } -> top | None -> true) -> Some (module_has st u env path x e.loc)
+        | _ -> None)))
+  | A.UnaryOp (A.Not, a) -> Option.map not (module_test st u env a)
+  | A.BoolOp (o, xs) ->
+    let stop = o = A.Or in
+    let rec go = function
+      | [] -> Some (not stop)
+      | x :: rest -> (match module_test st u env x with
+          | Some v when v = stop -> Some v
+          | Some _ -> go rest
+          | None -> None) in
+    go xs
+  | _ -> None
+
+(* The operands of an `and` or an `or` that can run: none after one whose answer ends it, and of those that
+   cannot end it only the last. *)
+and live_operands st u env o (xs : A.expr list) =
+  match xs with
+  | [] | [ _ ] -> xs
+  | x :: rest -> (match module_test st u env x with
+      | Some v when v = (o = A.Or) -> [ x ]
+      | Some _ -> live_operands st u env o rest
+      | None -> x :: live_operands st u env o rest)
+
 and rewrite_expr st u (env : env) (e : A.expr) : A.expr =
   let r = rewrite_expr st u env in
   match e.desc with
+  | A.Call ({ desc = A.Name "hasattr"; _ }, _, _) when module_test st u env e <> None ->
+    { e with desc = A.Constant (A.Bool (Option.get (module_test st u env e))) }
   | A.Attribute (b, "__name__") when (match W.dotted_parts b with Some parts -> module_path st u env parts e.loc <> None | None -> false) ->
     let m = Option.get (module_path st u env (Option.get (W.dotted_parts b)) e.loc) in
     { e with desc = A.Constant (A.Str (dunder_name st m)) }
@@ -1509,7 +1578,10 @@ and rewrite_expr st u (env : env) (e : A.expr) : A.expr =
        scan x
      with Syntax.Diag.Error _ -> ());
     e
-  | A.BoolOp (o, xs) -> { e with desc = A.BoolOp (o, List.map r xs) }
+  | A.BoolOp (o, xs) -> (
+    match live_operands st u env o xs with
+    | [ x ] -> r x
+    | xs -> { e with desc = A.BoolOp (o, List.map r xs) })
   | A.NamedExpr (a, b) -> { e with desc = A.NamedExpr (r a, r b) }
   | A.BinOp (a, o, b) -> { e with desc = A.BinOp (r a, o, r b) }
   | A.UnaryOp (o, a) -> { e with desc = A.UnaryOp (o, r a) }
@@ -1518,7 +1590,10 @@ and rewrite_expr st u (env : env) (e : A.expr) : A.expr =
     let args = rewrite_args st u env args in
     let kept = match !receiver with Some (n, _) when List.mem n (arg_names args) -> None | r -> r in
     { e with desc = A.Lambda (args, with_receiver kept (fun () -> in_scope e.loc (fun () -> rewrite_expr st u inner b))) }
-  | A.IfExp (a, b, c) -> { e with desc = A.IfExp (r a, r b, r c) }
+  | A.IfExp (a, b, c) -> (
+    match module_test st u env a with
+    | Some v -> r (if v then b else c)
+    | None -> { e with desc = A.IfExp (r a, r b, r c) })
   | A.Dict (ks, vs) -> { e with desc = A.Dict (List.map (Option.map r) ks, List.map r vs) }
   | A.Set xs -> { e with desc = A.Set (List.map r xs) }
   | A.ListComp (x, cs) -> let cs, inner = rewrite_comps st u env cs in { e with desc = A.ListComp (rewrite_expr st u inner x, cs) }
@@ -1591,8 +1666,28 @@ and no_module_store st u (env : env) ?(form = fun n -> n ^ " = ...") (t : A.expr
     | _ -> ())
   | _ -> ()
 
+(* [s] rewritten; of an `if` that a module's hasattr() decides (module_test), the statements that run. The
+   other branch stays, and is compiled, where it decides what the rest means: a name of the module's that it
+   makes the function's, a global, a yield. *)
+and rewrite_stmts st u (env : env) ~(fn_env : env) (s : A.stmt) : A.stmt list =
+  let ordinary () = [ rewrite_stmt st u env ~fn_env s ] in
+  match s.s with
+  | A.If (t, x, y) when W.main_block s = None -> (
+    match module_test st u env t with
+    | None -> ordinary ()
+    | Some v ->
+      let live, dead = if v then (x, y) else (y, x) in
+      let assigned, globals = scope_names dead in
+      let hides n = (Hashtbl.mem u.defs n || Hashtbl.mem u.aliases n || Hashtbl.mem u.names n)
+                    && (match lookup env n with Some { top; _ } -> not top | None -> false) in
+      if globals <> [] || List.exists hides assigned || W.contains_yield dead then ordinary ()
+      else match List.concat_map (rewrite_stmts st u env ~fn_env) live with
+        | [] -> [ { s with s = A.Pass } ]
+        | live -> live)
+  | _ -> ordinary ()
+
 and rewrite_stmt st u (env : env) ~(fn_env : env) (s : A.stmt) : A.stmt =
-  let r = rewrite_expr st u env and b = List.map (rewrite_stmt st u env ~fn_env) in
+  let r = rewrite_expr st u env and b = List.concat_map (rewrite_stmts st u env ~fn_env) in
   (match s.s with
    | A.Assign (ts, _) -> List.iter (no_module_store st u env) ts
    | A.AnnAssign (t, _, _, _) -> no_module_store st u env t
@@ -1625,7 +1720,7 @@ and rewrite_stmt st u (env : env) ~(fn_env : env) (s : A.stmt) : A.stmt =
                     (fun modname level -> from_module u st' modname level) with
             | [] when copies = [] -> [ { st' with s = A.Pass } ]
             | ms -> ms @ copies)
-          | _ -> [ rewrite_stmt st u inner ~fn_env:inner st' ]) f.body)) in
+          | _ -> rewrite_stmts st u inner ~fn_env:inner st') f.body)) in
       A.FunctionDef { f with fargs = rewrite_args st u env f.fargs; body; decorators = List.map r f.decorators;
                              returns = Option.map (fun a -> in_annotation (fun () -> r a)) f.returns }
     | A.ClassDef c ->
