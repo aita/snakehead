@@ -2102,3 +2102,42 @@ class C(A):
 
 C.B().v, C.B
 isinstance(b, k.B), isinstance(b, A.B)
+=== methods that give None alone, overridden by a later class
+class P:
+    @property
+    def size(self):
+        pass
+    @staticmethod
+    def kind():
+        pass
+    @classmethod
+    def new(cls):
+        pass
+    def make(self):
+        pass
+    def __enter__(self):
+        pass
+    def __exit__(self, *a):
+        pass
+    def show(self):
+        print(self.size, self.kind(), self.new(), self.make())
+        with self as s:
+            print(s)
+
+P().show()
+class Q(P):
+    @property
+    def size(self):
+        return 4
+    @staticmethod
+    def kind():
+        return "q"
+    @classmethod
+    def new(cls):
+        return 3
+    def make(self):
+        return 5
+    def __enter__(self):
+        return 6
+
+Q().show()

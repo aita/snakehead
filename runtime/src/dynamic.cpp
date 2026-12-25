@@ -1245,7 +1245,7 @@ void attribute_error(const Any& a, std::string_view name)
 void no_setter(const Any& a, std::string_view name)
 {
     for (const Descriptor* d = a.type(); d != nullptr; d = d->base)   // (an Enum's member: stdlib/_enum.py)
-        if (d->module != nullptr && std::strcmp(d->module, "_enum") == 0)
+        if (d->module != nullptr && d->module[0] == '_' && std::strcmp(d->module, "_enum") == 0)
             return raise_built(FaultKind::AttributeError, [&] { return "<enum 'Enum'> cannot set attribute '" + std::string(name) + "'"; });
     return raise_built(FaultKind::AttributeError, [&] {
         return "property '" + std::string(name) + "' of " + quoted(a) + " object has no setter";
@@ -1360,6 +1360,13 @@ struct SeqIter final : DynIterator {
         const Any from = load(items);   // (load, store: another thread may step it too)
         if (from.is_none())
             return false;
+        const std::int64_t at = load(index);
+        if (at >= 0 && source.is_none() && (from.type() == &ListObject<Any>::descriptor || from.type() == &tuple_type)) [[likely]]
+            if (const std::optional<Any> v = list<Any>::of_object(static_cast<ListObject<Any>*>(from.object_unchecked())).at_now(at)) [[likely]] {
+                out = *v;
+                store(index, at + (back ? -1 : 1));
+                return true;
+            }
         if (!source.is_none())
             check_size();
         if (raised())
@@ -2111,15 +2118,15 @@ Answer* make_answer(const Descriptor* type, const Site& s, Object* o)
 [[gnu::noinline]] const Answer* find_answer(const Site& s, const Any& o)
 {
     const Descriptor* const type = o.type();
-    if (!has_table(o))
-        return &no_answer;
     std::atomic<Answer*>& chain = answers[(s.hash ^ (reinterpret_cast<std::uintptr_t>(type) >> 4)) & (answer_chains - 1)];
     Answer* const head = chain.load(std::memory_order_acquire);
     for (Answer* a = head; a != nullptr; a = a->next)
-        if (a->type == type && a->hash == s.hash && std::string_view(a->name) == std::string_view(s.name, s.size)) {
+        if (a->type == type && a->hash == s.hash && (a->name == s.name || std::string_view(a->name) == std::string_view(s.name, s.size))) [[likely]] {
             s.last.store(a, std::memory_order_release);
             return a;
         }
+    if (!has_table(o))   // (asked last: a place that classes take turns at misses often)
+        return &no_answer;
     Answer* const made = make_answer(type, s, o.object());
     made->next = head;
     while (!chain.compare_exchange_weak(made->next, made, std::memory_order_acq_rel, std::memory_order_acquire)) {}   // (one made twice is as good)
@@ -2257,6 +2264,8 @@ bool has_method(const Any& v, const Site& s) { return method_at(v, s) != nullptr
 // x where an int is needed as an index, a count or a bound: of an object with __index__, that int
 Any indexed(const Any& x)
 {
+    if (is_intlike(x)) [[likely]]
+        return x;
     Any r;
     if (!dunder(x, "__index__"_site, nullptr, 0, r))
         return enum_prim(x, true, r) ? r : x;   // (a StrEnum's member: the str a method of a str takes)
@@ -3673,6 +3682,8 @@ Any next_iter(const Any& v)
 
 Any make_iter(const Any& v, bool stepped = true)
 {
+    if (v.type() == list_desc() || is_plain_tuple(v)) [[likely]]
+        return seq_iter(v);
     if (is_set(v) || is_dict(v) || view_kind(v) >= 0) {
         TableIter* it = make<TableIter>();
         it->over = stored_new(it, view_kind(v) >= 0 ? view_dict(v) : v);
@@ -3772,6 +3783,8 @@ bool views(const Any& a, const Any& b)   // keys or items, with one another or a
 // Two items of containers: the same object, or ==, as CPython compares them
 bool item_equal(const Any& a, const Any& b)
 {
+    if (two_small(a, b)) [[likely]]
+        return a.int_value().value() == b.int_value().value();
     return (a.object() != nullptr && a.type() == b.type() && identity(a) == identity(b)) || equal(a, b);
 }
 
@@ -4107,6 +4120,9 @@ Int slice_step(const Any& a)
 
 bool contains_any(const Any& c, const Any& x)
 {
+    if (const AnyTable* const t = own_table(c))
+        if (const Place p = place_of(*t, x); p.at != AnyTable::ask) [[likely]]
+            return p.at >= 0;
     bool in = false;
     if (Any members, m; enum_members(c, members))
         return enum_find(members, x, m);
@@ -6458,7 +6474,7 @@ bool enum_prim(const Any& a, bool text, Any& out)
     if (a.object() == nullptr || known(a))
         return false;
     for (const Descriptor* d = a.type(); d != nullptr; d = d->base)
-        if (d->module != nullptr && std::strcmp(d->module, "_enum") == 0)
+        if (d->module != nullptr && d->module[0] == '_' && std::strcmp(d->module, "_enum") == 0)
             if (type_short_name(d) == std::string_view(text ? "StrEnum" : "IntEnum"))
                 return enum_member_value(a, out);
     return false;
@@ -7043,10 +7059,13 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
         }
         if (is_range(x[0])) {
             const RangeObj* rg = range_obj(x[0]);
-            if (!is_intlike(x[1]))
-                return type_error(std::string("range indices must be integers or slices, not ") + type_name(x[1])), Any();
+            const Any at = indexed(x[1]);
+            if (raised())
+                return Any();
+            if (!is_intlike(at))
+                return type_error(std::string("range indices must be integers or slices, not ") + type_name(at)), Any();
             Int value;
-            if (!range_item(int_val(x[1]), rg->start, rg->step, range_len(rg), value))
+            if (!range_item(int_val(at), rg->start, rg->step, range_len(rg), value))
                 return raise_kind(FaultKind::IndexError, "range object index out of range"), Any();
             return Any::of_int(value);
         }
@@ -7231,6 +7250,8 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
         return call_method(x[0], s, items_of(all), s.npos + s.nkw, false);
     }
     case Op::Builtin: {
+        if (n != 0 && n <= 2 && name == "range" && two_small(x[0], x[n - 1]))
+            return n == 1 ? new_range(0, x[0].int_value().value(), 1) : new_range(x[0].int_value().value(), x[1].int_value().value(), 1);
         if (!spreads(name))
             return builtin(parse_spec(name, n), x, n);
         list<Any> all;
@@ -7379,6 +7400,7 @@ bool by_method(Op op, const Any& a, const Any& b, bool in, Any& out)
 }
 }  // namespace
 
+[[gnu::noinline]] Any arith_rest(Op op, Any a, Any b);
 Any arith(Op op, Any a, Any b)
 {
     double x, y;
@@ -7390,6 +7412,10 @@ Any arith(Op op, Any a, Any b)
         default: break;
         }
     }
+    return arith_rest(op, a, b);
+}
+Any arith_rest(Op op, Any a, Any b)
+{
     if ((op == Op::Add || op == Op::IAdd) && a.type() == &StrObject::descriptor && b.type() == &StrObject::descriptor)
         return settled(of_str(str_of(a) + str_of(b)));
     const bool in = op >= Op::IAdd;
@@ -7403,13 +7429,8 @@ Any arith(Op op, Any a, Any b)
     return settled(eval(op, "", {a, b}));
 }
 
-Any mul_other(Any a, Any b)
-{
-    if (two_small(a, b))
-        return Any::of_int(a.int_value() * b.int_value());
-    return arith(Op::Mul, a, b);
-}
-Any truediv(Any a, Any b)
+Any mul_other(Any a, Any b) { return arith(Op::Mul, a, b); }
+Any truediv_other(Any a, Any b)
 {
     // (two ints a double holds exactly too: their quotient rounded once, as CPython's)
     if (double x, y; exact_double(a, x) && exact_double(b, y) && y != 0.0)
@@ -7428,24 +7449,6 @@ Any mod(Any a, Any b)
         return Any::of_int(a.int_value() % b.int_value());
     return arith(Op::Mod, a, b);
 }
-Any bit_and(Any a, Any b)
-{
-    if (two_small(a, b))
-        return Any::of_int(a.int_value() & b.int_value());
-    return arith(Op::And, a, b);
-}
-Any bit_or(Any a, Any b)
-{
-    if (two_small(a, b))
-        return Any::of_int(a.int_value() | b.int_value());
-    return arith(Op::Or, a, b);
-}
-Any bit_xor(Any a, Any b)
-{
-    if (two_small(a, b))
-        return Any::of_int(a.int_value() ^ b.int_value());
-    return arith(Op::Xor, a, b);
-}
 Any lshift(Any a, Any b)
 {
     if (two_small(a, b) && b.int_value() >= Int(0) && b.int_value() < Int(32)) {
@@ -7455,13 +7458,7 @@ Any lshift(Any a, Any b)
     }
     return arith(Op::LShift, a, b);
 }
-Any rshift(Any a, Any b)
-{
-    if (two_small(a, b) && b.int_value() >= Int(0) && b.int_value() < Int(63))
-        return Any::of_int(Int(a.int_value().value() >> b.int_value().value()));
-    return arith(Op::RShift, a, b);
-}
-
+[[gnu::noinline]] bool compares_rest(Op op, Any a, Any b);
 bool compares(Op op, Any a, Any b)
 {
     // an int that a double holds exactly, and a float: the comparison of the two doubles
@@ -7476,6 +7473,10 @@ bool compares(Op op, Any a, Any b)
         default: break;
         }
     }
+    return compares_rest(op, a, b);
+}
+bool compares_rest(Op op, Any a, Any b)
+{
     if ((op == Op::Eq || op == Op::Ne) && a.type() == &StrObject::descriptor && b.type() == &StrObject::descriptor)
         return (a.object_unchecked() == b.object_unchecked() || str_of(a).view() == str_of(b).view()) == (op == Op::Eq);
     const Any r = eval(op, "", {a, b});
@@ -7489,6 +7490,10 @@ bool truth_of(Any a)
         return false;
     if (is_index(a))
         return a.int_value() != Int(0);
+    if (a.type() == &float_type)
+        return a.float_value() != 0.0;
+    if (a.type() == &StrObject::descriptor)
+        return !str_of(a).view().empty();
     if (items_here(a))
         return items_in(a)->items.size() != 0;
     const bool r = truth_value(a);
@@ -7611,8 +7616,30 @@ Int int_other(Any a) { return as_int(run(Op::Int, "", {a})); }
 double float_other(Any a) { return as_float(run(Op::Float, "", {a})); }
 Any neg_other(Any a) { return run(Op::Neg, "", {a}); }
 
+// The commonest containers by their own types first, with an index as it comes: what asks a class for a method or an Enum for
+// its value, and what raises, comes after all of them, in a function of its own (this one then saves no register)
+[[gnu::noinline]] Any getitem_rest(Any a, Any key);
 Any getitem_other(Any a, Any key)
 {
+    if (two_small(key, key)) [[likely]] {
+        const std::int64_t i = key.int_value().value();
+        if (a.type() == &BytesObject::descriptor) {
+            const auto* const b = static_cast<const BytesObject*>(a.object_unchecked());
+            if (b != nullptr && static_cast<std::uint64_t>(i) < b->size) [[likely]]   // (null: an empty one)
+                return Any::of_int(Int(static_cast<std::int64_t>(b->data()[i])));
+        } else if (a.type() == &ByteArrayObject::descriptor) {
+            if (const std::int64_t b = bytearray::of_object(static_cast<ByteArrayObject*>(a.object_unchecked())).at_or_none(i); b >= 0) [[likely]]
+                return Any::of_int(Int(b));
+        }
+    }
+    return getitem_rest(a, key);
+}
+Any getitem_rest(Any a, Any key)
+{
+    if (a.type() == &StrObject::descriptor && two_small(key, key)) {
+        str c = unfilled<str>();
+        return str_of(a).item(key.int_value(), c) ? of_str(c) : Any();
+    }
     if (const AnyTable* const t = own_table(a)) {
         if (const Place p = place_of(*t, key); p.at >= 0) [[likely]]
             return t->entries[static_cast<std::size_t>(p.at)].value;
@@ -7644,7 +7671,18 @@ Any getitem_other(Any a, Any key)
     return run(Op::GetItem, "", {a, key});
 }
 
+[[gnu::noinline]] void setitem_rest(Any a, Any key, Any v);
 void setitem_other(Any a, Any key, Any v)
+{
+    if (a.type() == &ByteArrayObject::descriptor && two_small(key, v)) [[likely]] {
+        const std::int64_t i = key.int_value().value(), b = v.int_value().value();
+        if (static_cast<std::uint64_t>(b) < 256 && i >= 0
+            && bytearray::of_object(static_cast<ByteArrayObject*>(a.object_unchecked())).set_if_there(i, static_cast<std::uint8_t>(b))) [[likely]]
+            return;
+    }
+    return setitem_rest(a, key, v);
+}
+void setitem_rest(Any a, Any key, Any v)
 {
     if (AnyTable* const t = own_table(a)) {
         if (const Place p = place_of(*t, key); p.at != AnyTable::ask) [[likely]] {
@@ -7681,6 +7719,10 @@ Int len(Any a)
 {
     if (items_here(a))
         return Int::of_size(items_in(a)->items.size());
+    if (a.type() == &StrObject::descriptor)
+        return str_of(a).size();
+    if (a.type() == &BytesObject::descriptor)
+        return Int::of_size(byte_view(a).size());
     const std::int64_t n = length(a);
     settle();
     return Int(n);
@@ -7698,12 +7740,16 @@ Any lesser(Any a, Any b)
 {
     if (two_small(a, b))
         return b.int_value() < a.int_value() ? b : a;
+    if (double x, y; exact_double(a, x) && exact_double(b, y))
+        return y < x ? b : a;
     return run(Op::Builtin, "min", {a, b});
 }
 Any greater(Any a, Any b)
 {
     if (two_small(a, b))
         return b.int_value() > a.int_value() ? b : a;
+    if (double x, y; exact_double(a, x) && exact_double(b, y))
+        return y > x ? b : a;
     return run(Op::Builtin, "max", {a, b});
 }
 
