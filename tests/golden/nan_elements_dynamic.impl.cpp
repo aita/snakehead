@@ -29,59 +29,32 @@ void store(Any x)
     SNK_DEF("store", 21, void);
 
     static constinit const py::dyn::Site site_setdefault_1{"setdefault"};
-    Any d = py::dyn::unbound();  SNK_CHECK(22);
-    Any k = py::dyn::unbound();  SNK_CHECK(22);  SNK_ROOTS(x, d, k, (Any) tmp_8);
+    Any d = py::dyn::unbound();  SNK_CHECK(22);  SNK_ROOTS(x, d, (Any) tmp_5);
     d = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(d); SNK_CHECK_GC(22);
-    for (std::int64_t _dyn_k_23_4 = 0; _dyn_k_23_4 < 4; ) {  SNK_GC_POLL(23);
-        const std::int64_t _dyn_k_23_4_end_1 = py::range_block_end(_dyn_k_23_4, 4, 1);
-        for (; _dyn_k_23_4 < _dyn_k_23_4_end_1; _dyn_k_23_4++) {  SNK_GC();
-            k = py::box(Int(_dyn_k_23_4));  SNK_KEEP(k);
+    for (std::int64_t k = 0; k < 4; ) {  SNK_GC_POLL(23);
+        const std::int64_t k_end_1 = py::range_block_end(k, 4, 1);
+        for (; k < k_end_1; k++) {  SNK_GC();
             SNK_TRY {
-                // L25: if k == 0:
-                //          print(len({x, 1.0}))
-                //      elif k == 1:
-                //          print(len({x: 1}))
-                //      elif k == 2:
-                //          d[x] = 1
-                //      else:
-                //          print(d.setdefault(x, 2), len(d))
-                bool tmp_1 = py::dyn::eq(k, py::box(Int(0)));  SNK_CHECK(25);
-                if (tmp_1) {
+                if (k == 0) {
                     // L26: print(len({x, 1.0}))
-                    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "set_of", {x, py::box(1.0)});
+                    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "set_of", {x, py::box(1.0)});
                             SNK_CHECK(26);
-                    Int tmp_3 = py::dyn::len(tmp_2);  SNK_CHECK(26);
-                    py::print(tmp_3);  SNK_CHECK(26);
+                    Int tmp_2 = py::dyn::len(tmp_1);  SNK_CHECK(26);
+                    py::print(tmp_2);  SNK_CHECK(26);
+                } else if (k == 1) {
+                    // L28: print(len({x: 1}))
+                    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {x, py::box(Int(1))});
+                            SNK_CHECK(28);
+                    Int tmp_4 = py::dyn::len(tmp_3);  SNK_CHECK(28);
+                    py::print(tmp_4);  SNK_CHECK(28);
+                } else if (k == 2) {
+                    py::dyn::setitem(d, x, py::box(Int(1)));  SNK_CHECK(30);
                 } else {
-                    // L27: elif k == 1:
-                    //          print(len({x: 1}))
-                    //      elif k == 2:
-                    //          d[x] = 1
-                    //      else:
-                    //          print(d.setdefault(x, 2), len(d))
-                    bool tmp_4 = py::dyn::eq(k, py::box(Int(1)));  SNK_CHECK(27);
-                    if (tmp_4) {
-                        // L28: print(len({x: 1}))
-                        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "dict_of", {x, py::box(Int(1))});
-                                SNK_CHECK(28);
-                        Int tmp_6 = py::dyn::len(tmp_5);  SNK_CHECK(28);
-                        py::print(tmp_6);  SNK_CHECK(28);
-                    } else {
-                        // L29: elif k == 2:
-                        //          d[x] = 1
-                        //      else:
-                        //          print(d.setdefault(x, 2), len(d))
-                        bool tmp_7 = py::dyn::eq(k, py::box(Int(2)));  SNK_CHECK(29);
-                        if (tmp_7) {
-                            py::dyn::setitem(d, x, py::box(Int(1)));  SNK_CHECK(30);
-                        } else {
-                            // L32: print(d.setdefault(x, 2), len(d))
-                            Any tmp_8 = py::dyn::callmethod(site_setdefault_1, d,
-                                    {x, py::box(Int(2))});  SNK_KEEP(tmp_8); SNK_CHECK(32);
-                            Int tmp_9 = py::dyn::len(d);  SNK_CHECK(32);
-                            py::print(tmp_8, tmp_9);  SNK_DROP(tmp_8); SNK_CHECK(32);
-                        }
-                    }
+                    // L32: print(d.setdefault(x, 2), len(d))
+                    Any tmp_5 = py::dyn::callmethod(site_setdefault_1, d, {x, py::box(Int(2))});
+                            SNK_KEEP(tmp_5); SNK_CHECK(32);
+                    Int tmp_6 = py::dyn::len(d);  SNK_CHECK(32);
+                    py::print(tmp_5, tmp_6);  SNK_DROP(tmp_5); SNK_CHECK(32);
                 }
             } SNK_EXCEPT(ValueError, e) {
                 // L34: print("ValueError:", e)
@@ -105,17 +78,16 @@ void snk_h_top()
     static constinit const py::dyn::Site site_remove_1{"remove"};
             SNK_ROOTS((py::shadow::ErasedWide) held, (Any) _dyn_x_5_0_item_1, (Any) _dyn_x_5_0_1,
                     (Any) tmp_2, (Any) tmp_3, (Any) tmp_5, (Any) tmp_6, (Any) tmp_8, (Int) tmp_10);
-    nan_elements_dynamic::n = py::stored_global<Any>(Any());  SNK_GC();
     nan_elements_dynamic::x = py::stored_global<Any>(Any());  SNK_GC();
     nan_elements_dynamic::d = py::stored_global<Any>(Any());  SNK_GC();
     nan_elements_dynamic::s = py::stored_global<Any>(Any());  SNK_GC();
 
     // L4: n = float("nan")
     double tmp_1 = py::parse_float("nan");  SNK_CHECK_GC(4);
-    nan_elements_dynamic::n = py::stored_global<Any>(py::box(tmp_1));  SNK_GC();
+    nan_elements_dynamic::n = tmp_1;  SNK_CHECK(4);
     {
-        auto&& held = list<Any>{nan_elements_dynamic::n,
-                py::box(std::pair<Any, Any>{py::box(Int(1)), nan_elements_dynamic::n}),
+        auto&& held = list<Any>{py::box(nan_elements_dynamic::n),
+                py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(nan_elements_dynamic::n)}),
                 py::box(2.5)};  SNK_KEEP(held); SNK_GC();
         for (Any _dyn_x_5_0_item_1 : held) {  SNK_KEEP(_dyn_x_5_0_item_1); SNK_GC();
             nan_elements_dynamic::_dyn_x_5_0 = _dyn_x_5_0_item_1;  SNK_POLL(5);
@@ -183,9 +155,10 @@ void snk_h_top()
     }
 
     nan_elements_dynamic::store(py::box(2.5));  SNK_CHECK_GC(37);
-    nan_elements_dynamic::store(nan_elements_dynamic::n);  SNK_CHECK(38);
+    nan_elements_dynamic::store(py::box(nan_elements_dynamic::n));  SNK_CHECK_GC(38);
     nan_elements_dynamic::store(py::box(
-            std::pair<Any, Any>{py::box(Int(1)), nan_elements_dynamic::n}));  SNK_CHECK_GC(39);
+            std::pair<Any, Any>{py::box(Int(1)), py::box(nan_elements_dynamic::n)}));
+            SNK_CHECK_GC(39);
 }
 
 // The module's initialisation (nan_elements_dynamic.py's top): it runs once, at the first import of

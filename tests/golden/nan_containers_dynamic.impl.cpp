@@ -42,24 +42,6 @@ bool Vec::eq_(const Vec* other) const
     return this == other || py::item_eq(x, other->x) && y == other->y;
 }
 
-// L9: NamedTuple
-SNK_SMALL Any Vec::_make(Any iterable)
-{
-    SNK_DEF("_make", 9, Any);
-
-    const py::Descriptor* made = py::type_of(this);
-            SNK_ROOTS(this, iterable, made, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
-    // L9: NamedTuple
-
-    Any snk_u = py::box(made);  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {iterable});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(9);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {snk_u, tmp_1, tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(iterable, made, snk_u, tmp_1, tmp_2); SNK_CHECK_GC(9);
-    return tmp_3;
-}
-
 // (the __init__ @dataclass generates)
 void Box::init_(double w)
 {

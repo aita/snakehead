@@ -67,9 +67,6 @@ struct Vec : Object {
     // (the __eq__ @dataclass generates)
     bool eq_(const Vec* snk_h_other) const;
 
-    // L9: NamedTuple
-    SNK_SMALL Any _make(Any iterable);
-
     void trace_fields(py::Tracer& t) const;
 };
 inline std::pair<double, Int> as_tuple_(const Vec* o) { return {o->x, o->y}; }
@@ -152,12 +149,6 @@ inline const py::dyn::Field snk_dyn_Vec_fields_[] = {
         [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
         static_cast<Vec*>(o)->y = py::stored<Int>(o, x); }, true},
 };
-inline const py::dyn::Param snk_dyn_Vec_params0_[] = {{"iterable", 0, false}};
-inline const py::dyn::Method snk_dyn_Vec_methods_[] = {
-    {"_make", snk_dyn_Vec_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Vec*>(o)->_make(a[0]); }},
-};
 inline const py::dyn::Field snk_dyn_Vec_attrs_[] = {
     {"_fields", [](Object* ) -> Any { return nan_containers_dynamic::snk_u_Zudyncls_VecZd_Zufields;
         },
@@ -170,8 +161,8 @@ inline const py::dyn::DataField snk_dyn_Vec_data_[] = {
     {"x", 7},
     {"y", 7},
 };
-inline const py::dyn::ClassTable snk_dyn_Vec_{&Vec::descriptor, snk_dyn_Vec_fields_, 2,
-        snk_dyn_Vec_methods_, 1, snk_dyn_Vec_attrs_, 1, nullptr, snk_dyn_Vec_init_, 2,
+inline const py::dyn::ClassTable snk_dyn_Vec_{&Vec::descriptor, snk_dyn_Vec_fields_, 2, nullptr, 0,
+        snk_dyn_Vec_attrs_, 1, nullptr, snk_dyn_Vec_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_float(a[0]);
         const auto a1_ = py::dyn::to_int(a[1]); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(py::init(py::make<Vec>(), a0_, a1_))); },

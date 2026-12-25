@@ -334,11 +334,12 @@ Any lru_cache(Any maxsize_arg, Any typed)
 
     py::Cell<Any>* maxsize = py::make<py::Cell<Any>>();
     maxsize->value = py::shaded(maxsize_arg);
-            SNK_ROOTS_IN(py::ctx(), typed, maxsize, (fn<Any(Any)>) decorating_function);
+            SNK_ROOTS_IN(py::ctx(), typed, maxsize, (Int) tmp_1,
+                    (fn<Any(Any)>) decorating_function);
     if (py::any_is_int(maxsize->value)) {
         // L109: maxsize = max(maxsize, 0)
-        Any tmp_1 = py::dyn::greater(maxsize->value, py::box(Int(0)));  SNK_CHECK(109);
-        maxsize->value = py::stored<Any>(maxsize, tmp_1);  SNK_CHECK(109);
+        Int tmp_1 = py::unbox_int(maxsize->value, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK(109);
+        maxsize->value = py::stored<Any>(maxsize, py::box(py::max_of<Int>(tmp_1, 0)));
     } else if (!maxsize->value.is_none()) {
         // L111: if not callable(maxsize):
         //           raise TypeError("Expected first argument to be an integer, a callable, or
