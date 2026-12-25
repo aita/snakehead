@@ -393,6 +393,9 @@ PROGRAMS += [
     ("dynnone", "tests/modules/dynnone/dynnone.py", "tests/modules/dynnone/dynnone.py", []),
     ("dynnone_one", "tests/modules/dynnone/dynnone_one.py", "tests/modules/dynnone/dynnone_one.py", []),
     ("dynnone_typed", "tests/modules/dynnone/dynnone_typed.py", "tests/modules/dynnone/dynnone_typed.py", []),
+    # constants that calls pass to functions without hints, for struct's formats and getattr()'s names
+    ("dynconstargs", "tests/modules/dynconstargs/constargs.py", "tests/modules/dynconstargs/constargs.py", []),
+    ("dynconstvalue", "tests/modules/dynconstargs/constvalue.py", "tests/modules/dynconstargs/constvalue.py", []),
     ("dynbaseinit", "tests/modules/dynbaseinit/dynbaseinit.py", "tests/modules/dynbaseinit/dynbaseinit.py", []),
     ("dynnesteddict", "tests/modules/dynnesteddict/dynnesteddict.py", "tests/modules/dynnesteddict/dynnesteddict.py", []),
     ("dyntyped_refusals", "tests/modules/dyntyped/refusals.py", "tests/modules/dyntyped/refusals.py", []),

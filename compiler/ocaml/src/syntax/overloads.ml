@@ -41,6 +41,12 @@ let class_body ~md (body : A.stmt list) =
 (* The def of the [k]-th overload of [n]: the first keeps the name *)
 let variant k n = if k = 0 then n else Printf.sprintf "$ov%d_%s" k n
 
+(* ... of [n], a def's name: which one it is, and of what *)
+let variant_of n =
+  if not (String.starts_with ~prefix:"$ov" n) then None
+  else Option.bind (String.index_opt n '_') (fun i ->
+      Option.map (fun k -> (k, String.sub n (i + 1) (String.length n - i - 1))) (int_of_string_opt (String.sub n 3 (i - 3))))
+
 (* What goes with [n] where the program reaches it: the defs of its other overloads *)
 let parts n = if n <> "" && n.[0] = '$' then [] else List.init 9 (fun k -> variant (k + 1) n)
 

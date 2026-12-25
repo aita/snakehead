@@ -356,4 +356,14 @@ let expand h loc name (l : layout) (args : expr list) =
        { (whole h loc (first @ sets @ start @ body) (flag loc true)) with ty = TNone })
   | _ -> error loc "struct.%s() is not supported yet" name
 
+(* What unpack() and unpack_from() of a format give, where its items' types are known: [text], where the format is a
+   constant; else [pattern], where only counts in it are not ("<%dI" % n), each of them a 2 here, and its items are all
+   of one type *)
+let unpacked ~text ~pattern =
+  let items f = match layout f with l -> List.map (fun i -> item_ty i.code) l.items | exception Bad _ -> [] in
+  match Option.map items text, Option.map items pattern with
+  | Some (_ :: _ as ts), _ -> Some (TTuple ts)
+  | None, Some (t :: ts) when List.for_all (( = ) t) ts -> Some (TTupleOf t)
+  | _ -> None
+
 let functions = [ "pack"; "unpack"; "unpack_from"; "pack_into"; "iter_unpack" ]

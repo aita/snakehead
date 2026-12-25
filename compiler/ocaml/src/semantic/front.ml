@@ -866,6 +866,7 @@ and load_unit ?(again = false) st (u : unit_) =
       let ast = Syntax.Read_params.numeric ast in
       let ast = if dynamic || Stdmods.in_dir u.path then ast else Syntax.Read_params.module_ ~md:u.cname ast in
       let ast = Syntax.Overloads.module_ ~md:u.cname ast in
+      let ast = Const_params.module_ ~file:u.display ast in
       (* dynamic code (Dynamic): a module marked `# snakehead: dynamic` has its unannotated
          names declared as Any, and its Any values used without narrowing *)
       let ast =
@@ -2957,7 +2958,7 @@ let inner_overridden st =
               | _ -> ()) v.defs) st.order) !through_object
 (* The functions of the dynamic modules that nothing in the program can call (Unreached): of a program seen whole,
    that runs something when it is started *)
-let unreached_functions ~(project : Project.t) st (root : unit_) reached =
+let unreached_functions ~(project : Project.t) ~looked_for st (root : unit_) reached =
   let loads = List.exists (fun (u : unit_) ->
       List.exists (fun (m, name) -> u.pyname = m && List.mem name (reached u)) [ ("importlib", "_import_module"); ("_snakehead_path", "_search_path") ]) st.order in
   let runs = W.main_guard root.ast.body <> None
@@ -2968,7 +2969,28 @@ let unreached_functions ~(project : Project.t) st (root : unit_) reached =
                    | _ -> W.is_module_statement ~first:(s == List.hd root.ast.body) s) root.ast.body) in
   if loads || not runs || Project.has_host project || project.register <> Project.Reg_none || !loaded <> None || !Ffi.defined <> [] || !Dynamic.late_names then Hashtbl.create 1
   else Unreached.find (List.map (fun (u : unit_) ->
-      { Unreached.path = u.path; ast = u.ast; inferred = Hashtbl.mem Types.mixed_mods u.cname; reached = reached u }) st.order)
+      { Unreached.path = u.path; ast = u.ast; inferred = looked_for u; reached = reached u;
+        means = (fun n -> match Hashtbl.find_opt u.names n with
+            | Some (Def (_, x), _) -> x
+            | _ -> match String.rindex_opt n '.' with Some i -> String.sub n (i + 1) (String.length n - i - 1) | None -> n) }) st.order)
+
+(* The copies of functions for the constants that calls pass them (Const_params): whether there are more to make *)
+let constants_passed ~(project : Project.t) st =
+  let looked_for (u : unit_) = Hashtbl.mem Types.mixed_mods u.cname || Hashtbl.mem Types.marked_mods u.cname in
+  if !Const_params.off || !Anys.trial || !Class_consts.open_ended || Project.has_host project || project.register <> Project.Reg_none || !loaded <> None || !Dynamic.late_names
+     || not (List.exists looked_for st.order) then false
+  else Const_params.find (List.filter_map (fun (u : unit_) ->
+      if Stdmods.in_dir u.path then None else
+        let imported n =
+          match Hashtbl.find_opt u.names n with
+          | Some (Def (m, x), _) -> Some (m, x)
+          | Some (Mod _, _) -> None
+          | None -> Option.bind (String.rindex_opt n '.') (fun i ->
+              Option.map (fun m -> (m, String.sub n (i + 1) (String.length n - i - 1))) (Hashtbl.find_opt u.aliases (String.sub n 0 i))) in
+        let by_from n = List.exists (fun (s : A.stmt) -> match s.s with
+            | A.ImportFrom (_, names, _) -> List.exists (fun (a : A.alias) -> Option.value a.asname ~default:a.aname = n) names
+            | _ -> false) u.parsed.body in
+        Some { Const_params.name = u.pyname; file = u.display; ast = u.ast; takes_part = looked_for u; defs = u.defs; imported; by_from }) st.order)
 
 (* What becomes of the lists that dynamic code passes to typed code, written into a checked program (Opt.Lend, which
    sets it) *)
@@ -2986,7 +3008,7 @@ let forget_sources () =
    not pass so either is that of all of them taken as Anys. *)
 let rec load_program ?(project : Project.t = Project.empty) source : program =
   Anys.reset (); Types.typed_rules := false; Types.typed_takes := false;
-  Hashtbl.reset Dynamic.gives_more; Dynamic.found_more := false;
+  Hashtbl.reset Dynamic.gives_more; Dynamic.found_more := false; Const_params.reset ();
   let first_id = !next_id and first_site = !next_site and first_var = Context.pctx.var_count in
   Pools.on := false;
   forget_sources (); last_reach := None; last_unreached := None; Hashtbl.reset Types.hinted_sites;
@@ -3000,7 +3022,10 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
       if Hashtbl.length Anys.some > 0 && (dynamic_copies (); Anys.close ()) then (Anys.trial := true; go false)
       else if !Anys.trial then (Anys.trial := false; go false)
       else p
-    | exception Class_consts.Load_again -> go true
+    | exception Class_consts.Load_again ->
+      (* (with fewer copies other functions are called: what was reached is asked again) *)
+      if !Const_params.forgotten then (Const_params.forgotten := false; Anys.trial := false; last_reach := None; last_unreached := None);
+      go true
     | exception Anys.Widened when !Anys.imports_asked && !Anys.failures = [] && Hashtbl.length Anys.added = 0 -> go false
     | exception Pools.Load_again -> forget_sources (); go again
     | exception ((Syntax.Diag.Error _ | Failure _ | Anys.Widened) as e)
@@ -3169,13 +3194,16 @@ and load_program_once ~again ~project source : program =
       List.iter (fun (u : unit_) -> Hashtbl.replace names u.pyname (reached u)) st.order;
       last_reach := (if !Anys.trial then Some names else None);
       reached in
-  if Hashtbl.length Types.mixed_mods > 0 then begin
+  if constants_passed ~project st then raise Class_consts.Load_again;
+  let copied = Hashtbl.length Const_params.copies > 0 in   (* (a function whose calls all call copies of it is no longer called) *)
+  let looked_for (u : unit_) = Hashtbl.mem Types.mixed_mods u.cname || (copied && Hashtbl.mem Types.marked_mods u.cname) in
+  if List.exists looked_for st.order then begin
     let found = match !last_unreached with
       | Some found when !Anys.trial -> found
-      | _ -> unreached_functions ~project st root reached in
+      | _ -> unreached_functions ~project ~looked_for st root reached in
     last_unreached := (if !Anys.trial then Some found else None);
     let without = Unreached.without found in
-    List.iter (fun (u : unit_) -> if Hashtbl.mem Types.mixed_mods u.cname then u.ast <- without u.path u.ast) st.order;
+    List.iter (fun (u : unit_) -> if looked_for u then u.ast <- without u.path u.ast) st.order;
     Anys.map_trees without
   end;
   List.iter (fun (u : unit_) ->

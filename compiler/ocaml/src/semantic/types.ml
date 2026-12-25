@@ -673,6 +673,7 @@ let rec ann_ty menv (e : A.expr) : ty =
     error e.loc "a tuple type with items unpacked in it (*tuple[T, ...]) is not supported yet: write tuple[A, B] of a fixed length, or tuple[T, ...]"
   | A.Subscript ({ desc = A.Name "tuple"; _ }, { desc = A.Tuple ts; _ }) ->
     TTuple (List.map (ann_ty menv) ts)
+  | A.Subscript ({ desc = A.Name "tuple"; _ }, t) -> TTuple [ ann_ty menv t ]
   | A.Subscript ({ desc = A.Name "Iterator"; _ }, t) -> TIter (ann_ty menv t)
   | A.Subscript ({ desc = A.Name (("dict_keys" | "dict_values" | "dict_items") as n); _ }, { desc = A.Tuple [ k; v ]; _ })
     when Stdmods.in_std_module () && Hashtbl.find_opt menv.globals n = Some (GTyping n) ->
@@ -1216,6 +1217,12 @@ let rec fresh (e : expr) =
   match e.e with
   | _ when (match e.ty with TIter _ | TGen _ | TDictView _ -> true | _ -> false) -> false   (* (it gives what another list holds) *)
   | ListLit xs -> flat || List.for_all fresh xs
+  (* (what struct's unpack() gives, a tuple made at the end of its reads: Struct_expand) *)
+  | Comp (b, r) when (match e.ty, List.rev b with
+      | (TTuple _ | TTupleOf _), { s = Assign (r', ({ e = TupleLit _ | Call (Builtin _, _, _); _ } as x)); _ } :: _ -> r' == r && Names.is_hidden r.vname && fresh x
+      | _ -> false) -> true
+  | Call (Builtin { bk = DynTo (TTuple _, _); _ }, [ { e = Call (Builtin { bk = AnyBox; _ }, [ { e = Call (Func f, _, _); _ } ], _); _ } ], _) ->
+    Stdmods.is_std_module f.fmod && not (copied e.ty)
   | Comp _ | Arith _ -> flat
   | Local v when Hidden.is_comp v.vname -> flat   (* (a comprehension whose loops come before the statement, read this once) *)
   | Or xs | And xs -> List.for_all (fun (x : expr) -> fresh x || not (copied x.ty)) xs

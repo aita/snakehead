@@ -269,7 +269,8 @@ let add ks =
 
 (* -- from an error's place to names ------------------------------------------------ *)
 
-let holds (l : A.loc) (s : A.stmt) = at l >= at s.sloc && (l.line, l.col) <= (s.sloc.end_line, s.sloc.end_col)
+let holds (l : A.loc) (s : A.stmt) = at l >= at s.sloc && (A.constant_copy l = A.constant_copy s.sloc || (match s.s with A.FunctionDef _ -> false | _ -> A.constant_copy s.sloc = 0))
+                                      && (l.line, l.col) <= (s.sloc.end_line, s.sloc.end_col)
 
 (* The innermost statement of [body] that holds [l], and the functions around it, the innermost first *)
 let rec find path cls fns (body : A.stmt list) l =
@@ -486,7 +487,7 @@ let callees ?(only_results = false) all es =
    the start *)
 let displays file es =
   let rec outer (e : A.expr) = match e.desc with
-    | A.List _ | A.Tuple _ | A.Set _ | A.Dict _ | A.ListComp _ | A.SetComp _ | A.DictComp _ -> [ Display (file, at (A.written e.loc)) ]
+    | A.List _ | A.Tuple _ | A.Set _ | A.Dict _ | A.ListComp _ | A.SetComp _ | A.DictComp _ -> [ Display (file, at (A.written_there e.loc)) ]
     | _ -> List.concat_map outer (W.children e) in
   List.concat_map outer es
 
@@ -550,7 +551,7 @@ and widen_at (file, (l : A.loc), (msg : string)) =
   | Some (path, _) when Hashtbl.mem whole path -> false
   | Some (path, m) ->
     let all = functions () in
-    let l = A.written l in
+    let l = A.written_there l in
     let has sub_ = let n = String.length sub_ in
       let rec go i = i + n <= String.length msg && (String.sub msg i n = sub_ || go (i + 1)) in go 0 in
     let function_names fn =
@@ -684,12 +685,12 @@ let in_run ~again file (l : A.loc) msg =
   if caused msg || !forms_moved then None else begin
     let blamed = !suspect in
     running := true; fresh_only := again; step := [];
-    if why then because := Printf.sprintf "%s:%d:%d: Anys, for: %s" file (A.written l).line ((A.written l).col + 1) msg;
+    if why then because := Printf.sprintf "%s:%d:%d: Anys, for: %s" file l.line ((A.written l).col + 1) msg;
     let any = Fun.protect ~finally:(fun () -> running := false; fresh_only := false; because := "") (fun () -> widen (file, l, msg, blamed)) in
     if not any then None else begin
       suspect := None;
       let fns = Hashtbl.fold (fun path (d, (m : A.module_)) acc ->
-          if d <> file then acc else match find path None [] m.body (A.written l) with Some (_, fns) -> fns | None -> acc) trees [] in
+          if d <> file then acc else match find path None [] m.body (A.written_there l) with Some (_, fns) -> fns | None -> acc) trees [] in
       Some (List.filter (function
           | Local (_, pos, _) -> List.exists (fun fn -> at fn.sloc = pos) fns
           | Result (_, pos) -> (match fns with fn :: _ -> at fn.sloc = pos | [] -> false)

@@ -158,6 +158,18 @@ stay. This is the commonest shape in programs that keep objects in fields. Not b
 **Several types.** A function called with an int here and a float there has one version for each, as inference
 already makes them (a type parameter with constraints), where its body allows it; else the parameter is an `Any`.
 
+**Constants through a call** (`Const_params`). What `struct.unpack()` gives has a type where the format is known when
+compiling: `struct.unpack_from("<hh", d, i)` is a `tuple[int, int]`, read in place where `d` is a bytes, a bytearray, a
+view or an array, and by the module's own function where that is not known. Where only counts are computed (`"<%dH" % n`,
+`f"<{n}H"`), it is a `tuple[int, ...]`. A function without hints that gives a parameter to `struct` as the format, or to
+`getattr(o, name)` as the name, has a copy for each constant that a call passes there: `rows(data, "<hh", 4)` calls one
+whose result is a `list[tuple[int, int]]`, and `field(p, "x")` one that reads `p.x`. A call that passes what is computed
+calls the function as it is written, and so does a call past the eighth copy of a function, or the 64th of the
+program. It is one call deep: a function that passes its parameter on as part of another format has no copies of its own.
+A method has copies where one class alone defines its name; one called on an `Any` keeps its written form for all calls.
+The copies are made before the types are looked for, so the program is loaded again once they are known, which costs a program
+without such a function nothing. Of the hints written into a source (`snakehead annotate`) none come from copies.
+
 ## 3. What the program does not show
 
 Inference is sound for the values that reach a name through code the compiler sees. The rest:

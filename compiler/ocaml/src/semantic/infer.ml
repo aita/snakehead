@@ -1073,7 +1073,7 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
           (* the locals settled in its instances *)
           let local_hints = List.filter (fun (m, (l : A.loc), _, _, k) ->
               m = fi.iu.cname && List.exists (fun (i : Implicit.inst) -> i.key = k) is
-              && l.line >= fi.istmt.sloc.line && l.line <= fi.istmt.sloc.end_line) !Implicit.hints in
+              && l.line >= fi.istmt.sloc.line && l.line <= fi.istmt.sloc.end_line && A.constant_copy l = A.constant_copy fi.istmt.sloc) !Implicit.hints in
           let local_slots = List.sort_uniq compare (List.map (fun (_, (l : A.loc), t, _, _) -> (l.line, l.col, l, t)) local_hints)
                             |> List.map (fun (_, _, l, t) -> SLocal (l, t)) in
           let slots = slots @ local_slots in
@@ -1119,7 +1119,7 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
     let vars = List.filter_map (fun (m, (l : A.loc), t, tys) ->
         let u = List.find (fun (u : unit_in) -> u.cname = m) units in
         settled u @@ fun () ->
-        let qual = match List.filter (fun fi -> fi.iu.cname = m && l.line >= fi.istmt.sloc.line && l.line <= fi.istmt.sloc.end_line) fns with
+        let qual = match List.filter (fun fi -> fi.iu.cname = m && l.line >= fi.istmt.sloc.line && l.line <= fi.istmt.sloc.end_line && A.constant_copy l = A.constant_copy fi.istmt.sloc) fns with
           | [] -> ""
           | cands -> (List.fold_left (fun a b -> if b.istmt.sloc.line > a.istmt.sloc.line then b else a) (List.hd cands) cands).iqual in
         match join_all (List.map resolve tys) with
@@ -1140,14 +1140,14 @@ let run ~(stubs : Project.stubspec list) ~(record : Record.t) ~(check : A.module
 let retry_at (r : result) ~file (loc : A.loc) =
   match List.find_opt (fun ff ->
       let l = ff.fstmt.sloc in
-      ff.fu.display = file && List.length ff.forms > 1 && loc.line >= l.line && loc.line <= l.end_line) r.fns with
+      ff.fu.display = file && List.length ff.forms > 1 && loc.line >= l.line && loc.line <= l.end_line && A.constant_copy loc = A.constant_copy l) r.fns with
   | Some ff -> ff.forms <- List.tl ff.forms; true
   | None -> false
 
 (* The same in a run of the checker that goes on (Anys): once for a function in a run, [moved] being those taken
    already; true for one of them too *)
 let retry_later (r : result) moved ~file (loc : A.loc) =
-  let holds ff = ff.fu.display = file && loc.line >= ff.fstmt.sloc.line && loc.line <= ff.fstmt.sloc.end_line in
+  let holds ff = ff.fu.display = file && loc.line >= ff.fstmt.sloc.line && loc.line <= ff.fstmt.sloc.end_line && A.constant_copy loc = A.constant_copy ff.fstmt.sloc in
   List.exists holds !moved
   || match List.find_opt (fun ff -> holds ff && List.length ff.forms > 1) r.fns with
   | Some ff -> ff.forms <- List.tl ff.forms; moved := ff :: !moved; true
@@ -1170,7 +1170,8 @@ let signature_text (ff : fn_fill) (fm : form) =
   let tps = List.map (fun (t : A.type_param) -> t.tname ^ (match t.tbound with Some b -> ": " ^ expr_text b | None -> "")) f.type_params
             @ List.map (fun (n, b) -> n ^ (match b with Some b -> ": " ^ b | None -> "")) fm.tparams in
   let ret = match (fm.ret, f.returns) with Some t, _ -> " -> " ^ t | None, Some e -> " -> " ^ expr_text e | None, None -> "" in
-  Printf.sprintf "def %s%s(%s)%s" ff.qual (if tps = [] then "" else "[" ^ String.concat ", " tps ^ "]") (String.concat ", " (ps @ star @ kw)) ret
+  let qual = String.concat "." (List.map (fun n -> Option.value (Const_params.written n) ~default:n) (String.split_on_char '.' ff.qual)) in
+  Printf.sprintf "def %s%s(%s)%s" qual (if tps = [] then "" else "[" ^ String.concat ", " tps ^ "]") (String.concat ", " (ps @ star @ kw)) ret
 
 (* Each filled signature and annotation, with its file and line, in source order. *)
 let report (r : result) =

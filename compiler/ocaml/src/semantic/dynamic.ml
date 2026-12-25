@@ -397,6 +397,9 @@ let rec func ~at ~is_method ?(looked_up = true) ?(may_lack = true) ~class_fields
       local_declaration loc n) declared in
   let unpacked = List.map (fun (x : A.arg) ->
       { A.s = A.AnnAssign (A.mk (A.Name x.name) x.aloc, any_ann x.aloc, Some (A.mk (A.Name (packed_name x.name)) x.aloc), true); sloc = x.aloc }) packed in
+  (* (a body of `...` gives None, as one of pass) *)
+  let body = if not more then body else
+      List.map (fun (s : A.stmt) -> match s.s with A.Expr { desc = A.Constant A.Ellipsis; _ } -> { s with s = A.Pass } | _ -> s) body in
   { f with fargs; returns; body = unpacked @ decls @ body @ !falls }
 
 (* the fields whose types are inferred *)

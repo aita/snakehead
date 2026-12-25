@@ -507,7 +507,7 @@ and check_expr_into fs ?expected (e : A.expr) : expr =
 and check_expr_at fs ?expected (e : A.expr) : expr =
   match e.desc with
   | A.List _ | A.Tuple _ | A.Set _ | A.Dict _ | A.ListComp _ | A.SetComp _ | A.DictComp _
-    when expected = None && mixed_now () && Anys.is_display !Syntax.Diag.file (A.written e.loc) -> check_display fs ~expected:TAny e
+    when expected = None && mixed_now () && Anys.is_display !Syntax.Diag.file (A.written_there e.loc) -> check_display fs ~expected:TAny e
   | A.List _ | A.Tuple _ | A.Set _ | A.Dict _ | A.ListComp _ | A.SetComp _ | A.DictComp _
     when expected = None && mixed_now () && not !any_display -> (
     (* a display whose parts have no one type holds Anys *)
@@ -3918,9 +3918,19 @@ and bind_args ?(floats = false) ?(iters = `No) ?recv fs loc (params : param list
       match a.desc with
       | A.Starred s -> (
         let elt = match vararg with Some vi -> (match (List.nth params vi).pty with TTupleOf t -> Some t | _ -> None) | None -> None in
-        let x = check_expr fs ?expected:(Option.map (fun t -> TList t) elt) s in
+        let looked_for = dynamic_now () || types_looked_for () in
+        let x = check_expr fs ?expected:(match elt with Some TAny when looked_for -> None | _ -> Option.map (fun t -> TList t) elt) s in
         (* dynamic code's Any, all of it for *args: its values *)
         let x = if x.ty = TAny && dynamic_now () && elt = Some TAny && !next >= npos then dyn_to s.loc ~target:(TList TAny) (dyn "builtin:list*1" TAny s.loc [ x ]) else x in
+        (* ... and a typed tuple's or list's, each made an Any: nothing keeps the tuple *)
+        let boxed ts = List.exists (fun t -> t <> TAny) ts && List.for_all (fun t -> unboxable t = None && not (copied t)) ts in
+        let x = match x.ty with
+          | (TTuple _ | TTupleOf _ | TList _) when looked_for && elt = Some TAny && !next >= npos
+                                                   && boxed (match x.ty with TTuple ts -> ts | TTupleOf t | TList t -> [ t ] | _ -> []) -> (
+            for_dynamic @@ fun () -> match x.ty with
+            | TList _ -> dyn_to s.loc ~target:(TList TAny) (Builtin_facts.call (Dyn "boxlist") TAny s.loc [ x ])
+            | _ -> dyn_to s.loc ~target:(TTupleOf TAny) (Builtin_facts.call AnyBox TAny s.loc [ x ]))
+          | _ -> x in
         let item_tys = match x.ty with
           | TTuple ts -> ts
           | TList _ | TTupleOf _ -> []
@@ -4138,6 +4148,18 @@ and spreads_args (args : A.expr list) (kws : A.keyword list) =
   List.exists (fun (a : A.expr) -> match a.desc with A.Starred _ -> true | _ -> false) args
   || List.exists (fun (k : A.keyword) -> k.arg = None) kws
 
+(* struct.pack(fmt, *xs) of a list, a tuple or an Any, the last argument: a call of the function, which gives a bytes *)
+and struct_packs fs (f : A.expr) (args : A.expr list) kws =
+  mixed_now () && kws = []
+  && (match Option.map (global_of fs) (W.dotted_name f) with Some (Some (GFunc fn)) -> fn.name = "pack" && struct_module fn.fmod | _ -> false)
+  && (match List.rev args with
+      | { desc = A.Starred x; _ } :: (_ :: _ as before) ->
+        List.for_all (fun (a : A.expr) -> match a.desc with A.Starred _ -> false | _ -> true) before
+        && (match (try Syntax.Diag.quietly (fun () -> (check_expr fs x).ty) with Syntax.Diag.Error _ -> TNone) with
+            | TAny | TList _ | TTuple _ | TTupleOf _ -> true
+            | _ -> false)
+      | _ -> false)
+
 (* Whether dynamic code calls [f] with spread arguments as a value: not super().m, print() (its
    own form takes them) or a name of typing's *)
 and dyn_spreadable fs (f : A.expr) =
@@ -4348,7 +4370,7 @@ and check_call_ fs ?expected loc (f : A.expr) args kws : expr =
     (match List.assoc_opt n Exceptions.classes with
      | Some c -> builtin_exception fs loc c args kws
      | None -> call_builtin_fn fs loc n args kws)
-  | _ when dynamic_now () && spreads_args (spread_literals args) kws && dyn_spreadable fs f -> dyn_spread_call fs loc f (spread_literals args) kws
+  | _ when dynamic_now () && spreads_args (spread_literals args) kws && dyn_spreadable fs f && not (struct_packs fs f args kws) -> dyn_spread_call fs loc f (spread_literals args) kws
   | _ when dynamic_now () && spreads_args args [] && not (spreads_args (spread_literals args) []) -> check_call fs ?expected loc f (spread_literals args) kws
   | A.Name n when (match lookup_local fs n with Some v -> local_func fs v <> None | None -> false) ->
     call_local_func fs loc f (Option.get (lookup_local fs n)) args kws
@@ -7012,6 +7034,8 @@ and thread_pool (c : cls) =
   if g.cname = "ThreadPoolExecutor" && Hashtbl.find_opt mod_pynames g.cmod = Some pool_module && Stdmods.is_std_module g.cmod then Some g.cmod
   else Option.bind c.base thread_pool
 and struct_module m = Hashtbl.find_opt mod_pynames m = Some "struct" && Stdmods.is_std_module m
+(* (a module of dynamic code whose names without hints have types that are looked for) *)
+and types_looked_for () = mixed_now () || Hashtbl.mem marked_mods !cur_mod
 and struct_typed m = struct_module m && !cur_mod <> m && not (dynamic_now ())
 
 (* What the module [m] assigns its variable [n], where it does once, at its top: the expression
@@ -7065,6 +7089,62 @@ and struct_format (x : expr) =
     | Some (m, { desc = A.Call (_, [ f ], []); _ }) -> written_text m f
     | _ -> None)
   | _ -> None
+
+(* A format whose counts alone are computed, "<%dI" % n or f"<{n}I", with a 2 for each *)
+and struct_pattern fs (e : A.expr) =
+  let int x = match (try Syntax.Diag.quietly (fun () -> (check_expr fs x).ty) with Syntax.Diag.Error _ -> TNone) with TInt -> true | _ -> false in
+  match e.desc with
+  | A.BinOp ({ desc = A.Constant (A.Str s); _ }, A.Mod, given) ->
+    let n = List.length (match given.desc with A.Tuple xs -> xs | _ -> [ given ]) in
+    let b = Buffer.create 16 and k = ref 0 and i = ref 0 and ok = ref true in
+    while !i < String.length s do
+      (if s.[!i] <> '%' then Buffer.add_char b s.[!i]
+       else if !i + 1 < String.length s && s.[!i + 1] = 'd' then (Buffer.add_char b '2'; incr k; incr i)
+       else ok := false);
+      incr i
+    done;
+    if !ok && !k = n then Some (Buffer.contents b) else None
+  | A.JoinedStr parts ->
+    let part (p : A.expr) = match p.desc with
+      | A.Constant (A.Str s) -> Some s
+      | A.FormattedValue (x, conversion, None) when conversion = -1 && int x -> Some "2"
+      | _ -> None in
+    let parts = List.map part parts in
+    if List.for_all Option.is_some parts then Some (String.concat "" (List.map Option.get parts)) else None
+  | _ -> None
+
+(* unpack(), unpack_from() and iter_unpack() in dynamic code whose types are looked for: what they give has the types
+   that the format says. Of a bytes, a bytearray or a view the items are read in place, as typed code's are; of what
+   is not known to be one, by the module's own function, whose tuple is then read as that. [general]: that call *)
+and struct_unpack fs loc home name ~text ~pattern args (kws : A.keyword list) general =
+  let ty a = try Syntax.Diag.quietly (fun () -> (as_bound (check_expr fs a)).ty) with Syntax.Diag.Error _ -> TNone in
+  let star (a : A.expr) = match a.desc with A.Starred _ -> true | _ -> false in
+  let bytes t = t = TBytes || t = TByteArray || Bytes_check.is_view t || (match t with TArray _ -> true | _ -> false) in
+  let layout = Option.bind text (fun f -> match Struct_expand.layout f with l when l.items <> [] -> Some l | _ -> None | exception Struct_expand.Bad _ -> None) in
+  let typed = match layout with
+    | Some l when not (dynamic_now ()) ->
+      let warned = !Syntax.Diag.warnings in
+      (try Some (struct_call fs loc home name l args kws) with Syntax.Diag.Error _ -> Syntax.Diag.warnings := warned; None)
+    | _ -> None in
+  if Option.is_some typed then Option.get typed   (* (what typed code compiles is the same with the marker) *)
+  else
+  let place = List.for_all (fun (k : A.keyword) -> List.mem k.arg [ Some "buffer"; Some "offset" ]) kws && name = "unpack_from" || kws = [] in
+  let types = if List.exists star args || not place then [] else
+      List.map ty args @ (match name with "unpack_from" -> List.map (fun (k : A.keyword) -> ty k.value) kws | _ -> []) in
+  match layout, types, name with
+  | Some l, [ b ], ("unpack" | "unpack_from") when bytes b -> struct_call fs loc home name l args kws
+  | Some l, [ b; TInt ], "unpack_from" when bytes b && kws = [] -> struct_call fs loc home name l args kws
+  | Some l, [ TBytes ], "iter_unpack" -> struct_call fs loc home name l args kws
+  | _, _, "iter_unpack" -> general ()
+  | _ -> (
+    match Struct_expand.unpacked ~text ~pattern with
+    | Some (TTuple _ as t) -> for_dynamic (fun () -> dyn_to loc ~target:t (to_any loc (general ())))
+    | Some t ->
+      let tuple = general () in
+      let saved = !any_checked and hinted = !into_hinted in
+      any_checked := true; into_hinted := Hinted;
+      Fun.protect ~finally:(fun () -> any_checked := saved; into_hinted := hinted) (fun () -> expect_ty loc ~target:t tuple)
+    | None -> to_any loc (general ()))
 
 and struct_layout loc = function
   | None -> error loc "struct: the format is not a constant here, so the types it holds are not known: write it in the call, or as a module variable assigned once (HEADER = struct.Struct(\"<4sI\")); dynamic code takes any format"
@@ -7124,6 +7204,21 @@ and call_global fs ?expected loc n args kws =
           else
             let xs, order = bind_args fs loc g.fsig.params args kws in
             mk (Call (Func g, xs, order)) g.fsig.ret loc)
+  | Some (GFunc fn) when types_looked_for () && List.mem fn.name [ "unpack"; "unpack_from"; "iter_unpack" ] && struct_module fn.fmod && !cur_mod <> fn.fmod
+                         && (match args with { desc = A.Starred _; _ } :: _ | [] -> false | _ -> true) ->
+    let f = List.hd args in
+    let text = constant_text (check_expr fs f) in
+    struct_unpack fs loc fn.fmod fn.name ~text ~pattern:(if text = None then struct_pattern fs f else None) (List.tl args) kws (fun () ->
+        let xs, order = bind_args fs loc fn.fsig.params args kws in
+        mk (Call (Func fn, xs, order)) fn.fsig.ret loc)
+  | Some (GFunc fn) when List.mem fn.name [ "pack"; "pack_into" ] && struct_typed fn.fmod && Hashtbl.mem marked_mods !cur_mod
+                         && (match args with
+                             | f :: rest -> List.exists (fun (a : A.expr) -> match a.desc with A.Starred _ -> true | _ -> false) rest || constant_text (check_expr fs f) = None
+                             | [] -> false) ->
+    (* (dynamic code's *values, or its computed format: the module's own function, as when it runs) *)
+    for_dynamic (fun () ->
+        let xs, order = bind_args fs loc fn.fsig.params args kws in
+        mk (Call (Func fn, xs, order)) fn.fsig.ret loc)
   | Some (GFunc { fmod; name; _ }) when List.mem name Struct_expand.functions && struct_typed fmod ->
     (match args with
      | f :: args -> struct_call fs loc fmod name (struct_layout f.loc (constant_text (check_expr fs f))) args kws
@@ -7470,7 +7565,18 @@ and method_call fs loc (f : A.expr) (b : expr) attr args kws =
   let b = settle (Attr attr) b in
   let given = b in
   let b = attribute_read (as_bound b) attr in
+  (* (a copy of a method for a constant the call passes, Const_params: only its own class has it) *)
+  let attr = match Const_params.written attr with
+    | None -> attr
+    | Some n -> (
+      match b.ty with
+      | TAny -> Const_params.keep_general n; raise Class_consts.Load_again
+      | TClass c | TOptional (TClass c) | TType (TClass c) when find_method c attr <> None -> attr
+      | _ -> n) in
   match b.ty with
+  | TClass ({ cmod; cname = "Struct"; _ } as c) when types_looked_for () && List.mem attr [ "unpack"; "unpack_from"; "iter_unpack" ] && struct_module cmod
+                                                    && !cur_mod <> cmod && struct_format b <> None ->
+    struct_unpack fs loc cmod attr ~text:(struct_format b) ~pattern:None args kws (fun () -> own_method_call fs loc f b c (find_method c attr) attr args kws)
   | TClass { cmod; cname = "Struct"; _ } when List.mem attr Struct_expand.functions && struct_typed cmod ->
     struct_call fs loc cmod attr (struct_layout b.loc (struct_format b)) args kws
   | TClass _ when Cdata_check.is_cdata b.ty -> cdata_call fs loc (Cdata_check.attribute loc b attr) args kws
