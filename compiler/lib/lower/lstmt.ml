@@ -309,7 +309,8 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     let target = field_cpp ~write:true fx co obj f in
     (* the write barrier for a reference not in a member<T> (which shades by itself), and T7's
        store entry (snakehead::stored): the holder, an object's address or the field's *)
-    let cx = if (not (is_member_field f.fty)) && barrier_needed f.fty cx then stored (stored_field_ty obj f) (field_holder obj co target) cx else cx in
+    let own = Semantic.Thread_types.own_field obj.ty f in
+    let cx = if own then cx else if (not (is_member_field f.fty)) && barrier_needed f.fty cx then stored (stored_field_ty obj f) (field_holder obj co target) cx else cx in
     (* in an __init__, a field of self without a set bit: its first write stamps it in the
        object's order of first assignments, where the class keeps one (Semantic.Unset) *)
     let target = match (obj.e, fx.self_cls) with
@@ -321,7 +322,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     let holder = match field_holder obj co target with
       | C.Un ("&", _) -> None
       | h -> if holds_references f.fty && rereadable h then Some h else None in
-    split pre [ C.s (stores ?holder ~refs:(holds_references f.fty) target cx) ]
+    split pre [ C.s (if own then stores_own f.fty target cx else stores ?holder ~refs:(holds_references f.fty) target cx) ]
   | SetIndex (l, i, x) ->
     let pre, xks = seq_k fx sx [ (x, "", false); (l, "", false); (i, "", false) ] in
     let xs = List.map fst xks and ki = snd (List.nth xks 2) in
@@ -373,7 +374,8 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
         (pre' @ pre'', co, [ require_stmt fx sx (field_test co obj f) ]) in
     (* a field some class gives a class default: read (the default where it is not set), then
        recorded as set (snakehead::touch_field) *)
-    if (Syntax.Threads.atomic_fields () || Syntax.Threads.marked_stores () && holds_references f.fty) && (match obj.ty with TClass c -> not c.value | _ -> true) then
+    let own = Semantic.Thread_types.own_field obj.ty f in
+    if not own && (Syntax.Threads.atomic_fields () || Syntax.Threads.marked_stores () && holds_references f.fty) && (match obj.ty with TClass c -> not c.value | _ -> true) then
       let target = field_cpp ~write:true fx co obj f in
       let write cv =
         stores ?holder:(if holds_references f.fty && rereadable co then Some co else None) ~refs:(holds_references f.fty) target (if (not (is_member_field f.fty)) && holds_references f.fty then stored (stored_field_ty obj f) co cv else cv) in
@@ -381,7 +383,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     else
     let target = field_cpp ~update:true fx co obj f in
     let write = if (not (is_member_field f.fty)) && holds_references f.fty && new_object_aug f.fty then
-        Some (fun cv -> C.ExprS (C.Bin ("=", target, stored (stored_field_ty obj f) (field_holder obj co target) cv)))
+        Some (fun cv -> if own then stores_own f.fty target cv else C.ExprS (C.Bin ("=", target, stored (stored_field_ty obj f) (field_holder obj co target) cv)))
       else None in
     aug fx sx s ?write target target_h op x (pre @ pre' @ test) split
   | AugIndex (l, i, op, x) ->

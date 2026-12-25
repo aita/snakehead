@@ -249,12 +249,16 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   answers with `True`. The error may come where the loop with the change begins, before its first turn. A list written where typed
   code is given it (`s.items = [1]`, `s.rows.append([2])`, `f([3])`) is nobody else's, and there is no error; one with a
   name first is (`t = [1]`, `s.items = t`), though `t` is not used again.
+  `s.items = [0] * x` counts as written there too: where `x` is an object whose own `__rmul__` gives back a list that it
+  holds, a later change of `s.items` does not reach that list, without an error.
 - A dict of dynamic code that typed code takes as a `dict[str, Any]` (an argument, a field, `isinstance(x, dict)`) is one
   dict for both, and takes no key but a str from then on: `d[1] = x` in dynamic code is a `TypeError`, at that store,
   that names the hint; give typed code `dict(d)` where the dict has other keys later. Where the typed code only reads its
   argument, the dict stays as it was. One with a key that is no str is a `TypeError` where
   it is given.
 - `xs.sort()` whose elements' `__lt__` raises leaves the list as it was; CPython leaves it partly sorted.
+- `set(d)` of a dict calls each key's `__hash__` again; CPython takes the hashes that the dict keeps.
+- `a, b, *c = it` of an object whose `__next__` is its own calls its `__iter__` once; CPython calls it again for the rest.
 - `__radd__ = __add__` in a class body: a traceback names the method `__radd__` where CPython's says
   `__add__`, the function's own name.
 - `a += b` whose class's `__add__` returns NotImplemented (it has no `__iadd__`) raises the TypeError of

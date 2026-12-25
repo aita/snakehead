@@ -2563,9 +2563,79 @@ bool sdict_key(const Any& d, const Any& key, str& out)
     return false;
 }
 
-// d[key]'s value, or none (an unhashable key is an error)
+// Most keys are strs and small ints, whose hash and == run no code of the program and raise nothing. These find one in a
+// dict of any key that no other thread reaches, at once: the hash and the position; `ask` where the general way must.
+#if defined(__clang__) || defined(__GNUC__)
+#define SNK_AT_ONCE [[gnu::always_inline]] inline   // (snakehead's own macros do not reach a module's unit)
+#else
+#define SNK_AT_ONCE inline
+#endif
+using AnyTable = snakehead::detail::HashedTable<AnyKey, Any>;
+SNK_AT_ONCE AnyTable* own_table(const Any& a)
+{
+    if (a.type() != &DictObject<AnyKey, Any>::descriptor)
+        return nullptr;
+    auto* const d = static_cast<DictObject<AnyKey, Any>*>(a.object_unchecked());
+    // (one that became a dict[str, Any] keeps the descriptor)
+    return d->successor.word().load(std::memory_order_relaxed) == nullptr && !snakehead::detail::shared_now(d) ? &d->table : nullptr;
+}
+struct Place {
+    std::int64_t at, hash;
+};
+SNK_AT_ONCE Place place_of(const AnyTable& t, const Any& key)
+{
+    if (key.type() == &StrObject::descriptor) {
+        const auto* const k = static_cast<const StrObject*>(key.object_unchecked());
+        if (k == nullptr) [[unlikely]]
+            return {AnyTable::ask, 0};
+        std::int64_t h = k->kept_hash();
+        if (h == 0) [[unlikely]]
+            h = detail::hash_text(str_of(key));
+        h = detail::hash_seen_word(h);
+        return {t.find_at_once(h, [&](const AnyKey& held) {
+            if (held.a.type() != &StrObject::descriptor) [[unlikely]]
+                return held.a.type() == &int_type ? 0 : -1;
+            const auto* const x = static_cast<const StrObject*>(held.a.object_unchecked());
+            if (x == k) [[likely]]
+                return 1;
+            return x != nullptr && x->size == k->size && std::memcmp(x->data(), k->data(), k->size) == 0 ? 1 : 0;
+        }), h};
+    }
+    if (key.type() == &int_type && detail::word_bits == 64) {
+        const Int k = key.int_value();
+        const std::int64_t v = k.is_small() ? k.value() : std::numeric_limits<std::int64_t>::max();
+        constexpr std::int64_t own = std::int64_t{1} << 60;   // (within it, an int is its own hash, but for -1)
+        if (v < own && v > -own) [[likely]] {
+            const std::int64_t h = v == -1 ? -2 : v;
+            return {t.find_at_once(h, [&](const AnyKey& held) {
+                if (held.a.type() == &int_type) [[likely]]
+                    return held.a.same_bits(key) ? 1 : 0;
+                return held.a.type() == &StrObject::descriptor ? 0 : -1;
+            }), h};
+        }
+    }
+    return {AnyTable::ask, 0};
+}
+// d[key] = v at its place there; v may be an object made since the dict was
+void put_at(AnyTable& t, const Place& p, const Any& key, const Any& v)
+{
+    (void)detail::only_shaded(v);
+    if (p.at >= 0) [[likely]] {
+        Any& slot = t.entries.in_place(static_cast<std::size_t>(p.at)).value;
+        detail::dropping(slot);
+        slot = v;
+        return;
+    }
+    (void)detail::only_shaded(key);
+    (void)t.put(-1, static_cast<std::uint64_t>(p.hash), AnyKey{key}, v);
+}
+
+// d[key]'s value, or none; an unhashable key is an error
 std::optional<Any> dict_find(const Any& d, const Any& key)
 {
+    if (const AnyTable* const t = own_table(d))
+        if (const Place p = place_of(*t, key); p.at != AnyTable::ask)
+            return p.at < 0 ? std::nullopt : std::optional<Any>(t->entries[static_cast<std::size_t>(p.at)].value);
     if (is_adict(d))
         if (const std::optional<Any> v = adict_of(d).found(AnyKey{key}); v || raised() || !meets_successor(d))
             return v;
@@ -2575,6 +2645,9 @@ std::optional<Any> dict_find(const Any& d, const Any& key)
 
 void dict_set(const Any& d, const Any& key, const Any& v)
 {
+    if (AnyTable* const t = own_table(d))
+        if (const Place p = place_of(*t, key); p.at != AnyTable::ask)
+            return put_at(*t, p, key, v);
     if (is_adict(d)) {
         adict_of(d).set(AnyKey{key}, v);
         if (raised() || !meets_successor(d))
@@ -7311,6 +7384,11 @@ Any neg_other(Any a) { return run(Op::Neg, "", {a}); }
 
 Any getitem_other(Any a, Any key)
 {
+    if (const AnyTable* const t = own_table(a)) {
+        if (const Place p = place_of(*t, key); p.at >= 0) [[likely]]
+            return t->entries[static_cast<std::size_t>(p.at)].value;
+        return run(Op::GetItem, "", {a, key});
+    }
     if (is_index(key) && items_here(a)) {
         const auto& items = items_in(a)->items;
         std::int64_t i = key.int_value().value();
@@ -7334,6 +7412,15 @@ Any getitem_other(Any a, Any key)
 
 void setitem_other(Any a, Any key, Any v)
 {
+    if (AnyTable* const t = own_table(a)) {
+        if (const Place p = place_of(*t, key); p.at != AnyTable::ask) [[likely]] {
+            put_at(*t, p, key, v);
+            if (p.at < 0)
+                settle();   // (the table may have grown)
+            return;
+        }
+        return (void)run(Op::SetItem, "", {a, key, v});
+    }
     if (is_field_list(a) && is_index(key)) {
         const FieldList* const f = field_list(a);
         const std::int64_t k = key.int_value().value(), n = static_cast<std::int64_t>(f->kind->size(f->of)), i = k < 0 ? k + n : k;
