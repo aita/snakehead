@@ -1040,6 +1040,33 @@ struct HashedTable {
         }
     }
 
+    // The same where no code of the program may run, for a table no other thread reaches: same(held) says
+    // whether a key of the hash h is the one asked for (1), is not (0), or that only find() can tell (-1);
+    // then the result is ask.
+    static constexpr std::int64_t ask = -2;
+    template <class Same>
+    SNAKEHEAD_INLINE std::int64_t find_at_once(std::int64_t h, Same&& same) const
+    {
+        if (index.empty())
+            return -1;
+        const std::uint64_t mask = index.size() - 1;
+        std::uint64_t perturb = static_cast<std::uint64_t>(h);
+        for (std::uint64_t i = perturb & mask;; perturb >>= 5, i = (i * 5 + perturb + 1) & mask) {
+            const std::int64_t at = index[static_cast<std::size_t>(i)];
+            if (at == unused)
+                return -1;
+            if (at == dummy)
+                continue;
+            const Entry& e = entries[static_cast<std::size_t>(at)];
+            if (e.hash != h)
+                continue;
+            if (const int is = same(e.key); is > 0) [[likely]]
+                return at;
+            else if (is < 0)
+                return ask;
+        }
+    }
+
     // f(at, the key's hash) under the lock of the table's holder, as Table::locked(); f is not called
     // where __hash__ or __eq__ raised: the exception is pending. They run without the lock.
     template <class Lock, class F>
