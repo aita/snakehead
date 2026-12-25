@@ -35,6 +35,10 @@ while the mark is under way, and what dies meanwhile stays until the next one.
 | 96 KiB | 1,500 | 82% | 129 ms | 133 ms |
 | 128 KiB | 1,500 | 60% | 151 ms | 3.6 ms |
 
+**And holes lie elsewhere.** Three programs of the corpus that just fitted in 256 KiB (`dyn_dict_items`, `io_mixed_text`, `std_tempfile`) end for want of memory with the
+steps: 58 to 171 KB are free, but no block of the 24 to 64 KB asked for, as what the C stack may refer to stays where it is when the arena is compacted. Ending the sweep before a
+large block is taken did not change that.
+
 So this is no bound that holds always: a compaction, too, is done whole. It is for a program that keeps two fifths of its arena free.
 
 ## 2. How it works
@@ -65,7 +69,8 @@ from overflowing, after which all marked blocks from the first that had no room 
 - `SNAKEHEAD_GC_MINI_STEPS_TEST=1` in the environment, on a PC: a step of one unit at every safe point, and **each mark is checked by a whole one**; an object that the steps
   missed ends the program. With the barrier taken out the check finds it. With three of five calls of it left out it finds nothing in the same program: most objects are heard of
   twice, when they are made and when they are stored.
-- `tests/corpus_test.py --gc-mini --gc-steps` runs the corpus so in a 256 KiB arena, `tests/runtime_test.py --gc-mini --gc-steps` the runtime's tests.
+- `tests/corpus_test.py --gc-mini --gc-steps` runs the corpus so in a 256 KiB arena (the whole of it, 2026-12-25: no mark missed an object, and but for the three above every program does
+  what it does with the collector as it was), `tests/runtime_test.py --gc-mini --gc-steps` the runtime's tests.
 
 ## 4. What was looked at and left
 

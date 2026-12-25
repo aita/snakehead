@@ -680,7 +680,8 @@ namespace {
 // A collection at a safe point, where every frame under way is rooted: the mini collector scans no stack for it
 struct RootsKnown {
 #if defined(SNAKEHEAD_GC_MINI)
-    RootsKnown() { snakehead::gc::mini::set_roots_known(true); }
+    // (but in a job: it runs on its caller's thread, whose C++ holds the Future it is of, and there is one heap)
+    RootsKnown() { snakehead::gc::mini::set_roots_known(&snakehead::gc::current_heap() == &snakehead::gc::default_heap()); }
     ~RootsKnown() { snakehead::gc::mini::set_roots_known(false); }
 #else
     RootsKnown() {}
