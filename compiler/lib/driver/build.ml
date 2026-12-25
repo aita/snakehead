@@ -766,7 +766,6 @@ let runtime_pch ?runtime_time (t : Toolchain.t) ~runtime ~defines ~dir =
          if (match mtime cf with Some t -> t >= made | None -> false) && headers_current ch then begin
            copy_file_atomic ch headers;
            copy_file_atomic cf pch;
-           copy_file_atomic (cf ^ ".read") (pch ^ ".read");
            if Sys.file_exists pch then Toolchain.write_file_atomic kf stamp
          end
        | None -> ());

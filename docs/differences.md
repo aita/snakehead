@@ -438,7 +438,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   `yield from` a generator whose send type has None in one sent another type (what a `next()`
   of the outer one sends the inner one would be the outer type's nothing, not the None
   CPython sends); a generator nested in a generic function, one nested anywhere
-  with default values, `/`, `*` or `*args`, or sharing a variable assigned again or `nonlocal`.
+  with default values, `/`, `*`, `*args` or `**kwargs`, or sharing a variable assigned again or `nonlocal`.
 - In dynamic code, a generator expression that reads a variable of the comprehension around it, unless
   it is used up at once (`[(x + i for x in xs) for i in r]`; `[tuple(x + i for x in xs) for i in r]`
   is supported), and one in a generator that reads a parameter the generator changes.

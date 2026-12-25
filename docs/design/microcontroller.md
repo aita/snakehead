@@ -2,7 +2,8 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: built in part** (checked 2026-12-25). Not built: a JIT through the C++ compiler (section 7).
+**Status: built in part** (checked 2026-12-25). Not built: a JIT through the C++ compiler and unchecked
+indexing (section 7), and a compiler on the device (section 1).
 The Pico's build has not run on the board yet (section 10, point 4).
 
 This note covers running Snakehead programs on a microcontroller. The first target is the RP2040
@@ -295,7 +296,7 @@ We do **not** split the registers physically into separate banks for ints, float
   Making one is `BOX`, reading a member the narrowing made sure of is `UNBOX`, and
   `isinstance` is `ANYIS`; a union of some of the members is the same word.
 
-### 4.5 NaN-boxing: not for typed registers, a candidate for `Any`
+### 4.5 NaN-boxing: for `Any`, not for typed registers
 
 - **Not for typed registers.** An `int` must hold the full 64-bit range, and a NaN box has at most
   about 51 bits of payload. Typed registers also need no tag in the first place.
@@ -411,13 +412,13 @@ What the bytecode has for a JIT:
 - **Frames are plain register windows,** so a side exit can rebuild an interpreter frame.
 - **Type feedback** for dynamic opcodes is collected in their cache slots.
 
-A baseline JIT by copy-and-patch, for desktops, is built on this bytecode as an option: [jit.md](jit.md)
+A baseline JIT by copy-and-patch, for desktops, is built on this bytecode as an option, for x86-64 Linux: [jit.md](jit.md)
 has how it works and what it measured. It is decided to be on by default in 0.4.
 
 ### One bytecode for the interpreter and a JIT
 
-- **A JIT reads the interpreter's bytecode** together with its side tables (register types, caches,
-  type feedback).
+- **A JIT reads the interpreter's bytecode** together with its side tables. The baseline JIT uses the register
+  types and has inline caches of its own; the interpreter's caches and type feedback are there for a later one.
 - **An SSA IR**, which the baseline JIT does not have, would be built in memory and never stored.
 - **Deoptimization stays simple.** Returning to the interpreter lands at the same pc with the same
   register layout, so no translation table is needed. LuaJIT also uses one bytecode for its
@@ -573,7 +574,7 @@ section 9.14.
 | Part | Where | Size |
 |---|---|---|
 | Opcode list (157 opcodes) | `runtime/vm/opcodes.def`; the compiler's copy is checked against it by `tests/vm_test.py` | |
-| VM: loader, linker, dispatch loop, natives | `runtime/vm/vm.cpp`, `vm.hpp` | ~2,000 lines then (now vm.cpp ~8,600, and `dynamic.inc` ~6,200) |
+| VM: loader, linker, dispatch loop, natives | `runtime/vm/vm.cpp`, `vm.hpp` | ~2,000 lines then (now vm.cpp ~8,600, and `dynamic.inc` ~6,300) |
 | Desktop runner | `runtime/vm/shvm_main.cpp`, built by `runtime/vm/build.py` | |
 | Backend: HIR to images | `compiler/lib/vm/vmgen.ml` | ~1,400 lines then (~4,800 now) |
 | Commands | `snakehead vm FILE [-o IMG] [--run]`, `snakehead repl [--device CMD]` (`compiler/bin/vm_cmd.ml`, `repl.ml`) | |
@@ -1460,8 +1461,8 @@ each resumption: `next()` or a `for` loop resuming `x = yield v` raises the C++ 
 
 **Unions are `Any`s** (section 4.4). Their members may be int, float, bool, None, str, lists,
 dicts and objects. Members an `Any` cannot tell apart from another (an enum's int, a
-fixed-width int, a type variable) or holds converted (a tuple) were refused at first; enums and
-tuples came later (section 9.12). This covers
+fixed-width int, a type variable) or holds converted (a tuple) were refused at first; type arguments,
+tuples and enums came later (section 9.12), but for a Flag and a fixed-width int. This covers
 `Optional[int]` and the other optionals of a scalar, which had no word for None before.
 
 **Generic functions are compiled per instance**, as C++ instantiates a template.
