@@ -1368,7 +1368,8 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
     (if c.value then
        C.MText "static const snakehead::Descriptor descriptor;"
        :: (if value_boxes c then [ C.MText "using value_box_ = void;   // (dynamic code holds it in a snakehead::ValueBox)" ] else [])
-     else [ C.MText "static const snakehead::GcType gc_type;"; C.MText "static const snakehead::Descriptor descriptor;" ])
+     else [ C.MText "static const snakehead::GcType gc_type;"; C.MText "static const snakehead::Descriptor descriptor;" ]
+       @ (if Semantic.Thread_types.is_unshared c then [ C.MText "using never_shared_ = void;   // (no other thread reaches an object of it: snakehead::never_shared)" ] else []))
     @ classvars
     @ fields
     @ set_bits

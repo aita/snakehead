@@ -10,7 +10,8 @@
 
    What the walk cannot follow makes every class one that may be promoted: an Any, a Protocol, an iterator, an
    exception (its args), a host's class, a type parameter that is not its class's own, dynamic code, reflection, a C library, a job.
-   Under a host nothing is said to be unshared: it may share anything (Handle::share, begin_sharing).
+   Under a host that shares objects (Handle::share, begin_sharing) nothing is said to be unshared: build(host_shares=True) says that it
+   does, and one that does not say so is refused both. What it keeps otherwise it uses on the program's own thread.
 
    The proof is tested in every build: such a class's objects have a type whose promotion is a fatal error
    (snakehead::never_shared). *)
@@ -27,7 +28,7 @@ let nothing : string option ref = ref None
 
 let is_unshared (c : cls) =
   let g = generic_of c in
-  Syntax.Threads.atomic () && begin
+  Syntax.Threads.marked_stores () && begin
     let r = Hashtbl.mem unshared (g.cmod, g.cname) in
     Facts.note "unshared-class" (g.cmod ^ "." ^ g.cname) (fun () -> if r then "1" else "0");
     r
@@ -52,9 +53,9 @@ let program (p : program) =
   Hashtbl.reset unshared;
   nothing := None;
   let anything what = raise (Anything what) in
-  if Syntax.Threads.atomic () then try
+  if Syntax.Threads.marked_stores () then try
     if !Syntax.Threads.always then anything "every program is built as one with threads";
-    if not !Syntax.Threads.whole then anything "a host may share any object";
+    if not (!Syntax.Threads.whole || !Syntax.Threads.host_keeps) then anything "a host may share any object (build(host_shares=True), or no `snakehead build`)";
     if Hashtbl.length Ffi.modules > 0 then anything "a C library may keep an object";
     let funcs = program_funcs p and classes = program_classes p in
     let bodies = List.map (fun (f : func) -> f.body) funcs @ List.map (fun (m : meth) -> m.mbody) (program_meths p)
@@ -132,7 +133,7 @@ let program (p : program) =
       | Call (Builtin { bk = Reflect _; _ }, _, _) -> anything "reflection"
       | Call (Builtin { bk = ExecutorNew; _ }, _, _) -> anything "an executor"
       (* (a C++ function that may keep what it is given: threading's own takes the Thread) *)
-      | Call ((Func f | Generic (f, _)), xs, _) when f.extern <> None && f.fmod <> "threading" ->
+      | Call ((Func f | Generic (f, _)), xs, _) when f.extern <> None && f.fmod <> "threading" && Stdmods.is_std_module f.fmod ->
         List.iter (fun (y : expr) -> match y.ty with TFunc _ | TOptional (TFunc _) | TClass _ | TAny -> given y | _ -> ()) xs
       | _ -> () in
     let stmt (s : stmt) =
@@ -158,7 +159,7 @@ let program (p : program) =
 
 (* `snakehead check --opts` *)
 let report () =
-  if not (Syntax.Threads.atomic ()) then []
+  if not (Syntax.Threads.marked_stores ()) then []
   else match !nothing with
     | Some what -> [ "threads: an object of any class may be shared: " ^ what ]
     | None ->

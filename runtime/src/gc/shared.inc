@@ -60,6 +60,7 @@ struct Bits {
 static_assert(offsetof(Bits, locks) == 0);
 
 constinit std::atomic<bool> shared_marking{false};
+constinit std::atomic<bool> several_threads{true};
 
 #if defined(SNAKEHEAD_GC_MUTANTS)
 int mutant = 0;
@@ -460,6 +461,23 @@ bool heap_entry(std::uint16_t e) noexcept
 
 /* -- shading for the shared cycle ----------------------------------------------- */
 
+/* An object whose type has no trace function: whoever marks it is done with it. */
+bool refers_to_nothing(const Type *t) noexcept
+{
+    return t != nullptr && t->trace == nullptr && t->trace_range == nullptr;
+}
+
+/* w |= bits, and what was there: with one thread left (one_thread_left()) in two plain steps. */
+std::uint64_t put_bits(std::atomic<std::uint64_t> &w, std::uint64_t bits, std::memory_order order) noexcept
+{
+    if (one_thread_left()) {
+        const std::uint64_t was = w.load(std::memory_order_relaxed);
+        w.store(was | bits, std::memory_order_release);
+        return was;
+    }
+    return w.fetch_or(bits, order);
+}
+
 /* o is shared: marked for the cycle under way, and grey if this call marked it
  * (onto `direct`, the cycle's own stack, or else the calling thread's heap's
  * buffer, which the cycle takes at the boundary). */
@@ -469,8 +487,10 @@ void shade(const Object *o, detail::Stack *direct) noexcept
     Bits *b = bits_of(c.page);
     if (b == nullptr)
         return;
-    if ((b->smark[c.word()].fetch_or(c.bit(), std::memory_order_acq_rel) & c.bit()) != 0)
+    if ((put_bits(b->smark[c.word()], c.bit(), std::memory_order_acq_rel) & c.bit()) != 0)
         return;
+    if (refers_to_nothing(o->type))
+        return;  /* (reached, and nothing in it to trace) */
     if (direct != nullptr) {
         direct->push(const_cast<Object *>(o));
         return;
@@ -537,7 +557,7 @@ struct WalkContext {
 
 /* The counts of what the thread's stores promoted, kept in its heap's records and brought to the counters all
  * threads share a few KiB at a time: an atomic addition costs as much as the rest of a small object's promotion. */
-inline constexpr std::uint64_t count_at = 4096;
+inline constexpr std::uint64_t count_at = 4096, count_marking = 1024;
 void count_promoted(Records &r) noexcept
 {
     g_counters.promoted_bytes.fetch_add(r.uncounted_bytes, std::memory_order_relaxed);
@@ -546,12 +566,17 @@ void count_promoted(Records &r) noexcept
     r.uncounted_objects = 0;
 }
 
-void promote(const Object *o, std::uint16_t e, std::atomic<std::uint64_t> Counters::*how,
-             const WalkContext *walk = nullptr) noexcept
+std::uint64_t bytes_of(const Cell &c) noexcept
 {
-    const std::uint16_t id = e & id_mask;
-    const Cell c = cell_of(o);
-    Bits *b = ensure_bits(c.page, id);
+    return c.page->kind == detail::PageKind::run ? std::uint64_t{c.page->run_pages} * page_size : c.page->cell;
+}
+
+/* o's bits for its promotion: whether this thread set them, and whether a cycle under way has o to trace yet. */
+struct Promotion {
+    bool won, grey;
+};
+SNAKEHEAD_GC_INLINE Promotion set_promoted(const Object *o, std::uint16_t id, const Cell &c, Bits *b) noexcept
+{
     if (b->settled.load(std::memory_order_acquire) != g_marks.load(std::memory_order_acquire)) [[unlikely]] {
         Owner &w = owner(id);
         lock_owner(w);
@@ -562,13 +587,12 @@ void promote(const Object *o, std::uint16_t e, std::atomic<std::uint64_t> Counte
      * either not promoted yet or promoted and marked */
     bool grey = false;
     if (detail::shared_marking.load(std::memory_order_acquire) && !SNAKEHEAD_GC_MUT(8))
-        grey = (b->smark[c.word()].fetch_or(c.bit(), std::memory_order_acq_rel) & c.bit()) == 0;
+        grey = (put_bits(b->smark[c.word()], c.bit(), std::memory_order_acq_rel) & c.bit()) == 0;
     if (reinterpret_cast<const char *>(o) != cell_start(c))
-        b->offset[c.word()].fetch_or(c.bit(), std::memory_order_acq_rel);
+        (void)put_bits(b->offset[c.word()], c.bit(), std::memory_order_acq_rel);
     else if ((b->offset[c.word()].load(std::memory_order_acquire) & c.bit()) != 0)
         b->offset[c.word()].fetch_and(~c.bit(), std::memory_order_acq_rel);
-    const bool won = (b->shared[c.word()].fetch_or(c.bit(), std::memory_order_seq_cst) & c.bit()) == 0;
-    Owner &w = owner(id);
+    const bool won = (put_bits(b->shared[c.word()], c.bit(), std::memory_order_seq_cst) & c.bit()) == 0;
 #if defined(SNAKEHEAD_GC_STORE_ENTRY)
     if (won) {
         if (o->type->on_share != nullptr)
@@ -583,6 +607,17 @@ void promote(const Object *o, std::uint16_t e, std::atomic<std::uint64_t> Counte
             (entry.fetch_or(mixed_bit, std::memory_order_seq_cst) & mixed_bit) == 0)
             g_counters.mixed_pages.fetch_add(1, std::memory_order_relaxed);
     }
+    return {won, grey};
+}
+
+void promote(const Object *o, std::uint16_t e, std::atomic<std::uint64_t> Counters::*how,
+             const WalkContext *walk = nullptr) noexcept
+{
+    const std::uint16_t id = e & id_mask;
+    const Cell c = cell_of(o);
+    const auto [won, first] = set_promoted(o, id, c, ensure_bits(c.page, id));
+    const bool grey = first && !refers_to_nothing(o->type);
+    Owner &w = owner(id);
     /* Another region's promotion (a load check, a store into an unscanned
      * holder: the store entry that promotes one object at a time, which Snakehead's code does not use) is paired with the owner's stores that still take the object for
      * a local holder (shared.hpp, store()): the bits above are set, and what
@@ -603,7 +638,7 @@ void promote(const Object *o, std::uint16_t e, std::atomic<std::uint64_t> Counte
     }
     if (!won)
         return;  /* promoted already (and posted by whoever did) */
-    const std::uint64_t bytes = c.page->kind == detail::PageKind::run ? std::uint64_t{c.page->run_pages} * page_size : c.page->cell;
+    const std::uint64_t bytes = bytes_of(c);
     if (Heap &h = *detail::current; h.state.id == id) {
         Records &r = records(h);
         r.promoted_in_mark = true;  /* (read in a mark alone) */
@@ -1121,7 +1156,7 @@ void set_scanned(const Object *o) noexcept
 {
     const Cell c = cell_of(o);
     /* (release: a store that then finds the holder scanned also finds what it referred to promoted) */
-    bits_of(c.page)->scanned[c.word()].fetch_or(c.bit(), std::memory_order_release);
+    (void)put_bits(bits_of(c.page)->scanned[c.word()], c.bit(), std::memory_order_release);
 }
 
 /* The walk: up to max_objects promoted objects of the heap, each one's
@@ -1240,21 +1275,6 @@ Access promote_from(const Object *value, bool bound) noexcept
         if (!heap_entry(e) || promoted(value))
             return Access::ok;
     }
-    const Type *const type = value->type;
-    if (type != nullptr && type->trace == nullptr && type->trace_range == nullptr && !region_bound(type)) {
-        /* (an object that refers to nothing, the thread's own: no walk) */
-        const std::uint16_t e = detail::entry_of(value);
-        const Cell c = cell_of(value);
-        const Bits *b = bits_of(c.page);
-        if ((e & id_mask) == h.state.id && (b == nullptr || !test_bit(b->local, c))) {
-            std::vector<Object *> &list = records(h).to_enter;
-            const WalkContext context{&list, h.state.id};
-            promote(value, e, &Counters::promoted_at_store, &context);
-            list.clear();
-            set_scanned(value);
-            return Access::ok;
-        }
-    }
     /* (the heap's own two lists, kept from one promotion to the next: nothing in here comes back to it) */
     std::vector<Object *> &list = records(h).to_enter;
     std::vector<const Object *> &children = records(h).referred;
@@ -1327,18 +1347,47 @@ void publish_whole(const Object *o) noexcept
     set_scanned(o);
 }
 
+namespace {
+
+/* promote_graph() of the thread's own object that refers to nothing, which most of what is stored is: no walk, no list.
+ * False: value is no such object, or shared already. */
+bool promote_alone(Heap &h, const Object *value) noexcept
+{
+    const std::uint16_t e = detail::entry_of(value);
+    const std::uint16_t id = e & id_mask;
+    if (!heap_entry(e) || id != h.state.id || !refers_to_nothing(value->type) || region_bound(value->type))
+        return false;
+    const Cell c = cell_of(value);
+    Bits *const b = ensure_bits(c.page, id);
+    if (test_bit(b->shared, c) || test_bit(b->local, c) || !set_promoted(value, id, c, b).won)
+        return false;
+    Records &r = records(h);
+    const std::uint64_t bytes = bytes_of(c);
+    r.promoted_in_mark = true;
+    r.promoted_bytes += bytes;
+    r.uncounted_bytes += bytes;
+    r.uncounted_objects += 1;
+    (void)put_bits(b->scanned[c.word()], c.bit(), std::memory_order_release);
+    return true;
+}
+
+}  // namespace
+
 Access promote_graph(const Object *value) noexcept
 {
     /* (W1's half for the stored value: one shared already; promotion shades the rest) */
-    if (detail::shared_marking.load(std::memory_order_acquire) && !SNAKEHEAD_GC_MUT(50)) [[unlikely]]
-        shade_if_shared(value);
-    const Access a = promote_from(value, false);
+    Access a = Access::ok;
+    if (!promote_alone(*detail::current, value)) {
+        if (detail::shared_marking.load(std::memory_order_acquire) && !SNAKEHEAD_GC_MUT(50)) [[unlikely]]
+            shade_if_shared(value);
+        a = promote_from(value, false);
+    }
     /* a shared cycle is due: asked for at the storing thread's next safe point */
     if (Records *r = detail::current->records;
-        r != nullptr && (r->uncounted_bytes >= count_at ||
-                         /* (while a cycle marks, each promotion asks: the steps that this brings are what lets the
-                          * marking keep up with threads that promote much and allocate little else) */
-                         (r->uncounted_bytes != 0 && detail::shared_marking.load(std::memory_order_relaxed)))) {
+        r != nullptr && r->uncounted_bytes >= count_marking &&
+        /* (while a cycle marks it is asked more often: the steps that this brings are what lets the marking keep up with
+         * threads that promote much and allocate little else) */
+        (r->uncounted_bytes >= count_at || detail::shared_marking.load(std::memory_order_relaxed))) {
         count_promoted(*r);
         if (shared_cycle_due()) [[unlikely]]
             detail::set_step_at(detail::current->state, 0);

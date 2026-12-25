@@ -571,7 +571,7 @@ values asks the list's header at its end before it takes the lock to see whether
 the program's one generator, and takes a lock word. aobench, time against no threads: 1.37 to 1.31, and 1.22 to 1.16 with a generator of its own for each row (what
 is left of the first is two atomic operations a number, as every thread draws from one generator, whose numbers are in order as CPython's are).
 
-**Classes that no other thread reaches. Built** (`Semantic.Thread_types`), for stand-alone programs. An object is shared when it is
+**Classes that no other thread reaches. Built** (`Semantic.Thread_types`). An object is shared when it is
 promoted, and that begins at three places: a module variable that a started thread may touch (`Thread_vars`), what a Thread is given,
 and what a C++ function keeps. The types of these lead to every class of which an object may be promoted: by the elements of
 containers, the fields of a class, its bases and every class below it, and what the program's function values hold.
@@ -582,10 +582,54 @@ The fields of every other class are plain ones, and a store into one asks nothin
 - A field counts as its declaring class's, so that each access of it, through whichever class, is of one kind.
 - **A hole in the proof ends the program**, in a release build too: the type of such a class has an `on_share` that is a fatal error
   naming the class (`snakehead::never_shared`), called before another thread can reach the object. It costs nothing otherwise.
-- **Under a host** nothing is left out: `Handle::share()` and `begin_sharing()` may share anything.
+- **Under a host** that says `build(host_shares=True)` nothing is left out: `Handle::share()` and `begin_sharing()` may share anything.
+  One that does not say it is refused both where they could (`tests/host_shares_test.py`), and the walk decides as in a stand-alone program.
 
 `tests/cases/threads_unshared.py` has an object for each way to another thread, and `threads_unshared_bound.py` one more; with a rule of the
 walk left out the program ends with the fatal error (each of eight was tried).
+
+Under `--threads=racy` the proof holds as well, and takes away the two questions that racy keeps: the holder's header at the store of a
+reference, and whether a cycle marks before a list's change, where the list's elements are of such a class (`kept_apart`,
+core.hpp: a list that leads to an unshared class is itself reached by no other thread, or the walk had met the class). The second is asked
+all the same in a debug build and with a collection at every safe point, where a hole in the proof ends the program.
+
+**One thread left. Built** (`gc::one_thread_left`). A thread that reads the program's data while it loads leaves all of it shared for good,
+and each later store into a list took and let go its lock: two atomic read-modify-writes, which take longer than everything
+else the store does. While one thread alone is there nobody looks at a lock, so none is taken, and the bits that a promotion
+sets are set in two plain steps.
+
+- *Who says it.* The World's list of threads (`link`, `unlink`): with one in it, it is so.
+- *It becomes false* in `Thread.start()`, on the one thread, before the second exists. A lock is held inside one
+  operation, with no program code under it, so no operation that found it true is under way.
+- *It becomes true* when the last thread but one left the list, as the last thing it does: its region was handed over. The
+  thread that is left may be between a lock's two ends then. It took the lock with an atomic operation and lets it go as it took it
+  (`HeldLock` says whether there is one to let go). The flag is read with acquire, so the thread sees all that the other changed.
+- *A host's own threads* are in no list. `Handle::share()` and `begin_sharing()` say that there may be some, for good. One that enters
+  script code without either is the fatal error, now also in a program that has started a thread itself.
+- A read without the lock looks at the lock's word three times to see that nobody changed the list meanwhile. It looks at none then.
+
+`tests/cases/threads_one_left.py` goes from one thread to several and back; half of the random interleavings of
+`test_gc_concurrent.cpp` run so too.
+
+**What refers to nothing is published by a way of its own** (`promote_alone`): its page's bits, the header's bit and two counts, with no
+walk and no list. A cycle that marks has nothing to trace in it, so it is marked and not put with the grey ones. And while a cycle marks, each
+promotion added to the counts that all threads share and asked for a step of the collector at the next safe point; now each KiB
+promoted does.
+
+Against no threads, time of a frame (instructions in brackets), clang 18, `--release --no-debug`:
+
+| | lcg | entities | tiles | churn | pool |
+|---|---|---|---|---|---|
+| nothing shared, before | 1.07 (1.26) | 1.10 (1.41) | 0.90 (1.06) | 1.05 (1.03) | 1.12 (1.23) |
+| nothing shared | 1.01 (1.06) | 1.01 (1.02) | 0.96 (1.02) | 0.95 (0.96) | 1.04 (1.01) |
+| nothing shared, racy | 1.02 (1.00) | 1.01 (1.02) | 1.02 (1.07) | 1.04 (1.07) | 1.04 (1.04) |
+| `+held`, before | 1.55 | 1.10 | 4.12 | 5.18 | 1.92 |
+| `+held` | 1.42 (1.70) | 1.20 (1.53) | 1.58 (1.84) | 3.12 (3.48) | 1.70 (1.79) |
+| `+held`, racy | 1.17 (1.32) | 1.03 (1.09) | 1.02 (1.07) | 2.95 (3.50) | 1.20 (1.17) |
+
+(Before: 81d1ad664; the times move by some 5% from run to run, those of entities and pool by more. The memory of `churn` is part of its gain:
+under a host the shared heap was not collected at all.) `churn` stays the dear one: every object it makes goes into a shared list, so only a
+cycle of the shared heap frees it, and each frame writes to memory that the last one did not leave in the cache. Racy costs as much there.
 
 ## 10. Reads without the lock
 
@@ -711,6 +755,23 @@ runs in turn. The noise with 4 threads and writes is 10 to 20%.
 **Tested**: `tests/cases/threads_reads.py` and `threads_reads_dicts.py`: three threads read at random while one changes the
 containers in each way there is, with every program of the corpus that has threads under ThreadSanitizer and, with a collection at every
 safe point, AddressSanitizer. The first found that `sort(key=)` sorted a block a read could still see.
+
+**Several threads that write one object.** Measured on 4 cores, 2 million operations shared out among the threads, nanoseconds for each by the clock:
+
+| | 1 thread | 2 | 4 |
+|---|---|---|---|
+| `xs[i] = v`, one list | 23 | 49 | 69 |
+| `d[k] = v`, one dict | 24 | 61 | 87 |
+| `xs[i] = v`, a list for each thread, all of them shared | 23 | 13 | 7 |
+| `with lock: c.n += 1` | 21 | 63 | 79, now 53 |
+| a microsecond under a `Lock` and one outside of it, a hundredth of the two | 19 | 40, now 12 | 37, now 17 |
+
+- *The containers' lock* costs what the machine asks. A model of it (a lock word, a length and a pointer in one cache line, a store under it) takes as
+  long with the waiting that is built, and mostly longer with each of three others: looking all the time, with and without a pause, and one atomic
+  operation in place of a look and a compare and exchange. What is left is two cache lines that go from core to core for each write.
+  Fewer would take another container.
+- *A `threading.Lock`* went to sleep as soon as it found itself held. It looks again for some four microseconds first now (`detail::acquire`), also where
+  others sleep already: the one who is running takes it without the system's help. A stop asked for ends the looking.
 
 ## 11. A change of a long container while a cycle marks
 

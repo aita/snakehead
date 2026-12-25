@@ -359,7 +359,7 @@ public:
     // under way asks for were tested at each store.)
     SNAKEHEAD_INLINE bool store_element(std::int64_t at, T value) const
     {
-        if (detail::marked_now(o_)) [[unlikely]]
+        if (marked_now()) [[unlikely]]
             return itself().store_shared(at, std::move(value));
         const auto n = static_cast<std::int64_t>(o_->items.shown_size());
         const std::int64_t i = at < 0 ? at + n : at;
@@ -445,7 +445,12 @@ public:
             }
         }
 #endif
-        return itself().item_shared(at, out);
+        // (into a value of its own: a function apart that is given `out` keeps the caller's local in memory, at each read of
+        // a list that no other thread reaches as well)
+        T value = out;
+        const bool found = itself().item_shared(at, value);
+        out = std::move(value);
+        return found;
     }
     // (Apart: inline, the calls on the way to a lock
     // made what the loop around it computes be kept in memory.)
@@ -479,6 +484,16 @@ public:
 #else
         return detail::only_shaded(value);
 #endif
+    }
+
+    // Before a change in place, under racy (detail::marked_now)
+    SNAKEHEAD_INLINE bool marked_now() const noexcept
+    {
+#if defined(SNAKEHEAD_THREADS_RACY)
+        if constexpr (detail::kept_apart<T>())
+            return false;
+#endif
+        return detail::marked_now(o_);
     }
 
     // Whether no other thread reaches it. A loop that shares nothing asks once, before it, and gives the
@@ -544,7 +559,7 @@ public:
     {
         if (!changing()) [[unlikely]]
             return;
-        if (o_->items.shown_full() || detail::marked_now(o_)) [[unlikely]] {
+        if (o_->items.shown_full() || marked_now()) [[unlikely]] {
             itself().append_full(std::move(value));
             return;
         }
@@ -575,7 +590,7 @@ public:
         if (!changing()) [[unlikely]]
             return unfilled<T>();
         const std::size_t n = o_->items.shown_size();
-        if (n == 0 || detail::marked_now(o_)) [[unlikely]]
+        if (n == 0 || marked_now()) [[unlikely]]
             return itself().pop_shared();   // (or it is empty)
         T v = Slot::get(o_->items[n - 1]);
         o_->items.pop_back_unshared();
@@ -1289,6 +1304,17 @@ private:
     template <bool Element>
     SNAKEHEAD_INLINE Read read_once(const std::atomic<detail::LockWord>& lock, std::int64_t at, std::int64_t& n, void* out) const
     {
+        // (one thread left: nobody changes it meanwhile, and the word says nothing)
+        if (snakehead::gc::one_thread_left()) {
+            n = static_cast<std::int64_t>(o_->items.size_now());
+            if constexpr (Element) {
+                const std::int64_t i = at < 0 ? at + n : at;
+                if (static_cast<std::uint64_t>(i) >= static_cast<std::uint64_t>(n)) [[unlikely]]
+                    return Read::outside;
+                ::new (out) typename Slot::type(o_->items[static_cast<std::size_t>(i)]);
+            }
+            return Read::found;
+        }
         const detail::LockWord before = lock.load(std::memory_order_acquire);
         if ((before & detail::lock_state) != detail::lock_free) [[unlikely]]
             return Read::not_now;
