@@ -365,6 +365,15 @@ Int thread_number();         // a number of the calling thread's own, given to n
 
 }  // namespace snakehead::decimal
 
+// importlib.import_module and sys.path in a program that holds the register VM: defined there (runtime/vm/loading.inc)
+SNAKEHEAD_EXPORT namespace snakehead::loading {
+
+Any import_module(const str& name);
+list<str> search_path();
+void provide(const str& name, const str& names, const Any& get);   // a module of the program's (stdlib/importlib.py)
+
+}  // namespace snakehead::loading
+
 // struct (snakehead/stdlib/struct.py): the typed reads and writes of one item of a format. The
 // offsets are checked before (once for a whole format, by the module), so these check nothing but
 // a float too large for its format.

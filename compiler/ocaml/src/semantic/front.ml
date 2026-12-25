@@ -216,12 +216,17 @@ let find_in dirs pyname =
       else if Sys.file_exists (base ^ ".py") then Some (base ^ ".py", false)
       else None) (candidates_in dirs pyname)
 
+(* A module that the compiler writes for the program, its name and its path for [given]: what a program that loads
+   modules gives them (Driver.Exports) *)
+let made_module : (string * string) option ref = ref None
+
 (* The file of a module: in the first directory of the search path that has it. For an
    unshadowable name the standard modules' directory comes first. *)
 let find_file st pyname =
-  match Hashtbl.find_opt Enum_twins.made pyname with
-  | Some (path, _) -> Some (path, false)
-  | None ->
+  match Hashtbl.find_opt Enum_twins.made pyname, !made_module with
+  | Some (path, _), _ -> Some (path, false)
+  | None, Some (name, path) when name = pyname -> Some (path, false)
+  | None, _ ->
   let first = List.hd (String.split_on_char '.' pyname) in
   let dirs = search_path st in
   let dirs = match Lazy.force Stdmods.dir with

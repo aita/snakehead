@@ -1180,6 +1180,29 @@ Any function(fn<Sig> f, const FuncInfo* info, typename FnBox<Sig>::Thunk thunk)
     return Any::of_object(&FnBox<Sig>::descriptor, b);
 }
 
+#if defined(SNAKEHEAD_VM_BORDER)   // (a program that loads modules, whose functions typed code takes)
+bool is_callable(const Any& a);
+template <class R, class... A>
+struct AnyCallable {
+    using How = R (*)(const Any& f, A... a);
+    Any f;
+    How how;
+    R operator()(A... a) const { return how(f, a...); }
+    void trace_fields(Tracer& t) const { trace(t, f); }
+};
+// An Any where typed code takes a Callable: the function itself, where it is typed code's own of that type, else one that
+// calls it as dynamic code does (how: the arguments boxed, the result converted)
+template <class R, class... A>
+fn<R(A...)> to_callable(const Any& a, const char* want, typename AnyCallable<R, A...>::How how)
+{
+    if (a.type() == &FnBox<R(A...)>::descriptor)
+        return static_cast<const FnBox<R(A...)>*>(a.object())->f;
+    if (!is_callable(a))
+        return expected(a, want), fn<R(A...)>();
+    return fn<R(A...)>(AnyCallable<R, A...>{a, how});
+}
+#endif
+
 // The object of a module's function as a value, one for all who read it, as CPython's (h is h):
 // Tag is a type of the function's own, the slot is filled where it is first read.
 struct FuncSlot {

@@ -142,25 +142,54 @@ void leave_registers()
 // (counted: called by C++ of the runtime's that may hold values in no root, list(it) say, which leaves the count to the
 // one it calls, as compiled code's own generators and methods count themselves. No collection runs under it then. A call of a
 // function or a method is counted by its caller, where it has to be)
+// The recursion is counted once for both sides: the VM has as many frames more as the context has levels left, and what it
+// has pushed is taken from the context when it calls the program (Left).
+int frames_entered = 0;   // the frames there were when the program last called the VM
+void limit_frames(int n)
+{
+    frame_limit = std::clamp(n, 1, static_cast<int>(SNAKEHEAD_VM_FRAMES));
+    frame_last = &frames[frame_limit - 1];
+}
+// sys.setrecursionlimit() of a loaded module: at the levels of both sides
+void set_recursion_limit(Int n)
+{
+    snakehead::sys::set_limit_at(n, static_cast<std::uint32_t>(static_cast<std::int32_t>(ctx().limit) - ctx().depth_left + nframes - frames_entered));
+    if (!raised())
+        limit_frames(frames_entered + std::max(ctx().depth_left, std::int32_t{0}));
+}
 struct Entered {
     const snakehead::Unrooted unrooted;
     const VmLoop loop;
+    const int entered = frames_entered, limit = frame_limit;
     explicit Entered(bool counted = true) : unrooted(counted)
     {
         own_register_file();
         loop.entered();
+        frames_entered = nframes;
+        limit_frames(nframes + std::max(ctx().depth_left, std::int32_t{0}));
     }
-    ~Entered() { leave_registers(); }
+    ~Entered()
+    {
+        leave_registers();
+        frames_entered = entered;
+        limit_frames(limit);
+    }
 };
 // The VM enters the program's code: its frames are rooted, and a step it takes traces the VM's registers and C stack
 struct Left {
     const std::uint32_t before = ctx().rooted_depth;
+    const int pushed = nframes - frames_entered;
     Left()
     {
         if (may_collect())
             ctx().rooted_depth = snakehead::gc::unrooted_frames();
+        ctx().depth_left -= pushed;
     }
-    ~Left() { ctx().rooted_depth = before; }
+    ~Left()
+    {
+        ctx().rooted_depth = before;
+        ctx().depth_left += pushed;
+    }
 };
 
 Any call_over(Word fn, const std::vector<snakehead::dyn::Param>& params, const Any* args, bool counted = false)
@@ -327,11 +356,37 @@ constexpr auto places_of(std::index_sequence<I...>)
 }
 constexpr auto places = places_of(std::make_index_sequence<max_members>());
 
+// A module that was loaded (loading.inc)
+#if SNAKEHEAD_VM_LOADING
+bool is_module_object(Word w) { return is_module(w); }
+bool module_attribute(Word w, std::string_view name, Any& out)
+{
+    // (what every object has: the runtime's)
+    const auto own_member = [](std::string_view n) { return n == "__repr__" || n == "__class__" || n == "__dict__" || n == "__doc__"; };
+    const Entered entered;
+    Word x;
+    x.u = 0;
+    if (!module_getattr(w, name, &x)) {
+        if (own_member(name))
+            return false;
+        no_module_attribute(w, name);
+        return true;
+    }
+    out = raised() ? Any() : over(x);
+    return true;
+}
+#else
+bool is_module_object(Word) { return false; }
+bool module_attribute(Word, std::string_view, Any&) { return false; }
+#endif
+
 // What an object of the VM's has beside its class's fields and methods: attributes given later, and the class's own
 bool own_attribute(const Any& v, std::string_view name, Any& out)
 {
     if (v.object() == nullptr)
         return false;
+    if (is_module_object(wp(v.object())))
+        return module_attribute(wp(v.object()), name, out);
     const VClass* const c = script_class(wp(v.object()));
     if (c == nullptr)
         return false;
@@ -345,7 +400,7 @@ bool own_attribute(const Any& v, std::string_view name, Any& out)
 }
 bool set_own_attribute(const Any& v, std::string_view name, const Any& x)
 {
-    if (v.object() == nullptr || script_class(wp(v.object())) == nullptr)
+    if (v.object() == nullptr || (script_class(wp(v.object())) == nullptr && !is_module_object(wp(v.object()))))
         return false;
     const Entered entered;
     dyn_setattr(wp(v.object()), name, back(x));
@@ -388,7 +443,11 @@ void file_class(const VClass* c)
                 k->code.push_back(nullptr);
             }
     };
-    if (c->dataclass_repr || c->namedtuple)
+    bool shown = c->dataclass_repr || c->namedtuple;
+#if SNAKEHEAD_VM_LOADING
+    shown = shown || is_module_class(c);
+#endif
+    if (shown)
         special("__repr__");
     if (c->dataclass_eq || c->namedtuple)
         special("__eq__");
@@ -617,7 +676,7 @@ Any over(Word w, Crossing& c)
             t.append(over(fields_of(o)[i], c));
         return Any::of_object(&snakehead::tuple_type, t.object());
     }
-    if (const VClass* const k = script_class(w)) {
+    if (const VClass* const k = is_module_object(w) ? class_of(o) : script_class(w)) {
         file_class(k);
         return to_any(w);
     }
@@ -659,7 +718,7 @@ Word back(const Any& a)
     if (any_kind(w) != A_OBJ || w.p == nullptr || foreign(w))
         return w;
     const auto* const t = w.p->type;
-    if (t == &StrObject::gc_type || t == &BytesObject::gc_type || t == &snakehead::ByteArrayObject::gc_type || t->trace == trace_vobj || is_typebox(w)
+    if (t == &StrObject::gc_type || t == &BytesObject::gc_type || t == &snakehead::ByteArrayObject::gc_type || t->trace == trace_vobj || is_typebox(w) || is_module_object(w)
         || is_instance(w.p, &BaseException::descriptor))
         return w;
     foreign_types.push_back(t);
@@ -671,12 +730,17 @@ Word back(const Any& a)
 constexpr std::size_t max_operands = 16;
 template <std::size_t... I>
 Any eval_of(DOp op, std::string_view name, const Any* a, std::index_sequence<I...>) { return snakehead::dyn::eval(op, name, {a[I]...}); }
+// (straight to the function: a level of a recursion takes less of the C stack)
+template <std::size_t F, std::size_t... I>
+Any call_of(const Any* a, std::index_sequence<F, I...>) { return snakehead::dyn::call(a[F], {a[I]...}); }
 template <std::size_t N = 1>
 Any eval_of(DOp op, std::string_view name, const Any* a, std::uint32_t n)
 {
     if constexpr (N < max_operands)
         if (n != N)
             return eval_of<N + 1>(op, name, a, n);
+    if (op == DOp::Call && name == "call:")
+        return call_of(a, std::make_index_sequence<N>());
     return eval_of(op, name, a, std::make_index_sequence<N>());
 }
 Word defer(DOp op, std::string_view name, const Word* x, std::uint32_t n)
@@ -759,5 +823,5 @@ Word list_of_foreign(Word v)
 Word builtin_foreign(std::string_view spec, const Word* x, std::uint32_t n)
 {
     const Word r = defer(DOp::Builtin, spec, x, n);
-    return raised() || (spec != "typeis" && spec != "isinstance_builtin") ? r : wi(r.u == anyw::true_ ? 1 : 0);
+    return raised() || (spec != "isinstance" && spec != "typeis" && spec != "isinstance_builtin") ? r : wi(r.u == anyw::true_ ? 1 : 0);
 }

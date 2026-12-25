@@ -1,0 +1,3 @@
+"""The program that a module calls back and forth with (through.py)."""
+
+build(register=["sides"])
