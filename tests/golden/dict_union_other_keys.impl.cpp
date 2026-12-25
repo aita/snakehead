@@ -15,6 +15,7 @@ import snakehead;
 
 namespace snk::dict_union_other_keys {
 
+namespace py = snakehead;
 using py::Int, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "dict_union_other_keys.py";

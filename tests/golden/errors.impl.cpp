@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::errors {
 
-using py::none;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Int, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "errors.py";
 

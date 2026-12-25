@@ -18,6 +18,9 @@ import snakehead;
 
 namespace snk::c_macro_names {
 
+namespace py = snakehead;
+using py::Int, py::list;
+
 constexpr const char* snk_file_ = "c_macro_names.py";
 
 // L22: def __init__(self, EPERM: int) -> None:

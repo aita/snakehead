@@ -21,7 +21,8 @@ import zlib;
 
 namespace snk::std_gzip {
 
-using py::EOFError, py::Optional, py::dict, py::list;
+namespace py = snakehead;
+using py::EOFError, py::Int, py::Optional, py::bytes, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "std_gzip.py";
 

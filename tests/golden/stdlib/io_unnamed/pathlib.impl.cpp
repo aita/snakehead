@@ -45,8 +45,10 @@ import stat;
 
 namespace snk::pathlib {
 
-using py::Any, py::Exception, py::FileNotFoundError, py::NotImplementedError, py::RuntimeError,
-        py::TypeError, py::ValueError, py::none;
+namespace py = snakehead;
+using py::Any, py::Exception, py::FileNotFoundError, py::Generator, py::Int, py::Iterator,
+        py::NotImplementedError, py::OSError, py::Optional, py::RuntimeError, py::TypeError,
+        py::ValueError, py::bytes, py::fn, py::list, py::none, py::str, py::tuple_of;
 using py::operator*;
 
 // L77: def __init__(self, *args: "str | PurePath | os.PathLike[str]") -> None:

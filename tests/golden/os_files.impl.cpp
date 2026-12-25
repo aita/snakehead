@@ -30,8 +30,9 @@ import stat;
 
 namespace snk::os_files {
 
-using py::FileExistsError, py::FileNotFoundError, py::Int, py::KeyError, py::Optional, py::bytes,
-        py::fn, py::list, py::none, py::set, py::tuple_of;
+namespace py = snakehead;
+using py::FileExistsError, py::FileNotFoundError, py::Int, py::KeyError, py::OSError, py::Optional,
+        py::bytes, py::fn, py::list, py::none, py::set, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "os_files.py";
 

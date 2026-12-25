@@ -31,6 +31,9 @@ import snakehead;
 
 namespace snk::operator_ {
 
+namespace py = snakehead;
+using py::Int;
+
 // L106: def invert(a: int, /) -> int:
 // Same as ~a.
 SNK_SMALL Int invert(Int a)

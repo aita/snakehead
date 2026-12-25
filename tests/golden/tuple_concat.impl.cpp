@@ -21,6 +21,7 @@ import snakehead;
 
 namespace snk::tuple_concat {
 
+namespace py = snakehead;
 using py::Int, py::str;
 
 constexpr const char* snk_file_ = "tuple_concat.py";

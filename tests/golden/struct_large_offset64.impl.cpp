@@ -22,7 +22,8 @@ import struct_;
 
 namespace snk::struct_large_offset64 {
 
-using py::ValueError, py::bytearray, py::list, py::str;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::bytearray, py::bytes, py::list, py::str;
 
 constexpr const char* snk_file_ = "struct_large_offset64.py";
 

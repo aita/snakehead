@@ -21,7 +21,9 @@ import contextlib;
 
 namespace snk::genexp_stop_consumer {
 
-using py::KeyError, py::Optional, py::RuntimeError, py::StopIteration, py::none, py::set;
+namespace py = snakehead;
+using py::Generator, py::Int, py::KeyError, py::Optional, py::RuntimeError, py::StopIteration,
+        py::dict, py::list, py::none, py::set, py::str;
 
 constexpr const char* snk_file_ = "genexp_stop_consumer.py";
 

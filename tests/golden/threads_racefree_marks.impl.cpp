@@ -24,7 +24,8 @@ import threading;
 
 namespace snk::threads_racefree_marks {
 
-using py::Optional, py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::bytearray, py::dict, py::fn, py::list, py::none, py::set, py::str;
 
 constexpr const char* snk_file_ = "threads_racefree_marks.py";
 

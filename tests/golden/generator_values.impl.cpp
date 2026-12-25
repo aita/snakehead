@@ -23,7 +23,9 @@ import snakehead;
 
 namespace snk::generator_values {
 
-using py::StopIteration;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Generator, py::GeneratorExit, py::Int, py::Iterator,
+        py::StopIteration, py::list, py::str;
 
 constexpr const char* snk_file_ = "generator_values.py";
 

@@ -22,7 +22,8 @@ import snakehead;
 
 namespace snk::named_tuples {
 
-using py::dict, py::set;
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "named_tuples.py";
 

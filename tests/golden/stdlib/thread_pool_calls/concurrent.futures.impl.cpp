@@ -24,6 +24,8 @@ import concurrent.futures.thread;
 
 namespace snk::concurrent::futures {
 
+namespace py = snakehead;
+
 // ../../stdlib/concurrent/futures/__init__.py's top, which the initialisation runs.
 void snk_h_top()
 {

@@ -10,28 +10,28 @@ file match_args_fields.cppm match_args_fields.py
 123 50 class N(A2):
 135 54 class T(NamedTuple):
 file match_args_fields.impl.cpp match_args_fields.py
-80 59 def main() -> None:
-90 60 match A():
-91 61 case A(p, q):
-93 62 print(p, q)
-94 63 match K(1):
-95 64 case K(p):
-96 65 print(p)
-97 66 match F():
-98 67 case F(p):
-99 68 print(p)
-100 69 match W(a=1):
-101 70 case W(p):
-102 71 print(p)
-103 72 match B(1, 2, 3):
-104 73 case B(p, q, r):
-107 74 print(p, q, r)
-108 75 match N(4, 5, 6):
-109 76 case N(p, q):
-111 77 print(p, q)
-112 78 match T(1, 2):
-113 79 case T(p, q):
-115 80 print(p, q)
-f 81 116 59 main
-119 83 main()
-f 120 124 1 <module>
+83 59 def main() -> None:
+93 60 match A():
+94 61 case A(p, q):
+96 62 print(p, q)
+97 63 match K(1):
+98 64 case K(p):
+99 65 print(p)
+100 66 match F():
+101 67 case F(p):
+102 68 print(p)
+103 69 match W(a=1):
+104 70 case W(p):
+105 71 print(p)
+106 72 match B(1, 2, 3):
+107 73 case B(p, q, r):
+110 74 print(p, q, r)
+111 75 match N(4, 5, 6):
+112 76 case N(p, q):
+114 77 print(p, q)
+115 78 match T(1, 2):
+116 79 case T(p, q):
+118 80 print(p, q)
+f 84 119 59 main
+122 83 main()
+f 123 127 1 <module>

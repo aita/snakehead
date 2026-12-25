@@ -22,7 +22,8 @@ import snakehead;
 
 namespace snk::key_error_text {
 
-using py::KeyError, py::bytes, py::list, py::set;
+namespace py = snakehead;
+using py::Int, py::KeyError, py::bytes, py::dict, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "key_error_text.py";
 

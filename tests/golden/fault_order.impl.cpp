@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::fault_order {
 
-using py::list;
+namespace py = snakehead;
+using py::Int, py::list;
 
 constexpr const char* snk_file_ = "fault_order.py";
 

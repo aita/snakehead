@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::str_grow {
 
-using py::ValueError, py::dict, py::fn;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::dict, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "str_grow.py";
 

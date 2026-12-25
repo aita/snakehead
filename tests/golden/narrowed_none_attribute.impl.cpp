@@ -18,6 +18,7 @@ import snakehead;
 
 namespace snk::narrowed_none_attribute {
 
+namespace py = snakehead;
 using py::AttributeError, py::str;
 
 constexpr const char* snk_file_ = "narrowed_none_attribute.py";

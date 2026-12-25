@@ -18,8 +18,9 @@ import snakehead;
 
 namespace snk::raising_operand_order {
 
-using py::Exception, py::IndexError, py::KeyError, py::MemoryError, py::OverflowError,
-        py::ValueError, py::ZeroDivisionError;
+namespace py = snakehead;
+using py::Exception, py::IndexError, py::Int, py::KeyError, py::MemoryError, py::OverflowError,
+        py::ValueError, py::ZeroDivisionError, py::bytes, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "raising_operand_order.py";
 

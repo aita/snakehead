@@ -20,7 +20,8 @@ import struct_;
 
 namespace snk::std_struct_formats {
 
-using py::Iterator, py::bytearray, py::bytes, py::list;
+namespace py = snakehead;
+using py::Any, py::Int, py::Iterator, py::bytearray, py::bytes, py::list, py::str;
 
 constexpr const char* snk_file_ = "std_struct_formats.py";
 

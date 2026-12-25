@@ -20,6 +20,7 @@ import struct_;
 
 namespace snk::std_struct_array {
 
+namespace py = snakehead;
 using py::Int, py::bytearray, py::bytes, py::list, py::str;
 
 constexpr const char* snk_file_ = "std_struct_array.py";

@@ -21,7 +21,9 @@ import itertools;
 
 namespace snk::iterator_classes {
 
-using py::Optional, py::StopIteration, py::ValueError, py::tuple_of;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::Optional, py::StopIteration, py::ValueError,
+        py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "iterator_classes.py";
 

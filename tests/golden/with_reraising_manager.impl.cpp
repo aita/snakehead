@@ -16,7 +16,9 @@ import contextlib;
 
 namespace snk::with_reraising_manager {
 
-using py::Exception, py::RuntimeError, py::list, py::none, py::tuple_of;
+namespace py = snakehead;
+using py::Exception, py::Generator, py::Int, py::Optional, py::RuntimeError, py::ValueError, py::fn,
+        py::list, py::none, py::str, py::tuple_of;
 using py::operator*;
 
 constexpr const char* snk_file_ = "with_reraising_manager.py";

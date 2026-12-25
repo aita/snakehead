@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::optional_truth {
 
-using py::AssertionError, py::none;
+namespace py = snakehead;
+using py::AssertionError, py::Int, py::Optional, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "optional_truth.py";

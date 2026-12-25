@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::dynamic_typed_list_raises {
 
-using py::Exception, py::ValueError, py::str;
+namespace py = snakehead;
+using py::Any, py::Exception, py::Generator, py::Int, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_typed_list_raises.py";
 

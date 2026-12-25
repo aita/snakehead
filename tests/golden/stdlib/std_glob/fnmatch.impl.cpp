@@ -30,6 +30,9 @@ import snakehead_sys;
 
 namespace snk::fnmatch {
 
+namespace py = snakehead;
+using py::Iterator, py::list, py::str;
+
 // L24: def _normcase(s: str) -> str:
 // os.path.normcase(), without the rest of os.path.
 SNK_SMALL str _normcase(str s)

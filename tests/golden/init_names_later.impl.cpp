@@ -18,6 +18,9 @@ import snakehead;
 
 namespace snk::init_names_later {
 
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::str;
+
 constexpr const char* snk_file_ = "init_names_later.py";
 
 // L16: def __init__(self) -> None:

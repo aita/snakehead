@@ -30,7 +30,8 @@ import snakehead;
 
 namespace snk::generic_constrained_shapes {
 
-using py::str;
+namespace py = snakehead;
+using py::Int, py::list, py::str;
 
 // L39: def __init__(self, x: T) -> None:
 template <> void Box<Int>::init_(Int x)

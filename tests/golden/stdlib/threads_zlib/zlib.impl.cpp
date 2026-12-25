@@ -42,7 +42,9 @@ import snakehead;
 
 namespace snk::zlib {
 
-using py::BaseException, py::MemoryError, py::OverflowError, py::ValueError;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Exception, py::Int, py::MemoryError, py::OverflowError,
+        py::ValueError, py::bytes, py::str;
 
 // L168: def __init__(self, stream: Any) -> None:
 SNK_SMALL void Compress_::init_(Any stream)

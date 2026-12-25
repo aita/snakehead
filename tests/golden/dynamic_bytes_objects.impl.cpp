@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::dynamic_bytes_objects {
 
-using py::Exception, py::bytearray, py::list;
+namespace py = snakehead;
+using py::Any, py::Exception, py::Int, py::bytearray, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_bytes_objects.py";
 

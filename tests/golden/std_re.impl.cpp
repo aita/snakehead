@@ -21,8 +21,9 @@ import re._constants;
 
 namespace snk::std_re {
 
-using py::IndexError, py::Iterator, py::Optional, py::ValueError, py::dict, py::fn, py::list,
-        py::none, py::tuple_of;
+namespace py = snakehead;
+using py::IndexError, py::Int, py::Iterator, py::Optional, py::ValueError, py::bytes, py::dict,
+        py::fn, py::list, py::none, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "std_re.py";
 

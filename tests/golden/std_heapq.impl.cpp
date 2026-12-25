@@ -18,7 +18,8 @@ import heapq;
 
 namespace snk::std_heapq {
 
-using py::Iterator, py::str, py::tuple_of;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "std_heapq.py";
 

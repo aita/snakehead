@@ -17,6 +17,9 @@ import snakehead;
 
 namespace snk::list_display_compare {
 
+namespace py = snakehead;
+using py::list;
+
 constexpr const char* snk_file_ = "list_display_compare.py";
 
 // L11: def f(xs: list[A], b: B) -> bool:

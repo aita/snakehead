@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::typing_self {
 
-using py::none;
+namespace py = snakehead;
+using py::BaseException, py::Generator, py::Int, py::Iterator, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "typing_self.py";
 

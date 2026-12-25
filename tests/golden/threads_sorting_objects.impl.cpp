@@ -19,7 +19,8 @@ import threading;
 
 namespace snk::threads_sorting_objects {
 
-using py::Optional, py::ValueError, py::fn, py::str;
+namespace py = snakehead;
+using py::Int, py::Optional, py::ValueError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "threads_sorting_objects.py";
 

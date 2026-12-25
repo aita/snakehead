@@ -19,7 +19,9 @@ import _snakehead_log;
 
 namespace snk::log_claims {
 
-using py::fn, py::list, py::none;
+namespace py = snakehead;
+using py::Any, py::Generator, py::Int, py::Object, py::Optional, py::dict, py::fn, py::list,
+        py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "log_claims.py";

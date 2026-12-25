@@ -19,7 +19,8 @@ import threading;
 
 namespace snk::threads_sqlite3 {
 
-using py::Optional, py::fn, py::tuple_of;
+namespace py = snakehead;
+using py::Any, py::Int, py::Optional, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "threads_sqlite3.py";
 

@@ -28,7 +28,8 @@ import threading;
 
 namespace snk::threads_reading {
 
-using py::Optional, py::tuple_of;
+namespace py = snakehead;
+using py::Int, py::Optional, py::bytes, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "threads_reading.py";
 

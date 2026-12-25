@@ -32,6 +32,9 @@ import snakehead_sys;
 
 namespace snk::os::path {
 
+namespace py = snakehead;
+using py::Optional, py::str;
+
 // ../../stdlib/os/path.py's top, which the initialisation runs.
 void snk_h_top()
 {

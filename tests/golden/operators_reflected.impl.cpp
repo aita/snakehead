@@ -23,7 +23,8 @@ import snakehead;
 
 namespace snk::operators_reflected {
 
-using py::TypeError;
+namespace py = snakehead;
+using py::Int, py::TypeError, py::list, py::str;
 
 constexpr const char* snk_file_ = "operators_reflected.py";
 

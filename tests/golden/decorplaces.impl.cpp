@@ -16,6 +16,9 @@ import placelib;
 
 namespace snk::decorplaces {
 
+namespace py = snakehead;
+using py::Int, py::fn;
+
 constexpr const char* snk_file_ = "decorplaces.py";
 
 Int wrapped_closure_0::operator()(Int x)

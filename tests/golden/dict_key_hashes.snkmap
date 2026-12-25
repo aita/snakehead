@@ -3,62 +3,62 @@ file dict_key_hashes.cppm dict_key_hashes.py
 52 5 class Log:
 66 15 class Key:
 file dict_key_hashes.impl.cpp dict_key_hashes.py
-25 6 def __init__(self) -> None:
-27 7 self.hashes = 0
-28 8 self.eqs = 0
-29 9 self.fail_at = -1
-33 16 def __init__(self, n: int) -> None:
-35 17 self.n = n
-39 19 def __eq__(self, other: object) -> bool:
-41 20 LOG.eqs += 1
-42 21 return isinstance(other, Key) and self.n == other.n
-46 23 def __hash__(self) -> int:
-50 24 LOG.hashes += 1
-51 25 if LOG.hashes == LOG.fail_at:
-53 26 raise ValueError("hash")
-55 27 return self.n
-f 47 56 23 __hash__
-59 30 def counts(what: str) -> None:
-63 31 print(what, LOG.hashes, LOG.eqs)
-64 32 LOG.hashes = 0
-65 33 LOG.eqs = 0
-f 60 66 30 counts
-69 36 def main() -> None:
-73 37 d: dict[Key, int] = {}
-74 38 keys = [Key(i) for i in range(20)]
-89 39 for i in range(20):
-91 40 d[keys[i]] = i
-95 41 counts("inserted")
-97 42 print(d[keys[3]], keys[4] in d, d.get(Key(100)))
-108 43 counts("looked up")
-110 44 d[keys[2]] += 1
-116 45 counts("aug")
-118 46 del d[keys[5]]
-121 47 counts("del")
-123 48 print(d.pop(keys[6]), d.setdefault(keys[7], 0), d.setdefault(keys[6], 0))
-133 49 counts("pop, setdefault")
-134 50 c = d.copy()
-135 51 counts("copy")
-137 52 print(len(c))
-139 53 s = set(keys)
-140 54 counts("set")
-142 55 t = s | {Key(50)}
-145 56 counts("union")
-147 57 print(len(t), len(s & t), len(t - s))
-153 58 counts("ops")
-154 60 LOG.hashes = 0
-155 61 LOG.fail_at = 7
-156 62 f: dict[Key, int] = {}
-157 63 for i in range(12):
-160 64 try:
-161 65 f[Key(i)] = i
-l 161 162
-164 67 print(i, err)
-l 163 166
-169 68 LOG.fail_at = -1
-171 69 print(len(f), [q.n for q in f])
-f 70 178 36 main
-181 12 LOG = Log()
-187 72 main()
-f 182 188 1 <module>
-192 12 LOG = Log()
+26 6 def __init__(self) -> None:
+28 7 self.hashes = 0
+29 8 self.eqs = 0
+30 9 self.fail_at = -1
+34 16 def __init__(self, n: int) -> None:
+36 17 self.n = n
+40 19 def __eq__(self, other: object) -> bool:
+42 20 LOG.eqs += 1
+43 21 return isinstance(other, Key) and self.n == other.n
+47 23 def __hash__(self) -> int:
+51 24 LOG.hashes += 1
+52 25 if LOG.hashes == LOG.fail_at:
+54 26 raise ValueError("hash")
+56 27 return self.n
+f 48 57 23 __hash__
+60 30 def counts(what: str) -> None:
+64 31 print(what, LOG.hashes, LOG.eqs)
+65 32 LOG.hashes = 0
+66 33 LOG.eqs = 0
+f 61 67 30 counts
+70 36 def main() -> None:
+74 37 d: dict[Key, int] = {}
+75 38 keys = [Key(i) for i in range(20)]
+90 39 for i in range(20):
+92 40 d[keys[i]] = i
+96 41 counts("inserted")
+98 42 print(d[keys[3]], keys[4] in d, d.get(Key(100)))
+109 43 counts("looked up")
+111 44 d[keys[2]] += 1
+117 45 counts("aug")
+119 46 del d[keys[5]]
+122 47 counts("del")
+124 48 print(d.pop(keys[6]), d.setdefault(keys[7], 0), d.setdefault(keys[6], 0))
+134 49 counts("pop, setdefault")
+135 50 c = d.copy()
+136 51 counts("copy")
+138 52 print(len(c))
+140 53 s = set(keys)
+141 54 counts("set")
+143 55 t = s | {Key(50)}
+146 56 counts("union")
+148 57 print(len(t), len(s & t), len(t - s))
+154 58 counts("ops")
+155 60 LOG.hashes = 0
+156 61 LOG.fail_at = 7
+157 62 f: dict[Key, int] = {}
+158 63 for i in range(12):
+161 64 try:
+162 65 f[Key(i)] = i
+l 162 163
+165 67 print(i, err)
+l 164 167
+170 68 LOG.fail_at = -1
+172 69 print(len(f), [q.n for q in f])
+f 71 179 36 main
+182 12 LOG = Log()
+188 72 main()
+f 183 189 1 <module>
+193 12 LOG = Log()

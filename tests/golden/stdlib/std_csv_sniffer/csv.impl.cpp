@@ -41,7 +41,9 @@ import re;
 
 namespace snk::csv {
 
-using py::StopIteration, py::none;
+namespace py = snakehead;
+using py::Any, py::Generator, py::Int, py::Iterator, py::Optional, py::StopIteration,
+        py::ValueError, py::dict, py::list, py::none, py::str;
 using py::operator*;
 
 // L322: def __init__(self, f: SupportsWrite, fieldnames: list[str], restval: str = "",

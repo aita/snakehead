@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::keyerror_class_key {
 
-using py::KeyError, py::set;
+namespace py = snakehead;
+using py::Int, py::KeyError, py::dict, py::set, py::str;
 
 constexpr const char* snk_file_ = "keyerror_class_key.py";
 

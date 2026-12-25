@@ -15,7 +15,8 @@ import snakehead;
 
 namespace snk::str_join_tuple {
 
-using py::list;
+namespace py = snakehead;
+using py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "str_join_tuple.py";
 

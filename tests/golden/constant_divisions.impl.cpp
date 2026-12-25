@@ -18,6 +18,9 @@ import snakehead;
 
 namespace snk::constant_divisions {
 
+namespace py = snakehead;
+using py::str;
+
 constexpr const char* snk_file_ = "constant_divisions.py";
 
 // (the __init__ @dataclass generates)

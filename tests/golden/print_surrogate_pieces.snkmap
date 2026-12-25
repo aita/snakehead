@@ -1,10 +1,10 @@
 snakehead-sourcemap 1
 file print_surrogate_pieces.cppm print_surrogate_pieces.py
 file print_surrogate_pieces.impl.cpp print_surrogate_pieces.py
-27 8 def main() -> None:
-32 9 print("x", chr(0xD800), "y" + chr(0xDFFF), file=sys.stderr)
-35 10 print("a", "b", sep="-", end="!\n")
-37 11 print("ab", "c" + chr(0xD800))
-f 28 39 8 main
-42 14 main()
-f 43 47 1 <module>
+28 8 def main() -> None:
+33 9 print("x", chr(0xD800), "y" + chr(0xDFFF), file=sys.stderr)
+36 10 print("a", "b", sep="-", end="!\n")
+38 11 print("ab", "c" + chr(0xD800))
+f 29 40 8 main
+43 14 main()
+f 44 48 1 <module>

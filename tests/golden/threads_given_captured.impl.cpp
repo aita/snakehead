@@ -18,7 +18,8 @@ import threading;
 
 namespace snk::threads_given_captured {
 
-using py::Optional, py::none;
+namespace py = snakehead;
+using py::Optional, py::fn, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "threads_given_captured.py";
 

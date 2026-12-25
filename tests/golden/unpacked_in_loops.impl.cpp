@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::unpacked_in_loops {
 
-using py::set;
+namespace py = snakehead;
+using py::Int, py::list, py::set;
 
 constexpr const char* snk_file_ = "unpacked_in_loops.py";
 

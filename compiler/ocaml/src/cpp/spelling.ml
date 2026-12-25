@@ -343,8 +343,11 @@ let give (all : module_ list) (m : module_) (header, source) =
   let header = match block ~alias lines with
     | [] -> header
     | ds -> { header with decls = joined (DNamespace (m.ns, false, ds) :: header.decls) } in
-  let lines, _, source = short ~given:bare hidden source in
-  let lines = lines @ Option.to_list constant in
+  (* an implementation unit has them all itself: MSVC (19.44) does not find there what the interface declares without
+     exporting it, if it is an alias of a namespace or a using-declaration *)
+  let unit = source.module_name <> None in
+  let lines, _, source = short ~given:(if unit then Names.empty else bare) hidden source in
+  let lines = (if unit && alias then [ "namespace py = snakehead;" ] else []) @ lines @ Option.to_list constant in
   let spaced lines = List.concat_map (fun t -> if starts "constexpr" t && List.length lines > 1 then [ DBlank; DText t ] else [ DText t ]) lines in
   let rec put = function
     | DNamespace (n, e, ds) :: rest when n = m.ns -> DNamespace (n, e, spaced lines @ (DBlank :: ds)) :: rest

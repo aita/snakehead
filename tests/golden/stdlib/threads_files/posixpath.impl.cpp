@@ -29,7 +29,9 @@ import snakehead_osbase;
 
 namespace snk::posixpath {
 
-using py::Exception, py::OSError, py::ValueError, py::list, py::none;
+namespace py = snakehead;
+using py::Exception, py::Int, py::OSError, py::Optional, py::ValueError, py::list, py::none,
+        py::str, py::tuple_of;
 using py::operator*;
 
 // L44: def join(a: StrPath, *p: StrPath) -> str:

@@ -21,7 +21,9 @@ import snakehead;
 
 namespace snk::next_genexp_order {
 
-using py::Iterator, py::RuntimeError, py::StopIteration, py::dict, py::str;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::RuntimeError, py::StopIteration, py::dict, py::list,
+        py::str;
 
 constexpr const char* snk_file_ = "next_genexp_order.py";
 

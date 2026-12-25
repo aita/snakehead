@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::eq_declined_super {
 
-using py::list, py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::list, py::none;
 using py::operator*;
 
 constexpr const char* snk_file_ = "eq_declined_super.py";

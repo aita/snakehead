@@ -21,7 +21,8 @@ import walker;
 
 namespace snk::cycles {
 
-using py::BaseException, py::list, py::none;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Int, py::list, py::none;
 
 constexpr const char* snk_file_ = "cycles.py";
 

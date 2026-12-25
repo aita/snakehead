@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::format_spec_checks {
 
-using py::OverflowError, py::ValueError, py::list;
+namespace py = snakehead;
+using py::Int, py::OverflowError, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "format_spec_checks.py";
 

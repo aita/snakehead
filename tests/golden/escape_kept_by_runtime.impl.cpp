@@ -17,6 +17,9 @@ import snakehead;
 
 namespace snk::escape_kept_by_runtime {
 
+namespace py = snakehead;
+using py::Int, py::dict, py::frozenset, py::list, py::set, py::str;
+
 constexpr const char* snk_file_ = "escape_kept_by_runtime.py";
 
 // (object.__str__: its __repr__)

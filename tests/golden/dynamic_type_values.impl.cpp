@@ -14,7 +14,8 @@ import snakehead;
 
 namespace snk::dynamic_type_values {
 
-using py::TypeError, py::list, py::str;
+namespace py = snakehead;
+using py::Any, py::Int, py::TypeError, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_type_values.py";
 

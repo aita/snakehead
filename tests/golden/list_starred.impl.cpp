@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::list_starred {
 
-using py::Optional, py::dict;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Optional, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "list_starred.py";
 

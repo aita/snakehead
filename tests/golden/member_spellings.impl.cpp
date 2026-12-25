@@ -20,6 +20,9 @@ import snakehead;
 
 namespace snk::member_spellings {
 
+namespace py = snakehead;
+using py::Int, py::fn, py::str;
+
 constexpr const char* snk_file_ = "member_spellings.py";
 
 // (object.__str__: its __repr__)

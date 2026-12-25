@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::typing_cast {
 
-using py::TypeError, py::list, py::none;
+namespace py = snakehead;
+using py::Any, py::Int, py::TypeError, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "typing_cast.py";
 

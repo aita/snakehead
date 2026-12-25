@@ -66,7 +66,10 @@ import time;
 
 namespace snk::subprocess {
 
-using py::ImportError;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::BrokenPipeError, py::Exception, py::ImportError, py::Int,
+        py::KeyboardInterrupt, py::OSError, py::Optional, py::TypeError, py::ValueError, py::bytes,
+        py::dict, py::list, py::none, py::str;
 using py::operator*;
 
 extern "C" const char *(*const snakehead_ffi_snakehead_system_sys_data)(void);

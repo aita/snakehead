@@ -21,7 +21,8 @@ import snakehead;
 
 namespace snk::enumerate_zip {
 
-using py::Iterator, py::dict, py::fn, py::set, py::str;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::dict, py::fn, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "enumerate_zip.py";
 

@@ -17,6 +17,7 @@ import snakehead;
 
 namespace snk::finally_bare_raise {
 
+namespace py = snakehead;
 using py::KeyError, py::ValueError, py::str;
 
 constexpr const char* snk_file_ = "finally_bare_raise.py";

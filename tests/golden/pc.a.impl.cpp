@@ -17,6 +17,9 @@ import pc;
 
 namespace snk::pc::a {
 
+namespace py = snakehead;
+using py::Int;
+
 constexpr const char* snk_file_ = "pc/a.py";
 
 // pc/a.py's top, which the initialisation runs.

@@ -43,19 +43,19 @@ f 183 187 44 kind
 193 49 return "int"
 f 190 194 44 kind
 file generic_constrained_branches.impl.cpp generic_constrained_branches.py
-19 16 def code(self, i: int) -> int:
-23 17 s = self.s
-25 20 return ord(s[i])
-f 20 29 16 code
-32 16 def code(self, i: int) -> int:
-36 17 s = self.s
-38 19 return s[i]
-f 33 41 16 code
-44 52 def main() -> None:
-61 53 print(Text("abc").plain(), Text(b"abc").plain(), Text("abc").part(1), Text(b"abc").part(2))
-70 54 print(Text("abc").code(1), Text(b"abc").code(1))
-75 55 print(ends("hello"), ends(b"hello"), encoded("", "xé"), encoded(b"", "xé"))
-85 56 print(kind("a"), kind(b"a"))
-f 45 89 52 main
-92 59 main()
-f 93 97 1 <module>
+22 16 def code(self, i: int) -> int:
+26 17 s = self.s
+28 20 return ord(s[i])
+f 23 32 16 code
+35 16 def code(self, i: int) -> int:
+39 17 s = self.s
+41 19 return s[i]
+f 36 44 16 code
+47 52 def main() -> None:
+64 53 print(Text("abc").plain(), Text(b"abc").plain(), Text("abc").part(1), Text(b"abc").part(2))
+73 54 print(Text("abc").code(1), Text(b"abc").code(1))
+78 55 print(ends("hello"), ends(b"hello"), encoded("", "xé"), encoded(b"", "xé"))
+88 56 print(kind("a"), kind(b"a"))
+f 48 92 52 main
+95 59 main()
+f 96 100 1 <module>

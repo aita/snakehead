@@ -8,38 +8,38 @@ file member_spellings.cppm member_spellings.py
 94 45 class P:
 file member_spellings.impl.cpp member_spellings.py
 0 64 run()
-g 26
-32 11 def __init__(self) -> None:
-34 12 self.gc_type = 4
-35 13 self.trace_fields = 5
-36 14 self.init_ = 6
-37 15 self.descriptor = 7
-41 17 def __repr__(self) -> str:
-43 18 return "W()"
-47 20 def repr_(self) -> str:
-49 21 return "own repr_"
-53 23 def str_(self) -> str:
-55 24 return "own str_"
-59 28 def __init__(self) -> None:
-61 29 self.n = 3
-65 31 def make(self) -> Callable[[], int]:
-69 32 self_ = 10
-71 34 def f() -> int:
-72 36 return f
-f 66 73 31 make
-76 40 def init_(self) -> str:
-78 41 return "own init_"
-g 90
-g 97
-104 50 def format_(self) -> str:
-106 51 return "own format_"
-110 34 def f() -> int:
-112 35 return self.n + self_
-116 54 def run() -> None:
-126 55 w = W()
-127 56 print(w.gc_type, w.trace_fields, w.init_, w.descriptor)
-128 57 print(repr(w), str(w), w.repr_(), w.str_())
-131 58 print(NoInit().init_(), K().make()())
-135 59 p = P(1, 2)
-136 60 print(p, p == P(1, 2), p.eq_ + p.hash_, p.lt_, p.format_())
-f 117 138 54 run
+g 29
+35 11 def __init__(self) -> None:
+37 12 self.gc_type = 4
+38 13 self.trace_fields = 5
+39 14 self.init_ = 6
+40 15 self.descriptor = 7
+44 17 def __repr__(self) -> str:
+46 18 return "W()"
+50 20 def repr_(self) -> str:
+52 21 return "own repr_"
+56 23 def str_(self) -> str:
+58 24 return "own str_"
+62 28 def __init__(self) -> None:
+64 29 self.n = 3
+68 31 def make(self) -> Callable[[], int]:
+72 32 self_ = 10
+74 34 def f() -> int:
+75 36 return f
+f 69 76 31 make
+79 40 def init_(self) -> str:
+81 41 return "own init_"
+g 93
+g 100
+107 50 def format_(self) -> str:
+109 51 return "own format_"
+113 34 def f() -> int:
+115 35 return self.n + self_
+119 54 def run() -> None:
+129 55 w = W()
+130 56 print(w.gc_type, w.trace_fields, w.init_, w.descriptor)
+131 57 print(repr(w), str(w), w.repr_(), w.str_())
+134 58 print(NoInit().init_(), K().make()())
+138 59 p = P(1, 2)
+139 60 print(p, p == P(1, 2), p.eq_ + p.hash_, p.lt_, p.format_())
+f 120 141 54 run

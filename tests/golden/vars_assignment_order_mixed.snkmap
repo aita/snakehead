@@ -11,46 +11,46 @@ file vars_assignment_order_mixed.cppm vars_assignment_order_mixed.py
 f 286 290 40 retag
 file vars_assignment_order_mixed.impl.cpp vars_assignment_order_mixed.py
 0 80 main()
-34 16 def __init__(self) -> None:
-38 17 self.tag = "r"
-40 18 self.ping()
-f 35 41 16 __init__
-44 20 def ping(self) -> None:
-47 25 def __init__(self, go: bool) -> None:
-51 26 self.mid = 1
-52 27 if go:
-53 28 super().__init__()
-f 48 55 25 __init__
-58 32 def __init__(self, go: bool) -> None:
-62 33 super().__init__(go)
-63 34 self.late = 2
-f 59 64 32 __init__
-67 36 def ping(self) -> None:
-69 37 self.late = 20
-g 81
-g 91
-101 58 def __init__(self, go: bool) -> None:
-105 59 if go:
-106 60 super().__init__(1, 2)
-f 102 108 58 __init__
-111 44 def names(o: Root) -> list[str]:
-115 45 out: list[str] = []
-120 46 for k, v in vars(o).items():
-125 47 out.append(k)
-128 48 return out
-f 112 129 44 names
-132 63 def main() -> None:
-143 64 a = Leaf(True)
-144 65 b = Leaf(False)
-146 66 print(names(a), names(b), names(Root()))
-151 67 retag(b, "p")
-153 68 print(names(b), b.tag)
-157 69 retag(a, "q")
-159 70 print(names(a), a.tag)
-163 71 s: Slot = Skips(True)
-164 72 t: Slot = Skips(False)
-166 73 print(repr(s), s == Skips(True), hasattr(t, "a"))
-171 74 t.b = 2
-172 75 t.a = 1
-174 76 print(repr(t), s == t)
-f 133 177 63 main
+35 16 def __init__(self) -> None:
+39 17 self.tag = "r"
+41 18 self.ping()
+f 36 42 16 __init__
+45 20 def ping(self) -> None:
+48 25 def __init__(self, go: bool) -> None:
+52 26 self.mid = 1
+53 27 if go:
+54 28 super().__init__()
+f 49 56 25 __init__
+59 32 def __init__(self, go: bool) -> None:
+63 33 super().__init__(go)
+64 34 self.late = 2
+f 60 65 32 __init__
+68 36 def ping(self) -> None:
+70 37 self.late = 20
+g 82
+g 92
+102 58 def __init__(self, go: bool) -> None:
+106 59 if go:
+107 60 super().__init__(1, 2)
+f 103 109 58 __init__
+112 44 def names(o: Root) -> list[str]:
+116 45 out: list[str] = []
+121 46 for k, v in vars(o).items():
+126 47 out.append(k)
+129 48 return out
+f 113 130 44 names
+133 63 def main() -> None:
+144 64 a = Leaf(True)
+145 65 b = Leaf(False)
+147 66 print(names(a), names(b), names(Root()))
+152 67 retag(b, "p")
+154 68 print(names(b), b.tag)
+158 69 retag(a, "q")
+160 70 print(names(a), a.tag)
+164 71 s: Slot = Skips(True)
+165 72 t: Slot = Skips(False)
+167 73 print(repr(s), s == Skips(True), hasattr(t, "a"))
+172 74 t.b = 2
+173 75 t.a = 1
+175 76 print(repr(t), s == t)
+f 134 178 63 main

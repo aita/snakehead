@@ -34,7 +34,8 @@ import snakehead;
 
 namespace snk::super_init_skipped_pattern {
 
-using py::list, py::none;
+namespace py = snakehead;
+using py::Any, py::Int, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "super_init_skipped_pattern.py";
 

@@ -18,77 +18,77 @@ file threading.cppm ../../stdlib/threading.py
 285 670 def run() -> None:
 286 672 return run
 file threading.impl.cpp ../../stdlib/threading.py
-46 97 def __init__(self) -> None:
-48 98 self._state: int = 0
-55 100 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
-59 105 _check_timeout(blocking, timeout)
-61 106 return _lock_acquire(self, blocking, timeout)
-69 108 def release(self) -> None:
-73 113 _lock_release(self)
-78 115 def locked(self) -> bool:
-80 117 return _lock_locked(self)
-84 119 def __enter__(self) -> bool:
-89 120 return _lock_acquire(self, True, -1.0)
-95 122 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
-99 123 _lock_release(self)
-110 585 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
-114 593 self._target = target
-116 595 self.name = _newname(_target_name) if name is None or name == "" else name
-124 596 self._ident: int = 0  # set before the thread runs
-125 597 self._started: int = 0
-126 598 self._done: int = 0
-134 600 def start(self) -> None:
-138 606 _thread_start(self, self.name, self.run)
-148 608 def run(self) -> None:
-152 615 target = self._target
-153 616 if target is not None:
-154 617 target()
-164 619 def join(self, timeout: float | None = None) -> None:
-168 626 if self._started == 0:
-170 627 raise RuntimeError("cannot join thread before it is started")
-173 628 if self._ident == get_ident():
-175 629 raise RuntimeError("cannot join current thread")
-178 630 if timeout is None:
-179 631 _thread_join(self, -1.0)
-181 633 _check_range(timeout)
-182 634 _thread_join(self, max(timeout, 0.0))
-188 637 def ident(self) -> int | None:
-190 639 ident = self._ident
-191 640 return ident if ident != 0 else None
-196 642 def is_alive(self) -> bool:
-198 644 return self._started != 0 and not _thread_done(self)
-204 34 def get_ident() -> int:
-214 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-224 49 def _lock_release(lock: Lock) -> None: ...
-232 53 def _lock_locked(lock: Lock) -> bool: ...
-238 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-246 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-256 70 def _thread_done(thread: Thread) -> bool: ...
-262 74 def _isnan(x: float) -> bool: ...
-268 77 def _check_range(timeout: float) -> None:
-272 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-274 79 raise ValueError("Invalid value NaN (not a number)")
-277 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-280 81 raise OverflowError("timestamp out of range for platform time_t")
-286 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-290 85 _check_range(timeout)
-291 86 if not blocking and timeout != -1.0:
-293 87 raise ValueError("can't specify a timeout for a non-blocking call")
-296 88 if timeout < 0 and timeout != -1.0:
-298 89 raise ValueError("timeout value must be a non-negative number")
-304 567 def _newname(target: str) -> str:
-309 569 with _counter_lock:
-312 570 _counter += 1
-314 571 n = _counter
-l 311 315
-317 569 with _counter_lock:
-318 572 if target != "":
-320 573 return f"Thread-{n} ({target})"
-325 574 return f"Thread-{n}"
-334 30 TIMEOUT_MAX: float = 9223372036.0
-338 400 _counter_lock = Lock()
-340 401 _counter: int = 0
-345 30 TIMEOUT_MAX: float = 9223372036.0
+48 97 def __init__(self) -> None:
+50 98 self._state: int = 0
+57 100 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
+61 105 _check_timeout(blocking, timeout)
+63 106 return _lock_acquire(self, blocking, timeout)
+71 108 def release(self) -> None:
+75 113 _lock_release(self)
+80 115 def locked(self) -> bool:
+82 117 return _lock_locked(self)
+86 119 def __enter__(self) -> bool:
+91 120 return _lock_acquire(self, True, -1.0)
+97 122 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
+101 123 _lock_release(self)
+112 585 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
+116 593 self._target = target
+118 595 self.name = _newname(_target_name) if name is None or name == "" else name
+126 596 self._ident: int = 0  # set before the thread runs
+127 597 self._started: int = 0
+128 598 self._done: int = 0
+136 600 def start(self) -> None:
+140 606 _thread_start(self, self.name, self.run)
+150 608 def run(self) -> None:
+154 615 target = self._target
+155 616 if target is not None:
+156 617 target()
+166 619 def join(self, timeout: float | None = None) -> None:
+170 626 if self._started == 0:
+172 627 raise RuntimeError("cannot join thread before it is started")
+175 628 if self._ident == get_ident():
+177 629 raise RuntimeError("cannot join current thread")
+180 630 if timeout is None:
+181 631 _thread_join(self, -1.0)
+183 633 _check_range(timeout)
+184 634 _thread_join(self, max(timeout, 0.0))
+190 637 def ident(self) -> int | None:
+192 639 ident = self._ident
+193 640 return ident if ident != 0 else None
+198 642 def is_alive(self) -> bool:
+200 644 return self._started != 0 and not _thread_done(self)
+206 34 def get_ident() -> int:
+216 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+226 49 def _lock_release(lock: Lock) -> None: ...
+234 53 def _lock_locked(lock: Lock) -> bool: ...
+240 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+248 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+258 70 def _thread_done(thread: Thread) -> bool: ...
+264 74 def _isnan(x: float) -> bool: ...
+270 77 def _check_range(timeout: float) -> None:
+274 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+276 79 raise ValueError("Invalid value NaN (not a number)")
+279 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+282 81 raise OverflowError("timestamp out of range for platform time_t")
+288 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+292 85 _check_range(timeout)
+293 86 if not blocking and timeout != -1.0:
+295 87 raise ValueError("can't specify a timeout for a non-blocking call")
+298 88 if timeout < 0 and timeout != -1.0:
+300 89 raise ValueError("timeout value must be a non-negative number")
+306 567 def _newname(target: str) -> str:
+311 569 with _counter_lock:
+314 570 _counter += 1
+316 571 n = _counter
+l 313 317
+319 569 with _counter_lock:
+320 572 if target != "":
+322 573 return f"Thread-{n} ({target})"
+327 574 return f"Thread-{n}"
+336 30 TIMEOUT_MAX: float = 9223372036.0
+340 400 _counter_lock = Lock()
+342 401 _counter: int = 0
+347 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_vars.cppm threads_vars.py
 36 9 class Note:
 48 49 class Base:
@@ -104,180 +104,180 @@ f 247 253 159 speaks
 259 172 xs.sort(key=lambda x: x * len(BY_KEY))
 275 198 Thread(target=lambda: say(BY_LAMBDA[0].text)),
 file threads_vars.impl.cpp threads_vars.py
-27 10 def __init__(self, text: str) -> None:
-29 11 self.text = text
-33 50 def act(self) -> str:
-35 51 return "base"
-g 39
-g 45
-51 87 def __init__(self, act: Callable[[], str]) -> None:
-53 88 self.act = act
-57 55 def act(self) -> str:
-61 56 BY_OVERRIDE.append(Note("more"))
-63 57 return BY_OVERRIDE[0].text
-f 58 66 55 act
-69 61 def __init__(self, n: int) -> None:
-71 62 self.n = n
-75 64 def __hash__(self) -> int:
-77 65 return 1
-81 67 def __eq__(self, other: object) -> bool:
-86 68 BY_EQ.append(Note("more"))
-87 69 return isinstance(other, Key) and self.n == other.n
-f 82 88 67 __eq__
-91 71 def __repr__(self) -> str:
-96 72 return BY_REPR[0].text
-f 92 99 71 __repr__
-102 75 def shown(self) -> str:
-107 76 return BY_PROPERTY[0].text
-f 103 110 75 shown
-113 78 def __enter__(self) -> "Key":
-117 79 BY_WITH.append(Note("more"))
-118 80 return self
-f 114 119 78 __enter__
-122 82 def __exit__(self, a: object, b: object, c: object) -> None:
-128 83 say(BY_WITH[0].text)
-f 123 132 82 __exit__
-135 96 def speak(self) -> str:
-140 97 return BY_PROTOCOL[0].text
-f 136 143 96 speak
-146 101 def __init__(self) -> None:
-148 102 self.n = 0
-152 104 def go(self) -> None:
-156 105 self.n += 1
-158 106 say(BY_BOUND[0].text)
-f 153 161 104 go
-164 110 def __init__(self) -> None:
-168 111 super().__init__()
-f 165 169 110 __init__
-172 113 def run(self) -> None:
-177 114 say(BY_RUN[0].text)
-f 173 180 113 run
-183 40 def say(text: str) -> None:
-187 41 with LOCK:
-190 42 OUT.append(text)
-l 189 191
-193 41 with LOCK:
-f 184 194 40 say
-197 45 def called() -> None:
-202 46 say(BY_CALL[0].text)
-f 198 205 45 called
-208 117 def by_field() -> str:
-213 118 return BY_FIELD[0].text
-f 209 216 117 by_field
-219 121 def by_argument() -> str:
-224 122 return BY_ARGUMENT[0].text
-f 220 227 121 by_argument
-230 125 def by_list() -> str:
-235 126 return BY_LIST[0].text
-f 231 238 125 by_list
-241 129 def by_held() -> str:
-246 130 return BY_HELD[0].text
-f 242 249 129 by_held
-252 133 def held(h: Holder) -> None:
-257 134 say(h.act())
-f 253 259 133 held
-262 137 def direct() -> None:
-267 138 say(DIRECT[0].text)
-270 139 called()
-f 263 271 137 direct
-274 142 def objects(b: Base, d: dict[Key, int], k: Key) -> None:
-280 143 say(b.act())
-282 144 d[Key(2)] = 5
-284 145 say(str(d.get(k, 0)))
-288 146 say(f"{k}")
-291 147 say(k.shown)
-293 148 with k:
-l 293 294
-f 275 295 142 objects
-298 152 def callbacks(h: Holder, f: Callable[[], str], fs: list[Callable[[], str]]) -> None:
-304 153 say(h.act())
-307 154 say(f())
-309 155 for g in fs:
-311 156 say(g())
-f 299 314 152 callbacks
-317 163 def counted() -> int:
-321 164 n = 0
-324 165 for note in [x for x in BY_GENERATOR]:
-334 166 n += len(note.text)
-336 167 return n
-f 318 337 163 counted
-339 172 xs.sort(key=lambda x: x * len(BY_KEY))
-345 170 def sorts() -> None:
-349 171 xs = [3, 1, 2]
-350 172 xs.sort(key=lambda x: x * len(BY_KEY))
-352 173 say(f"{BY_KEY[0].text} {xs} {counted()}")
-f 346 360 170 sorts
-363 176 def tick() -> None:
-368 178 for note in WORLD:
-371 179 TICKS += len(note.text)
-374 180 LAST = note
-378 181 WORLD.append(Note(str(TICKS)))
-f 364 381 176 tick
-384 184 def last() -> str:
-386 185 note = LAST
-387 186 return note.text if note is not None else ""
-390 198 Thread(target=lambda: say(BY_LAMBDA[0].text)),
-f 391 398 198 <lambda>
-401 189 def main() -> None:
-405 190 worker = Worker()
-406 191 holder = Holder(by_held)  # a function value made far from the Thread
-420 192 for _ in range(3):
-424 193 tick()
-436 195 Thread(target=direct),
-441 196 Thread(target=objects, args=(Below(), {Key(1): 4}, Key(1))),
-451 197 Thread(target=callbacks, args=(Holder(by_field), by_argument, [by_list])),
-459 198 Thread(target=lambda: say(BY_LAMBDA[0].text)),
-465 199 Thread(target=worker.go),
-471 200 Thread(target=speaks, args=(Dog(),)),
-477 201 Thread(target=sorts),
-483 202 Thread(target=held, args=(holder,)),
-489 203 Runs(),
-490 194 threads: list[Thread] = [
-491 195 Thread(target=direct),
-492 196 Thread(target=objects, args=(Below(), {Key(1): 4}, Key(1))),
-493 197 Thread(target=callbacks, args=(Holder(by_field), by_argument, [by_list])),
-494 198 Thread(target=lambda: say(BY_LAMBDA[0].text)),
-495 199 Thread(target=worker.go),
-496 200 Thread(target=speaks, args=(Dog(),)),
-497 201 Thread(target=sorts),
-498 202 Thread(target=held, args=(holder,)),
-499 203 Runs(),
-504 205 for t in threads:
-506 206 t.start()
-508 207 for _ in range(20):
-512 208 tick()
-515 209 for t in threads:
-517 210 t.join()
-520 211 with LOCK:
-523 212 print(sorted(OUT))
-525 213 OUT.clear()
-l 522 526
-528 211 with LOCK:
-532 214 print(TICKS, len(WORLD), last(), worker.n)
-f 402 535 189 main
-538 1 """Which module variables the first start() publishes (Thread_vars): those that code a thread may run touches, by
-544 15 DIRECT = [Note("direct")]
-546 16 BY_CALL = [Note("call")]
-548 17 BY_OVERRIDE = [Note("override")]
-550 18 BY_EQ = [Note("eq")]
-552 19 BY_REPR = [Note("repr")]
-554 20 BY_FIELD = [Note("field")]
-556 21 BY_ARGUMENT = [Note("argument")]
-558 22 BY_LAMBDA = [Note("lambda")]
-560 23 BY_BOUND = [Note("bound")]
-562 24 BY_RUN = [Note("run")]
-564 25 BY_PROTOCOL = [Note("protocol")]
-566 26 BY_PROPERTY = [Note("property")]
-568 27 BY_WITH = [Note("with")]
-570 28 BY_LIST = [Note("list")]
-572 29 BY_HELD = [Note("held")]
-574 30 BY_KEY = [Note("key")]
-576 31 BY_GENERATOR = [Note("generator")]
-578 32 LOCK = Lock()
-581 33 OUT: list[str] = []
-582 35 WORLD = [Note(str(i)) for i in range(50)]
-591 36 TICKS = 0
-592 37 LAST: Note | None = None
-594 217 main()
-f 539 595 1 <module>
-599 1 """Which module variables the first start() publishes (Thread_vars): those that code a thread may run touches, by
+28 10 def __init__(self, text: str) -> None:
+30 11 self.text = text
+34 50 def act(self) -> str:
+36 51 return "base"
+g 40
+g 46
+52 87 def __init__(self, act: Callable[[], str]) -> None:
+54 88 self.act = act
+58 55 def act(self) -> str:
+62 56 BY_OVERRIDE.append(Note("more"))
+64 57 return BY_OVERRIDE[0].text
+f 59 67 55 act
+70 61 def __init__(self, n: int) -> None:
+72 62 self.n = n
+76 64 def __hash__(self) -> int:
+78 65 return 1
+82 67 def __eq__(self, other: object) -> bool:
+87 68 BY_EQ.append(Note("more"))
+88 69 return isinstance(other, Key) and self.n == other.n
+f 83 89 67 __eq__
+92 71 def __repr__(self) -> str:
+97 72 return BY_REPR[0].text
+f 93 100 71 __repr__
+103 75 def shown(self) -> str:
+108 76 return BY_PROPERTY[0].text
+f 104 111 75 shown
+114 78 def __enter__(self) -> "Key":
+118 79 BY_WITH.append(Note("more"))
+119 80 return self
+f 115 120 78 __enter__
+123 82 def __exit__(self, a: object, b: object, c: object) -> None:
+129 83 say(BY_WITH[0].text)
+f 124 133 82 __exit__
+136 96 def speak(self) -> str:
+141 97 return BY_PROTOCOL[0].text
+f 137 144 96 speak
+147 101 def __init__(self) -> None:
+149 102 self.n = 0
+153 104 def go(self) -> None:
+157 105 self.n += 1
+159 106 say(BY_BOUND[0].text)
+f 154 162 104 go
+165 110 def __init__(self) -> None:
+169 111 super().__init__()
+f 166 170 110 __init__
+173 113 def run(self) -> None:
+178 114 say(BY_RUN[0].text)
+f 174 181 113 run
+184 40 def say(text: str) -> None:
+188 41 with LOCK:
+191 42 OUT.append(text)
+l 190 192
+194 41 with LOCK:
+f 185 195 40 say
+198 45 def called() -> None:
+203 46 say(BY_CALL[0].text)
+f 199 206 45 called
+209 117 def by_field() -> str:
+214 118 return BY_FIELD[0].text
+f 210 217 117 by_field
+220 121 def by_argument() -> str:
+225 122 return BY_ARGUMENT[0].text
+f 221 228 121 by_argument
+231 125 def by_list() -> str:
+236 126 return BY_LIST[0].text
+f 232 239 125 by_list
+242 129 def by_held() -> str:
+247 130 return BY_HELD[0].text
+f 243 250 129 by_held
+253 133 def held(h: Holder) -> None:
+258 134 say(h.act())
+f 254 260 133 held
+263 137 def direct() -> None:
+268 138 say(DIRECT[0].text)
+271 139 called()
+f 264 272 137 direct
+275 142 def objects(b: Base, d: dict[Key, int], k: Key) -> None:
+281 143 say(b.act())
+283 144 d[Key(2)] = 5
+285 145 say(str(d.get(k, 0)))
+289 146 say(f"{k}")
+292 147 say(k.shown)
+294 148 with k:
+l 294 295
+f 276 296 142 objects
+299 152 def callbacks(h: Holder, f: Callable[[], str], fs: list[Callable[[], str]]) -> None:
+305 153 say(h.act())
+308 154 say(f())
+310 155 for g in fs:
+312 156 say(g())
+f 300 315 152 callbacks
+318 163 def counted() -> int:
+322 164 n = 0
+325 165 for note in [x for x in BY_GENERATOR]:
+335 166 n += len(note.text)
+337 167 return n
+f 319 338 163 counted
+340 172 xs.sort(key=lambda x: x * len(BY_KEY))
+346 170 def sorts() -> None:
+350 171 xs = [3, 1, 2]
+351 172 xs.sort(key=lambda x: x * len(BY_KEY))
+353 173 say(f"{BY_KEY[0].text} {xs} {counted()}")
+f 347 361 170 sorts
+364 176 def tick() -> None:
+369 178 for note in WORLD:
+372 179 TICKS += len(note.text)
+375 180 LAST = note
+379 181 WORLD.append(Note(str(TICKS)))
+f 365 382 176 tick
+385 184 def last() -> str:
+387 185 note = LAST
+388 186 return note.text if note is not None else ""
+391 198 Thread(target=lambda: say(BY_LAMBDA[0].text)),
+f 392 399 198 <lambda>
+402 189 def main() -> None:
+406 190 worker = Worker()
+407 191 holder = Holder(by_held)  # a function value made far from the Thread
+421 192 for _ in range(3):
+425 193 tick()
+437 195 Thread(target=direct),
+442 196 Thread(target=objects, args=(Below(), {Key(1): 4}, Key(1))),
+452 197 Thread(target=callbacks, args=(Holder(by_field), by_argument, [by_list])),
+460 198 Thread(target=lambda: say(BY_LAMBDA[0].text)),
+466 199 Thread(target=worker.go),
+472 200 Thread(target=speaks, args=(Dog(),)),
+478 201 Thread(target=sorts),
+484 202 Thread(target=held, args=(holder,)),
+490 203 Runs(),
+491 194 threads: list[Thread] = [
+492 195 Thread(target=direct),
+493 196 Thread(target=objects, args=(Below(), {Key(1): 4}, Key(1))),
+494 197 Thread(target=callbacks, args=(Holder(by_field), by_argument, [by_list])),
+495 198 Thread(target=lambda: say(BY_LAMBDA[0].text)),
+496 199 Thread(target=worker.go),
+497 200 Thread(target=speaks, args=(Dog(),)),
+498 201 Thread(target=sorts),
+499 202 Thread(target=held, args=(holder,)),
+500 203 Runs(),
+505 205 for t in threads:
+507 206 t.start()
+509 207 for _ in range(20):
+513 208 tick()
+516 209 for t in threads:
+518 210 t.join()
+521 211 with LOCK:
+524 212 print(sorted(OUT))
+526 213 OUT.clear()
+l 523 527
+529 211 with LOCK:
+533 214 print(TICKS, len(WORLD), last(), worker.n)
+f 403 536 189 main
+539 1 """Which module variables the first start() publishes (Thread_vars): those that code a thread may run touches, by
+545 15 DIRECT = [Note("direct")]
+547 16 BY_CALL = [Note("call")]
+549 17 BY_OVERRIDE = [Note("override")]
+551 18 BY_EQ = [Note("eq")]
+553 19 BY_REPR = [Note("repr")]
+555 20 BY_FIELD = [Note("field")]
+557 21 BY_ARGUMENT = [Note("argument")]
+559 22 BY_LAMBDA = [Note("lambda")]
+561 23 BY_BOUND = [Note("bound")]
+563 24 BY_RUN = [Note("run")]
+565 25 BY_PROTOCOL = [Note("protocol")]
+567 26 BY_PROPERTY = [Note("property")]
+569 27 BY_WITH = [Note("with")]
+571 28 BY_LIST = [Note("list")]
+573 29 BY_HELD = [Note("held")]
+575 30 BY_KEY = [Note("key")]
+577 31 BY_GENERATOR = [Note("generator")]
+579 32 LOCK = Lock()
+582 33 OUT: list[str] = []
+583 35 WORLD = [Note(str(i)) for i in range(50)]
+592 36 TICKS = 0
+593 37 LAST: Note | None = None
+595 217 main()
+f 540 596 1 <module>
+600 1 """Which module variables the first start() publishes (Thread_vars): those that code a thread may run touches, by

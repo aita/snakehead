@@ -15,6 +15,9 @@ import snakehead;
 
 namespace snk::closures_assign_set_fields {
 
+namespace py = snakehead;
+using py::Int, py::dict, py::fn, py::list, py::set;
+
 constexpr const char* snk_file_ = "closures_assign_set_fields.py";
 
 // L8: def __init__(self, x: int) -> None:

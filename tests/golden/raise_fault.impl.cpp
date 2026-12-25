@@ -19,7 +19,9 @@ import math;
 
 namespace snk::raise_fault {
 
-using py::BaseException, py::IndexError, py::KeyError, py::RuntimeError, py::ValueError;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::IndexError, py::Int, py::KeyError, py::RuntimeError,
+        py::ValueError, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "raise_fault.py";
 

@@ -16,7 +16,8 @@ import difflib;
 
 namespace snk::std_difflib_bytes {
 
-using py::Int, py::Iterator, py::fn, py::list, py::str;
+namespace py = snakehead;
+using py::Any, py::Int, py::Iterator, py::bytes, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "std_difflib_bytes.py";
 

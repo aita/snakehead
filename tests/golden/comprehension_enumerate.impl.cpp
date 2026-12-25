@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::comprehension_enumerate {
 
-using py::dict;
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "comprehension_enumerate.py";
 

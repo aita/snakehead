@@ -23,7 +23,8 @@ import snakehead;
 
 namespace snk::match_flow {
 
-using py::none;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Optional, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "match_flow.py";

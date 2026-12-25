@@ -24,7 +24,9 @@ import textwrap;
 
 namespace snk::shadow_roots {
 
-using py::Iterator, py::ValueError, py::dict, py::fn;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Generator, py::Int, py::Iterator, py::ValueError,
+        py::dict, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "shadow_roots.py";
 

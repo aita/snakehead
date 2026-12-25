@@ -18,7 +18,9 @@ import snakehead;
 
 namespace snk::exit_object_parameters {
 
-using py::KeyError, py::ValueError, py::fn, py::none, py::str;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Generator, py::Int, py::KeyError, py::Object, py::ValueError,
+        py::fn, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "exit_object_parameters.py";
 

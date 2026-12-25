@@ -23,8 +23,10 @@ import re;
 
 namespace snk::std_re_types {
 
-using py::Any, py::AttributeError, py::IndexError, py::Iterator, py::TypeError, py::ValueError,
-        py::bytes, py::fn, py::none, py::tuple_of;
+namespace py = snakehead;
+using py::Any, py::AttributeError, py::IndexError, py::Int, py::Iterator, py::Optional,
+        py::TypeError, py::ValueError, py::bytes, py::dict, py::fn, py::list, py::none, py::str,
+        py::tuple_of;
 using py::operator*;
 
 constexpr const char* snk_file_ = "std_re_types.py";

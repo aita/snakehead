@@ -21,7 +21,8 @@ import threading;
 
 namespace snk::threads_memoryview {
 
-using py::Optional, py::bytearray, py::bytes, py::fn, py::str;
+namespace py = snakehead;
+using py::Int, py::Optional, py::bytearray, py::bytes, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "threads_memoryview.py";
 

@@ -11,74 +11,74 @@ g 106
 g 109
 110 62 class V:
 file dynamic_inplace.impl.cpp dynamic_inplace.py
-21 56 def __init__(self):
-26 57 self.s = {1}
-29 58 self.xs = [1]
-30 59 self.first = self.xs
-f 22 31 56 __init__
-34 63 def __init__(self, x):
-36 64 self.x = x
-40 66 def __isub__(self, n):
-44 67 self.x -= n
-47 68 return self
-f 41 48 66 __isub__
-51 70 def __or__(self, n):
-56 71 return V(self.x | n)
-f 52 58 70 __or__
-61 3 def main():
-75 4 s = {1, 2}
-97 5 a = s
-99 6 s |= {3}
-103 7 s &= {2, 3, 4}
-107 8 s -= {4}
-111 9 s ^= {9}
-115 10 print(a == s, sorted(a), sorted(s))
-119 11 d = {1: 2}
-121 12 e = d
-123 13 d |= {3: 4}
-126 14 print(e, d)
-127 15 xs = [1]
-128 16 ys = xs
-129 17 xs += [2]
-130 18 xs *= 2
-131 19 print(xs, ys)
-133 20 q = [{1}]
-136 21 r = q[0]
-137 22 q[0] |= {5}
-145 23 print(q, r)
-147 24 h = Holder()
-149 25 h.s |= {4}
-156 26 h.xs += [2]
-161 27 print(h.s, h.xs, h.first == h.xs)
-167 28 q[pick()] |= {6}
-175 29 n = 5
-176 30 n -= 2
-177 31 n *= 3
-178 32 n |= 8
-179 33 n ^= 1
-180 34 n &= 13
-181 35 print(q, n)
-182 36 v = V(1)
-183 37 w = v
-184 38 v -= 2
-185 39 v |= 7
-187 40 print(v.x, w.x)
-190 41 for bad in [1, "a", None]:
-195 42 try:
-197 43 t = {1}
-201 44 t |= bad
-204 45 print(t)
-l 196 205
-206 46 except TypeError as e:
-208 47 print("TypeError")
-l 207 209
-212 46 except TypeError as e:
-l 210 214
-l 206 215
-f 62 218 3 main
-221 50 def pick():
-225 51 print("pick")
-226 52 return 0
-f 222 227 50 pick
-230 74 main()
-f 231 235 1 <module>
+22 56 def __init__(self):
+27 57 self.s = {1}
+30 58 self.xs = [1]
+31 59 self.first = self.xs
+f 23 32 56 __init__
+35 63 def __init__(self, x):
+37 64 self.x = x
+41 66 def __isub__(self, n):
+45 67 self.x -= n
+48 68 return self
+f 42 49 66 __isub__
+52 70 def __or__(self, n):
+57 71 return V(self.x | n)
+f 53 59 70 __or__
+62 3 def main():
+76 4 s = {1, 2}
+98 5 a = s
+100 6 s |= {3}
+104 7 s &= {2, 3, 4}
+108 8 s -= {4}
+112 9 s ^= {9}
+116 10 print(a == s, sorted(a), sorted(s))
+120 11 d = {1: 2}
+122 12 e = d
+124 13 d |= {3: 4}
+127 14 print(e, d)
+128 15 xs = [1]
+129 16 ys = xs
+130 17 xs += [2]
+131 18 xs *= 2
+132 19 print(xs, ys)
+134 20 q = [{1}]
+137 21 r = q[0]
+138 22 q[0] |= {5}
+146 23 print(q, r)
+148 24 h = Holder()
+150 25 h.s |= {4}
+157 26 h.xs += [2]
+162 27 print(h.s, h.xs, h.first == h.xs)
+168 28 q[pick()] |= {6}
+176 29 n = 5
+177 30 n -= 2
+178 31 n *= 3
+179 32 n |= 8
+180 33 n ^= 1
+181 34 n &= 13
+182 35 print(q, n)
+183 36 v = V(1)
+184 37 w = v
+185 38 v -= 2
+186 39 v |= 7
+188 40 print(v.x, w.x)
+191 41 for bad in [1, "a", None]:
+196 42 try:
+198 43 t = {1}
+202 44 t |= bad
+205 45 print(t)
+l 197 206
+207 46 except TypeError as e:
+209 47 print("TypeError")
+l 208 210
+213 46 except TypeError as e:
+l 211 215
+l 207 216
+f 63 219 3 main
+222 50 def pick():
+226 51 print("pick")
+227 52 return 0
+f 223 228 50 pick
+231 74 main()
+f 232 236 1 <module>

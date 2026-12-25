@@ -17,8 +17,9 @@ import snakehead;
 
 namespace snk::values_not_read {
 
-using py::Exception, py::IndexError, py::KeyError, py::ValueError, py::ZeroDivisionError,
-        py::bytearray, py::none, py::set;
+namespace py = snakehead;
+using py::Exception, py::IndexError, py::Int, py::KeyError, py::ValueError, py::ZeroDivisionError,
+        py::bytearray, py::dict, py::list, py::none, py::set, py::str;
 
 constexpr const char* snk_file_ = "values_not_read.py";
 

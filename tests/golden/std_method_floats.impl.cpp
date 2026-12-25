@@ -21,6 +21,7 @@ import random;
 
 namespace snk::std_method_floats {
 
+namespace py = snakehead;
 using py::Int, py::Iterator, py::Optional, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "std_method_floats.py";

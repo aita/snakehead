@@ -16,7 +16,9 @@ import snakehead;
 
 namespace snk::index_proofs_broken {
 
-using py::IndexError, py::Iterator, py::dict, py::set;
+namespace py = snakehead;
+using py::BaseException, py::Generator, py::IndexError, py::Int, py::Iterator, py::dict, py::fn,
+        py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "index_proofs_broken.py";
 

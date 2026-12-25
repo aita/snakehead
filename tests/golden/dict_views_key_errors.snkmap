@@ -2,36 +2,36 @@ snakehead-sourcemap 1
 file dict_views_key_errors.cppm dict_views_key_errors.py
 30 4 class K1:
 file dict_views_key_errors.impl.cpp dict_views_key_errors.py
-27 5 def __init__(self, n: int) -> None:
-29 6 self.n = n
-33 8 def __hash__(self) -> int:
-37 9 return hash(self.n)
-f 34 38 8 __hash__
-41 11 def __eq__(self, o: object) -> bool:
-45 12 if self.n > 5:
-47 13 raise ValueError("eq")
-49 14 return isinstance(o, K1) and o.n == self.n
-f 42 50 11 __eq__
-53 17 def f(m: dict[K1, int]) -> int:
-57 18 t = 0
-61 19 for k, v in m.items():
-68 20 t += k.n + v
-71 21 for k in m:
-73 22 t += k.n
-76 23 for w in m.values():
-79 24 t += w
-82 25 return t
-f 54 83 17 f
-86 28 print(f({K1(1): 2, K1(3): 4}))
-100 30 d = {K1(1): 2}
-102 31 try:
-104 32 print(K1(9) in d, d[K1(1)])
-110 33 d[K1(17)] = 1
-111 34 for i in range(20):
-117 35 d[K1(i)] = i
-123 36 print(f(d))
-l 103 125
-128 38 print(e, len(d))
-l 126 132
-f 87 133 1 <module>
-137 28 print(f({K1(1): 2, K1(3): 4}))
+28 5 def __init__(self, n: int) -> None:
+30 6 self.n = n
+34 8 def __hash__(self) -> int:
+38 9 return hash(self.n)
+f 35 39 8 __hash__
+42 11 def __eq__(self, o: object) -> bool:
+46 12 if self.n > 5:
+48 13 raise ValueError("eq")
+50 14 return isinstance(o, K1) and o.n == self.n
+f 43 51 11 __eq__
+54 17 def f(m: dict[K1, int]) -> int:
+58 18 t = 0
+62 19 for k, v in m.items():
+69 20 t += k.n + v
+72 21 for k in m:
+74 22 t += k.n
+77 23 for w in m.values():
+80 24 t += w
+83 25 return t
+f 55 84 17 f
+87 28 print(f({K1(1): 2, K1(3): 4}))
+101 30 d = {K1(1): 2}
+103 31 try:
+105 32 print(K1(9) in d, d[K1(1)])
+111 33 d[K1(17)] = 1
+112 34 for i in range(20):
+118 35 d[K1(i)] = i
+124 36 print(f(d))
+l 104 126
+129 38 print(e, len(d))
+l 127 133
+f 88 134 1 <module>
+138 28 print(f({K1(1): 2, K1(3): 4}))

@@ -22,7 +22,8 @@ import snakehead;
 
 namespace snk::union_operations {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "union_operations.py";

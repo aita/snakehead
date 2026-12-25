@@ -3,18 +3,18 @@ file dict_unpack.cppm dict_unpack.py
 0 24 main()
 file dict_unpack.impl.cpp dict_unpack.py
 0 24 main()
-26 7 def main() -> None:
-30 8 a: dict[str, int] = {"a": 1, "b": 2}
-31 9 b: dict[str, int] = {"b": 20, "c": 30}
-37 10 print({**a})
-39 11 print({**a, **b})
-42 12 print({**a, "b": 9, **b})
-48 13 print({"x": 1, **a, "a": 100})
-55 14 inferred = {**a, "z": 5}
-59 15 print(inferred)
-60 16 numbers: dict[int, str] = {1: "one", 2: "two"}
-62 17 print({**numbers, 3: "three"})
-66 18 empty: dict[str, int] = {}
-68 19 print({**empty, **a})
-72 20 print({**a, "a": 7}["a"], {**b}["b"])
-f 27 81 7 main
+27 7 def main() -> None:
+31 8 a: dict[str, int] = {"a": 1, "b": 2}
+32 9 b: dict[str, int] = {"b": 20, "c": 30}
+38 10 print({**a})
+40 11 print({**a, **b})
+43 12 print({**a, "b": 9, **b})
+49 13 print({"x": 1, **a, "a": 100})
+56 14 inferred = {**a, "z": 5}
+60 15 print(inferred)
+61 16 numbers: dict[int, str] = {1: "one", 2: "two"}
+63 17 print({**numbers, 3: "three"})
+67 18 empty: dict[str, int] = {}
+69 19 print({**empty, **a})
+73 20 print({**a, "a": 7}["a"], {**b}["b"])
+f 28 82 7 main

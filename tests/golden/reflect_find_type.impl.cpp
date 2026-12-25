@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::reflect_find_type {
 
-using py::TypeError, py::list, py::none;
+namespace py = snakehead;
+using py::Int, py::TypeError, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "reflect_find_type.py";
 

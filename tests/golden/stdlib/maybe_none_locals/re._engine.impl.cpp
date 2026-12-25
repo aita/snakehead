@@ -40,7 +40,8 @@ import re._constants;
 
 namespace snk::re::_engine {
 
-using py::RuntimeError, py::none;
+namespace py = snakehead;
+using py::Any, py::Int, py::RuntimeError, py::bytearray, py::bytes, py::list, py::none, py::str;
 
 // L173: def __init__(self, op: i64) -> None:
 void Node_::init_(std::int64_t op)

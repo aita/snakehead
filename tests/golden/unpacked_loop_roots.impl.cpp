@@ -22,7 +22,8 @@ import snakehead;
 
 namespace snk::unpacked_loop_roots {
 
-using py::Iterator;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "unpacked_loop_roots.py";
 

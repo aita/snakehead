@@ -19,6 +19,7 @@ import snakehead;
 
 namespace snk::keyerror_tuple_key {
 
+namespace py = snakehead;
 using py::Int, py::KeyError, py::dict, py::str;
 
 constexpr const char* snk_file_ = "keyerror_tuple_key.py";

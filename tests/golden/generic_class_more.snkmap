@@ -48,28 +48,28 @@ f 352 358 45 bump
 367 60 return (self.item, other)
 file generic_class_more.impl.cpp generic_class_more.py
 0 85 main()
-g 29
-g 35
-g 48
-g 54
-60 33 def __init__(self) -> None:
-62 34 self.n = 1
-66 64 def main() -> None:
-94 65 a = Pair(1, "a")
-96 66 print(a == Pair(1, "a"), a == Pair(2, "a"), a != Pair(1, "b"))
-100 67 nested = Pair([1, 2], Pair("x", 2.5))
-104 68 print(nested == Pair([1, 2], Pair("x", 2.5)), nested == Pair([1], Pair("x", 2.5)))
-112 69 p = Point(1.5, 2.5)
-114 70 print(p, p == Point(1.5, 2.5), p.x + p.y)
-116 71 q = Point("a", "b")
-117 72 print(q, q.y)
-118 73 br = Branch("top", [Leaf("l1")])
-120 74 br.leaves.append(Leaf("l2"))
-121 75 print(br, br == Branch("top", [Leaf("l1"), Leaf("l2")]))
-125 76 h = Holder()
-127 77 print(h.apply(3), h.apply("s"), h.maker(2.5)(), h.counted([1, 2, 3]), h.counted(["a"]))
-135 78 b = Box("x")
-136 79 g = b.getter()
-137 80 b.item = "y"
-139 81 print(g(), b.pair_with(3)())
-f 67 145 64 main
+g 32
+g 38
+g 51
+g 57
+63 33 def __init__(self) -> None:
+65 34 self.n = 1
+69 64 def main() -> None:
+97 65 a = Pair(1, "a")
+99 66 print(a == Pair(1, "a"), a == Pair(2, "a"), a != Pair(1, "b"))
+103 67 nested = Pair([1, 2], Pair("x", 2.5))
+107 68 print(nested == Pair([1, 2], Pair("x", 2.5)), nested == Pair([1], Pair("x", 2.5)))
+115 69 p = Point(1.5, 2.5)
+117 70 print(p, p == Point(1.5, 2.5), p.x + p.y)
+119 71 q = Point("a", "b")
+120 72 print(q, q.y)
+121 73 br = Branch("top", [Leaf("l1")])
+123 74 br.leaves.append(Leaf("l2"))
+124 75 print(br, br == Branch("top", [Leaf("l1"), Leaf("l2")]))
+128 76 h = Holder()
+130 77 print(h.apply(3), h.apply("s"), h.maker(2.5)(), h.counted([1, 2, 3]), h.counted(["a"]))
+138 78 b = Box("x")
+139 79 g = b.getter()
+140 80 b.item = "y"
+142 81 print(g(), b.pair_with(3)())
+f 70 148 64 main

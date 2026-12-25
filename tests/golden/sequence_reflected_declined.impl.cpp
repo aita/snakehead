@@ -14,7 +14,8 @@ import snakehead;
 
 namespace snk::sequence_reflected_declined {
 
-using py::TypeError;
+namespace py = snakehead;
+using py::Int, py::TypeError, py::list, py::str;
 
 constexpr const char* snk_file_ = "sequence_reflected_declined.py";
 

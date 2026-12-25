@@ -2,19 +2,19 @@ snakehead-sourcemap 1
 file dict_keys_taken.cppm dict_keys_taken.py
 26 6 print(sorted(d), sorted(d, reverse=True), sorted(d, key=lambda k: d[k]))
 file dict_keys_taken.impl.cpp dict_keys_taken.py
-22 6 print(sorted(d), sorted(d, reverse=True), sorted(d, key=lambda k: d[k]))
-f 23 30 6 <lambda>
-33 4 def main() -> None:
-37 5 d: dict[str, int] = {"b": 1, "a": 2, "c": 0}
-44 6 print(sorted(d), sorted(d, reverse=True), sorted(d, key=lambda k: d[k]))
-52 7 print(list(d), tuple(d), sorted(set(d)), min(d), max(d))
-60 8 ks = list(d)
-61 9 d["z"] = 9
-62 10 print(ks, list(d))   # a snapshot: the key added after it is not in it
-63 11 e: dict[int, float] = {3: 0.5, 1: 1.5}
-65 12 print(sorted(e), max(e), list(e))
-68 13 empty: dict[int, int] = {}
-69 14 print(list(empty), sorted(empty))
-f 34 71 4 main
-74 17 main()
-f 75 79 1 <module>
+23 6 print(sorted(d), sorted(d, reverse=True), sorted(d, key=lambda k: d[k]))
+f 24 31 6 <lambda>
+34 4 def main() -> None:
+38 5 d: dict[str, int] = {"b": 1, "a": 2, "c": 0}
+45 6 print(sorted(d), sorted(d, reverse=True), sorted(d, key=lambda k: d[k]))
+53 7 print(list(d), tuple(d), sorted(set(d)), min(d), max(d))
+61 8 ks = list(d)
+62 9 d["z"] = 9
+63 10 print(ks, list(d))   # a snapshot: the key added after it is not in it
+64 11 e: dict[int, float] = {3: 0.5, 1: 1.5}
+66 12 print(sorted(e), max(e), list(e))
+69 13 empty: dict[int, int] = {}
+70 14 print(list(empty), sorted(empty))
+f 35 72 4 main
+75 17 main()
+f 76 80 1 <module>

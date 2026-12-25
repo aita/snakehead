@@ -28,6 +28,9 @@ import snakehead;
 
 namespace snk::binascii {
 
+namespace py = snakehead;
+using py::Int, py::bytearray, py::bytes, py::list;
+
 // L34: def _values(alphabet: bytes) -> list[int]:
 // the value of each byte in the alphabet, 64 where it has none
 list<Int> _values(bytes alphabet)

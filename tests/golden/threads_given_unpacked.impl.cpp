@@ -19,7 +19,8 @@ import threading;
 
 namespace snk::threads_given_unpacked {
 
-using py::Optional;
+namespace py = snakehead;
+using py::Int, py::Optional, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "threads_given_unpacked.py";
 

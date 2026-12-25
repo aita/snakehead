@@ -19,6 +19,9 @@ import snakehead;
 
 namespace snk::masked_shift {
 
+namespace py = snakehead;
+using py::Int, py::list;
+
 constexpr const char* snk_file_ = "masked_shift.py";
 
 // L16: def __init__(self, seed: int) -> None:

@@ -18,7 +18,9 @@ import zlib;
 
 namespace snk::threads_zlib {
 
-using py::Optional, py::RuntimeError, py::StopIteration, py::fn;
+namespace py = snakehead;
+using py::Int, py::Optional, py::RuntimeError, py::StopIteration, py::bytes, py::fn, py::list,
+        py::str;
 
 constexpr const char* snk_file_ = "threads_zlib.py";
 

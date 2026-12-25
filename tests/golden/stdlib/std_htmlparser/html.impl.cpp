@@ -26,7 +26,8 @@ import html.entities;
 
 namespace snk::html {
 
-using py::list;
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::set, py::str;
 
 // L98: def _number(num: int) -> str:
 // The character of the reference &#num;

@@ -16,7 +16,9 @@ import heapq;
 
 namespace snk::heapq_raising {
 
-using py::Exception, py::IndexError, py::RuntimeError, py::ValueError, py::fn, py::none;
+namespace py = snakehead;
+using py::Exception, py::IndexError, py::Int, py::Optional, py::RuntimeError, py::ValueError,
+        py::fn, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "heapq_raising.py";

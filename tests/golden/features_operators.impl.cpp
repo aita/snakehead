@@ -21,7 +21,8 @@ import snakehead;
 
 namespace snk::features_operators {
 
-using py::dict, py::fn, py::list, py::none;
+namespace py = snakehead;
+using py::Int, py::dict, py::fn, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "features_operators.py";
 

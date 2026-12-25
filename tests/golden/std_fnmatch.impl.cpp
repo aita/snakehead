@@ -17,6 +17,7 @@ import fnmatch;
 
 namespace snk::std_fnmatch {
 
+namespace py = snakehead;
 using py::list, py::str;
 
 constexpr const char* snk_file_ = "std_fnmatch.py";

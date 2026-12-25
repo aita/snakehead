@@ -21,6 +21,9 @@ import snakehead;
 
 namespace snk::super_init_skipped {
 
+namespace py = snakehead;
+using py::Int, py::str;
+
 constexpr const char* snk_file_ = "super_init_skipped.py";
 
 // L9: def __init__(self, n: int) -> None:

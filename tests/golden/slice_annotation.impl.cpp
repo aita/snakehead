@@ -21,7 +21,8 @@ import snakehead_slice;
 
 namespace snk::slice_annotation {
 
-using py::Optional, py::ValueError, py::str, py::tuple_of;
+namespace py = snakehead;
+using py::Int, py::Optional, py::ValueError, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "slice_annotation.py";
 

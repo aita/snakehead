@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::dict_views_key_errors {
 
-using py::ValueError, py::str;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::dict, py::str;
 
 constexpr const char* snk_file_ = "dict_views_key_errors.py";
 

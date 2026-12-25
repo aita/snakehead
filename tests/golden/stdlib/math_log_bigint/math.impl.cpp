@@ -41,7 +41,8 @@ import snakehead;
 
 namespace snk::math {
 
-using py::ValueError, py::none, py::str;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::none, py::str;
 
 // L87: def _log(x: float, /) -> float:
 SNK_SMALL double _log(double x)

@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::int_to_bytes {
 
-using py::Exception, py::OverflowError, py::ValueError, py::bytes, py::list;
+namespace py = snakehead;
+using py::Exception, py::Int, py::OverflowError, py::ValueError, py::bytes, py::list, py::str;
 
 constexpr const char* snk_file_ = "int_to_bytes.py";
 

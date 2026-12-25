@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::properties {
 
-using py::IndexError;
+namespace py = snakehead;
+using py::IndexError, py::Int, py::Optional, py::list, py::str;
 
 constexpr const char* snk_file_ = "properties.py";
 

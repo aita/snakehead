@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::decorators_shadowing {
 
-using py::ValueError, py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::ValueError, py::fn, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "decorators_shadowing.py";

@@ -6,35 +6,35 @@ file dataclass_hash_fields.cppm dataclass_hash_fields.py
 156 45 class N:
 178 50 class S:
 file dataclass_hash_fields.impl.cpp dataclass_hash_fields.py
-g 37
-g 51
-g 63
-g 75
-81 12 def __init__(self, x: int) -> None:
-83 13 self.x = x
-87 15 def __hash__(self) -> int:
-90 16 LOG.append(1000 + self.x)
-91 17 return self.x % 2
-95 19 def __eq__(self, o: object) -> bool:
-98 21 LOG.append(self.x * 100 + o.x)
-99 22 return self.x == o.x
-103 54 def main() -> None:
-107 55 d = {P(K(i), i, str(i), (i, "a"), i > 2): i for i in range(10)}
-119 56 print(LOG)
-120 57 LOG.clear()
-122 58 print(d[P(K(3), 3, "3", (3, "a"), True)], LOG)
-127 59 LOG.clear()
-128 60 t = {T(i, K(i % 3)): i for i in range(12)}
-137 61 print(len(t), LOG)
-138 62 LOG.clear()
-139 63 n = {N(T(i, K(i % 3))): i for i in range(9)}
-149 64 print(len(n), LOG)
-150 65 LOG.clear()
-151 66 s = {S(p) for p in d}
-157 67 print(len(s), LOG)
-158 68 LOG.clear()
-f 104 159 54 main
-162 26 LOG: list[int] = []
-168 71 main()
-f 163 169 1 <module>
-173 26 LOG: list[int] = []
+g 38
+g 52
+g 64
+g 76
+82 12 def __init__(self, x: int) -> None:
+84 13 self.x = x
+88 15 def __hash__(self) -> int:
+91 16 LOG.append(1000 + self.x)
+92 17 return self.x % 2
+96 19 def __eq__(self, o: object) -> bool:
+99 21 LOG.append(self.x * 100 + o.x)
+100 22 return self.x == o.x
+104 54 def main() -> None:
+108 55 d = {P(K(i), i, str(i), (i, "a"), i > 2): i for i in range(10)}
+120 56 print(LOG)
+121 57 LOG.clear()
+123 58 print(d[P(K(3), 3, "3", (3, "a"), True)], LOG)
+128 59 LOG.clear()
+129 60 t = {T(i, K(i % 3)): i for i in range(12)}
+138 61 print(len(t), LOG)
+139 62 LOG.clear()
+140 63 n = {N(T(i, K(i % 3))): i for i in range(9)}
+150 64 print(len(n), LOG)
+151 65 LOG.clear()
+152 66 s = {S(p) for p in d}
+158 67 print(len(s), LOG)
+159 68 LOG.clear()
+f 105 160 54 main
+163 26 LOG: list[int] = []
+169 71 main()
+f 164 170 1 <module>
+174 26 LOG: list[int] = []

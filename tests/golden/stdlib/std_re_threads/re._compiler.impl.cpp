@@ -34,7 +34,9 @@ import re._parser;
 
 namespace snk::re::_compiler {
 
-using py::ValueError, py::bytes, py::dict, py::none, py::tuple_of;
+namespace py = snakehead;
+using py::Int, py::Optional, py::ValueError, py::bytearray, py::bytes, py::dict, py::list, py::none,
+        py::set, py::str, py::tuple_of;
 using py::operator*;
 
 // L521: def __init__(self) -> None:

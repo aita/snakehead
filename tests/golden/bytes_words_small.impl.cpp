@@ -18,7 +18,8 @@ import struct_;
 
 namespace snk::bytes_words_small {
 
-using py::list, py::str;
+namespace py = snakehead;
+using py::Int, py::bytearray, py::bytes, py::list, py::str;
 
 constexpr const char* snk_file_ = "bytes_words_small.py";
 

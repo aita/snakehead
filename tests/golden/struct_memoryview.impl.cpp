@@ -23,8 +23,9 @@ import struct_;
 
 namespace snk::struct_memoryview {
 
-using py::Exception, py::IndexError, py::Optional, py::TypeError, py::ValueError, py::bytes,
-        py::list;
+namespace py = snakehead;
+using py::Any, py::Exception, py::IndexError, py::Int, py::Optional, py::TypeError, py::ValueError,
+        py::bytearray, py::bytes, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "struct_memoryview.py";
 

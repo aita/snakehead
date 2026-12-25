@@ -22,7 +22,9 @@ import snakehead;
 
 namespace snk::dynamic_callee_keeps {
 
-using py::Iterator, py::ValueError, py::fn, py::list;
+namespace py = snakehead;
+using py::Any, py::Int, py::Iterator, py::ValueError, py::dict, py::fn, py::list, py::str,
+        py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_callee_keeps.py";
 

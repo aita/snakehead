@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::match_closures {
 
-using py::fn;
+namespace py = snakehead;
+using py::Int, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "match_closures.py";
 

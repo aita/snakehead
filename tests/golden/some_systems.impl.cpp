@@ -21,8 +21,9 @@ import subprocess;
 
 namespace snk::some_systems {
 
-using py::Exception, py::ImportError, py::IndexError, py::OSError, py::Optional, py::ValueError,
-        py::dict;
+namespace py = snakehead;
+using py::Exception, py::ImportError, py::IndexError, py::Int, py::OSError, py::Optional,
+        py::ValueError, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "some_systems.py";
 

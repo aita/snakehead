@@ -23,7 +23,8 @@ import string;
 
 namespace snk::type_checking_reads {
 
-using py::Iterator, py::NameError, py::fn, py::list;
+namespace py = snakehead;
+using py::Int, py::Iterator, py::NameError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "type_checking_reads.py";
 

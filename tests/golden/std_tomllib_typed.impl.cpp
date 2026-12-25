@@ -22,6 +22,7 @@ import tomllib._parser;
 
 namespace snk::std_tomllib_typed {
 
+namespace py = snakehead;
 using py::Any, py::Int, py::Optional, py::ValueError, py::dict, py::str;
 
 constexpr const char* snk_file_ = "std_tomllib_typed.py";

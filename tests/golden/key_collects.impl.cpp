@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::key_collects {
 
-using py::ValueError;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::fn, py::list, py::str;
 
 // L10: def __init__(self, name: str, rank: int) -> None:
 SNK_SMALL void Item::init_(str name, Int rank)

@@ -22,7 +22,8 @@ import csv._core;
 
 namespace snk::csv::_writer {
 
-using py::Iterator;
+namespace py = snakehead;
+using py::Any, py::Int, py::Iterator, py::Optional, py::list, py::str;
 
 // L20: def __init__(self, f: Any, dialect: Dialect) -> None:
 SNK_SMALL void Writer::init_(Any f, ::snk::csv::_core::Dialect* dialect)

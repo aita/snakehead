@@ -16,6 +16,7 @@ import snakehead;
 
 namespace snk::tuple_len_truth {
 
+namespace py = snakehead;
 using py::Int, py::str;
 
 constexpr const char* snk_file_ = "tuple_len_truth.py";

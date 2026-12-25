@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::with_target_after {
 
-using py::KeyError, py::fn, py::list, py::str;
+namespace py = snakehead;
+using py::BaseException, py::Generator, py::Int, py::KeyError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "with_target_after.py";
 

@@ -17,125 +17,125 @@ file closure_shared_targets.cppm closure_shared_targets.py
 179 103 def add(k: int) -> None:
 file closure_shared_targets.impl.cpp closure_shared_targets.py
 0 129 main()
-25 60 def __init__(self, label: str) -> None:
-27 61 self.label = label
-31 63 def __enter__(self) -> "Box":
-35 64 print("enter", self.label)
-36 65 return self
-f 32 37 63 __enter__
-41 67 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
-45 69 print("exit", self.label)
-f 42 47 67 __exit__
-50 81 def __init__(self, code: int) -> None:
-54 82 super().__init__()
-55 83 self.code = code
-f 51 56 81 __init__
-58 11 out.append(lambda: i * 10)
-64 8 def loop_lambdas() -> list[Callable[[], int]]:
-69 9 out: list[Callable[[], int]] = []
-70 10 for i in range(3):
-72 11 out.append(lambda: i * 10)
-74 12 return out
-f 65 75 8 loop_lambdas
-77 18 out.append(lambda: w.upper())
-f 78 82 18 <lambda>
-85 15 def loop_over_list(words: list[str]) -> list[Callable[[], str]]:
-90 16 out: list[Callable[[], str]] = []
-91 17 for w in words:
-93 18 out.append(lambda: w.upper())
-95 19 return out
-f 86 96 15 loop_over_list
-98 23 last: Callable[[], str] = lambda: "none"
-103 25 last = lambda: f"{name}={n}"
-f 104 110 25 <lambda>
-113 22 def loop_pairs(pairs: list[tuple[str, int]]) -> Callable[[], str]:
-119 23 last: Callable[[], str] = lambda: "none"
-121 24 for name, n in pairs:
-125 25 last = lambda: f"{name}={n}"
-127 26 return last
-f 114 128 22 loop_pairs
-130 32 def peek() -> int:
-132 33 return i
-136 29 def seen_while_looping() -> list[int]:
-141 30 got: list[int] = []
-142 31 for i in range(4):
-146 32 def peek() -> int:
-148 34 got.append(peek())
-152 35 return got
-f 137 153 29 seen_while_looping
-155 39 def bump() -> int:
-157 41 n += 1
-158 42 return n
-162 38 def counter(n: int) -> Callable[[], int]:
-168 39 def bump() -> int:
-169 43 return bump
-f 163 170 38 counter
-172 47 get: Callable[[], int] = lambda: n * 2
-178 46 def rebound_parameter(n: int) -> Callable[[], int]:
-184 47 get: Callable[[], int] = lambda: n * 2
-185 48 n = n + 5
-186 49 return get
-f 179 187 46 rebound_parameter
-189 54 get: Callable[[], int] = lambda: a + b
-195 52 def unpacked() -> Callable[[], int]:
-201 53 a, b = 1, 2
-205 54 get: Callable[[], int] = lambda: a + b
-207 55 a, b = 10, 20
-212 56 return get
-f 196 213 52 unpacked
-215 73 get: Callable[[], str] = lambda: "none"
-220 76 get = lambda: b.label
-226 72 def with_targets() -> Callable[[], str]:
-231 73 get: Callable[[], str] = lambda: "none"
-234 74 for label in ["a", "b"]:
-237 75 with Box(label) as b:
-242 76 get = lambda: b.label
-l 239 243
-245 75 with Box(label) as b:
-248 77 return get
-f 227 249 72 with_targets
-252 86 def fail(code: int) -> None:
-257 87 raise Oops(code)
-f 253 259 86 fail
-261 96 read: Callable[[], int] = lambda: e.code
-f 262 268 96 <lambda>
-271 90 def except_targets() -> list[int]:
-277 91 got: list[int] = []
-278 92 for k in range(2):
-281 93 try:
-282 94 fail(k + 7)
-l 282 283
-284 95 except Oops as e:
-287 96 read: Callable[[], int] = lambda: e.code
-289 97 got.append(read())
-l 287 291
-292 95 except Oops as e:
-l 292 293
-l 284 294
-297 98 return got
-f 272 298 90 except_targets
-300 103 def add(k: int) -> None:
-302 105 total += k
-306 101 def counted() -> int:
-311 102 total = 0
-312 103 def add(k: int) -> None:
-313 106 for j in range(5):
-314 107 add(j)
-315 108 if j == 3:
-316 109 break
-319 110 return total
-f 307 320 101 counted
-323 113 def main() -> None:
-328 114 print([f() for f in loop_lambdas()])
-343 115 print([f() for f in loop_over_list(["x", "y", "z"])])
-354 116 print(loop_pairs([("a", 1), ("b", 2)])())
-360 117 print(seen_while_looping())
-362 118 c = counter(5)
-363 119 c()
-365 120 print(c(), c())
-369 121 print(rebound_parameter(1)())
-375 122 print(unpacked()())
-380 123 print(with_targets()())
-386 124 print(except_targets())
-389 125 print(counted())
-f 324 391 113 main
+28 60 def __init__(self, label: str) -> None:
+30 61 self.label = label
+34 63 def __enter__(self) -> "Box":
+38 64 print("enter", self.label)
+39 65 return self
+f 35 40 63 __enter__
+44 67 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
+48 69 print("exit", self.label)
+f 45 50 67 __exit__
+53 81 def __init__(self, code: int) -> None:
+57 82 super().__init__()
+58 83 self.code = code
+f 54 59 81 __init__
+61 11 out.append(lambda: i * 10)
+67 8 def loop_lambdas() -> list[Callable[[], int]]:
+72 9 out: list[Callable[[], int]] = []
+73 10 for i in range(3):
+75 11 out.append(lambda: i * 10)
+77 12 return out
+f 68 78 8 loop_lambdas
+80 18 out.append(lambda: w.upper())
+f 81 85 18 <lambda>
+88 15 def loop_over_list(words: list[str]) -> list[Callable[[], str]]:
+93 16 out: list[Callable[[], str]] = []
+94 17 for w in words:
+96 18 out.append(lambda: w.upper())
+98 19 return out
+f 89 99 15 loop_over_list
+101 23 last: Callable[[], str] = lambda: "none"
+106 25 last = lambda: f"{name}={n}"
+f 107 113 25 <lambda>
+116 22 def loop_pairs(pairs: list[tuple[str, int]]) -> Callable[[], str]:
+122 23 last: Callable[[], str] = lambda: "none"
+124 24 for name, n in pairs:
+128 25 last = lambda: f"{name}={n}"
+130 26 return last
+f 117 131 22 loop_pairs
+133 32 def peek() -> int:
+135 33 return i
+139 29 def seen_while_looping() -> list[int]:
+144 30 got: list[int] = []
+145 31 for i in range(4):
+149 32 def peek() -> int:
+151 34 got.append(peek())
+155 35 return got
+f 140 156 29 seen_while_looping
+158 39 def bump() -> int:
+160 41 n += 1
+161 42 return n
+165 38 def counter(n: int) -> Callable[[], int]:
+171 39 def bump() -> int:
+172 43 return bump
+f 166 173 38 counter
+175 47 get: Callable[[], int] = lambda: n * 2
+181 46 def rebound_parameter(n: int) -> Callable[[], int]:
+187 47 get: Callable[[], int] = lambda: n * 2
+188 48 n = n + 5
+189 49 return get
+f 182 190 46 rebound_parameter
+192 54 get: Callable[[], int] = lambda: a + b
+198 52 def unpacked() -> Callable[[], int]:
+204 53 a, b = 1, 2
+208 54 get: Callable[[], int] = lambda: a + b
+210 55 a, b = 10, 20
+215 56 return get
+f 199 216 52 unpacked
+218 73 get: Callable[[], str] = lambda: "none"
+223 76 get = lambda: b.label
+229 72 def with_targets() -> Callable[[], str]:
+234 73 get: Callable[[], str] = lambda: "none"
+237 74 for label in ["a", "b"]:
+240 75 with Box(label) as b:
+245 76 get = lambda: b.label
+l 242 246
+248 75 with Box(label) as b:
+251 77 return get
+f 230 252 72 with_targets
+255 86 def fail(code: int) -> None:
+260 87 raise Oops(code)
+f 256 262 86 fail
+264 96 read: Callable[[], int] = lambda: e.code
+f 265 271 96 <lambda>
+274 90 def except_targets() -> list[int]:
+280 91 got: list[int] = []
+281 92 for k in range(2):
+284 93 try:
+285 94 fail(k + 7)
+l 285 286
+287 95 except Oops as e:
+290 96 read: Callable[[], int] = lambda: e.code
+292 97 got.append(read())
+l 290 294
+295 95 except Oops as e:
+l 295 296
+l 287 297
+300 98 return got
+f 275 301 90 except_targets
+303 103 def add(k: int) -> None:
+305 105 total += k
+309 101 def counted() -> int:
+314 102 total = 0
+315 103 def add(k: int) -> None:
+316 106 for j in range(5):
+317 107 add(j)
+318 108 if j == 3:
+319 109 break
+322 110 return total
+f 310 323 101 counted
+326 113 def main() -> None:
+331 114 print([f() for f in loop_lambdas()])
+346 115 print([f() for f in loop_over_list(["x", "y", "z"])])
+357 116 print(loop_pairs([("a", 1), ("b", 2)])())
+363 117 print(seen_while_looping())
+365 118 c = counter(5)
+366 119 c()
+368 120 print(c(), c())
+372 121 print(rebound_parameter(1)())
+378 122 print(unpacked()())
+383 123 print(with_targets()())
+389 124 print(except_targets())
+392 125 print(counted())
+f 327 394 113 main

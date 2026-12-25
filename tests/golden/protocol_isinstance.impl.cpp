@@ -16,6 +16,9 @@ import snakehead;
 
 namespace snk::protocol_isinstance {
 
+namespace py = snakehead;
+using py::Int, py::Object, py::list, py::str, py::tuple_of;
+
 // (the attributes: references to the object's own fields)
 Named::Named(str& name) : name(name) {}
 

@@ -18,7 +18,9 @@ import snakehead;
 
 namespace snk::exit_returns_int {
 
-using py::KeyError, py::OSError, py::ValueError, py::none;
+namespace py = snakehead;
+using py::BaseException, py::Int, py::KeyError, py::OSError, py::ValueError, py::list, py::none,
+        py::str;
 
 constexpr const char* snk_file_ = "exit_returns_int.py";
 

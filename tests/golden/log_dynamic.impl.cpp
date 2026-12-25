@@ -22,7 +22,9 @@ import _snakehead_log;
 
 namespace snk::log_dynamic {
 
-using py::Optional, py::TypeError, py::ZeroDivisionError, py::dict, py::fn, py::list, py::none;
+namespace py = snakehead;
+using py::Any, py::Int, py::Object, py::Optional, py::TypeError, py::ZeroDivisionError, py::dict,
+        py::fn, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "log_dynamic.py";

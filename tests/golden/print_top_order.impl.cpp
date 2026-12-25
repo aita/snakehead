@@ -17,6 +17,9 @@ import snakehead;
 
 namespace snk::print_top_order {
 
+namespace py = snakehead;
+using py::Int, py::str;
+
 constexpr const char* snk_file_ = "print_top_order.py";
 
 // (the __init__ @dataclass generates)

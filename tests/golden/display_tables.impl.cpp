@@ -22,7 +22,8 @@ import snakehead;
 
 namespace snk::display_tables {
 
-using py::Any, py::IndexError, py::ValueError, py::set;
+namespace py = snakehead;
+using py::Any, py::IndexError, py::Int, py::ValueError, py::dict, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "display_tables.py";
 

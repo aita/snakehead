@@ -32,7 +32,9 @@ import hashlib;
 
 namespace snk::hmac {
 
-using py::TypeError, py::ValueError, py::list, py::none;
+namespace py = snakehead;
+using py::Any, py::Int, py::Optional, py::TypeError, py::ValueError, py::bytes, py::list, py::none,
+        py::str;
 using py::operator*;
 
 // L71: def __init__(self, key: bytes, msg: bytes | None = None, digestmod: Any = "") -> None:

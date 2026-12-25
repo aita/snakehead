@@ -1,33 +1,33 @@
 snakehead-sourcemap 1
 file except_as_parameter_rebound.cppm except_as_parameter_rebound.py
 file except_as_parameter_rebound.impl.cpp except_as_parameter_rebound.py
-26 6 def parse(e: str) -> int:
-30 7 n = -1
-31 8 try:
-33 9 n = int(e)
-l 32 35
-37 11 print("bad", str(err))
-l 36 39
-40 12 e = "fallback"
-41 13 print("then", e)
-42 14 return n
-f 27 43 6 parse
-46 17 def first(words: list[str]) -> str:
-52 18 w = "none"
-53 19 for x in words:
-54 20 try:
-56 21 return str(int(x))
-l 55 60
-63 23 print("skip", x, str(err))
-l 61 65
-66 20 try:
-68 24 w = "after " + x
-69 25 print("last", w)
-71 26 return "none"
-f 47 72 17 first
-75 29 def main() -> None:
-80 30 print(parse("3"), parse("x"))
-84 31 print(first(["a", "b", "7"]))
-f 76 86 29 main
-89 34 main()
-f 90 94 1 <module>
+27 6 def parse(e: str) -> int:
+31 7 n = -1
+32 8 try:
+34 9 n = int(e)
+l 33 36
+38 11 print("bad", str(err))
+l 37 40
+41 12 e = "fallback"
+42 13 print("then", e)
+43 14 return n
+f 28 44 6 parse
+47 17 def first(words: list[str]) -> str:
+53 18 w = "none"
+54 19 for x in words:
+55 20 try:
+57 21 return str(int(x))
+l 56 61
+64 23 print("skip", x, str(err))
+l 62 66
+67 20 try:
+69 24 w = "after " + x
+70 25 print("last", w)
+72 26 return "none"
+f 48 73 17 first
+76 29 def main() -> None:
+81 30 print(parse("3"), parse("x"))
+85 31 print(first(["a", "b", "7"]))
+f 77 87 29 main
+90 34 main()
+f 91 95 1 <module>

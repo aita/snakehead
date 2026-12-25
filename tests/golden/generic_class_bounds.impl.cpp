@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::generic_class_bounds {
 
-using py::Int;
+namespace py = snakehead;
+using py::Int, py::str;
 
 // L6: def __init__(self, name: str) -> None:
 SNK_SMALL void Shape::init_(str name)

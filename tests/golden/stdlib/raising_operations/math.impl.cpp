@@ -42,7 +42,9 @@ import snakehead;
 
 namespace snk::math {
 
-using py::OverflowError, py::ValueError, py::none, py::str;
+namespace py = snakehead;
+using py::Int, py::Iterator, py::OverflowError, py::ValueError, py::list, py::none, py::str,
+        py::tuple_of;
 
 // L54: def sqrt(x: float, /) -> float:
 // Return the square root of x.

@@ -30,7 +30,8 @@ import snakehead_osbase;
 
 namespace snk::posixpath {
 
-using py::ValueError;
+namespace py = snakehead;
+using py::Int, py::Iterator, py::Optional, py::ValueError, py::list, py::str, py::tuple_of;
 
 // L34: def normcase(s: StrPath) -> str:
 // Normalize case of pathname.  Has no effect under Posix

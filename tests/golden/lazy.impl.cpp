@@ -16,6 +16,9 @@ import registry;
 
 namespace snk::lazy {
 
+namespace py = snakehead;
+using py::Int, py::list;
+
 constexpr const char* snk_file_ = "lazy.py";
 
 // L5: def made() -> list[int]:

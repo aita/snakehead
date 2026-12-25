@@ -24,7 +24,9 @@ import datetime;
 
 namespace snk::log_values {
 
-using py::KeyError, py::OSError, py::bytearray, py::bytes, py::dict, py::fn, py::none, py::tuple_of;
+namespace py = snakehead;
+using py::Any, py::Int, py::KeyError, py::OSError, py::Object, py::Optional, py::ValueError,
+        py::bytearray, py::bytes, py::dict, py::fn, py::list, py::none, py::str, py::tuple_of;
 using py::operator*;
 
 constexpr const char* snk_file_ = "log_values.py";

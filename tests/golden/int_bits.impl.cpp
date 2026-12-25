@@ -19,7 +19,8 @@ import math;
 
 namespace snk::int_bits {
 
-using py::list;
+namespace py = snakehead;
+using py::Int, py::list;
 
 constexpr const char* snk_file_ = "int_bits.py";
 

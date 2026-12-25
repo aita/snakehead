@@ -24,6 +24,9 @@ import snakehead;
 
 namespace snk::snakehead_sys {
 
+namespace py = snakehead;
+using py::Int, py::str;
+
 // L36: def __init__(self) -> None:
 SNK_SMALL void float_info::init_()
 {

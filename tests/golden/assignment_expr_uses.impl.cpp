@@ -23,7 +23,9 @@ import snakehead;
 
 namespace snk::assignment_expr_uses {
 
-using py::Any, py::IndexError, py::bytes, py::dict, py::fn, py::none, py::set;
+namespace py = snakehead;
+using py::Any, py::Generator, py::IndexError, py::Int, py::bytes, py::dict, py::fn, py::list,
+        py::none, py::set, py::str;
 
 // (the __repr__ @dataclass generates)
 str V::repr_() const

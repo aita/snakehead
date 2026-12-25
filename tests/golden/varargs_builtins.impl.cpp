@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::varargs_builtins {
 
-using py::Iterator, py::fn, py::frozenset, py::list;
+namespace py = snakehead;
+using py::Int, py::Iterator, py::fn, py::frozenset, py::list, py::tuple_of;
 
 constexpr const char* snk_file_ = "varargs_builtins.py";
 

@@ -3,19 +3,19 @@ file eq_declined_super.cppm eq_declined_super.py
 27 3 class Draft:
 46 13 class Named(Draft):
 file eq_declined_super.impl.cpp eq_declined_super.py
-25 4 def __init__(self, n: int | None) -> None:
-27 5 self.n = n
-31 7 def __eq__(self, other: object) -> bool:
-35 8 if not isinstance(other, Draft) or self.n is None:
-36 9 return NotImplemented
-39 10 return self.n == other.n
-f 32 41 7 __eq__
-44 14 def __eq__(self, other: object) -> bool:
-49 15 return super().__eq__(other)
-f 45 51 14 __eq__
-54 18 def main() -> None:
-58 19 a, b = Named(None), Named(1)
-62 20 print(a == a, a != a, a == b, b == a, a in [a], [a].index(a))
-f 55 73 18 main
-76 23 main()
-f 77 81 1 <module>
+26 4 def __init__(self, n: int | None) -> None:
+28 5 self.n = n
+32 7 def __eq__(self, other: object) -> bool:
+36 8 if not isinstance(other, Draft) or self.n is None:
+37 9 return NotImplemented
+40 10 return self.n == other.n
+f 33 42 7 __eq__
+45 14 def __eq__(self, other: object) -> bool:
+50 15 return super().__eq__(other)
+f 46 52 14 __eq__
+55 18 def main() -> None:
+59 19 a, b = Named(None), Named(1)
+63 20 print(a == a, a != a, a == b, b == a, a in [a], [a].index(a))
+f 56 74 18 main
+77 23 main()
+f 78 82 1 <module>

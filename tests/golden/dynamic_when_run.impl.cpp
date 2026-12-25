@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::dynamic_when_run {
 
-using py::SystemExit, py::list;
+namespace py = snakehead;
+using py::Any, py::Int, py::SystemExit, py::fn, py::list;
 
 constexpr const char* snk_file_ = "dynamic_when_run.py";
 

@@ -15,6 +15,9 @@ import snakehead;
 
 namespace snk::protocol_bound_method {
 
+namespace py = snakehead;
+using py::Int, py::fn;
+
 // L10: def __init__(self, n: int) -> None:
 SNK_SMALL void Sq::init_(Int n)
 {

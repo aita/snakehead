@@ -14,6 +14,7 @@ import snakehead;
 
 namespace snk::control_bytes_in_source {
 
+namespace py = snakehead;
 using py::Int, py::list, py::str;
 
 constexpr const char* snk_file_ = "control_bytes_in_source.py";

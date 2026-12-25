@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::with_swallow_narrowing {
 
-using py::ValueError, py::none;
+namespace py = snakehead;
+using py::BaseException, py::Int, py::Optional, py::ValueError, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "with_swallow_narrowing.py";

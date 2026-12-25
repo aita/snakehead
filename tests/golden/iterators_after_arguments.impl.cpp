@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::iterators_after_arguments {
 
-using py::StopIteration, py::dict;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::StopIteration, py::dict, py::fn, py::list;
 
 constexpr const char* snk_file_ = "iterators_after_arguments.py";
 

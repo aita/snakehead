@@ -22,6 +22,9 @@ import snakehead;
 
 namespace snk::generic_features {
 
+namespace py = snakehead;
+using py::Int, py::fn, py::list, py::str;
+
 // L9: def __init__(self, name: str) -> None:
 SNK_SMALL void Shape::init_(str name)
 {

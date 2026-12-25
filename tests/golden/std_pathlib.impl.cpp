@@ -27,8 +27,9 @@ import snakehead_sys;
 
 namespace snk::std_pathlib {
 
-using py::Exception, py::Int, py::NotImplementedError, py::OSError, py::Optional, py::ValueError,
-        py::bytes, py::dict, py::set, py::tuple_of;
+namespace py = snakehead;
+using py::Exception, py::Int, py::Iterator, py::NotImplementedError, py::OSError, py::Optional,
+        py::ValueError, py::bytes, py::dict, py::fn, py::list, py::set, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "std_pathlib.py";
 

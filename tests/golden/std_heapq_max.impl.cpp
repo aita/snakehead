@@ -19,6 +19,7 @@ import heapq;
 
 namespace snk::std_heapq_max {
 
+namespace py = snakehead;
 using py::Int, py::list, py::str;
 
 constexpr const char* snk_file_ = "std_heapq_max.py";

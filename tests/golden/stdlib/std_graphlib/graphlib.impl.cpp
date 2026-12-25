@@ -27,7 +27,9 @@ import snakehead;
 
 namespace snk::graphlib {
 
-using py::Exception, py::Int, py::StopIteration, py::list, py::str;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Exception, py::Generator, py::Int, py::Iterator,
+        py::StopIteration, py::ValueError, py::list, py::str, py::tuple_of;
 
 // L26: def __init__(self, node):
 SNK_SMALL void NodeInfo_::init_(Any node)

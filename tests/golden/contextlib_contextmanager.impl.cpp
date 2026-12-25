@@ -24,7 +24,9 @@ import contextlib;
 
 namespace snk::contextlib_contextmanager {
 
-using py::IndexError, py::RuntimeError, py::StopIteration, py::TypeError;
+namespace py = snakehead;
+using py::BaseException, py::Generator, py::IndexError, py::Int, py::KeyError, py::RuntimeError,
+        py::StopIteration, py::TypeError, py::ValueError, py::fn, py::list, py::str, py::tuple_of;
 
 _contextmanager_tag_2::_contextmanager_tag_2(str name) : name(name) {}
 

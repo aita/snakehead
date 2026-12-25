@@ -29,7 +29,8 @@ import snakehead_pattern;
 
 namespace snk::glob {
 
-using py::Int, py::OSError, py::none, py::tuple_of;
+namespace py = snakehead;
+using py::Generator, py::Int, py::OSError, py::Optional, py::list, py::none, py::str, py::tuple_of;
 using py::operator*;
 
 _iglob::_iglob(str pathname, str root_dir, bool recursive, bool dironly, bool include_hidden)

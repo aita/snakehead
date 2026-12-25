@@ -17,6 +17,9 @@ import snakehead;
 
 namespace snk::init_dispatch_special {
 
+namespace py = snakehead;
+using py::Int, py::Iterator, py::list;
+
 constexpr const char* snk_file_ = "init_dispatch_special.py";
 
 // L8: def __init__(self) -> None:

@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::replace_rebinding {
 
-using py::fn;
+namespace py = snakehead;
+using py::Int, py::fn, py::str;
 
 constexpr const char* snk_file_ = "replace_rebinding.py";
 

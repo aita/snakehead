@@ -27,7 +27,8 @@ import snakehead_pattern;
 
 namespace snk::std_glob {
 
-using py::Int, py::Iterator, py::tuple_of;
+namespace py = snakehead;
+using py::Int, py::Iterator, py::Optional, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "std_glob.py";
 

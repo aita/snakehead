@@ -21,7 +21,8 @@ import collections;
 
 namespace snk::special_methods_aug {
 
-using py::Iterator, py::Optional, py::dict, py::none;
+namespace py = snakehead;
+using py::Int, py::Iterator, py::Optional, py::dict, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "special_methods_aug.py";
 

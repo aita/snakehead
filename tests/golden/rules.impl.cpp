@@ -16,6 +16,9 @@ import registry;
 
 namespace snk::rules {
 
+namespace py = snakehead;
+using py::Int, py::dict, py::str;
+
 constexpr const char* snk_file_ = "rules.py";
 
 // L8: def rule_count() -> int:

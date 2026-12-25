@@ -28,7 +28,8 @@ import snakehead_sys;
 
 namespace snk::os_pread {
 
-using py::OSError, py::Optional, py::list, py::tuple_of;
+namespace py = snakehead;
+using py::Int, py::OSError, py::Optional, py::bytes, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "os_pread.py";
 

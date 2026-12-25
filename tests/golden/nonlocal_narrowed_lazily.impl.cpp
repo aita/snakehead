@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::nonlocal_narrowed_lazily {
 
-using py::TypeError, py::list, py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::TypeError, py::fn, py::list, py::none;
 using py::operator*;
 
 constexpr const char* snk_file_ = "nonlocal_narrowed_lazily.py";

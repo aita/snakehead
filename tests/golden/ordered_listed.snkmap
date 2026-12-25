@@ -15,28 +15,28 @@ f 124 130 39 of_list
 138 44 return middle(xs)
 f 134 140 43 of_bound
 file ordered_listed.impl.cpp ordered_listed.py
-g 24
-g 30
-g 36
-g 42
-g 57
-g 72
-g 87
-102 15 def __init__(self, n: int) -> None:
-104 16 self.n = n
-108 18 def __lt__(self, other: "V") -> bool:
-110 19 return self.n < other.n
-114 21 def __le__(self, other: "V") -> bool:
-116 22 return self.n <= other.n
-120 24 def __gt__(self, other: "V") -> bool:
-122 25 return self.n > other.n
-126 27 def __ge__(self, other: "V") -> bool:
-128 28 return self.n >= other.n
-132 47 print(
-154 50 of_list([V(5), V(1), V(3)]).n,
-158 47 print(
-159 50 of_list([V(5), V(1), V(3)]).n,
+g 27
+g 33
+g 39
+g 45
+g 60
+g 75
+g 90
+105 15 def __init__(self, n: int) -> None:
+107 16 self.n = n
+111 18 def __lt__(self, other: "V") -> bool:
+113 19 return self.n < other.n
+117 21 def __le__(self, other: "V") -> bool:
+119 22 return self.n <= other.n
+123 24 def __gt__(self, other: "V") -> bool:
+125 25 return self.n > other.n
+129 27 def __ge__(self, other: "V") -> bool:
+131 28 return self.n >= other.n
+135 47 print(
+157 50 of_list([V(5), V(1), V(3)]).n,
 161 47 print(
-165 52 print(of_bound([W(5), W(1), W(3)]).n, of_bound([V(9), V(2)]).n)
-f 133 173 1 <module>
-177 47 print(
+162 50 of_list([V(5), V(1), V(3)]).n,
+164 47 print(
+168 52 print(of_bound([W(5), W(1), W(3)]).n, of_bound([V(9), V(2)]).n)
+f 136 176 1 <module>
+180 47 print(

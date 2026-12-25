@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::class_attribute_reset {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::none;
 using py::operator*;
 
 constexpr const char* snk_file_ = "class_attribute_reset.py";

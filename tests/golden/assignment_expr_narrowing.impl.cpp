@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::assignment_expr_narrowing {
 
-using py::Optional, py::list, py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "assignment_expr_narrowing.py";
 

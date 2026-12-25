@@ -24,7 +24,8 @@ import functools;
 
 namespace snk::functools_cache_calls {
 
-using py::KeyError, py::RecursionError;
+namespace py = snakehead;
+using py::Int, py::KeyError, py::Optional, py::RecursionError, py::dict, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "functools_cache_calls.py";
 

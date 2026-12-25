@@ -20,6 +20,7 @@ import struct_;
 
 namespace snk::std_struct_layouts {
 
+namespace py = snakehead;
 using py::Exception, py::Int, py::Iterator, py::OverflowError, py::bytearray, py::bytes, py::list,
         py::str;
 

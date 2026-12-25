@@ -22,7 +22,8 @@ import snakehead;
 
 namespace snk::generic_partial_constrained {
 
-using py::str;
+namespace py = snakehead;
+using py::Int, py::fn, py::list, py::str, py::tuple_of;
 
 // L52: def main() -> None:
 void main()

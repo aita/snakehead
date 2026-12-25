@@ -22,8 +22,9 @@ import snakehead;
 
 namespace snk::catch_fault_model {
 
-using py::Any, py::AttributeError, py::BaseException, py::IndexError, py::LookupError,
-        py::TypeError, py::ValueError;
+namespace py = snakehead;
+using py::Any, py::AttributeError, py::BaseException, py::Exception, py::IndexError, py::Int,
+        py::LookupError, py::TypeError, py::ValueError, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "catch_fault_model.py";
 

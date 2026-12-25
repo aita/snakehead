@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::typing_self_more {
 
-using py::BaseException, py::fn, py::none;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Exception, py::Int, py::fn, py::list, py::none, py::str;
 
 // L7: def tagged(self, t: str) -> Self:
 SNK_SMALL E* E::tagged(str t)

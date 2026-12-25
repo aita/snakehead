@@ -42,8 +42,10 @@ import snakehead;
 
 namespace snk::_lzma {
 
-using py::BaseException, py::EOFError, py::Iterator, py::MemoryError, py::OverflowError,
-        py::TypeError, py::ValueError, py::none;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::EOFError, py::Exception, py::Int, py::Iterator,
+        py::MemoryError, py::Optional, py::OverflowError, py::TypeError, py::ValueError, py::bytes,
+        py::list, py::none, py::str;
 using py::operator*;
 
 // L242: def __init__(self, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,

@@ -5,37 +5,37 @@ file trace_pair_value_structs.cppm trace_pair_value_structs.py
 47 14 class Move:
 file trace_pair_value_structs.impl.cpp trace_pair_value_structs.py
 0 53 main()
-g 33
-39 15 def __init__(self) -> None:
-41 16 self.pair: tuple[Reg, Reg] | None = None
-43 17 self.nested: tuple[tuple[Reg, Reg], int] = ((Reg(0, 0), Reg(1, 1)), 0)
-45 18 self.triple: tuple[Reg, Reg, Reg] | None = None
-47 20 self.wide: tuple[tuple[Reg, Reg], int, int] = ((Reg(0, 0), Reg(0, 1)), 0, 0)
-53 22 def assign(self, src: Reg, dst: Reg) -> None:
-57 23 self.pair = (src, dst)
-59 24 self.nested = ((dst, src), self.nested[1] + 1)
-62 25 self.triple = (src, dst, src)
-65 26 self.wide = ((src, dst), self.wide[1] + 1, src.index)
-f 54 68 22 assign
-71 29 def main() -> None:
-75 30 moves: list[Move] = []
-80 31 for i in range(50):
-83 32 m = Move()
-84 33 if i % 2 == 0:
-85 34 m.assign(Reg(1, i), Reg(2, i + 1))
-87 35 moves.append(m)
-90 36 total = 0
-91 37 for m in moves:
-93 38 p = m.pair
-94 39 if p is not None:
-95 40 total += p[0].index + p[1].index
-98 41 total += m.nested[0][1].index + m.nested[1]
-100 42 total += m.wide[0][0].kind + m.wide[1] + m.wide[2]
-102 43 t = m.triple
-103 44 if t is not None:
-104 45 total += t[2].kind
-109 46 print(total)
-110 47 first = moves[0].pair
-112 48 if first is not None:
-113 49 print(first[0], first[1])
-f 72 115 29 main
+g 34
+40 15 def __init__(self) -> None:
+42 16 self.pair: tuple[Reg, Reg] | None = None
+44 17 self.nested: tuple[tuple[Reg, Reg], int] = ((Reg(0, 0), Reg(1, 1)), 0)
+46 18 self.triple: tuple[Reg, Reg, Reg] | None = None
+48 20 self.wide: tuple[tuple[Reg, Reg], int, int] = ((Reg(0, 0), Reg(0, 1)), 0, 0)
+54 22 def assign(self, src: Reg, dst: Reg) -> None:
+58 23 self.pair = (src, dst)
+60 24 self.nested = ((dst, src), self.nested[1] + 1)
+63 25 self.triple = (src, dst, src)
+66 26 self.wide = ((src, dst), self.wide[1] + 1, src.index)
+f 55 69 22 assign
+72 29 def main() -> None:
+76 30 moves: list[Move] = []
+81 31 for i in range(50):
+84 32 m = Move()
+85 33 if i % 2 == 0:
+86 34 m.assign(Reg(1, i), Reg(2, i + 1))
+88 35 moves.append(m)
+91 36 total = 0
+92 37 for m in moves:
+94 38 p = m.pair
+95 39 if p is not None:
+96 40 total += p[0].index + p[1].index
+99 41 total += m.nested[0][1].index + m.nested[1]
+101 42 total += m.wide[0][0].kind + m.wide[1] + m.wide[2]
+103 43 t = m.triple
+104 44 if t is not None:
+105 45 total += t[2].kind
+110 46 print(total)
+111 47 first = moves[0].pair
+113 48 if first is not None:
+114 49 print(first[0], first[1])
+f 73 116 29 main

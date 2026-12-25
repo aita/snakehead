@@ -24,7 +24,8 @@ import snakehead;
 
 namespace snk::varargs {
 
-using py::fn;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::fn, py::list, py::str, py::tuple_of;
 
 // L64: def __init__(self, text: str) -> None:
 SNK_SMALL void Part::init_(str text)

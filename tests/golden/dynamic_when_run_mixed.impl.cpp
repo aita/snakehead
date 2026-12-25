@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::dynamic_when_run_mixed {
 
-using py::SystemExit, py::str;
+namespace py = snakehead;
+using py::Any, py::Int, py::SystemExit, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_when_run_mixed.py";
 

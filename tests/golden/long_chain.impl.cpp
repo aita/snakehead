@@ -17,6 +17,9 @@ import snakehead;
 
 namespace snk::long_chain {
 
+namespace py = snakehead;
+using py::Int, py::str;
+
 constexpr const char* snk_file_ = "long_chain.py";
 
 // L5: def ints(n: int, m: int) -> int:

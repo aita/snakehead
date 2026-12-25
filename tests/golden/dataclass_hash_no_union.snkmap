@@ -4,9 +4,9 @@ file dataclass_hash_no_union.cppm dataclass_hash_no_union.py
 31 7 class P:
 file dataclass_hash_no_union.impl.cpp dataclass_hash_no_union.py
 0 18 main()
-g 34
-g 40
-46 12 def main() -> None:
-51 13 d = {P(1, 2): 3}
-54 14 print(P(1, 2) in d, d[P(1, 2)])
-f 47 59 12 main
+g 35
+g 41
+47 12 def main() -> None:
+52 13 d = {P(1, 2): 3}
+55 14 print(P(1, 2) in d, d[P(1, 2)])
+f 48 60 12 main

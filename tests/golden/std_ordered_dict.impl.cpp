@@ -22,7 +22,9 @@ import collections;
 
 namespace snk::std_ordered_dict {
 
-using py::Iterator, py::KeyError, py::Optional, py::RuntimeError, py::dict, py::list, py::tuple_of;
+namespace py = snakehead;
+using py::Int, py::Iterator, py::KeyError, py::Optional, py::RuntimeError, py::dict, py::list,
+        py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "std_ordered_dict.py";
 

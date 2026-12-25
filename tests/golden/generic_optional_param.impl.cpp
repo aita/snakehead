@@ -14,7 +14,8 @@ import snakehead;
 
 namespace snk::generic_optional_param {
 
-using py::str;
+namespace py = snakehead;
+using py::Int, py::none, py::str;
 
 // L35: def main() -> None:
 void main()

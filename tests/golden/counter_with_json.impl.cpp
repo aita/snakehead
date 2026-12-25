@@ -18,7 +18,8 @@ import json;
 
 namespace snk::counter_with_json {
 
-using py::Any, py::Int, py::Optional, py::dict, py::list;
+namespace py = snakehead;
+using py::Any, py::Int, py::Optional, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "counter_with_json.py";
 

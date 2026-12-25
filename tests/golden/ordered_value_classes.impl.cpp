@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::ordered_value_classes {
 
-using py::fn;
+namespace py = snakehead;
+using py::fn, py::list, py::str;
 
 // (the __repr__ @dataclass generates)
 str P::repr_() const

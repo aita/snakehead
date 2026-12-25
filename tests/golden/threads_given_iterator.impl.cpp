@@ -22,7 +22,8 @@ import threading;
 
 namespace snk::threads_given_iterator {
 
-using py::Optional, py::fn;
+namespace py = snakehead;
+using py::Int, py::Iterator, py::Optional, py::dict, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "threads_given_iterator.py";
 

@@ -5,40 +5,40 @@ file none_again_attribute.cppm none_again_attribute.py
 44 14 class Holder:
 file none_again_attribute.impl.cpp none_again_attribute.py
 0 49 main()
-26 7 def __init__(self, name: str) -> None:
-28 8 self.name = name
-32 10 def describe(self) -> str:
-34 11 return "item " + self.name
-38 15 def __init__(self) -> None:
-42 16 self.item: Item | None = Item("a")
-f 39 43 15 __init__
-46 18 def clear(self) -> None:
-48 19 self.item = None
-52 22 def main() -> None:
-58 23 h = Holder()
-59 24 if h.item is not None:
-61 25 print(h.item.name)
-63 26 h.clear()
-64 27 try:
-66 28 print(h.item.name)
-l 65 68
-70 30 print("AttributeError:", e)
-l 69 72
-74 31 h.item = Item("b")
-75 32 if h.item is not None:
-77 33 print(h.item.describe())
-79 34 h.clear()
-80 35 try:
-82 36 print(h.item.describe())
-l 81 84
-86 38 print("AttributeError:", e)
-l 85 88
-90 39 h.item = Item("c")
-91 40 if h.item is not None:
-92 41 h.clear()
-93 42 try:
-95 43 h.item.name = "d"
-l 94 97
-99 45 print("AttributeError:", e)
-l 98 101
-f 53 103 22 main
+27 7 def __init__(self, name: str) -> None:
+29 8 self.name = name
+33 10 def describe(self) -> str:
+35 11 return "item " + self.name
+39 15 def __init__(self) -> None:
+43 16 self.item: Item | None = Item("a")
+f 40 44 15 __init__
+47 18 def clear(self) -> None:
+49 19 self.item = None
+53 22 def main() -> None:
+59 23 h = Holder()
+60 24 if h.item is not None:
+62 25 print(h.item.name)
+64 26 h.clear()
+65 27 try:
+67 28 print(h.item.name)
+l 66 69
+71 30 print("AttributeError:", e)
+l 70 73
+75 31 h.item = Item("b")
+76 32 if h.item is not None:
+78 33 print(h.item.describe())
+80 34 h.clear()
+81 35 try:
+83 36 print(h.item.describe())
+l 82 85
+87 38 print("AttributeError:", e)
+l 86 89
+91 39 h.item = Item("c")
+92 40 if h.item is not None:
+93 41 h.clear()
+94 42 try:
+96 43 h.item.name = "d"
+l 95 98
+100 45 print("AttributeError:", e)
+l 99 102
+f 54 104 22 main

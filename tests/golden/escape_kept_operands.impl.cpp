@@ -15,7 +15,8 @@ import snakehead;
 
 namespace snk::escape_kept_operands {
 
-using py::Any, py::KeyError, py::dict, py::set;
+namespace py = snakehead;
+using py::Any, py::Int, py::KeyError, py::dict, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "escape_kept_operands.py";
 

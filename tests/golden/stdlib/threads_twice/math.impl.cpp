@@ -41,7 +41,8 @@ import snakehead;
 
 namespace snk::math {
 
-using py::Int, py::OverflowError, py::ValueError, py::list, py::str;
+namespace py = snakehead;
+using py::Int, py::Iterator, py::OverflowError, py::ValueError, py::list, py::str;
 
 // L438: def fabs(x: float, /) -> float:
 // Return the absolute value of the float x.

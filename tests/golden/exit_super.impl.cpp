@@ -16,7 +16,9 @@ import snakehead;
 
 namespace snk::exit_super {
 
-using py::Any, py::Int, py::KeyError, py::ValueError, py::none;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Exception, py::Int, py::KeyError, py::Object, py::ValueError,
+        py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "exit_super.py";
 

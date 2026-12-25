@@ -19,6 +19,9 @@ import snakehead;
 
 namespace snk::generators_mutual {
 
+namespace py = snakehead;
+using py::Generator, py::Int, py::list, py::str;
+
 constexpr const char* snk_file_ = "generators_mutual.py";
 
 // L25: def __init__(self, name: str, groups: list[Group]) -> None:

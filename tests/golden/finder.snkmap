@@ -4,48 +4,48 @@ file addons.cppm addons.py
 41 13 class Upper(Plugin):
 56 22 class Settings:
 file addons.impl.cpp addons.py
-21 6 def __init__(self, n: int) -> None:
-23 7 self.n = n
-27 9 def run(self) -> str:
-32 10 return "plugin " + str(self.n)
-f 28 34 9 run
-37 14 def run(self) -> str:
-42 15 return "UPPER " + str(self.n)
-f 38 44 14 run
-47 17 def shout(self, word: str) -> str:
-51 18 return word.upper()
-f 48 52 17 shout
-61 26 DEFAULT = 2
+24 6 def __init__(self, n: int) -> None:
+26 7 self.n = n
+30 9 def run(self) -> str:
+35 10 return "plugin " + str(self.n)
+f 31 37 9 run
+40 14 def run(self) -> str:
+45 15 return "UPPER " + str(self.n)
+f 41 47 14 run
+50 17 def shout(self, word: str) -> str:
+54 18 return word.upper()
+f 51 55 17 shout
+64 26 DEFAULT = 2
 file finder.cppm finder.py
 0 34 main()
 file finder.impl.cpp finder.py
 0 34 main()
-26 9 def load(name: str) -> None:
-38 10 try:
-41 11 t = reflect.find_type(name, Plugin)
-l 39 115
-117 13 print("TypeError:", e)
-119 14 return
-l 116 120
-121 10 try:
-123 15 if t is None:
-124 16 print(name, "not found")
-125 17 return
-129 18 p = t(3)
-146 19 print(name, t.__name__, t.__module__, p.run())
-150 20 try:
-153 21 shout = reflect.method(p, "shout", str, str)
-184 22 print(shout("hi"))
-l 151 186
-188 24 print("AttributeError:", e)
-l 187 190
-f 27 191 9 load
-194 27 def main() -> None:
-198 28 for name in ["addons.Upper", "addons.Plugin", "Plugin", "addons.Settings", "addons.DEFAULT", "addons.Nothing", "finder.Plugin"]:
-202 29 load(name)
-205 30 print(get_type_hints(Settings))
-f 195 206 27 main
-209 5 from addons import Plugin, Settings
-f 210 214 1 <module>
-232 27 def main() -> None:
-237 34 main()
+27 9 def load(name: str) -> None:
+39 10 try:
+42 11 t = reflect.find_type(name, Plugin)
+l 40 116
+118 13 print("TypeError:", e)
+120 14 return
+l 117 121
+122 10 try:
+124 15 if t is None:
+125 16 print(name, "not found")
+126 17 return
+130 18 p = t(3)
+147 19 print(name, t.__name__, t.__module__, p.run())
+151 20 try:
+154 21 shout = reflect.method(p, "shout", str, str)
+185 22 print(shout("hi"))
+l 152 187
+189 24 print("AttributeError:", e)
+l 188 191
+f 28 192 9 load
+195 27 def main() -> None:
+199 28 for name in ["addons.Upper", "addons.Plugin", "Plugin", "addons.Settings", "addons.DEFAULT", "addons.Nothing", "finder.Plugin"]:
+203 29 load(name)
+206 30 print(get_type_hints(Settings))
+f 196 207 27 main
+210 5 from addons import Plugin, Settings
+f 211 215 1 <module>
+233 27 def main() -> None:
+238 34 main()

@@ -18,7 +18,9 @@ import snakehead;
 
 namespace snk::class_level_methods {
 
-using py::BaseException, py::TypeError;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Exception, py::Generator, py::Int, py::Iterator, py::Object,
+        py::TypeError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "class_level_methods.py";
 

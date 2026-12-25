@@ -20,6 +20,9 @@ import snakehead;
 
 namespace snk::generics {
 
+namespace py = snakehead;
+using py::Int, py::dict, py::fn, py::list, py::str;
+
 // (the __init__ @dataclass generates)
 void Unit::init_(str name, Int hp)
 {

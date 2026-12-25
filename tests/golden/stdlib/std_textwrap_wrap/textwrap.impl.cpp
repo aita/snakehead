@@ -33,7 +33,8 @@ import snakehead;
 
 namespace snk::textwrap {
 
-using py::ValueError, py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::ValueError, py::fn, py::list, py::none, py::str;
 using py::operator*;
 
 // L144: def __init__(self, width: int = 70, initial_indent: str = "", subsequent_indent: str = "",

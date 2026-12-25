@@ -27,6 +27,9 @@ import snakehead;
 
 namespace snk::snakehead_pattern {
 
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
 // L161: def __init__(self, part: str, fold: bool, recursive: bool) -> None:
 SNK_SMALL void Segment::init_(str part, bool fold, bool recursive)
 {

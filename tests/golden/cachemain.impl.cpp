@@ -17,6 +17,7 @@ import functools;
 
 namespace snk::cachemain {
 
+namespace py = snakehead;
 using py::Int, py::fn, py::list, py::none;
 
 constexpr const char* snk_file_ = "cachemain.py";

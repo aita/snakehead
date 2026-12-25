@@ -19,6 +19,7 @@ import arcade.rules;
 
 namespace snk::arcade::snk_u_main {
 
+namespace py = snakehead;
 using py::Int, py::list;
 
 constexpr const char* snk_file_ = "arcade/__main__.py";

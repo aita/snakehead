@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::except_as_parameter_rebound {
 
-using py::ValueError;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "except_as_parameter_rebound.py";
 

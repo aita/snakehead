@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::eq_other_types {
 
-using py::list;
+namespace py = snakehead;
+using py::Int, py::list;
 
 // L9: def __init__(self, n: int) -> None:
 SNK_SMALL void A::init_(Int n)

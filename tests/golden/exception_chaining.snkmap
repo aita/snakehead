@@ -2,94 +2,94 @@ snakehead-sourcemap 1
 file exception_chaining.cppm exception_chaining.py
 30 15 class Exit:
 file exception_chaining.impl.cpp exception_chaining.py
-27 16 def __enter__(self) -> "Exit":
-29 17 return self
-34 19 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: TracebackType | None) -> None:
-39 20 raise LookupError("from __exit__")
-f 35 41 19 __exit__
-44 7 def describe(e: BaseException) -> None:
-49 8 print(type(e).__name__, repr(e.__cause__), repr(e.__context__), e.__suppress_context__)
-f 45 56 7 describe
-59 11 def fail_inside() -> None:
-64 12 raise RuntimeError("from a call")
-f 60 65 11 fail_inside
-68 23 def main() -> None:
-74 24 try:
-75 25 try:
-77 26 raise KeyError("k")
-l 76 78
-80 28 raise ValueError("v") from k
-l 79 81
-l 75 82
-83 30 describe(v)
-84 31 print(v.__cause__ is v.__context__)
-l 83 85
-86 32 try:
-87 33 try:
-89 34 raise KeyError("k")
-l 88 90
-92 36 raise ValueError("v") from None
-l 91 94
-l 87 95
-96 38 describe(v)
-l 96 97
-98 39 try:
-100 40 raise ValueError("v") from KeyError
-l 99 104
-105 42 describe(v)
-l 105 106
-107 43 try:
-108 44 cause = OSError("disk")
-111 45 raise ValueError("v") from cause
-l 108 112
-113 47 describe(v)
-l 113 114
-115 48 try:
-116 49 try:
-118 50 raise KeyError("k")
-l 117 119
-121 52 raise ValueError("ctx")
-l 120 122
-l 116 123
-124 54 describe(v)
-l 124 125
-126 55 try:
-127 56 try:
-129 57 raise KeyError("k")
-l 128 130
-131 59 fail_inside()
-l 131 132
-l 127 133
-134 61 describe(r)
-l 134 135
-136 62 try:
-137 63 try:
-139 64 raise KeyError("in try")
-l 138 140
-142 66 raise ValueError("in finally")
-l 141 143
-l 137 144
-145 68 describe(v)
-l 145 146
-147 69 try:
-148 70 with Exit():
-152 71 raise KeyError("in with")
-l 150 153
-155 70 with Exit():
-l 148 156
-157 73 describe(e)
-l 157 158
-159 74 try:
-160 75 try:
-162 76 raise KeyError("k")
-l 161 163
-165 78 raise k from k
-l 164 166
-l 160 167
-169 80 print(again.__cause__ is again, again.__context__)
-l 168 173
-174 81 plain = ValueError("never raised")
-176 82 describe(plain)
-f 69 177 23 main
-180 85 main()
-f 181 185 1 <module>
+29 16 def __enter__(self) -> "Exit":
+31 17 return self
+36 19 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: TracebackType | None) -> None:
+41 20 raise LookupError("from __exit__")
+f 37 43 19 __exit__
+46 7 def describe(e: BaseException) -> None:
+51 8 print(type(e).__name__, repr(e.__cause__), repr(e.__context__), e.__suppress_context__)
+f 47 58 7 describe
+61 11 def fail_inside() -> None:
+66 12 raise RuntimeError("from a call")
+f 62 67 11 fail_inside
+70 23 def main() -> None:
+76 24 try:
+77 25 try:
+79 26 raise KeyError("k")
+l 78 80
+82 28 raise ValueError("v") from k
+l 81 83
+l 77 84
+85 30 describe(v)
+86 31 print(v.__cause__ is v.__context__)
+l 85 87
+88 32 try:
+89 33 try:
+91 34 raise KeyError("k")
+l 90 92
+94 36 raise ValueError("v") from None
+l 93 96
+l 89 97
+98 38 describe(v)
+l 98 99
+100 39 try:
+102 40 raise ValueError("v") from KeyError
+l 101 106
+107 42 describe(v)
+l 107 108
+109 43 try:
+110 44 cause = OSError("disk")
+113 45 raise ValueError("v") from cause
+l 110 114
+115 47 describe(v)
+l 115 116
+117 48 try:
+118 49 try:
+120 50 raise KeyError("k")
+l 119 121
+123 52 raise ValueError("ctx")
+l 122 124
+l 118 125
+126 54 describe(v)
+l 126 127
+128 55 try:
+129 56 try:
+131 57 raise KeyError("k")
+l 130 132
+133 59 fail_inside()
+l 133 134
+l 129 135
+136 61 describe(r)
+l 136 137
+138 62 try:
+139 63 try:
+141 64 raise KeyError("in try")
+l 140 142
+144 66 raise ValueError("in finally")
+l 143 145
+l 139 146
+147 68 describe(v)
+l 147 148
+149 69 try:
+150 70 with Exit():
+154 71 raise KeyError("in with")
+l 152 155
+157 70 with Exit():
+l 150 158
+159 73 describe(e)
+l 159 160
+161 74 try:
+162 75 try:
+164 76 raise KeyError("k")
+l 163 165
+167 78 raise k from k
+l 166 168
+l 162 169
+171 80 print(again.__cause__ is again, again.__context__)
+l 170 175
+176 81 plain = ValueError("never raised")
+178 82 describe(plain)
+f 71 179 23 main
+182 85 main()
+f 183 187 1 <module>

@@ -22,7 +22,9 @@ import snakehead_slice;
 
 namespace snk::mmap_views_dropped {
 
-using py::BufferError, py::Optional, py::bytearray, py::bytes, py::list, py::str, py::tuple_of;
+namespace py = snakehead;
+using py::BufferError, py::Int, py::Optional, py::bytearray, py::bytes, py::list, py::str,
+        py::tuple_of;
 
 constexpr const char* snk_file_ = "mmap_views_dropped.py";
 

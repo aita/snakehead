@@ -22,7 +22,8 @@ import snakehead;
 
 namespace snk::int_constants {
 
-using py::fn, py::set;
+namespace py = snakehead;
+using py::Any, py::Generator, py::Int, py::Optional, py::dict, py::fn, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "int_constants.py";
 

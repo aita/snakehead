@@ -24,6 +24,10 @@ import collections;
 
 namespace snk::module_forms {
 
+namespace py = snakehead;
+using py::BaseException, py::Int, py::Iterator, py::Optional, py::fn, py::list, py::str,
+        py::tuple_of;
+
 // (the __init__ @dataclass generates)
 void P::init_(list<Int> xs, Int y)
 {

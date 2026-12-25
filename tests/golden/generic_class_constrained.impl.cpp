@@ -21,6 +21,9 @@ import snakehead;
 
 namespace snk::generic_class_constrained {
 
+namespace py = snakehead;
+using py::Int, py::str;
+
 // L11: def __init__(self, x: T) -> None:
 template <> void Box<Int>::init_(Int x)
 {

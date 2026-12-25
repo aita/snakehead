@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::unpack_list {
 
-using py::Int, py::ValueError, py::dict, py::list;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::dict, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "unpack_list.py";
 

@@ -24,7 +24,9 @@ import _dyn_builtins;
 
 namespace snk::_dyn_operator {
 
-using py::Int, py::Iterator, py::TypeError, py::ValueError, py::list;
+namespace py = snakehead;
+using py::Any, py::Int, py::Iterator, py::TypeError, py::ValueError, py::dict, py::list, py::str,
+        py::tuple_of;
 
 // L299: def __init__(self, item, /, *items):
 SNK_SMALL void itemgetter::init_(Any item, tuple_of<Any> _dyn_items)

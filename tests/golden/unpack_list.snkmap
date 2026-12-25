@@ -4,45 +4,45 @@ file unpack_list.cppm unpack_list.py
 27 8 class Point:
 file unpack_list.impl.cpp unpack_list.py
 0 48 main()
-25 9 def __init__(self, text: str) -> None:
-29 10 self.x, self.y = text.split(",")
-f 26 46 9 __init__
-49 4 def pair(s: str) -> tuple[str, ...]:
-54 5 return tuple(s.split("="))
-f 50 56 4 pair
-59 13 def main() -> None:
-78 14 a, b = "x y".split()
-93 15 print(a, b)
-94 16 k, v = pair("key=value")
-110 17 print(k, v)
-111 18 p = Point("1,2")
-112 19 print(p.x + p.y)
-113 20 one, two, three = [n * n for n in range(1, 4)]
-133 21 print(one + two + three)
-135 22 a, b = b, a
-138 23 print(a, b)
-139 24 for left, right in [["a", "b"], ["c", "d"]]:
-157 25 print(left + right)
-161 26 print([x + y for x, y in [pair("1=2"), pair("3=4")]])
-185 27 print({name: value for name, value in [line.split(":") for line in ["p:1", "q:2"]]})
-211 28 x, (y, z) = "head", ["t1", "t2"]
-229 29 print(x, y, z)
-230 30 for text in ["1", "1,2", "1,2,3"]:
-235 31 try:
-236 32 i, j = text.split(",")
-251 33 print(i, j)
-l 236 252
-254 35 print(e)
-l 253 256
-257 36 try:
-259 37 i, j = tuple(text.split(","))
-276 38 print(i, j)
-l 258 277
-279 40 print(e)
-l 278 281
-284 41 try:
-286 42 print([m + n for m, n in [[1, 2], [3]]])
-l 285 307
-309 44 print(e)
-l 308 311
-f 60 312 13 main
+26 9 def __init__(self, text: str) -> None:
+30 10 self.x, self.y = text.split(",")
+f 27 47 9 __init__
+50 4 def pair(s: str) -> tuple[str, ...]:
+55 5 return tuple(s.split("="))
+f 51 57 4 pair
+60 13 def main() -> None:
+79 14 a, b = "x y".split()
+94 15 print(a, b)
+95 16 k, v = pair("key=value")
+111 17 print(k, v)
+112 18 p = Point("1,2")
+113 19 print(p.x + p.y)
+114 20 one, two, three = [n * n for n in range(1, 4)]
+134 21 print(one + two + three)
+136 22 a, b = b, a
+139 23 print(a, b)
+140 24 for left, right in [["a", "b"], ["c", "d"]]:
+158 25 print(left + right)
+162 26 print([x + y for x, y in [pair("1=2"), pair("3=4")]])
+186 27 print({name: value for name, value in [line.split(":") for line in ["p:1", "q:2"]]})
+212 28 x, (y, z) = "head", ["t1", "t2"]
+230 29 print(x, y, z)
+231 30 for text in ["1", "1,2", "1,2,3"]:
+236 31 try:
+237 32 i, j = text.split(",")
+252 33 print(i, j)
+l 237 253
+255 35 print(e)
+l 254 257
+258 36 try:
+260 37 i, j = tuple(text.split(","))
+277 38 print(i, j)
+l 259 278
+280 40 print(e)
+l 279 282
+285 41 try:
+287 42 print([m + n for m, n in [[1, 2], [3]]])
+l 286 308
+310 44 print(e)
+l 309 312
+f 61 313 13 main

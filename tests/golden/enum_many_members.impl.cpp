@@ -22,7 +22,8 @@ import snakehead;
 
 namespace snk::enum_many_members {
 
-using py::Iterator, py::dict;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "enum_many_members.py";
 

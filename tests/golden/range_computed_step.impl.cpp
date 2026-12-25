@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::range_computed_step {
 
-using py::ValueError, py::fn, py::none, py::str;
+namespace py = snakehead;
+using py::Generator, py::Int, py::ValueError, py::fn, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "range_computed_step.py";
 

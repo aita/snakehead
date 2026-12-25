@@ -22,7 +22,9 @@ import snakehead;
 
 namespace snk::csv::_core {
 
-using py::BaseException, py::TypeError, py::ValueError, py::none;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Int, py::Optional, py::TypeError, py::ValueError,
+        py::dict, py::list, py::none, py::str;
 using py::operator*;
 
 // L42: class excel(Dialect):

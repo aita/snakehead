@@ -33,6 +33,8 @@ import snakehead_files;
 
 namespace snk::bz2 {
 
+namespace py = snakehead;
+
 // ../../stdlib/bz2.py's top, which the initialisation runs.
 void snk_h_top()
 {
