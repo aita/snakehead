@@ -51,8 +51,15 @@ def sources(xs: list[int], flag: bool, lv: Level, mode: Literal[2, 4, 8], big: u
     return n + t + v + w + x + y + z
 
 
+def words(b: bytes, i: int) -> int:
+    # bytes of a slice read as an int, where all are there (else by a call, which has no range where signed)
+    n = int.from_bytes(b[i:i + 2], "big") + int.from_bytes(b[:1], "little")  # [0, 65535] and [0, 255]
+    n += int.from_bytes(b[i:i + 2], "little", signed=True)  # the read: [-32768, 32767]
+    return n
+
+
 def main() -> None:
-    print(shifts(300, u8(3)), divisions(12345, i8(-7)), powers(17), sources([1, 2], True, Level.LOW, 4, u64(5)))
+    print(shifts(300, u8(3)), divisions(12345, i8(-7)), powers(17), sources([1, 2], True, Level.LOW, 4, u64(5)), words(bytes(range(200, 212)), 1))
 
 
 main()

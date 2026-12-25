@@ -66,7 +66,33 @@ line 51, in sources: n + t + v + w + x: none; `lv` is the value of an IntEnum, n
 line 51, in sources: n + t + v + w: none; `lv` is the value of an IntEnum, not of a member named
 line 51, in sources: n + t + v: [81, 2**48 + 82]; 64 bits
 line 51, in sources: n + t: [1, 2**48 + 2]; 64 bits
-line 55, in main: shifts(300, u8(3)): none; `shifts(300, u8(3))` is a call's result of plain int
-line 55, in main: divisions(12345, i8(-7)): none; `divisions(12345, i8(-7))` is a call's result of plain int
-line 55, in main: powers(17): none; `powers(17)` is a call's result of plain int
-line 55, in main: sources([1, 2], True, Level.LOW, 4, u64(5)): none; `sources([1, 2], True, Level.LOW, 4, u64(5))` is a call's result of plain int
+line 56, in words: local $part_bytes_word_56_44: [0, 255]; 64 bits
+line 56, in words: local $part_bytes_word_56_8: [0, 65535]; 64 bits
+line 56, in words: local n: none; in `n += int.from_bytes(b[i:i + 2], "little", signed=True)` on line 57, `$part_bytes_word_57_9` has no range
+line 56, in words: int.from_bytes(b[i:i + 2], "big") + int.from_bytes(b[:1], "little"): [0, 65790]; 64 bits
+line 56, in words: int.from_bytes(b[i:i + 2], "big"): [-2, 2**48 - 2]; 64 bits
+line 56, in words: int.from_bytes(b[i:i + 2], "big"): [0, 2**48]; 64 bits
+line 56, in words: int.from_bytes(b[i:i + 2], "big"): [0, 65535]; 64 bits
+line 56, in words: int.from_bytes(b[i:i + 2], "big"): none (at most 2**48 - 2); `i` is a parameter of plain int
+line 56, in words: int.from_bytes(b[i:i + 2], "big"): none; `int.from_bytes(b[i:i + 2], "big")` is a built-in's result, which no rule gives a range
+line 56, in words: i: none (at least 0); `i` is a parameter of plain int (by a fact)
+line 56, in words: i + 2: none; `i` is a parameter of plain int
+line 56, in words: int.from_bytes(b[:1], "little"): [-1, 2**48 - 1]; 64 bits
+line 56, in words: int.from_bytes(b[:1], "little"): [0, 2**48]; 64 bits
+line 56, in words: int.from_bytes(b[:1], "little"): [0, 255]; 64 bits
+line 56, in words: int.from_bytes(b[:1], "little"): none; `int.from_bytes(b[:1], "little")` is a built-in's result, which no rule gives a range
+line 57, in words: local $part_bytes_word_57_9: none; `int.from_bytes(b[i:i + 2], "little", signed=True)` on line 57 has none: `int.from_bytes(b[i:i + 2], "little", signed=True)` is a built-in's result, which no rule gives a range
+line 57, in words: n += int.from_bytes(b[i:i + 2], "little", signed=True): none; `n` has no range
+line 57, in words: int.from_bytes(b[i:i + 2], "little", signed=True): [-2, 2**48 - 2]; 64 bits
+line 57, in words: int.from_bytes(b[i:i + 2], "little", signed=True): [-32768, 32767]; 64 bits
+line 57, in words: int.from_bytes(b[i:i + 2], "little", signed=True): [0, 2**48]; 64 bits
+line 57, in words: int.from_bytes(b[i:i + 2], "little", signed=True): none (at most 2**48 - 2); `i` is a parameter of plain int
+line 57, in words: int.from_bytes(b[i:i + 2], "little", signed=True): none; `int.from_bytes(b[i:i + 2], "little", signed=True)` is a built-in's result, which no rule gives a range
+line 57, in words: i: none (at least 0); `i` is a parameter of plain int (by a fact)
+line 57, in words: i + 2: none; `i` is a parameter of plain int
+line 62, in main: local $elt: [200, 211]; 64 bits
+line 62, in main: shifts(300, u8(3)): none; `shifts(300, u8(3))` is a call's result of plain int
+line 62, in main: divisions(12345, i8(-7)): none; `divisions(12345, i8(-7))` is a call's result of plain int
+line 62, in main: powers(17): none; `powers(17)` is a call's result of plain int
+line 62, in main: sources([1, 2], True, Level.LOW, 4, u64(5)): none; `sources([1, 2], True, Level.LOW, 4, u64(5))` is a call's result of plain int
+line 62, in main: words(bytes(range(200, 212)), 1): none; `words(bytes(range(200, 212)), 1)` is a call's result of plain int
