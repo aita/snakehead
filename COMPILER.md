@@ -118,6 +118,7 @@ experiment (made to measure, not a part of a release); dropped.
 | One grammar for two parsers: polypact | built | [docs/design/parser-generator.md](docs/design/parser-generator.md) |
 | The host API: containers, operators, parameters | built | [docs/design/host-api.md](docs/design/host-api.md) |
 | snakehead.ffi in the register VM: what it would take | proposed | [docs/design/ffi.md](docs/design/ffi.md) |
+| C++ libraries bound with nanobind or pybind11, without CPython | planned | [docs/design/cpp-bindings.md](docs/design/cpp-bindings.md) |
 | CPython's libraries, through a linked CPython | planned, an experiment for 0.5 | [docs/design/cpython-bridge.md](docs/design/cpython-bridge.md) |
 | Loading libraries while a program runs: C libraries, bytecode modules, development DLLs | decided, for 0.4 | [docs/design/loading.md](docs/design/loading.md) |
 | A compiled program that holds the VM: the border between the two, the VM on the incremental collector | built in part | [docs/design/vm-in-programs.md](docs/design/vm-in-programs.md) |

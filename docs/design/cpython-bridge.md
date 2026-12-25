@@ -21,6 +21,8 @@ how the objects of the two meet, what is copied, what is not, and what must hold
   not. No difference is silent.
 - **A mode with rules, as cgo's** (Decided that there is one; its rules, section 6, are proposed).
 - **What it is judged by** (Decided): numpy, PyTorch, PySide6 and pygame-ce.
+- **Beside it**, a library bound with nanobind or pybind11 can be compiled for Snakehead without any CPython:
+  [cpp-bindings.md](cpp-bindings.md).
 - **Desktop only**: Linux, Windows, macOS. Elsewhere `snakehead.array` stands in for numpy.
 - **Classes deriving from CPython's belong to the first experiment** (proposed): PySide6 is of no use without them.
 
