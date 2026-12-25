@@ -1280,7 +1280,7 @@ print(lib.tiny_add(1, 2))
   function pointer; a library chosen while the program runs (`ffi.dlopen`, decided, for 0.4:
   [design/loading.md](design/loading.md)); a cdef file;
   `sources=` and the other `set_source` options; the binding generator and its typed stubs.
-  `snakehead vm` refuses a program with C functions ([design/ffi.md](design/ffi.md)), and an image that a program
+  `snakehead vm` refuses a program that calls a C function or makes a cdata ([design/ffi.md](design/ffi.md)), and an image that a program
   loads will not have them unless the host allows it (design/loading.md, section 8).
 - **PyPy**: the tests' programs were run once with PyPy 7.3.15 (Python 3.9) and its cffi: the build
   files, the values and the order of evaluation agree. Several errors have other words there

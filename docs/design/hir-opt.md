@@ -10,8 +10,8 @@ proven later on a formal model of the HIR.
 A stage between the analyses and the two back ends rewrites the checked program into a cheaper one
 that does the same. Both back ends (the lowering to C++ and the register VM's code generator) take
 its result, in the dev profile as in the release profile: what is tested is what ships. `lend.ml`, beside
-the rewrites, is none of them: it gives a list of dynamic code back after a call of typed code, when the
-program is checked and whatever the switches say.
+the rewrites, is none of them: it writes what the lists of dynamic code need where they meet typed code
+([dynamic-speed.md](dynamic-speed.md), section 4), when the program is checked and whatever the switches say.
 
 ## Where it runs
 

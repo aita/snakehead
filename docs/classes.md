@@ -698,7 +698,7 @@ that are not objects.
 
 Decided (revision 2, decisions
 N1–N10); the rules, the decisions and the steps are in SPEC.md 3.6, the design. **Steps
-1a, 1b, 2, 3 and 4 are built**: descriptors for every script-visible type, fields, properties and
+1a, 1b, 2, 3 and 4 are built**, 2 and 3 but for what a raw `getattr` does not read (the known gap below): descriptors for every script-visible type, fields, properties and
 methods by name, type values, and classes by name (`tests/cases/reflect_*.py`,
 `tests/expect/reflect`, `tests/hosts/reflect_gc`). Build options are a later step; constant names are answered
 when compiling, as "Runtime type information" describes.

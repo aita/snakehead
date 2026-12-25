@@ -2,8 +2,8 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: built in part** (checked 2026-12-25). Not ported: the parser, the checker but for its leaves and `match`, the lowering,
-and the relations between values, which are decided for 0.4 (SPEC.md).
+**Status: built in part** (checked 2026-12-25). Not ported: the parser, the checker but for its leaves and `match`,
+the rewrites of the HIR, the lowering, the driver, the formatter, and the relations between values, which are decided for 0.4 (SPEC.md).
 
 Could the compiler be written in Snakehead? This note is a pilot: `compiler/lib/cpp` (the C++
 tree, its printer, the header and module forms, import cycles) ported to Python inside the subset,

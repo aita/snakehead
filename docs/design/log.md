@@ -353,8 +353,8 @@ if (snakehead::log::on<"app", 20>()) {
 
 A site is one of the logger's name and the level, not one of the call: every `info` of a module tests the
 same byte, and there is a byte for each pair. The call's place goes to `emit` as arguments, which cost
-nothing where the record is off. The rest of this section to "What follows from these" is the design this came from: there is no `Site`,
-no `site()` and no table of keys.
+nothing where the record is off. The rest of this section to "What follows from these" is the design this came from: there is no `Site` for each call
+(the runtime's `Site` is a name and a level), no `site()` and no table of keys.
 
 **C1. The call site as a parameter.** A function of a standard module may end its parameters
 with `_site: Site = site()` (`snakehead.site`, a marker). A call that leaves it out passes the

@@ -143,7 +143,7 @@ accepted it. None made the code worse. These were met, some of them closed since
 - not in the subset: the statement `type X = ...`, the `struct` module (the bits of a float are now
   computed with `frexp` and `ldexp`), `int.bit_length`, `float.hex`, `[*a, *b]`, `range()` as a
   value, `None` in a tuple, unpacking a list, `x or y` as a value of an object type (the `type` statement,
-  `struct`, `int.bit_length`, `[*a, *b]` and `None` in a tuple are in it now);
+  `struct`, `int.bit_length`, `[*a, *b]`, `None` in a tuple, unpacking a list and `x or y` of objects are in it now);
 - unions: an attribute that every member has cannot be read from the union (it can now), and a value cannot be
   compared with one that may be None;
 - a callable in an optional field has to be read into a local before the call;

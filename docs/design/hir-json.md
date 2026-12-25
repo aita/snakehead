@@ -17,8 +17,10 @@ snakehead hir --from-hir app.hir.json --analyse # read, analysed again, written 
 ```
 
 The document is of the program as written: the compiler's rewrites ([hir-opt.md](hir-opt.md)) run after
-it, on what `--from-hir` reads as on a program just checked. One thing is in it already: a call that
-gives a list of dynamic code to typed code has what gives it back (`dynamic_to`, below).
+it, on what `--from-hir` reads as on a program just checked. What is in it already is what the lists of dynamic code
+need where they meet typed code (`compiler/lib/opt/lend.ml`): a call that gives one to typed code has what gives it back
+(`dynamic_to`, below), a change of a typed list by dynamic code the test before it (`own_list`), and a list written where
+it is given the marks around it (`dyn::hand`, `dyn::handed_over`).
 
 Without `-o`, `snakehead hir` writes to the standard output. `--from-hir` takes the project
 (`snakehead.build`) of the program's `source`, or `--project`. `snakehead build` and `run` do not take
