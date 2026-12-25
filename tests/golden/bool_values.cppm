@@ -16,6 +16,12 @@ export module bool_values;
 
 import snakehead;
 
+namespace snk::bool_values {
+
+using snakehead::operator*;
+
+}  // namespace snk::bool_values
+
 export namespace snk::bool_values {
 
 inline constexpr const char* snk_file_ = "bool_values.py";
@@ -56,10 +62,10 @@ export namespace snk::bool_values {
 struct Named : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<snakehead::str, std::monostate> name{};
+    snakehead::Optional<snakehead::str> name{};
 
     // L7: def __init__(self, name: str | None) -> None:
-    SNK_SMALL void init_(std::variant<snakehead::str, std::monostate> name);
+    SNK_SMALL void init_(snakehead::Optional<snakehead::str> name);
 
     // L10: def label(self) -> str:
     snakehead::str label();
@@ -87,14 +93,14 @@ SNK_SMALL snakehead::str said(snakehead::str s);
 
 // L19: def first(xs: list[int] | None) -> list[int]:
 SNK_SMALL snakehead::list<snakehead::Int> first(
-        std::variant<snakehead::list<snakehead::Int>, std::monostate> xs);
+        snakehead::Optional<snakehead::list<snakehead::Int>> xs);
 
 // L23: def limit(n: int | None) -> int:
-SNK_SMALL snakehead::Int limit(std::variant<snakehead::Int, std::monostate> n);
+SNK_SMALL snakehead::Int limit(snakehead::Optional<snakehead::Int> n);
 
 // L43: def found(n: Named | None, s: str | None, k: int | None) -> str:
-snakehead::str found(Named* n, std::variant<snakehead::str, std::monostate> s,
-        std::variant<snakehead::Int, std::monostate> k);
+snakehead::str found(Named* n, snakehead::Optional<snakehead::str> s,
+        snakehead::Optional<snakehead::Int> k);
 
 // L55: def main() -> None:
 void main();

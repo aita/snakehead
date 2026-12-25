@@ -38,6 +38,8 @@ import snakehead_osbase;
 
 namespace snk::os {
 
+using snakehead::operator*;
+
 // snakehead.ffi: the C types of the module's cdata
 constexpr snakehead::ffi::CType ffi_type_char_{"char", snakehead::ffi::CKind::number, sizeof(char),
         nullptr, -1, nullptr, nullptr, false};
@@ -500,13 +502,13 @@ struct Place_ : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str path{};
-    std::variant<std::tuple<snakehead::str, snakehead::list<snakehead::str>,
-            snakehead::list<snakehead::str>>, std::monostate> listed{};
+    snakehead::Optional<std::tuple<snakehead::str, snakehead::list<snakehead::str>,
+            snakehead::list<snakehead::str>>> listed{};
 
     // L275: def __init__(self, path: str, listed: tuple[str, list[str], list[str]] | None) -> None:
     SNK_SMALL void init_(snakehead::str path,
-            std::variant<std::tuple<snakehead::str, snakehead::list<snakehead::str>,
-            snakehead::list<snakehead::str>>, std::monostate> listed);
+            snakehead::Optional<std::tuple<snakehead::str, snakehead::list<snakehead::str>,
+            snakehead::list<snakehead::str>>> listed);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -604,8 +606,8 @@ struct walk final
     snakehead::list<Place_*> left;
     Place_* place = nullptr;
     snakehead::str here;
-    std::variant<std::tuple<snakehead::str, snakehead::list<snakehead::str>,
-            snakehead::list<snakehead::str>>, std::monostate> listed;
+    snakehead::Optional<std::tuple<snakehead::str, snakehead::list<snakehead::str>,
+            snakehead::list<snakehead::str>>> listed;
     snakehead::list<snakehead::str> dirs;
     snakehead::list<snakehead::str> files;
     snakehead::list<snakehead::str> below;
@@ -790,11 +792,10 @@ SNK_SMALL bool access(std::variant<::snk::snakehead_files::PathLike*, snakehead:
 // If times is None and ns is unspecified, utime uses the current time.
 // Specifying tuples for both times and ns is an error.
 void utime(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path,
-        std::variant<std::pair<double, double>, std::monostate> times =
-        std::variant<std::pair<double, double>, std::monostate>{std::in_place_index<1>},
-        std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate> ns =
-        std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate>{
-        std::in_place_index<1>});
+        snakehead::Optional<std::pair<double, double>> times =
+        snakehead::Optional<std::pair<double, double>>{snakehead::nothing},
+        snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>> ns =
+        snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>>{snakehead::nothing});
 
 }  // namespace snk::os
 

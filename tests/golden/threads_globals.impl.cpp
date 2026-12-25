@@ -289,7 +289,7 @@ void main()
                     stop);  SNK_KEEP(_call1_1);
             ::snk::threading::Thread* thread_1 =
                     snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_1,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "read");
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "read");
                     SNK_DROP(_call1_1); SNK_CHECK(67);
             snk_h_comp_67_14.append(thread_1);
         }
@@ -302,21 +302,21 @@ void main()
             SNK_KEEP(_call0_1);
     ::snk::threading::Thread* thread_2 =
             snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call0_1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "swap");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "swap");
             SNK_KEEP(thread_2); SNK_DROP(_call0_1); SNK_CHECK_GC(68);
     snakehead::fn<void()> _call0_2 =
             ::snk::threading::_call0<bool>(::snk::threads_globals::loops, false);
             SNK_KEEP(_call0_2);
     ::snk::threading::Thread* thread_3 =
             snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call0_2,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "loops");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "loops");
             SNK_KEEP(thread_3); SNK_DROP(_call0_2); SNK_CHECK_GC(68);
     snakehead::fn<void()> _call0_3 =
             ::snk::threading::_call0<bool>(::snk::threads_globals::withs, false);
             SNK_KEEP(_call0_3);
     ::snk::threading::Thread* thread_4 =
             snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call0_3,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "withs");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "withs");
             SNK_KEEP(thread_4); SNK_DROP(_call0_3); SNK_CHECK_GC(68);
     snakehead::list<::snk::threading::Thread*> writers{thread_2, thread_3, thread_4};
             SNK_KEEP(writers); SNK_DROP(thread_2, thread_3, thread_4);
@@ -330,13 +330,13 @@ void main()
     }
     for (::snk::threading::Thread* t_item_2 : writers) {  SNK_KEEP(t_item_2); SNK_GC();
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(71);
-        t->join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(72);
+        t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(72);
     }
             SNK_DROP(writers);
     stop->set();  SNK_DROP(stop); SNK_CHECK(73);
     for (::snk::threading::Thread* t_item_3 : readers) {  SNK_KEEP(t_item_3); SNK_GC();
         t = t_item_3;  SNK_KEEP(t); SNK_POLL(74);
-        t->join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(75);
+        t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(75);
     }
             SNK_DROP(readers, t);
     snakehead::print(snakehead::load_global(::snk::threads_globals::bad),

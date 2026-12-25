@@ -18,6 +18,12 @@ export module with_swallow_narrowing;
 
 import snakehead;
 
+namespace snk::with_swallow_narrowing {
+
+using snakehead::operator*;
+
+}  // namespace snk::with_swallow_narrowing
+
 export namespace snk::with_swallow_narrowing {
 
 inline constexpr const char* snk_file_ = "with_swallow_narrowing.py";
@@ -77,19 +83,19 @@ struct Guard : snakehead::Object {
 struct Node : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<snakehead::Int, std::monostate> n{};
+    snakehead::Optional<snakehead::Int> n{};
 
     // L18: def __init__(self, n: int | None) -> None:
-    SNK_SMALL void init_(std::variant<snakehead::Int, std::monostate> n);
+    SNK_SMALL void init_(snakehead::Optional<snakehead::Int> n);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L22: def raised(v: int | None) -> None:
-void raised(std::variant<snakehead::Int, std::monostate> v);
+void raised(snakehead::Optional<snakehead::Int> v);
 
 // L33: def asserted(v: int | None) -> str:
-snakehead::str asserted(std::variant<snakehead::Int, std::monostate> v);
+snakehead::str asserted(snakehead::Optional<snakehead::Int> v);
 
 // L39: def field(x: Node) -> str:
 snakehead::str field(Node* x);

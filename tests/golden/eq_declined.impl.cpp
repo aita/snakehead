@@ -68,9 +68,9 @@ snakehead::Int Dog::hash_()
 }
 
 // L39: def __init__(self, n: int | None) -> None:
-SNK_SMALL void Draft::init_(std::variant<snakehead::Int, std::monostate> n)
+SNK_SMALL void Draft::init_(snakehead::Optional<snakehead::Int> n)
 {
-    this->n = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this, n);
+    this->n = snakehead::stored<snakehead::Optional<snakehead::Int>>(this, n);
 }
 
 // L42: def __eq__(self, other: object) -> bool:
@@ -80,13 +80,12 @@ SNK_SMALL bool Draft::eq_(Draft* other)
 
     snakehead::Unrooted unrooted_;  SNK_ROOTS(this, other);
     snakehead::print_with(" ", "; ", "eq", ::snk::eq_declined::union_text_(n));  SNK_CHECK_GC(43);
-    if (n.index() == 1) {
+    if (n == snakehead::none) {
         return snakehead::decline();
     }
     // L46: return self.n == other.n
     SNK_REQUIRE(snakehead::holds_member<0>(n, "field 'n' of 'Draft'", "int", "int|NoneType"), 46);
-    return std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-            *std::get_if<0>(&n)} == other->n;
+    return snakehead::Optional<snakehead::Int>{snakehead::some, *n} == other->n;
 }
 
 // L50: def __init__(self, n: int) -> None:
@@ -154,7 +153,7 @@ void main()
             (Animal*) snk_h_v_b_80_14, (snakehead::list<bool>) snk_h_comp_80_38,
             (Animal*) snk_h_v_b_80_38, (snakehead::list<Animal*>) dogs, (snakehead::Int) tmp_2,
             (snakehead::Int) tmp_3, (snakehead::dict<Animal*, snakehead::Int>) owners,
-            (std::variant<snakehead::Int, std::monostate>) tmp_6, (snakehead::set<Animal*>) tmp_7,
+            (snakehead::Optional<snakehead::Int>) tmp_6, (snakehead::set<Animal*>) tmp_7,
             (snakehead::Int) tmp_8, (snakehead::shadow::ErasedWide) snk_held_2,
             (snakehead::Int) tmp_11, (snakehead::shadow::ErasedWide) snk_held_3);
 
@@ -235,7 +234,7 @@ void main()
     // L86: print(rex in owners, pug in owners, owners.get(cat), len({rex, dog, pug}))
     bool tmp_4 = owners.contains(rex);  SNK_CHECK_GC(86);
     bool tmp_5 = owners.contains(pug);  SNK_CHECK_GC(86);
-    std::variant<snakehead::Int, std::monostate> tmp_6 = owners.get_or_none(cat);
+    snakehead::Optional<snakehead::Int> tmp_6 = owners.get_or_none(cat);
             SNK_KEEP(tmp_6); SNK_CHECK_GC(86);
     snakehead::set<Animal*> tmp_7 = snakehead::set<Animal*>{rex, dog, pug};
             SNK_KEEP(tmp_7); SNK_CHECK(86);
@@ -244,12 +243,11 @@ void main()
             SNK_KEEP(tmp_8); SNK_CHECK_GC(86);
     auto snk_held_2 = std::tuple<Draft*, Draft*, Draft*>{
             snakehead::init(snakehead::make<Draft>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}),
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}),
             snakehead::init(snakehead::make<Draft>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}),
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}),
             snakehead::init(snakehead::make<Draft>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1})};
-            SNK_KEEP(snk_held_2);
+            snakehead::Optional<snakehead::Int>{snakehead::some, 1})};  SNK_KEEP(snk_held_2);
     auto& [none, other, one] = snk_held_2;
     // L88: print(none == none, none == other, none != none, none != other)
     bool eq_7 = snakehead::asked<false>(none, none,
@@ -268,7 +266,7 @@ void main()
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK_GC(89);
     bool eq_11 = snakehead::asked<false>(one,
             snakehead::init(snakehead::make<Draft>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1}),
+            snakehead::Optional<snakehead::Int>{snakehead::some, 1}),
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK_GC(89);
     bool ne_6 = snakehead::asked<true>(one, none,
             [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });  SNK_CHECK_GC(89);

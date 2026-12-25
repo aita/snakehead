@@ -1305,8 +1305,8 @@ void effects()
                         double snk_h_item_of_comp_88_26 = value_1;
                         double snk_h_next_of_comp_88_26 = snk_h_sum_of_comp_88_26 +
                                 snk_h_item_of_comp_88_26;
-                        if (snakehead::abs(snk_h_sum_of_comp_88_26) >= snakehead::abs(
-                                snk_h_item_of_comp_88_26)) {
+                        if (snakehead::abs(snk_h_sum_of_comp_88_26) >=
+                                snakehead::abs(snk_h_item_of_comp_88_26)) {
                             snk_h_low_of_comp_88_26 += snk_h_sum_of_comp_88_26 -
                                     snk_h_next_of_comp_88_26 + snk_h_item_of_comp_88_26;
                         } else {

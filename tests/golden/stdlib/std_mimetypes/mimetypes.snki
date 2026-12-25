@@ -24,4 +24,4 @@ def init(files: list[str] | None) -> None: may raise Exception, IndexError, Runt
 def _database() -> MimeTypes: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError, KeyboardInterrupt, RecursionError, ValueError, BaseException, UnicodeEncodeError, UnicodeDecodeError, OSError, io.UnsupportedOperation, ZeroDivisionError, AssertionError; may allocate
 def read_mime_types(file: str) -> dict[str, str] | None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, io.UnsupportedOperation, ZeroDivisionError; may allocate; escapes file
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
-cpp-interface 3fd979989972a4ec9958c509802e44cc
+cpp-interface 47a24fda066f3145491572305e593a44

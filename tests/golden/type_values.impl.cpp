@@ -183,7 +183,7 @@ void main()
     // L53: print(f.make(4).area(), f.fallback is None)
     Shape* make_1 = f->make(4);  SNK_CHECK(53);
     snakehead::Int area_2 = make_1->area();
-    snakehead::print(area_2, f->fallback == nullptr);  SNK_CHECK_GC(53);
+    snakehead::print(area_2, f->fallback == snakehead::none);  SNK_CHECK_GC(53);
     snakehead::print(f->str_());  SNK_CHECK_GC(54);
     // L55: print(pick("line").__name__, make(Square, 5).area())
     const snakehead::Descriptor* pick_1 = ::snk::type_values::pick("line");  SNK_CHECK(55);

@@ -46,4 +46,4 @@ def _submit0[T](executor: ThreadPoolExecutor, fn: Callable[[], T]) -> Future[T]:
 def _submit1[A, T](executor: ThreadPoolExecutor, fn: Callable[[A], T], a: A) -> Future[T]: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, IndexError, KeyError, TypeError, NotImplementedError, RecursionError, io.UnsupportedOperation, UnicodeEncodeError, LookupError, Exception, MemoryError, UnicodeDecodeError, OSError, concurrent.futures._base.InvalidStateError, concurrent.futures._base.CancelledError, TimeoutError, BaseException; may allocate; escapes executor, fn, a
 def _done1[T, R](future: Future[T], fn: Callable[[Future[T]], R]) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, concurrent.futures._base.CancelledError, TimeoutError, BaseException, IndexError, RecursionError, UnicodeEncodeError, LookupError, Exception, io.UnsupportedOperation, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes future, fn
 def $init() -> None: may allocate
-cpp-interface 3b8d56a7498af7cd6f6cced3b65f6653
+cpp-interface c2426654bb65644386954271293a8103

@@ -2842,9 +2842,7 @@ void others()
                     (snakehead::RangeLoop<true>) snk_h_index161_17_range_1,
                     (snakehead::Int) snk_h_index161_17_big_1, (snakehead::str) tmp_1,
                     (snakehead::str) tmp_2, (pads::Seats*) seats, (pads::Pad*) pad_1,
-                    (
-                    snakehead::list<std::variant<snakehead::Int,
-                    std::monostate>>) snk_h_comp_171_10,
+                    (snakehead::list<snakehead::Optional<snakehead::Int>>) snk_h_comp_171_10,
                     (pads::Seats*) snk_h_container171_52_171_10,
                     (snakehead::Int) snk_h_index171_52_171_10_from_1,
                     (snakehead::Int) snk_h_index171_52_171_10_to_1,
@@ -3349,7 +3347,7 @@ void others()
     snakehead::host_call([](const auto& o, auto... a) { return o->sit(a...); }, seats, pad_1);
             SNK_KEEP(pad_1, seats); SNK_CHECK_GC(170);
     // L171: print([s.id if s is not None else None for s in seats], None in seats)
-    snakehead::list<std::variant<snakehead::Int, std::monostate>> snk_h_comp_171_10;
+    snakehead::list<snakehead::Optional<snakehead::Int>> snk_h_comp_171_10;
             SNK_KEEP(snk_h_comp_171_10);
     pads::Seats* snk_h_container171_52_171_10 = seats;  SNK_KEEP(snk_h_container171_52_171_10);
     // L171: [s.id if s is not None else None for s in seats], None in seats)
@@ -3375,9 +3373,9 @@ void others()
         for (; snk_h_index171_52_171_10_range_1.next(snk_h_index171_52_171_10_big_1); ) {
                     SNK_KEEP(snk_h_index171_52_171_10_big_1);
                     SNK_KEEP_MOVED(snk_h_index171_52_171_10_range_1); SNK_GC_POLL(171);
-            if (
-                    !(snk_h_index171_52_171_10_big_1 < snakehead::host_call(
-                    snakehead::host_noraise([](pads::Seats* o, auto... a) { return o->len(a...); }),
+            if (!(snk_h_index171_52_171_10_big_1 <
+                    snakehead::host_call(snakehead::host_noraise(
+                    [](pads::Seats* o, auto... a) { return o->len(a...); }),
                     snk_h_container171_52_171_10))) {  SNK_KEEP(snk_h_container171_52_171_10);
                 break;
             } else {  SNK_KEEP(snk_h_container171_52_171_10);
@@ -3387,19 +3385,18 @@ void others()
                     snk_h_container171_52_171_10,
                     snakehead::host_int(snk_h_index171_52_171_10_big_1));
                     SNK_KEEP(snk_h_container171_52_171_10, snk_h_index171_52_171_10_big_1);
-            snk_h_comp_171_10.append(snk_h_v_s_171_10 != nullptr
-                    ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                    snk_h_v_s_171_10->id}
-                    : std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snk_h_comp_171_10.append(snk_h_v_s_171_10 != snakehead::none
+                    ? snakehead::Optional<snakehead::Int>{snakehead::some, snk_h_v_s_171_10->id}
+                    : snakehead::Optional<snakehead::Int>{snakehead::nothing});
         }
                 SNK_GC();
     } else {
         for (std::int64_t snk_h_index171_52_171_10 = snk_h_index171_52_171_10_a_1;
                 snk_h_index171_52_171_10 < snk_h_index171_52_171_10_b_1;
                 snk_h_index171_52_171_10++) {  SNK_GC_POLL(171);
-            if (
-                    !(snk_h_index171_52_171_10 < snakehead::host_call(
-                    snakehead::host_noraise([](pads::Seats* o, auto... a) { return o->len(a...); }),
+            if (!(snk_h_index171_52_171_10 <
+                    snakehead::host_call(snakehead::host_noraise(
+                    [](pads::Seats* o, auto... a) { return o->len(a...); }),
                     snk_h_container171_52_171_10))) {  SNK_KEEP(snk_h_container171_52_171_10);
                 break;
             } else {  SNK_KEEP(snk_h_container171_52_171_10);
@@ -3408,10 +3405,9 @@ void others()
                     snakehead::host_noraise([](pads::Seats* o, auto... a) { return o->at(a...); }),
                     snk_h_container171_52_171_10, snk_h_index171_52_171_10);
                     SNK_KEEP(snk_h_container171_52_171_10);
-            snk_h_comp_171_10.append(snk_h_v_s_171_10 != nullptr
-                    ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                    snk_h_v_s_171_10->id}
-                    : std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snk_h_comp_171_10.append(snk_h_v_s_171_10 != snakehead::none
+                    ? snakehead::Optional<snakehead::Int>{snakehead::some, snk_h_v_s_171_10->id}
+                    : snakehead::Optional<snakehead::Int>{snakehead::nothing});
         }
     }
     pads::Seats* snk_h_taken171_60 = seats;  SNK_KEEP(snk_h_taken171_60);
@@ -3441,9 +3437,9 @@ void others()
         for (; snk_h_index171_60_171_60_range_1.next(snk_h_index171_60_171_60_big_1); ) {
                     SNK_KEEP(snk_h_index171_60_171_60_big_1);
                     SNK_KEEP_MOVED(snk_h_index171_60_171_60_range_1); SNK_GC_POLL(171);
-            if (
-                    !(snk_h_index171_60_171_60_big_1 < snakehead::host_call(
-                    snakehead::host_noraise([](pads::Seats* o, auto... a) { return o->len(a...); }),
+            if (!(snk_h_index171_60_171_60_big_1 <
+                    snakehead::host_call(snakehead::host_noraise(
+                    [](pads::Seats* o, auto... a) { return o->len(a...); }),
                     snk_h_container171_60_171_60))) {  SNK_KEEP(snk_h_container171_60_171_60);
                 break;
             } else {  SNK_KEEP(snk_h_container171_60_171_60);
@@ -3453,7 +3449,7 @@ void others()
                     snk_h_container171_60_171_60,
                     snakehead::host_int(snk_h_index171_60_171_60_big_1));
                     SNK_KEEP(snk_h_container171_60_171_60, snk_h_index171_60_171_60_big_1);
-            if (snk_h_elt_171_60 == nullptr) {
+            if (snk_h_elt_171_60 == snakehead::none) {
                 snk_h_comp_171_60 = true;
                 break;
             }
@@ -3463,9 +3459,9 @@ void others()
         for (std::int64_t snk_h_index171_60_171_60 = snk_h_index171_60_171_60_a_1;
                 snk_h_index171_60_171_60 < snk_h_index171_60_171_60_b_1;
                 snk_h_index171_60_171_60++) {  SNK_GC_POLL(171);
-            if (
-                    !(snk_h_index171_60_171_60 < snakehead::host_call(
-                    snakehead::host_noraise([](pads::Seats* o, auto... a) { return o->len(a...); }),
+            if (!(snk_h_index171_60_171_60 <
+                    snakehead::host_call(snakehead::host_noraise(
+                    [](pads::Seats* o, auto... a) { return o->len(a...); }),
                     snk_h_container171_60_171_60))) {  SNK_KEEP(snk_h_container171_60_171_60);
                 break;
             } else {  SNK_KEEP(snk_h_container171_60_171_60);
@@ -3474,7 +3470,7 @@ void others()
                     snakehead::host_noraise([](pads::Seats* o, auto... a) { return o->at(a...); }),
                     snk_h_container171_60_171_60, snk_h_index171_60_171_60);
                     SNK_KEEP(snk_h_container171_60_171_60);
-            if (snk_h_elt_171_60 == nullptr) {
+            if (snk_h_elt_171_60 == snakehead::none) {
                 snk_h_comp_171_60 = true;
                 break;
             }
@@ -3486,7 +3482,7 @@ void others()
             [](pads::Seats* o, std::int64_t i) { return snakehead::host_in_range(i, o->len())
             ? snakehead::host_noraise([](pads::Seats* p, std::int64_t k) { return p->at(k); })(o, i)
             : decltype(o->at(i))(); }, seats, 0);  SNK_KEEP(first, seats); SNK_CHECK_GC(172);
-    if (first != nullptr) {
+    if (first != snakehead::none) {
         // L174: print(first.id, first in seats)
         snakehead::Int snk_u = first->id;  SNK_KEEP(snk_u);
         pads::Pad* snk_h_sought174_24 = first;  SNK_KEEP(snk_h_sought174_24);
@@ -3518,11 +3514,10 @@ void others()
             for (; snk_h_index174_24_174_24_range_1.next(snk_h_index174_24_174_24_big_1); ) {
                         SNK_KEEP(snk_h_index174_24_174_24_big_1);
                         SNK_KEEP_MOVED(snk_h_index174_24_174_24_range_1); SNK_GC_POLL(174);
-                if (
-                        !(snk_h_index174_24_174_24_big_1 < snakehead::host_call(
-                        snakehead::host_noraise([](pads::Seats* o, auto... a) { return o->len(a...);
-                        }), snk_h_container174_24_174_24))) {
-                            SNK_KEEP(snk_h_container174_24_174_24);
+                if (!(snk_h_index174_24_174_24_big_1 <
+                        snakehead::host_call(snakehead::host_noraise(
+                        [](pads::Seats* o, auto... a) { return o->len(a...); }),
+                        snk_h_container174_24_174_24))) {  SNK_KEEP(snk_h_container174_24_174_24);
                     break;
                 } else {  SNK_KEEP(snk_h_container174_24_174_24);
                 }
@@ -3542,11 +3537,10 @@ void others()
             for (std::int64_t snk_h_index174_24_174_24 = snk_h_index174_24_174_24_a_1;
                     snk_h_index174_24_174_24 < snk_h_index174_24_174_24_b_1;
                     snk_h_index174_24_174_24++) {  SNK_GC_POLL(174);
-                if (
-                        !(snk_h_index174_24_174_24 < snakehead::host_call(
-                        snakehead::host_noraise([](pads::Seats* o, auto... a) { return o->len(a...);
-                        }), snk_h_container174_24_174_24))) {
-                            SNK_KEEP(snk_h_container174_24_174_24);
+                if (!(snk_h_index174_24_174_24 <
+                        snakehead::host_call(snakehead::host_noraise(
+                        [](pads::Seats* o, auto... a) { return o->len(a...); }),
+                        snk_h_container174_24_174_24))) {  SNK_KEEP(snk_h_container174_24_174_24);
                     break;
                 } else {  SNK_KEEP(snk_h_container174_24_174_24);
                 }
@@ -3636,7 +3630,7 @@ void claimed()
                         [](pads::Seats* p, std::int64_t k) { return p->at(k); })(o, i)
                         : decltype(o->at(i))(); }, seats, snakehead::host_index(i));
                         SNK_KEEP(_getitem_2, i); SNK_DROP(_getitem_1); SNK_CHECK(189);
-                snakehead::print(_getitem_2 == nullptr);  SNK_DROP(_getitem_2);
+                snakehead::print(_getitem_2 == snakehead::none);  SNK_DROP(_getitem_2);
             } SNK_EXCEPT(snakehead::IndexError, e) {
                 // L191: print("IndexError:", e)
                 snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_CHECK(191);

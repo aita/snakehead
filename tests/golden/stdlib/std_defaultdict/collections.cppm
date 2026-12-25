@@ -43,6 +43,12 @@ export module collections;
 
 import snakehead;
 
+namespace snk::collections {
+
+using snakehead::operator*;
+
+}  // namespace snk::collections
+
 export namespace snk::collections {
 
 template <class T> struct deque;
@@ -73,10 +79,10 @@ struct deque : snakehead::Object {
     snakehead::str str_();
 
     void init_(snakehead::Iterator<T>* iterable = nullptr,
-            std::variant<snakehead::Int, std::monostate> maxlen =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int> maxlen =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
-    std::variant<snakehead::Int, std::monostate> maxlen();
+    snakehead::Optional<snakehead::Int> maxlen();
 
     void _fill_left();
 
@@ -129,8 +135,8 @@ struct deque : snakehead::Object {
     snakehead::Int count(T x);
 
     snakehead::Int index(T x, snakehead::Int start = 0,
-            std::variant<snakehead::Int, std::monostate> stop =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int> stop =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
     void remove(T value);
 
@@ -193,8 +199,8 @@ struct defaultdict : snakehead::Object {
     //         _shown: str = "<function>") -> None:
     void init_(snakehead::fn<V()> default_factory = nullptr,
             snakehead::Iterator<std::pair<K, V>>* iterable = nullptr,
-            std::variant<snakehead::dict<K, V>, std::monostate> _mapping =
-            std::variant<snakehead::dict<K, V>, std::monostate>{std::in_place_index<1>},
+            snakehead::Optional<snakehead::dict<K, V>> _mapping =
+            snakehead::Optional<snakehead::dict<K, V>>{snakehead::nothing},
             snakehead::str _shown = "<function>");
 
     // L383: def _dict(self) -> dict[K, V]:
@@ -265,7 +271,7 @@ template <class K, class V> snakehead::str defaultdict<K, V>::str_()
 //         str = "<function>") -> None:
 template <class K, class V> void defaultdict<K, V>::init_(snakehead::fn<V()> default_factory,
         snakehead::Iterator<std::pair<K, V>>* iterable,
-        std::variant<snakehead::dict<K, V>, std::monostate> _mapping, snakehead::str _shown)
+        snakehead::Optional<snakehead::dict<K, V>> _mapping, snakehead::str _shown)
 {
     SNK_LIB_FRAME(void);
 
@@ -277,7 +283,7 @@ template <class K, class V> void defaultdict<K, V>::init_(snakehead::fn<V()> def
                     (snakehead::Iterator<std::pair<K, V>>*) generator_1,
                     (snakehead::shadow::ErasedWide) snk_held_1);
     _d = snakehead::stored<snakehead::dict<K, V>>(this, snakehead::dict<K, V>());
-    if (iterable != nullptr) {
+    if (iterable != snakehead::none) {
         std::pair<K, V> snk_h_item378_16 = snakehead::unset<std::pair<K, V>>();
                 SNK_KEEP(snk_h_item378_16);
         // L378: for k, v in iterable:
@@ -291,8 +297,8 @@ template <class K, class V> void defaultdict<K, V>::init_(snakehead::fn<V()> def
                 SNK_KEEP(snk_h_item378_16); SNK_DROP(generator_1, snk_h_item378_16); SNK_CHECK(378);
     }
             SNK_DROP(iterable);
-    if (_mapping.index() != 1) {
-        _d.update(*std::get_if<0>(&_mapping));  SNK_KEEP(_mapping); SNK_CHECK(381);
+    if (_mapping != snakehead::none) {
+        _d.update(*_mapping);  SNK_KEEP(_mapping); SNK_CHECK(381);
     }
 }
 
@@ -358,7 +364,7 @@ template <class K, class V> V defaultdict<K, V>::snk_u_ZuZugetitem_Zu(K key)
     // L403: if key in self._d or factory is None:
     //           return self._d[key]
     bool tmp_1 = _d.contains(key);  SNK_KEEP(key); SNK_CHECK(403);
-    if (tmp_1 || factory == nullptr) {
+    if (tmp_1 || factory == snakehead::none) {
         // L404: return self._d[key]
         V item_1 = snakehead::unfilled<V>();
         SNK_REQUIRE(_d.item(key, item_1), 404);  SNK_KEEP(item_1);
@@ -394,7 +400,7 @@ template <class K, class V> snakehead::str defaultdict<K, V>::repr_()
 
     snakehead::Unrooted unrooted_;
     snakehead::str result = {};
-    snakehead::str shown = default_factory == nullptr ? "None" : _shown;
+    snakehead::str shown = default_factory == snakehead::none ? "None" : _shown;
             SNK_ROOTS(this, result, shown, (snakehead::str) value_1);
     if (_in_repr) {
         return snakehead::format("defaultdict(", shown, ", {...})");
@@ -434,8 +440,8 @@ template <class K, class V> defaultdict<K, V>* defaultdict<K, V>::copy()
     // L435: return defaultdict(self.default_factory, _mapping=self._d, _shown=self._shown)
     defaultdict<K, V>* defaultdict_1 =
             snakehead::init_rooted(snakehead::make<defaultdict<K, V>>(), default_factory, nullptr,
-            std::variant<snakehead::dict<K, V>, std::monostate>{std::in_place_index<0>, _d},
-            _shown);  SNK_CHECK(435);
+            snakehead::Optional<snakehead::dict<K, V>>{snakehead::some, _d}, _shown);
+            SNK_CHECK(435);
     return defaultdict_1;
 }
 
@@ -733,11 +739,11 @@ export namespace snk::collections {
 
 // L73: def __init__(self, iterable: Iterable[T] | None = None, maxlen: int | None = None) -> None:
 template <class T> void deque<T>::init_(snakehead::Iterator<T>* iterable,
-        std::variant<snakehead::Int, std::monostate> maxlen)
+        snakehead::Optional<snakehead::Int> maxlen)
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), this, iterable, maxlen);
 
-    if (maxlen.index() != 1 && *std::get_if<0>(&maxlen) < 0) {  SNK_KEEP(maxlen);
+    if (maxlen != snakehead::none && *maxlen < 0) {  SNK_KEEP(maxlen);
         // L75: raise ValueError("maxlen must be non-negative")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
                 snakehead::box(snakehead::str("maxlen must be non-negative"))), 75);
@@ -746,21 +752,21 @@ template <class T> void deque<T>::init_(snakehead::Iterator<T>* iterable,
     _left = snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>());
     _right = snakehead::stored<snakehead::list<T>>(this, snakehead::list<T>());
     _limit = snakehead::stored<snakehead::Int>(this,
-            maxlen.index() == 1 ? snakehead::Int(-1) : *std::get_if<0>(&maxlen));
+            maxlen == snakehead::none ? snakehead::Int(-1) : *maxlen);
             SNK_KEEP(maxlen); SNK_DROP(maxlen);
     _state = 0;
     _in_repr = false;
-    if (iterable != nullptr) {
+    if (iterable != snakehead::none) {
         extend(iterable);  SNK_CHECK(82);
     }
 }
 
 // L85: def maxlen(self) -> int | None:
 // maximum size of a deque or None if unbounded
-template <class T> std::variant<snakehead::Int, std::monostate> deque<T>::maxlen()
+template <class T> snakehead::Optional<snakehead::Int> deque<T>::maxlen()
 {
-    return _limit < 0 ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}
-            : std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, _limit};
+    return _limit < 0 ? snakehead::Optional<snakehead::Int>{snakehead::nothing}
+            : snakehead::Optional<snakehead::Int>{snakehead::some, _limit};
 }
 
 // L89: def _fill_left(self) -> None:
@@ -1341,7 +1347,7 @@ template <class T> snakehead::Int deque<T>::count(T x)
 //
 // Raises ValueError if the value is not present.
 template <class T> snakehead::Int deque<T>::index(T x, snakehead::Int start,
-        std::variant<snakehead::Int, std::monostate> stop)
+        snakehead::Optional<snakehead::Int> stop)
 {
     SNK_LIB_FRAME(snakehead::Int);
 
@@ -1352,7 +1358,7 @@ template <class T> snakehead::Int deque<T>::index(T x, snakehead::Int start,
             SNK_ROOTS_IN(snakehead::ctx(), this, x, start, stop, size, (snakehead::Int) end,
                     (snakehead::Int) state_, (snakehead::Int) i_from_1, (snakehead::Int) i_to_1,
                     (snakehead::RangeLoop<true>) i_range_1, (snakehead::Int) i);
-    snakehead::Int end = stop.index() == 1 ? size : *std::get_if<0>(&stop);  SNK_KEEP(end, stop);
+    snakehead::Int end = stop == snakehead::none ? size : *stop;  SNK_KEEP(end, stop);
     if (end < 0) {
         end += size;  SNK_KEEP(end);
     }

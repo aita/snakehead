@@ -253,14 +253,12 @@ void Writer::writerows(snakehead::list<snakehead::list<snakehead::str>> rows)
 // Return a writer object that writes rows of data to f.
 SNK_SMALL Writer* writer(snakehead::Any f,
         std::variant<::snk::csv::_core::Dialect*, snakehead::str> dialect,
-        std::variant<snakehead::str, std::monostate> delimiter,
-        std::variant<snakehead::str, std::monostate> quotechar,
-        std::variant<snakehead::str, std::monostate> escapechar,
-        std::variant<bool, std::monostate> doublequote,
-        std::variant<bool, std::monostate> skipinitialspace,
-        std::variant<snakehead::str, std::monostate> lineterminator,
-        std::variant<snakehead::Int, std::monostate> quoting,
-        std::variant<bool, std::monostate> strict)
+        snakehead::Optional<snakehead::str> delimiter,
+        snakehead::Optional<snakehead::str> quotechar,
+        snakehead::Optional<snakehead::str> escapechar, snakehead::Optional<bool> doublequote,
+        snakehead::Optional<bool> skipinitialspace,
+        snakehead::Optional<snakehead::str> lineterminator,
+        snakehead::Optional<snakehead::Int> quoting, snakehead::Optional<bool> strict)
 {
     SNK_LIB_FRAME(Writer*);  SNK_ROOTS_IN(snakehead::ctx(), f);
 

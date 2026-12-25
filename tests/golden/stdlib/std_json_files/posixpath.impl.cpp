@@ -194,7 +194,7 @@ snakehead::str expanduser(std::variant<::snk::snakehead_files::PathLike*, snakeh
 {
     snakehead::str name = ::snk::snakehead_files::fspath(path);
             SNK_ROOTS_IN(snakehead::ctx(), path, name, (snakehead::Int) i,
-                    (std::variant<snakehead::str, std::monostate>) home);
+                    (snakehead::Optional<snakehead::str>) home);
     if (!name.startswith("~")) {
         return name;
     }
@@ -202,14 +202,14 @@ snakehead::str expanduser(std::variant<::snk::snakehead_files::PathLike*, snakeh
     if (i < 0) {
         i = snakehead::len(name);  SNK_KEEP(i);
     }
-    std::variant<snakehead::str, std::monostate> home =
+    snakehead::Optional<snakehead::str> home =
             ::snk::snakehead_osbase::environ_->get("HOME",
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});  SNK_KEEP(home);
-    if (i != 1 || home.index() == 1) {
+            snakehead::Optional<snakehead::str>{snakehead::nothing});  SNK_KEEP(home);
+    if (i != 1 || home == snakehead::none) {
         return name;
     }
-    snakehead::str expanded = (*std::get_if<0>(&home)).rstrip("/") +
-            name.slice(i, snakehead::len(name));  SNK_KEEP(home, i);
+    snakehead::str expanded = (*home).rstrip("/") + name.slice(i, snakehead::len(name));
+            SNK_KEEP(home, i);
     return snakehead::len(expanded) != 0 ? expanded : "/";
 }
 
@@ -392,10 +392,10 @@ snakehead::str realpath(std::variant<::snk::snakehead_files::PathLike*, snakehea
             if (strictly) {
                 bool and_1 = missing;
                 if (and_1) {
-                    std::variant<snakehead::Int, std::monostate> tmp_1 =
-                            snakehead::os_error_errno(e);  SNK_CHECK(258);
-                    and_1 = tmp_1 == std::variant<snakehead::Int, std::monostate>{
-                            std::in_place_index<0>, ::snk::errno_::ENOENT_};
+                    snakehead::Optional<snakehead::Int> tmp_1 = snakehead::os_error_errno(e);
+                            SNK_CHECK(258);
+                    and_1 = tmp_1 == snakehead::Optional<snakehead::Int>{snakehead::some,
+                            ::snk::errno_::ENOENT_};
                 }
                 if (!and_1) {
                     // L259: raise
@@ -574,9 +574,8 @@ void snk_h_top()
     ::snk::posixpath::sep = snakehead::stored_global<snakehead::str>("/");
     ::snk::posixpath::pathsep = snakehead::stored_global<snakehead::str>(":");
     ::snk::posixpath::defpath = snakehead::stored_global<snakehead::str>("/bin:/usr/bin");
-    ::snk::posixpath::altsep =
-            snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+    ::snk::posixpath::altsep = snakehead::stored_global<snakehead::Optional<snakehead::str>>(
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
     ::snk::posixpath::devnull = snakehead::stored_global<snakehead::str>("/dev/null");
 }
 

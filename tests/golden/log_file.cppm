@@ -18,6 +18,12 @@ export module log_file;
 import snakehead;
 import _snakehead_log;
 
+namespace snk::log_file {
+
+using snakehead::operator*;
+
+}  // namespace snk::log_file
+
 export namespace snk::log_file {
 
 inline constexpr const char* snk_file_ = "log_file.py";

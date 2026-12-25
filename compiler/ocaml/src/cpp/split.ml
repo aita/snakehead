@@ -286,6 +286,12 @@ let tables_last (ds : decl list) =
     go ds
   end
 
+(* Neighbouring blocks of one namespace as one (the header form, where none is exported). *)
+let rec joined = function
+  | DNamespace (n, e, ds) :: DNamespace (m, e', ds') :: rest when n = m && e = e' -> joined (DNamespace (n, e, ds @ (DBlank :: ds')) :: rest)
+  | d :: rest -> d :: joined rest
+  | [] -> []
+
 (* [f], a module's C++ (its module form), as its header and its source. [header_name] is the
    header's file name; [imports] are the headers of the program's modules it imports, and
    [closure] those of its whole import closure, each after the ones it includes: the source
@@ -296,7 +302,7 @@ let split ?(members = true) (f : file) ~header_name ~imports ~closure : file * f
   let hs, ss = List.split (List.map (split_decl ~members) (if members then f.decls else inline_members f.decls)) in
   let header = { f with pragma_once = true; module_name = None; imports = [];
                         local_includes = ("snakehead/snakehead.hpp" :: f.local_includes) @ imports;
-                        decls = List.concat hs } in
+                        decls = joined (List.concat hs) } in
   let source = { header = f.header; pragma_once = false; includes = []; local_includes = closure @ [ header_name ];
                  module_name = None; imports = []; decls = tables_last (List.concat ss) } in
   (header, source)

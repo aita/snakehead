@@ -48,7 +48,7 @@ SNK_SMALL snakehead::Int t1(A* a)
 {
     SNK_DEF("t1", 29, snakehead::Int);  SNK_ROOTS(a);
 
-    if (::snk::global_narrowed_references::snk_h_class_AZd_f != nullptr) {
+    if (::snk::global_narrowed_references::snk_h_class_AZd_f != snakehead::none) {
         ::snk::global_narrowed_references::clear(a);
         // L32: return A.f()
         SNK_REQUIRE(snakehead::not_none_ok(::snk::global_narrowed_references::snk_h_class_AZd_f,
@@ -64,7 +64,7 @@ SNK_SMALL snakehead::Int t2(A* a)
     SNK_DEF("t2", 36, snakehead::Int);
 
     snakehead::Int k = 0;  SNK_ROOTS(a, k, (snakehead::fn<snakehead::Int()>) g);
-    if (a->g != nullptr) {
+    if (a->g != snakehead::none) {
         ::snk::global_narrowed_references::clear(a);
         // L40: g = a.g
         SNK_REQUIRE(snakehead::not_none_ok(a->g, "field 'g' of 'A'", "function"), 40);  SNK_GC();
@@ -82,7 +82,7 @@ SNK_SMALL snakehead::Int t3(A* a)
     ::snk::global_narrowed_references::h =
             snakehead::stored_global<snakehead::fn<snakehead::Int()>>(
             ::snk::global_narrowed_references::one);  SNK_ROOTS(a);
-    if (::snk::global_narrowed_references::h != nullptr) {
+    if (::snk::global_narrowed_references::h != snakehead::none) {
         ::snk::global_narrowed_references::clear(a);
         // L50: return h()
         SNK_REQUIRE(snakehead::not_none_ok(::snk::global_narrowed_references::h, nullptr,

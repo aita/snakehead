@@ -56,6 +56,12 @@ export module difflib;
 
 import snakehead;
 
+namespace snk::difflib {
+
+using snakehead::operator*;
+
+}  // namespace snk::difflib
+
 export namespace snk::difflib {
 
 struct Differ;
@@ -233,10 +239,10 @@ struct SequenceMatcher : snakehead::Object {
     void snk_u_ZuSequenceMatcher_Zuchain_b();
 
     Match* find_longest_match(snakehead::Int alo = 0,
-            std::variant<snakehead::Int, std::monostate> ahi =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            snakehead::Int blo = 0, std::variant<snakehead::Int, std::monostate> bhi =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int> ahi =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}, snakehead::Int blo = 0,
+            snakehead::Optional<snakehead::Int> bhi =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
     snakehead::Any _longest(snakehead::Any alo, snakehead::Any ahi, snakehead::Any blo,
             snakehead::Any bhi);
@@ -408,8 +414,8 @@ struct HtmlDiff : snakehead::Object {
     snakehead::Any dyn_attrs_{};
 
     SNK_SMALL void init_(snakehead::Int tabsize = 8,
-            std::variant<snakehead::Int, std::monostate> wrapcolumn =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+            snakehead::Optional<snakehead::Int> wrapcolumn =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
             snakehead::Any linejunk = snakehead::Any(),
             snakehead::Any charjunk = snakehead::box(snakehead::str("IS_CHARACTER_JUNK")));
 
@@ -2101,17 +2107,16 @@ inline const snakehead::dyn::Method snk_dyn_SequenceMatcher_methods_[] = {
          const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Int>(0)
         : snakehead::dyn::to_int(a[0]));
         const auto a1_ = (snakehead::dyn::missing(a[1])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[1],
-        "int | None")); const auto a2_ =
-        (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Int>(0)
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[1], "int | None"));
+        const auto a2_ = (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Int>(0)
         : snakehead::dyn::to_int(a[2]));
         const auto a3_ = (snakehead::dyn::missing(a[3])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[3],
-        "int | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[3], "int | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<SequenceMatcher*>(o)->find_longest_match(a0_, a1_, a2_,
         a3_)); }},
     {"_longest", snk_dyn_SequenceMatcher_params6_, 4,
@@ -2279,11 +2284,11 @@ inline const snakehead::dyn::Method snk_dyn_HtmlDiff_methods_[] = {
          const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Int>(8)
         : snakehead::dyn::to_int(a[0]));
         const auto a1_ = (snakehead::dyn::missing(a[1])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[1],
-        "int | None")); const auto a2_ =
-        (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[2]);
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[1], "int | None"));
+        const auto a2_ = (snakehead::dyn::missing(a[2])
+        ? static_cast<snakehead::Any>(snakehead::Any()) : a[2]);
         const auto a3_ = (snakehead::dyn::missing(a[3])
         ? static_cast<snakehead::Any>(snakehead::box(snakehead::str("IS_CHARACTER_JUNK"))) : a[3]);
         if (snakehead::raised()) return snakehead::Any();
@@ -2384,11 +2389,11 @@ inline const snakehead::dyn::ClassTable snk_dyn_HtmlDiff_{&HtmlDiff::descriptor,
          const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::Int>(8)
         : snakehead::dyn::to_int(a[0]));
         const auto a1_ = (snakehead::dyn::missing(a[1])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[1],
-        "int | None")); const auto a2_ =
-        (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[2]);
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[1], "int | None"));
+        const auto a2_ = (snakehead::dyn::missing(a[2])
+        ? static_cast<snakehead::Any>(snakehead::Any()) : a[2]);
         const auto a3_ = (snakehead::dyn::missing(a[3])
         ? static_cast<snakehead::Any>(snakehead::box(snakehead::str("IS_CHARACTER_JUNK"))) : a[3]);
         if (snakehead::raised()) return snakehead::Any();

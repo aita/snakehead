@@ -1,6 +1,6 @@
 snakehead-sourcemap 1
 file snakehead_slice.cppm ../../stdlib/snakehead_slice.py
-55 9 class slice:
+57 9 class slice:
 file snakehead_slice.impl.cpp ../../stdlib/snakehead_slice.py
 28 12 def __init__(self, a: int | None, *rest: int | None) -> None:
 33 13 if len(rest) > 2:

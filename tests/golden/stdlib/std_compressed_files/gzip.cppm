@@ -39,6 +39,8 @@ import zlib;
 
 namespace snk::gzip {
 
+using snakehead::operator*;
+
 snakehead::Int _number(snakehead::bytes data);
 
 // L38: class _DeflateDecoder(Decoder):
@@ -79,7 +81,7 @@ struct GzipReader_ : ::snk::compression::_streams::DecompressReader {
     bool _new_member{};
     snakehead::Int _crc{};
     snakehead::Int _length{};
-    std::variant<snakehead::Int, std::monostate> last_mtime{};
+    snakehead::Optional<snakehead::Int> last_mtime{};
 
     // L63: def __init__(self, fp: _BinaryBase) -> None:
     SNK_SMALL void init_(::snk::io::BinaryBase_* fp);
@@ -173,11 +175,10 @@ struct GzipFile : ::snk::compression::_streams::CompressedFile {
             std::variant<::snk::snakehead_files::PathLike*, snakehead::str,
             std::monostate> filename =
             std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
-            std::in_place_index<2>}, std::variant<snakehead::str, std::monostate> mode =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            std::in_place_index<2>}, snakehead::Optional<snakehead::str> mode =
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
             snakehead::Int compresslevel = 9, ::snk::io::BinaryBase_* fileobj = nullptr,
-            std::variant<double, std::monostate> mtime =
-            std::variant<double, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<double> mtime = snakehead::Optional<double>{snakehead::nothing});
 
     // L261: def __enter__(self) -> "GzipFile":
     SNK_SMALL GzipFile* enter_();
@@ -196,10 +197,10 @@ struct GzipFile : ::snk::compression::_streams::CompressedFile {
 
     // L281: def mtime(self) -> int | None:
     // Last modification time read from stream, or None
-    SNK_SMALL std::variant<snakehead::Int, std::monostate> mtime();
+    SNK_SMALL snakehead::Optional<snakehead::Int> mtime();
 
     // L285: def _write_header(self, compresslevel: int, mtime: float | None) -> None:
-    void _write_header(snakehead::Int compresslevel, std::variant<double, std::monostate> mtime);
+    void _write_header(snakehead::Int compresslevel, snakehead::Optional<double> mtime);
 
     // L299: def _packed(self, data: bytes) -> bytes:
     SNK_SMALL snakehead::bytes _packed(snakehead::bytes data) override;
@@ -217,16 +218,16 @@ struct GzipFile : ::snk::compression::_streams::CompressedFile {
     snakehead::Int write(snakehead::bytes data) override;
 
     // L329: def read(self, size: int | None = -1) -> bytes:
-    snakehead::bytes read(std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1}) override;
+    snakehead::bytes read(snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1}) override;
 
     // L333: def read1(self, size: int | None = -1) -> bytes:
     // Implements BufferedIOBase.read1()
     //
     // Reads up to a buffer's worth of data if size is negative.
     SNK_SMALL snakehead::bytes read1(
-            std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1}) override;
+            snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1}) override;
 
     // L340: def peek(self, n: int = -1, /) -> bytes:
     SNK_SMALL snakehead::bytes peek(snakehead::Int n = -1) override;
@@ -301,12 +302,12 @@ export namespace snk::gzip {
 std::variant<GzipFile*, ::snk::io::TextIOWrapper*> open(
         std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
         snakehead::str> filename, snakehead::str mode = "rb", snakehead::Int compresslevel = 9,
-        std::variant<snakehead::str, std::monostate> encoding =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::str, std::monostate> errors =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::str, std::monostate> newline =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+        snakehead::Optional<snakehead::str> encoding =
+        snakehead::Optional<snakehead::str>{snakehead::nothing},
+        snakehead::Optional<snakehead::str> errors =
+        snakehead::Optional<snakehead::str>{snakehead::nothing},
+        snakehead::Optional<snakehead::str> newline =
+        snakehead::Optional<snakehead::str>{snakehead::nothing});
 
 // ../../stdlib/gzip.py's top, which the initialisation runs.
 void snk_h_top();
@@ -396,10 +397,10 @@ inline const snakehead::dyn::Field snk_dyn_GzipReader_p_fields_[] = {
         [](snakehead::Object* o) -> snakehead::Any {
          return snakehead::dyn::boxed(static_cast<GzipReader_*>(o)->last_mtime); },
         [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(v,
+         const auto x = snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(v,
         "int | None"); if (snakehead::raised()) return;
         static_cast<GzipReader_*>(o)->last_mtime =
-        snakehead::stored<std::variant<snakehead::Int, std::monostate>>(o, x); }, true},
+        snakehead::stored<snakehead::Optional<snakehead::Int>>(o, x); }, true},
 };
 inline const snakehead::dyn::Param snk_dyn_GzipReader_p_params0_[] = {{"fp", 0, false}};
 inline const snakehead::dyn::Param snk_dyn_GzipReader_p_params1_[] = {{"n", 0, false}};
@@ -531,7 +532,7 @@ inline const snakehead::dyn::Method snk_dyn_GzipFile_methods_[] = {
     {"_write_header", snk_dyn_GzipFile_params3_, 2,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = snakehead::dyn::to_int(a[0]);
-        const auto a1_ = snakehead::dyn::to_union<std::variant<double, std::monostate>>(a[1],
+        const auto a1_ = snakehead::dyn::to_union<snakehead::Optional<double>>(a[1],
         "float | None"); if (snakehead::raised()) return snakehead::Any();
         static_cast<GzipFile*>(o)->_write_header(a0_, a1_); return snakehead::Any(); }},
     {"_packed", snk_dyn_GzipFile_params4_, 1,
@@ -558,18 +559,18 @@ inline const snakehead::dyn::Method snk_dyn_GzipFile_methods_[] = {
     {"read", snk_dyn_GzipFile_params9_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0],
-        "int | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<GzipFile*>(o)->read(a0_)); }},
     {"read1", snk_dyn_GzipFile_params10_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0],
-        "int | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<GzipFile*>(o)->read1(a0_)); }},
     {"peek", snk_dyn_GzipFile_params11_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {

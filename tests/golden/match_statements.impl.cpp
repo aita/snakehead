@@ -168,7 +168,7 @@ snakehead::str shape(std::variant<Box*, Circle*, Line*, Point*, std::monostate> 
                     (snakehead::Int) x1, (snakehead::Int) x2, (snakehead::str) value_3, (Point*) c,
                     (snakehead::str) value_4, (Circle*) circle, (snakehead::Int) w,
                     (snakehead::Int) h, (snakehead::str) value_5);
-    if (s.index() == 4) {
+    if (s == snakehead::none) {
         return "nothing";
     } else if (s.index() == 3) {
         snakehead::Int x = (*std::get_if<3>(&s))->x;  SNK_KEEP(x, s); SNK_GC();
@@ -559,12 +559,12 @@ snakehead::str settings(snakehead::dict<snakehead::str, snakehead::Int> d)
 }
 
 // L202: def maybe(n: int | None) -> int:
-SNK_SMALL snakehead::Int maybe(std::variant<snakehead::Int, std::monostate> n)
+SNK_SMALL snakehead::Int maybe(snakehead::Optional<snakehead::Int> n)
 {
-    if (n.index() == 1) {
+    if (n == snakehead::none) {
         return -1;
     } else {
-        snakehead::Int k = *std::get_if<0>(&n);
+        snakehead::Int k = *n;
         return k * 2;
     }
 }
@@ -801,10 +801,9 @@ void main()
             SNK_CHECK(255);
     snakehead::print(settings_4);  SNK_CHECK_GC(255);
     snakehead::print(::snk::match_statements::maybe(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}),
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}),
             ::snk::match_statements::maybe(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 21}));
-            SNK_CHECK_GC(256);
+            snakehead::Optional<snakehead::Int>{snakehead::some, 21}));  SNK_CHECK_GC(256);
     // L257: print(rows([("apples", 0), ("pears", 500), ("plums", 7)]))
     snakehead::list<snakehead::str> rows_1 =
             ::snk::match_statements::rows(

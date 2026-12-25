@@ -44,6 +44,8 @@ import snakehead;
 
 namespace snk::itertools {
 
+using snakehead::operator*;
+
 template <class T> snakehead::tuple_of<T> _as_tuple(snakehead::tuple_of<T> items);
 template <class T> bool _advance(snakehead::Iterator<T>* it);
 template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it);
@@ -1217,15 +1219,15 @@ template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* batched(
 // skipped between successive calls.  Works like a slice() on a list
 // but returns an iterator.
 template <class T> snakehead::Iterator<T>* islice(snakehead::Iterator<T>* iterable,
-        snakehead::tuple_of<std::variant<snakehead::Int, std::monostate>> args)
+        snakehead::tuple_of<snakehead::Optional<snakehead::Int>> args)
 {
     SNK_LIB_FRAME(snakehead::Iterator<T>*);
 
     std::int64_t count = snakehead::len(args).value();
             SNK_ROOTS_IN(snakehead::ctx(), iterable, args,
-                    (std::variant<snakehead::Int, std::monostate>) start,
-                    (std::variant<snakehead::Int, std::monostate>) stop,
-                    (std::variant<snakehead::Int, std::monostate>) step, (snakehead::Int) first,
+                    (snakehead::Optional<snakehead::Int>) start,
+                    (snakehead::Optional<snakehead::Int>) stop,
+                    (snakehead::Optional<snakehead::Int>) step, (snakehead::Int) first,
                     (snakehead::Int) by);
     if (count < 1) {
         // L315: raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
@@ -1239,16 +1241,13 @@ template <class T> snakehead::Iterator<T>* islice(snakehead::Iterator<T>* iterab
                 snakehead::box(snakehead::format("islice expected at most 4 arguments, got ",
                 count + 1))), 317);
     }
-    std::variant<snakehead::Int, std::monostate> start = count == 1
-            ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>} : args[0];
-            SNK_KEEP(start);
-    std::variant<snakehead::Int, std::monostate> stop = count == 1 ? args[0] : args[1];
-            SNK_KEEP(stop);
-    std::variant<snakehead::Int, std::monostate> step = count < 3
-            ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>} : args[2];
-            SNK_KEEP(step);
-    if (stop.index() != 1 && *std::get_if<0>(&stop) < 0) {  SNK_KEEP(stop);
-        if (*std::get_if<0>(&stop) == -1) {  SNK_KEEP(stop);
+    snakehead::Optional<snakehead::Int> start = count == 1
+            ? snakehead::Optional<snakehead::Int>{snakehead::nothing} : args[0];  SNK_KEEP(start);
+    snakehead::Optional<snakehead::Int> stop = count == 1 ? args[0] : args[1];  SNK_KEEP(stop);
+    snakehead::Optional<snakehead::Int> step = count < 3
+            ? snakehead::Optional<snakehead::Int>{snakehead::nothing} : args[2];  SNK_KEEP(step);
+    if (stop != snakehead::none && *stop < 0) {  SNK_KEEP(stop);
+        if (*stop == -1) {  SNK_KEEP(stop);
             // L324: raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x
             //         <= sys.maxsize.")
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
@@ -1264,10 +1263,9 @@ template <class T> snakehead::Iterator<T>* islice(snakehead::Iterator<T>* iterab
                 "Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize."))), 325);
     } else {  SNK_KEEP(stop);
     }
-    snakehead::Int first = start.index() == 1 ? snakehead::Int(0) : *std::get_if<0>(&start);
+    snakehead::Int first = start == snakehead::none ? snakehead::Int(0) : *start;
             SNK_KEEP(first, start);
-    snakehead::Int by = step.index() == 1 ? snakehead::Int(1) : *std::get_if<0>(&step);
-            SNK_KEEP(by, step);
+    snakehead::Int by = step == snakehead::none ? snakehead::Int(1) : *step;  SNK_KEEP(by, step);
     if (first < 0) {
         // L329: raise ValueError("Indices for islice() must be None or an integer: 0 <= x <=
         //         sys.maxsize.")
@@ -1283,7 +1281,7 @@ template <class T> snakehead::Iterator<T>* islice(snakehead::Iterator<T>* iterab
     }
             SNK_DROP(args, start, step);
     return snakehead::make<::snk::itertools::_islice<T>>(iterable, first,
-            stop.index() == 1 ? snakehead::Int(-1) : *std::get_if<0>(&stop), by);
+            stop == snakehead::none ? snakehead::Int(-1) : *stop, by);
 }
 
 }  // namespace snk::itertools
@@ -1333,8 +1331,8 @@ export namespace snk::itertools {
 // permutations(range(3), 2) --> (0,1), (0,2), (1,0), (1,2), (2,0), (2,1)
 template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* permutations(
         snakehead::Iterator<T>* iterable,
-        std::variant<snakehead::Int, std::monostate> r =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
+        snakehead::Optional<snakehead::Int> r =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing})
 {
     SNK_LIB_FRAME(snakehead::Iterator<snakehead::tuple_of<T>>*);
 
@@ -1350,7 +1348,7 @@ template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* permutations(
             SNK_KEEP(snk_h_v_x_477_11); SNK_DROP(generator_1, snk_h_v_x_477_11); SNK_CHECK(477);
     snakehead::list<T> pool = snk_h_comp_477_11;  SNK_KEEP(pool); SNK_DROP(snk_h_comp_477_11);
     std::int64_t n = snakehead::len(pool).value();
-    snakehead::Int k = r.index() == 1 ? snakehead::Int(n) : *std::get_if<0>(&r);  SNK_KEEP(k, r);
+    snakehead::Int k = r == snakehead::none ? snakehead::Int(n) : *r;  SNK_KEEP(k, r);
     if (k < 0) {
         // L481: raise ValueError("r must be non-negative")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(

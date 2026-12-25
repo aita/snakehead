@@ -115,7 +115,8 @@ void SubPattern::dump(snakehead::Int level)
                 SubPattern* get_sub_1 = item->get_sub();  SNK_KEEP(get_sub_1); SNK_CHECK(273);
                 get_sub_1->dump(level + 1);  SNK_DROP(get_sub_1); SNK_CHECK(273);
                 SubPattern* item_no = snakehead::load(item->other);  SNK_KEEP(item_no);
-                if (item_no != nullptr && snakehead::len(snakehead::load(item_no->data)) > 0) {
+                if (item_no != snakehead::none &&
+                        snakehead::len(snakehead::load(item_no->data)) > 0) {
                     // L276: print(level * "  " + "ELSE")
                     snakehead::str value_4 = level * snakehead::str("  ");
                             SNK_KEEP(value_4); SNK_CHECK(276);
@@ -274,7 +275,7 @@ std::pair<snakehead::Int, snakehead::Int> SubPattern::getwidth()
                 l = values_4.first;  SNK_KEEP(l);
                 h = values_4.second;  SNK_KEEP(h);
                 SubPattern* item_no = snakehead::load(item->other);  SNK_KEEP(item_no);
-                if (item_no != nullptr) {
+                if (item_no != snakehead::none) {
                     auto snk_held_6 = item_no->getwidth();  SNK_KEEP(snk_held_6);
                     auto& [l2, h2] = snk_held_6;  SNK_CHECK(333);
                     l = snakehead::min_of<snakehead::Int>(l, l2);  SNK_KEEP(l);
@@ -305,9 +306,8 @@ SNK_SMALL void Tokenizer::init_(snakehead::str string, bool istext)
     snakehead::store(this->istext, istext);
     snakehead::store(this, this->string, snakehead::stored<snakehead::str>(this, string));
     snakehead::store(this, index, 0);
-    snakehead::store(this, next,
-            snakehead::stored<std::variant<snakehead::str, std::monostate>>(this,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}));
+    snakehead::store(this, next, snakehead::stored<snakehead::Optional<snakehead::str>>(this,
+            snakehead::Optional<snakehead::str>{snakehead::nothing}));
             SNK_ROOTS_IN(snakehead::ctx(), this);
     _advance();  SNK_CHECK(371);
 }
@@ -320,9 +320,8 @@ void Tokenizer::_advance()
     std::uint64_t char_room = 0;
     snakehead::Int index = snakehead::load(this->index);
     if (index >= snakehead::len(snakehead::load(string))) {
-        snakehead::store(this, next,
-                snakehead::stored<std::variant<snakehead::str, std::monostate>>(this,
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}));
+        snakehead::store(this, next, snakehead::stored<snakehead::Optional<snakehead::str>>(this,
+                snakehead::Optional<snakehead::str>{snakehead::nothing}));
         return;
     }
     char_room = 0;
@@ -357,7 +356,7 @@ void Tokenizer::_advance()
                     std::visit([](const auto& x) {
                      return std::variant<snakehead::bytes, snakehead::str, std::monostate>{
                     std::in_place_type<std::decay_t<decltype(x)>>, x}; }, pattern),
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
+                    snakehead::Optional<snakehead::Int>{snakehead::some,
                     snakehead::len(snakehead::load(string)).value() - 1});
                     SNK_KEEP(pattern); SNK_DROP(pattern, value_1); SNK_CHECK(383);
             SNK_RAISE(patternerror_1, 383);
@@ -368,9 +367,8 @@ void Tokenizer::_advance()
         char_ = snakehead::own::append(char_, char_room, item_2);  SNK_KEEP(char_, char_);
     }
     snakehead::store(this, this->index, snakehead::small(index.value() + 1));
-    snakehead::store(this, next,
-            snakehead::stored<std::variant<snakehead::str, std::monostate>>(this,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
+    snakehead::store(this, next, snakehead::stored<snakehead::Optional<snakehead::str>>(this,
+            snakehead::Optional<snakehead::str>{snakehead::some,
             snakehead::own::share(char_, char_room)}));
 }
 
@@ -379,8 +377,7 @@ SNK_SMALL bool Tokenizer::match(snakehead::str char_)
 {
     SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(snakehead::ctx(), this, char_);
 
-    if (snakehead::load(next) == std::variant<snakehead::str, std::monostate>{
-            std::in_place_index<0>, char_}) {
+    if (snakehead::load(next) == snakehead::Optional<snakehead::str>{snakehead::some, char_}) {
         _advance();  SNK_CHECK(390);
         return true;
     }
@@ -391,17 +388,16 @@ SNK_SMALL bool Tokenizer::match(snakehead::str char_)
 // Whether there is a next token and it is one of these characters.
 SNK_SMALL bool Tokenizer::next_in(snakehead::str charset)
 {
-    std::variant<snakehead::str, std::monostate> c = snakehead::load(next);
-    return c.index() != 1 && snakehead::len(*std::get_if<0>(&c)) == 1 &&
-            charset.contains(*std::get_if<0>(&c));
+    snakehead::Optional<snakehead::str> c = snakehead::load(next);
+    return c != snakehead::none && snakehead::len(*c) == 1 && charset.contains(*c);
 }
 
 // L399: def get(self) -> str | None:
-SNK_SMALL std::variant<snakehead::str, std::monostate> Tokenizer::get()
+SNK_SMALL snakehead::Optional<snakehead::str> Tokenizer::get()
 {
-    SNK_LIB_FRAME(std::variant<snakehead::str, std::monostate>);
+    SNK_LIB_FRAME(snakehead::Optional<snakehead::str>);
 
-    std::variant<snakehead::str, std::monostate> this_ = snakehead::load(next);
+    snakehead::Optional<snakehead::str> this_ = snakehead::load(next);
             SNK_ROOTS_IN(snakehead::ctx(), this, this_);
     _advance();  SNK_CHECK(401);
     return this_;
@@ -413,13 +409,13 @@ SNK_SMALL snakehead::str Tokenizer::take()
 {
     SNK_LIB_FRAME(snakehead::str);
 
-    std::variant<snakehead::str, std::monostate> this_ = snakehead::load(next);
+    snakehead::Optional<snakehead::str> this_ = snakehead::load(next);
             SNK_ROOTS_IN(snakehead::ctx(), this, this_);
-    if (!(this_.index() != 1)) {
+    if (this_ == snakehead::none) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK(407);
     }
     _advance();  SNK_CHECK(408);
-    return *std::get_if<0>(&this_);
+    return *this_;
 }
 
 // L411: def getwhile(self, n: int, charset: str) -> str:
@@ -476,11 +472,11 @@ snakehead::str Tokenizer::getuntil(snakehead::str terminator, snakehead::str nam
     result_room = 0;
     snakehead::str result = "";
             SNK_ROOTS_IN(snakehead::ctx(), this, terminator, name, result,
-                    (std::variant<snakehead::str, std::monostate>) c);
+                    (snakehead::Optional<snakehead::str>) c);
     while (true) {
-        std::variant<snakehead::str, std::monostate> c = snakehead::load(next);  SNK_KEEP(c);
+        snakehead::Optional<snakehead::str> c = snakehead::load(next);  SNK_KEEP(c);
         _advance();  SNK_CHECK(423);
-        if (c.index() == 1) {
+        if (c == snakehead::none) {
             if (snakehead::len(result) == 0) {
                 // L426: raise self.error("missing " + name)
                 ::snk::re::_constants::PatternError* error_1 = error("missing " + name, 0);
@@ -493,7 +489,7 @@ snakehead::str Tokenizer::getuntil(snakehead::str terminator, snakehead::str nam
                     snakehead::len(result));  SNK_KEEP(terminator); SNK_CHECK(427);
             SNK_RAISE(error_2, 427);
         }
-        if (*std::get_if<0>(&c) == terminator) {  SNK_KEEP(c);
+        if (*c == terminator) {  SNK_KEEP(c);
             if (snakehead::len(result) == 0) {
                 // L430: raise self.error("missing " + name, 1)
                 ::snk::re::_constants::PatternError* error_3 = error("missing " + name, 1);
@@ -503,7 +499,7 @@ snakehead::str Tokenizer::getuntil(snakehead::str terminator, snakehead::str nam
             break;
         } else {  SNK_KEEP(c);
         }
-        result = snakehead::own::append(result, result_room, *std::get_if<0>(&c));
+        result = snakehead::own::append(result, result_room, *c);
                 SNK_KEEP(result, c, result); SNK_DROP(c);
     }
     return snakehead::own::share(result, result_room);
@@ -512,9 +508,8 @@ snakehead::str Tokenizer::getuntil(snakehead::str terminator, snakehead::str nam
 // L435: def tell(self) -> int:
 SNK_SMALL snakehead::Int Tokenizer::tell()
 {
-    std::variant<snakehead::str, std::monostate> c = snakehead::load(next);
-    return snakehead::load(index) - (c.index() == 1 ? snakehead::Int(0)
-            : snakehead::len(*std::get_if<0>(&c)));
+    snakehead::Optional<snakehead::str> c = snakehead::load(next);
+    return snakehead::load(index) - (c == snakehead::none ? snakehead::Int(0) : snakehead::len(*c));
 }
 
 // L439: def seek(self, index: int) -> None:
@@ -546,17 +541,16 @@ SNK_SMALL void Tokenizer::seek(snakehead::Int index)
                 _ascii_1,
                 std::variant<snakehead::bytes, snakehead::str, std::monostate>{
                 std::in_place_index<0>, tmp_1},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                tell() - offset});  SNK_DROP(_ascii_1, tmp_1); SNK_CHECK(445);
+                snakehead::Optional<snakehead::Int>{snakehead::some, tell() - offset});
+                SNK_DROP(_ascii_1, tmp_1); SNK_CHECK(445);
         return patternerror_1;
     }
     // L446: return PatternError(msg, self.string, self.tell() - offset)
     ::snk::re::_constants::PatternError* patternerror_2 =
             snakehead::init_rooted(snakehead::make<::snk::re::_constants::PatternError>(), msg,
             std::variant<snakehead::bytes, snakehead::str, std::monostate>{std::in_place_index<1>,
-            snakehead::load(string)},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, tell() - offset});
-            SNK_CHECK(446);
+            snakehead::load(string)}, snakehead::Optional<snakehead::Int>{snakehead::some,
+            tell() - offset});  SNK_CHECK(446);
     return patternerror_2;
 }
 
@@ -589,24 +583,22 @@ void Tokenizer::checkgroupname(snakehead::str name, snakehead::Int offset)
 //         None" = None, sub: "SubPattern | None" = None, other: "SubPattern | None" = None,
 //         branches: "list[SubPattern] | None" = None, data: list[int] | None = None) -> None:
 void Item::init_(snakehead::Int op, snakehead::Int arg, snakehead::Int lo, snakehead::Int hi,
-        std::variant<snakehead::list<Item*>, std::monostate> items, SubPattern* sub,
-        SubPattern* other, std::variant<snakehead::list<SubPattern*>, std::monostate> branches,
-        std::variant<snakehead::list<snakehead::Int>, std::monostate> data)
+        snakehead::Optional<snakehead::list<Item*>> items, SubPattern* sub, SubPattern* other,
+        snakehead::Optional<snakehead::list<SubPattern*>> branches,
+        snakehead::Optional<snakehead::list<snakehead::Int>> data)
 {
     snakehead::store(this, this->op, snakehead::stored<snakehead::Int>(this, op));
     snakehead::store(this, this->arg, snakehead::stored<snakehead::Int>(this, arg));
     snakehead::store(this, this->lo, snakehead::stored<snakehead::Int>(this, lo));
     snakehead::store(this, this->hi, snakehead::stored<snakehead::Int>(this, hi));
     snakehead::store(this, this->items,
-            snakehead::stored<std::variant<snakehead::list<Item*>, std::monostate>>(this, items));
+            snakehead::stored<snakehead::Optional<snakehead::list<Item*>>>(this, items));
     snakehead::store(this, this->sub, sub);
     snakehead::store(this, this->other, other);
     snakehead::store(this, this->branches,
-            snakehead::stored<std::variant<snakehead::list<SubPattern*>, std::monostate>>(this,
-            branches));
+            snakehead::stored<snakehead::Optional<snakehead::list<SubPattern*>>>(this, branches));
     snakehead::store(this, this->data,
-            snakehead::stored<std::variant<snakehead::list<snakehead::Int>, std::monostate>>(this,
-            data));
+            snakehead::stored<snakehead::Optional<snakehead::list<snakehead::Int>>>(this, data));
 }
 
 // L142: def same(self, o: "Item") -> bool:
@@ -698,11 +690,11 @@ snakehead::list<Item*> Item::get_items()
 {
     SNK_LIB_FRAME(snakehead::list<Item*>);
 
-    std::variant<snakehead::list<Item*>, std::monostate> items = snakehead::load(this->items);
-    if (!(items.index() != 1)) {
+    snakehead::Optional<snakehead::list<Item*>> items = snakehead::load(this->items);
+    if (items == snakehead::none) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK(163);
     }
-    return *std::get_if<0>(&items);
+    return *items;
 }
 
 // L166: def get_branches(self) -> "list[SubPattern]":
@@ -710,12 +702,11 @@ snakehead::list<SubPattern*> Item::get_branches()
 {
     SNK_LIB_FRAME(snakehead::list<SubPattern*>);
 
-    std::variant<snakehead::list<SubPattern*>, std::monostate> branches =
-            snakehead::load(this->branches);
-    if (!(branches.index() != 1)) {
+    snakehead::Optional<snakehead::list<SubPattern*>> branches = snakehead::load(this->branches);
+    if (branches == snakehead::none) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK(168);
     }
-    return *std::get_if<0>(&branches);
+    return *branches;
 }
 
 // L171: def get_sub(self) -> "SubPattern":
@@ -724,7 +715,7 @@ SubPattern* Item::get_sub()
     SNK_LIB_FRAME(SubPattern*);
 
     SubPattern* sub = snakehead::load(this->sub);
-    if (!(sub != nullptr)) {
+    if (!(sub != snakehead::none)) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK(173);
     }
     return sub;
@@ -735,12 +726,11 @@ snakehead::list<snakehead::Int> Item::get_data()
 {
     SNK_LIB_FRAME(snakehead::list<snakehead::Int>);
 
-    std::variant<snakehead::list<snakehead::Int>, std::monostate> data =
-            snakehead::load(this->data);
-    if (!(data.index() != 1)) {
+    snakehead::Optional<snakehead::list<snakehead::Int>> data = snakehead::load(this->data);
+    if (data == snakehead::none) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK(178);
     }
-    return *std::get_if<0>(&data);
+    return *data;
 }
 
 // L194: def __init__(self) -> None:
@@ -769,7 +759,7 @@ snakehead::Int State::groups()
 }
 
 // L206: def opengroup(self, name: str | None) -> int:
-snakehead::Int State::opengroup(std::variant<snakehead::str, std::monostate> name)
+snakehead::Int State::opengroup(snakehead::Optional<snakehead::str> name)
 {
     SNK_LIB_FRAME(snakehead::Int);
 
@@ -784,30 +774,28 @@ snakehead::Int State::opengroup(std::variant<snakehead::str, std::monostate> nam
                 snakehead::init_rooted(snakehead::make<::snk::re::_constants::PatternError>(),
                 "too many groups",
                 std::variant<snakehead::bytes, snakehead::str, std::monostate>{
-                std::in_place_index<2>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+                std::in_place_index<2>}, snakehead::Optional<snakehead::Int>{snakehead::nothing});
                 SNK_CHECK(211);
         SNK_RAISE(patternerror_1, 211);
     }
-    if (name.index() != 1) {
-        snakehead::Int ogid = snakehead::load(groupdict).get(*std::get_if<0>(&name), 0);
-                SNK_KEEP(ogid, name);
+    if (name != snakehead::none) {
+        snakehead::Int ogid = snakehead::load(groupdict).get(*name, 0);  SNK_KEEP(ogid, name);
         if (ogid != 0) {
             // L215: raise PatternError(f"redefinition of group name {name!r} as group {gid}; "
             //                          f"was group {ogid}")
             snakehead::str value_1 = snakehead::format("redefinition of group name ",
-                    snakehead::repr(*std::get_if<0>(&name)), " as group ", gid, "; was group ",
-                    ogid);  SNK_KEEP(value_1, name, gid, ogid); SNK_CHECK(215);
+                    snakehead::repr(*name), " as group ", gid, "; was group ", ogid);
+                    SNK_KEEP(value_1, name, gid, ogid); SNK_CHECK(215);
             ::snk::re::_constants::PatternError* patternerror_2 =
                     snakehead::init_rooted(snakehead::make<::snk::re::_constants::PatternError>(),
                     value_1,
                     std::variant<snakehead::bytes, snakehead::str, std::monostate>{
                     std::in_place_index<2>},
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing});
                     SNK_DROP(value_1); SNK_CHECK(215);
             SNK_RAISE(patternerror_2, 215);
         }
-        snakehead::load(groupdict).set(*std::get_if<0>(&name), gid);  SNK_KEEP(name);
+        snakehead::load(groupdict).set(*name, gid);  SNK_KEEP(name);
     }
     return gid;
 }
@@ -914,38 +902,30 @@ Item* _category(snakehead::str c)
     if (c == "A") {
         return snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::AT,
                 ::snk::re::_constants::AT_BEGINNING_STRING, 0, 0,
-                std::variant<snakehead::list<Item*>, std::monostate>{std::in_place_index<1>},
-                nullptr, nullptr,
-                std::variant<snakehead::list<SubPattern*>, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                std::in_place_index<1>});
+                snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr, nullptr,
+                snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
+                snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
     }
     if (c == "b") {
         return snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::AT,
                 ::snk::re::_constants::AT_BOUNDARY, 0, 0,
-                std::variant<snakehead::list<Item*>, std::monostate>{std::in_place_index<1>},
-                nullptr, nullptr,
-                std::variant<snakehead::list<SubPattern*>, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                std::in_place_index<1>});
+                snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr, nullptr,
+                snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
+                snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
     }
     if (c == "B") {
         return snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::AT,
                 ::snk::re::_constants::AT_NON_BOUNDARY, 0, 0,
-                std::variant<snakehead::list<Item*>, std::monostate>{std::in_place_index<1>},
-                nullptr, nullptr,
-                std::variant<snakehead::list<SubPattern*>, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                std::in_place_index<1>});
+                snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr, nullptr,
+                snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
+                snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
     }
     if (c == "z" || c == "Z") {
         return snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::AT,
                 ::snk::re::_constants::AT_END_STRING, 0, 0,
-                std::variant<snakehead::list<Item*>, std::monostate>{std::in_place_index<1>},
-                nullptr, nullptr,
-                std::variant<snakehead::list<SubPattern*>, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                std::in_place_index<1>});
+                snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr, nullptr,
+                snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
+                snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
     }
     std::int64_t ch;
     if (c == "d") {
@@ -964,16 +944,14 @@ Item* _category(snakehead::str c)
         return nullptr;
     }
     return snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::IN_, 0, 0, 0,
-            std::variant<snakehead::list<Item*>, std::monostate>{std::in_place_index<0>,
+            snakehead::Optional<snakehead::list<Item*>>{snakehead::some,
             snakehead::list<Item*>{snakehead::init(snakehead::make<Item>(),
             ::snk::re::_constants::CATEGORY, snakehead::small(ch), 0, 0,
-            std::variant<snakehead::list<Item*>, std::monostate>{std::in_place_index<1>}, nullptr,
-            nullptr,
-            std::variant<snakehead::list<SubPattern*>, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-            std::in_place_index<1>})}}, nullptr, nullptr,
-            std::variant<snakehead::list<SubPattern*>, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr, nullptr,
+            snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
+            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing})}}, nullptr,
+            nullptr, snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
+            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
 }
 
 // L94: def _flag(c: str) -> int:
@@ -1245,26 +1223,22 @@ Item* _class_escape(Tokenizer* source, snakehead::str escape)
     snakehead::Int char_ = ::snk::re::_parser::_escape_char(c);
     if (char_ >= 0) {
         return snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::LITERAL, char_, 0, 0,
-                std::variant<snakehead::list<Item*>, std::monostate>{std::in_place_index<1>},
-                nullptr, nullptr,
-                std::variant<snakehead::list<SubPattern*>, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                std::in_place_index<1>});
+                snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr, nullptr,
+                snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
+                snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
     }
             SNK_ROOTS_IN(snakehead::ctx(), source, escape, c, char_, (snakehead::Int) value);
     Item* code = ::snk::re::_parser::_category(c);
-    if (code != nullptr && snakehead::load(code->op) == ::snk::re::_constants::IN_) {
+    if (code != snakehead::none && snakehead::load(code->op) == ::snk::re::_constants::IN_) {
         return code;
     }
     char_ = ::snk::re::_parser::_coded_escape(source, snakehead::own::share(escape, escape_room),
             c);  SNK_KEEP(char_); SNK_CHECK(504);
     if (char_ >= 0) {
         return snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::LITERAL, char_, 0, 0,
-                std::variant<snakehead::list<Item*>, std::monostate>{std::in_place_index<1>},
-                nullptr, nullptr,
-                std::variant<snakehead::list<SubPattern*>, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                std::in_place_index<1>});
+                snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr, nullptr,
+                snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
+                snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
     }
     if (snakehead::text_has("01234567", c)) {
         // L509: escape += source.getwhile(2, OCTDIGITS)
@@ -1280,11 +1254,9 @@ Item* _class_escape(Tokenizer* source, snakehead::str escape)
             SNK_RAISE(_octal_error_1, 512);
         }
         return snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::LITERAL, value, 0, 0,
-                std::variant<snakehead::list<Item*>, std::monostate>{std::in_place_index<1>},
-                nullptr, nullptr,
-                std::variant<snakehead::list<SubPattern*>, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                std::in_place_index<1>});
+                snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr, nullptr,
+                snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
+                snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
     }
     if (snakehead::text_has("0123456789", c) ||
             snakehead::text_has("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ", c)) {
@@ -1296,10 +1268,9 @@ Item* _class_escape(Tokenizer* source, snakehead::str escape)
     // L516: return Item(LITERAL, ord(c))
     snakehead::Int tmp_1 = snakehead::ord(c);  SNK_CHECK(516);
     return snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::LITERAL, tmp_1, 0, 0,
-            std::variant<snakehead::list<Item*>, std::monostate>{std::in_place_index<1>}, nullptr,
-            nullptr,
-            std::variant<snakehead::list<SubPattern*>, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr, nullptr,
+            snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
+            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
 }
 
 // L519: def _escape(source: Tokenizer, escape: str, state: State) -> Item:
@@ -1316,27 +1287,23 @@ Item* _escape(Tokenizer* source, snakehead::str escape, State* state_)
                     (char32_t) code_1, (snakehead::Int) value, (snakehead::Int) group,
                     (snakehead::str) value_1);
     Item* code = ::snk::re::_parser::_category(c);
-    if (code != nullptr) {
+    if (code != snakehead::none) {
         return code;
     }
     snakehead::Int char_ = ::snk::re::_parser::_escape_char(c);  SNK_KEEP(char_);
     if (char_ >= 0) {
         return snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::LITERAL, char_, 0, 0,
-                std::variant<snakehead::list<Item*>, std::monostate>{std::in_place_index<1>},
-                nullptr, nullptr,
-                std::variant<snakehead::list<SubPattern*>, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                std::in_place_index<1>});
+                snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr, nullptr,
+                snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
+                snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
     }
     char_ = ::snk::re::_parser::_coded_escape(source, snakehead::own::share(escape, escape_room),
             c);  SNK_KEEP(char_); SNK_CHECK(528);
     if (char_ >= 0) {
         return snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::LITERAL, char_, 0, 0,
-                std::variant<snakehead::list<Item*>, std::monostate>{std::in_place_index<1>},
-                nullptr, nullptr,
-                std::variant<snakehead::list<SubPattern*>, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                std::in_place_index<1>});
+                snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr, nullptr,
+                snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
+                snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
     }
     if (c == "0") {
         // L533: escape += source.getwhile(2, OCTDIGITS)
@@ -1346,11 +1313,9 @@ Item* _escape(Tokenizer* source, snakehead::str escape, State* state_)
         snakehead::Int tmp_1 = snakehead::parse_int_base(escape.slice(1, snakehead::len(escape)),
                 8);  SNK_CHECK(534);
         return snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::LITERAL, tmp_1, 0, 0,
-                std::variant<snakehead::list<Item*>, std::monostate>{std::in_place_index<1>},
-                nullptr, nullptr,
-                std::variant<snakehead::list<SubPattern*>, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                std::in_place_index<1>});
+                snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr, nullptr,
+                snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
+                snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
     }
     if (snakehead::text_has("0123456789", c)) {
         if (source->next_in("0123456789")) {
@@ -1385,12 +1350,11 @@ Item* _escape(Tokenizer* source, snakehead::str escape, State* state_)
                     }
                     return snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::LITERAL,
                             value, 0, 0,
-                            std::variant<snakehead::list<Item*>, std::monostate>{
-                            std::in_place_index<1>}, nullptr, nullptr,
-                            std::variant<snakehead::list<SubPattern*>, std::monostate>{
-                            std::in_place_index<1>},
-                            std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                            std::in_place_index<1>});
+                            snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing},
+                            nullptr, nullptr,
+                            snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
+                            snakehead::Optional<snakehead::list<snakehead::Int>>{
+                            snakehead::nothing});
                 }
                         SNK_DROP(code_1);
             }
@@ -1410,13 +1374,9 @@ Item* _escape(Tokenizer* source, snakehead::str escape, State* state_)
             }
             state_->checklookbehindgroup(group, source);  SNK_CHECK(551);
             return snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::GROUPREF, group,
-                    0, 0,
-                    std::variant<snakehead::list<Item*>, std::monostate>{std::in_place_index<1>},
-                    nullptr, nullptr,
-                    std::variant<snakehead::list<SubPattern*>, std::monostate>{
-                    std::in_place_index<1>},
-                    std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                    std::in_place_index<1>});
+                    0, 0, snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr,
+                    nullptr, snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
+                    snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
         }
         // L553: raise source.error(f"invalid group reference {group}", len(escape) - 1)
         snakehead::str value_1 = snakehead::format("invalid group reference ", group);
@@ -1436,10 +1396,9 @@ Item* _escape(Tokenizer* source, snakehead::str escape, State* state_)
     // L556: return Item(LITERAL, ord(c))
     snakehead::Int tmp_2 = snakehead::ord(c);  SNK_CHECK(556);
     return snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::LITERAL, tmp_2, 0, 0,
-            std::variant<snakehead::list<Item*>, std::monostate>{std::in_place_index<1>}, nullptr,
-            nullptr,
-            std::variant<snakehead::list<SubPattern*>, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr, nullptr,
+            snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
+            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
 }
 
 // L559: def _uniq(items: list[Item]) -> list[Item]:
@@ -1572,22 +1531,18 @@ SubPattern* _parse_sub(Tokenizer* source, State* state_, bool verbose, snakehead
         snakehead::list<Item*> snk_u_1 = snakehead::load(subpattern->data);  SNK_KEEP(snk_u_1);
         snakehead::list<Item*> _uniq_1 = ::snk::re::_parser::_uniq(charset);
         Item* snk_u_2 = snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::IN_, 0, 0,
-                0, std::variant<snakehead::list<Item*>, std::monostate>{std::in_place_index<0>,
-                _uniq_1}, nullptr, nullptr,
-                std::variant<snakehead::list<SubPattern*>, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                std::in_place_index<1>});
+                0, snakehead::Optional<snakehead::list<Item*>>{snakehead::some, _uniq_1}, nullptr,
+                nullptr, snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
+                snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
         snk_u_1.append(snk_u_2);
         return subpattern;
     }
 
     snakehead::load(subpattern->data).append(
             snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::BRANCH, 0, 0, 0,
-            std::variant<snakehead::list<Item*>, std::monostate>{std::in_place_index<1>}, nullptr,
-            nullptr,
-            std::variant<snakehead::list<SubPattern*>, std::monostate>{std::in_place_index<0>,
-            items},
-            std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<1>}));
+            snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr, nullptr,
+            snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::some, items},
+            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing}));
     return subpattern;
 }
 
@@ -1634,14 +1589,12 @@ Item* _parse_set(Tokenizer* source, snakehead::Int here)
 
     snakehead::list<Item*> members;
             SNK_ROOTS_IN(snakehead::ctx(), source, here, members,
-                    (std::variant<snakehead::str, std::monostate>) this_, (Item*) code1,
-                    (char32_t) code_1, (std::variant<snakehead::str, std::monostate>) that,
-                    (Item*) code2, (char32_t) code_2);
+                    (snakehead::Optional<snakehead::str>) this_, (Item*) code1, (char32_t) code_1,
+                    (snakehead::Optional<snakehead::str>) that, (Item*) code2, (char32_t) code_2);
     bool negate = source->match("^");  SNK_CHECK(630);
     while (true) {
-        std::variant<snakehead::str, std::monostate> this_ = source->get();
-                SNK_KEEP(this_); SNK_CHECK(633);
-        if (this_.index() == 1) {
+        snakehead::Optional<snakehead::str> this_ = source->get();  SNK_KEEP(this_); SNK_CHECK(633);
+        if (this_ == snakehead::none) {
             // L635: raise source.error("unterminated character set", source.tell() - here)
             ::snk::re::_constants::PatternError* error_1 =
                     source->error("unterminated character set", source->tell() - here);
@@ -1649,7 +1602,7 @@ Item* _parse_set(Tokenizer* source, snakehead::Int here)
             SNK_RAISE(error_1, 635);
         }
         Item* code1;
-        if (*std::get_if<0>(&this_) == "]" && snakehead::len(members) != 0) {  SNK_KEEP(this_);
+        if (*this_ == "]" && snakehead::len(members) != 0) {  SNK_KEEP(this_);
             break;
         } else {  SNK_KEEP(this_);
             // L638: elif this[0] == "\\":
@@ -1657,22 +1610,20 @@ Item* _parse_set(Tokenizer* source, snakehead::Int here)
             //       else:
             //           code1 = Item(LITERAL, ord(this))
             char32_t code_1{};  SNK_KEEP(code_1);
-            SNK_REQUIRE((*std::get_if<0>(&this_)).code(0, code_1), 638);  SNK_KEEP(this_);
+            SNK_REQUIRE((*this_).code(0, code_1), 638);  SNK_KEEP(this_);
             if (code_1 == U'\\') {
-                code1 = ::snk::re::_parser::_class_escape(source, *std::get_if<0>(&this_));
+                code1 = ::snk::re::_parser::_class_escape(source, *this_);
                         SNK_KEEP(code1, this_); SNK_CHECK(639);
             } else {
                 // L641: code1 = Item(LITERAL, ord(this))
-                snakehead::Int tmp_1 = snakehead::ord(*std::get_if<0>(&this_));
-                        SNK_KEEP(this_); SNK_CHECK(641);
+                snakehead::Int tmp_1 = snakehead::ord(*this_);  SNK_KEEP(this_); SNK_CHECK(641);
                 code1 = snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::LITERAL,
                         tmp_1, 0, 0,
-                        std::variant<snakehead::list<Item*>, std::monostate>{
-                        std::in_place_index<1>}, nullptr, nullptr,
-                        std::variant<snakehead::list<SubPattern*>, std::monostate>{
-                        std::in_place_index<1>},
-                        std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                        std::in_place_index<1>});  SNK_KEEP(code1);
+                        snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr,
+                        nullptr,
+                        snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
+                        snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
+                        SNK_KEEP(code1);
             }
                     SNK_DROP(code_1);
         }
@@ -1701,16 +1652,16 @@ Item* _parse_set(Tokenizer* source, snakehead::Int here)
         //           members.append(code1)
         bool match_1 = source->match("-");  SNK_CHECK(642);
         if (match_1) {
-            std::variant<snakehead::str, std::monostate> that = source->get();
+            snakehead::Optional<snakehead::str> that = source->get();
                     SNK_KEEP(that); SNK_CHECK(644);
-            if (that.index() == 1) {
+            if (that == snakehead::none) {
                 // L646: raise source.error("unterminated character set", source.tell() - here)
                 ::snk::re::_constants::PatternError* error_2 =
                         source->error("unterminated character set", source->tell() - here);
                         SNK_CHECK(646);
                 SNK_RAISE(error_2, 646);
             }
-            if (*std::get_if<0>(&that) == "]") {  SNK_KEEP(that);
+            if (*that == "]") {  SNK_KEEP(that);
                 if (snakehead::load(code1->op) == ::snk::re::_constants::IN_) {
                     // L649: code1 = code1.get_items()[0]
                     snakehead::list<Item*> get_items_1 = code1->get_items();  SNK_CHECK(649);
@@ -1721,12 +1672,10 @@ Item* _parse_set(Tokenizer* source, snakehead::Int here)
                 members.append(code1);
                 members.append(snakehead::init(snakehead::make<Item>(),
                         ::snk::re::_constants::LITERAL, 45, 0, 0,
-                        std::variant<snakehead::list<Item*>, std::monostate>{
-                        std::in_place_index<1>}, nullptr, nullptr,
-                        std::variant<snakehead::list<SubPattern*>, std::monostate>{
-                        std::in_place_index<1>},
-                        std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                        std::in_place_index<1>}));
+                        snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr,
+                        nullptr,
+                        snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
+                        snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing}));
                 break;
             } else {  SNK_KEEP(that);
             }
@@ -1736,22 +1685,20 @@ Item* _parse_set(Tokenizer* source, snakehead::Int here)
             //       else:
             //           code2 = Item(LITERAL, ord(that))
             char32_t code_2{};  SNK_KEEP(code_2);
-            SNK_REQUIRE((*std::get_if<0>(&that)).code(0, code_2), 653);  SNK_KEEP(that);
+            SNK_REQUIRE((*that).code(0, code_2), 653);  SNK_KEEP(that);
             if (code_2 == U'\\') {
-                code2 = ::snk::re::_parser::_class_escape(source, *std::get_if<0>(&that));
+                code2 = ::snk::re::_parser::_class_escape(source, *that);
                         SNK_KEEP(code2, that); SNK_CHECK(654);
             } else {
                 // L656: code2 = Item(LITERAL, ord(that))
-                snakehead::Int tmp_2 = snakehead::ord(*std::get_if<0>(&that));
-                        SNK_KEEP(that); SNK_CHECK(656);
+                snakehead::Int tmp_2 = snakehead::ord(*that);  SNK_KEEP(that); SNK_CHECK(656);
                 code2 = snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::LITERAL,
                         tmp_2, 0, 0,
-                        std::variant<snakehead::list<Item*>, std::monostate>{
-                        std::in_place_index<1>}, nullptr, nullptr,
-                        std::variant<snakehead::list<SubPattern*>, std::monostate>{
-                        std::in_place_index<1>},
-                        std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                        std::in_place_index<1>});  SNK_KEEP(code2);
+                        snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr,
+                        nullptr,
+                        snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
+                        snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
+                        SNK_KEEP(code2);
             }
                     SNK_DROP(code_2);
             if (snakehead::load(code1->op) != ::snk::re::_constants::LITERAL ||
@@ -1760,22 +1707,18 @@ Item* _parse_set(Tokenizer* source, snakehead::Int here)
                 // L658: raise source.error(f"bad character range {this}-{that}",
                 //                          len(this) + 1 + len(that))
                 ::snk::re::_constants::PatternError* error_3 =
-                        source->error(snakehead::format("bad character range ",
-                        *std::get_if<0>(&this_), "-", *std::get_if<0>(&that)),
-                        snakehead::small(snakehead::len(*std::get_if<0>(&this_)).value() + 1 +
-                        snakehead::len(*std::get_if<0>(&that)).value()));
-                        SNK_KEEP(this_, that); SNK_CHECK(658);
+                        source->error(snakehead::format("bad character range ", *this_, "-", *that),
+                        snakehead::small(snakehead::len(*this_).value() + 1 +
+                        snakehead::len(*that).value()));  SNK_KEEP(this_, that); SNK_CHECK(658);
                 SNK_RAISE(error_3, 658);
             }
                     SNK_DROP(that);
             members.append(snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::RANGE, 0,
                     snakehead::load(code1->arg), snakehead::load(code2->arg),
-                    std::variant<snakehead::list<Item*>, std::monostate>{std::in_place_index<1>},
-                    nullptr, nullptr,
-                    std::variant<snakehead::list<SubPattern*>, std::monostate>{
-                    std::in_place_index<1>},
-                    std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                    std::in_place_index<1>}));  SNK_DROP(code2);
+                    snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr,
+                    nullptr, snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
+                    snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing}));
+                    SNK_DROP(code2);
         } else {
             if (snakehead::load(code1->op) == ::snk::re::_constants::IN_) {
                 // L663: code1 = code1.get_items()[0]
@@ -1806,12 +1749,10 @@ Item* _parse_set(Tokenizer* source, snakehead::Int here)
                 SNK_REQUIRE(members.item(0, item_4), 671);
                 return snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::NOT_LITERAL,
                         snakehead::load(item_4->arg), 0, 0,
-                        std::variant<snakehead::list<Item*>, std::monostate>{
-                        std::in_place_index<1>}, nullptr, nullptr,
-                        std::variant<snakehead::list<SubPattern*>, std::monostate>{
-                        std::in_place_index<1>},
-                        std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                        std::in_place_index<1>});
+                        snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr,
+                        nullptr,
+                        snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
+                        snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
             }
             // L672: return members[0]
             Item* item_5 = nullptr;
@@ -1821,17 +1762,14 @@ Item* _parse_set(Tokenizer* source, snakehead::Int here)
     }
     if (negate) {
         members.insert(0, snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::NEGATE, 0,
-                0, 0, std::variant<snakehead::list<Item*>, std::monostate>{std::in_place_index<1>},
-                nullptr, nullptr,
-                std::variant<snakehead::list<SubPattern*>, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                std::in_place_index<1>}));
+                0, 0, snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr,
+                nullptr, snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
+                snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing}));
     }
     return snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::IN_, 0, 0, 0,
-            std::variant<snakehead::list<Item*>, std::monostate>{std::in_place_index<0>, members},
-            nullptr, nullptr,
-            std::variant<snakehead::list<SubPattern*>, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::list<Item*>>{snakehead::some, members}, nullptr, nullptr,
+            snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
+            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
 }
 
 // L680: def _parse_repeat(source: Tokenizer, state: State, subpattern: SubPattern, this: str) ->
@@ -1853,16 +1791,13 @@ void _parse_repeat(Tokenizer* source, State* state_, SubPattern* subpattern, sna
     } else if (this_ == "+") {
         lo = 1;  SNK_KEEP(lo);
     } else if (this_ == "{") {
-        if (snakehead::load(source->next) == std::variant<snakehead::str, std::monostate>{
-                std::in_place_index<0>, "}"}) {
+        if (snakehead::load(source->next) ==
+                snakehead::Optional<snakehead::str>{snakehead::some, "}"}) {
             snakehead::load(subpattern->data).append(
                     snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::LITERAL, 123, 0,
-                    0, std::variant<snakehead::list<Item*>, std::monostate>{std::in_place_index<1>},
-                    nullptr, nullptr,
-                    std::variant<snakehead::list<SubPattern*>, std::monostate>{
-                    std::in_place_index<1>},
-                    std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                    std::in_place_index<1>}));
+                    0, snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr,
+                    nullptr, snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
+                    snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing}));
             return;
         }
         lo_digits_room = 0;
@@ -1900,12 +1835,9 @@ void _parse_repeat(Tokenizer* source, State* state_, SubPattern* subpattern, sna
         if (!match_2) {
             snakehead::load(subpattern->data).append(
                     snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::LITERAL, 123, 0,
-                    0, std::variant<snakehead::list<Item*>, std::monostate>{std::in_place_index<1>},
-                    nullptr, nullptr,
-                    std::variant<snakehead::list<SubPattern*>, std::monostate>{
-                    std::in_place_index<1>},
-                    std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                    std::in_place_index<1>}));
+                    0, snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, nullptr,
+                    nullptr, snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
+                    snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing}));
             source->seek(here);  SNK_CHECK(704);
             return;
         }
@@ -1997,11 +1929,9 @@ void _parse_repeat(Tokenizer* source, State* state_, SubPattern* subpattern, sna
     }
     SNK_REQUIRE(snakehead::load(subpattern->data).put(-1,
             snakehead::init(snakehead::make<Item>(), snakehead::small(op), 0, lo, hi,
-            std::variant<snakehead::list<Item*>, std::monostate>{std::in_place_index<1>}, item,
-            nullptr,
-            std::variant<snakehead::list<SubPattern*>, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<1>})),
-            732);
+            snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing}, item, nullptr,
+            snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
+            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing})), 732);
 }
 
 // L735: def _repetition(digits: str) -> int:
@@ -2034,16 +1964,16 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
 {
     SNK_LIB_DEF_RECURSIVE(SubPattern*);
     SNK_ROOTS(source, state_, nested, (SubPattern*) subpattern,
-            (std::variant<snakehead::str, std::monostate>) this_,
-            (std::variant<snakehead::str, std::monostate>) skipped, (char32_t) code_1,
+            (snakehead::Optional<snakehead::str>) this_,
+            (snakehead::Optional<snakehead::str>) skipped, (char32_t) code_1,
             (snakehead::list<Item*>) snk_u, (snakehead::list<Item*>) snk_u_1,
             (snakehead::list<Item*>) snk_u_2, (snakehead::Int) start,
-            (std::variant<snakehead::str, std::monostate>) name, (snakehead::Int) add_flags,
+            (snakehead::Optional<snakehead::str>) name, (snakehead::Int) add_flags,
             (snakehead::Int) del_flags, (SubPattern*) p,
-            (std::variant<snakehead::str, std::monostate>) char_, (snakehead::str) groupname,
+            (snakehead::Optional<snakehead::str>) char_, (snakehead::str) groupname,
             (snakehead::str) refname, (snakehead::Int) gid, (snakehead::Int) lookbehindgroups,
             (snakehead::list<Item*>) snk_u_3,
-            (std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate>) flags,
+            (snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>>) flags,
             (snakehead::Int) group, (snakehead::list<Item*>) data,
             (snakehead::shadow::ErasedWide) snk_held_7, (Item*) item, (SubPattern*) get_sub_1);
 
@@ -2053,28 +1983,26 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
     while (true) {  SNK_GC_POLL(748);
 
 
-        std::variant<snakehead::str, std::monostate> this_ = snakehead::load(source->next);
-                SNK_KEEP(this_);
-        if (this_.index() == 1) {
+        snakehead::Optional<snakehead::str> this_ = snakehead::load(source->next);  SNK_KEEP(this_);
+        if (this_ == snakehead::none) {
             break;
         }
-        if (*std::get_if<0>(&this_) == "|" || *std::get_if<0>(&this_) == ")") {  SNK_KEEP(this_);
+        if (*this_ == "|" || *this_ == ")") {  SNK_KEEP(this_);
             break;
         } else {  SNK_KEEP(this_);
         }
         source->get();  SNK_CHECK(755);
 
         if (verbose) {
-            if (snakehead::text_has(" \t\n\r\013\014", *std::get_if<0>(&this_))) {  SNK_KEEP(this_);
+            if (snakehead::text_has(" \t\n\r\013\014", *this_)) {  SNK_KEEP(this_);
                 continue;
             } else {  SNK_KEEP(this_);
             }
-            if (*std::get_if<0>(&this_) == "#") {  SNK_KEEP(this_);
+            if (*this_ == "#") {  SNK_KEEP(this_);
                 while (true) {  SNK_GC_POLL(762);
-                    std::variant<snakehead::str, std::monostate> skipped = source->get();
+                    snakehead::Optional<snakehead::str> skipped = source->get();
                             SNK_KEEP(skipped); SNK_CHECK(763);
-                    if (skipped.index() == 1 || *std::get_if<0>(&skipped) == "\n") {
-                                SNK_KEEP(skipped);
+                    if (skipped == snakehead::none || *skipped == "\n") {  SNK_KEEP(skipped);
                         break;
                     } else {  SNK_KEEP(skipped);
                     }
@@ -2236,30 +2164,26 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
         //       else:   # "$"
         //           subpattern.data.append(Item(AT, AT_END))
         char32_t code_1{};  SNK_KEEP(code_1);
-        SNK_REQUIRE((*std::get_if<0>(&this_)).code(0, code_1), 768);  SNK_KEEP(this_);
+        SNK_REQUIRE((*this_).code(0, code_1), 768);  SNK_KEEP(this_);
         if (code_1 == U'\\') {
             // L769: subpattern.data.append(_escape(source, this, state))
             snakehead::list<Item*> snk_u = snakehead::load(subpattern->data);  SNK_KEEP(snk_u);
-            Item* _escape_1 = ::snk::re::_parser::_escape(source, *std::get_if<0>(&this_), state_);
+            Item* _escape_1 = ::snk::re::_parser::_escape(source, *this_, state_);
                     SNK_KEEP(this_); SNK_CHECK(769);
             snk_u.append(_escape_1);  SNK_DROP(snk_u);
-        } else if (!snakehead::text_has(".\\[{()*+?^$|", *std::get_if<0>(&this_))) {
-                    SNK_KEEP(this_);
+        } else if (!snakehead::text_has(".\\[{()*+?^$|", *this_)) {  SNK_KEEP(this_);
             // L772: subpattern.data.append(Item(LITERAL, ord(this)))
             snakehead::list<Item*> snk_u_1 = snakehead::load(subpattern->data);  SNK_KEEP(snk_u_1);
-            snakehead::Int tmp_1 = snakehead::ord(*std::get_if<0>(&this_));
-                    SNK_KEEP(this_); SNK_CHECK(772);
+            snakehead::Int tmp_1 = snakehead::ord(*this_);  SNK_KEEP(this_); SNK_CHECK(772);
             snk_u_1.append(snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::LITERAL,
-                    tmp_1, 0, 0,
-                    std::variant<snakehead::list<Item*>, std::monostate>{std::in_place_index<1>},
+                    tmp_1, 0, 0, snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing},
                     nullptr, nullptr,
-                    std::variant<snakehead::list<SubPattern*>, std::monostate>{
-                    std::in_place_index<1>},
-                    std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                    std::in_place_index<1>}));  SNK_DROP(snk_u_1);
+                    snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
+                    snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing}));
+                    SNK_DROP(snk_u_1);
         } else {  SNK_KEEP(this_);
 
-            if (*std::get_if<0>(&this_) == "[") {  SNK_KEEP(this_);
+            if (*this_ == "[") {  SNK_KEEP(this_);
                 // L775: subpattern.data.append(_parse_set(source, source.tell() - 1))
                 snakehead::list<Item*> snk_u_2 = snakehead::load(subpattern->data);
                         SNK_KEEP(snk_u_2);
@@ -2268,30 +2192,30 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
                 snk_u_2.append(_parse_set_1);  SNK_DROP(snk_u_2);
             } else {  SNK_KEEP(this_);
 
-                if (snakehead::text_has("*+?{", *std::get_if<0>(&this_))) {  SNK_KEEP(this_);
-                    ::snk::re::_parser::_parse_repeat(source, state_, subpattern,
-                            *std::get_if<0>(&this_));  SNK_KEEP(this_); SNK_CHECK(778);
+                if (snakehead::text_has("*+?{", *this_)) {  SNK_KEEP(this_);
+                    ::snk::re::_parser::_parse_repeat(source, state_, subpattern, *this_);
+                            SNK_KEEP(this_); SNK_CHECK(778);
                 } else {  SNK_KEEP(this_);
 
-                    if (*std::get_if<0>(&this_) == ".") {  SNK_KEEP(this_);
+                    if (*this_ == ".") {  SNK_KEEP(this_);
                         snakehead::load(subpattern->data).append(
                                 snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::ANY,
                                 0, 0, 0,
-                                std::variant<snakehead::list<Item*>, std::monostate>{
-                                std::in_place_index<1>}, nullptr, nullptr,
-                                std::variant<snakehead::list<SubPattern*>, std::monostate>{
-                                std::in_place_index<1>},
-                                std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                                std::in_place_index<1>}));
+                                snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing},
+                                nullptr, nullptr,
+                                snakehead::Optional<snakehead::list<SubPattern*>>{
+                                snakehead::nothing},
+                                snakehead::Optional<snakehead::list<snakehead::Int>>{
+                                snakehead::nothing}));
                     } else {  SNK_KEEP(this_);
 
-                        if (*std::get_if<0>(&this_) == "(") {  SNK_KEEP(this_);
+                        if (*this_ == "(") {  SNK_KEEP(this_);
                             snakehead::Int start = source->tell() - 1;  SNK_KEEP(start);
                             bool capture = true;
                             bool atomic = false;
-                            std::variant<snakehead::str, std::monostate> name =
-                                    std::variant<snakehead::str, std::monostate>{
-                                    std::in_place_index<1>};  SNK_KEEP(name);
+                            snakehead::Optional<snakehead::str> name =
+                                    snakehead::Optional<snakehead::str>{snakehead::nothing};
+                                    SNK_KEEP(name);
                             snakehead::Int add_flags = 0;  SNK_KEEP(add_flags);
                             snakehead::Int del_flags = 0;  SNK_KEEP(del_flags);
                             SubPattern* p;
@@ -2404,16 +2328,16 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
                             //         len(char) + 1)
                             bool match_1 = source->match("?");  SNK_CHECK(790);
                             if (match_1) {
-                                std::variant<snakehead::str, std::monostate> char_ = source->get();
+                                snakehead::Optional<snakehead::str> char_ = source->get();
                                         SNK_KEEP(char_); SNK_CHECK(792);
-                                if (char_.index() == 1) {
+                                if (char_ == snakehead::none) {
                                     // L794: raise source.error("unexpected end of pattern")
                                     ::snk::re::_constants::PatternError* error_1 =
                                             source->error("unexpected end of pattern", 0);
                                             SNK_CHECK(794);
                                     SNK_RAISE(error_1, 794);
                                 }
-                                if (*std::get_if<0>(&char_) == "P") {  SNK_KEEP(char_);
+                                if (*char_ == "P") {  SNK_KEEP(char_);
                                     // L797: if source.match("<"):
                                     //           # named group: skip forward to end of name
                                     //           groupname = source.getuntil(">", "group name")
@@ -2446,9 +2370,8 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
                                                 source->getuntil(">", "group name");
                                                 SNK_KEEP(groupname); SNK_CHECK(799);
                                         source->checkgroupname(groupname, 1);  SNK_CHECK(800);
-                                        name = std::variant<snakehead::str, std::monostate>{
-                                                std::in_place_index<0>, groupname};
-                                                SNK_KEEP(name); SNK_DROP(groupname);
+                                        name = snakehead::Optional<snakehead::str>{snakehead::some,
+                                                groupname};  SNK_KEEP(name); SNK_DROP(groupname);
                                     } else {
                                         // L802: elif source.match("="):
                                         //           # named backreference
@@ -2515,17 +2438,16 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
                                             snakehead::load(subpattern->data).append(
                                                     snakehead::init(snakehead::make<Item>(),
                                                     ::snk::re::_constants::GROUPREF, gid, 0, 0,
-                                                    std::variant<snakehead::list<Item*>,
-                                                    std::monostate>{std::in_place_index<1>},
-                                                    nullptr, nullptr,
-                                                    std::variant<snakehead::list<SubPattern*>,
-                                                    std::monostate>{std::in_place_index<1>},
-                                                    std::variant<snakehead::list<snakehead::Int>,
-                                                    std::monostate>{std::in_place_index<1>}));
+                                                    snakehead::Optional<snakehead::list<Item*>>{
+                                                    snakehead::nothing}, nullptr, nullptr,
+                                                    snakehead::Optional<snakehead::list<SubPattern*>>{
+                                                    snakehead::nothing},
+                                                    snakehead::Optional<snakehead::list<snakehead::Int>>{
+                                                    snakehead::nothing}));
                                             continue;
                                         } else {
                                             char_ = source->get();  SNK_KEEP(char_); SNK_CHECK(816);
-                                            if (char_.index() == 1) {
+                                            if (char_ == snakehead::none) {
                                                 // L818: raise source.error("unexpected end of
                                                 //         pattern")
                                                 ::snk::re::_constants::PatternError* error_4 =
@@ -2536,21 +2458,21 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
                                             // L819: raise source.error("unknown extension ?P" +
                                             //         char, len(char) + 2)
                                             ::snk::re::_constants::PatternError* error_5 =
-                                                    source->error("unknown extension ?P" +
-                                                    *std::get_if<0>(&char_),
+                                                    source->error("unknown extension ?P" + *char_,
                                                     snakehead::small(
-                                                    snakehead::len(*std::get_if<0>(&char_)).value(
-                                                    ) + 2));  SNK_KEEP(char_); SNK_CHECK(819);
+                                                    snakehead::len(*char_).value() + 2));
+                                                    SNK_KEEP(char_); SNK_CHECK(819);
                                             SNK_RAISE(error_5, 819);
                                         }
                                     }
                                 } else {  SNK_KEEP(char_);
-                                    if (*std::get_if<0>(&char_) == ":") {  SNK_KEEP(char_);
+                                    if (*char_ == ":") {  SNK_KEEP(char_);
                                         capture = false;
                                     } else {  SNK_KEEP(char_);
-                                        if (*std::get_if<0>(&char_) == "#") {  SNK_KEEP(char_);
+                                        if (*char_ == "#") {  SNK_KEEP(char_);
                                             while (true) {  SNK_GC_POLL(825);
-                                                if (snakehead::load(source->next).index() == 1) {
+                                                if (snakehead::load(source->next) ==
+                                                        snakehead::none) {
                                                     // L827: raise source.error("missing ),
                                                     //         unterminated comment",
                                                     //                          source.tell() -
@@ -2564,30 +2486,25 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
                                                 }
                                                 // L829: if source.get() == ")":
                                                 //           break
-                                                std::variant<snakehead::str, std::monostate> get_1 =
+                                                snakehead::Optional<snakehead::str> get_1 =
                                                         source->get();  SNK_CHECK(829);
-                                                if (
-                                                        get_1 == std::variant<snakehead::str,
-                                                        std::monostate>{std::in_place_index<0>,
-                                                        ")"}) {
+                                                if (get_1 == snakehead::Optional<snakehead::str>{
+                                                        snakehead::some, ")"}) {
                                                     break;
                                                 }
                                             }
                                             continue;
                                         } else {  SNK_KEEP(char_);
 
-                                            if (*std::get_if<0>(&char_) == "=" ||
-                                                    *std::get_if<0>(&char_) == "!" ||
-                                                    *std::get_if<0>(&char_) == "<") {
+                                            if (*char_ == "=" || *char_ == "!" || *char_ == "<") {
                                                         SNK_KEEP(char_);
                                                 std::int64_t direction = 1;
                                                 snakehead::Int lookbehindgroups = -1;
                                                         SNK_KEEP(lookbehindgroups);
-                                                if (*std::get_if<0>(&char_) == "<") {
-                                                            SNK_KEEP(char_);
+                                                if (*char_ == "<") {  SNK_KEEP(char_);
                                                     char_ = source->get();
                                                             SNK_KEEP(char_); SNK_CHECK(838);
-                                                    if (char_.index() == 1) {
+                                                    if (char_ == snakehead::none) {
                                                         // L840: raise source.error("unexpected end
                                                         //         of pattern")
                                                         ::snk::re::_constants::PatternError* error_7 =
@@ -2596,19 +2513,16 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
                                                                 SNK_CHECK(840);
                                                         SNK_RAISE(error_7, 840);
                                                     }
-                                                    if (*std::get_if<0>(&char_) != "=" &&
-                                                            *std::get_if<0>(&char_) != "!") {
+                                                    if (*char_ != "=" && *char_ != "!") {
                                                                 SNK_KEEP(char_);
                                                         // L842: raise source.error("unknown
                                                         //         extension ?<" + char, len(char) +
                                                         //         2)
                                                         ::snk::re::_constants::PatternError* error_8 =
                                                                 source->error(
-                                                                "unknown extension ?<" +
-                                                                *std::get_if<0>(&char_),
+                                                                "unknown extension ?<" + *char_,
                                                                 snakehead::small(
-                                                                snakehead::len(
-                                                                *std::get_if<0>(&char_)).value() +
+                                                                snakehead::len(*char_).value() +
                                                                 2));
                                                                 SNK_KEEP(char_); SNK_CHECK(842);
                                                         SNK_RAISE(error_8, 842);
@@ -2656,60 +2570,50 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
                                                             SNK_CHECK(852);
                                                     SNK_RAISE(error_9, 852);
                                                 }
-                                                if (*std::get_if<0>(&char_) == "=") {
-                                                            SNK_KEEP(char_);
+                                                if (*char_ == "=") {  SNK_KEEP(char_);
                                                     snakehead::load(subpattern->data).append(
                                                             snakehead::init(snakehead::make<Item>(),
                                                             ::snk::re::_constants::ASSERT,
                                                             snakehead::small(direction), 0, 0,
-                                                            std::variant<snakehead::list<Item*>,
-                                                            std::monostate>{std::in_place_index<1>},
-                                                            p, nullptr,
-                                                            std::variant<snakehead::list<SubPattern*>,
-                                                            std::monostate>{std::in_place_index<1>},
-                                                            std::variant<snakehead::list<snakehead::Int>,
-                                                            std::monostate>{
-                                                            std::in_place_index<1>}));
+                                                            snakehead::Optional<snakehead::list<Item*>>{
+                                                            snakehead::nothing}, p, nullptr,
+                                                            snakehead::Optional<snakehead::list<SubPattern*>>{
+                                                            snakehead::nothing},
+                                                            snakehead::Optional<snakehead::list<snakehead::Int>>{
+                                                            snakehead::nothing}));
                                                 } else {  SNK_KEEP(char_);
-                                                    if (snakehead::len(
-                                                            snakehead::load(p->data)) != 0) {
+                                                    if (snakehead::len(snakehead::load(p->data)) !=
+                                                            0) {
                                                         snakehead::load(subpattern->data).append(
                                                                 snakehead::init(
                                                                 snakehead::make<Item>(),
                                                                 ::snk::re::_constants::ASSERT_NOT,
                                                                 snakehead::small(direction), 0, 0,
-                                                                std::variant<snakehead::list<Item*>,
-                                                                std::monostate>{
-                                                                std::in_place_index<1>}, p, nullptr,
-                                                                std::variant<snakehead::list<SubPattern*>,
-                                                                std::monostate>{
-                                                                std::in_place_index<1>},
-                                                                std::variant<snakehead::list<snakehead::Int>,
-                                                                std::monostate>{
-                                                                std::in_place_index<1>}));
+                                                                snakehead::Optional<snakehead::list<Item*>>{
+                                                                snakehead::nothing}, p, nullptr,
+                                                                snakehead::Optional<snakehead::list<SubPattern*>>{
+                                                                snakehead::nothing},
+                                                                snakehead::Optional<snakehead::list<snakehead::Int>>{
+                                                                snakehead::nothing}));
                                                     } else {
                                                         snakehead::load(subpattern->data).append(
                                                                 snakehead::init(
                                                                 snakehead::make<Item>(),
                                                                 ::snk::re::_constants::FAILURE, 0,
                                                                 0, 0,
-                                                                std::variant<snakehead::list<Item*>,
-                                                                std::monostate>{
-                                                                std::in_place_index<1>}, nullptr,
+                                                                snakehead::Optional<snakehead::list<Item*>>{
+                                                                snakehead::nothing}, nullptr,
                                                                 nullptr,
-                                                                std::variant<snakehead::list<SubPattern*>,
-                                                                std::monostate>{
-                                                                std::in_place_index<1>},
-                                                                std::variant<snakehead::list<snakehead::Int>,
-                                                                std::monostate>{
-                                                                std::in_place_index<1>}));
+                                                                snakehead::Optional<snakehead::list<SubPattern*>>{
+                                                                snakehead::nothing},
+                                                                snakehead::Optional<snakehead::list<snakehead::Int>>{
+                                                                snakehead::nothing}));
                                                     }
                                                 }
                                                 continue;
                                             } else {  SNK_KEEP(char_);
 
-                                                if (*std::get_if<0>(&char_) == "(") {
-                                                            SNK_KEEP(char_);
+                                                if (*char_ == "(") {  SNK_KEEP(char_);
                                                     // L864: subpattern.data.append(_parse_conditional(source, state, verbose, nested, start))
                                                     snakehead::list<Item*> snk_u_3 =
                                                             snakehead::load(subpattern->data);
@@ -2723,24 +2627,20 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
                                                     continue;
                                                 } else {  SNK_KEEP(char_);
 
-                                                    if (*std::get_if<0>(&char_) == ">") {
-                                                                SNK_KEEP(char_);
+                                                    if (*char_ == ">") {  SNK_KEEP(char_);
                                                         capture = false;
                                                         atomic = true;
                                                     } else {  SNK_KEEP(char_);
                                                         if (snakehead::text_has("iLmsxau",
-                                                                *std::get_if<0>(&char_)) ||
-                                                                *std::get_if<0>(&char_) == "-") {
+                                                                *char_) || *char_ == "-") {
                                                                     SNK_KEEP(char_);
-                                                            std::variant<std::pair<snakehead::Int,
-                                                                    snakehead::Int>,
-                                                                    std::monostate> flags =
+                                                            snakehead::Optional<std::pair<snakehead::Int,
+                                                                    snakehead::Int>> flags =
                                                                     ::snk::re::_parser::_parse_flags(
-                                                                    source, state_,
-                                                                    *std::get_if<0>(&char_));
+                                                                    source, state_, *char_);
                                                                     SNK_KEEP(flags, char_);
                                                                     SNK_CHECK(873);
-                                                            if (flags.index() == 1) {
+                                                            if (flags == snakehead::none) {
                                                                 if (!first ||
                                                                         snakehead::len(
                                                                         snakehead::load(
@@ -2769,7 +2669,7 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
                                                             // L882: add_flags, del_flags = flags
                                                             std::pair<snakehead::Int,
                                                                     snakehead::Int> values_1 =
-                                                                    *std::get_if<0>(&flags);
+                                                                    *flags;
                                                                     SNK_KEEP(flags);
                                                                     SNK_DROP(flags);
                                                             add_flags = values_1.first;
@@ -2783,12 +2683,10 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
                                                             //         len(char) + 1)
                                                             ::snk::re::_constants::PatternError* error_11 =
                                                                     source->error(
-                                                                    "unknown extension ?" +
-                                                                    *std::get_if<0>(&char_),
+                                                                    "unknown extension ?" + *char_,
                                                                     snakehead::small(
-                                                                    snakehead::len(
-                                                                    *std::get_if<0>(&char_)).value(
-                                                                    ) + 1));
+                                                                    snakehead::len(*char_).value() +
+                                                                    1));
                                                                     SNK_KEEP(char_); SNK_CHECK(885);
                                                             SNK_RAISE(error_11, 885);
                                                         }
@@ -2813,9 +2711,9 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
                                     //         len(name)) + 1) from None
                                     ::snk::re::_constants::PatternError* error_12 =
                                             source->error(snakehead::load(err->msg),
-                                            snakehead::small((name.index() == 1 ? snakehead::Int(0)
-                                            : snakehead::len(*std::get_if<0>(&name))).value() + 1));
-                                            SNK_KEEP(name); SNK_CHECK(893);
+                                            snakehead::small((name == snakehead::none
+                                            ? snakehead::Int(0) : snakehead::len(*name)).value() +
+                                            1));  SNK_KEEP(name); SNK_CHECK(893);
                                     SNK_RAISE(snakehead::with_cause(error_12, nullptr), 893);
                                 } SNK_END_TRY
                             }
@@ -2844,49 +2742,49 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
                                 snakehead::load(subpattern->data).append(
                                         snakehead::init(snakehead::make<Item>(),
                                         ::snk::re::_constants::ATOMIC_GROUP, 0, 0, 0,
-                                        std::variant<snakehead::list<Item*>, std::monostate>{
-                                        std::in_place_index<1>}, p, nullptr,
-                                        std::variant<snakehead::list<SubPattern*>, std::monostate>{
-                                        std::in_place_index<1>},
-                                        std::variant<snakehead::list<snakehead::Int>,
-                                        std::monostate>{std::in_place_index<1>}));
+                                        snakehead::Optional<snakehead::list<Item*>>{
+                                        snakehead::nothing}, p, nullptr,
+                                        snakehead::Optional<snakehead::list<SubPattern*>>{
+                                        snakehead::nothing},
+                                        snakehead::Optional<snakehead::list<snakehead::Int>>{
+                                        snakehead::nothing}));
                             } else {
                                 snakehead::load(subpattern->data).append(
                                         snakehead::init(snakehead::make<Item>(),
                                         ::snk::re::_constants::SUBPATTERN, group, add_flags,
                                         del_flags,
-                                        std::variant<snakehead::list<Item*>, std::monostate>{
-                                        std::in_place_index<1>}, p, nullptr,
-                                        std::variant<snakehead::list<SubPattern*>, std::monostate>{
-                                        std::in_place_index<1>},
-                                        std::variant<snakehead::list<snakehead::Int>,
-                                        std::monostate>{std::in_place_index<1>}));
+                                        snakehead::Optional<snakehead::list<Item*>>{
+                                        snakehead::nothing}, p, nullptr,
+                                        snakehead::Optional<snakehead::list<SubPattern*>>{
+                                        snakehead::nothing},
+                                        snakehead::Optional<snakehead::list<snakehead::Int>>{
+                                        snakehead::nothing}));
                             }
                                     SNK_DROP(p);
                         } else {  SNK_KEEP(this_);
 
-                            if (*std::get_if<0>(&this_) == "^") {  SNK_KEEP(this_);
+                            if (*this_ == "^") {  SNK_KEEP(this_);
                                 snakehead::load(subpattern->data).append(
                                         snakehead::init(snakehead::make<Item>(),
                                         ::snk::re::_constants::AT,
                                         ::snk::re::_constants::AT_BEGINNING, 0, 0,
-                                        std::variant<snakehead::list<Item*>, std::monostate>{
-                                        std::in_place_index<1>}, nullptr, nullptr,
-                                        std::variant<snakehead::list<SubPattern*>, std::monostate>{
-                                        std::in_place_index<1>},
-                                        std::variant<snakehead::list<snakehead::Int>,
-                                        std::monostate>{std::in_place_index<1>}));
+                                        snakehead::Optional<snakehead::list<Item*>>{
+                                        snakehead::nothing}, nullptr, nullptr,
+                                        snakehead::Optional<snakehead::list<SubPattern*>>{
+                                        snakehead::nothing},
+                                        snakehead::Optional<snakehead::list<snakehead::Int>>{
+                                        snakehead::nothing}));
                             } else {  SNK_KEEP(this_);
                                 snakehead::load(subpattern->data).append(
                                         snakehead::init(snakehead::make<Item>(),
                                         ::snk::re::_constants::AT, ::snk::re::_constants::AT_END, 0,
                                         0,
-                                        std::variant<snakehead::list<Item*>, std::monostate>{
-                                        std::in_place_index<1>}, nullptr, nullptr,
-                                        std::variant<snakehead::list<SubPattern*>, std::monostate>{
-                                        std::in_place_index<1>},
-                                        std::variant<snakehead::list<snakehead::Int>,
-                                        std::monostate>{std::in_place_index<1>}));
+                                        snakehead::Optional<snakehead::list<Item*>>{
+                                        snakehead::nothing}, nullptr, nullptr,
+                                        snakehead::Optional<snakehead::list<SubPattern*>>{
+                                        snakehead::nothing},
+                                        snakehead::Optional<snakehead::list<snakehead::Int>>{
+                                        snakehead::nothing}));
                             }
                         }
                     }
@@ -2975,8 +2873,8 @@ Item* _parse_conditional(Tokenizer* source, State* state_, bool verbose, snakehe
     if (match_1) {
         item_no = ::snk::re::_parser::_parse(source, state_, verbose, nested + 1, false);
                 SNK_KEEP(item_no); SNK_CHECK(943);
-        if (snakehead::load(source->next) == std::variant<snakehead::str, std::monostate>{
-                std::in_place_index<0>, "|"}) {
+        if (snakehead::load(source->next) ==
+                snakehead::Optional<snakehead::str>{snakehead::some, "|"}) {
             // L945: raise source.error("conditional backref with more than two branches")
             ::snk::re::_constants::PatternError* error_3 =
                     source->error("conditional backref with more than two branches", 0);
@@ -2996,11 +2894,10 @@ Item* _parse_conditional(Tokenizer* source, State* state_, bool verbose, snakehe
         SNK_RAISE(error_4, 947);
     }
     return snakehead::init(snakehead::make<Item>(), ::snk::re::_constants::GROUPREF_EXISTS,
-            condgroup, 0, 0,
-            std::variant<snakehead::list<Item*>, std::monostate>{std::in_place_index<1>}, item_yes,
-            item_no,
-            std::variant<snakehead::list<SubPattern*>, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<1>});
+            condgroup, 0, 0, snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing},
+            item_yes, item_no,
+            snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
+            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
 }
 
 // L951: def _group_number(source: Tokenizer, digits: str) -> int:
@@ -3031,15 +2928,15 @@ snakehead::Int _group_number(Tokenizer* source, snakehead::str digits)
 }
 
 // L959: def _parse_flags(source: Tokenizer, state: State, char: str) -> tuple[int, int] | None:
-std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate> _parse_flags(
-        Tokenizer* source, State* state_, snakehead::str char_)
+snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>> _parse_flags(Tokenizer* source,
+        State* state_, snakehead::str char_)
 {
-    SNK_LIB_FRAME(std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate>);
+    SNK_LIB_FRAME(snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>>);
 
     snakehead::Int add_flags = 0;
     snakehead::Int del_flags = 0;
     snakehead::Int flag;
-    std::variant<snakehead::str, std::monostate> following;
+    snakehead::Optional<snakehead::str> following;
     snakehead::str msg;
             SNK_ROOTS_IN(snakehead::ctx(), source, state_, char_, add_flags, del_flags, flag,
                     following, msg);
@@ -3066,8 +2963,8 @@ std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate> _parse_f
             }
             add_flags = add_flags | snakehead::Int(flag);  SNK_KEEP(add_flags);
             if (static_cast<std::int64_t>(flag.low_bits() & 292ULL) != 0 &&
-                    snakehead::small(static_cast<std::int64_t>(
-                    add_flags.low_bits() & 292ULL)) != flag) {
+                    snakehead::small(static_cast<std::int64_t>(add_flags.low_bits() & 292ULL)) !=
+                    flag) {
                 // L973: raise source.error("bad inline flags: flags 'a', 'u' and 'L' are
                 //         incompatible")
                 ::snk::re::_constants::PatternError* error_3 =
@@ -3076,13 +2973,13 @@ std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate> _parse_f
                 SNK_RAISE(error_3, 973);
             }
             following = source->get();  SNK_KEEP(following); SNK_CHECK(974);
-            if (following.index() == 1) {
+            if (following == snakehead::none) {
                 // L976: raise source.error("missing -, : or )")
                 ::snk::re::_constants::PatternError* error_4 =
                         source->error("missing -, : or )", 0);  SNK_CHECK(976);
                 SNK_RAISE(error_4, 976);
             }
-            char_ = *std::get_if<0>(&following);  SNK_KEEP(char_, following);
+            char_ = *following;  SNK_KEEP(char_, following);
             if (char_ == ")" || char_ == "-" || char_ == ":") {
                 break;
             }
@@ -3100,8 +2997,7 @@ std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate> _parse_f
         snakehead::store(state_, state_->flags,
                 snakehead::stored<snakehead::Int>(state_,
                 snakehead::load(state_->flags) | snakehead::Int(add_flags)));
-        return std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate>{
-                std::in_place_index<1>};
+        return snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>>{snakehead::nothing};
     }
             SNK_DROP(state_);
     if (static_cast<std::int64_t>(add_flags.low_bits() & 128ULL) != 0) {
@@ -3112,13 +3008,13 @@ std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate> _parse_f
     }
     if (char_ == "-") {
         following = source->get();  SNK_KEEP(following); SNK_CHECK(989);
-        if (following.index() == 1) {
+        if (following == snakehead::none) {
             // L991: raise source.error("missing flag")
             ::snk::re::_constants::PatternError* error_7 = source->error("missing flag", 0);
                     SNK_CHECK(991);
             SNK_RAISE(error_7, 991);
         }
-        char_ = *std::get_if<0>(&following);  SNK_KEEP(char_, following);
+        char_ = *following;  SNK_KEEP(char_, following);
         if (!snakehead::text_has("iLmsxau", char_)) {
             msg = char_.isalpha_() ? snakehead::str("unknown flag")
                     : snakehead::str("missing flag");  SNK_KEEP(msg);
@@ -3139,13 +3035,13 @@ std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate> _parse_f
             }
             del_flags = del_flags | snakehead::Int(flag);  SNK_KEEP(del_flags);
             following = source->get();  SNK_KEEP(following); SNK_CHECK(1001);
-            if (following.index() == 1) {
+            if (following == snakehead::none) {
                 // L1003: raise source.error("missing :")
                 ::snk::re::_constants::PatternError* error_10 = source->error("missing :", 0);
                         SNK_CHECK(1003);
                 SNK_RAISE(error_10, 1003);
             }
-            char_ = *std::get_if<0>(&following);  SNK_KEEP(char_, following);
+            char_ = *following;  SNK_KEEP(char_, following);
             if (char_ == ":") {
                 break;
             }
@@ -3172,9 +3068,8 @@ std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate> _parse_f
                 source->error("bad inline flags: flag turned on and off", 1);  SNK_CHECK(1013);
         SNK_RAISE(error_13, 1013);
     }
-    return std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate>{
-            std::in_place_index<0>, std::pair<snakehead::Int, snakehead::Int>{add_flags,
-            del_flags}};
+    return snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>>{snakehead::some,
+            std::pair<snakehead::Int, snakehead::Int>{add_flags, del_flags}};
 }
 
 }  // namespace snk::re::_parser
@@ -3226,7 +3121,7 @@ SubPattern* parse(snakehead::str string, bool istext, snakehead::Int flags)
     SNK_LIB_FRAME(SubPattern*);
     SNK_ROOTS_IN(snakehead::ctx(), string, flags, (Tokenizer*) source, (State*) state_,
             (SubPattern*) p, (snakehead::Int) fix_flags_1,
-            (std::variant<snakehead::str, std::monostate>) value_1,
+            (snakehead::Optional<snakehead::str>) value_1,
             (snakehead::shadow::ErasedWide) snk_held_8, (snakehead::Int) g,
             (std::variant<snakehead::bytes, snakehead::str>) value_2,
             (std::variant<snakehead::bytes, snakehead::str>) pattern, (snakehead::str) value_3,
@@ -3246,13 +3141,13 @@ SubPattern* parse(snakehead::str string, bool istext, snakehead::Int flags)
             snakehead::load(state_->flags));  SNK_KEEP(fix_flags_1); SNK_CHECK(1043);
     snakehead::store(state_, state_->flags, snakehead::stored<snakehead::Int>(state_, fix_flags_1));
 
-    if (snakehead::load(source->next).index() != 1) {
+    if (snakehead::load(source->next) != snakehead::none) {
         // L1046: assert source.next == ")"
-        std::variant<snakehead::str, std::monostate> value_1 = snakehead::load(source->next);
+        snakehead::Optional<snakehead::str> value_1 = snakehead::load(source->next);
                 SNK_KEEP(value_1);
         SNK_REQUIRE(snakehead::holds_member<0>(value_1, "field 'next' of 'Tokenizer'", "str",
                 "str|NoneType"), 1046);
-        if (!(*std::get_if<0>(&value_1) == ")")) {  SNK_KEEP(value_1);
+        if (!(*value_1 == ")")) {  SNK_KEEP(value_1);
             snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK(1046);
         } else {  SNK_KEEP(value_1);
         }
@@ -3294,8 +3189,7 @@ SubPattern* parse(snakehead::str string, bool istext, snakehead::Int flags)
                         std::visit([](const auto& x) {
                          return std::variant<snakehead::bytes, snakehead::str, std::monostate>{
                         std::in_place_type<std::decay_t<decltype(x)>>, x}; }, pattern),
-                        std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                        item_1});
+                        snakehead::Optional<snakehead::Int>{snakehead::some, item_1});
                         SNK_KEEP(pattern); SNK_DROP(pattern, value_2, value_3); SNK_CHECK(1052);
                 SNK_RAISE(patternerror_1, 1052);
             }
@@ -3322,9 +3216,8 @@ std::pair<snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>> pars
     SNK_LIB_FRAME(std::pair<snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>>);
     SNK_ROOTS_IN(snakehead::ctx(), source, groups, groupindex, (Tokenizer*) s,
             (snakehead::list<snakehead::str>) literals, (snakehead::list<snakehead::Int>) indices,
-            (snakehead::list<snakehead::str>) literal,
-            (std::variant<snakehead::str, std::monostate>) this_, (char32_t) code_1,
-            (snakehead::str) item_1, (snakehead::str) c, (snakehead::Int) index,
+            (snakehead::list<snakehead::str>) literal, (snakehead::Optional<snakehead::str>) this_,
+            (char32_t) code_1, (snakehead::str) item_1, (snakehead::str) c, (snakehead::Int) index,
             (snakehead::str) name, (snakehead::str) take_1, (snakehead::str) take_2,
             (snakehead::Int) tmp_1, (snakehead::str) take_3, (char32_t) code_2,
             (snakehead::str) take_4, (snakehead::Int) value, (snakehead::Int) char_,
@@ -3336,24 +3229,23 @@ std::pair<snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>> pars
     snakehead::list<snakehead::Int> indices;  SNK_KEEP(indices);
     snakehead::list<snakehead::str> literal;  SNK_KEEP(literal);
     while (true) {
-        std::variant<snakehead::str, std::monostate> this_ = s->get();
-                SNK_KEEP(this_); SNK_CHECK(1071);
-        if (this_.index() == 1) {
+        snakehead::Optional<snakehead::str> this_ = s->get();  SNK_KEEP(this_); SNK_CHECK(1071);
+        if (this_ == snakehead::none) {
             break;
         }
         // L1074: if this[0] != "\\":
         //            literal.append(this)
         //            continue
         char32_t code_1{};  SNK_KEEP(code_1);
-        SNK_REQUIRE((*std::get_if<0>(&this_)).code(0, code_1), 1074);  SNK_KEEP(this_);
+        SNK_REQUIRE((*this_).code(0, code_1), 1074);  SNK_KEEP(this_);
         if (code_1 != U'\\') {
-            literal.append(*std::get_if<0>(&this_));  SNK_KEEP(this_);
+            literal.append(*this_);  SNK_KEEP(this_);
             continue;
         }
                 SNK_DROP(code_1);
         // L1077: c = this[1]
         snakehead::str item_1{};
-        SNK_REQUIRE((*std::get_if<0>(&this_)).item(1, item_1), 1077);  SNK_KEEP(item_1, this_);
+        SNK_REQUIRE((*this_).item(1, item_1), 1077);  SNK_KEEP(item_1, this_);
         snakehead::str c = item_1;  SNK_KEEP(c); SNK_DROP(item_1);
         snakehead::Int index = -1;  SNK_KEEP(index);
         std::int64_t pos = 0;
@@ -3387,22 +3279,19 @@ std::pair<snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>> pars
             if (s->next_in("01234567")) {
                 // L1094: this += s.take()
                 snakehead::str take_1 = s->take();  SNK_KEEP(take_1); SNK_CHECK(1094);
-                this_ = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                        *std::get_if<0>(&this_) + take_1};
+                this_ = snakehead::Optional<snakehead::str>{snakehead::some, *this_ + take_1};
                         SNK_KEEP(this_, this_); SNK_DROP(take_1);
                 if (s->next_in("01234567")) {
                     // L1096: this += s.take()
                     snakehead::str take_2 = s->take();  SNK_KEEP(take_2); SNK_CHECK(1096);
-                    this_ = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                            *std::get_if<0>(&this_) + take_2};
+                    this_ = snakehead::Optional<snakehead::str>{snakehead::some, *this_ + take_2};
                             SNK_KEEP(this_, this_); SNK_DROP(take_2);
                 }
             }
             // L1097: literal.append(chr(int(this[1:], 8) & 0xff))
             snakehead::Int tmp_1 = snakehead::parse_int_base(
-                    (*std::get_if<0>(&this_)).slice(1,
-                    snakehead::int_constant<std::int64_t{9223372036854775807}>()), 8);
-                    SNK_KEEP(tmp_1, this_); SNK_CHECK(1097);
+                    (*this_).slice(1, snakehead::int_constant<std::int64_t{9223372036854775807}>()),
+                    8);  SNK_KEEP(tmp_1, this_); SNK_CHECK(1097);
             snakehead::str tmp_2 = snakehead::chr(
                     static_cast<std::int64_t>(tmp_1.low_bits() & 255ULL));  SNK_CHECK(1097);
             literal.append(tmp_2);
@@ -3411,8 +3300,7 @@ std::pair<snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>> pars
             if (s->next_in("0123456789")) {
                 // L1101: this += s.take()
                 snakehead::str take_3 = s->take();  SNK_KEEP(take_3); SNK_CHECK(1101);
-                this_ = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                        *std::get_if<0>(&this_) + take_3};
+                this_ = snakehead::Optional<snakehead::str>{snakehead::some, *this_ + take_3};
                         SNK_KEEP(this_, this_); SNK_DROP(take_3);
                 // L1102: if c in OCTDIGITS and this[2] in OCTDIGITS and s.next_in(OCTDIGITS):
                 //            this += s.take()
@@ -3423,22 +3311,21 @@ std::pair<snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>> pars
                 //            literal.append(chr(value))
                 if (snakehead::text_has("01234567", c)) {
                     char32_t code_2{};  SNK_KEEP(code_2);
-                    SNK_REQUIRE((*std::get_if<0>(&this_)).code(2, code_2), 1102);  SNK_KEEP(this_);
+                    SNK_REQUIRE((*this_).code(2, code_2), 1102);  SNK_KEEP(this_);
                     if (snakehead::text_has("01234567", code_2) && s->next_in("01234567")) {
                         // L1103: this += s.take()
                         snakehead::str take_4 = s->take();  SNK_KEEP(take_4); SNK_CHECK(1103);
-                        this_ = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                                *std::get_if<0>(&this_) + take_4};
-                                SNK_KEEP(this_, this_); SNK_DROP(take_4);
+                        this_ = snakehead::Optional<snakehead::str>{snakehead::some,
+                                *this_ + take_4};  SNK_KEEP(this_, this_); SNK_DROP(take_4);
                         isoctal = true;
                         snakehead::Int value = snakehead::parse_int_base(
-                                (*std::get_if<0>(&this_)).slice(1,
+                                (*this_).slice(1,
                                 snakehead::int_constant<std::int64_t{9223372036854775807}>()), 8);
                                 SNK_KEEP(value, this_); SNK_CHECK(1105);
                         if (value > 255) {
                             // L1107: raise _octal_error(s, this)
                             ::snk::re::_constants::PatternError* _octal_error_1 =
-                                    ::snk::re::_parser::_octal_error(s, *std::get_if<0>(&this_));
+                                    ::snk::re::_parser::_octal_error(s, *this_);
                                     SNK_KEEP(this_); SNK_CHECK(1107);
                             SNK_RAISE(_octal_error_1, 1107);
                         }
@@ -3452,27 +3339,27 @@ std::pair<snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>> pars
             }
             if (!isoctal) {
                 index = snakehead::parse_int(
-                        (*std::get_if<0>(&this_)).slice(1,
+                        (*this_).slice(1,
                         snakehead::int_constant<std::int64_t{9223372036854775807}>()));
                         SNK_KEEP(index, this_); SNK_CHECK(1110);
-                pos = snakehead::len(*std::get_if<0>(&this_)).value() - 1;  SNK_KEEP(this_);
+                pos = snakehead::len(*this_).value() - 1;  SNK_KEEP(this_);
             }
         } else {
             snakehead::Int char_ = ::snk::re::_parser::_escape_char(c);  SNK_KEEP(char_);
             if (char_ >= 0) {
                 // L1115: this = chr(char)
                 snakehead::str tmp_4 = snakehead::chr(char_);  SNK_KEEP(char_); SNK_CHECK(1115);
-                this_ = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, tmp_4};
+                this_ = snakehead::Optional<snakehead::str>{snakehead::some, tmp_4};
                         SNK_KEEP(this_);
             } else if (snakehead::text_has("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ",
                     c)) {
                 // L1117: raise s.error("bad escape " + this, len(this))
                 ::snk::re::_constants::PatternError* error_2 =
-                        s->error("bad escape " + *std::get_if<0>(&this_),
-                        snakehead::len(*std::get_if<0>(&this_)));  SNK_KEEP(this_); SNK_CHECK(1117);
+                        s->error("bad escape " + *this_, snakehead::len(*this_));
+                        SNK_KEEP(this_); SNK_CHECK(1117);
                 SNK_RAISE(error_2, 1117);
             }
-            literal.append(*std::get_if<0>(&this_));  SNK_KEEP(this_);
+            literal.append(*this_);  SNK_KEEP(this_);
         }
                 SNK_DROP(c, this_);
         if (index >= 0) {

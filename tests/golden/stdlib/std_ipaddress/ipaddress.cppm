@@ -27,6 +27,12 @@ export module ipaddress;
 
 import snakehead;
 
+namespace snk::ipaddress {
+
+using snakehead::operator*;
+
+}  // namespace snk::ipaddress
+
 export namespace snk::ipaddress {
 
 struct IPv6Address;
@@ -87,7 +93,7 @@ struct BaseAddress_ : snakehead::Object {
     virtual snakehead::Int max_prefixlen();
 
     // L114: def _zone(self) -> str | None:
-    virtual std::variant<snakehead::str, std::monostate> _zone();
+    virtual snakehead::Optional<snakehead::str> _zone();
 
     // L117: def _make(self, n: int) -> "_BaseAddress":
     virtual BaseAddress_* _make(snakehead::Int n);
@@ -186,7 +192,7 @@ struct IPv4Address : BaseAddress_ {
 struct IPv6Address : BaseAddress_ {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<snakehead::str, std::monostate> scope_id{};
+    snakehead::Optional<snakehead::str> scope_id{};
 
     void init_(std::variant<snakehead::bytes, snakehead::Int, snakehead::str> address);
 
@@ -194,7 +200,7 @@ struct IPv6Address : BaseAddress_ {
 
     SNK_SMALL snakehead::Int max_prefixlen() override;
 
-    SNK_SMALL std::variant<snakehead::str, std::monostate> _zone() override;
+    SNK_SMALL snakehead::Optional<snakehead::str> _zone() override;
 
     SNK_SMALL BaseAddress_* _make(snakehead::Int n) override;
 
@@ -228,7 +234,7 @@ struct IPv6Address : BaseAddress_ {
 
     SNK_SMALL IPv4Address* ipv4_mapped();
 
-    SNK_SMALL std::variant<std::pair<IPv4Address*, IPv4Address*>, std::monostate> teredo();
+    SNK_SMALL snakehead::Optional<std::pair<IPv4Address*, IPv4Address*>> teredo();
 
     SNK_SMALL IPv4Address* sixtofour();
 

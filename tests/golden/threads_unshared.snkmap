@@ -1,17 +1,17 @@
 snakehead-sourcemap 1
 file threading.cppm ../../stdlib/threading.py
-53 92 class Lock:
-93 577 class Thread:
-197 652 def run() -> None:
-209 653 function()
-218 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
-220 652 def run() -> None:
-221 654 return run
-225 689 def run() -> None:
-244 690 function(a, b, c, d, e, f)
-261 687 def _call6[A, B, C, D, E, F](function: Callable[[A, B, C, D, E, F], None], a: A, b: B, c: C, d: D, e: E,
-265 689 def run() -> None:
-266 691 return run
+55 92 class Lock:
+95 577 class Thread:
+199 652 def run() -> None:
+211 653 function()
+220 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
+222 652 def run() -> None:
+223 654 return run
+227 689 def run() -> None:
+246 690 function(a, b, c, d, e, f)
+263 687 def _call6[A, B, C, D, E, F](function: Callable[[A, B, C, D, E, F], None], a: A, b: B, c: C, d: D, e: E,
+267 689 def run() -> None:
+268 691 return run
 file threading.impl.cpp ../../stdlib/threading.py
 43 97 def __init__(self) -> None:
 45 98 self._state: int = 0
@@ -159,94 +159,94 @@ l 158 161
 f 152 164 80 go
 167 120 def __init__(self, arg: RunsArgument) -> None:
 171 121 super().__init__()
-174 122 self.arg = arg
-f 168 175 120 __init__
-178 124 def run(self) -> None:
-182 125 with lock:
-186 126 self.arg.n += 1
-l 185 189
-191 125 with lock:
-f 179 192 124 run
-195 134 def own_work(n: int) -> int:
-205 135 first = OwnBelow(1.0, 2**62 + n, [n])
-208 136 last: Own = first
-209 137 for i in range(50):
-212 138 new: Own = Own(i * 0.5, i)
-214 139 if i % 2 == 1:
-215 140 new = OwnBelow(i * 0.5, i, [i])
-219 141 last.next = new
-220 142 last = new
-221 143 last.y += last.x
-222 144 last.name = f"own{i}"
-224 145 last.n += 2**61
-227 146 last.n -= 2**61
-233 147 total = 0
-234 148 at: Own | None = first
-235 149 while at is not None:
-237 150 total += at.n + int(at.x + at.y) + len(at.name)
-243 151 at = at.next
-246 152 data = OwnData(n, "b")
-247 153 data.a += 1
-249 154 return total + data.a + (1 if data == OwnData(n + 1, "b") else 0)
-f 196 252 134 own_work
-256 157 def work(
-263 160 total = own_work(3)
-265 161 with lock:
-269 162 g.n += 1
-271 163 h.field.n += 1
-275 164 table["a"][0].n += 1
-282 165 if isinstance(b, Below):
-283 166 b.inner.n += 1
-288 167 box.item.n += 1
-291 168 then = later.then
-292 169 if then is not None:
-293 170 total += then()
-295 171 made.append(MadeThere(g.n))
-297 172 out.append(total)
-l 268 298
-300 161 with lock:
-f 258 301 157 work
-303 184 later.then = lambda: held.n
-308 190 def with_captured() -> None:
-312 191 with lock:
-316 192 c.n += 1
-l 315 318
-320 191 with lock:
-f 309 321 190 with_captured
-324 175 def main() -> None:
-328 176 table["a"] = [InGlobal(0)]
-330 177 g = Given(0)
-345 178 h = Holds(0)
-346 179 b_made = Below(0)
-348 180 b: Base = b_made
-349 181 box = Box(InBox(0))
-351 182 later = Later()
-352 183 held = CapturedLater(5)
-353 184 later.then = lambda: held.n
-355 185 c = Captured(0)
-356 186 bound = Bound(0)
-357 187 arg = RunsArgument(0)
-358 188 out: list[int] = []
-360 190 def with_captured() -> None:
-362 194 threads: list[Thread] = [Thread(target=with_captured) for _ in range(2)]
-385 195 threads += [Thread(target=bound.go) for _ in range(2)]
-402 196 for _ in range(2):
-406 197 threads.append(Runs(arg))
-411 198 threads += [Thread(target=work, args=(g, h, b, box, later, out)) for _ in range(3)]
-431 199 for t in threads:
-433 200 t.start()
-435 201 mine = own_work(3)
-436 202 for t in threads:
-438 203 t.join()
-444 204 print(
-445 205 g.n, h.field.n, table["a"][0].n, b_made.inner.n, box.item.n, c.n, bound.n, arg.n
-446 204 print(
-457 207 print(sorted(m.n for m in made), out == [mine + 5] * 3)
-f 325 472 175 main
-475 1 """Classes whose objects another thread comes to, each by its own way, and some that none comes to (Thread_types).
-481 129 lock = Lock()
-484 130 table: dict[str, list[InGlobal]] = {}
-487 131 made: list[MadeThere] = []
-491 210 main()
-f 476 492 1 <module>
-496 1 """Classes whose objects another thread comes to, each by its own way, and some that none comes to (Thread_types).
+173 122 self.arg = arg
+f 168 174 120 __init__
+177 124 def run(self) -> None:
+181 125 with lock:
+185 126 self.arg.n += 1
+l 184 188
+190 125 with lock:
+f 178 191 124 run
+194 134 def own_work(n: int) -> int:
+204 135 first = OwnBelow(1.0, 2**62 + n, [n])
+207 136 last: Own = first
+208 137 for i in range(50):
+211 138 new: Own = Own(i * 0.5, i)
+213 139 if i % 2 == 1:
+214 140 new = OwnBelow(i * 0.5, i, [i])
+218 141 last.next = new
+219 142 last = new
+220 143 last.y += last.x
+221 144 last.name = f"own{i}"
+223 145 last.n += 2**61
+226 146 last.n -= 2**61
+232 147 total = 0
+233 148 at: Own | None = first
+234 149 while at is not None:
+236 150 total += at.n + int(at.x + at.y) + len(at.name)
+242 151 at = at.next
+245 152 data = OwnData(n, "b")
+246 153 data.a += 1
+248 154 return total + data.a + (1 if data == OwnData(n + 1, "b") else 0)
+f 195 251 134 own_work
+255 157 def work(
+262 160 total = own_work(3)
+264 161 with lock:
+268 162 g.n += 1
+270 163 h.field.n += 1
+274 164 table["a"][0].n += 1
+281 165 if isinstance(b, Below):
+282 166 b.inner.n += 1
+287 167 box.item.n += 1
+290 168 then = later.then
+291 169 if then is not None:
+292 170 total += then()
+294 171 made.append(MadeThere(g.n))
+296 172 out.append(total)
+l 267 297
+299 161 with lock:
+f 257 300 157 work
+302 184 later.then = lambda: held.n
+307 190 def with_captured() -> None:
+311 191 with lock:
+315 192 c.n += 1
+l 314 317
+319 191 with lock:
+f 308 320 190 with_captured
+323 175 def main() -> None:
+327 176 table["a"] = [InGlobal(0)]
+329 177 g = Given(0)
+344 178 h = Holds(0)
+345 179 b_made = Below(0)
+347 180 b: Base = b_made
+348 181 box = Box(InBox(0))
+350 182 later = Later()
+351 183 held = CapturedLater(5)
+352 184 later.then = lambda: held.n
+354 185 c = Captured(0)
+355 186 bound = Bound(0)
+356 187 arg = RunsArgument(0)
+357 188 out: list[int] = []
+359 190 def with_captured() -> None:
+361 194 threads: list[Thread] = [Thread(target=with_captured) for _ in range(2)]
+384 195 threads += [Thread(target=bound.go) for _ in range(2)]
+401 196 for _ in range(2):
+405 197 threads.append(Runs(arg))
+410 198 threads += [Thread(target=work, args=(g, h, b, box, later, out)) for _ in range(3)]
+430 199 for t in threads:
+432 200 t.start()
+434 201 mine = own_work(3)
+435 202 for t in threads:
+437 203 t.join()
+443 204 print(
+444 205 g.n, h.field.n, table["a"][0].n, b_made.inner.n, box.item.n, c.n, bound.n, arg.n
+445 204 print(
+456 207 print(sorted(m.n for m in made), out == [mine + 5] * 3)
+f 324 471 175 main
+474 1 """Classes whose objects another thread comes to, each by its own way, and some that none comes to (Thread_types).
+480 129 lock = Lock()
+483 130 table: dict[str, list[InGlobal]] = {}
+486 131 made: list[MadeThere] = []
+490 210 main()
+f 475 491 1 <module>
+495 1 """Classes whose objects another thread comes to, each by its own way, and some that none comes to (Thread_types).

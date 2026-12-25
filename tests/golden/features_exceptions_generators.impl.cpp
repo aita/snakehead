@@ -57,7 +57,7 @@ SNK_SMALL bool Session::exit_(const snakehead::Descriptor* t, snakehead::BaseExc
 {
     SNK_DEF("__exit__", 31, bool);
 
-    snakehead::print("exit", name, t != nullptr);  SNK_CHECK(33);
+    snakehead::print("exit", name, t != snakehead::none);  SNK_CHECK(33);
     return swallow;
 }
 
@@ -744,8 +744,7 @@ void main()
             (snakehead::Int) tmp_7, (snakehead::Int) tmp_8,
             (snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType>*) th,
             (snakehead::Int) tmp_9, (snakehead::Int) tmp_10,
-            (std::variant<snakehead::Int, std::monostate>) tmp_11,
-            (std::variant<snakehead::Int, std::monostate>) x);
+            (snakehead::Optional<snakehead::Int>) tmp_11, (snakehead::Optional<snakehead::Int>) x);
 
     // L129: print(catch(-1), catch(0), catch(1), catch(4))
     snakehead::str catch_1 = ::snk::features_exceptions_generators::catch_(-1);
@@ -857,19 +856,18 @@ void main()
             snakehead::box(snakehead::str("boom"))));  SNK_KEEP(tmp_10, th); SNK_CHECK_GC(161);
     snakehead::print(tmp_10);  SNK_KEEP(tmp_10); SNK_CHECK_GC(161);
     // L162: print(next(th, None))
-    std::variant<snakehead::Int, std::monostate> tmp_11 =
-            snakehead::next_or(th,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+    snakehead::Optional<snakehead::Int> tmp_11 =
+            snakehead::next_or(th, snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(tmp_11, th); SNK_DROP(th); SNK_CHECK_GC(162);
     snakehead::print(::snk::features_exceptions_generators::union_text_(tmp_11));
             SNK_DROP(tmp_11); SNK_CHECK_GC(162);
 
-    std::variant<snakehead::Int, std::monostate> x =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 4};  SNK_KEEP(x);
-    if (!(x.index() != 1)) {
+    snakehead::Optional<snakehead::Int> x = snakehead::Optional<snakehead::Int>{snakehead::some, 4};
+            SNK_KEEP(x);
+    if (x == snakehead::none) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK_GC(165);
     }
-    snakehead::print(*std::get_if<0>(&x) + 1);  SNK_KEEP(x); SNK_DROP(x); SNK_CHECK_GC(166);
+    snakehead::print(*x + 1);  SNK_KEEP(x); SNK_DROP(x); SNK_CHECK_GC(166);
     if (!(snakehead::len("abc") == 3)) {
         snakehead::raise_assertion(snakehead::str("length"));  SNK_CHECK_GC(167);
     }

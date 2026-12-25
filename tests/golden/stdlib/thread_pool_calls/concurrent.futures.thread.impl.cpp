@@ -165,30 +165,29 @@ namespace snk::concurrent::futures::thread {
 // max_workers: The maximum number of threads that can be used to
 // execute the given calls.
 // thread_name_prefix: An optional name prefix to give our threads.
-void ThreadPoolExecutor::init_(std::variant<snakehead::Int, std::monostate> max_workers,
+void ThreadPoolExecutor::init_(snakehead::Optional<snakehead::Int> max_workers,
         snakehead::str thread_name_prefix)
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS_IN(snakehead::ctx(), this, max_workers, thread_name_prefix, (snakehead::str) value_1);
 
-    if (max_workers.index() == 1) {
-        max_workers = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
+    if (max_workers == snakehead::none) {
+        max_workers = snakehead::Optional<snakehead::Int>{snakehead::some,
                 snakehead::min_of<snakehead::Int>(32, snakehead::threading::usable_cores() + 4)};
                 SNK_KEEP(max_workers);
     }
-    if (*std::get_if<0>(&max_workers) <= 0) {  SNK_KEEP(max_workers);
+    if (*max_workers <= 0) {  SNK_KEEP(max_workers);
         // L84: raise ValueError("max_workers must be greater than 0")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
                 snakehead::box(snakehead::str("max_workers must be greater than 0"))), 84);
     } else {  SNK_KEEP(max_workers);
     }
-    snakehead::store(this, _max_workers,
-            snakehead::stored<snakehead::Int>(this, *std::get_if<0>(&max_workers)));
+    snakehead::store(this, _max_workers, snakehead::stored<snakehead::Int>(this, *max_workers));
             SNK_KEEP(max_workers); SNK_DROP(max_workers);
     // L86: self._work: deque[_Work] = deque()
     ::snk::collections::deque<Work_*>* deque_1 =
             snakehead::init_rooted(snakehead::make<::snk::collections::deque<Work_*>>(), nullptr,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});  SNK_CHECK(86);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_CHECK(86);
     snakehead::store(this, _work, deque_1);
     snakehead::store(this, _changed,
             snakehead::init_rooted(snakehead::make<::snk::threading::Condition>(),
@@ -217,7 +216,7 @@ void ThreadPoolExecutor::_put(Work_* work)
 {
     SNK_LIB_DEF_RECURSIVE(void);
     SNK_ROOTS(this, work, (snakehead::shadow::ErasedWide) snk_held_47,
-            (std::variant<snakehead::str, std::monostate>) name, (snakehead::fn<void()>) _call0_1,
+            (snakehead::Optional<snakehead::str>) name, (snakehead::fn<void()>) _call0_1,
             (::snk::threading::Thread*) thread);
 
     {
@@ -250,8 +249,8 @@ void ThreadPoolExecutor::_put(Work_* work)
                 // L106: thread =
                 //         threading.Thread(name=f"{self._thread_name_prefix}_{len(self._threads)}",
                 //         target=self._worker)
-                std::variant<snakehead::str, std::monostate> name =
-                        std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
+                snakehead::Optional<snakehead::str> name =
+                        snakehead::Optional<snakehead::str>{snakehead::some,
                         snakehead::format(snakehead::load(_thread_name_prefix), "_",
                         snakehead::len(snakehead::load(_threads)))};  SNK_KEEP(name); SNK_GC();
                 snakehead::fn<void()> _call0_1 =
@@ -291,8 +290,7 @@ Work_* ThreadPoolExecutor::_next()
                 }
                 snakehead::store(this, _idle,
                         snakehead::stored<snakehead::Int>(this, snakehead::load(_idle) + 1));
-                snakehead::load(_changed)->wait(
-                        std::variant<double, std::monostate>{std::in_place_index<1>});
+                snakehead::load(_changed)->wait(snakehead::Optional<double>{snakehead::nothing});
                         SNK_CHECK(117);
             }
             // L118: return self._work.popleft()
@@ -311,7 +309,7 @@ void ThreadPoolExecutor::_worker()
 
     while (true) {  SNK_GC_POLL(121);
         Work_* work = _next();  SNK_KEEP(work); SNK_CHECK(122);
-        if (work == nullptr) {
+        if (work == snakehead::none) {
             return;
         }
         work->run();  SNK_CHECK(125);
@@ -392,8 +390,7 @@ void ThreadPoolExecutor::shutdown(bool wait, bool cancel_futures)
         {
             auto snk_held_51 = snakehead::load(_threads);  SNK_KEEP(snk_held_51);
             for (::snk::threading::Thread* thread : snk_held_51) {  SNK_KEEP(thread);
-                thread->join(std::variant<double, std::monostate>{std::in_place_index<1>});
-                        SNK_CHECK(157);
+                thread->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(157);
             }
         }
     }
@@ -457,9 +454,9 @@ snakehead::fn<snakehead::Any()> _none0(snakehead::fn<void()> fn)
 namespace snk::concurrent::futures::thread {
 
 // L330: def _end_time(timeout: float | None) -> float:
-SNK_SMALL double _end_time(std::variant<double, std::monostate> timeout)
+SNK_SMALL double _end_time(snakehead::Optional<double> timeout)
 {
-    return timeout.index() == 1 ? 0.0 : *std::get_if<0>(&timeout) + snakehead::time::perf_counter();
+    return timeout == snakehead::none ? 0.0 : *timeout + snakehead::time::perf_counter();
 }
 
 }  // namespace snk::concurrent::futures::thread

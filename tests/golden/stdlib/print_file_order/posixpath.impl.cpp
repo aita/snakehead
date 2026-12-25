@@ -112,9 +112,8 @@ void snk_h_top()
     ::snk::posixpath::sep = snakehead::stored_global<snakehead::str>("/");
     ::snk::posixpath::pathsep = snakehead::stored_global<snakehead::str>(":");
     ::snk::posixpath::defpath = snakehead::stored_global<snakehead::str>("/bin:/usr/bin");
-    ::snk::posixpath::altsep =
-            snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+    ::snk::posixpath::altsep = snakehead::stored_global<snakehead::Optional<snakehead::str>>(
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
     ::snk::posixpath::devnull = snakehead::stored_global<snakehead::str>("/dev/null");
 }
 

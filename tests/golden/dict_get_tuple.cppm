@@ -15,6 +15,12 @@ export module dict_get_tuple;
 
 import snakehead;
 
+namespace snk::dict_get_tuple {
+
+using snakehead::operator*;
+
+}  // namespace snk::dict_get_tuple
+
 export namespace snk::dict_get_tuple {
 
 inline constexpr const char* snk_file_ = "dict_get_tuple.py";

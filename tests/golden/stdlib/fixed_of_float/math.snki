@@ -11,4 +11,4 @@ def _nextafter(x: float, y: float) -> float: noalloc
 def _nextafter_steps(x: float, y: float, steps: int) -> float: may raise ValueError, OverflowError; noalloc
 def nextafter(x: float, y: float, steps: int | None) -> float: may raise ValueError, OverflowError; noalloc
 def $init() -> None: may raise ValueError; noalloc
-cpp-interface d7f3af40bf0696c0d25974ffc7e1151a
+cpp-interface d423f062bb77bd9d212048ad5b3c9489

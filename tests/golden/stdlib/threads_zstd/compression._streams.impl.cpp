@@ -80,15 +80,14 @@ Decoder* Decoder::another()
 
 // L74: def follows(self, data: bytes, max_length: int) -> bytes | None:
 // decompress() of what follows another stream: None where it is no stream, and is ignored
-SNK_SMALL std::variant<snakehead::bytes, std::monostate> Decoder::follows(snakehead::bytes data,
+SNK_SMALL snakehead::Optional<snakehead::bytes> Decoder::follows(snakehead::bytes data,
         snakehead::Int max_length)
 {
-    SNK_LIB_FRAME(std::variant<snakehead::bytes, std::monostate>);
-    SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(snakehead::Optional<snakehead::bytes>);  SNK_ROOTS_IN(snakehead::ctx(), this);
 
     // L76: return self.decompress(data, max_length)
     snakehead::bytes decompress_1 = decompress(data, max_length);  SNK_CHECK(76);
-    return std::variant<snakehead::bytes, std::monostate>{std::in_place_index<0>, decompress_1};
+    return snakehead::Optional<snakehead::bytes>{snakehead::some, decompress_1};
 }
 
 // L84: def __init__(self, fp: _BinaryBase, decoder: Decoder) -> None:
@@ -110,7 +109,7 @@ snakehead::bytes DecompressReader::more(snakehead::Int size)
 {
     SNK_LIB_DEF_RECURSIVE(snakehead::bytes);
     SNK_ROOTS(this, size, (snakehead::bytes) raw, (snakehead::bytes) data,
-            (std::variant<snakehead::bytes, std::monostate>) following);
+            (snakehead::Optional<snakehead::bytes>) following);
 
     if (snakehead::load(_finished)) {
         return snakehead::bytes_literal<"">();
@@ -141,7 +140,7 @@ snakehead::bytes DecompressReader::more(snakehead::Int size)
             raw = snakehead::load(_decoder)->unused_data();  SNK_KEEP(raw); SNK_CHECK(99);
             if (snakehead::len(raw) == 0) {
                 raw = snakehead::load(_fp)->read(
-                        std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
+                        snakehead::Optional<snakehead::Int>{snakehead::some,
                         ::snk::io::DEFAULT_BUFFER_SIZE});  SNK_KEEP(raw); SNK_CHECK(101);
             }
             if (snakehead::len(raw) == 0) {
@@ -150,13 +149,13 @@ snakehead::bytes DecompressReader::more(snakehead::Int size)
             // L104: self._decoder = self._decoder.another()
             Decoder* another_1 = snakehead::load(_decoder)->another();  SNK_CHECK(104);
             snakehead::store(this, _decoder, another_1);
-            std::variant<snakehead::bytes, std::monostate> following =
+            snakehead::Optional<snakehead::bytes> following =
                     snakehead::load(_decoder)->follows(raw, size);
                     SNK_KEEP(following); SNK_CHECK(105);
-            if (following.index() == 1) {
+            if (following == snakehead::none) {
                 break;
             }
-            data = *std::get_if<0>(&following);  SNK_KEEP(data, following); SNK_DROP(following);
+            data = *following;  SNK_KEEP(data, following); SNK_DROP(following);
         } else {
             raw = snakehead::bytes_literal<"">();  SNK_KEEP(raw);
             // L111: if self._decoder.needs_input():
@@ -166,7 +165,7 @@ snakehead::bytes DecompressReader::more(snakehead::Int size)
             bool needs_input_1 = snakehead::load(_decoder)->needs_input();  SNK_CHECK(111);
             if (needs_input_1) {
                 raw = snakehead::load(_fp)->read(
-                        std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
+                        snakehead::Optional<snakehead::Int>{snakehead::some,
                         ::snk::io::DEFAULT_BUFFER_SIZE});  SNK_KEEP(raw); SNK_CHECK(112);
                 if (snakehead::len(raw) == 0) {
                     // L114: raise end_of_file()
@@ -497,7 +496,7 @@ DecompressReader* CompressedFile::_reading()
 
     _check_not_closed();  SNK_CHECK(257);
     DecompressReader* reader = snakehead::load(_reader);
-    if (reader == nullptr) {
+    if (reader == snakehead::none) {
         // L260: raise io.UnsupportedOperation("File not open for reading")
         SNK_RAISE(snakehead::exception_with<::snk::io::UnsupportedOperation>(
                 snakehead::box(snakehead::str("File not open for reading"))), 260);
@@ -518,10 +517,10 @@ void CompressedFile::close()
         return;
     }
     snakehead::store(_closed, true);
-    snakehead::store(_wrote, snakehead::load(_reader) == nullptr);
+    snakehead::store(_wrote, snakehead::load(_reader) == snakehead::none);
             SNK_ROOTS(this, (::snk::io::BinaryBase_*) self_1, (snakehead::bytes) _rest_1);
     SNK_TRY {
-        if (snakehead::load(_reader) == nullptr) {
+        if (snakehead::load(_reader) == snakehead::none) {
             // L275: self._fp.write(self._rest())
             ::snk::io::BinaryBase_* self_1 = snakehead::load(_fp);  SNK_KEEP(self_1);
             snakehead::bytes _rest_1 = _rest();  SNK_KEEP(_rest_1); SNK_CHECK_GC(275);
@@ -560,7 +559,7 @@ snakehead::str CompressedFile::name()
 // L292: def mode(self) -> str:
 snakehead::str CompressedFile::mode()
 {
-    return snakehead::load(_wrote) || snakehead::load(_reader) == nullptr &&
+    return snakehead::load(_wrote) || snakehead::load(_reader) == snakehead::none &&
             !snakehead::load(_closed) ? snakehead::str("wb") : snakehead::str("rb");
 }
 
@@ -601,7 +600,7 @@ SNK_SMALL bool CompressedFile::readable()
     SNK_LIB_FRAME(bool);
 
     _check_not_closed();  SNK_CHECK(308);
-    return snakehead::load(_reader) != nullptr;
+    return snakehead::load(_reader) != snakehead::none;
 }
 
 // L311: def writable(self) -> bool:
@@ -611,7 +610,7 @@ SNK_SMALL bool CompressedFile::writable()
     SNK_LIB_FRAME(bool);
 
     _check_not_closed();  SNK_CHECK(313);
-    return snakehead::load(_reader) == nullptr;
+    return snakehead::load(_reader) == snakehead::none;
 }
 
 // L316: def peek(self, size: int = -1, /) -> bytes:
@@ -635,16 +634,15 @@ SNK_SMALL snakehead::bytes CompressedFile::peek(snakehead::Int size)
 //
 // If size is negative or omitted, read until EOF is reached.
 // Returns b"" if the file is already at EOF.
-snakehead::bytes CompressedFile::read(std::variant<snakehead::Int, std::monostate> size)
+snakehead::bytes CompressedFile::read(snakehead::Optional<snakehead::Int> size)
 {
     SNK_LIB_DEF_RECURSIVE(snakehead::bytes);
 
     // L330: return self._reading().read(-1 if size is None else size)
     DecompressReader* _reading_1 = _reading();  SNK_CHECK(330);
             SNK_ROOTS(size, _reading_1, (snakehead::bytes) read_1);
-    snakehead::bytes read_1 = _reading_1->read(size.index() == 1 ? snakehead::Int(-1)
-            : *std::get_if<0>(&size));
-            SNK_KEEP(read_1, size); SNK_DROP(_reading_1, size); SNK_CHECK_GC(330);
+    snakehead::bytes read_1 = _reading_1->read(size == snakehead::none ? snakehead::Int(-1)
+            : *size);  SNK_KEEP(read_1, size); SNK_DROP(_reading_1, size); SNK_CHECK_GC(330);
     return read_1;
 }
 
@@ -654,15 +652,15 @@ snakehead::bytes CompressedFile::read(std::variant<snakehead::Int, std::monostat
 // buffer's worth of data if size is negative.
 //
 // Returns b"" if the file is at EOF.
-SNK_SMALL snakehead::bytes CompressedFile::read1(std::variant<snakehead::Int, std::monostate> size)
+SNK_SMALL snakehead::bytes CompressedFile::read1(snakehead::Optional<snakehead::Int> size)
 {
     SNK_LIB_FRAME(snakehead::bytes);
 
     DecompressReader* reader = _reading();  SNK_CHECK(339);
             SNK_ROOTS_IN(snakehead::ctx(), size, reader);
     // L340: return reader.read1(io.DEFAULT_BUFFER_SIZE if size is None or size < 0 else size)
-    snakehead::bytes read1_1 = reader->read1(size.index() == 1 || *std::get_if<0>(&size) < 0
-            ? snakehead::Int(::snk::io::DEFAULT_BUFFER_SIZE) : *std::get_if<0>(&size));
+    snakehead::bytes read1_1 = reader->read1(size == snakehead::none || *size < 0
+            ? snakehead::Int(::snk::io::DEFAULT_BUFFER_SIZE) : *size);
             SNK_KEEP(size); SNK_CHECK(340);
     return read1_1;
 }
@@ -673,16 +671,15 @@ SNK_SMALL snakehead::bytes CompressedFile::read1(std::variant<snakehead::Int, st
 // The terminating newline (if present) is retained. If size is
 // non-negative, no more than size bytes will be read (in which
 // case the line may be incomplete). Returns b'' if already at EOF.
-SNK_SMALL snakehead::bytes CompressedFile::readline(
-        std::variant<snakehead::Int, std::monostate> size)
+SNK_SMALL snakehead::bytes CompressedFile::readline(snakehead::Optional<snakehead::Int> size)
 {
     SNK_LIB_FRAME(snakehead::bytes);
 
     // L349: return self._reading().readline(-1 if size is None else size)
     DecompressReader* _reading_1 = _reading();  SNK_CHECK(349);
             SNK_ROOTS_IN(snakehead::ctx(), size, _reading_1);
-    snakehead::bytes readline_1 = _reading_1->readline(size.index() == 1 ? snakehead::Int(-1)
-            : *std::get_if<0>(&size));  SNK_KEEP(size); SNK_CHECK(349);
+    snakehead::bytes readline_1 = _reading_1->readline(size == snakehead::none ? snakehead::Int(-1)
+            : *size);  SNK_KEEP(size); SNK_CHECK(349);
     return readline_1;
 }
 
@@ -699,7 +696,7 @@ snakehead::Int CompressedFile::write(snakehead::bytes data)
 
     _check_not_closed();  SNK_CHECK(359);
             SNK_ROOTS(this, data, (::snk::io::BinaryBase_*) self_1, (snakehead::bytes) _packed_1);
-    if (snakehead::load(_reader) != nullptr) {
+    if (snakehead::load(_reader) != snakehead::none) {
         // L361: raise io.UnsupportedOperation("File not open for writing")
         SNK_RAISE(snakehead::exception_with<::snk::io::UnsupportedOperation>(
                 snakehead::box(snakehead::str("File not open for writing"))), 361);
@@ -742,7 +739,7 @@ snakehead::Int CompressedFile::seek(snakehead::Int offset, snakehead::Int whence
 
     _check_not_closed();  SNK_CHECK(384);
     DecompressReader* reader = snakehead::load(_reader);  SNK_ROOTS(offset, whence, reader);
-    if (reader == nullptr) {
+    if (reader == snakehead::none) {
         // L387: raise io.UnsupportedOperation("Seeking is only supported on files open for
         //         reading")
         SNK_RAISE(snakehead::exception_with<::snk::io::UnsupportedOperation>(
@@ -773,7 +770,7 @@ SNK_SMALL snakehead::Int CompressedFile::tell()
 
     _check_not_closed();  SNK_CHECK(394);
     DecompressReader* reader = snakehead::load(_reader);
-    return reader == nullptr ? snakehead::load(_written) : reader->tell();
+    return reader == snakehead::none ? snakehead::load(_written) : reader->tell();
 }
 
 // L19: def end_of_file() -> EOFError:
@@ -823,9 +820,9 @@ SNK_SMALL ::snk::io::BinaryBase_* underlying(
 // L31: def check_text(mode: str, encoding: str | None, errors: str | None, newline: str | None,
 //         quote: str) -> bool:
 // Whether an open() with these arguments gives a file of text.
-bool check_text(snakehead::str mode, std::variant<snakehead::str, std::monostate> encoding,
-        std::variant<snakehead::str, std::monostate> errors,
-        std::variant<snakehead::str, std::monostate> newline, snakehead::str quote)
+bool check_text(snakehead::str mode, snakehead::Optional<snakehead::str> encoding,
+        snakehead::Optional<snakehead::str> errors, snakehead::Optional<snakehead::str> newline,
+        snakehead::str quote)
 {
     SNK_LIB_FRAME(bool);
 
@@ -838,19 +835,19 @@ bool check_text(snakehead::str mode, std::variant<snakehead::str, std::monostate
         }
         return true;
     }
-    if (encoding.index() != 1) {
+    if (encoding != snakehead::none) {
         // L38: raise ValueError(f"Argument {quote}encoding{quote} not supported in binary mode")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
                 snakehead::box(snakehead::format("Argument ", quote, "encoding", quote,
                 " not supported in binary mode"))), 38);
     }
-    if (errors.index() != 1) {
+    if (errors != snakehead::none) {
         // L40: raise ValueError(f"Argument {quote}errors{quote} not supported in binary mode")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
                 snakehead::box(snakehead::format("Argument ", quote, "errors", quote,
                 " not supported in binary mode"))), 40);
     }
-    if (newline.index() != 1) {
+    if (newline != snakehead::none) {
         // L42: raise ValueError(f"Argument {quote}newline{quote} not supported in binary mode")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
                 snakehead::box(snakehead::format("Argument ", quote, "newline", quote,
@@ -863,9 +860,8 @@ bool check_text(snakehead::str mode, std::variant<snakehead::str, std::monostate
 //         None) -> io.TextIOWrapper:
 // The file as one of text; it is closed where that is refused, as nothing else holds it.
 ::snk::io::TextIOWrapper* as_text(CompressedFile* file,
-        std::variant<snakehead::str, std::monostate> encoding,
-        std::variant<snakehead::str, std::monostate> errors,
-        std::variant<snakehead::str, std::monostate> newline)
+        snakehead::Optional<snakehead::str> encoding, snakehead::Optional<snakehead::str> errors,
+        snakehead::Optional<snakehead::str> newline)
 {
     SNK_LIB_FRAME(::snk::io::TextIOWrapper*);
 

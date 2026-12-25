@@ -12,4 +12,4 @@ def walk() -> Iterator[int]: generator; may raise RecursionError, KeyboardInterr
 def main() -> None: may raise IndexError, KeyError, ValueError, TypeError, KeyboardInterrupt, RuntimeError, RecursionError; may allocate
 def $init() -> None: may raise IndexError, KeyError, ValueError, RecursionError; may allocate
 def $start() -> None: may raise RecursionError, IndexError, KeyError, ValueError, TypeError, KeyboardInterrupt, RuntimeError; may allocate
-cpp-interface 52a5d8b6a407340d6b5dfb3f0aac1c3b
+cpp-interface d8147ff769328c9f5f87d5f31774b0ff

@@ -60,11 +60,11 @@ struct Body : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     double mass{};
-    std::variant<double, std::monostate> drag{};
+    snakehead::Optional<double> drag{};
 
     // (the __init__ @dataclass generates)
-    void init_(double mass = 1.0, std::variant<double, std::monostate> drag =
-            std::variant<double, std::monostate>{std::in_place_index<1>});
+    void init_(double mass = 1.0, snakehead::Optional<double> drag =
+            snakehead::Optional<double>{snakehead::nothing});
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -93,7 +93,7 @@ SNK_SMALL double scale(double v, double k = 2.0);
 SNK_SMALL double half(snakehead::Int n);
 
 // L32: def maybe(n: int) -> float | None:
-SNK_SMALL std::variant<double, std::monostate> maybe(snakehead::Int n);
+SNK_SMALL snakehead::Optional<double> maybe(snakehead::Int n);
 
 // L38: def main() -> None:
 void main();

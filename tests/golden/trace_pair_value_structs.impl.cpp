@@ -33,13 +33,13 @@ snakehead::str Reg::repr_() const
 // L15: def __init__(self) -> None:
 SNK_SMALL void Move::init_()
 {
-    pair = snakehead::stored<std::variant<std::pair<Reg, Reg>, std::monostate>>(this,
-            std::variant<std::pair<Reg, Reg>, std::monostate>{std::in_place_index<1>});
+    pair = snakehead::stored<snakehead::Optional<std::pair<Reg, Reg>>>(this,
+            snakehead::Optional<std::pair<Reg, Reg>>{snakehead::nothing});
     nested = snakehead::stored<std::pair<std::pair<Reg, Reg>, snakehead::Int>>(this,
             std::pair<std::pair<Reg, Reg>, snakehead::Int>{
             std::pair<Reg, Reg>{Reg{0, 0}, Reg{1, 1}}, 0});
-    triple = snakehead::stored<std::variant<std::tuple<Reg, Reg, Reg>, std::monostate>>(this,
-            std::variant<std::tuple<Reg, Reg, Reg>, std::monostate>{std::in_place_index<1>});
+    triple = snakehead::stored<snakehead::Optional<std::tuple<Reg, Reg, Reg>>>(this,
+            snakehead::Optional<std::tuple<Reg, Reg, Reg>>{snakehead::nothing});
     wide = snakehead::stored<std::tuple<std::pair<Reg, Reg>, snakehead::Int, snakehead::Int>>(this,
             std::tuple<std::pair<Reg, Reg>, snakehead::Int, snakehead::Int>{
             std::pair<Reg, Reg>{Reg{0, 0}, Reg{0, 1}}, 0, 0});
@@ -50,14 +50,14 @@ SNK_SMALL void Move::assign(const Reg& src, const Reg& dst)
 {
     SNK_DEF("assign", 22, void);
 
-    pair = snakehead::stored<std::variant<std::pair<Reg, Reg>, std::monostate>>(this,
-            std::variant<std::pair<Reg, Reg>, std::monostate>{std::in_place_index<0>,
+    pair = snakehead::stored<snakehead::Optional<std::pair<Reg, Reg>>>(this,
+            snakehead::Optional<std::pair<Reg, Reg>>{snakehead::some,
             std::pair<Reg, Reg>{src, dst}});
     nested = snakehead::stored<std::pair<std::pair<Reg, Reg>, snakehead::Int>>(this,
             std::pair<std::pair<Reg, Reg>, snakehead::Int>{std::pair<Reg, Reg>{dst, src},
             std::get<1>(nested) + 1});
-    triple = snakehead::stored<std::variant<std::tuple<Reg, Reg, Reg>, std::monostate>>(this,
-            std::variant<std::tuple<Reg, Reg, Reg>, std::monostate>{std::in_place_index<0>,
+    triple = snakehead::stored<snakehead::Optional<std::tuple<Reg, Reg, Reg>>>(this,
+            snakehead::Optional<std::tuple<Reg, Reg, Reg>>{snakehead::some,
             std::tuple<Reg, Reg, Reg>{src, dst, src}});
     wide = snakehead::stored<std::tuple<std::pair<Reg, Reg>, snakehead::Int, snakehead::Int>>(this,
             std::tuple<std::pair<Reg, Reg>, snakehead::Int, snakehead::Int>{
@@ -71,9 +71,9 @@ void main()
 
     snakehead::list<Move*> moves;
             SNK_ROOTS(moves, (Move*) m, (snakehead::Int) total, (Move*) m_item_1,
-                    (std::variant<std::pair<Reg, Reg>, std::monostate>) p,
-                    (std::variant<std::tuple<Reg, Reg, Reg>, std::monostate>) t,
-                    (std::variant<std::pair<Reg, Reg>, std::monostate>) first);
+                    (snakehead::Optional<std::pair<Reg, Reg>>) p,
+                    (snakehead::Optional<std::tuple<Reg, Reg, Reg>>) t,
+                    (snakehead::Optional<std::pair<Reg, Reg>>) first);
     Move* m;
     for (std::int64_t i = 0; i < 50; ) {  SNK_GC_POLL(31);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, 50, 1);
@@ -89,29 +89,28 @@ void main()
     snakehead::Int total = 0;  SNK_KEEP(total);
     for (Move* m_item_1 : moves) {  SNK_KEEP(m_item_1); SNK_GC();
         m = m_item_1;  SNK_KEEP(m); SNK_POLL(37);
-        std::variant<std::pair<Reg, Reg>, std::monostate> p = m->pair;  SNK_KEEP(p);
-        if (p.index() != 1) {
-            total += std::get<0>(*std::get_if<0>(&p)).index +
-                    std::get<1>(*std::get_if<0>(&p)).index;  SNK_KEEP(total, p);
+        snakehead::Optional<std::pair<Reg, Reg>> p = m->pair;  SNK_KEEP(p);
+        if (p != snakehead::none) {
+            total += std::get<0>(*p).index + std::get<1>(*p).index;  SNK_KEEP(total, p);
         }
                 SNK_DROP(p);
         total += std::get<1>(std::get<0>(m->nested)).index + std::get<1>(m->nested);
                 SNK_KEEP(total);
         total += snakehead::own::add<1>(std::get<0>(std::get<0>(m->wide)).kind +
                 std::get<1>(m->wide), std::get<2>(m->wide));  SNK_KEEP(total);
-        std::variant<std::tuple<Reg, Reg, Reg>, std::monostate> t = m->triple;  SNK_KEEP(t);
-        if (t.index() != 1) {
-            total += std::get<2>(*std::get_if<0>(&t)).kind;  SNK_KEEP(total, t);
+        snakehead::Optional<std::tuple<Reg, Reg, Reg>> t = m->triple;  SNK_KEEP(t);
+        if (t != snakehead::none) {
+            total += std::get<2>(*t).kind;  SNK_KEEP(total, t);
         }
                 SNK_DROP(t);
     }
             SNK_DROP(m);
     snakehead::print(total);  SNK_KEEP(total); SNK_CHECK_GC(46);
-    std::variant<std::pair<Reg, Reg>, std::monostate> first = moves.unchecked(0)->pair;
+    snakehead::Optional<std::pair<Reg, Reg>> first = moves.unchecked(0)->pair;
             SNK_KEEP(first); SNK_DROP(moves);
-    if (first.index() != 1) {
-        snakehead::print(std::get<0>(*std::get_if<0>(&first)),
-                std::get<1>(*std::get_if<0>(&first)));  SNK_KEEP(first); SNK_CHECK_GC(49);
+    if (first != snakehead::none) {
+        snakehead::print(std::get<0>(*first), std::get<1>(*first));
+                SNK_KEEP(first); SNK_CHECK_GC(49);
     }
 }
 

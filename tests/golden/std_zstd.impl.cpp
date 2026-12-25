@@ -34,8 +34,8 @@ snakehead::str tried(snakehead::bytes data)
         // L12: return f"{len(zstd.decompress(data))} bytes"
         snakehead::bytes decompress_1 =
                 ::snk::_zstd::decompress(data, snakehead::Any(),
-                std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-                std::in_place_index<1>});  SNK_KEEP(decompress_1); SNK_CHECK_GC(12);
+                snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+                snakehead::nothing});  SNK_KEEP(decompress_1); SNK_CHECK_GC(12);
         result = snakehead::format(snakehead::len(decompress_1), " bytes");
                 SNK_KEEP(result); SNK_DROP(decompress_1); SNK_GC();
     } SNK_EXCEPT(::snk::_zstd::ZstdError, e) {
@@ -73,10 +73,9 @@ void options(snakehead::dict<snakehead::Int, snakehead::Int> given)
             SNK_KEEP(numbers); SNK_DROP(snk_h_comp_18_14);
     SNK_TRY {
         snakehead::bytes packed = ::snk::_zstd::compress(snakehead::bytes_literal<"0123456789">() *
-                90, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-                std::in_place_index<0>, given}, snakehead::Any());
-                SNK_KEEP(packed); SNK_CHECK_GC(20);
+                90, snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+                snakehead::some, given}, snakehead::Any());  SNK_KEEP(packed); SNK_CHECK_GC(20);
         ::snk::_zstd::FrameInfo* info = ::snk::_zstd::get_frame_info(packed);
                 SNK_KEEP(info); SNK_CHECK(21);
         // L22: print(numbers, len(zstd.decompress(packed)), info, zstd.get_frame_size(packed) ==
@@ -85,8 +84,8 @@ void options(snakehead::dict<snakehead::Int, snakehead::Int> given)
         //         len(packed))
         snakehead::bytes decompress_1 =
                 ::snk::_zstd::decompress(packed, snakehead::Any(),
-                std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-                std::in_place_index<1>});  SNK_KEEP(decompress_1); SNK_CHECK_GC(22);
+                snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+                snakehead::nothing});  SNK_KEEP(decompress_1); SNK_CHECK_GC(22);
         std::int64_t snk_h_print_arg1_22_8 = snakehead::len(decompress_1).value();
                 SNK_DROP(decompress_1);
         // L22: print(numbers, len(zstd.decompress(packed)), info, zstd.get_frame_size(packed) ==
@@ -184,9 +183,9 @@ void dictionaries(::snk::random::Random* rng)
     snakehead::bytes data = item_1;  SNK_KEEP(data);
     // L33: plain = len(zstd.compress(data))
     snakehead::bytes compress_1 = ::snk::_zstd::compress(data,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>}, snakehead::Any());  SNK_KEEP(compress_1); SNK_CHECK_GC(33);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+            snakehead::nothing}, snakehead::Any());  SNK_KEEP(compress_1); SNK_CHECK_GC(33);
     std::int64_t plain = snakehead::len(compress_1).value();  SNK_DROP(compress_1);
     std::int64_t turn;
     snakehead::bytes packed;  SNK_KEEP(packed);
@@ -196,35 +195,32 @@ void dictionaries(::snk::random::Random* rng)
             snakehead::bytes back;  SNK_KEEP(back);
             if (turn == 0) {
                 packed = ::snk::_zstd::compress(data,
-                        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                        std::variant<snakehead::dict<snakehead::Int, snakehead::Int>,
-                        std::monostate>{std::in_place_index<1>}, snakehead::box(trained));
+                        snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                        snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+                        snakehead::nothing}, snakehead::box(trained));
                         SNK_KEEP(packed, trained); SNK_CHECK(36);
                 back = ::snk::_zstd::decompress(packed, snakehead::box(trained),
-                        std::variant<snakehead::dict<snakehead::Int, snakehead::Int>,
-                        std::monostate>{std::in_place_index<1>});
-                        SNK_KEEP(back, trained); SNK_CHECK(37);
+                        snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+                        snakehead::nothing});  SNK_KEEP(back, trained); SNK_CHECK(37);
             } else if (turn == 1) {
                 packed = ::snk::_zstd::compress(data,
-                        std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 5},
-                        std::variant<snakehead::dict<snakehead::Int, snakehead::Int>,
-                        std::monostate>{std::in_place_index<1>},
-                        snakehead::box(trained->as_digested_dict()));
+                        snakehead::Optional<snakehead::Int>{snakehead::some, 5},
+                        snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+                        snakehead::nothing}, snakehead::box(trained->as_digested_dict()));
                         SNK_KEEP(packed); SNK_CHECK(39);
                 back = ::snk::_zstd::decompress(packed,
                         snakehead::box(trained->as_undigested_dict()),
-                        std::variant<snakehead::dict<snakehead::Int, snakehead::Int>,
-                        std::monostate>{std::in_place_index<1>});  SNK_KEEP(back); SNK_CHECK(40);
+                        snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+                        snakehead::nothing});  SNK_KEEP(back); SNK_CHECK(40);
             } else {
                 packed = ::snk::_zstd::compress(data,
-                        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                        std::variant<snakehead::dict<snakehead::Int, snakehead::Int>,
-                        std::monostate>{std::in_place_index<1>},
-                        snakehead::box(trained->as_undigested_dict()));
+                        snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                        snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+                        snakehead::nothing}, snakehead::box(trained->as_undigested_dict()));
                         SNK_KEEP(packed); SNK_CHECK(42);
                 back = ::snk::_zstd::decompress(packed, snakehead::box(trained->as_digested_dict()),
-                        std::variant<snakehead::dict<snakehead::Int, snakehead::Int>,
-                        std::monostate>{std::in_place_index<1>});  SNK_KEEP(back); SNK_CHECK(43);
+                        snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+                        snakehead::nothing});  SNK_KEEP(back); SNK_CHECK(43);
             }
             // L44: print(turn, len(packed) < plain, back == data,
             //         zstd.get_frame_info(packed).dictionary_id == trained.dict_id)
@@ -245,17 +241,16 @@ void dictionaries(::snk::random::Random* rng)
     snakehead::str tmp_5 = snakehead::str(repr_text(raw));  SNK_KEEP(tmp_5, raw); SNK_CHECK_GC(47);
     snakehead::print(tmp_5, raw->snk_u_ZuZulen_Zu(), raw->dict_id, raw->dict_content == data);
             SNK_KEEP(tmp_5); SNK_DROP(tmp_5); SNK_CHECK_GC(47);
-    packed = ::snk::_zstd::compress(data,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>}, snakehead::box(raw->as_prefix()));
+    packed = ::snk::_zstd::compress(data, snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+            snakehead::nothing}, snakehead::box(raw->as_prefix()));
             SNK_KEEP(packed); SNK_CHECK_GC(48);
     // L49: print(len(packed) < plain, zstd.decompress(packed, raw.as_prefix) == data)
     bool snk_u_5 = snakehead::len(packed) < snakehead::small(plain);
     snakehead::bytes decompress_1 = ::snk::_zstd::decompress(packed,
             snakehead::box(raw->as_prefix()),
-            std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});  SNK_KEEP(decompress_1); SNK_CHECK_GC(49);
+            snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+            snakehead::nothing});  SNK_KEEP(decompress_1); SNK_CHECK_GC(49);
     bool snk_u_6 = decompress_1 == data;  SNK_DROP(decompress_1);
     snakehead::print(snk_u_5, snk_u_6);  SNK_GC();
     ::snk::_zstd::ZstdDict* final = ::snk::_zstd::finalize_dict(raw, snakehead::iter_list(samples),
@@ -264,22 +259,21 @@ void dictionaries(::snk::random::Random* rng)
     //         == data)
     bool snk_u_7 = final->dict_id != 0;
     snakehead::bytes compress_2 = ::snk::_zstd::compress(data,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>}, snakehead::box(final));
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+            snakehead::nothing}, snakehead::box(final));
             SNK_KEEP(compress_2, final); SNK_CHECK_GC(51);
     snakehead::bytes decompress_2 = ::snk::_zstd::decompress(compress_2, snakehead::box(final),
-            std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});
+            snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+            snakehead::nothing});
             SNK_KEEP(decompress_2, final); SNK_DROP(compress_2); SNK_CHECK_GC(51);
     bool snk_u_8 = decompress_2 == data;  SNK_DROP(data, decompress_2);
     snakehead::print(snk_u_7, snk_u_8);  SNK_GC();
     ::snk::_zstd::ZstdCompressor* c =
             snakehead::init_rooted(zstdcompressor_obj.make(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>}, snakehead::box(trained));
-            SNK_KEEP(c, trained); SNK_CHECK_GC(52);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+            snakehead::nothing}, snakehead::box(trained));  SNK_KEEP(c, trained); SNK_CHECK_GC(52);
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(53);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, 3, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -291,8 +285,8 @@ void dictionaries(::snk::random::Random* rng)
             // L55: print(zstd.decompress(packed, trained) == samples[i])
             snakehead::bytes decompress_3 =
                     ::snk::_zstd::decompress(packed, snakehead::box(trained),
-                    std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-                    std::in_place_index<1>});  SNK_KEEP(decompress_3, trained); SNK_CHECK(55);
+                    snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+                    snakehead::nothing});  SNK_KEEP(decompress_3, trained); SNK_CHECK(55);
             snakehead::bytes item_3{};
             SNK_REQUIRE(samples.item(i, item_3), 55);  SNK_KEEP(item_3);
             snakehead::print(decompress_3 == item_3);  SNK_DROP(decompress_3, item_3);
@@ -398,7 +392,7 @@ void main()
     snakehead::stack<::snk::_zstd::ZstdDecompressor> zstddecompressor_obj_4;
             SNK_KEEP(zstddecompressor_obj_4);
     ::snk::random::Random* rng = snakehead::init_rooted(snakehead::make<::snk::random::Random>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 13});
+            snakehead::Optional<snakehead::Int>{snakehead::some, 13});
             SNK_KEEP(rng); SNK_CHECK_GC(76);
     snakehead::bytes text = snakehead::bytes_literal<"some text, some more text\012">() * 400;
             SNK_KEEP(text); SNK_GC();
@@ -410,8 +404,7 @@ void main()
         for (; snk_h_v_ZuZu78_18 < snk_h_v_ZuZu78_18_end_1; snk_h_v_ZuZu78_18++) {  SNK_GC();
             // L78: [rng.randrange(256) for _ in range(6000)])
             snakehead::Int randrange_1 = rng->randrange(256,
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, 1);
-                    SNK_CHECK(78);
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing}, 1);  SNK_CHECK(78);
             snk_h_comp_78_18.append(randrange_1);
         }
     }
@@ -443,10 +436,9 @@ void main()
                         SNK_KEEP(snk_held_13);
                 for (snakehead::Int level : snk_held_13) {  SNK_KEEP(level); SNK_GC_POLL(81);
                     packed = ::snk::_zstd::compress(data,
-                            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                            level},
-                            std::variant<snakehead::dict<snakehead::Int, snakehead::Int>,
-                            std::monostate>{std::in_place_index<1>}, snakehead::Any());
+                            snakehead::Optional<snakehead::Int>{snakehead::some, level},
+                            snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+                            snakehead::nothing}, snakehead::Any());
                             SNK_KEEP(packed); SNK_CHECK(82);
                     // L83: print(len(data), level, packed[:4], zstd.decompress(packed) == data,
                     //         zstd.get_frame_info(packed), zstd.get_frame_size(packed) ==
@@ -459,8 +451,8 @@ void main()
                     //         len(packed))
                     snakehead::bytes decompress_1 =
                             ::snk::_zstd::decompress(packed, snakehead::Any(),
-                            std::variant<snakehead::dict<snakehead::Int, snakehead::Int>,
-                            std::monostate>{std::in_place_index<1>});  SNK_CHECK(83);
+                            snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+                            snakehead::nothing});  SNK_CHECK(83);
                     bool snk_h_print_arg3_83_12 = decompress_1 == data;
                     ::snk::_zstd::FrameInfo* snk_h_print_arg4_83_12 =
                             ::snk::_zstd::get_frame_info(packed);
@@ -481,9 +473,9 @@ void main()
                 }
             }
             c = snakehead::init_rooted(zstdcompressor_obj.make(),
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-                    std::in_place_index<1>}, snakehead::Any());  SNK_KEEP(c); SNK_CHECK(84);
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                    snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+                    snakehead::nothing}, snakehead::Any());  SNK_KEEP(c); SNK_CHECK(84);
             // L85: packed = b"".join([c.compress(data[at:at + 7001]) for at in range(0, len(data),
             //         7001)])
             snakehead::bytes snk_u = snakehead::bytes_literal<"">();  SNK_KEEP(snk_u);
@@ -541,8 +533,8 @@ void main()
                     SNK_CHECK(87);
             packed += flush_1;  SNK_KEEP(packed);
             d = snakehead::init_rooted(zstddecompressor_obj.make(), snakehead::Any(),
-                    std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-                    std::in_place_index<1>});  SNK_KEEP(d); SNK_CHECK(88);
+                    snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+                    snakehead::nothing});  SNK_KEEP(d); SNK_CHECK(88);
             got = d->decompress(packed, -1);  SNK_KEEP(got); SNK_CHECK(89);
             snakehead::print(first, c->last_mode, got == data, d->eof, d->needs_input);
                     SNK_KEEP(first); SNK_CHECK(90);
@@ -550,8 +542,8 @@ void main()
             snakehead::bytes flush_2 = c->flush(2);  SNK_CHECK(91);
             packed += flush_2;  SNK_KEEP(packed);
             d = snakehead::init_rooted(zstddecompressor_obj_1.make(), snakehead::Any(),
-                    std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-                    std::in_place_index<1>});  SNK_KEEP(d); SNK_CHECK(92);
+                    snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+                    snakehead::nothing});  SNK_KEEP(d); SNK_CHECK(92);
             got = snakehead::bytes_literal<"">();  SNK_KEEP(got);
             snakehead::Int at_from_1 = snakehead::Int(0);
             snakehead::Int at_to_1 = snakehead::len(packed);
@@ -578,13 +570,12 @@ void main()
                     SNK_KEEP(snk_u_3, snk_u_4); SNK_DROP(snk_u_3); SNK_CHECK(96);
         }
     }
-    packed = ::snk::_zstd::compress(text,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>}, snakehead::Any());  SNK_KEEP(packed); SNK_CHECK_GC(97);
+    packed = ::snk::_zstd::compress(text, snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+            snakehead::nothing}, snakehead::Any());  SNK_KEEP(packed); SNK_CHECK_GC(97);
     d = snakehead::init_rooted(zstddecompressor_obj_2.make(), snakehead::Any(),
-            std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});  SNK_KEEP(d); SNK_CHECK_GC(98);
+            snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+            snakehead::nothing});  SNK_KEEP(d); SNK_CHECK_GC(98);
     snakehead::list<snakehead::str> steps;  SNK_KEEP(steps);
     got = d->decompress(packed + snakehead::bytes_literal<"after">(), 1000);
             SNK_KEEP(got); SNK_CHECK_GC(100);
@@ -598,8 +589,8 @@ void main()
     snakehead::print(steps, got == text, d->unused_data, d->needs_input);
             SNK_KEEP(steps); SNK_DROP(got, steps); SNK_CHECK_GC(104);
     d = snakehead::init_rooted(zstddecompressor_obj_3.make(), snakehead::Any(),
-            std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});  SNK_KEEP(d); SNK_CHECK_GC(105);
+            snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+            snakehead::nothing});  SNK_KEEP(d); SNK_CHECK_GC(105);
     // L106: print(d.decompress(packed[:20], 0), d.decompress(packed[20:], 0), d.needs_input,
     //         d.decompress(b"") == text, d.eof)
     snakehead::bytes decompress_4 = d->decompress(packed.slice(0, 20), 0);
@@ -615,8 +606,8 @@ void main()
             SNK_KEEP(decompress_4, decompress_5); SNK_DROP(decompress_4, decompress_5); SNK_GC();
     // L107: print(zstd.decompress(packed + packed) == text * 2)
     snakehead::bytes decompress_7 = ::snk::_zstd::decompress(packed + packed, snakehead::Any(),
-            std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});  SNK_KEEP(decompress_7); SNK_CHECK_GC(107);
+            snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+            snakehead::nothing});  SNK_KEEP(decompress_7); SNK_CHECK_GC(107);
     snakehead::bytes value_2 = text * 2;  SNK_KEEP(value_2); SNK_CHECK_GC(107);
     snakehead::print(decompress_7 == value_2);  SNK_DROP(decompress_7, value_2); SNK_GC();
     // L108: print(tried(b""), tried(b"no stream at all"), tried(packed[:-1]), tried(packed[:3]),
@@ -656,8 +647,8 @@ void main()
     snakehead::bytes tmp_5 = snakehead::bytes::fromhex("28b52ffd200529000068656c6c6f");
             SNK_KEEP(tmp_5); SNK_CHECK_GC(112);
     snakehead::bytes decompress_8 = ::snk::_zstd::decompress(tmp_5, snakehead::Any(),
-            std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});  SNK_KEEP(decompress_8); SNK_DROP(tmp_5); SNK_CHECK_GC(112);
+            snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+            snakehead::nothing});  SNK_KEEP(decompress_8); SNK_DROP(tmp_5); SNK_CHECK_GC(112);
     snakehead::print(decompress_8);  SNK_KEEP(decompress_8); SNK_DROP(decompress_8); SNK_GC();
 
     {
@@ -725,9 +716,8 @@ void main()
             {enum_value_(::snk::_zstd::DecompressionParameter::window_log_max), 10}};
             SNK_KEEP(small); SNK_GC();
     snakehead::bytes big = ::snk::_zstd::compress(noise + noise,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-            std::in_place_index<0>,
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{snakehead::some,
             snakehead::dict<snakehead::Int, snakehead::Int>{
             {enum_value_(::snk::_zstd::CompressionParameter::window_log), 14},
             {enum_value_(::snk::_zstd::CompressionParameter::content_size_flag), 0}}},
@@ -737,27 +727,24 @@ void main()
         const std::int64_t turn_end_1 = snakehead::range_block_end(turn, 14, 1);
         for (; turn < turn_end_1; turn++) {  SNK_GC();
             c = snakehead::init_rooted(zstdcompressor_obj_1.make(),
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-                    std::in_place_index<1>}, snakehead::Any());  SNK_KEEP(c); SNK_CHECK(126);
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                    snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+                    snakehead::nothing}, snakehead::Any());  SNK_KEEP(c); SNK_CHECK(126);
             d = snakehead::init_rooted(zstddecompressor_obj_4.make(), snakehead::Any(),
-                    std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-                    std::in_place_index<1>});  SNK_KEEP(d); SNK_CHECK(127);
+                    snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+                    snakehead::nothing});  SNK_KEEP(d); SNK_CHECK(127);
             SNK_TRY {
                 if (turn == 0) {
                     ::snk::_zstd::compress(snakehead::bytes_literal<"">(),
-                            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                            100},
-                            std::variant<snakehead::dict<snakehead::Int, snakehead::Int>,
-                            std::monostate>{std::in_place_index<1>}, snakehead::Any());
-                            SNK_CHECK(130);
+                            snakehead::Optional<snakehead::Int>{snakehead::some, 100},
+                            snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+                            snakehead::nothing}, snakehead::Any());  SNK_CHECK(130);
                 } else if (turn == 1) {
                     ::snk::_zstd::compress(snakehead::bytes_literal<"">(),
-                            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
+                            snakehead::Optional<snakehead::Int>{snakehead::some,
                             std::int64_t{1099511627776}},
-                            std::variant<snakehead::dict<snakehead::Int, snakehead::Int>,
-                            std::monostate>{std::in_place_index<1>}, snakehead::Any());
-                            SNK_CHECK(132);
+                            snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+                            snakehead::nothing}, snakehead::Any());  SNK_CHECK(132);
                 } else if (turn == 2) {
                     // L134: print(len(c.flush()) > 0, len(c.flush()) > 0)
                     snakehead::bytes flush_3 = c->flush(2);  SNK_CHECK(134);
@@ -766,8 +753,7 @@ void main()
                     bool snk_u_11 = snakehead::len(flush_4) > 0;
                     snakehead::print(snk_u_10, snk_u_11);
                 } else if (turn == 3) {
-                    c->set_pledged_input_size(std::variant<snakehead::Int, std::monostate>{
-                            std::in_place_index<0>,
+                    c->set_pledged_input_size(snakehead::Optional<snakehead::Int>{snakehead::some,
                             snakehead::int_constant<std::int64_t{4611686018427387904}>()});
                             SNK_CHECK(136);
                     c->flush(2);  SNK_CHECK(137);
@@ -792,8 +778,8 @@ void main()
                             SNK_KEEP(decompress_9); SNK_CHECK(146);
                     snakehead::print(decompress_9 == text);  SNK_DROP(decompress_9);
                 } else if (turn == 6) {
-                    c->set_pledged_input_size(std::variant<snakehead::Int, std::monostate>{
-                            std::in_place_index<0>, 5});  SNK_CHECK(148);
+                    c->set_pledged_input_size(snakehead::Optional<snakehead::Int>{snakehead::some,
+                            5});  SNK_CHECK(148);
                     // L149: print(zstd.get_frame_info(c.compress(b"hello") + c.flush()))
                     snakehead::bytes compress_3 =
                             c->compress(snakehead::bytes_literal<"hello">(), 0);
@@ -805,33 +791,33 @@ void main()
                     snakehead::str _str_2 = get_frame_info_2->str_();  SNK_CHECK(149);
                     snakehead::print(_str_2);  SNK_CHECK(149);
                 } else if (turn == 7) {
-                    c->set_pledged_input_size(std::variant<snakehead::Int, std::monostate>{
-                            std::in_place_index<0>, 5});  SNK_CHECK(151);
+                    c->set_pledged_input_size(snakehead::Optional<snakehead::Int>{snakehead::some,
+                            5});  SNK_CHECK(151);
                     c->compress(snakehead::bytes_literal<"hell">(),
                             ::snk::_zstd::ZstdCompressor::FLUSH_FRAME);  SNK_CHECK(152);
                 } else if (turn == 8) {
                     c->compress(snakehead::bytes_literal<"x">(), 0);  SNK_CHECK(154);
-                    c->set_pledged_input_size(std::variant<snakehead::Int, std::monostate>{
-                            std::in_place_index<1>});  SNK_CHECK(155);
+                    c->set_pledged_input_size(snakehead::Optional<snakehead::Int>{
+                            snakehead::nothing});  SNK_CHECK(155);
                 } else if (turn == 9) {
-                    c->set_pledged_input_size(std::variant<snakehead::Int, std::monostate>{
-                            std::in_place_index<0>, -1});  SNK_CHECK(157);
+                    c->set_pledged_input_size(snakehead::Optional<snakehead::Int>{snakehead::some,
+                            -1});  SNK_CHECK(157);
                 } else if (turn == 10) {
                     ::snk::_zstd::compress(snakehead::bytes_literal<"">(),
-                            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1},
-                            std::variant<snakehead::dict<snakehead::Int, snakehead::Int>,
-                            std::monostate>{std::in_place_index<0>,
+                            snakehead::Optional<snakehead::Int>{snakehead::some, 1},
+                            snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+                            snakehead::some,
                             snakehead::dict<snakehead::Int, snakehead::Int>{{100, 1}}},
                             snakehead::Any());  SNK_CHECK(159);
                 } else if (turn == 11) {
                     ::snk::_zstd::compress(snakehead::bytes_literal<"">(),
-                            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                            std::variant<snakehead::dict<snakehead::Int, snakehead::Int>,
-                            std::monostate>{std::in_place_index<1>}, wrong);  SNK_CHECK(161);
+                            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                            snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+                            snakehead::nothing}, wrong);  SNK_CHECK(161);
                 } else if (turn == 12) {
                     ::snk::_zstd::decompress(big, snakehead::Any(),
-                            std::variant<snakehead::dict<snakehead::Int, snakehead::Int>,
-                            std::monostate>{std::in_place_index<0>, small});  SNK_CHECK(163);
+                            snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+                            snakehead::some, small});  SNK_CHECK(163);
                 } else {
                     ::snk::_zstd::get_frame_size(packed.slice(0, -1));  SNK_CHECK(165);
                 }

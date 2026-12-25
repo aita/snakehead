@@ -13,4 +13,4 @@ class Template: heap
   def safe_substitute(mapping: dict[str, str] | None) -> str: may raise IndexError, ValueError, KeyError; may allocate
   def is_valid() -> bool: may raise IndexError; may allocate
   def get_identifiers() -> list[str]: may raise IndexError; may allocate
-cpp-interface 3f968ae3215ec2eac493db52459c2099
+cpp-interface d4d3ad6c4c50bad5e80c83e5fac3c989

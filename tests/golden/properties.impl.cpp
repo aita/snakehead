@@ -86,12 +86,11 @@ SNK_SMALL snakehead::Int Counter::total()
 }
 
 // L38: def first(self) -> int | None:
-SNK_SMALL std::variant<snakehead::Int, std::monostate> Counter::first()
+SNK_SMALL snakehead::Optional<snakehead::Int> Counter::first()
 {
     return snakehead::len(items) != 0
-            ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-            items.unchecked(0)}
-            : std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
+            ? snakehead::Optional<snakehead::Int>{snakehead::some, items.unchecked(0)}
+            : snakehead::Optional<snakehead::Int>{snakehead::nothing};
 }
 
 // L42: def last(self) -> int:
@@ -112,7 +111,7 @@ void snk_h_top()
     SNK_ROOTS((Rect*) rect_1, (snakehead::shadow::ErasedWide) snk_held_1, (Rect*) s_item_1,
             (Rect*) s_1, (snakehead::str) label_1, (Rect*) s_2, (Counter*) counter_1,
             (snakehead::Int) total_1, (snakehead::Int) total_2,
-            (std::variant<snakehead::Int, std::monostate>) snk_u, (snakehead::Int) last_1,
+            (snakehead::Optional<snakehead::Int>) snk_u, (snakehead::Int) last_1,
             (Counter*) counter_2, (snakehead::str) tmp_1);
 
     // L46: shapes: list[Rect] = [Rect(2.0, 3.0), Square(4.0)]
@@ -153,8 +152,7 @@ void snk_h_top()
     ::snk::properties::c->items.append(7);
     // L54: print(c.total, c.first, c.last)
     snakehead::Int total_2 = ::snk::properties::c->total();  SNK_KEEP(total_2); SNK_CHECK(54);
-    std::variant<snakehead::Int, std::monostate> snk_u = ::snk::properties::c->first();
-            SNK_KEEP(snk_u);
+    snakehead::Optional<snakehead::Int> snk_u = ::snk::properties::c->first();  SNK_KEEP(snk_u);
     snakehead::Int last_1 = ::snk::properties::c->last();  SNK_KEEP(last_1); SNK_CHECK(54);
     snakehead::print(total_2, ::snk::properties::union_text_(snk_u), last_1);
             SNK_KEEP(last_1, total_2); SNK_DROP(snk_u); SNK_CHECK_GC(54);

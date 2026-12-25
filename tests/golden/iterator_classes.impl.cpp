@@ -440,7 +440,7 @@ void main()
     SNK_DEF("main", 60, void);
     SNK_ROOTS((snakehead::stack<Bag>) bag_obj, (Count*) c, (snakehead::Int) _next_1,
             (snakehead::Iterator<snakehead::Int>*) _snk_iterate_1,
-            (std::variant<snakehead::Int, std::monostate>) tmp_1, (snakehead::Int) x,
+            (snakehead::Optional<snakehead::Int>) tmp_1, (snakehead::Int) x,
             (snakehead::Iterator<snakehead::Int>*) generator_1,
             (snakehead::list<snakehead::Int>) snk_h_comp_67_10, (snakehead::Int) snk_h_v_x_67_10,
             (snakehead::Iterator<snakehead::Int>*) generator_2, (snakehead::Int) tmp_2,
@@ -473,9 +473,9 @@ void main()
     snakehead::Int _next_1 = c->snk_u_ZuZunext_Zu();  SNK_KEEP(_next_1); SNK_CHECK(62);
     snakehead::Iterator<snakehead::Int>* _snk_iterate_1 = c->_snk_iterate();
             SNK_KEEP(_snk_iterate_1); SNK_CHECK_GC(62);
-    std::variant<snakehead::Int, std::monostate> tmp_1 =
+    snakehead::Optional<snakehead::Int> tmp_1 =
             snakehead::next_or(_snk_iterate_1,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(tmp_1, _snk_iterate_1); SNK_DROP(_snk_iterate_1); SNK_CHECK_GC(62);
     snakehead::print(_next_1, ::snk::iterator_classes::union_text_(tmp_1));
             SNK_KEEP(_next_1); SNK_DROP(tmp_1); SNK_CHECK_GC(62);
@@ -701,9 +701,8 @@ void main()
             SNK_CHECK(83);
     snakehead::Iterator<snakehead::Int>* islice_1 =
             ::snk::itertools::islice<snakehead::Int>(_snk_iterate_13,
-            snakehead::tuple_of<std::variant<snakehead::Int, std::monostate>>{
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3}});
-            SNK_CHECK(83);
+            snakehead::tuple_of<snakehead::Optional<snakehead::Int>>{
+            snakehead::Optional<snakehead::Int>{snakehead::some, 3}});  SNK_CHECK(83);
     snakehead::Iterator<snakehead::Int>* generator_12 = islice_1;  SNK_KEEP(generator_12);
     SNK_TRY {
         while (generator_12->next(snk_h_elt_83_15)) {  SNK_KEEP(snk_h_elt_83_15); SNK_GC_POLL(83);

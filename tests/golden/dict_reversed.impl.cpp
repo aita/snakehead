@@ -193,8 +193,8 @@ void snk_h_top()
             snakehead::init_rooted(
             snakehead::make<::snk::collections::defaultdict<snakehead::str, snakehead::Int>>(),
             lambda_closure_0{}, nullptr,
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>}, "<class 'int'>");  SNK_KEEP(defaultdict_1); SNK_CHECK_GC(23);
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
+            snakehead::nothing}, "<class 'int'>");  SNK_KEEP(defaultdict_1); SNK_CHECK_GC(23);
     ::snk::dict_reversed::c =
             snakehead::stored_global<::snk::collections::defaultdict<snakehead::str,
             snakehead::Int>*>(defaultdict_1);  SNK_DROP(defaultdict_1); SNK_CHECK(23);

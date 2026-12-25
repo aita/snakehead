@@ -97,16 +97,16 @@ void main()
             SNK_ROOTS(a, b, (snakehead::Any) copy_1, (Node*) s, (snakehead::str) snk_u,
                     (snakehead::list<snakehead::str>) snk_u_1, (snakehead::str) snk_u_2,
                     (snakehead::list<snakehead::str>) snk_u_3,
-                    (std::variant<snakehead::str, std::monostate>) value_1,
-                    (snakehead::Any) deepcopy_1, (Node*) d, (Node*) value_2, (Leaf*) leaf_1,
-                    (snakehead::Any) deepcopy_2, (Leaf*) leaf, (snakehead::Any) copy_2,
-                    (Counted*) tmp_1, (snakehead::Int) snk_u_4, (snakehead::Any) deepcopy_3,
-                    (Counted*) tmp_2, (snakehead::Int) snk_u_5, (Frozen*) f,
-                    (snakehead::Any) deepcopy_4, (Frozen*) g, (snakehead::Any) copy_3,
-                    (Frozen*) tmp_3, (snakehead::list<snakehead::Int>) numbers,
-                    (snakehead::Any) tmp_4, (snakehead::Any) copy_4,
-                    (snakehead::list<snakehead::Int>) more, (snakehead::Any) deepcopy_5,
-                    (snakehead::Int) tmp_5, (snakehead::Any) copy_5, (snakehead::str) tmp_6);
+                    (snakehead::Optional<snakehead::str>) value_1, (snakehead::Any) deepcopy_1,
+                    (Node*) d, (Node*) value_2, (Leaf*) leaf_1, (snakehead::Any) deepcopy_2,
+                    (Leaf*) leaf, (snakehead::Any) copy_2, (Counted*) tmp_1,
+                    (snakehead::Int) snk_u_4, (snakehead::Any) deepcopy_3, (Counted*) tmp_2,
+                    (snakehead::Int) snk_u_5, (Frozen*) f, (snakehead::Any) deepcopy_4, (Frozen*) g,
+                    (snakehead::Any) copy_3, (Frozen*) tmp_3,
+                    (snakehead::list<snakehead::Int>) numbers, (snakehead::Any) tmp_4,
+                    (snakehead::Any) copy_4, (snakehead::list<snakehead::Int>) more,
+                    (snakehead::Any) deepcopy_5, (snakehead::Int) tmp_5, (snakehead::Any) copy_5,
+                    (snakehead::str) tmp_6);
     // L51: s = copy.copy(a)
     snakehead::Any copy_1 = ::snk::copy::copy(snakehead::box(a));
             SNK_KEEP(copy_1, a); SNK_CHECK_GC(51);
@@ -120,14 +120,13 @@ void main()
     snakehead::list<snakehead::str> snk_u_1 = a->tags;  SNK_KEEP(snk_u_1);
     snakehead::str snk_u_2 = s->name;  SNK_KEEP(snk_u_2);
     snakehead::list<snakehead::str> snk_u_3 = s->tags;  SNK_KEEP(snk_u_3);
-    std::variant<snakehead::str, std::monostate> value_1;  SNK_KEEP(value_1);
-    if (s->next != nullptr) {
+    snakehead::Optional<snakehead::str> value_1;  SNK_KEEP(value_1);
+    if (s->next != snakehead::none) {
         SNK_REQUIRE(snakehead::not_none_attr_ok(s->next, "name"), 54);
-        value_1 = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
+        value_1 = snakehead::Optional<snakehead::str>{snakehead::some,
                 snakehead::not_none(s->next)->name};  SNK_KEEP(value_1);
     } else {
-        value_1 = std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
-                SNK_KEEP(value_1);
+        value_1 = snakehead::Optional<snakehead::str>{snakehead::nothing};  SNK_KEEP(value_1);
     }
     snakehead::print(snk_u, snk_u_1, snk_u_2, snk_u_3, ::snk::std_copy::union_text_(value_1),
             s->color, s->at);  SNK_KEEP(snk_u, snk_u_1, snk_u_2, snk_u_3); SNK_CHECK_GC(54);
@@ -137,7 +136,7 @@ void main()
     Node* d = snakehead::dyn::to_object<Node>(deepcopy_1, false);
             SNK_KEEP(d, deepcopy_1); SNK_CHECK_GC(55);
     d->tags.append("own");
-    if (d->next != nullptr) {
+    if (d->next != snakehead::none) {
         // L58: d.next.name = "b2"
         SNK_REQUIRE(snakehead::not_none_store_ok(d->next, "name"), 58);  SNK_GC();
         snakehead::not_none(d->next)->name =
@@ -145,7 +144,7 @@ void main()
         // L59: if d.next.next is not None:
         //          d.next.next.name = "the copy itself"
         SNK_REQUIRE(snakehead::not_none_attr_ok(d->next, "next"), 59);
-        if (snakehead::not_none(d->next)->next != nullptr) {
+        if (snakehead::not_none(d->next)->next != snakehead::none) {
             // L60: d.next.next.name = "the copy itself"
             SNK_REQUIRE(snakehead::not_none_attr_ok(d->next, "next"), 60);
             Node* value_2 = snakehead::not_none(d->next)->next;  SNK_KEEP(value_2);

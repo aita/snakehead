@@ -24,8 +24,8 @@ void work(snakehead::Int n, snakehead::list<snakehead::str> out_)
 {
     SNK_DEF("work", 9, void);
     SNK_ROOTS(n, out_, (snakehead::str) value_1, (::snk::re::Match<snakehead::str>*) m,
-            (std::variant<snakehead::str, std::monostate>) group_1, (snakehead::str) tmp_1,
-            (std::variant<snakehead::str, std::monostate>) group_2, (snakehead::str) tmp_2,
+            (snakehead::Optional<snakehead::str>) group_1, (snakehead::str) tmp_1,
+            (snakehead::Optional<snakehead::str>) group_2, (snakehead::str) tmp_2,
             (::snk::re::Pattern<snakehead::str>*) p, (snakehead::str) value_2,
             (snakehead::str) sub_1, (snakehead::str) value_3);
 
@@ -38,16 +38,16 @@ void work(snakehead::Int n, snakehead::list<snakehead::str> out_)
             ::snk::re::Match<snakehead::str>* m =
                     snakehead::load_global(::snk::std_re_threads::NUM)->search(value_1, 0,
                     std::int64_t{4611686018427387903});  SNK_KEEP(m); SNK_CHECK(11);
-            if (m != nullptr && snakehead::small(snakehead::mod64(i, 100)) == n) {
+            if (m != snakehead::none && snakehead::small(snakehead::mod64(i, 100)) == n) {
                 // L13: out.append(m.group(1) + m.group(2))
-                std::variant<snakehead::str, std::monostate> group_1 =
+                snakehead::Optional<snakehead::str> group_1 =
                         m->group(std::variant<snakehead::Int, snakehead::str>{
                         std::in_place_index<0>, 1});  SNK_KEEP(group_1); SNK_CHECK(13);
                 SNK_REQUIRE(snakehead::not_none_or(group_1,
                         "unsupported operand type(s) for +: 'NoneType' and 'str'"), 13);
                         SNK_KEEP(group_1);
                 snakehead::str tmp_1 = snakehead::not_none(group_1);  SNK_KEEP(tmp_1);
-                std::variant<snakehead::str, std::monostate> group_2 =
+                snakehead::Optional<snakehead::str> group_2 =
                         m->group(std::variant<snakehead::Int, snakehead::str>{
                         std::in_place_index<0>, 2});  SNK_KEEP(group_2); SNK_CHECK(13);
                 SNK_REQUIRE(snakehead::not_none_or(group_2,
@@ -71,7 +71,7 @@ void work(snakehead::Int n, snakehead::list<snakehead::str> out_)
             ::snk::re::Match<snakehead::str>* match_1 =
                     p->match(value_2 + "b", 0, std::int64_t{4611686018427387903});
                     SNK_DROP(p, value_2); SNK_CHECK(15);
-            if (!(match_1 != nullptr)) {
+            if (!(match_1 != snakehead::none)) {
                 out_.append("bad");
             }
             // L17: if re.sub(r"\d", "#", f"k{i}") != "k" + "#" * len(str(i)):
@@ -129,7 +129,7 @@ void main()
                     SNK_KEEP(_call2_1); SNK_DROP(function, item_1);
             ::snk::threading::Thread* thread_1 =
                     snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call2_1,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "work");
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "work");
                     SNK_DROP(_call2_1); SNK_CHECK(23);
             snk_h_comp_23_9.append(thread_1);
         }
@@ -143,7 +143,7 @@ void main()
     }
     for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(26);
-        t->join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(27);
+        t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(27);
     }
             SNK_DROP(t, ts);
     snakehead::print(outs);  SNK_KEEP(outs); SNK_DROP(outs); SNK_CHECK_GC(28);

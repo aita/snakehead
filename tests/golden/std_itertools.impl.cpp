@@ -353,39 +353,39 @@ void main()
                     snakehead::Iterator<double>*>>*) generator_35,
                     (snakehead::shadow::ErasedWide) snk_held_9,
                     (
-                    snakehead::list<std::pair<std::variant<snakehead::Int, std::monostate>,
-                    std::variant<snakehead::Int, std::monostate>>>) snk_h_comp_69_10,
+                    snakehead::list<std::pair<snakehead::Optional<snakehead::Int>,
+                    snakehead::Optional<snakehead::Int>>>) snk_h_comp_69_10,
                     (
-                    std::pair<std::variant<snakehead::Int, std::monostate>,
-                    std::variant<snakehead::Int, std::monostate>>) snk_h_v_p_69_10,
+                    std::pair<snakehead::Optional<snakehead::Int>,
+                    snakehead::Optional<snakehead::Int>>) snk_h_v_p_69_10,
                     (::snk::itertools::zip_longest<snakehead::Int>*) zip_longest_1,
                     (
-                    snakehead::list<std::pair<std::variant<snakehead::str, std::monostate>,
-                    std::variant<snakehead::str, std::monostate>>>) snk_h_comp_69_75,
+                    snakehead::list<std::pair<snakehead::Optional<snakehead::str>,
+                    snakehead::Optional<snakehead::str>>>) snk_h_comp_69_75,
                     (
-                    std::pair<std::variant<snakehead::str, std::monostate>,
-                    std::variant<snakehead::str, std::monostate>>) snk_h_v_p_69_75,
+                    std::pair<snakehead::Optional<snakehead::str>,
+                    snakehead::Optional<snakehead::str>>) snk_h_v_p_69_75,
                     (::snk::itertools::zip_longest<snakehead::str>*) zip_longest_2,
                     (
-                    snakehead::list<std::pair<std::variant<snakehead::Int, std::monostate>,
-                    std::variant<snakehead::Int, std::monostate>>>) snk_h_comp_70_10,
+                    snakehead::list<std::pair<snakehead::Optional<snakehead::Int>,
+                    snakehead::Optional<snakehead::Int>>>) snk_h_comp_70_10,
                     (
-                    std::pair<std::variant<snakehead::Int, std::monostate>,
-                    std::variant<snakehead::Int, std::monostate>>) snk_h_v_p_70_10,
+                    std::pair<snakehead::Optional<snakehead::Int>,
+                    snakehead::Optional<snakehead::Int>>) snk_h_v_p_70_10,
                     (::snk::itertools::zip_longest<snakehead::Int>*) zip_longest_3,
                     (
-                    snakehead::list<std::pair<std::variant<snakehead::Int, std::monostate>,
-                    std::variant<snakehead::Int, std::monostate>>>) snk_h_comp_70_57,
+                    snakehead::list<std::pair<snakehead::Optional<snakehead::Int>,
+                    snakehead::Optional<snakehead::Int>>>) snk_h_comp_70_57,
                     (
-                    std::pair<std::variant<snakehead::Int, std::monostate>,
-                    std::variant<snakehead::Int, std::monostate>>) snk_h_v_p_70_57,
+                    std::pair<snakehead::Optional<snakehead::Int>,
+                    snakehead::Optional<snakehead::Int>>) snk_h_v_p_70_57,
                     (::snk::itertools::zip_longest<snakehead::Int>*) zip_longest_4,
                     (
-                    snakehead::list<std::pair<std::variant<snakehead::Int, std::monostate>,
-                    std::variant<snakehead::Int, std::monostate>>>) snk_h_comp_71_10,
+                    snakehead::list<std::pair<snakehead::Optional<snakehead::Int>,
+                    snakehead::Optional<snakehead::Int>>>) snk_h_comp_71_10,
                     (
-                    std::pair<std::variant<snakehead::Int, std::monostate>,
-                    std::variant<snakehead::Int, std::monostate>>) snk_h_v_p_71_10,
+                    std::pair<snakehead::Optional<snakehead::Int>,
+                    snakehead::Optional<snakehead::Int>>) snk_h_v_p_71_10,
                     (snakehead::Iterator<snakehead::Int>*) islice_1,
                     (::snk::itertools::zip_longest<snakehead::Int>*) zip_longest_5));
     // L17: print(next(c), next(c), next(c))
@@ -398,9 +398,8 @@ void main()
             snakehead::make<::snk::std_itertools::squares>();
     snakehead::Iterator<snakehead::Int>* first =
             ::snk::itertools::islice<snakehead::Int>(iterable,
-            snakehead::tuple_of<std::variant<snakehead::Int, std::monostate>>{
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 5}});
-            SNK_CHECK(18);
+            snakehead::tuple_of<snakehead::Optional<snakehead::Int>>{
+            snakehead::Optional<snakehead::Int>{snakehead::some, 5}});  SNK_CHECK(18);
     // L19: print([x for x in first])
     snakehead::list<snakehead::Int> snk_h_comp_19_10;  SNK_KEEP(snk_h_comp_19_10);
     snakehead::Int snk_h_v_x_19_10;  SNK_KEEP(snk_h_v_x_19_10);
@@ -427,10 +426,10 @@ void main()
         };
         return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
     }()),
-            snakehead::tuple_of<std::variant<snakehead::Int, std::monostate>>{
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 8},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3}});
+            snakehead::tuple_of<snakehead::Optional<snakehead::Int>>{
+            snakehead::Optional<snakehead::Int>{snakehead::some, 2},
+            snakehead::Optional<snakehead::Int>{snakehead::some, 8},
+            snakehead::Optional<snakehead::Int>{snakehead::some, 3}});
             SNK_KEEP(some); SNK_CHECK_GC(20);
     // L21: print([x for x in some])
     snakehead::list<snakehead::Int> snk_h_comp_21_10;  SNK_KEEP(snk_h_comp_21_10);
@@ -446,9 +445,9 @@ void main()
     snakehead::Iterator<snakehead::str>* tail =
             ::snk::itertools::islice<snakehead::str>(
             snakehead::iter_list(snakehead::str("abcdefg").chars()),
-            snakehead::tuple_of<std::variant<snakehead::Int, std::monostate>>{
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 4},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}});
+            snakehead::tuple_of<snakehead::Optional<snakehead::Int>>{
+            snakehead::Optional<snakehead::Int>{snakehead::some, 4},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}});
             SNK_KEEP(tail); SNK_CHECK_GC(22);
     // L23: print([x for x in tail])
     snakehead::list<snakehead::str> snk_h_comp_23_10;  SNK_KEEP(snk_h_comp_23_10);
@@ -480,8 +479,7 @@ void main()
     snakehead::str snk_h_v_x_26_10;  SNK_KEEP(snk_h_v_x_26_10);
     ::snk::itertools::repeat<snakehead::str>* repeat_1 =
             snakehead::make<::snk::itertools::repeat<snakehead::str>>("x",
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3});
-            SNK_KEEP(repeat_1);
+            snakehead::Optional<snakehead::Int>{snakehead::some, 3});  SNK_KEEP(repeat_1);
     while (repeat_1->snk_h_next(snk_h_v_x_26_10)) {  SNK_KEEP(snk_h_v_x_26_10); SNK_GC_POLL(26);
         snk_h_comp_26_10.append(snk_h_v_x_26_10);
     }
@@ -491,8 +489,7 @@ void main()
     snakehead::Int snk_h_v_x_26_49;  SNK_KEEP(snk_h_v_x_26_49);
     ::snk::itertools::repeat<snakehead::Int>* repeat_2 =
             snakehead::make<::snk::itertools::repeat<snakehead::Int>>(1,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -2});
-            SNK_KEEP(repeat_2);
+            snakehead::Optional<snakehead::Int>{snakehead::some, -2});  SNK_KEEP(repeat_2);
     while (repeat_2->snk_h_next(snk_h_v_x_26_49)) {  SNK_KEEP(snk_h_v_x_26_49); SNK_GC_POLL(26);
         snk_h_comp_26_49.append(snk_h_v_x_26_49);
     }
@@ -526,7 +523,7 @@ void main()
     ::snk::itertools::accumulate<snakehead::Int>* accumulate_1 =
             snakehead::make<::snk::itertools::accumulate<snakehead::Int>>(
             snakehead::iter_list(snakehead::list<snakehead::Int>{1, 2, 3, 4}), nullptr,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(accumulate_1); SNK_GC();
     SNK_TRY {
         while (accumulate_1->snk_h_next(snk_h_v_x_28_10)) {
@@ -542,8 +539,7 @@ void main()
     ::snk::itertools::accumulate<snakehead::Int>* accumulate_2 =
             snakehead::make<::snk::itertools::accumulate<snakehead::Int>>(
             snakehead::iter_list(snakehead::list<snakehead::Int>{3, 1, 4}),
-            ::snk::std_itertools::larger,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            ::snk::std_itertools::larger, snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(accumulate_2); SNK_GC();
     SNK_TRY {
         while (accumulate_2->snk_h_next(snk_h_v_x_28_49)) {
@@ -564,8 +560,7 @@ void main()
     ::snk::itertools::accumulate<double>* accumulate_3 =
             snakehead::make<::snk::itertools::accumulate<double>>(
             snakehead::iter_list(snakehead::list<double>{1.5, 2.5}), nullptr,
-            std::variant<double, std::monostate>{std::in_place_index<0>, 10.0});
-            SNK_KEEP(accumulate_3); SNK_GC();
+            snakehead::Optional<double>{snakehead::some, 10.0});  SNK_KEEP(accumulate_3); SNK_GC();
     SNK_TRY {
         while (accumulate_3->snk_h_next(snk_h_v_x_29_10)) {  SNK_GC_POLL(29);
             snk_h_comp_29_10.append(snk_h_v_x_29_10);
@@ -579,7 +574,7 @@ void main()
     ::snk::itertools::accumulate<snakehead::str>* accumulate_4 =
             snakehead::make<::snk::itertools::accumulate<snakehead::str>>(
             snakehead::iter_list(snakehead::list<snakehead::str>{"a", "b", "c"}), nullptr,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
             SNK_KEEP(accumulate_4); SNK_DROP(c); SNK_GC();
     SNK_TRY {
         while (accumulate_4->snk_h_next(snk_h_v_x_29_61)) {
@@ -603,7 +598,7 @@ void main()
     snakehead::fn<snakehead::Int(snakehead::Int, snakehead::Int)> func = lambda_closure_0{};
     ::snk::itertools::accumulate<snakehead::Int>* accumulate_5 =
             snakehead::make<::snk::itertools::accumulate<snakehead::Int>>(iterable_1, func,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(accumulate_5); SNK_DROP(iterable_1);
     SNK_TRY {
         while (accumulate_5->snk_h_next(snk_h_v_x_30_10)) {
@@ -764,7 +759,7 @@ void main()
     snakehead::Iterator<snakehead::tuple_of<snakehead::Int>>* permutations_1 =
             ::snk::itertools::permutations<snakehead::Int>(
             snakehead::iter_list(snakehead::list<snakehead::Int>{1, 2, 3}),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2});
+            snakehead::Optional<snakehead::Int>{snakehead::some, 2});
             SNK_KEEP(permutations_1); SNK_CHECK_GC(37);
     snakehead::Iterator<snakehead::tuple_of<snakehead::Int>>* generator_5 = permutations_1;
             SNK_KEEP(generator_5); SNK_DROP(permutations_1);
@@ -787,7 +782,7 @@ void main()
     snakehead::Iterator<snakehead::tuple_of<snakehead::str>>* permutations_2 =
             ::snk::itertools::permutations<snakehead::str>(
             snakehead::iter_list(snakehead::str("abc").chars()),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(permutations_2); SNK_CHECK_GC(38);
     snakehead::Iterator<snakehead::tuple_of<snakehead::str>>* generator_6 = permutations_2;
             SNK_KEEP(generator_6); SNK_DROP(permutations_2);
@@ -1410,34 +1405,30 @@ void main()
             SNK_KEEP(snk_h_comp_67_10); SNK_DROP(snk_h_comp_67_10); SNK_GC();
     // L69: print([p for p in itertools.zip_longest([1, 2, 3], [4], fillvalue=0)], [p for p in
     //         itertools.zip_longest("ab", "wxyz")])
-    snakehead::list<std::pair<std::variant<snakehead::Int, std::monostate>,
-            std::variant<snakehead::Int, std::monostate>>> snk_h_comp_69_10;
-            SNK_KEEP(snk_h_comp_69_10);
-    std::pair<std::variant<snakehead::Int, std::monostate>,
-            std::variant<snakehead::Int, std::monostate>> snk_h_v_p_69_10;
-            SNK_KEEP(snk_h_v_p_69_10);
+    snakehead::list<std::pair<snakehead::Optional<snakehead::Int>,
+            snakehead::Optional<snakehead::Int>>> snk_h_comp_69_10;  SNK_KEEP(snk_h_comp_69_10);
+    std::pair<snakehead::Optional<snakehead::Int>,
+            snakehead::Optional<snakehead::Int>> snk_h_v_p_69_10;  SNK_KEEP(snk_h_v_p_69_10);
     ::snk::itertools::zip_longest<snakehead::Int>* zip_longest_1 =
             snakehead::make<::snk::itertools::zip_longest<snakehead::Int>>(
             snakehead::iter_list(snakehead::list<snakehead::Int>{1, 2, 3}),
             snakehead::iter_list(snakehead::list<snakehead::Int>{4}),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 0});
+            snakehead::Optional<snakehead::Int>{snakehead::some, 0});
             SNK_KEEP(zip_longest_1); SNK_GC();
     while (zip_longest_1->snk_h_next(snk_h_v_p_69_10)) {
                 SNK_KEEP(snk_h_v_p_69_10); SNK_GC_POLL(69);
         snk_h_comp_69_10.append(snk_h_v_p_69_10);
     }
             SNK_KEEP(snk_h_v_p_69_10); SNK_DROP(snk_h_v_p_69_10, zip_longest_1); SNK_CHECK(69);
-    snakehead::list<std::pair<std::variant<snakehead::str, std::monostate>,
-            std::variant<snakehead::str, std::monostate>>> snk_h_comp_69_75;
-            SNK_KEEP(snk_h_comp_69_75);
-    std::pair<std::variant<snakehead::str, std::monostate>,
-            std::variant<snakehead::str, std::monostate>> snk_h_v_p_69_75;
-            SNK_KEEP(snk_h_v_p_69_75);
+    snakehead::list<std::pair<snakehead::Optional<snakehead::str>,
+            snakehead::Optional<snakehead::str>>> snk_h_comp_69_75;  SNK_KEEP(snk_h_comp_69_75);
+    std::pair<snakehead::Optional<snakehead::str>,
+            snakehead::Optional<snakehead::str>> snk_h_v_p_69_75;  SNK_KEEP(snk_h_v_p_69_75);
     ::snk::itertools::zip_longest<snakehead::str>* zip_longest_2 =
             snakehead::make<::snk::itertools::zip_longest<snakehead::str>>(
             snakehead::iter_list(snakehead::str("ab").chars()),
             snakehead::iter_list(snakehead::str("wxyz").chars()),
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
             SNK_KEEP(zip_longest_2); SNK_GC();
     while (zip_longest_2->snk_h_next(snk_h_v_p_69_75)) {
                 SNK_KEEP(snk_h_v_p_69_75); SNK_GC_POLL(69);
@@ -1449,32 +1440,28 @@ void main()
             SNK_DROP(snk_h_comp_69_10, snk_h_comp_69_75); SNK_CHECK_GC(69);
     // L70: print([p for p in itertools.zip_longest(none, [5])], [p for p in
     //         itertools.zip_longest(none, none)])
-    snakehead::list<std::pair<std::variant<snakehead::Int, std::monostate>,
-            std::variant<snakehead::Int, std::monostate>>> snk_h_comp_70_10;
-            SNK_KEEP(snk_h_comp_70_10);
-    std::pair<std::variant<snakehead::Int, std::monostate>,
-            std::variant<snakehead::Int, std::monostate>> snk_h_v_p_70_10;
-            SNK_KEEP(snk_h_v_p_70_10);
+    snakehead::list<std::pair<snakehead::Optional<snakehead::Int>,
+            snakehead::Optional<snakehead::Int>>> snk_h_comp_70_10;  SNK_KEEP(snk_h_comp_70_10);
+    std::pair<snakehead::Optional<snakehead::Int>,
+            snakehead::Optional<snakehead::Int>> snk_h_v_p_70_10;  SNK_KEEP(snk_h_v_p_70_10);
     ::snk::itertools::zip_longest<snakehead::Int>* zip_longest_3 =
             snakehead::make<::snk::itertools::zip_longest<snakehead::Int>>(
             snakehead::iter_list(none), snakehead::iter_list(snakehead::list<snakehead::Int>{5}),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(zip_longest_3, none); SNK_GC();
     while (zip_longest_3->snk_h_next(snk_h_v_p_70_10)) {
                 SNK_KEEP(snk_h_v_p_70_10); SNK_GC_POLL(70);
         snk_h_comp_70_10.append(snk_h_v_p_70_10);
     }
             SNK_KEEP(snk_h_v_p_70_10); SNK_DROP(snk_h_v_p_70_10, zip_longest_3); SNK_CHECK(70);
-    snakehead::list<std::pair<std::variant<snakehead::Int, std::monostate>,
-            std::variant<snakehead::Int, std::monostate>>> snk_h_comp_70_57;
-            SNK_KEEP(snk_h_comp_70_57);
-    std::pair<std::variant<snakehead::Int, std::monostate>,
-            std::variant<snakehead::Int, std::monostate>> snk_h_v_p_70_57;
-            SNK_KEEP(snk_h_v_p_70_57);
+    snakehead::list<std::pair<snakehead::Optional<snakehead::Int>,
+            snakehead::Optional<snakehead::Int>>> snk_h_comp_70_57;  SNK_KEEP(snk_h_comp_70_57);
+    std::pair<snakehead::Optional<snakehead::Int>,
+            snakehead::Optional<snakehead::Int>> snk_h_v_p_70_57;  SNK_KEEP(snk_h_v_p_70_57);
     ::snk::itertools::zip_longest<snakehead::Int>* zip_longest_4 =
             snakehead::make<::snk::itertools::zip_longest<snakehead::Int>>(
             snakehead::iter_list(none), snakehead::iter_list(none),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(zip_longest_4, none); SNK_DROP(none); SNK_GC();
     while (zip_longest_4->snk_h_next(snk_h_v_p_70_57)) {
                 SNK_KEEP(snk_h_v_p_70_57); SNK_GC_POLL(70);
@@ -1486,24 +1473,22 @@ void main()
             SNK_DROP(snk_h_comp_70_10, snk_h_comp_70_57); SNK_CHECK_GC(70);
     // L71: print([p for p in itertools.zip_longest(islice(itertools.count(), 3), [10],
     //         fillvalue=-1)])
-    snakehead::list<std::pair<std::variant<snakehead::Int, std::monostate>,
-            std::variant<snakehead::Int, std::monostate>>> snk_h_comp_71_10;
-            SNK_KEEP(snk_h_comp_71_10);
-    std::pair<std::variant<snakehead::Int, std::monostate>,
-            std::variant<snakehead::Int, std::monostate>> snk_h_v_p_71_10;
-            SNK_KEEP(snk_h_v_p_71_10);
+    snakehead::list<std::pair<snakehead::Optional<snakehead::Int>,
+            snakehead::Optional<snakehead::Int>>> snk_h_comp_71_10;  SNK_KEEP(snk_h_comp_71_10);
+    std::pair<snakehead::Optional<snakehead::Int>,
+            snakehead::Optional<snakehead::Int>> snk_h_v_p_71_10;  SNK_KEEP(snk_h_v_p_71_10);
     // L71: [p for p in itertools.zip_longest(islice(itertools.count(), 3), [10], fillvalue=-1)])
     snakehead::Iterator<snakehead::Int>* iterable_5 =
             snakehead::make<::snk::itertools::count>(0, 1);
     snakehead::Iterator<snakehead::Int>* islice_1 =
             ::snk::itertools::islice<snakehead::Int>(iterable_5,
-            snakehead::tuple_of<std::variant<snakehead::Int, std::monostate>>{
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3}});
+            snakehead::tuple_of<snakehead::Optional<snakehead::Int>>{
+            snakehead::Optional<snakehead::Int>{snakehead::some, 3}});
             SNK_KEEP(islice_1); SNK_CHECK(71);
     ::snk::itertools::zip_longest<snakehead::Int>* zip_longest_5 =
             snakehead::make<::snk::itertools::zip_longest<snakehead::Int>>(islice_1,
             snakehead::iter_list(snakehead::list<snakehead::Int>{10}),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1});
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1});
             SNK_KEEP(zip_longest_5); SNK_DROP(islice_1); SNK_GC();
     while (zip_longest_5->snk_h_next(snk_h_v_p_71_10)) {
                 SNK_KEEP(snk_h_v_p_71_10); SNK_GC_POLL(71);

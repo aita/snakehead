@@ -16,6 +16,12 @@ export module typing_names;
 
 import snakehead;
 
+namespace snk::typing_names {
+
+using snakehead::operator*;
+
+}  // namespace snk::typing_names
+
 export namespace snk::typing_names {
 
 inline constexpr const char* snk_file_ = "typing_names.py";
@@ -83,7 +89,7 @@ void stop(snakehead::str why);
 SNK_SMALL void again(snakehead::str why);
 
 // L30: def positive(x: int | None) -> int:
-snakehead::Int positive(std::variant<snakehead::Int, std::monostate> x);
+snakehead::Int positive(snakehead::Optional<snakehead::Int> x);
 
 // L39: def old(a: List[int], b: Dict[str, int], c: Tuple[int, ...], d: Set[int], e: Type[Parser],
 //         g: FrozenSet[int], h: Text) -> List[str]:

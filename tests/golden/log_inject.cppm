@@ -16,6 +16,12 @@ export module log_inject;
 
 import snakehead;
 
+namespace snk::log_inject {
+
+using snakehead::operator*;
+
+}  // namespace snk::log_inject
+
 export namespace snk::log_inject {
 
 inline constexpr const char* snk_file_ = "log_inject.py";

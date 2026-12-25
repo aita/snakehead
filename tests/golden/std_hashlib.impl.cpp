@@ -67,7 +67,7 @@ void main()
             (snakehead::str) snk_u_19, (snakehead::bytes) pbkdf2_hmac_2));
 
     ::snk::random::Random* rng = snakehead::init_rooted(snakehead::make<::snk::random::Random>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3});
+            snakehead::Optional<snakehead::Int>{snakehead::some, 3});
             SNK_KEEP(rng); SNK_CHECK_GC(8);
     snakehead::list<snakehead::str> names = [] {
         static constexpr snakehead::TextRow snk_rows_[] = {
@@ -139,8 +139,8 @@ void main()
                     //         63, 64, 65, 111, 112, 127, 128, 129, 1000, 5000)]
                     snakehead::Int randrange_1 =
                             rng->randrange(256,
-                            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                            1);  SNK_CHECK(10);
+                            snakehead::Optional<snakehead::Int>{snakehead::nothing}, 1);
+                            SNK_CHECK(10);
                     snk_h_comp_10_19.append(randrange_1);
                 }
             } else {
@@ -154,8 +154,8 @@ void main()
                         //         56, 63, 64, 65, 111, 112, 127, 128, 129, 1000, 5000)]
                         snakehead::Int randrange_2 =
                                 rng->randrange(256,
-                                std::variant<snakehead::Int, std::monostate>{
-                                std::in_place_index<1>}, 1);  SNK_CHECK(10);
+                                snakehead::Optional<snakehead::Int>{snakehead::nothing}, 1);
+                                SNK_CHECK(10);
                         snk_h_comp_10_19.append(randrange_2);
                     }
                 }
@@ -180,7 +180,7 @@ void main()
             ::snk::hashlib::Hash_* new_1 = ::snk::hashlib::new_(name, text, true);
                     SNK_KEEP(new_1); SNK_CHECK(15);
             snakehead::str hexdigest_1 = new_1->hexdigest(
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing});
                     SNK_DROP(new_1); SNK_CHECK(15);
             snakehead::print(hexdigest_1);  SNK_CHECK(15);
             whole->update(text);  SNK_CHECK(16);
@@ -189,20 +189,20 @@ void main()
             // L19: print(before.hexdigest()[:20], whole.hexdigest()[:20], before.digest() ==
             //         whole.digest())
             snakehead::str hexdigest_2 = before->hexdigest(
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing});
                     SNK_KEEP(hexdigest_2); SNK_CHECK(19);
             snakehead::str snk_u = hexdigest_2.slice(0, 20);
                     SNK_KEEP(snk_u); SNK_DROP(hexdigest_2);
             snakehead::str hexdigest_3 = whole->hexdigest(
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing});
                     SNK_KEEP(hexdigest_3); SNK_CHECK(19);
             snakehead::str snk_u_1 = hexdigest_3.slice(0, 20);
                     SNK_KEEP(snk_u_1); SNK_DROP(hexdigest_3);
             snakehead::bytes digest_1 = before->digest(
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing});
                     SNK_KEEP(digest_1); SNK_DROP(before); SNK_CHECK(19);
             snakehead::bytes digest_2 = whole->digest(
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing});
                     SNK_KEEP(digest_2); SNK_CHECK(19);
             snakehead::print(snk_u, snk_u_1, digest_1 == digest_2);
                     SNK_KEEP(snk_u, snk_u_1); SNK_DROP(digest_1, digest_2, snk_u, snk_u_1);
@@ -216,13 +216,13 @@ void main()
     ::snk::hashlib::Hash_* new_2 = ::snk::hashlib::new_("SHA256", snakehead::bytes_literal<"abc">(),
             true);  SNK_KEEP(new_2); SNK_CHECK_GC(20);
     snakehead::bytes digest_3 = new_2->digest(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(digest_3); SNK_DROP(new_2); SNK_CHECK(20);
     ::snk::hashlib::Hash_* sha256_1 =
             ::snk::hashlib::sha256(snakehead::bytes_literal<"abc">(), true);
             SNK_KEEP(sha256_1); SNK_CHECK_GC(20);
     snakehead::bytes digest_4 = sha256_1->digest(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(digest_4); SNK_DROP(sha256_1); SNK_CHECK(20);
     ::snk::hashlib::Hash_* sha256_2 = ::snk::hashlib::sha256(snakehead::bytes_literal<"">(), false);
             SNK_KEEP(sha256_2); SNK_CHECK_GC(20);
@@ -247,17 +247,16 @@ void main()
             snakehead::Int snk_u_3 = shake->digest_size;  SNK_KEEP(snk_u_3);
             snakehead::Int snk_u_4 = shake->block_size;  SNK_KEEP(snk_u_4);
             snakehead::bytes digest_5 = shake->digest(
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 0});
+                    snakehead::Optional<snakehead::Int>{snakehead::some, 0});
                     SNK_KEEP(digest_5); SNK_CHECK(22);
             snakehead::str hexdigest_4 = shake->hexdigest(
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 10});
+                    snakehead::Optional<snakehead::Int>{snakehead::some, 10});
                     SNK_KEEP(hexdigest_4); SNK_CHECK(22);
             snakehead::bytes digest_6 = shake->digest(
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 5000});
-                    SNK_CHECK(22);
+                    snakehead::Optional<snakehead::Int>{snakehead::some, 5000});  SNK_CHECK(22);
             snakehead::Int snk_u_5 = snakehead::len(digest_6);  SNK_KEEP(snk_u_5);
             snakehead::str hexdigest_5 = shake->hexdigest(
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 400});
+                    snakehead::Optional<snakehead::Int>{snakehead::some, 400});
                     SNK_KEEP(hexdigest_5); SNK_CHECK(22);
             snakehead::str snk_u_6 = hexdigest_5.slice(-20,
                     snakehead::int_constant<std::int64_t{9223372036854775807}>());
@@ -272,24 +271,24 @@ void main()
     ::snk::hashlib::Hash_* md5_1 = ::snk::hashlib::md5(snakehead::bytes_literal<"a">(), true);
             SNK_KEEP(md5_1); SNK_CHECK_GC(23);
     snakehead::str hexdigest_6 = md5_1->hexdigest(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(hexdigest_6); SNK_DROP(md5_1); SNK_CHECK(23);
     ::snk::hashlib::Hash_* sha1_1 = ::snk::hashlib::sha1(snakehead::bytes_literal<"a">(), true);
             SNK_KEEP(sha1_1); SNK_CHECK_GC(23);
     snakehead::str hexdigest_7 = sha1_1->hexdigest(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(hexdigest_7); SNK_DROP(sha1_1); SNK_CHECK(23);
     ::snk::hashlib::Hash_* sha224_1 = ::snk::hashlib::sha224(snakehead::bytes_literal<"a">(), true);
             SNK_KEEP(sha224_1); SNK_CHECK_GC(23);
     snakehead::str hexdigest_8 = sha224_1->hexdigest(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(hexdigest_8); SNK_DROP(sha224_1); SNK_CHECK(23);
     snakehead::str snk_u_7 = hexdigest_8.slice(0, 9);
             SNK_KEEP(snk_u_7); SNK_DROP(hexdigest_8); SNK_GC();
     ::snk::hashlib::Hash_* sha384_1 = ::snk::hashlib::sha384(snakehead::bytes_literal<"a">(), true);
             SNK_KEEP(sha384_1); SNK_CHECK_GC(23);
     snakehead::str hexdigest_9 = sha384_1->hexdigest(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(hexdigest_9); SNK_DROP(sha384_1); SNK_CHECK(23);
     snakehead::str snk_u_8 = hexdigest_9.slice(0, 9);
             SNK_KEEP(snk_u_8); SNK_DROP(hexdigest_9); SNK_GC();
@@ -301,7 +300,7 @@ void main()
     ::snk::hashlib::Hash_* sha512_1 = ::snk::hashlib::sha512(snakehead::bytes_literal<"a">(), true);
             SNK_KEEP(sha512_1); SNK_CHECK_GC(24);
     snakehead::str hexdigest_10 = sha512_1->hexdigest(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(hexdigest_10); SNK_DROP(sha512_1); SNK_CHECK(24);
     snakehead::str snk_u_9 = hexdigest_10.slice(0, 9);
             SNK_KEEP(snk_u_9); SNK_DROP(hexdigest_10); SNK_GC();
@@ -309,7 +308,7 @@ void main()
             ::snk::hashlib::sha3_224(snakehead::bytes_literal<"a">(), true);
             SNK_KEEP(sha3_224_1); SNK_CHECK_GC(24);
     snakehead::str hexdigest_11 = sha3_224_1->hexdigest(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(hexdigest_11); SNK_DROP(sha3_224_1); SNK_CHECK(24);
     snakehead::str snk_u_10 = hexdigest_11.slice(0, 9);
             SNK_KEEP(snk_u_10); SNK_DROP(hexdigest_11); SNK_GC();
@@ -317,7 +316,7 @@ void main()
             ::snk::hashlib::sha3_256(snakehead::bytes_literal<"a">(), true);
             SNK_KEEP(sha3_256_1); SNK_CHECK_GC(24);
     snakehead::str hexdigest_12 = sha3_256_1->hexdigest(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(hexdigest_12); SNK_DROP(sha3_256_1); SNK_CHECK(24);
     snakehead::str snk_u_11 = hexdigest_12.slice(0, 9);
             SNK_KEEP(snk_u_11); SNK_DROP(hexdigest_12); SNK_GC();
@@ -329,7 +328,7 @@ void main()
             ::snk::hashlib::sha3_384(snakehead::bytes_literal<"a">(), true);
             SNK_KEEP(sha3_384_1); SNK_CHECK_GC(25);
     snakehead::str hexdigest_13 = sha3_384_1->hexdigest(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(hexdigest_13); SNK_DROP(sha3_384_1); SNK_CHECK(25);
     snakehead::str snk_u_12 = hexdigest_13.slice(0, 9);
             SNK_KEEP(snk_u_12); SNK_DROP(hexdigest_13); SNK_GC();
@@ -337,7 +336,7 @@ void main()
             ::snk::hashlib::sha3_512(snakehead::bytes_literal<"a">(), true);
             SNK_KEEP(sha3_512_1); SNK_CHECK_GC(25);
     snakehead::str hexdigest_14 = sha3_512_1->hexdigest(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(hexdigest_14); SNK_DROP(sha3_512_1); SNK_CHECK(25);
     snakehead::str snk_u_13 = hexdigest_14.slice(0, 9);
             SNK_KEEP(snk_u_13); SNK_DROP(hexdigest_14); SNK_GC();
@@ -369,14 +368,14 @@ void main()
     ::snk::hashlib::Hash_* sha256_3 = ::snk::hashlib::sha256(big, true);
             SNK_KEEP(sha256_3); SNK_CHECK(28);
     snakehead::str hexdigest_15 = sha256_3->hexdigest(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(hexdigest_15); SNK_DROP(sha256_3); SNK_CHECK(28);
     ::snk::hashlib::Hash_* blake2b_1 =
             ::snk::hashlib::blake2b(big, 64, snakehead::bytes_literal<"">(),
             snakehead::bytes_literal<"">(), snakehead::bytes_literal<"">(), 1, 1, 0, 0, 0, 0, false,
             true);  SNK_KEEP(blake2b_1); SNK_DROP(big); SNK_CHECK_GC(28);
     snakehead::str hexdigest_16 = blake2b_1->hexdigest(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(hexdigest_16); SNK_DROP(blake2b_1); SNK_CHECK(28);
     snakehead::print(hexdigest_15, hexdigest_16.slice(0, 16));
             SNK_KEEP(hexdigest_15); SNK_DROP(hexdigest_15, hexdigest_16); SNK_CHECK_GC(28);
@@ -393,7 +392,7 @@ void main()
     snakehead::str snk_u_15 = b->name;  SNK_KEEP(snk_u_15);
     snakehead::Int snk_u_16 = b->digest_size;  SNK_KEEP(snk_u_16);
     snakehead::str hexdigest_17 = b->hexdigest(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(hexdigest_17); SNK_CHECK(32);
     ::snk::hashlib::Hash_* copy_1 = b->copy();  SNK_KEEP(copy_1); SNK_DROP(b); SNK_CHECK(32);
     snakehead::print(snk_u_15, snk_u_16, hexdigest_17, copy_1->digest_size);
@@ -407,8 +406,7 @@ void main()
     snakehead::str snk_u_17 = s->name;  SNK_KEEP(snk_u_17);
     snakehead::Int snk_u_18 = s->digest_size;  SNK_KEEP(snk_u_18);
     snakehead::str hexdigest_18 = s->hexdigest(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-            SNK_DROP(s); SNK_CHECK(35);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_DROP(s); SNK_CHECK(35);
     snakehead::print(snk_u_17, snk_u_18, hexdigest_18);
             SNK_KEEP(snk_u_17, snk_u_18); SNK_DROP(snk_u_17); SNK_CHECK_GC(35);
     {
@@ -421,7 +419,7 @@ void main()
                     snakehead::bytes_literal<"">(), 1, 1, 0, 0, 0, 0, false, true);
                     SNK_KEEP(blake2b_2); SNK_CHECK(37);
             snakehead::str hexdigest_19 = blake2b_2->hexdigest(
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing});
                     SNK_DROP(blake2b_2); SNK_CHECK(37);
             snakehead::print(hexdigest_19);  SNK_CHECK(37);
         }
@@ -446,15 +444,15 @@ void main()
                             SNK_CHECK(41);
                     snakehead::bytes pbkdf2_hmac_1 =
                             ::snk::hashlib::pbkdf2_hmac(name, password, value_1, rounds,
-                            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+                            snakehead::Optional<snakehead::Int>{snakehead::nothing});
                             SNK_KEEP(pbkdf2_hmac_1); SNK_DROP(password); SNK_CHECK(41);
                     snakehead::str snk_u_19 = pbkdf2_hmac_1.hex().slice(0, 32);
                             SNK_KEEP(snk_u_19); SNK_DROP(pbkdf2_hmac_1);
                     snakehead::bytes pbkdf2_hmac_2 =
                             ::snk::hashlib::pbkdf2_hmac(name, snakehead::bytes_literal<"p">() * 200,
                             snakehead::bytes_literal<"">(), rounds,
-                            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                            150});  SNK_KEEP(pbkdf2_hmac_2); SNK_CHECK(41);
+                            snakehead::Optional<snakehead::Int>{snakehead::some, 150});
+                            SNK_KEEP(pbkdf2_hmac_2); SNK_CHECK(41);
                     snakehead::str snk_u_20 = pbkdf2_hmac_2.hex().slice(-16,
                             snakehead::int_constant<std::int64_t{9223372036854775807}>());
                             SNK_DROP(pbkdf2_hmac_2);
@@ -544,17 +542,17 @@ void errors()
                 } else if (turn == 14) {
                     ::snk::hashlib::pbkdf2_hmac("sha1", snakehead::bytes_literal<"">(),
                             snakehead::bytes_literal<"">(), 0,
-                            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+                            snakehead::Optional<snakehead::Int>{snakehead::nothing});
                             SNK_CHECK(76);
                 } else if (turn == 15) {
                     ::snk::hashlib::pbkdf2_hmac("sha1", snakehead::bytes_literal<"">(),
                             snakehead::bytes_literal<"">(), 1,
-                            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                            0});  SNK_CHECK(78);
+                            snakehead::Optional<snakehead::Int>{snakehead::some, 0});
+                            SNK_CHECK(78);
                 } else if (turn == 16) {
                     ::snk::hashlib::pbkdf2_hmac("sha1", snakehead::bytes_literal<"">(),
                             snakehead::bytes_literal<"">(), 1,
-                            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
+                            snakehead::Optional<snakehead::Int>{snakehead::some,
                             std::int64_t{2147483648}});  SNK_CHECK(80);
                 } else if (turn == 17) {
                     ::snk::hashlib::pbkdf2_hmac("sha1", snakehead::bytes_literal<"">(),
@@ -563,7 +561,7 @@ void errors()
                             []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
                             &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}};
                             return snakehead::bigint::constant_int(k); }()),
-                            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+                            snakehead::Optional<snakehead::Int>{snakehead::nothing});
                             SNK_CHECK(82);
                 } else if (turn == 18) {
                     ::snk::hashlib::blake2b(snakehead::bytes_literal<"">(), 64,

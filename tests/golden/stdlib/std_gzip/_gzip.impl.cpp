@@ -137,7 +137,7 @@ namespace snk::_gzip {
 // mtime can be used to set the modification time.
 // The modification time is set to 0 by default, for reproducibility.
 snakehead::bytes compress(snakehead::bytes data, snakehead::Int compresslevel,
-        std::variant<double, std::monostate> mtime)
+        snakehead::Optional<double> mtime)
 {
     SNK_LIB_FRAME(snakehead::bytes);
     SNK_ROOTS_IN(snakehead::ctx(), (snakehead::bytes) gzip_data, (snakehead::Int) value_1,
@@ -148,11 +148,11 @@ snakehead::bytes compress(snakehead::bytes data, snakehead::Int compresslevel,
             SNK_KEEP(gzip_data); SNK_CHECK(82);
     // L83: seconds = int(time.time()) if mtime is None else int(mtime)
     snakehead::Int value_1;  SNK_KEEP(value_1);
-    if (mtime.index() == 1) {
+    if (mtime == snakehead::none) {
         snakehead::Int tmp_1 = snakehead::to_int(snakehead::time::time());  SNK_CHECK(83);
         value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
-        snakehead::Int tmp_2 = snakehead::to_int(*std::get_if<0>(&mtime));  SNK_CHECK(83);
+        snakehead::Int tmp_2 = snakehead::to_int(*mtime);  SNK_CHECK(83);
         value_1 = tmp_2;  SNK_KEEP(value_1);
     }
     snakehead::Int seconds = value_1;  SNK_KEEP(seconds);

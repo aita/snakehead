@@ -399,7 +399,7 @@ void buttons()
             SNK_KEEP(best, controls); SNK_CHECK_GC(78);
     // L79: print(best.text() if best is not None else "none", controls.longest() is None)
     snakehead::str value_1;  SNK_KEEP(value_1);
-    if (best != nullptr) {
+    if (best != snakehead::none) {
         snakehead::str text_14 = snakehead::str(
                 snakehead::host_call([](const auto& o, auto... a) { return o->text(a...); }, best));
                 SNK_KEEP(text_14, best); SNK_CHECK_GC(79);
@@ -411,7 +411,7 @@ void buttons()
             [](const auto& o, auto... a) { return o->longest(a...); }, controls,
             snakehead::host_none<controls::Button*>());
             SNK_KEEP(longest_1, controls); SNK_CHECK_GC(79);
-    snakehead::print(value_1, longest_1 == nullptr);  SNK_KEEP(value_1); SNK_CHECK_GC(79);
+    snakehead::print(value_1, longest_1 == snakehead::none);  SNK_KEEP(value_1); SNK_CHECK_GC(79);
     // L80: print([controls.button(k, pad=k + "!").text() for k in names])
     snakehead::list<snakehead::str> snk_h_comp_80_10;  SNK_KEEP(snk_h_comp_80_10);
     for (snakehead::str snk_h_v_k_80_10 : names) {  SNK_KEEP(snk_h_v_k_80_10); SNK_GC_POLL(80);
@@ -859,7 +859,7 @@ void derived()
             SNK_REQUIRE(combos.item(1, item_1), 139);  SNK_KEEP(item_1);
             bool snk_u = snakehead::same_object(best, item_1);
             snakehead::str value_2;  SNK_KEEP(value_2);
-            if (best != nullptr) {
+            if (best != snakehead::none) {
                 snakehead::str text_1 = snakehead::str(
                         snakehead::host_call([](const auto& o, auto... a) { return o->text(a...); },
                         best));  SNK_KEEP(best); SNK_CHECK(139);
@@ -887,7 +887,7 @@ void derived()
             SNK_KEEP(best, button_1, c, combos, item_2, item_3); SNK_CHECK_GC(140);
     // L141: print(best.text() if best is not None else "none")
     snakehead::str value_3;  SNK_KEEP(value_3);
-    if (best != nullptr) {
+    if (best != snakehead::none) {
         snakehead::str text_2 = snakehead::str(
                 snakehead::host_call([](const auto& o, auto... a) { return o->text(a...); }, best));
                 SNK_KEEP(text_2, best); SNK_CHECK_GC(141);

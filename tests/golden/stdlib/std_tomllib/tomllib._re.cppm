@@ -16,6 +16,12 @@ import snakehead;
 import datetime;
 import re;
 
+namespace snk::tomllib::_re {
+
+using snakehead::operator*;
+
+}  // namespace snk::tomllib::_re
+
 export namespace snk::tomllib::_re {
 
 snakehead::Any cached_tz(snakehead::Any hour_str, snakehead::Any minute_str,

@@ -1446,10 +1446,9 @@ snakehead::str copyfile(std::variant<::snk::snakehead_files::PathLike*, snakehea
             ::snk::io::open(
             std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
             std::in_place_index<2>, a}, "rb", 0,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, true);
-            SNK_CHECK(92);
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, true);  SNK_CHECK(92);
     ::snk::io::FileIO* tmp_1 = snakehead::overload_member<3>(open_1, "open", "FileIO",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
             SNK_KEEP(tmp_1); SNK_CHECK(92);
@@ -1470,10 +1469,9 @@ snakehead::str copyfile(std::variant<::snk::snakehead_files::PathLike*, snakehea
                     ::snk::io::open(
                     std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
                     std::in_place_index<2>, b}, "wb", 0,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, true);
-                    SNK_CHECK(94);
+                    snakehead::Optional<snakehead::str>{snakehead::nothing},
+                    snakehead::Optional<snakehead::str>{snakehead::nothing},
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}, true);  SNK_CHECK(94);
             ::snk::io::FileIO* tmp_2 = snakehead::overload_member<3>(open_2, "open", "FileIO",
                     "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
                     SNK_KEEP(tmp_2); SNK_CHECK(94);
@@ -1552,11 +1550,10 @@ void copystat(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> sr
              return std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; }, src), true);
             SNK_KEEP(st, src); SNK_CHECK(136);
-    ::snk::os::utime(dst,
-            std::variant<std::pair<double, double>, std::monostate>{std::in_place_index<1>},
-            std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate>{
-            std::in_place_index<0>, std::pair<snakehead::Int, snakehead::Int>{st->st_atime_ns,
-            st->st_mtime_ns}});  SNK_CHECK(137);
+    ::snk::os::utime(dst, snakehead::Optional<std::pair<double, double>>{snakehead::nothing},
+            snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>>{snakehead::some,
+            std::pair<snakehead::Int, snakehead::Int>{st->st_atime_ns, st->st_mtime_ns}});
+            SNK_CHECK(137);
     ::snk::os::chmod(dst, ::snk::stat::S_IMODE(st->st_mode));  SNK_CHECK(138);
 }
 
@@ -1627,7 +1624,7 @@ void rmtree(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path
     snakehead::Int n = snakehead::ffi::int_result(
             snakehead::host_call(ffi_fn_snakehead_system_sys_rmtree_,
             snakehead::ffi::of_bytes(encode_path_1),
-            ignore_errors || onexc != nullptr ? snakehead::Int(1) : snakehead::Int(0)));
+            ignore_errors || onexc != snakehead::none ? snakehead::Int(1) : snakehead::Int(0)));
             SNK_KEEP(n, encode_path_1); SNK_CHECK(314);
     if (n < 0) {
         // L316: raise os_error(n)
@@ -1690,7 +1687,7 @@ void rmtree(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path
                     snakehead::box(snakehead::str("Cannot call rmtree on a symbolic link")));
                     SNK_KEEP(e);
         }
-        if (onexc == nullptr) {
+        if (onexc == snakehead::none) {
             if (what == "u" && ::snk::snakehead_sys::_sys_platform != "win32") {
                 // L331: raise path_error(int(note[1:space].decode("ascii")),
                 //         os.path.dirname(failed))

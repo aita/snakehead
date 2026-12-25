@@ -111,13 +111,12 @@ SNK_SMALL std::variant<Date*, Delta*> Date::operator-(std::variant<Date*, Delta*
 }
 
 // L49: def replace(self, day: int | None = None, times: int = 1) -> "Date | None":
-SNK_SMALL Date* Date::replace(std::variant<snakehead::Int, std::monostate> day,
-        snakehead::Int times)
+SNK_SMALL Date* Date::replace(snakehead::Optional<snakehead::Int> day, snakehead::Int times)
 {
     SNK_DEF("replace", 49, Date*);
 
-    return day.index() == 1 ? nullptr
-            : snakehead::init(snakehead::make<Date>(), *std::get_if<0>(&day) * times);
+    return day == snakehead::none ? nullptr
+            : snakehead::init(snakehead::make<Date>(), *day * times);
 }
 
 // L54: def __init__(self, day: int, hour: int) -> None:
@@ -135,9 +134,8 @@ SNK_SMALL snakehead::Int Stamp::back()
     SNK_DEF("back", 58, snakehead::Int);  SNK_ROOTS(this, (Date*) replace_1, (Date*) d);
 
     // L59: d = super().replace(self.day - 1)
-    Date* replace_1 = Date::replace(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, day - 1}, 1);
-            SNK_KEEP(replace_1); SNK_CHECK_GC(59);
+    Date* replace_1 = Date::replace(snakehead::Optional<snakehead::Int>{snakehead::some, day - 1},
+            1);  SNK_KEEP(replace_1); SNK_CHECK_GC(59);
     Date* d = snakehead::overload_not_none(replace_1, "Date.replace", "Date");
             SNK_KEEP(d, replace_1); SNK_DROP(replace_1); SNK_CHECK_GC(59);
     return d->day;
@@ -302,27 +300,23 @@ void snk_h_top()
     // L105: print(a.replace(4).day, a.replace(4, 3), a.replace(day=2, times=5), a.replace())
     // L105: print(a.replace(4).day, a.replace(4, 3), a.replace(day=2, times=5), a.replace())
     Date* replace_1 = ::snk::overload_methods::a->replace(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 4}, 1);
-            SNK_CHECK(105);
+            snakehead::Optional<snakehead::Int>{snakehead::some, 4}, 1);  SNK_CHECK(105);
     Date* tmp_5 = snakehead::overload_not_none(replace_1, "Date.replace", "Date");
             SNK_KEEP(tmp_5); SNK_CHECK_GC(105);
     snakehead::Int snk_h_print_arg0_105_0 = tmp_5->day;
             SNK_KEEP(snk_h_print_arg0_105_0); SNK_DROP(tmp_5);
     // L105: print(a.replace(4).day, a.replace(4, 3), a.replace(day=2, times=5), a.replace())
     Date* replace_2 = ::snk::overload_methods::a->replace(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 4}, 3);
-            SNK_CHECK(105);
+            snakehead::Optional<snakehead::Int>{snakehead::some, 4}, 3);  SNK_CHECK(105);
     Date* snk_h_print_arg1_105_0 = snakehead::overload_not_none(replace_2, "Date.replace", "Date");
             SNK_KEEP(snk_h_print_arg1_105_0); SNK_CHECK_GC(105);
     // L105: print(a.replace(4).day, a.replace(4, 3), a.replace(day=2, times=5), a.replace())
     Date* replace_3 = ::snk::overload_methods::a->replace(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2}, 5);
-            SNK_CHECK(105);
+            snakehead::Optional<snakehead::Int>{snakehead::some, 2}, 5);  SNK_CHECK(105);
     Date* snk_h_print_arg2_105_0 = snakehead::overload_not_none(replace_3, "Date.replace", "Date");
             SNK_KEEP(snk_h_print_arg2_105_0); SNK_CHECK_GC(105);
     Date* snk_h_print_arg3_105_0 = ::snk::overload_methods::a->replace(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, 1);
-            SNK_CHECK(105);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}, 1);  SNK_CHECK(105);
     snakehead::str snk_h_print_text1_105_0 = snk_h_print_arg1_105_0->str_();
             SNK_DROP(snk_h_print_arg1_105_0); SNK_CHECK(105);
     snakehead::str snk_h_print_text2_105_0 = snk_h_print_arg2_105_0->str_();

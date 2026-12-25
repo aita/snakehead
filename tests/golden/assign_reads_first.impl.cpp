@@ -41,7 +41,7 @@ void ops(bool p, bool q, snakehead::Int n, snakehead::str s)
     a = q && a;
             SNK_ROOTS(n, (snakehead::Int) m, (snakehead::list<snakehead::Int>) xs,
                     (std::pair<snakehead::Int, snakehead::Int>) u,
-                    (std::variant<snakehead::Int, std::monostate>) o,
+                    (snakehead::Optional<snakehead::Int>) o,
                     (snakehead::shadow::ErasedWide) snk_held_1);
     snakehead::print(a);  SNK_GC();
     a = p;
@@ -110,12 +110,11 @@ void ops(bool p, bool q, snakehead::Int n, snakehead::str s)
     u = std::pair<snakehead::Int, snakehead::Int>{std::get<1>(u), std::get<0>(u)};
             SNK_KEEP(u, u); SNK_GC();
     snakehead::print(u);  SNK_KEEP(u); SNK_DROP(u); SNK_CHECK_GC(54);
-    std::variant<snakehead::Int, std::monostate> o =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, n};
+    snakehead::Optional<snakehead::Int> o = snakehead::Optional<snakehead::Int>{snakehead::some, n};
             SNK_KEEP(o); SNK_DROP(n);
-    o = o.index() == 1 ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}
-            : std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-            *std::get_if<0>(&o) + 1};  SNK_KEEP(o, o); SNK_GC();
+    o = o == snakehead::none ? snakehead::Optional<snakehead::Int>{snakehead::nothing}
+            : snakehead::Optional<snakehead::Int>{snakehead::some, *o + 1};
+            SNK_KEEP(o, o); SNK_GC();
     snakehead::print(::snk::assign_reads_first::union_text_(o));  SNK_DROP(o); SNK_CHECK_GC(57);
     {
         auto&& snk_held_1 = snakehead::list<bool>{q && a, a};  SNK_KEEP(snk_held_1);

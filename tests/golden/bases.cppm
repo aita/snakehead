@@ -98,7 +98,7 @@ struct Base : snakehead::Object {
     virtual void note(snakehead::str text);
 
     // L30: def maybe(self, x: float) -> int | None:
-    virtual std::variant<snakehead::Int, std::monostate> maybe(double x);
+    virtual snakehead::Optional<snakehead::Int> maybe(double x);
 
     // L34: def size(self) -> int:
     virtual snakehead::Int size();
@@ -112,7 +112,7 @@ struct T : snakehead::Object {
     static const snakehead::Descriptor descriptor;
 
     // L61: def off(self) -> int | None:
-    virtual std::variant<snakehead::Int, std::monostate> off();
+    virtual snakehead::Optional<snakehead::Int> off();
 
     // L64: def f(self, n: int) -> object:
     SNK_SMALL snakehead::Any f(snakehead::Int n);
@@ -137,7 +137,7 @@ struct U : T {
     snakehead::str str_();
 
     // L75: def off(self, k: int = 3) -> int:
-    SNK_SMALL std::variant<snakehead::Int, std::monostate> off() override;
+    SNK_SMALL snakehead::Optional<snakehead::Int> off() override;
 
     // L75: def off(self, k: int = 3) -> int:
     virtual snakehead::Int snk_h_own_3_off_U(snakehead::Int k = 3);

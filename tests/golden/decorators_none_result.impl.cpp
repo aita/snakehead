@@ -55,7 +55,7 @@ void say(snakehead::str s)
     }
     // L16: while r is not None:
     //          pass
-    while (nullptr != nullptr) {  SNK_POLL(16);
+    while (nullptr != snakehead::none) {  SNK_POLL(16);
     }
     // L18: print(r)
     snakehead::print(nullptr);  SNK_GC();

@@ -20,6 +20,12 @@ export module csv._core;
 
 import snakehead;
 
+namespace snk::csv::_core {
+
+using snakehead::operator*;
+
+}  // namespace snk::csv::_core
+
 export namespace snk::csv::_core {
 
 struct Dialect;
@@ -60,8 +66,8 @@ struct Dialect : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str delimiter{};
-    std::variant<snakehead::str, std::monostate> quotechar{};
-    std::variant<snakehead::str, std::monostate> escapechar{};
+    snakehead::Optional<snakehead::str> quotechar{};
+    snakehead::Optional<snakehead::str> escapechar{};
     bool doublequote{};
     bool skipinitialspace{};
     snakehead::str lineterminator{};
@@ -73,11 +79,11 @@ struct Dialect : snakehead::Object {
 
     virtual bool snk_h_get0_doublequote();
 
-    SNK_SMALL std::variant<snakehead::str, std::monostate> snk_h_get0_escapechar();
+    SNK_SMALL snakehead::Optional<snakehead::str> snk_h_get0_escapechar();
 
     virtual snakehead::str snk_h_get0_lineterminator();
 
-    virtual std::variant<snakehead::str, std::monostate> snk_h_get0_quotechar();
+    virtual snakehead::Optional<snakehead::str> snk_h_get0_quotechar();
 
     virtual snakehead::Int snk_h_get0_quoting();
 
@@ -106,7 +112,7 @@ struct excel : Dialect {
     SNK_SMALL snakehead::str snk_h_get0_lineterminator() override;
 
     // L42: class excel(Dialect):
-    SNK_SMALL std::variant<snakehead::str, std::monostate> snk_h_get0_quotechar() override;
+    SNK_SMALL snakehead::Optional<snakehead::str> snk_h_get0_quotechar() override;
 
     // L42: class excel(Dialect):
     SNK_SMALL snakehead::Int snk_h_get0_quoting() override;
@@ -147,7 +153,7 @@ struct unix_dialect : Dialect {
     SNK_SMALL snakehead::str snk_h_get0_lineterminator() override;
 
     // L58: class unix_dialect(Dialect):
-    SNK_SMALL std::variant<snakehead::str, std::monostate> snk_h_get0_quotechar() override;
+    SNK_SMALL snakehead::Optional<snakehead::str> snk_h_get0_quotechar() override;
 
     // L58: class unix_dialect(Dialect):
     SNK_SMALL snakehead::Int snk_h_get0_quoting() override;
@@ -159,10 +165,10 @@ struct unix_dialect : Dialect {
 };
 
 inline snakehead::str snk_h_class_DialectZd_delimiter{};
-inline std::variant<snakehead::str, std::monostate> snk_h_class_DialectZd_quotechar =
-        std::variant<snakehead::str, std::monostate>{std::monostate{}};
-inline std::variant<snakehead::str, std::monostate> snk_h_class_DialectZd_escapechar =
-        std::variant<snakehead::str, std::monostate>{std::monostate{}};
+inline snakehead::Optional<snakehead::str> snk_h_class_DialectZd_quotechar =
+        snakehead::Optional<snakehead::str>{std::monostate{}};
+inline snakehead::Optional<snakehead::str> snk_h_class_DialectZd_escapechar =
+        snakehead::Optional<snakehead::str>{std::monostate{}};
 inline bool snk_h_class_DialectZd_doublequote{};
 inline bool snk_h_class_DialectZd_skipinitialspace{};
 inline snakehead::str snk_h_class_DialectZd_lineterminator{};
@@ -180,9 +186,9 @@ namespace snk::csv::_core {
 //         bool, skipinitialspace: bool, lineterminator: str, quoting: int, strict: bool) ->
 //         Dialect:
 SNK_SMALL Dialect* _settings(snakehead::str delimiter,
-        std::variant<snakehead::str, std::monostate> quotechar,
-        std::variant<snakehead::str, std::monostate> escapechar, bool doublequote,
-        bool skipinitialspace, snakehead::str lineterminator, snakehead::Int quoting, bool strict);
+        snakehead::Optional<snakehead::str> quotechar,
+        snakehead::Optional<snakehead::str> escapechar, bool doublequote, bool skipinitialspace,
+        snakehead::str lineterminator, snakehead::Int quoting, bool strict);
 
 }  // namespace snk::csv::_core
 
@@ -208,14 +214,12 @@ export namespace snk::csv::_core {
 // the named dialect with the settings given, checked as CPython checks them. quotechar and
 // escapechar are "" where the dialect's is meant, None for none.
 Dialect* make_dialect(std::variant<Dialect*, snakehead::str> dialect,
-        std::variant<snakehead::str, std::monostate> delimiter,
-        std::variant<snakehead::str, std::monostate> quotechar,
-        std::variant<snakehead::str, std::monostate> escapechar,
-        std::variant<bool, std::monostate> doublequote,
-        std::variant<bool, std::monostate> skipinitialspace,
-        std::variant<snakehead::str, std::monostate> lineterminator,
-        std::variant<snakehead::Int, std::monostate> quoting,
-        std::variant<bool, std::monostate> strict);
+        snakehead::Optional<snakehead::str> delimiter,
+        snakehead::Optional<snakehead::str> quotechar,
+        snakehead::Optional<snakehead::str> escapechar, snakehead::Optional<bool> doublequote,
+        snakehead::Optional<bool> skipinitialspace,
+        snakehead::Optional<snakehead::str> lineterminator,
+        snakehead::Optional<snakehead::Int> quoting, snakehead::Optional<bool> strict);
 
 }  // namespace snk::csv::_core
 
@@ -237,22 +241,19 @@ export namespace snk::csv::_core {
 SNK_SMALL void register_dialect(snakehead::str name,
         std::variant<Dialect*, snakehead::str> dialect =
         std::variant<Dialect*, snakehead::str>{std::in_place_index<1>, "excel"},
-        std::variant<snakehead::str, std::monostate> delimiter =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::str, std::monostate> quotechar =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
-        std::variant<snakehead::str, std::monostate> escapechar =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
-        std::variant<bool, std::monostate> doublequote =
-        std::variant<bool, std::monostate>{std::in_place_index<1>},
-        std::variant<bool, std::monostate> skipinitialspace =
-        std::variant<bool, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::str, std::monostate> lineterminator =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::Int, std::monostate> quoting =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-        std::variant<bool, std::monostate> strict =
-        std::variant<bool, std::monostate>{std::in_place_index<1>});
+        snakehead::Optional<snakehead::str> delimiter =
+        snakehead::Optional<snakehead::str>{snakehead::nothing},
+        snakehead::Optional<snakehead::str> quotechar =
+        snakehead::Optional<snakehead::str>{snakehead::some, ""},
+        snakehead::Optional<snakehead::str> escapechar =
+        snakehead::Optional<snakehead::str>{snakehead::some, ""},
+        snakehead::Optional<bool> doublequote = snakehead::Optional<bool>{snakehead::nothing},
+        snakehead::Optional<bool> skipinitialspace = snakehead::Optional<bool>{snakehead::nothing},
+        snakehead::Optional<snakehead::str> lineterminator =
+        snakehead::Optional<snakehead::str>{snakehead::nothing},
+        snakehead::Optional<snakehead::Int> quoting =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing},
+        snakehead::Optional<bool> strict = snakehead::Optional<bool>{snakehead::nothing});
 
 // L169: def list_dialects() -> list[str]:
 // Return a list of all known dialect names.
@@ -261,8 +262,8 @@ SNK_SMALL snakehead::list<snakehead::str> list_dialects();
 // L177: def field_size_limit(new_limit: int | None = None) -> int:
 // Sets an upper limit on parsed fields.
 SNK_SMALL snakehead::Int field_size_limit(
-        std::variant<snakehead::Int, std::monostate> new_limit =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+        snakehead::Optional<snakehead::Int> new_limit =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
 // L185: def join_strs(row: list[str], d: Dialect) -> str:
 // the line of a row of strs
@@ -316,22 +317,20 @@ inline const snakehead::dyn::Field snk_dyn_Dialect_fields_[] = {
         [](snakehead::Object* o) -> snakehead::Any {
          return snakehead::dyn::boxed(static_cast<Dialect*>(o)->quotechar); },
         [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(v,
+         const auto x = snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(v,
         "str | None"); if (snakehead::raised()) return;
         snakehead::set_field(static_cast<Dialect*>(o), &Dialect::quotechar, &Dialect::fields_set_,
-        1) = snakehead::stored<std::variant<snakehead::str, std::monostate>>(o, x); }, true,
-        nullptr,
+        1) = snakehead::stored<snakehead::Optional<snakehead::str>>(o, x); }, true, nullptr,
         [](snakehead::Object* o) -> bool {
          return snakehead::field_is_set(static_cast<Dialect*>(o), &Dialect::fields_set_, 1); }},
     {"escapechar",
         [](snakehead::Object* o) -> snakehead::Any {
          return snakehead::dyn::boxed(static_cast<Dialect*>(o)->escapechar); },
         [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(v,
+         const auto x = snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(v,
         "str | None"); if (snakehead::raised()) return;
         snakehead::set_field(static_cast<Dialect*>(o), &Dialect::escapechar, &Dialect::fields_set_,
-        2) = snakehead::stored<std::variant<snakehead::str, std::monostate>>(o, x); }, true,
-        nullptr,
+        2) = snakehead::stored<snakehead::Optional<snakehead::str>>(o, x); }, true, nullptr,
         [](snakehead::Object* o) -> bool {
          return snakehead::field_is_set(static_cast<Dialect*>(o), &Dialect::fields_set_, 2); }},
     {"doublequote",

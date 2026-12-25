@@ -19,6 +19,12 @@ export module log_dynamic;
 import snakehead;
 import _snakehead_log;
 
+namespace snk::log_dynamic {
+
+using snakehead::operator*;
+
+}  // namespace snk::log_dynamic
+
 export namespace snk::log_dynamic {
 
 inline constexpr const char* snk_file_ = "log_dynamic.py";

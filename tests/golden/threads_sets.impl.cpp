@@ -523,7 +523,7 @@ void main()
                     snakehead::small(snk_h_v_k_74_9), 300, lost);  SNK_KEEP(_call4_1);
             ::snk::threading::Thread* thread_1 =
                     snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call4_1,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "adds");
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "adds");
                     SNK_DROP(_call4_1); SNK_CHECK(74);
             snk_h_comp_74_9.append(thread_1);
         }
@@ -533,7 +533,7 @@ void main()
             ::snk::threads_sets::reads, s, 60, lost);  SNK_KEEP(_call3_1);
     ::snk::threading::Thread* thread_2 =
             snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call3_1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "reads");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "reads");
             SNK_KEEP(thread_2); SNK_DROP(_call3_1); SNK_CHECK_GC(75);
     snakehead::list<::snk::threading::Thread*> ts = snk_h_comp_74_9 +
             snakehead::list<::snk::threading::Thread*>{
@@ -545,7 +545,7 @@ void main()
     }
     for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(79);
-        t->join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(80);
+        t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(80);
     }
             SNK_DROP(ts);
     snakehead::list<snakehead::Int> snk_h_comp_82_11;  SNK_KEEP(snk_h_comp_82_11);
@@ -622,11 +622,10 @@ void main()
     snakehead::fn<void()> _call0_1 = ::snk::threading::_call0<bool>(changes, false);
             SNK_KEEP(_call0_1);
     t = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call0_1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "changes");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "changes");
             SNK_KEEP(t); SNK_DROP(_call0_1, changes); SNK_CHECK_GC(106);
     t->start();  SNK_CHECK(107);
-    t->join(std::variant<double, std::monostate>{std::in_place_index<1>});
-            SNK_DROP(t); SNK_CHECK(108);
+    t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_DROP(t); SNK_CHECK(108);
     snakehead::print(snakehead::load(box->ints));  SNK_CHECK_GC(109);
     snakehead::print(snakehead::load(box->ints) | snakehead::set<snakehead::Int>{1000, 1001},
             snakehead::load(box->ints) - snakehead::set<snakehead::Int>{1, 2},

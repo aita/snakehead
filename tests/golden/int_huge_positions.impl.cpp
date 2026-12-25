@@ -1683,8 +1683,8 @@ void rounds()
             47237855u, 1037095197u, 651161373u, 172956377u, 235726517u, 691529761u, 1041911548u,
             928225703u, 778752076u, 490u}}; return snakehead::bigint::constant_int(k); }());
     snakehead::print(snakehead::round_int_digits(n, -100001) == n,
-            snakehead::round_int_digits(n,
-            -100002) == (
+            snakehead::round_int_digits(n, -100002) ==
+            (
             []() noexcept { static constexpr snakehead::bigint::Constant<11074> k{
             &snakehead::bigint::Big::gc_type, 11074, 11074,
             {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u,

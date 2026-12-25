@@ -236,7 +236,7 @@ std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> run(
 
 // L115: def nested(v: int | str | None, w: int | None) -> str:
 snakehead::str nested(std::variant<snakehead::Int, snakehead::str, std::monostate> v,
-        std::variant<snakehead::Int, std::monostate> w)
+        snakehead::Optional<snakehead::Int> w)
 {
     SNK_DEF("nested", 115, snakehead::str);
 
@@ -247,13 +247,13 @@ snakehead::str nested(std::variant<snakehead::Int, snakehead::str, std::monostat
         snakehead::Int n = *std::get_if<0>(&v);  SNK_KEEP(n, v); SNK_GC();
         if (n > 0) {
             snk_h_matched_116_4 = true;
-            if (w.index() == 1) {
+            if (w == snakehead::none) {
                 // L120: return f"positive {n}, no w"
                 snakehead::str value_1 = snakehead::format("positive ", n, ", no w");
                         SNK_KEEP(value_1, n); SNK_CHECK_GC(120);
                 return value_1;
             } else {
-                snakehead::Int m = *std::get_if<0>(&w);  SNK_KEEP(m, w); SNK_GC();
+                snakehead::Int m = *w;  SNK_KEEP(m, w); SNK_GC();
                 // L122: return f"positive {n}, w {m}"
                 snakehead::str value_2 = snakehead::format("positive ", n, ", w ", m);
                         SNK_KEEP(value_2, n, m); SNK_CHECK_GC(122);
@@ -364,23 +364,23 @@ void main()
     //         None))
     snakehead::str nested_1 = ::snk::match_flow::nested(
             std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>, 5},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(nested_1); SNK_CHECK(151);
     snakehead::str nested_2 = ::snk::match_flow::nested(
             std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>, 5},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 6});
+            snakehead::Optional<snakehead::Int>{snakehead::some, 6});
             SNK_KEEP(nested_2); SNK_CHECK(151);
     snakehead::str nested_3 = ::snk::match_flow::nested(
             std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>,
-            -1}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            -1}, snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(nested_3); SNK_CHECK(151);
     snakehead::str nested_4 = ::snk::match_flow::nested(
             std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<1>,
-            "x"}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1});
+            "x"}, snakehead::Optional<snakehead::Int>{snakehead::some, 1});
             SNK_KEEP(nested_4); SNK_CHECK(151);
     snakehead::str nested_5 = ::snk::match_flow::nested(
             std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<2>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});  SNK_CHECK(151);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_CHECK(151);
     snakehead::print(nested_1, nested_2, nested_3, nested_4, nested_5);
             SNK_KEEP(nested_1, nested_2, nested_3, nested_4);
             SNK_DROP(nested_1, nested_2, nested_3, nested_4); SNK_CHECK_GC(151);

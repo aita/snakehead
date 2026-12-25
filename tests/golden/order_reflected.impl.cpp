@@ -509,13 +509,13 @@ void main()
     snakehead::fn<bool(Version*, Version*)> less = lambda_closure_9{};
     snakehead::Int _bisect_left_objects_1 =
             ::snk::bisect::_bisect_left_objects<Version*>(vs, x_1, 0,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, less);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}, less);
             SNK_KEEP(_bisect_left_objects_1); SNK_CHECK(80);
     Dev* x_2 = snakehead::init(snakehead::make<Dev>(), 4);
     snakehead::fn<bool(Version*, Version*)> less_1 = lambda_closure_10{};
     snakehead::Int _bisect_right_objects_1 =
             ::snk::bisect::_bisect_right_objects<Version*>(vs, x_2, 0,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, less_1);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}, less_1);
             SNK_DROP(vs); SNK_CHECK(80);
     snakehead::print(_bisect_left_objects_1, _bisect_right_objects_1);
             SNK_KEEP(_bisect_left_objects_1); SNK_CHECK_GC(80);

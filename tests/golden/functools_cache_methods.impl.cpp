@@ -228,7 +228,7 @@ snakehead::Int snk_h_value_GridZd_ways(const Grid& snk_h_self, snakehead::Int x,
     return snakehead::init_rooted(snakehead::make<::snk::functools::CacheInfo>(),
             ::snk::functools_cache_methods::snk_h_hits_GridZd_ways,
             ::snk::functools_cache_methods::snk_h_misses_GridZd_ways,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
             snakehead::len(::snk::functools_cache_methods::snk_h_cache_GridZd_ways));
 }
 
@@ -311,7 +311,7 @@ snakehead::str snk_h_value_GridZd_name(const Grid& snk_h_self, snakehead::str p,
     return snakehead::init_rooted(snakehead::make<::snk::functools::CacheInfo>(),
             ::snk::functools_cache_methods::snk_h_hits_GridZd_name,
             ::snk::functools_cache_methods::snk_h_misses_GridZd_name,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2},
+            snakehead::Optional<snakehead::Int>{snakehead::some, 2},
             snakehead::len(::snk::functools_cache_methods::snk_h_cache_GridZd_name));
 }
 
@@ -372,7 +372,7 @@ void snk_h_value_GridZd_show(const Grid& snk_h_self)
     return snakehead::init_rooted(snakehead::make<::snk::functools::CacheInfo>(),
             ::snk::functools_cache_methods::snk_h_hits_GridZd_show,
             ::snk::functools_cache_methods::snk_h_misses_GridZd_show,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
             snakehead::len(::snk::functools_cache_methods::snk_h_cache_GridZd_show));
 }
 
@@ -442,7 +442,7 @@ snakehead::Int snk_h_value_NodeZd_total(Node* snk_h_self, snakehead::Int n)
     return snakehead::init_rooted(snakehead::make<::snk::functools::CacheInfo>(),
             ::snk::functools_cache_methods::snk_h_hits_NodeZd_total,
             ::snk::functools_cache_methods::snk_h_misses_NodeZd_total,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
             snakehead::len(::snk::functools_cache_methods::snk_h_cache_NodeZd_total));
 }
 

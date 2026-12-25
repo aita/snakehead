@@ -125,7 +125,7 @@ SNK_SMALL snakehead::Int k(X* x)
     SNK_DEF_LEAF("k", 45, snakehead::Int);
 
     A* snk_h_subject_46_4 = x->o;
-    if (snk_h_subject_46_4 == nullptr) {
+    if (snk_h_subject_46_4 == snakehead::none) {
         return 0;
     } else {
         // L50: return x.o.n

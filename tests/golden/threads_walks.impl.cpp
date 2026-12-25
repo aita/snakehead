@@ -446,7 +446,7 @@ snakehead::Int compare()
             SNK_KEEP(_call0_1); SNK_GC();
     ::snk::threading::Thread* t = snakehead::init_rooted(
             snakehead::make<::snk::threading::Thread>(), _call0_1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "shorten");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "shorten");
             SNK_KEEP(t); SNK_DROP(_call0_1); SNK_CHECK_GC(102);
     t->start();  SNK_CHECK(103);
     // L104: for _ in range(ROUNDS):
@@ -539,7 +539,7 @@ snakehead::Int compare()
         }
     }
     snakehead::load_global(::snk::threads_walks::OVER)->set();  SNK_CHECK(114);
-    t->join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(115);
+    t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(115);
     return found;
 }
 
@@ -557,13 +557,12 @@ void main()
             SNK_KEEP(_call0_1); SNK_GC();
     ::snk::threading::Thread* t = snakehead::init_rooted(
             snakehead::make<::snk::threading::Thread>(), _call0_1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "replace");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "replace");
             SNK_KEEP(t); SNK_DROP(_call0_1); SNK_CHECK_GC(121);
     t->start();  SNK_CHECK(122);
     ::snk::threads_walks::walk(bad);  SNK_CHECK(123);
     snakehead::load_global(::snk::threads_walks::DONE)->set();  SNK_CHECK(124);
-    t->join(std::variant<double, std::monostate>{std::in_place_index<1>});
-            SNK_DROP(t); SNK_CHECK(125);
+    t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_DROP(t); SNK_CHECK(125);
     snakehead::print(snakehead::len(bad), bad.slice(0, 3));  SNK_DROP(bad); SNK_CHECK_GC(126);
     // L127: print(compare() == 3 * ROUNDS)
     snakehead::Int compare_1 = ::snk::threads_walks::compare();

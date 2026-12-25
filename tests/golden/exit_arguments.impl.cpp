@@ -39,11 +39,13 @@ bool Manager::exit_(const snakehead::Descriptor* exc_type, snakehead::BaseExcept
             SNK_ROOTS(this, (snakehead::str) snk_h_print_arg0_21_8,
                     (snakehead::str) snk_h_print_arg2_21_8, (snakehead::str) snk_h_print_arg3_21_8,
                     (snakehead::str) snk_h_print_text1_21_8);
-    if (exc_type == nullptr) {
-        snakehead::print(name, "clean:", exc == nullptr, tb == nullptr);  SNK_CHECK_GC(17);
+    if (exc_type == snakehead::none) {
+        snakehead::print(name, "clean:", exc == snakehead::none, tb == snakehead::none);
+                SNK_CHECK_GC(17);
         return false;
     }
-    bool shown = tb != nullptr || snakehead::type_attr_name(exc_type) == "GeneratorExit";  SNK_GC();
+    bool shown = tb != snakehead::none || snakehead::type_attr_name(exc_type) == "GeneratorExit";
+            SNK_GC();
     // L21: print(self.name, exc_type, exc_type.__name__, repr(exc), shown)
     snakehead::str snk_h_print_arg0_21_8 = name;  SNK_KEEP(snk_h_print_arg0_21_8);
     snakehead::str snk_h_print_arg2_21_8 = snakehead::type_attr_name(exc_type);
@@ -74,7 +76,7 @@ SNK_SMALL bool Quiet::exit_(const snakehead::Descriptor*, snakehead::BaseExcepti
 {
     SNK_DEF("__exit__", 29, bool);
 
-    if (tb != nullptr) {
+    if (tb != snakehead::none) {
         snakehead::print("traceback");
     }
     return false;

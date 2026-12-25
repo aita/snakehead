@@ -14,6 +14,12 @@ export module eq_optional;
 
 import snakehead;
 
+namespace snk::eq_optional {
+
+using snakehead::operator*;
+
+}  // namespace snk::eq_optional
+
 export namespace snk::eq_optional {
 
 inline constexpr const char* snk_file_ = "eq_optional.py";
@@ -77,7 +83,7 @@ SNK_SMALL T* make(snakehead::Int n);
 void compare(T* x, T* y, U* u);
 
 // L64: def values(a: V | None, b: V | None) -> None:
-void values(std::variant<V, std::monostate> a, std::variant<V, std::monostate> b);
+void values(snakehead::Optional<V> a, snakehead::Optional<V> b);
 
 // eq_optional.py's top, which the initialisation runs.
 void snk_h_top();

@@ -35,6 +35,8 @@ import snakehead;
 
 namespace snk::getopt {
 
+using snakehead::operator*;
+
 snakehead::Int _do_longs(snakehead::list<std::pair<snakehead::str, snakehead::str>> opts,
         snakehead::str opt, snakehead::list<snakehead::str> longopts,
         snakehead::list<snakehead::str> args, snakehead::Int at);
@@ -89,9 +91,8 @@ inline snakehead::Int MAYBE_{};
 // left after the option list was stripped.
 std::pair<snakehead::list<std::pair<snakehead::str, snakehead::str>>,
         snakehead::list<snakehead::str>> getopt(snakehead::list<snakehead::str> args,
-        snakehead::str shortopts,
-        std::variant<snakehead::list<snakehead::str>, std::monostate> longopts =
-        std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<1>});
+        snakehead::str shortopts, snakehead::Optional<snakehead::list<snakehead::str>> longopts =
+        snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::nothing});
 
 // L69: def gnu_getopt(args: list[str], shortopts: str, longopts: list[str] | None = None) ->
 //         tuple[list[tuple[str, str]], list[str]]:
@@ -105,9 +106,8 @@ std::pair<snakehead::list<std::pair<snakehead::str, snakehead::str>>,
 // processing stops as soon as a non-option argument is encountered.
 std::pair<snakehead::list<std::pair<snakehead::str, snakehead::str>>,
         snakehead::list<snakehead::str>> gnu_getopt(snakehead::list<snakehead::str> args,
-        snakehead::str shortopts,
-        std::variant<snakehead::list<snakehead::str>, std::monostate> longopts =
-        std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<1>});
+        snakehead::str shortopts, snakehead::Optional<snakehead::list<snakehead::str>> longopts =
+        snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::nothing});
 
 }  // namespace snk::getopt
 

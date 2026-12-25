@@ -41,6 +41,8 @@ import snakehead;
 
 namespace snk::math {
 
+using snakehead::operator*;
+
 double _log_int(snakehead::Int x, snakehead::Int which);
 snakehead::Int _bit_length(snakehead::Int n);
 
@@ -396,8 +398,8 @@ export namespace snk::math {
 // Raises a TypeError, if x or y is not a double, or if steps is not an integer.
 // Raises ValueError if steps is negative.
 SNK_SMALL double nextafter(double x, double y,
-        std::variant<snakehead::Int, std::monostate> steps =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+        snakehead::Optional<snakehead::Int> steps =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
 // L546: def ulp(x: float, /) -> float:
 // Return the value of the least significant bit of the float x.
@@ -506,8 +508,8 @@ snakehead::Int comb(snakehead::Int n, snakehead::Int k);
 // Raises TypeError if either of the arguments are not integers.
 // Raises ValueError if either of the arguments are negative.
 snakehead::Int perm(snakehead::Int n,
-        std::variant<snakehead::Int, std::monostate> k =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+        snakehead::Optional<snakehead::Int> k =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
 // ../../stdlib/math.py's top, which the initialisation runs.
 void snk_h_top();

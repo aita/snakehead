@@ -46,6 +46,8 @@ import snakehead_files;
 
 namespace snk::io {
 
+using snakehead::operator*;
+
 // snakehead.ffi: the C types of the module's cdata
 constexpr snakehead::ffi::CType ffi_type_char_{"char", snakehead::ffi::CKind::number, sizeof(char),
         nullptr, -1, nullptr, nullptr, false};
@@ -426,8 +428,8 @@ std::variant<snakehead::Int, snakehead::str> _name_of(
         std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str> file);
 snakehead::Int _codec_kind(snakehead::str encoding);
 snakehead::Int _line_ends(snakehead::str text);
-std::variant<snakehead::str, std::monostate> _shown_line_ends(snakehead::Int seen);
-void _check_newline(std::variant<snakehead::str, std::monostate> newline);
+snakehead::Optional<snakehead::str> _shown_line_ends(snakehead::Int seen);
+void _check_newline(snakehead::Optional<snakehead::str> newline);
 
 }  // namespace snk::io
 
@@ -560,8 +562,8 @@ struct IOBase : snakehead::Object {
     // File pointer is left unchanged. Size defaults to the current IO position
     // as reported by tell(). Return the new size.
     virtual snakehead::Int truncate(
-            std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
     // L207: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb:
     //         TracebackType | None) -> None:
@@ -577,18 +579,18 @@ struct BinaryBase_ : IOBase {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    virtual snakehead::bytes read(std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1});
+    virtual snakehead::bytes read(snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1});
 
     virtual snakehead::Int write(snakehead::bytes data);
 
     virtual snakehead::bytes readline(
-            std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1});
+            snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1});
 
     snakehead::list<snakehead::bytes> readlines(
-            std::variant<snakehead::Int, std::monostate> hint =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1});
+            snakehead::Optional<snakehead::Int> hint =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1});
 
     void writelines(snakehead::Iterator<snakehead::bytes>* lines);
 
@@ -603,16 +605,16 @@ struct BinaryBase_ : IOBase {
     SNK_SMALL snakehead::Iterator<snakehead::bytes>* _snk_then_close_iterate();
 
     snakehead::bytes _snk_then_close_read(
-            std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1});
+            snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1});
 
     snakehead::bytes _snk_then_close_readline(
-            std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1});
+            snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1});
 
     snakehead::list<snakehead::bytes> _snk_then_close_readlines(
-            std::variant<snakehead::Int, std::monostate> hint =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1});
+            snakehead::Optional<snakehead::Int> hint =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1});
 
     snakehead::Int _snk_then_close_write(snakehead::bytes data);
 
@@ -651,8 +653,8 @@ struct BufferedIOBase : BinaryBase_ {
     //
     // Return an empty bytes object on EOF.
     // A short result does not imply that EOF is imminent.
-    virtual snakehead::bytes read1(std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1});
+    virtual snakehead::bytes read1(snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1});
 
     // L372: def _piece(self, n: int) -> bytes:
     // read1(n) for a text layer; a BufferedReader's own fills its buffer.
@@ -761,8 +763,8 @@ struct FileIO : RawIOBase {
     //
     // Size defaults to the current file position, as returned by tell().
     // The current file position is changed to the value of size.
-    snakehead::Int truncate(std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}) override;
+    snakehead::Int truncate(snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}) override;
 
     // L594: def _take(self, n: int) -> bytes:
     // One read of the system's, of up to n bytes.
@@ -789,8 +791,8 @@ struct FileIO : RawIOBase {
     // Attempts to make only one system call, retrying only per
     // PEP 475 (EINTR). This means less data may be returned than
     // requested.
-    snakehead::bytes read(std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1}) override;
+    snakehead::bytes read(snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1}) override;
 
     // L668: def readall(self) -> bytes:
     // Read all data from the file, returned as bytes.
@@ -940,20 +942,20 @@ struct BufferedReader : BufferedFile {
 
     snakehead::bytes _some(snakehead::Int n);
 
-    snakehead::bytes read(std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1}) override;
+    snakehead::bytes read(snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1}) override;
 
     snakehead::Int readinto(snakehead::bytearray buffer) override;
 
-    snakehead::bytes read1(std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1}) override;
+    snakehead::bytes read1(snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1}) override;
 
     snakehead::bytes _piece(snakehead::Int n) override;
 
     snakehead::bytes peek(snakehead::Int size = 0);
 
-    snakehead::bytes readline(std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1}) override;
+    snakehead::bytes readline(snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1}) override;
 
     snakehead::bytes _long_line(snakehead::Int limit);
 
@@ -961,8 +963,8 @@ struct BufferedReader : BufferedFile {
 
     snakehead::Int tell() override;
 
-    snakehead::Int truncate(std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}) override;
+    snakehead::Int truncate(snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -1006,8 +1008,8 @@ struct BufferedWriter : BufferedFile {
     SNK_SMALL snakehead::Int tell() override;
 
     // L1199: def truncate(self, size: int | None = None, /) -> int:
-    snakehead::Int truncate(std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}) override;
+    snakehead::Int truncate(snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -1042,18 +1044,18 @@ struct BufferedRandom : BufferedFile {
 
     snakehead::bytes _some(snakehead::Int n, snakehead::Int unit);
 
-    snakehead::bytes read(std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1}) override;
+    snakehead::bytes read(snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1}) override;
 
     snakehead::Int readinto(snakehead::bytearray buffer) override;
 
-    snakehead::bytes read1(std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1}) override;
+    snakehead::bytes read1(snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1}) override;
 
     snakehead::bytes peek(snakehead::Int size = 0);
 
-    snakehead::bytes readline(std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1}) override;
+    snakehead::bytes readline(snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1}) override;
 
     snakehead::Int write(snakehead::bytes data) override;
 
@@ -1061,8 +1063,8 @@ struct BufferedRandom : BufferedFile {
 
     snakehead::Int tell() override;
 
-    snakehead::Int truncate(std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}) override;
+    snakehead::Int truncate(snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -1079,18 +1081,18 @@ struct TextIOBase : IOBase {
 
     virtual snakehead::str encoding();
 
-    virtual std::variant<snakehead::str, std::monostate> errors();
+    virtual snakehead::Optional<snakehead::str> errors();
 
-    virtual snakehead::str read(std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1});
+    virtual snakehead::str read(snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1});
 
     virtual snakehead::Int write(snakehead::str s);
 
     virtual snakehead::str readline(snakehead::Int size = -1);
 
     snakehead::list<snakehead::str> readlines(
-            std::variant<snakehead::Int, std::monostate> hint =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1});
+            snakehead::Optional<snakehead::Int> hint =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1});
 
     void writelines(snakehead::Iterator<snakehead::str>* lines);
 
@@ -1105,14 +1107,14 @@ struct TextIOBase : IOBase {
     SNK_SMALL snakehead::Iterator<snakehead::str>* _snk_then_close_iterate();
 
     snakehead::str _snk_then_close_read(
-            std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1});
+            snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1});
 
     snakehead::str _snk_then_close_readline(snakehead::Int size = -1);
 
     snakehead::list<snakehead::str> _snk_then_close_readlines(
-            std::variant<snakehead::Int, std::monostate> hint =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1});
+            snakehead::Optional<snakehead::Int> hint =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1});
 
     snakehead::Int _snk_then_close_write(snakehead::str data);
 
@@ -1180,13 +1182,13 @@ struct TextIOWrapper : TextIOBase {
     bool _mark_due{};
 
     void init_(BufferedIOBase* buffer,
-            std::variant<snakehead::str, std::monostate> encoding =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate> errors =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate> newline =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            bool line_buffering = false, bool write_through = false);
+            snakehead::Optional<snakehead::str> encoding =
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str> errors =
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str> newline =
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, bool line_buffering = false,
+            bool write_through = false);
 
     SNK_SMALL TextIOWrapper* enter_();
 
@@ -1196,18 +1198,18 @@ struct TextIOWrapper : TextIOBase {
 
     SNK_SMALL snakehead::str encoding() override;
 
-    SNK_SMALL std::variant<snakehead::str, std::monostate> errors() override;
+    SNK_SMALL snakehead::Optional<snakehead::str> errors() override;
 
-    SNK_SMALL std::variant<snakehead::str, std::monostate> newlines();
+    SNK_SMALL snakehead::Optional<snakehead::str> newlines();
 
     bool closed() override;
 
     virtual snakehead::str name();
 
-    SNK_SMALL void reconfigure(std::variant<bool, std::monostate> line_buffering =
-            std::variant<bool, std::monostate>{std::in_place_index<1>},
-            std::variant<bool, std::monostate> write_through =
-            std::variant<bool, std::monostate>{std::in_place_index<1>});
+    SNK_SMALL void reconfigure(snakehead::Optional<bool> line_buffering =
+            snakehead::Optional<bool>{snakehead::nothing},
+            snakehead::Optional<bool> write_through =
+            snakehead::Optional<bool>{snakehead::nothing});
 
     snakehead::Int fileno() override;
 
@@ -1229,10 +1231,10 @@ struct TextIOWrapper : TextIOBase {
 
     void _start_reading();
 
-    snakehead::str read(std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1}) override;
+    snakehead::str read(snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1}) override;
 
-    snakehead::str _some(std::variant<snakehead::Int, std::monostate> size);
+    snakehead::str _some(snakehead::Optional<snakehead::Int> size);
 
     snakehead::Int _line_end(snakehead::Int start);
 
@@ -1258,8 +1260,8 @@ struct TextIOWrapper : TextIOBase {
 
     snakehead::Int _go(snakehead::Int offset, snakehead::Int whence);
 
-    snakehead::Int truncate(std::variant<snakehead::Int, std::monostate> pos =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}) override;
+    snakehead::Int truncate(snakehead::Optional<snakehead::Int> pos =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}) override;
 
     SNK_SMALL snakehead::Iterator<snakehead::str>* _snk_iterate() override;
 
@@ -1698,10 +1700,10 @@ SNK_SMALL snakehead::Int _codec_kind(snakehead::str encoding);
 snakehead::Int _line_ends(snakehead::str text);
 
 // L1801: def _shown_line_ends(seen: int) -> str | None:
-std::variant<snakehead::str, std::monostate> _shown_line_ends(snakehead::Int seen);
+snakehead::Optional<snakehead::str> _shown_line_ends(snakehead::Int seen);
 
 // L1811: def _check_newline(newline: str | None) -> None:
-void _check_newline(std::variant<snakehead::str, std::monostate> newline);
+void _check_newline(snakehead::Optional<snakehead::str> newline);
 
 // L2479: def _write_output(which: int, data: bytes, /) -> int:
 // Bytes to the output print() writes to (1) or the errors' (2), after what was printed.
@@ -1727,10 +1729,9 @@ export namespace snk::io {
 // open() with a mode that is not known here (pathlib's).
 std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*, TextIOWrapper*> open_as(
         std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str> file,
-        snakehead::str mode, snakehead::Int buffering,
-        std::variant<snakehead::str, std::monostate> encoding,
-        std::variant<snakehead::str, std::monostate> errors,
-        std::variant<snakehead::str, std::monostate> newline, bool closefd);
+        snakehead::str mode, snakehead::Int buffering, snakehead::Optional<snakehead::str> encoding,
+        snakehead::Optional<snakehead::str> errors, snakehead::Optional<snakehead::str> newline,
+        bool closefd);
 
 // L2660: def open_dynamic(file: str, mode: str = "r", buffering: int = -1, encoding: str | None =
 //         None, errors: str | None = None, newline: str | None = None) -> TextIOWrapper | FileIO |
@@ -1738,12 +1739,12 @@ std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*, TextIOW
 // open() of dynamic code, whose path and mode are Anys (Check.overload_call).
 SNK_SMALL std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*,
         TextIOWrapper*> open_dynamic(snakehead::str file, snakehead::str mode = "r",
-        snakehead::Int buffering = -1, std::variant<snakehead::str, std::monostate> encoding =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::str, std::monostate> errors =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::str, std::monostate> newline =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+        snakehead::Int buffering = -1, snakehead::Optional<snakehead::str> encoding =
+        snakehead::Optional<snakehead::str>{snakehead::nothing},
+        snakehead::Optional<snakehead::str> errors =
+        snakehead::Optional<snakehead::str>{snakehead::nothing},
+        snakehead::Optional<snakehead::str> newline =
+        snakehead::Optional<snakehead::str>{snakehead::nothing});
 
 // L2687: def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str |
 //         None = None, errors: str | None = None, newline: str | None = None, closefd: bool = True)
@@ -1772,12 +1773,12 @@ SNK_SMALL std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO
         TextIOWrapper*> open(
         std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str> file,
         snakehead::str mode = "r", snakehead::Int buffering = -1,
-        std::variant<snakehead::str, std::monostate> encoding =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::str, std::monostate> errors =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::str, std::monostate> newline =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, bool closefd = true);
+        snakehead::Optional<snakehead::str> encoding =
+        snakehead::Optional<snakehead::str>{snakehead::nothing},
+        snakehead::Optional<snakehead::str> errors =
+        snakehead::Optional<snakehead::str>{snakehead::nothing},
+        snakehead::Optional<snakehead::str> newline =
+        snakehead::Optional<snakehead::str>{snakehead::nothing}, bool closefd = true);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

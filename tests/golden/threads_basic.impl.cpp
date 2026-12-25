@@ -94,7 +94,7 @@ void main()
                     SNK_KEEP(_call2_1);
             ::snk::threading::Thread* thread_1 =
                     snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call2_1,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "add");
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "add");
                     SNK_DROP(_call2_1); SNK_CHECK(18);
             snk_h_comp_18_9.append(thread_1);
         }
@@ -108,7 +108,7 @@ void main()
     }
     for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(21);
-        t->join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(22);
+        t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(22);
     }
             SNK_DROP(t);
     snakehead::print(snakehead::len(snakehead::load_global(::snk::threads_basic::items)),

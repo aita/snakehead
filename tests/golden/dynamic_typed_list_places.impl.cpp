@@ -221,7 +221,7 @@ void snk_h_top()
             //          print(c.col(0, 5), c.buf)
             //          print(c.col(0, 5) is c.buf)
             Canvas* c_1 = ::snk::dynamic_typed_list_places::c;  SNK_KEEP(c_1);
-            if (c_1 != nullptr) {
+            if (c_1 != snakehead::none) {
                 // L63: c.clear((1, 2, 3))
                 Canvas* c_2 = ::snk::dynamic_typed_list_places::c;  SNK_KEEP(c_2);
                 c_2->clear(std::tuple<snakehead::Int, snakehead::Int, snakehead::Int>{1, 2, 3});

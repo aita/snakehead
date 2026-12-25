@@ -87,15 +87,15 @@ SNK_SMALL snakehead::str not_first(bool b)
 }
 
 // L34: def none_first(b: bool | None) -> int:
-SNK_SMALL snakehead::Int none_first(std::variant<bool, std::monostate> b)
+SNK_SMALL snakehead::Int none_first(snakehead::Optional<bool> b)
 {
     SNK_DEF("none_first", 34, snakehead::Int);
 
-    if (b.index() == 1) {
+    if (b == snakehead::none) {
         return 2;
-    } else if (*std::get_if<0>(&b)) {
+    } else if (*b) {
         return 1;
-    } else if (!*std::get_if<0>(&b)) {
+    } else if (!*b) {
         return 0;
     } else {
         snakehead::raise_assertion(snakehead::str("Expected code to be unreachable"));
@@ -105,15 +105,15 @@ SNK_SMALL snakehead::Int none_first(std::variant<bool, std::monostate> b)
 }
 
 // L46: def none_last(b: bool | None) -> int:
-SNK_SMALL snakehead::Int none_last(std::variant<bool, std::monostate> b)
+SNK_SMALL snakehead::Int none_last(snakehead::Optional<bool> b)
 {
     SNK_DEF("none_last", 46, snakehead::Int);
 
-    if (b.index() == 0 && *std::get_if<0>(&b)) {
+    if (b.index() == 0 && *b) {
         return 1;
-    } else if (b.index() == 0 && !*std::get_if<0>(&b)) {
+    } else if (b.index() == 0 && !*b) {
         return 0;
-    } else if (b.index() == 1) {
+    } else if (b == snakehead::none) {
         return 2;
     } else {
         snakehead::raise_assertion(snakehead::str("Expected code to be unreachable"));
@@ -164,10 +164,10 @@ void main()
             snakehead::str not_first_1 = ::snk::exhausted_bools::not_first(b);
                     SNK_KEEP(not_first_1); SNK_CHECK(87);
             snakehead::Int none_first_1 = ::snk::exhausted_bools::none_first(
-                    std::variant<bool, std::monostate>{std::in_place_index<0>, b});
+                    snakehead::Optional<bool>{snakehead::some, b});
                     SNK_KEEP(none_first_1); SNK_CHECK(87);
             snakehead::Int none_last_1 = ::snk::exhausted_bools::none_last(
-                    std::variant<bool, std::monostate>{std::in_place_index<0>, b});
+                    snakehead::Optional<bool>{snakehead::some, b});
                     SNK_KEEP(none_last_1); SNK_CHECK(87);
             snakehead::str among_1 = ::snk::exhausted_bools::among(
                     std::variant<bool, double, snakehead::str>{std::in_place_index<0>, b});
@@ -181,11 +181,9 @@ void main()
     }
     // L88: print(none_first(None), none_last(None), among(2.5), among("s"))
     snakehead::Int none_first_2 = ::snk::exhausted_bools::none_first(
-            std::variant<bool, std::monostate>{std::in_place_index<1>});
-            SNK_KEEP(none_first_2); SNK_CHECK(88);
+            snakehead::Optional<bool>{snakehead::nothing});  SNK_KEEP(none_first_2); SNK_CHECK(88);
     snakehead::Int none_last_2 = ::snk::exhausted_bools::none_last(
-            std::variant<bool, std::monostate>{std::in_place_index<1>});
-            SNK_KEEP(none_last_2); SNK_CHECK(88);
+            snakehead::Optional<bool>{snakehead::nothing});  SNK_KEEP(none_last_2); SNK_CHECK(88);
     snakehead::str among_2 = ::snk::exhausted_bools::among(
             std::variant<bool, double, snakehead::str>{std::in_place_index<1>, 2.5});
             SNK_KEEP(among_2); SNK_CHECK_GC(88);

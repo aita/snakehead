@@ -16,9 +16,9 @@ import snakehead;
 namespace snk::eq_declined_dropped {
 
 // L7: def __init__(self, n: int | None) -> None:
-SNK_SMALL void Draft::init_(std::variant<snakehead::Int, std::monostate> n)
+SNK_SMALL void Draft::init_(snakehead::Optional<snakehead::Int> n)
 {
-    this->n = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this, n);
+    this->n = snakehead::stored<snakehead::Optional<snakehead::Int>>(this, n);
 }
 
 // L10: def __eq__(self, other: object) -> bool:
@@ -26,13 +26,12 @@ bool Draft::eq_(Draft* other)
 {
     SNK_DEF("__eq__", 10, bool);
 
-    if (n.index() == 1) {
+    if (n == snakehead::none) {
         return snakehead::decline();
     }
     // L13: return self.n == other.n
     SNK_REQUIRE(snakehead::holds_member<0>(n, "field 'n' of 'Draft'", "int", "int|NoneType"), 13);
-    return std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-            *std::get_if<0>(&n)} == other->n;
+    return snakehead::Optional<snakehead::Int>{snakehead::some, *n} == other->n;
 }
 
 // L17: def __eq__(self, other: object) -> bool:
@@ -108,7 +107,7 @@ void main()
     SNK_DEF("main", 42, void);
 
     Dropped* d = snakehead::init(snakehead::make<Dropped>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_ROOTS(d, (Asking*) a, (Chosen*) c, (Last*) e, (snakehead::Int) tmp_1,
                     (snakehead::Int) tmp_3);
     // L44: print(d == d, d != d, d == Dropped(1), Dropped(1) == Dropped(1))
@@ -116,25 +115,23 @@ void main()
     bool ne_1 = !d->eq_(d);  SNK_KEEP(d); SNK_CHECK(44);
     bool eq_2 =
             d->eq_(snakehead::init(snakehead::make<Dropped>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1}));
-            SNK_CHECK(44);
+            snakehead::Optional<snakehead::Int>{snakehead::some, 1}));  SNK_CHECK(44);
     bool eq_3 = snakehead::init(snakehead::make<Dropped>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1})->eq_(
+            snakehead::Optional<snakehead::Int>{snakehead::some, 1})->eq_(
             snakehead::init(snakehead::make<Dropped>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1}));
-            SNK_CHECK(44);
+            snakehead::Optional<snakehead::Int>{snakehead::some, 1}));  SNK_CHECK(44);
     snakehead::print(eq_1, ne_1, eq_2, eq_3);  SNK_GC();
     Asking* a = snakehead::init(snakehead::make<Asking>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});  SNK_KEEP(a);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_KEEP(a);
     // L46: print(a == a, a != a, a == Asking(None))
     bool eq_4 = a->eq_(a);  SNK_KEEP(a); SNK_CHECK(46);
     bool ne_2 = !a->eq_(a);  SNK_KEEP(a); SNK_CHECK(46);
     bool eq_5 =
             a->eq_(snakehead::init(snakehead::make<Asking>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}));  SNK_CHECK(46);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}));  SNK_CHECK(46);
     snakehead::print(eq_4, ne_2, eq_5);  SNK_GC();
     Chosen* c = snakehead::init(snakehead::make<Chosen>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});  SNK_KEEP(c);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_KEEP(c);
     // L48: print(c == c, c != c, c == Chosen(None), c == Chosen(1), Chosen(1) == c, Chosen(1) ==
     //         Chosen(1))
     bool eq_6 = snakehead::asked<false>(c, c,
@@ -145,28 +142,28 @@ void main()
             SNK_KEEP(c); SNK_CHECK_GC(48);
     bool eq_7 = snakehead::asked<false>(c,
             snakehead::init(snakehead::make<Chosen>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}),
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}),
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
             SNK_KEEP(c); SNK_CHECK_GC(48);
     bool eq_8 = snakehead::asked<false>(c,
             snakehead::init(snakehead::make<Chosen>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1}),
+            snakehead::Optional<snakehead::Int>{snakehead::some, 1}),
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
             SNK_KEEP(c); SNK_CHECK_GC(48);
     bool eq_9 = snakehead::asked<false>(
             snakehead::init(snakehead::make<Chosen>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1}), c,
+            snakehead::Optional<snakehead::Int>{snakehead::some, 1}), c,
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
             SNK_KEEP(c); SNK_CHECK_GC(48);
     bool eq_10 = snakehead::asked<false>(
             snakehead::init(snakehead::make<Chosen>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1}),
+            snakehead::Optional<snakehead::Int>{snakehead::some, 1}),
             snakehead::init(snakehead::make<Chosen>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1}),
+            snakehead::Optional<snakehead::Int>{snakehead::some, 1}),
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });  SNK_CHECK_GC(48);
     snakehead::print(eq_6, ne_3, eq_7, eq_8, eq_9, eq_10);  SNK_GC();
     Last* e = snakehead::init(snakehead::make<Last>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});  SNK_KEEP(e);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_KEEP(e);
     // L50: print(e == e, e != e, e == Last(None), e == Last(1), Last(1) == e, Last(1) == Last(1))
     bool eq_11 = snakehead::asked<false>(e, e,
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
@@ -176,24 +173,24 @@ void main()
             SNK_KEEP(e); SNK_CHECK_GC(50);
     bool eq_12 = snakehead::asked<false>(e,
             snakehead::init(snakehead::make<Last>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}),
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}),
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
             SNK_KEEP(e); SNK_CHECK_GC(50);
     bool eq_13 = snakehead::asked<false>(e,
             snakehead::init(snakehead::make<Last>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1}),
+            snakehead::Optional<snakehead::Int>{snakehead::some, 1}),
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
             SNK_KEEP(e); SNK_CHECK_GC(50);
     bool eq_14 = snakehead::asked<false>(
             snakehead::init(snakehead::make<Last>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1}), e,
+            snakehead::Optional<snakehead::Int>{snakehead::some, 1}), e,
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
             SNK_KEEP(e); SNK_CHECK_GC(50);
     bool eq_15 = snakehead::asked<false>(
             snakehead::init(snakehead::make<Last>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1}),
+            snakehead::Optional<snakehead::Int>{snakehead::some, 1}),
             snakehead::init(snakehead::make<Last>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1}),
+            snakehead::Optional<snakehead::Int>{snakehead::some, 1}),
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
             SNK_DROP(e); SNK_CHECK_GC(50);
     snakehead::print(eq_11, ne_4, eq_12, eq_13, eq_14, eq_15);  SNK_GC();
@@ -202,11 +199,11 @@ void main()
             SNK_KEEP(tmp_1, d); SNK_DROP(d); SNK_CHECK_GC(51);
     bool tmp_2 = snakehead::py_contains(
             snakehead::list<Draft*>{snakehead::init(snakehead::make<Draft>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2}), a}, a);
+            snakehead::Optional<snakehead::Int>{snakehead::some, 2}), a}, a);
             SNK_KEEP(a); SNK_DROP(a); SNK_CHECK_GC(51);
     snakehead::Int tmp_3 = snakehead::py_index(
             snakehead::list<Draft*>{snakehead::init(snakehead::make<Draft>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1}), c}, c);
+            snakehead::Optional<snakehead::Int>{snakehead::some, 1}), c}, c);
             SNK_KEEP(tmp_3, c); SNK_DROP(c); SNK_CHECK_GC(51);
     snakehead::print(tmp_1, tmp_2, tmp_3);  SNK_KEEP(tmp_1, tmp_3); SNK_CHECK_GC(51);
 }

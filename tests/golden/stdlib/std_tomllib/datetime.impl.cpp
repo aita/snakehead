@@ -867,9 +867,8 @@ snakehead::str snk_h_type_date::str_()
 // L1044: def replace(self, year: int | None = None, month: int | None = None, day: int | None =
 //         None) -> date:
 // Return date with new specified fields.
-snk_h_type_date* snk_h_type_date::replace(std::variant<snakehead::Int, std::monostate> year,
-        std::variant<snakehead::Int, std::monostate> month,
-        std::variant<snakehead::Int, std::monostate> day)
+snk_h_type_date* snk_h_type_date::replace(snakehead::Optional<snakehead::Int> year,
+        snakehead::Optional<snakehead::Int> month, snakehead::Optional<snakehead::Int> day)
 {
     SNK_LIB_FRAME(snk_h_type_date*);
 
@@ -877,9 +876,9 @@ snk_h_type_date* snk_h_type_date::replace(std::variant<snakehead::Int, std::mono
     //                    self._month if month is None else month,
     //                    self._day if day is None else day)
     snk_h_type_date* date_1 = snakehead::init(snakehead::make<snk_h_type_date>(),
-            year.index() == 1 ? _year : *std::get_if<0>(&year), month.index() == 1 ?
-            _month : *std::get_if<0>(&month), day.index() == 1 ?
-            _day : *std::get_if<0>(&day));  SNK_CHECK(1049);
+            year == snakehead::none ? _year : *year, month == snakehead::none ?
+            _month : *month, day == snakehead::none ?
+            _day : *day);  SNK_CHECK(1049);
     return date_1;
 }
 
@@ -1001,9 +1000,9 @@ snakehead::str snk_h_type_tzinfo::repr_()
 
 // L1123: def tzname(self, dt: datetime | None, /) -> str | None:
 // datetime -> string name of time zone.
-std::variant<snakehead::str, std::monostate> snk_h_type_tzinfo::tzname(datetime* dt)
+snakehead::Optional<snakehead::str> snk_h_type_tzinfo::tzname(datetime* dt)
 {
-    SNK_LIB_FRAME(std::variant<snakehead::str, std::monostate>);
+    SNK_LIB_FRAME(snakehead::Optional<snakehead::str>);
 
     // L1125: raise NotImplementedError("a tzinfo subclass must implement tzname()")
     SNK_RAISE(snakehead::exception_with<snakehead::NotImplementedError>(
@@ -1046,14 +1045,14 @@ datetime* snk_h_type_tzinfo::fromutc(datetime* dt)
                 snakehead::box(snakehead::str("fromutc: dt.tzinfo is not self"))), 1138);
     }
     timedelta* dtoff = dt->utcoffset();  SNK_KEEP(dtoff); SNK_CHECK(1139);
-    if (dtoff == nullptr) {
+    if (dtoff == snakehead::none) {
         // L1141: raise ValueError("fromutc: non-None utcoffset() result required")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
                 snakehead::box(snakehead::str("fromutc: non-None utcoffset() result required"))),
                 1141);
     }
     timedelta* dtdst = dt->dst();  SNK_KEEP(dtdst); SNK_CHECK(1142);
-    if (dtdst == nullptr) {
+    if (dtdst == snakehead::none) {
         // L1144: raise ValueError("fromutc: non-None dst() result required")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
                 snakehead::box(snakehead::str("fromutc: non-None dst() result required"))), 1144);
@@ -1062,7 +1061,7 @@ datetime* snk_h_type_tzinfo::fromutc(datetime* dt)
     if (delta->snk_u_ZuZubool_Zu()) {
         dt = dt->operator+(delta);  SNK_KEEP(dt); SNK_CHECK(1147);
         dtdst = dt->dst();  SNK_KEEP(dtdst); SNK_CHECK(1148);
-        if (dtdst == nullptr) {
+        if (dtdst == snakehead::none) {
             // L1150: raise ValueError("fromutc: tz.dst() gave inconsistent results; cannot
             //         convert")
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
@@ -1077,13 +1076,13 @@ datetime* snk_h_type_tzinfo::fromutc(datetime* dt)
 }
 
 // L1164: def __init__(self, offset: timedelta, name: str | None = None) -> None:
-void timezone::init_(timedelta* offset, std::variant<snakehead::str, std::monostate> name)
+void timezone::init_(timedelta* offset, snakehead::Optional<snakehead::str> name)
 {
     SNK_LIB_FRAME(void);
 
     ::snk::datetime::_check_utc_offset(offset);  SNK_CHECK(1165);
     _offset = offset;
-    _name = snakehead::stored<std::variant<snakehead::str, std::monostate>>(this, name);
+    _name = snakehead::stored<snakehead::Optional<snakehead::str>>(this, name);
 }
 
 // L1169: def __eq__(self, other: object) -> bool:
@@ -1112,10 +1111,10 @@ snakehead::str timezone::repr_()
     SNK_LIB_FRAME(snakehead::str);
 
     snakehead::Unrooted unrooted_;
-    std::variant<snakehead::str, std::monostate> name = _name;
+    snakehead::Optional<snakehead::str> name = _name;
             SNK_ROOTS_IN(snakehead::ctx(), this, name, (snakehead::str) tmp_1,
                     (snakehead::str) tmp_2);
-    if (name.index() == 1) {
+    if (name == snakehead::none) {
         if (!_offset->snk_u_ZuZubool_Zu()) {
             return "datetime.timezone.utc";
         }
@@ -1126,8 +1125,7 @@ snakehead::str timezone::repr_()
     }
     // L1192: return f"datetime.timezone({self._offset!r}, {name!r})"
     snakehead::str tmp_2 = snakehead::str(repr_text(_offset));  SNK_KEEP(tmp_2); SNK_CHECK(1192);
-    return snakehead::format("datetime.timezone(", tmp_2, ", ",
-            snakehead::repr(*std::get_if<0>(&name)), ")");
+    return snakehead::format("datetime.timezone(", tmp_2, ", ", snakehead::repr(*name), ")");
 }
 
 // L1194: def __str__(self) -> str:
@@ -1146,9 +1144,9 @@ snakehead::str timezone::snk_u_Zutzname()
 {
     SNK_LIB_FRAME(snakehead::str);
 
-    std::variant<snakehead::str, std::monostate> name = _name;
+    snakehead::Optional<snakehead::str> name = _name;
             SNK_ROOTS_IN(snakehead::ctx(), this, name, (snakehead::str) _format_offset_1);
-    if (name.index() == 1) {
+    if (name == snakehead::none) {
         if (!_offset->snk_u_ZuZubool_Zu()) {
             return "UTC";
         }
@@ -1157,7 +1155,7 @@ snakehead::str timezone::snk_u_Zutzname()
                 SNK_KEEP(_format_offset_1); SNK_CHECK(1202);
         return "UTC" + _format_offset_1;
     }
-    return *std::get_if<0>(&name);
+    return *name;
 }
 
 // L1205: def utcoffset(self, dt: datetime | None, /) -> timedelta | None:
@@ -1167,14 +1165,13 @@ timedelta* timezone::utcoffset(datetime* dt)
 }
 
 // L1208: def tzname(self, dt: datetime | None, /) -> str | None:
-std::variant<snakehead::str, std::monostate> timezone::tzname(datetime* dt)
+snakehead::Optional<snakehead::str> timezone::tzname(datetime* dt)
 {
-    SNK_LIB_FRAME(std::variant<snakehead::str, std::monostate>);
-    SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(snakehead::Optional<snakehead::str>);  SNK_ROOTS_IN(snakehead::ctx(), this);
 
     // L1209: return self._tzname()
     snakehead::str _tzname_1 = snk_u_Zutzname();  SNK_CHECK(1209);
-    return std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, _tzname_1};
+    return snakehead::Optional<snakehead::str>{snakehead::some, _tzname_1};
 }
 
 // L1211: def dst(self, dt: datetime | None, /) -> timedelta | None:
@@ -1400,7 +1397,7 @@ snakehead::Int snk_h_type_time::_cmp(snk_h_type_time* other, bool allow_mixed)
         return snakehead::py_eq(a, b) ? snakehead::Int(0) : a > b ? snakehead::Int(1)
                 : snakehead::Int(-1);
     }
-    if (myoff == nullptr || otoff == nullptr) {
+    if (myoff == snakehead::none || otoff == snakehead::none) {
         if (allow_mixed) {
             return 2;
         }
@@ -1430,16 +1427,16 @@ snakehead::Int snk_h_type_time::hash_()
     snakehead::Unrooted unrooted_;
     snk_h_type_time* t = this;  SNK_ROOTS_IN(snakehead::ctx(), this, t, (timedelta*) tzoff);
     if (_fold != 0) {
-        t = replace(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+        t = replace(snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                snakehead::Optional<snakehead::Int>{snakehead::nothing},
                 std::variant<bool, snk_h_type_tzinfo*, std::monostate>{std::in_place_index<0>,
-                true}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 0});
+                true}, snakehead::Optional<snakehead::Int>{snakehead::some, 0});
                 SNK_KEEP(t); SNK_CHECK(1338);
     }
     timedelta* tzoff = t->utcoffset();  SNK_KEEP(tzoff); SNK_CHECK(1339);
-    if (tzoff == nullptr) {
+    if (tzoff == snakehead::none) {
         return snakehead::hash_tuple(std::pair<snakehead::Int, snakehead::Int>{
                 t->_day_microseconds(), 0});
     }
@@ -1487,7 +1484,7 @@ snakehead::str snk_h_type_time::repr_()
             _hour, ", ", _minute, s, ")");  SNK_KEEP(s); SNK_CHECK(1357);
     s = value_3;  SNK_KEEP(s);
     snk_h_type_tzinfo* tz = _tzinfo;  SNK_KEEP(tz);
-    if (tz != nullptr) {
+    if (tz != snakehead::none) {
         // L1360: s = s[:-1] + f", tzinfo={tz!r})"
         snakehead::str tmp_1 = s.slice(0, -1);  SNK_KEEP(tmp_1);
         snakehead::str tmp_2 = snakehead::str(repr_text(tz));  SNK_KEEP(tz); SNK_CHECK(1360);
@@ -1558,10 +1555,10 @@ snakehead::str snk_h_type_time::strftime(snakehead::str format)
 snakehead::str snk_h_type_time::_zone()
 {
     SNK_LIB_FRAME(snakehead::str);
-    SNK_ROOTS_IN(snakehead::ctx(), this, (std::variant<snakehead::str, std::monostate>) name);
+    SNK_ROOTS_IN(snakehead::ctx(), this, (snakehead::Optional<snakehead::str>) name);
 
-    std::variant<snakehead::str, std::monostate> name = tzname();  SNK_KEEP(name); SNK_CHECK(1386);
-    return name.index() == 1 ? "" : *std::get_if<0>(&name);
+    snakehead::Optional<snakehead::str> name = tzname();  SNK_KEEP(name); SNK_CHECK(1386);
+    return name == snakehead::none ? "" : *name;
 }
 
 // L1389: def __format__(self, fmt: str) -> str:
@@ -1588,7 +1585,7 @@ timedelta* snk_h_type_time::utcoffset()
     SNK_LIB_FRAME(timedelta*);
 
     snk_h_type_tzinfo* tz = _tzinfo;
-    if (tz == nullptr) {
+    if (tz == snakehead::none) {
         return nullptr;
     }
     // L1401: return _check_utc_offset(tz.utcoffset(None))
@@ -1600,17 +1597,17 @@ timedelta* snk_h_type_time::utcoffset()
 
 // L1403: def tzname(self) -> str | None:
 // Return self.tzinfo.tzname(self).
-std::variant<snakehead::str, std::monostate> snk_h_type_time::tzname()
+snakehead::Optional<snakehead::str> snk_h_type_time::tzname()
 {
-    SNK_LIB_FRAME(std::variant<snakehead::str, std::monostate>);
+    SNK_LIB_FRAME(snakehead::Optional<snakehead::str>);
 
     snk_h_type_tzinfo* tz = _tzinfo;
-    if (tz == nullptr) {
-        return std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
+    if (tz == snakehead::none) {
+        return snakehead::Optional<snakehead::str>{snakehead::nothing};
     }
             SNK_ROOTS_IN(snakehead::ctx(), tz);
     // L1408: return tz.tzname(None)
-    std::variant<snakehead::str, std::monostate> tzname_1 = tz->tzname(nullptr);  SNK_CHECK(1408);
+    snakehead::Optional<snakehead::str> tzname_1 = tz->tzname(nullptr);  SNK_CHECK(1408);
     return tzname_1;
 }
 
@@ -1621,7 +1618,7 @@ timedelta* snk_h_type_time::dst()
     SNK_LIB_FRAME(timedelta*);
 
     snk_h_type_tzinfo* tz = _tzinfo;
-    if (tz == nullptr) {
+    if (tz == snakehead::none) {
         return nullptr;
     }
     // L1415: return _check_utc_offset(tz.dst(None))
@@ -1634,12 +1631,11 @@ timedelta* snk_h_type_time::dst()
 //         None, microsecond: int | None = None, tzinfo: _TZInfo | bool | None = True, *, fold: int
 //         | None = None) -> time:
 // Return time with new specified fields.
-snk_h_type_time* snk_h_type_time::replace(std::variant<snakehead::Int, std::monostate> hour,
-        std::variant<snakehead::Int, std::monostate> minute,
-        std::variant<snakehead::Int, std::monostate> second,
-        std::variant<snakehead::Int, std::monostate> microsecond,
+snk_h_type_time* snk_h_type_time::replace(snakehead::Optional<snakehead::Int> hour,
+        snakehead::Optional<snakehead::Int> minute, snakehead::Optional<snakehead::Int> second,
+        snakehead::Optional<snakehead::Int> microsecond,
         std::variant<bool, snk_h_type_tzinfo*, std::monostate> tzinfo,
-        std::variant<snakehead::Int, std::monostate> fold)
+        snakehead::Optional<snakehead::Int> fold)
 {
     SNK_LIB_FRAME(snk_h_type_time*);
 
@@ -1649,19 +1645,19 @@ snk_h_type_time* snk_h_type_time::replace(std::variant<snakehead::Int, std::mono
     //                    self._microsecond if microsecond is None else microsecond,
     //                    _replaced_tz(tzinfo, self._tzinfo),
     //                    fold=self._fold if fold is None else fold)
-    snakehead::Int hour_1 = hour.index() == 1 ? _hour : *std::get_if<0>(&hour);
-    snakehead::Int minute_1 = minute.index() == 1 ?
-            _minute : *std::get_if<0>(&minute);
-    snakehead::Int second_1 = second.index() == 1 ?
-            _second : *std::get_if<0>(&second);
-    snakehead::Int microsecond_1 = microsecond.index() == 1 ?
-            _microsecond : *std::get_if<0>(&microsecond);
+    snakehead::Int hour_1 = hour == snakehead::none ? _hour : *hour;
+    snakehead::Int minute_1 = minute == snakehead::none ?
+            _minute : *minute;
+    snakehead::Int second_1 = second == snakehead::none ?
+            _second : *second;
+    snakehead::Int microsecond_1 = microsecond == snakehead::none ?
+            _microsecond : *microsecond;
     snk_h_type_tzinfo* _replaced_tz_1 = ::snk::datetime::_replaced_tz(tzinfo, _tzinfo);
             SNK_CHECK(1425);
     snk_h_type_time* time_1 = snakehead::init(snakehead::make<snk_h_type_time>(), hour_1, minute_1,
             second_1, microsecond_1,
-            snakehead::line_arg(_replaced_tz_1), fold.index() == 1 ?
-            _fold : *std::get_if<0>(&fold));  SNK_CHECK(1426);
+            snakehead::line_arg(_replaced_tz_1), fold == snakehead::none ?
+            _fold : *fold);  SNK_CHECK(1426);
     return time_1;
 }
 
@@ -1870,7 +1866,7 @@ datetime* datetime::fromtimestamp(std::variant<double, snakehead::Int> timestamp
         t -= 1;  SNK_KEEP(t);
         us += US_;  SNK_KEEP(us);
     }
-    bool utc = tz != nullptr;
+    bool utc = tz != snakehead::none;
     // L1578: local = t if utc else t + _local_offset(t)
     snakehead::Int value_1;  SNK_KEEP(value_1);
     if (utc) {
@@ -1882,7 +1878,7 @@ datetime* datetime::fromtimestamp(std::variant<double, snakehead::Int> timestamp
     snakehead::Int local = value_1;  SNK_KEEP(local);
     datetime* result = ::snk::datetime::_from_seconds(local, us, tz, 0);
             SNK_KEEP(result); SNK_CHECK(1579);
-    if (tz == nullptr) {
+    if (tz == snakehead::none) {
         std::int64_t max_fold_seconds = 24 * 3600;
         snakehead::Int probe = t - snakehead::small(max_fold_seconds);  SNK_KEEP(probe);
         // L1584: earlier = probe + _local_offset(probe)
@@ -1928,21 +1924,21 @@ datetime* datetime::now(snk_h_type_tzinfo* tz)
     auto snk_held_44 = snakehead::divmod_int(ns, 1000000000);  SNK_KEEP(snk_held_44);
     auto& [t, rest] = snk_held_44;  SNK_CHECK(1604);
     snakehead::Int us = snakehead::floordiv(rest, snakehead::Int(1000));  SNK_KEEP(us);
-    if (tz == nullptr) {
+    if (tz == snakehead::none) {
         // L1607: return datetime.fromtimestamp(t).replace(microsecond=us)
         datetime* fromtimestamp_1 = snakehead::class_object<datetime>()->fromtimestamp(
                 std::variant<double, snakehead::Int>{std::in_place_index<1>, t}, nullptr);
                 SNK_KEEP(fromtimestamp_1); SNK_CHECK(1607);
         datetime* replace_1 = fromtimestamp_1->replace(
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, us},
+                snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                snakehead::Optional<snakehead::Int>{snakehead::some, us},
                 std::variant<bool, snk_h_type_tzinfo*, std::monostate>{std::in_place_index<0>,
-                true}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+                true}, snakehead::Optional<snakehead::Int>{snakehead::nothing});
                 SNK_DROP(fromtimestamp_1); SNK_CHECK(1607);
         return replace_1;
     }
@@ -2184,15 +2180,12 @@ snk_h_type_time* datetime::timetz()
 //         microsecond: int | None = None, tzinfo: _TZInfo | bool | None = True, *, fold: int | None
 //         = None) -> datetime:
 // Return datetime with new specified fields.
-datetime* datetime::replace(std::variant<snakehead::Int, std::monostate> year,
-        std::variant<snakehead::Int, std::monostate> month,
-        std::variant<snakehead::Int, std::monostate> day,
-        std::variant<snakehead::Int, std::monostate> hour,
-        std::variant<snakehead::Int, std::monostate> minute,
-        std::variant<snakehead::Int, std::monostate> second,
-        std::variant<snakehead::Int, std::monostate> microsecond,
+datetime* datetime::replace(snakehead::Optional<snakehead::Int> year,
+        snakehead::Optional<snakehead::Int> month, snakehead::Optional<snakehead::Int> day,
+        snakehead::Optional<snakehead::Int> hour, snakehead::Optional<snakehead::Int> minute,
+        snakehead::Optional<snakehead::Int> second, snakehead::Optional<snakehead::Int> microsecond,
         std::variant<bool, snk_h_type_tzinfo*, std::monostate> tzinfo,
-        std::variant<snakehead::Int, std::monostate> fold)
+        snakehead::Optional<snakehead::Int> fold)
 {
     SNK_LIB_FRAME(datetime*);
 
@@ -2205,25 +2198,25 @@ datetime* datetime::replace(std::variant<snakehead::Int, std::monostate> year,
     //                        self._microsecond if microsecond is None else microsecond,
     //                        _replaced_tz(tzinfo, self._tzinfo),
     //                        fold=self._fold if fold is None else fold)
-    snakehead::Int year_1 = year.index() == 1 ? _year : *std::get_if<0>(&year);
-    snakehead::Int month_1 = month.index() == 1 ?
-            _month : *std::get_if<0>(&month);
-    snakehead::Int day_1 = day.index() == 1 ?
-            _day : *std::get_if<0>(&day);
-    snakehead::Int hour_1 = hour.index() == 1 ?
-            _hour : *std::get_if<0>(&hour);
-    snakehead::Int minute_1 = minute.index() == 1 ?
-            _minute : *std::get_if<0>(&minute);
-    snakehead::Int second_1 = second.index() == 1 ?
-            _second : *std::get_if<0>(&second);
-    snakehead::Int microsecond_1 = microsecond.index() == 1 ?
-            _microsecond : *std::get_if<0>(&microsecond);
+    snakehead::Int year_1 = year == snakehead::none ? _year : *year;
+    snakehead::Int month_1 = month == snakehead::none ?
+            _month : *month;
+    snakehead::Int day_1 = day == snakehead::none ?
+            _day : *day;
+    snakehead::Int hour_1 = hour == snakehead::none ?
+            _hour : *hour;
+    snakehead::Int minute_1 = minute == snakehead::none ?
+            _minute : *minute;
+    snakehead::Int second_1 = second == snakehead::none ?
+            _second : *second;
+    snakehead::Int microsecond_1 = microsecond == snakehead::none ?
+            _microsecond : *microsecond;
     snk_h_type_tzinfo* _replaced_tz_1 = ::snk::datetime::_replaced_tz(tzinfo, _tzinfo);
             SNK_CHECK(1698);
     datetime* datetime_1 = snakehead::init(snakehead::make<datetime>(), year_1, month_1, day_1,
             hour_1, minute_1, second_1, microsecond_1,
-            snakehead::line_arg(_replaced_tz_1), fold.index() == 1 ?
-            _fold : *std::get_if<0>(&fold));  SNK_CHECK(1699);
+            snakehead::line_arg(_replaced_tz_1), fold == snakehead::none ?
+            _fold : *fold);  SNK_CHECK(1699);
     return datetime_1;
 }
 
@@ -2233,14 +2226,14 @@ timezone* datetime::_local_timezone()
     SNK_LIB_FRAME(timezone*);
 
     snakehead::Int ts;
-    if (_tzinfo == nullptr) {
+    if (_tzinfo == snakehead::none) {
         ts = _mktime();  SNK_CHECK(1703);
     } else {
         // L1705: ts = self._naive_seconds() - _EPOCH_ORDINAL * _DAY_SECONDS
         snakehead::Int _naive_seconds_1 = _naive_seconds();  SNK_CHECK(1705);
         ts = _naive_seconds_1 - EPOCH_ORDINAL_ * DAY_SECONDS_;
         timedelta* off = utcoffset();  SNK_CHECK(1706);
-        if (off != nullptr) {
+        if (off != snakehead::none) {
             ts -= snakehead::own::add<1>(off->days() * snakehead::Int(DAY_SECONDS_),
                     off->seconds());
         }
@@ -2258,7 +2251,7 @@ timezone* datetime::_local_timezone()
             std::variant<double, snakehead::Int>{std::in_place_index<1>, 0});
             SNK_KEEP(timedelta_1); SNK_CHECK(1709);
     timezone* timezone_1 = snakehead::init(snakehead::make<timezone>(), timedelta_1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
+            snakehead::Optional<snakehead::str>{snakehead::some,
             snakehead::time::local_name_of(ts)});  SNK_KEEP(ts); SNK_CHECK(1709);
     return timezone_1;
 }
@@ -2271,7 +2264,7 @@ datetime* datetime::astimezone(snk_h_type_tzinfo* tz)
 
     snk_h_type_tzinfo* mytz = _tzinfo;
     timedelta* myoffset = nullptr;
-    if (mytz != nullptr) {
+    if (mytz != snakehead::none) {
         if (snakehead::same_object(mytz, tz)) {
             return this;
         }
@@ -2280,7 +2273,7 @@ datetime* datetime::astimezone(snk_h_type_tzinfo* tz)
             SNK_ROOTS_IN(snakehead::ctx(), this, tz, myoffset, (datetime*) utc,
                     (datetime*) replace_1, (timezone*) local);
     datetime* utc;
-    if (myoffset == nullptr) {
+    if (myoffset == snakehead::none) {
         // L1723: utc = _from_seconds(self._mktime(), self._microsecond, None, 0)
         snakehead::Int _mktime_1 = _mktime();  SNK_CHECK(1723);
         utc = ::snk::datetime::_from_seconds(_mktime_1, _microsecond, nullptr, 0);
@@ -2291,48 +2284,44 @@ datetime* datetime::astimezone(snk_h_type_tzinfo* tz)
         utc = operator+(_neg_1);  SNK_KEEP(utc); SNK_CHECK(1725);
     }
             SNK_DROP(myoffset);
-    if (tz == nullptr) {
+    if (tz == snakehead::none) {
         // L1727: local = utc.replace(tzinfo=timezone.utc)._local_timezone()
-        datetime* replace_1 = utc->replace(
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+        datetime* replace_1 = utc->replace(snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                snakehead::Optional<snakehead::Int>{snakehead::nothing},
                 std::variant<bool, snk_h_type_tzinfo*, std::monostate>{std::in_place_index<1>,
                 ::snk::datetime::snk_h_class_timezoneZd_utc},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+                snakehead::Optional<snakehead::Int>{snakehead::nothing});
                 SNK_KEEP(replace_1); SNK_CHECK(1727);
         timezone* local = replace_1->_local_timezone();
                 SNK_KEEP(local); SNK_DROP(replace_1); SNK_CHECK(1727);
         // L1728: return local.fromutc(utc.replace(tzinfo=local))
-        datetime* replace_2 = utc->replace(
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+        datetime* replace_2 = utc->replace(snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                snakehead::Optional<snakehead::Int>{snakehead::nothing},
                 std::variant<bool, snk_h_type_tzinfo*, std::monostate>{std::in_place_index<1>,
-                local}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-                SNK_CHECK(1728);
+                local}, snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_CHECK(1728);
         datetime* fromutc_1 = local->fromutc(replace_2);  SNK_DROP(local); SNK_CHECK(1728);
         return fromutc_1;
     }
     // L1730: return tz.fromutc(utc.replace(tzinfo=tz))
-    datetime* replace_3 = utc->replace(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+    datetime* replace_3 = utc->replace(snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
             std::variant<bool, snk_h_type_tzinfo*, std::monostate>{std::in_place_index<1>, tz},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_DROP(utc); SNK_CHECK(1730);
     datetime* fromutc_2 = tz->fromutc(replace_3);  SNK_CHECK(1730);
     return fromutc_2;
@@ -2437,7 +2426,7 @@ snakehead::str datetime::repr_()
     if (_fold != 0) {
         parts.append("fold=1");
     }
-    if (tz != nullptr) {
+    if (tz != snakehead::none) {
         // L1766: parts.append(f"tzinfo={tz!r}")
         snakehead::str tmp_9 = snakehead::str(repr_text(tz));  SNK_KEEP(tmp_9, tz); SNK_CHECK(1766);
         parts.append(snakehead::format("tzinfo=", tmp_9));  SNK_KEEP(tmp_9); SNK_DROP(tmp_9);
@@ -2463,13 +2452,12 @@ snakehead::str datetime::str_()
 snakehead::str datetime::strftime(snakehead::str format)
 {
     SNK_LIB_FRAME(snakehead::str);
-    SNK_ROOTS_IN(snakehead::ctx(), this, format,
-            (std::variant<snakehead::str, std::monostate>) name, (snakehead::Int) year_1,
-            (snakehead::Int) month_1, (snakehead::Int) day_1, (snakehead::Int) hour_1,
-            (snakehead::Int) minute_1, (snakehead::Int) second_1, (snakehead::Int) microsecond_1,
-            (timedelta*) utcoffset_1);
+    SNK_ROOTS_IN(snakehead::ctx(), this, format, (snakehead::Optional<snakehead::str>) name,
+            (snakehead::Int) year_1, (snakehead::Int) month_1, (snakehead::Int) day_1,
+            (snakehead::Int) hour_1, (snakehead::Int) minute_1, (snakehead::Int) second_1,
+            (snakehead::Int) microsecond_1, (timedelta*) utcoffset_1);
 
-    std::variant<snakehead::str, std::monostate> name = tzname();  SNK_KEEP(name); SNK_CHECK(1774);
+    snakehead::Optional<snakehead::str> name = tzname();  SNK_KEEP(name); SNK_CHECK(1774);
     // L1775: return _wrap_strftime(format, self._year, self._month, self._day, self._hour,
     //         self._minute,
     //                              self._second, self._microsecond, self.utcoffset(),
@@ -2485,7 +2473,7 @@ snakehead::str datetime::strftime(snakehead::str format)
     timedelta* utcoffset_1 = utcoffset();  SNK_KEEP(utcoffset_1); SNK_CHECK(1776);
     snakehead::str _wrap_strftime_1 =
             ::snk::datetime::_wrap_strftime(format, year_1, month_1, day_1, hour_1, minute_1,
-            second_1, microsecond_1, utcoffset_1, name.index() == 1 ? "" : *std::get_if<0>(&name));
+            second_1, microsecond_1, utcoffset_1, name == snakehead::none ? "" : *name);
             SNK_KEEP(name); SNK_CHECK(1776);
     return _wrap_strftime_1;
 }
@@ -2513,7 +2501,7 @@ double datetime::timestamp()
 {
     SNK_LIB_FRAME(double);
 
-    if (_tzinfo == nullptr) {
+    if (_tzinfo == snakehead::none) {
         // L1787: return self._mktime() + self._microsecond / 1e6
         snakehead::Int _mktime_1 = _mktime();  SNK_CHECK(1787);
         double value_1{};
@@ -2523,7 +2511,7 @@ double datetime::timestamp()
         return value_1 + value_2 / 1e6;
     }
     timedelta* off = utcoffset();  SNK_CHECK(1788);
-    if (off == nullptr) {
+    if (off == snakehead::none) {
         // L1790: return self._mktime() + self._microsecond / 1e6
         snakehead::Int _mktime_2 = _mktime();  SNK_CHECK(1790);
         double value_3{};
@@ -2579,7 +2567,7 @@ timedelta* datetime::utcoffset()
     SNK_LIB_FRAME(timedelta*);
 
     snk_h_type_tzinfo* tz = _tzinfo;
-    if (tz == nullptr) {
+    if (tz == snakehead::none) {
         return nullptr;
     }
     // L1810: return _check_utc_offset(tz.utcoffset(self))
@@ -2591,17 +2579,17 @@ timedelta* datetime::utcoffset()
 
 // L1812: def tzname(self) -> str | None:
 // Return self.tzinfo.tzname(self).
-std::variant<snakehead::str, std::monostate> datetime::tzname()
+snakehead::Optional<snakehead::str> datetime::tzname()
 {
-    SNK_LIB_FRAME(std::variant<snakehead::str, std::monostate>);
+    SNK_LIB_FRAME(snakehead::Optional<snakehead::str>);
 
     snk_h_type_tzinfo* tz = _tzinfo;
-    if (tz == nullptr) {
-        return std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
+    if (tz == snakehead::none) {
+        return snakehead::Optional<snakehead::str>{snakehead::nothing};
     }
             SNK_ROOTS_IN(snakehead::ctx(), tz);
     // L1817: return tz.tzname(self)
-    std::variant<snakehead::str, std::monostate> tzname_1 = tz->tzname(this);  SNK_CHECK(1817);
+    snakehead::Optional<snakehead::str> tzname_1 = tz->tzname(this);  SNK_CHECK(1817);
     return tzname_1;
 }
 
@@ -2612,7 +2600,7 @@ timedelta* datetime::dst()
     SNK_LIB_FRAME(timedelta*);
 
     snk_h_type_tzinfo* tz = _tzinfo;
-    if (tz == nullptr) {
+    if (tz == snakehead::none) {
         return nullptr;
     }
     // L1824: return _check_utc_offset(tz.dst(self))
@@ -2696,17 +2684,16 @@ snakehead::Int datetime::_cmp(datetime* other, bool allow_mixed)
         if (allow_mixed) {
             // L1856: if not _same_offset(myoff, self.replace(fold=1 - self._fold).utcoffset()):
             //            return 2
-            datetime* replace_1 = replace(
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+            datetime* replace_1 = replace(snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing},
                     std::variant<bool, snk_h_type_tzinfo*, std::monostate>{std::in_place_index<0>,
-                    true}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                    1 - _fold});  SNK_CHECK(1856);
+                    true}, snakehead::Optional<snakehead::Int>{snakehead::some, 1 - _fold});
+                    SNK_CHECK(1856);
             timedelta* utcoffset_1 = replace_1->utcoffset();  SNK_CHECK(1856);
             if (!::snk::datetime::_same_offset(myoff, utcoffset_1)) {
                 return 2;
@@ -2714,16 +2701,16 @@ snakehead::Int datetime::_cmp(datetime* other, bool allow_mixed)
             // L1858: if not _same_offset(otoff, other.replace(fold=1 - other._fold).utcoffset()):
             //            return 2
             datetime* replace_2 = other->replace(
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing},
                     std::variant<bool, snk_h_type_tzinfo*, std::monostate>{std::in_place_index<0>,
-                    true}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                    1 - other->_fold});  SNK_CHECK(1858);
+                    true}, snakehead::Optional<snakehead::Int>{snakehead::some, 1 - other->_fold});
+                    SNK_CHECK(1858);
             timedelta* utcoffset_2 = replace_2->utcoffset();  SNK_CHECK(1858);
             if (!::snk::datetime::_same_offset(otoff, utcoffset_2)) {
                 return 2;
@@ -2749,7 +2736,7 @@ snakehead::Int datetime::_cmp(datetime* other, bool allow_mixed)
         return snakehead::py_eq(a, b) ? snakehead::Int(0) : a > b ? snakehead::Int(1)
                 : snakehead::Int(-1);
     }
-    if (myoff == nullptr || otoff == nullptr) {
+    if (myoff == snakehead::none || otoff == snakehead::none) {
         if (allow_mixed) {
             return 2;
         }
@@ -2855,7 +2842,7 @@ timedelta* datetime::operator-(datetime* other)
                 std::variant<double, snakehead::Int>{std::in_place_index<1>, 0});  SNK_CHECK(1898);
         return timedelta_2;
     }
-    if (myoff == nullptr || otoff == nullptr) {
+    if (myoff == snakehead::none || otoff == snakehead::none) {
         // L1900: raise TypeError("can't subtract offset-naive and offset-aware datetimes")
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
                 snakehead::box(snakehead::str(
@@ -2884,15 +2871,15 @@ snakehead::Int datetime::hash_()
     datetime* t = this;
             SNK_ROOTS_IN(snakehead::ctx(), this, t, (timedelta*) tzoff, (snakehead::Int) us);
     if (_fold != 0) {
-        t = replace(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+        t = replace(snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                snakehead::Optional<snakehead::Int>{snakehead::nothing},
                 std::variant<bool, snk_h_type_tzinfo*, std::monostate>{std::in_place_index<0>,
-                true}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 0});
+                true}, snakehead::Optional<snakehead::Int>{snakehead::some, 0});
                 SNK_KEEP(t); SNK_CHECK(1906);
     }
     timedelta* tzoff = t->utcoffset();  SNK_KEEP(tzoff); SNK_CHECK(1907);
@@ -2900,7 +2887,7 @@ snakehead::Int datetime::hash_()
     snakehead::Int _naive_seconds_1 = t->_naive_seconds();  SNK_CHECK(1908);
     snakehead::Int us = snakehead::own::add<1>(_naive_seconds_1 * snakehead::Int(US_),
             t->_microsecond);  SNK_KEEP(us); SNK_DROP(t);
-    if (tzoff == nullptr) {
+    if (tzoff == snakehead::none) {
         return snakehead::hash_tuple(std::pair<snakehead::Int, snakehead::Int>{us, 0});
     }
     return snakehead::hash_tuple(std::pair<snakehead::Int, snakehead::Int>{us -
@@ -3977,7 +3964,7 @@ snakehead::str _format_offset(timedelta* off, snakehead::str sep)
     SNK_LIB_FRAME(snakehead::str);
 
     std::uint64_t s_room = 0;
-    if (off == nullptr) {
+    if (off == snakehead::none) {
         return "";
     }
     snakehead::Int us = off->_to_microseconds();
@@ -4406,7 +4393,7 @@ std::tuple<snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snk_h
                     std::variant<double, snakehead::Int>{std::in_place_index<1>, 0});
                     SNK_CHECK(694);
             tzi = snakehead::init(snakehead::make<timezone>(), timedelta_1,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+                    snakehead::Optional<snakehead::str>{snakehead::nothing});
                     SNK_KEEP(tzi); SNK_CHECK(694);
         }
     }
@@ -4473,7 +4460,7 @@ timedelta* _check_utc_offset(timedelta* offset)
 {
     SNK_LIB_FRAME(timedelta*);
 
-    if (offset == nullptr) {
+    if (offset == snakehead::none) {
         return nullptr;
     }
     snakehead::Int us = offset->_to_microseconds();
@@ -4496,7 +4483,7 @@ snk_h_type_tzinfo* _replaced_tz(std::variant<bool, snk_h_type_tzinfo*, std::mono
 {
     SNK_LIB_FRAME(snk_h_type_tzinfo*);
 
-    if (new_.index() == 2) {
+    if (new_ == snakehead::none) {
         return nullptr;
     }
     if (new_.index() == 1) {
@@ -4515,8 +4502,8 @@ snk_h_type_tzinfo* _replaced_tz(std::variant<bool, snk_h_type_tzinfo*, std::mono
 // L1440: def _same_offset(a: timedelta | None, b: timedelta | None) -> bool:
 SNK_SMALL bool _same_offset(timedelta* a, timedelta* b)
 {
-    if (a == nullptr || b == nullptr) {
-        return a == nullptr && b == nullptr;
+    if (a == snakehead::none || b == snakehead::none) {
+        return a == snakehead::none && b == snakehead::none;
     }
     return a->eq_(b);
 }
@@ -4778,7 +4765,7 @@ void snk_h_top()
             std::variant<double, snakehead::Int>{std::in_place_index<1>, 0},
             std::variant<double, snakehead::Int>{std::in_place_index<1>, 0});  SNK_CHECK(1157);
     timezone* timezone_1 = snakehead::init(snakehead::make<timezone>(), timedelta_5,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});  SNK_CHECK(1157);
+            snakehead::Optional<snakehead::str>{snakehead::nothing});  SNK_CHECK(1157);
     ::snk::datetime::snk_h_class_timezoneZd_utc = snakehead::stored_global<timezone*>(timezone_1);
             SNK_CHECK(1157);
     // L1161: min: ClassVar[timezone] = timezone(timedelta(microseconds=-86340000000))
@@ -4792,7 +4779,7 @@ void snk_h_top()
             std::variant<double, snakehead::Int>{std::in_place_index<1>, 0},
             std::variant<double, snakehead::Int>{std::in_place_index<1>, 0});  SNK_CHECK(1161);
     timezone* timezone_2 = snakehead::init(snakehead::make<timezone>(), timedelta_6,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});  SNK_CHECK(1161);
+            snakehead::Optional<snakehead::str>{snakehead::nothing});  SNK_CHECK(1161);
     ::snk::datetime::snk_h_class_timezoneZd_min = snakehead::stored_global<timezone*>(timezone_2);
             SNK_CHECK(1161);
     // L1162: max: ClassVar[timezone] = timezone(timedelta(microseconds=86340000000))
@@ -4805,7 +4792,7 @@ void snk_h_top()
             std::variant<double, snakehead::Int>{std::in_place_index<1>, 0},
             std::variant<double, snakehead::Int>{std::in_place_index<1>, 0});  SNK_CHECK(1162);
     timezone* timezone_3 = snakehead::init(snakehead::make<timezone>(), timedelta_7,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});  SNK_CHECK(1162);
+            snakehead::Optional<snakehead::str>{snakehead::nothing});  SNK_CHECK(1162);
     ::snk::datetime::snk_h_class_timezoneZd_max = snakehead::stored_global<timezone*>(timezone_3);
             SNK_CHECK(1162);
 

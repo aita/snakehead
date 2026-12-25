@@ -185,20 +185,19 @@ template <class T> T make(snakehead::fn<T()> f)
 }
 
 // L43: def maybe[T](text: str, f: Callable[[str], T] | None) -> T | None:
-template <class T> std::variant<T, std::monostate> maybe(snakehead::str text,
+template <class T> snakehead::Optional<T> maybe(snakehead::str text,
         snakehead::fn<T(snakehead::str)> f)
 {
-    SNK_DEF("maybe", 43, std::variant<T, std::monostate>);
+    SNK_DEF("maybe", 43, snakehead::Optional<T>);
 
     // L44: return None if f is None else f(text)
-    std::variant<T, std::monostate> value_1 = snakehead::unset<std::variant<T, std::monostate>>();
+    snakehead::Optional<T> value_1 = snakehead::unset<snakehead::Optional<T>>();
             SNK_ROOTS(text, f, value_1, (T) result_1);
-    if (f == nullptr) {
-        value_1 = std::variant<T, std::monostate>{std::in_place_index<1>};  SNK_KEEP(value_1);
+    if (f == snakehead::none) {
+        value_1 = snakehead::Optional<T>{snakehead::nothing};  SNK_KEEP(value_1);
     } else {
         T result_1 = f(text);  SNK_KEEP(result_1, text); SNK_CHECK_GC(44);
-        value_1 = std::variant<T, std::monostate>{std::in_place_index<0>, result_1};
-                SNK_KEEP(value_1);
+        value_1 = snakehead::Optional<T>{snakehead::some, result_1};  SNK_KEEP(value_1);
     }
     return value_1;
 }

@@ -90,7 +90,7 @@ void snk_h_top()
             std::variant<A, B*>{std::in_place_index<0>, A{0}}});
             SNK_ROOTS((snakehead::list<std::variant<A, B*>>) f_1,
                     (snakehead::list<snakehead::Int>) snk_u,
-                    (snakehead::list<std::variant<snakehead::Int, std::monostate>>) snk_u_1,
+                    (snakehead::list<snakehead::Optional<snakehead::Int>>) snk_u_1,
                     (snakehead::list<std::variant<A, B*>>) g_2, (H*) h_1,
                     (snakehead::list<std::variant<A, B*>>) old_1);
     // L26: print(f(xs), g(xs))
@@ -109,26 +109,24 @@ void snk_h_top()
             snakehead::list<std::variant<A, B*>>{
             std::variant<A, B*>{std::in_place_index<0>, A{4}}});  SNK_GC();
     ::snk::list_display_add::ys =
-            snakehead::stored_global<snakehead::list<std::variant<snakehead::Int, std::monostate>>>(
-            snakehead::list<std::variant<snakehead::Int, std::monostate>>{
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1}});
+            snakehead::stored_global<snakehead::list<snakehead::Optional<snakehead::Int>>>(
+            snakehead::list<snakehead::Optional<snakehead::Int>>{
+            snakehead::Optional<snakehead::Int>{snakehead::some, 1}});
     snakehead::print(::snk::list_display_add::xs,
-            ::snk::list_display_add::ys +
-            snakehead::list<std::variant<snakehead::Int, std::monostate>>{
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}},
-            snakehead::list<std::variant<snakehead::Int, std::monostate>>{
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}} +
-            ::snk::list_display_add::ys);  SNK_CHECK_GC(30);
+            ::snk::list_display_add::ys + snakehead::list<snakehead::Optional<snakehead::Int>>{
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}},
+            snakehead::list<snakehead::Optional<snakehead::Int>>{
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}} + ::snk::list_display_add::ys);
+            SNK_CHECK_GC(30);
     ::snk::list_display_add::n = 3;
     // L32: print([1, 2] + [n], ys + ([None] if n > 2 else []), xs + [] == xs, g([]) + [A(7)])
     snakehead::list<snakehead::Int> snk_u = snakehead::list<snakehead::Int>{1, 2} +
             snakehead::list<snakehead::Int>{::snk::list_display_add::n};  SNK_KEEP(snk_u); SNK_GC();
-    snakehead::list<std::variant<snakehead::Int, std::monostate>> snk_u_1 =
-            ::snk::list_display_add::ys + (::snk::list_display_add::n > 2
-            ? snakehead::list<std::variant<snakehead::Int, std::monostate>>{
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}}
-            : snakehead::list<std::variant<snakehead::Int, std::monostate>>());
-            SNK_KEEP(snk_u_1); SNK_GC();
+    snakehead::list<snakehead::Optional<snakehead::Int>> snk_u_1 = ::snk::list_display_add::ys +
+            (::snk::list_display_add::n > 2
+            ? snakehead::list<snakehead::Optional<snakehead::Int>>{
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}}
+            : snakehead::list<snakehead::Optional<snakehead::Int>>());  SNK_KEEP(snk_u_1); SNK_GC();
     bool snk_u_2 = snakehead::py_eq(::snk::list_display_add::xs +
             snakehead::list<std::variant<A, B*>>(), ::snk::list_display_add::xs);  SNK_GC();
     snakehead::list<std::variant<A, B*>> g_2 =
@@ -166,23 +164,22 @@ void snk_h_top()
     ::snk::list_display_add::d.set("k", old_1);  SNK_DROP(old_1);
     ::snk::list_display_add::zs =
             snakehead::stored_global<snakehead::list<std::pair<snakehead::str,
-            std::variant<snakehead::Int, std::monostate>>>>(
-            snakehead::list<std::pair<snakehead::str,
-            std::variant<snakehead::Int, std::monostate>>>());  SNK_GC();
+            snakehead::Optional<snakehead::Int>>>>(
+            snakehead::list<std::pair<snakehead::str, snakehead::Optional<snakehead::Int>>>());
+            SNK_GC();
     ::snk::list_display_add::zs += snakehead::list<std::pair<snakehead::str,
-            std::variant<snakehead::Int, std::monostate>>>{
-            std::pair<snakehead::str, std::variant<snakehead::Int, std::monostate>>{"a",
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}}};  SNK_GC();
+            snakehead::Optional<snakehead::Int>>>{
+            std::pair<snakehead::str, snakehead::Optional<snakehead::Int>>{"a",
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}}};  SNK_GC();
     ::snk::list_display_add::zs =
             snakehead::stored_global<snakehead::list<std::pair<snakehead::str,
-            std::variant<snakehead::Int, std::monostate>>>>(::snk::list_display_add::zs);
+            snakehead::Optional<snakehead::Int>>>>(::snk::list_display_add::zs);
     ::snk::list_display_add::zs =
             snakehead::stored_global<snakehead::list<std::pair<snakehead::str,
-            std::variant<snakehead::Int, std::monostate>>>>(::snk::list_display_add::zs +
-            snakehead::list<std::pair<snakehead::str,
-            std::variant<snakehead::Int, std::monostate>>>{
-            std::pair<snakehead::str, std::variant<snakehead::Int, std::monostate>>{"b",
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1}}});  SNK_GC();
+            snakehead::Optional<snakehead::Int>>>>(::snk::list_display_add::zs +
+            snakehead::list<std::pair<snakehead::str, snakehead::Optional<snakehead::Int>>>{
+            std::pair<snakehead::str, snakehead::Optional<snakehead::Int>>{"b",
+            snakehead::Optional<snakehead::Int>{snakehead::some, 1}}});  SNK_GC();
     ::snk::list_display_add::fl = snakehead::stored_global<snakehead::list<double>>(
             snakehead::list<double>{1.5} + snakehead::list<double>{2.5});  SNK_GC();
     snakehead::print(::snk::list_display_add::h->xs, ::snk::list_display_add::d,

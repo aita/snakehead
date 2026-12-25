@@ -406,19 +406,19 @@ template <> bool Vec<std::uint8_t>::longer(Vec<std::uint8_t>* other)
 // L38: def __eq__(self, other: object) -> bool:
 template <> bool Vec<snakehead::Int>::eq_(Vec<snakehead::Int>* other)
 {
-    return other != nullptr && x == other->x && y == other->y;
+    return other != snakehead::none && x == other->x && y == other->y;
 }
 
 // L38: def __eq__(self, other: object) -> bool:
 template <> bool Vec<double>::eq_(Vec<double>* other)
 {
-    return other != nullptr && x == other->x && y == other->y;
+    return other != snakehead::none && x == other->x && y == other->y;
 }
 
 // L38: def __eq__(self, other: object) -> bool:
 template <> bool Vec<std::int8_t>::eq_(Vec<std::int8_t>* other)
 {
-    return other != nullptr &&
+    return other != snakehead::none &&
             static_cast<std::int64_t>(x) == static_cast<std::int64_t>(other->x) &&
             static_cast<std::int64_t>(y) == static_cast<std::int64_t>(other->y);
 }
@@ -426,7 +426,7 @@ template <> bool Vec<std::int8_t>::eq_(Vec<std::int8_t>* other)
 // L38: def __eq__(self, other: object) -> bool:
 template <> bool Vec<std::int32_t>::eq_(Vec<std::int32_t>* other)
 {
-    return other != nullptr &&
+    return other != snakehead::none &&
             static_cast<std::int64_t>(x) == static_cast<std::int64_t>(other->x) &&
             static_cast<std::int64_t>(y) == static_cast<std::int64_t>(other->y);
 }
@@ -434,7 +434,7 @@ template <> bool Vec<std::int32_t>::eq_(Vec<std::int32_t>* other)
 // L38: def __eq__(self, other: object) -> bool:
 template <> bool Vec<std::uint8_t>::eq_(Vec<std::uint8_t>* other)
 {
-    return other != nullptr &&
+    return other != snakehead::none &&
             static_cast<std::int64_t>(x) == static_cast<std::int64_t>(other->x) &&
             static_cast<std::int64_t>(y) == static_cast<std::int64_t>(other->y);
 }

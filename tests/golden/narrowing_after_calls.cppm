@@ -16,6 +16,12 @@ export module narrowing_after_calls;
 
 import snakehead;
 
+namespace snk::narrowing_after_calls {
+
+using snakehead::operator*;
+
+}  // namespace snk::narrowing_after_calls
+
 export namespace snk::narrowing_after_calls {
 
 inline constexpr const char* snk_file_ = "narrowing_after_calls.py";
@@ -56,7 +62,7 @@ export namespace snk::narrowing_after_calls {
 struct A : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<snakehead::Int, std::monostate> v{};
+    snakehead::Optional<snakehead::Int> v{};
     std::variant<snakehead::Int, snakehead::str> u{};
     snakehead::member<A> next{};
 
@@ -123,7 +129,7 @@ struct n7 final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snak
 };
 
 // L35: def val(a: A) -> int | None:
-SNK_SMALL std::variant<snakehead::Int, std::monostate> val(A* a);
+SNK_SMALL snakehead::Optional<snakehead::Int> val(A* a);
 
 // L39: def uni(a: A) -> int | str:
 SNK_SMALL std::variant<snakehead::Int, snakehead::str> uni(A* a);
@@ -147,11 +153,11 @@ SNK_SMALL snakehead::str n4(H* h, snakehead::fn<snakehead::Int()> f);
 SNK_SMALL snakehead::str n5(std::variant<snakehead::Int, snakehead::str, std::monostate> x);
 
 // L93: def n6(xs: list[int | None]) -> int:
-snakehead::Int n6(snakehead::list<std::variant<snakehead::Int, std::monostate>> xs);
+snakehead::Int n6(snakehead::list<snakehead::Optional<snakehead::Int>> xs);
 
 // L114: def n8(d: dict[str, int | None]) -> list[str]:
 snakehead::list<snakehead::str> n8(
-        snakehead::dict<snakehead::str, std::variant<snakehead::Int, std::monostate>> d);
+        snakehead::dict<snakehead::str, snakehead::Optional<snakehead::Int>> d);
 
 // L128: def n9(a: int | str, b: int | str) -> str:
 SNK_SMALL snakehead::str n9(std::variant<snakehead::Int, snakehead::str> a,

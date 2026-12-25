@@ -42,7 +42,7 @@ namespace snk::string {
 // runs of whitespace characters are replaced by a single space
 // and leading and trailing whitespace are removed, otherwise
 // sep is used to split and join the words.
-snakehead::str capwords(snakehead::str s, std::variant<snakehead::str, std::monostate> sep)
+snakehead::str capwords(snakehead::str s, snakehead::Optional<snakehead::str> sep)
 {
     SNK_LIB_FRAME(snakehead::str);
 
@@ -51,17 +51,16 @@ snakehead::str capwords(snakehead::str s, std::variant<snakehead::str, std::mono
             SNK_ROOTS_IN(snakehead::ctx(), s, sep, value_1, (snakehead::list<snakehead::str>) words,
                     (snakehead::str) joiner, (snakehead::list<snakehead::str>) snk_h_comp_48_23,
                     (snakehead::str) snk_h_v_w_48_23);
-    if (sep.index() == 1) {
+    if (sep == snakehead::none) {
         value_1 = s.split();  SNK_KEEP(value_1);
     } else {
-        snakehead::list<snakehead::str> tmp_1 = s.split(*std::get_if<0>(&sep));
-                SNK_KEEP(sep); SNK_CHECK(46);
+        snakehead::list<snakehead::str> tmp_1 = s.split(*sep);  SNK_KEEP(sep); SNK_CHECK(46);
         value_1 = tmp_1;  SNK_KEEP(value_1);
     }
             SNK_DROP(s);
     snakehead::list<snakehead::str> words = value_1;  SNK_KEEP(words); SNK_DROP(value_1);
-    snakehead::str joiner = sep.index() == 1 || *std::get_if<0>(&sep) == "" ? " "
-            : *std::get_if<0>(&sep);  SNK_KEEP(joiner, sep); SNK_DROP(sep);
+    snakehead::str joiner = sep == snakehead::none || *sep == "" ? " " : *sep;
+            SNK_KEEP(joiner, sep); SNK_DROP(sep);
     // L48: return joiner.join([w.capitalize() for w in words])
     snakehead::list<snakehead::str> snk_h_comp_48_23;  SNK_KEEP(snk_h_comp_48_23);
     for (snakehead::str snk_h_v_w_48_23 : words) {  SNK_KEEP(snk_h_v_w_48_23);

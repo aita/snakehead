@@ -33,11 +33,11 @@ SNK_SMALL bool Tag::eq_(Tag* other)
 }
 
 // L21: def __init__(self, n: int | None) -> None:
-SNK_SMALL void K::init_(std::variant<snakehead::Int, std::monostate> n)
+SNK_SMALL void K::init_(snakehead::Optional<snakehead::Int> n)
 {
     SNK_DEF("__init__", 21, void);
 
-    this->n = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this, n);
+    this->n = snakehead::stored<snakehead::Optional<snakehead::Int>>(this, n);
     tag = snakehead::init(snakehead::make<Tag>(), "a");
 }
 
@@ -46,13 +46,12 @@ bool K::eq_(K* other)
 {
     SNK_DEF("__eq__", 25, bool);
 
-    if (n.index() == 1) {
+    if (n == snakehead::none) {
         return snakehead::decline();
     }
     // L28: return self.n == other.n
     SNK_REQUIRE(snakehead::holds_member<0>(n, "field 'n' of 'K'", "int", "int|NoneType"), 28);
-    return std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-            *std::get_if<0>(&n)} == other->n;
+    return snakehead::Optional<snakehead::Int>{snakehead::some, *n} == other->n;
 }
 
 // L32: def __eq__(self, other: object) -> bool:
@@ -133,14 +132,14 @@ bool Raising::eq_(K* other)
 }
 
 // L63: def __init__(self, n: int | None) -> None:
-SNK_SMALL void Caught::init_(std::variant<snakehead::Int, std::monostate> n)
+SNK_SMALL void Caught::init_(snakehead::Optional<snakehead::Int> n)
 {
     SNK_DEF("__init__", 63, void);  SNK_ROOTS(this, (Raising*) raising_1);
 
     K::init_(n);  SNK_CHECK_GC(64);
     // L65: self.inner = Raising(1)
     Raising* raising_1 = snakehead::init_rooted(snakehead::make<Raising>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1});
+            snakehead::Optional<snakehead::Int>{snakehead::some, 1});
             SNK_KEEP(raising_1); SNK_CHECK_GC(65);
     inner = raising_1;
 }
@@ -171,8 +170,8 @@ SNK_SMALL bool Branch::eq_(K* other)
 
     snakehead::Unrooted unrooted_;  SNK_ROOTS(other);
     if (snakehead::is<Branch>(other) &&
-            static_cast<Branch*>(other)->n == std::variant<snakehead::Int, std::monostate>{
-            std::in_place_index<0>, 7}) {
+            static_cast<Branch*>(other)->n ==
+            snakehead::Optional<snakehead::Int>{snakehead::some, 7}) {
         // L78: super().__eq__(other)
         bool _eq_1 = K::eq_(static_cast<Branch*>(other));  SNK_CHECK_GC(78);
         snakehead::undeclined(_eq_1);
@@ -218,10 +217,10 @@ void Late::checked()
     SNK_TRY {
         // L93: print(Raising(1) == Raising(1))
         Raising* raising_1 = snakehead::init_rooted(snakehead::make<Raising>(),
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1});
+                snakehead::Optional<snakehead::Int>{snakehead::some, 1});
                 SNK_KEEP(raising_1); SNK_CHECK_GC(93);
         Raising* raising_2 = snakehead::init_rooted(snakehead::make<Raising>(),
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1});
+                snakehead::Optional<snakehead::Int>{snakehead::some, 1});
                 SNK_KEEP(raising_2); SNK_CHECK_GC(93);
         bool eq_1 = snakehead::asked<false>(raising_1, raising_2,
                 [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
@@ -247,10 +246,10 @@ void main()
 
     // L99: a: list[K] = [L(None), L(None)]
     L* l_1 = snakehead::init_rooted(snakehead::make<L>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(l_1); SNK_CHECK_GC(99);
     L* l_2 = snakehead::init_rooted(snakehead::make<L>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(l_2); SNK_CHECK_GC(99);
     snakehead::list<K*> a{l_1, l_2};  SNK_KEEP(a);
     // L100: print(a[0] == a[1], a[0] != a[1], a[0] in [a[1]])
@@ -263,13 +262,13 @@ void main()
     snakehead::print(eq_1, ne_1, tmp_1);  SNK_GC();
     // L101: t: list[K] = [Tried(None), Tried(None), Tried(1)]
     Tried* tried_1 = snakehead::init_rooted(snakehead::make<Tried>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(tried_1); SNK_CHECK_GC(101);
     Tried* tried_2 = snakehead::init_rooted(snakehead::make<Tried>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(tried_2); SNK_CHECK_GC(101);
     Tried* tried_3 = snakehead::init_rooted(snakehead::make<Tried>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1});
+            snakehead::Optional<snakehead::Int>{snakehead::some, 1});
             SNK_KEEP(tried_3); SNK_CHECK_GC(101);
     snakehead::list<K*> t{tried_1, tried_2, tried_3};  SNK_KEEP(t);
     // L102: print(t[0] == t[0], t[0] == t[1], t[2] == t[2], t[0] != t[0])
@@ -284,10 +283,10 @@ void main()
     snakehead::print(eq_2, eq_3, eq_4, ne_2);  SNK_GC();
     // L103: u: list[K] = [Told(None), Told(None)]
     Told* told_1 = snakehead::init_rooted(snakehead::make<Told>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(told_1); SNK_CHECK_GC(103);
     Told* told_2 = snakehead::init_rooted(snakehead::make<Told>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(told_2); SNK_CHECK_GC(103);
     snakehead::list<K*> u{told_1, told_2};  SNK_KEEP(u);
     // L104: print(u[0] == u[0], u[0] == u[1], u[0] in u)
@@ -306,10 +305,10 @@ void main()
     snakehead::print(eq_5, eq_6, tmp_2);  SNK_GC();
     // L105: c: list[K] = [Caught(1), Caught(2)]
     Caught* caught_1 = snakehead::init_rooted(snakehead::make<Caught>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1});
+            snakehead::Optional<snakehead::Int>{snakehead::some, 1});
             SNK_KEEP(caught_1); SNK_CHECK_GC(105);
     Caught* caught_2 = snakehead::init_rooted(snakehead::make<Caught>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2});
+            snakehead::Optional<snakehead::Int>{snakehead::some, 2});
             SNK_KEEP(caught_2); SNK_CHECK_GC(105);
     snakehead::list<K*> c{caught_1, caught_2};  SNK_KEEP(c);
     // L106: print(c[0] == c[1], c[0] != c[1])
@@ -320,10 +319,10 @@ void main()
     snakehead::print(eq_7, ne_3);  SNK_GC();
     // L107: f: list[K] = [Late(None), Late(1)]
     Late* late_1 = snakehead::init_rooted(snakehead::make<Late>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(late_1); SNK_CHECK_GC(107);
     Late* late_2 = snakehead::init_rooted(snakehead::make<Late>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1});
+            snakehead::Optional<snakehead::Int>{snakehead::some, 1});
             SNK_KEEP(late_2); SNK_CHECK_GC(107);
     snakehead::list<K*> f{late_1, late_2};  SNK_KEEP(f);
     // L108: print(f[0] == f[0], f[0] == f[1], f[1] != f[1], f[1] in f)
@@ -347,13 +346,13 @@ void main()
     snakehead::print(eq_8, eq_9, ne_4, tmp_3);  SNK_GC();
     // L109: b: list[K] = [Branch(None), Branch(7), K(None)]
     Branch* branch_1 = snakehead::init_rooted(snakehead::make<Branch>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(branch_1); SNK_CHECK_GC(109);
     Branch* branch_2 = snakehead::init_rooted(snakehead::make<Branch>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 7});
+            snakehead::Optional<snakehead::Int>{snakehead::some, 7});
             SNK_KEEP(branch_2); SNK_CHECK_GC(109);
     K* k_1 = snakehead::init_rooted(snakehead::make<K>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(k_1); SNK_CHECK_GC(109);
     snakehead::list<K*> b{branch_1, branch_2, k_1};  SNK_KEEP(b);
     // L110: print(b[0] == b[1], b[1] == b[0], b[0] == b[2], b[0] != b[1])

@@ -146,7 +146,7 @@ SNK_SMALL snakehead::str small(snakehead::Int n)
     return snakehead::init_rooted(snakehead::make<::snk::functools::CacheInfo>(),
             snakehead::load_global(::snk::threads_cache::snk_h_hits_small),
             snakehead::load_global(::snk::threads_cache::snk_h_misses_small),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 8},
+            snakehead::Optional<snakehead::Int>{snakehead::some, 8},
             snakehead::len(snakehead::load_global(::snk::threads_cache::snk_h_cache_small)));
 }
 
@@ -255,7 +255,7 @@ SNK_SMALL snakehead::Int every(snakehead::Int n)
     return snakehead::init_rooted(snakehead::make<::snk::functools::CacheInfo>(),
             snakehead::load_global(::snk::threads_cache::snk_h_hits_every),
             snakehead::load_global(::snk::threads_cache::snk_h_misses_every),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
             snakehead::len(snakehead::load_global(::snk::threads_cache::snk_h_cache_every)));
 }
 
@@ -324,7 +324,7 @@ snakehead::Int snk_h_value_ShapeZd_area(Shape* snk_h_self, snakehead::Int times)
     return snakehead::init_rooted(snakehead::make<::snk::functools::CacheInfo>(),
             snakehead::load_global(::snk::threads_cache::snk_h_hits_ShapeZd_area),
             snakehead::load_global(::snk::threads_cache::snk_h_misses_ShapeZd_area),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
             snakehead::len(snakehead::load_global(::snk::threads_cache::snk_h_cache_ShapeZd_area)));
 }
 
@@ -378,8 +378,8 @@ void work(snakehead::Int seed, snakehead::list<snakehead::str> bad)
             snakehead::Int snk_h_cached_ShapeZd_area_1 =
                     ::snk::threads_cache::snk_h_cached_ShapeZd_area(3, s, snakehead::small(n));
             snakehead::kept_t<decltype(s->side)> snk_kept_1 = snakehead::load(s->side);
-            if (snk_h_cached_ShapeZd_area_1 != snakehead::own::mul<1>(snk_kept_1 * snk_kept_1,
-                    snakehead::small(n))) {
+            if (snk_h_cached_ShapeZd_area_1 !=
+                    snakehead::own::mul<1>(snk_kept_1 * snk_kept_1, snakehead::small(n))) {
                 bad.append("area");
             }
                     SNK_DROP(s);
@@ -409,7 +409,7 @@ void main()
                     ::snk::threads_cache::work, snk_h_v_k_44_9, bad);  SNK_KEEP(_call2_1);
             ::snk::threading::Thread* thread_1 =
                     snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call2_1,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "work");
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "work");
                     SNK_DROP(_call2_1); SNK_CHECK(44);
             snk_h_comp_44_9.append(thread_1);
         }
@@ -423,7 +423,7 @@ void main()
     }
     for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(47);
-        t->join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(48);
+        t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(48);
     }
             SNK_DROP(t, ts);
     ::snk::functools::CacheInfo* info = ::snk::threads_cache::snk_h_info_small();

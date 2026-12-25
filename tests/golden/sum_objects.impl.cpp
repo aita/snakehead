@@ -208,7 +208,7 @@ void snk_h_top()
                 SNK_KEEP(snk_h_part_sum_item_48_8); SNK_GC_POLL(48);
         // L48: sum(vs)
         V* value_1;
-        if (snk_h_part_sum_of_48_8 == nullptr) {
+        if (snk_h_part_sum_of_48_8 == snakehead::none) {
             V* _radd_1 = snk_h_part_sum_item_48_8->snk_u_ZuZuradd_Zu(0);  SNK_CHECK(48);
             value_1 = _radd_1;  SNK_KEEP(value_1);
         } else {
@@ -218,7 +218,7 @@ void snk_h_top()
         snk_h_part_sum_of_48_8 = value_1;  SNK_KEEP(snk_h_part_sum_of_48_8); SNK_DROP(value_1);
     }
             SNK_DROP(snk_h_part_sum_items_48_8);
-    std::variant<V*, snakehead::Int> snk_h_part_sum_48_8 = snk_h_part_sum_of_48_8 == nullptr
+    std::variant<V*, snakehead::Int> snk_h_part_sum_48_8 = snk_h_part_sum_of_48_8 == snakehead::none
             ? std::variant<V*, snakehead::Int>{std::in_place_index<1>, 0}
             : std::variant<V*, snakehead::Int>{std::in_place_index<0>, snk_h_part_sum_of_48_8};
             SNK_DROP(snk_h_part_sum_of_48_8);
@@ -235,7 +235,7 @@ void snk_h_top()
                 SNK_KEEP(snk_h_part_sum_item_50_7); SNK_GC_POLL(50);
         // L50: sum(vs[:0])
         V* value_2;
-        if (snk_h_part_sum_of_50_7 == nullptr) {
+        if (snk_h_part_sum_of_50_7 == snakehead::none) {
             V* _radd_2 = snk_h_part_sum_item_50_7->snk_u_ZuZuradd_Zu(0);  SNK_CHECK(50);
             value_2 = _radd_2;  SNK_KEEP(value_2);
         } else {
@@ -245,7 +245,7 @@ void snk_h_top()
         snk_h_part_sum_of_50_7 = value_2;  SNK_KEEP(snk_h_part_sum_of_50_7); SNK_DROP(value_2);
     }
             SNK_DROP(snk_h_part_sum_items_50_7);
-    std::variant<V*, snakehead::Int> snk_h_part_sum_50_7 = snk_h_part_sum_of_50_7 == nullptr
+    std::variant<V*, snakehead::Int> snk_h_part_sum_50_7 = snk_h_part_sum_of_50_7 == snakehead::none
             ? std::variant<V*, snakehead::Int>{std::in_place_index<1>, 0}
             : std::variant<V*, snakehead::Int>{std::in_place_index<0>, snk_h_part_sum_of_50_7};
             SNK_DROP(snk_h_part_sum_of_50_7);

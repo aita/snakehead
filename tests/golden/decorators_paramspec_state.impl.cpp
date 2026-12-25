@@ -64,14 +64,15 @@ snakehead::str Shape::label()
     SNK_DEF("wrapper", 130, snakehead::str);
     SNK_ROOTS(this, (snakehead::str) _decorated_decorators_paramspec_state_5_Shape_label_1);
 
-    if (::snk::decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_labelZd_last.index() == 1) {
+    if (::snk::decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_labelZd_last ==
+            snakehead::none) {
         // L40: last = f(*args, **kwargs)
         snakehead::str _decorated_decorators_paramspec_state_5_Shape_label_1 =
                 _decorated_decorators_paramspec_state_5_Shape_label();
                 SNK_KEEP(_decorated_decorators_paramspec_state_5_Shape_label_1); SNK_CHECK_GC(40);
         ::snk::decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_labelZd_last =
-                snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
+                snakehead::stored_global<snakehead::Optional<snakehead::str>>(
+                snakehead::Optional<snakehead::str>{snakehead::some,
                 _decorated_decorators_paramspec_state_5_Shape_label_1});
                 SNK_DROP(_decorated_decorators_paramspec_state_5_Shape_label_1);
     }
@@ -79,8 +80,7 @@ snakehead::str Shape::label()
     SNK_REQUIRE(snakehead::holds_member<0>(
             ::snk::decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_labelZd_last, nullptr,
             "str", "str|NoneType"), 41);
-    return *std::get_if<0>(
-            &::snk::decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_labelZd_last);
+    return *::snk::decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_labelZd_last;
 }
 
 // L134: @twice_at_most def scale(self, k: int) -> int:
@@ -227,20 +227,19 @@ SNK_SMALL snakehead::Int compute(snakehead::Int k)
 {
     SNK_DEF("wrapper", 85, snakehead::Int);
 
-    if (::snk::decorators_paramspec_state::snk_u_Zudecorated_computeZd_last.index() == 1) {
+    if (::snk::decorators_paramspec_state::snk_u_Zudecorated_computeZd_last == snakehead::none) {
         // L40: last = f(*args, **kwargs)
         snakehead::Int _decorated_compute_1 =
                 ::snk::decorators_paramspec_state::_decorated_compute(k);  SNK_CHECK(40);
         ::snk::decorators_paramspec_state::snk_u_Zudecorated_computeZd_last =
-                snakehead::stored_global<std::variant<snakehead::Int, std::monostate>>(
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                _decorated_compute_1});
+                snakehead::stored_global<snakehead::Optional<snakehead::Int>>(
+                snakehead::Optional<snakehead::Int>{snakehead::some, _decorated_compute_1});
     }
     // L41: return last
     SNK_REQUIRE(snakehead::holds_member<0>(
             ::snk::decorators_paramspec_state::snk_u_Zudecorated_computeZd_last, nullptr, "int",
             "int|NoneType"), 41);
-    return *std::get_if<0>(&::snk::decorators_paramspec_state::snk_u_Zudecorated_computeZd_last);
+    return *::snk::decorators_paramspec_state::snk_u_Zudecorated_computeZd_last;
 }
 
 }  // namespace snk::decorators_paramspec_state
@@ -500,8 +499,8 @@ void snk_h_top()
     snakehead::print("registering", "shout");  SNK_GC();
 
     ::snk::decorators_paramspec_state::snk_u_Zudecorated_computeZd_last =
-            snakehead::stored_global<std::variant<snakehead::Int, std::monostate>>(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::stored_global<snakehead::Optional<snakehead::Int>>(
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
     ::snk::decorators_paramspec_state::snk_u_Zudecorated_halfZd_limit = 2;
 
@@ -549,8 +548,8 @@ void snk_h_top()
 
     ::snk::decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_areaZd_n = 0;
     ::snk::decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_labelZd_last =
-            snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            snakehead::stored_global<snakehead::Optional<snakehead::str>>(
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
 
     ::snk::decorators_paramspec_state::snk_u_Zudecorated_ShapeZd_scaleZd_left = 2;
     ::snk::decorators_paramspec_state::snk_u_Zudecorated_CubeZd_areaZd_n = 0;

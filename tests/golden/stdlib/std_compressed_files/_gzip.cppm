@@ -26,6 +26,12 @@ export module _gzip;
 
 import snakehead;
 
+namespace snk::_gzip {
+
+using snakehead::operator*;
+
+}  // namespace snk::_gzip
+
 export namespace snk::_gzip {
 
 // L28: class BadGzipFile(OSError):
@@ -44,8 +50,7 @@ struct BadGzipFile : snakehead::OSError {
 // mtime can be used to set the modification time.
 // The modification time is set to 0 by default, for reproducibility.
 snakehead::bytes compress(snakehead::bytes data, snakehead::Int compresslevel = 9,
-        std::variant<double, std::monostate> mtime =
-        std::variant<double, std::monostate>{std::in_place_index<0>, 0.0});
+        snakehead::Optional<double> mtime = snakehead::Optional<double>{snakehead::some, 0.0});
 
 // ../../stdlib/_gzip.py's top, which the initialisation runs.
 void snk_h_top();

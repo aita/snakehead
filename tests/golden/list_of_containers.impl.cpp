@@ -145,29 +145,27 @@ void snk_h_top()
             SNK_CHECK_GC(28);
     snakehead::print(::snk::list_of_containers::t);  SNK_CHECK_GC(29);
     ::snk::list_of_containers::o =
-            snakehead::stored_global<snakehead::list<std::variant<snakehead::list<snakehead::Int>,
-            std::monostate>>>(
-            snakehead::list<std::variant<snakehead::list<snakehead::Int>, std::monostate>>{
-            std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<0>,
+            snakehead::stored_global<snakehead::list<snakehead::Optional<snakehead::list<snakehead::Int>>>>(
+            snakehead::list<snakehead::Optional<snakehead::list<snakehead::Int>>>{
+            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing},
+            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::some,
             snakehead::list<snakehead::Int>{1}},
-            std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<1>}});
+            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing}});
     // L31: print(None in o, [1] in o, o.index([1]), o.count(None))
     bool snk_u_6 = snakehead::py_contains(::snk::list_of_containers::o,
-            std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<1>});
-            SNK_GC();
+            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});  SNK_GC();
     bool snk_u_7 = snakehead::py_contains(::snk::list_of_containers::o,
-            std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<0>,
+            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::some,
             snakehead::list<snakehead::Int>{1}});  SNK_GC();
     snakehead::Int tmp_5 = snakehead::py_index(::snk::list_of_containers::o,
-            std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<0>,
+            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::some,
             snakehead::list<snakehead::Int>{1}});  SNK_KEEP(tmp_5); SNK_CHECK_GC(31);
     snakehead::print(snk_u_6, snk_u_7, tmp_5,
             snakehead::py_count(::snk::list_of_containers::o,
-            std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<1>}));
+            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing}));
             SNK_KEEP(tmp_5); SNK_CHECK_GC(31);
     snakehead::py_remove(::snk::list_of_containers::o,
-            std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
             SNK_CHECK_GC(32);
     snakehead::print(::snk::list_of_containers::o);  SNK_CHECK_GC(33);
     ::snk::list_of_containers::n =

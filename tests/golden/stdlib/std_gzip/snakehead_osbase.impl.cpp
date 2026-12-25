@@ -1418,16 +1418,15 @@ snakehead::str Environ::_key(snakehead::str key)
 snakehead::str Environ::snk_u_ZuZugetitem_Zu(snakehead::str key)
 {
     SNK_LIB_FRAME(snakehead::str);
-    SNK_ROOTS_IN(snakehead::ctx(), this, key, (std::variant<snakehead::str, std::monostate>) value);
+    SNK_ROOTS_IN(snakehead::ctx(), this, key, (snakehead::Optional<snakehead::str>) value);
 
-    std::variant<snakehead::str, std::monostate> value = _data.get_or_none(_key(key));
-            SNK_KEEP(value);
-    if (value.index() == 1) {
+    snakehead::Optional<snakehead::str> value = _data.get_or_none(_key(key));  SNK_KEEP(value);
+    if (value == snakehead::none) {
         // L157: raise KeyError(key)
         SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(key)), 157);
     }
             SNK_DROP(key);
-    return *std::get_if<0>(&value);
+    return *value;
 }
 
 // L160: def __setitem__(self, key: str, value: str) -> None:
@@ -1500,13 +1499,13 @@ snakehead::str Environ::repr_()
 
 // L186: def get(self, key: str, default: str | None = None) -> str | None:
 // Return the value for key if key is in the dictionary, else default.
-std::variant<snakehead::str, std::monostate> Environ::get(snakehead::str key,
-        std::variant<snakehead::str, std::monostate> default_)
+snakehead::Optional<snakehead::str> Environ::get(snakehead::str key,
+        snakehead::Optional<snakehead::str> default_)
 {
     SNK_ROOTS_IN(snakehead::ctx(), this, key, default_);
 
-    std::variant<snakehead::str, std::monostate> value = _data.get_or_none(_key(key));
-    return value.index() == 1 ? default_ : value;
+    snakehead::Optional<snakehead::str> value = _data.get_or_none(_key(key));
+    return value == snakehead::none ? default_ : value;
 }
 
 // L191: def keys(self) -> list[str]:
@@ -1556,17 +1555,16 @@ snakehead::str Environ::setdefault(snakehead::str key, snakehead::str value)
 }
 
 // L208: def pop(self, key: str, default: str | None = None) -> str | None:
-std::variant<snakehead::str, std::monostate> Environ::pop(snakehead::str key,
-        std::variant<snakehead::str, std::monostate> default_)
+snakehead::Optional<snakehead::str> Environ::pop(snakehead::str key,
+        snakehead::Optional<snakehead::str> default_)
 {
-    SNK_LIB_FRAME(std::variant<snakehead::str, std::monostate>);
+    SNK_LIB_FRAME(snakehead::Optional<snakehead::str>);
     SNK_ROOTS_IN(snakehead::ctx(), this, key, default_,
-            (std::variant<snakehead::str, std::monostate>) value);
+            (snakehead::Optional<snakehead::str>) value);
 
-    std::variant<snakehead::str, std::monostate> value = _data.get_or_none(_key(key));
-            SNK_KEEP(value);
-    if (value.index() == 1) {
-        if (default_.index() == 1) {
+    snakehead::Optional<snakehead::str> value = _data.get_or_none(_key(key));  SNK_KEEP(value);
+    if (value == snakehead::none) {
+        if (default_ == snakehead::none) {
             // L212: raise KeyError(key)
             SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(key)), 212);
         }

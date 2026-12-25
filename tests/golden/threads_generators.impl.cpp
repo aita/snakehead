@@ -157,8 +157,7 @@ void make(snakehead::list<snakehead::Iterator<snakehead::Int>*> box,
     snakehead::store(h, h->held, snakehead::stored<snakehead::Iterator<snakehead::Int>*>(h,
             snakehead::make<::snk::threads_generators::gen>(100)));
     made->set();  SNK_DROP(made); SNK_CHECK_GC(31);
-    taken->wait(std::variant<double, std::monostate>{std::in_place_index<1>});
-            SNK_DROP(taken); SNK_CHECK(32);
+    taken->wait(snakehead::Optional<double>{snakehead::nothing});  SNK_DROP(taken); SNK_CHECK(32);
     ::snk::threads_generators::churn(100000);  SNK_CHECK(33);
     for (snakehead::Iterator<snakehead::Int>* g : back) {  SNK_KEEP(g); SNK_GC_POLL(35);
         // L36: out.append(sum(g))
@@ -216,10 +215,10 @@ void main()
             taken, out_);  SNK_KEEP(_call6_1); SNK_DROP(h);
     ::snk::threading::Thread* t = snakehead::init_rooted(
             snakehead::make<::snk::threading::Thread>(), _call6_1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "make");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "make");
             SNK_KEEP(t); SNK_DROP(_call6_1); SNK_CHECK_GC(47);
     t->start();  SNK_CHECK(48);
-    made->wait(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(49);
+    made->wait(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(49);
     snakehead::list<snakehead::Iterator<snakehead::Int>*> snk_h_comp_50_11;
             SNK_KEEP(snk_h_comp_50_11);
     const bool snk_h_comp_50_11_own_1 = snk_h_comp_50_11.unshared();
@@ -245,9 +244,8 @@ void main()
     ::snk::threads_generators::churn(100000);  SNK_CHECK(58);
     taken->set();  SNK_CHECK(59);
     ::snk::threads_generators::churn(100000);  SNK_CHECK(60);
-    t->join(std::variant<double, std::monostate>{std::in_place_index<1>});
-            SNK_DROP(t); SNK_CHECK(61);
-    snakehead::print(out_, snakehead::len(back), snakehead::load(h2->held) != nullptr);
+    t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_DROP(t); SNK_CHECK(61);
+    snakehead::print(out_, snakehead::len(back), snakehead::load(h2->held) != snakehead::none);
             SNK_KEEP(out_); SNK_DROP(back, h2, out_); SNK_CHECK_GC(62);
 }
 

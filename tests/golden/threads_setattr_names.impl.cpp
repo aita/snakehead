@@ -232,7 +232,7 @@ void main()
             snakehead::box(snakehead::Int(20000)));  SNK_KEEP(_call4_1); SNK_GC();
     ::snk::threading::Thread* thread_1 =
             snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call4_1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "write");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "write");
             SNK_KEEP(thread_1); SNK_CHECK_GC(35);
     snakehead::Any tmp_1 = snakehead::box(
             snakehead::line_arg(thread_1));  SNK_KEEP(tmp_1); SNK_GC();
@@ -250,7 +250,7 @@ void main()
             snakehead::box(snakehead::Int(20000)));  SNK_KEEP(_call4_2); SNK_GC();
     ::snk::threading::Thread* thread_2 =
             snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call4_2,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "write");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "write");
             SNK_KEEP(thread_2); SNK_CHECK_GC(36);
     snakehead::Any tmp_2 = snakehead::box(
             snakehead::line_arg(thread_2));  SNK_KEEP(tmp_2); SNK_GC();
@@ -260,7 +260,7 @@ void main()
             snakehead::box(snakehead::Int(20000)), out_);  SNK_KEEP(_call4_3); SNK_GC();
     ::snk::threading::Thread* thread_3 =
             snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call4_3,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "read");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "read");
             SNK_KEEP(thread_3); SNK_CHECK_GC(37);
     snakehead::Any tmp_3 = snakehead::box(
             snakehead::line_arg(thread_3));  SNK_KEEP(tmp_3); SNK_GC();
@@ -270,7 +270,7 @@ void main()
             snakehead::box(snakehead::Int(20000)), out_);  SNK_KEEP(_call4_4); SNK_GC();
     ::snk::threading::Thread* thread_4 =
             snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call4_4,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "read");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "read");
             SNK_KEEP(thread_4); SNK_CHECK_GC(38);
     snakehead::Any tmp_4 = snakehead::box(
             snakehead::line_arg(thread_4));  SNK_KEEP(tmp_4); SNK_GC();

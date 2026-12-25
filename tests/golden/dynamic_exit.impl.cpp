@@ -83,7 +83,7 @@ SNK_SMALL snakehead::Any Mixed::exit_(const snakehead::Descriptor* t_given,
 
     snakehead::Any t = snakehead::box(t_given);
     snakehead::Any tb = snakehead::box(static_cast<const snakehead::Object*>(tb_given));
-    snakehead::print(t.is_none(), v == nullptr, tb.is_none());
+    snakehead::print(t.is_none(), v == snakehead::none, tb.is_none());
     t = snakehead::box(snakehead::Int(5));
     return t;
 }

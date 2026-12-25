@@ -166,7 +166,7 @@ snakehead::Int length(Node* node)
     SNK_DEF("length", 45, snakehead::Int);
 
     snakehead::Int k = 0;
-    while (node != nullptr) {  SNK_GC_WITH(node, k); SNK_POLL(47);
+    while (node != snakehead::none) {  SNK_GC_WITH(node, k); SNK_POLL(47);
         k = snakehead::own::add<1>(k, snakehead::Int(1));
         node = node->next;
     }
@@ -243,7 +243,7 @@ void main()
     double y = 2.0;
     snakehead::print(1 < y && y < 3, 0 < y && y < 1,
             snakehead::format(snakehead::fixed(y * SCALE, 2)), LIMIT);  SNK_GC();
-    ::snk::random::seed(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 7});
+    ::snk::random::seed(snakehead::Optional<snakehead::Int>{snakehead::some, 7});
     double first = snakehead::random::random();  SNK_GC();
     double second = snakehead::random::random();  SNK_GC();
     snakehead::print(first < 1.0, second < 1.0, first != second);  SNK_GC();

@@ -144,9 +144,9 @@ SNK_SMALL snakehead::str last(Say* v)
 {
     SNK_DEF("last", 43, snakehead::str);  SNK_ROOTS(v, (snakehead::str) value_1);
 
-    if (v == nullptr) {
+    if (v == snakehead::none) {
         return "none";
-    } else if (v != nullptr && snakehead::field_is_set(v, &Say::fields_set_, 0)) {
+    } else if (v != snakehead::none && snakehead::field_is_set(v, &Say::fields_set_, 0)) {
         // L47: m):
         SNK_REQUIRE(snakehead::field_set_ok(v, &Say::fields_set_, 0, "n"), 47);
         snakehead::Int m = snakehead::get_field(v, &Say::n, &Say::fields_set_, 0, "n");

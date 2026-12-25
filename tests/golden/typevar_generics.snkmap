@@ -10,28 +10,28 @@ file typevar_generics.cppm typevar_generics.py
 105 48 def get(self) -> T:
 107 49 return self.x
 122 55 class Pair(Generic[K, T]):
-137 56 def __init__(self, k: K, v: Optional[T] = None) -> None:
-139 57 self.k = k
-140 58 self.v = v
-156 61 class Named(Box[T]):
-168 62 def label(self) -> str:
-170 63 return "named"
-187 23 def first(xs: list[T]) -> T:
-192 24 return xs[0]
-f 188 195 23 first
-198 27 def swap(p: tuple[T, K]) -> "tuple[K, T]":
-202 28 return p[1], p[0]
-f 199 203 27 swap
-206 31 def double(x: N) -> N:
-210 32 return x + x
-f 207 211 31 double
-214 35 def named(a: A) -> A:
-218 36 print(a.name)
-219 37 return a
-f 215 220 35 named
-223 40 def joined(a: AnyStr, b: AnyStr) -> AnyStr:
-227 41 return a + b
-f 224 228 40 joined
+136 56 def __init__(self, k: K, v: Optional[T] = None) -> None:
+138 57 self.k = k
+139 58 self.v = v
+155 61 class Named(Box[T]):
+167 62 def label(self) -> str:
+169 63 return "named"
+186 23 def first(xs: list[T]) -> T:
+191 24 return xs[0]
+f 187 194 23 first
+197 27 def swap(p: tuple[T, K]) -> "tuple[K, T]":
+201 28 return p[1], p[0]
+f 198 202 27 swap
+205 31 def double(x: N) -> N:
+209 32 return x + x
+f 206 210 31 double
+213 35 def named(a: A) -> A:
+217 36 print(a.name)
+218 37 return a
+f 214 219 35 named
+222 40 def joined(a: AnyStr, b: AnyStr) -> AnyStr:
+226 41 return a + b
+f 223 227 40 joined
 file typevar_generics.impl.cpp typevar_generics.py
 26 12 def __init__(self, name: str) -> None:
 28 13 self.name = name

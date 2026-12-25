@@ -169,22 +169,18 @@ void stores(::snk::box::Box* b)
 {
     SNK_DEF("stores", 37, void);
 
-    b->snk_h_set_level(std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "one"});
-            SNK_CHECK(38);
-            SNK_ROOTS(b, (std::variant<snakehead::str, std::monostate>) level_1,
-                    (std::variant<snakehead::str, std::monostate>) level_2,
-                    (std::variant<snakehead::str, std::monostate>) level_3,
-                    (std::variant<snakehead::str, std::monostate>) level_4);
+    b->snk_h_set_level(snakehead::Optional<snakehead::str>{snakehead::some, "one"});  SNK_CHECK(38);
+            SNK_ROOTS(b, (snakehead::Optional<snakehead::str>) level_1,
+                    (snakehead::Optional<snakehead::str>) level_2,
+                    (snakehead::Optional<snakehead::str>) level_3,
+                    (snakehead::Optional<snakehead::str>) level_4);
     // L39: print(b.level, b.stores)
-    std::variant<snakehead::str, std::monostate> level_1 = b->level();
-            SNK_KEEP(level_1); SNK_CHECK_GC(39);
+    snakehead::Optional<snakehead::str> level_1 = b->level();  SNK_KEEP(level_1); SNK_CHECK_GC(39);
     snakehead::print(::snk::dynprop::union_text_(level_1), b->stores);
             SNK_DROP(level_1); SNK_CHECK_GC(39);
-    b->snk_h_set_level(std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
-            SNK_CHECK(40);
+    b->snk_h_set_level(snakehead::Optional<snakehead::str>{snakehead::nothing});  SNK_CHECK(40);
     // L41: print(b.level, b.stores)
-    std::variant<snakehead::str, std::monostate> level_2 = b->level();
-            SNK_KEEP(level_2); SNK_CHECK(41);
+    snakehead::Optional<snakehead::str> level_2 = b->level();  SNK_KEEP(level_2); SNK_CHECK(41);
     snakehead::print(::snk::dynprop::union_text_(level_2), b->stores);
             SNK_DROP(level_2); SNK_CHECK_GC(41);
     ::snk::box::store(snakehead::box(b), snakehead::box(snakehead::str("two")));
@@ -192,8 +188,7 @@ void stores(::snk::box::Box* b)
     ::snk::box::by_name(snakehead::box(b), "level", snakehead::box(snakehead::str("three")));
             SNK_KEEP(b); SNK_CHECK_GC(43);
     // L44: print(b.level, b.stores)
-    std::variant<snakehead::str, std::monostate> level_3 = b->level();
-            SNK_KEEP(level_3); SNK_CHECK(44);
+    snakehead::Optional<snakehead::str> level_3 = b->level();  SNK_KEEP(level_3); SNK_CHECK(44);
     snakehead::print(::snk::dynprop::union_text_(level_3), b->stores);
             SNK_DROP(level_3); SNK_CHECK_GC(44);
     for (std::int64_t turn = 0; turn < 4; ) {  SNK_GC_POLL(45);
@@ -201,8 +196,8 @@ void stores(::snk::box::Box* b)
         for (; turn < turn_end_1; turn++) {  SNK_GC();
             SNK_TRY {
                 if (turn == 0) {
-                    b->snk_h_set_level(std::variant<snakehead::str, std::monostate>{
-                            std::in_place_index<0>, "bad"});  SNK_CHECK(48);
+                    b->snk_h_set_level(snakehead::Optional<snakehead::str>{snakehead::some, "bad"});
+                            SNK_CHECK(48);
                 } else if (turn == 1) {
                     ::snk::box::store(snakehead::box(b), snakehead::box(snakehead::str("bad")));
                             SNK_KEEP(b); SNK_CHECK(50);
@@ -226,8 +221,7 @@ void stores(::snk::box::Box* b)
         }
     }
     // L60: print(b.level, b.stores, b.fixed)
-    std::variant<snakehead::str, std::monostate> level_4 = b->level();
-            SNK_KEEP(level_4); SNK_CHECK(60);
+    snakehead::Optional<snakehead::str> level_4 = b->level();  SNK_KEEP(level_4); SNK_CHECK(60);
     snakehead::print(::snk::dynprop::union_text_(level_4), b->stores, b->fixed());
             SNK_DROP(b, level_4); SNK_CHECK_GC(60);
 }

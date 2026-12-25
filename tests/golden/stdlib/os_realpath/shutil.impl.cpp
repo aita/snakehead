@@ -1391,7 +1391,7 @@ void rmtree(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path
     snakehead::Int n = snakehead::ffi::int_result(
             snakehead::host_call(ffi_fn_snakehead_system_sys_rmtree_,
             snakehead::ffi::of_bytes(encode_path_1),
-            ignore_errors || onexc != nullptr ? snakehead::Int(1) : snakehead::Int(0)));
+            ignore_errors || onexc != snakehead::none ? snakehead::Int(1) : snakehead::Int(0)));
             SNK_KEEP(n, encode_path_1); SNK_CHECK(314);
     if (n < 0) {
         // L316: raise os_error(n)
@@ -1454,7 +1454,7 @@ void rmtree(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path
                     snakehead::box(snakehead::str("Cannot call rmtree on a symbolic link")));
                     SNK_KEEP(e);
         }
-        if (onexc == nullptr) {
+        if (onexc == snakehead::none) {
             if (what == "u" && ::snk::snakehead_sys::_sys_platform != "win32") {
                 // L331: raise path_error(int(note[1:space].decode("ascii")),
                 //         os.path.dirname(failed))

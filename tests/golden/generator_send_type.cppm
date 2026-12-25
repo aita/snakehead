@@ -18,6 +18,12 @@ export module generator_send_type;
 
 import snakehead;
 
+namespace snk::generator_send_type {
+
+using snakehead::operator*;
+
+}  // namespace snk::generator_send_type
+
 export namespace snk::generator_send_type {
 
 inline constexpr const char* snk_file_ = "generator_send_type.py";
@@ -76,13 +82,13 @@ struct adder final : snakehead::Generator<snakehead::Int, snakehead::Int, snakeh
 // L21: def maybe() -> Generator[str, str | None, None]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct maybe final
-        : snakehead::Generator<snakehead::str, std::variant<snakehead::str, std::monostate>,
+        : snakehead::Generator<snakehead::str, snakehead::Optional<snakehead::str>,
         snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    std::variant<snakehead::str, std::monostate> x;
+    snakehead::Optional<snakehead::str> x;
 
     maybe();
 

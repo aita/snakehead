@@ -1510,7 +1510,7 @@ SNK_SMALL snakehead::list<snakehead::str> listdir(
 
     // L178: return _entries("." if path is None else fspath(path))[1]
     std::pair<snakehead::str, snakehead::list<snakehead::str>> _entries_1 =
-            ::snk::os::_entries(path.index() == 2 ? "."
+            ::snk::os::_entries(path == snakehead::none ? "."
             : ::snk::snakehead_files::fspath(
             snakehead::union_cast<std::variant<::snk::snakehead_files::PathLike*, snakehead::str>>(
             path)));  SNK_KEEP(path); SNK_CHECK(178);

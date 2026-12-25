@@ -132,8 +132,8 @@ void snk_h_top()
     snakehead::print(snakehead::py_eq(::snk::dataclass_eq_false_below::e,
             ::snk::dataclass_eq_false_below::o),
             snakehead::py_eq(::snk::dataclass_eq_false_below::o,
-            ::snk::dataclass_eq_false_below::e), ::snk::dataclass_eq_false_below::o != nullptr);
-            SNK_GC();
+            ::snk::dataclass_eq_false_below::e),
+            ::snk::dataclass_eq_false_below::o != snakehead::none);  SNK_GC();
 }
 
 // The module's initialisation (dataclass_eq_false_below.py's top): it runs once, at the first

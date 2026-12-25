@@ -498,8 +498,8 @@ snakehead::list<Node_*> Linker_::block(snakehead::Int i, snakehead::Int stop,
                             static_cast<std::int64_t>(4)));  SNK_CHECK(510);
                     snakehead::store(node, node->sub, body_4);
                     if (snakehead::load(snakehead::load(node->sub)->op) <= ALL_ &&
-                            snakehead::load(snakehead::load(
-                            snakehead::load(node->sub)->nxt)->op) == SUCCESS_) {
+                            snakehead::load(snakehead::load(snakehead::load(node->sub)->nxt)->op) ==
+                            SUCCESS_) {
                         snakehead::store(node->lo, static_cast<std::int64_t>(1));
                     }
                     i = skip;  SNK_KEEP(i);
@@ -1538,8 +1538,8 @@ void _mark_alternatives(Node_* start)
 SNK_SMALL bool _follows(snakehead::bytes table, std::int64_t c, bool istext)
 {
     return snakehead::re::flag(table, c) &&
-            !(istext && snakehead::fixed_and<std::int64_t>(c,
-            static_cast<std::int64_t>(192)) == 128);
+            !(istext && snakehead::fixed_and<std::int64_t>(c, static_cast<std::int64_t>(192)) ==
+            128);
 }
 
 // L724: def _back_to(st: State, node: _Node, floor: i64, ptr: i64) -> i64:
@@ -2163,7 +2163,7 @@ SNK_SMALL Frame_* _wait(State* st, std::int64_t jump, Node_* node, std::int64_t 
     Frame_* top = snakehead::load(st->top);
     Frame_* free = snakehead::load(top->above);
     Frame_* f;
-    if (free != nullptr) {
+    if (free != snakehead::none) {
         f = free;
     } else {
         f = snakehead::init(snakehead::make<Frame_>(), node);
@@ -2327,7 +2327,7 @@ bool _match(State* st, Node_* node, bool toplevel)
                                 snakehead::store(f->count, floor);
                                 snakehead::store(f->lastmark, snakehead::load(st->lastmark));
                                 snakehead::store(f->lastindex, snakehead::load(st->lastindex));
-                                if (snakehead::load(st->repeat) != nullptr) {
+                                if (snakehead::load(st->repeat) != snakehead::none) {
                                     ::snk::re::_engine::_save_marks(st,
                                             snakehead::load(st->lastmark));  SNK_CHECK(1184);
                                 }
@@ -2349,7 +2349,7 @@ bool _match(State* st, Node_* node, bool toplevel)
                     snakehead::store(f->count, i);
                     snakehead::store(f->lastmark, snakehead::load(st->lastmark));
                     snakehead::store(f->lastindex, snakehead::load(st->lastindex));
-                    if (snakehead::load(st->repeat) != nullptr) {
+                    if (snakehead::load(st->repeat) != snakehead::none) {
                         ::snk::re::_engine::_save_marks(st, snakehead::load(st->lastmark));
                                 SNK_CHECK(1202);
                     }
@@ -2378,7 +2378,7 @@ bool _match(State* st, Node_* node, bool toplevel)
 
                 if (op == MAX_UNTIL_) {
                     rep = snakehead::load(st->repeat);  SNK_KEEP(rep);
-                    if (rep == nullptr) {
+                    if (rep == snakehead::none) {
                         // L1221: raise RuntimeError("invalid SRE code")
                         SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(
                                 snakehead::box(snakehead::str("invalid SRE code"))), 1221);
@@ -2395,8 +2395,8 @@ bool _match(State* st, Node_* node, bool toplevel)
                         continue;
                     }
                     if ((count < snakehead::load(snakehead::load(rep->node)->hi) ||
-                            snakehead::load(snakehead::load(
-                            rep->node)->hi) == ::snk::re::_constants::MAXREPEAT) &&
+                            snakehead::load(snakehead::load(rep->node)->hi) ==
+                            ::snk::re::_constants::MAXREPEAT) &&
                             ptr != snakehead::load(rep->last_ptr)) {
                         snakehead::store(rep->count, count);
                         f = ::snk::re::_engine::_wait(st, static_cast<std::int64_t>(6), node, ptr,
@@ -2449,7 +2449,7 @@ bool _match(State* st, Node_* node, bool toplevel)
                                 snakehead::store(f->count, snakehead::load(node->lo));
                                 snakehead::store(f->lastmark, snakehead::load(st->lastmark));
                                 snakehead::store(f->lastindex, snakehead::load(st->lastindex));
-                                if (snakehead::load(st->repeat) != nullptr) {
+                                if (snakehead::load(st->repeat) != snakehead::none) {
                                     ::snk::re::_engine::_save_marks(st,
                                             snakehead::load(st->lastmark));  SNK_CHECK(1284);
                                 }
@@ -2528,7 +2528,7 @@ bool _match(State* st, Node_* node, bool toplevel)
                             toplevel);  SNK_KEEP(f);
                     snakehead::store(f->lastmark, snakehead::load(st->lastmark));
                     snakehead::store(f->lastindex, snakehead::load(st->lastindex));
-                    if (snakehead::load(st->repeat) != nullptr) {
+                    if (snakehead::load(st->repeat) != snakehead::none) {
                         ::snk::re::_engine::_save_marks(st, snakehead::load(st->lastmark));
                                 SNK_CHECK(1340);
                     }
@@ -2538,7 +2538,7 @@ bool _match(State* st, Node_* node, bool toplevel)
                     continue;
                 } else if (op == MIN_UNTIL_) {
                     rep = snakehead::load(st->repeat);  SNK_KEEP(rep);
-                    if (rep == nullptr) {
+                    if (rep == snakehead::none) {
                         // L1350: raise RuntimeError("invalid SRE code")
                         SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(
                                 snakehead::box(snakehead::str("invalid SRE code"))), 1350);
@@ -2561,7 +2561,7 @@ bool _match(State* st, Node_* node, bool toplevel)
                     snakehead::store(f->count, count);
                     snakehead::store(f->lastmark, snakehead::load(st->lastmark));
                     snakehead::store(f->lastindex, snakehead::load(st->lastindex));
-                    if (snakehead::load(st->repeat) != nullptr) {
+                    if (snakehead::load(st->repeat) != snakehead::none) {
                         ::snk::re::_engine::_save_marks(st, snakehead::load(st->lastmark));
                                 SNK_CHECK(1368);
                     }
@@ -2607,13 +2607,13 @@ bool _match(State* st, Node_* node, bool toplevel)
 
             if (jump == J_BRANCH_) {
                 if (ret) {
-                    if (snakehead::load(st->repeat) != nullptr) {
+                    if (snakehead::load(st->repeat) != snakehead::none) {
                         ::snk::re::_engine::_drop_marks(st, snakehead::load(f->lastmark));
                                 SNK_CHECK(1408);
                     }
                     continue;
                 }
-                if (snakehead::load(st->repeat) != nullptr) {
+                if (snakehead::load(st->repeat) != snakehead::none) {
                     ::snk::re::_engine::_restore_marks(st, snakehead::load(f->lastmark));
                             SNK_CHECK(1411);
                 }
@@ -2633,19 +2633,19 @@ bool _match(State* st, Node_* node, bool toplevel)
                     node = snakehead::load(item_5->nxt);  SNK_KEEP(node);
                     break;
                 }
-                if (snakehead::load(st->repeat) != nullptr) {
+                if (snakehead::load(st->repeat) != snakehead::none) {
                     ::snk::re::_engine::_drop_marks(st, snakehead::load(f->lastmark));
                             SNK_CHECK(1422);
                 }
             } else if (jump == J_REPEAT_ONE_) {
                 if (ret) {
-                    if (snakehead::load(st->repeat) != nullptr) {
+                    if (snakehead::load(st->repeat) != snakehead::none) {
                         ::snk::re::_engine::_drop_marks(st, snakehead::load(f->lastmark));
                                 SNK_CHECK(1427);
                     }
                     continue;
                 }
-                if (snakehead::load(st->repeat) != nullptr) {
+                if (snakehead::load(st->repeat) != snakehead::none) {
                     ::snk::re::_engine::_restore_marks(st, snakehead::load(f->lastmark));
                             SNK_CHECK(1430);
                 }
@@ -2673,19 +2673,19 @@ bool _match(State* st, Node_* node, bool toplevel)
                         break;
                     }
                 }
-                if (snakehead::load(st->repeat) != nullptr) {
+                if (snakehead::load(st->repeat) != snakehead::none) {
                     ::snk::re::_engine::_drop_marks(st, snakehead::load(f->lastmark));
                             SNK_CHECK(1448);
                 }
             } else if (jump == J_MIN_REPEAT_ONE_) {
                 if (ret) {
-                    if (snakehead::load(st->repeat) != nullptr) {
+                    if (snakehead::load(st->repeat) != snakehead::none) {
                         ::snk::re::_engine::_drop_marks(st, snakehead::load(f->lastmark));
                                 SNK_CHECK(1453);
                     }
                     continue;
                 }
-                if (snakehead::load(st->repeat) != nullptr) {
+                if (snakehead::load(st->repeat) != snakehead::none) {
                     ::snk::re::_engine::_restore_marks(st, snakehead::load(f->lastmark));
                             SNK_CHECK(1456);
                 }
@@ -2706,25 +2706,25 @@ bool _match(State* st, Node_* node, bool toplevel)
                         break;
                     }
                 }
-                if (snakehead::load(st->repeat) != nullptr) {
+                if (snakehead::load(st->repeat) != snakehead::none) {
                     ::snk::re::_engine::_drop_marks(st, snakehead::load(f->lastmark));
                             SNK_CHECK(1470);
                 }
             } else if (jump == J_REPEAT_) {
                 rep = snakehead::load(f->rep);  SNK_KEEP(rep);
-                if (rep != nullptr) {
+                if (rep != snakehead::none) {
                     snakehead::store(st, st->repeat, snakehead::load(rep->prev));
                 }
             } else if (jump == J_MAX_UNTIL_1_ || jump == J_MIN_UNTIL_1_) {
                 rep = snakehead::load(f->rep);  SNK_KEEP(rep);
-                if (!ret && rep != nullptr) {
+                if (!ret && rep != snakehead::none) {
                     snakehead::store(rep->count,
                             snakehead::fixed_sub<std::int64_t>(snakehead::load(f->count),
                             static_cast<std::int64_t>(1)));
                 }
             } else if (jump == J_MAX_UNTIL_2_) {
                 rep = snakehead::load(f->rep);  SNK_KEEP(rep);
-                if (rep != nullptr) {
+                if (rep != snakehead::none) {
                     snakehead::store(rep->last_ptr, snakehead::load(f->last_ptr));
                     if (ret) {
                         ::snk::re::_engine::_drop_marks(st, snakehead::load(f->lastmark));
@@ -2751,8 +2751,8 @@ bool _match(State* st, Node_* node, bool toplevel)
                 snakehead::store(st, st->repeat, snakehead::load(f->rep));
             } else if (jump == J_MIN_UNTIL_2_) {
                 rep = snakehead::load(f->rep);  SNK_KEEP(rep);
-                if (rep != nullptr) {
-                    bool repeat_of_tail = snakehead::load(st->repeat) != nullptr;
+                if (rep != snakehead::none) {
+                    bool repeat_of_tail = snakehead::load(st->repeat) != snakehead::none;
                     snakehead::store(st, st->repeat, rep);
                     if (ret) {
                         if (repeat_of_tail) {
@@ -2770,11 +2770,10 @@ bool _match(State* st, Node_* node, bool toplevel)
                     snakehead::store(st->lastmark, snakehead::load(f->lastmark));
                     snakehead::store(st->lastindex, snakehead::load(f->lastindex));
                     ptr = snakehead::load(f->ptr);
-                    if (
-                            (snakehead::load(f->count) < snakehead::load(
-                            snakehead::load(rep->node)->hi) ||
-                            snakehead::load(snakehead::load(
-                            rep->node)->hi) == ::snk::re::_constants::MAXREPEAT) && ptr !=
+                    if ((snakehead::load(f->count) <
+                            snakehead::load(snakehead::load(rep->node)->hi) ||
+                            snakehead::load(snakehead::load(rep->node)->hi) ==
+                            ::snk::re::_constants::MAXREPEAT) && ptr !=
                             snakehead::load(rep->last_ptr)) {
                         snakehead::store(rep->count, snakehead::load(f->count));
                         snakehead::store(f->last_ptr, snakehead::load(rep->last_ptr));
@@ -2787,7 +2786,7 @@ bool _match(State* st, Node_* node, bool toplevel)
                 }
             } else if (jump == J_MIN_UNTIL_3_) {
                 rep = snakehead::load(f->rep);  SNK_KEEP(rep);
-                if (rep != nullptr) {
+                if (rep != snakehead::none) {
                     snakehead::store(rep->last_ptr, snakehead::load(f->last_ptr));
                     if (!ret) {
                         snakehead::store(rep->count,
@@ -2798,7 +2797,7 @@ bool _match(State* st, Node_* node, bool toplevel)
             } else if (jump == J_POSS_REPEAT_1_ || jump == J_POSS_REPEAT_2_) {
                 rep = snakehead::load(f->rep);  SNK_KEEP(rep);
                 node = snakehead::load(f->node);  SNK_KEEP(node);
-                if (rep != nullptr) {
+                if (rep != snakehead::none) {
                     if (jump == J_POSS_REPEAT_1_) {
                         if (!ret) {
                             snakehead::store(st, st->repeat, snakehead::load(rep->prev));
@@ -2833,8 +2832,8 @@ bool _match(State* st, Node_* node, bool toplevel)
                     }
                     if ((ret || jump == J_POSS_REPEAT_1_) && (
                             snakehead::load(f->count) < snakehead::load(node->hi) ||
-                                    snakehead::load(
-                                    node->hi) == ::snk::re::_constants::MAXREPEAT) &&
+                                    snakehead::load(node->hi) ==
+                                    ::snk::re::_constants::MAXREPEAT) &&
                                     ptr != snakehead::load(f->ptr)) {
                         snakehead::store(f->lastmark, snakehead::load(st->lastmark));
                         snakehead::store(f->lastindex, snakehead::load(st->lastindex));
@@ -2863,14 +2862,14 @@ bool _match(State* st, Node_* node, bool toplevel)
                 }
             } else if (jump == J_ASSERT_NOT_) {
                 if (ret) {
-                    if (snakehead::load(st->repeat) != nullptr) {
+                    if (snakehead::load(st->repeat) != snakehead::none) {
                         ::snk::re::_engine::_drop_marks(st, snakehead::load(f->lastmark));
                                 SNK_CHECK(1596);
                     }
                     ret = false;
                     continue;
                 }
-                if (snakehead::load(st->repeat) != nullptr) {
+                if (snakehead::load(st->repeat) != snakehead::none) {
                     ::snk::re::_engine::_restore_marks(st, snakehead::load(f->lastmark));
                             SNK_CHECK(1600);
                     ::snk::re::_engine::_drop_marks(st, snakehead::load(f->lastmark));
@@ -2900,8 +2899,8 @@ bool _search(State* st)
     std::int64_t end = snakehead::load(st->end);
     std::int64_t ptr = snakehead::load(st->start);
     Node_* node = snakehead::load(program->node);
-    if (ptr > end || snakehead::load(program->least) > snakehead::fixed_sub<std::int64_t>(end,
-            ptr)) {
+    if (ptr > end || snakehead::load(program->least) >
+            snakehead::fixed_sub<std::int64_t>(end, ptr)) {
         return false;
     }
     std::int64_t kind = snakehead::load(program->search_kind);
@@ -2998,7 +2997,7 @@ bool _search(State* st)
                     return true;
                 }
                 st->reset();
-                if (snakehead::load(program->run) != nullptr) {
+                if (snakehead::load(program->run) != snakehead::none) {
                     // L1662: ptr = _after_run(st, program.run, ptr)
                     Node_* value_1 = snakehead::load(program->run);  SNK_KEEP(value_1);
                     SNK_REQUIRE(snakehead::not_none_ok(value_1, "field 'run' of 'Program'",

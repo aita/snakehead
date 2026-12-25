@@ -1,12 +1,12 @@
 snakehead-sourcemap 1
 file _snakehead_log.cppm ../../stdlib/_snakehead_log.py
-79 129 class Record:
-170 173 class _BuiltIn:
-185 207 class _Planned:
-200 226 class _Streamed:
-224 238 class _Std:
-243 342 class _State:
-262 469 class Logger:
+85 129 class Record:
+176 173 class _BuiltIn:
+191 207 class _Planned:
+206 226 class _Streamed:
+230 238 class _Std:
+249 342 class _State:
+268 469 class Logger:
 file _snakehead_log.impl.cpp ../../stdlib/_snakehead_log.py
 55 145 def with_values(self) -> Record:
 60 147 return self._with_values({})
@@ -147,41 +147,41 @@ file _snakehead_log.impl.cpp ../../stdlib/_snakehead_log.py
 677 377 thread = _thread()
 678 378 stack = _state.stacks.get(thread)
 682 379 sink = stack[-1] if stack is not None else _state.sink
-693 380 sink(Record(_now(), level, logger, msg, values, file, line, func, thread, "", "", ""))
-l 676 696
-697 382 _sink_raised(e)
-l 697 698
-699 384 _leave_sink()
-l 699 700
-709 464 def _untyped() -> None:
-715 465 raise TypeError("snakehead.log: a call that logs is made where the program is compiled, which needs the Logger's type: annotate it (x: log.Logger)")
-726 515 def _logger(name: str, values: dict[str, Any]) -> Logger:
-729 516 return Logger(name, values)
-733 519 def debug(msg: str, /) -> None:
-737 520 _untyped()
-738 521 _deliver({}, "", DEBUG, msg, "", 0, "")
-743 524 def info(msg: str, /) -> None:
-747 525 _untyped()
-748 526 _deliver({}, "", INFO, msg, "", 0, "")
-753 539 def log(level: int, msg: str, /) -> None:
-757 540 _untyped()
-758 541 _deliver({}, "", level, msg, "", 0, "")
-763 544 def enabled(level: int, /) -> bool:
-765 545 return _wanted("", level)
-769 548 def bind() -> Logger:
-771 549 return _logger("", {})
-775 552 def logger(name: str, /) -> Logger:
-779 553 return _logger(name, {})
-783 185 _made: Final[list[_BuiltIn]] = []
-791 348 _state: Final = _State()
-793 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
-807 185 _made: Final[list[_BuiltIn]] = []
+692 380 sink(Record(_now(), level, logger, msg, values, file, line, func, thread, "", "", ""))
+l 676 695
+696 382 _sink_raised(e)
+l 696 697
+698 384 _leave_sink()
+l 698 699
+708 464 def _untyped() -> None:
+714 465 raise TypeError("snakehead.log: a call that logs is made where the program is compiled, which needs the Logger's type: annotate it (x: log.Logger)")
+725 515 def _logger(name: str, values: dict[str, Any]) -> Logger:
+728 516 return Logger(name, values)
+732 519 def debug(msg: str, /) -> None:
+736 520 _untyped()
+737 521 _deliver({}, "", DEBUG, msg, "", 0, "")
+742 524 def info(msg: str, /) -> None:
+746 525 _untyped()
+747 526 _deliver({}, "", INFO, msg, "", 0, "")
+752 539 def log(level: int, msg: str, /) -> None:
+756 540 _untyped()
+757 541 _deliver({}, "", level, msg, "", 0, "")
+762 544 def enabled(level: int, /) -> bool:
+764 545 return _wanted("", level)
+768 548 def bind() -> Logger:
+770 549 return _logger("", {})
+774 552 def logger(name: str, /) -> Logger:
+778 553 return _logger(name, {})
+782 185 _made: Final[list[_BuiltIn]] = []
+790 348 _state: Final = _State()
+792 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
+806 185 _made: Final[list[_BuiltIn]] = []
 file log_bind.cppm log_bind.py
-24 8 class Out:
-35 14 class Server:
-51 50 def numbers(n: int) -> Iterator[int]:
-89 57 def inner() -> None:
-96 61 f: Callable[[str], None] = lambda m: log.info(m, by="a lambda")
+30 8 class Out:
+41 14 class Server:
+57 50 def numbers(n: int) -> Iterator[int]:
+95 57 def inner() -> None:
+102 61 f: Callable[[str], None] = lambda m: log.info(m, by="a lambda")
 file log_bind.impl.cpp log_bind.py
 23 9 def write(self, s: str, /) -> int:
 28 10 print("{" + s[s.index(",") + 1:], end="")
@@ -193,65 +193,65 @@ f 35 40 15 __init__
 43 18 def serve(self, n: int) -> None:
 47 19 self.log.info("serving", n=n)
 70 20 self.log.bind(n=n).debug("not wanted")
-f 44 89 18 serve
-104 51 for i in range(n):
-108 52 log.info("in a generator", i=i)
-117 53 yield i
-c 95 126 50 numbers
-153 23 def order() -> None:
-173 24 a = log.bind(x=1, y=2)
-176 25 b = a.bind(y=3, z=4)
-178 26 print(a.name, b.name)
-179 27 a.info("a")
-190 28 b.info("b")
-201 29 b.info("the call's own first", z=5, x=6, w=7)
-213 30 log.logger("app.db", pool=3).warning("another name", pool=4)
-228 31 log.logger("a b\n").error("an odd name")
-f 154 242 23 order
-245 34 def calls(n: int) -> int:
-249 35 print("called", n)
-250 36 return n
-f 246 251 34 calls
-254 39 def evaluated() -> None:
-258 41 log.debug("off", a=calls(1), b=calls(2))
-297 42 log.info("on", a=calls(3), b=calls(4))
-310 43 log.logger("quiet").info("off too", a=calls(5))
-326 44 log.log(calls(20), "a level", a=calls(6))
-341 45 log.log(calls(5), "a level below", a=calls(7))
-357 46 log.log(log.WARNING + 5, "between two")
-370 47 log.log(60, "above all")
-f 255 381 39 evaluated
-383 57 def inner() -> None:
-391 58 log.info("nested")
-f 384 402 57 inner
-404 61 f: Callable[[str], None] = lambda m: log.info(m, by="a lambda")
-f 405 424 61 <lambda>
-427 56 def places() -> None:
-431 57 def inner() -> None:
-440 60 inner()
-441 61 f: Callable[[str], None] = lambda m: log.info(m, by="a lambda")
-442 62 f("passed")
-444 63 print(sum(numbers(2)))
-454 64 print([calls(i) for i in range(2)])
-467 65 (log
-f 428 478 56 places
-481 70 def tested() -> None:
-490 71 print(log.enabled(log.DEBUG), log.enabled(log.INFO), log.enabled(25))
-494 72 q = log.logger("quiet")
-499 73 print(q.enabled(log.INFO), q.enabled(log.ERROR), log.logger("quiet.er").enabled(30), log.logger("quieter").enabled(20))
-506 74 if log.enabled(log.INFO):
-507 75 log.info("guarded")
-f 482 521 70 tested
-524 78 def main() -> None:
-533 79 log.configure(sink=log.Json(Out()), levels={"quiet": log.ERROR}, values={"service": "shop", "x": 0})
-550 80 Server("one").serve(1)
-553 81 order()
-554 82 evaluated()
-555 83 places()
-556 84 tested()
-f 525 557 78 main
-560 5 from snakehead import log
-569 88 main()
-570 89 log.info("at the module's top")
-f 561 582 1 <module>
-586 5 from snakehead import log
+f 44 88 18 serve
+103 51 for i in range(n):
+107 52 log.info("in a generator", i=i)
+116 53 yield i
+c 94 125 50 numbers
+152 23 def order() -> None:
+164 24 a = log.bind(x=1, y=2)
+167 25 b = a.bind(y=3, z=4)
+169 26 print(a.name, b.name)
+170 27 a.info("a")
+181 28 b.info("b")
+192 29 b.info("the call's own first", z=5, x=6, w=7)
+203 30 log.logger("app.db", pool=3).warning("another name", pool=4)
+218 31 log.logger("a b\n").error("an odd name")
+f 153 232 23 order
+235 34 def calls(n: int) -> int:
+239 35 print("called", n)
+240 36 return n
+f 236 241 34 calls
+244 39 def evaluated() -> None:
+248 41 log.debug("off", a=calls(1), b=calls(2))
+287 42 log.info("on", a=calls(3), b=calls(4))
+300 43 log.logger("quiet").info("off too", a=calls(5))
+316 44 log.log(calls(20), "a level", a=calls(6))
+331 45 log.log(calls(5), "a level below", a=calls(7))
+346 46 log.log(log.WARNING + 5, "between two")
+359 47 log.log(60, "above all")
+f 245 370 39 evaluated
+372 57 def inner() -> None:
+377 58 log.info("nested")
+f 373 388 57 inner
+390 61 f: Callable[[str], None] = lambda m: log.info(m, by="a lambda")
+f 391 407 61 <lambda>
+410 56 def places() -> None:
+414 57 def inner() -> None:
+423 60 inner()
+424 61 f: Callable[[str], None] = lambda m: log.info(m, by="a lambda")
+425 62 f("passed")
+427 63 print(sum(numbers(2)))
+437 64 print([calls(i) for i in range(2)])
+450 65 (log
+f 411 461 56 places
+464 70 def tested() -> None:
+471 71 print(log.enabled(log.DEBUG), log.enabled(log.INFO), log.enabled(25))
+475 72 q = log.logger("quiet")
+480 73 print(q.enabled(log.INFO), q.enabled(log.ERROR), log.logger("quiet.er").enabled(30), log.logger("quieter").enabled(20))
+487 74 if log.enabled(log.INFO):
+488 75 log.info("guarded")
+f 465 501 70 tested
+504 78 def main() -> None:
+513 79 log.configure(sink=log.Json(Out()), levels={"quiet": log.ERROR}, values={"service": "shop", "x": 0})
+527 80 Server("one").serve(1)
+530 81 order()
+531 82 evaluated()
+532 83 places()
+533 84 tested()
+f 505 534 78 main
+537 5 from snakehead import log
+543 88 main()
+544 89 log.info("at the module's top")
+f 538 555 1 <module>
+559 5 from snakehead import log

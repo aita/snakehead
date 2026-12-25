@@ -213,7 +213,7 @@ bool iglob::snk_h_step(snakehead::str& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        root = root_dir.index() == 2 ? ""
+        root = root_dir == snakehead::none ? ""
                 : ::snk::snakehead_files::fspath(
                 snakehead::union_cast<std::variant<::snk::snakehead_files::PathLike*,
                 snakehead::str>>(root_dir));
@@ -535,7 +535,7 @@ snakehead::str escape(snakehead::str pathname)
 // used to split the pattern into segments and match path separators.  If
 // not given, os.path.sep and os.path.altsep (where available) are used.
 snakehead::str translate(snakehead::str pat, bool recursive, bool include_hidden,
-        std::variant<snakehead::str, std::monostate> seps)
+        snakehead::Optional<snakehead::str> seps)
 {
     SNK_LIB_FRAME(snakehead::str);
 
@@ -545,7 +545,7 @@ snakehead::str translate(snakehead::str pat, bool recursive, bool include_hidden
                     (snakehead::list<snakehead::str>) snk_h_comp_175_41,
                     (snakehead::shadow::ErasedWide) snk_held_30,
                     (snakehead::list<snakehead::str>) used,
-                    (std::variant<snakehead::str, std::monostate>) altsep,
+                    (snakehead::Optional<snakehead::str>) altsep,
                     (snakehead::list<snakehead::str>) snk_h_comp_179_27,
                     (snakehead::str) snk_h_v_s_179_27, (snakehead::str) escaped_seps,
                     (snakehead::str) any_sep, (snakehead::str) not_sep,
@@ -559,12 +559,12 @@ snakehead::str translate(snakehead::str pat, bool recursive, bool include_hidden
                     (
                     std::pair<snakehead::list<snakehead::str>,
                     snakehead::list<snakehead::Int>>) translate_part_1, (snakehead::str) res);
-    if (seps.index() == 1) {
+    if (seps == snakehead::none) {
         value_1 = snakehead::list<snakehead::str>{::snk::os::path::sep};  SNK_KEEP(value_1);
     } else {
         snakehead::list<snakehead::str> snk_h_comp_175_41;  SNK_KEEP(snk_h_comp_175_41);
         {
-            auto&& snk_held_30 = (*std::get_if<0>(&seps)).chars();  SNK_KEEP(snk_held_30, seps);
+            auto&& snk_held_30 = (*seps).chars();  SNK_KEEP(snk_held_30, seps);
             for (snakehead::str snk_h_v_c_175_41 : snk_held_30) {
                 snk_h_comp_175_41.append(snk_h_v_c_175_41);
             }
@@ -572,10 +572,9 @@ snakehead::str translate(snakehead::str pat, bool recursive, bool include_hidden
         value_1 = snk_h_comp_175_41;  SNK_KEEP(value_1); SNK_DROP(snk_h_comp_175_41);
     }
     snakehead::list<snakehead::str> used = value_1;  SNK_KEEP(used);
-    std::variant<snakehead::str, std::monostate> altsep = ::snk::os::path::altsep;
-            SNK_KEEP(altsep);
-    if (seps.index() == 1 && altsep.index() != 1) {
-        used.append(*std::get_if<0>(&altsep));  SNK_KEEP(altsep);
+    snakehead::Optional<snakehead::str> altsep = ::snk::os::path::altsep;  SNK_KEEP(altsep);
+    if (seps == snakehead::none && altsep != snakehead::none) {
+        used.append(*altsep);  SNK_KEEP(altsep);
     }
     // L179: escaped_seps = "".join(["\\" + s if s in SPECIAL else s for s in used])
     snakehead::list<snakehead::str> snk_h_comp_179_27;  SNK_KEEP(snk_h_comp_179_27);

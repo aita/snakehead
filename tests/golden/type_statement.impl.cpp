@@ -124,7 +124,7 @@ SNK_SMALL snakehead::str first(std::variant<Circle*, Rect*, std::monostate> m)
 {
     SNK_DEF("first", 50, snakehead::str);  SNK_ROOTS(m);
 
-    return m.index() == 2 ? "none"
+    return m == snakehead::none ? "none"
             : snakehead::format(::snk::type_statement::area(
             snakehead::union_cast<std::variant<Circle*, Rect*>>(m)));
 }

@@ -23,6 +23,12 @@ export module match_statements;
 
 import snakehead;
 
+namespace snk::match_statements {
+
+using snakehead::operator*;
+
+}  // namespace snk::match_statements
+
 export namespace snk::match_statements {
 
 inline constexpr const char* snk_file_ = "match_statements.py";
@@ -179,7 +185,7 @@ SNK_SMALL snakehead::str grid(snakehead::Int x, snakehead::Int y);
 snakehead::str settings(snakehead::dict<snakehead::str, snakehead::Int> d);
 
 // L202: def maybe(n: int | None) -> int:
-SNK_SMALL snakehead::Int maybe(std::variant<snakehead::Int, std::monostate> n);
+SNK_SMALL snakehead::Int maybe(snakehead::Optional<snakehead::Int> n);
 
 // L210: def rows(table: list[tuple[str, int]]) -> list[str]:
 snakehead::list<snakehead::str> rows(

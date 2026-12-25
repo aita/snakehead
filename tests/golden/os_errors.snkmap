@@ -26,8 +26,8 @@ file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
 85 55 _sys_float_info = float_info()
 91 24 _sys_platform: str = _platform()
 file os_errors.cppm os_errors.py
-56 6 class DeviceError(OSError):
-64 10 class NamedError(OSError):
+62 6 class DeviceError(OSError):
+70 10 class NamedError(OSError):
 file os_errors.impl.cpp os_errors.py
 24 11 def __init__(self, path: str) -> None:
 28 12 super().__init__(5, "input/output", path)

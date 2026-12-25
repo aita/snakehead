@@ -13,6 +13,12 @@ export module read_params;
 
 import snakehead;
 
+namespace snk::read_params {
+
+using snakehead::operator*;
+
+}  // namespace snk::read_params
+
 export namespace snk::read_params {
 
 inline constexpr const char* snk_file_ = "read_params.py";
@@ -533,8 +539,8 @@ SNK_SMALL snakehead::Int price(snakehead::dict<snakehead::str, snakehead::Int> d
         snakehead::str name);
 
 // L58: def maybe(xs: Iterable[int] | None = None) -> int:
-SNK_SMALL snakehead::Int maybe(std::variant<snakehead::list<snakehead::Int>, std::monostate> xs =
-        std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<1>});
+SNK_SMALL snakehead::Int maybe(snakehead::Optional<snakehead::list<snakehead::Int>> xs =
+        snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
 
 // L58: def maybe(xs: Iterable[int] | None = None) -> int:
 snakehead::Int snk_h_ov1_maybe(snakehead::tuple_of<snakehead::Int> xs);

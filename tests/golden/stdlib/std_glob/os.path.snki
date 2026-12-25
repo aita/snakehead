@@ -7,4 +7,4 @@ def split(p: PathLike | str) -> tuple[str, str]: may raise MemoryError, Overflow
 def splitdrive(p: PathLike | str) -> tuple[str, str]: may allocate; escapes p
 def dirname(p: PathLike | str) -> str: may raise MemoryError, OverflowError; may allocate; escapes p
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
-cpp-interface 7c4b5a4b86b4951c380eb0b97db228ea
+cpp-interface a99312b368a1ae756b28b3a604a76202

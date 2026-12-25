@@ -5,9 +5,9 @@ file textwrap.impl.cpp ../../stdlib/textwrap.py
 44 374 prefixed_lines: list[str] = []
 47 375 for line in text.splitlines(True):
 50 376 if (not line.isspace()) if predicate is None else predicate(line):
-51 377 prefixed_lines.append(prefix)
-54 378 prefixed_lines.append(line)
-58 379 return "".join(prefixed_lines)
+52 377 prefixed_lines.append(prefix)
+55 378 prefixed_lines.append(line)
+59 379 return "".join(prefixed_lines)
 file shadow_roots.cppm shadow_roots.py
 30 39 class Resource:
 50 52 class Boom(Exception):

@@ -360,56 +360,56 @@ f 211 234 37 special
 300 51 print(math.modf(2.5), math.modf(-2.5), math.modf(inf), math.modf(-inf), math.modf(-0.0))
 305 52 print(math.nextafter(1.0, 2.0), math.nextafter(1.0, 0.0), math.nextafter(0.0, -1.0), math.nextafter(2.0, 2.0))
 316 53 print(math.nextafter(1.0, 2.0, steps=3), math.nextafter(1.0, 2.0, steps=0), math.nextafter(0.0, 1.0, steps=2))
-328 54 print(math.nextafter(-5e-324, 1.0, steps=3), math.nextafter(1.0, 1.0000000000000004, steps=10))
-335 55 print(math.ulp(1.0), math.ulp(-2.0), math.ulp(0.0), math.ulp(inf), math.ulp(1.7976931348623157e308))
-338 56 print(math.isnan(nan), math.isnan(1.0), math.isinf(-inf), math.isinf(1e308), math.isfinite(0.0), math.isfinite(nan))
-343 57 print(isclose(1.0, 1.0 + 1e-10), isclose(1.0, 1.1), isclose(1e-12, 0.0), isclose(1e-12, 0.0, abs_tol=1e-9))
-350 58 print(isclose(inf, inf), isclose(inf, 1e308), isclose(nan, nan), isclose(100.0, 105.0, rel_tol=0.05))
-f 238 357 43 parts
-360 61 def sums() -> None:
-364 62 empty: list[float] = []
-369 63 print(fsum([0.1] * 10), sum([0.1] * 10, 0.0), fsum([1e100, 1.0, -1e100, 1e-100, 1e50, -1.0, -1e50]))
-378 64 print(fsum(empty), fsum([]), fsum([inf, 1.0]), fsum([-inf, -inf]), math.isnan(fsum([nan, 1.0])), fsum([0.5, 0.25]))
-397 65 print(fsum([1.0, 1e-16, 1e-16]), fsum([2.0**53, 1.0, 2.0**-100]), fsum([x * 0.1 for x in [1.0, 2.0, 3.0]]))
-416 66 print(fsum([1.7e308, -1.7e308, 1.0]), fsum([1.0, -1.0, 1e-300]))
-f 361 422 61 sums
-425 69 def integers() -> None:
-439 70 print(math.factorial(0), math.factorial(1), math.factorial(10), math.factorial(20))
-446 71 print(gcd(), gcd(12), gcd(-12, 18), gcd(0, 0), gcd(12, 18, 27), gcd(7, 0))
-453 72 print(math.lcm(), math.lcm(4, 6), math.lcm(-4, 6), math.lcm(3, 0, 5), math.lcm(2, 3, 4))
-467 73 print([isqrt(n) for n in [0, 1, 3, 4, 15, 16, 17, 99, 10**12, 10**12 - 1]], isqrt(2**62), isqrt(9223372036854775807))
-500 74 print(comb(5, 2), comb(10, 0), comb(10, 10), comb(3, 5), comb(60, 30), comb(66, 33))
-509 75 print(perm(5), perm(5, 2), perm(5, 0), perm(3, 5), perm(20, 20))
-f 426 526 69 integers
-529 78 def arguments() -> None:
-539 80 print(math.dist((0.0, 1.0), (5.0, 1.0)), math.fsum((1.0, 2.0)), math.fsum((1, 2.5)))
-546 82 ints = [1, 2, 3]
-547 83 flags = [True, False, True]
-550 84 print(math.dist([1, 2], [4, 6]), math.fsum([1, 2.5]), math.fsum([True, False]), math.fsum([True, 2, 0.5]))
-561 85 print(math.fsum(ints), math.fsum(flags), math.fsum([]), math.nextafter(1, 2, steps=True))
-571 86 p = (3.0, 4.0)
-573 87 print(math.dist(p, (0.0, 0.0)), math.fsum(p))
-583 88 print(math.floor(True), math.ceil(False), math.trunc(True), math.sqrt(True), math.factorial(True))
-596 90 big = 9223372036854775807
-598 91 print(perm(big, 1), perm(big, 0), comb(big, 1), comb(big, big - 1))
-610 92 print(gcd(-big - 1, 6), gcd(-4, -6), gcd(-big - 1, -1), gcd(0, -5), math.lcm(-big - 1, 0))
-f 530 622 78 arguments
-625 95 def values() -> None:
-632 96 print(math.pi, math.e, math.tau, math.inf, -math.inf, math.nan, inf > 1e308)
-634 97 f = math.sqrt
-636 98 print(f(25.0), list(map(math.fabs, [1.5, -2.5])), sorted([3.7, -1.2], key=math.fabs))
-f 626 653 95 values
-656 101 def main() -> None:
-660 102 powers()
-661 103 trigonometry()
-662 104 special()
-663 105 parts()
-664 106 sums()
-665 107 integers()
-666 108 arguments()
-667 109 values()
-f 657 668 101 main
-671 5 import math
-f 672 676 1 <module>
-694 101 def main() -> None:
-699 113 main()
+325 54 print(math.nextafter(-5e-324, 1.0, steps=3), math.nextafter(1.0, 1.0000000000000004, steps=10))
+330 55 print(math.ulp(1.0), math.ulp(-2.0), math.ulp(0.0), math.ulp(inf), math.ulp(1.7976931348623157e308))
+333 56 print(math.isnan(nan), math.isnan(1.0), math.isinf(-inf), math.isinf(1e308), math.isfinite(0.0), math.isfinite(nan))
+338 57 print(isclose(1.0, 1.0 + 1e-10), isclose(1.0, 1.1), isclose(1e-12, 0.0), isclose(1e-12, 0.0, abs_tol=1e-9))
+345 58 print(isclose(inf, inf), isclose(inf, 1e308), isclose(nan, nan), isclose(100.0, 105.0, rel_tol=0.05))
+f 238 352 43 parts
+355 61 def sums() -> None:
+359 62 empty: list[float] = []
+364 63 print(fsum([0.1] * 10), sum([0.1] * 10, 0.0), fsum([1e100, 1.0, -1e100, 1e-100, 1e50, -1.0, -1e50]))
+373 64 print(fsum(empty), fsum([]), fsum([inf, 1.0]), fsum([-inf, -inf]), math.isnan(fsum([nan, 1.0])), fsum([0.5, 0.25]))
+392 65 print(fsum([1.0, 1e-16, 1e-16]), fsum([2.0**53, 1.0, 2.0**-100]), fsum([x * 0.1 for x in [1.0, 2.0, 3.0]]))
+411 66 print(fsum([1.7e308, -1.7e308, 1.0]), fsum([1.0, -1.0, 1e-300]))
+f 356 417 61 sums
+420 69 def integers() -> None:
+434 70 print(math.factorial(0), math.factorial(1), math.factorial(10), math.factorial(20))
+441 71 print(gcd(), gcd(12), gcd(-12, 18), gcd(0, 0), gcd(12, 18, 27), gcd(7, 0))
+448 72 print(math.lcm(), math.lcm(4, 6), math.lcm(-4, 6), math.lcm(3, 0, 5), math.lcm(2, 3, 4))
+462 73 print([isqrt(n) for n in [0, 1, 3, 4, 15, 16, 17, 99, 10**12, 10**12 - 1]], isqrt(2**62), isqrt(9223372036854775807))
+495 74 print(comb(5, 2), comb(10, 0), comb(10, 10), comb(3, 5), comb(60, 30), comb(66, 33))
+504 75 print(perm(5), perm(5, 2), perm(5, 0), perm(3, 5), perm(20, 20))
+f 421 520 69 integers
+523 78 def arguments() -> None:
+533 80 print(math.dist((0.0, 1.0), (5.0, 1.0)), math.fsum((1.0, 2.0)), math.fsum((1, 2.5)))
+540 82 ints = [1, 2, 3]
+541 83 flags = [True, False, True]
+544 84 print(math.dist([1, 2], [4, 6]), math.fsum([1, 2.5]), math.fsum([True, False]), math.fsum([True, 2, 0.5]))
+555 85 print(math.fsum(ints), math.fsum(flags), math.fsum([]), math.nextafter(1, 2, steps=True))
+564 86 p = (3.0, 4.0)
+566 87 print(math.dist(p, (0.0, 0.0)), math.fsum(p))
+576 88 print(math.floor(True), math.ceil(False), math.trunc(True), math.sqrt(True), math.factorial(True))
+589 90 big = 9223372036854775807
+591 91 print(perm(big, 1), perm(big, 0), comb(big, 1), comb(big, big - 1))
+603 92 print(gcd(-big - 1, 6), gcd(-4, -6), gcd(-big - 1, -1), gcd(0, -5), math.lcm(-big - 1, 0))
+f 524 615 78 arguments
+618 95 def values() -> None:
+625 96 print(math.pi, math.e, math.tau, math.inf, -math.inf, math.nan, inf > 1e308)
+627 97 f = math.sqrt
+629 98 print(f(25.0), list(map(math.fabs, [1.5, -2.5])), sorted([3.7, -1.2], key=math.fabs))
+f 619 646 95 values
+649 101 def main() -> None:
+653 102 powers()
+654 103 trigonometry()
+655 104 special()
+656 105 parts()
+657 106 sums()
+658 107 integers()
+659 108 arguments()
+660 109 values()
+f 650 661 101 main
+664 5 import math
+f 665 669 1 <module>
+687 101 def main() -> None:
+692 113 main()

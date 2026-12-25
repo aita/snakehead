@@ -82,7 +82,7 @@ void f(snakehead::Int a, snakehead::Int b, std::pair<snakehead::Int, snakehead::
     // L42: ys[0][1].v
     P* item_5 = nullptr;
     SNK_REQUIRE(snakehead::item_part<1>(ys, 0, item_5), 42);  SNK_DROP(ys);
-    if (p->o != nullptr) {
+    if (p->o != snakehead::none) {
         // L44: p.o.v
         SNK_REQUIRE(snakehead::not_none_attr_ok(p->o, "v"), 44);
         static_cast<void>(snakehead::not_none(p->o)->v);

@@ -66,14 +66,14 @@ void snk_h_top()
             snakehead::load_global(::snk::threads_given_list_argument::FS));  SNK_KEEP(_call1_1);
     ::snk::threading::Thread* thread_1 =
             snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "every");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "every");
             SNK_KEEP(thread_1); SNK_DROP(_call1_1); SNK_CHECK_GC(25);
     snakehead::store_global(::snk::threads_given_list_argument::t,
             snakehead::stored_own_global<::snk::threading::Thread*>(thread_1));
             SNK_DROP(thread_1); SNK_CHECK(25);
     snakehead::load_own_global(::snk::threads_given_list_argument::t)->start();  SNK_CHECK(26);
     snakehead::load_own_global(::snk::threads_given_list_argument::t)->join(
-            std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(27);
+            snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(27);
     snakehead::print(snakehead::load_global(::snk::threads_given_list_argument::SEEN),
             snakehead::load_own_global(::snk::threads_given_list_argument::MINE));
             SNK_CHECK_GC(28);

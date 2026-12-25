@@ -22,10 +22,10 @@ f 45 52 18 pair
 80 27 drop = str.maketrans("ab", "AB", "c ")
 83 28 print("a b c abc".translate(drop))
 87 29 print(len(drop), drop[ord("c")] is None)
-92 30 words: dict[str, str] = {"é": "e", "ß": "ss", "x": ""}
-94 31 w = str.maketrans(words)
-97 32 print("ßéxé!".translate(w))
-101 33 codes: dict[int, int | None] = {ord("1"): ord("一"), ord("2"): None}
+93 30 words: dict[str, str] = {"é": "e", "ß": "ss", "x": ""}
+95 31 w = str.maketrans(words)
+98 32 print("ßéxé!".translate(w))
+102 33 codes: dict[int, int | None] = {ord("1"): ord("一"), ord("2"): None}
 111 34 print("1212-3".translate(codes))
 114 35 shout: dict[int, str] = {32: "_", 33: "!!"}
 117 36 print("hi there!".translate(shout))

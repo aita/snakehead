@@ -146,7 +146,7 @@ void on_condition()
     snakehead::load_global(::snk::threads_waits::CONDITION)->acquire(true, -1.0);  SNK_CHECK(65);
     // L66: OUT.append(f"condition {CONDITION.wait(0.2)}")
     bool wait_1 = snakehead::load_global(::snk::threads_waits::CONDITION)->wait(
-            std::variant<double, std::monostate>{std::in_place_index<0>, 0.2});  SNK_CHECK(66);
+            snakehead::Optional<double>{snakehead::some, 0.2});  SNK_CHECK(66);
     snakehead::load_global(::snk::threads_waits::OUT_).append(
             snakehead::format("condition ", wait_1));  SNK_GC();
 }
@@ -158,7 +158,7 @@ SNK_SMALL void on_event()
 
     // L70: OUT.append(f"event {EVENT.wait(0.2)}")
     bool wait_1 = snakehead::load_global(::snk::threads_waits::EVENT)->wait(
-            std::variant<double, std::monostate>{std::in_place_index<0>, 0.2});  SNK_CHECK_GC(70);
+            snakehead::Optional<double>{snakehead::some, 0.2});  SNK_CHECK_GC(70);
     snakehead::load_global(::snk::threads_waits::OUT_).append(snakehead::format("event ", wait_1));
             SNK_GC();
 }
@@ -169,7 +169,7 @@ SNK_SMALL void on_join()
     SNK_DEF("on_join", 73, void);
 
     snakehead::load_global(::snk::threads_waits::THREAD)->join(
-            std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK_GC(74);
+            snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK_GC(74);
     snakehead::load_global(::snk::threads_waits::OUT_).append("join");
 }
 
@@ -209,11 +209,11 @@ void during(snakehead::fn<void()> wait, snakehead::fn<void()> replace)
             SNK_KEEP(_call1_1); SNK_DROP(wait);
     ::snk::threading::Thread* waiter =
             snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "begin");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "begin");
             SNK_KEEP(waiter); SNK_DROP(_call1_1); SNK_CHECK_GC(89);
     waiter->start();  SNK_CHECK(90);
     snakehead::load_global(::snk::threads_waits::STARTED)->wait(
-            std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(91);
+            snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(91);
     snakehead::time::sleep(std::variant<double, snakehead::Int>{std::in_place_index<0>, 0.05});
             SNK_CHECK_GC(92);
     replace();  SNK_DROP(replace); SNK_CHECK_GC(93);
@@ -221,8 +221,7 @@ void during(snakehead::fn<void()> wait, snakehead::fn<void()> replace)
     snakehead::Int garbage_1 = ::snk::threads_waits::garbage();  SNK_KEEP(garbage_1); SNK_CHECK(94);
     snakehead::Int garbage_2 = ::snk::threads_waits::garbage();  SNK_CHECK(94);
     snakehead::Int n = garbage_1 + garbage_2;  SNK_KEEP(n);
-    waiter->join(std::variant<double, std::monostate>{std::in_place_index<1>});
-            SNK_DROP(waiter); SNK_CHECK(95);
+    waiter->join(snakehead::Optional<double>{snakehead::nothing});  SNK_DROP(waiter); SNK_CHECK(95);
     // L96: print(OUT.pop(), n)
     snakehead::str tmp_1 = snakehead::load_global(::snk::threads_waits::OUT_).pop();
             SNK_KEEP(tmp_1); SNK_CHECK_GC(96);
@@ -295,7 +294,7 @@ SNK_SMALL void new_thread()
             SNK_KEEP(_call0_1); SNK_GC();
     ::snk::threading::Thread* thread_1 =
             snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call0_1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "nap");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "nap");
             SNK_KEEP(thread_1); SNK_DROP(_call0_1); SNK_CHECK_GC(128);
     snakehead::store_global(::snk::threads_waits::THREAD,
             snakehead::stored_global<::snk::threading::Thread*>(thread_1));  SNK_CHECK(128);
@@ -385,7 +384,7 @@ void snk_h_top()
             ::snk::threading::_call0<bool>(::snk::threads_waits::nap, false);  SNK_KEEP(_call0_1);
     ::snk::threading::Thread* thread_1 =
             snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call0_1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "nap");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "nap");
             SNK_KEEP(thread_1); SNK_CHECK_GC(30);
     snakehead::store_global(::snk::threads_waits::THREAD,
             snakehead::stored_global<::snk::threading::Thread*>(thread_1));  SNK_CHECK(30);

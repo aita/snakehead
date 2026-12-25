@@ -111,7 +111,7 @@ void main()
             (snakehead::Int) bad, (snakehead::str) tmp_6);
 
     ::snk::random::Random* rng = snakehead::init_rooted(snakehead::make<::snk::random::Random>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 5});
+            snakehead::Optional<snakehead::Int>{snakehead::some, 5});
             SNK_KEEP(rng); SNK_CHECK_GC(28);
     snakehead::bytes packed;  SNK_KEEP(packed);
     {
@@ -144,8 +144,8 @@ void main()
                     // L30: [rng.randrange(1 + size % 250) for _ in range(size)])
                     snakehead::Int randrange_1 =
                             rng->randrange(snakehead::small(1 + (size % 250).value()),
-                            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                            1);  SNK_CHECK(30);
+                            snakehead::Optional<snakehead::Int>{snakehead::nothing}, 1);
+                            SNK_CHECK(30);
                     snk_h_comp_30_21.append(randrange_1);
                 }
             } else {
@@ -158,8 +158,8 @@ void main()
                         // L30: [rng.randrange(1 + size % 250) for _ in range(size)])
                         snakehead::Int randrange_2 =
                                 rng->randrange(snakehead::small(1 + (size % 250).value()),
-                                std::variant<snakehead::Int, std::monostate>{
-                                std::in_place_index<1>}, 1);  SNK_CHECK(30);
+                                snakehead::Optional<snakehead::Int>{snakehead::nothing}, 1);
+                                SNK_CHECK(30);
                         snk_h_comp_30_21.append(randrange_2);
                     }
                 }
@@ -171,8 +171,8 @@ void main()
                         SNK_KEEP(snk_held_21);
                 for (snakehead::Int level : snk_held_21) {  SNK_KEEP(level); SNK_GC_POLL(31);
                     packed = ::snk::_gzip::compress(data, level,
-                            std::variant<double, std::monostate>{std::in_place_index<0>,
-                            1234567890.75});  SNK_KEEP(packed); SNK_CHECK(32);
+                            snakehead::Optional<double>{snakehead::some, 1234567890.75});
+                            SNK_KEEP(packed); SNK_CHECK(32);
                     // L33: print(size, level, packed[:10], gzip.decompress(packed) == data,
                     //         zlib.decompress(packed, wbits=31) == data)
                     snakehead::bytes snk_u = packed.slice(0, 10);  SNK_KEEP(snk_u);
@@ -192,13 +192,12 @@ void main()
             SNK_DROP(rng);
     snakehead::bytes text = snakehead::bytes_literal<"some text, some more text\012">() * 40;
             SNK_KEEP(text); SNK_GC();
-    packed = ::snk::_gzip::compress(text, 9,
-            std::variant<double, std::monostate>{std::in_place_index<0>, 0.0});
+    packed = ::snk::_gzip::compress(text, 9, snakehead::Optional<double>{snakehead::some, 0.0});
             SNK_KEEP(packed); SNK_CHECK(35);
     // L36: print(packed[:10], gzip.compress(text, mtime=0) == packed)
     snakehead::bytes snk_u_3 = packed.slice(0, 10);  SNK_KEEP(snk_u_3); SNK_GC();
     snakehead::bytes compress_1 = ::snk::_gzip::compress(text, 9,
-            std::variant<double, std::monostate>{std::in_place_index<0>, 0.0});  SNK_CHECK(36);
+            snakehead::Optional<double>{snakehead::some, 0.0});  SNK_CHECK(36);
     bool snk_u_4 = compress_1 == packed;
     snakehead::print(snk_u_3, snk_u_4);  SNK_KEEP(snk_u_3); SNK_DROP(snk_u_3); SNK_GC();
     // L37: print(gzip.decompress(packed + packed) == text * 2, gzip.decompress(packed + b"\0" * 9 +
@@ -327,8 +326,7 @@ void main()
                 double value_5{};
                 SNK_REQUIRE(snakehead::to_float(bad, value_5), 50);
                 ::snk::_gzip::compress(text, 9,
-                        std::variant<double, std::monostate>{std::in_place_index<0>, value_5});
-                        SNK_CHECK(50);
+                        snakehead::Optional<double>{snakehead::some, value_5});  SNK_CHECK(50);
             } SNK_EXCEPT(::snk::struct_::error, e) {
                 // L52: print(e)
                 snakehead::str tmp_5 = snakehead::exception_str(e);  SNK_CHECK(52);
@@ -337,8 +335,8 @@ void main()
         }
     }
     SNK_TRY {
-        ::snk::_gzip::compress(text, 10,
-                std::variant<double, std::monostate>{std::in_place_index<0>, 0.0});  SNK_CHECK(54);
+        ::snk::_gzip::compress(text, 10, snakehead::Optional<double>{snakehead::some, 0.0});
+                SNK_CHECK(54);
     } SNK_EXCEPT(::snk::zlib::error, e) {
         // L56: print(e)
         snakehead::str tmp_6 = snakehead::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(56);

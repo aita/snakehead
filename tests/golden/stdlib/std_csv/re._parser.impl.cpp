@@ -41,8 +41,8 @@ SNK_SMALL void Tokenizer::init_(snakehead::str string, bool istext)
     this->istext = istext;
     this->string = snakehead::stored<snakehead::str>(this, string);
     index = 0;
-    next = snakehead::stored<std::variant<snakehead::str, std::monostate>>(this,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+    next = snakehead::stored<snakehead::Optional<snakehead::str>>(this,
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
             SNK_ROOTS_IN(snakehead::ctx(), this);
     _advance();  SNK_CHECK(371);
 }
@@ -55,8 +55,8 @@ void Tokenizer::_advance()
     std::uint64_t char_room = 0;
     snakehead::Int index = this->index;
     if (index >= snakehead::len(string)) {
-        next = snakehead::stored<std::variant<snakehead::str, std::monostate>>(this,
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+        next = snakehead::stored<snakehead::Optional<snakehead::str>>(this,
+                snakehead::Optional<snakehead::str>{snakehead::nothing});
         return;
     }
     char_room = 0;
@@ -90,7 +90,7 @@ void Tokenizer::_advance()
                     std::visit([](const auto& x) {
                      return std::variant<snakehead::bytes, snakehead::str, std::monostate>{
                     std::in_place_type<std::decay_t<decltype(x)>>, x}; }, pattern),
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
+                    snakehead::Optional<snakehead::Int>{snakehead::some,
                     snakehead::len(string).value() - 1});
                     SNK_KEEP(pattern); SNK_DROP(pattern, value_1); SNK_CHECK(383);
             SNK_RAISE(patternerror_1, 383);
@@ -98,8 +98,8 @@ void Tokenizer::_advance()
         char_ = snakehead::own::append(char_, char_room, string[index]);  SNK_KEEP(char_, char_);
     }
     this->index = snakehead::small(index.value() + 1);
-    next = snakehead::stored<std::variant<snakehead::str, std::monostate>>(this,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
+    next = snakehead::stored<snakehead::Optional<snakehead::str>>(this,
+            snakehead::Optional<snakehead::str>{snakehead::some,
             snakehead::own::share(char_, char_room)});
 }
 
@@ -108,7 +108,7 @@ SNK_SMALL bool Tokenizer::match(snakehead::str char_)
 {
     SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(snakehead::ctx(), this, char_);
 
-    if (next == std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, char_}) {
+    if (next == snakehead::Optional<snakehead::str>{snakehead::some, char_}) {
         _advance();  SNK_CHECK(390);
         return true;
     }
@@ -119,18 +119,16 @@ SNK_SMALL bool Tokenizer::match(snakehead::str char_)
 // Whether there is a next token and it is one of these characters.
 SNK_SMALL bool Tokenizer::next_in(snakehead::str charset)
 {
-    std::variant<snakehead::str, std::monostate> c = next;
-    return c.index() != 1 && snakehead::len(*std::get_if<0>(&c)) == 1 &&
-            charset.contains(*std::get_if<0>(&c));
+    snakehead::Optional<snakehead::str> c = next;
+    return c != snakehead::none && snakehead::len(*c) == 1 && charset.contains(*c);
 }
 
 // L399: def get(self) -> str | None:
-SNK_SMALL std::variant<snakehead::str, std::monostate> Tokenizer::get()
+SNK_SMALL snakehead::Optional<snakehead::str> Tokenizer::get()
 {
-    SNK_LIB_FRAME(std::variant<snakehead::str, std::monostate>);
+    SNK_LIB_FRAME(snakehead::Optional<snakehead::str>);
 
-    std::variant<snakehead::str, std::monostate> this_ = next;
-            SNK_ROOTS_IN(snakehead::ctx(), this, this_);
+    snakehead::Optional<snakehead::str> this_ = next;  SNK_ROOTS_IN(snakehead::ctx(), this, this_);
     _advance();  SNK_CHECK(401);
     return this_;
 }
@@ -141,13 +139,12 @@ SNK_SMALL snakehead::str Tokenizer::take()
 {
     SNK_LIB_FRAME(snakehead::str);
 
-    std::variant<snakehead::str, std::monostate> this_ = next;
-            SNK_ROOTS_IN(snakehead::ctx(), this, this_);
-    if (!(this_.index() != 1)) {
+    snakehead::Optional<snakehead::str> this_ = next;  SNK_ROOTS_IN(snakehead::ctx(), this, this_);
+    if (this_ == snakehead::none) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK(407);
     }
     _advance();  SNK_CHECK(408);
-    return *std::get_if<0>(&this_);
+    return *this_;
 }
 
 // L411: def getwhile(self, n: int, charset: str) -> str:
@@ -204,11 +201,11 @@ snakehead::str Tokenizer::getuntil(snakehead::str terminator, snakehead::str nam
     result_room = 0;
     snakehead::str result = "";
             SNK_ROOTS_IN(snakehead::ctx(), this, terminator, name, result,
-                    (std::variant<snakehead::str, std::monostate>) c);
+                    (snakehead::Optional<snakehead::str>) c);
     while (true) {
-        std::variant<snakehead::str, std::monostate> c = next;  SNK_KEEP(c);
+        snakehead::Optional<snakehead::str> c = next;  SNK_KEEP(c);
         _advance();  SNK_CHECK(423);
-        if (c.index() == 1) {
+        if (c == snakehead::none) {
             if (snakehead::len(result) == 0) {
                 // L426: raise self.error("missing " + name)
                 ::snk::re::_constants::PatternError* error_1 = error("missing " + name, 0);
@@ -221,7 +218,7 @@ snakehead::str Tokenizer::getuntil(snakehead::str terminator, snakehead::str nam
                     snakehead::len(result));  SNK_KEEP(terminator); SNK_CHECK(427);
             SNK_RAISE(error_2, 427);
         }
-        if (*std::get_if<0>(&c) == terminator) {  SNK_KEEP(c);
+        if (*c == terminator) {  SNK_KEEP(c);
             if (snakehead::len(result) == 0) {
                 // L430: raise self.error("missing " + name, 1)
                 ::snk::re::_constants::PatternError* error_3 = error("missing " + name, 1);
@@ -231,7 +228,7 @@ snakehead::str Tokenizer::getuntil(snakehead::str terminator, snakehead::str nam
             break;
         } else {  SNK_KEEP(c);
         }
-        result = snakehead::own::append(result, result_room, *std::get_if<0>(&c));
+        result = snakehead::own::append(result, result_room, *c);
                 SNK_KEEP(result, c, result); SNK_DROP(c);
     }
     return snakehead::own::share(result, result_room);
@@ -240,8 +237,8 @@ snakehead::str Tokenizer::getuntil(snakehead::str terminator, snakehead::str nam
 // L435: def tell(self) -> int:
 SNK_SMALL snakehead::Int Tokenizer::tell()
 {
-    std::variant<snakehead::str, std::monostate> c = next;
-    return index - (c.index() == 1 ? snakehead::Int(0) : snakehead::len(*std::get_if<0>(&c)));
+    snakehead::Optional<snakehead::str> c = next;
+    return index - (c == snakehead::none ? snakehead::Int(0) : snakehead::len(*c));
 }
 
 // L439: def seek(self, index: int) -> None:
@@ -272,16 +269,16 @@ SNK_SMALL void Tokenizer::seek(snakehead::Int index)
                 _ascii_1,
                 std::variant<snakehead::bytes, snakehead::str, std::monostate>{
                 std::in_place_index<0>, tmp_1},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                tell() - offset});  SNK_DROP(_ascii_1, tmp_1); SNK_CHECK(445);
+                snakehead::Optional<snakehead::Int>{snakehead::some, tell() - offset});
+                SNK_DROP(_ascii_1, tmp_1); SNK_CHECK(445);
         return patternerror_1;
     }
     // L446: return PatternError(msg, self.string, self.tell() - offset)
     ::snk::re::_constants::PatternError* patternerror_2 =
             snakehead::init_rooted(snakehead::make<::snk::re::_constants::PatternError>(), msg,
             std::variant<snakehead::bytes, snakehead::str, std::monostate>{std::in_place_index<1>,
-            string}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-            tell() - offset});  SNK_CHECK(446);
+            string}, snakehead::Optional<snakehead::Int>{snakehead::some, tell() - offset});
+            SNK_CHECK(446);
     return patternerror_2;
 }
 
@@ -416,9 +413,8 @@ std::pair<snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>> pars
     SNK_LIB_FRAME(std::pair<snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>>);
     SNK_ROOTS_IN(snakehead::ctx(), source, groups, groupindex, (Tokenizer*) s,
             (snakehead::list<snakehead::str>) literals, (snakehead::list<snakehead::Int>) indices,
-            (snakehead::list<snakehead::str>) literal,
-            (std::variant<snakehead::str, std::monostate>) this_, (char32_t) code_1,
-            (snakehead::str) item_1, (snakehead::str) c, (snakehead::Int) index,
+            (snakehead::list<snakehead::str>) literal, (snakehead::Optional<snakehead::str>) this_,
+            (char32_t) code_1, (snakehead::str) item_1, (snakehead::str) c, (snakehead::Int) index,
             (snakehead::str) name, (snakehead::str) take_1, (snakehead::str) take_2,
             (snakehead::Int) tmp_1, (snakehead::str) take_3, (char32_t) code_2,
             (snakehead::str) take_4, (snakehead::Int) value, (snakehead::Int) char_,
@@ -430,24 +426,23 @@ std::pair<snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>> pars
     snakehead::list<snakehead::Int> indices;  SNK_KEEP(indices);
     snakehead::list<snakehead::str> literal;  SNK_KEEP(literal);
     while (true) {
-        std::variant<snakehead::str, std::monostate> this_ = s->get();
-                SNK_KEEP(this_); SNK_CHECK(1071);
-        if (this_.index() == 1) {
+        snakehead::Optional<snakehead::str> this_ = s->get();  SNK_KEEP(this_); SNK_CHECK(1071);
+        if (this_ == snakehead::none) {
             break;
         }
         // L1074: if this[0] != "\\":
         //            literal.append(this)
         //            continue
         char32_t code_1{};  SNK_KEEP(code_1);
-        SNK_REQUIRE((*std::get_if<0>(&this_)).code(0, code_1), 1074);  SNK_KEEP(this_);
+        SNK_REQUIRE((*this_).code(0, code_1), 1074);  SNK_KEEP(this_);
         if (code_1 != U'\\') {
-            literal.append(*std::get_if<0>(&this_));  SNK_KEEP(this_);
+            literal.append(*this_);  SNK_KEEP(this_);
             continue;
         }
                 SNK_DROP(code_1);
         // L1077: c = this[1]
         snakehead::str item_1{};
-        SNK_REQUIRE((*std::get_if<0>(&this_)).item(1, item_1), 1077);  SNK_KEEP(item_1, this_);
+        SNK_REQUIRE((*this_).item(1, item_1), 1077);  SNK_KEEP(item_1, this_);
         snakehead::str c = item_1;  SNK_KEEP(c); SNK_DROP(item_1);
         snakehead::Int index = -1;  SNK_KEEP(index);
         std::int64_t pos = 0;
@@ -481,22 +476,19 @@ std::pair<snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>> pars
             if (s->next_in("01234567")) {
                 // L1094: this += s.take()
                 snakehead::str take_1 = s->take();  SNK_KEEP(take_1); SNK_CHECK(1094);
-                this_ = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                        *std::get_if<0>(&this_) + take_1};
+                this_ = snakehead::Optional<snakehead::str>{snakehead::some, *this_ + take_1};
                         SNK_KEEP(this_, this_); SNK_DROP(take_1);
                 if (s->next_in("01234567")) {
                     // L1096: this += s.take()
                     snakehead::str take_2 = s->take();  SNK_KEEP(take_2); SNK_CHECK(1096);
-                    this_ = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                            *std::get_if<0>(&this_) + take_2};
+                    this_ = snakehead::Optional<snakehead::str>{snakehead::some, *this_ + take_2};
                             SNK_KEEP(this_, this_); SNK_DROP(take_2);
                 }
             }
             // L1097: literal.append(chr(int(this[1:], 8) & 0xff))
             snakehead::Int tmp_1 = snakehead::parse_int_base(
-                    (*std::get_if<0>(&this_)).slice(1,
-                    snakehead::int_constant<std::int64_t{9223372036854775807}>()), 8);
-                    SNK_KEEP(tmp_1, this_); SNK_CHECK(1097);
+                    (*this_).slice(1, snakehead::int_constant<std::int64_t{9223372036854775807}>()),
+                    8);  SNK_KEEP(tmp_1, this_); SNK_CHECK(1097);
             snakehead::str tmp_2 = snakehead::chr(
                     static_cast<std::int64_t>(tmp_1.low_bits() & 255ULL));  SNK_CHECK(1097);
             literal.append(tmp_2);
@@ -505,8 +497,7 @@ std::pair<snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>> pars
             if (s->next_in("0123456789")) {
                 // L1101: this += s.take()
                 snakehead::str take_3 = s->take();  SNK_KEEP(take_3); SNK_CHECK(1101);
-                this_ = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                        *std::get_if<0>(&this_) + take_3};
+                this_ = snakehead::Optional<snakehead::str>{snakehead::some, *this_ + take_3};
                         SNK_KEEP(this_, this_); SNK_DROP(take_3);
                 // L1102: if c in OCTDIGITS and this[2] in OCTDIGITS and s.next_in(OCTDIGITS):
                 //            this += s.take()
@@ -517,22 +508,21 @@ std::pair<snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>> pars
                 //            literal.append(chr(value))
                 if (snakehead::text_has("01234567", c)) {
                     char32_t code_2{};  SNK_KEEP(code_2);
-                    SNK_REQUIRE((*std::get_if<0>(&this_)).code(2, code_2), 1102);  SNK_KEEP(this_);
+                    SNK_REQUIRE((*this_).code(2, code_2), 1102);  SNK_KEEP(this_);
                     if (snakehead::text_has("01234567", code_2) && s->next_in("01234567")) {
                         // L1103: this += s.take()
                         snakehead::str take_4 = s->take();  SNK_KEEP(take_4); SNK_CHECK(1103);
-                        this_ = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                                *std::get_if<0>(&this_) + take_4};
-                                SNK_KEEP(this_, this_); SNK_DROP(take_4);
+                        this_ = snakehead::Optional<snakehead::str>{snakehead::some,
+                                *this_ + take_4};  SNK_KEEP(this_, this_); SNK_DROP(take_4);
                         isoctal = true;
                         snakehead::Int value = snakehead::parse_int_base(
-                                (*std::get_if<0>(&this_)).slice(1,
+                                (*this_).slice(1,
                                 snakehead::int_constant<std::int64_t{9223372036854775807}>()), 8);
                                 SNK_KEEP(value, this_); SNK_CHECK(1105);
                         if (value > 255) {
                             // L1107: raise _octal_error(s, this)
                             ::snk::re::_constants::PatternError* _octal_error_1 =
-                                    ::snk::re::_parser::_octal_error(s, *std::get_if<0>(&this_));
+                                    ::snk::re::_parser::_octal_error(s, *this_);
                                     SNK_KEEP(this_); SNK_CHECK(1107);
                             SNK_RAISE(_octal_error_1, 1107);
                         }
@@ -546,27 +536,27 @@ std::pair<snakehead::list<snakehead::str>, snakehead::list<snakehead::Int>> pars
             }
             if (!isoctal) {
                 index = snakehead::parse_int(
-                        (*std::get_if<0>(&this_)).slice(1,
+                        (*this_).slice(1,
                         snakehead::int_constant<std::int64_t{9223372036854775807}>()));
                         SNK_KEEP(index, this_); SNK_CHECK(1110);
-                pos = snakehead::len(*std::get_if<0>(&this_)).value() - 1;  SNK_KEEP(this_);
+                pos = snakehead::len(*this_).value() - 1;  SNK_KEEP(this_);
             }
         } else {
             snakehead::Int char_ = ::snk::re::_parser::_escape_char(c);  SNK_KEEP(char_);
             if (char_ >= 0) {
                 // L1115: this = chr(char)
                 snakehead::str tmp_4 = snakehead::chr(char_);  SNK_KEEP(char_); SNK_CHECK(1115);
-                this_ = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, tmp_4};
+                this_ = snakehead::Optional<snakehead::str>{snakehead::some, tmp_4};
                         SNK_KEEP(this_);
             } else if (snakehead::text_has("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ",
                     c)) {
                 // L1117: raise s.error("bad escape " + this, len(this))
                 ::snk::re::_constants::PatternError* error_2 =
-                        s->error("bad escape " + *std::get_if<0>(&this_),
-                        snakehead::len(*std::get_if<0>(&this_)));  SNK_KEEP(this_); SNK_CHECK(1117);
+                        s->error("bad escape " + *this_, snakehead::len(*this_));
+                        SNK_KEEP(this_); SNK_CHECK(1117);
                 SNK_RAISE(error_2, 1117);
             }
-            literal.append(*std::get_if<0>(&this_));  SNK_KEEP(this_);
+            literal.append(*this_);  SNK_KEEP(this_);
         }
                 SNK_DROP(c, this_);
         if (index >= 0) {

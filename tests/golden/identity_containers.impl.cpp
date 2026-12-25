@@ -21,12 +21,12 @@ namespace snk::identity_containers {
 
 // (the __init__ @dataclass generates)
 void Box::init_(snakehead::list<snakehead::Int> items,
-        std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate> names)
+        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>> names)
 {
     this->items = snakehead::stored<snakehead::list<snakehead::Int>>(this, items);
     this->names =
-            snakehead::stored<std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
-            std::monostate>>(this, names);
+            snakehead::stored<snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>>(
+            this, names);
 }
 
 // L14: def grown(xs: list[int], n: int) -> list[int]:
@@ -39,12 +39,12 @@ SNK_SMALL snakehead::list<snakehead::Int> grown(snakehead::list<snakehead::Int> 
 }
 
 // L18: def pick(xs: list[int] | None, ys: list[int]) -> bool:
-SNK_SMALL bool pick(std::variant<snakehead::list<snakehead::Int>, std::monostate> xs,
+SNK_SMALL bool pick(snakehead::Optional<snakehead::list<snakehead::Int>> xs,
         snakehead::list<snakehead::Int> ys)
 {
     SNK_DEF("pick", 18, bool);
 
-    return xs.index() != 1 && snakehead::same_object(*std::get_if<0>(&xs), ys);
+    return xs != snakehead::none && snakehead::same_object(*xs, ys);
 }
 
 // L22: def named(box: Box, d: dict[str, int]) -> bool:
@@ -52,9 +52,8 @@ SNK_SMALL bool named(Box* box, snakehead::dict<snakehead::str, snakehead::Int> d
 {
     SNK_DEF("named", 22, bool);
 
-    std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate> names =
-            box->names;
-    return names.index() != 1 && snakehead::same_object(*std::get_if<0>(&names), d);
+    snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>> names = box->names;
+    return names != snakehead::none && snakehead::same_object(*names, d);
 }
 
 // L27: def main() -> None:
@@ -90,16 +89,16 @@ void main()
             snakehead::same_object(grown_3, ::snk::identity_containers::EMPTY));
             SNK_DROP(grown_3); SNK_GC();
     Box* box = snakehead::init_rooted(snakehead::make<Box>(), a,
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});  SNK_KEEP(box); SNK_GC();
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
+            snakehead::nothing});  SNK_KEEP(box); SNK_GC();
     snakehead::print(snakehead::same_object(box->items, a), snakehead::same_object(box->items, b),
             snakehead::same_object(snakehead::init_rooted(snakehead::make<Box>(),
             snakehead::list<snakehead::Int>(),
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>})->items,
-            snakehead::init_rooted(snakehead::make<Box>(), snakehead::list<snakehead::Int>(),
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>})->items));  SNK_GC();
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
+            snakehead::nothing})->items, snakehead::init_rooted(snakehead::make<Box>(),
+            snakehead::list<snakehead::Int>(),
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
+            snakehead::nothing})->items));  SNK_GC();
     snakehead::list<snakehead::list<snakehead::Int>> rows{a, b, a};  SNK_KEEP(rows);
     // L36: print([r is a for r in rows], rows[0] is rows[2], rows[0] is rows[1])
     snakehead::list<bool> snk_h_comp_36_10;  SNK_KEEP(snk_h_comp_36_10);
@@ -112,14 +111,14 @@ void main()
             SNK_KEEP(snk_h_comp_36_10); SNK_DROP(rows, snk_h_comp_36_10); SNK_GC();
     // L37: print(pick(None, a), pick(a, a), pick(b, a))
     bool pick_1 = ::snk::identity_containers::pick(
-            std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<1>},
-            a);  SNK_CHECK(37);
+            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing}, a);
+            SNK_CHECK(37);
     bool pick_2 = ::snk::identity_containers::pick(
-            std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<0>,
-            a}, a);  SNK_CHECK(37);
+            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::some, a}, a);
+            SNK_CHECK(37);
     bool pick_3 = ::snk::identity_containers::pick(
-            std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<0>,
-            b}, a);  SNK_CHECK(37);
+            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::some, b}, a);
+            SNK_CHECK(37);
     snakehead::print(pick_1, pick_2, pick_3);  SNK_GC();
     snakehead::dict<snakehead::str, snakehead::Int> d =
             snakehead::dict<snakehead::str, snakehead::Int>{{"x", 1}};  SNK_KEEP(d);
@@ -127,10 +126,10 @@ void main()
     bool named_1 = ::snk::identity_containers::named(box, d);  SNK_CHECK(39);
     snakehead::print(named_1);  SNK_GC();
     box->names =
-            snakehead::stored<std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
-            std::monostate>>(box,
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<0>, d});
+            snakehead::stored<snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>>(
+            box,
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{snakehead::some,
+            d});
     // L41: print(named(box, d), named(box, dict(d)), d is dict(d), d is not d.copy())
     bool named_2 = ::snk::identity_containers::named(box, d);  SNK_CHECK(41);
     bool named_3 = ::snk::identity_containers::named(box, d.copy());

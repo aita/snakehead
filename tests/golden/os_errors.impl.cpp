@@ -63,8 +63,8 @@ void show(snakehead::OSError* e)
 {
     SNK_DEF("show", 24, void);
     SNK_ROOTS(e, (snakehead::str) snk_u, (snakehead::str) tmp_1, (snakehead::str) tmp_2,
-            (std::variant<snakehead::Int, std::monostate>) tmp_3,
-            (std::variant<snakehead::str, std::monostate>) tmp_4, (snakehead::str) name_1,
+            (snakehead::Optional<snakehead::Int>) tmp_3,
+            (snakehead::Optional<snakehead::str>) tmp_4, (snakehead::str) name_1,
             (snakehead::str) name_2);
 
     // L25: print(type(e).__name__, str(e), repr(e), len(e.args))
@@ -75,9 +75,9 @@ void show(snakehead::OSError* e)
     snakehead::print(snk_u, tmp_1, tmp_2, snakehead::len(snakehead::exception_args(e)));
             SNK_KEEP(e, snk_u, tmp_1, tmp_2); SNK_DROP(snk_u, tmp_1, tmp_2); SNK_CHECK_GC(25);
     // L26: print(" ", e.errno, e.strerror, name(e.filename), name(e.filename2))
-    std::variant<snakehead::Int, std::monostate> tmp_3 = snakehead::os_error_errno(e);
+    snakehead::Optional<snakehead::Int> tmp_3 = snakehead::os_error_errno(e);
             SNK_KEEP(tmp_3, e); SNK_CHECK_GC(26);
-    std::variant<snakehead::str, std::monostate> tmp_4 = snakehead::os_error_strerror(e);
+    snakehead::Optional<snakehead::str> tmp_4 = snakehead::os_error_strerror(e);
             SNK_KEEP(tmp_4, e); SNK_CHECK_GC(26);
     snakehead::str name_1 = ::snk::os_errors::name(snakehead::os_error_filename(e));
             SNK_KEEP(name_1, e); SNK_CHECK_GC(26);
@@ -93,11 +93,11 @@ void main()
 {
     SNK_DEF("main", 29, void);
     SNK_ROOTS((NamedError*) namederror_1, (snakehead::shadow::ErasedWide) snk_held_1,
-            (snakehead::Int) code, (std::variant<snakehead::Int, std::monostate>) tmp_1,
+            (snakehead::Int) code, (snakehead::Optional<snakehead::Int>) tmp_1,
             (snakehead::str) snk_h_print_text1_52_8, (snakehead::str) snk_u,
             (snakehead::str) name_1, (NamedError*) namederror_2,
-            (std::variant<snakehead::Int, std::monostate>) number,
-            (std::variant<snakehead::str, std::monostate>) tmp_2);
+            (snakehead::Optional<snakehead::Int>) number,
+            (snakehead::Optional<snakehead::str>) tmp_2);
 
     ::snk::os_errors::show(snakehead::exception_with<snakehead::OSError>());  SNK_CHECK_GC(30);
     ::snk::os_errors::show(snakehead::exception_with<snakehead::OSError>(
@@ -179,10 +179,10 @@ void main()
     } SNK_EXCEPT(snakehead::FileNotFoundError, e) {
         // L52: print("caught", e, e.errno == 2)
         // L52: print("caught", e, e.errno == 2)
-        std::variant<snakehead::Int, std::monostate> tmp_1 = snakehead::os_error_errno(e);
+        snakehead::Optional<snakehead::Int> tmp_1 = snakehead::os_error_errno(e);
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
-        bool snk_h_print_arg2_52_8 = tmp_1 == std::variant<snakehead::Int, std::monostate>{
-                std::in_place_index<0>, 2};  SNK_DROP(tmp_1);
+        bool snk_h_print_arg2_52_8 = tmp_1 ==
+                snakehead::Optional<snakehead::Int>{snakehead::some, 2};  SNK_DROP(tmp_1);
         snakehead::str snk_h_print_text1_52_8 = snakehead::exception_str(e);
                 SNK_KEEP(snk_h_print_text1_52_8); SNK_CHECK_GC(52);
         snakehead::print("caught", snk_h_print_text1_52_8, snk_h_print_arg2_52_8);
@@ -209,13 +209,13 @@ void main()
                 SNK_KEEP(namederror_2); SNK_CHECK_GC(58);
         SNK_RAISE(namederror_2, 58);
     } SNK_EXCEPT(snakehead::OSError, e) {
-        std::variant<snakehead::Int, std::monostate> number = snakehead::os_error_errno(e);
+        snakehead::Optional<snakehead::Int> number = snakehead::os_error_errno(e);
                 SNK_KEEP(number); SNK_CHECK_GC(60);
-        if (number.index() != 1) {
+        if (number != snakehead::none) {
             // L62: print(number + 1, e.strerror)
-            std::variant<snakehead::str, std::monostate> tmp_2 = snakehead::os_error_strerror(e);
+            snakehead::Optional<snakehead::str> tmp_2 = snakehead::os_error_strerror(e);
                     SNK_KEEP(tmp_2); SNK_CHECK_GC(62);
-            snakehead::print(*std::get_if<0>(&number) + 1, ::snk::os_errors::union_text_(tmp_2));
+            snakehead::print(*number + 1, ::snk::os_errors::union_text_(tmp_2));
                     SNK_KEEP(number); SNK_DROP(tmp_2); SNK_CHECK_GC(62);
         }
     } SNK_END_TRY

@@ -14,6 +14,12 @@ export module with_reraising_manager;
 import snakehead;
 import contextlib;
 
+namespace snk::with_reraising_manager {
+
+using snakehead::operator*;
+
+}  // namespace snk::with_reraising_manager
+
 export namespace snk::with_reraising_manager {
 
 inline constexpr const char* snk_file_ = "with_reraising_manager.py";
@@ -80,7 +86,7 @@ snakehead::Int boom(snakehead::Int n);
 snakehead::str a(std::variant<snakehead::Int, snakehead::str> x, snakehead::Int n);
 
 // L21: def b(x: int | None, n: int) -> int:
-snakehead::Int b(std::variant<snakehead::Int, std::monostate> x, snakehead::Int n);
+snakehead::Int b(snakehead::Optional<snakehead::Int> x, snakehead::Int n);
 
 // L33: def logged(name: str) -> Iterator[str]:
 SNK_SMALL ::snk::contextlib::GeneratorContextManager_<snakehead::str>* logged(snakehead::str name);

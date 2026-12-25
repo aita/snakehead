@@ -76,22 +76,22 @@ snakehead::Int lazy()
             std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
             std::in_place_index<2>},
             std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-            std::in_place_index<2>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, true, false,
+            std::in_place_index<2>}, snakehead::Optional<snakehead::Int>{snakehead::nothing}, true,
+            false,
             std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
             std::in_place_index<2>},
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<1>}, std::variant<bool, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, 0, true, false,
-            std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<1>},
-            std::variant<double, std::monostate>{std::in_place_index<1>},
-            std::variant<bool, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, -1, -1,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+            snakehead::nothing}, snakehead::Optional<bool>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}, 0, true, false,
+            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing},
+            snakehead::Optional<double>{snakehead::nothing},
+            snakehead::Optional<bool>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}, -1, -1,
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(call_1); SNK_CHECK_GC(28);
     return call_1;
 }

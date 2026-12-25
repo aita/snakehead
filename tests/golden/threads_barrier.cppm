@@ -41,15 +41,15 @@ void run(::snk::threading::Barrier* barrier, snakehead::list<snakehead::Int> ind
 void check_rounds();
 
 // L59: def waits(barrier: Barrier, timeout: float | None) -> None:
-void waits(::snk::threading::Barrier* barrier, std::variant<double, std::monostate> timeout);
+void waits(::snk::threading::Barrier* barrier, snakehead::Optional<double> timeout);
 
 // L67: def until_waiting(barrier: Barrier, n: int) -> None:
 void until_waiting(::snk::threading::Barrier* barrier, snakehead::Int n);
 
 // L72: def start(barrier: Barrier, n: int, timeout: float | None = None) -> list[Thread]:
 snakehead::list<::snk::threading::Thread*> start(::snk::threading::Barrier* barrier,
-        snakehead::Int n, std::variant<double, std::monostate> timeout =
-        std::variant<double, std::monostate>{std::in_place_index<1>});
+        snakehead::Int n, snakehead::Optional<double> timeout =
+        snakehead::Optional<double>{snakehead::nothing});
 
 // L79: def check_abort() -> None:
 void check_abort();

@@ -107,7 +107,7 @@ template <class T> bool GeneratorContextManager_<T>::exit_(const snakehead::Desc
     snakehead::Unrooted unrooted_;
     bool result = false;
     bool returning = false;  SNK_ROOTS_IN(snakehead::ctx(), this);
-    if (value == nullptr) {
+    if (value == snakehead::none) {
         // L58: return self._finish()
         bool _finish_1 = _finish();  SNK_CHECK(58);
         return _finish_1;

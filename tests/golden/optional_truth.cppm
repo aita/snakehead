@@ -17,6 +17,12 @@ export module optional_truth;
 
 import snakehead;
 
+namespace snk::optional_truth {
+
+using snakehead::operator*;
+
+}  // namespace snk::optional_truth
+
 export namespace snk::optional_truth {
 
 inline constexpr const char* snk_file_ = "optional_truth.py";
@@ -67,8 +73,7 @@ struct Node : snakehead::Object {
 };
 
 // L11: def give(s: str | None) -> str | None:
-SNK_SMALL std::variant<snakehead::str, std::monostate> give(
-        std::variant<snakehead::str, std::monostate> s);
+SNK_SMALL snakehead::Optional<snakehead::str> give(snakehead::Optional<snakehead::str> s);
 
 // L16: def names(n: Node | None) -> list[str]:
 snakehead::list<snakehead::str> names(Node* n);
@@ -77,18 +82,17 @@ snakehead::list<snakehead::str> names(Node* n);
 SNK_SMALL snakehead::str second(Node* n);
 
 // L30: def text(s: str | None) -> str:
-SNK_SMALL snakehead::str text(std::variant<snakehead::str, std::monostate> s);
+SNK_SMALL snakehead::str text(snakehead::Optional<snakehead::str> s);
 
 // L35: def size(s: str | None) -> int:
-SNK_SMALL snakehead::Int size(std::variant<snakehead::str, std::monostate> s);
+SNK_SMALL snakehead::Int size(snakehead::Optional<snakehead::str> s);
 
 // L39: def early(s: str | None, k: int | None) -> int:
-SNK_SMALL snakehead::Int early(std::variant<snakehead::str, std::monostate> s,
-        std::variant<snakehead::Int, std::monostate> k);
+SNK_SMALL snakehead::Int early(snakehead::Optional<snakehead::str> s,
+        snakehead::Optional<snakehead::Int> k);
 
 // L45: def picked(xs: list[str | None]) -> list[str]:
-snakehead::list<snakehead::str> picked(
-        snakehead::list<std::variant<snakehead::str, std::monostate>> xs);
+snakehead::list<snakehead::str> picked(snakehead::list<snakehead::Optional<snakehead::str>> xs);
 
 // L49: def main() -> None:
 void main();

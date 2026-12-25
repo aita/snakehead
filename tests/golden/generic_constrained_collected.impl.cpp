@@ -39,7 +39,7 @@ template <> snakehead::Int Joiner<snakehead::str>::length(snakehead::str x, snak
     ::snk::generic_constrained_collected::churn(20);  SNK_CHECK(33);
     snakehead::Int n = 0;  SNK_KEEP(n);
     Node* node = chain;  SNK_KEEP(node);
-    while (node != nullptr) {  SNK_GC_POLL(36);
+    while (node != snakehead::none) {  SNK_GC_POLL(36);
         n = snakehead::own::add<1>(n, snakehead::len(node->text));  SNK_KEEP(n);
         node = node->next;  SNK_KEEP(node);
     }
@@ -65,7 +65,7 @@ template <> snakehead::Int Joiner<snakehead::bytes>::length(snakehead::bytes x, 
     ::snk::generic_constrained_collected::churn(20);  SNK_CHECK(33);
     snakehead::Int n = 0;  SNK_KEEP(n);
     Node* node = chain;  SNK_KEEP(node);
-    while (node != nullptr) {  SNK_GC_POLL(36);
+    while (node != snakehead::none) {  SNK_GC_POLL(36);
         n = snakehead::own::add<1>(n, snakehead::len(node->text));  SNK_KEEP(n);
         node = node->next;  SNK_KEEP(node);
     }

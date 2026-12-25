@@ -432,7 +432,7 @@ snakehead::Int one(std::variant<A*, B*, std::monostate> x)
 {
     SNK_DEF("one", 90, snakehead::Int);
 
-    if (x.index() == 2) {
+    if (x == snakehead::none) {
         return 0;
     }
     std::int64_t snk_h_held_value93_10 = 3;

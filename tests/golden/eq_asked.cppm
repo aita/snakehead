@@ -13,6 +13,12 @@ export module eq_asked;
 
 import snakehead;
 
+namespace snk::eq_asked {
+
+using snakehead::operator*;
+
+}  // namespace snk::eq_asked
+
 export namespace snk::eq_asked {
 
 inline constexpr const char* snk_file_ = "eq_asked.py";
@@ -33,7 +39,7 @@ struct V : snakehead::Object {
     SNK_SMALL snakehead::Int hash_();
 
     // L7: def __eq__(self, other: object) -> bool:
-    std::variant<bool, std::monostate> snk_h_eq_object(snakehead::Any other);
+    snakehead::Optional<bool> snk_h_eq_object(snakehead::Any other);
 
     void trace_fields(snakehead::Tracer& t) const;
 };

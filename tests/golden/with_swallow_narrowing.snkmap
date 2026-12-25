@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file with_swallow_narrowing.cppm with_swallow_narrowing.py
-58 6 class Guard:
-77 17 class Node:
+64 6 class Guard:
+83 17 class Node:
 file with_swallow_narrowing.impl.cpp with_swallow_narrowing.py
 24 7 def __init__(self, quiet: bool) -> None:
 26 8 self.quiet = quiet
@@ -29,17 +29,17 @@ l 86 91
 93 34 with Guard(True), Guard(False):
 l 82 94
 98 36 return "none" if v is None else str(v)
-f 74 107 33 asserted
-110 39 def field(x: Node) -> str:
-116 40 with Guard(True):
-119 41 if x.n is None:
-121 42 raise ValueError("field")
-l 118 124
-126 40 with Guard(True):
-128 43 return "none" if x.n is None else str(x.n)
-f 111 139 39 field
-142 46 raised(None)
-150 47 raised(3)
-154 48 print(asserted(None), asserted(4), field(Node(None)), field(Node(5)))
-f 143 171 1 <module>
-175 46 raised(None)
+f 74 106 33 asserted
+109 39 def field(x: Node) -> str:
+115 40 with Guard(True):
+118 41 if x.n is None:
+120 42 raise ValueError("field")
+l 117 123
+125 40 with Guard(True):
+127 43 return "none" if x.n is None else str(x.n)
+f 110 137 39 field
+140 46 raised(None)
+147 47 raised(3)
+150 48 print(asserted(None), asserted(4), field(Node(None)), field(Node(5)))
+f 141 166 1 <module>
+170 46 raised(None)

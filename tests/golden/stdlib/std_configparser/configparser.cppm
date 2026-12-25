@@ -37,6 +37,12 @@ import snakehead;
 import io;
 import re;
 
+namespace snk::configparser {
+
+using snakehead::operator*;
+
+}  // namespace snk::configparser
+
 export namespace snk::configparser {
 
 struct RawConfigParser;
@@ -91,17 +97,17 @@ struct DuplicateSectionError : Error {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str section{};
-    std::variant<snakehead::str, std::monostate> source{};
-    std::variant<snakehead::Int, std::monostate> lineno{};
+    snakehead::Optional<snakehead::str> source{};
+    snakehead::Optional<snakehead::Int> lineno{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L64: def __init__(self, section: str, source: str | None = None, lineno: int | None = None)
     //         -> None:
     void init_(snakehead::str section,
-            std::variant<snakehead::str, std::monostate> source =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate> lineno =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::str> source =
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int> lineno =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -113,17 +119,17 @@ struct DuplicateOptionError : Error {
     static const snakehead::Descriptor descriptor;
     snakehead::str section{};
     snakehead::str option{};
-    std::variant<snakehead::str, std::monostate> source{};
-    std::variant<snakehead::Int, std::monostate> lineno{};
+    snakehead::Optional<snakehead::str> source{};
+    snakehead::Optional<snakehead::Int> lineno{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L79: def __init__(self, section: str, option: str, source: str | None = None, lineno: int |
     //         None = None) -> None:
     void init_(snakehead::str section, snakehead::str option,
-            std::variant<snakehead::str, std::monostate> source =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate> lineno =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::str> source =
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int> lineno =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -204,9 +210,8 @@ struct ParsingError : Error {
 
     // L137: def __init__(self, source: str, lineno: int | None = None, line: str = "") -> None:
     void init_(snakehead::str source,
-            std::variant<snakehead::Int, std::monostate> lineno =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            snakehead::str line = "");
+            snakehead::Optional<snakehead::Int> lineno =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}, snakehead::str line = "");
 
     // L144: def append(self, lineno: int, line: str) -> None:
     SNK_SMALL void append(snakehead::Int lineno, snakehead::str line);
@@ -267,7 +272,7 @@ struct Interpolation : snakehead::Object {
     virtual snakehead::str before_get(RawConfigParser* parser, snakehead::str section,
             snakehead::str option, snakehead::str value,
             snakehead::list<snakehead::dict<snakehead::str,
-            std::variant<snakehead::str, std::monostate>>> defaults);
+            snakehead::Optional<snakehead::str>>> defaults);
 
     // L188: def before_set(self, parser: "RawConfigParser", section: str, option: str, value: str)
     //         -> str:
@@ -296,7 +301,7 @@ struct BasicInterpolation : Interpolation {
     SNK_SMALL snakehead::str before_get(RawConfigParser* parser, snakehead::str section,
             snakehead::str option, snakehead::str value,
             snakehead::list<snakehead::dict<snakehead::str,
-            std::variant<snakehead::str, std::monostate>>> defaults) override;
+            snakehead::Optional<snakehead::str>>> defaults) override;
 
     snakehead::str before_set(RawConfigParser* parser, snakehead::str section,
             snakehead::str option, snakehead::str value) override;
@@ -304,7 +309,7 @@ struct BasicInterpolation : Interpolation {
     void _interpolate_some(RawConfigParser* parser, snakehead::str option,
             snakehead::list<snakehead::str> accum, snakehead::str rest, snakehead::str section,
             snakehead::list<snakehead::dict<snakehead::str,
-            std::variant<snakehead::str, std::monostate>>> maps, snakehead::Int depth);
+            snakehead::Optional<snakehead::str>>> maps, snakehead::Int depth);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -318,7 +323,7 @@ struct ExtendedInterpolation : Interpolation {
     SNK_SMALL snakehead::str before_get(RawConfigParser* parser, snakehead::str section,
             snakehead::str option, snakehead::str value,
             snakehead::list<snakehead::dict<snakehead::str,
-            std::variant<snakehead::str, std::monostate>>> defaults) override;
+            snakehead::Optional<snakehead::str>>> defaults) override;
 
     snakehead::str before_set(RawConfigParser* parser, snakehead::str section,
             snakehead::str option, snakehead::str value) override;
@@ -326,7 +331,7 @@ struct ExtendedInterpolation : Interpolation {
     void _interpolate_some(RawConfigParser* parser, snakehead::str option,
             snakehead::list<snakehead::str> accum, snakehead::str rest, snakehead::str section,
             snakehead::list<snakehead::dict<snakehead::str,
-            std::variant<snakehead::str, std::monostate>>> maps, snakehead::Int depth);
+            snakehead::Optional<snakehead::str>>> maps, snakehead::Int depth);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -387,33 +392,33 @@ struct SectionProxy : snakehead::Object {
 
     SNK_SMALL snakehead::str name();
 
-    SNK_SMALL std::variant<snakehead::str, std::monostate> get(snakehead::str option,
-            std::variant<snakehead::str, std::monostate> fallback =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, bool raw = false,
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> vars =
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<1>});
+    SNK_SMALL snakehead::Optional<snakehead::str> get(snakehead::str option,
+            snakehead::Optional<snakehead::str> fallback =
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, bool raw = false,
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> vars =
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+            snakehead::nothing});
 
-    SNK_SMALL std::variant<snakehead::Int, std::monostate> getint(snakehead::str option,
-            std::variant<snakehead::Int, std::monostate> fallback =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, bool raw = false,
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> vars =
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<1>});
+    SNK_SMALL snakehead::Optional<snakehead::Int> getint(snakehead::str option,
+            snakehead::Optional<snakehead::Int> fallback =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}, bool raw = false,
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> vars =
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+            snakehead::nothing});
 
-    SNK_SMALL std::variant<double, std::monostate> getfloat(snakehead::str option,
-            std::variant<double, std::monostate> fallback =
-            std::variant<double, std::monostate>{std::in_place_index<1>}, bool raw = false,
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> vars =
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<1>});
+    SNK_SMALL snakehead::Optional<double> getfloat(snakehead::str option,
+            snakehead::Optional<double> fallback = snakehead::Optional<double>{snakehead::nothing},
+            bool raw = false,
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> vars =
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+            snakehead::nothing});
 
-    SNK_SMALL std::variant<bool, std::monostate> getboolean(snakehead::str option,
-            std::variant<bool, std::monostate> fallback =
-            std::variant<bool, std::monostate>{std::in_place_index<1>}, bool raw = false,
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> vars =
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<1>});
+    SNK_SMALL snakehead::Optional<bool> getboolean(snakehead::str option,
+            snakehead::Optional<bool> fallback = snakehead::Optional<bool>{snakehead::nothing},
+            bool raw = false,
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> vars =
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+            snakehead::nothing});
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -425,9 +430,8 @@ struct RawConfigParser : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::dict<snakehead::str, bool> BOOLEAN_STATES{};
     snakehead::dict<snakehead::str,
-            snakehead::dict<snakehead::str,
-            std::variant<snakehead::str, std::monostate>>> _sections{};
-    snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> _defaults{};
+            snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>> _sections{};
+    snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>> _defaults{};
     snakehead::list<snakehead::str> _delimiters{};
     snakehead::member<::snk::re::Pattern<snakehead::str>> _optcre{};
     snakehead::member<::snk::re::Pattern<snakehead::str>> SECTCRE{};
@@ -439,8 +443,7 @@ struct RawConfigParser : snakehead::Object {
     snakehead::dict<snakehead::str, SectionProxy*> _proxies{};
     snakehead::member<Interpolation> _interpolation{};
 
-    void init_(
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> defaults,
+    void init_(snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> defaults,
             bool allow_no_value, snakehead::tuple_of<snakehead::str> delimiters,
             snakehead::tuple_of<snakehead::str> comment_prefixes,
             snakehead::tuple_of<snakehead::str> inline_comment_prefixes, bool strict,
@@ -455,8 +458,7 @@ struct RawConfigParser : snakehead::Object {
 
     virtual void _read_defaults(snakehead::dict<snakehead::str, snakehead::str> defaults);
 
-    SNK_SMALL snakehead::dict<snakehead::str,
-            std::variant<snakehead::str, std::monostate>> defaults();
+    SNK_SMALL snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>> defaults();
 
     SNK_SMALL snakehead::list<snakehead::str> sections();
 
@@ -468,12 +470,12 @@ struct RawConfigParser : snakehead::Object {
 
     snakehead::list<snakehead::str> read(
             std::variant<snakehead::list<snakehead::str>, snakehead::str> filenames,
-            std::variant<snakehead::str, std::monostate> encoding =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::str> encoding =
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
 
     void read_file(std::variant<::snk::io::TextIOBase*, snakehead::list<snakehead::str>> f,
-            std::variant<snakehead::str, std::monostate> source =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::str> source =
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
 
     void read_string(snakehead::str string, snakehead::str source = "<string>");
 
@@ -482,60 +484,59 @@ struct RawConfigParser : snakehead::Object {
             snakehead::dict<snakehead::str, snakehead::str>> dictionary,
             snakehead::str source = "<dict>");
 
-    snakehead::list<snakehead::dict<snakehead::str,
-            std::variant<snakehead::str, std::monostate>>> _maps(snakehead::str section,
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> vars);
+    snakehead::list<snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>> _maps(
+            snakehead::str section,
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> vars);
 
-    SNK_SMALL snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> _merged(
+    SNK_SMALL snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>> _merged(
             snakehead::str section);
 
     snakehead::str _raw(snakehead::str section, snakehead::str option, snakehead::str fallback);
 
-    std::variant<snakehead::str, std::monostate> get(snakehead::str section, snakehead::str option,
-            bool raw,
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> vars,
-            std::variant<snakehead::str, std::monostate> fallback);
+    snakehead::Optional<snakehead::str> get(snakehead::str section, snakehead::str option, bool raw,
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> vars,
+            snakehead::Optional<snakehead::str> fallback);
 
-    SNK_SMALL std::variant<snakehead::Int, std::monostate> getint(snakehead::str section,
+    SNK_SMALL snakehead::Optional<snakehead::Int> getint(snakehead::str section,
             snakehead::str option, bool raw = false,
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> vars =
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<1>}, std::variant<snakehead::Int, std::monostate> fallback =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> vars =
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+            snakehead::nothing}, snakehead::Optional<snakehead::Int> fallback =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
     bool _missing(snakehead::str section, snakehead::str option,
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> vars);
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> vars);
 
     SNK_SMALL double getfloat(snakehead::str section, snakehead::str option, bool raw = false,
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> vars =
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<1>}, std::variant<double, std::monostate> fallback =
-            std::variant<double, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> vars =
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+            snakehead::nothing}, snakehead::Optional<double> fallback =
+            snakehead::Optional<double>{snakehead::nothing});
 
     SNK_SMALL bool getboolean(snakehead::str section, snakehead::str option, bool raw = false,
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> vars =
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<1>}, std::variant<bool, std::monostate> fallback =
-            std::variant<bool, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> vars =
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+            snakehead::nothing}, snakehead::Optional<bool> fallback =
+            snakehead::Optional<bool>{snakehead::nothing});
 
     snakehead::list<std::pair<snakehead::str, snakehead::str>> items(snakehead::str section,
             bool raw = false,
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> vars =
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<1>});
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> vars =
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+            snakehead::nothing});
 
     std::pair<snakehead::str, SectionProxy*> popitem();
 
-    bool has_option(std::variant<snakehead::str, std::monostate> section, snakehead::str option);
+    bool has_option(snakehead::Optional<snakehead::str> section, snakehead::str option);
 
-    void set(std::variant<snakehead::str, std::monostate> section, snakehead::str option,
-            std::variant<snakehead::str, std::monostate> value =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+    void set(snakehead::Optional<snakehead::str> section, snakehead::str option,
+            snakehead::Optional<snakehead::str> value =
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
 
     void write(::snk::io::TextIOBase* fp, bool space_around_delimiters = true);
 
     void _write_section(::snk::io::TextIOBase* fp, snakehead::str section_name,
-            snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> options,
+            snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>> options,
             snakehead::str delimiter);
 
     bool remove_option(snakehead::str section, snakehead::str option);
@@ -603,8 +604,8 @@ inline snakehead::str SECT_{};
 inline ::snk::re::Pattern<snakehead::str>* NONSPACE_{};
 inline snakehead::str snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_default_section{};
 inline Interpolation* snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_interpolation{};
-inline std::variant<snakehead::str, std::monostate> snk_h_default_RawConfigParserZd_getZd_fallback =
-        std::variant<snakehead::str, std::monostate>{std::monostate{}};
+inline snakehead::Optional<snakehead::str> snk_h_default_RawConfigParserZd_getZd_fallback =
+        snakehead::Optional<snakehead::str>{std::monostate{}};
 
 // L392: def __iter__(self) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -736,11 +737,9 @@ struct RawConfigParser_ZuZuiter_Zu final
     RawConfigParser* self = nullptr;
     snakehead::str name;
     snakehead::dict<snakehead::str,
-            snakehead::dict<snakehead::str,
-            std::variant<snakehead::str, std::monostate>>> name_seq_1;
+            snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>> name_seq_1;
     snakehead::iterator_of<snakehead::dict<snakehead::str,
-            snakehead::dict<snakehead::str,
-            std::variant<snakehead::str, std::monostate>>>> name_it_1;
+            snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>>> name_it_1;
 
     explicit RawConfigParser_ZuZuiter_Zu(RawConfigParser* self);
 

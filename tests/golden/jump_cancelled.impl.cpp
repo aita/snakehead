@@ -28,7 +28,7 @@ SNK_SMALL bool Swallow::exit_(snakehead::BaseException* exc)
 {
     SNK_DEF("__exit__", 76, bool);
 
-    snakehead::print("swallowed", exc != nullptr);
+    snakehead::print("swallowed", exc != snakehead::none);
     return true;
 }
 

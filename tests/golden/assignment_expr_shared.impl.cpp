@@ -48,7 +48,7 @@ bool chain::snk_h_step(snakehead::Int& out)
         //          yield v
         //          node = node.next
         while (true) {  SNK_GC();
-            and_1 = node != nullptr;
+            and_1 = node != snakehead::none;
             if (and_1) {
                 v = node->v;
                 and_1 = v < 100;
@@ -163,11 +163,11 @@ snakehead::Int use_global(snakehead::Int k)
     ::snk::assignment_expr_shared::cur = snakehead::stored_global<Node*>(make_1);
             SNK_DROP(make_1); SNK_CHECK(31);
     Node* snk_h_bound_value31_8_1 = ::snk::assignment_expr_shared::cur;
-    if (snk_h_bound_value31_8_1 != nullptr) {
+    if (snk_h_bound_value31_8_1 != snakehead::none) {
         // L31: n := cur.next) is not None:
         SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::assignment_expr_shared::cur, "next"), 31);
         n = snakehead::not_none(::snk::assignment_expr_shared::cur)->next;  SNK_KEEP(n);
-        if (n != nullptr) {
+        if (n != snakehead::none) {
             // L32: return cur.v + n.v + cur.twice
             SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::assignment_expr_shared::cur, "v"), 32);
             snakehead::Int tmp_1 = snakehead::not_none(::snk::assignment_expr_shared::cur)->v +
@@ -185,7 +185,7 @@ snakehead::Int use_global(snakehead::Int k)
     Node* make_2 = ::snk::assignment_expr_shared::make(k + 1);  SNK_CHECK(33);
     ::snk::assignment_expr_shared::cur = snakehead::stored_global<Node*>(make_2);  SNK_CHECK(33);
     Node* snk_h_bound_value33_8_2 = ::snk::assignment_expr_shared::cur;
-    if (snk_h_bound_value33_8_2 == nullptr) {
+    if (snk_h_bound_value33_8_2 == snakehead::none) {
         return -1;
     }
     // L35: return cur.v
@@ -204,7 +204,7 @@ snakehead::Int step_closure_0::operator()()
             SNK_KEEP(make_1); SNK_CHECK_GC(43);
     seen->value = snakehead::stored<Node*>(seen, make_1);  SNK_CHECK(43);
     Node* snk_h_bound_value43_12_3 = seen->value;
-    if (snk_h_bound_value43_12_3 == nullptr) {
+    if (snk_h_bound_value43_12_3 == snakehead::none) {
         return 0;
     }
     k->value -= 1;
@@ -213,7 +213,7 @@ snakehead::Int step_closure_0::operator()()
     snakehead::Int tmp_1 = snakehead::not_none(seen->value)->v;
     SNK_REQUIRE(snakehead::not_none_attr_ok(seen->value, "next"), 46);
     snakehead::Int value_1;
-    if (snakehead::not_none(seen->value)->next != nullptr) {
+    if (snakehead::not_none(seen->value)->next != snakehead::none) {
         SNK_REQUIRE(snakehead::not_none_attr_ok(seen->value, "next"), 46);
         Node* value_2 = snakehead::not_none(seen->value)->next;
         SNK_REQUIRE(snakehead::not_none_attr_ok(value_2, "v"), 46);
@@ -239,7 +239,7 @@ snakehead::fn<snakehead::Int()> cells(snakehead::Int k_arg)
     // L48: print(step(), seen is None, k)
 
     snakehead::Int result_1 = step();  SNK_KEEP(result_1); SNK_CHECK_GC(48);
-    snakehead::print(result_1, seen->value == nullptr, k->value);
+    snakehead::print(result_1, seen->value == snakehead::none, k->value);
             SNK_KEEP(result_1); SNK_DROP(k, seen); SNK_CHECK_GC(48);
     return step;
 }
@@ -250,7 +250,7 @@ snakehead::Int deep(Node* n)
     SNK_DEF("deep", 62, snakehead::Int);
 
     snakehead::Int total = 0;
-    if (n != nullptr && n->next != nullptr) {
+    if (n != snakehead::none && n->next != snakehead::none) {
         // L65: total += n.next.v
         SNK_REQUIRE(snakehead::not_none_attr_ok(n->next, "v"), 65);
         total = snakehead::own::add<1>(total, snakehead::not_none(n->next)->v);
@@ -258,7 +258,7 @@ snakehead::Int deep(Node* n)
         //          total += n.v
         while (true) {  SNK_GC_WITH(n, total);
             n = n->next;
-            if (!(n != nullptr))
+            if (!(n != snakehead::none))
                 break;  SNK_POLL(66);
             total = snakehead::own::add<1>(total, n->v);
         }
@@ -305,8 +305,8 @@ snakehead::Int big(snakehead::Int n)
     while (true) {
         x = x * 7;  SNK_GC_BIG_WITH(x, n, x);
         if (
-                !(
-                x < (
+                !(x <
+                (
                 []() noexcept { static constexpr snakehead::bigint::Constant<4> k{
                 &snakehead::bigint::Big::gc_type, 4, 4, {0u, 433305513u, 852086020u, 807u}};
                 return snakehead::bigint::constant_int(k); }())))
@@ -412,7 +412,7 @@ void held()
     }
     snakehead::list<bool> snk_h_comp_113_32;  SNK_KEEP(snk_h_comp_113_32);
     for (Node* snk_h_v_n_113_32 : nodes) {  SNK_KEEP(snk_h_v_n_113_32); SNK_GC_POLL(113);
-        snk_h_comp_113_32.append(snk_h_v_n_113_32->next == nullptr);
+        snk_h_comp_113_32.append(snk_h_v_n_113_32->next == snakehead::none);
     }
             SNK_DROP(nodes);
     snakehead::print(snk_h_comp_113_10, snk_h_comp_113_32);

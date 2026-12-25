@@ -25,11 +25,9 @@
 
 namespace snk::motion {
 
+using snakehead::operator*;
+
 inline constexpr const char* snk_file_ = "motion.py";
-
-}  // namespace snk::motion
-
-namespace snk::motion {
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -54,10 +52,6 @@ std::string union_repr_(const std::variant<Ts...>& v)
             return repr_text(x);
     }, v);
 }
-
-}  // namespace snk::motion
-
-namespace snk::motion {
 
 // L27: class Ship:
 struct Ship : snakehead::Object {

@@ -32,7 +32,7 @@ void alone()
     snakehead::stack<::snk::queue::Queue<snakehead::Int>> queue_obj;  SNK_KEEP(queue_obj);
     ::snk::queue::Queue<snakehead::Int>* q = snakehead::init_rooted(queue_obj.make(), 2);
             SNK_KEEP(q); SNK_CHECK_GC(8);
-    q->put(1, true, std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(9);
+    q->put(1, true, snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(9);
     q->put_nowait(2);  SNK_CHECK(10);
     // L11: print(q.qsize(), q.empty(), q.full(), q.maxsize)
     snakehead::Int qsize_1 = q->qsize();  SNK_KEEP(qsize_1); SNK_CHECK(11);
@@ -47,11 +47,11 @@ void alone()
             attempt = attempt_item_1;  SNK_KEEP(attempt); SNK_POLL(12);
             SNK_TRY {
                 if (attempt == 0) {
-                    q->put(3, false, std::variant<double, std::monostate>{std::in_place_index<1>});
+                    q->put(3, false, snakehead::Optional<double>{snakehead::nothing});
                             SNK_CHECK(15);
                 } else {
-                    q->put(3, true, std::variant<double, std::monostate>{std::in_place_index<0>,
-                            0.01});  SNK_CHECK(17);
+                    q->put(3, true, snakehead::Optional<double>{snakehead::some, 0.01});
+                            SNK_CHECK(17);
                 }
             } SNK_EXCEPT(::snk::queue::Full) {
                 snakehead::print("full");
@@ -59,8 +59,7 @@ void alone()
         }
     }
     // L20: print(q.get(), q.get_nowait(), q.empty())
-    snakehead::Int get_1 = q->get(true,
-            std::variant<double, std::monostate>{std::in_place_index<1>});
+    snakehead::Int get_1 = q->get(true, snakehead::Optional<double>{snakehead::nothing});
             SNK_KEEP(get_1); SNK_CHECK(20);
     snakehead::Int get_nowait_1 = q->get_nowait();  SNK_KEEP(get_nowait_1); SNK_CHECK(20);
     bool empty_2 = q->empty();  SNK_CHECK(20);
@@ -78,8 +77,7 @@ void alone()
                     value_1 = get_nowait_2;  SNK_KEEP(value_1);
                 } else {
                     snakehead::Int get_2 = q->get(true,
-                            std::variant<double, std::monostate>{std::in_place_index<0>, 0.01});
-                            SNK_CHECK(23);
+                            snakehead::Optional<double>{snakehead::some, 0.01});  SNK_CHECK(23);
                     value_1 = get_2;  SNK_KEEP(value_1);
                 }
                 snakehead::print(value_1);  SNK_KEEP(value_1); SNK_CHECK(23);
@@ -89,8 +87,7 @@ void alone()
         }
     }
     SNK_TRY {
-        q->get(true, std::variant<double, std::monostate>{std::in_place_index<0>, -1.0});
-                SNK_CHECK(27);
+        q->get(true, snakehead::Optional<double>{snakehead::some, -1.0});  SNK_CHECK(27);
     } SNK_EXCEPT(snakehead::ValueError, e) {
         // L29: print(e)
         snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
@@ -138,13 +135,12 @@ void orders()
                     snk_h_counted42_19};  SNK_KEEP(snk_held_23);
             auto& [i, word] = snk_held_23;
             snk_h_count42_19 += 1;
-            lifo->put(word, true, std::variant<double, std::monostate>{std::in_place_index<1>});
-                    SNK_CHECK(43);
+            lifo->put(word, true, snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(43);
             // L44: simple.put(i / 2)
             double truediv_1{};
             SNK_REQUIRE(snakehead::truediv(i, 2, truediv_1), 44);
-            simple->put(truediv_1, true,
-                    std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(44);
+            simple->put(truediv_1, true, snakehead::Optional<double>{snakehead::nothing});
+                    SNK_CHECK(44);
         }
     }
     // L45: print([lifo.get() for _ in range(3)])
@@ -154,8 +150,8 @@ void orders()
                 snakehead::range_block_end(snk_h_v_ZuZu45_10, 3, 1);
         for (; snk_h_v_ZuZu45_10 < snk_h_v_ZuZu45_10_end_1; snk_h_v_ZuZu45_10++) {  SNK_GC();
             // L45: [lifo.get() for _ in range(3)])
-            snakehead::str get_1 = lifo->get(true,
-                    std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(45);
+            snakehead::str get_1 = lifo->get(true, snakehead::Optional<double>{snakehead::nothing});
+                    SNK_CHECK(45);
             snk_h_comp_45_10.append(get_1);
         }
     }
@@ -169,8 +165,8 @@ void orders()
                 snakehead::range_block_end(snk_h_v_ZuZu46_10, 3, 1);
         for (; snk_h_v_ZuZu46_10 < snk_h_v_ZuZu46_10_end_1; snk_h_v_ZuZu46_10++) {  SNK_GC();
             // L46: [simple.get() for _ in range(3)], simple.empty(), simple.qsize())
-            double get_2 = simple->get(true,
-                    std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(46);
+            double get_2 = simple->get(true, snakehead::Optional<double>{snakehead::nothing});
+                    SNK_CHECK(46);
             snk_h_comp_46_10.append(get_2);
         }
     }
@@ -185,8 +181,8 @@ void orders()
         auto snk_held_24 = snakehead::list<bool>{false, true};  SNK_KEEP(snk_held_24);
         for (bool block : snk_held_24) {  SNK_GC_POLL(51);
             SNK_TRY {
-                simple->get(block, std::variant<double, std::monostate>{std::in_place_index<0>,
-                        -1.0});  SNK_CHECK(53);
+                simple->get(block, snakehead::Optional<double>{snakehead::some, -1.0});
+                        SNK_CHECK(53);
             } SNK_EXCEPT(::snk::queue::Empty) {
                 snakehead::print("empty");
             } SNK_EXCEPT(snakehead::ValueError, e) {
@@ -208,20 +204,19 @@ void shut()
     snakehead::stack<::snk::queue::Queue<snakehead::Int>> queue_obj;  SNK_KEEP(queue_obj);
     ::snk::queue::Queue<snakehead::Int>* q = snakehead::init_rooted(queue_obj.make(), 0);
             SNK_KEEP(q); SNK_CHECK_GC(61);
-    q->put(1, true, std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(62);
+    q->put(1, true, snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(62);
     q->shutdown(false);  SNK_CHECK(63);
     SNK_TRY {
-        q->put(2, true, std::variant<double, std::monostate>{std::in_place_index<1>});
-                SNK_CHECK(65);
+        q->put(2, true, snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(65);
     } SNK_EXCEPT(::snk::queue::ShutDown) {
         snakehead::print("shut");  SNK_GC();
     } SNK_END_TRY
     // L68: print(q.get())
-    snakehead::Int get_1 = q->get(true,
-            std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(68);
+    snakehead::Int get_1 = q->get(true, snakehead::Optional<double>{snakehead::nothing});
+            SNK_CHECK(68);
     snakehead::print(get_1);  SNK_CHECK_GC(68);
     SNK_TRY {
-        q->get(true, std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(70);
+        q->get(true, snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(70);
     } SNK_EXCEPT(::snk::queue::ShutDown) {
         snakehead::print("shut");  SNK_GC();
     } SNK_END_TRY
@@ -238,7 +233,7 @@ void worker()
         SNK_TRY {
             // L82: item = work.get()
             snakehead::Int get_1 = snakehead::load_global(::snk::std_queue::work)->get(true,
-                    std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(82);
+                    snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(82);
             item = get_1;  SNK_KEEP(item);
         } SNK_EXCEPT(::snk::queue::ShutDown) {
             returning = true;
@@ -246,7 +241,7 @@ void worker()
         if (returning)
             return;
         snakehead::load_global(::snk::std_queue::results)->put(item * item, true,
-                std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(85);
+                snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(85);
         snakehead::load_global(::snk::std_queue::work)->task_done();  SNK_CHECK(86);
     }
 }
@@ -272,7 +267,7 @@ void threads()
                     SNK_KEEP(_call0_1);
             ::snk::threading::Thread* thread_1 =
                     snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call0_1,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "worker");
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "worker");
                     SNK_DROP(_call0_1); SNK_CHECK(90);
             snk_h_comp_90_14.append(thread_1);
         }
@@ -288,14 +283,14 @@ void threads()
         const std::int64_t i_end_1 = snakehead::range_block_end(i, 200, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             snakehead::load_global(::snk::std_queue::work)->put(snakehead::small(i), true,
-                    std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(94);
+                    snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(94);
         }
     }
     snakehead::load_global(::snk::std_queue::work)->join();  SNK_CHECK_GC(95);
     snakehead::load_global(::snk::std_queue::work)->shutdown(false);  SNK_CHECK(96);
     for (::snk::threading::Thread* t_item_2 : workers) {  SNK_KEEP(t_item_2); SNK_GC();
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(97);
-        t->join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(98);
+        t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(98);
     }
             SNK_DROP(t, workers);
     // L99: print(results.qsize(), sum([results.get() for _ in range(200)]))
@@ -308,7 +303,7 @@ void threads()
         for (; snk_h_v_ZuZu99_31 < snk_h_v_ZuZu99_31_end_1; snk_h_v_ZuZu99_31++) {  SNK_GC();
             // L99: results.get() for _ in range(200)]))
             snakehead::Int get_1 = snakehead::load_global(::snk::std_queue::results)->get(true,
-                    std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(99);
+                    snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(99);
             snk_h_sum_of_comp_99_31 += get_1;  SNK_KEEP(snk_h_sum_of_comp_99_31);
         }
     }

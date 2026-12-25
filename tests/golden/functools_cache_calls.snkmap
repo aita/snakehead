@@ -23,59 +23,59 @@ f 237 251 24 again
 258 24 @lru_cache(maxsize=1)
 f 317 325 24 again
 352 30 @cache
-358 32 print("maybe", s, k)
-360 33 return s
-f 355 361 30 maybe
-368 30 @cache
-f 424 434 30 maybe
-461 36 @cache
-465 38 print("now")
-466 39 return 7
-f 462 467 36 now
-474 36 @cache
-f 519 527 36 now
-550 42 def apply(f: Callable[[int], int], n: int) -> int:
-556 43 return f(n) + f(n)
-f 551 559 42 apply
-562 46 def main() -> None:
-579 47 print(deep(150))  # (a deep one: functools_cache_depth.py)
-582 48 a = pick(Color.RED, (1, "x"))
-585 49 a.append(5)
-591 51 pick(Color.RED, (1, "x")),
-595 52 pick(Color.BLUE, (1, "x"), flag=True),
-599 53 pick(Color.RED, (1, "x"), False),
-603 50 print(
-604 51 pick(Color.RED, (1, "x")),
-605 52 pick(Color.BLUE, (1, "x"), flag=True),
-606 53 pick(Color.RED, (1, "x"), False),
-610 55 print(again(3), again(3), again.cache_info())
-618 56 print(maybe(None), maybe(None), maybe("a", 1), maybe("a", k=1), maybe("a", 1))
-651 57 print(now(), now(), now.cache_info())
-659 58 print(apply(again, 2), again.cache_info())
-663 59 again.cache_clear()
-664 60 print(again.cache_info())
-f 563 665 46 main
-672 63 @cache
-677 65 if n == 0:
-679 66 raise KeyError("zero")
-683 67 return fail(n - 1)
-f 673 686 63 fail
-693 63 @cache
-f 740 748 63 fail
-771 1 """Recursion depth, tracebacks and exceptions of cached functions."""
-775 13 @cache
-785 18 @lru_cache(None)
-797 24 @lru_cache(maxsize=1)
-807 30 @cache
-820 36 @cache
-828 63 @cache
-838 70 main()
-839 71 try:
-840 72 deep.cache_clear()
-841 73 deep(5000)
-l 840 842
-844 75 print("RecursionError", e)
-l 843 847
-848 76 fail(2)
-f 772 849 1 <module>
-853 1 """Recursion depth, tracebacks and exceptions of cached functions."""
+357 32 print("maybe", s, k)
+359 33 return s
+f 354 360 30 maybe
+367 30 @cache
+f 420 430 30 maybe
+457 36 @cache
+461 38 print("now")
+462 39 return 7
+f 458 463 36 now
+470 36 @cache
+f 515 523 36 now
+546 42 def apply(f: Callable[[int], int], n: int) -> int:
+552 43 return f(n) + f(n)
+f 547 555 42 apply
+558 46 def main() -> None:
+575 47 print(deep(150))  # (a deep one: functools_cache_depth.py)
+578 48 a = pick(Color.RED, (1, "x"))
+581 49 a.append(5)
+587 51 pick(Color.RED, (1, "x")),
+591 52 pick(Color.BLUE, (1, "x"), flag=True),
+595 53 pick(Color.RED, (1, "x"), False),
+599 50 print(
+600 51 pick(Color.RED, (1, "x")),
+601 52 pick(Color.BLUE, (1, "x"), flag=True),
+602 53 pick(Color.RED, (1, "x"), False),
+606 55 print(again(3), again(3), again.cache_info())
+614 56 print(maybe(None), maybe(None), maybe("a", 1), maybe("a", k=1), maybe("a", 1))
+647 57 print(now(), now(), now.cache_info())
+655 58 print(apply(again, 2), again.cache_info())
+659 59 again.cache_clear()
+660 60 print(again.cache_info())
+f 559 661 46 main
+668 63 @cache
+673 65 if n == 0:
+675 66 raise KeyError("zero")
+679 67 return fail(n - 1)
+f 669 682 63 fail
+689 63 @cache
+f 736 744 63 fail
+767 1 """Recursion depth, tracebacks and exceptions of cached functions."""
+771 13 @cache
+781 18 @lru_cache(None)
+793 24 @lru_cache(maxsize=1)
+803 30 @cache
+815 36 @cache
+823 63 @cache
+833 70 main()
+834 71 try:
+835 72 deep.cache_clear()
+836 73 deep(5000)
+l 835 837
+839 75 print("RecursionError", e)
+l 838 842
+843 76 fail(2)
+f 768 844 1 <module>
+848 1 """Recursion depth, tracebacks and exceptions of cached functions."""

@@ -20,7 +20,7 @@ namespace snk::overload_keyword_only {
 
 // L18: def op(p: str, mode: str = "r", *, enc: str | None = None) -> A | B:
 SNK_SMALL std::variant<A*, B*> op(snakehead::str p, snakehead::str mode,
-        std::variant<snakehead::str, std::monostate> enc)
+        snakehead::Optional<snakehead::str> enc)
 {
     if (mode == "rb") {
         return std::variant<A*, B*>{std::in_place_index<1>, snakehead::make<B>()};
@@ -46,12 +46,12 @@ void main()
 
     A* a = snakehead::overload_member<0>(
             ::snk::overload_keyword_only::op("x", "r",
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "utf-8"}), "op",
-            "A", "A|B");  SNK_KEEP(a); SNK_CHECK_GC(33);
+            snakehead::Optional<snakehead::str>{snakehead::some, "utf-8"}), "op", "A", "A|B");
+            SNK_KEEP(a); SNK_CHECK_GC(33);
     B* b = snakehead::overload_member<1>(
             ::snk::overload_keyword_only::op("x", "rb",
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}), "op", "B",
-            "A|B");  SNK_KEEP(b); SNK_CHECK_GC(34);
+            snakehead::Optional<snakehead::str>{snakehead::nothing}), "op", "B", "A|B");
+            SNK_KEEP(b); SNK_CHECK_GC(34);
     // L35: print(type(a).__name__, type(b).__name__, type(op("y")).__name__, type(op("y", "w",
     //         enc=None)).__name__)
     snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(a));
@@ -60,14 +60,14 @@ void main()
             SNK_KEEP(snk_u_1); SNK_DROP(b); SNK_GC();
     A* tmp_1 = snakehead::overload_member<0>(
             ::snk::overload_keyword_only::op("y", "r",
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}), "op", "A",
-            "A|B");  SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
+            snakehead::Optional<snakehead::str>{snakehead::nothing}), "op", "A", "A|B");
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
     snakehead::str snk_u_2 = snakehead::type_attr_name(snakehead::type_of(tmp_1));
             SNK_KEEP(snk_u_2); SNK_DROP(tmp_1); SNK_GC();
     A* tmp_2 = snakehead::overload_member<0>(
             ::snk::overload_keyword_only::op("y", "w",
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}), "op", "A",
-            "A|B");  SNK_KEEP(tmp_2); SNK_CHECK_GC(35);
+            snakehead::Optional<snakehead::str>{snakehead::nothing}), "op", "A", "A|B");
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(35);
     snakehead::print(snk_u, snk_u_1, snk_u_2, snakehead::type_attr_name(snakehead::type_of(tmp_2)));
             SNK_KEEP(snk_u, snk_u_1, snk_u_2); SNK_DROP(snk_u, snk_u_1, snk_u_2, tmp_2);
             SNK_CHECK_GC(35);

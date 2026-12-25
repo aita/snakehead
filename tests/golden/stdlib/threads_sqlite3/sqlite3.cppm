@@ -46,6 +46,12 @@ export module sqlite3;
 
 import snakehead;
 
+namespace snk::sqlite3 {
+
+using snakehead::operator*;
+
+}  // namespace snk::sqlite3
+
 export namespace snk::sqlite3 {
 
 struct Row;
@@ -59,8 +65,7 @@ namespace snk::sqlite3 {
 void _check(snakehead::Any reply);
 bool _waits_for_dropped(snakehead::Any reply);
 void _run_sql(snakehead::Any connection, snakehead::str sql);
-std::variant<snakehead::str, std::monostate> _level_of(
-        std::variant<snakehead::str, std::monostate> level);
+snakehead::Optional<snakehead::str> _level_of(snakehead::Optional<snakehead::str> level);
 
 }  // namespace snk::sqlite3
 
@@ -342,8 +347,8 @@ struct Cursor : snakehead::Object {
     snakehead::member<Connection> connection{};
     snakehead::Int arraysize{};
     snakehead::Int rowcount{};
-    std::variant<snakehead::Int, std::monostate> lastrowid{};
-    std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate> description{};
+    snakehead::Optional<snakehead::Int> lastrowid{};
+    snakehead::Optional<snakehead::tuple_of<snakehead::Any>> description{};
     snakehead::Any row_factory{};
     snakehead::member<Statement_> _statement{};
     bool _closed{};
@@ -372,15 +377,15 @@ struct Cursor : snakehead::Object {
 
     Cursor* executescript(snakehead::str sql_script);
 
-    std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate> _raw();
+    snakehead::Optional<snakehead::tuple_of<snakehead::Any>> _raw();
 
     SNK_SMALL snakehead::Any _given(snakehead::tuple_of<snakehead::Any> row);
 
     snakehead::Any fetchone();
 
     snakehead::list<snakehead::Any> fetchmany(
-            std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
     snakehead::list<snakehead::Any> fetchall();
 
@@ -402,7 +407,7 @@ struct Cursor : snakehead::Object {
 struct Connection : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<snakehead::str, std::monostate> _level{};
+    snakehead::Optional<snakehead::str> _level{};
     bool _same_thread{};
     snakehead::Int _thread{};
     snakehead::dict<snakehead::str, snakehead::Any> _cache{};
@@ -416,10 +421,9 @@ struct Connection : snakehead::Object {
     //         = "", check_same_thread: bool = True, cached_statements: int = 128, uri: bool =
     //         False) -> None:
     void init_(snakehead::str database, double timeout = 5.0,
-            std::variant<snakehead::str, std::monostate> isolation_level =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
-            bool check_same_thread = true, snakehead::Int cached_statements = 128,
-            bool uri = false);
+            snakehead::Optional<snakehead::str> isolation_level =
+            snakehead::Optional<snakehead::str>{snakehead::some, ""}, bool check_same_thread = true,
+            snakehead::Int cached_statements = 128, bool uri = false);
 
     // L801: def _check_thread(self) -> None:
     void _check_thread();
@@ -434,10 +438,10 @@ struct Connection : snakehead::Object {
     void _give_back(Statement_* statement);
 
     // L840: def isolation_level(self) -> str | None:
-    SNK_SMALL std::variant<snakehead::str, std::monostate> isolation_level();
+    SNK_SMALL snakehead::Optional<snakehead::str> isolation_level();
 
     // L845: def isolation_level(self, level: str | None) -> None:
-    void snk_h_set_isolation_level(std::variant<snakehead::str, std::monostate> level);
+    void snk_h_set_isolation_level(snakehead::Optional<snakehead::str> level);
 
     // L855: def in_transaction(self) -> bool:
     SNK_SMALL bool in_transaction();
@@ -570,8 +574,8 @@ struct Cursor_ZuZuiter_Zu final
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     Cursor* self = nullptr;
-    std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate> row;
-    std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate> _raw_1;
+    snakehead::Optional<snakehead::tuple_of<snakehead::Any>> row;
+    snakehead::Optional<snakehead::tuple_of<snakehead::Any>> _raw_1;
     snakehead::Any _given_1;
 
     explicit Cursor_ZuZuiter_Zu(Cursor* self);
@@ -700,8 +704,7 @@ bool _waits_for_dropped(snakehead::Any reply);
 SNK_SMALL void _run_sql(snakehead::Any connection, snakehead::str sql);
 
 // L774: def _level_of(level: str | None) -> str | None:
-std::variant<snakehead::str, std::monostate> _level_of(
-        std::variant<snakehead::str, std::monostate> level);
+snakehead::Optional<snakehead::str> _level_of(snakehead::Optional<snakehead::str> level);
 
 }  // namespace snk::sqlite3
 
@@ -715,9 +718,9 @@ export namespace snk::sqlite3 {
 // You can use ":memory:" to open a database connection to a database that
 // resides in RAM instead of on disk.
 SNK_SMALL Connection* connect(snakehead::str database, double timeout = 5.0,
-        std::variant<snakehead::str, std::monostate> isolation_level =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
-        bool check_same_thread = true, snakehead::Int cached_statements = 128, bool uri = false);
+        snakehead::Optional<snakehead::str> isolation_level =
+        snakehead::Optional<snakehead::str>{snakehead::some, ""}, bool check_same_thread = true,
+        snakehead::Int cached_statements = 128, bool uri = false);
 
 // L993: def complete_statement(statement: str) -> bool:
 // Checks if a string contains a complete SQL statement.
@@ -1035,20 +1038,19 @@ inline const snakehead::dyn::Field snk_dyn_Cursor_fields_[] = {
         [](snakehead::Object* o) -> snakehead::Any {
          return snakehead::dyn::boxed(snakehead::load(static_cast<Cursor*>(o)->lastrowid)); },
         [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(v,
+         const auto x = snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(v,
         "int | None"); if (snakehead::raised()) return;
         snakehead::store(static_cast<Cursor*>(o)->lastrowid,
-        snakehead::stored<std::variant<snakehead::Int, std::monostate>>(o, x)); }, true},
+        snakehead::stored<snakehead::Optional<snakehead::Int>>(o, x)); }, true},
     {"description",
         [](snakehead::Object* o) -> snakehead::Any {
          return snakehead::box(snakehead::load(static_cast<Cursor*>(o)->description)); },
         [](snakehead::Object* o, const snakehead::Any& v) {
          const auto x =
-        snakehead::dyn::to_union<std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate>>(
-        v, "tuple[Any, ...] | None"); if (snakehead::raised()) return;
+        snakehead::dyn::to_union<snakehead::Optional<snakehead::tuple_of<snakehead::Any>>>(v,
+        "tuple[Any, ...] | None"); if (snakehead::raised()) return;
         snakehead::store(static_cast<Cursor*>(o)->description,
-        snakehead::stored<std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate>>(o, x));
-        }},
+        snakehead::stored<snakehead::Optional<snakehead::tuple_of<snakehead::Any>>>(o, x)); }},
     snakehead::dyn::any_field("row_factory",
         [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Cursor*>(o)->row_factory;
         }),
@@ -1162,10 +1164,10 @@ inline const snakehead::dyn::Method snk_dyn_Cursor_methods_[] = {
     {"fetchmany", snk_dyn_Cursor_params14_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0],
-        "int | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<Cursor*>(o)->fetchmany(a0_)); }},
     {"fetchall", nullptr, 0,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
@@ -1208,10 +1210,10 @@ inline const snakehead::dyn::Field snk_dyn_Connection_fields_[] = {
         [](snakehead::Object* o) -> snakehead::Any {
          return snakehead::dyn::boxed(snakehead::load(static_cast<Connection*>(o)->_level)); },
         [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(v,
+         const auto x = snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(v,
         "str | None"); if (snakehead::raised()) return;
         snakehead::store(static_cast<Connection*>(o)->_level,
-        snakehead::stored<std::variant<snakehead::str, std::monostate>>(o, x)); }, true},
+        snakehead::stored<snakehead::Optional<snakehead::str>>(o, x)); }, true},
     {"_same_thread",
         [](snakehead::Object* o) -> snakehead::Any {
          return snakehead::box(snakehead::load(static_cast<Connection*>(o)->_same_thread)); },
@@ -1274,11 +1276,11 @@ inline const snakehead::dyn::Method snk_dyn_Connection_methods_[] = {
         const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<double>(5.0)
         : snakehead::dyn::to_float(a[1]));
         const auto a2_ = (snakehead::dyn::missing(a[2])
-        ? static_cast<std::variant<snakehead::str, std::monostate>>(
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""})
-        : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[2],
-        "str | None")); const auto a3_ =
-        (snakehead::dyn::missing(a[3]) ? static_cast<bool>(true) : snakehead::dyn::to_bool(a[3]));
+        ? static_cast<snakehead::Optional<snakehead::str>>(
+        snakehead::Optional<snakehead::str>{snakehead::some, ""})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(a[2], "str | None"));
+        const auto a3_ = (snakehead::dyn::missing(a[3]) ? static_cast<bool>(true)
+        : snakehead::dyn::to_bool(a[3]));
         const auto a4_ = (snakehead::dyn::missing(a[4]) ? static_cast<snakehead::Int>(128)
         : snakehead::dyn::to_int(a[4]));
         const auto a5_ = (snakehead::dyn::missing(a[5]) ? static_cast<bool>(false)
@@ -1358,7 +1360,7 @@ inline const snakehead::dyn::Field snk_dyn_Connection_attrs_[] = {
          return snakehead::dyn::boxed(static_cast<Connection*>(o)->isolation_level()); },
         &snakehead::dyn::property_set, false, nullptr, nullptr,
         [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x_ = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(v,
+         const auto x_ = snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(v,
         "str | None");
         if (!snakehead::raised()) static_cast<Connection*>(o)->snk_h_set_isolation_level(x_); }},
     {"in_transaction",
@@ -1390,11 +1392,11 @@ inline const snakehead::dyn::ClassTable snk_dyn_Connection_{&Connection::descrip
         const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<double>(5.0)
         : snakehead::dyn::to_float(a[1]));
         const auto a2_ = (snakehead::dyn::missing(a[2])
-        ? static_cast<std::variant<snakehead::str, std::monostate>>(
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""})
-        : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[2],
-        "str | None")); const auto a3_ =
-        (snakehead::dyn::missing(a[3]) ? static_cast<bool>(true) : snakehead::dyn::to_bool(a[3]));
+        ? static_cast<snakehead::Optional<snakehead::str>>(
+        snakehead::Optional<snakehead::str>{snakehead::some, ""})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(a[2], "str | None"));
+        const auto a3_ = (snakehead::dyn::missing(a[3]) ? static_cast<bool>(true)
+        : snakehead::dyn::to_bool(a[3]));
         const auto a4_ = (snakehead::dyn::missing(a[4]) ? static_cast<snakehead::Int>(128)
         : snakehead::dyn::to_int(a[4]));
         const auto a5_ = (snakehead::dyn::missing(a[5]) ? static_cast<bool>(false)

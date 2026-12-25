@@ -102,7 +102,7 @@ template <> inline snakehead::str first<snakehead::str>(
 {
     SNK_DEF("first", 25, snakehead::str);
 
-    if (p.index() == 2) {
+    if (p == snakehead::none) {
         return other;
     }
             SNK_ROOTS(p);
@@ -118,7 +118,7 @@ template <> inline snakehead::bytes first<snakehead::bytes>(
 {
     SNK_DEF("first", 25, snakehead::bytes);
 
-    if (p.index() == 2) {
+    if (p == snakehead::none) {
         return other;
     }
             SNK_ROOTS(p);

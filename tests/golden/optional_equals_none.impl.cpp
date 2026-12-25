@@ -44,18 +44,18 @@ bool Value::eq_(const Value& snk_h_other) const
 }
 
 // L28: def classes(d: Data | None, v: Value | None) -> None:
-void classes(Data* d, std::variant<Value, std::monostate> v)
+void classes(Data* d, snakehead::Optional<Value> v)
 {
     SNK_DEF("classes", 28, void);
 
-    snakehead::print(d == nullptr, d == nullptr, d != nullptr, d != nullptr);
-    snakehead::print(snakehead::py_eq(v,
-            std::variant<Value, std::monostate>{std::in_place_index<1>}),
-            snakehead::py_eq(std::variant<Value, std::monostate>{std::in_place_index<1>}, v),
-            !snakehead::py_eq(v, std::variant<Value, std::monostate>{std::in_place_index<1>}),
-            !snakehead::py_eq(std::variant<Value, std::monostate>{std::in_place_index<1>}, v));
-    if (d != nullptr) {
-        snakehead::print(d->next == nullptr, d->next != nullptr);
+    snakehead::print(d == snakehead::none, d == snakehead::none, d != snakehead::none,
+            d != snakehead::none);
+    snakehead::print(snakehead::py_eq(v, snakehead::Optional<Value>{snakehead::nothing}),
+            snakehead::py_eq(snakehead::Optional<Value>{snakehead::nothing}, v),
+            !snakehead::py_eq(v, snakehead::Optional<Value>{snakehead::nothing}),
+            !snakehead::py_eq(snakehead::Optional<Value>{snakehead::nothing}, v));
+    if (d != snakehead::none) {
+        snakehead::print(d->next == snakehead::none, d->next != snakehead::none);
     }
 }
 
@@ -70,44 +70,44 @@ SNK_SMALL C* side(C* c)
 
 // L40: def f(c: C | None, i: int | None, s: str | None, x: list[int] | None, t: tuple[int, C |
 //         None] | None, g: float | None,) -> None:
-void f(C* c, std::variant<snakehead::Int, std::monostate> i,
-        std::variant<snakehead::str, std::monostate> s,
-        std::variant<snakehead::list<snakehead::Int>, std::monostate> x,
-        std::variant<std::pair<snakehead::Int, C*>, std::monostate> t,
-        std::variant<double, std::monostate> g)
+void f(C* c, snakehead::Optional<snakehead::Int> i, snakehead::Optional<snakehead::str> s,
+        snakehead::Optional<snakehead::list<snakehead::Int>> x,
+        snakehead::Optional<std::pair<snakehead::Int, C*>> t, snakehead::Optional<double> g)
 {
     SNK_DEF("f", 40, void);
 
-    snakehead::print(c == nullptr, c == nullptr, c != nullptr, c != nullptr);
-    snakehead::print(i == std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>} == i,
-            i != std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>} != i,
-            snakehead::py_eq(g, std::variant<double, std::monostate>{std::in_place_index<1>}));
-    snakehead::print(s == std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>} == s,
-            s != std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>} != s);
+    snakehead::print(c == snakehead::none, c == snakehead::none, c != snakehead::none,
+            c != snakehead::none);
+    snakehead::print(i == snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing} == i,
+            i != snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing} != i,
+            snakehead::py_eq(g, snakehead::Optional<double>{snakehead::nothing}));
+    snakehead::print(s == snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing} == s,
+            s != snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing} != s);
     snakehead::print(snakehead::py_eq(x,
-            std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<1>}),
-            snakehead::py_eq(std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-            std::in_place_index<1>}, x), !snakehead::py_eq(x,
-            std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<1>}),
-            !snakehead::py_eq(std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-            std::in_place_index<1>}, x));
+            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing}),
+            snakehead::py_eq(snakehead::Optional<snakehead::list<snakehead::Int>>{
+            snakehead::nothing}, x), !snakehead::py_eq(x,
+            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing}),
+            !snakehead::py_eq(snakehead::Optional<snakehead::list<snakehead::Int>>{
+            snakehead::nothing}, x));
     snakehead::print(snakehead::py_eq(t,
-            std::variant<std::pair<snakehead::Int, C*>, std::monostate>{std::in_place_index<1>}),
-            snakehead::py_eq(std::variant<std::pair<snakehead::Int, C*>, std::monostate>{
-            std::in_place_index<1>}, t), !snakehead::py_eq(t,
-            std::variant<std::pair<snakehead::Int, C*>, std::monostate>{std::in_place_index<1>}),
-            !snakehead::py_eq(std::variant<std::pair<snakehead::Int, C*>, std::monostate>{
-            std::in_place_index<1>}, t));
+            snakehead::Optional<std::pair<snakehead::Int, C*>>{snakehead::nothing}),
+            snakehead::py_eq(snakehead::Optional<std::pair<snakehead::Int, C*>>{snakehead::nothing},
+            t),
+            !snakehead::py_eq(t,
+            snakehead::Optional<std::pair<snakehead::Int, C*>>{snakehead::nothing}),
+            !snakehead::py_eq(snakehead::Optional<std::pair<snakehead::Int, C*>>{
+            snakehead::nothing}, t));
     // L53: print(sys.exception() == None, side(c) == None, None != side(c))
-    bool snk_u = snakehead::handling() == nullptr;
+    bool snk_u = snakehead::handling() == snakehead::none;
     C* side_1 = ::snk::optional_equals_none::side(c);  SNK_CHECK(53);
-    bool snk_u_1 = side_1 == nullptr;
+    bool snk_u_1 = side_1 == snakehead::none;
     C* side_2 = ::snk::optional_equals_none::side(c);  SNK_CHECK(53);
-    bool snk_u_2 = side_2 != nullptr;
+    bool snk_u_2 = side_2 != snakehead::none;
     snakehead::print(snk_u, snk_u_1, snk_u_2);
 }
 
@@ -120,37 +120,34 @@ void snk_h_top()
     snakehead::stack<Data> data_obj;  SNK_KEEP(data_obj);
     snakehead::stack<Data> data_obj_1;  SNK_KEEP(data_obj_1);
 
-    ::snk::optional_equals_none::f(nullptr,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<1>},
-            std::variant<std::pair<snakehead::Int, C*>, std::monostate>{std::in_place_index<1>},
-            std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(56);
+    ::snk::optional_equals_none::f(nullptr, snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing},
+            snakehead::Optional<std::pair<snakehead::Int, C*>>{snakehead::nothing},
+            snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(56);
     ::snk::optional_equals_none::f(snakehead::init(snakehead::make<C>()),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 0},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
-            std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<0>,
+            snakehead::Optional<snakehead::Int>{snakehead::some, 0},
+            snakehead::Optional<snakehead::str>{snakehead::some, ""},
+            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::some,
             snakehead::list<snakehead::Int>()},
-            std::variant<std::pair<snakehead::Int, C*>, std::monostate>{std::in_place_index<0>,
-            std::pair<snakehead::Int, C*>{0, nullptr}},
-            std::variant<double, std::monostate>{std::in_place_index<0>, 0.0});  SNK_CHECK_GC(57);
+            snakehead::Optional<std::pair<snakehead::Int, C*>>{snakehead::some,
+            std::pair<snakehead::Int, C*>{0, snakehead::none}},
+            snakehead::Optional<double>{snakehead::some, 0.0});  SNK_CHECK_GC(57);
     ::snk::optional_equals_none::f(snakehead::init(snakehead::make<Below>()),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "a"},
-            std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<0>,
+            snakehead::Optional<snakehead::Int>{snakehead::some, 1},
+            snakehead::Optional<snakehead::str>{snakehead::some, "a"},
+            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::some,
             snakehead::list<snakehead::Int>{1}},
-            std::variant<std::pair<snakehead::Int, C*>, std::monostate>{std::in_place_index<0>,
+            snakehead::Optional<std::pair<snakehead::Int, C*>>{snakehead::some,
             std::pair<snakehead::Int, C*>{0, snakehead::init(snakehead::make<C>())}},
-            std::variant<double, std::monostate>{std::in_place_index<0>, 1.5});  SNK_CHECK(58);
-    ::snk::optional_equals_none::classes(nullptr,
-            std::variant<Value, std::monostate>{std::in_place_index<1>});  SNK_CHECK(59);
+            snakehead::Optional<double>{snakehead::some, 1.5});  SNK_CHECK(58);
+    ::snk::optional_equals_none::classes(nullptr, snakehead::Optional<Value>{snakehead::nothing});
+            SNK_CHECK(59);
     ::snk::optional_equals_none::classes(snakehead::init_rooted(data_obj.make(), 1, nullptr),
-            std::variant<Value, std::monostate>{std::in_place_index<0>, Value{0}});
-            SNK_CHECK_GC(60);
+            snakehead::Optional<Value>{snakehead::some, Value{0}});  SNK_CHECK_GC(60);
     ::snk::optional_equals_none::classes(
             snakehead::init_rooted(data_obj_1.make(), 1, snakehead::init(snakehead::make<Below>())),
-            std::variant<Value, std::monostate>{std::in_place_index<0>, Value{1}});
-            SNK_CHECK_GC(61);
+            snakehead::Optional<Value>{snakehead::some, Value{1}});  SNK_CHECK_GC(61);
 }
 
 // The module's initialisation (optional_equals_none.py's top): it runs once, at the first import of

@@ -72,14 +72,14 @@ snakehead::Int snk_u_TreeZpNode::total()
 
     snakehead::Int t = value;
             SNK_ROOTS(this, t, (snakehead::Int) total_1, (snakehead::Int) total_2);
-    if (left != nullptr) {
+    if (left != snakehead::none) {
         // L23: t += self.left.total()
         SNK_REQUIRE(snakehead::not_none_attr_ok(left, "total"), 23);
         snakehead::Int total_1 = snakehead::not_none(left)->total();
                 SNK_KEEP(total_1); SNK_CHECK_GC(23);
         t += total_1;  SNK_KEEP(t);
     }
-    if (right != nullptr) {
+    if (right != snakehead::none) {
         // L25: t += self.right.total()
         SNK_REQUIRE(snakehead::not_none_attr_ok(right, "total"), 25);
         snakehead::Int total_2 = snakehead::not_none(right)->total();
@@ -152,8 +152,9 @@ SNK_SMALL void Shape::init_(snk_u_ShapeZpKind kind, snk_u_ShapeZpPoint* at)
     SNK_DEF("__init__", 94, void);
 
     this->kind = kind;  SNK_ROOTS(this, at);
-    this->at = at != nullptr ? at : snakehead::init_rooted(snakehead::make<snk_u_ShapeZpPoint>(),
-            0);  SNK_DROP(at); SNK_GC();
+    this->at = at != snakehead::none ? at
+            : snakehead::init_rooted(snakehead::make<snk_u_ShapeZpPoint>(), 0);
+            SNK_DROP(at); SNK_GC();
 }
 
 // L98: def is_round(self) -> bool:
@@ -243,7 +244,7 @@ bool Tree_values::snk_h_step(snakehead::Int& out)
         return snakehead::detail::already_running();
     case 0:
         n = self->root;
-        while (n != nullptr) {  SNK_GC(); SNK_LEAVE_POLL();
+        while (n != snakehead::none) {  SNK_GC(); SNK_LEAVE_POLL();
             // L46: yield n.value
             out = n->value;  SNK_KEEP(out);
             state = 1;
@@ -385,7 +386,7 @@ void main()
             t->add(snakehead::small(i));  SNK_CHECK(134);
         }
     }
-    if (!(t->root != nullptr)) {
+    if (!(t->root != snakehead::none)) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK_GC(135);
     }
     // L136: print(t.root.total(), t.root, list(t.values()))
@@ -467,7 +468,7 @@ void main()
             SNK_KEEP(snk_h_print_text0_143_4, snk_h_print_text1_143_4);
             SNK_DROP(snk_h_print_text0_143_4, snk_h_print_text1_143_4); SNK_CHECK_GC(143);
     snk_u_TreeZpNode* snk_h_part_left_145_37 = n->left;  SNK_KEEP(snk_h_part_left_145_37);
-    if (snk_h_part_left_145_37 != nullptr) {
+    if (snk_h_part_left_145_37 != snakehead::none) {
         snakehead::Int v = n->value;
         snakehead::Int w = snk_h_part_left_145_37->value;
         snakehead::print(v, w);  SNK_CHECK_GC(146);
@@ -573,7 +574,7 @@ void main()
     snakehead::str Shape_Kind_label_1 =
             ::snk::nested_classes::snk_u_ShapeZpKind_label(snk_u_ShapeZpKind::ROUND);
             SNK_KEEP(Shape_Kind_label_1); SNK_CHECK(162);
-    snakehead::print(label_1, Shape_Kind_label_1, row, box->item + 1, box != nullptr,
+    snakehead::print(label_1, Shape_Kind_label_1, row, box->item + 1, box != snakehead::none,
             snakehead::type_attr_name(snakehead::type_of(box)));
             SNK_KEEP(Shape_Kind_label_1, label_1, row);
             SNK_DROP(Shape_Kind_label_1, box, label_1, row); SNK_CHECK_GC(162);

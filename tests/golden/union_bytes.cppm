@@ -15,6 +15,12 @@ export module union_bytes;
 
 import snakehead;
 
+namespace snk::union_bytes {
+
+using snakehead::operator*;
+
+}  // namespace snk::union_bytes
+
 export namespace snk::union_bytes {
 
 inline constexpr const char* snk_file_ = "union_bytes.py";
@@ -55,7 +61,7 @@ export namespace snk::union_bytes {
 struct H : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<snakehead::bytes, std::monostate> data{};
+    snakehead::Optional<snakehead::bytes> data{};
     std::variant<snakehead::bytearray, snakehead::Int> buf{};
 
     // L18: def __init__(self) -> None:
@@ -69,18 +75,18 @@ struct H : snakehead::Object {
 
 inline snakehead::dict<snakehead::bytes, snakehead::bytes> d =
         snakehead::dict<snakehead::bytes, snakehead::bytes>::of_object(nullptr);
-inline std::variant<snakehead::bytes, std::monostate> v =
-        std::variant<snakehead::bytes, std::monostate>{std::monostate{}};
+inline snakehead::Optional<snakehead::bytes> v =
+        snakehead::Optional<snakehead::bytes>{std::monostate{}};
 inline H* h{};
-inline snakehead::list<std::variant<snakehead::bytes, std::monostate>> xs =
-        snakehead::list<std::variant<snakehead::bytes, std::monostate>>::of_object(nullptr);
+inline snakehead::list<snakehead::Optional<snakehead::bytes>> xs =
+        snakehead::list<snakehead::Optional<snakehead::bytes>>::of_object(nullptr);
 inline snakehead::dict<snakehead::Int, snakehead::bytearray> e =
         snakehead::dict<snakehead::Int, snakehead::bytearray>::of_object(nullptr);
-inline std::variant<snakehead::bytearray, std::monostate> w =
-        std::variant<snakehead::bytearray, std::monostate>{std::monostate{}};
+inline snakehead::Optional<snakehead::bytearray> w =
+        snakehead::Optional<snakehead::bytearray>{std::monostate{}};
 
 // L3: def show(x: bytes | None) -> str:
-SNK_SMALL snakehead::str show(std::variant<snakehead::bytes, std::monostate> x);
+SNK_SMALL snakehead::str show(snakehead::Optional<snakehead::bytes> x);
 
 // L9: def many(x: bytes | str | int | None) -> str:
 SNK_SMALL snakehead::str many(

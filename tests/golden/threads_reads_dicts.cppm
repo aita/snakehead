@@ -19,6 +19,12 @@ export module threads_reads_dicts;
 import snakehead;
 import threading;
 
+namespace snk::threads_reads_dicts {
+
+using snakehead::operator*;
+
+}  // namespace snk::threads_reads_dicts
+
 export namespace snk::threads_reads_dicts {
 
 inline constexpr const char* snk_file_ = "threads_reads_dicts.py";

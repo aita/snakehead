@@ -117,7 +117,7 @@ snakehead::Int Node::total()
         snk_h_attribute_value_0 = ::snk::class_attribute_narrowed::snk_h_class_NodeZd_next;
                 SNK_KEEP(snk_h_attribute_value_0);
     }
-    if (snk_h_attribute_value_0 != nullptr) {
+    if (snk_h_attribute_value_0 != snakehead::none) {
         // L26: return self.v + self.next.total()
         snakehead::Int tmp_1 = v;  SNK_KEEP(tmp_1);
         Node* snk_h_attribute_value_1;
@@ -164,7 +164,7 @@ snakehead::str Node::bad()
         snk_h_attribute_value_0 = ::snk::class_attribute_narrowed::snk_h_class_NodeZd_next;
                 SNK_KEEP(snk_h_attribute_value_0);
     }
-    if (snk_h_attribute_value_0 != nullptr) {
+    if (snk_h_attribute_value_0 != snakehead::none) {
         drop();
         SNK_TRY {
             // L33: return str(self.next.v)
@@ -489,7 +489,7 @@ void snk_h_top()
             SNK_DROP(snk_h_attribute_value_16, snk_h_attribute_value_17); SNK_CHECK_GC(65);
     ::snk::class_attribute_narrowed::n =
             snakehead::stored_global<Node*>(::snk::class_attribute_narrowed::a);
-    while (::snk::class_attribute_narrowed::n != nullptr) {  SNK_GC_POLL(67);
+    while (::snk::class_attribute_narrowed::n != snakehead::none) {  SNK_GC_POLL(67);
         snakehead::print(::snk::class_attribute_narrowed::n->v);  SNK_CHECK(68);
         // L69: n = n.next
         Node* snk_h_attribute_of_19 = ::snk::class_attribute_narrowed::n;
@@ -520,7 +520,7 @@ void snk_h_top()
         snk_h_attribute_value_21 = ::snk::class_attribute_narrowed::snk_h_class_NodeZd_next;
                 SNK_KEEP(snk_h_attribute_value_21);
     }
-    if (snk_h_attribute_value_21 == nullptr) {
+    if (snk_h_attribute_value_21 == snakehead::none) {
         snakehead::set_field(::snk::class_attribute_narrowed::a, &Node::next, &Node::fields_set_,
                 0) = snakehead::init(snakehead::make<Sub>(), 3);
         // L72: print(a.next.v, a.total())

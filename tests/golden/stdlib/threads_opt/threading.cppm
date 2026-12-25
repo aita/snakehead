@@ -39,6 +39,8 @@ import snakehead;
 
 namespace snk::threading {
 
+using snakehead::operator*;
+
 void _check_range(double timeout);
 void _check_timeout(bool blocking, double timeout);
 snakehead::str _newname(snakehead::str target);
@@ -107,8 +109,8 @@ struct Thread : snakehead::Object {
     // name is the thread name. By default, a unique name is constructed of
     // the form "Thread-N" where N is a small decimal number.
     SNK_SMALL void init_(snakehead::fn<void()> target = nullptr,
-            std::variant<snakehead::str, std::monostate> name =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            snakehead::Optional<snakehead::str> name =
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
             snakehead::str _target_name = "");
 
     // L600: def start(self) -> None:
@@ -132,12 +134,12 @@ struct Thread : snakehead::Object {
     // This blocks the calling thread until the thread whose join() method is
     // called terminates -- either normally or through an unhandled exception
     // or until the optional timeout occurs.
-    void join(std::variant<double, std::monostate> timeout =
-            std::variant<double, std::monostate>{std::in_place_index<1>});
+    void join(snakehead::Optional<double> timeout =
+            snakehead::Optional<double>{snakehead::nothing});
 
     // L637: def ident(self) -> int | None:
     // Thread identifier of this thread or None if it has not been started.
-    SNK_SMALL std::variant<snakehead::Int, std::monostate> ident();
+    SNK_SMALL snakehead::Optional<snakehead::Int> ident();
 
     // L642: def is_alive(self) -> bool:
     // Return whether the thread is alive.

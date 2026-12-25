@@ -88,35 +88,35 @@ void Hash_::update(snakehead::bytes data)
 
 // L105: def digest(self, length: int | None = None, /) -> bytes:
 // Return the digest value as a bytes object. (length: a shake's alone, which needs it.)
-snakehead::bytes Hash_::digest(std::variant<snakehead::Int, std::monostate> length)
+snakehead::bytes Hash_::digest(snakehead::Optional<snakehead::Int> length)
 {
     SNK_LIB_FRAME(snakehead::bytes);  SNK_ROOTS_IN(snakehead::ctx(), this, length);
 
     if (_algorithm == SHAKE_128_ || _algorithm == SHAKE_256_) {
-        if (length.index() == 1) {
+        if (length == snakehead::none) {
             // L109: raise TypeError("digest() missing required argument 'length' (pos 1)")
             SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
                     snakehead::box(snakehead::str(
                     "digest() missing required argument 'length' (pos 1)"))), 109);
         }
-        if (*std::get_if<0>(&length) < 0) {  SNK_KEEP(length);
+        if (*length < 0) {  SNK_KEEP(length);
             // L111: raise ValueError("length must be non-negative")
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
                     snakehead::box(snakehead::str("length must be non-negative"))), 111);
         } else {  SNK_KEEP(length);
         }
-        if (*std::get_if<0>(&length) > std::int64_t{4294967295}) {  SNK_KEEP(length);
+        if (*length > std::int64_t{4294967295}) {  SNK_KEEP(length);
             // L113: raise OverflowError("length is too large")
             SNK_RAISE(snakehead::exception_with<snakehead::OverflowError>(
                     snakehead::box(snakehead::str("length is too large"))), 113);
         } else {  SNK_KEEP(length);
         }
         // L114: return _digest(self._state, length)
-        snakehead::bytes tmp_1 = snakehead::hashlib::digest(_state, *std::get_if<0>(&length));
+        snakehead::bytes tmp_1 = snakehead::hashlib::digest(_state, *length);
                 SNK_KEEP(length); SNK_CHECK(114);
         return tmp_1;
     }
-    if (length.index() != 1) {
+    if (length != snakehead::none) {
         // L116: raise TypeError("digest() takes no arguments (1 given)")
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
                 snakehead::box(snakehead::str("digest() takes no arguments (1 given)"))), 116);
@@ -130,7 +130,7 @@ snakehead::bytes Hash_::digest(std::variant<snakehead::Int, std::monostate> leng
 // L119: def hexdigest(self, length: int | None = None, /) -> str:
 // Return the digest value as a string of hexadecimal digits. (length: a shake's alone, which needs
 //         it.)
-snakehead::str Hash_::hexdigest(std::variant<snakehead::Int, std::monostate> length)
+snakehead::str Hash_::hexdigest(snakehead::Optional<snakehead::Int> length)
 {
     SNK_LIB_FRAME(snakehead::str);
     SNK_ROOTS_IN(snakehead::ctx(), this, (snakehead::bytes) digest_1);
@@ -437,8 +437,8 @@ Hash_* _blake2(snakehead::Int algorithm, snakehead::bytes data, snakehead::Int d
         SNK_RAISE(snakehead::exception_with<snakehead::OverflowError>(
                 snakehead::box(snakehead::str("leaf_size is too large"))), 219);
     }
-    if (
-            node_offset > (big
+    if (node_offset >
+            (big
             ? (
             []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
             &snakehead::bigint::Big::gc_type, 3, 3, {1073741823u, 1073741823u, 15u}};

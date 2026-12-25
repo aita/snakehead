@@ -166,8 +166,7 @@ void main()
     SNK_DEF("main", 60, void);
     SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_1, (snakehead::fn<void()>) act,
             (snakehead::shadow::ErasedWide) snk_held_2, (snakehead::Int) x,
-            (snakehead::dict<K*, snakehead::Int>) d,
-            (std::variant<snakehead::Int, std::monostate>) tmp_1);
+            (snakehead::dict<K*, snakehead::Int>) d, (snakehead::Optional<snakehead::Int>) tmp_1);
 
     {
         auto&& snk_held_1 = snakehead::list<snakehead::fn<void()>>{::snk::dict_changed_in_eq::pop,
@@ -192,7 +191,7 @@ void main()
                     ::snk::dict_changed_in_eq::DO.set_slice(nullptr, nullptr,
                             snakehead::list<snakehead::fn<void()>>{act});  SNK_CHECK(66);
                     // L67: print(d.get(K(x)), d)
-                    std::variant<snakehead::Int, std::monostate> tmp_1 =
+                    snakehead::Optional<snakehead::Int> tmp_1 =
                             d.get_or_none(snakehead::init(snakehead::make<K>(), x));
                             SNK_KEEP(tmp_1); SNK_CHECK(67);
                     snakehead::print(::snk::dict_changed_in_eq::union_text_(tmp_1), d);

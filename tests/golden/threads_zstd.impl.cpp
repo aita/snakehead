@@ -40,19 +40,18 @@ void work(snakehead::Int i, ::snk::_zstd::ZstdDict* dictionary,
             SNK_REQUIRE(snakehead::load_global(::snk::threads_zstd::DATA).item(i, item_1), 15);
                     SNK_KEEP(item_1);
             snakehead::bytes packed = ::snk::_zstd::compress(item_1,
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
+                    snakehead::Optional<snakehead::Int>{snakehead::some,
                     1 + snakehead::mod64(turn, 4)},
-                    std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-                    std::in_place_index<1>}, snakehead::box(dictionary->as_digested_dict()));
+                    snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+                    snakehead::nothing}, snakehead::box(dictionary->as_digested_dict()));
                     SNK_KEEP(packed); SNK_DROP(item_1); SNK_CHECK(15);
             // L16: good = good and zstd.decompress(packed, dictionary) == DATA[i]
             bool and_1 = good;
             if (and_1) {
                 snakehead::bytes decompress_1 =
                         ::snk::_zstd::decompress(packed, snakehead::box(dictionary),
-                        std::variant<snakehead::dict<snakehead::Int, snakehead::Int>,
-                        std::monostate>{std::in_place_index<1>});
-                        SNK_KEEP(dictionary); SNK_CHECK(16);
+                        snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+                        snakehead::nothing});  SNK_KEEP(dictionary); SNK_CHECK(16);
                 snakehead::bytes item_2{};
                 SNK_REQUIRE(snakehead::load_global(::snk::threads_zstd::DATA).item(i, item_2), 16);
                 and_1 = decompress_1 == item_2;
@@ -98,9 +97,9 @@ void main()
             SNK_KEEP(dictionary); SNK_CHECK_GC(24);
     ::snk::_zstd::ZstdCompressor* shared =
             snakehead::init_rooted(snakehead::make<::snk::_zstd::ZstdCompressor>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3},
-            std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>}, snakehead::Any());  SNK_KEEP(shared); SNK_CHECK_GC(25);
+            snakehead::Optional<snakehead::Int>{snakehead::some, 3},
+            snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+            snakehead::nothing}, snakehead::Any());  SNK_KEEP(shared); SNK_CHECK_GC(25);
     snakehead::list<snakehead::bytes> frames;  SNK_KEEP(frames);
     snakehead::list<::snk::threading::Thread*> snk_h_comp_27_14;  SNK_KEEP(snk_h_comp_27_14);
     for (std::int64_t snk_h_v_i_27_14 = 0; snk_h_v_i_27_14 < 4; ) {  SNK_GC_POLL(27);
@@ -117,7 +116,7 @@ void main()
                     SNK_KEEP(_call4_1);
             ::snk::threading::Thread* thread_1 =
                     snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call4_1,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "work");
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "work");
                     SNK_DROP(_call4_1); SNK_CHECK(27);
             snk_h_comp_27_14.append(thread_1);
         }
@@ -131,7 +130,7 @@ void main()
     }
     for (::snk::threading::Thread* t_item_2 : threads) {  SNK_KEEP(t_item_2); SNK_GC();
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(30);
-        t->join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(31);
+        t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(31);
     }
     snakehead::list<snakehead::bytes> snk_h_comp_32_12;  SNK_KEEP(snk_h_comp_32_12);
     for (snakehead::bytes snk_h_v_frame_32_12 : frames) {
@@ -139,8 +138,8 @@ void main()
         // L32: [zstd.decompress(frame) for frame in frames]
         snakehead::bytes decompress_1 =
                 ::snk::_zstd::decompress(snk_h_v_frame_32_12, snakehead::Any(),
-                std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-                std::in_place_index<1>});  SNK_CHECK(32);
+                snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+                snakehead::nothing});  SNK_CHECK(32);
         snk_h_comp_32_12.append(decompress_1);
     }
             SNK_DROP(frames);

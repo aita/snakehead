@@ -46,16 +46,16 @@ SNK_SMALL void Packed::bump()
 }
 
 // (the __init__ @dataclass generates)
-void Plain::init_(snakehead::Int n, snakehead::str tag,
-        std::variant<snakehead::Int, std::monostate> count, snakehead::Int raw)
+void Plain::init_(snakehead::Int n, snakehead::str tag, snakehead::Optional<snakehead::Int> count,
+        snakehead::Int raw)
 {
     this->n = snakehead::stored<snakehead::Int>(this, n);
     post_init_(tag, count, raw);
 }
 
 // L32: def __post_init__(self, tag: str, count: int | None, raw: int) -> None:
-SNK_SMALL void Plain::post_init_(snakehead::str tag,
-        std::variant<snakehead::Int, std::monostate> count, snakehead::Int raw)
+SNK_SMALL void Plain::post_init_(snakehead::str tag, snakehead::Optional<snakehead::Int> count,
+        snakehead::Int raw)
 {
     n += raw;
 }
@@ -161,8 +161,7 @@ void main()
             nullptr);  SNK_KEEP(d); SNK_GC();
     Label* lab = snakehead::init_rooted(snakehead::make<Label>(), "a", 1);  SNK_KEEP(lab); SNK_GC();
     Plain* pl = snakehead::init_rooted(snakehead::make<Plain>(), 1, "t",
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, 0);
-            SNK_KEEP(pl); SNK_GC();
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}, 0);  SNK_KEEP(pl); SNK_GC();
     snakehead::str n;  SNK_KEEP(n);
     {
         auto&& snk_held_1 = snakehead::list<snakehead::str>{"n", "nope", "__dict__", "scale"};

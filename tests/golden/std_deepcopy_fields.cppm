@@ -154,7 +154,7 @@ struct Tree : snakehead::Object {
     std::tuple<snakehead::Int, snakehead::str, double> t{};
     std::pair<P*, snakehead::Int> tp{};
     snakehead::tuple_of<snakehead::Int> tt{};
-    std::variant<snakehead::Int, std::monostate> o{};
+    snakehead::Optional<snakehead::Int> o{};
     std::variant<snakehead::Int, snakehead::str> u{};
     snakehead::bytes b{};
     snakehead::fn<snakehead::Int()> f{};
@@ -277,10 +277,10 @@ inline const snakehead::dyn::Field snk_dyn_Tree_fields_[] = {
         [](snakehead::Object* o) -> snakehead::Any {
          return snakehead::dyn::boxed(static_cast<Tree*>(o)->o); },
         [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(v,
+         const auto x = snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(v,
         "int | None"); if (snakehead::raised()) return;
-        static_cast<Tree*>(o)->o = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(
-        o, x); }, true},
+        static_cast<Tree*>(o)->o = snakehead::stored<snakehead::Optional<snakehead::Int>>(o, x); },
+        true},
     {"u",
         [](snakehead::Object* o) -> snakehead::Any {
          return snakehead::dyn::boxed(static_cast<Tree*>(o)->u); },

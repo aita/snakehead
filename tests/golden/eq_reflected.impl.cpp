@@ -165,8 +165,8 @@ void main()
             (snakehead::Int) tmp_4, (snakehead::Int) tmp_5, (snakehead::set<Base*>) tmp_6,
             (snakehead::set<Base*>) tmp_8, (snakehead::dict<Base*, snakehead::Int>) tmp_10,
             (snakehead::dict<Base*, snakehead::Int>) tmp_12,
-            (std::variant<snakehead::Int, std::monostate>) tmp_13, (Entry*) e1, (Entry*) e2,
-            (Left*) lo, (Left*) hi, (snakehead::Int) tmp_16);
+            (snakehead::Optional<snakehead::Int>) tmp_13, (Entry*) e1, (Entry*) e2, (Left*) lo,
+            (Left*) hi, (snakehead::Int) tmp_16);
 
     snakehead::stack<Ne> ne_obj;  SNK_KEEP(ne_obj);
     snakehead::stack<Deep> deep_obj;  SNK_KEEP(deep_obj);
@@ -275,7 +275,7 @@ void main()
     bool tmp_11 = tmp_10.contains(s);  SNK_KEEP(s); SNK_CHECK_GC(111);
     snakehead::dict<Base*, snakehead::Int> tmp_12 = snakehead::dict<Base*, snakehead::Int>{{b1, 1}};
             SNK_KEEP(tmp_12); SNK_CHECK(111);
-    std::variant<snakehead::Int, std::monostate> tmp_13 = tmp_12.get_or_none(s);
+    snakehead::Optional<snakehead::Int> tmp_13 = tmp_12.get_or_none(s);
             SNK_KEEP(tmp_13, s); SNK_CHECK_GC(111);
     snakehead::print(tmp_11, ::snk::eq_reflected::union_text_(tmp_13));  SNK_CHECK_GC(111);
     snakehead::print("list ==");  SNK_GC();

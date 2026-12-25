@@ -29,9 +29,7 @@ void main()
                     (snakehead::Int) tmp_2, (snakehead::list<snakehead::set<snakehead::Int>>) s,
                     (snakehead::list<std::pair<snakehead::Int, snakehead::list<snakehead::Int>>>) t,
                     (snakehead::Int) tmp_3, (snakehead::list<snakehead::list<double>>) f,
-                    (
-                    snakehead::list<std::variant<snakehead::list<snakehead::str>,
-                    std::monostate>>) o,
+                    (snakehead::list<snakehead::Optional<snakehead::list<snakehead::str>>>) o,
                     (snakehead::list<snakehead::list<snakehead::list<snakehead::Int>>>) n,
                     (snakehead::Int) tmp_4, (snakehead::list<snakehead::bytearray>) b,
                     (snakehead::Int) tmp_5, (snakehead::str) tmp_6);
@@ -86,18 +84,17 @@ void main()
     snakehead::print(snakehead::py_contains(f, snakehead::list<double>{1.5}),
             snakehead::py_contains(f, snakehead::list<double>{2.5}));
             SNK_KEEP(f); SNK_DROP(f); SNK_GC();
-    snakehead::list<std::variant<snakehead::list<snakehead::str>, std::monostate>> o{
-            std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<0>,
+    snakehead::list<snakehead::Optional<snakehead::list<snakehead::str>>> o{
+            snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::some,
             snakehead::list<snakehead::str>{"a"}},
-            std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<1>}};
-            SNK_KEEP(o);
+            snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::nothing}};  SNK_KEEP(o);
     snakehead::print(snakehead::py_contains(o,
-            std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<0>,
+            snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::some,
             snakehead::list<snakehead::str>{"a"}}),
             snakehead::py_contains(o,
-            std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<1>}),
+            snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::nothing}),
             snakehead::py_contains(o,
-            std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<0>,
+            snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::some,
             snakehead::list<snakehead::str>{"b"}}));  SNK_KEEP(o); SNK_DROP(o); SNK_GC();
     snakehead::list<snakehead::list<snakehead::list<snakehead::Int>>> n{
             snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{1}},

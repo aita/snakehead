@@ -55,11 +55,11 @@ void main()
         for (; k < k_end_1; k++) {  SNK_GC();
             A* o = ::snk::eq_with_none::get(snakehead::small(k));  SNK_KEEP(o);
             P* q = ::snk::eq_with_none::getp(snakehead::small(k));  SNK_KEEP(q);
-            snakehead::print(snakehead::py_eq(a, o), snakehead::py_eq(o, a), o == nullptr,
-                    o != nullptr, o == nullptr, !snakehead::py_eq(a, o), snakehead::py_eq(o, o));
-                    SNK_KEEP(a, o);
-            snakehead::print(p == q, snakehead::py_eq(q, p), q == nullptr, q != nullptr);
-                    SNK_KEEP(p, q); SNK_DROP(q);
+            snakehead::print(snakehead::py_eq(a, o), snakehead::py_eq(o, a), o == snakehead::none,
+                    o != snakehead::none, o == snakehead::none, !snakehead::py_eq(a, o),
+                    snakehead::py_eq(o, o));  SNK_KEEP(a, o);
+            snakehead::print(p == q, snakehead::py_eq(q, p), q == snakehead::none,
+                    q != snakehead::none);  SNK_KEEP(p, q); SNK_DROP(q);
             snakehead::list<A*> xs{o, nullptr};  SNK_KEEP(xs); SNK_DROP(o);
             // L30: print(None in xs, xs.count(None), a in xs, xs.index(None))
             bool snk_u = snakehead::py_contains(xs, nullptr);  SNK_KEEP(xs);

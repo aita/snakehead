@@ -25,14 +25,14 @@ SNK_SMALL snakehead::str f(bool flag)
 {
     SNK_DEF_LEAF("f", 11, snakehead::str);
 
-    std::variant<snakehead::str, std::monostate> z = flag
-            ? std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "q"}
-            : std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
-    if (z.index() == 1) {
+    snakehead::Optional<snakehead::str> z = flag
+            ? snakehead::Optional<snakehead::str>{snakehead::some, "q"}
+            : snakehead::Optional<snakehead::str>{snakehead::nothing};
+    if (z == snakehead::none) {
         return "none";
     }
     // L15: return z * 2
-    snakehead::str value_1 = *std::get_if<0>(&z) * 2;  SNK_CHECK(15);
+    snakehead::str value_1 = *z * 2;  SNK_CHECK(15);
     return value_1;
 }
 
@@ -42,16 +42,12 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     ::snk::ifexp_none_union::c = snakehead::len(snakehead::sys::argv) > 5;
-    ::snk::ifexp_none_union::x =
-            snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(
-            ::snk::ifexp_none_union::c
-            ? std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "b"}
-            : std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
-    ::snk::ifexp_none_union::y =
-            snakehead::stored_global<std::variant<snakehead::Int, std::monostate>>(
-            ::snk::ifexp_none_union::c
-            ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}
-            : std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3});
+    ::snk::ifexp_none_union::x = snakehead::stored_global<snakehead::Optional<snakehead::str>>(
+            ::snk::ifexp_none_union::c ? snakehead::Optional<snakehead::str>{snakehead::some, "b"}
+            : snakehead::Optional<snakehead::str>{snakehead::nothing});
+    ::snk::ifexp_none_union::y = snakehead::stored_global<snakehead::Optional<snakehead::Int>>(
+            ::snk::ifexp_none_union::c ? snakehead::Optional<snakehead::Int>{snakehead::nothing}
+            : snakehead::Optional<snakehead::Int>{snakehead::some, 3});
             SNK_ROOTS((snakehead::str) f_1);
     snakehead::print(::snk::ifexp_none_union::union_text_(::snk::ifexp_none_union::x),
             ::snk::ifexp_none_union::union_text_(::snk::ifexp_none_union::y));  SNK_CHECK_GC(8);

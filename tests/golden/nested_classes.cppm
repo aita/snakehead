@@ -166,7 +166,7 @@ inline std::string enum_flag_name_(snk_u_ShapeZpOpt c)
     return snakehead::flag_name(static_cast<std::int64_t>(c), values, names, 2);
 }
 
-inline std::variant<snakehead::str, std::monostate> enum_name_or_none_(snk_u_ShapeZpOpt c)
+inline snakehead::Optional<snakehead::str> enum_name_or_none_(snk_u_ShapeZpOpt c)
 {
     std::string name = enum_flag_name_(c);
     if (name.empty())
@@ -233,8 +233,8 @@ inline snk_u_ShapeZpOpt enum_invert_(snk_u_ShapeZpOpt a) {
          return static_cast<snk_u_ShapeZpOpt>(static_cast<std::int64_t>(a) ^ 3); }
 inline bool enum_contains_(snk_u_ShapeZpOpt whole,
         snk_u_ShapeZpOpt part) { return (
-        static_cast<std::int64_t>(whole) & static_cast<std::int64_t>(
-        part)) == static_cast<std::int64_t>(part); }
+        static_cast<std::int64_t>(whole) & static_cast<std::int64_t>(part)) ==
+        static_cast<std::int64_t>(part); }
 
 // a value's members of one bit in definition order, and its bits (iterating and len() of a value)
 inline snakehead::list<snk_u_ShapeZpOpt> enum_value_members_(snk_u_ShapeZpOpt v)

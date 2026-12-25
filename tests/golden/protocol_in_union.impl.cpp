@@ -35,7 +35,7 @@ SNK_SMALL snakehead::str f(std::variant<Named*, Plain*, snakehead::Int, std::mon
 {
     SNK_DEF("f", 24, snakehead::str);
 
-    if (x.index() == 3) {
+    if (x == snakehead::none) {
         return "None";
     }
     if (x.index() == 2) {

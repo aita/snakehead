@@ -39,19 +39,18 @@ void snk_h_top()
                     (snakehead::dict<snakehead::str, snakehead::list<snakehead::str>>) parse_qs_1,
                     (snakehead::list<std::pair<snakehead::str, snakehead::str>>) parse_qsl_1,
                     (snakehead::shadow::ErasedWide) snk_held_31, (snakehead::str) bad_item_1,
-                    (snakehead::str) tmp_4,
-                    (std::variant<snakehead::str, std::monostate>) username_1,
-                    (std::variant<snakehead::str, std::monostate>) password_1,
-                    (std::variant<snakehead::str, std::monostate>) hostname_1,
-                    (std::variant<snakehead::Int, std::monostate>) port_1,
+                    (snakehead::str) tmp_4, (snakehead::Optional<snakehead::str>) username_1,
+                    (snakehead::Optional<snakehead::str>) password_1,
+                    (snakehead::Optional<snakehead::str>) hostname_1,
+                    (snakehead::Optional<snakehead::Int>) port_1,
                     (::snk::urllib::parse::DefragResult*) urldefrag_1,
                     (::snk::urllib::parse::DefragResult*) urldefrag_2,
                     (snakehead::shadow::ErasedWide) snk_held_32, (snakehead::str) ref_item_1,
                     (snakehead::str) snk_u_1, (snakehead::shadow::ErasedWide) snk_held_33,
                     (snakehead::str) bad_item_2, (::snk::urllib::parse::SplitResult*) parts_1,
-                    (std::variant<snakehead::str, std::monostate>) hostname_2,
+                    (snakehead::Optional<snakehead::str>) hostname_2,
                     (::snk::urllib::parse::SplitResult*) parts_2,
-                    (std::variant<snakehead::Int, std::monostate>) port_2);
+                    (snakehead::Optional<snakehead::Int>) port_2);
 
     {
         auto&& snk_held_30 = snakehead::list<snakehead::str>{"", "abc def", "a/b?c=d&e",
@@ -67,27 +66,27 @@ void snk_h_top()
             snakehead::str s_1 = ::snk::std_urllib_parse::s;  SNK_KEEP(s_1);
             snakehead::str quote_1 = ::snk::urllib::parse::quote(
                     std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<1>, s_1},
-                    "/", std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+                    "/", snakehead::Optional<snakehead::str>{snakehead::nothing},
+                    snakehead::Optional<snakehead::str>{snakehead::nothing});
                     SNK_KEEP(quote_1); SNK_DROP(s_1); SNK_CHECK(6);
             snakehead::str s_2 = ::snk::std_urllib_parse::s;  SNK_KEEP(s_2);
             snakehead::str quote_2 = ::snk::urllib::parse::quote(
                     std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<1>, s_2}, "",
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+                    snakehead::Optional<snakehead::str>{snakehead::nothing},
+                    snakehead::Optional<snakehead::str>{snakehead::nothing});
                     SNK_KEEP(quote_2); SNK_DROP(s_2); SNK_CHECK(6);
             snakehead::str s_3 = ::snk::std_urllib_parse::s;  SNK_KEEP(s_3);
             snakehead::str quote_plus_1 = ::snk::urllib::parse::quote_plus(
                     std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<1>, s_3}, "",
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+                    snakehead::Optional<snakehead::str>{snakehead::nothing},
+                    snakehead::Optional<snakehead::str>{snakehead::nothing});
                     SNK_KEEP(quote_plus_1); SNK_DROP(s_3); SNK_CHECK(6);
             snakehead::str s_4 = ::snk::std_urllib_parse::s;
             snakehead::bytes tmp_1 = snakehead::encode_utf8(s_4);  SNK_KEEP(tmp_1); SNK_CHECK(6);
             snakehead::str quote_3 = ::snk::urllib::parse::quote(
                     std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<0>, tmp_1},
-                    "/", std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+                    "/", snakehead::Optional<snakehead::str>{snakehead::nothing},
+                    snakehead::Optional<snakehead::str>{snakehead::nothing});
                     SNK_KEEP(quote_3); SNK_DROP(tmp_1); SNK_CHECK(6);
             snakehead::str s_5 = ::snk::std_urllib_parse::s;
             snakehead::bytes tmp_2 = snakehead::encode_utf8(s_5);  SNK_CHECK(6);
@@ -101,8 +100,8 @@ void snk_h_top()
             snakehead::str s_6 = ::snk::std_urllib_parse::s;  SNK_KEEP(s_6);
             snakehead::str quote_4 = ::snk::urllib::parse::quote(
                     std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<1>, s_6},
-                    "/", std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+                    "/", snakehead::Optional<snakehead::str>{snakehead::nothing},
+                    snakehead::Optional<snakehead::str>{snakehead::nothing});
                     SNK_DROP(s_6); SNK_CHECK(7);
             snakehead::str unquote_1 = ::snk::urllib::parse::unquote(quote_4, "utf-8", "replace");
                     SNK_KEEP(unquote_1); SNK_CHECK(7);
@@ -110,8 +109,8 @@ void snk_h_top()
             snakehead::str s_8 = ::snk::std_urllib_parse::s;  SNK_KEEP(s_8);
             snakehead::str quote_plus_2 = ::snk::urllib::parse::quote_plus(
                     std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<1>, s_8}, "",
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+                    snakehead::Optional<snakehead::str>{snakehead::nothing},
+                    snakehead::Optional<snakehead::str>{snakehead::nothing});
                     SNK_DROP(s_8); SNK_CHECK(7);
             snakehead::str unquote_plus_1 =
                     ::snk::urllib::parse::unquote_plus(quote_plus_2, "utf-8", "replace");
@@ -120,8 +119,8 @@ void snk_h_top()
             snakehead::str s_10 = ::snk::std_urllib_parse::s;  SNK_KEEP(s_10);
             snakehead::str quote_5 = ::snk::urllib::parse::quote(
                     std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<1>, s_10},
-                    "/", std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+                    "/", snakehead::Optional<snakehead::str>{snakehead::nothing},
+                    snakehead::Optional<snakehead::str>{snakehead::nothing});
                     SNK_KEEP(quote_5); SNK_DROP(s_10); SNK_CHECK(7);
             snakehead::bytes unquote_to_bytes_1 =
                     ::snk::urllib::parse::unquote_to_bytes(
@@ -146,31 +145,30 @@ void snk_h_top()
     //         errors="replace"))
     snakehead::str quote_6 = ::snk::urllib::parse::quote(
             std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<1>, "café"}, "/",
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "latin-1"},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::str>{snakehead::some, "latin-1"},
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
             SNK_KEEP(quote_6); SNK_CHECK(9);
     snakehead::str quote_7 = ::snk::urllib::parse::quote(
             std::variant<snakehead::bytes, snakehead::str>{std::in_place_index<1>, "aあ"}, "/",
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "ascii"},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "replace"});
-            SNK_CHECK(9);
+            snakehead::Optional<snakehead::str>{snakehead::some, "ascii"},
+            snakehead::Optional<snakehead::str>{snakehead::some, "replace"});  SNK_CHECK(9);
     snakehead::print(quote_6, quote_7);  SNK_KEEP(quote_6); SNK_DROP(quote_6); SNK_CHECK_GC(9);
     // L10: print(urlencode({"q": "a b", "lang": "ja"}), urlencode({"page": 2, "size": 50}),
     //         urlencode({"x": 1.5}))
     snakehead::str urlencode_1 = ::snk::urllib::parse::urlencode<snakehead::str>(
             snakehead::dict<snakehead::str, snakehead::str>{{"q", "a b"}, {"lang", "ja"}}, false,
-            "", std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            "", snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
             SNK_KEEP(urlencode_1); SNK_CHECK(10);
     snakehead::str urlencode_2 = ::snk::urllib::parse::urlencode<snakehead::Int>(
             snakehead::dict<snakehead::str, snakehead::Int>{{"page", 2}, {"size", 50}}, false, "",
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
             SNK_KEEP(urlencode_2); SNK_CHECK(10);
     snakehead::str urlencode_3 = ::snk::urllib::parse::urlencode<double>(
             snakehead::dict<snakehead::str, double>{{"x", 1.5}}, false, "",
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});  SNK_CHECK(10);
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing});  SNK_CHECK(10);
     snakehead::print(urlencode_1, urlencode_2, urlencode_3);
             SNK_KEEP(urlencode_1, urlencode_2); SNK_DROP(urlencode_1, urlencode_2);
             SNK_CHECK_GC(10);
@@ -180,16 +178,15 @@ void snk_h_top()
     //         parse.parse_qsl("a=1;b=2", separator=";"))
     snakehead::dict<snakehead::str, snakehead::list<snakehead::str>> parse_qs_1 =
             ::snk::urllib::parse::parse_qs(::snk::std_urllib_parse::query, false, false, "utf-8",
-            "replace", std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, "&");
+            "replace", snakehead::Optional<snakehead::Int>{snakehead::nothing}, "&");
             SNK_KEEP(parse_qs_1); SNK_CHECK(12);
     snakehead::list<std::pair<snakehead::str, snakehead::str>> parse_qsl_1 =
             ::snk::urllib::parse::parse_qsl(::snk::std_urllib_parse::query, true, false, "utf-8",
-            "replace", std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, "&");
+            "replace", snakehead::Optional<snakehead::Int>{snakehead::nothing}, "&");
             SNK_KEEP(parse_qsl_1); SNK_CHECK(12);
     snakehead::list<std::pair<snakehead::str, snakehead::str>> parse_qsl_2 =
             ::snk::urllib::parse::parse_qsl("a=1;b=2", false, false, "utf-8", "replace",
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, ";");
-            SNK_CHECK(12);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}, ";");  SNK_CHECK(12);
     snakehead::print(parse_qs_1, parse_qsl_1, parse_qsl_2);
             SNK_KEEP(parse_qs_1, parse_qsl_1); SNK_DROP(parse_qs_1, parse_qsl_1); SNK_CHECK_GC(12);
     {
@@ -202,7 +199,7 @@ void snk_h_top()
                 snakehead::str bad_1 = ::snk::std_urllib_parse::bad;
                 snakehead::list<std::pair<snakehead::str, snakehead::str>> parse_qsl_3 =
                         ::snk::urllib::parse::parse_qsl(bad_1, false, true, "utf-8", "replace",
-                        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, "&");
+                        snakehead::Optional<snakehead::Int>{snakehead::nothing}, "&");
                         SNK_CHECK(15);
                 snakehead::print(parse_qsl_3);  SNK_CHECK(15);
             } SNK_EXCEPT(snakehead::ValueError, e) {
@@ -214,8 +211,7 @@ void snk_h_top()
     }
     SNK_TRY {
         ::snk::urllib::parse::parse_qsl("a&b&c", false, false, "utf-8", "replace",
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2}, "&");
-                SNK_CHECK(19);
+                snakehead::Optional<snakehead::Int>{snakehead::some, 2}, "&");  SNK_CHECK(19);
     } SNK_EXCEPT(snakehead::ValueError, e) {
         // L21: print(e)
         snakehead::str tmp_4 = snakehead::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(21);
@@ -235,13 +231,13 @@ void snk_h_top()
             ::snk::std_urllib_parse::r->query, ::snk::std_urllib_parse::r->fragment);
             SNK_CHECK_GC(26);
     // L27: print(r.username, r.password, r.hostname, r.port, r.geturl(), r[0], len(r))
-    std::variant<snakehead::str, std::monostate> username_1 =
-            ::snk::std_urllib_parse::r->username();  SNK_KEEP(username_1); SNK_CHECK(27);
-    std::variant<snakehead::str, std::monostate> password_1 =
-            ::snk::std_urllib_parse::r->password();  SNK_KEEP(password_1); SNK_CHECK(27);
-    std::variant<snakehead::str, std::monostate> hostname_1 =
-            ::snk::std_urllib_parse::r->hostname();  SNK_KEEP(hostname_1); SNK_CHECK(27);
-    std::variant<snakehead::Int, std::monostate> port_1 = ::snk::std_urllib_parse::r->port();
+    snakehead::Optional<snakehead::str> username_1 = ::snk::std_urllib_parse::r->username();
+            SNK_KEEP(username_1); SNK_CHECK(27);
+    snakehead::Optional<snakehead::str> password_1 = ::snk::std_urllib_parse::r->password();
+            SNK_KEEP(password_1); SNK_CHECK(27);
+    snakehead::Optional<snakehead::str> hostname_1 = ::snk::std_urllib_parse::r->hostname();
+            SNK_KEEP(hostname_1); SNK_CHECK(27);
+    snakehead::Optional<snakehead::Int> port_1 = ::snk::std_urllib_parse::r->port();
             SNK_KEEP(port_1); SNK_CHECK(27);
     snakehead::print(::snk::std_urllib_parse::union_text_(username_1),
             ::snk::std_urllib_parse::union_text_(password_1),
@@ -342,14 +338,14 @@ void snk_h_top()
                 // L38: print(parts.hostname)
                 ::snk::urllib::parse::SplitResult* parts_1 = ::snk::std_urllib_parse::parts;
                         SNK_KEEP(parts_1);
-                std::variant<snakehead::str, std::monostate> hostname_2 = parts_1->hostname();
+                snakehead::Optional<snakehead::str> hostname_2 = parts_1->hostname();
                         SNK_KEEP(hostname_2); SNK_DROP(parts_1); SNK_CHECK(38);
                 snakehead::print(::snk::std_urllib_parse::union_text_(hostname_2));
                         SNK_DROP(hostname_2); SNK_CHECK(38);
                 // L39: print(parts.port)
                 ::snk::urllib::parse::SplitResult* parts_2 = ::snk::std_urllib_parse::parts;
                         SNK_KEEP(parts_2);
-                std::variant<snakehead::Int, std::monostate> port_2 = parts_2->port();
+                snakehead::Optional<snakehead::Int> port_2 = parts_2->port();
                         SNK_KEEP(port_2); SNK_DROP(parts_2); SNK_CHECK(39);
                 snakehead::print(::snk::std_urllib_parse::union_text_(port_2));
                         SNK_DROP(port_2); SNK_CHECK(39);

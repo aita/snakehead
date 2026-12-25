@@ -148,8 +148,8 @@ double _log_int(snakehead::Int x, snakehead::Int which)
                 snakehead::box(snakehead::str("expected a positive input"))), 115);
     }
     snakehead::Int e = ::snk::math::_bit_length(x);
-    if (e <= 1023 || e == 1024 && snakehead::rshift(x,
-            snakehead::Int(970)) < std::int64_t{18014398509481983}) {
+    if (e <= 1023 || e == 1024 && snakehead::rshift(x, snakehead::Int(970)) <
+            std::int64_t{18014398509481983}) {
         // L118: return _log_by(float(x), which)
         double value_1{};
         SNK_REQUIRE(snakehead::to_float(x, value_1), 118);
@@ -188,7 +188,7 @@ double log(std::variant<double, snakehead::Int> x,
 {
     SNK_LIB_FRAME(double);
 
-    if (base.index() == 2) {
+    if (base == snakehead::none) {
         // L145: return _ln(x)
         double _ln_1 = ::snk::math::_ln(x);  SNK_CHECK(145);
         return _ln_1;

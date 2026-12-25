@@ -83,14 +83,14 @@ void main()
     snakehead::print(p < q, p <= q, q > p, q >= p,
             p < std::pair<snakehead::Int, snakehead::Int>{1, 2},
             p <= std::pair<snakehead::Int, snakehead::Int>{1, 2});  SNK_DROP(p, q); SNK_GC();
-    snakehead::print(std::pair<snakehead::str, bool>{"a",
-            true} < std::pair<snakehead::str, bool>{"b", false},
+    snakehead::print(std::pair<snakehead::str, bool>{"a", true} <
+            std::pair<snakehead::str, bool>{"b", false},
             std::pair<snakehead::Int, std::pair<snakehead::Int, snakehead::Int>>{1,
-            std::pair<snakehead::Int, snakehead::Int>{2, 3}} < std::pair<snakehead::Int,
-            std::pair<snakehead::Int, snakehead::Int>>{1,
+            std::pair<snakehead::Int, snakehead::Int>{2, 3}} <
+            std::pair<snakehead::Int, std::pair<snakehead::Int, snakehead::Int>>{1,
             std::pair<snakehead::Int, snakehead::Int>{2, 4}},
-            std::pair<snakehead::Int, snakehead::str>{1,
-            "b"} > std::pair<snakehead::Int, snakehead::str>{1, "a"});  SNK_GC();
+            std::pair<snakehead::Int, snakehead::str>{1, "b"} >
+            std::pair<snakehead::Int, snakehead::str>{1, "a"});  SNK_GC();
     std::pair<double, double> f = std::pair<double, double>{1.5, 2.5};  SNK_KEEP(f);
     std::pair<double, double> g = std::pair<double, double>{1.5, 3.5};  SNK_KEEP(g);
     snakehead::print(f < g, f <= f, g > f);  SNK_DROP(f, g); SNK_GC();

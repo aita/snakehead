@@ -176,7 +176,7 @@ void snk_h_top()
             snakehead::init_rooted(snakehead::make<A>(), 1, "a"),
             snakehead::init_rooted(snakehead::make<H>(),
             snakehead::init_rooted(snakehead::make<A>(), 2, "b"), nullptr)));  SNK_GC();
-    if (::snk::replace_of_expression::hh->b != nullptr) {
+    if (::snk::replace_of_expression::hh->b != snakehead::none) {
         // L41: print(replace(hh.b, a=replace(hh.b.a, y="new")), replace(replace(hh.a, x=8),
         //         y="both"))
         // L41: print(replace(hh.b, a=replace(hh.b.a, y="new")), replace(replace(hh.a, x=8),

@@ -1,34 +1,32 @@
 snakehead-sourcemap 1
 file _snakehead_log.cppm ../../stdlib/_snakehead_log.py
-79 129 class Record:
-170 173 class _BuiltIn:
-185 207 class _Planned:
-200 226 class _Streamed:
-224 238 class _Std:
-243 342 class _State:
-262 469 class Logger:
-g 565
-566 469 class Logger:
-g 568
-569 469 class Logger:
+85 129 class Record:
+176 173 class _BuiltIn:
+191 207 class _Planned:
+206 226 class _Streamed:
+230 238 class _Std:
+249 342 class _State:
+268 469 class Logger:
+g 570
+571 469 class Logger:
 g 573
 574 469 class Logger:
-g 664
-665 469 class Logger:
+g 578
+579 469 class Logger:
 g 669
 670 469 class Logger:
-g 718
-719 469 class Logger:
-g 745
-746 469 class Logger:
+g 674
+675 469 class Logger:
+g 723
+724 469 class Logger:
 g 750
 751 469 class Logger:
-g 779
-780 469 class Logger:
-g 818
-819 469 class Logger:
-g 824
-825 469 class Logger:
+g 755
+756 469 class Logger:
+g 784
+785 469 class Logger:
+g 823
+824 469 class Logger:
 g 829
 830 469 class Logger:
 g 834
@@ -37,12 +35,14 @@ g 839
 840 469 class Logger:
 g 844
 845 469 class Logger:
-g 850
-851 469 class Logger:
+g 849
+850 469 class Logger:
 g 855
 856 469 class Logger:
-g 858
-859 469 class Logger:
+g 860
+861 469 class Logger:
+g 863
+864 469 class Logger:
 file _snakehead_log.impl.cpp ../../stdlib/_snakehead_log.py
 55 145 def with_values(self) -> Record:
 60 147 return self._with_values({})
@@ -183,39 +183,39 @@ file _snakehead_log.impl.cpp ../../stdlib/_snakehead_log.py
 677 377 thread = _thread()
 678 378 stack = _state.stacks.get(thread)
 682 379 sink = stack[-1] if stack is not None else _state.sink
-693 380 sink(Record(_now(), level, logger, msg, values, file, line, func, thread, "", "", ""))
-l 676 696
-697 382 _sink_raised(e)
-l 697 698
-699 384 _leave_sink()
-l 699 700
-709 464 def _untyped() -> None:
-715 465 raise TypeError("snakehead.log: a call that logs is made where the program is compiled, which needs the Logger's type: annotate it (x: log.Logger)")
-726 515 def _logger(name: str, values: dict[str, Any]) -> Logger:
-729 516 return Logger(name, values)
-733 524 def info(msg: str, /) -> None:
-737 525 _untyped()
-738 526 _deliver({}, "", INFO, msg, "", 0, "")
-743 534 def error(msg: str, /) -> None:
-747 535 _untyped()
-748 536 _deliver({}, "", ERROR, msg, "", 0, "")
-753 548 def bind() -> Logger:
-755 549 return _logger("", {})
-759 552 def logger(name: str, /) -> Logger:
-763 553 return _logger(name, {})
-767 185 _made: Final[list[_BuiltIn]] = []
-775 348 _state: Final = _State()
-777 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
-791 185 _made: Final[list[_BuiltIn]] = []
+692 380 sink(Record(_now(), level, logger, msg, values, file, line, func, thread, "", "", ""))
+l 676 695
+696 382 _sink_raised(e)
+l 696 697
+698 384 _leave_sink()
+l 698 699
+708 464 def _untyped() -> None:
+714 465 raise TypeError("snakehead.log: a call that logs is made where the program is compiled, which needs the Logger's type: annotate it (x: log.Logger)")
+725 515 def _logger(name: str, values: dict[str, Any]) -> Logger:
+728 516 return Logger(name, values)
+732 524 def info(msg: str, /) -> None:
+736 525 _untyped()
+737 526 _deliver({}, "", INFO, msg, "", 0, "")
+742 534 def error(msg: str, /) -> None:
+746 535 _untyped()
+747 536 _deliver({}, "", ERROR, msg, "", 0, "")
+752 548 def bind() -> Logger:
+754 549 return _logger("", {})
+758 552 def logger(name: str, /) -> Logger:
+762 553 return _logger(name, {})
+766 185 _made: Final[list[_BuiltIn]] = []
+774 348 _state: Final = _State()
+776 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
+790 185 _made: Final[list[_BuiltIn]] = []
 file log_dynamic.cppm log_dynamic.py
-27 8 class P:
-43 16 class Out:
-g 81
-82 16 class Out:
-g 84
-85 16 class Out:
-g 102
-103 16 class Out:
+33 8 class P:
+49 16 class Out:
+g 87
+88 16 class Out:
+g 90
+91 16 class Out:
+g 108
+109 16 class Out:
 file log_dynamic.impl.cpp log_dynamic.py
 26 9 def __init__(self, x):
 28 10 self.x = x
@@ -235,33 +235,33 @@ f 58 70 22 keep
 116 29 return a / b
 l 115 119
 121 31 log.error("failed", error=e)
-l 120 133
-134 28 try:
-f 74 137 26 work
-140 34 def main():
-171 35 log.configure(sink=log.Json(Out()))
-187 36 work(1, 0)
-189 37 work(4, 2.5)
-196 38 for v in ({1: 2}, {1, 2}, frozenset([1]), {"a": {None: 1}}, [{(1, 2): 3}]):
-222 39 try:
-223 40 log.info("x", v=v)
-l 223 235
-237 42 print("TypeError:", e)
-l 236 239
-242 43 d = {"n": 1}
-245 44 d["self"] = [d]
-247 45 log.info("a cycle", d=d)
-258 46 f = None
-259 47 for _ in range(200):
-262 48 f = {"f": f}
-265 49 log.info("deep", f=f)
-277 50 x: log.Logger = log.bind(who=P(1))
-284 51 x.warning("bound", more={"a": [P(2)]})
-304 52 log.configure(sink=keep, values={"v": P(9)})
-315 53 x.info("kept", n=1)
-326 54 x.debug("off")
-f 141 337 34 main
-340 5 from snakehead import log
-346 57 main()
-f 341 347 1 <module>
-351 5 from snakehead import log
+l 120 132
+133 28 try:
+f 74 136 26 work
+139 34 def main():
+158 35 log.configure(sink=log.Json(Out()))
+173 36 work(1, 0)
+175 37 work(4, 2.5)
+182 38 for v in ({1: 2}, {1, 2}, frozenset([1]), {"a": {None: 1}}, [{(1, 2): 3}]):
+208 39 try:
+209 40 log.info("x", v=v)
+l 209 220
+222 42 print("TypeError:", e)
+l 221 224
+227 43 d = {"n": 1}
+230 44 d["self"] = [d]
+232 45 log.info("a cycle", d=d)
+243 46 f = None
+244 47 for _ in range(200):
+247 48 f = {"f": f}
+250 49 log.info("deep", f=f)
+262 50 x: log.Logger = log.bind(who=P(1))
+269 51 x.warning("bound", more={"a": [P(2)]})
+289 52 log.configure(sink=keep, values={"v": P(9)})
+298 53 x.info("kept", n=1)
+309 54 x.debug("off")
+f 140 320 34 main
+323 5 from snakehead import log
+329 57 main()
+f 324 330 1 <module>
+334 5 from snakehead import log

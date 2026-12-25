@@ -82,7 +82,7 @@ void main()
             (::snk::io::TextIOWrapper*) tmp_11, (::snk::io::TextIOWrapper*) out_2,
             (::snk::tempfile::TemporaryDirectory*) td, (::snk::tempfile::TemporaryDirectory*) stay,
             (snakehead::str) d_2, (snakehead::str) mktemp_1,
-            (std::variant<snakehead::Int, std::monostate>) tmp_12);
+            (snakehead::Optional<snakehead::Int>) tmp_12);
 
     snakehead::stack<::snk::tempfile::TemporaryDirectory> temporarydirectory_obj;
             SNK_KEEP(temporarydirectory_obj);
@@ -100,8 +100,8 @@ void main()
             std::in_place_index<2>, gettempdir_1});  SNK_DROP(gettempdir_1); SNK_CHECK(16);
     snakehead::print(isdir_1, ::snk::tempfile::gettempprefix());  SNK_CHECK_GC(16);
     auto snk_held_27 = ::snk::tempfile::mkstemp(
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
             std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
             std::in_place_index<1>, ::snk::std_tempfile::ROOT}, false);  SNK_KEEP(snk_held_27);
     auto& [fd, path] = snk_held_27;  SNK_CHECK(17);
@@ -124,10 +124,9 @@ void main()
             ::snk::io::open(
             std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
             std::in_place_index<1>, fd}, "w", -1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, true);
-            SNK_CHECK(19);
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, true);  SNK_CHECK(19);
     ::snk::io::TextIOWrapper* tmp_1 =
             snakehead::overload_member<4>(open_1, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
@@ -144,10 +143,9 @@ void main()
             ::snk::io::open(
             std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
             std::in_place_index<2>, path}, "r", -1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, true);
-            SNK_CHECK(21);
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, true);  SNK_CHECK(21);
     ::snk::io::TextIOWrapper* tmp_2 =
             snakehead::overload_member<4>(open_2, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
@@ -156,17 +154,15 @@ void main()
                 SNK_KEEP(back);
         // L22: print(back.read())
         snakehead::str read_1 = back->read(
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1});
-                SNK_CHECK(22);
+                snakehead::Optional<snakehead::Int>{snakehead::some, -1});  SNK_CHECK(22);
         snakehead::print(read_1);  SNK_CHECK_GC(22);
     } SNK_END_WITH  SNK_PASS();
     ::snk::os::unlink(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
             std::in_place_index<1>, path});  SNK_CHECK(23);
     // L24: fd, path = tempfile.mkstemp(".txt", "pre", ROOT)
     std::pair<snakehead::Int, snakehead::str> values_1 =
-            ::snk::tempfile::mkstemp(std::variant<snakehead::str, std::monostate>{
-            std::in_place_index<0>, ".txt"},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "pre"},
+            ::snk::tempfile::mkstemp(snakehead::Optional<snakehead::str>{snakehead::some, ".txt"},
+            snakehead::Optional<snakehead::str>{snakehead::some, "pre"},
             std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
             std::in_place_index<1>, ::snk::std_tempfile::ROOT}, false);  SNK_CHECK(24);
     fd = values_1.first;  SNK_KEEP(snk_held_27);
@@ -195,14 +191,13 @@ void main()
     std::variant<::snk::tempfile::NamedBinaryFile*,
             ::snk::tempfile::NamedTextFile*> NamedTemporaryFile_1 =
             ::snk::tempfile::NamedTemporaryFile("w+b", -1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
             std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
             std::in_place_index<1>, ::snk::std_tempfile::ROOT}, true,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, true);
-            SNK_CHECK(29);
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, true);  SNK_CHECK(29);
     ::snk::tempfile::NamedBinaryFile* tmp_3 =
             snakehead::overload_member<0>(NamedTemporaryFile_1, "NamedTemporaryFile",
             "NamedBinaryFile", "NamedBinaryFile|NamedTextFile");  SNK_KEEP(tmp_3); SNK_CHECK_GC(29);
@@ -219,8 +214,7 @@ void main()
         f->write(snakehead::bytes_literal<"one\012two\012">());  SNK_CHECK_GC(32);
         f->seek(0, 0);  SNK_CHECK(33);
         // L34: print(f.read(), f.tell())
-        snakehead::bytes read_2 = f->read(
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1});
+        snakehead::bytes read_2 = f->read(snakehead::Optional<snakehead::Int>{snakehead::some, -1});
                 SNK_KEEP(read_2); SNK_CHECK(34);
         snakehead::Int tell_1 = f->tell();  SNK_CHECK(34);
         snakehead::print(read_2, tell_1);  SNK_KEEP(read_2); SNK_DROP(read_2); SNK_CHECK_GC(34);
@@ -249,14 +243,13 @@ void main()
     std::variant<::snk::tempfile::NamedBinaryFile*,
             ::snk::tempfile::NamedTextFile*> NamedTemporaryFile_2 =
             ::snk::tempfile::NamedTemporaryFile("w+", -1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "utf-8"},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ".txt"},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            snakehead::Optional<snakehead::str>{snakehead::some, "utf-8"},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::some, ".txt"},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
             std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
             std::in_place_index<1>, ::snk::std_tempfile::ROOT}, true,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, true);
-            SNK_CHECK(39);
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, true);  SNK_CHECK(39);
     ::snk::tempfile::NamedTextFile* tmp_4 =
             snakehead::overload_member<1>(NamedTemporaryFile_2, "NamedTemporaryFile",
             "NamedTextFile", "NamedBinaryFile|NamedTextFile");  SNK_KEEP(tmp_4); SNK_CHECK_GC(39);
@@ -276,8 +269,8 @@ void main()
         t->seek(0, 0);  SNK_CHECK(43);
         // L44: print(t.readlines())
         snakehead::list<snakehead::str> readlines_1 =
-                t->readlines(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                -1});  SNK_CHECK(44);
+                t->readlines(snakehead::Optional<snakehead::Int>{snakehead::some, -1});
+                SNK_CHECK(44);
         snakehead::print(readlines_1);  SNK_CHECK_GC(44);
         // L45: name = t.name
         snakehead::str name_4 = t->name();  SNK_CHECK(45);
@@ -302,14 +295,13 @@ void main()
     std::variant<::snk::tempfile::NamedBinaryFile*,
             ::snk::tempfile::NamedTextFile*> NamedTemporaryFile_3 =
             ::snk::tempfile::NamedTemporaryFile("w", -1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
             std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
             std::in_place_index<1>, ::snk::std_tempfile::ROOT}, true,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, true);
-            SNK_CHECK(47);
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, true);  SNK_CHECK(47);
     ::snk::tempfile::NamedTextFile* tmp_5 =
             snakehead::overload_member<1>(NamedTemporaryFile_3, "NamedTemporaryFile",
             "NamedTextFile", "NamedBinaryFile|NamedTextFile");  SNK_KEEP(tmp_5); SNK_CHECK_GC(47);
@@ -328,14 +320,13 @@ void main()
         std::variant<::snk::tempfile::NamedBinaryFile*,
                 ::snk::tempfile::NamedTextFile*> NamedTemporaryFile_4 =
                 ::snk::tempfile::NamedTemporaryFile("wb", -1,
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+                snakehead::Optional<snakehead::str>{snakehead::nothing},
+                snakehead::Optional<snakehead::str>{snakehead::nothing},
+                snakehead::Optional<snakehead::str>{snakehead::nothing},
+                snakehead::Optional<snakehead::str>{snakehead::nothing},
                 std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
                 std::in_place_index<1>, ::snk::std_tempfile::ROOT}, true,
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, true);
-                SNK_CHECK(48);
+                snakehead::Optional<snakehead::str>{snakehead::nothing}, true);  SNK_CHECK(48);
         ::snk::tempfile::NamedBinaryFile* tmp_6 =
                 snakehead::overload_member<0>(NamedTemporaryFile_4, "NamedTemporaryFile",
                 "NamedBinaryFile", "NamedBinaryFile|NamedTextFile");
@@ -348,8 +339,8 @@ void main()
             bool readable_2 = bytes_only->readable();  SNK_CHECK(49);
             snakehead::print(readable_1, writable_1, readable_2);  SNK_GC();
             SNK_TRY {
-                only->read(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                        -1});  SNK_CHECK(51);
+                only->read(snakehead::Optional<snakehead::Int>{snakehead::some, -1});
+                        SNK_CHECK(51);
             } SNK_EXCEPT(snakehead::OSError, e) {
                 // L53: print(type(e).__name__, e)
                 snakehead::str snk_u_2 = snakehead::type_attr_name(snakehead::type_of(e));
@@ -360,8 +351,8 @@ void main()
                         SNK_KEEP(snk_u_2, tmp_7); SNK_DROP(snk_u_2, tmp_7); SNK_CHECK_GC(53);
             } SNK_END_TRY
             SNK_TRY {
-                bytes_only->read(std::variant<snakehead::Int, std::monostate>{
-                        std::in_place_index<0>, -1});  SNK_CHECK(55);
+                bytes_only->read(snakehead::Optional<snakehead::Int>{snakehead::some, -1});
+                        SNK_CHECK(55);
             } SNK_EXCEPT(snakehead::OSError, e) {
                 // L57: print(type(e).__name__, e)
                 snakehead::str snk_u_3 = snakehead::type_attr_name(snakehead::type_of(e));
@@ -378,14 +369,13 @@ void main()
         std::variant<::snk::tempfile::NamedBinaryFile*,
                 ::snk::tempfile::NamedTextFile*> NamedTemporaryFile_5 =
                 ::snk::tempfile::NamedTemporaryFile("w", -1,
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "bogus"},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+                snakehead::Optional<snakehead::str>{snakehead::some, "bogus"},
+                snakehead::Optional<snakehead::str>{snakehead::nothing},
+                snakehead::Optional<snakehead::str>{snakehead::nothing},
+                snakehead::Optional<snakehead::str>{snakehead::nothing},
                 std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
                 std::in_place_index<1>, ::snk::std_tempfile::ROOT}, true,
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, true);
-                SNK_CHECK(59);
+                snakehead::Optional<snakehead::str>{snakehead::nothing}, true);  SNK_CHECK(59);
         snakehead::overload_member<1>(NamedTemporaryFile_5, "NamedTemporaryFile", "NamedTextFile",
                 "NamedBinaryFile|NamedTextFile");  SNK_CHECK_GC(59);
     } SNK_EXCEPT(snakehead::LookupError, e) {
@@ -405,14 +395,13 @@ void main()
     std::variant<::snk::tempfile::NamedBinaryFile*,
             ::snk::tempfile::NamedTextFile*> NamedTemporaryFile_6 =
             ::snk::tempfile::NamedTemporaryFile("w", -1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
             std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
             std::in_place_index<1>, ::snk::std_tempfile::ROOT}, false,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, true);
-            SNK_CHECK(62);
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, true);  SNK_CHECK(62);
     ::snk::tempfile::NamedTextFile* kept =
             snakehead::overload_member<1>(NamedTemporaryFile_6, "NamedTemporaryFile",
             "NamedTextFile", "NamedBinaryFile|NamedTextFile");  SNK_KEEP(kept); SNK_CHECK_GC(62);
@@ -429,14 +418,13 @@ void main()
     std::variant<::snk::tempfile::NamedBinaryFile*,
             ::snk::tempfile::NamedTextFile*> NamedTemporaryFile_7 =
             ::snk::tempfile::NamedTemporaryFile("w+b", -1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
             std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
             std::in_place_index<1>, ::snk::std_tempfile::ROOT}, true,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, false);
-            SNK_CHECK(67);
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, false);  SNK_CHECK(67);
     ::snk::tempfile::NamedBinaryFile* late =
             snakehead::overload_member<0>(NamedTemporaryFile_7, "NamedTemporaryFile",
             "NamedBinaryFile", "NamedBinaryFile|NamedTextFile");  SNK_KEEP(late); SNK_CHECK_GC(67);
@@ -458,14 +446,13 @@ void main()
     std::variant<::snk::tempfile::NamedBinaryFile*,
             ::snk::tempfile::NamedTextFile*> NamedTemporaryFile_8 =
             ::snk::tempfile::NamedTemporaryFile("w+b", -1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
             std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
             std::in_place_index<1>, ::snk::std_tempfile::ROOT}, true,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, true);
-            SNK_CHECK(73);
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, true);  SNK_CHECK(73);
     ::snk::tempfile::NamedBinaryFile* closed =
             snakehead::overload_member<0>(NamedTemporaryFile_8, "NamedTemporaryFile",
             "NamedBinaryFile", "NamedBinaryFile|NamedTextFile");
@@ -484,13 +471,13 @@ void main()
     //          print(g.read())
     std::variant<::snk::io::BufferedRandom*, ::snk::io::TextIOWrapper*> TemporaryFile_1 =
             ::snk::tempfile::TemporaryFile("w+b", -1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
             std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
-            std::in_place_index<2>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});  SNK_CHECK(78);
+            std::in_place_index<2>}, snakehead::Optional<snakehead::str>{snakehead::nothing});
+            SNK_CHECK(78);
     ::snk::io::BufferedRandom* tmp_9 =
             snakehead::overload_member<0>(TemporaryFile_1, "TemporaryFile", "BufferedRandom",
             "BufferedRandom|TextIOWrapper");  SNK_KEEP(tmp_9); SNK_CHECK_GC(78);
@@ -499,8 +486,7 @@ void main()
         g->write(snakehead::bytes_literal<"bytes">());  SNK_CHECK_GC(79);
         g->seek(1, 0);  SNK_CHECK(80);
         // L81: print(g.read())
-        snakehead::bytes read_3 = g->read(
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1});
+        snakehead::bytes read_3 = g->read(snakehead::Optional<snakehead::Int>{snakehead::some, -1});
                 SNK_CHECK(81);
         snakehead::print(read_3);  SNK_GC();
     } SNK_END_WITH  SNK_PASS();
@@ -510,13 +496,13 @@ void main()
     //          print(h.read())
     std::variant<::snk::io::BufferedRandom*, ::snk::io::TextIOWrapper*> TemporaryFile_2 =
             ::snk::tempfile::TemporaryFile("w+", -1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
             std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
             std::in_place_index<1>, ::snk::std_tempfile::ROOT},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});  SNK_CHECK(82);
+            snakehead::Optional<snakehead::str>{snakehead::nothing});  SNK_CHECK(82);
     ::snk::io::TextIOWrapper* tmp_10 =
             snakehead::overload_member<1>(TemporaryFile_2, "TemporaryFile", "TextIOWrapper",
             "BufferedRandom|TextIOWrapper");  SNK_KEEP(tmp_10); SNK_CHECK_GC(82);
@@ -525,8 +511,7 @@ void main()
         h->write("text");  SNK_CHECK(83);
         h->seek(0, 0);  SNK_CHECK(84);
         // L85: print(h.read())
-        snakehead::str read_4 = h->read(
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1});
+        snakehead::str read_4 = h->read(snakehead::Optional<snakehead::Int>{snakehead::some, -1});
                 SNK_CHECK(85);
         snakehead::print(read_4);  SNK_CHECK_GC(85);
     } SNK_END_WITH  SNK_PASS();
@@ -539,8 +524,8 @@ void main()
     //              out.write("x")
     ::snk::tempfile::TemporaryDirectory* temporarydirectory_1 =
             snakehead::init_rooted(temporarydirectory_obj.make(),
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "d-"},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::some, "d-"},
             std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
             std::in_place_index<1>, ::snk::std_tempfile::ROOT}, false, true);
             SNK_KEEP(temporarydirectory_1); SNK_CHECK_GC(87);
@@ -565,9 +550,9 @@ void main()
                 ::snk::io::open(
                 std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
                 std::in_place_index<2>, d + "/a/b/c"}, "w", -1,
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, true);
+                snakehead::Optional<snakehead::str>{snakehead::nothing},
+                snakehead::Optional<snakehead::str>{snakehead::nothing},
+                snakehead::Optional<snakehead::str>{snakehead::nothing}, true);
                 SNK_KEEP(open_3); SNK_CHECK_GC(90);
         ::snk::io::TextIOWrapper* tmp_11 =
                 snakehead::overload_member<4>(open_3, "open", "TextIOWrapper",
@@ -586,8 +571,8 @@ void main()
     snakehead::print(exists_6);  SNK_GC();
     ::snk::tempfile::TemporaryDirectory* td =
             snakehead::init_rooted(temporarydirectory_obj_1.make(),
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
             std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
             std::in_place_index<1>, ::snk::std_tempfile::ROOT}, false, true);
             SNK_KEEP(td); SNK_CHECK_GC(93);
@@ -600,8 +585,8 @@ void main()
     snakehead::print(exists_7);  SNK_GC();
     ::snk::tempfile::TemporaryDirectory* stay =
             snakehead::init_rooted(temporarydirectory_obj_2.make(),
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
             std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
             std::in_place_index<1>, ::snk::std_tempfile::ROOT}, false, false);
             SNK_KEEP(stay); SNK_CHECK_GC(97);
@@ -624,14 +609,13 @@ void main()
             std::in_place_index<1>, "x"});  SNK_KEEP(mktemp_1); SNK_CHECK(102);
     snakehead::print(isdir_4, snakehead::len(mktemp_1));  SNK_DROP(mktemp_1); SNK_GC();
     SNK_TRY {
-        ::snk::tempfile::mkdtemp(std::variant<snakehead::str, std::monostate>{
-                std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+        ::snk::tempfile::mkdtemp(snakehead::Optional<snakehead::str>{snakehead::nothing},
+                snakehead::Optional<snakehead::str>{snakehead::nothing},
                 std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
                 std::in_place_index<1>, ::snk::std_tempfile::ROOT + "/none"});  SNK_CHECK_GC(104);
     } SNK_EXCEPT(snakehead::FileNotFoundError, e) {
         // L106: print(e.errno)
-        std::variant<snakehead::Int, std::monostate> tmp_12 = snakehead::os_error_errno(e);
+        snakehead::Optional<snakehead::Int> tmp_12 = snakehead::os_error_errno(e);
                 SNK_KEEP(tmp_12); SNK_CHECK_GC(106);
         snakehead::print(::snk::std_tempfile::union_text_(tmp_12));
                 SNK_DROP(tmp_12); SNK_CHECK_GC(106);

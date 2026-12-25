@@ -18,6 +18,12 @@ export module class_make_types;
 
 import snakehead;
 
+namespace snk::class_make_types {
+
+using snakehead::operator*;
+
+}  // namespace snk::class_make_types
+
 export namespace snk::class_make_types {
 
 inline constexpr const char* snk_file_ = "class_make_types.py";
@@ -153,7 +159,7 @@ struct Number : Tag {
 
     // L45: def __init__(self, value: int | None, animal: Bird | None = None, scale: int = 3) ->
     //         None:
-    SNK_SMALL void init_(std::variant<snakehead::Int, std::monostate> value, Bird* animal = nullptr,
+    SNK_SMALL void init_(snakehead::Optional<snakehead::Int> value, Bird* animal = nullptr,
             snakehead::Int scale = 3);
 
     // L44: class Number(Tag):

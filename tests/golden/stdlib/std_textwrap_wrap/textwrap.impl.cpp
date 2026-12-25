@@ -42,7 +42,7 @@ SNK_SMALL void TextWrapper::init_(snakehead::Int width, snakehead::str initial_i
         snakehead::str subsequent_indent, bool expand_tabs, bool replace_whitespace,
         bool fix_sentence_endings, bool break_long_words, bool drop_whitespace,
         bool break_on_hyphens, snakehead::Int tabsize,
-        std::variant<snakehead::Int, std::monostate> max_lines, snakehead::str placeholder)
+        snakehead::Optional<snakehead::Int> max_lines, snakehead::str placeholder)
 {
     this->width = snakehead::stored<snakehead::Int>(this, width);
     this->initial_indent = snakehead::stored<snakehead::str>(this, initial_indent);
@@ -54,8 +54,7 @@ SNK_SMALL void TextWrapper::init_(snakehead::Int width, snakehead::str initial_i
     this->drop_whitespace = drop_whitespace;
     this->break_on_hyphens = break_on_hyphens;
     this->tabsize = snakehead::stored<snakehead::Int>(this, tabsize);
-    this->max_lines = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
-            max_lines);
+    this->max_lines = snakehead::stored<snakehead::Optional<snakehead::Int>>(this, max_lines);
     this->placeholder = snakehead::stored<snakehead::str>(this, placeholder);
 }
 
@@ -196,20 +195,19 @@ snakehead::list<snakehead::str> TextWrapper::_wrap_chunks(snakehead::list<snakeh
 
     snakehead::list<snakehead::str> lines;
             SNK_ROOTS_IN(snakehead::ctx(), this, chunks, lines, (snakehead::str) value_1,
-                    (std::variant<snakehead::Int, std::monostate>) max_lines,
-                    (snakehead::str) indent, (snakehead::list<snakehead::str>) cur_line,
-                    (snakehead::Int) cur_len, (snakehead::Int) width, (snakehead::str) prev_line);
+                    (snakehead::Optional<snakehead::Int>) max_lines, (snakehead::str) indent,
+                    (snakehead::list<snakehead::str>) cur_line, (snakehead::Int) cur_len,
+                    (snakehead::Int) width, (snakehead::str) prev_line);
     if (this->width <= 0) {
         // L220: raise ValueError(f"invalid width {self.width!r} (must be > 0)")
         snakehead::str value_1 = snakehead::format("invalid width ", this->width, " (must be > 0)");
                 SNK_KEEP(value_1); SNK_CHECK(220);
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(value_1)), 220);
     }
-    std::variant<snakehead::Int, std::monostate> max_lines = this->max_lines;  SNK_KEEP(max_lines);
+    snakehead::Optional<snakehead::Int> max_lines = this->max_lines;  SNK_KEEP(max_lines);
     snakehead::str indent;  SNK_KEEP(indent);
-    if (max_lines.index() != 1) {
-        indent = *std::get_if<0>(&max_lines) > 1 ? subsequent_indent : initial_indent;
-                SNK_KEEP(indent, max_lines);
+    if (max_lines != snakehead::none) {
+        indent = *max_lines > 1 ? subsequent_indent : initial_indent;  SNK_KEEP(indent, max_lines);
         if (snakehead::small(snakehead::len(indent).value() +
                 snakehead::len(placeholder.lstrip()).value()) > this->width) {
             // L225: raise ValueError("placeholder too large for max width")
@@ -249,9 +247,9 @@ snakehead::list<snakehead::str> TextWrapper::_wrap_chunks(snakehead::list<snakeh
             cur_line.pop();
         }
         if (snakehead::len(cur_line) != 0) {
-            if (max_lines.index() == 1 ||
-                    snakehead::small(snakehead::len(lines).value() + 1) < *std::get_if<0>(
-                    &max_lines) || (snakehead::len(chunks) == 0 ||
+            if (max_lines == snakehead::none ||
+                    snakehead::small(snakehead::len(lines).value() + 1) < *max_lines ||
+                    (snakehead::len(chunks) == 0 ||
                     drop_whitespace && snakehead::len(chunks) == 1 &&
                             snakehead::len(chunks.unchecked(0).strip()) == 0) && cur_len <= width) {
                         SNK_KEEP(max_lines);
@@ -520,7 +518,7 @@ snakehead::list<snakehead::str> wrap(snakehead::str text, snakehead::Int width,
         snakehead::str initial_indent, snakehead::str subsequent_indent, bool expand_tabs,
         bool replace_whitespace, bool fix_sentence_endings, bool break_long_words,
         bool drop_whitespace, bool break_on_hyphens, snakehead::Int tabsize,
-        std::variant<snakehead::Int, std::monostate> max_lines, snakehead::str placeholder)
+        snakehead::Optional<snakehead::Int> max_lines, snakehead::str placeholder)
 {
     SNK_LIB_FRAME(snakehead::list<snakehead::str>);
 
@@ -543,7 +541,7 @@ snakehead::str fill(snakehead::str text, snakehead::Int width, snakehead::str in
         snakehead::str subsequent_indent, bool expand_tabs, bool replace_whitespace,
         bool fix_sentence_endings, bool break_long_words, bool drop_whitespace,
         bool break_on_hyphens, snakehead::Int tabsize,
-        std::variant<snakehead::Int, std::monostate> max_lines, snakehead::str placeholder)
+        snakehead::Optional<snakehead::Int> max_lines, snakehead::str placeholder)
 {
     SNK_LIB_FRAME(snakehead::str);
 
@@ -580,7 +578,7 @@ snakehead::str shorten(snakehead::str text, snakehead::Int width, snakehead::str
     TextWrapper* w = snakehead::init(snakehead::make<TextWrapper>(), width, initial_indent,
             subsequent_indent, expand_tabs, replace_whitespace, fix_sentence_endings,
             break_long_words, drop_whitespace, break_on_hyphens, tabsize,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1}, placeholder);
+            snakehead::Optional<snakehead::Int>{snakehead::some, 1}, placeholder);
             SNK_ROOTS_IN(snakehead::ctx(), text, w);
     // L332: return w.fill(" ".join(text.strip().split()))
     snakehead::str fill_1 = w->fill(snakehead::str(" ").join(text.strip().split()));
@@ -604,7 +602,8 @@ snakehead::str indent(snakehead::str text, snakehead::str prefix,
     {
         auto&& snk_held_3 = text.splitlines(true);  SNK_KEEP(snk_held_3);
         for (snakehead::str line : snk_held_3) {  SNK_KEEP(line);
-            if (predicate == nullptr ? !line.isspace_() : predicate(line)) {  SNK_KEEP(line);
+            if (predicate == snakehead::none ? !line.isspace_() : predicate(line)) {
+                        SNK_KEEP(line);
                 prefixed_lines.append(prefix);
             } else {  SNK_KEEP(line);
             }

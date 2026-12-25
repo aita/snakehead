@@ -22,6 +22,12 @@ export module maybe_none_kinds;
 
 import snakehead;
 
+namespace snk::maybe_none_kinds {
+
+using snakehead::operator*;
+
+}  // namespace snk::maybe_none_kinds
+
 export namespace snk::maybe_none_kinds {
 
 inline constexpr const char* snk_file_ = "maybe_none_kinds.py";
@@ -124,10 +130,10 @@ struct P : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int x{};
-    std::variant<snakehead::str, std::monostate> tag{};
+    snakehead::Optional<snakehead::str> tag{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, std::variant<snakehead::str, std::monostate> tag);
+    void init_(snakehead::Int x, snakehead::Optional<snakehead::str> tag);
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const;
@@ -155,20 +161,19 @@ struct V {
 };
 
 // L27: def color(k: int) -> Color | Any:
-SNK_SMALL std::variant<Color, std::monostate> color(snakehead::Int k);
+SNK_SMALL snakehead::Optional<Color> color(snakehead::Int k);
 
 // L31: def val(k: int) -> V | Any:
-SNK_SMALL std::variant<V, std::monostate> val(snakehead::Int k);
+SNK_SMALL snakehead::Optional<V> val(snakehead::Int k);
 
 // L35: def pair(k: int) -> tuple[int, str] | Any:
-SNK_SMALL std::variant<std::pair<snakehead::Int, snakehead::str>, std::monostate> pair(
-        snakehead::Int k);
+SNK_SMALL snakehead::Optional<std::pair<snakehead::Int, snakehead::str>> pair(snakehead::Int k);
 
 // L39: def fl(k: int) -> float | Any:
-SNK_SMALL std::variant<double, std::monostate> fl(snakehead::Int k);
+SNK_SMALL snakehead::Optional<double> fl(snakehead::Int k);
 
 // L43: def boolean(k: int) -> bool | Any:
-SNK_SMALL std::variant<bool, std::monostate> boolean(snakehead::Int k);
+SNK_SMALL snakehead::Optional<bool> boolean(snakehead::Int k);
 
 // L48: lambda x:
 struct lambda_closure_0 {
@@ -182,23 +187,23 @@ struct lambda_closure_0 {
 snakehead::fn<snakehead::Int(snakehead::Int)> fn(snakehead::Int k);
 
 // L51: def text(k: int) -> str | Any:
-SNK_SMALL std::variant<snakehead::str, std::monostate> text(snakehead::Int k);
+SNK_SMALL snakehead::Optional<snakehead::str> text(snakehead::Int k);
 
 // L55: def kind(k: int) -> str:
 SNK_SMALL snakehead::str kind(snakehead::Int k);
 
 // L64: def many(*xs: str | Any) -> int:
-snakehead::Int many(snakehead::tuple_of<std::variant<snakehead::str, std::monostate>> xs);
+snakehead::Int many(snakehead::tuple_of<snakehead::Optional<snakehead::str>> xs);
 
 // L68: def kwargs(a: str | Any = None, b: int | Any = 3) -> str:
-SNK_SMALL snakehead::str kwargs(std::variant<snakehead::str, std::monostate> a =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::Int, std::monostate> b =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3});
+SNK_SMALL snakehead::str kwargs(snakehead::Optional<snakehead::str> a =
+        snakehead::Optional<snakehead::str>{snakehead::nothing},
+        snakehead::Optional<snakehead::Int> b =
+        snakehead::Optional<snakehead::Int>{snakehead::some, 3});
 
 // L100: def inner() -> str:
 struct inner_closure_1 {
-    snakehead::Cell<std::variant<snakehead::str, std::monostate>>* t;
+    snakehead::Cell<snakehead::Optional<snakehead::str>>* t;
     snakehead::str operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -206,7 +211,7 @@ struct inner_closure_1 {
 
 // L105: lambda q:
 struct lambda_closure_2 {
-    std::variant<snakehead::str, std::monostate> operator()(snakehead::Int q);
+    snakehead::Optional<snakehead::str> operator()(snakehead::Int q);
 
     void trace_fields(snakehead::Tracer&) const;
 };

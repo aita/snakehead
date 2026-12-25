@@ -64,11 +64,10 @@ void main()
             SNK_KEEP(_call0_1, b); SNK_GC();
     ::snk::threading::Thread* t = snakehead::init_rooted(
             snakehead::make<::snk::threading::Thread>(), _call0_1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "go");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "go");
             SNK_KEEP(t); SNK_DROP(_call0_1); SNK_CHECK_GC(26);
     t->start();  SNK_CHECK(27);
-    t->join(std::variant<double, std::monostate>{std::in_place_index<1>});
-            SNK_DROP(t); SNK_CHECK(28);
+    t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_DROP(t); SNK_CHECK(28);
     snakehead::list<Own*> snk_h_comp_29_10;  SNK_KEEP(snk_h_comp_29_10);
     for (std::int64_t snk_h_v_i_29_10 = 0; snk_h_v_i_29_10 < 10; ) {  SNK_GC_POLL(29);
         const std::int64_t snk_h_v_i_29_10_end_1 =

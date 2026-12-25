@@ -80,7 +80,7 @@ void many(std::variant<A*, B*, std::monostate> r, std::variant<A*, D*> d,
             (std::variant<A*, Plain*>) snk_h_part_union_54_47,
             (snakehead::Int) snk_h_part_union_result_54_47);
 
-    if (r.index() != 2) {
+    if (r != snakehead::none) {
         snakehead::print(r.index() == 0 ? (*std::get_if<0>(&r))->line
                 : (*std::get_if<1>(&r))->line);  SNK_KEEP(r); SNK_CHECK_GC(45);
     }
@@ -90,7 +90,7 @@ void many(std::variant<A*, B*, std::monostate> r, std::variant<A*, D*> d,
             (*std::get_if<0>(&d))->line}
             : std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>,
             (*std::get_if<1>(&d))->line}));  SNK_KEEP(d); SNK_DROP(d); SNK_CHECK_GC(46);
-    if (p.index() == 2 || (p.index() == 0 ? (*std::get_if<0>(&p))->line
+    if (p == snakehead::none || (p.index() == 0 ? (*std::get_if<0>(&p))->line
             : (*std::get_if<1>(&p))->line) == 3) {  SNK_KEEP(p);
         return;
     } else {  SNK_KEEP(p);
@@ -180,7 +180,7 @@ snakehead::str deep(D* d)
             SNK_ROOTS(d, value_1, (std::variant<A*, D*, std::monostate>) snk_h_part_union_63_14,
                     (std::variant<snakehead::Int, snakehead::str>) snk_h_part_union_result_63_14,
                     (snakehead::str) value_2);
-    if (d->next.index() != 2) {
+    if (d->next != snakehead::none) {
         std::variant<A*, D*, std::monostate> snk_h_part_union_63_14 = d->next;
                 SNK_KEEP(snk_h_part_union_63_14);
         std::variant<snakehead::Int, snakehead::str> snk_h_part_union_result_63_14 =

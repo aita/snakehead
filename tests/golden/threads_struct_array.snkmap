@@ -1,12 +1,12 @@
 snakehead-sourcemap 1
 file threading.cppm ../../stdlib/threading.py
-53 92 class Lock:
-93 577 class Thread:
-197 658 def run() -> None:
-210 659 function(a)
-220 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
-222 658 def run() -> None:
-223 660 return run
+55 92 class Lock:
+95 577 class Thread:
+199 658 def run() -> None:
+212 659 function(a)
+222 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
+224 658 def run() -> None:
+225 660 return run
 file threading.impl.cpp ../../stdlib/threading.py
 43 97 def __init__(self) -> None:
 45 98 self._state: int = 0
@@ -350,24 +350,24 @@ l 726 727
 1118 440 size = _groups(text)[1]
 1122 441 at = _index(offset)
 1123 442 if not -(1 << 63) <= at < 1 << 63:
-1129 443 raise OverflowError("Python int too large to convert to C ssize_t")
-1134 444 b = _held(buffer)
-1136 445 return tuple(_items(text, b, _start(len(b), at, size)))
-1145 470 def pack_into(format: str | bytes, buffer: bytearray, offset: Any, /, *values: Any) -> None:
-1156 472 text = _text(format)
-1158 473 size = _groups(text)[1]
-1163 474 _count("pack_into", _expected(text), len(values))
-1166 475 index = _index(offset)
-1167 476 if not -(1 << 63) <= index < 1 << 63:
-1173 477 raise IndexError(f"cannot fit '{_name(offset)}' into an index-sized integer")
-1179 478 at = _into_start(len(buffer), index, size)
-1181 479 _write_bytes(buffer, at, size, b"")
-1183 480 _fill(text, buffer, at, values)
-1187 115 _AS_INT = 0  # its __index__()
-1190 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
-1191 117 _AS_BOOL = 2  # bool() of it, and of any value
-1192 118 _TYPE_NAME = 3  # the name of any value's type
-1197 115 _AS_INT = 0  # its __index__()
+1130 443 raise OverflowError("Python int too large to convert to C ssize_t")
+1135 444 b = _held(buffer)
+1137 445 return tuple(_items(text, b, _start(len(b), at, size)))
+1146 470 def pack_into(format: str | bytes, buffer: bytearray, offset: Any, /, *values: Any) -> None:
+1157 472 text = _text(format)
+1159 473 size = _groups(text)[1]
+1164 474 _count("pack_into", _expected(text), len(values))
+1167 475 index = _index(offset)
+1168 476 if not -(1 << 63) <= index < 1 << 63:
+1175 477 raise IndexError(f"cannot fit '{_name(offset)}' into an index-sized integer")
+1181 478 at = _into_start(len(buffer), index, size)
+1183 479 _write_bytes(buffer, at, size, b"")
+1185 480 _fill(text, buffer, at, values)
+1189 115 _AS_INT = 0  # its __index__()
+1192 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
+1193 117 _AS_BOOL = 2  # bool() of it, and of any value
+1194 118 _TYPE_NAME = 3  # the name of any value's type
+1199 115 _AS_INT = 0  # its __index__()
 file threads_struct_array.cppm threads_struct_array.py
 file threads_struct_array.impl.cpp threads_struct_array.py
 24 11 def work(k: int) -> None:

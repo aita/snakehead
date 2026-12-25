@@ -37,11 +37,11 @@ namespace snk::functools {
 
 // (the __init__ @dataclass generates)
 void CacheInfo::init_(snakehead::Int hits, snakehead::Int misses,
-        std::variant<snakehead::Int, std::monostate> maxsize, snakehead::Int currsize)
+        snakehead::Optional<snakehead::Int> maxsize, snakehead::Int currsize)
 {
     this->hits = snakehead::stored<snakehead::Int>(this, hits);
     this->misses = snakehead::stored<snakehead::Int>(this, misses);
-    this->maxsize = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this, maxsize);
+    this->maxsize = snakehead::stored<snakehead::Optional<snakehead::Int>>(this, maxsize);
     this->currsize = snakehead::stored<snakehead::Int>(this, currsize);
 }
 

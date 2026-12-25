@@ -82,11 +82,11 @@ inline snakehead::Int n{};
 snakehead::Int boom();
 
 // L13: def g(o: int | None, u: int | str, m: int | float) -> None:
-void g(std::variant<snakehead::Int, std::monostate> o,
-        std::variant<snakehead::Int, snakehead::str> u, std::variant<double, snakehead::Int> m);
+void g(snakehead::Optional<snakehead::Int> o, std::variant<snakehead::Int, snakehead::str> u,
+        std::variant<double, snakehead::Int> m);
 
 // L37: def loc(a: int | None, b: int | str, xs: list[int]) -> str:
-SNK_SMALL snakehead::str loc(std::variant<snakehead::Int, std::monostate> a,
+SNK_SMALL snakehead::str loc(snakehead::Optional<snakehead::Int> a,
         std::variant<snakehead::Int, snakehead::str> b, snakehead::list<snakehead::Int> xs);
 
 // L50: def h(d: D, e: D | None, w: D | str) -> None:

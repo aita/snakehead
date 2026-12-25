@@ -30,7 +30,7 @@ Box* biggest(snakehead::list<Box*> boxes)
 
     Box* best = nullptr;
     for (Box* b : boxes) {  SNK_POLL(14);
-        if (best == nullptr || b->v > best->v) {
+        if (best == snakehead::none || b->v > best->v) {
             best = b;
         }
     }
@@ -42,7 +42,7 @@ SNK_SMALL snakehead::str describe(Box* b)
 {
     SNK_DEF("describe", 20, snakehead::str);
 
-    if (b == nullptr || b->v < 0) {
+    if (b == snakehead::none || b->v < 0) {
         return "none or negative";
     }
             SNK_ROOTS(b, (snakehead::str) value_1);

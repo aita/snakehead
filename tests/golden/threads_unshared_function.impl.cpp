@@ -78,7 +78,7 @@ void main()
             ::snk::threads_unshared_function::go, p);  SNK_KEEP(_call1_1);
     ::snk::threading::Thread* thread_1 =
             snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "go");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "go");
             SNK_KEEP(thread_1); SNK_CHECK_GC(57);
     snakehead::fn<void()> _call1_2 =
             ::snk::threading::_call1<Base<snakehead::fn<snakehead::Int(C*)>>*>(
@@ -86,13 +86,13 @@ void main()
             SNK_KEEP(_call1_2); SNK_DROP(_call1_1, f, p);
     ::snk::threading::Thread* thread_2 =
             snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_2,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "go2");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "go2");
             SNK_KEEP(thread_2); SNK_DROP(_call1_2); SNK_CHECK_GC(57);
     snakehead::list<::snk::threading::Thread*> ts{thread_1, thread_2};
             SNK_KEEP(ts); SNK_DROP(thread_1, thread_2);
     for (::snk::threading::Thread* t : ts) {  SNK_KEEP(t); SNK_GC_POLL(58);
         t->start();  SNK_CHECK(59);
-        t->join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(60);
+        t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(60);
     }
 }
 

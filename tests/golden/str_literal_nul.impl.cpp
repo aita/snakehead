@@ -112,8 +112,8 @@ void snk_h_top()
             snakehead::line_arg(item_1),
             snakehead::line_arg(tmp_3),
                     snakehead::str(std::string_view("\000", 1)).join(
-                    snakehead::list<snakehead::str>{"x", "y"}) == snakehead::str(
-                    std::string_view("x\000y", 3)),
+                    snakehead::list<snakehead::str>{"x", "y"}) ==
+                    snakehead::str(std::string_view("x\000y", 3)),
                     snakehead::str(std::string_view("a\000b", 3)).contains(
                     snakehead::str(std::string_view("\000", 1))),
                     snakehead::str(std::string_view("a\000b", 3)).replace(

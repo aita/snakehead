@@ -21,6 +21,12 @@ export module unions;
 
 import snakehead;
 
+namespace snk::unions {
+
+using snakehead::operator*;
+
+}  // namespace snk::unions
+
 export namespace snk::unions {
 
 inline constexpr const char* snk_file_ = "unions.py";
@@ -171,8 +177,7 @@ SNK_SMALL double size(std::variant<Circle*, Point*> s);
 SNK_SMALL std::variant<snakehead::Int, snakehead::str> parse(snakehead::str text);
 
 // L50: def first_word(words: list[str]) -> str | None:
-SNK_SMALL std::variant<snakehead::str, std::monostate> first_word(
-        snakehead::list<snakehead::str> words);
+SNK_SMALL snakehead::Optional<snakehead::str> first_word(snakehead::list<snakehead::str> words);
 
 // L64: def main() -> None:
 void main();

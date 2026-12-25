@@ -57,7 +57,7 @@ inline snakehead::Int top{};
 snakehead::Int halve(snakehead::Int n);
 
 // L13: def first_big(xs: list[int]) -> int | None:
-std::variant<snakehead::Int, std::monostate> first_big(snakehead::list<snakehead::Int> xs);
+snakehead::Optional<snakehead::Int> first_big(snakehead::list<snakehead::Int> xs);
 
 // L28: def nested(n: int) -> str:
 snakehead::str nested(snakehead::Int n);

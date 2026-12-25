@@ -21,6 +21,12 @@ export module trace_pair_value_structs;
 
 import snakehead;
 
+namespace snk::trace_pair_value_structs {
+
+using snakehead::operator*;
+
+}  // namespace snk::trace_pair_value_structs
+
 export namespace snk::trace_pair_value_structs {
 
 inline constexpr const char* snk_file_ = "trace_pair_value_structs.py";
@@ -42,9 +48,9 @@ struct Reg {
 struct Move : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<std::pair<Reg, Reg>, std::monostate> pair{};
+    snakehead::Optional<std::pair<Reg, Reg>> pair{};
     std::pair<std::pair<Reg, Reg>, snakehead::Int> nested{};
-    std::variant<std::tuple<Reg, Reg, Reg>, std::monostate> triple{};
+    snakehead::Optional<std::tuple<Reg, Reg, Reg>> triple{};
     std::tuple<std::pair<Reg, Reg>, snakehead::Int, snakehead::Int> wide{};
 
     // L15: def __init__(self) -> None:

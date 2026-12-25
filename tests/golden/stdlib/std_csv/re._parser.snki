@@ -23,4 +23,4 @@ def _ascii(text: str) -> str: may raise UnicodeEncodeError, LookupError, ValueEr
 def _octal_error(source: Tokenizer, escape: str) -> PatternError: may raise UnicodeEncodeError, LookupError, ValueError, UnicodeDecodeError; may allocate
 def _group_number(source: Tokenizer, digits: str) -> int: may raise ValueError, UnicodeEncodeError, LookupError, UnicodeDecodeError, re.PatternError; may allocate
 def parse_template(source: str, istext: bool, groups: int, groupindex: dict[str, int]) -> tuple[list[str], list[int]]: may raise IndexError, UnicodeEncodeError, re.PatternError, LookupError, ValueError, UnicodeDecodeError, AssertionError; may allocate; escapes source, istext
-cpp-interface fa21e51fcb42435a189a20762f1fe128
+cpp-interface f91f7c010b924d3a3d48b6c763814a26

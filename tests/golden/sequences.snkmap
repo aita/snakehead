@@ -70,20 +70,20 @@ f 52 59 50 <lambda>
 281 59 noints: list[int] = []
 282 60 best = max(empty, key=lambda u: u.hp, default=None)
 285 61 print(best is None, max(empty, default=units[0], key=score).name)
-292 62 print(min([3, 1, 2], default=0), max(noints, default=7), min(words, key=len), max("ab", "c", "de", key=len))
-303 63 print(max(3, 1, 2, key=lambda x: -x), min(2.5, 1.5, key=lambda v: v * v))
-307 64 fs = [0.1] * 10
-308 65 print(sum(fs, 0.0), sum([1e100, 1.0, -1e100], 0.0), sum([0.1, 0.2, 0.3], 0.0), sum(fs, 1.0), sum([-0.0], 0.0), sum([-0.0], -0.0))
-316 66 print(sum([1.5, float("inf"), 2.0], 0.0), sum([float("inf"), float("-inf")], 0.0), sum((x / 3 for x in range(10)), 0.0), sum([1, 2], 10))
-344 67 print(sum([1e308, 1e308, -1e308], 0.0), sum([2.0 ** 53, 1.0, 1.0], 0.0), sum([1.0, 2.0 ** 53, 1.0], 0.0))
-354 68 k = 3
-356 69 print(2 ** k, (-3) ** k, 0 ** k, 7 ** (k - 3), 1 ** (k - 3))
-373 70 for i in range(-1, 2):
-374 71 if i >= 0:
-376 72 print(2 ** i)
-382 73 zs = [5, 3]
-383 74 zs.sort(key=lambda z: len(zs))
-384 75 print(zs)
-385 76 if len(sys.argv) > 0:
-386 77 zs[::2] = [1, 2]
-f 123 388 25 main
+293 62 print(min([3, 1, 2], default=0), max(noints, default=7), min(words, key=len), max("ab", "c", "de", key=len))
+304 63 print(max(3, 1, 2, key=lambda x: -x), min(2.5, 1.5, key=lambda v: v * v))
+308 64 fs = [0.1] * 10
+309 65 print(sum(fs, 0.0), sum([1e100, 1.0, -1e100], 0.0), sum([0.1, 0.2, 0.3], 0.0), sum(fs, 1.0), sum([-0.0], 0.0), sum([-0.0], -0.0))
+317 66 print(sum([1.5, float("inf"), 2.0], 0.0), sum([float("inf"), float("-inf")], 0.0), sum((x / 3 for x in range(10)), 0.0), sum([1, 2], 10))
+345 67 print(sum([1e308, 1e308, -1e308], 0.0), sum([2.0 ** 53, 1.0, 1.0], 0.0), sum([1.0, 2.0 ** 53, 1.0], 0.0))
+355 68 k = 3
+357 69 print(2 ** k, (-3) ** k, 0 ** k, 7 ** (k - 3), 1 ** (k - 3))
+374 70 for i in range(-1, 2):
+375 71 if i >= 0:
+377 72 print(2 ** i)
+383 73 zs = [5, 3]
+384 74 zs.sort(key=lambda z: len(zs))
+385 75 print(zs)
+386 76 if len(sys.argv) > 0:
+387 77 zs[::2] = [1, 2]
+f 123 389 25 main

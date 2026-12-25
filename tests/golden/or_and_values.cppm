@@ -13,6 +13,12 @@ export module or_and_values;
 
 import snakehead;
 
+namespace snk::or_and_values {
+
+using snakehead::operator*;
+
+}  // namespace snk::or_and_values
+
 export namespace snk::or_and_values {
 
 inline constexpr const char* snk_file_ = "or_and_values.py";
@@ -52,11 +58,10 @@ inline snakehead::list<snakehead::str> calls = snakehead::list<snakehead::str>::
 SNK_SMALL snakehead::list<snakehead::Int> get(snakehead::list<snakehead::Int> xs);
 
 // L27: def text(s: str | None, d: str = "dflt") -> str:
-SNK_SMALL snakehead::str text(std::variant<snakehead::str, std::monostate> s,
-        snakehead::str d = "dflt");
+SNK_SMALL snakehead::str text(snakehead::Optional<snakehead::str> s, snakehead::str d = "dflt");
 
 // L31: def num(n: int | None) -> int:
-SNK_SMALL snakehead::Int num(std::variant<snakehead::Int, std::monostate> n);
+SNK_SMALL snakehead::Int num(snakehead::Optional<snakehead::Int> n);
 
 // L35: def node(c: C | None) -> C:
 SNK_SMALL C* node(C* c);

@@ -14,6 +14,12 @@ export module with_narrowing_kept;
 import snakehead;
 import contextlib;
 
+namespace snk::with_narrowing_kept {
+
+using snakehead::operator*;
+
+}  // namespace snk::with_narrowing_kept
+
 export namespace snk::with_narrowing_kept {
 
 inline constexpr const char* snk_file_ = "with_narrowing_kept.py";
@@ -81,7 +87,7 @@ snakehead::str f(std::variant<snakehead::Int, snakehead::str> x);
 SNK_SMALL ::snk::contextlib::GeneratorContextManager_<DB*>* tx(DB* db);
 
 // L30: def use(db: DB, n: int | None) -> int:
-snakehead::Int use(DB* db, std::variant<snakehead::Int, std::monostate> n);
+snakehead::Int use(DB* db, snakehead::Optional<snakehead::Int> n);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

@@ -436,7 +436,7 @@ void through_shape(Shape* s)
     Shape* p = s->parent();  SNK_KEEP(p); SNK_CHECK(79);
     // L80: print("none" if p is None else p.label())
     snakehead::str value_1;  SNK_KEEP(value_1);
-    if (p == nullptr) {
+    if (p == snakehead::none) {
         value_1 = "none";  SNK_KEEP(value_1);
     } else {
         snakehead::str snk_h_dflt_label_4 = p->snk_h_dflt_label(1, "-");  SNK_CHECK(80);

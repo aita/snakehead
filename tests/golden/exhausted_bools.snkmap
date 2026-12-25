@@ -1,6 +1,6 @@
 snakehead-sourcemap 1
 file exhausted_bools.cppm exhausted_bools.py
-23 72 class Switch:
+29 72 class Switch:
 file exhausted_bools.impl.cpp exhausted_bools.py
 21 73 def __init__(self, on: bool) -> None:
 23 74 self.on = on
@@ -63,6 +63,6 @@ f 127 143 58 among
 155 86 for b in (True, False):
 160 87 print(matched(b), tested(b), not_first(b), none_first(b), none_last(b), among(b), Switch(b).text())
 183 88 print(none_first(None), none_last(None), among(2.5), among("s"))
-f 147 197 85 main
-200 91 main()
-f 201 205 1 <module>
+f 147 195 85 main
+198 91 main()
+f 199 203 1 <module>

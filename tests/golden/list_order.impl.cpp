@@ -39,8 +39,9 @@ void main()
                     snakehead::list<snakehead::list<std::pair<snakehead::Int,
                     snakehead::str>>>) pairs);
     snakehead::print(a < b, a <= b, a > b, a >= b, a < a, a <= a);  SNK_GC();
-    snakehead::print(snakehead::list<snakehead::Int>{1, 2} < snakehead::list<snakehead::Int>{1, 2,
-            0}, snakehead::list<snakehead::Int>{2} > snakehead::list<snakehead::Int>{1, 9, 9},
+    snakehead::print(snakehead::list<snakehead::Int>{1, 2} <
+            snakehead::list<snakehead::Int>{1, 2, 0},
+            snakehead::list<snakehead::Int>{2} > snakehead::list<snakehead::Int>{1, 9, 9},
             snakehead::list<snakehead::str>{"b"} >= snakehead::list<snakehead::str>{"a", "z"},
             snakehead::list<double>{1.5} < snakehead::list<double>{2.0});  SNK_GC();
     // L10: print(max([a, b]), min(a, b), max(a, b, [0]), sorted([b, a]))
@@ -64,9 +65,9 @@ void main()
             SNK_KEEP(tmp_2, tmp_3, xs); SNK_DROP(tmp_2, tmp_3, xs); SNK_CHECK_GC(13);
     // L14: print([[1], [2]] < [[1], [3]], a < b < [5], [1, 2] <= [1, 2] <= [1, 3])
     bool snk_u = snakehead::list<snakehead::list<snakehead::Int>>{
-            snakehead::list<snakehead::Int>{1},
-            snakehead::list<snakehead::Int>{2}} < snakehead::list<snakehead::list<snakehead::Int>>{
-            snakehead::list<snakehead::Int>{1}, snakehead::list<snakehead::Int>{3}};
+            snakehead::list<snakehead::Int>{1}, snakehead::list<snakehead::Int>{2}} <
+            snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{1},
+            snakehead::list<snakehead::Int>{3}};
     bool snk_u_1 = a < b && b < snakehead::list<snakehead::Int>{5};  SNK_DROP(a, b);
     snakehead::list<snakehead::Int> tmp_4 = snakehead::list<snakehead::Int>{1, 2};  SNK_KEEP(tmp_4);
     snakehead::list<snakehead::Int> tmp_5 = snakehead::list<snakehead::Int>{1, 2};  SNK_KEEP(tmp_5);

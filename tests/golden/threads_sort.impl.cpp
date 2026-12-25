@@ -363,7 +363,7 @@ void main()
                     SNK_KEEP(_call2_1);
             ::snk::threading::Thread* thread_1 =
                     snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call2_1,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "sorts");
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "sorts");
                     SNK_DROP(_call2_1); SNK_CHECK(65);
             snk_h_comp_65_9.append(thread_1);
         }
@@ -384,7 +384,7 @@ void main()
                     snakehead::load(shelf->items), 60, lock, out_);  SNK_KEEP(_call4_1);
             ::snk::threading::Thread* thread_2 =
                     snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call4_1,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "reads");
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "reads");
                     SNK_DROP(_call4_1); SNK_CHECK(66);
             snk_h_comp_66_10.append(thread_2);
         }
@@ -398,7 +398,7 @@ void main()
     }
     for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(69);
-        t->join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(70);
+        t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(70);
     }
             SNK_DROP(ts);
     // L71: print(out, all(x.word == f"w{x.n}" for x in shelf.items))
@@ -427,12 +427,11 @@ void main()
             ::snk::threading::_call2<Shelf*, snakehead::Int>(::snk::threads_sort::own, other, 20);
             SNK_KEEP(_call2_2);
     t = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call2_2,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "own");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "own");
             SNK_KEEP(t); SNK_DROP(_call2_2); SNK_CHECK_GC(74);
     t->start();  SNK_CHECK(75);
     ::snk::threads_sort::churn(20000);  SNK_CHECK(76);
-    t->join(std::variant<double, std::monostate>{std::in_place_index<1>});
-            SNK_DROP(t); SNK_CHECK(77);
+    t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_DROP(t); SNK_CHECK(77);
     ::snk::threads_sort::churn(20000);  SNK_CHECK(78);
     // L79: last = other.lists[0]
     snakehead::list<Item*> item_2 = snakehead::unfilled<snakehead::list<Item*>>();

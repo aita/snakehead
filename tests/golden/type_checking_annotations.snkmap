@@ -5,7 +5,7 @@ file math.impl.cpp ../../stdlib/math.py
 51 47 nan: Final = float("nan")
 57 46 inf: Final = float("inf")
 file string.cppm ../../stdlib/string.py
-47 70 class Template:
+49 70 class Template:
 file string.impl.cpp ../../stdlib/string.py
 39 77 def __init__(self, template: str) -> None:
 41 78 self.template = template
@@ -67,39 +67,39 @@ file string.impl.cpp ../../stdlib/string.py
 170 148 if mapping is None:
 172 149 return self._substitute({}, False)
 177 150 return self._substitute(mapping, False)
-184 152 def safe_substitute(self, mapping: dict[str, str] | None = None, /) -> str:
-189 154 if mapping is None:
-191 155 return self._substitute({}, True)
-196 156 return self._substitute(mapping, True)
-203 158 def is_valid(self) -> bool:
-207 160 i = 0
-208 161 n = len(self.template)
-211 162 while i < n:
-212 163 j = self.template.find("$", i)
-213 164 if j < 0:
-214 165 return True
-216 166 kind, _name, k = self._match(j + 1)
-218 167 if kind == "invalid":
-219 168 return False
-221 169 i = k
-223 170 return True
-228 172 def get_identifiers(self) -> list[str]:
-232 174 ids: list[str] = []
-233 175 i = 0
-234 176 n = len(self.template)
-237 177 while i < n:
-238 178 j = self.template.find("$", i)
-239 179 if j < 0:
-240 180 break
-242 181 kind, name, k = self._match(j + 1)
-244 182 if (kind == "named" or kind == "braced") and name not in ids:
-245 183 ids.append(name)
-247 184 i = k
-249 185 return ids
-258 59 def _is_id_start(c: str) -> bool:
-260 61 return c == "_" or ("a" <= c <= "z") or ("A" <= c <= "Z")
-265 64 def _is_id_cont(c: str) -> bool:
-267 66 return _is_id_start(c) or ("0" <= c <= "9")
+183 152 def safe_substitute(self, mapping: dict[str, str] | None = None, /) -> str:
+188 154 if mapping is None:
+190 155 return self._substitute({}, True)
+195 156 return self._substitute(mapping, True)
+201 158 def is_valid(self) -> bool:
+205 160 i = 0
+206 161 n = len(self.template)
+209 162 while i < n:
+210 163 j = self.template.find("$", i)
+211 164 if j < 0:
+212 165 return True
+214 166 kind, _name, k = self._match(j + 1)
+216 167 if kind == "invalid":
+217 168 return False
+219 169 i = k
+221 170 return True
+226 172 def get_identifiers(self) -> list[str]:
+230 174 ids: list[str] = []
+231 175 i = 0
+232 176 n = len(self.template)
+235 177 while i < n:
+236 178 j = self.template.find("$", i)
+237 179 if j < 0:
+238 180 break
+240 181 kind, name, k = self._match(j + 1)
+242 182 if (kind == "named" or kind == "braced") and name not in ids:
+243 183 ids.append(name)
+245 184 i = k
+247 185 return ids
+256 59 def _is_id_start(c: str) -> bool:
+258 61 return c == "_" or ("a" <= c <= "z") or ("A" <= c <= "Z")
+263 64 def _is_id_cont(c: str) -> bool:
+265 66 return _is_id_start(c) or ("0" <= c <= "9")
 file type_checking_annotations.cppm type_checking_annotations.py
 0 42 main()
 29 17 class Page:

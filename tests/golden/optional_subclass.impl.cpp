@@ -28,8 +28,8 @@ SNK_SMALL void main()
     SNK_DEF("main", 16, void);
 
     Base* b = ::snk::optional_subclass::to_base(snakehead::make<Sub>());  SNK_ROOTS(b);
-    snakehead::print(b != nullptr, ::snk::optional_subclass::to_base(nullptr) == nullptr);
-            SNK_DROP(b); SNK_GC();
+    snakehead::print(b != snakehead::none,
+            ::snk::optional_subclass::to_base(nullptr) == snakehead::none);  SNK_DROP(b); SNK_GC();
 }
 
 // optional_subclass.py's top, which the initialisation runs.

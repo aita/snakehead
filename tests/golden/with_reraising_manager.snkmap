@@ -64,7 +64,7 @@ file contextlib.impl.cpp ../../stdlib/contextlib.py
 65 304 return True
 68 305 return False
 file with_reraising_manager.cppm with_reraising_manager.py
-30 32 @contextmanager
+36 32 @contextmanager
 file with_reraising_manager.impl.cpp with_reraising_manager.py
 29 34 try:
 38 37 print("value", e)
@@ -101,34 +101,34 @@ f 188 222 11 a
 239 24 x += boom(n)
 243 25 if n == 0:
 244 26 x = 100
-247 27 boom(n + 1)
-l 237 248
-250 23 with suppress(ValueError):
-251 28 return x + 1
-253 29 return 0
-f 226 254 21 b
-257 33 def logged(name: str) -> Iterator[str]:
-f 258 264 33 logged
-267 45 def c(n: int) -> int:
-277 46 with logged("c"):
-281 47 return boom(n) + 10
-l 279 284
-288 46 with logged("c"):
-f 268 291 45 c
-294 50 def d(n: int) -> int:
-305 51 with logged("d") as s:
-311 52 k = boom(n)
-l 307 313
-314 53 return k + len(s)
-f 295 315 50 d
-318 1 from collections.abc import Iterator
-329 56 print(a(1, 1), a(1, 2), a("t", 0), b(5, 0), b(5, 1), b(5, 2), b(None, 0))
-353 57 print(c(1), d(1))
-356 58 for f in (c, d):
-364 59 try:
-366 60 f(2)
-l 365 369
-371 62 print(repr(e), repr(e.__cause__))
-l 370 376
-f 319 379 1 <module>
-383 1 from collections.abc import Iterator
+246 27 boom(n + 1)
+l 237 247
+249 23 with suppress(ValueError):
+250 28 return x + 1
+252 29 return 0
+f 226 253 21 b
+256 33 def logged(name: str) -> Iterator[str]:
+f 257 263 33 logged
+266 45 def c(n: int) -> int:
+276 46 with logged("c"):
+280 47 return boom(n) + 10
+l 278 283
+287 46 with logged("c"):
+f 267 290 45 c
+293 50 def d(n: int) -> int:
+304 51 with logged("d") as s:
+310 52 k = boom(n)
+l 306 312
+313 53 return k + len(s)
+f 294 314 50 d
+317 1 from collections.abc import Iterator
+328 56 print(a(1, 1), a(1, 2), a("t", 0), b(5, 0), b(5, 1), b(5, 2), b(None, 0))
+351 57 print(c(1), d(1))
+354 58 for f in (c, d):
+362 59 try:
+364 60 f(2)
+l 363 367
+369 62 print(repr(e), repr(e.__cause__))
+l 368 374
+f 318 377 1 <module>
+381 1 from collections.abc import Iterator

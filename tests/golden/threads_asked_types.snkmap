@@ -1,12 +1,12 @@
 snakehead-sourcemap 1
 file threading.cppm ../../stdlib/threading.py
-53 92 class Lock:
-93 577 class Thread:
-197 664 def run() -> None:
-211 665 function(a, b)
-222 663 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
-225 664 def run() -> None:
-226 666 return run
+55 92 class Lock:
+95 577 class Thread:
+199 664 def run() -> None:
+213 665 function(a, b)
+224 663 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
+227 664 def run() -> None:
+228 666 return run
 file threading.impl.cpp ../../stdlib/threading.py
 43 97 def __init__(self) -> None:
 45 98 self._state: int = 0
@@ -235,17 +235,17 @@ f 444 569 122 grid
 590 140 if which == 2:
 592 141 below = WORLD.pairs[-1][1].below
 599 142 bag = below.bag if below is not None else None
-601 143 return bag.items if bag is not None else []
-604 144 held = WORLD.any
-607 145 return held.items if isinstance(held, Bag) else []
-f 573 617 133 found
-620 148 def drain(which: int, turn: int) -> None:
-624 149 while WORLD.ready != turn:
+602 143 return bag.items if bag is not None else []
+605 144 held = WORLD.any
+608 145 return held.items if isinstance(held, Bag) else []
+f 573 618 133 found
+621 148 def drain(which: int, turn: int) -> None:
+625 149 while WORLD.ready != turn:
 627 150 sleep(0)
 631 151 items = found(which)
 633 152 while len(items) > 0:
 635 153 items.pop()
-f 621 637 148 drain
+f 622 637 148 drain
 640 156 def main() -> None:
 644 157 items = [Item(i) for i in range(50)]
 659 158 print(picks(items), grid([items, items, []]))
@@ -253,21 +253,21 @@ f 621 637 148 drain
 668 160 for which in range(4):
 671 161 turn = round_ * 4 + which + 1
 673 162 t = Thread(target=drain, args=(which, turn))
-682 163 t.start()
-683 164 own = [Item(i) for i in range(2000)]
-697 165 bag = SmallBag(own)
-700 166 if which == 0:
-701 167 good = by_subclass(own, bag, turn)
-703 168 elif which == 1:
-704 169 good = by_base(own, bag, turn)
-706 170 elif which == 2:
-707 171 good = deeper(own, Link(None, Link(bag, None)), turn)
-712 173 good = by_object(own, bag, turn)
-716 174 t.join()
-718 175 print(round_, which, good, len(own))
-f 641 724 156 main
-727 1 """Which stores of a loop may share a list, by the types alone (Analysis.carries). A loop that stores an
-734 55 WORLD = World()
-739 178 main()
-f 728 740 1 <module>
-744 1 """Which stores of a loop may share a list, by the types alone (Analysis.carries). A loop that stores an
+681 163 t.start()
+682 164 own = [Item(i) for i in range(2000)]
+696 165 bag = SmallBag(own)
+699 166 if which == 0:
+700 167 good = by_subclass(own, bag, turn)
+702 168 elif which == 1:
+703 169 good = by_base(own, bag, turn)
+705 170 elif which == 2:
+706 171 good = deeper(own, Link(None, Link(bag, None)), turn)
+711 173 good = by_object(own, bag, turn)
+715 174 t.join()
+717 175 print(round_, which, good, len(own))
+f 641 723 156 main
+726 1 """Which stores of a loop may share a list, by the types alone (Analysis.carries). A loop that stores an
+733 55 WORLD = World()
+738 178 main()
+f 727 739 1 <module>
+743 1 """Which stores of a loop may share a list, by the types alone (Analysis.carries). A loop that stores an

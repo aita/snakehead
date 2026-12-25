@@ -21,11 +21,11 @@ namespace snk::dynamic_bytes {
 
 // (the __init__ @dataclass generates)
 void Rec::init_(snakehead::bytes tag, snakehead::bytearray buf,
-        std::variant<snakehead::bytes, std::monostate> opt, snakehead::Int n)
+        snakehead::Optional<snakehead::bytes> opt, snakehead::Int n)
 {
     this->tag = snakehead::stored<snakehead::bytes>(this, tag);
     this->buf = snakehead::stored<snakehead::bytearray>(this, buf);
-    this->opt = snakehead::stored<std::variant<snakehead::bytes, std::monostate>>(this, opt);
+    this->opt = snakehead::stored<snakehead::Optional<snakehead::bytes>>(this, opt);
     this->n = snakehead::stored<snakehead::Int>(this, n);
 }
 
@@ -161,11 +161,11 @@ SNK_SMALL snakehead::bytes join_typed(snakehead::list<snakehead::bytes> xs)
 }
 
 // L73: def opt(x: bytes | None) -> str:
-SNK_SMALL snakehead::str opt(std::variant<snakehead::bytes, std::monostate> x)
+SNK_SMALL snakehead::str opt(snakehead::Optional<snakehead::bytes> x)
 {
     SNK_DEF("opt", 73, snakehead::str);  SNK_ROOTS(x);
 
-    return x.index() == 1 ? "none" : snakehead::str(repr_text(*std::get_if<0>(&x)));
+    return x == snakehead::none ? "none" : snakehead::str(repr_text(*x));
 }
 
 // L77: def either(x: bytes | str | int) -> str:
@@ -297,7 +297,7 @@ void run(snakehead::Any b)
                     (snakehead::Any) tmp_35, (snakehead::Any) tmp_36, (snakehead::Any) tmp_37,
                     (snakehead::Any) tmp_38, (snakehead::Any) tmp_39, (snakehead::bytes) tmp_40,
                     (snakehead::bytes) join_typed_1, (snakehead::Any) tmp_41,
-                    (std::variant<snakehead::bytes, std::monostate>) tmp_42, (snakehead::str) opt_1,
+                    (snakehead::Optional<snakehead::bytes>) tmp_42, (snakehead::str) opt_1,
                     (snakehead::str) opt_2, (snakehead::Any) tmp_43,
                     (std::variant<snakehead::bytes, snakehead::Int, snakehead::str>) tmp_44,
                     (snakehead::str) either_1),
@@ -642,8 +642,7 @@ void run(snakehead::Any b)
             SNK_KEEP(tmp_33, tmp_32); SNK_CHECK_GC(120);
     r =
             snakehead::box(snakehead::init_rooted(snakehead::make<Rec>(), tmp_31, tmp_33,
-            std::variant<snakehead::bytes, std::monostate>{std::in_place_index<1>}, 0));
-            SNK_KEEP(r); SNK_GC();
+            snakehead::Optional<snakehead::bytes>{snakehead::nothing}, 0));  SNK_KEEP(r); SNK_GC();
     // L121: r.buf.append(1)
     snakehead::Any tmp_34 = snakehead::dyn::getattr(site_buf_1, r);
             SNK_KEEP(tmp_34); SNK_CHECK(121);
@@ -678,12 +677,12 @@ void run(snakehead::Any b)
             {b, snakehead::box(snakehead::str("bytes | None")),
             snakehead::box(&snakehead::BytesObject::descriptor),
             snakehead::box(&snakehead::none_type)});  SNK_KEEP(tmp_41); SNK_CHECK_GC(127);
-    std::variant<snakehead::bytes, std::monostate> tmp_42 =
-            snakehead::dyn::to_union<std::variant<snakehead::bytes, std::monostate>>(tmp_41,
-            "bytes | None");  SNK_KEEP(tmp_42, tmp_41); SNK_CHECK_GC(127);
+    snakehead::Optional<snakehead::bytes> tmp_42 =
+            snakehead::dyn::to_union<snakehead::Optional<snakehead::bytes>>(tmp_41, "bytes | None");
+            SNK_KEEP(tmp_42, tmp_41); SNK_CHECK_GC(127);
     snakehead::str opt_1 = ::snk::dynamic_bytes::opt(tmp_42);  SNK_KEEP(opt_1); SNK_CHECK(127);
     snakehead::str opt_2 = ::snk::dynamic_bytes::opt(
-            std::variant<snakehead::bytes, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::bytes>{snakehead::nothing});
             SNK_KEEP(opt_2); SNK_CHECK(127);
     snakehead::Any tmp_43 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
             {b, snakehead::box(snakehead::str("bytes | int | str")),

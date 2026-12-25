@@ -90,8 +90,8 @@ void main()
             (snakehead::dict<snakehead::str, snakehead::Any>) d, (snakehead::Any) item_8,
             (snakehead::Any) w, (snakehead::bytearray) snk_h_held_object40_8,
             (snakehead::Any) item_9, (snakehead::str) tmp_5,
-            (std::variant<snakehead::bytes, std::monostate>) value_1, (snakehead::bytes) tmp_6,
-            (std::variant<snakehead::bytes, std::monostate>) u, (snakehead::Any) x,
+            (snakehead::Optional<snakehead::bytes>) value_1, (snakehead::bytes) tmp_6,
+            (snakehead::Optional<snakehead::bytes>) u, (snakehead::Any) x,
             (snakehead::list<bool>) snk_h_comp_48_21, (snakehead::Any) snk_h_v_y_48_21,
             (snakehead::list<snakehead::Any>) row_1,
             (std::variant<snakehead::bytes, snakehead::Int>) m, (snakehead::Any) item_11);
@@ -180,20 +180,19 @@ void main()
         snakehead::print(tmp_5);  SNK_KEEP(tmp_5); SNK_DROP(tmp_5); SNK_CHECK_GC(45);
     } SNK_END_TRY
     // L46: u: bytes | None = narrow(bytes, d["k"]) if "k" in d else None
-    std::variant<snakehead::bytes, std::monostate> value_1;  SNK_KEEP(value_1);
+    snakehead::Optional<snakehead::bytes> value_1;  SNK_KEEP(value_1);
     if (d.contains("k")) {
         snakehead::Any item_10{};
         SNK_REQUIRE(d.item("k", item_10), 46);
         snakehead::bytes tmp_6 = snakehead::narrow_any_bytes(item_10);
                 SNK_KEEP(tmp_6); SNK_CHECK_GC(46);
-        value_1 = std::variant<snakehead::bytes, std::monostate>{std::in_place_index<0>, tmp_6};
+        value_1 = snakehead::Optional<snakehead::bytes>{snakehead::some, tmp_6};
                 SNK_KEEP(value_1); SNK_DROP(tmp_6);
     } else {
-        value_1 = std::variant<snakehead::bytes, std::monostate>{std::in_place_index<1>};
-                SNK_KEEP(value_1);
+        value_1 = snakehead::Optional<snakehead::bytes>{snakehead::nothing};  SNK_KEEP(value_1);
     }
             SNK_GC();
-    std::variant<snakehead::bytes, std::monostate> u = value_1;  SNK_KEEP(u);
+    snakehead::Optional<snakehead::bytes> u = value_1;  SNK_KEEP(u);
     snakehead::Any x = std::visit([](const auto& v) { return snakehead::box(v); }, u);
             SNK_KEEP(x, u); SNK_DROP(b, ba, d, item_1, item_2, item_3, item_4, item_5);
             SNK_DROP(item_6, item_7, item_8, item_9, tmp_1, tmp_2, tmp_3, v); SNK_DROP(value_1, w);
@@ -209,7 +208,7 @@ void main()
     snakehead::print(x.is_none(), snk_h_comp_48_21, snakehead::len(row_1));
             SNK_KEEP(snk_h_comp_48_21); SNK_DROP(row_1, snk_h_comp_48_21, x); SNK_GC();
     snakehead::print(snakehead::bytes_literal<"plain">(),
-            u.index() == 1 ? snakehead::Int(0) : snakehead::len(*std::get_if<0>(&u)));
+            u == snakehead::none ? snakehead::Int(0) : snakehead::len(*u));
             SNK_KEEP(u); SNK_DROP(u); SNK_CHECK_GC(49);
     std::variant<snakehead::bytes, snakehead::Int> m =
             std::variant<snakehead::bytes, snakehead::Int>{std::in_place_index<0>,
@@ -233,11 +232,11 @@ void more(snakehead::Int n)
 {
     SNK_DEF("more", 70, void);
 
-    snakehead::tuple_of<std::variant<snakehead::Int, std::monostate>> a =
-            snakehead::tuple_of<std::variant<snakehead::Int, std::monostate>>{
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, n}};
+    snakehead::tuple_of<snakehead::Optional<snakehead::Int>> a =
+            snakehead::tuple_of<snakehead::Optional<snakehead::Int>>{
+            snakehead::Optional<snakehead::Int>{snakehead::some, 1},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int>{snakehead::some, n}};
     snakehead::tuple_of<std::variant<snakehead::Int, snakehead::str>> b =
             snakehead::tuple_of<std::variant<snakehead::Int, snakehead::str>>{
             std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "x"},
@@ -247,7 +246,7 @@ void more(snakehead::Int n)
             SNK_ROOTS(n, a, b, c, (snakehead::list<snakehead::tuple_of<snakehead::Any>>) d,
                     (snakehead::Int) snk_u, (snakehead::list<snakehead::Int>) snk_h_comp_75_24,
                     (snakehead::tuple_of<snakehead::Any>) snk_h_v_x_75_24,
-                    (std::variant<snakehead::Int, std::monostate>) x);
+                    (snakehead::Optional<snakehead::Int>) x);
     snakehead::list<snakehead::tuple_of<snakehead::Any>> d = n < 0
             ? snakehead::list<snakehead::tuple_of<snakehead::Any>>{
             snakehead::tuple_of<snakehead::Any>{snakehead::Any()},
@@ -267,11 +266,11 @@ void more(snakehead::Int n)
     }
             SNK_DROP(d);
     snakehead::print(a, b, snk_u, snk_h_comp_75_24,
-            a[2] == std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 5});
+            a[2] == snakehead::Optional<snakehead::Int>{snakehead::some, 5});
             SNK_KEEP(a, b, snk_h_comp_75_24, snk_u); SNK_DROP(b, snk_h_comp_75_24);
             SNK_CHECK_GC(75);
-    for (std::variant<snakehead::Int, std::monostate> x : a) {  SNK_KEEP(x); SNK_GC_POLL(76);
-        snakehead::print(x.index() == 1);
+    for (snakehead::Optional<snakehead::Int> x : a) {  SNK_KEEP(x); SNK_GC_POLL(76);
+        snakehead::print(x == snakehead::none);
     }
 }
 

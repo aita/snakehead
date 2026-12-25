@@ -17,6 +17,12 @@ export module class_attribute_reset;
 
 import snakehead;
 
+namespace snk::class_attribute_reset {
+
+using snakehead::operator*;
+
+}  // namespace snk::class_attribute_reset
+
 export namespace snk::class_attribute_reset {
 
 inline constexpr const char* snk_file_ = "class_attribute_reset.py";
@@ -74,8 +80,8 @@ struct C : snakehead::Object {
 };
 
 inline N* snk_h_class_CZd_cur{};
-inline std::variant<snakehead::Int, std::monostate> snk_h_class_CZd_lim =
-        std::variant<snakehead::Int, std::monostate>{std::monostate{}};
+inline snakehead::Optional<snakehead::Int> snk_h_class_CZd_lim =
+        snakehead::Optional<snakehead::Int>{std::monostate{}};
 
 // L14: def show() -> None:
 SNK_SMALL void show();

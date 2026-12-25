@@ -59,7 +59,7 @@ snakehead::list<Node*> make(snakehead::Int n)
                     SNK_GC_WITH(snk_h_comp_25_11, snk_h_v_ZuZu25_11_range_1,
                             snk_h_v_ZuZu25_11_big_1);
                     SNK_POLL(25);
-            snk_h_comp_25_11.append(nullptr);
+            snk_h_comp_25_11.append(snakehead::none);
         }
                 SNK_GC_WITH(snk_h_comp_25_11);
     } else {
@@ -70,7 +70,7 @@ snakehead::list<Node*> make(snakehead::Int n)
                     snakehead::range_block_end(snk_h_v_ZuZu25_11, snk_h_v_ZuZu25_11_b_1, 1);
             for (; snk_h_v_ZuZu25_11 < snk_h_v_ZuZu25_11_end_1; snk_h_v_ZuZu25_11++) {
                         SNK_GC_WITH(snk_h_comp_25_11);
-                snk_h_comp_25_11.append(nullptr);
+                snk_h_comp_25_11.append(snakehead::none);
             }
         }
     }
@@ -85,7 +85,7 @@ snakehead::Int count(snakehead::list<Node*> xs)
     // L29: return len([x for x in xs if x is not None])
     std::int64_t snk_h_len_of_comp_29_15 = 0;
     for (Node* snk_h_v_x_29_15 : xs) {  SNK_POLL(29);
-        if (snk_h_v_x_29_15 != nullptr) {
+        if (snk_h_v_x_29_15 != snakehead::none) {
             snk_h_len_of_comp_29_15 += 1;
         }
     }
@@ -140,7 +140,7 @@ void main()
             for (std::int64_t snk_h_v_ZuZu42_37 = 0; snk_h_v_ZuZu42_37 < 2; snk_h_v_ZuZu42_37++) {
                         SNK_GC();
 
-                snk_h_comp_42_37.append(nullptr);
+                snk_h_comp_42_37.append(snakehead::none);
             }
 
             snk_h_comp_42_36.append(snk_h_comp_42_37);  SNK_DROP(snk_h_comp_42_37);
@@ -162,7 +162,7 @@ void main()
                     SNK_KEEP(snk_h_v_name_46_38); SNK_GC_POLL(46);
 
 
-            snk_h_comp_46_38.set(snk_h_v_name_46_38, nullptr);
+            snk_h_comp_46_38.set(snk_h_v_name_46_38, snakehead::none);
         }
     }
 
@@ -176,7 +176,7 @@ void main()
     for (std::int64_t snk_h_v_ZuZu50_32 = 0; snk_h_v_ZuZu50_32 < 2; snk_h_v_ZuZu50_32++) {
                 SNK_GC();
 
-        snk_h_comp_50_32.append(nullptr);
+        snk_h_comp_50_32.append(snakehead::none);
     }
 
     snakehead::list<Sized*> boxes = snk_h_comp_50_32;  SNK_KEEP(boxes); SNK_DROP(snk_h_comp_50_32);
@@ -186,7 +186,7 @@ void main()
     for (Sized* snk_h_v_b_52_10 : boxes) {  SNK_KEEP(snk_h_v_b_52_10); SNK_GC_POLL(52);
         // L52: [0 if b is None else b.size() for b in boxes])
         snakehead::Int value_1;
-        if (snk_h_v_b_52_10 == nullptr) {
+        if (snk_h_v_b_52_10 == snakehead::none) {
             value_1 = snakehead::Int(0);
         } else {
             snakehead::Int size_1 = snk_h_v_b_52_10->size();  SNK_CHECK(52);
@@ -211,7 +211,8 @@ void main()
             SNK_KEEP(calls); SNK_DROP(snk_h_comp_54_47);
     calls.set_unchecked(1, ::snk::comprehension_none::twice);
     for (snakehead::fn<snakehead::Int(snakehead::Int)> f : calls) {  SNK_KEEP(f); SNK_GC_POLL(56);
-        snakehead::print(f == nullptr ? snakehead::Int(-1) : f(snakehead::Int(4)));  SNK_CHECK(57);
+        snakehead::print(f == snakehead::none ? snakehead::Int(-1) : f(snakehead::Int(4)));
+                SNK_CHECK(57);
     }
             SNK_DROP(calls);
 
@@ -235,7 +236,7 @@ void main()
     snakehead::list<Node*> snk_h_comp_61_16;  SNK_KEEP(snk_h_comp_61_16);
     for (std::int64_t snk_h_v_ZuZu61_16 = 0; snk_h_v_ZuZu61_16 < 4; snk_h_v_ZuZu61_16++) {
                 SNK_GC();
-        snk_h_comp_61_16.append(nullptr);
+        snk_h_comp_61_16.append(snakehead::none);
     }
     snakehead::Int count_3 = ::snk::comprehension_none::count(snk_h_comp_61_16);
             SNK_DROP(snk_h_comp_61_16); SNK_CHECK(61);

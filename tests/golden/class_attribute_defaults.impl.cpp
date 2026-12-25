@@ -166,7 +166,7 @@ snakehead::str Base::show()
         snk_h_attribute_value_4 = ::snk::class_attribute_defaults::snk_h_class_BaseZd_owner;
                 SNK_KEEP(snk_h_attribute_value_4);
     }
-    bool tmp_4 = snk_h_attribute_value_4 == nullptr;  SNK_DROP(snk_h_attribute_value_4);
+    bool tmp_4 = snk_h_attribute_value_4 == snakehead::none;  SNK_DROP(snk_h_attribute_value_4);
     snakehead::str value_1 = snakehead::format(tmp_1, " ", tmp_2, " ", snk_h_attribute_value_1, " ",
             snk_h_attribute_value_2, " ", tmp_3, " ", tmp_4);
             SNK_KEEP(value_1, tmp_1, tmp_2, snk_h_attribute_value_1, tmp_3);

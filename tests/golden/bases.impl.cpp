@@ -71,9 +71,9 @@ void Base::note(snakehead::str text)
 }
 
 // L30: def maybe(self, x: float) -> int | None:
-std::variant<snakehead::Int, std::monostate> Base::maybe(double x)
+snakehead::Optional<snakehead::Int> Base::maybe(double x)
 {
-    return std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
+    return snakehead::Optional<snakehead::Int>{snakehead::nothing};
 }
 
 // L34: def size(self) -> int:
@@ -83,9 +83,9 @@ snakehead::Int Base::size()
 }
 
 // L61: def off(self) -> int | None:
-std::variant<snakehead::Int, std::monostate> T::off()
+snakehead::Optional<snakehead::Int> T::off()
 {
-    return std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
+    return snakehead::Optional<snakehead::Int>{snakehead::nothing};
 }
 
 // L64: def f(self, n: int) -> object:
@@ -117,15 +117,14 @@ snakehead::str U::str_()
 }
 
 // L75: def off(self, k: int = 3) -> int:
-SNK_SMALL std::variant<snakehead::Int, std::monostate> U::off()
+SNK_SMALL snakehead::Optional<snakehead::Int> U::off()
 {
-    SNK_LIB_DEF(std::variant<snakehead::Int, std::monostate>);
+    SNK_LIB_DEF(snakehead::Optional<snakehead::Int>);
 
     // L75: def off(self, k: int = 3) -> int:
     //          return k
     snakehead::Int snk_h_own_3_off_U_1 = snk_h_own_3_off_U(3);  SNK_CHECK(75);
-    return std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-            snk_h_own_3_off_U_1};
+    return snakehead::Optional<snakehead::Int>{snakehead::some, snk_h_own_3_off_U_1};
 }
 
 // L75: def off(self, k: int = 3) -> int:
@@ -180,7 +179,7 @@ void run(Base* b)
     SNK_ROOTS(b, (Item*) snk_h_print_arg0_39_4, (snakehead::Int) snk_h_print_arg1_39_4,
             (snakehead::Int) snk_h_print_arg2_39_4, (snakehead::Int) snk_h_print_arg3_39_4,
             (snakehead::str) snk_h_print_arg4_39_4,
-            (std::variant<snakehead::Int, std::monostate>) snk_h_print_arg5_39_4,
+            (snakehead::Optional<snakehead::Int>) snk_h_print_arg5_39_4,
             (snakehead::Int) snk_h_print_arg6_39_4, (snakehead::str) snk_h_print_text0_39_4);
 
     // L39: print(
@@ -202,7 +201,7 @@ void run(Base* b)
             SNK_KEEP(snk_h_print_arg3_39_4); SNK_CHECK(39);
     snakehead::str snk_h_print_arg4_39_4 = b->name(nullptr);
             SNK_KEEP(snk_h_print_arg4_39_4); SNK_CHECK(39);
-    std::variant<snakehead::Int, std::monostate> snk_h_print_arg5_39_4 = b->maybe(1.5);
+    snakehead::Optional<snakehead::Int> snk_h_print_arg5_39_4 = b->maybe(1.5);
             SNK_KEEP(snk_h_print_arg5_39_4); SNK_CHECK(39);
     snakehead::Int snk_h_print_arg6_39_4 = b->size();
             SNK_KEEP(snk_h_print_arg6_39_4); SNK_CHECK(39);
@@ -249,13 +248,12 @@ snakehead::str named(Base* b)
 SNK_SMALL void show(T* t)
 {
     SNK_DEF("show", 94, void);
-    SNK_ROOTS(t, (std::variant<snakehead::Int, std::monostate>) off_1, (snakehead::Any) f_1,
+    SNK_ROOTS(t, (snakehead::Optional<snakehead::Int>) off_1, (snakehead::Any) f_1,
             (std::pair<snakehead::Int, snakehead::str>) pair_1,
             (snakehead::list<snakehead::str>) names_1);
 
     // L95: print(t.off(), t.f(2) is None, t.pair(3), t.names())
-    std::variant<snakehead::Int, std::monostate> off_1 = t->off();
-            SNK_KEEP(off_1); SNK_CHECK_GC(95);
+    snakehead::Optional<snakehead::Int> off_1 = t->off();  SNK_KEEP(off_1); SNK_CHECK_GC(95);
     snakehead::Any f_1 = t->f(2);  SNK_KEEP(f_1); SNK_CHECK(95);
     bool snk_u = f_1.is_none();  SNK_DROP(f_1); SNK_GC();
     std::pair<snakehead::Int, snakehead::str> pair_1 = t->pair(3);  SNK_KEEP(pair_1); SNK_CHECK(95);

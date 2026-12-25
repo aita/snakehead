@@ -114,7 +114,7 @@ void main()
         snakehead::print(describe_1);  SNK_CHECK(56);
     }
     snakehead::print(tag_obj.make()->label());  SNK_CHECK_GC(57);
-    snakehead::print(shapes.unchecked(0) != nullptr);  SNK_DROP(shapes); SNK_GC();
+    snakehead::print(shapes.unchecked(0) != snakehead::none);  SNK_DROP(shapes); SNK_GC();
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

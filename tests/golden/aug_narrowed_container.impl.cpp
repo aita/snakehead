@@ -20,40 +20,39 @@ namespace snk::aug_narrowed_container {
 
 // L7: def __init__(self, b: bytearray | None, s: set[int] | None, d: dict[str, int] | None, u:
 //         bytearray | int) -> None:
-SNK_SMALL void H::init_(std::variant<snakehead::bytearray, std::monostate> b,
-        std::variant<snakehead::set<snakehead::Int>, std::monostate> s,
-        std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate> d,
+SNK_SMALL void H::init_(snakehead::Optional<snakehead::bytearray> b,
+        snakehead::Optional<snakehead::set<snakehead::Int>> s,
+        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>> d,
         std::variant<snakehead::bytearray, snakehead::Int> u)
 {
-    this->b = snakehead::stored<std::variant<snakehead::bytearray, std::monostate>>(this, b);
-    this->s = snakehead::stored<std::variant<snakehead::set<snakehead::Int>, std::monostate>>(this,
-            s);
+    this->b = snakehead::stored<snakehead::Optional<snakehead::bytearray>>(this, b);
+    this->s = snakehead::stored<snakehead::Optional<snakehead::set<snakehead::Int>>>(this, s);
     this->d =
-            snakehead::stored<std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
-            std::monostate>>(this, d);
+            snakehead::stored<snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>>(
+            this, d);
     this->u = snakehead::stored<std::variant<snakehead::bytearray, snakehead::Int>>(this, u);
 }
 
 // L14: def opt(y: bytearray | None) -> None:
-SNK_SMALL void opt(std::variant<snakehead::bytearray, std::monostate> y)
+SNK_SMALL void opt(snakehead::Optional<snakehead::bytearray> y)
 {
     SNK_DEF("opt", 14, void);
     SNK_ROOTS(y, (snakehead::bytearray) snk_h_held_object16_8,
             (snakehead::bytearray) snk_h_held_object17_8);
 
-    if (y.index() != 1) {
-        snakehead::bytearray snk_h_held_object16_8 = *std::get_if<0>(&y);
+    if (y != snakehead::none) {
+        snakehead::bytearray snk_h_held_object16_8 = *y;
                 SNK_KEEP(snk_h_held_object16_8, y); SNK_GC();
         snk_h_held_object16_8 += snakehead::bytes_literal<"n">();
                 SNK_KEEP(snk_h_held_object16_8); SNK_GC();
-        y = std::variant<snakehead::bytearray, std::monostate>{std::in_place_index<0>,
-                snk_h_held_object16_8};  SNK_KEEP(y); SNK_DROP(snk_h_held_object16_8);
-        snakehead::bytearray snk_h_held_object17_8 = *std::get_if<0>(&y);
+        y = snakehead::Optional<snakehead::bytearray>{snakehead::some, snk_h_held_object16_8};
+                SNK_KEEP(y); SNK_DROP(snk_h_held_object16_8);
+        snakehead::bytearray snk_h_held_object17_8 = *y;
                 SNK_KEEP(snk_h_held_object17_8, y); SNK_GC();
         snk_h_held_object17_8 *= 2;  SNK_KEEP(snk_h_held_object17_8); SNK_CHECK_GC(17);
-        y = std::variant<snakehead::bytearray, std::monostate>{std::in_place_index<0>,
-                snk_h_held_object17_8};  SNK_KEEP(y); SNK_DROP(snk_h_held_object17_8);
-        snakehead::print(*std::get_if<0>(&y));  SNK_KEEP(y); SNK_GC();
+        y = snakehead::Optional<snakehead::bytearray>{snakehead::some, snk_h_held_object17_8};
+                SNK_KEEP(y); SNK_DROP(snk_h_held_object17_8);
+        snakehead::print(*y);  SNK_KEEP(y); SNK_GC();
     }
 }
 
@@ -85,7 +84,7 @@ SNK_SMALL void uni(std::variant<snakehead::bytearray, snakehead::Int> y)
 }
 
 // L31: def oset(y: set[int] | None) -> None:
-void oset(std::variant<snakehead::set<snakehead::Int>, std::monostate> y)
+void oset(snakehead::Optional<snakehead::set<snakehead::Int>> y)
 {
     SNK_DEF("oset", 31, void);
     SNK_ROOTS(y, (snakehead::set<snakehead::Int>) snk_h_held_object33_8,
@@ -93,51 +92,49 @@ void oset(std::variant<snakehead::set<snakehead::Int>, std::monostate> y)
             (snakehead::set<snakehead::Int>) snk_h_held_object35_8,
             (snakehead::set<snakehead::Int>) snk_h_held_object36_8);
 
-    if (y.index() != 1) {
-        snakehead::set<snakehead::Int> snk_h_held_object33_8 = *std::get_if<0>(&y);
+    if (y != snakehead::none) {
+        snakehead::set<snakehead::Int> snk_h_held_object33_8 = *y;
                 SNK_KEEP(snk_h_held_object33_8, y); SNK_GC();
         snk_h_held_object33_8 |= snakehead::set<snakehead::Int>{5};
                 SNK_KEEP(snk_h_held_object33_8); SNK_GC();
-        y = std::variant<snakehead::set<snakehead::Int>, std::monostate>{std::in_place_index<0>,
+        y = snakehead::Optional<snakehead::set<snakehead::Int>>{snakehead::some,
                 snk_h_held_object33_8};  SNK_KEEP(y); SNK_DROP(snk_h_held_object33_8);
-        snakehead::set<snakehead::Int> snk_h_held_object34_8 = *std::get_if<0>(&y);
+        snakehead::set<snakehead::Int> snk_h_held_object34_8 = *y;
                 SNK_KEEP(snk_h_held_object34_8, y); SNK_GC();
         snk_h_held_object34_8 -= snakehead::set<snakehead::Int>{1};
                 SNK_KEEP(snk_h_held_object34_8); SNK_GC();
-        y = std::variant<snakehead::set<snakehead::Int>, std::monostate>{std::in_place_index<0>,
+        y = snakehead::Optional<snakehead::set<snakehead::Int>>{snakehead::some,
                 snk_h_held_object34_8};  SNK_KEEP(y); SNK_DROP(snk_h_held_object34_8);
-        snakehead::set<snakehead::Int> snk_h_held_object35_8 = *std::get_if<0>(&y);
+        snakehead::set<snakehead::Int> snk_h_held_object35_8 = *y;
                 SNK_KEEP(snk_h_held_object35_8, y); SNK_GC();
         snk_h_held_object35_8 ^= snakehead::set<snakehead::Int>{9};
                 SNK_KEEP(snk_h_held_object35_8); SNK_GC();
-        y = std::variant<snakehead::set<snakehead::Int>, std::monostate>{std::in_place_index<0>,
+        y = snakehead::Optional<snakehead::set<snakehead::Int>>{snakehead::some,
                 snk_h_held_object35_8};  SNK_KEEP(y); SNK_DROP(snk_h_held_object35_8);
-        snakehead::set<snakehead::Int> snk_h_held_object36_8 = *std::get_if<0>(&y);
+        snakehead::set<snakehead::Int> snk_h_held_object36_8 = *y;
                 SNK_KEEP(snk_h_held_object36_8, y); SNK_GC();
         snk_h_held_object36_8 &= snakehead::set_constant<snakehead::Int>({5, 9, 2});
                 SNK_KEEP(snk_h_held_object36_8); SNK_GC();
-        y = std::variant<snakehead::set<snakehead::Int>, std::monostate>{std::in_place_index<0>,
+        y = snakehead::Optional<snakehead::set<snakehead::Int>>{snakehead::some,
                 snk_h_held_object36_8};  SNK_KEEP(y); SNK_DROP(snk_h_held_object36_8);
-        snakehead::print((*std::get_if<0>(&y)).sorted());  SNK_KEEP(y); SNK_CHECK_GC(37);
+        snakehead::print((*y).sorted());  SNK_KEEP(y); SNK_CHECK_GC(37);
     }
 }
 
 // L40: def odict(y: dict[str, int] | None) -> None:
-SNK_SMALL void odict(
-        std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate> y)
+SNK_SMALL void odict(snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>> y)
 {
     SNK_DEF("odict", 40, void);
     SNK_ROOTS(y, (snakehead::dict<snakehead::str, snakehead::Int>) snk_h_held_object42_8);
 
-    if (y.index() != 1) {
-        snakehead::dict<snakehead::str, snakehead::Int> snk_h_held_object42_8 = *std::get_if<0>(&y);
+    if (y != snakehead::none) {
+        snakehead::dict<snakehead::str, snakehead::Int> snk_h_held_object42_8 = *y;
                 SNK_KEEP(snk_h_held_object42_8, y); SNK_GC();
         snk_h_held_object42_8 |= snakehead::dict<snakehead::str, snakehead::Int>{{"z", 5}};
                 SNK_KEEP(snk_h_held_object42_8); SNK_GC();
-        y = std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-                std::in_place_index<0>, snk_h_held_object42_8};
-                SNK_KEEP(y); SNK_DROP(snk_h_held_object42_8);
-        snakehead::print(*std::get_if<0>(&y));  SNK_KEEP(y); SNK_CHECK_GC(43);
+        y = snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{snakehead::some,
+                snk_h_held_object42_8};  SNK_KEEP(y); SNK_DROP(snk_h_held_object42_8);
+        snakehead::print(*y);  SNK_KEEP(y); SNK_CHECK_GC(43);
     }
 }
 
@@ -151,52 +148,52 @@ void field(H* h)
             (snakehead::dict<snakehead::str, snakehead::Int>) snk_h_held_object53_8,
             (snakehead::bytearray) snk_h_held_object55_8);
 
-    if (h->b.index() != 1) {
+    if (h->b != snakehead::none) {
         // L48: h.b += b"f"
         SNK_REQUIRE(snakehead::holds_member<0>(h->b, "field 'b' of 'H'", "bytearray",
                 "bytearray|NoneType"), 48);
-        snakehead::bytearray snk_h_held_object48_8 = *std::get_if<0>(&h->b);
+        snakehead::bytearray snk_h_held_object48_8 = *h->b;
                 SNK_KEEP(snk_h_held_object48_8); SNK_GC();
         snk_h_held_object48_8 += snakehead::bytes_literal<"f">();
                 SNK_KEEP(snk_h_held_object48_8); SNK_GC();
-        h->b = snakehead::stored<std::variant<snakehead::bytearray, std::monostate>>(h,
-                std::variant<snakehead::bytearray, std::monostate>{std::in_place_index<0>,
-                snk_h_held_object48_8});  SNK_DROP(snk_h_held_object48_8);
+        h->b = snakehead::stored<snakehead::Optional<snakehead::bytearray>>(h,
+                snakehead::Optional<snakehead::bytearray>{snakehead::some, snk_h_held_object48_8});
+                SNK_DROP(snk_h_held_object48_8);
         // L49: h.b *= 2
         SNK_REQUIRE(snakehead::holds_member<0>(h->b, "field 'b' of 'H'", "bytearray",
                 "bytearray|NoneType"), 49);
-        snakehead::bytearray snk_h_held_object49_8 = *std::get_if<0>(&h->b);
+        snakehead::bytearray snk_h_held_object49_8 = *h->b;
                 SNK_KEEP(snk_h_held_object49_8); SNK_GC();
         snk_h_held_object49_8 *= 2;  SNK_KEEP(snk_h_held_object49_8); SNK_CHECK_GC(49);
-        h->b = snakehead::stored<std::variant<snakehead::bytearray, std::monostate>>(h,
-                std::variant<snakehead::bytearray, std::monostate>{std::in_place_index<0>,
-                snk_h_held_object49_8});  SNK_DROP(snk_h_held_object49_8);
+        h->b = snakehead::stored<snakehead::Optional<snakehead::bytearray>>(h,
+                snakehead::Optional<snakehead::bytearray>{snakehead::some, snk_h_held_object49_8});
+                SNK_DROP(snk_h_held_object49_8);
     }
-    if (h->s.index() != 1) {
+    if (h->s != snakehead::none) {
         // L51: h.s |= {7}
         SNK_REQUIRE(snakehead::holds_member<0>(h->s, "field 's' of 'H'", "set", "set|NoneType"),
                 51);
-        snakehead::set<snakehead::Int> snk_h_held_object51_8 = *std::get_if<0>(&h->s);
+        snakehead::set<snakehead::Int> snk_h_held_object51_8 = *h->s;
                 SNK_KEEP(snk_h_held_object51_8); SNK_GC();
         snk_h_held_object51_8 |= snakehead::set<snakehead::Int>{7};
                 SNK_KEEP(snk_h_held_object51_8); SNK_GC();
-        h->s = snakehead::stored<std::variant<snakehead::set<snakehead::Int>, std::monostate>>(h,
-                std::variant<snakehead::set<snakehead::Int>, std::monostate>{std::in_place_index<0>,
+        h->s = snakehead::stored<snakehead::Optional<snakehead::set<snakehead::Int>>>(h,
+                snakehead::Optional<snakehead::set<snakehead::Int>>{snakehead::some,
                 snk_h_held_object51_8});  SNK_DROP(snk_h_held_object51_8);
     }
-    if (h->d.index() != 1) {
+    if (h->d != snakehead::none) {
         // L53: h.d |= {"q": 1}
         SNK_REQUIRE(snakehead::holds_member<0>(h->d, "field 'd' of 'H'", "dict", "dict|NoneType"),
                 53);
-        snakehead::dict<snakehead::str, snakehead::Int> snk_h_held_object53_8 =
-                *std::get_if<0>(&h->d);  SNK_KEEP(snk_h_held_object53_8); SNK_GC();
+        snakehead::dict<snakehead::str, snakehead::Int> snk_h_held_object53_8 = *h->d;
+                SNK_KEEP(snk_h_held_object53_8); SNK_GC();
         snk_h_held_object53_8 |= snakehead::dict<snakehead::str, snakehead::Int>{{"q", 1}};
                 SNK_KEEP(snk_h_held_object53_8); SNK_GC();
         h->d =
-                snakehead::stored<std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
-                std::monostate>>(h,
-                std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-                std::in_place_index<0>, snk_h_held_object53_8});  SNK_DROP(snk_h_held_object53_8);
+                snakehead::stored<snakehead::Optional<snakehead::dict<snakehead::str,
+                snakehead::Int>>>(h,
+                snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
+                snakehead::some, snk_h_held_object53_8});  SNK_DROP(snk_h_held_object53_8);
     }
     if (h->u.index() == 0) {
         // L55: h.u += b"u"
@@ -213,23 +210,23 @@ void field(H* h)
 }
 
 // L58: def olist(y: list[int] | None) -> None:
-SNK_SMALL void olist(std::variant<snakehead::list<snakehead::Int>, std::monostate> y)
+SNK_SMALL void olist(snakehead::Optional<snakehead::list<snakehead::Int>> y)
 {
     SNK_DEF("olist", 58, void);
     SNK_ROOTS(y, (snakehead::list<snakehead::Int>) snk_h_held_object60_8,
             (snakehead::list<snakehead::Int>) snk_h_held_object61_8);
 
-    if (y.index() != 1) {
-        snakehead::list<snakehead::Int> snk_h_held_object60_8 = *std::get_if<0>(&y);
+    if (y != snakehead::none) {
+        snakehead::list<snakehead::Int> snk_h_held_object60_8 = *y;
                 SNK_KEEP(snk_h_held_object60_8, y); SNK_GC();
         snk_h_held_object60_8 += snakehead::list<snakehead::Int>{7};
                 SNK_KEEP(snk_h_held_object60_8); SNK_GC();
-        y = std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<0>,
+        y = snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::some,
                 snk_h_held_object60_8};  SNK_KEEP(y); SNK_DROP(snk_h_held_object60_8);
-        snakehead::list<snakehead::Int> snk_h_held_object61_8 = *std::get_if<0>(&y);
+        snakehead::list<snakehead::Int> snk_h_held_object61_8 = *y;
                 SNK_KEEP(snk_h_held_object61_8, y); SNK_GC();
         snk_h_held_object61_8 *= 2;  SNK_KEEP(snk_h_held_object61_8); SNK_CHECK_GC(61);
-        y = std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<0>,
+        y = snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::some,
                 snk_h_held_object61_8};  SNK_KEEP(y);
     }
 }
@@ -281,28 +278,28 @@ void anys(snakehead::Any x)
 }
 
 // L74: def rebound(y: bytearray | None) -> bytearray | None:
-SNK_SMALL std::variant<snakehead::bytearray, std::monostate> rebound(
-        std::variant<snakehead::bytearray, std::monostate> y)
+SNK_SMALL snakehead::Optional<snakehead::bytearray> rebound(
+        snakehead::Optional<snakehead::bytearray> y)
 {
-    SNK_DEF("rebound", 74, std::variant<snakehead::bytearray, std::monostate>);
+    SNK_DEF("rebound", 74, snakehead::Optional<snakehead::bytearray>);
     SNK_ROOTS(y, (snakehead::bytearray) snk_h_held_object76_8,
             (snakehead::bytearray) snk_h_held_object78_8);
 
-    if (y.index() != 1) {
-        snakehead::bytearray snk_h_held_object76_8 = *std::get_if<0>(&y);
+    if (y != snakehead::none) {
+        snakehead::bytearray snk_h_held_object76_8 = *y;
                 SNK_KEEP(snk_h_held_object76_8, y); SNK_GC();
         snk_h_held_object76_8 += snakehead::bytes_literal<"1">();
                 SNK_KEEP(snk_h_held_object76_8); SNK_GC();
-        y = std::variant<snakehead::bytearray, std::monostate>{std::in_place_index<0>,
-                snk_h_held_object76_8};  SNK_KEEP(y); SNK_DROP(snk_h_held_object76_8);
-        y = std::variant<snakehead::bytearray, std::monostate>{std::in_place_index<0>,
-                *std::get_if<0>(&y) + snakehead::bytes_literal<"2">()};  SNK_KEEP(y, y); SNK_GC();
-        snakehead::bytearray snk_h_held_object78_8 = *std::get_if<0>(&y);
+        y = snakehead::Optional<snakehead::bytearray>{snakehead::some, snk_h_held_object76_8};
+                SNK_KEEP(y); SNK_DROP(snk_h_held_object76_8);
+        y = snakehead::Optional<snakehead::bytearray>{snakehead::some,
+                *y + snakehead::bytes_literal<"2">()};  SNK_KEEP(y, y); SNK_GC();
+        snakehead::bytearray snk_h_held_object78_8 = *y;
                 SNK_KEEP(snk_h_held_object78_8, y); SNK_GC();
         snk_h_held_object78_8 += snakehead::bytes_literal<"3">();
                 SNK_KEEP(snk_h_held_object78_8); SNK_GC();
-        y = std::variant<snakehead::bytearray, std::monostate>{std::in_place_index<0>,
-                snk_h_held_object78_8};  SNK_KEEP(y);
+        y = snakehead::Optional<snakehead::bytearray>{snakehead::some, snk_h_held_object78_8};
+                SNK_KEEP(y);
     }
     return y;
 }
@@ -315,14 +312,12 @@ void main()
             (snakehead::dict<snakehead::str, snakehead::Int>) d,
             (snakehead::list<snakehead::Int>) xs, (snakehead::list<snakehead::Any>) ys,
             (snakehead::dict<snakehead::str, snakehead::Any>) ds, (snakehead::bytearray) bs,
-            (snakehead::bytearray) b,
-            (std::variant<snakehead::bytearray, std::monostate>) rebound_1);
+            (snakehead::bytearray) b, (snakehead::Optional<snakehead::bytearray>) rebound_1);
 
     snakehead::bytearray x = snakehead::bytearray::of_view(snakehead::bytes_literal<"m">());
             SNK_KEEP(x); SNK_GC();
     ::snk::aug_narrowed_container::opt(
-            std::variant<snakehead::bytearray, std::monostate>{std::in_place_index<0>, x});
-            SNK_CHECK(84);
+            snakehead::Optional<snakehead::bytearray>{snakehead::some, x});  SNK_CHECK(84);
     snakehead::print(x);  SNK_KEEP(x); SNK_GC();
     ::snk::aug_narrowed_container::uni(
             std::variant<snakehead::bytearray, snakehead::Int>{std::in_place_index<0>, x});
@@ -333,26 +328,25 @@ void main()
     snakehead::print(x);  SNK_KEEP(x); SNK_GC();
     snakehead::set<snakehead::Int> s = snakehead::set<snakehead::Int>{1, 2};  SNK_KEEP(s);
     ::snk::aug_narrowed_container::oset(
-            std::variant<snakehead::set<snakehead::Int>, std::monostate>{std::in_place_index<0>,
-            s});  SNK_CHECK(90);
+            snakehead::Optional<snakehead::set<snakehead::Int>>{snakehead::some, s});
+            SNK_CHECK(90);
     snakehead::print(s.sorted());  SNK_CHECK_GC(91);
     snakehead::dict<snakehead::str, snakehead::Int> d =
             snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}};  SNK_KEEP(d);
     ::snk::aug_narrowed_container::odict(
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<0>, d});  SNK_CHECK(93);
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{snakehead::some,
+            d});  SNK_CHECK(93);
     snakehead::print(d);  SNK_KEEP(d); SNK_CHECK_GC(94);
     H* h = snakehead::init(snakehead::make<H>(),
-            std::variant<snakehead::bytearray, std::monostate>{std::in_place_index<0>, x},
-            std::variant<snakehead::set<snakehead::Int>, std::monostate>{std::in_place_index<0>, s},
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<0>, d},
-            std::variant<snakehead::bytearray, snakehead::Int>{std::in_place_index<0>, x});
+            snakehead::Optional<snakehead::bytearray>{snakehead::some, x},
+            snakehead::Optional<snakehead::set<snakehead::Int>>{snakehead::some, s},
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{snakehead::some,
+            d}, std::variant<snakehead::bytearray, snakehead::Int>{std::in_place_index<0>, x});
     ::snk::aug_narrowed_container::field(h);  SNK_CHECK(96);
     snakehead::list<snakehead::Int> xs{1};  SNK_KEEP(xs);
     ::snk::aug_narrowed_container::olist(
-            std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<0>,
-            xs});  SNK_CHECK(98);
+            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::some, xs});
+            SNK_CHECK(98);
     // L99: ys: list[Any] = [xs[0]]
     snakehead::Int item_1{};
     SNK_REQUIRE(xs.item(0, item_1), 99);
@@ -368,9 +362,9 @@ void main()
     snakehead::bytearray b = snakehead::bytearray::of_view(snakehead::bytes_literal<"0">());
             SNK_KEEP(b); SNK_GC();
     // L107: print(rebound(b), b)
-    std::variant<snakehead::bytearray, std::monostate> rebound_1 =
+    snakehead::Optional<snakehead::bytearray> rebound_1 =
             ::snk::aug_narrowed_container::rebound(
-            std::variant<snakehead::bytearray, std::monostate>{std::in_place_index<0>, b});
+            snakehead::Optional<snakehead::bytearray>{snakehead::some, b});
             SNK_KEEP(rebound_1); SNK_CHECK(107);
     snakehead::print(::snk::aug_narrowed_container::union_text_(rebound_1), b);
             SNK_KEEP(b); SNK_DROP(b, rebound_1); SNK_CHECK_GC(107);

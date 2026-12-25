@@ -214,7 +214,7 @@ SNK_SMALL void Condition::init_(std::variant<Lock*, RLock*, std::monostate> lock
 {
     snakehead::store(this, _lock, nullptr);
     snakehead::store(this, _rlock, nullptr);  SNK_ROOTS_IN(snakehead::ctx(), this, lock);
-    if (lock.index() == 2) {
+    if (lock == snakehead::none) {
         snakehead::store(this, _rlock, snakehead::init_rooted(snakehead::make<RLock>()));
     } else if (lock.index() == 0) {
         snakehead::store(this, _lock, *std::get_if<0>(&lock));  SNK_KEEP(lock);
@@ -234,14 +234,14 @@ bool Condition::acquire(bool blocking, double timeout)
 
     Lock* lock = snakehead::load(_lock);
             SNK_ROOTS_IN(snakehead::ctx(), this, lock, (RLock*) rlock);
-    if (lock != nullptr) {
+    if (lock != snakehead::none) {
         // L219: return lock.acquire(blocking, timeout)
         bool acquire_1 = lock->acquire(blocking, timeout);  SNK_CHECK(219);
         return acquire_1;
     }
             SNK_DROP(lock);
     RLock* rlock = snakehead::load(_rlock);  SNK_KEEP(rlock);
-    if (!(rlock != nullptr)) {
+    if (!(rlock != snakehead::none)) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK(221);
     }
     // L222: return rlock.acquire(blocking, timeout)
@@ -256,12 +256,12 @@ SNK_SMALL void Condition::release()
     SNK_LIB_FRAME(void);
 
     Lock* lock = snakehead::load(_lock);
-    if (lock != nullptr) {
+    if (lock != snakehead::none) {
         lock->release();  SNK_CHECK(228);
         return;
     }
     RLock* rlock = snakehead::load(_rlock);
-    if (!(rlock != nullptr)) {
+    if (!(rlock != snakehead::none)) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK(231);
     }
     rlock->release();  SNK_CHECK(232);
@@ -274,11 +274,11 @@ SNK_SMALL bool Condition::locked()
     SNK_LIB_FRAME(bool);
 
     Lock* lock = snakehead::load(_lock);
-    if (lock != nullptr) {
+    if (lock != snakehead::none) {
         return lock->locked();
     }
     RLock* rlock = snakehead::load(_rlock);
-    if (!(rlock != nullptr)) {
+    if (!(rlock != snakehead::none)) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK(240);
     }
     return rlock->locked();
@@ -311,7 +311,7 @@ bool Condition::_is_owned()
 
     Lock* lock = snakehead::load(_lock);
             SNK_ROOTS_IN(snakehead::ctx(), this, lock, (RLock*) rlock);
-    if (lock != nullptr) {
+    if (lock != snakehead::none) {
         // L253: if lock.acquire(False):
         //           lock.release()
         //           return False
@@ -324,7 +324,7 @@ bool Condition::_is_owned()
     }
             SNK_DROP(lock);
     RLock* rlock = snakehead::load(_rlock);  SNK_KEEP(rlock);
-    if (!(rlock != nullptr)) {
+    if (!(rlock != snakehead::none)) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK(258);
     }
     return rlock->_is_owned();
@@ -340,7 +340,7 @@ bool Condition::_is_owned()
 // awakened by a notify() or notify_all() call for the same condition
 // variable in another thread, or until the optional timeout occurs. Once
 // awakened or timed out, it re-acquires the lock and returns.
-bool Condition::wait(std::variant<double, std::monostate> timeout)
+bool Condition::wait(snakehead::Optional<double> timeout)
 {
     SNK_LIB_FRAME(bool);
     SNK_ROOTS_IN(snakehead::ctx(), this, (Lock*) waiter, (RLock*) rlock, (snakehead::Int) count,
@@ -359,20 +359,20 @@ bool Condition::wait(std::variant<double, std::monostate> timeout)
     snakehead::load(_waiters).append(waiter);
     RLock* rlock = snakehead::load(_rlock);  SNK_KEEP(rlock);
     snakehead::Int count = 0;  SNK_KEEP(count);
-    if (rlock != nullptr) {
+    if (rlock != snakehead::none) {
         count = rlock->_release_save();  SNK_KEEP(count); SNK_CHECK(280);
     } else {
         release();  SNK_CHECK(282);
     }
     bool gotit = false;
     SNK_TRY {
-        if (timeout.index() == 1) {
+        if (timeout == snakehead::none) {
             // L286: gotit = waiter.acquire()
             bool acquire_1 = waiter->acquire(true, -1.0);  SNK_CHECK(286);
             gotit = acquire_1;
-        } else if (*std::get_if<0>(&timeout) > 0) {
+        } else if (*timeout > 0) {
             // L288: gotit = waiter.acquire(True, timeout)
-            bool acquire_2 = waiter->acquire(true, *std::get_if<0>(&timeout));  SNK_CHECK(288);
+            bool acquire_2 = waiter->acquire(true, *timeout);  SNK_CHECK(288);
             gotit = acquire_2;
         } else {
             // L290: gotit = waiter.acquire(False)
@@ -380,9 +380,9 @@ bool Condition::wait(std::variant<double, std::monostate> timeout)
             gotit = acquire_3;
         }
     } SNK_FINALLY {
-        if (rlock != nullptr) {
+        if (rlock != snakehead::none) {
             rlock->_acquire_restore(count, snakehead::threading::get_ident());
-        } else if (snakehead::load(_lock) != nullptr) {
+        } else if (snakehead::load(_lock) != snakehead::none) {
             // L295: _lock_restore(self._lock)
             Lock* value_1 = snakehead::load(_lock);  SNK_KEEP(value_1);
             SNK_REQUIRE(snakehead::not_none_ok(value_1, "field '_lock' of 'Condition'", "Lock"),
@@ -403,23 +403,21 @@ bool Condition::wait(std::variant<double, std::monostate> timeout)
 // predicate should be a callable which result will be interpreted as a
 // boolean value.  A timeout may be provided giving the maximum time to
 // wait.
-bool Condition::wait_for(snakehead::fn<bool()> predicate,
-        std::variant<double, std::monostate> timeout)
+bool Condition::wait_for(snakehead::fn<bool()> predicate, snakehead::Optional<double> timeout)
 {
     SNK_LIB_FRAME(bool);
 
-    std::variant<double, std::monostate> waittime = timeout;
+    snakehead::Optional<double> waittime = timeout;
     double endtime = -1.0;  SNK_ROOTS_IN(snakehead::ctx(), this, predicate, waittime);
     bool result = predicate();
     while (!result) {
-        if (waittime.index() != 1) {
+        if (waittime != snakehead::none) {
             if (endtime < 0) {
-                endtime = snakehead::time::perf_counter() + *std::get_if<0>(&waittime);
-                        SNK_KEEP(waittime);
+                endtime = snakehead::time::perf_counter() + *waittime;  SNK_KEEP(waittime);
             } else {
-                waittime = std::variant<double, std::monostate>{std::in_place_index<0>,
+                waittime = snakehead::Optional<double>{snakehead::some,
                         endtime - snakehead::time::perf_counter()};  SNK_KEEP(waittime);
-                if (*std::get_if<0>(&waittime) <= 0) {  SNK_KEEP(waittime);
+                if (*waittime <= 0) {  SNK_KEEP(waittime);
                     break;
                 } else {  SNK_KEEP(waittime);
                 }
@@ -533,7 +531,7 @@ void Event::clear()
 // the optional timeout occurs.
 //
 // This method returns the internal flag on exit.
-bool Event::wait(std::variant<double, std::monostate> timeout)
+bool Event::wait(snakehead::Optional<double> timeout)
 {
     SNK_LIB_FRAME(bool);
 

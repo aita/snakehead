@@ -48,7 +48,7 @@ SNK_SMALL snakehead::str kind(A* a)
 // L46: def opt(b: Box[int] | None) -> int:
 SNK_SMALL snakehead::Int opt(Box<snakehead::Int>* b)
 {
-    if (b != nullptr) {
+    if (b != snakehead::none) {
         return b->v;
     }
     return -1;
@@ -235,7 +235,7 @@ void main()
             SNK_CHECK_GC(106);
     bool eq_2 = snakehead::init(num_obj_2.make(), 1.5)->eq_(snakehead::init(num_obj_3.make(), 2.5));
             SNK_CHECK_GC(106);
-    snakehead::print(b != nullptr, true, eq_1, eq_2);  SNK_DROP(b); SNK_GC();
+    snakehead::print(b != snakehead::none, true, eq_1, eq_2);  SNK_DROP(b); SNK_GC();
     std::variant<Leaf<snakehead::Int>*, Node<snakehead::Int>*> l1 =
             std::variant<Leaf<snakehead::Int>*, Node<snakehead::Int>*>{std::in_place_index<0>,
             snakehead::init_rooted(snakehead::make<Leaf<snakehead::Int>>(), 1)};

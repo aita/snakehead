@@ -45,7 +45,7 @@ std::variant<::snk::datetime::snk_h_type_date*, ::snk::datetime::datetime*> matc
             SNK_ROOTS_IN(snakehead::ctx(), match, year_str, month_str, day_str, hour_str,
                     minute_str, sec_str, micros_str, zulu_time, offset_sign_str, offset_hour_str,
                     offset_minute_str, year, month, day, hour, minute, sec, micros,
-                    (snakehead::tuple_of<std::variant<snakehead::str, std::monostate>>) groups_1,
+                    (snakehead::tuple_of<snakehead::Optional<snakehead::str>>) groups_1,
                     (
                     std::tuple<snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
                     snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
@@ -73,8 +73,8 @@ std::variant<::snk::datetime::snk_h_type_date*, ::snk::datetime::datetime*> matc
     //          offset_hour_str,
     //          offset_minute_str,
     //      ) = match.groups()
-    snakehead::tuple_of<std::variant<snakehead::str, std::monostate>> groups_1 =
-            match->groups(std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+    snakehead::tuple_of<snakehead::Optional<snakehead::str>> groups_1 =
+            match->groups(snakehead::Optional<snakehead::str>{snakehead::nothing});
             SNK_KEEP(groups_1); SNK_CHECK(72);
     std::tuple<snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
             snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
@@ -276,8 +276,7 @@ snakehead::Any cached_tz(snakehead::Any hour_str, snakehead::Any minute_str,
     ::snk::datetime::timezone* timezone_1 =
             snakehead::init(snakehead::make<::snk::datetime::timezone>(),
             snakehead::line_arg(timedelta_1),
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
-            SNK_CHECK(97);
+                    snakehead::Optional<snakehead::str>{snakehead::nothing});  SNK_CHECK(97);
     return snakehead::box(timezone_1);
 }
 
@@ -292,15 +291,15 @@ snakehead::Any cached_tz(snakehead::Any hour_str, snakehead::Any minute_str,
     snakehead::Any micros_str = snakehead::dyn::unbound();  SNK_CHECK(103);
     snakehead::Any micros = snakehead::dyn::unbound();  SNK_CHECK(103);
             SNK_ROOTS_IN(snakehead::ctx(), match, hour_str, minute_str, sec_str, micros_str, micros,
-                    (snakehead::tuple_of<std::variant<snakehead::str, std::monostate>>) groups_1,
+                    (snakehead::tuple_of<snakehead::Optional<snakehead::str>>) groups_1,
                     (
                     std::tuple<snakehead::Any, snakehead::Any, snakehead::Any,
                     snakehead::Any>) values_1, (snakehead::Int) value_1, (snakehead::str) tmp_2,
                     (snakehead::str) tmp_5, (snakehead::Int) tmp_6, (snakehead::str) tmp_7,
                     (snakehead::Int) tmp_8);
     // L103: hour_str, minute_str, sec_str, micros_str = match.groups()
-    snakehead::tuple_of<std::variant<snakehead::str, std::monostate>> groups_1 =
-            match->groups(std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+    snakehead::tuple_of<snakehead::Optional<snakehead::str>> groups_1 =
+            match->groups(snakehead::Optional<snakehead::str>{snakehead::nothing});
             SNK_KEEP(groups_1); SNK_CHECK(103);
     std::tuple<snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any> values_1 =
             [](const snakehead::Any& t) {
@@ -352,18 +351,16 @@ snakehead::Any match_to_number(::snk::re::Match<snakehead::str>* match, snakehea
 {
     SNK_LIB_FRAME(snakehead::Any);
     SNK_ROOTS_IN(snakehead::ctx(), match, parse_float,
-            (std::variant<snakehead::str, std::monostate>) snk_h_tested109_7);
+            (snakehead::Optional<snakehead::str>) snk_h_tested109_7);
 
     // L109: if match.group("floatpart"):
     //           return parse_float(match.group())
     // L109: match.group("floatpart"):
-    std::variant<snakehead::str, std::monostate> group_1 =
+    snakehead::Optional<snakehead::str> group_1 =
             match->group(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>,
             "floatpart"});  SNK_CHECK(109);
-    std::variant<snakehead::str, std::monostate> snk_h_tested109_7 = group_1;
-            SNK_KEEP(snk_h_tested109_7);
-    bool snk_h_test_answer109_7 = snk_h_tested109_7.index() != 1 &&
-            snakehead::len(*std::get_if<0>(&snk_h_tested109_7)) != 0;
+    snakehead::Optional<snakehead::str> snk_h_tested109_7 = group_1;  SNK_KEEP(snk_h_tested109_7);
+    bool snk_h_test_answer109_7 = snakehead::truthy(snk_h_tested109_7);
             SNK_KEEP(snk_h_tested109_7); SNK_DROP(snk_h_tested109_7);
     if (snk_h_test_answer109_7) {
         // L110: return parse_float(match.group())

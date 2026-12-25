@@ -46,7 +46,7 @@ void snk_h_top()
 
     ::snk::random::snk_h_init();  SNK_CHECK_GC(3);
 
-    ::snk::random::seed(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3});
+    ::snk::random::seed(snakehead::Optional<snakehead::Int>{snakehead::some, 3});
 
     for (std::int64_t i_i_1 = 0; i_i_1 < 60; ) {  SNK_GC_POLL(14);
 
@@ -60,8 +60,7 @@ void snk_h_top()
             snakehead::Int snk_h_v_ZuZu15_9_from_1 = snakehead::Int(0);
                     SNK_KEEP(snk_h_v_ZuZu15_9_from_1);
             snakehead::Int randrange_1 = ::snk::random::randrange(12,
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, 1);
-                    SNK_CHECK(15);
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing}, 1);  SNK_CHECK(15);
             snakehead::Int snk_h_v_ZuZu15_9_to_1 = randrange_1;  SNK_KEEP(snk_h_v_ZuZu15_9_to_1);
             std::int64_t snk_h_v_ZuZu15_9_a_1 = 0;
             std::int64_t snk_h_v_ZuZu15_9_b_1 = 0;
@@ -82,8 +81,8 @@ void snk_h_top()
                     // L15: [random.randrange(9) for _ in range(random.randrange(12))]
                     snakehead::Int randrange_2 =
                             ::snk::random::randrange(9,
-                            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                            1);  SNK_CHECK(15);
+                            snakehead::Optional<snakehead::Int>{snakehead::nothing}, 1);
+                            SNK_CHECK(15);
                     snk_h_comp_15_9.append(randrange_2);
                 }
             } else {
@@ -96,8 +95,8 @@ void snk_h_top()
                         // L15: [random.randrange(9) for _ in range(random.randrange(12))]
                         snakehead::Int randrange_3 =
                                 ::snk::random::randrange(9,
-                                std::variant<snakehead::Int, std::monostate>{
-                                std::in_place_index<1>}, 1);  SNK_CHECK(15);
+                                snakehead::Optional<snakehead::Int>{snakehead::nothing}, 1);
+                                SNK_CHECK(15);
                         snk_h_comp_15_9.append(randrange_3);
                     }
                 }
@@ -110,8 +109,7 @@ void snk_h_top()
             snakehead::Int snk_h_v_ZuZu16_9_from_1 = snakehead::Int(0);
                     SNK_KEEP(snk_h_v_ZuZu16_9_from_1);
             snakehead::Int randrange_4 = ::snk::random::randrange(9,
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, 1);
-                    SNK_CHECK(16);
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing}, 1);  SNK_CHECK(16);
             snakehead::Int snk_h_v_ZuZu16_9_to_1 = randrange_4;  SNK_KEEP(snk_h_v_ZuZu16_9_to_1);
             std::int64_t snk_h_v_ZuZu16_9_a_1 = 0;
             std::int64_t snk_h_v_ZuZu16_9_b_1 = 0;
@@ -132,8 +130,8 @@ void snk_h_top()
                     // L16: [random.randrange(100, 109) for _ in range(random.randrange(9))]
                     snakehead::Int randrange_5 =
                             ::snk::random::randrange(100,
-                            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                            109}, 1);  SNK_CHECK(16);
+                            snakehead::Optional<snakehead::Int>{snakehead::some, 109}, 1);
+                            SNK_CHECK(16);
                     snk_h_comp_16_9.append(randrange_5);
                 }
             } else {
@@ -146,8 +144,8 @@ void snk_h_top()
                         // L16: [random.randrange(100, 109) for _ in range(random.randrange(9))]
                         snakehead::Int randrange_6 =
                                 ::snk::random::randrange(100,
-                                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                                109}, 1);  SNK_CHECK(16);
+                                snakehead::Optional<snakehead::Int>{snakehead::some, 109}, 1);
+                                SNK_CHECK(16);
                         snk_h_comp_16_9.append(randrange_6);
                     }
                 }

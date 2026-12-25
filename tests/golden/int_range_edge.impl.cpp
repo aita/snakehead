@@ -183,8 +183,8 @@ snakehead::Int early(snakehead::Int a, snakehead::Int b)
     {
         snakehead::Int i;
         for (; i_range_1.next(i); ) {  SNK_GC_WITH(i_range_1, i); SNK_POLL(40);
-            if (
-                    i > (
+            if (i >
+                    (
                     []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
                     &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}};
                     return snakehead::bigint::constant_int(k); }())) {

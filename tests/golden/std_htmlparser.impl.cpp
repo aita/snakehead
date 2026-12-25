@@ -24,8 +24,7 @@ namespace snk::std_htmlparser {
 
 // L7: def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
 SNK_SMALL void P::handle_starttag(snakehead::str tag,
-        snakehead::list<std::pair<snakehead::str,
-        std::variant<snakehead::str, std::monostate>>> attrs)
+        snakehead::list<std::pair<snakehead::str, snakehead::Optional<snakehead::str>>> attrs)
 {
     SNK_DEF("handle_starttag", 7, void);  SNK_ROOTS(this, tag, attrs);
 
@@ -105,8 +104,7 @@ SNK_SMALL void P::handle_entityref(snakehead::str name)
 
 // L36: def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
 SNK_SMALL void Q::handle_startendtag(snakehead::str tag,
-        snakehead::list<std::pair<snakehead::str,
-        std::variant<snakehead::str, std::monostate>>> attrs)
+        snakehead::list<std::pair<snakehead::str, snakehead::Optional<snakehead::str>>> attrs)
 {
     SNK_DEF("handle_startendtag", 36, void);
 

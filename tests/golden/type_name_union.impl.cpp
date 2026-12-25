@@ -123,20 +123,19 @@ void g(std::variant<snakehead::Int, snakehead::str> x, A* y,
 }
 
 // L41: def h(a: int | None, b: str | None) -> None:
-void h(std::variant<snakehead::Int, std::monostate> a,
-        std::variant<snakehead::str, std::monostate> b)
+void h(snakehead::Optional<snakehead::Int> a, snakehead::Optional<snakehead::str> b)
 {
     SNK_DEF("h", 41, void);
 
     // L42: print(type(a).__name__, type(b).__name__)
-    std::variant<snakehead::Int, std::monostate> snk_h_part_typed_42_15 = a;
+    snakehead::Optional<snakehead::Int> snk_h_part_typed_42_15 = a;
     snakehead::str snk_h_part_type_name_42_15;
     if (snk_h_part_typed_42_15.index() == 0) {
         snk_h_part_type_name_42_15 = "int";
     } else {
         snk_h_part_type_name_42_15 = "NoneType";
     }
-    std::variant<snakehead::str, std::monostate> snk_h_part_typed_42_33 = b;
+    snakehead::Optional<snakehead::str> snk_h_part_typed_42_33 = b;
     snakehead::str snk_h_part_type_name_42_33;
     if (snk_h_part_typed_42_33.index() == 0) {
         snk_h_part_type_name_42_33 = "str";
@@ -296,12 +295,10 @@ void snk_h_top()
         snakehead::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(38);
     } SNK_END_TRY
 
-    ::snk::type_name_union::h(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-            1}, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
-            SNK_CHECK(45);
-    ::snk::type_name_union::h(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""});
-            SNK_CHECK(46);
+    ::snk::type_name_union::h(snakehead::Optional<snakehead::Int>{snakehead::some, 1},
+            snakehead::Optional<snakehead::str>{snakehead::nothing});  SNK_CHECK(45);
+    ::snk::type_name_union::h(snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::some, ""});  SNK_CHECK(46);
 
     ::snk::type_name_union::shared =
             snakehead::stored_global<std::variant<snakehead::Int, snakehead::str>>(

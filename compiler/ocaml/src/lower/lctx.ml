@@ -221,6 +221,9 @@ let rec escapes (body : stmt list) ~in_loop =
 (* Whether the module being lowered has a test: it then includes snakehead/check.hpp, whose
    macros do not cross a module boundary (in the global module fragment; the header form's header). *)
 let uses_tests = ref false
+(* Whether it reads the value of an Optional: its namespace then has the runtime's operator* (Decls), which the arguments of
+   *x do not find where the value is a number. *)
+let uses_optional = ref false
 
 (* A loop's safe point (SPEC.md 4.6), the first statement of its body, where Effects.polls says
    it polls: SNK_POLL at the loop's line in a function with a frame, elsewhere (a

@@ -58,7 +58,7 @@ SNK_SMALL snakehead::str second(snakehead::str a,
 
     // L30: return a if p is None else a + path_of(p)
     snakehead::str value_1;  SNK_ROOTS(a, p, value_1, (snakehead::str) path_of_1);
-    if (p.index() == 2) {
+    if (p == snakehead::none) {
         value_1 = a;  SNK_KEEP(value_1);
     } else {
         snakehead::str path_of_1 = ::snk::protocol_or_str::path_of(

@@ -140,7 +140,7 @@ SNK_SMALL snakehead::Int f(snakehead::Int w, snakehead::Int h)
 SNK_SMALL snakehead::Int g(P* p, P* q, snakehead::Int k)
 {
     p->n += 1;
-    if (q != nullptr) {
+    if (q != snakehead::none) {
         q->n += k;
         return p->n + q->n;
     }

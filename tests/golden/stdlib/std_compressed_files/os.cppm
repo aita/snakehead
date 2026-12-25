@@ -37,6 +37,8 @@ import snakehead_osbase;
 
 namespace snk::os {
 
+using snakehead::operator*;
+
 // snakehead.ffi: the C types of the module's cdata
 constexpr snakehead::ffi::CType ffi_type_char_{"char", snakehead::ffi::CKind::number, sizeof(char),
         nullptr, -1, nullptr, nullptr, false};
@@ -630,11 +632,10 @@ void chmod(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path,
 // If times is None and ns is unspecified, utime uses the current time.
 // Specifying tuples for both times and ns is an error.
 void utime(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path,
-        std::variant<std::pair<double, double>, std::monostate> times =
-        std::variant<std::pair<double, double>, std::monostate>{std::in_place_index<1>},
-        std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate> ns =
-        std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate>{
-        std::in_place_index<1>});
+        snakehead::Optional<std::pair<double, double>> times =
+        snakehead::Optional<std::pair<double, double>>{snakehead::nothing},
+        snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>> ns =
+        snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>>{snakehead::nothing});
 
 }  // namespace snk::os
 
@@ -664,9 +665,9 @@ snakehead::Int write(snakehead::Int fd, snakehead::bytes data);
 // Get an environment variable, return None if it doesn't exist.
 // The optional second argument can specify an alternate default.
 // key, default and the result are str.
-SNK_SMALL std::variant<snakehead::str, std::monostate> getenv(snakehead::str key,
-        std::variant<snakehead::str, std::monostate> default_ =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+SNK_SMALL snakehead::Optional<snakehead::str> getenv(snakehead::str key,
+        snakehead::Optional<snakehead::str> default_ =
+        snakehead::Optional<snakehead::str>{snakehead::nothing});
 
 // L664: def urandom(size: int, /) -> bytes:
 // Return a bytes object containing random bytes suitable for cryptographic use.

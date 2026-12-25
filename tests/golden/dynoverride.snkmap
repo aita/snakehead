@@ -72,45 +72,45 @@ f 93 97 64 f
 f 107 111 70 names
 g 114
 120 75 def off(self, k: int = 3) -> int:
-134 76 return k
-138 78 def __eq__(self, o: object) -> bool:
-140 79 return isinstance(o, U)
-144 81 def __hash__(self) -> int:
-146 82 return 7
-150 84 def __repr__(self) -> str:
-152 85 return "U"
-156 87 def __lt__(self, o: "U") -> bool:
-161 88 return self.off() < o.off()
-f 157 164 87 __lt__
-167 90 def __add__(self, n: int) -> int:
-172 91 return self.off() + n
-f 168 174 90 __add__
-177 38 def run(b: Base) -> None:
-195 39 print(
-218 48 b.note("t")
-f 178 219 38 run
-222 51 def named(b: Base) -> str:
-229 52 try:
-231 53 return b.name(Item(4))
-l 230 234
-236 55 return f"TypeError {e}"
-l 235 239
-241 57 return f"ValueError {e}"
-l 240 244
-245 52 try:
-f 223 246 51 named
-249 94 def show(t: T) -> None:
-257 95 print(t.off(), t.f(2) is None, t.pair(3), t.names())
-f 250 266 94 show
-268 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
-f 269 275 100 <lambda>
-278 98 def same(a: U, b: U) -> None:
-285 99 try:
-287 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
-l 286 305
-307 102 print("Bad", e)
-l 306 309
-f 279 310 98 same
+133 76 return k
+137 78 def __eq__(self, o: object) -> bool:
+139 79 return isinstance(o, U)
+143 81 def __hash__(self) -> int:
+145 82 return 7
+149 84 def __repr__(self) -> str:
+151 85 return "U"
+155 87 def __lt__(self, o: "U") -> bool:
+160 88 return self.off() < o.off()
+f 156 163 87 __lt__
+166 90 def __add__(self, n: int) -> int:
+171 91 return self.off() + n
+f 167 173 90 __add__
+176 38 def run(b: Base) -> None:
+194 39 print(
+217 48 b.note("t")
+f 177 218 38 run
+221 51 def named(b: Base) -> str:
+228 52 try:
+230 53 return b.name(Item(4))
+l 229 233
+235 55 return f"TypeError {e}"
+l 234 238
+240 57 return f"ValueError {e}"
+l 239 243
+244 52 try:
+f 222 245 51 named
+248 94 def show(t: T) -> None:
+256 95 print(t.off(), t.f(2) is None, t.pair(3), t.names())
+f 249 264 94 show
+266 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
+f 267 273 100 <lambda>
+276 98 def same(a: U, b: U) -> None:
+283 99 try:
+285 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
+l 284 303
+305 102 print("Bad", e)
+l 304 307
+f 277 308 98 same
 file dynoverride.cppm dynoverride.py
 27 9 class A(bases.Base):
 73 31 class B(A):

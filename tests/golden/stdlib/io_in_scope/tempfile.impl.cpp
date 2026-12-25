@@ -1410,7 +1410,7 @@ SNK_SMALL NamedBinaryFile* NamedBinaryFile::file()
 
 // L263: def read(self, size: int | None = -1, /) -> bytes:
 // Read and return up to n bytes.
-snakehead::bytes NamedBinaryFile::read(std::variant<snakehead::Int, std::monostate> size)
+snakehead::bytes NamedBinaryFile::read(snakehead::Optional<snakehead::Int> size)
 {
     SNK_LIB_FRAME(snakehead::bytes);  SNK_ROOTS_IN(snakehead::ctx(), this, size);
 
@@ -1425,7 +1425,7 @@ snakehead::bytes NamedBinaryFile::read(std::variant<snakehead::Int, std::monosta
 }
 
 // L269: def readline(self, size: int | None = -1, /) -> bytes:
-snakehead::bytes NamedBinaryFile::readline(std::variant<snakehead::Int, std::monostate> size)
+snakehead::bytes NamedBinaryFile::readline(snakehead::Optional<snakehead::Int> size)
 {
     SNK_LIB_FRAME(snakehead::bytes);  SNK_ROOTS_IN(snakehead::ctx(), this, size);
 
@@ -1485,9 +1485,9 @@ SNK_SMALL void NamedBinaryFile::cleanup()
 // L300: def __init__(self, raw: FileIO, path: str, mode: str, buffering: int, encoding: str | None,
 //         errors: str | None, newline: str | None, delete: bool, delete_on_close: bool) -> None:
 void NamedTextFile::init_(::snk::io::FileIO* raw, snakehead::str path, snakehead::str mode,
-        snakehead::Int buffering, std::variant<snakehead::str, std::monostate> encoding,
-        std::variant<snakehead::str, std::monostate> errors,
-        std::variant<snakehead::str, std::monostate> newline, bool delete_, bool delete_on_close)
+        snakehead::Int buffering, snakehead::Optional<snakehead::str> encoding,
+        snakehead::Optional<snakehead::str> errors, snakehead::Optional<snakehead::str> newline,
+        bool delete_, bool delete_on_close)
 {
     SNK_LIB_FRAME(void);
 
@@ -1569,8 +1569,8 @@ SNK_SMALL void NamedTextFile::cleanup()
 
 // L454: def __init__(self, suffix: str | None = None, prefix: str | None = None, dir: StrPath |
 //         None = None, ignore_cleanup_errors: bool = False, *, delete: bool = True) -> None:
-SNK_SMALL void TemporaryDirectory::init_(std::variant<snakehead::str, std::monostate> suffix,
-        std::variant<snakehead::str, std::monostate> prefix,
+SNK_SMALL void TemporaryDirectory::init_(snakehead::Optional<snakehead::str> suffix,
+        snakehead::Optional<snakehead::str> prefix,
         std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate> dir,
         bool ignore_cleanup_errors, bool delete_)
 {
@@ -1663,20 +1663,17 @@ snakehead::list<snakehead::str> _candidate_tempdir_list()
 
     snakehead::list<snakehead::str> dirlist;
             SNK_ROOTS_IN(snakehead::ctx(), dirlist, (snakehead::shadow::ErasedWide) snk_held_24,
-                    (snakehead::str) envname,
-                    (std::variant<snakehead::str, std::monostate>) dirname,
+                    (snakehead::str) envname, (snakehead::Optional<snakehead::str>) dirname,
                     (snakehead::str) expanduser_1, (snakehead::str) expandvars_1);
     {
         auto&& snk_held_24 = snakehead::list<snakehead::str>{"TMPDIR", "TEMP", "TMP"};
                 SNK_KEEP(snk_held_24);
         for (snakehead::str envname : snk_held_24) {  SNK_KEEP(envname);
-            std::variant<snakehead::str, std::monostate> dirname =
+            snakehead::Optional<snakehead::str> dirname =
                     ::snk::os::getenv(envname,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
-                    SNK_KEEP(dirname);
-            if (dirname.index() != 1 && snakehead::len(*std::get_if<0>(&dirname)) != 0) {
-                        SNK_KEEP(dirname);
-                dirlist.append(*std::get_if<0>(&dirname));  SNK_KEEP(dirname);
+                    snakehead::Optional<snakehead::str>{snakehead::nothing});  SNK_KEEP(dirname);
+            if (snakehead::truthy(dirname)) {  SNK_KEEP(dirname);
+                dirlist.append(*dirname);  SNK_KEEP(dirname);
             } else {  SNK_KEEP(dirname);
             }
                     SNK_DROP(dirname);
@@ -1773,11 +1770,11 @@ snakehead::str gettempdir()
 {
     SNK_LIB_FRAME(snakehead::str);
 
-    std::variant<snakehead::str, std::monostate> known = ::snk::tempfile::tempdir;
+    snakehead::Optional<snakehead::str> known = ::snk::tempfile::tempdir;
             SNK_ROOTS_IN(snakehead::ctx(), known, (snakehead::list<snakehead::str>) dirlist,
                     (snakehead::str) name, (snakehead::str) value_1, (snakehead::str) directory);
-    if (known.index() != 1) {
-        return *std::get_if<0>(&known);
+    if (known != snakehead::none) {
+        return *known;
     }
             SNK_DROP(known);
     snakehead::list<snakehead::str> dirlist = ::snk::tempfile::_candidate_tempdir_list();
@@ -1800,9 +1797,8 @@ snakehead::str gettempdir()
         bool _usable_1 = ::snk::tempfile::_usable(directory);  SNK_CHECK(105);
         if (_usable_1) {
             ::snk::tempfile::tempdir =
-                    snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                    directory});
+                    snakehead::stored_global<snakehead::Optional<snakehead::str>>(
+                    snakehead::Optional<snakehead::str>{snakehead::some, directory});
             return directory;
         }
                 SNK_DROP(directory);
@@ -1826,7 +1822,7 @@ SNK_SMALL snakehead::str _place(
 
     // L117: return gettempdir() if dir is None else os.fspath(dir)
     snakehead::str value_1;  SNK_ROOTS_IN(snakehead::ctx(), dir, value_1);
-    if (dir.index() == 2) {
+    if (dir == snakehead::none) {
         snakehead::str gettempdir_1 = ::snk::tempfile::gettempdir();  SNK_CHECK(117);
         value_1 = gettempdir_1;  SNK_KEEP(value_1);
     } else {
@@ -1869,9 +1865,8 @@ namespace snk::tempfile {
 // descriptor is not inherited by children of this process.
 //
 // Caller is responsible for deleting the file when done with it.
-std::pair<snakehead::Int, snakehead::str> mkstemp(
-        std::variant<snakehead::str, std::monostate> suffix,
-        std::variant<snakehead::str, std::monostate> prefix,
+std::pair<snakehead::Int, snakehead::str> mkstemp(snakehead::Optional<snakehead::str> suffix,
+        snakehead::Optional<snakehead::str> prefix,
         std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate> dir,
         bool text)
 {
@@ -1882,9 +1877,9 @@ std::pair<snakehead::Int, snakehead::str> mkstemp(
             SNK_ROOTS_IN(snakehead::ctx(), suffix, prefix, dir, result, (snakehead::str) pre,
                     (snakehead::str) suf, (snakehead::str) _place_1, (snakehead::str) directory,
                     (snakehead::Int) flags, (snakehead::str) _random_name_1, (snakehead::str) file);
-    snakehead::str pre = prefix.index() == 1 ? "tmp" : *std::get_if<0>(&prefix);
+    snakehead::str pre = prefix == snakehead::none ? "tmp" : *prefix;
             SNK_KEEP(pre, prefix); SNK_DROP(prefix);
-    snakehead::str suf = suffix.index() == 1 ? "" : *std::get_if<0>(&suffix);
+    snakehead::str suf = suffix == snakehead::none ? "" : *suffix;
             SNK_KEEP(suf, suffix); SNK_DROP(suffix);
     // L150: directory = os.path.abspath(_place(dir))
     snakehead::str _place_1 = ::snk::tempfile::_place(dir);  SNK_KEEP(_place_1); SNK_CHECK(150);
@@ -1957,17 +1952,17 @@ std::pair<snakehead::Int, snakehead::str> mkstemp(
 // creating user.
 //
 // Caller is responsible for deleting the directory when done with it.
-snakehead::str mkdtemp(std::variant<snakehead::str, std::monostate> suffix,
-        std::variant<snakehead::str, std::monostate> prefix,
+snakehead::str mkdtemp(snakehead::Optional<snakehead::str> suffix,
+        snakehead::Optional<snakehead::str> prefix,
         std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate> dir)
 {
     SNK_LIB_FRAME(snakehead::str);
     SNK_ROOTS_IN(snakehead::ctx(), suffix, prefix, dir, (snakehead::str) pre, (snakehead::str) suf,
             (snakehead::str) directory, (snakehead::str) _random_name_1, (snakehead::str) file);
 
-    snakehead::str pre = prefix.index() == 1 ? "tmp" : *std::get_if<0>(&prefix);
+    snakehead::str pre = prefix == snakehead::none ? "tmp" : *prefix;
             SNK_KEEP(pre, prefix); SNK_DROP(prefix);
-    snakehead::str suf = suffix.index() == 1 ? "" : *std::get_if<0>(&suffix);
+    snakehead::str suf = suffix == snakehead::none ? "" : *suffix;
             SNK_KEEP(suf, suffix); SNK_DROP(suffix);
     snakehead::str directory = ::snk::tempfile::_place(dir);  SNK_KEEP(directory); SNK_CHECK(180);
     for (std::int64_t seq = 0; seq < TMP_MAX_; seq++) {
@@ -2063,12 +2058,11 @@ namespace snk::tempfile {
 // the creating process is terminated abruptly with a SIGKILL signal.
 // Windows can delete the file even in this case.
 std::variant<NamedBinaryFile*, NamedTextFile*> NamedTemporaryFile(snakehead::str mode,
-        snakehead::Int buffering, std::variant<snakehead::str, std::monostate> encoding,
-        std::variant<snakehead::str, std::monostate> newline,
-        std::variant<snakehead::str, std::monostate> suffix,
-        std::variant<snakehead::str, std::monostate> prefix,
+        snakehead::Int buffering, snakehead::Optional<snakehead::str> encoding,
+        snakehead::Optional<snakehead::str> newline, snakehead::Optional<snakehead::str> suffix,
+        snakehead::Optional<snakehead::str> prefix,
         std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate> dir,
-        bool delete_, std::variant<snakehead::str, std::monostate> errors, bool delete_on_close)
+        bool delete_, snakehead::Optional<snakehead::str> errors, bool delete_on_close)
 {
     SNK_LIB_FRAME(std::variant<NamedBinaryFile*, NamedTextFile*>);
 
@@ -2216,9 +2210,8 @@ void snk_h_top()
     ::snk::tempfile::BINARY_ = snakehead::stored_global<snakehead::Int>(sys_open_flag_1);
             SNK_CHECK(39);
 
-    ::snk::tempfile::tempdir =
-            snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+    ::snk::tempfile::tempdir = snakehead::stored_global<snakehead::Optional<snakehead::str>>(
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
 }
 
 // The module's initialisation (../../stdlib/tempfile.py's top): it runs once, at the first import

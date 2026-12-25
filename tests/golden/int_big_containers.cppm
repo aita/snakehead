@@ -16,6 +16,12 @@ export module int_big_containers;
 
 import snakehead;
 
+namespace snk::int_big_containers {
+
+using snakehead::operator*;
+
+}  // namespace snk::int_big_containers
+
 export namespace snk::int_big_containers {
 
 inline constexpr const char* snk_file_ = "int_big_containers.py";

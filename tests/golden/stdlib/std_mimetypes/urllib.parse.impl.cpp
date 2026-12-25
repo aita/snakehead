@@ -45,51 +45,47 @@ void SplitResult::init_(snakehead::str scheme, snakehead::str netloc, snakehead:
 }
 
 // L301: def username(self) -> str | None:
-SNK_SMALL std::variant<snakehead::str, std::monostate> SplitResult::username()
+SNK_SMALL snakehead::Optional<snakehead::str> SplitResult::username()
 {
-    SNK_LIB_FRAME(std::variant<snakehead::str, std::monostate>);
-    SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(snakehead::Optional<snakehead::str>);  SNK_ROOTS_IN(snakehead::ctx(), this);
 
     // L302: return _userinfo(self.netloc)[0]
-    std::pair<std::variant<snakehead::str, std::monostate>,
-            std::variant<snakehead::str, std::monostate>> _userinfo_1 =
+    std::pair<snakehead::Optional<snakehead::str>,
+            snakehead::Optional<snakehead::str>> _userinfo_1 =
             ::snk::urllib::parse::_userinfo(netloc);  SNK_CHECK(302);
     return std::get<0>(_userinfo_1);
 }
 
 // L305: def password(self) -> str | None:
-SNK_SMALL std::variant<snakehead::str, std::monostate> SplitResult::password()
+SNK_SMALL snakehead::Optional<snakehead::str> SplitResult::password()
 {
-    SNK_LIB_FRAME(std::variant<snakehead::str, std::monostate>);
-    SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(snakehead::Optional<snakehead::str>);  SNK_ROOTS_IN(snakehead::ctx(), this);
 
     // L306: return _userinfo(self.netloc)[1]
-    std::pair<std::variant<snakehead::str, std::monostate>,
-            std::variant<snakehead::str, std::monostate>> _userinfo_1 =
+    std::pair<snakehead::Optional<snakehead::str>,
+            snakehead::Optional<snakehead::str>> _userinfo_1 =
             ::snk::urllib::parse::_userinfo(netloc);  SNK_CHECK(306);
     return std::get<1>(_userinfo_1);
 }
 
 // L309: def hostname(self) -> str | None:
-SNK_SMALL std::variant<snakehead::str, std::monostate> SplitResult::hostname()
+SNK_SMALL snakehead::Optional<snakehead::str> SplitResult::hostname()
 {
-    SNK_LIB_FRAME(std::variant<snakehead::str, std::monostate>);
-    SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(snakehead::Optional<snakehead::str>);  SNK_ROOTS_IN(snakehead::ctx(), this);
 
     // L310: return _hostname(self.netloc)
-    std::variant<snakehead::str, std::monostate> _hostname_1 =
-            ::snk::urllib::parse::_hostname(netloc);  SNK_CHECK(310);
+    snakehead::Optional<snakehead::str> _hostname_1 = ::snk::urllib::parse::_hostname(netloc);
+            SNK_CHECK(310);
     return _hostname_1;
 }
 
 // L313: def port(self) -> int | None:
-SNK_SMALL std::variant<snakehead::Int, std::monostate> SplitResult::port()
+SNK_SMALL snakehead::Optional<snakehead::Int> SplitResult::port()
 {
-    SNK_LIB_FRAME(std::variant<snakehead::Int, std::monostate>);
-    SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(snakehead::Optional<snakehead::Int>);  SNK_ROOTS_IN(snakehead::ctx(), this);
 
     // L314: return _port(self.netloc)
-    std::variant<snakehead::Int, std::monostate> _port_1 = ::snk::urllib::parse::_port(netloc);
+    snakehead::Optional<snakehead::Int> _port_1 = ::snk::urllib::parse::_port(netloc);
             SNK_CHECK(314);
     return _port_1;
 }
@@ -115,51 +111,47 @@ void ParseResult::init_(snakehead::str scheme, snakehead::str netloc, snakehead:
 }
 
 // L329: def username(self) -> str | None:
-SNK_SMALL std::variant<snakehead::str, std::monostate> ParseResult::username()
+SNK_SMALL snakehead::Optional<snakehead::str> ParseResult::username()
 {
-    SNK_LIB_FRAME(std::variant<snakehead::str, std::monostate>);
-    SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(snakehead::Optional<snakehead::str>);  SNK_ROOTS_IN(snakehead::ctx(), this);
 
     // L330: return _userinfo(self.netloc)[0]
-    std::pair<std::variant<snakehead::str, std::monostate>,
-            std::variant<snakehead::str, std::monostate>> _userinfo_1 =
+    std::pair<snakehead::Optional<snakehead::str>,
+            snakehead::Optional<snakehead::str>> _userinfo_1 =
             ::snk::urllib::parse::_userinfo(netloc);  SNK_CHECK(330);
     return std::get<0>(_userinfo_1);
 }
 
 // L333: def password(self) -> str | None:
-SNK_SMALL std::variant<snakehead::str, std::monostate> ParseResult::password()
+SNK_SMALL snakehead::Optional<snakehead::str> ParseResult::password()
 {
-    SNK_LIB_FRAME(std::variant<snakehead::str, std::monostate>);
-    SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(snakehead::Optional<snakehead::str>);  SNK_ROOTS_IN(snakehead::ctx(), this);
 
     // L334: return _userinfo(self.netloc)[1]
-    std::pair<std::variant<snakehead::str, std::monostate>,
-            std::variant<snakehead::str, std::monostate>> _userinfo_1 =
+    std::pair<snakehead::Optional<snakehead::str>,
+            snakehead::Optional<snakehead::str>> _userinfo_1 =
             ::snk::urllib::parse::_userinfo(netloc);  SNK_CHECK(334);
     return std::get<1>(_userinfo_1);
 }
 
 // L337: def hostname(self) -> str | None:
-SNK_SMALL std::variant<snakehead::str, std::monostate> ParseResult::hostname()
+SNK_SMALL snakehead::Optional<snakehead::str> ParseResult::hostname()
 {
-    SNK_LIB_FRAME(std::variant<snakehead::str, std::monostate>);
-    SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(snakehead::Optional<snakehead::str>);  SNK_ROOTS_IN(snakehead::ctx(), this);
 
     // L338: return _hostname(self.netloc)
-    std::variant<snakehead::str, std::monostate> _hostname_1 =
-            ::snk::urllib::parse::_hostname(netloc);  SNK_CHECK(338);
+    snakehead::Optional<snakehead::str> _hostname_1 = ::snk::urllib::parse::_hostname(netloc);
+            SNK_CHECK(338);
     return _hostname_1;
 }
 
 // L341: def port(self) -> int | None:
-SNK_SMALL std::variant<snakehead::Int, std::monostate> ParseResult::port()
+SNK_SMALL snakehead::Optional<snakehead::Int> ParseResult::port()
 {
-    SNK_LIB_FRAME(std::variant<snakehead::Int, std::monostate>);
-    SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(snakehead::Optional<snakehead::Int>);  SNK_ROOTS_IN(snakehead::ctx(), this);
 
     // L342: return _port(self.netloc)
-    std::variant<snakehead::Int, std::monostate> _port_1 = ::snk::urllib::parse::_port(netloc);
+    snakehead::Optional<snakehead::Int> _port_1 = ::snk::urllib::parse::_port(netloc);
             SNK_CHECK(342);
     return _port_1;
 }
@@ -177,34 +169,32 @@ SNK_SMALL snakehead::str ParseResult::geturl()
 namespace snk::urllib::parse {
 
 // L245: def _userinfo(netloc: str) -> tuple[str | None, str | None]:
-SNK_SMALL std::pair<std::variant<snakehead::str, std::monostate>,
-        std::variant<snakehead::str, std::monostate>> _userinfo(snakehead::str netloc)
+SNK_SMALL std::pair<snakehead::Optional<snakehead::str>,
+        snakehead::Optional<snakehead::str>> _userinfo(snakehead::str netloc)
 {
     SNK_LIB_FRAME(
-            std::pair<std::variant<snakehead::str, std::monostate>,
-            std::variant<snakehead::str, std::monostate>>);
+            std::pair<snakehead::Optional<snakehead::str>, snakehead::Optional<snakehead::str>>);
     SNK_ROOTS_IN(snakehead::ctx(), netloc, (snakehead::shadow::ErasedWide) snk_held_22,
             (snakehead::shadow::ErasedWide) snk_held_23);
 
     auto snk_held_22 = netloc.rpartition("@");  SNK_KEEP(snk_held_22); SNK_DROP(netloc);
     auto& [userinfo, have_info, _] = snk_held_22;  SNK_CHECK(246);
     if (snakehead::len(have_info) == 0) {
-        return {std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}};
+        return {snakehead::Optional<snakehead::str>{snakehead::nothing},
+                snakehead::Optional<snakehead::str>{snakehead::nothing}};
     }
     auto snk_held_23 = userinfo.partition(":");  SNK_KEEP(snk_held_23);
     auto& [username, have_password, password] = snk_held_23;  SNK_CHECK(249);
-    return {std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, username},
+    return {snakehead::Optional<snakehead::str>{snakehead::some, username},
             snakehead::len(have_password) != 0
-            ? std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, password}
-            : std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}};
+            ? snakehead::Optional<snakehead::str>{snakehead::some, password}
+            : snakehead::Optional<snakehead::str>{snakehead::nothing}};
 }
 
 // L253: def _hostinfo(netloc: str) -> tuple[str, str | None]:
-std::pair<snakehead::str, std::variant<snakehead::str, std::monostate>> _hostinfo(
-        snakehead::str netloc)
+std::pair<snakehead::str, snakehead::Optional<snakehead::str>> _hostinfo(snakehead::str netloc)
 {
-    SNK_LIB_FRAME(std::pair<snakehead::str, std::variant<snakehead::str, std::monostate>>);
+    SNK_LIB_FRAME(std::pair<snakehead::str, snakehead::Optional<snakehead::str>>);
     SNK_ROOTS_IN(snakehead::ctx(), netloc, (snakehead::str) hostinfo,
             (snakehead::shadow::ErasedWide) snk_held_24, (snakehead::str) hostname,
             (snakehead::str) port,
@@ -239,60 +229,59 @@ std::pair<snakehead::str, std::variant<snakehead::str, std::monostate>> _hostinf
         port = std::get<2>(values_2);  SNK_KEEP(port, values_2);
     }
     return {hostname, snakehead::len(port) != 0
-            ? std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, port}
-            : std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}};
+            ? snakehead::Optional<snakehead::str>{snakehead::some, port}
+            : snakehead::Optional<snakehead::str>{snakehead::nothing}};
 }
 
 // L264: def _hostname(netloc: str) -> str | None:
-SNK_SMALL std::variant<snakehead::str, std::monostate> _hostname(snakehead::str netloc)
+SNK_SMALL snakehead::Optional<snakehead::str> _hostname(snakehead::str netloc)
 {
-    SNK_LIB_FRAME(std::variant<snakehead::str, std::monostate>);
+    SNK_LIB_FRAME(snakehead::Optional<snakehead::str>);
     SNK_ROOTS_IN(snakehead::ctx(), (snakehead::str) hostname,
             (snakehead::shadow::ErasedWide) snk_held_25);
 
     // L265: hostname = _hostinfo(netloc)[0]
-    std::pair<snakehead::str, std::variant<snakehead::str, std::monostate>> _hostinfo_1 =
+    std::pair<snakehead::str, snakehead::Optional<snakehead::str>> _hostinfo_1 =
             ::snk::urllib::parse::_hostinfo(netloc);  SNK_CHECK(265);
     snakehead::str hostname = std::get<0>(_hostinfo_1);  SNK_KEEP(hostname);
     if (snakehead::len(hostname) == 0) {
-        return std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
+        return snakehead::Optional<snakehead::str>{snakehead::nothing};
     }
     auto snk_held_25 = hostname.partition("%");  SNK_KEEP(snk_held_25); SNK_DROP(hostname);
     auto& [name, percent, zone] = snk_held_25;  SNK_CHECK(269);
-    return std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
+    return snakehead::Optional<snakehead::str>{snakehead::some,
             snakehead::format(name.lower(), percent, zone)};
 }
 
 // L273: def _port(netloc: str) -> int | None:
-std::variant<snakehead::Int, std::monostate> _port(snakehead::str netloc)
+snakehead::Optional<snakehead::Int> _port(snakehead::str netloc)
 {
-    SNK_LIB_FRAME(std::variant<snakehead::Int, std::monostate>);
-    SNK_ROOTS_IN(snakehead::ctx(), (std::variant<snakehead::str, std::monostate>) port,
+    SNK_LIB_FRAME(snakehead::Optional<snakehead::Int>);
+    SNK_ROOTS_IN(snakehead::ctx(), (snakehead::Optional<snakehead::str>) port,
             (snakehead::Int) number);
 
     // L274: port = _hostinfo(netloc)[1]
-    std::pair<snakehead::str, std::variant<snakehead::str, std::monostate>> _hostinfo_1 =
+    std::pair<snakehead::str, snakehead::Optional<snakehead::str>> _hostinfo_1 =
             ::snk::urllib::parse::_hostinfo(netloc);  SNK_CHECK(274);
-    std::variant<snakehead::str, std::monostate> port = std::get<1>(_hostinfo_1);  SNK_KEEP(port);
-    if (port.index() == 1) {
-        return std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
+    snakehead::Optional<snakehead::str> port = std::get<1>(_hostinfo_1);  SNK_KEEP(port);
+    if (port == snakehead::none) {
+        return snakehead::Optional<snakehead::Int>{snakehead::nothing};
     }
-    if (!((*std::get_if<0>(&port)).isdigit_() && (*std::get_if<0>(&port)).isascii_())) {
-                SNK_KEEP(port);
+    if (!((*port).isdigit_() && (*port).isascii_())) {  SNK_KEEP(port);
         // L278: raise ValueError(f"Port could not be cast to integer value as {port!r}")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
                 snakehead::box(snakehead::format("Port could not be cast to integer value as ",
-                snakehead::repr(*std::get_if<0>(&port))))), 278);
+                snakehead::repr(*port)))), 278);
     } else {  SNK_KEEP(port);
     }
-    snakehead::Int number = snakehead::parse_int(*std::get_if<0>(&port));
+    snakehead::Int number = snakehead::parse_int(*port);
             SNK_KEEP(number, port); SNK_DROP(port); SNK_CHECK(279);
     if (!(0 <= number && number <= 65535)) {
         // L281: raise ValueError("Port out of range 0-65535")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
                 snakehead::box(snakehead::str("Port out of range 0-65535"))), 281);
     }
-    return std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, number};
+    return snakehead::Optional<snakehead::Int>{snakehead::some, number};
 }
 
 // L350: def _is_ipv4(s: str) -> bool:
@@ -512,25 +501,22 @@ void _check_bracketed_netloc(snakehead::str netloc)
 // L442: def _split(url: str, scheme: str | None, allow_fragments: bool) -> tuple[str | None, str |
 //         None, str, str | None, str | None]:
 // the parts of a URL, None for one that is not there
-std::tuple<std::variant<snakehead::str, std::monostate>,
-        std::variant<snakehead::str, std::monostate>, snakehead::str,
-        std::variant<snakehead::str, std::monostate>,
-        std::variant<snakehead::str, std::monostate>> _split(snakehead::str url,
-        std::variant<snakehead::str, std::monostate> scheme, bool allow_fragments)
+std::tuple<snakehead::Optional<snakehead::str>, snakehead::Optional<snakehead::str>, snakehead::str,
+        snakehead::Optional<snakehead::str>,
+        snakehead::Optional<snakehead::str>> _split(snakehead::str url,
+        snakehead::Optional<snakehead::str> scheme, bool allow_fragments)
 {
     SNK_LIB_FRAME(
-            std::tuple<std::variant<snakehead::str, std::monostate>,
-            std::variant<snakehead::str, std::monostate>, snakehead::str,
-            std::variant<snakehead::str, std::monostate>,
-            std::variant<snakehead::str, std::monostate>>);
-    SNK_ROOTS_IN(snakehead::ctx(), url, scheme,
-            (std::variant<snakehead::str, std::monostate>) netloc,
-            (std::variant<snakehead::str, std::monostate>) query,
-            (std::variant<snakehead::str, std::monostate>) fragment, (snakehead::Int) i,
-            (snakehead::str) c, (snakehead::str) item_1,
-            (snakehead::shadow::ErasedWide) snk_held_31, (snakehead::Int) delim,
-            (snakehead::shadow::ErasedWide) snk_held_32, (snakehead::str) c_item_2,
-            (snakehead::str) host, (snakehead::str) _, (snakehead::str) rest,
+            std::tuple<snakehead::Optional<snakehead::str>, snakehead::Optional<snakehead::str>,
+            snakehead::str, snakehead::Optional<snakehead::str>,
+            snakehead::Optional<snakehead::str>>);
+    SNK_ROOTS_IN(snakehead::ctx(), url, scheme, (snakehead::Optional<snakehead::str>) netloc,
+            (snakehead::Optional<snakehead::str>) query,
+            (snakehead::Optional<snakehead::str>) fragment, (snakehead::Int) i, (snakehead::str) c,
+            (snakehead::str) item_1, (snakehead::shadow::ErasedWide) snk_held_31,
+            (snakehead::Int) delim, (snakehead::shadow::ErasedWide) snk_held_32,
+            (snakehead::str) c_item_2, (snakehead::str) host, (snakehead::str) _,
+            (snakehead::str) rest,
             (std::tuple<snakehead::str, snakehead::str, snakehead::str>) values_3,
             (std::tuple<snakehead::str, snakehead::str, snakehead::str>) values_4,
             (snakehead::shadow::ErasedWide) snk_held_33, (snakehead::str) c_item_3);
@@ -541,21 +527,20 @@ std::tuple<std::variant<snakehead::str, std::monostate>,
             "\000\001\002\003\004\005\006\007\010\t\n\013\014\r\016\017\020\021\022\023\024\025\026\027\030\031\032\033\034\035\036\037 ",
             33)));  SNK_KEEP(url);
     url = url.replace("\t", "").replace("\r", "").replace("\n", "");  SNK_KEEP(url);
-    if (scheme.index() != 1) {
-        scheme = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                (*std::get_if<0>(&scheme)).strip(
-                snakehead::str(std::string_view(
+    if (scheme != snakehead::none) {
+        scheme = snakehead::Optional<snakehead::str>{snakehead::some,
+                (*scheme).strip(snakehead::str(
+                std::string_view(
                 "\000\001\002\003\004\005\006\007\010\t\n\013\014\r\016\017\020\021\022\023\024\025\026\027\030\031\032\033\034\035\036\037 ",
                 33))).replace("\t", "").replace("\r", "").replace("\n", "")};
                 SNK_KEEP(scheme, scheme);
     }
-    std::variant<snakehead::str, std::monostate> netloc =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};  SNK_KEEP(netloc);
-    std::variant<snakehead::str, std::monostate> query =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};  SNK_KEEP(query);
-    std::variant<snakehead::str, std::monostate> fragment =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
-            SNK_KEEP(fragment);
+    snakehead::Optional<snakehead::str> netloc =
+            snakehead::Optional<snakehead::str>{snakehead::nothing};  SNK_KEEP(netloc);
+    snakehead::Optional<snakehead::str> query =
+            snakehead::Optional<snakehead::str>{snakehead::nothing};  SNK_KEEP(query);
+    snakehead::Optional<snakehead::str> fragment =
+            snakehead::Optional<snakehead::str>{snakehead::nothing};  SNK_KEEP(fragment);
     snakehead::Int i = url.find(":");  SNK_KEEP(i);
     snakehead::str c;  SNK_KEEP(c);
     // L453: if i > 0 and url[0].isascii() and url[0].isalpha():
@@ -591,7 +576,7 @@ std::tuple<std::variant<snakehead::str, std::monostate>,
                         url.slice(i.value() + 1, snakehead::len(url))};  SNK_KEEP(i);
                 snakehead::str snk_h_unpacked460_12_0 = values_1.first;
                 url = values_1.second;  SNK_KEEP(url);
-                scheme = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
+                scheme = snakehead::Optional<snakehead::str>{snakehead::some,
                         snk_h_unpacked460_12_0};  SNK_KEEP(scheme);
             }
         }
@@ -624,7 +609,7 @@ std::tuple<std::variant<snakehead::str, std::monostate>,
         if (host.contains("[") && host.contains("]")) {
             ::snk::urllib::parse::_check_bracketed_netloc(host);  SNK_CHECK(471);
         }
-        netloc = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, host};
+        netloc = snakehead::Optional<snakehead::str>{snakehead::some, host};
                 SNK_KEEP(netloc); SNK_DROP(host);
     }
     snakehead::str _;  SNK_KEEP(_);
@@ -636,8 +621,7 @@ std::tuple<std::variant<snakehead::str, std::monostate>,
         url = std::get<0>(values_3);  SNK_KEEP(url, values_3);
         _ = std::get<1>(values_3);  SNK_KEEP(_, values_3);
         rest = std::get<2>(values_3);  SNK_KEEP(rest, values_3); SNK_DROP(values_3);
-        fragment = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, rest};
-                SNK_KEEP(fragment);
+        fragment = snakehead::Optional<snakehead::str>{snakehead::some, rest};  SNK_KEEP(fragment);
     }
     if (url.contains("?")) {
         // L477: url, _, rest = url.partition("?")
@@ -646,13 +630,12 @@ std::tuple<std::variant<snakehead::str, std::monostate>,
         url = std::get<0>(values_4);  SNK_KEEP(url, values_4);
         _ = std::get<1>(values_4);  SNK_KEEP(_, values_4);
         rest = std::get<2>(values_4);  SNK_KEEP(rest, values_4); SNK_DROP(values_4);
-        query = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, rest};
-                SNK_KEEP(query);
+        query = snakehead::Optional<snakehead::str>{snakehead::some, rest};  SNK_KEEP(query);
     }
             SNK_DROP(_, rest);
-    if (netloc.index() != 1 && !(*std::get_if<0>(&netloc)).isascii_()) {  SNK_KEEP(netloc);
+    if (netloc != snakehead::none && !(*netloc).isascii_()) {  SNK_KEEP(netloc);
         {
-            auto&& snk_held_33 = (*std::get_if<0>(&netloc)).chars();  SNK_KEEP(snk_held_33, netloc);
+            auto&& snk_held_33 = (*netloc).chars();  SNK_KEEP(snk_held_33, netloc);
             for (snakehead::str c_item_3 : snk_held_33) {  SNK_KEEP(c_item_3);
                 c = c_item_3;  SNK_KEEP(c);
                 if (snakehead::text_has("⁇⁈⁉℀℁℅℆⩴︓︖﹕﹖﹟﹫＃／：？＠",
@@ -660,7 +643,7 @@ std::tuple<std::variant<snakehead::str, std::monostate>,
                     // L482: raise ValueError("netloc '" + netloc + "' contains invalid characters
                     //         under NFKC normalization")
                     SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                            snakehead::box(snakehead::format("netloc '", *std::get_if<0>(&netloc),
+                            snakehead::box(snakehead::format("netloc '", *netloc,
                             "' contains invalid characters under NFKC normalization"))), 482);
                 }
             }
@@ -672,39 +655,36 @@ std::tuple<std::variant<snakehead::str, std::monostate>,
 
 // L486: def _join_parts(scheme: str | None, netloc: str | None, url: str, query: str | None,
 //         fragment: str | None) -> str:
-snakehead::str _join_parts(std::variant<snakehead::str, std::monostate> scheme,
-        std::variant<snakehead::str, std::monostate> netloc, snakehead::str url,
-        std::variant<snakehead::str, std::monostate> query,
-        std::variant<snakehead::str, std::monostate> fragment)
+snakehead::str _join_parts(snakehead::Optional<snakehead::str> scheme,
+        snakehead::Optional<snakehead::str> netloc, snakehead::str url,
+        snakehead::Optional<snakehead::str> query, snakehead::Optional<snakehead::str> fragment)
 {
     std::uint64_t url_room = 0;
             SNK_ROOTS_IN(snakehead::ctx(), scheme, netloc, url, query, fragment);
-    if (netloc.index() != 1) {
+    if (netloc != snakehead::none) {
         if (snakehead::len(url) != 0 && url.slice(0, 1) != "/") {
             url_room = 0;
             url = "/" + url;  SNK_KEEP(url);
         }
         url_room = 0;
-        url = snakehead::format("//", *std::get_if<0>(&netloc), url);  SNK_KEEP(url, netloc, url);
+        url = snakehead::format("//", *netloc, url);  SNK_KEEP(url, netloc, url);
     } else if (url.slice(0, 2) == "//") {
         url_room = 0;
         url = "//" + url;  SNK_KEEP(url);
     }
             SNK_DROP(netloc);
-    if (scheme.index() != 1 && snakehead::len(*std::get_if<0>(&scheme)) != 0) {  SNK_KEEP(scheme);
+    if (snakehead::truthy(scheme)) {  SNK_KEEP(scheme);
         url_room = 0;
-        url = snakehead::format(*std::get_if<0>(&scheme), ":", url);  SNK_KEEP(url, scheme, url);
+        url = snakehead::format(*scheme, ":", url);  SNK_KEEP(url, scheme, url);
     } else {  SNK_KEEP(scheme);
     }
             SNK_DROP(scheme);
-    if (query.index() != 1) {
-        url = snakehead::own::append(url, url_room, "?", *std::get_if<0>(&query));
-                SNK_KEEP(url, query, url);
+    if (query != snakehead::none) {
+        url = snakehead::own::append(url, url_room, "?", *query);  SNK_KEEP(url, query, url);
     }
             SNK_DROP(query);
-    if (fragment.index() != 1) {
-        url = snakehead::own::append(url, url_room, "#", *std::get_if<0>(&fragment));
-                SNK_KEEP(url, fragment, url);
+    if (fragment != snakehead::none) {
+        url = snakehead::own::append(url, url_room, "#", *fragment);  SNK_KEEP(url, fragment, url);
     }
     return snakehead::own::share(url, url_room);
 }
@@ -716,18 +696,16 @@ snakehead::str _unsplit(snakehead::str scheme, snakehead::str netloc, snakehead:
         snakehead::str query, snakehead::str fragment, snakehead::str params)
 {
     std::uint64_t url_room = 0;
-    std::variant<snakehead::str, std::monostate> host =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, netloc};
+    snakehead::Optional<snakehead::str> host =
+            snakehead::Optional<snakehead::str>{snakehead::some, netloc};
             SNK_ROOTS_IN(snakehead::ctx(), scheme, netloc, url, query, fragment, params, host);
     if (snakehead::len(netloc) == 0) {
         if (snakehead::len(scheme) != 0 &&
                 snakehead::py_contains(::snk::urllib::parse::_uses_netloc, scheme) &&
                 (snakehead::len(url) == 0 || url.slice(0, 1) == "/")) {  SNK_KEEP(scheme);
-            host = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""};
-                    SNK_KEEP(host);
+            host = snakehead::Optional<snakehead::str>{snakehead::some, ""};  SNK_KEEP(host);
         } else {  SNK_KEEP(scheme);
-            host = std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
-                    SNK_KEEP(host);
+            host = snakehead::Optional<snakehead::str>{snakehead::nothing};  SNK_KEEP(host);
         }
     }
             SNK_DROP(netloc);
@@ -736,15 +714,13 @@ snakehead::str _unsplit(snakehead::str scheme, snakehead::str netloc, snakehead:
     }
             SNK_DROP(params);
     return ::snk::urllib::parse::_join_parts(snakehead::len(scheme) != 0
-            ? std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, scheme}
-            : std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, host,
+            ? snakehead::Optional<snakehead::str>{snakehead::some, scheme}
+            : snakehead::Optional<snakehead::str>{snakehead::nothing}, host,
             snakehead::own::share(url, url_room),
-            snakehead::len(query) != 0
-            ? std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, query}
-            : std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            snakehead::len(fragment) != 0
-            ? std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, fragment}
-            : std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            snakehead::len(query) != 0 ? snakehead::Optional<snakehead::str>{snakehead::some, query}
+            : snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::len(fragment) != 0 ? snakehead::Optional<snakehead::str>{snakehead::some,
+            fragment} : snakehead::Optional<snakehead::str>{snakehead::nothing});
 }
 
 }  // namespace snk::urllib::parse
@@ -765,24 +741,20 @@ SNK_SMALL SplitResult* urlsplit(snakehead::str url, snakehead::str scheme, bool 
     SNK_LIB_FRAME(SplitResult*);
     SNK_ROOTS_IN(snakehead::ctx(), scheme,
             (
-            std::tuple<std::variant<snakehead::str, std::monostate>,
-            std::variant<snakehead::str, std::monostate>, snakehead::str,
-            std::variant<snakehead::str, std::monostate>,
-            std::variant<snakehead::str, std::monostate>>) snk_held_34);
+            std::tuple<snakehead::Optional<snakehead::str>, snakehead::Optional<snakehead::str>,
+            snakehead::str, snakehead::Optional<snakehead::str>,
+            snakehead::Optional<snakehead::str>>) snk_held_34);
 
-    std::tuple<std::variant<snakehead::str, std::monostate>,
-            std::variant<snakehead::str, std::monostate>, snakehead::str,
-            std::variant<snakehead::str, std::monostate>,
-            std::variant<snakehead::str, std::monostate>> snk_held_34 =
+    std::tuple<snakehead::Optional<snakehead::str>, snakehead::Optional<snakehead::str>,
+            snakehead::str, snakehead::Optional<snakehead::str>,
+            snakehead::Optional<snakehead::str>> snk_held_34 =
             ::snk::urllib::parse::_split(url,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, scheme},
-            allow_fragments);  SNK_KEEP(snk_held_34); SNK_DROP(scheme);
+            snakehead::Optional<snakehead::str>{snakehead::some, scheme}, allow_fragments);
+            SNK_KEEP(snk_held_34); SNK_DROP(scheme);
     auto& [found, netloc, path, query, fragment] = snk_held_34;  SNK_CHECK(526);
     return snakehead::init_rooted(snakehead::make<SplitResult>(),
-            found.index() == 1 ? "" : *std::get_if<0>(&found),
-            netloc.index() == 1 ? "" : *std::get_if<0>(&netloc), path,
-            query.index() == 1 ? "" : *std::get_if<0>(&query),
-            fragment.index() == 1 ? "" : *std::get_if<0>(&fragment));
+            found == snakehead::none ? "" : *found, netloc == snakehead::none ? "" : *netloc, path,
+            query == snakehead::none ? "" : *query, fragment == snakehead::none ? "" : *fragment);
 }
 
 // L531: def urlparse(url: str, scheme: str = "", allow_fragments: bool = True) -> ParseResult:

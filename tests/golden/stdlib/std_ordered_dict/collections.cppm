@@ -41,6 +41,12 @@ export module collections;
 
 import snakehead;
 
+namespace snk::collections {
+
+using snakehead::operator*;
+
+}  // namespace snk::collections
+
 export namespace snk::collections {
 
 template <class K, class V> struct OrderedDict;
@@ -252,8 +258,8 @@ struct OrderedDict : snakehead::Object {
     snakehead::str str_();
 
     void init_(snakehead::Iterator<std::pair<K, V>>* iterable = nullptr,
-            std::variant<snakehead::dict<K, V>, std::monostate> _mapping =
-            std::variant<snakehead::dict<K, V>, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::dict<K, V>> _mapping =
+            snakehead::Optional<snakehead::dict<K, V>>{snakehead::nothing});
 
     snakehead::dict<K, V> _dict();
 
@@ -286,8 +292,8 @@ struct OrderedDict : snakehead::Object {
     odict_items<K, V>* items();
 
     void update(snakehead::Iterator<std::pair<K, V>>* iterable = nullptr,
-            std::variant<snakehead::dict<K, V>, std::monostate> _mapping =
-            std::variant<snakehead::dict<K, V>, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::dict<K, V>> _mapping =
+            snakehead::Optional<snakehead::dict<K, V>>{snakehead::nothing});
 
     void clear();
 
@@ -393,7 +399,7 @@ template <class K, class V> bool _links<K, V>::snk_h_step(K& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        while (curr != nullptr) {
+        while (curr != snakehead::none) {
             if (od->_state != state_) {
                 // L468: raise RuntimeError("OrderedDict mutated during iteration")
                 snakehead::raise(snakehead::exception_with<snakehead::RuntimeError>(
@@ -496,7 +502,7 @@ template <class K, class V> bool _links_reversed<K, V>::snk_h_step(K& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        while (curr != nullptr) {
+        while (curr != snakehead::none) {
             if (od->_state != state_) {
                 // L477: raise RuntimeError("OrderedDict mutated during iteration")
                 snakehead::raise(snakehead::exception_with<snakehead::RuntimeError>(
@@ -1006,7 +1012,7 @@ template <class K, class V> snakehead::str odict_items<K, V>::repr_()
 //         V] | None = None) -> None:
 template <class K,
         class V> void OrderedDict<K, V>::init_(snakehead::Iterator<std::pair<K, V>>* iterable,
-        std::variant<snakehead::dict<K, V>, std::monostate> _mapping)
+        snakehead::Optional<snakehead::dict<K, V>> _mapping)
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), this, iterable, _mapping);
 
@@ -1051,7 +1057,7 @@ template <class K, class V> void OrderedDict<K, V>::_append(Link_<K>* link)
     Link_<K>* last = _last;
     link->prev = last;
     link->next = nullptr;
-    if (last == nullptr) {
+    if (last == snakehead::none) {
         _first = link;
     } else {
         last->next = link;
@@ -1065,12 +1071,12 @@ template <class K, class V> void OrderedDict<K, V>::_unlink(Link_<K>* link)
 {
     Link_<K>* before = link->prev;
     Link_<K>* after = link->next;
-    if (before == nullptr) {
+    if (before == snakehead::none) {
         _first = after;
     } else {
         before->next = after;
     }
-    if (after == nullptr) {
+    if (after == snakehead::none) {
         _last = before;
     } else {
         after->prev = before;
@@ -1199,7 +1205,7 @@ template <class K, class V> odict_items<K, V>* OrderedDict<K, V>::items()
 // D.update([E, ]**F) -> None.  Update D from mapping/iterable E and F.
 template <class K,
         class V> void OrderedDict<K, V>::update(snakehead::Iterator<std::pair<K, V>>* iterable,
-        std::variant<snakehead::dict<K, V>, std::monostate> _mapping)
+        snakehead::Optional<snakehead::dict<K, V>> _mapping)
 {
     SNK_LIB_FRAME(void);
 
@@ -1209,7 +1215,7 @@ template <class K,
                     (std::pair<K, V>) snk_h_item654_16,
                     (snakehead::Iterator<std::pair<K, V>>*) generator_1,
                     (snakehead::shadow::ErasedWide) snk_held_2, (std::pair<K, V>) snk_h_item657_16);
-    if (iterable != nullptr) {
+    if (iterable != snakehead::none) {
         std::pair<K, V> snk_h_item654_16 = snakehead::unset<std::pair<K, V>>();
                 SNK_KEEP(snk_h_item654_16);
         // L654: for key, value in iterable:
@@ -1225,10 +1231,9 @@ template <class K,
                 SNK_KEEP(snk_h_item654_16); SNK_DROP(generator_1, snk_h_item654_16); SNK_CHECK(654);
     }
             SNK_DROP(iterable);
-    if (_mapping.index() != 1) {
+    if (_mapping != snakehead::none) {
         {
-            auto&& snk_held_2 = (*std::get_if<0>(&_mapping)).items();
-                    SNK_KEEP(snk_held_2, _mapping);
+            auto&& snk_held_2 = (*_mapping).items();  SNK_KEEP(snk_held_2, _mapping);
             for (std::pair<K, V> snk_h_item657_16 : snk_held_2) {  SNK_KEEP(snk_h_item657_16);
                 // L657: for key, value in _mapping.items():
                 std::pair<K, V> values_2 = snk_h_item657_16;
@@ -1302,7 +1307,7 @@ template <class K, class V> std::pair<K, V> OrderedDict<K, V>::popitem(bool last
     SNK_LIB_FRAME(std::pair<K, V>);
 
     Link_<K>* link = last ? static_cast<Link_<K>*>(_last) : static_cast<Link_<K>*>(_first);
-    if (link == nullptr) {
+    if (link == snakehead::none) {
         // L696: raise KeyError("dictionary is empty")
         SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(
                 snakehead::box(snakehead::str("dictionary is empty"))), 696);
@@ -1339,7 +1344,7 @@ template <class K, class V> void OrderedDict<K, V>::move_to_end(K key, bool last
     Link_<K>* first = _first;
     link->prev = nullptr;
     link->next = first;
-    if (first == nullptr) {
+    if (first == snakehead::none) {
         _last = link;
     } else {
         first->prev = link;
@@ -1379,8 +1384,8 @@ template <class K, class V> OrderedDict<K, V>* OrderedDict<K, V>::copy()
     snakehead::dict<K, V> _as_dict_1 = _as_dict();  SNK_KEEP(_as_dict_1); SNK_CHECK(734);
     OrderedDict<K, V>* ordereddict_1 =
             snakehead::init_rooted(snakehead::make<OrderedDict<K, V>>(), nullptr,
-            std::variant<snakehead::dict<K, V>, std::monostate>{std::in_place_index<0>,
-            _as_dict_1});  SNK_CHECK(734);
+            snakehead::Optional<snakehead::dict<K, V>>{snakehead::some, _as_dict_1});
+            SNK_CHECK(734);
     return ordereddict_1;
 }
 
@@ -1448,8 +1453,8 @@ template <class K,
     SNK_ROOTS_IN(snakehead::ctx(), this, value, (OrderedDict<K, V>*) d);
 
     OrderedDict<K, V>* d = copy();  SNK_KEEP(d); SNK_CHECK(746);
-    d->update(nullptr, std::variant<snakehead::dict<K, V>, std::monostate>{std::in_place_index<0>,
-            value});  SNK_CHECK(747);
+    d->update(nullptr, snakehead::Optional<snakehead::dict<K, V>>{snakehead::some, value});
+            SNK_CHECK(747);
     return d;
 }
 
@@ -1459,8 +1464,8 @@ template <class K,
 {
     SNK_LIB_FRAME(OrderedDict<K, V>*);  SNK_ROOTS_IN(snakehead::ctx(), this, value);
 
-    update(nullptr, std::variant<snakehead::dict<K, V>, std::monostate>{std::in_place_index<0>,
-            value});  SNK_CHECK(751);
+    update(nullptr, snakehead::Optional<snakehead::dict<K, V>>{snakehead::some, value});
+            SNK_CHECK(751);
     return this;
 }
 

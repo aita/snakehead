@@ -35,15 +35,14 @@ namespace snk::compression::zstd {
 
 // L35: def __init__(self, zstd_dict: Any, options: dict[int, int] | None) -> None:
 SNK_SMALL void ZstdDecoder_::init_(snakehead::Any zstd_dict,
-        std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate> options)
+        snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>> options)
 {
     SNK_LIB_FRAME(void);
 
     _zstd_dict = snakehead::stored<snakehead::Any>(this, zstd_dict);
     _options =
-            snakehead::stored<std::variant<snakehead::dict<snakehead::Int, snakehead::Int>,
-            std::monostate>>(this, options);
-            SNK_ROOTS_IN(snakehead::ctx(), this, zstd_dict, options);
+            snakehead::stored<snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>>(
+            this, options);  SNK_ROOTS_IN(snakehead::ctx(), this, zstd_dict, options);
     // L38: self._stream: ZstdDecompressor = ZstdDecompressor(zstd_dict, options)
     ::snk::_zstd::ZstdDecompressor* zstddecompressor_1 =
             snakehead::init_rooted(snakehead::make<::snk::_zstd::ZstdDecompressor>(), zstd_dict,
@@ -99,9 +98,8 @@ namespace snk::compression::zstd {
 //         None = None, options: dict[int, int] | None = None, zstd_dict: Any = None) -> None:
 void ZstdFile::init_(
         std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
-        snakehead::str> file, snakehead::str mode,
-        std::variant<snakehead::Int, std::monostate> level,
-        std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate> options,
+        snakehead::str> file, snakehead::str mode, snakehead::Optional<snakehead::Int> level,
+        snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>> options,
         snakehead::Any zstd_dict)
 {
     SNK_LIB_FRAME(void);
@@ -124,7 +122,7 @@ void ZstdFile::init_(
     //          raise ValueError(f"Invalid mode: {kind!r}")
     bool tmp_1 = snakehead::dyn::eq(kind, snakehead::box(snakehead::str("r")));  SNK_CHECK(91);
     if (tmp_1) {
-        if (level.index() != 1) {
+        if (level != snakehead::none) {
             // L93: raise TypeError("level is illegal in read mode")
             SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
                     snakehead::box(snakehead::str("level is illegal in read mode"))), 93);
@@ -166,7 +164,7 @@ void ZstdFile::init_(
             SNK_KEEP(underlying_1); SNK_CHECK(98);
     ::snk::compression::_streams::CompressedFile::init_(underlying_1, !(file.index() == 1));
     _compressor = compressor;
-    if (compressor == nullptr) {
+    if (compressor == snakehead::none) {
         SNK_TRY {
             // L102: self._reader = DecompressReader(self._fp, _ZstdDecoder(zstd_dict, options))
             snakehead::Any snk_u = snakehead::box(this);  SNK_KEEP(snk_u);
@@ -206,7 +204,7 @@ SNK_SMALL snakehead::bytes ZstdFile::_packed(snakehead::bytes data)
 
     // L112: return b"" if self._compressor is None else self._compressor.compress(data)
     snakehead::bytes value_1;  SNK_ROOTS_IN(snakehead::ctx(), this, data, value_1);
-    if (_compressor == nullptr) {
+    if (_compressor == snakehead::none) {
         value_1 = snakehead::bytes_literal<"">();  SNK_KEEP(value_1);
     } else {
         SNK_REQUIRE(snakehead::not_none_attr_ok(_compressor, "compress"), 112);
@@ -252,7 +250,7 @@ snakehead::bytes ZstdFile::_rest()
 // L119: def mode(self) -> str:
 SNK_SMALL snakehead::str ZstdFile::mode()
 {
-    return _reader == nullptr && !_closed ? snakehead::str("wb") : snakehead::str("rb");
+    return _reader == snakehead::none && !_closed ? snakehead::str("wb") : snakehead::str("rb");
 }
 
 // L122: def seek(self, offset: int, whence: int = 0) -> int:
@@ -337,12 +335,10 @@ SNK_SMALL snakehead::Int ZstdFile::snk_h_get4_FLUSH_FRAME()
 //         io.TextIOWrapper:
 std::variant<::snk::io::TextIOWrapper*, ZstdFile*> open(
         std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
-        snakehead::str> file, snakehead::str mode,
-        std::variant<snakehead::Int, std::monostate> level,
-        std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate> options,
-        snakehead::Any zstd_dict, std::variant<snakehead::str, std::monostate> encoding,
-        std::variant<snakehead::str, std::monostate> errors,
-        std::variant<snakehead::str, std::monostate> newline)
+        snakehead::str> file, snakehead::str mode, snakehead::Optional<snakehead::Int> level,
+        snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>> options,
+        snakehead::Any zstd_dict, snakehead::Optional<snakehead::str> encoding,
+        snakehead::Optional<snakehead::str> errors, snakehead::Optional<snakehead::str> newline)
 {
     SNK_LIB_FRAME(std::variant<::snk::io::TextIOWrapper*, ZstdFile*>);
 

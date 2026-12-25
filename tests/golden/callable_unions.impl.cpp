@@ -109,7 +109,7 @@ SNK_SMALL snakehead::str opt(
 {
     SNK_DEF("opt", 12, snakehead::str);
 
-    if (f.index() == 2) {
+    if (f == snakehead::none) {
         return "none";
     }
             SNK_ROOTS(f, (snakehead::str) result_1);

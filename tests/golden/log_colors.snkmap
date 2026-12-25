@@ -1,12 +1,12 @@
 snakehead-sourcemap 1
 file _snakehead_log.cppm ../../stdlib/_snakehead_log.py
-79 129 class Record:
-170 173 class _BuiltIn:
-185 207 class _Planned:
-200 226 class _Streamed:
-224 238 class _Std:
-243 342 class _State:
-262 469 class Logger:
+85 129 class Record:
+176 173 class _BuiltIn:
+191 207 class _Planned:
+206 226 class _Streamed:
+230 238 class _Std:
+249 342 class _State:
+268 469 class Logger:
 file _snakehead_log.impl.cpp ../../stdlib/_snakehead_log.py
 55 145 def with_values(self) -> Record:
 60 147 return self._with_values({})
@@ -147,31 +147,31 @@ file _snakehead_log.impl.cpp ../../stdlib/_snakehead_log.py
 677 377 thread = _thread()
 678 378 stack = _state.stacks.get(thread)
 682 379 sink = stack[-1] if stack is not None else _state.sink
-693 380 sink(Record(_now(), level, logger, msg, values, file, line, func, thread, "", "", ""))
-l 676 696
-697 382 _sink_raised(e)
-l 697 698
-699 384 _leave_sink()
-l 699 700
-709 464 def _untyped() -> None:
-715 465 raise TypeError("snakehead.log: a call that logs is made where the program is compiled, which needs the Logger's type: annotate it (x: log.Logger)")
-726 515 def _logger(name: str, values: dict[str, Any]) -> Logger:
-729 516 return Logger(name, values)
-733 534 def error(msg: str, /) -> None:
-737 535 _untyped()
-738 536 _deliver({}, "", ERROR, msg, "", 0, "")
-743 539 def log(level: int, msg: str, /) -> None:
-747 540 _untyped()
-748 541 _deliver({}, "", level, msg, "", 0, "")
-753 552 def logger(name: str, /) -> Logger:
-757 553 return _logger(name, {})
-761 185 _made: Final[list[_BuiltIn]] = []
-769 348 _state: Final = _State()
-771 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
-785 185 _made: Final[list[_BuiltIn]] = []
+692 380 sink(Record(_now(), level, logger, msg, values, file, line, func, thread, "", "", ""))
+l 676 695
+696 382 _sink_raised(e)
+l 696 697
+698 384 _leave_sink()
+l 698 699
+708 464 def _untyped() -> None:
+714 465 raise TypeError("snakehead.log: a call that logs is made where the program is compiled, which needs the Logger's type: annotate it (x: log.Logger)")
+725 515 def _logger(name: str, values: dict[str, Any]) -> Logger:
+728 516 return Logger(name, values)
+732 534 def error(msg: str, /) -> None:
+736 535 _untyped()
+737 536 _deliver({}, "", ERROR, msg, "", 0, "")
+742 539 def log(level: int, msg: str, /) -> None:
+746 540 _untyped()
+747 541 _deliver({}, "", level, msg, "", 0, "")
+752 552 def logger(name: str, /) -> Logger:
+756 553 return _logger(name, {})
+760 185 _made: Final[list[_BuiltIn]] = []
+768 348 _state: Final = _State()
+770 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
+784 185 _made: Final[list[_BuiltIn]] = []
 file log_colors.cppm log_colors.py
 0 27 main()
-22 6 class Out:
+28 6 class Out:
 file log_colors.impl.cpp log_colors.py
 0 27 main()
 22 7 def write(self, s: str, /) -> int:
@@ -179,21 +179,21 @@ file log_colors.impl.cpp log_colors.py
 27 9 return len(s)
 f 23 28 7 write
 31 12 def main() -> None:
-44 13 log.configure(sink=log.Text(Out(), color=True, time=False), level=0)
-55 14 for level in (5, 10, 15, 20, 30, 35, 40, 50, 60):
-71 15 log.log(level, "m", key="v", d={"x": 1})
-88 16 try:
-90 17 raise KeyError("k")
+40 13 log.configure(sink=log.Text(Out(), color=True, time=False), level=0)
+50 14 for level in (5, 10, 15, 20, 30, 35, 40, 50, 60):
+66 15 log.log(level, "m", key="v", d={"x": 1})
+82 16 try:
+84 17 raise KeyError("k")
+l 83 86
+87 19 e.add_note("noted")
+88 20 try:
+90 21 raise ValueError() from e
 l 89 92
-93 19 e.add_note("noted")
-94 20 try:
-96 21 raise ValueError() from e
-l 95 98
-99 23 log.error("failed", error=f, after=[1])
-l 99 114
-l 93 115
-f 32 116 12 main
-119 3 from snakehead import log
-f 120 124 1 <module>
-142 12 def main() -> None:
-147 27 main()
+93 23 log.error("failed", error=f, after=[1])
+l 93 106
+l 87 107
+f 32 108 12 main
+111 3 from snakehead import log
+f 112 116 1 <module>
+134 12 def main() -> None:
+139 27 main()

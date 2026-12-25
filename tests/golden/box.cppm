@@ -56,7 +56,7 @@ export namespace snk::box {
 struct Box : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<snakehead::str, std::monostate> _level{};
+    snakehead::Optional<snakehead::str> _level{};
     snakehead::Int stores{};
     snakehead::Any anything{};
     snakehead::Any dyn_attrs_{};
@@ -65,10 +65,10 @@ struct Box : snakehead::Object {
     SNK_SMALL void init_();
 
     // L14: def level(self) -> str | None:
-    virtual std::variant<snakehead::str, std::monostate> level();
+    virtual snakehead::Optional<snakehead::str> level();
 
     // L18: def level(self, value: str | None) -> None:
-    virtual void snk_h_set_level(std::variant<snakehead::str, std::monostate> value);
+    virtual void snk_h_set_level(snakehead::Optional<snakehead::str> value);
 
     // L25: def fixed(self) -> int:
     SNK_SMALL snakehead::Int fixed();
@@ -82,10 +82,10 @@ struct Loud : Box {
     static const snakehead::Descriptor descriptor;
 
     // L31: def level(self) -> str | None:
-    SNK_SMALL std::variant<snakehead::str, std::monostate> level() override;
+    SNK_SMALL snakehead::Optional<snakehead::str> level() override;
 
     // L35: def level(self, value: str | None) -> None:
-    SNK_SMALL void snk_h_set_level(std::variant<snakehead::str, std::monostate> value) override;
+    SNK_SMALL void snk_h_set_level(snakehead::Optional<snakehead::str> value) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -108,10 +108,10 @@ inline const snakehead::dyn::Field snk_dyn_Box_fields_[] = {
         [](snakehead::Object* o) -> snakehead::Any {
          return snakehead::dyn::boxed(static_cast<Box*>(o)->_level); },
         [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(v,
+         const auto x = snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(v,
         "str | None"); if (snakehead::raised()) return;
-        static_cast<Box*>(o)->_level =
-        snakehead::stored<std::variant<snakehead::str, std::monostate>>(o, x); }, true},
+        static_cast<Box*>(o)->_level = snakehead::stored<snakehead::Optional<snakehead::str>>(o, x);
+        }, true},
     {"stores",
         [](snakehead::Object* o) -> snakehead::Any {
          return snakehead::box(static_cast<Box*>(o)->stores); },
@@ -132,7 +132,7 @@ inline const snakehead::dyn::Field snk_dyn_Box_attrs_[] = {
          return snakehead::dyn::boxed(static_cast<Box*>(o)->level()); },
         &snakehead::dyn::property_set, false, nullptr, nullptr,
         [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x_ = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(v,
+         const auto x_ = snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(v,
         "str | None"); if (!snakehead::raised()) static_cast<Box*>(o)->snk_h_set_level(x_); }},
     {"fixed",
         [](snakehead::Object* o) -> snakehead::Any {
@@ -155,7 +155,7 @@ inline const snakehead::dyn::Field snk_dyn_Loud_attrs_[] = {
          return snakehead::dyn::boxed(static_cast<Loud*>(o)->level()); },
         &snakehead::dyn::property_set, false, nullptr, nullptr,
         [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x_ = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(v,
+         const auto x_ = snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(v,
         "str | None"); if (!snakehead::raised()) static_cast<Loud*>(o)->snk_h_set_level(x_); }},
 };
 inline const snakehead::dyn::ClassTable snk_dyn_Loud_{&Loud::descriptor, nullptr, 0, nullptr, 0,

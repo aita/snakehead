@@ -62,14 +62,14 @@ f 136 146 88 __init__
 183 97 print(p, Q().z, Q().tell(), Free().more, One().only, Empty().f(), Square(4).area())
 209 98 n = Node(1, Node(2))
 213 99 print(n.value, n.next.value if n.next is not None else None)
-227 100 print(D(1, "b"), D(1, "b") == D(1, "b"))
-234 101 try:
-236 102 raise Err(4)
-l 235 239
-241 104 print(e, e.code, e.extra)
-l 240 248
-f 150 249 94 main
-252 2 from abc import ABC, abstractmethod
-256 107 main()
-f 253 257 1 <module>
-261 2 from abc import ABC, abstractmethod
+226 100 print(D(1, "b"), D(1, "b") == D(1, "b"))
+233 101 try:
+235 102 raise Err(4)
+l 234 238
+240 104 print(e, e.code, e.extra)
+l 239 247
+f 150 248 94 main
+251 2 from abc import ABC, abstractmethod
+255 107 main()
+f 252 256 1 <module>
+260 2 from abc import ABC, abstractmethod

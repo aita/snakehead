@@ -31,6 +31,12 @@ export module bisect;
 
 import snakehead;
 
+namespace snk::bisect {
+
+using snakehead::operator*;
+
+}  // namespace snk::bisect
+
 export namespace snk::bisect {
 
 // L50: def bisect_left[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
@@ -47,8 +53,8 @@ export namespace snk::bisect {
 //
 // Snakehead: no key function yet, and a is a list (see the module docstring).
 template <class T> snakehead::Int bisect_left(snakehead::list<T> a, T x, snakehead::Int lo = 0,
-        std::variant<snakehead::Int, std::monostate> hi =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
+        snakehead::Optional<snakehead::Int> hi =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing})
 {
     SNK_LIB_FRAME(snakehead::Int);
     SNK_ROOTS_IN(snakehead::ctx(), a, x, lo, hi, (snakehead::Int) end);
@@ -58,8 +64,8 @@ template <class T> snakehead::Int bisect_left(snakehead::list<T> a, T x, snakehe
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
                 snakehead::box(snakehead::str("lo must be non-negative"))), 65);
     }
-    snakehead::Int end = hi.index() == 1 || *std::get_if<0>(&hi) == -1 ? snakehead::len(a)
-            : *std::get_if<0>(&hi);  SNK_KEEP(end, hi);
+    snakehead::Int end = hi == snakehead::none || *hi == -1 ? snakehead::len(a) : *hi;
+            SNK_KEEP(end, hi);
     while (lo < end) {
         snakehead::Int mid = snakehead::own::floordiv<1>(lo + end, snakehead::Int(2));
         // L69: if a[mid] < x:

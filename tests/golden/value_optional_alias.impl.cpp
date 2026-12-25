@@ -33,9 +33,9 @@ bool Reg::eq_(const Reg& snk_h_other) const
 }
 
 // (the __init__ @dataclass generates)
-void Mem::init_(std::variant<Reg, std::monostate> base, snakehead::Int disp)
+void Mem::init_(snakehead::Optional<Reg> base, snakehead::Int disp)
 {
-    this->base = snakehead::stored<std::variant<Reg, std::monostate>>(this, base);
+    this->base = snakehead::stored<snakehead::Optional<Reg>>(this, base);
     this->disp = snakehead::stored<snakehead::Int>(this, disp);
 }
 
@@ -56,16 +56,16 @@ bool Mem::eq_(const Mem* snk_h_other) const
 }
 
 // L22: def describe(r: OptReg = None) -> str:
-SNK_SMALL snakehead::str describe(std::variant<Reg, std::monostate> r)
+SNK_SMALL snakehead::str describe(snakehead::Optional<Reg> r)
 {
     SNK_DEF("describe", 22, snakehead::str);
 
     // L23: return "none" if r is None else f"r{r.num}"
     snakehead::str value_1;  SNK_ROOTS(r, value_1, (snakehead::str) value_2);
-    if (r.index() == 1) {
+    if (r == snakehead::none) {
         value_1 = "none";  SNK_KEEP(value_1);
     } else {
-        snakehead::str value_2 = snakehead::format("r", (*std::get_if<0>(&r)).num);
+        snakehead::str value_2 = snakehead::format("r", (*r).num);
                 SNK_KEEP(value_2, r); SNK_CHECK_GC(23);
         value_1 = value_2;  SNK_KEEP(value_1);
     }
@@ -80,24 +80,22 @@ void run()
             (snakehead::str) describe_3);
 
     Mem* m = snakehead::init_rooted(snakehead::make<Mem>(),
-            std::variant<Reg, std::monostate>{std::in_place_index<1>}, 4);  SNK_KEEP(m); SNK_GC();
+            snakehead::Optional<Reg>{snakehead::nothing}, 4);  SNK_KEEP(m); SNK_GC();
     Mem* n = snakehead::init_rooted(snakehead::make<Mem>(),
-            std::variant<Reg, std::monostate>{std::in_place_index<0>, Reg{3}}, 8);
-            SNK_KEEP(n); SNK_GC();
-    snakehead::print(m, n, m->base.index() == 1, n->base.index() != 1);
+            snakehead::Optional<Reg>{snakehead::some, Reg{3}}, 8);  SNK_KEEP(n); SNK_GC();
+    snakehead::print(m, n, m->base == snakehead::none, n->base != snakehead::none);
             SNK_KEEP(m, n); SNK_CHECK_GC(29);
     // L30: print(describe(), describe(Reg(5)), describe(n.base), m == Mem(None, 4))
     snakehead::str describe_1 = ::snk::value_optional_alias::describe(
-            std::variant<Reg, std::monostate>{std::in_place_index<1>});
-            SNK_KEEP(describe_1); SNK_CHECK(30);
+            snakehead::Optional<Reg>{snakehead::nothing});  SNK_KEEP(describe_1); SNK_CHECK(30);
     snakehead::str describe_2 = ::snk::value_optional_alias::describe(
-            std::variant<Reg, std::monostate>{std::in_place_index<0>, Reg{5}});
+            snakehead::Optional<Reg>{snakehead::some, Reg{5}});
             SNK_KEEP(describe_2); SNK_CHECK(30);
     snakehead::str describe_3 = ::snk::value_optional_alias::describe(n->base);
             SNK_KEEP(describe_3); SNK_DROP(n); SNK_CHECK(30);
     snakehead::print(describe_1, describe_2, describe_3,
             m->eq_(snakehead::init_rooted(snakehead::make<Mem>(),
-            std::variant<Reg, std::monostate>{std::in_place_index<1>}, 4)));
+            snakehead::Optional<Reg>{snakehead::nothing}, 4)));
             SNK_KEEP(describe_1, describe_2, describe_3);
             SNK_DROP(describe_1, describe_2, describe_3, m); SNK_CHECK_GC(30);
 }

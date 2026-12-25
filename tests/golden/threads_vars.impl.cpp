@@ -170,8 +170,7 @@ void Runs::init_()
     SNK_DEF("__init__", 110, void);
 
     ::snk::threading::Thread::init_(nullptr,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "");
-            SNK_CHECK_GC(111);
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "");  SNK_CHECK_GC(111);
 }
 
 // L113: def run(self) -> None:
@@ -408,7 +407,7 @@ void tick()
 SNK_SMALL snakehead::str last()
 {
     Note* note = snakehead::load_own_global(::snk::threads_vars::LAST);
-    return note != nullptr ? snakehead::load(note->text) : "";
+    return note != snakehead::none ? snakehead::load(note->text) : "";
 }
 
 void lambda_closure_1::operator()()
@@ -466,7 +465,7 @@ void main()
                     SNK_KEEP(_call0_1);
             ::snk::threading::Thread* thread_1 =
                     snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call0_1,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "direct");
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "direct");
                     SNK_KEEP(thread_1); SNK_CHECK(195);
             snakehead::fn<void(Base*, snakehead::dict<Key*, snakehead::Int>, Key*)> function =
                     ::snk::threads_vars::objects;  SNK_KEEP(function);
@@ -481,8 +480,8 @@ void main()
                     SNK_KEEP(_call3_1);
             ::snk::threading::Thread* thread_2 =
                     snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call3_1,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                    "objects");  SNK_KEEP(thread_2); SNK_CHECK(196);
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "objects");
+                    SNK_KEEP(thread_2); SNK_CHECK(196);
             snakehead::fn<void()> _call3_2 =
                     ::snk::threading::_call3<Holder*, snakehead::fn<snakehead::str()>,
                     snakehead::list<snakehead::fn<snakehead::str()>>>(
@@ -493,41 +492,41 @@ void main()
                     SNK_KEEP(_call3_2); SNK_DROP(_call0_1, _call3_1, a, function, tmp_1);
             ::snk::threading::Thread* thread_3 =
                     snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call3_2,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                    "callbacks");  SNK_KEEP(thread_3); SNK_DROP(_call3_2); SNK_CHECK(197);
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "callbacks");
+                    SNK_KEEP(thread_3); SNK_DROP(_call3_2); SNK_CHECK(197);
             snakehead::fn<void()> _call0_2 =
                     ::snk::threading::_call0<bool>(lambda_closure_1{}, false);  SNK_KEEP(_call0_2);
             ::snk::threading::Thread* thread_4 =
                     snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call0_2,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                    "<lambda>");  SNK_KEEP(thread_4); SNK_DROP(_call0_2); SNK_CHECK(198);
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "<lambda>");
+                    SNK_KEEP(thread_4); SNK_DROP(_call0_2); SNK_CHECK(198);
             snakehead::fn<void()> _call0_3 =
                     ::snk::threading::_call0<bool>(snakehead::bind_method(worker, &Worker::go),
                     false);  SNK_KEEP(_call0_3, worker);
             ::snk::threading::Thread* thread_5 =
                     snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call0_3,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "go");
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "go");
                     SNK_KEEP(thread_5); SNK_DROP(_call0_3); SNK_CHECK(199);
             snakehead::fn<void()> _call1_1 =
                     ::snk::threading::_call1<Dog*>(::snk::threads_vars::speaks<Dog*>,
                     snakehead::make<Dog>());  SNK_KEEP(_call1_1);
             ::snk::threading::Thread* thread_6 =
                     snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_1,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "speaks");
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "speaks");
                     SNK_KEEP(thread_6); SNK_DROP(_call1_1); SNK_CHECK(200);
             snakehead::fn<void()> _call0_4 =
                     ::snk::threading::_call0<bool>(::snk::threads_vars::sorts, false);
                     SNK_KEEP(_call0_4);
             ::snk::threading::Thread* thread_7 =
                     snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call0_4,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "sorts");
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "sorts");
                     SNK_KEEP(thread_7); SNK_DROP(_call0_4); SNK_CHECK(201);
             snakehead::fn<void()> _call1_2 =
                     ::snk::threading::_call1<Holder*>(::snk::threads_vars::held, holder);
                     SNK_KEEP(_call1_2);
             ::snk::threading::Thread* thread_8 =
                     snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_2,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "held");
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "held");
                     SNK_KEEP(thread_8); SNK_DROP(_call1_2); SNK_CHECK(202);
             Runs* runs_1 = snakehead::init_rooted(snakehead::make<Runs>());  SNK_CHECK(203);
             snakehead::list<::snk::threading::Thread*> threads{
@@ -557,8 +556,7 @@ void main()
             }
             for (::snk::threading::Thread* t_item_2 : threads) {  SNK_KEEP(t_item_2); SNK_GC();
                 t = t_item_2;  SNK_KEEP(t); SNK_POLL(209);
-                t->join(std::variant<double, std::monostate>{std::in_place_index<1>});
-                        SNK_CHECK(210);
+                t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(210);
             }
                     SNK_DROP(t, threads);
             {

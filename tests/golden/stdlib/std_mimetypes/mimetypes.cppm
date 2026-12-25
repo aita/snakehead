@@ -46,10 +46,16 @@ export module mimetypes;
 import snakehead;
 import io;
 
+namespace snk::mimetypes {
+
+using snakehead::operator*;
+
+}  // namespace snk::mimetypes
+
 export namespace snk::mimetypes {
 
 struct MimeTypes;
-void init(std::variant<snakehead::list<snakehead::str>, std::monostate> files);
+void init(snakehead::Optional<snakehead::list<snakehead::str>> files);
 
 }  // namespace snk::mimetypes
 
@@ -90,28 +96,26 @@ struct MimeTypes : snakehead::Object {
     snakehead::list<snakehead::dict<snakehead::str, snakehead::list<snakehead::str>>> types_map_inv{
             };
 
-    void init_(std::variant<snakehead::list<snakehead::str>, std::monostate> filenames =
-            std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<1>},
+    void init_(snakehead::Optional<snakehead::list<snakehead::str>> filenames =
+            snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::nothing},
             bool strict = true);
 
     void add_type(snakehead::str type_, snakehead::str ext, bool strict = true);
 
-    std::pair<std::variant<snakehead::str, std::monostate>,
-            std::variant<snakehead::str, std::monostate>> guess_type(snakehead::str url,
+    std::pair<snakehead::Optional<snakehead::str>, snakehead::Optional<snakehead::str>> guess_type(
+            snakehead::str url, bool strict = true);
+
+    std::pair<snakehead::Optional<snakehead::str>,
+            snakehead::Optional<snakehead::str>> guess_file_type(snakehead::str path,
             bool strict = true);
 
-    std::pair<std::variant<snakehead::str, std::monostate>,
-            std::variant<snakehead::str, std::monostate>> guess_file_type(snakehead::str path,
-            bool strict = true);
-
-    std::pair<std::variant<snakehead::str, std::monostate>,
-            std::variant<snakehead::str, std::monostate>> _guess_file_type(snakehead::str path,
-            bool strict,
+    std::pair<snakehead::Optional<snakehead::str>,
+            snakehead::Optional<snakehead::str>> _guess_file_type(snakehead::str path, bool strict,
             snakehead::fn<std::pair<snakehead::str, snakehead::str>(snakehead::str)> splitext);
 
     snakehead::list<snakehead::str> guess_all_extensions(snakehead::str type_, bool strict = true);
 
-    SNK_SMALL std::variant<snakehead::str, std::monostate> guess_extension(snakehead::str type_,
+    SNK_SMALL snakehead::Optional<snakehead::str> guess_extension(snakehead::str type_,
             bool strict = true);
 
     void read(snakehead::str filename, bool strict = true);
@@ -159,16 +163,15 @@ inline MimeTypes* _db{};
 //
 // Optional 'strict' argument when false adds a bunch of commonly found, but
 // non-standard types.
-SNK_SMALL std::pair<std::variant<snakehead::str, std::monostate>,
-        std::variant<snakehead::str, std::monostate>> guess_type(snakehead::str url,
-        bool strict = true);
+SNK_SMALL std::pair<snakehead::Optional<snakehead::str>,
+        snakehead::Optional<snakehead::str>> guess_type(snakehead::str url, bool strict = true);
 
 // L524: def guess_file_type(path: str, *, strict: bool = True) -> tuple[str | None, str | None]:
 // Guess the type of a file based on its path.
 //
 // Similar to guess_type(), but takes file path instead of URL.
-SNK_SMALL std::pair<std::variant<snakehead::str, std::monostate>,
-        std::variant<snakehead::str, std::monostate>> guess_file_type(snakehead::str path,
+SNK_SMALL std::pair<snakehead::Optional<snakehead::str>,
+        snakehead::Optional<snakehead::str>> guess_file_type(snakehead::str path,
         bool strict = true);
 
 // L532: def guess_all_extensions(type: str, strict: bool = True) -> list[str]:
@@ -197,8 +200,7 @@ SNK_SMALL snakehead::list<snakehead::str> guess_all_extensions(snakehead::str ty
 //
 // Optional 'strict' argument when false adds a bunch of commonly found,
 // but non-standard types.
-std::variant<snakehead::str, std::monostate> guess_extension(snakehead::str type_,
-        bool strict = true);
+snakehead::Optional<snakehead::str> guess_extension(snakehead::str type_, bool strict = true);
 
 // L561: def add_type(type: str, ext: str, strict: bool = True) -> None:
 // Add a mapping between a type and an extension.
@@ -214,8 +216,8 @@ std::variant<snakehead::str, std::monostate> guess_extension(snakehead::str type
 SNK_SMALL void add_type(snakehead::str type_, snakehead::str ext, bool strict = true);
 
 // L576: def init(files: list[str] | None = None) -> None:
-void init(std::variant<snakehead::list<snakehead::str>, std::monostate> files =
-        std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<1>});
+void init(snakehead::Optional<snakehead::list<snakehead::str>> files =
+        snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::nothing});
 
 }  // namespace snk::mimetypes
 
@@ -229,7 +231,7 @@ SNK_SMALL MimeTypes* _database();
 export namespace snk::mimetypes {
 
 // L611: def read_mime_types(file: str) -> dict[str, str] | None:
-std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> read_mime_types(
+snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> read_mime_types(
         snakehead::str file);
 
 // The module variables that hold references: roots of the collector.

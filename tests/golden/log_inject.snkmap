@@ -1,13 +1,13 @@
 snakehead-sourcemap 1
 file _snakehead_log.cppm ../../stdlib/_snakehead_log.py
-91 129 class Record:
-182 173 class _BuiltIn:
-197 207 class _Planned:
-212 226 class _Streamed:
-236 238 class _Std:
-255 289 class _Tee:
-271 342 class _State:
-290 469 class Logger:
+97 129 class Record:
+188 173 class _BuiltIn:
+203 207 class _Planned:
+218 226 class _Streamed:
+242 238 class _Std:
+261 289 class _Tee:
+277 342 class _State:
+296 469 class Logger:
 file _snakehead_log.impl.cpp ../../stdlib/_snakehead_log.py
 55 145 def with_values(self) -> Record:
 60 147 return self._with_values({})
@@ -174,31 +174,31 @@ l 210 211
 770 377 thread = _thread()
 771 378 stack = _state.stacks.get(thread)
 775 379 sink = stack[-1] if stack is not None else _state.sink
-786 380 sink(Record(_now(), level, logger, msg, values, file, line, func, thread, "", "", ""))
-l 770 788
-789 382 _sink_raised(e)
-l 789 790
-791 384 _leave_sink()
-l 791 792
-801 464 def _untyped() -> None:
-807 465 raise TypeError("snakehead.log: a call that logs is made where the program is compiled, which needs the Logger's type: annotate it (x: log.Logger)")
-818 515 def _logger(name: str, values: dict[str, Any]) -> Logger:
-821 516 return Logger(name, values)
-825 524 def info(msg: str, /) -> None:
-829 525 _untyped()
-830 526 _deliver({}, "", INFO, msg, "", 0, "")
-835 534 def error(msg: str, /) -> None:
-839 535 _untyped()
-840 536 _deliver({}, "", ERROR, msg, "", 0, "")
-845 552 def logger(name: str, /) -> Logger:
-849 553 return _logger(name, {})
-853 185 _made: Final[list[_BuiltIn]] = []
-861 348 _state: Final = _State()
-863 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
-877 185 _made: Final[list[_BuiltIn]] = []
+785 380 sink(Record(_now(), level, logger, msg, values, file, line, func, thread, "", "", ""))
+l 770 787
+788 382 _sink_raised(e)
+l 788 789
+790 384 _leave_sink()
+l 790 791
+800 464 def _untyped() -> None:
+806 465 raise TypeError("snakehead.log: a call that logs is made where the program is compiled, which needs the Logger's type: annotate it (x: log.Logger)")
+817 515 def _logger(name: str, values: dict[str, Any]) -> Logger:
+820 516 return Logger(name, values)
+824 524 def info(msg: str, /) -> None:
+828 525 _untyped()
+829 526 _deliver({}, "", INFO, msg, "", 0, "")
+834 534 def error(msg: str, /) -> None:
+838 535 _untyped()
+839 536 _deliver({}, "", ERROR, msg, "", 0, "")
+844 552 def logger(name: str, /) -> Logger:
+848 553 return _logger(name, {})
+852 185 _made: Final[list[_BuiltIn]] = []
+860 348 _state: Final = _State()
+862 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
+876 185 _made: Final[list[_BuiltIn]] = []
 file log_inject.cppm log_inject.py
 0 62 main()
-27 6 class Out:
+33 6 class Out:
 file log_inject.impl.cpp log_inject.py
 0 62 main()
 24 7 def __init__(self) -> None:
@@ -209,45 +209,45 @@ file log_inject.impl.cpp log_inject.py
 39 18 def main() -> None:
 43 19 text, json = Out(), Out()
 70 20 log.configure(sink=log.tee((0, log.Text(text, time=False)), (0, log.Json(json))))
-95 21 for s in BAD:
-98 22 log.info(s, v=s, d={s: 1})
-112 23 log.logger(s).info("m")
-128 24 try:
-130 25 raise ValueError(s)
-l 129 131
-132 27 log.error("e", error=e)
-l 132 144
-147 28 lines = text.text.split("\n")
-149 30 print(len(lines) - 1, len(BAD) * 5, len(text.text.splitlines()), text.text.isascii())
-153 31 print(sum([1 for line in lines if line.startswith("  ")]), len(BAD) * 2)
-163 32 print(len(json.text.split("\n")) - 1, len(BAD) * 3)
-168 33 for line in lines:
-170 34 print(line)
-176 35 for line in json.text.split("\n"):
-180 36 if line:
-182 37 print(ascii_only(line[line.index(",") + 1:]))
-189 38 short_texts()
-f 40 190 18 main
-195 41 def short_texts() -> None:
-199 43 out = Out()
-211 44 log.configure(sink=log.Json(out))
-222 45 for n in range(19):
-225 46 whole = "abcdefghijklmnopqr"[:n]
-227 47 log.info(whole, v=whole)
-239 48 for at in range(n):
-242 49 for c in ("\n", '"', "\\", "\x1f", " ", "\x7f"):
-246 50 s = whole[:at] + c + whole[at + 1:]
-248 51 log.info(s, v=[s])
-273 52 for line in out.text.split("\n"):
-276 53 if line:
-278 54 print(ascii_only(line[line.index("msg"):line.index(",\"file")]))
-f 196 285 41 short_texts
-288 57 def ascii_only(s: str) -> str:
-293 58 return "".join([c if " " <= c <= "~" else f"<{ord(c):x}>" for c in s])
-f 289 315 57 ascii_only
-318 3 from snakehead import log
-326 15 BAD = ["a\nb", "\x1b[2J", "\r", "x\u2028y\u2029z", "\u0085", "\x00", "\x7f", "\u202e", chr(0xDC80), "\\n", "\ufeff", "a\u00a0b", "plain"]
-f 319 331 1 <module>
-335 3 from snakehead import log
-354 18 def main() -> None:
-359 62 main()
+94 21 for s in BAD:
+97 22 log.info(s, v=s, d={s: 1})
+110 23 log.logger(s).info("m")
+124 24 try:
+126 25 raise ValueError(s)
+l 125 127
+128 27 log.error("e", error=e)
+l 128 139
+142 28 lines = text.text.split("\n")
+144 30 print(len(lines) - 1, len(BAD) * 5, len(text.text.splitlines()), text.text.isascii())
+148 31 print(sum([1 for line in lines if line.startswith("  ")]), len(BAD) * 2)
+158 32 print(len(json.text.split("\n")) - 1, len(BAD) * 3)
+163 33 for line in lines:
+165 34 print(line)
+171 35 for line in json.text.split("\n"):
+175 36 if line:
+177 37 print(ascii_only(line[line.index(",") + 1:]))
+184 38 short_texts()
+f 40 185 18 main
+190 41 def short_texts() -> None:
+194 43 out = Out()
+206 44 log.configure(sink=log.Json(out))
+216 45 for n in range(19):
+219 46 whole = "abcdefghijklmnopqr"[:n]
+221 47 log.info(whole, v=whole)
+232 48 for at in range(n):
+235 49 for c in ("\n", '"', "\\", "\x1f", " ", "\x7f"):
+239 50 s = whole[:at] + c + whole[at + 1:]
+241 51 log.info(s, v=[s])
+266 52 for line in out.text.split("\n"):
+269 53 if line:
+271 54 print(ascii_only(line[line.index("msg"):line.index(",\"file")]))
+f 191 278 41 short_texts
+281 57 def ascii_only(s: str) -> str:
+286 58 return "".join([c if " " <= c <= "~" else f"<{ord(c):x}>" for c in s])
+f 282 308 57 ascii_only
+311 3 from snakehead import log
+319 15 BAD = ["a\nb", "\x1b[2J", "\r", "x\u2028y\u2029z", "\u0085", "\x00", "\x7f", "\u202e", chr(0xDC80), "\\n", "\ufeff", "a\u00a0b", "plain"]
+f 312 324 1 <module>
+328 3 from snakehead import log
+347 18 def main() -> None:
+352 62 main()

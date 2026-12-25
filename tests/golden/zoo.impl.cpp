@@ -236,8 +236,8 @@ void main()
     }
     snakehead::print(Kind_label_1, static_cast<::snk::inventory::Kind>(member_1),
             enum_value_(::snk::inventory::Priority::HIGH).value() + 1,
-            enum_value_(::snk::inventory::Priority::LOW) < enum_value_(
-            ::snk::inventory::Priority::HIGH));
+            enum_value_(::snk::inventory::Priority::LOW) <
+            enum_value_(::snk::inventory::Priority::HIGH));
             SNK_KEEP(Kind_label_1); SNK_DROP(Kind_label_1); SNK_CHECK_GC(57);
     // L58: print(inventory.pick([10, 20, 30], 4), inventory.pick(["a", "b"], 3), LIMIT,
     //         inventory.LIMIT)

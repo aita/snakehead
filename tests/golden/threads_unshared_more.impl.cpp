@@ -70,10 +70,10 @@ void main()
             SNK_KEEP(_call1_1); SNK_DROP(b);
     ::snk::threading::Thread* t = snakehead::init_rooted(
             snakehead::make<::snk::threading::Thread>(), _call1_1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "go");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "go");
             SNK_KEEP(t); SNK_DROP(_call1_1); SNK_CHECK_GC(49);
     t->start();  SNK_CHECK(50);
-    t->join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(51);
+    t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(51);
 }
 
 // threads_unshared_more.py's top, which the initialisation runs.

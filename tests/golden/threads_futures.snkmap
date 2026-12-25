@@ -1,27 +1,27 @@
 snakehead-sourcemap 1
 file threading.cppm ../../stdlib/threading.py
-53 92 class Lock:
-93 577 class Thread:
-197 658 def run() -> None:
-210 659 function(a)
-220 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
-222 658 def run() -> None:
-223 660 return run
-227 664 def run() -> None:
-241 665 function(a, b)
-252 663 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
-255 664 def run() -> None:
-256 666 return run
-260 670 def run() -> None:
-275 671 function(a, b, c)
-289 669 def _call3[A, B, C](function: Callable[[A, B, C], None], a: A, b: B, c: C) -> Callable[[], None]:
-292 670 def run() -> None:
-293 672 return run
-297 676 def run() -> None:
-313 677 function(a, b, c, d)
-328 675 def _call4[A, B, C, D](function: Callable[[A, B, C, D], None], a: A, b: B, c: C, d: D) -> Callable[[], None]:
-332 676 def run() -> None:
-333 678 return run
+55 92 class Lock:
+95 577 class Thread:
+199 658 def run() -> None:
+212 659 function(a)
+222 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
+224 658 def run() -> None:
+225 660 return run
+229 664 def run() -> None:
+243 665 function(a, b)
+254 663 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
+257 664 def run() -> None:
+258 666 return run
+262 670 def run() -> None:
+277 671 function(a, b, c)
+291 669 def _call3[A, B, C](function: Callable[[A, B, C], None], a: A, b: B, c: C) -> Callable[[], None]:
+294 670 def run() -> None:
+295 672 return run
+299 676 def run() -> None:
+315 677 function(a, b, c, d)
+330 675 def _call4[A, B, C, D](function: Callable[[A, B, C, D], None], a: A, b: B, c: C, d: D) -> Callable[[], None]:
+334 676 def run() -> None:
+335 678 return run
 file threading.impl.cpp ../../stdlib/threading.py
 43 97 def __init__(self) -> None:
 45 98 self._state: int = 0
@@ -168,34 +168,34 @@ f 242 250 69 by_result
 299 80 g = pool.submit(small, k)
 304 81 e = pool.submit(fails, k)
 309 82 ts = [Thread(target=take, args=(f, g, out)) for _ in range(3)]
-335 83 ts.append(Thread(target=watch, args=(f, seen)))
-346 84 ts += [Thread(target=take_error, args=(e, errors)) for _ in range(2)]
-370 85 for t in ts:
-372 86 t.start()
-374 87 for t in ts:
-376 88 t.join()
-l 290 381
-382 77 with InterpreterPoolExecutor(2) as pool:
-l 382 383
-385 89 print(len(out), sum(out), min(out), sum(seen))
-392 90 print(len(errors), sorted(set(errors)))
-398 92 totals: list[int] = []
-399 93 made: list[int] = []
-400 94 lock = Lock()
-402 95 with InterpreterPoolExecutor(2) as pool:
-406 96 ts = [Thread(target=submits, args=(pool, 10 * k, lock, totals)) for k in range(4)]
-428 97 ts += [Thread(target=churn, args=(made,)) for _ in range(2)]
-446 98 for t in ts:
-448 99 t.start()
-452 100 print(by_result(pool, [(i * 37) % 41 for i in range(41)]) == [i for i in range(41)])
-472 101 for t in ts:
-474 102 t.join()
-l 405 476
-477 95 with InterpreterPoolExecutor(2) as pool:
-l 477 478
-479 103 print(sorted(totals), len(made), sum(made))
-f 254 482 73 main
-485 1 """A Future and an executor used by several threads: each gets the result, or what the job raised,
-f 486 490 1 <module>
-505 73 def main() -> None:
-510 107 main()
+333 83 ts.append(Thread(target=watch, args=(f, seen)))
+343 84 ts += [Thread(target=take_error, args=(e, errors)) for _ in range(2)]
+365 85 for t in ts:
+367 86 t.start()
+369 87 for t in ts:
+371 88 t.join()
+l 290 375
+376 77 with InterpreterPoolExecutor(2) as pool:
+l 376 377
+379 89 print(len(out), sum(out), min(out), sum(seen))
+386 90 print(len(errors), sorted(set(errors)))
+392 92 totals: list[int] = []
+393 93 made: list[int] = []
+394 94 lock = Lock()
+396 95 with InterpreterPoolExecutor(2) as pool:
+400 96 ts = [Thread(target=submits, args=(pool, 10 * k, lock, totals)) for k in range(4)]
+421 97 ts += [Thread(target=churn, args=(made,)) for _ in range(2)]
+438 98 for t in ts:
+440 99 t.start()
+444 100 print(by_result(pool, [(i * 37) % 41 for i in range(41)]) == [i for i in range(41)])
+464 101 for t in ts:
+466 102 t.join()
+l 399 468
+469 95 with InterpreterPoolExecutor(2) as pool:
+l 469 470
+471 103 print(sorted(totals), len(made), sum(made))
+f 254 474 73 main
+477 1 """A Future and an executor used by several threads: each gets the result, or what the job raised,
+f 478 482 1 <module>
+497 73 def main() -> None:
+502 107 main()

@@ -35,9 +35,9 @@ void main()
         //          print(x)
         snakehead::Iterator<snakehead::Int>* islice_1 =
                 ::snk::itertools::islice<snakehead::Int>(snakehead::iter_list(xs),
-                snakehead::tuple_of<std::variant<snakehead::Int, std::monostate>>{
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 0},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, stop}});
+                snakehead::tuple_of<snakehead::Optional<snakehead::Int>>{
+                snakehead::Optional<snakehead::Int>{snakehead::some, 0},
+                snakehead::Optional<snakehead::Int>{snakehead::some, stop}});
                 SNK_KEEP(islice_1, xs); SNK_CHECK_GC(11);
         snakehead::Iterator<snakehead::Int>* generator_1 = islice_1;
                 SNK_KEEP(generator_1); SNK_DROP(islice_1);

@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file declared_types_kept.cppm declared_types_kept.py
-55 4 class Grid:
-75 21 class Shape:
-83 25 class Sq(Shape):
+61 4 class Grid:
+81 21 class Shape:
+89 25 class Sq(Shape):
 file declared_types_kept.impl.cpp declared_types_kept.py
 22 5 def __init__(self, w: int, h: int) -> None:
 26 6 self.rows: list[list[int]] = [[] for _ in range(h)]
@@ -23,33 +23,33 @@ f 74 278 13 reset
 283 27 return 4
 287 30 def loops(v: str | None, x: int | str, s: Shape) -> None:
 297 31 for v in ["a", "b"]:
-303 32 if v == "a":
-304 33 continue
-307 34 print(v.upper())
-310 35 print(v)
-311 36 for x in [1, 2]:
-317 37 print(x + 1)
-318 38 if x == 2:
-319 39 break
-324 40 print(x)
-325 41 for s in [Sq(), Sq()]:
-330 42 print(isinstance(s, Sq))
-334 43 for v in {"k": 1}:
-341 44 for v in ["in"]:
-347 45 v = None
-351 46 print(v)
-355 47 for x in range(2):
-359 48 x = str(x)
-362 49 print(x + "!")
-f 289 364 30 loops
-367 52 g = Grid(1, 2)
-381 53 g.rows[0].append(5)
-384 54 print(g.rows)
-385 55 g.reset(3)
-387 56 g.rows[1].append(6)
-391 57 g.by["2"].append(7)
-395 58 g.sets[0].add(1)
-398 59 print(g.rows, g.by, g.fs, g.opt, g.sets)
-402 60 loops(None, 5, Shape())
-f 368 406 1 <module>
-410 52 g = Grid(1, 2)
+302 32 if v == "a":
+303 33 continue
+306 34 print(v.upper())
+309 35 print(v)
+310 36 for x in [1, 2]:
+316 37 print(x + 1)
+317 38 if x == 2:
+318 39 break
+323 40 print(x)
+324 41 for s in [Sq(), Sq()]:
+329 42 print(isinstance(s, Sq))
+333 43 for v in {"k": 1}:
+339 44 for v in ["in"]:
+345 45 v = None
+348 46 print(v)
+352 47 for x in range(2):
+356 48 x = str(x)
+359 49 print(x + "!")
+f 289 361 30 loops
+364 52 g = Grid(1, 2)
+378 53 g.rows[0].append(5)
+381 54 print(g.rows)
+382 55 g.reset(3)
+384 56 g.rows[1].append(6)
+388 57 g.by["2"].append(7)
+392 58 g.sets[0].add(1)
+395 59 print(g.rows, g.by, g.fs, g.opt, g.sets)
+399 60 loops(None, 5, Shape())
+f 365 402 1 <module>
+406 52 g = Grid(1, 2)

@@ -46,15 +46,15 @@ SNK_SMALL snakehead::list<snakehead::Int> get(snakehead::list<snakehead::Int> xs
 }
 
 // L27: def text(s: str | None, d: str = "dflt") -> str:
-SNK_SMALL snakehead::str text(std::variant<snakehead::str, std::monostate> s, snakehead::str d)
+SNK_SMALL snakehead::str text(snakehead::Optional<snakehead::str> s, snakehead::str d)
 {
-    return s.index() != 1 && snakehead::len(*std::get_if<0>(&s)) != 0 ? *std::get_if<0>(&s) : d;
+    return snakehead::truthy(s) ? *s : d;
 }
 
 // L31: def num(n: int | None) -> int:
-SNK_SMALL snakehead::Int num(std::variant<snakehead::Int, std::monostate> n)
+SNK_SMALL snakehead::Int num(snakehead::Optional<snakehead::Int> n)
 {
-    return n.index() != 1 && *std::get_if<0>(&n) != 0 ? *std::get_if<0>(&n) : snakehead::Int(7);
+    return snakehead::truthy(n) ? *n : snakehead::Int(7);
 }
 
 // L35: def node(c: C | None) -> C:
@@ -64,7 +64,7 @@ SNK_SMALL C* node(C* c)
 
     // L36: return c or C(99)
     C* value_1;
-    if (c != nullptr && c != nullptr) {
+    if (c != snakehead::none && c != snakehead::none) {
         value_1 = c;  SNK_KEEP(value_1);
     } else {
         C* c_1 = snakehead::init_rooted(snakehead::make<C>(), 99, nullptr);
@@ -104,8 +104,8 @@ SNK_SMALL snakehead::Int name_len(C* c)
 {
     SNK_DEF("name_len", 55, snakehead::Int);
 
-    C* r = c != nullptr && c != nullptr ? static_cast<C*>(c->next) : c;
-    return r == nullptr ? snakehead::Int(-1) : r->n;
+    C* r = c != snakehead::none && c != snakehead::none ? static_cast<C*>(c->next) : c;
+    return r == snakehead::none ? snakehead::Int(-1) : r->n;
 }
 
 // L60: def sized(a: Sized, b: Sized) -> int:
@@ -150,19 +150,18 @@ void main()
     snakehead::stack<Sized> sized_obj_2;  SNK_KEEP(sized_obj_2);
     snakehead::stack<Sized> sized_obj_3;  SNK_KEEP(sized_obj_3);
     snakehead::print(::snk::or_and_values::text(
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "dflt"),
-            ::snk::or_and_values::text(std::variant<snakehead::str, std::monostate>{
-            std::in_place_index<0>, ""}, "dflt"),
-            ::snk::or_and_values::text(std::variant<snakehead::str, std::monostate>{
-            std::in_place_index<0>, "x"}, "dflt"),
-            ::snk::or_and_values::text(std::variant<snakehead::str, std::monostate>{
-            std::in_place_index<1>}, "q"));  SNK_CHECK_GC(65);
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "dflt"),
+            ::snk::or_and_values::text(snakehead::Optional<snakehead::str>{snakehead::some, ""},
+            "dflt"),
+            ::snk::or_and_values::text(snakehead::Optional<snakehead::str>{snakehead::some, "x"},
+            "dflt"),
+            ::snk::or_and_values::text(snakehead::Optional<snakehead::str>{snakehead::nothing},
+            "q"));  SNK_CHECK_GC(65);
     snakehead::print(::snk::or_and_values::num(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}),
-            ::snk::or_and_values::num(std::variant<snakehead::Int, std::monostate>{
-            std::in_place_index<0>, 0}),
-            ::snk::or_and_values::num(std::variant<snakehead::Int, std::monostate>{
-            std::in_place_index<0>, 3}));  SNK_CHECK_GC(66);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}),
+            ::snk::or_and_values::num(snakehead::Optional<snakehead::Int>{snakehead::some, 0}),
+            ::snk::or_and_values::num(snakehead::Optional<snakehead::Int>{snakehead::some, 3}));
+            SNK_CHECK_GC(66);
     C* k = snakehead::init_rooted(snakehead::make<C>(), 1, nullptr);  SNK_KEEP(k); SNK_CHECK_GC(67);
     // L68: print(node(None).n, node(k) is k)
     C* node_1 = ::snk::or_and_values::node(nullptr);  SNK_CHECK(68);

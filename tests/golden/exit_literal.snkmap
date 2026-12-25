@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file exit_literal.cppm exit_literal.py
-23 6 class Quiet:
-37 14 class Loud:
+29 6 class Quiet:
+43 14 class Loud:
 file exit_literal.impl.cpp exit_literal.py
 21 7 def __enter__(self) -> None:
 24 10 def __exit__(self, a: object, b: object, c: object) -> Literal[True]:
@@ -25,21 +25,21 @@ f 43 68 23 after
 81 33 with Quiet():
 85 34 print(int("b"))
 87 35 x = 1
-l 83 89
-91 33 with Quiet():
-93 36 return "none" if x is None else str(x + 1)
-f 72 102 31 narrowed
-105 39 def loud(text: str) -> int:
-113 40 with Loud():
-117 41 return int(text)
-l 115 120
-122 40 with Loud():
-f 106 124 39 loud
-127 44 print(after(), narrowed(), loud("3"))
-140 45 try:
-141 46 loud("c")
-l 141 142
-144 48 print(e)
-l 143 146
-f 128 147 1 <module>
-151 44 print(after(), narrowed(), loud("3"))
+l 83 88
+90 33 with Quiet():
+92 36 return "none" if x is None else str(x + 1)
+f 72 100 31 narrowed
+103 39 def loud(text: str) -> int:
+111 40 with Loud():
+115 41 return int(text)
+l 113 118
+120 40 with Loud():
+f 104 122 39 loud
+125 44 print(after(), narrowed(), loud("3"))
+138 45 try:
+139 46 loud("c")
+l 139 140
+142 48 print(e)
+l 141 144
+f 126 145 1 <module>
+149 44 print(after(), narrowed(), loud("3"))

@@ -32,36 +32,33 @@ SNK_SMALL snakehead::str shout(snakehead::str s)
 }
 
 // L15: def parse(line: str) -> tuple[str, str] | None:
-SNK_SMALL std::variant<std::pair<snakehead::str, snakehead::str>, std::monostate> parse(
-        snakehead::str line)
+SNK_SMALL snakehead::Optional<std::pair<snakehead::str, snakehead::str>> parse(snakehead::str line)
 {
-    SNK_DEF("parse", 15, std::variant<std::pair<snakehead::str, snakehead::str>, std::monostate>);
-    SNK_ROOTS((::snk::re::Match<snakehead::str>*) m,
-            (std::variant<snakehead::str, std::monostate>) group_1, (snakehead::str) tmp_1,
-            (std::variant<snakehead::str, std::monostate>) _getitem_1);
+    SNK_DEF("parse", 15, snakehead::Optional<std::pair<snakehead::str, snakehead::str>>);
+    SNK_ROOTS((::snk::re::Match<snakehead::str>*) m, (snakehead::Optional<snakehead::str>) group_1,
+            (snakehead::str) tmp_1, (snakehead::Optional<snakehead::str>) _getitem_1);
 
     ::snk::re::Match<snakehead::str>* m =
             ::snk::std_re_types::LINE->match(line, 0, std::int64_t{4611686018427387903});
             SNK_KEEP(m); SNK_CHECK_GC(16);
-    if (!(m != nullptr)) {
-        return std::variant<std::pair<snakehead::str, snakehead::str>, std::monostate>{
-                std::in_place_index<1>};
+    if (!(m != snakehead::none)) {
+        return snakehead::Optional<std::pair<snakehead::str, snakehead::str>>{snakehead::nothing};
     }
     // L19: return m.group("key"), m["value"]
-    std::variant<snakehead::str, std::monostate> group_1 =
+    snakehead::Optional<snakehead::str> group_1 =
             m->group(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "key"});
             SNK_KEEP(group_1); SNK_CHECK(19);
     SNK_REQUIRE(snakehead::not_none_or(group_1, "expected str, got NoneType"), 19);
             SNK_KEEP(group_1); SNK_GC();
     snakehead::str tmp_1 = snakehead::not_none(group_1);  SNK_KEEP(tmp_1); SNK_DROP(group_1);
-    std::variant<snakehead::str, std::monostate> _getitem_1 =
+    snakehead::Optional<snakehead::str> _getitem_1 =
             m->snk_u_ZuZugetitem_Zu(std::variant<snakehead::Int, snakehead::str>{
             std::in_place_index<1>, "value"});  SNK_KEEP(_getitem_1); SNK_DROP(m); SNK_CHECK(19);
     SNK_REQUIRE(snakehead::not_none_or(_getitem_1, "expected str, got NoneType"), 19);
             SNK_KEEP(_getitem_1); SNK_GC();
     snakehead::str tmp_2 = snakehead::not_none(_getitem_1);
-    return std::variant<std::pair<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<0>, std::pair<snakehead::str, snakehead::str>{tmp_1, tmp_2}};
+    return snakehead::Optional<std::pair<snakehead::str, snakehead::str>>{snakehead::some,
+            std::pair<snakehead::str, snakehead::str>{tmp_1, tmp_2}};
 }
 
 // L22: def notes(lines: list[str]) -> dict[str, str]:
@@ -71,21 +68,19 @@ snakehead::dict<snakehead::str, snakehead::str> notes(snakehead::list<snakehead:
 
     snakehead::dict<snakehead::str, snakehead::str> out_;
             SNK_ROOTS(lines, out_, (snakehead::str) line, (::snk::re::Match<snakehead::str>*) m,
-                    (
-                    snakehead::tuple_of<std::variant<snakehead::str,
-                    std::monostate>>) snk_h_unpacked28_8,
-                    (std::variant<snakehead::str, std::monostate>) key,
-                    (std::variant<snakehead::str, std::monostate>) value,
-                    (std::variant<snakehead::str, std::monostate>) note, (snakehead::str) snk_u);
+                    (snakehead::tuple_of<snakehead::Optional<snakehead::str>>) snk_h_unpacked28_8,
+                    (snakehead::Optional<snakehead::str>) key,
+                    (snakehead::Optional<snakehead::str>) value,
+                    (snakehead::Optional<snakehead::str>) note, (snakehead::str) snk_u);
     for (snakehead::str line : lines) {  SNK_KEEP(line); SNK_GC_POLL(24);
         ::snk::re::Match<snakehead::str>* m =
                 ::snk::std_re_types::LINE->match(line, 0, std::int64_t{4611686018427387903});
                 SNK_KEEP(m); SNK_CHECK(25);
-        if (m == nullptr) {
+        if (m == snakehead::none) {
             continue;
         }
-        snakehead::tuple_of<std::variant<snakehead::str, std::monostate>> snk_h_unpacked28_8 =
-                m->groups(std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+        snakehead::tuple_of<snakehead::Optional<snakehead::str>> snk_h_unpacked28_8 =
+                m->groups(snakehead::Optional<snakehead::str>{snakehead::nothing});
                 SNK_KEEP(snk_h_unpacked28_8); SNK_CHECK(28);
         if (snakehead::len(snk_h_unpacked28_8) < 3) {
             // L28: key, value, note = m.groups()
@@ -101,21 +96,19 @@ snakehead::dict<snakehead::str, snakehead::str> notes(snakehead::list<snakehead:
                     snakehead::len(snk_h_unpacked28_8), ")"))), 28);
         }
                 SNK_DROP(m);
-        std::variant<snakehead::str, std::monostate> key = snk_h_unpacked28_8[0];  SNK_KEEP(key);
-        std::variant<snakehead::str, std::monostate> value = snk_h_unpacked28_8[1];
-                SNK_KEEP(value);
-        std::variant<snakehead::str, std::monostate> note = snk_h_unpacked28_8[2];
+        snakehead::Optional<snakehead::str> key = snk_h_unpacked28_8[0];  SNK_KEEP(key);
+        snakehead::Optional<snakehead::str> value = snk_h_unpacked28_8[1];  SNK_KEEP(value);
+        snakehead::Optional<snakehead::str> note = snk_h_unpacked28_8[2];
                 SNK_KEEP(note); SNK_DROP(snk_h_unpacked28_8);
-        if (note.index() != 1) {
+        if (note != snakehead::none) {
             // L30: out[key] = note.strip()
-            snakehead::str snk_u = (*std::get_if<0>(&note)).strip();  SNK_KEEP(snk_u, note);
+            snakehead::str snk_u = (*note).strip();  SNK_KEEP(snk_u, note);
             SNK_REQUIRE(snakehead::not_none_key(key), 30);  SNK_KEEP(key);
             out_.set(snakehead::not_none(key), snk_u);  SNK_DROP(snk_u);
-        } else if (value.index() != 1 && snakehead::len(*std::get_if<0>(&value)) != 0) {
-                    SNK_KEEP(value);
+        } else if (snakehead::truthy(value)) {  SNK_KEEP(value);
             // L32: out[key] = "=" + value
             SNK_REQUIRE(snakehead::not_none_key(key), 32);  SNK_KEEP(key);
-            out_.set(snakehead::not_none(key), "=" + *std::get_if<0>(&value));  SNK_KEEP(value);
+            out_.set(snakehead::not_none(key), "=" + *value);  SNK_KEEP(value);
         } else {  SNK_KEEP(value);
         }
                 SNK_DROP(key, note, value);
@@ -175,16 +168,15 @@ void groups()
             (snakehead::str) _whole_2, (snakehead::str) _whole_3,
             (snakehead::list<snakehead::str>) whole, (snakehead::str) snk_u,
             (snakehead::str) shout_1,
-            (snakehead::tuple_of<std::variant<snakehead::str, std::monostate>>) snk_h_unpacked52_4,
-            (std::variant<snakehead::str, std::monostate>) y,
-            (std::variant<snakehead::str, std::monostate>) mo,
-            (snakehead::tuple_of<std::variant<snakehead::str, std::monostate>>) _several_1,
-            (std::variant<snakehead::str, std::monostate>) group_1,
-            (snakehead::list<std::variant<snakehead::str, std::monostate>>) _several_2,
+            (snakehead::tuple_of<snakehead::Optional<snakehead::str>>) snk_h_unpacked52_4,
+            (snakehead::Optional<snakehead::str>) y, (snakehead::Optional<snakehead::str>) mo,
+            (snakehead::tuple_of<snakehead::Optional<snakehead::str>>) _several_1,
+            (snakehead::Optional<snakehead::str>) group_1,
+            (snakehead::list<snakehead::Optional<snakehead::str>>) _several_2,
             (::snk::re::Match<snakehead::bytes>*) b, (snakehead::bytes) snk_u_1,
             (snakehead::bytes) snk_u_2,
-            (snakehead::tuple_of<std::variant<snakehead::bytes, std::monostate>>) _several_3,
-            (snakehead::tuple_of<std::variant<snakehead::bytes, std::monostate>>) groups_1,
+            (snakehead::tuple_of<snakehead::Optional<snakehead::bytes>>) _several_3,
+            (snakehead::tuple_of<snakehead::Optional<snakehead::bytes>>) groups_1,
             (snakehead::str) tmp_1);
 
     ::snk::re::Match<snakehead::str>* m =
@@ -192,7 +184,7 @@ void groups()
             std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
             std::in_place_index<1>, "(?P<y>\\d+)-(?P<m>\\d+)(-(?P<d>\\d+))?"}, "2026-12", 0);
             SNK_KEEP(m); SNK_CHECK_GC(48);
-    if (!(m != nullptr)) {
+    if (!(m != snakehead::none)) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK_GC(49);
     }
     // L50: whole = [m.group(), m.group(0), m[0]]
@@ -205,7 +197,7 @@ void groups()
     snakehead::str shout_1 = ::snk::std_re_types::shout(whole.unchecked(0));
             SNK_KEEP(shout_1); SNK_CHECK(51);
     snakehead::print(snk_u, shout_1);  SNK_KEEP(shout_1, snk_u); SNK_CHECK_GC(51);
-    snakehead::tuple_of<std::variant<snakehead::str, std::monostate>> snk_h_unpacked52_4 =
+    snakehead::tuple_of<snakehead::Optional<snakehead::str>> snk_h_unpacked52_4 =
             m->_several(snakehead::tuple_of<std::variant<snakehead::Int, snakehead::str>>{
             std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "y"},
             std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "m"}});
@@ -222,19 +214,19 @@ void groups()
                 snakehead::box(snakehead::format("too many values to unpack (expected 2, got ",
                 snakehead::len(snk_h_unpacked52_4), ")"))), 52);
     }
-    std::variant<snakehead::str, std::monostate> y = snk_h_unpacked52_4[0];  SNK_KEEP(y);
-    std::variant<snakehead::str, std::monostate> mo = snk_h_unpacked52_4[1];  SNK_KEEP(mo);
+    snakehead::Optional<snakehead::str> y = snk_h_unpacked52_4[0];  SNK_KEEP(y);
+    snakehead::Optional<snakehead::str> mo = snk_h_unpacked52_4[1];  SNK_KEEP(mo);
     // L53: print(y, mo, m.group(1, 2, 4), m.group("d"), len(m.group("y", 2)))
-    snakehead::tuple_of<std::variant<snakehead::str, std::monostate>> _several_1 =
+    snakehead::tuple_of<snakehead::Optional<snakehead::str>> _several_1 =
             m->_several(snakehead::tuple_of<std::variant<snakehead::Int, snakehead::str>>{
             std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1},
             std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 2},
             std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 4}});
             SNK_KEEP(_several_1); SNK_CHECK(53);
-    std::variant<snakehead::str, std::monostate> group_1 =
+    snakehead::Optional<snakehead::str> group_1 =
             m->group(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "d"});
             SNK_KEEP(group_1); SNK_CHECK(53);
-    snakehead::list<std::variant<snakehead::str, std::monostate>> _several_2 =
+    snakehead::list<snakehead::Optional<snakehead::str>> _several_2 =
             m->_several(snakehead::tuple_of<std::variant<snakehead::Int, snakehead::str>>{
             std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "y"},
             std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 2}});
@@ -250,22 +242,22 @@ void groups()
             SNK_KEEP(b);
             SNK_DROP(_several_1, _several_2, _whole_1, _whole_2, _whole_3, group_1, mo, shout_1);
             SNK_DROP(snk_h_unpacked52_4, snk_u, whole, y); SNK_CHECK_GC(54);
-    if (b != nullptr) {
+    if (b != snakehead::none) {
         // L56: print(b.group(), b[0], b.group(1, 2), b.groups(b"-"), b.group(2) is None)
         snakehead::bytes snk_u_1 = b->_whole();  SNK_KEEP(snk_u_1);
         snakehead::bytes snk_u_2 = b->_whole();  SNK_KEEP(snk_u_2);
-        snakehead::tuple_of<std::variant<snakehead::bytes, std::monostate>> _several_3 =
+        snakehead::tuple_of<snakehead::Optional<snakehead::bytes>> _several_3 =
                 b->_several(snakehead::tuple_of<std::variant<snakehead::Int, snakehead::str>>{
                 std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1},
                 std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 2}});
                 SNK_KEEP(_several_3); SNK_CHECK(56);
-        snakehead::tuple_of<std::variant<snakehead::bytes, std::monostate>> groups_1 =
-                b->groups(std::variant<snakehead::bytes, std::monostate>{std::in_place_index<0>,
+        snakehead::tuple_of<snakehead::Optional<snakehead::bytes>> groups_1 =
+                b->groups(snakehead::Optional<snakehead::bytes>{snakehead::some,
                 snakehead::bytes_literal<"-">()});  SNK_KEEP(groups_1); SNK_CHECK_GC(56);
-        std::variant<snakehead::bytes, std::monostate> group_2 =
+        snakehead::Optional<snakehead::bytes> group_2 =
                 b->group(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 2});
                 SNK_CHECK(56);
-        bool snk_u_3 = group_2.index() == 1;
+        bool snk_u_3 = group_2 == snakehead::none;
         snakehead::print(snk_u_1, snk_u_2, _several_3, groups_1, snk_u_3);
                 SNK_KEEP(_several_3, groups_1, snk_u_1, snk_u_2);
                 SNK_DROP(_several_3, groups_1, snk_u_1, snk_u_2); SNK_CHECK_GC(56);
@@ -273,7 +265,7 @@ void groups()
             SNK_DROP(b);
     SNK_TRY {
         // L58: print(m.group(1, 9))
-        snakehead::tuple_of<std::variant<snakehead::str, std::monostate>> _several_4 =
+        snakehead::tuple_of<snakehead::Optional<snakehead::str>> _several_4 =
                 m->_several(snakehead::tuple_of<std::variant<snakehead::Int, snakehead::str>>{
                 std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1},
                 std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 9}});
@@ -302,33 +294,31 @@ snakehead::str lambda_closure_1::operator()(::snk::re::Match<snakehead::str>* q)
 void main()
 {
     SNK_DEF("main", 63, void);
-    SNK_ROOTS_GROUPS(
-            ((std::variant<std::pair<snakehead::str, snakehead::str>, std::monostate>) parse_1,
-            (std::variant<std::pair<snakehead::str, snakehead::str>, std::monostate>) parse_2,
-            (std::variant<std::pair<snakehead::str, snakehead::str>, std::monostate>) parse_3,
+    SNK_ROOTS_GROUPS(((snakehead::Optional<std::pair<snakehead::str, snakehead::str>>) parse_1,
+            (snakehead::Optional<std::pair<snakehead::str, snakehead::str>>) parse_2,
+            (snakehead::Optional<std::pair<snakehead::str, snakehead::str>>) parse_3,
             (snakehead::dict<snakehead::str, snakehead::str>) notes_1, (snakehead::str) sub_1,
             (snakehead::Int) total_1, (::snk::re::Match<snakehead::str>*) m,
-            (std::variant<snakehead::str, std::monostate>) group_1,
-            (std::variant<snakehead::str, std::monostate>) group_2,
-            (std::variant<snakehead::str, std::monostate>) group_3, (snakehead::str) shout_1,
-            (std::variant<snakehead::str, std::monostate>) group_4, (snakehead::str) snk_u,
-            (std::variant<snakehead::str, std::monostate>) _getitem_1, (snakehead::Int) snk_u_1,
-            (snakehead::list<std::variant<snakehead::str, std::monostate>>) groups_1,
-            (std::variant<snakehead::str, std::monostate>) g,
-            (std::variant<snakehead::str, std::monostate>) group_5, (snakehead::str) tmp_1,
-            (std::variant<snakehead::str, std::monostate>) group_6, (snakehead::str) tmp_2,
-            (std::variant<snakehead::str, std::monostate>) group_7, (snakehead::str) sub_2,
-            (std::variant<snakehead::str, std::monostate>) _getitem_2, (snakehead::str) escape_1,
-            (std::variant<snakehead::str, std::monostate>) _getitem_3, (snakehead::str) sub_3,
-            (std::variant<snakehead::str, std::monostate>) group_8,
-            (std::variant<snakehead::str, std::monostate>) first,
-            (std::variant<snakehead::str, std::monostate>) group_9,
-            (std::variant<snakehead::str, std::monostate>) snk_h_tested84_7,
-            (std::variant<snakehead::str, std::monostate>) group_10,
-            (std::variant<snakehead::str, std::monostate>) group_11,
-            (std::variant<snakehead::str, std::monostate>) snk_h_tested86_7,
-            (std::variant<snakehead::str, std::monostate>) g2,
-            (snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>>) d,
+            (snakehead::Optional<snakehead::str>) group_1,
+            (snakehead::Optional<snakehead::str>) group_2,
+            (snakehead::Optional<snakehead::str>) group_3, (snakehead::str) shout_1,
+            (snakehead::Optional<snakehead::str>) group_4, (snakehead::str) snk_u,
+            (snakehead::Optional<snakehead::str>) _getitem_1, (snakehead::Int) snk_u_1,
+            (snakehead::list<snakehead::Optional<snakehead::str>>) groups_1,
+            (snakehead::Optional<snakehead::str>) g, (snakehead::Optional<snakehead::str>) group_5,
+            (snakehead::str) tmp_1, (snakehead::Optional<snakehead::str>) group_6,
+            (snakehead::str) tmp_2, (snakehead::Optional<snakehead::str>) group_7,
+            (snakehead::str) sub_2, (snakehead::Optional<snakehead::str>) _getitem_2,
+            (snakehead::str) escape_1, (snakehead::Optional<snakehead::str>) _getitem_3,
+            (snakehead::str) sub_3, (snakehead::Optional<snakehead::str>) group_8,
+            (snakehead::Optional<snakehead::str>) first,
+            (snakehead::Optional<snakehead::str>) group_9,
+            (snakehead::Optional<snakehead::str>) snk_h_tested84_7,
+            (snakehead::Optional<snakehead::str>) group_10,
+            (snakehead::Optional<snakehead::str>) group_11,
+            (snakehead::Optional<snakehead::str>) snk_h_tested86_7,
+            (snakehead::Optional<snakehead::str>) g2,
+            (snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>) d,
             (::snk::re::Pattern<snakehead::str>*) compile_1,
             (snakehead::list<snakehead::str>) parts, (snakehead::str) item_1,
             (snakehead::str) snk_u_2, (snakehead::list<snakehead::str>) snk_h_comp_94_35,
@@ -357,7 +347,7 @@ void main()
             (::snk::re::Pattern<snakehead::str>*) compile_7,
             (snakehead::list<snakehead::str>) _findall_texts_1, (snakehead::str) w,
             (snakehead::list<snakehead::tuple_of<snakehead::str>>) _findall_groups_2,
-            (snakehead::list<std::variant<snakehead::str, std::monostate>>) split_1,
+            (snakehead::list<snakehead::Optional<snakehead::str>>) split_1,
             (snakehead::list<snakehead::Any>) anys, (snakehead::Int) snk_u_4,
             (snakehead::list<snakehead::str>) snk_h_comp_108_21, (snakehead::Any) snk_h_v_a_108_21,
             (snakehead::dict<snakehead::str, snakehead::Int>) snk_h_comp_109_10,
@@ -374,11 +364,11 @@ void main()
 
     ::snk::std_re_types::groups();  SNK_CHECK_GC(64);
     // L65: print(parse("a = 1 # one"), parse("??"), parse("b="))
-    std::variant<std::pair<snakehead::str, snakehead::str>, std::monostate> parse_1 =
+    snakehead::Optional<std::pair<snakehead::str, snakehead::str>> parse_1 =
             ::snk::std_re_types::parse("a = 1 # one");  SNK_KEEP(parse_1); SNK_CHECK(65);
-    std::variant<std::pair<snakehead::str, snakehead::str>, std::monostate> parse_2 =
+    snakehead::Optional<std::pair<snakehead::str, snakehead::str>> parse_2 =
             ::snk::std_re_types::parse("??");  SNK_KEEP(parse_2); SNK_CHECK(65);
-    std::variant<std::pair<snakehead::str, snakehead::str>, std::monostate> parse_3 =
+    snakehead::Optional<std::pair<snakehead::str, snakehead::str>> parse_3 =
             ::snk::std_re_types::parse("b=");  SNK_KEEP(parse_3); SNK_CHECK(65);
     snakehead::print(::snk::std_re_types::union_text_(parse_1),
             ::snk::std_re_types::union_text_(parse_2), ::snk::std_re_types::union_text_(parse_3));
@@ -402,31 +392,31 @@ void main()
             ::snk::re::search<snakehead::str>(
             std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
             std::in_place_index<1>, "(a)|(b)"}, "xxb", 0);  SNK_KEEP(m); SNK_CHECK_GC(68);
-    if (!(m != nullptr)) {
+    if (!(m != snakehead::none)) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK_GC(69);
     }
     // L70: print(m.group(1), m.group(2), shout(m.group(2)), m.group(2) + "!", len(m[2]))
-    std::variant<snakehead::str, std::monostate> group_1 =
+    snakehead::Optional<snakehead::str> group_1 =
             m->group(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1});
             SNK_KEEP(group_1); SNK_CHECK(70);
-    std::variant<snakehead::str, std::monostate> group_2 =
+    snakehead::Optional<snakehead::str> group_2 =
             m->group(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 2});
             SNK_KEEP(group_2); SNK_CHECK(70);
-    std::variant<snakehead::str, std::monostate> group_3 =
+    snakehead::Optional<snakehead::str> group_3 =
             m->group(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 2});
             SNK_KEEP(group_3); SNK_CHECK(70);
     SNK_REQUIRE(snakehead::not_none_or(group_3, "expected str, got NoneType"), 70);
             SNK_KEEP(group_3); SNK_GC();
     snakehead::str shout_1 = ::snk::std_re_types::shout(snakehead::not_none(group_3));
             SNK_KEEP(shout_1); SNK_CHECK(70);
-    std::variant<snakehead::str, std::monostate> group_4 =
+    snakehead::Optional<snakehead::str> group_4 =
             m->group(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 2});
             SNK_KEEP(group_4); SNK_CHECK(70);
     SNK_REQUIRE(snakehead::not_none_or(group_4,
             "unsupported operand type(s) for +: 'NoneType' and 'str'"), 70);
             SNK_KEEP(group_4); SNK_GC();
     snakehead::str snk_u = snakehead::not_none(group_4) + "!";  SNK_KEEP(snk_u); SNK_GC();
-    std::variant<snakehead::str, std::monostate> _getitem_1 =
+    snakehead::Optional<snakehead::str> _getitem_1 =
             m->snk_u_ZuZugetitem_Zu(std::variant<snakehead::Int, snakehead::str>{
             std::in_place_index<0>, 2});  SNK_KEEP(_getitem_1); SNK_CHECK(70);
     SNK_REQUIRE(snakehead::not_none_or(_getitem_1, "object of type 'NoneType' has no len()"), 70);
@@ -437,15 +427,15 @@ void main()
             SNK_KEEP(shout_1, snk_u, snk_u_1); SNK_CHECK_GC(70);
     // L71: for g in m.groups():
     //          print(g, g is None)
-    snakehead::list<std::variant<snakehead::str, std::monostate>> groups_1 =
-            m->groups(std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+    snakehead::list<snakehead::Optional<snakehead::str>> groups_1 =
+            m->groups(snakehead::Optional<snakehead::str>{snakehead::nothing});
             SNK_KEEP(groups_1); SNK_CHECK(71);
-    for (std::variant<snakehead::str, std::monostate> g : groups_1) {  SNK_KEEP(g); SNK_GC_POLL(71);
-        snakehead::print(::snk::std_re_types::union_text_(g), g.index() == 1);  SNK_CHECK(72);
+    for (snakehead::Optional<snakehead::str> g : groups_1) {  SNK_KEEP(g); SNK_GC_POLL(71);
+        snakehead::print(::snk::std_re_types::union_text_(g), g == snakehead::none);  SNK_CHECK(72);
     }
     SNK_TRY {
         // L74: print(m.group(1).upper())
-        std::variant<snakehead::str, std::monostate> group_5 =
+        snakehead::Optional<snakehead::str> group_5 =
                 m->group(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1});
                 SNK_KEEP(group_5); SNK_CHECK(74);
         SNK_REQUIRE(snakehead::not_none_attr_ok(group_5, "upper"), 74);
@@ -458,7 +448,7 @@ void main()
     } SNK_END_TRY
     SNK_TRY {
         // L78: print("x" + m.group(1))
-        std::variant<snakehead::str, std::monostate> group_6 =
+        snakehead::Optional<snakehead::str> group_6 =
                 m->group(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1});
                 SNK_KEEP(group_6); SNK_CHECK(78);
         SNK_REQUIRE(snakehead::not_none_or(group_6,
@@ -471,7 +461,7 @@ void main()
         snakehead::print(tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(80);
     } SNK_END_TRY
     // L81: print(re.sub("x", m.group(2), "axa"), re.escape(m[2]), re.sub(m[2], "-", "abc"))
-    std::variant<snakehead::str, std::monostate> group_7 =
+    snakehead::Optional<snakehead::str> group_7 =
             m->group(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 2});
             SNK_KEEP(group_7); SNK_CHECK(81);
     SNK_REQUIRE(snakehead::not_none_or(group_7,
@@ -483,14 +473,14 @@ void main()
             std::variant<snakehead::fn<snakehead::str(::snk::re::Match<snakehead::str>*)>,
             snakehead::str>{std::in_place_index<1>, snakehead::not_none(group_7)}, "axa", 0, 0);
             SNK_KEEP(sub_2); SNK_CHECK(81);
-    std::variant<snakehead::str, std::monostate> _getitem_2 =
+    snakehead::Optional<snakehead::str> _getitem_2 =
             m->snk_u_ZuZugetitem_Zu(std::variant<snakehead::Int, snakehead::str>{
             std::in_place_index<0>, 2});  SNK_KEEP(_getitem_2); SNK_CHECK(81);
     SNK_REQUIRE(snakehead::not_none_or(_getitem_2, "expected str, got NoneType"), 81);
             SNK_KEEP(_getitem_2); SNK_GC();
     snakehead::str escape_1 = ::snk::re::escape<snakehead::str>(snakehead::not_none(_getitem_2));
             SNK_KEEP(escape_1); SNK_CHECK(81);
-    std::variant<snakehead::str, std::monostate> _getitem_3 =
+    snakehead::Optional<snakehead::str> _getitem_3 =
             m->snk_u_ZuZugetitem_Zu(std::variant<snakehead::Int, snakehead::str>{
             std::in_place_index<0>, 2});  SNK_KEEP(_getitem_3); SNK_CHECK(81);
     SNK_REQUIRE(snakehead::not_none_or(_getitem_3, "expected str, got NoneType"), 81);
@@ -503,27 +493,24 @@ void main()
             SNK_KEEP(sub_3); SNK_CHECK(81);
     snakehead::print(sub_2, escape_1, sub_3);  SNK_KEEP(escape_1, sub_2, sub_3); SNK_CHECK_GC(81);
     // L82: first: str | None = m.group(1)
-    std::variant<snakehead::str, std::monostate> group_8 =
+    snakehead::Optional<snakehead::str> group_8 =
             m->group(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1});
             SNK_KEEP(group_8); SNK_CHECK(82);
-    std::variant<snakehead::str, std::monostate> first = group_8;  SNK_KEEP(first);
-    snakehead::print(first.index() != 1 && snakehead::len(*std::get_if<0>(&first)) != 0
-            ? *std::get_if<0>(&first) : "no", ::snk::std_re_types::union_text_(first));
-            SNK_KEEP(first); SNK_CHECK_GC(83);
+    snakehead::Optional<snakehead::str> first = group_8;  SNK_KEEP(first);
+    snakehead::print(snakehead::truthy(first) ? *first : "no",
+            ::snk::std_re_types::union_text_(first));  SNK_KEEP(first); SNK_CHECK_GC(83);
     // L84: if m.group(2):
     //          print("two", m.group(2).upper())
     // L84: m.group(2):
-    std::variant<snakehead::str, std::monostate> group_9 =
+    snakehead::Optional<snakehead::str> group_9 =
             m->group(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 2});
             SNK_KEEP(group_9); SNK_CHECK(84);
-    std::variant<snakehead::str, std::monostate> snk_h_tested84_7 = group_9;
-            SNK_KEEP(snk_h_tested84_7);
-    bool snk_h_test_answer84_7 = snk_h_tested84_7.index() != 1 &&
-            snakehead::len(*std::get_if<0>(&snk_h_tested84_7)) != 0;
+    snakehead::Optional<snakehead::str> snk_h_tested84_7 = group_9;  SNK_KEEP(snk_h_tested84_7);
+    bool snk_h_test_answer84_7 = snakehead::truthy(snk_h_tested84_7);
             SNK_KEEP(snk_h_tested84_7); SNK_GC();
     if (snk_h_test_answer84_7) {
         // L85: print("two", m.group(2).upper())
-        std::variant<snakehead::str, std::monostate> group_10 =
+        snakehead::Optional<snakehead::str> group_10 =
                 m->group(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 2});
                 SNK_KEEP(group_10); SNK_CHECK(85);
         SNK_REQUIRE(snakehead::not_none_attr_ok(group_10, "upper"), 85);
@@ -533,32 +520,29 @@ void main()
     // L86: if m.group(1):
     //          print("never")
     // L86: m.group(1):
-    std::variant<snakehead::str, std::monostate> group_11 =
+    snakehead::Optional<snakehead::str> group_11 =
             m->group(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1});
             SNK_KEEP(group_11); SNK_CHECK(86);
-    std::variant<snakehead::str, std::monostate> snk_h_tested86_7 = group_11;
-            SNK_KEEP(snk_h_tested86_7);
-    bool snk_h_test_answer86_7 = snk_h_tested86_7.index() != 1 &&
-            snakehead::len(*std::get_if<0>(&snk_h_tested86_7)) != 0;
+    snakehead::Optional<snakehead::str> snk_h_tested86_7 = group_11;  SNK_KEEP(snk_h_tested86_7);
+    bool snk_h_test_answer86_7 = snakehead::truthy(snk_h_tested86_7);
             SNK_KEEP(snk_h_tested86_7); SNK_GC();
     if (snk_h_test_answer86_7) {
         snakehead::print("never");  SNK_GC();
     }
-    std::variant<snakehead::str, std::monostate> g2 =
+    snakehead::Optional<snakehead::str> g2 =
             m->group(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 2});
             SNK_KEEP(g2); SNK_CHECK(88);
-    if (g2.index() != 1 && snakehead::len(*std::get_if<0>(&g2)) != 0 &&
-            *std::get_if<0>(&g2) == "b") {  SNK_KEEP(g2);
-        snakehead::print((*std::get_if<0>(&g2)).upper());  SNK_KEEP(g2); SNK_CHECK_GC(90);
+    if (snakehead::truthy(g2) && *g2 == "b") {  SNK_KEEP(g2);
+        snakehead::print((*g2).upper());  SNK_KEEP(g2); SNK_CHECK_GC(90);
     } else {  SNK_KEEP(g2);
     }
             SNK_GC();
-    snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> d =
-            m->groupdict(std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+    snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>> d =
+            m->groupdict(snakehead::Optional<snakehead::str>{snakehead::nothing});
             SNK_KEEP(d); SNK_CHECK(91);
     snakehead::print(d,
             ::snk::std_re_types::union_text_(
-            d.get("x", std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})));
+            d.get("x", snakehead::Optional<snakehead::str>{snakehead::nothing})));
             SNK_KEEP(d); SNK_CHECK_GC(92);
     // L93: parts = re.split(r"[,;]\s*", "a, b;c")
     ::snk::re::Pattern<snakehead::str>* compile_1 =
@@ -716,7 +700,7 @@ void main()
     snakehead::list<snakehead::tuple_of<snakehead::str>> _findall_groups_2 =
             ::snk::std_re_types::PAIR->_findall_groups("a-1 b-2", 0,
             std::int64_t{4611686018427387903});  SNK_KEEP(_findall_groups_2); SNK_CHECK(106);
-    snakehead::list<std::variant<snakehead::str, std::monostate>> split_1 =
+    snakehead::list<snakehead::Optional<snakehead::str>> split_1 =
             ::snk::std_re_types::PAIR->split("x a-1 y", 0);  SNK_KEEP(split_1); SNK_CHECK(106);
     snakehead::print(_findall_groups_2, split_1);
             SNK_KEEP(_findall_groups_2, split_1); SNK_CHECK_GC(106);

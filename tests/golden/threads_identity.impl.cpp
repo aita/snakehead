@@ -58,7 +58,7 @@ void main()
                     snakehead::small(snk_h_v_i_23_9));  SNK_KEEP(_call1_1);
             ::snk::threading::Thread* thread_1 =
                     snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_1,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "make");
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "make");
                     SNK_DROP(_call1_1); SNK_CHECK(23);
             snk_h_comp_23_9.append(thread_1);
         }
@@ -67,7 +67,7 @@ void main()
             SNK_KEEP(ts); SNK_DROP(snk_h_comp_23_9);
     for (::snk::threading::Thread* t : ts) {  SNK_KEEP(t); SNK_GC_POLL(24);
         t->start();  SNK_CHECK(25);
-        t->join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(26);
+        t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(26);
     }
             SNK_DROP(ts);
     // L27: print([id(k) for k in KEYS] == IDS, len(set(IDS)))

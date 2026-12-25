@@ -58,7 +58,7 @@ snakehead::Int snk_h_type_A::go()
     snakehead::print(snk_u, snk_u_1, value_1);
             SNK_KEEP(snk_u, snk_u_1, value_1); SNK_DROP(value_1); SNK_CHECK_GC(39);
     snk_h_type_B* c = this->b;  SNK_KEEP(c);
-    if (!(c != nullptr)) {
+    if (!(c != snakehead::none)) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK_GC(41);
     }
     if (Color == snk_h_type_Color::RED) {

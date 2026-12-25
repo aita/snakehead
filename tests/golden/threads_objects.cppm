@@ -14,6 +14,12 @@ export module threads_objects;
 import snakehead;
 import threading;
 
+namespace snk::threads_objects {
+
+using snakehead::operator*;
+
+}  // namespace snk::threads_objects
+
 export namespace snk::threads_objects {
 
 inline constexpr const char* snk_file_ = "threads_objects.py";
@@ -45,7 +51,7 @@ struct Account : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::str owner{};
     snakehead::Int balance{};
-    std::variant<snakehead::str, std::monostate> note{};
+    snakehead::Optional<snakehead::str> note{};
     snakehead::member<Point> last{};
     snakehead::member<::snk::threading::Lock> lock{};
     snakehead::list<std::pair<snakehead::Int, snakehead::str>> history{};
@@ -92,7 +98,7 @@ struct Queue : snakehead::Object {
     void put(snakehead::str s);
 
     // L61: def get(self) -> str | None:
-    std::variant<snakehead::str, std::monostate> get();
+    snakehead::Optional<snakehead::str> get();
 
     // L71: def close(self) -> None:
     void close();

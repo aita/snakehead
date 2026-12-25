@@ -38,6 +38,8 @@ import threading;
 
 namespace snk::concurrent::futures::thread {
 
+using snakehead::operator*;
+
 // L43: class _Work:
 // A call to make: its future, whatever its type.
 struct Work_ : snakehead::Object {
@@ -145,8 +147,8 @@ struct ThreadPoolExecutor : snakehead::Object {
     bool _shutdown{};
     snakehead::str _thread_name_prefix{};
 
-    void init_(std::variant<snakehead::Int, std::monostate> max_workers =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+    void init_(snakehead::Optional<snakehead::Int> max_workers =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
             snakehead::str thread_name_prefix = "");
 
     void _put(Work_* work);

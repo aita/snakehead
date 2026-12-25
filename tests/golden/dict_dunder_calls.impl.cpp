@@ -175,8 +175,8 @@ void calls()
     SNK_ROOTS((snakehead::stack<V>) v_obj, (V*) a, (V*) b, (V*) c,
             (snakehead::dict<V*, snakehead::Int>) d, (snakehead::Int) item_1,
             (snakehead::Int) item_2, (snakehead::Int) item_3, (snakehead::Int) item_4,
-            (std::variant<snakehead::Int, std::monostate>) tmp_1,
-            (std::variant<snakehead::Int, std::monostate>) tmp_2, (snakehead::Int) tmp_3,
+            (snakehead::Optional<snakehead::Int>) tmp_1,
+            (snakehead::Optional<snakehead::Int>) tmp_2, (snakehead::Int) tmp_3,
             (snakehead::Int) tmp_4, (snakehead::Int) tmp_5, (snakehead::Int) tmp_6,
             (snakehead::Int) tmp_7, (snakehead::dict<V*, snakehead::Int>) e,
             (snakehead::dict<V*, snakehead::Int>) tmp_12,
@@ -213,9 +213,9 @@ void calls()
     d.set(c, item_4 + 1);  SNK_CHECK(0);
     snakehead::print("aug");  SNK_GC();
     // L38: print(d.get(a), d.get(V(4, 1)), d.get(V(4, 1), 7))
-    std::variant<snakehead::Int, std::monostate> tmp_1 = d.get_or_none(a);
+    snakehead::Optional<snakehead::Int> tmp_1 = d.get_or_none(a);
             SNK_KEEP(tmp_1, a); SNK_CHECK_GC(38);
-    std::variant<snakehead::Int, std::monostate> tmp_2 =
+    snakehead::Optional<snakehead::Int> tmp_2 =
             d.get_or_none(snakehead::init(snakehead::make<V>(), 4, 1));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(38);
     snakehead::Int tmp_3 = d.get(snakehead::init(snakehead::make<V>(), 4, 1), 7);
@@ -308,8 +308,8 @@ void raises()
             snakehead::dict<V*, snakehead::Int>{{snakehead::init(snakehead::make<V>(), 1, 1), 1},
             {snakehead::init(snakehead::make<V>(), 13, 2), 2}};  SNK_CHECK(59);
             SNK_ROOTS(d, (V*) bad, (V*) late, (snakehead::Int) item_1,
-                    (std::variant<snakehead::Int, std::monostate>) tmp_1, (snakehead::Int) item_2,
-                    (snakehead::Int) item_3, (std::variant<snakehead::Int, std::monostate>) tmp_7,
+                    (snakehead::Optional<snakehead::Int>) tmp_1, (snakehead::Int) item_2,
+                    (snakehead::Int) item_3, (snakehead::Optional<snakehead::Int>) tmp_7,
                     (snakehead::dict<V*, snakehead::Int>) snk_h_comp_102_22,
                     (snakehead::shadow::ErasedWide) snk_held_2, (V*) snk_h_v_k_102_22,
                     (snakehead::str) snk_h_print_arg1_107_12);
@@ -329,7 +329,7 @@ void raises()
                     snakehead::print(item_1);  SNK_KEEP(item_1); SNK_CHECK(68);
                 } else if (i == 2) {
                     // L70: print(d.get(bad), "got")
-                    std::variant<snakehead::Int, std::monostate> tmp_1 = d.get_or_none(bad);
+                    snakehead::Optional<snakehead::Int> tmp_1 = d.get_or_none(bad);
                             SNK_KEEP(tmp_1, bad); SNK_CHECK(70);
                     snakehead::print(::snk::dict_dunder_calls::union_text_(tmp_1), "got");
                             SNK_DROP(tmp_1); SNK_CHECK(70);
@@ -369,7 +369,7 @@ void raises()
                     snakehead::print(item_3);  SNK_KEEP(item_3); SNK_CHECK(88);
                 } else if (i == 12) {
                     // L90: print(d.get(late), "got")
-                    std::variant<snakehead::Int, std::monostate> tmp_7 = d.get_or_none(late);
+                    snakehead::Optional<snakehead::Int> tmp_7 = d.get_or_none(late);
                             SNK_KEEP(tmp_7, late); SNK_CHECK(90);
                     snakehead::print(::snk::dict_dunder_calls::union_text_(tmp_7), "got");
                             SNK_DROP(tmp_7); SNK_CHECK(90);
@@ -527,7 +527,7 @@ void changed()
 {
     SNK_DEF("changed", 191, void);
     SNK_ROOTS((snakehead::dict<M*, snakehead::Int>) d, (M*) a,
-            (std::variant<snakehead::Int, std::monostate>) tmp_1, (snakehead::Int) tmp_2,
+            (snakehead::Optional<snakehead::Int>) tmp_1, (snakehead::Int) tmp_2,
             (snakehead::list<snakehead::Int>) snk_h_comp_202_21, (M*) snk_h_v_k_202_21);
 
     for (std::int64_t act = 0; act < 4; ) {  SNK_GC_POLL(192);
@@ -541,7 +541,7 @@ void changed()
             d.set(snakehead::init(snakehead::make<M>(), 11), 2);  SNK_CHECK(197);
             a->act = snakehead::small(act);
             // L199: print(act, d.get(M(11)), len(d))
-            std::variant<snakehead::Int, std::monostate> tmp_1 =
+            snakehead::Optional<snakehead::Int> tmp_1 =
                     d.get_or_none(snakehead::init(snakehead::make<M>(), 11));
                     SNK_KEEP(tmp_1); SNK_CHECK(199);
             snakehead::Int tmp_2 = snakehead::len(d);  SNK_KEEP(tmp_2); SNK_CHECK(199);

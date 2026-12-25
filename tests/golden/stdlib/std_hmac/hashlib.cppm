@@ -59,6 +59,8 @@ import snakehead;
 
 namespace snk::hashlib {
 
+using snakehead::operator*;
+
 constexpr std::int64_t SHAKE_128_ = 10;
 constexpr std::int64_t SHAKE_256_ = 11;
 constexpr std::int64_t BLAKE2B_ = 12;
@@ -82,12 +84,12 @@ struct Hash_ : snakehead::Object {
 
     SNK_SMALL void update(snakehead::bytes data);
 
-    snakehead::bytes digest(std::variant<snakehead::Int, std::monostate> length =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+    snakehead::bytes digest(snakehead::Optional<snakehead::Int> length =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
     SNK_SMALL snakehead::str hexdigest(
-            std::variant<snakehead::Int, std::monostate> length =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int> length =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
     SNK_SMALL Hash_* copy();
 
@@ -323,18 +325,18 @@ inline const snakehead::dyn::Method snk_dyn_Hash_p_methods_[] = {
     {"digest", snk_dyn_Hash_p_params2_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0],
-        "int | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<Hash_*>(o)->digest(a0_)); }},
     {"hexdigest", snk_dyn_Hash_p_params3_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0],
-        "int | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<Hash_*>(o)->hexdigest(a0_)); }},
     {"copy", nullptr, 0,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {

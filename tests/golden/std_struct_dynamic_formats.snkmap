@@ -322,35 +322,35 @@ l 935 936
 1348 440 size = _groups(text)[1]
 1352 441 at = _index(offset)
 1353 442 if not -(1 << 63) <= at < 1 << 63:
-1359 443 raise OverflowError("Python int too large to convert to C ssize_t")
-1364 444 b = _held(buffer)
-1366 445 return tuple(_items(text, b, _start(len(b), at, size)))
-1375 453 def iter_unpack(format: str | bytes, buffer: bytes | bytearray, /) -> Iterator[tuple[Any, ...]]:
-1382 455 text = _text(format)
-1384 456 size = _groups(text)[1]
-1388 457 b = _held(buffer)
-1390 458 return _records(text, b, _multiple(len(b), size), size)
-1397 461 def pack(format: str | bytes, /, *values: Any) -> bytes:
-1406 463 text = _text(format)
-1408 464 out = bytearray(_groups(text)[1])
-1414 465 _count("pack", _expected(text), len(values))
-1416 466 _fill(text, out, 0, values)
-1417 467 return bytes(out)
-1423 470 def pack_into(format: str | bytes, buffer: bytearray, offset: Any, /, *values: Any) -> None:
-1434 472 text = _text(format)
-1436 473 size = _groups(text)[1]
-1441 474 _count("pack_into", _expected(text), len(values))
-1444 475 index = _index(offset)
-1445 476 if not -(1 << 63) <= index < 1 << 63:
-1451 477 raise IndexError(f"cannot fit '{_name(offset)}' into an index-sized integer")
-1457 478 at = _into_start(len(buffer), index, size)
-1459 479 _write_bytes(buffer, at, size, b"")
-1461 480 _fill(text, buffer, at, values)
-1465 115 _AS_INT = 0  # its __index__()
-1468 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
-1469 117 _AS_BOOL = 2  # bool() of it, and of any value
-1470 118 _TYPE_NAME = 3  # the name of any value's type
-1475 115 _AS_INT = 0  # its __index__()
+1360 443 raise OverflowError("Python int too large to convert to C ssize_t")
+1365 444 b = _held(buffer)
+1367 445 return tuple(_items(text, b, _start(len(b), at, size)))
+1376 453 def iter_unpack(format: str | bytes, buffer: bytes | bytearray, /) -> Iterator[tuple[Any, ...]]:
+1383 455 text = _text(format)
+1385 456 size = _groups(text)[1]
+1389 457 b = _held(buffer)
+1391 458 return _records(text, b, _multiple(len(b), size), size)
+1398 461 def pack(format: str | bytes, /, *values: Any) -> bytes:
+1407 463 text = _text(format)
+1409 464 out = bytearray(_groups(text)[1])
+1415 465 _count("pack", _expected(text), len(values))
+1417 466 _fill(text, out, 0, values)
+1418 467 return bytes(out)
+1424 470 def pack_into(format: str | bytes, buffer: bytearray, offset: Any, /, *values: Any) -> None:
+1435 472 text = _text(format)
+1437 473 size = _groups(text)[1]
+1442 474 _count("pack_into", _expected(text), len(values))
+1445 475 index = _index(offset)
+1446 476 if not -(1 << 63) <= index < 1 << 63:
+1453 477 raise IndexError(f"cannot fit '{_name(offset)}' into an index-sized integer")
+1459 478 at = _into_start(len(buffer), index, size)
+1461 479 _write_bytes(buffer, at, size, b"")
+1463 480 _fill(text, buffer, at, values)
+1467 115 _AS_INT = 0  # its __index__()
+1470 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
+1471 117 _AS_BOOL = 2  # bool() of it, and of any value
+1472 118 _TYPE_NAME = 3  # the name of any value's type
+1477 115 _AS_INT = 0  # its __index__()
 file std_struct_dynamic_formats.cppm std_struct_dynamic_formats.py
 25 15 for g in (struct.calcsize, struct.Struct, lambda f: struct.unpack(f, b"1234"), lambda f: struct.pack(f, 5), lambda f: struct.unpack_from(f, bytearray(b"12345678"), 1),
 46 16 lambda f: list(struct.iter_unpack(f, b"12345678")), into, lambda f: struct.Struct(f).unpack(b"abcd")):

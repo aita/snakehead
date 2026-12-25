@@ -35,7 +35,7 @@ SNK_SMALL void Node::init_(snakehead::Int n)
 SNK_SMALL snakehead::Int Node::whole()
 {
     Node* follow = snakehead::load(next);
-    return snakehead::load(n) + (follow != nullptr ? snakehead::load(follow->n)
+    return snakehead::load(n) + (follow != snakehead::none ? snakehead::load(follow->n)
             : snakehead::Int(0));
 }
 
@@ -271,7 +271,7 @@ snakehead::Int change(Store* s, snakehead::Int i, snakehead::Int k)
     }
     snakehead::str name = snakehead::to_str(n % 40);  SNK_KEEP(name); SNK_GC();
     Node* old = snakehead::load(s->names).get_or_none(name);  SNK_KEEP(old, name); SNK_GC();
-    if (old != nullptr) {
+    if (old != snakehead::none) {
         out_.append(old);
     }
     // L104: s.names[name] = pair(n)
@@ -281,7 +281,7 @@ snakehead::Int change(Store* s, snakehead::Int i, snakehead::Int k)
         Node* gone = snakehead::load(s->names).pop_or_none(
                 snakehead::to_str(snakehead::own::mod<1>(n + 5, snakehead::Int(40))));
                 SNK_KEEP(gone); SNK_GC();
-        if (gone != nullptr) {
+        if (gone != snakehead::none) {
             out_.append(gone);
         }
                 SNK_DROP(gone);
@@ -473,7 +473,7 @@ void main()
                     SNK_KEEP(_call2_1); SNK_DROP(function, item_1);
             ::snk::threading::Thread* thread_1 =
                     snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call2_1,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "work");
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "work");
                     SNK_DROP(_call2_1); SNK_CHECK(154);
             snk_h_comp_154_9.append(thread_1);
         }
@@ -487,7 +487,7 @@ void main()
     }
     for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(157);
-        t->join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(158);
+        t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(158);
     }
             SNK_DROP(t, ts);
     snakehead::print(bads);  SNK_KEEP(bads); SNK_DROP(bads); SNK_CHECK_GC(159);
@@ -541,8 +541,9 @@ void main()
             }
                     SNK_DROP(snk_h_comp_164_16);
             snakehead::print(snk_u, snk_h_comp_163_12, snk_h_comp_164_12,
-                    snakehead::load(s->count) == snakehead::load_global(
-                            ::snk::threads_racefree_marks::BIG));  SNK_KEEP(snk_u);
+                    snakehead::load(s->count) ==
+                            snakehead::load_global(::snk::threads_racefree_marks::BIG));
+                    SNK_KEEP(snk_u);
         }
     }
 }

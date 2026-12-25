@@ -1550,7 +1550,7 @@ snakehead::str realpath(std::variant<::snk::snakehead_files::PathLike*, snakehea
     SNK_LIB_DEF_RECURSIVE(snakehead::str);
     SNK_ROOTS(path, strict, (snakehead::str) whole, (snakehead::bytes) encode_path_1,
             (snakehead::Int) n, (snakehead::OSError*) e,
-            (std::variant<snakehead::Int, std::monostate>) tmp_1,
+            (snakehead::Optional<snakehead::Int>) tmp_1,
             (snakehead::shadow::ErasedWide) snk_held_21);
 
     snakehead::str whole = ::snk::ntpath::abspath(path);  SNK_KEEP(whole); SNK_CHECK_GC(321);
@@ -1593,9 +1593,9 @@ snakehead::str realpath(std::variant<::snk::snakehead_files::PathLike*, snakehea
         //           raise e
         bool and_1 = missing;
         if (and_1) {
-            std::variant<snakehead::Int, std::monostate> tmp_1 = snakehead::os_error_errno(e);
+            snakehead::Optional<snakehead::Int> tmp_1 = snakehead::os_error_errno(e);
                     SNK_KEEP(tmp_1, e); SNK_CHECK_GC(337);
-            and_1 = tmp_1 == std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
+            and_1 = tmp_1 == snakehead::Optional<snakehead::Int>{snakehead::some,
                     ::snk::errno_::ENOENT_};  SNK_DROP(tmp_1);
         }
         if (!and_1) {
@@ -1645,8 +1645,8 @@ void snk_h_top()
     ::snk::ntpath::sep = snakehead::stored_global<snakehead::str>("\\");
     ::snk::ntpath::pathsep = snakehead::stored_global<snakehead::str>(";");
     ::snk::ntpath::defpath = snakehead::stored_global<snakehead::str>(".;C:\\bin");
-    ::snk::ntpath::altsep = snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "/"});
+    ::snk::ntpath::altsep = snakehead::stored_global<snakehead::Optional<snakehead::str>>(
+            snakehead::Optional<snakehead::str>{snakehead::some, "/"});
     ::snk::ntpath::devnull = snakehead::stored_global<snakehead::str>("nul");
 
     // L169: _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]

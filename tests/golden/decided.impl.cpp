@@ -30,8 +30,8 @@ void Leaf::init_(snakehead::Int v)
 // L22: def __init__(self) -> None:
 SNK_SMALL void Box::init_()
 {
-    kids = snakehead::stored<std::variant<snakehead::list<snakehead::Int>, std::monostate>>(this,
-            std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<1>});
+    kids = snakehead::stored<snakehead::Optional<snakehead::list<snakehead::Int>>>(this,
+            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
     val = snakehead::stored<std::variant<snakehead::Int, snakehead::str, std::monostate>>(this,
             std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<2>});
     leaf = nullptr;
@@ -40,8 +40,8 @@ SNK_SMALL void Box::init_()
 // L27: def reset(self) -> None:
 SNK_SMALL void Box::reset()
 {
-    kids = snakehead::stored<std::variant<snakehead::list<snakehead::Int>, std::monostate>>(this,
-            std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<1>});
+    kids = snakehead::stored<snakehead::Optional<snakehead::list<snakehead::Int>>>(this,
+            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
 }
 
 // L30: def fill(self, n: int) -> int:
@@ -51,16 +51,15 @@ snakehead::Int Box::fill(snakehead::Int n)
     SNK_ROOTS(this, n, (snakehead::Int) i_from_1, (snakehead::Int) i_to_1,
             (snakehead::RangeLoop<true>) i_range_1, (snakehead::Int) i_big_1);
 
-    if (kids.index() == 1) {
-        kids = snakehead::stored<std::variant<snakehead::list<snakehead::Int>, std::monostate>>(
-                this,
-                std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                std::in_place_index<0>, snakehead::list<snakehead::Int>()});  SNK_GC();
+    if (kids == snakehead::none) {
+        kids = snakehead::stored<snakehead::Optional<snakehead::list<snakehead::Int>>>(this,
+                snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::some,
+                snakehead::list<snakehead::Int>()});  SNK_GC();
     } else {
         // L35: self.kids.append(-1)
         SNK_REQUIRE(snakehead::holds_member<0>(kids, "field 'kids' of 'Box'", "list",
                 "list|NoneType"), 35);
-        (*std::get_if<0>(&kids)).append(-1);  SNK_GC();
+        (*kids).append(-1);  SNK_GC();
     }
     // L36: for i in range(n):
     //          self.kids.append(i)
@@ -80,7 +79,7 @@ snakehead::Int Box::fill(snakehead::Int n)
             // L37: self.kids.append(i)
             SNK_REQUIRE(snakehead::holds_member<0>(kids, "field 'kids' of 'Box'", "list",
                     "list|NoneType"), 37);
-            (*std::get_if<0>(&kids)).append(i_big_1);
+            (*kids).append(i_big_1);
         }
                 SNK_GC();
     } else {
@@ -90,14 +89,14 @@ snakehead::Int Box::fill(snakehead::Int n)
                 // L37: self.kids.append(i)
                 SNK_REQUIRE(snakehead::holds_member<0>(kids, "field 'kids' of 'Box'", "list",
                         "list|NoneType"), 37);
-                (*std::get_if<0>(&kids)).append(i);
+                (*kids).append(i);
             }
         }
     }
     // L38: return len(self.kids)
     SNK_REQUIRE(snakehead::holds_member<0>(kids, "field 'kids' of 'Box'", "list", "list|NoneType"),
             38);
-    return snakehead::len(*std::get_if<0>(&kids));
+    return snakehead::len(*kids);
 }
 
 // L40: def pick(self, s: bool) -> str:
@@ -290,21 +289,21 @@ SNK_SMALL snakehead::Int link(Box* a, Box* b)
 }
 
 // L71: def tested_again(b: Box, n: int | None, u: int | str | None) -> str:
-SNK_SMALL snakehead::str tested_again(Box* b, std::variant<snakehead::Int, std::monostate> n,
+SNK_SMALL snakehead::str tested_again(Box* b, snakehead::Optional<snakehead::Int> n,
         std::variant<snakehead::Int, snakehead::str, std::monostate> u)
 {
     SNK_DEF("tested_again", 71, snakehead::str);
     SNK_ROOTS(b, n, u, (snakehead::str) s, (snakehead::str) value_1);
 
     b->leaf = snakehead::init_rooted(snakehead::make<Leaf>(), 3);  SNK_GC();
-    snakehead::str s = b->leaf != nullptr ? snakehead::str("set") : snakehead::str("unset");
+    snakehead::str s = b->leaf != snakehead::none ? snakehead::str("set") : snakehead::str("unset");
             SNK_KEEP(s); SNK_DROP(b); SNK_GC();
-    if (n.index() != 1 && u.index() != 2 && u.index() == 0) {
-        if (n.index() == 1 || u.index() == 2) {
+    if (n != snakehead::none && u != snakehead::none && u.index() == 0) {
+        if (n == snakehead::none || u == snakehead::none) {
             return "never";
         }
         // L78: return s + str(n + u)
-        snakehead::str value_1 = snakehead::format(s, *std::get_if<0>(&n) + *std::get_if<0>(&u));
+        snakehead::str value_1 = snakehead::format(s, *n + *std::get_if<0>(&u));
                 SNK_KEEP(value_1, s, n, u); SNK_CHECK_GC(78);
         return value_1;
     }
@@ -343,11 +342,11 @@ void assigned_fields()
     snakehead::print(link_1, link_2);  SNK_KEEP(link_1); SNK_CHECK_GC(87);
     // L88: print(tested_again(b, 1, 2), tested_again(b, None, "x"))
     snakehead::str tested_again_1 = ::snk::decided::tested_again(b,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1},
+            snakehead::Optional<snakehead::Int>{snakehead::some, 1},
             std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>,
             2});  SNK_KEEP(tested_again_1); SNK_CHECK(88);
     snakehead::str tested_again_2 = ::snk::decided::tested_again(b,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
             std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<1>,
             "x"});  SNK_DROP(b); SNK_CHECK(88);
     snakehead::print(tested_again_1, tested_again_2);

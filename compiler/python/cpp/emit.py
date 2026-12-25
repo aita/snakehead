@@ -202,8 +202,163 @@ def is_int(text: str) -> bool:
     return digits.isascii() and digits.isdigit()
 
 
-def prec(e: Expr) -> int:
+# -- the program's own spellings ----------------------------------------------------------------
+
+# The marks of the lowering's that say what the types do (cpp.ml): on a None (a null pointer, or the number of the member in a
+# test of a union's index()), and on the read of the value of an Optional.
+MARK_NONE: Final = -9
+MARK_OPTIONAL: Final = -10
+
+OPTIONAL_OPEN: Final = "std::variant<"
+
+
+@dataclass
+class TypeArgs:
+    """The end of a type's argument list, and its commas."""
+
+    close: int
+    commas: list[int]
+
+
+def type_args(text: str, start: int) -> TypeArgs | None:
+    depth = 0
+    commas: list[int] = []
+    before = ""
+    for i in range(start, len(text)):
+        c = text[i]
+        if c == "<" or c == "(" or c == "[" or c == "{":
+            depth += 1
+        elif c == ">" and before == "-":
+            pass
+        elif c == ">" and depth == 0:
+            return TypeArgs(i, commas)
+        elif c == ">" or c == ")" or c == "]" or c == "}":
+            depth -= 1
+        elif c == "," and depth == 0:
+            commas.append(i)
+        before = c
+    return None
+
+
+def respell(text: str) -> str:
+    """A type T | None as snakehead::Optional<T>, and how one is made, in a line of C++ or a part of one; what
+    stands in a string literal or behind // is left."""
+    if OPTIONAL_OPEN not in text:
+        return text
+    out: list[str] = []
+    respell_part(text, 0, len(text), out)
+    return "".join(out)
+
+
+def respell_part(text: str, i: int, stop: int, out: list[str]) -> None:
+    quote = False
+    start = i  # what is not yet in out
+    while i < stop:
+        c = text[i]
+        if quote:
+            if c == "\\":
+                i += 1
+            elif c == '"':
+                quote = False
+        elif c == '"':
+            quote = True
+        elif c == " " and text.startswith(" // ", i):
+            break
+        elif c == "s" and text.startswith(OPTIONAL_OPEN, i):
+            args = type_args(text, i + len(OPTIONAL_OPEN))
+            if args is not None and len(args.commas) == 1 and args.close < stop:
+                comma = args.commas[0]
+                if text[comma : args.close] == ", std::monostate":
+                    out.append(text[start:i] + "snakehead::Optional<")
+                    respell_part(text, i + len(OPTIONAL_OPEN), comma, out)
+                    i = args.close + 1
+                    if text.startswith("{std::in_place_index<0>", i):
+                        out.append(">{snakehead::some")
+                        i += len("{std::in_place_index<0>")
+                    elif text.startswith("{std::in_place_index<1>", i):
+                        out.append(">{snakehead::nothing")
+                        i += len("{std::in_place_index<1>")
+                    else:
+                        out.append(">")
+                    start = i
+                    continue
+            i += len(OPTIONAL_OPEN) - 1
+        i += 1
+    out.append(text[start:stop])
+
+
+def unmarked(e: Expr) -> Expr:
+    while isinstance(e, Lined) and e.id < 0:
+        e = e.operand
+    return e
+
+
+def same_place(a: Expr, b: Expr) -> bool:
+    """Whether two expressions read one place, and call nothing."""
+    a = unmarked(a)
+    b = unmarked(b)
+    if isinstance(a, Id) and isinstance(b, Id):
+        return a.text == b.text and "(" not in a.text
+    if isinstance(a, Dot) and isinstance(b, Dot):
+        return a.member == b.member and same_place(a.base, b.base)
+    if isinstance(a, Arrow) and isinstance(b, Arrow):
+        return a.member == b.member and same_place(a.base, b.base)
+    if isinstance(a, Un) and isinstance(b, Un):
+        return a.op == "*" and b.op == "*" and same_place(a.operand, b.operand)
+    return False
+
+
+def optional_read(e: Expr) -> Expr | None:
+    """The Optional whose value is read by an expression, if it reads one's."""
     match e:
+        case Un("*", Lined(id, Call(_, [Un("&", c)]))) if id == MARK_OPTIONAL:
+            return c
+        case _:
+            return None
+
+
+NONE: Final = "snakehead::none"
+
+
+def truth_of(e: Expr) -> Expr | None:
+    """The Optional whose value's truth an expression is, if it is one's."""
+    match e:
+        case Bin("!=", Call(Id("snakehead::len"), [x]), Id("0")):
+            return optional_read(x)
+        case Bin("!=", x, Id("0")) | Bin("!=", x, Id("0.0")):
+            return optional_read(x)
+        case _:
+            return optional_read(e)
+
+
+def shown(e: Expr) -> Expr:
+    """An expression as the program has it: x == none for a null pointer's test and for the test of a union's
+    member, *x for an Optional's value, truthy(x) for its truth; by the marks, which are gone after it."""
+    match e:
+        case Bin(op, Call(Dot(c, "index"), []), Lined(id, _)) if id == MARK_NONE and (op == "==" or op == "!="):
+            return Bin(op, c, Id(NONE))
+        case Bin("&&", Bin("!=", Call(Dot(c, "index"), []), Lined(id, _)), truth) if id == MARK_NONE:
+            read = truth_of(truth)
+            if read is not None and same_place(read, c):
+                return Call(Id("snakehead::truthy"), [c])
+            return e
+        case Un("*", _):
+            value = optional_read(e)
+            return Un("*", value) if value is not None else e
+        case Un("!", a):
+            match shown(a):
+                case Bin("!=", c, Id(name)) if name == NONE:
+                    return Bin("==", c, Id(NONE))
+                case _:
+                    return e
+        case Lined(id, a) if id < 0:
+            return Id(NONE) if id == MARK_NONE else shown(a)
+        case _:
+            return e
+
+
+def prec(e: Expr) -> int:
+    match shown(e):
         case Lined(_, operand):
             return prec(operand)
         case Id(text):
@@ -223,7 +378,7 @@ def prec(e: Expr) -> int:
 def clarify(op: str, x: Expr) -> bool:
     """Parentheses C++ does not need but -Wparentheses and MSVC's C4554 ask for, which also keep
     the C++ reading as the Python does: & inside ^ or |, ^ inside |, + or - inside a shift."""
-    match x:
+    match shown(x):
         case Lined(_, operand):
             return clarify(op, operand)
         case Bin(inner, _, _):
@@ -250,13 +405,14 @@ def arg(e: Expr) -> str:
     """A call's argument: one on a continuation line through snakehead::line_arg (core.hpp), which
     keeps its line under GCC."""
     match e:
-        case Lined(id, operand):
+        case Lined(id, operand) if id >= 0:
             return f"{MARK_START}{id}{MARK_END}snakehead::line_arg({expr(operand)})"
         case _:
             return expr(e)
 
 
 def expr(e: Expr) -> str:
+    e = shown(e)
     match e:
         case Id(text):
             return text
@@ -380,6 +536,10 @@ def break_at(room: int, text: bytes) -> Place | None:
             elif text.startswith(b" ? ", i) or text.startswith(b" : ", i):
                 upto, start, cost = i, i + 1, 1
             elif text.startswith(b" + ", i) or text.startswith(b" - ", i) or text.startswith(b" * ", i) or text.startswith(b" / ", i):
+                upto, start, cost = i + 2, i + 3, 2
+            elif text.startswith(b" == ", i) or text.startswith(b" != ", i) or text.startswith(b" <= ", i) or text.startswith(b" >= ", i):
+                upto, start, cost = i + 3, i + 4, 2
+            elif text.startswith(b" < ", i) or text.startswith(b" > ", i):
                 upto, start, cost = i + 2, i + 3, 2
             elif text.startswith(b" = ", i):
                 upto, start, cost = i + 2, i + 3, 3
@@ -562,6 +722,7 @@ class Out:
         """A line, broken before each Lined operand's mark: the operand starts a C++ line of its
         own, two levels in, recorded for its Python line, so that an error in it is reported there
         (a compiler gives an operation the line where it starts)."""
+        text = respell(text)
         if MARK_START not in text:
             self.plain_line(indent, text)
             return
@@ -854,9 +1015,9 @@ def behind(o: Out, ind: int, src: int | None, ws: list[Word], first: str = "") -
             behind(o, ind, src, ws[k:])
             return
     indent = (ind + 2) * 4
-    texts = word_texts(ws, room_at(indent))
+    texts = word_texts([Other(respell(w.text)) if isinstance(w, Other) else w for w in ws], room_at(indent))
     if first != "":
-        texts = [first] + texts
+        texts = [respell(first)] + texts
     if not texts:
         return
     text = " ".join(texts)
@@ -1345,7 +1506,7 @@ class Head:
     body: list[Stmt]
 
 
-def shown(e: Expr) -> str:
+def head_arg(e: Expr) -> str:
     match e:
         case Line(line):
             return str(source_line(line))
@@ -1363,7 +1524,7 @@ def head_of(body: list[Stmt]) -> Head:
             case DeclS(type_name, "fn_", Brace([name, Id("snk_file_"), line])):
                 fn = True
                 machine = type_name.startswith("[[maybe_unused]]")
-                where = shown(name) + ", " + shown(line)
+                where = head_arg(name) + ", " + head_arg(line)
                 i += 1
             case _:
                 pass
@@ -1410,7 +1571,7 @@ def func_body(o: Out, ind: int, body: list[Stmt]) -> None:
     if head.lines:
         o.put_line(ind, head.lines[0])
         for t in head.lines[1:]:
-            if 2 + byte_len(t) <= o.room:
+            if 2 + byte_len(respell(t)) <= o.room:
                 behind(o, ind, None, [], t)
             else:
                 o.put_line(ind, t)
@@ -1438,7 +1599,7 @@ def signature(f: Func) -> str:
 def func(o: Out, ind: int, inline: bool, f: Func) -> None:
     o.comment(ind, f.comment)
     o.record(f.src)
-    sig = f.prefix + signature(f)
+    sig = respell(f.prefix + signature(f))
     if not f.inits and not f.body and f.ret == "":
         o.put_line(ind, sig + " {}")
         return
@@ -1446,14 +1607,14 @@ def func(o: Out, ind: int, inline: bool, f: Func) -> None:
         x = f.body[0]
         match x.st:
             case Return(value) if value is not None:
-                text = "return " + expr(value) + ";"
+                text = respell("return " + expr(value) + ";")
                 if byte_len(sig) + byte_len(text) + ind * 4 + 6 <= WIDTH:
                     o.record(x.src)
                     o.put_line(ind, sig + " { " + text + " }")
                     return
             case _:
                 pass
-    inits = [m.name + "(" + expr(m.value) + ")" for m in f.inits]
+    inits = [respell(m.name + "(" + expr(m.value) + ")") for m in f.inits]
     one = sig + (" : " + ", ".join(inits) if inits else "")
     if not f.body and byte_len(one) + ind * 4 + 3 <= WIDTH:
         o.put_line(ind, one + " {}")

@@ -49,6 +49,12 @@ export module datetime;
 
 import snakehead;
 
+namespace snk::datetime {
+
+using snakehead::operator*;
+
+}  // namespace snk::datetime
+
 export namespace snk::datetime {
 
 struct timedelta;
@@ -278,12 +284,12 @@ struct snk_h_type_date : snakehead::Object {
     SNK_SMALL snakehead::str str_();
 
     SNK_SMALL snk_h_type_date* replace(
-            std::variant<snakehead::Int, std::monostate> year =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate> month =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate> day =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int> year =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int> month =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int> day =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
     SNK_SMALL bool eq_(snk_h_type_date* other);
 
@@ -322,7 +328,7 @@ struct snk_h_type_tzinfo : snakehead::Object {
 
     virtual snakehead::str repr_();
 
-    virtual std::variant<snakehead::str, std::monostate> tzname(datetime* dt);
+    virtual snakehead::Optional<snakehead::str> tzname(datetime* dt);
 
     virtual timedelta* utcoffset(datetime* dt);
 
@@ -339,11 +345,11 @@ struct timezone : snk_h_type_tzinfo {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::member<timedelta> _offset{};
-    std::variant<snakehead::str, std::monostate> _name{};
+    snakehead::Optional<snakehead::str> _name{};
 
     SNK_SMALL void init_(timedelta* offset,
-            std::variant<snakehead::str, std::monostate> name =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::str> name =
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
 
     SNK_SMALL bool eq_(timezone* other);
 
@@ -357,7 +363,7 @@ struct timezone : snk_h_type_tzinfo {
 
     SNK_SMALL timedelta* utcoffset(datetime* dt) override;
 
-    SNK_SMALL std::variant<snakehead::str, std::monostate> tzname(datetime* dt) override;
+    SNK_SMALL snakehead::Optional<snakehead::str> tzname(datetime* dt) override;
 
     SNK_SMALL timedelta* dst(datetime* dt) override;
 
@@ -439,22 +445,22 @@ struct snk_h_type_time : snakehead::Object {
 
     SNK_SMALL timedelta* utcoffset();
 
-    SNK_SMALL std::variant<snakehead::str, std::monostate> tzname();
+    SNK_SMALL snakehead::Optional<snakehead::str> tzname();
 
     SNK_SMALL timedelta* dst();
 
-    snk_h_type_time* replace(std::variant<snakehead::Int, std::monostate> hour =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate> minute =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate> second =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate> microsecond =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+    snk_h_type_time* replace(snakehead::Optional<snakehead::Int> hour =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int> minute =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int> second =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int> microsecond =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
             std::variant<bool, snk_h_type_tzinfo*, std::monostate> tzinfo =
             std::variant<bool, snk_h_type_tzinfo*, std::monostate>{std::in_place_index<0>, true},
-            std::variant<snakehead::Int, std::monostate> fold =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int> fold =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
     SNK_SMALL snk_h_type_time* snk_h_get0_max();
 
@@ -542,24 +548,24 @@ struct datetime : snakehead::Object {
 
     SNK_SMALL snk_h_type_time* timetz();
 
-    datetime* replace(std::variant<snakehead::Int, std::monostate> year =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate> month =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate> day =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate> hour =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate> minute =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate> second =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate> microsecond =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+    datetime* replace(snakehead::Optional<snakehead::Int> year =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int> month =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int> day =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int> hour =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int> minute =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int> second =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int> microsecond =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
             std::variant<bool, snk_h_type_tzinfo*, std::monostate> tzinfo =
             std::variant<bool, snk_h_type_tzinfo*, std::monostate>{std::in_place_index<0>, true},
-            std::variant<snakehead::Int, std::monostate> fold =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int> fold =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
     timezone* _local_timezone();
 
@@ -585,7 +591,7 @@ struct datetime : snakehead::Object {
 
     SNK_SMALL timedelta* utcoffset();
 
-    SNK_SMALL std::variant<snakehead::str, std::monostate> tzname();
+    SNK_SMALL snakehead::Optional<snakehead::str> tzname();
 
     SNK_SMALL timedelta* dst();
 
@@ -1232,20 +1238,18 @@ inline const snakehead::dyn::Method snk_dyn_date_methods_[] = {
     {"replace", snk_dyn_date_params16_, 3,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0],
-        "int | None")); const auto a1_ =
-        (snakehead::dyn::missing(a[1])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[1],
-        "int | None")); const auto a2_ =
-        (snakehead::dyn::missing(a[2])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[2],
-        "int | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
+        const auto a1_ = (snakehead::dyn::missing(a[1])
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[1], "int | None"));
+        const auto a2_ = (snakehead::dyn::missing(a[2])
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[2], "int | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<snk_h_type_date*>(o)->replace(a0_, a1_, a2_)); }},
     {"__eq__", snk_dyn_date_params17_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
@@ -1372,10 +1376,10 @@ inline const snakehead::dyn::Field snk_dyn_timezone_fields_[] = {
         [](snakehead::Object* o) -> snakehead::Any {
          return snakehead::dyn::boxed(static_cast<timezone*>(o)->_name); },
         [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(v,
+         const auto x = snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(v,
         "str | None"); if (snakehead::raised()) return;
         static_cast<timezone*>(o)->_name =
-        snakehead::stored<std::variant<snakehead::str, std::monostate>>(o, x); }, true},
+        snakehead::stored<snakehead::Optional<snakehead::str>>(o, x); }, true},
 };
 inline const snakehead::dyn::Param snk_dyn_timezone_params0_[] =
         {{"offset", 0, false}, {"name", 0, true}};
@@ -1389,10 +1393,10 @@ inline const snakehead::dyn::Method snk_dyn_timezone_methods_[] = {
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = snakehead::dyn::to_object<timedelta>(a[0], false);
         const auto a1_ = (snakehead::dyn::missing(a[1])
-        ? static_cast<std::variant<snakehead::str, std::monostate>>(
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[1],
-        "str | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::str>>(
+        snakehead::Optional<snakehead::str>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(a[1], "str | None"));
+        if (snakehead::raised()) return snakehead::Any();
         static_cast<timezone*>(o)->init_(a0_, a1_); return snakehead::Any(); }},
     {"__eq__", snk_dyn_timezone_params1_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
@@ -1442,10 +1446,10 @@ inline const snakehead::dyn::ClassTable snk_dyn_timezone_{&timezone::descriptor,
         []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = snakehead::dyn::to_object<timedelta>(a[0], false);
         const auto a1_ = (snakehead::dyn::missing(a[1])
-        ? static_cast<std::variant<snakehead::str, std::monostate>>(
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[1],
-        "str | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::str>>(
+        snakehead::Optional<snakehead::str>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(a[1], "str | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<const snakehead::Object*>(
         snakehead::init(snakehead::make<timezone>(), a0_, a1_))); }, "timezone.__init__", 0,
         nullptr, 0, &snakehead::dyn::clone_object<timezone>};
@@ -1611,35 +1615,31 @@ inline const snakehead::dyn::Method snk_dyn_time_methods_[] = {
     {"replace", snk_dyn_time_params20_, 6,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0],
-        "int | None")); const auto a1_ =
-        (snakehead::dyn::missing(a[1])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[1],
-        "int | None")); const auto a2_ =
-        (snakehead::dyn::missing(a[2])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[2],
-        "int | None")); const auto a3_ =
-        (snakehead::dyn::missing(a[3])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[3],
-        "int | None")); const auto a4_ =
-        (snakehead::dyn::missing(a[4])
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
+        const auto a1_ = (snakehead::dyn::missing(a[1])
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[1], "int | None"));
+        const auto a2_ = (snakehead::dyn::missing(a[2])
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[2], "int | None"));
+        const auto a3_ = (snakehead::dyn::missing(a[3])
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[3], "int | None"));
+        const auto a4_ = (snakehead::dyn::missing(a[4])
         ? static_cast<std::variant<bool, snk_h_type_tzinfo*, std::monostate>>(
         std::variant<bool, snk_h_type_tzinfo*, std::monostate>{std::in_place_index<0>, true})
         : snakehead::dyn::to_union<std::variant<bool, snk_h_type_tzinfo*, std::monostate>>(a[4],
         "bool | tzinfo | None")); const auto a5_ =
         (snakehead::dyn::missing(a[5])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[5],
-        "int | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[5], "int | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<snk_h_type_time*>(o)->replace(a0_, a1_, a2_, a3_, a4_,
         a5_)); }},
 };
@@ -1870,50 +1870,43 @@ inline const snakehead::dyn::Method snk_dyn_datetime_methods_[] = {
     {"replace", snk_dyn_datetime_params15_, 9,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0],
-        "int | None")); const auto a1_ =
-        (snakehead::dyn::missing(a[1])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[1],
-        "int | None")); const auto a2_ =
-        (snakehead::dyn::missing(a[2])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[2],
-        "int | None")); const auto a3_ =
-        (snakehead::dyn::missing(a[3])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[3],
-        "int | None")); const auto a4_ =
-        (snakehead::dyn::missing(a[4])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[4],
-        "int | None")); const auto a5_ =
-        (snakehead::dyn::missing(a[5])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[5],
-        "int | None")); const auto a6_ =
-        (snakehead::dyn::missing(a[6])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[6],
-        "int | None")); const auto a7_ =
-        (snakehead::dyn::missing(a[7])
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
+        const auto a1_ = (snakehead::dyn::missing(a[1])
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[1], "int | None"));
+        const auto a2_ = (snakehead::dyn::missing(a[2])
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[2], "int | None"));
+        const auto a3_ = (snakehead::dyn::missing(a[3])
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[3], "int | None"));
+        const auto a4_ = (snakehead::dyn::missing(a[4])
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[4], "int | None"));
+        const auto a5_ = (snakehead::dyn::missing(a[5])
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[5], "int | None"));
+        const auto a6_ = (snakehead::dyn::missing(a[6])
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[6], "int | None"));
+        const auto a7_ = (snakehead::dyn::missing(a[7])
         ? static_cast<std::variant<bool, snk_h_type_tzinfo*, std::monostate>>(
         std::variant<bool, snk_h_type_tzinfo*, std::monostate>{std::in_place_index<0>, true})
         : snakehead::dyn::to_union<std::variant<bool, snk_h_type_tzinfo*, std::monostate>>(a[7],
         "bool | tzinfo | None")); const auto a8_ =
         (snakehead::dyn::missing(a[8])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[8],
-        "int | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[8], "int | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<datetime*>(o)->replace(a0_, a1_, a2_, a3_, a4_, a5_, a6_,
         a7_, a8_)); }},
     {"_local_timezone", nullptr, 0,

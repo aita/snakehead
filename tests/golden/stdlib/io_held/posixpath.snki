@@ -15,4 +15,4 @@ def lexists(path: PathLike | str) -> bool: may raise Exception, LookupError, Ind
 def isdir(s: PathLike | int | str) -> bool: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError; may allocate; escapes s
 def islink(path: PathLike | str) -> bool: may raise Exception, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError; may allocate; escapes path
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
-cpp-interface eb59445104b72236c0402a3aa3207ac8
+cpp-interface d6d4e96b22e7a245c93d95b15dfd5ea2

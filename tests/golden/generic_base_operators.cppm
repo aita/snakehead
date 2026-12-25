@@ -17,6 +17,12 @@ export module generic_base_operators;
 
 import snakehead;
 
+namespace snk::generic_base_operators {
+
+using snakehead::operator*;
+
+}  // namespace snk::generic_base_operators
+
 export namespace snk::generic_base_operators {
 
 inline constexpr const char* snk_file_ = "generic_base_operators.py";
@@ -60,7 +66,7 @@ template <class T> const snakehead::Descriptor Bag<T>::descriptor{"Bag", nullptr
 struct Ints : Bag<snakehead::Int> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<snakehead::Int, std::monostate> default_{};
+    snakehead::Optional<snakehead::Int> default_{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     snakehead::Int total();
@@ -69,8 +75,8 @@ struct Ints : Bag<snakehead::Int> {
 };
 
 inline snakehead::Int snk_h_class_BagZd_made{};
-inline std::variant<snakehead::Int, std::monostate> snk_h_class_IntsZd_default =
-        std::variant<snakehead::Int, std::monostate>{std::monostate{}};
+inline snakehead::Optional<snakehead::Int> snk_h_class_IntsZd_default =
+        snakehead::Optional<snakehead::Int>{std::monostate{}};
 inline Ints* a{};
 inline Ints* b{};
 

@@ -35,12 +35,12 @@ struct A : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int x{};
-    std::variant<V, std::monostate> v{};
+    snakehead::Optional<V> v{};
     snakehead::member<A> a{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, std::variant<V, std::monostate> v =
-            std::variant<V, std::monostate>{std::in_place_index<1>}, A* a = nullptr);
+    void init_(snakehead::Int x, snakehead::Optional<V> v =
+            snakehead::Optional<V>{snakehead::nothing}, A* a = nullptr);
 
     // (the __eq__ @dataclass generates)
     bool eq_(const A* snk_h_other) const;
@@ -55,21 +55,21 @@ struct E : A {
     static const snakehead::Descriptor descriptor;
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::Int x, std::variant<V, std::monostate> v =
-            std::variant<V, std::monostate>{std::in_place_index<1>}, A* a = nullptr);
+    void init_(snakehead::Int x, snakehead::Optional<V> v =
+            snakehead::Optional<V>{snakehead::nothing}, A* a = nullptr);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 inline snakehead::Int k{};
 inline bool snk_h_set_k{};
-inline std::variant<V, std::monostate> v = std::variant<V, std::monostate>{std::monostate{}};
+inline snakehead::Optional<V> v = snakehead::Optional<V>{std::monostate{}};
 inline bool snk_h_set_v{};
 inline E* e{};
 inline bool snk_h_set_e{};
 
 // L21: def getv(k: int) -> V | None:
-SNK_SMALL std::variant<V, std::monostate> getv(snakehead::Int k);
+SNK_SMALL snakehead::Optional<V> getv(snakehead::Int k);
 
 // L25: def gete(k: int) -> E | None:
 SNK_SMALL E* gete(snakehead::Int k);

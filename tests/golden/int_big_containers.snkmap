@@ -1,6 +1,6 @@
 snakehead-sourcemap 1
 file int_big_containers.cppm int_big_containers.py
-56 15 elif k == 6: print(sorted(xs, key=lambda x: -x), min(xs, key=lambda x: x % 7))
+62 15 elif k == 6: print(sorted(xs, key=lambda x: -x), min(xs, key=lambda x: x % 7))
 file int_big_containers.impl.cpp int_big_containers.py
 22 15 elif k == 6: print(sorted(xs, key=lambda x: -x), min(xs, key=lambda x: x % 7))
 33 3 def attempt(k: int, a: int) -> None:
@@ -39,22 +39,22 @@ file int_big_containers.impl.cpp int_big_containers.py
 162 36 elif k == 14: print(f"{a:x} {a:>40} {a:,}", "%d %x" % (a, abs(a)), str(a), repr(a), int(str(a)) == a)
 185 37 elif k == 15:
 186 38 x: int | None = a
-189 39 print(x is not None and x > 5, x)
-192 40 elif k == 16: print(bool(a), not a, a != 0 and a > 0, float(a), a / 3, a // 3.0, a % 3.0)
-204 41 elif k == 17: print([i for i in range(a, a + 3)], [i for i in range(a + 5, a, -2)])
-239 42 elif k == 18: print(divmod(a, 7), pow(a, 3, 1000), pow(3, abs(a), a) if a > 0 else 0, a**2, a << 3, a >> 60)
-257 43 elif k == 19:
-258 44 for i, v in enumerate(xs, a):
-265 45 print(i, v)
-f 34 268 3 attempt
-271 48 def main() -> None:
-277 49 for a in (5, 2**62, -(2**62) - 1, 2**64 + 7, -(2**100)):
-290 50 for k in range(20):
-293 51 try:
-294 52 attempt(k, a)
-l 294 295
-299 54 print(k, a, type(e).__name__, e)
-l 298 304
-f 272 309 48 main
-312 57 main()
-f 313 317 1 <module>
+188 39 print(x is not None and x > 5, x)
+190 40 elif k == 16: print(bool(a), not a, a != 0 and a > 0, float(a), a / 3, a // 3.0, a % 3.0)
+202 41 elif k == 17: print([i for i in range(a, a + 3)], [i for i in range(a + 5, a, -2)])
+237 42 elif k == 18: print(divmod(a, 7), pow(a, 3, 1000), pow(3, abs(a), a) if a > 0 else 0, a**2, a << 3, a >> 60)
+255 43 elif k == 19:
+256 44 for i, v in enumerate(xs, a):
+263 45 print(i, v)
+f 34 266 3 attempt
+269 48 def main() -> None:
+275 49 for a in (5, 2**62, -(2**62) - 1, 2**64 + 7, -(2**100)):
+288 50 for k in range(20):
+291 51 try:
+292 52 attempt(k, a)
+l 292 293
+297 54 print(k, a, type(e).__name__, e)
+l 296 302
+f 270 307 48 main
+310 57 main()
+f 311 315 1 <module>

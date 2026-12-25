@@ -24,42 +24,38 @@ import snakehead;
 namespace snk::union_containers_typed {
 
 // L22: def a(n: int) -> list[tuple[int, str]] | None:
-SNK_SMALL std::variant<snakehead::list<std::pair<snakehead::Int, snakehead::str>>,
-        std::monostate> a(snakehead::Int n)
+SNK_SMALL snakehead::Optional<snakehead::list<std::pair<snakehead::Int, snakehead::str>>> a(
+        snakehead::Int n)
 {
     SNK_DEF("a", 22,
-            std::variant<snakehead::list<std::pair<snakehead::Int, snakehead::str>>,
-            std::monostate>);
+            snakehead::Optional<snakehead::list<std::pair<snakehead::Int, snakehead::str>>>);
 
     return n != 0
-            ? std::variant<snakehead::list<std::pair<snakehead::Int, snakehead::str>>,
-            std::monostate>{std::in_place_index<0>,
+            ? snakehead::Optional<snakehead::list<std::pair<snakehead::Int, snakehead::str>>>{
+            snakehead::some,
             snakehead::list<std::pair<snakehead::Int, snakehead::str>>{
             std::pair<snakehead::Int, snakehead::str>{n, "a"}}}
-            : std::variant<snakehead::list<std::pair<snakehead::Int, snakehead::str>>,
-            std::monostate>{std::in_place_index<1>};
+            : snakehead::Optional<snakehead::list<std::pair<snakehead::Int, snakehead::str>>>{
+            snakehead::nothing};
 }
 
 // L26: def b(n: int) -> list[E] | None:
-SNK_SMALL std::variant<snakehead::list<E>, std::monostate> b(snakehead::Int n)
+SNK_SMALL snakehead::Optional<snakehead::list<E>> b(snakehead::Int n)
 {
-    SNK_DEF("b", 26, std::variant<snakehead::list<E>, std::monostate>);
+    SNK_DEF("b", 26, snakehead::Optional<snakehead::list<E>>);
 
-    return n != 0 ? std::variant<snakehead::list<E>, std::monostate>{std::in_place_index<0>,
-            snakehead::list<E>{E::B}}
-            : std::variant<snakehead::list<E>, std::monostate>{std::in_place_index<1>};
+    return n != 0 ? snakehead::Optional<snakehead::list<E>>{snakehead::some,
+            snakehead::list<E>{E::B}} : snakehead::Optional<snakehead::list<E>>{snakehead::nothing};
 }
 
 // L30: def c(n: int) -> dict[str, E] | None:
-SNK_SMALL std::variant<snakehead::dict<snakehead::str, E>, std::monostate> c(snakehead::Int n)
+SNK_SMALL snakehead::Optional<snakehead::dict<snakehead::str, E>> c(snakehead::Int n)
 {
-    SNK_DEF("c", 30, std::variant<snakehead::dict<snakehead::str, E>, std::monostate>);
+    SNK_DEF("c", 30, snakehead::Optional<snakehead::dict<snakehead::str, E>>);
 
-    return n != 0
-            ? std::variant<snakehead::dict<snakehead::str, E>, std::monostate>{
-            std::in_place_index<0>, snakehead::dict<snakehead::str, E>{{"k", E::B}}}
-            : std::variant<snakehead::dict<snakehead::str, E>, std::monostate>{
-            std::in_place_index<1>};
+    return n != 0 ? snakehead::Optional<snakehead::dict<snakehead::str, E>>{snakehead::some,
+            snakehead::dict<snakehead::str, E>{{"k", E::B}}}
+            : snakehead::Optional<snakehead::dict<snakehead::str, E>>{snakehead::nothing};
 }
 
 // L34: def d(n: int) -> dict[E, int] | int:
@@ -75,20 +71,20 @@ SNK_SMALL std::variant<snakehead::dict<E, snakehead::Int>, snakehead::Int> d(sna
 }
 
 // L38: def e(n: int) -> dict[str, tuple[int, float]] | None:
-SNK_SMALL std::variant<snakehead::dict<snakehead::str, std::pair<snakehead::Int, double>>,
-        std::monostate> e(snakehead::Int n)
+SNK_SMALL snakehead::Optional<snakehead::dict<snakehead::str, std::pair<snakehead::Int, double>>> e(
+        snakehead::Int n)
 {
     SNK_DEF("e", 38,
-            std::variant<snakehead::dict<snakehead::str, std::pair<snakehead::Int, double>>,
-            std::monostate>);
+            snakehead::Optional<snakehead::dict<snakehead::str,
+            std::pair<snakehead::Int, double>>>);
 
     return n != 0
-            ? std::variant<snakehead::dict<snakehead::str, std::pair<snakehead::Int, double>>,
-            std::monostate>{std::in_place_index<0>,
+            ? snakehead::Optional<snakehead::dict<snakehead::str,
+            std::pair<snakehead::Int, double>>>{snakehead::some,
             snakehead::dict<snakehead::str, std::pair<snakehead::Int, double>>{
             {"k", std::pair<snakehead::Int, double>{1, 2.5}}}}
-            : std::variant<snakehead::dict<snakehead::str, std::pair<snakehead::Int, double>>,
-            std::monostate>{std::in_place_index<1>};
+            : snakehead::Optional<snakehead::dict<snakehead::str,
+            std::pair<snakehead::Int, double>>>{snakehead::nothing};
 }
 
 // L42: def g(n: int) -> list[list[tuple[E, int]]] | str:
@@ -109,153 +105,131 @@ SNK_SMALL std::variant<snakehead::list<snakehead::list<std::pair<E, snakehead::I
 }
 
 // L46: def h(n: int) -> list[I] | None:
-SNK_SMALL std::variant<snakehead::list<I>, std::monostate> h(snakehead::Int n)
+SNK_SMALL snakehead::Optional<snakehead::list<I>> h(snakehead::Int n)
 {
-    SNK_DEF("h", 46, std::variant<snakehead::list<I>, std::monostate>);
+    SNK_DEF("h", 46, snakehead::Optional<snakehead::list<I>>);
 
-    return n != 0 ? std::variant<snakehead::list<I>, std::monostate>{std::in_place_index<0>,
-            snakehead::list<I>{I::Y}}
-            : std::variant<snakehead::list<I>, std::monostate>{std::in_place_index<1>};
+    return n != 0 ? snakehead::Optional<snakehead::list<I>>{snakehead::some,
+            snakehead::list<I>{I::Y}} : snakehead::Optional<snakehead::list<I>>{snakehead::nothing};
 }
 
 // L50: def i(n: int) -> list[S] | None:
-SNK_SMALL std::variant<snakehead::list<S>, std::monostate> i(snakehead::Int n)
+SNK_SMALL snakehead::Optional<snakehead::list<S>> i(snakehead::Int n)
 {
-    SNK_DEF("i", 50, std::variant<snakehead::list<S>, std::monostate>);
+    SNK_DEF("i", 50, snakehead::Optional<snakehead::list<S>>);
 
-    return n != 0 ? std::variant<snakehead::list<S>, std::monostate>{std::in_place_index<0>,
-            snakehead::list<S>{S::Q}}
-            : std::variant<snakehead::list<S>, std::monostate>{std::in_place_index<1>};
+    return n != 0 ? snakehead::Optional<snakehead::list<S>>{snakehead::some,
+            snakehead::list<S>{S::Q}} : snakehead::Optional<snakehead::list<S>>{snakehead::nothing};
 }
 
 // L54: def j(n: int) -> set[E] | None:
-SNK_SMALL std::variant<snakehead::set<E>, std::monostate> j(snakehead::Int n)
+SNK_SMALL snakehead::Optional<snakehead::set<E>> j(snakehead::Int n)
 {
-    SNK_DEF("j", 54, std::variant<snakehead::set<E>, std::monostate>);
+    SNK_DEF("j", 54, snakehead::Optional<snakehead::set<E>>);
 
-    return n != 0 ? std::variant<snakehead::set<E>, std::monostate>{std::in_place_index<0>,
-            snakehead::set<E>{E::A}}
-            : std::variant<snakehead::set<E>, std::monostate>{std::in_place_index<1>};
+    return n != 0 ? snakehead::Optional<snakehead::set<E>>{snakehead::some, snakehead::set<E>{E::A}}
+            : snakehead::Optional<snakehead::set<E>>{snakehead::nothing};
 }
 
 // L58: def k(n: int) -> list[E | None] | None:
-SNK_SMALL std::variant<snakehead::list<std::variant<E, std::monostate>>, std::monostate> k(
-        snakehead::Int n)
+SNK_SMALL snakehead::Optional<snakehead::list<snakehead::Optional<E>>> k(snakehead::Int n)
 {
-    SNK_DEF("k", 58,
-            std::variant<snakehead::list<std::variant<E, std::monostate>>, std::monostate>);
+    SNK_DEF("k", 58, snakehead::Optional<snakehead::list<snakehead::Optional<E>>>);
 
-    return n != 0
-            ? std::variant<snakehead::list<std::variant<E, std::monostate>>, std::monostate>{
-            std::in_place_index<0>,
-            snakehead::list<std::variant<E, std::monostate>>{
-            std::variant<E, std::monostate>{std::in_place_index<0>, E::A},
-            std::variant<E, std::monostate>{std::in_place_index<1>}}}
-            : std::variant<snakehead::list<std::variant<E, std::monostate>>, std::monostate>{
-            std::in_place_index<1>};
+    return n != 0 ? snakehead::Optional<snakehead::list<snakehead::Optional<E>>>{snakehead::some,
+            snakehead::list<snakehead::Optional<E>>{snakehead::Optional<E>{snakehead::some, E::A},
+            snakehead::Optional<E>{snakehead::nothing}}}
+            : snakehead::Optional<snakehead::list<snakehead::Optional<E>>>{snakehead::nothing};
 }
 
 // L62: def m(n: int) -> list[bool] | None:
-SNK_SMALL std::variant<snakehead::list<bool>, std::monostate> m(snakehead::Int n)
+SNK_SMALL snakehead::Optional<snakehead::list<bool>> m(snakehead::Int n)
 {
-    SNK_DEF("m", 62, std::variant<snakehead::list<bool>, std::monostate>);
+    SNK_DEF("m", 62, snakehead::Optional<snakehead::list<bool>>);
 
-    return n != 0 ? std::variant<snakehead::list<bool>, std::monostate>{std::in_place_index<0>,
+    return n != 0 ? snakehead::Optional<snakehead::list<bool>>{snakehead::some,
             snakehead::list<bool>{true}}
-            : std::variant<snakehead::list<bool>, std::monostate>{std::in_place_index<1>};
+            : snakehead::Optional<snakehead::list<bool>>{snakehead::nothing};
 }
 
 // L66: def o(n: int) -> tuple[list[E], bool] | None:
-SNK_SMALL std::variant<std::pair<snakehead::list<E>, bool>, std::monostate> o(snakehead::Int n)
+SNK_SMALL snakehead::Optional<std::pair<snakehead::list<E>, bool>> o(snakehead::Int n)
 {
-    SNK_DEF("o", 66, std::variant<std::pair<snakehead::list<E>, bool>, std::monostate>);
+    SNK_DEF("o", 66, snakehead::Optional<std::pair<snakehead::list<E>, bool>>);
 
-    return n != 0
-            ? std::variant<std::pair<snakehead::list<E>, bool>, std::monostate>{
-            std::in_place_index<0>, std::pair<snakehead::list<E>, bool>{snakehead::list<E>{E::A},
-            true}}
-            : std::variant<std::pair<snakehead::list<E>, bool>, std::monostate>{
-            std::in_place_index<1>};
+    return n != 0 ? snakehead::Optional<std::pair<snakehead::list<E>, bool>>{snakehead::some,
+            std::pair<snakehead::list<E>, bool>{snakehead::list<E>{E::A}, true}}
+            : snakehead::Optional<std::pair<snakehead::list<E>, bool>>{snakehead::nothing};
 }
 
 // union_containers_typed.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS(
-            (
-            std::variant<snakehead::list<std::pair<snakehead::Int, snakehead::str>>,
-            std::monostate>) a_1,
-            (
-            std::variant<snakehead::list<std::pair<snakehead::Int, snakehead::str>>,
-            std::monostate>) a_2,
-            (
-            std::variant<snakehead::list<std::pair<snakehead::Int, snakehead::str>>,
-            std::monostate>) a_3,
-            (
-            std::variant<snakehead::list<std::pair<snakehead::Int, snakehead::str>>,
-            std::monostate>) a_5,
-            (
-            std::variant<snakehead::list<std::pair<snakehead::Int, snakehead::str>>,
-            std::monostate>) a_7, (std::variant<snakehead::list<E>, std::monostate>) b_1,
-            (std::variant<snakehead::list<E>, std::monostate>) b_2,
-            (std::variant<snakehead::list<E>, std::monostate>) b_3,
-            (std::variant<snakehead::list<E>, std::monostate>) b_5,
-            (std::variant<snakehead::dict<snakehead::str, E>, std::monostate>) c_1,
-            (std::variant<snakehead::dict<snakehead::str, E>, std::monostate>) c_2,
+    SNK_ROOTS((snakehead::Optional<snakehead::list<std::pair<snakehead::Int, snakehead::str>>>) a_1,
+            (snakehead::Optional<snakehead::list<std::pair<snakehead::Int, snakehead::str>>>) a_2,
+            (snakehead::Optional<snakehead::list<std::pair<snakehead::Int, snakehead::str>>>) a_3,
+            (snakehead::Optional<snakehead::list<std::pair<snakehead::Int, snakehead::str>>>) a_5,
+            (snakehead::Optional<snakehead::list<std::pair<snakehead::Int, snakehead::str>>>) a_7,
+            (snakehead::Optional<snakehead::list<E>>) b_1,
+            (snakehead::Optional<snakehead::list<E>>) b_2,
+            (snakehead::Optional<snakehead::list<E>>) b_3,
+            (snakehead::Optional<snakehead::list<E>>) b_5,
+            (snakehead::Optional<snakehead::dict<snakehead::str, E>>) c_1,
+            (snakehead::Optional<snakehead::dict<snakehead::str, E>>) c_2,
             (std::variant<snakehead::dict<E, snakehead::Int>, snakehead::Int>) d_1,
             (std::variant<snakehead::dict<E, snakehead::Int>, snakehead::Int>) d_2,
             (std::variant<snakehead::dict<E, snakehead::Int>, snakehead::Int>) d_4,
             (std::variant<snakehead::dict<E, snakehead::Int>, snakehead::Int>) d_5,
             (
-            std::variant<snakehead::dict<snakehead::str, std::pair<snakehead::Int, double>>,
-            std::monostate>) e_1,
+            snakehead::Optional<snakehead::dict<snakehead::str,
+            std::pair<snakehead::Int, double>>>) e_1,
             (
-            std::variant<snakehead::dict<snakehead::str, std::pair<snakehead::Int, double>>,
-            std::monostate>) e_2,
+            snakehead::Optional<snakehead::dict<snakehead::str,
+            std::pair<snakehead::Int, double>>>) e_2,
             (
             std::variant<snakehead::list<snakehead::list<std::pair<E, snakehead::Int>>>,
             snakehead::str>) g_1,
             (
             std::variant<snakehead::list<snakehead::list<std::pair<E, snakehead::Int>>>,
-            snakehead::str>) g_2, (std::variant<snakehead::list<I>, std::monostate>) h_1,
-            (std::variant<snakehead::list<S>, std::monostate>) i_1,
-            (std::variant<snakehead::list<S>, std::monostate>) i_2,
-            (std::variant<snakehead::list<S>, std::monostate>) i_3,
-            (std::variant<snakehead::set<E>, std::monostate>) j_1,
-            (std::variant<snakehead::list<std::variant<E, std::monostate>>, std::monostate>) k_1,
-            (std::variant<snakehead::list<std::variant<E, std::monostate>>, std::monostate>) k_2,
-            (std::variant<snakehead::list<bool>, std::monostate>) m_1,
-            (std::variant<std::pair<snakehead::list<E>, bool>, std::monostate>) o_1,
-            (std::variant<std::pair<snakehead::list<E>, bool>, std::monostate>) o_2,
-            (std::variant<std::pair<snakehead::list<E>, bool>, std::monostate>) o_3,
+            snakehead::str>) g_2, (snakehead::Optional<snakehead::list<I>>) h_1,
+            (snakehead::Optional<snakehead::list<S>>) i_1,
+            (snakehead::Optional<snakehead::list<S>>) i_2,
+            (snakehead::Optional<snakehead::list<S>>) i_3,
+            (snakehead::Optional<snakehead::set<E>>) j_1,
+            (snakehead::Optional<snakehead::list<snakehead::Optional<E>>>) k_1,
+            (snakehead::Optional<snakehead::list<snakehead::Optional<E>>>) k_2,
+            (snakehead::Optional<snakehead::list<bool>>) m_1,
+            (snakehead::Optional<std::pair<snakehead::list<E>, bool>>) o_1,
+            (snakehead::Optional<std::pair<snakehead::list<E>, bool>>) o_2,
+            (snakehead::Optional<std::pair<snakehead::list<E>, bool>>) o_3,
             (snakehead::shadow::ErasedWide) snk_held_1,
             (std::pair<snakehead::Int, snakehead::str>) x_item_1, (snakehead::Int) snk_u_10,
             (std::pair<snakehead::Int, snakehead::str>) x_2, (E) item_1);
 
     // L70: print(a(3), a(0), a(3) == a(3), a(3) == a(4), a(3) == [(3, "a")])
 
-    std::variant<snakehead::list<std::pair<snakehead::Int, snakehead::str>>, std::monostate> a_1 =
+    snakehead::Optional<snakehead::list<std::pair<snakehead::Int, snakehead::str>>> a_1 =
             ::snk::union_containers_typed::a(3);  SNK_KEEP(a_1); SNK_CHECK_GC(70);
-    std::variant<snakehead::list<std::pair<snakehead::Int, snakehead::str>>, std::monostate> a_2 =
+    snakehead::Optional<snakehead::list<std::pair<snakehead::Int, snakehead::str>>> a_2 =
             ::snk::union_containers_typed::a(0);  SNK_KEEP(a_2); SNK_CHECK(70);
-    std::variant<snakehead::list<std::pair<snakehead::Int, snakehead::str>>, std::monostate> a_3 =
+    snakehead::Optional<snakehead::list<std::pair<snakehead::Int, snakehead::str>>> a_3 =
             ::snk::union_containers_typed::a(3);  SNK_KEEP(a_3); SNK_CHECK(70);
-    std::variant<snakehead::list<std::pair<snakehead::Int, snakehead::str>>, std::monostate> a_4 =
+    snakehead::Optional<snakehead::list<std::pair<snakehead::Int, snakehead::str>>> a_4 =
             ::snk::union_containers_typed::a(3);  SNK_CHECK(70);
     bool snk_u = snakehead::py_eq(a_3, a_4);  SNK_KEEP(a_3); SNK_DROP(a_3); SNK_GC();
-    std::variant<snakehead::list<std::pair<snakehead::Int, snakehead::str>>, std::monostate> a_5 =
+    snakehead::Optional<snakehead::list<std::pair<snakehead::Int, snakehead::str>>> a_5 =
             ::snk::union_containers_typed::a(3);  SNK_KEEP(a_5); SNK_CHECK(70);
-    std::variant<snakehead::list<std::pair<snakehead::Int, snakehead::str>>, std::monostate> a_6 =
+    snakehead::Optional<snakehead::list<std::pair<snakehead::Int, snakehead::str>>> a_6 =
             ::snk::union_containers_typed::a(4);  SNK_CHECK(70);
     bool snk_u_1 = snakehead::py_eq(a_5, a_6);  SNK_KEEP(a_5); SNK_DROP(a_5); SNK_GC();
-    std::variant<snakehead::list<std::pair<snakehead::Int, snakehead::str>>, std::monostate> a_7 =
+    snakehead::Optional<snakehead::list<std::pair<snakehead::Int, snakehead::str>>> a_7 =
             ::snk::union_containers_typed::a(3);  SNK_KEEP(a_7); SNK_CHECK(70);
     snakehead::print(::snk::union_containers_typed::union_text_(a_1),
             ::snk::union_containers_typed::union_text_(a_2), snk_u, snk_u_1,
             snakehead::py_eq(a_7,
-            std::variant<snakehead::list<std::pair<snakehead::Int, snakehead::str>>,
-            std::monostate>{std::in_place_index<0>,
+            snakehead::Optional<snakehead::list<std::pair<snakehead::Int, snakehead::str>>>{
+            snakehead::some,
             snakehead::list<std::pair<snakehead::Int, snakehead::str>>{
             std::pair<snakehead::Int, snakehead::str>{3, "a"}}}));
             SNK_KEEP(a_7); SNK_DROP(a_1, a_2, a_7); SNK_CHECK_GC(70);
@@ -270,27 +244,26 @@ void snk_h_top()
     //          d(1) == d(1),
     //          d(1) == d(0),
     //      )
-    std::variant<snakehead::list<E>, std::monostate> b_1 = ::snk::union_containers_typed::b(1);
+    snakehead::Optional<snakehead::list<E>> b_1 = ::snk::union_containers_typed::b(1);
             SNK_KEEP(b_1); SNK_CHECK(72);
-    std::variant<snakehead::list<E>, std::monostate> b_2 = ::snk::union_containers_typed::b(0);
+    snakehead::Optional<snakehead::list<E>> b_2 = ::snk::union_containers_typed::b(0);
             SNK_KEEP(b_2); SNK_CHECK(73);
-    std::variant<snakehead::list<E>, std::monostate> b_3 = ::snk::union_containers_typed::b(1);
+    snakehead::Optional<snakehead::list<E>> b_3 = ::snk::union_containers_typed::b(1);
             SNK_KEEP(b_3); SNK_CHECK(74);
-    std::variant<snakehead::list<E>, std::monostate> b_4 = ::snk::union_containers_typed::b(1);
+    snakehead::Optional<snakehead::list<E>> b_4 = ::snk::union_containers_typed::b(1);
             SNK_CHECK(74);
     bool snk_u_2 = snakehead::py_eq(
             snakehead::line_arg(b_3), b_4);  SNK_DROP(b_3); SNK_GC();
-    std::variant<snakehead::list<E>, std::monostate> b_5 = ::snk::union_containers_typed::b(1);
+    snakehead::Optional<snakehead::list<E>> b_5 = ::snk::union_containers_typed::b(1);
             SNK_KEEP(b_5); SNK_CHECK(75);
     bool snk_u_3 = snakehead::py_eq(
-            snakehead::line_arg(b_5),
-                    std::variant<snakehead::list<E>, std::monostate>{std::in_place_index<0>,
+            snakehead::line_arg(b_5), snakehead::Optional<snakehead::list<E>>{snakehead::some,
                     snakehead::list<E>{E::A}});  SNK_DROP(b_5); SNK_GC();
-    std::variant<snakehead::dict<snakehead::str, E>, std::monostate> c_1 =
+    snakehead::Optional<snakehead::dict<snakehead::str, E>> c_1 =
             ::snk::union_containers_typed::c(1);  SNK_KEEP(c_1); SNK_CHECK(76);
-    std::variant<snakehead::dict<snakehead::str, E>, std::monostate> c_2 =
+    snakehead::Optional<snakehead::dict<snakehead::str, E>> c_2 =
             ::snk::union_containers_typed::c(1);  SNK_KEEP(c_2); SNK_CHECK(77);
-    std::variant<snakehead::dict<snakehead::str, E>, std::monostate> c_3 =
+    snakehead::Optional<snakehead::dict<snakehead::str, E>> c_3 =
             ::snk::union_containers_typed::c(1);  SNK_CHECK(77);
     bool snk_u_4 = snakehead::py_eq(
             snakehead::line_arg(c_2), c_3);  SNK_DROP(c_2); SNK_GC();
@@ -314,14 +287,12 @@ void snk_h_top()
             snakehead::line_arg(d_4), d_5));
             SNK_KEEP(d_5); SNK_DROP(b_1, b_2, c_1, d_1, d_4, d_5); SNK_CHECK_GC(80);
     // L82: print(e(1), e(1) == e(1), g(1), g(1) == g(1), h(1), i(1), i(1) == i(1))
-    std::variant<snakehead::dict<snakehead::str, std::pair<snakehead::Int, double>>,
-            std::monostate> e_1 = ::snk::union_containers_typed::e(1);
-            SNK_KEEP(e_1); SNK_CHECK(82);
-    std::variant<snakehead::dict<snakehead::str, std::pair<snakehead::Int, double>>,
-            std::monostate> e_2 = ::snk::union_containers_typed::e(1);
-            SNK_KEEP(e_2); SNK_CHECK(82);
-    std::variant<snakehead::dict<snakehead::str, std::pair<snakehead::Int, double>>,
-            std::monostate> e_3 = ::snk::union_containers_typed::e(1);  SNK_CHECK(82);
+    snakehead::Optional<snakehead::dict<snakehead::str, std::pair<snakehead::Int, double>>> e_1 =
+            ::snk::union_containers_typed::e(1);  SNK_KEEP(e_1); SNK_CHECK(82);
+    snakehead::Optional<snakehead::dict<snakehead::str, std::pair<snakehead::Int, double>>> e_2 =
+            ::snk::union_containers_typed::e(1);  SNK_KEEP(e_2); SNK_CHECK(82);
+    snakehead::Optional<snakehead::dict<snakehead::str, std::pair<snakehead::Int, double>>> e_3 =
+            ::snk::union_containers_typed::e(1);  SNK_CHECK(82);
     bool snk_u_6 = snakehead::py_eq(e_2, e_3);  SNK_KEEP(e_2); SNK_DROP(e_2); SNK_GC();
     std::variant<snakehead::list<snakehead::list<std::pair<E, snakehead::Int>>>,
             snakehead::str> g_1 = ::snk::union_containers_typed::g(1);
@@ -332,13 +303,13 @@ void snk_h_top()
     std::variant<snakehead::list<snakehead::list<std::pair<E, snakehead::Int>>>,
             snakehead::str> g_3 = ::snk::union_containers_typed::g(1);  SNK_CHECK(82);
     bool snk_u_7 = snakehead::py_eq(g_2, g_3);  SNK_KEEP(g_2); SNK_DROP(g_2); SNK_GC();
-    std::variant<snakehead::list<I>, std::monostate> h_1 = ::snk::union_containers_typed::h(1);
+    snakehead::Optional<snakehead::list<I>> h_1 = ::snk::union_containers_typed::h(1);
             SNK_KEEP(h_1); SNK_CHECK(82);
-    std::variant<snakehead::list<S>, std::monostate> i_1 = ::snk::union_containers_typed::i(1);
+    snakehead::Optional<snakehead::list<S>> i_1 = ::snk::union_containers_typed::i(1);
             SNK_KEEP(i_1); SNK_CHECK(82);
-    std::variant<snakehead::list<S>, std::monostate> i_2 = ::snk::union_containers_typed::i(1);
+    snakehead::Optional<snakehead::list<S>> i_2 = ::snk::union_containers_typed::i(1);
             SNK_KEEP(i_2); SNK_CHECK(82);
-    std::variant<snakehead::list<S>, std::monostate> i_3 = ::snk::union_containers_typed::i(1);
+    snakehead::Optional<snakehead::list<S>> i_3 = ::snk::union_containers_typed::i(1);
             SNK_KEEP(i_3); SNK_CHECK(82);
     snakehead::print(::snk::union_containers_typed::union_text_(e_1), snk_u_6,
             ::snk::union_containers_typed::union_text_(g_1), snk_u_7,
@@ -346,25 +317,25 @@ void snk_h_top()
             ::snk::union_containers_typed::union_text_(i_1), snakehead::py_eq(i_2, i_3));
             SNK_KEEP(i_2, i_3); SNK_DROP(e_1, g_1, h_1, i_1, i_2, i_3); SNK_CHECK_GC(82);
     // L83: print(j(1) == j(1), k(1), k(1) == k(1), m(1), o(1), o(1) == o(1))
-    std::variant<snakehead::set<E>, std::monostate> j_1 = ::snk::union_containers_typed::j(1);
+    snakehead::Optional<snakehead::set<E>> j_1 = ::snk::union_containers_typed::j(1);
             SNK_KEEP(j_1); SNK_CHECK(83);
-    std::variant<snakehead::set<E>, std::monostate> j_2 = ::snk::union_containers_typed::j(1);
+    snakehead::Optional<snakehead::set<E>> j_2 = ::snk::union_containers_typed::j(1);
             SNK_CHECK(83);
     bool snk_u_8 = snakehead::py_eq(j_1, j_2);  SNK_KEEP(j_1); SNK_DROP(j_1); SNK_GC();
-    std::variant<snakehead::list<std::variant<E, std::monostate>>, std::monostate> k_1 =
+    snakehead::Optional<snakehead::list<snakehead::Optional<E>>> k_1 =
             ::snk::union_containers_typed::k(1);  SNK_KEEP(k_1); SNK_CHECK(83);
-    std::variant<snakehead::list<std::variant<E, std::monostate>>, std::monostate> k_2 =
+    snakehead::Optional<snakehead::list<snakehead::Optional<E>>> k_2 =
             ::snk::union_containers_typed::k(1);  SNK_KEEP(k_2); SNK_CHECK(83);
-    std::variant<snakehead::list<std::variant<E, std::monostate>>, std::monostate> k_3 =
+    snakehead::Optional<snakehead::list<snakehead::Optional<E>>> k_3 =
             ::snk::union_containers_typed::k(1);  SNK_CHECK(83);
     bool snk_u_9 = snakehead::py_eq(k_2, k_3);  SNK_KEEP(k_2); SNK_DROP(k_2); SNK_GC();
-    std::variant<snakehead::list<bool>, std::monostate> m_1 = ::snk::union_containers_typed::m(1);
+    snakehead::Optional<snakehead::list<bool>> m_1 = ::snk::union_containers_typed::m(1);
             SNK_KEEP(m_1); SNK_CHECK(83);
-    std::variant<std::pair<snakehead::list<E>, bool>, std::monostate> o_1 =
+    snakehead::Optional<std::pair<snakehead::list<E>, bool>> o_1 =
             ::snk::union_containers_typed::o(1);  SNK_KEEP(o_1); SNK_CHECK(83);
-    std::variant<std::pair<snakehead::list<E>, bool>, std::monostate> o_2 =
+    snakehead::Optional<std::pair<snakehead::list<E>, bool>> o_2 =
             ::snk::union_containers_typed::o(1);  SNK_KEEP(o_2); SNK_CHECK(83);
-    std::variant<std::pair<snakehead::list<E>, bool>, std::monostate> o_3 =
+    snakehead::Optional<std::pair<snakehead::list<E>, bool>> o_3 =
             ::snk::union_containers_typed::o(1);  SNK_KEEP(o_3); SNK_CHECK(83);
     snakehead::print(snk_u_8, ::snk::union_containers_typed::union_text_(k_1), snk_u_9,
             ::snk::union_containers_typed::union_text_(m_1),
@@ -387,18 +358,16 @@ void snk_h_top()
         }
     }
     // L86: bb = b(1)
-    std::variant<snakehead::list<E>, std::monostate> b_6 = ::snk::union_containers_typed::b(1);
+    snakehead::Optional<snakehead::list<E>> b_6 = ::snk::union_containers_typed::b(1);
             SNK_CHECK(86);
     ::snk::union_containers_typed::bb =
-            snakehead::stored_global<std::variant<snakehead::list<E>, std::monostate>>(b_6);
-            SNK_CHECK(86);
-    if (::snk::union_containers_typed::bb.index() != 1) {
+            snakehead::stored_global<snakehead::Optional<snakehead::list<E>>>(b_6);  SNK_CHECK(86);
+    if (::snk::union_containers_typed::bb != snakehead::none) {
         // L88: print(bb[0], bb[0] is E.B)
         E item_1{};
-        SNK_REQUIRE((*std::get_if<0>(&::snk::union_containers_typed::bb)).item(0, item_1), 88);
+        SNK_REQUIRE((*::snk::union_containers_typed::bb).item(0, item_1), 88);
                 SNK_KEEP(item_1); SNK_GC();
-        snakehead::print(item_1,
-                (*std::get_if<0>(&::snk::union_containers_typed::bb)).unchecked(0) == E::B);
+        snakehead::print(item_1, (*::snk::union_containers_typed::bb).unchecked(0) == E::B);
                 SNK_KEEP(item_1); SNK_DROP(item_1); SNK_GC();
     }
 }

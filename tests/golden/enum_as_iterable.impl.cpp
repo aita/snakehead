@@ -237,9 +237,8 @@ void snk_h_top()
                     (Word) tmp_11, (snakehead::list<Level>) tmp_12, (Level) tmp_13,
                     (snakehead::list<Color>) snk_h_comp_52_10,
                     (snakehead::shadow::ErasedWide) snk_held_30, (Color) snk_h_elt_52_10,
-                    (Color) tmp_14, (Color) tmp_15, (std::variant<Color, std::monostate>) tmp_16,
-                    (std::variant<Color, std::monostate>) tmp_17,
-                    (snakehead::list<Color>) snk_h_comp_56_15,
+                    (Color) tmp_14, (Color) tmp_15, (snakehead::Optional<Color>) tmp_16,
+                    (snakehead::Optional<Color>) tmp_17, (snakehead::list<Color>) snk_h_comp_56_15,
                     (snakehead::shadow::ErasedWide) snk_held_31, (Color) snk_h_elt_56_15,
                     (snakehead::list<Color>) snk_h_comp_58_20,
                     (snakehead::shadow::ErasedWide) snk_held_32, (Color) snk_h_elt_58_20,
@@ -731,14 +730,12 @@ void snk_h_top()
             SNK_KEEP(tmp_14); SNK_CHECK_GC(53);
     Color tmp_15 = snakehead::next_or_stop(::snk::enum_as_iterable::it);
             SNK_KEEP(tmp_15); SNK_CHECK_GC(53);
-    std::variant<Color, std::monostate> tmp_16 =
+    snakehead::Optional<Color> tmp_16 =
             snakehead::next_or(::snk::enum_as_iterable::it,
-            std::variant<Color, std::monostate>{std::in_place_index<1>});
-            SNK_KEEP(tmp_16); SNK_CHECK_GC(53);
-    std::variant<Color, std::monostate> tmp_17 =
+            snakehead::Optional<Color>{snakehead::nothing});  SNK_KEEP(tmp_16); SNK_CHECK_GC(53);
+    snakehead::Optional<Color> tmp_17 =
             snakehead::next_or(::snk::enum_as_iterable::it,
-            std::variant<Color, std::monostate>{std::in_place_index<1>});
-            SNK_KEEP(tmp_17); SNK_CHECK_GC(53);
+            snakehead::Optional<Color>{snakehead::nothing});  SNK_KEEP(tmp_17); SNK_CHECK_GC(53);
     snakehead::print(tmp_14, tmp_15, ::snk::enum_as_iterable::union_text_(tmp_16),
             ::snk::enum_as_iterable::union_text_(tmp_17));
             SNK_KEEP(tmp_14, tmp_15); SNK_DROP(tmp_14, tmp_15, tmp_16, tmp_17); SNK_CHECK_GC(53);
@@ -972,8 +969,8 @@ void snk_h_top()
             SNK_KEEP(iterable, snk_h_comp_63_71); SNK_DROP(snk_h_comp_63_71); SNK_GC();
     snakehead::Iterator<Level>* islice_1 =
             ::snk::itertools::islice<Level>(iterable,
-            snakehead::tuple_of<std::variant<snakehead::Int, std::monostate>>{
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2}});
+            snakehead::tuple_of<snakehead::Optional<snakehead::Int>>{
+            snakehead::Optional<snakehead::Int>{snakehead::some, 2}});
             SNK_DROP(iterable); SNK_CHECK(63);
     snakehead::Iterator<Level>* generator_13 = islice_1;  SNK_KEEP(generator_13);
     SNK_TRY {

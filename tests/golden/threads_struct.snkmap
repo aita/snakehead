@@ -1,17 +1,17 @@
 snakehead-sourcemap 1
 file threading.cppm ../../stdlib/threading.py
-53 92 class Lock:
-93 577 class Thread:
-197 658 def run() -> None:
-210 659 function(a)
-220 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
-222 658 def run() -> None:
-223 660 return run
-227 670 def run() -> None:
-242 671 function(a, b, c)
-256 669 def _call3[A, B, C](function: Callable[[A, B, C], None], a: A, b: B, c: C) -> Callable[[], None]:
-259 670 def run() -> None:
-260 672 return run
+55 92 class Lock:
+95 577 class Thread:
+199 658 def run() -> None:
+212 659 function(a)
+222 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
+224 658 def run() -> None:
+225 660 return run
+229 670 def run() -> None:
+244 671 function(a, b, c)
+258 669 def _call3[A, B, C](function: Callable[[A, B, C], None], a: A, b: B, c: C) -> Callable[[], None]:
+261 670 def run() -> None:
+262 672 return run
 file threading.impl.cpp ../../stdlib/threading.py
 43 97 def __init__(self) -> None:
 45 98 self._state: int = 0
@@ -391,35 +391,35 @@ l 923 924
 1337 440 size = _groups(text)[1]
 1341 441 at = _index(offset)
 1342 442 if not -(1 << 63) <= at < 1 << 63:
-1348 443 raise OverflowError("Python int too large to convert to C ssize_t")
-1353 444 b = _held(buffer)
-1355 445 return tuple(_items(text, b, _start(len(b), at, size)))
-1364 453 def iter_unpack(format: str | bytes, buffer: bytes | bytearray, /) -> Iterator[tuple[Any, ...]]:
-1371 455 text = _text(format)
-1373 456 size = _groups(text)[1]
-1377 457 b = _held(buffer)
-1379 458 return _records(text, b, _multiple(len(b), size), size)
-1386 461 def pack(format: str | bytes, /, *values: Any) -> bytes:
-1395 463 text = _text(format)
-1397 464 out = bytearray(_groups(text)[1])
-1403 465 _count("pack", _expected(text), len(values))
-1405 466 _fill(text, out, 0, values)
-1406 467 return bytes(out)
-1412 470 def pack_into(format: str | bytes, buffer: bytearray, offset: Any, /, *values: Any) -> None:
-1423 472 text = _text(format)
-1425 473 size = _groups(text)[1]
-1430 474 _count("pack_into", _expected(text), len(values))
-1433 475 index = _index(offset)
-1434 476 if not -(1 << 63) <= index < 1 << 63:
-1440 477 raise IndexError(f"cannot fit '{_name(offset)}' into an index-sized integer")
-1446 478 at = _into_start(len(buffer), index, size)
-1448 479 _write_bytes(buffer, at, size, b"")
-1450 480 _fill(text, buffer, at, values)
-1454 115 _AS_INT = 0  # its __index__()
-1457 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
-1458 117 _AS_BOOL = 2  # bool() of it, and of any value
-1459 118 _TYPE_NAME = 3  # the name of any value's type
-1464 115 _AS_INT = 0  # its __index__()
+1349 443 raise OverflowError("Python int too large to convert to C ssize_t")
+1354 444 b = _held(buffer)
+1356 445 return tuple(_items(text, b, _start(len(b), at, size)))
+1365 453 def iter_unpack(format: str | bytes, buffer: bytes | bytearray, /) -> Iterator[tuple[Any, ...]]:
+1372 455 text = _text(format)
+1374 456 size = _groups(text)[1]
+1378 457 b = _held(buffer)
+1380 458 return _records(text, b, _multiple(len(b), size), size)
+1387 461 def pack(format: str | bytes, /, *values: Any) -> bytes:
+1396 463 text = _text(format)
+1398 464 out = bytearray(_groups(text)[1])
+1404 465 _count("pack", _expected(text), len(values))
+1406 466 _fill(text, out, 0, values)
+1407 467 return bytes(out)
+1413 470 def pack_into(format: str | bytes, buffer: bytearray, offset: Any, /, *values: Any) -> None:
+1424 472 text = _text(format)
+1426 473 size = _groups(text)[1]
+1431 474 _count("pack_into", _expected(text), len(values))
+1434 475 index = _index(offset)
+1435 476 if not -(1 << 63) <= index < 1 << 63:
+1442 477 raise IndexError(f"cannot fit '{_name(offset)}' into an index-sized integer")
+1448 478 at = _into_start(len(buffer), index, size)
+1450 479 _write_bytes(buffer, at, size, b"")
+1452 480 _fill(text, buffer, at, values)
+1456 115 _AS_INT = 0  # its __index__()
+1459 116 _AS_FLOAT = 1  # its __float__(), or its __index__()
+1460 117 _AS_BOOL = 2  # bool() of it, and of any value
+1461 118 _TYPE_NAME = 3  # the name of any value's type
+1466 115 _AS_INT = 0  # its __index__()
 file threads_struct.cppm threads_struct.py
 file threads_struct.impl.cpp threads_struct.py
 23 11 def reader(buf: bytearray, bad: list[int], lock: threading.Lock) -> None:

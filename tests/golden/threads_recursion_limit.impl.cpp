@@ -125,7 +125,7 @@ void in_threads(snakehead::Int n)
                 ::snk::threads_recursion_limit::ask, n, snk_h_v_out_Zu34_9);  SNK_KEEP(_call2_1);
         ::snk::threading::Thread* thread_1 =
                 snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call2_1,
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "ask");
+                snakehead::Optional<snakehead::str>{snakehead::nothing}, "ask");
                 SNK_DROP(_call2_1); SNK_CHECK(34);
         snk_h_comp_34_9.append(thread_1);
     }
@@ -139,7 +139,7 @@ void in_threads(snakehead::Int n)
     }
     for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(37);
-        t->join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(38);
+        t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(38);
     }
             SNK_DROP(t, ts);
     snakehead::print(snakehead::sys::getrecursionlimit(), outs);
@@ -180,7 +180,7 @@ void main()
                 ::snk::threads_recursion_limit::run_off, snk_h_v_out_Zu49_9);  SNK_KEEP(_call1_1);
         ::snk::threading::Thread* thread_1 =
                 snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_1,
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "run_off");
+                snakehead::Optional<snakehead::str>{snakehead::nothing}, "run_off");
                 SNK_DROP(_call1_1); SNK_CHECK(49);
         snk_h_comp_49_9.append(thread_1);
     }
@@ -193,7 +193,7 @@ void main()
     }
     for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(52);
-        t->join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(53);
+        t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(53);
     }
             SNK_DROP(t, ts);
     snakehead::print(outs);  SNK_KEEP(outs); SNK_DROP(outs); SNK_CHECK_GC(54);

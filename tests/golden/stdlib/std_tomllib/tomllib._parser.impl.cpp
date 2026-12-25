@@ -651,8 +651,7 @@ snakehead::dict<snakehead::str, snakehead::Any> loads(snakehead::str s, snakehea
     snakehead::Any out_ = snakehead::dyn::unbound();  SNK_CHECK(109);
     snakehead::Any char_ = snakehead::dyn::unbound();  SNK_CHECK(109);
             SNK_ROOTS_IN(snakehead::ctx(), s, parse_float, src, pos, out_, char_,
-                    (snakehead::Any) header,
-                    (std::variant<snakehead::str, std::monostate>) second_char,
+                    (snakehead::Any) header, (snakehead::Optional<snakehead::str>) second_char,
                     (snakehead::Any) tmp_5, (snakehead::Any) tmp_6,
                     (snakehead::Any) create_list_rule_1, (snakehead::Any) create_dict_rule_1,
                     (snakehead::str) tmp_11, (snakehead::Int) tmp_12, (snakehead::str) tmp_15,
@@ -741,7 +740,7 @@ snakehead::dict<snakehead::str, snakehead::Any> loads(snakehead::str s, snakehea
             bool tmp_4 = snakehead::dyn::eq(char_, snakehead::box(snakehead::str("[")));
                     SNK_CHECK(148);
             if (tmp_4) {
-                std::variant<snakehead::str, std::monostate> second_char;  SNK_KEEP(second_char);
+                snakehead::Optional<snakehead::str> second_char;  SNK_KEEP(second_char);
                 SNK_TRY {
                     // L150: second_char: str | None = src[pos + 1]
                     snakehead::Any tmp_5 = snakehead::dyn::add(pos,
@@ -753,19 +752,18 @@ snakehead::dict<snakehead::str, snakehead::Any> loads(snakehead::str s, snakehea
                             snakehead::box(&snakehead::StrObject::descriptor),
                             snakehead::box(&snakehead::none_type)});
                             SNK_DROP(tmp_5, tmp_6); SNK_CHECK(150);
-                    std::variant<snakehead::str, std::monostate> tmp_8 =
-                            snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(
-                            tmp_7, "str | None");  SNK_CHECK(150);
+                    snakehead::Optional<snakehead::str> tmp_8 =
+                            snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(tmp_7,
+                            "str | None");  SNK_CHECK(150);
                     second_char = tmp_8;  SNK_KEEP(second_char);
                 } SNK_EXCEPT(snakehead::IndexError) {
-                    second_char = std::variant<snakehead::str, std::monostate>{
-                            std::in_place_index<1>};  SNK_KEEP(second_char);
+                    second_char = snakehead::Optional<snakehead::str>{snakehead::nothing};
+                            SNK_KEEP(second_char);
                 } SNK_END_TRY
                 // L153: out.flags.finalize_pending()
                 snakehead::Any tmp_9 = snakehead::dyn::getattr(site_flags_1, out_);  SNK_CHECK(153);
                 snakehead::dyn::callmethod(site_finalize_pending_1, tmp_9, {});  SNK_CHECK(153);
-                if (second_char == std::variant<snakehead::str, std::monostate>{
-                        std::in_place_index<0>, "["}) {
+                if (second_char == snakehead::Optional<snakehead::str>{snakehead::some, "["}) {
                     // L155: pos, header = create_list_rule(src, pos, out)
                     snakehead::Any create_list_rule_1 =
                             ::snk::tomllib::_parser::create_list_rule(src, pos, out_);
@@ -967,7 +965,7 @@ snakehead::Any skip_comment(snakehead::Any src, snakehead::Any pos)
 {
     SNK_LIB_FRAME(snakehead::Any);
 
-    std::variant<snakehead::str, std::monostate> char_;
+    snakehead::Optional<snakehead::str> char_;
             SNK_ROOTS_IN(snakehead::ctx(), src, pos, char_, (snakehead::Any) tmp_1,
                     (snakehead::Any) tmp_4);
     SNK_TRY {
@@ -977,15 +975,14 @@ snakehead::Any skip_comment(snakehead::Any src, snakehead::Any pos)
                 {tmp_1, snakehead::box(snakehead::str("str | None")),
                 snakehead::box(&snakehead::StrObject::descriptor),
                 snakehead::box(&snakehead::none_type)});  SNK_DROP(tmp_1); SNK_CHECK(310);
-        std::variant<snakehead::str, std::monostate> tmp_3 =
-                snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_2,
-                "str | None");  SNK_CHECK(310);
+        snakehead::Optional<snakehead::str> tmp_3 =
+                snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(tmp_2, "str | None");
+                SNK_CHECK(310);
         char_ = tmp_3;  SNK_KEEP(char_);
     } SNK_EXCEPT(snakehead::IndexError) {
-        char_ = std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
-                SNK_KEEP(char_);
+        char_ = snakehead::Optional<snakehead::str>{snakehead::nothing};  SNK_KEEP(char_);
     } SNK_END_TRY
-    if (char_ == std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "#"}) {
+    if (char_ == snakehead::Optional<snakehead::str>{snakehead::some, "#"}) {
         // L314: return skip_until(
         //           src, pos + 1, "\n", error_on=ILLEGAL_COMMENT_CHARS, error_on_eof=False
         //       )
@@ -1477,8 +1474,8 @@ snakehead::Any parse_key_value_pair(snakehead::Any src, snakehead::Any pos,
     snakehead::Any value = snakehead::dyn::unbound();  SNK_CHECK(409);
             SNK_ROOTS(src, pos, parse_float, key, value, (snakehead::Any) parse_key_1,
                     (std::pair<snakehead::Any, snakehead::Any>) values_1,
-                    (std::variant<snakehead::str, std::monostate>) char_, (snakehead::Any) tmp_1,
-                    (snakehead::Any) tmp_2, (std::variant<snakehead::str, std::monostate>) tmp_3,
+                    (snakehead::Optional<snakehead::str>) char_, (snakehead::Any) tmp_1,
+                    (snakehead::Any) tmp_2, (snakehead::Optional<snakehead::str>) tmp_3,
                     (snakehead::str) tmp_4, (snakehead::Int) tmp_5,
                     (TOMLDecodeError*) tomldecodeerror_1, (snakehead::Any) parse_value_1,
                     (std::pair<snakehead::Any, snakehead::Any>) values_2);
@@ -1490,7 +1487,7 @@ snakehead::Any parse_key_value_pair(snakehead::Any src, snakehead::Any pos,
             SNK_KEEP(values_1); SNK_CHECK_GC(409);
     pos = values_1.first;  SNK_KEEP(pos);
     key = values_1.second;  SNK_KEEP(key);
-    std::variant<snakehead::str, std::monostate> char_;  SNK_KEEP(char_);
+    snakehead::Optional<snakehead::str> char_;  SNK_KEEP(char_);
     SNK_TRY {
         // L411: char: str | None = src[pos]
         snakehead::Any tmp_1 = snakehead::dyn::getitem(src, pos);  SNK_KEEP(tmp_1); SNK_CHECK(411);
@@ -1499,15 +1496,14 @@ snakehead::Any parse_key_value_pair(snakehead::Any src, snakehead::Any pos,
                 snakehead::box(&snakehead::StrObject::descriptor),
                 snakehead::box(&snakehead::none_type)});
                 SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(411);
-        std::variant<snakehead::str, std::monostate> tmp_3 =
-                snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_2,
-                "str | None");  SNK_KEEP(tmp_3, tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(411);
+        snakehead::Optional<snakehead::str> tmp_3 =
+                snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(tmp_2, "str | None");
+                SNK_KEEP(tmp_3, tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(411);
         char_ = tmp_3;  SNK_KEEP(char_); SNK_DROP(tmp_3);
     } SNK_EXCEPT(snakehead::IndexError) {
-        char_ = std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
-                SNK_KEEP(char_);
+        char_ = snakehead::Optional<snakehead::str>{snakehead::nothing};  SNK_KEEP(char_);
     } SNK_END_GUARD  SNK_DROP(parse_key_1, values_1); SNK_PASS();
-    if (char_ != std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "="}) {
+    if (char_ != snakehead::Optional<snakehead::str>{snakehead::some, "="}) {
         // L415: raise TOMLDecodeError("Expected '=' after a key in a key/value pair", src, pos)
         snakehead::str tmp_4 = snakehead::dyn::to_str(src);  SNK_KEEP(tmp_4); SNK_CHECK(415);
         snakehead::Int tmp_5 = snakehead::dyn::to_int(pos);  SNK_KEEP(tmp_5); SNK_CHECK(415);
@@ -1542,7 +1538,7 @@ snakehead::Any parse_key(snakehead::Any src, snakehead::Any pos)
     snakehead::Any key_part = snakehead::dyn::unbound();  SNK_CHECK(423);
             SNK_ROOTS_IN(snakehead::ctx(), src, pos, key_part, (snakehead::Any) parse_key_part_1,
                     (std::pair<snakehead::Any, snakehead::Any>) values_1, (snakehead::Any) key,
-                    (std::variant<snakehead::str, std::monostate>) char_, (snakehead::Any) tmp_1,
+                    (snakehead::Optional<snakehead::str>) char_, (snakehead::Any) tmp_1,
                     (snakehead::Any) parse_key_part_2, (snakehead::Int) tmp_4,
                     (snakehead::str) value_1);
     // L423: pos, key_part = parse_key_part(src, pos)
@@ -1557,7 +1553,7 @@ snakehead::Any parse_key(snakehead::Any src, snakehead::Any pos)
     pos = ::snk::tomllib::_parser::skip_chars(src, pos, ::snk::tomllib::_parser::TOML_WS);
             SNK_KEEP(pos); SNK_CHECK(425);
     while (true) {
-        std::variant<snakehead::str, std::monostate> char_;  SNK_KEEP(char_);
+        snakehead::Optional<snakehead::str> char_;  SNK_KEEP(char_);
         SNK_TRY {
             // L428: char: str | None = src[pos]
             snakehead::Any tmp_1 = snakehead::dyn::getitem(src, pos);
@@ -1566,15 +1562,14 @@ snakehead::Any parse_key(snakehead::Any src, snakehead::Any pos)
                     {tmp_1, snakehead::box(snakehead::str("str | None")),
                     snakehead::box(&snakehead::StrObject::descriptor),
                     snakehead::box(&snakehead::none_type)});  SNK_DROP(tmp_1); SNK_CHECK(428);
-            std::variant<snakehead::str, std::monostate> tmp_3 =
-                    snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_2,
+            snakehead::Optional<snakehead::str> tmp_3 =
+                    snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(tmp_2,
                     "str | None");  SNK_CHECK(428);
             char_ = tmp_3;  SNK_KEEP(char_);
         } SNK_EXCEPT(snakehead::IndexError) {
-            char_ = std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
-                    SNK_KEEP(char_);
+            char_ = snakehead::Optional<snakehead::str>{snakehead::nothing};  SNK_KEEP(char_);
         } SNK_END_TRY
-        if (char_ != std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "."}) {
+        if (char_ != snakehead::Optional<snakehead::str>{snakehead::some, "."}) {
             return snakehead::box(std::pair<snakehead::Any, snakehead::Any>{pos, key});
         }
                 SNK_DROP(char_);
@@ -1620,7 +1615,7 @@ snakehead::Any parse_key_part(snakehead::Any src, snakehead::Any pos)
     SNK_LIB_FRAME(snakehead::Any);
 
     snakehead::Any start_pos = snakehead::dyn::unbound();  SNK_CHECK(445);
-    std::variant<snakehead::str, std::monostate> char_;
+    snakehead::Optional<snakehead::str> char_;
             SNK_ROOTS_IN(snakehead::ctx(), src, pos, start_pos, char_, (snakehead::Any) tmp_1,
                     (snakehead::Any) tmp_5, (snakehead::str) tmp_6, (snakehead::Int) tmp_7);
     SNK_TRY {
@@ -1630,13 +1625,12 @@ snakehead::Any parse_key_part(snakehead::Any src, snakehead::Any pos)
                 {tmp_1, snakehead::box(snakehead::str("str | None")),
                 snakehead::box(&snakehead::StrObject::descriptor),
                 snakehead::box(&snakehead::none_type)});  SNK_DROP(tmp_1); SNK_CHECK(446);
-        std::variant<snakehead::str, std::monostate> tmp_3 =
-                snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_2,
-                "str | None");  SNK_CHECK(446);
+        snakehead::Optional<snakehead::str> tmp_3 =
+                snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(tmp_2, "str | None");
+                SNK_CHECK(446);
         char_ = tmp_3;  SNK_KEEP(char_);
     } SNK_EXCEPT(snakehead::IndexError) {
-        char_ = std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
-                SNK_KEEP(char_);
+        char_ = snakehead::Optional<snakehead::str>{snakehead::nothing};  SNK_KEEP(char_);
     } SNK_END_TRY
     // L449: if char in BARE_KEY_CHARS:
     //           start_pos = pos
@@ -1656,13 +1650,13 @@ snakehead::Any parse_key_part(snakehead::Any src, snakehead::Any pos)
         return snakehead::box(std::pair<snakehead::Any, snakehead::Any>{pos, tmp_5});
     }
             SNK_DROP(start_pos);
-    if (char_ == std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "'"}) {
+    if (char_ == snakehead::Optional<snakehead::str>{snakehead::some, "'"}) {
         // L454: return parse_literal_str(src, pos)
         snakehead::Any parse_literal_str_1 = ::snk::tomllib::_parser::parse_literal_str(src, pos);
                 SNK_CHECK(454);
         return parse_literal_str_1;
     }
-    if (char_ == std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "\""}) {
+    if (char_ == snakehead::Optional<snakehead::str>{snakehead::some, "\""}) {
         // L456: return parse_one_line_basic_str(src, pos)
         snakehead::Any parse_one_line_basic_str_1 =
                 ::snk::tomllib::_parser::parse_one_line_basic_str(src, pos);  SNK_CHECK(456);
@@ -2494,10 +2488,10 @@ snakehead::Any parse_value(snakehead::Any src, snakehead::Any pos, snakehead::An
     snakehead::Any datetime_obj = snakehead::dyn::unbound();  SNK_CHECK(642);
     snakehead::Any first_three = snakehead::dyn::unbound();  SNK_CHECK(642);
     snakehead::Any first_four = snakehead::dyn::unbound();  SNK_CHECK(642);
-    std::variant<snakehead::str, std::monostate> char_;
+    snakehead::Optional<snakehead::str> char_;
             SNK_ROOTS(src, pos, parse_float, datetime_obj, first_three, first_four, char_,
                     (snakehead::Any) tmp_1, (snakehead::Any) tmp_2,
-                    (std::variant<snakehead::str, std::monostate>) tmp_3, (snakehead::Any) tmp_4,
+                    (snakehead::Optional<snakehead::str>) tmp_3, (snakehead::Any) tmp_4,
                     (snakehead::Any) parse_multiline_str_1, (snakehead::Any) tmp_6,
                     (snakehead::Any) parse_multiline_str_2, (snakehead::Any) tmp_8,
                     (snakehead::Any) tmp_10, (snakehead::Any) tmp_11, (snakehead::Any) tmp_13,
@@ -2527,16 +2521,15 @@ snakehead::Any parse_value(snakehead::Any src, snakehead::Any pos, snakehead::An
                 snakehead::box(&snakehead::StrObject::descriptor),
                 snakehead::box(&snakehead::none_type)});
                 SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(643);
-        std::variant<snakehead::str, std::monostate> tmp_3 =
-                snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_2,
-                "str | None");  SNK_KEEP(tmp_3, tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(643);
+        snakehead::Optional<snakehead::str> tmp_3 =
+                snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(tmp_2, "str | None");
+                SNK_KEEP(tmp_3, tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(643);
         char_ = tmp_3;  SNK_KEEP(char_); SNK_DROP(tmp_3);
     } SNK_EXCEPT(snakehead::IndexError) {
-        char_ = std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
-                SNK_KEEP(char_);
+        char_ = snakehead::Optional<snakehead::str>{snakehead::nothing};  SNK_KEEP(char_);
     } SNK_END_TRY
 
-    if (char_ == std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "\""}) {
+    if (char_ == snakehead::Optional<snakehead::str>{snakehead::some, "\""}) {
         // L651: if src.startswith('"""', pos):
         //           return parse_multiline_str(src, pos, literal=False)
         snakehead::Any tmp_4 = snakehead::dyn::callmethod(site_startswith_1, src,
@@ -2556,7 +2549,7 @@ snakehead::Any parse_value(snakehead::Any src, snakehead::Any pos, snakehead::An
         return parse_one_line_basic_str_1;
     }
 
-    if (char_ == std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "'"}) {
+    if (char_ == snakehead::Optional<snakehead::str>{snakehead::some, "'"}) {
         // L657: if src.startswith("'''", pos):
         //           return parse_multiline_str(src, pos, literal=True)
         snakehead::Any tmp_6 = snakehead::dyn::callmethod(site_startswith_2, src,
@@ -2575,7 +2568,7 @@ snakehead::Any parse_value(snakehead::Any src, snakehead::Any pos, snakehead::An
         return parse_literal_str_1;
     }
 
-    if (char_ == std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "t"}) {
+    if (char_ == snakehead::Optional<snakehead::str>{snakehead::some, "t"}) {
         // L663: if src.startswith("true", pos):
         //           return pos + 4, True
         snakehead::Any tmp_8 = snakehead::dyn::callmethod(site_startswith_3, src,
@@ -2589,7 +2582,7 @@ snakehead::Any parse_value(snakehead::Any src, snakehead::Any pos, snakehead::An
                     snakehead::box(true)});
         }
     }
-    if (char_ == std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "f"}) {
+    if (char_ == snakehead::Optional<snakehead::str>{snakehead::some, "f"}) {
         // L666: if src.startswith("false", pos):
         //           return pos + 5, False
         snakehead::Any tmp_11 = snakehead::dyn::callmethod(site_startswith_4, src,
@@ -2605,14 +2598,14 @@ snakehead::Any parse_value(snakehead::Any src, snakehead::Any pos, snakehead::An
         }
     }
 
-    if (char_ == std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "["}) {
+    if (char_ == snakehead::Optional<snakehead::str>{snakehead::some, "["}) {
         // L671: return parse_array(src, pos, parse_float)
         snakehead::Any parse_array_1 = ::snk::tomllib::_parser::parse_array(src, pos, parse_float);
                 SNK_KEEP(parse_array_1); SNK_CHECK_GC(671);
         return parse_array_1;
     }
 
-    if (char_ == std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "{"}) {
+    if (char_ == snakehead::Optional<snakehead::str>{snakehead::some, "{"}) {
         // L675: return parse_inline_table(src, pos, parse_float)
         snakehead::Any parse_inline_table_1 =
                 ::snk::tomllib::_parser::parse_inline_table(src, pos, parse_float);
@@ -2626,7 +2619,7 @@ snakehead::Any parse_value(snakehead::Any src, snakehead::Any pos, snakehead::An
     ::snk::re::Match<snakehead::str>* datetime_match =
             ::snk::tomllib::_re::RE_DATETIME->match(tmp_14, tmp_15,
             std::int64_t{4611686018427387903});  SNK_KEEP(datetime_match); SNK_CHECK_GC(678);
-    if (datetime_match != nullptr) {
+    if (datetime_match != snakehead::none) {
         SNK_TRY {
             // L681: datetime_obj = match_to_datetime(datetime_match)
             std::variant<::snk::datetime::snk_h_type_date*,
@@ -2661,7 +2654,7 @@ snakehead::Any parse_value(snakehead::Any src, snakehead::Any pos, snakehead::An
     ::snk::re::Match<snakehead::str>* localtime_match =
             ::snk::tomllib::_re::RE_LOCALTIME->match(tmp_19, tmp_20,
             std::int64_t{4611686018427387903});  SNK_KEEP(localtime_match); SNK_CHECK(685);
-    if (localtime_match != nullptr) {
+    if (localtime_match != snakehead::none) {
         // L687: return localtime_match.end(), match_to_localtime(localtime_match)
         snakehead::Int end_2 = localtime_match->end(
                 std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 0});
@@ -2680,7 +2673,7 @@ snakehead::Any parse_value(snakehead::Any src, snakehead::Any pos, snakehead::An
     ::snk::re::Match<snakehead::str>* number_match =
             ::snk::tomllib::_re::RE_NUMBER->match(tmp_23, tmp_24,
             std::int64_t{4611686018427387903});  SNK_KEEP(number_match); SNK_CHECK(692);
-    if (number_match != nullptr) {
+    if (number_match != snakehead::none) {
         // L694: return number_match.end(), match_to_number(number_match, parse_float)
         snakehead::Int end_3 = number_match->end(
                 std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 0});

@@ -15,6 +15,12 @@ export module bytes_unions;
 
 import snakehead;
 
+namespace snk::bytes_unions {
+
+using snakehead::operator*;
+
+}  // namespace snk::bytes_unions
+
 export namespace snk::bytes_unions {
 
 inline constexpr const char* snk_file_ = "bytes_unions.py";
@@ -143,11 +149,11 @@ SNK_SMALL snakehead::str matched(
 
 // L51: def default(x: bytes | None = None) -> int:
 SNK_SMALL snakehead::Int default_(
-        std::variant<snakehead::bytes, std::monostate> x =
-        std::variant<snakehead::bytes, std::monostate>{std::in_place_index<1>});
+        snakehead::Optional<snakehead::bytes> x =
+        snakehead::Optional<snakehead::bytes>{snakehead::nothing});
 
 // L55: def optional(n: int) -> bytes | None:
-SNK_SMALL std::variant<snakehead::bytes, std::monostate> optional(snakehead::Int n);
+SNK_SMALL snakehead::Optional<snakehead::bytes> optional(snakehead::Int n);
 
 // L59: def join[T: (str, bytes)](a: T, b: T) -> T:
 template <class T> T join(T a, T b)

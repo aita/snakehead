@@ -104,7 +104,7 @@ SNK_SMALL snakehead::Int fib(snakehead::Int n)
 {
     return snakehead::init_rooted(snakehead::make<::snk::functools::CacheInfo>(),
             ::snk::functools_cache::snk_h_hits_fib, ::snk::functools_cache::snk_h_misses_fib,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
             snakehead::len(::snk::functools_cache::snk_h_cache_fib));
 }
 
@@ -229,7 +229,7 @@ SNK_SMALL snakehead::str small(snakehead::Int x, snakehead::str y, double z)
 {
     return snakehead::init_rooted(snakehead::make<::snk::functools::CacheInfo>(),
             ::snk::functools_cache::snk_h_hits_small, ::snk::functools_cache::snk_h_misses_small,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2},
+            snakehead::Optional<snakehead::Int>{snakehead::some, 2},
             snakehead::len(::snk::functools_cache::snk_h_cache_small));
 }
 
@@ -323,7 +323,7 @@ SNK_SMALL void say(snakehead::str s)
 {
     return snakehead::init_rooted(snakehead::make<::snk::functools::CacheInfo>(),
             ::snk::functools_cache::snk_h_hits_say, ::snk::functools_cache::snk_h_misses_say,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 128},
+            snakehead::Optional<snakehead::Int>{snakehead::some, 128},
             snakehead::len(::snk::functools_cache::snk_h_cache_say));
 }
 
@@ -395,7 +395,7 @@ SNK_SMALL snakehead::Int zero(snakehead::Int x)
 {
     return snakehead::init_rooted(snakehead::make<::snk::functools::CacheInfo>(),
             ::snk::functools_cache::snk_h_hits_zero, ::snk::functools_cache::snk_h_misses_zero,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 0},
+            snakehead::Optional<snakehead::Int>{snakehead::some, 0},
             snakehead::len(::snk::functools_cache::snk_h_cache_zero));
 }
 
@@ -498,7 +498,7 @@ SNK_SMALL double bad(double x)
 {
     return snakehead::init_rooted(snakehead::make<::snk::functools::CacheInfo>(),
             ::snk::functools_cache::snk_h_hits_bad, ::snk::functools_cache::snk_h_misses_bad,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
             snakehead::len(::snk::functools_cache::snk_h_cache_bad));
 }
 

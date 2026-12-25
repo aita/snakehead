@@ -18,6 +18,12 @@ export module decided;
 
 import snakehead;
 
+namespace snk::decided {
+
+using snakehead::operator*;
+
+}  // namespace snk::decided
+
 export namespace snk::decided {
 
 inline constexpr const char* snk_file_ = "decided.py";
@@ -85,7 +91,7 @@ struct Oops : snakehead::Exception {
 struct Box : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<snakehead::list<snakehead::Int>, std::monostate> kids{};
+    snakehead::Optional<snakehead::list<snakehead::Int>> kids{};
     std::variant<snakehead::Int, snakehead::str, std::monostate> val{};
     snakehead::member<Leaf> leaf{};
 
@@ -195,7 +201,7 @@ snakehead::Int step(bool fail);
 SNK_SMALL snakehead::Int link(Box* a, Box* b);
 
 // L71: def tested_again(b: Box, n: int | None, u: int | str | None) -> str:
-SNK_SMALL snakehead::str tested_again(Box* b, std::variant<snakehead::Int, std::monostate> n,
+SNK_SMALL snakehead::str tested_again(Box* b, snakehead::Optional<snakehead::Int> n,
         std::variant<snakehead::Int, snakehead::str, std::monostate> u);
 
 // L82: def assigned_fields() -> None:

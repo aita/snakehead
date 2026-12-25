@@ -152,9 +152,9 @@ l 575 578
 579 93 print(how, k, "key")
 l 579 580
 586 94 z: float | None = next((x for x in [0.5] if x > 1), 4)
-604 95 print(z is None)
-f 528 605 78 main
-608 1 """A StopIteration that is not a generator expression's own: of what takes its elements (__hash__, __eq__,
-612 98 main()
-f 609 613 1 <module>
-617 1 """A StopIteration that is not a generator expression's own: of what takes its elements (__hash__, __eq__,
+603 95 print(z is None)
+f 528 604 78 main
+607 1 """A StopIteration that is not a generator expression's own: of what takes its elements (__hash__, __eq__,
+611 98 main()
+f 608 612 1 <module>
+616 1 """A StopIteration that is not a generator expression's own: of what takes its elements (__hash__, __eq__,

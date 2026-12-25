@@ -66,8 +66,8 @@ snakehead::Int boom()
 }
 
 // L13: def g(o: int | None, u: int | str, m: int | float) -> None:
-void g(std::variant<snakehead::Int, std::monostate> o,
-        std::variant<snakehead::Int, snakehead::str> u, std::variant<double, snakehead::Int> m)
+void g(snakehead::Optional<snakehead::Int> o, std::variant<snakehead::Int, snakehead::str> u,
+        std::variant<double, snakehead::Int> m)
 {
     SNK_DEF("g", 13, void);  SNK_ROOTS(o, u, m, (snakehead::str) tmp_4, (snakehead::str) value_6);
 
@@ -109,8 +109,8 @@ void g(std::variant<snakehead::Int, std::monostate> o,
                 } else if (k == 4) {
                     // L25: print(f"{[o]} {boom()}")
                     snakehead::str tmp_6 = snakehead::str(
-                            repr_text(snakehead::list<std::variant<snakehead::Int, std::monostate>>{
-                            o}));  SNK_CHECK(25);
+                            repr_text(snakehead::list<snakehead::Optional<snakehead::Int>>{o}));
+                            SNK_CHECK(25);
                     snakehead::Int boom_5 = ::snk::int_text_pieces::boom();  SNK_CHECK(25);
                     snakehead::str value_5 = snakehead::format(tmp_6, " ", boom_5);  SNK_CHECK(25);
                     snakehead::print(value_5);  SNK_CHECK(25);
@@ -136,7 +136,7 @@ void g(std::variant<snakehead::Int, std::monostate> o,
 }
 
 // L37: def loc(a: int | None, b: int | str, xs: list[int]) -> str:
-SNK_SMALL snakehead::str loc(std::variant<snakehead::Int, std::monostate> a,
+SNK_SMALL snakehead::str loc(snakehead::Optional<snakehead::Int> a,
         std::variant<snakehead::Int, snakehead::str> b, snakehead::list<snakehead::Int> xs)
 {
     SNK_DEF("loc", 37, snakehead::str);
@@ -276,25 +276,25 @@ void snk_h_top()
             289900321u, 157745396u, 830891550u, 1038431773u, 63903303u, 1062481u, 817282u}};
             return snakehead::bigint::constant_int(k); }()));
 
-    ::snk::int_text_pieces::g(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
+    ::snk::int_text_pieces::g(snakehead::Optional<snakehead::Int>{snakehead::some,
             ::snk::int_text_pieces::n},
             std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>,
             ::snk::int_text_pieces::n}, std::variant<double, snakehead::Int>{std::in_place_index<1>,
             ::snk::int_text_pieces::n});  SNK_CHECK_GC(32);
-    ::snk::int_text_pieces::g(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+    ::snk::int_text_pieces::g(snakehead::Optional<snakehead::Int>{snakehead::nothing},
             std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "s"},
             std::variant<double, snakehead::Int>{std::in_place_index<0>, 1.5});  SNK_CHECK(33);
-    ::snk::int_text_pieces::g(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-            3}, std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 4},
+    ::snk::int_text_pieces::g(snakehead::Optional<snakehead::Int>{snakehead::some, 3},
+            std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 4},
             std::variant<double, snakehead::Int>{std::in_place_index<1>, 5});  SNK_CHECK(34);
 
     // L41: print(loc(1, "x", [1, 2]), loc(None, 2, [3]))
     snakehead::str loc_1 = ::snk::int_text_pieces::loc(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1},
+            snakehead::Optional<snakehead::Int>{snakehead::some, 1},
             std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "x"},
             snakehead::list<snakehead::Int>{1, 2});  SNK_KEEP(loc_1); SNK_CHECK(41);
     snakehead::str loc_2 = ::snk::int_text_pieces::loc(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
             std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 2},
             snakehead::list<snakehead::Int>{3});  SNK_CHECK(41);
     snakehead::print(loc_1, loc_2);  SNK_KEEP(loc_1); SNK_DROP(loc_1); SNK_CHECK_GC(41);

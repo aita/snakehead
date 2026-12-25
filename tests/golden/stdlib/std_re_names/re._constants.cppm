@@ -30,6 +30,12 @@ export module re._constants;
 
 import snakehead;
 
+namespace snk::re::_constants {
+
+using snakehead::operator*;
+
+}  // namespace snk::re::_constants
+
 export namespace snk::re::_constants {
 
 constexpr std::int64_t MAXREPEAT = std::int64_t{4294967295};
@@ -137,17 +143,17 @@ struct PatternError : snakehead::Exception {
     static const snakehead::Descriptor descriptor;
     snakehead::str msg{};
     std::variant<snakehead::bytes, snakehead::str, std::monostate> pattern{};
-    std::variant<snakehead::Int, std::monostate> pos{};
-    std::variant<snakehead::Int, std::monostate> lineno{};
-    std::variant<snakehead::Int, std::monostate> colno{};
+    snakehead::Optional<snakehead::Int> pos{};
+    snakehead::Optional<snakehead::Int> lineno{};
+    snakehead::Optional<snakehead::Int> colno{};
 
     // L39: def __init__(self, msg: str, pattern: str | bytes | None = None, pos: int | None = None)
     //         -> None:
     void init_(snakehead::str msg,
             std::variant<snakehead::bytes, snakehead::str, std::monostate> pattern =
             std::variant<snakehead::bytes, snakehead::str, std::monostate>{std::in_place_index<2>},
-            std::variant<snakehead::Int, std::monostate> pos =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int> pos =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
     void trace_fields(snakehead::Tracer& t) const;
 };

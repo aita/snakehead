@@ -1,12 +1,12 @@
 snakehead-sourcemap 1
 file threading.cppm ../../stdlib/threading.py
-53 92 class Lock:
-93 577 class Thread:
-197 652 def run() -> None:
-209 653 function()
-218 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
-220 652 def run() -> None:
-221 654 return run
+55 92 class Lock:
+95 577 class Thread:
+199 652 def run() -> None:
+211 653 function()
+220 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
+222 652 def run() -> None:
+223 654 return run
 file threading.impl.cpp ../../stdlib/threading.py
 43 97 def __init__(self) -> None:
 45 98 self._state: int = 0
@@ -80,11 +80,11 @@ l 314 319
 345 401 _counter: int = 0
 350 30 TIMEOUT_MAX: float = 9223372036.0
 file _snakehead_log.cppm ../../stdlib/_snakehead_log.py
-79 129 class Record:
-121 173 class _BuiltIn:
-136 207 class _Planned:
-151 342 class _State:
-170 469 class Logger:
+85 129 class Record:
+127 173 class _BuiltIn:
+142 207 class _Planned:
+157 342 class _State:
+176 469 class Logger:
 file _snakehead_log.impl.cpp ../../stdlib/_snakehead_log.py
 55 145 def with_values(self) -> Record:
 60 147 return self._with_values({})
@@ -207,45 +207,45 @@ file _snakehead_log.impl.cpp ../../stdlib/_snakehead_log.py
 605 377 thread = _thread()
 606 378 stack = _state.stacks.get(thread)
 611 379 sink = stack[-1] if stack is not None else _state.sink
-624 380 sink(Record(_now(), level, logger, msg, values, file, line, func, thread, "", "", ""))
-l 604 627
-628 382 _sink_raised(e)
-l 628 629
-630 384 _leave_sink()
-l 630 631
-640 464 def _untyped() -> None:
-646 465 raise TypeError("snakehead.log: a call that logs is made where the program is compiled, which needs the Logger's type: annotate it (x: log.Logger)")
-657 515 def _logger(name: str, values: dict[str, Any]) -> Logger:
-660 516 return Logger(name, values)
-664 529 def warning(msg: str, /) -> None:
-668 530 _untyped()
-669 531 _deliver({}, "", WARNING, msg, "", 0, "")
-674 552 def logger(name: str, /) -> Logger:
-678 553 return _logger(name, {})
-682 185 _made: Final[list[_BuiltIn]] = []
-690 348 _state: Final = _State()
-693 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
-707 185 _made: Final[list[_BuiltIn]] = []
+623 380 sink(Record(_now(), level, logger, msg, values, file, line, func, thread, "", "", ""))
+l 604 626
+627 382 _sink_raised(e)
+l 627 628
+629 384 _leave_sink()
+l 629 630
+639 464 def _untyped() -> None:
+645 465 raise TypeError("snakehead.log: a call that logs is made where the program is compiled, which needs the Logger's type: annotate it (x: log.Logger)")
+656 515 def _logger(name: str, values: dict[str, Any]) -> Logger:
+659 516 return Logger(name, values)
+663 529 def warning(msg: str, /) -> None:
+667 530 _untyped()
+668 531 _deliver({}, "", WARNING, msg, "", 0, "")
+673 552 def logger(name: str, /) -> Logger:
+677 553 return _logger(name, {})
+681 185 _made: Final[list[_BuiltIn]] = []
+689 348 _state: Final = _State()
+692 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
+706 185 _made: Final[list[_BuiltIn]] = []
 file threads_log_sink.cppm threads_log_sink.py
 file threads_log_sink.impl.cpp threads_log_sink.py
 25 11 def sink(r: log.Record) -> None:
 27 12 seen.append(r.msg)
 31 15 def work() -> None:
-39 16 log.warning("from a thread")
-f 32 51 15 work
-54 19 def main() -> None:
-59 20 log.configure(sink=sink)
-66 21 for _ in range(3):
-70 22 t = Thread(target=work)
-77 23 t.start()
-78 24 t.join()
-82 25 main_only.append(1)
-83 26 print(seen, main_only)
-f 55 85 19 main
-88 1 """The log's sink, set by the main thread, runs on the thread that logs: what it names is any thread's."""
-94 5 from snakehead import log
-96 7 seen: list[str] = []
-99 8 main_only: list[int] = []
-103 29 main()
-f 89 104 1 <module>
-108 1 """The log's sink, set by the main thread, runs on the thread that logs: what it names is any thread's."""
+36 16 log.warning("from a thread")
+f 32 47 15 work
+50 19 def main() -> None:
+55 20 log.configure(sink=sink)
+61 21 for _ in range(3):
+65 22 t = Thread(target=work)
+72 23 t.start()
+73 24 t.join()
+76 25 main_only.append(1)
+77 26 print(seen, main_only)
+f 51 79 19 main
+82 1 """The log's sink, set by the main thread, runs on the thread that logs: what it names is any thread's."""
+88 5 from snakehead import log
+90 7 seen: list[str] = []
+93 8 main_only: list[int] = []
+97 29 main()
+f 83 98 1 <module>
+102 1 """The log's sink, set by the main thread, runs on the thread that logs: what it names is any thread's."""

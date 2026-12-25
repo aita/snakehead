@@ -17,6 +17,12 @@ export module identity_containers;
 
 import snakehead;
 
+namespace snk::identity_containers {
+
+using snakehead::operator*;
+
+}  // namespace snk::identity_containers
+
 export namespace snk::identity_containers {
 
 inline constexpr const char* snk_file_ = "identity_containers.py";
@@ -27,13 +33,13 @@ struct Box : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::list<snakehead::Int> items{};
-    std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate> names{};
+    snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>> names{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::list<snakehead::Int> items,
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate> names =
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>> names =
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
+            snakehead::nothing});
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -45,7 +51,7 @@ SNK_SMALL snakehead::list<snakehead::Int> grown(snakehead::list<snakehead::Int> 
         snakehead::Int n);
 
 // L18: def pick(xs: list[int] | None, ys: list[int]) -> bool:
-SNK_SMALL bool pick(std::variant<snakehead::list<snakehead::Int>, std::monostate> xs,
+SNK_SMALL bool pick(snakehead::Optional<snakehead::list<snakehead::Int>> xs,
         snakehead::list<snakehead::Int> ys);
 
 // L22: def named(box: Box, d: dict[str, int]) -> bool:

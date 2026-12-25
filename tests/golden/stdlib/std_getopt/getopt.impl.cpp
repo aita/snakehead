@@ -69,8 +69,7 @@ SNK_SMALL void GetoptError::init_(snakehead::str msg, snakehead::str opt)
 // left after the option list was stripped.
 std::pair<snakehead::list<std::pair<snakehead::str, snakehead::str>>,
         snakehead::list<snakehead::str>> getopt(snakehead::list<snakehead::str> args,
-        snakehead::str shortopts,
-        std::variant<snakehead::list<snakehead::str>, std::monostate> longopts)
+        snakehead::str shortopts, snakehead::Optional<snakehead::list<snakehead::str>> longopts)
 {
     SNK_LIB_FRAME(
             std::pair<snakehead::list<std::pair<snakehead::str, snakehead::str>>,
@@ -80,8 +79,8 @@ std::pair<snakehead::list<std::pair<snakehead::str, snakehead::str>>,
     snakehead::list<snakehead::str> names;
             SNK_ROOTS_IN(snakehead::ctx(), args, shortopts, longopts, opts, names,
                     (snakehead::Int) at, (snakehead::str) item_1);
-    if (longopts.index() != 1) {
-        names.extend(*std::get_if<0>(&longopts));  SNK_KEEP(longopts);
+    if (longopts != snakehead::none) {
+        names.extend(*longopts);  SNK_KEEP(longopts);
     }
             SNK_DROP(longopts);
     snakehead::Int at = 0;  SNK_KEEP(at);
@@ -136,8 +135,7 @@ std::pair<snakehead::list<std::pair<snakehead::str, snakehead::str>>,
 // processing stops as soon as a non-option argument is encountered.
 std::pair<snakehead::list<std::pair<snakehead::str, snakehead::str>>,
         snakehead::list<snakehead::str>> gnu_getopt(snakehead::list<snakehead::str> args,
-        snakehead::str shortopts,
-        std::variant<snakehead::list<snakehead::str>, std::monostate> longopts)
+        snakehead::str shortopts, snakehead::Optional<snakehead::list<snakehead::str>> longopts)
 {
     SNK_LIB_FRAME(
             std::pair<snakehead::list<std::pair<snakehead::str, snakehead::str>>,
@@ -148,8 +146,8 @@ std::pair<snakehead::list<std::pair<snakehead::str, snakehead::str>>,
     snakehead::list<snakehead::str> names;
             SNK_ROOTS_IN(snakehead::ctx(), args, shortopts, longopts, opts, prog_args, names,
                     (snakehead::Int) at, (snakehead::str) arg);
-    if (longopts.index() != 1) {
-        names.extend(*std::get_if<0>(&longopts));  SNK_KEEP(longopts);
+    if (longopts != snakehead::none) {
+        names.extend(*longopts);  SNK_KEEP(longopts);
     }
             SNK_DROP(longopts);
     bool all_options_first = false;

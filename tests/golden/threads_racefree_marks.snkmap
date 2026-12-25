@@ -1,12 +1,12 @@
 snakehead-sourcemap 1
 file threading.cppm ../../stdlib/threading.py
-53 92 class Lock:
-93 577 class Thread:
-197 664 def run() -> None:
-211 665 function(a, b)
-222 663 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
-225 664 def run() -> None:
-226 666 return run
+55 92 class Lock:
+95 577 class Thread:
+199 664 def run() -> None:
+213 665 function(a, b)
+224 663 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
+227 664 def run() -> None:
+228 666 return run
 file threading.impl.cpp ../../stdlib/threading.py
 43 97 def __init__(self) -> None:
 45 98 self._state: int = 0
@@ -221,10 +221,10 @@ f 399 432 142 work
 525 164 all([x.whole() == 0 for x in s.names.values()]),
 543 161 print(
 544 165 s.count == BIG,
-f 436 548 152 main
-551 2 """Threads that change what they share under locks alone, while the collector marks it: also built with --threads=racy,
-557 9 BIG: int = 1 << 70
-564 56 STORES = [Store(k) for k in range(3)]
-582 169 main()
-f 552 583 1 <module>
-587 2 """Threads that change what they share under locks alone, while the collector marks it: also built with --threads=racy,
+f 436 549 152 main
+552 2 """Threads that change what they share under locks alone, while the collector marks it: also built with --threads=racy,
+558 9 BIG: int = 1 << 70
+565 56 STORES = [Store(k) for k in range(3)]
+583 169 main()
+f 553 584 1 <module>
+588 2 """Threads that change what they share under locks alone, while the collector marks it: also built with --threads=racy,

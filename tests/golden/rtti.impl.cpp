@@ -150,8 +150,8 @@ void structural()
     bool snk_h_print_arg1_77_4 = &snakehead::dict_type == &snakehead::dict_type;
     const snakehead::Descriptor* snk_h_print_arg2_77_4 = &snakehead::StrObject::descriptor;
             SNK_KEEP(snk_h_print_arg2_77_4);
-    bool snk_h_print_arg3_77_4 =
-            &snakehead::StrObject::descriptor == &snakehead::StrObject::descriptor;
+    bool snk_h_print_arg3_77_4 = &snakehead::StrObject::descriptor ==
+            &snakehead::StrObject::descriptor;
     snakehead::str snk_h_print_text0_77_4 = snakehead::type_repr(snk_h_print_arg0_77_4);
             SNK_KEEP(snk_h_print_text0_77_4); SNK_GC();
     snakehead::str snk_h_print_text2_77_4 = snakehead::type_repr(snk_h_print_arg2_77_4);
@@ -237,7 +237,7 @@ SNK_SMALL snakehead::str either(Shape* s)
     if (snakehead::is<Square>(s) || snakehead::is<Cube>(s)) {
         return snakehead::format("a square or a cube of side ", static_cast<Square*>(s)->side);
     }
-    if (s == nullptr) {
+    if (s == snakehead::none) {
         return "nothing";
     }
     if (!snakehead::is<Circle>(s)) {
@@ -388,8 +388,8 @@ void main()
     double held_4 = ::snk::rtti::held(snakehead::init(holder_obj_3.make(), nullptr));
             SNK_CHECK_GC(145);
     snakehead::print(held_1, held_2, held_3, held_4);  SNK_GC();
-    snakehead::print(shapes.unchecked(2) != nullptr, snakehead::is<Square>(shapes.unchecked(2)));
-            SNK_DROP(shapes); SNK_GC();
+    snakehead::print(shapes.unchecked(2) != snakehead::none,
+            snakehead::is<Square>(shapes.unchecked(2)));  SNK_DROP(shapes); SNK_GC();
     Point p{1, 2};
     Color c = Color::GREEN;
     std::int64_t n = 3;

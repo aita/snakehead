@@ -71,31 +71,29 @@ snakehead::Int after()
 snakehead::str narrowed()
 {
     SNK_DEF("narrowed", 31, snakehead::str);
-    SNK_ROOTS((snakehead::stack<Quiet>) quiet_obj, (std::variant<snakehead::Int, std::monostate>) x,
+    SNK_ROOTS((snakehead::stack<Quiet>) quiet_obj, (snakehead::Optional<snakehead::Int>) x,
             (snakehead::shadow::ErasedWide) snk_held_2, (snakehead::Int) tmp_1,
             (snakehead::str) value_1, (snakehead::str) tmp_2);
 
     snakehead::stack<Quiet> quiet_obj;  SNK_KEEP(quiet_obj);
-    std::variant<snakehead::Int, std::monostate> x =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};  SNK_KEEP(x);
+    snakehead::Optional<snakehead::Int> x = snakehead::Optional<snakehead::Int>{snakehead::nothing};
+            SNK_KEEP(x);
     {
         auto&& snk_held_2 = quiet_obj.make();  SNK_KEEP(snk_held_2); SNK_GC();
         SNK_WITH(snk_held_2, 33, void) {
             // L34: print(int("b"))
             snakehead::Int tmp_1 = snakehead::parse_int("b");  SNK_KEEP(tmp_1); SNK_CHECK_GC(34);
             snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(34);
-            x = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1};
-                    SNK_KEEP(x);
+            x = snakehead::Optional<snakehead::Int>{snakehead::some, 1};  SNK_KEEP(x);
         } SNK_END_WITH
     }
             SNK_PASS();
     // L36: return "none" if x is None else str(x + 1)
     snakehead::str value_1;  SNK_KEEP(value_1);
-    if (x.index() == 1) {
+    if (x == snakehead::none) {
         value_1 = "none";  SNK_KEEP(value_1);
     } else {
-        snakehead::str tmp_2 = snakehead::to_str(*std::get_if<0>(&x) + 1);
-                SNK_KEEP(tmp_2, x); SNK_CHECK_GC(36);
+        snakehead::str tmp_2 = snakehead::to_str(*x + 1);  SNK_KEEP(tmp_2, x); SNK_CHECK_GC(36);
         value_1 = tmp_2;  SNK_KEEP(value_1);
     }
     return value_1;

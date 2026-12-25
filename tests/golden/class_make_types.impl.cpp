@@ -88,7 +88,7 @@ SNK_SMALL snakehead::str Tag::show()
 
     // L35: legs = self.animal.legs if self.animal is not None else 0
     snakehead::Int value_1;
-    if (animal != nullptr) {
+    if (animal != snakehead::none) {
         SNK_REQUIRE(snakehead::not_none_attr_ok(animal, "legs"), 35);
         value_1 = snakehead::not_none(animal)->legs;
     } else {
@@ -157,7 +157,7 @@ Tag* Text::snk_h_new_0_Tag_1(
                 39);
     }
 
-    if (snk_h_maker_arg0.index() == 2) {
+    if (snk_h_maker_arg0 == snakehead::none) {
         // L39: class Text(Tag):
         //          def __init__(self, value: str, animal: Animal | None = None, scale: int = 5) ->
         //         None:
@@ -194,7 +194,7 @@ Tag* Text::snk_h_new_0_Tag_1_animal(
                 39);
     }
 
-    if (snk_h_maker_arg0.index() == 2) {
+    if (snk_h_maker_arg0 == snakehead::none) {
         // L39: class Text(Tag):
         //          def __init__(self, value: str, animal: Animal | None = None, scale: int = 5) ->
         //         None:
@@ -233,7 +233,7 @@ Tag* Text::snk_h_new_0_Tag_3(
                 39);
     }
 
-    if (snk_h_maker_arg0.index() == 2) {
+    if (snk_h_maker_arg0 == snakehead::none) {
         // L39: class Text(Tag):
         //          def __init__(self, value: str, animal: Animal | None = None, scale: int = 5) ->
         //         None:
@@ -255,15 +255,15 @@ Tag* Text::snk_h_new_0_Tag_3(
 }
 
 // L45: def __init__(self, value: int | None, animal: Bird | None = None, scale: int = 3) -> None:
-SNK_SMALL void Number::init_(std::variant<snakehead::Int, std::monostate> value, Bird* animal,
+SNK_SMALL void Number::init_(snakehead::Optional<snakehead::Int> value, Bird* animal,
         snakehead::Int scale)
 {
     SNK_DEF("__init__", 45, void);
 
-    snakehead::Int wings = animal != nullptr ? animal->wings : snakehead::Int(0);
-    Tag::init_(value.index() != 1
+    snakehead::Int wings = animal != snakehead::none ? animal->wings : snakehead::Int(0);
+    Tag::init_(value != snakehead::none
             ? std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>,
-            -*std::get_if<0>(&value)}
+            -*value}
             : std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<2>},
             animal, scale + wings);
 }
@@ -292,9 +292,8 @@ Tag* Number::snk_h_new_0_Tag_1(
     //              wings = animal.wings if animal is not None else 0
     //              super().__init__(-value if value is not None else None, animal, scale + wings)
     Number* number_1 = snakehead::init(snakehead::make<Number>(),
-            snakehead::union_cast<std::variant<snakehead::Int, std::monostate>>(snk_h_maker_arg0),
-            nullptr, 3);
-            SNK_KEEP(number_1, snk_h_maker_arg0); SNK_DROP(snk_h_maker_arg0); SNK_CHECK_GC(44);
+            snakehead::union_cast<snakehead::Optional<snakehead::Int>>(snk_h_maker_arg0), nullptr,
+            3);  SNK_KEEP(number_1, snk_h_maker_arg0); SNK_DROP(snk_h_maker_arg0); SNK_CHECK_GC(44);
     return number_1;
 }
 
@@ -318,7 +317,7 @@ Tag* Number::snk_h_new_0_Tag_1_animal(
                 "Number.__init__() argument 1 must be int | None, not str"))), 44);
     }
 
-    if (snk_h_maker_arg1 == nullptr) {
+    if (snk_h_maker_arg1 == snakehead::none) {
         // L44: class Number(Tag):
         //          def __init__(self, value: int | None, animal: Bird | None = None, scale: int =
         //         3) -> None:
@@ -326,9 +325,8 @@ Tag* Number::snk_h_new_0_Tag_1_animal(
         //              super().__init__(-value if value is not None else None, animal, scale +
         //         wings)
         Number* number_1 = snakehead::init(snakehead::make<Number>(),
-                snakehead::union_cast<std::variant<snakehead::Int, std::monostate>>(
-                snk_h_maker_arg0), nullptr, 3);
-                SNK_KEEP(number_1, snk_h_maker_arg0); SNK_CHECK_GC(44);
+                snakehead::union_cast<snakehead::Optional<snakehead::Int>>(snk_h_maker_arg0),
+                nullptr, 3);  SNK_KEEP(number_1, snk_h_maker_arg0); SNK_CHECK_GC(44);
         return number_1;
     }
 
@@ -340,8 +338,8 @@ Tag* Number::snk_h_new_0_Tag_1_animal(
         //              super().__init__(-value if value is not None else None, animal, scale +
         //         wings)
         Number* number_2 = snakehead::init(snakehead::make<Number>(),
-                snakehead::union_cast<std::variant<snakehead::Int, std::monostate>>(
-                snk_h_maker_arg0), static_cast<Bird*>(snk_h_maker_arg1), 3);
+                snakehead::union_cast<snakehead::Optional<snakehead::Int>>(snk_h_maker_arg0),
+                static_cast<Bird*>(snk_h_maker_arg1), 3);
                 SNK_KEEP(number_2, snk_h_maker_arg0); SNK_CHECK_GC(44);
         return number_2;
     }
@@ -377,7 +375,7 @@ Tag* Number::snk_h_new_0_Tag_3(
                 "Number.__init__() argument 1 must be int | None, not str"))), 44);
     }
 
-    if (snk_h_maker_arg1 == nullptr) {
+    if (snk_h_maker_arg1 == snakehead::none) {
         // L44: class Number(Tag):
         //          def __init__(self, value: int | None, animal: Bird | None = None, scale: int =
         //         3) -> None:
@@ -385,9 +383,8 @@ Tag* Number::snk_h_new_0_Tag_3(
         //              super().__init__(-value if value is not None else None, animal, scale +
         //         wings)
         Number* number_1 = snakehead::init(snakehead::make<Number>(),
-                snakehead::union_cast<std::variant<snakehead::Int, std::monostate>>(
-                snk_h_maker_arg0), nullptr, snk_h_maker_arg2);
-                SNK_KEEP(number_1, snk_h_maker_arg0); SNK_CHECK_GC(44);
+                snakehead::union_cast<snakehead::Optional<snakehead::Int>>(snk_h_maker_arg0),
+                nullptr, snk_h_maker_arg2);  SNK_KEEP(number_1, snk_h_maker_arg0); SNK_CHECK_GC(44);
         return number_1;
     }
 
@@ -399,8 +396,8 @@ Tag* Number::snk_h_new_0_Tag_3(
         //              super().__init__(-value if value is not None else None, animal, scale +
         //         wings)
         Number* number_2 = snakehead::init(snakehead::make<Number>(),
-                snakehead::union_cast<std::variant<snakehead::Int, std::monostate>>(
-                snk_h_maker_arg0), static_cast<Bird*>(snk_h_maker_arg1), snk_h_maker_arg2);
+                snakehead::union_cast<snakehead::Optional<snakehead::Int>>(snk_h_maker_arg0),
+                static_cast<Bird*>(snk_h_maker_arg1), snk_h_maker_arg2);
                 SNK_KEEP(number_2, snk_h_maker_arg0); SNK_CHECK_GC(44);
         return number_2;
     }
@@ -670,8 +667,7 @@ void snk_h_top()
     Text* text_1 = snakehead::init_rooted(snakehead::make<Text>(), "t", nullptr, 5);
             SNK_KEEP(text_1); SNK_CHECK_GC(73);
     Number* number_1 = snakehead::init(snakehead::make<Number>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1}, nullptr, 3);
-            SNK_CHECK(73);
+            snakehead::Optional<snakehead::Int>{snakehead::some, 1}, nullptr, 3);  SNK_CHECK(73);
     Listed* listed_1 = snakehead::init(snakehead::make<Listed>(),
             snakehead::list<snakehead::Int>{1, 2}, nullptr, 1);  SNK_CHECK(73);
     ::snk::class_make_types::kinds =

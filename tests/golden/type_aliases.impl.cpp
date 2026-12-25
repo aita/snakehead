@@ -58,7 +58,7 @@ SNK_SMALL Ship* first(snakehead::list<Ship*> ships)
 // L46: def describe(s: MaybeShip) -> str:
 SNK_SMALL snakehead::str describe(Ship* s)
 {
-    if (s == nullptr) {
+    if (s == snakehead::none) {
         return "nobody";
     }
     return s->name;
@@ -99,8 +99,8 @@ void main()
                     (snakehead::list<Box<snakehead::Int>*>) bs,
                     (snakehead::Int) snk_h_sum_of_comp_71_13,
                     (Box<snakehead::Int>*) snk_h_v_b_71_13, (Ship*) item_2,
-                    (std::variant<snakehead::Int, std::monostate>) o,
-                    (std::variant<snakehead::Int, std::monostate>) u, (Ship*) w);
+                    (snakehead::Optional<snakehead::Int>) o,
+                    (snakehead::Optional<snakehead::Int>) u, (Ship*) w);
     snakehead::print(add_1);  SNK_GC();
     // L64: print(length([(1.0, -1.0), (2.0, 0.5)]))
     double length_1 = ::snk::type_aliases::length(
@@ -150,15 +150,15 @@ void main()
     SNK_REQUIRE(names.item("s", item_2), 73);  SNK_KEEP(item_2);
     snakehead::print(item_2->name, ::snk::type_aliases::mode_name("run"));
             SNK_DROP(item_2); SNK_CHECK_GC(73);
-    std::variant<snakehead::Int, std::monostate> o =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};  SNK_KEEP(o);
-    std::variant<snakehead::Int, std::monostate> u =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 4};  SNK_KEEP(u);
+    snakehead::Optional<snakehead::Int> o = snakehead::Optional<snakehead::Int>{snakehead::nothing};
+            SNK_KEEP(o);
+    snakehead::Optional<snakehead::Int> u = snakehead::Optional<snakehead::Int>{snakehead::some, 4};
+            SNK_KEEP(u);
     snakehead::print(::snk::type_aliases::union_text_(o), ::snk::type_aliases::union_text_(u));
             SNK_DROP(o, u); SNK_CHECK_GC(76);
     Ship* w = nullptr;  SNK_KEEP(w);
     std::int64_t k = 3;
-    snakehead::print(w == nullptr, k + 1,
+    snakehead::print(w == snakehead::none, k + 1,
             ::snk::type_aliases::describe(
             ::snk::type_aliases::first(snakehead::list<Ship*>{
             snakehead::init(snakehead::make<Ship>(), "z")})));  SNK_DROP(w); SNK_CHECK_GC(79);

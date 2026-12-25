@@ -32,21 +32,21 @@ f 64 75 38 make
 85 47 return V4(n) if kind == 4 else Named(n)
 f 79 89 44 maybe
 92 50 def main() -> None:
-143 51 for a, b in [(4, 4), (4, 5), (5, 4), (4, 6), (6, 4), (6, 6)]:
-161 52 print(a, b, make(a, 1) == make(b, 1), make(a, 1) != make(b, 1), make(a, 1) == make(b, 2))
-266 53 x = make(4, 3)
-269 54 print(x == V4(3), Named(3) == x, x == x, x == Address(3))
-325 55 for a, b in [(0, 0), (0, 4), (4, 0), (4, 5), (5, 5)]:
-341 56 print(maybe(a, 1) == maybe(b, 1), maybe(a, 1) != maybe(b, 1), end="; ")
-443 57 print()
-445 58 seen: dict[V4 | V6 | Named, str] = {make(4, 1): "four"}
-450 59 seen[make(5, 1)] = "same"
-453 60 seen[make(5, 2)] = "other"
-456 61 print(len(seen), seen[make(4, 1)], seen.get(make(4, 2)), make(4, 7) in seen)
-468 62 print(len({make(4, 1), make(5, 1), make(5, 9)}))
-479 63 xs = [make(4, 1), make(5, 2)]
-485 64 ys = [make(5, 1), make(4, 2)]
-490 65 print(xs == ys, make(5, 1) in xs, xs.index(make(4, 2)), xs.count(make(4, 1)))
-f 93 499 50 main
-502 68 main()
-f 503 507 1 <module>
+142 51 for a, b in [(4, 4), (4, 5), (5, 4), (4, 6), (6, 4), (6, 6)]:
+160 52 print(a, b, make(a, 1) == make(b, 1), make(a, 1) != make(b, 1), make(a, 1) == make(b, 2))
+265 53 x = make(4, 3)
+268 54 print(x == V4(3), Named(3) == x, x == x, x == Address(3))
+324 55 for a, b in [(0, 0), (0, 4), (4, 0), (4, 5), (5, 5)]:
+340 56 print(maybe(a, 1) == maybe(b, 1), maybe(a, 1) != maybe(b, 1), end="; ")
+444 57 print()
+446 58 seen: dict[V4 | V6 | Named, str] = {make(4, 1): "four"}
+451 59 seen[make(5, 1)] = "same"
+454 60 seen[make(5, 2)] = "other"
+457 61 print(len(seen), seen[make(4, 1)], seen.get(make(4, 2)), make(4, 7) in seen)
+469 62 print(len({make(4, 1), make(5, 1), make(5, 9)}))
+480 63 xs = [make(4, 1), make(5, 2)]
+486 64 ys = [make(5, 1), make(4, 2)]
+491 65 print(xs == ys, make(5, 1) in xs, xs.index(make(4, 2)), xs.count(make(4, 1)))
+f 93 500 50 main
+503 68 main()
+f 504 508 1 <module>

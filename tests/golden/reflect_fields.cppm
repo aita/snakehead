@@ -21,6 +21,12 @@ export module reflect_fields;
 
 import snakehead;
 
+namespace snk::reflect_fields {
+
+using snakehead::operator*;
+
+}  // namespace snk::reflect_fields
+
 export namespace snk::reflect_fields {
 
 inline constexpr const char* snk_file_ = "reflect_fields.py";

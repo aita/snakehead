@@ -164,7 +164,7 @@ void snk_h_top()
                     snakehead::small(snk_h_v_i_25_5));  SNK_KEEP(_call1_1);
             ::snk::threading::Thread* thread_1 =
                     snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_1,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "work");
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "work");
                     SNK_DROP(_call1_1); SNK_CHECK(25);
             snk_h_comp_25_5.append(thread_1);
         }
@@ -201,7 +201,7 @@ void snk_h_top()
             // L29: t.join()
             ::snk::threading::Thread* t_2 =
                     snakehead::load_own_global(::snk::threads_sorting_objects::t);  SNK_KEEP(t_2);
-            t_2->join(std::variant<double, std::monostate>{std::in_place_index<1>});
+            t_2->join(snakehead::Optional<double>{snakehead::nothing});
                     SNK_DROP(t_2); SNK_CHECK(29);
         }
     }
@@ -247,7 +247,7 @@ void snk_h_top()
                     snakehead::small(snk_h_v_k_45_5));  SNK_KEEP(_call1_2);
             ::snk::threading::Thread* thread_2 =
                     snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_2,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "sorts");
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "sorts");
                     SNK_DROP(_call1_2); SNK_CHECK(45);
             snk_h_comp_45_5.append(thread_2);
         }
@@ -283,7 +283,7 @@ void snk_h_top()
             // L49: t.join()
             ::snk::threading::Thread* t_4 =
                     snakehead::load_own_global(::snk::threads_sorting_objects::t);  SNK_KEEP(t_4);
-            t_4->join(std::variant<double, std::monostate>{std::in_place_index<1>});
+            t_4->join(snakehead::Optional<double>{snakehead::nothing});
                     SNK_DROP(t_4); SNK_CHECK(49);
         }
     }

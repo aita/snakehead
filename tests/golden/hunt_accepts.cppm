@@ -21,6 +21,12 @@ export module hunt_accepts;
 
 import snakehead;
 
+namespace snk::hunt_accepts {
+
+using snakehead::operator*;
+
+}  // namespace snk::hunt_accepts
+
 export namespace snk::hunt_accepts {
 
 inline constexpr const char* snk_file_ = "hunt_accepts.py";
@@ -139,8 +145,7 @@ SNK_SMALL snakehead::Int scaled(snakehead::Int k = 3);
 SNK_SMALL snakehead::Int add(snakehead::Int a, snakehead::Int b = 10);
 
 // L38: def bump(x: int | None) -> int | None:
-SNK_SMALL std::variant<snakehead::Int, std::monostate> bump(
-        std::variant<snakehead::Int, std::monostate> x);
+SNK_SMALL snakehead::Optional<snakehead::Int> bump(snakehead::Optional<snakehead::Int> x);
 
 // L49: def parse(s: str) -> int:
 snakehead::Int parse(snakehead::str s);

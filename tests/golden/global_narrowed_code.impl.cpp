@@ -60,7 +60,7 @@ bool gen::snk_h_step(snakehead::Int& out)
     case 0:
         ::snk::global_narrowed_code::cur =
                 snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
-        if (::snk::global_narrowed_code::cur != nullptr) {
+        if (::snk::global_narrowed_code::cur != snakehead::none) {
             // L32: yield 1
             out = 1;  SNK_KEEP(out);
             state = 1;
@@ -124,7 +124,7 @@ SNK_SMALL snakehead::Int text()
     ::snk::global_narrowed_code::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 6));
             SNK_ROOTS((snakehead::str) s);
-    if (::snk::global_narrowed_code::cur != nullptr) {
+    if (::snk::global_narrowed_code::cur != snakehead::none) {
         // L40: s = f"{cur}"
         snakehead::str _format_1 = ::snk::global_narrowed_code::cur->format_("");
         snakehead::str s = snakehead::format(_format_1);  SNK_KEEP(s); SNK_GC();
@@ -142,7 +142,7 @@ SNK_SMALL snakehead::Int prop()
 
     ::snk::global_narrowed_code::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 7));
-    if (::snk::global_narrowed_code::cur != nullptr) {
+    if (::snk::global_narrowed_code::cur != snakehead::none) {
         snakehead::Int t = ::snk::global_narrowed_code::cur->p();
         // L50: return cur.k + t
         SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_code::cur, "k"), 50);
@@ -158,7 +158,7 @@ SNK_SMALL snakehead::Int same()
 
     ::snk::global_narrowed_code::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 8));
-    if (::snk::global_narrowed_code::cur != nullptr) {
+    if (::snk::global_narrowed_code::cur != snakehead::none) {
         // L58: return cur.p + cur.k
         snakehead::Int p_1 = ::snk::global_narrowed_code::cur->p();
         SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_code::cur, "k"), 58);

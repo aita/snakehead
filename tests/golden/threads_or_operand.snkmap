@@ -1,12 +1,12 @@
 snakehead-sourcemap 1
 file threading.cppm ../../stdlib/threading.py
-53 92 class Lock:
-93 577 class Thread:
-197 658 def run() -> None:
-210 659 function(a)
-220 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
-222 658 def run() -> None:
-223 660 return run
+55 92 class Lock:
+95 577 class Thread:
+199 658 def run() -> None:
+212 659 function(a)
+222 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
+224 658 def run() -> None:
+225 660 return run
 file threading.impl.cpp ../../stdlib/threading.py
 43 97 def __init__(self) -> None:
 45 98 self._state: int = 0
@@ -80,27 +80,27 @@ l 314 319
 345 401 _counter: int = 0
 350 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_or_operand.cppm threads_or_operand.py
-55 6 class H:
+61 6 class H:
 file threads_or_operand.impl.cpp threads_or_operand.py
 23 7 def __init__(self) -> None:
 25 8 self.s: str | None = "abc"
 30 11 def flip(h: H) -> None:
 34 12 for i in range(200000):
 37 13 h.s = None if i % 2 == 0 else "abc"
-f 31 44 11 flip
-47 16 def main() -> None:
-51 17 h = H()
-55 18 t = Thread(target=flip, args=(h,))
-62 19 t.start()
-63 20 bad = 0
-64 21 for _ in range(200000):
-68 22 s = h.s or "zz"
-75 23 if len(s) == 0:
-76 24 bad += 1
-80 25 t.join()
-82 26 print(bad, h.s)
-f 48 84 16 main
-87 3 from threading import Thread
-93 29 main()
-f 88 94 1 <module>
-98 3 from threading import Thread
+f 31 43 11 flip
+46 16 def main() -> None:
+50 17 h = H()
+54 18 t = Thread(target=flip, args=(h,))
+61 19 t.start()
+62 20 bad = 0
+63 21 for _ in range(200000):
+67 22 s = h.s or "zz"
+73 23 if len(s) == 0:
+74 24 bad += 1
+78 25 t.join()
+79 26 print(bad, h.s)
+f 47 81 16 main
+84 3 from threading import Thread
+90 29 main()
+f 85 91 1 <module>
+95 3 from threading import Thread

@@ -55,7 +55,7 @@ bool nodes::snk_h_step(Node*& out)
         return snakehead::detail::already_running();
     case 0:
         // L15: yield None
-        out = nullptr;  SNK_KEEP(out);
+        out = snakehead::none;  SNK_KEEP(out);
         state = 1;
         return true;
     case 1:;
@@ -128,7 +128,7 @@ bool snk_u_sent::snk_h_step(Node*& out)
         return snakehead::detail::already_running();
     case 0:
         // L22: got = yield None
-        out = nullptr;  SNK_KEEP(out);
+        out = snakehead::none;  SNK_KEEP(out);
         state = 1;
         return true;
     case 1:;
@@ -283,7 +283,7 @@ bool snk_u_returned::snk_h_step(snakehead::Int& out)
         }
         snakehead::take_sent<true>(got, sent, "int | None");  SNK_GC();
         // L50: return n if got is None else got
-        returned = got.index() == 1 ? n : *std::get_if<0>(&got);  SNK_GC();
+        returned = got == snakehead::none ? n : *got;  SNK_GC();
         state = -1;
         return false;
     }
@@ -421,14 +421,14 @@ void snk_h_top()
     while (nodes_2->snk_h_next(snk_h_v_n_36_21)) {  SNK_KEEP(snk_h_v_n_36_21); SNK_GC_POLL(36);
 
 
-        if (snk_h_v_n_36_21 != nullptr) {
+        if (snk_h_v_n_36_21 != snakehead::none) {
             snk_h_comp_36_21.append(snk_h_v_n_36_21);
         }
     }
             SNK_KEEP(snk_h_v_n_36_21); SNK_DROP(nodes_2, snk_h_v_n_36_21); SNK_CHECK(36);
     Node* tmp_1 = snakehead::next_or_stop(snakehead::make<::snk::none_yielded::nodes>());
             SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
-    snakehead::print(snk_h_comp_36_11, snk_h_comp_36_21, tmp_1 == nullptr);
+    snakehead::print(snk_h_comp_36_11, snk_h_comp_36_21, tmp_1 == snakehead::none);
             SNK_KEEP(snk_h_comp_36_11, snk_h_comp_36_21);
             SNK_DROP(snk_h_comp_36_11, snk_h_comp_36_21, tmp_1); SNK_CHECK_GC(36);
     ::snk::none_yielded::g = snakehead::stored_global<snakehead::Generator<Node*, Node*, Node*>*>(
@@ -565,7 +565,7 @@ SNK_GENERATOR_TABLES(beats, "beats");
 
 void snk_u_returned::trace_fields(snakehead::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Int, std::variant<snakehead::Int, std::monostate>,
+    snakehead::Generator<snakehead::Int, snakehead::Optional<snakehead::Int>,
             snakehead::Int>::trace_fields(t);
     snakehead::trace(t, this->n);
     snakehead::trace(t, this->got);

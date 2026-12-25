@@ -234,8 +234,8 @@ snakehead::Int inner_closure_13::operator()(snakehead::Int x)
 {
     SNK_DEF_RECURSIVE("inner", 69, snakehead::Int);  SNK_ROOTS(x, (snakehead::Int) result_1);
 
-    if (pre.index() != 1) {
-        snakehead::print((*std::get_if<0>(&pre)).upper());  SNK_CHECK_GC(71);
+    if (pre != snakehead::none) {
+        snakehead::print((*pre).upper());  SNK_CHECK_GC(71);
     }
     // L72: return f(x)
     snakehead::Int result_1 = f(x);  SNK_KEEP(result_1, x); SNK_DROP(x); SNK_CHECK_GC(72);
@@ -254,8 +254,7 @@ snakehead::fn<snakehead::Int(snakehead::Int)> deco_closure_14::operator()(
 
 // L67: def opt(pre: str | None) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
 snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(
-        snakehead::fn<snakehead::Int(snakehead::Int)>)> opt(
-        std::variant<snakehead::str, std::monostate> pre)
+        snakehead::fn<snakehead::Int(snakehead::Int)>)> opt(snakehead::Optional<snakehead::str> pre)
 {
     SNK_DEF("opt", 67,
             snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(
@@ -355,11 +354,11 @@ SNK_SMALL snakehead::Int snk_u_Zudecorated_eZd_2(snakehead::Int x)
 {
     SNK_DEF("inner", 149, snakehead::Int);
 
-    std::variant<snakehead::str, std::monostate> snk_u_Zudecorated_eZd_preZd_2 =
+    snakehead::Optional<snakehead::str> snk_u_Zudecorated_eZd_preZd_2 =
             ::snk::decorators_shadowing::snk_u_Zudecorated_eZd_pre;
             SNK_ROOTS(x, snk_u_Zudecorated_eZd_preZd_2);
-    if (snk_u_Zudecorated_eZd_preZd_2.index() != 1) {
-        snakehead::print((*std::get_if<0>(&snk_u_Zudecorated_eZd_preZd_2)).upper());
+    if (snk_u_Zudecorated_eZd_preZd_2 != snakehead::none) {
+        snakehead::print((*snk_u_Zudecorated_eZd_preZd_2).upper());
                 SNK_KEEP(snk_u_Zudecorated_eZd_preZd_2); SNK_CHECK_GC(71);
     }
     return ::snk::decorators_shadowing::_decorated_e(x);
@@ -374,11 +373,11 @@ SNK_SMALL snakehead::Int e(snakehead::Int x)
 {
     SNK_DEF("inner", 148, snakehead::Int);
 
-    std::variant<snakehead::str, std::monostate> snk_u_Zudecorated_eZd_preZd_4 =
+    snakehead::Optional<snakehead::str> snk_u_Zudecorated_eZd_preZd_4 =
             ::snk::decorators_shadowing::snk_u_Zudecorated_eZd_preZd_3;
             SNK_ROOTS(x, snk_u_Zudecorated_eZd_preZd_4, (snakehead::Int) _decorated_e_2_1);
-    if (snk_u_Zudecorated_eZd_preZd_4.index() != 1) {
-        snakehead::print((*std::get_if<0>(&snk_u_Zudecorated_eZd_preZd_4)).upper());
+    if (snk_u_Zudecorated_eZd_preZd_4 != snakehead::none) {
+        snakehead::print((*snk_u_Zudecorated_eZd_preZd_4).upper());
                 SNK_KEEP(snk_u_Zudecorated_eZd_preZd_4); SNK_CHECK_GC(71);
     }
             SNK_DROP(snk_u_Zudecorated_eZd_preZd_4);
@@ -636,12 +635,12 @@ void snk_h_top()
             SNK_DROP(caught_1, comp_1, lam_1, result_1, result_2, result_3, result_4, shadow_1);
             SNK_DROP(times_1);
     ::snk::decorators_shadowing::snk_u_Zudecorated_eZd_pre =
-            snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            snakehead::stored_global<snakehead::Optional<snakehead::str>>(
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
 
     ::snk::decorators_shadowing::snk_u_Zudecorated_eZd_preZd_3 =
-            snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "a"});
+            snakehead::stored_global<snakehead::Optional<snakehead::str>>(
+            snakehead::Optional<snakehead::str>{snakehead::some, "a"});
 
     ::snk::decorators_shadowing::snk_u_Zudecorated_gZd_n = 0;
 

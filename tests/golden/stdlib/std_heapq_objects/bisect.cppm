@@ -31,6 +31,12 @@ export module bisect;
 
 import snakehead;
 
+namespace snk::bisect {
+
+using snakehead::operator*;
+
+}  // namespace snk::bisect
+
 export namespace snk::bisect {
 
 // L24: def bisect_right[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
@@ -47,8 +53,8 @@ export namespace snk::bisect {
 //
 // Snakehead: no key function yet, and a is a list (see the module docstring).
 template <class T> snakehead::Int bisect_right(snakehead::list<T> a, T x, snakehead::Int lo = 0,
-        std::variant<snakehead::Int, std::monostate> hi =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
+        snakehead::Optional<snakehead::Int> hi =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing})
 {
     SNK_LIB_FRAME(snakehead::Int);
     SNK_ROOTS_IN(snakehead::ctx(), a, x, lo, hi, (snakehead::Int) end, (snakehead::Int) mid,
@@ -59,8 +65,8 @@ template <class T> snakehead::Int bisect_right(snakehead::list<T> a, T x, snakeh
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
                 snakehead::box(snakehead::str("lo must be non-negative"))), 39);
     }
-    snakehead::Int end = hi.index() == 1 || *std::get_if<0>(&hi) == -1 ? snakehead::len(a)
-            : *std::get_if<0>(&hi);  SNK_KEEP(end, hi); SNK_DROP(hi);
+    snakehead::Int end = hi == snakehead::none || *hi == -1 ? snakehead::len(a) : *hi;
+            SNK_KEEP(end, hi); SNK_DROP(hi);
     while (lo < end) {
         snakehead::Int mid = snakehead::own::floordiv<1>(lo + end, snakehead::Int(2));
                 SNK_KEEP(mid);
@@ -94,8 +100,8 @@ template <class T> snakehead::Int bisect_right(snakehead::list<T> a, T x, snakeh
 //
 // Snakehead: no key function yet, and a is a list (see the module docstring).
 template <class T> snakehead::Int bisect_left(snakehead::list<T> a, T x, snakehead::Int lo = 0,
-        std::variant<snakehead::Int, std::monostate> hi =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
+        snakehead::Optional<snakehead::Int> hi =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing})
 {
     SNK_LIB_FRAME(snakehead::Int);
     SNK_ROOTS_IN(snakehead::ctx(), a, x, lo, hi, (snakehead::Int) end, (snakehead::Int) mid,
@@ -106,8 +112,8 @@ template <class T> snakehead::Int bisect_left(snakehead::list<T> a, T x, snakehe
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
                 snakehead::box(snakehead::str("lo must be non-negative"))), 65);
     }
-    snakehead::Int end = hi.index() == 1 || *std::get_if<0>(&hi) == -1 ? snakehead::len(a)
-            : *std::get_if<0>(&hi);  SNK_KEEP(end, hi); SNK_DROP(hi);
+    snakehead::Int end = hi == snakehead::none || *hi == -1 ? snakehead::len(a) : *hi;
+            SNK_KEEP(end, hi); SNK_DROP(hi);
     while (lo < end) {
         snakehead::Int mid = snakehead::own::floordiv<1>(lo + end, snakehead::Int(2));
                 SNK_KEEP(mid);
@@ -139,8 +145,8 @@ template <class T> snakehead::Int bisect_left(snakehead::list<T> a, T x, snakehe
 //
 // Snakehead: no key function yet, and a is a list (see the module docstring).
 template <class T> void insort_right(snakehead::list<T> a, T x, snakehead::Int lo = 0,
-        std::variant<snakehead::Int, std::monostate> hi =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
+        snakehead::Optional<snakehead::Int> hi =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing})
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), a, x);
 
@@ -161,8 +167,8 @@ template <class T> void insort_right(snakehead::list<T> a, T x, snakehead::Int l
 //
 // Snakehead: no key function yet, and a is a list (see the module docstring).
 template <class T> void insort_left(snakehead::list<T> a, T x, snakehead::Int lo = 0,
-        std::variant<snakehead::Int, std::monostate> hi =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
+        snakehead::Optional<snakehead::Int> hi =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing})
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), a, x);
 
@@ -185,8 +191,8 @@ template <class T> void insort_left(snakehead::list<T> a, T x, snakehead::Int lo
 //
 // Snakehead: no key function yet, and a is a list (see the module docstring).
 template <class T> snakehead::Int bisect(snakehead::list<T> a, T x, snakehead::Int lo = 0,
-        std::variant<snakehead::Int, std::monostate> hi =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
+        snakehead::Optional<snakehead::Int> hi =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing})
 {
     SNK_LIB_FRAME(snakehead::Int);
 
@@ -207,8 +213,8 @@ template <class T> snakehead::Int bisect(snakehead::list<T> a, T x, snakehead::I
 //
 // Snakehead: no key function yet, and a is a list (see the module docstring).
 template <class T> void insort(snakehead::list<T> a, T x, snakehead::Int lo = 0,
-        std::variant<snakehead::Int, std::monostate> hi =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
+        snakehead::Optional<snakehead::Int> hi =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing})
 {
     SNK_LIB_FRAME(void);
 
@@ -218,8 +224,7 @@ template <class T> void insort(snakehead::list<T> a, T x, snakehead::Int lo = 0,
 // L138: def _bisect_right_objects[T](a: list[T], x: T, lo: int = 0, hi: int | None = None, *, less:
 //         Callable[[T, T], bool]) -> int:
 template <class T> snakehead::Int _bisect_right_objects(snakehead::list<T> a, T x,
-        snakehead::Int lo, std::variant<snakehead::Int, std::monostate> hi,
-        snakehead::fn<bool(T, T)> less)
+        snakehead::Int lo, snakehead::Optional<snakehead::Int> hi, snakehead::fn<bool(T, T)> less)
 {
     SNK_LIB_FRAME(snakehead::Int);
     SNK_ROOTS_IN(snakehead::ctx(), a, x, lo, hi, less, (snakehead::Int) end, (snakehead::Int) mid);
@@ -229,8 +234,8 @@ template <class T> snakehead::Int _bisect_right_objects(snakehead::list<T> a, T 
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
                 snakehead::box(snakehead::str("lo must be non-negative"))), 140);
     }
-    snakehead::Int end = hi.index() == 1 || *std::get_if<0>(&hi) == -1 ? snakehead::len(a)
-            : *std::get_if<0>(&hi);  SNK_KEEP(end, hi); SNK_DROP(hi);
+    snakehead::Int end = hi == snakehead::none || *hi == -1 ? snakehead::len(a) : *hi;
+            SNK_KEEP(end, hi); SNK_DROP(hi);
     while (lo < end) {
         snakehead::Int mid = snakehead::own::floordiv<1>(lo + end, snakehead::Int(2));
                 SNK_KEEP(mid);
@@ -253,7 +258,7 @@ template <class T> snakehead::Int _bisect_right_objects(snakehead::list<T> a, T 
 // L151: def _bisect_left_objects[T](a: list[T], x: T, lo: int = 0, hi: int | None = None, *, less:
 //         Callable[[T, T], bool]) -> int:
 template <class T> snakehead::Int _bisect_left_objects(snakehead::list<T> a, T x, snakehead::Int lo,
-        std::variant<snakehead::Int, std::monostate> hi, snakehead::fn<bool(T, T)> less)
+        snakehead::Optional<snakehead::Int> hi, snakehead::fn<bool(T, T)> less)
 {
     SNK_LIB_FRAME(snakehead::Int);
     SNK_ROOTS_IN(snakehead::ctx(), a, x, lo, hi, less, (snakehead::Int) end, (snakehead::Int) mid);
@@ -263,8 +268,8 @@ template <class T> snakehead::Int _bisect_left_objects(snakehead::list<T> a, T x
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
                 snakehead::box(snakehead::str("lo must be non-negative"))), 153);
     }
-    snakehead::Int end = hi.index() == 1 || *std::get_if<0>(&hi) == -1 ? snakehead::len(a)
-            : *std::get_if<0>(&hi);  SNK_KEEP(end, hi); SNK_DROP(hi);
+    snakehead::Int end = hi == snakehead::none || *hi == -1 ? snakehead::len(a) : *hi;
+            SNK_KEEP(end, hi); SNK_DROP(hi);
     while (lo < end) {
         snakehead::Int mid = snakehead::own::floordiv<1>(lo + end, snakehead::Int(2));
                 SNK_KEEP(mid);
@@ -287,7 +292,7 @@ template <class T> snakehead::Int _bisect_left_objects(snakehead::list<T> a, T x
 // L164: def _insort_right_objects[T](a: list[T], x: T, lo: int = 0, hi: int | None = None, *, less:
 //         Callable[[T, T], bool]) -> None:
 template <class T> void _insort_right_objects(snakehead::list<T> a, T x, snakehead::Int lo,
-        std::variant<snakehead::Int, std::monostate> hi, snakehead::fn<bool(T, T)> less)
+        snakehead::Optional<snakehead::Int> hi, snakehead::fn<bool(T, T)> less)
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), a, x);
 
@@ -300,7 +305,7 @@ template <class T> void _insort_right_objects(snakehead::list<T> a, T x, snakehe
 // L168: def _insort_left_objects[T](a: list[T], x: T, lo: int = 0, hi: int | None = None, *, less:
 //         Callable[[T, T], bool]) -> None:
 template <class T> void _insort_left_objects(snakehead::list<T> a, T x, snakehead::Int lo,
-        std::variant<snakehead::Int, std::monostate> hi, snakehead::fn<bool(T, T)> less)
+        snakehead::Optional<snakehead::Int> hi, snakehead::fn<bool(T, T)> less)
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), a, x);
 

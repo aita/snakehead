@@ -145,7 +145,7 @@ void main()
             ::snk::threads_given_iterator::total, mapped);  SNK_KEEP(_call1_1); SNK_DROP(mapped);
     ::snk::threading::Thread* thread_1 =
             snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "total");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "total");
             SNK_KEEP(thread_1); SNK_DROP(_call1_1); SNK_CHECK_GC(45);
     snakehead::fn<void()> _call1_2 =
             ::snk::threading::_call1<snakehead::dict<snakehead::str,
@@ -153,7 +153,7 @@ void main()
             SNK_KEEP(_call1_2); SNK_DROP(kept);
     ::snk::threading::Thread* thread_2 =
             snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_2,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "totals");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "totals");
             SNK_KEEP(thread_2); SNK_DROP(_call1_2); SNK_CHECK_GC(46);
     snakehead::fn<void()> _call1_3 =
             ::snk::threading::_call1<snakehead::Iterator<std::pair<snakehead::Int,
@@ -161,7 +161,7 @@ void main()
             SNK_KEEP(_call1_3); SNK_DROP(numbered);
     ::snk::threading::Thread* thread_3 =
             snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_3,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "pairs");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "pairs");
             SNK_KEEP(thread_3); SNK_DROP(_call1_3); SNK_CHECK_GC(47);
     {
         auto snk_held_4 = snakehead::list<::snk::threading::Thread*>{
@@ -170,7 +170,7 @@ void main()
                 thread_3};  SNK_KEEP(snk_held_4);
         for (::snk::threading::Thread* t : snk_held_4) {  SNK_KEEP(t); SNK_GC_POLL(44);
             t->start();  SNK_CHECK(49);
-            t->join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(50);
+            t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(50);
         }
     }
             SNK_DROP(thread_1, thread_2, thread_3);

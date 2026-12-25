@@ -82,9 +82,8 @@ void main()
         snakehead::print(snk_h_print_text0_13_8, snk_h_print_arg1_13_8);  SNK_CHECK(13);
     }
     ::snk::difflib::Match* longest =
-            s->find_longest_match(0,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 5}, 0,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            s->find_longest_match(0, snakehead::Optional<snakehead::Int>{snakehead::some, 5}, 0,
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(longest); SNK_CHECK(14);
     // L15: print(longest.size, longest)
     snakehead::Int snk_u = longest->size;  SNK_KEEP(snk_u);
@@ -188,9 +187,8 @@ void main()
     //         numlines=1))
     ::snk::difflib::HtmlDiff* self_1 =
             snakehead::init_rooted(snakehead::make<::snk::difflib::HtmlDiff>(), 8,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 20},
-            snakehead::Any(), snakehead::box(snakehead::str("IS_CHARACTER_JUNK")));
-            SNK_KEEP(self_1); SNK_GC();
+            snakehead::Optional<snakehead::Int>{snakehead::some, 20}, snakehead::Any(),
+            snakehead::box(snakehead::str("IS_CHARACTER_JUNK")));  SNK_KEEP(self_1); SNK_GC();
     snakehead::Any tmp_9 = snakehead::dyn::box_list(a, "list[str]");
             SNK_KEEP(tmp_9); SNK_CHECK_GC(25);
     snakehead::Any tmp_10 = snakehead::dyn::box_list(b, "list[str]");
@@ -205,8 +203,8 @@ void main()
     snakehead::print(make_table_1);  SNK_CHECK_GC(25);
     // L26: print(len(difflib.HtmlDiff().make_file(["é\n"], ["e\n"], charset="us-ascii")))
     snakehead::str make_file_1 = snakehead::init_rooted(snakehead::make<::snk::difflib::HtmlDiff>(),
-            8, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            snakehead::Any(), snakehead::box(snakehead::str("IS_CHARACTER_JUNK")))->make_file(
+            8, snakehead::Optional<snakehead::Int>{snakehead::nothing}, snakehead::Any(),
+            snakehead::box(snakehead::str("IS_CHARACTER_JUNK")))->make_file(
             snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("é\n"))}),
             snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("e\n"))}),
             "", "", false, 5, "us-ascii");  SNK_KEEP(make_file_1); SNK_CHECK_GC(26);

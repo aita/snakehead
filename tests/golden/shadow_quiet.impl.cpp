@@ -140,10 +140,10 @@ snakehead::Int total(Node* node)
 {
     SNK_DEF_RECURSIVE("total", 49, snakehead::Int);
 
-    if (node == nullptr) {
+    if (node == snakehead::none) {
         return 0;
     }
-    if (node->next == nullptr) {
+    if (node->next == snakehead::none) {
         return node->tag;
     }
     // L54: return node.tag + total(node.next)
@@ -161,7 +161,7 @@ snakehead::Int length(Node* head)
     SNK_DEF("length", 57, snakehead::Int);
 
     snakehead::Int n = 1;  SNK_ROOTS(head, n);
-    while (head->next != nullptr) {  SNK_GC_POLL(59);
+    while (head->next != snakehead::none) {  SNK_GC_POLL(59);
         // L60: head = head.next
         SNK_REQUIRE(snakehead::not_none_ok(head->next, "field 'next' of 'Node'", "Node"), 60);
         head = snakehead::not_none(head->next);  SNK_KEEP(head);
@@ -263,7 +263,7 @@ snakehead::list<Node*> in_a_branch(snakehead::list<Node*> nodes)
         Node* twin = n->next;
         if (n->tag % 3 == 0) {
             kept.append(snakehead::init(snakehead::make<Node>(), n->tag * 2, twin));
-            if (twin == nullptr) {
+            if (twin == snakehead::none) {
                 kept.append(snakehead::init(snakehead::make<Node>(), -1, n));
             }
         } else if (n->tag % 3 == 1) {

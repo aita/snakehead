@@ -37,7 +37,7 @@ SNK_SMALL void Node::init_(snakehead::str name)
     // L12: self.kids: deque[Node] = deque()
     ::snk::collections::deque<Node*>* deque_1 =
             snakehead::init_rooted(snakehead::make<::snk::collections::deque<Node*>>(), nullptr,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(deque_1); SNK_CHECK_GC(12);
     kids = deque_1;
 }
@@ -70,7 +70,7 @@ snakehead::list<snakehead::str> bfs(
     ::snk::collections::deque<snakehead::str>* q =
             snakehead::init_rooted(deque_obj.make(),
             snakehead::iter_list(snakehead::list<snakehead::str>{start}),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(q); SNK_DROP(start); SNK_CHECK_GC(21);
     // L22: while q:
     //          n = q.popleft()
@@ -165,7 +165,7 @@ SNK_SMALL void remember(snakehead::str s)
     // L66: deque(maxlen=2))
     ::snk::collections::deque<snakehead::str>* deque_1 =
             snakehead::init_rooted(snakehead::make<::snk::collections::deque<snakehead::str>>(),
-            nullptr, std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2});
+            nullptr, snakehead::Optional<snakehead::Int>{snakehead::some, 2});
             SNK_KEEP(deque_1); SNK_CHECK_GC(66);
     return deque_1;
 }
@@ -188,12 +188,11 @@ void snk_h_top()
             (::snk::collections::deque<snakehead::Int>*) deque_2,
             (::snk::collections::deque<std::pair<snakehead::Int, snakehead::str>>*) deque_3,
             (Node*) node_1, (::snk::collections::deque<Node*>*) self_1, (Node*) node_2,
-            (::snk::collections::deque<std::variant<snakehead::Int, std::monostate>>*) deque_4,
-            (
-            ::snk::collections::deque<std::variant<snakehead::Int,
-            std::monostate>>*) snk_h_print_arg0_59_0, (snakehead::Int) snk_h_print_arg2_59_0,
-            (std::variant<snakehead::Int, std::monostate>) snk_h_print_arg3_59_0,
-            (std::variant<snakehead::Int, std::monostate>) snk_h_print_arg4_59_0,
+            (::snk::collections::deque<snakehead::Optional<snakehead::Int>>*) deque_4,
+            (::snk::collections::deque<snakehead::Optional<snakehead::Int>>*) snk_h_print_arg0_59_0,
+            (snakehead::Int) snk_h_print_arg2_59_0,
+            (snakehead::Optional<snakehead::Int>) snk_h_print_arg3_59_0,
+            (snakehead::Optional<snakehead::Int>) snk_h_print_arg4_59_0,
             (snakehead::str) snk_h_print_text0_59_0, (::snk::collections::deque<double>*) deque_5,
             (::snk::collections::deque<double>*) snk_h_print_arg0_62_0,
             (snakehead::Iterator<double>*) generator_1,
@@ -231,7 +230,7 @@ void snk_h_top()
     // L42: HISTORY: deque[str] = deque(maxlen=3)
     ::snk::collections::deque<snakehead::str>* deque_1 =
             snakehead::init_rooted(snakehead::make<::snk::collections::deque<snakehead::str>>(),
-            nullptr, std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3});
+            nullptr, snakehead::Optional<snakehead::Int>{snakehead::some, 3});
             SNK_KEEP(deque_1); SNK_CHECK_GC(42);
     ::snk::std_collections::HISTORY =
             snakehead::stored_global<::snk::collections::deque<snakehead::str>*>(deque_1);
@@ -271,7 +270,7 @@ void snk_h_top()
     ::snk::collections::deque<snakehead::Int>* deque_2 =
             snakehead::init_rooted(snakehead::make<::snk::collections::deque<snakehead::Int>>(),
             snakehead::iter_list(snakehead::list<snakehead::Int>{1, 2, 3}),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(deque_2); SNK_CHECK_GC(53);
     snakehead::Int total_1 = ::snk::std_collections::total(deque_2);
             SNK_DROP(deque_2); SNK_CHECK(53);
@@ -282,7 +281,7 @@ void snk_h_top()
             snakehead::iter_list(snakehead::list<std::pair<snakehead::Int, snakehead::str>>{
             std::pair<snakehead::Int, snakehead::str>{1, "x"},
             std::pair<snakehead::Int, snakehead::str>{2, "y"}}),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(deque_3); SNK_CHECK_GC(54);
     ::snk::std_collections::drain(deque_3);  SNK_DROP(deque_3); SNK_CHECK(54);
     // L55: n = Node("root")
@@ -303,33 +302,32 @@ void snk_h_top()
     snakehead::str snk_h_print_text0_57_0 = snk_h_print_arg0_57_0->str_();  SNK_CHECK(57);
     snakehead::print(snk_h_print_text0_57_0, snk_h_print_arg1_57_0);  SNK_CHECK_GC(57);
     // L58: opt: deque[int | None] = deque([1, None, 2])
-    ::snk::collections::deque<std::variant<snakehead::Int, std::monostate>>* deque_4 =
+    ::snk::collections::deque<snakehead::Optional<snakehead::Int>>* deque_4 =
             snakehead::init_rooted(
-            snakehead::make<::snk::collections::deque<std::variant<snakehead::Int,
-            std::monostate>>>(),
-            snakehead::iter_list(snakehead::list<std::variant<snakehead::Int, std::monostate>>{
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2}}),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::make<::snk::collections::deque<snakehead::Optional<snakehead::Int>>>(),
+            snakehead::iter_list(snakehead::list<snakehead::Optional<snakehead::Int>>{
+            snakehead::Optional<snakehead::Int>{snakehead::some, 1},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int>{snakehead::some, 2}}),
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(deque_4); SNK_CHECK_GC(58);
     ::snk::std_collections::opt =
-            snakehead::stored_global<::snk::collections::deque<std::variant<snakehead::Int,
-            std::monostate>>*>(deque_4);  SNK_DROP(deque_4); SNK_CHECK(58);
+            snakehead::stored_global<::snk::collections::deque<snakehead::Optional<snakehead::Int>>*>(
+            deque_4);  SNK_DROP(deque_4); SNK_CHECK(58);
     // L59: print(opt, None in opt, opt.index(None), opt.pop(), opt.pop())
-    ::snk::collections::deque<std::variant<snakehead::Int, std::monostate>>* snk_h_print_arg0_59_0 =
+    ::snk::collections::deque<snakehead::Optional<snakehead::Int>>* snk_h_print_arg0_59_0 =
             ::snk::std_collections::opt;  SNK_KEEP(snk_h_print_arg0_59_0);
     bool snk_h_print_arg1_59_0 = ::snk::std_collections::opt->snk_u_ZuZucontains_Zu(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});  SNK_CHECK(59);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_CHECK(59);
     snakehead::Int snk_h_print_arg2_59_0 =
             ::snk::std_collections::opt->index(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, 0,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}, 0,
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(snk_h_print_arg2_59_0); SNK_CHECK(59);
-    std::variant<snakehead::Int, std::monostate> snk_h_print_arg3_59_0 =
-            ::snk::std_collections::opt->pop();  SNK_KEEP(snk_h_print_arg3_59_0); SNK_CHECK(59);
-    std::variant<snakehead::Int, std::monostate> snk_h_print_arg4_59_0 =
-            ::snk::std_collections::opt->pop();  SNK_KEEP(snk_h_print_arg4_59_0); SNK_CHECK(59);
+    snakehead::Optional<snakehead::Int> snk_h_print_arg3_59_0 = ::snk::std_collections::opt->pop();
+            SNK_KEEP(snk_h_print_arg3_59_0); SNK_CHECK(59);
+    snakehead::Optional<snakehead::Int> snk_h_print_arg4_59_0 = ::snk::std_collections::opt->pop();
+            SNK_KEEP(snk_h_print_arg4_59_0); SNK_CHECK(59);
     snakehead::str snk_h_print_text0_59_0 = snk_h_print_arg0_59_0->str_();
             SNK_KEEP(snk_h_print_text0_59_0); SNK_DROP(snk_h_print_arg0_59_0); SNK_CHECK(59);
     snakehead::print(snk_h_print_text0_59_0, snk_h_print_arg1_59_0, snk_h_print_arg2_59_0,
@@ -342,7 +340,7 @@ void snk_h_top()
     ::snk::collections::deque<double>* deque_5 =
             snakehead::init_rooted(snakehead::make<::snk::collections::deque<double>>(),
             snakehead::iter_list(snakehead::list<double>{1.5, 2.0}),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(deque_5); SNK_CHECK_GC(60);
     ::snk::std_collections::fl = snakehead::stored_global<::snk::collections::deque<double>*>(
             deque_5);  SNK_DROP(deque_5); SNK_CHECK(60);
@@ -386,8 +384,8 @@ void snk_h_top()
             snakehead::init_rooted(
             snakehead::make<::snk::collections::OrderedDict<snakehead::str,
             ::snk::collections::Counter<snakehead::str>*>>(), nullptr,
-            std::variant<snakehead::dict<snakehead::str,
-            ::snk::collections::Counter<snakehead::str>*>, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::dict<snakehead::str,
+            ::snk::collections::Counter<snakehead::str>*>>{snakehead::nothing});
             SNK_KEEP(ordereddict_1); SNK_CHECK_GC(63);
     ::snk::std_collections::inv =
             snakehead::stored_global<::snk::collections::OrderedDict<snakehead::str,
@@ -397,8 +395,8 @@ void snk_h_top()
     ::snk::collections::Counter<snakehead::str>* counter_1 =
             snakehead::init_rooted(snakehead::make<::snk::collections::Counter<snakehead::str>>(),
             snakehead::iter_list(snakehead::str("aab").chars()),
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});  SNK_KEEP(counter_1); SNK_CHECK_GC(64);
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
+            snakehead::nothing});  SNK_KEEP(counter_1); SNK_CHECK_GC(64);
     ::snk::std_collections::inv->snk_u_ZuZusetitem_Zu("x", counter_1);
             SNK_DROP(counter_1); SNK_CHECK(64);
     // L65: print(inv, inv["x"]["a"])
@@ -420,9 +418,9 @@ void snk_h_top()
             snakehead::init_rooted(
             snakehead::make<::snk::collections::defaultdict<snakehead::str,
             ::snk::collections::deque<snakehead::str>*>>(), lambda_closure_0{}, nullptr,
-            std::variant<snakehead::dict<snakehead::str,
-            ::snk::collections::deque<snakehead::str>*>, std::monostate>{std::in_place_index<1>},
-            "<function>");  SNK_KEEP(defaultdict_1); SNK_CHECK_GC(66);
+            snakehead::Optional<snakehead::dict<snakehead::str,
+            ::snk::collections::deque<snakehead::str>*>>{snakehead::nothing}, "<function>");
+            SNK_KEEP(defaultdict_1); SNK_CHECK_GC(66);
     ::snk::std_collections::idx =
             snakehead::stored_global<::snk::collections::defaultdict<snakehead::str,
             ::snk::collections::deque<snakehead::str>*>*>(defaultdict_1);
@@ -475,14 +473,14 @@ void snk_h_top()
     // L74: print(deque(gen), deque(HISTORY), deque(sorted(HISTORY)), deque(reversed(HISTORY)))
     ::snk::collections::deque<snakehead::Int>* snk_h_print_arg0_74_0 =
             snakehead::init_rooted(deque_obj_1.make(), ::snk::std_collections::gen,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(snk_h_print_arg0_74_0); SNK_CHECK_GC(74);
     // L74: print(deque(gen), deque(HISTORY), deque(sorted(HISTORY)), deque(reversed(HISTORY)))
     snakehead::Iterator<snakehead::str>* _iter_2 =
             ::snk::std_collections::HISTORY->snk_u_ZuZuiter_Zu();  SNK_KEEP(_iter_2);
     ::snk::collections::deque<snakehead::str>* snk_h_print_arg1_74_0 =
             snakehead::init_rooted(deque_obj_2.make(), _iter_2,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(snk_h_print_arg1_74_0); SNK_DROP(_iter_2); SNK_CHECK_GC(74);
     // L74: print(deque(gen), deque(HISTORY), deque(sorted(HISTORY)), deque(reversed(HISTORY)))
     snakehead::list<snakehead::str> snk_h_comp_74_47;  SNK_KEEP(snk_h_comp_74_47);
@@ -502,7 +500,7 @@ void snk_h_top()
     snk_h_comp_74_47.sort(false);  SNK_GC();
     ::snk::collections::deque<snakehead::str>* snk_h_print_arg2_74_0 =
             snakehead::init_rooted(deque_obj_3.make(), snakehead::iter_list(snk_h_comp_74_47),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(snk_h_print_arg2_74_0, snk_h_comp_74_47); SNK_DROP(snk_h_comp_74_47);
             SNK_CHECK_GC(74);
     // L74: print(deque(gen), deque(HISTORY), deque(sorted(HISTORY)), deque(reversed(HISTORY)))
@@ -510,7 +508,7 @@ void snk_h_top()
             ::snk::std_collections::HISTORY->snk_u_ZuZureversed_Zu();  SNK_KEEP(_reversed_1);
     ::snk::collections::deque<snakehead::str>* snk_h_print_arg3_74_0 =
             snakehead::init_rooted(deque_obj_4.make(), _reversed_1,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(snk_h_print_arg3_74_0); SNK_DROP(_reversed_1); SNK_CHECK_GC(74);
     snakehead::str snk_h_print_text0_74_0 = snk_h_print_arg0_74_0->str_();
             SNK_DROP(snk_h_print_arg0_74_0); SNK_CHECK(74);

@@ -46,34 +46,34 @@ f 91 108 36 walk
 156 55 if (m := find(1)) is None or m.v == 1:
 158 56 print("or")
 161 57 print(m.v if (m := find(4)) is not None else 0)
-164 58 for k in (-1, 0, 1):
-173 59 if b := bag(k):
-180 60 print("true", b.n)
-182 62 print("false")
-187 63 for k in (-2, 0, 5):
-196 64 if isinstance(x := val(k), int):
-198 65 print("int", x + 1)
-199 66 elif x is not None:
-200 67 print("str", x + "!")
-206 68 if isinstance((y := val(k)), (int, str)):
-208 69 print(y)
-213 70 if (z := val(k)) is None:
-216 71 print("None")
-222 72 print(walk(Node(1, Node(2, Node(3)))), walk(None))
-229 73 q = 4
-234 74 while (r := q % 3) != 0:
-238 75 print(q, r)
-239 76 q += 1
-241 77 print(q, r)
-247 78 while (node := find(q)) is not None:
-251 79 q -= 3
-252 80 if node.v == 0:
-253 81 break
-256 82 print(q, node is None)
-260 83 if (c := len("abc")) in (1, 3):
-262 84 print("in", c)
-264 85 w: int | None = None
-267 86 print((w := 5) + 1, w)
+165 58 for k in (-1, 0, 1):
+174 59 if b := bag(k):
+181 60 print("true", b.n)
+183 62 print("false")
+188 63 for k in (-2, 0, 5):
+197 64 if isinstance(x := val(k), int):
+199 65 print("int", x + 1)
+200 66 elif x is not None:
+201 67 print("str", x + "!")
+207 68 if isinstance((y := val(k)), (int, str)):
+209 69 print(y)
+214 70 if (z := val(k)) is None:
+217 71 print("None")
+223 72 print(walk(Node(1, Node(2, Node(3)))), walk(None))
+230 73 q = 4
+235 74 while (r := q % 3) != 0:
+239 75 print(q, r)
+240 76 q += 1
+242 77 print(q, r)
+248 78 while (node := find(q)) is not None:
+252 79 q -= 3
+253 80 if node.v == 0:
+254 81 break
+257 82 print(q, node is None)
+261 83 if (c := len("abc")) in (1, 3):
+263 84 print("in", c)
+265 85 w: int | None = None
+268 86 print((w := 5) + 1, w)
 272 87 if w is not None:
 274 88 print((w := None) is None, w is None)
 f 112 277 46 main

@@ -62,7 +62,7 @@ template <class T> snakehead::Int Node<T>::count()
 {
     SNK_DEF_RECURSIVE("count", 63, snakehead::Int);
 
-    if (next == nullptr) {
+    if (next == snakehead::none) {
         return 1;
     }
     // L66: return 1 + self.next.count()

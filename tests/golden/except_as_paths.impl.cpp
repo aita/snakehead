@@ -78,7 +78,7 @@ snakehead::Int quiet(Node* n)
     {
         auto&& snk_held_1 = quiet_obj.make();  SNK_KEEP(snk_held_1); SNK_GC();
         SNK_WITH(snk_held_1, 38, void) {
-            if (!(n != nullptr)) {
+            if (!(n != snakehead::none)) {
                 snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK_GC(39);
             }
         } SNK_END_WITH
@@ -95,7 +95,7 @@ snakehead::Int swallowed(Node* n)
             (snakehead::shadow::ErasedWide) snk_held_2);
 
     snakehead::stack<Swallow> swallow_obj;  SNK_KEEP(swallow_obj);
-    if (n == nullptr) {
+    if (n == snakehead::none) {
         return -1;
     }
     {

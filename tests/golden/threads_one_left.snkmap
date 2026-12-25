@@ -1,12 +1,12 @@
 snakehead-sourcemap 1
 file threading.cppm ../../stdlib/threading.py
-53 92 class Lock:
-93 577 class Thread:
-197 670 def run() -> None:
-212 671 function(a, b, c)
-226 669 def _call3[A, B, C](function: Callable[[A, B, C], None], a: A, b: B, c: C) -> Callable[[], None]:
-229 670 def run() -> None:
-230 672 return run
+55 92 class Lock:
+95 577 class Thread:
+199 670 def run() -> None:
+214 671 function(a, b, c)
+228 669 def _call3[A, B, C](function: Callable[[A, B, C], None], a: A, b: B, c: C) -> Callable[[], None]:
+231 670 def run() -> None:
+232 672 return run
 file threading.impl.cpp ../../stdlib/threading.py
 43 97 def __init__(self) -> None:
 45 98 self._state: int = 0
@@ -118,26 +118,26 @@ f 75 90 35 nested
 121 55 t.start()
 122 56 change(b, at + 200, 200)
 123 57 t.join()
-125 58 at += 400
-126 60 change(b, at, 40)
-127 61 at += 40
-129 63 u = threading.Thread(target=nested, args=(b, at, 100))
-137 64 u.start()
-138 65 change(b, at + 200, 100)
-139 66 u.join()
-141 67 for k in KEPT:
-145 68 k.join()
-149 69 KEPT.clear()
-150 70 at += 300
-153 71 print(at, len(b.items), len(b.names), len(b.notes), len(b.seen))
-157 72 print(sum(b.items) == at * (at - 1) // 2, sum(n.n for n in b.notes) == sum(b.items))
-171 73 print(all(n.before is not None and n.before.n == -n.n for n in b.notes))
-190 74 b.items.sort()
-192 75 print(b.items == list(range(at)))
-f 94 206 46 main
-209 2 """One thread left, several, and one again: what the runtime leaves out for a thread that is alone (an object's lock,
-216 22 BOARD = Board()
-221 43 KEPT: list[threading.Thread] = []
-225 78 main()
-f 210 226 1 <module>
-230 2 """One thread left, several, and one again: what the runtime leaves out for a thread that is alone (an object's lock,
+124 58 at += 400
+125 60 change(b, at, 40)
+126 61 at += 40
+128 63 u = threading.Thread(target=nested, args=(b, at, 100))
+136 64 u.start()
+137 65 change(b, at + 200, 100)
+138 66 u.join()
+139 67 for k in KEPT:
+143 68 k.join()
+146 69 KEPT.clear()
+147 70 at += 300
+150 71 print(at, len(b.items), len(b.names), len(b.notes), len(b.seen))
+154 72 print(sum(b.items) == at * (at - 1) // 2, sum(n.n for n in b.notes) == sum(b.items))
+168 73 print(all(n.before is not None and n.before.n == -n.n for n in b.notes))
+187 74 b.items.sort()
+189 75 print(b.items == list(range(at)))
+f 94 203 46 main
+206 2 """One thread left, several, and one again: what the runtime leaves out for a thread that is alone (an object's lock,
+213 22 BOARD = Board()
+218 43 KEPT: list[threading.Thread] = []
+222 78 main()
+f 207 223 1 <module>
+227 2 """One thread left, several, and one again: what the runtime leaves out for a thread that is alone (an object's lock,

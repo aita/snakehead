@@ -15,6 +15,12 @@ export module log_claims;
 
 import snakehead;
 
+namespace snk::log_claims {
+
+using snakehead::operator*;
+
+}  // namespace snk::log_claims
+
 export namespace snk::log_claims {
 
 inline constexpr const char* snk_file_ = "log_claims.py";
@@ -43,8 +49,8 @@ struct walk final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sn
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
     void close_dropped() override { snakehead::close_generator(this); }
-    std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_35_26_;
-    std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_39_26_;
+    snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>> made_35_26_;
+    snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>> made_39_26_;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* held_1 = nullptr;

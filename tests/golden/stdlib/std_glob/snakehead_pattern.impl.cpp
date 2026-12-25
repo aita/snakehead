@@ -141,8 +141,8 @@ bool Pattern::matches(snakehead::str name)
     snakehead::Int star = -1;
     snakehead::Int tried = 0;
     while (i < snakehead::small(n)) {
-        if (k < snakehead::small(m) &&
-                pieces.unchecked(k.value())->kind == ::snk::snakehead_pattern::STAR) {
+        if (k < snakehead::small(m) && pieces.unchecked(k.value())->kind ==
+                ::snk::snakehead_pattern::STAR) {
             star = k;
             tried = i;
             k += 1;

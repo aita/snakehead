@@ -20,6 +20,12 @@ export module std_re_types;
 import snakehead;
 import re;
 
+namespace snk::std_re_types {
+
+using snakehead::operator*;
+
+}  // namespace snk::std_re_types
+
 export namespace snk::std_re_types {
 
 inline constexpr const char* snk_file_ = "std_re_types.py";
@@ -63,8 +69,7 @@ inline ::snk::re::Pattern<snakehead::str>* PAIR{};
 SNK_SMALL snakehead::str shout(snakehead::str s);
 
 // L15: def parse(line: str) -> tuple[str, str] | None:
-SNK_SMALL std::variant<std::pair<snakehead::str, snakehead::str>, std::monostate> parse(
-        snakehead::str line);
+SNK_SMALL snakehead::Optional<std::pair<snakehead::str, snakehead::str>> parse(snakehead::str line);
 
 // L22: def notes(lines: list[str]) -> dict[str, str]:
 snakehead::dict<snakehead::str, snakehead::str> notes(snakehead::list<snakehead::str> lines);

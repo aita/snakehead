@@ -1463,8 +1463,8 @@ snakehead::Int write(snakehead::Int fd, snakehead::bytes data)
 // Get an environment variable, return None if it doesn't exist.
 // The optional second argument can specify an alternate default.
 // key, default and the result are str.
-SNK_SMALL std::variant<snakehead::str, std::monostate> getenv(snakehead::str key,
-        std::variant<snakehead::str, std::monostate> default_)
+SNK_SMALL snakehead::Optional<snakehead::str> getenv(snakehead::str key,
+        snakehead::Optional<snakehead::str> default_)
 {
     return ::snk::snakehead_osbase::environ_->get(key, default_);
 }

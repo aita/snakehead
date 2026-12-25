@@ -1,17 +1,17 @@
 snakehead-sourcemap 1
 file threading.cppm ../../stdlib/threading.py
-53 92 class Lock:
-93 577 class Thread:
-197 658 def run() -> None:
-210 659 function(a)
-220 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
-222 658 def run() -> None:
-223 660 return run
-227 664 def run() -> None:
-241 665 function(a, b)
-252 663 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
-255 664 def run() -> None:
-256 666 return run
+55 92 class Lock:
+95 577 class Thread:
+199 658 def run() -> None:
+212 659 function(a)
+222 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
+224 658 def run() -> None:
+225 660 return run
+229 664 def run() -> None:
+243 665 function(a, b)
+254 663 def _call2[A, B](function: Callable[[A, B], None], a: A, b: B) -> Callable[[], None]:
+257 664 def run() -> None:
+258 666 return run
 file threading.impl.cpp ../../stdlib/threading.py
 43 97 def __init__(self) -> None:
 45 98 self._state: int = 0
@@ -127,15 +127,15 @@ f 78 119 25 reads
 170 52 t.start()
 172 53 writer.start()
 173 54 writer.join()
-175 55 stop = True
-176 56 for t in readers:
-178 57 t.join()
-181 58 print(len(wrong), len(kinds - known))
-f 123 183 43 main
-186 1 """A module variable tested not None, and set to None by another thread before it is read again:
-192 14 cur: Node | None = None
-193 15 stop = False
-f 187 194 1 <module>
-198 1 """A module variable tested not None, and set to None by another thread before it is read again:
-214 43 def main() -> None:
-219 62 main()
+174 55 stop = True
+175 56 for t in readers:
+177 57 t.join()
+180 58 print(len(wrong), len(kinds - known))
+f 123 182 43 main
+185 1 """A module variable tested not None, and set to None by another thread before it is read again:
+191 14 cur: Node | None = None
+192 15 stop = False
+f 186 193 1 <module>
+197 1 """A module variable tested not None, and set to None by another thread before it is read again:
+213 43 def main() -> None:
+218 62 main()

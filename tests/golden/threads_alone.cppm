@@ -16,6 +16,12 @@ export module threads_alone;
 import snakehead;
 import threading;
 
+namespace snk::threads_alone {
+
+using snakehead::operator*;
+
+}  // namespace snk::threads_alone
+
 export namespace snk::threads_alone {
 
 inline constexpr const char* snk_file_ = "threads_alone.py";
@@ -36,8 +42,8 @@ struct Item : snakehead::Object {
 inline ::snk::threading::Lock* LOCK{};
 inline snakehead::dict<snakehead::Int, snakehead::list<snakehead::Int>> TABLE =
         snakehead::dict<snakehead::Int, snakehead::list<snakehead::Int>>::of_object(nullptr);
-inline std::variant<snakehead::list<snakehead::Int>, std::monostate> LAST =
-        std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::monostate{}};
+inline snakehead::Optional<snakehead::list<snakehead::Int>> LAST =
+        snakehead::Optional<snakehead::list<snakehead::Int>>{std::monostate{}};
 
 // L19: def fill(n: int) -> int:
 snakehead::Int fill(snakehead::Int n);

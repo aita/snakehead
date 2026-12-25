@@ -69,19 +69,19 @@ struct CacheInfo : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::Int hits{};
     snakehead::Int misses{};
-    std::variant<snakehead::Int, std::monostate> maxsize{};
+    snakehead::Optional<snakehead::Int> maxsize{};
     snakehead::Int currsize{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::Int hits, snakehead::Int misses,
-            std::variant<snakehead::Int, std::monostate> maxsize, snakehead::Int currsize);
+            snakehead::Optional<snakehead::Int> maxsize, snakehead::Int currsize);
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
-inline std::tuple<snakehead::Int, snakehead::Int, std::variant<snakehead::Int, std::monostate>,
+inline std::tuple<snakehead::Int, snakehead::Int, snakehead::Optional<snakehead::Int>,
         snakehead::Int> as_tuple_(const CacheInfo* o) {
          return {o->hits, o->misses, o->maxsize, o->currsize}; }
 

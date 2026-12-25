@@ -41,18 +41,17 @@ namespace snk::lzma {
 
 // L46: def __init__(self, format: int, filters: list[Any] | None) -> None:
 SNK_SMALL void LzmaDecoder_::init_(snakehead::Int format,
-        std::variant<snakehead::list<snakehead::Any>, std::monostate> filters)
+        snakehead::Optional<snakehead::list<snakehead::Any>> filters)
 {
     SNK_LIB_FRAME(void);
 
     _format = snakehead::stored<snakehead::Int>(this, format);
-    _filters = snakehead::stored<std::variant<snakehead::list<snakehead::Any>, std::monostate>>(
-            this, filters);  SNK_ROOTS_IN(snakehead::ctx(), this, format, filters);
+    _filters = snakehead::stored<snakehead::Optional<snakehead::list<snakehead::Any>>>(this,
+            filters);  SNK_ROOTS_IN(snakehead::ctx(), this, format, filters);
     // L49: self._stream: LZMADecompressor = LZMADecompressor(format, None, filters)
     ::snk::_lzma::LZMADecompressor* lzmadecompressor_1 =
             snakehead::init_rooted(snakehead::make<::snk::_lzma::LZMADecompressor>(), format,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, filters);
-            SNK_CHECK(49);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}, filters);  SNK_CHECK(49);
     _stream = lzmadecompressor_1;
 }
 
@@ -97,21 +96,20 @@ SNK_SMALL ::snk::compression::_streams::Decoder* LzmaDecoder_::another()
 }
 
 // L66: def follows(self, data: bytes, max_length: int) -> bytes | None:
-std::variant<snakehead::bytes, std::monostate> LzmaDecoder_::follows(snakehead::bytes data,
+snakehead::Optional<snakehead::bytes> LzmaDecoder_::follows(snakehead::bytes data,
         snakehead::Int max_length)
 {
-    SNK_LIB_FRAME(std::variant<snakehead::bytes, std::monostate>);
+    SNK_LIB_FRAME(snakehead::Optional<snakehead::bytes>);
 
-    std::variant<snakehead::bytes, std::monostate> result = {};
+    snakehead::Optional<snakehead::bytes> result = {};
             SNK_ROOTS_IN(snakehead::ctx(), this, data, max_length, result);
     SNK_TRY {
         // L68: return self._stream.decompress(data, max_length)
         snakehead::bytes decompress_1 = _stream->decompress(data, max_length);  SNK_CHECK(68);
-        result = std::variant<snakehead::bytes, std::monostate>{std::in_place_index<0>,
-                decompress_1};  SNK_KEEP(result);
-    } SNK_EXCEPT(::snk::_lzma::LZMAError) {
-        result = std::variant<snakehead::bytes, std::monostate>{std::in_place_index<1>};
+        result = snakehead::Optional<snakehead::bytes>{snakehead::some, decompress_1};
                 SNK_KEEP(result);
+    } SNK_EXCEPT(::snk::_lzma::LZMAError) {
+        result = snakehead::Optional<snakehead::bytes>{snakehead::nothing};  SNK_KEEP(result);
     } SNK_END_TRY
     return result;
 }
@@ -166,10 +164,9 @@ namespace snk::lzma {
 // additional entries for options to the filter.
 void LZMAFile::init_(
         std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
-        snakehead::str> filename, snakehead::str mode,
-        std::variant<snakehead::Int, std::monostate> format, snakehead::Int check,
-        std::variant<snakehead::Int, std::monostate> preset,
-        std::variant<snakehead::list<snakehead::Any>, std::monostate> filters)
+        snakehead::str> filename, snakehead::str mode, snakehead::Optional<snakehead::Int> format,
+        snakehead::Int check, snakehead::Optional<snakehead::Int> preset,
+        snakehead::Optional<snakehead::list<snakehead::Any>> filters)
 {
     SNK_LIB_FRAME(void);
 
@@ -185,7 +182,7 @@ void LZMAFile::init_(
                     snakehead::box(snakehead::str(
                     "Cannot specify an integrity check when opening a file for reading"))), 131);
         }
-        if (preset.index() != 1) {
+        if (preset != snakehead::none) {
             // L133: raise ValueError("Cannot specify a preset compression level when opening a file
             //         for reading")
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
@@ -196,9 +193,8 @@ void LZMAFile::init_(
     } else if (mode == "w" || mode == "wb" || mode == "a" || mode == "ab" || mode == "x" ||
             mode == "xb") {
         compressor = snakehead::init_rooted(snakehead::make<::snk::_lzma::LZMACompressor>(),
-                format.index() == 1 ? snakehead::Int(::snk::_lzma::FORMAT_XZ)
-                : *std::get_if<0>(&format), check, preset, filters);
-                SNK_KEEP(compressor, format); SNK_CHECK(135);
+                format == snakehead::none ? snakehead::Int(::snk::_lzma::FORMAT_XZ) : *format,
+                check, preset, filters);  SNK_KEEP(compressor, format); SNK_CHECK(135);
     } else {
         // L137: raise ValueError(f"Invalid mode: {mode!r}")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
@@ -211,13 +207,13 @@ void LZMAFile::init_(
             SNK_KEEP(underlying_1); SNK_CHECK(138);
     ::snk::compression::_streams::CompressedFile::init_(underlying_1, !(filename.index() == 1));
     _compressor = compressor;
-    if (compressor == nullptr) {
+    if (compressor == snakehead::none) {
         SNK_TRY {
             // L142: decoder = _LzmaDecoder(FORMAT_AUTO if format is None else format, filters)
             LzmaDecoder_* _lzmadecoder_1 =
                     snakehead::init_rooted(snakehead::make<LzmaDecoder_>(),
-                    format.index() == 1 ? snakehead::Int(::snk::_lzma::FORMAT_AUTO)
-                    : *std::get_if<0>(&format), filters);  SNK_KEEP(format); SNK_CHECK(142);
+                    format == snakehead::none ? snakehead::Int(::snk::_lzma::FORMAT_AUTO) : *format,
+                    filters);  SNK_KEEP(format); SNK_CHECK(142);
             decoder = _lzmadecoder_1;  SNK_KEEP(decoder);
         } SNK_EXCEPT_OF(snakehead::Exception,
                 (snakehead::ValueError, ::snk::_lzma::LZMAError, snakehead::TypeError)) {
@@ -249,7 +245,7 @@ SNK_SMALL snakehead::bytes LZMAFile::_packed(snakehead::bytes data)
 
     // L153: return b"" if self._compressor is None else self._compressor.compress(data)
     snakehead::bytes value_1;  SNK_ROOTS_IN(snakehead::ctx(), this, data, value_1);
-    if (_compressor == nullptr) {
+    if (_compressor == snakehead::none) {
         value_1 = snakehead::bytes_literal<"">();  SNK_KEEP(value_1);
     } else {
         SNK_REQUIRE(snakehead::not_none_attr_ok(_compressor, "compress"), 153);
@@ -267,7 +263,7 @@ SNK_SMALL snakehead::bytes LZMAFile::_rest()
 
     // L156: return b"" if self._compressor is None else self._compressor.flush()
     snakehead::bytes value_1;  SNK_ROOTS_IN(snakehead::ctx(), this, value_1);
-    if (_compressor == nullptr) {
+    if (_compressor == snakehead::none) {
         value_1 = snakehead::bytes_literal<"">();  SNK_KEEP(value_1);
     } else {
         SNK_REQUIRE(snakehead::not_none_attr_ok(_compressor, "flush"), 156);
@@ -283,13 +279,11 @@ SNK_SMALL snakehead::bytes LZMAFile::_rest()
 //         LZMAFile | io.TextIOWrapper:
 std::variant<LZMAFile*, ::snk::io::TextIOWrapper*> open(
         std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
-        snakehead::str> filename, snakehead::str mode,
-        std::variant<snakehead::Int, std::monostate> format, snakehead::Int check,
-        std::variant<snakehead::Int, std::monostate> preset,
-        std::variant<snakehead::list<snakehead::Any>, std::monostate> filters,
-        std::variant<snakehead::str, std::monostate> encoding,
-        std::variant<snakehead::str, std::monostate> errors,
-        std::variant<snakehead::str, std::monostate> newline)
+        snakehead::str> filename, snakehead::str mode, snakehead::Optional<snakehead::Int> format,
+        snakehead::Int check, snakehead::Optional<snakehead::Int> preset,
+        snakehead::Optional<snakehead::list<snakehead::Any>> filters,
+        snakehead::Optional<snakehead::str> encoding, snakehead::Optional<snakehead::str> errors,
+        snakehead::Optional<snakehead::str> newline)
 {
     SNK_LIB_FRAME(std::variant<LZMAFile*, ::snk::io::TextIOWrapper*>);
 

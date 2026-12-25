@@ -425,6 +425,18 @@ def tables_last(ds: list[Decl]) -> list[Decl]:
     return out
 
 
+def joined(ds: list[Decl]) -> list[Decl]:
+    """Neighbouring blocks of one namespace as one (the header form, where none is exported)."""
+    out: list[Decl] = []
+    for d in ds:
+        last = out[-1] if out else None
+        if isinstance(d, DNamespace) and isinstance(last, DNamespace) and last.name == d.name and last.exported == d.exported:
+            out[-1] = DNamespace(d.name, d.exported, last.decls + [DBlank()] + d.decls)
+        else:
+            out.append(d)
+    return out
+
+
 @dataclass
 class TwoFiles:
     """A header and its source, or an interface unit and its implementation unit."""
@@ -445,7 +457,7 @@ def split(f: File, members: bool, header_name: str, imports: list[str], closure:
         module_name=None,
         imports=[],
         local_includes=["snakehead/snakehead.hpp"] + f.local_includes + imports,
-        decls=parts.header,
+        decls=joined(parts.header),
     )
     source = File(f.header, False, [], closure + [header_name], None, [], tables_last(parts.source))
     return TwoFiles(header, source)

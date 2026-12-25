@@ -53,7 +53,7 @@ void main()
 
     snakehead::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
     Holder* h = snakehead::init_rooted(holder_obj.make());  SNK_KEEP(h); SNK_CHECK_GC(23);
-    if (h->item != nullptr) {
+    if (h->item != snakehead::none) {
         // L25: print(h.item.name)
         SNK_REQUIRE(snakehead::not_none_attr_ok(h->item, "name"), 25);
         snakehead::print(snakehead::not_none(h->item)->name);  SNK_CHECK_GC(25);
@@ -70,7 +70,7 @@ void main()
         } SNK_END_TRY
     }
     h->item = snakehead::init(snakehead::make<Item>(), "b");
-    if (h->item != nullptr) {
+    if (h->item != snakehead::none) {
         // L33: print(h.item.describe())
         SNK_REQUIRE(snakehead::not_none_attr_ok(h->item, "describe"), 33);
         snakehead::print(snakehead::not_none(h->item)->describe());  SNK_CHECK_GC(33);
@@ -87,7 +87,7 @@ void main()
         } SNK_END_TRY
     }
     h->item = snakehead::init(snakehead::make<Item>(), "c");
-    if (h->item != nullptr) {
+    if (h->item != snakehead::none) {
         h->clear();
         SNK_TRY {
             // L43: h.item.name = "d"

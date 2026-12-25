@@ -19,6 +19,12 @@ export module generator_kinds;
 
 import snakehead;
 
+namespace snk::generator_kinds {
+
+using snakehead::operator*;
+
+}  // namespace snk::generator_kinds
+
 export namespace snk::generator_kinds {
 
 inline constexpr const char* snk_file_ = "generator_kinds.py";

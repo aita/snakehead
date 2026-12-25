@@ -5,19 +5,19 @@ file abc.cppm ../../stdlib/abc.py
 63 49 return funcobj
 file abc.impl.cpp ../../stdlib/abc.py
 file decorators_methods.cppm decorators_methods.py
-24 44 class C:
-75 88 class D(C):
-94 97 class A(ABC):
-108 104 class B(A):
-130 21 def inner(c: "C", x: int) -> int:
-139 20 def deco(f: Callable[["C", int], int]) -> Callable[["C", int], int]:
-152 34 def inner(self: "C") -> str:
-161 33 def deco(f: Callable[["C"], str]) -> Callable[["C"], str]:
-176 52 @times(3)
-183 58 @times(2)
-190 63 @note("ab")
-197 67 @times(1)
-204 71 @note(None)
+30 44 class C:
+81 88 class D(C):
+100 97 class A(ABC):
+114 104 class B(A):
+136 21 def inner(c: "C", x: int) -> int:
+145 20 def deco(f: Callable[["C", int], int]) -> Callable[["C", int], int]:
+158 34 def inner(self: "C") -> str:
+167 33 def deco(f: Callable[["C"], str]) -> Callable[["C"], str]:
+182 52 @times(3)
+189 58 @times(2)
+196 63 @note("ab")
+203 67 @times(1)
+210 71 @note(None)
 file decorators_methods.impl.cpp decorators_methods.py
 23 89 @log
 29 91 return super().add(x, y, z=z) * 2

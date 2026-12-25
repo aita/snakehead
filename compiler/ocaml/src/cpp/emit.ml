@@ -66,7 +66,93 @@ let is_name s = s <> "" && String.for_all is_ident_char s && not (s.[0] >= '0' &
 
 let assigns op = op <> "" && op.[String.length op - 1] = '=' && not (List.mem op [ "=="; "!="; "<="; ">=" ])
 
-let rec prec = function
+(* -- the program's own spellings -------------------------------------------------------- *)
+
+(* A type T | None as snakehead::Optional<T>, and how one is made, in a line of C++ or a part of one; what stands in a string
+   literal or behind // is left. *)
+let optional_open = "std::variant<"
+let respell text =
+  let n = String.length text in
+  let is_at p s = p + String.length s <= n && String.sub text p (String.length s) = s in
+  let rec has i = i + 13 <= n && (is_at i optional_open || has (i + 1)) in
+  if not (has 0) then text
+  else begin
+    let buf = Buffer.create n in
+    (* the end of a type's argument list that starts at [i], and its commas *)
+    let args i =
+      let rec go i depth commas =
+        if i >= n then None
+        else match text.[i] with
+          | '<' | '(' | '[' | '{' -> go (i + 1) (depth + 1) commas
+          | '>' when text.[i - 1] = '-' -> go (i + 1) depth commas
+          | '>' when depth = 0 -> Some (i, List.rev commas)
+          | '>' | ')' | ']' | '}' -> go (i + 1) (depth - 1) commas
+          | ',' when depth = 0 -> go (i + 1) depth (i :: commas)
+          | _ -> go (i + 1) depth commas in
+      go i 0 [] in
+    let rec go i stop quote =
+      if i < stop then
+        let c = text.[i] in
+        if quote then begin
+          Buffer.add_char buf c;
+          if c = '\\' && i + 1 < stop then (Buffer.add_char buf text.[i + 1]; go (i + 2) stop true) else go (i + 1) stop (c <> '"')
+        end
+        else if c = '"' then (Buffer.add_char buf c; go (i + 1) stop true)
+        else if is_at i " // " then Buffer.add_string buf (String.sub text i (stop - i))
+        else if is_at i optional_open then
+          match args (i + 13) with
+          | Some (close, [ comma ]) when close < stop && String.sub text comma (close - comma) = ", std::monostate" ->
+            Buffer.add_string buf "snakehead::Optional<";
+            go (i + 13) comma false;
+            Buffer.add_char buf '>';
+            let tag of_ word k = if is_at (close + 1) of_ then Some (word, close + 1 + String.length of_) else k in
+            (match tag "{std::in_place_index<0>" "{snakehead::some" (tag "{std::in_place_index<1>" "{snakehead::nothing" None) with
+             | Some (word, next) -> Buffer.add_string buf word; go next stop false
+             | None -> go (close + 1) stop false)
+          | _ -> Buffer.add_string buf optional_open; go (i + 13) stop false
+        else (Buffer.add_char buf c; go (i + 1) stop false) in
+    go 0 n false;
+    Buffer.contents buf
+  end
+
+(* Whether two expressions read one place, and call nothing. *)
+let rec same_place a b =
+  match a, b with
+  | Lined (id, a), _ when id < 0 -> same_place a b
+  | _, Lined (id, b) when id < 0 -> same_place a b
+  | Id s, Id t -> s = t && not (String.contains s '(')
+  | Dot (a, m), Dot (b, n) | Arrow (a, m), Arrow (b, n) -> m = n && same_place a b
+  | Un ("*", a), Un ("*", b) -> same_place a b
+  | _ -> false
+
+(* The Optional whose value is read by an expression, if it reads one's. *)
+let optional_read = function
+  | Un ("*", Lined (id, Call (_, [ Un ("&", c) ]))) when id = mark_optional -> Some c
+  | _ -> None
+
+let none = Id "snakehead::none"
+
+(* An expression as the program has it: x == none for a null pointer's test and for the test of a union's member, *x
+   for an Optional's value, truthy(x) for its truth; by the marks of the lowering's (Cpp), which are gone after it. *)
+let rec shown e =
+  match e with
+  | Bin (("==" | "!=") as op, Call (Dot (c, "index"), []), Lined (id, _)) when id = mark_none -> Bin (op, c, none)
+  | Bin ("&&", Bin ("!=", Call (Dot (c, "index"), []), Lined (id, _)), truth) when id = mark_none -> (
+    let read = match truth with
+      | Bin ("!=", Call (Id "snakehead::len", [ x ]), Id "0") | Bin ("!=", x, Id ("0" | "0.0")) -> optional_read x
+      | x -> optional_read x in
+    match read with
+    | Some x when same_place x c -> Call (Id "snakehead::truthy", [ c ])
+    | _ -> e)
+  | Un ("*", _) -> (match optional_read e with Some c -> Un ("*", c) | None -> e)
+  | Un ("!", a) -> (match shown a with Bin ("!=", c, x) when x = none -> Bin ("==", c, none) | _ -> e)
+  | Lined (id, _) when id = mark_none -> none
+  | Lined (id, a) when id < 0 -> shown a
+  | e -> e
+
+let rec prec e = prec_ (shown e)
+
+and prec_ = function
   | Lined (_, e) -> prec e
   | Id s -> if String.length s > 0 && s.[0] = '-' then 14 else 16
   | Line _ -> 16
@@ -78,7 +164,7 @@ let rec prec = function
 (* Parentheses C++ does not need but -Wparentheses and MSVC's C4554 ask for, which also keep
    the C++ reading as the Python does: & inside ^ or |, ^ inside |, + or - inside a shift. *)
 let rec clarify op (x : expr) =
-  match x with
+  match shown x with
   | Lined (_, a) -> clarify op a
   | Bin (inner, _, _) -> (
     match op with
@@ -97,11 +183,11 @@ let rec arg e =
   | e -> expr e
 
 and expr e =
-  match e with
+  match shown e with
   | Id s -> s
   | Line l -> string_of_int (if !src_lines then l else 0)
   | Call (f, args) -> (
-    match root_store e with
+    match root_store (Call (f, args)) with
     | Some (k, x) -> "SNK_KEEP_AS(" ^ slot_name k ^ ", " ^ expr x ^ ")"
     | None -> postfix f ^ "(" ^ String.concat ", " (List.map arg args) ^ ")")
   | Dot (b, m) -> postfix b ^ "." ^ m
@@ -187,6 +273,8 @@ let break_at ~room text =
          else if is_at !i " && " || is_at !i " || " then place (!i + 3) (!i + 4) 1
          else if is_at !i " ? " || is_at !i " : " then place !i (!i + 1) 1
          else if is_at !i " + " || is_at !i " - " || is_at !i " * " || is_at !i " / " then place (!i + 2) (!i + 3) 2
+         else if is_at !i " == " || is_at !i " != " || is_at !i " <= " || is_at !i " >= " then place (!i + 3) (!i + 4) 2
+         else if is_at !i " < " || is_at !i " > " then place (!i + 2) (!i + 3) 2
          else if is_at !i " = " then place (!i + 2) (!i + 3) 3
        | _ -> ());
     incr i
@@ -295,6 +383,7 @@ let plain_line o indent text =
    two levels in, recorded for its Python line, so that an error in it is reported there (a
    compiler gives an operation the line where it starts). *)
 let line o indent text =
+  let text = respell text in
   match String.index_opt text mark_start with
   | None -> plain_line o indent text
   | Some _ ->
@@ -445,6 +534,7 @@ let rec behind ?(first = []) o ind src words =
   match before [] words with
   | (_ :: _ as ws), (_ :: _ as rest) -> behind ~first o ind src ws; behind o ind src rest
   | _ ->
+  let first = List.map respell first and words = List.map (function Other t -> Other (respell t) | w -> w) words in
   let texts = first @ word_texts ~room:(room_at ((ind + 2) * 4)) words in
   let text = String.concat " " texts in
   if texts = [] then ()
@@ -753,7 +843,7 @@ let func_body o ind (body : stmt list) =
    | [] -> ()
    | first :: more ->
      line o ind first;
-     List.iter (fun t -> if 2 + String.length t <= o.room then behind ~first:[ t ] o ind None [] else line o ind t) more;
+     List.iter (fun t -> if 2 + String.length (respell t) <= o.room then behind ~first:[ t ] o ind None [] else line o ind t) more;
      (* the words before the first statement are the head's *)
      let ws, rest' = words_of rest in
      behind o ind None ws;
@@ -774,7 +864,8 @@ let signature (f : func) =
 let func o ind ~inline (f : func) =
   comment o ind f.comment;
   record o f.fsrc;
-  let sig_ = f.prefix ^ signature f in
+  let sig_ = respell (f.prefix ^ signature f) in
+  let one_line x = respell (one_line x) in
   match (f.inits, f.body) with
   | [], [] when f.ret = "" -> line o ind (sig_ ^ " {}")
   | [], [ ({ st = Return (Some _); _ } as r) ]
@@ -782,7 +873,7 @@ let func o ind ~inline (f : func) =
     record o r.src;
     line o ind (sig_ ^ " { " ^ one_line r ^ " }")
   | inits, body ->
-    let init_texts = List.map (fun (n, e) -> n ^ "(" ^ expr e ^ ")") inits in
+    let init_texts = List.map (fun (n, e) -> respell (n ^ "(" ^ expr e ^ ")")) inits in
     let one = sig_ ^ (if inits = [] then "" else " : " ^ String.concat ", " init_texts) in
     if body = [] && String.length one + (ind * 4) + 3 <= 100 then line o ind (one ^ " {}")
     else begin

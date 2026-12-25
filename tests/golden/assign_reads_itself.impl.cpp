@@ -38,7 +38,7 @@ bool bad(snakehead::str text)
 }
 
 // L13: def reads(r: bool, n: int, x: int | None) -> None:
-void reads(bool r, snakehead::Int n, std::variant<snakehead::Int, std::monostate> x)
+void reads(bool r, snakehead::Int n, snakehead::Optional<snakehead::Int> x)
 {
     SNK_DEF("reads", 13, void);
 
@@ -62,10 +62,10 @@ void reads(bool r, snakehead::Int n, std::variant<snakehead::Int, std::monostate
     snakehead::print(r);  SNK_GC();
     r = 1 < n && n < (r ? snakehead::Int(99) : snakehead::Int(0));
     snakehead::print(r);  SNK_GC();
-    x = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-            x.index() != 1 && ::snk::assign_reads_itself::no() ? *std::get_if<0>(&x) : n};
+    x = snakehead::Optional<snakehead::Int>{snakehead::some,
+            x != snakehead::none && ::snk::assign_reads_itself::no() ? *x : n};
             SNK_KEEP(x, x); SNK_DROP(n); SNK_GC();
-    snakehead::print(*std::get_if<0>(&x));  SNK_KEEP(x); SNK_DROP(x); SNK_CHECK_GC(35);
+    snakehead::print(*x);  SNK_KEEP(x); SNK_DROP(x); SNK_CHECK_GC(35);
     std::pair<bool, bool> t = std::pair<bool, bool>{::snk::assign_reads_itself::no() || r, r};
     snakehead::print(t);  SNK_GC();
 }
@@ -151,7 +151,7 @@ void raised(bool r, snakehead::Int n)
 {
     SNK_DEF("raised", 78, void);
     SNK_ROOTS(n, (snakehead::str) tmp_1, (snakehead::str) tmp_2,
-            (std::variant<snakehead::Int, std::monostate>) x, (snakehead::str) tmp_3);
+            (snakehead::Optional<snakehead::Int>) x, (snakehead::str) tmp_3);
 
     SNK_TRY {
         // L80: n = int(r or bad("1"))
@@ -179,17 +179,16 @@ void raised(bool r, snakehead::Int n)
         snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(86);
         snakehead::print(r, tmp_2);  SNK_KEEP(tmp_2); SNK_DROP(tmp_2); SNK_CHECK_GC(86);
     } SNK_END_TRY
-    std::variant<snakehead::Int, std::monostate> x =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 5};  SNK_KEEP(x);
+    snakehead::Optional<snakehead::Int> x = snakehead::Optional<snakehead::Int>{snakehead::some, 5};
+            SNK_KEEP(x);
     SNK_TRY {
         // L89: x = int(bad("3")) if n else None
-        std::variant<snakehead::Int, std::monostate> value_1;
+        snakehead::Optional<snakehead::Int> value_1;
         if (n != 0) {
             bool bad_3 = ::snk::assign_reads_itself::bad("3");  SNK_CHECK(89);
-            value_1 = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                    snakehead::Int(bad_3)};
+            value_1 = snakehead::Optional<snakehead::Int>{snakehead::some, snakehead::Int(bad_3)};
         } else {
-            value_1 = std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
+            value_1 = snakehead::Optional<snakehead::Int>{snakehead::nothing};
         }
         x = value_1;  SNK_KEEP(x);
     } SNK_EXCEPT(snakehead::ValueError, e) {
@@ -206,8 +205,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     ::snk::assign_reads_itself::reads(true, 7,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-            SNK_CHECK_GC(94);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_CHECK_GC(94);
     ::snk::assign_reads_itself::raises();  SNK_CHECK(95);
     ::snk::assign_reads_itself::g = true;
     ::snk::assign_reads_itself::g = ::snk::assign_reads_itself::no() ||

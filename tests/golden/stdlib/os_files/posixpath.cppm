@@ -28,6 +28,8 @@ import snakehead_osbase;
 
 namespace snk::posixpath {
 
+using snakehead::operator*;
+
 snakehead::Int _common(snakehead::list<snakehead::str> a, snakehead::list<snakehead::str> b);
 
 }  // namespace snk::posixpath
@@ -40,8 +42,8 @@ inline snakehead::str extsep{};
 inline snakehead::str sep{};
 inline snakehead::str pathsep{};
 inline snakehead::str defpath{};
-inline std::variant<snakehead::str, std::monostate> altsep =
-        std::variant<snakehead::str, std::monostate>{std::monostate{}};
+inline snakehead::Optional<snakehead::str> altsep =
+        snakehead::Optional<snakehead::str>{std::monostate{}};
 inline snakehead::str devnull{};
 
 // L44: def join(a: StrPath, *p: StrPath) -> str:

@@ -90,14 +90,13 @@ void main()
             told, out_);  SNK_KEEP(_call4_1);
     ::snk::threading::Thread* t = snakehead::init_rooted(
             snakehead::make<::snk::threading::Thread>(), _call4_1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "wait_deep");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "wait_deep");
             SNK_KEEP(t); SNK_DROP(_call4_1); SNK_CHECK_GC(38);
     t->start();  SNK_CHECK(39);
-    deep->wait(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(40);
+    deep->wait(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(40);
     snakehead::sys::setrecursionlimit(300);  SNK_CHECK_GC(41);
     snakehead::store(told->on, true);
-    t->join(std::variant<double, std::monostate>{std::in_place_index<1>});
-            SNK_DROP(t); SNK_CHECK(43);
+    t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_DROP(t); SNK_CHECK(43);
     snakehead::print(out_, snakehead::sys::getrecursionlimit());
             SNK_KEEP(out_); SNK_DROP(out_); SNK_CHECK_GC(44);
 }

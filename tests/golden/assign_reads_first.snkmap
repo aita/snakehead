@@ -53,32 +53,32 @@ l 95 95
 110 53 u = (u[1], u[0])
 112 54 print(u)
 113 55 o: int | None = n
-116 56 o = None if o is None else o + 1
-119 57 print(o)
-120 58 for a in [q and a, a]:
-124 59 print(a)
-f 37 127 9 ops
-130 68 def divided(p: bool, zero: int) -> None:
-134 69 q = p
-135 70 try:
-137 71 p = 0 / p >= 0
-140 72 print(p)
-l 136 141
-143 74 print(e, p)
-l 142 145
-146 75 p = q
-147 76 try:
-149 77 p = zero != 1 > 0 % p
-157 78 print(p)
-l 148 158
-160 80 print(e, p)
-l 159 162
-f 131 163 68 divided
-166 62 for p in [False, True]:
-181 63 for q in [False, True]:
-186 64 for n in [1, 2]:
-193 65 ops(p, q, n, "s")
-204 83 divided(False, 0)
-205 84 divided(True, 0)
-f 167 206 1 <module>
-210 62 for p in [False, True]:
+115 56 o = None if o is None else o + 1
+118 57 print(o)
+119 58 for a in [q and a, a]:
+123 59 print(a)
+f 37 126 9 ops
+129 68 def divided(p: bool, zero: int) -> None:
+133 69 q = p
+134 70 try:
+136 71 p = 0 / p >= 0
+139 72 print(p)
+l 135 140
+142 74 print(e, p)
+l 141 144
+145 75 p = q
+146 76 try:
+148 77 p = zero != 1 > 0 % p
+156 78 print(p)
+l 147 157
+159 80 print(e, p)
+l 158 161
+f 130 162 68 divided
+165 62 for p in [False, True]:
+180 63 for q in [False, True]:
+185 64 for n in [1, 2]:
+192 65 ops(p, q, n, "s")
+203 83 divided(False, 0)
+204 84 divided(True, 0)
+f 166 205 1 <module>
+209 62 for p in [False, True]:

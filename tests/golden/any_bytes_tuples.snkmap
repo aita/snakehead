@@ -46,22 +46,22 @@ f 163 209 36 parts
 234 56 ba = bytearray(b"xy")
 236 57 some: tuple[int, ...] = (1, 2, 3)
 238 58 maybe: tuple[str | None, int] = (None, 4)
-243 59 print(kind(b"a\x00"), "|", kind(b""), "|", kind(ba), "|", ba)
-255 60 print(kind((1, "a")), "|", kind(("a", b"b")), "|", kind(some), "|", kind(maybe), "|", kind(((1, 2), "z")))
-273 61 print(kind("s"), "|", kind(3), "|", kind(True), "|", kind(None), "|", kind([1.5]))
-288 62 print(matched(b"az"), matched(ba), matched((1, 2)), matched("t"))
-305 63 for p in parts(3):
-308 64 if isinstance(p, tuple):
-310 65 a, b = p[0], p[1]
-322 66 print(kind(a), kind(b))
-332 67 print(Box((1, 2)).size(), Box(b"abc").size(), Box("x").size())
-341 68 d: dict[str, Any] = {"b": b"1", "t": (1, 2)}
-347 69 print(kind(d["b"]), kind(d["t"]))
-355 70 try:
-357 71 narrow(bytes, d["t"])
-l 356 360
-362 73 print(e)
-l 361 364
-f 213 365 55 main
-368 76 main()
-f 369 373 1 <module>
+242 59 print(kind(b"a\x00"), "|", kind(b""), "|", kind(ba), "|", ba)
+254 60 print(kind((1, "a")), "|", kind(("a", b"b")), "|", kind(some), "|", kind(maybe), "|", kind(((1, 2), "z")))
+272 61 print(kind("s"), "|", kind(3), "|", kind(True), "|", kind(None), "|", kind([1.5]))
+287 62 print(matched(b"az"), matched(ba), matched((1, 2)), matched("t"))
+304 63 for p in parts(3):
+307 64 if isinstance(p, tuple):
+309 65 a, b = p[0], p[1]
+321 66 print(kind(a), kind(b))
+331 67 print(Box((1, 2)).size(), Box(b"abc").size(), Box("x").size())
+340 68 d: dict[str, Any] = {"b": b"1", "t": (1, 2)}
+346 69 print(kind(d["b"]), kind(d["t"]))
+354 70 try:
+356 71 narrow(bytes, d["t"])
+l 355 359
+361 73 print(e)
+l 360 363
+f 213 364 55 main
+367 76 main()
+f 368 372 1 <module>

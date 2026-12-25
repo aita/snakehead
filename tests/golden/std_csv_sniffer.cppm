@@ -66,7 +66,7 @@ struct Pipes : ::snk::csv::_core::Dialect {
 
     SNK_SMALL snakehead::str snk_h_get0_lineterminator() override;
 
-    SNK_SMALL std::variant<snakehead::str, std::monostate> snk_h_get0_quotechar() override;
+    SNK_SMALL snakehead::Optional<snakehead::str> snk_h_get0_quotechar() override;
 
     SNK_SMALL snakehead::Int snk_h_get0_quoting() override;
 

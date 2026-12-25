@@ -25,4 +25,4 @@ def fabs(x: float) -> float: noalloc
 def isfinite(x: float) -> bool: noalloc
 def _bit_length(n: int) -> int: noalloc; escapes n
 def $init() -> None: may raise ValueError; noalloc
-cpp-interface 7302b5e7bc990378821b428f458b5945
+cpp-interface 6944b1779344b638bfa48af87ec0578c

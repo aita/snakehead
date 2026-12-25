@@ -1,27 +1,27 @@
 snakehead-sourcemap 1
 file generic_base_operators.cppm generic_base_operators.py
-25 8 class Bag[T]:
-60 35 class Ints(Bag[int]):
-78 11 def __init__(self, xs: list[T]) -> None:
-80 12 self.xs = xs
-81 13 Bag.made += 1
-88 15 def __len__(self) -> int:
-90 16 return len(self.xs)
-94 18 def __iter__(self) -> Iterator[T]:
-98 19 return iter(self.xs)
-f 95 99 18 __iter__
-102 21 def __getitem__(self, i: int) -> T:
-107 22 return self.xs[i]
-f 103 110 21 __getitem__
-113 24 def __contains__(self, x: object) -> bool:
-115 25 return len(self.xs) > 2
-119 27 def __add__(self, o: "Bag[T]") -> "Bag[T]":
-124 28 return Bag(self.xs + o.xs)
-f 120 125 27 __add__
-128 30 def __iadd__(self, o: "Bag[T]") -> Self:
-132 31 self.xs = self.xs + o.xs
-133 32 return self
-f 129 134 30 __iadd__
+31 8 class Bag[T]:
+66 35 class Ints(Bag[int]):
+84 11 def __init__(self, xs: list[T]) -> None:
+86 12 self.xs = xs
+87 13 Bag.made += 1
+94 15 def __len__(self) -> int:
+96 16 return len(self.xs)
+100 18 def __iter__(self) -> Iterator[T]:
+104 19 return iter(self.xs)
+f 101 105 18 __iter__
+108 21 def __getitem__(self, i: int) -> T:
+113 22 return self.xs[i]
+f 109 116 21 __getitem__
+119 24 def __contains__(self, x: object) -> bool:
+121 25 return len(self.xs) > 2
+125 27 def __add__(self, o: "Bag[T]") -> "Bag[T]":
+130 28 return Bag(self.xs + o.xs)
+f 126 131 27 __add__
+134 30 def __iadd__(self, o: "Bag[T]") -> Self:
+138 31 self.xs = self.xs + o.xs
+139 32 return self
+f 135 140 30 __iadd__
 file generic_base_operators.impl.cpp generic_base_operators.py
 23 38 def total(self) -> int:
 28 39 more = self.default if self.default is not None else 0
@@ -34,26 +34,26 @@ f 24 84 38 total
 96 43 a = Ints([1, 2])
 106 44 a += Ints([5])
 113 45 a.default = 10
-127 47 len(a),
-130 48 a[0],
-132 46 print(
-134 50 [x for x in a],
-135 46 print(
-137 50 [x for x in a],
-l 141 145
-l 146 147
-148 51 a.total(),
-150 52 len(a + a),
-154 53 bool(Ints([])),
-158 46 print(
-159 47 len(a),
-160 48 a[0],
-161 51 a.total(),
-162 52 len(a + a),
-163 53 bool(Ints([])),
-165 56 b = a
-168 57 b += a
-174 58 b.default = None
-179 59 print(b.total(), a.total(), b is a)
-f 88 186 1 <module>
-190 9 made = 0
+126 47 len(a),
+129 48 a[0],
+131 46 print(
+133 50 [x for x in a],
+134 46 print(
+136 50 [x for x in a],
+l 140 144
+l 145 146
+147 51 a.total(),
+149 52 len(a + a),
+153 53 bool(Ints([])),
+157 46 print(
+158 47 len(a),
+159 48 a[0],
+160 51 a.total(),
+161 52 len(a + a),
+162 53 bool(Ints([])),
+164 56 b = a
+167 57 b += a
+173 58 b.default = None
+177 59 print(b.total(), a.total(), b is a)
+f 88 184 1 <module>
+188 9 made = 0

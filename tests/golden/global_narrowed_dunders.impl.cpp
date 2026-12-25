@@ -145,7 +145,7 @@ snakehead::Int Clearing::make(snakehead::Int w)
     ::snk::global_narrowed_dunders::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
             SNK_ROOTS(this, w, (Clearing*) snk_h_new_0_Clearing_0_1);
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         // L87: c = (cls(), cur.k)
         Clearing* snk_h_new_0_Clearing_0_1 = snk_h_new_0_Clearing_0();
                 SNK_KEEP(snk_h_new_0_Clearing_0_1); SNK_CHECK(87);
@@ -210,7 +210,7 @@ SNK_SMALL snakehead::Int truth_if(snakehead::Int w)
 
     ::snk::global_narrowed_dunders::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         // L127: if bag:
         //           return cur.k
         bool _bool_1 = ::snk::global_narrowed_dunders::bag->snk_u_ZuZubool_Zu();  SNK_CHECK(127);
@@ -230,7 +230,7 @@ SNK_SMALL snakehead::Int truth_not(snakehead::Int w)
 
     ::snk::global_narrowed_dunders::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         // L136: if not bag:
         //           return 0
         bool _bool_1 = ::snk::global_narrowed_dunders::bag->snk_u_ZuZubool_Zu();  SNK_CHECK(136);
@@ -251,7 +251,7 @@ SNK_SMALL snakehead::Int truth_and(snakehead::Int w)
 
     ::snk::global_narrowed_dunders::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         // L146: if bag and True:
         //           return cur.k
         bool _bool_1 = ::snk::global_narrowed_dunders::bag->snk_u_ZuZubool_Zu();  SNK_CHECK(146);
@@ -271,7 +271,7 @@ SNK_SMALL snakehead::Int truth_and_read(snakehead::Int w)
 
     ::snk::global_narrowed_dunders::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         // L155: if bag and cur.k > 0:
         //           return 1
         bool _bool_1 = ::snk::global_narrowed_dunders::bag->snk_u_ZuZubool_Zu();  SNK_CHECK(155);
@@ -292,7 +292,7 @@ SNK_SMALL snakehead::Int truth_or(snakehead::Int w)
 
     ::snk::global_narrowed_dunders::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         // L164: if bag or True:
         //           return cur.k
         bool _bool_1 = ::snk::global_narrowed_dunders::bag->snk_u_ZuZubool_Zu();  SNK_CHECK(164);
@@ -312,7 +312,7 @@ SNK_SMALL snakehead::Int truth_pass(snakehead::Int w)
 
     ::snk::global_narrowed_dunders::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         // L173: if bag:
         //           pass
         bool _bool_1 = ::snk::global_narrowed_dunders::bag->snk_u_ZuZubool_Zu();  SNK_CHECK(173);
@@ -332,7 +332,7 @@ SNK_SMALL snakehead::Int truth_ifexp(snakehead::Int w)
 
     ::snk::global_narrowed_dunders::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         // L183: return cur.k if bag else 0
         bool _bool_1 = ::snk::global_narrowed_dunders::bag->snk_u_ZuZubool_Zu();  SNK_CHECK(183);
         snakehead::Int value_1;
@@ -354,7 +354,7 @@ snakehead::Int truth_while(snakehead::Int w)
 
     ::snk::global_narrowed_dunders::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         // L191: while bag:
         //           return cur.k
         while (true) {
@@ -377,7 +377,7 @@ SNK_SMALL snakehead::Int truth_guard(snakehead::Int w)
 
     ::snk::global_narrowed_dunders::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         // L201: _ if bag:
         bool _bool_1 = ::snk::global_narrowed_dunders::bag->snk_u_ZuZubool_Zu();  SNK_CHECK(201);
         if (_bool_1) {
@@ -396,7 +396,7 @@ SNK_SMALL snakehead::Int truth_assert(snakehead::Int w)
 
     ::snk::global_narrowed_dunders::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         // L210: assert bag
         bool _bool_1 = ::snk::global_narrowed_dunders::bag->snk_u_ZuZubool_Zu();  SNK_CHECK(210);
         if (!_bool_1) {
@@ -417,7 +417,7 @@ SNK_SMALL snakehead::Int truth_len(snakehead::Int w)
     ::snk::global_narrowed_dunders::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
             SNK_ROOTS((snakehead::Int) tmp_1);
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         // L219: if sized:
         //           return cur.k
         snakehead::Int _len_1 = ::snk::global_narrowed_dunders::sized->snk_u_ZuZulen_Zu();
@@ -439,7 +439,7 @@ SNK_SMALL snakehead::Int truth_bool(snakehead::Int w)
 
     ::snk::global_narrowed_dunders::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         bool t = ::snk::global_narrowed_dunders::bag->snk_u_ZuZubool_Zu();  SNK_CHECK(228);
         // L229: return cur.k + t
         SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_dunders::cur, "k"), 229);
@@ -456,7 +456,7 @@ SNK_SMALL snakehead::Int length(snakehead::Int w)
     ::snk::global_narrowed_dunders::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
             SNK_ROOTS((snakehead::Int) tmp_1);
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         // L237: return len(bag) + cur.k
         snakehead::Int _len_1 = ::snk::global_narrowed_dunders::bag->snk_u_ZuZulen_Zu();
                 SNK_CHECK(237);
@@ -475,7 +475,7 @@ SNK_SMALL snakehead::Int index(snakehead::Int w)
 
     ::snk::global_narrowed_dunders::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         // L245: return bag[0] + cur.k
         snakehead::Int _getitem_1 = ::snk::global_narrowed_dunders::bag->snk_u_ZuZugetitem_Zu(0);
                 SNK_CHECK(245);
@@ -492,7 +492,7 @@ SNK_SMALL snakehead::Int equal(snakehead::Int w)
 
     ::snk::global_narrowed_dunders::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         // L253: return (1 if bag == bag else 0) + cur.k
         bool eq_1 = ::snk::global_narrowed_dunders::bag->eq_(::snk::global_narrowed_dunders::bag);
                 SNK_CHECK_GC(253);
@@ -511,7 +511,7 @@ SNK_SMALL snakehead::Int contains(snakehead::Int w)
 
     ::snk::global_narrowed_dunders::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         // L261: return (1 if 3 in bag else 0) + cur.k
         bool _contains_1 = ::snk::global_narrowed_dunders::bag->snk_u_ZuZucontains_Zu(
                 snakehead::box(snakehead::Int(3)));  SNK_CHECK_GC(261);
@@ -534,7 +534,7 @@ snakehead::Int loop(snakehead::Int w)
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
             SNK_ROOTS(result, (snakehead::Int) x, (snakehead::Iterator<snakehead::Int>*) _iter_1,
                     (snakehead::Iterator<snakehead::Int>*) generator_1);
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         snakehead::Int x;  SNK_KEEP(x);
         // L269: for x in bag:
         //           return cur.k + x
@@ -570,7 +570,7 @@ snakehead::Int loop_later(snakehead::Int w)
 
     ::snk::global_narrowed_dunders::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         snakehead::Int t = 0;
         for (std::int64_t i = 0; i < 3; ) {  SNK_GC_WITH(t); SNK_POLL(279);
             const std::int64_t i_end_1 = snakehead::range_block_end(i, 3, 1);
@@ -597,7 +597,7 @@ snakehead::Int loop_while(snakehead::Int w)
 
     ::snk::global_narrowed_dunders::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         snakehead::Int i = 0;
         while (i < 3) {  SNK_GC_WITH(i); SNK_POLL(292);
             // L293: i += cur.k
@@ -620,7 +620,7 @@ SNK_SMALL snakehead::Int biggest(snakehead::Int w)
     ::snk::global_narrowed_dunders::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
             SNK_ROOTS((snakehead::Int) tmp_1);
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         // L303: return max(len(bag), cur.k)
         snakehead::Int _len_1 = ::snk::global_narrowed_dunders::bag->snk_u_ZuZulen_Zu();
                 SNK_CHECK(303);
@@ -641,7 +641,7 @@ SNK_SMALL snakehead::Int pair(snakehead::Int w)
     ::snk::global_narrowed_dunders::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
             SNK_ROOTS((snakehead::Int) tmp_1);
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         // L311: t = (len(bag), cur.k)
         snakehead::Int _len_1 = ::snk::global_narrowed_dunders::bag->snk_u_ZuZulen_Zu();
                 SNK_CHECK(311);
@@ -664,7 +664,7 @@ SNK_SMALL snakehead::Int text(snakehead::Int w)
     ::snk::global_narrowed_dunders::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
             SNK_ROOTS((snakehead::str) s);
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         // L320: s = f"{shown}"
         snakehead::str _format_1 = ::snk::global_narrowed_dunders::shown->format_("");
                 SNK_CHECK(320);
@@ -684,7 +684,7 @@ SNK_SMALL snakehead::Int text_same(snakehead::Int w)
     ::snk::global_narrowed_dunders::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
             SNK_ROOTS((snakehead::str) _format_1, (snakehead::str) value_1);
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         // L329: s = f"{shown}{cur.k}"
         snakehead::str _format_1 = ::snk::global_narrowed_dunders::shown->format_("");
                 SNK_KEEP(_format_1); SNK_CHECK(329);
@@ -705,7 +705,7 @@ snakehead::Int printed(snakehead::Int w)
 
     ::snk::global_narrowed_dunders::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         // L338: print(shown, cur.k)
         Shown* snk_h_print_arg0_338_8 = ::snk::global_narrowed_dunders::shown;
         // L338: print(shown, cur.k)
@@ -726,7 +726,7 @@ SNK_SMALL snakehead::Int enum_text(snakehead::Int w)
 
     ::snk::global_narrowed_dunders::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         snakehead::str s = ::snk::global_narrowed_dunders::Mode_str_(Mode::FAST);  SNK_CHECK(347);
         // L348: return cur.k + len(s)
         SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_dunders::cur, "k"), 348);
@@ -743,7 +743,7 @@ SNK_SMALL snakehead::Int enum_format(snakehead::Int w)
     ::snk::global_narrowed_dunders::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
             SNK_ROOTS((snakehead::str) s);
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         // L356: s = f"{Mode.FAST}"
         snakehead::str Mode_str_1 = ::snk::global_narrowed_dunders::Mode_str_(Mode::FAST);
                 SNK_CHECK(356);
@@ -762,7 +762,7 @@ SNK_SMALL snakehead::Int enum_same(snakehead::Int w)
 
     ::snk::global_narrowed_dunders::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         // L365: return len(str(Mode.FAST)) + cur.k
         snakehead::str Mode_str_1 = ::snk::global_narrowed_dunders::Mode_str_(Mode::FAST);
                 SNK_CHECK(365);
@@ -781,7 +781,7 @@ SNK_SMALL snakehead::Int enum_property(snakehead::Int w)
 
     ::snk::global_narrowed_dunders::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         // L373: return Mode.FAST.rank + cur.k
         snakehead::Int Mode_rank_1 = ::snk::global_narrowed_dunders::Mode_rank(Mode::FAST);
                 SNK_CHECK(373);
@@ -798,7 +798,7 @@ SNK_SMALL snakehead::Int enum_property_before(snakehead::Int w)
 
     ::snk::global_narrowed_dunders::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         snakehead::Int t = ::snk::global_narrowed_dunders::Mode_rank(Mode::FAST);  SNK_CHECK(381);
         // L382: return cur.k + t
         SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_dunders::cur, "k"), 382);
@@ -815,7 +815,7 @@ SNK_SMALL snakehead::Int enum_repr(snakehead::Int w)
     ::snk::global_narrowed_dunders::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
             SNK_ROOTS((snakehead::str) s);
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         snakehead::str s = snakehead::str(repr_text(Mode::FAST));  SNK_KEEP(s); SNK_GC();
         // L391: return cur.k + len(s)
         SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_dunders::cur, "k"), 391);
@@ -831,7 +831,7 @@ SNK_SMALL snakehead::Int getter(snakehead::Int w)
 
     ::snk::global_narrowed_dunders::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         // L399: return cur.p + cur.k
         snakehead::Int p_1 = ::snk::global_narrowed_dunders::cur->p();  SNK_CHECK(399);
         SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_dunders::cur, "k"), 399);
@@ -847,7 +847,7 @@ SNK_SMALL snakehead::Int getter_before(snakehead::Int w)
 
     ::snk::global_narrowed_dunders::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         snakehead::Int t = ::snk::global_narrowed_dunders::cur->p();  SNK_CHECK(407);
         // L408: return t + cur.k
         SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_dunders::cur, "k"), 408);
@@ -863,7 +863,7 @@ SNK_SMALL snakehead::Int setter(snakehead::Int w)
 
     ::snk::global_narrowed_dunders::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         ::snk::global_narrowed_dunders::bag->snk_h_set_q(3);  SNK_CHECK(416);
         // L417: return cur.k
         SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_dunders::cur, "k"), 417);
@@ -880,7 +880,7 @@ SNK_SMALL snakehead::Int made(snakehead::Int w)
     snakehead::stack<Clearing> clearing_obj;  SNK_KEEP(clearing_obj);
     ::snk::global_narrowed_dunders::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         Clearing* n = snakehead::init(clearing_obj.make());  SNK_CHECK_GC(425);
         // L426: return cur.k
         SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_dunders::cur, "k"), 426);
@@ -897,7 +897,7 @@ snakehead::Int class_made(snakehead::Int w)
     ::snk::global_narrowed_dunders::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
             SNK_ROOTS((snakehead::Int) make_1);
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         // L434: return Clearing.make(1)
         snakehead::Int make_1 = snakehead::class_object<Clearing>()->make(1);
                 SNK_KEEP(make_1); SNK_CHECK_GC(434);
@@ -912,7 +912,7 @@ snakehead::Int lambda_closure_0::operator()()
 
     // L442: 1 if cur is None else cur.k
     snakehead::Int value_1;
-    if (::snk::global_narrowed_dunders::cur == nullptr) {
+    if (::snk::global_narrowed_dunders::cur == snakehead::none) {
         value_1 = snakehead::Int(1);
     } else {
         SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_dunders::cur, "k"), 442);
@@ -929,7 +929,7 @@ snakehead::Int lambda_later(snakehead::Int w)
     ::snk::global_narrowed_dunders::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
             SNK_ROOTS((snakehead::fn<snakehead::Int()>) f, (snakehead::Int) result_1);
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         snakehead::fn<snakehead::Int()> f = lambda_closure_0{};  SNK_KEEP(f);
         ::snk::global_narrowed_dunders::clear();
         // L444: return f() + cur.k
@@ -951,7 +951,7 @@ snakehead::Int handler(snakehead::Int w)
     ::snk::global_narrowed_dunders::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
             SNK_ROOTS(result);
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         SNK_TRY {
             ::snk::global_narrowed_dunders::clear();
             // L454: raise ValueError("x")
@@ -976,7 +976,7 @@ snakehead::Int final(snakehead::Int w)
 
     ::snk::global_narrowed_dunders::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         SNK_TRY {
             ::snk::global_narrowed_dunders::clear();
         } SNK_FINALLY {
@@ -1002,7 +1002,7 @@ snakehead::Int with_(snakehead::Int w)
     bool returning = false;
     ::snk::global_narrowed_dunders::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         // L476: with Clearing():
         //           return cur.k
         Clearing* clearing_1 = snakehead::init(clearing_obj.make());
@@ -1026,7 +1026,7 @@ SNK_SMALL snakehead::Int else_(snakehead::Int w)
 
     ::snk::global_narrowed_dunders::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         if (w > 100) {
             ::snk::global_narrowed_dunders::clear();
         } else {
@@ -1046,7 +1046,7 @@ SNK_SMALL snakehead::Int elif_(snakehead::Int w)
 
     ::snk::global_narrowed_dunders::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         if (w > 100) {
             return 1;
         } else {
@@ -1073,7 +1073,7 @@ SNK_SMALL snakehead::Int argument(snakehead::Int w)
     ::snk::global_narrowed_dunders::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
             SNK_ROOTS((snakehead::Int) tmp_1);
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         // L508: return add(len(bag), cur.k)
         snakehead::Int _len_1 = ::snk::global_narrowed_dunders::bag->snk_u_ZuZulen_Zu();
                 SNK_CHECK(508);
@@ -1094,7 +1094,7 @@ SNK_SMALL snakehead::Int augmented(snakehead::Int w)
     ::snk::global_narrowed_dunders::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
             SNK_ROOTS((snakehead::Int) t, (snakehead::Int) tmp_1);
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         snakehead::Int t = 1;  SNK_KEEP(t);
         // L517: t += len(bag)
         snakehead::Int _len_1 = ::snk::global_narrowed_dunders::bag->snk_u_ZuZulen_Zu();
@@ -1120,7 +1120,7 @@ snakehead::Int comprehension(snakehead::Int w)
             SNK_ROOTS((snakehead::Int) snk_h_sum_of_comp_527_19, (snakehead::Int) snk_h_v_x_527_19,
                     (snakehead::Iterator<snakehead::Int>*) _iter_1,
                     (snakehead::Iterator<snakehead::Int>*) generator_1);
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         // L527: return sum([x for x in bag]) + cur.k
         snakehead::Int snk_h_sum_of_comp_527_19 = 0;  SNK_KEEP(snk_h_sum_of_comp_527_19);
         snakehead::Int snk_h_v_x_527_19;  SNK_KEEP(snk_h_v_x_527_19);
@@ -1154,7 +1154,7 @@ SNK_SMALL snakehead::Int kept(snakehead::Int w)
 
     ::snk::global_narrowed_dunders::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         snakehead::Int a = 1 + 2;
         bool b = a < 3 || ::snk::global_narrowed_dunders::cur->k > 4;
         if (b && w >= 0) {
@@ -1173,7 +1173,7 @@ SNK_SMALL snakehead::Int kept_text(snakehead::Int w)
     ::snk::global_narrowed_dunders::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
             SNK_ROOTS((snakehead::str) s, (snakehead::str) value_1);
-    if (::snk::global_narrowed_dunders::cur != nullptr) {
+    if (::snk::global_narrowed_dunders::cur != snakehead::none) {
         snakehead::str s = snakehead::str("a") + snakehead::str("b");  SNK_KEEP(s); SNK_GC();
         // L548: return len(s + str(cur.k))
         snakehead::str value_1 = snakehead::format(s, ::snk::global_narrowed_dunders::cur->k);

@@ -50,9 +50,9 @@ void main()
                     (snakehead::str) base, (snakehead::shadow::ErasedWide) snk_held_27,
                     (snakehead::str) p, (snakehead::str) snk_u, (snakehead::str) snk_u_1,
                     (snakehead::str) tmp_2,
-                    (std::variant<snakehead::Int, std::monostate>) snk_h_part_operand_34_81,
+                    (snakehead::Optional<snakehead::Int>) snk_h_part_operand_34_81,
                     (snakehead::str) strerror_1, (snakehead::str) snk_u_2, (snakehead::str) tmp_3,
-                    (std::variant<snakehead::Int, std::monostate>) snk_h_part_operand_38_82,
+                    (snakehead::Optional<snakehead::Int>) snk_h_part_operand_38_82,
                     (snakehead::str) strerror_2);
     ::snk::shutil::rmtree(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
             std::in_place_index<1>, ::snk::os_realpath::ROOT}, true, nullptr);  SNK_CHECK_GC(21);
@@ -66,9 +66,9 @@ void main()
             ::snk::io::open(
             std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
             std::in_place_index<2>, ::snk::os_realpath::ROOT + "/file"}, "w", -1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, true);
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, true);
             SNK_KEEP(open_1); SNK_CHECK_GC(23);
     ::snk::io::TextIOWrapper* tmp_1 =
             snakehead::overload_member<4>(open_1, "open", "TextIOWrapper",
@@ -133,12 +133,11 @@ void main()
                 snakehead::str snk_u_1 = snakehead::type_attr_name(snakehead::type_of(e));
                         SNK_KEEP(snk_u_1);
                 snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK(34);
-                std::variant<snakehead::Int, std::monostate> snk_h_part_operand_34_81 =
+                snakehead::Optional<snakehead::Int> snk_h_part_operand_34_81 =
                         snakehead::os_error_errno(e);
                         SNK_KEEP(snk_h_part_operand_34_81); SNK_CHECK(34);
-                snakehead::Int snk_h_part_chosen_34_81 = snk_h_part_operand_34_81.index() != 1 &&
-                        *std::get_if<0>(&snk_h_part_operand_34_81) != 0
-                        ? *std::get_if<0>(&snk_h_part_operand_34_81) : snakehead::Int(0);
+                snakehead::Int snk_h_part_chosen_34_81 = snakehead::truthy(snk_h_part_operand_34_81)
+                        ? *snk_h_part_operand_34_81 : snakehead::Int(0);
                         SNK_KEEP(snk_h_part_operand_34_81); SNK_DROP(snk_h_part_operand_34_81);
                 snakehead::str strerror_1 = ::snk::os::strerror(snk_h_part_chosen_34_81);
                         SNK_KEEP(strerror_1); SNK_CHECK(34);
@@ -166,12 +165,11 @@ void main()
                 snakehead::str snk_u_2 = snakehead::type_attr_name(snakehead::type_of(e));
                         SNK_KEEP(snk_u_2);
                 snakehead::str tmp_3 = snakehead::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK(38);
-                std::variant<snakehead::Int, std::monostate> snk_h_part_operand_38_82 =
+                snakehead::Optional<snakehead::Int> snk_h_part_operand_38_82 =
                         snakehead::os_error_errno(e);
                         SNK_KEEP(snk_h_part_operand_38_82); SNK_CHECK(38);
-                snakehead::Int snk_h_part_chosen_38_82 = snk_h_part_operand_38_82.index() != 1 &&
-                        *std::get_if<0>(&snk_h_part_operand_38_82) != 0
-                        ? *std::get_if<0>(&snk_h_part_operand_38_82) : snakehead::Int(0);
+                snakehead::Int snk_h_part_chosen_38_82 = snakehead::truthy(snk_h_part_operand_38_82)
+                        ? *snk_h_part_operand_38_82 : snakehead::Int(0);
                         SNK_KEEP(snk_h_part_operand_38_82); SNK_DROP(snk_h_part_operand_38_82);
                 snakehead::str strerror_2 = ::snk::os::strerror(snk_h_part_chosen_38_82);
                         SNK_KEEP(strerror_2); SNK_CHECK(38);

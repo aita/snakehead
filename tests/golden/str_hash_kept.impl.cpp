@@ -195,9 +195,9 @@ void main()
                     SNK_DROP(tmp_14); SNK_CHECK(37);
             bool tmp_17 = snakehead::dyn::eq(h, tmp_16);  SNK_CHECK(37);
             snakehead::print(snk_u_3, tmp_15, tmp_17,
-                    snakehead::len(t) != 0 ? t.slice(-1,
-                    snakehead::len(t)) == t.slice(snakehead::len(t).value() - 1, snakehead::len(t))
-                    : true);  SNK_KEEP(snk_u_3);
+                    snakehead::len(t) != 0 ? t.slice(-1, snakehead::len(t)) ==
+                    t.slice(snakehead::len(t).value() - 1, snakehead::len(t)) : true);
+                    SNK_KEEP(snk_u_3);
         }
     }
     d = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of", {});  SNK_KEEP(d); SNK_CHECK_GC(38);

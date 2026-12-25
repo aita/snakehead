@@ -9,44 +9,44 @@ g 33
 f 41 45 13 fixed
 49 18 def ranged(n: int) -> str:
 53 19 if -(2**63) <= n < 2**63:
-59 20 return str(n)
-63 21 return "big"
-f 50 64 18 ranged
-68 25 def caught(n: int) -> str:
-73 26 try:
-75 27 return f"<{n}>"
-l 74 78
-79 29 return "too long"
-l 79 80
-81 26 try:
-f 69 82 25 caught
-86 33 def counted(k: i64) -> int:
-92 34 t = 0
-93 35 for i in range(10):
-94 36 print(i, end=" ")
-95 37 t += len(str(i))
-98 38 print(D(k, "a"), [k])
-104 39 return t
-f 87 105 33 counted
-109 53 def bounded(n: int, xs: list[int], s: str) -> None:
-115 54 print(f"{n:x}"[:5], f"{n:#b}"[:5], hex(n)[:5], xs.count(1), s.find("b"))
-119 55 for i, x in enumerate(xs, 1):
-125 56 print(i, i + 1, x == n)
-f 110 127 53 bounded
-130 42 print(
-144 43 fixed(i64(3), True, 1.5),
-146 44 ranged(7),
-148 45 ranged(10**5000),
-216 46 caught(10**5000),
-284 47 caught(4),
-286 48 counted(i64(2)),
-289 42 print(
-290 43 fixed(i64(3), True, 1.5),
-291 44 ranged(7),
-292 45 ranged(10**5000),
-293 46 caught(10**5000),
-294 47 caught(4),
-295 48 counted(i64(2)),
-298 59 bounded(10**5000, [1, 2], "ab")
-f 131 367 1 <module>
-371 42 print(
+60 20 return str(n)
+64 21 return "big"
+f 50 65 18 ranged
+69 25 def caught(n: int) -> str:
+74 26 try:
+76 27 return f"<{n}>"
+l 75 79
+80 29 return "too long"
+l 80 81
+82 26 try:
+f 70 83 25 caught
+87 33 def counted(k: i64) -> int:
+93 34 t = 0
+94 35 for i in range(10):
+95 36 print(i, end=" ")
+96 37 t += len(str(i))
+99 38 print(D(k, "a"), [k])
+105 39 return t
+f 88 106 33 counted
+110 53 def bounded(n: int, xs: list[int], s: str) -> None:
+116 54 print(f"{n:x}"[:5], f"{n:#b}"[:5], hex(n)[:5], xs.count(1), s.find("b"))
+120 55 for i, x in enumerate(xs, 1):
+126 56 print(i, i + 1, x == n)
+f 111 128 53 bounded
+131 42 print(
+145 43 fixed(i64(3), True, 1.5),
+147 44 ranged(7),
+149 45 ranged(10**5000),
+217 46 caught(10**5000),
+285 47 caught(4),
+287 48 counted(i64(2)),
+290 42 print(
+291 43 fixed(i64(3), True, 1.5),
+292 44 ranged(7),
+293 45 ranged(10**5000),
+294 46 caught(10**5000),
+295 47 caught(4),
+296 48 counted(i64(2)),
+299 59 bounded(10**5000, [1, 2], "ab")
+f 132 368 1 <module>
+372 42 print(

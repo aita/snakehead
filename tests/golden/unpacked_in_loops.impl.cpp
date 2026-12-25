@@ -145,8 +145,8 @@ snakehead::Int run(snakehead::Int steps)
                     q = ::snk::unpacked_in_loops::pick(boxes, 0);
                             SNK_KEEP(snk_held_5); SNK_CHECK(26);
                 }
-                for (std::int64_t k = 0;
-                        k < static_cast<std::int64_t>(static_cast<std::uint64_t>(step) & 3ULL); ) {
+                for (std::int64_t k = 0; k <
+                        static_cast<std::int64_t>(static_cast<std::uint64_t>(step) & 3ULL); ) {
                             SNK_GC_POLL(27);
                     const std::int64_t k_end_1 =
                             snakehead::range_block_end(k,

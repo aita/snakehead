@@ -15,6 +15,12 @@ export module threads_or_operand;
 
 import snakehead;
 
+namespace snk::threads_or_operand {
+
+using snakehead::operator*;
+
+}  // namespace snk::threads_or_operand
+
 export namespace snk::threads_or_operand {
 
 inline constexpr const char* snk_file_ = "threads_or_operand.py";
@@ -55,7 +61,7 @@ export namespace snk::threads_or_operand {
 struct H : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<snakehead::str, std::monostate> s{};
+    snakehead::Optional<snakehead::str> s{};
 
     // L7: def __init__(self) -> None:
     SNK_SMALL void init_();

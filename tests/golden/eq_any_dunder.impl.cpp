@@ -90,7 +90,7 @@ void main()
             (snakehead::stack<Box>) box_obj_2, (snakehead::stack<Box>) box_obj_3,
             (snakehead::stack<Box>) box_obj_4, (snakehead::stack<Box>) box_obj_5, (Key*) a,
             (Key*) b, (Key*) c, (snakehead::set<Key*>) s, (snakehead::dict<Key*, snakehead::Int>) d,
-            (snakehead::Int) item_1, (std::variant<snakehead::Int, std::monostate>) tmp_5,
+            (snakehead::Int) item_1, (snakehead::Optional<snakehead::Int>) tmp_5,
             (snakehead::Int) tmp_6, (snakehead::Int) tmp_7, (snakehead::Int) item_2,
             (snakehead::list<Key*>) xs, (snakehead::Int) tmp_9, (snakehead::Int) tmp_10,
             (Key*) item_3, (Ne*) n1, (Ne*) n2);
@@ -135,7 +135,7 @@ void main()
     bool tmp_4 = d.contains(b);  SNK_KEEP(b); SNK_CHECK_GC(45);
     snakehead::Int item_1{};
     SNK_REQUIRE(d.item(b, item_1), 45);  SNK_KEEP(item_1); SNK_GC();
-    std::variant<snakehead::Int, std::monostate> tmp_5 = d.get_or_none(b);
+    snakehead::Optional<snakehead::Int> tmp_5 = d.get_or_none(b);
             SNK_KEEP(tmp_5, b); SNK_CHECK_GC(45);
     snakehead::Int tmp_6 = snakehead::len(d);  SNK_KEEP(tmp_6); SNK_CHECK(45);
     snakehead::print(tmp_4, item_1, ::snk::eq_any_dunder::union_text_(tmp_5), tmp_6);

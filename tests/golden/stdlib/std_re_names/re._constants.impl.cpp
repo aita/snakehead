@@ -36,7 +36,7 @@ namespace snk::re::_constants {
 //         None:
 void PatternError::init_(snakehead::str msg,
         std::variant<snakehead::bytes, snakehead::str, std::monostate> pattern,
-        std::variant<snakehead::Int, std::monostate> pos)
+        snakehead::Optional<snakehead::Int> pos)
 {
     SNK_LIB_FRAME(void);
 
@@ -44,28 +44,26 @@ void PatternError::init_(snakehead::str msg,
     this->pattern =
             snakehead::stored<std::variant<snakehead::bytes, snakehead::str, std::monostate>>(this,
             pattern);
-    this->pos = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this, pos);
-    this->lineno = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-    this->colno = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+    this->pos = snakehead::stored<snakehead::Optional<snakehead::Int>>(this, pos);
+    this->lineno = snakehead::stored<snakehead::Optional<snakehead::Int>>(this,
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
+    this->colno = snakehead::stored<snakehead::Optional<snakehead::Int>>(this,
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_ROOTS_IN(snakehead::ctx(), this, msg, pattern, pos, (snakehead::str) value_1,
                     (snakehead::str) text, (snakehead::Int) lineno, (snakehead::Int) colno);
-    if (pattern.index() != 2 && pos.index() != 1) {
+    if (pattern != snakehead::none && pos != snakehead::none) {
         // L46: msg = f"{msg} at position {pos}"
-        snakehead::str value_1 = snakehead::format(msg, " at position ", *std::get_if<0>(&pos));
+        snakehead::str value_1 = snakehead::format(msg, " at position ", *pos);
                 SNK_KEEP(value_1, msg, pos); SNK_CHECK(46);
         msg = value_1;  SNK_KEEP(msg);
         snakehead::str text = pattern.index() == 1 ? *std::get_if<1>(&pattern)
                 : (*std::get_if<0>(&pattern)).decode_latin1();  SNK_KEEP(text, pattern);
-        snakehead::Int lineno = text.count("\n", 0, *std::get_if<0>(&pos)) + 1;
-                SNK_KEEP(lineno, pos);
-        snakehead::Int colno = *std::get_if<0>(&pos) - text.rfind("\n", 0, *std::get_if<0>(&pos));
-                SNK_KEEP(colno, pos);
-        this->lineno = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, lineno});
-        this->colno = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, colno});
+        snakehead::Int lineno = text.count("\n", 0, *pos) + 1;  SNK_KEEP(lineno, pos);
+        snakehead::Int colno = *pos - text.rfind("\n", 0, *pos);  SNK_KEEP(colno, pos);
+        this->lineno = snakehead::stored<snakehead::Optional<snakehead::Int>>(this,
+                snakehead::Optional<snakehead::Int>{snakehead::some, lineno});
+        this->colno = snakehead::stored<snakehead::Optional<snakehead::Int>>(this,
+                snakehead::Optional<snakehead::Int>{snakehead::some, colno});
         if (text.contains("\n")) {
             // L53: msg = f"{msg} (line {lineno}, column {colno})"
             snakehead::str value_2 = snakehead::format(msg, " (line ", lineno, ", column ", colno,

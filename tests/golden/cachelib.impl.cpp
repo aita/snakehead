@@ -132,7 +132,7 @@ SNK_SMALL snakehead::Int square(snakehead::Int x, snakehead::str name)
 {
     return snakehead::init_rooted(snakehead::make<::snk::functools::CacheInfo>(),
             ::snk::cachelib::snk_h_hits_square, ::snk::cachelib::snk_h_misses_square,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
             snakehead::len(::snk::cachelib::snk_h_cache_square));
 }
 
@@ -243,7 +243,7 @@ namespace snk::cachelib {
 {
     return snakehead::init_rooted(snakehead::make<::snk::functools::CacheInfo>(),
             ::snk::cachelib::snk_h_hits_Zuprivate, ::snk::cachelib::snk_h_misses_Zuprivate,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1},
+            snakehead::Optional<snakehead::Int>{snakehead::some, 1},
             snakehead::len(::snk::cachelib::snk_h_cache_Zuprivate));
 }
 
@@ -322,7 +322,7 @@ snakehead::Int snk_h_value_ShapeZd_area(const Shape& snk_h_self, snakehead::Int 
 {
     return snakehead::init_rooted(snakehead::make<::snk::functools::CacheInfo>(),
             ::snk::cachelib::snk_h_hits_ShapeZd_area, ::snk::cachelib::snk_h_misses_ShapeZd_area,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
             snakehead::len(::snk::cachelib::snk_h_cache_ShapeZd_area));
 }
 

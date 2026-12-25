@@ -143,12 +143,12 @@ inline snakehead::dict<std::pair<snakehead::Int, snakehead::Int>,
         nullptr);
 inline snakehead::Int snk_h_hits_again{};
 inline snakehead::Int snk_h_misses_again{};
-inline snakehead::dict<std::tuple<snakehead::Int, std::variant<snakehead::str, std::monostate>,
-        std::variant<snakehead::Int, std::monostate>>,
-        std::variant<snakehead::str, std::monostate>> snk_h_cache_maybe =
-        snakehead::dict<std::tuple<snakehead::Int, std::variant<snakehead::str, std::monostate>,
-        std::variant<snakehead::Int, std::monostate>>,
-        std::variant<snakehead::str, std::monostate>>::of_object(nullptr);
+inline snakehead::dict<std::tuple<snakehead::Int, snakehead::Optional<snakehead::str>,
+        snakehead::Optional<snakehead::Int>>,
+        snakehead::Optional<snakehead::str>> snk_h_cache_maybe =
+        snakehead::dict<std::tuple<snakehead::Int, snakehead::Optional<snakehead::str>,
+        snakehead::Optional<snakehead::Int>>,
+        snakehead::Optional<snakehead::str>>::of_object(nullptr);
 inline snakehead::Int snk_h_hits_maybe{};
 inline snakehead::Int snk_h_misses_maybe{};
 inline snakehead::dict<snakehead::Int, snakehead::Int> snk_h_cache_now =
@@ -248,30 +248,27 @@ void snk_h_clear_again();
 namespace snk::functools_cache_calls {
 
 // L30: @cache def maybe(s: str | None, k: int | None = None) -> str | None:
-SNK_SMALL std::variant<snakehead::str, std::monostate> _decorated_maybe(
-        std::variant<snakehead::str, std::monostate> s,
-        std::variant<snakehead::Int, std::monostate> k =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+SNK_SMALL snakehead::Optional<snakehead::str> _decorated_maybe(
+        snakehead::Optional<snakehead::str> s,
+        snakehead::Optional<snakehead::Int> k =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
 }  // namespace snk::functools_cache_calls
 
 export namespace snk::functools_cache_calls {
 
 // L30: e def maybe(s: str | None, k: int | None = None) -> str | None:
-std::variant<snakehead::str, std::monostate> snk_h_cached_maybe(snakehead::Int snk_h_how,
-        std::variant<snakehead::str, std::monostate> s,
-        std::variant<snakehead::Int, std::monostate> k);
+snakehead::Optional<snakehead::str> snk_h_cached_maybe(snakehead::Int snk_h_how,
+        snakehead::Optional<snakehead::str> s, snakehead::Optional<snakehead::Int> k);
 
 // L30: def maybe(s: str | None, k: int | None = None) -> str | None:
-std::variant<snakehead::str, std::monostate> snk_h_value_maybe(
-        std::variant<snakehead::str, std::monostate> s,
-        std::variant<snakehead::Int, std::monostate> k);
+snakehead::Optional<snakehead::str> snk_h_value_maybe(snakehead::Optional<snakehead::str> s,
+        snakehead::Optional<snakehead::Int> k);
 
 // L30: def maybe(s: str | None, k: int | None = None) -> str | None:
-SNK_SMALL std::variant<snakehead::str, std::monostate> maybe(
-        std::variant<snakehead::str, std::monostate> s,
-        std::variant<snakehead::Int, std::monostate> k =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+SNK_SMALL snakehead::Optional<snakehead::str> maybe(snakehead::Optional<snakehead::str> s,
+        snakehead::Optional<snakehead::Int> k =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
 // L30: def maybe(s: str | None, k: int | None = None) -> str | None:
 ::snk::functools::CacheInfo* snk_h_info_maybe();

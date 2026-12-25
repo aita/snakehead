@@ -70,18 +70,16 @@ struct Value {
 };
 
 // L28: def classes(d: Data | None, v: Value | None) -> None:
-void classes(Data* d, std::variant<Value, std::monostate> v);
+void classes(Data* d, snakehead::Optional<Value> v);
 
 // L35: def side(c: C | None) -> C | None:
 SNK_SMALL C* side(C* c);
 
 // L40: def f(c: C | None, i: int | None, s: str | None, x: list[int] | None, t: tuple[int, C |
 //         None] | None, g: float | None,) -> None:
-void f(C* c, std::variant<snakehead::Int, std::monostate> i,
-        std::variant<snakehead::str, std::monostate> s,
-        std::variant<snakehead::list<snakehead::Int>, std::monostate> x,
-        std::variant<std::pair<snakehead::Int, C*>, std::monostate> t,
-        std::variant<double, std::monostate> g);
+void f(C* c, snakehead::Optional<snakehead::Int> i, snakehead::Optional<snakehead::str> s,
+        snakehead::Optional<snakehead::list<snakehead::Int>> x,
+        snakehead::Optional<std::pair<snakehead::Int, C*>> t, snakehead::Optional<double> g);
 
 // optional_equals_none.py's top, which the initialisation runs.
 void snk_h_top();

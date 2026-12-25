@@ -50,7 +50,7 @@ snakehead::Int churn(snakehead::Int rounds)
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(19);
             Node* node = snakehead::init(snakehead::make<Node>(), i_big_1);  SNK_KEEP(node);
-            if (!(node->me != nullptr)) {
+            if (!(node->me != snakehead::none)) {
                 snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK(21);
             }
             // L22: total += node.me.n
@@ -64,7 +64,7 @@ snakehead::Int churn(snakehead::Int rounds)
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
                 Node* node = snakehead::init(snakehead::make<Node>(), i);  SNK_KEEP(node);
-                if (!(node->me != nullptr)) {
+                if (!(node->me != snakehead::none)) {
                     snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK(21);
                 }
                 // L22: total += node.me.n

@@ -126,7 +126,7 @@ void main()
     Box* maybe = ::snk::overloads::find("", true);  SNK_KEEP(maybe); SNK_CHECK(63);
     // L64: print(maybe is None, find("x", missing_ok=False))
     Box* find_2 = ::snk::overloads::find("x", false);  SNK_CHECK(64);
-    snakehead::print(maybe == nullptr, find_2);  SNK_DROP(maybe); SNK_CHECK_GC(64);
+    snakehead::print(maybe == snakehead::none, find_2);  SNK_DROP(maybe); SNK_CHECK_GC(64);
     // L65: print(scale(2), scale(1.5), scale(2, by=10), scale(x=0.5, by=4))
     std::variant<double, snakehead::Int> scale_1 =
             ::snk::overloads::scale(std::variant<double, snakehead::Int>{std::in_place_index<1>, 2},

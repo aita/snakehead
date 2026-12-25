@@ -123,7 +123,7 @@ void snk_h_top()
 
     ::snk::traceback::snk_h_init();
             SNK_ROOTS((snakehead::Int) k_2, (snakehead::str) snk_u,
-                    (std::variant<snakehead::Int, std::monostate>) snk_u_1);
+                    (snakehead::Optional<snakehead::Int>) snk_u_1);
 
     for (std::int64_t k_i_1 = 0; k_i_1 < 10; ) {  SNK_GC_POLL(45);
 
@@ -223,12 +223,10 @@ void snk_h_top()
                         SNK_KEEP(snk_u);
                 snakehead::list<::snk::traceback::FrameSummary*> extract_tb_1 =
                         ::snk::traceback::extract_tb(snakehead::exception_traceback_read(e),
-                        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-                        SNK_CHECK(49);
+                        snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_CHECK(49);
                 ::snk::traceback::FrameSummary* item_1 = nullptr;
                 SNK_REQUIRE(extract_tb_1.item(1, item_1), 49);
-                std::variant<snakehead::Int, std::monostate> snk_u_1 = item_1->lineno;
-                        SNK_KEEP(snk_u_1);
+                snakehead::Optional<snakehead::Int> snk_u_1 = item_1->lineno;  SNK_KEEP(snk_u_1);
                 snakehead::print(k_2, snk_u, ::snk::lines_of_operations::union_text_(snk_u_1));
                         SNK_KEEP(k_2, snk_u); SNK_DROP(snk_u, snk_u_1); SNK_CHECK(49);
             } SNK_END_TRY

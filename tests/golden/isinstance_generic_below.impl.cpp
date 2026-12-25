@@ -68,8 +68,8 @@ void main()
             snakehead::make<Sub<snakehead::Int, snakehead::str>>(), 1, "x");
             SNK_KEEP(a); SNK_CHECK(59);
     snakehead::print(snakehead::is_of_generic(a, snakehead::type_id("__main__", "Sub")),
-            snakehead::is_of_generic(a, snakehead::type_id("__main__", "Fixed")), a != nullptr);
-            SNK_KEEP(a); SNK_GC();
+            snakehead::is_of_generic(a, snakehead::type_id("__main__", "Fixed")),
+            a != snakehead::none);  SNK_KEEP(a); SNK_GC();
     Base<snakehead::Int>* b = snakehead::init(snakehead::make<Fixed<snakehead::str>>(), "x");
             SNK_KEEP(b); SNK_CHECK(61);
     snakehead::print(snakehead::is_of_generic(b, snakehead::type_id("__main__", "Sub")),

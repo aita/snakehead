@@ -228,7 +228,7 @@ void main()
     snakehead::print(snk_h_comp_55_15);
             SNK_KEEP(snk_h_comp_55_15); SNK_DROP(snk_h_comp_55_15); SNK_CHECK_GC(55);
     Add* m = snakehead::init(add_obj.make(), 1);  SNK_KEEP(m); SNK_GC();
-    if (m != nullptr) {
+    if (m != snakehead::none) {
         // L58: print(m(1))
         snakehead::Int _call_3 = m->snk_u_ZuZucall_Zu(1, 0);
         snakehead::print(_call_3);  SNK_CHECK_GC(58);

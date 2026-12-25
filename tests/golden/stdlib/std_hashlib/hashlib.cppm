@@ -59,6 +59,8 @@ import snakehead;
 
 namespace snk::hashlib {
 
+using snakehead::operator*;
+
 constexpr std::int64_t SHAKE_128_ = 10;
 constexpr std::int64_t SHAKE_256_ = 11;
 constexpr std::int64_t BLAKE2B_ = 12;
@@ -82,12 +84,12 @@ struct Hash_ : snakehead::Object {
 
     SNK_SMALL void update(snakehead::bytes data);
 
-    snakehead::bytes digest(std::variant<snakehead::Int, std::monostate> length =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+    snakehead::bytes digest(snakehead::Optional<snakehead::Int> length =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
     SNK_SMALL snakehead::str hexdigest(
-            std::variant<snakehead::Int, std::monostate> length =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int> length =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
     SNK_SMALL Hash_* copy();
 
@@ -267,8 +269,8 @@ SNK_SMALL Hash_* new_(snakehead::str name, snakehead::bytes data = snakehead::by
 // Password based key derivation function 2 (PKCS #5 v2.0) with HMAC as pseudorandom function.
 snakehead::bytes pbkdf2_hmac(snakehead::str hash_name, snakehead::bytes password,
         snakehead::bytes salt, snakehead::Int iterations,
-        std::variant<snakehead::Int, std::monostate> dklen =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+        snakehead::Optional<snakehead::Int> dklen =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

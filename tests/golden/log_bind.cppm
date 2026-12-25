@@ -16,6 +16,12 @@ export module log_bind;
 import snakehead;
 import _snakehead_log;
 
+namespace snk::log_bind {
+
+using snakehead::operator*;
+
+}  // namespace snk::log_bind
+
 export namespace snk::log_bind {
 
 inline constexpr const char* snk_file_ = "log_bind.py";
@@ -56,7 +62,7 @@ struct numbers final
     static constexpr bool holds_exc = false;
     snakehead::Int n;
     snakehead::Int i;
-    std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_52_39_;
+    snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>> made_52_39_;
     snakehead::Int i_from_1;
     snakehead::Int i_to_1;
     snakehead::RangeLoop<true> i_range_1;

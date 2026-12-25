@@ -27,6 +27,8 @@ import re;
 
 namespace snk::html::parser {
 
+using snakehead::operator*;
+
 snakehead::str _unescape_attrvalue(snakehead::str s);
 
 }  // namespace snk::html::parser
@@ -61,10 +63,10 @@ struct HTMLParser : snakehead::Object {
     snakehead::str rawdata{};
     snakehead::str lasttag{};
     snakehead::member<::snk::re::Pattern<snakehead::str>> interesting{};
-    std::variant<snakehead::str, std::monostate> cdata_elem{};
+    snakehead::Optional<snakehead::str> cdata_elem{};
     bool _support_cdata{};
     bool _escapable{};
-    std::variant<snakehead::str, std::monostate> _starttag_text{};
+    snakehead::Optional<snakehead::str> _starttag_text{};
     snakehead::Int lineno{};
     snakehead::Int offset{};
 
@@ -80,7 +82,7 @@ struct HTMLParser : snakehead::Object {
 
     SNK_SMALL void close();
 
-    SNK_SMALL std::variant<snakehead::str, std::monostate> get_starttag_text();
+    SNK_SMALL snakehead::Optional<snakehead::str> get_starttag_text();
 
     void set_cdata_mode(snakehead::str elem, bool escapable = false);
 
@@ -105,12 +107,10 @@ struct HTMLParser : snakehead::Object {
     snakehead::Int parse_endtag(snakehead::Int i);
 
     virtual void handle_startendtag(snakehead::str tag,
-            snakehead::list<std::pair<snakehead::str,
-            std::variant<snakehead::str, std::monostate>>> attrs);
+            snakehead::list<std::pair<snakehead::str, snakehead::Optional<snakehead::str>>> attrs);
 
     virtual void handle_starttag(snakehead::str tag,
-            snakehead::list<std::pair<snakehead::str,
-            std::variant<snakehead::str, std::monostate>>> attrs);
+            snakehead::list<std::pair<snakehead::str, snakehead::Optional<snakehead::str>>> attrs);
 
     virtual void handle_endtag(snakehead::str tag);
 

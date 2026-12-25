@@ -17,6 +17,12 @@ export module threads_log_sink;
 import snakehead;
 import _snakehead_log;
 
+namespace snk::threads_log_sink {
+
+using snakehead::operator*;
+
+}  // namespace snk::threads_log_sink
+
 export namespace snk::threads_log_sink {
 
 inline constexpr const char* snk_file_ = "threads_log_sink.py";

@@ -101,7 +101,7 @@ snakehead::list<snakehead::str> _exception_only(snakehead::BaseException* exc)
 {
     SNK_LIB_FRAME(snakehead::list<snakehead::str>);
 
-    if (exc == nullptr) {
+    if (exc == snakehead::none) {
         return snakehead::list<snakehead::str>{"NoneType: None\n"};
     }
             SNK_ROOTS_IN(snakehead::ctx(), exc, (snakehead::str) text,

@@ -35,7 +35,7 @@ let rec expr : expr -> json = function
   | Braced (t, xs) -> node "Braced" [ opt str t; list expr xs ]
   | Rows (make, row, xs) -> node "Rows" [ str make; str row; list expr xs ]
   | Post (op, a) -> node "Post" [ str op; expr a ]
-  | Lined (id, a) when id < 0 -> expr a   (* a mark of the lowering's, which prints as nothing *)
+  | Lined (id, a) when id < 0 && id <> mark_none && id <> mark_optional -> expr a   (* a mark for the passes, which prints as nothing *)
   | Lined (id, a) -> node "Lined" [ int id; expr a ]
 
 let init = function

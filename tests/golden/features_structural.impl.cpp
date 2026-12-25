@@ -175,20 +175,20 @@ SNK_SMALL std::variant<snakehead::Int, snakehead::str> double_(
 }
 
 // L80: def find(k: int, missing_ok: bool = False) -> str | None:
-SNK_SMALL std::variant<snakehead::str, std::monostate> find(snakehead::Int k, bool missing_ok)
+SNK_SMALL snakehead::Optional<snakehead::str> find(snakehead::Int k, bool missing_ok)
 {
-    SNK_DEF("find", 80, std::variant<snakehead::str, std::monostate>);
+    SNK_DEF("find", 80, snakehead::Optional<snakehead::str>);
     SNK_ROOTS(k, (snakehead::str) value_1);
 
     if (k > 0) {
         // L82: return "v" + str(k)
         snakehead::str value_1 = snakehead::format("v", k);  SNK_KEEP(value_1, k); SNK_CHECK_GC(82);
-        return std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, value_1};
+        return snakehead::Optional<snakehead::str>{snakehead::some, value_1};
     }
     if (missing_ok) {
-        return std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
+        return snakehead::Optional<snakehead::str>{snakehead::nothing};
     }
-    return std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "none"};
+    return snakehead::Optional<snakehead::str>{snakehead::some, "none"};
 }
 
 // L88: def main() -> None:
@@ -203,7 +203,7 @@ void main()
             (snakehead::Int) norm1_1, (snakehead::dict<Point, snakehead::str>) seen,
             (snakehead::str) item_1, (Movie*) m, (snakehead::Int) snk_u, (Movie*) tmp_1,
             (Options*) o, (snakehead::Int) tmp_2, (snakehead::str) tmp_3, (snakehead::str) tmp_4,
-            (std::variant<snakehead::str, std::monostate>) find_2, (snakehead::str) tmp_5,
+            (snakehead::Optional<snakehead::str>) find_2, (snakehead::str) tmp_5,
             (snakehead::Int) v);
 
     snakehead::stack<Square> square_obj;  SNK_KEEP(square_obj);
@@ -251,8 +251,8 @@ void main()
             SNK_KEEP(m); SNK_GC();
     snakehead::print(m, snakehead::has_key(m, 1),
             ::snk::features_structural::union_text_(snakehead::has_key(m, 1)
-            ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, m->year}
-            : std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}),
+            ? snakehead::Optional<snakehead::Int>{snakehead::some, m->year}
+            : snakehead::Optional<snakehead::Int>{snakehead::nothing}),
             snakehead::has_key(m, 1) ? m->year : snakehead::Int(0));
             SNK_KEEP(m); SNK_CHECK_GC(100);
     snakehead::key_add(m, 1)->year = 2020;  SNK_KEEP(m); SNK_GC();
@@ -284,14 +284,14 @@ void main()
             "str", "int|str");  SNK_KEEP(tmp_3); SNK_CHECK_GC(111);
     snakehead::print(tmp_2, tmp_3);  SNK_KEEP(tmp_2, tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(111);
     // L112: print(find(1), find(-1, True), find(-1))
-    std::variant<snakehead::str, std::monostate> find_1 =
-            ::snk::features_structural::find(1, false);  SNK_CHECK(112);
+    snakehead::Optional<snakehead::str> find_1 = ::snk::features_structural::find(1, false);
+            SNK_CHECK(112);
     snakehead::str tmp_4 = snakehead::overload_member<0>(find_1, "find", "str", "str|NoneType");
             SNK_KEEP(tmp_4); SNK_CHECK_GC(112);
-    std::variant<snakehead::str, std::monostate> find_2 =
-            ::snk::features_structural::find(-1, true);  SNK_KEEP(find_2); SNK_CHECK(112);
-    std::variant<snakehead::str, std::monostate> find_3 =
-            ::snk::features_structural::find(-1, false);  SNK_CHECK(112);
+    snakehead::Optional<snakehead::str> find_2 = ::snk::features_structural::find(-1, true);
+            SNK_KEEP(find_2); SNK_CHECK(112);
+    snakehead::Optional<snakehead::str> find_3 = ::snk::features_structural::find(-1, false);
+            SNK_CHECK(112);
     snakehead::str tmp_5 = snakehead::overload_member<0>(find_3, "find", "str", "str|NoneType");
             SNK_KEEP(tmp_5); SNK_CHECK_GC(112);
     snakehead::print(tmp_4, ::snk::features_structural::union_text_(find_2), tmp_5);

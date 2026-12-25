@@ -39,7 +39,7 @@ SNK_SMALL ::snk::threading::Thread* make()
             snakehead::stored_global<snakehead::fn<void()>>(::snk::threads_given_optional::touch));
             SNK_ROOTS((snakehead::fn<void()>) _call0_1, (::snk::threading::Thread*) thread_1,
                     (snakehead::fn<void()>) _call0_2, (::snk::threading::Thread*) thread_2);
-    if (snakehead::load_global(::snk::threads_given_optional::CALLBACK_) != nullptr) {
+    if (snakehead::load_global(::snk::threads_given_optional::CALLBACK_) != snakehead::none) {
         // L26: return Thread(target=CALLBACK)
         snakehead::fn<void()> CALLBACK_1 =
                 snakehead::load_global(::snk::threads_given_optional::CALLBACK_);
@@ -48,7 +48,7 @@ SNK_SMALL ::snk::threading::Thread* make()
                 SNK_KEEP(_call0_1); SNK_GC();
         ::snk::threading::Thread* thread_1 =
                 snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call0_1,
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "CALLBACK");
+                snakehead::Optional<snakehead::str>{snakehead::nothing}, "CALLBACK");
                 SNK_KEEP(thread_1); SNK_DROP(_call0_1); SNK_CHECK_GC(26);
         return thread_1;
     }
@@ -58,7 +58,7 @@ SNK_SMALL ::snk::threading::Thread* make()
             SNK_KEEP(_call0_2); SNK_GC();
     ::snk::threading::Thread* thread_2 =
             snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call0_2,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "other");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "other");
             SNK_KEEP(thread_2); SNK_DROP(_call0_2); SNK_CHECK_GC(27);
     return thread_2;
 }
@@ -86,7 +86,7 @@ void snk_h_top()
             snakehead::stored_own_global<::snk::threading::Thread*>(make_1));  SNK_CHECK(30);
     snakehead::load_own_global(::snk::threads_given_optional::t)->start();  SNK_CHECK(31);
     snakehead::load_own_global(::snk::threads_given_optional::t)->join(
-            std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(32);
+            snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(32);
     snakehead::print(snakehead::load_global(::snk::threads_given_optional::SEEN),
             snakehead::load_own_global(::snk::threads_given_optional::MINE));  SNK_CHECK_GC(33);
 }

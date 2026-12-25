@@ -1,12 +1,12 @@
 snakehead-sourcemap 1
 file threading.cppm ../../stdlib/threading.py
-53 92 class Lock:
-93 577 class Thread:
-197 652 def run() -> None:
-209 653 function()
-218 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
-220 652 def run() -> None:
-221 654 return run
+55 92 class Lock:
+95 577 class Thread:
+199 652 def run() -> None:
+211 653 function()
+220 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
+222 652 def run() -> None:
+223 654 return run
 file threading.impl.cpp ../../stdlib/threading.py
 43 97 def __init__(self) -> None:
 45 98 self._state: int = 0
@@ -98,10 +98,10 @@ f 31 35 12 __init__
 62 26 t = Thread(target=b.go)
 69 27 t.start()
 70 28 t.join()
-72 29 own = [Own(i) for i in range(10)]
-83 30 print(b.held.n, sum(o.n for o in own))
-f 53 96 24 main
-99 1 """An object that only a bound method given to a Thread names (threads_unshared.py has the other ways)."""
-105 33 main()
-f 100 106 1 <module>
-110 1 """An object that only a bound method given to a Thread names (threads_unshared.py has the other ways)."""
+71 29 own = [Own(i) for i in range(10)]
+82 30 print(b.held.n, sum(o.n for o in own))
+f 53 95 24 main
+98 1 """An object that only a bound method given to a Thread names (threads_unshared.py has the other ways)."""
+104 33 main()
+f 99 105 1 <module>
+109 1 """An object that only a bound method given to a Thread names (threads_unshared.py has the other ways)."""

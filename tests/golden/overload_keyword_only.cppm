@@ -38,8 +38,8 @@ struct B : snakehead::Object {
 
 // L18: def op(p: str, mode: str = "r", *, enc: str | None = None) -> A | B:
 SNK_SMALL std::variant<A*, B*> op(snakehead::str p, snakehead::str mode = "r",
-        std::variant<snakehead::str, std::monostate> enc =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+        snakehead::Optional<snakehead::str> enc =
+        snakehead::Optional<snakehead::str>{snakehead::nothing});
 
 // L28: def must(n: int | str, *, k: int = 1) -> int | str:
 SNK_SMALL std::variant<snakehead::Int, snakehead::str> must(

@@ -70,7 +70,7 @@ snakehead::Int total(Node* node)
     SNK_DEF("total", 23, snakehead::Int);
 
     snakehead::Int t = 0;
-    while (node != nullptr) {  SNK_GC_WITH(node, t); SNK_POLL(25);
+    while (node != snakehead::none) {  SNK_GC_WITH(node, t); SNK_POLL(25);
         t = snakehead::own::add<1>(t, node->n);
         node = node->next;
     }

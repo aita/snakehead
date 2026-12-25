@@ -120,7 +120,7 @@ namespace snk::sqlite3 {
 //         "", check_same_thread: bool = True, cached_statements: int = 128, uri: bool = False) ->
 //         None:
 void Connection::init_(snakehead::str database, double timeout,
-        std::variant<snakehead::str, std::monostate> isolation_level, bool check_same_thread,
+        snakehead::Optional<snakehead::str> isolation_level, bool check_same_thread,
         snakehead::Int cached_statements, bool uri)
 {
     SNK_LIB_FRAME(void);
@@ -128,9 +128,9 @@ void Connection::init_(snakehead::str database, double timeout,
     snakehead::Any reply = snakehead::dyn::unbound();  SNK_CHECK(788);
             SNK_ROOTS_IN(snakehead::ctx(), this, database, cached_statements, reply);
     // L788: self._level: str | None = _level_of(isolation_level)
-    std::variant<snakehead::str, std::monostate> _level_of_1 =
-            ::snk::sqlite3::_level_of(isolation_level);  SNK_CHECK(788);
-    _level = snakehead::stored<std::variant<snakehead::str, std::monostate>>(this, _level_of_1);
+    snakehead::Optional<snakehead::str> _level_of_1 = ::snk::sqlite3::_level_of(isolation_level);
+            SNK_CHECK(788);
+    _level = snakehead::stored<snakehead::Optional<snakehead::str>>(this, _level_of_1);
     _same_thread = check_same_thread;
     _thread = snakehead::stored<snakehead::Int>(this, snakehead::sqlite3::this_thread());
     _cache = snakehead::stored<snakehead::dict<snakehead::str, snakehead::Any>>(this,
@@ -271,25 +271,24 @@ void Connection::_give_back(Statement_* statement)
 }
 
 // L840: def isolation_level(self) -> str | None:
-SNK_SMALL std::variant<snakehead::str, std::monostate> Connection::isolation_level()
+SNK_SMALL snakehead::Optional<snakehead::str> Connection::isolation_level()
 {
-    SNK_LIB_FRAME(std::variant<snakehead::str, std::monostate>);
-    SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(snakehead::Optional<snakehead::str>);  SNK_ROOTS_IN(snakehead::ctx(), this);
 
     _check_open();  SNK_CHECK(841);
     return _level;
 }
 
 // L845: def isolation_level(self, level: str | None) -> None:
-void Connection::snk_h_set_isolation_level(std::variant<snakehead::str, std::monostate> level)
+void Connection::snk_h_set_isolation_level(snakehead::Optional<snakehead::str> level)
 {
     SNK_LIB_FRAME(void);
 
     snakehead::Any new_ = snakehead::dyn::unbound();  SNK_CHECK(846);
             SNK_ROOTS_IN(snakehead::ctx(), this, level, new_,
-                    (std::variant<snakehead::str, std::monostate>) _level_of_1);
+                    (snakehead::Optional<snakehead::str>) _level_of_1);
     // L846: new = _level_of(level)
-    std::variant<snakehead::str, std::monostate> _level_of_1 = ::snk::sqlite3::_level_of(level);
+    snakehead::Optional<snakehead::str> _level_of_1 = ::snk::sqlite3::_level_of(level);
             SNK_KEEP(_level_of_1); SNK_CHECK(846);
     new_ = std::visit([](const auto& v) { return snakehead::box(v); }, _level_of_1);
             SNK_KEEP(new_, _level_of_1);
@@ -308,10 +307,10 @@ void Connection::snk_h_set_isolation_level(std::variant<snakehead::str, std::mon
             snakehead::box(&snakehead::StrObject::descriptor),
             snakehead::box(&snakehead::none_type)});
             SNK_DROP(_level_of_1, level, new_); SNK_CHECK(852);
-    std::variant<snakehead::str, std::monostate> tmp_2 =
-            snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_1,
-            "str | None");  SNK_CHECK(852);
-    _level = snakehead::stored<std::variant<snakehead::str, std::monostate>>(this, tmp_2);
+    snakehead::Optional<snakehead::str> tmp_2 =
+            snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(tmp_1, "str | None");
+            SNK_CHECK(852);
+    _level = snakehead::stored<snakehead::Optional<snakehead::str>>(this, tmp_2);
 }
 
 // L855: def in_transaction(self) -> bool:
@@ -663,12 +662,12 @@ bool Cursor_ZuZuiter_Zu::snk_h_step(snakehead::Any& out)
             // L747: row: tuple[Any, ...] | None = self._raw()
             _raw_1 = self->_raw();  SNK_LEAVE_PASS();
             row = _raw_1;
-            if (row.index() == 1) {
+            if (row == snakehead::none) {
                 state = -1;
                 return false;
             }
             // L750: yield self._given(row)
-            _given_1 = self->_given(*std::get_if<0>(&row));  SNK_LEAVE_PASS();
+            _given_1 = self->_given(*row);  SNK_LEAVE_PASS();
             out = _given_1;  SNK_KEEP(out);
             state = 1;
             return true;
@@ -702,24 +701,24 @@ void Row::init_(Cursor* cursor, snakehead::tuple_of<snakehead::Any> data)
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS_IN(snakehead::ctx(), this, cursor, data,
-            (std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate>) described,
+            (snakehead::Optional<snakehead::tuple_of<snakehead::Any>>) described,
             (snakehead::list<snakehead::str>) value_1,
             (snakehead::list<snakehead::str>) snk_h_comp_470_62,
             (snakehead::shadow::ErasedWide) snk_held_2, (snakehead::Any) snk_h_v_d_470_62,
             (snakehead::Any) tmp_1);
 
     _data = snakehead::stored<snakehead::Any>(this, snakehead::box(data));  SNK_KEEP(data);
-    std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate> described =
-            cursor->description;  SNK_KEEP(described);
+    snakehead::Optional<snakehead::tuple_of<snakehead::Any>> described = cursor->description;
+            SNK_KEEP(described);
     // L470: self._names: list[str] = [] if described is None else [str(d[0]) for d in described]
     snakehead::list<snakehead::str> value_1 = snakehead::unset<snakehead::list<snakehead::str>>();
             SNK_KEEP(value_1);
-    if (described.index() == 1) {
+    if (described == snakehead::none) {
         value_1 = snakehead::list<snakehead::str>();  SNK_KEEP(value_1);
     } else {
         snakehead::list<snakehead::str> snk_h_comp_470_62;  SNK_KEEP(snk_h_comp_470_62);
         {
-            auto&& snk_held_2 = *std::get_if<0>(&described);  SNK_KEEP(snk_held_2, described);
+            auto&& snk_held_2 = *described;  SNK_KEEP(snk_held_2, described);
             for (snakehead::Any snk_h_v_d_470_62 : snk_held_2) {  SNK_KEEP(snk_h_v_d_470_62);
                 // L470: [str(d[0]) for d in described]
                 snakehead::Any tmp_1 = snakehead::dyn::getitem(snk_h_v_d_470_62,
@@ -922,13 +921,10 @@ void Cursor::init_(Connection* connection)
     this->connection = connection;  SNK_DROP(connection);
     arraysize = 1;
     rowcount = snakehead::stored<snakehead::Int>(this, -1);
-    lastrowid = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-    description =
-            snakehead::stored<std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate>>(
-            this,
-            std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate>{
-            std::in_place_index<1>});
+    lastrowid = snakehead::stored<snakehead::Optional<snakehead::Int>>(this,
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
+    description = snakehead::stored<snakehead::Optional<snakehead::tuple_of<snakehead::Any>>>(this,
+            snakehead::Optional<snakehead::tuple_of<snakehead::Any>>{snakehead::nothing});
     row_factory = snakehead::stored<snakehead::Any>(this, snakehead::Any());
     _statement = nullptr;
     _closed = false;
@@ -961,7 +957,7 @@ void Cursor::_drop()
 
     snakehead::Any handle = snakehead::dyn::unbound();  SNK_CHECK(533);
     snakehead::Any statement = snakehead::dyn::unbound();  SNK_CHECK(533);
-    if (_statement == nullptr) {
+    if (_statement == snakehead::none) {
         return;
     }
     handle = connection->_handle;
@@ -1350,11 +1346,8 @@ void Cursor::_run_locked(snakehead::str sql, snakehead::Any sets, bool many)
                     (snakehead::Int) snk_h_v_i_639_49_big_1, (snakehead::Any) tmp_37,
                     (snakehead::Any) tmp_40, (snakehead::Any) tmp_41, (snakehead::Int) old_1);
     connection = snakehead::box(this->connection);  SNK_KEEP(connection);
-    description =
-            snakehead::stored<std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate>>(
-            this,
-            std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate>{
-            std::in_place_index<1>});
+    description = snakehead::stored<snakehead::Optional<snakehead::tuple_of<snakehead::Any>>>(this,
+            snakehead::Optional<snakehead::tuple_of<snakehead::Any>>{snakehead::nothing});
     _drop();  SNK_CHECK(610);
     SNK_TRY {
         // L612: statement = connection._statement_of(sql)
@@ -1508,7 +1501,7 @@ void Cursor::_run_locked(snakehead::str sql, snakehead::Any sets, bool many)
             bool tmp_29 = snakehead::dyn::gt(status, snakehead::box(snakehead::Int(0)));
                     SNK_CHECK(635);
             row = snakehead::box(tmp_29);  SNK_KEEP(row);
-            if (description.index() == 1) {
+            if (description == snakehead::none) {
                 // L637: columns = _column_count(statement.handle)
                 snakehead::Any tmp_30 = snakehead::dyn::getattr(site_handle_7, statement);
                         SNK_KEEP(tmp_30); SNK_CHECK(637);
@@ -1599,12 +1592,12 @@ void Cursor::_run_locked(snakehead::str sql, snakehead::Any sets, bool many)
                             snakehead::box(&snakehead::tuple_type),
                             snakehead::box(&snakehead::none_type)});
                             SNK_DROP(snk_h_comp_639_49, tmp_33, tmp_41); SNK_CHECK(639);
-                    std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate> tmp_43 =
-                            snakehead::dyn::to_union<std::variant<snakehead::tuple_of<snakehead::Any>,
-                            std::monostate>>(tmp_42, "tuple[Any, ...] | None");  SNK_CHECK(639);
+                    snakehead::Optional<snakehead::tuple_of<snakehead::Any>> tmp_43 =
+                            snakehead::dyn::to_union<snakehead::Optional<snakehead::tuple_of<snakehead::Any>>>(
+                            tmp_42, "tuple[Any, ...] | None");  SNK_CHECK(639);
                     description =
-                            snakehead::stored<std::variant<snakehead::tuple_of<snakehead::Any>,
-                            std::monostate>>(this, tmp_43);
+                            snakehead::stored<snakehead::Optional<snakehead::tuple_of<snakehead::Any>>>(
+                            this, tmp_43);
                 }
                         SNK_DROP(tmp_30);
             }
@@ -1644,8 +1637,8 @@ void Cursor::_run_locked(snakehead::str sql, snakehead::Any sets, bool many)
                     SNK_CHECK(646);
             snakehead::Int tmp_51 = snakehead::sqlite3::figure(tmp_50, LAST_ROWID_);
                     SNK_CHECK(646);
-            lastrowid = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, tmp_51});
+            lastrowid = snakehead::stored<snakehead::Optional<snakehead::Int>>(this,
+                    snakehead::Optional<snakehead::Int>{snakehead::some, tmp_51});
         }
         // L647: if not row:
         //           self._drop()
@@ -1751,9 +1744,9 @@ Cursor* Cursor::executescript(snakehead::str sql_script)
 }
 
 // L681: def _raw(self) -> tuple[Any, ...] | None:
-std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate> Cursor::_raw()
+snakehead::Optional<snakehead::tuple_of<snakehead::Any>> Cursor::_raw()
 {
-    SNK_LIB_FRAME(std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate>);
+    SNK_LIB_FRAME(snakehead::Optional<snakehead::tuple_of<snakehead::Any>>);
 
     static constinit const snakehead::dyn::Site site_handle_1{"handle"};
     static constinit const snakehead::dyn::Site site_is_dml_1{"is_dml"};
@@ -1767,8 +1760,7 @@ std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate> Cursor::_raw()
     _check();  SNK_CHECK(683);
     statement = snakehead::box(_statement);  SNK_KEEP(statement);
     if (statement.is_none()) {
-        return std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate>{
-                std::in_place_index<1>};
+        return snakehead::Optional<snakehead::tuple_of<snakehead::Any>>{snakehead::nothing};
     }
     handle = snakehead::dyn::getattr(site_handle_1, statement);  SNK_KEEP(handle); SNK_CHECK(687);
     snakehead::Any row = snakehead::sqlite3::next(handle);  SNK_KEEP(row, handle); SNK_CHECK(688);
@@ -1782,8 +1774,7 @@ std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate> Cursor::_raw()
         //           return None
         bool tmp_2 = snakehead::dyn::truth(text);  SNK_CHECK(692);
         if (!tmp_2) {
-            return std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate>{
-                    std::in_place_index<1>};
+            return snakehead::Optional<snakehead::tuple_of<snakehead::Any>>{snakehead::nothing};
         }
         // L694: raise OperationalError(text)
         snakehead::str tmp_3 = snakehead::dyn::to_str(text);  SNK_KEEP(tmp_3); SNK_CHECK(694);
@@ -1830,9 +1821,9 @@ std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate> Cursor::_raw()
             {row, snakehead::box(snakehead::str("tuple[Any, ...] | None")),
             snakehead::box(&snakehead::tuple_type), snakehead::box(&snakehead::none_type)});
             SNK_DROP(handle, reply, row, statement, status, text); SNK_CHECK(704);
-    std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate> tmp_11 =
-            snakehead::dyn::to_union<std::variant<snakehead::tuple_of<snakehead::Any>,
-            std::monostate>>(tmp_10, "tuple[Any, ...] | None");  SNK_CHECK(704);
+    snakehead::Optional<snakehead::tuple_of<snakehead::Any>> tmp_11 =
+            snakehead::dyn::to_union<snakehead::Optional<snakehead::tuple_of<snakehead::Any>>>(
+            tmp_10, "tuple[Any, ...] | None");  SNK_CHECK(704);
     return tmp_11;
 }
 
@@ -1861,31 +1852,31 @@ snakehead::Any Cursor::fetchone()
 {
     SNK_LIB_FRAME(snakehead::Any);
     SNK_ROOTS_IN(snakehead::ctx(), this,
-            (std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate>) row,
+            (snakehead::Optional<snakehead::tuple_of<snakehead::Any>>) row,
             (snakehead::Any) value_1);
 
-    std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate> row = _raw();
+    snakehead::Optional<snakehead::tuple_of<snakehead::Any>> row = _raw();
             SNK_KEEP(row); SNK_CHECK(713);
     // L714: return None if row is None else self._given(row)
     snakehead::Any value_1;  SNK_KEEP(value_1);
-    if (row.index() == 1) {
+    if (row == snakehead::none) {
         value_1 = snakehead::Any();  SNK_KEEP(value_1);
     } else {
-        snakehead::Any _given_1 = _given(*std::get_if<0>(&row));  SNK_KEEP(row); SNK_CHECK(714);
+        snakehead::Any _given_1 = _given(*row);  SNK_KEEP(row); SNK_CHECK(714);
         value_1 = _given_1;  SNK_KEEP(value_1);
     }
     return value_1;
 }
 
 // L716: def fetchmany(self, size: int | None = None) -> list[Any]:
-snakehead::list<snakehead::Any> Cursor::fetchmany(std::variant<snakehead::Int, std::monostate> size)
+snakehead::list<snakehead::Any> Cursor::fetchmany(snakehead::Optional<snakehead::Int> size)
 {
     SNK_LIB_FRAME(snakehead::list<snakehead::Any>);
 
     snakehead::Any left = snakehead::dyn::unbound();  SNK_CHECK(717);
             SNK_ROOTS_IN(snakehead::ctx(), this, size, left, (snakehead::list<snakehead::Any>) rows,
-                    (std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate>) row);
-    left = snakehead::box(size.index() == 1 ? arraysize : *std::get_if<0>(&size));
+                    (snakehead::Optional<snakehead::tuple_of<snakehead::Any>>) row);
+    left = snakehead::box(size == snakehead::none ? arraysize : *size);
             SNK_KEEP(left, size); SNK_DROP(size);
     // L723: if left < 0:
     //           raise ValueError("Cannot convert negative int")
@@ -1915,14 +1906,13 @@ snakehead::list<snakehead::Any> Cursor::fetchmany(std::variant<snakehead::Int, s
         bool tmp_3 = snakehead::dyn::gt(left, snakehead::box(snakehead::Int(0)));  SNK_CHECK(728);
         if (!tmp_3)
             break;
-        std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate> row = _raw();
+        snakehead::Optional<snakehead::tuple_of<snakehead::Any>> row = _raw();
                 SNK_KEEP(row); SNK_CHECK(729);
-        if (row.index() == 1) {
+        if (row == snakehead::none) {
             break;
         }
         // L732: rows.append(self._given(row))
-        snakehead::Any _given_1 = _given(*std::get_if<0>(&row));
-                SNK_KEEP(row); SNK_DROP(row); SNK_CHECK(732);
+        snakehead::Any _given_1 = _given(*row);  SNK_KEEP(row); SNK_DROP(row); SNK_CHECK(732);
         rows.append(_given_1);  SNK_CHECK(732);
         left = snakehead::dyn::isub(left, snakehead::box(snakehead::Int(1)));
                 SNK_KEEP(left); SNK_CHECK(733);
@@ -1938,16 +1928,15 @@ snakehead::list<snakehead::Any> Cursor::fetchall()
 
     snakehead::list<snakehead::Any> rows;
             SNK_ROOTS_IN(snakehead::ctx(), this, rows,
-                    (std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate>) row);
+                    (snakehead::Optional<snakehead::tuple_of<snakehead::Any>>) row);
     while (true) {
-        std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate> row = _raw();
+        snakehead::Optional<snakehead::tuple_of<snakehead::Any>> row = _raw();
                 SNK_KEEP(row); SNK_CHECK(740);
-        if (row.index() == 1) {
+        if (row == snakehead::none) {
             return rows;
         }
         // L743: rows.append(self._given(row))
-        snakehead::Any _given_1 = _given(*std::get_if<0>(&row));
-                SNK_KEEP(row); SNK_DROP(row); SNK_CHECK(743);
+        snakehead::Any _given_1 = _given(*row);  SNK_KEEP(row); SNK_DROP(row); SNK_CHECK(743);
         rows.append(_given_1);  SNK_CHECK(743);
     }
             SNK_DROP(rows);
@@ -1965,16 +1954,16 @@ snakehead::Any Cursor::snk_u_ZuZunext_Zu()
 {
     SNK_LIB_FRAME(snakehead::Any);
     SNK_ROOTS_IN(snakehead::ctx(), this,
-            (std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate>) row);
+            (snakehead::Optional<snakehead::tuple_of<snakehead::Any>>) row);
 
-    std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate> row = _raw();
+    snakehead::Optional<snakehead::tuple_of<snakehead::Any>> row = _raw();
             SNK_KEEP(row); SNK_CHECK(753);
-    if (row.index() == 1) {
+    if (row == snakehead::none) {
         // L755: raise StopIteration
         SNK_RAISE(snakehead::exception_with<snakehead::StopIteration>(), 755);
     }
     // L756: return self._given(row)
-    snakehead::Any _given_1 = _given(*std::get_if<0>(&row));  SNK_KEEP(row); SNK_CHECK(756);
+    snakehead::Any _given_1 = _given(*row);  SNK_KEEP(row); SNK_CHECK(756);
     return _given_1;
 }
 
@@ -2460,17 +2449,16 @@ SNK_SMALL void _run_sql(snakehead::Any connection, snakehead::str sql)
 }
 
 // L774: def _level_of(level: str | None) -> str | None:
-std::variant<snakehead::str, std::monostate> _level_of(
-        std::variant<snakehead::str, std::monostate> level)
+snakehead::Optional<snakehead::str> _level_of(snakehead::Optional<snakehead::str> level)
 {
-    SNK_LIB_FRAME(std::variant<snakehead::str, std::monostate>);
+    SNK_LIB_FRAME(snakehead::Optional<snakehead::str>);
 
     snakehead::Any upper = snakehead::dyn::unbound();  SNK_CHECK(775);
-    if (level.index() == 1) {
-        return std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
+    if (level == snakehead::none) {
+        return snakehead::Optional<snakehead::str>{snakehead::nothing};
     }
             SNK_ROOTS_IN(snakehead::ctx(), level, upper);
-    upper = snakehead::box((*std::get_if<0>(&level)).upper());  SNK_KEEP(upper, level);
+    upper = snakehead::box((*level).upper());  SNK_KEEP(upper, level);
     // L778: if upper not in ["", "DEFERRED", "IMMEDIATE", "EXCLUSIVE"]:
     //           raise ValueError("isolation_level string must be '', 'DEFERRED', 'IMMEDIATE', or
     //         'EXCLUSIVE'")
@@ -2493,9 +2481,9 @@ std::variant<snakehead::str, std::monostate> _level_of(
             {upper, snakehead::box(snakehead::str("str | None")),
             snakehead::box(&snakehead::StrObject::descriptor),
             snakehead::box(&snakehead::none_type)});  SNK_DROP(level, upper); SNK_CHECK(780);
-    std::variant<snakehead::str, std::monostate> tmp_3 =
-            snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_2,
-            "str | None");  SNK_CHECK(780);
+    snakehead::Optional<snakehead::str> tmp_3 =
+            snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(tmp_2, "str | None");
+            SNK_CHECK(780);
     return tmp_3;
 }
 
@@ -2511,7 +2499,7 @@ namespace snk::sqlite3 {
 // You can use ":memory:" to open a database connection to a database that
 // resides in RAM instead of on disk.
 SNK_SMALL Connection* connect(snakehead::str database, double timeout,
-        std::variant<snakehead::str, std::monostate> isolation_level, bool check_same_thread,
+        snakehead::Optional<snakehead::str> isolation_level, bool check_same_thread,
         snakehead::Int cached_statements, bool uri)
 {
     SNK_LIB_FRAME(Connection*);

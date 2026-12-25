@@ -58,7 +58,7 @@ inline snakehead::str PATH{};
 inline snakehead::list<snakehead::str> TEXT_ = snakehead::list<snakehead::str>::of_object(nullptr);
 
 // L12: def mixed(size: int, newline: str | None, encoding: str, seed: int) -> None:
-void mixed(snakehead::Int size, std::variant<snakehead::str, std::monostate> newline,
+void mixed(snakehead::Int size, snakehead::Optional<snakehead::str> newline,
         snakehead::str encoding, snakehead::Int seed);
 
 // L49: def main() -> None:

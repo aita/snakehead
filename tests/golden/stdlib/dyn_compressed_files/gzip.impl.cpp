@@ -111,8 +111,8 @@ SNK_SMALL void GzipReader_::init_(::snk::io::BinaryBase_* fp)
     _new_member = true;
     _crc = 0;
     _length = 0;
-    last_mtime = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+    last_mtime = snakehead::stored<snakehead::Optional<snakehead::Int>>(this,
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
 }
 
 // L72: def _take(self, n: int) -> bytes:
@@ -128,8 +128,7 @@ snakehead::bytes GzipReader_::_take(snakehead::Int n)
         return out_;
     }
     // L78: return self._fp.read(n)
-    snakehead::bytes read_1 = _fp->read(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, n});
+    snakehead::bytes read_1 = _fp->read(snakehead::Optional<snakehead::Int>{snakehead::some, n});
             SNK_KEEP(read_1); SNK_DROP(n); SNK_CHECK_GC(78);
     return read_1;
 }
@@ -218,8 +217,8 @@ bool GzipReader_::_read_header()
     // L116: self.last_mtime = _number(head[2:6])
     snakehead::Int _number_2 = ::snk::gzip::_number(head.slice(2, 6));
             SNK_KEEP(_number_2); SNK_DROP(head); SNK_CHECK_GC(116);
-    last_mtime = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, _number_2});
+    last_mtime = snakehead::stored<snakehead::Optional<snakehead::Int>>(this,
+            snakehead::Optional<snakehead::Int>{snakehead::some, _number_2});
     return true;
 }
 
@@ -388,8 +387,8 @@ namespace snk::gzip {
 // not depend on creation time.
 void GzipFile::init_(
         std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate> filename,
-        std::variant<snakehead::str, std::monostate> mode, snakehead::Int compresslevel,
-        ::snk::io::BinaryBase_* fileobj, std::variant<double, std::monostate> mtime)
+        snakehead::Optional<snakehead::str> mode, snakehead::Int compresslevel,
+        ::snk::io::BinaryBase_* fileobj, snakehead::Optional<double> mtime)
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS_IN(snakehead::ctx(), this, filename, mode, compresslevel, fileobj,
@@ -397,25 +396,23 @@ void GzipFile::init_(
             (::snk::zlib::Compress_*) deflate, (::snk::io::BinaryBase_*) value_1,
             (GzipReader_*) value_2);
 
-    if (mode.index() != 1 && ((*std::get_if<0>(&mode)).contains("t") ||
-            (*std::get_if<0>(&mode)).contains("U"))) {  SNK_KEEP(mode);
+    if (mode != snakehead::none && ((*mode).contains("t") || (*mode).contains("U"))) {
+                SNK_KEEP(mode);
         // L227: raise ValueError(f"Invalid mode: {mode!r}")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
-                snakehead::box(snakehead::format("Invalid mode: ",
-                snakehead::repr(*std::get_if<0>(&mode))))), 227);
+                snakehead::box(snakehead::format("Invalid mode: ", snakehead::repr(*mode)))), 227);
     } else {  SNK_KEEP(mode);
     }
     snakehead::str kind = "rb";  SNK_KEEP(kind);
-    if (mode.index() != 1 && snakehead::len(*std::get_if<0>(&mode)) != 0) {  SNK_KEEP(mode);
-        kind = (*std::get_if<0>(&mode)).contains("b") ? *std::get_if<0>(&mode)
-                : *std::get_if<0>(&mode) + "b";  SNK_KEEP(kind, mode);
+    if (snakehead::truthy(mode)) {  SNK_KEEP(mode);
+        kind = (*mode).contains("b") ? *mode : *mode + "b";  SNK_KEEP(kind, mode);
     } else {  SNK_KEEP(mode);
         if (snakehead::is<::snk::io::BufferedFile>(fileobj)) {
             kind = static_cast<::snk::io::BufferedFile*>(fileobj)->mode();  SNK_KEEP(kind);
         }
     }
     snakehead::str name = "";  SNK_KEEP(name);
-    if (filename.index() != 2) {
+    if (filename != snakehead::none) {
         name = ::snk::snakehead_files::fspath(
                 snakehead::union_cast<std::variant<::snk::snakehead_files::PathLike*,
                 snakehead::str>>(filename));  SNK_KEEP(name, filename);
@@ -423,7 +420,7 @@ void GzipFile::init_(
         name = static_cast<::snk::io::BufferedFile*>(fileobj)->name();
                 SNK_KEEP(name); SNK_CHECK(237);
     }
-    if (fileobj == nullptr && filename.index() == 2) {
+    if (fileobj == snakehead::none && filename == snakehead::none) {
         // L239: raise TypeError("expected str, bytes or os.PathLike object, not NoneType")
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
                 snakehead::box(snakehead::str(
@@ -448,7 +445,7 @@ void GzipFile::init_(
     // L245: super().__init__(underlying(name, kind) if fileobj is None else fileobj, fileobj is
     //         None)
     ::snk::io::BinaryBase_* value_1;
-    if (fileobj == nullptr) {
+    if (fileobj == snakehead::none) {
         ::snk::io::BinaryBase_* underlying_1 =
                 ::snk::compression::_streams::underlying(
                 std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
@@ -457,7 +454,7 @@ void GzipFile::init_(
     } else {
         value_1 = fileobj;  SNK_KEEP(value_1);
     }
-    ::snk::compression::_streams::CompressedFile::init_(value_1, fileobj == nullptr);
+    ::snk::compression::_streams::CompressedFile::init_(value_1, fileobj == snakehead::none);
             SNK_DROP(value_1);
     _name = snakehead::stored<snakehead::str>(this, name);  SNK_DROP(name);
     _writes = !kind.startswith("r");  SNK_DROP(kind);
@@ -525,14 +522,14 @@ SNK_SMALL ::snk::io::BinaryBase_* GzipFile::fileobj()
 
 // L281: def mtime(self) -> int | None:
 // Last modification time read from stream, or None
-SNK_SMALL std::variant<snakehead::Int, std::monostate> GzipFile::mtime()
+SNK_SMALL snakehead::Optional<snakehead::Int> GzipFile::mtime()
 {
-    SNK_LIB_FRAME(std::variant<snakehead::Int, std::monostate>);
+    SNK_LIB_FRAME(snakehead::Optional<snakehead::Int>);
 
     // L283: return None if self._gzip is None else self._gzip.last_mtime
-    std::variant<snakehead::Int, std::monostate> value_1;
-    if (_gzip == nullptr) {
-        value_1 = std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
+    snakehead::Optional<snakehead::Int> value_1;
+    if (_gzip == snakehead::none) {
+        value_1 = snakehead::Optional<snakehead::Int>{snakehead::nothing};
     } else {
         SNK_REQUIRE(snakehead::not_none_attr_ok(_gzip, "last_mtime"), 283);
         value_1 = snakehead::not_none(_gzip)->last_mtime;
@@ -541,8 +538,7 @@ SNK_SMALL std::variant<snakehead::Int, std::monostate> GzipFile::mtime()
 }
 
 // L285: def _write_header(self, compresslevel: int, mtime: float | None) -> None:
-void GzipFile::_write_header(snakehead::Int compresslevel,
-        std::variant<double, std::monostate> mtime)
+void GzipFile::_write_header(snakehead::Int compresslevel, snakehead::Optional<double> mtime)
 {
     SNK_LIB_FRAME(void);
 
@@ -563,11 +559,11 @@ void GzipFile::_write_header(snakehead::Int compresslevel,
     } SNK_END_GUARD  snakehead::expect_none_left();
     // L292: seconds = int(time.time()) if mtime is None else int(mtime)
     snakehead::Int value_1;  SNK_KEEP(value_1);
-    if (mtime.index() == 1) {
+    if (mtime == snakehead::none) {
         snakehead::Int tmp_2 = snakehead::to_int(snakehead::time::time());  SNK_CHECK(292);
         value_1 = tmp_2;  SNK_KEEP(value_1);
     } else {
-        snakehead::Int tmp_3 = snakehead::to_int(*std::get_if<0>(&mtime));  SNK_CHECK(292);
+        snakehead::Int tmp_3 = snakehead::to_int(*mtime);  SNK_CHECK(292);
         value_1 = tmp_3;  SNK_KEEP(value_1);
     }
     snakehead::Int seconds = value_1;  SNK_KEEP(seconds);
@@ -620,7 +616,7 @@ snakehead::bytes GzipFile::_pack_waiting()
 {
     SNK_LIB_FRAME(snakehead::bytes);  SNK_ROOTS_IN(snakehead::ctx(), this, (snakehead::bytes) data);
 
-    if (_deflate == nullptr || !(_waits != 0)) {
+    if (_deflate == snakehead::none || !(_waits != 0)) {
         return snakehead::bytes_literal<"">();
     }
     snakehead::bytes data = snakehead::bytes_literal<"">().join(_waiting);  SNK_KEEP(data);
@@ -645,7 +641,7 @@ snakehead::bytes GzipFile::_rest()
     snakehead::bytes packed = _pack_waiting();  SNK_KEEP(packed); SNK_CHECK(314);
     // L315: end = b"" if self._deflate is None else self._deflate.flush()
     snakehead::bytes value_1;  SNK_KEEP(value_1);
-    if (_deflate == nullptr) {
+    if (_deflate == snakehead::none) {
         value_1 = snakehead::bytes_literal<"">();  SNK_KEEP(value_1);
     } else {
         SNK_REQUIRE(snakehead::not_none_attr_ok(_deflate, "flush"), 315);
@@ -697,7 +693,7 @@ snakehead::Int GzipFile::write(snakehead::bytes data)
 }
 
 // L329: def read(self, size: int | None = -1) -> bytes:
-snakehead::bytes GzipFile::read(std::variant<snakehead::Int, std::monostate> size)
+snakehead::bytes GzipFile::read(snakehead::Optional<snakehead::Int> size)
 {
     SNK_LIB_DEF_RECURSIVE(snakehead::bytes);
 
@@ -712,7 +708,7 @@ snakehead::bytes GzipFile::read(std::variant<snakehead::Int, std::monostate> siz
 // Implements BufferedIOBase.read1()
 //
 // Reads up to a buffer's worth of data if size is negative.
-SNK_SMALL snakehead::bytes GzipFile::read1(std::variant<snakehead::Int, std::monostate> size)
+SNK_SMALL snakehead::bytes GzipFile::read1(snakehead::Optional<snakehead::Int> size)
 {
     SNK_LIB_FRAME(snakehead::bytes);
 
@@ -751,7 +747,7 @@ void GzipFile::snk_h_own_5_flush_GzipFile(snakehead::Int zlib_mode)
     _check_not_closed();  SNK_CHECK(345);
             SNK_ROOTS(this, zlib_mode, (::snk::io::BinaryBase_*) self_1,
                     (snakehead::bytes) _pack_waiting_1, (snakehead::bytes) flush_1);
-    if (_deflate != nullptr) {
+    if (_deflate != snakehead::none) {
         // L348: self._fp.write(self._pack_waiting() + self._deflate.flush(zlib_mode))
         ::snk::io::BinaryBase_* self_1 = _fp;  SNK_KEEP(self_1);
         snakehead::bytes _pack_waiting_1 = _pack_waiting();
@@ -824,7 +820,7 @@ snakehead::Int GzipFile::seek(snakehead::Int offset, snakehead::Int whence)
     SNK_LIB_DEF_RECURSIVE(snakehead::Int);
 
     _check_not_closed();  SNK_CHECK(378);  SNK_ROOTS(this, offset, whence, (snakehead::Int) seek_1);
-    if (_gzip != nullptr) {
+    if (_gzip != snakehead::none) {
         // L380: return self._gzip.seek(offset, whence)
         SNK_REQUIRE(snakehead::not_none_attr_ok(_gzip, "seek"), 380);
         snakehead::Int seek_1 = snakehead::not_none(_gzip)->seek(offset, whence);
@@ -901,9 +897,8 @@ namespace snk::gzip {
 std::variant<GzipFile*, ::snk::io::TextIOWrapper*> open(
         std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
         snakehead::str> filename, snakehead::str mode, snakehead::Int compresslevel,
-        std::variant<snakehead::str, std::monostate> encoding,
-        std::variant<snakehead::str, std::monostate> errors,
-        std::variant<snakehead::str, std::monostate> newline)
+        snakehead::Optional<snakehead::str> encoding, snakehead::Optional<snakehead::str> errors,
+        snakehead::Optional<snakehead::str> newline)
 {
     SNK_LIB_FRAME(std::variant<GzipFile*, ::snk::io::TextIOWrapper*>);
 
@@ -916,10 +911,9 @@ std::variant<GzipFile*, ::snk::io::TextIOWrapper*> open(
     if (filename.index() == 1) {
         file = snakehead::init_rooted(snakehead::make<GzipFile>(),
                 std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
-                std::in_place_index<2>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, kind},
+                std::in_place_index<2>}, snakehead::Optional<snakehead::str>{snakehead::some, kind},
                 compresslevel, *std::get_if<1>(&filename),
-                std::variant<double, std::monostate>{std::in_place_index<1>});
+                snakehead::Optional<double>{snakehead::nothing});
                 SNK_KEEP(file, filename); SNK_CHECK(424);
     } else {
         file = snakehead::init_rooted(snakehead::make<GzipFile>(),
@@ -928,9 +922,8 @@ std::variant<GzipFile*, ::snk::io::TextIOWrapper*> open(
                 std::monostate>{std::in_place_type<std::decay_t<decltype(x)>>, x}; },
                 snakehead::union_cast<std::variant<::snk::snakehead_files::PathLike*,
                 snakehead::str>>(filename)),
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, kind},
-                compresslevel, nullptr,
-                std::variant<double, std::monostate>{std::in_place_index<1>});
+                snakehead::Optional<snakehead::str>{snakehead::some, kind}, compresslevel, nullptr,
+                snakehead::Optional<double>{snakehead::nothing});
                 SNK_KEEP(file, filename); SNK_CHECK(426);
     }
             SNK_DROP(compresslevel, kind, mode);

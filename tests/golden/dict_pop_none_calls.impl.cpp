@@ -73,15 +73,15 @@ void main()
 
     snakehead::Cell<snakehead::dict<K*, snakehead::Int>>* d =
             snakehead::make<snakehead::Cell<snakehead::dict<K*, snakehead::Int>>>();
-            SNK_ROOTS(d, (std::variant<snakehead::Int, std::monostate>) tmp_1,
-                    (snakehead::Int) tmp_2, (std::variant<snakehead::Int, std::monostate>) tmp_4,
-                    (std::variant<snakehead::Int, std::monostate>) tmp_5, (snakehead::Int) tmp_6,
-                    (std::variant<snakehead::Int, std::monostate>) tmp_7, (snakehead::Int) tmp_8,
-                    (std::variant<snakehead::Int, std::monostate>) tmp_9, (snakehead::Int) tmp_10);
+            SNK_ROOTS(d, (snakehead::Optional<snakehead::Int>) tmp_1, (snakehead::Int) tmp_2,
+                    (snakehead::Optional<snakehead::Int>) tmp_4,
+                    (snakehead::Optional<snakehead::Int>) tmp_5, (snakehead::Int) tmp_6,
+                    (snakehead::Optional<snakehead::Int>) tmp_7, (snakehead::Int) tmp_8,
+                    (snakehead::Optional<snakehead::Int>) tmp_9, (snakehead::Int) tmp_10);
     d->value = snakehead::stored<snakehead::dict<K*, snakehead::Int>>(d,
             snakehead::dict<K*, snakehead::Int>());  SNK_GC();
     // L27: print(d.pop(K(1), None), d.pop(K(1), 5))
-    std::variant<snakehead::Int, std::monostate> tmp_1 =
+    snakehead::Optional<snakehead::Int> tmp_1 =
             d->value.pop_or_none(snakehead::init(snakehead::make<K>(), 1));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
     snakehead::Int tmp_2 = d->value.pop(snakehead::init(snakehead::make<K>(), 1), 5);
@@ -95,10 +95,10 @@ void main()
             {snakehead::init(snakehead::make<K>(), 3), 3}};  SNK_CHECK(28);
     d->value = snakehead::stored<snakehead::dict<K*, snakehead::Int>>(d, tmp_3);  SNK_CHECK(28);
     // L29: print(d.pop(K(2), None), d.pop(K(2), None), len(d))
-    std::variant<snakehead::Int, std::monostate> tmp_4 =
+    snakehead::Optional<snakehead::Int> tmp_4 =
             d->value.pop_or_none(snakehead::init(snakehead::make<K>(), 2));
             SNK_KEEP(tmp_4); SNK_CHECK_GC(29);
-    std::variant<snakehead::Int, std::monostate> tmp_5 =
+    snakehead::Optional<snakehead::Int> tmp_5 =
             d->value.pop_or_none(snakehead::init(snakehead::make<K>(), 2));
             SNK_KEEP(tmp_5); SNK_CHECK_GC(29);
     snakehead::Int tmp_6 = snakehead::len(d->value);  SNK_KEEP(tmp_6); SNK_CHECK(29);
@@ -110,7 +110,7 @@ void main()
 
     ::snk::dict_pop_none_calls::ACT.append(grow);  SNK_CHECK(35);
     // L36: print(d.pop(K(3), None), len(d))
-    std::variant<snakehead::Int, std::monostate> tmp_7 =
+    snakehead::Optional<snakehead::Int> tmp_7 =
             d->value.pop_or_none(snakehead::init(snakehead::make<K>(), 3));
             SNK_KEEP(tmp_7); SNK_CHECK_GC(36);
     snakehead::Int tmp_8 = snakehead::len(d->value);  SNK_KEEP(tmp_8); SNK_CHECK(36);
@@ -121,7 +121,7 @@ void main()
 
     ::snk::dict_pop_none_calls::ACT.append(empty);  SNK_CHECK(41);
     // L42: print(d.pop(K(15), None), len(d))
-    std::variant<snakehead::Int, std::monostate> tmp_9 =
+    snakehead::Optional<snakehead::Int> tmp_9 =
             d->value.pop_or_none(snakehead::init(snakehead::make<K>(), 15));
             SNK_KEEP(tmp_9); SNK_CHECK_GC(42);
     snakehead::Int tmp_10 = snakehead::len(d->value);  SNK_KEEP(tmp_10); SNK_DROP(d); SNK_CHECK(42);

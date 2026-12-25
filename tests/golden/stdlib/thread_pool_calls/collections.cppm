@@ -43,6 +43,12 @@ export module collections;
 
 import snakehead;
 
+namespace snk::collections {
+
+using snakehead::operator*;
+
+}  // namespace snk::collections
+
 export namespace snk::collections {
 
 template <class T> struct deque;
@@ -70,10 +76,10 @@ struct deque : snakehead::Object {
     bool _in_repr{};
 
     void init_(snakehead::Iterator<T>* iterable = nullptr,
-            std::variant<snakehead::Int, std::monostate> maxlen =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int> maxlen =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
-    std::variant<snakehead::Int, std::monostate> maxlen();
+    snakehead::Optional<snakehead::Int> maxlen();
 
     void _fill_left();
 
@@ -126,8 +132,8 @@ struct deque : snakehead::Object {
     snakehead::Int count(T x);
 
     snakehead::Int index(T x, snakehead::Int start = 0,
-            std::variant<snakehead::Int, std::monostate> stop =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int> stop =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
     void remove(T value);
 
@@ -388,11 +394,11 @@ export namespace snk::collections {
 
 // L73: def __init__(self, iterable: Iterable[T] | None = None, maxlen: int | None = None) -> None:
 template <class T> void deque<T>::init_(snakehead::Iterator<T>* iterable,
-        std::variant<snakehead::Int, std::monostate> maxlen)
+        snakehead::Optional<snakehead::Int> maxlen)
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), this, iterable, maxlen);
 
-    if (maxlen.index() != 1 && *std::get_if<0>(&maxlen) < 0) {  SNK_KEEP(maxlen);
+    if (maxlen != snakehead::none && *maxlen < 0) {  SNK_KEEP(maxlen);
         // L75: raise ValueError("maxlen must be non-negative")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
                 snakehead::box(snakehead::str("maxlen must be non-negative"))), 75);
@@ -403,23 +409,21 @@ template <class T> void deque<T>::init_(snakehead::Iterator<T>* iterable,
     snakehead::store(this, _right, snakehead::stored<snakehead::list<T>>(this,
             snakehead::list<T>()));
     snakehead::store(this, _limit, snakehead::stored<snakehead::Int>(this,
-            maxlen.index() == 1 ? snakehead::Int(-1) : *std::get_if<0>(&maxlen)));
+            maxlen == snakehead::none ? snakehead::Int(-1) : *maxlen));
             SNK_KEEP(maxlen); SNK_DROP(maxlen);
     snakehead::store(this, _state, 0);
     snakehead::store(_in_repr, false);
-    if (iterable != nullptr) {
+    if (iterable != snakehead::none) {
         extend(iterable);  SNK_CHECK(82);
     }
 }
 
 // L85: def maxlen(self) -> int | None:
 // maximum size of a deque or None if unbounded
-template <class T> std::variant<snakehead::Int, std::monostate> deque<T>::maxlen()
+template <class T> snakehead::Optional<snakehead::Int> deque<T>::maxlen()
 {
-    return snakehead::load(_limit) < 0
-            ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}
-            : std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-            snakehead::load(_limit)};
+    return snakehead::load(_limit) < 0 ? snakehead::Optional<snakehead::Int>{snakehead::nothing}
+            : snakehead::Optional<snakehead::Int>{snakehead::some, snakehead::load(_limit)};
 }
 
 // L89: def _fill_left(self) -> None:
@@ -963,7 +967,7 @@ template <class T> snakehead::Int deque<T>::count(T x)
 //
 // Raises ValueError if the value is not present.
 template <class T> snakehead::Int deque<T>::index(T x, snakehead::Int start,
-        std::variant<snakehead::Int, std::monostate> stop)
+        snakehead::Optional<snakehead::Int> stop)
 {
     SNK_LIB_FRAME(snakehead::Int);
 
@@ -974,7 +978,7 @@ template <class T> snakehead::Int deque<T>::index(T x, snakehead::Int start,
             SNK_ROOTS_IN(snakehead::ctx(), this, x, start, stop, size, (snakehead::Int) end,
                     (snakehead::Int) state_, (snakehead::Int) i_from_1, (snakehead::Int) i_to_1,
                     (snakehead::RangeLoop<true>) i_range_1, (snakehead::Int) i);
-    snakehead::Int end = stop.index() == 1 ? size : *std::get_if<0>(&stop);  SNK_KEEP(end, stop);
+    snakehead::Int end = stop == snakehead::none ? size : *stop;  SNK_KEEP(end, stop);
     if (end < 0) {
         end += size;  SNK_KEEP(end);
     }

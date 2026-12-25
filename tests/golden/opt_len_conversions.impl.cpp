@@ -112,8 +112,8 @@ snakehead::str tried(snakehead::Int k, snakehead::list<snakehead::Int> xs)
                 double snk_h_item_of_comp_17_27 = value_4;
                 double snk_h_next_of_comp_17_27 = snk_h_sum_of_comp_17_27 +
                         snk_h_item_of_comp_17_27;
-                if (snakehead::abs(snk_h_sum_of_comp_17_27) >= snakehead::abs(
-                        snk_h_item_of_comp_17_27)) {
+                if (snakehead::abs(snk_h_sum_of_comp_17_27) >=
+                        snakehead::abs(snk_h_item_of_comp_17_27)) {
                     snk_h_low_of_comp_17_27 += snk_h_sum_of_comp_17_27 - snk_h_next_of_comp_17_27 +
                             snk_h_item_of_comp_17_27;
                 } else {

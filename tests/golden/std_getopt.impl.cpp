@@ -39,8 +39,8 @@ void run(snakehead::list<snakehead::str> args, snakehead::str shortopts)
                     std::pair<snakehead::list<std::pair<snakehead::str, snakehead::str>>,
                             snakehead::list<snakehead::str>> values_1 =
                             ::snk::getopt::gnu_getopt(args, shortopts,
-                            std::variant<snakehead::list<snakehead::str>, std::monostate>{
-                            std::in_place_index<0>, ::snk::std_getopt::LONG});  SNK_CHECK(15);
+                            snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::some,
+                            ::snk::std_getopt::LONG});  SNK_CHECK(15);
                     opts = values_1.first;  SNK_KEEP(opts);
                     rest = values_1.second;  SNK_KEEP(rest);
                 } else {
@@ -48,8 +48,8 @@ void run(snakehead::list<snakehead::str> args, snakehead::str shortopts)
                     std::pair<snakehead::list<std::pair<snakehead::str, snakehead::str>>,
                             snakehead::list<snakehead::str>> values_2 =
                             ::snk::getopt::getopt(args, shortopts,
-                            std::variant<snakehead::list<snakehead::str>, std::monostate>{
-                            std::in_place_index<0>, ::snk::std_getopt::LONG});  SNK_CHECK(17);
+                            snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::some,
+                            ::snk::std_getopt::LONG});  SNK_CHECK(17);
                     opts = values_2.first;  SNK_KEEP(opts);
                     rest = values_2.second;  SNK_KEEP(rest);
                 }
@@ -136,8 +136,8 @@ void snk_h_top()
     }
     SNK_TRY {
         ::snk::getopt::getopt(snakehead::list<snakehead::str>{"-q"}, "",
-                std::variant<snakehead::list<snakehead::str>, std::monostate>{
-                std::in_place_index<1>});  SNK_CHECK_GC(29);
+                snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::nothing});
+                SNK_CHECK_GC(29);
     } SNK_EXCEPT(::snk::getopt::GetoptError, e) {
         // L31: print(e)
         snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
@@ -147,7 +147,7 @@ void snk_h_top()
     std::pair<snakehead::list<std::pair<snakehead::str, snakehead::str>>,
             snakehead::list<snakehead::str>> values_1 =
             ::snk::getopt::getopt(snakehead::list<snakehead::str>{"-v", "file"}, "v",
-            std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::nothing});
             SNK_KEEP(values_1); SNK_CHECK_GC(32);
     ::snk::std_getopt::opts =
             snakehead::stored_global<snakehead::list<std::pair<snakehead::str, snakehead::str>>>(

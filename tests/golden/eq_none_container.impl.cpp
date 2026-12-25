@@ -103,7 +103,7 @@ void main()
     snakehead::Int tmp_5 = snakehead::len(zs);  SNK_CHECK(33);
     K* item_1 = nullptr;
     SNK_REQUIRE(zs.item(0, item_1), 33);  SNK_KEEP(item_1); SNK_DROP(zs);
-    snakehead::print(tmp_5, item_1 == nullptr);  SNK_DROP(item_1); SNK_GC();
+    snakehead::print(tmp_5, item_1 == snakehead::none);  SNK_DROP(item_1); SNK_GC();
 }
 
 // eq_none_container.py's top, which the initialisation runs.

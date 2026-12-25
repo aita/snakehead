@@ -1475,14 +1475,13 @@ namespace snk::os {
 
 // L275: def __init__(self, path: str, listed: tuple[str, list[str], list[str]] | None) -> None:
 SNK_SMALL void Place_::init_(snakehead::str path,
-        std::variant<std::tuple<snakehead::str, snakehead::list<snakehead::str>,
-        snakehead::list<snakehead::str>>, std::monostate> listed)
+        snakehead::Optional<std::tuple<snakehead::str, snakehead::list<snakehead::str>,
+        snakehead::list<snakehead::str>>> listed)
 {
     this->path = snakehead::stored<snakehead::str>(this, path);
     this->listed =
-            snakehead::stored<std::variant<std::tuple<snakehead::str,
-            snakehead::list<snakehead::str>, snakehead::list<snakehead::str>>,
-            std::monostate>>(this, listed);
+            snakehead::stored<snakehead::Optional<std::tuple<snakehead::str,
+            snakehead::list<snakehead::str>, snakehead::list<snakehead::str>>>>(this, listed);
 }
 
 }  // namespace snk::os
@@ -1511,15 +1510,15 @@ bool walk::snk_h_step(
     case 0:
         left = snakehead::list<Place_*>{
                 snakehead::init(snakehead::make<Place_>(), ::snk::snakehead_files::fspath(top),
-                std::variant<std::tuple<snakehead::str, snakehead::list<snakehead::str>,
-                snakehead::list<snakehead::str>>, std::monostate>{std::in_place_index<1>})};
+                snakehead::Optional<std::tuple<snakehead::str, snakehead::list<snakehead::str>,
+                snakehead::list<snakehead::str>>>{snakehead::nothing})};
         while (snakehead::len(left) != 0) {
             place = left.pop();
             here = place->path;
             listed = place->listed;
-            if (listed.index() != 1) {
+            if (listed != snakehead::none) {
                 // L327: yield listed
-                out = *std::get_if<0>(&listed);  SNK_KEEP(out);
+                out = *listed;  SNK_KEEP(out);
                 state = 1;
                 return true;
             case 1:;  SNK_LEAVE_PASS();
@@ -1543,7 +1542,7 @@ bool walk::snk_h_step(
                 }
             } SNK_EXCEPT(snakehead::OSError, e) {
                 failed = true;
-                if (onerror != nullptr) {
+                if (onerror != snakehead::none) {
                     onerror(e);
                 }
             } SNK_END_GUARD  SNK_LEAVE_PASS();
@@ -1636,17 +1635,17 @@ bool walk::snk_h_step(
                     }
                     if (or_2) {
                         left.append(snakehead::init(snakehead::make<Place_>(), p,
-                                std::variant<std::tuple<snakehead::str,
-                                snakehead::list<snakehead::str>, snakehead::list<snakehead::str>>,
-                                std::monostate>{std::in_place_index<1>}));
+                                snakehead::Optional<std::tuple<snakehead::str,
+                                snakehead::list<snakehead::str>,
+                                snakehead::list<snakehead::str>>>{snakehead::nothing}));
                     }
                 }
                         SNK_LEAVE_PASS();
             } else {
                 left.append(snakehead::init(snakehead::make<Place_>(), here,
-                        std::variant<std::tuple<snakehead::str, snakehead::list<snakehead::str>,
-                        snakehead::list<snakehead::str>>,
-                        std::monostate>{std::in_place_index<0>,
+                        snakehead::Optional<std::tuple<snakehead::str,
+                        snakehead::list<snakehead::str>,
+                        snakehead::list<snakehead::str>>>{snakehead::some,
                         std::tuple<snakehead::str, snakehead::list<snakehead::str>,
                         snakehead::list<snakehead::str>>{here, dirs, files}}));
                 // L362: for p in reversed(below):
@@ -1654,9 +1653,9 @@ bool walk::snk_h_step(
                 generator_2 = snakehead::reversed_list(below);
                 while (generator_2->next(p)) {
                     left.append(snakehead::init(snakehead::make<Place_>(), p,
-                            std::variant<std::tuple<snakehead::str, snakehead::list<snakehead::str>,
-                            snakehead::list<snakehead::str>>,
-                            std::monostate>{std::in_place_index<1>}));
+                            snakehead::Optional<std::tuple<snakehead::str,
+                            snakehead::list<snakehead::str>,
+                            snakehead::list<snakehead::str>>>{snakehead::nothing}));
                 }
                         SNK_LEAVE_PASS();
             }
@@ -2019,7 +2018,7 @@ ScandirIterator* scandir(
             (snakehead::Int) snk_h_v_i_269_27_big_1, (snakehead::str) name_1,
             (snakehead::str) item_1, (snakehead::str) name, (snakehead::str) item_2);
 
-    snakehead::str p = path.index() == 2 ? "."
+    snakehead::str p = path == snakehead::none ? "."
             : ::snk::snakehead_files::fspath(
             snakehead::union_cast<std::variant<::snk::snakehead_files::PathLike*, snakehead::str>>(
             path));  SNK_KEEP(p, path);

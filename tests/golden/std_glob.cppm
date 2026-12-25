@@ -64,8 +64,8 @@ void write(snakehead::str path);
 // L21: def show(pattern: str, recursive: bool = False, hidden: bool = False, root: str | None =
 //         None) -> None:
 void show(snakehead::str pattern, bool recursive = false, bool hidden = false,
-        std::variant<snakehead::str, std::monostate> root =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+        snakehead::Optional<snakehead::str> root =
+        snakehead::Optional<snakehead::str>{snakehead::nothing});
 
 // L26: def clean() -> None:
 void clean();

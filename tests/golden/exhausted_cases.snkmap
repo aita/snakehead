@@ -1,13 +1,13 @@
 snakehead-sourcemap 1
 file exhausted_cases.cppm exhausted_cases.py
-89 9 class Circle:
-102 14 class Rect:
-116 20 class Dot:
-125 25 class Pair(NamedTuple):
-142 123 class Box[T]:
-155 124 def __init__(self, x: T) -> None:
-157 125 self.x = x
-172 166 class Holder:
+95 9 class Circle:
+108 14 class Rect:
+122 20 class Dot:
+131 25 class Pair(NamedTuple):
+148 123 class Box[T]:
+161 124 def __init__(self, x: T) -> None:
+163 125 self.x = x
+178 166 class Holder:
 file exhausted_cases.impl.cpp exhausted_cases.py
 46 167 def __init__(self, held: Circle | Rect) -> None:
 48 168 self.held = held
@@ -117,8 +117,8 @@ f 284 295 158 number_tested
 350 194 print(values(Dot(1, 2)), values(Pair(3, "p")), values(4), values("five"))
 367 195 print(containers([1, 2]), containers({"a": 1}), containers(Box(3)))
 383 196 print(tests(None), tests(c), tests(r), either(1), either("a"), either(c), optional(None), optional(5))
-402 197 print(object_first(c), object_first(None), object_tested(None), number_tested(3), number_tested(None))
-417 198 print(colors(Color.BLUE), colors(c), Holder(c).text(), Holder(r).text(), Holder(c).kind(), Holder(r).kind())
-f 299 436 188 main
-439 201 main()
-f 440 444 1 <module>
+401 197 print(object_first(c), object_first(None), object_tested(None), number_tested(3), number_tested(None))
+415 198 print(colors(Color.BLUE), colors(c), Holder(c).text(), Holder(r).text(), Holder(c).kind(), Holder(r).kind())
+f 299 434 188 main
+437 201 main()
+f 438 442 1 <module>

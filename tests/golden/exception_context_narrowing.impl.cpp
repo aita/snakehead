@@ -44,7 +44,7 @@ void chain()
                     snakehead::box(snakehead::str("c"))), v), 11);
         } SNK_END_TRY
     } SNK_EXCEPT(snakehead::TypeError, e) {
-        if (snakehead::exception_context(e) != nullptr) {
+        if (snakehead::exception_context(e) != snakehead::none) {
             // L14: print(repr(e.__context__), repr(e.__context__.__context__))
             snakehead::BaseException* value_1 = snakehead::exception_context(e);  SNK_KEEP(value_1);
             SNK_REQUIRE(snakehead::not_none_ok(value_1, nullptr, "BaseException"), 14);
@@ -62,7 +62,7 @@ void chain()
                 SNK_GC();
         // L15: print(repr(e.__cause__.__context__) if e.__cause__ is not None else "none")
         snakehead::str value_3;  SNK_KEEP(value_3);
-        if (snakehead::exception_cause(e) != nullptr) {
+        if (snakehead::exception_cause(e) != snakehead::none) {
             snakehead::BaseException* value_4 = snakehead::exception_cause(e);  SNK_KEEP(value_4);
             SNK_REQUIRE(snakehead::not_none_attr_ok(value_4, "__context__"), 15);  SNK_GC();
             snakehead::str tmp_3 = snakehead::exception_repr_or_none(
@@ -75,7 +75,7 @@ void chain()
                 SNK_GC();
         snakehead::print(value_3);  SNK_KEEP(value_3); SNK_DROP(value_3); SNK_CHECK_GC(15);
         snakehead::BaseException* c = snakehead::exception_cause(e);  SNK_KEEP(c); SNK_GC();
-        while (c != nullptr) {  SNK_GC_POLL(17);
+        while (c != snakehead::none) {  SNK_GC_POLL(17);
             // L18: print("cause chain", repr(c))
             snakehead::str tmp_4 = snakehead::exception_repr(c);  SNK_KEEP(c); SNK_CHECK(18);
             snakehead::print("cause chain", tmp_4);  SNK_CHECK(18);
@@ -94,7 +94,7 @@ void snk_h_top()
             snakehead::stored_global<snakehead::BaseException*>(
             snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("a"))));
             SNK_GC();
-    if (snakehead::exception_context(::snk::exception_context_narrowing::e) != nullptr) {
+    if (snakehead::exception_context(::snk::exception_context_narrowing::e) != snakehead::none) {
         // L24: print(repr(e.__context__.__context__))
         snakehead::BaseException* value_1 =
                 snakehead::exception_context(::snk::exception_context_narrowing::e);

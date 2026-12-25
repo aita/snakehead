@@ -78,7 +78,7 @@ inline ::snk::collections::deque<snakehead::str>* HISTORY{};
 inline snakehead::str w{};
 inline bool snk_h_set_w{};
 inline Node* n{};
-inline ::snk::collections::deque<std::variant<snakehead::Int, std::monostate>>* opt{};
+inline ::snk::collections::deque<snakehead::Optional<snakehead::Int>>* opt{};
 inline ::snk::collections::deque<double>* fl{};
 inline ::snk::collections::OrderedDict<snakehead::str,
         ::snk::collections::Counter<snakehead::str>*>* inv{};

@@ -51,7 +51,8 @@ SNK_SMALL snakehead::str ranged(snakehead::Int n)
     SNK_DEF("ranged", 18, snakehead::str);  SNK_ROOTS(n, (snakehead::str) tmp_1);
 
     if ((-std::int64_t{9223372036854775807} - 1) <= n &&
-            n < (
+            n <
+            (
             []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
             &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}};
             return snakehead::bigint::constant_int(k); }())) {

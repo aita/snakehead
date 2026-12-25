@@ -17,6 +17,12 @@ export module log_values_raise;
 
 import snakehead;
 
+namespace snk::log_values_raise {
+
+using snakehead::operator*;
+
+}  // namespace snk::log_values_raise
+
 export namespace snk::log_values_raise {
 
 inline constexpr const char* snk_file_ = "log_values_raise.py";

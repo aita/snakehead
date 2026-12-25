@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file new_types.cppm new_types.py
-25 14 class User:
-47 27 def first[T](xs: list[T]) -> T:
-52 28 return xs[0]
-f 48 55 27 first
+31 14 class User:
+53 27 def first[T](xs: list[T]) -> T:
+58 28 return xs[0]
+f 54 61 27 first
 file new_types.impl.cpp new_types.py
 g 30
 36 19 def next_id(u: UserId) -> UserId:

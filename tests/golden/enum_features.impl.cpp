@@ -32,14 +32,14 @@ snakehead::str describe(Perm p)
     out_room = 0;
     snakehead::str out_ = "";
             SNK_ROOTS(out_, (snakehead::shadow::ErasedWide) snk_held_1, (Perm) m,
-                    (std::variant<snakehead::str, std::monostate>) n);
+                    (snakehead::Optional<snakehead::str>) n);
     {
         auto&& snk_held_1 = enum_members_(Perm{});  SNK_KEEP(snk_held_1); SNK_GC();
         for (Perm m : snk_held_1) {  SNK_KEEP(m); SNK_GC_POLL(63);
-            std::variant<snakehead::str, std::monostate> n = enum_name_or_none_(m);  SNK_KEEP(n, m);
+            snakehead::Optional<snakehead::str> n = enum_name_or_none_(m);  SNK_KEEP(n, m);
             if (enum_contains_(p, m)) {  SNK_KEEP(m);
-                out_ = snakehead::own::append(out_, out_room,
-                        n.index() != 1 ? *std::get_if<0>(&n) : "?");  SNK_KEEP(out_, n, out_);
+                out_ = snakehead::own::append(out_, out_room, n != snakehead::none ? *n : "?");
+                        SNK_KEEP(out_, n, out_);
             } else {  SNK_KEEP(m);
             }
                     SNK_DROP(n);
@@ -57,16 +57,14 @@ void main()
             SNK_ROOTS(rw, (Perm) rx, (Perm) none, (snakehead::list<Perm>) snk_h_comp_79_12,
                     (snakehead::shadow::ErasedWide) snk_held_2, (Perm) snk_h_v_p_79_12,
                     (snakehead::list<Perm>) perms, (Perm) snk_u, (Perm) snk_u_1, (Perm) snk_u_2,
-                    (
-                    snakehead::list<std::variant<snakehead::str, std::monostate>>) snk_h_comp_81_12,
+                    (snakehead::list<snakehead::Optional<snakehead::str>>) snk_h_comp_81_12,
                     (snakehead::shadow::ErasedWide) snk_held_3, (Perm) snk_h_v_m_81_12,
-                    (snakehead::list<std::variant<snakehead::str, std::monostate>>) names,
+                    (snakehead::list<snakehead::Optional<snakehead::str>>) names,
                     (snakehead::str) describe_1, (snakehead::dict<Perm, snakehead::str>) flags,
                     (snakehead::str) item_1, (Mode) m, (snakehead::str) snk_u_3,
-                    (std::variant<snakehead::str, std::monostate>) snk_u_4,
-                    (snakehead::Int) snk_u_5, (Mode) snk_u_6, (Mode) tmp_1,
-                    (snakehead::str) snk_u_7, (Mode) snk_u_8, (snakehead::str) snk_u_9,
-                    (snakehead::list<Color>) snk_h_comp_88_13,
+                    (snakehead::Optional<snakehead::str>) snk_u_4, (snakehead::Int) snk_u_5,
+                    (Mode) snk_u_6, (Mode) tmp_1, (snakehead::str) snk_u_7, (Mode) snk_u_8,
+                    (snakehead::str) snk_u_9, (snakehead::list<Color>) snk_h_comp_88_13,
                     (snakehead::shadow::ErasedWide) snk_held_4, (Color) snk_h_v_c_88_13,
                     (snakehead::list<Color>) colors, (Color) crimson, (snakehead::str) snk_u_11,
                     (Color) Color_parse_1, (Color) Color_first_1, (snakehead::str) Color_mix_1,
@@ -108,7 +106,7 @@ void main()
     snakehead::print(snk_u, snk_u_1, snk_u_2, static_cast<Perm>(member_1), Perm::RW, perms, 3);
             SNK_KEEP(perms, snk_u, snk_u_1, snk_u_2); SNK_DROP(perms, snk_u, snk_u_1, snk_u_2);
             SNK_CHECK_GC(80);
-    snakehead::list<std::variant<snakehead::str, std::monostate>> snk_h_comp_81_12;
+    snakehead::list<snakehead::Optional<snakehead::str>> snk_h_comp_81_12;
             SNK_KEEP(snk_h_comp_81_12);
     {
         auto&& snk_held_3 = enum_members_(Perm{});  SNK_KEEP(snk_held_3); SNK_GC();
@@ -117,7 +115,7 @@ void main()
                     SNK_KEEP(snk_h_v_m_81_12);
         }
     }
-    snakehead::list<std::variant<snakehead::str, std::monostate>> names = snk_h_comp_81_12;
+    snakehead::list<snakehead::Optional<snakehead::str>> names = snk_h_comp_81_12;
             SNK_KEEP(names); SNK_DROP(snk_h_comp_81_12);
     // L82: print(describe(rx), describe(Perm.RW), names)
     snakehead::str describe_1 = ::snk::enum_features::describe(rx);
@@ -137,7 +135,7 @@ void main()
     // L86: print(m, repr(m), m.name, m + 1, m | 4, repr(Mode.A | 4), ~Mode.A, repr(~Mode.A),
     //         Mode(16))
     snakehead::str snk_u_3 = snakehead::str(repr_text(m));  SNK_KEEP(snk_u_3, m); SNK_GC();
-    std::variant<snakehead::str, std::monostate> snk_u_4 = enum_name_or_none_(m);
+    snakehead::Optional<snakehead::str> snk_u_4 = enum_name_or_none_(m);
             SNK_KEEP(snk_u_4, m); SNK_GC();
     snakehead::Int snk_u_5 = enum_value_(m) + 1;  SNK_KEEP(snk_u_5, m); SNK_GC();
     std::int64_t member_2 = enum_index_(Mode{}, 4);  SNK_GC();

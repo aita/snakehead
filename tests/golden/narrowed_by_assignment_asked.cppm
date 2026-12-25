@@ -16,6 +16,12 @@ export module narrowed_by_assignment_asked;
 
 import snakehead;
 
+namespace snk::narrowed_by_assignment_asked {
+
+using snakehead::operator*;
+
+}  // namespace snk::narrowed_by_assignment_asked
+
 export namespace snk::narrowed_by_assignment_asked {
 
 inline constexpr const char* snk_file_ = "narrowed_by_assignment_asked.py";
@@ -58,7 +64,7 @@ SNK_SMALL snakehead::Int operands(std::variant<snakehead::Int, snakehead::str> v
 SNK_SMALL snakehead::Int three(std::variant<snakehead::Int, snakehead::str, std::monostate> v);
 
 // L59: def compared(p: A | None, v: int | None) -> int:
-SNK_SMALL snakehead::Int compared(A* p, std::variant<snakehead::Int, std::monostate> v);
+SNK_SMALL snakehead::Int compared(A* p, snakehead::Optional<snakehead::Int> v);
 
 // L68: def displays(v: int | str) -> None:
 SNK_SMALL void displays(std::variant<snakehead::Int, snakehead::str> v);
@@ -71,7 +77,7 @@ SNK_SMALL snakehead::Int looked_up(snakehead::dict<snakehead::Int, snakehead::In
         snakehead::Int k);
 
 // L88: def floats(q: float | None) -> float:
-SNK_SMALL double floats(std::variant<double, std::monostate> q);
+SNK_SMALL double floats(snakehead::Optional<double> q);
 
 // narrowed_by_assignment_asked.py's top, which the initialisation runs.
 void snk_h_top();

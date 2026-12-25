@@ -82,7 +82,7 @@ void nested(Board* b, snakehead::Int start, snakehead::Int count)
             ::snk::threads_one_left::change, b, start, count);  SNK_KEEP(_call3_1); SNK_GC();
     ::snk::threading::Thread* inner =
             snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call3_1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "change");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "change");
             SNK_KEEP(inner); SNK_DROP(_call3_1); SNK_CHECK_GC(36);
     inner->start();  SNK_CHECK(37);
     ::snk::threads_one_left::change(b, start + count, count);  SNK_CHECK(38);
@@ -116,12 +116,11 @@ void main()
                     SNK_KEEP(_call3_1);
             ::snk::threading::Thread* t = snakehead::init_rooted(
                     snakehead::make<::snk::threading::Thread>(), _call3_1,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "change");
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "change");
                     SNK_KEEP(t); SNK_DROP(_call3_1); SNK_CHECK(54);
             t->start();  SNK_CHECK(55);
             ::snk::threads_one_left::change(b, snakehead::small(at + 200), 200);  SNK_CHECK(56);
-            t->join(std::variant<double, std::monostate>{std::in_place_index<1>});
-                    SNK_DROP(t); SNK_CHECK(57);
+            t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_DROP(t); SNK_CHECK(57);
             at += 400;
             ::snk::threads_one_left::change(b, snakehead::small(at), 40);  SNK_CHECK(60);
             at += 40;
@@ -132,18 +131,16 @@ void main()
                     SNK_KEEP(_call3_2);
             ::snk::threading::Thread* u = snakehead::init_rooted(
                     snakehead::make<::snk::threading::Thread>(), _call3_2,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "nested");
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "nested");
                     SNK_KEEP(u); SNK_DROP(_call3_2); SNK_CHECK(63);
             u->start();  SNK_CHECK(64);
             ::snk::threads_one_left::change(b, snakehead::small(at + 200), 100);  SNK_CHECK(65);
-            u->join(std::variant<double, std::monostate>{std::in_place_index<1>});
-                    SNK_DROP(u); SNK_CHECK(66);
+            u->join(snakehead::Optional<double>{snakehead::nothing});  SNK_DROP(u); SNK_CHECK(66);
             {
                 auto snk_held_2 = snakehead::load_global(::snk::threads_one_left::KEPT);
                         SNK_KEEP(snk_held_2);
                 for (::snk::threading::Thread* k : snk_held_2) {  SNK_KEEP(k); SNK_GC_POLL(67);
-                    k->join(std::variant<double, std::monostate>{std::in_place_index<1>});
-                            SNK_CHECK(68);
+                    k->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(68);
                 }
             }
             snakehead::load_global(::snk::threads_one_left::KEPT).clear();
@@ -154,8 +151,8 @@ void main()
             snakehead::len(snakehead::load(b->names)), snakehead::len(snakehead::load(b->notes)),
             snakehead::len(snakehead::load(b->seen)));  SNK_GC();
     // L72: print(sum(b.items) == at * (at - 1) // 2, sum(n.n for n in b.notes) == sum(b.items))
-    bool snk_u = snakehead::list_sum(snakehead::load(b->items)) == snakehead::small(
-            snakehead::floordiv64(at * (at - 1), 2));  SNK_GC();
+    bool snk_u = snakehead::list_sum(snakehead::load(b->items)) ==
+            snakehead::small(snakehead::floordiv64(at * (at - 1), 2));  SNK_GC();
     snakehead::Int snk_h_sum_of_comp_72_49 = 0;  SNK_KEEP(snk_h_sum_of_comp_72_49);
     {
         auto snk_held_3 = snakehead::load(b->notes);  SNK_KEEP(snk_held_3);
@@ -173,12 +170,12 @@ void main()
         auto snk_held_4 = snakehead::load(b->notes);  SNK_KEEP(snk_held_4);
         for (Note* snk_h_v_n_73_10 : snk_held_4) {  SNK_KEEP(snk_h_v_n_73_10); SNK_POLL(73);
             // L73: all(n.before is not None and n.before.n == -n.n for n in b.notes))
-            bool and_1 = snakehead::load(snk_h_v_n_73_10->before) != nullptr;
+            bool and_1 = snakehead::load(snk_h_v_n_73_10->before) != snakehead::none;
             if (and_1) {  SNK_GC();
                 Note* value_1 = snakehead::load(snk_h_v_n_73_10->before);
                 SNK_REQUIRE(snakehead::not_none_attr_ok(value_1, "n"), 73);
-                and_1 = snakehead::load(snakehead::not_none(value_1)->n) == -snakehead::load(
-                        snk_h_v_n_73_10->n);
+                and_1 = snakehead::load(snakehead::not_none(value_1)->n) ==
+                        -snakehead::load(snk_h_v_n_73_10->n);
             }
             if (!and_1) {
                 snk_h_comp_73_10 = false;

@@ -57,7 +57,7 @@ SNK_SMALL void suppress::enter_() {}
 bool suppress::exit_(const snakehead::Descriptor* exctype, snakehead::BaseException*,
         snakehead::Traceback*)
 {
-    if (exctype == nullptr) {
+    if (exctype == snakehead::none) {
         return false;
     }
     for (const snakehead::Descriptor* e : _exceptions) {

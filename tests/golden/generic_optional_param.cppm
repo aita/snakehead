@@ -77,7 +77,7 @@ template <class T> snakehead::Int Node<T>::total()
 
     snakehead::Int n = 0;
     Node<T>* cur = this;
-    while (cur != nullptr) {  SNK_GC_WITH(n, cur); SNK_POLL(18);
+    while (cur != snakehead::none) {  SNK_GC_WITH(n, cur); SNK_POLL(18);
         n = snakehead::own::add<1>(n, snakehead::Int(1));
         cur = cur->nxt;
     }
@@ -129,7 +129,7 @@ template <class T> const snakehead::Descriptor Holder<T>::descriptor{"Holder", n
 // L29: def get[T](b: Box[T] | None, d: T) -> T:
 template <class T> T get(Box<T>* b, T d)
 {
-    if (b == nullptr) {
+    if (b == snakehead::none) {
         return d;
     }
     return b->v;

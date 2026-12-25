@@ -46,6 +46,8 @@ import snakehead_files;
 
 namespace snk::io {
 
+using snakehead::operator*;
+
 // snakehead.ffi: the C types of the module's cdata
 constexpr snakehead::ffi::CType ffi_type_char_{"char", snakehead::ffi::CKind::number, sizeof(char),
         nullptr, -1, nullptr, nullptr, false};
@@ -425,8 +427,8 @@ std::variant<snakehead::Int, snakehead::str> _name_of(
         std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str> file);
 snakehead::Int _codec_kind(snakehead::str encoding);
 snakehead::Int _line_ends(snakehead::str text);
-std::variant<snakehead::str, std::monostate> _shown_line_ends(snakehead::Int seen);
-void _check_newline(std::variant<snakehead::str, std::monostate> newline);
+snakehead::Optional<snakehead::str> _shown_line_ends(snakehead::Int seen);
+void _check_newline(snakehead::Optional<snakehead::str> newline);
 
 }  // namespace snk::io
 
@@ -559,8 +561,8 @@ struct IOBase : snakehead::Object {
     // File pointer is left unchanged. Size defaults to the current IO position
     // as reported by tell(). Return the new size.
     virtual snakehead::Int truncate(
-            std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
     // L207: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb:
     //         TracebackType | None) -> None:
@@ -575,18 +577,18 @@ struct BinaryBase_ : IOBase {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    virtual snakehead::bytes read(std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1});
+    virtual snakehead::bytes read(snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1});
 
     virtual snakehead::Int write(snakehead::bytes data);
 
     virtual snakehead::bytes readline(
-            std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1});
+            snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1});
 
     virtual snakehead::list<snakehead::bytes> readlines(
-            std::variant<snakehead::Int, std::monostate> hint =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1});
+            snakehead::Optional<snakehead::Int> hint =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1});
 
     void writelines(snakehead::Iterator<snakehead::bytes>* lines);
 
@@ -601,16 +603,16 @@ struct BinaryBase_ : IOBase {
     SNK_SMALL snakehead::Iterator<snakehead::bytes>* _snk_then_close_iterate();
 
     snakehead::bytes _snk_then_close_read(
-            std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1});
+            snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1});
 
     snakehead::bytes _snk_then_close_readline(
-            std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1});
+            snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1});
 
     snakehead::list<snakehead::bytes> _snk_then_close_readlines(
-            std::variant<snakehead::Int, std::monostate> hint =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1});
+            snakehead::Optional<snakehead::Int> hint =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1});
 
     snakehead::Int _snk_then_close_write(snakehead::bytes data);
 
@@ -649,8 +651,8 @@ struct BufferedIOBase : BinaryBase_ {
     //
     // Return an empty bytes object on EOF.
     // A short result does not imply that EOF is imminent.
-    virtual snakehead::bytes read1(std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1});
+    virtual snakehead::bytes read1(snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1});
 
     // L372: def _piece(self, n: int) -> bytes:
     // read1(n) for a text layer; a BufferedReader's own fills its buffer.
@@ -759,8 +761,8 @@ struct FileIO : RawIOBase {
     //
     // Size defaults to the current file position, as returned by tell().
     // The current file position is changed to the value of size.
-    snakehead::Int truncate(std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}) override;
+    snakehead::Int truncate(snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}) override;
 
     // L594: def _take(self, n: int) -> bytes:
     // One read of the system's, of up to n bytes.
@@ -787,8 +789,8 @@ struct FileIO : RawIOBase {
     // Attempts to make only one system call, retrying only per
     // PEP 475 (EINTR). This means less data may be returned than
     // requested.
-    snakehead::bytes read(std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1}) override;
+    snakehead::bytes read(snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1}) override;
 
     // L668: def readall(self) -> bytes:
     // Read all data from the file, returned as bytes.
@@ -938,20 +940,20 @@ struct BufferedReader : BufferedFile {
 
     snakehead::bytes _some(snakehead::Int n);
 
-    snakehead::bytes read(std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1}) override;
+    snakehead::bytes read(snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1}) override;
 
     snakehead::Int readinto(snakehead::bytearray buffer) override;
 
-    snakehead::bytes read1(std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1}) override;
+    snakehead::bytes read1(snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1}) override;
 
     snakehead::bytes _piece(snakehead::Int n) override;
 
     snakehead::bytes peek(snakehead::Int size = 0);
 
-    snakehead::bytes readline(std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1}) override;
+    snakehead::bytes readline(snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1}) override;
 
     snakehead::bytes _long_line(snakehead::Int limit);
 
@@ -959,8 +961,8 @@ struct BufferedReader : BufferedFile {
 
     snakehead::Int tell() override;
 
-    snakehead::Int truncate(std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}) override;
+    snakehead::Int truncate(snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -1004,8 +1006,8 @@ struct BufferedWriter : BufferedFile {
     SNK_SMALL snakehead::Int tell() override;
 
     // L1199: def truncate(self, size: int | None = None, /) -> int:
-    snakehead::Int truncate(std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}) override;
+    snakehead::Int truncate(snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -1029,8 +1031,8 @@ struct BytesIO : BufferedIOBase {
 
     // L1489: def readlines(self, hint: int | None = -1, /) -> list[bytes]:
     snakehead::list<snakehead::bytes> readlines(
-            std::variant<snakehead::Int, std::monostate> hint =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1}) override;
+            snakehead::Optional<snakehead::Int> hint =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1}) override;
 
     // L1498: def close(self) -> None:
     // Disable all I/O operations.
@@ -1061,14 +1063,14 @@ struct BytesIO : BufferedIOBase {
     //
     // If the size argument is negative, read until EOF is reached.
     // Return an empty bytes object at EOF.
-    snakehead::bytes read(std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1}) override;
+    snakehead::bytes read(snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1}) override;
 
     // L1542: def read1(self, size: int | None = -1, /) -> bytes:
     // Read at most size bytes, returned as a bytes object.
     SNK_SMALL snakehead::bytes read1(
-            std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1}) override;
+            snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1}) override;
 
     // L1546: def readline(self, size: int | None = -1, /) -> bytes:
     // Next line from the file, as a bytes object.
@@ -1076,8 +1078,8 @@ struct BytesIO : BufferedIOBase {
     // Retain newline.  A non-negative size argument limits the maximum
     // number of bytes to return (an incomplete line may be returned then).
     // Return an empty bytes object at EOF.
-    snakehead::bytes readline(std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1}) override;
+    snakehead::bytes readline(snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1}) override;
 
     // L1566: def write(self, data: bytes, /) -> int:
     // Write bytes to file.
@@ -1104,8 +1106,8 @@ struct BytesIO : BufferedIOBase {
     //
     // Size defaults to the current file position, as returned by tell().
     // The current file position is unchanged.  Returns the new size.
-    snakehead::Int truncate(std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}) override;
+    snakehead::Int truncate(snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -1122,18 +1124,18 @@ struct TextIOBase : IOBase {
 
     virtual snakehead::str encoding();
 
-    virtual std::variant<snakehead::str, std::monostate> errors();
+    virtual snakehead::Optional<snakehead::str> errors();
 
-    virtual snakehead::str read(std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1});
+    virtual snakehead::str read(snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1});
 
     virtual snakehead::Int write(snakehead::str s);
 
     virtual snakehead::str readline(snakehead::Int size = -1);
 
     snakehead::list<snakehead::str> readlines(
-            std::variant<snakehead::Int, std::monostate> hint =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1});
+            snakehead::Optional<snakehead::Int> hint =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1});
 
     void writelines(snakehead::Iterator<snakehead::str>* lines);
 
@@ -1148,14 +1150,14 @@ struct TextIOBase : IOBase {
     SNK_SMALL snakehead::Iterator<snakehead::str>* _snk_then_close_iterate();
 
     snakehead::str _snk_then_close_read(
-            std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1});
+            snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1});
 
     snakehead::str _snk_then_close_readline(snakehead::Int size = -1);
 
     snakehead::list<snakehead::str> _snk_then_close_readlines(
-            std::variant<snakehead::Int, std::monostate> hint =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1});
+            snakehead::Optional<snakehead::Int> hint =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1});
 
     snakehead::Int _snk_then_close_write(snakehead::str data);
 
@@ -1223,13 +1225,13 @@ struct TextIOWrapper : TextIOBase {
     bool _mark_due{};
 
     void init_(BufferedIOBase* buffer,
-            std::variant<snakehead::str, std::monostate> encoding =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate> errors =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate> newline =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            bool line_buffering = false, bool write_through = false);
+            snakehead::Optional<snakehead::str> encoding =
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str> errors =
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str> newline =
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, bool line_buffering = false,
+            bool write_through = false);
 
     SNK_SMALL TextIOWrapper* enter_();
 
@@ -1239,18 +1241,18 @@ struct TextIOWrapper : TextIOBase {
 
     SNK_SMALL snakehead::str encoding() override;
 
-    SNK_SMALL std::variant<snakehead::str, std::monostate> errors() override;
+    SNK_SMALL snakehead::Optional<snakehead::str> errors() override;
 
-    SNK_SMALL std::variant<snakehead::str, std::monostate> newlines();
+    SNK_SMALL snakehead::Optional<snakehead::str> newlines();
 
     bool closed() override;
 
     snakehead::str name();
 
-    SNK_SMALL void reconfigure(std::variant<bool, std::monostate> line_buffering =
-            std::variant<bool, std::monostate>{std::in_place_index<1>},
-            std::variant<bool, std::monostate> write_through =
-            std::variant<bool, std::monostate>{std::in_place_index<1>});
+    SNK_SMALL void reconfigure(snakehead::Optional<bool> line_buffering =
+            snakehead::Optional<bool>{snakehead::nothing},
+            snakehead::Optional<bool> write_through =
+            snakehead::Optional<bool>{snakehead::nothing});
 
     snakehead::Int fileno() override;
 
@@ -1272,10 +1274,10 @@ struct TextIOWrapper : TextIOBase {
 
     void _start_reading();
 
-    snakehead::str read(std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1}) override;
+    snakehead::str read(snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1}) override;
 
-    snakehead::str _some(std::variant<snakehead::Int, std::monostate> size);
+    snakehead::str _some(snakehead::Optional<snakehead::Int> size);
 
     snakehead::Int _line_end(snakehead::Int start);
 
@@ -1301,8 +1303,8 @@ struct TextIOWrapper : TextIOBase {
 
     snakehead::Int _go(snakehead::Int offset, snakehead::Int whence);
 
-    snakehead::Int truncate(std::variant<snakehead::Int, std::monostate> pos =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}) override;
+    snakehead::Int truncate(snakehead::Optional<snakehead::Int> pos =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}) override;
 
     SNK_SMALL snakehead::Iterator<snakehead::str>* _snk_iterate() override;
 
@@ -1714,10 +1716,10 @@ SNK_SMALL snakehead::Int _codec_kind(snakehead::str encoding);
 snakehead::Int _line_ends(snakehead::str text);
 
 // L1801: def _shown_line_ends(seen: int) -> str | None:
-std::variant<snakehead::str, std::monostate> _shown_line_ends(snakehead::Int seen);
+snakehead::Optional<snakehead::str> _shown_line_ends(snakehead::Int seen);
 
 // L1811: def _check_newline(newline: str | None) -> None:
-void _check_newline(std::variant<snakehead::str, std::monostate> newline);
+void _check_newline(snakehead::Optional<snakehead::str> newline);
 
 // L2479: def _write_output(which: int, data: bytes, /) -> int:
 // Bytes to the output print() writes to (1) or the errors' (2), after what was printed.
@@ -1831,10 +1833,10 @@ inline const snakehead::dyn::Method snk_dyn_IOBase_methods_[] = {
     {"truncate", snk_dyn_IOBase_params13_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0],
-        "int | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<IOBase*>(o)->truncate(a0_)); }},
     {"__exit__", snk_dyn_IOBase_params14_, 3,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
@@ -1871,10 +1873,10 @@ inline const snakehead::dyn::Method snk_dyn_BinaryBase_p_methods_[] = {
     {"read", snk_dyn_BinaryBase_p_params0_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0],
-        "int | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<BinaryBase_*>(o)->read(a0_)); }},
     {"write", snk_dyn_BinaryBase_p_params1_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
@@ -1884,18 +1886,18 @@ inline const snakehead::dyn::Method snk_dyn_BinaryBase_p_methods_[] = {
     {"readline", snk_dyn_BinaryBase_p_params2_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0],
-        "int | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<BinaryBase_*>(o)->readline(a0_)); }},
     {"readlines", snk_dyn_BinaryBase_p_params3_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0],
-        "int | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::dyn::box_list(static_cast<BinaryBase_*>(o)->readlines(a0_),
         "list[bytes]"); }},
     {"writelines", snk_dyn_BinaryBase_p_params4_, 1, nullptr},
@@ -1921,26 +1923,26 @@ inline const snakehead::dyn::Method snk_dyn_BinaryBase_p_methods_[] = {
     {"_snk_then_close_read", snk_dyn_BinaryBase_p_params10_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0],
-        "int | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<BinaryBase_*>(o)->_snk_then_close_read(a0_)); }},
     {"_snk_then_close_readline", snk_dyn_BinaryBase_p_params11_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0],
-        "int | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<BinaryBase_*>(o)->_snk_then_close_readline(a0_)); }},
     {"_snk_then_close_readlines", snk_dyn_BinaryBase_p_params12_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0],
-        "int | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::dyn::box_list(
         static_cast<BinaryBase_*>(o)->_snk_then_close_readlines(a0_), "list[bytes]"); }},
     {"_snk_then_close_write", snk_dyn_BinaryBase_p_params13_, 1,
@@ -1986,10 +1988,10 @@ inline const snakehead::dyn::Method snk_dyn_BufferedIOBase_methods_[] = {
     {"read1", snk_dyn_BufferedIOBase_params0_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0],
-        "int | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<BufferedIOBase*>(o)->read1(a0_)); }},
     {"_piece", snk_dyn_BufferedIOBase_params1_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
@@ -2120,10 +2122,10 @@ inline const snakehead::dyn::Method snk_dyn_FileIO_methods_[] = {
     {"truncate", snk_dyn_FileIO_params13_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0],
-        "int | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<FileIO*>(o)->truncate(a0_)); }},
     {"_take", snk_dyn_FileIO_params14_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
@@ -2148,10 +2150,10 @@ inline const snakehead::dyn::Method snk_dyn_FileIO_methods_[] = {
     {"read", snk_dyn_FileIO_params18_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0],
-        "int | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<FileIO*>(o)->read(a0_)); }},
     {"readall", nullptr, 0,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
@@ -2392,10 +2394,10 @@ inline const snakehead::dyn::Method snk_dyn_BufferedReader_methods_[] = {
     {"read", snk_dyn_BufferedReader_params10_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0],
-        "int | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<BufferedReader*>(o)->read(a0_)); }},
     {"readinto", snk_dyn_BufferedReader_params11_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
@@ -2405,10 +2407,10 @@ inline const snakehead::dyn::Method snk_dyn_BufferedReader_methods_[] = {
     {"read1", snk_dyn_BufferedReader_params12_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0],
-        "int | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<BufferedReader*>(o)->read1(a0_)); }},
     {"_piece", snk_dyn_BufferedReader_params13_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
@@ -2423,10 +2425,10 @@ inline const snakehead::dyn::Method snk_dyn_BufferedReader_methods_[] = {
     {"readline", snk_dyn_BufferedReader_params15_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0],
-        "int | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<BufferedReader*>(o)->readline(a0_)); }},
     {"_long_line", snk_dyn_BufferedReader_params16_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
@@ -2445,10 +2447,10 @@ inline const snakehead::dyn::Method snk_dyn_BufferedReader_methods_[] = {
     {"truncate", snk_dyn_BufferedReader_params19_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0],
-        "int | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<BufferedReader*>(o)->truncate(a0_)); }},
 };
 inline const snakehead::dyn::Param snk_dyn_BufferedReader_init_[] =
@@ -2509,10 +2511,10 @@ inline const snakehead::dyn::Method snk_dyn_BufferedWriter_methods_[] = {
     {"truncate", snk_dyn_BufferedWriter_params8_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0],
-        "int | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<BufferedWriter*>(o)->truncate(a0_)); }},
 };
 inline const snakehead::dyn::Param snk_dyn_BufferedWriter_init_[] =
@@ -2570,10 +2572,10 @@ inline const snakehead::dyn::Method snk_dyn_BytesIO_methods_[] = {
     {"readlines", snk_dyn_BytesIO_params3_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0],
-        "int | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::dyn::box_list(static_cast<BytesIO*>(o)->readlines(a0_), "list[bytes]");
         }},
     {"close", nullptr, 0,
@@ -2597,26 +2599,26 @@ inline const snakehead::dyn::Method snk_dyn_BytesIO_methods_[] = {
     {"read", snk_dyn_BytesIO_params10_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0],
-        "int | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<BytesIO*>(o)->read(a0_)); }},
     {"read1", snk_dyn_BytesIO_params11_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0],
-        "int | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<BytesIO*>(o)->read1(a0_)); }},
     {"readline", snk_dyn_BytesIO_params12_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0],
-        "int | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<BytesIO*>(o)->readline(a0_)); }},
     {"write", snk_dyn_BytesIO_params13_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
@@ -2635,10 +2637,10 @@ inline const snakehead::dyn::Method snk_dyn_BytesIO_methods_[] = {
     {"truncate", snk_dyn_BytesIO_params16_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0],
-        "int | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<BytesIO*>(o)->truncate(a0_)); }},
 };
 inline const snakehead::dyn::Param snk_dyn_BytesIO_init_[] = {{"initial_bytes", 0, true}};
@@ -2669,10 +2671,10 @@ inline const snakehead::dyn::Method snk_dyn_TextIOBase_methods_[] = {
     {"read", snk_dyn_TextIOBase_params0_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0],
-        "int | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<TextIOBase*>(o)->read(a0_)); }},
     {"write", snk_dyn_TextIOBase_params1_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
@@ -2687,10 +2689,10 @@ inline const snakehead::dyn::Method snk_dyn_TextIOBase_methods_[] = {
     {"readlines", snk_dyn_TextIOBase_params3_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0],
-        "int | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::dyn::box_list(static_cast<TextIOBase*>(o)->readlines(a0_), "list[str]");
         }},
     {"writelines", snk_dyn_TextIOBase_params4_, 1, nullptr},
@@ -2715,10 +2717,10 @@ inline const snakehead::dyn::Method snk_dyn_TextIOBase_methods_[] = {
     {"_snk_then_close_read", snk_dyn_TextIOBase_params10_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0],
-        "int | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<TextIOBase*>(o)->_snk_then_close_read(a0_)); }},
     {"_snk_then_close_readline", snk_dyn_TextIOBase_params11_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
@@ -2728,10 +2730,10 @@ inline const snakehead::dyn::Method snk_dyn_TextIOBase_methods_[] = {
     {"_snk_then_close_readlines", snk_dyn_TextIOBase_params12_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0],
-        "int | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::dyn::box_list(static_cast<TextIOBase*>(o)->_snk_then_close_readlines(a0_),
         "list[str]"); }},
     {"_snk_then_close_write", snk_dyn_TextIOBase_params13_, 1,
@@ -2919,21 +2921,19 @@ inline const snakehead::dyn::Method snk_dyn_TextIOWrapper_methods_[] = {
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = snakehead::dyn::to_object<BufferedIOBase>(a[0], false);
         const auto a1_ = (snakehead::dyn::missing(a[1])
-        ? static_cast<std::variant<snakehead::str, std::monostate>>(
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[1],
-        "str | None")); const auto a2_ =
-        (snakehead::dyn::missing(a[2])
-        ? static_cast<std::variant<snakehead::str, std::monostate>>(
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[2],
-        "str | None")); const auto a3_ =
-        (snakehead::dyn::missing(a[3])
-        ? static_cast<std::variant<snakehead::str, std::monostate>>(
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[3],
-        "str | None")); const auto a4_ =
-        (snakehead::dyn::missing(a[4]) ? static_cast<bool>(false) : snakehead::dyn::to_bool(a[4]));
+        ? static_cast<snakehead::Optional<snakehead::str>>(
+        snakehead::Optional<snakehead::str>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(a[1], "str | None"));
+        const auto a2_ = (snakehead::dyn::missing(a[2])
+        ? static_cast<snakehead::Optional<snakehead::str>>(
+        snakehead::Optional<snakehead::str>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(a[2], "str | None"));
+        const auto a3_ = (snakehead::dyn::missing(a[3])
+        ? static_cast<snakehead::Optional<snakehead::str>>(
+        snakehead::Optional<snakehead::str>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(a[3], "str | None"));
+        const auto a4_ = (snakehead::dyn::missing(a[4]) ? static_cast<bool>(false)
+        : snakehead::dyn::to_bool(a[4]));
         const auto a5_ = (snakehead::dyn::missing(a[5]) ? static_cast<bool>(false)
         : snakehead::dyn::to_bool(a[5])); if (snakehead::raised()) return snakehead::Any();
         static_cast<TextIOWrapper*>(o)->init_(a0_, a1_, a2_, a3_, a4_, a5_);
@@ -2950,13 +2950,11 @@ inline const snakehead::dyn::Method snk_dyn_TextIOWrapper_methods_[] = {
     {"reconfigure", snk_dyn_TextIOWrapper_params4_, 2,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<bool, std::monostate>>(
-        std::variant<bool, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<bool, std::monostate>>(a[0], "bool | None"));
+        ? static_cast<snakehead::Optional<bool>>(snakehead::Optional<bool>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<bool>>(a[0], "bool | None"));
         const auto a1_ = (snakehead::dyn::missing(a[1])
-        ? static_cast<std::variant<bool, std::monostate>>(
-        std::variant<bool, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<bool, std::monostate>>(a[1], "bool | None"));
+        ? static_cast<snakehead::Optional<bool>>(snakehead::Optional<bool>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<bool>>(a[1], "bool | None"));
         if (snakehead::raised()) return snakehead::Any();
         static_cast<TextIOWrapper*>(o)->reconfigure(a0_, a1_); return snakehead::Any(); }},
     {"fileno", nullptr, 0,
@@ -2995,15 +2993,15 @@ inline const snakehead::dyn::Method snk_dyn_TextIOWrapper_methods_[] = {
     {"read", snk_dyn_TextIOWrapper_params15_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0],
-        "int | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<TextIOWrapper*>(o)->read(a0_)); }},
     {"_some", snk_dyn_TextIOWrapper_params16_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(
-        a[0], "int | None"); if (snakehead::raised()) return snakehead::Any();
+         const auto a0_ = snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0],
+        "int | None"); if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<TextIOWrapper*>(o)->_some(a0_)); }},
     {"_line_end", snk_dyn_TextIOWrapper_params17_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
@@ -3061,10 +3059,10 @@ inline const snakehead::dyn::Method snk_dyn_TextIOWrapper_methods_[] = {
     {"truncate", snk_dyn_TextIOWrapper_params29_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0],
-        "int | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<TextIOWrapper*>(o)->truncate(a0_)); }},
     {"_snk_iterate", nullptr, 0,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
@@ -3101,21 +3099,19 @@ inline const snakehead::dyn::ClassTable snk_dyn_TextIOWrapper_{&TextIOWrapper::d
         []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = snakehead::dyn::to_object<BufferedIOBase>(a[0], false);
         const auto a1_ = (snakehead::dyn::missing(a[1])
-        ? static_cast<std::variant<snakehead::str, std::monostate>>(
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[1],
-        "str | None")); const auto a2_ =
-        (snakehead::dyn::missing(a[2])
-        ? static_cast<std::variant<snakehead::str, std::monostate>>(
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[2],
-        "str | None")); const auto a3_ =
-        (snakehead::dyn::missing(a[3])
-        ? static_cast<std::variant<snakehead::str, std::monostate>>(
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[3],
-        "str | None")); const auto a4_ =
-        (snakehead::dyn::missing(a[4]) ? static_cast<bool>(false) : snakehead::dyn::to_bool(a[4]));
+        ? static_cast<snakehead::Optional<snakehead::str>>(
+        snakehead::Optional<snakehead::str>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(a[1], "str | None"));
+        const auto a2_ = (snakehead::dyn::missing(a[2])
+        ? static_cast<snakehead::Optional<snakehead::str>>(
+        snakehead::Optional<snakehead::str>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(a[2], "str | None"));
+        const auto a3_ = (snakehead::dyn::missing(a[3])
+        ? static_cast<snakehead::Optional<snakehead::str>>(
+        snakehead::Optional<snakehead::str>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(a[3], "str | None"));
+        const auto a4_ = (snakehead::dyn::missing(a[4]) ? static_cast<bool>(false)
+        : snakehead::dyn::to_bool(a[4]));
         const auto a5_ = (snakehead::dyn::missing(a[5]) ? static_cast<bool>(false)
         : snakehead::dyn::to_bool(a[5])); if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<const snakehead::Object*>(

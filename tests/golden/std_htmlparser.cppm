@@ -63,7 +63,7 @@ struct P : ::snk::html::parser::HTMLParser {
     // L7: def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
     SNK_SMALL void handle_starttag(snakehead::str tag,
             snakehead::list<std::pair<snakehead::str,
-            std::variant<snakehead::str, std::monostate>>> attrs) override;
+            snakehead::Optional<snakehead::str>>> attrs) override;
 
     // L10: def handle_endtag(self, tag: str) -> None:
     SNK_SMALL void handle_endtag(snakehead::str tag) override;
@@ -100,7 +100,7 @@ struct Q : ::snk::html::parser::HTMLParser {
     // L36: def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
     SNK_SMALL void handle_startendtag(snakehead::str tag,
             snakehead::list<std::pair<snakehead::str,
-            std::variant<snakehead::str, std::monostate>>> attrs) override;
+            snakehead::Optional<snakehead::str>>> attrs) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };

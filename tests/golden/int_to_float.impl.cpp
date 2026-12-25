@@ -22,7 +22,7 @@ import snakehead;
 namespace snk::int_to_float {
 
 // (the __init__ @dataclass generates)
-void Body::init_(double mass, std::variant<double, std::monostate> drag)
+void Body::init_(double mass, snakehead::Optional<double> drag)
 {
     this->mass = mass;
     this->drag = drag;
@@ -64,17 +64,17 @@ SNK_SMALL double half(snakehead::Int n)
 }
 
 // L32: def maybe(n: int) -> float | None:
-SNK_SMALL std::variant<double, std::monostate> maybe(snakehead::Int n)
+SNK_SMALL snakehead::Optional<double> maybe(snakehead::Int n)
 {
-    SNK_DEF_LEAF("maybe", 32, std::variant<double, std::monostate>);
+    SNK_DEF_LEAF("maybe", 32, snakehead::Optional<double>);
 
     if (n < 0) {
-        return std::variant<double, std::monostate>{std::in_place_index<1>};
+        return snakehead::Optional<double>{snakehead::nothing};
     }
     // L35: return n
     double value_1{};
     SNK_REQUIRE(snakehead::to_float(n, value_1), 35);
-    return std::variant<double, std::monostate>{std::in_place_index<0>, value_1};
+    return snakehead::Optional<double>{snakehead::some, value_1};
 }
 
 // L38: def main() -> None:
@@ -83,8 +83,8 @@ void main()
     SNK_DEF("main", 38, void);
     SNK_ROOTS((snakehead::stack<Mover>) mover_obj, (Mover*) m, (snakehead::list<double>) xs,
             (snakehead::list<double>) snk_h_comp_49_24, (Body*) b,
-            (std::variant<double, std::monostate>) maybe_1,
-            (std::variant<double, std::monostate>) maybe_2, (std::pair<double, double>) t);
+            (snakehead::Optional<double>) maybe_1, (snakehead::Optional<double>) maybe_2,
+            (std::pair<double, double>) t);
 
     snakehead::stack<Mover> mover_obj;  SNK_KEEP(mover_obj);
     double x = 2.0;
@@ -120,18 +120,18 @@ void main()
     SNK_REQUIRE(d.item("b", item_2), 52);
     snakehead::print(item_1 + item_2 + 0.0);  SNK_GC();
     Body* b = snakehead::init_rooted(snakehead::make<Body>(), 5.0,
-            std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_KEEP(b); SNK_GC();
+            snakehead::Optional<double>{snakehead::nothing});  SNK_KEEP(b); SNK_GC();
     snakehead::print(b->mass * 1.0, snakehead::init_rooted(snakehead::make<Body>(), 1.0,
-            std::variant<double, std::monostate>{std::in_place_index<1>})->mass + 0.0,
+            snakehead::Optional<double>{snakehead::nothing})->mass + 0.0,
             snakehead::init_rooted(snakehead::make<Body>(), 2.0,
-            std::variant<double, std::monostate>{std::in_place_index<0>, 3.0})->drag.index() != 1);
+            snakehead::Optional<double>{snakehead::some, 3.0})->drag != snakehead::none);
             SNK_DROP(b); SNK_GC();
     // L55: print(maybe(-1), maybe(4) is None)
-    std::variant<double, std::monostate> maybe_1 = ::snk::int_to_float::maybe(-1);
+    snakehead::Optional<double> maybe_1 = ::snk::int_to_float::maybe(-1);
             SNK_KEEP(maybe_1); SNK_CHECK(55);
-    std::variant<double, std::monostate> maybe_2 = ::snk::int_to_float::maybe(4);
+    snakehead::Optional<double> maybe_2 = ::snk::int_to_float::maybe(4);
             SNK_KEEP(maybe_2); SNK_CHECK(55);
-    snakehead::print(::snk::int_to_float::union_text_(maybe_1), maybe_2.index() == 1);
+    snakehead::print(::snk::int_to_float::union_text_(maybe_1), maybe_2 == snakehead::none);
             SNK_DROP(maybe_1, maybe_2); SNK_CHECK_GC(55);
     std::pair<double, double> t = std::pair<double, double>{1.0, 2.0};  SNK_KEEP(t);
     snakehead::print(std::get<0>(t) + std::get<1>(t) + 0.0);  SNK_KEEP(t); SNK_DROP(t); SNK_GC();

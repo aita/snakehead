@@ -135,11 +135,10 @@ SNK_SMALL snakehead::Int ret_const()
 }
 
 // L44: def opt(b: bool) -> int | None:
-SNK_SMALL std::variant<snakehead::Int, std::monostate> opt(bool b)
+SNK_SMALL snakehead::Optional<snakehead::Int> opt(bool b)
 {
-    return b ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-            snakehead::int_constant<TOP>()}
-            : std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
+    return b ? snakehead::Optional<snakehead::Int>{snakehead::some, snakehead::int_constant<TOP>()}
+            : snakehead::Optional<snakehead::Int>{snakehead::nothing};
 }
 
 // L48: def either(b: bool, n: int) -> int:
@@ -402,8 +401,8 @@ void main()
             (snakehead::Int) snk_h_print_arg3_129_4, (snakehead::Int) snk_h_print_arg4_129_4,
             (snakehead::Int) snk_h_print_arg5_129_4, (snakehead::Int) snk_h_print_arg6_129_4,
             (snakehead::Int) snk_h_print_arg7_129_4,
-            (std::variant<snakehead::Int, std::monostate>) snk_h_print_arg8_129_4,
-            (std::variant<snakehead::Int, std::monostate>) snk_h_print_arg9_129_4,
+            (snakehead::Optional<snakehead::Int>) snk_h_print_arg8_129_4,
+            (snakehead::Optional<snakehead::Int>) snk_h_print_arg9_129_4,
             (snakehead::Int) snk_h_print_arg10_129_4, (snakehead::Int) snk_h_print_arg11_129_4,
             (snakehead::str) snk_h_print_text0_129_4, (snakehead::str) snk_h_print_text1_129_4,
             (snakehead::Int) snk_u, (snakehead::Int) snk_u_1, (snakehead::Int) local_1,
@@ -446,10 +445,10 @@ void main()
             SNK_KEEP(snk_h_print_arg6_129_4);
     snakehead::Int snk_h_print_arg7_129_4 = ::snk::int_constants::ret_const();
             SNK_KEEP(snk_h_print_arg7_129_4);
-    std::variant<snakehead::Int, std::monostate> snk_h_print_arg8_129_4 =
-            ::snk::int_constants::opt(true);  SNK_KEEP(snk_h_print_arg8_129_4);
-    std::variant<snakehead::Int, std::monostate> snk_h_print_arg9_129_4 =
-            ::snk::int_constants::opt(false);  SNK_KEEP(snk_h_print_arg9_129_4);
+    snakehead::Optional<snakehead::Int> snk_h_print_arg8_129_4 = ::snk::int_constants::opt(true);
+            SNK_KEEP(snk_h_print_arg8_129_4);
+    snakehead::Optional<snakehead::Int> snk_h_print_arg9_129_4 = ::snk::int_constants::opt(false);
+            SNK_KEEP(snk_h_print_arg9_129_4);
     snakehead::Int snk_h_print_arg10_129_4 = ::snk::int_constants::either(true, 1);
             SNK_KEEP(snk_h_print_arg10_129_4);
     snakehead::Int snk_h_print_arg11_129_4 =

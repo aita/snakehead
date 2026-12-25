@@ -56,14 +56,14 @@ void snk_h_top()
             SNK_KEEP(_call0_1);
     ::snk::threading::Thread* thread_1 =
             snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call0_1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "CALLBACK");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "CALLBACK");
             SNK_KEEP(thread_1); SNK_DROP(_call0_1); SNK_CHECK_GC(21);
     snakehead::store_global(::snk::threads_given_variable::t,
             snakehead::stored_own_global<::snk::threading::Thread*>(thread_1));
             SNK_DROP(thread_1); SNK_CHECK(21);
     snakehead::load_own_global(::snk::threads_given_variable::t)->start();  SNK_CHECK(22);
     snakehead::load_own_global(::snk::threads_given_variable::t)->join(
-            std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(23);
+            snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(23);
     snakehead::print(snakehead::load_global(::snk::threads_given_variable::SEEN),
             snakehead::load_own_global(::snk::threads_given_variable::MINE));  SNK_CHECK_GC(24);
 }

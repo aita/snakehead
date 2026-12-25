@@ -1595,32 +1595,31 @@ bool _isreservedname(snakehead::str name)
 // The user's directory, or "" where the environment does not say.
 snakehead::str _profile()
 {
-    SNK_ROOTS_IN(snakehead::ctx(), (std::variant<snakehead::str, std::monostate>) profile,
-            (std::variant<snakehead::str, std::monostate>) home,
-            (std::variant<snakehead::str, std::monostate>) drive);
+    SNK_ROOTS_IN(snakehead::ctx(), (snakehead::Optional<snakehead::str>) profile,
+            (snakehead::Optional<snakehead::str>) home,
+            (snakehead::Optional<snakehead::str>) drive);
 
-    std::variant<snakehead::str, std::monostate> profile =
+    snakehead::Optional<snakehead::str> profile =
             ::snk::snakehead_osbase::environ_->get("USERPROFILE",
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
-            SNK_KEEP(profile);
-    if (profile.index() != 1) {
-        return *std::get_if<0>(&profile);
+            snakehead::Optional<snakehead::str>{snakehead::nothing});  SNK_KEEP(profile);
+    if (profile != snakehead::none) {
+        return *profile;
     }
             SNK_DROP(profile);
-    std::variant<snakehead::str, std::monostate> home =
+    snakehead::Optional<snakehead::str> home =
             ::snk::snakehead_osbase::environ_->get("HOMEPATH",
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});  SNK_KEEP(home);
-    if (home.index() == 1) {
+            snakehead::Optional<snakehead::str>{snakehead::nothing});  SNK_KEEP(home);
+    if (home == snakehead::none) {
         return "";
     }
-    std::variant<snakehead::str, std::monostate> drive =
+    snakehead::Optional<snakehead::str> drive =
             ::snk::snakehead_osbase::environ_->get("HOMEDRIVE",
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});  SNK_KEEP(drive);
+            snakehead::Optional<snakehead::str>{snakehead::nothing});  SNK_KEEP(drive);
     return ::snk::ntpath::join(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-            std::in_place_index<1>, drive.index() == 1 ? "" : *std::get_if<0>(&drive)},
+            std::in_place_index<1>, drive == snakehead::none ? "" : *drive},
             snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*, snakehead::str>>{
             std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>,
-            *std::get_if<0>(&home)}});
+            *home}});
 }
 
 }  // namespace snk::ntpath
@@ -1635,7 +1634,7 @@ snakehead::str expanduser(std::variant<::snk::snakehead_files::PathLike*, snakeh
 {
     snakehead::str name = ::snk::snakehead_files::fspath(path);
             SNK_ROOTS_IN(snakehead::ctx(), path, name, (snakehead::str) profile,
-                    (snakehead::str) user, (std::variant<snakehead::str, std::monostate>) current);
+                    (snakehead::str) user, (snakehead::Optional<snakehead::str>) current);
     if (!name.startswith("~")) {
         return name;
     }
@@ -1650,13 +1649,12 @@ snakehead::str expanduser(std::variant<::snk::snakehead_files::PathLike*, snakeh
     }
     if (i != 1) {
         snakehead::str user = name.slice(1, i);  SNK_KEEP(user);
-        std::variant<snakehead::str, std::monostate> current =
+        snakehead::Optional<snakehead::str> current =
                 ::snk::snakehead_osbase::environ_->get("USERNAME",
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
-                SNK_KEEP(current);
-        if (std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, user} != current) {
-            if (current.index() == 1 ||
-                    *std::get_if<0>(&current) != ::snk::ntpath::basename(
+                snakehead::Optional<snakehead::str>{snakehead::nothing});  SNK_KEEP(current);
+        if (snakehead::Optional<snakehead::str>{snakehead::some, user} != current) {
+            if (current == snakehead::none ||
+                    *current != ::snk::ntpath::basename(
                     std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
                     std::in_place_index<1>, profile})) {  SNK_KEEP(current);
                 return name;
@@ -1701,7 +1699,7 @@ snakehead::str expandvars(std::variant<::snk::snakehead_files::PathLike*, snakeh
     snakehead::str name = ::snk::snakehead_files::fspath(path);
             SNK_ROOTS_IN(snakehead::ctx(), path, name, (snakehead::list<snakehead::str>) parts,
                     (snakehead::str) c, (snakehead::str) variable, (snakehead::Int) close,
-                    (std::variant<snakehead::str, std::monostate>) value);
+                    (snakehead::Optional<snakehead::str>) value);
     if (!name.contains("$") && !name.contains("%")) {
         return name;
     }
@@ -1751,12 +1749,12 @@ snakehead::str expandvars(std::variant<::snk::snakehead_files::PathLike*, snakeh
             }
         }
                 SNK_DROP(c);
-        std::variant<snakehead::str, std::monostate> value = snakehead::len(variable) != 0
+        snakehead::Optional<snakehead::str> value = snakehead::len(variable) != 0
                 ? ::snk::snakehead_osbase::environ_->get(variable,
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})
-                : std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
+                snakehead::Optional<snakehead::str>{snakehead::nothing})
+                : snakehead::Optional<snakehead::str>{snakehead::nothing};
                 SNK_KEEP(value); SNK_DROP(variable);
-        parts.append(value.index() == 1 ? name.slice(i, end) : *std::get_if<0>(&value));
+        parts.append(value == snakehead::none ? name.slice(i, end) : *value);
                 SNK_KEEP(value); SNK_DROP(value);
         i = end;
     }
@@ -1849,7 +1847,7 @@ snakehead::str realpath(std::variant<::snk::snakehead_files::PathLike*, snakehea
     SNK_LIB_DEF_RECURSIVE(snakehead::str);
     SNK_ROOTS(path, strict, (snakehead::str) whole, (snakehead::bytes) encode_path_1,
             (snakehead::Int) n, (snakehead::OSError*) e,
-            (std::variant<snakehead::Int, std::monostate>) tmp_1,
+            (snakehead::Optional<snakehead::Int>) tmp_1,
             (snakehead::shadow::ErasedWide) snk_held_18);
 
     snakehead::str whole = ::snk::ntpath::abspath(path);  SNK_KEEP(whole); SNK_CHECK_GC(321);
@@ -1892,9 +1890,9 @@ snakehead::str realpath(std::variant<::snk::snakehead_files::PathLike*, snakehea
         //           raise e
         bool and_1 = missing;
         if (and_1) {
-            std::variant<snakehead::Int, std::monostate> tmp_1 = snakehead::os_error_errno(e);
+            snakehead::Optional<snakehead::Int> tmp_1 = snakehead::os_error_errno(e);
                     SNK_KEEP(tmp_1, e); SNK_CHECK_GC(337);
-            and_1 = tmp_1 == std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
+            and_1 = tmp_1 == snakehead::Optional<snakehead::Int>{snakehead::some,
                     ::snk::errno_::ENOENT_};  SNK_DROP(tmp_1);
         }
         if (!and_1) {
@@ -1946,7 +1944,7 @@ snakehead::str relpath(std::variant<::snk::snakehead_files::PathLike*, snakehead
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
                 snakehead::box(snakehead::str("no path specified"))), 350);
     }
-    snakehead::str begin = start.index() == 2 ? "."
+    snakehead::str begin = start == snakehead::none ? "."
             : ::snk::snakehead_files::fspath(
             snakehead::union_cast<std::variant<::snk::snakehead_files::PathLike*, snakehead::str>>(
             start));  SNK_KEEP(begin, start);
@@ -1968,9 +1966,9 @@ snakehead::str relpath(std::variant<::snk::snakehead_files::PathLike*, snakehead
     auto& [path_drive, path_root, path_tail] = snk_held_20;
     if (
             ::snk::ntpath::normcase(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-            std::in_place_index<1>, start_drive}) != ::snk::ntpath::normcase(
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>,
-            path_drive})) {
+            std::in_place_index<1>, start_drive}) !=
+            ::snk::ntpath::normcase(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
+            std::in_place_index<1>, path_drive})) {
         // L355: raise ValueError(f"path is on mount {path_drive!r}, start on mount
         //         {start_drive!r}")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
@@ -2002,9 +2000,9 @@ snakehead::str relpath(std::variant<::snk::snakehead_files::PathLike*, snakehead
     while (snakehead::small(i) < snakehead::len(start_parts) &&
             snakehead::small(i) < snakehead::len(path_parts) &&
             ::snk::ntpath::normcase(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-            std::in_place_index<1>, start_parts.unchecked(i)}) == ::snk::ntpath::normcase(
-            std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>,
-            path_parts.unchecked(i)})) {
+            std::in_place_index<1>, start_parts.unchecked(i)}) ==
+            ::snk::ntpath::normcase(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
+            std::in_place_index<1>, path_parts.unchecked(i)})) {
         i += 1;
     }
     // L362: parts = [".."] * (len(start_parts) - i) + path_parts[i:]
@@ -2131,8 +2129,8 @@ void snk_h_top()
     ::snk::ntpath::sep = snakehead::stored_global<snakehead::str>("\\");
     ::snk::ntpath::pathsep = snakehead::stored_global<snakehead::str>(";");
     ::snk::ntpath::defpath = snakehead::stored_global<snakehead::str>(".;C:\\bin");
-    ::snk::ntpath::altsep = snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "/"});
+    ::snk::ntpath::altsep = snakehead::stored_global<snakehead::Optional<snakehead::str>>(
+            snakehead::Optional<snakehead::str>{snakehead::some, "/"});
     ::snk::ntpath::devnull = snakehead::stored_global<snakehead::str>("nul");
 
     // L169: _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]

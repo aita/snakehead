@@ -32,6 +32,8 @@ import snakehead;
 
 namespace snk::textwrap {
 
+using snakehead::operator*;
+
 snakehead::Int _chunk_end(snakehead::str text, snakehead::Int i, bool hyphens);
 
 }  // namespace snk::textwrap
@@ -97,7 +99,7 @@ struct TextWrapper : snakehead::Object {
     bool drop_whitespace{};
     bool break_on_hyphens{};
     snakehead::Int tabsize{};
-    std::variant<snakehead::Int, std::monostate> max_lines{};
+    snakehead::Optional<snakehead::Int> max_lines{};
     snakehead::str placeholder{};
 
     // L144: def __init__(self, width: int = 70, initial_indent: str = "", subsequent_indent: str =
@@ -109,8 +111,8 @@ struct TextWrapper : snakehead::Object {
             snakehead::str subsequent_indent = "", bool expand_tabs = true,
             bool replace_whitespace = true, bool fix_sentence_endings = false,
             bool break_long_words = true, bool drop_whitespace = true, bool break_on_hyphens = true,
-            snakehead::Int tabsize = 8, std::variant<snakehead::Int, std::monostate> max_lines =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+            snakehead::Int tabsize = 8, snakehead::Optional<snakehead::Int> max_lines =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
             snakehead::str placeholder = " [...]");
 
     // L161: def _split(self, text: str) -> list[str]:
@@ -191,8 +193,8 @@ snakehead::list<snakehead::str> wrap(snakehead::str text, snakehead::Int width =
         snakehead::str initial_indent = "", snakehead::str subsequent_indent = "",
         bool expand_tabs = true, bool replace_whitespace = true, bool fix_sentence_endings = false,
         bool break_long_words = true, bool drop_whitespace = true, bool break_on_hyphens = true,
-        snakehead::Int tabsize = 8, std::variant<snakehead::Int, std::monostate> max_lines =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+        snakehead::Int tabsize = 8, snakehead::Optional<snakehead::Int> max_lines =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing},
         snakehead::str placeholder = " [...]");
 
 // L303: def fill(text: str, width: int = 70, *, initial_indent: str = "", subsequent_indent: str =
@@ -205,8 +207,8 @@ snakehead::str fill(snakehead::str text, snakehead::Int width = 70,
         snakehead::str initial_indent = "", snakehead::str subsequent_indent = "",
         bool expand_tabs = true, bool replace_whitespace = true, bool fix_sentence_endings = false,
         bool break_long_words = true, bool drop_whitespace = true, bool break_on_hyphens = true,
-        snakehead::Int tabsize = 8, std::variant<snakehead::Int, std::monostate> max_lines =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+        snakehead::Int tabsize = 8, snakehead::Optional<snakehead::Int> max_lines =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing},
         snakehead::str placeholder = " [...]");
 
 // L314: def shorten(text: str, width: int, *, initial_indent: str = "", subsequent_indent: str =

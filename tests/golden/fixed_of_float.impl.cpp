@@ -196,11 +196,9 @@ snakehead::list<double> values()
             // L50: out += [p, math.nextafter(p, 0.0), math.nextafter(p, math.inf), p + 0.5, p *
             //         1.5]
             double nextafter_1 = ::snk::math::nextafter(p, 0.0,
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-                    SNK_CHECK(50);
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_CHECK(50);
             double nextafter_2 = ::snk::math::nextafter(p, ::snk::math::inf,
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-                    SNK_CHECK(50);
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_CHECK(50);
             out_ += snakehead::list<double>{p, nextafter_1, nextafter_2, p + 0.5, p * 1.5};
                     SNK_KEEP(out_);
         }

@@ -48,8 +48,7 @@ void main()
     SNK_DEF("main", 21, void);
     SNK_ROOTS((snakehead::Int) total_1, (snakehead::shadow::ErasedWide) snk_held_2,
             (snakehead::str) s, (R*) r, (snakehead::shadow::ErasedWide) snk_held_3, (R*) o,
-            (snakehead::shadow::ErasedWide) snk_held_4,
-            (std::variant<snakehead::Int, std::monostate>) i,
+            (snakehead::shadow::ErasedWide) snk_held_4, (snakehead::Optional<snakehead::Int>) i,
             (snakehead::shadow::ErasedWide) snk_held_5, (R*) x,
             (snakehead::shadow::ErasedWide) snk_held_6, (snakehead::shadow::ErasedWide) snk_held_7);
 
@@ -68,17 +67,15 @@ void main()
         auto&& snk_held_3 = snakehead::list<R*>{r, snakehead::init(snakehead::make<S>(), 2),
                 nullptr};  SNK_KEEP(snk_held_3);
         for (R* o : snk_held_3) {  SNK_KEEP(o); SNK_GC_POLL(26);
-            snakehead::print(o == nullptr);
+            snakehead::print(o == snakehead::none);
         }
     }
     {
-        auto&& snk_held_4 = snakehead::list<std::variant<snakehead::Int, std::monostate>>{
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3}};
-                SNK_KEEP(snk_held_4);
-        for (std::variant<snakehead::Int, std::monostate> i : snk_held_4) {
-                    SNK_KEEP(i); SNK_GC_POLL(28);
+        auto&& snk_held_4 = snakehead::list<snakehead::Optional<snakehead::Int>>{
+                snakehead::Optional<snakehead::Int>{snakehead::some, 1},
+                snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                snakehead::Optional<snakehead::Int>{snakehead::some, 3}};  SNK_KEEP(snk_held_4);
+        for (snakehead::Optional<snakehead::Int> i : snk_held_4) {  SNK_KEEP(i); SNK_GC_POLL(28);
             snakehead::print(::snk::for_tuple_items::union_text_(i));  SNK_CHECK(29);
         }
     }

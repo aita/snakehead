@@ -1,15 +1,15 @@
 snakehead-sourcemap 1
 file threading.cppm ../../stdlib/threading.py
-53 92 class Lock:
-94 126 class RLock:
-144 192 class Condition:
-224 349 class Event:
-271 577 class Thread:
-381 676 def run() -> None:
-397 677 function(a, b, c, d)
-412 675 def _call4[A, B, C, D](function: Callable[[A, B, C, D], None], a: A, b: B, c: C, d: D) -> Callable[[], None]:
-416 676 def run() -> None:
-417 678 return run
+55 92 class Lock:
+96 126 class RLock:
+146 192 class Condition:
+225 349 class Event:
+272 577 class Thread:
+382 676 def run() -> None:
+398 677 function(a, b, c, d)
+413 675 def _call4[A, B, C, D](function: Callable[[A, B, C, D], None], a: A, b: B, c: C, d: D) -> Callable[[], None]:
+417 676 def run() -> None:
+418 678 return run
 file threading.impl.cpp ../../stdlib/threading.py
 43 97 def __init__(self) -> None:
 45 98 self._state: int = 0
@@ -139,113 +139,113 @@ l 369 382
 l 383 396
 397 298 return gotit
 406 300 def wait_for(self, predicate: Callable[[], bool], timeout: float | None = None) -> bool:
-411 307 waittime = timeout
-412 308 endtime = -1.0
-413 309 result = predicate()
-414 310 while not result:
-415 311 if waittime is not None:
-416 312 if endtime < 0:
-417 313 endtime = _time() + waittime
-420 315 waittime = endtime - _time()
-422 316 if waittime <= 0:
-423 317 break
-428 318 self.wait(waittime)
-429 319 result = predicate()
-431 320 return result
-439 322 def notify(self, n: int = 1) -> None:
-445 328 if not self._is_owned():
-448 329 raise RuntimeError("cannot notify on un-acquired lock")
-451 330 waiters = self._waiters
-452 331 while len(waiters) > 0 and n > 0:
-453 332 waiter = waiters.pop(0)
-454 333 waiter.release()
-455 334 n -= 1
-464 336 def notify_all(self) -> None:
-468 342 self.notify(len(self._waiters))
-472 357 def __init__(self) -> None:
-476 358 self._cond = Condition(Lock())
-479 359 self._flag = False
-484 361 def is_set(self) -> bool:
-486 363 return self._flag
-494 365 def set(self) -> None:
-499 371 with self._cond:
-502 372 self._flag = True
-503 373 self._cond.notify_all()
-l 501 504
-506 371 with self._cond:
-514 375 def clear(self) -> None:
-519 381 with self._cond:
-522 382 self._flag = False
-l 521 523
-525 381 with self._cond:
-536 384 def wait(self, timeout: float | None = None) -> bool:
-542 393 with self._cond:
-545 394 signaled = self._flag
-546 395 if not signaled:
-548 396 signaled = self._cond.wait(timeout)
-551 397 return signaled
-l 544 552
-554 393 with self._cond:
-565 585 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
-570 593 self._target = target
-572 595 self.name = _newname(_target_name) if name is None or name == "" else name
-580 596 self._ident: int = 0  # set before the thread runs
-581 597 self._started: int = 0
-582 598 self._done: int = 0
-590 600 def start(self) -> None:
-594 606 _thread_start(self, self.name, self.run)
-604 608 def run(self) -> None:
-608 615 target = self._target
-609 616 if target is not None:
-610 617 target()
-620 619 def join(self, timeout: float | None = None) -> None:
-624 626 if self._started == 0:
-626 627 raise RuntimeError("cannot join thread before it is started")
-629 628 if self._ident == get_ident():
-631 629 raise RuntimeError("cannot join current thread")
-634 630 if timeout is None:
-635 631 _thread_join(self, -1.0)
-637 633 _check_range(timeout)
-638 634 _thread_join(self, max(timeout, 0.0))
-645 637 def ident(self) -> int | None:
-647 639 ident = self._ident
-648 640 return ident if ident != 0 else None
-654 642 def is_alive(self) -> bool:
-656 644 return self._started != 0 and not _thread_done(self)
-662 34 def get_ident() -> int:
-672 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-682 49 def _lock_release(lock: Lock) -> None: ...
-690 53 def _lock_locked(lock: Lock) -> bool: ...
-696 58 def _lock_restore(lock: Lock) -> None: ...
-702 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-710 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-720 70 def _thread_done(thread: Thread) -> bool: ...
-726 74 def _isnan(x: float) -> bool: ...
-732 77 def _check_range(timeout: float) -> None:
-736 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-738 79 raise ValueError("Invalid value NaN (not a number)")
-741 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-744 81 raise OverflowError("timestamp out of range for platform time_t")
-750 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-754 85 _check_range(timeout)
-755 86 if not blocking and timeout != -1.0:
-757 87 raise ValueError("can't specify a timeout for a non-blocking call")
-761 88 if timeout < 0 and timeout != -1.0:
-763 89 raise ValueError("timeout value must be a non-negative number")
-769 346 def _time() -> float: ...
-775 567 def _newname(target: str) -> str:
-781 569 with _counter_lock:
-785 570 _counter += 1
-788 571 n = _counter
-l 784 789
-791 569 with _counter_lock:
-792 572 if target != "":
-794 573 return f"Thread-{n} ({target})"
-800 574 return f"Thread-{n}"
-809 30 TIMEOUT_MAX: float = 9223372036.0
-813 400 _counter_lock = Lock()
-815 401 _counter: int = 0
-820 30 TIMEOUT_MAX: float = 9223372036.0
+410 307 waittime = timeout
+411 308 endtime = -1.0
+412 309 result = predicate()
+413 310 while not result:
+414 311 if waittime is not None:
+415 312 if endtime < 0:
+416 313 endtime = _time() + waittime
+418 315 waittime = endtime - _time()
+420 316 if waittime <= 0:
+421 317 break
+426 318 self.wait(waittime)
+427 319 result = predicate()
+429 320 return result
+437 322 def notify(self, n: int = 1) -> None:
+443 328 if not self._is_owned():
+446 329 raise RuntimeError("cannot notify on un-acquired lock")
+449 330 waiters = self._waiters
+450 331 while len(waiters) > 0 and n > 0:
+451 332 waiter = waiters.pop(0)
+452 333 waiter.release()
+453 334 n -= 1
+462 336 def notify_all(self) -> None:
+466 342 self.notify(len(self._waiters))
+470 357 def __init__(self) -> None:
+474 358 self._cond = Condition(Lock())
+477 359 self._flag = False
+482 361 def is_set(self) -> bool:
+484 363 return self._flag
+492 365 def set(self) -> None:
+497 371 with self._cond:
+500 372 self._flag = True
+501 373 self._cond.notify_all()
+l 499 502
+504 371 with self._cond:
+512 375 def clear(self) -> None:
+517 381 with self._cond:
+520 382 self._flag = False
+l 519 521
+523 381 with self._cond:
+534 384 def wait(self, timeout: float | None = None) -> bool:
+540 393 with self._cond:
+543 394 signaled = self._flag
+544 395 if not signaled:
+546 396 signaled = self._cond.wait(timeout)
+549 397 return signaled
+l 542 550
+552 393 with self._cond:
+563 585 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
+568 593 self._target = target
+570 595 self.name = _newname(_target_name) if name is None or name == "" else name
+578 596 self._ident: int = 0  # set before the thread runs
+579 597 self._started: int = 0
+580 598 self._done: int = 0
+588 600 def start(self) -> None:
+592 606 _thread_start(self, self.name, self.run)
+602 608 def run(self) -> None:
+606 615 target = self._target
+607 616 if target is not None:
+608 617 target()
+618 619 def join(self, timeout: float | None = None) -> None:
+622 626 if self._started == 0:
+624 627 raise RuntimeError("cannot join thread before it is started")
+627 628 if self._ident == get_ident():
+629 629 raise RuntimeError("cannot join current thread")
+632 630 if timeout is None:
+633 631 _thread_join(self, -1.0)
+635 633 _check_range(timeout)
+636 634 _thread_join(self, max(timeout, 0.0))
+643 637 def ident(self) -> int | None:
+645 639 ident = self._ident
+646 640 return ident if ident != 0 else None
+652 642 def is_alive(self) -> bool:
+654 644 return self._started != 0 and not _thread_done(self)
+660 34 def get_ident() -> int:
+670 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+680 49 def _lock_release(lock: Lock) -> None: ...
+688 53 def _lock_locked(lock: Lock) -> bool: ...
+694 58 def _lock_restore(lock: Lock) -> None: ...
+700 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+708 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+718 70 def _thread_done(thread: Thread) -> bool: ...
+724 74 def _isnan(x: float) -> bool: ...
+730 77 def _check_range(timeout: float) -> None:
+734 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+736 79 raise ValueError("Invalid value NaN (not a number)")
+739 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+742 81 raise OverflowError("timestamp out of range for platform time_t")
+748 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+752 85 _check_range(timeout)
+753 86 if not blocking and timeout != -1.0:
+755 87 raise ValueError("can't specify a timeout for a non-blocking call")
+759 88 if timeout < 0 and timeout != -1.0:
+761 89 raise ValueError("timeout value must be a non-negative number")
+767 346 def _time() -> float: ...
+773 567 def _newname(target: str) -> str:
+779 569 with _counter_lock:
+783 570 _counter += 1
+786 571 n = _counter
+l 782 787
+789 569 with _counter_lock:
+790 572 if target != "":
+792 573 return f"Thread-{n} ({target})"
+798 574 return f"Thread-{n}"
+807 30 TIMEOUT_MAX: float = 9223372036.0
+811 400 _counter_lock = Lock()
+813 401 _counter: int = 0
+818 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_limit_lowered.cppm threads_limit_lowered.py
 25 7 class Flag:
 file threads_limit_lowered.impl.cpp threads_limit_lowered.py
@@ -278,9 +278,9 @@ f 45 72 20 wait_deep
 97 41 sys.setrecursionlimit(300)
 98 42 told.on = True
 99 43 t.join()
-101 44 print(out, sys.getrecursionlimit())
-f 76 103 35 main
-106 2 """A limit that one thread lowers holds in another for the next call, whatever its depth was."""
-112 47 main()
-f 107 113 1 <module>
-117 2 """A limit that one thread lowers holds in another for the next call, whatever its depth was."""
+100 44 print(out, sys.getrecursionlimit())
+f 76 102 35 main
+105 2 """A limit that one thread lowers holds in another for the next call, whatever its depth was."""
+111 47 main()
+f 106 112 1 <module>
+116 2 """A limit that one thread lowers holds in another for the next call, whatever its depth was."""

@@ -54,10 +54,10 @@ void main()
             snakehead::py_eq(v,
             ::snk::tuple_of_ops::collect(snakehead::tuple_of<snakehead::Int>{1, 2, 3})),
             !snakehead::py_eq(v, snakehead::tuple_of<snakehead::Int>{1, 2, 3}),
-            ::snk::tuple_of_ops::collect(snakehead::tuple_of<snakehead::Int>(
-            )) < snakehead::tuple_of<snakehead::Int>{1},
-            snakehead::tuple_of<snakehead::Int>{5} > ::snk::tuple_of_ops::collect(
-            snakehead::tuple_of<snakehead::Int>{4, 9}));
+            ::snk::tuple_of_ops::collect(snakehead::tuple_of<snakehead::Int>()) <
+            snakehead::tuple_of<snakehead::Int>{1},
+            snakehead::tuple_of<snakehead::Int>{5} >
+            ::snk::tuple_of_ops::collect(snakehead::tuple_of<snakehead::Int>{4, 9}));
             SNK_KEEP(v, w); SNK_DROP(v, w); SNK_CHECK_GC(16);
     // L17: print(sorted([collect(2), collect(1, 5), collect(1)]), max(collect(1), collect(0, 9)),
     //         min([collect(3), collect(2, 1)]))

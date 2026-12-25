@@ -48,8 +48,7 @@ snakehead::bytes noise(::snk::random::Random* rng, snakehead::Int size, snakehea
                     SNK_GC_POLL(35);
             // L35: [rng.randrange(kinds) for _ in range(size)])
             snakehead::Int randrange_1 = rng->randrange(kinds,
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, 1);
-                    SNK_CHECK(35);
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing}, 1);  SNK_CHECK(35);
             snk_h_comp_35_17.append(randrange_1);
         }
                 SNK_GC();
@@ -62,8 +61,7 @@ snakehead::bytes noise(::snk::random::Random* rng, snakehead::Int size, snakehea
                 // L35: [rng.randrange(kinds) for _ in range(size)])
                 snakehead::Int randrange_2 =
                         rng->randrange(kinds,
-                        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, 1);
-                        SNK_CHECK(35);
+                        snakehead::Optional<snakehead::Int>{snakehead::nothing}, 1);  SNK_CHECK(35);
                 snk_h_comp_35_17.append(randrange_2);
             }
         }
@@ -89,7 +87,7 @@ void round_trips()
             (snakehead::bytes) compress_1, (snakehead::bytes) flush_1);
 
     ::snk::random::Random* rng = snakehead::init_rooted(snakehead::make<::snk::random::Random>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 7});
+            snakehead::Optional<snakehead::Int>{snakehead::some, 7});
             SNK_KEEP(rng); SNK_CHECK_GC(39);
     snakehead::Int good = 0;  SNK_KEEP(good);
     {
@@ -118,8 +116,8 @@ void round_trips()
                                     //         bufsize=rng.randrange(3000)) == data
                                     snakehead::Int randrange_1 =
                                             rng->randrange(3000,
-                                            std::variant<snakehead::Int, std::monostate>{
-                                            std::in_place_index<1>}, 1);  SNK_CHECK(47);
+                                            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                                            1);  SNK_CHECK(47);
                                     snakehead::bytes decompress_1 =
                                             ::snk::zlib::decompress(packed, wbits, randrange_1);
                                             SNK_DROP(packed); SNK_CHECK(47);
@@ -139,8 +137,7 @@ void round_trips()
                             //         strategy)
                             snakehead::Int randrange_2 =
                                     rng->randrange(1,
-                                    std::variant<snakehead::Int, std::monostate>{
-                                    std::in_place_index<0>, 10}, 1);
+                                    snakehead::Optional<snakehead::Int>{snakehead::some, 10}, 1);
                                     SNK_KEEP(randrange_2); SNK_CHECK(49);
                             ::snk::zlib::Compress_* c =
                                     ::snk::zlib::compressobj(6, ::snk::zlib::DEFLATED, 12,
@@ -176,7 +173,7 @@ void pieces()
             (::snk::zlib::Decompress_*) d, (snakehead::bytes) out_, (snakehead::Int) limit);
 
     ::snk::random::Random* rng = snakehead::init_rooted(snakehead::make<::snk::random::Random>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 8});
+            snakehead::Optional<snakehead::Int>{snakehead::some, 8});
             SNK_KEEP(rng); SNK_CHECK_GC(55);
     snakehead::Int good = 0;  SNK_KEEP(good);
     for (std::int64_t turn = 0; turn < 60; ) {  SNK_GC_POLL(57);
@@ -184,7 +181,7 @@ void pieces()
         for (; turn < turn_end_1; turn++) {  SNK_GC();
             // L58: data = noise(rng, rng.randrange(1, 9000), rng.choice([2, 30, 256]))
             snakehead::Int randrange_1 = rng->randrange(1,
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 9000}, 1);
+                    snakehead::Optional<snakehead::Int>{snakehead::some, 9000}, 1);
                     SNK_KEEP(randrange_1); SNK_CHECK(58);
             snakehead::Int choice_1 = rng->choice<snakehead::Int>(
                     snakehead::list<snakehead::Int>{2, 30, 256});  SNK_CHECK(58);
@@ -192,7 +189,7 @@ void pieces()
                     SNK_KEEP(data); SNK_CHECK(58);
             // L59: c = zlib.compressobj(rng.randrange(10))
             snakehead::Int randrange_2 = rng->randrange(10,
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, 1);
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing}, 1);
                     SNK_KEEP(randrange_2); SNK_CHECK(59);
             ::snk::zlib::Compress_* c = ::snk::zlib::compressobj(randrange_2, 8, 15, 8, 0,
                     snakehead::bytes_literal<"">());  SNK_KEEP(c); SNK_CHECK(59);
@@ -200,9 +197,7 @@ void pieces()
             snakehead::Int at = 0;  SNK_KEEP(at);
             snakehead::Int step;  SNK_KEEP(step);
             while (at < snakehead::len(data)) {  SNK_GC_POLL(62);
-                step =
-                        rng->randrange(1,
-                        std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1500},
+                step = rng->randrange(1, snakehead::Optional<snakehead::Int>{snakehead::some, 1500},
                         1);  SNK_KEEP(step); SNK_CHECK(63);
                 // L64: packed += c.compress(data[at:at + step])
                 snakehead::bytes compress_1 = c->compress(data.slice(at, at + step));
@@ -231,12 +226,10 @@ void pieces()
             snakehead::bytes out_ = snakehead::bytes_literal<"">();  SNK_KEEP(out_);
             at = 0;  SNK_KEEP(at);
             snakehead::Int limit = rng->randrange(1,
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 700}, 1);
+                    snakehead::Optional<snakehead::Int>{snakehead::some, 700}, 1);
                     SNK_KEEP(limit); SNK_CHECK(72);
             while (!d->eof) {  SNK_GC_POLL(73);
-                step =
-                        rng->randrange(1,
-                        std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 400},
+                step = rng->randrange(1, snakehead::Optional<snakehead::Int>{snakehead::some, 400},
                         1);  SNK_KEEP(step); SNK_CHECK(74);
                 snakehead::bytes part = d->decompress(d->unconsumed_tail +
                         packed.slice(at, at + step), limit);  SNK_KEEP(at); SNK_CHECK(75);
@@ -295,7 +288,7 @@ void damaged()
             (snakehead::Int) cut, (snakehead::bytes) noise_1);
 
     ::snk::random::Random* rng = snakehead::init_rooted(snakehead::make<::snk::random::Random>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 9});
+            snakehead::Optional<snakehead::Int>{snakehead::some, 9});
             SNK_KEEP(rng); SNK_CHECK_GC(93);
     snakehead::Int _;  SNK_KEEP(_);
     {
@@ -322,9 +315,8 @@ void damaged()
                             SNK_KEEP(bad);
                     snakehead::Int _from_1 = snakehead::Int(0);  SNK_KEEP(_from_1);
                     snakehead::Int randrange_1 =
-                            rng->randrange(1,
-                            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3},
-                            1);  SNK_CHECK(98);
+                            rng->randrange(1, snakehead::Optional<snakehead::Int>{snakehead::some,
+                            3}, 1);  SNK_CHECK(98);
                     snakehead::Int _to_1 = randrange_1;
                     snakehead::RangeLoop<true> _range_1 =
                             snakehead::RangeLoop<true>(_from_1, _to_1, 1);
@@ -334,15 +326,15 @@ void damaged()
                         // L99: bad[rng.randrange(len(bad))] ^= 1 << rng.randrange(8)
                         snakehead::Int randrange_2 =
                                 rng->randrange(snakehead::len(bad),
-                                std::variant<snakehead::Int, std::monostate>{
-                                std::in_place_index<1>}, 1);  SNK_CHECK(99);
+                                snakehead::Optional<snakehead::Int>{snakehead::nothing}, 1);
+                                SNK_CHECK(99);
                         snakehead::Int target_1 = randrange_2;  SNK_KEEP(target_1);
                         snakehead::Int item_1{};
                         SNK_REQUIRE(bad.item(target_1, item_1), 99);  SNK_KEEP(item_1);
                         snakehead::Int randrange_3 =
                                 rng->randrange(8,
-                                std::variant<snakehead::Int, std::monostate>{
-                                std::in_place_index<1>}, 1);  SNK_CHECK(99);
+                                snakehead::Optional<snakehead::Int>{snakehead::nothing}, 1);
+                                SNK_CHECK(99);
                         snakehead::Int lshift_1{};
                         SNK_REQUIRE(snakehead::lshift(snakehead::Int(1), randrange_3, lshift_1),
                                 99);
@@ -691,7 +683,7 @@ void checksums()
             (snakehead::Int) snk_u_6);
 
     ::snk::random::Random* rng = snakehead::init_rooted(snakehead::make<::snk::random::Random>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 10});
+            snakehead::Optional<snakehead::Int>{snakehead::some, 10});
             SNK_KEEP(rng); SNK_CHECK_GC(200);
     {
         auto&& snk_held_16 = snakehead::list<snakehead::Int>{0, 1, 5, 4000, 70000};

@@ -39,6 +39,8 @@ import snakehead;
 
 namespace snk::threading {
 
+using snakehead::operator*;
+
 void _check_timeout(bool blocking, double timeout);
 
 }  // namespace snk::threading
@@ -182,8 +184,8 @@ struct Condition : snakehead::Object {
     // awakened by a notify() or notify_all() call for the same condition
     // variable in another thread, or until the optional timeout occurs. Once
     // awakened or timed out, it re-acquires the lock and returns.
-    bool wait(std::variant<double, std::monostate> timeout =
-            std::variant<double, std::monostate>{std::in_place_index<1>});
+    bool wait(snakehead::Optional<double> timeout =
+            snakehead::Optional<double>{snakehead::nothing});
 
     // L300: def wait_for(self, predicate: Callable[[], bool], timeout: float | None = None) ->
     //         bool:
@@ -193,8 +195,7 @@ struct Condition : snakehead::Object {
     // boolean value.  A timeout may be provided giving the maximum time to
     // wait.
     bool wait_for(snakehead::fn<bool()> predicate,
-            std::variant<double, std::monostate> timeout =
-            std::variant<double, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<double> timeout = snakehead::Optional<double>{snakehead::nothing});
 
     // L322: def notify(self, n: int = 1) -> None:
     // Wake up one or more threads waiting on this condition, if any.
@@ -254,8 +255,8 @@ struct Event : snakehead::Object {
     // the optional timeout occurs.
     //
     // This method returns the internal flag on exit.
-    bool wait(std::variant<double, std::monostate> timeout =
-            std::variant<double, std::monostate>{std::in_place_index<1>});
+    bool wait(snakehead::Optional<double> timeout =
+            snakehead::Optional<double>{snakehead::nothing});
 
     void trace_fields(snakehead::Tracer& t) const;
 };

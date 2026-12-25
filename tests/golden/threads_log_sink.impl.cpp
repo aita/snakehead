@@ -31,19 +31,15 @@ SNK_SMALL void sink(::snk::_snakehead_log::Record* r)
 SNK_SMALL void work()
 {
     SNK_DEF("work", 15, void);
-    SNK_ROOTS(
-            (
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-            std::monostate>) made_16_32_);
+    SNK_ROOTS((snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>>) made_16_32_);
 
     if (snakehead::log::on<"threads_log_sink", 30>()) {
-        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_16_32_ =
+        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>> made_16_32_ =
                 snakehead::log::emit("threads_log_sink", 30, "from a thread", "",
                 "threads_log_sink.py", 16, "work");  SNK_KEEP(made_16_32_); SNK_GC();
-        if (made_16_32_.index() != 1) {
-            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_16_32_), "threads_log_sink", 30,
-                    "from a thread", "threads_log_sink.py", 16, "work");
-                    SNK_KEEP(made_16_32_); SNK_GC();
+        if (made_16_32_ != snakehead::none) {
+            ::snk::_snakehead_log::_deliver(*made_16_32_, "threads_log_sink", 30, "from a thread",
+                    "threads_log_sink.py", 16, "work");  SNK_KEEP(made_16_32_); SNK_GC();
         }
                 SNK_DROP(made_16_32_);
     }
@@ -56,13 +52,12 @@ void main()
     SNK_DEF("main", 19, void);
     SNK_ROOTS((snakehead::fn<void()>) _call0_1, (::snk::threading::Thread*) t);
 
-    ::snk::_snakehead_log::configure(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>}, ::snk::threads_log_sink::sink,
-            std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate>{
-            std::in_place_index<1>});  SNK_CHECK_GC(20);
+    ::snk::_snakehead_log::configure(snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
+            snakehead::nothing}, ::snk::threads_log_sink::sink,
+            snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::nothing},
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>>{
+            snakehead::nothing});  SNK_CHECK_GC(20);
     for (std::int64_t _ = 0; _ < 3; ) {  SNK_GC_POLL(21);
         const std::int64_t _end_1 = snakehead::range_block_end(_, 3, 1);
         for (; _ < _end_1; _++) {  SNK_GC();
@@ -72,11 +67,10 @@ void main()
                     SNK_KEEP(_call0_1);
             ::snk::threading::Thread* t = snakehead::init_rooted(
                     snakehead::make<::snk::threading::Thread>(), _call0_1,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "work");
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "work");
                     SNK_KEEP(t); SNK_DROP(_call0_1); SNK_CHECK(22);
             t->start();  SNK_CHECK(23);
-            t->join(std::variant<double, std::monostate>{std::in_place_index<1>});
-                    SNK_DROP(t); SNK_CHECK(24);
+            t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_DROP(t); SNK_CHECK(24);
         }
     }
     snakehead::load_own_global(::snk::threads_log_sink::main_only).append(1);

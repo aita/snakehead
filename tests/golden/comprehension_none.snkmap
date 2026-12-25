@@ -32,9 +32,9 @@ f 82 93 28 count
 212 55 calls[1] = twice
 213 56 for f in calls:
 214 57 print(-1 if f is None else f(4))
-218 59 mixed: list[Node | None] = [None if i % 2 else Node(i) for i in range(4)]
-233 60 print(mixed)
-235 61 print(count([None for _ in range(4)]))
-f 103 243 36 main
-246 64 main()
-f 247 251 1 <module>
+219 59 mixed: list[Node | None] = [None if i % 2 else Node(i) for i in range(4)]
+234 60 print(mixed)
+236 61 print(count([None for _ in range(4)]))
+f 103 244 36 main
+247 64 main()
+f 248 252 1 <module>

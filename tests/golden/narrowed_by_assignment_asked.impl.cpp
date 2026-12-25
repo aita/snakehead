@@ -81,7 +81,7 @@ SNK_SMALL snakehead::Int operands(std::variant<snakehead::Int, snakehead::str> v
 SNK_SMALL snakehead::Int three(std::variant<snakehead::Int, snakehead::str, std::monostate> v)
 {
     v = std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>, 5};
-    if (v.index() == 2) {
+    if (v == snakehead::none) {
         return 0;
     }
     if (v.index() == 1) {
@@ -91,18 +91,18 @@ SNK_SMALL snakehead::Int three(std::variant<snakehead::Int, snakehead::str, std:
 }
 
 // L59: def compared(p: A | None, v: int | None) -> int:
-SNK_SMALL snakehead::Int compared(A* p, std::variant<snakehead::Int, std::monostate> v)
+SNK_SMALL snakehead::Int compared(A* p, snakehead::Optional<snakehead::Int> v)
 {
     SNK_DEF("compared", 59, snakehead::Int);
 
     snakehead::stack<A> a_obj;
     p = a_obj.make();
-    v = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 5};
-    if (p == nullptr || v == std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}) {
+    v = snakehead::Optional<snakehead::Int>{snakehead::some, 5};
+    if (p == snakehead::none || v == snakehead::Optional<snakehead::Int>{snakehead::nothing}) {
         return 0;
     }
-    snakehead::print(p != nullptr, p != nullptr, !(p != nullptr));
-    return *std::get_if<0>(&v) + 1;
+    snakehead::print(p != snakehead::none, p != snakehead::none, !(p != snakehead::none));
+    return *v + 1;
 }
 
 // L68: def displays(v: int | str) -> None:
@@ -130,7 +130,7 @@ SNK_SMALL snakehead::Int subclass(A* p, std::variant<A*, snakehead::Int> q)
     snakehead::stack<B> b_obj_1;
     p = b_obj.make();
     q = std::variant<A*, snakehead::Int>{std::in_place_index<0>, b_obj_1.make()};
-    snakehead::print(p == nullptr, q.index() == 1);
+    snakehead::print(p == snakehead::none, q.index() == 1);
     return static_cast<B*>(p)->g();
 }
 
@@ -140,19 +140,19 @@ SNK_SMALL snakehead::Int looked_up(snakehead::dict<snakehead::Int, snakehead::In
 {
     SNK_DEF("looked_up", 80, snakehead::Int);
 
-    std::variant<snakehead::Int, std::monostate> x = d.get_or_none(k);
-    if (x.index() != 1) {
-        return *std::get_if<0>(&x);
+    snakehead::Optional<snakehead::Int> x = d.get_or_none(k);
+    if (x != snakehead::none) {
+        return *x;
     }
-    x = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, k + 1};
-    return *std::get_if<0>(&x);
+    x = snakehead::Optional<snakehead::Int>{snakehead::some, k + 1};
+    return *x;
 }
 
 // L88: def floats(q: float | None) -> float:
-SNK_SMALL double floats(std::variant<double, std::monostate> q)
+SNK_SMALL double floats(snakehead::Optional<double> q)
 {
-    q = std::variant<double, std::monostate>{std::in_place_index<0>, 3.0};
-    return *std::get_if<0>(&q) + 1.0;
+    q = snakehead::Optional<double>{snakehead::some, 3.0};
+    return *q + 1.0;
 }
 
 // narrowed_by_assignment_asked.py's top, which the initialisation runs.
@@ -189,14 +189,14 @@ void snk_h_top()
                     std::in_place_index<2>}));  SNK_KEEP(snk_u, snk_u_1); SNK_CHECK_GC(96);
     // L101: print(compared(None, None), subclass(None, 1), floats(None))
     snakehead::Int compared_1 = ::snk::narrowed_by_assignment_asked::compared(nullptr,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(compared_1); SNK_CHECK(101);
     snakehead::Int subclass_1 = ::snk::narrowed_by_assignment_asked::subclass(nullptr,
             std::variant<A*, snakehead::Int>{std::in_place_index<1>, 1});
             SNK_KEEP(subclass_1); SNK_CHECK(101);
     snakehead::print(compared_1, subclass_1,
             ::snk::narrowed_by_assignment_asked::floats(
-            std::variant<double, std::monostate>{std::in_place_index<1>}));
+            snakehead::Optional<double>{snakehead::nothing}));
             SNK_KEEP(compared_1, subclass_1); SNK_CHECK_GC(101);
     ::snk::narrowed_by_assignment_asked::displays(
             std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "a"});

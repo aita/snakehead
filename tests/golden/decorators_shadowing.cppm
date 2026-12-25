@@ -15,6 +15,12 @@ export module decorators_shadowing;
 
 import snakehead;
 
+namespace snk::decorators_shadowing {
+
+using snakehead::operator*;
+
+}  // namespace snk::decorators_shadowing
+
 export namespace snk::decorators_shadowing {
 
 inline constexpr const char* snk_file_ = "decorators_shadowing.py";
@@ -24,10 +30,10 @@ inline snakehead::fn<snakehead::Int(snakehead::Int)> b{};
 inline snakehead::fn<snakehead::Int(snakehead::Int)> c{};
 inline snakehead::fn<snakehead::Int(snakehead::Int)> d{};
 inline snakehead::fn<snakehead::Int(snakehead::Int)> caught_one{};
-inline std::variant<snakehead::str, std::monostate> snk_u_Zudecorated_eZd_pre =
-        std::variant<snakehead::str, std::monostate>{std::monostate{}};
-inline std::variant<snakehead::str, std::monostate> snk_u_Zudecorated_eZd_preZd_3 =
-        std::variant<snakehead::str, std::monostate>{std::monostate{}};
+inline snakehead::Optional<snakehead::str> snk_u_Zudecorated_eZd_pre =
+        snakehead::Optional<snakehead::str>{std::monostate{}};
+inline snakehead::Optional<snakehead::str> snk_u_Zudecorated_eZd_preZd_3 =
+        snakehead::Optional<snakehead::str>{std::monostate{}};
 inline snakehead::Int snk_u_Zudecorated_gZd_n{};
 inline double snk_u_Zudecorated_gZd_scale{};
 inline snakehead::Int snk_u_Zudecorated_hZd_n{};
@@ -161,7 +167,7 @@ snakehead::fn<snakehead::Int(snakehead::Int)> shadow(
 
 // L69: def inner(x: int) -> int:
 struct inner_closure_13 {
-    std::variant<snakehead::str, std::monostate> pre;
+    snakehead::Optional<snakehead::str> pre;
     snakehead::fn<snakehead::Int(snakehead::Int)> f;
     snakehead::Int operator()(snakehead::Int x);
 
@@ -170,7 +176,7 @@ struct inner_closure_13 {
 
 // L68: def deco(f: Callable[[int], int]) -> Callable[[int], int]:
 struct deco_closure_14 {
-    std::variant<snakehead::str, std::monostate> pre;
+    snakehead::Optional<snakehead::str> pre;
     snakehead::fn<snakehead::Int(snakehead::Int)> operator()(
             snakehead::fn<snakehead::Int(snakehead::Int)> f);
 
@@ -180,7 +186,7 @@ struct deco_closure_14 {
 // L67: def opt(pre: str | None) -> Callable[[Callable[[int], int]], Callable[[int], int]]:
 snakehead::fn<snakehead::fn<snakehead::Int(snakehead::Int)>(
         snakehead::fn<snakehead::Int(snakehead::Int)>)> opt(
-        std::variant<snakehead::str, std::monostate> pre);
+        snakehead::Optional<snakehead::str> pre);
 
 // L83: def inner(x: int) -> int:
 struct inner_closure_15 {

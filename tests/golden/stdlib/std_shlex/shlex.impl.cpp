@@ -258,8 +258,7 @@ SNK_SMALL void shlex::push_token(snakehead::str tok)
 
 // L121: def push_source(self, newstream: Any, newfile: str | None = None) -> None:
 // Push an input source onto the lexer's input source stack.
-void shlex::push_source(snakehead::Any newstream,
-        std::variant<snakehead::str, std::monostate> newfile)
+void shlex::push_source(snakehead::Any newstream, snakehead::Optional<snakehead::str> newfile)
 {
     SNK_LIB_FRAME(void);
 
@@ -280,7 +279,7 @@ void shlex::push_source(snakehead::Any newstream,
     instream = snakehead::stored<snakehead::Any>(this, newstream);  SNK_DROP(newstream);
     lineno = 1;
     if (debug != 0) {
-        if (newfile.index() != 1) {
+        if (newfile != snakehead::none) {
             // L131: print('shlex: pushing to file %s' % (self.infile,))
             snakehead::Any tmp_1 = snakehead::dyn::mod(
                     snakehead::box(snakehead::str("shlex: pushing to file %s")),
@@ -335,9 +334,9 @@ void shlex::pop_source()
 }
 
 // L144: def get_token(self) -> str | None:
-std::variant<snakehead::str, std::monostate> shlex::get_token()
+snakehead::Optional<snakehead::str> shlex::get_token()
 {
-    SNK_LIB_DEF_RECURSIVE(std::variant<snakehead::str, std::monostate>);
+    SNK_LIB_DEF_RECURSIVE(snakehead::Optional<snakehead::str>);
 
     static constinit const snakehead::dyn::Site site_pop_1{"pop"};
     snakehead::Any tok = snakehead::dyn::unbound();  SNK_CHECK(145);
@@ -346,14 +345,13 @@ std::variant<snakehead::str, std::monostate> shlex::get_token()
     snakehead::Any newfile = snakehead::dyn::unbound();  SNK_CHECK(145);
     snakehead::Any newstream = snakehead::dyn::unbound();  SNK_CHECK(145);
             SNK_ROOTS(this, tok, raw, spec, newfile, newstream, (snakehead::str) tmp_2,
-                    (snakehead::Any) tmp_3, (std::variant<snakehead::str, std::monostate>) tmp_4,
-                    (std::variant<snakehead::str, std::monostate>) read_token_1,
-                    (std::variant<snakehead::str, std::monostate>) read_token_2,
+                    (snakehead::Any) tmp_3, (snakehead::Optional<snakehead::str>) tmp_4,
+                    (snakehead::Optional<snakehead::str>) read_token_1,
+                    (snakehead::Optional<snakehead::str>) read_token_2,
                     (std::pair<snakehead::Any, snakehead::Any>) values_1,
-                    (std::variant<snakehead::str, std::monostate>) get_token_1,
-                    (std::variant<snakehead::str, std::monostate>) get_token_2,
-                    (snakehead::str) tmp_14, (snakehead::Any) tmp_15,
-                    (std::variant<snakehead::str, std::monostate>) tmp_16);
+                    (snakehead::Optional<snakehead::str>) get_token_1,
+                    (snakehead::Optional<snakehead::str>) get_token_2, (snakehead::str) tmp_14,
+                    (snakehead::Any) tmp_15, (snakehead::Optional<snakehead::str>) tmp_16);
     // L146: if self.pushback:
     //           tok = self.pushback.pop(0)
     //           if self.debug >= 1:
@@ -375,13 +373,13 @@ std::variant<snakehead::str, std::monostate> shlex::get_token()
                 {tok, snakehead::box(snakehead::str("str | None")),
                 snakehead::box(&snakehead::StrObject::descriptor),
                 snakehead::box(&snakehead::none_type)});  SNK_KEEP(tmp_3); SNK_CHECK_GC(150);
-        std::variant<snakehead::str, std::monostate> tmp_4 =
-                snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_3,
-                "str | None");  SNK_KEEP(tmp_4, tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(150);
+        snakehead::Optional<snakehead::str> tmp_4 =
+                snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(tmp_3, "str | None");
+                SNK_KEEP(tmp_4, tmp_3); SNK_DROP(tmp_3); SNK_CHECK_GC(150);
         return tmp_4;
     }
     // L152: raw = self.read_token()
-    std::variant<snakehead::str, std::monostate> read_token_1 = read_token();
+    snakehead::Optional<snakehead::str> read_token_1 = read_token();
             SNK_KEEP(read_token_1); SNK_CHECK(152);
     raw = std::visit([](const auto& v) { return snakehead::box(v); }, read_token_1);
             SNK_KEEP(raw, read_token_1); SNK_GC();
@@ -397,7 +395,7 @@ std::variant<snakehead::str, std::monostate> shlex::get_token()
             if (!tmp_5)
                 break;  SNK_POLL(155);
             // L156: spec = self.sourcehook(self.read_token())
-            std::variant<snakehead::str, std::monostate> read_token_2 = read_token();
+            snakehead::Optional<snakehead::str> read_token_2 = read_token();
                     SNK_KEEP(read_token_2); SNK_CHECK(156);
             spec =
                     sourcehook(std::visit([](const auto& v) { return snakehead::box(v); },
@@ -419,13 +417,13 @@ std::variant<snakehead::str, std::monostate> shlex::get_token()
                         snakehead::box(&snakehead::StrObject::descriptor),
                         snakehead::box(&snakehead::none_type)});
                         SNK_DROP(values_1); SNK_CHECK(159);
-                std::variant<snakehead::str, std::monostate> tmp_8 =
-                        snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(
-                        tmp_7, "str | None");  SNK_CHECK(159);
+                snakehead::Optional<snakehead::str> tmp_8 =
+                        snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(tmp_7,
+                        "str | None");  SNK_CHECK(159);
                 push_source(newstream, tmp_8);  SNK_CHECK(159);
             }
             // L160: raw = self.get_token()
-            std::variant<snakehead::str, std::monostate> get_token_1 = get_token();
+            snakehead::Optional<snakehead::str> get_token_1 = get_token();
                     SNK_KEEP(get_token_1); SNK_CHECK(160);
             raw = std::visit([](const auto& v) { return snakehead::box(v); }, get_token_1);
                     SNK_KEEP(raw, get_token_1); SNK_DROP(get_token_1, read_token_2);
@@ -454,14 +452,14 @@ std::variant<snakehead::str, std::monostate> shlex::get_token()
                     {eof, snakehead::box(snakehead::str("str | None")),
                     snakehead::box(&snakehead::StrObject::descriptor),
                     snakehead::box(&snakehead::none_type)});  SNK_CHECK(164);
-            std::variant<snakehead::str, std::monostate> tmp_12 =
-                    snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_11,
+            snakehead::Optional<snakehead::str> tmp_12 =
+                    snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(tmp_11,
                     "str | None");  SNK_CHECK(164);
             return tmp_12;
         } else {
             pop_source();  SNK_CHECK(166);
             // L167: raw = self.get_token()
-            std::variant<snakehead::str, std::monostate> get_token_2 = get_token();
+            snakehead::Optional<snakehead::str> get_token_2 = get_token();
                     SNK_KEEP(get_token_2); SNK_CHECK(167);
             raw = std::visit([](const auto& v) { return snakehead::box(v); }, get_token_2);
                     SNK_KEEP(raw, get_token_2); SNK_DROP(get_token_2);
@@ -490,16 +488,16 @@ std::variant<snakehead::str, std::monostate> shlex::get_token()
             snakehead::box(&snakehead::none_type)});
             SNK_KEEP(tmp_15); SNK_DROP(newfile, newstream, raw, read_token_1, spec, tok);
             SNK_CHECK_GC(174);
-    std::variant<snakehead::str, std::monostate> tmp_16 =
-            snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_15,
-            "str | None");  SNK_KEEP(tmp_16, tmp_15); SNK_DROP(tmp_15); SNK_CHECK_GC(174);
+    snakehead::Optional<snakehead::str> tmp_16 =
+            snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(tmp_15, "str | None");
+            SNK_KEEP(tmp_16, tmp_15); SNK_DROP(tmp_15); SNK_CHECK_GC(174);
     return tmp_16;
 }
 
 // L176: def read_token(self) -> str | None:
-std::variant<snakehead::str, std::monostate> shlex::read_token()
+snakehead::Optional<snakehead::str> shlex::read_token()
 {
-    SNK_LIB_FRAME(std::variant<snakehead::str, std::monostate>);
+    SNK_LIB_FRAME(snakehead::Optional<snakehead::str>);
 
     static constinit const snakehead::dyn::Site site_pushback_chars_1{"_pushback_chars"};
     static constinit const snakehead::dyn::Site site_pushback_chars_2{"_pushback_chars"};
@@ -1858,9 +1856,9 @@ std::variant<snakehead::str, std::monostate> shlex::read_token()
             snakehead::box(&snakehead::StrObject::descriptor),
             snakehead::box(&snakehead::none_type)});
             SNK_DROP(escapedstate, nextchar, quoted, result); SNK_CHECK(320);
-    std::variant<snakehead::str, std::monostate> tmp_69 =
-            snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_68,
-            "str | None");  SNK_CHECK(320);
+    snakehead::Optional<snakehead::str> tmp_69 =
+            snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(tmp_68, "str | None");
+            SNK_CHECK(320);
     return tmp_69;
 }
 
@@ -1879,29 +1877,29 @@ snakehead::Any shlex::sourcehook(snakehead::Any newfile)
 
 // L326: def error_leader(self, infile: str | None = None, lineno: int | None = None) -> str:
 // Emit a C-compiler-like, Emacs-friendly error-message leader.
-snakehead::str shlex::error_leader(std::variant<snakehead::str, std::monostate> infile,
-        std::variant<snakehead::Int, std::monostate> lineno)
+snakehead::str shlex::error_leader(snakehead::Optional<snakehead::str> infile,
+        snakehead::Optional<snakehead::Int> lineno)
 {
     SNK_LIB_FRAME(snakehead::str);  SNK_ROOTS_IN(snakehead::ctx(), this, infile, lineno);
 
-    if (infile.index() == 1) {
+    if (infile == snakehead::none) {
         // L329: infile = self.infile
         snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
                 {this->infile, snakehead::box(snakehead::str("str | None")),
                 snakehead::box(&snakehead::StrObject::descriptor),
                 snakehead::box(&snakehead::none_type)});  SNK_CHECK(329);
-        infile = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_1,
-                "str | None");  SNK_KEEP(infile); SNK_CHECK(329);
+        infile = snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(tmp_1, "str | None");
+                SNK_KEEP(infile); SNK_CHECK(329);
     }
-    if (lineno.index() == 1) {
-        lineno = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, this->lineno};
+    if (lineno == snakehead::none) {
+        lineno = snakehead::Optional<snakehead::Int>{snakehead::some, this->lineno};
                 SNK_KEEP(lineno);
     }
     // L332: return "\"%s\", line %d: " % (infile, lineno)
     snakehead::Any tmp_2 = snakehead::dyn::mod(snakehead::box(snakehead::str("\"%s\", line %d: ")),
             snakehead::box(std::pair<snakehead::Any, snakehead::Any>{
             std::visit([](const auto& v) { return snakehead::box(v); }, infile),
-            snakehead::box(*std::get_if<0>(&lineno))}));  SNK_KEEP(infile, lineno); SNK_CHECK(332);
+            snakehead::box(*lineno)}));  SNK_KEEP(infile, lineno); SNK_CHECK(332);
     snakehead::str tmp_3 = snakehead::dyn::to_str(tmp_2);  SNK_CHECK(332);
     return tmp_3;
 }
@@ -1919,9 +1917,9 @@ snakehead::str shlex::snk_u_ZuZunext_Zu()
 
     snakehead::Any token = snakehead::dyn::unbound();  SNK_CHECK(338);
             SNK_ROOTS_IN(snakehead::ctx(), this, token,
-                    (std::variant<snakehead::str, std::monostate>) get_token_1);
+                    (snakehead::Optional<snakehead::str>) get_token_1);
     // L338: token = self.get_token()
-    std::variant<snakehead::str, std::monostate> get_token_1 = get_token();
+    snakehead::Optional<snakehead::str> get_token_1 = get_token();
             SNK_KEEP(get_token_1); SNK_CHECK(338);
     token = std::visit([](const auto& v) { return snakehead::box(v); }, get_token_1);
             SNK_KEEP(token, get_token_1); SNK_DROP(get_token_1);

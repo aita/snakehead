@@ -25,4 +25,4 @@ def throwing() -> Generator[int, None, None]: generator; may raise UnicodeEncode
 def main() -> None: may raise UnicodeEncodeError, RecursionError, AppError, ValueError, RuntimeError, BaseException, TypeError, KeyboardInterrupt, StopIteration, AssertionError; may allocate
 def $init() -> None: may raise UnicodeEncodeError, RecursionError, AppError, ValueError, RuntimeError, BaseException, TypeError, KeyboardInterrupt, StopIteration, AssertionError; may allocate
 def $start() -> None: may raise UnicodeEncodeError, RecursionError, AppError, ValueError, RuntimeError, BaseException, TypeError, KeyboardInterrupt, StopIteration, AssertionError; may allocate
-cpp-interface 53a0e2529fa28a462951ebd4ad1bc0a4
+cpp-interface a3b9b66901ac191fc5a2e874f1d40c1c

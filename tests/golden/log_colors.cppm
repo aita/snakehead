@@ -14,6 +14,12 @@ export module log_colors;
 
 import snakehead;
 
+namespace snk::log_colors {
+
+using snakehead::operator*;
+
+}  // namespace snk::log_colors
+
 export namespace snk::log_colors {
 
 inline constexpr const char* snk_file_ = "log_colors.py";

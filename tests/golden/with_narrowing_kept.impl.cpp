@@ -168,7 +168,7 @@ SNK_SMALL ::snk::contextlib::GeneratorContextManager_<DB*>* tx(DB* db)
 }
 
 // L30: def use(db: DB, n: int | None) -> int:
-snakehead::Int use(DB* db, std::variant<snakehead::Int, std::monostate> n)
+snakehead::Int use(DB* db, snakehead::Optional<snakehead::Int> n)
 {
     SNK_DEF("use", 30, snakehead::Int);
 
@@ -182,14 +182,14 @@ snakehead::Int use(DB* db, std::variant<snakehead::Int, std::monostate> n)
             SNK_KEEP(tx_1); SNK_CHECK_GC(31);
     SNK_WITH(tx_1, 31, DB* d) {
                 SNK_KEEP(d);
-        if (n.index() == 1) {
+        if (n == snakehead::none) {
             // L33: raise ValueError("none")
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
                     snakehead::box(snakehead::str("none"))), 33);
         }
-        snakehead::replace(r, *std::get_if<0>(&n) + 1);  SNK_KEEP(n, r); SNK_GC();
+        snakehead::replace(r, *n + 1);  SNK_KEEP(n, r); SNK_GC();
     } SNK_END_WITH  SNK_PASS();
-    return r + *std::get_if<0>(&n);
+    return r + *n;
 }
 
 // with_narrowing_kept.py's top, which the initialisation runs.
@@ -213,14 +213,12 @@ void snk_h_top()
             std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "a"});
             SNK_KEEP(f_2); SNK_CHECK(39);
     snakehead::Int use_1 = ::snk::with_narrowing_kept::use(::snk::with_narrowing_kept::db,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3});
-            SNK_CHECK(39);
+            snakehead::Optional<snakehead::Int>{snakehead::some, 3});  SNK_CHECK(39);
     snakehead::print(f_1, f_2, use_1, ::snk::with_narrowing_kept::db->log);
             SNK_KEEP(f_1, f_2); SNK_DROP(f_1, f_2); SNK_CHECK_GC(39);
     SNK_TRY {
         ::snk::with_narrowing_kept::use(::snk::with_narrowing_kept::db,
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-                SNK_CHECK(41);
+                snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_CHECK(41);
     } SNK_EXCEPT(snakehead::ValueError, e) {
         // L43: print(e, db.log)
         snakehead::list<snakehead::str> snk_h_print_arg1_43_4 = ::snk::with_narrowing_kept::db->log;

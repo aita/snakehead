@@ -24,11 +24,11 @@ inline snakehead::str HELLO_ALONE{};
 
 // L8: def tried(data: bytes, format: int = lzma.FORMAT_AUTO, memlimit: int | None = None) -> str:
 snakehead::str tried(snakehead::bytes data, snakehead::Int format = ::snk::_lzma::FORMAT_AUTO,
-        std::variant<snakehead::Int, std::monostate> memlimit =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+        snakehead::Optional<snakehead::Int> memlimit =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
 // L15: def chain(filters: list[Any] | None, format: int = lzma.FORMAT_RAW) -> str:
-snakehead::str chain(std::variant<snakehead::list<snakehead::Any>, std::monostate> filters,
+snakehead::str chain(snakehead::Optional<snakehead::list<snakehead::Any>> filters,
         snakehead::Int format = ::snk::_lzma::FORMAT_RAW);
 
 // L28: def main() -> None:

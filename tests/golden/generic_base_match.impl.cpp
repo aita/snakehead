@@ -38,7 +38,7 @@ SNK_SMALL snakehead::str f(Box<snakehead::Int>* b)
         snakehead::str value_1 = snakehead::format("int ", i->twice());
                 SNK_KEEP(value_1); SNK_DROP(i); SNK_CHECK_GC(26);
         return value_1;
-    } else if (b != nullptr) {
+    } else if (b != snakehead::none) {
         snakehead::Int x = b->x;
         // L28: return "box " + str(x)
         snakehead::str value_2 = snakehead::format("box ", x);  SNK_KEEP(value_2); SNK_CHECK_GC(28);

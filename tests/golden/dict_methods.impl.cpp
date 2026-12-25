@@ -93,15 +93,14 @@ void main()
 
     snakehead::dict<snakehead::str, snakehead::Int> counts =
             snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}, {"b", 2}};
-            SNK_ROOTS(counts, (std::variant<snakehead::Int, std::monostate>) missing,
-                    (std::variant<snakehead::Int, std::monostate>) found,
+            SNK_ROOTS(counts, (snakehead::Optional<snakehead::Int>) missing,
+                    (snakehead::Optional<snakehead::Int>) found,
                     (snakehead::dict<snakehead::str, Box*>) boxes, (Box*) box,
                     (snakehead::dict<snakehead::str, snakehead::str>) names,
-                    (std::variant<snakehead::str, std::monostate>) a,
-                    (snakehead::dict<snakehead::str, Point>) points,
-                    (std::variant<Point, std::monostate>) p,
+                    (snakehead::Optional<snakehead::str>) a,
+                    (snakehead::dict<snakehead::str, Point>) points, (snakehead::Optional<Point>) p,
                     (snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>>) lists,
-                    (std::variant<snakehead::list<snakehead::Int>, std::monostate>) l,
+                    (snakehead::Optional<snakehead::list<snakehead::Int>>) l,
                     (snakehead::dict<snakehead::str, snakehead::Int>) d,
                     (snakehead::dict<snakehead::str, snakehead::Int>) e,
                     (snakehead::list<snakehead::Int>) xs, (snakehead::set<snakehead::Int>) s,
@@ -121,53 +120,52 @@ void main()
     snakehead::print(::snk::dict_methods::union_text_(counts.get_or_none("a")),
             ::snk::dict_methods::union_text_(counts.get_or_none("z")));  SNK_CHECK_GC(31);
     snakehead::print(counts.keys_view().list(), counts.values_view().list());  SNK_CHECK_GC(33);
-    std::variant<snakehead::Int, std::monostate> missing = counts.get_or_none("z");
+    snakehead::Optional<snakehead::Int> missing = counts.get_or_none("z");
             SNK_KEEP(missing); SNK_GC();
-    if (missing.index() == 1) {
+    if (missing == snakehead::none) {
         snakehead::print("missing");  SNK_GC();
     }
             SNK_DROP(missing);
-    std::variant<snakehead::Int, std::monostate> found = counts.get_or_none("b");
+    snakehead::Optional<snakehead::Int> found = counts.get_or_none("b");
             SNK_KEEP(found); SNK_DROP(counts); SNK_GC();
-    if (found.index() != 1) {
-        snakehead::print("found", *std::get_if<0>(&found) + 10);  SNK_KEEP(found); SNK_CHECK_GC(39);
+    if (found != snakehead::none) {
+        snakehead::print("found", *found + 10);  SNK_KEEP(found); SNK_CHECK_GC(39);
     }
             SNK_DROP(found);
     snakehead::dict<snakehead::str, Box*> boxes =
             snakehead::dict<snakehead::str, Box*>{
             {"b", snakehead::init(snakehead::make<Box>(), 3)}};  SNK_KEEP(boxes);
     Box* box = boxes.get_or_none("b");  SNK_KEEP(box); SNK_GC();
-    if (box != nullptr) {
+    if (box != snakehead::none) {
         snakehead::print(box->n);  SNK_CHECK_GC(44);
     }
             SNK_DROP(box);
-    snakehead::print(boxes.get_or_none("q") == nullptr);  SNK_DROP(boxes); SNK_GC();
+    snakehead::print(boxes.get_or_none("q") == snakehead::none);  SNK_DROP(boxes); SNK_GC();
     snakehead::dict<snakehead::str, snakehead::str> names =
             snakehead::dict<snakehead::str, snakehead::str>{{"a", "x"}};  SNK_KEEP(names);
-    std::variant<snakehead::str, std::monostate> a = names.get_or_none("a");  SNK_KEEP(a); SNK_GC();
-    if (a.index() != 1) {
-        snakehead::print((*std::get_if<0>(&a)).upper());  SNK_KEEP(a); SNK_CHECK_GC(50);
+    snakehead::Optional<snakehead::str> a = names.get_or_none("a");  SNK_KEEP(a); SNK_GC();
+    if (a != snakehead::none) {
+        snakehead::print((*a).upper());  SNK_KEEP(a); SNK_CHECK_GC(50);
     }
-    snakehead::print(names.get_or_none("z").index() == 1);  SNK_DROP(names); SNK_GC();
+    snakehead::print(names.get_or_none("z") == snakehead::none);  SNK_DROP(names); SNK_GC();
     snakehead::dict<snakehead::str, Point> points =
             snakehead::dict<snakehead::str, Point>{{"p", Point{1, 2}}};  SNK_KEEP(points);
-    std::variant<Point, std::monostate> p = points.get_or_none("p");  SNK_KEEP(p); SNK_GC();
-    if (p.index() != 1) {
-        snakehead::print(*std::get_if<0>(&p));  SNK_KEEP(p); SNK_CHECK_GC(55);
+    snakehead::Optional<Point> p = points.get_or_none("p");  SNK_KEEP(p); SNK_GC();
+    if (p != snakehead::none) {
+        snakehead::print(*p);  SNK_KEEP(p); SNK_CHECK_GC(55);
     }
             SNK_DROP(p);
-    snakehead::print(points.get_or_none("q").index() == 1);  SNK_DROP(points); SNK_GC();
+    snakehead::print(points.get_or_none("q") == snakehead::none);  SNK_DROP(points); SNK_GC();
     snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> lists =
             snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>>{
             {"l", snakehead::list<snakehead::Int>{1, 2}}};  SNK_KEEP(lists);
-    std::variant<snakehead::list<snakehead::Int>, std::monostate> l = lists.get_or_none("l");
+    snakehead::Optional<snakehead::list<snakehead::Int>> l = lists.get_or_none("l");
             SNK_KEEP(l); SNK_GC();
-    if (l.index() != 1) {
-        snakehead::print(*std::get_if<0>(&l), snakehead::len(*std::get_if<0>(&l)));
-                SNK_KEEP(l); SNK_CHECK_GC(60);
+    if (l != snakehead::none) {
+        snakehead::print(*l, snakehead::len(*l));  SNK_KEEP(l); SNK_CHECK_GC(60);
     }
             SNK_DROP(l);
-    snakehead::print(lists.get_or_none("m").index() == 1);  SNK_DROP(lists); SNK_GC();
+    snakehead::print(lists.get_or_none("m") == snakehead::none);  SNK_DROP(lists); SNK_GC();
     snakehead::dict<snakehead::str, snakehead::Int> d =
             snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}, {"b", 2}};  SNK_KEEP(d);
     d.update(snakehead::dict<snakehead::str, snakehead::Int>{{"b", 20}, {"c", 3}});  SNK_GC();

@@ -64,8 +64,8 @@ file contextlib.impl.cpp ../../stdlib/contextlib.py
 65 304 return True
 68 305 return False
 file with_narrowing_kept.cppm with_narrowing_kept.py
-22 13 class DB:
-41 18 @contextmanager
+28 13 class DB:
+47 18 @contextmanager
 file with_narrowing_kept.impl.cpp with_narrowing_kept.py
 20 14 def __init__(self) -> None:
 24 15 self.log: list[str] = []
@@ -101,10 +101,10 @@ f 172 193 30 use
 196 1 from collections.abc import Iterator
 205 38 db = DB()
 209 39 print(f(1), f("a"), use(db, 3), db.log)
-220 40 try:
-221 41 use(db, None)
-l 221 224
-226 43 print(e, db.log)
-l 225 233
-f 197 234 1 <module>
-238 1 from collections.abc import Iterator
+219 40 try:
+220 41 use(db, None)
+l 220 222
+224 43 print(e, db.log)
+l 223 231
+f 197 232 1 <module>
+236 1 from collections.abc import Iterator

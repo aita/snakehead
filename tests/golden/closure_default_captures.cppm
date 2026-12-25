@@ -66,8 +66,8 @@ struct show_closure_1 {
     Base* self_;
     snakehead::str extra;
     snakehead::str operator()(snakehead::Int n, snakehead::str sep = ", ", snakehead::str end = "!",
-            double f = 0.5, std::variant<snakehead::Int, std::monostate> o =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            double f = 0.5, snakehead::Optional<snakehead::Int> o =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
     void trace_fields(snakehead::Tracer& t) const;
 };
 

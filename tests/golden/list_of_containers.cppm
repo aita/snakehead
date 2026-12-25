@@ -65,9 +65,8 @@ inline snakehead::list<snakehead::set<snakehead::Int>> s =
         snakehead::list<snakehead::set<snakehead::Int>>::of_object(nullptr);
 inline snakehead::list<std::pair<snakehead::Int, snakehead::str>> t =
         snakehead::list<std::pair<snakehead::Int, snakehead::str>>::of_object(nullptr);
-inline snakehead::list<std::variant<snakehead::list<snakehead::Int>, std::monostate>> o =
-        snakehead::list<std::variant<snakehead::list<snakehead::Int>, std::monostate>>::of_object(
-        nullptr);
+inline snakehead::list<snakehead::Optional<snakehead::list<snakehead::Int>>> o =
+        snakehead::list<snakehead::Optional<snakehead::list<snakehead::Int>>>::of_object(nullptr);
 inline snakehead::list<snakehead::list<snakehead::list<snakehead::Int>>> n =
         snakehead::list<snakehead::list<snakehead::list<snakehead::Int>>>::of_object(nullptr);
 inline snakehead::list<snakehead::list<K*>> k =

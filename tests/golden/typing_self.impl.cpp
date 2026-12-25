@@ -186,14 +186,14 @@ snakehead::Int Tree::total()
 
     snakehead::Int n = value;
             SNK_ROOTS(this, n, (snakehead::Int) total_1, (snakehead::Int) total_2);
-    if (left != nullptr) {
+    if (left != snakehead::none) {
         // L129: n += self.left.total()
         SNK_REQUIRE(snakehead::not_none_attr_ok(left, "total"), 129);
         snakehead::Int total_1 = snakehead::not_none(left)->total();
                 SNK_KEEP(total_1); SNK_CHECK_GC(129);
         n += total_1;  SNK_KEEP(n);
     }
-    if (right != nullptr) {
+    if (right != snakehead::none) {
         // L131: n += self.right.total()
         SNK_REQUIRE(snakehead::not_none_attr_ok(right, "total"), 131);
         snakehead::Int total_2 = snakehead::not_none(right)->total();
@@ -235,7 +235,7 @@ bool Shape_chain::snk_h_step(Shape*& out)
         return snakehead::detail::already_running();
     case 0:
         node = self;
-        while (node != nullptr) {  SNK_GC(); SNK_LEAVE_POLL();
+        while (node != snakehead::none) {  SNK_GC(); SNK_LEAVE_POLL();
             // L48: yield node
             out = node;  SNK_KEEP(out);
             state = 1;
@@ -558,15 +558,15 @@ void main()
     // L143: found = d.find("x")
     Shape* snk_h_self_result_143_12 = d->find("x");  SNK_KEEP(snk_h_self_result_143_12);
     Dot* snk_h_self_narrowed_143_12;
-    if (snk_h_self_result_143_12 == nullptr) {
-        snk_h_self_narrowed_143_12 = nullptr;  SNK_KEEP(snk_h_self_narrowed_143_12);
+    if (snk_h_self_result_143_12 == snakehead::none) {
+        snk_h_self_narrowed_143_12 = snakehead::none;  SNK_KEEP(snk_h_self_narrowed_143_12);
     } else {
         snk_h_self_narrowed_143_12 = snakehead::narrow_object<Dot, Shape>(snk_h_self_result_143_12);
                 SNK_KEEP(snk_h_self_narrowed_143_12, snk_h_self_result_143_12); SNK_CHECK_GC(143);
     }
             SNK_DROP(snk_h_self_result_143_12);
     Dot* found = snk_h_self_narrowed_143_12;  SNK_KEEP(found); SNK_DROP(snk_h_self_narrowed_143_12);
-    if (found != nullptr) {
+    if (found != snakehead::none) {
         // L145: print(found.radius, found.show())
         snakehead::Int snk_u_5 = found->radius;  SNK_KEEP(snk_u_5);
         snakehead::str show_4 = found->show();  SNK_CHECK(145);
@@ -576,14 +576,15 @@ void main()
     // L146: print(d.find("nope") is None, d.bigger(Dot("big").set_scale(50.0)).radius)
     Shape* snk_h_self_result_146_10 = d->find("nope");  SNK_KEEP(snk_h_self_result_146_10);
     Dot* snk_h_self_narrowed_146_10;
-    if (snk_h_self_result_146_10 == nullptr) {
-        snk_h_self_narrowed_146_10 = nullptr;  SNK_KEEP(snk_h_self_narrowed_146_10);
+    if (snk_h_self_result_146_10 == snakehead::none) {
+        snk_h_self_narrowed_146_10 = snakehead::none;  SNK_KEEP(snk_h_self_narrowed_146_10);
     } else {
         snk_h_self_narrowed_146_10 = snakehead::narrow_object<Dot, Shape>(snk_h_self_result_146_10);
                 SNK_KEEP(snk_h_self_narrowed_146_10, snk_h_self_result_146_10); SNK_CHECK_GC(146);
     }
             SNK_DROP(snk_h_self_result_146_10);
-    bool snk_u_6 = snk_h_self_narrowed_146_10 == nullptr;  SNK_DROP(snk_h_self_narrowed_146_10);
+    bool snk_u_6 = snk_h_self_narrowed_146_10 == snakehead::none;
+            SNK_DROP(snk_h_self_narrowed_146_10);
     Dot* dot_1 = snakehead::init(snakehead::make<Dot>(), "big");  SNK_CHECK(146);
     Circle* set_scale_2 = dot_1->set_scale(50.0);  SNK_CHECK(146);
     Dot* tmp_4 = snakehead::narrow_object<Dot, Circle>(set_scale_2);

@@ -43,7 +43,7 @@ namespace snk::hmac {
 // Required as of 3.8, despite its position after the optional
 // msg argument.  Passing it as a keyword argument is
 // recommended, though not required for legacy API reasons.
-void HMAC::init_(snakehead::bytes key, std::variant<snakehead::bytes, std::monostate> msg,
+void HMAC::init_(snakehead::bytes key, snakehead::Optional<snakehead::bytes> msg,
         snakehead::Any digestmod)
 {
     SNK_LIB_FRAME(void);
@@ -76,15 +76,15 @@ void HMAC::init_(snakehead::bytes key, std::variant<snakehead::bytes, std::monos
         // L92: key = _hash(digestmod, key).digest()
         ::snk::hashlib::Hash_* _hash_3 = ::snk::hmac::_hash(digestmod, key);
                 SNK_KEEP(_hash_3); SNK_CHECK(92);
-        key = _hash_3->digest(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+        key = _hash_3->digest(snakehead::Optional<snakehead::Int>{snakehead::nothing});
                 SNK_KEEP(key); SNK_DROP(_hash_3); SNK_CHECK(92);
     }
             SNK_DROP(digestmod);
     _outer->update(snakehead::hashlib::padded(key, block_size, 92));  SNK_KEEP(key); SNK_CHECK(93);
     _inner->update(snakehead::hashlib::padded(key, block_size, 54));
             SNK_KEEP(key); SNK_DROP(key); SNK_CHECK(94);
-    if (msg.index() != 1) {
-        _inner->update(*std::get_if<0>(&msg));  SNK_KEEP(msg); SNK_CHECK(96);
+    if (msg != snakehead::none) {
+        _inner->update(*msg);  SNK_KEEP(msg); SNK_CHECK(96);
     }
 }
 
@@ -118,7 +118,7 @@ HMAC* HMAC::copy()
                     (::snk::hashlib::Hash_*) copy_2);
     // L111: other = HMAC(b"", None, self._inner.name)
     HMAC* hmac_1 = snakehead::init_rooted(snakehead::make<HMAC>(), snakehead::bytes_literal<"">(),
-            std::variant<snakehead::bytes, std::monostate>{std::in_place_index<1>},
+            snakehead::Optional<snakehead::bytes>{snakehead::nothing},
             snakehead::box(_inner->name));  SNK_CHECK(111);
     other = snakehead::box(hmac_1);  SNK_KEEP(other);
     // L112: other._inner = self._inner.copy()
@@ -150,7 +150,7 @@ snakehead::bytes HMAC::digest()
     h = snakehead::box(copy_1);  SNK_KEEP(h);
     // L125: h.update(self._inner.digest())
     snakehead::bytes digest_1 = _inner->digest(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(digest_1); SNK_CHECK(125);
     snakehead::dyn::callmethod(site_update_1, h, {snakehead::box(digest_1)});
             SNK_KEEP(digest_1); SNK_DROP(digest_1); SNK_CHECK(125);
@@ -311,7 +311,7 @@ namespace snk::hmac {
 // You can now feed arbitrary bytes into the object using its update()
 // method, and can ask for the hash value at any time by calling its digest()
 // or hexdigest() methods.
-SNK_SMALL HMAC* new_(snakehead::bytes key, std::variant<snakehead::bytes, std::monostate> msg,
+SNK_SMALL HMAC* new_(snakehead::bytes key, snakehead::Optional<snakehead::bytes> msg,
         snakehead::Any digestmod)
 {
     SNK_LIB_FRAME(HMAC*);  SNK_ROOTS_IN(snakehead::ctx(), key, msg, digestmod);
@@ -338,7 +338,7 @@ SNK_SMALL snakehead::bytes digest(snakehead::bytes key, snakehead::bytes msg, sn
     snakehead::stack<HMAC> hmac_obj;  SNK_KEEP(hmac_obj);
     // L160: return HMAC(key, msg, digest).digest()
     HMAC* hmac_1 = snakehead::init_rooted(hmac_obj.make(), key,
-            std::variant<snakehead::bytes, std::monostate>{std::in_place_index<0>, msg}, digest);
+            snakehead::Optional<snakehead::bytes>{snakehead::some, msg}, digest);
             SNK_KEEP(hmac_1); SNK_DROP(digest, key, msg); SNK_CHECK(160);
     snakehead::bytes digest_1 = hmac_1->digest();  SNK_CHECK(160);
     return digest_1;

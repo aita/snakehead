@@ -27,7 +27,7 @@ import snakehead_files;
 namespace snk::io_mixed_text {
 
 // L12: def mixed(size: int, newline: str | None, encoding: str, seed: int) -> None:
-void mixed(snakehead::Int size, std::variant<snakehead::str, std::monostate> newline,
+void mixed(snakehead::Int size, snakehead::Optional<snakehead::str> newline,
         snakehead::str encoding, snakehead::Int seed)
 {
     SNK_DEF("mixed", 12, void);
@@ -41,7 +41,7 @@ void mixed(snakehead::Int size, std::variant<snakehead::str, std::monostate> new
             (snakehead::Int) crc32_1, (snakehead::Int) snk_u_1);
 
     ::snk::random::Random* rng = snakehead::init_rooted(snakehead::make<::snk::random::Random>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, seed});
+            snakehead::Optional<snakehead::Int>{snakehead::some, seed});
             SNK_KEEP(rng); SNK_CHECK_GC(13);
     // L14: with open(PATH, "w", encoding=encoding, newline="") as w:
     //          for _ in range(40):
@@ -51,10 +51,9 @@ void mixed(snakehead::Int size, std::variant<snakehead::str, std::monostate> new
             ::snk::io::open(
             std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
             std::in_place_index<2>, ::snk::io_mixed_text::PATH}, "w", -1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, encoding},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""}, true);
-            SNK_CHECK(14);
+            snakehead::Optional<snakehead::str>{snakehead::some, encoding},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::some, ""}, true);  SNK_CHECK(14);
     ::snk::io::TextIOWrapper* tmp_1 =
             snakehead::overload_member<4>(open_1, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
@@ -103,9 +102,8 @@ void mixed(snakehead::Int size, std::variant<snakehead::str, std::monostate> new
             ::snk::io::open(
             std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
             std::in_place_index<2>, ::snk::io_mixed_text::PATH}, "r+", size,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, encoding},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, newline, true);
-            SNK_CHECK(19);
+            snakehead::Optional<snakehead::str>{snakehead::some, encoding},
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, newline, true);  SNK_CHECK(19);
     ::snk::io::TextIOWrapper* tmp_2 =
             snakehead::overload_member<4>(open_2, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
@@ -116,7 +114,7 @@ void mixed(snakehead::Int size, std::variant<snakehead::str, std::monostate> new
             const std::int64_t step_end_1 = snakehead::range_block_end(step, 150, 1);
             for (; step < step_end_1; step++) {  SNK_GC();
                 snakehead::Int op = rng->randrange(10,
-                        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, 1);
+                        snakehead::Optional<snakehead::Int>{snakehead::nothing}, 1);
                         SNK_KEEP(op); SNK_CHECK(21);
                 snakehead::Int n = rng->choice<snakehead::Int>(
                         snakehead::list<snakehead::Int>{0, 1, 2, 5, 17, 40, 200});
@@ -134,8 +132,8 @@ void mixed(snakehead::Int size, std::variant<snakehead::str, std::monostate> new
                 } else if (op <= 4) {
                     // L28: got = repr(f.read(n))
                     snakehead::str read_1 = f->read(
-                            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                            n});  SNK_CHECK(28);
+                            snakehead::Optional<snakehead::Int>{snakehead::some, n});
+                            SNK_CHECK(28);
                     got = snakehead::repr(read_1);  SNK_KEEP(got);
                 } else if (op == 5) {
                     // L30: places.append(f.tell())
@@ -171,8 +169,7 @@ void mixed(snakehead::Int size, std::variant<snakehead::str, std::monostate> new
         }
         f->seek(0, 0);  SNK_CHECK(42);
         // L43: seen.append(f.read())
-        snakehead::str read_2 = f->read(
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1});
+        snakehead::str read_2 = f->read(snakehead::Optional<snakehead::Int>{snakehead::some, -1});
                 SNK_CHECK(43);
         seen.append(read_2);
     } SNK_END_WITH  SNK_DROP(places, rng); SNK_PASS();
@@ -184,10 +181,9 @@ void mixed(snakehead::Int size, std::variant<snakehead::str, std::monostate> new
             ::snk::io::open(
             std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
             std::in_place_index<2>, ::snk::io_mixed_text::PATH}, "rb", -1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, true);
-            SNK_CHECK(44);
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, true);  SNK_CHECK(44);
     ::snk::io::BufferedReader* tmp_4 =
             snakehead::overload_member<1>(open_3, "open", "BufferedReader",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
@@ -195,8 +191,7 @@ void mixed(snakehead::Int size, std::variant<snakehead::str, std::monostate> new
     SNK_WITH(tmp_4, 44, ::snk::io::BufferedReader* b) {
                 SNK_KEEP(b);
         // L45: data = b.read()
-        snakehead::bytes read_3 = b->read(
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1});
+        snakehead::bytes read_3 = b->read(snakehead::Optional<snakehead::Int>{snakehead::some, -1});
                 SNK_CHECK(45);
         data = read_3;  SNK_KEEP(data);
     } SNK_END_WITH  SNK_PASS();
@@ -221,22 +216,21 @@ void main()
     SNK_DEF("main", 49, void);
     SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_25, (snakehead::Int) size,
             (snakehead::shadow::ErasedWide) snk_held_26,
-            (std::variant<snakehead::str, std::monostate>) newline,
+            (snakehead::Optional<snakehead::str>) newline,
             (snakehead::shadow::ErasedWide) snk_held_27, (snakehead::str) encoding);
 
     {
         auto&& snk_held_25 = snakehead::list<snakehead::Int>{2, 100, 8192};  SNK_KEEP(snk_held_25);
         for (snakehead::Int size : snk_held_25) {  SNK_KEEP(size); SNK_GC_POLL(50);
             {
-                auto&& snk_held_26 = snakehead::list<std::variant<snakehead::str, std::monostate>>{
-                        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                        std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
-                        std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "\n"},
-                        std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                        "\r\n"},
-                        std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "\r"}};
+                auto&& snk_held_26 = snakehead::list<snakehead::Optional<snakehead::str>>{
+                        snakehead::Optional<snakehead::str>{snakehead::nothing},
+                        snakehead::Optional<snakehead::str>{snakehead::some, ""},
+                        snakehead::Optional<snakehead::str>{snakehead::some, "\n"},
+                        snakehead::Optional<snakehead::str>{snakehead::some, "\r\n"},
+                        snakehead::Optional<snakehead::str>{snakehead::some, "\r"}};
                         SNK_KEEP(snk_held_26);
-                for (std::variant<snakehead::str, std::monostate> newline : snk_held_26) {
+                for (snakehead::Optional<snakehead::str> newline : snk_held_26) {
                             SNK_KEEP(newline); SNK_GC_POLL(51);
                     {
                         auto&& snk_held_27 = snakehead::list<snakehead::str>{"utf-8", "utf-8-sig"};

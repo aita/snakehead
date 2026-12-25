@@ -20,6 +20,12 @@ export module value_optional_fields;
 
 import snakehead;
 
+namespace snk::value_optional_fields {
+
+using snakehead::operator*;
+
+}  // namespace snk::value_optional_fields
+
 export namespace snk::value_optional_fields {
 
 inline constexpr const char* snk_file_ = "value_optional_fields.py";
@@ -76,11 +82,11 @@ struct Reg {
 struct Mem : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<Reg, std::monostate> base{};
+    snakehead::Optional<Reg> base{};
     snakehead::Int disp{};
 
     // (the __init__ @dataclass generates)
-    void init_(std::variant<Reg, std::monostate> base, snakehead::Int disp);
+    void init_(snakehead::Optional<Reg> base, snakehead::Int disp);
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const;
@@ -89,7 +95,7 @@ struct Mem : snakehead::Object {
     bool eq_(const Mem* snk_h_other) const;
 
     // L20: def with_base(self, base: Reg | None) -> "Mem":
-    SNK_SMALL Mem* with_base(std::variant<Reg, std::monostate> base);
+    SNK_SMALL Mem* with_base(snakehead::Optional<Reg> base);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -99,11 +105,10 @@ struct Mem : snakehead::Object {
 struct Slot : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<Reg, std::monostate> reg{};
+    snakehead::Optional<Reg> reg{};
 
     // (the __init__ @dataclass generates)
-    void init_(std::variant<Reg, std::monostate> reg =
-            std::variant<Reg, std::monostate>{std::in_place_index<1>});
+    void init_(snakehead::Optional<Reg> reg = snakehead::Optional<Reg>{snakehead::nothing});
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const;

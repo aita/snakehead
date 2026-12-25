@@ -71,6 +71,8 @@ import snakehead;
 
 namespace snk::random {
 
+using snakehead::operator*;
+
 constexpr double RECIP_BPF_ = 1.0 / 9007199254740992.0;
 
 }  // namespace snk::random
@@ -84,15 +86,15 @@ struct Random : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::list<std::uint32_t> _state{};
     snakehead::Int _index{};
-    std::variant<double, std::monostate> _gauss_next{};
+    snakehead::Optional<double> _gauss_next{};
 
-    SNK_SMALL void init_(std::variant<snakehead::Int, std::monostate> x =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+    SNK_SMALL void init_(snakehead::Optional<snakehead::Int> x =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
-    virtual void _start(std::variant<snakehead::Int, std::monostate> x);
+    virtual void _start(snakehead::Optional<snakehead::Int> x);
 
-    virtual void seed(std::variant<snakehead::Int, std::monostate> a =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+    virtual void seed(snakehead::Optional<snakehead::Int> a =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
     void _init_by_array(snakehead::list<std::uint32_t> key);
 
@@ -111,9 +113,8 @@ struct Random : snakehead::Object {
     snakehead::Int _randbelow(snakehead::Int n);
 
     snakehead::Int randrange(snakehead::Int start,
-            std::variant<snakehead::Int, std::monostate> stop =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            snakehead::Int step = 1);
+            snakehead::Optional<snakehead::Int> stop =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}, snakehead::Int step = 1);
 
     snakehead::Int randint(snakehead::Int a, snakehead::Int b);
 
@@ -122,8 +123,8 @@ struct Random : snakehead::Object {
     snakehead::list<snakehead::Int> _sample_indices(snakehead::Int n, snakehead::Int k);
 
     snakehead::list<snakehead::Int> _weighted(snakehead::Int n,
-            std::variant<snakehead::list<double>, std::monostate> weights,
-            std::variant<snakehead::list<double>, std::monostate> cum_weights, snakehead::Int k);
+            snakehead::Optional<snakehead::list<double>> weights,
+            snakehead::Optional<snakehead::list<double>> cum_weights, snakehead::Int k);
 
     template <class T> T choice(snakehead::list<T> seq);
 
@@ -139,8 +140,7 @@ struct Random : snakehead::Object {
     SNK_SMALL double uniform(double a, double b);
 
     double triangular(double low = 0.0, double high = 1.0,
-            std::variant<double, std::monostate> mode =
-            std::variant<double, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<double> mode = snakehead::Optional<double>{snakehead::nothing});
 
     double normalvariate(double mu = 0.0, double sigma = 1.0);
 
@@ -176,11 +176,11 @@ struct Shared_ : Random {
     static const snakehead::Descriptor descriptor;
 
     // L594: def _start(self, x: int | None) -> None:
-    SNK_SMALL void _start(std::variant<snakehead::Int, std::monostate> x) override;
+    SNK_SMALL void _start(snakehead::Optional<snakehead::Int> x) override;
 
     // L597: def seed(self, a: int | None = None) -> None:
-    SNK_SMALL void seed(std::variant<snakehead::Int, std::monostate> a =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}) override;
+    SNK_SMALL void seed(snakehead::Optional<snakehead::Int> a =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}) override;
 
     // L601: def _next(self) -> u32:
     SNK_SMALL std::uint32_t _next() override;
@@ -275,19 +275,19 @@ template <class T> snakehead::list<T> Random::choices(snakehead::list<T> populat
     SNK_LIB_FRAME(snakehead::list<T>);
 
     // L376: w = None if weights is None else list(weights)
-    std::variant<snakehead::list<double>, std::monostate> value_1 =
-            snakehead::unset<std::variant<snakehead::list<double>, std::monostate>>();
+    snakehead::Optional<snakehead::list<double>> value_1 =
+            snakehead::unset<snakehead::Optional<snakehead::list<double>>>();
             SNK_ROOTS_IN(snakehead::ctx(), this, population, weights, cum_weights, k, value_1,
                     (snakehead::list<double>) snk_h_comp_376_46,
                     (snakehead::Iterator<double>*) generator_1,
-                    (std::variant<snakehead::list<double>, std::monostate>) w,
-                    (std::variant<snakehead::list<double>, std::monostate>) value_2,
+                    (snakehead::Optional<snakehead::list<double>>) w,
+                    (snakehead::Optional<snakehead::list<double>>) value_2,
                     (snakehead::list<double>) snk_h_comp_377_50,
                     (snakehead::Iterator<double>*) generator_2,
-                    (std::variant<snakehead::list<double>, std::monostate>) c,
+                    (snakehead::Optional<snakehead::list<double>>) c,
                     (snakehead::list<T>) snk_h_comp_378_15);
-    if (weights == nullptr) {
-        value_1 = std::variant<snakehead::list<double>, std::monostate>{std::in_place_index<1>};
+    if (weights == snakehead::none) {
+        value_1 = snakehead::Optional<snakehead::list<double>>{snakehead::nothing};
                 SNK_KEEP(value_1);
     } else {
         snakehead::list<double> snk_h_comp_376_46;  SNK_KEEP(snk_h_comp_376_46);
@@ -298,18 +298,16 @@ template <class T> snakehead::list<T> Random::choices(snakehead::list<T> populat
             snk_h_comp_376_46.append(snk_h_elt_376_46);
         }
                 SNK_DROP(generator_1); SNK_CHECK(376);
-        value_1 = std::variant<snakehead::list<double>, std::monostate>{std::in_place_index<0>,
-                snk_h_comp_376_46};  SNK_KEEP(value_1); SNK_DROP(snk_h_comp_376_46);
+        value_1 = snakehead::Optional<snakehead::list<double>>{snakehead::some, snk_h_comp_376_46};
+                SNK_KEEP(value_1); SNK_DROP(snk_h_comp_376_46);
     }
             SNK_DROP(weights);
-    std::variant<snakehead::list<double>, std::monostate> w = value_1;
-            SNK_KEEP(w); SNK_DROP(value_1);
+    snakehead::Optional<snakehead::list<double>> w = value_1;  SNK_KEEP(w); SNK_DROP(value_1);
     // L377: c = None if cum_weights is None else list(cum_weights)
-    std::variant<snakehead::list<double>, std::monostate> value_2 =
-            snakehead::unset<std::variant<snakehead::list<double>, std::monostate>>();
-            SNK_KEEP(value_2);
-    if (cum_weights == nullptr) {
-        value_2 = std::variant<snakehead::list<double>, std::monostate>{std::in_place_index<1>};
+    snakehead::Optional<snakehead::list<double>> value_2 =
+            snakehead::unset<snakehead::Optional<snakehead::list<double>>>();  SNK_KEEP(value_2);
+    if (cum_weights == snakehead::none) {
+        value_2 = snakehead::Optional<snakehead::list<double>>{snakehead::nothing};
                 SNK_KEEP(value_2);
     } else {
         snakehead::list<double> snk_h_comp_377_50;  SNK_KEEP(snk_h_comp_377_50);
@@ -320,12 +318,11 @@ template <class T> snakehead::list<T> Random::choices(snakehead::list<T> populat
             snk_h_comp_377_50.append(snk_h_elt_377_50);
         }
                 SNK_DROP(generator_2); SNK_CHECK(377);
-        value_2 = std::variant<snakehead::list<double>, std::monostate>{std::in_place_index<0>,
-                snk_h_comp_377_50};  SNK_KEEP(value_2); SNK_DROP(snk_h_comp_377_50);
+        value_2 = snakehead::Optional<snakehead::list<double>>{snakehead::some, snk_h_comp_377_50};
+                SNK_KEEP(value_2); SNK_DROP(snk_h_comp_377_50);
     }
             SNK_DROP(cum_weights);
-    std::variant<snakehead::list<double>, std::monostate> c = value_2;
-            SNK_KEEP(c); SNK_DROP(value_2);
+    snakehead::Optional<snakehead::list<double>> c = value_2;  SNK_KEEP(c); SNK_DROP(value_2);
     snakehead::list<T> snk_h_comp_378_15;  SNK_KEEP(snk_h_comp_378_15);
     // L378: [population[j] for j in self._weighted(len(population), w, c, k)]
     snakehead::list<snakehead::Int> _weighted_1 = _weighted(snakehead::len(population), w, c, k);
@@ -371,8 +368,8 @@ export namespace snk::random {
 
 // L610: def seed(a: int | None = None) -> None:
 // Initialize internal state from a seed.
-SNK_SMALL void seed(std::variant<snakehead::Int, std::monostate> a =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+SNK_SMALL void seed(snakehead::Optional<snakehead::Int> a =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

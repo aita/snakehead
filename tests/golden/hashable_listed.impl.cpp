@@ -81,8 +81,8 @@ void snk_h_top()
     // L26: print(hash(Two(b"a")) == hash(b"a") ^ 1)
     snakehead::Int _hash_4 = snakehead::init(two_obj_2.make(),
             snakehead::bytes_literal<"a">())->hash_();  SNK_CHECK(26);
-    snakehead::print(snakehead::hash_result(_hash_4) == (
-            snakehead::hash_bytes(snakehead::bytes_literal<"a">()) ^ 1));
+    snakehead::print(snakehead::hash_result(_hash_4) ==
+            (snakehead::hash_bytes(snakehead::bytes_literal<"a">()) ^ 1));
 }
 
 // The module's initialisation (hashable_listed.py's top): it runs once, at the first import of the

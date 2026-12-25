@@ -24,7 +24,7 @@ snakehead::str key(snakehead::str line)
 {
     SNK_DEF("key", 6, snakehead::str);
     SNK_ROOTS(line, (::snk::re::Match<snakehead::str>*) m,
-            (std::variant<snakehead::str, std::monostate>) group_1);
+            (snakehead::Optional<snakehead::str>) group_1);
 
     ::snk::re::Match<snakehead::str>* m;
     // L7: if m := re.match(r"(\w+)=", line):
@@ -33,9 +33,9 @@ snakehead::str key(snakehead::str line)
             std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
             std::in_place_index<1>, "(\\w+)="}, line, 0);
             SNK_KEEP(m); SNK_DROP(line); SNK_CHECK_GC(7);
-    if (m != nullptr) {
+    if (m != snakehead::none) {
         // L8: return m.group(1)
-        std::variant<snakehead::str, std::monostate> group_1 =
+        snakehead::Optional<snakehead::str> group_1 =
                 m->group(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1});
                 SNK_KEEP(group_1); SNK_CHECK(8);
         SNK_REQUIRE(snakehead::not_none_or(group_1, "expected str, got NoneType"), 8);
@@ -51,7 +51,7 @@ snakehead::list<snakehead::str> words(snakehead::str s)
     SNK_DEF("words", 12, snakehead::list<snakehead::str>);
     SNK_ROOTS(s, (::snk::re::Pattern<snakehead::str>*) p, (snakehead::Int) at,
             (snakehead::list<snakehead::str>) out_, (::snk::re::Match<snakehead::str>*) m,
-            (std::variant<snakehead::str, std::monostate>) _getitem_1);
+            (snakehead::Optional<snakehead::str>) _getitem_1);
 
     ::snk::re::Pattern<snakehead::str>* p =
             ::snk::re::compile<snakehead::str>(
@@ -65,10 +65,10 @@ snakehead::list<snakehead::str> words(snakehead::str s)
     //          at = m.end()
     while (true) {  SNK_GC();
         m = p->match(s, at, std::int64_t{4611686018427387903});  SNK_KEEP(m); SNK_CHECK(16);
-        if (!(m != nullptr))
+        if (!(m != snakehead::none))
             break;  SNK_POLL(16);
         // L17: out.append(m[1])
-        std::variant<snakehead::str, std::monostate> _getitem_1 =
+        snakehead::Optional<snakehead::str> _getitem_1 =
                 m->snk_u_ZuZugetitem_Zu(std::variant<snakehead::Int, snakehead::str>{
                 std::in_place_index<0>, 1});  SNK_KEEP(_getitem_1); SNK_CHECK(17);
         SNK_REQUIRE(snakehead::not_none_or(_getitem_1, "expected str, got NoneType"), 17);
@@ -88,7 +88,7 @@ snakehead::list<snakehead::str> last(snakehead::list<snakehead::str> lines)
     snakehead::list<snakehead::str> snk_h_comp_23_11;
             SNK_ROOTS(lines, snk_h_comp_23_11, (snakehead::str) snk_h_v_line_23_11,
                     (::snk::re::Match<snakehead::str>*) m,
-                    (std::variant<snakehead::str, std::monostate>) _getitem_1);
+                    (snakehead::Optional<snakehead::str>) _getitem_1);
     for (snakehead::str snk_h_v_line_23_11 : lines) {
                 SNK_KEEP(snk_h_v_line_23_11); SNK_GC_POLL(23);
         ::snk::re::Match<snakehead::str>* m;
@@ -97,9 +97,9 @@ snakehead::list<snakehead::str> last(snakehead::list<snakehead::str> lines)
                 std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
                 std::in_place_index<1>, "(\\d)$"}, snk_h_v_line_23_11, 0);
                 SNK_KEEP(m); SNK_CHECK(23);
-        if (m != nullptr) {
+        if (m != snakehead::none) {
             // L23: [m[1] for line in lines if (m := re.search(r"(\d)$", line))]
-            std::variant<snakehead::str, std::monostate> _getitem_1 =
+            snakehead::Optional<snakehead::str> _getitem_1 =
                     m->snk_u_ZuZugetitem_Zu(std::variant<snakehead::Int, snakehead::str>{
                     std::in_place_index<0>, 1});  SNK_KEEP(_getitem_1); SNK_CHECK(23);
             SNK_REQUIRE(snakehead::not_none_or(_getitem_1, "expected str, got NoneType"), 23);

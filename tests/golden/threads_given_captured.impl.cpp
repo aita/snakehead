@@ -41,7 +41,7 @@ void matches(Holds* h)
 {
     SNK_DEF_RECURSIVE("matches", 24, void);  SNK_ROOTS(h, (snakehead::fn<void()>) g);
 
-    if (h != nullptr) {
+    if (h != snakehead::none) {
         snakehead::fn<void()> g = snakehead::load(h->f);  SNK_KEEP(g);
         g();  SNK_DROP(g); SNK_CHECK_GC(27);
     }
@@ -71,14 +71,14 @@ void snk_h_top()
             snakehead::load_global(::snk::threads_given_captured::HOLDS));  SNK_KEEP(_call1_1);
     ::snk::threading::Thread* thread_1 =
             snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "matches");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "matches");
             SNK_KEEP(thread_1); SNK_DROP(_call1_1); SNK_CHECK_GC(33);
     snakehead::store_global(::snk::threads_given_captured::t,
             snakehead::stored_own_global<::snk::threading::Thread*>(thread_1));
             SNK_DROP(thread_1); SNK_CHECK(33);
     snakehead::load_own_global(::snk::threads_given_captured::t)->start();  SNK_CHECK(34);
     snakehead::load_own_global(::snk::threads_given_captured::t)->join(
-            std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(35);
+            snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(35);
     snakehead::print(snakehead::load_global(::snk::threads_given_captured::SEEN),
             snakehead::load_own_global(::snk::threads_given_captured::MINE));  SNK_CHECK_GC(36);
 }

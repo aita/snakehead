@@ -44,19 +44,19 @@ snakehead::str Base::texts(snakehead::str extra)
     SNK_DEF("texts", 15, snakehead::str);
 
     snakehead::fn<snakehead::str(snakehead::Int, snakehead::str, snakehead::str, double,
-            std::variant<snakehead::Int, std::monostate>)> show = show_closure_1{this, extra};
+            snakehead::Optional<snakehead::Int>)> show = show_closure_1{this, extra};
             SNK_ROOTS(show, (snakehead::str) result_1, (snakehead::str) result_2,
                     (snakehead::str) result_3);
     // L20: return show(1) + show(2, "-") + show(3, end="?", o=4)
 
     snakehead::str result_1 = show(snakehead::Int(1), ", ", "!", 0.5,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(result_1); SNK_CHECK_GC(20);
     snakehead::str result_2 = show(snakehead::Int(2), "-", "!", 0.5,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(result_2); SNK_CHECK_GC(20);
     snakehead::str result_3 = show(snakehead::Int(3), ", ", "?", 0.5,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 4});
+            snakehead::Optional<snakehead::Int>{snakehead::some, 4});
             SNK_KEEP(result_3); SNK_DROP(show); SNK_CHECK_GC(20);
     return snakehead::format(result_1, result_2, result_3);
 }
@@ -100,7 +100,7 @@ snakehead::Int num_closure_0::operator()(snakehead::Int n, snakehead::Int yellow
 // L16: def show(n: int, sep: str = ", ", *, end: str = "!", f: float = 0.5, o: int | None = None)
 //         -> str:
 snakehead::str show_closure_1::operator()(snakehead::Int n, snakehead::str sep, snakehead::str end,
-        double f, std::variant<snakehead::Int, std::monostate> o)
+        double f, snakehead::Optional<snakehead::Int> o)
 {
     SNK_DEF("show", 16, snakehead::str);
 

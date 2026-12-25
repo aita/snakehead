@@ -13,6 +13,12 @@ export module any_bytes;
 
 import snakehead;
 
+namespace snk::any_bytes {
+
+using snakehead::operator*;
+
+}  // namespace snk::any_bytes
+
 export namespace snk::any_bytes {
 
 inline constexpr const char* snk_file_ = "any_bytes.py";

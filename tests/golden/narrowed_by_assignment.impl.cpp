@@ -67,9 +67,9 @@ snakehead::Int h(Node* n)
     SNK_DEF("h", 31, snakehead::Int);  SNK_ROOTS(n, (snakehead::stack<Node>) node_obj);
 
     snakehead::stack<Node> node_obj;  SNK_KEEP(node_obj);
-    while (n != nullptr) {  SNK_POLL(32);
+    while (n != snakehead::none) {  SNK_POLL(32);
         n = n->nxt;  SNK_KEEP(n);
-        if (n == nullptr) {  SNK_GC();
+        if (n == snakehead::none) {  SNK_GC();
             n = snakehead::init_rooted(node_obj.make(), 9, nullptr);  SNK_KEEP(n); SNK_CHECK(35);
             return n->k;
         }

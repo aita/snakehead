@@ -119,8 +119,8 @@ SNK_SMALL void NullHandler::emit(snakehead::Any record) {}
 
 // L103: def __init__(self, fmt: str | None = None, datefmt: str | None = None, style: str = "%") ->
 //         None:
-void Formatter::init_(std::variant<snakehead::str, std::monostate> fmt,
-        std::variant<snakehead::str, std::monostate> datefmt, snakehead::str style)
+void Formatter::init_(snakehead::Optional<snakehead::str> fmt,
+        snakehead::Optional<snakehead::str> datefmt, snakehead::str style)
 {
     SNK_LIB_FRAME(void);
 
@@ -142,8 +142,7 @@ void Formatter::init_(std::variant<snakehead::str, std::monostate> fmt,
                 snakehead::box(snakehead::str("logging: only the % style is supported"))), 105);
     }
     _fmt = snakehead::stored<snakehead::Any>(this,
-            snakehead::box(fmt.index() == 1 ? "%(message)s" : *std::get_if<0>(&fmt)));
-            SNK_KEEP(fmt);
+            snakehead::box(fmt == snakehead::none ? "%(message)s" : *fmt));  SNK_KEEP(fmt);
     this->datefmt = snakehead::stored<snakehead::Any>(this,
             std::visit([](const auto& v) { return snakehead::box(v); }, datefmt));
             SNK_KEEP(datefmt);
@@ -193,7 +192,7 @@ void Formatter::init_(std::variant<snakehead::str, std::monostate> fmt,
 
 // L116: def formatTime(self, record: Any, datefmt: str | None = None) -> str:
 snakehead::str Formatter::formatTime(snakehead::Any record,
-        std::variant<snakehead::str, std::monostate> datefmt)
+        snakehead::Optional<snakehead::str> datefmt)
 {
     SNK_LIB_FRAME(snakehead::str);
 
@@ -205,14 +204,12 @@ snakehead::str Formatter::formatTime(snakehead::Any record,
             SNK_ROOTS_IN(snakehead::ctx(), this, record, datefmt, (snakehead::Any) tmp_1,
                     (snakehead::Any) snk_u, (snakehead::Any) tmp_4, (snakehead::Any) tmp_5,
                     (snakehead::Any) tmp_6);
-    if (datefmt.index() != 1 && snakehead::len(*std::get_if<0>(&datefmt)) != 0) {
-                SNK_KEEP(datefmt);
+    if (snakehead::truthy(datefmt)) {  SNK_KEEP(datefmt);
         // L118: return record.created.strftime(datefmt)
         snakehead::Any tmp_1 = snakehead::dyn::getattr(site_created_1, record);
                 SNK_KEEP(tmp_1); SNK_CHECK(118);
         snakehead::Any tmp_2 = snakehead::dyn::callmethod(site_strftime_1, tmp_1,
-                {snakehead::box(*std::get_if<0>(&datefmt))});
-                SNK_KEEP(datefmt); SNK_DROP(tmp_1); SNK_CHECK(118);
+                {snakehead::box(*datefmt)});  SNK_KEEP(datefmt); SNK_DROP(tmp_1); SNK_CHECK(118);
         snakehead::str tmp_3 = snakehead::dyn::to_str(tmp_2);  SNK_CHECK(118);
         return tmp_3;
     } else {  SNK_KEEP(datefmt);
@@ -297,9 +294,9 @@ snakehead::str Formatter::format(snakehead::Any record)
                 {datefmt, snakehead::box(snakehead::str("str | None")),
                 snakehead::box(&snakehead::StrObject::descriptor),
                 snakehead::box(&snakehead::none_type)});  SNK_CHECK(130);
-        std::variant<snakehead::str, std::monostate> tmp_7 =
-                snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_6,
-                "str | None");  SNK_CHECK(130);
+        snakehead::Optional<snakehead::str> tmp_7 =
+                snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(tmp_6, "str | None");
+                SNK_CHECK(130);
         snakehead::str formatTime_1 = formatTime(record, tmp_7);  SNK_CHECK(130);
         snakehead::Any snk_u_4 = snakehead::box(formatTime_1);  SNK_KEEP(snk_u_4);
         snakehead::dyn::setitem(values, snakehead::box(snakehead::str("asctime")), snk_u_4);
@@ -624,7 +621,7 @@ snakehead::Any Logger::getChild(snakehead::str suffix)
     }
     // L251: return getLogger(suffix)
     Logger* getLogger_1 = ::snk::logging::getLogger(
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, suffix});
+            snakehead::Optional<snakehead::str>{snakehead::some, suffix});
             SNK_DROP(suffix); SNK_CHECK(251);
     return snakehead::box(getLogger_1);
 }
@@ -685,7 +682,7 @@ void Logger::_log(snakehead::Int level, snakehead::Any msg, snakehead::Any args,
                 // L258: exc_text = traceback.format_exc().rstrip("\n")
                 snakehead::str format_exc_1 =
                         ::snk::traceback::format_exc(
-                        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, true);
+                        snakehead::Optional<snakehead::Int>{snakehead::nothing}, true);
                         SNK_KEEP(format_exc_1); SNK_CHECK(258);
                 exc_text = snakehead::box(format_exc_1.rstrip("\n"));
                         SNK_KEEP(exc_text); SNK_DROP(format_exc_1);
@@ -1107,7 +1104,7 @@ snakehead::Int _checkLevel(snakehead::Any level)
 namespace snk::logging {
 
 // L331: def getLogger(name: str | None = None) -> Logger:
-Logger* getLogger(std::variant<snakehead::str, std::monostate> name)
+Logger* getLogger(snakehead::Optional<snakehead::str> name)
 {
     SNK_LIB_FRAME(Logger*);
 
@@ -1130,16 +1127,16 @@ Logger* getLogger(std::variant<snakehead::str, std::monostate> name)
     snakehead::Any child = snakehead::dyn::unbound();  SNK_CHECK(332);
     // L333: if name is None or name == "" or name == root.name:
     //           return root
-    bool or_1 = name.index() == 1;
+    bool or_1 = name == snakehead::none;
             SNK_ROOTS_IN(snakehead::ctx(), name, logger, i, above, prefix, other, child,
                     (snakehead::Any) snk_u, (snakehead::Any) item_1, (Logger*) logger_1,
                     (snakehead::str) tmp_6, (snakehead::shadow::ErasedWide) snk_held_36,
                     (snakehead::str) _dyn_other_349_4, (snakehead::Any) tmp_16);
     if (!or_1) {
-        or_1 = *std::get_if<0>(&name) == "";  SNK_KEEP(name);
+        or_1 = *name == "";  SNK_KEEP(name);
     }
     if (!or_1) {
-        snakehead::Any snk_u = snakehead::box(*std::get_if<0>(&name));  SNK_KEEP(snk_u, name);
+        snakehead::Any snk_u = snakehead::box(*name);  SNK_KEEP(snk_u, name);
         snakehead::Any tmp_1 = snakehead::dyn::getattr(site_name_1, ::snk::logging::root);
                 SNK_CHECK(333);
         bool tmp_2 = snakehead::dyn::eq(snk_u, tmp_1);  SNK_DROP(snk_u); SNK_CHECK(333);
@@ -1151,24 +1148,23 @@ Logger* getLogger(std::variant<snakehead::str, std::monostate> name)
                 SNK_CHECK(334);
         return tmp_3;
     }
-    if (::snk::logging::_loggers.contains(*std::get_if<0>(&name))) {  SNK_KEEP(name);
+    if (::snk::logging::_loggers.contains(*name)) {  SNK_KEEP(name);
         // L336: return _loggers[name]
         snakehead::Any item_1{};
-        SNK_REQUIRE(::snk::logging::_loggers.item(*std::get_if<0>(&name), item_1), 336);
-                SNK_KEEP(item_1, name);
+        SNK_REQUIRE(::snk::logging::_loggers.item(*name, item_1), 336);  SNK_KEEP(item_1, name);
         Logger* tmp_4 = snakehead::dyn::to_object<Logger>(item_1, false);
                 SNK_KEEP(item_1); SNK_DROP(item_1); SNK_CHECK(336);
         return tmp_4;
     } else {  SNK_KEEP(name);
     }
     // L337: logger = Logger(name)
-    Logger* logger_1 = snakehead::init_rooted(snakehead::make<Logger>(), *std::get_if<0>(&name),
+    Logger* logger_1 = snakehead::init_rooted(snakehead::make<Logger>(), *name,
             ::snk::logging::snk_h_default_LoggerZd_ZuZuinit_ZuZd_level);
             SNK_KEEP(logger_1, name); SNK_CHECK(337);
     logger = snakehead::box(logger_1);  SNK_KEEP(logger, logger_1);
-    ::snk::logging::_loggers.set(*std::get_if<0>(&name), logger);  SNK_KEEP(name);
+    ::snk::logging::_loggers.set(*name, logger);  SNK_KEEP(name);
     snakehead::dyn::setattr(site_parent_1, logger, ::snk::logging::root);  SNK_CHECK(340);
-    i = snakehead::box((*std::get_if<0>(&name)).rfind("."));  SNK_KEEP(i, name);
+    i = snakehead::box((*name).rfind("."));  SNK_KEEP(i, name);
     // L342: while i > 0:
     //           above = name[:i]
     //           if above in _loggers:
@@ -1180,7 +1176,7 @@ Logger* getLogger(std::variant<snakehead::str, std::monostate> name)
         if (!tmp_5)
             break;
         above = snakehead::dyn::run(snakehead::dyn::Op(44), "",
-                {snakehead::box(*std::get_if<0>(&name)), snakehead::Any(), i, snakehead::Any()});
+                {snakehead::box(*name), snakehead::Any(), i, snakehead::Any()});
                 SNK_KEEP(above, name); SNK_CHECK(343);
         // L344: if above in _loggers:
         //           logger.parent = _loggers[above]
@@ -1196,12 +1192,12 @@ Logger* getLogger(std::variant<snakehead::str, std::monostate> name)
         } else {  SNK_KEEP(tmp_6);
         }
                 SNK_DROP(tmp_6);
-        i = snakehead::dyn::callmethod(site_rfind_1, snakehead::box(*std::get_if<0>(&name)),
+        i = snakehead::dyn::callmethod(site_rfind_1, snakehead::box(*name),
                 {snakehead::box(snakehead::str(".")), snakehead::box(snakehead::Int(0)), i});
                 SNK_KEEP(i, name); SNK_CHECK(347);
     }
             SNK_DROP(above, i, logger_1);
-    prefix = snakehead::box(*std::get_if<0>(&name) + ".");  SNK_KEEP(prefix, name);
+    prefix = snakehead::box(*name + ".");  SNK_KEEP(prefix, name);
     {
         auto&& snk_held_36 = ::snk::logging::_loggers;  SNK_KEEP(snk_held_36);
         for (snakehead::str _dyn_other_349_4 : snk_held_36) {  SNK_KEEP(_dyn_other_349_4);
@@ -1230,8 +1226,7 @@ Logger* getLogger(std::variant<snakehead::str, std::monostate> name)
                             SNK_CHECK(351);
                     snakehead::Any tmp_16 = snakehead::dyn::getattr(site_name_3, tmp_15);
                             SNK_KEEP(tmp_16); SNK_CHECK(351);
-                    bool tmp_17 = snakehead::dyn::ne(tmp_16,
-                            snakehead::box(*std::get_if<0>(&name)));
+                    bool tmp_17 = snakehead::dyn::ne(tmp_16, snakehead::box(*name));
                             SNK_KEEP(name); SNK_DROP(tmp_16); SNK_CHECK(351);
                     if (tmp_17) {
                         snakehead::dyn::setattr(site_parent_5, child, logger);  SNK_CHECK(352);
@@ -1277,8 +1272,8 @@ void basicConfig(snakehead::dict<snakehead::str, snakehead::Any> kwargs)
                     (snakehead::str) _dyn_key_366_4, (snakehead::Any) tmp_7,
                     (snakehead::Any) tmp_17, (snakehead::Any) value_1, (snakehead::Any) value_2,
                     (StreamHandler*) streamhandler_1, (snakehead::Any) tmp_19,
-                    (std::variant<snakehead::str, std::monostate>) tmp_20, (snakehead::Any) tmp_21,
-                    (std::variant<snakehead::str, std::monostate>) tmp_22, (snakehead::str) tmp_23,
+                    (snakehead::Optional<snakehead::str>) tmp_20, (snakehead::Any) tmp_21,
+                    (snakehead::Optional<snakehead::str>) tmp_22, (snakehead::str) tmp_23,
                     (Formatter*) formatter_1, (snakehead::Any) _dyn_h_377_4,
                     (snakehead::Iterator<snakehead::Any>*) generator_1, (snakehead::Any) tmp_25);
     // L364: if "force" in kwargs and kwargs["force"]:
@@ -1412,16 +1407,16 @@ void basicConfig(snakehead::dict<snakehead::str, snakehead::Any> kwargs)
             snakehead::box(snakehead::str("str | None")),
             snakehead::box(&snakehead::StrObject::descriptor),
             snakehead::box(&snakehead::none_type)});  SNK_KEEP(tmp_19); SNK_CHECK(376);
-    std::variant<snakehead::str, std::monostate> tmp_20 =
-            snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_19,
-            "str | None");  SNK_KEEP(tmp_20, tmp_19); SNK_CHECK(376);
+    snakehead::Optional<snakehead::str> tmp_20 =
+            snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(tmp_19, "str | None");
+            SNK_KEEP(tmp_20, tmp_19); SNK_CHECK(376);
     snakehead::Any tmp_21 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
             {kwargs.get("datefmt", snakehead::Any()), snakehead::box(snakehead::str("str | None")),
             snakehead::box(&snakehead::StrObject::descriptor),
             snakehead::box(&snakehead::none_type)});  SNK_KEEP(tmp_21); SNK_CHECK(376);
-    std::variant<snakehead::str, std::monostate> tmp_22 =
-            snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_21,
-            "str | None");  SNK_KEEP(tmp_22, tmp_21); SNK_CHECK(376);
+    snakehead::Optional<snakehead::str> tmp_22 =
+            snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(tmp_21, "str | None");
+            SNK_KEEP(tmp_22, tmp_21); SNK_CHECK(376);
     snakehead::str tmp_23 = snakehead::dyn::to_str(
             kwargs.get("style", snakehead::box(snakehead::str("%"))));
             SNK_KEEP(tmp_23); SNK_CHECK(376);
@@ -1696,8 +1691,8 @@ void snk_h_top()
 
     // L139: _defaultFormatter = Formatter()
     Formatter* formatter_1 = snakehead::init_rooted(snakehead::make<Formatter>(),
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "%");
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "%");
             SNK_KEEP(formatter_1); SNK_CHECK(139);
     ::snk::logging::_defaultFormatter =
             snakehead::stored_global<snakehead::Any>(snakehead::box(formatter_1));

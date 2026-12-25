@@ -414,8 +414,8 @@ snakehead::Int moves(snakehead::Int n)
                     return snakehead::bigint::constant_int(k); }()));
         }
         b = t - a;
-        if (
-                b < (
+        if (b <
+                (
                 []() noexcept { static constexpr snakehead::bigint::Constant<7> k{
                 &snakehead::bigint::Big::gc_type, 7, -7, {0u, 0u, 0u, 0u, 0u, 0u, 1048576u}};
                 return snakehead::bigint::constant_int(k); }())) {

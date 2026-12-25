@@ -60,7 +60,7 @@ void snk_h_top()
     // L14: r = random.Random(1)
     ::snk::random::Random* random_1 =
             snakehead::init_rooted(snakehead::make<::snk::random::Random>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1});
+            snakehead::Optional<snakehead::Int>{snakehead::some, 1});
             SNK_KEEP(random_1); SNK_CHECK_GC(14);
     ::snk::std_method_floats::r = snakehead::stored_global<::snk::random::Random*>(random_1);
             SNK_DROP(random_1); SNK_CHECK(14);
@@ -73,7 +73,7 @@ void snk_h_top()
     double uniform_1 = ::snk::std_method_floats::r->uniform(1.0, 10.0);  SNK_CHECK(16);
     double gauss_1 = ::snk::std_method_floats::r->gauss(0.0, 1.0);  SNK_CHECK(17);
     double triangular_1 = ::snk::std_method_floats::r->triangular(0.0, 10.0,
-            std::variant<double, std::monostate>{std::in_place_index<0>, 5.0});  SNK_CHECK(18);
+            snakehead::Optional<double>{snakehead::some, 5.0});  SNK_CHECK(18);
     snakehead::list<snakehead::Int> choices_1 =
             ::snk::std_method_floats::r->choices<snakehead::Int>(
             snakehead::list<snakehead::Int>{1, 2},
@@ -116,8 +116,8 @@ void snk_h_top()
     ::snk::collections::Counter<snakehead::str>* counter_1 =
             snakehead::init_rooted(counter_obj.make(),
             snakehead::iter_list(snakehead::str("aab").chars()),
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});  SNK_KEEP(counter_1); SNK_CHECK_GC(21);
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
+            snakehead::nothing});  SNK_KEEP(counter_1); SNK_CHECK_GC(21);
     snakehead::Iterator<snakehead::str>* generator_1 = counter_1->snk_u_ZuZuiter_Zu();
             SNK_KEEP(generator_1); SNK_DROP(counter_1);
     SNK_TRY {
@@ -140,7 +140,7 @@ void snk_h_top()
             SNK_DROP(snk_h_print_arg2_21_0, snk_h_print_text0_21_0); SNK_CHECK_GC(21);
     // L22: print(R(3).twice())
     R* r_1 = snakehead::init_rooted(snakehead::make<R>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3});
+            snakehead::Optional<snakehead::Int>{snakehead::some, 3});
             SNK_KEEP(r_1); SNK_CHECK_GC(22);
     double twice_1 = r_1->twice();  SNK_DROP(r_1); SNK_CHECK(22);
     snakehead::print(twice_1);  SNK_GC();

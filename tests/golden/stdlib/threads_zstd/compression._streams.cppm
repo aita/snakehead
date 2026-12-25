@@ -29,6 +29,12 @@ import snakehead;
 import io;
 import snakehead_files;
 
+namespace snk::compression::_streams {
+
+using snakehead::operator*;
+
+}  // namespace snk::compression::_streams
+
 export namespace snk::compression::_streams {
 
 snakehead::EOFError* end_of_file();
@@ -57,7 +63,7 @@ struct Decoder : snakehead::Object {
 
     // L74: def follows(self, data: bytes, max_length: int) -> bytes | None:
     // decompress() of what follows another stream: None where it is no stream, and is ignored
-    SNK_SMALL std::variant<snakehead::bytes, std::monostate> follows(snakehead::bytes data,
+    SNK_SMALL snakehead::Optional<snakehead::bytes> follows(snakehead::bytes data,
             snakehead::Int max_length);
 
     void trace_fields(snakehead::Tracer&) const;
@@ -189,8 +195,8 @@ struct CompressedFile : ::snk::io::BufferedIOBase {
     //
     // If size is negative or omitted, read until EOF is reached.
     // Returns b"" if the file is already at EOF.
-    snakehead::bytes read(std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1}) override;
+    snakehead::bytes read(snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1}) override;
 
     // L332: def read1(self, size: int | None = -1) -> bytes:
     // Read up to size uncompressed bytes, while trying to avoid
@@ -199,8 +205,8 @@ struct CompressedFile : ::snk::io::BufferedIOBase {
     //
     // Returns b"" if the file is at EOF.
     SNK_SMALL snakehead::bytes read1(
-            std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1}) override;
+            snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1}) override;
 
     // L342: def readline(self, size: int | None = -1) -> bytes:
     // Read a line of uncompressed bytes from the file.
@@ -209,8 +215,8 @@ struct CompressedFile : ::snk::io::BufferedIOBase {
     // non-negative, no more than size bytes will be read (in which
     // case the line may be incomplete). Returns b'' if already at EOF.
     SNK_SMALL snakehead::bytes readline(
-            std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1}) override;
+            snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1}) override;
 
     // L351: def write(self, data: bytes) -> int:
     // Write a bytes object to the file.
@@ -260,17 +266,16 @@ SNK_SMALL ::snk::io::BinaryBase_* underlying(
 // L31: def check_text(mode: str, encoding: str | None, errors: str | None, newline: str | None,
 //         quote: str) -> bool:
 // Whether an open() with these arguments gives a file of text.
-bool check_text(snakehead::str mode, std::variant<snakehead::str, std::monostate> encoding,
-        std::variant<snakehead::str, std::monostate> errors,
-        std::variant<snakehead::str, std::monostate> newline, snakehead::str quote);
+bool check_text(snakehead::str mode, snakehead::Optional<snakehead::str> encoding,
+        snakehead::Optional<snakehead::str> errors, snakehead::Optional<snakehead::str> newline,
+        snakehead::str quote);
 
 // L46: def as_text(file: "CompressedFile", encoding: str | None, errors: str | None, newline: str |
 //         None) -> io.TextIOWrapper:
 // The file as one of text; it is closed where that is refused, as nothing else holds it.
 ::snk::io::TextIOWrapper* as_text(CompressedFile* file,
-        std::variant<snakehead::str, std::monostate> encoding,
-        std::variant<snakehead::str, std::monostate> errors,
-        std::variant<snakehead::str, std::monostate> newline);
+        snakehead::Optional<snakehead::str> encoding, snakehead::Optional<snakehead::str> errors,
+        snakehead::Optional<snakehead::str> newline);
 
 // ../../stdlib/compression/_streams.py's top, which the initialisation runs.
 void snk_h_top();
@@ -544,26 +549,26 @@ inline const snakehead::dyn::Method snk_dyn_CompressedFile_methods_[] = {
     {"read", snk_dyn_CompressedFile_params12_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0],
-        "int | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<CompressedFile*>(o)->read(a0_)); }},
     {"read1", snk_dyn_CompressedFile_params13_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0],
-        "int | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<CompressedFile*>(o)->read1(a0_)); }},
     {"readline", snk_dyn_CompressedFile_params14_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0],
-        "int | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<CompressedFile*>(o)->readline(a0_)); }},
     {"write", snk_dyn_CompressedFile_params15_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {

@@ -161,7 +161,7 @@ snakehead::Int three(std::variant<Leaf*, Neg*, Test*, std::monostate> e)
         }
     }
     if (!snk_h_matched_51_4) {
-        if (e.index() == 3) {
+        if (e == snakehead::none) {
             return -1;
         } else {
             return 0;

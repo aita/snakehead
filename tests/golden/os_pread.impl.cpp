@@ -34,7 +34,7 @@ void shown(snakehead::str name,
 {
     SNK_DEF("shown", 14, void);
     SNK_ROOTS(name, call, (std::variant<snakehead::bytes, snakehead::Int>) result_1,
-            (std::variant<snakehead::Int, std::monostate>) tmp_1, (snakehead::str) tmp_2);
+            (snakehead::Optional<snakehead::Int>) tmp_1, (snakehead::str) tmp_2);
 
     SNK_TRY {
         // L16: print(name, call())
@@ -44,7 +44,7 @@ void shown(snakehead::str name,
                 SNK_KEEP(name); SNK_DROP(result_1); SNK_CHECK_GC(16);
     } SNK_EXCEPT(snakehead::OSError, e) {
         // L18: print(name, "OSError", e.errno, e)
-        std::variant<snakehead::Int, std::monostate> tmp_1 = snakehead::os_error_errno(e);
+        snakehead::Optional<snakehead::Int> tmp_1 = snakehead::os_error_errno(e);
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
         snakehead::str tmp_2 = snakehead::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(18);
         snakehead::print(name, "OSError", ::snk::os_pread::union_text_(tmp_1), tmp_2);
@@ -195,7 +195,7 @@ void main()
             (snakehead::list<snakehead::Int>) snk_h_comp_38_16, (snakehead::bytes) tmp_1,
             (snakehead::bytes) value_1, (snakehead::bytes) big,
             (snakehead::shadow::ErasedWide) snk_held_20,
-            (std::variant<snakehead::Int, std::monostate>) tmp_2);
+            (snakehead::Optional<snakehead::Int>) tmp_2);
 
     ::snk::os::makedirs(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
             std::in_place_index<1>, "build"}, 511, true);  SNK_CHECK_GC(22);
@@ -251,11 +251,11 @@ void main()
         ::snk::os::pread(r, 1, 0);  SNK_CHECK(45);
     } SNK_EXCEPT(snakehead::OSError, e) {
         // L47: print("a pipe", e.errno == errno.ESPIPE)   # (its text is the C library's)
-        std::variant<snakehead::Int, std::monostate> tmp_2 = snakehead::os_error_errno(e);
+        snakehead::Optional<snakehead::Int> tmp_2 = snakehead::os_error_errno(e);
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(47);
-        snakehead::print("a pipe",
-                tmp_2 == std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                ::snk::errno_::ESPIPE_});  SNK_DROP(tmp_2); SNK_GC();
+        snakehead::print("a pipe", tmp_2 ==
+                snakehead::Optional<snakehead::Int>{snakehead::some, ::snk::errno_::ESPIPE_});
+                SNK_DROP(tmp_2); SNK_GC();
     } SNK_END_TRY
     ::snk::os::close(r);  SNK_CHECK(48);
     ::snk::os::close(w);  SNK_CHECK(49);

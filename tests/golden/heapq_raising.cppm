@@ -12,6 +12,12 @@ export module heapq_raising;
 
 import snakehead;
 
+namespace snk::heapq_raising {
+
+using snakehead::operator*;
+
+}  // namespace snk::heapq_raising
+
 export namespace snk::heapq_raising {
 
 inline constexpr const char* snk_file_ = "heapq_raising.py";
@@ -21,10 +27,10 @@ struct Job : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name{};
-    std::variant<snakehead::Int, std::monostate> pri{};
+    snakehead::Optional<snakehead::Int> pri{};
 
     // L8: def __init__(self, name: str, pri: int | None) -> None:
-    SNK_SMALL void init_(snakehead::str name, std::variant<snakehead::Int, std::monostate> pri);
+    SNK_SMALL void init_(snakehead::str name, snakehead::Optional<snakehead::Int> pri);
 
     // L12: def __lt__(self, other: "Job") -> bool:
     bool snk_u_ZuZult_Zu(Job* other);

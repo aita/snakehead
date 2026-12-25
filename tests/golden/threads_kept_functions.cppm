@@ -19,6 +19,12 @@ import _snakehead_log;
 import queue;
 import threading;
 
+namespace snk::threads_kept_functions {
+
+using snakehead::operator*;
+
+}  // namespace snk::threads_kept_functions
+
 export namespace snk::threads_kept_functions {
 
 inline constexpr const char* snk_file_ = "threads_kept_functions.py";

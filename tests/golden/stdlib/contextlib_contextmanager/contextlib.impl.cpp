@@ -77,7 +77,7 @@ bool GeneratorContextManagerNone_::exit_(const snakehead::Descriptor*,
     snakehead::Unrooted unrooted_;
     bool result = false;
     bool returning = false;  SNK_ROOTS_IN(snakehead::ctx(), this);
-    if (value == nullptr) {
+    if (value == snakehead::none) {
         // L122: return self._finish()
         bool _finish_1 = _finish();  SNK_CHECK(122);
         return _finish_1;

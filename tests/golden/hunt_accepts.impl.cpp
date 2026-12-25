@@ -54,14 +54,12 @@ SNK_SMALL snakehead::Int add(snakehead::Int a, snakehead::Int b)
 }
 
 // L38: def bump(x: int | None) -> int | None:
-SNK_SMALL std::variant<snakehead::Int, std::monostate> bump(
-        std::variant<snakehead::Int, std::monostate> x)
+SNK_SMALL snakehead::Optional<snakehead::Int> bump(snakehead::Optional<snakehead::Int> x)
 {
-    if (x.index() == 1) {
-        return std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
+    if (x == snakehead::none) {
+        return snakehead::Optional<snakehead::Int>{snakehead::nothing};
     }
-    return std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-            *std::get_if<0>(&x) + 1};
+    return snakehead::Optional<snakehead::Int>{snakehead::some, *x + 1};
 }
 
 // L49: def parse(s: str) -> int:
@@ -191,12 +189,12 @@ void snk_h_top()
     ::snk::hunt_accepts::maybe = snakehead::stored_global<snakehead::list<Shape*>>(
             snakehead::list<Shape*>{snakehead::make<Square>(), nullptr, snakehead::make<Circle>()});
     snakehead::print(snakehead::len(::snk::hunt_accepts::maybe),
-            ::snk::hunt_accepts::maybe.unchecked(1) == nullptr);  SNK_GC();
+            ::snk::hunt_accepts::maybe.unchecked(1) == snakehead::none);  SNK_GC();
     ::snk::hunt_accepts::none_first =
             snakehead::stored_global<snakehead::list<Square*>>(
             snakehead::list<Square*>{nullptr, snakehead::make<Square>()});
     snakehead::print(snakehead::len(::snk::hunt_accepts::none_first),
-            ::snk::hunt_accepts::none_first.unchecked(0) == nullptr);  SNK_GC();
+            ::snk::hunt_accepts::none_first.unchecked(0) == snakehead::none);  SNK_GC();
     ::snk::hunt_accepts::mixed = snakehead::stored_global<snakehead::list<double>>(
             snakehead::list<double>{1.0, 2.5, 3.0});
     snakehead::print(snakehead::list_fsum(::snk::hunt_accepts::mixed, 0.0),
@@ -255,13 +253,12 @@ void snk_h_top()
     ::snk::hunt_accepts::y = !::snk::hunt_accepts::c ? 2.0 : 1.5;
     snakehead::print(::snk::hunt_accepts::x + 0.5, ::snk::hunt_accepts::y + 0.5);  SNK_GC();
     snakehead::overload_member<1>(::snk::hunt_accepts::bump(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}), "bump",
-            "NoneType", "int|NoneType");  SNK_CHECK_GC(89);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}), "bump", "NoneType",
+            "int|NoneType");  SNK_CHECK_GC(89);
     // L90: print(bump(3))
     snakehead::Int tmp_1 = snakehead::overload_member<0>(
-            ::snk::hunt_accepts::bump(std::variant<snakehead::Int, std::monostate>{
-            std::in_place_index<0>, 3}), "bump", "int", "int|NoneType");
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(90);
+            ::snk::hunt_accepts::bump(snakehead::Optional<snakehead::Int>{snakehead::some, 3}),
+            "bump", "int", "int|NoneType");  SNK_KEEP(tmp_1); SNK_CHECK_GC(90);
     snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(90);
     // L91: print(parse("3"), parse("x"))
     snakehead::Int parse_1 = ::snk::hunt_accepts::parse("3");  SNK_KEEP(parse_1); SNK_CHECK(91);

@@ -85,7 +85,7 @@ void comparisons()
     }
     snakehead::print(chain_1, 1 < 5 && 5 < 3, 4 > 3 && 3 > 2 && 2 > 1);
     snakehead::print(3 != 0 ? "yes" : "no", 0 != 0 ? snakehead::Int(0) : snakehead::Int(1),
-            nullptr == nullptr);  SNK_CHECK(36);
+            nullptr == snakehead::none);  SNK_CHECK(36);
 }
 
 // L39: def slices() -> None:

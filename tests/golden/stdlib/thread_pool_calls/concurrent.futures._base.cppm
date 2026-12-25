@@ -30,6 +30,12 @@ import io;
 import threading;
 import traceback;
 
+namespace snk::concurrent::futures::_base {
+
+using snakehead::operator*;
+
+}  // namespace snk::concurrent::futures::_base
+
 export namespace snk::concurrent::futures::_base {
 
 template <class T> struct Future;
@@ -174,14 +180,12 @@ struct Future : snakehead::Object {
 
     void add_done_callback(snakehead::fn<snakehead::Any(Future<T>*)> fn);
 
-    void _wait(std::variant<double, std::monostate> timeout);
+    void _wait(snakehead::Optional<double> timeout);
 
-    T result(std::variant<double, std::monostate> timeout =
-            std::variant<double, std::monostate>{std::in_place_index<1>});
+    T result(snakehead::Optional<double> timeout = snakehead::Optional<double>{snakehead::nothing});
 
     snakehead::BaseException* exception(
-            std::variant<double, std::monostate> timeout =
-            std::variant<double, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<double> timeout = snakehead::Optional<double>{snakehead::nothing});
 
     bool set_running_or_notify_cancel();
 
@@ -290,13 +294,13 @@ struct as_completed final
     using snakehead::Generator<Future<T>*, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<Future<T>*, snakehead::NoneType, snakehead::NoneType>::returned;
     snakehead::Iterator<Future<T>*>* fs = nullptr;
-    std::variant<double, std::monostate> timeout;
+    snakehead::Optional<double> timeout;
     double end_time;
     snakehead::list<Future<T>*> futures;
     snakehead::Int pending;
     Waiter_<T>* waiter = nullptr;
     Future<T>* f = nullptr;
-    std::variant<double, std::monostate> wait_timeout;
+    snakehead::Optional<double> wait_timeout;
     snakehead::list<Future<T>*> finished;
     snakehead::list<Future<T>*> _distinct_1;
     snakehead::list<Future<T>*> _install_1;
@@ -311,8 +315,7 @@ struct as_completed final
     snakehead::BaseException* fprev_1 = nullptr;
 
     as_completed(snakehead::Iterator<Future<T>*>* fs,
-            std::variant<double, std::monostate> timeout =
-            std::variant<double, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<double> timeout = snakehead::Optional<double>{snakehead::nothing});
 
     // L315: try (finally): the body, to its next yield (false when it ends)
     bool body_1(Future<T>*& out);
@@ -334,7 +337,7 @@ struct as_completed final
 };
 
 template <class T> as_completed<T>::as_completed(snakehead::Iterator<Future<T>*>* fs,
-        std::variant<double, std::monostate> timeout)
+        snakehead::Optional<double> timeout)
     : fs(fs),
       timeout(timeout)
 {
@@ -370,11 +373,11 @@ template <class T> bool as_completed<T>::body_1(Future<T>*& out)
             }
         }
         while (pending > 0) {
-            wait_timeout = std::variant<double, std::monostate>{std::in_place_index<1>};
-            if (timeout.index() != 1) {
-                wait_timeout = std::variant<double, std::monostate>{std::in_place_index<0>,
+            wait_timeout = snakehead::Optional<double>{snakehead::nothing};
+            if (timeout != snakehead::none) {
+                wait_timeout = snakehead::Optional<double>{snakehead::some,
                         end_time - snakehead::time::perf_counter()};
-                if (*std::get_if<0>(&wait_timeout) < 0) {
+                if (*wait_timeout < 0) {
                     // L324: raise TimeoutError(f"{pending} (of {len(futures)}) futures unfinished")
                     value_1 = snakehead::format(pending, " (of ", snakehead::len(futures),
                             ") futures unfinished");
@@ -437,8 +440,7 @@ template <class T> bool as_completed<T>::snk_h_step(Future<T>*& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        end_time = timeout.index() == 1 ? 0.0
-                : *std::get_if<0>(&timeout) + snakehead::time::perf_counter();
+        end_time = timeout == snakehead::none ? 0.0 : *timeout + snakehead::time::perf_counter();
         // L312: futures = _distinct(fs)
         _distinct_1 = ::snk::concurrent::futures::_base::_distinct<T>(fs);  SNK_LEAVE_PASS();
         futures = _distinct_1;
@@ -720,7 +722,7 @@ template <class T> void Future<T>::_call_back(snakehead::fn<snakehead::Any(Futur
         snakehead::str tmp_1 = snakehead::str(repr_text(this));  SNK_KEEP(tmp_1); SNK_CHECK(90);
         snakehead::list<snakehead::str> format_exception_1 =
                 ::snk::traceback::format_exception(e,
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, true);
+                snakehead::Optional<snakehead::Int>{snakehead::nothing}, true);
                 SNK_KEEP(format_exception_1); SNK_CHECK(90);
         self_1->write(snakehead::format("exception calling callback for ", tmp_1, "\n",
                 snakehead::str("").join(format_exception_1)));
@@ -769,7 +771,7 @@ template <class T> snakehead::str Future<T>::repr_()
                 result_1 = shown + ">";  SNK_KEEP(result_1);
                 return;
             }
-            if (snakehead::load(_exception) != nullptr) {
+            if (snakehead::load(_exception) != snakehead::none) {
                 // L102: return f"{shown} raised {type(self._exception).__name__}>"
                 snakehead::BaseException* value_1 = snakehead::load(_exception);  SNK_KEEP(value_1);
                 SNK_REQUIRE(snakehead::not_none_ok(value_1, "field '_exception' of 'Future'",
@@ -913,7 +915,7 @@ template <class T> void Future<T>::add_done_callback(snakehead::fn<snakehead::An
 // L154: def _wait(self, timeout: float | None) -> None:
 // Until it ended, the lock held: CancelledError if it was cancelled, TimeoutError if it did not
 //         end.
-template <class T> void Future<T>::_wait(std::variant<double, std::monostate> timeout)
+template <class T> void Future<T>::_wait(snakehead::Optional<double> timeout)
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), this);
 
@@ -948,7 +950,7 @@ template <class T> void Future<T>::_wait(std::variant<double, std::monostate> ti
 // given timeout.
 // Exception: If the call raised then that exception will be
 // raised.
-template <class T> T Future<T>::result(std::variant<double, std::monostate> timeout)
+template <class T> T Future<T>::result(snakehead::Optional<double> timeout)
 {
     SNK_LIB_FRAME(T);
 
@@ -960,7 +962,7 @@ template <class T> T Future<T>::result(std::variant<double, std::monostate> time
         auto snk_held_31 = snakehead::load(_condition);  SNK_KEEP(snk_held_31);
         SNK_WITH(snk_held_31, 181, bool) {
             _wait(timeout);  SNK_CHECK(182);
-            if (snakehead::load(_exception) != nullptr) {
+            if (snakehead::load(_exception) != snakehead::none) {
                 // L184: raise self._exception
                 snakehead::BaseException* value_1 = snakehead::load(_exception);  SNK_KEEP(value_1);
                 SNK_REQUIRE(snakehead::not_none_ok(value_1, "field '_exception' of 'Future'",
@@ -994,7 +996,7 @@ template <class T> T Future<T>::result(std::variant<double, std::monostate> time
 // TimeoutError: If the future didn't finish executing before the
 // given timeout.
 template <class T> snakehead::BaseException* Future<T>::exception(
-        std::variant<double, std::monostate> timeout)
+        snakehead::Optional<double> timeout)
 {
     SNK_LIB_FRAME(snakehead::BaseException*);
 
@@ -1304,8 +1306,7 @@ export namespace snk::concurrent::futures::_base {
 // futures. Duplicate futures given to *fs* are removed and will be
 // returned only once.
 template <class T> DoneAndNotDoneFutures<T>* wait(snakehead::Iterator<Future<T>*>* fs,
-        std::variant<double, std::monostate> timeout =
-        std::variant<double, std::monostate>{std::in_place_index<1>},
+        snakehead::Optional<double> timeout = snakehead::Optional<double>{snakehead::nothing},
         snakehead::str return_when = "ALL_COMPLETED")
 {
     SNK_LIB_FRAME(DoneAndNotDoneFutures<T>*);
@@ -1327,7 +1328,7 @@ template <class T> DoneAndNotDoneFutures<T>* wait(snakehead::Iterator<Future<T>*
         auto snk_held_40 = snakehead::load(waiter->lock);  SNK_KEEP(snk_held_40);
         SNK_WITH(snk_held_40, 390, bool) {
             for (Future<T>* f : done) {  SNK_KEEP(f);
-                waiter->count(snakehead::load(f->_exception) != nullptr);  SNK_CHECK(392);
+                waiter->count(snakehead::load(f->_exception) != snakehead::none);  SNK_CHECK(392);
             }
         } SNK_END_WITH
     }

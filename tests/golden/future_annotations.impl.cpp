@@ -90,7 +90,7 @@ Node* Node::add(snakehead::Int value)
     Node* child = snakehead::init_rooted(snakehead::make<Node>(), value, tree,
             snakehead::list<Node*>());  SNK_KEEP(child); SNK_DROP(value); SNK_GC();
     children.append(child);  SNK_CHECK(20);
-    if (tree != nullptr) {
+    if (tree != snakehead::none) {
         // L22: self.tree.grew()
         SNK_REQUIRE(snakehead::not_none_attr_ok(tree, "grew"), 22);
         snakehead::not_none(tree)->grew();

@@ -304,7 +304,7 @@ snakehead::list<snakehead::Int> f2(snakehead::Int k)
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(59);
             Node* cur = snakehead::init_rooted(snakehead::make<Node>(), i_big_1, prev);
                     SNK_CHECK(60);
-            if (cur->next != nullptr) {
+            if (cur->next != snakehead::none) {
                 // L62: out.append(cur.next.n)
                 SNK_REQUIRE(snakehead::not_none_attr_ok(cur->next, "n"), 62);
                 out_.append(snakehead::not_none(cur->next)->n);
@@ -318,7 +318,7 @@ snakehead::list<snakehead::Int> f2(snakehead::Int k)
             for (; i < i_end_1; i++) {  SNK_GC();
                 Node* cur = snakehead::init_rooted(snakehead::make<Node>(), i, prev);
                         SNK_CHECK(60);
-                if (cur->next != nullptr) {
+                if (cur->next != snakehead::none) {
                     // L62: out.append(cur.next.n)
                     SNK_REQUIRE(snakehead::not_none_attr_ok(cur->next, "n"), 62);
                     out_.append(snakehead::not_none(cur->next)->n);
@@ -327,7 +327,7 @@ snakehead::list<snakehead::Int> f2(snakehead::Int k)
             }
         }
     }
-    while (prev != nullptr) {  SNK_GC_POLL(64);
+    while (prev != snakehead::none) {  SNK_GC_POLL(64);
         out_.append(prev->n);
         prev = prev->next;  SNK_KEEP(prev);
     }
@@ -670,7 +670,7 @@ snakehead::Int f7(snakehead::Int k)
             // L128: t += kp.keep(n)
             snakehead::Int keep_1 = kp->keep(n);
             t = snakehead::own::add<1>(t, keep_1);  SNK_KEEP(t);
-            if (kp->last != nullptr) {
+            if (kp->last != snakehead::none) {
                 // L130: t += kp.last.n
                 SNK_REQUIRE(snakehead::not_none_attr_ok(kp->last, "n"), 130);
                 t = snakehead::own::add<1>(t, snakehead::not_none(kp->last)->n);  SNK_KEEP(t);
@@ -686,7 +686,7 @@ snakehead::Int f7(snakehead::Int k)
                 // L128: t += kp.keep(n)
                 snakehead::Int keep_2 = kp->keep(n);
                 t = snakehead::own::add<1>(t, keep_2);  SNK_KEEP(t);
-                if (kp->last != nullptr) {
+                if (kp->last != snakehead::none) {
                     // L130: t += kp.last.n
                     SNK_REQUIRE(snakehead::not_none_attr_ok(kp->last, "n"), 130);
                     t = snakehead::own::add<1>(t, snakehead::not_none(kp->last)->n);  SNK_KEEP(t);
@@ -694,7 +694,7 @@ snakehead::Int f7(snakehead::Int k)
             }
         }
     }
-    if (!(kp->last != nullptr)) {
+    if (!(kp->last != snakehead::none)) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK_GC(131);
     }
     // L132: return t * 100 + kp.last.n
@@ -895,7 +895,7 @@ snakehead::list<snakehead::Int> f12(snakehead::Int k)
     Node* n = nullptr;  SNK_KEEP(n);
     snakehead::Int i = 0;  SNK_KEEP(i);
     while (true) {  SNK_GC_POLL(200);
-        if (n != nullptr && static_cast<std::int64_t>(n->n.low_bits() & 3ULL) == 3) {
+        if (n != snakehead::none && static_cast<std::int64_t>(n->n.low_bits() & 3ULL) == 3) {
             out_.append(n->n);
             break;
         }
@@ -957,10 +957,10 @@ snakehead::Int f13(snakehead::Int k)
     Node* e = snakehead::init_rooted(node_obj_1.make(), 1, node_2);
             SNK_KEEP(e); SNK_DROP(node_2); SNK_CHECK_GC(216);
     // L217: assert e.next is not None and e.next.next is not None
-    bool and_1 = e->next != nullptr;
+    bool and_1 = e->next != snakehead::none;
     if (and_1) {
         SNK_REQUIRE(snakehead::not_none_attr_ok(e->next, "next"), 217);
-        and_1 = snakehead::not_none(e->next)->next != nullptr;
+        and_1 = snakehead::not_none(e->next)->next != snakehead::none;
     }
     if (!and_1) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK_GC(217);

@@ -32,6 +32,8 @@ import re._constants;
 
 namespace snk::re::_parser {
 
+using snakehead::operator*;
+
 snakehead::str _ascii(snakehead::str text);
 
 }  // namespace snk::re::_parser
@@ -46,7 +48,7 @@ struct Tokenizer : snakehead::Object {
     bool istext{};
     snakehead::str string{};
     snakehead::Int index{};
-    std::variant<snakehead::str, std::monostate> next{};
+    snakehead::Optional<snakehead::str> next{};
 
     // L366: def __init__(self, string: str, istext: bool) -> None:
     SNK_SMALL void init_(snakehead::str string, bool istext);
@@ -62,7 +64,7 @@ struct Tokenizer : snakehead::Object {
     SNK_SMALL bool next_in(snakehead::str charset);
 
     // L399: def get(self) -> str | None:
-    SNK_SMALL std::variant<snakehead::str, std::monostate> get();
+    SNK_SMALL snakehead::Optional<snakehead::str> get();
 
     // L404: def take(self) -> str:
     // The next token, which there is.
@@ -144,10 +146,10 @@ inline const snakehead::dyn::Field snk_dyn_Tokenizer_fields_[] = {
         [](snakehead::Object* o) -> snakehead::Any {
          return snakehead::dyn::boxed(static_cast<Tokenizer*>(o)->next); },
         [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(v,
+         const auto x = snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(v,
         "str | None"); if (snakehead::raised()) return;
         static_cast<Tokenizer*>(o)->next =
-        snakehead::stored<std::variant<snakehead::str, std::monostate>>(o, x); }, true},
+        snakehead::stored<snakehead::Optional<snakehead::str>>(o, x); }, true},
 };
 inline const snakehead::dyn::Param snk_dyn_Tokenizer_params0_[] =
         {{"string", 0, false}, {"istext", 0, false}};

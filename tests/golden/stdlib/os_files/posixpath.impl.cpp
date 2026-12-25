@@ -140,7 +140,7 @@ snakehead::str expandvars(std::variant<::snk::snakehead_files::PathLike*, snakeh
     SNK_LIB_FRAME(snakehead::str);
     SNK_ROOTS_IN(snakehead::ctx(), path, (snakehead::str) name,
             (snakehead::list<snakehead::str>) parts, (snakehead::Int) i, (snakehead::Int) end,
-            (snakehead::str) variable, (std::variant<snakehead::str, std::monostate>) value);
+            (snakehead::str) variable, (snakehead::Optional<snakehead::str>) value);
 
     snakehead::str name = ::snk::snakehead_files::fspath(path);  SNK_KEEP(name); SNK_CHECK(157);
     if (!name.contains("$")) {
@@ -173,11 +173,11 @@ snakehead::str expandvars(std::variant<::snk::snakehead_files::PathLike*, snakeh
             }
             variable = name.slice(i.value() + 1, end);  SNK_KEEP(variable, end);
         }
-        std::variant<snakehead::str, std::monostate> value =
+        snakehead::Optional<snakehead::str> value =
                 ::snk::snakehead_osbase::environ_->get(variable,
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+                snakehead::Optional<snakehead::str>{snakehead::nothing});
                 SNK_KEEP(value); SNK_DROP(variable);
-        parts.append(value.index() == 1 ? name.slice(i, end) : *std::get_if<0>(&value));
+        parts.append(value == snakehead::none ? name.slice(i, end) : *value);
                 SNK_KEEP(end, i, value); SNK_DROP(value);
         i = end;  SNK_KEEP(i);
     }
@@ -277,7 +277,7 @@ snakehead::str relpath(std::variant<::snk::snakehead_files::PathLike*, snakehead
     }
     // L279: begin = "." if start is None else fspath(start)
     snakehead::str value_1;  SNK_KEEP(value_1);
-    if (start.index() == 2) {
+    if (start == snakehead::none) {
         value_1 = ".";  SNK_KEEP(value_1);
     } else {
         snakehead::str fspath_1 = ::snk::snakehead_files::fspath(
@@ -523,9 +523,8 @@ void snk_h_top()
     ::snk::posixpath::sep = snakehead::stored_global<snakehead::str>("/");
     ::snk::posixpath::pathsep = snakehead::stored_global<snakehead::str>(":");
     ::snk::posixpath::defpath = snakehead::stored_global<snakehead::str>("/bin:/usr/bin");
-    ::snk::posixpath::altsep =
-            snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+    ::snk::posixpath::altsep = snakehead::stored_global<snakehead::Optional<snakehead::str>>(
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
     ::snk::posixpath::devnull = snakehead::stored_global<snakehead::str>("/dev/null");
 }
 

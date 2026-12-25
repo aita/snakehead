@@ -91,7 +91,7 @@ snakehead::str Shape::describe()
     snakehead::Int snk_h_get0_sides_1 = snk_h_get0_sides();
             SNK_ROOTS(this, item_1, (snakehead::Int) tmp_1, (snakehead::str) snk_h_get0_area_unit_1,
                     (Color) snk_h_get0_default_color_1, (snakehead::str) tmp_2,
-                    (std::variant<snakehead::str, std::monostate>) snk_h_get0_note_1,
+                    (snakehead::Optional<snakehead::str>) snk_h_get0_note_1,
                     (snakehead::str) value_1);
     snakehead::Int tmp_1 = snakehead::int_text(snk_h_get0_sides_1);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
@@ -102,7 +102,7 @@ snakehead::str Shape::describe()
     snakehead::str tmp_2 = snakehead::str(enum_name_(snk_h_get0_default_color_1));
             SNK_KEEP(tmp_2, snk_h_get0_default_color_1); SNK_DROP(snk_h_get0_default_color_1);
             SNK_GC();
-    std::variant<snakehead::str, std::monostate> snk_h_get0_note_1 = snk_h_get0_note();
+    snakehead::Optional<snakehead::str> snk_h_get0_note_1 = snk_h_get0_note();
             SNK_KEEP(snk_h_get0_note_1);
     snakehead::str value_1 = snakehead::format(item_1, " ", tmp_1, " ", snk_h_get0_area_unit_1, " ",
             tmp_2, " ", ::snk::class_constants::union_text_(snk_h_get0_note_1));
@@ -157,7 +157,7 @@ snakehead::list<snakehead::str> Shape::snk_h_get0_names()
 }
 
 // L23: class Shape:
-std::variant<snakehead::str, std::monostate> Shape::snk_h_get0_note()
+snakehead::Optional<snakehead::str> Shape::snk_h_get0_note()
 {
     return ::snk::class_constants::snk_h_class_ShapeZd_note;
 }
@@ -187,9 +187,9 @@ snakehead::list<snakehead::str> Triangle::snk_h_get0_names()
 }
 
 // L59: class Triangle(Shape):
-std::variant<snakehead::str, std::monostate> Triangle::snk_h_get0_note()
+snakehead::Optional<snakehead::str> Triangle::snk_h_get0_note()
 {
-    return std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "three"};
+    return snakehead::Optional<snakehead::str>{snakehead::some, "three"};
 }
 
 // L59: class Triangle(Shape):
@@ -412,8 +412,8 @@ void snk_h_top()
             snakehead::stored_global<snakehead::dict<snakehead::str, double>>(
             snakehead::dict<snakehead::str, double>{{"a", 1.0}});
     ::snk::class_constants::snk_h_class_ShapeZd_note =
-            snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            snakehead::stored_global<snakehead::Optional<snakehead::str>>(
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
     ::snk::class_constants::snk_h_class_ShapeZd_pair =
             snakehead::stored_global<std::pair<snakehead::Int, snakehead::str>>(
             std::pair<snakehead::Int, snakehead::str>{1, "x"});

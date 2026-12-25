@@ -1,17 +1,17 @@
 snakehead-sourcemap 1
 file threading.cppm ../../stdlib/threading.py
-53 92 class Lock:
-93 577 class Thread:
-197 652 def run() -> None:
-209 653 function()
-218 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
-220 652 def run() -> None:
-221 654 return run
-225 658 def run() -> None:
-238 659 function(a)
-248 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
-250 658 def run() -> None:
-251 660 return run
+55 92 class Lock:
+95 577 class Thread:
+199 652 def run() -> None:
+211 653 function()
+220 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
+222 652 def run() -> None:
+223 654 return run
+227 658 def run() -> None:
+240 659 function(a)
+250 657 def _call1[A](function: Callable[[A], None], a: A) -> Callable[[], None]:
+252 658 def run() -> None:
+253 660 return run
 file threading.impl.cpp ../../stdlib/threading.py
 43 97 def __init__(self) -> None:
 45 98 self._state: int = 0
@@ -101,16 +101,16 @@ file _snakehead_heap.impl.cpp ../../stdlib/_snakehead_heap.py
 74 58 return HeapInfo(_live_bytes(), _used_bytes(), _collections(), _shared_bytes(), _shared_collections(),
 91 63 def collect_for(us: int) -> bool:
 file bisect.cppm ../../stdlib/bisect.py
-49 50 def bisect_left[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
-56 64 if lo < 0:
-58 65 raise ValueError("lo must be non-negative")
-61 66 end = len(a) if hi is None or hi == -1 else hi
-63 67 while lo < end:
-64 68 mid = (lo + end) // 2
-69 69 if a[mid] < x:
-72 70 lo = mid + 1
-74 72 end = mid
-77 73 return lo
+55 50 def bisect_left[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
+62 64 if lo < 0:
+64 65 raise ValueError("lo must be non-negative")
+67 66 end = len(a) if hi is None or hi == -1 else hi
+69 67 while lo < end:
+70 68 mid = (lo + end) // 2
+75 69 if a[mid] < x:
+78 70 lo = mid + 1
+80 72 end = mid
+83 73 return lo
 file bisect.impl.cpp ../../stdlib/bisect.py
 file heap_figures_threads.cppm heap_figures_threads.py
 0 57 main()

@@ -17,6 +17,12 @@ export module eq_declined;
 
 import snakehead;
 
+namespace snk::eq_declined {
+
+using snakehead::operator*;
+
+}  // namespace snk::eq_declined
+
 export namespace snk::eq_declined {
 
 inline constexpr const char* snk_file_ = "eq_declined.py";
@@ -109,12 +115,12 @@ struct Cat : Animal {
 struct Draft : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<snakehead::Int, std::monostate> n{};
+    snakehead::Optional<snakehead::Int> n{};
     static constexpr bool snk_eq_declines_ = true;  
             // (snakehead::py_eq: a __eq__ may return NotImplemented)
 
     // L39: def __init__(self, n: int | None) -> None:
-    SNK_SMALL void init_(std::variant<snakehead::Int, std::monostate> n);
+    SNK_SMALL void init_(snakehead::Optional<snakehead::Int> n);
 
     // L42: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Draft* other);

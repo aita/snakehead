@@ -118,7 +118,7 @@ void main()
             (snakehead::str) g_1, (A*) y, (snakehead::str) _str_3, (snakehead::str) tmp_11,
             (snakehead::str) _str_4, (snakehead::str) _format_7, (snakehead::list<A*>) tmp_12,
             (snakehead::str) tmp_13, (snakehead::str) value_1, (A*) o, (A*) n,
-            (std::variant<snakehead::str, std::monostate>) s, (std::variant<A*, snakehead::Int>) u,
+            (snakehead::Optional<snakehead::str>) s, (std::variant<A*, snakehead::Int>) u,
             (snakehead::str) tmp_14, (snakehead::str) tmp_15, (snakehead::str) tmp_16,
             (snakehead::str) tmp_17, (snakehead::str) tmp_18, (snakehead::str) tmp_19,
             (snakehead::str) tmp_20, (snakehead::str) tmp_21, (snakehead::str) tmp_22,
@@ -214,9 +214,9 @@ void main()
     snakehead::print(value_1);  SNK_KEEP(value_1); SNK_DROP(value_1); SNK_CHECK_GC(68);
     A* o = w > 2 ? a : nullptr;  SNK_KEEP(o);
     A* n = w > 2 ? nullptr : a;  SNK_KEEP(n);
-    std::variant<snakehead::str, std::monostate> s = w > 2
-            ? std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "q"}
-            : std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};  SNK_KEEP(s);
+    snakehead::Optional<snakehead::str> s = w > 2
+            ? snakehead::Optional<snakehead::str>{snakehead::some, "q"}
+            : snakehead::Optional<snakehead::str>{snakehead::nothing};  SNK_KEEP(s);
     std::variant<A*, snakehead::Int> u = w > 2
             ? std::variant<A*, snakehead::Int>{std::in_place_index<0>, a}
             : std::variant<A*, snakehead::Int>{std::in_place_index<1>, 3};  SNK_KEEP(u);

@@ -74,7 +74,7 @@ void none_again()
 
     snakehead::fn<void()> clear = clear_closure_0{n};  SNK_ROOTS(n, clear, (snakehead::str) tmp_1);
 
-    if (n->value != nullptr) {
+    if (n->value != snakehead::none) {
         snakehead::print(n->value->v);  SNK_CHECK_GC(40);
         clear();  SNK_CHECK_GC(41);
         SNK_TRY {
@@ -167,7 +167,7 @@ void loop_before_def()
     snakehead::Cell<Node*>* n = snakehead::make<snakehead::Cell<Node*>>();
     n->value = snakehead::stored<Node*>(n, snakehead::init(snakehead::make<Node>(), 3));
             SNK_ROOTS(n, (snakehead::Int) i, (snakehead::fn<void()>) clear);
-    if (n->value != nullptr) {
+    if (n->value != snakehead::none) {
         snakehead::Int i = 0;  SNK_KEEP(i);
         while (i < 2) {  SNK_GC_POLL(81);
             SNK_TRY {

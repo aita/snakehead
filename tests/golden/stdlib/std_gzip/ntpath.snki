@@ -2,4 +2,4 @@ snakehead-interface 1
 module ntpath (../../stdlib/ntpath.py)
 imports errno_ snakehead_files snakehead_osbase
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
-cpp-interface 295b75b5c5a4508858edbd1c1c50c58b
+cpp-interface 078aecbbcdde24594cc3b3774a1d9b5e

@@ -46,7 +46,7 @@ inline std::string enum_flag_name_(Color c)
     return snakehead::flag_name(static_cast<std::int64_t>(c), values, names, 4);
 }
 
-inline std::variant<snakehead::str, std::monostate> enum_name_or_none_(Color c)
+inline snakehead::Optional<snakehead::str> enum_name_or_none_(Color c)
 {
     std::string name = enum_flag_name_(c);
     if (name.empty())
@@ -112,9 +112,8 @@ inline Color operator^(Color a, Color b) {
          return static_cast<Color>(static_cast<std::int64_t>(a) ^ static_cast<std::int64_t>(b)); }
 inline Color enum_invert_(Color a) { return static_cast<Color>(static_cast<std::int64_t>(a) ^ 7); }
 inline bool enum_contains_(Color whole,
-        Color part) {
-         return (static_cast<std::int64_t>(whole) & static_cast<std::int64_t>(
-        part)) == static_cast<std::int64_t>(part); }
+        Color part) { return (static_cast<std::int64_t>(whole) & static_cast<std::int64_t>(part)) ==
+        static_cast<std::int64_t>(part); }
 
 // a value's members of one bit in definition order, and its bits (iterating and len() of a value)
 inline snakehead::list<Color> enum_value_members_(Color v)
@@ -169,7 +168,7 @@ inline std::string enum_flag_name_(Perm c)
     return snakehead::flag_name(static_cast<std::int64_t>(c), values, names, 3);
 }
 
-inline std::variant<snakehead::str, std::monostate> enum_name_or_none_(Perm c)
+inline snakehead::Optional<snakehead::str> enum_name_or_none_(Perm c)
 {
     std::string name = enum_flag_name_(c);
     if (name.empty())
@@ -215,9 +214,8 @@ inline Perm operator^(Perm a, Perm b) {
 inline Perm enum_invert_(Perm a) {
          return static_cast<Perm>(snakehead::flag_invert(static_cast<std::int64_t>(a), 7)); }
 inline bool enum_contains_(Perm whole,
-        Perm part) {
-         return (static_cast<std::int64_t>(whole) & static_cast<std::int64_t>(
-        part)) == static_cast<std::int64_t>(part); }
+        Perm part) { return (static_cast<std::int64_t>(whole) & static_cast<std::int64_t>(part)) ==
+        static_cast<std::int64_t>(part); }
 
 // a value's members of one bit in definition order, and its bits (iterating and len() of a value)
 inline snakehead::list<Perm> enum_value_members_(Perm v)

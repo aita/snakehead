@@ -93,7 +93,7 @@ void main()
         // L35: print(e.code is None, len(e.args))
         std::variant<snakehead::Int, snakehead::str, std::monostate> tmp_3 =
                 snakehead::exception_code(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(35);
-        snakehead::print(tmp_3.index() == 2, snakehead::len(snakehead::exception_args(e)));
+        snakehead::print(tmp_3 == snakehead::none, snakehead::len(snakehead::exception_args(e)));
                 SNK_DROP(tmp_3); SNK_GC();
     } SNK_END_TRY
     SNK_TRY {

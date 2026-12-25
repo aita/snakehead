@@ -14,6 +14,12 @@ export module eq_declined_super;
 
 import snakehead;
 
+namespace snk::eq_declined_super {
+
+using snakehead::operator*;
+
+}  // namespace snk::eq_declined_super
+
 export namespace snk::eq_declined_super {
 
 inline constexpr const char* snk_file_ = "eq_declined_super.py";
@@ -22,14 +28,14 @@ inline constexpr const char* snk_file_ = "eq_declined_super.py";
 struct Draft : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<snakehead::Int, std::monostate> n{};
+    snakehead::Optional<snakehead::Int> n{};
     static constexpr bool snk_eq_declines_ = true;  
             // (snakehead::py_eq: a __eq__ may return NotImplemented)
     static constexpr bool snk_reflects_eq_ = true;  
             // (snakehead::py_eq: CPython's reflected operand)
 
     // L4: def __init__(self, n: int | None) -> None:
-    SNK_SMALL void init_(std::variant<snakehead::Int, std::monostate> n);
+    SNK_SMALL void init_(snakehead::Optional<snakehead::Int> n);
 
     // L7: def __eq__(self, other: object) -> bool:
     virtual bool eq_(Draft* other);

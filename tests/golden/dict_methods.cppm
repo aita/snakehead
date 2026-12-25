@@ -21,6 +21,12 @@ export module dict_methods;
 
 import snakehead;
 
+namespace snk::dict_methods {
+
+using snakehead::operator*;
+
+}  // namespace snk::dict_methods
+
 export namespace snk::dict_methods {
 
 inline constexpr const char* snk_file_ = "dict_methods.py";

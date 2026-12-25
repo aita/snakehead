@@ -187,7 +187,7 @@ namespace snk::pprint {
 // underscore_numbers
 // If true, digit groups are separated with underscores.
 void PrettyPrinter::init_(snakehead::Any indent, snakehead::Any width,
-        std::variant<snakehead::Int, std::monostate> depth, snakehead::Any stream, bool compact,
+        snakehead::Optional<snakehead::Int> depth, snakehead::Any stream, bool compact,
         bool sort_dicts, bool underscore_numbers)
 {
     SNK_LIB_FRAME(void);
@@ -208,7 +208,7 @@ void PrettyPrinter::init_(snakehead::Any indent, snakehead::Any width,
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
                 snakehead::box(snakehead::str("indent must be >= 0"))), 177);
     }
-    if (depth.index() != 1 && *std::get_if<0>(&depth) <= 0) {  SNK_KEEP(depth);
+    if (depth != snakehead::none && *depth <= 0) {  SNK_KEEP(depth);
         // L179: raise ValueError('depth must be > 0')
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
                 snakehead::box(snakehead::str("depth must be > 0"))), 179);
@@ -1917,7 +1917,7 @@ snakehead::Any PrettyPrinter::_safe_repr(snakehead::Any object, snakehead::Any c
 //         None = None, *, compact: bool = False, sort_dicts: bool = True, underscore_numbers: bool
 //         = False) -> None:
 SNK_SMALL void pprint(snakehead::Any object, snakehead::Any stream, snakehead::Int indent,
-        snakehead::Int width, std::variant<snakehead::Int, std::monostate> depth, bool compact,
+        snakehead::Int width, snakehead::Optional<snakehead::Int> depth, bool compact,
         bool sort_dicts, bool underscore_numbers)
 {
     SNK_LIB_FRAME(void);
@@ -1941,7 +1941,7 @@ SNK_SMALL void pprint(snakehead::Any object, snakehead::Any stream, snakehead::I
 //         compact: bool = False, sort_dicts: bool = True, underscore_numbers: bool = False) -> str:
 // Format a Python object into a pretty-printed representation.
 SNK_SMALL snakehead::str pformat(snakehead::Any object, snakehead::Int indent, snakehead::Int width,
-        std::variant<snakehead::Int, std::monostate> depth, bool compact, bool sort_dicts,
+        snakehead::Optional<snakehead::Int> depth, bool compact, bool sort_dicts,
         bool underscore_numbers)
 {
     SNK_LIB_FRAME(snakehead::str);
@@ -1964,7 +1964,7 @@ SNK_SMALL snakehead::str pformat(snakehead::Any object, snakehead::Int indent, s
 //         False) -> None:
 // Pretty-print a Python object
 void pp(snakehead::Any object, snakehead::Any stream, snakehead::Int indent, snakehead::Int width,
-        std::variant<snakehead::Int, std::monostate> depth, bool compact, bool sort_dicts,
+        snakehead::Optional<snakehead::Int> depth, bool compact, bool sort_dicts,
         bool underscore_numbers)
 {
     SNK_LIB_FRAME(void);
@@ -1987,8 +1987,8 @@ snakehead::str saferepr(snakehead::Any object)
     PrettyPrinter* prettyprinter_1 =
             snakehead::init_rooted(prettyprinter_obj.make(), snakehead::box(snakehead::Int(1)),
             snakehead::box(snakehead::Int(80)),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, snakehead::Any(),
-            false, true, false);  SNK_KEEP(prettyprinter_1); SNK_CHECK(92);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}, snakehead::Any(), false, true,
+            false);  SNK_KEEP(prettyprinter_1); SNK_CHECK(92);
     PrettyPrinter* self_1 = prettyprinter_1;  SNK_KEEP(self_1);
     snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of", {});
             SNK_KEEP(tmp_1); SNK_DROP(prettyprinter_1); SNK_CHECK(92);
@@ -2015,8 +2015,8 @@ bool isreadable(snakehead::Any object)
     PrettyPrinter* prettyprinter_1 =
             snakehead::init_rooted(prettyprinter_obj.make(), snakehead::box(snakehead::Int(1)),
             snakehead::box(snakehead::Int(80)),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, snakehead::Any(),
-            false, true, false);  SNK_KEEP(prettyprinter_1); SNK_CHECK(97);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}, snakehead::Any(), false, true,
+            false);  SNK_KEEP(prettyprinter_1); SNK_CHECK(97);
     PrettyPrinter* self_1 = prettyprinter_1;  SNK_KEEP(self_1);
     snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of", {});
             SNK_KEEP(tmp_1); SNK_DROP(prettyprinter_1); SNK_CHECK(97);
@@ -2043,8 +2043,8 @@ bool isrecursive(snakehead::Any object)
     PrettyPrinter* prettyprinter_1 =
             snakehead::init_rooted(prettyprinter_obj.make(), snakehead::box(snakehead::Int(1)),
             snakehead::box(snakehead::Int(80)),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, snakehead::Any(),
-            false, true, false);  SNK_KEEP(prettyprinter_1); SNK_CHECK(102);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}, snakehead::Any(), false, true,
+            false);  SNK_KEEP(prettyprinter_1); SNK_CHECK(102);
     PrettyPrinter* self_1 = prettyprinter_1;  SNK_KEEP(self_1);
     snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of", {});
             SNK_KEEP(tmp_1); SNK_DROP(prettyprinter_1); SNK_CHECK(102);

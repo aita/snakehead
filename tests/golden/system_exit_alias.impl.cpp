@@ -19,15 +19,15 @@ import snakehead;
 namespace snk::system_exit_alias {
 
 // L6: def plus_one(v: int | None) -> int:
-snakehead::Int plus_one(std::variant<snakehead::Int, std::monostate> v)
+snakehead::Int plus_one(snakehead::Optional<snakehead::Int> v)
 {
     SNK_DEF("plus_one", 6, snakehead::Int);
 
-    if (v.index() == 1) {
+    if (v == snakehead::none) {
         // L8: s.exit(4)
         SNK_RAISE(snakehead::system_exit(snakehead::box(snakehead::Int(4))), 8);
     }
-    return *std::get_if<0>(&v) + 1;
+    return *v + 1;
 }
 
 // system_exit_alias.py's top, which the initialisation runs.
@@ -37,12 +37,11 @@ void snk_h_top()
 
     // L12: print(plus_one(1))
     snakehead::Int plus_one_1 = ::snk::system_exit_alias::plus_one(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1});
-            SNK_CHECK(12);
+            snakehead::Optional<snakehead::Int>{snakehead::some, 1});  SNK_CHECK(12);
     snakehead::print(plus_one_1);  SNK_CHECK(12);
     // L13: print(plus_one(None))
     snakehead::Int plus_one_2 = ::snk::system_exit_alias::plus_one(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});  SNK_CHECK(13);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_CHECK(13);
     snakehead::print(plus_one_2);  SNK_CHECK(13);
     snakehead::print("not reached");
 }

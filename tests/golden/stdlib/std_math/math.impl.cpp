@@ -203,8 +203,8 @@ double _log_int(snakehead::Int x, snakehead::Int which)
                 snakehead::box(snakehead::str("expected a positive input"))), 115);
     }
     snakehead::Int e = ::snk::math::_bit_length(x);
-    if (e <= 1023 || e == 1024 && snakehead::rshift(x,
-            snakehead::Int(970)) < std::int64_t{18014398509481983}) {
+    if (e <= 1023 || e == 1024 && snakehead::rshift(x, snakehead::Int(970)) <
+            std::int64_t{18014398509481983}) {
         // L118: return _log_by(float(x), which)
         double value_1{};
         SNK_REQUIRE(snakehead::to_float(x, value_1), 118);
@@ -243,7 +243,7 @@ double log(std::variant<double, snakehead::Int> x,
 {
     SNK_LIB_FRAME(double);
 
-    if (base.index() == 2) {
+    if (base == snakehead::none) {
         // L145: return _ln(x)
         double _ln_1 = ::snk::math::_ln(x);  SNK_CHECK(145);
         return _ln_1;
@@ -935,15 +935,15 @@ namespace snk::math {
 //
 // Raises a TypeError, if x or y is not a double, or if steps is not an integer.
 // Raises ValueError if steps is negative.
-SNK_SMALL double nextafter(double x, double y, std::variant<snakehead::Int, std::monostate> steps)
+SNK_SMALL double nextafter(double x, double y, snakehead::Optional<snakehead::Int> steps)
 {
     SNK_LIB_FRAME(double);
 
-    if (steps.index() == 1) {
+    if (steps == snakehead::none) {
         return snakehead::math::nextafter(x, y);
     }
     // L542: return _nextafter_steps(x, y, steps)
-    double tmp_1 = snakehead::math::nextafter_steps(x, y, *std::get_if<0>(&steps));  SNK_CHECK(542);
+    double tmp_1 = snakehead::math::nextafter_steps(x, y, *steps);  SNK_CHECK(542);
     return tmp_1;
 }
 
@@ -1569,14 +1569,14 @@ snakehead::Int comb(snakehead::Int n, snakehead::Int k)
 //
 // Raises TypeError if either of the arguments are not integers.
 // Raises ValueError if either of the arguments are negative.
-snakehead::Int perm(snakehead::Int n, std::variant<snakehead::Int, std::monostate> k)
+snakehead::Int perm(snakehead::Int n, snakehead::Optional<snakehead::Int> k)
 {
     SNK_LIB_FRAME(snakehead::Int);
     SNK_ROOTS_IN(snakehead::ctx(), n, k, (snakehead::Int) r, (snakehead::Int) i_from_1,
             (snakehead::Int) i_to_1, (snakehead::RangeLoop<true>) i_range_1,
             (snakehead::Int) i_big_1);
 
-    if (k.index() == 1) {
+    if (k == snakehead::none) {
         // L798: return factorial(n)
         snakehead::Int factorial_1 = ::snk::math::factorial(n);  SNK_CHECK(798);
         return factorial_1;
@@ -1586,13 +1586,13 @@ snakehead::Int perm(snakehead::Int n, std::variant<snakehead::Int, std::monostat
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
                 snakehead::box(snakehead::str("n must be a non-negative integer"))), 800);
     }
-    if (*std::get_if<0>(&k) < 0) {  SNK_KEEP(k);
+    if (*k < 0) {  SNK_KEEP(k);
         // L802: raise ValueError("k must be a non-negative integer")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
                 snakehead::box(snakehead::str("k must be a non-negative integer"))), 802);
     } else {  SNK_KEEP(k);
     }
-    if (*std::get_if<0>(&k) > n) {  SNK_KEEP(k);
+    if (*k > n) {  SNK_KEEP(k);
         return 0;
     } else {  SNK_KEEP(k);
     }
@@ -1600,7 +1600,7 @@ snakehead::Int perm(snakehead::Int n, std::variant<snakehead::Int, std::monostat
     // L807: for i in range(k):
     //           r *= n - i
     snakehead::Int i_from_1 = snakehead::Int(0);  SNK_KEEP(i_from_1);
-    snakehead::Int i_to_1 = *std::get_if<0>(&k);  SNK_KEEP(i_to_1, k); SNK_DROP(k);
+    snakehead::Int i_to_1 = *k;  SNK_KEEP(i_to_1, k); SNK_DROP(k);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;

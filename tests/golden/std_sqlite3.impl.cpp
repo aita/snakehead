@@ -391,10 +391,9 @@ void cursors(::snk::sqlite3::Connection* con)
 {
     SNK_DEF("cursors", 78, void);
     SNK_ROOTS(con, (::snk::sqlite3::Cursor*) cur, (snakehead::Int) snk_u, (snakehead::Int) snk_u_2,
-            (std::variant<snakehead::Int, std::monostate>) snk_u_3, (snakehead::Int) snk_u_4,
-            (std::variant<snakehead::Int, std::monostate>) snk_u_5,
-            (snakehead::Int) total_changes_1,
-            (std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate>) names,
+            (snakehead::Optional<snakehead::Int>) snk_u_3, (snakehead::Int) snk_u_4,
+            (snakehead::Optional<snakehead::Int>) snk_u_5, (snakehead::Int) total_changes_1,
+            (snakehead::Optional<snakehead::tuple_of<snakehead::Any>>) names,
             (snakehead::Any) first, (snakehead::list<snakehead::str>) values_of_1,
             (snakehead::list<snakehead::Any>) fetchmany_1, (snakehead::Int) snk_u_6,
             (snakehead::list<snakehead::Any>) fetchmany_2, (snakehead::Int) snk_u_7,
@@ -408,19 +407,19 @@ void cursors(::snk::sqlite3::Connection* con)
 
     ::snk::sqlite3::Cursor* cur = con->cursor();  SNK_KEEP(cur); SNK_CHECK_GC(79);
     snakehead::print(cur->rowcount, ::snk::std_sqlite3::union_text_(cur->lastrowid),
-            cur->description.index() == 1, cur->arraysize);  SNK_CHECK_GC(80);
+            cur->description == snakehead::none, cur->arraysize);  SNK_CHECK_GC(80);
     cur->execute("create table t (id integer primary key, name text unique, x real)",
             ::snk::sqlite3::snk_h_default_CursorZd_executeZd_parameters);  SNK_CHECK_GC(81);
     // L82: print(cur.rowcount, cur.description is None, con.in_transaction)
     snakehead::Int snk_u = cur->rowcount;  SNK_KEEP(snk_u);
-    bool snk_u_1 = cur->description.index() == 1;
+    bool snk_u_1 = cur->description == snakehead::none;
     bool in_transaction_1 = con->in_transaction();  SNK_CHECK(82);
     snakehead::print(snk_u, snk_u_1, in_transaction_1);  SNK_KEEP(snk_u); SNK_CHECK_GC(82);
     cur->execute("insert into t (name, x) values ('zero', 0)",
             ::snk::sqlite3::snk_h_default_CursorZd_executeZd_parameters);  SNK_CHECK_GC(83);
     // L84: print(cur.rowcount, cur.lastrowid, con.in_transaction)
     snakehead::Int snk_u_2 = cur->rowcount;  SNK_KEEP(snk_u_2);
-    std::variant<snakehead::Int, std::monostate> snk_u_3 = cur->lastrowid;  SNK_KEEP(snk_u_3);
+    snakehead::Optional<snakehead::Int> snk_u_3 = cur->lastrowid;  SNK_KEEP(snk_u_3);
     bool in_transaction_2 = con->in_transaction();  SNK_CHECK(84);
     snakehead::print(snk_u_2, ::snk::std_sqlite3::union_text_(snk_u_3), in_transaction_2);
             SNK_KEEP(snk_u_2); SNK_CHECK_GC(84);
@@ -431,7 +430,7 @@ void cursors(::snk::sqlite3::Connection* con)
             snakehead::box(std::pair<snakehead::str, double>{"three", 3.0})}));  SNK_CHECK_GC(85);
     // L86: print(cur.rowcount, cur.lastrowid, con.total_changes)
     snakehead::Int snk_u_4 = cur->rowcount;  SNK_KEEP(snk_u_4);
-    std::variant<snakehead::Int, std::monostate> snk_u_5 = cur->lastrowid;  SNK_KEEP(snk_u_5);
+    snakehead::Optional<snakehead::Int> snk_u_5 = cur->lastrowid;  SNK_KEEP(snk_u_5);
     snakehead::Int total_changes_1 = con->total_changes();
             SNK_KEEP(total_changes_1); SNK_CHECK(86);
     snakehead::print(snk_u_4, ::snk::std_sqlite3::union_text_(snk_u_5), total_changes_1);
@@ -453,10 +452,10 @@ void cursors(::snk::sqlite3::Connection* con)
     snakehead::print(in_transaction_3);  SNK_GC();
     cur->execute("select id, name as title, x * 2 from t order by id",
             ::snk::sqlite3::snk_h_default_CursorZd_executeZd_parameters);  SNK_CHECK(92);
-    std::variant<snakehead::tuple_of<snakehead::Any>, std::monostate> names = cur->description;
+    snakehead::Optional<snakehead::tuple_of<snakehead::Any>> names = cur->description;
             SNK_KEEP(names);
-    if (names.index() != 1) {
-        snakehead::print(snakehead::len(*std::get_if<0>(&names)));  SNK_KEEP(names); SNK_GC();
+    if (names != snakehead::none) {
+        snakehead::print(snakehead::len(*names));  SNK_KEEP(names); SNK_GC();
     }
     snakehead::Any first = cur->fetchone();  SNK_KEEP(first); SNK_CHECK(96);
     // L97: print(values_of(first))
@@ -466,11 +465,11 @@ void cursors(::snk::sqlite3::Connection* con)
     // L98: print(len(cur.fetchmany()), len(cur.fetchmany(2)), len(cur.fetchall()), cur.fetchone()
     //         is None, len(cur.fetchall()))
     snakehead::list<snakehead::Any> fetchmany_1 =
-            cur->fetchmany(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            cur->fetchmany(snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(fetchmany_1); SNK_CHECK(98);
     snakehead::Int snk_u_6 = snakehead::len(fetchmany_1);  SNK_KEEP(snk_u_6);
     snakehead::list<snakehead::Any> fetchmany_2 =
-            cur->fetchmany(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2});
+            cur->fetchmany(snakehead::Optional<snakehead::Int>{snakehead::some, 2});
             SNK_KEEP(fetchmany_2); SNK_CHECK(98);
     snakehead::Int snk_u_7 = snakehead::len(fetchmany_2);  SNK_KEEP(snk_u_7);
     snakehead::list<snakehead::Any> fetchall_1 = cur->fetchall();
@@ -645,8 +644,8 @@ void nones()
 
     ::snk::sqlite3::Connection* con =
             ::snk::sqlite3::connect(":memory:", 5.0,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""}, true, 128,
-            false);  SNK_KEEP(con); SNK_CHECK_GC(155);
+            snakehead::Optional<snakehead::str>{snakehead::some, ""}, true, 128, false);
+            SNK_KEEP(con); SNK_CHECK_GC(155);
     // L156: con.row_factory = nothing
     snakehead::Any tmp_1 =
             snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::std_sqlite3::nothing>,
@@ -684,8 +683,8 @@ void nones()
             con->execute(sql, ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
             SNK_KEEP(execute_2); SNK_CHECK(158);
     snakehead::list<snakehead::Any> fetchmany_1 =
-            execute_2->fetchmany(std::variant<snakehead::Int, std::monostate>{
-            std::in_place_index<0>, 2});  SNK_DROP(execute_2); SNK_CHECK(158);
+            execute_2->fetchmany(snakehead::Optional<snakehead::Int>{snakehead::some, 2});
+            SNK_DROP(execute_2); SNK_CHECK(158);
     snakehead::Int snk_u = snakehead::len(fetchmany_1);  SNK_KEEP(snk_u);
     snakehead::Int snk_h_len_of_comp_158_100 = 0;  SNK_KEEP(snk_h_len_of_comp_158_100);
     snakehead::Any snk_h_v_ZuZu158_100;  SNK_KEEP(snk_h_v_ZuZu158_100);
@@ -727,25 +726,23 @@ void levels()
 {
     SNK_DEF("levels", 163, void);
     SNK_ROOTS((::snk::sqlite3::Connection*) con,
-            (std::variant<snakehead::str, std::monostate>) isolation_level_1,
-            (snakehead::list<std::variant<snakehead::str, std::monostate>>) seen,
-            (std::variant<snakehead::str, std::monostate>) isolation_level_2,
-            (std::variant<snakehead::str, std::monostate>) isolation_level_3,
-            (snakehead::str) tmp_1);
+            (snakehead::Optional<snakehead::str>) isolation_level_1,
+            (snakehead::list<snakehead::Optional<snakehead::str>>) seen,
+            (snakehead::Optional<snakehead::str>) isolation_level_2,
+            (snakehead::Optional<snakehead::str>) isolation_level_3, (snakehead::str) tmp_1);
 
     ::snk::sqlite3::Connection* con =
             ::snk::sqlite3::connect(":memory:", 5.0,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "IMMEDIATE"}, true,
-            128, false);  SNK_KEEP(con); SNK_CHECK_GC(164);
+            snakehead::Optional<snakehead::str>{snakehead::some, "IMMEDIATE"}, true, 128, false);
+            SNK_KEEP(con); SNK_CHECK_GC(164);
     // L165: seen = [con.isolation_level]
-    std::variant<snakehead::str, std::monostate> isolation_level_1 = con->isolation_level();
+    snakehead::Optional<snakehead::str> isolation_level_1 = con->isolation_level();
             SNK_KEEP(isolation_level_1); SNK_CHECK(165);
-    snakehead::list<std::variant<snakehead::str, std::monostate>> seen{isolation_level_1};
-            SNK_KEEP(seen);
-    con->snk_h_set_isolation_level(std::variant<snakehead::str, std::monostate>{
-            std::in_place_index<0>, "EXCLUSIVE"});  SNK_CHECK(166);
+    snakehead::list<snakehead::Optional<snakehead::str>> seen{isolation_level_1};  SNK_KEEP(seen);
+    con->snk_h_set_isolation_level(snakehead::Optional<snakehead::str>{snakehead::some,
+            "EXCLUSIVE"});  SNK_CHECK(166);
     // L167: seen.append(con.isolation_level)
-    std::variant<snakehead::str, std::monostate> isolation_level_2 = con->isolation_level();
+    snakehead::Optional<snakehead::str> isolation_level_2 = con->isolation_level();
             SNK_KEEP(isolation_level_2); SNK_CHECK(167);
     seen.append(isolation_level_2);
     con->execute("create table t (v int)",
@@ -756,13 +753,13 @@ void levels()
     // L170: print(con.in_transaction)
     bool in_transaction_1 = con->in_transaction();  SNK_CHECK(170);
     snakehead::print(in_transaction_1);  SNK_GC();
-    con->snk_h_set_isolation_level(std::variant<snakehead::str, std::monostate>{
-            std::in_place_index<1>});  SNK_CHECK(171);
+    con->snk_h_set_isolation_level(snakehead::Optional<snakehead::str>{snakehead::nothing});
+            SNK_CHECK(171);
     // L172: print(con.in_transaction, con.isolation_level is None)
     bool in_transaction_2 = con->in_transaction();  SNK_CHECK(172);
-    std::variant<snakehead::str, std::monostate> isolation_level_3 = con->isolation_level();
+    snakehead::Optional<snakehead::str> isolation_level_3 = con->isolation_level();
             SNK_KEEP(isolation_level_3); SNK_CHECK(172);
-    snakehead::print(in_transaction_2, isolation_level_3.index() == 1);
+    snakehead::print(in_transaction_2, isolation_level_3 == snakehead::none);
             SNK_DROP(isolation_level_3); SNK_GC();
     con->rollback();  SNK_CHECK(173);
     // L174: print(rows(con.execute("select v from t")))
@@ -771,17 +768,15 @@ void levels()
             ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);  SNK_CHECK(174);
     snakehead::str rows_1 = ::snk::std_sqlite3::rows(execute_1);  SNK_CHECK(174);
     snakehead::print(rows_1);  SNK_CHECK_GC(174);
-    con->snk_h_set_isolation_level(std::variant<snakehead::str, std::monostate>{
-            std::in_place_index<0>, "DEFERRED"});  SNK_CHECK(175);
+    con->snk_h_set_isolation_level(snakehead::Optional<snakehead::str>{snakehead::some,
+            "DEFERRED"});  SNK_CHECK(175);
     // L176: seen.append(con.isolation_level)
-    std::variant<snakehead::str, std::monostate> isolation_level_4 = con->isolation_level();
-            SNK_CHECK(176);
+    snakehead::Optional<snakehead::str> isolation_level_4 = con->isolation_level();  SNK_CHECK(176);
     seen.append(isolation_level_4);
     snakehead::print(seen);  SNK_KEEP(seen); SNK_DROP(seen); SNK_CHECK_GC(177);
     con->close();  SNK_CHECK(178);
     SNK_TRY {
-        con->snk_h_set_isolation_level(
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+        con->snk_h_set_isolation_level(snakehead::Optional<snakehead::str>{snakehead::nothing});
                 SNK_CHECK(180);
     } SNK_EXCEPT(::snk::sqlite3::ProgrammingError, e) {
         // L182: print(e)
@@ -799,8 +794,8 @@ void recursion()
 
     ::snk::sqlite3::Connection* con =
             ::snk::sqlite3::connect(":memory:", 5.0,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""}, true, 128,
-            false);  SNK_KEEP(con); SNK_CHECK_GC(199);
+            snakehead::Optional<snakehead::str>{snakehead::some, ""}, true, 128, false);
+            SNK_KEEP(con); SNK_CHECK_GC(199);
     con->execute("create table t (v int)",
             ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);  SNK_CHECK_GC(200);
     for (std::int64_t how = 0; how < 4; ) {  SNK_GC_POLL(201);
@@ -862,12 +857,12 @@ void dropped()
 
     ::snk::sqlite3::Connection* a = ::snk::sqlite3::connect(
             "file:dropped_db?mode=memory&cache=shared", 0.0,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""}, true, 128,
-            true);  SNK_KEEP(a); SNK_CHECK_GC(218);
+            snakehead::Optional<snakehead::str>{snakehead::some, ""}, true, 128, true);
+            SNK_KEEP(a); SNK_CHECK_GC(218);
     ::snk::sqlite3::Connection* b = ::snk::sqlite3::connect(
             "file:dropped_db?mode=memory&cache=shared", 0.0,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""}, true, 128,
-            true);  SNK_KEEP(b); SNK_CHECK(219);
+            snakehead::Optional<snakehead::str>{snakehead::some, ""}, true, 128, true);
+            SNK_KEEP(b); SNK_CHECK(219);
     {
         auto&& snk_held_7 = snakehead::list<snakehead::str>{"t", "u", "w"};  SNK_KEEP(snk_held_7);
         for (snakehead::str name : snk_held_7) {  SNK_KEEP(name); SNK_GC_POLL(220);
@@ -944,14 +939,14 @@ void transactions()
             (::snk::sqlite3::Cursor*) execute_3, (snakehead::str) rows_3, (snakehead::str) tmp_1,
             (::snk::sqlite3::Cursor*) execute_4, (snakehead::str) rows_4,
             (::snk::sqlite3::Cursor*) execute_5,
-            (std::variant<snakehead::str, std::monostate>) isolation_level_1,
+            (snakehead::Optional<snakehead::str>) isolation_level_1,
             (snakehead::Int) total_changes_1, (snakehead::str) tmp_2,
             (snakehead::str) snk_h_print_arg1_289_8, (snakehead::str) snk_h_print_text0_289_8);
 
     ::snk::sqlite3::Connection* con =
             ::snk::sqlite3::connect(":memory:", 5.0,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""}, true, 128,
-            false);  SNK_KEEP(con); SNK_CHECK_GC(248);
+            snakehead::Optional<snakehead::str>{snakehead::some, ""}, true, 128, false);
+            SNK_KEEP(con); SNK_CHECK_GC(248);
     con->executescript(
             "create table n (v int); insert into n values (1); insert into n values (2);");
             SNK_CHECK_GC(249);
@@ -1019,8 +1014,8 @@ void transactions()
             SNK_KEEP(execute_4); SNK_CHECK_GC(268);
     snakehead::str rows_4 = ::snk::std_sqlite3::rows(execute_4);  SNK_KEEP(rows_4); SNK_CHECK(268);
     snakehead::print(rows_4);  SNK_KEEP(rows_4); SNK_CHECK_GC(268);
-    con->snk_h_set_isolation_level(std::variant<snakehead::str, std::monostate>{
-            std::in_place_index<1>});  SNK_CHECK(269);
+    con->snk_h_set_isolation_level(snakehead::Optional<snakehead::str>{snakehead::nothing});
+            SNK_CHECK(269);
     con->execute("insert into n values (7)",
             ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);  SNK_CHECK_GC(270);
     // L271: print(con.in_transaction)
@@ -1044,13 +1039,13 @@ void transactions()
     snakehead::str rows_5 = ::snk::std_sqlite3::rows(execute_5);
             SNK_DROP(execute_5); SNK_CHECK(276);
     snakehead::print(rows_5);  SNK_CHECK_GC(276);
-    con->snk_h_set_isolation_level(std::variant<snakehead::str, std::monostate>{
-            std::in_place_index<0>, "IMMEDIATE"});  SNK_CHECK(277);
+    con->snk_h_set_isolation_level(snakehead::Optional<snakehead::str>{snakehead::some,
+            "IMMEDIATE"});  SNK_CHECK(277);
     con->execute("delete from n where v < 3",
             ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);  SNK_CHECK(278);
     // L279: print(con.in_transaction, con.isolation_level, con.total_changes)
     bool in_transaction_4 = con->in_transaction();  SNK_CHECK(279);
-    std::variant<snakehead::str, std::monostate> isolation_level_1 = con->isolation_level();
+    snakehead::Optional<snakehead::str> isolation_level_1 = con->isolation_level();
             SNK_KEEP(isolation_level_1); SNK_CHECK(279);
     snakehead::Int total_changes_1 = con->total_changes();
             SNK_KEEP(total_changes_1); SNK_CHECK(279);
@@ -1069,8 +1064,8 @@ void transactions()
     } SNK_END_TRY
     SNK_TRY {
         ::snk::sqlite3::connect("/no/such/directory/file.db", 5.0,
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""}, true, 128,
-                false);  SNK_CHECK(287);
+                snakehead::Optional<snakehead::str>{snakehead::some, ""}, true, 128, false);
+                SNK_CHECK(287);
     } SNK_EXCEPT(::snk::sqlite3::OperationalError, e) {
         // L289: print(e, e.sqlite_errorname)
         snakehead::str snk_h_print_arg1_289_8 = e->sqlite_errorname;
@@ -1092,12 +1087,12 @@ void shared()
 
     ::snk::sqlite3::Connection* a = ::snk::sqlite3::connect(
             "file:shared_db?mode=memory&cache=shared", 0.0,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""}, true, 128,
-            true);  SNK_KEEP(a); SNK_CHECK_GC(294);
+            snakehead::Optional<snakehead::str>{snakehead::some, ""}, true, 128, true);
+            SNK_KEEP(a); SNK_CHECK_GC(294);
     ::snk::sqlite3::Connection* b = ::snk::sqlite3::connect(
             "file:shared_db?mode=memory&cache=shared", 0.0,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""}, true, 128,
-            true);  SNK_KEEP(b); SNK_CHECK(295);
+            snakehead::Optional<snakehead::str>{snakehead::some, ""}, true, 128, true);
+            SNK_KEEP(b); SNK_CHECK(295);
     a->execute("create table s (v int)",
             ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);  SNK_CHECK_GC(296);
     a->commit();  SNK_CHECK(297);
@@ -1142,8 +1137,8 @@ void many()
 
     ::snk::sqlite3::Connection* con =
             ::snk::sqlite3::connect(":memory:", 5.0,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""}, true, 5,
-            false);  SNK_KEEP(con); SNK_CHECK_GC(314);
+            snakehead::Optional<snakehead::str>{snakehead::some, ""}, true, 5, false);
+            SNK_KEEP(con); SNK_CHECK_GC(314);
     snakehead::Int total = 0;  SNK_KEEP(total);
     for (std::int64_t i = 0; i < 400; ) {  SNK_GC_POLL(316);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, 400, 1);
@@ -1178,8 +1173,8 @@ void many()
         for (; _ < _end_1; _++) {  SNK_GC();
             ::snk::sqlite3::Connection* other =
                     ::snk::sqlite3::connect(":memory:", 5.0,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""}, true,
-                    128, false);  SNK_KEEP(other); SNK_CHECK(324);
+                    snakehead::Optional<snakehead::str>{snakehead::some, ""}, true, 128, false);
+                    SNK_KEEP(other); SNK_CHECK(324);
             other->execute("create table z (a)",
                     ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
                     SNK_DROP(other); SNK_CHECK(325);
@@ -1260,8 +1255,8 @@ void factories()
 
     ::snk::sqlite3::Connection* con =
             ::snk::sqlite3::connect(":memory:", 5.0,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""}, true, 128,
-            false);  SNK_KEEP(con); SNK_CHECK_GC(337);
+            snakehead::Optional<snakehead::str>{snakehead::some, ""}, true, 128, false);
+            SNK_KEEP(con); SNK_CHECK_GC(337);
     ::snk::sqlite3::Cursor* before = con->cursor();  SNK_KEEP(before); SNK_CHECK(338);
     con->row_factory = snakehead::stored<snakehead::Any>(con,
             snakehead::box(&::snk::sqlite3::Row::descriptor));  SNK_GC();
@@ -1543,8 +1538,8 @@ void main()
 
     ::snk::sqlite3::Connection* con =
             ::snk::sqlite3::connect(":memory:", 5.0,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""}, true, 128,
-            false);  SNK_KEEP(con); SNK_CHECK_GC(370);
+            snakehead::Optional<snakehead::str>{snakehead::some, ""}, true, 128, false);
+            SNK_KEEP(con); SNK_CHECK_GC(370);
     ::snk::std_sqlite3::values(con);  SNK_CHECK(371);
     ::snk::std_sqlite3::parameters(con);  SNK_CHECK(372);
     ::snk::std_sqlite3::cursors(con);  SNK_CHECK(373);

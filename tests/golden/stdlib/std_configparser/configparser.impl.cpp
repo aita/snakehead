@@ -74,70 +74,67 @@ SNK_SMALL void NoSectionError::init_(snakehead::str section)
 // L64: def __init__(self, section: str, source: str | None = None, lineno: int | None = None) ->
 //         None:
 void DuplicateSectionError::init_(snakehead::str section,
-        std::variant<snakehead::str, std::monostate> source,
-        std::variant<snakehead::Int, std::monostate> lineno)
+        snakehead::Optional<snakehead::str> source, snakehead::Optional<snakehead::Int> lineno)
 {
     SNK_LIB_FRAME(void);
 
     snakehead::str msg;
             SNK_ROOTS_IN(snakehead::ctx(), this, section, source, lineno, msg,
                     (snakehead::str) value_1, (snakehead::str) where);
-    if (source.index() == 1) {
+    if (source == snakehead::none) {
         msg = snakehead::format("Section ", snakehead::repr(section), " already exists");
                 SNK_KEEP(msg, section);
     } else {
         // L68: where = "" if lineno is None else f" [line {lineno:2d}]"
         snakehead::str value_1;  SNK_KEEP(value_1);
-        if (lineno.index() == 1) {
+        if (lineno == snakehead::none) {
             value_1 = "";  SNK_KEEP(value_1);
         } else {
-            snakehead::str tmp_1 = snakehead::format_int(*std::get_if<0>(&lineno), "2d");
+            snakehead::str tmp_1 = snakehead::format_int(*lineno, "2d");
                     SNK_KEEP(lineno); SNK_CHECK(68);
             value_1 = snakehead::format(" [line ", tmp_1, "]");  SNK_KEEP(value_1);
         }
         snakehead::str where = value_1;  SNK_KEEP(where); SNK_DROP(value_1);
-        msg = snakehead::format("While reading from ", snakehead::repr(*std::get_if<0>(&source)),
-                where, ": section ", snakehead::repr(section), " already exists");
+        msg = snakehead::format("While reading from ", snakehead::repr(*source), where,
+                ": section ", snakehead::repr(section), " already exists");
                 SNK_KEEP(msg, section, source, where); SNK_DROP(where);
     }
     Error::init_(msg);  SNK_KEEP(msg);
     snakehead::set_field(this, &DuplicateSectionError::section, &DuplicateSectionError::fields_set_,
             0) = snakehead::stored<snakehead::str>(this, section);
     snakehead::set_field(this, &DuplicateSectionError::source, &DuplicateSectionError::fields_set_,
-            1) = snakehead::stored<std::variant<snakehead::str, std::monostate>>(this, source);
+            1) = snakehead::stored<snakehead::Optional<snakehead::str>>(this, source);
     snakehead::set_field(this, &DuplicateSectionError::lineno, &DuplicateSectionError::fields_set_,
-            2) = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this, lineno);
+            2) = snakehead::stored<snakehead::Optional<snakehead::Int>>(this, lineno);
 }
 
 // L79: def __init__(self, section: str, option: str, source: str | None = None, lineno: int | None
 //         = None) -> None:
 void DuplicateOptionError::init_(snakehead::str section, snakehead::str option,
-        std::variant<snakehead::str, std::monostate> source,
-        std::variant<snakehead::Int, std::monostate> lineno)
+        snakehead::Optional<snakehead::str> source, snakehead::Optional<snakehead::Int> lineno)
 {
     SNK_LIB_FRAME(void);
 
     snakehead::str msg;
             SNK_ROOTS_IN(snakehead::ctx(), this, section, option, source, lineno, msg,
                     (snakehead::str) value_1, (snakehead::str) where);
-    if (source.index() == 1) {
+    if (source == snakehead::none) {
         msg = snakehead::format("Option ", snakehead::repr(option), " in section ",
                 snakehead::repr(section), " already exists");  SNK_KEEP(msg, option, section);
     } else {
         // L83: where = "" if lineno is None else f" [line {lineno:2d}]"
         snakehead::str value_1;  SNK_KEEP(value_1);
-        if (lineno.index() == 1) {
+        if (lineno == snakehead::none) {
             value_1 = "";  SNK_KEEP(value_1);
         } else {
-            snakehead::str tmp_1 = snakehead::format_int(*std::get_if<0>(&lineno), "2d");
+            snakehead::str tmp_1 = snakehead::format_int(*lineno, "2d");
                     SNK_KEEP(lineno); SNK_CHECK(83);
             value_1 = snakehead::format(" [line ", tmp_1, "]");  SNK_KEEP(value_1);
         }
         snakehead::str where = value_1;  SNK_KEEP(where); SNK_DROP(value_1);
-        msg = snakehead::format("While reading from ", snakehead::repr(*std::get_if<0>(&source)),
-                where, ": option ", snakehead::repr(option), " in section ",
-                snakehead::repr(section), " already exists");
-                SNK_KEEP(msg, option, section, source, where); SNK_DROP(where);
+        msg = snakehead::format("While reading from ", snakehead::repr(*source), where, ": option ",
+                snakehead::repr(option), " in section ", snakehead::repr(section),
+                " already exists");  SNK_KEEP(msg, option, section, source, where); SNK_DROP(where);
     }
     Error::init_(msg);  SNK_KEEP(msg);
     snakehead::set_field(this, &DuplicateOptionError::section, &DuplicateOptionError::fields_set_,
@@ -145,9 +142,9 @@ void DuplicateOptionError::init_(snakehead::str section, snakehead::str option,
     snakehead::set_field(this, &DuplicateOptionError::option, &DuplicateOptionError::fields_set_,
             1) = snakehead::stored<snakehead::str>(this, option);
     snakehead::set_field(this, &DuplicateOptionError::source, &DuplicateOptionError::fields_set_,
-            2) = snakehead::stored<std::variant<snakehead::str, std::monostate>>(this, source);
+            2) = snakehead::stored<snakehead::Optional<snakehead::str>>(this, source);
     snakehead::set_field(this, &DuplicateOptionError::lineno, &DuplicateOptionError::fields_set_,
-            3) = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this, lineno);
+            3) = snakehead::stored<snakehead::Optional<snakehead::Int>>(this, lineno);
 }
 
 // L95: def __init__(self, option: str, section: str) -> None:
@@ -193,7 +190,7 @@ SNK_SMALL void InterpolationMissingOptionError::init_(snakehead::str option, sna
 }
 
 // L137: def __init__(self, source: str, lineno: int | None = None, line: str = "") -> None:
-void ParsingError::init_(snakehead::str source, std::variant<snakehead::Int, std::monostate> lineno,
+void ParsingError::init_(snakehead::str source, snakehead::Optional<snakehead::Int> lineno,
         snakehead::str line)
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), this, source, lineno, line);
@@ -205,8 +202,8 @@ void ParsingError::init_(snakehead::str source, std::variant<snakehead::Int, std
     snakehead::set_field(this, &ParsingError::errors, &ParsingError::fields_set_, 1) =
             snakehead::stored<snakehead::list<std::pair<snakehead::Int, snakehead::str>>>(this,
             snakehead::list<std::pair<snakehead::Int, snakehead::str>>());
-    if (lineno.index() != 1) {
-        append(*std::get_if<0>(&lineno), line);  SNK_KEEP(lineno); SNK_CHECK(142);
+    if (lineno != snakehead::none) {
+        append(*lineno, line);  SNK_KEEP(lineno); SNK_CHECK(142);
     }
 }
 
@@ -259,8 +256,7 @@ SNK_SMALL void MissingSectionHeaderError::init_(snakehead::str filename, snakehe
     SNK_ROOTS_IN(snakehead::ctx(), this, filename, lineno, line, (snakehead::str) tmp_1,
             (snakehead::Int) tmp_2);
 
-    ParsingError::init_(filename,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, "");
+    ParsingError::init_(filename, snakehead::Optional<snakehead::Int>{snakehead::nothing}, "");
             SNK_KEEP(filename); SNK_CHECK(159);
     // L160: self.message = f"File contains no section headers.\nfile: {filename!r}, line:
     //         {lineno}\n{line!r}"
@@ -287,8 +283,7 @@ SNK_SMALL void MultilineContinuationError::init_(snakehead::str filename, snakeh
     SNK_ROOTS_IN(snakehead::ctx(), this, filename, lineno, line, (snakehead::str) tmp_1,
             (snakehead::Int) tmp_2);
 
-    ParsingError::init_(filename,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, "");
+    ParsingError::init_(filename, snakehead::Optional<snakehead::Int>{snakehead::nothing}, "");
             SNK_KEEP(filename); SNK_CHECK(169);
     // L170: self.message = f"Key without value continued with an indented line.\nfile:
     //         {filename!r}, line: {lineno}\n{line!r}"
@@ -312,7 +307,7 @@ SNK_SMALL void MultilineContinuationError::init_(snakehead::str filename, snakeh
 snakehead::str Interpolation::before_get(RawConfigParser* parser, snakehead::str section,
         snakehead::str option, snakehead::str value,
         snakehead::list<snakehead::dict<snakehead::str,
-        std::variant<snakehead::str, std::monostate>>> defaults)
+        snakehead::Optional<snakehead::str>>> defaults)
 {
     return value;
 }
@@ -738,7 +733,7 @@ void InterpolationDepthError::init_(snakehead::str option, snakehead::str sectio
 snakehead::str BasicInterpolation::before_get(RawConfigParser* parser, snakehead::str section,
         snakehead::str option, snakehead::str value,
         snakehead::list<snakehead::dict<snakehead::str,
-        std::variant<snakehead::str, std::monostate>>> defaults)
+        snakehead::Optional<snakehead::str>>> defaults)
 {
     SNK_LIB_FRAME(snakehead::str);
 
@@ -774,17 +769,16 @@ snakehead::str BasicInterpolation::before_set(RawConfigParser* parser, snakehead
 //         str, section: str, maps: "list[dict[str, str | None]]", depth: int) -> None:
 void BasicInterpolation::_interpolate_some(RawConfigParser* parser, snakehead::str option,
         snakehead::list<snakehead::str> accum, snakehead::str rest, snakehead::str section,
-        snakehead::list<snakehead::dict<snakehead::str,
-        std::variant<snakehead::str, std::monostate>>> maps, snakehead::Int depth)
+        snakehead::list<snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>> maps,
+        snakehead::Int depth)
 {
     SNK_LIB_DEF_RECURSIVE(void);
     SNK_ROOTS(this, parser, option, accum, rest, section, maps, depth, (snakehead::str) rawval,
             (InterpolationDepthError*) interpolationdeptherror_1, (snakehead::Int) p,
             (snakehead::str) c, (::snk::re::Match<snakehead::str>*) m,
-            (std::variant<snakehead::str, std::monostate>) group_1, (snakehead::str) var,
-            (snakehead::Int) end_1, (std::variant<snakehead::str, std::monostate>) v,
-            (
-            snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>>) mapping);
+            (snakehead::Optional<snakehead::str>) group_1, (snakehead::str) var,
+            (snakehead::Int) end_1, (snakehead::Optional<snakehead::str>) v,
+            (snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>) mapping);
 
     snakehead::str rawval = parser->_raw(section, option, rest);
             SNK_KEEP(rawval); SNK_CHECK_GC(219);
@@ -813,7 +807,7 @@ void BasicInterpolation::_interpolate_some(RawConfigParser* parser, snakehead::s
             ::snk::re::Match<snakehead::str>* m =
                     ::snk::configparser::PERCENT_KEY_->match(rest, 0,
                     std::int64_t{4611686018427387903});  SNK_KEEP(m); SNK_CHECK(235);
-            if (m == nullptr) {
+            if (m == snakehead::none) {
                 // L237: raise InterpolationSyntaxError(option, section, f"bad interpolation
                 //         variable reference {rest!r}")
                 SNK_RAISE(snakehead::init_rooted(snakehead::make<InterpolationSyntaxError>(),
@@ -821,7 +815,7 @@ void BasicInterpolation::_interpolate_some(RawConfigParser* parser, snakehead::s
                         snakehead::repr(rest))), 237);
             }
             // L238: var = parser.optionxform(m.group(1))
-            std::variant<snakehead::str, std::monostate> group_1 =
+            snakehead::Optional<snakehead::str> group_1 =
                     m->group(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>,
                     1});  SNK_KEEP(group_1); SNK_CHECK(238);
             SNK_REQUIRE(snakehead::not_none_or(group_1, "expected str, got NoneType"), 238);
@@ -834,16 +828,13 @@ void BasicInterpolation::_interpolate_some(RawConfigParser* parser, snakehead::s
                     SNK_KEEP(end_1); SNK_CHECK(239);
             rest = rest.slice(end_1, snakehead::len(rest));  SNK_KEEP(rest, end_1);
             bool found = false;
-            std::variant<snakehead::str, std::monostate> v =
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
-                    SNK_KEEP(v);
-            for (
-                    snakehead::dict<snakehead::str,
-                    std::variant<snakehead::str, std::monostate>> mapping : maps) {
-                        SNK_KEEP(mapping); SNK_GC_POLL(242);
+            snakehead::Optional<snakehead::str> v =
+                    snakehead::Optional<snakehead::str>{snakehead::nothing};  SNK_KEEP(v);
+            for (snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>> mapping
+                    : maps) {  SNK_KEEP(mapping); SNK_GC_POLL(242);
                 if (mapping.contains(var)) {  SNK_KEEP(var);
                     // L244: v = mapping[var]
-                    std::variant<snakehead::str, std::monostate> item_1{};
+                    snakehead::Optional<snakehead::str> item_1{};
                     SNK_REQUIRE(mapping.item(var, item_1), 244);
                     v = item_1;  SNK_KEEP(v);
                     found = true;
@@ -856,18 +847,18 @@ void BasicInterpolation::_interpolate_some(RawConfigParser* parser, snakehead::s
                 SNK_RAISE(snakehead::init_rooted(snakehead::make<InterpolationMissingOptionError>(),
                         option, section, rawval, var), 248);
             }
-            if (v.index() == 1) {
+            if (v == snakehead::none) {
                 // L250: raise TypeError(f"option {var!r} in section {section!r} has no value")
                 SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
                         snakehead::box(snakehead::format("option ", snakehead::repr(var),
                         " in section ", snakehead::repr(section), " has no value"))), 250);
             }
                     SNK_DROP(var);
-            if ((*std::get_if<0>(&v)).contains("%")) {  SNK_KEEP(v);
-                _interpolate_some(parser, option, accum, *std::get_if<0>(&v), section, maps,
-                        depth + 1);  SNK_KEEP(v); SNK_CHECK(252);
+            if ((*v).contains("%")) {  SNK_KEEP(v);
+                _interpolate_some(parser, option, accum, *v, section, maps, depth + 1);
+                        SNK_KEEP(v); SNK_CHECK(252);
             } else {  SNK_KEEP(v);
-                accum.append(*std::get_if<0>(&v));  SNK_KEEP(v);
+                accum.append(*v);  SNK_KEEP(v);
             }
                     SNK_DROP(v);
         } else {
@@ -887,7 +878,7 @@ void BasicInterpolation::_interpolate_some(RawConfigParser* parser, snakehead::s
 snakehead::str ExtendedInterpolation::before_get(RawConfigParser* parser, snakehead::str section,
         snakehead::str option, snakehead::str value,
         snakehead::list<snakehead::dict<snakehead::str,
-        std::variant<snakehead::str, std::monostate>>> defaults)
+        snakehead::Optional<snakehead::str>>> defaults)
 {
     SNK_LIB_FRAME(snakehead::str);
 
@@ -923,30 +914,24 @@ snakehead::str ExtendedInterpolation::before_set(RawConfigParser* parser, snakeh
 //         str, section: str, maps: "list[dict[str, str | None]]", depth: int) -> None:
 void ExtendedInterpolation::_interpolate_some(RawConfigParser* parser, snakehead::str option,
         snakehead::list<snakehead::str> accum, snakehead::str rest, snakehead::str section,
-        snakehead::list<snakehead::dict<snakehead::str,
-        std::variant<snakehead::str, std::monostate>>> maps, snakehead::Int depth)
+        snakehead::list<snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>> maps,
+        snakehead::Int depth)
 {
     SNK_LIB_DEF_RECURSIVE(void);
     SNK_ROOTS(this, parser, option, accum, rest, section, maps, depth, (snakehead::str) rawval,
             (InterpolationDepthError*) interpolationdeptherror_1, (snakehead::Int) p,
             (snakehead::str) c, (::snk::re::Match<snakehead::str>*) m,
-            (std::variant<snakehead::str, std::monostate>) group_1,
-            (snakehead::list<snakehead::str>) path, (snakehead::Int) end_1, (snakehead::str) sect,
-            (snakehead::str) opt, (std::variant<snakehead::str, std::monostate>) v,
-            (snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>>) mapping,
-            (
-            snakehead::dict<snakehead::str,
-            std::variant<snakehead::str, std::monostate>>) mapping_item_1,
+            (snakehead::Optional<snakehead::str>) group_1, (snakehead::list<snakehead::str>) path,
+            (snakehead::Int) end_1, (snakehead::str) sect, (snakehead::str) opt,
+            (snakehead::Optional<snakehead::str>) v,
+            (snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>) mapping,
+            (snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>) mapping_item_1,
             (
             snakehead::list<snakehead::dict<snakehead::str,
-            std::variant<snakehead::str, std::monostate>>>) _maps_1,
-            (
-            snakehead::dict<snakehead::str,
-            std::variant<snakehead::str, std::monostate>>) mapping_item_2,
+            snakehead::Optional<snakehead::str>>>) _maps_1,
+            (snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>) mapping_item_2,
             (snakehead::str) optionxform_1,
-            (
-            snakehead::dict<snakehead::str,
-            std::variant<snakehead::str, std::monostate>>) _merged_1);
+            (snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>) _merged_1);
 
     snakehead::str rawval = parser->_raw(section, option, rest);
             SNK_KEEP(rawval); SNK_CHECK_GC(277);
@@ -975,7 +960,7 @@ void ExtendedInterpolation::_interpolate_some(RawConfigParser* parser, snakehead
             ::snk::re::Match<snakehead::str>* m =
                     ::snk::configparser::DOLLAR_KEY_->match(rest, 0,
                     std::int64_t{4611686018427387903});  SNK_KEEP(m); SNK_CHECK(293);
-            if (m == nullptr) {
+            if (m == snakehead::none) {
                 // L295: raise InterpolationSyntaxError(option, section, f"bad interpolation
                 //         variable reference {rest!r}")
                 SNK_RAISE(snakehead::init_rooted(snakehead::make<InterpolationSyntaxError>(),
@@ -983,7 +968,7 @@ void ExtendedInterpolation::_interpolate_some(RawConfigParser* parser, snakehead
                         snakehead::repr(rest))), 295);
             }
             // L296: path = m.group(1).split(":")
-            std::variant<snakehead::str, std::monostate> group_1 =
+            snakehead::Optional<snakehead::str> group_1 =
                     m->group(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>,
                     1});  SNK_KEEP(group_1); SNK_CHECK(296);
             SNK_REQUIRE(snakehead::not_none_attr_ok(group_1, "split"), 296);
@@ -996,23 +981,22 @@ void ExtendedInterpolation::_interpolate_some(RawConfigParser* parser, snakehead
             rest = rest.slice(end_1, snakehead::len(rest));  SNK_KEEP(rest, end_1);
             snakehead::str sect = section;  SNK_KEEP(sect);
             snakehead::str opt = option;  SNK_KEEP(opt);
-            std::variant<snakehead::str, std::monostate> v =
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
-                    SNK_KEEP(v);
+            snakehead::Optional<snakehead::str> v =
+                    snakehead::Optional<snakehead::str>{snakehead::nothing};  SNK_KEEP(v);
             bool found = false;
-            snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> mapping =
+            snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>> mapping =
                     snakehead::unset<snakehead::dict<snakehead::str,
-                    std::variant<snakehead::str, std::monostate>>>();  SNK_KEEP(mapping);
+                    snakehead::Optional<snakehead::str>>>();  SNK_KEEP(mapping);
             if (snakehead::len(path) == 1) {
                 opt = parser->optionxform(path.unchecked(0));  SNK_KEEP(opt);
                 for (
                         snakehead::dict<snakehead::str,
-                        std::variant<snakehead::str, std::monostate>> mapping_item_1 : maps) {
+                        snakehead::Optional<snakehead::str>> mapping_item_1 : maps) {
                             SNK_KEEP(mapping_item_1); SNK_GC();
                     mapping = mapping_item_1;  SNK_KEEP(mapping); SNK_POLL(304);
                     if (mapping.contains(opt)) {  SNK_KEEP(opt);
                         // L306: v = mapping[opt]
-                        std::variant<snakehead::str, std::monostate> item_1{};
+                        snakehead::Optional<snakehead::str> item_1{};
                         SNK_REQUIRE(mapping.item(opt, item_1), 306);
                         v = item_1;  SNK_KEEP(v);
                         found = true;
@@ -1030,15 +1014,14 @@ void ExtendedInterpolation::_interpolate_some(RawConfigParser* parser, snakehead
                     //               found = True
                     //               break
                     snakehead::list<snakehead::dict<snakehead::str,
-                            std::variant<snakehead::str, std::monostate>>> _maps_1 =
+                            snakehead::Optional<snakehead::str>>> _maps_1 =
                             parser->_maps(sect,
-                            std::variant<snakehead::dict<snakehead::str, snakehead::str>,
-                            std::monostate>{std::in_place_index<1>});
-                            SNK_KEEP(_maps_1); SNK_CHECK(313);
+                            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+                            snakehead::nothing});  SNK_KEEP(_maps_1); SNK_CHECK(313);
                     for (
                             snakehead::dict<snakehead::str,
-                            std::variant<snakehead::str, std::monostate>> mapping_item_2
-                            : _maps_1) {  SNK_KEEP(mapping_item_2); SNK_GC();
+                            snakehead::Optional<snakehead::str>> mapping_item_2 : _maps_1) {
+                                SNK_KEEP(mapping_item_2); SNK_GC();
                         mapping = mapping_item_2;  SNK_KEEP(mapping); SNK_POLL(313);
                         // L314: if parser.optionxform(opt) in mapping:
                         //           v = mapping[parser.optionxform(opt)]
@@ -1049,7 +1032,7 @@ void ExtendedInterpolation::_interpolate_some(RawConfigParser* parser, snakehead
                         if (mapping.contains(optionxform_1)) {  SNK_KEEP(optionxform_1);
                             // L315: v = mapping[parser.optionxform(opt)]
                             snakehead::str optionxform_2 = parser->optionxform(opt);
-                            std::variant<snakehead::str, std::monostate> item_2{};
+                            snakehead::Optional<snakehead::str> item_2{};
                             SNK_REQUIRE(mapping.item(optionxform_2, item_2), 315);
                             v = item_2;  SNK_KEEP(v);
                             found = true;
@@ -1075,21 +1058,20 @@ void ExtendedInterpolation::_interpolate_some(RawConfigParser* parser, snakehead
                         option, section, rawval, snakehead::str(":").join(path)), 321);
             }
                     SNK_DROP(path);
-            if (v.index() == 1) {
+            if (v == snakehead::none) {
                 continue;
             }
-            if ((*std::get_if<0>(&v)).contains("$")) {  SNK_KEEP(v);
+            if ((*v).contains("$")) {  SNK_KEEP(v);
                 // L325: self._interpolate_some(parser, opt, accum, v, sect, [parser._merged(sect)],
                 //         depth + 1)
-                snakehead::dict<snakehead::str,
-                        std::variant<snakehead::str, std::monostate>> _merged_1 =
+                snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>> _merged_1 =
                         parser->_merged(sect);  SNK_KEEP(_merged_1); SNK_CHECK(325);
-                _interpolate_some(parser, opt, accum, *std::get_if<0>(&v), sect,
+                _interpolate_some(parser, opt, accum, *v, sect,
                         snakehead::list<snakehead::dict<snakehead::str,
-                        std::variant<snakehead::str, std::monostate>>>{_merged_1}, depth + 1);
+                        snakehead::Optional<snakehead::str>>>{_merged_1}, depth + 1);
                         SNK_KEEP(v); SNK_DROP(_merged_1); SNK_CHECK(325);
             } else {  SNK_KEEP(v);
-                accum.append(*std::get_if<0>(&v));  SNK_KEEP(v);
+                accum.append(*v);  SNK_KEEP(v);
             }
                     SNK_DROP(opt, sect, v);
         } else {
@@ -1126,17 +1108,16 @@ snakehead::str SectionProxy::snk_u_ZuZugetitem_Zu(snakehead::str key)
     // L370: if not self._parser.has_option(self._name, key):
     //           raise KeyError(key)
     bool has_option_1 = _parser->has_option(
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, _name}, key);
-            SNK_CHECK(370);
+            snakehead::Optional<snakehead::str>{snakehead::some, _name}, key);  SNK_CHECK(370);
     if (!has_option_1) {
         // L371: raise KeyError(key)
         SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(key)), 371);
     }
     // L372: return self._parser.get(self._name, key)
-    std::variant<snakehead::str, std::monostate> get_1 =
+    snakehead::Optional<snakehead::str> get_1 =
             _parser->get(_name, key, false,
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<1>},
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+            snakehead::nothing},
             ::snk::configparser::snk_h_default_RawConfigParserZd_getZd_fallback);
             SNK_DROP(key); SNK_CHECK(372);
     snakehead::str tmp_1 = snakehead::overload_member<0>(get_1, "RawConfigParser.get", "str",
@@ -1149,9 +1130,8 @@ void SectionProxy::snk_u_ZuZusetitem_Zu(snakehead::str key, snakehead::str value
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), this, value);
 
-    _parser->set(std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, _name}, key,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, value});
-            SNK_CHECK(375);
+    _parser->set(snakehead::Optional<snakehead::str>{snakehead::some, _name}, key,
+            snakehead::Optional<snakehead::str>{snakehead::some, value});  SNK_CHECK(375);
 }
 
 // L377: def __delitem__(self, key: str) -> None:
@@ -1163,8 +1143,7 @@ void SectionProxy::snk_u_ZuZudelitem_Zu(snakehead::str key)
     //         self._parser.remove_option(self._name, key)):
     //           raise KeyError(key)
     bool has_option_1 = _parser->has_option(
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, _name}, key);
-            SNK_CHECK(378);
+            snakehead::Optional<snakehead::str>{snakehead::some, _name}, key);  SNK_CHECK(378);
     bool and_1 = has_option_1;
     if (and_1) {
         bool remove_option_1 = _parser->remove_option(_name, key);  SNK_CHECK(378);
@@ -1183,8 +1162,7 @@ bool SectionProxy::snk_u_ZuZucontains_Zu(snakehead::str key)
 
     // L382: return self._parser.has_option(self._name, key)
     bool has_option_1 = _parser->has_option(
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, _name}, key);
-            SNK_CHECK(382);
+            snakehead::Optional<snakehead::str>{snakehead::some, _name}, key);  SNK_CHECK(382);
     return has_option_1;
 }
 
@@ -1250,85 +1228,81 @@ snakehead::str SectionProxy::name()
 // L423: def get(self, option: str, fallback: str | None = None, *, raw: bool = False, vars:
 //         dict[str, str] | None = None) -> str | None:
 // An option's value, fallback (None) where there is none.
-std::variant<snakehead::str, std::monostate> SectionProxy::get(snakehead::str option,
-        std::variant<snakehead::str, std::monostate> fallback, bool raw,
-        std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> vars)
+snakehead::Optional<snakehead::str> SectionProxy::get(snakehead::str option,
+        snakehead::Optional<snakehead::str> fallback, bool raw,
+        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> vars)
 {
-    SNK_LIB_FRAME(std::variant<snakehead::str, std::monostate>);
-    SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(snakehead::Optional<snakehead::str>);  SNK_ROOTS_IN(snakehead::ctx(), this);
 
     // L426: return self._parser.get(self._name, option, raw=raw, vars=vars, fallback=fallback)
-    std::variant<snakehead::str, std::monostate> get_1 =
-            _parser->get(_name, option, raw, vars, fallback);  SNK_CHECK(426);
+    snakehead::Optional<snakehead::str> get_1 = _parser->get(_name, option, raw, vars, fallback);
+            SNK_CHECK(426);
     return get_1;
 }
 
 // L432: def getint(self, option: str, fallback: int | None = None, *, raw: bool = False, vars:
 //         dict[str, str] | None = None) -> int | None:
-std::variant<snakehead::Int, std::monostate> SectionProxy::getint(snakehead::str option,
-        std::variant<snakehead::Int, std::monostate> fallback, bool raw,
-        std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> vars)
+snakehead::Optional<snakehead::Int> SectionProxy::getint(snakehead::str option,
+        snakehead::Optional<snakehead::Int> fallback, bool raw,
+        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> vars)
 {
-    SNK_LIB_FRAME(std::variant<snakehead::Int, std::monostate>);
-    SNK_ROOTS_IN(snakehead::ctx(), this, fallback,
-            (std::variant<snakehead::str, std::monostate>) value);
+    SNK_LIB_FRAME(snakehead::Optional<snakehead::Int>);
+    SNK_ROOTS_IN(snakehead::ctx(), this, fallback, (snakehead::Optional<snakehead::str>) value);
 
-    std::variant<snakehead::str, std::monostate> value =
+    snakehead::Optional<snakehead::str> value =
             _parser->get(_name, option, raw, vars,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
             SNK_KEEP(value); SNK_CHECK(434);
-    if (value.index() == 1) {
+    if (value == snakehead::none) {
         return fallback;
     }
             SNK_DROP(fallback);
     // L437: return int(value)
-    snakehead::Int tmp_1 = snakehead::parse_int(*std::get_if<0>(&value));
-            SNK_KEEP(value); SNK_CHECK(437);
-    return std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, tmp_1};
+    snakehead::Int tmp_1 = snakehead::parse_int(*value);  SNK_KEEP(value); SNK_CHECK(437);
+    return snakehead::Optional<snakehead::Int>{snakehead::some, tmp_1};
 }
 
 // L444: def getfloat(self, option: str, fallback: float | None = None, *, raw: bool = False, vars:
 //         dict[str, str] | None = None) -> float | None:
-std::variant<double, std::monostate> SectionProxy::getfloat(snakehead::str option,
-        std::variant<double, std::monostate> fallback, bool raw,
-        std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> vars)
+snakehead::Optional<double> SectionProxy::getfloat(snakehead::str option,
+        snakehead::Optional<double> fallback, bool raw,
+        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> vars)
 {
-    SNK_LIB_FRAME(std::variant<double, std::monostate>);
-    SNK_ROOTS_IN(snakehead::ctx(), this, (std::variant<snakehead::str, std::monostate>) value);
+    SNK_LIB_FRAME(snakehead::Optional<double>);
+    SNK_ROOTS_IN(snakehead::ctx(), this, (snakehead::Optional<snakehead::str>) value);
 
-    std::variant<snakehead::str, std::monostate> value =
+    snakehead::Optional<snakehead::str> value =
             _parser->get(_name, option, raw, vars,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
             SNK_KEEP(value); SNK_CHECK(446);
-    if (value.index() == 1) {
+    if (value == snakehead::none) {
         return fallback;
     }
     // L449: return float(value)
-    double tmp_1 = snakehead::parse_float(*std::get_if<0>(&value));
-            SNK_KEEP(value); SNK_CHECK(449);
-    return std::variant<double, std::monostate>{std::in_place_index<0>, tmp_1};
+    double tmp_1 = snakehead::parse_float(*value);  SNK_KEEP(value); SNK_CHECK(449);
+    return snakehead::Optional<double>{snakehead::some, tmp_1};
 }
 
 // L456: def getboolean(self, option: str, fallback: bool | None = None, *, raw: bool = False, vars:
 //         dict[str, str] | None = None) -> bool | None:
-std::variant<bool, std::monostate> SectionProxy::getboolean(snakehead::str option,
-        std::variant<bool, std::monostate> fallback, bool raw,
-        std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> vars)
+snakehead::Optional<bool> SectionProxy::getboolean(snakehead::str option,
+        snakehead::Optional<bool> fallback, bool raw,
+        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> vars)
 {
-    SNK_LIB_FRAME(std::variant<bool, std::monostate>);
-    SNK_ROOTS_IN(snakehead::ctx(), this, (std::variant<snakehead::str, std::monostate>) value);
+    SNK_LIB_FRAME(snakehead::Optional<bool>);
+    SNK_ROOTS_IN(snakehead::ctx(), this, (snakehead::Optional<snakehead::str>) value);
 
-    std::variant<snakehead::str, std::monostate> value =
+    snakehead::Optional<snakehead::str> value =
             _parser->get(_name, option, raw, vars,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
             SNK_KEEP(value); SNK_CHECK(458);
-    if (value.index() == 1) {
+    if (value == snakehead::none) {
         return fallback;
     }
     // L461: return self._parser._convert_to_boolean(value)
-    bool _convert_to_boolean_1 = _parser->_convert_to_boolean(*std::get_if<0>(&value));
+    bool _convert_to_boolean_1 = _parser->_convert_to_boolean(*value);
             SNK_KEEP(value); SNK_CHECK(461);
-    return std::variant<bool, std::monostate>{std::in_place_index<0>, _convert_to_boolean_1};
+    return snakehead::Optional<bool>{snakehead::some, _convert_to_boolean_1};
 }
 
 // L467: def __init__(self, defaults: dict[str, str] | None = None, allow_no_value: bool = False, *,
@@ -1337,7 +1311,7 @@ std::variant<bool, std::monostate> SectionProxy::getboolean(snakehead::str optio
 //         empty_lines_in_values: bool = True, default_section: str = DEFAULTSECT, interpolation:
 //         Interpolation | None = _GIVEN_NONE) -> None:
 void RawConfigParser::init_(
-        std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> defaults,
+        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> defaults,
         bool allow_no_value, snakehead::tuple_of<snakehead::str> delimiters,
         snakehead::tuple_of<snakehead::str> comment_prefixes,
         snakehead::tuple_of<snakehead::str> inline_comment_prefixes, bool strict,
@@ -1370,13 +1344,12 @@ void RawConfigParser::init_(
                     (snakehead::str) prefix_item_2, (snakehead::str) escape_3);
     _sections =
             snakehead::stored<snakehead::dict<snakehead::str,
-            snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>>>>(this,
+            snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>>>(this,
             snakehead::dict<snakehead::str,
-            snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>>>());
+            snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>>());
     _defaults =
-            snakehead::stored<snakehead::dict<snakehead::str,
-            std::variant<snakehead::str, std::monostate>>>(this,
-            snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>>());
+            snakehead::stored<snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>>(
+            this, snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>());
     snakehead::list<snakehead::str> snk_h_comp_476_27;  SNK_KEEP(snk_h_comp_476_27);
     for (snakehead::str snk_h_v_d_476_27 : delimiters) {
         snk_h_comp_476_27.append(snk_h_v_d_476_27);
@@ -1448,8 +1421,8 @@ void RawConfigParser::init_(
     _interpolation = _chosen_1;
     _proxies.set(default_section, snakehead::init(snakehead::make<SectionProxy>(), this,
             default_section));  SNK_DROP(default_section);
-    if (defaults.index() != 1) {
-        _read_defaults(*std::get_if<0>(&defaults));  SNK_KEEP(defaults); SNK_CHECK(497);
+    if (defaults != snakehead::none) {
+        _read_defaults(*defaults);  SNK_KEEP(defaults); SNK_CHECK(497);
     }
 }
 
@@ -1471,7 +1444,7 @@ Interpolation* RawConfigParser::_default_interpolation()
 // L506: def _chosen(self, given: Interpolation | None) -> Interpolation:
 Interpolation* RawConfigParser::_chosen(Interpolation* given)
 {
-    if (given == nullptr) {
+    if (given == snakehead::none) {
         return snakehead::make<Interpolation>();
     }
             SNK_ROOTS_IN(snakehead::ctx(), this, given);
@@ -1487,18 +1460,17 @@ void RawConfigParser::_read_defaults(snakehead::dict<snakehead::str, snakehead::
     SNK_LIB_FRAME(void);
     SNK_ROOTS_IN(snakehead::ctx(), this, defaults, (snakehead::shadow::ErasedWide) snk_held_56,
             (snakehead::shadow::ErasedWide) snk_held_55,
-            (snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>>) snk_u);
+            (snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>) snk_u);
 
     {
         auto&& snk_held_56 = defaults.items();  SNK_KEEP(snk_held_56);
         for (auto snk_held_55 : snk_held_56) {  SNK_KEEP(snk_held_55);
             auto& [key, value] = snk_held_55;
             // L515: self._defaults[self.optionxform(key)] = value
-            snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> snk_u =
-                    _defaults;  SNK_KEEP(snk_u);
+            snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>> snk_u = _defaults;
+                    SNK_KEEP(snk_u);
             snakehead::str optionxform_1 = optionxform(key);
-            snk_u.set(optionxform_1,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, value});
+            snk_u.set(optionxform_1, snakehead::Optional<snakehead::str>{snakehead::some, value});
                     SNK_DROP(snk_u);
         }
     }
@@ -1506,8 +1478,7 @@ void RawConfigParser::_read_defaults(snakehead::dict<snakehead::str, snakehead::
 }
 
 // L517: def defaults(self) -> dict[str, str | None]:
-snakehead::dict<snakehead::str,
-        std::variant<snakehead::str, std::monostate>> RawConfigParser::defaults()
+snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>> RawConfigParser::defaults()
 {
     return _defaults;
 }
@@ -1537,14 +1508,12 @@ void RawConfigParser::add_section(snakehead::str section)
         // L529: raise DuplicateSectionError(section)
         DuplicateSectionError* duplicatesectionerror_1 =
                 snakehead::init_rooted(snakehead::make<DuplicateSectionError>(), section,
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-                SNK_CHECK(529);
+                snakehead::Optional<snakehead::str>{snakehead::nothing},
+                snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_CHECK(529);
         SNK_RAISE(duplicatesectionerror_1, 529);
     } else {  SNK_KEEP(section);
     }
-    _sections.set(section,
-            snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>>());
+    _sections.set(section, snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>());
     _proxies.set(section, snakehead::init(snakehead::make<SectionProxy>(), this, section));
 }
 
@@ -1560,8 +1529,8 @@ snakehead::list<snakehead::str> RawConfigParser::options(snakehead::str section)
 {
     SNK_LIB_FRAME(snakehead::list<snakehead::str>);
     SNK_ROOTS_IN(snakehead::ctx(), this, section,
-            (snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>>) item_1,
-            (snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>>) opts);
+            (snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>) item_1,
+            (snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>) opts);
 
     if (!_sections.contains(section)) {  SNK_KEEP(section);
         // L539: raise NoSectionError(section)
@@ -1569,12 +1538,12 @@ snakehead::list<snakehead::str> RawConfigParser::options(snakehead::str section)
     } else {  SNK_KEEP(section);
     }
     // L540: opts = dict(self._sections[section])
-    snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> item_1 =
+    snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>> item_1 =
             snakehead::unfilled<snakehead::dict<snakehead::str,
-            std::variant<snakehead::str, std::monostate>>>();
+            snakehead::Optional<snakehead::str>>>();
     SNK_REQUIRE(_sections.item(section, item_1), 540);  SNK_KEEP(item_1); SNK_DROP(section);
-    snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> opts =
-            item_1.copy();  SNK_KEEP(opts); SNK_DROP(item_1);
+    snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>> opts = item_1.copy();
+            SNK_KEEP(opts); SNK_DROP(item_1);
     opts.update(_defaults);
     return opts.keys_view().list();
 }
@@ -1583,7 +1552,7 @@ snakehead::list<snakehead::str> RawConfigParser::options(snakehead::str section)
 // Read and parse a filename or a list of them. Files that cannot be opened are ignored.
 snakehead::list<snakehead::str> RawConfigParser::read(
         std::variant<snakehead::list<snakehead::str>, snakehead::str> filenames,
-        std::variant<snakehead::str, std::monostate> encoding)
+        snakehead::Optional<snakehead::str> encoding)
 {
     SNK_LIB_FRAME(snakehead::list<snakehead::str>);
     SNK_ROOTS_IN(snakehead::ctx(), this, filenames, encoding,
@@ -1608,9 +1577,8 @@ snakehead::list<snakehead::str> RawConfigParser::read(
                     ::snk::io::open(
                     std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
                     std::in_place_index<2>, filename}, "r", -1, encoding,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, true);
-                    SNK_CHECK(550);
+                    snakehead::Optional<snakehead::str>{snakehead::nothing},
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}, true);  SNK_CHECK(550);
             ::snk::io::TextIOWrapper* tmp_1 =
                     snakehead::overload_member<4>(open_1, "open", "TextIOWrapper",
                     "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
@@ -1645,7 +1613,7 @@ snakehead::list<snakehead::str> RawConfigParser::read(
 // Like read() but of an open text file, or of its lines.
 void RawConfigParser::read_file(
         std::variant<::snk::io::TextIOBase*, snakehead::list<snakehead::str>> f,
-        std::variant<snakehead::str, std::monostate> source)
+        snakehead::Optional<snakehead::str> source)
 {
     SNK_LIB_FRAME(void);
 
@@ -1674,8 +1642,7 @@ void RawConfigParser::read_file(
         } SNK_END_GUARD  SNK_DROP(generator_1, snk_h_elt_563_25); SNK_CHECK(563);
         lines = snk_h_comp_563_25;  SNK_KEEP(lines); SNK_DROP(snk_h_comp_563_25);
     }
-    _read(lines, source.index() == 1 ? "<???>" : *std::get_if<0>(&source));
-            SNK_KEEP(source); SNK_CHECK(564);
+    _read(lines, source == snakehead::none ? "<???>" : *source);  SNK_KEEP(source); SNK_CHECK(564);
 }
 
 // L566: def read_string(self, string: str, source: str = "<string>") -> None:
@@ -1748,18 +1715,15 @@ void RawConfigParser::read_dict(
                         // L591: raise DuplicateOptionError(section, key, source)
                         DuplicateOptionError* duplicateoptionerror_1 =
                                 snakehead::init_rooted(snakehead::make<DuplicateOptionError>(),
-                                section, key,
-                                std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                                source},
-                                std::variant<snakehead::Int, std::monostate>{
-                                std::in_place_index<1>});  SNK_CHECK(591);
+                                section, key, snakehead::Optional<snakehead::str>{snakehead::some,
+                                source}, snakehead::Optional<snakehead::Int>{snakehead::nothing});
+                                SNK_CHECK(591);
                         SNK_RAISE(duplicateoptionerror_1, 591);
                     }
                     added.add(std::pair<snakehead::str, snakehead::str>{section, key});
-                    set(std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                            section}, key,
-                            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                            value});  SNK_DROP(key); SNK_CHECK(593);
+                    set(snakehead::Optional<snakehead::str>{snakehead::some, section}, key,
+                            snakehead::Optional<snakehead::str>{snakehead::some, value});
+                            SNK_DROP(key); SNK_CHECK(593);
                 }
             }
                     SNK_CHECK(588);
@@ -1772,29 +1736,25 @@ void RawConfigParser::read_dict(
 //         None]]":
 // the dicts an option of the section is looked up in: vars, the section, the defaults
 snakehead::list<snakehead::dict<snakehead::str,
-        std::variant<snakehead::str, std::monostate>>> RawConfigParser::_maps(
-        snakehead::str section,
-        std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> vars)
+        snakehead::Optional<snakehead::str>>> RawConfigParser::_maps(snakehead::str section,
+        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> vars)
 {
     SNK_LIB_FRAME(
-            snakehead::list<snakehead::dict<snakehead::str,
-            std::variant<snakehead::str, std::monostate>>>);
+            snakehead::list<snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>>);
 
-    snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> found;
+    snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>> found;
             SNK_ROOTS_IN(snakehead::ctx(), this, section, vars, found,
                     (
                     snakehead::list<snakehead::dict<snakehead::str,
-                    std::variant<snakehead::str, std::monostate>>>) maps,
-                    (
-                    snakehead::dict<snakehead::str,
-                    std::variant<snakehead::str, std::monostate>>) given,
+                    snakehead::Optional<snakehead::str>>>) maps,
+                    (snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>) given,
                     (snakehead::shadow::ErasedWide) snk_held_62,
                     (snakehead::shadow::ErasedWide) snk_held_61);
     if (_sections.contains(section)) {  SNK_KEEP(section);
         // L599: found = self._sections[section]
-        snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> item_1 =
+        snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>> item_1 =
                 snakehead::unfilled<snakehead::dict<snakehead::str,
-                std::variant<snakehead::str, std::monostate>>>();
+                snakehead::Optional<snakehead::str>>>();
         SNK_REQUIRE(_sections.item(section, item_1), 599);
         found = item_1;  SNK_KEEP(found);
     } else {  SNK_KEEP(section);
@@ -1804,19 +1764,18 @@ snakehead::list<snakehead::dict<snakehead::str,
         }
     }
             SNK_DROP(section);
-    snakehead::list<snakehead::dict<snakehead::str,
-            std::variant<snakehead::str, std::monostate>>> maps;  SNK_KEEP(maps);
-    if (vars.index() != 1) {
-        snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> given;
+    snakehead::list<snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>> maps;
+            SNK_KEEP(maps);
+    if (vars != snakehead::none) {
+        snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>> given;
                 SNK_KEEP(given);
         {
-            auto&& snk_held_62 = (*std::get_if<0>(&vars)).items();  SNK_KEEP(snk_held_62, vars);
+            auto&& snk_held_62 = (*vars).items();  SNK_KEEP(snk_held_62, vars);
             for (auto snk_held_61 : snk_held_62) {  SNK_KEEP(snk_held_61);
                 auto& [key, value] = snk_held_61;
                 // L606: given[self.optionxform(key)] = value
                 snakehead::str optionxform_1 = optionxform(key);
-                given.set(optionxform_1,
-                        std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
+                given.set(optionxform_1, snakehead::Optional<snakehead::str>{snakehead::some,
                         value});
             }
         }
@@ -1829,21 +1788,20 @@ snakehead::list<snakehead::dict<snakehead::str,
 }
 
 // L612: def _merged(self, section: str) -> "dict[str, str | None]":
-snakehead::dict<snakehead::str,
-        std::variant<snakehead::str, std::monostate>> RawConfigParser::_merged(
+snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>> RawConfigParser::_merged(
         snakehead::str section)
 {
-    SNK_LIB_FRAME(snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>>);
+    SNK_LIB_FRAME(snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>);
     SNK_ROOTS_IN(snakehead::ctx(), this, section,
-            (snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>>) merged);
+            (snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>) merged);
 
-    snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> merged =
-            _defaults.copy();  SNK_KEEP(merged);
+    snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>> merged = _defaults.copy();
+            SNK_KEEP(merged);
     if (_sections.contains(section)) {  SNK_KEEP(section);
         // L615: merged.update(self._sections[section])
-        snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> item_1 =
+        snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>> item_1 =
                 snakehead::unfilled<snakehead::dict<snakehead::str,
-                std::variant<snakehead::str, std::monostate>>>();
+                snakehead::Optional<snakehead::str>>>();
         SNK_REQUIRE(_sections.item(section, item_1), 615);
         merged.update(item_1);
     } else {  SNK_KEEP(section);
@@ -1860,9 +1818,9 @@ snakehead::str RawConfigParser::_raw(snakehead::str section, snakehead::str opti
     SNK_ROOTS_IN(snakehead::ctx(), this, section, option, fallback, (snakehead::str) name,
             (
             snakehead::list<snakehead::dict<snakehead::str,
-            std::variant<snakehead::str, std::monostate>>>) _maps_1,
-            (snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>>) mapping,
-            (std::variant<snakehead::str, std::monostate>) value);
+            snakehead::Optional<snakehead::str>>>) _maps_1,
+            (snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>) mapping,
+            (snakehead::Optional<snakehead::str>) value);
 
     if (section != default_section && !_sections.contains(section)) {  SNK_KEEP(section);
         return fallback;
@@ -1873,19 +1831,18 @@ snakehead::str RawConfigParser::_raw(snakehead::str section, snakehead::str opti
     //           if name in mapping:
     //               value = mapping[name]
     //               return fallback if value is None else value
-    snakehead::list<snakehead::dict<snakehead::str,
-            std::variant<snakehead::str, std::monostate>>> _maps_1 =
+    snakehead::list<snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>> _maps_1 =
             _maps(section,
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<1>});  SNK_KEEP(_maps_1); SNK_DROP(section); SNK_CHECK(623);
-    for (snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> mapping
-            : _maps_1) {  SNK_KEEP(mapping);
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+            snakehead::nothing});  SNK_KEEP(_maps_1); SNK_DROP(section); SNK_CHECK(623);
+    for (snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>> mapping : _maps_1) {
+                SNK_KEEP(mapping);
         if (mapping.contains(name)) {  SNK_KEEP(name);
             // L625: value = mapping[name]
-            std::variant<snakehead::str, std::monostate> item_1{};
+            snakehead::Optional<snakehead::str> item_1{};
             SNK_REQUIRE(mapping.item(name, item_1), 625);
-            std::variant<snakehead::str, std::monostate> value = item_1;  SNK_KEEP(value);
-            return value.index() == 1 ? fallback : *std::get_if<0>(&value);
+            snakehead::Optional<snakehead::str> value = item_1;  SNK_KEEP(value);
+            return value == snakehead::none ? fallback : *value;
         } else {  SNK_KEEP(name);
         }
     }
@@ -1895,22 +1852,22 @@ snakehead::str RawConfigParser::_raw(snakehead::str section, snakehead::str opti
 // L637: def get(self, section: str, option: str, *, raw: bool = False, vars: dict[str, str] | None
 //         = None, fallback: str | None = _UNSET) -> str | None:
 // Get an option value for a given section.
-std::variant<snakehead::str, std::monostate> RawConfigParser::get(snakehead::str section,
+snakehead::Optional<snakehead::str> RawConfigParser::get(snakehead::str section,
         snakehead::str option, bool raw,
-        std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> vars,
-        std::variant<snakehead::str, std::monostate> fallback)
+        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> vars,
+        snakehead::Optional<snakehead::str> fallback)
 {
-    SNK_LIB_FRAME(std::variant<snakehead::str, std::monostate>);
+    SNK_LIB_FRAME(snakehead::Optional<snakehead::str>);
     SNK_ROOTS_IN(snakehead::ctx(), this, section, option, vars, fallback,
             (
             snakehead::list<snakehead::dict<snakehead::str,
-            std::variant<snakehead::str, std::monostate>>>) maps, (snakehead::str) name,
+            snakehead::Optional<snakehead::str>>>) maps, (snakehead::str) name,
             (snakehead::shadow::ErasedWide) snk_held_63,
-            (snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>>) mapping,
-            (std::variant<snakehead::str, std::monostate>) value);
+            (snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>) mapping,
+            (snakehead::Optional<snakehead::str>) value);
 
     if (section != default_section && !_sections.contains(section)) {  SNK_KEEP(section);
-        if (fallback == std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
+        if (fallback == snakehead::Optional<snakehead::str>{snakehead::some,
                 ::snk::configparser::UNSET_}) {
             // L642: raise NoSectionError(section)
             SNK_RAISE(snakehead::init_rooted(snakehead::make<NoSectionError>(), section), 642);
@@ -1918,20 +1875,19 @@ std::variant<snakehead::str, std::monostate> RawConfigParser::get(snakehead::str
         return fallback;
     } else {  SNK_KEEP(section);
     }
-    snakehead::list<snakehead::dict<snakehead::str,
-            std::variant<snakehead::str, std::monostate>>> maps = _maps(section, vars);
-            SNK_KEEP(maps); SNK_DROP(vars); SNK_CHECK(644);
+    snakehead::list<snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>> maps =
+            _maps(section, vars);  SNK_KEEP(maps); SNK_DROP(vars); SNK_CHECK(644);
     snakehead::str name = optionxform(option);  SNK_KEEP(name);
     {
         auto&& snk_held_63 = maps;  SNK_KEEP(snk_held_63);
-        for (snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> mapping
+        for (snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>> mapping
                 : snk_held_63) {  SNK_KEEP(mapping);
             if (mapping.contains(name)) {  SNK_KEEP(name);
                 // L648: value = mapping[name]
-                std::variant<snakehead::str, std::monostate> item_1{};
+                snakehead::Optional<snakehead::str> item_1{};
                 SNK_REQUIRE(mapping.item(name, item_1), 648);
-                std::variant<snakehead::str, std::monostate> value = item_1;  SNK_KEEP(value);
-                if (value.index() == 1) {
+                snakehead::Optional<snakehead::str> value = item_1;  SNK_KEEP(value);
+                if (value == snakehead::none) {
                     // L650: raise TypeError(f"option {name!r} in section {section!r} has no value")
                     SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
                             snakehead::box(snakehead::format("option ", snakehead::repr(name),
@@ -1942,16 +1898,15 @@ std::variant<snakehead::str, std::monostate> RawConfigParser::get(snakehead::str
                 }
                 // L653: return self._interpolation.before_get(self, section, name, value, maps)
                 snakehead::str before_get_1 =
-                        _interpolation->before_get(this, section, name, *std::get_if<0>(&value),
-                        maps);  SNK_KEEP(value); SNK_DROP(value); SNK_CHECK(653);
-                return std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                        before_get_1};
+                        _interpolation->before_get(this, section, name, *value, maps);
+                        SNK_KEEP(value); SNK_DROP(value); SNK_CHECK(653);
+                return snakehead::Optional<snakehead::str>{snakehead::some, before_get_1};
             } else {  SNK_KEEP(name);
             }
         }
     }
             SNK_DROP(option);
-    if (fallback == std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
+    if (fallback == snakehead::Optional<snakehead::str>{snakehead::some,
             ::snk::configparser::UNSET_}) {
         // L655: raise NoOptionError(name, section)
         SNK_RAISE(snakehead::init_rooted(snakehead::make<NoOptionError>(), name, section), 655);
@@ -1961,17 +1916,17 @@ std::variant<snakehead::str, std::monostate> RawConfigParser::get(snakehead::str
 
 // L666: def getint(self, section: str, option: str, *, raw: bool = False, vars: dict[str, str] |
 //         None = None, fallback: int | None = None) -> int | None:
-std::variant<snakehead::Int, std::monostate> RawConfigParser::getint(snakehead::str section,
+snakehead::Optional<snakehead::Int> RawConfigParser::getint(snakehead::str section,
         snakehead::str option, bool raw,
-        std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> vars,
-        std::variant<snakehead::Int, std::monostate> fallback)
+        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> vars,
+        snakehead::Optional<snakehead::Int> fallback)
 {
-    SNK_LIB_FRAME(std::variant<snakehead::Int, std::monostate>);
+    SNK_LIB_FRAME(snakehead::Optional<snakehead::Int>);
     SNK_ROOTS_IN(snakehead::ctx(), this, section, option, vars, fallback);
 
     // L668: if fallback is not None and self._missing(section, option, vars):
     //           return fallback
-    if (fallback.index() != 1) {
+    if (fallback != snakehead::none) {
         bool _missing_1 = _missing(section, option, vars);  SNK_CHECK(668);
         if (_missing_1) {
             return fallback;
@@ -1979,27 +1934,26 @@ std::variant<snakehead::Int, std::monostate> RawConfigParser::getint(snakehead::
     }
             SNK_DROP(fallback);
     // L670: return int(self.get(section, option, raw=raw, vars=vars))
-    std::variant<snakehead::str, std::monostate> get_1 =
+    snakehead::Optional<snakehead::str> get_1 =
             get(section, option, raw, vars,
             ::snk::configparser::snk_h_default_RawConfigParserZd_getZd_fallback);
             SNK_DROP(option, section, vars); SNK_CHECK(670);
     snakehead::str tmp_1 = snakehead::overload_member<0>(get_1, "RawConfigParser.get", "str",
             "str|NoneType");  SNK_CHECK(670);
     snakehead::Int tmp_2 = snakehead::parse_int(tmp_1);  SNK_CHECK(670);
-    return std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, tmp_2};
+    return snakehead::Optional<snakehead::Int>{snakehead::some, tmp_2};
 }
 
 // L672: def _missing(self, section: str, option: str, vars: dict[str, str] | None) -> bool:
 bool RawConfigParser::_missing(snakehead::str section, snakehead::str option,
-        std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> vars)
+        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> vars)
 {
     SNK_LIB_FRAME(bool);
     SNK_ROOTS_IN(snakehead::ctx(), this, section, option, vars, (snakehead::str) name,
             (
             snakehead::list<snakehead::dict<snakehead::str,
-            std::variant<snakehead::str, std::monostate>>>) _maps_1,
-            (
-            snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>>) mapping);
+            snakehead::Optional<snakehead::str>>>) _maps_1,
+            (snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>) mapping);
 
     if (section != default_section && !_sections.contains(section)) {  SNK_KEEP(section);
         return true;
@@ -2009,11 +1963,10 @@ bool RawConfigParser::_missing(snakehead::str section, snakehead::str option,
     // L676: for mapping in self._maps(section, vars):
     //           if name in mapping:
     //               return False
-    snakehead::list<snakehead::dict<snakehead::str,
-            std::variant<snakehead::str, std::monostate>>> _maps_1 = _maps(section, vars);
-            SNK_KEEP(_maps_1); SNK_DROP(section, vars); SNK_CHECK(676);
-    for (snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> mapping
-            : _maps_1) {  SNK_KEEP(mapping);
+    snakehead::list<snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>> _maps_1 =
+            _maps(section, vars);  SNK_KEEP(_maps_1); SNK_DROP(section, vars); SNK_CHECK(676);
+    for (snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>> mapping : _maps_1) {
+                SNK_KEEP(mapping);
         if (mapping.contains(name)) {  SNK_KEEP(name);
             return false;
         } else {  SNK_KEEP(name);
@@ -2025,21 +1978,21 @@ bool RawConfigParser::_missing(snakehead::str section, snakehead::str option,
 // L687: def getfloat(self, section: str, option: str, *, raw: bool = False, vars: dict[str, str] |
 //         None = None, fallback: float | None = None) -> float:
 double RawConfigParser::getfloat(snakehead::str section, snakehead::str option, bool raw,
-        std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> vars,
-        std::variant<double, std::monostate> fallback)
+        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> vars,
+        snakehead::Optional<double> fallback)
 {
     SNK_LIB_FRAME(double);  SNK_ROOTS_IN(snakehead::ctx(), this, section, option, vars);
 
     // L689: if fallback is not None and self._missing(section, option, vars):
     //           return fallback
-    if (fallback.index() != 1) {
+    if (fallback != snakehead::none) {
         bool _missing_1 = _missing(section, option, vars);  SNK_CHECK(689);
         if (_missing_1) {
-            return *std::get_if<0>(&fallback);
+            return *fallback;
         }
     }
     // L691: return float(self.get(section, option, raw=raw, vars=vars))
-    std::variant<snakehead::str, std::monostate> get_1 =
+    snakehead::Optional<snakehead::str> get_1 =
             get(section, option, raw, vars,
             ::snk::configparser::snk_h_default_RawConfigParserZd_getZd_fallback);
             SNK_DROP(option, section, vars); SNK_CHECK(691);
@@ -2052,21 +2005,21 @@ double RawConfigParser::getfloat(snakehead::str section, snakehead::str option, 
 // L699: def getboolean(self, section: str, option: str, *, raw: bool = False, vars: dict[str, str]
 //         | None = None, fallback: bool | None = None) -> bool:
 bool RawConfigParser::getboolean(snakehead::str section, snakehead::str option, bool raw,
-        std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> vars,
-        std::variant<bool, std::monostate> fallback)
+        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> vars,
+        snakehead::Optional<bool> fallback)
 {
     SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(snakehead::ctx(), this, section, option, vars);
 
     // L701: if fallback is not None and self._missing(section, option, vars):
     //           return fallback
-    if (fallback.index() != 1) {
+    if (fallback != snakehead::none) {
         bool _missing_1 = _missing(section, option, vars);  SNK_CHECK(701);
         if (_missing_1) {
-            return *std::get_if<0>(&fallback);
+            return *fallback;
         }
     }
     // L703: return self._convert_to_boolean(self.get(section, option, raw=raw, vars=vars))
-    std::variant<snakehead::str, std::monostate> get_1 =
+    snakehead::Optional<snakehead::str> get_1 =
             get(section, option, raw, vars,
             ::snk::configparser::snk_h_default_RawConfigParserZd_getZd_fallback);
             SNK_DROP(option, section, vars); SNK_CHECK(703);
@@ -2081,35 +2034,33 @@ bool RawConfigParser::getboolean(snakehead::str section, snakehead::str option, 
 // Return a list of (name, value) tuples for each option in a section.
 snakehead::list<std::pair<snakehead::str, snakehead::str>> RawConfigParser::items(
         snakehead::str section, bool raw,
-        std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> vars)
+        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> vars)
 {
     SNK_LIB_FRAME(snakehead::list<std::pair<snakehead::str, snakehead::str>>);
     SNK_ROOTS_IN(snakehead::ctx(), this, section, vars,
-            (snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>>) d,
+            (snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>) d,
             (snakehead::list<snakehead::str>) orig_keys,
             (snakehead::shadow::ErasedWide) snk_held_65,
             (snakehead::shadow::ErasedWide) snk_held_64,
             (snakehead::list<std::pair<snakehead::str, snakehead::str>>) pairs,
-            (snakehead::str) option, (std::variant<snakehead::str, std::monostate>) found);
+            (snakehead::str) option, (snakehead::Optional<snakehead::str>) found);
 
     if (section != default_section && !_sections.contains(section)) {  SNK_KEEP(section);
         // L708: raise NoSectionError(section)
         SNK_RAISE(snakehead::init_rooted(snakehead::make<NoSectionError>(), section), 708);
     } else {  SNK_KEEP(section);
     }
-    snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> d =
-            _merged(section);  SNK_KEEP(d); SNK_CHECK(709);
+    snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>> d = _merged(section);
+            SNK_KEEP(d); SNK_CHECK(709);
     snakehead::list<snakehead::str> orig_keys = d.keys_view().list();  SNK_KEEP(orig_keys);
-    if (vars.index() != 1) {
+    if (vars != snakehead::none) {
         {
-            auto&& snk_held_65 = (*std::get_if<0>(&vars)).items();  SNK_KEEP(snk_held_65, vars);
+            auto&& snk_held_65 = (*vars).items();  SNK_KEEP(snk_held_65, vars);
             for (auto snk_held_64 : snk_held_65) {  SNK_KEEP(snk_held_64);
                 auto& [key, value] = snk_held_64;
                 // L713: d[self.optionxform(key)] = value
                 snakehead::str optionxform_1 = optionxform(key);
-                d.set(optionxform_1,
-                        std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                        value});
+                d.set(optionxform_1, snakehead::Optional<snakehead::str>{snakehead::some, value});
             }
         }
                 SNK_CHECK(712);
@@ -2117,10 +2068,10 @@ snakehead::list<std::pair<snakehead::str, snakehead::str>> RawConfigParser::item
     snakehead::list<std::pair<snakehead::str, snakehead::str>> pairs;  SNK_KEEP(pairs);
     for (snakehead::str option : orig_keys) {  SNK_KEEP(option);
         // L716: found = d[option]
-        std::variant<snakehead::str, std::monostate> item_1{};
+        snakehead::Optional<snakehead::str> item_1{};
         SNK_REQUIRE(d.item(option, item_1), 716);
-        std::variant<snakehead::str, std::monostate> found = item_1;  SNK_KEEP(found);
-        if (found.index() == 1) {
+        snakehead::Optional<snakehead::str> found = item_1;  SNK_KEEP(found);
+        if (found == snakehead::none) {
             // L718: raise TypeError(f"option {option!r} in section {section!r} has no value")
             SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
                     snakehead::box(snakehead::format("option ", snakehead::repr(option),
@@ -2128,15 +2079,13 @@ snakehead::list<std::pair<snakehead::str, snakehead::str>> RawConfigParser::item
         }
         if (!raw) {
             // L720: found = self._interpolation.before_get(self, section, option, found, [d])
-            snakehead::str before_get_1 = _interpolation->before_get(this, section, option,
-                    *std::get_if<0>(&found),
+            snakehead::str before_get_1 = _interpolation->before_get(this, section, option, *found,
                     snakehead::list<snakehead::dict<snakehead::str,
-                    std::variant<snakehead::str, std::monostate>>>{d});
-                    SNK_KEEP(found); SNK_CHECK(720);
-            found = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                    before_get_1};  SNK_KEEP(found);
+                    snakehead::Optional<snakehead::str>>>{d});  SNK_KEEP(found); SNK_CHECK(720);
+            found = snakehead::Optional<snakehead::str>{snakehead::some, before_get_1};
+                    SNK_KEEP(found);
         }
-        pairs.append(std::pair<snakehead::str, snakehead::str>{option, *std::get_if<0>(&found)});
+        pairs.append(std::pair<snakehead::str, snakehead::str>{option, *found});
                 SNK_KEEP(found); SNK_DROP(found);
     }
     return pairs;
@@ -2164,75 +2113,73 @@ std::pair<snakehead::str, SectionProxy*> RawConfigParser::popitem()
 
 // L732: def has_option(self, section: str | None, option: str) -> bool:
 // Check for the existence of a given option in a given section.
-bool RawConfigParser::has_option(std::variant<snakehead::str, std::monostate> section,
-        snakehead::str option)
+bool RawConfigParser::has_option(snakehead::Optional<snakehead::str> section, snakehead::str option)
 {
     SNK_LIB_FRAME(bool);
     SNK_ROOTS_IN(snakehead::ctx(), this, section, option, (snakehead::str) name,
-            (snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>>) item_1);
+            (snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>) item_1);
 
-    if (section.index() == 1 || snakehead::len(*std::get_if<0>(&section)) == 0 ||
-            *std::get_if<0>(&section) == default_section) {  SNK_KEEP(section);
+    if (section == snakehead::none || snakehead::len(*section) == 0 ||
+            *section == default_section) {  SNK_KEEP(section);
         // L735: return self.optionxform(option) in self._defaults
         snakehead::str optionxform_1 = optionxform(option);
         return _defaults.contains(optionxform_1);
     } else {  SNK_KEEP(section);
     }
-    if (!_sections.contains(*std::get_if<0>(&section))) {  SNK_KEEP(section);
+    if (!_sections.contains(*section)) {  SNK_KEEP(section);
         return false;
     } else {  SNK_KEEP(section);
     }
     snakehead::str name = optionxform(option);  SNK_KEEP(name); SNK_DROP(option);
     // L739: return name in self._sections[section] or name in self._defaults
-    snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> item_1 =
+    snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>> item_1 =
             snakehead::unfilled<snakehead::dict<snakehead::str,
-            std::variant<snakehead::str, std::monostate>>>();
-    SNK_REQUIRE(_sections.item(*std::get_if<0>(&section), item_1), 739);
+            snakehead::Optional<snakehead::str>>>();
+    SNK_REQUIRE(_sections.item(*section, item_1), 739);
             SNK_KEEP(item_1, section); SNK_DROP(section);
     return item_1.contains(name) || _defaults.contains(name);
 }
 
 // L741: def set(self, section: str | None, option: str, value: str | None = None) -> None:
 // Set an option.
-void RawConfigParser::set(std::variant<snakehead::str, std::monostate> section,
-        snakehead::str option, std::variant<snakehead::str, std::monostate> value)
+void RawConfigParser::set(snakehead::Optional<snakehead::str> section, snakehead::str option,
+        snakehead::Optional<snakehead::str> value)
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS_IN(snakehead::ctx(), this, section, option, value,
-            (snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>>) snk_u,
-            (snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>>) item_1);
+            (snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>) snk_u,
+            (snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>) item_1);
 
-    if (value.index() != 1 && snakehead::len(*std::get_if<0>(&value)) != 0) {  SNK_KEEP(value);
+    if (snakehead::truthy(value)) {  SNK_KEEP(value);
         // L744: value = self._interpolation.before_set(self, "" if section is None else section,
         //         option, value)
         snakehead::str before_set_1 = _interpolation->before_set(this,
-                section.index() == 1 ? "" : *std::get_if<0>(&section), option,
-                *std::get_if<0>(&value));  SNK_KEEP(section, value); SNK_CHECK(744);
-        value = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, before_set_1};
+                section == snakehead::none ? "" : *section, option, *value);
+                SNK_KEEP(section, value); SNK_CHECK(744);
+        value = snakehead::Optional<snakehead::str>{snakehead::some, before_set_1};
                 SNK_KEEP(value);
     } else {  SNK_KEEP(value);
     }
-    if (section.index() == 1 || snakehead::len(*std::get_if<0>(&section)) == 0 ||
-            *std::get_if<0>(&section) == default_section) {  SNK_KEEP(section);
+    if (section == snakehead::none || snakehead::len(*section) == 0 ||
+            *section == default_section) {  SNK_KEEP(section);
         // L746: self._defaults[self.optionxform(option)] = value
-        snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> snk_u =
-                _defaults;  SNK_KEEP(snk_u);
+        snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>> snk_u = _defaults;
+                SNK_KEEP(snk_u);
         snakehead::str optionxform_1 = optionxform(option);
         snk_u.set(optionxform_1, value);  SNK_DROP(snk_u);
         return;
     } else {  SNK_KEEP(section);
     }
-    if (!_sections.contains(*std::get_if<0>(&section))) {  SNK_KEEP(section);
+    if (!_sections.contains(*section)) {  SNK_KEEP(section);
         // L749: raise NoSectionError(section)
-        SNK_RAISE(snakehead::init_rooted(snakehead::make<NoSectionError>(),
-                *std::get_if<0>(&section)), 749);
+        SNK_RAISE(snakehead::init_rooted(snakehead::make<NoSectionError>(), *section), 749);
     } else {  SNK_KEEP(section);
     }
     // L750: self._sections[section][self.optionxform(option)] = value
-    snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> item_1 =
+    snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>> item_1 =
             snakehead::unfilled<snakehead::dict<snakehead::str,
-            std::variant<snakehead::str, std::monostate>>>();
-    SNK_REQUIRE(_sections.item(*std::get_if<0>(&section), item_1), 750);
+            snakehead::Optional<snakehead::str>>>();
+    SNK_REQUIRE(_sections.item(*section, item_1), 750);
             SNK_KEEP(item_1, section); SNK_DROP(section);
     snakehead::str optionxform_2 = optionxform(option);
     item_1.set(optionxform_2, value);
@@ -2269,7 +2216,7 @@ void RawConfigParser::write(::snk::io::TextIOBase* fp, bool space_around_delimit
 // L762: def _write_section(self, fp: TextIO, section_name: str, options: "dict[str, str | None]",
 //         delimiter: str) -> None:
 void RawConfigParser::_write_section(::snk::io::TextIOBase* fp, snakehead::str section_name,
-        snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> options,
+        snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>> options,
         snakehead::str delimiter)
 {
     SNK_LIB_FRAME(void);
@@ -2284,9 +2231,9 @@ void RawConfigParser::_write_section(::snk::io::TextIOBase* fp, snakehead::str s
             auto& [key, value] = snk_held_69;
             _validate_key_contents(key);  SNK_CHECK(765);
             snakehead::str text = "";  SNK_KEEP(text);
-            if (value.index() != 1) {
+            if (value != snakehead::none) {
                 text = delimiter + _interpolation->before_write(this, section_name, key,
-                        *std::get_if<0>(&value)).replace("\n", "\n\t");  SNK_KEEP(text);
+                        *value).replace("\n", "\n\t");  SNK_KEEP(text);
             } else if (!_allow_no_value) {
                 text = delimiter + "None";  SNK_KEEP(text);
             }
@@ -2304,8 +2251,7 @@ bool RawConfigParser::remove_option(snakehead::str section, snakehead::str optio
 {
     SNK_LIB_FRAME(bool);
 
-    snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> sectdict =
-            _defaults;
+    snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>> sectdict = _defaults;
             SNK_ROOTS_IN(snakehead::ctx(), this, section, option, sectdict, (snakehead::str) name);
     if (snakehead::len(section) != 0 && section != default_section) {
         if (!_sections.contains(section)) {  SNK_KEEP(section);
@@ -2314,9 +2260,9 @@ bool RawConfigParser::remove_option(snakehead::str section, snakehead::str optio
         } else {  SNK_KEEP(section);
         }
         // L780: sectdict = self._sections[section]
-        snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> item_1 =
+        snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>> item_1 =
                 snakehead::unfilled<snakehead::dict<snakehead::str,
-                std::variant<snakehead::str, std::monostate>>>();
+                snakehead::Optional<snakehead::str>>>();
         SNK_REQUIRE(_sections.item(section, item_1), 780);
         sectdict = item_1;  SNK_KEEP(sectdict);
     }
@@ -2364,15 +2310,15 @@ void RawConfigParser::snk_u_ZuZusetitem_Zu(snakehead::str key,
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS_IN(snakehead::ctx(), this, key, value,
-            (snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>>) item_1);
+            (snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>) item_1);
 
     if (key == default_section) {
         _defaults.clear();
     } else if (_sections.contains(key)) {  SNK_KEEP(key);
         // L804: self._sections[key].clear()
-        snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> item_1 =
+        snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>> item_1 =
                 snakehead::unfilled<snakehead::dict<snakehead::str,
-                std::variant<snakehead::str, std::monostate>>>();
+                snakehead::Optional<snakehead::str>>>();
         SNK_REQUIRE(_sections.item(key, item_1), 804);  SNK_KEEP(item_1);
         item_1.clear();  SNK_DROP(item_1);
     } else {  SNK_KEEP(key);
@@ -2466,8 +2412,8 @@ snakehead::list<ParsingError*> RawConfigParser::_read_inner(snakehead::list<snak
     snakehead::set<std::pair<snakehead::str, snakehead::str>> elements_added;
     snakehead::set<snakehead::str> sections_added;
     snakehead::list<ParsingError*> errors;
-    std::variant<snakehead::str, std::monostate> sectname =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
+    snakehead::Optional<snakehead::str> sectname =
+            snakehead::Optional<snakehead::str>{snakehead::nothing};
     snakehead::str optname = "";
     snakehead::Int indent_level = 0;
     std::int64_t lineno = 0;
@@ -2475,21 +2421,18 @@ snakehead::list<ParsingError*> RawConfigParser::_read_inner(snakehead::list<snak
                     sections_added, errors, sectname, optname, indent_level, (snakehead::str) line,
                     (snakehead::str) trimmed, (snakehead::str) sub_1, (snakehead::str) clean,
                     (
-                    std::variant<snakehead::dict<snakehead::str, snakehead::list<snakehead::str>>,
-                    std::monostate>) values, (snakehead::list<snakehead::str>) item_1,
+                    snakehead::Optional<snakehead::dict<snakehead::str,
+                    snakehead::list<snakehead::str>>>) values,
+                    (snakehead::list<snakehead::str>) item_1,
                     (::snk::re::Match<snakehead::str>*) first, (snakehead::Int) value_1,
                     (snakehead::Int) cur_indent, (snakehead::list<snakehead::str>) item_2,
                     (::snk::re::Match<snakehead::str>*) header,
-                    (std::variant<snakehead::str, std::monostate>) found, (snakehead::str) section,
+                    (snakehead::Optional<snakehead::str>) found, (snakehead::str) section,
                     (::snk::re::Match<snakehead::str>*) mo,
-                    (std::variant<snakehead::str, std::monostate>) name,
-                    (std::variant<snakehead::str, std::monostate>) optval,
-                    (
-                    snakehead::dict<snakehead::str,
-                    std::variant<snakehead::str, std::monostate>>) value_2,
-                    (
-                    snakehead::dict<snakehead::str,
-                    std::variant<snakehead::str, std::monostate>>) store,
+                    (snakehead::Optional<snakehead::str>) name,
+                    (snakehead::Optional<snakehead::str>) optval,
+                    (snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>) value_2,
+                    (snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>) store,
                     (snakehead::dict<snakehead::str, snakehead::list<snakehead::str>>) item_5,
                     (snakehead::dict<snakehead::str, snakehead::list<snakehead::str>>) item_6);
     for (snakehead::str line : lines) {  SNK_KEEP(line);
@@ -2501,21 +2444,21 @@ snakehead::list<ParsingError*> RawConfigParser::_read_inner(snakehead::list<snak
                 snakehead::str>{std::in_place_index<1>, ""}, trimmed, 0);
                 SNK_KEEP(sub_1); SNK_CHECK(856);
         snakehead::str clean = sub_1.rstrip();  SNK_KEEP(clean); SNK_DROP(sub_1);
-        std::variant<snakehead::dict<snakehead::str, snakehead::list<snakehead::str>>,
-                std::monostate> values =
-                snakehead::unset<std::variant<snakehead::dict<snakehead::str,
-                snakehead::list<snakehead::str>>, std::monostate>>();  SNK_KEEP(values);
+        snakehead::Optional<snakehead::dict<snakehead::str,
+                snakehead::list<snakehead::str>>> values =
+                snakehead::unset<snakehead::Optional<snakehead::dict<snakehead::str,
+                snakehead::list<snakehead::str>>>>();  SNK_KEEP(values);
         if (snakehead::len(clean) == 0) {
             if (_empty_lines_in_values) {
-                if (trimmed == clean && sectname.index() != 1 && snakehead::len(optname) != 0) {
-                    values = parsed.get_or_none(*std::get_if<0>(&sectname));
-                            SNK_KEEP(values, sectname);
-                    if (values.index() != 1 && (*std::get_if<0>(&values)).contains(optname)) {
+                if (trimmed == clean && sectname != snakehead::none &&
+                        snakehead::len(optname) != 0) {
+                    values = parsed.get_or_none(*sectname);  SNK_KEEP(values, sectname);
+                    if (values != snakehead::none && (*values).contains(optname)) {
                                 SNK_KEEP(optname, values);
                         // L862: values[optname].append("")  # newlines added at join
                         snakehead::list<snakehead::str> item_1 =
                                 snakehead::unfilled<snakehead::list<snakehead::str>>();
-                        SNK_REQUIRE((*std::get_if<0>(&values)).item(optname, item_1), 862);
+                        SNK_REQUIRE((*values).item(optname, item_1), 862);
                                 SNK_KEEP(item_1, values);
                         item_1.append("");  SNK_DROP(item_1);
                     } else {  SNK_KEEP(optname, values);
@@ -2532,7 +2475,7 @@ snakehead::list<ParsingError*> RawConfigParser::_read_inner(snakehead::list<snak
                 SNK_KEEP(first); SNK_CHECK(866);
         // L867: cur_indent = first.start() if first is not None else 0
         snakehead::Int value_1;  SNK_KEEP(value_1);
-        if (first != nullptr) {
+        if (first != snakehead::none) {
             snakehead::Int start_1 = first->start(
                     std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 0});
                     SNK_CHECK(867);
@@ -2541,9 +2484,10 @@ snakehead::list<ParsingError*> RawConfigParser::_read_inner(snakehead::list<snak
             value_1 = snakehead::Int(0);  SNK_KEEP(value_1);
         }
         snakehead::Int cur_indent = value_1;  SNK_KEEP(cur_indent);
-        if (sectname.index() != 1 && snakehead::len(optname) != 0 && cur_indent > indent_level) {
-            values = parsed.get_or_none(*std::get_if<0>(&sectname));  SNK_KEEP(values, sectname);
-            if (values.index() == 1 || !(*std::get_if<0>(&values)).contains(optname)) {
+        if (sectname != snakehead::none && snakehead::len(optname) != 0 &&
+                cur_indent > indent_level) {
+            values = parsed.get_or_none(*sectname);  SNK_KEEP(values, sectname);
+            if (values == snakehead::none || !(*values).contains(optname)) {
                         SNK_KEEP(optname, values);
                 // L871: raise MultilineContinuationError(fpname, lineno, line)
                 MultilineContinuationError* multilinecontinuationerror_1 =
@@ -2555,8 +2499,7 @@ snakehead::list<ParsingError*> RawConfigParser::_read_inner(snakehead::list<snak
             // L872: values[optname].append(clean)
             snakehead::list<snakehead::str> item_2 =
                     snakehead::unfilled<snakehead::list<snakehead::str>>();
-            SNK_REQUIRE((*std::get_if<0>(&values)).item(optname, item_2), 872);
-                    SNK_KEEP(item_2, values);
+            SNK_REQUIRE((*values).item(optname, item_2), 872);  SNK_KEEP(item_2, values);
             item_2.append(clean);  SNK_DROP(item_2);
             continue;
         }
@@ -2565,80 +2508,76 @@ snakehead::list<ParsingError*> RawConfigParser::_read_inner(snakehead::list<snak
         ::snk::re::Match<snakehead::str>* header =
                 SECTCRE->match(clean, 0, std::int64_t{4611686018427387903});
                 SNK_KEEP(header); SNK_CHECK(875);
-        if (header == nullptr && sectname.index() == 1) {
+        if (header == snakehead::none && sectname == snakehead::none) {
             // L877: raise MissingSectionHeaderError(fpname, lineno, line)
             MissingSectionHeaderError* missingsectionheadererror_1 =
                     snakehead::init_rooted(snakehead::make<MissingSectionHeaderError>(), fpname,
                     snakehead::small(lineno), line);  SNK_CHECK(877);
             SNK_RAISE(missingsectionheadererror_1, 877);
         }
-        if (header != nullptr) {
-            std::variant<snakehead::str, std::monostate> found =
+        if (header != snakehead::none) {
+            snakehead::Optional<snakehead::str> found =
                     header->group(std::variant<snakehead::Int, snakehead::str>{
                     std::in_place_index<1>, "header"});  SNK_KEEP(found); SNK_CHECK(879);
-            sectname = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                    found.index() == 1 ? "" : *std::get_if<0>(&found)};
+            sectname = snakehead::Optional<snakehead::str>{snakehead::some,
+                    found == snakehead::none ? "" : *found};
                     SNK_KEEP(sectname, found); SNK_DROP(found);
-            if (_sections.contains(*std::get_if<0>(&sectname))) {  SNK_KEEP(sectname);
-                if (_strict && sections_added.contains(*std::get_if<0>(&sectname))) {
-                            SNK_KEEP(sectname);
+            if (_sections.contains(*sectname)) {  SNK_KEEP(sectname);
+                if (_strict && sections_added.contains(*sectname)) {  SNK_KEEP(sectname);
                     // L883: raise DuplicateSectionError(sectname, fpname, lineno)
                     DuplicateSectionError* duplicatesectionerror_1 =
                             snakehead::init_rooted(snakehead::make<DuplicateSectionError>(),
-                            *std::get_if<0>(&sectname),
-                            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                            fpname},
-                            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                            lineno});  SNK_KEEP(sectname); SNK_CHECK(883);
+                            *sectname, snakehead::Optional<snakehead::str>{snakehead::some, fpname},
+                            snakehead::Optional<snakehead::Int>{snakehead::some, lineno});
+                            SNK_KEEP(sectname); SNK_CHECK(883);
                     SNK_RAISE(duplicatesectionerror_1, 883);
                 } else {  SNK_KEEP(sectname);
                 }
-                sections_added.add(*std::get_if<0>(&sectname));  SNK_KEEP(sectname);
+                sections_added.add(*sectname);  SNK_KEEP(sectname);
             } else {  SNK_KEEP(sectname);
-                if (*std::get_if<0>(&sectname) != default_section) {  SNK_KEEP(sectname);
-                    _sections.set(*std::get_if<0>(&sectname),
-                            snakehead::dict<snakehead::str,
-                            std::variant<snakehead::str, std::monostate>>());  SNK_KEEP(sectname);
-                    _proxies.set(*std::get_if<0>(&sectname),
-                            snakehead::init(snakehead::make<SectionProxy>(), this,
-                            *std::get_if<0>(&sectname)));  SNK_KEEP(sectname);
-                    sections_added.add(*std::get_if<0>(&sectname));  SNK_KEEP(sectname);
+                if (*sectname != default_section) {  SNK_KEEP(sectname);
+                    _sections.set(*sectname,
+                            snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>());
+                            SNK_KEEP(sectname);
+                    _proxies.set(*sectname, snakehead::init(snakehead::make<SectionProxy>(), this,
+                            *sectname));  SNK_KEEP(sectname);
+                    sections_added.add(*sectname);  SNK_KEEP(sectname);
                 } else {  SNK_KEEP(sectname);
                 }
             }
             optname = "";  SNK_KEEP(optname);
             continue;
         }
-        snakehead::str section = sectname.index() == 1 ? "" : *std::get_if<0>(&sectname);
+        snakehead::str section = sectname == snakehead::none ? "" : *sectname;
                 SNK_KEEP(section, sectname);
         ::snk::re::Match<snakehead::str>* mo =
                 _optcre->match(clean, 0, std::int64_t{4611686018427387903});
                 SNK_KEEP(mo); SNK_DROP(clean); SNK_CHECK(892);
-        if (mo == nullptr) {
+        if (mo == snakehead::none) {
             // L894: errors.append(ParsingError(fpname, lineno, line))
             ParsingError* parsingerror_1 =
                     snakehead::init_rooted(snakehead::make<ParsingError>(), fpname,
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, lineno},
-                    line);  SNK_CHECK(894);
+                    snakehead::Optional<snakehead::Int>{snakehead::some, lineno}, line);
+                    SNK_CHECK(894);
             errors.append(parsingerror_1);
             continue;
         }
-        std::variant<snakehead::str, std::monostate> name =
+        snakehead::Optional<snakehead::str> name =
                 mo->group(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>,
                 "option"});  SNK_KEEP(name); SNK_CHECK(896);
-        std::variant<snakehead::str, std::monostate> optval =
+        snakehead::Optional<snakehead::str> optval =
                 mo->group(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>,
                 "value"});  SNK_KEEP(optval); SNK_CHECK(897);
-        if (!(name.index() != 1 && snakehead::len(*std::get_if<0>(&name)) != 0)) {  SNK_KEEP(name);
+        if (!snakehead::truthy(name)) {  SNK_KEEP(name);
             // L899: errors.append(ParsingError(fpname, lineno, line))
             ParsingError* parsingerror_2 =
                     snakehead::init_rooted(snakehead::make<ParsingError>(), fpname,
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, lineno},
-                    line);  SNK_CHECK(899);
+                    snakehead::Optional<snakehead::Int>{snakehead::some, lineno}, line);
+                    SNK_CHECK(899);
             errors.append(parsingerror_2);
         } else {  SNK_KEEP(name);
         }
-        optname = optionxform(name.index() == 1 ? "" : (*std::get_if<0>(&name)).rstrip());
+        optname = optionxform(name == snakehead::none ? "" : (*name).rstrip());
                 SNK_KEEP(optname, name); SNK_DROP(name);
         if (_strict &&
                 elements_added.contains(std::pair<snakehead::str, snakehead::str>{section,
@@ -2646,31 +2585,29 @@ snakehead::list<ParsingError*> RawConfigParser::_read_inner(snakehead::list<snak
             // L902: raise DuplicateOptionError(section, optname, fpname, lineno)
             DuplicateOptionError* duplicateoptionerror_1 =
                     snakehead::init_rooted(snakehead::make<DuplicateOptionError>(), section,
-                    optname, std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                    fpname}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                    lineno});  SNK_CHECK(902);
+                    optname, snakehead::Optional<snakehead::str>{snakehead::some, fpname},
+                    snakehead::Optional<snakehead::Int>{snakehead::some, lineno});  SNK_CHECK(902);
             SNK_RAISE(duplicateoptionerror_1, 902);
         }
         elements_added.add(std::pair<snakehead::str, snakehead::str>{section, optname});
         // L904: store = self._defaults if section == self.default_section else
         //         self._sections[section]
-        snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> value_2 =
+        snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>> value_2 =
                 snakehead::unset<snakehead::dict<snakehead::str,
-                std::variant<snakehead::str, std::monostate>>>();  SNK_KEEP(value_2);
+                snakehead::Optional<snakehead::str>>>();  SNK_KEEP(value_2);
         if (section == default_section) {
             value_2 = _defaults;  SNK_KEEP(value_2);
         } else {
-            snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> item_3 =
+            snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>> item_3 =
                     snakehead::unfilled<snakehead::dict<snakehead::str,
-                    std::variant<snakehead::str, std::monostate>>>();
+                    snakehead::Optional<snakehead::str>>>();
             SNK_REQUIRE(_sections.item(section, item_3), 904);
             value_2 = item_3;  SNK_KEEP(value_2);
         }
-        snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> store =
-                value_2;  SNK_KEEP(store); SNK_DROP(value_2);
-        if (optval.index() != 1) {
-            store.set(optname, std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                    ""});
+        snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>> store = value_2;
+                SNK_KEEP(store); SNK_DROP(value_2);
+        if (optval != snakehead::none) {
+            store.set(optname, snakehead::Optional<snakehead::str>{snakehead::some, ""});
             if (!parsed.contains(section)) {  SNK_KEEP(section);
                 parsed.set(section,
                         snakehead::dict<snakehead::str, snakehead::list<snakehead::str>>());
@@ -2678,16 +2615,14 @@ snakehead::list<ParsingError*> RawConfigParser::_read_inner(snakehead::list<snak
             }
             // L909: parsed[section][optname] = [optval.strip()]
             snakehead::list<snakehead::str> snk_u =
-                    snakehead::list<snakehead::str>{(*std::get_if<0>(&optval)).strip()};
-                    SNK_KEEP(optval);
+                    snakehead::list<snakehead::str>{(*optval).strip()};  SNK_KEEP(optval);
             snakehead::dict<snakehead::str, snakehead::list<snakehead::str>> item_4 =
                     snakehead::unfilled<snakehead::dict<snakehead::str,
                     snakehead::list<snakehead::str>>>();
             SNK_REQUIRE(parsed.item(section, item_4), 909);
             item_4.set(optname, snk_u);
         } else {
-            store.set(optname,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            store.set(optname, snakehead::Optional<snakehead::str>{snakehead::nothing});
             // L912: if section in parsed and optname in parsed[section]:
             //           del parsed[section][optname]
             if (parsed.contains(section)) {  SNK_KEEP(section);
@@ -2721,8 +2656,8 @@ void RawConfigParser::_join_multiline_values(
     SNK_LIB_FRAME(void);
     SNK_ROOTS_IN(snakehead::ctx(), this, parsed, (snakehead::shadow::ErasedWide) snk_held_72,
             (snakehead::shadow::ErasedWide) snk_held_71,
-            (snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>>) value_1,
-            (snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>>) store,
+            (snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>) value_1,
+            (snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>) store,
             (snakehead::shadow::ErasedWide) snk_held_74,
             (snakehead::shadow::ErasedWide) snk_held_73);
 
@@ -2732,28 +2667,26 @@ void RawConfigParser::_join_multiline_values(
             auto& [section, options] = snk_held_71;
             // L918: store = self._defaults if section == self.default_section else
             //         self._sections[section]
-            snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> value_1 =
+            snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>> value_1 =
                     snakehead::unset<snakehead::dict<snakehead::str,
-                    std::variant<snakehead::str, std::monostate>>>();  SNK_KEEP(value_1);
+                    snakehead::Optional<snakehead::str>>>();  SNK_KEEP(value_1);
             if (section == default_section) {
                 value_1 = _defaults;  SNK_KEEP(value_1);
             } else {
-                snakehead::dict<snakehead::str,
-                        std::variant<snakehead::str, std::monostate>> item_1 =
+                snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>> item_1 =
                         snakehead::unfilled<snakehead::dict<snakehead::str,
-                        std::variant<snakehead::str, std::monostate>>>();
+                        snakehead::Optional<snakehead::str>>>();
                 SNK_REQUIRE(_sections.item(section, item_1), 918);
                 value_1 = item_1;  SNK_KEEP(value_1);
             }
-            snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> store =
-                    value_1;  SNK_KEEP(store); SNK_DROP(value_1);
+            snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>> store = value_1;
+                    SNK_KEEP(store); SNK_DROP(value_1);
             {
                 auto&& snk_held_74 = options.items();  SNK_KEEP(snk_held_74);
                 for (auto snk_held_73 : snk_held_74) {  SNK_KEEP(snk_held_73);
                     auto& [name, lines] = snk_held_73;
                     snakehead::str value = snakehead::str("\n").join(lines).rstrip();
-                    store.set(name,
-                            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
+                    store.set(name, snakehead::Optional<snakehead::str>{snakehead::some,
                             _interpolation->before_read(this, section, name, value)});
                 }
             }
@@ -2792,7 +2725,7 @@ void RawConfigParser::_validate_key_contents(snakehead::str key)
     ::snk::re::Match<snakehead::str>* match_1 =
             SECTCRE->match(key, 0, std::int64_t{4611686018427387903});
             SNK_KEEP(match_1); SNK_CHECK(930);
-    if (match_1 != nullptr) {
+    if (match_1 != snakehead::none) {
         // L931: raise InvalidWriteError(f"Cannot write key {key}; begins with section pattern")
         SNK_RAISE(snakehead::init_rooted(snakehead::make<InvalidWriteError>(),
                 snakehead::format("Cannot write key ", key, "; begins with section pattern")), 931);
@@ -2885,9 +2818,8 @@ void snk_h_top()
     ::snk::configparser::snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_interpolation =
             snakehead::stored_global<Interpolation*>(::snk::configparser::GIVEN_NONE_);
     ::snk::configparser::snk_h_default_RawConfigParserZd_getZd_fallback =
-            snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-            ::snk::configparser::UNSET_});
+            snakehead::stored_global<snakehead::Optional<snakehead::str>>(
+            snakehead::Optional<snakehead::str>{snakehead::some, ::snk::configparser::UNSET_});
 }
 
 // The module's initialisation (../../stdlib/configparser.py's top): it runs once, at the first

@@ -91,7 +91,7 @@ void main()
     snakehead::stack<::snk::_bz2::BZ2Compressor> bz2compressor_obj_2;
             SNK_KEEP(bz2compressor_obj_2);
     ::snk::random::Random* rng = snakehead::init_rooted(snakehead::make<::snk::random::Random>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 11});
+            snakehead::Optional<snakehead::Int>{snakehead::some, 11});
             SNK_KEEP(rng); SNK_CHECK_GC(15);
     snakehead::bytes text = snakehead::bytes_literal<"some text, some more text\012">() * 400;
             SNK_KEEP(text); SNK_GC();
@@ -103,8 +103,7 @@ void main()
         for (; snk_h_v_ZuZu17_18 < snk_h_v_ZuZu17_18_end_1; snk_h_v_ZuZu17_18++) {  SNK_GC();
             // L17: [rng.randrange(256) for _ in range(30000)])
             snakehead::Int randrange_1 = rng->randrange(256,
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, 1);
-                    SNK_CHECK(17);
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing}, 1);  SNK_CHECK(17);
             snk_h_comp_17_18.append(randrange_1);
         }
     }

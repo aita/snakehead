@@ -49,8 +49,8 @@ SNK_SMALL void Node::init_(snakehead::str name, Node* next)
 // L26: def __init__(self) -> None:
 SNK_SMALL void Counter::init_()
 {
-    count = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+    count = snakehead::stored<snakehead::Optional<snakehead::Int>>(this,
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
     label = snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(this,
             std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 0});
     head = nullptr;
@@ -61,22 +61,20 @@ SNK_SMALL void Counter::bump()
 {
     SNK_DEF_LEAF("bump", 31, void);
 
-    if (count.index() == 1) {
-        count = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 0});
+    if (count == snakehead::none) {
+        count = snakehead::stored<snakehead::Optional<snakehead::Int>>(this,
+                snakehead::Optional<snakehead::Int>{snakehead::some, 0});
     }
     // L34: self.count += 1
     SNK_REQUIRE(snakehead::holds_member<0>(count, "field 'count' of 'Counter'", "int",
             "int|NoneType"), 34);
-    count = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-            *std::get_if<0>(&count) + 1});
+    count = snakehead::stored<snakehead::Optional<snakehead::Int>>(this,
+            snakehead::Optional<snakehead::Int>{snakehead::some, *count + 1});
     // L35: self.count *= 2
     SNK_REQUIRE(snakehead::holds_member<0>(count, "field 'count' of 'Counter'", "int",
             "int|NoneType"), 35);
-    count = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-            *std::get_if<0>(&count) * 2});
+    count = snakehead::stored<snakehead::Optional<snakehead::Int>>(this,
+            snakehead::Optional<snakehead::Int>{snakehead::some, *count * 2});
 }
 
 // L37: def relabel(self) -> None:
@@ -106,7 +104,7 @@ SNK_SMALL snakehead::str Counter::drop_first()
 {
     SNK_DEF_LEAF("drop_first", 43, snakehead::str);
 
-    if (head != nullptr) {
+    if (head != snakehead::none) {
         // L45: name = self.head.name
         SNK_REQUIRE(snakehead::not_none_attr_ok(head, "name"), 45);
         snakehead::str name = snakehead::not_none(head)->name;

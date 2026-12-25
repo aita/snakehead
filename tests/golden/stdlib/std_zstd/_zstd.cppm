@@ -37,6 +37,12 @@ export module _zstd;
 
 import snakehead;
 
+namespace snk::_zstd {
+
+using snakehead::operator*;
+
+}  // namespace snk::_zstd
+
 export namespace snk::_zstd {
 
 // L341: class CompressionParameter(IntEnum):
@@ -311,7 +317,7 @@ struct ZstdError : snakehead::Exception {
 struct FrameInfo : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<snakehead::Int, std::monostate> _decompressed_size{};
+    snakehead::Optional<snakehead::Int> _decompressed_size{};
     snakehead::Int _dictionary_id{};
     snakehead::Any dyn_attrs_{};
 
@@ -319,11 +325,11 @@ struct FrameInfo : snakehead::Object {
     snakehead::str str_();
 
     // L163: def __init__(self, decompressed_size: int | None, dictionary_id: int) -> None:
-    SNK_SMALL void init_(std::variant<snakehead::Int, std::monostate> decompressed_size,
+    SNK_SMALL void init_(snakehead::Optional<snakehead::Int> decompressed_size,
             snakehead::Int dictionary_id);
 
     // L168: def decompressed_size(self) -> int | None:
-    SNK_SMALL std::variant<snakehead::Int, std::monostate> decompressed_size();
+    SNK_SMALL snakehead::Optional<snakehead::Int> decompressed_size();
 
     // L172: def dictionary_id(self) -> int:
     SNK_SMALL snakehead::Int dictionary_id();
@@ -430,11 +436,11 @@ struct ZstdCompressor : snakehead::Object {
 
     // L458: def __init__(self, level: int | None = None, options: dict[int, int] | None = None,
     //         zstd_dict: Any = None) -> None:
-    void init_(std::variant<snakehead::Int, std::monostate> level =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate> options =
-            std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>}, snakehead::Any zstd_dict = snakehead::Any());
+    void init_(snakehead::Optional<snakehead::Int> level =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>> options =
+            snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+            snakehead::nothing}, snakehead::Any zstd_dict = snakehead::Any());
 
     // L475: def _run(self, data: bytes, mode: int) -> bytes:
     SNK_SMALL snakehead::bytes _run(snakehead::bytes data, snakehead::Int mode);
@@ -477,7 +483,7 @@ struct ZstdCompressor : snakehead::Object {
     // It is important to ensure that the pledged data size matches the
     // actual data size.  If they do not match the compressed output data
     // may be corrupted and the final chunk written may be lost.
-    void set_pledged_input_size(std::variant<snakehead::Int, std::monostate> size);
+    void set_pledged_input_size(snakehead::Optional<snakehead::Int> size);
 
     // L440: class ZstdCompressor:
     SNK_SMALL snakehead::Int snk_h_get0_CONTINUE();
@@ -514,9 +520,9 @@ struct ZstdDecompressor : snakehead::Object {
     // L547: def __init__(self, zstd_dict: Any = None, options: dict[int, int] | None = None) ->
     //         None:
     void init_(snakehead::Any zstd_dict = snakehead::Any(),
-            std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate> options =
-            std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});
+            snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>> options =
+            snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+            snakehead::nothing});
 
     // L560: def decompress(self, data: bytes, max_length: int = -1) -> bytes:
     snakehead::bytes decompress(snakehead::bytes data, snakehead::Int max_length = -1);
@@ -663,18 +669,17 @@ export namespace snk::_zstd {
 // L606: def compress(data: bytes, level: int | None = None, options: dict[int, int] | None = None,
 //         zstd_dict: Any = None) -> bytes:
 SNK_SMALL snakehead::bytes compress(snakehead::bytes data,
-        std::variant<snakehead::Int, std::monostate> level =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate> options =
-        std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-        std::in_place_index<1>}, snakehead::Any zstd_dict = snakehead::Any());
+        snakehead::Optional<snakehead::Int> level =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing},
+        snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>> options =
+        snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{snakehead::nothing},
+        snakehead::Any zstd_dict = snakehead::Any());
 
 // L622: def decompress(data: bytes, zstd_dict: Any = None, options: dict[int, int] | None = None)
 //         -> bytes:
 snakehead::bytes decompress(snakehead::bytes data, snakehead::Any zstd_dict = snakehead::Any(),
-        std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate> options =
-        std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-        std::in_place_index<1>});
+        snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>> options =
+        snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{snakehead::nothing});
 
 // L367: def bounds(self) -> tuple[int, int]:
 // Return the (lower, upper) int bounds of a compression parameter.
@@ -720,10 +725,10 @@ inline const snakehead::dyn::Field snk_dyn_FrameInfo_fields_[] = {
         [](snakehead::Object* o) -> snakehead::Any {
          return snakehead::dyn::boxed(static_cast<FrameInfo*>(o)->_decompressed_size); },
         [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(v,
+         const auto x = snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(v,
         "int | None"); if (snakehead::raised()) return;
         static_cast<FrameInfo*>(o)->_decompressed_size =
-        snakehead::stored<std::variant<snakehead::Int, std::monostate>>(o, x); }, true},
+        snakehead::stored<snakehead::Optional<snakehead::Int>>(o, x); }, true},
     {"_dictionary_id",
         [](snakehead::Object* o) -> snakehead::Any {
          return snakehead::box(static_cast<FrameInfo*>(o)->_dictionary_id); },
@@ -737,8 +742,8 @@ inline const snakehead::dyn::Param snk_dyn_FrameInfo_params0_[] =
 inline const snakehead::dyn::Method snk_dyn_FrameInfo_methods_[] = {
     {"__init__", snk_dyn_FrameInfo_params0_, 2,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(
-        a[0], "int | None"); const auto a1_ = snakehead::dyn::to_int(a[1]);
+         const auto a0_ = snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0],
+        "int | None"); const auto a1_ = snakehead::dyn::to_int(a[1]);
         if (snakehead::raised()) return snakehead::Any();
         static_cast<FrameInfo*>(o)->init_(a0_, a1_); return snakehead::Any(); }},
     {"__repr__", nullptr, 0,
@@ -762,8 +767,8 @@ inline const snakehead::dyn::ClassTable snk_dyn_FrameInfo_{&FrameInfo::descripto
         [](snakehead::Object* o) -> snakehead::Any* {
          return &static_cast<FrameInfo*>(o)->dyn_attrs_; }, snk_dyn_FrameInfo_init_, 2,
         []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(
-        a[0], "int | None"); const auto a1_ = snakehead::dyn::to_int(a[1]);
+         const auto a0_ = snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0],
+        "int | None"); const auto a1_ = snakehead::dyn::to_int(a[1]);
         if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<const snakehead::Object*>(
         snakehead::init(snakehead::make<FrameInfo>(), a0_, a1_))); }, "FrameInfo.__init__", 0,
@@ -876,8 +881,8 @@ inline const snakehead::dyn::Method snk_dyn_ZstdCompressor_methods_[] = {
         return snakehead::box(static_cast<ZstdCompressor*>(o)->flush(a0_)); }},
     {"set_pledged_input_size", snk_dyn_ZstdCompressor_params4_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(
-        a[0], "int | None"); if (snakehead::raised()) return snakehead::Any();
+         const auto a0_ = snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0],
+        "int | None"); if (snakehead::raised()) return snakehead::Any();
         static_cast<ZstdCompressor*>(o)->set_pledged_input_size(a0_); return snakehead::Any(); }},
 };
 inline const snakehead::dyn::Field snk_dyn_ZstdCompressor_attrs_[] = {

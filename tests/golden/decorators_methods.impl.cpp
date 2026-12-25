@@ -225,14 +225,14 @@ snakehead::str C::name()
 {
     SNK_DEF("inner", 63, snakehead::str);
 
-    std::variant<snakehead::str, std::monostate> snk_u_Zudecorated_CZd_nameZd_nZd_2 =
+    snakehead::Optional<snakehead::str> snk_u_Zudecorated_CZd_nameZd_nZd_2 =
             ::snk::decorators_methods::snk_u_Zudecorated_CZd_nameZd_n;
             SNK_ROOTS(this, snk_u_Zudecorated_CZd_nameZd_nZd_2, (snakehead::str) tmp_1,
                     (snakehead::str) _decorated_decorators_methods_1_C_name_1,
                     (snakehead::str) _decorated_decorators_methods_1_C_name_2);
-    if (snk_u_Zudecorated_CZd_nameZd_nZd_2.index() != 1) {
+    if (snk_u_Zudecorated_CZd_nameZd_nZd_2 != snakehead::none) {
         // L36: return n.upper() + f(self)
-        snakehead::str tmp_1 = (*std::get_if<0>(&snk_u_Zudecorated_CZd_nameZd_nZd_2)).upper();
+        snakehead::str tmp_1 = (*snk_u_Zudecorated_CZd_nameZd_nZd_2).upper();
                 SNK_KEEP(tmp_1, snk_u_Zudecorated_CZd_nameZd_nZd_2); SNK_GC();
         snakehead::str _decorated_decorators_methods_1_C_name_1 =
                 _decorated_decorators_methods_1_C_name();
@@ -305,11 +305,11 @@ snakehead::str C::plain()
 {
     SNK_DEF("inner", 71, snakehead::str);
 
-    std::variant<snakehead::str, std::monostate> snk_u_Zudecorated_CZd_plainZd_nZd_2 =
+    snakehead::Optional<snakehead::str> snk_u_Zudecorated_CZd_plainZd_nZd_2 =
             ::snk::decorators_methods::snk_u_Zudecorated_CZd_plainZd_n;
             SNK_ROOTS(this, snk_u_Zudecorated_CZd_plainZd_nZd_2);
-    if (snk_u_Zudecorated_CZd_plainZd_nZd_2.index() != 1) {
-        return (*std::get_if<0>(&snk_u_Zudecorated_CZd_plainZd_nZd_2)).upper() +
+    if (snk_u_Zudecorated_CZd_plainZd_nZd_2 != snakehead::none) {
+        return (*snk_u_Zudecorated_CZd_plainZd_nZd_2).upper() +
                 _decorated_decorators_methods_1_C_plain();
     }
     return _decorated_decorators_methods_1_C_plain();
@@ -454,9 +454,9 @@ snakehead::str inner_closure_7::operator()(C* self)
     SNK_DEF_RECURSIVE("inner", 34, snakehead::str);
     SNK_ROOTS(self, (snakehead::str) tmp_1, (snakehead::str) result_1, (snakehead::str) result_2);
 
-    if (n.index() != 1) {
+    if (n != snakehead::none) {
         // L36: return n.upper() + f(self)
-        snakehead::str tmp_1 = (*std::get_if<0>(&n)).upper();  SNK_KEEP(tmp_1); SNK_GC();
+        snakehead::str tmp_1 = (*n).upper();  SNK_KEEP(tmp_1); SNK_GC();
         snakehead::str result_1 = f(self);  SNK_KEEP(result_1, self); SNK_CHECK_GC(36);
         return tmp_1 + result_1;
     }
@@ -476,7 +476,7 @@ snakehead::fn<snakehead::str(C*)> deco_closure_8::operator()(snakehead::fn<snake
 
 // L32: def note(n: str | None) -> Callable[[Callable[["C"], str]], Callable[["C"], str]]:
 snakehead::fn<snakehead::fn<snakehead::str(C*)>(snakehead::fn<snakehead::str(C*)>)> note(
-        std::variant<snakehead::str, std::monostate> n)
+        snakehead::Optional<snakehead::str> n)
 {
     SNK_DEF("note", 32,
             snakehead::fn<snakehead::fn<snakehead::str(C*)>(snakehead::fn<snakehead::str(C*)>)>);
@@ -585,14 +585,14 @@ void snk_h_top()
     ::snk::decorators_methods::snk_u_Zudecorated_CZd_mZd_n = 3;
     ::snk::decorators_methods::snk_u_Zudecorated_CZd_bothZd_n = 2;
     ::snk::decorators_methods::snk_u_Zudecorated_CZd_nameZd_n =
-            snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "ab"});
+            snakehead::stored_global<snakehead::Optional<snakehead::str>>(
+            snakehead::Optional<snakehead::str>{snakehead::some, "ab"});
 
     ::snk::decorators_methods::snk_u_Zudecorated_CZd_moreZd_n = 1;
 
     ::snk::decorators_methods::snk_u_Zudecorated_CZd_plainZd_n =
-            snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            snakehead::stored_global<snakehead::Optional<snakehead::str>>(
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
 
     ::snk::decorators_methods::main();  SNK_CHECK_GC(121);
 }

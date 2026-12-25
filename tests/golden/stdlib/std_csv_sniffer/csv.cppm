@@ -37,6 +37,8 @@ import csv._core;
 
 namespace snk::csv {
 
+using snakehead::operator*;
+
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
@@ -72,7 +74,7 @@ struct DictReader;
 
 namespace snk::csv {
 
-std::variant<snakehead::list<snakehead::str>, std::monostate> _whole_line(snakehead::str line,
+snakehead::Optional<snakehead::list<snakehead::str>> _whole_line(snakehead::str line,
         ::snk::csv::_core::Dialect* d);
 
 }  // namespace snk::csv
@@ -81,14 +83,12 @@ export namespace snk::csv {
 
 Reader* reader(snakehead::Iterator<snakehead::str>* csvfile,
         std::variant<::snk::csv::_core::Dialect*, snakehead::str> dialect,
-        std::variant<snakehead::str, std::monostate> delimiter,
-        std::variant<snakehead::str, std::monostate> quotechar,
-        std::variant<snakehead::str, std::monostate> escapechar,
-        std::variant<bool, std::monostate> doublequote,
-        std::variant<bool, std::monostate> skipinitialspace,
-        std::variant<snakehead::str, std::monostate> lineterminator,
-        std::variant<snakehead::Int, std::monostate> quoting,
-        std::variant<bool, std::monostate> strict);
+        snakehead::Optional<snakehead::str> delimiter,
+        snakehead::Optional<snakehead::str> quotechar,
+        snakehead::Optional<snakehead::str> escapechar, snakehead::Optional<bool> doublequote,
+        snakehead::Optional<bool> skipinitialspace,
+        snakehead::Optional<snakehead::str> lineterminator,
+        snakehead::Optional<snakehead::Int> quoting, snakehead::Optional<bool> strict);
 
 }  // namespace snk::csv
 
@@ -210,36 +210,34 @@ struct Reader : snakehead::Object {
 struct DictReader : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<snakehead::list<snakehead::str>, std::monostate> _fieldnames{};
-    std::variant<snakehead::str, std::monostate> restval{};
+    snakehead::Optional<snakehead::list<snakehead::str>> _fieldnames{};
+    snakehead::Optional<snakehead::str> restval{};
     snakehead::member<Reader> reader{};
     snakehead::Int line_num{};
 
     SNK_SMALL void init_(snakehead::Iterator<snakehead::str>* f,
-            std::variant<snakehead::list<snakehead::str>, std::monostate> fieldnames =
-            std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate> restval =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            snakehead::Optional<snakehead::list<snakehead::str>> fieldnames =
+            snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::nothing},
+            snakehead::Optional<snakehead::str> restval =
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
             std::variant<::snk::csv::_core::Dialect*, snakehead::str> dialect =
             std::variant<::snk::csv::_core::Dialect*, snakehead::str>{std::in_place_index<1>,
-            "excel"}, std::variant<snakehead::str, std::monostate> delimiter =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate> quotechar =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
-            std::variant<snakehead::str, std::monostate> escapechar =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
-            std::variant<bool, std::monostate> doublequote =
-            std::variant<bool, std::monostate>{std::in_place_index<1>},
-            std::variant<bool, std::monostate> skipinitialspace =
-            std::variant<bool, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate> lineterminator =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate> quoting =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<bool, std::monostate> strict =
-            std::variant<bool, std::monostate>{std::in_place_index<1>});
+            "excel"}, snakehead::Optional<snakehead::str> delimiter =
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str> quotechar =
+            snakehead::Optional<snakehead::str>{snakehead::some, ""},
+            snakehead::Optional<snakehead::str> escapechar =
+            snakehead::Optional<snakehead::str>{snakehead::some, ""},
+            snakehead::Optional<bool> doublequote = snakehead::Optional<bool>{snakehead::nothing},
+            snakehead::Optional<bool> skipinitialspace =
+            snakehead::Optional<bool>{snakehead::nothing},
+            snakehead::Optional<snakehead::str> lineterminator =
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int> quoting =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<bool> strict = snakehead::Optional<bool>{snakehead::nothing});
 
-    std::variant<snakehead::list<snakehead::str>, std::monostate> fieldnames();
+    snakehead::Optional<snakehead::list<snakehead::str>> fieldnames();
 
     SNK_SMALL DictReader* snk_u_ZuZuiter_Zu();
 
@@ -270,22 +268,20 @@ struct DictWriter : snakehead::Object {
             snakehead::str restval = "", snakehead::str extrasaction = "raise",
             std::variant<::snk::csv::_core::Dialect*, snakehead::str> dialect =
             std::variant<::snk::csv::_core::Dialect*, snakehead::str>{std::in_place_index<1>,
-            "excel"}, std::variant<snakehead::str, std::monostate> delimiter =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate> quotechar =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
-            std::variant<snakehead::str, std::monostate> escapechar =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
-            std::variant<bool, std::monostate> doublequote =
-            std::variant<bool, std::monostate>{std::in_place_index<1>},
-            std::variant<bool, std::monostate> skipinitialspace =
-            std::variant<bool, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate> lineterminator =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate> quoting =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<bool, std::monostate> strict =
-            std::variant<bool, std::monostate>{std::in_place_index<1>});
+            "excel"}, snakehead::Optional<snakehead::str> delimiter =
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str> quotechar =
+            snakehead::Optional<snakehead::str>{snakehead::some, ""},
+            snakehead::Optional<snakehead::str> escapechar =
+            snakehead::Optional<snakehead::str>{snakehead::some, ""},
+            snakehead::Optional<bool> doublequote = snakehead::Optional<bool>{snakehead::nothing},
+            snakehead::Optional<bool> skipinitialspace =
+            snakehead::Optional<bool>{snakehead::nothing},
+            snakehead::Optional<snakehead::str> lineterminator =
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int> quoting =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<bool> strict = snakehead::Optional<bool>{snakehead::nothing});
 
     // L337: def writeheader(self) -> int:
     snakehead::Int writeheader();
@@ -317,14 +313,14 @@ struct Sniffer : snakehead::Object {
     SNK_SMALL void init_();
 
     ::snk::csv::_core::Dialect* sniff(snakehead::str sample,
-            std::variant<snakehead::str, std::monostate> delimiters =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::str> delimiters =
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
 
     std::tuple<snakehead::str, bool, snakehead::str, bool> _guess_quote_and_delimiter(
-            snakehead::str data, std::variant<snakehead::str, std::monostate> delimiters);
+            snakehead::str data, snakehead::Optional<snakehead::str> delimiters);
 
     std::pair<snakehead::str, bool> _guess_delimiter(snakehead::str data,
-            std::variant<snakehead::str, std::monostate> delimiters);
+            snakehead::Optional<snakehead::str> delimiters);
 
     bool has_header(snakehead::str sample);
 
@@ -745,7 +741,7 @@ namespace snk::csv {
 // L161: def _whole_line(line: str, d: Dialect) -> list[str] | None:
 // The fields of a line that is a row by itself and needs no state machine: no escape, each
 // quote around a whole field. None for any other line (the parser then reads it).
-std::variant<snakehead::list<snakehead::str>, std::monostate> _whole_line(snakehead::str line,
+snakehead::Optional<snakehead::list<snakehead::str>> _whole_line(snakehead::str line,
         ::snk::csv::_core::Dialect* d);
 
 }  // namespace snk::csv
@@ -760,22 +756,19 @@ export namespace snk::csv {
 Reader* reader(snakehead::Iterator<snakehead::str>* csvfile,
         std::variant<::snk::csv::_core::Dialect*, snakehead::str> dialect =
         std::variant<::snk::csv::_core::Dialect*, snakehead::str>{std::in_place_index<1>, "excel"},
-        std::variant<snakehead::str, std::monostate> delimiter =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::str, std::monostate> quotechar =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
-        std::variant<snakehead::str, std::monostate> escapechar =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
-        std::variant<bool, std::monostate> doublequote =
-        std::variant<bool, std::monostate>{std::in_place_index<1>},
-        std::variant<bool, std::monostate> skipinitialspace =
-        std::variant<bool, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::str, std::monostate> lineterminator =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::Int, std::monostate> quoting =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-        std::variant<bool, std::monostate> strict =
-        std::variant<bool, std::monostate>{std::in_place_index<1>});
+        snakehead::Optional<snakehead::str> delimiter =
+        snakehead::Optional<snakehead::str>{snakehead::nothing},
+        snakehead::Optional<snakehead::str> quotechar =
+        snakehead::Optional<snakehead::str>{snakehead::some, ""},
+        snakehead::Optional<snakehead::str> escapechar =
+        snakehead::Optional<snakehead::str>{snakehead::some, ""},
+        snakehead::Optional<bool> doublequote = snakehead::Optional<bool>{snakehead::nothing},
+        snakehead::Optional<bool> skipinitialspace = snakehead::Optional<bool>{snakehead::nothing},
+        snakehead::Optional<snakehead::str> lineterminator =
+        snakehead::Optional<snakehead::str>{snakehead::nothing},
+        snakehead::Optional<snakehead::Int> quoting =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing},
+        snakehead::Optional<bool> strict = snakehead::Optional<bool>{snakehead::nothing});
 
 }  // namespace snk::csv
 
@@ -955,23 +948,22 @@ inline const snakehead::dyn::Field snk_dyn_DictReader_fields_[] = {
         ? snakehead::Any() : snakehead::Any(); }(static_cast<DictReader*>(o)->_fieldnames); },
         [](snakehead::Object* o, const snakehead::Any& v) {
          const auto x = snakehead::dyn::given<snakehead::dyn::Given::Keep>(v,
-        [](const snakehead::Any& v) -> std::variant<snakehead::list<snakehead::str>,
-        std::monostate> {
-         return [](const snakehead::Any& o) -> std::variant<snakehead::list<snakehead::str>,
-        std::monostate> { return o.is_none()
-        ? std::variant<snakehead::list<snakehead::str>, std::monostate>(std::monostate{})
-        : std::variant<snakehead::list<snakehead::str>, std::monostate>(
-        snakehead::dyn::to_list_str(o)); }(v); }); if (snakehead::raised()) return;
+        [](const snakehead::Any& v) -> snakehead::Optional<snakehead::list<snakehead::str>> {
+         return [](
+        const snakehead::Any& o) -> snakehead::Optional<snakehead::list<snakehead::str>> {
+         return o.is_none() ? snakehead::Optional<snakehead::list<snakehead::str>>(std::monostate{})
+        : snakehead::Optional<snakehead::list<snakehead::str>>(snakehead::dyn::to_list_str(o));
+        }(v); }); if (snakehead::raised()) return;
         static_cast<DictReader*>(o)->_fieldnames =
-        snakehead::stored<std::variant<snakehead::list<snakehead::str>, std::monostate>>(o, x); }},
+        snakehead::stored<snakehead::Optional<snakehead::list<snakehead::str>>>(o, x); }},
     {"restval",
         [](snakehead::Object* o) -> snakehead::Any {
          return snakehead::dyn::boxed(static_cast<DictReader*>(o)->restval); },
         [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(v,
+         const auto x = snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(v,
         "str | None"); if (snakehead::raised()) return;
         static_cast<DictReader*>(o)->restval =
-        snakehead::stored<std::variant<snakehead::str, std::monostate>>(o, x); }, true},
+        snakehead::stored<snakehead::Optional<snakehead::str>>(o, x); }, true},
     {"reader",
         [](snakehead::Object* o) -> snakehead::Any {
          return snakehead::box(static_cast<Reader*>(static_cast<DictReader*>(o)->reader)); },
@@ -1110,22 +1102,22 @@ inline const snakehead::dyn::Method snk_dyn_Sniffer_methods_[] = {
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = snakehead::dyn::to_str(a[0]);
         const auto a1_ = (snakehead::dyn::missing(a[1])
-        ? static_cast<std::variant<snakehead::str, std::monostate>>(
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[1],
-        "str | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::str>>(
+        snakehead::Optional<snakehead::str>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(a[1], "str | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<Sniffer*>(o)->sniff(a0_, a1_)); }},
     {"_guess_quote_and_delimiter", snk_dyn_Sniffer_params2_, 2,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = snakehead::dyn::to_str(a[0]);
-        const auto a1_ = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(
-        a[1], "str | None"); if (snakehead::raised()) return snakehead::Any();
+        const auto a1_ = snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(a[1],
+        "str | None"); if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<Sniffer*>(o)->_guess_quote_and_delimiter(a0_, a1_)); }},
     {"_guess_delimiter", snk_dyn_Sniffer_params3_, 2,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = snakehead::dyn::to_str(a[0]);
-        const auto a1_ = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(
-        a[1], "str | None"); if (snakehead::raised()) return snakehead::Any();
+        const auto a1_ = snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(a[1],
+        "str | None"); if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<Sniffer*>(o)->_guess_delimiter(a0_, a1_)); }},
     {"has_header", snk_dyn_Sniffer_params4_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {

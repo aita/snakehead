@@ -130,7 +130,7 @@ A* A::pick(A* other)
 {
     SNK_DEF("pick", 54, A*);
 
-    if (other == nullptr) {
+    if (other == snakehead::none) {
         return this;
     }
     if (snakehead::is<B>(other)) {

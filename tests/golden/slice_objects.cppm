@@ -20,6 +20,12 @@ export module slice_objects;
 import snakehead;
 import snakehead_slice;
 
+namespace snk::slice_objects {
+
+using snakehead::operator*;
+
+}  // namespace snk::slice_objects
+
 export namespace snk::slice_objects {
 
 inline constexpr const char* snk_file_ = "slice_objects.py";

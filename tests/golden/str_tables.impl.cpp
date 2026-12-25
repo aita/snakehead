@@ -56,9 +56,9 @@ void translating()
 {
     SNK_DEF("translating", 23, void);
     SNK_ROOTS((snakehead::dict<snakehead::Int, snakehead::Int>) t, (snakehead::str) tmp_1,
-            (snakehead::dict<snakehead::Int, std::variant<snakehead::Int, std::monostate>>) drop,
+            (snakehead::dict<snakehead::Int, snakehead::Optional<snakehead::Int>>) drop,
             (snakehead::str) tmp_2, (snakehead::Int) snk_u,
-            (std::variant<snakehead::Int, std::monostate>) item_1,
+            (snakehead::Optional<snakehead::Int>) item_1,
             (snakehead::dict<snakehead::Int, snakehead::str>) w, (snakehead::str) tmp_4,
             (snakehead::str) tmp_8, (snakehead::str) tmp_9,
             (
@@ -77,7 +77,7 @@ void translating()
             SNK_KEEP(tmp_1, t); SNK_CHECK_GC(25);
     snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(25);
     snakehead::print(t);  SNK_KEEP(t); SNK_DROP(t); SNK_CHECK_GC(26);
-    snakehead::dict<snakehead::Int, std::variant<snakehead::Int, std::monostate>> drop =
+    snakehead::dict<snakehead::Int, snakehead::Optional<snakehead::Int>> drop =
             snakehead::str_maketrans("ab", "AB", "c ");  SNK_KEEP(drop); SNK_CHECK_GC(27);
     // L28: print("a b c abc".translate(drop))
     snakehead::str tmp_2 = snakehead::str_translate("a b c abc", drop);
@@ -86,9 +86,10 @@ void translating()
     // L29: print(len(drop), drop[ord("c")] is None)
     snakehead::Int snk_u = snakehead::len(drop);  SNK_KEEP(snk_u);
     snakehead::Int tmp_3 = snakehead::ord("c");  SNK_CHECK(29);
-    std::variant<snakehead::Int, std::monostate> item_1{};
+    snakehead::Optional<snakehead::Int> item_1{};
     SNK_REQUIRE(drop.item(tmp_3, item_1), 29);  SNK_KEEP(item_1); SNK_DROP(drop);
-    snakehead::print(snk_u, item_1.index() == 1);  SNK_KEEP(snk_u); SNK_DROP(item_1); SNK_GC();
+    snakehead::print(snk_u, item_1 == snakehead::none);
+            SNK_KEEP(snk_u); SNK_DROP(item_1); SNK_GC();
     snakehead::dict<snakehead::str, snakehead::str> words =
             snakehead::dict<snakehead::str, snakehead::str>{{"é", "e"}, {"ß", "ss"}, {"x", ""}};
     snakehead::dict<snakehead::Int, snakehead::str> w = snakehead::str_maketrans(words);
@@ -100,13 +101,12 @@ void translating()
     // L33: codes: dict[int, int | None] = {ord("1"): ord("一"), ord("2"): None}
     snakehead::Int tmp_5 = snakehead::ord("1");  SNK_CHECK(33);
     snakehead::Int tmp_6 = snakehead::ord("一");  SNK_CHECK(33);
-    std::variant<snakehead::Int, std::monostate> snk_u_1 =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, tmp_6};
+    snakehead::Optional<snakehead::Int> snk_u_1 =
+            snakehead::Optional<snakehead::Int>{snakehead::some, tmp_6};
     snakehead::Int tmp_7 = snakehead::ord("2");  SNK_CHECK(33);
-    snakehead::dict<snakehead::Int, std::variant<snakehead::Int, std::monostate>> codes =
-            snakehead::dict<snakehead::Int, std::variant<snakehead::Int, std::monostate>>{
-            {tmp_5, snk_u_1},
-            {tmp_7, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}}};
+    snakehead::dict<snakehead::Int, snakehead::Optional<snakehead::Int>> codes =
+            snakehead::dict<snakehead::Int, snakehead::Optional<snakehead::Int>>{{tmp_5, snk_u_1},
+            {tmp_7, snakehead::Optional<snakehead::Int>{snakehead::nothing}}};
     // L34: print("1212-3".translate(codes))
     snakehead::str tmp_8 = snakehead::str_translate("1212-3", codes);
             SNK_KEEP(tmp_8); SNK_CHECK_GC(34);

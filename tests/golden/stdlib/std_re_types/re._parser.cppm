@@ -32,6 +32,12 @@ export module re._parser;
 import snakehead;
 import re._constants;
 
+namespace snk::re::_parser {
+
+using snakehead::operator*;
+
+}  // namespace snk::re::_parser
+
 export namespace snk::re::_parser {
 
 struct Tokenizer;
@@ -65,8 +71,8 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
 Item* _parse_conditional(Tokenizer* source, State* state_, bool verbose, snakehead::Int nested,
         snakehead::Int start);
 snakehead::Int _group_number(Tokenizer* source, snakehead::str digits);
-std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate> _parse_flags(
-        Tokenizer* source, State* state_, snakehead::str char_);
+snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>> _parse_flags(Tokenizer* source,
+        State* state_, snakehead::str char_);
 
 }  // namespace snk::re::_parser
 
@@ -98,20 +104,20 @@ struct Item : snakehead::Object {
     snakehead::Int arg{};
     snakehead::Int lo{};
     snakehead::Int hi{};
-    std::variant<snakehead::list<Item*>, std::monostate> items{};
+    snakehead::Optional<snakehead::list<Item*>> items{};
     snakehead::member<SubPattern> sub{};
     snakehead::member<SubPattern> other{};
-    std::variant<snakehead::list<SubPattern*>, std::monostate> branches{};
-    std::variant<snakehead::list<snakehead::Int>, std::monostate> data{};
+    snakehead::Optional<snakehead::list<SubPattern*>> branches{};
+    snakehead::Optional<snakehead::list<snakehead::Int>> data{};
 
     SNK_SMALL void init_(snakehead::Int op, snakehead::Int arg = 0, snakehead::Int lo = 0,
-            snakehead::Int hi = 0, std::variant<snakehead::list<Item*>, std::monostate> items =
-            std::variant<snakehead::list<Item*>, std::monostate>{std::in_place_index<1>},
+            snakehead::Int hi = 0, snakehead::Optional<snakehead::list<Item*>> items =
+            snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing},
             SubPattern* sub = nullptr, SubPattern* other = nullptr,
-            std::variant<snakehead::list<SubPattern*>, std::monostate> branches =
-            std::variant<snakehead::list<SubPattern*>, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::list<snakehead::Int>, std::monostate> data =
-            std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::list<SubPattern*>> branches =
+            snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
+            snakehead::Optional<snakehead::list<snakehead::Int>> data =
+            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
 
     bool same(Item* o);
 
@@ -142,7 +148,7 @@ struct State : snakehead::Object {
 
     SNK_SMALL snakehead::Int groups();
 
-    snakehead::Int opengroup(std::variant<snakehead::str, std::monostate> name);
+    snakehead::Int opengroup(snakehead::Optional<snakehead::str> name);
 
     SNK_SMALL void closegroup(snakehead::Int gid, SubPattern* p);
 
@@ -184,7 +190,7 @@ struct Tokenizer : snakehead::Object {
     bool istext{};
     snakehead::str string{};
     snakehead::Int index{};
-    std::variant<snakehead::str, std::monostate> next{};
+    snakehead::Optional<snakehead::str> next{};
 
     // L366: def __init__(self, string: str, istext: bool) -> None:
     SNK_SMALL void init_(snakehead::str string, bool istext);
@@ -200,7 +206,7 @@ struct Tokenizer : snakehead::Object {
     SNK_SMALL bool next_in(snakehead::str charset);
 
     // L399: def get(self) -> str | None:
-    SNK_SMALL std::variant<snakehead::str, std::monostate> get();
+    SNK_SMALL snakehead::Optional<snakehead::str> get();
 
     // L404: def take(self) -> str:
     // The next token, which there is.
@@ -319,8 +325,8 @@ Item* _parse_conditional(Tokenizer* source, State* state_, bool verbose, snakehe
 snakehead::Int _group_number(Tokenizer* source, snakehead::str digits);
 
 // L959: def _parse_flags(source: Tokenizer, state: State, char: str) -> tuple[int, int] | None:
-std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate> _parse_flags(
-        Tokenizer* source, State* state_, snakehead::str char_);
+snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>> _parse_flags(Tokenizer* source,
+        State* state_, snakehead::str char_);
 
 }  // namespace snk::re::_parser
 

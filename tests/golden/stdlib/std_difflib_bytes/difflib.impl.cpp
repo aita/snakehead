@@ -7515,8 +7515,8 @@ void SequenceMatcher::snk_u_ZuSequenceMatcher_Zuchain_b()
 // L344: def find_longest_match(self, alo: int = 0, ahi: int | None = None, blo: int = 0, bhi: int |
 //         None = None) -> Match:
 Match* SequenceMatcher::find_longest_match(snakehead::Int alo,
-        std::variant<snakehead::Int, std::monostate> ahi, snakehead::Int blo,
-        std::variant<snakehead::Int, std::monostate> bhi)
+        snakehead::Optional<snakehead::Int> ahi, snakehead::Int blo,
+        snakehead::Optional<snakehead::Int> bhi)
 {
     SNK_LIB_FRAME(Match*);
 
@@ -7533,20 +7533,20 @@ Match* SequenceMatcher::find_longest_match(snakehead::Int alo,
 
     snakehead::Any alo_1 = snakehead::box(alo);  SNK_KEEP(alo_1, alo);
     snakehead::Int value_1;  SNK_KEEP(value_1);
-    if (ahi.index() == 1) {
+    if (ahi == snakehead::none) {
         snakehead::Int tmp_1 = snakehead::dyn::len(a);  SNK_CHECK(402);
         value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
-        value_1 = *std::get_if<0>(&ahi);  SNK_KEEP(value_1, ahi);
+        value_1 = *ahi;  SNK_KEEP(value_1, ahi);
     }
     snakehead::Any ahi_1 = snakehead::box(value_1);  SNK_KEEP(ahi_1, value_1);
     snakehead::Any blo_1 = snakehead::box(blo);  SNK_KEEP(blo_1, blo);
     snakehead::Int value_2;  SNK_KEEP(value_2);
-    if (bhi.index() == 1) {
+    if (bhi == snakehead::none) {
         snakehead::Int tmp_2 = snakehead::dyn::len(b);  SNK_CHECK(402);
         value_2 = tmp_2;  SNK_KEEP(value_2);
     } else {
-        value_2 = *std::get_if<0>(&bhi);  SNK_KEEP(value_2, bhi);
+        value_2 = *bhi;  SNK_KEEP(value_2, bhi);
     }
     snakehead::Any bhi_1 = snakehead::box(value_2);  SNK_KEEP(bhi_1, value_2);
     snakehead::Any _longest_1 = _longest(alo_1, ahi_1, blo_1, bhi_1);
@@ -8724,9 +8724,8 @@ snakehead::Iterator<snakehead::Any>* Differ::_qformat(snakehead::Any aline, snak
 // linejunk,charjunk -- keyword arguments passed into ndiff() (used by
 // HtmlDiff() to generate the side by side HTML differences).  See
 // ndiff() documentation for argument default values and descriptions.
-void HtmlDiff::init_(snakehead::Int tabsize,
-        std::variant<snakehead::Int, std::monostate> wrapcolumn, snakehead::Any linejunk,
-        snakehead::Any charjunk)
+void HtmlDiff::init_(snakehead::Int tabsize, snakehead::Optional<snakehead::Int> wrapcolumn,
+        snakehead::Any linejunk, snakehead::Any charjunk)
 {
     SNK_ROOTS_IN(snakehead::ctx(), this, tabsize, wrapcolumn, linejunk, charjunk);
 

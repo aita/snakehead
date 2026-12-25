@@ -8,4 +8,4 @@ def exists(path: PathLike | int | str) -> bool: may raise Exception, IndexError,
 def isfile(path: PathLike | int | str) -> bool: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError; may allocate; escapes path
 def isdir(s: PathLike | int | str) -> bool: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError; may allocate; escapes s
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
-cpp-interface 63f72ec945ce0d19ff21d1f8a68a9e7b
+cpp-interface 1c7b3b2be64e6daace609448201f9180

@@ -17,6 +17,12 @@ export module number_methods;
 
 import snakehead;
 
+namespace snk::number_methods {
+
+using snakehead::operator*;
+
+}  // namespace snk::number_methods
+
 export namespace snk::number_methods {
 
 inline constexpr const char* snk_file_ = "number_methods.py";
@@ -80,8 +86,8 @@ struct Span : snakehead::Object {
 
     // L25: def __round__(self, ndigits: int | None = None) -> str:
     SNK_SMALL snakehead::str snk_u_ZuZuround_Zu(
-            std::variant<snakehead::Int, std::monostate> ndigits =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int> ndigits =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
     // L28: def __divmod__(self, other: "Span") -> "tuple[int, Span]":
     SNK_SMALL std::pair<snakehead::Int, Span*> snk_u_ZuZudivmod_Zu(Span* other);
@@ -115,8 +121,8 @@ struct Money : snakehead::Object {
 
     // L49: def __round__(self, ndigits: int | None = None) -> "int | Money":
     SNK_SMALL std::variant<Money*, snakehead::Int> snk_u_ZuZuround_Zu(
-            std::variant<snakehead::Int, std::monostate> ndigits =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int> ndigits =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
     // L54: def __neg__(self) -> "Money":
     SNK_SMALL Money* snk_u_ZuZuneg_Zu();

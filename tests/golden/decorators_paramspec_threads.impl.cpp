@@ -65,7 +65,8 @@ void work(snakehead::Int k)
                     item_1 + 1), 25);
             if (
                     snakehead::load_global(
-                    ::snk::decorators_paramspec_threads::snk_u_Zudecorated_workZd_calls) % 50 == 0) {
+                    ::snk::decorators_paramspec_threads::snk_u_Zudecorated_workZd_calls) % 50 ==
+                    0) {
                 snakehead::print("work",
                         snakehead::load_global(
                         ::snk::decorators_paramspec_threads::snk_u_Zudecorated_workZd_seen),
@@ -146,7 +147,8 @@ snakehead::str other(snakehead::Int k, snakehead::Int pair, snakehead::str total
                     ::snk::decorators_paramspec_threads::snk_u_Zudecorated_otherZd_pair).put(0,
                     item_1 + 1), 25);
             if (snakehead::load_own_global(
-                    ::snk::decorators_paramspec_threads::snk_u_Zudecorated_otherZd_calls) % 50 == 0) {
+                    ::snk::decorators_paramspec_threads::snk_u_Zudecorated_otherZd_calls) % 50 ==
+                    0) {
                 snakehead::print("other",
                         snakehead::load_own_global(
                         ::snk::decorators_paramspec_threads::snk_u_Zudecorated_otherZd_seen),
@@ -210,7 +212,7 @@ void main()
                     SNK_KEEP(_call0_1);
             ::snk::threading::Thread* thread_1 =
                     snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call0_1,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "run");
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "run");
                     SNK_DROP(_call0_1); SNK_CHECK(60);
             snk_h_comp_60_9.append(thread_1);
         }
@@ -224,7 +226,7 @@ void main()
     }
     for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(63);
-        t->join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(64);
+        t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(64);
     }
             SNK_DROP(t, ts);
     ::snk::decorators_paramspec_threads::work(5);  SNK_CHECK_GC(65);

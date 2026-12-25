@@ -96,10 +96,10 @@ void main()
     snakehead::print(b->get(), b->both<snakehead::str>("k"),
             ::snk::typevar_generics::union_text_(
             snakehead::init(snakehead::make<Pair<snakehead::str, snakehead::Int>>(), "k",
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2})->v),
+            snakehead::Optional<snakehead::Int>{snakehead::some, 2})->v),
             ::snk::typevar_generics::union_text_(
             snakehead::init(snakehead::make<Pair<snakehead::Int, snakehead::str>>(), 1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})->v),
+            snakehead::Optional<snakehead::str>{snakehead::nothing})->v),
             snakehead::init(named_obj.make(), "n")->get(),
             snakehead::init(named_obj_1.make(), 1)->label());  SNK_DROP(b); SNK_CHECK_GC(86);
     // L87: print(show(1, "z"))

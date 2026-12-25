@@ -102,7 +102,7 @@ SNK_SMALL snakehead::Int f(snakehead::Int x)
 {
     return snakehead::init_rooted(snakehead::make<::snk::functools::CacheInfo>(),
             ::snk::functools_cache_full::snk_h_hits_f, ::snk::functools_cache_full::snk_h_misses_f,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 10000},
+            snakehead::Optional<snakehead::Int>{snakehead::some, 10000},
             snakehead::len(::snk::functools_cache_full::snk_h_cache_f));
 }
 

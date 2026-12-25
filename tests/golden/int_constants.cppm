@@ -150,7 +150,7 @@ SNK_SMALL snakehead::Int ret();
 SNK_SMALL snakehead::Int ret_const();
 
 // L44: def opt(b: bool) -> int | None:
-SNK_SMALL std::variant<snakehead::Int, std::monostate> opt(bool b);
+SNK_SMALL snakehead::Optional<snakehead::Int> opt(bool b);
 
 // L48: def either(b: bool, n: int) -> int:
 SNK_SMALL snakehead::Int either(bool b, snakehead::Int n);

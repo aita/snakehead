@@ -7,7 +7,7 @@ file system_exit_alias.impl.cpp system_exit_alias.py
 30 9 return v + 1
 f 23 31 6 plus_one
 34 12 print(plus_one(1))
-44 13 print(plus_one(None))
-47 14 print("not reached")
-f 35 48 1 <module>
-52 12 print(plus_one(1))
+43 13 print(plus_one(None))
+46 14 print("not reached")
+f 35 47 1 <module>
+51 12 print(plus_one(1))

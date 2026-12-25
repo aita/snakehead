@@ -31,6 +31,12 @@ export module string;
 
 import snakehead;
 
+namespace snk::string {
+
+using snakehead::operator*;
+
+}  // namespace snk::string
+
 export namespace snk::string {
 
 // L34: def capwords(s: str, sep: str | None = None) -> str:
@@ -43,7 +49,7 @@ export namespace snk::string {
 // and leading and trailing whitespace are removed, otherwise
 // sep is used to split and join the words.
 snakehead::str capwords(snakehead::str s,
-        std::variant<snakehead::str, std::monostate> sep =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+        snakehead::Optional<snakehead::str> sep =
+        snakehead::Optional<snakehead::str>{snakehead::nothing});
 
 }  // namespace snk::string

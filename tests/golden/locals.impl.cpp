@@ -127,7 +127,7 @@ snakehead::Int total(Node* node)
     SNK_DEF("total", 56, snakehead::Int);
 
     snakehead::Int s = 0;
-    while (node != nullptr) {  SNK_GC_WITH(node, s); SNK_POLL(58);
+    while (node != snakehead::none) {  SNK_GC_WITH(node, s); SNK_POLL(58);
         s = snakehead::own::add<1>(s, node->value);
         node = node->next;
     }
@@ -137,7 +137,7 @@ snakehead::Int total(Node* node)
 // L64: def first_value(node: Node | None) -> int:
 SNK_SMALL snakehead::Int first_value(Node* node)
 {
-    if (node != nullptr) {
+    if (node != snakehead::none) {
         return node->value;
     }
     return -1;

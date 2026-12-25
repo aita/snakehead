@@ -60,7 +60,7 @@ bool First::exit_(const snakehead::Descriptor* a_given, snakehead::BaseException
     bool snk_h_print_arg1_51_8 = snakehead::any_is(a,
             snakehead::box(&snakehead::ValueError::descriptor));
             SNK_KEEP(a); SNK_DROP(a); SNK_GC();
-    bool snk_h_print_arg2_51_8 = b == nullptr;
+    bool snk_h_print_arg2_51_8 = b == snakehead::none;
     snakehead::str snk_h_print_text0_51_8 = snakehead::exception_str_or_none(b);
             SNK_KEEP(snk_h_print_text0_51_8); SNK_CHECK_GC(51);
     snakehead::print(snk_h_print_text0_51_8, snk_h_print_arg1_51_8, snk_h_print_arg2_51_8);
@@ -122,7 +122,7 @@ bool Below::exit_(const snakehead::Descriptor* a_given, snakehead::BaseException
     snakehead::print(snakehead::len(junk), snakehead::any_is_str(b->value),
             snakehead::any_is_str(c));  SNK_KEEP(c); SNK_DROP(b, c, junk); SNK_GC();
     // L41: print(super().__exit__(None, None, c))
-    bool _exit_1 = Base::exit_(nullptr, nullptr, c_given);  SNK_CHECK(41);
+    bool _exit_1 = Base::exit_(snakehead::none, snakehead::none, c_given);  SNK_CHECK(41);
     snakehead::print(_exit_1);  SNK_GC();
     return true;
 }
@@ -136,7 +136,7 @@ snakehead::Any lambda_closure_0::operator()()
 // L61: lambda:
 bool lambda_closure_1::operator()()
 {
-    return b->value == nullptr;
+    return b->value == snakehead::none;
 }
 
 use::use(Base* m) : m(m) {}

@@ -533,7 +533,7 @@ void main()
             (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::str) how,
             (snakehead::list<H*>) hs, (snakehead::dict<H*, snakehead::Int>) tmp_3,
             (snakehead::list<double>) snk_h_comp_94_22, (snakehead::shadow::ErasedWide) snk_held_2,
-            (std::variant<double, std::monostate>) z);
+            (snakehead::Optional<double>) z);
 
     // L79: with swallow():
     //          stop()
@@ -598,10 +598,9 @@ void main()
         snk_h_part_next_94_22 = snk_h_part_found_94_22;
     }
             SNK_DROP(snk_h_comp_94_22);
-    std::variant<double, std::monostate> z =
-            std::variant<double, std::monostate>{std::in_place_index<0>, snk_h_part_next_94_22};
-            SNK_KEEP(z);
-    snakehead::print(z.index() == 1);  SNK_DROP(z); SNK_GC();
+    snakehead::Optional<double> z = snakehead::Optional<double>{snakehead::some,
+            snk_h_part_next_94_22};  SNK_KEEP(z);
+    snakehead::print(z == snakehead::none);  SNK_DROP(z); SNK_GC();
 }
 
 // genexp_stop_consumer.py's top, which the initialisation runs.

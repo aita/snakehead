@@ -25,15 +25,14 @@ import snakehead;
 namespace snk::containers_in_any_dict {
 
 // L12: def t(n: int, xs: list[int]) -> tuple[list[int], int] | None:
-SNK_SMALL std::variant<std::pair<snakehead::list<snakehead::Int>, snakehead::Int>,
-        std::monostate> t(snakehead::Int n, snakehead::list<snakehead::Int> xs)
+SNK_SMALL snakehead::Optional<std::pair<snakehead::list<snakehead::Int>, snakehead::Int>> t(
+        snakehead::Int n, snakehead::list<snakehead::Int> xs)
 {
     return n != 0
-            ? std::variant<std::pair<snakehead::list<snakehead::Int>, snakehead::Int>,
-            std::monostate>{std::in_place_index<0>,
-            std::pair<snakehead::list<snakehead::Int>, snakehead::Int>{xs, n}}
-            : std::variant<std::pair<snakehead::list<snakehead::Int>, snakehead::Int>,
-            std::monostate>{std::in_place_index<1>};
+            ? snakehead::Optional<std::pair<snakehead::list<snakehead::Int>, snakehead::Int>>{
+            snakehead::some, std::pair<snakehead::list<snakehead::Int>, snakehead::Int>{xs, n}}
+            : snakehead::Optional<std::pair<snakehead::list<snakehead::Int>, snakehead::Int>>{
+            snakehead::nothing};
 }
 
 // L16: def f(n: int, xs: list[E], m: dict[int, E]) -> tuple[list[E], dict[int, E]] | list[tuple[E,
@@ -71,7 +70,7 @@ void values()
     SNK_DEF("values", 26, void);
 
     snakehead::list<snakehead::Int> xs{1};
-    std::variant<std::pair<snakehead::list<snakehead::Int>, snakehead::Int>, std::monostate> p =
+    snakehead::Optional<std::pair<snakehead::list<snakehead::Int>, snakehead::Int>> p =
             ::snk::containers_in_any_dict::t(1, xs);
             SNK_ROOTS(xs, p, (snakehead::shadow::ErasedWide) snk_held_1,
                     (snakehead::dict<E, snakehead::list<E>>) d, (snakehead::list<E>) item_1,
@@ -81,9 +80,9 @@ void values()
                     (snakehead::dict<E, snakehead::dict<snakehead::str, E>>) f,
                     (snakehead::set<std::pair<E, snakehead::Int>>) s, (snakehead::Int) snk_u_2,
                     (snakehead::frozenset<E>) tmp_1, (snakehead::frozenset<E>) tmp_2);
-    if (p.index() != 1) {
-        std::get<0>(*std::get_if<0>(&p)).append(2);  SNK_KEEP(p); SNK_GC();
-        auto snk_held_1 = *std::get_if<0>(&p);  SNK_KEEP(snk_held_1, p); SNK_GC();
+    if (p != snakehead::none) {
+        std::get<0>(*p).append(2);  SNK_KEEP(p); SNK_GC();
+        auto snk_held_1 = *p;  SNK_KEEP(snk_held_1, p); SNK_GC();
         auto& [ys, k] = snk_held_1;
         ys.append(3);
     }

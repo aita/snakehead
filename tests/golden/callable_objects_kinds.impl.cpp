@@ -437,7 +437,7 @@ void main()
     snakehead::fn<snakehead::str(snakehead::Int)> fs =
             snakehead::bind_method(d, &Dbl::snk_u_ZuZucall_Zu);
             SNK_KEEP(fs, d); SNK_DROP(d); SNK_GC();
-    if (fs != nullptr) {
+    if (fs != snakehead::none) {
         // L62: print(f(1), fs(2))
         snakehead::str result_1 = f(snakehead::Int(1));  SNK_KEEP(result_1); SNK_CHECK_GC(62);
         snakehead::str result_2 = fs(snakehead::Int(2));  SNK_KEEP(result_2); SNK_CHECK_GC(62);

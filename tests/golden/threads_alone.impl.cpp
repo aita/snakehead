@@ -50,7 +50,7 @@ snakehead::Int fill(snakehead::Int n)
             SNK_ROOTS(kept, i_from_1, i_to_1, (snakehead::RangeLoop<true>) i_range_1,
                     (snakehead::Int) i_big_1, (snakehead::shadow::ErasedWide) snk_held_12,
                     (snakehead::shadow::ErasedWide) snk_held_13, (snakehead::Int) total,
-                    (std::variant<snakehead::list<snakehead::Int>, std::monostate>) value_1);
+                    (snakehead::Optional<snakehead::list<snakehead::Int>>) value_1);
     if (i_cut_1) {
         snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
@@ -66,10 +66,9 @@ snakehead::Int fill(snakehead::Int n)
                             i_big_1 % 10, snakehead::list<snakehead::Int>());
                     row.append(i_big_1);
                     snakehead::store_global(::snk::threads_alone::LAST,
-                            snakehead::stored_own_global<std::variant<snakehead::list<snakehead::Int>,
-                            std::monostate>>(
-                            std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                            std::in_place_index<0>, row}));
+                            snakehead::stored_own_global<snakehead::Optional<snakehead::list<snakehead::Int>>>(
+                            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::some,
+                            row}));
                 } SNK_END_WITH
             }
                     SNK_PASS();
@@ -91,10 +90,9 @@ snakehead::Int fill(snakehead::Int n)
                                 snakehead::Int(i) % 10, snakehead::list<snakehead::Int>());
                         row.append(i);
                         snakehead::store_global(::snk::threads_alone::LAST,
-                                snakehead::stored_own_global<std::variant<snakehead::list<snakehead::Int>,
-                                std::monostate>>(
-                                std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                                std::in_place_index<0>, row}));
+                                snakehead::stored_own_global<snakehead::Optional<snakehead::list<snakehead::Int>>>(
+                                snakehead::Optional<snakehead::list<snakehead::Int>>{
+                                snakehead::some, row}));
                     } SNK_END_WITH
                 }
                         SNK_PASS();
@@ -105,18 +103,17 @@ snakehead::Int fill(snakehead::Int n)
         }
     }
     snakehead::Int total = 0;  SNK_KEEP(total);
-    while (kept != nullptr) {  SNK_POLL(31);
+    while (kept != snakehead::none) {  SNK_POLL(31);
         total += snakehead::load(kept->n);  SNK_KEEP(total); SNK_GC_BIG(total); SNK_KEEP(total);
         kept = snakehead::load(kept->next);  SNK_KEEP(kept);
     }
             SNK_DROP(kept);
-    if (snakehead::load_own_global(::snk::threads_alone::LAST).index() != 1) {
+    if (snakehead::load_own_global(::snk::threads_alone::LAST) != snakehead::none) {
         // L35: total += len(LAST)
-        std::variant<snakehead::list<snakehead::Int>, std::monostate> value_1 =
+        snakehead::Optional<snakehead::list<snakehead::Int>> value_1 =
                 snakehead::load_own_global(::snk::threads_alone::LAST);  SNK_KEEP(value_1);
         SNK_REQUIRE(snakehead::holds_member<0>(value_1, nullptr, "list", "list|NoneType"), 35);
-        total += snakehead::len(*std::get_if<0>(&value_1));
-                SNK_KEEP(total, value_1); SNK_DROP(value_1); SNK_GC();
+        total += snakehead::len(*value_1);  SNK_KEEP(total, value_1); SNK_DROP(value_1); SNK_GC();
     }
     return total;
 }
@@ -137,12 +134,11 @@ snakehead::list<bool> waits()
     ::snk::threading::Event* done = snakehead::init_rooted(event_obj.make());
             SNK_KEEP(done); SNK_GC();
     // L41: out = [done.wait(0.001)]
-    bool wait_1 = done->wait(std::variant<double, std::monostate>{std::in_place_index<0>, 0.001});
-            SNK_CHECK(41);
+    bool wait_1 = done->wait(snakehead::Optional<double>{snakehead::some, 0.001});  SNK_CHECK(41);
     snakehead::list<bool> out_{wait_1};  SNK_KEEP(out_);
     done->set();  SNK_CHECK(42);
     // L43: out.append(done.wait())
-    bool wait_2 = done->wait(std::variant<double, std::monostate>{std::in_place_index<1>});
+    bool wait_2 = done->wait(snakehead::Optional<double>{snakehead::nothing});
             SNK_DROP(done); SNK_CHECK(43);
     out_.append(wait_2);
     ::snk::threading::Condition* changed =
@@ -151,8 +147,7 @@ snakehead::list<bool> waits()
             std::in_place_index<2>});  SNK_KEEP(changed); SNK_GC();
     SNK_WITH(changed, 45, bool) {
         // L46: out.append(changed.wait(0.001))
-        bool wait_3 =
-                changed->wait(std::variant<double, std::monostate>{std::in_place_index<0>, 0.001});
+        bool wait_3 = changed->wait(snakehead::Optional<double>{snakehead::some, 0.001});
                 SNK_CHECK(46);
         out_.append(wait_3);
         changed->notify_all();  SNK_CHECK(47);
@@ -200,25 +195,22 @@ snakehead::Int queued()
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(64);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, 3, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            q->put(snakehead::small(i), true,
-                    std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(65);
+            q->put(snakehead::small(i), true, snakehead::Optional<double>{snakehead::nothing});
+                    SNK_CHECK(65);
         }
     }
     SNK_TRY {
-        q->put(3, false, std::variant<double, std::monostate>{std::in_place_index<1>});
-                SNK_CHECK(67);
+        q->put(3, false, snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(67);
     } SNK_EXCEPT(::snk::queue::Full) {
         snakehead::print("full");  SNK_GC();
     } SNK_END_TRY
     // L70: return q.get() + q.get() + q.get()
-    snakehead::Int get_1 = q->get(true,
-            std::variant<double, std::monostate>{std::in_place_index<1>});
+    snakehead::Int get_1 = q->get(true, snakehead::Optional<double>{snakehead::nothing});
             SNK_KEEP(get_1); SNK_CHECK(70);
-    snakehead::Int get_2 = q->get(true,
-            std::variant<double, std::monostate>{std::in_place_index<1>});
+    snakehead::Int get_2 = q->get(true, snakehead::Optional<double>{snakehead::nothing});
             SNK_KEEP(get_2); SNK_CHECK(70);
-    snakehead::Int get_3 = q->get(true,
-            std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(70);
+    snakehead::Int get_3 = q->get(true, snakehead::Optional<double>{snakehead::nothing});
+            SNK_CHECK(70);
     return snakehead::own::add<1>(get_1 + get_2, get_3);
 }
 
@@ -242,9 +234,8 @@ void snk_h_top()
             snakehead::list<snakehead::Int>>>(
             snakehead::dict<snakehead::Int, snakehead::list<snakehead::Int>>()));  SNK_GC();
     snakehead::store_global(::snk::threads_alone::LAST,
-            snakehead::stored_own_global<std::variant<snakehead::list<snakehead::Int>,
-            std::monostate>>(std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-            std::in_place_index<1>}));
+            snakehead::stored_own_global<snakehead::Optional<snakehead::list<snakehead::Int>>>(
+            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing}));
 
     // L73: print(fill(5000), sum(len(row) for row in TABLE.values()))
     snakehead::Int fill_1 = ::snk::threads_alone::fill(5000);  SNK_KEEP(fill_1); SNK_CHECK(73);

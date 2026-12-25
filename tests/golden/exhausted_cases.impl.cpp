@@ -126,7 +126,7 @@ snakehead::str nested(std::variant<Circle*, Rect*, std::monostate> s)
             if (s.index() == 1) {
                 w = (*std::get_if<1>(&s))->w;  SNK_KEEP(s); SNK_GC();
                 return snakehead::format("rect ", w);
-            } else if (s.index() == 2) {
+            } else if (s == snakehead::none) {
                 return "none";
             } else {
                 if ((*std::get_if<0>(&s))->r == 0.0 || true) {  SNK_KEEP(s);
@@ -179,7 +179,7 @@ SNK_SMALL snakehead::str values(std::variant<Dot, Pair*, snakehead::Int, snakehe
 // L85: def tests(v: Circle | Rect | None) -> int:
 SNK_SMALL snakehead::Int tests(std::variant<Circle*, Rect*, std::monostate> v)
 {
-    if (v.index() == 2) {
+    if (v == snakehead::none) {
         return 0;
     }
     if (v.index() == 0) {
@@ -199,12 +199,12 @@ SNK_SMALL snakehead::Int either(std::variant<Circle*, snakehead::Int, snakehead:
 }
 
 // L104: def optional(n: int | None) -> int:
-SNK_SMALL snakehead::Int optional(std::variant<snakehead::Int, std::monostate> n)
+SNK_SMALL snakehead::Int optional(snakehead::Optional<snakehead::Int> n)
 {
-    if (n.index() == 1) {
+    if (n == snakehead::none) {
         return -1;
     } else {
-        return *std::get_if<0>(&n);
+        return *n;
     }
 }
 
@@ -233,7 +233,7 @@ SNK_SMALL snakehead::str containers(
     } else if (v.index() == 1) {
         return snakehead::format("dict ", snakehead::len(*std::get_if<1>(&v)));
     } else {
-        if (*std::get_if<0>(&v) != nullptr) {  SNK_KEEP(v);
+        if (*std::get_if<0>(&v) != snakehead::none) {  SNK_KEEP(v);
             // L135: return f"box {v.x}"
             snakehead::str value_1 = snakehead::format("box ", (*std::get_if<0>(&v))->x);
                     SNK_KEEP(value_1, v); SNK_CHECK_GC(135);
@@ -253,9 +253,9 @@ SNK_SMALL snakehead::Int object_first(Circle* a)
 {
     SNK_DEF("object_first", 140, snakehead::Int);
 
-    if (a != nullptr) {
+    if (a != snakehead::none) {
         return 1;
-    } else if (a == nullptr) {
+    } else if (a == snakehead::none) {
         return 0;
     } else {
         snakehead::raise_assertion(snakehead::str("Expected code to be unreachable"));
@@ -269,10 +269,10 @@ SNK_SMALL snakehead::Int object_tested(Circle* a)
 {
     SNK_DEF("object_tested", 150, snakehead::Int);
 
-    if (a != nullptr) {
+    if (a != snakehead::none) {
         return 1;
     }
-    if (a == nullptr) {
+    if (a == snakehead::none) {
         return 0;
     }
     snakehead::raise_assertion(snakehead::str("Expected code to be unreachable"));  SNK_CHECK(155);
@@ -280,14 +280,14 @@ SNK_SMALL snakehead::Int object_tested(Circle* a)
 }
 
 // L158: def number_tested(a: int | None) -> int:
-SNK_SMALL snakehead::Int number_tested(std::variant<snakehead::Int, std::monostate> a)
+SNK_SMALL snakehead::Int number_tested(snakehead::Optional<snakehead::Int> a)
 {
     SNK_DEF("number_tested", 158, snakehead::Int);
 
     if (a.index() == 0) {
         return 1;
     }
-    if (a.index() == 1) {
+    if (a == snakehead::none) {
         return 0;
     }
     snakehead::raise_assertion(snakehead::str("Expected code to be unreachable"));  SNK_CHECK(163);
@@ -393,10 +393,9 @@ void main()
             ::snk::exhausted_cases::either(
             std::variant<Circle*, snakehead::Int, snakehead::str>{std::in_place_index<0>, c}),
             ::snk::exhausted_cases::optional(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}),
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}),
             ::snk::exhausted_cases::optional(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 5}));
-            SNK_CHECK_GC(196);
+            snakehead::Optional<snakehead::Int>{snakehead::some, 5}));  SNK_CHECK_GC(196);
     // L197: print(object_first(c), object_first(None), object_tested(None), number_tested(3),
     //         number_tested(None))
     snakehead::Int object_first_1 = ::snk::exhausted_cases::object_first(c);  SNK_CHECK(197);
@@ -405,11 +404,10 @@ void main()
             SNK_CHECK(197);
     snakehead::Int number_tested_1 =
             ::snk::exhausted_cases::number_tested(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3});
-            SNK_CHECK(197);
+            snakehead::Optional<snakehead::Int>{snakehead::some, 3});  SNK_CHECK(197);
     snakehead::Int number_tested_2 =
             ::snk::exhausted_cases::number_tested(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});  SNK_CHECK(197);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_CHECK(197);
     snakehead::print(object_first_1, object_first_2, object_tested_1, number_tested_1,
             number_tested_2);  SNK_CHECK_GC(197);
     // L198: print(colors(Color.BLUE), colors(c), Holder(c).text(), Holder(r).text(),

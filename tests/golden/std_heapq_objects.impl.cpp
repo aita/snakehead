@@ -471,23 +471,19 @@ void snk_h_top()
     //      )
     snakehead::Int _bisect_right_objects_1 =
             ::snk::bisect::_bisect_right_objects<Job*>(::snk::std_heapq_objects::xs,
-            ::snk::std_heapq_objects::j, 0,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+            ::snk::std_heapq_objects::j, 0, snakehead::Optional<snakehead::Int>{snakehead::nothing},
             lambda_closure_6{});  SNK_KEEP(_bisect_right_objects_1); SNK_CHECK(62);
     snakehead::Int _bisect_left_objects_1 =
             ::snk::bisect::_bisect_left_objects<Job*>(::snk::std_heapq_objects::xs,
-            ::snk::std_heapq_objects::j, 0,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+            ::snk::std_heapq_objects::j, 0, snakehead::Optional<snakehead::Int>{snakehead::nothing},
             lambda_closure_7{});  SNK_KEEP(_bisect_left_objects_1); SNK_CHECK(63);
     snakehead::Int _bisect_right_objects_2 =
             ::snk::bisect::_bisect_right_objects<Job*>(::snk::std_heapq_objects::xs,
-            ::snk::std_heapq_objects::j, 0,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2},
+            ::snk::std_heapq_objects::j, 0, snakehead::Optional<snakehead::Int>{snakehead::some, 2},
             lambda_closure_8{});  SNK_KEEP(_bisect_right_objects_2); SNK_CHECK(64);
     snakehead::Int _bisect_left_objects_2 =
             ::snk::bisect::_bisect_left_objects<Job*>(::snk::std_heapq_objects::xs,
-            ::snk::std_heapq_objects::j, 2,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+            ::snk::std_heapq_objects::j, 2, snakehead::Optional<snakehead::Int>{snakehead::nothing},
             lambda_closure_9{});  SNK_KEEP(_bisect_left_objects_2); SNK_CHECK(65);
     snakehead::print(
             snakehead::line_arg(_bisect_right_objects_1),
@@ -495,15 +491,13 @@ void snk_h_top()
             snakehead::line_arg(_bisect_right_objects_2),
             snakehead::line_arg(_bisect_left_objects_2));  SNK_CHECK_GC(65);
     ::snk::bisect::_insort_right_objects<Job*>(::snk::std_heapq_objects::xs,
-            ::snk::std_heapq_objects::j, 0,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+            ::snk::std_heapq_objects::j, 0, snakehead::Optional<snakehead::Int>{snakehead::nothing},
             lambda_closure_10{});  SNK_CHECK(67);
     // L68: insort_left(xs, Job(3, "first"))
     Job* x = snakehead::init(snakehead::make<Job>(), 3, "first");
     snakehead::fn<bool(Job*, Job*)> less_4 = lambda_closure_11{};
     ::snk::bisect::_insort_left_objects<Job*>(::snk::std_heapq_objects::xs, x, 0,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, less_4);
-            SNK_CHECK(68);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}, less_4);  SNK_CHECK(68);
     snakehead::print(::snk::std_heapq_objects::xs);  SNK_CHECK_GC(69);
     ::snk::std_heapq_objects::tasks =
             snakehead::stored_global<snakehead::list<Task*>>(snakehead::list<Task*>());  SNK_GC();

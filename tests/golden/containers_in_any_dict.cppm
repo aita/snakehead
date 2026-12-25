@@ -22,6 +22,12 @@ export module containers_in_any_dict;
 
 import snakehead;
 
+namespace snk::containers_in_any_dict {
+
+using snakehead::operator*;
+
+}  // namespace snk::containers_in_any_dict
+
 export namespace snk::containers_in_any_dict {
 
 inline constexpr const char* snk_file_ = "containers_in_any_dict.py";
@@ -119,8 +125,8 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::containers_in_any_dict {
 
 // L12: def t(n: int, xs: list[int]) -> tuple[list[int], int] | None:
-SNK_SMALL std::variant<std::pair<snakehead::list<snakehead::Int>, snakehead::Int>,
-        std::monostate> t(snakehead::Int n, snakehead::list<snakehead::Int> xs);
+SNK_SMALL snakehead::Optional<std::pair<snakehead::list<snakehead::Int>, snakehead::Int>> t(
+        snakehead::Int n, snakehead::list<snakehead::Int> xs);
 
 // L16: def f(n: int, xs: list[E], m: dict[int, E]) -> tuple[list[E], dict[int, E]] | list[tuple[E,
 //         ...]] | None:

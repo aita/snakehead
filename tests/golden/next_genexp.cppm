@@ -85,7 +85,7 @@ K* find(snakehead::list<K*> ks, snakehead::str name);
 snakehead::Int first_over(snakehead::list<snakehead::Int> xs, snakehead::Int n);
 
 // L25: def pair(xs: list[list[int]], n: int) -> tuple[int, int] | None:
-std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate> pair(
+snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>> pair(
         snakehead::list<snakehead::list<snakehead::Int>> xs, snakehead::Int n);
 
 // L32: def bump(x: int) -> bool:

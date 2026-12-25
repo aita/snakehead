@@ -300,7 +300,7 @@ template <> std::pair<snakehead::str, snakehead::Int> Pattern<snakehead::str>::s
                     snakehead::fixed_sub<std::int64_t>(last, st->begin),
                     snakehead::fixed_sub<std::int64_t>(st->start, st->begin)));
         }
-        if (template_ == nullptr) {
+        if (template_ == snakehead::none) {
             if (!(repl.index() == 1)) {
                 // L540: out.append(repl(self._found(string, 0, _FAR, st)))
                 Match<snakehead::str>* _found_1 = _found(string, 0, snk_u_ZuFAR, st);
@@ -449,7 +449,7 @@ template <> std::pair<snakehead::bytes, snakehead::Int> Pattern<snakehead::bytes
                     snakehead::fixed_sub<std::int64_t>(last, st->begin),
                     snakehead::fixed_sub<std::int64_t>(st->start, st->begin)));
         }
-        if (template_ == nullptr) {
+        if (template_ == snakehead::none) {
             if (!(repl.index() == 1)) {
                 // L540: out.append(repl(self._found(string, 0, _FAR, st)))
                 Match<snakehead::bytes>* _found_1 = _found(string, 0, snk_u_ZuFAR, st);
@@ -543,7 +543,7 @@ template <> std::pair<snakehead::bytes, snakehead::Int> Pattern<snakehead::bytes
 // L570: def __eq__(self, other: object) -> bool:
 template <> bool Pattern<snakehead::str>::eq_(Pattern<snakehead::str>* other)
 {
-    if (!(other != nullptr)) {
+    if (!(other != snakehead::none)) {
         return snakehead::decline();
     }
     return flags == other->flags && snakehead::py_eq(_code, other->_code) &&
@@ -553,7 +553,7 @@ template <> bool Pattern<snakehead::str>::eq_(Pattern<snakehead::str>* other)
 // L570: def __eq__(self, other: object) -> bool:
 template <> bool Pattern<snakehead::bytes>::eq_(Pattern<snakehead::bytes>* other)
 {
-    if (!(other != nullptr)) {
+    if (!(other != snakehead::none)) {
         return snakehead::decline();
     }
     return flags == other->flags && snakehead::py_eq(_code, other->_code) &&

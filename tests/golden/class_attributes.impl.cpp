@@ -121,7 +121,7 @@ snakehead::str kept()
     ::snk::class_attributes::snk_h_class_CounterZd_last =
             snakehead::stored_global<Counter*>(counter_1);  SNK_CHECK(83);
     snakehead::str text = "none";  SNK_ROOTS(text, (snakehead::str) tmp_1, (snakehead::str) tmp_2);
-    if (::snk::class_attributes::snk_h_class_CounterZd_last != nullptr) {
+    if (::snk::class_attributes::snk_h_class_CounterZd_last != snakehead::none) {
         ::snk::class_attributes::clear();
         SNK_TRY {
             // L88: text = str(Counter.last.n)
@@ -207,7 +207,7 @@ void snk_h_top()
     snakehead::print(snk_u_2, snk_u_3, count_3,
             ::snk::class_attributes::snk_h_class_CounterZd_made);
             SNK_KEEP(count_3, snk_u_2, snk_u_3); SNK_CHECK_GC(51);
-    if (::snk::class_attributes::snk_h_class_CounterZd_last != nullptr) {
+    if (::snk::class_attributes::snk_h_class_CounterZd_last != snakehead::none) {
         snakehead::print(::snk::class_attributes::snk_h_class_CounterZd_last->n);  SNK_CHECK_GC(53);
     }
     Counter::reset();  SNK_CHECK(54);

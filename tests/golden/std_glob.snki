@@ -7,4 +7,4 @@ def clean() -> None: may raise Exception, ValueError, UnicodeEncodeError, Lookup
 def main() -> None: may raise IndexError, KeyError, ValueError, KeyboardInterrupt, RecursionError, io.UnsupportedOperation, Exception, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError, BaseException, UnicodeEncodeError, StopIteration; may allocate
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, KeyError, KeyboardInterrupt, RecursionError, io.UnsupportedOperation, OSError, ZeroDivisionError, BaseException, UnicodeEncodeError, StopIteration; may allocate
 def $start() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, KeyError, KeyboardInterrupt, RecursionError, io.UnsupportedOperation, OSError, ZeroDivisionError, BaseException, UnicodeEncodeError, StopIteration; may allocate
-cpp-interface b9b6ff4aecedad1deeeb2de7ff4afa60
+cpp-interface 4a19aa78a2266167f3d80f0936c7bc26

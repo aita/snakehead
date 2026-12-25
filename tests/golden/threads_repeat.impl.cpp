@@ -24,8 +24,7 @@ void add(::snk::threading::Event* start, snakehead::bytearray ba,
 {
     SNK_DEF("add", 6, void);  SNK_ROOTS(start, ba, xs);
 
-    start->wait(std::variant<double, std::monostate>{std::in_place_index<1>});
-            SNK_DROP(start); SNK_CHECK_GC(7);
+    start->wait(snakehead::Optional<double>{snakehead::nothing});  SNK_DROP(start); SNK_CHECK_GC(7);
     for (std::int64_t i = 0; i < 2000; i++) {  SNK_GC();
         ba.append(snakehead::small(snakehead::mod64(i, 256)));  SNK_CHECK(9);
         xs.append(snakehead::small(i));
@@ -38,7 +37,7 @@ void repeat(::snk::threading::Event* start, snakehead::bytearray ba,
 {
     SNK_DEF("repeat", 13, void);  SNK_ROOTS(start, ba, xs);
 
-    start->wait(std::variant<double, std::monostate>{std::in_place_index<1>});
+    start->wait(snakehead::Optional<double>{snakehead::nothing});
             SNK_DROP(start); SNK_CHECK_GC(14);
     for (std::int64_t _ = 0; _ < 300; _++) {  SNK_GC();
         ba *= 1;  SNK_KEEP(ba); SNK_CHECK(16);
@@ -77,7 +76,7 @@ void main()
                     SNK_KEEP(_call3_1);
             ::snk::threading::Thread* thread_1 =
                     snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call3_1,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "add");
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "add");
                     SNK_DROP(_call3_1); SNK_CHECK(24);
             snk_h_comp_24_9.append(thread_1);
         }
@@ -97,7 +96,7 @@ void main()
                     SNK_KEEP(_call3_2);
             ::snk::threading::Thread* thread_2 =
                     snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call3_2,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "repeat");
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "repeat");
                     SNK_DROP(_call3_2); SNK_CHECK(25);
             snk_h_comp_25_10.append(thread_2);
         }
@@ -111,7 +110,7 @@ void main()
     start->set();  SNK_DROP(start); SNK_CHECK(28);
     for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(29);
-        t->join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(30);
+        t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(30);
     }
             SNK_DROP(t, ts);
     // L31: print(len(ba), sum([b for b in ba]), len(xs), sum(xs))

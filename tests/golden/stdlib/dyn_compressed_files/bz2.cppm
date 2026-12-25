@@ -61,7 +61,7 @@ struct Bz2Decoder_ : ::snk::compression::_streams::Decoder {
     SNK_SMALL ::snk::compression::_streams::Decoder* another() override;
 
     // L48: def follows(self, data: bytes, max_length: int) -> bytes | None:
-    std::variant<snakehead::bytes, std::monostate> follows(snakehead::bytes data,
+    snakehead::Optional<snakehead::bytes> follows(snakehead::bytes data,
             snakehead::Int max_length) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -121,8 +121,8 @@ struct BZ2File : ::snk::compression::_streams::CompressedFile {
     // The terminating newline (if present) is retained. If size is
     // non-negative, no more than size bytes will be read (in which
     // case the line may be incomplete). Returns b'' if already at EOF.
-    snakehead::bytes readline(std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1}) override;
+    snakehead::bytes readline(snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1}) override;
 
     // L115: def readlines(self, size: int | None = -1) -> list[bytes]:
     // Read a list of lines of uncompressed bytes from the file.
@@ -131,8 +131,8 @@ struct BZ2File : ::snk::compression::_streams::CompressedFile {
     // further lines will be read once the total size of the lines read
     // so far equals or exceeds size.
     snakehead::list<snakehead::bytes> readlines(
-            std::variant<snakehead::Int, std::monostate> size =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1}) override;
+            snakehead::Optional<snakehead::Int> size =
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1}) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -160,12 +160,12 @@ struct BZ2File : ::snk::compression::_streams::CompressedFile {
 SNK_SMALL std::variant<BZ2File*, ::snk::io::TextIOWrapper*> open(
         std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
         snakehead::str> filename, snakehead::str mode = "rb", snakehead::Int compresslevel = 9,
-        std::variant<snakehead::str, std::monostate> encoding =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::str, std::monostate> errors =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::str, std::monostate> newline =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+        snakehead::Optional<snakehead::str> encoding =
+        snakehead::Optional<snakehead::str>{snakehead::nothing},
+        snakehead::Optional<snakehead::str> errors =
+        snakehead::Optional<snakehead::str>{snakehead::nothing},
+        snakehead::Optional<snakehead::str> newline =
+        snakehead::Optional<snakehead::str>{snakehead::nothing});
 
 // ../../stdlib/bz2.py's top, which the initialisation runs.
 void snk_h_top();
@@ -258,18 +258,18 @@ inline const snakehead::dyn::Method snk_dyn_BZ2File_methods_[] = {
     {"readline", snk_dyn_BZ2File_params4_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0],
-        "int | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<BZ2File*>(o)->readline(a0_)); }},
     {"readlines", snk_dyn_BZ2File_params5_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[0],
-        "int | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::some, -1})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[0], "int | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::dyn::box_list(static_cast<BZ2File*>(o)->readlines(a0_), "list[bytes]");
         }},
 };

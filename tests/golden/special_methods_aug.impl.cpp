@@ -111,8 +111,8 @@ SNK_SMALL void Holder::init_()
     ::snk::collections::Counter<snakehead::str>* counter_1 =
             snakehead::init_rooted(snakehead::make<::snk::collections::Counter<snakehead::str>>(),
             snakehead::iter_list(snakehead::str("ab").chars()),
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});  SNK_KEEP(counter_1); SNK_CHECK_GC(46);
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
+            snakehead::nothing});  SNK_KEEP(counter_1); SNK_CHECK_GC(46);
     c = counter_1;
     bag = snakehead::init(snakehead::make<Bag>(), snakehead::list<snakehead::Int>{1});
     maybe = snakehead::init(snakehead::make<Bag>(), snakehead::list<snakehead::Int>{1, 2});
@@ -166,8 +166,8 @@ SNK_SMALL snakehead::Int swap(Holder* h)
     ::snk::collections::Counter<snakehead::str>* counter_1 =
             snakehead::init_rooted(snakehead::make<::snk::collections::Counter<snakehead::str>>(),
             nullptr,
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});  SNK_KEEP(counter_1); SNK_CHECK_GC(78);
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
+            snakehead::nothing});  SNK_KEEP(counter_1); SNK_CHECK_GC(78);
     h->c = counter_1;
     return 5;
 }
@@ -199,7 +199,7 @@ snakehead::str truth()
     // L94: a = "g" if g else "no g"
     Bag* snk_h_tested94_15 = ::snk::special_methods_aug::g;
     // L94: g else "no g"
-    bool and_1 = snk_h_tested94_15 != nullptr;
+    bool and_1 = snk_h_tested94_15 != snakehead::none;
             SNK_ROOTS(snk_h_tested94_15, (snakehead::Int) tmp_1, (snakehead::str) a,
                     (Bag*) snk_h_tested97_11, (snakehead::Int) tmp_2);
     if (and_1) {
@@ -214,7 +214,7 @@ snakehead::str truth()
     // L95: if q:
     //          a += " q"
     ::snk::collections::deque<snakehead::Int>* snk_h_tested95_7 = ::snk::special_methods_aug::q;
-    bool snk_h_test_answer95_7 = snk_h_tested95_7 != nullptr &&
+    bool snk_h_test_answer95_7 = snk_h_tested95_7 != snakehead::none &&
             snk_h_tested95_7->snk_u_ZuZulen_Zu() != 0;
     if (snk_h_test_answer95_7) {
         a = snakehead::own::append(a, a_room, " q");  SNK_KEEP(a, a); SNK_GC();
@@ -223,7 +223,7 @@ snakehead::str truth()
     //          a += " not g"
     Bag* snk_h_tested97_11 = ::snk::special_methods_aug::g;  SNK_KEEP(snk_h_tested97_11);
     // L97: g:
-    bool and_2 = snk_h_tested97_11 != nullptr;
+    bool and_2 = snk_h_tested97_11 != snakehead::none;
     if (and_2) {
         snakehead::Int tmp_2 = snakehead::len_result(snk_h_tested97_11->snk_u_ZuZulen_Zu());
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(97);
@@ -389,7 +389,7 @@ void plain()
     ::snk::collections::deque<snakehead::Int>* d =
             snakehead::init_rooted(snakehead::make<::snk::collections::deque<snakehead::Int>>(),
             snakehead::iter_list(snakehead::list<snakehead::Int>{1}),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(d); SNK_CHECK_GC(137);
     snakehead::list<::snk::collections::deque<snakehead::Int>*> m{d};  SNK_KEEP(m);
     ::snk::collections::deque<snakehead::Int>* snk_h_aug_item139_4 = m.unchecked(0);
@@ -398,7 +398,7 @@ void plain()
     ::snk::collections::deque<snakehead::Int>* deque_1 =
             snakehead::init_rooted(snakehead::make<::snk::collections::deque<snakehead::Int>>(),
             snakehead::iter_list(snakehead::list<snakehead::Int>{3}),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(deque_1); SNK_CHECK_GC(139);
     snakehead::Iterator<snakehead::Int>* _iter_of_1 = snk_h_aug_item139_4->_iter_of(deque_1);
             SNK_DROP(deque_1); SNK_CHECK(139);
@@ -454,7 +454,7 @@ void main()
     //           print("some")
     Bag* snk_h_tested152_7 = h->opt();  SNK_KEEP(snk_h_tested152_7); SNK_CHECK(152);
     // L152: h.opt:
-    bool and_1 = snk_h_tested152_7 != nullptr;
+    bool and_1 = snk_h_tested152_7 != snakehead::none;
     if (and_1) {
         snakehead::Int tmp_1 = snakehead::len_result(snk_h_tested152_7->snk_u_ZuZulen_Zu());
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(152);
@@ -470,7 +470,7 @@ void main()
     // L155: print("some" if h.opt else "none", bool(get(Bag([1]))), bool(get(None)))
     Bag* snk_h_tested155_20 = h->opt();  SNK_KEEP(snk_h_tested155_20); SNK_CHECK(155);
     // L155: h.opt else "none", bool(get(Bag([1]))), bool(get(None)))
-    bool and_2 = snk_h_tested155_20 != nullptr;
+    bool and_2 = snk_h_tested155_20 != snakehead::none;
     if (and_2) {
         snakehead::Int tmp_2 = snakehead::len_result(snk_h_tested155_20->snk_u_ZuZulen_Zu());
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(155);
@@ -483,7 +483,7 @@ void main()
             snakehead::init(snakehead::make<Bag>(), snakehead::list<snakehead::Int>{1}));
             SNK_KEEP(snk_h_tested155_44); SNK_CHECK(155);
     // L155: get(Bag([1]))), bool(get(None)))
-    bool and_3 = snk_h_tested155_44 != nullptr;
+    bool and_3 = snk_h_tested155_44 != snakehead::none;
     if (and_3) {
         snakehead::Int tmp_3 = snakehead::len_result(snk_h_tested155_44->snk_u_ZuZulen_Zu());
                 SNK_KEEP(tmp_3); SNK_CHECK_GC(155);
@@ -494,7 +494,7 @@ void main()
     Bag* snk_h_tested155_65 = ::snk::special_methods_aug::get(nullptr);
             SNK_KEEP(snk_h_tested155_65); SNK_CHECK(155);
     // L155: get(None)))
-    bool and_4 = snk_h_tested155_65 != nullptr;
+    bool and_4 = snk_h_tested155_65 != snakehead::none;
     if (and_4) {
         snakehead::Int tmp_4 = snakehead::len_result(snk_h_tested155_65->snk_u_ZuZulen_Zu());
                 SNK_KEEP(tmp_4); SNK_CHECK_GC(155);
@@ -514,7 +514,7 @@ void main()
                 snakehead::int_constant<std::int64_t{9223372036854775807}>())));
                 SNK_KEEP(snk_h_tested157_10, n); SNK_CHECK(157);
         // L157: get(Bag([1, 1][n:])):
-        bool and_5 = snk_h_tested157_10 != nullptr;
+        bool and_5 = snk_h_tested157_10 != snakehead::none;
         if (and_5) {
             snakehead::Int tmp_5 = snakehead::len_result(snk_h_tested157_10->snk_u_ZuZulen_Zu());
                     SNK_CHECK(157);
@@ -527,7 +527,7 @@ void main()
         n += 1;  SNK_KEEP(n);
     }
     snakehead::print(n);  SNK_KEEP(n); SNK_CHECK_GC(159);
-    if (h->maybe != nullptr) {
+    if (h->maybe != snakehead::none) {
         // L161: h.maybe += [5]
         SNK_REQUIRE(snakehead::not_none_ok(h->maybe, "field 'maybe' of 'Holder'", "Bag"), 161);
                 SNK_GC();
@@ -558,7 +558,7 @@ void snk_h_top()
     ::snk::collections::deque<snakehead::Int>* deque_1 =
             snakehead::init_rooted(snakehead::make<::snk::collections::deque<snakehead::Int>>(),
             snakehead::iter_list(snakehead::list<snakehead::Int>{1}),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(deque_1); SNK_CHECK_GC(68);
     ::snk::special_methods_aug::q =
             snakehead::stored_global<::snk::collections::deque<snakehead::Int>*>(deque_1);

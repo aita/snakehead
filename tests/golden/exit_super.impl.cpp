@@ -73,7 +73,7 @@ SNK_SMALL bool F::exit_(const snakehead::Descriptor* a, snakehead::BaseException
 
     snakehead::Unrooted unrooted_;
     C::exit_(nullptr, nullptr, nullptr);  SNK_CHECK_GC(43);
-    snakehead::print("F", a == nullptr, c == nullptr);  SNK_GC();
+    snakehead::print("F", a == snakehead::none, c == snakehead::none);  SNK_GC();
     // L45: return super().__exit__(a, b, c)
     bool _exit_1 = C::exit_(a, b, c);  SNK_CHECK(45);
     return _exit_1;
@@ -111,7 +111,7 @@ bool D::exit_(const snakehead::Descriptor* a_given, snakehead::BaseException* b_
         auto&& snk_held_1 = a_obj.make();  SNK_KEEP(snk_held_1); SNK_GC();
         SNK_WITH(snk_held_1, 54, void) {
             // L55: r = super().__exit__(None, None, c) or r
-            bool _exit_1 = A::exit_(nullptr, nullptr, c_given);  SNK_CHECK(55);
+            bool _exit_1 = A::exit_(snakehead::none, snakehead::none, c_given);  SNK_CHECK(55);
             r = _exit_1 || r;
         } SNK_END_WITH
     }
@@ -163,11 +163,11 @@ bool ClosingObjects::close()
 {
     SNK_DEF("close", 92, bool);
 
-    A::exit_(nullptr, nullptr, nullptr);  SNK_CHECK_GC(93);
+    A::exit_(snakehead::none, snakehead::none, snakehead::none);  SNK_CHECK_GC(93);
     // L94: return super().__exit__(KeyError, KeyError(6), None)
     bool _exit_1 = A::exit_(&snakehead::KeyError::descriptor,
             snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::Int(6))),
-            nullptr);  SNK_CHECK_GC(94);
+            snakehead::none);  SNK_CHECK_GC(94);
     return _exit_1;
 }
 
@@ -187,7 +187,7 @@ void f(A* m, snakehead::Exception* e)
 
     SNK_TRY {
         SNK_WITH(m, 99, void) {
-            if (e != nullptr) {
+            if (e != snakehead::none) {
                 // L101: raise e
                 SNK_RAISE(e, 101);
             }

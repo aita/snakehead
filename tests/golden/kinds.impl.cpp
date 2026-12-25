@@ -190,8 +190,8 @@ void tags()
     ::snk::creatures::Spot s{1, 2};  SNK_KEEP(s);
     // L68: print(s, type(s), type(s) is Spot, hasattr(s, "y"), getattr(s, "x"), Spot.__module__)
     const snakehead::Descriptor* snk_h_print_arg1_68_4 = &::snk::creatures::Spot::descriptor;
-    bool snk_h_print_arg2_68_4 =
-            &::snk::creatures::Spot::descriptor == &::snk::creatures::Spot::descriptor;
+    bool snk_h_print_arg2_68_4 = &::snk::creatures::Spot::descriptor ==
+            &::snk::creatures::Spot::descriptor;
     bool snk_h_print_arg3_68_4 = true;
     snakehead::Int snk_h_print_arg4_68_4 = s.x;  SNK_KEEP(snk_h_print_arg4_68_4);
     snakehead::str snk_h_print_text1_68_4 = snakehead::type_repr(snk_h_print_arg1_68_4);

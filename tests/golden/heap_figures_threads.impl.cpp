@@ -131,7 +131,7 @@ SNK_SMALL snakehead::str late(snakehead::Int n)
     // L39: return f"{bisect.bisect_left([1, 2, 3], 2)} {kept.xs}"
     snakehead::Int bisect_left_1 = ::snk::bisect::bisect_left<snakehead::Int>(
             snakehead::list<snakehead::Int>{1, 2, 3}, 2, 0,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});  SNK_CHECK(39);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_CHECK(39);
     snakehead::str value_1 = snakehead::format(bisect_left_1, " ", snakehead::load(kept->xs));
             SNK_KEEP(value_1); SNK_DROP(kept); SNK_CHECK_GC(39);
     return value_1;
@@ -189,7 +189,7 @@ void main()
                     SNK_KEEP(_call1_1);
             ::snk::threading::Thread* thread_1 =
                     snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_1,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "work");
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "work");
                     SNK_DROP(_call1_1); SNK_CHECK(45);
             snk_h_comp_45_9.append(thread_1);
         }
@@ -205,8 +205,8 @@ void main()
                     SNK_KEEP(_call0_1);
             ::snk::threading::Thread* thread_2 =
                     snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call0_1,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                    "<lambda>");  SNK_DROP(_call0_1); SNK_CHECK(45);
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "<lambda>");
+                    SNK_DROP(_call0_1); SNK_CHECK(45);
             snk_h_comp_45_63.append(thread_2);
         }
     }
@@ -221,7 +221,7 @@ void main()
             SNK_CHECK_GC(48);
     for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(49);
-        t->join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(50);
+        t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(50);
     }
             SNK_DROP(t, ts);
     ::snk::_snakehead_heap::HeapInfo h = ::snk::_snakehead_heap::heap_info();  SNK_KEEP(h);

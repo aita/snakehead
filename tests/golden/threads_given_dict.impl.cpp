@@ -60,14 +60,14 @@ void snk_h_top()
             SNK_KEEP(_call0_1);
     ::snk::threading::Thread* thread_1 =
             snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call0_1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "");
             SNK_KEEP(thread_1); SNK_DROP(_call0_1); SNK_CHECK_GC(20);
     snakehead::store_global(::snk::threads_given_dict::t,
             snakehead::stored_own_global<::snk::threading::Thread*>(thread_1));
             SNK_DROP(thread_1); SNK_CHECK(20);
     snakehead::load_own_global(::snk::threads_given_dict::t)->start();  SNK_CHECK(21);
     snakehead::load_own_global(::snk::threads_given_dict::t)->join(
-            std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(22);
+            snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(22);
     snakehead::print(snakehead::load_global(::snk::threads_given_dict::SEEN),
             snakehead::load_own_global(::snk::threads_given_dict::MINE));  SNK_CHECK_GC(23);
 }

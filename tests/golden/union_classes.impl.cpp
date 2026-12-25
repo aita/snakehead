@@ -203,7 +203,7 @@ void main()
             (std::variant<Bin*, Call*, Name*, Num>) c2, (std::variant<Bin*, Call*, Name*, Num>) c3,
             (std::variant<Name*, Num>) nn,
             (snakehead::dict<std::variant<Bin*, Call*, Name*, Num>, snakehead::str>) seen,
-            (snakehead::str) item_1, (std::variant<snakehead::str, std::monostate>) tmp_1,
+            (snakehead::str) item_1, (snakehead::Optional<snakehead::str>) tmp_1,
             (snakehead::str) tmp_2, (snakehead::Int) tmp_5,
             (snakehead::list<std::variant<Bin*, Call*, Name*, Num>>) snk_h_comp_79_10,
             (std::variant<Bin*, Call*, Name*, Num>) snk_h_v_k_79_10,
@@ -213,7 +213,7 @@ void main()
             (
             snakehead::dict<std::variant<Bin*, Call*, Name*, Num, std::monostate>,
             snakehead::Int>) opt, (snakehead::Int) item_2, (snakehead::Int) item_3,
-            (std::variant<snakehead::Int, std::monostate>) tmp_7,
+            (snakehead::Optional<snakehead::Int>) tmp_7,
             (
             snakehead::dict<snakehead::tuple_of<std::variant<Bin*, Call*, Name*, Num>>,
             snakehead::Int>) many, (snakehead::Int) item_4, (snakehead::Int) item_5,
@@ -225,7 +225,7 @@ void main()
             (snakehead::Int) tmp_16, (Token*) t,
             (std::variant<Token*, snakehead::list<snakehead::Int>, snakehead::str>) m,
             (std::variant<Token*, snakehead::list<snakehead::Int>, snakehead::str>) n,
-            (std::variant<double, std::monostate>) o);
+            (snakehead::Optional<double>) o);
 
     snakehead::stack<Row> row_obj;  SNK_KEEP(row_obj);
     snakehead::stack<Token> token_obj;  SNK_KEEP(token_obj);
@@ -338,7 +338,7 @@ void main()
     // L76: print(seen[c2], seen.get(c3), seen.get(c3, "none"), nn in seen, c3 in seen, len(seen))
     snakehead::str item_1{};
     SNK_REQUIRE(seen.item(c2, item_1), 76);  SNK_KEEP(item_1); SNK_GC();
-    std::variant<snakehead::str, std::monostate> tmp_1 = seen.get_or_none(c3);
+    snakehead::Optional<snakehead::str> tmp_1 = seen.get_or_none(c3);
             SNK_KEEP(tmp_1, c3); SNK_CHECK_GC(76);
     snakehead::str tmp_2 = seen.get(c3, "none");  SNK_KEEP(tmp_2, c3); SNK_CHECK_GC(76);
     bool tmp_3 =
@@ -391,7 +391,7 @@ void main()
             opt.item(std::variant<Bin*, Call*, Name*, Num, std::monostate>{std::in_place_index<2>,
             snakehead::init_rooted(snakehead::make<Name>(), "x", 1)}, item_3), 85);
             SNK_KEEP(item_3); SNK_GC();
-    std::variant<snakehead::Int, std::monostate> tmp_7 =
+    snakehead::Optional<snakehead::Int> tmp_7 =
             opt.get_or_none(std::variant<Bin*, Call*, Name*, Num, std::monostate>{
             std::in_place_index<2>, snakehead::init_rooted(snakehead::make<Name>(), "x", 2)});
             SNK_KEEP(tmp_7); SNK_CHECK_GC(85);
@@ -521,12 +521,10 @@ void main()
             std::in_place_index<1>, snakehead::list<snakehead::Int>{1, 2}};  SNK_KEEP(m);
     snakehead::print(snakehead::py_eq(*std::get_if<1>(&m), *std::get_if<1>(&n)));
             SNK_KEEP(m, n); SNK_DROP(m, n); SNK_GC();
-    std::variant<double, std::monostate> o =
-            std::variant<double, std::monostate>{std::in_place_index<0>, 1.5};  SNK_KEEP(o);
-    snakehead::print(snakehead::py_eq(o,
-            std::variant<double, std::monostate>{std::in_place_index<0>, 1.5}),
-            snakehead::py_eq(o, std::variant<double, std::monostate>{std::in_place_index<1>}),
-            !snakehead::py_eq(std::variant<double, std::monostate>{std::in_place_index<1>}, o));
+    snakehead::Optional<double> o = snakehead::Optional<double>{snakehead::some, 1.5};  SNK_KEEP(o);
+    snakehead::print(snakehead::py_eq(o, snakehead::Optional<double>{snakehead::some, 1.5}),
+            snakehead::py_eq(o, snakehead::Optional<double>{snakehead::nothing}),
+            !snakehead::py_eq(snakehead::Optional<double>{snakehead::nothing}, o));
             SNK_KEEP(o); SNK_DROP(o); SNK_GC();
 }
 

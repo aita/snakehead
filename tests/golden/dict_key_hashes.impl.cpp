@@ -71,7 +71,7 @@ void main()
     snakehead::dict<Key*, snakehead::Int> d;
     snakehead::list<Key*> snk_h_comp_38_11;
             SNK_ROOTS(d, snk_h_comp_38_11, (snakehead::list<Key*>) keys, (snakehead::Int) item_3,
-                    (std::variant<snakehead::Int, std::monostate>) tmp_2, (Key*) target_1,
+                    (snakehead::Optional<snakehead::Int>) tmp_2, (Key*) target_1,
                     (snakehead::Int) item_6, (snakehead::Int) tmp_3, (snakehead::Int) tmp_4,
                     (snakehead::Int) tmp_5, (snakehead::dict<Key*, snakehead::Int>) c,
                     (snakehead::set<Key*>) s, (snakehead::set<Key*>) tmp_7,
@@ -105,7 +105,7 @@ void main()
     Key* item_4 = nullptr;
     SNK_REQUIRE(keys.item(4, item_4), 42);
     bool tmp_1 = d.contains(item_4);  SNK_CHECK_GC(42);
-    std::variant<snakehead::Int, std::monostate> tmp_2 =
+    snakehead::Optional<snakehead::Int> tmp_2 =
             d.get_or_none(snakehead::init(snakehead::make<Key>(), 100));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(42);
     snakehead::print(item_3, tmp_1, ::snk::dict_key_hashes::union_text_(tmp_2));

@@ -16,6 +16,12 @@ export module assignment_expr_idioms;
 
 import snakehead;
 
+namespace snk::assignment_expr_idioms {
+
+using snakehead::operator*;
+
+}  // namespace snk::assignment_expr_idioms
+
 export namespace snk::assignment_expr_idioms {
 
 inline constexpr const char* snk_file_ = "assignment_expr_idioms.py";

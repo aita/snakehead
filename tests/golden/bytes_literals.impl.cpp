@@ -202,8 +202,8 @@ void main()
     bool snk_h_print_arg1_47_4 = p->eq_(
             snakehead::init_rooted(packet_obj_1.make(), snakehead::bytes_literal<"h">(),
             snakehead::bytes_literal<"\377\000\"\?\\">()));  SNK_GC();
-    bool snk_h_print_arg2_47_4 = snakehead::hash_bytes(p->body) == snakehead::hash_bytes(
-            snakehead::bytes_literal<"\377\000\"\?\\">());  SNK_GC();
+    bool snk_h_print_arg2_47_4 = snakehead::hash_bytes(p->body) ==
+            snakehead::hash_bytes(snakehead::bytes_literal<"\377\000\"\?\\">());  SNK_GC();
     snakehead::str snk_h_print_text0_47_4 = p->str_();  SNK_KEEP(snk_h_print_text0_47_4);
     snakehead::print(snk_h_print_text0_47_4, snk_h_print_arg1_47_4, snk_h_print_arg2_47_4);
             SNK_KEEP(snk_h_print_text0_47_4); SNK_CHECK_GC(47);

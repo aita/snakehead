@@ -24,30 +24,30 @@ SNK_SMALL void Box::init_()
 {
     SNK_DEF("__init__", 8, void);
 
-    _level = snakehead::stored<std::variant<snakehead::str, std::monostate>>(this,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "a"});
+    _level = snakehead::stored<snakehead::Optional<snakehead::str>>(this,
+            snakehead::Optional<snakehead::str>{snakehead::some, "a"});
     stores = 0;
     anything = snakehead::stored<snakehead::Any>(this, snakehead::Any());
 }
 
 // L14: def level(self) -> str | None:
-std::variant<snakehead::str, std::monostate> Box::level()
+snakehead::Optional<snakehead::str> Box::level()
 {
     return _level;
 }
 
 // L18: def level(self, value: str | None) -> None:
-void Box::snk_h_set_level(std::variant<snakehead::str, std::monostate> value)
+void Box::snk_h_set_level(snakehead::Optional<snakehead::str> value)
 {
     SNK_DEF("level", 18, void);
 
-    if (value == std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "bad"}) {
+    if (value == snakehead::Optional<snakehead::str>{snakehead::some, "bad"}) {
         // L20: raise ValueError("no such level")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
                 snakehead::box(snakehead::str("no such level"))), 20);
     }
     stores += 1;
-    _level = snakehead::stored<std::variant<snakehead::str, std::monostate>>(this, value);
+    _level = snakehead::stored<snakehead::Optional<snakehead::str>>(this, value);
 }
 
 // L25: def fixed(self) -> int:
@@ -57,19 +57,19 @@ SNK_SMALL snakehead::Int Box::fixed()
 }
 
 // L31: def level(self) -> str | None:
-SNK_SMALL std::variant<snakehead::str, std::monostate> Loud::level()
+SNK_SMALL snakehead::Optional<snakehead::str> Loud::level()
 {
-    SNK_DEF("level", 31, std::variant<snakehead::str, std::monostate>);  SNK_ROOTS(this);
+    SNK_DEF("level", 31, snakehead::Optional<snakehead::str>);  SNK_ROOTS(this);
 
-    return std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
+    return snakehead::Optional<snakehead::str>{snakehead::some,
             "loud " + snakehead::str(::snk::box::union_text_(_level))};
 }
 
 // L35: def level(self, value: str | None) -> None:
-SNK_SMALL void Loud::snk_h_set_level(std::variant<snakehead::str, std::monostate> value)
+SNK_SMALL void Loud::snk_h_set_level(snakehead::Optional<snakehead::str> value)
 {
     stores += 10;
-    _level = snakehead::stored<std::variant<snakehead::str, std::monostate>>(this, value);
+    _level = snakehead::stored<snakehead::Optional<snakehead::str>>(this, value);
 }
 
 // L40: def store(o: Any, value: Any) -> None:

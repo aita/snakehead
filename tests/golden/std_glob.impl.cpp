@@ -47,10 +47,9 @@ void write(snakehead::str path)
             ::snk::io::open(
             std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
             std::in_place_index<2>, path}, "w", -1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, true);
-            SNK_CHECK(17);
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, true);  SNK_CHECK(17);
     ::snk::io::TextIOWrapper* tmp_1 =
             snakehead::overload_member<4>(open_1, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
@@ -64,7 +63,7 @@ void write(snakehead::str path)
 // L21: def show(pattern: str, recursive: bool = False, hidden: bool = False, root: str | None =
 //         None) -> None:
 void show(snakehead::str pattern, bool recursive, bool hidden,
-        std::variant<snakehead::str, std::monostate> root)
+        snakehead::Optional<snakehead::str> root)
 {
     SNK_DEF("show", 21, void);
 
@@ -258,24 +257,22 @@ void main()
                 auto&& snk_held_38 = snakehead::list<bool>{false, true};  SNK_KEEP(snk_held_38);
                 for (bool recursive : snk_held_38) {  SNK_GC_POLL(45);
                     ::snk::std_glob::show(pattern, recursive, false,
-                            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
+                            snakehead::Optional<snakehead::str>{snakehead::some,
                             ::snk::std_glob::ROOT});  SNK_CHECK(46);
                 }
             }
         }
     }
     ::snk::std_glob::show("**", true, true,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-            ::snk::std_glob::ROOT});  SNK_CHECK(47);
+            snakehead::Optional<snakehead::str>{snakehead::some, ::snk::std_glob::ROOT});
+            SNK_CHECK(47);
     ::snk::std_glob::show("**/*.py", true, true,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-            ::snk::std_glob::ROOT});  SNK_CHECK(48);
+            snakehead::Optional<snakehead::str>{snakehead::some, ::snk::std_glob::ROOT});
+            SNK_CHECK(48);
     ::snk::std_glob::show(::snk::std_glob::ROOT + "/*.py", false, false,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
-            SNK_CHECK_GC(49);
+            snakehead::Optional<snakehead::str>{snakehead::nothing});  SNK_CHECK_GC(49);
     ::snk::std_glob::show(::snk::std_glob::ROOT + "/**/*.txt", true, false,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
-            SNK_CHECK_GC(50);
+            snakehead::Optional<snakehead::str>{snakehead::nothing});  SNK_CHECK_GC(50);
     // L51: show(os.path.join(glob.escape(ROOT + "/[x]"), "*"))
     snakehead::str escape_1 = ::snk::glob::escape(::snk::std_glob::ROOT + "/[x]");
             SNK_KEEP(escape_1); SNK_GC();
@@ -285,8 +282,8 @@ void main()
     ::snk::std_glob::show(::snk::os::path::join(a,
             snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*, snakehead::str>>{
             std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>,
-            "*"}}), false, false,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});  SNK_CHECK(51);
+            "*"}}), false, false, snakehead::Optional<snakehead::str>{snakehead::nothing});
+            SNK_CHECK(51);
     {
         auto&& snk_held_39 = [] {
             static constexpr snakehead::TextRow snk_rows_[] = {
@@ -312,13 +309,13 @@ void main()
             snakehead::str translate_1 = ::snk::fnmatch::translate(pat);
                     SNK_KEEP(translate_1); SNK_CHECK(53);
             snakehead::str translate_2 = ::snk::glob::translate(pat, false, false,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "/"});
+                    snakehead::Optional<snakehead::str>{snakehead::some, "/"});
                     SNK_KEEP(translate_2); SNK_CHECK(53);
             snakehead::str translate_3 = ::snk::glob::translate(pat, true, false,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "/\\"});
+                    snakehead::Optional<snakehead::str>{snakehead::some, "/\\"});
                     SNK_KEEP(translate_3); SNK_CHECK(53);
             snakehead::str translate_4 = ::snk::glob::translate(pat, true, true,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "/"});
+                    snakehead::Optional<snakehead::str>{snakehead::some, "/"});
                     SNK_KEEP(translate_4); SNK_CHECK(54);
             snakehead::print(translate_1, translate_2, translate_3,
                     snakehead::line_arg(translate_4));

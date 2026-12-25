@@ -42,17 +42,17 @@ void main()
     // L38: print(n.v, n.total(), n.nxt is None)
     snakehead::Int snk_u = n->v;  SNK_KEEP(snk_u);
     snakehead::Int total_1 = n->total();  SNK_CHECK(38);
-    snakehead::print(snk_u, total_1, n->nxt == nullptr);
+    snakehead::print(snk_u, total_1, n->nxt == snakehead::none);
             SNK_KEEP(snk_u); SNK_DROP(n); SNK_CHECK_GC(38);
     Node<snakehead::str>* s = snakehead::init(node_obj_1.make(), "a", nullptr);
             SNK_KEEP(s); SNK_GC();
-    snakehead::print(s->v, s->nxt == nullptr);  SNK_DROP(s); SNK_CHECK_GC(40);
+    snakehead::print(s->v, s->nxt == snakehead::none);  SNK_DROP(s); SNK_CHECK_GC(40);
     Holder<double>* h = snakehead::init(holder_obj.make(),
             snakehead::init(snakehead::make<Box<double>>(), 2.5));  SNK_KEEP(h); SNK_GC();
     // L42: print(h.b is None, h.b.v if h.b is not None else 0.0)
-    bool snk_u_1 = h->b == nullptr;
+    bool snk_u_1 = h->b == snakehead::none;
     double value_1;
-    if (h->b != nullptr) {
+    if (h->b != snakehead::none) {
         SNK_REQUIRE(snakehead::not_none_attr_ok(h->b, "v"), 42);
         value_1 = snakehead::not_none(h->b)->v;
     } else {

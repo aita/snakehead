@@ -18,6 +18,12 @@ export module std_shlex;
 import snakehead;
 import shlex;
 
+namespace snk::std_shlex {
+
+using snakehead::operator*;
+
+}  // namespace snk::std_shlex
+
 export namespace snk::std_shlex {
 
 inline constexpr const char* snk_file_ = "std_shlex.py";

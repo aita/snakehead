@@ -211,9 +211,8 @@ void main()
                                     for (std::pair<snakehead::Int, snakehead::str> snk_h_v_k_56_26
                                             : snk_held_6) {
                                                 SNK_KEEP(snk_h_v_k_56_26); SNK_GC_POLL(56);
-                                        snk_h_comp_56_26.append(
-                                                d->value.pop(snk_h_v_k_56_26, 0) != 0);
-                                                SNK_KEEP(snk_h_v_k_56_26);
+                                        snk_h_comp_56_26.append(d->value.pop(snk_h_v_k_56_26, 0) !=
+                                                0);  SNK_KEEP(snk_h_v_k_56_26);
                                     }
                                 }
                                         SNK_CHECK(56);

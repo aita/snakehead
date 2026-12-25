@@ -89,13 +89,12 @@ struct Plain : snakehead::Object {
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::Int n = 1, snakehead::str tag = "t",
-            std::variant<snakehead::Int, std::monostate> count =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            snakehead::Int raw = 0);
+            snakehead::Optional<snakehead::Int> count =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}, snakehead::Int raw = 0);
 
     // L32: def __post_init__(self, tag: str, count: int | None, raw: int) -> None:
-    SNK_SMALL void post_init_(snakehead::str tag,
-            std::variant<snakehead::Int, std::monostate> count, snakehead::Int raw);
+    SNK_SMALL void post_init_(snakehead::str tag, snakehead::Optional<snakehead::Int> count,
+            snakehead::Int raw);
 
     void trace_fields(snakehead::Tracer& t) const;
 };

@@ -1,11 +1,11 @@
 snakehead-sourcemap 1
 file none_yielded.cppm none_yielded.py
-23 6 class Node:
-48 14 def nodes() -> Iterator[Node | None]:
-72 21 def sent() -> Generator[Node | None, Node | None, Node | None]:
-96 29 def beats() -> Iterator[None]:
-121 47 def returned(n: int) -> Generator[int, int | None, int]:
-148 53 def outer() -> Iterator[int]:
+29 6 class Node:
+54 14 def nodes() -> Iterator[Node | None]:
+78 21 def sent() -> Generator[Node | None, Node | None, Node | None]:
+102 29 def beats() -> Iterator[None]:
+127 47 def returned(n: int) -> Generator[int, int | None, int]:
+154 53 def outer() -> Iterator[int]:
 file none_yielded.impl.cpp none_yielded.py
 g 21
 27 7 def __init__(self, n: int) -> None:

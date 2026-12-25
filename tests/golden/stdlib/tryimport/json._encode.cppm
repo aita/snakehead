@@ -26,6 +26,8 @@ import snakehead;
 
 namespace snk::json::_encode {
 
+using snakehead::operator*;
+
 bool _plain(snakehead::str s);
 bool _plain_ascii(snakehead::str s);
 
@@ -61,16 +63,16 @@ struct PlainEncoder : snakehead::Object {
     bool ensure_ascii{};
     bool allow_nan{};
     bool sort_keys{};
-    std::variant<snakehead::str, std::monostate> indent{};
+    snakehead::Optional<snakehead::str> indent{};
     snakehead::str item_separator{};
     snakehead::str key_separator{};
     snakehead::list<snakehead::str> out_{};
 
     SNK_SMALL void init_(bool ensure_ascii, bool allow_nan, bool sort_keys,
-            std::variant<snakehead::str, std::monostate> indent, snakehead::str item_separator,
+            snakehead::Optional<snakehead::str> indent, snakehead::str item_separator,
             snakehead::str key_separator);
 
-    std::variant<snakehead::str, std::monostate> encode(snakehead::Any o);
+    snakehead::Optional<snakehead::str> encode(snakehead::Any o);
 
     void string(snakehead::str s);
 
@@ -162,10 +164,10 @@ inline const snakehead::dyn::Field snk_dyn_PlainEncoder_fields_[] = {
         [](snakehead::Object* o) -> snakehead::Any {
          return snakehead::dyn::boxed(static_cast<PlainEncoder*>(o)->indent); },
         [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(v,
+         const auto x = snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(v,
         "str | None"); if (snakehead::raised()) return;
         static_cast<PlainEncoder*>(o)->indent =
-        snakehead::stored<std::variant<snakehead::str, std::monostate>>(o, x); }, true},
+        snakehead::stored<snakehead::Optional<snakehead::str>>(o, x); }, true},
     {"item_separator",
         [](snakehead::Object* o) -> snakehead::Any {
          return snakehead::box(static_cast<PlainEncoder*>(o)->item_separator); },
@@ -210,8 +212,8 @@ inline const snakehead::dyn::Method snk_dyn_PlainEncoder_methods_[] = {
          const auto a0_ = snakehead::dyn::to_bool(a[0]);
         const auto a1_ = snakehead::dyn::to_bool(a[1]);
         const auto a2_ = snakehead::dyn::to_bool(a[2]);
-        const auto a3_ = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(
-        a[3], "str | None"); const auto a4_ = snakehead::dyn::to_str(a[4]);
+        const auto a3_ = snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(a[3],
+        "str | None"); const auto a4_ = snakehead::dyn::to_str(a[4]);
         const auto a5_ = snakehead::dyn::to_str(a[5]);
         if (snakehead::raised()) return snakehead::Any();
         static_cast<PlainEncoder*>(o)->init_(a0_, a1_, a2_, a3_, a4_, a5_); return snakehead::Any();
@@ -252,8 +254,8 @@ inline const snakehead::dyn::ClassTable snk_dyn_PlainEncoder_{&PlainEncoder::des
          const auto a0_ = snakehead::dyn::to_bool(a[0]);
         const auto a1_ = snakehead::dyn::to_bool(a[1]);
         const auto a2_ = snakehead::dyn::to_bool(a[2]);
-        const auto a3_ = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(
-        a[3], "str | None"); const auto a4_ = snakehead::dyn::to_str(a[4]);
+        const auto a3_ = snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(a[3],
+        "str | None"); const auto a4_ = snakehead::dyn::to_str(a[4]);
         const auto a5_ = snakehead::dyn::to_str(a[5]);
         if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<const snakehead::Object*>(

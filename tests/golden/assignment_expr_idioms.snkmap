@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file assignment_expr_idioms.cppm assignment_expr_idioms.py
-24 5 class P:
-37 35 class Lexer:
+30 5 class P:
+43 35 class Lexer:
 file assignment_expr_idioms.impl.cpp assignment_expr_idioms.py
 23 6 def __init__(self, v: int, nxt: "P | None" = None) -> None:
 25 7 self.v = v

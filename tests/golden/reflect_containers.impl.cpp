@@ -32,7 +32,7 @@ void Point::init_(snakehead::Int x)
 void Bag::init_(snakehead::list<snakehead::Int> xs, snakehead::dict<snakehead::str, double> names,
         snakehead::list<snakehead::Any> anys, snakehead::list<Point*> points,
         snakehead::list<Color> colors, snakehead::dict<snakehead::Int, snakehead::str> counts,
-        std::variant<snakehead::list<snakehead::str>, std::monostate> maybe, snakehead::Int n,
+        snakehead::Optional<snakehead::list<snakehead::str>> maybe, snakehead::Int n,
         snakehead::Any loose)
 {
     this->xs = snakehead::stored<snakehead::list<snakehead::Int>>(this, xs);
@@ -41,8 +41,8 @@ void Bag::init_(snakehead::list<snakehead::Int> xs, snakehead::dict<snakehead::s
     this->points = snakehead::stored<snakehead::list<Point*>>(this, points);
     this->colors = snakehead::stored<snakehead::list<Color>>(this, colors);
     this->counts = snakehead::stored<snakehead::dict<snakehead::Int, snakehead::str>>(this, counts);
-    this->maybe = snakehead::stored<std::variant<snakehead::list<snakehead::str>, std::monostate>>(
-            this, maybe);
+    this->maybe = snakehead::stored<snakehead::Optional<snakehead::list<snakehead::str>>>(this,
+            maybe);
     this->n = snakehead::stored<snakehead::Int>(this, n);
     this->loose = snakehead::stored<snakehead::Any>(this, loose);
 }
@@ -90,8 +90,8 @@ void snk_h_top()
             snakehead::dict<snakehead::str, double>(), snakehead::list<snakehead::Any>(),
             snakehead::list<Point*>(), snakehead::list<Color>(),
             snakehead::dict<snakehead::Int, snakehead::str>(),
-            std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<1>},
-            0, snakehead::Any()));  SNK_GC();
+            snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::nothing}, 0,
+            snakehead::Any()));  SNK_GC();
     // L41: xs = reflect.get_list(b, "xs", int)
     snakehead::list<snakehead::Int> tmp_1 =
             snakehead::reflect::get_list<snakehead::list<snakehead::Int>>(
@@ -177,9 +177,9 @@ void snk_h_top()
         }
     }
     ::snk::reflect_containers::b->maybe =
-            snakehead::stored<std::variant<snakehead::list<snakehead::str>, std::monostate>>(
+            snakehead::stored<snakehead::Optional<snakehead::list<snakehead::str>>>(
             ::snk::reflect_containers::b,
-            std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<0>,
+            snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::some,
             snakehead::list<snakehead::str>{"q"}});
     // L64: m = reflect.get_list(b, "maybe", str)
     snakehead::list<snakehead::str> tmp_7 =
@@ -191,7 +191,7 @@ void snk_h_top()
     // L66: print(b.maybe)
     SNK_REQUIRE(snakehead::holds_member<0>(::snk::reflect_containers::b->maybe,
             "field 'maybe' of 'Bag'", "list", "list|NoneType"), 66);
-    snakehead::print(*std::get_if<0>(&::snk::reflect_containers::b->maybe));  SNK_CHECK_GC(66);
+    snakehead::print(*::snk::reflect_containers::b->maybe);  SNK_CHECK_GC(66);
     SNK_TRY {
         // L68: print(reflect.get_dict(b, "names", str, int))
         snakehead::dict<snakehead::str, snakehead::Int> tmp_8 =

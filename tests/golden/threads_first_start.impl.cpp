@@ -175,7 +175,7 @@ snakehead::Int length()
 
     snakehead::Int n = 0;
     Node* node = snakehead::load_global(::snk::threads_first_start::TOP);  SNK_ROOTS(n, node);
-    while (node != nullptr) {  SNK_GC_POLL(61);
+    while (node != snakehead::none) {  SNK_GC_POLL(61);
         n = snakehead::own::add<1>(n, snakehead::Int(1));  SNK_KEEP(n);
         node = snakehead::load(node->below);  SNK_KEEP(node);
     }
@@ -333,7 +333,7 @@ void run(snakehead::Int threads)
                     snk_h_v_k_89_14_big_1);  SNK_KEEP(_call1_1);
             ::snk::threading::Thread* thread_1 =
                     snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_1,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "work");
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "work");
                     SNK_DROP(_call1_1); SNK_CHECK(89);
             snk_h_comp_89_14.append(thread_1);
         }
@@ -350,9 +350,8 @@ void run(snakehead::Int threads)
                         snk_h_v_k_89_14);  SNK_KEEP(_call1_2);
                 ::snk::threading::Thread* thread_2 =
                         snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
-                        _call1_2,
-                        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                        "work");  SNK_DROP(_call1_2); SNK_CHECK(89);
+                        _call1_2, snakehead::Optional<snakehead::str>{snakehead::nothing}, "work");
+                        SNK_DROP(_call1_2); SNK_CHECK(89);
                 snk_h_comp_89_14.append(thread_2);
             }
         }
@@ -366,7 +365,7 @@ void run(snakehead::Int threads)
     }
     for (::snk::threading::Thread* t_item_2 : started) {  SNK_KEEP(t_item_2); SNK_GC();
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(92);
-        t->join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(93);
+        t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(93);
     }
 }
 
@@ -468,7 +467,7 @@ void main()
     snakehead::Int length_3 = ::snk::threads_first_start::length();
             SNK_KEEP(length_3); SNK_CHECK(116);
     snakehead::print(
-            snakehead::line_arg(length_3), snakehead::len(held), kept != nullptr ?
+            snakehead::line_arg(length_3), snakehead::len(held), kept != snakehead::none ?
             snakehead::load(kept->n) : snakehead::Int(-1));
             SNK_DROP(held, kept); SNK_CHECK_GC(118);
 }

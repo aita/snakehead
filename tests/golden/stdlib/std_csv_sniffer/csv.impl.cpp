@@ -49,14 +49,12 @@ namespace snk::csv {
 void DictWriter::init_(SupportsWrite* f, snakehead::list<snakehead::str> fieldnames,
         snakehead::str restval, snakehead::str extrasaction,
         std::variant<::snk::csv::_core::Dialect*, snakehead::str> dialect,
-        std::variant<snakehead::str, std::monostate> delimiter,
-        std::variant<snakehead::str, std::monostate> quotechar,
-        std::variant<snakehead::str, std::monostate> escapechar,
-        std::variant<bool, std::monostate> doublequote,
-        std::variant<bool, std::monostate> skipinitialspace,
-        std::variant<snakehead::str, std::monostate> lineterminator,
-        std::variant<snakehead::Int, std::monostate> quoting,
-        std::variant<bool, std::monostate> strict)
+        snakehead::Optional<snakehead::str> delimiter,
+        snakehead::Optional<snakehead::str> quotechar,
+        snakehead::Optional<snakehead::str> escapechar, snakehead::Optional<bool> doublequote,
+        snakehead::Optional<bool> skipinitialspace,
+        snakehead::Optional<snakehead::str> lineterminator,
+        snakehead::Optional<snakehead::Int> quoting, snakehead::Optional<bool> strict)
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS_IN(snakehead::ctx(), this, f, fieldnames, restval, extrasaction, dialect, delimiter,
@@ -369,14 +367,14 @@ void Parser_::_add(snakehead::str c)
     snakehead::Int tmp_1 = size;
     snakehead::Int field_size_limit_1 =
             ::snk::csv::_core::field_size_limit(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});  SNK_CHECK(62);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_CHECK(62);
             SNK_ROOTS_IN(snakehead::ctx(), this, c, tmp_1, field_size_limit_1,
                     (snakehead::Int) field_size_limit_2, (snakehead::str) value_1);
     if (tmp_1 >= field_size_limit_1) {
         // L63: raise Error(f"field larger than field limit ({field_size_limit()})")
         snakehead::Int field_size_limit_2 =
                 ::snk::csv::_core::field_size_limit(
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+                snakehead::Optional<snakehead::Int>{snakehead::nothing});
                 SNK_KEEP(field_size_limit_2); SNK_CHECK(63);
         snakehead::str value_1 = snakehead::format("field larger than field limit (",
                 field_size_limit_2, ")");  SNK_KEEP(value_1, field_size_limit_2); SNK_CHECK(63);
@@ -417,17 +415,17 @@ void Parser_::process(snakehead::str c)
         this->state_ = snakehead::stored<snakehead::Int>(this, state_);
     }
             SNK_ROOTS_IN(snakehead::ctx(), this, c, d, state_,
-                    (std::variant<snakehead::str, std::monostate>) snk_h_attribute_value_4,
-                    (std::variant<snakehead::str, std::monostate>) snk_h_attribute_value_6,
+                    (snakehead::Optional<snakehead::str>) snk_h_attribute_value_4,
+                    (snakehead::Optional<snakehead::str>) snk_h_attribute_value_6,
                     (snakehead::str) snk_h_attribute_value_8,
-                    (std::variant<snakehead::str, std::monostate>) snk_h_attribute_value_9,
+                    (snakehead::Optional<snakehead::str>) snk_h_attribute_value_9,
                     (snakehead::str) snk_h_attribute_value_10,
-                    (std::variant<snakehead::str, std::monostate>) snk_h_attribute_value_11,
-                    (std::variant<snakehead::str, std::monostate>) snk_h_attribute_value_12,
+                    (snakehead::Optional<snakehead::str>) snk_h_attribute_value_11,
+                    (snakehead::Optional<snakehead::str>) snk_h_attribute_value_12,
                     (snakehead::Int) snk_h_attribute_value_15,
                     (snakehead::str) snk_h_attribute_value_17,
                     (snakehead::str) snk_h_attribute_value_19,
-                    (std::variant<snakehead::str, std::monostate>) snk_h_attribute_value_20);
+                    (snakehead::Optional<snakehead::str>) snk_h_attribute_value_20);
     if (state_ == ::snk::csv::START_FIELD_) {
         if (c == "\n" || c == "\r" || eol) {
             save();
@@ -445,7 +443,7 @@ void Parser_::process(snakehead::str c)
             //      else:
             //          self._add(c)
             //          self.state = _IN_FIELD
-            std::variant<snakehead::str, std::monostate> snk_h_attribute_value_4;
+            snakehead::Optional<snakehead::str> snk_h_attribute_value_4;
                     SNK_KEEP(snk_h_attribute_value_4);
             if (snakehead::field_is_set(d, &::snk::csv::_core::Dialect::fields_set_, 1)) {
                 // L89: d.quotechar and d.quoting != QUOTE_NONE:
@@ -459,8 +457,8 @@ void Parser_::process(snakehead::str c)
                 snk_h_attribute_value_4 = d->snk_h_get0_quotechar();
                         SNK_KEEP(snk_h_attribute_value_4);
             }
-            bool and_1 = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                    c} == snk_h_attribute_value_4;  SNK_DROP(snk_h_attribute_value_4);
+            bool and_1 = snakehead::Optional<snakehead::str>{snakehead::some, c} ==
+                    snk_h_attribute_value_4;  SNK_DROP(snk_h_attribute_value_4);
             if (and_1) {
                 snakehead::Int snk_h_attribute_value_5;
                 if (snakehead::field_is_set(d, &::snk::csv::_core::Dialect::fields_set_, 6)) {
@@ -488,7 +486,7 @@ void Parser_::process(snakehead::str c)
                 //      else:
                 //          self._add(c)
                 //          self.state = _IN_FIELD
-                std::variant<snakehead::str, std::monostate> snk_h_attribute_value_6;
+                snakehead::Optional<snakehead::str> snk_h_attribute_value_6;
                         SNK_KEEP(snk_h_attribute_value_6);
                 if (snakehead::field_is_set(d, &::snk::csv::_core::Dialect::fields_set_, 2)) {
                     // L91: d.escapechar:
@@ -502,8 +500,8 @@ void Parser_::process(snakehead::str c)
                     snk_h_attribute_value_6 = ::snk::csv::_core::snk_h_class_DialectZd_escapechar;
                             SNK_KEEP(snk_h_attribute_value_6);
                 }
-                if (std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                        c} == snk_h_attribute_value_6) {
+                if (snakehead::Optional<snakehead::str>{snakehead::some, c} ==
+                        snk_h_attribute_value_6) {
                     this->state_ = snakehead::stored<snakehead::Int>(this,
                             ::snk::csv::ESCAPED_CHAR_);
                 } else {
@@ -598,7 +596,7 @@ void Parser_::process(snakehead::str c)
             //           self.state = _START_FIELD
             //       else:
             //           self._add(c)
-            std::variant<snakehead::str, std::monostate> snk_h_attribute_value_9;
+            snakehead::Optional<snakehead::str> snk_h_attribute_value_9;
                     SNK_KEEP(snk_h_attribute_value_9);
             if (snakehead::field_is_set(d, &::snk::csv::_core::Dialect::fields_set_, 2)) {
                 // L117: d.escapechar:
@@ -612,8 +610,8 @@ void Parser_::process(snakehead::str c)
                 snk_h_attribute_value_9 = ::snk::csv::_core::snk_h_class_DialectZd_escapechar;
                         SNK_KEEP(snk_h_attribute_value_9);
             }
-            if (std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                    c} == snk_h_attribute_value_9) {
+            if (snakehead::Optional<snakehead::str>{snakehead::some, c} ==
+                    snk_h_attribute_value_9) {
                 this->state_ = snakehead::stored<snakehead::Int>(this, ::snk::csv::ESCAPED_CHAR_);
             } else {
                 // L119: elif c == d.delimiter:
@@ -652,7 +650,7 @@ void Parser_::process(snakehead::str c)
             //           self.state = _QUOTE_IN_QUOTED_FIELD if d.doublequote else _IN_FIELD
             //       else:
             //           self._add(c)
-            std::variant<snakehead::str, std::monostate> snk_h_attribute_value_11;
+            snakehead::Optional<snakehead::str> snk_h_attribute_value_11;
                     SNK_KEEP(snk_h_attribute_value_11);
             if (snakehead::field_is_set(d, &::snk::csv::_core::Dialect::fields_set_, 2)) {
                 // L127: d.escapechar:
@@ -666,8 +664,8 @@ void Parser_::process(snakehead::str c)
                 snk_h_attribute_value_11 = ::snk::csv::_core::snk_h_class_DialectZd_escapechar;
                         SNK_KEEP(snk_h_attribute_value_11);
             }
-            if (std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                    c} == snk_h_attribute_value_11) {
+            if (snakehead::Optional<snakehead::str>{snakehead::some, c} ==
+                    snk_h_attribute_value_11) {
                 this->state_ = snakehead::stored<snakehead::Int>(this,
                         ::snk::csv::ESCAPE_IN_QUOTED_FIELD_);
             } else {
@@ -675,7 +673,7 @@ void Parser_::process(snakehead::str c)
                 //           self.state = _QUOTE_IN_QUOTED_FIELD if d.doublequote else _IN_FIELD
                 //       else:
                 //           self._add(c)
-                std::variant<snakehead::str, std::monostate> snk_h_attribute_value_12;
+                snakehead::Optional<snakehead::str> snk_h_attribute_value_12;
                         SNK_KEEP(snk_h_attribute_value_12);
                 if (snakehead::field_is_set(d, &::snk::csv::_core::Dialect::fields_set_, 1)) {
                     // L129: d.quotechar and d.quoting != QUOTE_NONE:
@@ -689,8 +687,8 @@ void Parser_::process(snakehead::str c)
                     snk_h_attribute_value_12 = d->snk_h_get0_quotechar();
                             SNK_KEEP(snk_h_attribute_value_12);
                 }
-                bool and_3 = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                        c} == snk_h_attribute_value_12;  SNK_DROP(snk_h_attribute_value_12);
+                bool and_3 = snakehead::Optional<snakehead::str>{snakehead::some, c} ==
+                        snk_h_attribute_value_12;  SNK_DROP(snk_h_attribute_value_12);
                 if (and_3) {
                     snakehead::Int snk_h_attribute_value_13;
                     if (snakehead::field_is_set(d, &::snk::csv::_core::Dialect::fields_set_, 6)) {
@@ -757,7 +755,7 @@ void Parser_::process(snakehead::str c)
         }
         bool and_4 = snk_h_attribute_value_15 != ::snk::csv::_core::QUOTE_NONE;
         if (and_4) {
-            std::variant<snakehead::str, std::monostate> snk_h_attribute_value_16;
+            snakehead::Optional<snakehead::str> snk_h_attribute_value_16;
             if (snakehead::field_is_set(d, &::snk::csv::_core::Dialect::fields_set_, 1)) {
                 // L137: d.quotechar:
                 SNK_REQUIRE(snakehead::field_set_ok(d, &::snk::csv::_core::Dialect::fields_set_, 1,
@@ -768,8 +766,8 @@ void Parser_::process(snakehead::str c)
             } else {
                 snk_h_attribute_value_16 = d->snk_h_get0_quotechar();
             }
-            and_4 = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                    c} == snk_h_attribute_value_16;
+            and_4 = snakehead::Optional<snakehead::str>{snakehead::some, c} ==
+                    snk_h_attribute_value_16;
         }
         if (and_4) {
             _add(c);  SNK_CHECK(138);
@@ -841,7 +839,7 @@ void Parser_::process(snakehead::str c)
                         snk_h_attribute_value_19 = d->snk_h_get0_delimiter();
                                 SNK_KEEP(snk_h_attribute_value_19);
                     }
-                    std::variant<snakehead::str, std::monostate> snk_h_attribute_value_20;
+                    snakehead::Optional<snakehead::str> snk_h_attribute_value_20;
                             SNK_KEEP(snk_h_attribute_value_20);
                     if (snakehead::field_is_set(d, &::snk::csv::_core::Dialect::fields_set_, 1)) {
                         // L150: d.quotechar}'")
@@ -905,17 +903,16 @@ snakehead::list<snakehead::str> Reader::snk_u_ZuZunext_Zu()
 
     Parser_* parser = _parser;
     ::snk::csv::_core::Dialect* dialect = this->dialect;
-            SNK_ROOTS(this, parser, dialect, (std::variant<snakehead::str, std::monostate>) line,
+            SNK_ROOTS(this, parser, dialect, (snakehead::Optional<snakehead::str>) line,
                     (snakehead::list<snakehead::str>) fields,
-                    (std::variant<snakehead::list<snakehead::str>, std::monostate>) whole,
+                    (snakehead::Optional<snakehead::list<snakehead::str>>) whole,
                     (snakehead::shadow::ErasedWide) snk_held_35, (snakehead::str) c);
     parser->reset();  SNK_GC();
     while (true) {  SNK_GC_POLL(226);
-        std::variant<snakehead::str, std::monostate> line =
-                snakehead::next_or(_lines,
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+        snakehead::Optional<snakehead::str> line =
+                snakehead::next_or(_lines, snakehead::Optional<snakehead::str>{snakehead::nothing});
                 SNK_KEEP(line); SNK_CHECK(227);
-        if (line.index() == 1) {
+        if (line == snakehead::none) {
             if (parser->size != 0 || parser->state_ == ::snk::csv::IN_QUOTED_FIELD_) {
                 // L230: if dialect.strict:
                 //           raise Error("unexpected end of data")
@@ -945,16 +942,15 @@ snakehead::list<snakehead::str> Reader::snk_u_ZuZunext_Zu()
         }
         line_num += 1;
         if (parser->state_ == ::snk::csv::START_RECORD_) {
-            std::variant<snakehead::list<snakehead::str>, std::monostate> whole =
-                    ::snk::csv::_whole_line(*std::get_if<0>(&line), dialect);
-                    SNK_KEEP(whole, line); SNK_CHECK(239);
-            if (whole.index() != 1) {
-                return *std::get_if<0>(&whole);
+            snakehead::Optional<snakehead::list<snakehead::str>> whole =
+                    ::snk::csv::_whole_line(*line, dialect);  SNK_KEEP(whole, line); SNK_CHECK(239);
+            if (whole != snakehead::none) {
+                return *whole;
             }
                     SNK_DROP(whole);
         }
         {
-            auto&& snk_held_35 = (*std::get_if<0>(&line)).chars();  SNK_KEEP(snk_held_35, line);
+            auto&& snk_held_35 = (*line).chars();  SNK_KEEP(snk_held_35, line);
             for (snakehead::str c : snk_held_35) {  SNK_KEEP(c); SNK_GC_POLL(242);
                 parser->process(c);  SNK_CHECK(243);
             }
@@ -982,29 +978,26 @@ snakehead::Iterator<snakehead::list<snakehead::str>>* Reader::_snk_iterate()
 //         skipinitialspace: bool | None = None, lineterminator: str | None = None, quoting: int |
 //         None = None, strict: bool | None = None) -> None:
 void DictReader::init_(snakehead::Iterator<snakehead::str>* f,
-        std::variant<snakehead::list<snakehead::str>, std::monostate> fieldnames,
-        std::variant<snakehead::str, std::monostate> restval,
+        snakehead::Optional<snakehead::list<snakehead::str>> fieldnames,
+        snakehead::Optional<snakehead::str> restval,
         std::variant<::snk::csv::_core::Dialect*, snakehead::str> dialect,
-        std::variant<snakehead::str, std::monostate> delimiter,
-        std::variant<snakehead::str, std::monostate> quotechar,
-        std::variant<snakehead::str, std::monostate> escapechar,
-        std::variant<bool, std::monostate> doublequote,
-        std::variant<bool, std::monostate> skipinitialspace,
-        std::variant<snakehead::str, std::monostate> lineterminator,
-        std::variant<snakehead::Int, std::monostate> quoting,
-        std::variant<bool, std::monostate> strict)
+        snakehead::Optional<snakehead::str> delimiter,
+        snakehead::Optional<snakehead::str> quotechar,
+        snakehead::Optional<snakehead::str> escapechar, snakehead::Optional<bool> doublequote,
+        snakehead::Optional<bool> skipinitialspace,
+        snakehead::Optional<snakehead::str> lineterminator,
+        snakehead::Optional<snakehead::Int> quoting, snakehead::Optional<bool> strict)
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS_IN(snakehead::ctx(), this, f, fieldnames, restval, dialect, delimiter, quotechar,
             escapechar, lineterminator, quoting);
 
-    _fieldnames = snakehead::stored<std::variant<snakehead::list<snakehead::str>, std::monostate>>(
-            this,
-            fieldnames.index() == 1
-            ? std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<1>}
-            : std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<0>,
-            (*std::get_if<0>(&fieldnames)).copy()});  SNK_KEEP(fieldnames); SNK_DROP(fieldnames);
-    this->restval = snakehead::stored<std::variant<snakehead::str, std::monostate>>(this, restval);
+    _fieldnames = snakehead::stored<snakehead::Optional<snakehead::list<snakehead::str>>>(this,
+            fieldnames == snakehead::none
+            ? snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::nothing}
+            : snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::some,
+            (*fieldnames).copy()});  SNK_KEEP(fieldnames); SNK_DROP(fieldnames);
+    this->restval = snakehead::stored<snakehead::Optional<snakehead::str>>(this, restval);
             SNK_DROP(restval);
     // L273: self.reader = reader(f, dialect, delimiter=delimiter, quotechar=quotechar,
     //         escapechar=escapechar,
@@ -1017,24 +1010,22 @@ void DictReader::init_(snakehead::Iterator<snakehead::str>* f,
 }
 
 // L279: def fieldnames(self) -> list[str] | None:
-std::variant<snakehead::list<snakehead::str>, std::monostate> DictReader::fieldnames()
+snakehead::Optional<snakehead::list<snakehead::str>> DictReader::fieldnames()
 {
-    SNK_LIB_DEF_RECURSIVE(std::variant<snakehead::list<snakehead::str>, std::monostate>);
+    SNK_LIB_DEF_RECURSIVE(snakehead::Optional<snakehead::list<snakehead::str>>);
     SNK_ROOTS(this, (snakehead::Iterator<snakehead::list<snakehead::str>>*) _snk_iterate_1,
-            (std::variant<snakehead::list<snakehead::str>, std::monostate>) tmp_1);
+            (snakehead::Optional<snakehead::list<snakehead::str>>) tmp_1);
 
-    if (_fieldnames.index() == 1) {
+    if (_fieldnames == snakehead::none) {
         // L281: self._fieldnames = next(self.reader, None)
         snakehead::Iterator<snakehead::list<snakehead::str>>* _snk_iterate_1 =
                 reader->_snk_iterate();  SNK_KEEP(_snk_iterate_1); SNK_CHECK_GC(281);
-        std::variant<snakehead::list<snakehead::str>, std::monostate> tmp_1 =
+        snakehead::Optional<snakehead::list<snakehead::str>> tmp_1 =
                 snakehead::next_or(_snk_iterate_1,
-                std::variant<snakehead::list<snakehead::str>, std::monostate>{
-                std::in_place_index<1>});
+                snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::nothing});
                 SNK_KEEP(tmp_1, _snk_iterate_1); SNK_DROP(_snk_iterate_1); SNK_CHECK_GC(281);
-        _fieldnames =
-                snakehead::stored<std::variant<snakehead::list<snakehead::str>, std::monostate>>(
-                this, tmp_1);
+        _fieldnames = snakehead::stored<snakehead::Optional<snakehead::list<snakehead::str>>>(this,
+                tmp_1);
     }
     line_num = snakehead::stored<snakehead::Int>(this, reader->line_num);
     return _fieldnames;
@@ -1051,16 +1042,15 @@ snakehead::dict<snakehead::str, snakehead::str> DictReader::snk_u_ZuZunext_Zu()
 {
     SNK_LIB_DEF_RECURSIVE(snakehead::dict<snakehead::str, snakehead::str>);
     SNK_ROOTS(this, (snakehead::list<snakehead::str>) row,
-            (std::variant<snakehead::list<snakehead::str>, std::monostate>) names,
-            (snakehead::Int) tmp_1, (snakehead::str) value_1,
-            (std::variant<snakehead::str, std::monostate>) restval, (snakehead::Int) tmp_2,
-            (snakehead::str) value_2, (snakehead::dict<snakehead::str, snakehead::str>) d,
-            (snakehead::Int) i_from_1, (snakehead::Int) i_to_1,
-            (snakehead::RangeLoop<true>) i_range_1, (snakehead::Int) i_big_1);
+            (snakehead::Optional<snakehead::list<snakehead::str>>) names, (snakehead::Int) tmp_1,
+            (snakehead::str) value_1, (snakehead::Optional<snakehead::str>) restval,
+            (snakehead::Int) tmp_2, (snakehead::str) value_2,
+            (snakehead::dict<snakehead::str, snakehead::str>) d, (snakehead::Int) i_from_1,
+            (snakehead::Int) i_to_1, (snakehead::RangeLoop<true>) i_range_1,
+            (snakehead::Int) i_big_1);
 
     if (line_num == 0) {
-        std::variant<snakehead::list<snakehead::str>, std::monostate> _ = fieldnames();
-                SNK_CHECK_GC(290);
+        snakehead::Optional<snakehead::list<snakehead::str>> _ = fieldnames();  SNK_CHECK_GC(290);
     }
     snakehead::list<snakehead::str> row = reader->snk_u_ZuZunext_Zu();
             SNK_KEEP(row); SNK_CHECK_GC(291);
@@ -1068,32 +1058,31 @@ snakehead::dict<snakehead::str, snakehead::str> DictReader::snk_u_ZuZunext_Zu()
     while (snakehead::len(row) == 0) {  SNK_GC_POLL(294);
         row = reader->snk_u_ZuZunext_Zu();  SNK_KEEP(row); SNK_CHECK(295);
     }
-    std::variant<snakehead::list<snakehead::str>, std::monostate> names = fieldnames();
+    snakehead::Optional<snakehead::list<snakehead::str>> names = fieldnames();
             SNK_KEEP(names); SNK_CHECK(296);
-    if (!(names.index() != 1)) {
+    if (names == snakehead::none) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK_GC(297);
     }
-    if (snakehead::len(row) > snakehead::len(*std::get_if<0>(&names))) {  SNK_KEEP(names);
+    if (snakehead::len(row) > snakehead::len(*names)) {  SNK_KEEP(names);
         // L300: raise Error(f"line {self.line_num} has {len(row)} fields, {len(names)} expected: "
         //                   "a dict of strs keeps no more")
         snakehead::Int tmp_1 = snakehead::int_text(line_num);  SNK_KEEP(tmp_1); SNK_CHECK_GC(300);
         snakehead::str value_1 = snakehead::format("line ", tmp_1, " has ", snakehead::len(row),
-                " fields, ", snakehead::len(*std::get_if<0>(&names)),
-                " expected: a dict of strs keeps no more");
+                " fields, ", snakehead::len(*names), " expected: a dict of strs keeps no more");
                 SNK_KEEP(value_1, tmp_1, names); SNK_CHECK_GC(300);
         SNK_RAISE(snakehead::exception_with<::snk::csv::_core::Error>(snakehead::box(value_1)),
                 300);
     } else {  SNK_KEEP(names);
     }
             SNK_GC();
-    std::variant<snakehead::str, std::monostate> restval = this->restval;  SNK_KEEP(restval);
-    if (snakehead::len(row) < snakehead::len(*std::get_if<0>(&names)) && restval.index() == 1) {
+    snakehead::Optional<snakehead::str> restval = this->restval;  SNK_KEEP(restval);
+    if (snakehead::len(row) < snakehead::len(*names) && restval == snakehead::none) {
                 SNK_KEEP(names);
         // L305: raise Error(f"line {self.line_num} has {len(row)} fields, {len(names)} expected:
         //         pass restval")
         snakehead::Int tmp_2 = snakehead::int_text(line_num);  SNK_KEEP(tmp_2); SNK_CHECK_GC(305);
         snakehead::str value_2 = snakehead::format("line ", tmp_2, " has ", snakehead::len(row),
-                " fields, ", snakehead::len(*std::get_if<0>(&names)), " expected: pass restval");
+                " fields, ", snakehead::len(*names), " expected: pass restval");
                 SNK_KEEP(value_2, tmp_2, names); SNK_CHECK_GC(305);
         SNK_RAISE(snakehead::exception_with<::snk::csv::_core::Error>(snakehead::box(value_2)),
                 305);
@@ -1107,8 +1096,7 @@ snakehead::dict<snakehead::str, snakehead::str> DictReader::snk_u_ZuZunext_Zu()
     //           elif restval is not None:
     //               d[names[i]] = restval
     snakehead::Int i_from_1 = snakehead::Int(0);  SNK_KEEP(i_from_1);
-    snakehead::Int i_to_1 = snakehead::len(*std::get_if<0>(&names));
-            SNK_KEEP(i_to_1, names); SNK_GC();
+    snakehead::Int i_to_1 = snakehead::len(*names);  SNK_KEEP(i_to_1, names); SNK_GC();
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
@@ -1121,11 +1109,10 @@ snakehead::dict<snakehead::str, snakehead::str> DictReader::snk_u_ZuZunext_Zu()
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(307);
             if (i_big_1 < snakehead::len(row)) {
-                d.set((*std::get_if<0>(&names)).unchecked(i_big_1.value()),
-                        row.unchecked(i_big_1.value()));  SNK_KEEP(names);
-            } else if (restval.index() != 1) {
-                d.set((*std::get_if<0>(&names)).unchecked(i_big_1.value()),
-                        *std::get_if<0>(&restval));  SNK_KEEP(names, restval);
+                d.set((*names).unchecked(i_big_1.value()), row.unchecked(i_big_1.value()));
+                        SNK_KEEP(names);
+            } else if (restval != snakehead::none) {
+                d.set((*names).unchecked(i_big_1.value()), *restval);  SNK_KEEP(names, restval);
             }
         }
                 SNK_GC();
@@ -1134,11 +1121,9 @@ snakehead::dict<snakehead::str, snakehead::str> DictReader::snk_u_ZuZunext_Zu()
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
                 if (snakehead::small(i) < snakehead::len(row)) {  SNK_GC();
-                    d.set((*std::get_if<0>(&names)).unchecked(i), row.unchecked(i));
-                            SNK_KEEP(names);
-                } else if (restval.index() != 1) {  SNK_GC();
-                    d.set((*std::get_if<0>(&names)).unchecked(i), *std::get_if<0>(&restval));
-                            SNK_KEEP(names, restval);
+                    d.set((*names).unchecked(i), row.unchecked(i));  SNK_KEEP(names);
+                } else if (restval != snakehead::none) {  SNK_GC();
+                    d.set((*names).unchecked(i), *restval);  SNK_KEEP(names, restval);
                 }
             }
         }
@@ -1162,7 +1147,7 @@ void Sniffer::init_()
 // L385: def sniff(self, sample: str, delimiters: str | None = None) -> Dialect:
 // Returns a dialect (or None) corresponding to the sample
 ::snk::csv::_core::Dialect* Sniffer::sniff(snakehead::str sample,
-        std::variant<snakehead::str, std::monostate> delimiters)
+        snakehead::Optional<snakehead::str> delimiters)
 {
     SNK_LIB_FRAME(::snk::csv::_core::Dialect*);
     SNK_ROOTS_IN(snakehead::ctx(), this, sample, delimiters,
@@ -1199,8 +1184,8 @@ void Sniffer::init_()
             snakehead::stored<snakehead::str>(dialect, delimiter);
     snakehead::set_field(dialect, &::snk::csv::_core::Dialect::quotechar,
             &::snk::csv::_core::Dialect::fields_set_, 1) =
-            snakehead::stored<std::variant<snakehead::str, std::monostate>>(dialect,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
+            snakehead::stored<snakehead::Optional<snakehead::str>>(dialect,
+            snakehead::Optional<snakehead::str>{snakehead::some,
             snakehead::len(quotechar) != 0 ? quotechar : "\""});
     snakehead::set_field(dialect, &::snk::csv::_core::Dialect::skipinitialspace,
             &::snk::csv::_core::Dialect::fields_set_, 4) = skipinitialspace;
@@ -1218,7 +1203,7 @@ void Sniffer::init_()
 // If there is no quotechar the delimiter can't be determined
 // this way.
 std::tuple<snakehead::str, bool, snakehead::str, bool> Sniffer::_guess_quote_and_delimiter(
-        snakehead::str data, std::variant<snakehead::str, std::monostate> delimiters)
+        snakehead::str data, snakehead::Optional<snakehead::str> delimiters)
 {
     SNK_LIB_FRAME(std::tuple<snakehead::str, bool, snakehead::str, bool>);
 
@@ -1234,9 +1219,9 @@ std::tuple<snakehead::str, bool, snakehead::str, bool> Sniffer::_guess_quote_and
                     (snakehead::dict<snakehead::str, snakehead::Int>) quotes,
                     (snakehead::dict<snakehead::str, snakehead::Int>) delims,
                     (::snk::re::Match<snakehead::str>*) m,
-                    (std::variant<snakehead::str, std::monostate>) group_1, (snakehead::str) key,
-                    (std::variant<snakehead::str, std::monostate>) group_2,
-                    (std::variant<snakehead::str, std::monostate>) snk_h_tested448_15,
+                    (snakehead::Optional<snakehead::str>) group_1, (snakehead::str) key,
+                    (snakehead::Optional<snakehead::str>) group_2,
+                    (snakehead::Optional<snakehead::str>) snk_h_tested448_15,
                     (snakehead::str) quotechar, (snakehead::str) delim, (snakehead::str) d,
                     (snakehead::str) q, (::snk::re::Pattern<snakehead::str>*) dq_regexp);
     {
@@ -1286,7 +1271,7 @@ std::tuple<snakehead::str, bool, snakehead::str, bool> Sniffer::_guess_quote_and
     std::int64_t spaces = 0;
     for (::snk::re::Match<snakehead::str>* m : matches) {  SNK_KEEP(m);
         // L438: key = str(m.group("quote"))
-        std::variant<snakehead::str, std::monostate> group_1 =
+        snakehead::Optional<snakehead::str> group_1 =
                 m->group(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>,
                 "quote"});  SNK_KEEP(group_1); SNK_CHECK(438);
         snakehead::str key = snakehead::str(::snk::csv::union_text_(group_1));  SNK_KEEP(key);
@@ -1297,12 +1282,12 @@ std::tuple<snakehead::str, bool, snakehead::str, bool> Sniffer::_guess_quote_and
             continue;
         }
         // L443: key = str(m.group("delim"))
-        std::variant<snakehead::str, std::monostate> group_2 =
+        snakehead::Optional<snakehead::str> group_2 =
                 m->group(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>,
                 "delim"});  SNK_KEEP(group_2); SNK_CHECK(443);
         key = snakehead::str(::snk::csv::union_text_(group_2));  SNK_KEEP(key);
         if (snakehead::len(key) != 0 &&
-                (delimiters.index() == 1 || (*std::get_if<0>(&delimiters)).contains(key))) {
+                (delimiters == snakehead::none || (*delimiters).contains(key))) {
                     SNK_KEEP(delimiters, key);
             delims.add_or(key, 0, 1);  SNK_KEEP(key);
         } else {  SNK_KEEP(delimiters, key);
@@ -1313,13 +1298,12 @@ std::tuple<snakehead::str, bool, snakehead::str, bool> Sniffer::_guess_quote_and
         // L448: if m.group("space"):
         //           spaces += 1
         // L448: m.group("space"):
-        std::variant<snakehead::str, std::monostate> group_3 =
+        snakehead::Optional<snakehead::str> group_3 =
                 m->group(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>,
                 "space"});  SNK_CHECK(448);
-        std::variant<snakehead::str, std::monostate> snk_h_tested448_15 = group_3;
+        snakehead::Optional<snakehead::str> snk_h_tested448_15 = group_3;
                 SNK_KEEP(snk_h_tested448_15);
-        bool snk_h_test_answer448_15 = snk_h_tested448_15.index() != 1 &&
-                snakehead::len(*std::get_if<0>(&snk_h_tested448_15)) != 0;
+        bool snk_h_test_answer448_15 = snakehead::truthy(snk_h_tested448_15);
                 SNK_KEEP(snk_h_tested448_15);
         if (snk_h_test_answer448_15) {
             spaces += 1;
@@ -1353,7 +1337,7 @@ std::tuple<snakehead::str, bool, snakehead::str, bool> Sniffer::_guess_quote_and
     // L467: doublequote = dq_regexp.search(data) is not None
     ::snk::re::Match<snakehead::str>* search_1 =
             dq_regexp->search(data, 0, std::int64_t{4611686018427387903});  SNK_CHECK(467);
-    bool doublequote = search_1 != nullptr;
+    bool doublequote = search_1 != snakehead::none;
 
     return {quotechar, doublequote, delim, skipinitialspace};
 }
@@ -1375,7 +1359,7 @@ std::tuple<snakehead::str, bool, snakehead::str, bool> Sniffer::_guess_quote_and
 // try and evaluate the smallest portion of the data possible, evaluating
 // additional chunks as necessary.
 std::pair<snakehead::str, bool> Sniffer::_guess_delimiter(snakehead::str data,
-        std::variant<snakehead::str, std::monostate> delimiters)
+        snakehead::Optional<snakehead::str> delimiters)
 {
     SNK_LIB_FRAME(std::pair<snakehead::str, bool>);
 
@@ -1497,8 +1481,8 @@ std::pair<snakehead::str, bool> Sniffer::_guess_delimiter(snakehead::str data,
                         SNK_KEEP(i_range_1, i_from_1, i_to_1);
                 snakehead::Int i_big_1;  SNK_KEEP(i_big_1);
                 for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
-                    if (std::get<1>(items.unchecked(i_big_1.value())) > std::get<1>(
-                            items.unchecked(best))) {
+                    if (std::get<1>(items.unchecked(i_big_1.value())) >
+                            std::get<1>(items.unchecked(best))) {
                         best = i_big_1.value();
                     }
                     rest = snakehead::own::add<1>(rest,
@@ -1553,8 +1537,7 @@ std::pair<snakehead::str, bool> Sniffer::_guess_delimiter(snakehead::str data,
                         double div_1{};
                         SNK_REQUIRE(snakehead::div(value_2, total, div_1), 535);
                         if (div_1 >= consistency &&
-                                (delimiters.index() == 1 ||
-                                (*std::get_if<0>(&delimiters)).contains(k))) {
+                                (delimiters == snakehead::none || (*delimiters).contains(k))) {
                                     SNK_KEEP(delimiters, k);
                             delims.set(k, v);
                         } else {  SNK_KEEP(delimiters, k);
@@ -1634,49 +1617,46 @@ bool Sniffer::has_header(snakehead::str sample)
     SNK_ROOTS_IN(snakehead::ctx(), this, sample, (::snk::io::StringIO*) stringio_1,
             (snakehead::Iterator<snakehead::str>*) _iter_1, (::snk::csv::_core::Dialect*) sniff_1,
             (Reader*) rdr, (snakehead::list<snakehead::str>) header,
-            (snakehead::dict<snakehead::Int, std::variant<snakehead::Int, std::monostate>>) kinds,
+            (snakehead::dict<snakehead::Int, snakehead::Optional<snakehead::Int>>) kinds,
             (snakehead::Int) checked, (snakehead::list<snakehead::str>) row, (snakehead::Int) col,
             (::snk::csv::Reader_Zusnk_iterate*) Reader_snk_iterate_1,
             (snakehead::shadow::ErasedWide) snk_held_50, (snakehead::Int) col_item_1,
-            (std::variant<snakehead::Int, std::monostate>) before,
+            (snakehead::Optional<snakehead::Int>) before,
             (snakehead::shadow::ErasedWide) snk_held_51,
-            (
-            std::pair<snakehead::Int,
-            std::variant<snakehead::Int, std::monostate>>) snk_h_item609_12,
-            (std::variant<snakehead::Int, std::monostate>) column, (snakehead::str) item_3);
+            (std::pair<snakehead::Int, snakehead::Optional<snakehead::Int>>) snk_h_item609_12,
+            (snakehead::Optional<snakehead::Int>) column, (snakehead::str) item_3);
 
     // L577: rdr = reader(StringIO(sample), self.sniff(sample))
 
     ::snk::io::StringIO* stringio_1 =
             snakehead::init_rooted(snakehead::make<::snk::io::StringIO>(),
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, sample},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "\n"});
+            snakehead::Optional<snakehead::str>{snakehead::some, sample},
+            snakehead::Optional<snakehead::str>{snakehead::some, "\n"});
             SNK_KEEP(stringio_1); SNK_CHECK(577);
     snakehead::Iterator<snakehead::str>* _iter_1 = stringio_1->snk_u_ZuZuiter_Zu();
             SNK_KEEP(_iter_1); SNK_DROP(stringio_1);
     ::snk::csv::_core::Dialect* sniff_1 =
-            sniff(sample, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            sniff(sample, snakehead::Optional<snakehead::str>{snakehead::nothing});
             SNK_KEEP(sniff_1); SNK_DROP(sample); SNK_CHECK(577);
     Reader* rdr = ::snk::csv::reader(_iter_1,
             std::variant<::snk::csv::_core::Dialect*, snakehead::str>{std::in_place_index<0>,
-            sniff_1}, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
-            std::variant<bool, std::monostate>{std::in_place_index<1>},
-            std::variant<bool, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<bool, std::monostate>{std::in_place_index<1>});
+            sniff_1}, snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::some, ""},
+            snakehead::Optional<snakehead::str>{snakehead::some, ""},
+            snakehead::Optional<bool>{snakehead::nothing},
+            snakehead::Optional<bool>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<bool>{snakehead::nothing});
             SNK_KEEP(rdr); SNK_DROP(_iter_1, sniff_1); SNK_CHECK(577);
 
     snakehead::list<snakehead::str> header = rdr->snk_u_ZuZunext_Zu();
             SNK_KEEP(header); SNK_CHECK(579);
 
     std::int64_t columns = snakehead::len(header).value();
-    snakehead::dict<snakehead::Int, std::variant<snakehead::Int, std::monostate>> kinds;
-            SNK_KEEP(kinds);
+    snakehead::dict<snakehead::Int, snakehead::Optional<snakehead::Int>> kinds;  SNK_KEEP(kinds);
     for (std::int64_t i = 0; i < columns; i++) {
-        kinds.set(i, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+        kinds.set(i, snakehead::Optional<snakehead::Int>{snakehead::nothing});
     }
 
     snakehead::Int checked = 0;  SNK_KEEP(checked);
@@ -1708,14 +1688,12 @@ bool Sniffer::has_header(snakehead::str sample)
                 std::int64_t kind = (_is_number_1 ? snakehead::Int(-1)
                         : snakehead::len(row[col])).value();
                 // L598: before = kinds[col]
-                std::variant<snakehead::Int, std::monostate> item_2{};
+                snakehead::Optional<snakehead::Int> item_2{};
                 SNK_REQUIRE(kinds.item(col, item_2), 598);
-                std::variant<snakehead::Int, std::monostate> before = item_2;  SNK_KEEP(before);
-                if (before.index() == 1) {
-                    kinds.set(col,
-                            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                            kind});
-                } else if (*std::get_if<0>(&before) != snakehead::small(kind)) {  SNK_KEEP(before);
+                snakehead::Optional<snakehead::Int> before = item_2;  SNK_KEEP(before);
+                if (before == snakehead::none) {
+                    kinds.set(col, snakehead::Optional<snakehead::Int>{snakehead::some, kind});
+                } else if (*before != snakehead::small(kind)) {  SNK_KEEP(before);
                     kinds.erase(col);  SNK_KEEP(col); SNK_CHECK(604);
                 } else {  SNK_KEEP(before);
                 }
@@ -1728,23 +1706,20 @@ bool Sniffer::has_header(snakehead::str sample)
     std::int64_t votes = 0;
     {
         auto&& snk_held_51 = kinds.items();  SNK_KEEP(snk_held_51);
-        for (
-                std::pair<snakehead::Int,
-                std::variant<snakehead::Int, std::monostate>> snk_h_item609_12 : snk_held_51) {
-                    SNK_KEEP(snk_h_item609_12);
+        for (std::pair<snakehead::Int, snakehead::Optional<snakehead::Int>> snk_h_item609_12
+                : snk_held_51) {  SNK_KEEP(snk_h_item609_12);
             // L609: for col, column in kinds.items():
-            std::pair<snakehead::Int, std::variant<snakehead::Int, std::monostate>> values_1 =
+            std::pair<snakehead::Int, snakehead::Optional<snakehead::Int>> values_1 =
                     snk_h_item609_12;
             col = values_1.first;  SNK_KEEP(col);
-            std::variant<snakehead::Int, std::monostate> column = values_1.second;
-                    SNK_KEEP(column);
-            if (column.index() == 1) {
+            snakehead::Optional<snakehead::Int> column = values_1.second;  SNK_KEEP(column);
+            if (column == snakehead::none) {
                 votes += 1;
-            } else if (*std::get_if<0>(&column) >= 0) {  SNK_KEEP(column);
+            } else if (*column >= 0) {  SNK_KEEP(column);
                 // L613: votes += 1 if len(header[col]) != column else -1
                 snakehead::str item_3{};
                 SNK_REQUIRE(header.item(col, item_3), 613);  SNK_KEEP(item_3);
-                votes += (snakehead::len(item_3) != *std::get_if<0>(&column) ? snakehead::Int(1)
+                votes += (snakehead::len(item_3) != *column ? snakehead::Int(1)
                         : snakehead::Int(-1)).value();  SNK_KEEP(column); SNK_DROP(item_3);
             } else {  SNK_KEEP(column);
                 // L615: votes += -1 if _is_number(header[col]) else 1
@@ -1768,10 +1743,10 @@ namespace snk::csv {
 // L161: def _whole_line(line: str, d: Dialect) -> list[str] | None:
 // The fields of a line that is a row by itself and needs no state machine: no escape, each
 // quote around a whole field. None for any other line (the parser then reads it).
-std::variant<snakehead::list<snakehead::str>, std::monostate> _whole_line(snakehead::str line,
+snakehead::Optional<snakehead::list<snakehead::str>> _whole_line(snakehead::str line,
         ::snk::csv::_core::Dialect* d)
 {
-    SNK_LIB_FRAME(std::variant<snakehead::list<snakehead::str>, std::monostate>);
+    SNK_LIB_FRAME(snakehead::Optional<snakehead::list<snakehead::str>>);
 
     std::int64_t n = snakehead::len(line).value();
     if (n > 0 && line.code_unchecked(n - 1) == U'\n') {
@@ -1783,10 +1758,10 @@ std::variant<snakehead::list<snakehead::str>, std::monostate> _whole_line(snakeh
         n -= 1;
     }
             SNK_ROOTS_IN(snakehead::ctx(), line, d, (snakehead::str) body,
-                    (std::variant<snakehead::str, std::monostate>) snk_h_attribute_value_5,
-                    (std::variant<snakehead::str, std::monostate>) escape,
-                    (std::variant<snakehead::str, std::monostate>) snk_h_attribute_value_7,
-                    (std::variant<snakehead::str, std::monostate>) quote,
+                    (snakehead::Optional<snakehead::str>) snk_h_attribute_value_5,
+                    (snakehead::Optional<snakehead::str>) escape,
+                    (snakehead::Optional<snakehead::str>) snk_h_attribute_value_7,
+                    (snakehead::Optional<snakehead::str>) quote,
                     (snakehead::str) snk_h_attribute_value_9, (snakehead::str) delimiter,
                     (snakehead::list<snakehead::str>) fields, (snakehead::Int) at,
                     (snakehead::str) pair, (snakehead::Int) end, (snakehead::str) text);
@@ -1818,17 +1793,14 @@ std::variant<snakehead::list<snakehead::str>, std::monostate> _whole_line(snakeh
     if (!or_1) {
         snakehead::Int field_size_limit_1 =
                 ::snk::csv::_core::field_size_limit(
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-                SNK_CHECK(172);
+                snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_CHECK(172);
         or_1 = snakehead::small(n) > field_size_limit_1;
     }
     if (or_1) {
-        return std::variant<snakehead::list<snakehead::str>, std::monostate>{
-                std::in_place_index<1>};
+        return snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::nothing};
     }
     // L174: escape = d.escapechar
-    std::variant<snakehead::str, std::monostate> snk_h_attribute_value_5;
-            SNK_KEEP(snk_h_attribute_value_5);
+    snakehead::Optional<snakehead::str> snk_h_attribute_value_5;  SNK_KEEP(snk_h_attribute_value_5);
     if (snakehead::field_is_set(d, &::snk::csv::_core::Dialect::fields_set_, 2)) {
         // L174: d.escapechar
         SNK_REQUIRE(snakehead::field_set_ok(d, &::snk::csv::_core::Dialect::fields_set_, 2,
@@ -1840,17 +1812,15 @@ std::variant<snakehead::list<snakehead::str>, std::monostate> _whole_line(snakeh
         snk_h_attribute_value_5 = ::snk::csv::_core::snk_h_class_DialectZd_escapechar;
                 SNK_KEEP(snk_h_attribute_value_5);
     }
-    std::variant<snakehead::str, std::monostate> escape = snk_h_attribute_value_5;
+    snakehead::Optional<snakehead::str> escape = snk_h_attribute_value_5;
             SNK_KEEP(escape); SNK_DROP(snk_h_attribute_value_5);
-    if (escape.index() != 1 && body.contains(*std::get_if<0>(&escape))) {  SNK_KEEP(escape);
-        return std::variant<snakehead::list<snakehead::str>, std::monostate>{
-                std::in_place_index<1>};
+    if (escape != snakehead::none && body.contains(*escape)) {  SNK_KEEP(escape);
+        return snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::nothing};
     } else {  SNK_KEEP(escape);
     }
             SNK_DROP(escape);
     // L177: quote = d.quotechar
-    std::variant<snakehead::str, std::monostate> snk_h_attribute_value_7;
-            SNK_KEEP(snk_h_attribute_value_7);
+    snakehead::Optional<snakehead::str> snk_h_attribute_value_7;  SNK_KEEP(snk_h_attribute_value_7);
     if (snakehead::field_is_set(d, &::snk::csv::_core::Dialect::fields_set_, 1)) {
         // L177: d.quotechar
         SNK_REQUIRE(snakehead::field_set_ok(d, &::snk::csv::_core::Dialect::fields_set_, 1,
@@ -1861,7 +1831,7 @@ std::variant<snakehead::list<snakehead::str>, std::monostate> _whole_line(snakeh
     } else {
         snk_h_attribute_value_7 = d->snk_h_get0_quotechar();  SNK_KEEP(snk_h_attribute_value_7);
     }
-    std::variant<snakehead::str, std::monostate> quote = snk_h_attribute_value_7;
+    snakehead::Optional<snakehead::str> quote = snk_h_attribute_value_7;
             SNK_KEEP(quote); SNK_DROP(snk_h_attribute_value_7);
     // L178: delimiter = d.delimiter
     snakehead::str snk_h_attribute_value_9;  SNK_KEEP(snk_h_attribute_value_9);
@@ -1879,7 +1849,7 @@ std::variant<snakehead::list<snakehead::str>, std::monostate> _whole_line(snakeh
             SNK_KEEP(delimiter); SNK_DROP(snk_h_attribute_value_9);
     // L179: if quote is None or d.quoting == QUOTE_NONE or quote not in body:
     //           return body.split(delimiter)
-    bool or_2 = quote.index() == 1;
+    bool or_2 = quote == snakehead::none;
     if (!or_2) {
         snakehead::Int snk_h_attribute_value_11;
         if (snakehead::field_is_set(d, &::snk::csv::_core::Dialect::fields_set_, 6)) {
@@ -1894,18 +1864,17 @@ std::variant<snakehead::list<snakehead::str>, std::monostate> _whole_line(snakeh
         or_2 = snk_h_attribute_value_11 == ::snk::csv::_core::QUOTE_NONE;
     }
     if (!or_2) {
-        or_2 = !body.contains(*std::get_if<0>(&quote));  SNK_KEEP(quote);
+        or_2 = !body.contains(*quote);  SNK_KEEP(quote);
     }
     if (or_2) {
         // L180: return body.split(delimiter)
         snakehead::list<snakehead::str> tmp_1 = body.split(delimiter);
                 SNK_KEEP(delimiter); SNK_CHECK(180);
-        return std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<0>,
-                tmp_1};
+        return snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::some, tmp_1};
     }
     snakehead::list<snakehead::str> fields;  SNK_KEEP(fields);
     snakehead::Int at = 0;  SNK_KEEP(at);
-    snakehead::str pair = *std::get_if<0>(&quote) + *std::get_if<0>(&quote);  SNK_KEEP(pair, quote);
+    snakehead::str pair = *quote + *quote;  SNK_KEEP(pair, quote);
     // L184: double = d.doublequote
     bool snk_h_attribute_value_15;
     if (snakehead::field_is_set(d, &::snk::csv::_core::Dialect::fields_set_, 3)) {
@@ -1921,24 +1890,22 @@ std::variant<snakehead::list<snakehead::str>, std::monostate> _whole_line(snakeh
     bool double_ = snk_h_attribute_value_15;
     while (true) {
         snakehead::Int end;  SNK_KEEP(end);
-        if (at < snakehead::small(n) && body.unchecked(at.value()) == *std::get_if<0>(&quote)) {
-                    SNK_KEEP(quote);
+        if (at < snakehead::small(n) && body.unchecked(at.value()) == *quote) {  SNK_KEEP(quote);
             std::int64_t start = at.value() + 1;
-            end = body.find(*std::get_if<0>(&quote), start);  SNK_KEEP(end, quote);
+            end = body.find(*quote, start);  SNK_KEEP(end, quote);
             bool doubled = false;
             while (double_ && (0 <= end && end < n - 1) &&
-                    body.unchecked(end.value() + 1) == *std::get_if<0>(&quote)) {  SNK_KEEP(quote);
+                    body.unchecked(end.value() + 1) == *quote) {  SNK_KEEP(quote);
                 doubled = true;
-                end = body.find(*std::get_if<0>(&quote), end.value() + 2);  SNK_KEEP(end, quote);
+                end = body.find(*quote, end.value() + 2);  SNK_KEEP(end, quote);
             }
                     SNK_KEEP(quote);
             if (end < 0 || end + 1 < snakehead::small(n) &&
                     body.unchecked(end.value() + 1) != delimiter) {
-                return std::variant<snakehead::list<snakehead::str>, std::monostate>{
-                        std::in_place_index<1>};
+                return snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::nothing};
             }
             snakehead::str text = body.slice(start, end);  SNK_KEEP(text, end);
-            fields.append(doubled ? text.replace(pair, *std::get_if<0>(&quote)) : text);
+            fields.append(doubled ? text.replace(pair, *quote) : text);
                     SNK_KEEP(pair, quote); SNK_DROP(text);
             at = end + 1;  SNK_KEEP(at);
         } else {  SNK_KEEP(quote);
@@ -1950,8 +1917,7 @@ std::variant<snakehead::list<snakehead::str>, std::monostate> _whole_line(snakeh
             at = end;  SNK_KEEP(at);
         }
         if (at >= snakehead::small(n)) {
-            return std::variant<snakehead::list<snakehead::str>, std::monostate>{
-                    std::in_place_index<0>, fields};
+            return snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::some, fields};
         }
         at += 1;  SNK_KEEP(at);
     }
@@ -1970,14 +1936,12 @@ namespace snk::csv {
 // Return an iterator of the rows of the lines of the given iterable.
 Reader* reader(snakehead::Iterator<snakehead::str>* csvfile,
         std::variant<::snk::csv::_core::Dialect*, snakehead::str> dialect,
-        std::variant<snakehead::str, std::monostate> delimiter,
-        std::variant<snakehead::str, std::monostate> quotechar,
-        std::variant<snakehead::str, std::monostate> escapechar,
-        std::variant<bool, std::monostate> doublequote,
-        std::variant<bool, std::monostate> skipinitialspace,
-        std::variant<snakehead::str, std::monostate> lineterminator,
-        std::variant<snakehead::Int, std::monostate> quoting,
-        std::variant<bool, std::monostate> strict)
+        snakehead::Optional<snakehead::str> delimiter,
+        snakehead::Optional<snakehead::str> quotechar,
+        snakehead::Optional<snakehead::str> escapechar, snakehead::Optional<bool> doublequote,
+        snakehead::Optional<bool> skipinitialspace,
+        snakehead::Optional<snakehead::str> lineterminator,
+        snakehead::Optional<snakehead::Int> quoting, snakehead::Optional<bool> strict)
 {
     SNK_LIB_FRAME(Reader*);
     SNK_ROOTS_IN(snakehead::ctx(), csvfile, quoting, (::snk::csv::_core::Dialect*) made,

@@ -41,6 +41,12 @@ export module collections;
 
 import snakehead;
 
+namespace snk::collections {
+
+using snakehead::operator*;
+
+}  // namespace snk::collections
+
 export namespace snk::collections {
 
 template <class K> struct Counter;
@@ -70,9 +76,8 @@ struct Counter : snakehead::Object {
     snakehead::str str_();
 
     void init_(snakehead::Iterator<K>* iterable = nullptr,
-            std::variant<snakehead::dict<K, snakehead::Int>, std::monostate> _mapping =
-            std::variant<snakehead::dict<K, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});
+            snakehead::Optional<snakehead::dict<K, snakehead::Int>> _mapping =
+            snakehead::Optional<snakehead::dict<K, snakehead::Int>>{snakehead::nothing});
 
     snakehead::dict<K, snakehead::Int> _dict();
 
@@ -95,20 +100,18 @@ struct Counter : snakehead::Object {
     snakehead::Int total();
 
     snakehead::list<std::pair<K, snakehead::Int>> most_common(
-            std::variant<snakehead::Int, std::monostate> n =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int> n =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
     snakehead::Iterator<K>* elements();
 
     void update(snakehead::Iterator<K>* iterable = nullptr,
-            std::variant<snakehead::dict<K, snakehead::Int>, std::monostate> _mapping =
-            std::variant<snakehead::dict<K, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});
+            snakehead::Optional<snakehead::dict<K, snakehead::Int>> _mapping =
+            snakehead::Optional<snakehead::dict<K, snakehead::Int>>{snakehead::nothing});
 
     void subtract(snakehead::Iterator<K>* iterable = nullptr,
-            std::variant<snakehead::dict<K, snakehead::Int>, std::monostate> _mapping =
-            std::variant<snakehead::dict<K, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});
+            snakehead::Optional<snakehead::dict<K, snakehead::Int>> _mapping =
+            snakehead::Optional<snakehead::dict<K, snakehead::Int>>{snakehead::nothing});
 
     std::pair<K, snakehead::Int> popitem();
 
@@ -296,7 +299,7 @@ template <class K> const snakehead::Descriptor Counter_elements<K>::descriptor{"
 // from an input iterable.  Or, initialize the count from another mapping
 // of elements to their counts.
 template <class K> void Counter<K>::init_(snakehead::Iterator<K>* iterable,
-        std::variant<snakehead::dict<K, snakehead::Int>, std::monostate> _mapping)
+        snakehead::Optional<snakehead::dict<K, snakehead::Int>> _mapping)
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), this, iterable, _mapping);
 
@@ -395,7 +398,7 @@ template <class K> snakehead::Int Counter<K>::total()
 // List the n most common elements and their counts from the most
 // common to the least.  If n is None, then list all element counts.
 template <class K> snakehead::list<std::pair<K, snakehead::Int>> Counter<K>::most_common(
-        std::variant<snakehead::Int, std::monostate> n)
+        snakehead::Optional<snakehead::Int> n)
 {
     SNK_LIB_FRAME(snakehead::list<std::pair<K, snakehead::Int>>);
     SNK_ROOTS_IN(snakehead::ctx(), this, n, (snakehead::list<std::pair<K, snakehead::Int>>) items);
@@ -405,10 +408,10 @@ template <class K> snakehead::list<std::pair<K, snakehead::Int>> Counter<K>::mos
     snakehead::fn<snakehead::Int(std::pair<K, snakehead::Int>)> snk_u_1 = lambda_closure_0<K>{};
     snakehead::list<std::pair<K, snakehead::Int>> items =
             snakehead::sorted_by(snk_u, snk_u_1, true);  SNK_KEEP(items); SNK_CHECK(809);
-    if (n.index() == 1) {
+    if (n == snakehead::none) {
         return items;
     }
-    return items.slice(0, snakehead::max_of<snakehead::Int>(*std::get_if<0>(&n), 0));
+    return items.slice(0, snakehead::max_of<snakehead::Int>(*n, 0));
 }
 
 // L814: def elements(self) -> Iterator[K]:
@@ -424,7 +427,7 @@ template <class K> snakehead::Iterator<K>* Counter<K>::elements()
 //
 // Source can be an iterable, a dictionary, or another Counter instance.
 template <class K> void Counter<K>::update(snakehead::Iterator<K>* iterable,
-        std::variant<snakehead::dict<K, snakehead::Int>, std::monostate> _mapping)
+        snakehead::Optional<snakehead::dict<K, snakehead::Int>> _mapping)
 {
     SNK_LIB_FRAME(void);
 
@@ -433,7 +436,7 @@ template <class K> void Counter<K>::update(snakehead::Iterator<K>* iterable,
                     (snakehead::Iterator<K>*) generator_1,
                     (snakehead::shadow::ErasedWide) snk_held_26,
                     (std::pair<K, snakehead::Int>) snk_h_item829_16, (snakehead::Int) count);
-    if (iterable != nullptr) {
+    if (iterable != snakehead::none) {
         // L826: for elem in iterable:
         //           self._d[elem] = self._d.get(elem, 0) + 1
         snakehead::Iterator<K>* generator_1 = iterable;  SNK_KEEP(generator_1);
@@ -445,10 +448,9 @@ template <class K> void Counter<K>::update(snakehead::Iterator<K>* iterable,
                 SNK_KEEP(elem); SNK_DROP(generator_1); SNK_CHECK(826);
     }
             SNK_DROP(iterable);
-    if (_mapping.index() != 1) {
+    if (_mapping != snakehead::none) {
         {
-            auto&& snk_held_26 = (*std::get_if<0>(&_mapping)).items();
-                    SNK_KEEP(snk_held_26, _mapping);
+            auto&& snk_held_26 = (*_mapping).items();  SNK_KEEP(snk_held_26, _mapping);
             for (std::pair<K, snakehead::Int> snk_h_item829_16 : snk_held_26) {
                         SNK_KEEP(snk_h_item829_16);
                 // L829: for elem, count in _mapping.items():
@@ -472,7 +474,7 @@ template <class K> void Counter<K>::update(snakehead::Iterator<K>* iterable,
 //
 // Source can be an iterable, a dictionary, or another Counter instance.
 template <class K> void Counter<K>::subtract(snakehead::Iterator<K>* iterable,
-        std::variant<snakehead::dict<K, snakehead::Int>, std::monostate> _mapping)
+        snakehead::Optional<snakehead::dict<K, snakehead::Int>> _mapping)
 {
     SNK_LIB_FRAME(void);
 
@@ -481,7 +483,7 @@ template <class K> void Counter<K>::subtract(snakehead::Iterator<K>* iterable,
                     (snakehead::Iterator<K>*) generator_1,
                     (snakehead::shadow::ErasedWide) snk_held_27,
                     (std::pair<K, snakehead::Int>) snk_h_item843_16, (snakehead::Int) count);
-    if (iterable != nullptr) {
+    if (iterable != snakehead::none) {
         // L840: for elem in iterable:
         //           self._d[elem] = self._d.get(elem, 0) - 1
         snakehead::Iterator<K>* generator_1 = iterable;  SNK_KEEP(generator_1);
@@ -493,10 +495,9 @@ template <class K> void Counter<K>::subtract(snakehead::Iterator<K>* iterable,
                 SNK_KEEP(elem); SNK_DROP(generator_1); SNK_CHECK(840);
     }
             SNK_DROP(iterable);
-    if (_mapping.index() != 1) {
+    if (_mapping != snakehead::none) {
         {
-            auto&& snk_held_27 = (*std::get_if<0>(&_mapping)).items();
-                    SNK_KEEP(snk_held_27, _mapping);
+            auto&& snk_held_27 = (*_mapping).items();  SNK_KEEP(snk_held_27, _mapping);
             for (std::pair<K, snakehead::Int> snk_h_item843_16 : snk_held_27) {
                         SNK_KEEP(snk_h_item843_16);
                 // L843: for elem, count in _mapping.items():
@@ -534,8 +535,8 @@ template <class K> Counter<K>* Counter<K>::copy()
 
     // L856: return Counter(_mapping=self._d)
     Counter<K>* counter_1 = snakehead::init_rooted(snakehead::make<Counter<K>>(), nullptr,
-            std::variant<snakehead::dict<K, snakehead::Int>, std::monostate>{std::in_place_index<0>,
-            _d});  SNK_CHECK(856);
+            snakehead::Optional<snakehead::dict<K, snakehead::Int>>{snakehead::some, _d});
+            SNK_CHECK(856);
     return counter_1;
 }
 
@@ -567,7 +568,7 @@ template <class K> snakehead::str Counter<K>::repr_()
     snakehead::dict<K, snakehead::Int> snk_h_comp_865_16;  SNK_KEEP(snk_h_comp_865_16);
     // L865: {elem: count for elem, count in self.most_common()}
     snakehead::list<std::pair<K, snakehead::Int>> most_common_1 =
-            most_common(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            most_common(snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(most_common_1); SNK_CHECK(865);
     for (auto snk_held_28 : most_common_1) {  SNK_KEEP(snk_held_28);
         auto& [snk_h_v_elem_865_16, snk_h_v_count_865_16] = snk_held_28;
@@ -684,8 +685,8 @@ template <class K> Counter<K>* Counter<K>::operator+(Counter<K>* other)
                     (snakehead::shadow::ErasedWide) snk_held_30,
                     (std::pair<K, snakehead::Int>) snk_h_item903_12);
     Counter<K>* result = snakehead::init_rooted(snakehead::make<Counter<K>>(), nullptr,
-            std::variant<snakehead::dict<K, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});  SNK_KEEP(result); SNK_CHECK(898);
+            snakehead::Optional<snakehead::dict<K, snakehead::Int>>{snakehead::nothing});
+            SNK_KEEP(result); SNK_CHECK(898);
     K elem = snakehead::unset<K>();  SNK_KEEP(elem);
     snakehead::Int count;  SNK_KEEP(count);
     {
@@ -738,8 +739,8 @@ template <class K> Counter<K>* Counter<K>::operator-(Counter<K>* other)
                     (snakehead::shadow::ErasedWide) snk_held_32,
                     (std::pair<K, snakehead::Int>) snk_h_item915_12);
     Counter<K>* result = snakehead::init_rooted(snakehead::make<Counter<K>>(), nullptr,
-            std::variant<snakehead::dict<K, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});  SNK_KEEP(result); SNK_CHECK(910);
+            snakehead::Optional<snakehead::dict<K, snakehead::Int>>{snakehead::nothing});
+            SNK_KEEP(result); SNK_CHECK(910);
     K elem = snakehead::unset<K>();  SNK_KEEP(elem);
     snakehead::Int count;  SNK_KEEP(count);
     {
@@ -791,8 +792,8 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZuor_Zu(Counter<K>* other)
             (std::pair<K, snakehead::Int>) snk_h_item927_12);
 
     Counter<K>* result = snakehead::init_rooted(snakehead::make<Counter<K>>(), nullptr,
-            std::variant<snakehead::dict<K, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});  SNK_KEEP(result); SNK_CHECK(922);
+            snakehead::Optional<snakehead::dict<K, snakehead::Int>>{snakehead::nothing});
+            SNK_KEEP(result); SNK_CHECK(922);
     K elem = snakehead::unset<K>();  SNK_KEEP(elem);
     snakehead::Int count;  SNK_KEEP(count);
     {
@@ -843,8 +844,8 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZuand_Zu(Counter<K>* other)
             (snakehead::shadow::ErasedWide) snk_held_35, (snakehead::Int) newcount);
 
     Counter<K>* result = snakehead::init_rooted(snakehead::make<Counter<K>>(), nullptr,
-            std::variant<snakehead::dict<K, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});  SNK_KEEP(result); SNK_CHECK(934);
+            snakehead::Optional<snakehead::dict<K, snakehead::Int>>{snakehead::nothing});
+            SNK_KEEP(result); SNK_CHECK(934);
     {
         auto&& snk_held_36 = _d.items();  SNK_KEEP(snk_held_36);
         for (auto snk_held_35 : snk_held_36) {  SNK_KEEP(snk_held_35);
@@ -872,8 +873,8 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZupos_Zu()
             (snakehead::shadow::ErasedWide) snk_held_37);
 
     Counter<K>* result = snakehead::init_rooted(snakehead::make<Counter<K>>(), nullptr,
-            std::variant<snakehead::dict<K, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});  SNK_KEEP(result); SNK_CHECK(943);
+            snakehead::Optional<snakehead::dict<K, snakehead::Int>>{snakehead::nothing});
+            SNK_KEEP(result); SNK_CHECK(943);
     {
         auto&& snk_held_38 = _d.items();  SNK_KEEP(snk_held_38);
         for (auto snk_held_37 : snk_held_38) {  SNK_KEEP(snk_held_37);
@@ -898,8 +899,8 @@ template <class K> Counter<K>* Counter<K>::snk_u_ZuZuneg_Zu()
             (snakehead::shadow::ErasedWide) snk_held_39);
 
     Counter<K>* result = snakehead::init_rooted(snakehead::make<Counter<K>>(), nullptr,
-            std::variant<snakehead::dict<K, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});  SNK_KEEP(result); SNK_CHECK(953);
+            snakehead::Optional<snakehead::dict<K, snakehead::Int>>{snakehead::nothing});
+            SNK_KEEP(result); SNK_CHECK(953);
     {
         auto&& snk_held_40 = _d.items();  SNK_KEEP(snk_held_40);
         for (auto snk_held_39 : snk_held_40) {  SNK_KEEP(snk_held_39);

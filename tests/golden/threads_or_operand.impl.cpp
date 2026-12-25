@@ -22,8 +22,8 @@ namespace snk::threads_or_operand {
 // L7: def __init__(self) -> None:
 SNK_SMALL void H::init_()
 {
-    snakehead::store(this, s, snakehead::stored<std::variant<snakehead::str, std::monostate>>(this,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "abc"}));
+    snakehead::store(this, s, snakehead::stored<snakehead::Optional<snakehead::str>>(this,
+            snakehead::Optional<snakehead::str>{snakehead::some, "abc"}));
 }
 
 // L11: def flip(h: H) -> None:
@@ -34,11 +34,10 @@ void flip(H* h)
     for (std::int64_t i = 0; i < 200000; ) {  SNK_GC_POLL(12);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, 200000, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            snakehead::store(h, h->s,
-                    snakehead::stored<std::variant<snakehead::str, std::monostate>>(h,
+            snakehead::store(h, h->s, snakehead::stored<snakehead::Optional<snakehead::str>>(h,
                     snakehead::mod64(i, 2) == 0
-                    ? std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}
-                    : std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "abc"}));
+                    ? snakehead::Optional<snakehead::str>{snakehead::nothing}
+                    : snakehead::Optional<snakehead::str>{snakehead::some, "abc"}));
         }
     }
 }
@@ -50,14 +49,14 @@ void main()
 
     H* h = snakehead::init(snakehead::make<H>());
             SNK_ROOTS(h, (snakehead::fn<void()>) _call1_1, (::snk::threading::Thread*) t,
-                    (std::variant<snakehead::str, std::monostate>) snk_h_part_operand_22_12);
+                    (snakehead::Optional<snakehead::str>) snk_h_part_operand_22_12);
     // L18: t = Thread(target=flip, args=(h,))
     snakehead::fn<void()> _call1_1 =
             ::snk::threading::_call1<H*>(::snk::threads_or_operand::flip, h);
             SNK_KEEP(_call1_1); SNK_GC();
     ::snk::threading::Thread* t = snakehead::init_rooted(
             snakehead::make<::snk::threading::Thread>(), _call1_1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "flip");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "flip");
             SNK_KEEP(t); SNK_DROP(_call1_1); SNK_CHECK_GC(18);
     t->start();  SNK_CHECK(19);
     std::int64_t bad = 0;
@@ -65,11 +64,10 @@ void main()
         const std::int64_t _end_1 = snakehead::range_block_end(_, 200000, 1);
         for (; _ < _end_1; _++) {  SNK_GC();
             // L22: s = h.s or "zz"
-            std::variant<snakehead::str, std::monostate> snk_h_part_operand_22_12 =
-                    snakehead::load(h->s);  SNK_KEEP(snk_h_part_operand_22_12);
-            snakehead::str snk_h_part_chosen_22_12 = snk_h_part_operand_22_12.index() != 1 &&
-                    snakehead::len(*std::get_if<0>(&snk_h_part_operand_22_12)) != 0
-                    ? *std::get_if<0>(&snk_h_part_operand_22_12) : "zz";
+            snakehead::Optional<snakehead::str> snk_h_part_operand_22_12 = snakehead::load(h->s);
+                    SNK_KEEP(snk_h_part_operand_22_12);
+            snakehead::str snk_h_part_chosen_22_12 = snakehead::truthy(snk_h_part_operand_22_12)
+                    ? *snk_h_part_operand_22_12 : "zz";
                     SNK_KEEP(snk_h_part_operand_22_12); SNK_DROP(snk_h_part_operand_22_12);
             snakehead::str s = snk_h_part_chosen_22_12;
             if (snakehead::len(s) == 0) {
@@ -77,8 +75,7 @@ void main()
             }
         }
     }
-    t->join(std::variant<double, std::monostate>{std::in_place_index<1>});
-            SNK_DROP(t); SNK_CHECK(25);
+    t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_DROP(t); SNK_CHECK(25);
     snakehead::print(bad, ::snk::threads_or_operand::union_text_(snakehead::load(h->s)));
             SNK_DROP(h); SNK_CHECK_GC(26);
 }

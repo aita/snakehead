@@ -74,5 +74,5 @@ l 456 457
 520 110 m = [1, 2]
 522 111 print(m == n)
 524 112 o: float | None = 1.5
-526 113 print(o == 1.5, o == None, None != o)  # noqa: E711
-f 198 531 64 main
+525 113 print(o == 1.5, o == None, None != o)  # noqa: E711
+f 198 529 64 main

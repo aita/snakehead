@@ -48,7 +48,7 @@ SNK_SMALL void Peek::init_(Peek* other, snakehead::Int k)
 // L30: def look(self, other: "Peek | None") -> int:
 SNK_SMALL snakehead::Int Peek::look(Peek* other)
 {
-    return other == nullptr ? snakehead::Int(-1) : other->k;
+    return other == snakehead::none ? snakehead::Int(-1) : other->k;
 }
 
 // L35: def __init__(self, k: int) -> None:
@@ -63,7 +63,8 @@ SNK_SMALL void Sub::init_(Sub* prev, snakehead::Int k)
     SNK_DEF("__init__", 40, void);
 
     Base::init_(k);
-    last = snakehead::stored<snakehead::Int>(this, prev != nullptr ? prev->k : snakehead::Int(0));
+    last = snakehead::stored<snakehead::Int>(this,
+            prev != snakehead::none ? prev->k : snakehead::Int(0));
 }
 
 // L83: def __init__(self, n: int) -> None:
@@ -82,7 +83,7 @@ void Even::init_(snakehead::Int n)
 // L20: def larger(a: Acc | None, k: int) -> int:
 SNK_SMALL snakehead::Int larger(Acc* a, snakehead::Int k)
 {
-    return a == nullptr ? k : a->n + k;
+    return a == snakehead::none ? k : a->n + k;
 }
 
 // L45: def plain() -> None:

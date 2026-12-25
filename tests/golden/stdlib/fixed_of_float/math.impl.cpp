@@ -153,15 +153,15 @@ namespace snk::math {
 //
 // Raises a TypeError, if x or y is not a double, or if steps is not an integer.
 // Raises ValueError if steps is negative.
-SNK_SMALL double nextafter(double x, double y, std::variant<snakehead::Int, std::monostate> steps)
+SNK_SMALL double nextafter(double x, double y, snakehead::Optional<snakehead::Int> steps)
 {
     SNK_LIB_FRAME(double);
 
-    if (steps.index() == 1) {
+    if (steps == snakehead::none) {
         return snakehead::math::nextafter(x, y);
     }
     // L542: return _nextafter_steps(x, y, steps)
-    double tmp_1 = snakehead::math::nextafter_steps(x, y, *std::get_if<0>(&steps));  SNK_CHECK(542);
+    double tmp_1 = snakehead::math::nextafter_steps(x, y, *steps);  SNK_CHECK(542);
     return tmp_1;
 }
 

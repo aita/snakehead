@@ -298,8 +298,7 @@ SNK_SMALL snakehead::list<Node*> by_join(::snk::threading::Thread* t)
             snakehead::stored<snakehead::list<Node*>>(
             snakehead::load_own_global(::snk::threads_roots::BOX),
             snakehead::load_own_global(::snk::threads_roots::EMPTY)));  SNK_ROOTS(t, xs);
-    t->join(std::variant<double, std::monostate>{std::in_place_index<1>});
-            SNK_DROP(t); SNK_CHECK_GC(136);
+    t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_DROP(t); SNK_CHECK_GC(136);
     return xs;
 }
 
@@ -435,11 +434,10 @@ void main()
                             SNK_KEEP(_call2_1);
                     ::snk::threading::Thread* t =
                             snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
-                            _call2_1,
-                            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+                            _call2_1, snakehead::Optional<snakehead::str>{snakehead::nothing},
                             "held_up");  SNK_KEEP(t); SNK_DROP(_call2_1); SNK_CHECK(179);
                     t->start();  SNK_CHECK(180);
-                    started->wait(std::variant<double, std::monostate>{std::in_place_index<1>});
+                    started->wait(snakehead::Optional<double>{snakehead::nothing});
                             SNK_DROP(started); SNK_CHECK(181);
                     snakehead::list<Node*> xs = snakehead::unset<snakehead::list<Node*>>();
                             SNK_KEEP(xs);
@@ -477,7 +475,7 @@ void main()
                         bad.append(value_1);
                     }
                             SNK_DROP(ys);
-                    t->join(std::variant<double, std::monostate>{std::in_place_index<1>});
+                    t->join(snakehead::Optional<double>{snakehead::nothing});
                             SNK_DROP(t); SNK_CHECK(206);
                 }
             }

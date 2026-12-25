@@ -161,7 +161,7 @@ void main()
             (snakehead::list<snakehead::Int>) snk_h_print_arg4_97_4,
             (snakehead::Int) snk_h_print_arg5_97_4, (snakehead::Int) snk_h_print_arg6_97_4,
             (Node<snakehead::Int>*) n, (snakehead::Int) snk_u,
-            (std::variant<snakehead::Int, std::monostate>) value_1, (D*) snk_h_print_arg0_100_4,
+            (snakehead::Optional<snakehead::Int>) value_1, (D*) snk_h_print_arg0_100_4,
             (Err*) err_1, (snakehead::Int) snk_h_print_arg1_104_8,
             (snakehead::Int) snk_h_print_arg2_104_8, (snakehead::str) snk_h_print_text0_104_8);
 
@@ -211,14 +211,13 @@ void main()
             SNK_KEEP(n); SNK_GC();
     // L99: print(n.value, n.next.value if n.next is not None else None)
     snakehead::Int snk_u = n->value;  SNK_KEEP(snk_u);
-    std::variant<snakehead::Int, std::monostate> value_1;  SNK_KEEP(value_1);
-    if (n->next != nullptr) {
+    snakehead::Optional<snakehead::Int> value_1;  SNK_KEEP(value_1);
+    if (n->next != snakehead::none) {
         SNK_REQUIRE(snakehead::not_none_attr_ok(n->next, "value"), 99);
-        value_1 = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
+        value_1 = snakehead::Optional<snakehead::Int>{snakehead::some,
                 snakehead::not_none(n->next)->value};  SNK_KEEP(value_1);
     } else {
-        value_1 = std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
-                SNK_KEEP(value_1);
+        value_1 = snakehead::Optional<snakehead::Int>{snakehead::nothing};  SNK_KEEP(value_1);
     }
             SNK_DROP(n);
     snakehead::print(snk_u, ::snk::class_slots::union_text_(value_1));

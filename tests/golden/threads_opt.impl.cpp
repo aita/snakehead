@@ -325,7 +325,7 @@ void main()
                     SNK_KEEP(_call1_1); SNK_DROP(function);
             ::snk::threading::Thread* thread_1 =
                     snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_1,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "count");
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "count");
                     SNK_DROP(_call1_1); SNK_CHECK(60);
             snk_h_comp_60_14.append(thread_1);
         }
@@ -345,7 +345,7 @@ void main()
                     SNK_KEEP(_call2_1);
             ::snk::threading::Thread* thread_2 =
                     snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call2_1,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "own");
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "own");
                     SNK_DROP(_call2_1); SNK_CHECK(61);
             snk_h_comp_61_15.append(thread_2);
         }
@@ -364,7 +364,7 @@ void main()
                     snakehead::small(snk_h_v_k_62_15));  SNK_KEEP(_call3_1);
             ::snk::threading::Thread* thread_3 =
                     snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call3_1,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "reads");
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "reads");
                     SNK_DROP(_call3_1); SNK_CHECK(62);
             snk_h_comp_62_15.append(thread_3);
         }
@@ -377,7 +377,7 @@ void main()
     }
     for (::snk::threading::Thread* t_item_2 : threads) {  SNK_KEEP(t_item_2); SNK_GC();
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(65);
-        t->join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(66);
+        t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(66);
     }
             SNK_DROP(t, threads);
     // L67: print(sorted(c.seen.items()), sorted(TOTALS.items()), [c.weights[len(w), w] for w in

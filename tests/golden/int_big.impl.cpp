@@ -738,7 +738,8 @@ void main()
             (
             []() noexcept { static constexpr snakehead::bigint::Constant<4> k{
             &snakehead::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1024u}};
-            return snakehead::bigint::constant_int(k); }())) == snakehead::hash_int(
+            return snakehead::bigint::constant_int(k); }())) ==
+            snakehead::hash_int(
             (
             []() noexcept { static constexpr snakehead::bigint::Constant<4> k{
             &snakehead::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1024u}};
@@ -865,7 +866,8 @@ void main()
             (
             []() noexcept { static constexpr snakehead::bigint::Constant<4> k{
             &snakehead::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1024u}};
-            return snakehead::bigint::constant_int(k); }()) == (
+            return snakehead::bigint::constant_int(k); }()) ==
+            (
             []() noexcept { static constexpr snakehead::bigint::Constant<4> k{
             &snakehead::bigint::Big::gc_type, 4, 4, {0u, 0u, 0u, 1024u}};
             return snakehead::bigint::constant_int(k); }()),

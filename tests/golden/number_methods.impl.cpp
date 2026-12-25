@@ -70,8 +70,7 @@ SNK_SMALL double Span::snk_u_ZuZufloat_Zu()
 }
 
 // L25: def __round__(self, ndigits: int | None = None) -> str:
-SNK_SMALL snakehead::str Span::snk_u_ZuZuround_Zu(
-        std::variant<snakehead::Int, std::monostate> ndigits)
+SNK_SMALL snakehead::str Span::snk_u_ZuZuround_Zu(snakehead::Optional<snakehead::Int> ndigits)
 {
     SNK_DEF("__round__", 25, snakehead::str);  SNK_ROOTS(this, ndigits, (snakehead::str) value_1);
 
@@ -114,12 +113,12 @@ SNK_SMALL void Money::init_(snakehead::Int cents)
 
 // L49: def __round__(self, ndigits: int | None = None) -> "int | Money":
 SNK_SMALL std::variant<Money*, snakehead::Int> Money::snk_u_ZuZuround_Zu(
-        std::variant<snakehead::Int, std::monostate> ndigits)
+        snakehead::Optional<snakehead::Int> ndigits)
 {
     SNK_DEF("__round__", 49, std::variant<Money*, snakehead::Int>);
     SNK_ROOTS(this, ndigits, (snakehead::Int) tmp_1);
 
-    if (ndigits.index() == 1) {
+    if (ndigits == snakehead::none) {
         // L51: return round(self.cents / 100)
         double truediv_1{};
         SNK_REQUIRE(snakehead::truediv(cents, 100, truediv_1), 51);
@@ -129,7 +128,7 @@ SNK_SMALL std::variant<Money*, snakehead::Int> Money::snk_u_ZuZuround_Zu(
     }
     return std::variant<Money*, snakehead::Int>{std::in_place_index<0>,
             snakehead::init(snakehead::make<Money>(),
-            snakehead::round_int_digits(cents, *std::get_if<0>(&ndigits) - 2))};
+            snakehead::round_int_digits(cents, *ndigits - 2))};
 }
 
 // L54: def __neg__(self) -> "Money":
@@ -219,16 +218,16 @@ void snk_h_top()
             SNK_KEEP(snk_h_print_arg2_71_0); SNK_CHECK_GC(71);
     // L72: print(round(s), round(s, 2), round(s, ndigits=1), round(s, None))
     snakehead::str _round_1 = ::snk::number_methods::s->snk_u_ZuZuround_Zu(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(_round_1); SNK_CHECK(72);
     snakehead::str _round_2 = ::snk::number_methods::s->snk_u_ZuZuround_Zu(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2});
+            snakehead::Optional<snakehead::Int>{snakehead::some, 2});
             SNK_KEEP(_round_2); SNK_CHECK(72);
     snakehead::str _round_3 = ::snk::number_methods::s->snk_u_ZuZuround_Zu(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1});
+            snakehead::Optional<snakehead::Int>{snakehead::some, 1});
             SNK_KEEP(_round_3); SNK_CHECK(72);
     snakehead::str _round_4 = ::snk::number_methods::s->snk_u_ZuZuround_Zu(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});  SNK_CHECK(72);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_CHECK(72);
     snakehead::print(_round_1, _round_2, _round_3, _round_4);
             SNK_KEEP(_round_1, _round_2, _round_3); SNK_DROP(_round_1, _round_2, _round_3);
             SNK_CHECK_GC(72);
@@ -265,13 +264,12 @@ void snk_h_top()
     // L77: print(round(m), round(m, 1).cents, abs(-m).cents, total(m), total(Debt(-5)))
     std::variant<Money*, snakehead::Int> _round_5 =
             ::snk::number_methods::m->snk_u_ZuZuround_Zu(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});  SNK_CHECK(77);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_CHECK(77);
     snakehead::Int tmp_1 = snakehead::overload_member<1>(_round_5, "Money.__round__", "int",
             "Money|int");  SNK_KEEP(tmp_1); SNK_CHECK_GC(77);
     std::variant<Money*, snakehead::Int> _round_6 =
             ::snk::number_methods::m->snk_u_ZuZuround_Zu(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1});
-            SNK_CHECK(77);
+            snakehead::Optional<snakehead::Int>{snakehead::some, 1});  SNK_CHECK(77);
     Money* tmp_2 = snakehead::overload_member<0>(_round_6, "Money.__round__", "Money", "Money|int");
             SNK_KEEP(tmp_2); SNK_CHECK_GC(77);
     snakehead::Int snk_u_1 = tmp_2->cents;  SNK_KEEP(snk_u_1); SNK_DROP(tmp_2);

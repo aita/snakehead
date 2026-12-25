@@ -40,7 +40,7 @@ SNK_SMALL bool Manager::exit_(snakehead::BaseException* exc)
 {
     SNK_DEF("__exit__", 21, bool);
 
-    snakehead::print("exit", name, exc != nullptr);  SNK_CHECK(23);
+    snakehead::print("exit", name, exc != snakehead::none);  SNK_CHECK(23);
     return swallow;
 }
 

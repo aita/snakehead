@@ -17,6 +17,12 @@ export module global_narrowed_others;
 
 import snakehead;
 
+namespace snk::global_narrowed_others {
+
+using snakehead::operator*;
+
+}  // namespace snk::global_narrowed_others
+
 export namespace snk::global_narrowed_others {
 
 inline constexpr const char* snk_file_ = "global_narrowed_others.py";
@@ -32,10 +38,10 @@ struct E : snakehead::Exception {
 inline snakehead::Iterator<snakehead::Int>* it{};
 inline snakehead::Exception* ex{};
 inline const snakehead::Descriptor* ty{};
-inline std::variant<snakehead::list<snakehead::Int>, std::monostate> xs =
-        std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::monostate{}};
-inline std::variant<snakehead::str, std::monostate> s =
-        std::variant<snakehead::str, std::monostate>{std::monostate{}};
+inline snakehead::Optional<snakehead::list<snakehead::Int>> xs =
+        snakehead::Optional<snakehead::list<snakehead::Int>>{std::monostate{}};
+inline snakehead::Optional<snakehead::str> s =
+        snakehead::Optional<snakehead::str>{std::monostate{}};
 inline snakehead::Int i{};
 inline bool snk_h_set_i{};
 

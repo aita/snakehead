@@ -303,34 +303,29 @@ void parts()
     // L52: print(math.nextafter(1.0, 2.0), math.nextafter(1.0, 0.0), math.nextafter(0.0, -1.0),
     //         math.nextafter(2.0, 2.0))
     double nextafter_1 = ::snk::math::nextafter(1.0, 2.0,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});  SNK_CHECK(52);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_CHECK(52);
     double nextafter_2 = ::snk::math::nextafter(1.0, 0.0,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});  SNK_CHECK(52);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_CHECK(52);
     double nextafter_3 = ::snk::math::nextafter(0.0, -1.0,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});  SNK_CHECK(52);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_CHECK(52);
     double nextafter_4 = ::snk::math::nextafter(2.0, 2.0,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});  SNK_CHECK(52);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_CHECK(52);
     snakehead::print(nextafter_1, nextafter_2, nextafter_3, nextafter_4);  SNK_GC();
     // L53: print(math.nextafter(1.0, 2.0, steps=3), math.nextafter(1.0, 2.0, steps=0),
     //         math.nextafter(0.0, 1.0, steps=2))
     double nextafter_5 = ::snk::math::nextafter(1.0, 2.0,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3});
-            SNK_CHECK(53);
+            snakehead::Optional<snakehead::Int>{snakehead::some, 3});  SNK_CHECK(53);
     double nextafter_6 = ::snk::math::nextafter(1.0, 2.0,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 0});
-            SNK_CHECK(53);
+            snakehead::Optional<snakehead::Int>{snakehead::some, 0});  SNK_CHECK(53);
     double nextafter_7 = ::snk::math::nextafter(0.0, 1.0,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2});
-            SNK_CHECK(53);
+            snakehead::Optional<snakehead::Int>{snakehead::some, 2});  SNK_CHECK(53);
     snakehead::print(nextafter_5, nextafter_6, nextafter_7);  SNK_GC();
     // L54: print(math.nextafter(-5e-324, 1.0, steps=3), math.nextafter(1.0, 1.0000000000000004,
     //         steps=10))
     double nextafter_8 = ::snk::math::nextafter(-5e-324, 1.0,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3});
-            SNK_CHECK(54);
+            snakehead::Optional<snakehead::Int>{snakehead::some, 3});  SNK_CHECK(54);
     double nextafter_9 = ::snk::math::nextafter(1.0, 1.0000000000000004,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 10});
-            SNK_CHECK(54);
+            snakehead::Optional<snakehead::Int>{snakehead::some, 10});  SNK_CHECK(54);
     snakehead::print(nextafter_8, nextafter_9);  SNK_GC();
     snakehead::print(snakehead::math::ulp(1.0), snakehead::math::ulp(-2.0),
             snakehead::math::ulp(0.0), snakehead::math::ulp(::snk::math::inf),
@@ -507,20 +502,19 @@ void integers()
             SNK_KEEP(comb_1, comb_2, comb_3, comb_4, comb_5); SNK_CHECK_GC(74);
     // L75: print(perm(5), perm(5, 2), perm(5, 0), perm(3, 5), perm(20, 20))
     snakehead::Int perm_1 = ::snk::math::perm(5,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(perm_1); SNK_CHECK(75);
     snakehead::Int perm_2 = ::snk::math::perm(5,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2});
+            snakehead::Optional<snakehead::Int>{snakehead::some, 2});
             SNK_KEEP(perm_2); SNK_CHECK(75);
     snakehead::Int perm_3 = ::snk::math::perm(5,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 0});
+            snakehead::Optional<snakehead::Int>{snakehead::some, 0});
             SNK_KEEP(perm_3); SNK_CHECK(75);
     snakehead::Int perm_4 = ::snk::math::perm(3,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 5});
+            snakehead::Optional<snakehead::Int>{snakehead::some, 5});
             SNK_KEEP(perm_4); SNK_CHECK(75);
     snakehead::Int perm_5 = ::snk::math::perm(20,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 20});
-            SNK_CHECK(75);
+            snakehead::Optional<snakehead::Int>{snakehead::some, 20});  SNK_CHECK(75);
     snakehead::print(perm_1, perm_2, perm_3, perm_4, perm_5);
             SNK_KEEP(perm_1, perm_2, perm_3, perm_4); SNK_CHECK_GC(75);
 }
@@ -565,8 +559,7 @@ void arguments()
     double fsum_8 = ::snk::math::fsum(snakehead::iter_list(snakehead::list<double>()));
             SNK_CHECK_GC(85);
     double nextafter_1 = ::snk::math::nextafter(1.0, 2.0,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1});
-            SNK_CHECK(85);
+            snakehead::Optional<snakehead::Int>{snakehead::some, 1});  SNK_CHECK(85);
     snakehead::print(fsum_6, fsum_7, fsum_8, nextafter_1);  SNK_GC();
     std::pair<double, double> p = std::pair<double, double>{3.0, 4.0};  SNK_KEEP(p);
     // L87: print(math.dist(p, (0.0, 0.0)), math.fsum(p))
@@ -596,10 +589,10 @@ void arguments()
     std::int64_t big = std::int64_t{9223372036854775807};
     // L91: print(perm(big, 1), perm(big, 0), comb(big, 1), comb(big, big - 1))
     snakehead::Int perm_1 = ::snk::math::perm(big,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1});
+            snakehead::Optional<snakehead::Int>{snakehead::some, 1});
             SNK_KEEP(perm_1); SNK_CHECK(91);
     snakehead::Int perm_2 = ::snk::math::perm(big,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 0});
+            snakehead::Optional<snakehead::Int>{snakehead::some, 0});
             SNK_KEEP(perm_2); SNK_CHECK(91);
     snakehead::Int comb_1 = ::snk::math::comb(big, 1);  SNK_KEEP(comb_1); SNK_CHECK(91);
     snakehead::Int comb_2 = ::snk::math::comb(big, big - 1);  SNK_CHECK(91);

@@ -362,7 +362,7 @@ bool selfish::snk_h_step(snakehead::Int& out)
         return snakehead::detail::already_running();
     case 0:
         g = ::snk::generator_errors::holder->g;
-        if (g != nullptr) {
+        if (g != snakehead::none) {
             SNK_TRY {
                 snakehead::next_or_stop(g);  SNK_GC();
                 if (snakehead::raised()) {

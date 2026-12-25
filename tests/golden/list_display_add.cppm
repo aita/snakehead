@@ -69,15 +69,15 @@ struct H : snakehead::Object {
 
 inline snakehead::list<std::variant<A, B*>> xs =
         snakehead::list<std::variant<A, B*>>::of_object(nullptr);
-inline snakehead::list<std::variant<snakehead::Int, std::monostate>> ys =
-        snakehead::list<std::variant<snakehead::Int, std::monostate>>::of_object(nullptr);
+inline snakehead::list<snakehead::Optional<snakehead::Int>> ys =
+        snakehead::list<snakehead::Optional<snakehead::Int>>::of_object(nullptr);
 inline snakehead::Int n{};
 inline H* h{};
 inline snakehead::dict<snakehead::str, snakehead::list<std::variant<A, B*>>> d =
         snakehead::dict<snakehead::str, snakehead::list<std::variant<A, B*>>>::of_object(nullptr);
-inline snakehead::list<std::pair<snakehead::str, std::variant<snakehead::Int, std::monostate>>> zs =
-        snakehead::list<std::pair<snakehead::str,
-        std::variant<snakehead::Int, std::monostate>>>::of_object(nullptr);
+inline snakehead::list<std::pair<snakehead::str, snakehead::Optional<snakehead::Int>>> zs =
+        snakehead::list<std::pair<snakehead::str, snakehead::Optional<snakehead::Int>>>::of_object(
+        nullptr);
 inline snakehead::list<double> fl = snakehead::list<double>::of_object(nullptr);
 
 // L17: def f(xs: list[A | B]) -> list[A | B]:

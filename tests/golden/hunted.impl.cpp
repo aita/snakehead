@@ -66,13 +66,12 @@ SNK_SMALL snakehead::str Light::name()
 SNK_SMALL void Tree::init_(snakehead::str name)
 {
     this->name = snakehead::stored<snakehead::str>(this, name);
-    kids = snakehead::stored<std::variant<snakehead::list<Tree*>, std::monostate>>(this,
-            std::variant<snakehead::list<Tree*>, std::monostate>{std::in_place_index<1>});
-    tags =
-            snakehead::stored<std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
-            std::monostate>>(this,
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});
+    kids = snakehead::stored<snakehead::Optional<snakehead::list<Tree*>>>(this,
+            snakehead::Optional<snakehead::list<Tree*>>{snakehead::nothing});
+    tags = snakehead::stored<snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>>(
+            this,
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
+            snakehead::nothing});
 }
 
 // L193: def reset(self) -> None:
@@ -80,14 +79,13 @@ SNK_SMALL void Tree::reset()
 {
     SNK_DEF("reset", 193, void);  SNK_ROOTS(this);
 
-    kids = snakehead::stored<std::variant<snakehead::list<Tree*>, std::monostate>>(this,
-            std::variant<snakehead::list<Tree*>, std::monostate>{std::in_place_index<0>,
-            snakehead::list<Tree*>()});  SNK_GC();
-    tags =
-            snakehead::stored<std::variant<snakehead::dict<snakehead::str, snakehead::Int>,
-            std::monostate>>(this,
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>()});  SNK_GC();
+    kids = snakehead::stored<snakehead::Optional<snakehead::list<Tree*>>>(this,
+            snakehead::Optional<snakehead::list<Tree*>>{snakehead::some, snakehead::list<Tree*>()});
+            SNK_GC();
+    tags = snakehead::stored<snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>>(
+            this,
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{snakehead::some,
+            snakehead::dict<snakehead::str, snakehead::Int>()});  SNK_GC();
 }
 
 // (the __init__ @dataclass generates)
@@ -146,10 +144,10 @@ bool accumulate::snk_h_step(snakehead::Int& out)
             return true;
         case 1:;  SNK_LEAVE_CHECK(245);
             snakehead::take_sent<true>(x, sent, "int | None");
-            if (x.index() == 1) {
+            if (x == snakehead::none) {
                 total = 0;
             } else {
-                total += *std::get_if<0>(&x);
+                total += *x;
             }
         }
     }
@@ -244,16 +242,13 @@ void narrowed_updates()
 {
     SNK_DEF("narrowed_updates", 28, void);
 
-    std::variant<snakehead::Int, std::monostate> v =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 4};
+    snakehead::Optional<snakehead::Int> v = snakehead::Optional<snakehead::Int>{snakehead::some, 4};
             SNK_ROOTS(v, (std::variant<snakehead::Int, snakehead::str>) w,
                     (std::variant<snakehead::Int, snakehead::str>) u,
-                    (std::variant<double, std::monostate>) f);
-    if (v.index() != 1) {
-        v = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                *std::get_if<0>(&v) + 1};  SNK_KEEP(v, v); SNK_GC();
-        v = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                *std::get_if<0>(&v) * 3};  SNK_KEEP(v, v); SNK_GC();
+                    (snakehead::Optional<double>) f);
+    if (v != snakehead::none) {
+        v = snakehead::Optional<snakehead::Int>{snakehead::some, *v + 1};  SNK_KEEP(v, v); SNK_GC();
+        v = snakehead::Optional<snakehead::Int>{snakehead::some, *v * 3};  SNK_KEEP(v, v); SNK_GC();
     }
     std::variant<snakehead::Int, snakehead::str> w =
             std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "a"};  SNK_KEEP(w);
@@ -272,14 +267,13 @@ void narrowed_updates()
         u = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>,
                 *std::get_if<0>(&u) * 2};  SNK_KEEP(u, u); SNK_GC();
     }
-    std::variant<double, std::monostate> f =
-            std::variant<double, std::monostate>{std::in_place_index<1>};  SNK_KEEP(f);
+    snakehead::Optional<double> f = snakehead::Optional<double>{snakehead::nothing};  SNK_KEEP(f);
     for (std::int64_t i = 0; i < 3; i++) {
-        if (f.index() == 1) {  SNK_GC();
-            f = std::variant<double, std::monostate>{std::in_place_index<0>, 0.5};  SNK_KEEP(f);
+        if (f == snakehead::none) {  SNK_GC();
+            f = snakehead::Optional<double>{snakehead::some, 0.5};  SNK_KEEP(f);
         } else {  SNK_GC();
-            f = std::variant<double, std::monostate>{std::in_place_index<0>,
-                    *std::get_if<0>(&f) + static_cast<double>(i)};  SNK_KEEP(f, f);
+            f = snakehead::Optional<double>{snakehead::some, *f + static_cast<double>(i)};
+                    SNK_KEEP(f, f);
         }
     }
     snakehead::print(::snk::hunted::union_text_(v), ::snk::hunted::union_text_(w),
@@ -476,7 +470,7 @@ void narrowed_in_values()
             snakehead::init_rooted(snakehead::make<Link>(), 2,
             snakehead::init_rooted(snakehead::make<Link>(), 3, nullptr)));  SNK_KEEP(lst); SNK_GC();
     // L132: a = lst.nxt is not None and lst.nxt.v == 2
-    bool and_1 = lst->nxt != nullptr;
+    bool and_1 = lst->nxt != snakehead::none;
     if (and_1) {
         SNK_REQUIRE(snakehead::not_none_attr_ok(lst->nxt, "v"), 132);
         and_1 = snakehead::not_none(lst->nxt)->v == 2;
@@ -486,7 +480,7 @@ void narrowed_in_values()
             std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "x"};  SNK_KEEP(m);
     bool b = m.index() == 1 && (*std::get_if<1>(&m)).upper() == "X";  SNK_KEEP(m); SNK_GC();
     // L135: c = lst.nxt is None or lst.nxt.v > 5
-    bool or_1 = lst->nxt == nullptr;
+    bool or_1 = lst->nxt == snakehead::none;
     if (!or_1) {
         SNK_REQUIRE(snakehead::not_none_attr_ok(lst->nxt, "v"), 135);
         or_1 = snakehead::not_none(lst->nxt)->v > 5;
@@ -497,7 +491,7 @@ void narrowed_in_values()
     //         1)
     snakehead::list<bool> snk_h_comp_137_19;  SNK_KEEP(snk_h_comp_137_19);
     for (Link* snk_h_v_n_137_19 : ns) {  SNK_KEEP(snk_h_v_n_137_19); SNK_GC_POLL(137);
-        snk_h_comp_137_19.append(snk_h_v_n_137_19 != nullptr && snk_h_v_n_137_19->v > 1);
+        snk_h_comp_137_19.append(snk_h_v_n_137_19 != snakehead::none && snk_h_v_n_137_19->v > 1);
     }
             SNK_DROP(ns);
     snakehead::print(a, b, c, snk_h_comp_137_19,
@@ -547,14 +541,15 @@ void subclass_branches()
         }
     }
     snakehead::str value_1;  SNK_KEEP(value_1);
-    if (p != nullptr) {
+    if (p != snakehead::none) {
         snakehead::str name_3 = p->name();
         value_1 = name_3;  SNK_KEEP(value_1);
     } else {
         value_1 = "-";  SNK_KEEP(value_1);
     }
             SNK_DROP(p);
-    snakehead::print(name_1, snk_h_comp_168_20, value_1, ::snk::hunted::maybe_shade(0) == nullptr);
+    snakehead::print(name_1, snk_h_comp_168_20, value_1,
+            ::snk::hunted::maybe_shade(0) == snakehead::none);
             SNK_KEEP(name_1, snk_h_comp_168_20, value_1);
             SNK_DROP(name_1, snk_h_comp_168_20, value_1); SNK_CHECK_GC(168);
 }
@@ -603,21 +598,21 @@ void empty_into_unions()
     SNK_DEF("empty_into_unions", 198, void);
 
     Tree* t = snakehead::init(snakehead::make<Tree>(), "r");
-            SNK_ROOTS(t, (std::variant<snakehead::list<snakehead::Int>, std::monostate>) xs,
+            SNK_ROOTS(t, (snakehead::Optional<snakehead::list<snakehead::Int>>) xs,
                     (std::variant<snakehead::Int, snakehead::list<snakehead::str>>) ys);
     t->reset();  SNK_CHECK_GC(202);
-    std::variant<snakehead::list<snakehead::Int>, std::monostate> xs =
-            std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<0>,
+    snakehead::Optional<snakehead::list<snakehead::Int>> xs =
+            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::some,
             snakehead::list<snakehead::Int>()};  SNK_KEEP(xs); SNK_GC();
     std::variant<snakehead::Int, snakehead::list<snakehead::str>> ys =
             std::variant<snakehead::Int, snakehead::list<snakehead::str>>{std::in_place_index<1>,
             snakehead::list<snakehead::str>{"q"}};  SNK_KEEP(ys);
     // L205: print(t.kids is not None and len(t.kids) == 0, t.tags, xs, ys)
-    bool and_1 = t->kids.index() != 1;
+    bool and_1 = t->kids != snakehead::none;
     if (and_1) {
         SNK_REQUIRE(snakehead::holds_member<0>(t->kids, "field 'kids' of 'Tree'", "list",
                 "list|NoneType"), 205);
-        and_1 = snakehead::len(*std::get_if<0>(&t->kids)) == 0;  SNK_GC();
+        and_1 = snakehead::len(*t->kids) == 0;  SNK_GC();
     }
     snakehead::print(and_1, ::snk::hunted::union_text_(t->tags), ::snk::hunted::union_text_(xs),
             ::snk::hunted::union_text_(ys));  SNK_DROP(t, xs, ys); SNK_CHECK_GC(205);
@@ -730,9 +725,9 @@ void none_sent()
 {
     SNK_DEF("none_sent", 256, void);
 
-    snakehead::Generator<snakehead::Int, std::variant<snakehead::Int, std::monostate>,
+    snakehead::Generator<snakehead::Int, snakehead::Optional<snakehead::Int>,
             snakehead::NoneType>* g = snakehead::make<::snk::hunted::accumulate>();
-    snakehead::Generator<snakehead::Int, std::variant<snakehead::Int, std::monostate>,
+    snakehead::Generator<snakehead::Int, snakehead::Optional<snakehead::Int>,
             snakehead::NoneType>* h = snakehead::make<::snk::hunted::accumulate_twice>();
             SNK_ROOTS(g, h, (snakehead::Int) tmp_1, (snakehead::Int) tmp_2, (snakehead::Int) tmp_3,
                     (snakehead::Int) tmp_4, (snakehead::Int) tmp_5, (snakehead::Int) tmp_6,
@@ -741,19 +736,19 @@ void none_sent()
     //         next(h))
     snakehead::Int tmp_1 = snakehead::next_or_stop(g);  SNK_KEEP(tmp_1, g); SNK_CHECK_GC(261);
     snakehead::Int tmp_2 = snakehead::send(g,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 5});
+            snakehead::Optional<snakehead::Int>{snakehead::some, 5});
             SNK_KEEP(tmp_2, g); SNK_CHECK_GC(261);
     snakehead::Int tmp_3 = snakehead::send(g,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(tmp_3, g); SNK_CHECK_GC(261);
     snakehead::Int tmp_4 = snakehead::send(g,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3});
+            snakehead::Optional<snakehead::Int>{snakehead::some, 3});
             SNK_KEEP(tmp_4, g); SNK_CHECK_GC(261);
     snakehead::Int tmp_5 = snakehead::next_or_stop(g);
             SNK_KEEP(tmp_5, g); SNK_DROP(g); SNK_CHECK_GC(261);
     snakehead::Int tmp_6 = snakehead::next_or_stop(h);  SNK_KEEP(tmp_6, h); SNK_CHECK_GC(261);
     snakehead::Int tmp_7 = snakehead::send(h,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 4});
+            snakehead::Optional<snakehead::Int>{snakehead::some, 4});
             SNK_KEEP(tmp_7, h); SNK_CHECK_GC(261);
     snakehead::Int tmp_8 = snakehead::next_or_stop(h);
             SNK_KEEP(tmp_8, h); SNK_DROP(h); SNK_CHECK_GC(261);
@@ -985,7 +980,7 @@ SNK_CLASS_TABLES(Twig, "Twig", "__main__");
 
 void accumulate::trace_fields(snakehead::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Int, std::variant<snakehead::Int, std::monostate>,
+    snakehead::Generator<snakehead::Int, snakehead::Optional<snakehead::Int>,
             snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->total);
     snakehead::trace(t, this->x);
@@ -995,7 +990,7 @@ SNK_GENERATOR_TABLES(accumulate, "accumulate");
 
 void accumulate_twice::trace_fields(snakehead::Tracer& t) const
 {
-    snakehead::Generator<snakehead::Int, std::variant<snakehead::Int, std::monostate>,
+    snakehead::Generator<snakehead::Int, snakehead::Optional<snakehead::Int>,
             snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->inner_1);
 }

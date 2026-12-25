@@ -53,8 +53,8 @@ SNK_SMALL bool Told::exit_(const snakehead::Descriptor* snk_h_exc_type,
     // L22: print("told", exc_type_, exc_value_, exc[0] is None, repr(exc[1]), exc[2] is None)
     snakehead::str tmp_1 = snakehead::exception_repr_or_none(snk_h_exc_value);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
-    snakehead::print("told", exc_type_, exc_value_, snk_h_exc_type == nullptr, tmp_1,
-            snk_h_exc_tb == nullptr);
+    snakehead::print("told", exc_type_, exc_value_, snk_h_exc_type == snakehead::none, tmp_1,
+            snk_h_exc_tb == snakehead::none);
             SNK_KEEP(exc_type_, exc_value_, tmp_1); SNK_DROP(exc_type_, exc_value_, tmp_1);
             SNK_CHECK_GC(22);
     Quiet::exit_(snk_h_exc_type, snk_h_exc_value, snk_h_exc_tb);  SNK_CHECK(23);
@@ -82,7 +82,7 @@ SNK_SMALL bool Outer::done(snakehead::BaseException* e)
     snakehead::str tmp_1 = snakehead::exception_repr_or_none(e);
             SNK_KEEP(tmp_1, e); SNK_CHECK_GC(39);
     snakehead::print("done", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(39);
-    return e == nullptr;
+    return e == snakehead::none;
 }
 
 // L42: def __exit__(self, *exc: Any) -> None:

@@ -55,7 +55,7 @@ SNK_SMALL void param(snakehead::str s, snakehead::str P)
         P = "a";
     }
             SNK_ROOTS(s, P, (snakehead::list<snakehead::Any>) findall_1, (snakehead::str) shown_1,
-                    (snakehead::list<std::variant<snakehead::str, std::monostate>>) split_1);
+                    (snakehead::list<snakehead::Optional<snakehead::str>>) split_1);
     // L19: print(shown(re.findall(P, s)), len(re.split(P, s)))
     snakehead::list<snakehead::Any> findall_1 =
             ::snk::re::findall<snakehead::str>(
@@ -63,7 +63,7 @@ SNK_SMALL void param(snakehead::str s, snakehead::str P)
             std::in_place_index<1>, P}, s, 0);  SNK_KEEP(findall_1); SNK_CHECK_GC(19);
     snakehead::str shown_1 = ::snk::std_re_names::shown(findall_1);
             SNK_KEEP(shown_1); SNK_DROP(findall_1); SNK_CHECK(19);
-    snakehead::list<std::variant<snakehead::str, std::monostate>> split_1 =
+    snakehead::list<snakehead::Optional<snakehead::str>> split_1 =
             ::snk::re::split<snakehead::str>(
             std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
             std::in_place_index<1>, P}, s, 0, 0);  SNK_KEEP(split_1); SNK_DROP(P, s); SNK_CHECK(19);
@@ -95,7 +95,7 @@ SNK_SMALL void pattern(snakehead::str s, ::snk::re::Pattern<snakehead::str>* p, 
 {
     SNK_DEF("pattern", 28, void);
     SNK_ROOTS(s, p, (snakehead::list<snakehead::Any>) findall_1, (snakehead::str) shown_1,
-            (snakehead::list<std::variant<snakehead::str, std::monostate>>) split_1);
+            (snakehead::list<snakehead::Optional<snakehead::str>>) split_1);
 
     if (again) {
         p = ::snk::re::compile<snakehead::str>(
@@ -107,7 +107,7 @@ SNK_SMALL void pattern(snakehead::str s, ::snk::re::Pattern<snakehead::str>* p, 
             SNK_KEEP(findall_1); SNK_CHECK_GC(31);
     snakehead::str shown_1 = ::snk::std_re_names::shown(findall_1);
             SNK_KEEP(shown_1); SNK_DROP(findall_1); SNK_CHECK(31);
-    snakehead::list<std::variant<snakehead::str, std::monostate>> split_1 = p->split(s, 0);
+    snakehead::list<snakehead::Optional<snakehead::str>> split_1 = p->split(s, 0);
             SNK_KEEP(split_1); SNK_DROP(p, s); SNK_CHECK(31);
     snakehead::print(shown_1, snakehead::len(split_1));
             SNK_KEEP(shown_1); SNK_DROP(shown_1, split_1); SNK_CHECK_GC(31);
@@ -174,7 +174,7 @@ void comp(snakehead::str s)
         for (snakehead::str snk_h_v_P_39_10 : snk_held_28) {
                     SNK_KEEP(snk_h_v_P_39_10); SNK_GC_POLL(39);
             // L39: {P: len(re.split(P, s)) for P in ["a", "(a)(b)"]}, shown(re.findall(P, s)))
-            snakehead::list<std::variant<snakehead::str, std::monostate>> split_1 =
+            snakehead::list<snakehead::Optional<snakehead::str>> split_1 =
                     ::snk::re::split<snakehead::str>(
                     std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
                     std::in_place_index<1>, snk_h_v_P_39_10}, s, 0, 0);  SNK_CHECK(39);
@@ -291,7 +291,7 @@ void snk_h_top()
             (snakehead::list<snakehead::str>) _split_texts_1,
             (::snk::re::Pattern<snakehead::str>*) compile_6,
             (::snk::re::Match<snakehead::str>*) search_1,
-            (std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate>) value_1,
+            (snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>>) value_1,
             (::snk::re::Pattern<snakehead::str>*) compile_7,
             (::snk::re::Match<snakehead::str>*) search_2,
             (::snk::re::Match<snakehead::str>*) search_3,
@@ -362,18 +362,17 @@ void snk_h_top()
     ::snk::std_re_names::m = snakehead::stored_global<::snk::re::Match<snakehead::str>*>(search_1);
             SNK_CHECK(78);
     // L79: print(m.span() if m is not None else None)
-    std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate> value_1;
-            SNK_KEEP(value_1);
-    if (::snk::std_re_names::m != nullptr) {
+    snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>> value_1;  SNK_KEEP(value_1);
+    if (::snk::std_re_names::m != snakehead::none) {
         std::pair<snakehead::Int, snakehead::Int> span_1 =
                 ::snk::std_re_names::m->span(
                 std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 0});
                 SNK_CHECK(79);
-        value_1 = std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate>{
-                std::in_place_index<0>, span_1};  SNK_KEEP(value_1);
+        value_1 = snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>>{snakehead::some,
+                span_1};  SNK_KEEP(value_1);
     } else {
-        value_1 = std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate>{
-                std::in_place_index<1>};  SNK_KEEP(value_1);
+        value_1 = snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>>{
+                snakehead::nothing};  SNK_KEEP(value_1);
     }
     snakehead::print(::snk::std_re_names::union_text_(value_1));  SNK_CHECK_GC(79);
     // L80: q = re.compile(r"(x?)\1y")

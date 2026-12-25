@@ -1,12 +1,12 @@
 snakehead-sourcemap 1
 file threading.cppm ../../stdlib/threading.py
-53 92 class Lock:
-93 577 class Thread:
-197 676 def run() -> None:
-213 677 function(a, b, c, d)
-228 675 def _call4[A, B, C, D](function: Callable[[A, B, C, D], None], a: A, b: B, c: C, d: D) -> Callable[[], None]:
-232 676 def run() -> None:
-233 678 return run
+55 92 class Lock:
+95 577 class Thread:
+199 676 def run() -> None:
+215 677 function(a, b, c, d)
+230 675 def _call4[A, B, C, D](function: Callable[[A, B, C, D], None], a: A, b: B, c: C, d: D) -> Callable[[], None]:
+234 676 def run() -> None:
+235 678 return run
 file threading.impl.cpp ../../stdlib/threading.py
 43 97 def __init__(self) -> None:
 45 98 self._state: int = 0

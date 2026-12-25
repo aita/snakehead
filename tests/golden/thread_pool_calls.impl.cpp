@@ -41,7 +41,7 @@ SNK_SMALL void Pooled::init_(snakehead::Int k)
     ::snk::concurrent::futures::thread::ThreadPoolExecutor* threadpoolexecutor_1 =
             snakehead::init_rooted(
             snakehead::make<::snk::concurrent::futures::thread::ThreadPoolExecutor>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2}, "own");
+            snakehead::Optional<snakehead::Int>{snakehead::some, 2}, "own");
             SNK_KEEP(threadpoolexecutor_1); SNK_CHECK_GC(37);
     snakehead::store(this, pool, threadpoolexecutor_1);
 }
@@ -88,7 +88,7 @@ snakehead::list<snakehead::str> Pooled::run()
             : snk_h_comp_43_35) {  SNK_KEEP(snk_h_v_f_43_14); SNK_GC_POLL(43);
         // L43: [f.result() for f in [self.pool.submit(self.times, c) for c in "abc"]]
         snakehead::str result_1 = snk_h_v_f_43_14->result(
-                std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(43);
+                snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(43);
         snk_h_comp_43_14.append(result_1);
     }
             SNK_DROP(snk_h_comp_43_35);
@@ -108,7 +108,7 @@ SNK_SMALL void note(snakehead::str s, snakehead::Int k)
 
 // L17: def six(a: int, b: str, c: float, d: bool, e: tuple[int, int], f: int | None) -> str:
 SNK_SMALL snakehead::str six(snakehead::Int a, snakehead::str b, double c, bool d,
-        std::pair<snakehead::Int, snakehead::Int> e, std::variant<snakehead::Int, std::monostate> f)
+        std::pair<snakehead::Int, snakehead::Int> e, snakehead::Optional<snakehead::Int> f)
 {
     SNK_DEF("six", 17, snakehead::str);  SNK_ROOTS(a, b, e, f, (snakehead::str) value_1);
 
@@ -163,7 +163,7 @@ snakehead::Int deep(::snk::concurrent::futures::thread::ThreadPoolExecutor* ex, 
                 ::snk::thread_pool_calls::deep, ex, n - 1);
                 SNK_KEEP(snk_h_part_pool_result_31_32); SNK_CHECK_GC(31);
         snakehead::Int result_1 = snk_h_part_pool_result_31_32->result(
-                std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(31);
+                snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(31);
         value_1 = 1 + result_1;  SNK_KEEP(value_1);
     }
     return value_1;
@@ -304,7 +304,7 @@ void main()
     ::snk::concurrent::futures::thread::ThreadPoolExecutor* threadpoolexecutor_1 =
             snakehead::init_rooted(
             snakehead::make<::snk::concurrent::futures::thread::ThreadPoolExecutor>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 8}, "");
+            snakehead::Optional<snakehead::Int>{snakehead::some, 8}, "");
             SNK_KEEP(threadpoolexecutor_1); SNK_CHECK_GC(49);
     SNK_WITH(threadpoolexecutor_1, 49,
             ::snk::concurrent::futures::thread::ThreadPoolExecutor* ex_1) {
@@ -323,13 +323,11 @@ void main()
                 SNK_DROP(snk_h_part_pool_50_32); SNK_CHECK(50);
         ::snk::concurrent::futures::_base::Future<snakehead::Any>* nothing =
                 snk_h_part_pool_result_50_32;  SNK_KEEP(nothing);
-        nothing->result(std::variant<double, std::monostate>{std::in_place_index<1>});
-                SNK_CHECK(51);
+        nothing->result(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(51);
         // L52: print(nothing.done(), nothing.exception(), table)
         bool done_1 = nothing->done();  SNK_CHECK(52);
         snakehead::BaseException* exception_1 =
-                nothing->exception(std::variant<double, std::monostate>{std::in_place_index<1>});
-                SNK_CHECK(52);
+                nothing->exception(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(52);
         snakehead::str tmp_1 = snakehead::exception_str_or_none(exception_1);
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
         snakehead::print(done_1, tmp_1, snakehead::load_global(::snk::thread_pool_calls::table));
@@ -340,20 +338,20 @@ void main()
         ::snk::concurrent::futures::_base::Future<snakehead::str>* snk_h_part_pool_result_53_14 =
                 ::snk::concurrent::futures::thread::_submit6<snakehead::Int, snakehead::str, double,
                 bool, std::pair<snakehead::Int, snakehead::Int>,
-                std::variant<snakehead::Int, std::monostate>,
+                snakehead::Optional<snakehead::Int>,
                 snakehead::str>(snk_h_part_pool_53_14, ::snk::thread_pool_calls::six, 1, "b", 2.5,
                 true, std::pair<snakehead::Int, snakehead::Int>{3, 4},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+                snakehead::Optional<snakehead::Int>{snakehead::nothing});
                 SNK_KEEP(snk_h_part_pool_result_53_14); SNK_CHECK(53);
         snakehead::str result_1 = snk_h_part_pool_result_53_14->result(
-                std::variant<double, std::monostate>{std::in_place_index<1>});
+                snakehead::Optional<double>{snakehead::nothing});
                 SNK_KEEP(result_1); SNK_DROP(snk_h_part_pool_result_53_14); SNK_CHECK(53);
         ::snk::concurrent::futures::thread::ThreadPoolExecutor* snk_h_part_pool_53_72 = ex;
         ::snk::concurrent::futures::_base::Future<snakehead::Int>* snk_h_part_pool_result_53_72 =
                 ::snk::concurrent::futures::thread::_submit0<snakehead::Int>(snk_h_part_pool_53_72,
                 lambda_closure_0{});  SNK_KEEP(snk_h_part_pool_result_53_72); SNK_CHECK(53);
         snakehead::Int result_2 = snk_h_part_pool_result_53_72->result(
-                std::variant<double, std::monostate>{std::in_place_index<1>});
+                snakehead::Optional<double>{snakehead::nothing});
                 SNK_DROP(snk_h_part_pool_result_53_72); SNK_CHECK(53);
         snakehead::print(result_1, result_2);
                 SNK_KEEP(result_1); SNK_DROP(result_1); SNK_CHECK_GC(53);
@@ -369,7 +367,7 @@ void main()
                 ::snk::concurrent::futures::thread::_map1<snakehead::Int, snakehead::Int>(
                 snk_h_part_pool5_54_19, ::snk::thread_pool_calls::nap,
                 snakehead::iter_list(snakehead::list<snakehead::Int>{3, 1, 2}),
-                std::variant<double, std::monostate>{std::in_place_index<1>}, 1);
+                snakehead::Optional<double>{snakehead::nothing}, 1);
                 SNK_KEEP(snk_h_part_pool5_result_54_19); SNK_DROP(snk_h_part_pool5_54_19);
                 SNK_CHECK_GC(54);
         snakehead::Iterator<snakehead::Int>* generator_1 = snk_h_part_pool5_result_54_19;
@@ -396,7 +394,7 @@ void main()
                 snakehead::Int>(snk_h_part_pool5_54_49, fn,
                 snakehead::iter_list(snakehead::list<snakehead::Int>{2, 3}),
                 snakehead::iter_list(snakehead::list<snakehead::Int>{4, 5}),
-                std::variant<double, std::monostate>{std::in_place_index<1>}, 1);
+                snakehead::Optional<double>{snakehead::nothing}, 1);
                 SNK_KEEP(snk_h_part_pool5_result_54_49); SNK_DROP(fn, snk_h_part_pool5_54_49);
                 SNK_CHECK_GC(54);
         snakehead::Iterator<snakehead::Int>* generator_2 = snk_h_part_pool5_result_54_49;
@@ -437,7 +435,7 @@ void main()
         snakehead::Iterator<snakehead::Any>* snk_h_part_pool2_result_55_17 =
                 ::snk::concurrent::futures::thread::_map2<snakehead::str, snakehead::Int,
                 snakehead::Any>(snk_h_part_pool2_55_17, _none2_2, xs, ys,
-                std::variant<double, std::monostate>{std::in_place_index<1>}, 1);
+                snakehead::Optional<double>{snakehead::nothing}, 1);
                 SNK_DROP(_none2_2, snk_h_part_pool2_55_17, xs, ys); SNK_CHECK(55);
         snakehead::Iterator<snakehead::Any>* generator_3 = snk_h_part_pool2_result_55_17;
                 SNK_KEEP(generator_3);
@@ -458,7 +456,7 @@ void main()
                 ::snk::concurrent::futures::thread::_map1<snakehead::Int, snakehead::Int>(
                 snk_h_part_pool_58_18, ::snk::thread_pool_calls::item,
                 snakehead::iter_list(snakehead::list<snakehead::Int>{0, 1, 2, 0}),
-                std::variant<double, std::monostate>{std::in_place_index<1>}, 1);
+                snakehead::Optional<double>{snakehead::nothing}, 1);
                 SNK_KEEP(snk_h_part_pool_result_58_18); SNK_DROP(snk_h_part_pool_58_18);
                 SNK_CHECK_GC(58);
         snakehead::Iterator<snakehead::Int>* results = snk_h_part_pool_result_58_18;
@@ -505,7 +503,7 @@ void main()
             ::snk::concurrent::futures::_base::as_completed<snakehead::Int>* as_completed_1 =
                     snakehead::make<::snk::concurrent::futures::_base::as_completed<snakehead::Int>>(
                     snakehead::iter_list(by.keys_view().list()),
-                    std::variant<double, std::monostate>{std::in_place_index<1>});
+                    snakehead::Optional<double>{snakehead::nothing});
                     SNK_KEEP(as_completed_1); SNK_GC();
             SNK_TRY {
                 while (as_completed_1->snk_h_next(snk_h_v_f_65_17)) {
@@ -513,7 +511,7 @@ void main()
                     snk_h_part_running_65_17 = true;
                     // L65: f.result() * by[f] for f in cf.as_completed(by)))
                     snakehead::Int result_3 = snk_h_v_f_65_17->result(
-                            std::variant<double, std::monostate>{std::in_place_index<1>});
+                            snakehead::Optional<double>{snakehead::nothing});
                             SNK_KEEP(result_3); SNK_CHECK(65);
                     snakehead::Int item_1{};
                     SNK_REQUIRE(by.item(snk_h_v_f_65_17, item_1), 65);  SNK_KEEP(item_1);
@@ -545,8 +543,8 @@ void main()
             ::snk::concurrent::futures::_base::DoneAndNotDoneFutures<snakehead::Int>* wait_1 =
                     ::snk::concurrent::futures::_base::wait<snakehead::Int>(
                     snakehead::iter_list(pending.items()),
-                    std::variant<double, std::monostate>{std::in_place_index<1>},
-                    "FIRST_COMPLETED");  SNK_CHECK(69);
+                    snakehead::Optional<double>{snakehead::nothing}, "FIRST_COMPLETED");
+                    SNK_CHECK(69);
             std::pair<snakehead::set<::snk::concurrent::futures::_base::Future<snakehead::Int>*>,
                     snakehead::set<::snk::concurrent::futures::_base::Future<snakehead::Int>*>> values_1 =
                     wait_1->_pair();
@@ -559,8 +557,7 @@ void main()
                             SNK_KEEP(f); SNK_GC_POLL(70);
                     // L71: seen.append(f.result())
                     snakehead::Int result_4 = f->result(
-                            std::variant<double, std::monostate>{std::in_place_index<1>});
-                            SNK_CHECK(71);
+                            snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(71);
                     seen.append(result_4);
                 }
             }
@@ -568,7 +565,7 @@ void main()
         ::snk::concurrent::futures::_base::DoneAndNotDoneFutures<snakehead::Int>* both =
                 ::snk::concurrent::futures::_base::wait<snakehead::Int>(
                 snakehead::iter_list(by.keys_view().list()),
-                std::variant<double, std::monostate>{std::in_place_index<1>}, "ALL_COMPLETED");
+                snakehead::Optional<double>{snakehead::nothing}, "ALL_COMPLETED");
                 SNK_KEEP(both); SNK_CHECK_GC(72);
         // L73: print(sorted(seen), len(both.done), len(both.not_done), len(both[0]))
         snakehead::list<snakehead::Int> snk_u = snakehead::sorted(seen, false);
@@ -589,7 +586,7 @@ void main()
                     snk_h_part_pool_75_12, ::snk::thread_pool_calls::nap, 20);
                     SNK_KEEP(snk_h_part_pool_result_75_12); SNK_CHECK(75);
             snk_h_part_pool_result_75_12->result(
-                    std::variant<double, std::monostate>{std::in_place_index<0>, 0.001});
+                    snakehead::Optional<double>{snakehead::some, 0.001});
                     SNK_DROP(snk_h_part_pool_result_75_12); SNK_CHECK(75);
         } SNK_EXCEPT(snakehead::TimeoutError, e) {
             snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)));  SNK_CHECK_GC(77);
@@ -614,7 +611,7 @@ void main()
     ::snk::concurrent::futures::thread::ThreadPoolExecutor* left =
             snakehead::init_rooted(
             snakehead::make<::snk::concurrent::futures::thread::ThreadPoolExecutor>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1}, "");
+            snakehead::Optional<snakehead::Int>{snakehead::some, 1}, "");
             SNK_KEEP(left); SNK_CHECK_GC(83);
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(84);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, 3, 1);

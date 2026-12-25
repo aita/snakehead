@@ -142,17 +142,17 @@ SNK_SMALL void again(snakehead::str why)
 }
 
 // L30: def positive(x: int | None) -> int:
-snakehead::Int positive(std::variant<snakehead::Int, std::monostate> x)
+snakehead::Int positive(snakehead::Optional<snakehead::Int> x)
 {
     SNK_DEF("positive", 30, snakehead::Int);
 
-    if (x.index() == 1) {
+    if (x == snakehead::none) {
         ::snk::typing_names::stop("none");  SNK_CHECK(32);
         snakehead::raise_assertion(snakehead::str("a function that never returns came back"));
                 SNK_CHECK(32);
     }
-    if (*std::get_if<0>(&x) > 0) {
-        return *std::get_if<0>(&x);
+    if (*x > 0) {
+        return *x;
     } else {
         ::snk::typing_names::again("negative");  SNK_CHECK(36);
         snakehead::raise_assertion(snakehead::str("a function that never returns came back"));
@@ -212,7 +212,7 @@ SNK_SMALL snakehead::str kind(
     if (x.index() == 1 || x.index() == 2) {
         return "int or str";
     }
-    if (x.index() == 3) {
+    if (x == snakehead::none) {
         return "none";
     }
     return "float";
@@ -221,7 +221,7 @@ SNK_SMALL snakehead::str kind(
 // L55: def some(x: int | str | None) -> bool:
 SNK_SMALL bool some(std::variant<snakehead::Int, snakehead::str, std::monostate> x)
 {
-    return x.index() == 0 || x.index() == 2;
+    return x.index() == 0 || x == snakehead::none;
 }
 
 // L69: def main() -> None:
@@ -230,9 +230,8 @@ void main()
     SNK_DEF("main", 69, void);
     SNK_ROOTS((snakehead::stack<Parser>) parser_obj, (snakehead::stack<Parser>) parser_obj_1,
             (snakehead::stack<Row>) row_obj, (snakehead::Int) positive_1, (snakehead::Int) number_1,
-            (snakehead::shadow::ErasedWide) snk_held_1,
-            (std::variant<snakehead::Int, std::monostate>) x, (snakehead::str) tmp_2,
-            (snakehead::list<snakehead::Int>) a,
+            (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::Optional<snakehead::Int>) x,
+            (snakehead::str) tmp_2, (snakehead::list<snakehead::Int>) a,
             (snakehead::dict<snakehead::str, snakehead::Int>) b,
             (snakehead::tuple_of<snakehead::Int>) c, (snakehead::set<snakehead::Int>) d,
             (snakehead::frozenset<snakehead::Int>) tmp_3, (snakehead::list<snakehead::str>) old_1,
@@ -244,18 +243,16 @@ void main()
     snakehead::stack<Row> row_obj;  SNK_KEEP(row_obj);
     // L70: print(positive(3), Parser("12").number())
     snakehead::Int positive_1 = ::snk::typing_names::positive(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3});
+            snakehead::Optional<snakehead::Int>{snakehead::some, 3});
             SNK_KEEP(positive_1); SNK_CHECK(70);
     snakehead::Int number_1 = snakehead::init(parser_obj.make(), "12")->number();
             SNK_KEEP(number_1); SNK_CHECK_GC(70);
     snakehead::print(positive_1, number_1);  SNK_KEEP(number_1, positive_1); SNK_CHECK_GC(70);
     {
-        auto&& snk_held_1 = snakehead::list<std::variant<snakehead::Int, std::monostate>>{
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1}};
-                SNK_KEEP(snk_held_1);
-        for (std::variant<snakehead::Int, std::monostate> x : snk_held_1) {
-                    SNK_KEEP(x); SNK_GC_POLL(71);
+        auto&& snk_held_1 = snakehead::list<snakehead::Optional<snakehead::Int>>{
+                snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                snakehead::Optional<snakehead::Int>{snakehead::some, -1}};  SNK_KEEP(snk_held_1);
+        for (snakehead::Optional<snakehead::Int> x : snk_held_1) {  SNK_KEEP(x); SNK_GC_POLL(71);
             SNK_TRY {
                 // L73: print(positive(x))
                 snakehead::Int positive_2 = ::snk::typing_names::positive(x);  SNK_CHECK(73);

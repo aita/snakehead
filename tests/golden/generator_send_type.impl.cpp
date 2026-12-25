@@ -144,10 +144,10 @@ bool maybe::snk_h_step(snakehead::str& out)
             return true;
         case 1:;  SNK_LEAVE_CHECK(23);
             snakehead::take_sent<true>(x, sent, "str | None");
-            if (x.index() == 1) {
+            if (x == snakehead::none) {
                 snakehead::print("got None");
             } else {
-                snakehead::print("got", *std::get_if<0>(&x));  SNK_LEAVE_CHECK(27);
+                snakehead::print("got", *x);  SNK_LEAVE_CHECK(27);
             }
         }
     }
@@ -254,10 +254,10 @@ void main()
                     (snakehead::Int) v,
                     (::snk::generator_send_type::running_total*) running_total_1,
                     (
-                    snakehead::Generator<snakehead::str,
-                    std::variant<snakehead::str, std::monostate>, snakehead::NoneType>*) m,
-                    (snakehead::str) tmp_7, (snakehead::str) tmp_8, (snakehead::str) tmp_9,
-                    (snakehead::str) tmp_10, (::snk::generator_send_type::plain*) plain_1);
+                    snakehead::Generator<snakehead::str, snakehead::Optional<snakehead::str>,
+                    snakehead::NoneType>*) m, (snakehead::str) tmp_7, (snakehead::str) tmp_8,
+                    (snakehead::str) tmp_9, (snakehead::str) tmp_10,
+                    (::snk::generator_send_type::plain*) plain_1);
     // L37: print(next(g))
     snakehead::Int tmp_1 = snakehead::next_or_stop(g);  SNK_KEEP(tmp_1, g); SNK_CHECK_GC(37);
     snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(37);
@@ -299,7 +299,7 @@ void main()
         snakehead::print("TypeError from a for loop");  SNK_GC();
     } SNK_END_TRY
 
-    snakehead::Generator<snakehead::str, std::variant<snakehead::str, std::monostate>,
+    snakehead::Generator<snakehead::str, snakehead::Optional<snakehead::str>,
             snakehead::NoneType>* m = snakehead::make<::snk::generator_send_type::maybe>();
             SNK_KEEP(m);
     // L59: print(next(m))
@@ -307,7 +307,7 @@ void main()
     snakehead::print(tmp_7);  SNK_KEEP(tmp_7); SNK_DROP(tmp_7); SNK_CHECK_GC(59);
     // L60: print(m.send("a"))
     snakehead::str tmp_8 = snakehead::send(m,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "a"});
+            snakehead::Optional<snakehead::str>{snakehead::some, "a"});
             SNK_KEEP(tmp_8, m); SNK_DROP(a); SNK_CHECK_GC(60);
     snakehead::print(tmp_8);  SNK_KEEP(tmp_8); SNK_DROP(tmp_8); SNK_CHECK_GC(60);
     // L61: print(next(m))
@@ -315,7 +315,7 @@ void main()
     snakehead::print(tmp_9);  SNK_KEEP(tmp_9); SNK_DROP(tmp_9); SNK_CHECK_GC(61);
     // L62: print(m.send(None))
     snakehead::str tmp_10 = snakehead::send(m,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
             SNK_KEEP(tmp_10, m); SNK_DROP(m); SNK_CHECK_GC(62);
     snakehead::print(tmp_10);  SNK_KEEP(tmp_10); SNK_DROP(tmp_10); SNK_CHECK_GC(62);
 
@@ -381,7 +381,7 @@ SNK_GENERATOR_TABLES(adder, "adder");
 
 void maybe::trace_fields(snakehead::Tracer& t) const
 {
-    snakehead::Generator<snakehead::str, std::variant<snakehead::str, std::monostate>,
+    snakehead::Generator<snakehead::str, snakehead::Optional<snakehead::str>,
             snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->x);
 }

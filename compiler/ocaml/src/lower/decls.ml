@@ -1763,6 +1763,7 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
   Syntax.Threads.in_library := Semantic.Stdmods.is_std_module m.mod_name;
   uses_tests := false;
   uses_file := false;
+  uses_optional := false;
   Hashtbl.reset used_modules;
   enter_mod m.mod_name;
   fixed_helper := false;
@@ -2010,6 +2011,7 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
   let pieces =
     if not !uses_file then pieces
     else (true, [ C.DText (Printf.sprintf "inline constexpr const char* snk_file_ = %s;" (c_string m.file)); C.DBlank ]) :: pieces in
+  let pieces = if !uses_optional then (false, [ C.DText "using snakehead::operator*;"; C.DBlank ]) :: pieces else pieces in
   (* consecutive pieces of the same visibility share one namespace block *)
   let rec group = function
     | [] -> []

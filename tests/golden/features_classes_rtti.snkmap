@@ -1,13 +1,13 @@
 snakehead-sourcemap 1
 file features_classes_rtti.cppm features_classes_rtti.py
-348 11 class Shape:
-391 27 class Circle(Shape):
-428 39 class Counter:
-473 59 class Point:
-521 69 class Bag:
-568 76 class Rank:
-622 82 class Options:
-665 88 class WithInitVar:
+347 11 class Shape:
+390 27 class Circle(Shape):
+427 39 class Counter:
+472 59 class Point:
+520 69 class Bag:
+567 76 class Rank:
+621 82 class Options:
+664 88 class WithInitVar:
 file features_classes_rtti.impl.cpp features_classes_rtti.py
 30 14 def __init__(self, name: str) -> None:
 32 15 self.name = name

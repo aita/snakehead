@@ -18,6 +18,12 @@ export module maybe_none;
 
 import snakehead;
 
+namespace snk::maybe_none {
+
+using snakehead::operator*;
+
+}  // namespace snk::maybe_none
+
 export namespace snk::maybe_none {
 
 inline constexpr const char* snk_file_ = "maybe_none.py";
@@ -54,7 +60,7 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::maybe_none {
 
-std::variant<snakehead::str, std::monostate> text(snakehead::Int x);
+snakehead::Optional<snakehead::str> text(snakehead::Int x);
 
 }  // namespace snk::maybe_none
 
@@ -79,10 +85,10 @@ struct Node : snakehead::Object {
 struct Holder : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<snakehead::str, std::monostate> value{};
+    snakehead::Optional<snakehead::str> value{};
 
     // L17: def __init__(self, value: str | Any) -> None:
-    SNK_SMALL void init_(std::variant<snakehead::str, std::monostate> value);
+    SNK_SMALL void init_(snakehead::Optional<snakehead::str> value);
 
     // L20: def show(self) -> str:
     SNK_SMALL snakehead::str show();
@@ -93,7 +99,7 @@ struct Holder : snakehead::Object {
 // L48: def names(k: int) -> Iterator[str | Any]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct names final
-        : snakehead::Generator<std::variant<snakehead::str, std::monostate>, snakehead::NoneType,
+        : snakehead::Generator<snakehead::Optional<snakehead::str>, snakehead::NoneType,
         snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -104,34 +110,34 @@ struct names final
     snakehead::Int i_from_1;
     snakehead::Int i_to_1;
     snakehead::RangeLoop<true> i_range_1;
-    std::variant<snakehead::str, std::monostate> text_1;
+    snakehead::Optional<snakehead::str> text_1;
 
     explicit names(snakehead::Int k);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(std::variant<snakehead::str, std::monostate>& out);
+    bool snk_h_step(snakehead::Optional<snakehead::str>& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(std::variant<snakehead::str, std::monostate>& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Optional<snakehead::str>& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(std::variant<snakehead::str, std::monostate>& out) override;
+    bool next(snakehead::Optional<snakehead::str>& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L24: def text(x: int) -> str | Any:
-SNK_SMALL std::variant<snakehead::str, std::monostate> text(snakehead::Int x);
+SNK_SMALL snakehead::Optional<snakehead::str> text(snakehead::Int x);
 
 // L28: def number(x: int) -> int | Any:
-SNK_SMALL std::variant<snakehead::Int, std::monostate> number(snakehead::Int x);
+SNK_SMALL snakehead::Optional<snakehead::Int> number(snakehead::Int x);
 
 // L32: def node(x: int) -> Node | Any:
 SNK_SMALL Node* node(snakehead::Int x);
 
 // L36: def words(x: int) -> list[str] | Any:
-SNK_SMALL std::variant<snakehead::list<snakehead::str>, std::monostate> words(snakehead::Int x);
+SNK_SMALL snakehead::Optional<snakehead::list<snakehead::str>> words(snakehead::Int x);
 
 // L40: def length(s: str) -> int:
 SNK_SMALL snakehead::Int length(snakehead::str s);

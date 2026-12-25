@@ -88,8 +88,7 @@ SNK_SMALL void note(snakehead::str s, snakehead::Int k);
 
 // L17: def six(a: int, b: str, c: float, d: bool, e: tuple[int, int], f: int | None) -> str:
 SNK_SMALL snakehead::str six(snakehead::Int a, snakehead::str b, double c, bool d,
-        std::pair<snakehead::Int, snakehead::Int> e,
-        std::variant<snakehead::Int, std::monostate> f);
+        std::pair<snakehead::Int, snakehead::Int> e, snakehead::Optional<snakehead::Int> f);
 
 // L21: def nap(n: int) -> int:
 SNK_SMALL snakehead::Int nap(snakehead::Int n);

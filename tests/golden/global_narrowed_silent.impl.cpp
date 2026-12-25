@@ -50,7 +50,7 @@ snakehead::Int f1(N* a)
     SNK_ROOTS(a, (snakehead::list<snakehead::Int>) ys,
             (std::pair<snakehead::Int, snakehead::Int>) p, (snakehead::str) s);
 
-    if (::snk::global_narrowed_silent::cur != nullptr) {
+    if (::snk::global_narrowed_silent::cur != snakehead::none) {
         a->hits += 1;
         std::int64_t k = (a->hits > 0 ? snakehead::Int(1) : snakehead::Int(2)).value();
         std::int64_t t = snakehead::len(a->xs).value() + snakehead::len(a->name).value();
@@ -81,7 +81,7 @@ snakehead::Int f2(N* a)
 {
     SNK_DEF("f2", 44, snakehead::Int);
 
-    if (::snk::global_narrowed_silent::cur != nullptr) {
+    if (::snk::global_narrowed_silent::cur != snakehead::none) {
         snakehead::Int t = 0;
         for (std::int64_t i = 0; i < 3; i++) {  SNK_GC_WITH(a, t);
             t = snakehead::own::add<3>(t, snakehead::small(i) *

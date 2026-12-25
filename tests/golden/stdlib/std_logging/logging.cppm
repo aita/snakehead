@@ -30,6 +30,12 @@ export module logging;
 
 import snakehead;
 
+namespace snk::logging {
+
+using snakehead::operator*;
+
+}  // namespace snk::logging
+
 export namespace snk::logging {
 
 struct Logger;
@@ -45,7 +51,7 @@ snakehead::Int _checkLevel(snakehead::Any level);
 
 export namespace snk::logging {
 
-Logger* getLogger(std::variant<snakehead::str, std::monostate> name);
+Logger* getLogger(snakehead::Optional<snakehead::str> name);
 
 // L71: class LogRecord:
 // A LogRecord instance represents an event being logged.
@@ -82,15 +88,14 @@ struct Formatter : snakehead::Object {
     snakehead::Any datefmt{};
     snakehead::Any dyn_attrs_{};
 
-    void init_(std::variant<snakehead::str, std::monostate> fmt =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate> datefmt =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            snakehead::str style = "%");
+    void init_(snakehead::Optional<snakehead::str> fmt =
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str> datefmt =
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, snakehead::str style = "%");
 
     snakehead::str formatTime(snakehead::Any record,
-            std::variant<snakehead::str, std::monostate> datefmt =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::str> datefmt =
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
 
     SNK_SMALL bool usesTime();
 
@@ -259,8 +264,8 @@ snakehead::Int _checkLevel(snakehead::Any level);
 export namespace snk::logging {
 
 // L331: def getLogger(name: str | None = None) -> Logger:
-Logger* getLogger(std::variant<snakehead::str, std::monostate> name =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+Logger* getLogger(snakehead::Optional<snakehead::str> name =
+        snakehead::Optional<snakehead::str>{snakehead::nothing});
 
 // L356: def disable(level: int = CRITICAL) -> None:
 // Disable all logging calls of severity 'level' and below.
@@ -420,25 +425,23 @@ inline const snakehead::dyn::Method snk_dyn_Formatter_methods_[] = {
     {"__init__", snk_dyn_Formatter_params0_, 3,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::str, std::monostate>>(
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[0],
-        "str | None")); const auto a1_ =
-        (snakehead::dyn::missing(a[1])
-        ? static_cast<std::variant<snakehead::str, std::monostate>>(
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[1],
-        "str | None")); const auto a2_ =
-        (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::str>("%")
+        ? static_cast<snakehead::Optional<snakehead::str>>(
+        snakehead::Optional<snakehead::str>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(a[0], "str | None"));
+        const auto a1_ = (snakehead::dyn::missing(a[1])
+        ? static_cast<snakehead::Optional<snakehead::str>>(
+        snakehead::Optional<snakehead::str>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(a[1], "str | None"));
+        const auto a2_ = (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::str>("%")
         : snakehead::dyn::to_str(a[2])); if (snakehead::raised()) return snakehead::Any();
         static_cast<Formatter*>(o)->init_(a0_, a1_, a2_); return snakehead::Any(); }},
     {"formatTime", snk_dyn_Formatter_params1_, 2,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a1_ = (snakehead::dyn::missing(a[1])
-        ? static_cast<std::variant<snakehead::str, std::monostate>>(
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[1],
-        "str | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::str>>(
+        snakehead::Optional<snakehead::str>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(a[1], "str | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<Formatter*>(o)->formatTime(a[0], a1_)); }},
     {"usesTime", nullptr, 0,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
@@ -455,16 +458,14 @@ inline const snakehead::dyn::ClassTable snk_dyn_Formatter_{&Formatter::descripto
          return &static_cast<Formatter*>(o)->dyn_attrs_; }, snk_dyn_Formatter_init_, 3,
         []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::str, std::monostate>>(
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[0],
-        "str | None")); const auto a1_ =
-        (snakehead::dyn::missing(a[1])
-        ? static_cast<std::variant<snakehead::str, std::monostate>>(
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[1],
-        "str | None")); const auto a2_ =
-        (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::str>("%")
+        ? static_cast<snakehead::Optional<snakehead::str>>(
+        snakehead::Optional<snakehead::str>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(a[0], "str | None"));
+        const auto a1_ = (snakehead::dyn::missing(a[1])
+        ? static_cast<snakehead::Optional<snakehead::str>>(
+        snakehead::Optional<snakehead::str>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(a[1], "str | None"));
+        const auto a2_ = (snakehead::dyn::missing(a[2]) ? static_cast<snakehead::str>("%")
         : snakehead::dyn::to_str(a[2])); if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<const snakehead::Object*>(
         snakehead::init(snakehead::make<Formatter>(), a0_, a1_, a2_))); }, "Formatter.__init__", 0,

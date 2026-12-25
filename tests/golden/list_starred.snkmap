@@ -40,18 +40,18 @@ f 163 316 43 parts
 611 56 return len(
 f 320 612 55 many
 615 203 def main() -> None:
-656 204 parts()
-658 205 print(many([1, 2]))
-661 206 xs = [1, 2]
-663 207 print([0, *xs, 3], [*xs], [*xs, *xs, 7, 8, *xs], [*xs, grow(xs)], [grow(xs), *xs])
-693 208 ys = [*xs]
-697 209 ys.append(5)
-699 210 print(xs, ys, [*range(3), 10], [*(4, 5)], [*"ab", "c"], [*{"k": 1, "l": 2}])
-753 211 print([*count(2), 7, *count(1)], chain(5), [*(x + 1 for x in xs), 0])
-793 212 items: list[A | B] = [A(1), *[B("b")], *[A(2)]]
-808 213 some: list[int | None] = [None, *xs]
-823 214 print(items, some, [[1], *[[2, 3]]], sum([1, *xs]))
-838 215 for v in [*xs, 1000]:
-842 216 print(v, end=" ")
-845 217 print()
-f 616 846 203 main
+654 204 parts()
+656 205 print(many([1, 2]))
+659 206 xs = [1, 2]
+661 207 print([0, *xs, 3], [*xs], [*xs, *xs, 7, 8, *xs], [*xs, grow(xs)], [grow(xs), *xs])
+691 208 ys = [*xs]
+695 209 ys.append(5)
+697 210 print(xs, ys, [*range(3), 10], [*(4, 5)], [*"ab", "c"], [*{"k": 1, "l": 2}])
+751 211 print([*count(2), 7, *count(1)], chain(5), [*(x + 1 for x in xs), 0])
+791 212 items: list[A | B] = [A(1), *[B("b")], *[A(2)]]
+806 213 some: list[int | None] = [None, *xs]
+821 214 print(items, some, [[1], *[[2, 3]]], sum([1, *xs]))
+836 215 for v in [*xs, 1000]:
+840 216 print(v, end=" ")
+843 217 print()
+f 616 844 203 main

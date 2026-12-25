@@ -35,7 +35,7 @@ SNK_SMALL bool Guard::exit_(const snakehead::Descriptor*, snakehead::BaseExcepti
     // L31: print("exit", lines(tb), tb is None)
     snakehead::list<snakehead::Int> lines_1 = ::snk::std_traceback_generators::lines(tb);
             SNK_KEEP(lines_1); SNK_CHECK_GC(31);
-    snakehead::print("exit", lines_1, tb == nullptr);
+    snakehead::print("exit", lines_1, tb == snakehead::none);
             SNK_KEEP(lines_1); SNK_DROP(lines_1); SNK_CHECK_GC(31);
     return false;
 }
@@ -190,7 +190,7 @@ snakehead::list<snakehead::Int> lines(snakehead::Traceback* tb)
     SNK_DEF("lines", 7, snakehead::list<snakehead::Int>);
 
     snakehead::list<snakehead::Int> out_;  SNK_ROOTS(tb, out_);
-    while (tb != nullptr) {  SNK_GC_POLL(9);
+    while (tb != snakehead::none) {  SNK_GC_POLL(9);
         out_.append(snakehead::traceback_lineno(tb));  SNK_KEEP(tb);
         tb = snakehead::traceback_next(tb);  SNK_KEEP(tb, tb);
     }

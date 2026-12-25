@@ -44,6 +44,8 @@ import snakehead;
 
 namespace snk::itertools {
 
+using snakehead::operator*;
+
 template <class T> struct TeeData_;
 template <class T> struct GroupBy_;
 template <class T> snakehead::tuple_of<T> _as_tuple(snakehead::tuple_of<T> items);
@@ -335,14 +337,14 @@ struct repeat final : snakehead::Generator<T, snakehead::NoneType, snakehead::No
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
     T object = snakehead::unset<T>();
-    std::variant<snakehead::Int, std::monostate> times;
+    snakehead::Optional<snakehead::Int> times;
     snakehead::Int _;
     snakehead::Int _from_1;
     snakehead::Int _to_1;
     snakehead::RangeLoop<true> _range_1;
 
-    repeat(T object, std::variant<snakehead::Int, std::monostate> times =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+    repeat(T object, snakehead::Optional<snakehead::Int> times =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(T& out);
@@ -357,7 +359,7 @@ struct repeat final : snakehead::Generator<T, snakehead::NoneType, snakehead::No
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-template <class T> repeat<T>::repeat(T object, std::variant<snakehead::Int, std::monostate> times)
+template <class T> repeat<T>::repeat(T object, snakehead::Optional<snakehead::Int> times)
     : object(object),
       times(times)
 {
@@ -372,7 +374,7 @@ template <class T> bool repeat<T>::snk_h_step(T& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        if (times.index() == 1) {
+        if (times == snakehead::none) {
             while (true) {
                 // L82: yield object
                 out = object;  SNK_KEEP(out);
@@ -382,7 +384,7 @@ template <class T> bool repeat<T>::snk_h_step(T& out)
             }
         } else {
             _from_1 = snakehead::Int(0);
-            _to_1 = *std::get_if<0>(&times);
+            _to_1 = *times;
             _range_1 = snakehead::RangeLoop<true>(_from_1, _to_1, 1);
             for (; _range_1.next(_); ) {
                 // L85: yield object
@@ -448,7 +450,7 @@ struct accumulate final : snakehead::Generator<T, snakehead::NoneType, snakehead
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
     snakehead::Iterator<T>* iterable = nullptr;
     snakehead::fn<T(T, T)> func;
-    std::variant<T, std::monostate> initial;
+    snakehead::Optional<T> initial;
     snakehead::Iterator<T>* it = nullptr;
     T total = snakehead::unset<T>();
     snakehead::list<T> first;
@@ -459,8 +461,7 @@ struct accumulate final : snakehead::Generator<T, snakehead::NoneType, snakehead
     snakehead::BaseException* hexc_1 = nullptr;
 
     accumulate(snakehead::Iterator<T>* iterable, snakehead::fn<T(T, T)> func = nullptr,
-            std::variant<T, std::monostate> initial =
-            std::variant<T, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<T> initial = snakehead::Optional<T>{snakehead::nothing});
 
     // L103: for: the body, to its next yield (false when it ends)
     bool body_1(T& out);
@@ -482,7 +483,7 @@ struct accumulate final : snakehead::Generator<T, snakehead::NoneType, snakehead
 };
 
 template <class T> accumulate<T>::accumulate(snakehead::Iterator<T>* iterable,
-        snakehead::fn<T(T, T)> func, std::variant<T, std::monostate> initial)
+        snakehead::fn<T(T, T)> func, snakehead::Optional<T> initial)
     : iterable(iterable),
       func(func),
       initial(initial)
@@ -495,7 +496,7 @@ template <class T> bool accumulate<T>::body_1(T& out)
     switch (tstate_1) {
     case 0:
         while (generator_1->next(element)) {
-            total = func == nullptr ? total + element : func(total, element);
+            total = func == snakehead::none ? total + element : func(total, element);
             // L105: yield total
             out = total;
             tstate_1 = 1;
@@ -525,8 +526,8 @@ template <class T> bool accumulate<T>::snk_h_step(T& out)
         return snakehead::detail::already_running();
     case 0:
         it = iterable;
-        if (initial.index() != 1) {
-            total = *std::get_if<0>(&initial);
+        if (initial != snakehead::none) {
+            total = *initial;
         } else {
             // L98: first = _take(it)
             _take_1 = ::snk::itertools::_take<T>(it);  SNK_LEAVE_PASS();
@@ -946,8 +947,8 @@ struct compress final : snakehead::Generator<T, snakehead::NoneType, snakehead::
     snakehead::Iterator<bool>* selectors = nullptr;
     snakehead::Iterator<bool>* flags = nullptr;
     T d = snakehead::unset<T>();
-    std::variant<bool, std::monostate> s;
-    std::variant<bool, std::monostate> tmp_1;
+    snakehead::Optional<bool> s;
+    snakehead::Optional<bool> tmp_1;
     bool returning = false;
     snakehead::Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
@@ -992,19 +993,18 @@ template <class T> bool compress<T>::body_1(T& out)
                 return false;
             }
             // L162: s = next(flags, None)
-            tmp_1 = snakehead::next_or(flags,
-                    std::variant<bool, std::monostate>{std::in_place_index<1>});
+            tmp_1 = snakehead::next_or(flags, snakehead::Optional<bool>{snakehead::nothing});
             if (snakehead::raised()) {
                 tstate_1 = 0;
                 return false;
             }
             s = tmp_1;
-            if (s.index() == 1) {
+            if (s == snakehead::none) {
                 returning = true;
                 tstate_1 = 0;
                 return false;
             }
-            if (*std::get_if<0>(&s)) {
+            if (*s) {
                 // L166: yield d
                 out = d;
                 tstate_1 = 1;
@@ -1452,54 +1452,50 @@ template <class T> const snakehead::Descriptor filterfalse<T>::descriptor{"filte
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class T>
 struct zip_longest final
-        : snakehead::Generator<std::pair<std::variant<T, std::monostate>,
-        std::variant<T, std::monostate>>, snakehead::NoneType, snakehead::NoneType> {
+        : snakehead::Generator<std::pair<snakehead::Optional<T>, snakehead::Optional<T>>,
+        snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    using snakehead::Generator<std::pair<std::variant<T, std::monostate>,
-            std::variant<T, std::monostate>>, snakehead::NoneType, snakehead::NoneType>::state;
-    using snakehead::Generator<std::pair<std::variant<T, std::monostate>,
-            std::variant<T, std::monostate>>, snakehead::NoneType, snakehead::NoneType>::sent;
-    using snakehead::Generator<std::pair<std::variant<T, std::monostate>,
-            std::variant<T, std::monostate>>, snakehead::NoneType, snakehead::NoneType>::returned;
+    using snakehead::Generator<std::pair<snakehead::Optional<T>, snakehead::Optional<T>>,
+            snakehead::NoneType, snakehead::NoneType>::state;
+    using snakehead::Generator<std::pair<snakehead::Optional<T>, snakehead::Optional<T>>,
+            snakehead::NoneType, snakehead::NoneType>::sent;
+    using snakehead::Generator<std::pair<snakehead::Optional<T>, snakehead::Optional<T>>,
+            snakehead::NoneType, snakehead::NoneType>::returned;
     snakehead::Iterator<T>* a = nullptr;
     snakehead::Iterator<T>* b = nullptr;
-    std::variant<T, std::monostate> fillvalue;
+    snakehead::Optional<T> fillvalue;
     snakehead::Iterator<T>* ia = nullptr;
     snakehead::Iterator<T>* ib = nullptr;
     bool adone;
     bool bdone;
-    std::variant<T, std::monostate> x;
-    std::variant<T, std::monostate> y;
+    snakehead::Optional<T> x;
+    snakehead::Optional<T> y;
     snakehead::list<T> got;
     snakehead::list<T> _take_1;
     snakehead::list<T> _take_2;
 
     zip_longest(snakehead::Iterator<T>* a, snakehead::Iterator<T>* b,
-            std::variant<T, std::monostate> fillvalue =
-            std::variant<T, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<T> fillvalue = snakehead::Optional<T>{snakehead::nothing});
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(
-            std::pair<std::variant<T, std::monostate>, std::variant<T, std::monostate>>& out);
+    bool snk_h_step(std::pair<snakehead::Optional<T>, snakehead::Optional<T>>& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
     SNK_ALWAYS_INLINE bool snk_h_next(
-            std::pair<std::variant<T, std::monostate>, std::variant<T, std::monostate>>& out);
+            std::pair<snakehead::Optional<T>, snakehead::Optional<T>>& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(
-            std::pair<std::variant<T, std::monostate>,
-            std::variant<T, std::monostate>>& out) override;
+    bool next(std::pair<snakehead::Optional<T>, snakehead::Optional<T>>& out) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 template <class T> zip_longest<T>::zip_longest(snakehead::Iterator<T>* a, snakehead::Iterator<T>* b,
-        std::variant<T, std::monostate> fillvalue)
+        snakehead::Optional<T> fillvalue)
     : a(a),
       b(b),
       fillvalue(fillvalue)
@@ -1508,7 +1504,7 @@ template <class T> zip_longest<T>::zip_longest(snakehead::Iterator<T>* a, snakeh
 
 // The machine: runs to the next yield (true) or to the end (false).
 template <class T> bool zip_longest<T>::snk_h_step(
-        std::pair<std::variant<T, std::monostate>, std::variant<T, std::monostate>>& out)
+        std::pair<snakehead::Optional<T>, snakehead::Optional<T>>& out)
 {
     const int snk_h_resume = state;
     state = snakehead::running_state;  SNK_ROOTS_IN(snakehead::ctx(), this, out);
@@ -1530,7 +1526,7 @@ template <class T> bool zip_longest<T>::snk_h_step(
                 if (snakehead::len(got) == 0) {
                     adone = true;
                 } else {
-                    x = std::variant<T, std::monostate>{std::in_place_index<0>, got.unchecked(0)};
+                    x = snakehead::Optional<T>{snakehead::some, got.unchecked(0)};
                 }
             }
             if (!bdone) {
@@ -1540,7 +1536,7 @@ template <class T> bool zip_longest<T>::snk_h_step(
                 if (snakehead::len(got) == 0) {
                     bdone = true;
                 } else {
-                    y = std::variant<T, std::monostate>{std::in_place_index<0>, got.unchecked(0)};
+                    y = snakehead::Optional<T>{snakehead::some, got.unchecked(0)};
                 }
             }
             if (adone && bdone) {
@@ -1548,8 +1544,7 @@ template <class T> bool zip_longest<T>::snk_h_step(
                 return false;
             }
             // L295: yield (x, y)
-            out = std::pair<std::variant<T, std::monostate>, std::variant<T, std::monostate>>{x, y};
-                    SNK_KEEP(out);
+            out = std::pair<snakehead::Optional<T>, snakehead::Optional<T>>{x, y};  SNK_KEEP(out);
             state = 1;
             return true;
         case 1:;  SNK_LEAVE_PASS();
@@ -1561,7 +1556,7 @@ template <class T> bool zip_longest<T>::snk_h_step(
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
 template <class T> SNK_ALWAYS_INLINE bool zip_longest<T>::snk_h_next(
-        std::pair<std::variant<T, std::monostate>, std::variant<T, std::monostate>>& out)
+        std::pair<snakehead::Optional<T>, snakehead::Optional<T>>& out)
 {
     snakehead::resuming(this);
     return snakehead::suspending(this, snk_h_step(out));
@@ -1569,7 +1564,7 @@ template <class T> SNK_ALWAYS_INLINE bool zip_longest<T>::snk_h_next(
 
 // The next value into `out`, or false when the generator is finished.
 template <class T> bool zip_longest<T>::next(
-        std::pair<std::variant<T, std::monostate>, std::variant<T, std::monostate>>& out)
+        std::pair<snakehead::Optional<T>, snakehead::Optional<T>>& out)
 {
     snakehead::Unrooted unrooted_;
     snakehead::RunningLink running_;
@@ -1581,9 +1576,8 @@ template <class T> bool zip_longest<T>::next(
 
 template <class T> void zip_longest<T>::trace_fields(snakehead::Tracer& t) const
 {
-    snakehead::Generator<std::pair<std::variant<T, std::monostate>,
-            std::variant<T, std::monostate>>, snakehead::NoneType,
-            snakehead::NoneType>::trace_fields(t);
+    snakehead::Generator<std::pair<snakehead::Optional<T>, snakehead::Optional<T>>,
+            snakehead::NoneType, snakehead::NoneType>::trace_fields(t);
     snakehead::trace(t, this->a);
     snakehead::trace(t, this->b);
     snakehead::trace(t, this->fillvalue);
@@ -3469,7 +3463,7 @@ template <class T> bool GroupBy_<T>::advance()
     value = snakehead::stored<snakehead::list<T>>(this, got);
     snakehead::fn<T(T)> k = key;  SNK_KEEP(k);
     currkey = snakehead::stored<snakehead::list<T>>(this,
-            snakehead::list<T>{k == nullptr ? got.unchecked(0) : k(got.unchecked(0))});
+            snakehead::list<T>{k == snakehead::none ? got.unchecked(0) : k(got.unchecked(0))});
     same = false;
     return true;
 }
@@ -3606,15 +3600,15 @@ template <class T> snakehead::Iterator<std::pair<T, snakehead::Iterator<T>*>>* g
 // skipped between successive calls.  Works like a slice() on a list
 // but returns an iterator.
 template <class T> snakehead::Iterator<T>* islice(snakehead::Iterator<T>* iterable,
-        snakehead::tuple_of<std::variant<snakehead::Int, std::monostate>> args)
+        snakehead::tuple_of<snakehead::Optional<snakehead::Int>> args)
 {
     SNK_LIB_FRAME(snakehead::Iterator<T>*);
 
     std::int64_t count = snakehead::len(args).value();
             SNK_ROOTS_IN(snakehead::ctx(), iterable, args,
-                    (std::variant<snakehead::Int, std::monostate>) start,
-                    (std::variant<snakehead::Int, std::monostate>) stop,
-                    (std::variant<snakehead::Int, std::monostate>) step, (snakehead::Int) first,
+                    (snakehead::Optional<snakehead::Int>) start,
+                    (snakehead::Optional<snakehead::Int>) stop,
+                    (snakehead::Optional<snakehead::Int>) step, (snakehead::Int) first,
                     (snakehead::Int) by);
     if (count < 1) {
         // L315: raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
@@ -3628,16 +3622,13 @@ template <class T> snakehead::Iterator<T>* islice(snakehead::Iterator<T>* iterab
                 snakehead::box(snakehead::format("islice expected at most 4 arguments, got ",
                 count + 1))), 317);
     }
-    std::variant<snakehead::Int, std::monostate> start = count == 1
-            ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>} : args[0];
-            SNK_KEEP(start);
-    std::variant<snakehead::Int, std::monostate> stop = count == 1 ? args[0] : args[1];
-            SNK_KEEP(stop);
-    std::variant<snakehead::Int, std::monostate> step = count < 3
-            ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>} : args[2];
-            SNK_KEEP(step);
-    if (stop.index() != 1 && *std::get_if<0>(&stop) < 0) {  SNK_KEEP(stop);
-        if (*std::get_if<0>(&stop) == -1) {  SNK_KEEP(stop);
+    snakehead::Optional<snakehead::Int> start = count == 1
+            ? snakehead::Optional<snakehead::Int>{snakehead::nothing} : args[0];  SNK_KEEP(start);
+    snakehead::Optional<snakehead::Int> stop = count == 1 ? args[0] : args[1];  SNK_KEEP(stop);
+    snakehead::Optional<snakehead::Int> step = count < 3
+            ? snakehead::Optional<snakehead::Int>{snakehead::nothing} : args[2];  SNK_KEEP(step);
+    if (stop != snakehead::none && *stop < 0) {  SNK_KEEP(stop);
+        if (*stop == -1) {  SNK_KEEP(stop);
             // L324: raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x
             //         <= sys.maxsize.")
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
@@ -3653,10 +3644,9 @@ template <class T> snakehead::Iterator<T>* islice(snakehead::Iterator<T>* iterab
                 "Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize."))), 325);
     } else {  SNK_KEEP(stop);
     }
-    snakehead::Int first = start.index() == 1 ? snakehead::Int(0) : *std::get_if<0>(&start);
+    snakehead::Int first = start == snakehead::none ? snakehead::Int(0) : *start;
             SNK_KEEP(first, start);
-    snakehead::Int by = step.index() == 1 ? snakehead::Int(1) : *std::get_if<0>(&step);
-            SNK_KEEP(by, step);
+    snakehead::Int by = step == snakehead::none ? snakehead::Int(1) : *step;  SNK_KEEP(by, step);
     if (first < 0) {
         // L329: raise ValueError("Indices for islice() must be None or an integer: 0 <= x <=
         //         sys.maxsize.")
@@ -3672,7 +3662,7 @@ template <class T> snakehead::Iterator<T>* islice(snakehead::Iterator<T>* iterab
     }
             SNK_DROP(args, start, step);
     return snakehead::make<::snk::itertools::_islice<T>>(iterable, first,
-            stop.index() == 1 ? snakehead::Int(-1) : *std::get_if<0>(&stop), by);
+            stop == snakehead::none ? snakehead::Int(-1) : *stop, by);
 }
 
 }  // namespace snk::itertools
@@ -3813,8 +3803,8 @@ template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* product(
 // permutations(range(3), 2) --> (0,1), (0,2), (1,0), (1,2), (2,0), (2,1)
 template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* permutations(
         snakehead::Iterator<T>* iterable,
-        std::variant<snakehead::Int, std::monostate> r =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
+        snakehead::Optional<snakehead::Int> r =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing})
 {
     SNK_LIB_FRAME(snakehead::Iterator<snakehead::tuple_of<T>>*);
 
@@ -3830,7 +3820,7 @@ template <class T> snakehead::Iterator<snakehead::tuple_of<T>>* permutations(
             SNK_KEEP(snk_h_v_x_477_11); SNK_DROP(generator_1, snk_h_v_x_477_11); SNK_CHECK(477);
     snakehead::list<T> pool = snk_h_comp_477_11;  SNK_KEEP(pool); SNK_DROP(snk_h_comp_477_11);
     std::int64_t n = snakehead::len(pool).value();
-    snakehead::Int k = r.index() == 1 ? snakehead::Int(n) : *std::get_if<0>(&r);  SNK_KEEP(k, r);
+    snakehead::Int k = r == snakehead::none ? snakehead::Int(n) : *r;  SNK_KEEP(k, r);
     if (k < 0) {
         // L481: raise ValueError("r must be non-negative")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(

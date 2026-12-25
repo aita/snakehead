@@ -47,7 +47,8 @@ snakehead::str indent(snakehead::str text, snakehead::str prefix,
     {
         auto&& snk_held_1 = text.splitlines(true);  SNK_KEEP(snk_held_1);
         for (snakehead::str line : snk_held_1) {  SNK_KEEP(line);
-            if (predicate == nullptr ? !line.isspace_() : predicate(line)) {  SNK_KEEP(line);
+            if (predicate == snakehead::none ? !line.isspace_() : predicate(line)) {
+                        SNK_KEEP(line);
                 prefixed_lines.append(prefix);
             } else {  SNK_KEEP(line);
             }

@@ -304,8 +304,8 @@ bool Version::snk_u_ZuZult_Zu(Version* other)
 {
     SNK_DEF("__lt__", 73, bool);
 
-    return std::pair<snakehead::Int, snakehead::Int>{major,
-            minor} < std::pair<snakehead::Int, snakehead::Int>{other->major, other->minor};
+    return std::pair<snakehead::Int, snakehead::Int>{major, minor} <
+            std::pair<snakehead::Int, snakehead::Int>{other->major, other->minor};
 }
 
 // L67: total_ordering @dataclass class Version:
@@ -344,8 +344,8 @@ SNK_SMALL bool Pre::snk_u_ZuZult_Zu(Version* other)
     SNK_DEF("__lt__", 78, bool);
 
     snakehead::print_with(" ", " ", "Pre.lt");
-    return std::pair<snakehead::Int, snakehead::Int>{major,
-            minor} <= std::pair<snakehead::Int, snakehead::Int>{other->major, other->minor};
+    return std::pair<snakehead::Int, snakehead::Int>{major, minor} <=
+            std::pair<snakehead::Int, snakehead::Int>{other->major, other->minor};
 }
 
 // L84: def __init__(self, n: int) -> None:

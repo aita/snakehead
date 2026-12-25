@@ -78,14 +78,14 @@ void reads(snakehead::set<snakehead::str> kinds, snakehead::list<snakehead::Int>
 {
     SNK_DEF("reads", 25, void);
 
-    if (snakehead::load_global(::snk::threads_none::cur) == nullptr) {
+    if (snakehead::load_global(::snk::threads_none::cur) == snakehead::none) {
         snakehead::store_global(::snk::threads_none::cur,
                 snakehead::stored_global<Node*>(snakehead::init(snakehead::make<Node>(), 7)));
     }
             SNK_ROOTS(kinds, wrong, (Node*) value_3);
     while (!snakehead::load_global(::snk::threads_none::stop)) {  SNK_GC_POLL(29);
         SNK_TRY {
-            if (snakehead::load_global(::snk::threads_none::cur) != nullptr) {
+            if (snakehead::load_global(::snk::threads_none::cur) != snakehead::none) {
                 // L32: if cur.n != 7:
                 //          wrong.append(1)
                 Node* value_1 = snakehead::load_global(::snk::threads_none::cur);
@@ -94,7 +94,7 @@ void reads(snakehead::set<snakehead::str> kinds, snakehead::list<snakehead::Int>
                     wrong.append(1);
                 }
             }
-            if (snakehead::load_global(::snk::threads_none::cur) != nullptr) {
+            if (snakehead::load_global(::snk::threads_none::cur) != snakehead::none) {
                 // L35: if cur.twice() != 14:
                 //          wrong.append(2)
                 Node* value_2 = snakehead::load_global(::snk::threads_none::cur);
@@ -103,7 +103,7 @@ void reads(snakehead::set<snakehead::str> kinds, snakehead::list<snakehead::Int>
                     wrong.append(2);
                 }
             }
-            if (snakehead::load_global(::snk::threads_none::cur) != nullptr) {
+            if (snakehead::load_global(::snk::threads_none::cur) != snakehead::none) {
                 // L38: cur.n = 7
                 Node* value_3 = snakehead::load_global(::snk::threads_none::cur);
                         SNK_KEEP(value_3);
@@ -149,7 +149,7 @@ void main()
                     SNK_KEEP(_call2_1);
             ::snk::threading::Thread* thread_1 =
                     snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call2_1,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "reads");
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "reads");
                     SNK_DROP(_call2_1); SNK_CHECK(49);
             snk_h_comp_49_14.append(thread_1);
         }
@@ -162,7 +162,7 @@ void main()
             SNK_KEEP(_call1_1);
     ::snk::threading::Thread* writer =
             snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "flips");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "flips");
             SNK_KEEP(writer); SNK_DROP(_call1_1); SNK_CHECK_GC(50);
     ::snk::threading::Thread* t;
     for (::snk::threading::Thread* t_item_1 : readers) {  SNK_KEEP(t_item_1); SNK_GC();
@@ -170,12 +170,11 @@ void main()
         t->start();  SNK_CHECK(52);
     }
     writer->start();  SNK_CHECK(53);
-    writer->join(std::variant<double, std::monostate>{std::in_place_index<1>});
-            SNK_DROP(writer); SNK_CHECK(54);
+    writer->join(snakehead::Optional<double>{snakehead::nothing});  SNK_DROP(writer); SNK_CHECK(54);
     snakehead::store_global(::snk::threads_none::stop, true);
     for (::snk::threading::Thread* t_item_2 : readers) {  SNK_KEEP(t_item_2); SNK_GC();
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(56);
-        t->join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(57);
+        t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(57);
     }
             SNK_DROP(readers, t);
     snakehead::print(snakehead::len(wrong), snakehead::len(kinds - known));

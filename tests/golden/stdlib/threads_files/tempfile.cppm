@@ -36,6 +36,8 @@ import snakehead_files;
 
 namespace snk::tempfile {
 
+using snakehead::operator*;
+
 // snakehead.ffi: the C types of the module's cdata
 constexpr snakehead::ffi::CType ffi_type_char_{"char", snakehead::ffi::CKind::number, sizeof(char),
         nullptr, -1, nullptr, nullptr, false};
@@ -401,8 +403,8 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_file_doom_(
 export namespace snk::tempfile {
 
 inline snakehead::Int BINARY_{};
-inline std::variant<snakehead::str, std::monostate> tempdir =
-        std::variant<snakehead::str, std::monostate>{std::monostate{}};
+inline snakehead::Optional<snakehead::str> tempdir =
+        snakehead::Optional<snakehead::str>{std::monostate{}};
 
 constexpr std::int64_t TMP_MAX_ = 20;
 
@@ -454,10 +456,10 @@ export namespace snk::tempfile {
 // creating user.
 //
 // Caller is responsible for deleting the directory when done with it.
-snakehead::str mkdtemp(std::variant<snakehead::str, std::monostate> suffix =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::str, std::monostate> prefix =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+snakehead::str mkdtemp(snakehead::Optional<snakehead::str> suffix =
+        snakehead::Optional<snakehead::str>{snakehead::nothing},
+        snakehead::Optional<snakehead::str> prefix =
+        snakehead::Optional<snakehead::str>{snakehead::nothing},
         std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate> dir =
         std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
         std::in_place_index<2>});

@@ -460,8 +460,8 @@ void read(snakehead::Int seed, snakehead::list<snakehead::str> bad)
                         SNK_KEEP(snk_held_7);
                 for (snakehead::Int b : snk_held_7) {  SNK_KEEP(b); SNK_GC_POLL(143);
                     if (snakehead::own::mod<1>(b -
-                            snakehead::load_global(::snk::threads_reads::BIG),
-                            snakehead::Int(7)) != 0) {
+                            snakehead::load_global(::snk::threads_reads::BIG), snakehead::Int(7)) !=
+                            0) {
                         bad.append("big of a loop", snakehead::Asked{bad_own_1});
                     }
                 }
@@ -524,7 +524,7 @@ void main()
                 snk_h_v_bad_153_9);  SNK_KEEP(_call2_1);
         ::snk::threading::Thread* thread_1 =
                 snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call2_1,
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "read");
+                snakehead::Optional<snakehead::str>{snakehead::nothing}, "read");
                 SNK_DROP(_call2_1); SNK_CHECK(153);
         snk_h_comp_153_9.append(thread_1);
     }
@@ -536,7 +536,7 @@ void main()
             SNK_KEEP(_call1_1); SNK_GC();
     ::snk::threading::Thread* thread_2 =
             snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "write");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "write");
             SNK_KEEP(thread_2); SNK_DROP(_call1_1); SNK_CHECK_GC(154);
     ts.append(thread_2);  SNK_DROP(thread_2);
     ::snk::threading::Thread* t;
@@ -546,7 +546,7 @@ void main()
     }
     for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(157);
-        t->join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(158);
+        t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(158);
     }
             SNK_DROP(t, ts);
     const bool bads_own_1 = bads.unshared();

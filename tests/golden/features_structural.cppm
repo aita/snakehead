@@ -222,8 +222,7 @@ SNK_SMALL std::variant<snakehead::Int, snakehead::str> double_(
         std::variant<snakehead::Int, snakehead::str> x);
 
 // L80: def find(k: int, missing_ok: bool = False) -> str | None:
-SNK_SMALL std::variant<snakehead::str, std::monostate> find(snakehead::Int k,
-        bool missing_ok = false);
+SNK_SMALL snakehead::Optional<snakehead::str> find(snakehead::Int k, bool missing_ok = false);
 
 // L88: def main() -> None:
 void main();

@@ -27,6 +27,12 @@ import snakehead;
 import collections;
 import threading;
 
+namespace snk::queue {
+
+using snakehead::operator*;
+
+}  // namespace snk::queue
+
 export namespace snk::queue {
 
 // L23: class Empty(Exception):
@@ -125,8 +131,7 @@ struct Queue : snakehead::Object {
     //
     // Raises ShutDown if the queue has been shut down.
     void put(T item, bool block = true,
-            std::variant<double, std::monostate> timeout =
-            std::variant<double, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<double> timeout = snakehead::Optional<double>{snakehead::nothing});
 
     // L139: def get(self, block: bool = True, timeout: float | None = None) -> T:
     // Remove and return an item from the queue.
@@ -141,8 +146,8 @@ struct Queue : snakehead::Object {
     //
     // Raises ShutDown if the queue has been shut down and is empty,
     // or if the queue has been shut down immediately.
-    T get(bool block = true, std::variant<double, std::monostate> timeout =
-            std::variant<double, std::monostate>{std::in_place_index<1>});
+    T get(bool block = true, snakehead::Optional<double> timeout =
+            snakehead::Optional<double>{snakehead::nothing});
 
     // L179: def put_nowait(self, item: T) -> None:
     // Put an item into the queue without blocking.
@@ -174,7 +179,7 @@ template <class T> void Queue<T>::init_(snakehead::Int maxsize)
     // L43: self.queue: deque[T] = deque()
     ::snk::collections::deque<T>* deque_1 =
             snakehead::init_rooted(snakehead::make<::snk::collections::deque<T>>(), nullptr,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});  SNK_CHECK(43);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_CHECK(43);
     snakehead::store(this, queue, deque_1);
     snakehead::store(this, mutex, snakehead::init(snakehead::make<::snk::threading::Lock>()));
     snakehead::store(this, not_empty,
@@ -265,8 +270,7 @@ template <class T> void Queue<T>::join()
         SNK_WITH(snk_held_3, 80, bool) {
             while (snakehead::load(unfinished_tasks) != 0) {
                 snakehead::load(all_tasks_done)->wait(
-                        std::variant<double, std::monostate>{std::in_place_index<1>});
-                        SNK_CHECK(82);
+                        snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(82);
             }
         } SNK_END_WITH
     }
@@ -342,8 +346,7 @@ template <class T> bool Queue<T>::full()
 // is ignored in that case).
 //
 // Raises ShutDown if the queue has been shut down.
-template <class T> void Queue<T>::put(T item, bool block,
-        std::variant<double, std::monostate> timeout)
+template <class T> void Queue<T>::put(T item, bool block, snakehead::Optional<double> timeout)
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS_IN(snakehead::ctx(), this, item, (snakehead::shadow::ErasedWide) snk_held_7);
@@ -361,23 +364,22 @@ template <class T> void Queue<T>::put(T item, bool block,
                         // L118: raise Full
                         SNK_RAISE(snakehead::make<Full>(), 118);
                     }
-                } else if (timeout.index() == 1) {
+                } else if (timeout == snakehead::none) {
                     while (_qsize() >= snakehead::load(maxsize)) {
                         snakehead::load(not_full)->wait(
-                                std::variant<double, std::monostate>{std::in_place_index<1>});
-                                SNK_CHECK(121);
+                                snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(121);
                         if (snakehead::load(is_shutdown)) {
                             // L123: raise ShutDown
                             SNK_RAISE(snakehead::make<ShutDown>(), 123);
                         }
                     }
-                } else if (*std::get_if<0>(&timeout) < 0) {
+                } else if (*timeout < 0) {
                     // L125: raise ValueError("'timeout' must be a non-negative number")
                     SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
                             snakehead::box(snakehead::str(
                             "'timeout' must be a non-negative number"))), 125);
                 } else {
-                    double endtime = snakehead::time::perf_counter() + *std::get_if<0>(&timeout);
+                    double endtime = snakehead::time::perf_counter() + *timeout;
                     while (_qsize() >= snakehead::load(maxsize)) {
                         double remaining = endtime - snakehead::time::perf_counter();
                         if (remaining <= 0.0) {
@@ -385,8 +387,8 @@ template <class T> void Queue<T>::put(T item, bool block,
                             SNK_RAISE(snakehead::make<Full>(), 131);
                         }
                         snakehead::load(not_full)->wait(
-                                std::variant<double, std::monostate>{std::in_place_index<0>,
-                                remaining});  SNK_CHECK(132);
+                                snakehead::Optional<double>{snakehead::some, remaining});
+                                SNK_CHECK(132);
                         if (snakehead::load(is_shutdown)) {
                             // L134: raise ShutDown
                             SNK_RAISE(snakehead::make<ShutDown>(), 134);
@@ -416,7 +418,7 @@ template <class T> void Queue<T>::put(T item, bool block,
 //
 // Raises ShutDown if the queue has been shut down and is empty,
 // or if the queue has been shut down immediately.
-template <class T> T Queue<T>::get(bool block, std::variant<double, std::monostate> timeout)
+template <class T> T Queue<T>::get(bool block, snakehead::Optional<double> timeout)
 {
     SNK_LIB_FRAME(T);
 
@@ -435,23 +437,22 @@ template <class T> T Queue<T>::get(bool block, std::variant<double, std::monosta
                     // L158: raise Empty
                     SNK_RAISE(snakehead::make<Empty>(), 158);
                 }
-            } else if (timeout.index() == 1) {
+            } else if (timeout == snakehead::none) {
                 while (!(_qsize() != 0)) {
                     snakehead::load(not_empty)->wait(
-                            std::variant<double, std::monostate>{std::in_place_index<1>});
-                            SNK_CHECK(161);
+                            snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(161);
                     if (snakehead::load(is_shutdown) && !(_qsize() != 0)) {
                         // L163: raise ShutDown
                         SNK_RAISE(snakehead::make<ShutDown>(), 163);
                     }
                 }
-            } else if (*std::get_if<0>(&timeout) < 0) {
+            } else if (*timeout < 0) {
                 // L165: raise ValueError("'timeout' must be a non-negative number")
                 SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
                         snakehead::box(snakehead::str("'timeout' must be a non-negative number"))),
                         165);
             } else {
-                double endtime = snakehead::time::perf_counter() + *std::get_if<0>(&timeout);
+                double endtime = snakehead::time::perf_counter() + *timeout;
                 while (!(_qsize() != 0)) {
                     double remaining = endtime - snakehead::time::perf_counter();
                     if (remaining <= 0.0) {
@@ -459,8 +460,8 @@ template <class T> T Queue<T>::get(bool block, std::variant<double, std::monosta
                         SNK_RAISE(snakehead::make<Empty>(), 171);
                     }
                     snakehead::load(not_empty)->wait(
-                            std::variant<double, std::monostate>{std::in_place_index<0>,
-                            remaining});  SNK_CHECK(172);
+                            snakehead::Optional<double>{snakehead::some, remaining});
+                            SNK_CHECK(172);
                     if (snakehead::load(is_shutdown) && !(_qsize() != 0)) {
                         // L174: raise ShutDown
                         SNK_RAISE(snakehead::make<ShutDown>(), 174);
@@ -482,7 +483,7 @@ template <class T> void Queue<T>::put_nowait(T item)
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), this);
 
-    put(item, false, std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(181);
+    put(item, false, snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(181);
 }
 
 // L183: def get_nowait(self) -> T:
@@ -492,8 +493,7 @@ template <class T> T Queue<T>::get_nowait()
     SNK_LIB_FRAME(T);  SNK_ROOTS_IN(snakehead::ctx(), this);
 
     // L185: return self.get(False)
-    T get_1 = get(false, std::variant<double, std::monostate>{std::in_place_index<1>});
-            SNK_CHECK(185);
+    T get_1 = get(false, snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(185);
     return get_1;
 }
 
@@ -616,8 +616,7 @@ struct LifoQueue : snakehead::Object {
     //
     // Raises ShutDown if the queue has been shut down.
     void put(T item, bool block = true,
-            std::variant<double, std::monostate> timeout =
-            std::variant<double, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<double> timeout = snakehead::Optional<double>{snakehead::nothing});
 
     // L308: def get(self, block: bool = True, timeout: float | None = None) -> T:
     // Remove and return an item from the queue.
@@ -632,8 +631,8 @@ struct LifoQueue : snakehead::Object {
     //
     // Raises ShutDown if the queue has been shut down and is empty,
     // or if the queue has been shut down immediately.
-    T get(bool block = true, std::variant<double, std::monostate> timeout =
-            std::variant<double, std::monostate>{std::in_place_index<1>});
+    T get(bool block = true, snakehead::Optional<double> timeout =
+            snakehead::Optional<double>{snakehead::nothing});
 
     // L348: def put_nowait(self, item: T) -> None:
     // Put an item into the queue without blocking.
@@ -749,8 +748,7 @@ template <class T> void LifoQueue<T>::join()
         SNK_WITH(snk_held_11, 249, bool) {
             while (snakehead::load(unfinished_tasks) != 0) {
                 snakehead::load(all_tasks_done)->wait(
-                        std::variant<double, std::monostate>{std::in_place_index<1>});
-                        SNK_CHECK(251);
+                        snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(251);
             }
         } SNK_END_WITH
     }
@@ -826,8 +824,7 @@ template <class T> bool LifoQueue<T>::full()
 // is ignored in that case).
 //
 // Raises ShutDown if the queue has been shut down.
-template <class T> void LifoQueue<T>::put(T item, bool block,
-        std::variant<double, std::monostate> timeout)
+template <class T> void LifoQueue<T>::put(T item, bool block, snakehead::Optional<double> timeout)
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS_IN(snakehead::ctx(), this, item, (snakehead::shadow::ErasedWide) snk_held_15);
@@ -845,23 +842,22 @@ template <class T> void LifoQueue<T>::put(T item, bool block,
                         // L287: raise Full
                         SNK_RAISE(snakehead::make<Full>(), 287);
                     }
-                } else if (timeout.index() == 1) {
+                } else if (timeout == snakehead::none) {
                     while (_qsize() >= snakehead::load(maxsize)) {
                         snakehead::load(not_full)->wait(
-                                std::variant<double, std::monostate>{std::in_place_index<1>});
-                                SNK_CHECK(290);
+                                snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(290);
                         if (snakehead::load(is_shutdown)) {
                             // L292: raise ShutDown
                             SNK_RAISE(snakehead::make<ShutDown>(), 292);
                         }
                     }
-                } else if (*std::get_if<0>(&timeout) < 0) {
+                } else if (*timeout < 0) {
                     // L294: raise ValueError("'timeout' must be a non-negative number")
                     SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
                             snakehead::box(snakehead::str(
                             "'timeout' must be a non-negative number"))), 294);
                 } else {
-                    double endtime = snakehead::time::perf_counter() + *std::get_if<0>(&timeout);
+                    double endtime = snakehead::time::perf_counter() + *timeout;
                     while (_qsize() >= snakehead::load(maxsize)) {
                         double remaining = endtime - snakehead::time::perf_counter();
                         if (remaining <= 0.0) {
@@ -869,8 +865,8 @@ template <class T> void LifoQueue<T>::put(T item, bool block,
                             SNK_RAISE(snakehead::make<Full>(), 300);
                         }
                         snakehead::load(not_full)->wait(
-                                std::variant<double, std::monostate>{std::in_place_index<0>,
-                                remaining});  SNK_CHECK(301);
+                                snakehead::Optional<double>{snakehead::some, remaining});
+                                SNK_CHECK(301);
                         if (snakehead::load(is_shutdown)) {
                             // L303: raise ShutDown
                             SNK_RAISE(snakehead::make<ShutDown>(), 303);
@@ -900,7 +896,7 @@ template <class T> void LifoQueue<T>::put(T item, bool block,
 //
 // Raises ShutDown if the queue has been shut down and is empty,
 // or if the queue has been shut down immediately.
-template <class T> T LifoQueue<T>::get(bool block, std::variant<double, std::monostate> timeout)
+template <class T> T LifoQueue<T>::get(bool block, snakehead::Optional<double> timeout)
 {
     SNK_LIB_FRAME(T);
 
@@ -919,23 +915,22 @@ template <class T> T LifoQueue<T>::get(bool block, std::variant<double, std::mon
                     // L327: raise Empty
                     SNK_RAISE(snakehead::make<Empty>(), 327);
                 }
-            } else if (timeout.index() == 1) {
+            } else if (timeout == snakehead::none) {
                 while (!(_qsize() != 0)) {
                     snakehead::load(not_empty)->wait(
-                            std::variant<double, std::monostate>{std::in_place_index<1>});
-                            SNK_CHECK(330);
+                            snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(330);
                     if (snakehead::load(is_shutdown) && !(_qsize() != 0)) {
                         // L332: raise ShutDown
                         SNK_RAISE(snakehead::make<ShutDown>(), 332);
                     }
                 }
-            } else if (*std::get_if<0>(&timeout) < 0) {
+            } else if (*timeout < 0) {
                 // L334: raise ValueError("'timeout' must be a non-negative number")
                 SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
                         snakehead::box(snakehead::str("'timeout' must be a non-negative number"))),
                         334);
             } else {
-                double endtime = snakehead::time::perf_counter() + *std::get_if<0>(&timeout);
+                double endtime = snakehead::time::perf_counter() + *timeout;
                 while (!(_qsize() != 0)) {
                     double remaining = endtime - snakehead::time::perf_counter();
                     if (remaining <= 0.0) {
@@ -943,8 +938,8 @@ template <class T> T LifoQueue<T>::get(bool block, std::variant<double, std::mon
                         SNK_RAISE(snakehead::make<Empty>(), 340);
                     }
                     snakehead::load(not_empty)->wait(
-                            std::variant<double, std::monostate>{std::in_place_index<0>,
-                            remaining});  SNK_CHECK(341);
+                            snakehead::Optional<double>{snakehead::some, remaining});
+                            SNK_CHECK(341);
                     if (snakehead::load(is_shutdown) && !(_qsize() != 0)) {
                         // L343: raise ShutDown
                         SNK_RAISE(snakehead::make<ShutDown>(), 343);
@@ -966,7 +961,7 @@ template <class T> void LifoQueue<T>::put_nowait(T item)
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), this);
 
-    put(item, false, std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(350);
+    put(item, false, snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(350);
 }
 
 // L352: def get_nowait(self) -> T:
@@ -976,8 +971,7 @@ template <class T> T LifoQueue<T>::get_nowait()
     SNK_LIB_FRAME(T);  SNK_ROOTS_IN(snakehead::ctx(), this);
 
     // L354: return self.get(False)
-    T get_1 = get(false, std::variant<double, std::monostate>{std::in_place_index<1>});
-            SNK_CHECK(354);
+    T get_1 = get(false, snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(354);
     return get_1;
 }
 
@@ -1051,8 +1045,7 @@ struct SimpleQueue : snakehead::Object {
     // The optional 'block' and 'timeout' arguments are ignored, as this method
     // never blocks.
     void put(T item, bool block = true,
-            std::variant<double, std::monostate> timeout =
-            std::variant<double, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<double> timeout = snakehead::Optional<double>{snakehead::nothing});
 
     // L393: def get(self, block: bool = True, timeout: float | None = None) -> T:
     // Remove and return an item from the queue.
@@ -1064,8 +1057,8 @@ struct SimpleQueue : snakehead::Object {
     // Otherwise ('block' is false), return an item if one is immediately
     // available, else raise the Empty exception ('timeout' is ignored
     // in that case).
-    T get(bool block = true, std::variant<double, std::monostate> timeout =
-            std::variant<double, std::monostate>{std::in_place_index<1>});
+    T get(bool block = true, snakehead::Optional<double> timeout =
+            snakehead::Optional<double>{snakehead::nothing});
 
     // L423: def put_nowait(self, item: T) -> None:
     // Put an item into the queue without blocking.
@@ -1094,7 +1087,7 @@ template <class T> void SimpleQueue<T>::init_()
     // L380: self._queue: deque[T] = deque()
     ::snk::collections::deque<T>* deque_1 =
             snakehead::init_rooted(snakehead::make<::snk::collections::deque<T>>(), nullptr,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});  SNK_CHECK(380);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_CHECK(380);
     snakehead::store(this, _queue, deque_1);
     snakehead::store(this, _ready,
             snakehead::init_rooted(snakehead::make<::snk::threading::Condition>(),
@@ -1107,8 +1100,7 @@ template <class T> void SimpleQueue<T>::init_()
 //
 // The optional 'block' and 'timeout' arguments are ignored, as this method
 // never blocks.
-template <class T> void SimpleQueue<T>::put(T item, bool block,
-        std::variant<double, std::monostate> timeout)
+template <class T> void SimpleQueue<T>::put(T item, bool block, snakehead::Optional<double> timeout)
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS_IN(snakehead::ctx(), this, item, (snakehead::shadow::ErasedWide) snk_held_18);
@@ -1133,14 +1125,14 @@ template <class T> void SimpleQueue<T>::put(T item, bool block,
 // Otherwise ('block' is false), return an item if one is immediately
 // available, else raise the Empty exception ('timeout' is ignored
 // in that case).
-template <class T> T SimpleQueue<T>::get(bool block, std::variant<double, std::monostate> timeout)
+template <class T> T SimpleQueue<T>::get(bool block, snakehead::Optional<double> timeout)
 {
     SNK_LIB_FRAME(T);
 
     T result = {};
             SNK_ROOTS_IN(snakehead::ctx(), this, result,
                     (snakehead::shadow::ErasedWide) snk_held_19);
-    if (block && timeout.index() != 1 && *std::get_if<0>(&timeout) < 0) {
+    if (block && timeout != snakehead::none && *timeout < 0) {
         // L406: raise ValueError("'timeout' must be a non-negative number")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
                 snakehead::box(snakehead::str("'timeout' must be a non-negative number"))), 406);
@@ -1149,22 +1141,21 @@ template <class T> T SimpleQueue<T>::get(bool block, std::variant<double, std::m
         auto snk_held_19 = snakehead::load(_ready);  SNK_KEEP(snk_held_19);
         SNK_WITH(snk_held_19, 407, bool) {
             if (block) {
-                if (timeout.index() == 1) {
+                if (timeout == snakehead::none) {
                     while (!(snakehead::load(_queue)->snk_u_ZuZulen_Zu() != 0)) {
                         snakehead::load(_ready)->wait(
-                                std::variant<double, std::monostate>{std::in_place_index<1>});
-                                SNK_CHECK(411);
+                                snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(411);
                     }
                 } else {
-                    double endtime = snakehead::time::perf_counter() + *std::get_if<0>(&timeout);
+                    double endtime = snakehead::time::perf_counter() + *timeout;
                     while (!(snakehead::load(_queue)->snk_u_ZuZulen_Zu() != 0)) {
                         double remaining = endtime - snakehead::time::perf_counter();
                         if (remaining <= 0.0) {
                             break;
                         }
                         snakehead::load(_ready)->wait(
-                                std::variant<double, std::monostate>{std::in_place_index<0>,
-                                remaining});  SNK_CHECK(418);
+                                snakehead::Optional<double>{snakehead::some, remaining});
+                                SNK_CHECK(418);
                     }
                 }
             }
@@ -1187,7 +1178,7 @@ template <class T> void SimpleQueue<T>::put_nowait(T item)
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), this);
 
-    put(item, false, std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(425);
+    put(item, false, snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(425);
 }
 
 // L427: def get_nowait(self) -> T:
@@ -1197,8 +1188,7 @@ template <class T> T SimpleQueue<T>::get_nowait()
     SNK_LIB_FRAME(T);  SNK_ROOTS_IN(snakehead::ctx(), this);
 
     // L429: return self.get(False)
-    T get_1 = get(false, std::variant<double, std::monostate>{std::in_place_index<1>});
-            SNK_CHECK(429);
+    T get_1 = get(false, snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(429);
     return get_1;
 }
 

@@ -103,7 +103,7 @@ void main()
     ::snk::itertools::accumulate<snakehead::Int>* accumulate_1 =
             snakehead::make<::snk::itertools::accumulate<snakehead::Int>>(snakehead::iter_list(xs),
             ::snk::operator_::mul<snakehead::Int>,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(accumulate_1, xs); SNK_GC();
     SNK_TRY {
         while (accumulate_1->snk_h_next(snk_h_v_x_16_10)) {
@@ -204,8 +204,8 @@ void main()
             "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~ \t\n\r\013\014"));
             SNK_DROP(accumulate_1, empty, function, reduce_4, snk_h_comp_16_10, snk_h_comp_35_51);
             SNK_DROP(xs); SNK_GC();
-    snakehead::print(snakehead::str("abcdefghijklmnopqrstuvwxyz").upper(
-            ) == "ABCDEFGHIJKLMNOPQRSTUVWXYZ");  SNK_GC();
+    snakehead::print(snakehead::str("abcdefghijklmnopqrstuvwxyz").upper() ==
+            "ABCDEFGHIJKLMNOPQRSTUVWXYZ");  SNK_GC();
     snakehead::print(::snk::operator_::pos<snakehead::Int>(-3), ::snk::operator_::pos<double>(2.5),
             ::snk::operator_::pos<double>(-0.0), ::snk::operator_::abs<snakehead::Int>(-3),
             ::snk::operator_::abs<snakehead::Int>(0), ::snk::operator_::abs<double>(-0.0),
@@ -249,16 +249,16 @@ void main()
     // L53: print(string.capwords("hello  world  "), string.capwords("a-b--c", "-"),
     //         string.capwords(" mIxed\tcase\n"), repr(string.capwords("")))
     snakehead::str capwords_1 = ::snk::string::capwords("hello  world  ",
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
             SNK_KEEP(capwords_1); SNK_CHECK(53);
     snakehead::str capwords_2 = ::snk::string::capwords("a-b--c",
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "-"});
+            snakehead::Optional<snakehead::str>{snakehead::some, "-"});
             SNK_KEEP(capwords_2); SNK_CHECK(53);
     snakehead::str capwords_3 = ::snk::string::capwords(" mIxed\tcase\n",
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
             SNK_KEEP(capwords_3); SNK_CHECK(53);
     snakehead::str capwords_4 = ::snk::string::capwords("",
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
             SNK_KEEP(capwords_4); SNK_CHECK(53);
     snakehead::print(capwords_1, capwords_2, capwords_3, snakehead::repr(capwords_4));
             SNK_KEEP(capwords_1, capwords_2, capwords_3, capwords_4);

@@ -16,6 +16,12 @@ export module new_types;
 
 import snakehead;
 
+namespace snk::new_types {
+
+using snakehead::operator*;
+
+}  // namespace snk::new_types
+
 export namespace snk::new_types {
 
 inline constexpr const char* snk_file_ = "new_types.py";
@@ -41,7 +47,7 @@ struct User : snakehead::Object {
 snakehead::Int next_id(snakehead::Int u);
 
 // L23: def label(o: OrderId | None) -> str:
-SNK_SMALL snakehead::str label(std::variant<snakehead::Int, std::monostate> o);
+SNK_SMALL snakehead::str label(snakehead::Optional<snakehead::Int> o);
 
 // L27: def first[T](xs: list[T]) -> T:
 template <class T> T first(snakehead::list<T> xs)

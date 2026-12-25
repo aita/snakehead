@@ -420,10 +420,8 @@ void read(snakehead::Int seed, snakehead::list<snakehead::str> bad)
 {
     SNK_DEF("read", 98, void);
     SNK_ROOTS(seed, bad, (snakehead::stack<Random>) random_obj, (Random*) r, (snakehead::Int) reads,
-            (snakehead::Int) i, (snakehead::str) name,
-            (std::variant<snakehead::Int, std::monostate>) b,
-            (std::variant<snakehead::str, std::monostate>) t,
-            (snakehead::shadow::ErasedWide) snk_held_10);
+            (snakehead::Int) i, (snakehead::str) name, (snakehead::Optional<snakehead::Int>) b,
+            (snakehead::Optional<snakehead::str>) t, (snakehead::shadow::ErasedWide) snk_held_10);
 
     snakehead::stack<Random> random_obj;  SNK_KEEP(random_obj);
     Random* r = snakehead::init(random_obj.make(), seed);  SNK_KEEP(r); SNK_DROP(seed); SNK_GC();
@@ -442,24 +440,22 @@ void read(snakehead::Int seed, snakehead::list<snakehead::str> bad)
                 1000, 0) % 7 != 0) {
             bad.append("counted");
         }
-        std::variant<snakehead::Int, std::monostate> b =
+        snakehead::Optional<snakehead::Int> b =
                 snakehead::load(snakehead::load_global(
                 ::snk::threads_reads_dicts::ALL)->big).get_or_none(
                 snakehead::load_global(::snk::threads_reads_dicts::BIG) + i);  SNK_KEEP(b);
-        if (b.index() != 1 &&
-                *std::get_if<0>(&b) != snakehead::own::add<2>(
-                snakehead::load_global(::snk::threads_reads_dicts::BIG),
+        if (b != snakehead::none && *b !=
+                snakehead::own::add<2>(snakehead::load_global(::snk::threads_reads_dicts::BIG),
                 snakehead::own::mul<2>(snakehead::Int(7),
                 snakehead::load_global(::snk::threads_reads_dicts::BIG) + i))) {  SNK_KEEP(b);
             bad.append("big");
         } else {  SNK_KEEP(b);
         }
                 SNK_DROP(b);
-        std::variant<snakehead::str, std::monostate> t =
+        snakehead::Optional<snakehead::str> t =
                 snakehead::load(snakehead::load_global(
                 ::snk::threads_reads_dicts::ALL)->texts).get_or_none(name);  SNK_KEEP(t, name);
-        if (t.index() != 1 && *std::get_if<0>(&t) != snakehead::format(name, ":", name)) {
-                    SNK_KEEP(name, t);
+        if (t != snakehead::none && *t != snakehead::format(name, ":", name)) {  SNK_KEEP(name, t);
             bad.append("text");
         } else {  SNK_KEEP(name, t);
         }
@@ -467,7 +463,7 @@ void read(snakehead::Int seed, snakehead::list<snakehead::str> bad)
         Node* n =
                 snakehead::load(snakehead::load_global(
                 ::snk::threads_reads_dicts::ALL)->nodes).get_or_none(name);  SNK_KEEP(name);
-        if (n != nullptr && snakehead::load(n->twice) != 2 * snakehead::load(n->v)) {
+        if (n != snakehead::none && snakehead::load(n->twice) != 2 * snakehead::load(n->v)) {
             bad.append("node");
         }
         SNK_TRY {
@@ -578,7 +574,7 @@ void main()
                 snk_h_v_bad_139_9);  SNK_KEEP(_call2_1);
         ::snk::threading::Thread* thread_1 =
                 snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call2_1,
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "read");
+                snakehead::Optional<snakehead::str>{snakehead::nothing}, "read");
                 SNK_DROP(_call2_1); SNK_CHECK(139);
         snk_h_comp_139_9.append(thread_1);
     }
@@ -590,7 +586,7 @@ void main()
             SNK_KEEP(_call1_1); SNK_GC();
     ::snk::threading::Thread* thread_2 =
             snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "write");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "write");
             SNK_KEEP(thread_2); SNK_DROP(_call1_1); SNK_CHECK_GC(140);
     ts.append(thread_2);  SNK_DROP(thread_2);
     ::snk::threading::Thread* t;
@@ -600,7 +596,7 @@ void main()
     }
     for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(143);
-        t->join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(144);
+        t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(144);
     }
             SNK_DROP(t, ts);
     const bool bads_own_1 = bads.unshared();

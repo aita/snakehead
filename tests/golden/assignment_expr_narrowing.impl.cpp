@@ -92,7 +92,7 @@ snakehead::Int walk(Node* node)
     SNK_DEF("walk", 36, snakehead::Int);
 
     snakehead::Int total = 0;
-    if (node == nullptr) {
+    if (node == snakehead::none) {
         return -1;
     }
     total = snakehead::own::add<1>(total, node->v);
@@ -100,7 +100,7 @@ snakehead::Int walk(Node* node)
     //          total += node.v
     while (true) {  SNK_GC_WITH(node, total);
         node = node->next;
-        if (!(node != nullptr))
+        if (!(node != snakehead::none))
             break;  SNK_POLL(41);
         total = snakehead::own::add<1>(total, node->v);
     }
@@ -118,35 +118,35 @@ void main()
             (std::variant<snakehead::Int, snakehead::str, std::monostate>) y,
             (std::variant<snakehead::Int, snakehead::str, std::monostate>) z,
             (snakehead::Int) walk_1, (snakehead::Int) q, (Node*) node,
-            (std::variant<snakehead::Int, std::monostate>) w);
+            (snakehead::Optional<snakehead::Int>) w);
 
     snakehead::stack<Node> node_obj;  SNK_KEEP(node_obj);
     Node* m;
     // L47: if (m := find(2)) is not None:
     //          print(m.v)
     m = ::snk::assignment_expr_narrowing::find(2);  SNK_KEEP(m); SNK_CHECK_GC(47);
-    if (m != nullptr) {
+    if (m != snakehead::none) {
         snakehead::print(m->v);  SNK_CHECK_GC(48);
     }
     // L49: if (m := find(0)) is None:
     //          print("none", m is None)
     m = ::snk::assignment_expr_narrowing::find(0);  SNK_KEEP(m); SNK_CHECK(49);
-    if (m == nullptr) {
-        snakehead::print("none", m == nullptr);  SNK_GC();
+    if (m == snakehead::none) {
+        snakehead::print("none", m == snakehead::none);  SNK_GC();
     }
     // L51: if m := find(3):
     //          print(m is None)
     m = ::snk::assignment_expr_narrowing::find(3);  SNK_KEEP(m); SNK_CHECK(51);
-    if (m != nullptr) {
-        snakehead::print(m == nullptr);  SNK_GC();
+    if (m != snakehead::none) {
+        snakehead::print(m == snakehead::none);  SNK_GC();
     }
     Node* n;
     // L53: if (m := find(1)) is not None and (n := m.next) is not None and n.v > 1:
     //          print(m.v, n.v)
     m = ::snk::assignment_expr_narrowing::find(1);  SNK_KEEP(m); SNK_CHECK(53);
-    if (m != nullptr) {
+    if (m != snakehead::none) {
         n = m->next;  SNK_KEEP(n);
-        if (n != nullptr && n->v > 1) {
+        if (n != snakehead::none && n->v > 1) {
             snakehead::print(m->v, n->v);  SNK_CHECK_GC(54);
         }
     }
@@ -154,12 +154,13 @@ void main()
     // L55: if (m := find(1)) is None or m.v == 1:
     //          print("or")
     m = ::snk::assignment_expr_narrowing::find(1);  SNK_KEEP(m); SNK_CHECK(55);
-    if (m == nullptr || m->v == 1) {
+    if (m == snakehead::none || m->v == 1) {
         snakehead::print("or");  SNK_GC();
     }
     // L57: print(m.v if (m := find(4)) is not None else 0)
     m = ::snk::assignment_expr_narrowing::find(4);  SNK_KEEP(m); SNK_CHECK(57);
-    snakehead::print(m != nullptr ? m->v : snakehead::Int(0));  SNK_DROP(m); SNK_CHECK_GC(57);
+    snakehead::print(m != snakehead::none ? m->v : snakehead::Int(0));
+            SNK_DROP(m); SNK_CHECK_GC(57);
     snakehead::Int k;  SNK_KEEP(k);
     {
         auto&& snk_held_1 = snakehead::list<snakehead::Int>{-1, 0, 1};  SNK_KEEP(snk_held_1);
@@ -171,7 +172,7 @@ void main()
             //      else:
             //          print("false")
             b = ::snk::assignment_expr_narrowing::bag(k);  SNK_KEEP(b); SNK_CHECK(59);
-            bool and_1 = b != nullptr;
+            bool and_1 = b != snakehead::none;
             if (and_1) {
                 bool _bool_1 = b->snk_u_ZuZubool_Zu();  SNK_CHECK(59);
                 and_1 = _bool_1;
@@ -196,7 +197,7 @@ void main()
             x = ::snk::assignment_expr_narrowing::val(k);  SNK_KEEP(x); SNK_CHECK(64);
             if (x.index() == 0) {
                 snakehead::print("int", *std::get_if<0>(&x) + 1);  SNK_KEEP(x); SNK_CHECK(65);
-            } else if (x.index() != 2) {
+            } else if (x != snakehead::none) {
                 snakehead::print("str", *std::get_if<1>(&x) + "!");  SNK_KEEP(x); SNK_CHECK(67);
             }
                     SNK_DROP(x);
@@ -212,7 +213,7 @@ void main()
             //          print("None")
             std::variant<snakehead::Int, snakehead::str, std::monostate> z =
                     ::snk::assignment_expr_narrowing::val(k);  SNK_KEEP(z); SNK_CHECK(70);
-            if (z.index() == 2) {
+            if (z == snakehead::none) {
                 snakehead::print("None");
             }
                     SNK_DROP(z);
@@ -246,14 +247,14 @@ void main()
     //              break
     while (true) {  SNK_GC();
         node = ::snk::assignment_expr_narrowing::find(q);  SNK_KEEP(node); SNK_CHECK(78);
-        if (!(node != nullptr))
+        if (!(node != snakehead::none))
             break;  SNK_POLL(78);
         q -= 3;  SNK_KEEP(q);
         if (node->v == 0) {
             break;
         }
     }
-    snakehead::print(q, node == nullptr);  SNK_KEEP(q); SNK_DROP(node); SNK_CHECK_GC(82);
+    snakehead::print(q, node == snakehead::none);  SNK_KEEP(q); SNK_DROP(node); SNK_CHECK_GC(82);
     std::int64_t c;
     // L83: if (c := len("abc")) in (1, 3):
     //          print("in", c)
@@ -261,18 +262,17 @@ void main()
     if (c == 1 || c == 3) {
         snakehead::print("in", c);  SNK_GC();
     }
-    std::variant<snakehead::Int, std::monostate> w =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};  SNK_KEEP(w);
+    snakehead::Optional<snakehead::Int> w = snakehead::Optional<snakehead::Int>{snakehead::nothing};
+            SNK_KEEP(w);
     // L86: print((w := 5) + 1, w)
     std::int64_t snk_h_walrus86_11 = 5;
-    w = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, snk_h_walrus86_11};
-            SNK_KEEP(w);
+    w = snakehead::Optional<snakehead::Int>{snakehead::some, snk_h_walrus86_11};  SNK_KEEP(w);
     snakehead::print(snakehead::Int(snk_h_walrus86_11) + 1,
             ::snk::assignment_expr_narrowing::union_text_(w));  SNK_CHECK_GC(86);
-    if (w.index() != 1) {
+    if (w != snakehead::none) {
         // L88: print((w := None) is None, w is None)
-        w = std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};  SNK_KEEP(w);
-        snakehead::print(w.index() == 1, w.index() == 1);  SNK_GC();
+        w = snakehead::Optional<snakehead::Int>{snakehead::nothing};  SNK_KEEP(w);
+        snakehead::print(w == snakehead::none, w == snakehead::none);  SNK_GC();
     }
 }
 

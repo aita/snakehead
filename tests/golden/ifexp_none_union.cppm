@@ -18,6 +18,12 @@ export module ifexp_none_union;
 
 import snakehead;
 
+namespace snk::ifexp_none_union {
+
+using snakehead::operator*;
+
+}  // namespace snk::ifexp_none_union
+
 export namespace snk::ifexp_none_union {
 
 inline constexpr const char* snk_file_ = "ifexp_none_union.py";
@@ -55,10 +61,10 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::ifexp_none_union {
 
 inline bool c{};
-inline std::variant<snakehead::str, std::monostate> x =
-        std::variant<snakehead::str, std::monostate>{std::monostate{}};
-inline std::variant<snakehead::Int, std::monostate> y =
-        std::variant<snakehead::Int, std::monostate>{std::monostate{}};
+inline snakehead::Optional<snakehead::str> x =
+        snakehead::Optional<snakehead::str>{std::monostate{}};
+inline snakehead::Optional<snakehead::Int> y =
+        snakehead::Optional<snakehead::Int>{std::monostate{}};
 
 // L11: def f(flag: bool) -> str:
 SNK_SMALL snakehead::str f(bool flag);

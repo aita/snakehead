@@ -19,19 +19,19 @@ export namespace snk::maybe_none_locals {
 inline constexpr const char* snk_file_ = "maybe_none_locals.py";
 
 // L6: def lst(k: int) -> list[int] | Any:
-SNK_SMALL std::variant<snakehead::list<snakehead::Int>, std::monostate> lst(snakehead::Int k);
+SNK_SMALL snakehead::Optional<snakehead::list<snakehead::Int>> lst(snakehead::Int k);
 
 // L10: def dct() -> dict[str, int] | Any:
-SNK_SMALL std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate> dct();
+SNK_SMALL snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>> dct();
 
 // L14: def tup() -> tuple[int, str] | Any:
-SNK_SMALL std::variant<std::pair<snakehead::Int, snakehead::str>, std::monostate> tup();
+SNK_SMALL snakehead::Optional<std::pair<snakehead::Int, snakehead::str>> tup();
 
 // L18: def num() -> int | Any:
-SNK_SMALL std::variant<snakehead::Int, std::monostate> num();
+SNK_SMALL snakehead::Optional<snakehead::Int> num();
 
 // L22: def flo() -> float | Any:
-SNK_SMALL std::variant<double, std::monostate> flo();
+SNK_SMALL snakehead::Optional<double> flo();
 
 // L26: def main() -> None:
 void main();

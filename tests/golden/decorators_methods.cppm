@@ -16,6 +16,12 @@ export module decorators_methods;
 import snakehead;
 import abc;
 
+namespace snk::decorators_methods {
+
+using snakehead::operator*;
+
+}  // namespace snk::decorators_methods
+
 export namespace snk::decorators_methods {
 
 inline constexpr const char* snk_file_ = "decorators_methods.py";
@@ -120,11 +126,11 @@ struct B : A {
 
 inline snakehead::Int snk_u_Zudecorated_CZd_mZd_n{};
 inline snakehead::Int snk_u_Zudecorated_CZd_bothZd_n{};
-inline std::variant<snakehead::str, std::monostate> snk_u_Zudecorated_CZd_nameZd_n =
-        std::variant<snakehead::str, std::monostate>{std::monostate{}};
+inline snakehead::Optional<snakehead::str> snk_u_Zudecorated_CZd_nameZd_n =
+        snakehead::Optional<snakehead::str>{std::monostate{}};
 inline snakehead::Int snk_u_Zudecorated_CZd_moreZd_n{};
-inline std::variant<snakehead::str, std::monostate> snk_u_Zudecorated_CZd_plainZd_n =
-        std::variant<snakehead::str, std::monostate>{std::monostate{}};
+inline snakehead::Optional<snakehead::str> snk_u_Zudecorated_CZd_plainZd_n =
+        snakehead::Optional<snakehead::str>{std::monostate{}};
 
 // L21: def inner(c: "C", x: int) -> int:
 struct inner_closure_5 {
@@ -150,7 +156,7 @@ snakehead::fn<snakehead::fn<snakehead::Int(C*, snakehead::Int)>(
 
 // L34: def inner(self: "C") -> str:
 struct inner_closure_7 {
-    std::variant<snakehead::str, std::monostate> n;
+    snakehead::Optional<snakehead::str> n;
     snakehead::fn<snakehead::str(C*)> f;
     snakehead::str operator()(C* self);
 
@@ -159,7 +165,7 @@ struct inner_closure_7 {
 
 // L33: def deco(f: Callable[["C"], str]) -> Callable[["C"], str]:
 struct deco_closure_8 {
-    std::variant<snakehead::str, std::monostate> n;
+    snakehead::Optional<snakehead::str> n;
     snakehead::fn<snakehead::str(C*)> operator()(snakehead::fn<snakehead::str(C*)> f);
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -167,7 +173,7 @@ struct deco_closure_8 {
 
 // L32: def note(n: str | None) -> Callable[[Callable[["C"], str]], Callable[["C"], str]]:
 snakehead::fn<snakehead::fn<snakehead::str(C*)>(snakehead::fn<snakehead::str(C*)>)> note(
-        std::variant<snakehead::str, std::monostate> n);
+        snakehead::Optional<snakehead::str> n);
 
 // L110: def main() -> None:
 void main();

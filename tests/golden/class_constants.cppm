@@ -149,7 +149,7 @@ struct Shape : snakehead::Object {
 
     virtual snakehead::list<snakehead::str> snk_h_get0_names();
 
-    virtual std::variant<snakehead::str, std::monostate> snk_h_get0_note();
+    virtual snakehead::Optional<snakehead::str> snk_h_get0_note();
 
     virtual snakehead::Int snk_h_get0_sides();
 
@@ -168,7 +168,7 @@ struct Triangle : Shape {
 
     snakehead::list<snakehead::str> snk_h_get0_names() override;
 
-    SNK_SMALL std::variant<snakehead::str, std::monostate> snk_h_get0_note() override;
+    SNK_SMALL snakehead::Optional<snakehead::str> snk_h_get0_note() override;
 
     SNK_SMALL snakehead::Int snk_h_get0_sides() override;
 
@@ -304,8 +304,8 @@ inline snakehead::list<snakehead::Int> snk_h_class_ShapeZd_made =
         snakehead::list<snakehead::Int>::of_object(nullptr);
 inline snakehead::dict<snakehead::str, double> snk_h_class_ShapeZd_weights =
         snakehead::dict<snakehead::str, double>::of_object(nullptr);
-inline std::variant<snakehead::str, std::monostate> snk_h_class_ShapeZd_note =
-        std::variant<snakehead::str, std::monostate>{std::monostate{}};
+inline snakehead::Optional<snakehead::str> snk_h_class_ShapeZd_note =
+        snakehead::Optional<snakehead::str>{std::monostate{}};
 inline std::pair<snakehead::Int, snakehead::str> snk_h_class_ShapeZd_pair{};
 inline snakehead::list<snakehead::str> snk_h_class_ShapeZd_all_names =
         snakehead::list<snakehead::str>::of_object(nullptr);

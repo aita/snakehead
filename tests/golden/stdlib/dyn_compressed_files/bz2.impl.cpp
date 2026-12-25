@@ -86,21 +86,20 @@ SNK_SMALL ::snk::compression::_streams::Decoder* Bz2Decoder_::another()
 }
 
 // L48: def follows(self, data: bytes, max_length: int) -> bytes | None:
-std::variant<snakehead::bytes, std::monostate> Bz2Decoder_::follows(snakehead::bytes data,
+snakehead::Optional<snakehead::bytes> Bz2Decoder_::follows(snakehead::bytes data,
         snakehead::Int max_length)
 {
-    SNK_LIB_FRAME(std::variant<snakehead::bytes, std::monostate>);
+    SNK_LIB_FRAME(snakehead::Optional<snakehead::bytes>);
 
-    std::variant<snakehead::bytes, std::monostate> result = {};
+    snakehead::Optional<snakehead::bytes> result = {};
             SNK_ROOTS_IN(snakehead::ctx(), this, data, max_length, result);
     SNK_TRY {
         // L50: return self._stream.decompress(data, max_length)
         snakehead::bytes decompress_1 = _stream->decompress(data, max_length);  SNK_CHECK(50);
-        result = std::variant<snakehead::bytes, std::monostate>{std::in_place_index<0>,
-                decompress_1};  SNK_KEEP(result);
-    } SNK_EXCEPT(snakehead::OSError) {
-        result = std::variant<snakehead::bytes, std::monostate>{std::in_place_index<1>};
+        result = snakehead::Optional<snakehead::bytes>{snakehead::some, decompress_1};
                 SNK_KEEP(result);
+    } SNK_EXCEPT(snakehead::OSError) {
+        result = snakehead::Optional<snakehead::bytes>{snakehead::nothing};  SNK_KEEP(result);
     } SNK_END_TRY
     return result;
 }
@@ -190,7 +189,7 @@ SNK_SMALL snakehead::bytes BZ2File::_packed(snakehead::bytes data)
 
     // L99: return b"" if self._compressor is None else self._compressor.compress(data)
     snakehead::bytes value_1;  SNK_ROOTS_IN(snakehead::ctx(), this, data, value_1);
-    if (_compressor == nullptr) {
+    if (_compressor == snakehead::none) {
         value_1 = snakehead::bytes_literal<"">();  SNK_KEEP(value_1);
     } else {
         SNK_REQUIRE(snakehead::not_none_attr_ok(_compressor, "compress"), 99);
@@ -208,7 +207,7 @@ SNK_SMALL snakehead::bytes BZ2File::_rest()
 
     // L102: return b"" if self._compressor is None else self._compressor.flush()
     snakehead::bytes value_1;  SNK_ROOTS_IN(snakehead::ctx(), this, value_1);
-    if (_compressor == nullptr) {
+    if (_compressor == snakehead::none) {
         value_1 = snakehead::bytes_literal<"">();  SNK_KEEP(value_1);
     } else {
         SNK_REQUIRE(snakehead::not_none_attr_ok(_compressor, "flush"), 102);
@@ -224,11 +223,11 @@ SNK_SMALL snakehead::bytes BZ2File::_rest()
 // The terminating newline (if present) is retained. If size is
 // non-negative, no more than size bytes will be read (in which
 // case the line may be incomplete). Returns b'' if already at EOF.
-snakehead::bytes BZ2File::readline(std::variant<snakehead::Int, std::monostate> size)
+snakehead::bytes BZ2File::readline(snakehead::Optional<snakehead::Int> size)
 {
     SNK_LIB_FRAME(snakehead::bytes);  SNK_ROOTS_IN(snakehead::ctx(), size);
 
-    if (size.index() == 1) {
+    if (size == snakehead::none) {
         // L112: raise TypeError("Integer argument expected")
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
                 snakehead::box(snakehead::str("Integer argument expected"))), 112);
@@ -245,12 +244,11 @@ snakehead::bytes BZ2File::readline(std::variant<snakehead::Int, std::monostate> 
 // size can be specified to control the number of lines read: no
 // further lines will be read once the total size of the lines read
 // so far equals or exceeds size.
-snakehead::list<snakehead::bytes> BZ2File::readlines(
-        std::variant<snakehead::Int, std::monostate> size)
+snakehead::list<snakehead::bytes> BZ2File::readlines(snakehead::Optional<snakehead::Int> size)
 {
     SNK_LIB_FRAME(snakehead::list<snakehead::bytes>);  SNK_ROOTS_IN(snakehead::ctx(), size);
 
-    if (size.index() == 1) {
+    if (size == snakehead::none) {
         // L123: raise TypeError("Integer argument expected")
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
                 snakehead::box(snakehead::str("Integer argument expected"))), 123);
@@ -284,9 +282,8 @@ snakehead::list<snakehead::bytes> BZ2File::readlines(
 SNK_SMALL std::variant<BZ2File*, ::snk::io::TextIOWrapper*> open(
         std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
         snakehead::str> filename, snakehead::str mode, snakehead::Int compresslevel,
-        std::variant<snakehead::str, std::monostate> encoding,
-        std::variant<snakehead::str, std::monostate> errors,
-        std::variant<snakehead::str, std::monostate> newline)
+        snakehead::Optional<snakehead::str> encoding, snakehead::Optional<snakehead::str> errors,
+        snakehead::Optional<snakehead::str> newline)
 {
     SNK_LIB_FRAME(std::variant<BZ2File*, ::snk::io::TextIOWrapper*>);
 

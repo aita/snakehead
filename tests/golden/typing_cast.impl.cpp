@@ -114,8 +114,8 @@ void main()
             snakehead::type_attr_name(snakehead::type_of(
             ::snk::typing_cast::pick(snakehead::init(snakehead::make<Square>(), 1.0)))));
             SNK_CHECK_GC(52);
-    snakehead::print(::snk::typing_cast::maybe(
-            snakehead::init(snakehead::make<Square>(), 3.0)) != nullptr);  SNK_GC();
+    snakehead::print(::snk::typing_cast::maybe(snakehead::init(snakehead::make<Square>(), 3.0)) !=
+            snakehead::none);  SNK_GC();
     std::variant<snakehead::Int, snakehead::str> w = ::snk::typing_cast::widen(4);  SNK_KEEP(w);
     // L55: print(describe(w), describe(cast(int | str | None, "x")))
     snakehead::str describe_1 = ::snk::typing_cast::describe(

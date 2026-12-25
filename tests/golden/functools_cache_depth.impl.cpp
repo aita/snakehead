@@ -105,7 +105,7 @@ SNK_SMALL snakehead::Int deep(snakehead::Int n)
     return snakehead::init_rooted(snakehead::make<::snk::functools::CacheInfo>(),
             ::snk::functools_cache_depth::snk_h_hits_deep,
             ::snk::functools_cache_depth::snk_h_misses_deep,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
             snakehead::len(::snk::functools_cache_depth::snk_h_cache_deep));
 }
 

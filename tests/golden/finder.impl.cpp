@@ -132,7 +132,7 @@ void load(snakehead::str name)
                     snakehead::box(snakehead::format("'", snk_h_ftype_name_11_12,
                     "' is not a class derived from Plugin"))), 11);
         } else {
-            snk_h_ftype_value_11_12 = nullptr;  SNK_KEEP(snk_h_ftype_value_11_12);
+            snk_h_ftype_value_11_12 = snakehead::none;  SNK_KEEP(snk_h_ftype_value_11_12);
         }
                 SNK_DROP(snk_h_ftype_name_11_12);
         t = snk_h_ftype_value_11_12;  SNK_KEEP(t); SNK_DROP(snk_h_ftype_value_11_12);
@@ -144,7 +144,7 @@ void load(snakehead::str name)
     } SNK_END_TRY
     if (returning)
         return;
-    if (t == nullptr) {
+    if (t == snakehead::none) {
         snakehead::print(name, "not found");  SNK_KEEP(name); SNK_CHECK_GC(16);
         return;
     }

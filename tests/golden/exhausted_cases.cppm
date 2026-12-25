@@ -20,6 +20,12 @@ export module exhausted_cases;
 
 import snakehead;
 
+namespace snk::exhausted_cases {
+
+using snakehead::operator*;
+
+}  // namespace snk::exhausted_cases
+
 export namespace snk::exhausted_cases {
 
 inline constexpr const char* snk_file_ = "exhausted_cases.py";
@@ -205,7 +211,7 @@ SNK_SMALL snakehead::Int tests(std::variant<Circle*, Rect*, std::monostate> v);
 SNK_SMALL snakehead::Int either(std::variant<Circle*, snakehead::Int, snakehead::str> v);
 
 // L104: def optional(n: int | None) -> int:
-SNK_SMALL snakehead::Int optional(std::variant<snakehead::Int, std::monostate> n);
+SNK_SMALL snakehead::Int optional(snakehead::Optional<snakehead::Int> n);
 
 // L113: def colors(c: Color | Circle) -> str:
 SNK_SMALL snakehead::str colors(std::variant<Circle*, Color> c);
@@ -222,7 +228,7 @@ SNK_SMALL snakehead::Int object_first(Circle* a);
 SNK_SMALL snakehead::Int object_tested(Circle* a);
 
 // L158: def number_tested(a: int | None) -> int:
-SNK_SMALL snakehead::Int number_tested(std::variant<snakehead::Int, std::monostate> a);
+SNK_SMALL snakehead::Int number_tested(snakehead::Optional<snakehead::Int> a);
 
 // L188: def main() -> None:
 void main();

@@ -43,11 +43,11 @@ snakehead::Int next_id(snakehead::Int u)
 }
 
 // L23: def label(o: OrderId | None) -> str:
-SNK_SMALL snakehead::str label(std::variant<snakehead::Int, std::monostate> o)
+SNK_SMALL snakehead::str label(snakehead::Optional<snakehead::Int> o)
 {
     SNK_DEF("label", 23, snakehead::str);  SNK_ROOTS(o);
 
-    return o.index() == 1 ? "none" : snakehead::format("#", *std::get_if<0>(&o));
+    return o == snakehead::none ? "none" : snakehead::format("#", *o);
 }
 
 // L31: def far(m: Metres) -> Metres:
@@ -171,10 +171,10 @@ void main()
     // L54: print(label(None), label(OrderId(3)), far(Metres(1.5)), Name("x").upper(), Name("x") +
     //         "y", Key(b"k") + b"z")
     snakehead::str label_1 = ::snk::new_types::label(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(label_1); SNK_CHECK(54);
     snakehead::str label_2 = ::snk::new_types::label(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3});
+            snakehead::Optional<snakehead::Int>{snakehead::some, 3});
             SNK_KEEP(label_2); SNK_CHECK(54);
     double far_1 = ::snk::new_types::far_(1.5);  SNK_CHECK(54);
     snakehead::str snk_h_taken54_60 = "x";  SNK_KEEP(snk_h_taken54_60);

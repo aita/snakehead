@@ -53,22 +53,19 @@ inline snakehead::Any snk_u_ZuZuall_Zu{};
 SNK_SMALL Writer* writer(snakehead::Any f,
         std::variant<::snk::csv::_core::Dialect*, snakehead::str> dialect =
         std::variant<::snk::csv::_core::Dialect*, snakehead::str>{std::in_place_index<1>, "excel"},
-        std::variant<snakehead::str, std::monostate> delimiter =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::str, std::monostate> quotechar =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
-        std::variant<snakehead::str, std::monostate> escapechar =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
-        std::variant<bool, std::monostate> doublequote =
-        std::variant<bool, std::monostate>{std::in_place_index<1>},
-        std::variant<bool, std::monostate> skipinitialspace =
-        std::variant<bool, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::str, std::monostate> lineterminator =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::Int, std::monostate> quoting =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-        std::variant<bool, std::monostate> strict =
-        std::variant<bool, std::monostate>{std::in_place_index<1>});
+        snakehead::Optional<snakehead::str> delimiter =
+        snakehead::Optional<snakehead::str>{snakehead::nothing},
+        snakehead::Optional<snakehead::str> quotechar =
+        snakehead::Optional<snakehead::str>{snakehead::some, ""},
+        snakehead::Optional<snakehead::str> escapechar =
+        snakehead::Optional<snakehead::str>{snakehead::some, ""},
+        snakehead::Optional<bool> doublequote = snakehead::Optional<bool>{snakehead::nothing},
+        snakehead::Optional<bool> skipinitialspace = snakehead::Optional<bool>{snakehead::nothing},
+        snakehead::Optional<snakehead::str> lineterminator =
+        snakehead::Optional<snakehead::str>{snakehead::nothing},
+        snakehead::Optional<snakehead::Int> quoting =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing},
+        snakehead::Optional<bool> strict = snakehead::Optional<bool>{snakehead::nothing});
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

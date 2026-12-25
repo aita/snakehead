@@ -27,18 +27,18 @@ void Shape::init_(snakehead::str name, snakehead::Int sides)
 }
 
 // (the __init__ @dataclass generates)
-void Point::init_(double x, double y, std::variant<snakehead::str, std::monostate> label,
+void Point::init_(double x, double y, snakehead::Optional<snakehead::str> label,
         snakehead::list<snakehead::str> tags,
         snakehead::dict<snakehead::str, snakehead::Int> counts, Color color, Shape* owner,
         const snakehead::Descriptor* kind, snakehead::str mode,
         std::pair<snakehead::Int, snakehead::str> pair, std::int32_t small, snakehead::Int note,
-        std::variant<snakehead::Int, std::monostate> opt,
+        snakehead::Optional<snakehead::Int> opt,
         std::variant<snakehead::Int, snakehead::str> either, snakehead::list<Point*> seq,
         snakehead::Any anything, bool flag)
 {
     this->x = x;
     this->y = y;
-    this->label = snakehead::stored<std::variant<snakehead::str, std::monostate>>(this, label);
+    this->label = snakehead::stored<snakehead::Optional<snakehead::str>>(this, label);
     this->tags = snakehead::stored<snakehead::list<snakehead::str>>(this, tags);
     this->counts = snakehead::stored<snakehead::dict<snakehead::str, snakehead::Int>>(this, counts);
     this->color = color;
@@ -48,7 +48,7 @@ void Point::init_(double x, double y, std::variant<snakehead::str, std::monostat
     this->pair = snakehead::stored<std::pair<snakehead::Int, snakehead::str>>(this, pair);
     this->small = small;
     this->note = snakehead::stored<snakehead::Int>(this, note);
-    this->opt = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this, opt);
+    this->opt = snakehead::stored<snakehead::Optional<snakehead::Int>>(this, opt);
     this->either = snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(this, either);
     this->seq = snakehead::stored<snakehead::list<Point*>>(this, seq);
     this->anything = snakehead::stored<snakehead::Any>(this, anything);

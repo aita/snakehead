@@ -51,6 +51,8 @@ import snakehead;
 
 namespace snk::traceback {
 
+using snakehead::operator*;
+
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
@@ -97,9 +99,9 @@ struct FrameSummary : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str filename{};
-    std::variant<snakehead::Int, std::monostate> lineno{};
+    snakehead::Optional<snakehead::Int> lineno{};
     snakehead::str name{};
-    std::variant<snakehead::str, std::monostate> line{};
+    snakehead::Optional<snakehead::str> line{};
 
     // L92: def __init__(self, filename: str, lineno: int | None, name: str, *, line: str | None =
     //         None) -> None:
@@ -113,10 +115,9 @@ struct FrameSummary : snakehead::Object {
     // the linecache.
     //
     // Snakehead: only line is taken (keyword-only); no lookup_line or locals.
-    SNK_SMALL void init_(snakehead::str filename,
-            std::variant<snakehead::Int, std::monostate> lineno, snakehead::str name,
-            std::variant<snakehead::str, std::monostate> line =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+    SNK_SMALL void init_(snakehead::str filename, snakehead::Optional<snakehead::Int> lineno,
+            snakehead::str name, snakehead::Optional<snakehead::str> line =
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
 
     // L116: def __eq__(self, other: object) -> bool:
     // CPython's: another FrameSummary by filename, lineno, name (and locals, always None
@@ -175,8 +176,8 @@ export namespace snk::traceback {
 //
 // Snakehead: the result is a list[FrameSummary] (no StackSummary yet).
 snakehead::list<FrameSummary*> extract_tb(snakehead::Traceback* tb,
-        std::variant<snakehead::Int, std::monostate> limit =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+        snakehead::Optional<snakehead::Int> limit =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
 }  // namespace snk::traceback
 
@@ -201,8 +202,8 @@ export namespace snk::traceback {
 // L187: def format_tb(tb: TracebackType | None, limit: int | None = None) -> list[str]:
 // A shorthand for 'format_list(extract_tb(tb, limit))'.
 SNK_SMALL snakehead::list<snakehead::str> format_tb(snakehead::Traceback* tb,
-        std::variant<snakehead::Int, std::monostate> limit =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+        snakehead::Optional<snakehead::Int> limit =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
 // L192: def format_list(extracted_list: list[FrameSummary], /) -> list[str]:
 // Format a list of tuples or FrameSummary objects for printing.
@@ -263,14 +264,14 @@ export namespace snk::traceback {
 // these lines are concatenated and printed, exactly the same text is
 // printed as does print_exception().
 snakehead::list<snakehead::str> format_exception(snakehead::BaseException* exc,
-        std::variant<snakehead::Int, std::monostate> limit =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, bool chain = true);
+        snakehead::Optional<snakehead::Int> limit =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing}, bool chain = true);
 
 // L302: def format_exc(limit: int | None = None, chain: bool = True) -> str:
 // Like print_exc() but return a string.
 SNK_SMALL snakehead::str format_exc(
-        std::variant<snakehead::Int, std::monostate> limit =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, bool chain = true);
+        snakehead::Optional<snakehead::Int> limit =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing}, bool chain = true);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

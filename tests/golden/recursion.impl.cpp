@@ -33,14 +33,14 @@ snakehead::Int Tree::size()
     Tree* left = this->left;
             SNK_ROOTS(this, n, left, (snakehead::Int) size_1, (Tree*) right,
                     (snakehead::Int) size_2);
-    if (left != nullptr) {
+    if (left != snakehead::none) {
         // L15: n += left.size()
         snakehead::Int size_1 = left->size();  SNK_KEEP(size_1); SNK_CHECK_GC(15);
         n = snakehead::own::add<1>(n, size_1);  SNK_KEEP(n);
     }
             SNK_DROP(left);
     Tree* right = this->right;  SNK_KEEP(right);
-    if (right != nullptr) {
+    if (right != snakehead::none) {
         // L18: n += right.size()
         snakehead::Int size_2 = right->size();  SNK_KEEP(size_2); SNK_CHECK_GC(18);
         n = snakehead::own::add<1>(n, size_2);  SNK_KEEP(n);

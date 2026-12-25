@@ -26,8 +26,7 @@ SNK_SMALL snakehead::str grade(snakehead::Int score)
 
     snakehead::Int i = ::snk::bisect::bisect<snakehead::Int>(
             snakehead::list<snakehead::Int>{60, 70, 80, 90}, score, 0,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-            SNK_KEEP(i); SNK_CHECK_GC(9);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_KEEP(i); SNK_CHECK_GC(9);
     // L10: return "FDCBA"[i]
     snakehead::str item_1{};
     SNK_REQUIRE(snakehead::str("FDCBA").item(i, item_1), 10);  SNK_KEEP(item_1); SNK_GC();
@@ -59,15 +58,14 @@ void main()
             // L16: print(x, bisect_left(xs, x), bisect_right(xs, x), bisect.bisect(xs, x))
             snakehead::Int bisect_left_1 =
                     ::snk::bisect::bisect_left<snakehead::Int>(xs, x, 0,
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing});
                     SNK_KEEP(bisect_left_1); SNK_CHECK(16);
             snakehead::Int bisect_right_1 =
                     ::snk::bisect::bisect_right<snakehead::Int>(xs, x, 0,
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing});
                     SNK_KEEP(bisect_right_1); SNK_CHECK(16);
             snakehead::Int bisect_1 = ::snk::bisect::bisect<snakehead::Int>(xs, x, 0,
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-                    SNK_CHECK(16);
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_CHECK(16);
             snakehead::print(x, bisect_left_1, bisect_right_1, bisect_1);
                     SNK_KEEP(bisect_left_1, bisect_right_1, x); SNK_CHECK(16);
         }
@@ -75,25 +73,24 @@ void main()
     // L17: print(bisect_left(xs, 2, 2), bisect_right(xs, 2, 0, 3), bisect_left(xs, 5, hi=4),
     //         bisect_right(xs, 9, lo=7))
     snakehead::Int bisect_left_2 = ::snk::bisect::bisect_left<snakehead::Int>(xs, 2, 2,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(bisect_left_2); SNK_CHECK_GC(17);
     snakehead::Int bisect_right_2 = ::snk::bisect::bisect_right<snakehead::Int>(xs, 2, 0,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3});
+            snakehead::Optional<snakehead::Int>{snakehead::some, 3});
             SNK_KEEP(bisect_right_2); SNK_CHECK(17);
     snakehead::Int bisect_left_3 = ::snk::bisect::bisect_left<snakehead::Int>(xs, 5, 0,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 4});
+            snakehead::Optional<snakehead::Int>{snakehead::some, 4});
             SNK_KEEP(bisect_left_3); SNK_CHECK(17);
     snakehead::Int bisect_right_3 = ::snk::bisect::bisect_right<snakehead::Int>(xs, 9, 7,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});  SNK_CHECK(17);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_CHECK(17);
     snakehead::print(bisect_left_2, bisect_right_2, bisect_left_3, bisect_right_3);
             SNK_KEEP(bisect_left_2, bisect_left_3, bisect_right_2); SNK_CHECK_GC(17);
     // L18: print(bisect_left(xs, 2, 0, -1), bisect_right(xs, 2, 5, 2))
     snakehead::Int bisect_left_4 = ::snk::bisect::bisect_left<snakehead::Int>(xs, 2, 0,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1});
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1});
             SNK_KEEP(bisect_left_4); SNK_CHECK(18);
     snakehead::Int bisect_right_4 = ::snk::bisect::bisect_right<snakehead::Int>(xs, 2, 5,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2});
-            SNK_DROP(xs); SNK_CHECK(18);
+            snakehead::Optional<snakehead::Int>{snakehead::some, 2});  SNK_DROP(xs); SNK_CHECK(18);
     snakehead::print(bisect_left_4, bisect_right_4);  SNK_KEEP(bisect_left_4); SNK_CHECK_GC(18);
     // L19: print([grade(s) for s in [33, 99, 77, 70, 89, 90, 100]])
     snakehead::list<snakehead::str> snk_h_comp_19_10;  SNK_KEEP(snk_h_comp_19_10);
@@ -126,36 +123,34 @@ void main()
         }();  SNK_KEEP(snk_held_3);
         for (snakehead::Int v : snk_held_3) {  SNK_KEEP(v); SNK_GC_POLL(21);
             ::snk::bisect::insort<snakehead::Int>(ys, v, 0,
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-                    SNK_CHECK(22);
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_CHECK(22);
         }
     }
     snakehead::print(ys);  SNK_KEEP(ys); SNK_CHECK_GC(23);
     ::snk::bisect::insort_left<snakehead::Int>(ys, 4, 0,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});  SNK_CHECK(24);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_CHECK(24);
     ::snk::bisect::insort_right<snakehead::Int>(ys, 4, 0,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-            snakehead::len(ys)});  SNK_CHECK(25);
+            snakehead::Optional<snakehead::Int>{snakehead::some, snakehead::len(ys)});
+            SNK_CHECK(25);
     snakehead::print(ys);  SNK_KEEP(ys); SNK_DROP(ys); SNK_CHECK_GC(26);
     snakehead::list<snakehead::str> words{"apple", "fig", "kiwi"};  SNK_KEEP(words);
     ::snk::bisect::insort<snakehead::str>(words, "grape", 0,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});  SNK_CHECK(28);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_CHECK(28);
     // L29: print(words, bisect_left(words, "fig"), bisect_right(words, "zzz"))
     snakehead::Int bisect_left_5 = ::snk::bisect::bisect_left<snakehead::str>(words, "fig", 0,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(bisect_left_5); SNK_CHECK(29);
     snakehead::Int bisect_right_5 = ::snk::bisect::bisect_right<snakehead::str>(words, "zzz", 0,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});  SNK_CHECK(29);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_CHECK(29);
     snakehead::print(words, bisect_left_5, bisect_right_5);
             SNK_KEEP(bisect_left_5, words); SNK_DROP(words); SNK_CHECK_GC(29);
     snakehead::list<double> fs{0.5, 1.5, 2.5};  SNK_KEEP(fs);
     // L31: print(bisect_left(fs, 1.5), bisect_right(fs, -0.0))
     snakehead::Int bisect_left_6 = ::snk::bisect::bisect_left<double>(fs, 1.5, 0,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(bisect_left_6); SNK_CHECK(31);
     snakehead::Int bisect_right_6 = ::snk::bisect::bisect_right<double>(fs, -0.0, 0,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-            SNK_DROP(fs); SNK_CHECK(31);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_DROP(fs); SNK_CHECK(31);
     snakehead::print(bisect_left_6, bisect_right_6);  SNK_KEEP(bisect_left_6); SNK_CHECK_GC(31);
     snakehead::list<std::pair<snakehead::Int, snakehead::str>> pairs{
             std::pair<snakehead::Int, snakehead::str>{1, "a"},
@@ -165,12 +160,12 @@ void main()
     snakehead::Int bisect_left_7 =
             ::snk::bisect::bisect_left<std::pair<snakehead::Int, snakehead::str>>(pairs,
             std::pair<snakehead::Int, snakehead::str>{2, "c"}, 0,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(bisect_left_7); SNK_CHECK(33);
     snakehead::Int bisect_right_7 =
             ::snk::bisect::bisect_right<std::pair<snakehead::Int, snakehead::str>>(pairs,
             std::pair<snakehead::Int, snakehead::str>{2, "b"}, 0,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_DROP(pairs); SNK_CHECK(33);
     snakehead::print(bisect_left_7, bisect_right_7);  SNK_KEEP(bisect_left_7); SNK_CHECK_GC(33);
 }

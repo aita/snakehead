@@ -36,7 +36,7 @@ SNK_SMALL snakehead::str handled()
     snakehead::BaseException* e = snakehead::handling();  SNK_KEEP(e); SNK_GC();
     // L13: return "nothing" if e is None else "handling " + repr(e)
     snakehead::str value_1;  SNK_KEEP(value_1);
-    if (e == nullptr) {
+    if (e == snakehead::none) {
         value_1 = "nothing";  SNK_KEEP(value_1);
     } else {
         snakehead::str tmp_1 = snakehead::exception_repr(e);  SNK_KEEP(tmp_1, e); SNK_CHECK_GC(13);

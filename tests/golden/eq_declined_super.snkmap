@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file eq_declined_super.cppm eq_declined_super.py
-22 3 class Draft:
-41 13 class Named(Draft):
+28 3 class Draft:
+47 13 class Named(Draft):
 file eq_declined_super.impl.cpp eq_declined_super.py
 20 4 def __init__(self, n: int | None) -> None:
 22 5 self.n = n
@@ -9,13 +9,13 @@ file eq_declined_super.impl.cpp eq_declined_super.py
 30 8 if not isinstance(other, Draft) or self.n is None:
 31 9 return NotImplemented
 34 10 return self.n == other.n
-f 27 37 7 __eq__
-40 14 def __eq__(self, other: object) -> bool:
-45 15 return super().__eq__(other)
-f 41 47 14 __eq__
-50 18 def main() -> None:
-54 19 a, b = Named(None), Named(1)
-63 20 print(a == a, a != a, a == b, b == a, a in [a], [a].index(a))
-f 51 75 18 main
-78 23 main()
-f 79 83 1 <module>
+f 27 36 7 __eq__
+39 14 def __eq__(self, other: object) -> bool:
+44 15 return super().__eq__(other)
+f 40 46 14 __eq__
+49 18 def main() -> None:
+53 19 a, b = Named(None), Named(1)
+62 20 print(a == a, a != a, a == b, b == a, a in [a], [a].index(a))
+f 50 74 18 main
+77 23 main()
+f 78 82 1 <module>

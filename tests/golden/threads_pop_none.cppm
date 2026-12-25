@@ -17,6 +17,12 @@ export module threads_pop_none;
 import snakehead;
 import threading;
 
+namespace snk::threads_pop_none {
+
+using snakehead::operator*;
+
+}  // namespace snk::threads_pop_none
+
 export namespace snk::threads_pop_none {
 
 inline constexpr const char* snk_file_ = "threads_pop_none.py";

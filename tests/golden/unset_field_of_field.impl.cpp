@@ -150,7 +150,7 @@ snakehead::str Holder::change()
     snakehead::set_field(a, &Late::y, &Late::fields_set_, 2) =
             snakehead::stored<snakehead::str>(a,
             snakehead::get_field(a, &Late::y, &Late::fields_set_, 2, "y") + "u");  SNK_GC();
-    if (b != nullptr) {
+    if (b != snakehead::none) {
         // L44: self.b.y = "t"
         SNK_REQUIRE(snakehead::not_none_store_ok(b, "y"), 44);  SNK_GC();
         snakehead::set_field(snakehead::not_none(b), &Late::y, &Late::fields_set_, 2) =

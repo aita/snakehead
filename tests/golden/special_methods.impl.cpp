@@ -241,7 +241,7 @@ snakehead::str maybe(Bag* b)
 
     // L83: if b:
     //          return f"some {len(b)}"
-    if (b != nullptr) {
+    if (b != snakehead::none) {
         snakehead::Int tmp_1 = snakehead::len_result(b->snk_u_ZuZulen_Zu());
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(83);
         if (tmp_1 != 0) {
@@ -255,7 +255,7 @@ snakehead::str maybe(Bag* b)
     }
     // L85: if not b:
     //          return "none or empty"
-    bool and_1 = b != nullptr;
+    bool and_1 = b != snakehead::none;
     if (and_1) {
         snakehead::Int tmp_3 = snakehead::len_result(b->snk_u_ZuZulen_Zu());
                 SNK_KEEP(tmp_3); SNK_CHECK_GC(85);

@@ -64,6 +64,8 @@ import snakehead_files;
 
 namespace snk::subprocess {
 
+using snakehead::operator*;
+
 // snakehead.ffi: the C types of the module's cdata
 constexpr snakehead::ffi::CType ffi_type_char_{"char", snakehead::ffi::CKind::number, sizeof(char),
         nullptr, -1, nullptr, nullptr, false};
@@ -465,16 +467,15 @@ void _close(snakehead::Int fd);
 snakehead::bytes _part(snakehead::Int fd);
 snakehead::bytes _joined(snakehead::list<snakehead::bytes> texts);
 snakehead::list<snakehead::str> _exec_path(
-        std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> env);
+        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> env);
 std::variant<snakehead::list<snakehead::str>, snakehead::str> _command(
         std::variant<::snk::snakehead_files::PathLike*, snakehead::list<snakehead::str>,
         snakehead::str> args, bool shell);
 CompletedProcess<snakehead::str>* _run_str(_snk_class_Popen_str* process,
-        std::variant<snakehead::str, std::monostate> input,
-        std::variant<double, std::monostate> timeout, bool check);
+        snakehead::Optional<snakehead::str> input, snakehead::Optional<double> timeout, bool check);
 CompletedProcess<snakehead::bytes>* _run_bytes(_snk_class_Popen_bytes* process,
-        std::variant<snakehead::bytes, std::monostate> input,
-        std::variant<double, std::monostate> timeout, bool check);
+        snakehead::Optional<snakehead::bytes> input, snakehead::Optional<double> timeout,
+        bool check);
 
 }  // namespace snk::subprocess
 
@@ -590,18 +591,17 @@ struct CompletedProcess : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     std::variant<snakehead::list<snakehead::str>, snakehead::str> args{};
     snakehead::Int returncode{};
-    std::variant<T, std::monostate> _stdout{};
-    std::variant<T, std::monostate> _stderr{};
+    snakehead::Optional<T> _stdout{};
+    snakehead::Optional<T> _stderr{};
     std::variant<snakehead::bytes, snakehead::str, std::monostate> _output{};
     std::variant<snakehead::bytes, snakehead::str, std::monostate> _errors{};
 
     // L170: def __init__(self, args: _Command, returncode: int, stdout: T | None = None, stderr: T
     //         | None = None) -> None:
     void init_(std::variant<snakehead::list<snakehead::str>, snakehead::str> args,
-            snakehead::Int returncode, std::variant<T, std::monostate> stdout_ =
-            std::variant<T, std::monostate>{std::in_place_index<1>},
-            std::variant<T, std::monostate> stderr_ =
-            std::variant<T, std::monostate>{std::in_place_index<1>});
+            snakehead::Int returncode, snakehead::Optional<T> stdout_ =
+            snakehead::Optional<T>{snakehead::nothing},
+            snakehead::Optional<T> stderr_ = snakehead::Optional<T>{snakehead::nothing});
 
     // L180: def stdout(self) -> T:
     T stdout_();
@@ -623,14 +623,13 @@ struct CompletedProcess : snakehead::Object {
 //         None = None) -> None:
 template <class T> void CompletedProcess<T>::init_(
         std::variant<snakehead::list<snakehead::str>, snakehead::str> args,
-        snakehead::Int returncode, std::variant<T, std::monostate> stdout_,
-        std::variant<T, std::monostate> stderr_)
+        snakehead::Int returncode, snakehead::Optional<T> stdout_, snakehead::Optional<T> stderr_)
 {
     this->args = snakehead::stored<std::variant<snakehead::list<snakehead::str>, snakehead::str>>(
             this, args);
     this->returncode = snakehead::stored<snakehead::Int>(this, returncode);
-    _stdout = snakehead::stored<std::variant<T, std::monostate>>(this, stdout_);
-    _stderr = snakehead::stored<std::variant<T, std::monostate>>(this, stderr_);
+    _stdout = snakehead::stored<snakehead::Optional<T>>(this, stdout_);
+    _stderr = snakehead::stored<snakehead::Optional<T>>(this, stderr_);
     _output = snakehead::stored<std::variant<snakehead::bytes, snakehead::str, std::monostate>>(
             this,
             std::variant<snakehead::bytes, snakehead::str, std::monostate>{std::in_place_index<2>});
@@ -644,8 +643,8 @@ template <class T> T CompletedProcess<T>::stdout_()
 {
     SNK_LIB_FRAME(T);
 
-    std::variant<T, std::monostate> out_ = _stdout;
-    if (out_.index() == 1) {
+    snakehead::Optional<T> out_ = _stdout;
+    if (out_ == snakehead::none) {
         // L183: raise TypeError("CompletedProcess.stdout is None: it was not captured (stdout=PIPE
         //         or capture_output=True)")
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
@@ -653,7 +652,7 @@ template <class T> T CompletedProcess<T>::stdout_()
                 "CompletedProcess.stdout is None: it was not captured (stdout=PIPE or capture_output=True)"))),
                 183);
     }
-    return *std::get_if<0>(&out_);
+    return *out_;
 }
 
 // L187: def stderr(self) -> T:
@@ -661,8 +660,8 @@ template <class T> T CompletedProcess<T>::stderr_()
 {
     SNK_LIB_FRAME(T);
 
-    std::variant<T, std::monostate> err = _stderr;
-    if (err.index() == 1) {
+    snakehead::Optional<T> err = _stderr;
+    if (err == snakehead::none) {
         // L190: raise TypeError("CompletedProcess.stderr is None: it was not captured (stderr=PIPE
         //         or capture_output=True)")
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
@@ -670,7 +669,7 @@ template <class T> T CompletedProcess<T>::stderr_()
                 "CompletedProcess.stderr is None: it was not captured (stderr=PIPE or capture_output=True)"))),
                 190);
     }
-    return *std::get_if<0>(&err);
+    return *err;
 }
 
 // L193: def __repr__(self) -> str:
@@ -688,20 +687,20 @@ template <class T> snakehead::str CompletedProcess<T>::repr_()
             snakehead::str(::snk::subprocess::union_repr_(args)), ", returncode=", returncode);
             SNK_CHECK(194);
     snakehead::str shown = value_1;  SNK_KEEP(shown);
-    if (_stdout.index() != 1) {
+    if (_stdout != snakehead::none) {
         // L196: shown += f", stdout={self._stdout!r}"
         SNK_REQUIRE(snakehead::holds_member<0>(_stdout, "field '_stdout' of 'CompletedProcess'",
                 "T", "T|NoneType"), 196);
-        snakehead::str tmp_1 = snakehead::str(repr_text(*std::get_if<0>(&_stdout)));
+        snakehead::str tmp_1 = snakehead::str(repr_text(*_stdout));
                 SNK_KEEP(tmp_1); SNK_CHECK(196);
         shown = snakehead::own::append(shown, shown_room, snakehead::format(", stdout=", tmp_1));
                 SNK_KEEP(shown, shown, tmp_1); SNK_DROP(tmp_1);
     }
-    if (_stderr.index() != 1) {
+    if (_stderr != snakehead::none) {
         // L198: shown += f", stderr={self._stderr!r}"
         SNK_REQUIRE(snakehead::holds_member<0>(_stderr, "field '_stderr' of 'CompletedProcess'",
                 "T", "T|NoneType"), 198);
-        snakehead::str tmp_2 = snakehead::str(repr_text(*std::get_if<0>(&_stderr)));
+        snakehead::str tmp_2 = snakehead::str(repr_text(*_stderr));
                 SNK_KEEP(tmp_2); SNK_CHECK(198);
         shown = snakehead::own::append(shown, shown_room, snakehead::format(", stderr=", tmp_2));
                 SNK_KEEP(shown, shown, tmp_2); SNK_DROP(tmp_2);
@@ -850,7 +849,7 @@ struct Popen : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     std::variant<snakehead::list<snakehead::str>, snakehead::str> args{};
     snakehead::Int pid{};
-    std::variant<snakehead::Int, std::monostate> returncode{};
+    snakehead::Optional<snakehead::Int> returncode{};
     snakehead::str encoding{};
     snakehead::str errors{};
     double _sigint_wait_secs{};
@@ -876,7 +875,7 @@ struct Popen : snakehead::Object {
             std::variant<::snk::snakehead_files::PathLike*, snakehead::str,
             std::monostate> executable, bool close_fds, bool shell,
             std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate> cwd,
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> env,
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> env,
             bool restore_signals, bool start_new_session, snakehead::list<snakehead::Int> pass_fds,
             snakehead::Int umask, snakehead::Int process_group, Pipes_* pipes);
 
@@ -890,19 +889,19 @@ struct Popen : snakehead::Object {
     // L530: def poll(self) -> int | None:
     // Check if child process has terminated. Set and return returncode
     // attribute.
-    std::variant<snakehead::Int, std::monostate> poll();
+    snakehead::Optional<snakehead::Int> poll();
 
     // L539: def _wait(self, timeout: float | None) -> int:
-    snakehead::Int _wait(std::variant<double, std::monostate> timeout);
+    snakehead::Int _wait(snakehead::Optional<double> timeout);
 
     // L554: def _wait_politely(self, timeout: float | None) -> None:
     // After a first ^C: the child, which most likely got it as well, has a moment to end.
-    void _wait_politely(std::variant<double, std::monostate> timeout);
+    void _wait_politely(snakehead::Optional<double> timeout);
 
     // L563: def wait(self, timeout: float | None = None) -> int:
     // Wait for child process to terminate; returns self.returncode.
-    snakehead::Int wait(std::variant<double, std::monostate> timeout =
-            std::variant<double, std::monostate>{std::in_place_index<1>});
+    snakehead::Int wait(snakehead::Optional<double> timeout =
+            snakehead::Optional<double>{snakehead::nothing});
 
     // L572: def send_signal(self, sig: int) -> None:
     // Send a signal to the process.
@@ -922,7 +921,7 @@ struct Popen : snakehead::Object {
 
     // L609: def _simple(self, input_given: bool, timeout: float | None) -> bool:
     // Whether one file at most is a pipe, and nothing else has to be watched.
-    bool _simple(bool input_given, std::variant<double, std::monostate> timeout);
+    bool _simple(bool input_given, snakehead::Optional<double> timeout);
 
     // L616: def _close_in(self) -> None:
     void _close_in();
@@ -930,11 +929,10 @@ struct Popen : snakehead::Object {
     // L623: def _exchange(self, data: bytes, timeout: float | None) -> None:
     // data to the child's input, its output and errors to _outs and _errs, all at once, and its
     //         end.
-    void _exchange(snakehead::bytes data, std::variant<double, std::monostate> timeout);
+    void _exchange(snakehead::bytes data, snakehead::Optional<double> timeout);
 
     // L638: def _all_at_once(self, data: bytes, timeout: float | None, endtime: float) -> None:
-    void _all_at_once(snakehead::bytes data, std::variant<double, std::monostate> timeout,
-            double endtime);
+    void _all_at_once(snakehead::bytes data, snakehead::Optional<double> timeout, double endtime);
 
     // L694: def _expired(self, timeout: float) -> TimeoutExpired:
     TimeoutExpired* _expired(double timeout);
@@ -952,8 +950,8 @@ template <class T> void Popen<T>::init_(
     this->args = snakehead::stored<std::variant<snakehead::list<snakehead::str>, snakehead::str>>(
             this, args);
     pid = 0;
-    returncode = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+    returncode = snakehead::stored<snakehead::Optional<snakehead::Int>>(this,
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
     this->encoding = snakehead::stored<snakehead::str>(this, encoding);
     this->errors = snakehead::stored<snakehead::str>(this, errors);
     _sigint_wait_secs = 0.25;  SNK_ROOTS_IN(snakehead::ctx(), this);
@@ -983,14 +981,14 @@ template <class T> void Popen<T>::_execute(
         std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate> executable,
         bool close_fds, bool shell,
         std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate> cwd,
-        std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> env,
+        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> env,
         bool restore_signals, bool start_new_session, snakehead::list<snakehead::Int> pass_fds,
         snakehead::Int umask, snakehead::Int process_group, Pipes_* pipes)
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS_IN(snakehead::ctx(), this, args, executable, cwd, env, pass_fds, umask, process_group,
             pipes, (snakehead::list<snakehead::str>) argv,
-            (std::variant<snakehead::str, std::monostate>) program, (snakehead::str) value_1,
+            (snakehead::Optional<snakehead::str>) program, (snakehead::str) value_1,
             (snakehead::str) name, (snakehead::Int) how, (snakehead::list<snakehead::bytes>) given,
             (snakehead::shadow::ErasedWide) snk_held_24,
             (snakehead::shadow::ErasedWide) snk_held_23, (snakehead::bytes) encode_path_1,
@@ -1013,35 +1011,35 @@ template <class T> void Popen<T>::_execute(
     snakehead::list<snakehead::str> argv = args.index() == 1
             ? snakehead::list<snakehead::str>{*std::get_if<1>(&args)}
             : (*std::get_if<0>(&args)).copy();  SNK_KEEP(argv, args); SNK_DROP(args);
-    std::variant<snakehead::str, std::monostate> program = executable.index() == 2
-            ? std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}
-            : std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
+    snakehead::Optional<snakehead::str> program = executable == snakehead::none
+            ? snakehead::Optional<snakehead::str>{snakehead::nothing}
+            : snakehead::Optional<snakehead::str>{snakehead::some,
             ::snk::snakehead_files::fspath(
             snakehead::union_cast<std::variant<::snk::snakehead_files::PathLike*, snakehead::str>>(
             executable))};  SNK_KEEP(program, executable);
     if (shell) {
         argv = snakehead::list<snakehead::str>{"/bin/sh", "-c"} + argv;  SNK_KEEP(argv);
-        if (program.index() != 1) {
-            argv.set_unchecked(0, *std::get_if<0>(&program));  SNK_KEEP(program);
+        if (program != snakehead::none) {
+            argv.set_unchecked(0, *program);  SNK_KEEP(program);
         }
     }
     // L476: name = argv[0] if program is None else program
     snakehead::str value_1;  SNK_KEEP(value_1);
-    if (program.index() == 1) {
+    if (program == snakehead::none) {
         snakehead::str item_1{};
         SNK_REQUIRE(argv.item(0, item_1), 476);
         value_1 = item_1;  SNK_KEEP(value_1);
     } else {
-        value_1 = *std::get_if<0>(&program);  SNK_KEEP(value_1, program);
+        value_1 = *program;  SNK_KEEP(value_1, program);
     }
             SNK_DROP(program);
     snakehead::str name = value_1;  SNK_KEEP(name); SNK_DROP(value_1);
     snakehead::Int how = 0;  SNK_KEEP(how);
     snakehead::list<snakehead::bytes> given;  SNK_KEEP(given);
-    if (env.index() != 1) {
+    if (env != snakehead::none) {
         how = how | snakehead::Int(ENV_);  SNK_KEEP(how);
         {
-            auto&& snk_held_24 = (*std::get_if<0>(&env)).items();  SNK_KEEP(snk_held_24, env);
+            auto&& snk_held_24 = (*env).items();  SNK_KEEP(snk_held_24, env);
             for (auto snk_held_23 : snk_held_24) {  SNK_KEEP(snk_held_23);
                 auto& [k, v] = snk_held_23;
                 if (k.contains("=")) {
@@ -1099,7 +1097,7 @@ template <class T> void Popen<T>::_execute(
             SNK_DROP(dirname_1);
     snakehead::bytes directory = snakehead::bytes_literal<"">();  SNK_KEEP(directory);
     snakehead::str where = "";  SNK_KEEP(where);
-    if (cwd.index() != 2) {
+    if (cwd != snakehead::none) {
         how = how | snakehead::Int(CWD_);  SNK_KEEP(how);
         where = ::snk::snakehead_files::fspath(
                 snakehead::union_cast<std::variant<::snk::snakehead_files::PathLike*,
@@ -1202,7 +1200,7 @@ template <class T> void Popen<T>::_failed(Pipes_* pipes)
         auto&& snk_held_26 = snakehead::list<::snk::io::IOBase*>{_in, _out, _err};
                 SNK_KEEP(snk_held_26);
         for (::snk::io::IOBase* f : snk_held_26) {  SNK_KEEP(f);
-            if (f != nullptr) {
+            if (f != snakehead::none) {
                 SNK_TRY {
                     f->close();  SNK_CHECK(517);
                 } SNK_EXCEPT(snakehead::OSError) {
@@ -1235,45 +1233,43 @@ template <class T> snakehead::str Popen<T>::repr_()
 // L530: def poll(self) -> int | None:
 // Check if child process has terminated. Set and return returncode
 // attribute.
-template <class T> std::variant<snakehead::Int, std::monostate> Popen<T>::poll()
+template <class T> snakehead::Optional<snakehead::Int> Popen<T>::poll()
 {
-    SNK_LIB_FRAME(std::variant<snakehead::Int, std::monostate>);
+    SNK_LIB_FRAME(snakehead::Optional<snakehead::Int>);
 
-    if (returncode.index() == 1) {
+    if (returncode == snakehead::none) {
         snakehead::Int code = snakehead::ffi::int_result(
                 snakehead::host_call(ffi_fn_snakehead_system_child_poll_, _record));
                 SNK_CHECK(534);
         if (code != RUNS_) {
-            returncode = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, code});
+            returncode = snakehead::stored<snakehead::Optional<snakehead::Int>>(this,
+                    snakehead::Optional<snakehead::Int>{snakehead::some, code});
         }
     }
     return returncode;
 }
 
 // L539: def _wait(self, timeout: float | None) -> int:
-template <class T> snakehead::Int Popen<T>::_wait(std::variant<double, std::monostate> timeout)
+template <class T> snakehead::Int Popen<T>::_wait(snakehead::Optional<double> timeout)
 {
     SNK_LIB_FRAME(snakehead::Int);
-    SNK_ROOTS_IN(snakehead::ctx(), this, (std::variant<snakehead::Int, std::monostate>) code,
+    SNK_ROOTS_IN(snakehead::ctx(), this, (snakehead::Optional<snakehead::Int>) code,
             (snakehead::Int) ms, (snakehead::Int) child_sleep_1);
 
-    double endtime = timeout.index() == 1 ? 0.0
-            : snakehead::time::perf_counter() + *std::get_if<0>(&timeout);
+    double endtime = timeout == snakehead::none ? 0.0 : snakehead::time::perf_counter() + *timeout;
     while (true) {
-        std::variant<snakehead::Int, std::monostate> code = poll();  SNK_KEEP(code); SNK_CHECK(542);
-        if (code.index() != 1) {
-            return *std::get_if<0>(&code);
+        snakehead::Optional<snakehead::Int> code = poll();  SNK_KEEP(code); SNK_CHECK(542);
+        if (code != snakehead::none) {
+            return *code;
         }
                 SNK_DROP(code);
         snakehead::Int ms = -1;  SNK_KEEP(ms);
-        if (timeout.index() != 1) {
+        if (timeout != snakehead::none) {
             double left = endtime - snakehead::time::perf_counter();
             if (left <= 0) {
                 // L549: raise TimeoutExpired(self.args, timeout)
                 TimeoutExpired* timeoutexpired_1 =
-                        snakehead::init_rooted(snakehead::make<TimeoutExpired>(), args,
-                        *std::get_if<0>(&timeout),
+                        snakehead::init_rooted(snakehead::make<TimeoutExpired>(), args, *timeout,
                         std::variant<snakehead::bytes, snakehead::str, std::monostate>{
                         std::in_place_index<2>},
                         std::variant<snakehead::bytes, snakehead::str, std::monostate>{
@@ -1298,37 +1294,34 @@ template <class T> snakehead::Int Popen<T>::_wait(std::variant<double, std::mono
 
 // L554: def _wait_politely(self, timeout: float | None) -> None:
 // After a first ^C: the child, which most likely got it as well, has a moment to end.
-template <class T> void Popen<T>::_wait_politely(std::variant<double, std::monostate> timeout)
+template <class T> void Popen<T>::_wait_politely(snakehead::Optional<double> timeout)
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), this);
 
-    double moment = timeout.index() == 1 ? _sigint_wait_secs
-            : snakehead::min_of<double>(_sigint_wait_secs, *std::get_if<0>(&timeout));
+    double moment = timeout == snakehead::none ? _sigint_wait_secs
+            : snakehead::min_of<double>(_sigint_wait_secs, *timeout);
     _sigint_wait_secs = 0.0;
     SNK_TRY {
-        _wait(std::variant<double, std::monostate>{std::in_place_index<0>, moment});
-                SNK_CHECK(559);
+        _wait(snakehead::Optional<double>{snakehead::some, moment});  SNK_CHECK(559);
     } SNK_EXCEPT(TimeoutExpired) {
     } SNK_END_TRY
 }
 
 // L563: def wait(self, timeout: float | None = None) -> int:
 // Wait for child process to terminate; returns self.returncode.
-template <class T> snakehead::Int Popen<T>::wait(std::variant<double, std::monostate> timeout)
+template <class T> snakehead::Int Popen<T>::wait(snakehead::Optional<double> timeout)
 {
     SNK_LIB_FRAME(snakehead::Int);
 
     snakehead::Int result = 0;  SNK_ROOTS_IN(snakehead::ctx(), this, result);
-    double endtime = timeout.index() == 1 ? 0.0
-            : snakehead::time::perf_counter() + *std::get_if<0>(&timeout);
+    double endtime = timeout == snakehead::none ? 0.0 : snakehead::time::perf_counter() + *timeout;
     SNK_TRY {
         // L567: return self._wait(timeout)
         snakehead::Int _wait_1 = _wait(timeout);  SNK_CHECK(567);
         result = _wait_1;  SNK_KEEP(result);
     } SNK_EXCEPT(snakehead::KeyboardInterrupt) {
-        _wait_politely(timeout.index() == 1
-                ? std::variant<double, std::monostate>{std::in_place_index<1>}
-                : std::variant<double, std::monostate>{std::in_place_index<0>,
+        _wait_politely(timeout == snakehead::none ? snakehead::Optional<double>{snakehead::nothing}
+                : snakehead::Optional<double>{snakehead::some,
                 endtime - snakehead::time::perf_counter()});  SNK_CHECK(569);
         // L570: raise
         SNK_REQUIRE(snakehead::reraise(), 570);  SNK_PASS();
@@ -1346,9 +1339,9 @@ template <class T> void Popen<T>::send_signal(snakehead::Int sig)
     //           r = lib.child_signal(self._record, sig)
     //           if r < 0:
     //               raise os_error(r)
-    std::variant<snakehead::Int, std::monostate> poll_1 = poll();  SNK_CHECK(574);
+    snakehead::Optional<snakehead::Int> poll_1 = poll();  SNK_CHECK(574);
             SNK_ROOTS_IN(snakehead::ctx(), this, sig, poll_1, (snakehead::Int) r);
-    if (poll_1.index() == 1) {
+    if (poll_1 == snakehead::none) {
         snakehead::Int r = snakehead::ffi::int_result(
                 snakehead::host_call(ffi_fn_snakehead_system_child_signal_, _record, sig));
                 SNK_KEEP(r, sig); SNK_CHECK(575);
@@ -1384,18 +1377,18 @@ template <class T> void Popen<T>::snk_u_Zuleave(bool interrupted)
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), this);
 
-    if (_out != nullptr) {
+    if (_out != snakehead::none) {
         // L592: self._out.close()
         SNK_REQUIRE(snakehead::not_none_attr_ok(_out, "close"), 592);
         snakehead::not_none(_out)->close();  SNK_CHECK(592);
     }
-    if (_err != nullptr) {
+    if (_err != snakehead::none) {
         // L594: self._err.close()
         SNK_REQUIRE(snakehead::not_none_attr_ok(_err, "close"), 594);
         snakehead::not_none(_err)->close();  SNK_CHECK(594);
     }
     SNK_TRY {
-        if (_in != nullptr) {
+        if (_in != snakehead::none) {
             // L597: self._in.close()
             SNK_REQUIRE(snakehead::not_none_attr_ok(_in, "close"), 597);
             snakehead::not_none(_in)->close();  SNK_CHECK(597);
@@ -1403,19 +1396,17 @@ template <class T> void Popen<T>::snk_u_Zuleave(bool interrupted)
     } SNK_FINALLY {
         if (interrupted) {
             if (_sigint_wait_secs > 0) {
-                _wait_politely(std::variant<double, std::monostate>{std::in_place_index<1>});
-                        SNK_CHECK(602);
+                _wait_politely(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(602);
             }
         } else {
-            wait(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(605);
+            wait(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(605);
         }
     } SNK_END_TRY
 }
 
 // L609: def _simple(self, input_given: bool, timeout: float | None) -> bool:
 // Whether one file at most is a pipe, and nothing else has to be watched.
-template <class T> bool Popen<T>::_simple(bool input_given,
-        std::variant<double, std::monostate> timeout)
+template <class T> bool Popen<T>::_simple(bool input_given, snakehead::Optional<double> timeout)
 {
     SNK_LIB_FRAME(bool);
 
@@ -1425,9 +1416,10 @@ template <class T> bool Popen<T>::_simple(bool input_given,
                 snakehead::box(snakehead::str("Cannot send input after starting communication"))),
                 612);
     }
-    std::int64_t pipes = snakehead::Int(_in != nullptr).value() +
-            snakehead::Int(_out != nullptr).value() + snakehead::Int(_err != nullptr).value();
-    return timeout.index() == 1 && !_communication_started && pipes <= 1;
+    std::int64_t pipes = snakehead::Int(_in != snakehead::none).value() +
+            snakehead::Int(_out != snakehead::none).value() +
+            snakehead::Int(_err != snakehead::none).value();
+    return timeout == snakehead::none && !_communication_started && pipes <= 1;
 }
 
 // L616: def _close_in(self) -> None:
@@ -1436,7 +1428,7 @@ template <class T> void Popen<T>::_close_in()
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), this);
 
     SNK_TRY {
-        if (_in != nullptr) {
+        if (_in != snakehead::none) {
             // L619: self._in.close()
             SNK_REQUIRE(snakehead::not_none_attr_ok(_in, "close"), 619);
             snakehead::not_none(_in)->close();  SNK_CHECK(619);
@@ -1448,18 +1440,16 @@ template <class T> void Popen<T>::_close_in()
 // L623: def _exchange(self, data: bytes, timeout: float | None) -> None:
 // data to the child's input, its output and errors to _outs and _errs, all at once, and its end.
 template <class T> void Popen<T>::_exchange(snakehead::bytes data,
-        std::variant<double, std::monostate> timeout)
+        snakehead::Optional<double> timeout)
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), this, data);
 
-    double endtime = timeout.index() == 1 ? 0.0
-            : snakehead::time::perf_counter() + *std::get_if<0>(&timeout);
+    double endtime = timeout == snakehead::none ? 0.0 : snakehead::time::perf_counter() + *timeout;
     SNK_TRY {
         _all_at_once(data, timeout, endtime);  SNK_CHECK(627);
     } SNK_EXCEPT(snakehead::KeyboardInterrupt) {
-        _wait_politely(timeout.index() == 1
-                ? std::variant<double, std::monostate>{std::in_place_index<1>}
-                : std::variant<double, std::monostate>{std::in_place_index<0>,
+        _wait_politely(timeout == snakehead::none ? snakehead::Optional<double>{snakehead::nothing}
+                : snakehead::Optional<double>{snakehead::some,
                 endtime - snakehead::time::perf_counter()});  SNK_CHECK(629);
         // L630: raise
         SNK_REQUIRE(snakehead::reraise(), 630);  SNK_PASS();
@@ -1467,14 +1457,14 @@ template <class T> void Popen<T>::_exchange(snakehead::bytes data,
         _communication_started = true;
     } SNK_END_GUARD  SNK_DROP(data); SNK_PASS();
     SNK_TRY {
-        wait(timeout.index() == 1 ? std::variant<double, std::monostate>{std::in_place_index<1>}
-                : std::variant<double, std::monostate>{std::in_place_index<0>,
+        wait(timeout == snakehead::none ? snakehead::Optional<double>{snakehead::nothing}
+                : snakehead::Optional<double>{snakehead::some,
                 endtime - snakehead::time::perf_counter()});  SNK_CHECK(634);
     } SNK_EXCEPT(TimeoutExpired) {
         // L636: raise TimeoutExpired(self.args, 0.0 if timeout is None else timeout) from None
         TimeoutExpired* timeoutexpired_1 =
                 snakehead::init_rooted(snakehead::make<TimeoutExpired>(), args,
-                timeout.index() == 1 ? 0.0 : *std::get_if<0>(&timeout),
+                timeout == snakehead::none ? 0.0 : *timeout,
                 std::variant<snakehead::bytes, snakehead::str, std::monostate>{
                 std::in_place_index<2>},
                 std::variant<snakehead::bytes, snakehead::str, std::monostate>{
@@ -1485,7 +1475,7 @@ template <class T> void Popen<T>::_exchange(snakehead::bytes data,
 
 // L638: def _all_at_once(self, data: bytes, timeout: float | None, endtime: float) -> None:
 template <class T> void Popen<T>::_all_at_once(snakehead::bytes data,
-        std::variant<double, std::monostate> timeout, double endtime)
+        snakehead::Optional<double> timeout, double endtime)
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS_IN(snakehead::ctx(), this, data, (snakehead::Int) into, (snakehead::Int) out_,
@@ -1500,7 +1490,7 @@ template <class T> void Popen<T>::_all_at_once(snakehead::bytes data,
         //               pass   # communicate() must ignore BrokenPipeError.
         //           if not data:
         //               self._close_in()
-        if (_in != nullptr) {
+        if (_in != snakehead::none) {
             SNK_REQUIRE(snakehead::not_none_attr_ok(_in, "closed"), 640);
             bool closed_1 = snakehead::not_none(_in)->closed();  SNK_CHECK(640);
             if (!closed_1) {
@@ -1524,7 +1514,7 @@ template <class T> void Popen<T>::_all_at_once(snakehead::bytes data,
         snakehead::Int err = -1;  SNK_KEEP(err);
         // L652: if self._in is not None and not self._in.closed and self._input:
         //           into = self._in.fileno()
-        if (_in != nullptr) {
+        if (_in != snakehead::none) {
             SNK_REQUIRE(snakehead::not_none_attr_ok(_in, "closed"), 652);
             bool closed_2 = snakehead::not_none(_in)->closed();  SNK_CHECK(652);
             if (!closed_2 && snakehead::len(_input) != 0) {
@@ -1535,7 +1525,7 @@ template <class T> void Popen<T>::_all_at_once(snakehead::bytes data,
         }
         // L654: if self._out is not None and not self._out.closed:
         //           out = self._out.fileno()
-        if (_out != nullptr) {
+        if (_out != snakehead::none) {
             SNK_REQUIRE(snakehead::not_none_attr_ok(_out, "closed"), 654);
             bool closed_3 = snakehead::not_none(_out)->closed();  SNK_CHECK(654);
             if (!closed_3) {
@@ -1546,7 +1536,7 @@ template <class T> void Popen<T>::_all_at_once(snakehead::bytes data,
         }
         // L656: if self._err is not None and not self._err.closed:
         //           err = self._err.fileno()
-        if (_err != nullptr) {
+        if (_err != snakehead::none) {
             SNK_REQUIRE(snakehead::not_none_attr_ok(_err, "closed"), 656);
             bool closed_4 = snakehead::not_none(_err)->closed();  SNK_CHECK(656);
             if (!closed_4) {
@@ -1559,11 +1549,11 @@ template <class T> void Popen<T>::_all_at_once(snakehead::bytes data,
             return;
         }
         snakehead::Int ms = -1;  SNK_KEEP(ms);
-        if (timeout.index() != 1) {
+        if (timeout != snakehead::none) {
             double left = endtime - snakehead::time::perf_counter();
             if (left <= 0) {
                 // L664: raise self._expired(timeout)
-                TimeoutExpired* _expired_1 = _expired(*std::get_if<0>(&timeout));  SNK_CHECK(664);
+                TimeoutExpired* _expired_1 = _expired(*timeout);  SNK_CHECK(664);
                 SNK_RAISE(_expired_1, 664);
             }
             // L665: ms = int(left * 1000) + 1
@@ -1583,9 +1573,9 @@ template <class T> void Popen<T>::_all_at_once(snakehead::bytes data,
                     SNK_CHECK(671);
             SNK_RAISE(os_error_1, 671);
         }
-        if (timeout.index() != 1 && snakehead::time::perf_counter() > endtime) {
+        if (timeout != snakehead::none && snakehead::time::perf_counter() > endtime) {
             // L673: raise self._expired(timeout)
-            TimeoutExpired* _expired_2 = _expired(*std::get_if<0>(&timeout));  SNK_CHECK(673);
+            TimeoutExpired* _expired_2 = _expired(*timeout);  SNK_CHECK(673);
             SNK_RAISE(_expired_2, 673);
         }
         if (static_cast<std::int64_t>(ready.low_bits() & 1ULL) != 0) {
@@ -1608,7 +1598,7 @@ template <class T> void Popen<T>::_all_at_once(snakehead::bytes data,
             part = ::snk::subprocess::_part(out_);  SNK_KEEP(part); SNK_CHECK(682);
             if (snakehead::len(part) != 0) {
                 _outs.append(part);
-            } else if (_out != nullptr) {
+            } else if (_out != snakehead::none) {
                 // L686: self._out.close()
                 SNK_REQUIRE(snakehead::not_none_attr_ok(_out, "close"), 686);
                 snakehead::not_none(_out)->close();  SNK_CHECK(686);
@@ -1618,7 +1608,7 @@ template <class T> void Popen<T>::_all_at_once(snakehead::bytes data,
             part = ::snk::subprocess::_part(err);  SNK_KEEP(part); SNK_CHECK(688);
             if (snakehead::len(part) != 0) {
                 _errs.append(part);
-            } else if (_err != nullptr) {
+            } else if (_err != snakehead::none) {
                 // L692: self._err.close()
                 SNK_REQUIRE(snakehead::not_none_attr_ok(_err, "close"), 692);
                 snakehead::not_none(_err)->close();  SNK_CHECK(692);
@@ -1697,9 +1687,9 @@ struct _snk_class_Popen_bytes : Popen<snakehead::bytes> {
             std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate> stderr_,
             bool close_fds, bool shell,
             std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate> cwd,
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> env,
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> env,
             bool restore_signals, bool start_new_session, snakehead::list<snakehead::Int> pass_fds,
-            snakehead::Int umask, std::variant<snakehead::Int, std::monostate> process_group);
+            snakehead::Int umask, snakehead::Optional<snakehead::Int> process_group);
 
     // L760: def text_mode(self) -> bool:
     SNK_SMALL bool text_mode();
@@ -1734,10 +1724,9 @@ struct _snk_class_Popen_bytes : Popen<snakehead::bytes> {
     //
     // Snakehead: of a file that is no pipe, an empty text or bytes, where CPython gives None.
     std::pair<snakehead::bytes, snakehead::bytes> communicate(
-            std::variant<snakehead::bytes, std::monostate> input =
-            std::variant<snakehead::bytes, std::monostate>{std::in_place_index<1>},
-            std::variant<double, std::monostate> timeout =
-            std::variant<double, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::bytes> input =
+            snakehead::Optional<snakehead::bytes>{snakehead::nothing},
+            snakehead::Optional<double> timeout = snakehead::Optional<double>{snakehead::nothing});
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -1765,13 +1754,13 @@ struct _snk_class_Popen_str : Popen<snakehead::str> {
             std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate> stderr_,
             bool close_fds, bool shell,
             std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate> cwd,
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> env,
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> env,
             bool restore_signals, bool start_new_session, snakehead::list<snakehead::Int> pass_fds,
-            snakehead::Int umask, std::variant<snakehead::Int, std::monostate> process_group,
-            std::variant<snakehead::str, std::monostate> encoding =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate> errors =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            snakehead::Int umask, snakehead::Optional<snakehead::Int> process_group,
+            snakehead::Optional<snakehead::str> encoding =
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str> errors =
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
 
     // L848: def _reader(self, raw: io.FileIO, bufsize: int) -> io.TextIOWrapper:
     SNK_SMALL ::snk::io::TextIOWrapper* _reader(::snk::io::FileIO* raw, snakehead::Int bufsize);
@@ -1813,10 +1802,9 @@ struct _snk_class_Popen_str : Popen<snakehead::str> {
     //
     // Snakehead: of a file that is no pipe, an empty text or bytes, where CPython gives None.
     std::pair<snakehead::str, snakehead::str> communicate(
-            std::variant<snakehead::str, std::monostate> input =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<double, std::monostate> timeout =
-            std::variant<double, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::str> input =
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<double> timeout = snakehead::Optional<double>{snakehead::nothing});
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -1849,18 +1837,17 @@ snakehead::bytes _joined(snakehead::list<snakehead::bytes> texts);
 
 // L393: def _exec_path(env: dict[str, str] | None) -> list[str]:
 snakehead::list<snakehead::str> _exec_path(
-        std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> env);
+        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> env);
 
 // L698: def _checked(stdout: _File, startupinfo: int | None, creationflags: int) -> None:
 void _checked(std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate> stdout_,
-        std::variant<snakehead::Int, std::monostate> startupinfo, snakehead::Int creationflags);
+        snakehead::Optional<snakehead::Int> startupinfo, snakehead::Int creationflags);
 
 // L705: def _text_mode(encoding: str | None, errors: str | None, text: bool | None,
 //         universal_newlines: bool | None) -> bool:
-bool _text_mode(std::variant<snakehead::str, std::monostate> encoding,
-        std::variant<snakehead::str, std::monostate> errors,
-        std::variant<bool, std::monostate> text,
-        std::variant<bool, std::monostate> universal_newlines);
+bool _text_mode(snakehead::Optional<snakehead::str> encoding,
+        snakehead::Optional<snakehead::str> errors, snakehead::Optional<bool> text,
+        snakehead::Optional<bool> universal_newlines);
 
 // L916: def _command(args: _Command | os.PathLike[str], shell: bool) -> _Command:
 // args, a path as its text.
@@ -1894,37 +1881,34 @@ std::variant<_snk_class_Popen_bytes*, _snk_class_Popen_str*> _snk_new_Popen(
         std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{std::in_place_index<2>},
         std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate> stderr_ =
         std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{std::in_place_index<2>},
-        std::variant<snakehead::Int, std::monostate> preexec_fn =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, bool close_fds = true,
+        snakehead::Optional<snakehead::Int> preexec_fn =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing}, bool close_fds = true,
         bool shell = false,
         std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate> cwd =
         std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
         std::in_place_index<2>},
-        std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> env =
-        std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-        std::in_place_index<1>}, std::variant<bool, std::monostate> universal_newlines =
-        std::variant<bool, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::Int, std::monostate> startupinfo =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-        snakehead::Int creationflags = 0, bool restore_signals = true,
-        bool start_new_session = false,
-        std::variant<snakehead::list<snakehead::Int>, std::monostate> pass_fds =
-        std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<1>},
-        std::variant<bool, std::monostate> text =
-        std::variant<bool, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::str, std::monostate> encoding =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::str, std::monostate> errors =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::Int, std::monostate> user =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::Int, std::monostate> group =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::Int, std::monostate> extra_groups =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-        snakehead::Int umask = -1, snakehead::Int pipesize = -1,
-        std::variant<snakehead::Int, std::monostate> process_group =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> env =
+        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{snakehead::nothing},
+        snakehead::Optional<bool> universal_newlines =
+        snakehead::Optional<bool>{snakehead::nothing},
+        snakehead::Optional<snakehead::Int> startupinfo =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing}, snakehead::Int creationflags = 0,
+        bool restore_signals = true, bool start_new_session = false,
+        snakehead::Optional<snakehead::list<snakehead::Int>> pass_fds =
+        snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing},
+        snakehead::Optional<bool> text = snakehead::Optional<bool>{snakehead::nothing},
+        snakehead::Optional<snakehead::str> encoding =
+        snakehead::Optional<snakehead::str>{snakehead::nothing},
+        snakehead::Optional<snakehead::str> errors =
+        snakehead::Optional<snakehead::str>{snakehead::nothing},
+        snakehead::Optional<snakehead::Int> user =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing},
+        snakehead::Optional<snakehead::Int> group =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing},
+        snakehead::Optional<snakehead::Int> extra_groups =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing}, snakehead::Int umask = -1,
+        snakehead::Int pipesize = -1, snakehead::Optional<snakehead::Int> process_group =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
 }  // namespace snk::subprocess
 
@@ -1991,41 +1975,38 @@ std::variant<CompletedProcess<snakehead::bytes>*, CompletedProcess<snakehead::st
         std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{std::in_place_index<2>},
         std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate> stderr_ =
         std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{std::in_place_index<2>},
-        std::variant<snakehead::Int, std::monostate> preexec_fn =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, bool close_fds = true,
+        snakehead::Optional<snakehead::Int> preexec_fn =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing}, bool close_fds = true,
         bool shell = false,
         std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate> cwd =
         std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
         std::in_place_index<2>},
-        std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> env =
-        std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-        std::in_place_index<1>}, std::variant<bool, std::monostate> universal_newlines =
-        std::variant<bool, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::Int, std::monostate> startupinfo =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-        snakehead::Int creationflags = 0, bool restore_signals = true,
-        bool start_new_session = false,
-        std::variant<snakehead::list<snakehead::Int>, std::monostate> pass_fds =
-        std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<1>},
+        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> env =
+        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{snakehead::nothing},
+        snakehead::Optional<bool> universal_newlines =
+        snakehead::Optional<bool>{snakehead::nothing},
+        snakehead::Optional<snakehead::Int> startupinfo =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing}, snakehead::Int creationflags = 0,
+        bool restore_signals = true, bool start_new_session = false,
+        snakehead::Optional<snakehead::list<snakehead::Int>> pass_fds =
+        snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing},
         std::variant<snakehead::bytes, snakehead::str, std::monostate> input =
         std::variant<snakehead::bytes, snakehead::str, std::monostate>{std::in_place_index<2>},
-        bool capture_output = false, std::variant<double, std::monostate> timeout =
-        std::variant<double, std::monostate>{std::in_place_index<1>}, bool check = false,
-        std::variant<bool, std::monostate> text =
-        std::variant<bool, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::str, std::monostate> encoding =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::str, std::monostate> errors =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::Int, std::monostate> user =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::Int, std::monostate> group =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::Int, std::monostate> extra_groups =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-        snakehead::Int umask = -1, snakehead::Int pipesize = -1,
-        std::variant<snakehead::Int, std::monostate> process_group =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+        bool capture_output = false, snakehead::Optional<double> timeout =
+        snakehead::Optional<double>{snakehead::nothing}, bool check = false,
+        snakehead::Optional<bool> text = snakehead::Optional<bool>{snakehead::nothing},
+        snakehead::Optional<snakehead::str> encoding =
+        snakehead::Optional<snakehead::str>{snakehead::nothing},
+        snakehead::Optional<snakehead::str> errors =
+        snakehead::Optional<snakehead::str>{snakehead::nothing},
+        snakehead::Optional<snakehead::Int> user =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing},
+        snakehead::Optional<snakehead::Int> group =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing},
+        snakehead::Optional<snakehead::Int> extra_groups =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing}, snakehead::Int umask = -1,
+        snakehead::Int pipesize = -1, snakehead::Optional<snakehead::Int> process_group =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
 }  // namespace snk::subprocess
 
@@ -2034,14 +2015,13 @@ namespace snk::subprocess {
 // L1119: def _run_str(process: Popen[str], input: str | None, timeout: float | None, check: bool)
 //         -> CompletedProcess[str]:
 CompletedProcess<snakehead::str>* _run_str(_snk_class_Popen_str* process,
-        std::variant<snakehead::str, std::monostate> input,
-        std::variant<double, std::monostate> timeout, bool check);
+        snakehead::Optional<snakehead::str> input, snakehead::Optional<double> timeout, bool check);
 
 // L1141: def _run_bytes(process: Popen[bytes], input: bytes | None, timeout: float | None, check:
 //         bool) -> CompletedProcess[bytes]:
 CompletedProcess<snakehead::bytes>* _run_bytes(_snk_class_Popen_bytes* process,
-        std::variant<snakehead::bytes, std::monostate> input,
-        std::variant<double, std::monostate> timeout, bool check);
+        snakehead::Optional<snakehead::bytes> input, snakehead::Optional<double> timeout,
+        bool check);
 
 }  // namespace snk::subprocess
 
@@ -2074,39 +2054,35 @@ snakehead::Int call(
         std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{std::in_place_index<2>},
         std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate> stderr_ =
         std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{std::in_place_index<2>},
-        std::variant<snakehead::Int, std::monostate> preexec_fn =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, bool close_fds = true,
+        snakehead::Optional<snakehead::Int> preexec_fn =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing}, bool close_fds = true,
         bool shell = false,
         std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate> cwd =
         std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
         std::in_place_index<2>},
-        std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> env =
-        std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-        std::in_place_index<1>}, std::variant<bool, std::monostate> universal_newlines =
-        std::variant<bool, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::Int, std::monostate> startupinfo =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-        snakehead::Int creationflags = 0, bool restore_signals = true,
-        bool start_new_session = false,
-        std::variant<snakehead::list<snakehead::Int>, std::monostate> pass_fds =
-        std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<1>},
-        std::variant<double, std::monostate> timeout =
-        std::variant<double, std::monostate>{std::in_place_index<1>},
-        std::variant<bool, std::monostate> text =
-        std::variant<bool, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::str, std::monostate> encoding =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::str, std::monostate> errors =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::Int, std::monostate> user =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::Int, std::monostate> group =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::Int, std::monostate> extra_groups =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-        snakehead::Int umask = -1, snakehead::Int pipesize = -1,
-        std::variant<snakehead::Int, std::monostate> process_group =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> env =
+        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{snakehead::nothing},
+        snakehead::Optional<bool> universal_newlines =
+        snakehead::Optional<bool>{snakehead::nothing},
+        snakehead::Optional<snakehead::Int> startupinfo =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing}, snakehead::Int creationflags = 0,
+        bool restore_signals = true, bool start_new_session = false,
+        snakehead::Optional<snakehead::list<snakehead::Int>> pass_fds =
+        snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing},
+        snakehead::Optional<double> timeout = snakehead::Optional<double>{snakehead::nothing},
+        snakehead::Optional<bool> text = snakehead::Optional<bool>{snakehead::nothing},
+        snakehead::Optional<snakehead::str> encoding =
+        snakehead::Optional<snakehead::str>{snakehead::nothing},
+        snakehead::Optional<snakehead::str> errors =
+        snakehead::Optional<snakehead::str>{snakehead::nothing},
+        snakehead::Optional<snakehead::Int> user =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing},
+        snakehead::Optional<snakehead::Int> group =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing},
+        snakehead::Optional<snakehead::Int> extra_groups =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing}, snakehead::Int umask = -1,
+        snakehead::Int pipesize = -1, snakehead::Optional<snakehead::Int> process_group =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
 // ../../stdlib/subprocess.py's top, which the initialisation runs.
 void snk_h_top();

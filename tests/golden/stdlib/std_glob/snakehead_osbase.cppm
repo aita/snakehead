@@ -32,6 +32,8 @@ import snakehead_files;
 
 namespace snk::snakehead_osbase {
 
+using snakehead::operator*;
+
 // snakehead.ffi: the C types of the module's cdata
 constexpr snakehead::ffi::CType ffi_type_char_{"char", snakehead::ffi::CKind::number, sizeof(char),
         nullptr, -1, nullptr, nullptr, false};
@@ -491,9 +493,9 @@ struct Environ : snakehead::Object {
 
     snakehead::str repr_();
 
-    SNK_SMALL std::variant<snakehead::str, std::monostate> get(snakehead::str key,
-            std::variant<snakehead::str, std::monostate> default_ =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+    SNK_SMALL snakehead::Optional<snakehead::str> get(snakehead::str key,
+            snakehead::Optional<snakehead::str> default_ =
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
 
     SNK_SMALL snakehead::list<snakehead::str> keys();
 
@@ -505,9 +507,9 @@ struct Environ : snakehead::Object {
 
     snakehead::str setdefault(snakehead::str key, snakehead::str value);
 
-    std::variant<snakehead::str, std::monostate> pop(snakehead::str key,
-            std::variant<snakehead::str, std::monostate> default_ =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+    snakehead::Optional<snakehead::str> pop(snakehead::str key,
+            snakehead::Optional<snakehead::str> default_ =
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
 
     void update(snakehead::dict<snakehead::str, snakehead::str> other);
 

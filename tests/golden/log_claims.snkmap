@@ -1,14 +1,14 @@
 snakehead-sourcemap 1
 file _snakehead_log.cppm ../../stdlib/_snakehead_log.py
-81 129 class Record:
-172 173 class _BuiltIn:
-187 207 class _Planned:
-202 226 class _Streamed:
-226 238 class _Std:
-245 342 class _State:
-264 427 class Capture:
-283 441 class _Capturing:
-304 469 class Logger:
+87 129 class Record:
+178 173 class _BuiltIn:
+193 207 class _Planned:
+208 226 class _Streamed:
+232 238 class _Std:
+251 342 class _State:
+270 427 class Capture:
+289 441 class _Capturing:
+310 469 class Logger:
 file _snakehead_log.impl.cpp ../../stdlib/_snakehead_log.py
 55 145 def with_values(self) -> Record:
 60 147 return self._with_values({})
@@ -164,53 +164,53 @@ file _snakehead_log.impl.cpp ../../stdlib/_snakehead_log.py
 740 377 thread = _thread()
 741 378 stack = _state.stacks.get(thread)
 745 379 sink = stack[-1] if stack is not None else _state.sink
-756 380 sink(Record(_now(), level, logger, msg, values, file, line, func, thread, "", "", ""))
-l 740 759
-760 382 _sink_raised(e)
-l 760 761
-762 384 _leave_sink()
-l 762 763
-773 387 def _push(sink: Sink) -> None:
-779 388 b = _known(sink)
-780 389 thread = _thread()
-781 390 stack = _state.stacks.get(thread)
-783 391 if stack is None:
-784 392 _state.stacks[thread] = [sink]
-787 394 stack.append(sink)
-790 395 _set_deliver(_deliver)
-791 396 _push_route(b.plan, b.low)
-795 399 def _pop() -> None:
-799 400 _pop_route()
-800 401 thread = _thread()
-801 402 stack = _state.stacks.get(thread)
-803 403 if stack is not None:
-804 404 stack.pop()
-805 405 if not stack:
-806 406 del _state.stacks[thread]
-817 453 def capture() -> _Capturing:
-819 455 return _Capturing()
-827 464 def _untyped() -> None:
-833 465 raise TypeError("snakehead.log: a call that logs is made where the program is compiled, which needs the Logger's type: annotate it (x: log.Logger)")
-844 515 def _logger(name: str, values: dict[str, Any]) -> Logger:
-847 516 return Logger(name, values)
-851 519 def debug(msg: str, /) -> None:
-855 520 _untyped()
-856 521 _deliver({}, "", DEBUG, msg, "", 0, "")
-861 524 def info(msg: str, /) -> None:
-865 525 _untyped()
-866 526 _deliver({}, "", INFO, msg, "", 0, "")
-871 548 def bind() -> Logger:
-873 549 return _logger("", {})
-877 552 def logger(name: str, /) -> Logger:
-881 553 return _logger(name, {})
-885 185 _made: Final[list[_BuiltIn]] = []
-893 348 _state: Final = _State()
-895 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
-909 185 _made: Final[list[_BuiltIn]] = []
+755 380 sink(Record(_now(), level, logger, msg, values, file, line, func, thread, "", "", ""))
+l 740 758
+759 382 _sink_raised(e)
+l 759 760
+761 384 _leave_sink()
+l 761 762
+772 387 def _push(sink: Sink) -> None:
+778 388 b = _known(sink)
+779 389 thread = _thread()
+780 390 stack = _state.stacks.get(thread)
+782 391 if stack is None:
+783 392 _state.stacks[thread] = [sink]
+786 394 stack.append(sink)
+789 395 _set_deliver(_deliver)
+790 396 _push_route(b.plan, b.low)
+794 399 def _pop() -> None:
+798 400 _pop_route()
+799 401 thread = _thread()
+800 402 stack = _state.stacks.get(thread)
+802 403 if stack is not None:
+803 404 stack.pop()
+804 405 if not stack:
+805 406 del _state.stacks[thread]
+816 453 def capture() -> _Capturing:
+818 455 return _Capturing()
+826 464 def _untyped() -> None:
+832 465 raise TypeError("snakehead.log: a call that logs is made where the program is compiled, which needs the Logger's type: annotate it (x: log.Logger)")
+843 515 def _logger(name: str, values: dict[str, Any]) -> Logger:
+846 516 return Logger(name, values)
+850 519 def debug(msg: str, /) -> None:
+854 520 _untyped()
+855 521 _deliver({}, "", DEBUG, msg, "", 0, "")
+860 524 def info(msg: str, /) -> None:
+864 525 _untyped()
+865 526 _deliver({}, "", INFO, msg, "", 0, "")
+870 548 def bind() -> Logger:
+872 549 return _logger("", {})
+876 552 def logger(name: str, /) -> Logger:
+880 553 return _logger(name, {})
+884 185 _made: Final[list[_BuiltIn]] = []
+892 348 _state: Final = _State()
+894 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
+908 185 _made: Final[list[_BuiltIn]] = []
 file log_claims.cppm log_claims.py
 0 68 main()
-23 10 class Node:
-40 33 def walk() -> Iterator[int]:
+29 10 class Node:
+46 33 def walk() -> Iterator[int]:
 file log_claims.impl.cpp log_claims.py
 0 68 main()
 23 11 def __init__(self, name: str) -> None:
@@ -219,55 +219,55 @@ file log_claims.impl.cpp log_claims.py
 30 15 def __repr__(self) -> str:
 35 16 self.shown += 1
 36 17 log.info("shown", name=self.name)
-54 18 return f"Node({self.name}, {self.shown})"
-f 31 57 15 __repr__
-68 35 log.info("before")
-82 36 yield 1
-92 37 yield 2
-c 63 104 33 walk
-119 34 try:
-127 39 log.info("closed")
-141 34 try:
-c 108 150 33 walk
-187 22 def quiet(n: int) -> None:
-198 23 log.info("cannot raise", n=n)
-210 24 log.bind(a=1).warning("nor here", ns=[n, n])
-f 188 227 22 quiet
-230 27 def job(n: int) -> int:
-241 28 log.info("in a job", n=n)
-253 29 log.logger("job").info("another name", n=[n])
-270 30 return n + 1
-f 231 271 27 job
-274 42 def main() -> None:
-305 43 log.configure(sink=log.Text(sys.stdout, time=False))
-317 44 quiet(1)
-318 45 n = Node("n")
-319 46 log.info("one", n=n)
-330 48 log.info("two", shown=n.shown, a=n, b=[n])
-343 49 print(n.shown)
-344 50 with InterpreterPoolExecutor(max_workers=1) as ex:
-351 51 futures = [ex.submit(job, i) for i in range(2)]
-l 350 363
-364 50 with InterpreterPoolExecutor(max_workers=1) as ex:
-l 364 365
-367 52 print([f.result() for f in futures])
-378 53 for i in walk():
-381 54 log.info("walking", i=i)
-393 55 break
-l 380 396
-l 397 398
-399 56 total = 0
-400 57 for i in range(20000):
-404 59 log.debug("off", i=i, xs=[i])
-418 60 with log.capture() as cap:
-423 61 if i % 100 == 0:
-425 62 log.info("on", i=i, xs=[str(i)] * 3, d={"k": [i, str(i)]})
-l 420 455
-457 60 with log.capture() as cap:
-458 63 total += len(cap.records)
-461 64 print(total)
-f 275 462 42 main
-465 7 from snakehead import log, noraise
-f 466 470 1 <module>
-488 42 def main() -> None:
-493 68 main()
+53 18 return f"Node({self.name}, {self.shown})"
+f 31 56 15 __repr__
+67 35 log.info("before")
+81 36 yield 1
+91 37 yield 2
+c 62 103 33 walk
+118 34 try:
+126 39 log.info("closed")
+140 34 try:
+c 107 149 33 walk
+186 22 def quiet(n: int) -> None:
+193 23 log.info("cannot raise", n=n)
+204 24 log.bind(a=1).warning("nor here", ns=[n, n])
+f 187 220 22 quiet
+223 27 def job(n: int) -> int:
+230 28 log.info("in a job", n=n)
+241 29 log.logger("job").info("another name", n=[n])
+257 30 return n + 1
+f 224 258 27 job
+261 42 def main() -> None:
+284 43 log.configure(sink=log.Text(sys.stdout, time=False))
+295 44 quiet(1)
+296 45 n = Node("n")
+297 46 log.info("one", n=n)
+308 48 log.info("two", shown=n.shown, a=n, b=[n])
+321 49 print(n.shown)
+322 50 with InterpreterPoolExecutor(max_workers=1) as ex:
+329 51 futures = [ex.submit(job, i) for i in range(2)]
+l 328 341
+342 50 with InterpreterPoolExecutor(max_workers=1) as ex:
+l 342 343
+345 52 print([f.result() for f in futures])
+356 53 for i in walk():
+359 54 log.info("walking", i=i)
+369 55 break
+l 358 372
+l 373 374
+375 56 total = 0
+376 57 for i in range(20000):
+380 59 log.debug("off", i=i, xs=[i])
+392 60 with log.capture() as cap:
+397 61 if i % 100 == 0:
+399 62 log.info("on", i=i, xs=[str(i)] * 3, d={"k": [i, str(i)]})
+l 394 429
+431 60 with log.capture() as cap:
+432 63 total += len(cap.records)
+435 64 print(total)
+f 262 436 42 main
+439 7 from snakehead import log, noraise
+f 440 444 1 <module>
+462 42 def main() -> None:
+467 68 main()

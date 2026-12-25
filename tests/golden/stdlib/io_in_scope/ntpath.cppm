@@ -30,6 +30,8 @@ import snakehead_files;
 
 namespace snk::ntpath {
 
+using snakehead::operator*;
+
 // snakehead.ffi: the C types of the module's cdata
 constexpr snakehead::ffi::CType ffi_type_char_{"char", snakehead::ffi::CKind::number, sizeof(char),
         nullptr, -1, nullptr, nullptr, false};
@@ -407,8 +409,8 @@ inline snakehead::str extsep{};
 inline snakehead::str sep{};
 inline snakehead::str pathsep{};
 inline snakehead::str defpath{};
-inline std::variant<snakehead::str, std::monostate> altsep =
-        std::variant<snakehead::str, std::monostate>{std::monostate{}};
+inline snakehead::Optional<snakehead::str> altsep =
+        snakehead::Optional<snakehead::str>{std::monostate{}};
 inline snakehead::str devnull{};
 inline snakehead::frozenset<snakehead::str> _reserved_names =
         snakehead::frozenset<snakehead::str>(nullptr);

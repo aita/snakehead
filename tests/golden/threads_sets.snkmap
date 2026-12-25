@@ -1,22 +1,22 @@
 snakehead-sourcemap 1
 file threading.cppm ../../stdlib/threading.py
-53 92 class Lock:
-93 577 class Thread:
-197 652 def run() -> None:
-209 653 function()
-218 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
-220 652 def run() -> None:
-221 654 return run
-225 670 def run() -> None:
-240 671 function(a, b, c)
-254 669 def _call3[A, B, C](function: Callable[[A, B, C], None], a: A, b: B, c: C) -> Callable[[], None]:
-257 670 def run() -> None:
-258 672 return run
-262 676 def run() -> None:
-278 677 function(a, b, c, d)
-293 675 def _call4[A, B, C, D](function: Callable[[A, B, C, D], None], a: A, b: B, c: C, d: D) -> Callable[[], None]:
-297 676 def run() -> None:
-298 678 return run
+55 92 class Lock:
+95 577 class Thread:
+199 652 def run() -> None:
+211 653 function()
+220 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
+222 652 def run() -> None:
+223 654 return run
+227 670 def run() -> None:
+242 671 function(a, b, c)
+256 669 def _call3[A, B, C](function: Callable[[A, B, C], None], a: A, b: B, c: C) -> Callable[[], None]:
+259 670 def run() -> None:
+260 672 return run
+264 676 def run() -> None:
+280 677 function(a, b, c, d)
+295 675 def _call4[A, B, C, D](function: Callable[[A, B, C, D], None], a: A, b: B, c: C, d: D) -> Callable[[], None]:
+299 676 def run() -> None:
+300 678 return run
 file threading.impl.cpp ../../stdlib/threading.py
 43 97 def __init__(self) -> None:
 45 98 self._state: int = 0
@@ -226,10 +226,10 @@ f 450 490 98 changes
 622 106 t = Thread(target=changes)
 627 107 t.start()
 628 108 t.join()
-630 109 print(box.ints)
-631 110 print(box.ints | {1000, 1001}, box.ints - {1, 2}, box.ints ^ {2, 3})
-f 494 635 71 main
-638 1 """Sets that several threads change at once: each operation is one, with elements the runtime compares and
-f 639 643 1 <module>
-658 71 def main() -> None:
-663 114 main()
+629 109 print(box.ints)
+630 110 print(box.ints | {1000, 1001}, box.ints - {1, 2}, box.ints ^ {2, 3})
+f 494 634 71 main
+637 1 """Sets that several threads change at once: each operation is one, with elements the runtime compares and
+f 638 642 1 <module>
+657 71 def main() -> None:
+662 114 main()

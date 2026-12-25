@@ -32,6 +32,12 @@ export module shlex;
 
 import snakehead;
 
+namespace snk::shlex {
+
+using snakehead::operator*;
+
+}  // namespace snk::shlex
+
 export namespace snk::shlex {
 
 snakehead::str quote(snakehead::str s);
@@ -128,18 +134,18 @@ struct shlex : snakehead::Object {
     // L121: def push_source(self, newstream: Any, newfile: str | None = None) -> None:
     // Push an input source onto the lexer's input source stack.
     void push_source(snakehead::Any newstream,
-            std::variant<snakehead::str, std::monostate> newfile =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::str> newfile =
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
 
     // L135: def pop_source(self) -> None:
     // Pop the input source stack.
     void pop_source();
 
     // L144: def get_token(self) -> str | None:
-    std::variant<snakehead::str, std::monostate> get_token();
+    snakehead::Optional<snakehead::str> get_token();
 
     // L176: def read_token(self) -> str | None:
-    std::variant<snakehead::str, std::monostate> read_token();
+    snakehead::Optional<snakehead::str> read_token();
 
     // L322: def sourcehook(self, newfile: Any) -> Any:
     // Hook called on a filename to be sourced.
@@ -147,10 +153,10 @@ struct shlex : snakehead::Object {
 
     // L326: def error_leader(self, infile: str | None = None, lineno: int | None = None) -> str:
     // Emit a C-compiler-like, Emacs-friendly error-message leader.
-    snakehead::str error_leader(std::variant<snakehead::str, std::monostate> infile =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate> lineno =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+    snakehead::str error_leader(snakehead::Optional<snakehead::str> infile =
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int> lineno =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
     // L334: def __iter__(self):
     SNK_SMALL snakehead::Any snk_u_ZuZuiter_Zu();
@@ -351,10 +357,10 @@ inline const snakehead::dyn::Method snk_dyn_shlex_methods_[] = {
     {"push_source", snk_dyn_shlex_params2_, 2,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a1_ = (snakehead::dyn::missing(a[1])
-        ? static_cast<std::variant<snakehead::str, std::monostate>>(
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[1],
-        "str | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::str>>(
+        snakehead::Optional<snakehead::str>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(a[1], "str | None"));
+        if (snakehead::raised()) return snakehead::Any();
         static_cast<shlex*>(o)->push_source(a[0], a1_); return snakehead::Any(); }},
     {"pop_source", nullptr, 0,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
@@ -371,15 +377,14 @@ inline const snakehead::dyn::Method snk_dyn_shlex_methods_[] = {
     {"error_leader", snk_dyn_shlex_params7_, 2,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<snakehead::str, std::monostate>>(
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[0],
-        "str | None")); const auto a1_ =
-        (snakehead::dyn::missing(a[1])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[1],
-        "int | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::str>>(
+        snakehead::Optional<snakehead::str>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(a[0], "str | None"));
+        const auto a1_ = (snakehead::dyn::missing(a[1])
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[1], "int | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<shlex*>(o)->error_leader(a0_, a1_)); }},
     {"__iter__", nullptr, 0,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {

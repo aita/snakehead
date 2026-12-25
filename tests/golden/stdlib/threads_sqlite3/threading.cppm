@@ -39,6 +39,8 @@ import snakehead;
 
 namespace snk::threading {
 
+using snakehead::operator*;
+
 void _check_range(double timeout);
 void _check_timeout(bool blocking, double timeout);
 snakehead::str _newname(snakehead::str target);
@@ -184,8 +186,8 @@ struct Condition : snakehead::Object {
     // awakened by a notify() or notify_all() call for the same condition
     // variable in another thread, or until the optional timeout occurs. Once
     // awakened or timed out, it re-acquires the lock and returns.
-    bool wait(std::variant<double, std::monostate> timeout =
-            std::variant<double, std::monostate>{std::in_place_index<1>});
+    bool wait(snakehead::Optional<double> timeout =
+            snakehead::Optional<double>{snakehead::nothing});
 
     // L300: def wait_for(self, predicate: Callable[[], bool], timeout: float | None = None) ->
     //         bool:
@@ -195,8 +197,7 @@ struct Condition : snakehead::Object {
     // boolean value.  A timeout may be provided giving the maximum time to
     // wait.
     bool wait_for(snakehead::fn<bool()> predicate,
-            std::variant<double, std::monostate> timeout =
-            std::variant<double, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<double> timeout = snakehead::Optional<double>{snakehead::nothing});
 
     // L322: def notify(self, n: int = 1) -> None:
     // Wake up one or more threads waiting on this condition, if any.
@@ -256,8 +257,8 @@ struct Event : snakehead::Object {
     // the optional timeout occurs.
     //
     // This method returns the internal flag on exit.
-    bool wait(std::variant<double, std::monostate> timeout =
-            std::variant<double, std::monostate>{std::in_place_index<1>});
+    bool wait(snakehead::Optional<double> timeout =
+            snakehead::Optional<double>{snakehead::nothing});
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -285,8 +286,8 @@ struct Thread : snakehead::Object {
     // name is the thread name. By default, a unique name is constructed of
     // the form "Thread-N" where N is a small decimal number.
     SNK_SMALL void init_(snakehead::fn<void()> target = nullptr,
-            std::variant<snakehead::str, std::monostate> name =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            snakehead::Optional<snakehead::str> name =
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
             snakehead::str _target_name = "");
 
     // L600: def start(self) -> None:
@@ -310,12 +311,12 @@ struct Thread : snakehead::Object {
     // This blocks the calling thread until the thread whose join() method is
     // called terminates -- either normally or through an unhandled exception
     // or until the optional timeout occurs.
-    void join(std::variant<double, std::monostate> timeout =
-            std::variant<double, std::monostate>{std::in_place_index<1>});
+    void join(snakehead::Optional<double> timeout =
+            snakehead::Optional<double>{snakehead::nothing});
 
     // L637: def ident(self) -> int | None:
     // Thread identifier of this thread or None if it has not been started.
-    SNK_SMALL std::variant<snakehead::Int, std::monostate> ident();
+    SNK_SMALL snakehead::Optional<snakehead::Int> ident();
 
     // L642: def is_alive(self) -> bool:
     // Return whether the thread is alive.
@@ -650,9 +651,8 @@ inline const snakehead::dyn::Method snk_dyn_Condition_methods_[] = {
     {"wait", snk_dyn_Condition_params7_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<double, std::monostate>>(
-        std::variant<double, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<double, std::monostate>>(a[0], "float | None"));
+        ? static_cast<snakehead::Optional<double>>(snakehead::Optional<double>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<double>>(a[0], "float | None"));
         if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<Condition*>(o)->wait(a0_)); }},
     {"wait_for", snk_dyn_Condition_params8_, 2, nullptr},
@@ -714,9 +714,8 @@ inline const snakehead::dyn::Method snk_dyn_Event_methods_[] = {
     {"wait", snk_dyn_Event_params4_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<double, std::monostate>>(
-        std::variant<double, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<double, std::monostate>>(a[0], "float | None"));
+        ? static_cast<snakehead::Optional<double>>(snakehead::Optional<double>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<double>>(a[0], "float | None"));
         if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<Event*>(o)->wait(a0_)); }},
 };
@@ -777,9 +776,8 @@ inline const snakehead::dyn::Method snk_dyn_Thread_methods_[] = {
     {"join", snk_dyn_Thread_params3_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = (snakehead::dyn::missing(a[0])
-        ? static_cast<std::variant<double, std::monostate>>(
-        std::variant<double, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<double, std::monostate>>(a[0], "float | None"));
+        ? static_cast<snakehead::Optional<double>>(snakehead::Optional<double>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<double>>(a[0], "float | None"));
         if (snakehead::raised()) return snakehead::Any(); static_cast<Thread*>(o)->join(a0_);
         return snakehead::Any(); }},
     {"is_alive", nullptr, 0,

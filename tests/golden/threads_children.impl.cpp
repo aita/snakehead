@@ -33,8 +33,7 @@ SNK_SMALL void Runs::init_(snakehead::Int who)
     SNK_DEF("__init__", 10, void);  SNK_ROOTS(this, who);
 
     ::snk::threading::Thread::init_(nullptr,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "");
-            SNK_CHECK_GC(11);
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "");  SNK_CHECK_GC(11);
     snakehead::store(this, this->who, snakehead::stored<snakehead::Int>(this, who));
     snakehead::store(this, right, 0);
 }
@@ -73,25 +72,20 @@ void Runs::run()
                     std::in_place_index<1>, ::snk::subprocess::PIPE},
                     std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
                     std::in_place_index<1>, ::snk::subprocess::PIPE},
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, true,
-                    false,
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing}, true, false,
                     std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
                     std::in_place_index<2>},
-                    std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-                    std::in_place_index<1>},
-                    std::variant<bool, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, 0, true,
-                    false,
-                    std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                    std::in_place_index<1>},
-                    std::variant<bool, std::monostate>{std::in_place_index<0>, true},
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, -1, -1,
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-                    SNK_CHECK(18);
+                    snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+                    snakehead::nothing}, snakehead::Optional<bool>{snakehead::nothing},
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing}, 0, true, false,
+                    snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing},
+                    snakehead::Optional<bool>{snakehead::some, true},
+                    snakehead::Optional<snakehead::str>{snakehead::nothing},
+                    snakehead::Optional<snakehead::str>{snakehead::nothing},
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing}, -1, -1,
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_CHECK(18);
             ::snk::subprocess::_snk_class_Popen_str* tmp_1 =
                     snakehead::overload_member<1>(_snk_new_Popen_1, "_snk_new_Popen",
                     "_snk_class_Popen_str", "_snk_class_Popen_bytes|_snk_class_Popen_str");
@@ -99,9 +93,8 @@ void Runs::run()
             SNK_WITH(tmp_1, 18, ::snk::subprocess::_snk_class_Popen_str* p) {
                         SNK_KEEP(p);
                 auto snk_held_29 = p->communicate(
-                        std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, text},
-                        std::variant<double, std::monostate>{std::in_place_index<1>});
-                        SNK_KEEP(snk_held_29);
+                        snakehead::Optional<snakehead::str>{snakehead::some, text},
+                        snakehead::Optional<double>{snakehead::nothing});  SNK_KEEP(snk_held_29);
                 auto& [out_, err] = snk_held_29;  SNK_CHECK(19);
                 snakehead::store(this, right,
                         snakehead::stored<snakehead::Int>(this,
@@ -121,26 +114,21 @@ void Runs::run()
                     std::in_place_index<2>},
                     std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
                     std::in_place_index<2>},
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, true,
-                    false,
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing}, true, false,
                     std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
                     std::in_place_index<2>},
-                    std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-                    std::in_place_index<1>},
-                    std::variant<bool, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, 0, true,
-                    false,
-                    std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                    std::in_place_index<1>},
-                    std::variant<double, std::monostate>{std::in_place_index<1>},
-                    std::variant<bool, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, -1, -1,
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-                    SNK_CHECK(21);
+                    snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+                    snakehead::nothing}, snakehead::Optional<bool>{snakehead::nothing},
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing}, 0, true, false,
+                    snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing},
+                    snakehead::Optional<double>{snakehead::nothing},
+                    snakehead::Optional<bool>{snakehead::nothing},
+                    snakehead::Optional<snakehead::str>{snakehead::nothing},
+                    snakehead::Optional<snakehead::str>{snakehead::nothing},
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing}, -1, -1,
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_CHECK(21);
             snakehead::store(this, right, snakehead::stored<snakehead::Int>(this,
                     old_1 + snakehead::Int(call_1 == snakehead::small(i))));
         }
@@ -153,8 +141,7 @@ SNK_SMALL void Waits::init_(::snk::subprocess::_snk_class_Popen_bytes* child)
     SNK_DEF("__init__", 25, void);  SNK_ROOTS(this, child);
 
     ::snk::threading::Thread::init_(nullptr,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "");
-            SNK_CHECK_GC(26);
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "");  SNK_CHECK_GC(26);
     snakehead::store(this, this->child, child);
     snakehead::store(this, code, snakehead::stored<snakehead::Int>(this, -100));
 }
@@ -166,8 +153,7 @@ SNK_SMALL void Waits::run()
 
     // L31: self.code = self.child.wait()
     snakehead::Int wait_1 = snakehead::load(child)->wait(
-            std::variant<double, std::monostate>{std::in_place_index<1>});
-            SNK_KEEP(wait_1); SNK_CHECK_GC(31);
+            snakehead::Optional<double>{snakehead::nothing});  SNK_KEEP(wait_1); SNK_CHECK_GC(31);
     snakehead::store(this, code, snakehead::stored<snakehead::Int>(this, wait_1));
 }
 
@@ -255,7 +241,7 @@ void main()
     snakehead::print(garbage_1);  SNK_KEEP(garbage_1); SNK_CHECK_GC(49);
     for (Runs* t_item_2 : threads) {  SNK_KEEP(t_item_2); SNK_GC();
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(50);
-        t->join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(51);
+        t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(51);
     }
     // L52: print([t.right for t in threads])
     snakehead::list<snakehead::Int> snk_h_comp_52_10;  SNK_KEEP(snk_h_comp_52_10);
@@ -282,21 +268,21 @@ void main()
             std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
             std::in_place_index<2>},
             std::variant<::snk::io::IOBase*, snakehead::Int, std::monostate>{
-            std::in_place_index<2>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, true, false,
+            std::in_place_index<2>}, snakehead::Optional<snakehead::Int>{snakehead::nothing}, true,
+            false,
             std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
             std::in_place_index<2>},
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<1>}, std::variant<bool, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, 0, true, false,
-            std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<1>},
-            std::variant<bool, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, -1, -1,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});  SNK_CHECK(53);
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+            snakehead::nothing}, snakehead::Optional<bool>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}, 0, true, false,
+            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing},
+            snakehead::Optional<bool>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}, -1, -1,
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_CHECK(53);
     ::snk::subprocess::_snk_class_Popen_bytes* child =
             snakehead::overload_member<0>(_snk_new_Popen_1, "_snk_new_Popen",
             "_snk_class_Popen_bytes", "_snk_class_Popen_bytes|_snk_class_Popen_str");
@@ -323,7 +309,7 @@ void main()
     snakehead::print(garbage_2);  SNK_CHECK_GC(57);
     for (Waits* w_item_2 : waits) {  SNK_KEEP(w_item_2); SNK_GC();
         w = w_item_2;  SNK_KEEP(w); SNK_POLL(58);
-        w->join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(59);
+        w->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(59);
     }
     // L60: print([w.code for w in waits], child.returncode)
     snakehead::list<snakehead::Int> snk_h_comp_60_10;  SNK_KEEP(snk_h_comp_60_10);

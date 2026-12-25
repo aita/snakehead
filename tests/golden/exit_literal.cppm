@@ -15,6 +15,12 @@ export module exit_literal;
 
 import snakehead;
 
+namespace snk::exit_literal {
+
+using snakehead::operator*;
+
+}  // namespace snk::exit_literal
+
 export namespace snk::exit_literal {
 
 inline constexpr const char* snk_file_ = "exit_literal.py";

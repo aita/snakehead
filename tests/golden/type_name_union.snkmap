@@ -19,34 +19,34 @@ f 52 76 16 f
 114 28 raise TypeError(f"bad {type(x).__name__}")
 f 82 123 24 g
 126 41 def h(a: int | None, b: str | None) -> None:
-132 42 print(type(a).__name__, type(b).__name__)
-f 128 150 41 h
-153 60 def names(xs: list[int | str]) -> list[str]:
-158 61 return [type(x).__name__ for x in xs if type(x).__name__ != "str" or x == "b"]
-f 155 184 60 names
-187 64 def first(xs: list[int | str]) -> str:
-191 65 n = 0
-194 66 while type(xs[n]).__name__ == "int" and n + 1 < len(xs):
-207 67 n += 1
-210 68 return type(xs[n]).__qualname__
-f 188 218 64 first
-221 20 for v in (f(1), f("a"), f(1.5), f([1]), f(B()), f(None)):
-271 21 print(v)
-276 31 try:
-277 32 g(1, None, {})
-l 277 282
-284 34 print(e)
-l 283 286
-287 35 try:
-288 36 g("", B(), (1, 2))
-l 288 293
-295 38 print(e)
-l 294 297
-299 45 h(1, None)
-302 46 h(None, "")
-306 57 shared: int | str = 5
-311 71 print(Holder(1).kind(), Holder(B()).kind(), type(shared).__name__)
-331 72 print(names([1, "a", "b"]), first([1, 2, "x"]), first([1]))
-351 73 print(", ".join(type(x).__name__ for x in (Holder("s"), Holder(2))))
-f 222 365 1 <module>
-369 20 for v in (f(1), f("a"), f(1.5), f([1]), f(B()), f(None)):
+131 42 print(type(a).__name__, type(b).__name__)
+f 127 149 41 h
+152 60 def names(xs: list[int | str]) -> list[str]:
+157 61 return [type(x).__name__ for x in xs if type(x).__name__ != "str" or x == "b"]
+f 154 183 60 names
+186 64 def first(xs: list[int | str]) -> str:
+190 65 n = 0
+193 66 while type(xs[n]).__name__ == "int" and n + 1 < len(xs):
+206 67 n += 1
+209 68 return type(xs[n]).__qualname__
+f 187 217 64 first
+220 20 for v in (f(1), f("a"), f(1.5), f([1]), f(B()), f(None)):
+270 21 print(v)
+275 31 try:
+276 32 g(1, None, {})
+l 276 281
+283 34 print(e)
+l 282 285
+286 35 try:
+287 36 g("", B(), (1, 2))
+l 287 292
+294 38 print(e)
+l 293 296
+298 45 h(1, None)
+300 46 h(None, "")
+303 57 shared: int | str = 5
+308 71 print(Holder(1).kind(), Holder(B()).kind(), type(shared).__name__)
+328 72 print(names([1, "a", "b"]), first([1, 2, "x"]), first([1]))
+348 73 print(", ".join(type(x).__name__ for x in (Holder("s"), Holder(2))))
+f 221 362 1 <module>
+366 20 for v in (f(1), f("a"), f(1.5), f([1]), f(B()), f(None)):

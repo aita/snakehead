@@ -28,6 +28,12 @@ export module _snakehead_log;
 
 import snakehead;
 
+namespace snk::_snakehead_log {
+
+using snakehead::operator*;
+
+}  // namespace snk::_snakehead_log
+
 export namespace snk::_snakehead_log {
 
 struct Record;
@@ -512,16 +518,15 @@ snakehead::fn<void(Record*)> tee(
 //         | None = None, redact: list[str] | None = None, values: dict[str, Any] | None = None) ->
 //         None:
 // Changes the settings of the process; what is left out stays as it is.
-void configure(std::variant<snakehead::Int, std::monostate> level =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate> levels =
-        std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-        std::in_place_index<1>}, snakehead::fn<void(Record*)> sink = nullptr,
-        std::variant<snakehead::list<snakehead::str>, std::monostate> redact =
-        std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> values =
-        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate>{
-        std::in_place_index<1>});
+void configure(snakehead::Optional<snakehead::Int> level =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing},
+        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>> levels =
+        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{snakehead::nothing},
+        snakehead::fn<void(Record*)> sink = nullptr,
+        snakehead::Optional<snakehead::list<snakehead::str>> redact =
+        snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::nothing},
+        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>> values =
+        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>>{snakehead::nothing});
 
 // L374: def _deliver(values: dict[str, Any], logger: str, level: int, msg: str, file: str, line:
 //         int, func: str) -> None:

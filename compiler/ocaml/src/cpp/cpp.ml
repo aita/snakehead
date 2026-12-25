@@ -47,6 +47,11 @@ let mark_int = -5
 let mark_enter = -6
 (* On a str whose element is read as a str: one past ASCII is made anew, where a list's element is there. *)
 let mark_text = -8
+(* What the types say and the C++ does not, for the printer (Emit), which is not told the types; no pass reads them. On a
+   None (a null pointer, or the number of the member in a test of a union's index()): *)
+let mark_none = -9
+(* and on the read of the value of an Optional (T | None as a union of two) that is known to hold one. *)
+let mark_optional = -10
 
 type init = NoInit | Eq of expr | Brace of expr list
 

@@ -310,7 +310,7 @@ void main()
                     SNK_KEEP(_call3_1, item_1, bad); SNK_DROP(function, item_1);
             ::snk::threading::Thread* thread_1 =
                     snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call3_1,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "work");
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "work");
                     SNK_KEEP(thread_1); SNK_DROP(_call3_1); SNK_CHECK(55);
             snk_h_comp_55_9.append(snakehead::box(thread_1));
                     SNK_KEEP(thread_1); SNK_DROP(thread_1); SNK_CHECK(55);

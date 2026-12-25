@@ -93,7 +93,7 @@ void inspect_rows(Drone* obj)
 {
     SNK_DEF("inspect_rows", 65, void);
     SNK_ROOTS(obj, (snakehead::list<snakehead::reflect::FieldInfo*>) tmp_1,
-            (snakehead::reflect::FieldInfo*) f, (std::variant<Range, std::monostate>) r,
+            (snakehead::reflect::FieldInfo*) f, (snakehead::Optional<Range>) r,
             (snakehead::str) snk_u, (snakehead::list<snakehead::str>) tmp_3,
             (snakehead::str) snk_u_1, (Team) tmp_4, (snakehead::Any) v, (snakehead::str) snk_u_3,
             (snakehead::str) snk_u_4, (snakehead::str) snk_u_5);
@@ -118,10 +118,9 @@ void inspect_rows(Drone* obj)
     snakehead::list<snakehead::reflect::FieldInfo*> tmp_1 = snakehead::reflect::fields(obj);
             SNK_KEEP(tmp_1, obj); SNK_CHECK_GC(66);
     for (snakehead::reflect::FieldInfo* f : tmp_1) {  SNK_KEEP(f); SNK_GC_POLL(66);
-        std::variant<Range, std::monostate> r =
-                snakehead::reflect::tag<std::variant<Range, std::monostate>, Range>(f,
+        snakehead::Optional<Range> r = snakehead::reflect::tag<snakehead::Optional<Range>, Range>(f,
                 &Range::descriptor);  SNK_KEEP(r, f); SNK_CHECK(67);
-        if (f->kind == snakehead::reflect::Kind::FLOAT && r.index() != 1) {
+        if (f->kind == snakehead::reflect::Kind::FLOAT && r != snakehead::none) {
             // L69: print(f.name, reflect.get(obj, f.name, float), "in", r.lo, r.hi, reflect.tags(f,
             //         str))
             snakehead::str snk_u = f->name;  SNK_KEEP(snk_u);
@@ -130,8 +129,8 @@ void inspect_rows(Drone* obj)
             snakehead::list<snakehead::str> tmp_3 =
                     snakehead::reflect::tags<snakehead::list<snakehead::str>, snakehead::str>(f,
                     &snakehead::StrObject::descriptor);  SNK_KEEP(tmp_3, f); SNK_CHECK(69);
-            snakehead::print(snk_u, tmp_2, "in", (*std::get_if<0>(&r)).lo, (*std::get_if<0>(&r)).hi,
-                    tmp_3);  SNK_KEEP(r, snk_u, tmp_3); SNK_DROP(snk_u, tmp_3); SNK_CHECK(69);
+            snakehead::print(snk_u, tmp_2, "in", (*r).lo, (*r).hi, tmp_3);
+                    SNK_KEEP(r, snk_u, tmp_3); SNK_DROP(snk_u, tmp_3); SNK_CHECK(69);
         } else if (f->kind == snakehead::reflect::Kind::ENUM) {
             // L71: print(f.name, reflect.get(obj, f.name, Team).name, f.optional)
             snakehead::str snk_u_1 = f->name;  SNK_KEEP(snk_u_1);
@@ -373,7 +372,7 @@ void main()
     snakehead::print(snk_u_6, tmp_9);  SNK_KEEP(snk_u_6); SNK_GC();
     Drone* t = snakehead::reflect::get_optional<Drone*, Drone*>(s, "target", &Drone::descriptor);
             SNK_KEEP(t, s); SNK_CHECK_GC(131);
-    if (t != nullptr) {
+    if (t != snakehead::none) {
         snakehead::print("target", t->label);  SNK_CHECK_GC(133);
     }
             SNK_DROP(t);
@@ -381,7 +380,7 @@ void main()
     // L135: print("target now", reflect.get_optional(s, "target", Drone) is None)
     Drone* tmp_10 = snakehead::reflect::get_optional<Drone*, Drone*>(s, "target",
             &Drone::descriptor);  SNK_KEEP(tmp_10, s); SNK_CHECK_GC(135);
-    snakehead::print("target now", tmp_10 == nullptr);  SNK_DROP(tmp_10); SNK_GC();
+    snakehead::print("target now", tmp_10 == snakehead::none);  SNK_DROP(tmp_10); SNK_GC();
     // L136: print("armour", reflect.get(d, "armour", int), reflect.get(d, "armour", float))
     snakehead::Int tmp_11 = snakehead::reflect::get<snakehead::Int, snakehead::Int>(d, "armour",
             &snakehead::int_type);  SNK_KEEP(tmp_11, d); SNK_CHECK_GC(136);

@@ -35,6 +35,8 @@ import snakehead_files;
 
 namespace snk::shutil {
 
+using snakehead::operator*;
+
 // snakehead.ffi: the C types of the module's cdata
 constexpr snakehead::ffi::CType ffi_type_char_{"char", snakehead::ffi::CKind::number, sizeof(char),
         nullptr, -1, nullptr, nullptr, false};
@@ -765,7 +767,7 @@ export namespace snk::shutil {
 // `mode` defaults to os.F_OK | os.X_OK. `path` defaults to the result
 // of os.environ.get("PATH"), or can be overridden with a custom search
 // path.
-std::variant<snakehead::str, std::monostate> which(
+snakehead::Optional<snakehead::str> which(
         std::variant<::snk::snakehead_files::PathLike*, snakehead::str> cmd,
         snakehead::Int mode = 1,
         std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate> path =

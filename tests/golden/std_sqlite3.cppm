@@ -18,6 +18,12 @@ export module std_sqlite3;
 import snakehead;
 import sqlite3;
 
+namespace snk::std_sqlite3 {
+
+using snakehead::operator*;
+
+}  // namespace snk::std_sqlite3
+
 export namespace snk::std_sqlite3 {
 
 inline constexpr const char* snk_file_ = "std_sqlite3.py";

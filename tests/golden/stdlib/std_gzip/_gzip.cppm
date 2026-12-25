@@ -29,6 +29,8 @@ import snakehead;
 
 namespace snk::_gzip {
 
+using snakehead::operator*;
+
 constexpr std::int64_t FHCRC = 2;
 constexpr std::int64_t FEXTRA = 4;
 constexpr std::int64_t FNAME = 8;
@@ -78,8 +80,7 @@ export namespace snk::_gzip {
 // mtime can be used to set the modification time.
 // The modification time is set to 0 by default, for reproducibility.
 snakehead::bytes compress(snakehead::bytes data, snakehead::Int compresslevel = 9,
-        std::variant<double, std::monostate> mtime =
-        std::variant<double, std::monostate>{std::in_place_index<0>, 0.0});
+        snakehead::Optional<double> mtime = snakehead::Optional<double>{snakehead::some, 0.0});
 
 // L91: def decompress(data: bytes) -> bytes:
 // Decompress a gzip compressed string in one shot.

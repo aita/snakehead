@@ -52,6 +52,8 @@ import snakehead;
 
 namespace snk::pprint {
 
+using snakehead::operator*;
+
 snakehead::Any _words(snakehead::Any line);
 snakehead::Any _safe_tuple(snakehead::Any t);
 snakehead::Any _recursion(snakehead::Any object);
@@ -159,8 +161,8 @@ struct PrettyPrinter : snakehead::Object {
     // If true, digit groups are separated with underscores.
     void init_(snakehead::Any indent = snakehead::box(snakehead::Int(1)),
             snakehead::Any width = snakehead::box(snakehead::Int(80)),
-            std::variant<snakehead::Int, std::monostate> depth =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+            snakehead::Optional<snakehead::Int> depth =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
             snakehead::Any stream = snakehead::Any(), bool compact = false, bool sort_dicts = true,
             bool underscore_numbers = false);
 
@@ -232,16 +234,16 @@ inline snakehead::Any snk_u_ZuZuall_Zu{};
 //         = False) -> None:
 SNK_SMALL void pprint(snakehead::Any object, snakehead::Any stream = snakehead::Any(),
         snakehead::Int indent = 1, snakehead::Int width = 80,
-        std::variant<snakehead::Int, std::monostate> depth =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, bool compact = false,
+        snakehead::Optional<snakehead::Int> depth =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing}, bool compact = false,
         bool sort_dicts = true, bool underscore_numbers = false);
 
 // L75: def pformat(object: Any, indent: int = 1, width: int = 80, depth: int | None = None, *,
 //         compact: bool = False, sort_dicts: bool = True, underscore_numbers: bool = False) -> str:
 // Format a Python object into a pretty-printed representation.
 SNK_SMALL snakehead::str pformat(snakehead::Any object, snakehead::Int indent = 1,
-        snakehead::Int width = 80, std::variant<snakehead::Int, std::monostate> depth =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, bool compact = false,
+        snakehead::Int width = 80, snakehead::Optional<snakehead::Int> depth =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing}, bool compact = false,
         bool sort_dicts = true, bool underscore_numbers = false);
 
 // L83: def pp(object: Any, stream: Any = None, indent: int = 1, width: int = 80, depth: int | None
@@ -249,8 +251,8 @@ SNK_SMALL snakehead::str pformat(snakehead::Any object, snakehead::Int indent = 
 //         False) -> None:
 // Pretty-print a Python object
 void pp(snakehead::Any object, snakehead::Any stream = snakehead::Any(), snakehead::Int indent = 1,
-        snakehead::Int width = 80, std::variant<snakehead::Int, std::monostate> depth =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, bool compact = false,
+        snakehead::Int width = 80, snakehead::Optional<snakehead::Int> depth =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing}, bool compact = false,
         bool sort_dicts = false, bool underscore_numbers = false);
 
 // L90: def saferepr(object: Any) -> str:
@@ -441,11 +443,11 @@ inline const snakehead::dyn::Method snk_dyn_PrettyPrinter_methods_[] = {
         const auto a1_ = (snakehead::dyn::missing(a[1])
         ? static_cast<snakehead::Any>(snakehead::box(snakehead::Int(80))) : a[1]);
         const auto a2_ = (snakehead::dyn::missing(a[2])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[2],
-        "int | None")); const auto a3_ =
-        (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[3]);
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[2], "int | None"));
+        const auto a3_ = (snakehead::dyn::missing(a[3])
+        ? static_cast<snakehead::Any>(snakehead::Any()) : a[3]);
         const auto a4_ = (snakehead::dyn::missing(a[4]) ? static_cast<bool>(false)
         : snakehead::dyn::to_bool(a[4]));
         const auto a5_ = (snakehead::dyn::missing(a[5]) ? static_cast<bool>(true)
@@ -521,11 +523,11 @@ inline const snakehead::dyn::ClassTable snk_dyn_PrettyPrinter_{&PrettyPrinter::d
         const auto a1_ = (snakehead::dyn::missing(a[1])
         ? static_cast<snakehead::Any>(snakehead::box(snakehead::Int(80))) : a[1]);
         const auto a2_ = (snakehead::dyn::missing(a[2])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[2],
-        "int | None")); const auto a3_ =
-        (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::Any>(snakehead::Any()) : a[3]);
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[2], "int | None"));
+        const auto a3_ = (snakehead::dyn::missing(a[3])
+        ? static_cast<snakehead::Any>(snakehead::Any()) : a[3]);
         const auto a4_ = (snakehead::dyn::missing(a[4]) ? static_cast<bool>(false)
         : snakehead::dyn::to_bool(a[4]));
         const auto a5_ = (snakehead::dyn::missing(a[5]) ? static_cast<bool>(true)

@@ -19,6 +19,12 @@ export module unpack_other_types;
 
 import snakehead;
 
+namespace snk::unpack_other_types {
+
+using snakehead::operator*;
+
+}  // namespace snk::unpack_other_types
+
 export namespace snk::unpack_other_types {
 
 inline constexpr const char* snk_file_ = "unpack_other_types.py";
@@ -71,14 +77,13 @@ struct B : A {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-inline std::variant<snakehead::Int, std::monostate> o =
-        std::variant<snakehead::Int, std::monostate>{std::monostate{}};
-inline std::variant<snakehead::Int, std::monostate> w =
-        std::variant<snakehead::Int, std::monostate>{std::monostate{}};
+inline snakehead::Optional<snakehead::Int> o =
+        snakehead::Optional<snakehead::Int>{std::monostate{}};
+inline snakehead::Optional<snakehead::Int> w =
+        snakehead::Optional<snakehead::Int>{std::monostate{}};
 
 // L6: def f(a: int | None, b: int | None) -> None:
-void f(std::variant<snakehead::Int, std::monostate> a,
-        std::variant<snakehead::Int, std::monostate> b);
+void f(snakehead::Optional<snakehead::Int> a, snakehead::Optional<snakehead::Int> b);
 
 // L23: def g(p: A) -> A:
 SNK_SMALL A* g(A* p);

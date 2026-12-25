@@ -41,8 +41,8 @@ void basics()
             (snakehead::str) snk_h_print_arg2_39_4, (snakehead::str) snk_h_print_arg3_39_4,
             (snakehead::str) snk_h_print_arg4_39_4, (snakehead::str) snk_h_print_arg5_39_4,
             (snakehead::str) tmp_1, (snakehead::Int) tmp_2,
-            (std::variant<snakehead::Int, std::monostate>) getint_2, (snakehead::Int) tmp_3,
-            (std::variant<snakehead::str, std::monostate>) get_2, (snakehead::str) tmp_4,
+            (snakehead::Optional<snakehead::Int>) getint_2, (snakehead::Int) tmp_3,
+            (snakehead::Optional<snakehead::str>) get_2, (snakehead::str) tmp_4,
             (snakehead::str) tmp_5, (snakehead::str) tmp_6, (snakehead::Int) tmp_7,
             (snakehead::str) tmp_8, (snakehead::str) tmp_9,
             (snakehead::list<snakehead::str>) options_1,
@@ -54,14 +54,14 @@ void basics()
             (snakehead::Int) _len_1, (snakehead::list<snakehead::str>) snk_h_comp_48_52,
             (snakehead::str) snk_h_elt_48_52,
             (::snk::configparser::SectionProxy_keys*) SectionProxy_keys_1,
-            (std::variant<snakehead::str, std::monostate>) item_1, (snakehead::str) section,
+            (snakehead::Optional<snakehead::str>) item_1, (snakehead::str) section,
             (::snk::configparser::RawConfigParser_ZuZuiter_Zu*) RawConfigParser_iter_2,
             (::snk::configparser::SectionProxy*) _getitem_2);
 
     ::snk::configparser::ConfigParser* c =
             snakehead::init_rooted(snakehead::make<::snk::configparser::ConfigParser>(),
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<1>}, false, snakehead::tuple_of<snakehead::str>{"=", ":"},
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+            snakehead::nothing}, false, snakehead::tuple_of<snakehead::str>{"=", ":"},
             snakehead::tuple_of<snakehead::str>{"#", ";"}, snakehead::tuple_of<snakehead::str>(),
             true, true,
             ::snk::configparser::snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_default_section,
@@ -115,52 +115,46 @@ void basics()
     //         "debug"), s.getint("port"),
     //            s.getint("nothing", 5), s.get("nothing"), s.get("nothing", "d"),
     //         c.getfloat("server", "port"))
-    std::variant<snakehead::str, std::monostate> get_1 =
+    snakehead::Optional<snakehead::str> get_1 =
             c->get("server", "port", false,
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<1>},
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+            snakehead::nothing},
             ::snk::configparser::snk_h_default_RawConfigParserZd_getZd_fallback);  SNK_CHECK(40);
     snakehead::str tmp_1 = snakehead::overload_member<0>(get_1, "RawConfigParser.get", "str",
             "str|NoneType");  SNK_KEEP(tmp_1); SNK_CHECK_GC(40);
-    std::variant<snakehead::Int, std::monostate> getint_1 =
+    snakehead::Optional<snakehead::Int> getint_1 =
             c->getint("server", "port", false,
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});  SNK_CHECK(40);
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+            snakehead::nothing}, snakehead::Optional<snakehead::Int>{snakehead::nothing});
+            SNK_CHECK(40);
     snakehead::Int tmp_2 = snakehead::overload_member<0>(getint_1, "RawConfigParser.getint", "int",
             "int|NoneType");  SNK_KEEP(tmp_2); SNK_CHECK_GC(40);
     bool getboolean_1 = c->getboolean("server", "debug", false,
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<1>}, std::variant<bool, std::monostate>{std::in_place_index<1>});
-            SNK_CHECK(40);
-    std::variant<snakehead::Int, std::monostate> getint_2 =
-            s->getint("port", std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            false,
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<1>});  SNK_KEEP(getint_2); SNK_CHECK(40);
-    std::variant<snakehead::Int, std::monostate> getint_3 =
-            s->getint("nothing",
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 5}, false,
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<1>});  SNK_CHECK(41);
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+            snakehead::nothing}, snakehead::Optional<bool>{snakehead::nothing});  SNK_CHECK(40);
+    snakehead::Optional<snakehead::Int> getint_2 =
+            s->getint("port", snakehead::Optional<snakehead::Int>{snakehead::nothing}, false,
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+            snakehead::nothing});  SNK_KEEP(getint_2); SNK_CHECK(40);
+    snakehead::Optional<snakehead::Int> getint_3 =
+            s->getint("nothing", snakehead::Optional<snakehead::Int>{snakehead::some, 5}, false,
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+            snakehead::nothing});  SNK_CHECK(41);
     snakehead::Int tmp_3 = snakehead::overload_member<0>(getint_3, "SectionProxy.getint", "int",
             "int|NoneType");  SNK_KEEP(tmp_3); SNK_CHECK_GC(41);
-    std::variant<snakehead::str, std::monostate> get_2 =
-            s->get("nothing", std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            false,
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<1>});  SNK_KEEP(get_2); SNK_CHECK(41);
-    std::variant<snakehead::str, std::monostate> get_3 =
-            s->get("nothing", std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-            "d"}, false,
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<1>});  SNK_CHECK(41);
+    snakehead::Optional<snakehead::str> get_2 =
+            s->get("nothing", snakehead::Optional<snakehead::str>{snakehead::nothing}, false,
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+            snakehead::nothing});  SNK_KEEP(get_2); SNK_CHECK(41);
+    snakehead::Optional<snakehead::str> get_3 =
+            s->get("nothing", snakehead::Optional<snakehead::str>{snakehead::some, "d"}, false,
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+            snakehead::nothing});  SNK_CHECK(41);
     snakehead::str tmp_4 = snakehead::overload_member<0>(get_3, "SectionProxy.get", "str",
             "str|NoneType");  SNK_KEEP(tmp_4); SNK_CHECK_GC(41);
     double getfloat_1 = c->getfloat("server", "port", false,
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<1>}, std::variant<double, std::monostate>{std::in_place_index<1>});
-            SNK_CHECK(41);
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+            snakehead::nothing}, snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(41);
     snakehead::print(tmp_1, tmp_2 + 1, getboolean_1, ::snk::std_configparser::union_text_(getint_2),
             snakehead::line_arg(tmp_3), ::snk::std_configparser::union_text_(get_2), tmp_4,
                     getfloat_1);
@@ -168,41 +162,37 @@ void basics()
     // L42: print(c.get("server", "x", fallback="f"), c.get("zz", "x", fallback="g"),
     //         c.getint("server", "x", fallback=3),
     //            c.get("server", "url", raw=True), c.get("server", "url", vars={"host": "other"}))
-    std::variant<snakehead::str, std::monostate> get_4 =
+    snakehead::Optional<snakehead::str> get_4 =
             c->get("server", "x", false,
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "f"});
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+            snakehead::nothing}, snakehead::Optional<snakehead::str>{snakehead::some, "f"});
             SNK_CHECK(42);
     snakehead::str tmp_5 = snakehead::overload_member<0>(get_4, "RawConfigParser.get", "str",
             "str|NoneType");  SNK_KEEP(tmp_5); SNK_CHECK_GC(42);
-    std::variant<snakehead::str, std::monostate> get_5 =
+    snakehead::Optional<snakehead::str> get_5 =
             c->get("zz", "x", false,
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "g"});
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+            snakehead::nothing}, snakehead::Optional<snakehead::str>{snakehead::some, "g"});
             SNK_CHECK(42);
     snakehead::str tmp_6 = snakehead::overload_member<0>(get_5, "RawConfigParser.get", "str",
             "str|NoneType");  SNK_KEEP(tmp_6); SNK_CHECK_GC(42);
-    std::variant<snakehead::Int, std::monostate> getint_4 =
+    snakehead::Optional<snakehead::Int> getint_4 =
             c->getint("server", "x", false,
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3});
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+            snakehead::nothing}, snakehead::Optional<snakehead::Int>{snakehead::some, 3});
             SNK_CHECK(42);
     snakehead::Int tmp_7 = snakehead::overload_member<0>(getint_4, "RawConfigParser.getint", "int",
             "int|NoneType");  SNK_KEEP(tmp_7); SNK_CHECK_GC(42);
-    std::variant<snakehead::str, std::monostate> get_6 =
+    snakehead::Optional<snakehead::str> get_6 =
             c->get("server", "url", true,
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<1>},
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+            snakehead::nothing},
             ::snk::configparser::snk_h_default_RawConfigParserZd_getZd_fallback);  SNK_CHECK(43);
     snakehead::str tmp_8 = snakehead::overload_member<0>(get_6, "RawConfigParser.get", "str",
             "str|NoneType");  SNK_KEEP(tmp_8); SNK_CHECK_GC(43);
-    std::variant<snakehead::str, std::monostate> get_7 =
+    snakehead::Optional<snakehead::str> get_7 =
             c->get("server", "url", false,
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<0>,
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{snakehead::some,
             snakehead::dict<snakehead::str, snakehead::str>{{"host", "other"}}},
             ::snk::configparser::snk_h_default_RawConfigParserZd_getZd_fallback);  SNK_CHECK(43);
     snakehead::str tmp_9 = snakehead::overload_member<0>(get_7, "RawConfigParser.get", "str",
@@ -216,18 +206,16 @@ void basics()
     snakehead::list<snakehead::str> options_1 = c->options("server");
             SNK_KEEP(options_1); SNK_CHECK(44);
     bool has_option_1 = c->has_option(
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "server"}, "base");
-            SNK_CHECK(44);
-    bool has_option_2 = c->has_option(
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "zz"}, "base");
-            SNK_CHECK(44);
+            snakehead::Optional<snakehead::str>{snakehead::some, "server"}, "base");  SNK_CHECK(44);
+    bool has_option_2 = c->has_option(snakehead::Optional<snakehead::str>{snakehead::some, "zz"},
+            "base");  SNK_CHECK(44);
     snakehead::print(options_1, has_option_1, has_option_2, c->has_section("paths"));
             SNK_KEEP(options_1); SNK_DROP(options_1); SNK_CHECK_GC(44);
     // L45: print(c.items("paths"))
     snakehead::list<std::pair<snakehead::str, snakehead::str>> items_1 =
             c->items("paths", false,
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<1>});  SNK_CHECK(45);
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+            snakehead::nothing});  SNK_CHECK(45);
     snakehead::print(items_1);  SNK_CHECK_GC(45);
     std::pair<snakehead::str, snakehead::str> snk_h_item46_8;  SNK_KEEP(snk_h_item46_8);
     ::snk::configparser::SectionProxy_items* SectionProxy_items_1 =
@@ -265,7 +253,7 @@ void basics()
     }
             SNK_KEEP(snk_h_elt_48_52); SNK_DROP(SectionProxy_keys_1, snk_h_elt_48_52);
             SNK_CHECK(48);
-    std::variant<snakehead::str, std::monostate> item_1{};
+    snakehead::Optional<snakehead::str> item_1{};
     SNK_REQUIRE(c->defaults().item("base", item_1), 48);  SNK_KEEP(item_1);
     snakehead::print(snk_h_comp_48_10, _contains_1, _len_1, snk_h_comp_48_52,
             ::snk::std_configparser::union_text_(item_1));
@@ -290,20 +278,20 @@ void basics()
             SNK_TRY {
                 if (k == 0) {
                     // L54: c.get("server", "nothing")
-                    std::variant<snakehead::str, std::monostate> get_8 =
+                    snakehead::Optional<snakehead::str> get_8 =
                             c->get("server", "nothing", false,
-                            std::variant<snakehead::dict<snakehead::str, snakehead::str>,
-                            std::monostate>{std::in_place_index<1>},
+                            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+                            snakehead::nothing},
                             ::snk::configparser::snk_h_default_RawConfigParserZd_getZd_fallback);
                             SNK_CHECK(54);
                     snakehead::overload_member<0>(get_8, "RawConfigParser.get", "str",
                             "str|NoneType");  SNK_CHECK(54);
                 } else if (k == 1) {
                     // L56: c.get("zz", "a")
-                    std::variant<snakehead::str, std::monostate> get_9 =
+                    snakehead::Optional<snakehead::str> get_9 =
                             c->get("zz", "a", false,
-                            std::variant<snakehead::dict<snakehead::str, snakehead::str>,
-                            std::monostate>{std::in_place_index<1>},
+                            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+                            snakehead::nothing},
                             ::snk::configparser::snk_h_default_RawConfigParserZd_getZd_fallback);
                             SNK_CHECK(56);
                     snakehead::overload_member<0>(get_9, "RawConfigParser.get", "str",
@@ -340,8 +328,8 @@ void edit()
 
     ::snk::configparser::ConfigParser* c =
             snakehead::init_rooted(snakehead::make<::snk::configparser::ConfigParser>(),
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<1>}, false, snakehead::tuple_of<snakehead::str>{"=", ":"},
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+            snakehead::nothing}, false, snakehead::tuple_of<snakehead::str>{"=", ":"},
             snakehead::tuple_of<snakehead::str>{"#", ";"}, snakehead::tuple_of<snakehead::str>(),
             true, true,
             ::snk::configparser::snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_default_section,
@@ -352,9 +340,8 @@ void edit()
     c->snk_u_ZuZusetitem_Zu("DEFAULT", snakehead::dict<snakehead::str, snakehead::str>{{"d", "0"}});
             SNK_CHECK(70);
     c->add_section("b");  SNK_CHECK(71);
-    c->set(std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "b"}, "k",
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "v%%"});
-            SNK_CHECK(72);
+    c->set(snakehead::Optional<snakehead::str>{snakehead::some, "b"}, "k",
+            snakehead::Optional<snakehead::str>{snakehead::some, "v%%"});  SNK_CHECK(72);
     // L73: c["b"]["z"] = "%(k)s!"
     ::snk::configparser::SectionProxy* _getitem_1 = c->snk_u_ZuZugetitem_Zu("b");
             SNK_KEEP(_getitem_1); SNK_CHECK(73);
@@ -363,8 +350,8 @@ void edit()
     snakehead::list<snakehead::str> snk_u = c->sections();  SNK_KEEP(snk_u);
     snakehead::list<std::pair<snakehead::str, snakehead::str>> items_1 =
             c->items("b", false,
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<1>});  SNK_KEEP(items_1); SNK_CHECK(74);
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+            snakehead::nothing});  SNK_KEEP(items_1); SNK_CHECK(74);
     ::snk::configparser::SectionProxy* _getitem_2 = c->snk_u_ZuZugetitem_Zu("b");
             SNK_KEEP(_getitem_2); SNK_CHECK(74);
     snakehead::str _getitem_3 = _getitem_2->snk_u_ZuZugetitem_Zu("z");
@@ -406,15 +393,13 @@ void edit()
                     c->add_section("q");  SNK_CHECK(86);
                     c->add_section("q");  SNK_CHECK(87);
                 } else if (k == 2) {
-                    c->set(std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                            "q"}, "bad",
-                            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                            "100%"});  SNK_CHECK(89);
+                    c->set(snakehead::Optional<snakehead::str>{snakehead::some, "q"}, "bad",
+                            snakehead::Optional<snakehead::str>{snakehead::some, "100%"});
+                            SNK_CHECK(89);
                 } else {
-                    c->set(std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                            "nosection"}, "a",
-                            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                            "b"});  SNK_CHECK(91);
+                    c->set(snakehead::Optional<snakehead::str>{snakehead::some, "nosection"}, "a",
+                            snakehead::Optional<snakehead::str>{snakehead::some, "b"});
+                            SNK_CHECK(91);
                 }
             } SNK_EXCEPT_OF(snakehead::Exception,
                     (::snk::configparser::Error, snakehead::ValueError), e) {
@@ -467,8 +452,8 @@ void errors()
         for (snakehead::str text : snk_held_88) {  SNK_KEEP(text); SNK_GC_POLL(97);
             ::snk::configparser::ConfigParser* c =
                     snakehead::init_rooted(snakehead::make<::snk::configparser::ConfigParser>(),
-                    std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-                    std::in_place_index<1>}, false, snakehead::tuple_of<snakehead::str>{"=", ":"},
+                    snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+                    snakehead::nothing}, false, snakehead::tuple_of<snakehead::str>{"=", ":"},
                     snakehead::tuple_of<snakehead::str>{"#", ";"},
                     snakehead::tuple_of<snakehead::str>(), true, true,
                     ::snk::configparser::snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_default_section,
@@ -501,7 +486,7 @@ void options()
             (::snk::configparser::SectionProxy*) _getitem_7,
             (::snk::configparser::RawConfigParser*) r, (snakehead::list<snakehead::str>) options_1,
             (::snk::configparser::SectionProxy*) _getitem_8, (snakehead::str) _getitem_9,
-            (std::variant<snakehead::str, std::monostate>) get_1, (snakehead::str) tmp_1,
+            (snakehead::Optional<snakehead::str>) get_1, (snakehead::str) tmp_1,
             (::snk::configparser::SectionProxy*) _getitem_10,
             (::snk::io::TextIOWrapper*) _sys_stdout_1, (::snk::configparser::ConfigParser*) n,
             (::snk::configparser::SectionProxy*) _getitem_11, (snakehead::str) _getitem_12,
@@ -515,8 +500,8 @@ void options()
 
     ::snk::configparser::ConfigParser* e =
             snakehead::init_rooted(snakehead::make<::snk::configparser::ConfigParser>(),
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<1>}, false, snakehead::tuple_of<snakehead::str>{"=", ":"},
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+            snakehead::nothing}, false, snakehead::tuple_of<snakehead::str>{"=", ":"},
             snakehead::tuple_of<snakehead::str>{"#", ";"}, snakehead::tuple_of<snakehead::str>(),
             true, true,
             ::snk::configparser::snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_default_section,
@@ -550,8 +535,8 @@ void options()
     } SNK_END_TRY
     ::snk::configparser::RawConfigParser* r =
             snakehead::init_rooted(snakehead::make<::snk::configparser::RawConfigParser>(),
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<1>}, true, snakehead::tuple_of<snakehead::str>{"="},
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+            snakehead::nothing}, true, snakehead::tuple_of<snakehead::str>{"="},
             snakehead::tuple_of<snakehead::str>{"#", ";"}, snakehead::tuple_of<snakehead::str>{"#"},
             false, false,
             ::snk::configparser::snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_default_section,
@@ -567,17 +552,16 @@ void options()
             SNK_KEEP(_getitem_8); SNK_CHECK(123);
     snakehead::str _getitem_9 = _getitem_8->snk_u_ZuZugetitem_Zu("x");
             SNK_KEEP(_getitem_9); SNK_CHECK(123);
-    std::variant<snakehead::str, std::monostate> get_1 =
+    snakehead::Optional<snakehead::str> get_1 =
             r->get("a", "k: v", false,
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<1>},
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+            snakehead::nothing},
             ::snk::configparser::snk_h_default_RawConfigParserZd_getZd_fallback);
             SNK_KEEP(get_1); SNK_CHECK(123);
     snakehead::str tmp_1 = snakehead::overload_member<0>(get_1, "RawConfigParser.get", "str",
             "str|NoneType");  SNK_KEEP(tmp_1, get_1); SNK_CHECK_GC(123);
-    bool has_option_1 = r->has_option(
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "a"}, "flag");
-            SNK_CHECK(123);
+    bool has_option_1 = r->has_option(snakehead::Optional<snakehead::str>{snakehead::some, "a"},
+            "flag");  SNK_CHECK(123);
     ::snk::configparser::SectionProxy* _getitem_10 = r->snk_u_ZuZugetitem_Zu("a");
             SNK_KEEP(_getitem_10); SNK_CHECK(123);
     bool _contains_1 = _getitem_10->snk_u_ZuZucontains_Zu("flag");  SNK_CHECK(123);
@@ -589,8 +573,8 @@ void options()
     r->write(_sys_stdout_1, true);  SNK_CHECK(124);
     ::snk::configparser::ConfigParser* n =
             snakehead::init_rooted(snakehead::make<::snk::configparser::ConfigParser>(),
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<1>}, false, snakehead::tuple_of<snakehead::str>{"=", ":"},
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+            snakehead::nothing}, false, snakehead::tuple_of<snakehead::str>{"=", ":"},
             snakehead::tuple_of<snakehead::str>{"#", ";"}, snakehead::tuple_of<snakehead::str>(),
             true, true, "common", nullptr);  SNK_KEEP(n); SNK_CHECK_GC(125);
     n->read_string("[common]\nq = 1\n[s]\nr = %(q)s\n", "<string>");
@@ -621,8 +605,8 @@ void options()
             SNK_KEEP(_getitem_12, _getitem_14, snk_h_comp_127_41);
             SNK_DROP(_getitem_12, _getitem_14, snk_h_comp_127_41); SNK_CHECK_GC(127);
     KeepCase* k = snakehead::init_rooted(snakehead::make<KeepCase>(),
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<1>}, false, snakehead::tuple_of<snakehead::str>{"=", ":"},
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+            snakehead::nothing}, false, snakehead::tuple_of<snakehead::str>{"=", ":"},
             snakehead::tuple_of<snakehead::str>{"#", ";"}, snakehead::tuple_of<snakehead::str>(),
             true, true,
             ::snk::configparser::snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_default_section,
@@ -636,16 +620,15 @@ void options()
             SNK_KEEP(_getitem_15); SNK_CHECK(130);
     snakehead::str _getitem_16 = _getitem_15->snk_u_ZuZugetitem_Zu("Key");
             SNK_KEEP(_getitem_16); SNK_DROP(_getitem_15); SNK_CHECK(130);
-    bool has_option_2 = k->has_option(
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "S"}, "key");
-            SNK_CHECK(130);
+    bool has_option_2 = k->has_option(snakehead::Optional<snakehead::str>{snakehead::some, "S"},
+            "key");  SNK_CHECK(130);
     snakehead::print(options_2, _getitem_16, has_option_2);
             SNK_KEEP(_getitem_16, options_2); SNK_DROP(_getitem_16, options_2); SNK_CHECK_GC(130);
     ::snk::configparser::ConfigParser* d =
             snakehead::init_rooted(snakehead::make<::snk::configparser::ConfigParser>(),
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::str>{{"A", "1"}}},
-            false, snakehead::tuple_of<snakehead::str>{"=", ":"},
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{snakehead::some,
+            snakehead::dict<snakehead::str, snakehead::str>{{"A", "1"}}}, false,
+            snakehead::tuple_of<snakehead::str>{"=", ":"},
             snakehead::tuple_of<snakehead::str>{"//"}, snakehead::tuple_of<snakehead::str>(), true,
             true,
             ::snk::configparser::snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_default_section,
@@ -655,12 +638,12 @@ void options()
     // L133: print(d.items("s"), d.items("DEFAULT"))
     snakehead::list<std::pair<snakehead::str, snakehead::str>> items_1 =
             d->items("s", false,
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<1>});  SNK_KEEP(items_1); SNK_CHECK(133);
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+            snakehead::nothing});  SNK_KEEP(items_1); SNK_CHECK(133);
     snakehead::list<std::pair<snakehead::str, snakehead::str>> items_2 =
             d->items("DEFAULT", false,
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<1>});  SNK_CHECK(133);
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+            snakehead::nothing});  SNK_CHECK(133);
     snakehead::print(items_1, items_2);  SNK_KEEP(items_1); SNK_DROP(items_1); SNK_CHECK_GC(133);
 }
 
@@ -688,9 +671,9 @@ void files()
             ::snk::io::open(
             std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
             std::in_place_index<2>, ::snk::std_configparser::INI}, "w", -1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, true);
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, true);
             SNK_KEEP(open_1); SNK_CHECK_GC(137);
     ::snk::io::TextIOWrapper* tmp_1 =
             snakehead::overload_member<4>(open_1, "open", "TextIOWrapper",
@@ -703,8 +686,8 @@ void files()
     } SNK_END_WITH  SNK_PASS();
     ::snk::configparser::ConfigParser* c =
             snakehead::init_rooted(snakehead::make<::snk::configparser::ConfigParser>(),
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<1>}, false, snakehead::tuple_of<snakehead::str>{"=", ":"},
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+            snakehead::nothing}, false, snakehead::tuple_of<snakehead::str>{"=", ":"},
             snakehead::tuple_of<snakehead::str>{"#", ";"}, snakehead::tuple_of<snakehead::str>(),
             true, true,
             ::snk::configparser::snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_default_section,
@@ -715,7 +698,7 @@ void files()
             c->read(std::variant<snakehead::list<snakehead::str>, snakehead::str>{
             std::in_place_index<0>, snakehead::list<snakehead::str>{"std_configparser.missing",
             ::snk::std_configparser::INI}},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
             SNK_KEEP(read_1); SNK_CHECK(140);
     ::snk::configparser::SectionProxy* _getitem_1 = c->snk_u_ZuZugetitem_Zu("f");
             SNK_KEEP(_getitem_1); SNK_CHECK(140);
@@ -724,8 +707,8 @@ void files()
     snakehead::print(read_1, _getitem_2);  SNK_KEEP(read_1); SNK_DROP(read_1); SNK_CHECK_GC(140);
     ::snk::configparser::ConfigParser* d =
             snakehead::init_rooted(snakehead::make<::snk::configparser::ConfigParser>(),
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<1>}, false, snakehead::tuple_of<snakehead::str>{"=", ":"},
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+            snakehead::nothing}, false, snakehead::tuple_of<snakehead::str>{"=", ":"},
             snakehead::tuple_of<snakehead::str>{"#", ";"}, snakehead::tuple_of<snakehead::str>(),
             true, true,
             ::snk::configparser::snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_default_section,
@@ -738,10 +721,9 @@ void files()
             ::snk::io::open(
             std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
             std::in_place_index<2>, ::snk::std_configparser::INI}, "r", -1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, true);
-            SNK_CHECK(142);
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, true);  SNK_CHECK(142);
     ::snk::io::TextIOWrapper* tmp_2 =
             snakehead::overload_member<4>(open_2, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
@@ -751,8 +733,7 @@ void files()
         f = f_2;  SNK_KEEP(f);
         d->read_file(std::variant<::snk::io::TextIOBase*, snakehead::list<snakehead::str>>{
                 std::in_place_index<0>, f},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
-                SNK_CHECK(143);
+                snakehead::Optional<snakehead::str>{snakehead::nothing});  SNK_CHECK(143);
     } SNK_END_WITH  SNK_PASS();
     snakehead::print(d->sections());  SNK_CHECK_GC(144);
     // L145: with open(OUT, "w") as f:
@@ -762,10 +743,9 @@ void files()
             ::snk::io::open(
             std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
             std::in_place_index<2>, ::snk::std_configparser::OUT_}, "w", -1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, true);
-            SNK_CHECK(145);
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, true);  SNK_CHECK(145);
     ::snk::io::TextIOWrapper* tmp_3 =
             snakehead::overload_member<4>(open_3, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
@@ -782,10 +762,9 @@ void files()
             ::snk::io::open(
             std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
             std::in_place_index<2>, ::snk::std_configparser::OUT_}, "r", -1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, true);
-            SNK_CHECK(147);
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, true);  SNK_CHECK(147);
     ::snk::io::TextIOWrapper* tmp_4 =
             snakehead::overload_member<4>(open_4, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
@@ -794,8 +773,7 @@ void files()
                 SNK_KEEP(f_4);
         f = f_4;  SNK_KEEP(f);
         // L148: print(repr(f.read()))
-        snakehead::str read_2 = f->read(
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1});
+        snakehead::str read_2 = f->read(snakehead::Optional<snakehead::Int>{snakehead::some, -1});
                 SNK_KEEP(read_2); SNK_CHECK(148);
         snakehead::print(snakehead::repr(read_2));
                 SNK_KEEP(read_2); SNK_DROP(read_2); SNK_CHECK_GC(148);

@@ -49,7 +49,7 @@ SNK_SMALL bool Scope::exit_(snakehead::BaseException* exc)
 {
     SNK_DEF("__exit__", 26, bool);
 
-    snakehead::print("exit", name, exc != nullptr);  SNK_CHECK(28);
+    snakehead::print("exit", name, exc != snakehead::none);  SNK_CHECK(28);
     return false;
 }
 

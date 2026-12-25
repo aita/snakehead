@@ -1510,7 +1510,7 @@ SNK_SMALL snakehead::list<snakehead::str> listdir(
 
     // L178: return _entries("." if path is None else fspath(path))[1]
     std::pair<snakehead::str, snakehead::list<snakehead::str>> _entries_1 =
-            ::snk::os::_entries(path.index() == 2 ? "."
+            ::snk::os::_entries(path == snakehead::none ? "."
             : ::snk::snakehead_files::fspath(
             snakehead::union_cast<std::variant<::snk::snakehead_files::PathLike*, snakehead::str>>(
             path)));  SNK_KEEP(path); SNK_CHECK(178);
@@ -1652,8 +1652,8 @@ snakehead::Int write(snakehead::Int fd, snakehead::bytes data)
 // Get an environment variable, return None if it doesn't exist.
 // The optional second argument can specify an alternate default.
 // key, default and the result are str.
-SNK_SMALL std::variant<snakehead::str, std::monostate> getenv(snakehead::str key,
-        std::variant<snakehead::str, std::monostate> default_)
+SNK_SMALL snakehead::Optional<snakehead::str> getenv(snakehead::str key,
+        snakehead::Optional<snakehead::str> default_)
 {
     return ::snk::snakehead_osbase::environ_->get(key, default_);
 }

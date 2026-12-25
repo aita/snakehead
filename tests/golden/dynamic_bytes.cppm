@@ -15,6 +15,12 @@ export module dynamic_bytes;
 
 import snakehead;
 
+namespace snk::dynamic_bytes {
+
+using snakehead::operator*;
+
+}  // namespace snk::dynamic_bytes
+
 export namespace snk::dynamic_bytes {
 
 inline constexpr const char* snk_file_ = "dynamic_bytes.py";
@@ -26,14 +32,13 @@ struct Rec : snakehead::Object {
     static const snakehead::Descriptor descriptor;
     snakehead::bytes tag{};
     snakehead::bytearray buf{};
-    std::variant<snakehead::bytes, std::monostate> opt{};
+    snakehead::Optional<snakehead::bytes> opt{};
     snakehead::Int n{};
 
     // (the __init__ @dataclass generates)
     void init_(snakehead::bytes tag, snakehead::bytearray buf,
-            std::variant<snakehead::bytes, std::monostate> opt =
-            std::variant<snakehead::bytes, std::monostate>{std::in_place_index<1>},
-            snakehead::Int n = 0);
+            snakehead::Optional<snakehead::bytes> opt =
+            snakehead::Optional<snakehead::bytes>{snakehead::nothing}, snakehead::Int n = 0);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -96,7 +101,7 @@ SNK_SMALL snakehead::Any dels2(snakehead::Any b);
 SNK_SMALL snakehead::bytes join_typed(snakehead::list<snakehead::bytes> xs);
 
 // L73: def opt(x: bytes | None) -> str:
-SNK_SMALL snakehead::str opt(std::variant<snakehead::bytes, std::monostate> x);
+SNK_SMALL snakehead::str opt(snakehead::Optional<snakehead::bytes> x);
 
 // L77: def either(x: bytes | str | int) -> str:
 SNK_SMALL snakehead::str either(std::variant<snakehead::bytes, snakehead::Int, snakehead::str> x);
@@ -151,10 +156,10 @@ inline const snakehead::dyn::Field snk_dyn_Rec_fields_[] = {
         [](snakehead::Object* o) -> snakehead::Any {
          return snakehead::dyn::boxed(static_cast<Rec*>(o)->opt); },
         [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_union<std::variant<snakehead::bytes, std::monostate>>(v,
+         const auto x = snakehead::dyn::to_union<snakehead::Optional<snakehead::bytes>>(v,
         "bytes | None"); if (snakehead::raised()) return;
-        static_cast<Rec*>(o)->opt =
-        snakehead::stored<std::variant<snakehead::bytes, std::monostate>>(o, x); }, true},
+        static_cast<Rec*>(o)->opt = snakehead::stored<snakehead::Optional<snakehead::bytes>>(o, x);
+        }, true},
     {"n",
         [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(static_cast<Rec*>(o)->n);
         },
@@ -176,11 +181,10 @@ inline const snakehead::dyn::ClassTable snk_dyn_Rec_{&Rec::descriptor, snk_dyn_R
          const auto a0_ = snakehead::dyn::to_bytes(a[0]);
         const auto a1_ = snakehead::dyn::to_bytearray(a[1]);
         const auto a2_ = (snakehead::dyn::missing(a[2])
-        ? static_cast<std::variant<snakehead::bytes, std::monostate>>(
-        std::variant<snakehead::bytes, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::bytes, std::monostate>>(a[2],
-        "bytes | None")); const auto a3_ =
-        (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::Int>(0)
+        ? static_cast<snakehead::Optional<snakehead::bytes>>(
+        snakehead::Optional<snakehead::bytes>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::bytes>>(a[2], "bytes | None"));
+        const auto a3_ = (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::Int>(0)
         : snakehead::dyn::to_int(a[3])); if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<const snakehead::Object*>(
         snakehead::init(snakehead::make<Rec>(), a0_, a1_, a2_, a3_))); }, "Rec.__init__", 3,

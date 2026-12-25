@@ -117,37 +117,19 @@ void main()
 {
     SNK_DEF("main", 40, void);
     SNK_ROOTS((snakehead::fn<void(::snk::_snakehead_log::Record*)>) out_,
-            (
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-            std::monostate>) made_43_38_,
-            (
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-            std::monostate>) made_44_25_,
-            (
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-            std::monostate>) made_45_27_,
-            (
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-            std::monostate>) made_47_44_,
-            (
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-            std::monostate>) made_48_51_,
-            (
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-            std::monostate>) made_49_37_,
-            (
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-            std::monostate>) made_50_36_,
-            (
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-            std::monostate>) made_52_79_,
-            (
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-            std::monostate>) made_54_39_, (::snk::_snakehead_log::Capture*) cap,
-            (snakehead::shadow::ErasedWide) snk_held_11, (::snk::_snakehead_log::Capture*) cap_1,
-            (
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-            std::monostate>) made_56_34_, (::snk::_snakehead_log::Record*) logger_57_44_,
+            (snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>>) made_43_38_,
+            (snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>>) made_44_25_,
+            (snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>>) made_45_27_,
+            (snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>>) made_47_44_,
+            (snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>>) made_48_51_,
+            (snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>>) made_49_37_,
+            (snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>>) made_50_36_,
+            (snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>>) made_52_79_,
+            (snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>>) made_54_39_,
+            (::snk::_snakehead_log::Capture*) cap, (snakehead::shadow::ErasedWide) snk_held_11,
+            (::snk::_snakehead_log::Capture*) cap_1,
+            (snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>>) made_56_34_,
+            (::snk::_snakehead_log::Record*) logger_57_44_,
             (::snk::_snakehead_log::Record*) snk_h_part_log_made_57_44,
             (::snk::_snakehead_log::Record*) r, (snakehead::list<snakehead::str>) snk_u,
             (snakehead::Int) number_1, (snakehead::Int) number_2, (snakehead::Int) number_3);
@@ -156,119 +138,111 @@ void main()
             ::snk::_snakehead_log::Text(
             snakehead::make<::snk::_snakehead_log::SupportsWrite_of<Out*>>(snakehead::make<Out>()),
             false, false);  SNK_KEEP(out_); SNK_CHECK_GC(41);
-    ::snk::_snakehead_log::configure(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>}, ::snk::_snakehead_log::pipe(out_,
+    ::snk::_snakehead_log::configure(snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
+            snakehead::nothing}, ::snk::_snakehead_log::pipe(out_,
             snakehead::tuple_of<snakehead::fn<::snk::_snakehead_log::Record*(
             ::snk::_snakehead_log::Record*)>>{::snk::log_pipe::unchanged,
             ::snk::log_pipe::no_heartbeat, ::snk::log_pipe::adds, ::snk::log_pipe::unchanged}),
-            std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate>{
-            std::in_place_index<1>});  SNK_CHECK(42);
+            snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::nothing},
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>>{
+            snakehead::nothing});  SNK_CHECK(42);
     if (snakehead::log::on<"log_pipe", 20>()) {
-        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_43_38_ =
+        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>> made_43_38_ =
                 snakehead::log::emit("log_pipe", 20, "first", "a secret", "log_pipe.py", 43, "main",
                 1, "s");  SNK_KEEP(made_43_38_); SNK_GC();
-        if (made_43_38_.index() != 1) {
-            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_43_38_), "log_pipe", 20, "first",
-                    "log_pipe.py", 43, "main");  SNK_KEEP(made_43_38_); SNK_CHECK_GC(43);
+        if (made_43_38_ != snakehead::none) {
+            ::snk::_snakehead_log::_deliver(*made_43_38_, "log_pipe", 20, "first", "log_pipe.py",
+                    43, "main");  SNK_KEEP(made_43_38_); SNK_CHECK_GC(43);
         }
                 SNK_DROP(made_43_38_);
     }
             SNK_GC();
     if (snakehead::log::on<"log_pipe", 20>()) {
-        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_44_25_ =
+        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>> made_44_25_ =
                 snakehead::log::emit("log_pipe", 20, "heartbeat", "", "log_pipe.py", 44, "main");
                 SNK_KEEP(made_44_25_); SNK_GC();
-        if (made_44_25_.index() != 1) {
-            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_44_25_), "log_pipe", 20,
-                    "heartbeat", "log_pipe.py", 44, "main");
-                    SNK_KEEP(made_44_25_); SNK_CHECK_GC(44);
+        if (made_44_25_ != snakehead::none) {
+            ::snk::_snakehead_log::_deliver(*made_44_25_, "log_pipe", 20, "heartbeat",
+                    "log_pipe.py", 44, "main");  SNK_KEEP(made_44_25_); SNK_CHECK_GC(44);
         }
                 SNK_DROP(made_44_25_);
     }
             SNK_GC();
     if (snakehead::log::on<"log_pipe", 10>()) {
-        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_45_27_ =
+        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>> made_45_27_ =
                 snakehead::log::emit("log_pipe", 10, "not wanted", "", "log_pipe.py", 45, "main");
                 SNK_KEEP(made_45_27_); SNK_GC();
-        if (made_45_27_.index() != 1) {
-            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_45_27_), "log_pipe", 10,
-                    "not wanted", "log_pipe.py", 45, "main");
-                    SNK_KEEP(made_45_27_); SNK_CHECK_GC(45);
+        if (made_45_27_ != snakehead::none) {
+            ::snk::_snakehead_log::_deliver(*made_45_27_, "log_pipe", 10, "not wanted",
+                    "log_pipe.py", 45, "main");  SNK_KEEP(made_45_27_); SNK_CHECK_GC(45);
         }
                 SNK_DROP(made_45_27_);
     }
             SNK_GC();
-    ::snk::_snakehead_log::configure(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>}, ::snk::_snakehead_log::pipe(out_,
+    ::snk::_snakehead_log::configure(snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
+            snakehead::nothing}, ::snk::_snakehead_log::pipe(out_,
             snakehead::tuple_of<snakehead::fn<::snk::_snakehead_log::Record*(
             ::snk::_snakehead_log::Record*)>>{::snk::log_pipe::no_peer, ::snk::log_pipe::breaks}),
-            std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate>{
-            std::in_place_index<1>});  SNK_CHECK(46);
+            snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::nothing},
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>>{
+            snakehead::nothing});  SNK_CHECK(46);
     if (snakehead::log::on<"log_pipe", 20>()) {
-        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_47_44_ =
+        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>> made_47_44_ =
                 snakehead::log::emit("log_pipe", 20, "masked", "peer b", "log_pipe.py", 47, "main",
                 "10.0.0.7", 2);  SNK_KEEP(made_47_44_); SNK_GC();
-        if (made_47_44_.index() != 1) {
-            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_47_44_), "log_pipe", 20, "masked",
-                    "log_pipe.py", 47, "main");  SNK_KEEP(made_47_44_); SNK_CHECK_GC(47);
+        if (made_47_44_ != snakehead::none) {
+            ::snk::_snakehead_log::_deliver(*made_47_44_, "log_pipe", 20, "masked", "log_pipe.py",
+                    47, "main");  SNK_KEEP(made_47_44_); SNK_CHECK_GC(47);
         }
                 SNK_DROP(made_47_44_);
     }
             SNK_GC();
     if (snakehead::log::on<"log_pipe", 20>()) {
-        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_48_51_ =
+        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>> made_48_51_ =
                 snakehead::log::emit("log_pipe", 20, "never written unmasked", "card",
                 "log_pipe.py", 48, "main", "1234");  SNK_KEEP(made_48_51_); SNK_GC();
-        if (made_48_51_.index() != 1) {
-            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_48_51_), "log_pipe", 20,
-                    "never written unmasked", "log_pipe.py", 48, "main");
-                    SNK_KEEP(made_48_51_); SNK_CHECK_GC(48);
+        if (made_48_51_ != snakehead::none) {
+            ::snk::_snakehead_log::_deliver(*made_48_51_, "log_pipe", 20, "never written unmasked",
+                    "log_pipe.py", 48, "main");  SNK_KEEP(made_48_51_); SNK_CHECK_GC(48);
         }
                 SNK_DROP(made_48_51_);
     }
             SNK_GC();
     if (snakehead::log::on<"log_pipe", 20>()) {
-        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_49_37_ =
+        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>> made_49_37_ =
                 snakehead::log::emit("log_pipe", 20, "nor this", "card", "log_pipe.py", 49, "main",
                 "5678");  SNK_KEEP(made_49_37_); SNK_GC();
-        if (made_49_37_.index() != 1) {
-            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_49_37_), "log_pipe", 20,
-                    "nor this", "log_pipe.py", 49, "main");
-                    SNK_KEEP(made_49_37_); SNK_CHECK_GC(49);
+        if (made_49_37_ != snakehead::none) {
+            ::snk::_snakehead_log::_deliver(*made_49_37_, "log_pipe", 20, "nor this", "log_pipe.py",
+                    49, "main");  SNK_KEEP(made_49_37_); SNK_CHECK_GC(49);
         }
                 SNK_DROP(made_49_37_);
     }
             SNK_GC();
     if (snakehead::log::on<"log_pipe", 20>()) {
-        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_50_36_ =
+        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>> made_50_36_ =
                 snakehead::log::emit("log_pipe", 20, "the next one is", "b", "log_pipe.py", 50,
                 "main", 3);  SNK_KEEP(made_50_36_); SNK_GC();
-        if (made_50_36_.index() != 1) {
-            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_50_36_), "log_pipe", 20,
-                    "the next one is", "log_pipe.py", 50, "main");
-                    SNK_KEEP(made_50_36_); SNK_CHECK_GC(50);
+        if (made_50_36_ != snakehead::none) {
+            ::snk::_snakehead_log::_deliver(*made_50_36_, "log_pipe", 20, "the next one is",
+                    "log_pipe.py", 50, "main");  SNK_KEEP(made_50_36_); SNK_CHECK_GC(50);
         }
                 SNK_DROP(made_50_36_);
     }
             SNK_GC();
-    ::snk::_snakehead_log::configure(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>}, ::snk::_snakehead_log::pipe(out_,
+    ::snk::_snakehead_log::configure(snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
+            snakehead::nothing}, ::snk::_snakehead_log::pipe(out_,
             snakehead::tuple_of<snakehead::fn<::snk::_snakehead_log::Record*(
             ::snk::_snakehead_log::Record*)>>()),
-            std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<0>,
+            snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::some,
             snakehead::list<snakehead::str>{"B", "straße"}},
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate>{
-            std::in_place_index<1>});  SNK_DROP(out_); SNK_CHECK_GC(51);
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>>{
+            snakehead::nothing});  SNK_DROP(out_); SNK_CHECK_GC(51);
     if (snakehead::log::on<"log_pipe", 20>()) {
-        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_52_79_ =
+        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>> made_52_79_ =
                 snakehead::log::emit("log_pipe", 20, "another list", "b password d", "log_pipe.py",
                 52, "main", 1, "p",
                 snakehead::dict<snakehead::str, snakehead::Any>{
@@ -276,29 +250,27 @@ void main()
                 {"B",
                 snakehead::box(snakehead::list<snakehead::Any>{
                 snakehead::box(snakehead::Int(2))})}});  SNK_KEEP(made_52_79_); SNK_CHECK_GC(52);
-        if (made_52_79_.index() != 1) {
-            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_52_79_), "log_pipe", 20,
-                    "another list", "log_pipe.py", 52, "main");
-                    SNK_KEEP(made_52_79_); SNK_CHECK_GC(52);
+        if (made_52_79_ != snakehead::none) {
+            ::snk::_snakehead_log::_deliver(*made_52_79_, "log_pipe", 20, "another list",
+                    "log_pipe.py", 52, "main");  SNK_KEEP(made_52_79_); SNK_CHECK_GC(52);
         }
                 SNK_DROP(made_52_79_);
     }
             SNK_GC();
-    ::snk::_snakehead_log::configure(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>}, nullptr,
-            std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<0>,
+    ::snk::_snakehead_log::configure(snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
+            snakehead::nothing}, nullptr,
+            snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::some,
             snakehead::list<snakehead::str>()},
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate>{
-            std::in_place_index<1>});  SNK_CHECK_GC(53);
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>>{
+            snakehead::nothing});  SNK_CHECK_GC(53);
     if (snakehead::log::on<"log_pipe", 20>()) {
-        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_54_39_ =
+        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>> made_54_39_ =
                 snakehead::log::emit("log_pipe", 20, "none", "b password", "log_pipe.py", 54,
                 "main", 1, "p");  SNK_KEEP(made_54_39_); SNK_GC();
-        if (made_54_39_.index() != 1) {
-            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_54_39_), "log_pipe", 20, "none",
-                    "log_pipe.py", 54, "main");  SNK_KEEP(made_54_39_); SNK_CHECK_GC(54);
+        if (made_54_39_ != snakehead::none) {
+            ::snk::_snakehead_log::_deliver(*made_54_39_, "log_pipe", 20, "none", "log_pipe.py", 54,
+                    "main");  SNK_KEEP(made_54_39_); SNK_CHECK_GC(54);
         }
                 SNK_DROP(made_54_39_);
     }
@@ -310,14 +282,12 @@ void main()
                     SNK_KEEP(cap_1);
             cap = cap_1;  SNK_KEEP(cap);
             if (snakehead::log::on<"log_pipe", 20>()) {
-                std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-                        std::monostate> made_56_34_ =
+                snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>> made_56_34_ =
                         snakehead::log::emit("log_pipe", 20, "kept", "a b", "log_pipe.py", 56,
                         "main", 1, 2);  SNK_KEEP(made_56_34_); SNK_GC();
-                if (made_56_34_.index() != 1) {
-                    ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_56_34_), "log_pipe", 20,
-                            "kept", "log_pipe.py", 56, "main");
-                            SNK_KEEP(made_56_34_); SNK_CHECK_GC(56);
+                if (made_56_34_ != snakehead::none) {
+                    ::snk::_snakehead_log::_deliver(*made_56_34_, "log_pipe", 20, "kept",
+                            "log_pipe.py", 56, "main");  SNK_KEEP(made_56_34_); SNK_CHECK_GC(56);
                 }
                         SNK_DROP(made_56_34_);
             }

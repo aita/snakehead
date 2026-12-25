@@ -137,7 +137,7 @@ struct Point : snakehead::Object {
     static constexpr std::int64_t LIMIT = 3;
     double x{};
     double y{};
-    std::variant<snakehead::str, std::monostate> label{};
+    snakehead::Optional<snakehead::str> label{};
     snakehead::list<snakehead::str> tags{};
     snakehead::dict<snakehead::str, snakehead::Int> counts{};
     Color color{};
@@ -147,19 +147,19 @@ struct Point : snakehead::Object {
     std::pair<snakehead::Int, snakehead::str> pair{};
     std::int32_t small{};
     snakehead::Int note{};
-    std::variant<snakehead::Int, std::monostate> opt{};
+    snakehead::Optional<snakehead::Int> opt{};
     std::variant<snakehead::Int, snakehead::str> either{};
     snakehead::list<Point*> seq{};
     snakehead::Any anything{};
     bool flag{};
 
     // (the __init__ @dataclass generates)
-    void init_(double x, double y, std::variant<snakehead::str, std::monostate> label,
+    void init_(double x, double y, snakehead::Optional<snakehead::str> label,
             snakehead::list<snakehead::str> tags,
             snakehead::dict<snakehead::str, snakehead::Int> counts, Color color, Shape* owner,
             const snakehead::Descriptor* kind, snakehead::str mode,
             std::pair<snakehead::Int, snakehead::str> pair, std::int32_t small, snakehead::Int note,
-            std::variant<snakehead::Int, std::monostate> opt,
+            snakehead::Optional<snakehead::Int> opt,
             std::variant<snakehead::Int, snakehead::str> either, snakehead::list<Point*> seq,
             snakehead::Any anything = snakehead::Any(), bool flag = false);
 

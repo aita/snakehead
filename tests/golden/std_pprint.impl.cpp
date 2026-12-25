@@ -50,24 +50,24 @@ void main()
             {"long", snakehead::box(snakehead::str("x") * 90)}})}};
             SNK_KEEP(data, numbers); SNK_GC();
     ::snk::pprint::pprint(snakehead::box(data), snakehead::Any(), 1, 80,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, false, true,
-            false);  SNK_KEEP(data); SNK_CHECK_GC(15);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}, false, true, false);
+            SNK_KEEP(data); SNK_CHECK_GC(15);
     ::snk::pprint::pp(snakehead::box(data), snakehead::Any(), 1, 40,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, true, false,
-            false);  SNK_KEEP(data); SNK_CHECK_GC(16);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}, true, false, false);
+            SNK_KEEP(data); SNK_CHECK_GC(16);
     ::snk::pprint::pprint(snakehead::box(data), snakehead::Any(), 4, 30,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1}, false, true,
-            false);  SNK_KEEP(data); SNK_DROP(data); SNK_CHECK_GC(17);
+            snakehead::Optional<snakehead::Int>{snakehead::some, 1}, false, true, false);
+            SNK_KEEP(data); SNK_DROP(data); SNK_CHECK_GC(17);
     // L18: print(pformat([1, "a", None]), pformat(1234567, underscore_numbers=True),
     //         isreadable(numbers))
     snakehead::str pformat_1 = ::snk::pprint::pformat(
             snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1)),
             snakehead::box(snakehead::str("a")), snakehead::Any()}), 1, 80,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, false, true,
-            false);  SNK_KEEP(pformat_1); SNK_CHECK_GC(18);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}, false, true, false);
+            SNK_KEEP(pformat_1); SNK_CHECK_GC(18);
     snakehead::str pformat_2 = ::snk::pprint::pformat(snakehead::box(snakehead::Int(1234567)), 1,
-            80, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, false, true,
-            true);  SNK_KEEP(pformat_2); SNK_CHECK_GC(18);
+            80, snakehead::Optional<snakehead::Int>{snakehead::nothing}, false, true, true);
+            SNK_KEEP(pformat_2); SNK_CHECK_GC(18);
     bool isreadable_1 = ::snk::pprint::isreadable(snakehead::box(numbers));
             SNK_KEEP(numbers); SNK_CHECK_GC(18);
     snakehead::print(pformat_1, pformat_2, isreadable_1);
@@ -75,8 +75,8 @@ void main()
     ::snk::pprint::PrettyPrinter* printer =
             snakehead::init_rooted(snakehead::make<::snk::pprint::PrettyPrinter>(),
             snakehead::box(snakehead::Int(1)), snakehead::box(snakehead::Int(20)),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, snakehead::Any(),
-            false, true, false);  SNK_KEEP(printer); SNK_CHECK_GC(19);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}, snakehead::Any(), false, true,
+            false);  SNK_KEEP(printer); SNK_CHECK_GC(19);
     printer->pprint(
             snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("one")),
             snakehead::box(snakehead::str("two")), snakehead::box(snakehead::str("three")),
@@ -85,8 +85,8 @@ void main()
     snakehead::str pformat_3 = printer->pformat(snakehead::box(numbers));
             SNK_KEEP(pformat_3, numbers); SNK_DROP(printer); SNK_CHECK_GC(21);
     snakehead::str pformat_4 = ::snk::pprint::pformat(snakehead::box(numbers), 1, 20,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, false, true,
-            false);  SNK_KEEP(pformat_4, numbers); SNK_DROP(numbers); SNK_CHECK_GC(21);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}, false, true, false);
+            SNK_KEEP(pformat_4, numbers); SNK_DROP(numbers); SNK_CHECK_GC(21);
     snakehead::print(pformat_3 == pformat_4);  SNK_DROP(pformat_3, pformat_4); SNK_GC();
     {
         auto&& snk_held_7 = snakehead::list<snakehead::str>{"", "short", "two\nlines\nhere"};
@@ -94,8 +94,8 @@ void main()
         for (snakehead::str word : snk_held_7) {  SNK_KEEP(word); SNK_GC_POLL(22);
             // L23: print(pformat(word, width=10))
             snakehead::str pformat_5 = ::snk::pprint::pformat(snakehead::box(word), 1, 10,
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, false,
-                    true, false);  SNK_KEEP(word); SNK_CHECK(23);
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing}, false, true, false);
+                    SNK_KEEP(word); SNK_CHECK(23);
             snakehead::print(pformat_5);  SNK_CHECK(23);
         }
     }

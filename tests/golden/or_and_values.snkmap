@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file or_and_values.cppm or_and_values.py
-21 4 class C:
-35 11 class Sized:
+27 4 class C:
+41 11 class Sized:
 file or_and_values.impl.cpp or_and_values.py
 19 5 def __init__(self, n: int, next: "C | None" = None) -> None:
 23 6 self.n = n
@@ -40,33 +40,33 @@ f 113 119 60 sized
 122 64 def main() -> None:
 152 65 print(text(None), text(""), text("x"), text(None, "q"))
 160 66 print(num(None), num(0), num(3))
-166 67 k = C(1)
-168 68 print(node(None).n, node(k) is k)
-173 69 print(first("", "", "c"), first("", "b", "c"), first("a", "b", "c"), repr(first("", "", "")))
-176 70 print(last("a", "b", "c"), repr(last("a", "", "c")), repr(last("", "b", "c")))
-179 71 print(both([], [1]), both([1], [2]), both([1], []))
-185 72 print(boolean(1, 2), boolean(0, 0))
-188 73 print(name_len(None), name_len(k), name_len(C(1, C(5))))
-200 74 print(sized(Sized(0), Sized(2)), sized(Sized(3), Sized(2)))
-206 75 print(get([]) or [8], get([4]) or get([5]), calls)
-231 76 xs = get([]) or []
-240 77 xs.append(1)
-241 78 print(xs, calls)
-242 79 d: dict[str, int] = {}
-243 80 e = d or {"a": 1}
-245 81 e["b"] = 2
-246 82 print(e, d, (0.0 or 1.5), (2 and 3), (0 and 3))
-250 83 k.tags = k.tags or ["t"]
-256 84 k.tags += k.tags and ["u"]
-264 85 print(k.tags, [x or -1 for x in [0, 1, 2]], {n: (n or "none") for n in ["", "z"]})
-285 86 t = (1, 2) if k.tags or d else (3, 4)
-288 87 print(t)
-289 88 if not (xs or d) or (k.n and xs):
-291 89 print("cond")
-294 90 while (xs and xs.pop()):
-295 91 print("popped", xs)
-f 123 298 64 main
-301 19 calls: list[str] = []
-308 94 main()
-f 302 309 1 <module>
-313 19 calls: list[str] = []
+165 67 k = C(1)
+167 68 print(node(None).n, node(k) is k)
+172 69 print(first("", "", "c"), first("", "b", "c"), first("a", "b", "c"), repr(first("", "", "")))
+175 70 print(last("a", "b", "c"), repr(last("a", "", "c")), repr(last("", "b", "c")))
+178 71 print(both([], [1]), both([1], [2]), both([1], []))
+184 72 print(boolean(1, 2), boolean(0, 0))
+187 73 print(name_len(None), name_len(k), name_len(C(1, C(5))))
+199 74 print(sized(Sized(0), Sized(2)), sized(Sized(3), Sized(2)))
+205 75 print(get([]) or [8], get([4]) or get([5]), calls)
+230 76 xs = get([]) or []
+239 77 xs.append(1)
+240 78 print(xs, calls)
+241 79 d: dict[str, int] = {}
+242 80 e = d or {"a": 1}
+244 81 e["b"] = 2
+245 82 print(e, d, (0.0 or 1.5), (2 and 3), (0 and 3))
+249 83 k.tags = k.tags or ["t"]
+255 84 k.tags += k.tags and ["u"]
+263 85 print(k.tags, [x or -1 for x in [0, 1, 2]], {n: (n or "none") for n in ["", "z"]})
+284 86 t = (1, 2) if k.tags or d else (3, 4)
+287 87 print(t)
+288 88 if not (xs or d) or (k.n and xs):
+290 89 print("cond")
+293 90 while (xs and xs.pop()):
+294 91 print("popped", xs)
+f 123 297 64 main
+300 19 calls: list[str] = []
+307 94 main()
+f 301 308 1 <module>
+312 19 calls: list[str] = []

@@ -74,8 +74,8 @@ file string.cppm ../../stdlib/string.py
 file string.impl.cpp ../../stdlib/string.py
 45 34 def capwords(s: str, sep: str | None = None) -> str:
 50 46 words = s.split() if sep is None else s.split(sep)
-63 47 joiner = " " if sep is None or sep == "" else sep
-66 48 return joiner.join([w.capitalize() for w in words])
+62 47 joiner = " " if sep is None or sep == "" else sep
+65 48 return joiner.join([w.capitalize() for w in words])
 file functools.cppm ../../stdlib/functools.py
 50 33 def reduce[T](function: Callable[[T, T], T], iterable: Iterable[T], /, *args: T) -> T:
 58 47 if len(args) > 1:
@@ -96,22 +96,22 @@ file functools.cppm ../../stdlib/functools.py
 107 65 return []
 file functools.impl.cpp ../../stdlib/functools.py
 file itertools.cppm ../../stdlib/itertools.py
-55 91 def accumulate[T: (int, float, str)](iterable: Iterable[T], func: Callable[[T, T], T] | None = None, *,
-114 104 total = total + element if func is None else func(total, element)
-116 105 yield total
-143 94 it = iter(iterable)
-144 95 if initial is not None:
-145 96 total = initial
-148 98 first = _take(it)
-150 99 if len(first) == 0:
-151 100 return
-154 101 total = first[0]
-157 102 yield total
-162 103 for element in it:
-227 364 def _take[T](it: Iterator[T]) -> list[T]:
-234 365 for x in it:
-236 366 return [x]
-239 367 return []
+57 91 def accumulate[T: (int, float, str)](iterable: Iterable[T], func: Callable[[T, T], T] | None = None, *,
+115 104 total = total + element if func is None else func(total, element)
+117 105 yield total
+144 94 it = iter(iterable)
+145 95 if initial is not None:
+146 96 total = initial
+149 98 first = _take(it)
+151 99 if len(first) == 0:
+152 100 return
+155 101 total = first[0]
+158 102 yield total
+163 103 for element in it:
+228 364 def _take[T](it: Iterator[T]) -> list[T]:
+235 365 for x in it:
+237 366 return [x]
+240 367 return []
 file itertools.impl.cpp ../../stdlib/itertools.py
 file std_functools_operator.cppm std_functools_operator.py
 0 57 main()

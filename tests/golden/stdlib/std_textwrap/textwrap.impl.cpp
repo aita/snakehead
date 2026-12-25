@@ -135,7 +135,7 @@ snakehead::str indent(snakehead::str text, snakehead::str prefix,
             // L376: if (not line.isspace()) if predicate is None else predicate(line):
             //           prefixed_lines.append(prefix)
             bool value_1;
-            if (predicate == nullptr) {
+            if (predicate == snakehead::none) {
                 value_1 = !line.isspace_();
             } else {
                 bool result_1 = predicate(line);  SNK_KEEP(line); SNK_CHECK(376);

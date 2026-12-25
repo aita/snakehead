@@ -151,8 +151,7 @@ void snk_h_top()
                 snakehead::Int k_2 = ::snk::opt_lines::k;  SNK_KEEP(k_2);
                 snakehead::list<::snk::traceback::FrameSummary*> extract_tb_1 =
                         ::snk::traceback::extract_tb(snakehead::exception_traceback_read(e),
-                        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-                        SNK_CHECK(46);
+                        snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_CHECK(46);
                 ::snk::traceback::FrameSummary* item_1 = nullptr;
                 SNK_REQUIRE(extract_tb_1.item(1, item_1), 46);  SNK_KEEP(item_1);
                 snakehead::print(k_2, ::snk::opt_lines::union_text_(item_1->lineno));

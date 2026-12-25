@@ -15,6 +15,12 @@ export module os_realpath;
 
 import snakehead;
 
+namespace snk::os_realpath {
+
+using snakehead::operator*;
+
+}  // namespace snk::os_realpath
+
 export namespace snk::os_realpath {
 
 inline constexpr const char* snk_file_ = "os_realpath.py";

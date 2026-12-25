@@ -115,12 +115,13 @@ void main(snakehead::str number, snakehead::str text)
             // L31: total += churn(400)
             snakehead::Int churn_1 = ::snk::threads_publish::churn(400);  SNK_CHECK(31);
             total = snakehead::own::add<1>(total, churn_1);  SNK_KEEP(total);
-            if (snakehead::load(snakehead::load_own_global(::snk::threads_publish::BOX)->n) != (
+            if (snakehead::load(snakehead::load_own_global(::snk::threads_publish::BOX)->n) !=
+                    (
                     []() noexcept { static constexpr snakehead::bigint::Constant<7> k{
                     &snakehead::bigint::Big::gc_type, 7, 7, {0u, 0u, 0u, 0u, 0u, 0u, 1048576u}};
                     return snakehead::bigint::constant_int(k); }()) + snakehead::small(i) ||
-                    snakehead::load(snakehead::load_own_global(
-                    ::snk::threads_publish::BOX)->s) != snakehead::format("text-", i)) {
+                    snakehead::load(snakehead::load_own_global(::snk::threads_publish::BOX)->s) !=
+                    snakehead::format("text-", i)) {
                 bad += 1;
             }
         }

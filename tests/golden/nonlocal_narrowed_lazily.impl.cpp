@@ -21,29 +21,29 @@ namespace snk::nonlocal_narrowed_lazily {
 
 snakehead::Int f_closure_0::operator()()
 {
-    x->value = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(x,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+    x->value = snakehead::stored<snakehead::Optional<snakehead::Int>>(x,
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
     return 1;
 }
 
 // L5: def outer(x: int | None) -> int:
-snakehead::Int outer(std::variant<snakehead::Int, std::monostate> x_arg)
+snakehead::Int outer(snakehead::Optional<snakehead::Int> x_arg)
 {
     SNK_DEF("outer", 5, snakehead::Int);
 
-    snakehead::Cell<std::variant<snakehead::Int, std::monostate>>* x =
-            snakehead::make<snakehead::Cell<std::variant<snakehead::Int, std::monostate>>>();
+    snakehead::Cell<snakehead::Optional<snakehead::Int>>* x =
+            snakehead::make<snakehead::Cell<snakehead::Optional<snakehead::Int>>>();
     x->value = snakehead::shaded(x_arg);
     snakehead::fn<snakehead::Int()> f = f_closure_0{x};
 
-    if (x->value.index() == 1) {
-        x->value = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(x,
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 10});
+    if (x->value == snakehead::none) {
+        x->value = snakehead::stored<snakehead::Optional<snakehead::Int>>(x,
+                snakehead::Optional<snakehead::Int>{snakehead::some, 10});
     }
     // L13: y = x + f()
     SNK_REQUIRE(snakehead::holds_member<0>(x->value, nullptr, "int", "int|NoneType"), 13);
             SNK_ROOTS(x, f, (snakehead::Int) tmp_1, (snakehead::Int) result_1);
-    snakehead::Int tmp_1 = *std::get_if<0>(&x->value);  SNK_KEEP(tmp_1); SNK_DROP(x); SNK_GC();
+    snakehead::Int tmp_1 = *x->value;  SNK_KEEP(tmp_1); SNK_DROP(x); SNK_GC();
     snakehead::Int result_1 = f();  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(13);
     snakehead::Int y = tmp_1 + result_1;
     return y;
@@ -51,36 +51,36 @@ snakehead::Int outer(std::variant<snakehead::Int, std::monostate> x_arg)
 
 snakehead::Int f_closure_1::operator()()
 {
-    x->value = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(x,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+    x->value = snakehead::stored<snakehead::Optional<snakehead::Int>>(x,
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
     return 1;
 }
 
 // L20: def two(x: int | None) -> int:
-snakehead::Int two(std::variant<snakehead::Int, std::monostate> x_arg)
+snakehead::Int two(snakehead::Optional<snakehead::Int> x_arg)
 {
     SNK_DEF("two", 20, snakehead::Int);
 
-    snakehead::Cell<std::variant<snakehead::Int, std::monostate>>* x =
-            snakehead::make<snakehead::Cell<std::variant<snakehead::Int, std::monostate>>>();
+    snakehead::Cell<snakehead::Optional<snakehead::Int>>* x =
+            snakehead::make<snakehead::Cell<snakehead::Optional<snakehead::Int>>>();
     x->value = snakehead::shaded(x_arg);
     snakehead::fn<snakehead::Int()> f = f_closure_1{x};
 
-    if (x->value.index() == 1) {
+    if (x->value == snakehead::none) {
         return 0;
     }
     // L28: return x + f()
     SNK_REQUIRE(snakehead::holds_member<0>(x->value, nullptr, "int", "int|NoneType"), 28);
             SNK_ROOTS(x, f, (snakehead::Int) tmp_1, (snakehead::Int) result_1);
-    snakehead::Int tmp_1 = *std::get_if<0>(&x->value);  SNK_KEEP(tmp_1); SNK_DROP(x); SNK_GC();
+    snakehead::Int tmp_1 = *x->value;  SNK_KEEP(tmp_1); SNK_DROP(x); SNK_GC();
     snakehead::Int result_1 = f();  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(28);
     return tmp_1 + result_1;
 }
 
 void clear_closure_2::operator()()
 {
-    x->value = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(x,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+    x->value = snakehead::stored<snakehead::Optional<snakehead::Int>>(x,
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
 }
 
 // L34: def f() -> int:
@@ -88,33 +88,32 @@ snakehead::Int f()
 {
     SNK_DEF("f", 34, snakehead::Int);
 
-    snakehead::Cell<std::variant<snakehead::Int, std::monostate>>* x =
-            snakehead::make<snakehead::Cell<std::variant<snakehead::Int, std::monostate>>>();
-    x->value = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(x,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+    snakehead::Cell<snakehead::Optional<snakehead::Int>>* x =
+            snakehead::make<snakehead::Cell<snakehead::Optional<snakehead::Int>>>();
+    x->value = snakehead::stored<snakehead::Optional<snakehead::Int>>(x,
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
     snakehead::fn<void()> clear = clear_closure_2{x};
 
-    if (x->value.index() == 1) {
-        x->value = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(x,
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3});
+    if (x->value == snakehead::none) {
+        x->value = snakehead::stored<snakehead::Optional<snakehead::Int>>(x,
+                snakehead::Optional<snakehead::Int>{snakehead::some, 3});
     }
             SNK_ROOTS(x, clear);
     clear();  SNK_DROP(clear); SNK_GC();
     // L44: x += 1
     SNK_REQUIRE(snakehead::holds_member<0>(x->value, nullptr, "int", "int|NoneType"), 44);
-    x->value = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(x,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-            *std::get_if<0>(&x->value) + 1});  SNK_GC();
+    x->value = snakehead::stored<snakehead::Optional<snakehead::Int>>(x,
+            snakehead::Optional<snakehead::Int>{snakehead::some, *x->value + 1});  SNK_GC();
     // L45: return x
     SNK_REQUIRE(snakehead::holds_member<0>(x->value, nullptr, "int", "int|NoneType"), 45);
-    return *std::get_if<0>(&x->value);
+    return *x->value;
 }
 
 void clear_closure_3::operator()()
 {
-    x->value = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(x,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+    x->value = snakehead::stored<snakehead::Optional<snakehead::Int>>(x,
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
 }
 
 // L48: def g() -> int:
@@ -122,27 +121,26 @@ snakehead::Int g()
 {
     SNK_DEF("g", 48, snakehead::Int);
 
-    snakehead::Cell<std::variant<snakehead::Int, std::monostate>>* x =
-            snakehead::make<snakehead::Cell<std::variant<snakehead::Int, std::monostate>>>();
-    x->value = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(x,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+    snakehead::Cell<snakehead::Optional<snakehead::Int>>* x =
+            snakehead::make<snakehead::Cell<snakehead::Optional<snakehead::Int>>>();
+    x->value = snakehead::stored<snakehead::Optional<snakehead::Int>>(x,
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
     snakehead::fn<void()> clear = clear_closure_3{x};
 
-    if (x->value.index() == 1) {
-        x->value = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(x,
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3});
+    if (x->value == snakehead::none) {
+        x->value = snakehead::stored<snakehead::Optional<snakehead::Int>>(x,
+                snakehead::Optional<snakehead::Int>{snakehead::some, 3});
     }
     // L57: x += 1
     SNK_REQUIRE(snakehead::holds_member<0>(x->value, nullptr, "int", "int|NoneType"), 57);
             SNK_ROOTS(x, clear);
-    x->value = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(x,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-            *std::get_if<0>(&x->value) + 1});  SNK_GC();
+    x->value = snakehead::stored<snakehead::Optional<snakehead::Int>>(x,
+            snakehead::Optional<snakehead::Int>{snakehead::some, *x->value + 1});  SNK_GC();
     clear();  SNK_DROP(clear); SNK_GC();
     // L59: return x + 1
     SNK_REQUIRE(snakehead::holds_member<0>(x->value, nullptr, "int", "int|NoneType"), 59);
-    return *std::get_if<0>(&x->value) + 1;
+    return *x->value + 1;
 }
 
 // nonlocal_narrowed_lazily.py's top, which the initialisation runs.
@@ -155,17 +153,15 @@ void snk_h_top()
     // L17: print(outer(None), outer(3))
 
     snakehead::Int outer_1 = ::snk::nonlocal_narrowed_lazily::outer(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(outer_1); SNK_CHECK_GC(17);
     snakehead::Int outer_2 = ::snk::nonlocal_narrowed_lazily::outer(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3});
-            SNK_CHECK(17);
+            snakehead::Optional<snakehead::Int>{snakehead::some, 3});  SNK_CHECK(17);
     snakehead::print(outer_1, outer_2);  SNK_KEEP(outer_1); SNK_CHECK_GC(17);
 
     // L31: print(two(3))
     snakehead::Int two_1 = ::snk::nonlocal_narrowed_lazily::two(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3});
-            SNK_CHECK(31);
+            snakehead::Optional<snakehead::Int>{snakehead::some, 3});  SNK_CHECK(31);
     snakehead::print(two_1);  SNK_CHECK_GC(31);
 
     {

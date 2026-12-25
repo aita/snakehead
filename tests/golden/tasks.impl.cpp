@@ -65,7 +65,7 @@ SNK_SMALL bool Span::exit_(snakehead::BaseException* exc)
     // L35: print("exit", self.name, frame(), exc is not None)
     snakehead::str snk_u = name;
     std::int64_t frame_1 = snakehead::host_call(mockcore::frame);  SNK_CHECK(35);
-    snakehead::print("exit", snk_u, frame_1, exc != nullptr);  SNK_CHECK(35);
+    snakehead::print("exit", snk_u, frame_1, exc != snakehead::none);  SNK_CHECK(35);
     return false;
 }
 

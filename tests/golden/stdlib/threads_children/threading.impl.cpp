@@ -104,8 +104,8 @@ SNK_SMALL bool Lock::exit_(snakehead::BaseException*)
 //
 // name is the thread name. By default, a unique name is constructed of
 // the form "Thread-N" where N is a small decimal number.
-SNK_SMALL void Thread::init_(snakehead::fn<void()> target,
-        std::variant<snakehead::str, std::monostate> name, snakehead::str _target_name)
+SNK_SMALL void Thread::init_(snakehead::fn<void()> target, snakehead::Optional<snakehead::str> name,
+        snakehead::str _target_name)
 {
     SNK_LIB_FRAME(void);
 
@@ -113,11 +113,11 @@ SNK_SMALL void Thread::init_(snakehead::fn<void()> target,
     // L595: self.name = _newname(_target_name) if name is None or name == "" else name
     snakehead::str value_1;
             SNK_ROOTS_IN(snakehead::ctx(), this, target, name, _target_name, value_1);
-    if (name.index() == 1 || *std::get_if<0>(&name) == "") {  SNK_KEEP(name);
+    if (name == snakehead::none || *name == "") {  SNK_KEEP(name);
         snakehead::str _newname_1 = ::snk::threading::_newname(_target_name);  SNK_CHECK(595);
         value_1 = _newname_1;  SNK_KEEP(value_1);
     } else {  SNK_KEEP(name);
-        value_1 = *std::get_if<0>(&name);  SNK_KEEP(value_1, name);
+        value_1 = *name;  SNK_KEEP(value_1, name);
     }
     snakehead::store(this, this->name, snakehead::stored<snakehead::str>(this, value_1));
     snakehead::store(this, _ident, 0);
@@ -149,7 +149,7 @@ void Thread::run()
     SNK_LIB_DEF_RECURSIVE(void);
 
     snakehead::fn<void()> target = snakehead::load(_target);  SNK_ROOTS(target);
-    if (target != nullptr) {
+    if (target != snakehead::none) {
         target();  SNK_CHECK_GC(617);
     }
 }
@@ -160,7 +160,7 @@ void Thread::run()
 // This blocks the calling thread until the thread whose join() method is
 // called terminates -- either normally or through an unhandled exception
 // or until the optional timeout occurs.
-void Thread::join(std::variant<double, std::monostate> timeout)
+void Thread::join(snakehead::Optional<double> timeout)
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), this);
 
@@ -174,22 +174,22 @@ void Thread::join(std::variant<double, std::monostate> timeout)
         SNK_RAISE(snakehead::exception_with<snakehead::RuntimeError>(
                 snakehead::box(snakehead::str("cannot join current thread"))), 629);
     }
-    if (timeout.index() == 1) {
+    if (timeout == snakehead::none) {
         snakehead::threading::thread_join(this, -1.0);  SNK_CHECK(631);
     } else {
-        ::snk::threading::_check_range(*std::get_if<0>(&timeout));  SNK_CHECK(633);
-        snakehead::threading::thread_join(this,
-                snakehead::max_of<double>(*std::get_if<0>(&timeout), 0.0));  SNK_CHECK(634);
+        ::snk::threading::_check_range(*timeout);  SNK_CHECK(633);
+        snakehead::threading::thread_join(this, snakehead::max_of<double>(*timeout, 0.0));
+                SNK_CHECK(634);
     }
 }
 
 // L637: def ident(self) -> int | None:
 // Thread identifier of this thread or None if it has not been started.
-SNK_SMALL std::variant<snakehead::Int, std::monostate> Thread::ident()
+SNK_SMALL snakehead::Optional<snakehead::Int> Thread::ident()
 {
     snakehead::Int ident = snakehead::load(_ident);
-    return ident != 0 ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, ident}
-            : std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
+    return ident != 0 ? snakehead::Optional<snakehead::Int>{snakehead::some, ident}
+            : snakehead::Optional<snakehead::Int>{snakehead::nothing};
 }
 
 // L642: def is_alive(self) -> bool:

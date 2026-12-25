@@ -74,7 +74,7 @@ SNK_SMALL void start()
                 SNK_KEEP(_call0_1); SNK_GC();
         ::snk::threading::Thread* t = snakehead::init_rooted(
                 snakehead::make<::snk::threading::Thread>(), _call0_1,
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "grow");
+                snakehead::Optional<snakehead::str>{snakehead::nothing}, "grow");
                 SNK_KEEP(t); SNK_DROP(_call0_1); SNK_CHECK_GC(21);
         snakehead::load_global(::snk::threads_first_start_eq::STARTED).append(t);
         t->start();  SNK_CHECK(23);
@@ -132,7 +132,7 @@ void main()
         auto snk_held_2 = snakehead::load_global(::snk::threads_first_start_eq::STARTED);
                 SNK_KEEP(snk_held_2);
         for (::snk::threading::Thread* t : snk_held_2) {  SNK_KEEP(t); SNK_GC_POLL(51);
-            t->join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(52);
+            t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(52);
         }
     }
     snakehead::print(snakehead::len(

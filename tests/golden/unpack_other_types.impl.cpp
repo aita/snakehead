@@ -22,41 +22,38 @@ import snakehead;
 namespace snk::unpack_other_types {
 
 // L6: def f(a: int | None, b: int | None) -> None:
-void f(std::variant<snakehead::Int, std::monostate> a,
-        std::variant<snakehead::Int, std::monostate> b)
+void f(snakehead::Optional<snakehead::Int> a, snakehead::Optional<snakehead::Int> b)
 {
     SNK_DEF("f", 6, void);
-    SNK_ROOTS(a, b,
-            (std::pair<std::variant<snakehead::Int, std::monostate>, snakehead::Int>) values_1,
+    SNK_ROOTS(a, b, (std::pair<snakehead::Optional<snakehead::Int>, snakehead::Int>) values_1,
             (snakehead::shadow::ErasedWide) snk_held_1, (snakehead::shadow::ErasedWide) snk_held_2,
             (snakehead::Int) c);
 
-    if (a.index() != 1) {
+    if (a != snakehead::none) {
         // L8: a, b = b, a
-        std::pair<std::variant<snakehead::Int, std::monostate>, snakehead::Int> values_1 =
-                std::pair<std::variant<snakehead::Int, std::monostate>, snakehead::Int>{b,
-                *std::get_if<0>(&a)};  SNK_KEEP(values_1, a); SNK_GC();
+        std::pair<snakehead::Optional<snakehead::Int>, snakehead::Int> values_1 =
+                std::pair<snakehead::Optional<snakehead::Int>, snakehead::Int>{b, *a};
+                SNK_KEEP(values_1, a); SNK_GC();
         a = values_1.first;  SNK_KEEP(a);
         snakehead::Int snk_h_unpacked8_11_1 = values_1.second;  SNK_DROP(values_1);
-        b = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                snk_h_unpacked8_11_1};  SNK_KEEP(b);
+        b = snakehead::Optional<snakehead::Int>{snakehead::some, snk_h_unpacked8_11_1};
+                SNK_KEEP(b);
     }
     snakehead::print(::snk::unpack_other_types::union_text_(a),
             ::snk::unpack_other_types::union_text_(b));  SNK_CHECK_GC(9);
-    if (a.index() != 1 && b.index() != 1) {
+    if (a != snakehead::none && b != snakehead::none) {
         auto snk_held_1 = std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>{
-                std::pair<snakehead::Int, snakehead::Int>{*std::get_if<0>(&b), *std::get_if<0>(&a)},
-                *std::get_if<0>(&a)};  SNK_KEEP(snk_held_1, b, a); SNK_GC();
+                std::pair<snakehead::Int, snakehead::Int>{*b, *a}, *a};
+                SNK_KEEP(snk_held_1, b, a); SNK_GC();
         auto& [snk_h_unpacked11_8_0, snk_h_unpacked11_16_1] = snk_held_1;
         auto snk_held_2 = snk_h_unpacked11_8_0;  SNK_KEEP(snk_held_2);
         auto& [snk_h_unpacked11_9_0, snk_h_unpacked11_12_1] = snk_held_2;
-        a = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                snk_h_unpacked11_9_0};  SNK_KEEP(a);
-        b = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                snk_h_unpacked11_12_1};  SNK_KEEP(b);
+        a = snakehead::Optional<snakehead::Int>{snakehead::some, snk_h_unpacked11_9_0};
+                SNK_KEEP(a);
+        b = snakehead::Optional<snakehead::Int>{snakehead::some, snk_h_unpacked11_12_1};
+                SNK_KEEP(b);
         snakehead::Int c = snk_h_unpacked11_16_1;  SNK_KEEP(c);
-        snakehead::print(*std::get_if<0>(&a), *std::get_if<0>(&b), c);
-                SNK_KEEP(a, b, c); SNK_CHECK_GC(12);
+        snakehead::print(*a, *b, c);  SNK_KEEP(a, b, c); SNK_CHECK_GC(12);
     }
 }
 
@@ -139,20 +136,14 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((A*) g_1, (snakehead::str) snk_u, (A*) g_2, (snakehead::str) snk_u_1,
-            (std::pair<snakehead::Int, std::variant<snakehead::Int, std::monostate>>) values_1);
+            (std::pair<snakehead::Int, snakehead::Optional<snakehead::Int>>) values_1);
 
-    ::snk::unpack_other_types::f(std::variant<snakehead::Int, std::monostate>{
-            std::in_place_index<0>, 1},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-            SNK_CHECK_GC(30);
-    ::snk::unpack_other_types::f(std::variant<snakehead::Int, std::monostate>{
-            std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2});
-            SNK_CHECK(31);
-    ::snk::unpack_other_types::f(std::variant<snakehead::Int, std::monostate>{
-            std::in_place_index<0>, 1},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2});
-            SNK_CHECK(32);
+    ::snk::unpack_other_types::f(snakehead::Optional<snakehead::Int>{snakehead::some, 1},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});  SNK_CHECK_GC(30);
+    ::snk::unpack_other_types::f(snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int>{snakehead::some, 2});  SNK_CHECK(31);
+    ::snk::unpack_other_types::f(snakehead::Optional<snakehead::Int>{snakehead::some, 1},
+            snakehead::Optional<snakehead::Int>{snakehead::some, 2});  SNK_CHECK(32);
     // L33: print(type(g(A())).__name__, type(g(B())).__name__)
     A* g_1 = ::snk::unpack_other_types::g(snakehead::make<A>());  SNK_KEEP(g_1); SNK_CHECK(33);
     snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(g_1));
@@ -171,26 +162,23 @@ void snk_h_top()
             std::in_place_index<1>, "z"}, 1.5,
             snakehead::list<std::pair<snakehead::Int, snakehead::str>>{
             std::pair<snakehead::Int, snakehead::str>{8, "e"}});  SNK_CHECK(53);
-    ::snk::unpack_other_types::o =
-            snakehead::stored_global<std::variant<snakehead::Int, std::monostate>>(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-    ::snk::unpack_other_types::w =
-            snakehead::stored_global<std::variant<snakehead::Int, std::monostate>>(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3});
-    if (::snk::unpack_other_types::w.index() != 1) {
+    ::snk::unpack_other_types::o = snakehead::stored_global<snakehead::Optional<snakehead::Int>>(
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
+    ::snk::unpack_other_types::w = snakehead::stored_global<snakehead::Optional<snakehead::Int>>(
+            snakehead::Optional<snakehead::Int>{snakehead::some, 3});
+    if (::snk::unpack_other_types::w != snakehead::none) {
         // L57: o, w = w, o
-        std::pair<snakehead::Int, std::variant<snakehead::Int, std::monostate>> values_1 =
-                std::pair<snakehead::Int, std::variant<snakehead::Int, std::monostate>>{
-                *std::get_if<0>(&::snk::unpack_other_types::w), ::snk::unpack_other_types::o};
+        std::pair<snakehead::Int, snakehead::Optional<snakehead::Int>> values_1 =
+                std::pair<snakehead::Int, snakehead::Optional<snakehead::Int>>{
+                *::snk::unpack_other_types::w, ::snk::unpack_other_types::o};
                 SNK_KEEP(values_1); SNK_GC();
         snakehead::Int snk_h_unpacked57_4_0 = values_1.first;
         ::snk::unpack_other_types::w =
-                snakehead::stored_global<std::variant<snakehead::Int, std::monostate>>(
-                values_1.second);  SNK_DROP(values_1);
+                snakehead::stored_global<snakehead::Optional<snakehead::Int>>(values_1.second);
+                SNK_DROP(values_1);
         ::snk::unpack_other_types::o =
-                snakehead::stored_global<std::variant<snakehead::Int, std::monostate>>(
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                snk_h_unpacked57_4_0});
+                snakehead::stored_global<snakehead::Optional<snakehead::Int>>(
+                snakehead::Optional<snakehead::Int>{snakehead::some, snk_h_unpacked57_4_0});
     }
     snakehead::print(::snk::unpack_other_types::union_text_(::snk::unpack_other_types::o),
             ::snk::unpack_other_types::union_text_(::snk::unpack_other_types::w));

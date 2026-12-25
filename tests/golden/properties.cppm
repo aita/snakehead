@@ -106,7 +106,7 @@ struct Counter : snakehead::Object {
     SNK_SMALL snakehead::Int total();
 
     // L38: def first(self) -> int | None:
-    SNK_SMALL std::variant<snakehead::Int, std::monostate> first();
+    SNK_SMALL snakehead::Optional<snakehead::Int> first();
 
     // L42: def last(self) -> int:
     SNK_SMALL snakehead::Int last();

@@ -25,8 +25,7 @@ SNK_SMALL void Selfish::init_()
     SNK_DEF("__init__", 7, void);  SNK_ROOTS(this);
 
     ::snk::threading::Thread::init_(nullptr,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "");
-            SNK_CHECK_GC(8);
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "");  SNK_CHECK_GC(8);
     snakehead::store(this, said, snakehead::stored<snakehead::list<snakehead::str>>(this,
             snakehead::list<snakehead::str>()));  SNK_GC();
 }
@@ -40,12 +39,12 @@ void Selfish::run()
     snakehead::list<snakehead::str> snk_u = snakehead::load(said);
             SNK_ROOTS(this, snk_u, (snakehead::list<snakehead::str>) snk_u_1,
                     (snakehead::str) tmp_2);
-    bool tmp_1 = ident() == std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
+    bool tmp_1 = ident() == snakehead::Optional<snakehead::Int>{snakehead::some,
             snakehead::threading::get_ident()};  SNK_GC();
     bool is_alive_1 = is_alive();
     snk_u.append(snakehead::format(tmp_1, " ", is_alive_1));  SNK_DROP(snk_u); SNK_GC();
     SNK_TRY {
-        join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(14);
+        join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(14);
     } SNK_EXCEPT(snakehead::RuntimeError, e) {
         // L16: self.said.append(str(e))
         snakehead::list<snakehead::str> snk_u_1 = snakehead::load(said);  SNK_KEEP(snk_u_1);
@@ -106,11 +105,11 @@ void main()
         for (; _ < _end_1; _++) {  SNK_GC();
             Selfish* s = snakehead::init_rooted(snakehead::make<Selfish>());
                     SNK_KEEP(s); SNK_CHECK(34);
-            if (!(s->ident().index() == 1 && !s->is_alive())) {
+            if (!(s->ident() == snakehead::none && !s->is_alive())) {
                 snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK(35);
             }
             s->start();  SNK_CHECK(36);
-            s->join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(37);
+            s->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(37);
             if (!snakehead::py_eq(snakehead::load(s->said),
                     snakehead::list<snakehead::str>{"True True", "cannot join current thread"})) {
                 snakehead::raise_assertion(snakehead::str(
@@ -128,21 +127,21 @@ void main()
             SNK_KEEP(_call0_1); SNK_GC();
     ::snk::threading::Thread* a = snakehead::init_rooted(
             snakehead::make<::snk::threading::Thread>(), _call0_1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""}, "nothing");
+            snakehead::Optional<snakehead::str>{snakehead::some, ""}, "nothing");
             SNK_KEEP(a); SNK_DROP(_call0_1); SNK_CHECK_GC(41);
     // L42: b = Thread(target=one, args=("x",), name="mine")
     snakehead::fn<void()> _call1_1 =
             ::snk::threading::_call1<snakehead::str>(::snk::threads_thread::one, "x");
             SNK_KEEP(_call1_1);
     ::snk::threading::Thread* b = snakehead::init_rooted(thread_obj.make(), _call1_1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "mine"}, "one");
+            snakehead::Optional<snakehead::str>{snakehead::some, "mine"}, "one");
             SNK_KEEP(b); SNK_DROP(_call1_1); SNK_CHECK_GC(42);
     // L43: c = Thread(target=last_part, args=("x",))
     snakehead::fn<void()> _call1_2 =
             ::snk::threading::_call1<snakehead::str>(::snk::textwrap::dedent, "x");
             SNK_KEEP(_call1_2);
     ::snk::threading::Thread* c = snakehead::init_rooted(thread_obj_1.make(), _call1_2,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "dedent");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "dedent");
             SNK_KEEP(c); SNK_DROP(_call1_2); SNK_CHECK_GC(43);
     snakehead::store(b, b->name, snakehead::stored<snakehead::str>(b,
             snakehead::load(b->name) + "!"));  SNK_GC();
@@ -184,8 +183,7 @@ void main()
         auto snk_held_5 = snakehead::list<double>{big, tmp_3, tmp_4};  SNK_KEEP(snk_held_5);
         for (double timeout : snk_held_5) {  SNK_GC_POLL(49);
             SNK_TRY {
-                a->join(std::variant<double, std::monostate>{std::in_place_index<0>, timeout});
-                        SNK_CHECK(51);
+                a->join(snakehead::Optional<double>{snakehead::some, timeout});  SNK_CHECK(51);
             } SNK_EXCEPT_OF(snakehead::Exception, (snakehead::ValueError, snakehead::OverflowError),
                     e) {
                 // L53: print(said(e))
@@ -210,8 +208,7 @@ void main()
             } SNK_END_TRY
             SNK_TRY {
                 snakehead::init_rooted(event_obj.make())->wait(
-                        std::variant<double, std::monostate>{std::in_place_index<0>, timeout});
-                        SNK_CHECK(63);
+                        snakehead::Optional<double>{snakehead::some, timeout});  SNK_CHECK(63);
             } SNK_EXCEPT_OF(snakehead::Exception, (snakehead::ValueError, snakehead::OverflowError),
                     e) {
                 // L65: print(said(e))
@@ -220,8 +217,7 @@ void main()
             } SNK_END_TRY
         }
     }
-    a->join(std::variant<double, std::monostate>{std::in_place_index<0>, -5.0});
-            SNK_DROP(a); SNK_CHECK(66);
+    a->join(snakehead::Optional<double>{snakehead::some, -5.0});  SNK_DROP(a); SNK_CHECK(66);
     SNK_TRY {
         lock->acquire(false, big);  SNK_CHECK(68);
     } SNK_EXCEPT_OF(snakehead::Exception, (snakehead::ValueError, snakehead::OverflowError), e) {
@@ -235,8 +231,7 @@ void main()
             std::in_place_index<0>, lock});  SNK_KEEP(cond); SNK_GC();
     SNK_WITH(cond, 72, bool) {
         // L73: print(cond.wait(0.001), lock.locked())
-        bool wait_1 =
-                cond->wait(std::variant<double, std::monostate>{std::in_place_index<0>, 0.001});
+        bool wait_1 = cond->wait(snakehead::Optional<double>{snakehead::some, 0.001});
                 SNK_CHECK(73);
         snakehead::print(wait_1, lock->locked());  SNK_GC();
     } SNK_END_WITH  SNK_PASS();

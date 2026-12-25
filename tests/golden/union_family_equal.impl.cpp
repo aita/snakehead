@@ -128,9 +128,8 @@ void main()
             (Address*) snk_h_part_compared_0_56_42, (Address*) snk_h_part_compared_1_56_42,
             (snakehead::dict<std::variant<Named*, V4*, V6*>, snakehead::str>) seen,
             (snakehead::Int) tmp_1, (snakehead::str) item_1,
-            (std::variant<snakehead::str, std::monostate>) tmp_2,
-            (std::variant<Named*, V4*, V6*>) make_7, (std::variant<Named*, V4*, V6*>) make_8,
-            (std::variant<Named*, V4*, V6*>) make_10,
+            (snakehead::Optional<snakehead::str>) tmp_2, (std::variant<Named*, V4*, V6*>) make_7,
+            (std::variant<Named*, V4*, V6*>) make_8, (std::variant<Named*, V4*, V6*>) make_10,
             (snakehead::list<std::variant<Named*, V4*, V6*>>) xs,
             (std::variant<Named*, V4*, V6*>) make_12, (snakehead::Int) tmp_7),
             ((snakehead::Int) tmp_8));
@@ -367,9 +366,10 @@ void main()
                     SNK_KEEP(snk_h_part_compared_1_56_14);
             // L56: maybe(a, 1) == maybe(b, 1), maybe(a, 1) != maybe(b, 1), end="; ")
             bool value_1;
-            if (snk_h_part_compared_0_56_14 == nullptr || snk_h_part_compared_1_56_14 == nullptr) {
-                value_1 = snk_h_part_compared_0_56_14 == nullptr == (
-                        snk_h_part_compared_1_56_14 == nullptr);
+            if (snk_h_part_compared_0_56_14 == snakehead::none ||
+                    snk_h_part_compared_1_56_14 == snakehead::none) {
+                value_1 = snk_h_part_compared_0_56_14 == snakehead::none ==
+                        (snk_h_part_compared_1_56_14 == snakehead::none);
             } else {
                 bool eq_7 = snakehead::reflected(snk_h_part_compared_0_56_14,
                         snk_h_part_compared_1_56_14,
@@ -411,9 +411,10 @@ void main()
                     SNK_KEEP(snk_h_part_compared_1_56_42);
             // L56: maybe(a, 1) != maybe(b, 1), end="; ")
             bool value_2;
-            if (snk_h_part_compared_0_56_42 == nullptr || snk_h_part_compared_1_56_42 == nullptr) {
-                value_2 = snk_h_part_compared_0_56_42 == nullptr != (
-                        snk_h_part_compared_1_56_42 == nullptr);
+            if (snk_h_part_compared_0_56_42 == snakehead::none ||
+                    snk_h_part_compared_1_56_42 == snakehead::none) {
+                value_2 = snk_h_part_compared_0_56_42 == snakehead::none !=
+                        (snk_h_part_compared_1_56_42 == snakehead::none);
             } else {
                 bool ne_2 = snakehead::reflected(snk_h_part_compared_0_56_42,
                         snk_h_part_compared_1_56_42,
@@ -458,7 +459,7 @@ void main()
     snakehead::str item_1{};
     SNK_REQUIRE(seen.item(make_4, item_1), 61);  SNK_KEEP(item_1); SNK_GC();
     std::variant<Named*, V4*, V6*> make_5 = ::snk::union_family_equal::make(4, 2);  SNK_CHECK(61);
-    std::variant<snakehead::str, std::monostate> tmp_2 = seen.get_or_none(make_5);
+    snakehead::Optional<snakehead::str> tmp_2 = seen.get_or_none(make_5);
             SNK_KEEP(tmp_2); SNK_CHECK_GC(61);
     std::variant<Named*, V4*, V6*> make_6 = ::snk::union_family_equal::make(4, 7);  SNK_CHECK(61);
     bool tmp_3 = seen.contains(make_6);  SNK_DROP(seen); SNK_CHECK_GC(61);

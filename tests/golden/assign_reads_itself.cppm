@@ -19,6 +19,12 @@ export module assign_reads_itself;
 
 import snakehead;
 
+namespace snk::assign_reads_itself {
+
+using snakehead::operator*;
+
+}  // namespace snk::assign_reads_itself
+
 export namespace snk::assign_reads_itself {
 
 inline constexpr const char* snk_file_ = "assign_reads_itself.py";
@@ -64,7 +70,7 @@ SNK_SMALL bool no();
 bool bad(snakehead::str text);
 
 // L13: def reads(r: bool, n: int, x: int | None) -> None:
-void reads(bool r, snakehead::Int n, std::variant<snakehead::Int, std::monostate> x);
+void reads(bool r, snakehead::Int n, snakehead::Optional<snakehead::Int> x);
 
 // L40: def raises() -> None:
 void raises();

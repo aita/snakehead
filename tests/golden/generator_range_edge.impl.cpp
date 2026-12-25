@@ -236,8 +236,8 @@ void main()
                 return snakehead::bigint::constant_int(k); }()));  SNK_KEEP(inside_2);
         while (inside_2->snk_h_next(x)) {  SNK_KEEP(x); SNK_GC_POLL(30);
             snakehead::print(x);  SNK_KEEP(x); SNK_CHECK(31);
-            if (
-                    x > (
+            if (x >
+                    (
                     []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
                     &snakehead::bigint::Big::gc_type, 3, 3, {3u, 0u, 8u}};
                     return snakehead::bigint::constant_int(k); }())) {

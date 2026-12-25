@@ -219,7 +219,7 @@ SNK_SMALL snakehead::str k(std::variant<snakehead::Int, snakehead::str, std::mon
 {
     SNK_DEF("k", 87, snakehead::str);  SNK_ROOTS(x, (snakehead::Int) n, (snakehead::str) tmp_1);
 
-    if (x.index() == 2) {
+    if (x == snakehead::none) {
         return "none";
     } else if (x.index() == 1) {
         return "str";

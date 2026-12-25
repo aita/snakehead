@@ -63,8 +63,8 @@ void main()
                     (snakehead::str) value_1, (snakehead::shadow::ErasedWide) snk_held_28,
                     (snakehead::str) text_item_2, (::snk::re::Match<snakehead::str>*) m,
                     (std::pair<snakehead::Int, snakehead::Int>) span_3,
-                    (snakehead::tuple_of<std::variant<snakehead::str, std::monostate>>) groups_1,
-                    (std::variant<snakehead::Int, std::monostate>) snk_u_3,
+                    (snakehead::tuple_of<snakehead::Optional<snakehead::str>>) groups_1,
+                    (snakehead::Optional<snakehead::Int>) snk_u_3,
                     (snakehead::list<std::pair<snakehead::Int, snakehead::Int>>) snk_h_comp_28_69,
                     (snakehead::Int) snk_h_v_i_28_69_from_1, (snakehead::Int) snk_h_v_i_28_69_to_1,
                     (snakehead::RangeLoop<true>) snk_h_v_i_28_69_range_1,
@@ -119,15 +119,15 @@ void main()
                         ::snk::re::Match<snakehead::str>* match_1 =
                                 p->match(text, 1, std::int64_t{4611686018427387903});
                                 SNK_CHECK(17);
-                        bool snk_u = match_1 != nullptr;
+                        bool snk_u = match_1 != snakehead::none;
                         ::snk::re::Match<snakehead::str>* fullmatch_1 =
                                 p->fullmatch(text, 0, std::int64_t{4611686018427387903});
                                 SNK_CHECK(17);
-                        bool snk_u_1 = fullmatch_1 != nullptr;
+                        bool snk_u_1 = fullmatch_1 != snakehead::none;
                         ::snk::re::Match<snakehead::str>* search_1 =
                                 p->search(text, 1, snakehead::small(n - 1));  SNK_CHECK(18);
                         bool snk_u_2 =
-                                search_1 != nullptr;
+                                search_1 != snakehead::none;
                         snakehead::print(whole, snk_h_comp_17_33, snk_u, snk_u_1, snk_u_2);
                                 SNK_KEEP(snk_h_comp_17_33, whole); SNK_CHECK(18);
                     }
@@ -189,19 +189,17 @@ void main()
                             ::snk::re::Match<snakehead::str>* m =
                                     p->search(text, 0, std::int64_t{4611686018427387903});
                                     SNK_KEEP(m); SNK_CHECK(26);
-                            if (m != nullptr) {
+                            if (m != snakehead::none) {
                                 // L28: print(groups, m.span(), m.groups(), m.lastindex, [m.span(i)
                                 //         for i in range(p.groups + 1)])
                                 std::pair<snakehead::Int, snakehead::Int> span_3 =
                                         m->span(std::variant<snakehead::Int, snakehead::str>{
                                         std::in_place_index<0>, 0});
                                         SNK_KEEP(span_3); SNK_CHECK(28);
-                                snakehead::tuple_of<std::variant<snakehead::str,
-                                        std::monostate>> groups_1 =
-                                        m->groups(std::variant<snakehead::str, std::monostate>{
-                                        std::in_place_index<1>});
-                                        SNK_KEEP(groups_1); SNK_CHECK(28);
-                                std::variant<snakehead::Int, std::monostate> snk_u_3 = m->lastindex;
+                                snakehead::tuple_of<snakehead::Optional<snakehead::str>> groups_1 =
+                                        m->groups(snakehead::Optional<snakehead::str>{
+                                        snakehead::nothing});  SNK_KEEP(groups_1); SNK_CHECK(28);
+                                snakehead::Optional<snakehead::Int> snk_u_3 = m->lastindex;
                                         SNK_KEEP(snk_u_3);
                                 snakehead::list<std::pair<snakehead::Int,
                                         snakehead::Int>> snk_h_comp_28_69;

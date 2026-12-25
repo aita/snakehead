@@ -1,6 +1,6 @@
 snakehead-sourcemap 1
 file eq_asked.cppm eq_asked.py
-21 3 class V:
+27 3 class V:
 file eq_asked.impl.cpp eq_asked.py
 19 4 def __init__(self, n: int) -> None:
 21 5 self.n = n
@@ -17,25 +17,25 @@ f 35 39 17 __hash__
 49 10 return self.n == other.n
 53 11 if isinstance(other, int):
 55 12 return self.n == other
-59 11 if isinstance(other, int):
-61 12 return self.n == other
-65 13 if isinstance(other, float):
-67 14 return float(self.n) == other
-72 15 return NotImplemented
-f 43 73 7 __eq__
-76 21 v = V(1)
-95 23 v == 1,
-132 24 1 == v,
-146 25 v != 1,
-159 26 2 != v,
-173 27 v == 1.5,
-186 28 1.0 == v,
-200 29 v == True,
-213 30 True == v,
-227 31 v == "a",
-241 32 "a" == v,
-255 33 v != "a",
-269 34 v == None,
-281 22 print(
-f 77 287 1 <module>
-291 21 v = V(1)
+58 11 if isinstance(other, int):
+60 12 return self.n == other
+64 13 if isinstance(other, float):
+66 14 return float(self.n) == other
+71 15 return NotImplemented
+f 43 72 7 __eq__
+75 21 v = V(1)
+94 23 v == 1,
+130 24 1 == v,
+144 25 v != 1,
+157 26 2 != v,
+171 27 v == 1.5,
+184 28 1.0 == v,
+198 29 v == True,
+211 30 True == v,
+225 31 v == "a",
+239 32 "a" == v,
+253 33 v != "a",
+267 34 v == None,
+279 22 print(
+f 76 285 1 <module>
+289 21 v = V(1)

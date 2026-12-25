@@ -214,7 +214,7 @@ void Pipe_::write(Record* r)
         } SNK_END_GUARD  snakehead::expect_none_left();
         if (returning)
             return;
-        if (changed == nullptr) {
+        if (changed == snakehead::none) {
             return;
         }
         // L330: r = changed._holding(_clean(changed.values))
@@ -710,11 +710,11 @@ SNK_SMALL snakehead::fn<void(Record*)> pipe(snakehead::fn<void(Record*)> sink,
 //         | None = None, redact: list[str] | None = None, values: dict[str, Any] | None = None) ->
 //         None:
 // Changes the settings of the process; what is left out stays as it is.
-void configure(std::variant<snakehead::Int, std::monostate> level,
-        std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate> levels,
+void configure(snakehead::Optional<snakehead::Int> level,
+        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>> levels,
         snakehead::fn<void(Record*)> sink,
-        std::variant<snakehead::list<snakehead::str>, std::monostate> redact,
-        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> values)
+        snakehead::Optional<snakehead::list<snakehead::str>> redact,
+        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>> values)
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS_IN(snakehead::ctx(), level, levels, sink, redact, values,
@@ -725,9 +725,9 @@ void configure(std::variant<snakehead::Int, std::monostate> level,
             (snakehead::shadow::ErasedWide) snk_held_10, (snakehead::shadow::ErasedWide) snk_held_9,
             (BuiltIn_*) b);
 
-    if (values.index() != 1) {
+    if (values != snakehead::none) {
         {
-            auto&& snk_held_7 = *std::get_if<0>(&values);  SNK_KEEP(snk_held_7, values);
+            auto&& snk_held_7 = *values;  SNK_KEEP(snk_held_7, values);
             for (snakehead::str k : snk_held_7) {  SNK_KEEP(k);
                 if (snakehead::py_contains(::snk::_snakehead_log::OWN_KEYS_, k)) {  SNK_KEEP(k);
                     // L358: raise ValueError(f"log.configure(values=): {k} is a key of every
@@ -740,11 +740,11 @@ void configure(std::variant<snakehead::Int, std::monostate> level,
             }
         }
     }
-    if (redact.index() != 1) {
+    if (redact != snakehead::none) {
         // L360: _set_redact("".join([k.lower() + "\n" for k in redact]))
         snakehead::list<snakehead::str> snk_h_comp_360_28;  SNK_KEEP(snk_h_comp_360_28);
         {
-            auto&& snk_held_8 = *std::get_if<0>(&redact);  SNK_KEEP(snk_held_8, redact);
+            auto&& snk_held_8 = *redact;  SNK_KEEP(snk_held_8, redact);
             for (snakehead::str snk_h_v_k_360_28 : snk_held_8) {  SNK_KEEP(snk_h_v_k_360_28);
                 snk_h_comp_360_28.append(snk_h_v_k_360_28.lower() + "\n");
             }
@@ -752,17 +752,17 @@ void configure(std::variant<snakehead::Int, std::monostate> level,
         snakehead::log::set_redact(snakehead::str("").join(snk_h_comp_360_28));
                 SNK_KEEP(snk_h_comp_360_28); SNK_DROP(snk_h_comp_360_28);
     }
-    if (values.index() != 1) {
-        snakehead::log::set_values(*std::get_if<0>(&values));  SNK_KEEP(values); SNK_CHECK(362);
+    if (values != snakehead::none) {
+        snakehead::log::set_values(*values);  SNK_KEEP(values); SNK_CHECK(362);
     }
-    if (level.index() != 1) {
-        snakehead::log::set_level(*std::get_if<0>(&level));  SNK_KEEP(level);
+    if (level != snakehead::none) {
+        snakehead::log::set_level(*level);  SNK_KEEP(level);
     }
-    if (levels.index() != 1) {
+    if (levels != snakehead::none) {
         // L366: _set_levels("".join([f"{_level(n)}={name}\0" for name, n in levels.items()]))
         snakehead::list<snakehead::str> snk_h_comp_366_28;  SNK_KEEP(snk_h_comp_366_28);
         {
-            auto&& snk_held_10 = (*std::get_if<0>(&levels)).items();  SNK_KEEP(snk_held_10, levels);
+            auto&& snk_held_10 = (*levels).items();  SNK_KEEP(snk_held_10, levels);
             for (auto snk_held_9 : snk_held_10) {  SNK_KEEP(snk_held_9);
                 auto& [snk_h_v_name_366_28, snk_h_v_n_366_28] = snk_held_9;
                 // L366: [f"{_level(n)}={name}\0" for name, n in levels.items()]))
@@ -776,7 +776,7 @@ void configure(std::variant<snakehead::Int, std::monostate> level,
         snakehead::log::set_levels(snakehead::str("").join(snk_h_comp_366_28));
                 SNK_KEEP(snk_h_comp_366_28); SNK_DROP(snk_h_comp_366_28);
     }
-    if (sink != nullptr) {
+    if (sink != snakehead::none) {
         BuiltIn_* b = ::snk::_snakehead_log::_known(sink);  SNK_KEEP(b);
         ::snk::_snakehead_log::_state->sink =
                 snakehead::stored<snakehead::fn<void(Record*)>>(::snk::_snakehead_log::_state,
@@ -795,22 +795,21 @@ void _deliver(snakehead::dict<snakehead::str, snakehead::Any> values, snakehead:
     SNK_LIB_FRAME(void);
     SNK_ROOTS_IN(snakehead::ctx(), values, logger, level, msg, file, line, func,
             (snakehead::Int) thread,
-            (std::variant<snakehead::list<snakehead::fn<void(Record*)>>, std::monostate>) stack,
+            (snakehead::Optional<snakehead::list<snakehead::fn<void(Record*)>>>) stack,
             (snakehead::fn<void(Record*)>) value_1, (snakehead::fn<void(Record*)>) item_1,
             (snakehead::fn<void(Record*)>) sink);
 
     if (snakehead::log::enter_sink()) {
         SNK_TRY {
             snakehead::Int thread = snakehead::log::thread();  SNK_KEEP(thread);
-            std::variant<snakehead::list<snakehead::fn<void(Record*)>>, std::monostate> stack =
+            snakehead::Optional<snakehead::list<snakehead::fn<void(Record*)>>> stack =
                     ::snk::_snakehead_log::_state->stacks.get_or_none(thread);
                     SNK_KEEP(stack, thread);
             // L379: sink = stack[-1] if stack is not None else _state.sink
             snakehead::fn<void(Record*)> value_1;  SNK_KEEP(value_1);
-            if (stack.index() != 1) {
+            if (stack != snakehead::none) {
                 snakehead::fn<void(Record*)> item_1{};
-                SNK_REQUIRE((*std::get_if<0>(&stack)).item(-1, item_1), 379);
-                        SNK_KEEP(item_1, stack);
+                SNK_REQUIRE((*stack).item(-1, item_1), 379);  SNK_KEEP(item_1, stack);
                 value_1 = item_1;  SNK_KEEP(value_1); SNK_DROP(item_1);
             } else {
                 value_1 = ::snk::_snakehead_log::_state->sink;  SNK_KEEP(value_1);
@@ -836,17 +835,17 @@ void _push(snakehead::fn<void(Record*)> sink)
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS_IN(snakehead::ctx(), sink, (BuiltIn_*) b, (snakehead::Int) thread,
-            (std::variant<snakehead::list<snakehead::fn<void(Record*)>>, std::monostate>) stack);
+            (snakehead::Optional<snakehead::list<snakehead::fn<void(Record*)>>>) stack);
 
     BuiltIn_* b = ::snk::_snakehead_log::_known(sink);  SNK_KEEP(b);
     snakehead::Int thread = snakehead::log::thread();  SNK_KEEP(thread);
-    std::variant<snakehead::list<snakehead::fn<void(Record*)>>, std::monostate> stack =
+    snakehead::Optional<snakehead::list<snakehead::fn<void(Record*)>>> stack =
             ::snk::_snakehead_log::_state->stacks.get_or_none(thread);  SNK_KEEP(stack, thread);
-    if (stack.index() == 1) {
+    if (stack == snakehead::none) {
         ::snk::_snakehead_log::_state->stacks.set(thread,
                 snakehead::list<snakehead::fn<void(Record*)>>{sink});
     } else {
-        (*std::get_if<0>(&stack)).append(sink);  SNK_KEEP(stack); SNK_CHECK(394);
+        (*stack).append(sink);  SNK_KEEP(stack); SNK_CHECK(394);
     }
             SNK_DROP(sink, stack);
     snakehead::log::set_deliver(::snk::_snakehead_log::_deliver);
@@ -860,11 +859,11 @@ SNK_SMALL void _pop()
 
     snakehead::log::pop_route();
     snakehead::Int thread = snakehead::log::thread();
-    std::variant<snakehead::list<snakehead::fn<void(Record*)>>, std::monostate> stack =
+    snakehead::Optional<snakehead::list<snakehead::fn<void(Record*)>>> stack =
             ::snk::_snakehead_log::_state->stacks.get_or_none(thread);
-    if (stack.index() != 1) {
-        (*std::get_if<0>(&stack)).pop();  SNK_CHECK(404);
-        if (snakehead::len(*std::get_if<0>(&stack)) == 0) {
+    if (stack != snakehead::none) {
+        (*stack).pop();  SNK_CHECK(404);
+        if (snakehead::len(*stack) == 0) {
             ::snk::_snakehead_log::_state->stacks.erase(thread);  SNK_CHECK(406);
         }
     }

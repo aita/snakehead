@@ -15,6 +15,12 @@ export module narrowed_by_assignment_tests;
 
 import snakehead;
 
+namespace snk::narrowed_by_assignment_tests {
+
+using snakehead::operator*;
+
+}  // namespace snk::narrowed_by_assignment_tests
+
 export namespace snk::narrowed_by_assignment_tests {
 
 inline constexpr const char* snk_file_ = "narrowed_by_assignment_tests.py";
@@ -77,10 +83,10 @@ SNK_SMALL snakehead::Int lam();
 SNK_SMALL snakehead::Int k(std::variant<snakehead::Int, snakehead::str, std::monostate> v);
 
 // L123: def m(v: int | None) -> int:
-SNK_SMALL snakehead::Int m(std::variant<snakehead::Int, std::monostate> v);
+SNK_SMALL snakehead::Int m(snakehead::Optional<snakehead::Int> v);
 
 // L132: def n(v: int | None) -> int:
-snakehead::Int n(std::variant<snakehead::Int, std::monostate> v);
+snakehead::Int n(snakehead::Optional<snakehead::Int> v);
 
 // narrowed_by_assignment_tests.py's top, which the initialisation runs.
 void snk_h_top();

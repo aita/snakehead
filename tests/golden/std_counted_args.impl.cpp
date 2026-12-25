@@ -39,10 +39,10 @@ void main()
                     (snakehead::list<snakehead::Int>) one, (snakehead::Int) reduce_4,
                     (snakehead::list<snakehead::Int>) two, (snakehead::Int) reduce_5,
                     (snakehead::str) tmp_1,
-                    (snakehead::list<std::variant<snakehead::Int, std::monostate>>) stop,
-                    (snakehead::Int) x, (snakehead::Iterator<snakehead::Int>*) islice_1,
+                    (snakehead::list<snakehead::Optional<snakehead::Int>>) stop, (snakehead::Int) x,
+                    (snakehead::Iterator<snakehead::Int>*) islice_1,
                     (snakehead::Iterator<snakehead::Int>*) generator_1,
-                    (snakehead::list<std::variant<snakehead::Int, std::monostate>>) four,
+                    (snakehead::list<snakehead::Optional<snakehead::Int>>) four,
                     (snakehead::Iterator<snakehead::Int>*) islice_2,
                     (snakehead::Iterator<snakehead::Int>*) generator_2, (snakehead::str) tmp_2,
                     (snakehead::Iterator<snakehead::Int>*) islice_3,
@@ -83,16 +83,14 @@ void main()
         snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(27);
         snakehead::print("TypeError", tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(27);
     } SNK_END_GUARD  SNK_DROP(two); SNK_PASS();
-    snakehead::list<std::variant<snakehead::Int, std::monostate>> stop{
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2}};
-            SNK_KEEP(stop);
+    snakehead::list<snakehead::Optional<snakehead::Int>> stop{
+            snakehead::Optional<snakehead::Int>{snakehead::some, 2}};  SNK_KEEP(stop);
     snakehead::Int x;  SNK_KEEP(x);
     // L29: for x in islice(xs, *stop):
     //          print(x)
     snakehead::Iterator<snakehead::Int>* islice_1 =
             ::snk::itertools::islice<snakehead::Int>(snakehead::iter_list(xs),
-            snakehead::tuple_of<std::variant<snakehead::Int, std::monostate>>::of(
-            snakehead::spread(stop)));
+            snakehead::tuple_of<snakehead::Optional<snakehead::Int>>::of(snakehead::spread(stop)));
             SNK_KEEP(islice_1, xs, stop); SNK_DROP(stop); SNK_CHECK_GC(29);
     snakehead::Iterator<snakehead::Int>* generator_1 = islice_1;
             SNK_KEEP(generator_1); SNK_DROP(islice_1);
@@ -104,18 +102,17 @@ void main()
     } SNK_FINALLY {
         snakehead::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_1); SNK_CHECK(29);
-    snakehead::list<std::variant<snakehead::Int, std::monostate>> four{
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 4}};
-            SNK_KEEP(four);
+    snakehead::list<snakehead::Optional<snakehead::Int>> four{
+            snakehead::Optional<snakehead::Int>{snakehead::some, 1},
+            snakehead::Optional<snakehead::Int>{snakehead::some, 2},
+            snakehead::Optional<snakehead::Int>{snakehead::some, 3},
+            snakehead::Optional<snakehead::Int>{snakehead::some, 4}};  SNK_KEEP(four);
     SNK_TRY {
         // L33: for x in islice(xs, *four):
         //          print(x)
         snakehead::Iterator<snakehead::Int>* islice_2 =
                 ::snk::itertools::islice<snakehead::Int>(snakehead::iter_list(xs),
-                snakehead::tuple_of<std::variant<snakehead::Int, std::monostate>>::of(
+                snakehead::tuple_of<snakehead::Optional<snakehead::Int>>::of(
                 snakehead::spread(four)));  SNK_KEEP(islice_2, xs, four); SNK_CHECK_GC(33);
         snakehead::Iterator<snakehead::Int>* generator_2 = islice_2;
                 SNK_KEEP(generator_2); SNK_DROP(islice_2);
@@ -136,9 +133,9 @@ void main()
     //          print(x)
     snakehead::Iterator<snakehead::Int>* islice_3 =
             ::snk::itertools::islice<snakehead::Int>(snakehead::iter_list(xs),
-            snakehead::tuple_of<std::variant<snakehead::Int, std::monostate>>{
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}});
+            snakehead::tuple_of<snakehead::Optional<snakehead::Int>>{
+            snakehead::Optional<snakehead::Int>{snakehead::some, 1},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}});
             SNK_KEEP(islice_3, xs); SNK_DROP(xs); SNK_CHECK_GC(37);
     snakehead::Iterator<snakehead::Int>* generator_3 = islice_3;
             SNK_KEEP(generator_3); SNK_DROP(islice_3);

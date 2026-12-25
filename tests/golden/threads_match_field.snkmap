@@ -1,12 +1,12 @@
 snakehead-sourcemap 1
 file threading.cppm ../../stdlib/threading.py
-53 92 class Lock:
-93 577 class Thread:
-197 652 def run() -> None:
-209 653 function()
-218 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
-220 652 def run() -> None:
-221 654 return run
+55 92 class Lock:
+95 577 class Thread:
+199 652 def run() -> None:
+211 653 function()
+220 651 def _call0[N](function: Callable[[], None], _: N) -> Callable[[], None]:
+222 652 def run() -> None:
+223 654 return run
 file threading.impl.cpp ../../stdlib/threading.py
 43 97 def __init__(self) -> None:
 45 98 self._state: int = 0
@@ -111,11 +111,11 @@ f 83 96 40 run
 116 48 t = Thread(target=run)
 123 49 t.start()
 124 50 t.join()
-126 51 e = y.x.e
-128 52 print(y.go(), str(e.n) if isinstance(e, A) else e.s)
-f 100 140 44 main
-143 2 """A case of `match self.x.e` that stores into the field it matches, the object read from another's field, before
-149 37 SHARED: list[Y] = []
-152 55 main()
-f 144 153 1 <module>
-157 2 """A case of `match self.x.e` that stores into the field it matches, the object read from another's field, before
+125 51 e = y.x.e
+127 52 print(y.go(), str(e.n) if isinstance(e, A) else e.s)
+f 100 139 44 main
+142 2 """A case of `match self.x.e` that stores into the field it matches, the object read from another's field, before
+148 37 SHARED: list[Y] = []
+151 55 main()
+f 143 152 1 <module>
+156 2 """A case of `match self.x.e` that stores into the field it matches, the object read from another's field, before

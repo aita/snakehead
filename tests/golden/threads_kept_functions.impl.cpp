@@ -39,8 +39,7 @@ void Work::init_()
     // L78: self.barrier = Barrier(2, action=tick)
     ::snk::threading::Barrier* barrier_1 =
             snakehead::init_rooted(snakehead::make<::snk::threading::Barrier>(), 2,
-            ::snk::threads_kept_functions::tick,
-            std::variant<double, std::monostate>{std::in_place_index<1>});
+            ::snk::threads_kept_functions::tick, snakehead::Optional<double>{snakehead::nothing});
             SNK_KEEP(barrier_1); SNK_CHECK_GC(78);
     snakehead::store(this, barrier, barrier_1);
     snakehead::store(this, cond,
@@ -162,30 +161,29 @@ void work(Work* w)
 {
     SNK_DEF_RECURSIVE("work", 88, void);
     SNK_ROOTS(w, (snakehead::shadow::ErasedWide) snk_held_24,
-            (
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-            std::monostate>) made_92_32_, (snakehead::shadow::ErasedWide) snk_held_25,
-            (snakehead::fn<void()>) f, (snakehead::shadow::ErasedWide) snk_held_26,
-            (snakehead::fn<void()>) f_item_1, (snakehead::shadow::ErasedWide) snk_held_27,
-            (snakehead::fn<void()>) f_item_2, (snakehead::fn<void()>) get_1);
+            (snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>>) made_92_32_,
+            (snakehead::shadow::ErasedWide) snk_held_25, (snakehead::fn<void()>) f,
+            (snakehead::shadow::ErasedWide) snk_held_26, (snakehead::fn<void()>) f_item_1,
+            (snakehead::shadow::ErasedWide) snk_held_27, (snakehead::fn<void()>) f_item_2,
+            (snakehead::fn<void()>) get_1);
 
-    snakehead::load(w->barrier)->wait(std::variant<double, std::monostate>{std::in_place_index<1>});
+    snakehead::load(w->barrier)->wait(snakehead::Optional<double>{snakehead::nothing});
             SNK_CHECK_GC(89);
     {
         auto snk_held_24 = snakehead::load(w->cond);  SNK_KEEP(snk_held_24);
         SNK_WITH(snk_held_24, 90, bool) {
             snakehead::load(w->cond)->wait_for(snakehead::load(w->predicate),
-                    std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(91);
+                    snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(91);
         } SNK_END_WITH
     }
             SNK_PASS();
     if (snakehead::log::on<"threads_kept_functions", 30>()) {
-        std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_92_32_ =
+        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>> made_92_32_ =
                 snakehead::log::emit("threads_kept_functions", 30, "from a thread", "",
                 "threads_kept_functions.py", 92, "work");  SNK_KEEP(made_92_32_); SNK_GC();
-        if (made_92_32_.index() != 1) {
-            ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_92_32_), "threads_kept_functions",
-                    30, "from a thread", "threads_kept_functions.py", 92, "work");
+        if (made_92_32_ != snakehead::none) {
+            ::snk::_snakehead_log::_deliver(*made_92_32_, "threads_kept_functions", 30,
+                    "from a thread", "threads_kept_functions.py", 92, "work");
                     SNK_KEEP(made_92_32_); SNK_GC();
         }
                 SNK_DROP(made_92_32_);
@@ -221,7 +219,7 @@ void work(Work* w)
     snakehead::load(w->closure)();  SNK_CHECK_GC(100);
     // L101: w.queue.get()()
     snakehead::fn<void()> get_1 = snakehead::load(w->queue)->get(true,
-            std::variant<double, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<double>{snakehead::nothing});
             SNK_KEEP(get_1); SNK_DROP(w); SNK_CHECK(101);
     get_1();  SNK_DROP(get_1); SNK_CHECK_GC(101);
 }
@@ -236,13 +234,12 @@ void main()
             (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
             (snakehead::shadow::ErasedWide) snk_held_28, (::snk::threading::Thread*) t_item_2);
 
-    ::snk::_snakehead_log::configure(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>}, ::snk::threads_kept_functions::sink,
-            std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate>{
-            std::in_place_index<1>});  SNK_CHECK_GC(105);
+    ::snk::_snakehead_log::configure(snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
+            snakehead::nothing}, ::snk::threads_kept_functions::sink,
+            snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::nothing},
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>>{
+            snakehead::nothing});  SNK_CHECK_GC(105);
     Work* w = snakehead::init_rooted(snakehead::make<Work>());  SNK_KEEP(w); SNK_CHECK_GC(106);
     for (std::int64_t _ = 0; _ < 2; ) {  SNK_GC_POLL(107);
         const std::int64_t _end_1 = snakehead::range_block_end(_, 2, 1);
@@ -253,8 +250,7 @@ void main()
             snakehead::fn<void()> keeps_1 =
                     ::snk::threads_kept_functions::keeps(::snk::threads_kept_functions::by_queue);
                     SNK_CHECK(108);
-            self_1->put(keeps_1, true,
-                    std::variant<double, std::monostate>{std::in_place_index<1>});
+            self_1->put(keeps_1, true, snakehead::Optional<double>{snakehead::nothing});
                     SNK_DROP(self_1); SNK_CHECK(108);
         }
     }
@@ -269,7 +265,7 @@ void main()
                     SNK_KEEP(_call1_1);
             ::snk::threading::Thread* thread_1 =
                     snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_1,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "work");
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "work");
                     SNK_DROP(_call1_1); SNK_CHECK(109);
             snk_h_comp_109_14.append(thread_1);
         }
@@ -292,7 +288,7 @@ void main()
             SNK_DROP(w); SNK_PASS();
     for (::snk::threading::Thread* t_item_2 : threads) {  SNK_KEEP(t_item_2); SNK_GC();
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(115);
-        t->join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(116);
+        t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(116);
     }
             SNK_DROP(t, threads);
     snakehead::load_own_global(::snk::threads_kept_functions::main_only).append(1);

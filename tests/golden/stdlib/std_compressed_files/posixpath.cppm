@@ -26,6 +26,12 @@ import snakehead;
 import snakehead_files;
 import snakehead_osbase;
 
+namespace snk::posixpath {
+
+using snakehead::operator*;
+
+}  // namespace snk::posixpath
+
 export namespace snk::posixpath {
 
 snakehead::str realpath(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> filename,
@@ -37,8 +43,8 @@ inline snakehead::str extsep{};
 inline snakehead::str sep{};
 inline snakehead::str pathsep{};
 inline snakehead::str defpath{};
-inline std::variant<snakehead::str, std::monostate> altsep =
-        std::variant<snakehead::str, std::monostate>{std::monostate{}};
+inline snakehead::Optional<snakehead::str> altsep =
+        snakehead::Optional<snakehead::str>{std::monostate{}};
 inline snakehead::str devnull{};
 
 // L44: def join(a: StrPath, *p: StrPath) -> str:

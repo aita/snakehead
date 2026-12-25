@@ -45,8 +45,8 @@ void work(snakehead::Int k)
             SNK_ROOTS(k, i_from_1, i_to_1, (snakehead::RangeLoop<true>) i_range_1,
                     (snakehead::Int) i_big_1, (snakehead::str) pad_16_51_,
                     (
-                    std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-                    std::monostate>) made_16_51_);
+                    snakehead::Optional<snakehead::dict<snakehead::str,
+                    snakehead::Any>>) made_16_51_);
     if (i_cut_1) {
         snakehead::RangeLoop<true> i_range_1 = snakehead::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1, i_from_1, i_to_1); SNK_GC();
@@ -57,15 +57,13 @@ void work(snakehead::Int k)
             snakehead::str value_1 = snakehead::str("x") * (i_big_1 % 40);  SNK_CHECK(16);
             snakehead::str pad_16_51_ = value_1;  SNK_KEEP(pad_16_51_);
             if (snakehead::log::on<"threads_log_file", 20>()) {
-                std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-                        std::monostate> made_16_51_ =
+                snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>> made_16_51_ =
                         snakehead::log::emit("threads_log_file", 20, "m", "k i pad",
                         "threads_log_file.py", 16, "work", k, i_big_1, pad_16_51_);
                         SNK_KEEP(made_16_51_, k, i_big_1, pad_16_51_);
-                if (made_16_51_.index() != 1) {
-                    ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_16_51_),
-                            "threads_log_file", 20, "m", "threads_log_file.py", 16, "work");
-                            SNK_KEEP(made_16_51_);
+                if (made_16_51_ != snakehead::none) {
+                    ::snk::_snakehead_log::_deliver(*made_16_51_, "threads_log_file", 20, "m",
+                            "threads_log_file.py", 16, "work");  SNK_KEEP(made_16_51_);
                 }
                         SNK_DROP(made_16_51_);
             }
@@ -81,15 +79,14 @@ void work(snakehead::Int k)
                         SNK_CHECK(16);
                 snakehead::str pad_16_51_ = value_2;  SNK_KEEP(pad_16_51_);
                 if (snakehead::log::on<"threads_log_file", 20>()) {
-                    std::variant<snakehead::dict<snakehead::str, snakehead::Any>,
-                            std::monostate> made_16_51_ =
+                    snakehead::Optional<snakehead::dict<snakehead::str,
+                            snakehead::Any>> made_16_51_ =
                             snakehead::log::emit("threads_log_file", 20, "m", "k i pad",
                             "threads_log_file.py", 16, "work", k, i, pad_16_51_);
                             SNK_KEEP(made_16_51_, k, pad_16_51_);
-                    if (made_16_51_.index() != 1) {
-                        ::snk::_snakehead_log::_deliver(*std::get_if<0>(&made_16_51_),
-                                "threads_log_file", 20, "m", "threads_log_file.py", 16, "work");
-                                SNK_KEEP(made_16_51_);
+                    if (made_16_51_ != snakehead::none) {
+                        ::snk::_snakehead_log::_deliver(*made_16_51_, "threads_log_file", 20, "m",
+                                "threads_log_file.py", 16, "work");  SNK_KEEP(made_16_51_);
                     }
                             SNK_DROP(made_16_51_);
                 }
@@ -153,12 +150,11 @@ void main()
     //          print(lines, len(seen), large, len(os.listdir(d)) > 10)
     ::snk::tempfile::TemporaryDirectory* temporarydirectory_1 =
             snakehead::init_rooted(temporarydirectory_obj.make(),
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
             std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
-            std::in_place_index<2>},
-            snakehead::load_global(::snk::snakehead_sys::_sys_platform) == "win32", true);
-            SNK_KEEP(temporarydirectory_1); SNK_CHECK_GC(21);
+            std::in_place_index<2>}, snakehead::load_global(::snk::snakehead_sys::_sys_platform) ==
+            "win32", true);  SNK_KEEP(temporarydirectory_1); SNK_CHECK_GC(21);
     SNK_WITH(temporarydirectory_1, 21, snakehead::str d) {
                 SNK_KEEP(d);
         snakehead::str path = ::snk::os::path::join(
@@ -171,14 +167,12 @@ void main()
         snakehead::fn<void(::snk::_snakehead_log::Record*)> File_1 =
                 ::snk::_snakehead_log::File(path, false, 4000, 100);
                 SNK_KEEP(File_1); SNK_CHECK(23);
-        ::snk::_snakehead_log::configure(
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-                std::in_place_index<1>}, File_1,
-                std::variant<snakehead::list<snakehead::str>, std::monostate>{
-                std::in_place_index<1>},
-                std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate>{
-                std::in_place_index<1>});  SNK_CHECK(23);
+        ::snk::_snakehead_log::configure(snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
+                snakehead::nothing}, File_1,
+                snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::nothing},
+                snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>>{
+                snakehead::nothing});  SNK_CHECK(23);
         snakehead::list<::snk::threading::Thread*> snk_h_comp_24_18;  SNK_KEEP(snk_h_comp_24_18);
         // L24: [threading.Thread(target=work, args=(k,)) for k in range(THREADS)]
         snakehead::Int snk_h_v_k_24_18_from_1 = snakehead::Int(0);
@@ -207,9 +201,8 @@ void main()
                         snk_h_v_k_24_18_big_1);  SNK_KEEP(_call1_1);
                 ::snk::threading::Thread* thread_1 =
                         snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
-                        _call1_1,
-                        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                        "work");  SNK_DROP(_call1_1); SNK_CHECK(24);
+                        _call1_1, snakehead::Optional<snakehead::str>{snakehead::nothing}, "work");
+                        SNK_DROP(_call1_1); SNK_CHECK(24);
                 snk_h_comp_24_18.append(thread_1);
             }
                     SNK_GC();
@@ -225,8 +218,7 @@ void main()
                             snk_h_v_k_24_18);  SNK_KEEP(_call1_2);
                     ::snk::threading::Thread* thread_2 =
                             snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
-                            _call1_2,
-                            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+                            _call1_2, snakehead::Optional<snakehead::str>{snakehead::nothing},
                             "work");  SNK_DROP(_call1_2); SNK_CHECK(24);
                     snk_h_comp_24_18.append(thread_2);
                 }
@@ -240,19 +232,17 @@ void main()
         }
         for (::snk::threading::Thread* t_item_2 : threads) {  SNK_KEEP(t_item_2); SNK_GC();
             t = t_item_2;  SNK_KEEP(t); SNK_POLL(27);
-            t->join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(28);
+            t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(28);
         }
         // L29: log.configure(sink=log.stderr())
         snakehead::fn<void(::snk::_snakehead_log::Record*)> stderr_1 =
                 ::snk::_snakehead_log::stderr_();  SNK_KEEP(stderr_1); SNK_CHECK(29);
-        ::snk::_snakehead_log::configure(
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-                std::in_place_index<1>}, stderr_1,
-                std::variant<snakehead::list<snakehead::str>, std::monostate>{
-                std::in_place_index<1>},
-                std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate>{
-                std::in_place_index<1>});  SNK_CHECK(29);
+        ::snk::_snakehead_log::configure(snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
+                snakehead::nothing}, stderr_1,
+                snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::nothing},
+                snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Any>>{
+                snakehead::nothing});  SNK_CHECK(29);
         snakehead::set<std::pair<snakehead::Int, snakehead::Int>> seen;  SNK_KEEP(seen);
         snakehead::Int lines = 0;  SNK_KEEP(lines);
         std::int64_t large = 0;
@@ -302,9 +292,9 @@ void main()
                     snakehead::str>>{
                     std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
                     std::in_place_index<1>, name}})}, "r", -1,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "utf-8"},
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, true);
+                    snakehead::Optional<snakehead::str>{snakehead::some, "utf-8"},
+                    snakehead::Optional<snakehead::str>{snakehead::nothing},
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}, true);
                     SNK_KEEP(open_1); SNK_CHECK(35);
             ::snk::io::TextIOWrapper* tmp_1 =
                     snakehead::overload_member<4>(open_1, "open", "TextIOWrapper",

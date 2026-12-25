@@ -18,6 +18,12 @@ export module decorators_paramspec_state;
 
 import snakehead;
 
+namespace snk::decorators_paramspec_state {
+
+using snakehead::operator*;
+
+}  // namespace snk::decorators_paramspec_state
+
 export namespace snk::decorators_paramspec_state {
 
 inline constexpr const char* snk_file_ = "decorators_paramspec_state.py";
@@ -62,8 +68,8 @@ struct Cube : Shape {
 inline snakehead::list<snakehead::str> order = snakehead::list<snakehead::str>::of_object(nullptr);
 inline snakehead::Int snk_u_Zudecorated_addZd_n{};
 inline snakehead::Int snk_u_Zudecorated_shoutZd_n{};
-inline std::variant<snakehead::Int, std::monostate> snk_u_Zudecorated_computeZd_last =
-        std::variant<snakehead::Int, std::monostate>{std::monostate{}};
+inline snakehead::Optional<snakehead::Int> snk_u_Zudecorated_computeZd_last =
+        snakehead::Optional<snakehead::Int>{std::monostate{}};
 inline snakehead::Int snk_u_Zudecorated_halfZd_limit{};
 inline snakehead::str snk_u_Zudecorated_halfZd_label{};
 inline snakehead::list<double> snk_u_Zudecorated_halfZd_results =
@@ -79,8 +85,8 @@ inline snakehead::str snk_u_Zudecorated_nameZd_first{};
 inline snakehead::Int snk_u_Zudecorated_nameZd_room{};
 inline snakehead::Int snk_u_Zudecorated_nothingZd_n{};
 inline snakehead::Int snk_u_Zudecorated_ShapeZd_areaZd_n{};
-inline std::variant<snakehead::str, std::monostate> snk_u_Zudecorated_ShapeZd_labelZd_last =
-        std::variant<snakehead::str, std::monostate>{std::monostate{}};
+inline snakehead::Optional<snakehead::str> snk_u_Zudecorated_ShapeZd_labelZd_last =
+        snakehead::Optional<snakehead::str>{std::monostate{}};
 inline snakehead::Int snk_u_Zudecorated_ShapeZd_scaleZd_left{};
 inline snakehead::Int snk_u_Zudecorated_CubeZd_areaZd_n{};
 

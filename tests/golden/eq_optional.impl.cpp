@@ -53,9 +53,10 @@ bool Holder::same(Holder* other)
     T* snk_h_part_compared_1_35_15 = other->t;
     // L35: self.t == other.t
     bool value_1;  SNK_ROOTS(this, other, snk_h_part_compared_0_35_15, snk_h_part_compared_1_35_15);
-    if (snk_h_part_compared_0_35_15 == nullptr || snk_h_part_compared_1_35_15 == nullptr) {
-        value_1 = snk_h_part_compared_0_35_15 == nullptr == (
-                snk_h_part_compared_1_35_15 == nullptr);
+    if (snk_h_part_compared_0_35_15 == snakehead::none ||
+            snk_h_part_compared_1_35_15 == snakehead::none) {
+        value_1 = snk_h_part_compared_0_35_15 == snakehead::none ==
+                (snk_h_part_compared_1_35_15 == snakehead::none);
     } else {
         bool eq_1 = snakehead::reflected(snk_h_part_compared_0_35_15, snk_h_part_compared_1_35_15,
                 [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
@@ -102,8 +103,8 @@ void compare(T* x, T* y, U* u)
             SNK_KEEP(snk_h_part_compared_1_46_10); SNK_GC();
     // L46: x == T(), T() == x, x != T(1), x == y, x != y)
     bool value_1;
-    if (snk_h_part_compared_0_46_10 == nullptr) {
-        value_1 = snk_h_part_compared_0_46_10 == nullptr == false;
+    if (snk_h_part_compared_0_46_10 == snakehead::none) {
+        value_1 = snk_h_part_compared_0_46_10 == snakehead::none == false;
     } else {
         bool eq_1 = snakehead::reflected(snk_h_part_compared_0_46_10, snk_h_part_compared_1_46_10,
                 [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
@@ -117,8 +118,8 @@ void compare(T* x, T* y, U* u)
     T* snk_h_part_compared_1_46_20 = x;  SNK_KEEP(snk_h_part_compared_1_46_20);
     // L46: T() == x, x != T(1), x == y, x != y)
     bool value_2;
-    if (snk_h_part_compared_1_46_20 == nullptr) {
-        value_2 = false == (snk_h_part_compared_1_46_20 == nullptr);
+    if (snk_h_part_compared_1_46_20 == snakehead::none) {
+        value_2 = false == (snk_h_part_compared_1_46_20 == snakehead::none);
     } else {
         bool eq_2 = snakehead::reflected(snk_h_part_compared_0_46_20, snk_h_part_compared_1_46_20,
                 [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
@@ -132,8 +133,8 @@ void compare(T* x, T* y, U* u)
             SNK_KEEP(snk_h_part_compared_1_46_30); SNK_GC();
     // L46: x != T(1), x == y, x != y)
     bool value_3;
-    if (snk_h_part_compared_0_46_30 == nullptr) {
-        value_3 = snk_h_part_compared_0_46_30 == nullptr != false;
+    if (snk_h_part_compared_0_46_30 == snakehead::none) {
+        value_3 = snk_h_part_compared_0_46_30 == snakehead::none != false;
     } else {
         bool ne_1 = snakehead::reflected(snk_h_part_compared_0_46_30, snk_h_part_compared_1_46_30,
                 [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });
@@ -146,9 +147,10 @@ void compare(T* x, T* y, U* u)
     T* snk_h_part_compared_1_46_41 = y;  SNK_KEEP(snk_h_part_compared_1_46_41);
     // L46: x == y, x != y)
     bool value_4;
-    if (snk_h_part_compared_0_46_41 == nullptr || snk_h_part_compared_1_46_41 == nullptr) {
-        value_4 = snk_h_part_compared_0_46_41 == nullptr == (
-                snk_h_part_compared_1_46_41 == nullptr);
+    if (snk_h_part_compared_0_46_41 == snakehead::none ||
+            snk_h_part_compared_1_46_41 == snakehead::none) {
+        value_4 = snk_h_part_compared_0_46_41 == snakehead::none ==
+                (snk_h_part_compared_1_46_41 == snakehead::none);
     } else {
         bool eq_3 = snakehead::reflected(snk_h_part_compared_0_46_41, snk_h_part_compared_1_46_41,
                 [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
@@ -161,9 +163,10 @@ void compare(T* x, T* y, U* u)
     T* snk_h_part_compared_1_46_49 = y;  SNK_KEEP(snk_h_part_compared_1_46_49);
     // L46: x != y)
     bool value_5;
-    if (snk_h_part_compared_0_46_49 == nullptr || snk_h_part_compared_1_46_49 == nullptr) {
-        value_5 = snk_h_part_compared_0_46_49 == nullptr != (
-                snk_h_part_compared_1_46_49 == nullptr);
+    if (snk_h_part_compared_0_46_49 == snakehead::none ||
+            snk_h_part_compared_1_46_49 == snakehead::none) {
+        value_5 = snk_h_part_compared_0_46_49 == snakehead::none !=
+                (snk_h_part_compared_1_46_49 == snakehead::none);
     } else {
         bool ne_2 = snakehead::reflected(snk_h_part_compared_0_46_49, snk_h_part_compared_1_46_49,
                 [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });
@@ -180,9 +183,10 @@ void compare(T* x, T* y, U* u)
     U* snk_h_part_compared_1_47_10 = u;  SNK_KEEP(snk_h_part_compared_1_47_10);
     // L47: x == u, u == y)
     bool value_6;
-    if (snk_h_part_compared_0_47_10 == nullptr || snk_h_part_compared_1_47_10 == nullptr) {
-        value_6 = snk_h_part_compared_0_47_10 == nullptr == (
-                snk_h_part_compared_1_47_10 == nullptr);
+    if (snk_h_part_compared_0_47_10 == snakehead::none ||
+            snk_h_part_compared_1_47_10 == snakehead::none) {
+        value_6 = snk_h_part_compared_0_47_10 == snakehead::none ==
+                (snk_h_part_compared_1_47_10 == snakehead::none);
     } else {
         bool eq_4 = snakehead::reflected(snk_h_part_compared_0_47_10,
                 static_cast<T*>(snk_h_part_compared_1_47_10),
@@ -195,9 +199,10 @@ void compare(T* x, T* y, U* u)
     T* snk_h_part_compared_1_47_18 = y;  SNK_KEEP(snk_h_part_compared_1_47_18);
     // L47: u == y)
     bool value_7;
-    if (snk_h_part_compared_0_47_18 == nullptr || snk_h_part_compared_1_47_18 == nullptr) {
-        value_7 = snk_h_part_compared_0_47_18 == nullptr == (
-                snk_h_part_compared_1_47_18 == nullptr);
+    if (snk_h_part_compared_0_47_18 == snakehead::none ||
+            snk_h_part_compared_1_47_18 == snakehead::none) {
+        value_7 = snk_h_part_compared_0_47_18 == snakehead::none ==
+                (snk_h_part_compared_1_47_18 == snakehead::none);
     } else {
         bool eq_5 = snakehead::reflected(static_cast<T*>(snk_h_part_compared_0_47_18),
                 snk_h_part_compared_1_47_18,
@@ -217,46 +222,44 @@ void compare(T* x, T* y, U* u)
 }
 
 // L64: def values(a: V | None, b: V | None) -> None:
-void values(std::variant<V, std::monostate> a, std::variant<V, std::monostate> b)
+void values(snakehead::Optional<V> a, snakehead::Optional<V> b)
 {
     SNK_DEF("values", 64, void);
 
     // L65: print(a == b, a != b, a == V(12), a == None)
-    std::variant<V, std::monostate> snk_h_part_compared_0_65_10 = a;
-    std::variant<V, std::monostate> snk_h_part_compared_1_65_10 = b;
+    snakehead::Optional<V> snk_h_part_compared_0_65_10 = a;
+    snakehead::Optional<V> snk_h_part_compared_1_65_10 = b;
             SNK_ROOTS(a, b, snk_h_part_compared_0_65_10, snk_h_part_compared_1_65_10,
-                    (std::variant<V, std::monostate>) snk_h_part_compared_0_65_18,
-                    (std::variant<V, std::monostate>) snk_h_part_compared_1_65_18,
-                    (std::variant<V, std::monostate>) snk_h_part_compared_0_65_26,
+                    (snakehead::Optional<V>) snk_h_part_compared_0_65_18,
+                    (snakehead::Optional<V>) snk_h_part_compared_1_65_18,
+                    (snakehead::Optional<V>) snk_h_part_compared_0_65_26,
                     (V) snk_h_part_compared_1_65_26);
-    bool snk_h_part_compared_2_65_10 = snk_h_part_compared_0_65_10.index() == 1 ||
-            snk_h_part_compared_1_65_10.index() == 1
-            ? snk_h_part_compared_0_65_10.index() == 1 == (snk_h_part_compared_1_65_10.index() == 1)
-            : (*std::get_if<0>(&snk_h_part_compared_0_65_10)).eq_(
-            *std::get_if<0>(&snk_h_part_compared_1_65_10));
+    bool snk_h_part_compared_2_65_10 = snk_h_part_compared_0_65_10 == snakehead::none ||
+            snk_h_part_compared_1_65_10 == snakehead::none
+            ? snk_h_part_compared_0_65_10 == snakehead::none ==
+            (snk_h_part_compared_1_65_10 == snakehead::none)
+            : (*snk_h_part_compared_0_65_10).eq_(*snk_h_part_compared_1_65_10);
             SNK_KEEP(snk_h_part_compared_0_65_10, snk_h_part_compared_1_65_10);
             SNK_DROP(snk_h_part_compared_0_65_10, snk_h_part_compared_1_65_10); SNK_GC();
-    std::variant<V, std::monostate> snk_h_part_compared_0_65_18 = a;
-            SNK_KEEP(snk_h_part_compared_0_65_18);
-    std::variant<V, std::monostate> snk_h_part_compared_1_65_18 = b;
+    snakehead::Optional<V> snk_h_part_compared_0_65_18 = a;  SNK_KEEP(snk_h_part_compared_0_65_18);
+    snakehead::Optional<V> snk_h_part_compared_1_65_18 = b;
             SNK_KEEP(snk_h_part_compared_1_65_18); SNK_DROP(b);
-    bool snk_h_part_compared_2_65_18 = snk_h_part_compared_0_65_18.index() == 1 ||
-            snk_h_part_compared_1_65_18.index() == 1
-            ? snk_h_part_compared_0_65_18.index() == 1 != (snk_h_part_compared_1_65_18.index() == 1)
-            : !(*std::get_if<0>(&snk_h_part_compared_0_65_18)).eq_(
-            *std::get_if<0>(&snk_h_part_compared_1_65_18));
+    bool snk_h_part_compared_2_65_18 = snk_h_part_compared_0_65_18 == snakehead::none ||
+            snk_h_part_compared_1_65_18 == snakehead::none
+            ? snk_h_part_compared_0_65_18 == snakehead::none !=
+            (snk_h_part_compared_1_65_18 == snakehead::none)
+            : !(*snk_h_part_compared_0_65_18).eq_(*snk_h_part_compared_1_65_18);
             SNK_KEEP(snk_h_part_compared_0_65_18, snk_h_part_compared_1_65_18);
             SNK_DROP(snk_h_part_compared_0_65_18, snk_h_part_compared_1_65_18); SNK_GC();
-    std::variant<V, std::monostate> snk_h_part_compared_0_65_26 = a;
-            SNK_KEEP(snk_h_part_compared_0_65_26);
+    snakehead::Optional<V> snk_h_part_compared_0_65_26 = a;  SNK_KEEP(snk_h_part_compared_0_65_26);
     V snk_h_part_compared_1_65_26{12};  SNK_KEEP(snk_h_part_compared_1_65_26);
-    bool snk_h_part_compared_2_65_26 = snk_h_part_compared_0_65_26.index() == 1
-            ? snk_h_part_compared_0_65_26.index() == 1 == false
-            : (*std::get_if<0>(&snk_h_part_compared_0_65_26)).eq_(snk_h_part_compared_1_65_26);
+    bool snk_h_part_compared_2_65_26 = snk_h_part_compared_0_65_26 == snakehead::none
+            ? snk_h_part_compared_0_65_26 == snakehead::none == false
+            : (*snk_h_part_compared_0_65_26).eq_(snk_h_part_compared_1_65_26);
             SNK_KEEP(snk_h_part_compared_0_65_26, snk_h_part_compared_1_65_26);
             SNK_DROP(snk_h_part_compared_0_65_26, snk_h_part_compared_1_65_26); SNK_GC();
-    std::variant<V, std::monostate> snk_h_part_compared_0_65_38 = a;  SNK_DROP(a);
-    bool snk_h_part_compared_2_65_38 = snk_h_part_compared_0_65_38.index() == 1 == true;
+    snakehead::Optional<V> snk_h_part_compared_0_65_38 = a;  SNK_DROP(a);
+    bool snk_h_part_compared_2_65_38 = snk_h_part_compared_0_65_38 == snakehead::none == true;
     snakehead::print(snk_h_part_compared_2_65_10, snk_h_part_compared_2_65_18,
             snk_h_part_compared_2_65_26, snk_h_part_compared_2_65_38);  SNK_GC();
 }
@@ -312,8 +315,10 @@ void snk_h_top()
             SNK_KEEP(snk_h_part_compared_1_56_6); SNK_CHECK(56);
     // L56: make(1) == make(1), make(-1) != make(2), make(-1) == make(-1))
     bool value_1;
-    if (snk_h_part_compared_0_56_6 == nullptr || snk_h_part_compared_1_56_6 == nullptr) {
-        value_1 = snk_h_part_compared_0_56_6 == nullptr == (snk_h_part_compared_1_56_6 == nullptr);
+    if (snk_h_part_compared_0_56_6 == snakehead::none ||
+            snk_h_part_compared_1_56_6 == snakehead::none) {
+        value_1 = snk_h_part_compared_0_56_6 == snakehead::none ==
+                (snk_h_part_compared_1_56_6 == snakehead::none);
     } else {
         bool eq_1 = snakehead::reflected(snk_h_part_compared_0_56_6, snk_h_part_compared_1_56_6,
                 [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
@@ -327,9 +332,10 @@ void snk_h_top()
             SNK_KEEP(snk_h_part_compared_1_56_26); SNK_CHECK(56);
     // L56: make(-1) != make(2), make(-1) == make(-1))
     bool value_2;
-    if (snk_h_part_compared_0_56_26 == nullptr || snk_h_part_compared_1_56_26 == nullptr) {
-        value_2 = snk_h_part_compared_0_56_26 == nullptr != (
-                snk_h_part_compared_1_56_26 == nullptr);
+    if (snk_h_part_compared_0_56_26 == snakehead::none ||
+            snk_h_part_compared_1_56_26 == snakehead::none) {
+        value_2 = snk_h_part_compared_0_56_26 == snakehead::none !=
+                (snk_h_part_compared_1_56_26 == snakehead::none);
     } else {
         bool ne_1 = snakehead::reflected(snk_h_part_compared_0_56_26, snk_h_part_compared_1_56_26,
                 [](auto* snk_l, auto* snk_r) { return !snk_l->eq_(snk_r); });
@@ -344,9 +350,10 @@ void snk_h_top()
             SNK_KEEP(snk_h_part_compared_1_56_47); SNK_CHECK(56);
     // L56: make(-1) == make(-1))
     bool value_3;
-    if (snk_h_part_compared_0_56_47 == nullptr || snk_h_part_compared_1_56_47 == nullptr) {
-        value_3 = snk_h_part_compared_0_56_47 == nullptr == (
-                snk_h_part_compared_1_56_47 == nullptr);
+    if (snk_h_part_compared_0_56_47 == snakehead::none ||
+            snk_h_part_compared_1_56_47 == snakehead::none) {
+        value_3 = snk_h_part_compared_0_56_47 == snakehead::none ==
+                (snk_h_part_compared_1_56_47 == snakehead::none);
     } else {
         bool eq_2 = snakehead::reflected(snk_h_part_compared_0_56_47, snk_h_part_compared_1_56_47,
                 [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
@@ -376,12 +383,12 @@ void snk_h_top()
             snakehead::line_arg(same_2),
             snakehead::line_arg(same_3));  SNK_GC();
 
-    ::snk::eq_optional::values(std::variant<V, std::monostate>{std::in_place_index<0>, V{2}},
-            std::variant<V, std::monostate>{std::in_place_index<0>, V{12}});  SNK_CHECK(68);
-    ::snk::eq_optional::values(std::variant<V, std::monostate>{std::in_place_index<1>},
-            std::variant<V, std::monostate>{std::in_place_index<0>, V{2}});  SNK_CHECK(69);
-    ::snk::eq_optional::values(std::variant<V, std::monostate>{std::in_place_index<1>},
-            std::variant<V, std::monostate>{std::in_place_index<1>});  SNK_CHECK(70);
+    ::snk::eq_optional::values(snakehead::Optional<V>{snakehead::some, V{2}},
+            snakehead::Optional<V>{snakehead::some, V{12}});  SNK_CHECK(68);
+    ::snk::eq_optional::values(snakehead::Optional<V>{snakehead::nothing},
+            snakehead::Optional<V>{snakehead::some, V{2}});  SNK_CHECK(69);
+    ::snk::eq_optional::values(snakehead::Optional<V>{snakehead::nothing},
+            snakehead::Optional<V>{snakehead::nothing});  SNK_CHECK(70);
     // L71: if make(5) == T(5) and make(-1) == None:
     //          print("done")
     T* snk_h_part_compared_0_71_3 = ::snk::eq_optional::make(5);
@@ -390,8 +397,8 @@ void snk_h_top()
             SNK_KEEP(snk_h_part_compared_1_71_3); SNK_GC();
     // L71: make(5) == T(5) and make(-1) == None:
     bool value_4;
-    if (snk_h_part_compared_0_71_3 == nullptr) {
-        value_4 = snk_h_part_compared_0_71_3 == nullptr == false;
+    if (snk_h_part_compared_0_71_3 == snakehead::none) {
+        value_4 = snk_h_part_compared_0_71_3 == snakehead::none == false;
     } else {
         bool eq_3 = snakehead::reflected(snk_h_part_compared_0_71_3, snk_h_part_compared_1_71_3,
                 [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
@@ -405,7 +412,7 @@ void snk_h_top()
     bool snk_h_part_compared_2_71_3 = value_4;
     if (snk_h_part_compared_2_71_3) {
         T* snk_h_part_compared_0_71_23 = ::snk::eq_optional::make(-1);  SNK_CHECK(71);
-        bool snk_h_part_compared_2_71_23 = snk_h_part_compared_0_71_23 == nullptr == true;
+        bool snk_h_part_compared_2_71_23 = snk_h_part_compared_0_71_23 == snakehead::none == true;
         if (snk_h_part_compared_2_71_23) {
             snakehead::print("done");  SNK_GC();
         }

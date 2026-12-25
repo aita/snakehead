@@ -45,8 +45,8 @@ namespace snk::_lzma {
 // L242: def __init__(self, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
 //         filters: list[Any] | None = None) -> None:
 void LZMACompressor::init_(snakehead::Int format, snakehead::Int check,
-        std::variant<snakehead::Int, std::monostate> preset,
-        std::variant<snakehead::list<snakehead::Any>, std::monostate> filters)
+        snakehead::Optional<snakehead::Int> preset,
+        snakehead::Optional<snakehead::list<snakehead::Any>> filters)
 {
     SNK_LIB_FRAME(void);
 
@@ -65,7 +65,7 @@ void LZMACompressor::init_(snakehead::Int format, snakehead::Int check,
                 snakehead::box(snakehead::str("Integrity checks are only supported by FORMAT_XZ"))),
                 247);
     }
-    if (preset.index() != 1 && filters.index() != 1) {
+    if (preset != snakehead::none && filters != snakehead::none) {
         // L249: raise ValueError("Cannot specify both preset and filter chain")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
                 snakehead::box(snakehead::str("Cannot specify both preset and filter chain"))),
@@ -73,12 +73,11 @@ void LZMACompressor::init_(snakehead::Int format, snakehead::Int check,
     }
     // L250: level = PRESET_DEFAULT if preset is None else _unsigned(preset, 32, "uint32_t")
     snakehead::Int value_1;  SNK_KEEP(value_1);
-    if (preset.index() == 1) {
+    if (preset == snakehead::none) {
         value_1 = snakehead::Int(PRESET_DEFAULT);  SNK_KEEP(value_1);
     } else {
-        snakehead::Int _unsigned_1 = ::snk::_lzma::_unsigned(
-                snakehead::box(*std::get_if<0>(&preset)), 32, "uint32_t");
-                SNK_KEEP(preset); SNK_CHECK(250);
+        snakehead::Int _unsigned_1 = ::snk::_lzma::_unsigned(snakehead::box(*preset), 32,
+                "uint32_t");  SNK_KEEP(preset); SNK_CHECK(250);
         value_1 = _unsigned_1;  SNK_KEEP(value_1);
     }
             SNK_DROP(preset);
@@ -89,17 +88,17 @@ void LZMACompressor::init_(snakehead::Int format, snakehead::Int check,
                 SNK_KEEP(value_2, format); SNK_CHECK(252);
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(value_2)), 252);
     }
-    if (format == FORMAT_RAW && filters.index() == 1) {
+    if (format == FORMAT_RAW && filters == snakehead::none) {
         // L254: raise ValueError("Must specify filters for FORMAT_RAW")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
                 snakehead::box(snakehead::str("Must specify filters for FORMAT_RAW"))), 254);
     }
     // L255: chain = b"" if filters is None else _packed_chain(filters)
     snakehead::bytes value_3;  SNK_KEEP(value_3);
-    if (filters.index() == 1) {
+    if (filters == snakehead::none) {
         value_3 = snakehead::bytes_literal<"">();  SNK_KEEP(value_3);
     } else {
-        snakehead::bytes _packed_chain_1 = ::snk::_lzma::_packed_chain(*std::get_if<0>(&filters));
+        snakehead::bytes _packed_chain_1 = ::snk::_lzma::_packed_chain(*filters);
                 SNK_KEEP(filters); SNK_CHECK(255);
         value_3 = _packed_chain_1;  SNK_KEEP(value_3);
     }
@@ -110,7 +109,8 @@ void LZMACompressor::init_(snakehead::Int format, snakehead::Int check,
     snakehead::bytes tmp_2 = snakehead::dyn::to_bytes(chain);
             SNK_KEEP(tmp_2, chain); SNK_CHECK(256);
     reply = snakehead::lzma::open_compress(format,
-            check == -1 ? snakehead::Int(CHECK_CRC64) : check, tmp_1, tmp_2, filters.index() != 1);
+            check == -1 ? snakehead::Int(CHECK_CRC64) : check, tmp_1, tmp_2,
+            filters != snakehead::none);
             SNK_KEEP(reply, format, tmp_1, tmp_2); SNK_DROP(check, format, tmp_2);
     ::snk::_lzma::snk_u_Zuraise(reply);  SNK_CHECK(257);
     // L258: self._stream: Any = _made(reply)
@@ -149,9 +149,8 @@ SNK_SMALL snakehead::bytes LZMACompressor::flush()
 
 // L305: def __init__(self, format: int = FORMAT_AUTO, memlimit: int | None = None, filters:
 //         list[Any] | None = None) -> None:
-void LZMADecompressor::init_(snakehead::Int format,
-        std::variant<snakehead::Int, std::monostate> memlimit,
-        std::variant<snakehead::list<snakehead::Any>, std::monostate> filters)
+void LZMADecompressor::init_(snakehead::Int format, snakehead::Optional<snakehead::Int> memlimit,
+        snakehead::Optional<snakehead::list<snakehead::Any>> filters)
 {
     SNK_LIB_FRAME(void);
 
@@ -162,7 +161,7 @@ void LZMADecompressor::init_(snakehead::Int format,
     format = ::snk::_lzma::_c_int(snakehead::box(format));
             SNK_KEEP(format, format); SNK_CHECK(307);
     limit = snakehead::box(snakehead::Int(-1));  SNK_KEEP(limit);
-    if (memlimit.index() != 1) {
+    if (memlimit != snakehead::none) {
         if (format == FORMAT_RAW) {
             // L311: raise ValueError("Cannot specify memory limit with FORMAT_RAW")
             SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
@@ -170,18 +169,17 @@ void LZMADecompressor::init_(snakehead::Int format,
                     311);
         }
         // L312: limit = _unsigned(memlimit, 64, "uint64_t")
-        snakehead::Int _unsigned_1 = ::snk::_lzma::_unsigned(
-                snakehead::box(*std::get_if<0>(&memlimit)), 64, "uint64_t");
-                SNK_KEEP(memlimit); SNK_CHECK(312);
+        snakehead::Int _unsigned_1 = ::snk::_lzma::_unsigned(snakehead::box(*memlimit), 64,
+                "uint64_t");  SNK_KEEP(memlimit); SNK_CHECK(312);
         limit = snakehead::box(_unsigned_1);  SNK_KEEP(limit);
     }
             SNK_DROP(memlimit);
-    if (format == FORMAT_RAW && filters.index() == 1) {
+    if (format == FORMAT_RAW && filters == snakehead::none) {
         // L314: raise ValueError("Must specify filters for FORMAT_RAW")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
                 snakehead::box(snakehead::str("Must specify filters for FORMAT_RAW"))), 314);
     }
-    if (format != FORMAT_RAW && filters.index() != 1) {
+    if (format != FORMAT_RAW && filters != snakehead::none) {
         // L316: raise ValueError("Cannot specify filters except with FORMAT_RAW")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
                 snakehead::box(snakehead::str("Cannot specify filters except with FORMAT_RAW"))),
@@ -197,10 +195,10 @@ void LZMADecompressor::init_(snakehead::Int format,
     //         _packed_chain(filters))
     snakehead::Int tmp_1 = snakehead::dyn::to_int(limit);  SNK_KEEP(tmp_1); SNK_CHECK(319);
     snakehead::bytes value_2;  SNK_KEEP(value_2);
-    if (filters.index() == 1) {
+    if (filters == snakehead::none) {
         value_2 = snakehead::bytes_literal<"">();  SNK_KEEP(value_2);
     } else {
-        snakehead::bytes _packed_chain_1 = ::snk::_lzma::_packed_chain(*std::get_if<0>(&filters));
+        snakehead::bytes _packed_chain_1 = ::snk::_lzma::_packed_chain(*filters);
                 SNK_KEEP(filters); SNK_CHECK(319);
         value_2 = _packed_chain_1;  SNK_KEEP(value_2);
     }
@@ -806,8 +804,8 @@ namespace snk::_lzma {
 // L368: def compress(data: bytes, format: int = FORMAT_XZ, check: int = -1, preset: int | None =
 //         None, filters: list[Any] | None = None) -> bytes:
 snakehead::bytes compress(snakehead::bytes data, snakehead::Int format, snakehead::Int check,
-        std::variant<snakehead::Int, std::monostate> preset,
-        std::variant<snakehead::list<snakehead::Any>, std::monostate> filters)
+        snakehead::Optional<snakehead::Int> preset,
+        snakehead::Optional<snakehead::list<snakehead::Any>> filters)
 {
     SNK_LIB_FRAME(snakehead::bytes);
 
@@ -833,8 +831,8 @@ snakehead::bytes compress(snakehead::bytes data, snakehead::Int format, snakehea
 // L381: def decompress(data: bytes, format: int = FORMAT_AUTO, memlimit: int | None = None,
 //         filters: list[Any] | None = None) -> bytes:
 snakehead::bytes decompress(snakehead::bytes data, snakehead::Int format,
-        std::variant<snakehead::Int, std::monostate> memlimit,
-        std::variant<snakehead::list<snakehead::Any>, std::monostate> filters)
+        snakehead::Optional<snakehead::Int> memlimit,
+        snakehead::Optional<snakehead::list<snakehead::Any>> filters)
 {
     SNK_LIB_FRAME(snakehead::bytes);
 

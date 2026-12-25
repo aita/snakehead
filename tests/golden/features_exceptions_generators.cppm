@@ -22,6 +22,12 @@ export module features_exceptions_generators;
 import snakehead;
 import contextlib;
 
+namespace snk::features_exceptions_generators {
+
+using snakehead::operator*;
+
+}  // namespace snk::features_exceptions_generators
+
 export namespace snk::features_exceptions_generators {
 
 inline constexpr const char* snk_file_ = "features_exceptions_generators.py";

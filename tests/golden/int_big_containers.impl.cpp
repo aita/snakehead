@@ -51,7 +51,7 @@ void attempt(snakehead::Int k, snakehead::Int a)
                     (snakehead::str) tmp_10, (snakehead::str) snk_u_5, (snakehead::str) tmp_11,
                     (snakehead::str) snk_u_6, (snakehead::str) tmp_12, (snakehead::str) tmp_13,
                     (snakehead::str) tmp_14, (snakehead::Int) tmp_15,
-                    (std::variant<snakehead::Int, std::monostate>) x,
+                    (snakehead::Optional<snakehead::Int>) x,
                     (snakehead::list<snakehead::Int>) snk_h_comp_41_24,
                     (snakehead::RangeLoop<true>) snk_h_v_i_41_24_range_1,
                     (snakehead::Int) snk_h_v_i_41_24,
@@ -183,11 +183,9 @@ void attempt(snakehead::Int k, snakehead::Int a)
                 SNK_KEEP(snk_u_5, snk_u_6, tmp_12, tmp_13);
                 SNK_DROP(snk_u_5, snk_u_6, tmp_12, tmp_13); SNK_CHECK_GC(36);
     } else if (k == 15) {
-        std::variant<snakehead::Int, std::monostate> x =
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, a};
-                SNK_KEEP(x);
-        snakehead::print(x.index() != 1 && *std::get_if<0>(&x) > 5,
-                ::snk::int_big_containers::union_text_(x));
+        snakehead::Optional<snakehead::Int> x =
+                snakehead::Optional<snakehead::Int>{snakehead::some, a};  SNK_KEEP(x);
+        snakehead::print(x != snakehead::none && *x > 5, ::snk::int_big_containers::union_text_(x));
                 SNK_KEEP(x); SNK_DROP(x); SNK_CHECK_GC(39);
     } else if (k == 16) {
         // L40: print(bool(a), not a, a != 0 and a > 0, float(a), a / 3, a // 3.0, a % 3.0)

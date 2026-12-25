@@ -614,7 +614,7 @@ snakehead::str shapes(Shape* s)
         }
     }
     if (!snk_h_matched_alt_109_13) {
-        if (s != nullptr) {
+        if (s != snakehead::none) {
             std::pair<snakehead::Int, snakehead::Int> snk_h_part_at_109_46 = s->at;
             bool snk_h_matched_alt_109_46 = false;
             auto snk_held_2 = snk_h_part_at_109_46;
@@ -664,7 +664,7 @@ snakehead::str shapes(Shape* s)
         bool snk_h_matched_alt_111_13 = false;
         snakehead::Int snk_h_part_capture_y_111_13;  SNK_KEEP(snk_h_part_capture_y_111_13);
         snakehead::str snk_h_part_capture_t_111_13;  SNK_KEEP(snk_h_part_capture_t_111_13);
-        if (s != nullptr) {
+        if (s != snakehead::none) {
             std::pair<snakehead::Int, snakehead::Int> snk_h_part_at_111_22 = s->at;
             auto snk_held_3 = snk_h_part_at_111_22;  SNK_KEEP(snk_held_3);
             auto& [snk_h_part_item0_111_22, snk_h_part_item1_111_22] = snk_held_3;
@@ -676,7 +676,7 @@ snakehead::str shapes(Shape* s)
             }
         }
         if (!snk_h_matched_alt_111_13) {
-            if (s != nullptr) {
+            if (s != snakehead::none) {
                 std::pair<snakehead::Int, snakehead::Int> snk_h_part_at_111_48 = s->at;
                 auto snk_held_4 = snk_h_part_at_111_48;  SNK_KEEP(snk_held_4);
                 auto& [snk_h_part_item0_111_48, snk_h_part_item1_111_48] = snk_held_4;
@@ -704,7 +704,7 @@ snakehead::str shapes(Shape* s)
                     SNK_KEEP(snk_h_part_capture_first_113_13);
             snakehead::Int snk_h_part_capture_last_113_13;
                     SNK_KEEP(snk_h_part_capture_last_113_13);
-            if (s != nullptr) {
+            if (s != snakehead::none) {
                 snakehead::list<snakehead::Int> snk_h_part_xs_113_22 = s->xs;
                 if (snakehead::len(snk_h_part_xs_113_22) >= 2) {
                     snk_h_part_capture_first_113_13 = snk_h_part_xs_113_22.unchecked(0);
@@ -715,7 +715,7 @@ snakehead::str shapes(Shape* s)
                 }
             }
             if (!snk_h_matched_alt_113_13) {
-                if (s != nullptr) {
+                if (s != snakehead::none) {
                     snakehead::list<snakehead::Int> snk_h_part_xs_113_52 = s->xs;
                     if (snakehead::len(snk_h_part_xs_113_52) == 1) {
                         snk_h_part_capture_first_113_13 = snk_h_part_xs_113_52.unchecked(0);
@@ -737,11 +737,11 @@ snakehead::str shapes(Shape* s)
             }
             if (!snk_h_matched_108_4) {
                 bool snk_h_matched_alt_115_13 = false;
-                if (s == nullptr) {
+                if (s == snakehead::none) {
                     snk_h_matched_alt_115_13 = true;
                 }
                 if (!snk_h_matched_alt_115_13) {
-                    if (s != nullptr) {
+                    if (s != snakehead::none) {
                         snakehead::list<snakehead::Int> snk_h_part_xs_115_29 = s->xs;
                         if (snakehead::len(snk_h_part_xs_115_29) == 0) {
                             snk_h_matched_alt_115_13 = true;

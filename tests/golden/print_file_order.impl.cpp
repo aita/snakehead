@@ -72,10 +72,9 @@ void snk_h_top()
             ::snk::io::open(
             std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
             std::in_place_index<2>, ::snk::print_file_order::p}, "w", -1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, true);
-            SNK_CHECK(22);
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, true);  SNK_CHECK(22);
     ::snk::io::TextIOWrapper* tmp_1 =
             snakehead::overload_member<4>(open_1, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
@@ -91,17 +90,15 @@ void snk_h_top()
             ::snk::io::open(
             std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
             std::in_place_index<2>, ::snk::print_file_order::p}, "r", -1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, true);
-            SNK_CHECK(24);
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, true);  SNK_CHECK(24);
     ::snk::io::TextIOWrapper* tmp_2 =
             snakehead::overload_member<4>(open_2, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
             SNK_KEEP(tmp_2); SNK_CHECK_GC(24);
     snakehead::str _snk_then_close_read_1 =
-            tmp_2->_snk_then_close_read(std::variant<snakehead::Int, std::monostate>{
-            std::in_place_index<0>, -1});
+            tmp_2->_snk_then_close_read(snakehead::Optional<snakehead::Int>{snakehead::some, -1});
             SNK_KEEP(_snk_then_close_read_1); SNK_DROP(tmp_2); SNK_CHECK(24);
     snakehead::str data = snakehead::format(_snk_then_close_read_1.replace("1", "3"), "");
             SNK_KEEP(data); SNK_DROP(_snk_then_close_read_1); SNK_GC();
@@ -110,10 +107,9 @@ void snk_h_top()
             ::snk::io::open(
             std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
             std::in_place_index<2>, ::snk::print_file_order::p}, "w", -1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, true);
-            SNK_CHECK(24);
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, true);  SNK_CHECK(24);
     ::snk::io::TextIOWrapper* tmp_3 =
             snakehead::overload_member<4>(open_3, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
@@ -125,17 +121,16 @@ void snk_h_top()
             ::snk::io::open(
             std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
             std::in_place_index<2>, ::snk::print_file_order::p}, "r", -1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, true);
-            SNK_CHECK(25);
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, true);  SNK_CHECK(25);
     ::snk::io::TextIOWrapper* tmp_4 =
             snakehead::overload_member<4>(open_4, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
             SNK_KEEP(tmp_4); SNK_CHECK_GC(25);
     snakehead::str _snk_then_close_read_2 =
-            tmp_4->_snk_then_close_read(std::variant<snakehead::Int, std::monostate>{
-            std::in_place_index<0>, -1});  SNK_DROP(tmp_4); SNK_CHECK(25);
+            tmp_4->_snk_then_close_read(snakehead::Optional<snakehead::Int>{snakehead::some, -1});
+            SNK_DROP(tmp_4); SNK_CHECK(25);
     snakehead::print(_snk_then_close_read_2);  SNK_CHECK_GC(25);
     // L26: print(v("a"), v("b"), sep="-", file=W("w"))
     snakehead::str v_1 = ::snk::print_file_order::v("a");  SNK_CHECK(26);

@@ -16,6 +16,12 @@ export module overload_methods;
 
 import snakehead;
 
+namespace snk::overload_methods {
+
+using snakehead::operator*;
+
+}  // namespace snk::overload_methods
+
 export namespace snk::overload_methods {
 
 inline constexpr const char* snk_file_ = "overload_methods.py";
@@ -63,9 +69,8 @@ struct Date : snakehead::Object {
     SNK_SMALL std::variant<Date*, Delta*> operator-(std::variant<Date*, Delta*> other);
 
     // L49: def replace(self, day: int | None = None, times: int = 1) -> "Date | None":
-    SNK_SMALL Date* replace(std::variant<snakehead::Int, std::monostate> day =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            snakehead::Int times = 1);
+    SNK_SMALL Date* replace(snakehead::Optional<snakehead::Int> day =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}, snakehead::Int times = 1);
 
     void trace_fields(snakehead::Tracer& t) const;
 };

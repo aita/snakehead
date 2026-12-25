@@ -37,6 +37,12 @@ export module calendar;
 import snakehead;
 import datetime;
 
+namespace snk::calendar {
+
+using snakehead::operator*;
+
+}  // namespace snk::calendar
+
 export namespace snk::calendar {
 
 // L59: class Month(IntEnum):
@@ -417,10 +423,10 @@ struct HTMLCalendar : Calendar {
     snakehead::str formatyear(snakehead::Int theyear, snakehead::Int width = 3);
 
     snakehead::str formatyearpage(snakehead::Int theyear, snakehead::Int width = 3,
-            std::variant<snakehead::str, std::monostate> css =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "calendar.css"},
-            std::variant<snakehead::str, std::monostate> encoding =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::str> css =
+            snakehead::Optional<snakehead::str>{snakehead::some, "calendar.css"},
+            snakehead::Optional<snakehead::str> encoding =
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -1452,15 +1458,14 @@ inline const snakehead::dyn::Method snk_dyn_HTMLCalendar_methods_[] = {
         const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<snakehead::Int>(3)
         : snakehead::dyn::to_int(a[1]));
         const auto a2_ = (snakehead::dyn::missing(a[2])
-        ? static_cast<std::variant<snakehead::str, std::monostate>>(
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "calendar.css"})
-        : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[2],
-        "str | None")); const auto a3_ =
-        (snakehead::dyn::missing(a[3])
-        ? static_cast<std::variant<snakehead::str, std::monostate>>(
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(a[3],
-        "str | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::str>>(
+        snakehead::Optional<snakehead::str>{snakehead::some, "calendar.css"})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(a[2], "str | None"));
+        const auto a3_ = (snakehead::dyn::missing(a[3])
+        ? static_cast<snakehead::Optional<snakehead::str>>(
+        snakehead::Optional<snakehead::str>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(a[3], "str | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<HTMLCalendar*>(o)->formatyearpage(a0_, a1_, a2_, a3_));
         }},
 };

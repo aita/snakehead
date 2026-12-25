@@ -61,8 +61,8 @@ double total(snakehead::Any x)
             double snk_h_item_of_comp_17_19 = ::snk::std_json::total(snk_h_v_y_17_19);
                     SNK_CHECK(17);
             double snk_h_next_of_comp_17_19 = snk_h_sum_of_comp_17_19 + snk_h_item_of_comp_17_19;
-            if (snakehead::abs(snk_h_sum_of_comp_17_19) >= snakehead::abs(
-                    snk_h_item_of_comp_17_19)) {
+            if (snakehead::abs(snk_h_sum_of_comp_17_19) >=
+                    snakehead::abs(snk_h_item_of_comp_17_19)) {
                 snk_h_low_of_comp_17_19 += snk_h_sum_of_comp_17_19 - snk_h_next_of_comp_17_19 +
                         snk_h_item_of_comp_17_19;
             } else {
@@ -95,8 +95,8 @@ double total(snakehead::Any x)
                         SNK_CHECK(19);
                 double snk_h_next_of_comp_19_19 = snk_h_sum_of_comp_19_19 +
                         snk_h_item_of_comp_19_19;
-                if (snakehead::abs(snk_h_sum_of_comp_19_19) >= snakehead::abs(
-                        snk_h_item_of_comp_19_19)) {
+                if (snakehead::abs(snk_h_sum_of_comp_19_19) >=
+                        snakehead::abs(snk_h_item_of_comp_19_19)) {
                     snk_h_low_of_comp_19_19 += snk_h_sum_of_comp_19_19 - snk_h_next_of_comp_19_19 +
                             snk_h_item_of_comp_19_19;
                 } else {

@@ -101,14 +101,14 @@ bool Typed::snk_u_Zudecorated_decorators_exit_5_Typed_ZuZuexit_Zu(const snakehea
     SNK_DEF("__exit__", 61, bool);
 
     // L68: print("typed", b, a is None, c is None)
-    bool snk_h_print_arg2_68_8 = a == nullptr;
-    bool snk_h_print_arg3_68_8 = c == nullptr;
+    bool snk_h_print_arg2_68_8 = a == snakehead::none;
+    bool snk_h_print_arg3_68_8 = c == snakehead::none;
             SNK_ROOTS(b, (snakehead::str) snk_h_print_text1_68_8);
     snakehead::str snk_h_print_text1_68_8 = snakehead::exception_str_or_none(b);
             SNK_KEEP(snk_h_print_text1_68_8, b); SNK_CHECK_GC(68);
     snakehead::print("typed", snk_h_print_text1_68_8, snk_h_print_arg2_68_8, snk_h_print_arg3_68_8);
             SNK_KEEP(snk_h_print_text1_68_8); SNK_DROP(snk_h_print_text1_68_8); SNK_CHECK_GC(68);
-    return b != nullptr;
+    return b != snakehead::none;
 }
 
 // L61: log def __exit__(self, a: type[BaseException] | None, b: BaseException | None, c:

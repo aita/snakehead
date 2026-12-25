@@ -18,14 +18,14 @@ import snakehead;
 namespace snk::assert_narrowing {
 
 // L4: def f(x: int | None) -> int:
-SNK_SMALL snakehead::Int f(std::variant<snakehead::Int, std::monostate> x)
+SNK_SMALL snakehead::Int f(snakehead::Optional<snakehead::Int> x)
 {
     SNK_DEF("f", 4, snakehead::Int);
 
-    if (!(x.index() != 1)) {
+    if (x == snakehead::none) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK(5);
     }
-    return *std::get_if<0>(&x) + 1;
+    return *x + 1;
 }
 
 // L9: def g(v: int | str) -> str:
@@ -46,8 +46,8 @@ void snk_h_top()
 
     // L14: print(f(1), g("hi"))
     snakehead::Int f_1 = ::snk::assert_narrowing::f(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1});
-            SNK_CHECK(14);  SNK_ROOTS(f_1, (snakehead::str) g_1);
+            snakehead::Optional<snakehead::Int>{snakehead::some, 1});  SNK_CHECK(14);
+            SNK_ROOTS(f_1, (snakehead::str) g_1);
     snakehead::str g_1 = ::snk::assert_narrowing::g(
             std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "hi"});
             SNK_KEEP(g_1); SNK_CHECK_GC(14);

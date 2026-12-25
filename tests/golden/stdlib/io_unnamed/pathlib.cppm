@@ -37,6 +37,12 @@ import snakehead_files;
 import snakehead_glob;
 import snakehead_osbase;
 
+namespace snk::pathlib {
+
+using snakehead::operator*;
+
+}  // namespace snk::pathlib
+
 export namespace snk::pathlib {
 
 struct Path;
@@ -59,10 +65,8 @@ export namespace snk::pathlib {
 
 std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
         ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> _snk_method_open(Path* self,
-        snakehead::str mode, snakehead::Int buffering,
-        std::variant<snakehead::str, std::monostate> encoding,
-        std::variant<snakehead::str, std::monostate> errors,
-        std::variant<snakehead::str, std::monostate> newline);
+        snakehead::str mode, snakehead::Int buffering, snakehead::Optional<snakehead::str> encoding,
+        snakehead::Optional<snakehead::str> errors, snakehead::Optional<snakehead::str> newline);
 
 // L67: class PurePath:
 // Base class for manipulating paths without I/O.
@@ -266,7 +270,7 @@ struct PurePath : snakehead::Object {
     snakehead::str as_uri();
 
     // L374: def _folds(self, case_sensitive: bool | None) -> bool:
-    SNK_SMALL bool _folds(std::variant<bool, std::monostate> case_sensitive);
+    SNK_SMALL bool _folds(snakehead::Optional<bool> case_sensitive);
 
     // L377: def full_match(self, pattern: "str | PurePath | os.PathLike[str]", *, case_sensitive:
     //         bool | None = None) -> bool:
@@ -274,8 +278,8 @@ struct PurePath : snakehead::Object {
     // pattern is matched against the entire path.
     bool full_match(
             std::variant<::snk::snakehead_files::PathLike*, PurePath*, snakehead::str> pattern,
-            std::variant<bool, std::monostate> case_sensitive =
-            std::variant<bool, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<bool> case_sensitive =
+            snakehead::Optional<bool>{snakehead::nothing});
 
     // L387: def match(self, path_pattern: "str | PurePath | os.PathLike[str]", *, case_sensitive:
     //         bool | None = None) -> bool:
@@ -285,8 +289,8 @@ struct PurePath : snakehead::Object {
     // method.
     bool match(
             std::variant<::snk::snakehead_files::PathLike*, PurePath*, snakehead::str> path_pattern,
-            std::variant<bool, std::monostate> case_sensitive =
-            std::variant<bool, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<bool> case_sensitive =
+            snakehead::Optional<bool>{snakehead::nothing});
 
     // L122: def _made(self, path: str) -> Self:
     virtual PurePath* snk_h_new_0_PurePath_1(
@@ -387,39 +391,37 @@ struct Path : PurePath {
 
     snakehead::bytes read_bytes();
 
-    snakehead::str read_text(std::variant<snakehead::str, std::monostate> encoding =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate> errors =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate> newline =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+    snakehead::str read_text(snakehead::Optional<snakehead::str> encoding =
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str> errors =
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str> newline =
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
 
     snakehead::Int write_bytes(snakehead::bytes data);
 
     snakehead::Int write_text(snakehead::str data,
-            std::variant<snakehead::str, std::monostate> encoding =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate> errors =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate> newline =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::str> encoding =
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str> errors =
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str> newline =
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
 
     snakehead::Iterator<Path*>* iterdir();
 
     snakehead::list<snakehead::str> _pattern_parts(snakehead::str pattern);
 
     SNK_SMALL snakehead::Iterator<Path*>* _selected(snakehead::list<snakehead::str> parts,
-            std::variant<bool, std::monostate> case_sensitive, bool recurse_symlinks);
+            snakehead::Optional<bool> case_sensitive, bool recurse_symlinks);
 
     SNK_SMALL snakehead::Iterator<Path*>* glob(snakehead::str pattern,
-            std::variant<bool, std::monostate> case_sensitive =
-            std::variant<bool, std::monostate>{std::in_place_index<1>},
-            bool recurse_symlinks = false);
+            snakehead::Optional<bool> case_sensitive =
+            snakehead::Optional<bool>{snakehead::nothing}, bool recurse_symlinks = false);
 
     SNK_SMALL snakehead::Iterator<Path*>* rglob(snakehead::str pattern,
-            std::variant<bool, std::monostate> case_sensitive =
-            std::variant<bool, std::monostate>{std::in_place_index<1>},
-            bool recurse_symlinks = false);
+            snakehead::Optional<bool> case_sensitive =
+            snakehead::Optional<bool>{snakehead::nothing}, bool recurse_symlinks = false);
 
     SNK_SMALL snakehead::Iterator<std::tuple<Path*, snakehead::list<snakehead::str>,
             snakehead::list<snakehead::str>>>* walk(bool top_down = true,
@@ -547,7 +549,7 @@ struct Path_Zuselected final
     static constexpr bool holds_exc = false;
     Path* self = nullptr;
     snakehead::list<snakehead::str> parts;
-    std::variant<bool, std::monostate> case_sensitive;
+    snakehead::Optional<bool> case_sensitive;
     bool recurse_symlinks;
     ::snk::snakehead_glob::Globber* globber = nullptr;
     snakehead::str start;
@@ -557,7 +559,7 @@ struct Path_Zuselected final
     Path* tmp_1 = nullptr;
 
     Path_Zuselected(Path* self, snakehead::list<snakehead::str> parts,
-            std::variant<bool, std::monostate> case_sensitive, bool recurse_symlinks);
+            snakehead::Optional<bool> case_sensitive, bool recurse_symlinks);
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(Path*& out);
@@ -588,11 +590,11 @@ struct Path_walk final
     snakehead::fn<void(snakehead::OSError*)> on_error;
     bool follow_symlinks;
     snakehead::list<std::pair<snakehead::str,
-            std::variant<std::pair<snakehead::list<snakehead::str>,
-            snakehead::list<snakehead::str>>, std::monostate>>> left;
+            snakehead::Optional<std::pair<snakehead::list<snakehead::str>,
+            snakehead::list<snakehead::str>>>>> left;
     snakehead::str here;
-    std::variant<std::pair<snakehead::list<snakehead::str>, snakehead::list<snakehead::str>>,
-            std::monostate> listed;
+    snakehead::Optional<std::pair<snakehead::list<snakehead::str>,
+            snakehead::list<snakehead::str>>> listed;
     snakehead::list<snakehead::str> dirs;
     snakehead::list<snakehead::str> files;
     ::snk::os::DirEntry* entry = nullptr;
@@ -600,8 +602,8 @@ struct Path_walk final
     snakehead::str name;
     bool continuing;
     std::pair<snakehead::str,
-            std::variant<std::pair<snakehead::list<snakehead::str>,
-            snakehead::list<snakehead::str>>, std::monostate>> values_1;
+            snakehead::Optional<std::pair<snakehead::list<snakehead::str>,
+            snakehead::list<snakehead::str>>>> values_1;
     PurePath* _made_1 = nullptr;
     Path* tmp_1 = nullptr;
     PurePath* _made_2 = nullptr;
@@ -662,12 +664,12 @@ export namespace snk::pathlib {
 SNK_SMALL std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
         ::snk::io::BufferedWriter*, ::snk::io::FileIO*,
         ::snk::io::TextIOWrapper*> _snk_method_open(Path* self, snakehead::str mode = "r",
-        snakehead::Int buffering = -1, std::variant<snakehead::str, std::monostate> encoding =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::str, std::monostate> errors =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::str, std::monostate> newline =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+        snakehead::Int buffering = -1, snakehead::Optional<snakehead::str> encoding =
+        snakehead::Optional<snakehead::str>{snakehead::nothing},
+        snakehead::Optional<snakehead::str> errors =
+        snakehead::Optional<snakehead::str>{snakehead::nothing},
+        snakehead::Optional<snakehead::str> newline =
+        snakehead::Optional<snakehead::str>{snakehead::nothing});
 
 // ../../stdlib/pathlib.py's top, which the initialisation runs.
 void snk_h_top();

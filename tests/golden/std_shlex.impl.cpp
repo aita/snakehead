@@ -26,11 +26,11 @@ snakehead::list<snakehead::str> tokens(::snk::shlex::shlex* lexer)
     SNK_DEF("tokens", 7, snakehead::list<snakehead::str>);
 
     snakehead::list<snakehead::str> out_;
-            SNK_ROOTS(lexer, out_, (std::variant<snakehead::str, std::monostate>) token);
-    std::variant<snakehead::str, std::monostate> token = lexer->get_token();
+            SNK_ROOTS(lexer, out_, (snakehead::Optional<snakehead::str>) token);
+    snakehead::Optional<snakehead::str> token = lexer->get_token();
             SNK_KEEP(token); SNK_CHECK_GC(9);
-    while (token.index() != 1 && *std::get_if<0>(&token) != "") {  SNK_KEEP(token); SNK_GC_POLL(10);
-        out_.append(*std::get_if<0>(&token));  SNK_KEEP(token);
+    while (token != snakehead::none && *token != "") {  SNK_KEEP(token); SNK_GC_POLL(10);
+        out_.append(*token);  SNK_KEEP(token);
         token = lexer->get_token();  SNK_KEEP(token); SNK_CHECK(12);
     }
             SNK_KEEP(token); SNK_DROP(lexer, token); SNK_GC();
@@ -46,7 +46,7 @@ void main()
             SNK_ROOTS(line, (snakehead::list<snakehead::str>) words, (snakehead::str) joined,
                     (snakehead::str) quote_1, (snakehead::shadow::ErasedWide) snk_held_2,
                     (snakehead::str) bad, (::snk::shlex::shlex*) lexer,
-                    (std::variant<snakehead::str, std::monostate>) first);
+                    (snakehead::Optional<snakehead::str>) first);
     snakehead::list<snakehead::str> words = ::snk::shlex::split(line, false, true);
             SNK_KEEP(words); SNK_CHECK_GC(18);
     snakehead::print(words);  SNK_KEEP(words); SNK_CHECK_GC(19);
@@ -99,8 +99,7 @@ void main()
     lexer = snakehead::init_rooted(snakehead::make<::snk::shlex::shlex>(),
             snakehead::box(snakehead::str("one two\nthree")), snakehead::Any(), true,
             snakehead::box(false));  SNK_KEEP(lexer); SNK_CHECK_GC(33);
-    std::variant<snakehead::str, std::monostate> first = lexer->get_token();
-            SNK_KEEP(first); SNK_CHECK(34);
+    snakehead::Optional<snakehead::str> first = lexer->get_token();  SNK_KEEP(first); SNK_CHECK(34);
     snakehead::print(::snk::std_shlex::union_text_(first), lexer->lineno);
             SNK_DROP(first); SNK_CHECK_GC(35);
     lexer->push_token("back");  SNK_CHECK(36);

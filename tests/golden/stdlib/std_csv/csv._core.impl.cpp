@@ -41,9 +41,9 @@ SNK_SMALL snakehead::str excel::snk_h_get0_lineterminator()
 }
 
 // L42: class excel(Dialect):
-SNK_SMALL std::variant<snakehead::str, std::monostate> excel::snk_h_get0_quotechar()
+SNK_SMALL snakehead::Optional<snakehead::str> excel::snk_h_get0_quotechar()
 {
-    return std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "\""};
+    return snakehead::Optional<snakehead::str>{snakehead::some, "\""};
 }
 
 // L42: class excel(Dialect):
@@ -83,9 +83,9 @@ SNK_SMALL snakehead::str unix_dialect::snk_h_get0_lineterminator()
 }
 
 // L58: class unix_dialect(Dialect):
-SNK_SMALL std::variant<snakehead::str, std::monostate> unix_dialect::snk_h_get0_quotechar()
+SNK_SMALL snakehead::Optional<snakehead::str> unix_dialect::snk_h_get0_quotechar()
 {
-    return std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "\""};
+    return snakehead::Optional<snakehead::str>{snakehead::some, "\""};
 }
 
 // L58: class unix_dialect(Dialect):
@@ -113,7 +113,7 @@ bool Dialect::snk_h_get0_doublequote()
 }
 
 // L27: class Dialect:
-std::variant<snakehead::str, std::monostate> Dialect::snk_h_get0_escapechar()
+snakehead::Optional<snakehead::str> Dialect::snk_h_get0_escapechar()
 {
     return ::snk::csv::_core::snk_h_class_DialectZd_escapechar;
 }
@@ -125,7 +125,7 @@ snakehead::str Dialect::snk_h_get0_lineterminator()
 }
 
 // L27: class Dialect:
-std::variant<snakehead::str, std::monostate> Dialect::snk_h_get0_quotechar()
+snakehead::Optional<snakehead::str> Dialect::snk_h_get0_quotechar()
 {
     return ::snk::csv::_core::snk_h_class_DialectZd_quotechar;
 }
@@ -156,17 +156,17 @@ namespace snk::csv::_core {
 //         bool, skipinitialspace: bool, lineterminator: str, quoting: int, strict: bool) ->
 //         Dialect:
 SNK_SMALL Dialect* _settings(snakehead::str delimiter,
-        std::variant<snakehead::str, std::monostate> quotechar,
-        std::variant<snakehead::str, std::monostate> escapechar, bool doublequote,
-        bool skipinitialspace, snakehead::str lineterminator, snakehead::Int quoting, bool strict)
+        snakehead::Optional<snakehead::str> quotechar,
+        snakehead::Optional<snakehead::str> escapechar, bool doublequote, bool skipinitialspace,
+        snakehead::str lineterminator, snakehead::Int quoting, bool strict)
 {
     Dialect* made = snakehead::make<Dialect>();
     snakehead::set_field(made, &Dialect::delimiter, &Dialect::fields_set_, 0) =
             snakehead::stored<snakehead::str>(made, delimiter);
     snakehead::set_field(made, &Dialect::quotechar, &Dialect::fields_set_, 1) =
-            snakehead::stored<std::variant<snakehead::str, std::monostate>>(made, quotechar);
+            snakehead::stored<snakehead::Optional<snakehead::str>>(made, quotechar);
     snakehead::set_field(made, &Dialect::escapechar, &Dialect::fields_set_, 2) =
-            snakehead::stored<std::variant<snakehead::str, std::monostate>>(made, escapechar);
+            snakehead::stored<snakehead::Optional<snakehead::str>>(made, escapechar);
     snakehead::set_field(made, &Dialect::doublequote, &Dialect::fields_set_, 3) = doublequote;
     snakehead::set_field(made, &Dialect::skipinitialspace, &Dialect::fields_set_, 4) =
             skipinitialspace;
@@ -227,25 +227,23 @@ namespace snk::csv::_core {
 // the named dialect with the settings given, checked as CPython checks them. quotechar and
 // escapechar are "" where the dialect's is meant, None for none.
 Dialect* make_dialect(std::variant<Dialect*, snakehead::str> dialect,
-        std::variant<snakehead::str, std::monostate> delimiter,
-        std::variant<snakehead::str, std::monostate> quotechar,
-        std::variant<snakehead::str, std::monostate> escapechar,
-        std::variant<bool, std::monostate> doublequote,
-        std::variant<bool, std::monostate> skipinitialspace,
-        std::variant<snakehead::str, std::monostate> lineterminator,
-        std::variant<snakehead::Int, std::monostate> quoting,
-        std::variant<bool, std::monostate> strict)
+        snakehead::Optional<snakehead::str> delimiter,
+        snakehead::Optional<snakehead::str> quotechar,
+        snakehead::Optional<snakehead::str> escapechar, snakehead::Optional<bool> doublequote,
+        snakehead::Optional<bool> skipinitialspace,
+        snakehead::Optional<snakehead::str> lineterminator,
+        snakehead::Optional<snakehead::Int> quoting, snakehead::Optional<bool> strict)
 {
     SNK_LIB_FRAME(Dialect*);
     SNK_ROOTS_IN(snakehead::ctx(), dialect, delimiter, quotechar, escapechar, lineterminator,
             quoting, (Dialect*) value_1, (Dialect*) base, (snakehead::str) snk_h_attribute_value_10,
             (snakehead::Int) snk_h_attribute_value_11, (snakehead::str) value_2, (snakehead::str) d,
-            (std::variant<snakehead::str, std::monostate>) snk_h_attribute_value_14,
-            (std::variant<snakehead::str, std::monostate>) q,
-            (std::variant<snakehead::str, std::monostate>) snk_h_attribute_value_16,
-            (std::variant<snakehead::str, std::monostate>) snk_h_attribute_value_17,
-            (std::variant<snakehead::str, std::monostate>) snk_h_attribute_value_18,
-            (std::variant<snakehead::str, std::monostate>) e, (snakehead::str) value_3,
+            (snakehead::Optional<snakehead::str>) snk_h_attribute_value_14,
+            (snakehead::Optional<snakehead::str>) q,
+            (snakehead::Optional<snakehead::str>) snk_h_attribute_value_16,
+            (snakehead::Optional<snakehead::str>) snk_h_attribute_value_17,
+            (snakehead::Optional<snakehead::str>) snk_h_attribute_value_18,
+            (snakehead::Optional<snakehead::str>) e, (snakehead::str) value_3,
             (snakehead::str) term, (snakehead::Int) value_4, (snakehead::Int) how);
 
     // L102: base = get_dialect(dialect) if isinstance(dialect, str) else dialect
@@ -261,7 +259,7 @@ Dialect* make_dialect(std::variant<Dialect*, snakehead::str> dialect,
     Dialect* base = value_1;  SNK_KEEP(base); SNK_DROP(value_1);
     // L103: if lineterminator is None and not base.lineterminator:
     //           raise TypeError('"lineterminator" must be a string')
-    if (lineterminator.index() == 1) {
+    if (lineterminator == snakehead::none) {
         snakehead::str snk_h_attribute_value_10;  SNK_KEEP(snk_h_attribute_value_10);
         if (snakehead::field_is_set(base, &Dialect::fields_set_, 5)) {
             // L103: base.lineterminator:
@@ -283,7 +281,7 @@ Dialect* make_dialect(std::variant<Dialect*, snakehead::str> dialect,
     }
     // L105: if quoting is None and base.quoting == -1:
     //           raise TypeError('"quoting" must be an integer, not NoneType')
-    if (quoting.index() == 1) {
+    if (quoting == snakehead::none) {
         snakehead::Int snk_h_attribute_value_11;  SNK_KEEP(snk_h_attribute_value_11);
         if (snakehead::field_is_set(base, &Dialect::fields_set_, 6)) {
             // L105: base.quoting == -1:
@@ -303,7 +301,7 @@ Dialect* make_dialect(std::variant<Dialect*, snakehead::str> dialect,
     }
     // L107: d = _one_char("delimiter", base.delimiter if delimiter is None else delimiter, "")
     snakehead::str value_2;  SNK_KEEP(value_2);
-    if (delimiter.index() == 1) {
+    if (delimiter == snakehead::none) {
         snakehead::str snk_h_attribute_value_12;
         if (snakehead::field_is_set(base, &Dialect::fields_set_, 0)) {
             // L107: base.delimiter if delimiter is None else delimiter, "")
@@ -315,12 +313,12 @@ Dialect* make_dialect(std::variant<Dialect*, snakehead::str> dialect,
         }
         value_2 = snk_h_attribute_value_12;  SNK_KEEP(value_2);
     } else {
-        value_2 = *std::get_if<0>(&delimiter);  SNK_KEEP(value_2, delimiter);
+        value_2 = *delimiter;  SNK_KEEP(value_2, delimiter);
     }
     snakehead::str d = ::snk::csv::_core::_one_char("delimiter", value_2, "");
             SNK_KEEP(d); SNK_DROP(value_2); SNK_CHECK(107);
     // L108: q = base.quotechar
-    std::variant<snakehead::str, std::monostate> snk_h_attribute_value_14;
+    snakehead::Optional<snakehead::str> snk_h_attribute_value_14;
             SNK_KEEP(snk_h_attribute_value_14);
     if (snakehead::field_is_set(base, &Dialect::fields_set_, 1)) {
         // L108: base.quotechar
@@ -331,15 +329,14 @@ Dialect* make_dialect(std::variant<Dialect*, snakehead::str> dialect,
         snk_h_attribute_value_14 = base->snk_h_get0_quotechar();
                 SNK_KEEP(snk_h_attribute_value_14);
     }
-    std::variant<snakehead::str, std::monostate> q = snk_h_attribute_value_14;
+    snakehead::Optional<snakehead::str> q = snk_h_attribute_value_14;
             SNK_KEEP(q); SNK_DROP(snk_h_attribute_value_14);
-    if (q.index() != 1) {
-        ::snk::csv::_core::_one_char("quotechar", *std::get_if<0>(&q), " or None");
-                SNK_KEEP(q); SNK_CHECK(110);
+    if (q != snakehead::none) {
+        ::snk::csv::_core::_one_char("quotechar", *q, " or None");  SNK_KEEP(q); SNK_CHECK(110);
     }
     // L111: if base.escapechar is not None:
     //           _one_char("escapechar", base.escapechar, " or None")
-    std::variant<snakehead::str, std::monostate> snk_h_attribute_value_16;
+    snakehead::Optional<snakehead::str> snk_h_attribute_value_16;
             SNK_KEEP(snk_h_attribute_value_16);
     if (snakehead::field_is_set(base, &Dialect::fields_set_, 2)) {
         // L111: base.escapechar is not None:
@@ -350,9 +347,9 @@ Dialect* make_dialect(std::variant<Dialect*, snakehead::str> dialect,
         snk_h_attribute_value_16 = ::snk::csv::_core::snk_h_class_DialectZd_escapechar;
                 SNK_KEEP(snk_h_attribute_value_16);
     }
-    if (snk_h_attribute_value_16.index() != 1) {
+    if (snk_h_attribute_value_16 != snakehead::none) {
         // L112: _one_char("escapechar", base.escapechar, " or None")
-        std::variant<snakehead::str, std::monostate> snk_h_attribute_value_17;
+        snakehead::Optional<snakehead::str> snk_h_attribute_value_17;
                 SNK_KEEP(snk_h_attribute_value_17);
         if (snakehead::field_is_set(base, &Dialect::fields_set_, 2)) {
             // L112: base.escapechar, " or None")
@@ -365,24 +362,22 @@ Dialect* make_dialect(std::variant<Dialect*, snakehead::str> dialect,
         }
         SNK_REQUIRE(snakehead::holds_member<0>(snk_h_attribute_value_17, nullptr, "str",
                 "str|NoneType"), 112);
-        ::snk::csv::_core::_one_char("escapechar", *std::get_if<0>(&snk_h_attribute_value_17),
-                " or None");
+        ::snk::csv::_core::_one_char("escapechar", *snk_h_attribute_value_17, " or None");
                 SNK_KEEP(snk_h_attribute_value_17); SNK_DROP(snk_h_attribute_value_17);
                 SNK_CHECK(112);
     }
             SNK_DROP(snk_h_attribute_value_16);
-    if (quotechar.index() == 1) {
-        q = std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};  SNK_KEEP(q);
-    } else if (*std::get_if<0>(&quotechar) != "") {  SNK_KEEP(quotechar);
+    if (quotechar == snakehead::none) {
+        q = snakehead::Optional<snakehead::str>{snakehead::nothing};  SNK_KEEP(q);
+    } else if (*quotechar != "") {  SNK_KEEP(quotechar);
         // L116: q = _one_char("quotechar", quotechar, " or None")
-        snakehead::str _one_char_1 = ::snk::csv::_core::_one_char("quotechar",
-                *std::get_if<0>(&quotechar), " or None");  SNK_KEEP(quotechar); SNK_CHECK(116);
-        q = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, _one_char_1};
-                SNK_KEEP(q);
+        snakehead::str _one_char_1 = ::snk::csv::_core::_one_char("quotechar", *quotechar,
+                " or None");  SNK_KEEP(quotechar); SNK_CHECK(116);
+        q = snakehead::Optional<snakehead::str>{snakehead::some, _one_char_1};  SNK_KEEP(q);
     } else {  SNK_KEEP(quotechar);
     }
     // L117: e = base.escapechar
-    std::variant<snakehead::str, std::monostate> snk_h_attribute_value_18;
+    snakehead::Optional<snakehead::str> snk_h_attribute_value_18;
             SNK_KEEP(snk_h_attribute_value_18);
     if (snakehead::field_is_set(base, &Dialect::fields_set_, 2)) {
         // L117: base.escapechar
@@ -393,21 +388,20 @@ Dialect* make_dialect(std::variant<Dialect*, snakehead::str> dialect,
         snk_h_attribute_value_18 = ::snk::csv::_core::snk_h_class_DialectZd_escapechar;
                 SNK_KEEP(snk_h_attribute_value_18);
     }
-    std::variant<snakehead::str, std::monostate> e = snk_h_attribute_value_18;
+    snakehead::Optional<snakehead::str> e = snk_h_attribute_value_18;
             SNK_KEEP(e); SNK_DROP(snk_h_attribute_value_18);
-    if (escapechar.index() == 1) {
-        e = std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};  SNK_KEEP(e);
-    } else if (*std::get_if<0>(&escapechar) != "") {  SNK_KEEP(escapechar);
+    if (escapechar == snakehead::none) {
+        e = snakehead::Optional<snakehead::str>{snakehead::nothing};  SNK_KEEP(e);
+    } else if (*escapechar != "") {  SNK_KEEP(escapechar);
         // L121: e = _one_char("escapechar", escapechar, " or None")
-        snakehead::str _one_char_2 = ::snk::csv::_core::_one_char("escapechar",
-                *std::get_if<0>(&escapechar), " or None");  SNK_KEEP(escapechar); SNK_CHECK(121);
-        e = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, _one_char_2};
-                SNK_KEEP(e);
+        snakehead::str _one_char_2 = ::snk::csv::_core::_one_char("escapechar", *escapechar,
+                " or None");  SNK_KEEP(escapechar); SNK_CHECK(121);
+        e = snakehead::Optional<snakehead::str>{snakehead::some, _one_char_2};  SNK_KEEP(e);
     } else {  SNK_KEEP(escapechar);
     }
     // L122: term = base.lineterminator if lineterminator is None else lineterminator
     snakehead::str value_3;  SNK_KEEP(value_3);
-    if (lineterminator.index() == 1) {
+    if (lineterminator == snakehead::none) {
         snakehead::str snk_h_attribute_value_20;
         if (snakehead::field_is_set(base, &Dialect::fields_set_, 5)) {
             // L122: base.lineterminator if lineterminator is None else lineterminator
@@ -420,13 +414,13 @@ Dialect* make_dialect(std::variant<Dialect*, snakehead::str> dialect,
         }
         value_3 = snk_h_attribute_value_20;  SNK_KEEP(value_3);
     } else {
-        value_3 = *std::get_if<0>(&lineterminator);  SNK_KEEP(value_3, lineterminator);
+        value_3 = *lineterminator;  SNK_KEEP(value_3, lineterminator);
     }
             SNK_DROP(lineterminator);
     snakehead::str term = value_3;  SNK_KEEP(term); SNK_DROP(value_3);
     // L123: how = base.quoting if quoting is None else quoting
     snakehead::Int value_4;  SNK_KEEP(value_4);
-    if (quoting.index() == 1) {
+    if (quoting == snakehead::none) {
         snakehead::Int snk_h_attribute_value_22;
         if (snakehead::field_is_set(base, &Dialect::fields_set_, 6)) {
             // L123: base.quoting if quoting is None else quoting
@@ -438,12 +432,12 @@ Dialect* make_dialect(std::variant<Dialect*, snakehead::str> dialect,
         }
         value_4 = snk_h_attribute_value_22;  SNK_KEEP(value_4);
     } else {
-        value_4 = *std::get_if<0>(&quoting);  SNK_KEEP(value_4, quoting);
+        value_4 = *quoting;  SNK_KEEP(value_4, quoting);
     }
     snakehead::Int how = value_4;  SNK_KEEP(how);
     // L124: skip = base.skipinitialspace if skipinitialspace is None else skipinitialspace
     bool value_5;
-    if (skipinitialspace.index() == 1) {
+    if (skipinitialspace == snakehead::none) {
         bool snk_h_attribute_value_24;
         if (snakehead::field_is_set(base, &Dialect::fields_set_, 4)) {
             // L124: base.skipinitialspace if skipinitialspace is None else skipinitialspace
@@ -456,7 +450,7 @@ Dialect* make_dialect(std::variant<Dialect*, snakehead::str> dialect,
         }
         value_5 = snk_h_attribute_value_24;
     } else {
-        value_5 = *std::get_if<0>(&skipinitialspace);
+        value_5 = *skipinitialspace;
     }
     bool skip = value_5;
     if (how < 0 || how > 5) {
@@ -464,39 +458,36 @@ Dialect* make_dialect(std::variant<Dialect*, snakehead::str> dialect,
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
                 snakehead::box(snakehead::str("bad \"quoting\" value"))), 126);
     }
-    if (quotechar.index() == 1 && quoting.index() == 1) {
+    if (quotechar == snakehead::none && quoting == snakehead::none) {
         how = QUOTE_NONE;  SNK_KEEP(how);
     }
-    if (how != QUOTE_NONE && q.index() == 1) {
+    if (how != QUOTE_NONE && q == snakehead::none) {
         // L130: raise TypeError("quotechar must be set if quoting enabled")
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(
                 snakehead::box(snakehead::str("quotechar must be set if quoting enabled"))), 130);
     }
             SNK_DROP(quoting);
     ::snk::csv::_core::_check_char("delimiter", d, term, true);  SNK_CHECK(131);
-    if (e.index() != 1) {
-        ::snk::csv::_core::_check_char("escapechar", *std::get_if<0>(&e), term, !skip);
-                SNK_KEEP(e); SNK_CHECK(133);
+    if (e != snakehead::none) {
+        ::snk::csv::_core::_check_char("escapechar", *e, term, !skip);  SNK_KEEP(e); SNK_CHECK(133);
     }
-    if (q.index() != 1) {
-        ::snk::csv::_core::_check_char("quotechar", *std::get_if<0>(&q), term, !skip);
-                SNK_KEEP(q); SNK_CHECK(135);
+    if (q != snakehead::none) {
+        ::snk::csv::_core::_check_char("quotechar", *q, term, !skip);  SNK_KEEP(q); SNK_CHECK(135);
     }
-    if (e.index() != 1 && d == *std::get_if<0>(&e)) {  SNK_KEEP(e);
+    if (e != snakehead::none && d == *e) {  SNK_KEEP(e);
         // L137: raise ValueError("bad delimiter or escapechar value")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
                 snakehead::box(snakehead::str("bad delimiter or escapechar value"))), 137);
     } else {  SNK_KEEP(e);
     }
-    if (q.index() != 1 && d == *std::get_if<0>(&q)) {  SNK_KEEP(q);
+    if (q != snakehead::none && d == *q) {  SNK_KEEP(q);
         // L139: raise ValueError("bad delimiter or quotechar value")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
                 snakehead::box(snakehead::str("bad delimiter or quotechar value"))), 139);
     } else {  SNK_KEEP(q);
     }
             SNK_DROP(delimiter);
-    if (q.index() != 1 && e.index() != 1 && *std::get_if<0>(&e) == *std::get_if<0>(&q)) {
-                SNK_KEEP(e, q);
+    if (q != snakehead::none && e != snakehead::none && *e == *q) {  SNK_KEEP(e, q);
         // L141: raise ValueError("bad escapechar or quotechar value")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
                 snakehead::box(snakehead::str("bad escapechar or quotechar value"))), 141);
@@ -507,7 +498,7 @@ Dialect* make_dialect(std::variant<Dialect*, snakehead::str> dialect,
     //         skip, term, how,
     //                        base.strict if strict is None else strict)
     bool value_6;
-    if (doublequote.index() == 1) {
+    if (doublequote == snakehead::none) {
         bool snk_h_attribute_value_26;
         if (snakehead::field_is_set(base, &Dialect::fields_set_, 3)) {
             // L142: base.doublequote if doublequote is None else doublequote, skip, term, how,
@@ -520,10 +511,10 @@ Dialect* make_dialect(std::variant<Dialect*, snakehead::str> dialect,
         }
         value_6 = snk_h_attribute_value_26;
     } else {
-        value_6 = *std::get_if<0>(&doublequote);
+        value_6 = *doublequote;
     }
     bool value_7;
-    if (strict.index() == 1) {
+    if (strict == snakehead::none) {
         bool snk_h_attribute_value_27;
         if (snakehead::field_is_set(base, &Dialect::fields_set_, 7)) {
             // L143: base.strict if strict is None else strict)
@@ -535,7 +526,7 @@ Dialect* make_dialect(std::variant<Dialect*, snakehead::str> dialect,
         }
         value_7 = snk_h_attribute_value_27;
     } else {
-        value_7 = *std::get_if<0>(&strict);
+        value_7 = *strict;
     }
             SNK_DROP(base);
     return ::snk::csv::_core::_settings(d, q, e, value_6, skip, term, how, value_7);
@@ -572,14 +563,12 @@ namespace snk::csv::_core {
 //         quoting: int | None = None, strict: bool | None = None) -> None:
 // Create a mapping from a string name to a CSV dialect.
 SNK_SMALL void register_dialect(snakehead::str name, std::variant<Dialect*, snakehead::str> dialect,
-        std::variant<snakehead::str, std::monostate> delimiter,
-        std::variant<snakehead::str, std::monostate> quotechar,
-        std::variant<snakehead::str, std::monostate> escapechar,
-        std::variant<bool, std::monostate> doublequote,
-        std::variant<bool, std::monostate> skipinitialspace,
-        std::variant<snakehead::str, std::monostate> lineterminator,
-        std::variant<snakehead::Int, std::monostate> quoting,
-        std::variant<bool, std::monostate> strict)
+        snakehead::Optional<snakehead::str> delimiter,
+        snakehead::Optional<snakehead::str> quotechar,
+        snakehead::Optional<snakehead::str> escapechar, snakehead::Optional<bool> doublequote,
+        snakehead::Optional<bool> skipinitialspace,
+        snakehead::Optional<snakehead::str> lineterminator,
+        snakehead::Optional<snakehead::Int> quoting, snakehead::Optional<bool> strict)
 {
     SNK_LIB_FRAME(void);  SNK_ROOTS_IN(snakehead::ctx(), name);
 
@@ -615,7 +604,7 @@ SNK_SMALL snakehead::list<snakehead::str> list_dialects()
 
 // L177: def field_size_limit(new_limit: int | None = None) -> int:
 // Sets an upper limit on parsed fields.
-SNK_SMALL snakehead::Int field_size_limit(std::variant<snakehead::Int, std::monostate> new_limit)
+SNK_SMALL snakehead::Int field_size_limit(snakehead::Optional<snakehead::Int> new_limit)
 {
     SNK_LIB_FRAME(snakehead::Int);
 
@@ -623,8 +612,8 @@ SNK_SMALL snakehead::Int field_size_limit(std::variant<snakehead::Int, std::mono
     snakehead::Int item_1{};
     SNK_REQUIRE(::snk::csv::_core::_limit.item(0, item_1), 179);
     snakehead::Int old = item_1;
-    if (new_limit.index() != 1) {
-        ::snk::csv::_core::_limit.set_unchecked(0, *std::get_if<0>(&new_limit));
+    if (new_limit != snakehead::none) {
+        ::snk::csv::_core::_limit.set_unchecked(0, *new_limit);
     }
     return old;
 }
@@ -681,7 +670,7 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
     }
     snakehead::str delimiter = snk_h_attribute_value_5;
     // L198: quote = d.quotechar
-    std::variant<snakehead::str, std::monostate> snk_h_attribute_value_7;
+    snakehead::Optional<snakehead::str> snk_h_attribute_value_7;
     if (snakehead::field_is_set(d, &Dialect::fields_set_, 1)) {
         // L198: d.quotechar
         SNK_REQUIRE(snakehead::field_set_ok(d, &Dialect::fields_set_, 1, "quotechar"), 198);
@@ -690,9 +679,9 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
     } else {
         snk_h_attribute_value_7 = d->snk_h_get0_quotechar();
     }
-    std::variant<snakehead::str, std::monostate> quote = snk_h_attribute_value_7;
+    snakehead::Optional<snakehead::str> quote = snk_h_attribute_value_7;
     // L199: escape = d.escapechar
-    std::variant<snakehead::str, std::monostate> snk_h_attribute_value_9;
+    snakehead::Optional<snakehead::str> snk_h_attribute_value_9;
     if (snakehead::field_is_set(d, &Dialect::fields_set_, 2)) {
         // L199: d.escapechar
         SNK_REQUIRE(snakehead::field_set_ok(d, &Dialect::fields_set_, 2, "escapechar"), 199);
@@ -701,7 +690,7 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
     } else {
         snk_h_attribute_value_9 = ::snk::csv::_core::snk_h_class_DialectZd_escapechar;
     }
-    std::variant<snakehead::str, std::monostate> escape = snk_h_attribute_value_9;
+    snakehead::Optional<snakehead::str> escape = snk_h_attribute_value_9;
     // L200: terminator = d.lineterminator
     snakehead::str snk_h_attribute_value_11;
     if (snakehead::field_is_set(d, &Dialect::fields_set_, 5)) {
@@ -877,9 +866,9 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                 }
             }
             bool special = field.contains(delimiter) || field.contains("\n") ||
-                    field.contains("\r") || quote.index() != 1 &&
-                    field.contains(*std::get_if<0>(&quote)) || escape.index() != 1 &&
-                    field.contains(*std::get_if<0>(&escape));  SNK_KEEP(delimiter, quote, escape);
+                    field.contains("\r") || quote != snakehead::none && field.contains(*quote) ||
+                    escape != snakehead::none && field.contains(*escape);
+                    SNK_KEEP(delimiter, quote, escape);
             snakehead::str c;  SNK_KEEP(c);
             if (!special && terminator != "\r\n" && terminator != "\n") {
                 {
@@ -911,11 +900,11 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                 }
                 bool and_2 = snk_h_attribute_value_22 != QUOTE_NONE;
                 if (and_2) {
-                    and_2 = escape.index() == 1 || !field.contains(*std::get_if<0>(&escape));
+                    and_2 = escape == snakehead::none || !field.contains(*escape);
                             SNK_KEEP(escape);
                 }
                 if (and_2) {
-                    bool or_3 = quote.index() == 1;
+                    bool or_3 = quote == snakehead::none;
                     if (!or_3) {
                         bool snk_h_attribute_value_23;
                         if (snakehead::field_is_set(d, &Dialect::fields_set_, 3)) {
@@ -931,17 +920,14 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                         or_3 = snk_h_attribute_value_23;
                     }
                     if (!or_3) {
-                        or_3 = !field.contains(*std::get_if<0>(&quote));  SNK_KEEP(quote);
+                        or_3 = !field.contains(*quote);  SNK_KEEP(quote);
                     }
                     and_2 = or_3;
                 }
                 bool simple = and_2;
                 if (simple) {
-                    if (quote.index() != 1 && field.contains(*std::get_if<0>(&quote))) {
-                                SNK_KEEP(quote);
-                        field = field.replace(*std::get_if<0>(&quote),
-                                *std::get_if<0>(&quote) + *std::get_if<0>(&quote));
-                                SNK_KEEP(field, quote);
+                    if (quote != snakehead::none && field.contains(*quote)) {  SNK_KEEP(quote);
+                        field = field.replace(*quote, *quote + *quote);  SNK_KEEP(field, quote);
                     } else {  SNK_KEEP(quote);
                     }
                     wrap = true;
@@ -952,10 +938,9 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                         for (snakehead::str c_item_4 : snk_held_21) {  SNK_KEEP(c_item_4);
                             c = c_item_4;  SNK_KEEP(c);
                             if (c == delimiter ||
-                                    std::variant<snakehead::str, std::monostate>{
-                                    std::in_place_index<0>, c} == escape ||
-                                    std::variant<snakehead::str, std::monostate>{
-                                    std::in_place_index<0>, c} == quote || c == "\n" || c == "\r" ||
+                                    snakehead::Optional<snakehead::str>{snakehead::some, c} ==
+                                    escape || snakehead::Optional<snakehead::str>{snakehead::some,
+                                    c} == quote || c == "\n" || c == "\r" ||
                                     terminator.contains(c)) {  SNK_KEEP(c);
                                 bool want_escape = false;
                                 // L227: if d.quoting == QUOTE_NONE:
@@ -987,8 +972,8 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                                 if (snk_h_attribute_value_27 == QUOTE_NONE) {
                                     want_escape = true;
                                 } else {
-                                    if (std::variant<snakehead::str, std::monostate>{
-                                            std::in_place_index<0>, c} == quote) {
+                                    if (snakehead::Optional<snakehead::str>{snakehead::some, c} ==
+                                            quote) {
                                         // L231: if d.doublequote:
                                         //           chars.append(c)
                                         //       else:
@@ -1009,8 +994,8 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                                         } else {
                                             want_escape = true;
                                         }
-                                    } else if (std::variant<snakehead::str, std::monostate>{
-                                            std::in_place_index<0>, c} == escape) {
+                                    } else if (snakehead::Optional<snakehead::str>{snakehead::some,
+                                            c} == escape) {
                                         want_escape = true;
                                     }
                                     if (!want_escape) {
@@ -1018,14 +1003,14 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                                     }
                                 }
                                 if (want_escape) {
-                                    if (escape.index() == 1) {
+                                    if (escape == snakehead::none) {
                                         // L241: raise Error("need to escape, but no escapechar
                                         //         set")
                                         SNK_RAISE(snakehead::exception_with<Error>(
                                                 snakehead::box(snakehead::str(
                                                 "need to escape, but no escapechar set"))), 241);
                                     }
-                                    chars.append(*std::get_if<0>(&escape));  SNK_KEEP(escape);
+                                    chars.append(*escape);  SNK_KEEP(escape);
                                 }
                             } else {  SNK_KEEP(c);
                             }
@@ -1037,9 +1022,8 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                 }
             }
                     SNK_DROP(c);
-            if (wrap && quote.index() != 1) {
-                field = snakehead::format(*std::get_if<0>(&quote), field, *std::get_if<0>(&quote));
-                        SNK_KEEP(field, field, quote);
+            if (wrap && quote != snakehead::none) {
+                field = snakehead::format(*quote, field, *quote);  SNK_KEEP(field, field, quote);
             }
             out_.append(field);
         }
@@ -1134,9 +1118,9 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                 }
             }
             bool special = field.contains(delimiter) || field.contains("\n") ||
-                    field.contains("\r") || quote.index() != 1 &&
-                    field.contains(*std::get_if<0>(&quote)) || escape.index() != 1 &&
-                    field.contains(*std::get_if<0>(&escape));  SNK_KEEP(delimiter, quote, escape);
+                    field.contains("\r") || quote != snakehead::none && field.contains(*quote) ||
+                    escape != snakehead::none && field.contains(*escape);
+                    SNK_KEEP(delimiter, quote, escape);
             snakehead::str c;  SNK_KEEP(c);
             if (!special && terminator != "\r\n" && terminator != "\n") {
                 {
@@ -1168,11 +1152,11 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                 }
                 bool and_4 = snk_h_attribute_value_22 != QUOTE_NONE;
                 if (and_4) {
-                    and_4 = escape.index() == 1 || !field.contains(*std::get_if<0>(&escape));
+                    and_4 = escape == snakehead::none || !field.contains(*escape);
                             SNK_KEEP(escape);
                 }
                 if (and_4) {
-                    bool or_6 = quote.index() == 1;
+                    bool or_6 = quote == snakehead::none;
                     if (!or_6) {
                         bool snk_h_attribute_value_23;
                         if (snakehead::field_is_set(d, &Dialect::fields_set_, 3)) {
@@ -1188,17 +1172,14 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                         or_6 = snk_h_attribute_value_23;
                     }
                     if (!or_6) {
-                        or_6 = !field.contains(*std::get_if<0>(&quote));  SNK_KEEP(quote);
+                        or_6 = !field.contains(*quote);  SNK_KEEP(quote);
                     }
                     and_4 = or_6;
                 }
                 bool simple = and_4;
                 if (simple) {
-                    if (quote.index() != 1 && field.contains(*std::get_if<0>(&quote))) {
-                                SNK_KEEP(quote);
-                        field = field.replace(*std::get_if<0>(&quote),
-                                *std::get_if<0>(&quote) + *std::get_if<0>(&quote));
-                                SNK_KEEP(field, quote);
+                    if (quote != snakehead::none && field.contains(*quote)) {  SNK_KEEP(quote);
+                        field = field.replace(*quote, *quote + *quote);  SNK_KEEP(field, quote);
                     } else {  SNK_KEEP(quote);
                     }
                     wrap = true;
@@ -1209,10 +1190,9 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                         for (snakehead::str c_item_2 : snk_held_19) {  SNK_KEEP(c_item_2);
                             c = c_item_2;  SNK_KEEP(c);
                             if (c == delimiter ||
-                                    std::variant<snakehead::str, std::monostate>{
-                                    std::in_place_index<0>, c} == escape ||
-                                    std::variant<snakehead::str, std::monostate>{
-                                    std::in_place_index<0>, c} == quote || c == "\n" || c == "\r" ||
+                                    snakehead::Optional<snakehead::str>{snakehead::some, c} ==
+                                    escape || snakehead::Optional<snakehead::str>{snakehead::some,
+                                    c} == quote || c == "\n" || c == "\r" ||
                                     terminator.contains(c)) {  SNK_KEEP(c);
                                 bool want_escape = false;
                                 // L227: if d.quoting == QUOTE_NONE:
@@ -1244,8 +1224,8 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                                 if (snk_h_attribute_value_27 == QUOTE_NONE) {
                                     want_escape = true;
                                 } else {
-                                    if (std::variant<snakehead::str, std::monostate>{
-                                            std::in_place_index<0>, c} == quote) {
+                                    if (snakehead::Optional<snakehead::str>{snakehead::some, c} ==
+                                            quote) {
                                         // L231: if d.doublequote:
                                         //           chars.append(c)
                                         //       else:
@@ -1266,8 +1246,8 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                                         } else {
                                             want_escape = true;
                                         }
-                                    } else if (std::variant<snakehead::str, std::monostate>{
-                                            std::in_place_index<0>, c} == escape) {
+                                    } else if (snakehead::Optional<snakehead::str>{snakehead::some,
+                                            c} == escape) {
                                         want_escape = true;
                                     }
                                     if (!want_escape) {
@@ -1275,14 +1255,14 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                                     }
                                 }
                                 if (want_escape) {
-                                    if (escape.index() == 1) {
+                                    if (escape == snakehead::none) {
                                         // L241: raise Error("need to escape, but no escapechar
                                         //         set")
                                         SNK_RAISE(snakehead::exception_with<Error>(
                                                 snakehead::box(snakehead::str(
                                                 "need to escape, but no escapechar set"))), 241);
                                     }
-                                    chars.append(*std::get_if<0>(&escape));  SNK_KEEP(escape);
+                                    chars.append(*escape);  SNK_KEEP(escape);
                                 }
                             } else {  SNK_KEEP(c);
                             }
@@ -1294,9 +1274,8 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                 }
             }
                     SNK_DROP(c);
-            if (wrap && quote.index() != 1) {
-                field = snakehead::format(*std::get_if<0>(&quote), field, *std::get_if<0>(&quote));
-                        SNK_KEEP(field, field, quote);
+            if (wrap && quote != snakehead::none) {
+                field = snakehead::format(*quote, field, *quote);  SNK_KEEP(field, field, quote);
             }
             out_.append(field);
         }
@@ -1359,8 +1338,8 @@ snakehead::str join_row(snakehead::list<snakehead::str> fields, snakehead::list<
                     snakehead::box(snakehead::str("single empty field record must be quoted"))),
                     253);
         }
-        if (quote.index() != 1) {
-            line = *std::get_if<0>(&quote) + *std::get_if<0>(&quote);  SNK_KEEP(line, quote);
+        if (quote != snakehead::none) {
+            line = *quote + *quote;  SNK_KEEP(line, quote);
         }
     }
             SNK_DROP(d, fields, nulls, quote, quoted);
@@ -1373,11 +1352,11 @@ void snk_h_top()
     ::snk::csv::_core::snk_h_class_DialectZd_delimiter =
             snakehead::stored_global<snakehead::str>("");
     ::snk::csv::_core::snk_h_class_DialectZd_quotechar =
-            snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            snakehead::stored_global<snakehead::Optional<snakehead::str>>(
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
     ::snk::csv::_core::snk_h_class_DialectZd_escapechar =
-            snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            snakehead::stored_global<snakehead::Optional<snakehead::str>>(
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
     ::snk::csv::_core::snk_h_class_DialectZd_doublequote = false;
     ::snk::csv::_core::snk_h_class_DialectZd_skipinitialspace = false;
     ::snk::csv::_core::snk_h_class_DialectZd_lineterminator =

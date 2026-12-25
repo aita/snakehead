@@ -30,6 +30,12 @@ export module re._constants;
 
 import snakehead;
 
+namespace snk::re::_constants {
+
+using snakehead::operator*;
+
+}  // namespace snk::re::_constants
+
 export namespace snk::re::_constants {
 
 constexpr std::int64_t MAXREPEAT = std::int64_t{4294967295};
@@ -109,17 +115,17 @@ struct PatternError : snakehead::Exception {
     static const snakehead::Descriptor descriptor;
     snakehead::str msg{};
     std::variant<snakehead::bytes, snakehead::str, std::monostate> pattern{};
-    std::variant<snakehead::Int, std::monostate> pos{};
-    std::variant<snakehead::Int, std::monostate> lineno{};
-    std::variant<snakehead::Int, std::monostate> colno{};
+    snakehead::Optional<snakehead::Int> pos{};
+    snakehead::Optional<snakehead::Int> lineno{};
+    snakehead::Optional<snakehead::Int> colno{};
 
     // L39: def __init__(self, msg: str, pattern: str | bytes | None = None, pos: int | None = None)
     //         -> None:
     void init_(snakehead::str msg,
             std::variant<snakehead::bytes, snakehead::str, std::monostate> pattern =
             std::variant<snakehead::bytes, snakehead::str, std::monostate>{std::in_place_index<2>},
-            std::variant<snakehead::Int, std::monostate> pos =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int> pos =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -146,26 +152,26 @@ inline const snakehead::dyn::Field snk_dyn_PatternError_fields_[] = {
         [](snakehead::Object* o) -> snakehead::Any {
          return snakehead::dyn::boxed(static_cast<PatternError*>(o)->pos); },
         [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(v,
+         const auto x = snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(v,
         "int | None"); if (snakehead::raised()) return;
         static_cast<PatternError*>(o)->pos =
-        snakehead::stored<std::variant<snakehead::Int, std::monostate>>(o, x); }, true},
+        snakehead::stored<snakehead::Optional<snakehead::Int>>(o, x); }, true},
     {"lineno",
         [](snakehead::Object* o) -> snakehead::Any {
          return snakehead::dyn::boxed(static_cast<PatternError*>(o)->lineno); },
         [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(v,
+         const auto x = snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(v,
         "int | None"); if (snakehead::raised()) return;
         static_cast<PatternError*>(o)->lineno =
-        snakehead::stored<std::variant<snakehead::Int, std::monostate>>(o, x); }, true},
+        snakehead::stored<snakehead::Optional<snakehead::Int>>(o, x); }, true},
     {"colno",
         [](snakehead::Object* o) -> snakehead::Any {
          return snakehead::dyn::boxed(static_cast<PatternError*>(o)->colno); },
         [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(v,
+         const auto x = snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(v,
         "int | None"); if (snakehead::raised()) return;
         static_cast<PatternError*>(o)->colno =
-        snakehead::stored<std::variant<snakehead::Int, std::monostate>>(o, x); }, true},
+        snakehead::stored<snakehead::Optional<snakehead::Int>>(o, x); }, true},
 };
 inline const snakehead::dyn::Param snk_dyn_PatternError_init_[] =
         {{"msg", 0, false}, {"pattern", 0, true}, {"pos", 0, true}};
@@ -180,10 +186,10 @@ inline const snakehead::dyn::ClassTable snk_dyn_PatternError_{&PatternError::des
         : snakehead::dyn::to_union<std::variant<snakehead::bytes, snakehead::str, std::monostate>>(
         a[1], "bytes | str | None")); const auto a2_ =
         (snakehead::dyn::missing(a[2])
-        ? static_cast<std::variant<snakehead::Int, std::monostate>>(
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>})
-        : snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(a[2],
-        "int | None")); if (snakehead::raised()) return snakehead::Any();
+        ? static_cast<snakehead::Optional<snakehead::Int>>(
+        snakehead::Optional<snakehead::Int>{snakehead::nothing})
+        : snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(a[2], "int | None"));
+        if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<const snakehead::Object*>(
         snakehead::init(snakehead::make<PatternError>(), a0_, a1_, a2_))); },
         "PatternError.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<PatternError>};

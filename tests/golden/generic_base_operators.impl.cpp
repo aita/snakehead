@@ -25,7 +25,7 @@ snakehead::Int Ints::total()
     SNK_DEF("total", 38, snakehead::Int);
 
     // L39: more = self.default if self.default is not None else 0
-    std::variant<snakehead::Int, std::monostate> snk_h_attribute_value_0;
+    snakehead::Optional<snakehead::Int> snk_h_attribute_value_0;
     if (snakehead::field_is_set(this, &Ints::fields_set_, 0)) {
         // L39: self.default is not None else 0
         SNK_REQUIRE(snakehead::field_set_ok(this, &Ints::fields_set_, 0, "default"), 39);
@@ -36,13 +36,13 @@ snakehead::Int Ints::total()
     }
     snakehead::Int value_1;
             SNK_ROOTS(this, snk_h_attribute_value_0, value_1,
-                    (std::variant<snakehead::Int, std::monostate>) snk_h_attribute_value_1,
+                    (snakehead::Optional<snakehead::Int>) snk_h_attribute_value_1,
                     (snakehead::Int) more, (snakehead::Int) snk_h_sum_of_comp_40_19,
                     (snakehead::Int) snk_h_v_x_40_19,
                     (snakehead::Iterator<snakehead::Int>*) _iter_1,
                     (snakehead::Iterator<snakehead::Int>*) generator_1);
-    if (snk_h_attribute_value_0.index() != 1) {
-        std::variant<snakehead::Int, std::monostate> snk_h_attribute_value_1;
+    if (snk_h_attribute_value_0 != snakehead::none) {
+        snakehead::Optional<snakehead::Int> snk_h_attribute_value_1;
                 SNK_KEEP(snk_h_attribute_value_1);
         if (snakehead::field_is_set(this, &Ints::fields_set_, 0)) {
             // L39: self.default if self.default is not None else 0
@@ -55,7 +55,7 @@ snakehead::Int Ints::total()
         }
         SNK_REQUIRE(snakehead::holds_member<0>(snk_h_attribute_value_1, nullptr, "int",
                 "int|NoneType"), 39);
-        value_1 = *std::get_if<0>(&snk_h_attribute_value_1);
+        value_1 = *snk_h_attribute_value_1;
                 SNK_KEEP(value_1, snk_h_attribute_value_1); SNK_DROP(snk_h_attribute_value_1);
                 SNK_GC();
     } else {
@@ -90,8 +90,8 @@ void snk_h_top()
 
     ::snk::generic_base_operators::snk_h_class_BagZd_made = 0;
     ::snk::generic_base_operators::snk_h_class_IntsZd_default =
-            snakehead::stored_global<std::variant<snakehead::Int, std::monostate>>(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::stored_global<snakehead::Optional<snakehead::Int>>(
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
     ::snk::generic_base_operators::a =
             snakehead::stored_global<Ints*>(
@@ -111,9 +111,8 @@ void snk_h_top()
     ::snk::generic_base_operators::a = snakehead::stored_global<Ints*>(tmp_1);
             SNK_DROP(tmp_1); SNK_CHECK(44);
     snakehead::set_field(::snk::generic_base_operators::a, &Ints::default_, &Ints::fields_set_, 0) =
-            snakehead::stored<std::variant<snakehead::Int, std::monostate>>(
-            ::snk::generic_base_operators::a,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 10});
+            snakehead::stored<snakehead::Optional<snakehead::Int>>(::snk::generic_base_operators::a,
+            snakehead::Optional<snakehead::Int>{snakehead::some, 10});
     // L46: print(
     //          len(a),
     //          a[0],
@@ -172,9 +171,8 @@ void snk_h_top()
     ::snk::generic_base_operators::b = snakehead::stored_global<Ints*>(tmp_5);
             SNK_DROP(tmp_5); SNK_CHECK(57);
     snakehead::set_field(::snk::generic_base_operators::b, &Ints::default_, &Ints::fields_set_, 0) =
-            snakehead::stored<std::variant<snakehead::Int, std::monostate>>(
-            ::snk::generic_base_operators::b,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::stored<snakehead::Optional<snakehead::Int>>(::snk::generic_base_operators::b,
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
     // L59: print(b.total(), a.total(), b is a)
     snakehead::Int total_2 = ::snk::generic_base_operators::b->total();
             SNK_KEEP(total_2); SNK_CHECK(59);

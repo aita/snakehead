@@ -20,6 +20,12 @@ export module threads_asked_operators;
 
 import snakehead;
 
+namespace snk::threads_asked_operators {
+
+using snakehead::operator*;
+
+}  // namespace snk::threads_asked_operators
+
 export namespace snk::threads_asked_operators {
 
 inline constexpr const char* snk_file_ = "threads_asked_operators.py";

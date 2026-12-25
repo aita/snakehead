@@ -73,53 +73,53 @@ f 146 153 23 member
 164 34 return 2 * n
 168 37 def stores(b: box.Box) -> None:
 172 38 b.level = "one"
-179 39 print(b.level, b.stores)
-183 40 b.level = None
-186 41 print(b.level, b.stores)
-190 42 box.store(b, "two")
-192 43 box.by_name(b, "level", "three")
-195 44 print(b.level, b.stores)
-199 45 for turn in range(4):
-202 46 try:
-203 47 if turn == 0:
-204 48 b.level = "bad"
-206 49 elif turn == 1:
-207 50 box.store(b, "bad")
-209 51 elif turn == 2:
-210 52 box.by_name(b, "fixed", 1)
-213 54 box.by_name(b, "fixed", "x")
-216 55 print("no error")
-l 203 217
-219 57 print("ValueError", e)
-l 218 221
-223 59 print("AttributeError", e)
-l 222 225
-229 60 print(b.level, b.stores, b.fixed)
-f 169 233 37 stores
-235 71 b.anything = lambda x: x
-241 63 def main() -> None:
-246 64 stores(box.Box())
-254 65 stores(box.Loud())
-257 66 for n in range(4):
-261 67 print(shown(box.row(n)), shown(box.other(n)))
-271 68 print(member(packed(1, "x")), member("text"), member(None))
-285 69 b = box.Box()
-287 70 b.anything = twice
-g 295
-296 70 b.anything = twice
-299 71 b.anything = lambda x: x
-g 308
-309 71 b.anything = lambda x: x
-310 72 b.anything = box.Loud
-312 73 b.anything = [(1, "a"), (2, "b")]
-316 74 held = b.anything
-317 75 if isinstance(held, list):
-319 76 print(shown(held[1]))
-328 77 v = box.row(2)
-329 78 if isinstance(v, tuple):
-330 79 try:
-332 80 print(shown(v[2]))
-l 331 338
-340 82 print(e)
-l 339 342
-f 242 346 63 main
+178 39 print(b.level, b.stores)
+181 40 b.level = None
+183 41 print(b.level, b.stores)
+186 42 box.store(b, "two")
+188 43 box.by_name(b, "level", "three")
+191 44 print(b.level, b.stores)
+194 45 for turn in range(4):
+197 46 try:
+198 47 if turn == 0:
+199 48 b.level = "bad"
+201 49 elif turn == 1:
+202 50 box.store(b, "bad")
+204 51 elif turn == 2:
+205 52 box.by_name(b, "fixed", 1)
+208 54 box.by_name(b, "fixed", "x")
+211 55 print("no error")
+l 198 212
+214 57 print("ValueError", e)
+l 213 216
+218 59 print("AttributeError", e)
+l 217 220
+224 60 print(b.level, b.stores, b.fixed)
+f 169 227 37 stores
+229 71 b.anything = lambda x: x
+235 63 def main() -> None:
+240 64 stores(box.Box())
+248 65 stores(box.Loud())
+251 66 for n in range(4):
+255 67 print(shown(box.row(n)), shown(box.other(n)))
+265 68 print(member(packed(1, "x")), member("text"), member(None))
+279 69 b = box.Box()
+281 70 b.anything = twice
+g 289
+290 70 b.anything = twice
+293 71 b.anything = lambda x: x
+g 302
+303 71 b.anything = lambda x: x
+304 72 b.anything = box.Loud
+306 73 b.anything = [(1, "a"), (2, "b")]
+310 74 held = b.anything
+311 75 if isinstance(held, list):
+313 76 print(shown(held[1]))
+322 77 v = box.row(2)
+323 78 if isinstance(v, tuple):
+324 79 try:
+326 80 print(shown(v[2]))
+l 325 332
+334 82 print(e)
+l 333 336
+f 236 340 63 main

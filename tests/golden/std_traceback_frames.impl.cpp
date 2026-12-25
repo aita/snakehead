@@ -55,7 +55,7 @@ snakehead::list<snakehead::Int> lines(snakehead::Traceback* tb)
     SNK_DEF("lines", 9, snakehead::list<snakehead::Int>);
 
     snakehead::list<snakehead::Int> out_;  SNK_ROOTS(tb, out_);
-    while (tb != nullptr) {  SNK_GC_POLL(11);
+    while (tb != snakehead::none) {  SNK_GC_POLL(11);
         out_.append(snakehead::traceback_lineno(tb));  SNK_KEEP(tb);
         tb = snakehead::traceback_next(tb);  SNK_KEEP(tb, tb);
     }
@@ -74,7 +74,7 @@ snakehead::list<snakehead::str> names(snakehead::BaseException* e)
     // L18: [f.name for f in traceback.extract_tb(e.__traceback__)]
     snakehead::list<::snk::traceback::FrameSummary*> extract_tb_1 =
             ::snk::traceback::extract_tb(snakehead::exception_traceback_read(e),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(extract_tb_1, e); SNK_DROP(e); SNK_CHECK_GC(18);
     for (::snk::traceback::FrameSummary* snk_h_v_f_18_11 : extract_tb_1) {
                 SNK_KEEP(snk_h_v_f_18_11); SNK_GC_POLL(18);
@@ -262,7 +262,7 @@ void main()
                 SNK_CHECK(81);
         snakehead::print(lines_6, names_6);  SNK_KEEP(lines_6); SNK_DROP(lines_6); SNK_CHECK_GC(81);
         snakehead::BaseException* ctx = snakehead::exception_context(e);  SNK_KEEP(ctx); SNK_GC();
-        if (ctx != nullptr) {
+        if (ctx != snakehead::none) {
             // L84: print(lines(ctx.__traceback__), names(ctx))
             snakehead::list<snakehead::Int> lines_7 =
                     ::snk::std_traceback_frames::lines(snakehead::exception_traceback_read(ctx));
@@ -309,7 +309,8 @@ void main()
     } SNK_END_TRY
     snakehead::ValueError* e2 = snakehead::exception_with<snakehead::ValueError>(
             snakehead::box(snakehead::str("fresh")));  SNK_KEEP(e2); SNK_GC();
-    snakehead::print(snakehead::exception_traceback_read(e2) == nullptr);  SNK_KEEP(e2); SNK_GC();
+    snakehead::print(snakehead::exception_traceback_read(e2) == snakehead::none);
+            SNK_KEEP(e2); SNK_GC();
     SNK_TRY {
         SNK_TRY {
             // L100: raise e2

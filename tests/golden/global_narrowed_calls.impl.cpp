@@ -55,7 +55,7 @@ SNK_SMALL snakehead::Int a1()
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 1));
     // L31: if cur is not None and clear():
     //          return -1
-    if (::snk::global_narrowed_calls::cur != nullptr) {
+    if (::snk::global_narrowed_calls::cur != snakehead::none) {
         bool clear_1 = ::snk::global_narrowed_calls::clear();
         if (clear_1) {
             return -1;
@@ -65,7 +65,7 @@ SNK_SMALL snakehead::Int a1()
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 2));
     // L34: if cur is not None and clear():
     //          return cur.n
-    if (::snk::global_narrowed_calls::cur != nullptr) {
+    if (::snk::global_narrowed_calls::cur != snakehead::none) {
         bool clear_2 = ::snk::global_narrowed_calls::clear();
         if (clear_2) {
             // L35: return cur.n
@@ -83,7 +83,7 @@ SNK_SMALL snakehead::Int a2()
 
     ::snk::global_narrowed_calls::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 3));
-    if (::snk::global_narrowed_calls::cur != nullptr) {
+    if (::snk::global_narrowed_calls::cur != snakehead::none) {
         snakehead::Int k = ::snk::global_narrowed_calls::cur->go();
         // L44: return k + cur.n
         SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_calls::cur, "n"), 44);
@@ -100,7 +100,7 @@ snakehead::Int a3()
     ::snk::global_narrowed_calls::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 4));
     snakehead::Int t = 0;
-    if (::snk::global_narrowed_calls::cur != nullptr) {
+    if (::snk::global_narrowed_calls::cur != snakehead::none) {
         for (std::int64_t i = 0; i < 3; ) {  SNK_GC_WITH(t); SNK_POLL(53);
             const std::int64_t i_end_1 = snakehead::range_block_end(i, 3, 1);
             for (; i < i_end_1; i++) {  SNK_GC_WITH(t);
@@ -125,7 +125,7 @@ SNK_SMALL snakehead::Int a4()
 
     ::snk::global_narrowed_calls::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
-    if (::snk::global_narrowed_calls::cur != nullptr) {
+    if (::snk::global_narrowed_calls::cur != snakehead::none) {
         // L64: return cur.go() + cur.n
         snakehead::Int go_1 = ::snk::global_narrowed_calls::cur->go();
         SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_calls::cur, "n"), 64);
@@ -141,7 +141,7 @@ SNK_SMALL snakehead::Int a5()
 
     ::snk::global_narrowed_calls::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 6));
-    if (::snk::global_narrowed_calls::cur == nullptr) {
+    if (::snk::global_narrowed_calls::cur == snakehead::none) {
         return 0;
     }
     if (snakehead::len("ab") == 2) {
@@ -159,7 +159,7 @@ snakehead::Int a6()
 
     ::snk::global_narrowed_calls::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 7));
-    while (::snk::global_narrowed_calls::cur != nullptr) {  SNK_POLL(81);
+    while (::snk::global_narrowed_calls::cur != snakehead::none) {  SNK_POLL(81);
         snakehead::Int t = ::snk::global_narrowed_calls::cur->n;
         ::snk::global_narrowed_calls::clear();
         // L84: t += cur.n
@@ -177,7 +177,7 @@ snakehead::Int a7()
 
     ::snk::global_narrowed_calls::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 8));
-    if (::snk::global_narrowed_calls::cur != nullptr) {
+    if (::snk::global_narrowed_calls::cur != snakehead::none) {
         SNK_TRY {
             ::snk::global_narrowed_calls::clear();
         } SNK_FINALLY {

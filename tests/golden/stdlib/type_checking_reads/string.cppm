@@ -34,6 +34,8 @@ import snakehead;
 
 namespace snk::string {
 
+using snakehead::operator*;
+
 bool _is_id_start(snakehead::str c);
 bool _is_id_cont(snakehead::str c);
 
@@ -70,16 +72,16 @@ struct Template : snakehead::Object {
     // The template with each $placeholder replaced by mapping[id]: a missing id is a
     // KeyError, an invalid placeholder a ValueError, as in CPython.
     SNK_SMALL snakehead::str substitute(
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> mapping =
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<1>});
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> mapping =
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+            snakehead::nothing});
 
     // L152: def safe_substitute(self, mapping: dict[str, str] | None = None, /) -> str:
     // As substitute(), but a missing id and an invalid placeholder stay as written.
     SNK_SMALL snakehead::str safe_substitute(
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> mapping =
-            std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-            std::in_place_index<1>});
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> mapping =
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+            snakehead::nothing});
 
     // L158: def is_valid(self) -> bool:
     // Whether the template has no invalid placeholder.

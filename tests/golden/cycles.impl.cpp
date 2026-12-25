@@ -83,7 +83,7 @@ snakehead::Int Chain::length()
     Chain* nxt = next;
     // L62: return 1 if nxt is None else 1 + nxt.length()
     snakehead::Int value_1;  SNK_ROOTS(nxt, value_1, (snakehead::Int) length_1);
-    if (nxt == nullptr) {
+    if (nxt == snakehead::none) {
         value_1 = snakehead::Int(1);  SNK_KEEP(value_1);
     } else {
         snakehead::Int length_1 = nxt->length();  SNK_KEEP(length_1); SNK_CHECK_GC(62);

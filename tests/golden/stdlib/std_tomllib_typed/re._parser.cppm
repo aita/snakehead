@@ -32,6 +32,12 @@ export module re._parser;
 import snakehead;
 import re._constants;
 
+namespace snk::re::_parser {
+
+using snakehead::operator*;
+
+}  // namespace snk::re::_parser
+
 export namespace snk::re::_parser {
 
 struct Tokenizer;
@@ -65,8 +71,8 @@ SubPattern* _parse(Tokenizer* source, State* state_, bool verbose, snakehead::In
 Item* _parse_conditional(Tokenizer* source, State* state_, bool verbose, snakehead::Int nested,
         snakehead::Int start);
 snakehead::Int _group_number(Tokenizer* source, snakehead::str digits);
-std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate> _parse_flags(
-        Tokenizer* source, State* state_, snakehead::str char_);
+snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>> _parse_flags(Tokenizer* source,
+        State* state_, snakehead::str char_);
 
 }  // namespace snk::re::_parser
 
@@ -98,20 +104,20 @@ struct Item : snakehead::Object {
     snakehead::Int arg{};
     snakehead::Int lo{};
     snakehead::Int hi{};
-    std::variant<snakehead::list<Item*>, std::monostate> items{};
+    snakehead::Optional<snakehead::list<Item*>> items{};
     snakehead::member<SubPattern> sub{};
     snakehead::member<SubPattern> other{};
-    std::variant<snakehead::list<SubPattern*>, std::monostate> branches{};
-    std::variant<snakehead::list<snakehead::Int>, std::monostate> data{};
+    snakehead::Optional<snakehead::list<SubPattern*>> branches{};
+    snakehead::Optional<snakehead::list<snakehead::Int>> data{};
 
     SNK_SMALL void init_(snakehead::Int op, snakehead::Int arg = 0, snakehead::Int lo = 0,
-            snakehead::Int hi = 0, std::variant<snakehead::list<Item*>, std::monostate> items =
-            std::variant<snakehead::list<Item*>, std::monostate>{std::in_place_index<1>},
+            snakehead::Int hi = 0, snakehead::Optional<snakehead::list<Item*>> items =
+            snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing},
             SubPattern* sub = nullptr, SubPattern* other = nullptr,
-            std::variant<snakehead::list<SubPattern*>, std::monostate> branches =
-            std::variant<snakehead::list<SubPattern*>, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::list<snakehead::Int>, std::monostate> data =
-            std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::list<SubPattern*>> branches =
+            snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing},
+            snakehead::Optional<snakehead::list<snakehead::Int>> data =
+            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
 
     bool same(Item* o);
 
@@ -142,7 +148,7 @@ struct State : snakehead::Object {
 
     SNK_SMALL snakehead::Int groups();
 
-    snakehead::Int opengroup(std::variant<snakehead::str, std::monostate> name);
+    snakehead::Int opengroup(snakehead::Optional<snakehead::str> name);
 
     SNK_SMALL void closegroup(snakehead::Int gid, SubPattern* p);
 
@@ -184,7 +190,7 @@ struct Tokenizer : snakehead::Object {
     bool istext{};
     snakehead::str string{};
     snakehead::Int index{};
-    std::variant<snakehead::str, std::monostate> next{};
+    snakehead::Optional<snakehead::str> next{};
 
     // L366: def __init__(self, string: str, istext: bool) -> None:
     SNK_SMALL void init_(snakehead::str string, bool istext);
@@ -200,7 +206,7 @@ struct Tokenizer : snakehead::Object {
     SNK_SMALL bool next_in(snakehead::str charset);
 
     // L399: def get(self) -> str | None:
-    SNK_SMALL std::variant<snakehead::str, std::monostate> get();
+    SNK_SMALL snakehead::Optional<snakehead::str> get();
 
     // L404: def take(self) -> str:
     // The next token, which there is.
@@ -319,8 +325,8 @@ Item* _parse_conditional(Tokenizer* source, State* state_, bool verbose, snakehe
 snakehead::Int _group_number(Tokenizer* source, snakehead::str digits);
 
 // L959: def _parse_flags(source: Tokenizer, state: State, char: str) -> tuple[int, int] | None:
-std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate> _parse_flags(
-        Tokenizer* source, State* state_, snakehead::str char_);
+snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>> _parse_flags(Tokenizer* source,
+        State* state_, snakehead::str char_);
 
 }  // namespace snk::re::_parser
 
@@ -375,16 +381,15 @@ inline const snakehead::dyn::Field snk_dyn_Item_fields_[] = {
         ? snakehead::Any() : snakehead::Any(); }(static_cast<Item*>(o)->items); },
         [](snakehead::Object* o, const snakehead::Any& v) {
          const auto x = snakehead::dyn::given<snakehead::dyn::Given::Keep>(v,
-        [](const snakehead::Any& v) -> std::variant<snakehead::list<Item*>, std::monostate> {
-         return [](const snakehead::Any& o) -> std::variant<snakehead::list<Item*>,
-        std::monostate> { return o.is_none()
-        ? std::variant<snakehead::list<Item*>, std::monostate>(std::monostate{})
-        : std::variant<snakehead::list<Item*>, std::monostate>(
+        [](const snakehead::Any& v) -> snakehead::Optional<snakehead::list<Item*>> {
+         return [](const snakehead::Any& o) -> snakehead::Optional<snakehead::list<Item*>> {
+         return o.is_none() ? snakehead::Optional<snakehead::list<Item*>>(std::monostate{})
+        : snakehead::Optional<snakehead::list<Item*>>(
         snakehead::dyn::to_list_by<Item*>(o, "list[Item]",
         [](const snakehead::Any& x) -> Item* { return snakehead::dyn::to_object<Item>(x, false);
         })); }(v); }); if (snakehead::raised()) return;
         static_cast<Item*>(o)->items =
-        snakehead::stored<std::variant<snakehead::list<Item*>, std::monostate>>(o, x); }},
+        snakehead::stored<snakehead::Optional<snakehead::list<Item*>>>(o, x); }},
     {"sub",
         [](snakehead::Object* o) -> snakehead::Any {
          return snakehead::box(static_cast<SubPattern*>(static_cast<Item*>(o)->sub)); },
@@ -404,17 +409,16 @@ inline const snakehead::dyn::Field snk_dyn_Item_fields_[] = {
         ? snakehead::Any() : snakehead::Any(); }(static_cast<Item*>(o)->branches); },
         [](snakehead::Object* o, const snakehead::Any& v) {
          const auto x = snakehead::dyn::given<snakehead::dyn::Given::Keep>(v,
-        [](const snakehead::Any& v) -> std::variant<snakehead::list<SubPattern*>, std::monostate> {
-         return [](const snakehead::Any& o) -> std::variant<snakehead::list<SubPattern*>,
-        std::monostate> { return o.is_none()
-        ? std::variant<snakehead::list<SubPattern*>, std::monostate>(std::monostate{})
-        : std::variant<snakehead::list<SubPattern*>, std::monostate>(
+        [](const snakehead::Any& v) -> snakehead::Optional<snakehead::list<SubPattern*>> {
+         return [](const snakehead::Any& o) -> snakehead::Optional<snakehead::list<SubPattern*>> {
+         return o.is_none() ? snakehead::Optional<snakehead::list<SubPattern*>>(std::monostate{})
+        : snakehead::Optional<snakehead::list<SubPattern*>>(
         snakehead::dyn::to_list_by<SubPattern*>(o, "list[SubPattern]",
         [](const snakehead::Any& x) -> SubPattern* {
          return snakehead::dyn::to_object<SubPattern>(x, false); })); }(v); });
         if (snakehead::raised()) return;
         static_cast<Item*>(o)->branches =
-        snakehead::stored<std::variant<snakehead::list<SubPattern*>, std::monostate>>(o, x); }},
+        snakehead::stored<snakehead::Optional<snakehead::list<SubPattern*>>>(o, x); }},
     {"data",
         [](snakehead::Object* o) -> snakehead::Any {
          return [](const auto& snk_u) -> snakehead::Any { return snk_u.index() == 0
@@ -422,15 +426,14 @@ inline const snakehead::dyn::Field snk_dyn_Item_fields_[] = {
         ? snakehead::Any() : snakehead::Any(); }(static_cast<Item*>(o)->data); },
         [](snakehead::Object* o, const snakehead::Any& v) {
          const auto x = snakehead::dyn::given<snakehead::dyn::Given::Keep>(v,
-        [](const snakehead::Any& v) -> std::variant<snakehead::list<snakehead::Int>,
-        std::monostate> {
-         return [](const snakehead::Any& o) -> std::variant<snakehead::list<snakehead::Int>,
-        std::monostate> { return o.is_none()
-        ? std::variant<snakehead::list<snakehead::Int>, std::monostate>(std::monostate{})
-        : std::variant<snakehead::list<snakehead::Int>, std::monostate>(
-        snakehead::dyn::to_list_int(o)); }(v); }); if (snakehead::raised()) return;
+        [](const snakehead::Any& v) -> snakehead::Optional<snakehead::list<snakehead::Int>> {
+         return [](
+        const snakehead::Any& o) -> snakehead::Optional<snakehead::list<snakehead::Int>> {
+         return o.is_none() ? snakehead::Optional<snakehead::list<snakehead::Int>>(std::monostate{})
+        : snakehead::Optional<snakehead::list<snakehead::Int>>(snakehead::dyn::to_list_int(o));
+        }(v); }); if (snakehead::raised()) return;
         static_cast<Item*>(o)->data =
-        snakehead::stored<std::variant<snakehead::list<snakehead::Int>, std::monostate>>(o, x); }},
+        snakehead::stored<snakehead::Optional<snakehead::list<snakehead::Int>>>(o, x); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Item_params0_[] =
         {{"op", 0, false}, {"arg", 0, true}, {"lo", 0, true}, {"hi", 0, true}, {"items", 0, true},
@@ -447,14 +450,13 @@ inline const snakehead::dyn::Method snk_dyn_Item_methods_[] = {
         const auto a3_ = (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::Int>(0)
         : snakehead::dyn::to_int(a[3]));
         const auto a4_ = (snakehead::dyn::missing(a[4])
-        ? static_cast<std::variant<snakehead::list<Item*>, std::monostate>>(
-        std::variant<snakehead::list<Item*>, std::monostate>{std::in_place_index<1>})
+        ? static_cast<snakehead::Optional<snakehead::list<Item*>>>(
+        snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing})
         : snakehead::dyn::given<snakehead::dyn::Given::Keep>(a[4],
-        [](const snakehead::Any& v) -> std::variant<snakehead::list<Item*>, std::monostate> {
-         return [](const snakehead::Any& o) -> std::variant<snakehead::list<Item*>,
-        std::monostate> { return o.is_none()
-        ? std::variant<snakehead::list<Item*>, std::monostate>(std::monostate{})
-        : std::variant<snakehead::list<Item*>, std::monostate>(
+        [](const snakehead::Any& v) -> snakehead::Optional<snakehead::list<Item*>> {
+         return [](const snakehead::Any& o) -> snakehead::Optional<snakehead::list<Item*>> {
+         return o.is_none() ? snakehead::Optional<snakehead::list<Item*>>(std::monostate{})
+        : snakehead::Optional<snakehead::list<Item*>>(
         snakehead::dyn::to_list_by<Item*>(o, "list[Item]",
         [](const snakehead::Any& x) -> Item* { return snakehead::dyn::to_object<Item>(x, false);
         })); }(v); })); const auto a5_ =
@@ -463,29 +465,26 @@ inline const snakehead::dyn::Method snk_dyn_Item_methods_[] = {
         const auto a6_ = (snakehead::dyn::missing(a[6]) ? static_cast<SubPattern*>(nullptr)
         : snakehead::dyn::to_object<SubPattern>(a[6], true));
         const auto a7_ = (snakehead::dyn::missing(a[7])
-        ? static_cast<std::variant<snakehead::list<SubPattern*>, std::monostate>>(
-        std::variant<snakehead::list<SubPattern*>, std::monostate>{std::in_place_index<1>})
+        ? static_cast<snakehead::Optional<snakehead::list<SubPattern*>>>(
+        snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing})
         : snakehead::dyn::given<snakehead::dyn::Given::Keep>(a[7],
-        [](const snakehead::Any& v) -> std::variant<snakehead::list<SubPattern*>, std::monostate> {
-         return [](const snakehead::Any& o) -> std::variant<snakehead::list<SubPattern*>,
-        std::monostate> { return o.is_none()
-        ? std::variant<snakehead::list<SubPattern*>, std::monostate>(std::monostate{})
-        : std::variant<snakehead::list<SubPattern*>, std::monostate>(
+        [](const snakehead::Any& v) -> snakehead::Optional<snakehead::list<SubPattern*>> {
+         return [](const snakehead::Any& o) -> snakehead::Optional<snakehead::list<SubPattern*>> {
+         return o.is_none() ? snakehead::Optional<snakehead::list<SubPattern*>>(std::monostate{})
+        : snakehead::Optional<snakehead::list<SubPattern*>>(
         snakehead::dyn::to_list_by<SubPattern*>(o, "list[SubPattern]",
         [](const snakehead::Any& x) -> SubPattern* {
          return snakehead::dyn::to_object<SubPattern>(x, false); })); }(v); }));
         const auto a8_ = (snakehead::dyn::missing(a[8])
-        ? static_cast<std::variant<snakehead::list<snakehead::Int>, std::monostate>>(
-        std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<1>})
+        ? static_cast<snakehead::Optional<snakehead::list<snakehead::Int>>>(
+        snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing})
         : snakehead::dyn::given<snakehead::dyn::Given::Keep>(a[8],
-        [](const snakehead::Any& v) -> std::variant<snakehead::list<snakehead::Int>,
-        std::monostate> {
-         return [](const snakehead::Any& o) -> std::variant<snakehead::list<snakehead::Int>,
-        std::monostate> { return o.is_none()
-        ? std::variant<snakehead::list<snakehead::Int>, std::monostate>(std::monostate{})
-        : std::variant<snakehead::list<snakehead::Int>, std::monostate>(
-        snakehead::dyn::to_list_int(o)); }(v); }));
-        if (snakehead::raised()) return snakehead::Any();
+        [](const snakehead::Any& v) -> snakehead::Optional<snakehead::list<snakehead::Int>> {
+         return [](
+        const snakehead::Any& o) -> snakehead::Optional<snakehead::list<snakehead::Int>> {
+         return o.is_none() ? snakehead::Optional<snakehead::list<snakehead::Int>>(std::monostate{})
+        : snakehead::Optional<snakehead::list<snakehead::Int>>(snakehead::dyn::to_list_int(o));
+        }(v); })); if (snakehead::raised()) return snakehead::Any();
         static_cast<Item*>(o)->init_(a0_, a1_, a2_, a3_, a4_, a5_, a6_, a7_, a8_);
         return snakehead::Any(); }},
     {"same", snk_dyn_Item_params1_, 1,
@@ -521,14 +520,13 @@ inline const snakehead::dyn::ClassTable snk_dyn_Item_{&Item::descriptor, snk_dyn
         const auto a3_ = (snakehead::dyn::missing(a[3]) ? static_cast<snakehead::Int>(0)
         : snakehead::dyn::to_int(a[3]));
         const auto a4_ = (snakehead::dyn::missing(a[4])
-        ? static_cast<std::variant<snakehead::list<Item*>, std::monostate>>(
-        std::variant<snakehead::list<Item*>, std::monostate>{std::in_place_index<1>})
+        ? static_cast<snakehead::Optional<snakehead::list<Item*>>>(
+        snakehead::Optional<snakehead::list<Item*>>{snakehead::nothing})
         : snakehead::dyn::given<snakehead::dyn::Given::Keep>(a[4],
-        [](const snakehead::Any& v) -> std::variant<snakehead::list<Item*>, std::monostate> {
-         return [](const snakehead::Any& o) -> std::variant<snakehead::list<Item*>,
-        std::monostate> { return o.is_none()
-        ? std::variant<snakehead::list<Item*>, std::monostate>(std::monostate{})
-        : std::variant<snakehead::list<Item*>, std::monostate>(
+        [](const snakehead::Any& v) -> snakehead::Optional<snakehead::list<Item*>> {
+         return [](const snakehead::Any& o) -> snakehead::Optional<snakehead::list<Item*>> {
+         return o.is_none() ? snakehead::Optional<snakehead::list<Item*>>(std::monostate{})
+        : snakehead::Optional<snakehead::list<Item*>>(
         snakehead::dyn::to_list_by<Item*>(o, "list[Item]",
         [](const snakehead::Any& x) -> Item* { return snakehead::dyn::to_object<Item>(x, false);
         })); }(v); })); const auto a5_ =
@@ -537,29 +535,26 @@ inline const snakehead::dyn::ClassTable snk_dyn_Item_{&Item::descriptor, snk_dyn
         const auto a6_ = (snakehead::dyn::missing(a[6]) ? static_cast<SubPattern*>(nullptr)
         : snakehead::dyn::to_object<SubPattern>(a[6], true));
         const auto a7_ = (snakehead::dyn::missing(a[7])
-        ? static_cast<std::variant<snakehead::list<SubPattern*>, std::monostate>>(
-        std::variant<snakehead::list<SubPattern*>, std::monostate>{std::in_place_index<1>})
+        ? static_cast<snakehead::Optional<snakehead::list<SubPattern*>>>(
+        snakehead::Optional<snakehead::list<SubPattern*>>{snakehead::nothing})
         : snakehead::dyn::given<snakehead::dyn::Given::Keep>(a[7],
-        [](const snakehead::Any& v) -> std::variant<snakehead::list<SubPattern*>, std::monostate> {
-         return [](const snakehead::Any& o) -> std::variant<snakehead::list<SubPattern*>,
-        std::monostate> { return o.is_none()
-        ? std::variant<snakehead::list<SubPattern*>, std::monostate>(std::monostate{})
-        : std::variant<snakehead::list<SubPattern*>, std::monostate>(
+        [](const snakehead::Any& v) -> snakehead::Optional<snakehead::list<SubPattern*>> {
+         return [](const snakehead::Any& o) -> snakehead::Optional<snakehead::list<SubPattern*>> {
+         return o.is_none() ? snakehead::Optional<snakehead::list<SubPattern*>>(std::monostate{})
+        : snakehead::Optional<snakehead::list<SubPattern*>>(
         snakehead::dyn::to_list_by<SubPattern*>(o, "list[SubPattern]",
         [](const snakehead::Any& x) -> SubPattern* {
          return snakehead::dyn::to_object<SubPattern>(x, false); })); }(v); }));
         const auto a8_ = (snakehead::dyn::missing(a[8])
-        ? static_cast<std::variant<snakehead::list<snakehead::Int>, std::monostate>>(
-        std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<1>})
+        ? static_cast<snakehead::Optional<snakehead::list<snakehead::Int>>>(
+        snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing})
         : snakehead::dyn::given<snakehead::dyn::Given::Keep>(a[8],
-        [](const snakehead::Any& v) -> std::variant<snakehead::list<snakehead::Int>,
-        std::monostate> {
-         return [](const snakehead::Any& o) -> std::variant<snakehead::list<snakehead::Int>,
-        std::monostate> { return o.is_none()
-        ? std::variant<snakehead::list<snakehead::Int>, std::monostate>(std::monostate{})
-        : std::variant<snakehead::list<snakehead::Int>, std::monostate>(
-        snakehead::dyn::to_list_int(o)); }(v); }));
-        if (snakehead::raised()) return snakehead::Any();
+        [](const snakehead::Any& v) -> snakehead::Optional<snakehead::list<snakehead::Int>> {
+         return [](
+        const snakehead::Any& o) -> snakehead::Optional<snakehead::list<snakehead::Int>> {
+         return o.is_none() ? snakehead::Optional<snakehead::list<snakehead::Int>>(std::monostate{})
+        : snakehead::Optional<snakehead::list<snakehead::Int>>(snakehead::dyn::to_list_int(o));
+        }(v); })); if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<const snakehead::Object*>(
         snakehead::init(snakehead::make<Item>(), a0_, a1_, a2_, a3_, a4_, a5_, a6_, a7_, a8_))); },
         "Item.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Item>};
@@ -627,8 +622,8 @@ inline const snakehead::dyn::Method snk_dyn_State_methods_[] = {
          return snakehead::box(static_cast<State*>(o)->groups()); }},
     {"opengroup", snk_dyn_State_params2_, 1,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
-         const auto a0_ = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(
-        a[0], "str | None"); if (snakehead::raised()) return snakehead::Any();
+         const auto a0_ = snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(a[0],
+        "str | None"); if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<State*>(o)->opengroup(a0_)); }},
     {"closegroup", snk_dyn_State_params3_, 2,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
@@ -754,10 +749,10 @@ inline const snakehead::dyn::Field snk_dyn_Tokenizer_fields_[] = {
         [](snakehead::Object* o) -> snakehead::Any {
          return snakehead::dyn::boxed(static_cast<Tokenizer*>(o)->next); },
         [](snakehead::Object* o, const snakehead::Any& v) {
-         const auto x = snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(v,
+         const auto x = snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(v,
         "str | None"); if (snakehead::raised()) return;
         static_cast<Tokenizer*>(o)->next =
-        snakehead::stored<std::variant<snakehead::str, std::monostate>>(o, x); }, true},
+        snakehead::stored<snakehead::Optional<snakehead::str>>(o, x); }, true},
 };
 inline const snakehead::dyn::Param snk_dyn_Tokenizer_params0_[] =
         {{"string", 0, false}, {"istext", 0, false}};

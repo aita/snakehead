@@ -40,37 +40,37 @@ SNK_SMALL bool Guard::exit_(snakehead::BaseException*)
 }
 
 // L18: def __init__(self, n: int | None) -> None:
-SNK_SMALL void Node::init_(std::variant<snakehead::Int, std::monostate> n)
+SNK_SMALL void Node::init_(snakehead::Optional<snakehead::Int> n)
 {
-    this->n = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this, n);
+    this->n = snakehead::stored<snakehead::Optional<snakehead::Int>>(this, n);
 }
 
 // L22: def raised(v: int | None) -> None:
-void raised(std::variant<snakehead::Int, std::monostate> v)
+void raised(snakehead::Optional<snakehead::Int> v)
 {
     SNK_DEF("raised", 22, void);  SNK_ROOTS(v, (snakehead::shadow::ErasedWide) snk_held_1);
 
     {
         auto&& snk_held_1 = snakehead::init(snakehead::make<Guard>(), true);  SNK_KEEP(snk_held_1);
         SNK_WITH(snk_held_1, 23, Guard*) {
-            if (v.index() == 1) {
+            if (v == snakehead::none) {
                 // L25: raise ValueError("none")
                 SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
                         snakehead::box(snakehead::str("none"))), 25);
             }
-            snakehead::print("in", *std::get_if<0>(&v) + 1);  SNK_KEEP(v); SNK_CHECK_GC(26);
+            snakehead::print("in", *v + 1);  SNK_KEEP(v); SNK_CHECK_GC(26);
         } SNK_END_WITH
     }
             SNK_PASS();
     if (v.index() == 0) {
-        snakehead::print("int", *std::get_if<0>(&v));  SNK_KEEP(v); SNK_CHECK_GC(28);
+        snakehead::print("int", *v);  SNK_KEEP(v); SNK_CHECK_GC(28);
     } else {
         snakehead::print("none", ::snk::with_swallow_narrowing::union_text_(v));  SNK_CHECK_GC(30);
     }
 }
 
 // L33: def asserted(v: int | None) -> str:
-snakehead::str asserted(std::variant<snakehead::Int, std::monostate> v)
+snakehead::str asserted(snakehead::Optional<snakehead::Int> v)
 {
     SNK_DEF("asserted", 33, snakehead::str);
     SNK_ROOTS(v, (snakehead::shadow::ErasedWide) snk_held_2,
@@ -84,7 +84,7 @@ snakehead::str asserted(std::variant<snakehead::Int, std::monostate> v)
                 auto&& snk_held_3 = snakehead::init(snakehead::make<Guard>(), false);
                         SNK_KEEP(snk_held_3);
                 SNK_WITH(snk_held_3, 34, Guard*) {
-                    if (!(v.index() != 1)) {
+                    if (v == snakehead::none) {
                         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
                                 SNK_CHECK_GC(35);
                     }
@@ -96,11 +96,10 @@ snakehead::str asserted(std::variant<snakehead::Int, std::monostate> v)
             SNK_PASS();
     // L36: return "none" if v is None else str(v)
     snakehead::str value_1;  SNK_KEEP(value_1);
-    if (v.index() == 1) {
+    if (v == snakehead::none) {
         value_1 = "none";  SNK_KEEP(value_1);
     } else {
-        snakehead::str tmp_1 = snakehead::to_str(*std::get_if<0>(&v));
-                SNK_KEEP(tmp_1, v); SNK_CHECK_GC(36);
+        snakehead::str tmp_1 = snakehead::to_str(*v);  SNK_KEEP(tmp_1, v); SNK_CHECK_GC(36);
         value_1 = tmp_1;  SNK_KEEP(value_1);
     }
     return value_1;
@@ -116,7 +115,7 @@ snakehead::str field(Node* x)
     {
         auto&& snk_held_4 = snakehead::init(snakehead::make<Guard>(), true);  SNK_KEEP(snk_held_4);
         SNK_WITH(snk_held_4, 40, Guard*) {
-            if (x->n.index() == 1) {
+            if (x->n == snakehead::none) {
                 // L42: raise ValueError("field")
                 SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
                         snakehead::box(snakehead::str("field"))), 42);
@@ -126,13 +125,12 @@ snakehead::str field(Node* x)
             SNK_PASS();
     // L43: return "none" if x.n is None else str(x.n)
     snakehead::str value_1;  SNK_KEEP(value_1);
-    if (x->n.index() == 1) {
+    if (x->n == snakehead::none) {
         value_1 = "none";  SNK_KEEP(value_1);
     } else {
         SNK_REQUIRE(snakehead::holds_member<0>(x->n, "field 'n' of 'Node'", "int", "int|NoneType"),
                 43);
-        snakehead::str tmp_1 = snakehead::to_str(*std::get_if<0>(&x->n));
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
+        snakehead::str tmp_1 = snakehead::to_str(*x->n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
         value_1 = tmp_1;  SNK_KEEP(value_1);
     }
     return value_1;
@@ -144,27 +142,24 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((snakehead::str) asserted_1, (snakehead::str) asserted_2, (snakehead::str) field_1);
 
-    ::snk::with_swallow_narrowing::raised(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+    ::snk::with_swallow_narrowing::raised(snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_CHECK_GC(46);
-    ::snk::with_swallow_narrowing::raised(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3});
+    ::snk::with_swallow_narrowing::raised(snakehead::Optional<snakehead::Int>{snakehead::some, 3});
             SNK_CHECK(47);
     // L48: print(asserted(None), asserted(4), field(Node(None)), field(Node(5)))
     snakehead::str asserted_1 = ::snk::with_swallow_narrowing::asserted(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(asserted_1); SNK_CHECK(48);
     snakehead::str asserted_2 = ::snk::with_swallow_narrowing::asserted(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 4});
+            snakehead::Optional<snakehead::Int>{snakehead::some, 4});
             SNK_KEEP(asserted_2); SNK_CHECK(48);
     snakehead::str field_1 = ::snk::with_swallow_narrowing::field(
             snakehead::init(snakehead::make<Node>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}));
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}));
             SNK_KEEP(field_1); SNK_CHECK(48);
     snakehead::str field_2 = ::snk::with_swallow_narrowing::field(
             snakehead::init(snakehead::make<Node>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 5}));
-            SNK_CHECK(48);
+            snakehead::Optional<snakehead::Int>{snakehead::some, 5}));  SNK_CHECK(48);
     snakehead::print(asserted_1, asserted_2, field_1, field_2);
             SNK_KEEP(asserted_1, asserted_2, field_1); SNK_DROP(asserted_1, asserted_2, field_1);
             SNK_CHECK_GC(48);

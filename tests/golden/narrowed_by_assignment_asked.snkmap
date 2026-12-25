@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file narrowed_by_assignment_asked.cppm narrowed_by_assignment_asked.py
-24 6 class A:
-32 10 class B(A):
+30 6 class A:
+38 10 class B(A):
 file narrowed_by_assignment_asked.impl.cpp narrowed_by_assignment_asked.py
 22 11 def g(self) -> int:
 24 12 return 7

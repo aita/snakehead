@@ -67,8 +67,7 @@ struct Fixed : ::snk::datetime::snk_h_type_tzinfo {
     SNK_SMALL ::snk::datetime::timedelta* utcoffset(::snk::datetime::datetime* dt) override;
 
     // L15: def tzname(self, dt: datetime | None, /) -> str | None:
-    SNK_SMALL std::variant<snakehead::str, std::monostate> tzname(
-            ::snk::datetime::datetime* dt) override;
+    SNK_SMALL snakehead::Optional<snakehead::str> tzname(::snk::datetime::datetime* dt) override;
 
     // L18: def dst(self, dt: datetime | None, /) -> timedelta | None:
     SNK_SMALL ::snk::datetime::timedelta* dst(::snk::datetime::datetime* dt) override;

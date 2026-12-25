@@ -1,6 +1,6 @@
 snakehead-sourcemap 1
 file geometry.vec.hpp geometry/vec.py
-31 10 class Vec:
+23 10 class Vec:
 file geometry.vec.cpp geometry/vec.py
 13 14 def __add__(self, o: "Vec") -> "Vec":
 15 15 return Vec(self.x + o.x, self.y + o.y)

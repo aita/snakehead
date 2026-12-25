@@ -11,7 +11,7 @@ g 35
 g 41
 47 28 def classes(d: Data | None, v: Value | None) -> None:
 51 29 print(d == None, None == d, d != None, None != d)
-52 30 print(v == None, None == v, v != None, None != v)
+53 30 print(v == None, None == v, v != None, None != v)
 57 31 if d is not None:
 58 32 print(d.next == None, None != d.next)
 f 48 60 28 classes
@@ -20,18 +20,18 @@ f 48 60 28 classes
 68 37 return c
 f 64 69 35 side
 73 40 def f(
-81 48 print(c == None, None == c, c != None, None != c)
-82 49 print(i == None, None == i, i != None, None != i, g == None)
-87 50 print(s == None, None == s, s != None, None != s)
-91 51 print(x == None, None == x, x != None, None != x)
-98 52 print(t == None, None == t, t != None, None != t)
+79 48 print(c == None, None == c, c != None, None != c)
+81 49 print(i == None, None == i, i != None, None != i, g == None)
+86 50 print(s == None, None == s, s != None, None != s)
+90 51 print(x == None, None == x, x != None, None != x)
+97 52 print(t == None, None == t, t != None, None != t)
 106 53 print(sys.exception() == None, side(c) == None, None != side(c))
-f 78 112 40 f
+f 76 112 40 f
 115 56 f(None, None, None, None, None, None)
-129 57 f(C(), 0, "", [], (0, None), 0.0)
-137 58 f(Below(), 1, "a", [1], (0, C()), 1.5)
-145 59 classes(None, None)
-147 60 classes(Data(1), Value(0))
-150 61 classes(Data(1, Below()), Value(1))
-f 116 154 1 <module>
-158 56 f(None, None, None, None, None, None)
+128 57 f(C(), 0, "", [], (0, None), 0.0)
+136 58 f(Below(), 1, "a", [1], (0, C()), 1.5)
+144 59 classes(None, None)
+146 60 classes(Data(1), Value(0))
+148 61 classes(Data(1, Below()), Value(1))
+f 116 151 1 <module>
+155 56 f(None, None, None, None, None, None)

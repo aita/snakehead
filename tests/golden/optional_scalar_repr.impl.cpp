@@ -24,13 +24,12 @@ import snakehead;
 namespace snk::optional_scalar_repr {
 
 // (the __init__ @dataclass generates)
-void A::init_(std::variant<double, std::monostate> score,
-        std::variant<snakehead::Int, std::monostate> n,
-        std::variant<snakehead::str, std::monostate> s, std::variant<bool, std::monostate> b)
+void A::init_(snakehead::Optional<double> score, snakehead::Optional<snakehead::Int> n,
+        snakehead::Optional<snakehead::str> s, snakehead::Optional<bool> b)
 {
     this->score = score;
-    this->n = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this, n);
-    this->s = snakehead::stored<std::variant<snakehead::str, std::monostate>>(this, s);
+    this->n = snakehead::stored<snakehead::Optional<snakehead::Int>>(this, n);
+    this->s = snakehead::stored<snakehead::Optional<snakehead::str>>(this, s);
     this->b = b;
 }
 
@@ -120,41 +119,41 @@ void run()
 
     // L35: print(A())
     snakehead::str _str_1 = snakehead::init_rooted(snakehead::make<A>(),
-            std::variant<double, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<bool, std::monostate>{std::in_place_index<1>})->str_();
+            snakehead::Optional<double>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<bool>{snakehead::nothing})->str_();
             SNK_KEEP(_str_1); SNK_CHECK_GC(35);
     snakehead::print(_str_1);  SNK_KEEP(_str_1); SNK_DROP(_str_1); SNK_CHECK_GC(35);
     // L36: print(A(2.5, 3, "it's", True))
     snakehead::str _str_2 = snakehead::init_rooted(snakehead::make<A>(),
-            std::variant<double, std::monostate>{std::in_place_index<0>, 2.5},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "it's"},
-            std::variant<bool, std::monostate>{std::in_place_index<0>, true})->str_();
+            snakehead::Optional<double>{snakehead::some, 2.5},
+            snakehead::Optional<snakehead::Int>{snakehead::some, 3},
+            snakehead::Optional<snakehead::str>{snakehead::some, "it's"},
+            snakehead::Optional<bool>{snakehead::some, true})->str_();
             SNK_KEEP(_str_2); SNK_CHECK_GC(36);
     snakehead::print(_str_2);  SNK_KEEP(_str_2); SNK_DROP(_str_2); SNK_CHECK_GC(36);
     // L37: print(A(n=-7, s="a\nb"))
     snakehead::str _str_3 = snakehead::init_rooted(snakehead::make<A>(),
-            std::variant<double, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -7},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "a\nb"},
-            std::variant<bool, std::monostate>{std::in_place_index<1>})->str_();
+            snakehead::Optional<double>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int>{snakehead::some, -7},
+            snakehead::Optional<snakehead::str>{snakehead::some, "a\nb"},
+            snakehead::Optional<bool>{snakehead::nothing})->str_();
             SNK_KEEP(_str_3); SNK_CHECK_GC(37);
     snakehead::print(_str_3);  SNK_KEEP(_str_3); SNK_DROP(_str_3); SNK_CHECK_GC(37);
     // L38: print(repr(A(b=False)), str(A(score=1e20)))
     snakehead::str tmp_1 = snakehead::str(
             repr_text(snakehead::init_rooted(snakehead::make<A>(),
-            std::variant<double, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<bool, std::monostate>{std::in_place_index<0>, false})));
+            snakehead::Optional<double>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<bool>{snakehead::some, false})));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(38);
     snakehead::str _str_4 = snakehead::init_rooted(snakehead::make<A>(),
-            std::variant<double, std::monostate>{std::in_place_index<0>, 1e20},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<bool, std::monostate>{std::in_place_index<1>})->str_();
+            snakehead::Optional<double>{snakehead::some, 1e20},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<bool>{snakehead::nothing})->str_();
             SNK_KEEP(_str_4); SNK_CHECK_GC(38);
     snakehead::print(tmp_1, _str_4);
             SNK_KEEP(_str_4, tmp_1); SNK_DROP(_str_4, tmp_1); SNK_CHECK_GC(38);

@@ -16,6 +16,12 @@ export module assign_reads_first;
 
 import snakehead;
 
+namespace snk::assign_reads_first {
+
+using snakehead::operator*;
+
+}  // namespace snk::assign_reads_first
+
 export namespace snk::assign_reads_first {
 
 inline constexpr const char* snk_file_ = "assign_reads_first.py";

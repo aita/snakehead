@@ -20,6 +20,12 @@ export module log_values;
 
 import snakehead;
 
+namespace snk::log_values {
+
+using snakehead::operator*;
+
+}  // namespace snk::log_values
+
 export namespace snk::log_values {
 
 inline constexpr const char* snk_file_ = "log_values.py";
@@ -228,7 +234,7 @@ inline std::string enum_flag_name_(Perm c)
     return snakehead::flag_name(static_cast<std::int64_t>(c), values, names, 2);
 }
 
-inline std::variant<snakehead::str, std::monostate> enum_name_or_none_(Perm c)
+inline snakehead::Optional<snakehead::str> enum_name_or_none_(Perm c)
 {
     std::string name = enum_flag_name_(c);
     if (name.empty())
@@ -290,9 +296,8 @@ inline Perm operator^(Perm a, Perm b) {
          return static_cast<Perm>(static_cast<std::int64_t>(a) ^ static_cast<std::int64_t>(b)); }
 inline Perm enum_invert_(Perm a) { return static_cast<Perm>(static_cast<std::int64_t>(a) ^ 3); }
 inline bool enum_contains_(Perm whole,
-        Perm part) {
-         return (static_cast<std::int64_t>(whole) & static_cast<std::int64_t>(
-        part)) == static_cast<std::int64_t>(part); }
+        Perm part) { return (static_cast<std::int64_t>(whole) & static_cast<std::int64_t>(part)) ==
+        static_cast<std::int64_t>(part); }
 
 // a value's members of one bit in definition order, and its bits (iterating and len() of a value)
 inline snakehead::list<Perm> enum_value_members_(Perm v)
@@ -394,7 +399,7 @@ struct Quiet : snakehead::Object {
 };
 
 // L63: def optional(n: int) -> int | None:
-SNK_SMALL std::variant<snakehead::Int, std::monostate> optional(snakehead::Int n);
+SNK_SMALL snakehead::Optional<snakehead::Int> optional(snakehead::Int n);
 
 // L67: def either(n: int) -> int | str:
 SNK_SMALL std::variant<snakehead::Int, snakehead::str> either(snakehead::Int n);

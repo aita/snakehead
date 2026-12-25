@@ -222,7 +222,7 @@ void snk_h_top()
             (snakehead::list<bool>) convert_3, (snakehead::list<snakehead::str>) convert_4,
             (snakehead::Int) first_1, (snakehead::str) first_3, (snakehead::Int) make_1,
             (snakehead::str) make_3, (snakehead::Int) of_1,
-            (std::variant<snakehead::Int, std::monostate>) maybe_1,
+            (snakehead::Optional<snakehead::Int>) maybe_1,
             (snakehead::fn<snakehead::Int()>) default_factory,
             (::snk::collections::defaultdict<snakehead::str, snakehead::Int>*) defaultdict_1,
             (snakehead::str) tmp_1);
@@ -340,7 +340,7 @@ void snk_h_top()
             SNK_KEEP(of_1); SNK_CHECK_GC(73);
     double of_2 = snakehead::init(box_obj_1.make(), lambda_closure_19{})->of("1e3");
             SNK_CHECK_GC(73);
-    std::variant<snakehead::Int, std::monostate> maybe_1 =
+    snakehead::Optional<snakehead::Int> maybe_1 =
             ::snk::type_as_function::maybe<snakehead::Int>("4", lambda_closure_20{});
             SNK_KEEP(maybe_1); SNK_CHECK(73);
     snakehead::print(of_1, of_2, ::snk::type_as_function::union_text_(maybe_1));
@@ -352,9 +352,9 @@ void snk_h_top()
             snakehead::init_rooted(
             snakehead::make<::snk::collections::defaultdict<snakehead::str, snakehead::Int>>(),
             default_factory, nullptr,
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}},
-            "<class 'int'>");  SNK_KEEP(defaultdict_1); SNK_DROP(default_factory); SNK_CHECK_GC(74);
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{snakehead::some,
+            snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}}, "<class 'int'>");
+            SNK_KEEP(defaultdict_1); SNK_DROP(default_factory); SNK_CHECK_GC(74);
     ::snk::type_as_function::counts =
             snakehead::stored_global<::snk::collections::defaultdict<snakehead::str,
             snakehead::Int>*>(defaultdict_1);  SNK_DROP(defaultdict_1); SNK_CHECK(74);

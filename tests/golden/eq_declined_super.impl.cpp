@@ -17,9 +17,9 @@ import snakehead;
 namespace snk::eq_declined_super {
 
 // L4: def __init__(self, n: int | None) -> None:
-SNK_SMALL void Draft::init_(std::variant<snakehead::Int, std::monostate> n)
+SNK_SMALL void Draft::init_(snakehead::Optional<snakehead::Int> n)
 {
-    this->n = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this, n);
+    this->n = snakehead::stored<snakehead::Optional<snakehead::Int>>(this, n);
 }
 
 // L7: def __eq__(self, other: object) -> bool:
@@ -27,13 +27,12 @@ bool Draft::eq_(Draft* other)
 {
     SNK_DEF("__eq__", 7, bool);
 
-    if (n.index() == 1) {
+    if (n == snakehead::none) {
         return snakehead::decline();
     }
     // L10: return self.n == other.n
     SNK_REQUIRE(snakehead::holds_member<0>(n, "field 'n' of 'Draft'", "int", "int|NoneType"), 10);
-    return std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-            *std::get_if<0>(&n)} == other->n;
+    return snakehead::Optional<snakehead::Int>{snakehead::some, *n} == other->n;
 }
 
 // L14: def __eq__(self, other: object) -> bool:
@@ -53,9 +52,9 @@ void main()
 
     auto snk_held_1 = std::pair<Named*, Named*>{
             snakehead::init(snakehead::make<Named>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}),
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}),
             snakehead::init(snakehead::make<Named>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1})};
+            snakehead::Optional<snakehead::Int>{snakehead::some, 1})};
     auto& [a, b] = snk_held_1;
             SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_1, (snakehead::Int) tmp_2);
             SNK_KEEP(snk_held_1);

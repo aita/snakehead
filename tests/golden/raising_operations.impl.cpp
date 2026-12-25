@@ -581,8 +581,8 @@ double direct(snakehead::Int k, snakehead::Int n, snakehead::Int z)
                             double snk_h_item_of_comp_101_34 = truediv_9;
                             double snk_h_next_of_comp_101_34 = snk_h_sum_of_comp_101_34 +
                                     snk_h_item_of_comp_101_34;
-                            if (snakehead::abs(snk_h_sum_of_comp_101_34) >= snakehead::abs(
-                                    snk_h_item_of_comp_101_34)) {
+                            if (snakehead::abs(snk_h_sum_of_comp_101_34) >=
+                                    snakehead::abs(snk_h_item_of_comp_101_34)) {
                                 snk_h_low_of_comp_101_34 += snk_h_sum_of_comp_101_34 -
                                         snk_h_next_of_comp_101_34 + snk_h_item_of_comp_101_34;
                             } else {

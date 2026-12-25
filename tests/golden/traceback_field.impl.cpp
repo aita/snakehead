@@ -55,7 +55,7 @@ Report* report(snakehead::Int n)
         ::snk::traceback_field::fail(n);  SNK_CHECK(25);
     } SNK_EXCEPT(snakehead::ValueError, e) {
         snakehead::Traceback* tb = snakehead::exception_traceback_read(e);  SNK_GC();
-        if (!(tb != nullptr)) {
+        if (!(tb != snakehead::none)) {
             snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK_GC(28);
         }
         // L29: return Report(tb, n / 2) if n % 2 == 0 else Late(tb, n / 2, n % 3 == 0)
@@ -136,7 +136,7 @@ snakehead::list<snakehead::str> names(snakehead::Traceback* tb)
     // L43: [frame.name for frame in traceback.extract_tb(tb)]
     snakehead::list<::snk::traceback::FrameSummary*> extract_tb_1 =
             ::snk::traceback::extract_tb(tb,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(extract_tb_1); SNK_CHECK_GC(43);
     for (::snk::traceback::FrameSummary* snk_h_v_frame_43_11 : extract_tb_1) {
                 SNK_KEEP(snk_h_v_frame_43_11); SNK_GC_POLL(43);

@@ -76,28 +76,28 @@ void main()
     // L14: print(r[1:], r[::-1], r[5:])
     ::snk::snakehead_slice::slice* slice_1 =
             snakehead::init(snakehead::make<::snk::snakehead_slice::slice>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1},
-            snakehead::tuple_of<std::variant<snakehead::Int, std::monostate>>{
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}});
+            snakehead::Optional<snakehead::Int>{snakehead::some, 1},
+            snakehead::tuple_of<snakehead::Optional<snakehead::Int>>{
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}});
             SNK_KEEP(slice_1); SNK_CHECK(14);
     snakehead::list<snakehead::Int> _getitem_1 = r->snk_u_ZuZugetitem_Zu(slice_1);
             SNK_KEEP(_getitem_1); SNK_CHECK(14);
     ::snk::snakehead_slice::slice* slice_2 =
             snakehead::init(snakehead::make<::snk::snakehead_slice::slice>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            snakehead::tuple_of<std::variant<snakehead::Int, std::monostate>>{
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1}});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::tuple_of<snakehead::Optional<snakehead::Int>>{
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1}});
             SNK_KEEP(slice_2); SNK_CHECK(14);
     snakehead::list<snakehead::Int> _getitem_2 = r->snk_u_ZuZugetitem_Zu(slice_2);
             SNK_KEEP(_getitem_2); SNK_CHECK(14);
     ::snk::snakehead_slice::slice* slice_3 =
             snakehead::init(snakehead::make<::snk::snakehead_slice::slice>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 5},
-            snakehead::tuple_of<std::variant<snakehead::Int, std::monostate>>{
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}});
+            snakehead::Optional<snakehead::Int>{snakehead::some, 5},
+            snakehead::tuple_of<snakehead::Optional<snakehead::Int>>{
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}});
             SNK_KEEP(slice_3); SNK_CHECK(14);
     snakehead::list<snakehead::Int> _getitem_3 = r->snk_u_ZuZugetitem_Zu(slice_3);
             SNK_KEEP(_getitem_3); SNK_CHECK(14);

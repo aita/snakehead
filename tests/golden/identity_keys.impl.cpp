@@ -134,7 +134,7 @@ snakehead::str snk_h_value_RepoZd_load(Repo* snk_h_self, snakehead::Int k)
     return snakehead::init_rooted(snakehead::make<::snk::functools::CacheInfo>(),
             ::snk::identity_keys::snk_h_hits_RepoZd_load,
             ::snk::identity_keys::snk_h_misses_RepoZd_load,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
             snakehead::len(::snk::identity_keys::snk_h_cache_RepoZd_load));
 }
 
@@ -194,7 +194,7 @@ void snk_h_value_RepoZd_note(Repo* snk_h_self)
     return snakehead::init_rooted(snakehead::make<::snk::functools::CacheInfo>(),
             ::snk::identity_keys::snk_h_hits_RepoZd_note,
             ::snk::identity_keys::snk_h_misses_RepoZd_note,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
             snakehead::len(::snk::identity_keys::snk_h_cache_RepoZd_note));
 }
 

@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file trace_pair_value_structs.cppm trace_pair_value_structs.py
 0 53 main()
-30 9 class Reg:
-42 14 class Move:
+36 9 class Reg:
+48 14 class Move:
 file trace_pair_value_structs.impl.cpp trace_pair_value_structs.py
 0 53 main()
 g 28
@@ -29,13 +29,13 @@ f 50 65 22 assign
 92 38 p = m.pair
 93 39 if p is not None:
 94 40 total += p[0].index + p[1].index
-98 41 total += m.nested[0][1].index + m.nested[1]
-100 42 total += m.wide[0][0].kind + m.wide[1] + m.wide[2]
-102 43 t = m.triple
-103 44 if t is not None:
-104 45 total += t[2].kind
-109 46 print(total)
-110 47 first = moves[0].pair
-112 48 if first is not None:
-113 49 print(first[0], first[1])
-f 69 116 29 main
+97 41 total += m.nested[0][1].index + m.nested[1]
+99 42 total += m.wide[0][0].kind + m.wide[1] + m.wide[2]
+101 43 t = m.triple
+102 44 if t is not None:
+103 45 total += t[2].kind
+108 46 print(total)
+109 47 first = moves[0].pair
+111 48 if first is not None:
+112 49 print(first[0], first[1])
+f 69 115 29 main

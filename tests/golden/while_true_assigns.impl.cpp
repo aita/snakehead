@@ -35,15 +35,15 @@ snakehead::Int halve(snakehead::Int n)
 }
 
 // L13: def first_big(xs: list[int]) -> int | None:
-std::variant<snakehead::Int, std::monostate> first_big(snakehead::list<snakehead::Int> xs)
+snakehead::Optional<snakehead::Int> first_big(snakehead::list<snakehead::Int> xs)
 {
-    SNK_DEF("first_big", 13, std::variant<snakehead::Int, std::monostate>);
+    SNK_DEF("first_big", 13, snakehead::Optional<snakehead::Int>);
 
     snakehead::Int x;
     snakehead::str word;
     while (true) {  SNK_POLL(14);
         if (snakehead::len(xs) == 0) {
-            return std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
+            return snakehead::Optional<snakehead::Int>{snakehead::nothing};
         }
         x = xs.pop();
         if (x > 5) {
@@ -56,7 +56,7 @@ std::variant<snakehead::Int, std::monostate> first_big(snakehead::list<snakehead
         }
     }
     snakehead::print(word);  SNK_CHECK(24);
-    return std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, x};
+    return snakehead::Optional<snakehead::Int>{snakehead::some, x};
 }
 
 // L28: def nested(n: int) -> str:
@@ -152,9 +152,9 @@ snakehead::str guarded(snakehead::list<snakehead::Int> xs)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((std::variant<snakehead::Int, std::monostate>) first_big_1,
-            (std::variant<snakehead::Int, std::monostate>) first_big_2,
-            (std::variant<snakehead::Int, std::monostate>) first_big_3, (snakehead::str) nested_1,
+    SNK_ROOTS((snakehead::Optional<snakehead::Int>) first_big_1,
+            (snakehead::Optional<snakehead::Int>) first_big_2,
+            (snakehead::Optional<snakehead::Int>) first_big_3, (snakehead::str) nested_1,
             (snakehead::str) guarded_1);
 
     while (true) {  SNK_GC_POLL(60);
@@ -169,13 +169,13 @@ void snk_h_top()
     }
 
     // L65: print(top, first_big([7, 5, 1]), first_big([9, 1]), first_big([1]))
-    std::variant<snakehead::Int, std::monostate> first_big_1 =
+    snakehead::Optional<snakehead::Int> first_big_1 =
             ::snk::while_true_assigns::first_big(snakehead::list<snakehead::Int>{7, 5, 1});
             SNK_KEEP(first_big_1); SNK_CHECK(65);
-    std::variant<snakehead::Int, std::monostate> first_big_2 =
+    snakehead::Optional<snakehead::Int> first_big_2 =
             ::snk::while_true_assigns::first_big(snakehead::list<snakehead::Int>{9, 1});
             SNK_KEEP(first_big_2); SNK_CHECK(65);
-    std::variant<snakehead::Int, std::monostate> first_big_3 =
+    snakehead::Optional<snakehead::Int> first_big_3 =
             ::snk::while_true_assigns::first_big(snakehead::list<snakehead::Int>{1});
             SNK_KEEP(first_big_3); SNK_CHECK(65);
     snakehead::print(::snk::while_true_assigns::top,

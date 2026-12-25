@@ -20,6 +20,12 @@ export module reflect_containers;
 
 import snakehead;
 
+namespace snk::reflect_containers {
+
+using snakehead::operator*;
+
+}  // namespace snk::reflect_containers
+
 export namespace snk::reflect_containers {
 
 inline constexpr const char* snk_file_ = "reflect_containers.py";
@@ -139,7 +145,7 @@ struct Bag : snakehead::Object {
     snakehead::list<Point*> points{};
     snakehead::list<Color> colors{};
     snakehead::dict<snakehead::Int, snakehead::str> counts{};
-    std::variant<snakehead::list<snakehead::str>, std::monostate> maybe{};
+    snakehead::Optional<snakehead::list<snakehead::str>> maybe{};
     snakehead::Int n{};
     snakehead::Any loose{};
 
@@ -147,8 +153,8 @@ struct Bag : snakehead::Object {
     void init_(snakehead::list<snakehead::Int> xs, snakehead::dict<snakehead::str, double> names,
             snakehead::list<snakehead::Any> anys, snakehead::list<Point*> points,
             snakehead::list<Color> colors, snakehead::dict<snakehead::Int, snakehead::str> counts,
-            std::variant<snakehead::list<snakehead::str>, std::monostate> maybe =
-            std::variant<snakehead::list<snakehead::str>, std::monostate>{std::in_place_index<1>},
+            snakehead::Optional<snakehead::list<snakehead::str>> maybe =
+            snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::nothing},
             snakehead::Int n = 0, snakehead::Any loose = snakehead::Any());
 
     void trace_fields(snakehead::Tracer& t) const;

@@ -29,7 +29,7 @@ SNK_SMALL std::int32_t Quiet::enter_()
 SNK_SMALL bool Quiet::exit_(const snakehead::Descriptor*, snakehead::BaseException* value,
         snakehead::Traceback* tb)
 {
-    return value != nullptr && tb != nullptr;
+    return value != snakehead::none && tb != snakehead::none;
 }
 
 // L28: def same(x: i32) -> i32:

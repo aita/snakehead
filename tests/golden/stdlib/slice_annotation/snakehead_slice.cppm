@@ -23,6 +23,8 @@ import snakehead;
 
 namespace snk::snakehead_slice {
 
+using snakehead::operator*;
+
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
 {
@@ -55,22 +57,22 @@ export namespace snk::snakehead_slice {
 struct slice : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<snakehead::Int, std::monostate> _start{};
-    std::variant<snakehead::Int, std::monostate> _stop{};
-    std::variant<snakehead::Int, std::monostate> _step{};
+    snakehead::Optional<snakehead::Int> _start{};
+    snakehead::Optional<snakehead::Int> _stop{};
+    snakehead::Optional<snakehead::Int> _step{};
 
     // L12: def __init__(self, a: int | None, *rest: int | None) -> None:
-    void init_(std::variant<snakehead::Int, std::monostate> a,
-            snakehead::tuple_of<std::variant<snakehead::Int, std::monostate>> rest);
+    void init_(snakehead::Optional<snakehead::Int> a,
+            snakehead::tuple_of<snakehead::Optional<snakehead::Int>> rest);
 
     // L21: def start(self) -> int | Any:
-    SNK_SMALL std::variant<snakehead::Int, std::monostate> start();
+    SNK_SMALL snakehead::Optional<snakehead::Int> start();
 
     // L25: def stop(self) -> int | Any:
-    SNK_SMALL std::variant<snakehead::Int, std::monostate> stop();
+    SNK_SMALL snakehead::Optional<snakehead::Int> stop();
 
     // L29: def step(self) -> int | Any:
-    SNK_SMALL std::variant<snakehead::Int, std::monostate> step();
+    SNK_SMALL snakehead::Optional<snakehead::Int> step();
 
     // L32: def __repr__(self) -> str:
     SNK_SMALL snakehead::str repr_();

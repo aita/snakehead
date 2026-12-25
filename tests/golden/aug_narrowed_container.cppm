@@ -16,6 +16,12 @@ export module aug_narrowed_container;
 
 import snakehead;
 
+namespace snk::aug_narrowed_container {
+
+using snakehead::operator*;
+
+}  // namespace snk::aug_narrowed_container
+
 export namespace snk::aug_narrowed_container {
 
 inline constexpr const char* snk_file_ = "aug_narrowed_container.py";
@@ -56,46 +62,45 @@ export namespace snk::aug_narrowed_container {
 struct H : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<snakehead::bytearray, std::monostate> b{};
-    std::variant<snakehead::set<snakehead::Int>, std::monostate> s{};
-    std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate> d{};
+    snakehead::Optional<snakehead::bytearray> b{};
+    snakehead::Optional<snakehead::set<snakehead::Int>> s{};
+    snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>> d{};
     std::variant<snakehead::bytearray, snakehead::Int> u{};
 
     // L7: def __init__(self, b: bytearray | None, s: set[int] | None, d: dict[str, int] | None, u:
     //         bytearray | int) -> None:
-    SNK_SMALL void init_(std::variant<snakehead::bytearray, std::monostate> b,
-            std::variant<snakehead::set<snakehead::Int>, std::monostate> s,
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate> d,
+    SNK_SMALL void init_(snakehead::Optional<snakehead::bytearray> b,
+            snakehead::Optional<snakehead::set<snakehead::Int>> s,
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>> d,
             std::variant<snakehead::bytearray, snakehead::Int> u);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L14: def opt(y: bytearray | None) -> None:
-SNK_SMALL void opt(std::variant<snakehead::bytearray, std::monostate> y);
+SNK_SMALL void opt(snakehead::Optional<snakehead::bytearray> y);
 
 // L21: def uni(y: bytearray | int) -> None:
 SNK_SMALL void uni(std::variant<snakehead::bytearray, snakehead::Int> y);
 
 // L31: def oset(y: set[int] | None) -> None:
-void oset(std::variant<snakehead::set<snakehead::Int>, std::monostate> y);
+void oset(snakehead::Optional<snakehead::set<snakehead::Int>> y);
 
 // L40: def odict(y: dict[str, int] | None) -> None:
-SNK_SMALL void odict(
-        std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate> y);
+SNK_SMALL void odict(snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>> y);
 
 // L46: def field(h: H) -> None:
 void field(H* h);
 
 // L58: def olist(y: list[int] | None) -> None:
-SNK_SMALL void olist(std::variant<snakehead::list<snakehead::Int>, std::monostate> y);
+SNK_SMALL void olist(snakehead::Optional<snakehead::list<snakehead::Int>> y);
 
 // L64: def anys(x: Any) -> None:
 void anys(snakehead::Any x);
 
 // L74: def rebound(y: bytearray | None) -> bytearray | None:
-SNK_SMALL std::variant<snakehead::bytearray, std::monostate> rebound(
-        std::variant<snakehead::bytearray, std::monostate> y);
+SNK_SMALL snakehead::Optional<snakehead::bytearray> rebound(
+        snakehead::Optional<snakehead::bytearray> y);
 
 // L82: def main() -> None:
 void main();

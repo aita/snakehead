@@ -42,6 +42,12 @@ export module collections;
 
 import snakehead;
 
+namespace snk::collections {
+
+using snakehead::operator*;
+
+}  // namespace snk::collections
+
 export namespace snk::collections {
 
 template <class K, class V> struct ChainMap;
@@ -227,9 +233,8 @@ struct ChainMap : snakehead::Object {
     V snk_u_ZuZugetitem_Zu(K key);
 
     // L1117: def get(self, key: K, default: V | None = None) -> V | None:
-    std::variant<V, std::monostate> get(K key,
-            std::variant<V, std::monostate> default_ =
-            std::variant<V, std::monostate>{std::in_place_index<1>});
+    snakehead::Optional<V> get(K key,
+            snakehead::Optional<V> default_ = snakehead::Optional<V>{snakehead::nothing});
 
     // L1123: def __len__(self) -> int:
     snakehead::Int snk_u_ZuZulen_Zu();
@@ -269,8 +274,8 @@ struct ChainMap : snakehead::Object {
     // L1173: def new_child(self, m: dict[K, V] | None = None) -> "ChainMap[K, V]":
     // New ChainMap with a new map followed by all previous maps.
     // If no map is provided, an empty dict is used.
-    ChainMap<K, V>* new_child(std::variant<snakehead::dict<K, V>, std::monostate> m =
-            std::variant<snakehead::dict<K, V>, std::monostate>{std::in_place_index<1>});
+    ChainMap<K, V>* new_child(snakehead::Optional<snakehead::dict<K, V>> m =
+            snakehead::Optional<snakehead::dict<K, V>>{snakehead::nothing});
 
     // L1183: def parents(self) -> "ChainMap[K, V]":
     // New ChainMap from maps[1:].
@@ -382,10 +387,10 @@ template <class K, class V> V ChainMap<K, V>::snk_u_ZuZugetitem_Zu(K key)
 }
 
 // L1117: def get(self, key: K, default: V | None = None) -> V | None:
-template <class K, class V> std::variant<V, std::monostate> ChainMap<K, V>::get(K key,
-        std::variant<V, std::monostate> default_)
+template <class K, class V> snakehead::Optional<V> ChainMap<K, V>::get(K key,
+        snakehead::Optional<V> default_)
 {
-    SNK_LIB_FRAME(std::variant<V, std::monostate>);
+    SNK_LIB_FRAME(snakehead::Optional<V>);
 
     for (snakehead::dict<K, V> mapping : maps) {
         // L1119: if key in mapping:
@@ -395,7 +400,7 @@ template <class K, class V> std::variant<V, std::monostate> ChainMap<K, V>::get(
             // L1120: return mapping[key]
             V item_1 = snakehead::unfilled<V>();
             SNK_REQUIRE(mapping.item(key, item_1), 1120);
-            return std::variant<V, std::monostate>{std::in_place_index<0>, item_1};
+            return snakehead::Optional<V>{snakehead::some, item_1};
         }
     }
     return default_;
@@ -539,13 +544,13 @@ template <class K, class V> ChainMap<K, V>* ChainMap<K, V>::snk_u_ZuZucopy_Zu()
 // If no map is provided, an empty dict is used.
 template <class K,
         class V> ChainMap<K, V>* ChainMap<K, V>::new_child(
-        std::variant<snakehead::dict<K, V>, std::monostate> m)
+        snakehead::Optional<snakehead::dict<K, V>> m)
 {
     SNK_LIB_FRAME(ChainMap<K, V>*);
 
     snakehead::dict<K, V> first;  SNK_ROOTS_IN(snakehead::ctx(), this, m, first);
-    if (m.index() != 1) {
-        first = *std::get_if<0>(&m);  SNK_KEEP(first, m);
+    if (m != snakehead::none) {
+        first = *m;  SNK_KEEP(first, m);
     }
             SNK_DROP(m);
     // L1180: return self._with([first] + self.maps)

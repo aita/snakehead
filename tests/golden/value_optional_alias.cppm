@@ -18,6 +18,12 @@ export module value_optional_alias;
 
 import snakehead;
 
+namespace snk::value_optional_alias {
+
+using snakehead::operator*;
+
+}  // namespace snk::value_optional_alias
+
 export namespace snk::value_optional_alias {
 
 inline constexpr const char* snk_file_ = "value_optional_alias.py";
@@ -74,11 +80,11 @@ struct Reg {
 struct Mem : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<Reg, std::monostate> base{};
+    snakehead::Optional<Reg> base{};
     snakehead::Int disp{};
 
     // (the __init__ @dataclass generates)
-    void init_(std::variant<Reg, std::monostate> base, snakehead::Int disp);
+    void init_(snakehead::Optional<Reg> base, snakehead::Int disp);
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const;
@@ -91,8 +97,7 @@ struct Mem : snakehead::Object {
 
 // L22: def describe(r: OptReg = None) -> str:
 SNK_SMALL snakehead::str describe(
-        std::variant<Reg, std::monostate> r =
-        std::variant<Reg, std::monostate>{std::in_place_index<1>});
+        snakehead::Optional<Reg> r = snakehead::Optional<Reg>{snakehead::nothing});
 
 // L26: def run() -> None:
 void run();

@@ -39,6 +39,8 @@ import threading;
 
 namespace snk::concurrent::futures::thread {
 
+using snakehead::operator*;
+
 // L43: class _Work:
 // A call to make: its future, whatever its type.
 struct Work_ : snakehead::Object {
@@ -146,8 +148,8 @@ struct ThreadPoolExecutor : snakehead::Object {
     bool _shutdown{};
     snakehead::str _thread_name_prefix{};
 
-    void init_(std::variant<snakehead::Int, std::monostate> max_workers =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+    void init_(snakehead::Optional<snakehead::Int> max_workers =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
             snakehead::str thread_name_prefix = "");
 
     void _put(Work_* work);
@@ -225,7 +227,7 @@ struct _results final : snakehead::Generator<T, snakehead::NoneType, snakehead::
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::sent;
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
     snakehead::list<::snk::concurrent::futures::_base::Future<T>*> futures;
-    std::variant<double, std::monostate> timeout;
+    snakehead::Optional<double> timeout;
     double end_time;
     ::snk::concurrent::futures::_base::Future<T>* future = nullptr;
     T result = snakehead::unset<T>();
@@ -238,7 +240,7 @@ struct _results final : snakehead::Generator<T, snakehead::NoneType, snakehead::
     snakehead::BaseException* fprev_1 = nullptr;
 
     _results(snakehead::list<::snk::concurrent::futures::_base::Future<T>*> futures,
-            std::variant<double, std::monostate> timeout, double end_time);
+            snakehead::Optional<double> timeout, double end_time);
 
     // L317: try (finally): the body, to its next yield (false when it ends)
     bool body_1(T& out);
@@ -261,7 +263,7 @@ struct _results final : snakehead::Generator<T, snakehead::NoneType, snakehead::
 
 template <class T> _results<T>::_results(
         snakehead::list<::snk::concurrent::futures::_base::Future<T>*> futures,
-        std::variant<double, std::monostate> timeout, double end_time)
+        snakehead::Optional<double> timeout, double end_time)
     : futures(futures),
       timeout(timeout),
       end_time(end_time)
@@ -285,9 +287,9 @@ template <class T> bool _results<T>::body_1(T& out)
                 {
                     // L321: result = future.result(None if timeout is None else end_time -
                     //         time.monotonic())
-                    T result_2 = future->result(timeout.index() == 1
-                            ? std::variant<double, std::monostate>{std::in_place_index<1>}
-                            : std::variant<double, std::monostate>{std::in_place_index<0>,
+                    T result_2 = future->result(timeout == snakehead::none
+                            ? snakehead::Optional<double>{snakehead::nothing}
+                            : snakehead::Optional<double>{snakehead::some,
                             end_time - snakehead::time::perf_counter()});
                     if (snakehead::raised())
                         return;
@@ -749,7 +751,7 @@ template <class T, class R> void _done1(::snk::concurrent::futures::_base::Futur
 namespace snk::concurrent::futures::thread {
 
 // L330: def _end_time(timeout: float | None) -> float:
-SNK_SMALL double _end_time(std::variant<double, std::monostate> timeout);
+SNK_SMALL double _end_time(snakehead::Optional<double> timeout);
 
 }  // namespace snk::concurrent::futures::thread
 
@@ -759,8 +761,8 @@ export namespace snk::concurrent::futures::thread {
 //         timeout: float | None = None, chunksize: int = 1) -> Iterator[T]:
 template <class A, class T> snakehead::Iterator<T>* _map1(ThreadPoolExecutor* executor,
         snakehead::fn<T(A)> fn, snakehead::Iterator<A>* xs,
-        std::variant<double, std::monostate> timeout =
-        std::variant<double, std::monostate>{std::in_place_index<1>}, snakehead::Int chunksize = 1)
+        snakehead::Optional<double> timeout = snakehead::Optional<double>{snakehead::nothing},
+        snakehead::Int chunksize = 1)
 {
     SNK_LIB_FRAME(snakehead::Iterator<T>*);
 
@@ -788,8 +790,8 @@ template <class A, class T> snakehead::Iterator<T>* _map1(ThreadPoolExecutor* ex
 //         ys: Iterable[B], *, timeout: float | None = None, chunksize: int = 1) -> Iterator[T]:
 template <class A, class B, class T> snakehead::Iterator<T>* _map2(ThreadPoolExecutor* executor,
         snakehead::fn<T(A, B)> fn, snakehead::Iterator<A>* xs, snakehead::Iterator<B>* ys,
-        std::variant<double, std::monostate> timeout =
-        std::variant<double, std::monostate>{std::in_place_index<1>}, snakehead::Int chunksize = 1)
+        snakehead::Optional<double> timeout = snakehead::Optional<double>{snakehead::nothing},
+        snakehead::Int chunksize = 1)
 {
     SNK_LIB_FRAME(snakehead::Iterator<T>*);
 

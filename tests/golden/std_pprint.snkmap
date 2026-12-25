@@ -1,53 +1,53 @@
 snakehead-sourcemap 1
 file pprint.cppm ../../stdlib/pprint.py
-61 45 class _Output:
-74 52 class _Text:
-99 105 class _safe_key:
-119 145 class PrettyPrinter:
-g 303
-304 145 class PrettyPrinter:
-g 323
-324 145 class PrettyPrinter:
-g 326
-327 145 class PrettyPrinter:
-g 329
-330 145 class PrettyPrinter:
-g 351
-352 145 class PrettyPrinter:
-g 354
-355 145 class PrettyPrinter:
-g 438
-439 145 class PrettyPrinter:
-g 458
-459 145 class PrettyPrinter:
-g 461
-462 145 class PrettyPrinter:
-g 464
-465 145 class PrettyPrinter:
-g 467
-468 145 class PrettyPrinter:
-g 470
-471 145 class PrettyPrinter:
-g 474
-475 145 class PrettyPrinter:
-g 478
-479 145 class PrettyPrinter:
-g 482
-483 145 class PrettyPrinter:
-g 486
-487 145 class PrettyPrinter:
-g 490
-491 145 class PrettyPrinter:
-g 494
-495 145 class PrettyPrinter:
-g 498
-499 145 class PrettyPrinter:
-g 502
-503 145 class PrettyPrinter:
-g 505
-506 145 class PrettyPrinter:
-g 508
-509 145 class PrettyPrinter:
+63 45 class _Output:
+76 52 class _Text:
+101 105 class _safe_key:
+121 145 class PrettyPrinter:
+g 305
+306 145 class PrettyPrinter:
+g 325
+326 145 class PrettyPrinter:
+g 328
+329 145 class PrettyPrinter:
+g 331
+332 145 class PrettyPrinter:
+g 353
+354 145 class PrettyPrinter:
+g 356
+357 145 class PrettyPrinter:
+g 440
+441 145 class PrettyPrinter:
+g 460
+461 145 class PrettyPrinter:
+g 463
+464 145 class PrettyPrinter:
+g 466
+467 145 class PrettyPrinter:
+g 469
+470 145 class PrettyPrinter:
+g 472
+473 145 class PrettyPrinter:
+g 476
+477 145 class PrettyPrinter:
+g 480
+481 145 class PrettyPrinter:
+g 484
+485 145 class PrettyPrinter:
+g 488
+489 145 class PrettyPrinter:
+g 492
+493 145 class PrettyPrinter:
+g 496
+497 145 class PrettyPrinter:
+g 500
+501 145 class PrettyPrinter:
+g 504
+505 145 class PrettyPrinter:
+g 507
+508 145 class PrettyPrinter:
+g 510
+511 145 class PrettyPrinter:
 file pprint.impl.cpp ../../stdlib/pprint.py
 56 48 def write(self, text):
 60 49 print(text, end="")

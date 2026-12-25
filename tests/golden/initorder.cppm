@@ -109,8 +109,8 @@ inline snakehead::Int NEXT{};
 inline snakehead::fn<snakehead::Int(snakehead::Int)> PICK{};
 inline snakehead::Int DOUBLE{};
 inline snakehead::Int TRIPLE{};
-inline std::variant<snakehead::list<snakehead::Int>, std::monostate> NOTHING =
-        std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::monostate{}};
+inline snakehead::Optional<snakehead::list<snakehead::Int>> NOTHING =
+        snakehead::Optional<snakehead::list<snakehead::Int>>{std::monostate{}};
 inline snakehead::frozenset<snakehead::str> KINDS = snakehead::frozenset<snakehead::str>(nullptr);
 inline snakehead::dict<snakehead::str, snakehead::fn<snakehead::Int()>> HANDLERS =
         snakehead::dict<snakehead::str, snakehead::fn<snakehead::Int()>>::of_object(nullptr);

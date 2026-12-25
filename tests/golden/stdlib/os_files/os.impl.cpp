@@ -1485,14 +1485,13 @@ namespace snk::os {
 
 // L275: def __init__(self, path: str, listed: tuple[str, list[str], list[str]] | None) -> None:
 SNK_SMALL void Place_::init_(snakehead::str path,
-        std::variant<std::tuple<snakehead::str, snakehead::list<snakehead::str>,
-        snakehead::list<snakehead::str>>, std::monostate> listed)
+        snakehead::Optional<std::tuple<snakehead::str, snakehead::list<snakehead::str>,
+        snakehead::list<snakehead::str>>> listed)
 {
     this->path = snakehead::stored<snakehead::str>(this, path);
     this->listed =
-            snakehead::stored<std::variant<std::tuple<snakehead::str,
-            snakehead::list<snakehead::str>, snakehead::list<snakehead::str>>,
-            std::monostate>>(this, listed);
+            snakehead::stored<snakehead::Optional<std::tuple<snakehead::str,
+            snakehead::list<snakehead::str>, snakehead::list<snakehead::str>>>>(this, listed);
 }
 
 }  // namespace snk::os
@@ -1523,15 +1522,15 @@ bool walk::snk_h_step(
         fspath_1 = ::snk::snakehead_files::fspath(top);  SNK_LEAVE_PASS();
         left = snakehead::list<Place_*>{
                 snakehead::init(snakehead::make<Place_>(), fspath_1,
-                std::variant<std::tuple<snakehead::str, snakehead::list<snakehead::str>,
-                snakehead::list<snakehead::str>>, std::monostate>{std::in_place_index<1>})};
+                snakehead::Optional<std::tuple<snakehead::str, snakehead::list<snakehead::str>,
+                snakehead::list<snakehead::str>>>{snakehead::nothing})};
         while (snakehead::len(left) != 0) {
             place = left.pop();
             here = place->path;
             listed = place->listed;
-            if (listed.index() != 1) {
+            if (listed != snakehead::none) {
                 // L327: yield listed
-                out = *std::get_if<0>(&listed);  SNK_KEEP(out);
+                out = *listed;  SNK_KEEP(out);
                 state = 1;
                 return true;
             case 1:;  SNK_LEAVE_PASS();
@@ -1555,7 +1554,7 @@ bool walk::snk_h_step(
                 }
             } SNK_EXCEPT(snakehead::OSError, e) {
                 failed = true;
-                if (onerror != nullptr) {
+                if (onerror != snakehead::none) {
                     onerror(e);
                     if (snakehead::raised())
                         return;
@@ -1653,17 +1652,17 @@ bool walk::snk_h_step(
                     }
                     if (or_2) {
                         left.append(snakehead::init(snakehead::make<Place_>(), p,
-                                std::variant<std::tuple<snakehead::str,
-                                snakehead::list<snakehead::str>, snakehead::list<snakehead::str>>,
-                                std::monostate>{std::in_place_index<1>}));
+                                snakehead::Optional<std::tuple<snakehead::str,
+                                snakehead::list<snakehead::str>,
+                                snakehead::list<snakehead::str>>>{snakehead::nothing}));
                     }
                 }
                         SNK_LEAVE_PASS();
             } else {
                 left.append(snakehead::init(snakehead::make<Place_>(), here,
-                        std::variant<std::tuple<snakehead::str, snakehead::list<snakehead::str>,
-                        snakehead::list<snakehead::str>>,
-                        std::monostate>{std::in_place_index<0>,
+                        snakehead::Optional<std::tuple<snakehead::str,
+                        snakehead::list<snakehead::str>,
+                        snakehead::list<snakehead::str>>>{snakehead::some,
                         std::tuple<snakehead::str, snakehead::list<snakehead::str>,
                         snakehead::list<snakehead::str>>{here, dirs, files}}));
                 // L362: for p in reversed(below):
@@ -1671,9 +1670,9 @@ bool walk::snk_h_step(
                 generator_2 = snakehead::reversed_list(below);
                 while (generator_2->next(p)) {
                     left.append(snakehead::init(snakehead::make<Place_>(), p,
-                            std::variant<std::tuple<snakehead::str, snakehead::list<snakehead::str>,
-                            snakehead::list<snakehead::str>>,
-                            std::monostate>{std::in_place_index<1>}));
+                            snakehead::Optional<std::tuple<snakehead::str,
+                            snakehead::list<snakehead::str>,
+                            snakehead::list<snakehead::str>>>{snakehead::nothing}));
                 }
                         SNK_LEAVE_PASS();
             }
@@ -2030,7 +2029,7 @@ SNK_SMALL snakehead::list<snakehead::str> listdir(
 
     // L178: return _entries("." if path is None else fspath(path))[1]
     snakehead::str value_1;  SNK_ROOTS_IN(snakehead::ctx(), path, value_1);
-    if (path.index() == 2) {
+    if (path == snakehead::none) {
         value_1 = ".";  SNK_KEEP(value_1);
     } else {
         snakehead::str fspath_1 = ::snk::snakehead_files::fspath(
@@ -2095,7 +2094,7 @@ ScandirIterator* scandir(
                     (snakehead::RangeLoop<true>) snk_h_v_i_269_27_range_1,
                     (snakehead::Int) snk_h_v_i_269_27_big_1, (snakehead::str) name_1,
                     (snakehead::str) item_1, (snakehead::str) name, (snakehead::str) item_2);
-    if (path.index() == 2) {
+    if (path == snakehead::none) {
         value_1 = ".";  SNK_KEEP(value_1);
     } else {
         snakehead::str fspath_1 = ::snk::snakehead_files::fspath(
@@ -2318,8 +2317,8 @@ SNK_SMALL bool access(std::variant<::snk::snakehead_files::PathLike*, snakehead:
 // If times is None and ns is unspecified, utime uses the current time.
 // Specifying tuples for both times and ns is an error.
 void utime(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path,
-        std::variant<std::pair<double, double>, std::monostate> times,
-        std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate> ns)
+        snakehead::Optional<std::pair<double, double>> times,
+        snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>> ns)
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS_IN(snakehead::ctx(), path, ns, (snakehead::str) p, (snakehead::Int) r,
@@ -2328,31 +2327,29 @@ void utime(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path,
             (snakehead::bytes) encode_path_3);
 
     snakehead::str p = ::snk::snakehead_files::fspath(path);  SNK_KEEP(p); SNK_CHECK(471);
-    if (times.index() != 1 && ns.index() != 1) {
+    if (times != snakehead::none && ns != snakehead::none) {
         // L473: raise ValueError("utime: you may specify either 'times' or 'ns' but not both")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(
                 snakehead::box(snakehead::str(
                 "utime: you may specify either 'times' or 'ns' but not both"))), 473);
     }
     snakehead::Int r;  SNK_KEEP(r);
-    if (ns.index() != 1) {
+    if (ns != snakehead::none) {
         // L475: r = lib.sys_utime(encode_path(p), ns[0], ns[1], 0)
         snakehead::bytes encode_path_1 = ::snk::snakehead_files::encode_path(p);  SNK_CHECK(475);
         snakehead::ffi::CData* a0 = snakehead::ffi::of_bytes(encode_path_1);  SNK_KEEP(a0);
         r = snakehead::ffi::int_result(
-                snakehead::host_call(ffi_fn_snakehead_system_sys_utime_, a0,
-                std::get<0>(*std::get_if<0>(&ns)), std::get<1>(*std::get_if<0>(&ns)),
-                snakehead::Int(0)));  SNK_KEEP(r, a0, ns); SNK_DROP(a0); SNK_CHECK(475);
-    } else if (times.index() != 1) {
+                snakehead::host_call(ffi_fn_snakehead_system_sys_utime_, a0, std::get<0>(*ns),
+                std::get<1>(*ns), snakehead::Int(0)));
+                SNK_KEEP(r, a0, ns); SNK_DROP(a0); SNK_CHECK(475);
+    } else if (times != snakehead::none) {
         // L477: r = lib.sys_utime(encode_path(p), _nanoseconds(times[0]), _nanoseconds(times[1]),
         //         0)
         snakehead::bytes encode_path_2 = ::snk::snakehead_files::encode_path(p);  SNK_CHECK(477);
         snakehead::ffi::CData* a0_1 = snakehead::ffi::of_bytes(encode_path_2);  SNK_KEEP(a0_1);
-        snakehead::Int _nanoseconds_1 =
-                ::snk::os::_nanoseconds(std::get<0>(*std::get_if<0>(&times)));
+        snakehead::Int _nanoseconds_1 = ::snk::os::_nanoseconds(std::get<0>(*times));
                 SNK_KEEP(_nanoseconds_1); SNK_CHECK(477);
-        snakehead::Int _nanoseconds_2 =
-                ::snk::os::_nanoseconds(std::get<1>(*std::get_if<0>(&times)));
+        snakehead::Int _nanoseconds_2 = ::snk::os::_nanoseconds(std::get<1>(*times));
                 SNK_KEEP(_nanoseconds_2); SNK_CHECK(477);
         r = snakehead::ffi::int_result(
                 snakehead::host_call(ffi_fn_snakehead_system_sys_utime_, a0_1, _nanoseconds_1,
@@ -2603,8 +2600,8 @@ std::pair<snakehead::Int, snakehead::Int> pipe()
 // Get an environment variable, return None if it doesn't exist.
 // The optional second argument can specify an alternate default.
 // key, default and the result are str.
-SNK_SMALL std::variant<snakehead::str, std::monostate> getenv(snakehead::str key,
-        std::variant<snakehead::str, std::monostate> default_)
+SNK_SMALL snakehead::Optional<snakehead::str> getenv(snakehead::str key,
+        snakehead::Optional<snakehead::str> default_)
 {
     return ::snk::snakehead_osbase::environ_->get(key, default_);
 }
@@ -2663,14 +2660,14 @@ snakehead::bytes urandom(snakehead::Int size)
 // Return the number of logical CPUs in the system.
 //
 // Return None if indeterminable.
-SNK_SMALL std::variant<snakehead::Int, std::monostate> cpu_count()
+SNK_SMALL snakehead::Optional<snakehead::Int> cpu_count()
 {
-    SNK_LIB_FRAME(std::variant<snakehead::Int, std::monostate>);
+    SNK_LIB_FRAME(snakehead::Optional<snakehead::Int>);
 
     snakehead::Int n = snakehead::ffi::int_result(
             snakehead::host_call(ffi_fn_snakehead_system_sys_cpus_));  SNK_CHECK(678);
-    return n > 0 ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, n}
-            : std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
+    return n > 0 ? snakehead::Optional<snakehead::Int>{snakehead::some, n}
+            : snakehead::Optional<snakehead::Int>{snakehead::nothing};
 }
 
 // L682: def strerror(code: int, /) -> str:

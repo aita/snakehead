@@ -1342,8 +1342,8 @@ void snk_h_top()
     ::snk::ntpath::sep = snakehead::stored_global<snakehead::str>("\\");
     ::snk::ntpath::pathsep = snakehead::stored_global<snakehead::str>(";");
     ::snk::ntpath::defpath = snakehead::stored_global<snakehead::str>(".;C:\\bin");
-    ::snk::ntpath::altsep = snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "/"});
+    ::snk::ntpath::altsep = snakehead::stored_global<snakehead::Optional<snakehead::str>>(
+            snakehead::Optional<snakehead::str>{snakehead::some, "/"});
     ::snk::ntpath::devnull = snakehead::stored_global<snakehead::str>("nul");
 
     // L169: _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]

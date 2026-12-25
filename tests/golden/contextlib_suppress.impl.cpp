@@ -58,7 +58,7 @@ bool Only::exit_(const snakehead::Descriptor* exc_type, snakehead::BaseException
     SNK_DEF("__exit__", 39, bool);
 
     snakehead::Unrooted unrooted_;
-    if (exc_type == nullptr) {
+    if (exc_type == snakehead::none) {
         return false;
     }
             SNK_ROOTS(this);

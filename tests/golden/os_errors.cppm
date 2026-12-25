@@ -16,6 +16,12 @@ export module os_errors;
 
 import snakehead;
 
+namespace snk::os_errors {
+
+using snakehead::operator*;
+
+}  // namespace snk::os_errors
+
 export namespace snk::os_errors {
 
 inline constexpr const char* snk_file_ = "os_errors.py";

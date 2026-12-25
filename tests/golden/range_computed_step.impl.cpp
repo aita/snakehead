@@ -1064,7 +1064,7 @@ void snk_h_top()
     snakehead::print("a", 1);  SNK_GC();
     snakehead::flush_printed(false);  SNK_GC();
     snakehead::print_with(" ", "", "b");  SNK_GC();
-    bool snk_h_part_flush_73_26 = nullptr == nullptr;
+    bool snk_h_part_flush_73_26 = nullptr == snakehead::none;
     snakehead::print_with("-", "\n", "c");  SNK_GC();
     if (snk_h_part_flush_73_26) {
         snakehead::flush_printed(false);  SNK_GC();

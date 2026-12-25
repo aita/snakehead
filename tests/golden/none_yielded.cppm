@@ -15,6 +15,12 @@ export module none_yielded;
 
 import snakehead;
 
+namespace snk::none_yielded {
+
+using snakehead::operator*;
+
+}  // namespace snk::none_yielded
+
 export namespace snk::none_yielded {
 
 inline constexpr const char* snk_file_ = "none_yielded.py";
@@ -119,14 +125,14 @@ struct beats final
 // (a generator named as a member of the runtime's base class)
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct snk_u_returned final
-        : snakehead::Generator<snakehead::Int, std::variant<snakehead::Int, std::monostate>,
+        : snakehead::Generator<snakehead::Int, snakehead::Optional<snakehead::Int>,
         snakehead::Int> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     snakehead::Int n;
-    std::variant<snakehead::Int, std::monostate> got;
+    snakehead::Optional<snakehead::Int> got;
 
     explicit snk_u_returned(snakehead::Int n);
 

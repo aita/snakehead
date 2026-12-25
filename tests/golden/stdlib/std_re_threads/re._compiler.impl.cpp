@@ -814,8 +814,8 @@ void _compile(snakehead::list<snakehead::Int> code, ::snk::re::_parser::SubPatte
                                     "looks too much behind",
                                     std::variant<snakehead::bytes, snakehead::str, std::monostate>{
                                     std::in_place_index<2>},
-                                    std::variant<snakehead::Int, std::monostate>{
-                                    std::in_place_index<1>});  SNK_CHECK(191);
+                                    snakehead::Optional<snakehead::Int>{snakehead::nothing});
+                                    SNK_CHECK(191);
                             SNK_RAISE(patternerror_1, 191);
                         }
                         if (lo != hi) {
@@ -826,8 +826,8 @@ void _compile(snakehead::list<snakehead::Int> code, ::snk::re::_parser::SubPatte
                                     "look-behind requires fixed-width pattern",
                                     std::variant<snakehead::bytes, snakehead::str, std::monostate>{
                                     std::in_place_index<2>},
-                                    std::variant<snakehead::Int, std::monostate>{
-                                    std::in_place_index<1>});  SNK_CHECK(193);
+                                    snakehead::Optional<snakehead::Int>{snakehead::nothing});
+                                    SNK_CHECK(193);
                             SNK_RAISE(patternerror_2, 193);
                         }
                         code.append(lo);
@@ -908,7 +908,8 @@ void _compile(snakehead::list<snakehead::Int> code, ::snk::re::_parser::SubPatte
                     ::snk::re::_compiler::_compile(code, get_sub_3, flags);  SNK_CHECK(240);
                     ::snk::re::_parser::SubPattern* item_no = snakehead::load(item->other);
                             SNK_KEEP(item_no);
-                    if (item_no != nullptr && snakehead::len(snakehead::load(item_no->data)) > 0) {
+                    if (item_no != snakehead::none &&
+                            snakehead::len(snakehead::load(item_no->data)) > 0) {
                         code.append(::snk::re::_constants::JUMP);
                         std::int64_t skipno = snakehead::len(code).value();
                         code.append(0);
@@ -934,7 +935,7 @@ void _compile(snakehead::list<snakehead::Int> code, ::snk::re::_parser::SubPatte
                             snakehead::format("internal: unsupported operand type ", item_1),
                             std::variant<snakehead::bytes, snakehead::str, std::monostate>{
                             std::in_place_index<2>},
-                            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+                            snakehead::Optional<snakehead::Int>{snakehead::nothing});
                             SNK_KEEP(item_1); SNK_DROP(item_1); SNK_CHECK(252);
                     SNK_RAISE(patternerror_3, 252);
                 }
@@ -990,7 +991,7 @@ void _compile_charset(snakehead::list<::snk::re::_parser::Item*> charset, snakeh
                     snakehead::format("internal: unsupported set operator ", item_1),
                     std::variant<snakehead::bytes, snakehead::str, std::monostate>{
                     std::in_place_index<2>},
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+                    snakehead::Optional<snakehead::Int>{snakehead::nothing});
                     SNK_KEEP(item_1); SNK_DROP(item_1); SNK_CHECK(280);
             SNK_RAISE(patternerror_1, 280);
         }
@@ -1155,12 +1156,12 @@ std::pair<snakehead::list<::snk::re::_parser::Item*>, bool> _optimize_charset(
                 } else if (av != snakehead::load(item->arg)) {
                     item = snakehead::init(snakehead::make<::snk::re::_parser::Item>(),
                             ::snk::re::_constants::LITERAL, av, 0, 0,
-                            std::variant<snakehead::list<::snk::re::_parser::Item*>,
-                            std::monostate>{std::in_place_index<1>}, nullptr, nullptr,
-                            std::variant<snakehead::list<::snk::re::_parser::SubPattern*>,
-                            std::monostate>{std::in_place_index<1>},
-                            std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                            std::in_place_index<1>});  SNK_KEEP(item);
+                            snakehead::Optional<snakehead::list<::snk::re::_parser::Item*>>{
+                            snakehead::nothing}, nullptr, nullptr,
+                            snakehead::Optional<snakehead::list<::snk::re::_parser::SubPattern*>>{
+                            snakehead::nothing},
+                            snakehead::Optional<snakehead::list<snakehead::Int>>{
+                            snakehead::nothing});  SNK_KEEP(item);
                 }
             } else if (op == ::snk::re::_constants::RANGE) {
                 fits = ::snk::re::_compiler::_put_range(charmap, snakehead::load(item->lo),
@@ -1177,19 +1178,19 @@ std::pair<snakehead::list<::snk::re::_parser::Item*>, bool> _optimize_charset(
                 if (op == ::snk::re::_constants::CATEGORY) {
                     for (::snk::re::_parser::Item* t : tail) {  SNK_KEEP(t);
                         if (snakehead::load(t->op) == ::snk::re::_constants::CATEGORY &&
-                                snakehead::load(t->arg) == ::snk::re::_constants::ch_negate(
-                                snakehead::load(item->arg))) {
+                                snakehead::load(t->arg) ==
+                                ::snk::re::_constants::ch_negate(snakehead::load(item->arg))) {
                             return {snakehead::len(out_) != 0
                                     ? snakehead::list<::snk::re::_parser::Item*>()
                                     : snakehead::list<::snk::re::_parser::Item*>{
                                     snakehead::init(snakehead::make<::snk::re::_parser::Item>(),
                                     ::snk::re::_constants::NEGATE, 0, 0, 0,
-                                    std::variant<snakehead::list<::snk::re::_parser::Item*>,
-                                    std::monostate>{std::in_place_index<1>}, nullptr, nullptr,
-                                    std::variant<snakehead::list<::snk::re::_parser::SubPattern*>,
-                                    std::monostate>{std::in_place_index<1>},
-                                    std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                                    std::in_place_index<1>})}, false};
+                                    snakehead::Optional<snakehead::list<::snk::re::_parser::Item*>>{
+                                    snakehead::nothing}, nullptr, nullptr,
+                                    snakehead::Optional<snakehead::list<::snk::re::_parser::SubPattern*>>{
+                                    snakehead::nothing},
+                                    snakehead::Optional<snakehead::list<snakehead::Int>>{
+                                    snakehead::nothing})}, false};
                         }
                     }
                 }
@@ -1211,12 +1212,12 @@ std::pair<snakehead::list<::snk::re::_parser::Item*>, bool> _optimize_charset(
                         item = snakehead::init(snakehead::make<::snk::re::_parser::Item>(),
                                 ::snk::re::_constants::RANGE_UNI_IGNORE, 0,
                                 snakehead::load(item->lo), snakehead::load(item->hi),
-                                std::variant<snakehead::list<::snk::re::_parser::Item*>,
-                                std::monostate>{std::in_place_index<1>}, nullptr, nullptr,
-                                std::variant<snakehead::list<::snk::re::_parser::SubPattern*>,
-                                std::monostate>{std::in_place_index<1>},
-                                std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                                std::in_place_index<1>});  SNK_KEEP(item);
+                                snakehead::Optional<snakehead::list<::snk::re::_parser::Item*>>{
+                                snakehead::nothing}, nullptr, nullptr,
+                                snakehead::Optional<snakehead::list<::snk::re::_parser::SubPattern*>>{
+                                snakehead::nothing},
+                                snakehead::Optional<snakehead::list<snakehead::Int>>{
+                                snakehead::nothing});  SNK_KEEP(item);
                     }
                     hascased = true;
                 } else if (!hascased && ::snk::re::_compiler::_iscased(mode,
@@ -1259,21 +1260,19 @@ std::pair<snakehead::list<::snk::re::_parser::Item*>, bool> _optimize_charset(
             if (q - p == 1) {
                 out_.append(snakehead::init(snakehead::make<::snk::re::_parser::Item>(),
                         ::snk::re::_constants::LITERAL, p, 0, 0,
-                        std::variant<snakehead::list<::snk::re::_parser::Item*>, std::monostate>{
-                        std::in_place_index<1>}, nullptr, nullptr,
-                        std::variant<snakehead::list<::snk::re::_parser::SubPattern*>,
-                        std::monostate>{std::in_place_index<1>},
-                        std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                        std::in_place_index<1>}));
+                        snakehead::Optional<snakehead::list<::snk::re::_parser::Item*>>{
+                        snakehead::nothing}, nullptr, nullptr,
+                        snakehead::Optional<snakehead::list<::snk::re::_parser::SubPattern*>>{
+                        snakehead::nothing},
+                        snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing}));
             } else {
                 out_.append(snakehead::init(snakehead::make<::snk::re::_parser::Item>(),
                         ::snk::re::_constants::RANGE, 0, p, q - 1,
-                        std::variant<snakehead::list<::snk::re::_parser::Item*>, std::monostate>{
-                        std::in_place_index<1>}, nullptr, nullptr,
-                        std::variant<snakehead::list<::snk::re::_parser::SubPattern*>,
-                        std::monostate>{std::in_place_index<1>},
-                        std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                        std::in_place_index<1>}));
+                        snakehead::Optional<snakehead::list<::snk::re::_parser::Item*>>{
+                        snakehead::nothing}, nullptr, nullptr,
+                        snakehead::Optional<snakehead::list<::snk::re::_parser::SubPattern*>>{
+                        snakehead::nothing},
+                        snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing}));
             }
         }
         out_.extend(tail);  SNK_KEEP(tail);
@@ -1290,12 +1289,12 @@ std::pair<snakehead::list<::snk::re::_parser::Item*>, bool> _optimize_charset(
                 SNK_CHECK(427);
         out_.append(snakehead::init(snakehead::make<::snk::re::_parser::Item>(),
                 ::snk::re::_constants::CHARSET, 0, 0, 0,
-                std::variant<snakehead::list<::snk::re::_parser::Item*>, std::monostate>{
-                std::in_place_index<1>}, nullptr, nullptr,
-                std::variant<snakehead::list<::snk::re::_parser::SubPattern*>, std::monostate>{
-                std::in_place_index<1>},
-                std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                std::in_place_index<0>, _mk_bitmap_1}));
+                snakehead::Optional<snakehead::list<::snk::re::_parser::Item*>>{snakehead::nothing},
+                nullptr, nullptr,
+                snakehead::Optional<snakehead::list<::snk::re::_parser::SubPattern*>>{
+                snakehead::nothing},
+                snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::some,
+                _mk_bitmap_1}));
         out_.extend(tail);  SNK_KEEP(tail);
         return {out_, hascased};
     }
@@ -1345,12 +1344,12 @@ std::pair<snakehead::list<::snk::re::_parser::Item*>, bool> _optimize_charset(
     data.extend(_mk_bitmap_2);
     out_.append(snakehead::init(snakehead::make<::snk::re::_parser::Item>(),
             ::snk::re::_constants::BIGCHARSET, 0, 0, 0,
-            std::variant<snakehead::list<::snk::re::_parser::Item*>, std::monostate>{
-            std::in_place_index<1>}, nullptr, nullptr,
-            std::variant<snakehead::list<::snk::re::_parser::SubPattern*>, std::monostate>{
-            std::in_place_index<1>},
-            std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<0>,
-            data}));  SNK_DROP(data);
+            snakehead::Optional<snakehead::list<::snk::re::_parser::Item*>>{snakehead::nothing},
+            nullptr, nullptr,
+            snakehead::Optional<snakehead::list<::snk::re::_parser::SubPattern*>>{
+            snakehead::nothing},
+            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::some, data}));
+            SNK_DROP(data);
     out_.extend(tail);  SNK_KEEP(tail);
     return {out_, hascased};
 }
@@ -1628,10 +1627,10 @@ SNK_SMALL snakehead::Int _ignore_mode(snakehead::Int flags)
 }
 
 // L563: def _get_charset_prefix(pattern: SubPattern, flags: int) -> list[Item] | None:
-std::variant<snakehead::list<::snk::re::_parser::Item*>, std::monostate> _get_charset_prefix(
+snakehead::Optional<snakehead::list<::snk::re::_parser::Item*>> _get_charset_prefix(
         ::snk::re::_parser::SubPattern* pattern, snakehead::Int flags)
 {
-    SNK_LIB_FRAME(std::variant<snakehead::list<::snk::re::_parser::Item*>, std::monostate>);
+    SNK_LIB_FRAME(snakehead::Optional<snakehead::list<::snk::re::_parser::Item*>>);
     SNK_ROOTS_IN(snakehead::ctx(), pattern, flags, (::snk::re::_parser::Item*) first,
             (snakehead::Int) mode, (::snk::re::_parser::Item*) item,
             (snakehead::list<::snk::re::_parser::Item*>) members,
@@ -1640,8 +1639,8 @@ std::variant<snakehead::list<::snk::re::_parser::Item*>, std::monostate> _get_ch
     ::snk::re::_parser::Item* first;
     while (true) {
         if (snakehead::len(snakehead::load(pattern->data)) == 0) {
-            return std::variant<snakehead::list<::snk::re::_parser::Item*>, std::monostate>{
-                    std::in_place_index<1>};
+            return snakehead::Optional<snakehead::list<::snk::re::_parser::Item*>>{
+                    snakehead::nothing};
         }
         // L567: first = pattern.data[0]
         ::snk::re::_parser::Item* item_1 = nullptr;
@@ -1655,8 +1654,8 @@ std::variant<snakehead::list<::snk::re::_parser::Item*>, std::monostate> _get_ch
         pattern = first->get_sub();  SNK_KEEP(pattern); SNK_CHECK(571);
         if (static_cast<std::int64_t>(flags.low_bits() & 2ULL) != 0 &&
                 static_cast<std::int64_t>(flags.low_bits() & 4ULL) != 0) {
-            return std::variant<snakehead::list<::snk::re::_parser::Item*>, std::monostate>{
-                    std::in_place_index<1>};
+            return snakehead::Optional<snakehead::list<::snk::re::_parser::Item*>>{
+                    snakehead::nothing};
         }
     }
             SNK_DROP(pattern);
@@ -1666,11 +1665,11 @@ std::variant<snakehead::list<::snk::re::_parser::Item*>, std::monostate> _get_ch
     snakehead::kept_t<decltype(first->op)> snk_kept_1 = snakehead::load(first->op);
     if (snk_kept_1 == ::snk::re::_constants::LITERAL) {
         if (mode != CASED && ::snk::re::_compiler::_iscased(mode, snakehead::load(first->arg))) {
-            return std::variant<snakehead::list<::snk::re::_parser::Item*>, std::monostate>{
-                    std::in_place_index<1>};
+            return snakehead::Optional<snakehead::list<::snk::re::_parser::Item*>>{
+                    snakehead::nothing};
         }
-        return std::variant<snakehead::list<::snk::re::_parser::Item*>, std::monostate>{
-                std::in_place_index<0>, snakehead::list<::snk::re::_parser::Item*>{first}};
+        return snakehead::Optional<snakehead::list<::snk::re::_parser::Item*>>{snakehead::some,
+                snakehead::list<::snk::re::_parser::Item*>{first}};
     } else {
         ::snk::re::_parser::Item* item;
         if (snk_kept_1 == ::snk::re::_constants::BRANCH) {
@@ -1687,8 +1686,8 @@ std::variant<snakehead::list<::snk::re::_parser::Item*>, std::monostate> _get_ch
                     SNK_CHECK(582);
             for (::snk::re::_parser::SubPattern* p : get_branches_1) {
                 if (snakehead::len(snakehead::load(p->data)) == 0) {
-                    return std::variant<snakehead::list<::snk::re::_parser::Item*>, std::monostate>{
-                            std::in_place_index<1>};
+                    return snakehead::Optional<snakehead::list<::snk::re::_parser::Item*>>{
+                            snakehead::nothing};
                 }
                 // L585: item = p.data[0]
                 ::snk::re::_parser::Item* item_2 = nullptr;
@@ -1699,12 +1698,12 @@ std::variant<snakehead::list<::snk::re::_parser::Item*>, std::monostate> _get_ch
                         snakehead::load(item->arg)))) {
                     charset.append(item);
                 } else {
-                    return std::variant<snakehead::list<::snk::re::_parser::Item*>, std::monostate>{
-                            std::in_place_index<1>};
+                    return snakehead::Optional<snakehead::list<::snk::re::_parser::Item*>>{
+                            snakehead::nothing};
                 }
             }
-            return std::variant<snakehead::list<::snk::re::_parser::Item*>, std::monostate>{
-                    std::in_place_index<0>, charset};
+            return snakehead::Optional<snakehead::list<::snk::re::_parser::Item*>>{snakehead::some,
+                    charset};
         } else if (snk_kept_1 == ::snk::re::_constants::IN_) {
             snakehead::list<::snk::re::_parser::Item*> members = first->get_items();
                     SNK_KEEP(members); SNK_CHECK(592);
@@ -1716,28 +1715,27 @@ std::variant<snakehead::list<::snk::re::_parser::Item*>, std::monostate> _get_ch
                     snakehead::kept_t<decltype(item->op)> snk_kept_2 = snakehead::load(item->op);
                     if (snk_kept_2 == ::snk::re::_constants::LITERAL) {
                         if (::snk::re::_compiler::_iscased(mode, snakehead::load(item->arg))) {
-                            return std::variant<snakehead::list<::snk::re::_parser::Item*>,
-                                    std::monostate>{std::in_place_index<1>};
+                            return snakehead::Optional<snakehead::list<::snk::re::_parser::Item*>>{
+                                    snakehead::nothing};
                         }
                     } else if (snk_kept_2 == ::snk::re::_constants::RANGE) {
                         if (snakehead::load(item->hi) > 65535) {
-                            return std::variant<snakehead::list<::snk::re::_parser::Item*>,
-                                    std::monostate>{std::in_place_index<1>};
+                            return snakehead::Optional<snakehead::list<::snk::re::_parser::Item*>>{
+                                    snakehead::nothing};
                         }
                         if (::snk::re::_compiler::_range_iscased(mode, snakehead::load(item->lo),
                                 snakehead::load(item->hi))) {
-                            return std::variant<snakehead::list<::snk::re::_parser::Item*>,
-                                    std::monostate>{std::in_place_index<1>};
+                            return snakehead::Optional<snakehead::list<::snk::re::_parser::Item*>>{
+                                    snakehead::nothing};
                         }
                     }
                 }
             }
-            return std::variant<snakehead::list<::snk::re::_parser::Item*>, std::monostate>{
-                    std::in_place_index<0>, members};
+            return snakehead::Optional<snakehead::list<::snk::re::_parser::Item*>>{snakehead::some,
+                    members};
         }
     }
-    return std::variant<snakehead::list<::snk::re::_parser::Item*>, std::monostate>{
-            std::in_place_index<1>};
+    return snakehead::Optional<snakehead::list<::snk::re::_parser::Item*>>{snakehead::nothing};
 }
 
 // L607: def _compile_info(code: list[int], pattern: SubPattern, flags: int) -> None:
@@ -1748,7 +1746,7 @@ void _compile_info(snakehead::list<snakehead::Int> code, ::snk::re::_parser::Sub
     SNK_ROOTS_IN(snakehead::ctx(), code, pattern, flags, (snakehead::stack<Prefix_>) _prefix_obj,
             (snakehead::shadow::ErasedWide) snk_held_14, (Prefix_*) found,
             (snakehead::list<::snk::re::_parser::Item*>) charset,
-            (std::variant<snakehead::list<::snk::re::_parser::Item*>, std::monostate>) first,
+            (snakehead::Optional<snakehead::list<::snk::re::_parser::Item*>>) first,
             (snakehead::list<snakehead::Int>) prefix);
 
     snakehead::stack<Prefix_> _prefix_obj;  SNK_KEEP(_prefix_obj);
@@ -1768,14 +1766,13 @@ void _compile_info(snakehead::list<snakehead::Int> code, ::snk::re::_parser::Sub
         found = ::snk::re::_compiler::_get_literal_prefix(pattern, flags);
                 SNK_KEEP(found); SNK_CHECK(622);
         if (snakehead::len(snakehead::load(found->prefix)) == 0) {
-            std::variant<snakehead::list<::snk::re::_parser::Item*>, std::monostate> first =
+            snakehead::Optional<snakehead::list<::snk::re::_parser::Item*>> first =
                     ::snk::re::_compiler::_get_charset_prefix(pattern, flags);
                     SNK_KEEP(first); SNK_CHECK(625);
-            if (first.index() != 1 && snakehead::len(*std::get_if<0>(&first)) > 0) {
-                        SNK_KEEP(first);
+            if (first != snakehead::none && snakehead::len(*first) > 0) {  SNK_KEEP(first);
                 // L627: charset, hascased = _optimize_charset(first, CASED)
                 std::pair<snakehead::list<::snk::re::_parser::Item*>, bool> values_1 =
-                        ::snk::re::_compiler::_optimize_charset(*std::get_if<0>(&first), CASED);
+                        ::snk::re::_compiler::_optimize_charset(*first, CASED);
                         SNK_KEEP(first); SNK_CHECK(627);
                 charset = values_1.first;  SNK_KEEP(charset);
                 bool hascased = values_1.second;

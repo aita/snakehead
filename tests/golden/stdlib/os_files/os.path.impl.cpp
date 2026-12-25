@@ -156,11 +156,10 @@ void snk_h_top()
     ::snk::os::path::defpath = snakehead::stored_global<snakehead::str>(
             ::snk::snakehead_osbase::on_windows ? snakehead::str(".;C:\\bin")
             : snakehead::str("/bin:/usr/bin"));
-    ::snk::os::path::altsep =
-            snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(
+    ::snk::os::path::altsep = snakehead::stored_global<snakehead::Optional<snakehead::str>>(
             ::snk::snakehead_osbase::on_windows
-            ? std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "/"}
-            : std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            ? snakehead::Optional<snakehead::str>{snakehead::some, "/"}
+            : snakehead::Optional<snakehead::str>{snakehead::nothing});
     ::snk::os::path::devnull = snakehead::stored_global<snakehead::str>(
             ::snk::snakehead_osbase::on_windows ? snakehead::str("nul")
             : snakehead::str("/dev/null"));

@@ -158,7 +158,7 @@ SNK_SMALL snakehead::str show(P* p, snakehead::Int n)
     return snakehead::init_rooted(snakehead::make<::snk::functools::CacheInfo>(),
             ::snk::functools_cache_objects::snk_h_hits_show,
             ::snk::functools_cache_objects::snk_h_misses_show,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
             snakehead::len(::snk::functools_cache_objects::snk_h_cache_show));
 }
 
@@ -278,7 +278,7 @@ SNK_SMALL snakehead::Int double_(Q* q, snakehead::Int k)
     snakehead::Int tmp_1 = snakehead::len(::snk::functools_cache_objects::snk_h_cache_double);
             SNK_CHECK(33);  SNK_ROOTS_IN(snakehead::ctx(), hits, misses, tmp_1);
     return snakehead::init_rooted(snakehead::make<::snk::functools::CacheInfo>(), hits, misses,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3}, tmp_1);
+            snakehead::Optional<snakehead::Int>{snakehead::some, 3}, tmp_1);
 }
 
 // L33: s.lru_cache(maxsize=3, typed=False) def double(q: Q, k: int) -> int:
@@ -376,7 +376,7 @@ SNK_SMALL snakehead::list<snakehead::Int> edges(snakehead::Int n)
     return snakehead::init_rooted(snakehead::make<::snk::functools::CacheInfo>(),
             ::snk::functools_cache_objects::snk_h_hits_edges,
             ::snk::functools_cache_objects::snk_h_misses_edges,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
             snakehead::len(::snk::functools_cache_objects::snk_h_cache_edges));
 }
 
@@ -481,7 +481,7 @@ SNK_SMALL snakehead::Int words(std::pair<snakehead::str, snakehead::Int> xs,
     return snakehead::init_rooted(snakehead::make<::snk::functools::CacheInfo>(),
             ::snk::functools_cache_objects::snk_h_hits_words,
             ::snk::functools_cache_objects::snk_h_misses_words,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
             snakehead::len(::snk::functools_cache_objects::snk_h_cache_words));
 }
 

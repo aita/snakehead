@@ -17,6 +17,12 @@ export module std_mimetypes;
 
 import snakehead;
 
+namespace snk::std_mimetypes {
+
+using snakehead::operator*;
+
+}  // namespace snk::std_mimetypes
+
 export namespace snk::std_mimetypes {
 
 inline constexpr const char* snk_file_ = "std_mimetypes.py";

@@ -102,8 +102,8 @@ void snk_h_top()
 
     // L22: log = logging.getLogger("app.db.pool")
     ::snk::logging::Logger* getLogger_1 =
-            ::snk::logging::getLogger(std::variant<snakehead::str, std::monostate>{
-            std::in_place_index<0>, "app.db.pool"});  SNK_KEEP(getLogger_1); SNK_CHECK(22);
+            ::snk::logging::getLogger(snakehead::Optional<snakehead::str>{snakehead::some,
+            "app.db.pool"});  SNK_KEEP(getLogger_1); SNK_CHECK(22);
     ::snk::std_logging::log = snakehead::stored_global<::snk::logging::Logger*>(getLogger_1);
             SNK_CHECK(22);
     ::snk::std_logging::log->warning(snakehead::box(snakehead::str("before any handler %s")),
@@ -120,14 +120,14 @@ void snk_h_top()
     ::snk::std_logging::use(3, "x");  SNK_CHECK(38);
     // L39: db = logging.getLogger("app.db")
     ::snk::logging::Logger* getLogger_2 =
-            ::snk::logging::getLogger(std::variant<snakehead::str, std::monostate>{
-            std::in_place_index<0>, "app.db"});  SNK_KEEP(getLogger_2); SNK_CHECK(39);
+            ::snk::logging::getLogger(snakehead::Optional<snakehead::str>{snakehead::some,
+            "app.db"});  SNK_KEEP(getLogger_2); SNK_CHECK(39);
     ::snk::std_logging::db = snakehead::stored_global<::snk::logging::Logger*>(getLogger_2);
             SNK_CHECK(39);
     // L40: app = logging.getLogger("app")
     ::snk::logging::Logger* getLogger_3 =
-            ::snk::logging::getLogger(std::variant<snakehead::str, std::monostate>{
-            std::in_place_index<0>, "app"});  SNK_KEEP(getLogger_3); SNK_CHECK(40);
+            ::snk::logging::getLogger(snakehead::Optional<snakehead::str>{snakehead::some, "app"});
+            SNK_KEEP(getLogger_3); SNK_CHECK(40);
     ::snk::std_logging::app = snakehead::stored_global<::snk::logging::Logger*>(getLogger_3);
             SNK_CHECK(40);
     // L41: print(log.getEffectiveLevel(), log.isEnabledFor(logging.DEBUG), log.hasHandlers())
@@ -154,8 +154,8 @@ void snk_h_top()
     // L46: own.setFormatter(logging.Formatter("own %(message)s"))
     ::snk::logging::Formatter* formatter_1 =
             snakehead::init_rooted(snakehead::make<::snk::logging::Formatter>(),
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "own %(message)s"},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "%");
+            snakehead::Optional<snakehead::str>{snakehead::some, "own %(message)s"},
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "%");
             SNK_KEEP(formatter_1); SNK_DROP(getLogger_1, getLogger_2, getLogger_3, streamhandler_1);
             SNK_CHECK_GC(46);
     ::snk::std_logging::own->setFormatter(snakehead::box(formatter_1));

@@ -16,15 +16,7 @@ namespace snk::geometry::vec {
 
 inline constexpr std::int64_t DIMENSIONS = 2;
 
-}  // namespace snk::geometry::vec
-
-namespace snk::geometry::vec {
-
 inline constexpr double EPSILON_ = 1e-9;
-
-}  // namespace snk::geometry::vec
-
-namespace snk::geometry::vec {
 
 // L9: @dataclass(frozen=True)
 // L10: class Vec:

@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file generator_over_enum.cppm generator_over_enum.py
-275 21 def names() -> Iterator[str]:
-313 29 def pairs() -> Iterator[tuple[Color, int]]:
-344 35 def perms() -> Iterator[Perm]:
+274 21 def names() -> Iterator[str]:
+312 29 def pairs() -> Iterator[tuple[Color, int]]:
+343 35 def perms() -> Iterator[Perm]:
 file generator_over_enum.impl.cpp generator_over_enum.py
 33 23 for c in Color:
 43 24 yield c.name

@@ -55,7 +55,7 @@ snakehead::str kept()
             std::variant<snakehead::Int, snakehead::str, std::monostate>{std::in_place_index<0>,
             5});
             SNK_ROOTS(result, (snakehead::Int) n, (snakehead::str) tmp_1, (snakehead::str) tmp_2);
-    if (::snk::global_narrowed_again::LAST != nullptr) {
+    if (::snk::global_narrowed_again::LAST != snakehead::none) {
         snakehead::Int n = ::snk::global_narrowed_again::LAST->n;  SNK_KEEP(n);
         ::snk::global_narrowed_again::clear();
         SNK_TRY {
@@ -170,7 +170,7 @@ void snk_h_top()
     snakehead::print(sub_1);  SNK_CHECK_GC(54);
     ::snk::global_narrowed_again::LAST =
             snakehead::stored_global<C*>(snakehead::init(snakehead::make<C>(), 2));
-    if (::snk::global_narrowed_again::LAST != nullptr) {
+    if (::snk::global_narrowed_again::LAST != snakehead::none) {
         snakehead::print(::snk::global_narrowed_again::LAST->n);  SNK_CHECK_GC(57);
         ::snk::global_narrowed_again::clear();
         SNK_TRY {

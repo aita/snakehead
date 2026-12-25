@@ -2468,8 +2468,7 @@ snakehead::str HTMLCalendar::formatyear(snakehead::Int theyear, snakehead::Int w
 // L574: def formatyearpage(self, theyear: int, width: int = 3, css: str | None = 'calendar.css',
 //         encoding: str | None = None) -> str:
 snakehead::str HTMLCalendar::formatyearpage(snakehead::Int theyear, snakehead::Int width,
-        std::variant<snakehead::str, std::monostate> css,
-        std::variant<snakehead::str, std::monostate> encoding)
+        snakehead::Optional<snakehead::str> css, snakehead::Optional<snakehead::str> encoding)
 {
     SNK_LIB_FRAME(snakehead::str);
 
@@ -2477,8 +2476,8 @@ snakehead::str HTMLCalendar::formatyearpage(snakehead::Int theyear, snakehead::I
     static constinit const snakehead::dyn::Site site_join_1{"join"};
     snakehead::Any v = snakehead::dyn::unbound();  SNK_CHECK(575);
     snakehead::Any a = snakehead::dyn::unbound();  SNK_CHECK(575);
-    if (encoding.index() == 1) {
-        encoding = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "utf-8"};
+    if (encoding == snakehead::none) {
+        encoding = snakehead::Optional<snakehead::str>{snakehead::some, "utf-8"};
     }
             SNK_ROOTS_IN(snakehead::ctx(), this, theyear, width, css, encoding, v, a,
                     (snakehead::str) formatyear_1);
@@ -2487,7 +2486,7 @@ snakehead::str HTMLCalendar::formatyearpage(snakehead::Int theyear, snakehead::I
     // L582: a('<?xml version="1.0" encoding="%s"?>\n' % encoding)
     snakehead::Any tmp_1 = snakehead::dyn::mod(
             snakehead::box(snakehead::str("<?xml version=\"1.0\" encoding=\"%s\"?>\n")),
-            snakehead::box(*std::get_if<0>(&encoding)));  SNK_KEEP(encoding); SNK_CHECK(582);
+            snakehead::box(*encoding));  SNK_KEEP(encoding); SNK_CHECK(582);
     snakehead::dyn::call(a, {tmp_1});  SNK_CHECK(582);
     snakehead::dyn::call(a,
             {
@@ -2500,15 +2499,14 @@ snakehead::str HTMLCalendar::formatyearpage(snakehead::Int theyear, snakehead::I
     snakehead::Any tmp_2 = snakehead::dyn::mod(
             snakehead::box(snakehead::str(
             "<meta http-equiv=\"Content-Type\" content=\"text/html; charset=%s\" />\n")),
-            snakehead::box(*std::get_if<0>(&encoding)));
-            SNK_KEEP(encoding); SNK_DROP(encoding); SNK_CHECK(586);
+            snakehead::box(*encoding));  SNK_KEEP(encoding); SNK_DROP(encoding); SNK_CHECK(586);
     snakehead::dyn::call(a, {tmp_2});  SNK_CHECK(586);
-    if (css.index() != 1) {
+    if (css != snakehead::none) {
         // L588: a('<link rel="stylesheet" type="text/css" href="%s" />\n' % css)
         snakehead::Any tmp_3 = snakehead::dyn::mod(
                 snakehead::box(snakehead::str(
                 "<link rel=\"stylesheet\" type=\"text/css\" href=\"%s\" />\n")),
-                snakehead::box(*std::get_if<0>(&css)));  SNK_KEEP(css); SNK_CHECK(588);
+                snakehead::box(*css));  SNK_KEEP(css); SNK_CHECK(588);
         snakehead::dyn::call(a, {tmp_3});  SNK_CHECK(588);
     }
             SNK_DROP(css);

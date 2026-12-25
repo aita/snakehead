@@ -257,8 +257,8 @@ SNK_SMALL snakehead::str show(More* m)
     snakehead::Int tmp_1 = snakehead::int_text(m->id);  SNK_KEEP(tmp_1); SNK_CHECK_GC(57);
     snakehead::str value_1 = snakehead::format(tmp_1, " ",
             ::snk::typing_forms::union_text_(snakehead::has_key(m, 2)
-            ? std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, m->note}
-            : std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}), " ",
+            ? snakehead::Optional<snakehead::str>{snakehead::some, m->note}
+            : snakehead::Optional<snakehead::str>{snakehead::nothing}), " ",
             snakehead::has_key(m, 3), " ", snakehead::key_count(m));
             SNK_KEEP(value_1, tmp_1, m); SNK_DROP(m); SNK_CHECK_GC(57);
     return value_1;
@@ -293,8 +293,8 @@ void main()
             SNK_KEEP(part); SNK_GC();
     snakehead::print(movie, movie->year, part,
             ::snk::typing_forms::union_text_(snakehead::has_key(part, 0)
-            ? std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, part->name}
-            : std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}),
+            ? snakehead::Optional<snakehead::str>{snakehead::some, part->name}
+            : snakehead::Optional<snakehead::str>{snakehead::nothing}),
             snakehead::has_key(part, 0));
             SNK_KEEP(movie, part); SNK_DROP(movie, part); SNK_CHECK_GC(65);
     More* more = more_obj.make(snakehead::KeyOrder<4>{0, 2}, 1, snakehead::str{}, "n", Point{});

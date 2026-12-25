@@ -49,6 +49,12 @@ export module datetime;
 
 import snakehead;
 
+namespace snk::datetime {
+
+using snakehead::operator*;
+
+}  // namespace snk::datetime
+
 export namespace snk::datetime {
 
 struct timedelta;
@@ -273,12 +279,12 @@ struct snk_h_type_date : snakehead::Object {
     SNK_SMALL snakehead::str str_();
 
     SNK_SMALL snk_h_type_date* replace(
-            std::variant<snakehead::Int, std::monostate> year =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate> month =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate> day =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int> year =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int> month =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int> day =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
     SNK_SMALL bool eq_(snk_h_type_date* other);
 
@@ -311,7 +317,7 @@ struct snk_h_type_tzinfo : snakehead::Object {
 
     virtual snakehead::str repr_();
 
-    virtual std::variant<snakehead::str, std::monostate> tzname(datetime* dt);
+    virtual snakehead::Optional<snakehead::str> tzname(datetime* dt);
 
     virtual timedelta* utcoffset(datetime* dt);
 
@@ -328,11 +334,11 @@ struct timezone : snk_h_type_tzinfo {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::member<timedelta> _offset{};
-    std::variant<snakehead::str, std::monostate> _name{};
+    snakehead::Optional<snakehead::str> _name{};
 
     SNK_SMALL void init_(timedelta* offset,
-            std::variant<snakehead::str, std::monostate> name =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::str> name =
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
 
     SNK_SMALL bool eq_(timezone* other);
 
@@ -346,7 +352,7 @@ struct timezone : snk_h_type_tzinfo {
 
     SNK_SMALL timedelta* utcoffset(datetime* dt) override;
 
-    SNK_SMALL std::variant<snakehead::str, std::monostate> tzname(datetime* dt) override;
+    SNK_SMALL snakehead::Optional<snakehead::str> tzname(datetime* dt) override;
 
     SNK_SMALL timedelta* dst(datetime* dt) override;
 
@@ -462,7 +468,7 @@ struct snk_h_type_time : snakehead::Object {
 
     // L1403: def tzname(self) -> str | None:
     // Return self.tzinfo.tzname(self).
-    SNK_SMALL std::variant<snakehead::str, std::monostate> tzname();
+    SNK_SMALL snakehead::Optional<snakehead::str> tzname();
 
     // L1410: def dst(self) -> timedelta | None:
     // Return self.tzinfo.dst(self).
@@ -472,18 +478,18 @@ struct snk_h_type_time : snakehead::Object {
     //         None = None, microsecond: int | None = None, tzinfo: _TZInfo | bool | None = True, *,
     //         fold: int | None = None) -> time:
     // Return time with new specified fields.
-    snk_h_type_time* replace(std::variant<snakehead::Int, std::monostate> hour =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate> minute =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate> second =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate> microsecond =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+    snk_h_type_time* replace(snakehead::Optional<snakehead::Int> hour =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int> minute =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int> second =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int> microsecond =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
             std::variant<bool, snk_h_type_tzinfo*, std::monostate> tzinfo =
             std::variant<bool, snk_h_type_tzinfo*, std::monostate>{std::in_place_index<0>, true},
-            std::variant<snakehead::Int, std::monostate> fold =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int> fold =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -565,24 +571,24 @@ struct datetime : snakehead::Object {
 
     SNK_SMALL snk_h_type_time* timetz();
 
-    datetime* replace(std::variant<snakehead::Int, std::monostate> year =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate> month =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate> day =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate> hour =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate> minute =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate> second =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate> microsecond =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+    datetime* replace(snakehead::Optional<snakehead::Int> year =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int> month =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int> day =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int> hour =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int> minute =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int> second =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int> microsecond =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
             std::variant<bool, snk_h_type_tzinfo*, std::monostate> tzinfo =
             std::variant<bool, snk_h_type_tzinfo*, std::monostate>{std::in_place_index<0>, true},
-            std::variant<snakehead::Int, std::monostate> fold =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int> fold =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
     timezone* _local_timezone();
 
@@ -608,7 +614,7 @@ struct datetime : snakehead::Object {
 
     SNK_SMALL timedelta* utcoffset();
 
-    SNK_SMALL std::variant<snakehead::str, std::monostate> tzname();
+    SNK_SMALL snakehead::Optional<snakehead::str> tzname();
 
     SNK_SMALL timedelta* dst();
 

@@ -36,9 +36,9 @@ void show()
             (snakehead::dict<snakehead::str, snakehead::Int>) high,
             (::snk::collections::ChainMap<snakehead::str, snakehead::Int>*) cm,
             (snakehead::Int) _getitem_1, (snakehead::Int) _getitem_2, (snakehead::Int) _getitem_3,
-            (std::variant<snakehead::Int, std::monostate>) get_1,
-            (std::variant<snakehead::Int, std::monostate>) get_2,
-            (std::variant<snakehead::Int, std::monostate>) get_3,
+            (snakehead::Optional<snakehead::Int>) get_1,
+            (snakehead::Optional<snakehead::Int>) get_2,
+            (snakehead::Optional<snakehead::Int>) get_3,
             (snakehead::list<snakehead::str>) snk_h_comp_12_15, (snakehead::str) snk_h_elt_12_15,
             (snakehead::Iterator<snakehead::str>*) generator_1,
             (snakehead::list<snakehead::str>) snk_h_comp_12_25, (snakehead::str) snk_h_elt_12_25,
@@ -109,14 +109,14 @@ void show()
     snakehead::Int _getitem_1 = cm->snk_u_ZuZugetitem_Zu("a");  SNK_KEEP(_getitem_1); SNK_CHECK(11);
     snakehead::Int _getitem_2 = cm->snk_u_ZuZugetitem_Zu("b");  SNK_KEEP(_getitem_2); SNK_CHECK(11);
     snakehead::Int _getitem_3 = cm->snk_u_ZuZugetitem_Zu("c");  SNK_KEEP(_getitem_3); SNK_CHECK(11);
-    std::variant<snakehead::Int, std::monostate> get_1 =
-            cm->get("c", std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+    snakehead::Optional<snakehead::Int> get_1 =
+            cm->get("c", snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(get_1); SNK_CHECK(11);
-    std::variant<snakehead::Int, std::monostate> get_2 =
-            cm->get("z", std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+    snakehead::Optional<snakehead::Int> get_2 =
+            cm->get("z", snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(get_2); SNK_CHECK(11);
-    std::variant<snakehead::Int, std::monostate> get_3 =
-            cm->get("z", std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 5});
+    snakehead::Optional<snakehead::Int> get_3 =
+            cm->get("z", snakehead::Optional<snakehead::Int>{snakehead::some, 5});
             SNK_KEEP(get_3); SNK_CHECK(11);
     bool _contains_1 = cm->snk_u_ZuZucontains_Zu("c");  SNK_CHECK(11);
     bool _contains_2 = cm->snk_u_ZuZucontains_Zu("z");  SNK_CHECK(11);
@@ -266,9 +266,8 @@ void show()
     snakehead::print(_getitem_4, snk_h_comp_22_26);
             SNK_KEEP(_getitem_4, snk_h_comp_22_26); SNK_DROP(snk_h_comp_22_26); SNK_CHECK_GC(22);
     ::snk::collections::ChainMap<snakehead::str, snakehead::Int>* child =
-            cm->new_child(
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});  SNK_KEEP(child); SNK_CHECK(23);
+            cm->new_child(snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
+            snakehead::nothing});  SNK_KEEP(child); SNK_CHECK(23);
     child->snk_u_ZuZusetitem_Zu("a", 100);  SNK_CHECK(24);
     // L25: print(child, child["a"], cm["a"], child.parents, child.parents == cm, len(child.maps))
     snakehead::Int snk_h_print_arg1_25_4 = child->snk_u_ZuZugetitem_Zu("a");
@@ -291,9 +290,8 @@ void show()
             SNK_KEEP(snk_h_print_arg1_25_4, snk_h_print_arg2_25_4); SNK_CHECK_GC(25);
     // L26: print(cm.new_child({"z": 0})["z"], ChainMap(low).parents)
     ::snk::collections::ChainMap<snakehead::str, snakehead::Int>* new_child_1 =
-            cm->new_child(
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>{{"z", 0}}});
+            cm->new_child(snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
+            snakehead::some, snakehead::dict<snakehead::str, snakehead::Int>{{"z", 0}}});
             SNK_CHECK(26);
     snakehead::Int _getitem_5 = new_child_1->snk_u_ZuZugetitem_Zu("z");
             SNK_KEEP(_getitem_5); SNK_CHECK(26);

@@ -49,9 +49,9 @@ void write(snakehead::str path, snakehead::str text)
             ::snk::io::open(
             std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
             std::in_place_index<2>, path}, "w", -1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""}, true);
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::some, ""}, true);
             SNK_DROP(path); SNK_CHECK(14);
     ::snk::io::TextIOWrapper* tmp_1 =
             snakehead::overload_member<4>(open_1, "open", "TextIOWrapper",
@@ -103,10 +103,9 @@ snakehead::list<snakehead::str> tree(snakehead::str path)
                     ::snk::io::open(
                     std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
                     std::in_place_index<2>, p}, "r", -1,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""}, true);
-                    SNK_CHECK(24);
+                    snakehead::Optional<snakehead::str>{snakehead::nothing},
+                    snakehead::Optional<snakehead::str>{snakehead::nothing},
+                    snakehead::Optional<snakehead::str>{snakehead::some, ""}, true);  SNK_CHECK(24);
             ::snk::io::TextIOWrapper* tmp_1 =
                     snakehead::overload_member<4>(open_1, "open", "TextIOWrapper",
                     "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
@@ -116,7 +115,7 @@ snakehead::list<snakehead::str> tree(snakehead::str path)
                 // L25: found.append(p.replace(os.sep, "/") + "=" + f.read())
                 snakehead::str tmp_2 = p.replace(::snk::os::path::sep, "/");  SNK_KEEP(tmp_2);
                 snakehead::str read_1 = f->read(
-                        std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1});
+                        snakehead::Optional<snakehead::Int>{snakehead::some, -1});
                         SNK_KEEP(read_1); SNK_CHECK(25);
                 found.append(snakehead::format(tmp_2, "=", read_1));
                         SNK_KEEP(read_1, tmp_2); SNK_DROP(read_1, tmp_2);
@@ -362,11 +361,11 @@ void main()
             (snakehead::list<snakehead::str>) tree_4, (snakehead::shadow::ErasedWide) snk_held_32,
             (snakehead::str) name_item_4, (::snk::shutil::snk_h_type_usage*) usage,
             (snakehead::Int) tmp_1, (snakehead::Int) tmp_2,
-            (std::variant<snakehead::str, std::monostate>) which_1,
-            (std::variant<snakehead::str, std::monostate>) which_2,
-            (std::variant<snakehead::str, std::monostate>) which_3,
-            (std::variant<snakehead::str, std::monostate>) which_4,
-            (std::variant<snakehead::str, std::monostate>) which_5);
+            (snakehead::Optional<snakehead::str>) which_1,
+            (snakehead::Optional<snakehead::str>) which_2,
+            (snakehead::Optional<snakehead::str>) which_3,
+            (snakehead::Optional<snakehead::str>) which_4,
+            (snakehead::Optional<snakehead::str>) which_5);
 
     snakehead::stack<::snk::io::BytesIO> bytesio_obj;  SNK_KEEP(bytesio_obj);
     snakehead::stack<::snk::io::BytesIO> bytesio_obj_1;  SNK_KEEP(bytesio_obj_1);
@@ -409,10 +408,10 @@ void main()
             SNK_KEEP(snk_u, snk_u_1); SNK_DROP(snk_u, snk_u_1); SNK_CHECK_GC(58);
     ::snk::os::utime(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
             std::in_place_index<1>, a},
-            std::variant<std::pair<double, double>, std::monostate>{std::in_place_index<0>,
+            snakehead::Optional<std::pair<double, double>>{snakehead::some,
             std::pair<double, double>{1000000000.0, 1000000001.5}},
-            std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});  SNK_CHECK(59);
+            snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>>{snakehead::nothing});
+            SNK_CHECK(59);
     // L60: print(shutil.copy2(a, ROOT + "/c.txt"), os.stat(ROOT + "/c.txt").st_mtime)
     snakehead::str copy2_1 = ::snk::shutil::copy2(
             std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>,
@@ -487,13 +486,12 @@ void main()
     snakehead::bytes getvalue_1 = two->getvalue();  SNK_CHECK(75);
     snakehead::print(getvalue_1);  SNK_GC();
     ::snk::io::StringIO* text = snakehead::init_rooted(stringio_obj.make(),
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-            snakehead::str("text") * 3},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "\n"});
+            snakehead::Optional<snakehead::str>{snakehead::some, snakehead::str("text") * 3},
+            snakehead::Optional<snakehead::str>{snakehead::some, "\n"});
             SNK_KEEP(text); SNK_CHECK_GC(76);
     ::snk::io::StringIO* text2 = snakehead::init_rooted(stringio_obj_1.make(),
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "\n"});
+            snakehead::Optional<snakehead::str>{snakehead::some, ""},
+            snakehead::Optional<snakehead::str>{snakehead::some, "\n"});
             SNK_KEEP(text2); SNK_CHECK_GC(77);
     ::snk::shutil::copyfileobj(std::variant<::snk::io::TextIOBase*, ::snk::io::BinaryBase_*>{
             std::in_place_index<0>, text},
@@ -781,7 +779,7 @@ void main()
         ::snk::std_shutil::write(::snk::std_shutil::ROOT + "/bin/tool", "#!/bin/sh\n");
                 SNK_CHECK_GC(144);
         // L145: print(shutil.which("tool", path=ROOT + "/none:" + ROOT + "/bin"))
-        std::variant<snakehead::str, std::monostate> which_1 =
+        snakehead::Optional<snakehead::str> which_1 =
                 ::snk::shutil::which(
                 std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
                 std::in_place_index<1>, "tool"}, 1,
@@ -795,20 +793,20 @@ void main()
                 SNK_CHECK_GC(146);
         // L147: print(shutil.which("tool", path=ROOT + "/none:" + ROOT + "/bin"),
         //         shutil.which("tool", path=""), shutil.which(ROOT + "/bin/tool"))
-        std::variant<snakehead::str, std::monostate> which_2 =
+        snakehead::Optional<snakehead::str> which_2 =
                 ::snk::shutil::which(
                 std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
                 std::in_place_index<1>, "tool"}, 1,
                 std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
                 std::in_place_index<1>, snakehead::format(::snk::std_shutil::ROOT, "/none:",
                 ::snk::std_shutil::ROOT, "/bin")});  SNK_KEEP(which_2); SNK_CHECK_GC(147);
-        std::variant<snakehead::str, std::monostate> which_3 =
+        snakehead::Optional<snakehead::str> which_3 =
                 ::snk::shutil::which(
                 std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
                 std::in_place_index<1>, "tool"}, 1,
                 std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
                 std::in_place_index<1>, ""});  SNK_KEEP(which_3); SNK_CHECK(147);
-        std::variant<snakehead::str, std::monostate> which_4 =
+        snakehead::Optional<snakehead::str> which_4 =
                 ::snk::shutil::which(
                 std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
                 std::in_place_index<1>, ::snk::std_shutil::ROOT + "/bin/tool"}, 1,
@@ -819,7 +817,7 @@ void main()
                 SNK_DROP(which_2, which_3, which_4); SNK_CHECK_GC(147);
     }
     // L148: print(shutil.which("no such tool"))
-    std::variant<snakehead::str, std::monostate> which_5 =
+    snakehead::Optional<snakehead::str> which_5 =
             ::snk::shutil::which(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
             std::in_place_index<1>, "no such tool"}, 1,
             std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{

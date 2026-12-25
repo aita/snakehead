@@ -27,10 +27,9 @@ SNK_SMALL void Node::init_(snakehead::str name, Node* next)
 }
 
 // L11: def give(s: str | None) -> str | None:
-SNK_SMALL std::variant<snakehead::str, std::monostate> give(
-        std::variant<snakehead::str, std::monostate> s)
+SNK_SMALL snakehead::Optional<snakehead::str> give(snakehead::Optional<snakehead::str> s)
 {
-    SNK_DEF("give", 11, std::variant<snakehead::str, std::monostate>);  SNK_ROOTS(s);
+    SNK_DEF("give", 11, snakehead::Optional<snakehead::str>);  SNK_ROOTS(s);
 
     snakehead::print("give", ::snk::optional_truth::union_text_(s));  SNK_CHECK_GC(12);
     return s;
@@ -42,7 +41,7 @@ snakehead::list<snakehead::str> names(Node* n)
     SNK_DEF("names", 16, snakehead::list<snakehead::str>);
 
     snakehead::list<snakehead::str> out_;
-    while (n != nullptr) {  SNK_GC_WITH(n, out_); SNK_POLL(18);
+    while (n != snakehead::none) {  SNK_GC_WITH(n, out_); SNK_POLL(18);
         out_.append(n->name);
         n = n->next;
     }
@@ -56,7 +55,7 @@ SNK_SMALL snakehead::str second(Node* n)
 
     // L25: if n and n.next and n.next.name:
     //          return n.next.name
-    if (n != nullptr && n->next != nullptr) {
+    if (n != snakehead::none && n->next != snakehead::none) {
         SNK_REQUIRE(snakehead::not_none_attr_ok(n->next, "name"), 25);
         if (snakehead::len(snakehead::not_none(n->next)->name) != 0) {
             // L26: return n.next.name
@@ -68,52 +67,45 @@ SNK_SMALL snakehead::str second(Node* n)
 }
 
 // L30: def text(s: str | None) -> str:
-SNK_SMALL snakehead::str text(std::variant<snakehead::str, std::monostate> s)
+SNK_SMALL snakehead::str text(snakehead::Optional<snakehead::str> s)
 {
     SNK_DEF("text", 30, snakehead::str);  SNK_ROOTS(s);
 
-    if (!(s.index() != 1 && snakehead::len(*std::get_if<0>(&s)) != 0)) {  SNK_KEEP(s);
+    if (!snakehead::truthy(s)) {  SNK_KEEP(s);
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK_GC(31);
     } else {  SNK_KEEP(s);
     }
             SNK_GC();
-    return (*std::get_if<0>(&s)).upper();
+    return (*s).upper();
 }
 
 // L35: def size(s: str | None) -> int:
-SNK_SMALL snakehead::Int size(std::variant<snakehead::str, std::monostate> s)
+SNK_SMALL snakehead::Int size(snakehead::Optional<snakehead::str> s)
 {
-    return s.index() != 1 && snakehead::len(*std::get_if<0>(&s)) != 0
-            ? snakehead::len(*std::get_if<0>(&s)) : snakehead::Int(-1);
+    return snakehead::truthy(s) ? snakehead::len(*s) : snakehead::Int(-1);
 }
 
 // L39: def early(s: str | None, k: int | None) -> int:
-SNK_SMALL snakehead::Int early(std::variant<snakehead::str, std::monostate> s,
-        std::variant<snakehead::Int, std::monostate> k)
+SNK_SMALL snakehead::Int early(snakehead::Optional<snakehead::str> s,
+        snakehead::Optional<snakehead::Int> k)
 {
-    if (!(s.index() != 1 && snakehead::len(*std::get_if<0>(&s)) != 0) ||
-            !(k.index() != 1 && *std::get_if<0>(&k) != 0)) {
+    if (!snakehead::truthy(s) || !snakehead::truthy(k)) {
         return 0;
     }
-    return snakehead::len(*std::get_if<0>(&s)) * *std::get_if<0>(&k);
+    return snakehead::len(*s) * *k;
 }
 
 // L45: def picked(xs: list[str | None]) -> list[str]:
-snakehead::list<snakehead::str> picked(
-        snakehead::list<std::variant<snakehead::str, std::monostate>> xs)
+snakehead::list<snakehead::str> picked(snakehead::list<snakehead::Optional<snakehead::str>> xs)
 {
     SNK_DEF("picked", 45, snakehead::list<snakehead::str>);
 
     snakehead::list<snakehead::str> snk_h_comp_46_11;
-            SNK_ROOTS(xs, snk_h_comp_46_11,
-                    (std::variant<snakehead::str, std::monostate>) snk_h_v_x_46_11);
-    for (std::variant<snakehead::str, std::monostate> snk_h_v_x_46_11 : xs) {
+            SNK_ROOTS(xs, snk_h_comp_46_11, (snakehead::Optional<snakehead::str>) snk_h_v_x_46_11);
+    for (snakehead::Optional<snakehead::str> snk_h_v_x_46_11 : xs) {
                 SNK_KEEP(snk_h_v_x_46_11); SNK_GC_POLL(46);
-        if (snk_h_v_x_46_11.index() != 1 &&
-                snakehead::len(*std::get_if<0>(&snk_h_v_x_46_11)) != 0) {
-                    SNK_KEEP(snk_h_v_x_46_11);
-            snk_h_comp_46_11.append((*std::get_if<0>(&snk_h_v_x_46_11)).upper());
-                    SNK_KEEP(snk_h_v_x_46_11);
+        if (snakehead::truthy(snk_h_v_x_46_11)) {  SNK_KEEP(snk_h_v_x_46_11);
+            snk_h_comp_46_11.append((*snk_h_v_x_46_11).upper());  SNK_KEEP(snk_h_v_x_46_11);
         } else {  SNK_KEEP(snk_h_v_x_46_11);
         }
     }
@@ -126,13 +118,13 @@ void main()
     SNK_DEF("main", 49, void);
     SNK_ROOTS((snakehead::stack<Node>) node_obj, (Node*) n,
             (snakehead::list<snakehead::str>) names_1, (snakehead::str) text_1, (snakehead::str) r,
-            (std::variant<snakehead::str, std::monostate>) snk_h_part_operand_59_8,
+            (snakehead::Optional<snakehead::str>) snk_h_part_operand_59_8,
             (snakehead::str) snk_h_part_chosen_59_8,
-            (std::variant<snakehead::str, std::monostate>) snk_h_part_operand_60_8,
+            (snakehead::Optional<snakehead::str>) snk_h_part_operand_60_8,
             (snakehead::str) snk_h_part_chosen_60_8, (snakehead::Int) k,
-            (std::variant<snakehead::str, std::monostate>) last,
-            (std::variant<snakehead::str, std::monostate>) value_1,
-            (std::variant<snakehead::str, std::monostate>) give_1);
+            (snakehead::Optional<snakehead::str>) last,
+            (snakehead::Optional<snakehead::str>) value_1,
+            (snakehead::Optional<snakehead::str>) give_1);
 
     snakehead::stack<Node> node_obj;  SNK_KEEP(node_obj);
     Node* n = snakehead::init(node_obj.make(), "a",
@@ -149,59 +141,51 @@ void main()
     // L52: print(text("x"), size("abc"), size(None), size(""), early("ab", 3), early("", 3),
     //         early("ab", None))
     snakehead::str text_1 = ::snk::optional_truth::text(
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "x"});
+            snakehead::Optional<snakehead::str>{snakehead::some, "x"});
             SNK_KEEP(text_1); SNK_CHECK(52);
     snakehead::print(text_1,
-            ::snk::optional_truth::size(std::variant<snakehead::str, std::monostate>{
-            std::in_place_index<0>, "abc"}),
-            ::snk::optional_truth::size(std::variant<snakehead::str, std::monostate>{
-            std::in_place_index<1>}),
-            ::snk::optional_truth::size(std::variant<snakehead::str, std::monostate>{
-            std::in_place_index<0>, ""}),
-            ::snk::optional_truth::early(std::variant<snakehead::str, std::monostate>{
-            std::in_place_index<0>, "ab"},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3}),
-            ::snk::optional_truth::early(std::variant<snakehead::str, std::monostate>{
-            std::in_place_index<0>, ""},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3}),
-            ::snk::optional_truth::early(std::variant<snakehead::str, std::monostate>{
-            std::in_place_index<0>, "ab"},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}));
+            ::snk::optional_truth::size(snakehead::Optional<snakehead::str>{snakehead::some,
+            "abc"}),
+            ::snk::optional_truth::size(snakehead::Optional<snakehead::str>{snakehead::nothing}),
+            ::snk::optional_truth::size(snakehead::Optional<snakehead::str>{snakehead::some, ""}),
+            ::snk::optional_truth::early(snakehead::Optional<snakehead::str>{snakehead::some, "ab"},
+            snakehead::Optional<snakehead::Int>{snakehead::some, 3}),
+            ::snk::optional_truth::early(snakehead::Optional<snakehead::str>{snakehead::some, ""},
+            snakehead::Optional<snakehead::Int>{snakehead::some, 3}),
+            ::snk::optional_truth::early(snakehead::Optional<snakehead::str>{snakehead::some, "ab"},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}));
             SNK_KEEP(text_1); SNK_DROP(text_1); SNK_CHECK_GC(52);
     SNK_TRY {
-        ::snk::optional_truth::text(std::variant<snakehead::str, std::monostate>{
-                std::in_place_index<0>, ""});  SNK_CHECK(54);
+        ::snk::optional_truth::text(snakehead::Optional<snakehead::str>{snakehead::some, ""});
+                SNK_CHECK(54);
     } SNK_EXCEPT(snakehead::AssertionError) {
         snakehead::print("assert");  SNK_GC();
     } SNK_END_TRY
     // L57: print(picked(["a", None, "", "b"]))
     snakehead::list<snakehead::str> picked_1 =
             ::snk::optional_truth::picked(
-            snakehead::list<std::variant<snakehead::str, std::monostate>>{
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "a"},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, ""},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "b"}});
-            SNK_CHECK(57);
+            snakehead::list<snakehead::Optional<snakehead::str>>{
+            snakehead::Optional<snakehead::str>{snakehead::some, "a"},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::some, ""},
+            snakehead::Optional<snakehead::str>{snakehead::some, "b"}});  SNK_CHECK(57);
     snakehead::print(picked_1);  SNK_CHECK_GC(57);
     snakehead::str r = "old";  SNK_KEEP(r);
     // L59: r = give(None) or r
-    std::variant<snakehead::str, std::monostate> snk_h_part_operand_59_8 =
-            ::snk::optional_truth::give(std::variant<snakehead::str, std::monostate>{
-            std::in_place_index<1>});  SNK_KEEP(snk_h_part_operand_59_8); SNK_CHECK(59);
-    snakehead::str snk_h_part_chosen_59_8 = snk_h_part_operand_59_8.index() != 1 &&
-            snakehead::len(*std::get_if<0>(&snk_h_part_operand_59_8)) != 0
-            ? *std::get_if<0>(&snk_h_part_operand_59_8) : r;
+    snakehead::Optional<snakehead::str> snk_h_part_operand_59_8 =
+            ::snk::optional_truth::give(snakehead::Optional<snakehead::str>{snakehead::nothing});
+            SNK_KEEP(snk_h_part_operand_59_8); SNK_CHECK(59);
+    snakehead::str snk_h_part_chosen_59_8 = snakehead::truthy(snk_h_part_operand_59_8)
+            ? *snk_h_part_operand_59_8 : r;
             SNK_KEEP(snk_h_part_chosen_59_8, snk_h_part_operand_59_8);
             SNK_DROP(snk_h_part_operand_59_8); SNK_GC();
     r = snk_h_part_chosen_59_8;  SNK_KEEP(r); SNK_DROP(snk_h_part_chosen_59_8);
     // L60: r = give("new") or r
-    std::variant<snakehead::str, std::monostate> snk_h_part_operand_60_8 =
-            ::snk::optional_truth::give(std::variant<snakehead::str, std::monostate>{
-            std::in_place_index<0>, "new"});  SNK_KEEP(snk_h_part_operand_60_8); SNK_CHECK(60);
-    snakehead::str snk_h_part_chosen_60_8 = snk_h_part_operand_60_8.index() != 1 &&
-            snakehead::len(*std::get_if<0>(&snk_h_part_operand_60_8)) != 0
-            ? *std::get_if<0>(&snk_h_part_operand_60_8) : r;
+    snakehead::Optional<snakehead::str> snk_h_part_operand_60_8 =
+            ::snk::optional_truth::give(snakehead::Optional<snakehead::str>{snakehead::some,
+            "new"});  SNK_KEEP(snk_h_part_operand_60_8); SNK_CHECK(60);
+    snakehead::str snk_h_part_chosen_60_8 = snakehead::truthy(snk_h_part_operand_60_8)
+            ? *snk_h_part_operand_60_8 : r;
             SNK_KEEP(snk_h_part_chosen_60_8, snk_h_part_operand_60_8);
             SNK_DROP(snk_h_part_operand_60_8); SNK_GC();
     r = snk_h_part_chosen_60_8;  SNK_KEEP(r); SNK_DROP(snk_h_part_chosen_60_8);
@@ -210,16 +194,15 @@ void main()
     k = k != 0 ? k - 1 : k;  SNK_KEEP(k);
     k = 0 != 0 ? snakehead::Int(0) : k;  SNK_KEEP(k);
     snakehead::print(k);  SNK_KEEP(k); SNK_CHECK_GC(65);
-    std::variant<snakehead::str, std::monostate> last =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "z"};
-            SNK_KEEP(last);
+    snakehead::Optional<snakehead::str> last =
+            snakehead::Optional<snakehead::str>{snakehead::some, "z"};  SNK_KEEP(last);
     // L67: last = last and give(last + "!")
-    std::variant<snakehead::str, std::monostate> value_1;  SNK_KEEP(value_1);
-    if (last.index() != 1 && snakehead::len(*std::get_if<0>(&last)) != 0) {  SNK_KEEP(last);
-        std::variant<snakehead::str, std::monostate> give_1 =
+    snakehead::Optional<snakehead::str> value_1;  SNK_KEEP(value_1);
+    if (snakehead::truthy(last)) {  SNK_KEEP(last);
+        snakehead::Optional<snakehead::str> give_1 =
                 ::snk::optional_truth::give(
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                *std::get_if<0>(&last) + "!"});  SNK_KEEP(give_1, last); SNK_CHECK_GC(67);
+                snakehead::Optional<snakehead::str>{snakehead::some, *last + "!"});
+                SNK_KEEP(give_1, last); SNK_CHECK_GC(67);
         value_1 = give_1;  SNK_KEEP(value_1); SNK_DROP(give_1);
     } else {  SNK_KEEP(last);
         value_1 = last;  SNK_KEEP(value_1);

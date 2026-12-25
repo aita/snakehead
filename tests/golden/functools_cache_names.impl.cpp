@@ -117,7 +117,7 @@ SNK_SMALL snakehead::Int f(snakehead::Int len, snakehead::str snk_u_int_)
     return snakehead::init_rooted(snakehead::make<::snk::functools::CacheInfo>(),
             ::snk::functools_cache_names::snk_h_hits_f,
             ::snk::functools_cache_names::snk_h_misses_f,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2},
+            snakehead::Optional<snakehead::Int>{snakehead::some, 2},
             snakehead::len(::snk::functools_cache_names::snk_h_cache_f));
 }
 
@@ -210,7 +210,7 @@ SNK_SMALL snakehead::Int h(snakehead::str x)
     return snakehead::init_rooted(snakehead::make<::snk::functools::CacheInfo>(),
             ::snk::functools_cache_names::snk_h_hits_h,
             ::snk::functools_cache_names::snk_h_misses_h,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
             snakehead::len(::snk::functools_cache_names::snk_h_cache_h));
 }
 

@@ -222,14 +222,14 @@ snakehead::str a(std::variant<snakehead::Int, snakehead::str> x, snakehead::Int 
 }
 
 // L21: def b(x: int | None, n: int) -> int:
-snakehead::Int b(std::variant<snakehead::Int, std::monostate> x, snakehead::Int n)
+snakehead::Int b(snakehead::Optional<snakehead::Int> x, snakehead::Int n)
 {
     SNK_DEF("b", 21, snakehead::Int);
     SNK_ROOTS(x, n, (snakehead::stack<::snk::contextlib::suppress>) suppress_obj,
             (snakehead::shadow::ErasedWide) snk_held_2, (snakehead::Int) boom_1);
 
     snakehead::stack<::snk::contextlib::suppress> suppress_obj;  SNK_KEEP(suppress_obj);
-    if (x.index() != 1) {
+    if (x != snakehead::none) {
         {
             auto&& snk_held_2 = snakehead::init(suppress_obj.make(),
                     snakehead::tuple_of<const snakehead::Descriptor*>{
@@ -238,17 +238,16 @@ snakehead::Int b(std::variant<snakehead::Int, std::monostate> x, snakehead::Int 
                 // L24: x += boom(n)
                 snakehead::Int boom_1 = ::snk::with_reraising_manager::boom(n);
                         SNK_KEEP(boom_1); SNK_CHECK(24);
-                x = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                        *std::get_if<0>(&x) + boom_1};  SNK_KEEP(x, x); SNK_GC();
+                x = snakehead::Optional<snakehead::Int>{snakehead::some, *x + boom_1};
+                        SNK_KEEP(x, x); SNK_GC();
                 if (n == 0) {
-                    x = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 100};
-                            SNK_KEEP(x);
+                    x = snakehead::Optional<snakehead::Int>{snakehead::some, 100};  SNK_KEEP(x);
                 }
                 ::snk::with_reraising_manager::boom(n + 1);  SNK_CHECK(27);
             } SNK_END_WITH
         }
                 SNK_PASS();
-        return *std::get_if<0>(&x) + 1;
+        return *x + 1;
     }
     return 0;
 }
@@ -336,17 +335,16 @@ void snk_h_top()
             std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "t"}, 0);
             SNK_KEEP(a_3); SNK_CHECK(56);
     snakehead::Int b_1 = ::snk::with_reraising_manager::b(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 5}, 0);
+            snakehead::Optional<snakehead::Int>{snakehead::some, 5}, 0);
             SNK_KEEP(b_1); SNK_CHECK(56);
     snakehead::Int b_2 = ::snk::with_reraising_manager::b(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 5}, 1);
+            snakehead::Optional<snakehead::Int>{snakehead::some, 5}, 1);
             SNK_KEEP(b_2); SNK_CHECK(56);
     snakehead::Int b_3 = ::snk::with_reraising_manager::b(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 5}, 2);
+            snakehead::Optional<snakehead::Int>{snakehead::some, 5}, 2);
             SNK_KEEP(b_3); SNK_CHECK(56);
     snakehead::Int b_4 = ::snk::with_reraising_manager::b(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, 0);
-            SNK_CHECK(56);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}, 0);  SNK_CHECK(56);
     snakehead::print(a_1, a_2, a_3, b_1, b_2, b_3, b_4);
             SNK_KEEP(a_1, a_2, a_3, b_1, b_2, b_3); SNK_DROP(a_1, a_2, a_3); SNK_CHECK_GC(56);
     // L57: print(c(1), d(1))

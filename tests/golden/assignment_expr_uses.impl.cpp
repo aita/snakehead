@@ -343,7 +343,7 @@ void main()
     // L126: if (o := make(2)) is not None and not isinstance(o, Sub):
     //           print(o.name())
     o = ::snk::assignment_expr_uses::make(2);  SNK_KEEP(o);
-    if (o != nullptr && !snakehead::is<Sub>(o)) {
+    if (o != snakehead::none && !snakehead::is<Sub>(o)) {
         // L127: print(o.name())
         snakehead::str name_1 = o->name();
         snakehead::print(name_1);  SNK_CHECK_GC(127);
@@ -353,7 +353,7 @@ void main()
     // L129: print((h := Sub()).only(), h is not None)
     Sub* snk_h_walrus129_11 = sub_obj.make();  SNK_KEEP(snk_h_walrus129_11); SNK_GC();
     h = snk_h_walrus129_11;  SNK_KEEP(h);
-    snakehead::print(snk_h_walrus129_11->only(), h != nullptr);
+    snakehead::print(snk_h_walrus129_11->only(), h != snakehead::none);
             SNK_DROP(h, snk_h_walrus129_11); SNK_CHECK_GC(129);
     snakehead::Any z = snakehead::Any();  SNK_KEEP(z); SNK_GC();
     std::int64_t y;

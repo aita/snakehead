@@ -20,6 +20,12 @@ export module generic_union_none_param;
 
 import snakehead;
 
+namespace snk::generic_union_none_param {
+
+using snakehead::operator*;
+
+}  // namespace snk::generic_union_none_param
+
 export namespace snk::generic_union_none_param {
 
 inline constexpr const char* snk_file_ = "generic_union_none_param.py";
@@ -69,39 +75,39 @@ struct Node : snakehead::Object {
 };
 
 // L8: def opt[T](x: T | None, d: T) -> T:
-template <class T> T opt(std::variant<T, std::monostate> x, T d)
+template <class T> T opt(snakehead::Optional<T> x, T d)
 {
-    if (x.index() == 1) {
+    if (x == snakehead::none) {
         return d;
     }
-    return *std::get_if<0>(&x);
+    return *x;
 }
 
 // L14: def lst[T](xs: list[T] | None, d: T) -> T:
-template <class T> T lst(std::variant<snakehead::list<T>, std::monostate> xs, T d)
+template <class T> T lst(snakehead::Optional<snakehead::list<T>> xs, T d)
 {
-    if (xs.index() == 1 || snakehead::len(*std::get_if<0>(&xs)) == 0) {
+    if (xs == snakehead::none || snakehead::len(*xs) == 0) {
         return d;
     }
-    return (*std::get_if<0>(&xs)).unchecked(0);
+    return (*xs).unchecked(0);
 }
 
 // L20: def maybe(n: int) -> int | None:
-SNK_SMALL std::variant<snakehead::Int, std::monostate> maybe(snakehead::Int n);
+SNK_SMALL snakehead::Optional<snakehead::Int> maybe(snakehead::Int n);
 
 // L26: def first[T](x: T | None) -> T | None:
-template <class T> std::variant<T, std::monostate> first(std::variant<T, std::monostate> x)
+template <class T> snakehead::Optional<T> first(snakehead::Optional<T> x)
 {
     return x;
 }
 
 // L30: def later[T](d: T, x: T | None) -> T:
-template <class T> T later(T d, std::variant<T, std::monostate> x)
+template <class T> T later(T d, snakehead::Optional<T> x)
 {
-    if (x.index() == 1) {
+    if (x == snakehead::none) {
         return d;
     }
-    return *std::get_if<0>(&x);
+    return *x;
 }
 
 // L36: def is_or_s(n: int) -> int | str:

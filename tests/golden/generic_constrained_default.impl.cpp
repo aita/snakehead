@@ -33,14 +33,13 @@ void run()
     double dflt_4 = ::snk::generic_constrained_default::dflt<double>(2.5, 0.5);  SNK_CHECK(12);
     snakehead::print(dflt_1, dflt_2, dflt_3, dflt_4);  SNK_CHECK(12);
     snakehead::print(::snk::generic_constrained_default::second<snakehead::Int>(1,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}),
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}),
             ::snk::generic_constrained_default::second<snakehead::str>("a",
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}),
+            snakehead::Optional<snakehead::str>{snakehead::nothing}),
             ::snk::generic_constrained_default::second<snakehead::Int>(1,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 2}),
+            snakehead::Optional<snakehead::Int>{snakehead::some, 2}),
             ::snk::generic_constrained_default::second<snakehead::str>("a",
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "b"}));
-            SNK_CHECK(13);
+            snakehead::Optional<snakehead::str>{snakehead::some, "b"}));  SNK_CHECK(13);
 }
 
 // generic_constrained_default.py's top, which the initialisation runs.

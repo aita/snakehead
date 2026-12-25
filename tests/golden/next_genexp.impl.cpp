@@ -93,10 +93,10 @@ snakehead::Int first_over(snakehead::list<snakehead::Int> xs, snakehead::Int n)
 }
 
 // L25: def pair(xs: list[list[int]], n: int) -> tuple[int, int] | None:
-std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate> pair(
+snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>> pair(
         snakehead::list<snakehead::list<snakehead::Int>> xs, snakehead::Int n)
 {
-    SNK_DEF("pair", 25, std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate>);
+    SNK_DEF("pair", 25, snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>>);
 
     // L26: return next(((i, x) for i, ys in enumerate(xs) for x in ys if seen(x) == n), None)
     snakehead::list<std::pair<snakehead::Int, snakehead::Int>> snk_h_comp_26_11;
@@ -120,15 +120,13 @@ std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate> pair(
             break;
         }
     }
-    std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate> snk_h_part_next_26_11 =
-            std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>};
+    snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>> snk_h_part_next_26_11 =
+            snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>>{snakehead::nothing};
     for (std::pair<snakehead::Int, snakehead::Int> snk_h_part_found_26_11 : snk_h_comp_26_11) {
                 SNK_GC_WITH(snk_h_comp_26_11, snk_h_part_next_26_11, snk_h_part_found_26_11);
                 SNK_POLL(26);
-        snk_h_part_next_26_11 =
-                std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate>{
-                std::in_place_index<0>, snk_h_part_found_26_11};
+        snk_h_part_next_26_11 = snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>>{
+                snakehead::some, snk_h_part_found_26_11};
     }
     return snk_h_part_next_26_11;
 }
@@ -175,10 +173,8 @@ void main()
                     (snakehead::list<snakehead::Int>) snk_h_comp_49_8,
                     (snakehead::Int) snk_h_v_x_49_8, (snakehead::Int) snk_h_part_next_49_8,
                     (snakehead::list<K*>) ks, (K*) find_1,
-                    (
-                    std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate>) pair_1,
-                    (
-                    std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate>) pair_2,
+                    (snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>>) pair_1,
+                    (snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>>) pair_2,
                     (snakehead::list<snakehead::Int>) snk_h_comp_58_10, (K*) snk_h_v_k_58_10,
                     (snakehead::Int) snk_h_part_next_58_10,
                     (snakehead::list<snakehead::Int>) snk_h_comp_58_55, (K*) snk_h_v_k_58_55,
@@ -186,7 +182,7 @@ void main()
                     (snakehead::list<snakehead::str>) snk_h_comp_60_8, (K*) snk_h_v_k_60_8,
                     (snakehead::str) snk_h_part_next_60_8,
                     (snakehead::list<snakehead::Int>) snk_h_comp_61_8, (K*) snk_h_v_k_61_8,
-                    (std::variant<snakehead::Int, std::monostate>) snk_h_part_next_61_8,
+                    (snakehead::Optional<snakehead::Int>) snk_h_part_next_61_8,
                     (snakehead::Int) snk_h_part_found_61_8,
                     (snakehead::list<snakehead::Int>) snk_h_comp_67_10,
                     (snakehead::shadow::ErasedWide) snk_held_2,
@@ -241,11 +237,11 @@ void main()
             snakehead::list<snakehead::Int>{1, 5, 7, 9}, 4);  SNK_CHECK(55);
     snakehead::print(first_over_1);  SNK_CHECK_GC(55);
     // L56: print(pair([[1, 2], [3, 4], [5]], 3), pair([[1], []], 9))
-    std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate> pair_1 =
+    snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>> pair_1 =
             ::snk::next_genexp::pair(snakehead::list<snakehead::list<snakehead::Int>>{
             snakehead::list<snakehead::Int>{1, 2}, snakehead::list<snakehead::Int>{3, 4},
             snakehead::list<snakehead::Int>{5}}, 3);  SNK_KEEP(pair_1); SNK_CHECK(56);
-    std::variant<std::pair<snakehead::Int, snakehead::Int>, std::monostate> pair_2 =
+    snakehead::Optional<std::pair<snakehead::Int, snakehead::Int>> pair_2 =
             ::snk::next_genexp::pair(snakehead::list<snakehead::list<snakehead::Int>>{
             snakehead::list<snakehead::Int>{1}, snakehead::list<snakehead::Int>()}, 9);
             SNK_KEEP(pair_2); SNK_CHECK_GC(56);
@@ -303,12 +299,12 @@ void main()
         }
     }
             SNK_DROP(ks);
-    std::variant<snakehead::Int, std::monostate> snk_h_part_next_61_8 =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
+    snakehead::Optional<snakehead::Int> snk_h_part_next_61_8 =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing};
             SNK_KEEP(snk_h_part_next_61_8);
     for (snakehead::Int snk_h_part_found_61_8 : snk_h_comp_61_8) {
                 SNK_KEEP(snk_h_part_found_61_8); SNK_GC_POLL(61);
-        snk_h_part_next_61_8 = std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
+        snk_h_part_next_61_8 = snakehead::Optional<snakehead::Int>{snakehead::some,
                 snk_h_part_found_61_8};  SNK_KEEP(snk_h_part_next_61_8);
     }
             SNK_DROP(snk_h_comp_61_8);

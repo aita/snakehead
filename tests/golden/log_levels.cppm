@@ -14,6 +14,12 @@ export module log_levels;
 
 import snakehead;
 
+namespace snk::log_levels {
+
+using snakehead::operator*;
+
+}  // namespace snk::log_levels
+
 export namespace snk::log_levels {
 
 inline constexpr const char* snk_file_ = "log_levels.py";

@@ -81,7 +81,7 @@ void main()
             (snakehead::list<std::pair<snakehead::str, snakehead::Int>>) most_common_1,
             (snakehead::list<std::pair<snakehead::str, snakehead::Int>>) most_common_2,
             (snakehead::list<std::pair<snakehead::str, snakehead::Int>>) most_common_3,
-            (std::variant<snakehead::Int, std::monostate>) snk_u, (snakehead::Int) snk_u_1,
+            (snakehead::Optional<snakehead::Int>) snk_u, (snakehead::Int) snk_u_1,
             (snakehead::Int) tmp_1, (::snk::collections::Counter<snakehead::str>*) counter_3,
             (snakehead::list<snakehead::str>) snk_h_comp_30_17, (snakehead::str) snk_h_elt_30_17,
             (::snk::collections::Counter<snakehead::str>*) counter_4,
@@ -154,56 +154,54 @@ void main()
     ::snk::collections::Counter<snakehead::str>* c =
             snakehead::init_rooted(counter_obj.make(),
             snakehead::iter_list(snakehead::str("abracadabra").chars()),
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});  SNK_KEEP(c); SNK_CHECK_GC(12);
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
+            snakehead::nothing});  SNK_KEEP(c); SNK_CHECK_GC(12);
     ::snk::std_counter::show(c);  SNK_CHECK(13);
     c->update(snakehead::iter_list(snakehead::str("zzz").chars()),
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});  SNK_CHECK_GC(14);
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
+            snakehead::nothing});  SNK_CHECK_GC(14);
     c->update(nullptr,
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>{{"a", 10}}});
-            SNK_CHECK(15);
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{snakehead::some,
+            snakehead::dict<snakehead::str, snakehead::Int>{{"a", 10}}});  SNK_CHECK(15);
     // L16: c.update(Counter("q"))
     ::snk::collections::Counter<snakehead::str>* counter_1 =
             snakehead::init_rooted(counter_obj_1.make(),
             snakehead::iter_list(snakehead::str("q").chars()),
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});  SNK_KEEP(counter_1); SNK_CHECK_GC(16);
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
+            snakehead::nothing});  SNK_KEEP(counter_1); SNK_CHECK_GC(16);
     c->update(nullptr,
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<0>, counter_1->_as_dict()});  SNK_DROP(counter_1); SNK_CHECK(16);
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{snakehead::some,
+            counter_1->_as_dict()});  SNK_DROP(counter_1); SNK_CHECK(16);
     ::snk::std_counter::show(c);  SNK_CHECK(17);
     c->subtract(snakehead::iter_list(snakehead::str("ab").chars()),
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});  SNK_CHECK_GC(18);
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
+            snakehead::nothing});  SNK_CHECK_GC(18);
     c->subtract(nullptr,
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>{{"r", 5}}});
-            SNK_CHECK(19);
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{snakehead::some,
+            snakehead::dict<snakehead::str, snakehead::Int>{{"r", 5}}});  SNK_CHECK(19);
     // L20: c.subtract(Counter("cc"))
     ::snk::collections::Counter<snakehead::str>* counter_2 =
             snakehead::init_rooted(counter_obj_2.make(),
             snakehead::iter_list(snakehead::str("cc").chars()),
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});  SNK_KEEP(counter_2); SNK_CHECK_GC(20);
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
+            snakehead::nothing});  SNK_KEEP(counter_2); SNK_CHECK_GC(20);
     c->subtract(nullptr,
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<0>, counter_2->_as_dict()});  SNK_DROP(counter_2); SNK_CHECK(20);
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{snakehead::some,
+            counter_2->_as_dict()});  SNK_DROP(counter_2); SNK_CHECK(20);
     ::snk::std_counter::show(c);  SNK_CHECK(21);
     // L22: print(c.most_common(), c.most_common(0), c.most_common(-1), c.most_common(100))
     snakehead::list<std::pair<snakehead::str, snakehead::Int>> most_common_1 =
-            c->most_common(std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            c->most_common(snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(most_common_1); SNK_CHECK(22);
     snakehead::list<std::pair<snakehead::str, snakehead::Int>> most_common_2 =
-            c->most_common(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 0});
+            c->most_common(snakehead::Optional<snakehead::Int>{snakehead::some, 0});
             SNK_KEEP(most_common_2); SNK_CHECK(22);
     snakehead::list<std::pair<snakehead::str, snakehead::Int>> most_common_3 =
-            c->most_common(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-            -1});  SNK_KEEP(most_common_3); SNK_CHECK(22);
+            c->most_common(snakehead::Optional<snakehead::Int>{snakehead::some, -1});
+            SNK_KEEP(most_common_3); SNK_CHECK(22);
     snakehead::list<std::pair<snakehead::str, snakehead::Int>> most_common_4 =
-            c->most_common(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-            100});  SNK_CHECK(22);
+            c->most_common(snakehead::Optional<snakehead::Int>{snakehead::some, 100});
+            SNK_CHECK(22);
     snakehead::print(most_common_1, most_common_2, most_common_3, most_common_4);
             SNK_KEEP(most_common_1, most_common_2, most_common_3);
             SNK_DROP(most_common_1, most_common_2, most_common_3); SNK_CHECK_GC(22);
@@ -223,7 +221,7 @@ void main()
     //         bool(Counter("")))
     bool _contains_1 = c->snk_u_ZuZucontains_Zu("a");  SNK_CHECK(29);
     bool _contains_2 = c->snk_u_ZuZucontains_Zu("b");  SNK_CHECK(29);
-    std::variant<snakehead::Int, std::monostate> snk_u = c->_dict().get_or_none("b");
+    snakehead::Optional<snakehead::Int> snk_u = c->_dict().get_or_none("b");
             SNK_KEEP(snk_u); SNK_GC();
     snakehead::Int snk_u_1 = c->_dict().get("b", 7);  SNK_KEEP(snk_u_1); SNK_GC();
     snakehead::Int tmp_1 = c->_dict().pop("new");  SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
@@ -231,8 +229,8 @@ void main()
     ::snk::collections::Counter<snakehead::str>* counter_3 =
             snakehead::init_rooted(counter_obj_3.make(),
             snakehead::iter_list(snakehead::str("").chars()),
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});  SNK_KEEP(counter_3); SNK_CHECK_GC(29);
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
+            snakehead::nothing});  SNK_KEEP(counter_3); SNK_CHECK_GC(29);
     bool snk_u_3 = counter_3->snk_u_ZuZulen_Zu() != 0;  SNK_DROP(counter_3);
     snakehead::print(_contains_1, _contains_2, ::snk::std_counter::union_text_(snk_u), snk_u_1,
             tmp_1, snk_u_2, snk_u_3);  SNK_KEEP(snk_u_1, tmp_1); SNK_DROP(snk_u); SNK_CHECK_GC(29);
@@ -244,8 +242,8 @@ void main()
     ::snk::collections::Counter<snakehead::str>* counter_4 =
             snakehead::init_rooted(snakehead::make<::snk::collections::Counter<snakehead::str>>(),
             snakehead::iter_list(snakehead::str("hello").chars()),
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});  SNK_KEEP(counter_4); SNK_CHECK_GC(30);
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
+            snakehead::nothing});  SNK_KEEP(counter_4); SNK_CHECK_GC(30);
     snakehead::Iterator<snakehead::str>* elements_1 = counter_4->elements();  SNK_DROP(counter_4);
     snakehead::Iterator<snakehead::str>* generator_1 = elements_1;  SNK_KEEP(generator_1);
     SNK_TRY {
@@ -263,9 +261,9 @@ void main()
     ::snk::collections::Counter<snakehead::str>* counter_5 =
             snakehead::init_rooted(snakehead::make<::snk::collections::Counter<snakehead::str>>(),
             nullptr,
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>{{"x", 2},
-            {"y", 0}, {"z", -1}}});  SNK_KEEP(counter_5); SNK_CHECK_GC(30);
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{snakehead::some,
+            snakehead::dict<snakehead::str, snakehead::Int>{{"x", 2}, {"y", 0}, {"z", -1}}});
+            SNK_KEEP(counter_5); SNK_CHECK_GC(30);
     snakehead::Iterator<snakehead::str>* elements_2 = counter_5->elements();  SNK_DROP(counter_5);
     snakehead::Iterator<snakehead::str>* generator_2 = elements_2;  SNK_KEEP(generator_2);
     SNK_TRY {
@@ -281,14 +279,14 @@ void main()
             SNK_DROP(snk_h_comp_30_17, snk_h_comp_30_52); SNK_CHECK_GC(30);
     ::snk::collections::Counter<snakehead::str>* x =
             snakehead::init_rooted(counter_obj_4.make(), nullptr,
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>{{"a", 3},
-            {"b", 1}}});  SNK_KEEP(x); SNK_CHECK_GC(31);
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{snakehead::some,
+            snakehead::dict<snakehead::str, snakehead::Int>{{"a", 3}, {"b", 1}}});
+            SNK_KEEP(x); SNK_CHECK_GC(31);
     ::snk::collections::Counter<snakehead::str>* y =
             snakehead::init_rooted(counter_obj_5.make(), nullptr,
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1},
-            {"b", 2}, {"c", -1}}});  SNK_KEEP(y); SNK_DROP(c); SNK_CHECK_GC(32);
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{snakehead::some,
+            snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}, {"b", 2}, {"c", -1}}});
+            SNK_KEEP(y); SNK_DROP(c); SNK_CHECK_GC(32);
     // L33: print(x + y, x - y, x | y, x & y, y - x)
     ::snk::collections::Counter<snakehead::str>* snk_h_print_arg0_33_4 = x->operator+(y);
             SNK_KEEP(snk_h_print_arg0_33_4); SNK_CHECK(33);
@@ -331,14 +329,14 @@ void main()
             snk_h_part_ordered_with_34_53);  SNK_DROP(snk_h_part_ordered_34_53); SNK_CHECK(34);
     ::snk::collections::Counter<snakehead::str>* counter_6 =
             snakehead::init_rooted(counter_obj_6.make(), nullptr,
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}});
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{snakehead::some,
+            snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}});
             SNK_KEEP(counter_6); SNK_CHECK_GC(34);
     ::snk::collections::Counter<snakehead::str>* counter_7 =
             snakehead::init_rooted(counter_obj_7.make(), nullptr,
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<0>, snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1},
-            {"b", 0}}});  SNK_KEEP(counter_7); SNK_CHECK_GC(34);
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{snakehead::some,
+            snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}, {"b", 0}}});
+            SNK_KEEP(counter_7); SNK_CHECK_GC(34);
     bool eq_2 = counter_6->eq_(counter_7);
             SNK_KEEP(counter_7); SNK_DROP(counter_6, counter_7); SNK_CHECK(34);
     snakehead::print(eq_1, ne_1, _le_1, _ge_1, snk_h_part_order_34_42, snk_h_part_order_34_53,
@@ -410,11 +408,10 @@ void main()
     ::snk::collections::Counter<snakehead::str>* counter_8 =
             snakehead::init_rooted(counter_obj_8.make(),
             snakehead::iter_list(snakehead::str("the cat the dog the end").split()),
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});  SNK_KEEP(counter_8); SNK_CHECK_GC(47);
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
+            snakehead::nothing});  SNK_KEEP(counter_8); SNK_CHECK_GC(47);
     snakehead::list<std::pair<snakehead::str, snakehead::Int>> most_common_5 =
-            counter_8->most_common(std::variant<snakehead::Int, std::monostate>{
-            std::in_place_index<0>, 1});
+            counter_8->most_common(snakehead::Optional<snakehead::Int>{snakehead::some, 1});
             SNK_KEEP(most_common_5); SNK_DROP(counter_8); SNK_CHECK(47);
     for (std::pair<snakehead::str, snakehead::Int> snk_h_item47_8 : most_common_5) {
                 SNK_KEEP(snk_h_item47_8); SNK_GC_POLL(47);
@@ -428,8 +425,8 @@ void main()
     ::snk::collections::Counter<snakehead::Int>* ints =
             snakehead::init_rooted(counter_obj_9.make(),
             snakehead::iter_list(snakehead::list<snakehead::Int>{3, 1, 3, 2, 3, 1}),
-            std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});  SNK_KEEP(ints); SNK_CHECK_GC(49);
+            snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+            snakehead::nothing});  SNK_KEEP(ints); SNK_CHECK_GC(49);
     // L50: print(ints, ints[3], ints[99], sum(ints.values()), list(reversed(ints)))
     snakehead::Int snk_h_print_arg1_50_4 = ints->snk_u_ZuZugetitem_Zu(3);
             SNK_KEEP(snk_h_print_arg1_50_4); SNK_CHECK(50);
@@ -464,15 +461,15 @@ void main()
             std::pair<snakehead::Int, snakehead::str>{1, "a"},
             std::pair<snakehead::Int, snakehead::str>{1, "a"},
             std::pair<snakehead::Int, snakehead::str>{2, "b"}}),
-            std::variant<snakehead::dict<std::pair<snakehead::Int, snakehead::str>, snakehead::Int>,
-            std::monostate>{std::in_place_index<1>});  SNK_KEEP(pairs); SNK_CHECK_GC(51);
+            snakehead::Optional<snakehead::dict<std::pair<snakehead::Int, snakehead::str>,
+            snakehead::Int>>{snakehead::nothing});  SNK_KEEP(pairs); SNK_CHECK_GC(51);
     // L52: print(pairs)
     snakehead::str _str_4 = pairs->str_();  SNK_DROP(pairs); SNK_CHECK(52);
     snakehead::print(_str_4);  SNK_CHECK_GC(52);
     ::snk::collections::Counter<snakehead::Int>* e =
             snakehead::init_rooted(counter_obj_11.make(), nullptr,
-            std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});  SNK_KEEP(e); SNK_CHECK_GC(53);
+            snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+            snakehead::nothing});  SNK_KEEP(e); SNK_CHECK_GC(53);
     for (std::int64_t i = 0; i < 10; ) {  SNK_GC_POLL(54);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, 10, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -493,8 +490,8 @@ void main()
     }
     ::snk::collections::Counter<snakehead::Int>* snk_h_print_arg1_56_4 =
             snakehead::init_rooted(counter_obj_12.make(), snakehead::iter_list(snk_h_comp_56_21),
-            std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});
+            snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+            snakehead::nothing});
             SNK_KEEP(snk_h_print_arg1_56_4, snk_h_comp_56_21); SNK_DROP(snk_h_comp_56_21);
             SNK_CHECK_GC(56);
     // L56: print(e, Counter(range(3)), Counter(i % 2 for i in range(5)))
@@ -504,8 +501,8 @@ void main()
     }
     ::snk::collections::Counter<snakehead::Int>* snk_h_print_arg2_56_4 =
             snakehead::init_rooted(counter_obj_13.make(), snakehead::iter_list(snk_h_comp_56_39),
-            std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});
+            snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+            snakehead::nothing});
             SNK_KEEP(snk_h_print_arg2_56_4, snk_h_comp_56_39); SNK_DROP(snk_h_comp_56_39);
             SNK_CHECK_GC(56);
     snakehead::str snk_h_print_text0_56_4 = e->str_();  SNK_CHECK(56);

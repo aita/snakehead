@@ -1494,7 +1494,7 @@ snakehead::str expandvars(std::variant<::snk::snakehead_files::PathLike*, snakeh
     SNK_LIB_FRAME(snakehead::str);
     SNK_ROOTS_IN(snakehead::ctx(), path, (snakehead::str) name,
             (snakehead::list<snakehead::str>) parts, (snakehead::str) c, (snakehead::str) variable,
-            (snakehead::Int) close, (std::variant<snakehead::str, std::monostate>) value);
+            (snakehead::Int) close, (snakehead::Optional<snakehead::str>) value);
 
     snakehead::str name = ::snk::snakehead_files::fspath(path);  SNK_KEEP(name); SNK_CHECK(243);
     if (!name.contains("$") && !name.contains("%")) {
@@ -1546,12 +1546,12 @@ snakehead::str expandvars(std::variant<::snk::snakehead_files::PathLike*, snakeh
             }
         }
                 SNK_DROP(c);
-        std::variant<snakehead::str, std::monostate> value = snakehead::len(variable) != 0
+        snakehead::Optional<snakehead::str> value = snakehead::len(variable) != 0
                 ? ::snk::snakehead_osbase::environ_->get(variable,
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})
-                : std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
+                snakehead::Optional<snakehead::str>{snakehead::nothing})
+                : snakehead::Optional<snakehead::str>{snakehead::nothing};
                 SNK_KEEP(value); SNK_DROP(variable);
-        parts.append(value.index() == 1 ? name.slice(i, end) : *std::get_if<0>(&value));
+        parts.append(value == snakehead::none ? name.slice(i, end) : *value);
                 SNK_KEEP(value); SNK_DROP(value);
         i = end;
     }
@@ -1665,7 +1665,7 @@ snakehead::str relpath(std::variant<::snk::snakehead_files::PathLike*, snakehead
     }
     // L351: begin = "." if start is None else fspath(start)
     snakehead::str value_1;  SNK_KEEP(value_1);
-    if (start.index() == 2) {
+    if (start == snakehead::none) {
         value_1 = ".";  SNK_KEEP(value_1);
     } else {
         snakehead::str fspath_1 = ::snk::snakehead_files::fspath(
@@ -1781,8 +1781,8 @@ void snk_h_top()
     ::snk::ntpath::sep = snakehead::stored_global<snakehead::str>("\\");
     ::snk::ntpath::pathsep = snakehead::stored_global<snakehead::str>(";");
     ::snk::ntpath::defpath = snakehead::stored_global<snakehead::str>(".;C:\\bin");
-    ::snk::ntpath::altsep = snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "/"});
+    ::snk::ntpath::altsep = snakehead::stored_global<snakehead::Optional<snakehead::str>>(
+            snakehead::Optional<snakehead::str>{snakehead::some, "/"});
     ::snk::ntpath::devnull = snakehead::stored_global<snakehead::str>("nul");
 
     // L169: _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]

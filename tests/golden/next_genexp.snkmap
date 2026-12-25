@@ -19,36 +19,36 @@ f 53 70 17 find
 f 74 93 21 first_over
 96 25 def pair(xs: list[list[int]], n: int) -> tuple[int, int] | None:
 102 26 return next(((i, x) for i, ys in enumerate(xs) for x in ys if seen(x) == n), None)
-f 98 134 25 pair
-137 32 def bump(x: int) -> bool:
-139 34 total += x
-141 35 return False
-144 41 def inc(x: int) -> bool:
-146 43 n += x
-147 44 return False
-151 38 def main() -> None:
-156 39 n = 0
-158 41 def inc(x: int) -> bool:
-160 46 ns = [1, 2]
-167 48 next((x for x in ns if bump(x)), total),
-211 49 next((x for x in ns if inc(x)), n),
-229 47 print(
-232 53 ks = [K("a", 1), K("b", 2), K("b", 3)]
-236 54 print(find(ks, "b"), find(ks, "z"))
-240 55 print(first_over([1, 5, 7, 9], 4))
-244 56 print(pair([[1, 2], [3, 4], [5]], 3), pair([[1], []], 9))
-254 57 default = -1
-256 58 print(next((k.n for k in ks if k.n > 5), default), next((k.n for k in ks), 0) + 1)
-286 60 next((k.name for k in ks if k.n == 3), "none"),
-298 61 next((k.n for k in ks if k.n == 9), None),
-315 59 print(
-318 63 try:
-320 64 print(first_over([1, 2], 4))
-l 319 323
-324 66 print("StopIteration")
-l 324 325
-327 67 print([next(x for x in xs) for xs in [[1], [2, 3]]])
-f 152 352 38 main
-355 29 total = 0
-381 38 def main() -> None:
-386 71 main()
+f 98 132 25 pair
+135 32 def bump(x: int) -> bool:
+137 34 total += x
+139 35 return False
+142 41 def inc(x: int) -> bool:
+144 43 n += x
+145 44 return False
+149 38 def main() -> None:
+154 39 n = 0
+156 41 def inc(x: int) -> bool:
+158 46 ns = [1, 2]
+165 48 next((x for x in ns if bump(x)), total),
+207 49 next((x for x in ns if inc(x)), n),
+225 47 print(
+228 53 ks = [K("a", 1), K("b", 2), K("b", 3)]
+232 54 print(find(ks, "b"), find(ks, "z"))
+236 55 print(first_over([1, 5, 7, 9], 4))
+240 56 print(pair([[1, 2], [3, 4], [5]], 3), pair([[1], []], 9))
+250 57 default = -1
+252 58 print(next((k.n for k in ks if k.n > 5), default), next((k.n for k in ks), 0) + 1)
+282 60 next((k.name for k in ks if k.n == 3), "none"),
+294 61 next((k.n for k in ks if k.n == 9), None),
+311 59 print(
+314 63 try:
+316 64 print(first_over([1, 2], 4))
+l 315 319
+320 66 print("StopIteration")
+l 320 321
+323 67 print([next(x for x in xs) for xs in [[1], [2, 3]]])
+f 150 348 38 main
+351 29 total = 0
+377 38 def main() -> None:
+382 71 main()

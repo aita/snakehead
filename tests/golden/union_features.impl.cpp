@@ -38,7 +38,7 @@ SNK_SMALL snakehead::str Node::describe()
 {
     SNK_DEF("describe", 21, snakehead::str);  SNK_ROOTS(this, (snakehead::str) tmp_1);
 
-    if (next != nullptr) {
+    if (next != snakehead::none) {
         // L23: return self.name + "->" + self.next.name
         snakehead::str tmp_1 = name;  SNK_KEEP(tmp_1);
         SNK_REQUIRE(snakehead::not_none_attr_ok(next, "name"), 23);
@@ -106,7 +106,7 @@ SNK_SMALL snakehead::str kind(
 {
     SNK_DEF("kind", 43, snakehead::str);
 
-    if (x.index() == 3) {
+    if (x == snakehead::none) {
         return "none";
     }
             SNK_ROOTS(x, (snakehead::str) tmp_1, (snakehead::str) show_1);
@@ -144,7 +144,7 @@ SNK_SMALL snakehead::str first_word(Node* n)
 
     std::variant<snakehead::Int, snakehead::str, std::monostate> v = n->value;
             SNK_ROOTS(v, (snakehead::str) show_1);
-    if (v.index() != 2) {
+    if (v != snakehead::none) {
         // L62: return show(v)
         snakehead::str show_1 = ::snk::union_features::show(
                 snakehead::union_cast<std::variant<snakehead::Int, snakehead::str>>(v));
@@ -196,9 +196,9 @@ void main()
             SNK_CHECK_GC(74);
     // L75: if a.next is not None and a.next.value is not None:
     //          print("next has", a.next.value)
-    if (a->next != nullptr) {
+    if (a->next != snakehead::none) {
         SNK_REQUIRE(snakehead::not_none_attr_ok(a->next, "value"), 75);
-        if (snakehead::not_none(a->next)->value.index() != 2) {
+        if (snakehead::not_none(a->next)->value != snakehead::none) {
             // L76: print("next has", a.next.value)
             SNK_REQUIRE(snakehead::not_none_attr_ok(a->next, "value"), 76);
             snakehead::print("next has",
@@ -239,9 +239,9 @@ void main()
     // L80: print(mixed, total(mixed))
     snakehead::Int total_1 = ::snk::union_features::total(mixed);  SNK_CHECK(80);
     snakehead::print(mixed, total_1);  SNK_KEEP(mixed); SNK_CHECK_GC(80);
-    snakehead::list<std::variant<snakehead::Int, std::monostate>> maybe{
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 4}};
+    snakehead::list<snakehead::Optional<snakehead::Int>> maybe{
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int>{snakehead::some, 4}};
     snakehead::print(maybe,
             snakehead::dict<snakehead::str,
             snakehead::list<std::variant<snakehead::Int, snakehead::str>>>{{"k", mixed}});
@@ -289,7 +289,7 @@ void main()
             snakehead::init(snakehead::make<Holder>(),
             std::variant<Spot, snakehead::Int>{std::in_place_index<1>, 2})->p));
             SNK_DROP(h); SNK_CHECK_GC(91);
-    if (a->next != nullptr) {
+    if (a->next != snakehead::none) {
         a->unlink();
         // L94: print(a.next.name)
         SNK_REQUIRE(snakehead::not_none_attr_ok(a->next, "name"), 94);

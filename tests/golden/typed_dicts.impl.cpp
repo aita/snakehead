@@ -150,7 +150,7 @@ void main()
     SNK_ROOTS((snakehead::stack<Movie>) movie_obj, (snakehead::stack<Movie>) movie_obj_1,
             (snakehead::stack<Options>) options_obj, (snakehead::stack<Shelf>) shelf_obj,
             (Movie*) m, (snakehead::str) describe_1, (Movie*) n, (snakehead::str) describe_2,
-            (std::variant<snakehead::Int, std::monostate>) snk_u, (Movie*) tmp_1, (Movie*) late,
+            (snakehead::Optional<snakehead::Int>) snk_u, (Movie*) tmp_1, (Movie*) late,
             (Options*) o, (Shelf*) shelf, (snakehead::list<Movie*>) snk_u_1, (Movie*) tmp_2);
 
     snakehead::stack<Movie> movie_obj;  SNK_KEEP(movie_obj);
@@ -169,15 +169,15 @@ void main()
             SNK_KEEP(describe_2); SNK_CHECK(39);
     snakehead::print(n, describe_2, snakehead::has_key(n, 1), !snakehead::has_key(n, 1),
             ::snk::typed_dicts::union_text_(snakehead::has_key(n, 1)
-            ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, n->year}
-            : std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}),
+            ? snakehead::Optional<snakehead::Int>{snakehead::some, n->year}
+            : snakehead::Optional<snakehead::Int>{snakehead::nothing}),
             snakehead::has_key(n, 1) ? n->year : snakehead::Int(0));
             SNK_KEEP(describe_2, n); SNK_DROP(describe_2); SNK_CHECK_GC(39);
     snakehead::key_add(n, 1)->year = 1995;  SNK_KEEP(n); SNK_GC();
     // L41: print(n, n.get("year"), n["year"] + 1)
-    std::variant<snakehead::Int, std::monostate> snk_u = snakehead::has_key(n, 1)
-            ? std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, n->year}
-            : std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>};
+    snakehead::Optional<snakehead::Int> snk_u = snakehead::has_key(n, 1)
+            ? snakehead::Optional<snakehead::Int>{snakehead::some, n->year}
+            : snakehead::Optional<snakehead::Int>{snakehead::nothing};
             SNK_KEEP(snk_u, n); SNK_GC();
     Movie* tmp_1 = snakehead::key_check(n, 1, "year");  SNK_KEEP(tmp_1, n); SNK_CHECK_GC(41);
     snakehead::print(n, ::snk::typed_dicts::union_text_(snk_u), tmp_1->year + 1);

@@ -85,7 +85,7 @@ snakehead::Int Lexer::load(snakehead::Int k)
     // L56: if (cur := self.cur) is None:
     //          self.cur = cur = P(k)
     cur = this->cur;
-    if (cur == nullptr) {
+    if (cur == snakehead::none) {
         P* snk_h_chained57_12 = snakehead::init(snakehead::make<P>(), k, nullptr);
         this->cur = snk_h_chained57_12;
         cur = snk_h_chained57_12;
@@ -111,7 +111,7 @@ snakehead::Int early(snakehead::Int k)
     // L16: if (m := mk(k)) is None:
     //          return 0
     m = ::snk::assignment_expr_idioms::mk(k);  SNK_KEEP(m); SNK_CHECK_GC(16);
-    if (m == nullptr) {
+    if (m == snakehead::none) {
         return 0;
     }
     return m->v;
@@ -122,12 +122,12 @@ snakehead::Int find(snakehead::dict<snakehead::str, snakehead::Int> d, snakehead
 {
     SNK_DEF("find", 21, snakehead::Int);
 
-    std::variant<snakehead::Int, std::monostate> v;  SNK_ROOTS(d, k, v, (snakehead::Int) w);
+    snakehead::Optional<snakehead::Int> v;  SNK_ROOTS(d, k, v, (snakehead::Int) w);
     // L22: if (v := d.get(k)) is not None:
     //          return v
     v = d.get_or_none(k);  SNK_KEEP(v, k); SNK_GC();
-    if (v.index() != 1) {
-        return *std::get_if<0>(&v);
+    if (v != snakehead::none) {
+        return *v;
     }
             SNK_DROP(v);
     snakehead::Int w;  SNK_KEEP(w);
@@ -156,9 +156,9 @@ snakehead::Int attr(P* p)
     snakehead::Int q;
     // L30: if p is not None and (n := p.nxt) is not None and (q := n.v) > 2:
     //          return p.v + n.v + q
-    if (p != nullptr) {
+    if (p != snakehead::none) {
         n = p->nxt;
-        if (n != nullptr) {
+        if (n != snakehead::none) {
             q = n->v;
             if (q > 2) {
                 return snakehead::own::add<1>(p->v + n->v, q);
@@ -218,7 +218,7 @@ void main()
             // L65: [z.v for x in range(5) if (z := mk(x)) is not None])
             z = ::snk::assignment_expr_idioms::mk(snakehead::small(snk_h_v_x_65_10));
                     SNK_KEEP(z); SNK_CHECK(65);
-            if (z != nullptr) {
+            if (z != snakehead::none) {
                 snk_h_comp_65_10.append(z->v);
             }
                     SNK_DROP(z);
@@ -252,7 +252,7 @@ void main()
     P* g;
     // L69: r = g.v if (g := mk(3)) is not None else 0
     g = ::snk::assignment_expr_idioms::mk(3);  SNK_KEEP(g); SNK_CHECK(69);
-    snakehead::Int r = g != nullptr ? g->v : snakehead::Int(0);  SNK_DROP(g);
+    snakehead::Int r = g != snakehead::none ? g->v : snakehead::Int(0);  SNK_DROP(g);
     snakehead::print(r);  SNK_CHECK_GC(70);
     auto snk_held_1 = std::pair<snakehead::Int, snakehead::Int>{0, 0};  SNK_KEEP(snk_held_1);
     auto& [total, sq] = snk_held_1;

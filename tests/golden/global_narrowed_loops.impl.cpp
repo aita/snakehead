@@ -81,7 +81,7 @@ snakehead::Int b(snakehead::Int w)
     ::snk::global_narrowed_loops::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 1));
     snakehead::Int t = 0;
-    if (::snk::global_narrowed_loops::cur != nullptr) {
+    if (::snk::global_narrowed_loops::cur != snakehead::none) {
         for (std::int64_t i = 0; i < 3; ) {  SNK_GC_WITH(t); SNK_POLL(28);
             const std::int64_t i_end_1 = snakehead::range_block_end(i, 3, 1);
             for (; i < i_end_1; i++) {  SNK_GC_WITH(t);
@@ -112,7 +112,7 @@ snakehead::Int c(snakehead::Int w)
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 1));
     N* o = snakehead::init(n_obj.make(), 2);  SNK_KEEP(o); SNK_GC();
     snakehead::Int t = 0;  SNK_KEEP(t);
-    if (::snk::global_narrowed_loops::cur != nullptr) {
+    if (::snk::global_narrowed_loops::cur != snakehead::none) {
         for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(42);
             const std::int64_t i_end_1 = snakehead::range_block_end(i, 3, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
@@ -138,7 +138,7 @@ snakehead::Int d(snakehead::Int w)
     ::snk::global_narrowed_loops::cur =
             snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 1));
     snakehead::Int t = 0;
-    if (::snk::global_narrowed_loops::cur != nullptr) {
+    if (::snk::global_narrowed_loops::cur != snakehead::none) {
         while (t < 5) {  SNK_GC_WITH(t); SNK_POLL(53);
             // L54: t += cur.n
             SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_loops::cur, "n"), 54);
@@ -159,19 +159,19 @@ SNK_SMALL snakehead::Int e(snakehead::Int w)
 {
     SNK_DEF("e", 61, snakehead::Int);
 
-    if (::snk::global_narrowed_loops::cur == nullptr) {
+    if (::snk::global_narrowed_loops::cur == snakehead::none) {
         ::snk::global_narrowed_loops::cur =
                 snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 5));
     }
     ::snk::global_narrowed_loops::clear();
-    if (::snk::global_narrowed_loops::cur == nullptr) {
+    if (::snk::global_narrowed_loops::cur == snakehead::none) {
         ::snk::global_narrowed_loops::cur =
                 snakehead::stored_global<N*>(snakehead::init(snakehead::make<N>(), 6));
     }
     // L68: t = cur.n
     SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_loops::cur, "n"), 68);
     snakehead::Int t = snakehead::not_none(::snk::global_narrowed_loops::cur)->n;
-    if (::snk::global_narrowed_loops::cur == nullptr) {
+    if (::snk::global_narrowed_loops::cur == snakehead::none) {
         return -1;
     }
     ::snk::global_narrowed_loops::clear();
@@ -190,7 +190,7 @@ snakehead::Int f(snakehead::Int w)
     snakehead::stack<N> n_obj_2;
     snakehead::stack<N> n_obj_3;
     N* x = w > 0 ? nullptr : snakehead::init(n_obj.make(), 1);
-    if (x == nullptr) {
+    if (x == snakehead::none) {
         if (w > 1) {
             x = snakehead::init(n_obj_1.make(), 3);
         } else {
@@ -199,7 +199,7 @@ snakehead::Int f(snakehead::Int w)
     }
     snakehead::Int t = x->n;
     x = nullptr;
-    if (x == nullptr) {
+    if (x == snakehead::none) {
         x = snakehead::init(n_obj_3.make(), 9);
     }
     for (std::int64_t i = 0; i < 2; i++) {
@@ -226,7 +226,7 @@ snakehead::Int g(snakehead::Int w)
             SNK_KEEP(loud_2); SNK_CHECK_GC(115);
     snakehead::list<Loud*> louds{loud_1, loud_2};  SNK_KEEP(louds); SNK_DROP(loud_1, loud_2);
     snakehead::Int t = 0;  SNK_KEEP(t);
-    if (::snk::global_narrowed_loops::cur != nullptr) {
+    if (::snk::global_narrowed_loops::cur != snakehead::none) {
         for (Loud* i : louds) {  SNK_KEEP(i); SNK_GC_POLL(118);
             // L119: t += cur.n
             SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_loops::cur, "n"), 119);
@@ -251,7 +251,7 @@ snakehead::Int h(snakehead::Int w)
             SNK_ROOTS((Loud*) x, (snakehead::Int) t);
     Loud* x = snakehead::init_rooted(snakehead::make<Loud>());  SNK_KEEP(x); SNK_CHECK_GC(127);
     snakehead::Int t = 0;  SNK_KEEP(t);
-    if (::snk::global_narrowed_loops::cur != nullptr) {
+    if (::snk::global_narrowed_loops::cur != snakehead::none) {
         for (std::int64_t i = 0; i < 2; ) {  SNK_GC_POLL(130);
             const std::int64_t i_end_1 = snakehead::range_block_end(i, 2, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
@@ -280,7 +280,7 @@ snakehead::Int k(snakehead::Int w)
             SNK_KEEP(loud_1); SNK_CHECK_GC(139);
     snakehead::list<Loud*> xs{loud_1};  SNK_KEEP(xs); SNK_DROP(loud_1);
     snakehead::Int t = 0;  SNK_KEEP(t);
-    if (::snk::global_narrowed_loops::cur != nullptr) {
+    if (::snk::global_narrowed_loops::cur != snakehead::none) {
         while (t < 3) {  SNK_GC_POLL(142);
             // L143: t += cur.n
             SNK_REQUIRE(snakehead::not_none_attr_ok(::snk::global_narrowed_loops::cur, "n"), 143);

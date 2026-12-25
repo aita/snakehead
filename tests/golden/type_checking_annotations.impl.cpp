@@ -59,8 +59,8 @@ SNK_SMALL void main()
     snakehead::stack<Page> page_obj;  SNK_KEEP(page_obj);
     Page* page = snakehead::init_rooted(page_obj.make(), nullptr,
             snakehead::list<::snk::string::Template*>());  SNK_KEEP(page); SNK_GC();
-    snakehead::print(page->title == nullptr, snakehead::len(page->parts),
-            ::snk::type_checking_annotations::shown == nullptr);  SNK_DROP(page); SNK_GC();
+    snakehead::print(page->title == snakehead::none, snakehead::len(page->parts),
+            ::snk::type_checking_annotations::shown == snakehead::none);  SNK_DROP(page); SNK_GC();
     // L38: print(shifted(2), squares())
     snakehead::Int snk_u = ::snk::type_checking_annotations::shifted(2);  SNK_KEEP(snk_u);
     snakehead::list<snakehead::Int> squares_1 = ::snk::type_checking_annotations::squares();

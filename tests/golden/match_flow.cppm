@@ -21,6 +21,12 @@ export module match_flow;
 
 import snakehead;
 
+namespace snk::match_flow {
+
+using snakehead::operator*;
+
+}  // namespace snk::match_flow
+
 export namespace snk::match_flow {
 
 inline constexpr const char* snk_file_ = "match_flow.py";
@@ -245,7 +251,7 @@ std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> run(
 
 // L115: def nested(v: int | str | None, w: int | None) -> str:
 snakehead::str nested(std::variant<snakehead::Int, snakehead::str, std::monostate> v,
-        std::variant<snakehead::Int, std::monostate> w);
+        snakehead::Optional<snakehead::Int> w);
 
 // L131: def level(lv: Level) -> str:
 SNK_SMALL snakehead::str level(Level lv);

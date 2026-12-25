@@ -62,20 +62,18 @@ export namespace snk::optional_scalar_repr {
 struct A : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<double, std::monostate> score{};
-    std::variant<snakehead::Int, std::monostate> n{};
-    std::variant<snakehead::str, std::monostate> s{};
-    std::variant<bool, std::monostate> b{};
+    snakehead::Optional<double> score{};
+    snakehead::Optional<snakehead::Int> n{};
+    snakehead::Optional<snakehead::str> s{};
+    snakehead::Optional<bool> b{};
 
     // (the __init__ @dataclass generates)
-    void init_(std::variant<double, std::monostate> score =
-            std::variant<double, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::Int, std::monostate> n =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate> s =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<bool, std::monostate> b =
-            std::variant<bool, std::monostate>{std::in_place_index<1>});
+    void init_(snakehead::Optional<double> score = snakehead::Optional<double>{snakehead::nothing},
+            snakehead::Optional<snakehead::Int> n =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::str> s =
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<bool> b = snakehead::Optional<bool>{snakehead::nothing});
 
     // (the __repr__ @dataclass generates)
     snakehead::str repr_() const;

@@ -111,8 +111,8 @@ SNK_SMALL bool big(Node* a)
             []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
             &snakehead::bigint::Big::gc_type, 3, 3, {1073741823u, 1073741823u, 15u}};
             return snakehead::bigint::constant_int(k); }()) &&
-            snakehead::floordiv(snakehead::load(a->n),
-            snakehead::Int(2)) == std::int64_t{9223372036854775807};
+            snakehead::floordiv(snakehead::load(a->n), snakehead::Int(2)) ==
+            std::int64_t{9223372036854775807};
 }
 
 // L70: def chain(a: Node) -> int:
@@ -123,7 +123,7 @@ SNK_SMALL snakehead::Int chain(Node* a)
     snakehead::store(a, a->next, a);
     Node* b = snakehead::init(snakehead::make<Node>(), 3, 0.0);
             SNK_ROOTS(a, b, (Node*) value_1, (Node*) c);
-    if (snakehead::load(a->next) != nullptr) {
+    if (snakehead::load(a->next) != snakehead::none) {
         // L74: a.next.next = b
         Node* value_1 = snakehead::load(a->next);  SNK_KEEP(value_1);
         SNK_REQUIRE(snakehead::not_none_store_ok(value_1, "next"), 74);
@@ -132,7 +132,7 @@ SNK_SMALL snakehead::Int chain(Node* a)
     }
             SNK_DROP(b);
     Node* c = snakehead::load(a->next);  SNK_KEEP(c); SNK_DROP(a);
-    if (!(c != nullptr)) {
+    if (!(c != snakehead::none)) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK_GC(76);
     }
     return snakehead::load(c->n);
@@ -209,7 +209,7 @@ bool published(Shared* s)
             snakehead::Int got = 0;  SNK_KEEP(got);
             while (got == 0) {  SNK_POLL(118);
                 Node* box = snakehead::load(s->box);
-                if (box != nullptr) {
+                if (box != snakehead::none) {
                     got = snakehead::load(box->n);  SNK_KEEP(got);
                 }
             }
@@ -226,7 +226,7 @@ void answer(Shared* s)
 {
     SNK_DEF("answer", 127, void);  SNK_ROOTS(s);
 
-    snakehead::load(s->seen)->wait(std::variant<double, std::monostate>{std::in_place_index<1>});
+    snakehead::load(s->seen)->wait(snakehead::Optional<double>{snakehead::nothing});
             SNK_CHECK_GC(128);
     for (std::int64_t _ = 0; _ < 200; _++) {
         snakehead::store(s->ready, false);
@@ -242,7 +242,7 @@ void publish(Shared* s)
     for (std::int64_t i = 1; i < 301; ) {  SNK_GC_POLL(135);
         const std::int64_t i_end_1 = snakehead::range_block_end(i, 301, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            while (snakehead::load(s->box) != nullptr) {  SNK_POLL(136);
+            while (snakehead::load(s->box) != snakehead::none) {  SNK_POLL(136);
             }
             snakehead::store(s, s->count, snakehead::small(i));
             snakehead::store(s, s->box, snakehead::init(snakehead::make<Node>(),
@@ -286,11 +286,10 @@ void add(Shared* s, snakehead::Int n)
                     snakehead::store(s, s->last,
                             snakehead::init(snakehead::make<Node>(), snakehead::load(s->count),
                             snakehead::load(s->total)));
-                    if (
-                            !(snakehead::load(snakehead::load(s->last)->n) == snakehead::load(
-                            s->count) &&
-                            snakehead::load(snakehead::load(s->last)->x) == snakehead::load(
-                            s->total))) {
+                    if (!(snakehead::load(snakehead::load(s->last)->n) ==
+                            snakehead::load(s->count) &&
+                            snakehead::load(snakehead::load(s->last)->x) ==
+                            snakehead::load(s->total))) {
                         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
                                 SNK_CHECK(148);
                     }
@@ -313,11 +312,10 @@ void add(Shared* s, snakehead::Int n)
                         snakehead::store(s, s->last,
                                 snakehead::init(snakehead::make<Node>(), snakehead::load(s->count),
                                 snakehead::load(s->total)));
-                        if (
-                                !(snakehead::load(snakehead::load(s->last)->n) == snakehead::load(
-                                s->count) &&
-                                snakehead::load(snakehead::load(s->last)->x) == snakehead::load(
-                                s->total))) {
+                        if (!(snakehead::load(snakehead::load(s->last)->n) ==
+                                snakehead::load(s->count) &&
+                                snakehead::load(snakehead::load(s->last)->x) ==
+                                snakehead::load(s->total))) {
                             snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
                                     SNK_CHECK(148);
                         }
@@ -387,38 +385,38 @@ void main()
             SNK_KEEP(_call1_1);
     ::snk::threading::Thread* t = snakehead::init_rooted(
             snakehead::make<::snk::threading::Thread>(), _call1_1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "finish");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "finish");
             SNK_KEEP(t); SNK_DROP(_call1_1); SNK_CHECK_GC(162);
     t->start();  SNK_CHECK(163);
     // L164: print(poll(s))
     snakehead::Int poll_1 = ::snk::threads_kept_values::poll(s);  SNK_CHECK(164);
     snakehead::print(poll_1);  SNK_CHECK_GC(164);
-    t->join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(165);
+    t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(165);
     // L166: t = Thread(target=answer, args=(s,))
     snakehead::fn<void()> _call1_2 =
             ::snk::threading::_call1<Shared*>(::snk::threads_kept_values::answer, s);
             SNK_KEEP(_call1_2);
     t = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_2,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "answer");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "answer");
             SNK_KEEP(t); SNK_DROP(_call1_2); SNK_CHECK_GC(166);
     t->start();  SNK_CHECK(167);
     // L168: print(poll_counted(s))
     bool poll_counted_1 = ::snk::threads_kept_values::poll_counted(s);  SNK_CHECK(168);
     snakehead::print(poll_counted_1);  SNK_GC();
-    t->join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(169);
+    t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(169);
     snakehead::store(s, s->box, snakehead::init(snakehead::make<Node>(), 0, 0.0));
     // L171: t = Thread(target=publish, args=(s,))
     snakehead::fn<void()> _call1_3 =
             ::snk::threading::_call1<Shared*>(::snk::threads_kept_values::publish, s);
             SNK_KEEP(_call1_3);
     t = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_3,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "publish");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "publish");
             SNK_KEEP(t); SNK_DROP(_call1_3); SNK_CHECK_GC(171);
     t->start();  SNK_CHECK(172);
     // L173: print(published(s))
     bool published_1 = ::snk::threads_kept_values::published(s);  SNK_CHECK(173);
     snakehead::print(published_1);  SNK_GC();
-    t->join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(174);
+    t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(174);
     snakehead::store(s, s->count, 0);
     snakehead::list<::snk::threading::Thread*> snk_h_comp_176_9;  SNK_KEEP(snk_h_comp_176_9);
     for (std::int64_t snk_h_v_ZuZu176_9 = 0; snk_h_v_ZuZu176_9 < 3; ) {  SNK_GC_POLL(176);
@@ -431,7 +429,7 @@ void main()
                     ::snk::threads_kept_values::add, s, 2000);  SNK_KEEP(_call2_1);
             ::snk::threading::Thread* thread_1 =
                     snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call2_1,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "add");
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "add");
                     SNK_DROP(_call2_1); SNK_CHECK(176);
             snk_h_comp_176_9.append(thread_1);
         }
@@ -444,7 +442,7 @@ void main()
     }
     for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(179);
-        t->join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(180);
+        t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(180);
     }
             SNK_DROP(t, ts);
     snakehead::print(snakehead::load(s->count), snakehead::load(s->total),

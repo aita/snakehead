@@ -1535,8 +1535,8 @@ void snk_h_top()
     snakehead::store_global(::snk::ntpath::defpath,
             snakehead::stored_global<snakehead::str>(".;C:\\bin"));
     snakehead::store_global(::snk::ntpath::altsep,
-            snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "/"}));
+            snakehead::stored_global<snakehead::Optional<snakehead::str>>(
+            snakehead::Optional<snakehead::str>{snakehead::some, "/"}));
     snakehead::store_global(::snk::ntpath::devnull,
             snakehead::stored_global<snakehead::str>("nul"));
 

@@ -42,10 +42,6 @@ namespace snk::math {
 double _log_int(snakehead::Int x, snakehead::Int which);
 snakehead::Int _bit_length(snakehead::Int n);
 
-}  // namespace snk::math
-
-namespace snk::math {
-
 inline double inf{};
 inline double nan{};
 
@@ -59,10 +55,6 @@ SNK_SMALL double sqrt(double x);
 // L66: def exp(x: float, /) -> float:
 // Return e raised to the power of x.
 SNK_SMALL double exp(double x);
-
-}  // namespace snk::math
-
-namespace snk::math {
 
 // L87: def _log(x: float, /) -> float:
 SNK_SMALL double _log(double x);
@@ -86,10 +78,6 @@ SNK_SMALL double _log_by(double x, snakehead::Int which);
 // The logarithm of an int of any size (mathmodule.c's loghelper): of one no float holds, that
 // of its 64 leading bits, as m * 2**e with m from 0.5 to 1, and e times that of 2.
 double _log_int(snakehead::Int x, snakehead::Int which);
-
-}  // namespace snk::math
-
-namespace snk::math {
 
 // L138: def log(x: int | float, base: int | float | None = None, /) -> float:
 // log(x, [base=math.e])
@@ -122,19 +110,11 @@ SNK_SMALL double acos(double x);
 // Natural logarithm of absolute value of Gamma function at x.
 SNK_SMALL double lgamma(double x);
 
-}  // namespace snk::math
-
-namespace snk::math {
-
 // L380: def _floor(x: float, /) -> int:
 SNK_SMALL snakehead::Int _floor(double x);
 
 // L384: def _ceil(x: float, /) -> int:
 SNK_SMALL snakehead::Int _ceil(double x);
-
-}  // namespace snk::math
-
-namespace snk::math {
 
 // L399: def floor(x: int | float, /) -> int:
 // Return the floor of x as an Integral.
@@ -156,17 +136,9 @@ SNK_SMALL double fabs(double x);
 // Return True if x is neither an infinity nor a NaN, and False otherwise.
 SNK_SMALL bool isfinite(double x);
 
-}  // namespace snk::math
-
-namespace snk::math {
-
 // L712: def _bit_length(n: int) -> int:
 // n.bit_length() of an n >= 0.
 SNK_SMALL snakehead::Int _bit_length(snakehead::Int n);
-
-}  // namespace snk::math
-
-namespace snk::math {
 
 // ../../stdlib/math.py's top, which the initialisation runs.
 void snk_h_top();

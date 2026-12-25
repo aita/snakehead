@@ -22,10 +22,10 @@ import snakehead;
 namespace snk::maybe_none_places {
 
 // (the __init__ @dataclass generates)
-void K::init_(snakehead::Int a, std::variant<snakehead::str, std::monostate> t)
+void K::init_(snakehead::Int a, snakehead::Optional<snakehead::str> t)
 {
     this->a = snakehead::stored<snakehead::Int>(this, a);
-    this->t = snakehead::stored<std::variant<snakehead::str, std::monostate>>(this, t);
+    this->t = snakehead::stored<snakehead::Optional<snakehead::str>>(this, t);
 }
 
 // (the __repr__ @dataclass generates)
@@ -44,10 +44,10 @@ bool K::eq_(const K* snk_h_other) const
 }
 
 // (the __init__ @dataclass generates)
-void N::init_(snakehead::Int a, std::variant<snakehead::str, std::monostate> t)
+void N::init_(snakehead::Int a, snakehead::Optional<snakehead::str> t)
 {
     this->a = snakehead::stored<snakehead::Int>(this, a);
-    this->t = snakehead::stored<std::variant<snakehead::str, std::monostate>>(this, t);
+    this->t = snakehead::stored<snakehead::Optional<snakehead::str>>(this, t);
 }
 
 // (the __repr__ @dataclass generates)
@@ -66,8 +66,7 @@ bool N::eq_(const N* snk_h_other) const
 }
 
 // (made from a dict literal or keyword arguments: the keys given, in the order given)
-D::D(snakehead::KeyOrder<2> snk_h_keys, std::variant<snakehead::str, std::monostate> t,
-        snakehead::Int n)
+D::D(snakehead::KeyOrder<2> snk_h_keys, snakehead::Optional<snakehead::str> t, snakehead::Int n)
     : t(t),
       n(n),
       keys_(snk_h_keys)
@@ -101,19 +100,19 @@ bool D::eq_(const D* snk_h_other) const
 }
 
 // L36: def get(self) -> str | Any:
-std::variant<snakehead::str, std::monostate> Base::get()
+snakehead::Optional<snakehead::str> Base::get()
 {
-    SNK_DEF("get", 36, std::variant<snakehead::str, std::monostate>);
+    SNK_DEF("get", 36, snakehead::Optional<snakehead::str>);
 
-    return std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
+    return snakehead::Optional<snakehead::str>{snakehead::nothing};
 }
 
 // L41: def get(self) -> str | Any:
-SNK_SMALL std::variant<snakehead::str, std::monostate> Sub::get()
+SNK_SMALL snakehead::Optional<snakehead::str> Sub::get()
 {
-    SNK_DEF("get", 41, std::variant<snakehead::str, std::monostate>);
+    SNK_DEF("get", 41, snakehead::Optional<snakehead::str>);
 
-    return std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "sub"};
+    return snakehead::Optional<snakehead::str>{snakehead::some, "sub"};
 }
 
 // L30: def setname(s: str) -> None:
@@ -122,8 +121,8 @@ SNK_SMALL void setname(snakehead::str s)
     SNK_DEF("setname", 30, void);
 
     ::snk::maybe_none_places::NAME =
-            snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, s});
+            snakehead::stored_global<snakehead::Optional<snakehead::str>>(
+            snakehead::Optional<snakehead::str>{snakehead::some, s});
 }
 
 // L45: def main() -> None:
@@ -132,70 +131,68 @@ void main()
     SNK_DEF("main", 45, void);
     SNK_ROOTS((snakehead::stack<Sub>) sub_obj, (snakehead::stack<Base>) base_obj,
             (snakehead::dict<K*, snakehead::str>) d, (snakehead::str) item_1,
-            (snakehead::str) item_2, (N*) n, (std::variant<snakehead::str, std::monostate>) snk_u,
-            (std::variant<snakehead::str, std::monostate>) value_1, (D*) t, (snakehead::str) give_1,
+            (snakehead::str) item_2, (N*) n, (snakehead::Optional<snakehead::str>) snk_u,
+            (snakehead::Optional<snakehead::str>) value_1, (D*) t, (snakehead::str) give_1,
             (snakehead::str) give_2, (snakehead::Int) give_3, (snakehead::str) snk_u_2, (Base*) b,
-            (std::variant<snakehead::str, std::monostate>) get_1,
-            (std::variant<snakehead::str, std::monostate>) get_2, (snakehead::str) tmp_1,
-            (std::variant<snakehead::str, std::monostate>) x);
+            (snakehead::Optional<snakehead::str>) get_1,
+            (snakehead::Optional<snakehead::str>) get_2, (snakehead::str) tmp_1,
+            (snakehead::Optional<snakehead::str>) x);
 
     snakehead::stack<Sub> sub_obj;  SNK_KEEP(sub_obj);
     snakehead::stack<Base> base_obj;  SNK_KEEP(base_obj);
     snakehead::dict<K*, snakehead::str> d =
             snakehead::dict<K*, snakehead::str>{
             {snakehead::init_rooted(snakehead::make<K>(), 1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}), "none"},
+            snakehead::Optional<snakehead::str>{snakehead::nothing}), "none"},
             {snakehead::init_rooted(snakehead::make<K>(), 1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "a"}), "a"}};
+            snakehead::Optional<snakehead::str>{snakehead::some, "a"}), "a"}};
             SNK_KEEP(d); SNK_GC();
     // L47: print(d[K(1, "a")], d[K(1, None)], K(1, None))
     snakehead::str item_1{};
     SNK_REQUIRE(
             d.item(snakehead::init_rooted(snakehead::make<K>(), 1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "a"}), item_1),
-            47);  SNK_KEEP(item_1); SNK_GC();
+            snakehead::Optional<snakehead::str>{snakehead::some, "a"}), item_1), 47);
+            SNK_KEEP(item_1); SNK_GC();
     snakehead::str item_2{};
     SNK_REQUIRE(
             d.item(snakehead::init_rooted(snakehead::make<K>(), 1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}), item_2), 47);
+            snakehead::Optional<snakehead::str>{snakehead::nothing}), item_2), 47);
             SNK_KEEP(item_2); SNK_GC();
     snakehead::print(item_1, item_2,
             snakehead::init_rooted(snakehead::make<K>(), 1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}));
+            snakehead::Optional<snakehead::str>{snakehead::nothing}));
             SNK_KEEP(item_1, item_2); SNK_CHECK_GC(47);
     N* n = snakehead::init_rooted(snakehead::make<N>(), 1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
-            SNK_KEEP(n); SNK_GC();
+            snakehead::Optional<snakehead::str>{snakehead::nothing});  SNK_KEEP(n); SNK_GC();
     // L49: print(n, n.t, n == N(1, None), N(1, "z").t.upper())
-    std::variant<snakehead::str, std::monostate> snk_u = n->t;  SNK_KEEP(snk_u);
+    snakehead::Optional<snakehead::str> snk_u = n->t;  SNK_KEEP(snk_u);
     bool snk_u_1 =
             n->eq_(snakehead::init_rooted(snakehead::make<N>(), 1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}));  SNK_GC();
-    std::variant<snakehead::str, std::monostate> value_1 =
+            snakehead::Optional<snakehead::str>{snakehead::nothing}));  SNK_GC();
+    snakehead::Optional<snakehead::str> value_1 =
             snakehead::init_rooted(snakehead::make<N>(), 1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "z"})->t;
-            SNK_KEEP(value_1);
+            snakehead::Optional<snakehead::str>{snakehead::some, "z"})->t;  SNK_KEEP(value_1);
     SNK_REQUIRE(snakehead::not_none_attr_ok(value_1, "upper"), 49);  SNK_GC();
     snakehead::print(n, ::snk::maybe_none_places::union_text_(snk_u), snk_u_1,
             snakehead::not_none(value_1).upper());  SNK_KEEP(n); SNK_CHECK_GC(49);
     D* t = snakehead::make<D>(snakehead::KeyOrder<2>{0, 1},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, 1);  SNK_KEEP(t);
-    snakehead::print(t, t->t.index() == 1,
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, 1);  SNK_KEEP(t);
+    snakehead::print(t, t->t == snakehead::none,
             t->eq_(snakehead::make<D>(snakehead::KeyOrder<2>{0, 1},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, 1)));
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, 1)));
             SNK_KEEP(t); SNK_CHECK_GC(51);
     // L52: print(give("a", "b"), give(None, "b"), give(3, 4), give(None, 2.5))
     snakehead::str give_1 = ::snk::maybe_none_places::give<snakehead::str>(
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "a"}, "b");
+            snakehead::Optional<snakehead::str>{snakehead::some, "a"}, "b");
             SNK_KEEP(give_1); SNK_CHECK(52);
     snakehead::str give_2 = ::snk::maybe_none_places::give<snakehead::str>(
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "b");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "b");
             SNK_KEEP(give_2); SNK_CHECK(52);
     snakehead::Int give_3 = ::snk::maybe_none_places::give<snakehead::Int>(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 3}, 4);
+            snakehead::Optional<snakehead::Int>{snakehead::some, 3}, 4);
             SNK_KEEP(give_3); SNK_CHECK(52);
     double give_4 = ::snk::maybe_none_places::give<double>(
-            std::variant<double, std::monostate>{std::in_place_index<1>}, 2.5);  SNK_CHECK(52);
+            snakehead::Optional<double>{snakehead::nothing}, 2.5);  SNK_CHECK(52);
     snakehead::print(give_1, give_2, give_3, give_4);
             SNK_KEEP(give_1, give_2, give_3); SNK_CHECK_GC(52);
     snakehead::print(::snk::maybe_none_places::union_text_(::snk::maybe_none_places::NAME));
@@ -211,12 +208,12 @@ void main()
             SNK_KEEP(snk_u_2); SNK_CHECK_GC(55);
     Base* b = sub_obj.make();  SNK_KEEP(b); SNK_GC();
     // L57: print(b.get().upper())
-    std::variant<snakehead::str, std::monostate> get_1 = b->get();  SNK_KEEP(get_1); SNK_CHECK(57);
+    snakehead::Optional<snakehead::str> get_1 = b->get();  SNK_KEEP(get_1); SNK_CHECK(57);
     SNK_REQUIRE(snakehead::not_none_attr_ok(get_1, "upper"), 57);
     snakehead::print(snakehead::not_none(get_1).upper());  SNK_CHECK_GC(57);
     SNK_TRY {
         // L59: print(Base().get().upper())
-        std::variant<snakehead::str, std::monostate> get_2 = base_obj.make()->get();
+        snakehead::Optional<snakehead::str> get_2 = base_obj.make()->get();
                 SNK_KEEP(get_2); SNK_CHECK(59);
         SNK_REQUIRE(snakehead::not_none_attr_ok(get_2, "upper"), 59);  SNK_GC();
         snakehead::print(snakehead::not_none(get_2).upper());  SNK_DROP(get_2); SNK_CHECK_GC(59);
@@ -225,7 +222,7 @@ void main()
         snakehead::str tmp_1 = snakehead::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(61);
         snakehead::print(tmp_1);  SNK_KEEP(tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(61);
     } SNK_END_TRY
-    if (::snk::maybe_none_places::NAME.index() != 1) {
+    if (::snk::maybe_none_places::NAME != snakehead::none) {
         // L63: print(NAME + "!")
         SNK_REQUIRE(snakehead::not_none_or(::snk::maybe_none_places::NAME,
                 "unsupported operand type(s) for +: 'NoneType' and 'str'"), 63);  SNK_GC();
@@ -234,13 +231,13 @@ void main()
     }
             SNK_DROP(b, d, get_1, give_1, give_2, item_1, item_2, n);
             SNK_DROP(snk_u, snk_u_2, t, value_1);
-    std::variant<snakehead::str, std::monostate> x =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "q"};  SNK_KEEP(x);
-    x = std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};  SNK_KEEP(x);
-    if (x.index() == 1) {
-        x = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "w"};  SNK_KEEP(x);
+    snakehead::Optional<snakehead::str> x =
+            snakehead::Optional<snakehead::str>{snakehead::some, "q"};  SNK_KEEP(x);
+    x = snakehead::Optional<snakehead::str>{snakehead::nothing};  SNK_KEEP(x);
+    if (x == snakehead::none) {
+        x = snakehead::Optional<snakehead::str>{snakehead::some, "w"};  SNK_KEEP(x);
     }
-    snakehead::print((*std::get_if<0>(&x)).upper());  SNK_KEEP(x); SNK_DROP(x); SNK_CHECK_GC(68);
+    snakehead::print((*x).upper());  SNK_KEEP(x); SNK_DROP(x); SNK_CHECK_GC(68);
 }
 
 // maybe_none_places.py's top, which the initialisation runs.
@@ -249,8 +246,8 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     ::snk::maybe_none_places::NAME =
-            snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            snakehead::stored_global<snakehead::Optional<snakehead::str>>(
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
 }
 
 // The module's initialisation (maybe_none_places.py's top): it runs once, at the first import of

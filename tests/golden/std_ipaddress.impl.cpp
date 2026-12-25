@@ -114,14 +114,14 @@ void snk_h_top()
             (snakehead::Int) snk_h_print_arg2_22_4, (::snk::ipaddress::IPv6Address*) six_4,
             (snakehead::bytes) snk_h_print_arg3_22_4, (::snk::ipaddress::IPv6Address*) six_5,
             (snakehead::str) snk_h_print_arg4_22_4,
-            (std::variant<snakehead::str, std::monostate>) snk_h_print_arg5_22_4,
+            (snakehead::Optional<snakehead::str>) snk_h_print_arg5_22_4,
             (snakehead::str) snk_h_print_text0_22_4, (::snk::ipaddress::IPv6Address*) six_7,
             (::snk::ipaddress::IPv6Address*) six_8, (::snk::ipaddress::IPv4Address*) ipv4_mapped_1,
             (::snk::ipaddress::IPv6Address*) six_9, (::snk::ipaddress::IPv4Address*) sixtofour_1,
             (::snk::ipaddress::IPv6Address*) six_10,
             (
-            std::variant<std::pair<::snk::ipaddress::IPv4Address*, ::snk::ipaddress::IPv4Address*>,
-            std::monostate>) teredo_1, (::snk::ipaddress::IPv6Address*) six_11,
+            snakehead::Optional<std::pair<::snk::ipaddress::IPv4Address*,
+            ::snk::ipaddress::IPv4Address*>>) teredo_1, (::snk::ipaddress::IPv6Address*) six_11,
             (::snk::ipaddress::IPv6Address*) six_12, (::snk::ipaddress::IPv6Address*) six_13,
             (snakehead::str) exploded_1, (::snk::ipaddress::IPv6Address*) six_14,
             (::snk::ipaddress::IPv4Address*) snk_h_print_arg0_27_0,
@@ -340,7 +340,7 @@ void snk_h_top()
                     SNK_KEEP(snk_h_print_arg4_22_4); SNK_DROP(six_5); SNK_CHECK(22);
             // L22: print(six, repr(six), six.version, six.packed, six.compressed, six.scope_id)
             ::snk::ipaddress::IPv6Address* six_6 = ::snk::std_ipaddress::six;
-            std::variant<snakehead::str, std::monostate> snk_h_print_arg5_22_4 = six_6->scope_id;
+            snakehead::Optional<snakehead::str> snk_h_print_arg5_22_4 = six_6->scope_id;
                     SNK_KEEP(snk_h_print_arg5_22_4);
             snakehead::str snk_h_print_text0_22_4 = snk_h_print_arg0_22_4->str_();
                     SNK_KEEP(snk_h_print_text0_22_4); SNK_DROP(snk_h_print_arg0_22_4);
@@ -365,8 +365,8 @@ void snk_h_top()
             ::snk::ipaddress::IPv4Address* sixtofour_1 = six_9->sixtofour();
                     SNK_KEEP(sixtofour_1); SNK_DROP(six_9); SNK_CHECK(24);
             ::snk::ipaddress::IPv6Address* six_10 = ::snk::std_ipaddress::six;  SNK_KEEP(six_10);
-            std::variant<std::pair<::snk::ipaddress::IPv4Address*, ::snk::ipaddress::IPv4Address*>,
-                    std::monostate> teredo_1 = six_10->teredo();
+            snakehead::Optional<std::pair<::snk::ipaddress::IPv4Address*,
+                    ::snk::ipaddress::IPv4Address*>> teredo_1 = six_10->teredo();
                     SNK_KEEP(teredo_1); SNK_DROP(six_10); SNK_CHECK(24);
             ::snk::ipaddress::IPv6Address* six_11 = ::snk::std_ipaddress::six;  SNK_KEEP(six_11);
             snakehead::print(ipv4_mapped_1, sixtofour_1,
@@ -376,7 +376,7 @@ void snk_h_top()
             // L25: if six.scope_id is None:
             //          print(six.exploded, six.reverse_pointer)
             ::snk::ipaddress::IPv6Address* six_12 = ::snk::std_ipaddress::six;  SNK_KEEP(six_12);
-            if (six_12->scope_id.index() == 1) {
+            if (six_12->scope_id == snakehead::none) {
                 // L26: print(six.exploded, six.reverse_pointer)
                 ::snk::ipaddress::IPv6Address* six_13 = ::snk::std_ipaddress::six;
                         SNK_KEEP(six_13);

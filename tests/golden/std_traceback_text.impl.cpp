@@ -45,7 +45,7 @@ snakehead::list<snakehead::Int> lines(snakehead::Traceback* tb)
     SNK_DEF("lines", 7, snakehead::list<snakehead::Int>);
 
     snakehead::list<snakehead::Int> out_;  SNK_ROOTS(tb, out_);
-    while (tb != nullptr) {  SNK_GC_POLL(9);
+    while (tb != snakehead::none) {  SNK_GC_POLL(9);
         out_.append(snakehead::traceback_lineno(tb));  SNK_KEEP(tb);
         tb = snakehead::traceback_next(tb);  SNK_KEEP(tb, tb);
     }
@@ -171,7 +171,7 @@ void main()
         // L65: print(strip(traceback.format_tb(e.__traceback__)))
         snakehead::list<snakehead::str> format_tb_1 =
                 ::snk::traceback::format_tb(snakehead::exception_traceback_read(e),
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+                snakehead::Optional<snakehead::Int>{snakehead::nothing});
                 SNK_KEEP(format_tb_1); SNK_CHECK_GC(65);
         snakehead::list<snakehead::str> strip_1 = ::snk::std_traceback_text::strip(format_tb_1);
                 SNK_DROP(format_tb_1); SNK_CHECK(65);
@@ -231,8 +231,7 @@ void main()
         // L84: print(strip(traceback.format_exception(e)))
         snakehead::list<snakehead::str> format_exception_1 =
                 ::snk::traceback::format_exception(e,
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, true);
-                SNK_CHECK(84);
+                snakehead::Optional<snakehead::Int>{snakehead::nothing}, true);  SNK_CHECK(84);
         snakehead::list<snakehead::str> strip_2 =
                 ::snk::std_traceback_text::strip(format_exception_1);  SNK_CHECK(84);
         snakehead::print(strip_2);  SNK_CHECK_GC(84);
@@ -265,7 +264,7 @@ void main()
     } SNK_EXCEPT(snakehead::ValueError) {
         // L97: print(strip([traceback.format_exc()]))
         snakehead::str format_exc_1 = ::snk::traceback::format_exc(
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, true);
+                snakehead::Optional<snakehead::Int>{snakehead::nothing}, true);
                 SNK_KEEP(format_exc_1); SNK_CHECK_GC(97);
         snakehead::list<snakehead::str> strip_3 =
                 ::snk::std_traceback_text::strip(snakehead::list<snakehead::str>{format_exc_1});

@@ -20,6 +20,12 @@ export module union_operations;
 
 import snakehead;
 
+namespace snk::union_operations {
+
+using snakehead::operator*;
+
+}  // namespace snk::union_operations
+
 export namespace snk::union_operations {
 
 inline constexpr const char* snk_file_ = "union_operations.py";
@@ -151,7 +157,7 @@ struct Node : snakehead::Object {
 struct Counter : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
-    std::variant<snakehead::Int, std::monostate> count{};
+    snakehead::Optional<snakehead::Int> count{};
     std::variant<snakehead::Int, snakehead::str> label{};
     snakehead::member<Node> head{};
 

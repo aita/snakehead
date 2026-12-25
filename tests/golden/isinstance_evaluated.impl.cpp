@@ -40,7 +40,7 @@ void snk_h_top()
     // L18: print(isinstance(made(1), Node), isinstance(made(2), Leaf), isinstance(made(1), Leaf))
 
     Node* made_1 = ::snk::isinstance_evaluated::made(1);  SNK_KEEP(made_1); SNK_CHECK_GC(18);
-    bool snk_u = made_1 != nullptr;  SNK_DROP(made_1);
+    bool snk_u = made_1 != snakehead::none;  SNK_DROP(made_1);
     Node* made_2 = ::snk::isinstance_evaluated::made(2);  SNK_CHECK(18);
     bool snk_u_1 = snakehead::is<Leaf>(made_2);
     Node* made_3 = ::snk::isinstance_evaluated::made(1);  SNK_CHECK(18);
@@ -49,7 +49,7 @@ void snk_h_top()
     // L19: if not isinstance(made(3), Node):
     //          print("never")
     Node* made_4 = ::snk::isinstance_evaluated::made(3);  SNK_KEEP(made_4); SNK_CHECK(19);
-    if (!(made_4 != nullptr)) {
+    if (!(made_4 != snakehead::none)) {
         snakehead::print("never");  SNK_GC();
     }
 }

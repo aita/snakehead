@@ -65,8 +65,7 @@ void g(std::variant<snakehead::Int, snakehead::str> x, A* y,
         std::pair<snakehead::Int, snakehead::Int>> z);
 
 // L41: def h(a: int | None, b: str | None) -> None:
-void h(std::variant<snakehead::Int, std::monostate> a,
-        std::variant<snakehead::str, std::monostate> b);
+void h(snakehead::Optional<snakehead::Int> a, snakehead::Optional<snakehead::str> b);
 
 // L60: def names(xs: list[int | str]) -> list[str]:
 snakehead::list<snakehead::str> names(

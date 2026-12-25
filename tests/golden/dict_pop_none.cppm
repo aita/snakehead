@@ -17,6 +17,12 @@ export module dict_pop_none;
 
 import snakehead;
 
+namespace snk::dict_pop_none {
+
+using snakehead::operator*;
+
+}  // namespace snk::dict_pop_none
+
 export namespace snk::dict_pop_none {
 
 inline constexpr const char* snk_file_ = "dict_pop_none.py";

@@ -14,6 +14,12 @@ export module eq_asked_more;
 
 import snakehead;
 
+namespace snk::eq_asked_more {
+
+using snakehead::operator*;
+
+}  // namespace snk::eq_asked_more
+
 export namespace snk::eq_asked_more {
 
 inline constexpr const char* snk_file_ = "eq_asked_more.py";
@@ -42,7 +48,7 @@ struct Num : snakehead::Object {
     SNK_SMALL snakehead::Int hash_();
 
     // L9: def __eq__(self, other: object) -> bool:
-    virtual std::variant<bool, std::monostate> snk_h_eq_object(snakehead::Any other);
+    virtual snakehead::Optional<bool> snk_h_eq_object(snakehead::Any other);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -58,7 +64,7 @@ struct Sub : Num {
     bool eq_(Num* other) override;
 
     // L21: def __eq__(self, other: object) -> bool:
-    SNK_SMALL std::variant<bool, std::monostate> snk_h_eq_object(snakehead::Any other) override;
+    SNK_SMALL snakehead::Optional<bool> snk_h_eq_object(snakehead::Any other) override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -84,7 +90,7 @@ struct Text : snakehead::Object {
     SNK_SMALL bool eq_(Text* other);
 
     // L36: def __eq__(self, other: object) -> bool:
-    std::variant<bool, std::monostate> snk_h_eq_object(snakehead::Any other);
+    snakehead::Optional<bool> snk_h_eq_object(snakehead::Any other);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -111,7 +117,7 @@ struct Raises : snakehead::Object {
     SNK_SMALL bool eq_(Raises* other);
 
     // L53: def __eq__(self, other: object) -> bool:
-    std::variant<bool, std::monostate> snk_h_eq_object(snakehead::Any other);
+    snakehead::Optional<bool> snk_h_eq_object(snakehead::Any other);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -129,7 +135,7 @@ struct Counts : snakehead::Object {
     SNK_SMALL bool eq_(Counts* other);
 
     // L115: def __eq__(self, other: object) -> bool:
-    SNK_SMALL std::variant<bool, std::monostate> snk_h_eq_object(snakehead::Any other);
+    SNK_SMALL snakehead::Optional<bool> snk_h_eq_object(snakehead::Any other);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -151,7 +157,7 @@ struct Always : snakehead::Object {
     SNK_SMALL bool eq_(Always* other);
 
     // L127: def __eq__(self, other: object) -> bool:
-    SNK_SMALL std::variant<bool, std::monostate> snk_h_eq_object(snakehead::Any other);
+    SNK_SMALL snakehead::Optional<bool> snk_h_eq_object(snakehead::Any other);
 
     void trace_fields(snakehead::Tracer&) const;
 };
@@ -171,7 +177,7 @@ bool either(std::variant<Num*, snakehead::Int> x, std::variant<Num*, snakehead::
 
 // L73: def maybe(x: Num | str | None, y: int | None) -> bool:
 bool maybe(std::variant<Num*, snakehead::str, std::monostate> x,
-        std::variant<snakehead::Int, std::monostate> y);
+        snakehead::Optional<snakehead::Int> y);
 
 // L131: def same(a: Always | Plain, b: Always | Plain) -> bool:
 bool same(std::variant<Always*, Plain*> a, std::variant<Always*, Plain*> b);

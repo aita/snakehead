@@ -18,6 +18,12 @@ import snakehead;
 import _snakehead_log;
 import threading;
 
+namespace snk::threads_log {
+
+using snakehead::operator*;
+
+}  // namespace snk::threads_log
+
 export namespace snk::threads_log {
 
 inline constexpr const char* snk_file_ = "threads_log.py";

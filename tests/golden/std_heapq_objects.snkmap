@@ -123,58 +123,58 @@ file heapq.cppm ../../stdlib/heapq.py
 409 476 _siftdown_objects(heap, startpos, pos, less)
 file heapq.impl.cpp ../../stdlib/heapq.py
 file bisect.cppm ../../stdlib/bisect.py
-49 24 def bisect_right[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
-57 38 if lo < 0:
-59 39 raise ValueError("lo must be non-negative")
-62 40 end = len(a) if hi is None or hi == -1 else hi
-64 41 while lo < end:
-65 42 mid = (lo + end) // 2
-71 43 if x < a[mid]:
-74 44 end = mid
-76 46 lo = mid + 1
-80 47 return lo
-96 50 def bisect_left[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
-104 64 if lo < 0:
-106 65 raise ValueError("lo must be non-negative")
-109 66 end = len(a) if hi is None or hi == -1 else hi
-111 67 while lo < end:
-112 68 mid = (lo + end) // 2
-118 69 if a[mid] < x:
-121 70 lo = mid + 1
-123 72 end = mid
-127 73 return lo
-141 76 def insort_right[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
-148 88 a.insert(bisect_right(a, x, lo, hi), x)
-163 91 def insort_left[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
-170 103 a.insert(bisect_left(a, x, lo, hi), x)
-187 106 def bisect[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
-194 120 return bisect_right(a, x, lo, hi)
-209 123 def insort[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
-215 135 insort_right(a, x, lo, hi)
-220 138 def _bisect_right_objects[T](a: list[T], x: T, lo: int = 0, hi: int | None = None, *, less: Callable[[T, T], bool]) -> int:
-227 139 if lo < 0:
-229 140 raise ValueError("lo must be non-negative")
-232 141 end = len(a) if hi is None or hi == -1 else hi
-234 142 while lo < end:
-235 143 mid = (lo + end) // 2
-241 144 if less(x, a[mid]):
-245 145 end = mid
-247 147 lo = mid + 1
-250 148 return lo
-255 151 def _bisect_left_objects[T](a: list[T], x: T, lo: int = 0, hi: int | None = None, *, less: Callable[[T, T], bool]) -> int:
-261 152 if lo < 0:
-263 153 raise ValueError("lo must be non-negative")
-266 154 end = len(a) if hi is None or hi == -1 else hi
-268 155 while lo < end:
-269 156 mid = (lo + end) // 2
-275 157 if less(a[mid], x):
-279 158 lo = mid + 1
-281 160 end = mid
-284 161 return lo
-289 164 def _insort_right_objects[T](a: list[T], x: T, lo: int = 0, hi: int | None = None, *, less: Callable[[T, T], bool]) -> None:
-295 165 a.insert(_bisect_right_objects(a, x, lo, hi, less=less), x)
-302 168 def _insort_left_objects[T](a: list[T], x: T, lo: int = 0, hi: int | None = None, *, less: Callable[[T, T], bool]) -> None:
-308 169 a.insert(_bisect_left_objects(a, x, lo, hi, less=less), x)
+55 24 def bisect_right[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
+63 38 if lo < 0:
+65 39 raise ValueError("lo must be non-negative")
+68 40 end = len(a) if hi is None or hi == -1 else hi
+70 41 while lo < end:
+71 42 mid = (lo + end) // 2
+77 43 if x < a[mid]:
+80 44 end = mid
+82 46 lo = mid + 1
+86 47 return lo
+102 50 def bisect_left[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
+110 64 if lo < 0:
+112 65 raise ValueError("lo must be non-negative")
+115 66 end = len(a) if hi is None or hi == -1 else hi
+117 67 while lo < end:
+118 68 mid = (lo + end) // 2
+124 69 if a[mid] < x:
+127 70 lo = mid + 1
+129 72 end = mid
+133 73 return lo
+147 76 def insort_right[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
+154 88 a.insert(bisect_right(a, x, lo, hi), x)
+169 91 def insort_left[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
+176 103 a.insert(bisect_left(a, x, lo, hi), x)
+193 106 def bisect[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
+200 120 return bisect_right(a, x, lo, hi)
+215 123 def insort[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
+221 135 insort_right(a, x, lo, hi)
+226 138 def _bisect_right_objects[T](a: list[T], x: T, lo: int = 0, hi: int | None = None, *, less: Callable[[T, T], bool]) -> int:
+232 139 if lo < 0:
+234 140 raise ValueError("lo must be non-negative")
+237 141 end = len(a) if hi is None or hi == -1 else hi
+239 142 while lo < end:
+240 143 mid = (lo + end) // 2
+246 144 if less(x, a[mid]):
+250 145 end = mid
+252 147 lo = mid + 1
+255 148 return lo
+260 151 def _bisect_left_objects[T](a: list[T], x: T, lo: int = 0, hi: int | None = None, *, less: Callable[[T, T], bool]) -> int:
+266 152 if lo < 0:
+268 153 raise ValueError("lo must be non-negative")
+271 154 end = len(a) if hi is None or hi == -1 else hi
+273 155 while lo < end:
+274 156 mid = (lo + end) // 2
+280 157 if less(a[mid], x):
+284 158 lo = mid + 1
+286 160 end = mid
+289 161 return lo
+294 164 def _insort_right_objects[T](a: list[T], x: T, lo: int = 0, hi: int | None = None, *, less: Callable[[T, T], bool]) -> None:
+300 165 a.insert(_bisect_right_objects(a, x, lo, hi, less=less), x)
+307 168 def _insort_left_objects[T](a: list[T], x: T, lo: int = 0, hi: int | None = None, *, less: Callable[[T, T], bool]) -> None:
+313 169 a.insert(_bisect_left_objects(a, x, lo, hi, less=less), x)
 file bisect.impl.cpp ../../stdlib/bisect.py
 file std_heapq_objects.cppm std_heapq_objects.py
 24 10 class Job:
@@ -276,21 +276,21 @@ l 442 449
 451 59 xs = sorted([Job(n, "x") for n in [1, 3, 3, 5]])
 464 60 j = Job(3, "new")
 472 62 bisect(xs, j),
-477 63 bisect_left(xs, j),
-482 64 bisect_right(xs, j, 0, 2),
-487 65 bisect_left(xs, j, lo=2),
-492 61 print(
-493 62 bisect(xs, j),
-494 63 bisect_left(xs, j),
-495 64 bisect_right(xs, j, 0, 2),
-496 65 bisect_left(xs, j, lo=2),
-497 67 insort(xs, j)
-502 68 insort_left(xs, Job(3, "first"))
-507 69 print(xs)
-508 70 tasks: list[Task] = []
-510 71 for t in [Task(3, "c"), Task(1, "b"), Task(1, "a")]:
-520 72 heapq.heappush(tasks, t)
-525 73 while tasks:
-527 74 print(heapq.heappop(tasks))
-f 323 532 1 <module>
-536 5 import heapq
+476 63 bisect_left(xs, j),
+480 64 bisect_right(xs, j, 0, 2),
+484 65 bisect_left(xs, j, lo=2),
+488 61 print(
+489 62 bisect(xs, j),
+490 63 bisect_left(xs, j),
+491 64 bisect_right(xs, j, 0, 2),
+492 65 bisect_left(xs, j, lo=2),
+493 67 insort(xs, j)
+497 68 insort_left(xs, Job(3, "first"))
+501 69 print(xs)
+502 70 tasks: list[Task] = []
+504 71 for t in [Task(3, "c"), Task(1, "b"), Task(1, "a")]:
+514 72 heapq.heappush(tasks, t)
+519 73 while tasks:
+521 74 print(heapq.heappop(tasks))
+f 323 526 1 <module>
+530 5 import heapq

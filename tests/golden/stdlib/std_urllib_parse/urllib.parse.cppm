@@ -33,10 +33,12 @@ import snakehead;
 
 namespace snk::urllib::parse {
 
-std::pair<std::variant<snakehead::str, std::monostate>,
-        std::variant<snakehead::str, std::monostate>> _userinfo(snakehead::str netloc);
-std::variant<snakehead::str, std::monostate> _hostname(snakehead::str netloc);
-std::variant<snakehead::Int, std::monostate> _port(snakehead::str netloc);
+using snakehead::operator*;
+
+std::pair<snakehead::Optional<snakehead::str>, snakehead::Optional<snakehead::str>> _userinfo(
+        snakehead::str netloc);
+snakehead::Optional<snakehead::str> _hostname(snakehead::str netloc);
+snakehead::Optional<snakehead::Int> _port(snakehead::str netloc);
 snakehead::str _unsplit(snakehead::str scheme, snakehead::str netloc, snakehead::str url,
         snakehead::str query, snakehead::str fragment, snakehead::str params);
 
@@ -86,16 +88,16 @@ struct SplitResult : snakehead::Object {
     snakehead::str repr_() const;
 
     // L301: def username(self) -> str | None:
-    SNK_SMALL std::variant<snakehead::str, std::monostate> username();
+    SNK_SMALL snakehead::Optional<snakehead::str> username();
 
     // L305: def password(self) -> str | None:
-    SNK_SMALL std::variant<snakehead::str, std::monostate> password();
+    SNK_SMALL snakehead::Optional<snakehead::str> password();
 
     // L309: def hostname(self) -> str | None:
-    SNK_SMALL std::variant<snakehead::str, std::monostate> hostname();
+    SNK_SMALL snakehead::Optional<snakehead::str> hostname();
 
     // L313: def port(self) -> int | None:
-    SNK_SMALL std::variant<snakehead::Int, std::monostate> port();
+    SNK_SMALL snakehead::Optional<snakehead::Int> port();
 
     // L316: def geturl(self) -> str:
     SNK_SMALL snakehead::str geturl();
@@ -128,16 +130,16 @@ struct ParseResult : snakehead::Object {
     snakehead::str repr_() const;
 
     // L329: def username(self) -> str | None:
-    SNK_SMALL std::variant<snakehead::str, std::monostate> username();
+    SNK_SMALL snakehead::Optional<snakehead::str> username();
 
     // L333: def password(self) -> str | None:
-    SNK_SMALL std::variant<snakehead::str, std::monostate> password();
+    SNK_SMALL snakehead::Optional<snakehead::str> password();
 
     // L337: def hostname(self) -> str | None:
-    SNK_SMALL std::variant<snakehead::str, std::monostate> hostname();
+    SNK_SMALL snakehead::Optional<snakehead::str> hostname();
 
     // L341: def port(self) -> int | None:
-    SNK_SMALL std::variant<snakehead::Int, std::monostate> port();
+    SNK_SMALL snakehead::Optional<snakehead::Int> port();
 
     // L344: def geturl(self) -> str:
     SNK_SMALL snakehead::str geturl();
@@ -201,20 +203,20 @@ snakehead::str quote_from_bytes(snakehead::bytes bs, snakehead::str safe = "/");
 // called on a path where the existing slash characters are to be
 // preserved.
 snakehead::str quote(std::variant<snakehead::bytes, snakehead::str> string,
-        snakehead::str safe = "/", std::variant<snakehead::str, std::monostate> encoding =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::str, std::monostate> errors =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+        snakehead::str safe = "/", snakehead::Optional<snakehead::str> encoding =
+        snakehead::Optional<snakehead::str>{snakehead::nothing},
+        snakehead::Optional<snakehead::str> errors =
+        snakehead::Optional<snakehead::str>{snakehead::nothing});
 
 // L118: def quote_plus(string: str | bytes, safe: str = "", encoding: str | None = None, errors:
 //         str | None = None) -> str:
 // Like quote(), but also replace ' ' with '+', as required for quoting
 // HTML form values.
 SNK_SMALL snakehead::str quote_plus(std::variant<snakehead::bytes, snakehead::str> string,
-        snakehead::str safe = "", std::variant<snakehead::str, std::monostate> encoding =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::str, std::monostate> errors =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+        snakehead::str safe = "", snakehead::Optional<snakehead::str> encoding =
+        snakehead::Optional<snakehead::str>{snakehead::nothing},
+        snakehead::Optional<snakehead::str> errors =
+        snakehead::Optional<snakehead::str>{snakehead::nothing});
 
 }  // namespace snk::urllib::parse
 
@@ -251,15 +253,14 @@ SNK_SMALL snakehead::str unquote_plus(snakehead::str string, snakehead::str enco
 
 template <class V> snakehead::str urlencode(snakehead::dict<snakehead::str, V> query,
         bool doseq = false, snakehead::str safe = "",
-        std::variant<snakehead::str, std::monostate> encoding =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::str, std::monostate> errors =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+        snakehead::Optional<snakehead::str> encoding =
+        snakehead::Optional<snakehead::str>{snakehead::nothing},
+        snakehead::Optional<snakehead::str> errors =
+        snakehead::Optional<snakehead::str>{snakehead::nothing});
 
 template <> inline snakehead::str urlencode<snakehead::str>(
         snakehead::dict<snakehead::str, snakehead::str> query, bool doseq, snakehead::str safe,
-        std::variant<snakehead::str, std::monostate> encoding,
-        std::variant<snakehead::str, std::monostate> errors)
+        snakehead::Optional<snakehead::str> encoding, snakehead::Optional<snakehead::str> errors)
 {
     SNK_LIB_FRAME(snakehead::str);
 
@@ -290,8 +291,7 @@ template <> inline snakehead::str urlencode<snakehead::str>(
 
 template <> inline snakehead::str urlencode<snakehead::Int>(
         snakehead::dict<snakehead::str, snakehead::Int> query, bool doseq, snakehead::str safe,
-        std::variant<snakehead::str, std::monostate> encoding,
-        std::variant<snakehead::str, std::monostate> errors)
+        snakehead::Optional<snakehead::str> encoding, snakehead::Optional<snakehead::str> errors)
 {
     SNK_LIB_FRAME(snakehead::str);
 
@@ -323,8 +323,8 @@ template <> inline snakehead::str urlencode<snakehead::Int>(
 }
 
 template <> inline snakehead::str urlencode<double>(snakehead::dict<snakehead::str, double> query,
-        bool doseq, snakehead::str safe, std::variant<snakehead::str, std::monostate> encoding,
-        std::variant<snakehead::str, std::monostate> errors)
+        bool doseq, snakehead::str safe, snakehead::Optional<snakehead::str> encoding,
+        snakehead::Optional<snakehead::str> errors)
 {
     SNK_LIB_FRAME(snakehead::str);
 
@@ -355,8 +355,8 @@ template <> inline snakehead::str urlencode<double>(snakehead::dict<snakehead::s
 }
 
 template <> inline snakehead::str urlencode<bool>(snakehead::dict<snakehead::str, bool> query,
-        bool doseq, snakehead::str safe, std::variant<snakehead::str, std::monostate> encoding,
-        std::variant<snakehead::str, std::monostate> errors)
+        bool doseq, snakehead::str safe, snakehead::Optional<snakehead::str> encoding,
+        snakehead::Optional<snakehead::str> errors)
 {
     SNK_LIB_FRAME(snakehead::str);
 
@@ -394,9 +394,8 @@ template <> inline snakehead::str urlencode<bool>(snakehead::dict<snakehead::str
 snakehead::list<std::pair<snakehead::str, snakehead::str>> parse_qsl(snakehead::str qs,
         bool keep_blank_values = false, bool strict_parsing = false,
         snakehead::str encoding = "utf-8", snakehead::str errors = "replace",
-        std::variant<snakehead::Int, std::monostate> max_num_fields =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-        snakehead::str separator = "&");
+        snakehead::Optional<snakehead::Int> max_num_fields =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing}, snakehead::str separator = "&");
 
 // L227: def parse_qs(qs: str, keep_blank_values: bool = False, strict_parsing: bool = False,
 //         encoding: str = "utf-8", errors: str = "replace", max_num_fields: int | None = None,
@@ -407,27 +406,25 @@ snakehead::list<std::pair<snakehead::str, snakehead::str>> parse_qsl(snakehead::
 snakehead::dict<snakehead::str, snakehead::list<snakehead::str>> parse_qs(snakehead::str qs,
         bool keep_blank_values = false, bool strict_parsing = false,
         snakehead::str encoding = "utf-8", snakehead::str errors = "replace",
-        std::variant<snakehead::Int, std::monostate> max_num_fields =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-        snakehead::str separator = "&");
+        snakehead::Optional<snakehead::Int> max_num_fields =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing}, snakehead::str separator = "&");
 
 }  // namespace snk::urllib::parse
 
 namespace snk::urllib::parse {
 
 // L245: def _userinfo(netloc: str) -> tuple[str | None, str | None]:
-SNK_SMALL std::pair<std::variant<snakehead::str, std::monostate>,
-        std::variant<snakehead::str, std::monostate>> _userinfo(snakehead::str netloc);
+SNK_SMALL std::pair<snakehead::Optional<snakehead::str>,
+        snakehead::Optional<snakehead::str>> _userinfo(snakehead::str netloc);
 
 // L253: def _hostinfo(netloc: str) -> tuple[str, str | None]:
-std::pair<snakehead::str, std::variant<snakehead::str, std::monostate>> _hostinfo(
-        snakehead::str netloc);
+std::pair<snakehead::str, snakehead::Optional<snakehead::str>> _hostinfo(snakehead::str netloc);
 
 // L264: def _hostname(netloc: str) -> str | None:
-SNK_SMALL std::variant<snakehead::str, std::monostate> _hostname(snakehead::str netloc);
+SNK_SMALL snakehead::Optional<snakehead::str> _hostname(snakehead::str netloc);
 
 // L273: def _port(netloc: str) -> int | None:
-std::variant<snakehead::Int, std::monostate> _port(snakehead::str netloc);
+snakehead::Optional<snakehead::Int> _port(snakehead::str netloc);
 
 // L350: def _is_ipv4(s: str) -> bool:
 bool _is_ipv4(snakehead::str s);
@@ -445,18 +442,16 @@ void _check_bracketed_netloc(snakehead::str netloc);
 // L442: def _split(url: str, scheme: str | None, allow_fragments: bool) -> tuple[str | None, str |
 //         None, str, str | None, str | None]:
 // the parts of a URL, None for one that is not there
-std::tuple<std::variant<snakehead::str, std::monostate>,
-        std::variant<snakehead::str, std::monostate>, snakehead::str,
-        std::variant<snakehead::str, std::monostate>,
-        std::variant<snakehead::str, std::monostate>> _split(snakehead::str url,
-        std::variant<snakehead::str, std::monostate> scheme, bool allow_fragments);
+std::tuple<snakehead::Optional<snakehead::str>, snakehead::Optional<snakehead::str>, snakehead::str,
+        snakehead::Optional<snakehead::str>,
+        snakehead::Optional<snakehead::str>> _split(snakehead::str url,
+        snakehead::Optional<snakehead::str> scheme, bool allow_fragments);
 
 // L486: def _join_parts(scheme: str | None, netloc: str | None, url: str, query: str | None,
 //         fragment: str | None) -> str:
-snakehead::str _join_parts(std::variant<snakehead::str, std::monostate> scheme,
-        std::variant<snakehead::str, std::monostate> netloc, snakehead::str url,
-        std::variant<snakehead::str, std::monostate> query,
-        std::variant<snakehead::str, std::monostate> fragment);
+snakehead::str _join_parts(snakehead::Optional<snakehead::str> scheme,
+        snakehead::Optional<snakehead::str> netloc, snakehead::str url,
+        snakehead::Optional<snakehead::str> query, snakehead::Optional<snakehead::str> fragment);
 
 // L502: def _unsplit(scheme: str, netloc: str, url: str, query: str, fragment: str, params: str =
 //         "") -> str:

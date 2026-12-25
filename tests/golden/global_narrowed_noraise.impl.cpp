@@ -35,7 +35,7 @@ SNK_SMALL void set_cur()
 // L20: def f() -> int:
 SNK_SMALL snakehead::Int f()
 {
-    if (::snk::global_narrowed_noraise::cur != nullptr) {
+    if (::snk::global_narrowed_noraise::cur != snakehead::none) {
         return ::snk::global_narrowed_noraise::cur->n;
     }
     return 0;

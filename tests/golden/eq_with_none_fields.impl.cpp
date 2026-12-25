@@ -23,10 +23,10 @@ bool V::eq_(const V& snk_h_other) const
 }
 
 // (the __init__ @dataclass generates)
-void A::init_(snakehead::Int x, std::variant<V, std::monostate> v, A* a)
+void A::init_(snakehead::Int x, snakehead::Optional<V> v, A* a)
 {
     this->x = snakehead::stored<snakehead::Int>(this, x);
-    this->v = snakehead::stored<std::variant<V, std::monostate>>(this, v);
+    this->v = snakehead::stored<snakehead::Optional<V>>(this, v);
     this->a = a;
 }
 
@@ -42,18 +42,18 @@ bool A::eq_(const A* snk_h_other) const
 }
 
 // (the __init__ @dataclass generates)
-void E::init_(snakehead::Int x, std::variant<V, std::monostate> v, A* a)
+void E::init_(snakehead::Int x, snakehead::Optional<V> v, A* a)
 {
     this->x = snakehead::stored<snakehead::Int>(this, x);
-    this->v = snakehead::stored<std::variant<V, std::monostate>>(this, v);
+    this->v = snakehead::stored<snakehead::Optional<V>>(this, v);
     this->a = a;
 }
 
 // L21: def getv(k: int) -> V | None:
-SNK_SMALL std::variant<V, std::monostate> getv(snakehead::Int k)
+SNK_SMALL snakehead::Optional<V> getv(snakehead::Int k)
 {
-    return k != 0 ? std::variant<V, std::monostate>{std::in_place_index<0>, V{1}}
-            : std::variant<V, std::monostate>{std::in_place_index<1>};
+    return k != 0 ? snakehead::Optional<V>{snakehead::some, V{1}}
+            : snakehead::Optional<V>{snakehead::nothing};
 }
 
 // L25: def gete(k: int) -> E | None:
@@ -62,17 +62,17 @@ SNK_SMALL E* gete(snakehead::Int k)
     SNK_ROOTS_IN(snakehead::ctx(), k);
 
     return k != 0 ? snakehead::init_rooted(snakehead::make<E>(), 1,
-            std::variant<V, std::monostate>{std::in_place_index<1>}, nullptr) : nullptr;
+            snakehead::Optional<V>{snakehead::nothing}, nullptr) : nullptr;
 }
 
 // eq_with_none_fields.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((std::variant<V, std::monostate>) v_1, (std::variant<V, std::monostate>) v_2,
-            (std::variant<V, std::monostate>) v_3, (std::variant<V, std::monostate>) v_4,
-            (std::variant<V, std::monostate>) v_5, (std::variant<V, std::monostate>) v_6,
-            (std::variant<V, std::monostate>) v_7, (snakehead::Int) k_2, (E*) e_3);
+    SNK_ROOTS((snakehead::Optional<V>) v_1, (snakehead::Optional<V>) v_2,
+            (snakehead::Optional<V>) v_3, (snakehead::Optional<V>) v_4,
+            (snakehead::Optional<V>) v_5, (snakehead::Optional<V>) v_6,
+            (snakehead::Optional<V>) v_7, (snakehead::Int) k_2, (E*) e_3);
 
     for (std::int64_t k_i_1 = 0; k_i_1 < 2; ) {  SNK_GC_POLL(29);
 
@@ -84,25 +84,22 @@ void snk_h_top()
             // L30: v = getv(k)
             snakehead::Int k_1 = ::snk::eq_with_none_fields::k;
             ::snk::eq_with_none_fields::v =
-                    snakehead::stored_global<std::variant<V, std::monostate>>(
+                    snakehead::stored_global<snakehead::Optional<V>>(
                     ::snk::eq_with_none_fields::getv(k_1));
             ::snk::eq_with_none_fields::snk_h_set_v = true;
             // L31: print(V(1) == v, v == V(1), V(1) != v, v == None, None == v, v == v)
-            std::variant<V, std::monostate> v_1 = ::snk::eq_with_none_fields::v;  SNK_KEEP(v_1);
-            std::variant<V, std::monostate> v_2 = ::snk::eq_with_none_fields::v;  SNK_KEEP(v_2);
-            std::variant<V, std::monostate> v_3 = ::snk::eq_with_none_fields::v;  SNK_KEEP(v_3);
-            std::variant<V, std::monostate> v_4 = ::snk::eq_with_none_fields::v;  SNK_KEEP(v_4);
-            std::variant<V, std::monostate> v_5 = ::snk::eq_with_none_fields::v;  SNK_KEEP(v_5);
-            std::variant<V, std::monostate> v_6 = ::snk::eq_with_none_fields::v;  SNK_KEEP(v_6);
-            std::variant<V, std::monostate> v_7 = ::snk::eq_with_none_fields::v;  SNK_KEEP(v_7);
-            snakehead::print(snakehead::py_eq(
-                    std::variant<V, std::monostate>{std::in_place_index<0>, V{1}}, v_1),
-                    snakehead::py_eq(v_2, std::variant<V, std::monostate>{std::in_place_index<0>,
-                    V{1}}),
-                    !snakehead::py_eq(std::variant<V, std::monostate>{std::in_place_index<0>, V{1}},
-                    v_3), snakehead::py_eq(v_4,
-                    std::variant<V, std::monostate>{std::in_place_index<1>}),
-                    snakehead::py_eq(std::variant<V, std::monostate>{std::in_place_index<1>}, v_5),
+            snakehead::Optional<V> v_1 = ::snk::eq_with_none_fields::v;  SNK_KEEP(v_1);
+            snakehead::Optional<V> v_2 = ::snk::eq_with_none_fields::v;  SNK_KEEP(v_2);
+            snakehead::Optional<V> v_3 = ::snk::eq_with_none_fields::v;  SNK_KEEP(v_3);
+            snakehead::Optional<V> v_4 = ::snk::eq_with_none_fields::v;  SNK_KEEP(v_4);
+            snakehead::Optional<V> v_5 = ::snk::eq_with_none_fields::v;  SNK_KEEP(v_5);
+            snakehead::Optional<V> v_6 = ::snk::eq_with_none_fields::v;  SNK_KEEP(v_6);
+            snakehead::Optional<V> v_7 = ::snk::eq_with_none_fields::v;  SNK_KEEP(v_7);
+            snakehead::print(snakehead::py_eq(snakehead::Optional<V>{snakehead::some, V{1}}, v_1),
+                    snakehead::py_eq(v_2, snakehead::Optional<V>{snakehead::some, V{1}}),
+                    !snakehead::py_eq(snakehead::Optional<V>{snakehead::some, V{1}}, v_3),
+                    snakehead::py_eq(v_4, snakehead::Optional<V>{snakehead::nothing}),
+                    snakehead::py_eq(snakehead::Optional<V>{snakehead::nothing}, v_5),
                     snakehead::py_eq(v_6, v_7));
                     SNK_KEEP(v_1, v_2, v_3, v_4, v_5, v_6, v_7);
                     SNK_DROP(v_1, v_2, v_3, v_4, v_5, v_6, v_7);
@@ -113,49 +110,49 @@ void snk_h_top()
             ::snk::eq_with_none_fields::snk_h_set_e = true;
             // L33: print(E(1) == e, e == E(1), E(1) != e, e == None)
             E* e_1 = snakehead::init_rooted(snakehead::make<E>(), 1,
-                    std::variant<V, std::monostate>{std::in_place_index<1>}, nullptr);
+                    snakehead::Optional<V>{snakehead::nothing}, nullptr);
             E* e_2 = ::snk::eq_with_none_fields::e;
             bool eq_1 = snakehead::py_eq(e_1, e_2);  SNK_CHECK(33);
             E* e_3 = ::snk::eq_with_none_fields::e;  SNK_KEEP(e_3);
             bool value_1 = snakehead::py_eq(e_3,
                     snakehead::init_rooted(snakehead::make<E>(), 1,
-                    std::variant<V, std::monostate>{std::in_place_index<1>}, nullptr));
+                    snakehead::Optional<V>{snakehead::nothing}, nullptr));
                     SNK_KEEP(e_3); SNK_DROP(e_3); SNK_CHECK(33);
             E* e_4 = snakehead::init_rooted(snakehead::make<E>(), 1,
-                    std::variant<V, std::monostate>{std::in_place_index<1>}, nullptr);
+                    snakehead::Optional<V>{snakehead::nothing}, nullptr);
             E* e_5 = ::snk::eq_with_none_fields::e;
             bool ne_1 = !snakehead::py_eq(e_4, e_5);  SNK_CHECK(33);
             E* e_6 = ::snk::eq_with_none_fields::e;
-            bool value_2 = e_6 == nullptr;  SNK_CHECK(33);
+            bool value_2 = e_6 == snakehead::none;  SNK_CHECK(33);
             snakehead::print(eq_1, value_1, ne_1, value_2);
         }
     }
     // L34: print(A(1, V(2), A(3)) == A(1, V(2), A(3)), A(1, V(2)) == A(1), A(1) == A(1, None,
     //         A(1)), A(1, None, A(1)) == A(1))
     bool eq_2 = snakehead::init_rooted(snakehead::make<A>(), 1,
-            std::variant<V, std::monostate>{std::in_place_index<0>, V{2}},
+            snakehead::Optional<V>{snakehead::some, V{2}},
             snakehead::init_rooted(snakehead::make<A>(), 3,
-            std::variant<V, std::monostate>{std::in_place_index<1>}, nullptr))->eq_(
+            snakehead::Optional<V>{snakehead::nothing}, nullptr))->eq_(
             snakehead::init_rooted(snakehead::make<A>(), 1,
-            std::variant<V, std::monostate>{std::in_place_index<0>, V{2}},
+            snakehead::Optional<V>{snakehead::some, V{2}},
             snakehead::init_rooted(snakehead::make<A>(), 3,
-            std::variant<V, std::monostate>{std::in_place_index<1>}, nullptr)));  SNK_CHECK_GC(34);
+            snakehead::Optional<V>{snakehead::nothing}, nullptr)));  SNK_CHECK_GC(34);
     bool eq_3 = snakehead::init_rooted(snakehead::make<A>(), 1,
-            std::variant<V, std::monostate>{std::in_place_index<0>, V{2}},
+            snakehead::Optional<V>{snakehead::some, V{2}},
             nullptr)->eq_(snakehead::init_rooted(snakehead::make<A>(), 1,
-            std::variant<V, std::monostate>{std::in_place_index<1>}, nullptr));  SNK_CHECK_GC(34);
+            snakehead::Optional<V>{snakehead::nothing}, nullptr));  SNK_CHECK_GC(34);
     bool eq_4 = snakehead::init_rooted(snakehead::make<A>(), 1,
-            std::variant<V, std::monostate>{std::in_place_index<1>},
+            snakehead::Optional<V>{snakehead::nothing},
             nullptr)->eq_(snakehead::init_rooted(snakehead::make<A>(), 1,
-            std::variant<V, std::monostate>{std::in_place_index<1>},
+            snakehead::Optional<V>{snakehead::nothing},
             snakehead::init_rooted(snakehead::make<A>(), 1,
-            std::variant<V, std::monostate>{std::in_place_index<1>}, nullptr)));  SNK_CHECK_GC(34);
+            snakehead::Optional<V>{snakehead::nothing}, nullptr)));  SNK_CHECK_GC(34);
     bool eq_5 = snakehead::init_rooted(snakehead::make<A>(), 1,
-            std::variant<V, std::monostate>{std::in_place_index<1>},
+            snakehead::Optional<V>{snakehead::nothing},
             snakehead::init_rooted(snakehead::make<A>(), 1,
-            std::variant<V, std::monostate>{std::in_place_index<1>}, nullptr))->eq_(
+            snakehead::Optional<V>{snakehead::nothing}, nullptr))->eq_(
             snakehead::init_rooted(snakehead::make<A>(), 1,
-            std::variant<V, std::monostate>{std::in_place_index<1>}, nullptr));  SNK_CHECK_GC(34);
+            snakehead::Optional<V>{snakehead::nothing}, nullptr));  SNK_CHECK_GC(34);
     snakehead::print(eq_2, eq_3, eq_4, eq_5);  SNK_GC();
 }
 

@@ -118,11 +118,10 @@ void main()
             SNK_KEEP(_call0_1);
     ::snk::threading::Thread* t = snakehead::init_rooted(
             snakehead::make<::snk::threading::Thread>(), _call0_1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "run");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "run");
             SNK_KEEP(t); SNK_DROP(_call0_1); SNK_CHECK_GC(48);
     t->start();  SNK_CHECK(49);
-    t->join(std::variant<double, std::monostate>{std::in_place_index<1>});
-            SNK_DROP(t); SNK_CHECK(50);
+    t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_DROP(t); SNK_CHECK(50);
     std::variant<A*, B*> e = snakehead::load(snakehead::load(y->x)->e);  SNK_KEEP(e);
     // L52: print(y.go(), str(e.n) if isinstance(e, A) else e.s)
     snakehead::str go_3 = y->go();  SNK_KEEP(go_3); SNK_DROP(y); SNK_CHECK(52);

@@ -48,7 +48,7 @@ SNK_SMALL snakehead::str show(C* c)
 
     // L29: return "none" if c is None else str(c.k)
     snakehead::str value_1;  SNK_ROOTS(c, value_1, (snakehead::str) tmp_1);
-    if (c == nullptr) {
+    if (c == snakehead::none) {
         value_1 = "none";  SNK_KEEP(value_1);
     } else {
         snakehead::str tmp_1 = snakehead::to_str(c->k);  SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
@@ -80,7 +80,7 @@ void f()
             SNK_ROOTS((snakehead::str) show_1);
     snakehead::str show_1 = ::snk::narrowed_by_assignment_shared::show(
             ::snk::narrowed_by_assignment_shared::last);  SNK_KEEP(show_1); SNK_CHECK_GC(39);
-    bool and_1 = ::snk::narrowed_by_assignment_shared::last != nullptr;
+    bool and_1 = ::snk::narrowed_by_assignment_shared::last != snakehead::none;
     if (and_1) {
         SNK_REQUIRE(snakehead::not_none_ok(::snk::narrowed_by_assignment_shared::last, nullptr,
                 "C"), 39);  SNK_GC();
@@ -89,7 +89,7 @@ void f()
     }
     snakehead::print(snk_u,
             snakehead::line_arg(show_1), and_1 ? "yes" : "no",
-                    ::snk::narrowed_by_assignment_shared::last == nullptr,
+                    ::snk::narrowed_by_assignment_shared::last == snakehead::none,
                     ::snk::narrowed_by_assignment_shared::union_text_(
                     ::snk::narrowed_by_assignment_shared::u),
                     ::snk::narrowed_by_assignment_shared::u.index() == 0);
@@ -131,13 +131,13 @@ void g(C* x_arg, std::variant<snakehead::Int, snakehead::str> y_arg)
     bool snk_u = snakehead::is<D>(x->value);
     snakehead::str show_1 = ::snk::narrowed_by_assignment_shared::show(x->value);
             SNK_KEEP(show_1); SNK_CHECK(58);
-    bool and_1 = x->value != nullptr;
+    bool and_1 = x->value != snakehead::none;
     if (and_1) {
         SNK_REQUIRE(snakehead::not_none_ok(x->value, nullptr, "C"), 58);  SNK_GC();
         and_1 = snakehead::not_none(x->value)->snk_u_ZuZubool_Zu();
     }
     snakehead::print(snk_u,
-            snakehead::line_arg(show_1), and_1 ? "yes" : "no", x->value == nullptr,
+            snakehead::line_arg(show_1), and_1 ? "yes" : "no", x->value == snakehead::none,
                     ::snk::narrowed_by_assignment_shared::union_text_(y->value),
                     y->value.index() == 0);  SNK_DROP(show_1, x, y); SNK_CHECK_GC(58);
 }

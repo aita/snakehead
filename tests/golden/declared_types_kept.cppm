@@ -15,6 +15,12 @@ export module declared_types_kept;
 
 import snakehead;
 
+namespace snk::declared_types_kept {
+
+using snakehead::operator*;
+
+}  // namespace snk::declared_types_kept
+
 export namespace snk::declared_types_kept {
 
 inline constexpr const char* snk_file_ = "declared_types_kept.py";
@@ -58,7 +64,7 @@ struct Grid : snakehead::Object {
     snakehead::list<snakehead::list<snakehead::Int>> rows{};
     snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> by{};
     snakehead::list<double> fs{};
-    std::variant<snakehead::list<snakehead::Int>, std::monostate> opt{};
+    snakehead::Optional<snakehead::list<snakehead::Int>> opt{};
     snakehead::list<snakehead::set<snakehead::Int>> sets{};
     snakehead::Int w{};
 
@@ -93,8 +99,8 @@ struct Sq : Shape {
 inline Grid* g{};
 
 // L30: def loops(v: str | None, x: int | str, s: Shape) -> None:
-void loops(std::variant<snakehead::str, std::monostate> v,
-        std::variant<snakehead::Int, snakehead::str> x, Shape* s);
+void loops(snakehead::Optional<snakehead::str> v, std::variant<snakehead::Int, snakehead::str> x,
+        Shape* s);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

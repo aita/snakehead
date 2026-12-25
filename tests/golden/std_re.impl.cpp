@@ -26,7 +26,7 @@ SNK_SMALL snakehead::str shown(::snk::re::Match<snakehead::str>* m)
 {
     SNK_DEF("shown", 5, snakehead::str);
 
-    if (m == nullptr) {
+    if (m == snakehead::none) {
         return "None";
     }
     // L8: return f"{m.span()} {m.groups()} {m.lastindex} {m.lastgroup}"
@@ -34,12 +34,12 @@ SNK_SMALL snakehead::str shown(::snk::re::Match<snakehead::str>* m)
             m->span(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 0});
             SNK_CHECK(8);
             SNK_ROOTS(m, span_1, (snakehead::str) tmp_1,
-                    (snakehead::tuple_of<std::variant<snakehead::str, std::monostate>>) groups_1,
+                    (snakehead::tuple_of<snakehead::Optional<snakehead::str>>) groups_1,
                     (snakehead::str) tmp_2);
     snakehead::str tmp_1 = snakehead::str(snakehead::repr_text(span_1));
             SNK_KEEP(tmp_1, span_1); SNK_DROP(span_1); SNK_CHECK_GC(8);
-    snakehead::tuple_of<std::variant<snakehead::str, std::monostate>> groups_1 =
-            m->groups(std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+    snakehead::tuple_of<snakehead::Optional<snakehead::str>> groups_1 =
+            m->groups(snakehead::Optional<snakehead::str>{snakehead::nothing});
             SNK_KEEP(groups_1); SNK_CHECK(8);
     snakehead::str tmp_2 = snakehead::str(::snk::std_re::union_text_(m->lastindex));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(8);
@@ -60,7 +60,7 @@ void functions()
             (std::pair<snakehead::str, snakehead::Int>) subn_1, (snakehead::str) sub_3,
             (::snk::re::Pattern<snakehead::str>*) compile_1,
             (snakehead::list<snakehead::str>) _split_texts_1,
-            (snakehead::list<std::variant<snakehead::str, std::monostate>>) split_1,
+            (snakehead::list<snakehead::Optional<snakehead::str>>) split_1,
             (::snk::re::Pattern<snakehead::str>*) compile_2,
             (snakehead::list<snakehead::str>) _split_texts_2,
             (::snk::re::Pattern<snakehead::str>*) compile_3,
@@ -145,7 +145,7 @@ void functions()
             std::in_place_index<1>, "[,;]"}, 0);  SNK_KEEP(compile_1); SNK_CHECK(16);
     snakehead::list<snakehead::str> _split_texts_1 = compile_1->_split_texts("a,b;c", 0);
             SNK_KEEP(_split_texts_1); SNK_CHECK(16);
-    snakehead::list<std::variant<snakehead::str, std::monostate>> split_1 =
+    snakehead::list<snakehead::Optional<snakehead::str>> split_1 =
             ::snk::re::split<snakehead::str>(
             std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
             std::in_place_index<1>, "([,;])"}, "a,b;c", 0, 0);  SNK_KEEP(split_1); SNK_CHECK_GC(16);
@@ -227,22 +227,20 @@ void the_match()
 {
     SNK_DEF("the_match", 21, void);
     SNK_ROOTS((::snk::re::Match<snakehead::str>*) m,
-            (snakehead::tuple_of<std::variant<snakehead::str, std::monostate>>) groups_1,
-            (snakehead::tuple_of<std::variant<snakehead::str, std::monostate>>) groups_2,
-            (
-            snakehead::dict<snakehead::str,
-            std::variant<snakehead::str, std::monostate>>) groupdict_1, (snakehead::str) snk_u,
-            (snakehead::Int) snk_u_1, (snakehead::dict<snakehead::str, snakehead::Int>) snk_u_2,
-            (snakehead::str) snk_u_3, (snakehead::str) expand_1,
-            (snakehead::shadow::ErasedWide) snk_held_27, (snakehead::Int) bad,
-            (snakehead::str) tmp_2);
+            (snakehead::tuple_of<snakehead::Optional<snakehead::str>>) groups_1,
+            (snakehead::tuple_of<snakehead::Optional<snakehead::str>>) groups_2,
+            (snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>>) groupdict_1,
+            (snakehead::str) snk_u, (snakehead::Int) snk_u_1,
+            (snakehead::dict<snakehead::str, snakehead::Int>) snk_u_2, (snakehead::str) snk_u_3,
+            (snakehead::str) expand_1, (snakehead::shadow::ErasedWide) snk_held_27,
+            (snakehead::Int) bad, (snakehead::str) tmp_2);
 
     ::snk::re::Match<snakehead::str>* m =
             ::snk::re::search<snakehead::str>(
             std::variant<::snk::re::Pattern<snakehead::str>*, snakehead::str>{
             std::in_place_index<1>, "(?P<year>\\d{4})-(?P<month>\\d\\d)(-(?P<day>\\d\\d))?"},
             "on 2024-05, or so", 0);  SNK_KEEP(m); SNK_CHECK_GC(22);
-    if (!(m != nullptr)) {
+    if (!(m != snakehead::none)) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK_GC(23);
     }
     // L24: print(m, m.start(), m.end(), m.span("month"), m.span("day"), m.start(3), m.pos,
@@ -269,18 +267,17 @@ void the_match()
             snk_h_print_arg3_24_4, snk_h_print_arg4_24_4, snk_h_print_arg5_24_4,
             snk_h_print_arg6_24_4, snk_h_print_arg7_24_4);  SNK_CHECK_GC(24);
     // L25: print(m.groups(), m.groups("?"), m.groupdict(), m.groupdict("-"))
-    snakehead::tuple_of<std::variant<snakehead::str, std::monostate>> groups_1 =
-            m->groups(std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+    snakehead::tuple_of<snakehead::Optional<snakehead::str>> groups_1 =
+            m->groups(snakehead::Optional<snakehead::str>{snakehead::nothing});
             SNK_KEEP(groups_1); SNK_CHECK(25);
-    snakehead::tuple_of<std::variant<snakehead::str, std::monostate>> groups_2 =
-            m->groups(std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "?"});
+    snakehead::tuple_of<snakehead::Optional<snakehead::str>> groups_2 =
+            m->groups(snakehead::Optional<snakehead::str>{snakehead::some, "?"});
             SNK_KEEP(groups_2); SNK_CHECK(25);
-    snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> groupdict_1 =
-            m->groupdict(std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+    snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>> groupdict_1 =
+            m->groupdict(snakehead::Optional<snakehead::str>{snakehead::nothing});
             SNK_KEEP(groupdict_1); SNK_CHECK(25);
-    snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> groupdict_2 =
-            m->groupdict(std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "-"});
-            SNK_CHECK(25);
+    snakehead::dict<snakehead::str, snakehead::Optional<snakehead::str>> groupdict_2 =
+            m->groupdict(snakehead::Optional<snakehead::str>{snakehead::some, "-"});  SNK_CHECK(25);
     snakehead::print(groups_1, groups_2, groupdict_1, groupdict_2);
             SNK_KEEP(groupdict_1, groups_1, groups_2); SNK_DROP(groupdict_1, groups_1, groups_2);
             SNK_CHECK_GC(25);
@@ -569,15 +566,14 @@ void of_bytes()
     SNK_DEF("of_bytes", 59, void);
     SNK_ROOTS((::snk::re::Pattern<snakehead::bytes>*) p, (snakehead::bytes) snk_h_print_arg1_61_4,
             (
-            snakehead::list<snakehead::tuple_of<std::variant<snakehead::bytes,
-            std::monostate>>>) snk_h_comp_61_44,
+            snakehead::list<snakehead::tuple_of<snakehead::Optional<snakehead::bytes>>>) snk_h_comp_61_44,
             (::snk::re::Match<snakehead::bytes>*) snk_h_v_m_61_44,
             (snakehead::Iterator<::snk::re::Match<snakehead::bytes>*>*) finditer_1,
             (snakehead::Iterator<::snk::re::Match<snakehead::bytes>*>*) generator_1,
             (::snk::re::Match<snakehead::bytes>*) m,
             (std::pair<snakehead::Int, snakehead::Int>) snk_h_print_arg1_64_8,
             (snakehead::bytes) snk_h_print_arg2_64_8,
-            (std::variant<snakehead::Int, std::monostate>) snk_h_print_arg4_64_8,
+            (snakehead::Optional<snakehead::Int>) snk_h_print_arg4_64_8,
             (snakehead::str) snk_h_print_text0_64_8,
             (::snk::re::Pattern<snakehead::bytes>*) compile_1,
             (snakehead::list<snakehead::bytes>) _split_texts_1,
@@ -602,8 +598,8 @@ void of_bytes()
             SNK_KEEP(snk_h_print_arg1_61_4); SNK_CHECK_GC(61);
     // L61: print(p, p.sub(rb"\2=\1", b"a=1 b=22"), [m.groups() for m in p.finditer(b"a=1 b=
     //         \xff=3")])
-    snakehead::list<snakehead::tuple_of<std::variant<snakehead::bytes,
-            std::monostate>>> snk_h_comp_61_44;  SNK_KEEP(snk_h_comp_61_44);
+    snakehead::list<snakehead::tuple_of<snakehead::Optional<snakehead::bytes>>> snk_h_comp_61_44;
+            SNK_KEEP(snk_h_comp_61_44);
     ::snk::re::Match<snakehead::bytes>* snk_h_v_m_61_44 = nullptr;
     // L61: [m.groups() for m in p.finditer(b"a=1 b= \xff=3")])
     snakehead::Iterator<::snk::re::Match<snakehead::bytes>*>* finditer_1 =
@@ -614,31 +610,31 @@ void of_bytes()
     SNK_TRY {
         while (generator_1->next(snk_h_v_m_61_44)) {  SNK_KEEP(snk_h_v_m_61_44); SNK_GC_POLL(61);
             // L61: [m.groups() for m in p.finditer(b"a=1 b= \xff=3")])
-            snakehead::tuple_of<std::variant<snakehead::bytes, std::monostate>> groups_1 =
-                    snk_h_v_m_61_44->groups(std::variant<snakehead::bytes, std::monostate>{
-                    std::in_place_index<1>});  SNK_CHECK(61);
+            snakehead::tuple_of<snakehead::Optional<snakehead::bytes>> groups_1 =
+                    snk_h_v_m_61_44->groups(snakehead::Optional<snakehead::bytes>{
+                    snakehead::nothing});  SNK_CHECK(61);
             snk_h_comp_61_44.append(groups_1);
         }
                 SNK_KEEP(snk_h_v_m_61_44);
     } SNK_FINALLY {
         snakehead::close_generator(generator_1);  SNK_KEEP(generator_1); SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_1, snk_h_v_m_61_44); SNK_CHECK(61);
-    snakehead::list<snakehead::tuple_of<std::variant<snakehead::bytes,
-            std::monostate>>> snk_h_print_arg2_61_4 = snk_h_comp_61_44;  SNK_DROP(snk_h_comp_61_44);
+    snakehead::list<snakehead::tuple_of<snakehead::Optional<snakehead::bytes>>> snk_h_print_arg2_61_4 =
+            snk_h_comp_61_44;  SNK_DROP(snk_h_comp_61_44);
     snakehead::str snk_h_print_text0_61_4 = p->str_();  SNK_CHECK(61);
     snakehead::print(snk_h_print_text0_61_4, snk_h_print_arg1_61_4, snk_h_print_arg2_61_4);
             SNK_KEEP(snk_h_print_arg1_61_4); SNK_DROP(snk_h_print_arg1_61_4); SNK_CHECK_GC(61);
     ::snk::re::Match<snakehead::bytes>* m =
             p->search(snakehead::bytes_literal<"  key=7">(), 0, std::int64_t{4611686018427387903});
             SNK_KEEP(m); SNK_CHECK_GC(62);
-    if (m != nullptr) {
+    if (m != snakehead::none) {
         // L64: print(m, m.span(1), m.string, m.re is p, m.lastindex)
         std::pair<snakehead::Int, snakehead::Int> snk_h_print_arg1_64_8 =
                 m->span(std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, 1});
                 SNK_KEEP(snk_h_print_arg1_64_8); SNK_CHECK(64);
         snakehead::bytes snk_h_print_arg2_64_8 = m->string;  SNK_KEEP(snk_h_print_arg2_64_8);
         bool snk_h_print_arg3_64_8 = snakehead::same_object(m->re, p);
-        std::variant<snakehead::Int, std::monostate> snk_h_print_arg4_64_8 = m->lastindex;
+        snakehead::Optional<snakehead::Int> snk_h_print_arg4_64_8 = m->lastindex;
                 SNK_KEEP(snk_h_print_arg4_64_8);
         snakehead::str snk_h_print_text0_64_8 = m->str_();
                 SNK_KEEP(snk_h_print_text0_64_8); SNK_CHECK(64);
@@ -722,8 +718,8 @@ void patterns()
     bool snk_h_print_arg4_71_4 = snakehead::asked<false>(p, compile_1,
             [](auto* snk_l, auto* snk_r) { return snk_l->eq_(snk_r); });
             SNK_KEEP(p, compile_1); SNK_GC();
-    bool snk_h_print_arg5_71_4 = snakehead::hash_result(p->hash_()) == snakehead::hash_result(
-            q->hash_());  SNK_GC();
+    bool snk_h_print_arg5_71_4 = snakehead::hash_result(p->hash_()) ==
+            snakehead::hash_result(q->hash_());  SNK_GC();
     snakehead::str snk_h_print_text0_71_4 = p->str_();
             SNK_KEEP(snk_h_print_text0_71_4); SNK_CHECK(71);
     snakehead::print(snk_h_print_text0_71_4, snk_h_print_arg1_71_4, snk_h_print_arg2_71_4,
@@ -809,13 +805,13 @@ void errors()
     SNK_DEF("errors", 84, void);
     SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_28, (snakehead::str) bad,
             (snakehead::str) snk_h_print_arg0_89_12, (snakehead::str) snk_h_print_arg3_89_12,
-            (std::variant<snakehead::Int, std::monostate>) snk_h_print_arg4_89_12,
-            (std::variant<snakehead::Int, std::monostate>) snk_h_print_arg5_89_12,
-            (std::variant<snakehead::Int, std::monostate>) snk_h_print_arg6_89_12,
+            (snakehead::Optional<snakehead::Int>) snk_h_print_arg4_89_12,
+            (snakehead::Optional<snakehead::Int>) snk_h_print_arg5_89_12,
+            (snakehead::Optional<snakehead::Int>) snk_h_print_arg6_89_12,
             (snakehead::str) snk_h_print_text1_89_12,
             (std::variant<snakehead::bytes, snakehead::str, std::monostate>) snk_h_print_arg1_93_8,
-            (std::variant<snakehead::Int, std::monostate>) snk_h_print_arg2_93_8,
-            (std::variant<snakehead::Int, std::monostate>) snk_h_print_arg3_93_8,
+            (snakehead::Optional<snakehead::Int>) snk_h_print_arg2_93_8,
+            (snakehead::Optional<snakehead::Int>) snk_h_print_arg3_93_8,
             (snakehead::str) snk_h_print_text0_93_8,
             (std::variant<snakehead::bytes, snakehead::str, std::monostate>) snk_h_print_arg1_97_8,
             (snakehead::str) snk_h_print_text0_97_8, (snakehead::str) tmp_1, (snakehead::str) tmp_2,
@@ -846,11 +842,11 @@ void errors()
                 snakehead::str snk_h_print_arg0_89_12 = snakehead::repr(bad);
                         SNK_KEEP(snk_h_print_arg0_89_12, bad);
                 snakehead::str snk_h_print_arg3_89_12 = e->msg;  SNK_KEEP(snk_h_print_arg3_89_12);
-                std::variant<snakehead::Int, std::monostate> snk_h_print_arg4_89_12 = e->pos;
+                snakehead::Optional<snakehead::Int> snk_h_print_arg4_89_12 = e->pos;
                         SNK_KEEP(snk_h_print_arg4_89_12);
-                std::variant<snakehead::Int, std::monostate> snk_h_print_arg5_89_12 = e->lineno;
+                snakehead::Optional<snakehead::Int> snk_h_print_arg5_89_12 = e->lineno;
                         SNK_KEEP(snk_h_print_arg5_89_12);
-                std::variant<snakehead::Int, std::monostate> snk_h_print_arg6_89_12 = e->colno;
+                snakehead::Optional<snakehead::Int> snk_h_print_arg6_89_12 = e->colno;
                         SNK_KEEP(snk_h_print_arg6_89_12);
                 bool snk_h_print_arg7_89_12 =
                         snakehead::py_eq(e->pattern,
@@ -879,9 +875,9 @@ void errors()
         // L93: print(e, e.pattern, e.lineno, e.colno)
         std::variant<snakehead::bytes, snakehead::str, std::monostate> snk_h_print_arg1_93_8 =
                 e->pattern;  SNK_KEEP(snk_h_print_arg1_93_8);
-        std::variant<snakehead::Int, std::monostate> snk_h_print_arg2_93_8 = e->lineno;
+        snakehead::Optional<snakehead::Int> snk_h_print_arg2_93_8 = e->lineno;
                 SNK_KEEP(snk_h_print_arg2_93_8);
-        std::variant<snakehead::Int, std::monostate> snk_h_print_arg3_93_8 = e->colno;
+        snakehead::Optional<snakehead::Int> snk_h_print_arg3_93_8 = e->colno;
                 SNK_KEEP(snk_h_print_arg3_93_8);
         snakehead::str snk_h_print_text0_93_8 = snakehead::exception_str(e);
                 SNK_KEEP(snk_h_print_text0_93_8); SNK_CHECK_GC(93);

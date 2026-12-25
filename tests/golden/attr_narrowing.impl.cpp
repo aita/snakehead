@@ -84,7 +84,7 @@ SNK_SMALL snakehead::Int Top::leaf_value()
 {
     SNK_DEF_LEAF("leaf_value", 55, snakehead::Int);
 
-    if (mid->leaf != nullptr) {
+    if (mid->leaf != snakehead::none) {
         // L57: return self.mid.leaf.v
         SNK_REQUIRE(snakehead::not_none_attr_ok(mid->leaf, "v"), 57);
         return snakehead::not_none(mid->leaf)->v;
@@ -97,7 +97,7 @@ SNK_SMALL snakehead::Int Top::leaf_or_zero()
 {
     SNK_DEF_LEAF("leaf_or_zero", 60, snakehead::Int);
 
-    if (mid->leaf == nullptr) {
+    if (mid->leaf == snakehead::none) {
         return 0;
     }
     // L63: return self.mid.leaf.v * 10
@@ -211,7 +211,7 @@ snakehead::Int Cursor::walk_to_end()
 {
     SNK_DEF("walk_to_end", 149, snakehead::Int);
 
-    while (at->next != nullptr) {  SNK_POLL(151);
+    while (at->next != snakehead::none) {  SNK_POLL(151);
         // L152: self.at = self.at.next
         SNK_REQUIRE(snakehead::not_none_ok(at->next, "field 'next' of 'Node'", "Node"), 152);
         at = snakehead::not_none(at->next);
@@ -268,7 +268,7 @@ SNK_SMALL snakehead::Int through_union(std::variant<Mid*, snakehead::Int> x)
     SNK_DEF_LEAF("through_union", 123, snakehead::Int);
 
     if (x.index() == 0) {
-        if ((*std::get_if<0>(&x))->leaf != nullptr) {
+        if ((*std::get_if<0>(&x))->leaf != snakehead::none) {
             // L127: return x.leaf.v
             Leaf* value_1 = (*std::get_if<0>(&x))->leaf;
             SNK_REQUIRE(snakehead::not_none_attr_ok(value_1, "v"), 127);
@@ -286,7 +286,7 @@ SNK_SMALL snakehead::Int chained(Top* t)
 
     // L134: if t.mid.leaf is not None and t.mid.leaf.v > 2:
     //           return t.mid.leaf.v
-    if (t->mid->leaf != nullptr) {
+    if (t->mid->leaf != snakehead::none) {
         SNK_REQUIRE(snakehead::not_none_attr_ok(t->mid->leaf, "v"), 134);
         if (snakehead::not_none(t->mid->leaf)->v > 2) {
             // L135: return t.mid.leaf.v
@@ -302,7 +302,7 @@ SNK_SMALL snakehead::Int leaf_else(Top* t)
 {
     SNK_DEF_LEAF("leaf_else", 156, snakehead::Int);
 
-    if (t->mid->leaf == nullptr) {
+    if (t->mid->leaf == snakehead::none) {
         return -1;
     } else {
         // L160: return t.mid.leaf.v
@@ -407,7 +407,7 @@ void show(Top* t)
     snakehead::print(speed_1, deep_speed_1, gear_name_1, not_swimming_1, early_1, chained_1);
             SNK_KEEP(deep_speed_1, gear_name_1, not_swimming_1, speed_1);
             SNK_DROP(gear_name_1, not_swimming_1); SNK_CHECK_GC(206);
-    if (t->mid->leaf != nullptr) {
+    if (t->mid->leaf != snakehead::none) {
         // L208: print("leaf", t.mid.leaf.v + 1)
         SNK_REQUIRE(snakehead::not_none_attr_ok(t->mid->leaf, "v"), 208);
         snakehead::print("leaf", snakehead::not_none(t->mid->leaf)->v + 1);  SNK_CHECK_GC(208);

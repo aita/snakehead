@@ -1541,32 +1541,31 @@ namespace snk::ntpath {
 // The user's directory, or "" where the environment does not say.
 snakehead::str _profile()
 {
-    SNK_ROOTS_IN(snakehead::ctx(), (std::variant<snakehead::str, std::monostate>) profile,
-            (std::variant<snakehead::str, std::monostate>) home,
-            (std::variant<snakehead::str, std::monostate>) drive);
+    SNK_ROOTS_IN(snakehead::ctx(), (snakehead::Optional<snakehead::str>) profile,
+            (snakehead::Optional<snakehead::str>) home,
+            (snakehead::Optional<snakehead::str>) drive);
 
-    std::variant<snakehead::str, std::monostate> profile =
+    snakehead::Optional<snakehead::str> profile =
             snakehead::load_global(::snk::snakehead_osbase::environ_)->get("USERPROFILE",
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
-            SNK_KEEP(profile);
-    if (profile.index() != 1) {
-        return *std::get_if<0>(&profile);
+            snakehead::Optional<snakehead::str>{snakehead::nothing});  SNK_KEEP(profile);
+    if (profile != snakehead::none) {
+        return *profile;
     }
             SNK_DROP(profile);
-    std::variant<snakehead::str, std::monostate> home =
+    snakehead::Optional<snakehead::str> home =
             snakehead::load_global(::snk::snakehead_osbase::environ_)->get("HOMEPATH",
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});  SNK_KEEP(home);
-    if (home.index() == 1) {
+            snakehead::Optional<snakehead::str>{snakehead::nothing});  SNK_KEEP(home);
+    if (home == snakehead::none) {
         return "";
     }
-    std::variant<snakehead::str, std::monostate> drive =
+    snakehead::Optional<snakehead::str> drive =
             snakehead::load_global(::snk::snakehead_osbase::environ_)->get("HOMEDRIVE",
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});  SNK_KEEP(drive);
+            snakehead::Optional<snakehead::str>{snakehead::nothing});  SNK_KEEP(drive);
     return ::snk::ntpath::join(std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
-            std::in_place_index<1>, drive.index() == 1 ? "" : *std::get_if<0>(&drive)},
+            std::in_place_index<1>, drive == snakehead::none ? "" : *drive},
             snakehead::tuple_of<std::variant<::snk::snakehead_files::PathLike*, snakehead::str>>{
             std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>,
-            *std::get_if<0>(&home)}});
+            *home}});
 }
 
 }  // namespace snk::ntpath
@@ -1581,7 +1580,7 @@ snakehead::str expanduser(std::variant<::snk::snakehead_files::PathLike*, snakeh
 {
     snakehead::str name = ::snk::snakehead_files::fspath(path);
             SNK_ROOTS_IN(snakehead::ctx(), path, name, (snakehead::str) profile,
-                    (snakehead::str) user, (std::variant<snakehead::str, std::monostate>) current);
+                    (snakehead::str) user, (snakehead::Optional<snakehead::str>) current);
     if (!name.startswith("~")) {
         return name;
     }
@@ -1596,13 +1595,12 @@ snakehead::str expanduser(std::variant<::snk::snakehead_files::PathLike*, snakeh
     }
     if (i != 1) {
         snakehead::str user = name.slice(1, i);  SNK_KEEP(user);
-        std::variant<snakehead::str, std::monostate> current =
+        snakehead::Optional<snakehead::str> current =
                 snakehead::load_global(::snk::snakehead_osbase::environ_)->get("USERNAME",
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
-                SNK_KEEP(current);
-        if (std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, user} != current) {
-            if (current.index() == 1 ||
-                    *std::get_if<0>(&current) != ::snk::ntpath::basename(
+                snakehead::Optional<snakehead::str>{snakehead::nothing});  SNK_KEEP(current);
+        if (snakehead::Optional<snakehead::str>{snakehead::some, user} != current) {
+            if (current == snakehead::none ||
+                    *current != ::snk::ntpath::basename(
                     std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
                     std::in_place_index<1>, profile})) {  SNK_KEEP(current);
                 return name;
@@ -1647,7 +1645,7 @@ snakehead::str expandvars(std::variant<::snk::snakehead_files::PathLike*, snakeh
     snakehead::str name = ::snk::snakehead_files::fspath(path);
             SNK_ROOTS_IN(snakehead::ctx(), path, name, (snakehead::list<snakehead::str>) parts,
                     (snakehead::str) c, (snakehead::str) variable, (snakehead::Int) close,
-                    (std::variant<snakehead::str, std::monostate>) value);
+                    (snakehead::Optional<snakehead::str>) value);
     if (!name.contains("$") && !name.contains("%")) {
         return name;
     }
@@ -1699,12 +1697,12 @@ snakehead::str expandvars(std::variant<::snk::snakehead_files::PathLike*, snakeh
             }
         }
                 SNK_DROP(c);
-        std::variant<snakehead::str, std::monostate> value = snakehead::len(variable) != 0
+        snakehead::Optional<snakehead::str> value = snakehead::len(variable) != 0
                 ? snakehead::load_global(::snk::snakehead_osbase::environ_)->get(variable,
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>})
-                : std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
+                snakehead::Optional<snakehead::str>{snakehead::nothing})
+                : snakehead::Optional<snakehead::str>{snakehead::nothing};
                 SNK_KEEP(value); SNK_DROP(variable);
-        parts.append(value.index() == 1 ? name.slice(i, end) : *std::get_if<0>(&value),
+        parts.append(value == snakehead::none ? name.slice(i, end) : *value,
                 snakehead::Asked{parts_own_1});  SNK_KEEP(value); SNK_DROP(value);
         i = end;
     }
@@ -1820,8 +1818,8 @@ void snk_h_top()
     snakehead::store_global(::snk::ntpath::defpath,
             snakehead::stored_global<snakehead::str>(".;C:\\bin"));
     snakehead::store_global(::snk::ntpath::altsep,
-            snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "/"}));
+            snakehead::stored_global<snakehead::Optional<snakehead::str>>(
+            snakehead::Optional<snakehead::str>{snakehead::some, "/"}));
     snakehead::store_global(::snk::ntpath::devnull,
             snakehead::stored_global<snakehead::str>("nul"));
 

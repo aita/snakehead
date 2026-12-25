@@ -35,8 +35,8 @@ void snk_h_top()
     ::snk::collections::Counter<snakehead::str>* counter_1 =
             snakehead::init_rooted(snakehead::make<::snk::collections::Counter<snakehead::str>>(),
             snakehead::iter_list(snakehead::str("abca").chars()),
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});  SNK_KEEP(counter_1); SNK_CHECK_GC(5);
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
+            snakehead::nothing});  SNK_KEEP(counter_1); SNK_CHECK_GC(5);
     ::snk::counter_with_json::a =
             snakehead::stored_global<::snk::collections::Counter<snakehead::str>*>(counter_1);
             SNK_DROP(counter_1); SNK_CHECK(5);
@@ -44,8 +44,8 @@ void snk_h_top()
     ::snk::collections::Counter<snakehead::str>* counter_2 =
             snakehead::init_rooted(snakehead::make<::snk::collections::Counter<snakehead::str>>(),
             snakehead::iter_list(snakehead::str("bcd").chars()),
-            std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>});  SNK_KEEP(counter_2); SNK_CHECK_GC(6);
+            snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>>{
+            snakehead::nothing});  SNK_KEEP(counter_2); SNK_CHECK_GC(6);
     ::snk::counter_with_json::b =
             snakehead::stored_global<::snk::collections::Counter<snakehead::str>*>(counter_2);
             SNK_DROP(counter_2); SNK_CHECK(6);

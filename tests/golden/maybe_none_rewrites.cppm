@@ -19,6 +19,12 @@ export module maybe_none_rewrites;
 
 import snakehead;
 
+namespace snk::maybe_none_rewrites {
+
+using snakehead::operator*;
+
+}  // namespace snk::maybe_none_rewrites
+
 export namespace snk::maybe_none_rewrites {
 
 inline constexpr const char* snk_file_ = "maybe_none_rewrites.py";
@@ -55,7 +61,7 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::maybe_none_rewrites {
 
-template <class S> S first(std::variant<S, std::monostate> x, S y);
+template <class S> S first(snakehead::Optional<S> x, S y);
 
 }  // namespace snk::maybe_none_rewrites
 
@@ -96,18 +102,18 @@ inline bool snk_h_set_x{};
 SNK_SMALL Ver* ver(snakehead::Int x);
 
 // L31: def num(x: int) -> int | Any:
-SNK_SMALL std::variant<snakehead::Int, std::monostate> num(snakehead::Int x);
+SNK_SMALL snakehead::Optional<snakehead::Int> num(snakehead::Int x);
 
 // L35: def text(x: int) -> str | Any:
-SNK_SMALL std::variant<snakehead::str, std::monostate> text(snakehead::Int x);
+SNK_SMALL snakehead::Optional<snakehead::str> text(snakehead::Int x);
 
 // L39: def tried(k: int, x: int) -> None:
 void tried(snakehead::Int k, snakehead::Int x);
 
 // L68: def first[S](x: S | None, y: S) -> S:
-template <class S> S first(std::variant<S, std::monostate> x, S y)
+template <class S> S first(snakehead::Optional<S> x, S y)
 {
-    return x.index() == 1 ? y : *std::get_if<0>(&x);
+    return x == snakehead::none ? y : *x;
 }
 
 // The module variables that hold references: roots of the collector.

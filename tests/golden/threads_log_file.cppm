@@ -17,6 +17,12 @@ export module threads_log_file;
 
 import snakehead;
 
+namespace snk::threads_log_file {
+
+using snakehead::operator*;
+
+}  // namespace snk::threads_log_file
+
 export namespace snk::threads_log_file {
 
 inline constexpr const char* snk_file_ = "threads_log_file.py";

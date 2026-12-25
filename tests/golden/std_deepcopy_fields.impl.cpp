@@ -59,8 +59,8 @@ void Tree::init_(snakehead::str name, Tree* up)
             SNK_GC();
     tt = snakehead::stored<snakehead::tuple_of<snakehead::Int>>(this,
             snakehead::tuple_of<snakehead::Int>{1, 2, 3});
-    o = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+    o = snakehead::stored<snakehead::Optional<snakehead::Int>>(this,
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
     u = snakehead::stored<std::variant<snakehead::Int, snakehead::str>>(this,
             std::variant<snakehead::Int, snakehead::str>{std::in_place_index<1>, "u"});
     b = snakehead::stored<snakehead::bytes>(this, snakehead::bytes_literal<"ab">());  SNK_GC();
@@ -103,7 +103,7 @@ void main()
     SNK_ROOTS((Tree*) r, (Tree*) k, (snakehead::Any) deepcopy_1, (Tree*) s, (snakehead::str) snk_u,
             (snakehead::str) snk_u_1, (std::tuple<snakehead::Int, snakehead::str, double>) snk_u_4,
             (std::pair<P*, snakehead::Int>) snk_u_5, (snakehead::tuple_of<snakehead::Int>) snk_u_6,
-            (std::variant<snakehead::Int, std::monostate>) snk_u_7,
+            (snakehead::Optional<snakehead::Int>) snk_u_7,
             (std::variant<snakehead::Int, snakehead::str>) snk_u_8, (snakehead::bytes) snk_u_9,
             (snakehead::Int) snk_u_10, (snakehead::Any) copy_1, (Tree*) s2,
             (snakehead::str) snk_u_11, (Tree*) item_3);
@@ -113,8 +113,8 @@ void main()
     Tree* k = snakehead::init_rooted(snakehead::make<Tree>(), "k", r);
             SNK_KEEP(k); SNK_CHECK_GC(48);
     r->kids.append(k);
-    k->o = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(k,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 4});
+    k->o = snakehead::stored<snakehead::Optional<snakehead::Int>>(k,
+            snakehead::Optional<snakehead::Int>{snakehead::some, 4});
     // L51: s = copy.deepcopy(r)
     snakehead::Any deepcopy_1 = ::snk::copy::deepcopy(snakehead::box(r), snakehead::Any());
             SNK_KEEP(deepcopy_1, r); SNK_CHECK_GC(51);
@@ -137,7 +137,7 @@ void main()
     std::tuple<snakehead::Int, snakehead::str, double> snk_u_4 = s->t;  SNK_KEEP(snk_u_4);
     std::pair<P*, snakehead::Int> snk_u_5 = s->tp;  SNK_KEEP(snk_u_5);
     snakehead::tuple_of<snakehead::Int> snk_u_6 = s->tt;  SNK_KEEP(snk_u_6);
-    std::variant<snakehead::Int, std::monostate> snk_u_7 = s->o;  SNK_KEEP(snk_u_7);
+    snakehead::Optional<snakehead::Int> snk_u_7 = s->o;  SNK_KEEP(snk_u_7);
     std::variant<snakehead::Int, snakehead::str> snk_u_8 = s->u;  SNK_KEEP(snk_u_8);
     snakehead::bytes snk_u_9 = s->b;  SNK_KEEP(snk_u_9);
     snakehead::Int snk_u_10 = s->f();  SNK_KEEP(snk_u_10);

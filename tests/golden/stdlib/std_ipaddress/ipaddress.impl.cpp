@@ -60,9 +60,9 @@ snakehead::Int BaseAddress_::max_prefixlen()
 }
 
 // L114: def _zone(self) -> str | None:
-std::variant<snakehead::str, std::monostate> BaseAddress_::_zone()
+snakehead::Optional<snakehead::str> BaseAddress_::_zone()
 {
-    return std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
+    return snakehead::Optional<snakehead::str>{snakehead::nothing};
 }
 
 // L117: def _make(self, n: int) -> "_BaseAddress":
@@ -143,8 +143,8 @@ SNK_SMALL bool BaseAddress_::eq_(BaseAddress_* other)
         and_1 = version_1 == version_2;
     }
     if (and_1) {
-        std::variant<snakehead::str, std::monostate> _zone_1 = _zone();
-        std::variant<snakehead::str, std::monostate> _zone_2 = other->_zone();
+        snakehead::Optional<snakehead::str> _zone_1 = _zone();
+        snakehead::Optional<snakehead::str> _zone_2 = other->_zone();
         and_1 = _zone_1 == _zone_2;
     }
     return and_1;
@@ -471,8 +471,8 @@ void IPv6Address::init_(std::variant<snakehead::bytes, snakehead::Int, snakehead
     SNK_ROOTS_IN(snakehead::ctx(), this, address, (snakehead::shadow::ErasedWide) snk_held_3);
 
     BaseAddress_::init_();
-    scope_id = snakehead::stored<std::variant<snakehead::str, std::monostate>>(this,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+    scope_id = snakehead::stored<snakehead::Optional<snakehead::str>>(this,
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
     if (address.index() == 1) {
         _check_int_address(*std::get_if<1>(&address));  SNK_KEEP(address); SNK_CHECK(402);
         _ip = snakehead::stored<snakehead::Int>(this, *std::get_if<1>(&address));
@@ -499,8 +499,8 @@ void IPv6Address::init_(std::variant<snakehead::bytes, snakehead::Int, snakehead
                         snakehead::box(snakehead::format("Invalid IPv6 address: \"",
                         snakehead::repr(*std::get_if<2>(&address)), "\""))), 413);
             }
-            scope_id = snakehead::stored<std::variant<snakehead::str, std::monostate>>(this,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, scope});
+            scope_id = snakehead::stored<snakehead::Optional<snakehead::str>>(this,
+                    snakehead::Optional<snakehead::str>{snakehead::some, scope});
         }
         // L415: self._ip = _v6_from_string(text)
         snakehead::Int _v6_from_string_1 = ::snk::ipaddress::_v6_from_string(text);  SNK_CHECK(415);
@@ -521,7 +521,7 @@ snakehead::Int IPv6Address::max_prefixlen()
 }
 
 // L425: def _zone(self) -> str | None:
-std::variant<snakehead::str, std::monostate> IPv6Address::_zone()
+snakehead::Optional<snakehead::str> IPv6Address::_zone()
 {
     return scope_id;
 }
@@ -546,7 +546,7 @@ snakehead::str IPv6Address::str_()
     snakehead::Unrooted unrooted_;
     snakehead::str text;
             SNK_ROOTS_IN(snakehead::ctx(), this, text, (snakehead::str) _v6_to_string_1,
-                    (std::variant<snakehead::str, std::monostate>) zone);
+                    (snakehead::Optional<snakehead::str>) zone);
     if (snakehead::rshift(_ip, snakehead::Int(32)) != 65535) {
         text = ::snk::ipaddress::_v6_to_string(_ip, 8);  SNK_KEEP(text);
     } else {
@@ -561,8 +561,8 @@ snakehead::str IPv6Address::str_()
         text = snakehead::format(_v6_to_string_1, ":", _v4_to_string_1);
                 SNK_KEEP(text, _v6_to_string_1); SNK_DROP(_v6_to_string_1);
     }
-    std::variant<snakehead::str, std::monostate> zone = scope_id;  SNK_KEEP(zone);
-    return zone.index() == 1 ? text : snakehead::format(text, "%", *std::get_if<0>(&zone));
+    snakehead::Optional<snakehead::str> zone = scope_id;  SNK_KEEP(zone);
+    return zone == snakehead::none ? text : snakehead::format(text, "%", *zone);
 }
 
 // L440: def __repr__(self) -> str:
@@ -585,12 +585,12 @@ snakehead::Int IPv6Address::hash_()
     // L444: return hash((self._ip, "" if self.scope_id is None else self.scope_id))
     snakehead::Int tmp_1 = _ip;
     snakehead::str value_1;
-    if (scope_id.index() == 1) {
+    if (scope_id == snakehead::none) {
         value_1 = "";
     } else {
         SNK_REQUIRE(snakehead::holds_member<0>(scope_id, "field 'scope_id' of 'IPv6Address'", "str",
                 "str|NoneType"), 444);
-        value_1 = *std::get_if<0>(&scope_id);
+        value_1 = *scope_id;
     }
     return snakehead::hash_tuple(std::pair<snakehead::Int, snakehead::str>{tmp_1, value_1});
 }
@@ -602,7 +602,7 @@ snakehead::str IPv6Address::_full()
     SNK_ROOTS_IN(snakehead::ctx(), this, (snakehead::str) hex_str,
             (snakehead::list<snakehead::str>) snk_h_comp_450_24);
 
-    if (scope_id.index() != 1) {
+    if (scope_id != snakehead::none) {
         // L448: _v6_from_string(str(self))  # CPython reads str(self) again, where a zone is an
         //         error
         snakehead::str _str_1 = str_();  SNK_CHECK(448);
@@ -626,7 +626,7 @@ snakehead::str IPv6Address::exploded()
     SNK_ROOTS_IN(snakehead::ctx(), this, (IPv4Address*) mapped, (snakehead::str) _full_2);
 
     IPv4Address* mapped = ipv4_mapped();  SNK_KEEP(mapped); SNK_CHECK(454);
-    if (mapped == nullptr) {
+    if (mapped == snakehead::none) {
         // L456: return self._full()
         snakehead::str _full_1 = _full();  SNK_CHECK(456);
         return _full_1;
@@ -649,7 +649,7 @@ snakehead::str IPv6Address::reverse_pointer()
 
     IPv4Address* mapped = ipv4_mapped();  SNK_KEEP(mapped); SNK_CHECK(461);
     snakehead::str text;  SNK_KEEP(text);
-    if (mapped == nullptr) {
+    if (mapped == snakehead::none) {
         text = exploded();  SNK_KEEP(text); SNK_CHECK(463);
     } else {
         // L465: text = f"{self._full()[:30]}{mapped._ip:008x}"
@@ -681,7 +681,7 @@ bool IPv6Address::is_multicast()
     SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(snakehead::ctx(), this);
 
     IPv4Address* mapped = ipv4_mapped();  SNK_CHECK(470);
-    if (mapped != nullptr) {
+    if (mapped != snakehead::none) {
         return mapped->is_multicast();
     }
     return snakehead::rshift(_ip, snakehead::Int(120)) == 255;
@@ -693,7 +693,7 @@ bool IPv6Address::is_reserved()
     SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(snakehead::ctx(), this);
 
     IPv4Address* mapped = ipv4_mapped();  SNK_CHECK(477);
-    if (mapped != nullptr) {
+    if (mapped != snakehead::none) {
         return mapped->is_reserved();
     }
     // L480: return _inside(self._ip, _V6_RESERVED, 128)
@@ -708,7 +708,7 @@ bool IPv6Address::is_link_local()
     SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(snakehead::ctx(), this);
 
     IPv4Address* mapped = ipv4_mapped();  SNK_CHECK(484);
-    if (mapped != nullptr) {
+    if (mapped != snakehead::none) {
         return mapped->is_link_local();
     }
     return snakehead::rshift(_ip, snakehead::Int(118)) == 1018;
@@ -728,7 +728,7 @@ bool IPv6Address::is_private()
     SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(snakehead::ctx(), this, (IPv4Address*) mapped);
 
     IPv4Address* mapped = ipv4_mapped();  SNK_KEEP(mapped); SNK_CHECK(497);
-    if (mapped != nullptr) {
+    if (mapped != snakehead::none) {
         // L499: return mapped.is_private
         bool is_private_1 = mapped->is_private();  SNK_CHECK(499);
         return is_private_1;
@@ -753,7 +753,7 @@ bool IPv6Address::is_global()
     SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(snakehead::ctx(), this, (IPv4Address*) mapped);
 
     IPv4Address* mapped = ipv4_mapped();  SNK_KEEP(mapped); SNK_CHECK(504);
-    if (mapped != nullptr) {
+    if (mapped != snakehead::none) {
         // L506: return mapped.is_global
         bool is_global_1 = mapped->is_global();  SNK_CHECK(506);
         return is_global_1;
@@ -770,7 +770,7 @@ bool IPv6Address::is_unspecified()
     SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(snakehead::ctx(), this);
 
     IPv4Address* mapped = ipv4_mapped();  SNK_CHECK(511);
-    if (mapped != nullptr) {
+    if (mapped != snakehead::none) {
         return mapped->is_unspecified();
     }
     return _ip == 0;
@@ -782,7 +782,7 @@ bool IPv6Address::is_loopback()
     SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(snakehead::ctx(), this);
 
     IPv4Address* mapped = ipv4_mapped();  SNK_CHECK(518);
-    if (mapped != nullptr) {
+    if (mapped != snakehead::none) {
         return mapped->is_loopback();
     }
     return _ip == 1;
@@ -805,13 +805,12 @@ IPv4Address* IPv6Address::ipv4_mapped()
 }
 
 // L530: def teredo(self) -> tuple[IPv4Address, IPv4Address] | None:
-std::variant<std::pair<IPv4Address*, IPv4Address*>, std::monostate> IPv6Address::teredo()
+snakehead::Optional<std::pair<IPv4Address*, IPv4Address*>> IPv6Address::teredo()
 {
-    SNK_LIB_FRAME(std::variant<std::pair<IPv4Address*, IPv4Address*>, std::monostate>);
+    SNK_LIB_FRAME(snakehead::Optional<std::pair<IPv4Address*, IPv4Address*>>);
 
     if (snakehead::rshift(_ip, snakehead::Int(96)) != 536936448) {
-        return std::variant<std::pair<IPv4Address*, IPv4Address*>, std::monostate>{
-                std::in_place_index<1>};
+        return snakehead::Optional<std::pair<IPv4Address*, IPv4Address*>>{snakehead::nothing};
     }
             SNK_ROOTS_IN(snakehead::ctx(), this, (IPv4Address*) ipv4address_1);
     // L533: return IPv4Address(self._ip >> 64 & 0xFFFFFFFF), IPv4Address(~self._ip & 0xFFFFFFFF)
@@ -824,9 +823,8 @@ std::variant<std::pair<IPv4Address*, IPv4Address*>, std::monostate> IPv6Address:
             std::variant<snakehead::bytes, snakehead::Int, snakehead::str>{std::in_place_index<1>,
             static_cast<std::int64_t>((_ip.low_bits() ^ 18446744073709551615ULL) & 4294967295ULL)});
             SNK_CHECK(533);
-    return std::variant<std::pair<IPv4Address*, IPv4Address*>, std::monostate>{
-            std::in_place_index<0>, std::pair<IPv4Address*, IPv4Address*>{ipv4address_1,
-            ipv4address_2}};
+    return snakehead::Optional<std::pair<IPv4Address*, IPv4Address*>>{snakehead::some,
+            std::pair<IPv4Address*, IPv4Address*>{ipv4address_1, ipv4address_2}};
 }
 
 // L536: def sixtofour(self) -> IPv4Address | None:

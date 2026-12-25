@@ -936,9 +936,8 @@ snakehead::Any JSONEncoder::_plain(snakehead::Any o)
                     (snakehead::shadow::ErasedWide) snk_held_17, (snakehead::Any) _dyn_option_145_8,
                     (snakehead::shadow::ErasedWide) snk_held_18, (snakehead::Any) _dyn_option_148_8,
                     (snakehead::Any) _indent_text_1, (snakehead::Any) tmp_6,
-                    (std::variant<snakehead::str, std::monostate>) tmp_7, (snakehead::str) tmp_8,
-                    (snakehead::str) tmp_9,
-                    (std::variant<snakehead::str, std::monostate>) encode_1);
+                    (snakehead::Optional<snakehead::str>) tmp_7, (snakehead::str) tmp_8,
+                    (snakehead::str) tmp_9, (snakehead::Optional<snakehead::str>) encode_1);
     {
         auto&& snk_held_17 = snakehead::list<snakehead::Any>{ensure_ascii, allow_nan, sort_keys};
                 SNK_KEEP(snk_held_17);
@@ -981,12 +980,12 @@ snakehead::Any JSONEncoder::_plain(snakehead::Any o)
             {_indent_text_1, snakehead::box(snakehead::str("str | None")),
             snakehead::box(&snakehead::StrObject::descriptor),
             snakehead::box(&snakehead::none_type)});  SNK_KEEP(tmp_6); SNK_CHECK(151);
-    std::variant<snakehead::str, std::monostate> tmp_7 =
-            snakehead::dyn::to_union<std::variant<snakehead::str, std::monostate>>(tmp_6,
-            "str | None");  SNK_KEEP(tmp_7, tmp_6); SNK_CHECK(151);
+    snakehead::Optional<snakehead::str> tmp_7 =
+            snakehead::dyn::to_union<snakehead::Optional<snakehead::str>>(tmp_6, "str | None");
+            SNK_KEEP(tmp_7, tmp_6); SNK_CHECK(151);
     snakehead::str tmp_8 = snakehead::dyn::to_str(item_separator);  SNK_KEEP(tmp_8); SNK_CHECK(152);
     snakehead::str tmp_9 = snakehead::dyn::to_str(key_separator);  SNK_KEEP(tmp_9); SNK_CHECK(152);
-    std::variant<snakehead::str, std::monostate> encode_1 =
+    snakehead::Optional<snakehead::str> encode_1 =
             snakehead::init_rooted(snakehead::make<::snk::json::_encode::PlainEncoder>(), tmp_3,
             tmp_4, tmp_5, tmp_7,
             snakehead::line_arg(tmp_8), tmp_9)->encode(o);  SNK_KEEP(encode_1); SNK_CHECK(152);

@@ -20,6 +20,12 @@ export module none_in_displays;
 
 import snakehead;
 
+namespace snk::none_in_displays {
+
+using snakehead::operator*;
+
+}  // namespace snk::none_in_displays
+
 export namespace snk::none_in_displays {
 
 inline constexpr const char* snk_file_ = "none_in_displays.py";

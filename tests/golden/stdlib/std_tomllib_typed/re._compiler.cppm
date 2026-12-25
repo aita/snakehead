@@ -32,6 +32,8 @@ import re._parser;
 
 namespace snk::re::_compiler {
 
+using snakehead::operator*;
+
 snakehead::Int _category_code(snakehead::Int ch, snakehead::Int flags);
 void _compile_charset(snakehead::list<::snk::re::_parser::Item*> charset, snakehead::Int flags,
         snakehead::list<snakehead::Int> code);
@@ -185,7 +187,7 @@ Prefix_* _get_literal_prefix(::snk::re::_parser::SubPattern* pattern, snakehead:
 SNK_SMALL snakehead::Int _ignore_mode(snakehead::Int flags);
 
 // L563: def _get_charset_prefix(pattern: SubPattern, flags: int) -> list[Item] | None:
-std::variant<snakehead::list<::snk::re::_parser::Item*>, std::monostate> _get_charset_prefix(
+snakehead::Optional<snakehead::list<::snk::re::_parser::Item*>> _get_charset_prefix(
         ::snk::re::_parser::SubPattern* pattern, snakehead::Int flags);
 
 // L607: def _compile_info(code: list[int], pattern: SubPattern, flags: int) -> None:

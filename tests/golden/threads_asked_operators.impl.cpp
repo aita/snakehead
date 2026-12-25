@@ -73,12 +73,12 @@ snakehead::str W::repr_()
 void grow()
 {
     SNK_DEF("grow", 14, void);
-    SNK_ROOTS((std::variant<snakehead::list<snakehead::Int>, std::monostate>) tmp_1,
+    SNK_ROOTS((snakehead::Optional<snakehead::list<snakehead::Int>>) tmp_1,
             (snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>>) item_2,
-            (std::variant<snakehead::list<snakehead::Int>, std::monostate>) tmp_2,
-            (std::variant<snakehead::list<snakehead::Int>, std::monostate>) value_1,
+            (snakehead::Optional<snakehead::list<snakehead::Int>>) tmp_2,
+            (snakehead::Optional<snakehead::list<snakehead::Int>>) value_1,
             (snakehead::shadow::ErasedWide) snk_held_2,
-            (std::variant<snakehead::list<snakehead::Int>, std::monostate>) xs);
+            (snakehead::Optional<snakehead::list<snakehead::Int>>) xs);
 
     // L15: while not STOP[0]:
     //          for xs in (SHARED.get("k"), NESTED[0].get("k"), GIVEN[-1] if GIVEN else None):
@@ -97,7 +97,7 @@ void grow()
         //              xs.append(1)
         //              if len(xs) > 300:
         //                  del xs[8:]
-        std::variant<snakehead::list<snakehead::Int>, std::monostate> tmp_1 =
+        snakehead::Optional<snakehead::list<snakehead::Int>> tmp_1 =
                 snakehead::load_global(::snk::threads_asked_operators::SHARED).get_or_none("k");
                 SNK_KEEP(tmp_1);
         snakehead::dict<snakehead::str, snakehead::list<snakehead::Int>> item_2 =
@@ -105,33 +105,31 @@ void grow()
                 snakehead::list<snakehead::Int>>>();
         SNK_REQUIRE(snakehead::load_global(::snk::threads_asked_operators::NESTED).item(0, item_2),
                 16);  SNK_KEEP(item_2);
-        std::variant<snakehead::list<snakehead::Int>, std::monostate> tmp_2 =
-                item_2.get_or_none("k");  SNK_KEEP(tmp_2); SNK_DROP(item_2);
-        std::variant<snakehead::list<snakehead::Int>, std::monostate> value_1 =
-                snakehead::unset<std::variant<snakehead::list<snakehead::Int>, std::monostate>>();
+        snakehead::Optional<snakehead::list<snakehead::Int>> tmp_2 = item_2.get_or_none("k");
+                SNK_KEEP(tmp_2); SNK_DROP(item_2);
+        snakehead::Optional<snakehead::list<snakehead::Int>> value_1 =
+                snakehead::unset<snakehead::Optional<snakehead::list<snakehead::Int>>>();
                 SNK_KEEP(value_1);
         if (snakehead::len(snakehead::load_global(::snk::threads_asked_operators::GIVEN)) != 0) {
             snakehead::list<snakehead::Int> item_3 =
                     snakehead::unfilled<snakehead::list<snakehead::Int>>();
             SNK_REQUIRE(snakehead::load_global(::snk::threads_asked_operators::GIVEN).item(-1,
                     item_3), 16);
-            value_1 = std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                    std::in_place_index<0>, item_3};  SNK_KEEP(value_1);
+            value_1 = snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::some, item_3};
+                    SNK_KEEP(value_1);
         } else {
-            value_1 = std::variant<snakehead::list<snakehead::Int>, std::monostate>{
-                    std::in_place_index<1>};  SNK_KEEP(value_1);
+            value_1 = snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing};
+                    SNK_KEEP(value_1);
         }
         {
-            auto snk_held_2 =
-                    snakehead::list<std::variant<snakehead::list<snakehead::Int>, std::monostate>>{
+            auto snk_held_2 = snakehead::list<snakehead::Optional<snakehead::list<snakehead::Int>>>{
                     tmp_1, tmp_2, value_1};  SNK_KEEP(snk_held_2);
-            for (std::variant<snakehead::list<snakehead::Int>, std::monostate> xs : snk_held_2) {
+            for (snakehead::Optional<snakehead::list<snakehead::Int>> xs : snk_held_2) {
                         SNK_KEEP(xs); SNK_GC_POLL(16);
-                if (xs.index() != 1) {
-                    (*std::get_if<0>(&xs)).append(1);  SNK_KEEP(xs);
-                    if (snakehead::len(*std::get_if<0>(&xs)) > 300) {  SNK_KEEP(xs);
-                        (*std::get_if<0>(&xs)).erase_slice(8, nullptr);
-                                SNK_KEEP(xs); SNK_CHECK(20);
+                if (xs != snakehead::none) {
+                    (*xs).append(1);  SNK_KEEP(xs);
+                    if (snakehead::len(*xs) > 300) {  SNK_KEEP(xs);
+                        (*xs).erase_slice(8, nullptr);  SNK_KEEP(xs); SNK_CHECK(20);
                     } else {  SNK_KEEP(xs);
                     }
                 }
@@ -729,7 +727,7 @@ void main()
             SNK_KEEP(_call0_1); SNK_GC();
     ::snk::threading::Thread* t = snakehead::init_rooted(
             snakehead::make<::snk::threading::Thread>(), _call0_1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "grow");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "grow");
             SNK_KEEP(t); SNK_DROP(_call0_1); SNK_CHECK_GC(144);
     t->start();  SNK_CHECK(145);
     for (std::int64_t _ = 0; _ < 3; ) {  SNK_GC_POLL(146);
@@ -794,7 +792,7 @@ void main()
         }
     }
     SNK_REQUIRE(snakehead::load_global(::snk::threads_asked_operators::STOP).put(0, true), 163);
-    t->join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(164);
+    t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(164);
 }
 
 // threads_asked_operators.py's top, which the initialisation runs.

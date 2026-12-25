@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file generator_send_type.cppm generator_send_type.py
-27 8 def running_total() -> Generator[int, int, None]:
-53 15 def adder() -> Generator[int, int, None]:
-78 21 def maybe() -> Generator[str, str | None, None]:
-104 30 def plain() -> Iterator[int]:
+33 8 def running_total() -> Generator[int, int, None]:
+59 15 def adder() -> Generator[int, int, None]:
+84 21 def maybe() -> Generator[str, str | None, None]:
+110 30 def plain() -> Iterator[int]:
 file generator_send_type.impl.cpp generator_send_type.py
 36 9 total = 0
 37 10 while True:

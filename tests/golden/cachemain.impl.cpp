@@ -77,7 +77,7 @@ void snk_h_top()
     ::snk::cachemain::info = snakehead::stored_global<::snk::functools::CacheInfo*>(
             ::snk::cachelib::snk_h_info_square());
     snakehead::print(::snk::cachemain::info->hits, ::snk::cachemain::info->misses,
-            ::snk::cachemain::info->maxsize.index() == 1, ::snk::cachemain::info->currsize);
+            ::snk::cachemain::info->maxsize == snakehead::none, ::snk::cachemain::info->currsize);
             SNK_CHECK_GC(13);
     ::snk::cachemain::shape = snakehead::stored_global<::snk::cachelib::Shape>(
             ::snk::cachelib::Shape{4});

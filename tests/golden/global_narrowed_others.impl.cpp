@@ -90,11 +90,11 @@ SNK_SMALL void clear()
     ::snk::global_narrowed_others::ty =
             snakehead::stored_global<const snakehead::Descriptor*>(nullptr);
     ::snk::global_narrowed_others::xs =
-            snakehead::stored_global<std::variant<snakehead::list<snakehead::Int>, std::monostate>>(
-            std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<1>});
+            snakehead::stored_global<snakehead::Optional<snakehead::list<snakehead::Int>>>(
+            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
     ::snk::global_narrowed_others::s =
-            snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            snakehead::stored_global<snakehead::Optional<snakehead::str>>(
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
 }
 
 // L32: def go(k: int) -> str:
@@ -119,17 +119,17 @@ snakehead::str go(snakehead::Int k)
     ::snk::global_narrowed_others::ty =
             snakehead::stored_global<const snakehead::Descriptor*>(&E::descriptor);
     ::snk::global_narrowed_others::xs =
-            snakehead::stored_global<std::variant<snakehead::list<snakehead::Int>, std::monostate>>(
-            std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<0>,
+            snakehead::stored_global<snakehead::Optional<snakehead::list<snakehead::Int>>>(
+            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::some,
             snakehead::list<snakehead::Int>{1}});
     ::snk::global_narrowed_others::s =
-            snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "s"});
-    if (::snk::global_narrowed_others::it != nullptr &&
-            ::snk::global_narrowed_others::ex != nullptr &&
-            ::snk::global_narrowed_others::ty != nullptr &&
-            ::snk::global_narrowed_others::xs.index() != 1 &&
-            ::snk::global_narrowed_others::s.index() != 1) {
+            snakehead::stored_global<snakehead::Optional<snakehead::str>>(
+            snakehead::Optional<snakehead::str>{snakehead::some, "s"});
+    if (::snk::global_narrowed_others::it != snakehead::none &&
+            ::snk::global_narrowed_others::ex != snakehead::none &&
+            ::snk::global_narrowed_others::ty != snakehead::none &&
+            ::snk::global_narrowed_others::xs != snakehead::none &&
+            ::snk::global_narrowed_others::s != snakehead::none) {
         // L46: print(next(it), ex, ty.__name__, xs[0], s.upper())
         // L46: print(next(it), ex, ty.__name__, xs[0], s.upper())
         SNK_REQUIRE(snakehead::not_none_ok(::snk::global_narrowed_others::it, nullptr,
@@ -152,14 +152,13 @@ snakehead::str go(snakehead::Int k)
         SNK_REQUIRE(snakehead::holds_member<0>(::snk::global_narrowed_others::xs, nullptr, "list",
                 "list|NoneType"), 46);
         snakehead::Int item_1{};
-        SNK_REQUIRE((*std::get_if<0>(&::snk::global_narrowed_others::xs)).item(0, item_1), 46);
+        SNK_REQUIRE((*::snk::global_narrowed_others::xs).item(0, item_1), 46);
                 SNK_KEEP(item_1); SNK_GC();
         snakehead::Int snk_h_print_arg3_46_8 = item_1;  SNK_KEEP(snk_h_print_arg3_46_8);
         // L46: print(next(it), ex, ty.__name__, xs[0], s.upper())
         SNK_REQUIRE(snakehead::holds_member<0>(::snk::global_narrowed_others::s, nullptr, "str",
                 "str|NoneType"), 46);
-        snakehead::str snk_h_print_arg4_46_8 =
-                (*std::get_if<0>(&::snk::global_narrowed_others::s)).upper();
+        snakehead::str snk_h_print_arg4_46_8 = (*::snk::global_narrowed_others::s).upper();
                 SNK_KEEP(snk_h_print_arg4_46_8); SNK_GC();
         snakehead::str snk_h_print_text1_46_8 = snakehead::exception_str(snk_h_print_arg1_46_8);
                 SNK_KEEP(snk_h_print_text1_46_8, snk_h_print_arg1_46_8); SNK_CHECK_GC(46);
@@ -207,7 +206,7 @@ snakehead::str go(snakehead::Int k)
             SNK_REQUIRE(snakehead::holds_member<0>(::snk::global_narrowed_others::xs, nullptr,
                     "list", "list|NoneType"), 53);
             snakehead::Int item_2{};
-            SNK_REQUIRE((*std::get_if<0>(&::snk::global_narrowed_others::xs)).item(0, item_2), 53);
+            SNK_REQUIRE((*::snk::global_narrowed_others::xs).item(0, item_2), 53);
                     SNK_KEEP(item_2); SNK_GC();
             snakehead::str tmp_3 = snakehead::to_str(item_2);
                     SNK_KEEP(tmp_3, item_2); SNK_CHECK_GC(53);
@@ -216,7 +215,7 @@ snakehead::str go(snakehead::Int k)
         // L54: return s.upper()
         SNK_REQUIRE(snakehead::holds_member<0>(::snk::global_narrowed_others::s, nullptr, "str",
                 "str|NoneType"), 54);
-        return (*std::get_if<0>(&::snk::global_narrowed_others::s)).upper();
+        return (*::snk::global_narrowed_others::s).upper();
     }
     return "";
 }
@@ -232,11 +231,11 @@ void snk_h_top()
     ::snk::global_narrowed_others::ty =
             snakehead::stored_global<const snakehead::Descriptor*>(nullptr);
     ::snk::global_narrowed_others::xs =
-            snakehead::stored_global<std::variant<snakehead::list<snakehead::Int>, std::monostate>>(
-            std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<1>});
+            snakehead::stored_global<snakehead::Optional<snakehead::list<snakehead::Int>>>(
+            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
     ::snk::global_narrowed_others::s =
-            snakehead::stored_global<std::variant<snakehead::str, std::monostate>>(
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            snakehead::stored_global<snakehead::Optional<snakehead::str>>(
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
             SNK_ROOTS((snakehead::shadow::ErasedWide) snk_held_1, (snakehead::Int) i_item_1);
 
     {

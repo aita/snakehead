@@ -90,8 +90,7 @@ snakehead::str lambda_closure_2::operator()()
     SNK_DEF("<lambda>", 43, snakehead::str);  SNK_ROOTS((snakehead::bytes) read_1);
 
     // L43: str(f.read(-2))))
-    snakehead::bytes read_1 = f->read(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -2});
+    snakehead::bytes read_1 = f->read(snakehead::Optional<snakehead::Int>{snakehead::some, -2});
             SNK_KEEP(read_1); SNK_CHECK_GC(43);
     return snakehead::str(repr_text(read_1));
 }
@@ -101,8 +100,7 @@ snakehead::str lambda_closure_3::operator()()
     SNK_DEF("<lambda>", 46, snakehead::str);  SNK_ROOTS((snakehead::bytes) read_1);
 
     // L46: str(f.read(1))), shown(lambda: str(f.tell())))
-    snakehead::bytes read_1 = f->read(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1});
+    snakehead::bytes read_1 = f->read(snakehead::Optional<snakehead::Int>{snakehead::some, 1});
             SNK_KEEP(read_1); SNK_CHECK_GC(46);
     return snakehead::str(repr_text(read_1));
 }
@@ -148,22 +146,19 @@ void reading(snakehead::str name, ::snk::io::BufferedIOBase* f)
             SNK_KEEP(name); SNK_DROP(name); SNK_CHECK_GC(26);
     // L27: print(f.read(10), f.read(0), f.tell(), f.readline(), f.readline(4), f.tell(),
     //         len(f.read1(7)), f.tell())
-    snakehead::bytes read_1 = f->read(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 10});
+    snakehead::bytes read_1 = f->read(snakehead::Optional<snakehead::Int>{snakehead::some, 10});
             SNK_KEEP(read_1); SNK_CHECK(27);
-    snakehead::bytes read_2 = f->read(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 0});
+    snakehead::bytes read_2 = f->read(snakehead::Optional<snakehead::Int>{snakehead::some, 0});
             SNK_KEEP(read_2); SNK_CHECK(27);
     snakehead::Int tell_2 = f->tell();  SNK_KEEP(tell_2); SNK_CHECK(27);
     snakehead::bytes readline_1 = f->readline(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1});
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1});
             SNK_KEEP(readline_1); SNK_CHECK(27);
     snakehead::bytes readline_2 = f->readline(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 4});
+            snakehead::Optional<snakehead::Int>{snakehead::some, 4});
             SNK_KEEP(readline_2); SNK_CHECK(27);
     snakehead::Int tell_3 = f->tell();  SNK_KEEP(tell_3); SNK_CHECK(27);
-    snakehead::bytes read1_1 = f->read1(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 7});
+    snakehead::bytes read1_1 = f->read1(snakehead::Optional<snakehead::Int>{snakehead::some, 7});
             SNK_CHECK(27);
     snakehead::Int snk_u = snakehead::len(read1_1);  SNK_KEEP(snk_u);
     snakehead::Int tell_4 = f->tell();  SNK_CHECK(27);
@@ -173,16 +168,14 @@ void reading(snakehead::str name, ::snk::io::BufferedIOBase* f)
     // L28: print(f.seek(5), f.read(6), f.seek(100000), f.readline(), f.seek(-20, 1), f.read(20),
     //         f.tell())
     snakehead::Int seek_1 = f->seek(5, 0);  SNK_KEEP(seek_1); SNK_CHECK(28);
-    snakehead::bytes read_3 = f->read(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 6});
+    snakehead::bytes read_3 = f->read(snakehead::Optional<snakehead::Int>{snakehead::some, 6});
             SNK_KEEP(read_3); SNK_CHECK(28);
     snakehead::Int seek_2 = f->seek(100000, 0);  SNK_KEEP(seek_2); SNK_CHECK(28);
     snakehead::bytes readline_3 = f->readline(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1});
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1});
             SNK_KEEP(readline_3); SNK_CHECK(28);
     snakehead::Int seek_3 = f->seek(-20, 1);  SNK_KEEP(seek_3); SNK_CHECK(28);
-    snakehead::bytes read_4 = f->read(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 20});
+    snakehead::bytes read_4 = f->read(snakehead::Optional<snakehead::Int>{snakehead::some, 20});
             SNK_KEEP(read_4); SNK_CHECK(28);
     snakehead::Int tell_5 = f->tell();  SNK_CHECK(28);
     snakehead::print(seek_1, read_3, seek_2, readline_3, seek_3, read_4, tell_5);
@@ -191,17 +184,14 @@ void reading(snakehead::str name, ::snk::io::BufferedIOBase* f)
     // L29: print(f.seek(-7, 2), f.read(), f.read(), f.read1(), f.readline(), f.tell(),
     //         f.seek(10**9), f.seek(-10**9), f.tell())
     snakehead::Int seek_4 = f->seek(-7, 2);  SNK_KEEP(seek_4); SNK_CHECK(29);
-    snakehead::bytes read_5 = f->read(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1});
+    snakehead::bytes read_5 = f->read(snakehead::Optional<snakehead::Int>{snakehead::some, -1});
             SNK_KEEP(read_5); SNK_CHECK(29);
-    snakehead::bytes read_6 = f->read(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1});
+    snakehead::bytes read_6 = f->read(snakehead::Optional<snakehead::Int>{snakehead::some, -1});
             SNK_KEEP(read_6); SNK_CHECK(29);
-    snakehead::bytes read1_2 = f->read1(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1});
+    snakehead::bytes read1_2 = f->read1(snakehead::Optional<snakehead::Int>{snakehead::some, -1});
             SNK_KEEP(read1_2); SNK_CHECK(29);
     snakehead::bytes readline_4 = f->readline(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1});
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1});
             SNK_KEEP(readline_4); SNK_CHECK(29);
     snakehead::Int tell_6 = f->tell();  SNK_KEEP(tell_6); SNK_CHECK(29);
     snakehead::Int seek_5 = f->seek(1000000000, 0);  SNK_KEEP(seek_5); SNK_CHECK(29);
@@ -215,8 +205,7 @@ void reading(snakehead::str name, ::snk::io::BufferedIOBase* f)
     // L31: print(f.readinto(buffer), buffer, len(f.readlines(500)), f.tell())
     snakehead::Int readinto_1 = f->readinto(buffer);  SNK_KEEP(readinto_1); SNK_CHECK(31);
     snakehead::list<snakehead::bytes> readlines_1 =
-            f->readlines(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 500});
-            SNK_CHECK(31);
+            f->readlines(snakehead::Optional<snakehead::Int>{snakehead::some, 500});  SNK_CHECK(31);
     snakehead::Int snk_u_1 = snakehead::len(readlines_1);  SNK_KEEP(snk_u_1);
     snakehead::Int tell_8 = f->tell();  SNK_CHECK(31);
     snakehead::print(readinto_1, buffer, snk_u_1, tell_8);
@@ -242,20 +231,17 @@ void reading(snakehead::str name, ::snk::io::BufferedIOBase* f)
     snakehead::print(n, size);  SNK_KEEP(n, size); SNK_CHECK_GC(38);
     f->seek(3, 0);  SNK_CHECK(39);
     // L40: print(f.read() == TEXT[3:], f.read(5))
-    snakehead::bytes read_7 = f->read(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1});
+    snakehead::bytes read_7 = f->read(snakehead::Optional<snakehead::Int>{snakehead::some, -1});
             SNK_KEEP(read_7); SNK_CHECK(40);
     bool snk_u_2 = read_7 == ::snk::std_compressed_files::TEXT_.slice(3,
             snakehead::int_constant<std::int64_t{9223372036854775807}>());
             SNK_DROP(read_7); SNK_GC();
-    snakehead::bytes read_8 = f->read(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 5});
+    snakehead::bytes read_8 = f->read(snakehead::Optional<snakehead::Int>{snakehead::some, 5});
             SNK_CHECK(40);
     snakehead::print(snk_u_2, read_8);  SNK_GC();
     f->seek(299990, 0);  SNK_CHECK(41);
     // L42: print(f.read(20) == TEXT[299990:300010])
-    snakehead::bytes read_9 = f->read(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 20});
+    snakehead::bytes read_9 = f->read(snakehead::Optional<snakehead::Int>{snakehead::some, 20});
             SNK_KEEP(read_9); SNK_CHECK(42);
     snakehead::print(read_9 == ::snk::std_compressed_files::TEXT_.slice(299990, 300010));
             SNK_DROP(read_9); SNK_GC();
@@ -385,15 +371,15 @@ snakehead::bytes lambda_closure_10::operator()(snakehead::bytes data)
             std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
             snakehead::str>{std::in_place_index<1>,
             snakehead::init_rooted(snakehead::make<::snk::io::BytesIO>(), data)}, "rb", 9,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
             SNK_KEEP(open_1); SNK_DROP(data); SNK_CHECK_GC(63);
     ::snk::gzip::GzipFile* tmp_1 = snakehead::overload_member<0>(open_1, "open", "GzipFile",
             "GzipFile|TextIOWrapper");  SNK_KEEP(tmp_1, open_1); SNK_DROP(open_1); SNK_CHECK_GC(63);
     snakehead::bytes _snk_then_close_read_1 =
-            tmp_1->_snk_then_close_read(std::variant<snakehead::Int, std::monostate>{
-            std::in_place_index<0>, -1});  SNK_CHECK(63);
+            tmp_1->_snk_then_close_read(snakehead::Optional<snakehead::Int>{snakehead::some, -1});
+            SNK_CHECK(63);
     return _snk_then_close_read_1;
 }
 
@@ -409,15 +395,15 @@ snakehead::bytes lambda_closure_11::operator()(snakehead::bytes data)
             std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
             snakehead::str>{std::in_place_index<1>,
             snakehead::init_rooted(snakehead::make<::snk::io::BytesIO>(), data)}, "rb", 9,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
             SNK_KEEP(open_1); SNK_DROP(data); SNK_CHECK_GC(64);
     ::snk::bz2::BZ2File* tmp_1 = snakehead::overload_member<0>(open_1, "open", "BZ2File",
             "BZ2File|TextIOWrapper");  SNK_KEEP(tmp_1, open_1); SNK_DROP(open_1); SNK_CHECK_GC(64);
     snakehead::bytes _snk_then_close_read_1 =
-            tmp_1->_snk_then_close_read(std::variant<snakehead::Int, std::monostate>{
-            std::in_place_index<0>, -1});  SNK_CHECK(64);
+            tmp_1->_snk_then_close_read(snakehead::Optional<snakehead::Int>{snakehead::some, -1});
+            SNK_CHECK(64);
     return _snk_then_close_read_1;
 }
 
@@ -433,18 +419,18 @@ snakehead::bytes lambda_closure_12::operator()(snakehead::bytes data)
             std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
             snakehead::str>{std::in_place_index<1>,
             snakehead::init_rooted(snakehead::make<::snk::io::BytesIO>(), data)}, "rb",
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, -1,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::list<snakehead::Any>, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}, -1,
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::list<snakehead::Any>>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
             SNK_KEEP(open_1); SNK_DROP(data); SNK_CHECK_GC(65);
     ::snk::lzma::LZMAFile* tmp_1 = snakehead::overload_member<0>(open_1, "open", "LZMAFile",
             "LZMAFile|TextIOWrapper");  SNK_KEEP(tmp_1, open_1); SNK_DROP(open_1); SNK_CHECK_GC(65);
     snakehead::bytes _snk_then_close_read_1 =
-            tmp_1->_snk_then_close_read(std::variant<snakehead::Int, std::monostate>{
-            std::in_place_index<0>, -1});  SNK_CHECK(65);
+            tmp_1->_snk_then_close_read(snakehead::Optional<snakehead::Int>{snakehead::some, -1});
+            SNK_CHECK(65);
     return _snk_then_close_read_1;
 }
 
@@ -461,19 +447,19 @@ snakehead::bytes lambda_closure_13::operator()(snakehead::bytes data)
             std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
             snakehead::str>{std::in_place_index<1>,
             snakehead::init_rooted(snakehead::make<::snk::io::BytesIO>(), data)}, "rb",
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>}, snakehead::Any(),
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+            snakehead::nothing}, snakehead::Any(),
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
             SNK_KEEP(open_1); SNK_DROP(data); SNK_CHECK_GC(66);
     ::snk::compression::zstd::ZstdFile* tmp_1 =
             snakehead::overload_member<1>(open_1, "open", "ZstdFile", "TextIOWrapper|ZstdFile");
             SNK_KEEP(tmp_1, open_1); SNK_DROP(open_1); SNK_CHECK_GC(66);
     snakehead::bytes _snk_then_close_read_1 =
-            tmp_1->_snk_then_close_read(std::variant<snakehead::Int, std::monostate>{
-            std::in_place_index<0>, -1});  SNK_CHECK(66);
+            tmp_1->_snk_then_close_read(snakehead::Optional<snakehead::Int>{snakehead::some, -1});
+            SNK_CHECK(66);
     return _snk_then_close_read_1;
 }
 
@@ -489,9 +475,9 @@ snakehead::str lambda_closure_14::operator()()
 
     // L69: str(zstd.open(io.BytesIO(zstd.compress(small) + b"and more")).read())))
     snakehead::bytes compress_1 = ::snk::_zstd::compress(small,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>}, snakehead::Any());  SNK_KEEP(compress_1); SNK_CHECK_GC(69);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+            snakehead::nothing}, snakehead::Any());  SNK_KEEP(compress_1); SNK_CHECK_GC(69);
     std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*, snakehead::str> file =
             std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
             snakehead::str>{std::in_place_index<1>,
@@ -500,19 +486,18 @@ snakehead::str lambda_closure_14::operator()()
             SNK_KEEP(file); SNK_DROP(compress_1); SNK_GC();
     std::variant<::snk::io::TextIOWrapper*, ::snk::compression::zstd::ZstdFile*> open_1 =
             ::snk::compression::zstd::open(file, "rb",
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>}, snakehead::Any(),
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+            snakehead::nothing}, snakehead::Any(),
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
             SNK_KEEP(open_1); SNK_DROP(file); SNK_CHECK_GC(69);
     ::snk::compression::zstd::ZstdFile* tmp_1 =
             snakehead::overload_member<1>(open_1, "open", "ZstdFile", "TextIOWrapper|ZstdFile");
             SNK_KEEP(tmp_1, open_1); SNK_DROP(open_1); SNK_CHECK_GC(69);
     snakehead::bytes _snk_then_close_read_1 =
-            tmp_1->_snk_then_close_read(std::variant<snakehead::Int, std::monostate>{
-            std::in_place_index<0>, -1});
+            tmp_1->_snk_then_close_read(snakehead::Optional<snakehead::Int>{snakehead::some, -1});
             SNK_KEEP(_snk_then_close_read_1); SNK_DROP(tmp_1); SNK_CHECK(69);
     return snakehead::str(repr_text(_snk_then_close_read_1));
 }
@@ -530,15 +515,14 @@ snakehead::str lambda_closure_15::operator()()
             snakehead::str>{std::in_place_index<1>,
             snakehead::init_rooted(snakehead::make<::snk::io::BytesIO>(),
             packed + snakehead::bytes_literal<"and more">())}, "rb", 9,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
             SNK_KEEP(open_1); SNK_CHECK_GC(71);
     ::snk::gzip::GzipFile* tmp_1 = snakehead::overload_member<0>(open_1, "open", "GzipFile",
             "GzipFile|TextIOWrapper");  SNK_KEEP(tmp_1, open_1); SNK_DROP(open_1); SNK_CHECK_GC(71);
     snakehead::bytes _snk_then_close_read_1 =
-            tmp_1->_snk_then_close_read(std::variant<snakehead::Int, std::monostate>{
-            std::in_place_index<0>, -1});
+            tmp_1->_snk_then_close_read(snakehead::Optional<snakehead::Int>{snakehead::some, -1});
             SNK_KEEP(_snk_then_close_read_1); SNK_DROP(tmp_1); SNK_CHECK(71);
     return snakehead::str(repr_text(_snk_then_close_read_1));
 }
@@ -556,15 +540,14 @@ snakehead::str lambda_closure_16::operator()()
             snakehead::str>{std::in_place_index<1>,
             snakehead::init_rooted(snakehead::make<::snk::io::BytesIO>(),
             snakehead::bytes::of_view(wrong->value))}, "rb", 9,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
             SNK_KEEP(open_1); SNK_CHECK_GC(75);
     ::snk::gzip::GzipFile* tmp_1 = snakehead::overload_member<0>(open_1, "open", "GzipFile",
             "GzipFile|TextIOWrapper");  SNK_KEEP(tmp_1, open_1); SNK_DROP(open_1); SNK_CHECK_GC(75);
     snakehead::bytes _snk_then_close_read_1 =
-            tmp_1->_snk_then_close_read(std::variant<snakehead::Int, std::monostate>{
-            std::in_place_index<0>, -1});
+            tmp_1->_snk_then_close_read(snakehead::Optional<snakehead::Int>{snakehead::some, -1});
             SNK_KEEP(_snk_then_close_read_1); SNK_DROP(tmp_1); SNK_CHECK(75);
     return snakehead::str(repr_text(_snk_then_close_read_1));
 }
@@ -597,7 +580,7 @@ snakehead::str lambda_closure_19::operator()()
 
     // L83: str(g.read())))
     snakehead::bytes read_1 = g->value->read(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1});
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1});
             SNK_KEEP(read_1); SNK_CHECK_GC(83);
     return snakehead::str(repr_text(read_1));
 }
@@ -625,9 +608,8 @@ snakehead::str lambda_closure_21::operator()()
     ::snk::gzip::GzipFile* gzipfile_1 =
             snakehead::init_rooted(gzipfile_obj.make(),
             std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
-            std::in_place_index<1>, "x"},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "rt"}, 9, nullptr,
-            std::variant<double, std::monostate>{std::in_place_index<1>});
+            std::in_place_index<1>, "x"}, snakehead::Optional<snakehead::str>{snakehead::some,
+            "rt"}, 9, nullptr, snakehead::Optional<double>{snakehead::nothing});
             SNK_KEEP(gzipfile_1); SNK_CHECK_GC(88);
     return snakehead::str(repr_text(gzipfile_1));
 }
@@ -643,9 +625,8 @@ snakehead::str lambda_closure_22::operator()()
     ::snk::gzip::GzipFile* gzipfile_1 =
             snakehead::init_rooted(gzipfile_obj.make(),
             std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
-            std::in_place_index<1>, "x"},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "zb"}, 9, nullptr,
-            std::variant<double, std::monostate>{std::in_place_index<1>});
+            std::in_place_index<1>, "x"}, snakehead::Optional<snakehead::str>{snakehead::some,
+            "zb"}, 9, nullptr, snakehead::Optional<double>{snakehead::nothing});
             SNK_KEEP(gzipfile_1); SNK_CHECK_GC(88);
     return snakehead::str(repr_text(gzipfile_1));
 }
@@ -688,13 +669,12 @@ void main()
                     (snakehead::str) shown_4, (snakehead::str) shown_5,
                     (snakehead::bytes) getvalue_1, (snakehead::bytes) snk_u_2,
                     (snakehead::bytes) getvalue_3, (::snk::gzip::GzipFile*) back,
-                    (std::variant<snakehead::Int, std::monostate>) mtime_1,
-                    (snakehead::bytes) read_1,
-                    (std::variant<snakehead::Int, std::monostate>) mtime_2,
-                    (snakehead::bytes) peek_1, (snakehead::str) shown_7, (snakehead::bytes) read_2,
-                    (snakehead::str) shown_8, (::snk::io::BytesIO*) odd,
-                    (::snk::gzip::GzipFile*) gzipfile_3, (::snk::gzip::GzipFile*) g_value_2,
-                    (snakehead::bytes) getvalue_4, (snakehead::bytes) snk_u_4,
+                    (snakehead::Optional<snakehead::Int>) mtime_1, (snakehead::bytes) read_1,
+                    (snakehead::Optional<snakehead::Int>) mtime_2, (snakehead::bytes) peek_1,
+                    (snakehead::str) shown_7, (snakehead::bytes) read_2, (snakehead::str) shown_8,
+                    (::snk::io::BytesIO*) odd, (::snk::gzip::GzipFile*) gzipfile_3,
+                    (::snk::gzip::GzipFile*) g_value_2, (snakehead::bytes) getvalue_4,
+                    (snakehead::bytes) snk_u_4,
                     (::snk::tempfile::TemporaryDirectory*) temporarydirectory_1,
                     (snakehead::str) folder, (::snk::pathlib::Path*) path_1,
                     (::snk::pathlib::Path*) path, (snakehead::list<snakehead::str>) lines,
@@ -749,15 +729,14 @@ void main()
     snakehead::stack<::snk::bz2::BZ2File> bz2file_obj_1;  SNK_KEEP(bz2file_obj_1);
     // L57: reading("gzip", gzip.GzipFile(fileobj=io.BytesIO(gzip.compress(TEXT, mtime=0))))
     snakehead::bytes compress_1 = ::snk::_gzip::compress(::snk::std_compressed_files::TEXT_, 9,
-            std::variant<double, std::monostate>{std::in_place_index<0>, 0.0});
+            snakehead::Optional<double>{snakehead::some, 0.0});
             SNK_KEEP(compress_1); SNK_CHECK_GC(57);
     ::snk::gzip::GzipFile* gzipfile_1 =
             snakehead::init_rooted(snakehead::make<::snk::gzip::GzipFile>(),
             std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
-            std::in_place_index<2>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, 9,
+            std::in_place_index<2>}, snakehead::Optional<snakehead::str>{snakehead::nothing}, 9,
             snakehead::init_rooted(snakehead::make<::snk::io::BytesIO>(), compress_1),
-            std::variant<double, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<double>{snakehead::nothing});
             SNK_KEEP(gzipfile_1); SNK_DROP(compress_1); SNK_CHECK_GC(57);
     ::snk::std_compressed_files::reading("gzip", gzipfile_1);  SNK_DROP(gzipfile_1); SNK_CHECK(57);
     // L58: reading("bz2", bz2.BZ2File(io.BytesIO(bz2.compress(TEXT))))
@@ -773,24 +752,24 @@ void main()
     // L59: reading("lzma", lzma.LZMAFile(io.BytesIO(lzma.compress(TEXT, preset=0))))
     snakehead::bytes compress_3 = ::snk::_lzma::compress(::snk::std_compressed_files::TEXT_,
             ::snk::_lzma::snk_h_default_compressZd_format, -1,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 0},
-            std::variant<snakehead::list<snakehead::Any>, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::some, 0},
+            snakehead::Optional<snakehead::list<snakehead::Any>>{snakehead::nothing});
             SNK_KEEP(compress_3); SNK_CHECK(59);
     ::snk::lzma::LZMAFile* lzmafile_1 =
             snakehead::init_rooted(snakehead::make<::snk::lzma::LZMAFile>(),
             std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
             snakehead::str>{std::in_place_index<1>,
             snakehead::init_rooted(snakehead::make<::snk::io::BytesIO>(), compress_3)}, "r",
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, -1,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::list<snakehead::Any>, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}, -1,
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::list<snakehead::Any>>{snakehead::nothing});
             SNK_KEEP(lzmafile_1); SNK_DROP(compress_3); SNK_CHECK_GC(59);
     ::snk::std_compressed_files::reading("lzma", lzmafile_1);  SNK_DROP(lzmafile_1); SNK_CHECK(59);
     // L60: reading("zstd", zstd.ZstdFile(io.BytesIO(zstd.compress(TEXT))))
     snakehead::bytes compress_4 = ::snk::_zstd::compress(::snk::std_compressed_files::TEXT_,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>}, snakehead::Any());  SNK_KEEP(compress_4); SNK_CHECK_GC(60);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+            snakehead::nothing}, snakehead::Any());  SNK_KEEP(compress_4); SNK_CHECK_GC(60);
     std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*, snakehead::str> file =
             std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
             snakehead::str>{std::in_place_index<1>,
@@ -798,9 +777,9 @@ void main()
             SNK_KEEP(file); SNK_DROP(compress_4); SNK_GC();
     ::snk::compression::zstd::ZstdFile* zstdfile_1 =
             snakehead::init_rooted(snakehead::make<::snk::compression::zstd::ZstdFile>(), file, "r",
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>}, snakehead::Any());
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+            snakehead::nothing}, snakehead::Any());
             SNK_KEEP(zstdfile_1); SNK_DROP(file); SNK_CHECK_GC(60);
     ::snk::std_compressed_files::reading("zstd", zstdfile_1);  SNK_DROP(zstdfile_1); SNK_CHECK(60);
 
@@ -809,7 +788,7 @@ void main()
     // L63: cut("gzip", gzip.compress(small, mtime=0), lambda data:
     //         gzip.open(io.BytesIO(data)).read())
     snakehead::bytes compress_5 = ::snk::_gzip::compress(small, 9,
-            std::variant<double, std::monostate>{std::in_place_index<0>, 0.0});  SNK_CHECK(63);
+            snakehead::Optional<double>{snakehead::some, 0.0});  SNK_CHECK(63);
     ::snk::std_compressed_files::cut("gzip", compress_5, lambda_closure_10{});  SNK_CHECK(63);
     // L64: cut("bz2", bz2.compress(small), lambda data: bz2.open(io.BytesIO(data)).read())
     snakehead::bytes compress_6 = ::snk::_bz2::compress(small, 9);  SNK_CHECK(64);
@@ -817,15 +796,15 @@ void main()
     // L65: cut("lzma", lzma.compress(small), lambda data: lzma.open(io.BytesIO(data)).read())
     snakehead::bytes compress_7 = ::snk::_lzma::compress(small,
             ::snk::_lzma::snk_h_default_compressZd_format, -1,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::list<snakehead::Any>, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::list<snakehead::Any>>{snakehead::nothing});
             SNK_CHECK(65);
     ::snk::std_compressed_files::cut("lzma", compress_7, lambda_closure_12{});  SNK_CHECK(65);
     // L66: cut("zstd", zstd.compress(small), lambda data: zstd.open(io.BytesIO(data)).read())
     snakehead::bytes compress_8 = ::snk::_zstd::compress(small,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>}, snakehead::Any());  SNK_KEEP(compress_8); SNK_CHECK_GC(66);
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+            snakehead::nothing}, snakehead::Any());  SNK_KEEP(compress_8); SNK_CHECK_GC(66);
     ::snk::std_compressed_files::cut("zstd", compress_8, lambda_closure_13{});
             SNK_DROP(compress_8); SNK_CHECK(66);
     // L68: print(bz2.open(io.BytesIO(bz2.compress(small) + b"and more")).read() == small,
@@ -838,20 +817,20 @@ void main()
             snakehead::str>{std::in_place_index<1>,
             snakehead::init_rooted(snakehead::make<::snk::io::BytesIO>(),
             compress_9 + snakehead::bytes_literal<"and more">())}, "rb", 9,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
             SNK_KEEP(open_1); SNK_DROP(compress_9); SNK_CHECK_GC(68);
     ::snk::bz2::BZ2File* tmp_1 = snakehead::overload_member<0>(open_1, "open", "BZ2File",
             "BZ2File|TextIOWrapper");  SNK_KEEP(tmp_1, open_1); SNK_DROP(open_1); SNK_CHECK_GC(68);
     snakehead::bytes _snk_then_close_read_1 =
-            tmp_1->_snk_then_close_read(std::variant<snakehead::Int, std::monostate>{
-            std::in_place_index<0>, -1});  SNK_DROP(tmp_1); SNK_CHECK(68);
+            tmp_1->_snk_then_close_read(snakehead::Optional<snakehead::Int>{snakehead::some, -1});
+            SNK_DROP(tmp_1); SNK_CHECK(68);
     bool snk_u = _snk_then_close_read_1 == small;
     snakehead::bytes compress_10 = ::snk::_lzma::compress(small,
             ::snk::_lzma::snk_h_default_compressZd_format, -1,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::list<snakehead::Any>, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::list<snakehead::Any>>{snakehead::nothing});
             SNK_KEEP(compress_10); SNK_CHECK(68);
     std::variant<::snk::lzma::LZMAFile*, ::snk::io::TextIOWrapper*> open_2 =
             ::snk::lzma::open(
@@ -859,18 +838,18 @@ void main()
             snakehead::str>{std::in_place_index<1>,
             snakehead::init_rooted(snakehead::make<::snk::io::BytesIO>(),
             compress_10 + snakehead::bytes_literal<"and more">())}, "rb",
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, -1,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::list<snakehead::Any>, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}, -1,
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::list<snakehead::Any>>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
             SNK_KEEP(open_2); SNK_DROP(compress_10); SNK_CHECK_GC(68);
     ::snk::lzma::LZMAFile* tmp_2 = snakehead::overload_member<0>(open_2, "open", "LZMAFile",
             "LZMAFile|TextIOWrapper");  SNK_KEEP(tmp_2, open_2); SNK_DROP(open_2); SNK_CHECK_GC(68);
     snakehead::bytes _snk_then_close_read_2 =
-            tmp_2->_snk_then_close_read(std::variant<snakehead::Int, std::monostate>{
-            std::in_place_index<0>, -1});  SNK_DROP(tmp_2); SNK_CHECK(68);
+            tmp_2->_snk_then_close_read(snakehead::Optional<snakehead::Int>{snakehead::some, -1});
+            SNK_DROP(tmp_2); SNK_CHECK(68);
     bool snk_u_1 = _snk_then_close_read_2 == small;
     snakehead::print(snk_u, snk_u_1);  SNK_GC();
     // L69: print(shown(lambda: str(zstd.open(io.BytesIO(zstd.compress(small) + b"and
@@ -879,8 +858,7 @@ void main()
             SNK_CHECK(69);
     snakehead::print(shown_1);  SNK_CHECK_GC(69);
     snakehead::bytes packed = ::snk::_gzip::compress(small, 9,
-            std::variant<double, std::monostate>{std::in_place_index<0>, 0.0});
-            SNK_KEEP(packed); SNK_CHECK(70);
+            snakehead::Optional<double>{snakehead::some, 0.0});  SNK_KEEP(packed); SNK_CHECK(70);
     // L71: print(gzip.open(io.BytesIO(packed + b"\0" * 30 + packed + b"\0")).read() == small * 2,
     //         shown(lambda: str(gzip.open(io.BytesIO(packed + b"and more")).read())))
     std::variant<::snk::gzip::GzipFile*, ::snk::io::TextIOWrapper*> open_3 =
@@ -890,15 +868,14 @@ void main()
             snakehead::init_rooted(snakehead::make<::snk::io::BytesIO>(),
             packed + snakehead::bytes_literal<"\000">() * 30 + packed +
             snakehead::bytes_literal<"\000">())}, "rb", 9,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing});
             SNK_KEEP(open_3); SNK_CHECK_GC(71);
     ::snk::gzip::GzipFile* tmp_3 = snakehead::overload_member<0>(open_3, "open", "GzipFile",
             "GzipFile|TextIOWrapper");  SNK_KEEP(tmp_3, open_3); SNK_DROP(open_3); SNK_CHECK_GC(71);
     snakehead::bytes _snk_then_close_read_3 =
-            tmp_3->_snk_then_close_read(std::variant<snakehead::Int, std::monostate>{
-            std::in_place_index<0>, -1});
+            tmp_3->_snk_then_close_read(snakehead::Optional<snakehead::Int>{snakehead::some, -1});
             SNK_KEEP(_snk_then_close_read_3); SNK_DROP(tmp_3); SNK_CHECK(71);
     snakehead::bytes value_1 = small * 2;  SNK_KEEP(value_1); SNK_DROP(small); SNK_CHECK_GC(71);
     snakehead::str shown_2 = ::snk::std_compressed_files::shown(lambda_closure_15{packed});
@@ -937,8 +914,8 @@ void main()
             snakehead::init_rooted(snakehead::make<::snk::gzip::GzipFile>(),
             std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
             std::in_place_index<1>, "dir/été.txt.gz"},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "wb"}, 9, out_,
-            std::variant<double, std::monostate>{std::in_place_index<0>, 1234567890.0});
+            snakehead::Optional<snakehead::str>{snakehead::some, "wb"}, 9, out_,
+            snakehead::Optional<double>{snakehead::some, 1234567890.0});
             SNK_KEEP(gzipfile_2); SNK_CHECK_GC(79);
     SNK_WITH(gzipfile_2, 79, ::snk::gzip::GzipFile* g_value_1) {
                 SNK_KEEP(g_value_1);
@@ -981,20 +958,16 @@ void main()
             SNK_KEEP(getvalue_3); SNK_DROP(out_); SNK_CHECK(85);
     ::snk::gzip::GzipFile* back = snakehead::init_rooted(snakehead::make<::snk::gzip::GzipFile>(),
             std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
-            std::in_place_index<2>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, 9,
+            std::in_place_index<2>}, snakehead::Optional<snakehead::str>{snakehead::nothing}, 9,
             snakehead::init_rooted(snakehead::make<::snk::io::BytesIO>(), getvalue_3),
-            std::variant<double, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<double>{snakehead::nothing});
             SNK_KEEP(back); SNK_DROP(getvalue_3); SNK_CHECK_GC(85);
     // L86: print(back.mtime, back.read(), back.mtime, back.peek(1), shown(lambda:
     //         str(back.write(b"x"))))
-    std::variant<snakehead::Int, std::monostate> mtime_1 = back->mtime();
-            SNK_KEEP(mtime_1); SNK_CHECK(86);
-    snakehead::bytes read_1 = back->read(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1});
+    snakehead::Optional<snakehead::Int> mtime_1 = back->mtime();  SNK_KEEP(mtime_1); SNK_CHECK(86);
+    snakehead::bytes read_1 = back->read(snakehead::Optional<snakehead::Int>{snakehead::some, -1});
             SNK_KEEP(read_1); SNK_CHECK(86);
-    std::variant<snakehead::Int, std::monostate> mtime_2 = back->mtime();
-            SNK_KEEP(mtime_2); SNK_CHECK(86);
+    snakehead::Optional<snakehead::Int> mtime_2 = back->mtime();  SNK_KEEP(mtime_2); SNK_CHECK(86);
     snakehead::bytes peek_1 = back->peek(1);  SNK_KEEP(peek_1); SNK_CHECK(86);
     snakehead::str shown_7 = ::snk::std_compressed_files::shown(lambda_closure_20{back});
             SNK_KEEP(shown_7); SNK_CHECK(86);
@@ -1005,8 +978,7 @@ void main()
     back->rewind();  SNK_CHECK(87);
     // L88: print(back.read(5), shown(lambda: repr(gzip.GzipFile("x", "rt"))), shown(lambda:
     //         repr(gzip.GzipFile("x", "zb"))))
-    snakehead::bytes read_2 = back->read(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 5});
+    snakehead::bytes read_2 = back->read(snakehead::Optional<snakehead::Int>{snakehead::some, 5});
             SNK_KEEP(read_2); SNK_CHECK(88);
     snakehead::str shown_8 = ::snk::std_compressed_files::shown(lambda_closure_21{});
             SNK_KEEP(shown_8); SNK_CHECK(88);
@@ -1024,8 +996,8 @@ void main()
             snakehead::init_rooted(snakehead::make<::snk::gzip::GzipFile>(),
             std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
             std::in_place_index<1>, "名.gz"},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "wb"}, 1, odd,
-            std::variant<double, std::monostate>{std::in_place_index<0>, 0.0});
+            snakehead::Optional<snakehead::str>{snakehead::some, "wb"}, 1, odd,
+            snakehead::Optional<double>{snakehead::some, 0.0});
             SNK_KEEP(gzipfile_3); SNK_CHECK_GC(90);
     SNK_WITH(gzipfile_3, 90, ::snk::gzip::GzipFile* g_value_2) {
                 SNK_KEEP(g_value_2);
@@ -1131,8 +1103,8 @@ void main()
     //          print(closed.mode, closed_zstd.mode)
     ::snk::tempfile::TemporaryDirectory* temporarydirectory_1 =
             snakehead::init_rooted(temporarydirectory_obj.make(),
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
             std::variant<::snk::snakehead_files::PathLike*, snakehead::str, std::monostate>{
             std::in_place_index<2>}, false, true);
             SNK_KEEP(temporarydirectory_1); SNK_CHECK_GC(95);
@@ -1162,10 +1134,9 @@ void main()
                 std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
                 snakehead::str>{std::in_place_index<0>,
                 snakehead::make<::snk::snakehead_files::PathLike_of<::snk::pathlib::Path*>>(path)},
-                "wt", 9, std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                "utf-8"}, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "\r\n"});
-                SNK_CHECK(98);
+                "wt", 9, snakehead::Optional<snakehead::str>{snakehead::some, "utf-8"},
+                snakehead::Optional<snakehead::str>{snakehead::nothing},
+                snakehead::Optional<snakehead::str>{snakehead::some, "\r\n"});  SNK_CHECK(98);
         ::snk::io::TextIOWrapper* tmp_4 =
                 snakehead::overload_member<1>(open_4, "open", "TextIOWrapper",
                 "GzipFile|TextIOWrapper");  SNK_KEEP(tmp_4); SNK_CHECK_GC(98);
@@ -1181,10 +1152,9 @@ void main()
                 std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
                 snakehead::str>{std::in_place_index<0>,
                 snakehead::make<::snk::snakehead_files::PathLike_of<::snk::pathlib::Path*>>(path)},
-                "at", 1, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
-                SNK_CHECK(100);
+                "at", 1, snakehead::Optional<snakehead::str>{snakehead::nothing},
+                snakehead::Optional<snakehead::str>{snakehead::nothing},
+                snakehead::Optional<snakehead::str>{snakehead::nothing});  SNK_CHECK(100);
         ::snk::io::TextIOWrapper* tmp_5 =
                 snakehead::overload_member<1>(open_5, "open", "TextIOWrapper",
                 "GzipFile|TextIOWrapper");  SNK_KEEP(tmp_5); SNK_CHECK_GC(100);
@@ -1200,10 +1170,9 @@ void main()
                 std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
                 snakehead::str>{std::in_place_index<0>,
                 snakehead::make<::snk::snakehead_files::PathLike_of<::snk::pathlib::Path*>>(path)},
-                "rt", 9, std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                "utf-8"}, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
-                SNK_CHECK(102);
+                "rt", 9, snakehead::Optional<snakehead::str>{snakehead::some, "utf-8"},
+                snakehead::Optional<snakehead::str>{snakehead::nothing},
+                snakehead::Optional<snakehead::str>{snakehead::nothing});  SNK_CHECK(102);
         ::snk::io::TextIOWrapper* tmp_6 =
                 snakehead::overload_member<1>(open_6, "open", "TextIOWrapper",
                 "GzipFile|TextIOWrapper");  SNK_KEEP(tmp_6); SNK_CHECK_GC(102);
@@ -1232,17 +1201,16 @@ void main()
                 std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
                 snakehead::str>{std::in_place_index<0>,
                 snakehead::make<::snk::snakehead_files::PathLike_of<::snk::pathlib::Path*>>(path)},
-                "rb", 9, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
-                SNK_CHECK(104);
+                "rb", 9, snakehead::Optional<snakehead::str>{snakehead::nothing},
+                snakehead::Optional<snakehead::str>{snakehead::nothing},
+                snakehead::Optional<snakehead::str>{snakehead::nothing});  SNK_CHECK(104);
         ::snk::gzip::GzipFile* tmp_7 = snakehead::overload_member<0>(open_7, "open", "GzipFile",
                 "GzipFile|TextIOWrapper");  SNK_KEEP(tmp_7); SNK_CHECK_GC(104);
         SNK_WITH(tmp_7, 104, ::snk::gzip::GzipFile* gz) {
                     SNK_KEEP(gz);
             // L105: print(gz.read(), os.path.basename(gz.name), gz.mode)
             snakehead::bytes read_3 = gz->read(
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1});
+                    snakehead::Optional<snakehead::Int>{snakehead::some, -1});
                     SNK_KEEP(read_3); SNK_CHECK(105);
             snakehead::str basename_1 = ::snk::os::path::basename(
                     std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{
@@ -1257,10 +1225,9 @@ void main()
                 std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
                 snakehead::str>{std::in_place_index<0>,
                 snakehead::make<::snk::snakehead_files::PathLike_of<::snk::pathlib::Path*>>(path)},
-                "wt", 9, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
-                SNK_CHECK(106);
+                "wt", 9, snakehead::Optional<snakehead::str>{snakehead::nothing},
+                snakehead::Optional<snakehead::str>{snakehead::nothing},
+                snakehead::Optional<snakehead::str>{snakehead::nothing});  SNK_CHECK(106);
         ::snk::io::TextIOWrapper* tmp_8 =
                 snakehead::overload_member<1>(open_8, "open", "TextIOWrapper",
                 "BZ2File|TextIOWrapper");  SNK_KEEP(tmp_8); SNK_CHECK_GC(106);
@@ -1277,10 +1244,9 @@ void main()
                 std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
                 snakehead::str>{std::in_place_index<0>,
                 snakehead::make<::snk::snakehead_files::PathLike_of<::snk::pathlib::Path*>>(path)},
-                "ab", 3, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
-                SNK_CHECK(108);
+                "ab", 3, snakehead::Optional<snakehead::str>{snakehead::nothing},
+                snakehead::Optional<snakehead::str>{snakehead::nothing},
+                snakehead::Optional<snakehead::str>{snakehead::nothing});  SNK_CHECK(108);
         ::snk::bz2::BZ2File* tmp_9 = snakehead::overload_member<0>(open_9, "open", "BZ2File",
                 "BZ2File|TextIOWrapper");  SNK_KEEP(tmp_9); SNK_CHECK_GC(108);
         SNK_WITH(tmp_9, 108, ::snk::bz2::BZ2File* b) {
@@ -1306,10 +1272,9 @@ void main()
                 std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
                 snakehead::str>{std::in_place_index<0>,
                 snakehead::make<::snk::snakehead_files::PathLike_of<::snk::pathlib::Path*>>(path)},
-                "rt", 9, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
-                SNK_CHECK(110);
+                "rt", 9, snakehead::Optional<snakehead::str>{snakehead::nothing},
+                snakehead::Optional<snakehead::str>{snakehead::nothing},
+                snakehead::Optional<snakehead::str>{snakehead::nothing});  SNK_CHECK(110);
         ::snk::io::TextIOWrapper* tmp_10 =
                 snakehead::overload_member<1>(open_10, "open", "TextIOWrapper",
                 "BZ2File|TextIOWrapper");  SNK_KEEP(tmp_10); SNK_CHECK_GC(110);
@@ -1318,8 +1283,7 @@ void main()
             t = t_5;  SNK_KEEP(t);
             // L111: print(t.read())
             snakehead::str read_4 = t->read(
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1});
-                    SNK_CHECK(111);
+                    snakehead::Optional<snakehead::Int>{snakehead::some, -1});  SNK_CHECK(111);
             snakehead::print(read_4);  SNK_CHECK_GC(111);
         } SNK_END_WITH  SNK_PASS();
         // L112: with lzma.open(path, "wt", preset=1) as t:
@@ -1329,14 +1293,12 @@ void main()
                 std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
                 snakehead::str>{std::in_place_index<0>,
                 snakehead::make<::snk::snakehead_files::PathLike_of<::snk::pathlib::Path*>>(path)},
-                "wt", std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, -1,
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1},
-                std::variant<snakehead::list<snakehead::Any>, std::monostate>{
-                std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
-                SNK_CHECK(112);
+                "wt", snakehead::Optional<snakehead::Int>{snakehead::nothing}, -1,
+                snakehead::Optional<snakehead::Int>{snakehead::some, 1},
+                snakehead::Optional<snakehead::list<snakehead::Any>>{snakehead::nothing},
+                snakehead::Optional<snakehead::str>{snakehead::nothing},
+                snakehead::Optional<snakehead::str>{snakehead::nothing},
+                snakehead::Optional<snakehead::str>{snakehead::nothing});  SNK_CHECK(112);
         ::snk::io::TextIOWrapper* tmp_11 =
                 snakehead::overload_member<1>(open_11, "open", "TextIOWrapper",
                 "LZMAFile|TextIOWrapper");  SNK_KEEP(tmp_11); SNK_CHECK_GC(112);
@@ -1352,15 +1314,13 @@ void main()
                 std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
                 snakehead::str>{std::in_place_index<0>,
                 snakehead::make<::snk::snakehead_files::PathLike_of<::snk::pathlib::Path*>>(path)},
-                "a", std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
+                "a", snakehead::Optional<snakehead::Int>{snakehead::some,
                 ::snk::_lzma::FORMAT_ALONE}, -1,
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::list<snakehead::Any>, std::monostate>{
-                std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
-                SNK_CHECK(114);
+                snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                snakehead::Optional<snakehead::list<snakehead::Any>>{snakehead::nothing},
+                snakehead::Optional<snakehead::str>{snakehead::nothing},
+                snakehead::Optional<snakehead::str>{snakehead::nothing},
+                snakehead::Optional<snakehead::str>{snakehead::nothing});  SNK_CHECK(114);
         ::snk::lzma::LZMAFile* tmp_12 =
                 snakehead::overload_member<0>(open_12, "open", "LZMAFile",
                 "LZMAFile|TextIOWrapper");  SNK_KEEP(tmp_12); SNK_CHECK_GC(114);
@@ -1375,14 +1335,12 @@ void main()
                 std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
                 snakehead::str>{std::in_place_index<0>,
                 snakehead::make<::snk::snakehead_files::PathLike_of<::snk::pathlib::Path*>>(path)},
-                "rt", std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}, -1,
-                std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::list<snakehead::Any>, std::monostate>{
-                std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
-                SNK_CHECK(116);
+                "rt", snakehead::Optional<snakehead::Int>{snakehead::nothing}, -1,
+                snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                snakehead::Optional<snakehead::list<snakehead::Any>>{snakehead::nothing},
+                snakehead::Optional<snakehead::str>{snakehead::nothing},
+                snakehead::Optional<snakehead::str>{snakehead::nothing},
+                snakehead::Optional<snakehead::str>{snakehead::nothing});  SNK_CHECK(116);
         ::snk::io::TextIOWrapper* tmp_13 =
                 snakehead::overload_member<1>(open_13, "open", "TextIOWrapper",
                 "LZMAFile|TextIOWrapper");  SNK_KEEP(tmp_13); SNK_CHECK_GC(116);
@@ -1392,8 +1350,7 @@ void main()
             // L117: print(t.readline(), t.read())
             snakehead::str readline_1 = t->readline(-1);  SNK_KEEP(readline_1); SNK_CHECK(117);
             snakehead::str read_5 = t->read(
-                    std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1});
-                    SNK_CHECK(117);
+                    snakehead::Optional<snakehead::Int>{snakehead::some, -1});  SNK_CHECK(117);
             snakehead::print(readline_1, read_5);
                     SNK_KEEP(readline_1); SNK_DROP(readline_1); SNK_CHECK_GC(117);
         } SNK_END_WITH  SNK_PASS();
@@ -1410,12 +1367,12 @@ void main()
                 std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
                 snakehead::str>{std::in_place_index<0>,
                 snakehead::make<::snk::snakehead_files::PathLike_of<::snk::pathlib::Path*>>(path)},
-                "wt", std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 5},
-                std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-                std::in_place_index<1>}, snakehead::Any(),
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+                "wt", snakehead::Optional<snakehead::Int>{snakehead::some, 5},
+                snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+                snakehead::nothing}, snakehead::Any(),
+                snakehead::Optional<snakehead::str>{snakehead::nothing},
+                snakehead::Optional<snakehead::str>{snakehead::nothing},
+                snakehead::Optional<snakehead::str>{snakehead::nothing});
                 SNK_KEEP(open_14); SNK_CHECK_GC(120);
         ::snk::io::TextIOWrapper* tmp_14 =
                 snakehead::overload_member<0>(open_14, "open", "TextIOWrapper",
@@ -1437,9 +1394,9 @@ void main()
                 std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
                 snakehead::str>{std::in_place_index<0>,
                 snakehead::make<::snk::snakehead_files::PathLike_of<::snk::pathlib::Path*>>(path)},
-                "a", std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-                std::in_place_index<0>,
+                "a", snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+                snakehead::some,
                 snakehead::dict<snakehead::Int, snakehead::Int>{
                 {enum_value_(::snk::_zstd::CompressionParameter::checksum_flag), 1}}},
                 snakehead::Any());  SNK_KEEP(zstdfile_2); SNK_CHECK_GC(122);
@@ -1463,12 +1420,12 @@ void main()
                 std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
                 snakehead::str>{std::in_place_index<0>,
                 snakehead::make<::snk::snakehead_files::PathLike_of<::snk::pathlib::Path*>>(path)},
-                "rt", std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-                std::in_place_index<1>}, snakehead::Any(),
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+                "rt", snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+                snakehead::nothing}, snakehead::Any(),
+                snakehead::Optional<snakehead::str>{snakehead::nothing},
+                snakehead::Optional<snakehead::str>{snakehead::nothing},
+                snakehead::Optional<snakehead::str>{snakehead::nothing});
                 SNK_KEEP(open_15); SNK_CHECK_GC(127);
         ::snk::io::TextIOWrapper* tmp_15 =
                 snakehead::overload_member<0>(open_15, "open", "TextIOWrapper",
@@ -1479,8 +1436,8 @@ void main()
             t = t_9;  SNK_KEEP(t);
             // L128: print(t.readlines())
             snakehead::list<snakehead::str> readlines_1 =
-                    t->readlines(std::variant<snakehead::Int, std::monostate>{
-                    std::in_place_index<0>, -1});  SNK_CHECK(128);
+                    t->readlines(snakehead::Optional<snakehead::Int>{snakehead::some, -1});
+                    SNK_CHECK(128);
             snakehead::print(readlines_1);  SNK_CHECK_GC(128);
         } SNK_END_WITH  SNK_PASS();
         snakehead::Int size = ::snk::posixpath::getsize(
@@ -1514,12 +1471,10 @@ void main()
                                 std::variant<::snk::snakehead_files::PathLike*,
                                 ::snk::io::BinaryBase_*,
                                 snakehead::str>{std::in_place_index<2>, join_1}, "rb", 9,
-                                std::variant<snakehead::str, std::monostate>{
-                                std::in_place_index<1>},
-                                std::variant<snakehead::str, std::monostate>{
-                                std::in_place_index<1>},
-                                std::variant<snakehead::str, std::monostate>{
-                                std::in_place_index<1>});  SNK_DROP(join_1); SNK_CHECK(135);
+                                snakehead::Optional<snakehead::str>{snakehead::nothing},
+                                snakehead::Optional<snakehead::str>{snakehead::nothing},
+                                snakehead::Optional<snakehead::str>{snakehead::nothing});
+                                SNK_DROP(join_1); SNK_CHECK(135);
                         ::snk::bz2::BZ2File* tmp_16 =
                                 snakehead::overload_member<0>(open_16, "open", "BZ2File",
                                 "BZ2File|TextIOWrapper");  SNK_KEEP(tmp_16); SNK_CHECK(135);
@@ -1533,12 +1488,10 @@ void main()
                                 snakehead::str>{std::in_place_index<0>,
                                 snakehead::make<::snk::snakehead_files::PathLike_of<::snk::pathlib::Path*>>(
                                 path)}, "rt", 9,
-                                std::variant<snakehead::str, std::monostate>{
-                                std::in_place_index<1>},
-                                std::variant<snakehead::str, std::monostate>{
-                                std::in_place_index<1>},
-                                std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                                "x"});  SNK_CHECK(137);
+                                snakehead::Optional<snakehead::str>{snakehead::nothing},
+                                snakehead::Optional<snakehead::str>{snakehead::nothing},
+                                snakehead::Optional<snakehead::str>{snakehead::some, "x"});
+                                SNK_CHECK(137);
                         ::snk::io::TextIOWrapper* tmp_17 =
                                 snakehead::overload_member<1>(open_17, "open", "TextIOWrapper",
                                 "BZ2File|TextIOWrapper");  SNK_KEEP(tmp_17); SNK_CHECK(137);
@@ -1557,25 +1510,21 @@ void main()
                                 snakehead::str>{std::in_place_index<0>,
                                 snakehead::make<::snk::snakehead_files::PathLike_of<::snk::pathlib::Path*>>(
                                 path)}, "r",
-                                std::variant<snakehead::Int, std::monostate>{
-                                std::in_place_index<1>}, -1,
-                                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
-                                3},
-                                std::variant<snakehead::list<snakehead::Any>, std::monostate>{
-                                std::in_place_index<1>});  SNK_CHECK(141);
+                                snakehead::Optional<snakehead::Int>{snakehead::nothing}, -1,
+                                snakehead::Optional<snakehead::Int>{snakehead::some, 3},
+                                snakehead::Optional<snakehead::list<snakehead::Any>>{
+                                snakehead::nothing});  SNK_CHECK(141);
                     } else if (turn == 5) {
                         snakehead::init_rooted(snakehead::make<::snk::lzma::LZMAFile>(),
                                 std::variant<::snk::snakehead_files::PathLike*,
                                 ::snk::io::BinaryBase_*,
                                 snakehead::str>{std::in_place_index<0>,
                                 snakehead::make<::snk::snakehead_files::PathLike_of<::snk::pathlib::Path*>>(
-                                path)}, "w",
-                                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
+                                path)}, "w", snakehead::Optional<snakehead::Int>{snakehead::some,
                                 ::snk::_lzma::FORMAT_RAW}, -1,
-                                std::variant<snakehead::Int, std::monostate>{
-                                std::in_place_index<1>},
-                                std::variant<snakehead::list<snakehead::Any>, std::monostate>{
-                                std::in_place_index<1>});  SNK_CHECK(143);
+                                snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                                snakehead::Optional<snakehead::list<snakehead::Any>>{
+                                snakehead::nothing});  SNK_CHECK(143);
                     } else if (turn == 6) {
                         snakehead::init_rooted(snakehead::make<::snk::lzma::LZMAFile>(),
                                 std::variant<::snk::snakehead_files::PathLike*,
@@ -1583,12 +1532,10 @@ void main()
                                 snakehead::str>{std::in_place_index<0>,
                                 snakehead::make<::snk::snakehead_files::PathLike_of<::snk::pathlib::Path*>>(
                                 path)}, "x",
-                                std::variant<snakehead::Int, std::monostate>{
-                                std::in_place_index<1>}, -1,
-                                std::variant<snakehead::Int, std::monostate>{
-                                std::in_place_index<1>},
-                                std::variant<snakehead::list<snakehead::Any>, std::monostate>{
-                                std::in_place_index<1>});  SNK_CHECK(145);
+                                snakehead::Optional<snakehead::Int>{snakehead::nothing}, -1,
+                                snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                                snakehead::Optional<snakehead::list<snakehead::Any>>{
+                                snakehead::nothing});  SNK_CHECK(145);
                     } else if (turn == 7) {
                         snakehead::init_rooted(snakehead::make<::snk::compression::zstd::ZstdFile>(
                                 ),
@@ -1597,10 +1544,9 @@ void main()
                                 snakehead::str>{std::in_place_index<0>,
                                 snakehead::make<::snk::snakehead_files::PathLike_of<::snk::pathlib::Path*>>(
                                 path)}, "x",
-                                std::variant<snakehead::Int, std::monostate>{
-                                std::in_place_index<1>},
-                                std::variant<snakehead::dict<snakehead::Int, snakehead::Int>,
-                                std::monostate>{std::in_place_index<1>}, snakehead::Any());
+                                snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                                snakehead::Optional<snakehead::dict<snakehead::Int,
+                                snakehead::Int>>{snakehead::nothing}, snakehead::Any());
                                 SNK_CHECK(147);
                     } else {
                         snakehead::init_rooted(snakehead::make<::snk::compression::zstd::ZstdFile>(
@@ -1609,11 +1555,10 @@ void main()
                                 ::snk::io::BinaryBase_*,
                                 snakehead::str>{std::in_place_index<0>,
                                 snakehead::make<::snk::snakehead_files::PathLike_of<::snk::pathlib::Path*>>(
-                                path)}, "w",
-                                std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>,
+                                path)}, "w", snakehead::Optional<snakehead::Int>{snakehead::some,
                                 300},
-                                std::variant<snakehead::dict<snakehead::Int, snakehead::Int>,
-                                std::monostate>{std::in_place_index<1>}, snakehead::Any());
+                                snakehead::Optional<snakehead::dict<snakehead::Int,
+                                snakehead::Int>>{snakehead::nothing}, snakehead::Any());
                                 SNK_CHECK(149);
                     }
                     snakehead::print("no error");
@@ -1654,10 +1599,9 @@ void main()
                 std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
                 std::in_place_index<0>,
                 snakehead::make<::snk::snakehead_files::PathLike_of<::snk::pathlib::Path*>>(path)},
-                "rb", -1, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, true);
-                SNK_CHECK(155);
+                "rb", -1, snakehead::Optional<snakehead::str>{snakehead::nothing},
+                snakehead::Optional<snakehead::str>{snakehead::nothing},
+                snakehead::Optional<snakehead::str>{snakehead::nothing}, true);  SNK_CHECK(155);
         ::snk::io::BufferedReader* tmp_20 =
                 snakehead::overload_member<1>(open_18, "open", "BufferedReader",
                 "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
@@ -1686,12 +1630,10 @@ void main()
                                 snakehead::str>{std::in_place_index<0>,
                                 snakehead::make<::snk::snakehead_files::PathLike_of<::snk::pathlib::Path*>>(
                                 path)}, "rt", 9,
-                                std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                                encoding},
-                                std::variant<snakehead::str, std::monostate>{
-                                std::in_place_index<1>},
-                                std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                                newline});  SNK_CHECK(161);
+                                snakehead::Optional<snakehead::str>{snakehead::some, encoding},
+                                snakehead::Optional<snakehead::str>{snakehead::nothing},
+                                snakehead::Optional<snakehead::str>{snakehead::some, newline});
+                                SNK_CHECK(161);
                         ::snk::io::TextIOWrapper* tmp_21 =
                                 snakehead::overload_member<1>(open_19, "open", "TextIOWrapper",
                                 "GzipFile|TextIOWrapper");  SNK_KEEP(tmp_21); SNK_CHECK(161);
@@ -1705,12 +1647,10 @@ void main()
                                 snakehead::str>{std::in_place_index<0>,
                                 snakehead::make<::snk::snakehead_files::PathLike_of<::snk::pathlib::Path*>>(
                                 path)}, "rt", 9,
-                                std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                                encoding},
-                                std::variant<snakehead::str, std::monostate>{
-                                std::in_place_index<1>},
-                                std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                                newline});  SNK_CHECK(163);
+                                snakehead::Optional<snakehead::str>{snakehead::some, encoding},
+                                snakehead::Optional<snakehead::str>{snakehead::nothing},
+                                snakehead::Optional<snakehead::str>{snakehead::some, newline});
+                                SNK_CHECK(163);
                         ::snk::io::TextIOWrapper* tmp_22 =
                                 snakehead::overload_member<1>(open_20, "open", "TextIOWrapper",
                                 "BZ2File|TextIOWrapper");  SNK_KEEP(tmp_22); SNK_CHECK(163);
@@ -1724,18 +1664,14 @@ void main()
                                 snakehead::str>{std::in_place_index<0>,
                                 snakehead::make<::snk::snakehead_files::PathLike_of<::snk::pathlib::Path*>>(
                                 path)}, "rt",
-                                std::variant<snakehead::Int, std::monostate>{
-                                std::in_place_index<1>}, -1,
-                                std::variant<snakehead::Int, std::monostate>{
-                                std::in_place_index<1>},
-                                std::variant<snakehead::list<snakehead::Any>, std::monostate>{
-                                std::in_place_index<1>},
-                                std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                                encoding},
-                                std::variant<snakehead::str, std::monostate>{
-                                std::in_place_index<1>},
-                                std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                                newline});  SNK_CHECK(165);
+                                snakehead::Optional<snakehead::Int>{snakehead::nothing}, -1,
+                                snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                                snakehead::Optional<snakehead::list<snakehead::Any>>{
+                                snakehead::nothing},
+                                snakehead::Optional<snakehead::str>{snakehead::some, encoding},
+                                snakehead::Optional<snakehead::str>{snakehead::nothing},
+                                snakehead::Optional<snakehead::str>{snakehead::some, newline});
+                                SNK_CHECK(165);
                         ::snk::io::TextIOWrapper* tmp_23 =
                                 snakehead::overload_member<1>(open_21, "open", "TextIOWrapper",
                                 "LZMAFile|TextIOWrapper");  SNK_KEEP(tmp_23); SNK_CHECK(165);
@@ -1750,16 +1686,13 @@ void main()
                                 snakehead::str>{std::in_place_index<0>,
                                 snakehead::make<::snk::snakehead_files::PathLike_of<::snk::pathlib::Path*>>(
                                 path)}, "rt",
-                                std::variant<snakehead::Int, std::monostate>{
-                                std::in_place_index<1>},
-                                std::variant<snakehead::dict<snakehead::Int, snakehead::Int>,
-                                std::monostate>{std::in_place_index<1>}, snakehead::Any(),
-                                std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                                encoding},
-                                std::variant<snakehead::str, std::monostate>{
-                                std::in_place_index<1>},
-                                std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-                                newline});  SNK_CHECK(167);
+                                snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                                snakehead::Optional<snakehead::dict<snakehead::Int,
+                                snakehead::Int>>{snakehead::nothing}, snakehead::Any(),
+                                snakehead::Optional<snakehead::str>{snakehead::some, encoding},
+                                snakehead::Optional<snakehead::str>{snakehead::nothing},
+                                snakehead::Optional<snakehead::str>{snakehead::some, newline});
+                                SNK_CHECK(167);
                         ::snk::io::TextIOWrapper* tmp_24 =
                                 snakehead::overload_member<0>(open_22, "open", "TextIOWrapper",
                                 "TextIOWrapper|ZstdFile");  SNK_KEEP(tmp_24); SNK_CHECK(167);
@@ -1780,10 +1713,9 @@ void main()
                         std::variant<::snk::snakehead_files::PathLike*, snakehead::Int,
                         snakehead::str>{std::in_place_index<0>,
                         snakehead::make<::snk::snakehead_files::PathLike_of<::snk::pathlib::Path*>>(
-                        path)}, "rb", -1,
-                        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, true);
+                        path)}, "rb", -1, snakehead::Optional<snakehead::str>{snakehead::nothing},
+                        snakehead::Optional<snakehead::str>{snakehead::nothing},
+                        snakehead::Optional<snakehead::str>{snakehead::nothing}, true);
                         SNK_CHECK(172);
                 ::snk::io::BufferedReader* tmp_25 =
                         snakehead::overload_member<1>(open_23, "open", "BufferedReader",
@@ -1820,9 +1752,9 @@ void main()
                 std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
                 snakehead::str>{std::in_place_index<0>,
                 snakehead::make<::snk::snakehead_files::PathLike_of<::snk::pathlib::Path*>>(path)},
-                "w", std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-                std::in_place_index<1>}, snakehead::Any());
+                "w", snakehead::Optional<snakehead::Int>{snakehead::nothing},
+                snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+                snakehead::nothing}, snakehead::Any());
                 SNK_KEEP(zstdfile_3); SNK_DROP(path); SNK_CHECK_GC(176);
         SNK_WITH(zstdfile_3, 176, ::snk::compression::zstd::ZstdFile* closed_zstd_1) {
                     SNK_KEEP(closed_zstd_1);

@@ -24,8 +24,7 @@ SNK_SMALL void Own::init_(snakehead::fn<void()> f)
     SNK_DEF("__init__", 20, void);  SNK_ROOTS(this, f);
 
     ::snk::threading::Thread::init_(nullptr,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "");
-            SNK_CHECK_GC(21);
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "");  SNK_CHECK_GC(21);
     snakehead::store(this, _target, snakehead::stored<snakehead::fn<void()>>(this, f));
 }
 
@@ -62,7 +61,7 @@ void snk_h_top()
             snakehead::stored_own_global<Own*>(own_1));  SNK_DROP(own_1); SNK_CHECK(25);
     snakehead::load_own_global(::snk::threads_given_stored_target::t)->start();  SNK_CHECK(26);
     snakehead::load_own_global(::snk::threads_given_stored_target::t)->join(
-            std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(27);
+            snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(27);
     snakehead::print(snakehead::load_global(::snk::threads_given_stored_target::SEEN),
             snakehead::load_own_global(::snk::threads_given_stored_target::MINE));
             SNK_CHECK_GC(28);

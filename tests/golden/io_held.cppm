@@ -60,8 +60,8 @@ export namespace snk::io_held {
 //         None = None) -> None:
 void show(snakehead::str path, snakehead::bytes data, snakehead::list<snakehead::Int> sizes,
         snakehead::str encoding = "utf-8",
-        std::variant<snakehead::str, std::monostate> newline =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+        snakehead::Optional<snakehead::str> newline =
+        snakehead::Optional<snakehead::str>{snakehead::nothing});
 
 // L21: def main() -> None:
 void main();

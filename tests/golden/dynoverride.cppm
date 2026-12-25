@@ -55,7 +55,7 @@ struct A : ::snk::bases::Base {
     SNK_SMALL snakehead::Any snk_h_own_4_note_A(snakehead::Any text);
 
     // L23: def maybe(self, x):
-    std::variant<snakehead::Int, std::monostate> maybe(double x) override;
+    snakehead::Optional<snakehead::Int> maybe(double x) override;
 
     // L23: def maybe(self, x):
     SNK_SMALL snakehead::Any snk_h_own_5_maybe_A(snakehead::Any x);
@@ -171,7 +171,7 @@ struct X : ::snk::bases::T {
     SNK_SMALL snakehead::Any snk_h_own_5_names_X();
 
     // L102: def off(self):
-    SNK_SMALL std::variant<snakehead::Int, std::monostate> off() override;
+    SNK_SMALL snakehead::Optional<snakehead::Int> off() override;
 
     // L102: def off(self):
     SNK_SMALL snakehead::Any snk_h_own_3_off_X();

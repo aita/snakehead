@@ -347,9 +347,8 @@ SNK_SMALL snakehead::str literal_choice(bool flag)
 
     snakehead::str word = flag ? snakehead::str("yes") : snakehead::str("no");
             SNK_KEEP(word); SNK_GC();
-    bool same = (flag ? snakehead::str("yes")
-            : snakehead::str("no")) == snakehead::str("").join(
-            snakehead::list<snakehead::str>{"y", "es"});  SNK_GC();
+    bool same = (flag ? snakehead::str("yes") : snakehead::str("no")) ==
+            snakehead::str("").join(snakehead::list<snakehead::str>{"y", "es"});  SNK_GC();
     snakehead::str padded = (flag ? snakehead::str(" on ") : snakehead::str(" off ")).strip() + "!";
             SNK_KEEP(padded); SNK_GC();
     return snakehead::format(word, " ", same, " ", padded);
@@ -360,7 +359,7 @@ SNK_SMALL snakehead::str narrowed_branch(B* b)
 {
     SNK_DEF("narrowed_branch", 119, snakehead::str);
 
-    return b != nullptr ? b->name() : "none";
+    return b != snakehead::none ? b->name() : "none";
 }
 
 // L130: def field_or_local(head: Link, fresh: bool) -> int:
@@ -371,7 +370,7 @@ SNK_SMALL snakehead::Int field_or_local(Link* head, bool fresh)
     snakehead::stack<Link> link_obj;
     Link* other = snakehead::init(link_obj.make(), 9, nullptr);
     Link* pick = fresh ? other : static_cast<Link*>(head->prev);
-    return pick != nullptr ? pick->n : snakehead::Int(-1);
+    return pick != snakehead::none ? pick->n : snakehead::Int(-1);
 }
 
 // L137: def with_plain() -> int:

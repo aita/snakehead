@@ -643,12 +643,10 @@ void main()
             (snakehead::list<snakehead::Int>) snk_h_comp_211_49, (snakehead::Int) snk_h_v_x_211_49,
             (snakehead::list<std::variant<A*, B*>>) snk_h_part_display_212_25,
             (snakehead::list<std::variant<A*, B*>>) items,
-            (
-            snakehead::list<std::variant<snakehead::Int,
-            std::monostate>>) snk_h_part_display_213_29,
-            (snakehead::list<std::variant<snakehead::Int, std::monostate>>) snk_h_comp_213_37,
+            (snakehead::list<snakehead::Optional<snakehead::Int>>) snk_h_part_display_213_29,
+            (snakehead::list<snakehead::Optional<snakehead::Int>>) snk_h_comp_213_37,
             (snakehead::Int) snk_h_elt_213_37,
-            (snakehead::list<std::variant<snakehead::Int, std::monostate>>) some,
+            (snakehead::list<snakehead::Optional<snakehead::Int>>) some,
             (snakehead::list<snakehead::list<snakehead::Int>>) snk_h_part_display_214_23,
             (snakehead::list<snakehead::Int>) snk_h_part_display_214_45,
             (snakehead::list<snakehead::Int>) snk_h_part_display_215_13, (snakehead::Int) v);
@@ -805,19 +803,19 @@ void main()
     snakehead::list<std::variant<A*, B*>> items = snk_h_part_display_212_25;
             SNK_KEEP(items); SNK_DROP(snk_h_part_display_212_25);
     // L213: some: list[int | None] = [None, *xs]
-    snakehead::list<std::variant<snakehead::Int, std::monostate>> snk_h_part_display_213_29{
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}};
+    snakehead::list<snakehead::Optional<snakehead::Int>> snk_h_part_display_213_29{
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}};
             SNK_KEEP(snk_h_part_display_213_29);
     // L213: [None, *xs]
-    snakehead::list<std::variant<snakehead::Int, std::monostate>> snk_h_comp_213_37;
+    snakehead::list<snakehead::Optional<snakehead::Int>> snk_h_comp_213_37;
             SNK_KEEP(snk_h_comp_213_37);
     for (snakehead::Int snk_h_elt_213_37 : xs) {  SNK_KEEP(snk_h_elt_213_37); SNK_GC_POLL(213);
-        snk_h_comp_213_37.append(std::variant<snakehead::Int, std::monostate>{
-                std::in_place_index<0>, snk_h_elt_213_37});
+        snk_h_comp_213_37.append(snakehead::Optional<snakehead::Int>{snakehead::some,
+                snk_h_elt_213_37});
     }
     snk_h_part_display_213_29.extend(snk_h_comp_213_37);
             SNK_KEEP(snk_h_comp_213_37); SNK_DROP(snk_h_comp_213_37); SNK_GC();
-    snakehead::list<std::variant<snakehead::Int, std::monostate>> some = snk_h_part_display_213_29;
+    snakehead::list<snakehead::Optional<snakehead::Int>> some = snk_h_part_display_213_29;
             SNK_KEEP(some); SNK_DROP(snk_h_part_display_213_29);
     // L214: print(items, some, [[1], *[[2, 3]]], sum([1, *xs]))
     snakehead::list<snakehead::list<snakehead::Int>> snk_h_part_display_214_23{

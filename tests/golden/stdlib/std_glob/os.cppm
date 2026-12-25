@@ -38,6 +38,8 @@ import snakehead_osbase;
 
 namespace snk::os {
 
+using snakehead::operator*;
+
 // snakehead.ffi: the C types of the module's cdata
 constexpr snakehead::ffi::CType ffi_type_char_{"char", snakehead::ffi::CKind::number, sizeof(char),
         nullptr, -1, nullptr, nullptr, false};
@@ -497,13 +499,13 @@ struct Place_ : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str path{};
-    std::variant<std::tuple<snakehead::str, snakehead::list<snakehead::str>,
-            snakehead::list<snakehead::str>>, std::monostate> listed{};
+    snakehead::Optional<std::tuple<snakehead::str, snakehead::list<snakehead::str>,
+            snakehead::list<snakehead::str>>> listed{};
 
     // L275: def __init__(self, path: str, listed: tuple[str, list[str], list[str]] | None) -> None:
     SNK_SMALL void init_(snakehead::str path,
-            std::variant<std::tuple<snakehead::str, snakehead::list<snakehead::str>,
-            snakehead::list<snakehead::str>>, std::monostate> listed);
+            snakehead::Optional<std::tuple<snakehead::str, snakehead::list<snakehead::str>,
+            snakehead::list<snakehead::str>>> listed);
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -581,8 +583,8 @@ struct walk final
     snakehead::list<Place_*> left;
     Place_* place = nullptr;
     snakehead::str here;
-    std::variant<std::tuple<snakehead::str, snakehead::list<snakehead::str>,
-            snakehead::list<snakehead::str>>, std::monostate> listed;
+    snakehead::Optional<std::tuple<snakehead::str, snakehead::list<snakehead::str>,
+            snakehead::list<snakehead::str>>> listed;
     snakehead::list<snakehead::str> dirs;
     snakehead::list<snakehead::str> files;
     snakehead::list<snakehead::str> below;

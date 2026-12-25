@@ -105,9 +105,8 @@ void insertion_sort(snakehead::list<std::int32_t> xs)
         for (; i_range_1.next(i_big_1); ) {  SNK_POLL(32);
             std::int32_t x = xs.unchecked(i_big_1.value());
             std::int64_t j = i_big_1.value() - 1;
-            while (j >= 0 &&
-                    static_cast<std::int64_t>(xs.unchecked(j)) > static_cast<std::int64_t>(x)) {
-                        SNK_POLL(35);
+            while (j >= 0 && static_cast<std::int64_t>(xs.unchecked(j)) >
+                    static_cast<std::int64_t>(x)) {  SNK_POLL(35);
                 xs.set_unchecked(j + 1, xs.unchecked(j));
                 j -= 1;
             }
@@ -119,9 +118,8 @@ void insertion_sort(snakehead::list<std::int32_t> xs)
             for (; i < i_end_1; i++) {
                 std::int32_t x = xs.unchecked(i);
                 std::int64_t j = i - 1;
-                while (j >= 0 &&
-                        static_cast<std::int64_t>(xs.unchecked(j)) > static_cast<std::int64_t>(x)) {
-                            SNK_POLL(35);
+                while (j >= 0 && static_cast<std::int64_t>(xs.unchecked(j)) >
+                        static_cast<std::int64_t>(x)) {  SNK_POLL(35);
                     xs.set_unchecked(j + 1, xs.unchecked(j));
                     j -= 1;
                 }

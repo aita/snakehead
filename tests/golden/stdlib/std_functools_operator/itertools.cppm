@@ -42,6 +42,8 @@ import snakehead;
 
 namespace snk::itertools {
 
+using snakehead::operator*;
+
 template <class T> snakehead::list<T> _take(snakehead::Iterator<T>* it);
 
 }  // namespace snk::itertools
@@ -64,7 +66,7 @@ struct accumulate final : snakehead::Generator<T, snakehead::NoneType, snakehead
     using snakehead::Generator<T, snakehead::NoneType, snakehead::NoneType>::returned;
     snakehead::Iterator<T>* iterable = nullptr;
     snakehead::fn<T(T, T)> func;
-    std::variant<T, std::monostate> initial;
+    snakehead::Optional<T> initial;
     snakehead::Iterator<T>* it = nullptr;
     T total = snakehead::unset<T>();
     snakehead::list<T> first;
@@ -75,8 +77,7 @@ struct accumulate final : snakehead::Generator<T, snakehead::NoneType, snakehead
     snakehead::BaseException* hexc_1 = nullptr;
 
     accumulate(snakehead::Iterator<T>* iterable, snakehead::fn<T(T, T)> func = nullptr,
-            std::variant<T, std::monostate> initial =
-            std::variant<T, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<T> initial = snakehead::Optional<T>{snakehead::nothing});
 
     // L103: for: the body, to its next yield (false when it ends)
     bool body_1(T& out);
@@ -98,7 +99,7 @@ struct accumulate final : snakehead::Generator<T, snakehead::NoneType, snakehead
 };
 
 template <class T> accumulate<T>::accumulate(snakehead::Iterator<T>* iterable,
-        snakehead::fn<T(T, T)> func, std::variant<T, std::monostate> initial)
+        snakehead::fn<T(T, T)> func, snakehead::Optional<T> initial)
     : iterable(iterable),
       func(func),
       initial(initial)
@@ -111,7 +112,7 @@ template <class T> bool accumulate<T>::body_1(T& out)
     switch (tstate_1) {
     case 0:
         while (generator_1->next(element)) {
-            total = func == nullptr ? total + element : func(total, element);
+            total = func == snakehead::none ? total + element : func(total, element);
             // L105: yield total
             out = total;
             tstate_1 = 1;
@@ -141,8 +142,8 @@ template <class T> bool accumulate<T>::snk_h_step(T& out)
         return snakehead::detail::already_running();
     case 0:
         it = iterable;
-        if (initial.index() != 1) {
-            total = *std::get_if<0>(&initial);
+        if (initial != snakehead::none) {
+            total = *initial;
         } else {
             // L98: first = _take(it)
             _take_1 = ::snk::itertools::_take<T>(it);  SNK_LEAVE_PASS();

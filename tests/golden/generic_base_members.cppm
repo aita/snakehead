@@ -265,7 +265,7 @@ template <class T> T first(snakehead::list<Box<T>*> cs)
 // L79: def value_or[T](c: Box[T] | None, d: T) -> T:
 template <class T> T value_or(Box<T>* c, T d)
 {
-    return c != nullptr ? c->item : d;
+    return c != snakehead::none ? c->item : d;
 }
 
 // L102: def held() -> int:

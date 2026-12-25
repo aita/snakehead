@@ -585,7 +585,7 @@ void snk_h_top()
             snakehead::box(snakehead::Int(1)));  SNK_KEEP(_call1_1); SNK_GC();
     ::snk::threading::Thread* thread_1 =
             snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "change");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "change");
             SNK_KEEP(thread_1); SNK_CHECK_GC(84);
     snakehead::Any tmp_6 = snakehead::box(thread_1);  SNK_KEEP(tmp_6, thread_1); SNK_GC();
     snakehead::fn<void()> _call1_2 =
@@ -593,7 +593,7 @@ void snk_h_top()
             snakehead::box(snakehead::Int(2)));  SNK_KEEP(_call1_2); SNK_GC();
     ::snk::threading::Thread* thread_2 =
             snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_2,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "change");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "change");
             SNK_KEEP(thread_2); SNK_CHECK_GC(84);
     snakehead::Any tmp_7 = snakehead::box(thread_2);  SNK_KEEP(tmp_7, thread_2); SNK_GC();
     snakehead::store_global(::snk::threads_dynamic_shared::ts,
@@ -606,7 +606,7 @@ void snk_h_top()
             snakehead::load_global(::snk::threads_dynamic_shared::bad));  SNK_KEEP(_call1_3);
     ::snk::threading::Thread* thread_3 =
             snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_3,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "look");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "look");
             SNK_KEEP(thread_3); SNK_CHECK_GC(85);
     snakehead::Any tmp_8 = snakehead::box(thread_3);  SNK_KEEP(tmp_8, thread_3); SNK_GC();
     snakehead::fn<void()> _call1_4 =
@@ -614,7 +614,7 @@ void snk_h_top()
             snakehead::load_global(::snk::threads_dynamic_shared::bad));  SNK_KEEP(_call1_4);
     ::snk::threading::Thread* thread_4 =
             snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_4,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "look");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "look");
             SNK_KEEP(thread_4); SNK_CHECK_GC(85);
     snakehead::Any tmp_9 = snakehead::box(thread_4);  SNK_KEEP(tmp_9, thread_4); SNK_GC();
     snakehead::Any tmp_10 = snakehead::dyn::iadd(
@@ -630,7 +630,7 @@ void snk_h_top()
             snakehead::load_global(::snk::threads_dynamic_shared::out_));  SNK_KEEP(_call1_5);
     ::snk::threading::Thread* thread_5 =
             snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_5,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "step");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "step");
             SNK_KEEP(thread_5); SNK_CHECK_GC(86);
     snakehead::Any tmp_11 = snakehead::box(thread_5);  SNK_KEEP(tmp_11, thread_5); SNK_GC();
     snakehead::fn<void()> _call1_6 =
@@ -638,7 +638,7 @@ void snk_h_top()
             snakehead::load_global(::snk::threads_dynamic_shared::out_));  SNK_KEEP(_call1_6);
     ::snk::threading::Thread* thread_6 =
             snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_6,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "step");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "step");
             SNK_KEEP(thread_6); SNK_CHECK_GC(86);
     snakehead::Any tmp_12 = snakehead::box(thread_6);  SNK_KEEP(tmp_12, thread_6); SNK_GC();
     snakehead::Any tmp_13 = snakehead::dyn::iadd(

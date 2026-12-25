@@ -56,8 +56,7 @@ import urllib.parse;
 namespace snk::mimetypes {
 
 // L317: def __init__(self, filenames: list[str] | None = None, strict: bool = True) -> None:
-void MimeTypes::init_(std::variant<snakehead::list<snakehead::str>, std::monostate> filenames,
-        bool strict)
+void MimeTypes::init_(snakehead::Optional<snakehead::list<snakehead::str>> filenames, bool strict)
 {
     SNK_LIB_DEF_RECURSIVE(void);
     SNK_ROOTS(this, filenames, (snakehead::str) ext, (snakehead::str) type_,
@@ -68,8 +67,8 @@ void MimeTypes::init_(std::variant<snakehead::list<snakehead::str>, std::monosta
             (snakehead::shadow::ErasedWide) snk_held_43, (snakehead::str) name);
 
     if (!::snk::mimetypes::inited) {
-        ::snk::mimetypes::init(std::variant<snakehead::list<snakehead::str>, std::monostate>{
-                std::in_place_index<1>});  SNK_CHECK_GC(319);
+        ::snk::mimetypes::init(snakehead::Optional<snakehead::list<snakehead::str>>{
+                snakehead::nothing});  SNK_CHECK_GC(319);
     }
     encodings_map = snakehead::stored<snakehead::dict<snakehead::str, snakehead::str>>(this,
             ::snk::mimetypes::_encodings_map_default.copy());  SNK_GC();
@@ -114,10 +113,9 @@ void MimeTypes::init_(std::variant<snakehead::list<snakehead::str>, std::monosta
         }
     }
             SNK_DROP(ext, type_); SNK_CHECK(326);
-    if (filenames.index() != 1) {
+    if (filenames != snakehead::none) {
         {
-            auto&& snk_held_43 = *std::get_if<0>(&filenames);
-                    SNK_KEEP(snk_held_43, filenames); SNK_GC();
+            auto&& snk_held_43 = *filenames;  SNK_KEEP(snk_held_43, filenames); SNK_GC();
             for (snakehead::str name : snk_held_43) {  SNK_KEEP(name); SNK_GC_POLL(329);
                 read(name, strict);  SNK_CHECK(330);
             }
@@ -184,13 +182,11 @@ void MimeTypes::add_type(snakehead::str type_, snakehead::str ext, bool strict)
 //
 // Optional 'strict' argument when False adds a bunch of commonly found,
 // but non-standard types.
-std::pair<std::variant<snakehead::str, std::monostate>,
-        std::variant<snakehead::str, std::monostate>> MimeTypes::guess_type(snakehead::str url,
-        bool strict)
+std::pair<snakehead::Optional<snakehead::str>,
+        snakehead::Optional<snakehead::str>> MimeTypes::guess_type(snakehead::str url, bool strict)
 {
     SNK_LIB_FRAME(
-            std::pair<std::variant<snakehead::str, std::monostate>,
-            std::variant<snakehead::str, std::monostate>>);
+            std::pair<snakehead::Optional<snakehead::str>, snakehead::Optional<snakehead::str>>);
     SNK_ROOTS_IN(snakehead::ctx(), this, url, (::snk::urllib::parse::ParseResult*) p,
             (snakehead::str) scheme, (snakehead::Int) comma, (snakehead::Int) semi,
             (snakehead::str) type_);
@@ -203,8 +199,8 @@ std::pair<std::variant<snakehead::str, std::monostate>,
         url = p->path;  SNK_KEEP(url);
     } else {
         // L378: return self.guess_file_type(url, strict=strict)
-        std::pair<std::variant<snakehead::str, std::monostate>,
-                std::variant<snakehead::str, std::monostate>> guess_file_type_1 =
+        std::pair<snakehead::Optional<snakehead::str>,
+                snakehead::Optional<snakehead::str>> guess_file_type_1 =
                 guess_file_type(url, strict);  SNK_CHECK(378);
         return guess_file_type_1;
     }
@@ -212,8 +208,8 @@ std::pair<std::variant<snakehead::str, std::monostate>,
     if (scheme == "data") {
         snakehead::Int comma = url.find(",");  SNK_KEEP(comma);
         if (comma < 0) {
-            return {std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}};
+            return {snakehead::Optional<snakehead::str>{snakehead::nothing},
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}};
         }
         snakehead::Int semi = url.find(";", 0, comma);  SNK_KEEP(semi, comma);
         snakehead::str type_;  SNK_KEEP(type_);
@@ -225,14 +221,14 @@ std::pair<std::variant<snakehead::str, std::monostate>,
         if (type_.contains("=") || !type_.contains("/")) {
             type_ = "text/plain";  SNK_KEEP(type_);
         }
-        return {std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, type_},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}};
+        return {snakehead::Optional<snakehead::str>{snakehead::some, type_},
+                snakehead::Optional<snakehead::str>{snakehead::nothing}};
     }
             SNK_DROP(scheme);
 
     // L399: return self._guess_file_type(url, strict, lambda p: posixpath.splitext(p))
-    std::pair<std::variant<snakehead::str, std::monostate>,
-            std::variant<snakehead::str, std::monostate>> _guess_file_type_1 =
+    std::pair<snakehead::Optional<snakehead::str>,
+            snakehead::Optional<snakehead::str>> _guess_file_type_1 =
             _guess_file_type(url, strict, lambda_closure_0{});  SNK_CHECK(399);
     return _guess_file_type_1;
 }
@@ -242,13 +238,12 @@ std::pair<std::variant<snakehead::str, std::monostate>,
 // Guess the type of a file based on its path.
 //
 // Similar to guess_type(), but takes file path instead of URL.
-std::pair<std::variant<snakehead::str, std::monostate>,
-        std::variant<snakehead::str, std::monostate>> MimeTypes::guess_file_type(
-        snakehead::str path, bool strict)
+std::pair<snakehead::Optional<snakehead::str>,
+        snakehead::Optional<snakehead::str>> MimeTypes::guess_file_type(snakehead::str path,
+        bool strict)
 {
     SNK_LIB_FRAME(
-            std::pair<std::variant<snakehead::str, std::monostate>,
-            std::variant<snakehead::str, std::monostate>>);
+            std::pair<snakehead::Optional<snakehead::str>, snakehead::Optional<snakehead::str>>);
     SNK_ROOTS_IN(snakehead::ctx(), this, path);
 
     path =
@@ -256,25 +251,24 @@ std::pair<std::variant<snakehead::str, std::monostate>,
             std::variant<::snk::snakehead_files::PathLike*, snakehead::str>{std::in_place_index<1>,
             path}));  SNK_KEEP(path);
     // L407: return self._guess_file_type(path, strict, lambda p: os.path.splitext(p))
-    std::pair<std::variant<snakehead::str, std::monostate>,
-            std::variant<snakehead::str, std::monostate>> _guess_file_type_1 =
+    std::pair<snakehead::Optional<snakehead::str>,
+            snakehead::Optional<snakehead::str>> _guess_file_type_1 =
             _guess_file_type(path, strict, lambda_closure_1{});  SNK_CHECK(407);
     return _guess_file_type_1;
 }
 
 // L409: def _guess_file_type(self, path: str, strict: bool, splitext: Callable[[str], tuple[str,
 //         str]]) -> tuple[str | None, str | None]:
-std::pair<std::variant<snakehead::str, std::monostate>,
-        std::variant<snakehead::str, std::monostate>> MimeTypes::_guess_file_type(
-        snakehead::str path, bool strict,
+std::pair<snakehead::Optional<snakehead::str>,
+        snakehead::Optional<snakehead::str>> MimeTypes::_guess_file_type(snakehead::str path,
+        bool strict,
         snakehead::fn<std::pair<snakehead::str, snakehead::str>(snakehead::str)> splitext)
 {
     SNK_LIB_FRAME(
-            std::pair<std::variant<snakehead::str, std::monostate>,
-            std::variant<snakehead::str, std::monostate>>);
+            std::pair<snakehead::Optional<snakehead::str>, snakehead::Optional<snakehead::str>>);
     SNK_ROOTS_IN(snakehead::ctx(), this, splitext, (snakehead::shadow::ErasedWide) snk_held_44,
             (snakehead::str) ext_lower, (snakehead::str) item_1,
-            (std::variant<snakehead::str, std::monostate>) encoding,
+            (snakehead::Optional<snakehead::str>) encoding,
             (snakehead::dict<snakehead::str, snakehead::str>) types_map);
 
     // L411: base, ext = splitext(path)
@@ -298,14 +292,13 @@ std::pair<std::variant<snakehead::str, std::monostate>,
         ext = values_1.second;  SNK_KEEP(snk_held_44);
     }
             SNK_DROP(ext_lower);
-    std::variant<snakehead::str, std::monostate> encoding =
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
-            SNK_KEEP(encoding);
+    snakehead::Optional<snakehead::str> encoding =
+            snakehead::Optional<snakehead::str>{snakehead::nothing};  SNK_KEEP(encoding);
     if (encodings_map.contains(ext)) {
         // L417: encoding = self.encodings_map[ext]
         snakehead::str item_2{};
         SNK_REQUIRE(encodings_map.item(ext, item_2), 417);
-        encoding = std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, item_2};
+        encoding = snakehead::Optional<snakehead::str>{snakehead::some, item_2};
                 SNK_KEEP(encoding);
         // L418: base, ext = splitext(base)
         std::pair<snakehead::str, snakehead::str> result_3 = splitext(base);  SNK_CHECK(418);
@@ -323,20 +316,18 @@ std::pair<std::variant<snakehead::str, std::monostate>,
         // L422: return types_map[ext], encoding
         snakehead::str item_4{};
         SNK_REQUIRE(types_map.item(ext, item_4), 422);
-        return {std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, item_4},
-                encoding};
+        return {snakehead::Optional<snakehead::str>{snakehead::some, item_4}, encoding};
     } else if (strict) {
-        return {std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, encoding};
+        return {snakehead::Optional<snakehead::str>{snakehead::nothing}, encoding};
     }
     types_map = this->types_map.unchecked(0);  SNK_KEEP(types_map);
     if (types_map.contains(ext)) {
         // L427: return types_map[ext], encoding
         snakehead::str item_5{};
         SNK_REQUIRE(types_map.item(ext, item_5), 427);
-        return {std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, item_5},
-                encoding};
+        return {snakehead::Optional<snakehead::str>{snakehead::some, item_5}, encoding};
     } else {
-        return {std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, encoding};
+        return {snakehead::Optional<snakehead::str>{snakehead::nothing}, encoding};
     }
 }
 
@@ -393,19 +384,16 @@ snakehead::list<snakehead::str> MimeTypes::guess_all_extensions(snakehead::str t
 //
 // Optional 'strict' argument when false adds a bunch of commonly found,
 // but non-standard types.
-std::variant<snakehead::str, std::monostate> MimeTypes::guess_extension(snakehead::str type_,
-        bool strict)
+snakehead::Optional<snakehead::str> MimeTypes::guess_extension(snakehead::str type_, bool strict)
 {
-    SNK_LIB_FRAME(std::variant<snakehead::str, std::monostate>);
-    SNK_ROOTS_IN(snakehead::ctx(), this);
+    SNK_LIB_FRAME(snakehead::Optional<snakehead::str>);  SNK_ROOTS_IN(snakehead::ctx(), this);
 
     snakehead::list<snakehead::str> extensions = guess_all_extensions(type_, strict);
             SNK_CHECK(463);
     if (snakehead::len(extensions) == 0) {
-        return std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
+        return snakehead::Optional<snakehead::str>{snakehead::nothing};
     }
-    return std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-            extensions.unchecked(0)};
+    return snakehead::Optional<snakehead::str>{snakehead::some, extensions.unchecked(0)};
 }
 
 // L468: def read(self, filename: str, strict: bool = True) -> None:
@@ -427,9 +415,9 @@ void MimeTypes::read(snakehead::str filename, bool strict)
             ::snk::io::open(
             std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
             std::in_place_index<2>, filename}, "r", -1,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "utf-8"},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, true);
+            snakehead::Optional<snakehead::str>{snakehead::some, "utf-8"},
+            snakehead::Optional<snakehead::str>{snakehead::nothing},
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, true);
             SNK_DROP(filename); SNK_CHECK(476);
     ::snk::io::TextIOWrapper* tmp_1 =
             snakehead::overload_member<4>(open_1, "open", "TextIOWrapper",
@@ -572,18 +560,17 @@ std::pair<snakehead::str, snakehead::str> lambda_closure_1::operator()(snakehead
 //
 // Optional 'strict' argument when false adds a bunch of commonly found, but
 // non-standard types.
-SNK_SMALL std::pair<std::variant<snakehead::str, std::monostate>,
-        std::variant<snakehead::str, std::monostate>> guess_type(snakehead::str url, bool strict)
+SNK_SMALL std::pair<snakehead::Optional<snakehead::str>,
+        snakehead::Optional<snakehead::str>> guess_type(snakehead::str url, bool strict)
 {
     SNK_LIB_FRAME(
-            std::pair<std::variant<snakehead::str, std::monostate>,
-            std::variant<snakehead::str, std::monostate>>);
+            std::pair<snakehead::Optional<snakehead::str>, snakehead::Optional<snakehead::str>>);
     SNK_ROOTS_IN(snakehead::ctx(), url, (MimeTypes*) _database_1);
 
     // L521: return _database().guess_type(url, strict)
     MimeTypes* _database_1 = ::snk::mimetypes::_database();  SNK_KEEP(_database_1); SNK_CHECK(521);
-    std::pair<std::variant<snakehead::str, std::monostate>,
-            std::variant<snakehead::str, std::monostate>> guess_type_1 =
+    std::pair<snakehead::Optional<snakehead::str>,
+            snakehead::Optional<snakehead::str>> guess_type_1 =
             _database_1->guess_type(url, strict);  SNK_CHECK(521);
     return guess_type_1;
 }
@@ -592,19 +579,17 @@ SNK_SMALL std::pair<std::variant<snakehead::str, std::monostate>,
 // Guess the type of a file based on its path.
 //
 // Similar to guess_type(), but takes file path instead of URL.
-SNK_SMALL std::pair<std::variant<snakehead::str, std::monostate>,
-        std::variant<snakehead::str, std::monostate>> guess_file_type(snakehead::str path,
-        bool strict)
+SNK_SMALL std::pair<snakehead::Optional<snakehead::str>,
+        snakehead::Optional<snakehead::str>> guess_file_type(snakehead::str path, bool strict)
 {
     SNK_LIB_FRAME(
-            std::pair<std::variant<snakehead::str, std::monostate>,
-            std::variant<snakehead::str, std::monostate>>);
+            std::pair<snakehead::Optional<snakehead::str>, snakehead::Optional<snakehead::str>>);
     SNK_ROOTS_IN(snakehead::ctx(), path, (MimeTypes*) _database_1);
 
     // L529: return _database().guess_file_type(path, strict=strict)
     MimeTypes* _database_1 = ::snk::mimetypes::_database();  SNK_KEEP(_database_1); SNK_CHECK(529);
-    std::pair<std::variant<snakehead::str, std::monostate>,
-            std::variant<snakehead::str, std::monostate>> guess_file_type_1 =
+    std::pair<snakehead::Optional<snakehead::str>,
+            snakehead::Optional<snakehead::str>> guess_file_type_1 =
             _database_1->guess_file_type(path, strict);  SNK_CHECK(529);
     return guess_file_type_1;
 }
@@ -644,14 +629,14 @@ SNK_SMALL snakehead::list<snakehead::str> guess_all_extensions(snakehead::str ty
 //
 // Optional 'strict' argument when false adds a bunch of commonly found,
 // but non-standard types.
-std::variant<snakehead::str, std::monostate> guess_extension(snakehead::str type_, bool strict)
+snakehead::Optional<snakehead::str> guess_extension(snakehead::str type_, bool strict)
 {
-    SNK_LIB_FRAME(std::variant<snakehead::str, std::monostate>);
+    SNK_LIB_FRAME(snakehead::Optional<snakehead::str>);
     SNK_ROOTS_IN(snakehead::ctx(), type_, (MimeTypes*) _database_1);
 
     // L559: return _database().guess_extension(type, strict)
     MimeTypes* _database_1 = ::snk::mimetypes::_database();  SNK_KEEP(_database_1); SNK_CHECK(559);
-    std::variant<snakehead::str, std::monostate> guess_extension_1 =
+    snakehead::Optional<snakehead::str> guess_extension_1 =
             _database_1->guess_extension(type_, strict);  SNK_CHECK(559);
     return guess_extension_1;
 }
@@ -677,7 +662,7 @@ SNK_SMALL void add_type(snakehead::str type_, snakehead::str ext, bool strict)
 }
 
 // L576: def init(files: list[str] | None = None) -> None:
-void init(std::variant<snakehead::list<snakehead::str>, std::monostate> files)
+void init(snakehead::Optional<snakehead::list<snakehead::str>> files)
 {
     SNK_LIB_DEF_RECURSIVE(void);
 
@@ -687,18 +672,17 @@ void init(std::variant<snakehead::list<snakehead::str>, std::monostate> files)
             SNK_ROOTS(files, found, (MimeTypes*) db, (snakehead::shadow::ErasedWide) snk_held_47,
                     (snakehead::str) file);
     MimeTypes* db;
-    if (files.index() == 1 || found == nullptr) {
+    if (files == snakehead::none || found == snakehead::none) {
         db = snakehead::init_rooted(snakehead::make<MimeTypes>(),
-                std::variant<snakehead::list<snakehead::str>, std::monostate>{
-                std::in_place_index<1>}, true);  SNK_KEEP(db); SNK_CHECK_GC(583);
+                snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::nothing}, true);
+                SNK_KEEP(db); SNK_CHECK_GC(583);
 
-        if (files.index() == 1) {
-            files = std::variant<snakehead::list<snakehead::str>, std::monostate>{
-                    std::in_place_index<0>, ::snk::mimetypes::knownfiles};  SNK_KEEP(files);
+        if (files == snakehead::none) {
+            files = snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::some,
+                    ::snk::mimetypes::knownfiles};  SNK_KEEP(files);
         } else {
-            files = std::variant<snakehead::list<snakehead::str>, std::monostate>{
-                    std::in_place_index<0>, ::snk::mimetypes::knownfiles + *std::get_if<0>(&files)};
-                    SNK_KEEP(files, files); SNK_GC();
+            files = snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::some,
+                    ::snk::mimetypes::knownfiles + *files};  SNK_KEEP(files, files); SNK_GC();
         }
     } else {
         db = found;  SNK_KEEP(db);
@@ -706,7 +690,7 @@ void init(std::variant<snakehead::list<snakehead::str>, std::monostate> files)
             SNK_DROP(found);
 
     {
-        auto&& snk_held_47 = *std::get_if<0>(&files);  SNK_KEEP(snk_held_47, files); SNK_GC();
+        auto&& snk_held_47 = *files;  SNK_KEEP(snk_held_47, files); SNK_GC();
 
         for (snakehead::str file : snk_held_47) {  SNK_KEEP(file); SNK_GC_POLL(592);
 
@@ -747,12 +731,12 @@ SNK_SMALL MimeTypes* _database()
 {
     SNK_LIB_FRAME(MimeTypes*);  SNK_ROOTS_IN(snakehead::ctx(), (MimeTypes*) db);
 
-    if (::snk::mimetypes::_db == nullptr) {
-        ::snk::mimetypes::init(std::variant<snakehead::list<snakehead::str>, std::monostate>{
-                std::in_place_index<1>});  SNK_CHECK(605);
+    if (::snk::mimetypes::_db == snakehead::none) {
+        ::snk::mimetypes::init(snakehead::Optional<snakehead::list<snakehead::str>>{
+                snakehead::nothing});  SNK_CHECK(605);
     }
     MimeTypes* db = ::snk::mimetypes::_db;  SNK_KEEP(db);
-    if (!(db != nullptr)) {
+    if (!(db != snakehead::none)) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK(607);
     }
     return db;
@@ -763,17 +747,17 @@ SNK_SMALL MimeTypes* _database()
 namespace snk::mimetypes {
 
 // L611: def read_mime_types(file: str) -> dict[str, str] | None:
-std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> read_mime_types(
+snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> read_mime_types(
         snakehead::str file)
 {
-    SNK_LIB_FRAME(std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>);
+    SNK_LIB_FRAME(snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>);
     SNK_ROOTS_IN(snakehead::ctx(), file, (snakehead::stack<MimeTypes>) mimetypes_obj,
-            (std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>) result,
+            (snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>) result,
             (::snk::io::TextIOWrapper*) f, (snakehead::shadow::ErasedWide) snk_held_48,
             (MimeTypes*) db);
 
     snakehead::stack<MimeTypes> mimetypes_obj;  SNK_KEEP(mimetypes_obj);
-    std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> result = {};
+    snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> result = {};
             SNK_KEEP(result);
     bool returning = false;
     ::snk::io::TextIOWrapper* f;
@@ -785,18 +769,17 @@ std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> re
                 ::snk::io::open(
                 std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{
                 std::in_place_index<2>, file}, "r", -1,
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "utf-8"},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-                std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, true);
-                SNK_CHECK(613);
+                snakehead::Optional<snakehead::str>{snakehead::some, "utf-8"},
+                snakehead::Optional<snakehead::str>{snakehead::nothing},
+                snakehead::Optional<snakehead::str>{snakehead::nothing}, true);  SNK_CHECK(613);
         ::snk::io::TextIOWrapper* tmp_1 =
                 snakehead::overload_member<4>(open_1, "open", "TextIOWrapper",
                 "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
                 SNK_CHECK(613);
         f = tmp_1;  SNK_KEEP(f);
     } SNK_EXCEPT(snakehead::OSError) {
-        result = std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-                std::in_place_index<1>};  SNK_KEEP(result);
+        result = snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+                snakehead::nothing};  SNK_KEEP(result);
         returning = true;
     } SNK_END_GUARD  SNK_DROP(file); SNK_PASS();
     if (returning)
@@ -805,15 +788,15 @@ std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> re
         auto&& snk_held_48 = f;  SNK_KEEP(snk_held_48);
         SNK_WITH(snk_held_48, 616, ::snk::io::TextIOWrapper*) {
             MimeTypes* db = snakehead::init_rooted(mimetypes_obj.make(),
-                    std::variant<snakehead::list<snakehead::str>, std::monostate>{
-                    std::in_place_index<1>}, true);  SNK_KEEP(db); SNK_CHECK(617);
+                    snakehead::Optional<snakehead::list<snakehead::str>>{snakehead::nothing}, true);
+                    SNK_KEEP(db); SNK_CHECK(617);
             db->readfp(f, true);  SNK_CHECK(618);
             // L619: return db.types_map[1]
             snakehead::dict<snakehead::str, snakehead::str> item_1 =
                     snakehead::unfilled<snakehead::dict<snakehead::str, snakehead::str>>();
             SNK_REQUIRE(db->types_map.item(1, item_1), 619);
-            result = std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>{
-                    std::in_place_index<0>, item_1};  SNK_KEEP(result);
+            result = snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>>{
+                    snakehead::some, item_1};  SNK_KEEP(result);
         } SNK_END_WITH
     }
             SNK_PASS();

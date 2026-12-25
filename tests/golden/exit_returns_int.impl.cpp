@@ -71,7 +71,7 @@ SNK_SMALL snakehead::list<snakehead::str> Items::exit_(snakehead::BaseException*
 
     snakehead::Unrooted unrooted_;
             SNK_ROOTS(this, (snakehead::list<snakehead::str>) snk_u, (snakehead::str) tmp_1);
-    if (v != nullptr && snakehead::len(seen) != 0) {
+    if (v != snakehead::none && snakehead::len(seen) != 0) {
         // L36: self.seen.append(str(v))
         snakehead::list<snakehead::str> snk_u = seen;  SNK_KEEP(snk_u);
         snakehead::str tmp_1 = snakehead::exception_str(v);  SNK_KEEP(tmp_1); SNK_CHECK_GC(36);

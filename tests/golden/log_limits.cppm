@@ -20,6 +20,12 @@ export module log_limits;
 import snakehead;
 import _snakehead_log;
 
+namespace snk::log_limits {
+
+using snakehead::operator*;
+
+}  // namespace snk::log_limits
+
 export namespace snk::log_limits {
 
 inline constexpr const char* snk_file_ = "log_limits.py";

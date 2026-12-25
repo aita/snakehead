@@ -46,7 +46,7 @@ SNK_SMALL snakehead::Int whole(Node* x)
     SNK_DEF("whole", 27, snakehead::Int);
 
     Node* other = snakehead::load(x->other);
-    if (!(other != nullptr && snakehead::load(other->n) == snakehead::load(x->n) + 1)) {
+    if (!(other != snakehead::none && snakehead::load(other->n) == snakehead::load(x->n) + 1)) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK(29);
     }
     return snakehead::load(x->n);
@@ -438,7 +438,7 @@ void main()
                     snakehead::small(snk_h_v_k_112_14));  SNK_KEEP(_call1_1);
             ::snk::threading::Thread* thread_1 =
                     snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_1,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "moves");
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "moves");
                     SNK_DROP(_call1_1); SNK_CHECK(112);
             snk_h_comp_112_14.append(thread_1);
         }
@@ -457,7 +457,7 @@ void main()
                     snakehead::small(snk_h_v_k_113_15));  SNK_KEEP(_call1_2);
             ::snk::threading::Thread* thread_2 =
                     snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_2,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "slices");
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "slices");
                     SNK_DROP(_call1_2); SNK_CHECK(113);
             snk_h_comp_113_15.append(thread_2);
         }
@@ -470,7 +470,7 @@ void main()
     }
     for (::snk::threading::Thread* t_item_2 : threads) {  SNK_KEEP(t_item_2); SNK_GC();
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(116);
-        t->join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(117);
+        t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(117);
     }
             SNK_DROP(t, threads);
     // L118: print(len(MIDDLE), sorted([whole(x) for x in MIDDLE]) == list(range(SIZE)))

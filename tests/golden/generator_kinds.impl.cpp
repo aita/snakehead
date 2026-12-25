@@ -721,9 +721,9 @@ void main()
     SNK_DEF("main", 76, void);
 
     snakehead::Iterator<snakehead::Int>* g = snakehead::make<::snk::generator_kinds::count>(2);
-            SNK_ROOTS(g, (std::variant<snakehead::Int, std::monostate>) a,
-                    (std::variant<snakehead::Int, std::monostate>) b,
-                    (std::variant<snakehead::Int, std::monostate>) c,
+            SNK_ROOTS(g, (snakehead::Optional<snakehead::Int>) a,
+                    (snakehead::Optional<snakehead::Int>) b,
+                    (snakehead::Optional<snakehead::Int>) c,
                     (snakehead::Iterator<snakehead::str>*) w,
                     (std::variant<snakehead::Int, snakehead::str>) tmp_1,
                     (std::variant<snakehead::Int, snakehead::str>) tmp_2, (Animal*) an,
@@ -736,25 +736,22 @@ void main()
                     (snakehead::str) tmp_3, (snakehead::str) tmp_4, (snakehead::str) tmp_5,
                     (snakehead::Generator<Animal*, snakehead::NoneType, snakehead::NoneType>*) wr,
                     (Animal*) tmp_6);
-    std::variant<snakehead::Int, std::monostate> a =
-            snakehead::next_or(g,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+    snakehead::Optional<snakehead::Int> a =
+            snakehead::next_or(g, snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(a, g); SNK_CHECK_GC(78);
-    std::variant<snakehead::Int, std::monostate> b =
-            snakehead::next_or(g,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+    snakehead::Optional<snakehead::Int> b =
+            snakehead::next_or(g, snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(b, g); SNK_CHECK_GC(79);
-    std::variant<snakehead::Int, std::monostate> c =
-            snakehead::next_or(g,
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+    snakehead::Optional<snakehead::Int> c =
+            snakehead::next_or(g, snakehead::Optional<snakehead::Int>{snakehead::nothing});
             SNK_KEEP(c, g); SNK_DROP(g); SNK_CHECK_GC(80);
     snakehead::print(::snk::generator_kinds::union_text_(a), ::snk::generator_kinds::union_text_(b),
             ::snk::generator_kinds::union_text_(c));  SNK_DROP(b); SNK_CHECK_GC(81);
-    if (a.index() != 1) {
-        snakehead::print("first", *std::get_if<0>(&a) + 1);  SNK_KEEP(a); SNK_CHECK_GC(83);
+    if (a != snakehead::none) {
+        snakehead::print("first", *a + 1);  SNK_KEEP(a); SNK_CHECK_GC(83);
     }
             SNK_DROP(a);
-    if (c.index() == 1) {
+    if (c == snakehead::none) {
         snakehead::print("finished");  SNK_GC();
     }
             SNK_DROP(c);

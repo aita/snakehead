@@ -1,18 +1,18 @@
 snakehead-sourcemap 1
 file hashlib.cppm ../../stdlib/hashlib.py
-71 93 class _Hash:
-g 313
-314 93 class _Hash:
-g 319
-320 93 class _Hash:
-g 324
-325 93 class _Hash:
-g 332
-333 93 class _Hash:
-g 340
-341 93 class _Hash:
-g 343
-344 93 class _Hash:
+73 93 class _Hash:
+g 315
+316 93 class _Hash:
+g 321
+322 93 class _Hash:
+g 326
+327 93 class _Hash:
+g 334
+335 93 class _Hash:
+g 342
+343 93 class _Hash:
+g 345
+346 93 class _Hash:
 file hashlib.impl.cpp ../../stdlib/hashlib.py
 63 94 def __init__(self, algorithm: int, state: Any, digest_size: int) -> None:
 67 95 self._algorithm: int = algorithm
@@ -121,17 +121,17 @@ file hashlib.impl.cpp ../../stdlib/hashlib.py
 636 90 algorithms_available: set[str] = set(_NAMES)
 644 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
 file hmac.cppm ../../stdlib/hmac.py
-45 65 class HMAC:
-g 181
-182 65 class HMAC:
-g 193
-194 65 class HMAC:
-g 198
-199 65 class HMAC:
-g 201
-202 65 class HMAC:
-g 204
-205 65 class HMAC:
+47 65 class HMAC:
+g 183
+184 65 class HMAC:
+g 194
+195 65 class HMAC:
+g 199
+200 65 class HMAC:
+g 202
+203 65 class HMAC:
+g 205
+206 65 class HMAC:
 file hmac.impl.cpp ../../stdlib/hmac.py
 46 71 def __init__(self, key: bytes, msg: bytes | None = None, digestmod: Any = "") -> None:
 54 83 if not digestmod:

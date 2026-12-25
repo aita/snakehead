@@ -30,13 +30,13 @@ namespace snk::json::_encode {
 // L95: def __init__(self, ensure_ascii: bool, allow_nan: bool, sort_keys: bool, indent: str | None,
 //         item_separator: str, key_separator: str) -> None:
 void PlainEncoder::init_(bool ensure_ascii, bool allow_nan, bool sort_keys,
-        std::variant<snakehead::str, std::monostate> indent, snakehead::str item_separator,
+        snakehead::Optional<snakehead::str> indent, snakehead::str item_separator,
         snakehead::str key_separator)
 {
     this->ensure_ascii = ensure_ascii;
     this->allow_nan = allow_nan;
     this->sort_keys = sort_keys;
-    this->indent = snakehead::stored<std::variant<snakehead::str, std::monostate>>(this, indent);
+    this->indent = snakehead::stored<snakehead::Optional<snakehead::str>>(this, indent);
     this->item_separator = snakehead::stored<snakehead::str>(this, item_separator);
     this->key_separator = snakehead::stored<snakehead::str>(this, key_separator);
             SNK_ROOTS_IN(snakehead::ctx(), this);
@@ -46,25 +46,23 @@ void PlainEncoder::init_(bool ensure_ascii, bool allow_nan, bool sort_keys,
 
 // L104: def encode(self, o: Any) -> str | None:
 // o's JSON text, or None where json.encoder has to make it.
-std::variant<snakehead::str, std::monostate> PlainEncoder::encode(snakehead::Any o)
+snakehead::Optional<snakehead::str> PlainEncoder::encode(snakehead::Any o)
 {
-    SNK_LIB_FRAME(std::variant<snakehead::str, std::monostate>);
+    SNK_LIB_FRAME(snakehead::Optional<snakehead::str>);
 
-    std::variant<snakehead::str, std::monostate> result = {};
+    snakehead::Optional<snakehead::str> result = {};
     bool returning = false;  SNK_ROOTS_IN(snakehead::ctx(), this, o, result);
     out_ = snakehead::stored<snakehead::list<snakehead::str>>(this,
             snakehead::list<snakehead::str>());
     SNK_TRY {
         value(o, 0);  SNK_CHECK(108);
     } SNK_EXCEPT(Other_) {
-        result = std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
-                SNK_KEEP(result);
+        result = snakehead::Optional<snakehead::str>{snakehead::nothing};  SNK_KEEP(result);
         returning = true;
     } SNK_END_TRY
     if (returning)
         return result;  SNK_DROP(result);
-    return std::variant<snakehead::str, std::monostate>{std::in_place_index<0>,
-            snakehead::str("").join(out_)};
+    return snakehead::Optional<snakehead::str>{snakehead::some, snakehead::str("").join(out_)};
 }
 
 // L113: def string(self, s: str) -> None:
@@ -221,12 +219,12 @@ void PlainEncoder::array(snakehead::list<snakehead::Any> items, snakehead::Int l
     out_.append("[");
     separator_room = 0;
     snakehead::str separator = item_separator;
-    std::variant<snakehead::str, std::monostate> indent = this->indent;
+    snakehead::Optional<snakehead::str> indent = this->indent;
             SNK_ROOTS(this, items, level, out_, separator, indent, (snakehead::str) value_1,
                     (snakehead::str) newline, (snakehead::Any) o, (snakehead::str) value_2);
-    if (indent.index() != 1) {
+    if (indent != snakehead::none) {
         // L158: newline = "\n" + indent * (level + 1)
-        snakehead::str value_1 = *std::get_if<0>(&indent) * (level + 1);
+        snakehead::str value_1 = *indent * (level + 1);
                 SNK_KEEP(value_1, indent); SNK_CHECK_GC(158);
         snakehead::str newline = "\n" + value_1;  SNK_KEEP(newline); SNK_DROP(value_1); SNK_GC();
         separator = snakehead::own::append(separator, separator_room, newline);
@@ -243,10 +241,9 @@ void PlainEncoder::array(snakehead::list<snakehead::Any> items, snakehead::Int l
         value(o, level + 1);  SNK_CHECK(167);
     }
             SNK_DROP(separator);
-    if (indent.index() != 1) {
+    if (indent != snakehead::none) {
         // L169: out.append("\n" + indent * level)
-        snakehead::str value_2 = *std::get_if<0>(&indent) * level;
-                SNK_KEEP(value_2, indent); SNK_CHECK_GC(169);
+        snakehead::str value_2 = *indent * level;  SNK_KEEP(value_2, indent); SNK_CHECK_GC(169);
         out_.append("\n" + value_2);  SNK_DROP(value_2); SNK_GC();
     }
     out_.append("]");
@@ -271,16 +268,16 @@ void PlainEncoder::object(snakehead::dict<snakehead::str, snakehead::Any> items,
     out_.append("{");
     separator_room = 0;
     snakehead::str separator = item_separator;
-    std::variant<snakehead::str, std::monostate> indent = this->indent;
+    snakehead::Optional<snakehead::str> indent = this->indent;
             SNK_ROOTS(this, items, level, out_, separator, indent, (snakehead::str) value_1,
                     (snakehead::str) newline,
                     (snakehead::dict<snakehead::str, snakehead::Any>) snk_h_comp_188_20,
                     (snakehead::shadow::ErasedWide) snk_held_10, (snakehead::str) snk_h_v_k_188_20,
                     (snakehead::shadow::ErasedWide) snk_held_12,
                     (snakehead::shadow::ErasedWide) snk_held_11, (snakehead::str) value_2);
-    if (indent.index() != 1) {
+    if (indent != snakehead::none) {
         // L183: newline = "\n" + indent * (level + 1)
-        snakehead::str value_1 = *std::get_if<0>(&indent) * (level + 1);
+        snakehead::str value_1 = *indent * (level + 1);
                 SNK_KEEP(value_1, indent); SNK_CHECK_GC(183);
         snakehead::str newline = "\n" + value_1;  SNK_KEEP(newline); SNK_DROP(value_1); SNK_GC();
         separator = snakehead::own::append(separator, separator_room, newline);
@@ -319,10 +316,9 @@ void PlainEncoder::object(snakehead::dict<snakehead::str, snakehead::Any> items,
         }
     }
             SNK_DROP(separator); SNK_CHECK(189);
-    if (indent.index() != 1) {
+    if (indent != snakehead::none) {
         // L198: out.append("\n" + indent * level)
-        snakehead::str value_2 = *std::get_if<0>(&indent) * level;
-                SNK_KEEP(value_2, indent); SNK_CHECK_GC(198);
+        snakehead::str value_2 = *indent * level;  SNK_KEEP(value_2, indent); SNK_CHECK_GC(198);
         out_.append("\n" + value_2);  SNK_DROP(value_2); SNK_GC();
     }
     out_.append("}");

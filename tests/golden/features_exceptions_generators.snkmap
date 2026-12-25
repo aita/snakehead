@@ -53,15 +53,15 @@ l 179 180
 181 98 try:
 file contextlib.impl.cpp ../../stdlib/contextlib.py
 file features_exceptions_generators.cppm features_exceptions_generators.py
-62 12 class AppError(Exception):
-70 16 class NotFound(AppError):
-82 22 class Session:
-108 37 @contextmanager
-148 89 def counter(n: int) -> Generator[int, int, str]:
-176 100 def cleanup(n: int) -> Generator[int, None, None]:
-216 108 def inner(n: int) -> Iterator[int]:
-245 113 def outer(n: int) -> Iterator[int]:
-271 119 def throwing() -> Generator[int, None, None]:
+68 12 class AppError(Exception):
+76 16 class NotFound(AppError):
+88 22 class Session:
+114 37 @contextmanager
+154 89 def counter(n: int) -> Generator[int, int, str]:
+182 100 def cleanup(n: int) -> Generator[int, None, None]:
+222 108 def inner(n: int) -> Iterator[int]:
+251 113 def outer(n: int) -> Iterator[int]:
+277 119 def throwing() -> Generator[int, None, None]:
 file features_exceptions_generators.impl.cpp features_exceptions_generators.py
 29 17 def __init__(self, key: str) -> None:
 33 18 super().__init__("missing " + key)
@@ -163,49 +163,49 @@ l 710 724
 l 704 725
 f 694 726 79 chain_none
 729 128 def main() -> None:
-751 129 print(catch(-1), catch(0), catch(1), catch(4))
-761 130 chain()
-762 131 chain_none()
-764 133 with Session("s1") as s, Session("s2"):
-776 134 print("body", s.name)
-l 775 777
-779 133 with Session("s1") as s, Session("s2"):
-l 768 780
-783 135 with Session("sup", True):
-788 136 raise AppError("swallowed")
-l 786 790
-792 135 with Session("sup", True):
-793 137 print("after suppress")
-797 139 with tag("t") as name:
-801 140 print("inside", name)
-l 799 802
-804 142 g = counter(10)
-807 143 print(next(g))
-810 144 print(g.send(3))
-813 145 print(g.send(5))
-815 146 try:
-816 147 g.send(1)
-l 816 817
-818 149 print("stop")
-l 818 819
-821 151 c = cleanup(2)
-824 152 print(next(c), next(c))
-827 153 c.close()
-829 154 print(list(outer(3)))
-840 156 d = inner(2)
-843 157 print(next(d, -1), next(d, -1), next(d, -1))
-849 159 th = throwing()
-852 160 print(next(th))
-855 161 print(th.throw(ValueError("boom")))
-860 162 print(next(th, None))
-867 164 x: int | None = 4
-869 165 assert x is not None
-872 166 print(x + 1)
-873 167 assert len("abc") == 3, "length"
-876 168 assert 1 < 2
-879 169 assert False, "tail assert"
-f 730 880 128 main
-883 1 """Exceptions, context managers and generators, grouped: try/except/else/finally with
-887 172 main()
-f 884 888 1 <module>
-892 1 """Exceptions, context managers and generators, grouped: try/except/else/finally with
+750 129 print(catch(-1), catch(0), catch(1), catch(4))
+760 130 chain()
+761 131 chain_none()
+763 133 with Session("s1") as s, Session("s2"):
+775 134 print("body", s.name)
+l 774 776
+778 133 with Session("s1") as s, Session("s2"):
+l 767 779
+782 135 with Session("sup", True):
+787 136 raise AppError("swallowed")
+l 785 789
+791 135 with Session("sup", True):
+792 137 print("after suppress")
+796 139 with tag("t") as name:
+800 140 print("inside", name)
+l 798 801
+803 142 g = counter(10)
+806 143 print(next(g))
+809 144 print(g.send(3))
+812 145 print(g.send(5))
+814 146 try:
+815 147 g.send(1)
+l 815 816
+817 149 print("stop")
+l 817 818
+820 151 c = cleanup(2)
+823 152 print(next(c), next(c))
+826 153 c.close()
+828 154 print(list(outer(3)))
+839 156 d = inner(2)
+842 157 print(next(d, -1), next(d, -1), next(d, -1))
+848 159 th = throwing()
+851 160 print(next(th))
+854 161 print(th.throw(ValueError("boom")))
+859 162 print(next(th, None))
+865 164 x: int | None = 4
+867 165 assert x is not None
+870 166 print(x + 1)
+871 167 assert len("abc") == 3, "length"
+874 168 assert 1 < 2
+877 169 assert False, "tail assert"
+f 730 878 128 main
+881 1 """Exceptions, context managers and generators, grouped: try/except/else/finally with
+885 172 main()
+f 882 886 1 <module>
+890 1 """Exceptions, context managers and generators, grouped: try/except/else/finally with

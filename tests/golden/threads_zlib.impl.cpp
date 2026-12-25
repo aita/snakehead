@@ -211,7 +211,7 @@ void snk_h_top()
                     snk_h_v_s_44_10);  SNK_KEEP(_call1_1);
             ::snk::threading::Thread* thread_1 =
                     snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_1,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "pack");
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "pack");
                     SNK_DROP(_call1_1); SNK_CHECK(44);
             snk_h_comp_44_10.append(thread_1);
         }
@@ -222,7 +222,7 @@ void snk_h_top()
             SNK_KEEP(_call1_2);
     ::snk::threading::Thread* thread_2 =
             snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_2,
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "churn");
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, "churn");
             SNK_KEEP(thread_2); SNK_DROP(_call1_2); SNK_CHECK_GC(44);
     snakehead::store_global(::snk::threads_zlib::threads,
             snakehead::stored_own_global<snakehead::list<::snk::threading::Thread*>>(
@@ -242,7 +242,7 @@ void snk_h_top()
                     snakehead::small(snk_h_v_n_45_11));  SNK_KEEP(_call1_3);
             ::snk::threading::Thread* thread_3 =
                     snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call1_3,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "feed");
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "feed");
                     SNK_DROP(_call1_3); SNK_CHECK(45);
             snk_h_comp_45_11.append(thread_3);
         }
@@ -279,7 +279,7 @@ void snk_h_top()
             // L49: t.join()
             ::snk::threading::Thread* t_2 = snakehead::load_own_global(::snk::threads_zlib::t);
                     SNK_KEEP(t_2);
-            t_2->join(std::variant<double, std::monostate>{std::in_place_index<1>});
+            t_2->join(snakehead::Optional<double>{snakehead::nothing});
                     SNK_DROP(t_2); SNK_CHECK(49);
         }
     }

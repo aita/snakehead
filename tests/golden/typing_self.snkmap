@@ -120,23 +120,23 @@ f 490 494 93 lines
 569 144 if found is not None:
 571 145 print(found.radius, found.show())
 577 146 print(d.find("nope") is None, d.bigger(Dot("big").set_scale(50.0)).radius)
-595 147 s: Shape = d
-597 148 print(s.set_scale(1.0).show(), s.me.show(), Shape.make("s").set_scale(4.0).show())
-609 149 a = Shape("a").under(Shape("b").under(Shape("c")))
-614 150 print([n.name for n in a.chain()], len(a.twins()))
-629 151 with File() as f:
-638 152 print(f.write("hello"))
-l 631 640
-641 153 print(f.log)
-647 154 with File() as g, Resource() as h:
-663 155 g.write("x")
-664 156 h.log.append("y")
-l 660 665
-l 649 666
-668 157 print(g.log, h.log, [x for x in g.lines()])
-l 676 681
-l 682 683
-687 158 print(Vec.unit() + Vec(2, 3), Vec(1, 2).times(3))
-688 159 t = Tree(1, Tree(2), Tree(3, Tree(4)))
-694 160 print(t.total(), t.copy())
-f 505 698 138 main
+596 147 s: Shape = d
+598 148 print(s.set_scale(1.0).show(), s.me.show(), Shape.make("s").set_scale(4.0).show())
+610 149 a = Shape("a").under(Shape("b").under(Shape("c")))
+615 150 print([n.name for n in a.chain()], len(a.twins()))
+630 151 with File() as f:
+639 152 print(f.write("hello"))
+l 632 641
+642 153 print(f.log)
+648 154 with File() as g, Resource() as h:
+664 155 g.write("x")
+665 156 h.log.append("y")
+l 661 666
+l 650 667
+669 157 print(g.log, h.log, [x for x in g.lines()])
+l 677 682
+l 683 684
+688 158 print(Vec.unit() + Vec(2, 3), Vec(1, 2).times(3))
+689 159 t = Tree(1, Tree(2), Tree(3, Tree(4)))
+695 160 print(t.total(), t.copy())
+f 505 699 138 main

@@ -215,7 +215,7 @@ void main()
     SNK_ROOTS((snakehead::stack<Box>) box_obj, (snakehead::stack<Box>) box_obj_1,
             (snakehead::stack<Box>) box_obj_2, (snakehead::bytearray) ba,
             (snakehead::tuple_of<snakehead::Int>) some,
-            (std::pair<std::variant<snakehead::str, std::monostate>, snakehead::Int>) maybe,
+            (std::pair<snakehead::Optional<snakehead::str>, snakehead::Int>) maybe,
             (snakehead::str) kind_1, (snakehead::str) kind_2, (snakehead::str) kind_3,
             (snakehead::str) kind_4, (snakehead::str) kind_5, (snakehead::str) kind_6,
             (snakehead::str) kind_7, (snakehead::str) kind_8, (snakehead::str) kind_9,
@@ -235,10 +235,9 @@ void main()
             SNK_KEEP(ba); SNK_GC();
     snakehead::tuple_of<snakehead::Int> some = snakehead::tuple_of<snakehead::Int>{1, 2, 3};
             SNK_KEEP(some);
-    std::pair<std::variant<snakehead::str, std::monostate>, snakehead::Int> maybe =
-            std::pair<std::variant<snakehead::str, std::monostate>, snakehead::Int>{
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, 4};
-            SNK_KEEP(maybe);
+    std::pair<snakehead::Optional<snakehead::str>, snakehead::Int> maybe =
+            std::pair<snakehead::Optional<snakehead::str>, snakehead::Int>{
+            snakehead::Optional<snakehead::str>{snakehead::nothing}, 4};  SNK_KEEP(maybe);
     // L59: print(kind(b"a\x00"), "|", kind(b""), "|", kind(ba), "|", ba)
     snakehead::str kind_1 = ::snk::any_bytes_tuples::kind(
             snakehead::box(snakehead::bytes_literal<"a\000">()));

@@ -39,17 +39,19 @@ import snakehead_files;
 
 namespace snk::lzma {
 
+using snakehead::operator*;
+
 // L45: class _LzmaDecoder(Decoder):
 struct LzmaDecoder_ : ::snk::compression::_streams::Decoder {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Int _format{};
-    std::variant<snakehead::list<snakehead::Any>, std::monostate> _filters{};
+    snakehead::Optional<snakehead::list<snakehead::Any>> _filters{};
     snakehead::member<::snk::_lzma::LZMADecompressor> _stream{};
 
     // L46: def __init__(self, format: int, filters: list[Any] | None) -> None:
     SNK_SMALL void init_(snakehead::Int format,
-            std::variant<snakehead::list<snakehead::Any>, std::monostate> filters);
+            snakehead::Optional<snakehead::list<snakehead::Any>> filters);
 
     // L51: def decompress(self, data: bytes, max_length: int) -> bytes:
     SNK_SMALL snakehead::bytes decompress(snakehead::bytes data,
@@ -68,7 +70,7 @@ struct LzmaDecoder_ : ::snk::compression::_streams::Decoder {
     SNK_SMALL ::snk::compression::_streams::Decoder* another() override;
 
     // L66: def follows(self, data: bytes, max_length: int) -> bytes | None:
-    std::variant<snakehead::bytes, std::monostate> follows(snakehead::bytes data,
+    snakehead::Optional<snakehead::bytes> follows(snakehead::bytes data,
             snakehead::Int max_length) override;
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -138,12 +140,12 @@ struct LZMAFile : ::snk::compression::_streams::CompressedFile {
     void init_(
             std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
             snakehead::str> filename, snakehead::str mode = "r",
-            std::variant<snakehead::Int, std::monostate> format =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            snakehead::Int check = -1, std::variant<snakehead::Int, std::monostate> preset =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::list<snakehead::Any>, std::monostate> filters =
-            std::variant<snakehead::list<snakehead::Any>, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::Int> format =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing}, snakehead::Int check = -1,
+            snakehead::Optional<snakehead::Int> preset =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::list<snakehead::Any>> filters =
+            snakehead::Optional<snakehead::list<snakehead::Any>>{snakehead::nothing});
 
     // L148: def __enter__(self) -> "LZMAFile":
     SNK_SMALL LZMAFile* enter_();
@@ -166,18 +168,18 @@ inline snakehead::Any snk_u_ZuZuall_Zu{};
 std::variant<LZMAFile*, ::snk::io::TextIOWrapper*> open(
         std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
         snakehead::str> filename, snakehead::str mode = "rb",
-        std::variant<snakehead::Int, std::monostate> format =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-        snakehead::Int check = -1, std::variant<snakehead::Int, std::monostate> preset =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::list<snakehead::Any>, std::monostate> filters =
-        std::variant<snakehead::list<snakehead::Any>, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::str, std::monostate> encoding =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::str, std::monostate> errors =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::str, std::monostate> newline =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+        snakehead::Optional<snakehead::Int> format =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing}, snakehead::Int check = -1,
+        snakehead::Optional<snakehead::Int> preset =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing},
+        snakehead::Optional<snakehead::list<snakehead::Any>> filters =
+        snakehead::Optional<snakehead::list<snakehead::Any>>{snakehead::nothing},
+        snakehead::Optional<snakehead::str> encoding =
+        snakehead::Optional<snakehead::str>{snakehead::nothing},
+        snakehead::Optional<snakehead::str> errors =
+        snakehead::Optional<snakehead::str>{snakehead::nothing},
+        snakehead::Optional<snakehead::str> newline =
+        snakehead::Optional<snakehead::str>{snakehead::nothing});
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
@@ -205,10 +207,10 @@ inline const snakehead::dyn::Field snk_dyn_LzmaDecoder_p_fields_[] = {
          return snakehead::box(static_cast<LzmaDecoder_*>(o)->_filters); },
         [](snakehead::Object* o, const snakehead::Any& v) {
          const auto x =
-        snakehead::dyn::to_union<std::variant<snakehead::list<snakehead::Any>, std::monostate>>(v,
+        snakehead::dyn::to_union<snakehead::Optional<snakehead::list<snakehead::Any>>>(v,
         "list[Any] | None"); if (snakehead::raised()) return;
         static_cast<LzmaDecoder_*>(o)->_filters =
-        snakehead::stored<std::variant<snakehead::list<snakehead::Any>, std::monostate>>(o, x); }},
+        snakehead::stored<snakehead::Optional<snakehead::list<snakehead::Any>>>(o, x); }},
     {"_stream",
         [](snakehead::Object* o) -> snakehead::Any {
          return snakehead::box(static_cast<::snk::_lzma::LZMADecompressor*>(
@@ -228,8 +230,8 @@ inline const snakehead::dyn::Method snk_dyn_LzmaDecoder_p_methods_[] = {
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = snakehead::dyn::to_int(a[0]);
         const auto a1_ =
-        snakehead::dyn::to_union<std::variant<snakehead::list<snakehead::Any>, std::monostate>>(
-        a[1], "list[Any] | None"); if (snakehead::raised()) return snakehead::Any();
+        snakehead::dyn::to_union<snakehead::Optional<snakehead::list<snakehead::Any>>>(a[1],
+        "list[Any] | None"); if (snakehead::raised()) return snakehead::Any();
         static_cast<LzmaDecoder_*>(o)->init_(a0_, a1_); return snakehead::Any(); }},
     {"decompress", snk_dyn_LzmaDecoder_p_params1_, 2,
         [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
@@ -264,8 +266,8 @@ inline const snakehead::dyn::ClassTable snk_dyn_LzmaDecoder_p_{&LzmaDecoder_::de
         []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {
          const auto a0_ = snakehead::dyn::to_int(a[0]);
         const auto a1_ =
-        snakehead::dyn::to_union<std::variant<snakehead::list<snakehead::Any>, std::monostate>>(
-        a[1], "list[Any] | None"); if (snakehead::raised()) return snakehead::Any();
+        snakehead::dyn::to_union<snakehead::Optional<snakehead::list<snakehead::Any>>>(a[1],
+        "list[Any] | None"); if (snakehead::raised()) return snakehead::Any();
         return snakehead::box(static_cast<const snakehead::Object*>(
         snakehead::init(snakehead::make<LzmaDecoder_>(), a0_, a1_))); }, "_LzmaDecoder.__init__", 0,
         nullptr, 0, &snakehead::dyn::clone_object<LzmaDecoder_>};

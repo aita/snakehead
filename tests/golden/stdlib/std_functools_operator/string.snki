@@ -2,4 +2,4 @@ snakehead-interface 1
 module string (../../stdlib/string.py)
 imports 
 def capwords(s: str, sep: str | None) -> str: may raise ValueError; may allocate; escapes sep
-cpp-interface 9abc0d7907ede8d75f3a61821703e3e5
+cpp-interface a8c47038820120ff0afb621a82d06bd7

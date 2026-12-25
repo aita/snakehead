@@ -206,8 +206,8 @@ SNK_SMALL bool timedelta::snk_u_ZuZult_Zu(timedelta* other)
 {
     SNK_DEF("__lt__", 68, bool);
 
-    return std::pair<snakehead::Int, snakehead::Int>{days,
-            seconds} < std::pair<snakehead::Int, snakehead::Int>{other->days, other->seconds};
+    return std::pair<snakehead::Int, snakehead::Int>{days, seconds} <
+            std::pair<snakehead::Int, snakehead::Int>{other->days, other->seconds};
 }
 
 // (object.__str__: its __repr__)

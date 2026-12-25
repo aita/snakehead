@@ -1351,7 +1351,8 @@ snakehead::tuple_of<snakehead::Any> unpack_from(
     snakehead::Int size = std::get<1>(_groups_1);  SNK_KEEP(size, _groups_1);
     snakehead::Int at = ::snk::struct_::_index(offset);  SNK_KEEP(at); SNK_CHECK(441);
     if (!((-std::int64_t{9223372036854775807} - 1) <= at &&
-            at < (
+            at <
+            (
             []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
             &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}};
             return snakehead::bigint::constant_int(k); }()))) {
@@ -1443,7 +1444,8 @@ void pack_into(std::variant<snakehead::bytes, snakehead::str> format, snakehead:
     ::snk::struct_::_count("pack_into", _expected_1, snakehead::len(values));  SNK_CHECK(474);
     snakehead::Int index = ::snk::struct_::_index(offset);  SNK_KEEP(index); SNK_CHECK(475);
     if (!((-std::int64_t{9223372036854775807} - 1) <= index &&
-            index < (
+            index <
+            (
             []() noexcept { static constexpr snakehead::bigint::Constant<3> k{
             &snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}};
             return snakehead::bigint::constant_int(k); }()))) {

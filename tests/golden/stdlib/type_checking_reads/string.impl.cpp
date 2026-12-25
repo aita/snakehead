@@ -163,38 +163,36 @@ snakehead::str Template::_substitute(snakehead::dict<snakehead::str, snakehead::
 // The template with each $placeholder replaced by mapping[id]: a missing id is a
 // KeyError, an invalid placeholder a ValueError, as in CPython.
 SNK_SMALL snakehead::str Template::substitute(
-        std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> mapping)
+        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> mapping)
 {
     SNK_LIB_FRAME(snakehead::str);  SNK_ROOTS_IN(snakehead::ctx(), this, mapping);
 
-    if (mapping.index() == 1) {
+    if (mapping == snakehead::none) {
         // L149: return self._substitute({}, False)
         snakehead::str _substitute_1 = _substitute(
                 snakehead::dict<snakehead::str, snakehead::str>(), false);  SNK_CHECK(149);
         return _substitute_1;
     }
     // L150: return self._substitute(mapping, False)
-    snakehead::str _substitute_2 = _substitute(*std::get_if<0>(&mapping), false);
-            SNK_KEEP(mapping); SNK_CHECK(150);
+    snakehead::str _substitute_2 = _substitute(*mapping, false);  SNK_KEEP(mapping); SNK_CHECK(150);
     return _substitute_2;
 }
 
 // L152: def safe_substitute(self, mapping: dict[str, str] | None = None, /) -> str:
 // As substitute(), but a missing id and an invalid placeholder stay as written.
 SNK_SMALL snakehead::str Template::safe_substitute(
-        std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> mapping)
+        snakehead::Optional<snakehead::dict<snakehead::str, snakehead::str>> mapping)
 {
     SNK_LIB_FRAME(snakehead::str);  SNK_ROOTS_IN(snakehead::ctx(), this, mapping);
 
-    if (mapping.index() == 1) {
+    if (mapping == snakehead::none) {
         // L155: return self._substitute({}, True)
         snakehead::str _substitute_1 = _substitute(
                 snakehead::dict<snakehead::str, snakehead::str>(), true);  SNK_CHECK(155);
         return _substitute_1;
     }
     // L156: return self._substitute(mapping, True)
-    snakehead::str _substitute_2 = _substitute(*std::get_if<0>(&mapping), true);
-            SNK_KEEP(mapping); SNK_CHECK(156);
+    snakehead::str _substitute_2 = _substitute(*mapping, true);  SNK_KEEP(mapping); SNK_CHECK(156);
     return _substitute_2;
 }
 

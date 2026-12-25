@@ -81,7 +81,7 @@ SNK_SMALL snakehead::Int helper()
 SNK_SMALL snakehead::Int no_later()
 {
     Later* found = nullptr;
-    return found == nullptr ? snakehead::Int(0) : snakehead::Int(1);
+    return found == snakehead::none ? snakehead::Int(0) : snakehead::Int(1);
 }
 
 // L79: def load() -> int:
@@ -201,8 +201,8 @@ void snk_h_top()
     ::snk::initorder::DOUBLE = snakehead::stored_global<snakehead::Int>(::snk::sizes::SIZE * 2);
     ::snk::initorder::TRIPLE = snakehead::stored_global<snakehead::Int>(::snk::sizes::SIZE * 3);
     ::snk::initorder::NOTHING =
-            snakehead::stored_global<std::variant<snakehead::list<snakehead::Int>, std::monostate>>(
-            std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<1>});
+            snakehead::stored_global<snakehead::Optional<snakehead::list<snakehead::Int>>>(
+            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
     // L26: KINDS: frozenset[str] = frozenset(["a", "b"])
     snakehead::frozenset<snakehead::str> tmp_1 =
             snakehead::frozenset_of(snakehead::list<snakehead::str>{"a", "b"});

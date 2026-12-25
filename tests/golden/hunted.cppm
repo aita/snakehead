@@ -20,6 +20,12 @@ export module hunted;
 
 import snakehead;
 
+namespace snk::hunted {
+
+using snakehead::operator*;
+
+}  // namespace snk::hunted
+
 export namespace snk::hunted {
 
 inline constexpr const char* snk_file_ = "hunted.py";
@@ -45,7 +51,7 @@ inline std::string enum_flag_name_(Perm c)
     return snakehead::flag_name(static_cast<std::int64_t>(c), values, names, 3);
 }
 
-inline std::variant<snakehead::str, std::monostate> enum_name_or_none_(Perm c)
+inline snakehead::Optional<snakehead::str> enum_name_or_none_(Perm c)
 {
     std::string name = enum_flag_name_(c);
     if (name.empty())
@@ -109,9 +115,8 @@ inline Perm operator^(Perm a, Perm b) {
          return static_cast<Perm>(static_cast<std::int64_t>(a) ^ static_cast<std::int64_t>(b)); }
 inline Perm enum_invert_(Perm a) { return static_cast<Perm>(static_cast<std::int64_t>(a) ^ 7); }
 inline bool enum_contains_(Perm whole,
-        Perm part) {
-         return (static_cast<std::int64_t>(whole) & static_cast<std::int64_t>(
-        part)) == static_cast<std::int64_t>(part); }
+        Perm part) { return (static_cast<std::int64_t>(whole) & static_cast<std::int64_t>(part)) ==
+        static_cast<std::int64_t>(part); }
 
 // a value's members of one bit in definition order, and its bits (iterating and len() of a value)
 inline snakehead::list<Perm> enum_value_members_(Perm v)
@@ -166,7 +171,7 @@ inline std::string enum_flag_name_(Bits c)
     return snakehead::flag_name(static_cast<std::int64_t>(c), values, names, 2);
 }
 
-inline std::variant<snakehead::str, std::monostate> enum_name_or_none_(Bits c)
+inline snakehead::Optional<snakehead::str> enum_name_or_none_(Bits c)
 {
     std::string name = enum_flag_name_(c);
     if (name.empty())
@@ -210,9 +215,8 @@ inline Bits operator^(Bits a, Bits b) {
 inline Bits enum_invert_(Bits a) {
          return static_cast<Bits>(snakehead::flag_invert(static_cast<std::int64_t>(a), 3)); }
 inline bool enum_contains_(Bits whole,
-        Bits part) {
-         return (static_cast<std::int64_t>(whole) & static_cast<std::int64_t>(
-        part)) == static_cast<std::int64_t>(part); }
+        Bits part) { return (static_cast<std::int64_t>(whole) & static_cast<std::int64_t>(part)) ==
+        static_cast<std::int64_t>(part); }
 
 // a value's members of one bit in definition order, and its bits (iterating and len() of a value)
 inline snakehead::list<Bits> enum_value_members_(Bits v)
@@ -357,8 +361,8 @@ struct Tree : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::str name{};
-    std::variant<snakehead::list<Tree*>, std::monostate> kids{};
-    std::variant<snakehead::dict<snakehead::str, snakehead::Int>, std::monostate> tags{};
+    snakehead::Optional<snakehead::list<Tree*>> kids{};
+    snakehead::Optional<snakehead::dict<snakehead::str, snakehead::Int>> tags{};
 
     // L188: def __init__(self, name: str) -> None:
     SNK_SMALL void init_(snakehead::str name);
@@ -395,14 +399,14 @@ struct Twig : snakehead::Object {
 // L242: def accumulate() -> Generator[int, int | None, None]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct accumulate final
-        : snakehead::Generator<snakehead::Int, std::variant<snakehead::Int, std::monostate>,
+        : snakehead::Generator<snakehead::Int, snakehead::Optional<snakehead::Int>,
         snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     snakehead::Int total;
-    std::variant<snakehead::Int, std::monostate> x;
+    snakehead::Optional<snakehead::Int> x;
 
     accumulate();
 
@@ -422,7 +426,7 @@ struct accumulate final
 // L252: def accumulate_twice() -> Generator[int, int | None, None]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct accumulate_twice final
-        : snakehead::Generator<snakehead::Int, std::variant<snakehead::Int, std::monostate>,
+        : snakehead::Generator<snakehead::Int, snakehead::Optional<snakehead::Int>,
         snakehead::NoneType> {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;

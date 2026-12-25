@@ -17,6 +17,12 @@ export module nonlocal_narrowed_lazily;
 
 import snakehead;
 
+namespace snk::nonlocal_narrowed_lazily {
+
+using snakehead::operator*;
+
+}  // namespace snk::nonlocal_narrowed_lazily
+
 export namespace snk::nonlocal_narrowed_lazily {
 
 inline constexpr const char* snk_file_ = "nonlocal_narrowed_lazily.py";
@@ -26,29 +32,29 @@ inline bool snk_h_set_h{};
 
 // L6: def f() -> int:
 struct f_closure_0 {
-    snakehead::Cell<std::variant<snakehead::Int, std::monostate>>* x;
+    snakehead::Cell<snakehead::Optional<snakehead::Int>>* x;
     snakehead::Int operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L5: def outer(x: int | None) -> int:
-snakehead::Int outer(std::variant<snakehead::Int, std::monostate> x_arg);
+snakehead::Int outer(snakehead::Optional<snakehead::Int> x_arg);
 
 // L21: def f() -> int:
 struct f_closure_1 {
-    snakehead::Cell<std::variant<snakehead::Int, std::monostate>>* x;
+    snakehead::Cell<snakehead::Optional<snakehead::Int>>* x;
     snakehead::Int operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L20: def two(x: int | None) -> int:
-snakehead::Int two(std::variant<snakehead::Int, std::monostate> x_arg);
+snakehead::Int two(snakehead::Optional<snakehead::Int> x_arg);
 
 // L37: def clear() -> None:
 struct clear_closure_2 {
-    snakehead::Cell<std::variant<snakehead::Int, std::monostate>>* x;
+    snakehead::Cell<snakehead::Optional<snakehead::Int>>* x;
     void operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
@@ -59,7 +65,7 @@ snakehead::Int f();
 
 // L51: def clear() -> None:
 struct clear_closure_3 {
-    snakehead::Cell<std::variant<snakehead::Int, std::monostate>>* x;
+    snakehead::Cell<snakehead::Optional<snakehead::Int>>* x;
     void operator()();
 
     void trace_fields(snakehead::Tracer& t) const;

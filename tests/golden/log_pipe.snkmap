@@ -1,15 +1,15 @@
 snakehead-sourcemap 1
 file _snakehead_log.cppm ../../stdlib/_snakehead_log.py
-92 129 class Record:
-183 173 class _BuiltIn:
-198 207 class _Planned:
-213 226 class _Streamed:
-237 238 class _Std:
-256 316 class _Pipe:
-274 342 class _State:
-293 427 class Capture:
-312 441 class _Capturing:
-333 469 class Logger:
+98 129 class Record:
+189 173 class _BuiltIn:
+204 207 class _Planned:
+219 226 class _Streamed:
+243 238 class _Std:
+262 316 class _Pipe:
+280 342 class _State:
+299 427 class Capture:
+318 441 class _Capturing:
+339 469 class Logger:
 file _snakehead_log.impl.cpp ../../stdlib/_snakehead_log.py
 55 145 def with_values(self) -> Record:
 60 147 return self._with_values({})
@@ -184,50 +184,50 @@ l 210 214
 804 377 thread = _thread()
 805 378 stack = _state.stacks.get(thread)
 809 379 sink = stack[-1] if stack is not None else _state.sink
-820 380 sink(Record(_now(), level, logger, msg, values, file, line, func, thread, "", "", ""))
-l 804 822
-823 382 _sink_raised(e)
-l 823 824
-825 384 _leave_sink()
-l 825 826
-835 387 def _push(sink: Sink) -> None:
-841 388 b = _known(sink)
-842 389 thread = _thread()
-843 390 stack = _state.stacks.get(thread)
-845 391 if stack is None:
-846 392 _state.stacks[thread] = [sink]
-849 394 stack.append(sink)
-852 395 _set_deliver(_deliver)
-853 396 _push_route(b.plan, b.low)
-857 399 def _pop() -> None:
-861 400 _pop_route()
-862 401 thread = _thread()
-863 402 stack = _state.stacks.get(thread)
-865 403 if stack is not None:
-866 404 stack.pop()
-867 405 if not stack:
-868 406 del _state.stacks[thread]
-879 453 def capture() -> _Capturing:
-881 455 return _Capturing()
-889 464 def _untyped() -> None:
-895 465 raise TypeError("snakehead.log: a call that logs is made where the program is compiled, which needs the Logger's type: annotate it (x: log.Logger)")
-906 515 def _logger(name: str, values: dict[str, Any]) -> Logger:
-909 516 return Logger(name, values)
-913 519 def debug(msg: str, /) -> None:
-917 520 _untyped()
-918 521 _deliver({}, "", DEBUG, msg, "", 0, "")
-923 524 def info(msg: str, /) -> None:
-927 525 _untyped()
-928 526 _deliver({}, "", INFO, msg, "", 0, "")
-933 552 def logger(name: str, /) -> Logger:
-937 553 return _logger(name, {})
-941 185 _made: Final[list[_BuiltIn]] = []
-949 348 _state: Final = _State()
-951 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
-965 185 _made: Final[list[_BuiltIn]] = []
+819 380 sink(Record(_now(), level, logger, msg, values, file, line, func, thread, "", "", ""))
+l 804 821
+822 382 _sink_raised(e)
+l 822 823
+824 384 _leave_sink()
+l 824 825
+834 387 def _push(sink: Sink) -> None:
+840 388 b = _known(sink)
+841 389 thread = _thread()
+842 390 stack = _state.stacks.get(thread)
+844 391 if stack is None:
+845 392 _state.stacks[thread] = [sink]
+848 394 stack.append(sink)
+851 395 _set_deliver(_deliver)
+852 396 _push_route(b.plan, b.low)
+856 399 def _pop() -> None:
+860 400 _pop_route()
+861 401 thread = _thread()
+862 402 stack = _state.stacks.get(thread)
+864 403 if stack is not None:
+865 404 stack.pop()
+866 405 if not stack:
+867 406 del _state.stacks[thread]
+878 453 def capture() -> _Capturing:
+880 455 return _Capturing()
+888 464 def _untyped() -> None:
+894 465 raise TypeError("snakehead.log: a call that logs is made where the program is compiled, which needs the Logger's type: annotate it (x: log.Logger)")
+905 515 def _logger(name: str, values: dict[str, Any]) -> Logger:
+908 516 return Logger(name, values)
+912 519 def debug(msg: str, /) -> None:
+916 520 _untyped()
+917 521 _deliver({}, "", DEBUG, msg, "", 0, "")
+922 524 def info(msg: str, /) -> None:
+926 525 _untyped()
+927 526 _deliver({}, "", INFO, msg, "", 0, "")
+932 552 def logger(name: str, /) -> Logger:
+936 553 return _logger(name, {})
+940 185 _made: Final[list[_BuiltIn]] = []
+948 348 _state: Final = _State()
+950 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
+964 185 _made: Final[list[_BuiltIn]] = []
 file log_pipe.cppm log_pipe.py
 0 62 main()
-23 6 class Out:
+29 6 class Out:
 file log_pipe.impl.cpp log_pipe.py
 0 62 main()
 21 7 def write(self, s: str, /) -> int:
@@ -256,28 +256,28 @@ f 84 93 29 breaks
 105 37 return v if isinstance(v, int) else -1
 f 97 113 35 number
 116 40 def main() -> None:
-155 41 out = log.Text(Out(), time=False)
-159 42 log.configure(sink=log.pipe(out, unchanged, no_heartbeat, adds, unchanged))
-169 43 log.info("first", a=1, secret="s")
-180 44 log.info("heartbeat")
-192 45 log.debug("not wanted")
-204 46 log.configure(sink=log.pipe(out, no_peer, breaks))
-213 47 log.info("masked", peer="10.0.0.7", b=2)
-224 48 log.info("never written unmasked", card="1234")
-236 49 log.info("nor this", card="5678")
-248 50 log.info("the next one is", b=3)
-260 51 log.configure(sink=log.pipe(out), redact=["B", "stra\u00dfe"])
-270 52 log.info("another list", b=1, password="p", d={"STRA\u1e9eE": 1, "B": [2]})
-287 53 log.configure(redact=[])
-295 54 log.info("none", b=1, password="p")
-307 55 with log.capture() as cap:
-312 56 log.info("kept", a=1, b=2)
-l 309 325
-327 55 with log.capture() as cap:
-330 57 r = cap.records[0].with_values(b=3, c=4)
-340 58 print(sorted(r.values), number(r, "a"), number(r, "b"), number(cap.records[0], "b"), r.msg == "kept", r.line == cap.records[0].line)
-f 117 352 40 main
-355 3 from snakehead import log
-f 356 360 1 <module>
-378 40 def main() -> None:
-383 62 main()
+137 41 out = log.Text(Out(), time=False)
+141 42 log.configure(sink=log.pipe(out, unchanged, no_heartbeat, adds, unchanged))
+150 43 log.info("first", a=1, secret="s")
+161 44 log.info("heartbeat")
+172 45 log.debug("not wanted")
+183 46 log.configure(sink=log.pipe(out, no_peer, breaks))
+191 47 log.info("masked", peer="10.0.0.7", b=2)
+202 48 log.info("never written unmasked", card="1234")
+213 49 log.info("nor this", card="5678")
+224 50 log.info("the next one is", b=3)
+235 51 log.configure(sink=log.pipe(out), redact=["B", "stra\u00dfe"])
+244 52 log.info("another list", b=1, password="p", d={"STRA\u1e9eE": 1, "B": [2]})
+260 53 log.configure(redact=[])
+267 54 log.info("none", b=1, password="p")
+279 55 with log.capture() as cap:
+284 56 log.info("kept", a=1, b=2)
+l 281 295
+297 55 with log.capture() as cap:
+300 57 r = cap.records[0].with_values(b=3, c=4)
+310 58 print(sorted(r.values), number(r, "a"), number(r, "b"), number(cap.records[0], "b"), r.msg == "kept", r.line == cap.records[0].line)
+f 117 322 40 main
+325 3 from snakehead import log
+f 326 330 1 <module>
+348 40 def main() -> None:
+353 62 main()

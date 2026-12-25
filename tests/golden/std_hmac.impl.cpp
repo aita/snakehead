@@ -30,9 +30,9 @@ void main()
             (snakehead::bytes) digest_2, (::snk::hmac::HMAC*) new_1, (snakehead::bytes) digest_3,
             (snakehead::bytes) key_1, (snakehead::Any) tmp_1, (::snk::hmac::HMAC*) new_2,
             (snakehead::str) hexdigest_3, (snakehead::bytes) key_2,
-            (std::variant<snakehead::bytes, std::monostate>) msg, (snakehead::Any) tmp_2,
+            (snakehead::Optional<snakehead::bytes>) msg, (snakehead::Any) tmp_2,
             (::snk::hmac::HMAC*) new_3, (snakehead::bytes) digest_4, (snakehead::bytes) digest_5,
-            (snakehead::bytes) key_3, (std::variant<snakehead::bytes, std::monostate>) msg_1,
+            (snakehead::bytes) key_3, (snakehead::Optional<snakehead::bytes>) msg_1,
             (snakehead::Any) tmp_3, (::snk::hmac::HMAC*) new_4, (snakehead::str) snk_u_4,
             (::snk::hmac::HMAC*) hmac_1, (snakehead::bytes) digest_6, (snakehead::str) snk_u_5);
 
@@ -61,7 +61,7 @@ void main()
         for (snakehead::str name : snk_held_2) {  SNK_KEEP(name); SNK_GC_POLL(9);
             for (snakehead::bytes key : keys) {  SNK_KEEP(key); SNK_GC_POLL(10);
                 ::snk::hmac::HMAC* h = ::snk::hmac::new_(key,
-                        std::variant<snakehead::bytes, std::monostate>{std::in_place_index<0>,
+                        snakehead::Optional<snakehead::bytes>{snakehead::some,
                         snakehead::bytes_literal<"what is said">()}, snakehead::box(name));
                         SNK_KEEP(h, name); SNK_CHECK(11);
                 // L12: print(h.name, h.digest_size, h.block_size, h.hexdigest())
@@ -85,7 +85,7 @@ void main()
                 bool snk_u_3 = hexdigest_2 == digest_1.hex();  SNK_DROP(digest_1, hexdigest_2);
                 snakehead::bytes digest_2 = other->digest();  SNK_KEEP(digest_2); SNK_CHECK(15);
                 ::snk::hmac::HMAC* new_1 = ::snk::hmac::new_(key,
-                        std::variant<snakehead::bytes, std::monostate>{std::in_place_index<0>,
+                        snakehead::Optional<snakehead::bytes>{snakehead::some,
                         snakehead::bytes_literal<"what is said">()}, snakehead::box(name));
                         SNK_KEEP(new_1, name); SNK_CHECK(15);
                 snakehead::bytes digest_3 = new_1->digest();
@@ -115,13 +115,13 @@ void main()
             : snakehead::dyn::to_bool(a[1])); if (snakehead::raised()) return snakehead::Any();
             return snakehead::box(f(a0_, a1_)); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
     ::snk::hmac::HMAC* new_2 = ::snk::hmac::new_(key_1,
-            std::variant<snakehead::bytes, std::monostate>{std::in_place_index<1>}, tmp_1);
+            snakehead::Optional<snakehead::bytes>{snakehead::nothing}, tmp_1);
             SNK_KEEP(new_2); SNK_CHECK(17);
     snakehead::str hexdigest_3 = new_2->hexdigest();  SNK_KEEP(hexdigest_3); SNK_CHECK(17);
     snakehead::bytes key_2 = snakehead::bytes_literal<"key">();  SNK_KEEP(key_2); SNK_GC();
-    std::variant<snakehead::bytes, std::monostate> msg =
-            std::variant<snakehead::bytes, std::monostate>{std::in_place_index<0>,
-            snakehead::bytes_literal<"m">()};  SNK_KEEP(msg); SNK_GC();
+    snakehead::Optional<snakehead::bytes> msg =
+            snakehead::Optional<snakehead::bytes>{snakehead::some, snakehead::bytes_literal<"m">()};
+            SNK_KEEP(msg); SNK_GC();
     snakehead::Any tmp_2 =
             snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::hashlib::sha256>,
             snakehead::fn<::snk::hashlib::Hash_*(snakehead::bytes, bool)>>(::snk::hashlib::sha256,
@@ -148,9 +148,9 @@ void main()
     // L18: print(hmac.new(b"key", b"m", hashlib.sha3_256).name, hmac.HMAC(b"key", None,
     //         "md5").hexdigest())
     snakehead::bytes key_3 = snakehead::bytes_literal<"key">();  SNK_KEEP(key_3); SNK_GC();
-    std::variant<snakehead::bytes, std::monostate> msg_1 =
-            std::variant<snakehead::bytes, std::monostate>{std::in_place_index<0>,
-            snakehead::bytes_literal<"m">()};  SNK_KEEP(msg_1); SNK_GC();
+    snakehead::Optional<snakehead::bytes> msg_1 =
+            snakehead::Optional<snakehead::bytes>{snakehead::some, snakehead::bytes_literal<"m">()};
+            SNK_KEEP(msg_1); SNK_GC();
     snakehead::Any tmp_3 =
             snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::hashlib::sha3_256>,
             snakehead::fn<::snk::hashlib::Hash_*(snakehead::bytes, bool)>>(::snk::hashlib::sha3_256,
@@ -175,7 +175,7 @@ void main()
     snakehead::str snk_u_4 = new_4->name();  SNK_KEEP(snk_u_4); SNK_DROP(new_4);
     ::snk::hmac::HMAC* hmac_1 = snakehead::init_rooted(hmac_obj.make(),
             snakehead::bytes_literal<"key">(),
-            std::variant<snakehead::bytes, std::monostate>{std::in_place_index<1>},
+            snakehead::Optional<snakehead::bytes>{snakehead::nothing},
             snakehead::box(snakehead::str("md5")));  SNK_KEEP(hmac_1); SNK_CHECK_GC(18);
     snakehead::str hexdigest_4 = hmac_1->hexdigest();  SNK_DROP(hmac_1); SNK_CHECK(18);
     snakehead::print(snk_u_4, hexdigest_4);  SNK_KEEP(snk_u_4); SNK_DROP(snk_u_4); SNK_CHECK_GC(18);
@@ -215,12 +215,12 @@ void main()
             SNK_TRY {
                 if (turn == 0) {
                     ::snk::hmac::new_(snakehead::bytes_literal<"k">(),
-                            std::variant<snakehead::bytes, std::monostate>{std::in_place_index<0>,
+                            snakehead::Optional<snakehead::bytes>{snakehead::some,
                             snakehead::bytes_literal<"m">()},
                             snakehead::box(snakehead::str("nope")));  SNK_CHECK(24);
                 } else if (turn == 1) {
                     ::snk::hmac::new_(snakehead::bytes_literal<"k">(),
-                            std::variant<snakehead::bytes, std::monostate>{std::in_place_index<0>,
+                            snakehead::Optional<snakehead::bytes>{snakehead::some,
                             snakehead::bytes_literal<"m">()}, snakehead::box(snakehead::str("")));
                             SNK_CHECK(26);
                 } else if (turn == 2) {

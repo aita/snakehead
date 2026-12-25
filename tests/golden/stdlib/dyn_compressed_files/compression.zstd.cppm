@@ -38,12 +38,12 @@ struct ZstdDecoder_ : ::snk::compression::_streams::Decoder {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::Any _zstd_dict{};
-    std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate> _options{};
+    snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>> _options{};
     snakehead::member<::snk::_zstd::ZstdDecompressor> _stream{};
 
     // L35: def __init__(self, zstd_dict: Any, options: dict[int, int] | None) -> None:
     SNK_SMALL void init_(snakehead::Any zstd_dict,
-            std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate> options);
+            snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>> options);
 
     // L40: def decompress(self, data: bytes, max_length: int) -> bytes:
     SNK_SMALL snakehead::bytes decompress(snakehead::bytes data,
@@ -88,11 +88,11 @@ struct ZstdFile : ::snk::compression::_streams::CompressedFile {
     void init_(
             std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
             snakehead::str> file, snakehead::str mode = "r",
-            std::variant<snakehead::Int, std::monostate> level =
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-            std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate> options =
-            std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-            std::in_place_index<1>}, snakehead::Any zstd_dict = snakehead::Any());
+            snakehead::Optional<snakehead::Int> level =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing},
+            snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>> options =
+            snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{
+            snakehead::nothing}, snakehead::Any zstd_dict = snakehead::Any());
 
     // L107: def __enter__(self) -> "ZstdFile":
     SNK_SMALL ZstdFile* enter_();
@@ -133,17 +133,17 @@ inline snakehead::Any snk_u_ZuZuall_Zu{};
 std::variant<::snk::io::TextIOWrapper*, ZstdFile*> open(
         std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*,
         snakehead::str> file, snakehead::str mode = "rb",
-        std::variant<snakehead::Int, std::monostate> level =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate> options =
-        std::variant<snakehead::dict<snakehead::Int, snakehead::Int>, std::monostate>{
-        std::in_place_index<1>}, snakehead::Any zstd_dict = snakehead::Any(),
-        std::variant<snakehead::str, std::monostate> encoding =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::str, std::monostate> errors =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
-        std::variant<snakehead::str, std::monostate> newline =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+        snakehead::Optional<snakehead::Int> level =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing},
+        snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>> options =
+        snakehead::Optional<snakehead::dict<snakehead::Int, snakehead::Int>>{snakehead::nothing},
+        snakehead::Any zstd_dict = snakehead::Any(),
+        snakehead::Optional<snakehead::str> encoding =
+        snakehead::Optional<snakehead::str>{snakehead::nothing},
+        snakehead::Optional<snakehead::str> errors =
+        snakehead::Optional<snakehead::str>{snakehead::nothing},
+        snakehead::Optional<snakehead::str> newline =
+        snakehead::Optional<snakehead::str>{snakehead::nothing});
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

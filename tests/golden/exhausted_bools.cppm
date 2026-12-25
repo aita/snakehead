@@ -15,6 +15,12 @@ export module exhausted_bools;
 
 import snakehead;
 
+namespace snk::exhausted_bools {
+
+using snakehead::operator*;
+
+}  // namespace snk::exhausted_bools
+
 export namespace snk::exhausted_bools {
 
 inline constexpr const char* snk_file_ = "exhausted_bools.py";
@@ -44,10 +50,10 @@ SNK_SMALL snakehead::Int tested(bool b);
 SNK_SMALL snakehead::str not_first(bool b);
 
 // L34: def none_first(b: bool | None) -> int:
-SNK_SMALL snakehead::Int none_first(std::variant<bool, std::monostate> b);
+SNK_SMALL snakehead::Int none_first(snakehead::Optional<bool> b);
 
 // L46: def none_last(b: bool | None) -> int:
-SNK_SMALL snakehead::Int none_last(std::variant<bool, std::monostate> b);
+SNK_SMALL snakehead::Int none_last(snakehead::Optional<bool> b);
 
 // L58: def among(b: bool | float | str) -> str:
 SNK_SMALL snakehead::str among(std::variant<bool, double, snakehead::str> b);

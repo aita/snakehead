@@ -125,11 +125,11 @@ SNK_SMALL snakehead::Any A::snk_h_own_4_note_A(snakehead::Any text)
 }
 
 // L23: def maybe(self, x):
-std::variant<snakehead::Int, std::monostate> A::maybe(double x)
+snakehead::Optional<snakehead::Int> A::maybe(double x)
 {
-    SNK_LIB_DEF(std::variant<snakehead::Int, std::monostate>);
+    SNK_LIB_DEF(snakehead::Optional<snakehead::Int>);
     SNK_ROOTS(this, (snakehead::Any) snk_h_own_5_maybe_A_1, (snakehead::Any) tmp_1,
-            (std::variant<snakehead::Int, std::monostate>) tmp_2);
+            (snakehead::Optional<snakehead::Int>) tmp_2);
 
     // L23: def maybe(self, x):
     //          return int(x * 2) if x > 1 else None
@@ -140,9 +140,9 @@ std::variant<snakehead::Int, std::monostate> A::maybe(double x)
             {snk_h_own_5_maybe_A_1, snakehead::box(snakehead::str("int | None")),
             snakehead::box(&snakehead::int_type), snakehead::box(&snakehead::none_type)});
             SNK_KEEP(tmp_1); SNK_DROP(snk_h_own_5_maybe_A_1); SNK_CHECK_GC(23);
-    std::variant<snakehead::Int, std::monostate> tmp_2 =
-            snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(tmp_1,
-            "int | None");  SNK_KEEP(tmp_2, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(23);
+    snakehead::Optional<snakehead::Int> tmp_2 =
+            snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(tmp_1, "int | None");
+            SNK_KEEP(tmp_2, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(23);
     return tmp_2;
 }
 
@@ -469,22 +469,22 @@ SNK_SMALL snakehead::Any X::snk_h_own_5_names_X()
 }
 
 // L102: def off(self):
-SNK_SMALL std::variant<snakehead::Int, std::monostate> X::off()
+SNK_SMALL snakehead::Optional<snakehead::Int> X::off()
 {
-    SNK_LIB_DEF(std::variant<snakehead::Int, std::monostate>);
+    SNK_LIB_DEF(snakehead::Optional<snakehead::Int>);
 
     // L102: def off(self):
     //           return None
     snakehead::Any snk_h_own_3_off_X_1 = snk_h_own_3_off_X();  SNK_CHECK(102);
             SNK_ROOTS(this, snk_h_own_3_off_X_1, (snakehead::Any) tmp_1,
-                    (std::variant<snakehead::Int, std::monostate>) tmp_2);
+                    (snakehead::Optional<snakehead::Int>) tmp_2);
     snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "union",
             {snk_h_own_3_off_X_1, snakehead::box(snakehead::str("int | None")),
             snakehead::box(&snakehead::int_type), snakehead::box(&snakehead::none_type)});
             SNK_KEEP(tmp_1); SNK_DROP(snk_h_own_3_off_X_1); SNK_CHECK_GC(102);
-    std::variant<snakehead::Int, std::monostate> tmp_2 =
-            snakehead::dyn::to_union<std::variant<snakehead::Int, std::monostate>>(tmp_1,
-            "int | None");  SNK_KEEP(tmp_2, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(102);
+    snakehead::Optional<snakehead::Int> tmp_2 =
+            snakehead::dyn::to_union<snakehead::Optional<snakehead::Int>>(tmp_1, "int | None");
+            SNK_KEEP(tmp_2, tmp_1); SNK_DROP(tmp_1); SNK_CHECK_GC(102);
     return tmp_2;
 }
 

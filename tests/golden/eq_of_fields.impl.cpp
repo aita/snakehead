@@ -114,8 +114,8 @@ snakehead::str L::has(Node* n)
     bool eq_1 = snakehead::py_eq(n, head);  SNK_KEEP(n); SNK_CHECK_GC(50);
     bool value_1 = !snakehead::py_eq(head, n);  SNK_KEEP(n); SNK_CHECK_GC(50);
     bool ne_1 = !snakehead::py_eq(n, head);  SNK_KEEP(n); SNK_CHECK_GC(50);
-    bool value_2 = head == nullptr;  SNK_CHECK(50);
-    bool tmp_1 = head == nullptr;
+    bool value_2 = head == snakehead::none;  SNK_CHECK(50);
+    bool tmp_1 = head == snakehead::none;
     bool value_3 = snakehead::py_eq(head, head);  SNK_CHECK_GC(50);
     bool tmp_2 = snakehead::py_contains(items, n);  SNK_KEEP(n); SNK_CHECK_GC(50);
     bool tmp_3 = snakehead::py_contains(items, n);  SNK_KEEP(n); SNK_CHECK_GC(50);
@@ -192,7 +192,7 @@ void snk_h_top()
     snakehead::print(has_2, has_3);
             SNK_KEEP(has_2, has_3); SNK_DROP(has_2, has_3); SNK_CHECK_GC(75);
     ::snk::eq_of_fields::nn = snakehead::stored_global<Node*>(::snk::eq_of_fields::n->next);
-    if (!(::snk::eq_of_fields::nn != nullptr)) {
+    if (!(::snk::eq_of_fields::nn != snakehead::none)) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");  SNK_CHECK_GC(77);
     }
     // L78: print(n == nn.next, nn.next == n, nn.next == n.next, n == n.next, n.next != None)
@@ -204,7 +204,7 @@ void snk_h_top()
             SNK_CHECK_GC(78);
     bool eq_2 = snakehead::py_eq(::snk::eq_of_fields::n, ::snk::eq_of_fields::n->next);
             SNK_CHECK_GC(78);
-    bool value_3 = ::snk::eq_of_fields::n->next != nullptr;  SNK_CHECK(78);
+    bool value_3 = ::snk::eq_of_fields::n->next != snakehead::none;  SNK_CHECK(78);
     snakehead::print(eq_1, value_1, value_2, eq_2, value_3);  SNK_GC();
     ::snk::eq_of_fields::go(::snk::eq_of_fields::l, snakehead::init_rooted(p_obj.make(), 1),
             nullptr);  SNK_CHECK_GC(79);

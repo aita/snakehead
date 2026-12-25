@@ -17,6 +17,12 @@ export module log_sinks;
 import snakehead;
 import _snakehead_log;
 
+namespace snk::log_sinks {
+
+using snakehead::operator*;
+
+}  // namespace snk::log_sinks
+
 export namespace snk::log_sinks {
 
 inline constexpr const char* snk_file_ = "log_sinks.py";

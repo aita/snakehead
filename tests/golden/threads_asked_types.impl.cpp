@@ -585,7 +585,7 @@ snakehead::list<Item*> found(snakehead::Int which)
     if (which == 1) {
         SmallBag* small = snakehead::load(
                 snakehead::load_global(::snk::threads_asked_types::WORLD)->small);  SNK_KEEP(small);
-        return small != nullptr ? snakehead::load(small->items) : snakehead::list<Item*>();
+        return small != snakehead::none ? snakehead::load(small->items) : snakehead::list<Item*>();
     }
     if (which == 2) {
         // L141: below = WORLD.pairs[-1][1].below
@@ -596,9 +596,10 @@ snakehead::list<Item*> found(snakehead::Int which)
                 SNK_KEEP(item_1);
         Link* below = snakehead::load(std::get<1>(item_1)->below);
                 SNK_KEEP(below, item_1); SNK_DROP(item_1); SNK_GC();
-        SmallBag* bag = below != nullptr ? static_cast<SmallBag*>(snakehead::load(below->bag))
-                : nullptr;  SNK_KEEP(bag); SNK_DROP(below);
-        return bag != nullptr ? snakehead::load(bag->items) : snakehead::list<Item*>();
+        SmallBag* bag = below != snakehead::none
+                ? static_cast<SmallBag*>(snakehead::load(below->bag)) : nullptr;
+                SNK_KEEP(bag); SNK_DROP(below);
+        return bag != snakehead::none ? snakehead::load(bag->items) : snakehead::list<Item*>();
     }
             SNK_DROP(which);
     snakehead::Any held = snakehead::load(
@@ -621,9 +622,8 @@ void drain(snakehead::Int which, snakehead::Int turn)
 {
     SNK_DEF("drain", 148, void);  SNK_ROOTS(which, turn, (snakehead::list<Item*>) items);
 
-    while (
-            snakehead::load(snakehead::load_global(
-            ::snk::threads_asked_types::WORLD)->ready) != turn) {  SNK_GC_POLL(149);
+    while (snakehead::load(snakehead::load_global(::snk::threads_asked_types::WORLD)->ready) !=
+            turn) {  SNK_GC_POLL(149);
         snakehead::time::sleep(std::variant<double, snakehead::Int>{std::in_place_index<1>, 0});
                 SNK_CHECK(150);
     }
@@ -676,8 +676,7 @@ void main()
                             snakehead::small(turn));  SNK_KEEP(_call2_1);
                     ::snk::threading::Thread* t =
                             snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
-                            _call2_1,
-                            std::variant<snakehead::str, std::monostate>{std::in_place_index<1>},
+                            _call2_1, snakehead::Optional<snakehead::str>{snakehead::nothing},
                             "drain");  SNK_KEEP(t); SNK_DROP(_call2_1); SNK_CHECK(162);
                     t->start();  SNK_CHECK(163);
                     snakehead::list<Item*> snk_h_comp_164_18;  SNK_KEEP(snk_h_comp_164_18);
@@ -713,7 +712,7 @@ void main()
                                 snakehead::small(turn));  SNK_KEEP(good); SNK_CHECK(173);
                     }
                             SNK_DROP(bag);
-                    t->join(std::variant<double, std::monostate>{std::in_place_index<1>});
+                    t->join(snakehead::Optional<double>{snakehead::nothing});
                             SNK_DROP(t); SNK_CHECK(174);
                     snakehead::print(round_, which, good, snakehead::len(own));
                             SNK_KEEP(good); SNK_DROP(own); SNK_CHECK(175);

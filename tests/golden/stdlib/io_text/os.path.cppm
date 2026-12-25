@@ -35,8 +35,8 @@ inline snakehead::str extsep{};
 inline snakehead::str sep{};
 inline snakehead::str pathsep{};
 inline snakehead::str defpath{};
-inline std::variant<snakehead::str, std::monostate> altsep =
-        std::variant<snakehead::str, std::monostate>{std::monostate{}};
+inline snakehead::Optional<snakehead::str> altsep =
+        snakehead::Optional<snakehead::str>{std::monostate{}};
 inline snakehead::str devnull{};
 
 // L63: def split(p: StrPath) -> tuple[str, str]:

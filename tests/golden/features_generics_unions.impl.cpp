@@ -75,7 +75,7 @@ SNK_SMALL double maybe_area(Shape* s)
 {
     SNK_DEF("maybe_area", 66, double);
 
-    if (s == nullptr) {
+    if (s == snakehead::none) {
         return -1.0;
     }
     return s->area();
@@ -86,7 +86,7 @@ SNK_SMALL snakehead::str kind(std::variant<snakehead::Int, snakehead::str, std::
 {
     SNK_DEF("kind", 72, snakehead::str);
 
-    if (v.index() == 2) {
+    if (v == snakehead::none) {
         return "none";
     }
             SNK_ROOTS(v, (snakehead::str) value_1);

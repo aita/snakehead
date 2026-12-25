@@ -49,7 +49,7 @@ SNK_SMALL bool Scope::exit_(const snakehead::Descriptor* exc_type, snakehead::Ba
     snakehead::Unrooted unrooted_;
             SNK_ROOTS(this, (snakehead::str) snk_u, (snakehead::str) snk_u_1,
                     (snakehead::str) tmp_1);
-    if (exc_type == nullptr) {
+    if (exc_type == snakehead::none) {
         snakehead::print("exit", name);  SNK_CHECK_GC(25);
     } else {
         // L27: print("exit", self.name, exc_type.__name__, repr(exc))

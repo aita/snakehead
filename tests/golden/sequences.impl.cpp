@@ -286,7 +286,8 @@ void main()
     SNK_REQUIRE(units.item(0, item_1), 61);  SNK_DROP(units);
     Unit* tmp_25 = snakehead::list_max_by(empty, ::snk::sequences::score, item_1);
             SNK_KEEP(tmp_25, empty); SNK_DROP(empty); SNK_CHECK_GC(61);
-    snakehead::print(best == nullptr, tmp_25->name);  SNK_DROP(best, tmp_25); SNK_CHECK_GC(61);
+    snakehead::print(best == snakehead::none, tmp_25->name);
+            SNK_DROP(best, tmp_25); SNK_CHECK_GC(61);
     // L62: print(min([3, 1, 2], default=0), max(noints, default=7), min(words, key=len), max("ab",
     //         "c", "de", key=len))
     snakehead::Int snk_u_4 = snakehead::list_min_or(snakehead::list<snakehead::Int>{3, 1, 2}, 0);

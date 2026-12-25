@@ -283,14 +283,12 @@ void tracks()
 void heading()
 {
     SNK_DEF("heading", 66, void);
-    SNK_ROOTS((vectors::Body*) body, (vectors::Vec*) goal_1,
-            (std::variant<double, std::monostate>) cap_1, (vectors::Vec*) made_1,
-            (vectors::Vec*) _add_1, (vectors::Vec*) goal_2,
-            (std::variant<double, std::monostate>) cap_2,
-            (snakehead::shadow::ErasedWide) snk_held_1, (vectors::Vec*) pos_1, (vectors::Vec*) step,
-            (vectors::Vec*) snk_h_aug_item84_8, (vectors::Vec*) pos_2, (snakehead::str) text_1,
-            (std::variant<double, std::monostate>) cap_3, (vectors::Vec*) goal_3,
-            (std::variant<double, std::monostate>) cap_4);
+    SNK_ROOTS((vectors::Body*) body, (vectors::Vec*) goal_1, (snakehead::Optional<double>) cap_1,
+            (vectors::Vec*) made_1, (vectors::Vec*) _add_1, (vectors::Vec*) goal_2,
+            (snakehead::Optional<double>) cap_2, (snakehead::shadow::ErasedWide) snk_held_1,
+            (vectors::Vec*) pos_1, (vectors::Vec*) step, (vectors::Vec*) snk_h_aug_item84_8,
+            (vectors::Vec*) pos_2, (snakehead::str) text_1, (snakehead::Optional<double>) cap_3,
+            (vectors::Vec*) goal_3, (snakehead::Optional<double>) cap_4);
 
     vectors::Body* body = snakehead::host_call_allocating(
             [](auto... a) { return snakehead::make<vectors::Body>(a...); },
@@ -301,9 +299,9 @@ void heading()
     vectors::Vec* goal_1 = snakehead::host_call(
             [](const auto& o, auto... a) { return o->goal(a...); }, body);
             SNK_KEEP(goal_1, body); SNK_CHECK_GC(69);
-    bool snk_u = goal_1 == nullptr;
-    std::variant<double, std::monostate> cap_1 =
-            snakehead::host_unoptional<std::variant<double, std::monostate>>(
+    bool snk_u = goal_1 == snakehead::none;
+    snakehead::Optional<double> cap_1 =
+            snakehead::host_unoptional<snakehead::Optional<double>>(
             snakehead::host_call([](const auto& o, auto... a) { return o->cap(a...); }, body));
             SNK_KEEP(cap_1, body); SNK_CHECK_GC(69);
     snakehead::print(snk_u, ::snk::motion::union_text_(cap_1));  SNK_CHECK_GC(69);
@@ -317,8 +315,8 @@ void heading()
     snakehead::host_call([](const auto& o, auto... a) { return o->set_goal(a...); }, body, _add_1);
             SNK_KEEP(_add_1, body); SNK_CHECK_GC(70);
     snakehead::host_call([](const auto& o, auto... a) { return o->set_cap(a...); }, body,
-            snakehead::host_optional(std::variant<double, std::monostate>{std::in_place_index<0>,
-            1.5}));  SNK_KEEP(body); SNK_CHECK_GC(71);
+            snakehead::host_optional(snakehead::Optional<double>{snakehead::some, 1.5}));
+            SNK_KEEP(body); SNK_CHECK_GC(71);
     for (std::int64_t _ = 0; _ < 4; ) {  SNK_GC_POLL(72);
         const std::int64_t _end_1 = snakehead::range_block_end(_, 4, 1);
         for (; _ < _end_1; _++) {  SNK_GC();
@@ -327,14 +325,14 @@ void heading()
             vectors::Vec* goal_2 = snakehead::host_call(
                     [](const auto& o, auto... a) { return o->goal(a...); }, body);
                     SNK_KEEP(goal_2, body); SNK_CHECK(74);
-            std::variant<double, std::monostate> cap_2 =
-                    snakehead::host_unoptional<std::variant<double, std::monostate>>(
+            snakehead::Optional<double> cap_2 =
+                    snakehead::host_unoptional<snakehead::Optional<double>>(
                     snakehead::host_call([](const auto& o, auto... a) { return o->cap(a...); },
                     body));  SNK_KEEP(cap_2, body); SNK_CHECK(74);
-            auto snk_held_1 = std::pair<vectors::Vec*, std::variant<double, std::monostate>>{goal_2,
-                    cap_2};  SNK_KEEP(snk_held_1);
+            auto snk_held_1 = std::pair<vectors::Vec*, snakehead::Optional<double>>{goal_2, cap_2};
+                    SNK_KEEP(snk_held_1);
             auto& [goal, cap] = snk_held_1;
-            if (goal == nullptr) {
+            if (goal == snakehead::none) {
                 snakehead::print("there");
                 continue;
             }
@@ -345,18 +343,17 @@ void heading()
             vectors::Vec* step = snakehead::host_call_allocating(
                     [](vectors::Vec* o, auto... a) { return o->sub(a...); }, goal, pos_1);
                     SNK_KEEP(step, pos_1); SNK_CHECK(78);
-            if (cap.index() != 1 && step->x > *std::get_if<0>(&cap)) {
+            if (cap != snakehead::none && step->x > *cap) {
                 // L80: step = step * (cap / step.x)
                 double div_1{};
-                SNK_REQUIRE(snakehead::div(*std::get_if<0>(&cap), step->x, div_1), 80);
+                SNK_REQUIRE(snakehead::div(*cap, step->x, div_1), 80);
                 step = snakehead::host_call_allocating(
                         [](vectors::Vec* o, auto... a) { return o->mul(a...); }, step, div_1);
                         SNK_KEEP(step, step); SNK_CHECK(80);
                 snakehead::host_call([](const auto& o, auto... a) { return o->set_cap(a...); },
                         body,
-                        snakehead::host_optional(std::variant<double, std::monostate>{
-                        std::in_place_index<0>, *std::get_if<0>(&cap) * 2.0}));
-                        SNK_KEEP(body); SNK_CHECK(81);
+                        snakehead::host_optional(snakehead::Optional<double>{snakehead::some,
+                        *cap * 2.0}));  SNK_KEEP(body); SNK_CHECK(81);
             } else {
                 snakehead::host_call([](const auto& o, auto... a) { return o->set_goal(a...); },
                         body, nullptr);  SNK_KEEP(body); SNK_CHECK(83);
@@ -374,8 +371,8 @@ void heading()
                     [](const auto& o, auto... a) { return o->pos(a...); }, body);
                     SNK_KEEP(pos_2, body); SNK_CHECK(85);
             snakehead::str text_1 = ::snk::motion::text(pos_2);  SNK_KEEP(text_1); SNK_CHECK(85);
-            std::variant<double, std::monostate> cap_3 =
-                    snakehead::host_unoptional<std::variant<double, std::monostate>>(
+            snakehead::Optional<double> cap_3 =
+                    snakehead::host_unoptional<snakehead::Optional<double>>(
                     snakehead::host_call([](const auto& o, auto... a) { return o->cap(a...); },
                     body));
                     SNK_KEEP(cap_3, body);
@@ -385,19 +382,19 @@ void heading()
         }
     }
     snakehead::host_call([](const auto& o, auto... a) { return o->set_cap(a...); }, body,
-            snakehead::host_optional(std::variant<double, std::monostate>{std::in_place_index<1>}));
+            snakehead::host_optional(snakehead::Optional<double>{snakehead::nothing}));
             SNK_KEEP(body); SNK_CHECK_GC(86);
     // L87: print(body.goal is None, body.cap is None)
     vectors::Vec* goal_3 = snakehead::host_call(
             [](const auto& o, auto... a) { return o->goal(a...); }, body);
             SNK_KEEP(goal_3, body); SNK_CHECK_GC(87);
-    bool snk_u_1 = goal_3 == nullptr;
-    std::variant<double, std::monostate> cap_4 =
-            snakehead::host_unoptional<std::variant<double, std::monostate>>(
+    bool snk_u_1 = goal_3 == snakehead::none;
+    snakehead::Optional<double> cap_4 =
+            snakehead::host_unoptional<snakehead::Optional<double>>(
             snakehead::host_call([](const auto& o, auto... a) { return o->cap(a...); }, body));
             SNK_KEEP(cap_4, body); SNK_DROP(_add_1, body, cap_1, goal_1, goal_3, made_1);
             SNK_CHECK_GC(87);
-    bool snk_u_2 = cap_4.index() == 1;  SNK_DROP(cap_4);
+    bool snk_u_2 = cap_4 == snakehead::none;  SNK_DROP(cap_4);
     snakehead::print(snk_u_1, snk_u_2);  SNK_GC();
 }
 
@@ -680,8 +677,8 @@ void arithmetic()
                     SNK_KEEP(self_5, _mul_11); SNK_DROP(_mul_11, made_6, self_5); SNK_CHECK(129);
             double snk_h_item_of_comp_129_14 = _add_10->x;
             double snk_h_next_of_comp_129_14 = snk_h_sum_of_comp_129_14 + snk_h_item_of_comp_129_14;
-            if (snakehead::abs(snk_h_sum_of_comp_129_14) >= snakehead::abs(
-                    snk_h_item_of_comp_129_14)) {
+            if (snakehead::abs(snk_h_sum_of_comp_129_14) >=
+                    snakehead::abs(snk_h_item_of_comp_129_14)) {
                 snk_h_low_of_comp_129_14 += snk_h_sum_of_comp_129_14 - snk_h_next_of_comp_129_14 +
                         snk_h_item_of_comp_129_14;
             } else {
@@ -990,7 +987,7 @@ void equality()
             prev) ? "moved" : "still";  SNK_KEEP(snk_u_11, pos_4, prev); SNK_GC();
     snakehead::print(snk_u_10, snk_u_11);  SNK_KEEP(snk_u_11); SNK_CHECK_GC(173);
     vectors::Vec* maybe = snakehead::len("a") == 1 ? a : nullptr;  SNK_KEEP(maybe);
-    snakehead::print(maybe != nullptr &&
+    snakehead::print(maybe != snakehead::none &&
             snakehead::host_call(snakehead::host_noraise(
             [](vectors::Vec* o, auto... a) { return o->eq(a...); }), maybe, b));
             SNK_KEEP(maybe); SNK_DROP(_add_1, _neg_1, body, maybe, n, p, pos_1, pos_2);

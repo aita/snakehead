@@ -91,39 +91,39 @@ snakehead::Any snk_h_called_open_of_gzip(snakehead::Any filename,
         snakehead::Any mode = snakehead::box(snakehead::str("rb")),
         snakehead::Any compresslevel = snakehead::box(snakehead::Int(9)),
         snakehead::Any encoding = std::visit([](const auto& v) { return snakehead::box(v); },
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}),
+        snakehead::Optional<snakehead::str>{snakehead::nothing}),
         snakehead::Any errors = std::visit([](const auto& v) { return snakehead::box(v); },
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}),
+        snakehead::Optional<snakehead::str>{snakehead::nothing}),
         snakehead::Any newline = std::visit([](const auto& v) { return snakehead::box(v); },
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}));
+        snakehead::Optional<snakehead::str>{snakehead::nothing}));
 
 // L33: bz2.open
 snakehead::Any snk_h_called_open_of_bz2(snakehead::Any filename,
         snakehead::Any mode = snakehead::box(snakehead::str("rb")),
         snakehead::Any compresslevel = snakehead::box(snakehead::Int(9)),
         snakehead::Any encoding = std::visit([](const auto& v) { return snakehead::box(v); },
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}),
+        snakehead::Optional<snakehead::str>{snakehead::nothing}),
         snakehead::Any errors = std::visit([](const auto& v) { return snakehead::box(v); },
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}),
+        snakehead::Optional<snakehead::str>{snakehead::nothing}),
         snakehead::Any newline = std::visit([](const auto& v) { return snakehead::box(v); },
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}));
+        snakehead::Optional<snakehead::str>{snakehead::nothing}));
 
 // L33: lzma.open
 snakehead::Any snk_h_called_open_of_lzma(snakehead::Any filename,
         snakehead::Any mode = snakehead::box(snakehead::str("rb")),
         snakehead::Any format = std::visit([](const auto& v) { return snakehead::box(v); },
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}),
+        snakehead::Optional<snakehead::Int>{snakehead::nothing}),
         snakehead::Any check = snakehead::box(snakehead::Int(-1)),
         snakehead::Any preset = std::visit([](const auto& v) { return snakehead::box(v); },
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}),
+        snakehead::Optional<snakehead::Int>{snakehead::nothing}),
         snakehead::Any filters = std::visit([](const auto& v) { return snakehead::box(v); },
-        std::variant<snakehead::list<snakehead::Any>, std::monostate>{std::in_place_index<1>}),
+        snakehead::Optional<snakehead::list<snakehead::Any>>{snakehead::nothing}),
         snakehead::Any encoding = std::visit([](const auto& v) { return snakehead::box(v); },
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}),
+        snakehead::Optional<snakehead::str>{snakehead::nothing}),
         snakehead::Any errors = std::visit([](const auto& v) { return snakehead::box(v); },
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}),
+        snakehead::Optional<snakehead::str>{snakehead::nothing}),
         snakehead::Any newline = std::visit([](const auto& v) { return snakehead::box(v); },
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}));
+        snakehead::Optional<snakehead::str>{snakehead::nothing}));
 
 }  // namespace snk::dyn_compressed_files
 

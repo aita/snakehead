@@ -76,7 +76,7 @@ void main()
             (::snk::threading::Thread*) t_item_2);
 
     ::snk::random::Random* rng = snakehead::init_rooted(snakehead::make<::snk::random::Random>(),
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 7});
+            snakehead::Optional<snakehead::Int>{snakehead::some, 7});
             SNK_KEEP(rng); SNK_CHECK_GC(17);
     snakehead::list<bool> out_;  SNK_KEEP(out_);
     snakehead::list<::snk::threading::Thread*> snk_h_comp_19_9;  SNK_KEEP(snk_h_comp_19_9);
@@ -90,7 +90,7 @@ void main()
                     ::snk::threads_random::draw, rng, out_);  SNK_KEEP(_call2_1);
             ::snk::threading::Thread* thread_1 =
                     snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(), _call2_1,
-                    std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, "draw");
+                    snakehead::Optional<snakehead::str>{snakehead::nothing}, "draw");
                     SNK_DROP(_call2_1); SNK_CHECK(19);
             snk_h_comp_19_9.append(thread_1);
         }
@@ -104,7 +104,7 @@ void main()
     }
     for (::snk::threading::Thread* t_item_2 : ts) {  SNK_KEEP(t_item_2); SNK_GC();
         t = t_item_2;  SNK_KEEP(t); SNK_POLL(22);
-        t->join(std::variant<double, std::monostate>{std::in_place_index<1>});  SNK_CHECK(23);
+        t->join(snakehead::Optional<double>{snakehead::nothing});  SNK_CHECK(23);
     }
             SNK_DROP(t, ts);
     // L24: print(out, 0.0 <= rng.random() < 1.0)

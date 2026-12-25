@@ -124,20 +124,19 @@ struct Pair : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     K k{};
-    std::variant<T, std::monostate> v{};
+    snakehead::Optional<T> v{};
 
     // L56: def __init__(self, k: K, v: Optional[T] = None) -> None:
-    void init_(K k, std::variant<T, std::monostate> v =
-            std::variant<T, std::monostate>{std::in_place_index<1>});
+    void init_(K k, snakehead::Optional<T> v = snakehead::Optional<T>{snakehead::nothing});
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
 // L56: def __init__(self, k: K, v: Optional[T] = None) -> None:
-template <class K, class T> void Pair<K, T>::init_(K k, std::variant<T, std::monostate> v)
+template <class K, class T> void Pair<K, T>::init_(K k, snakehead::Optional<T> v)
 {
     this->k = snakehead::stored<K>(this, k);
-    this->v = snakehead::stored<std::variant<T, std::monostate>>(this, v);
+    this->v = snakehead::stored<snakehead::Optional<T>>(this, v);
 }
 
 template <class K, class T> void Pair<K, T>::trace_fields(snakehead::Tracer& t) const

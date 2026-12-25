@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file threading.cppm ../../stdlib/threading.py
-53 92 class Lock:
-93 577 class Thread:
+55 92 class Lock:
+95 577 class Thread:
 file threading.impl.cpp ../../stdlib/threading.py
 43 97 def __init__(self) -> None:
 45 98 self._state: int = 0
@@ -79,18 +79,18 @@ file threads_given_stored_target.cppm threads_given_stored_target.py
 file threads_given_stored_target.impl.cpp threads_given_stored_target.py
 22 20 def __init__(self, f: Callable[[], None]) -> None:
 26 21 super().__init__()
-29 22 self._target = f
-f 23 30 20 __init__
-33 11 def touch() -> None:
-35 12 SEEN.append("touched")
-39 15 def other() -> None:
-41 16 SEEN.append("other")
-45 5 from threading import Thread
-51 7 SEEN: list[str] = []
-54 8 MINE: list[str] = ["main"]
-59 25 t = Own(touch)
-63 26 t.start()
-64 27 t.join()
-66 28 print(SEEN, MINE)
-f 46 69 1 <module>
-73 5 from threading import Thread
+28 22 self._target = f
+f 23 29 20 __init__
+32 11 def touch() -> None:
+34 12 SEEN.append("touched")
+38 15 def other() -> None:
+40 16 SEEN.append("other")
+44 5 from threading import Thread
+50 7 SEEN: list[str] = []
+53 8 MINE: list[str] = ["main"]
+58 25 t = Own(touch)
+62 26 t.start()
+63 27 t.join()
+65 28 print(SEEN, MINE)
+f 45 68 1 <module>
+72 5 from threading import Thread

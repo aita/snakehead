@@ -31,8 +31,8 @@ snakehead::str slice::str_()
 }
 
 // L12: def __init__(self, a: int | None, *rest: int | None) -> None:
-void slice::init_(std::variant<snakehead::Int, std::monostate> a,
-        snakehead::tuple_of<std::variant<snakehead::Int, std::monostate>> rest)
+void slice::init_(snakehead::Optional<snakehead::Int> a,
+        snakehead::tuple_of<snakehead::Optional<snakehead::Int>> rest)
 {
     SNK_LIB_FRAME(void);
 
@@ -42,30 +42,30 @@ void slice::init_(std::variant<snakehead::Int, std::monostate> a,
                 snakehead::box(snakehead::format("slice expected at most 3 arguments, got ",
                 snakehead::len(rest).value() + 1))), 14);
     }
-    _start = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
+    _start = snakehead::stored<snakehead::Optional<snakehead::Int>>(this,
             snakehead::len(rest) != 0 ? a
-            : std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
-    _stop = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
+            : snakehead::Optional<snakehead::Int>{snakehead::nothing});
+    _stop = snakehead::stored<snakehead::Optional<snakehead::Int>>(this,
             snakehead::len(rest) != 0 ? rest[0] : a);
-    _step = snakehead::stored<std::variant<snakehead::Int, std::monostate>>(this,
+    _step = snakehead::stored<snakehead::Optional<snakehead::Int>>(this,
             snakehead::len(rest) == 2 ? rest[1]
-            : std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+            : snakehead::Optional<snakehead::Int>{snakehead::nothing});
 }
 
 // L21: def start(self) -> int | Any:
-SNK_SMALL std::variant<snakehead::Int, std::monostate> slice::start()
+SNK_SMALL snakehead::Optional<snakehead::Int> slice::start()
 {
     return _start;
 }
 
 // L25: def stop(self) -> int | Any:
-SNK_SMALL std::variant<snakehead::Int, std::monostate> slice::stop()
+SNK_SMALL snakehead::Optional<snakehead::Int> slice::stop()
 {
     return _stop;
 }
 
 // L29: def step(self) -> int | Any:
-SNK_SMALL std::variant<snakehead::Int, std::monostate> slice::step()
+SNK_SMALL snakehead::Optional<snakehead::Int> slice::step()
 {
     return _step;
 }
@@ -97,12 +97,12 @@ std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> slice::indices(snakeh
 
     // L42: step = 1 if self._step is None else self._step
     snakehead::Int value_1;
-    if (_step.index() == 1) {
+    if (_step == snakehead::none) {
         value_1 = snakehead::Int(1);
     } else {
         SNK_REQUIRE(snakehead::holds_member<0>(_step, "field '_step' of 'slice'", "int",
                 "int|NoneType"), 42);
-        value_1 = *std::get_if<0>(&_step);
+        value_1 = *_step;
     }
     snakehead::Int step = value_1;
     if (length < 0) {
@@ -117,23 +117,23 @@ std::tuple<snakehead::Int, snakehead::Int, snakehead::Int> slice::indices(snakeh
     }
     std::int64_t lower = (step < 0 ? snakehead::Int(-1) : snakehead::Int(0)).value();
     snakehead::Int upper = step < 0 ? length - 1 : length;
-    std::variant<snakehead::Int, std::monostate> start = _start;
+    snakehead::Optional<snakehead::Int> start = _start;
     snakehead::Int first;
-    if (start.index() == 1) {
+    if (start == snakehead::none) {
         first = step < 0 ? upper : snakehead::Int(lower);
-    } else if (*std::get_if<0>(&start) < 0) {
-        first = snakehead::max_of<snakehead::Int>(*std::get_if<0>(&start) + length, lower);
+    } else if (*start < 0) {
+        first = snakehead::max_of<snakehead::Int>(*start + length, lower);
     } else {
-        first = snakehead::min_of<snakehead::Int>(*std::get_if<0>(&start), upper);
+        first = snakehead::min_of<snakehead::Int>(*start, upper);
     }
-    std::variant<snakehead::Int, std::monostate> stop = _stop;
+    snakehead::Optional<snakehead::Int> stop = _stop;
     snakehead::Int last;
-    if (stop.index() == 1) {
+    if (stop == snakehead::none) {
         last = step < 0 ? snakehead::Int(lower) : upper;
-    } else if (*std::get_if<0>(&stop) < 0) {
-        last = snakehead::max_of<snakehead::Int>(*std::get_if<0>(&stop) + length, lower);
+    } else if (*stop < 0) {
+        last = snakehead::max_of<snakehead::Int>(*stop + length, lower);
     } else {
-        last = snakehead::min_of<snakehead::Int>(*std::get_if<0>(&stop), upper);
+        last = snakehead::min_of<snakehead::Int>(*stop, upper);
     }
     return {first, last, step};
 }

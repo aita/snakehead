@@ -38,6 +38,12 @@ export module math;
 
 import snakehead;
 
+namespace snk::math {
+
+using snakehead::operator*;
+
+}  // namespace snk::math
+
 export namespace snk::math {
 
 inline double inf{};
@@ -100,8 +106,8 @@ export namespace snk::math {
 // Raises a TypeError, if x or y is not a double, or if steps is not an integer.
 // Raises ValueError if steps is negative.
 SNK_SMALL double nextafter(double x, double y,
-        std::variant<snakehead::Int, std::monostate> steps =
-        std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>});
+        snakehead::Optional<snakehead::Int> steps =
+        snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
 // ../../stdlib/math.py's top, which the initialisation runs.
 void snk_h_top();

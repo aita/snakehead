@@ -24,6 +24,8 @@ import snakehead_files;
 
 namespace snk::glob {
 
+using snakehead::operator*;
+
 snakehead::list<snakehead::str> _glob_in(snakehead::str dirname, snakehead::str basename,
         bool recursive, bool dironly, bool include_hidden);
 snakehead::list<snakehead::str> _names(snakehead::str dirname, bool dironly);
@@ -215,8 +217,8 @@ snakehead::str escape(snakehead::str pathname);
 // used to split the pattern into segments and match path separators.  If
 // not given, os.path.sep and os.path.altsep (where available) are used.
 snakehead::str translate(snakehead::str pat, bool recursive = false, bool include_hidden = false,
-        std::variant<snakehead::str, std::monostate> seps =
-        std::variant<snakehead::str, std::monostate>{std::in_place_index<1>});
+        snakehead::Optional<snakehead::str> seps =
+        snakehead::Optional<snakehead::str>{snakehead::nothing});
 
 // ../../stdlib/glob.py's top, which the initialisation runs.
 void snk_h_top();

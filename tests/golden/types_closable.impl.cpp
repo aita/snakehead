@@ -104,8 +104,8 @@ void main()
     snakehead::stack<Owner> owner_obj;  SNK_KEEP(owner_obj);
     snakehead::stack<Greeter_of<Loud*>> greeter_of_obj;  SNK_KEEP(greeter_of_obj);
     ::snk::io::StringIO* s = snakehead::init_rooted(snakehead::make<::snk::io::StringIO>(),
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "some text"},
-            std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, "\n"});
+            snakehead::Optional<snakehead::str>{snakehead::some, "some text"},
+            snakehead::Optional<snakehead::str>{snakehead::some, "\n"});
             SNK_KEEP(s); SNK_CHECK_GC(76);
     ::snk::io::BytesIO* b = snakehead::init_rooted(snakehead::make<::snk::io::BytesIO>(),
             snakehead::bytes_literal<"bytes">());  SNK_KEEP(b); SNK_GC();
@@ -115,18 +115,17 @@ void main()
     snakehead::Int tell_1 = s->tell();  SNK_CHECK(78);
     snakehead::print(size_1, size_2, tell_1);  SNK_CHECK_GC(78);
     // L79: print(s.read(4), rewound(s).read(6), rewound(b).read())
-    snakehead::str read_1 = s->read(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 4});
+    snakehead::str read_1 = s->read(snakehead::Optional<snakehead::Int>{snakehead::some, 4});
             SNK_KEEP(read_1); SNK_CHECK(79);
     ::snk::io::StringIO* rewound_1 = ::snk::types_closable::rewound<::snk::io::StringIO*>(s);
             SNK_KEEP(rewound_1); SNK_CHECK(79);
     snakehead::str read_2 = rewound_1->read(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 6});
+            snakehead::Optional<snakehead::Int>{snakehead::some, 6});
             SNK_KEEP(read_2); SNK_DROP(rewound_1); SNK_CHECK(79);
     ::snk::io::BytesIO* rewound_2 = ::snk::types_closable::rewound<::snk::io::BytesIO*>(b);
             SNK_KEEP(rewound_2); SNK_CHECK(79);
     snakehead::bytes read_3 = rewound_2->read(
-            std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, -1});
+            snakehead::Optional<snakehead::Int>{snakehead::some, -1});
             SNK_DROP(rewound_2); SNK_CHECK(79);
     snakehead::print(read_1, read_2, read_3);
             SNK_KEEP(read_1, read_2); SNK_DROP(read_1, read_2); SNK_CHECK_GC(79);

@@ -583,11 +583,11 @@ SNK_SMALL snakehead::Int price(snakehead::dict<snakehead::str, snakehead::Int> d
 }
 
 // L58: def maybe(xs: Iterable[int] | None = None) -> int:
-SNK_SMALL snakehead::Int maybe(std::variant<snakehead::list<snakehead::Int>, std::monostate> xs)
+SNK_SMALL snakehead::Int maybe(snakehead::Optional<snakehead::list<snakehead::Int>> xs)
 {
     SNK_DEF("maybe", 58, snakehead::Int);
 
-    return xs.index() == 1 ? snakehead::Int(-1) : snakehead::list_sum(*std::get_if<0>(&xs));
+    return xs == snakehead::none ? snakehead::Int(-1) : snakehead::list_sum(*xs);
 }
 
 // L58: def maybe(xs: Iterable[int] | None = None) -> int:
@@ -608,7 +608,7 @@ snakehead::Int snk_h_ov2_maybe(snakehead::Iterator<snakehead::Int>* xs)
             SNK_ROOTS(xs, value_1, (snakehead::Int) snk_h_sum_of_comp_59_4200037,
                     (snakehead::Int) snk_h_elt_59_4200037,
                     (snakehead::Iterator<snakehead::Int>*) generator_1);
-    if (xs == nullptr) {
+    if (xs == snakehead::none) {
         value_1 = snakehead::Int(-1);  SNK_KEEP(value_1);
     } else {
         snakehead::Int snk_h_sum_of_comp_59_4200037 = 0;  SNK_KEEP(snk_h_sum_of_comp_59_4200037);
@@ -934,10 +934,10 @@ void snk_h_top()
     //           words(xs=("p", "q")),
     //       )
     snakehead::Int maybe_1 = ::snk::read_params::maybe(
-            std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<1>});
+            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::nothing});
             SNK_KEEP(maybe_1); SNK_CHECK(126);
     snakehead::Int maybe_2 = ::snk::read_params::maybe(
-            std::variant<snakehead::list<snakehead::Int>, std::monostate>{std::in_place_index<0>,
+            snakehead::Optional<snakehead::list<snakehead::Int>>{snakehead::some,
             snakehead::list<snakehead::Int>{1, 2}});  SNK_KEEP(maybe_2); SNK_CHECK(127);
     snakehead::Int snk_h_ov1_maybe_1 =
             ::snk::read_params::snk_h_ov1_maybe(snakehead::tuple_of<snakehead::Int>{5});

@@ -157,8 +157,8 @@ void snk_h_top()
     Box<snakehead::Int>* snk_h_self_result_92_8 = below_3->when(true);
             SNK_KEEP(snk_h_self_result_92_8); SNK_DROP(below_3);
     Below<snakehead::Int>* snk_h_self_narrowed_92_8;
-    if (snk_h_self_result_92_8 == nullptr) {
-        snk_h_self_narrowed_92_8 = nullptr;  SNK_KEEP(snk_h_self_narrowed_92_8);
+    if (snk_h_self_result_92_8 == snakehead::none) {
+        snk_h_self_narrowed_92_8 = snakehead::none;  SNK_KEEP(snk_h_self_narrowed_92_8);
     } else {
         snk_h_self_narrowed_92_8 =
                 snakehead::narrow_object<Below<snakehead::Int>, Box<snakehead::Int>>(
@@ -169,7 +169,7 @@ void snk_h_top()
     ::snk::generic_base_members::maybe =
             snakehead::stored_global<Below<snakehead::Int>*>(snk_h_self_narrowed_92_8);
             SNK_DROP(snk_h_self_narrowed_92_8);
-    if (::snk::generic_base_members::maybe != nullptr) {
+    if (::snk::generic_base_members::maybe != snakehead::none) {
         // L94: print(maybe.get(), Below(2).when(False) is None)
         snakehead::Int get_3 = ::snk::generic_base_members::maybe->get();
                 SNK_KEEP(get_3); SNK_CHECK(94);
@@ -180,8 +180,8 @@ void snk_h_top()
         Box<snakehead::Int>* snk_h_self_result_94_23 = below_4->when(false);
                 SNK_KEEP(snk_h_self_result_94_23); SNK_DROP(below_4);
         Below<snakehead::Int>* snk_h_self_narrowed_94_23;
-        if (snk_h_self_result_94_23 == nullptr) {
-            snk_h_self_narrowed_94_23 = nullptr;  SNK_KEEP(snk_h_self_narrowed_94_23);
+        if (snk_h_self_result_94_23 == snakehead::none) {
+            snk_h_self_narrowed_94_23 = snakehead::none;  SNK_KEEP(snk_h_self_narrowed_94_23);
         } else {
             snk_h_self_narrowed_94_23 =
                     snakehead::narrow_object<Below<snakehead::Int>, Box<snakehead::Int>>(
@@ -189,7 +189,7 @@ void snk_h_top()
                     SNK_KEEP(snk_h_self_narrowed_94_23, snk_h_self_result_94_23); SNK_CHECK_GC(94);
         }
                 SNK_DROP(snk_h_self_result_94_23);
-        snakehead::print(get_3, snk_h_self_narrowed_94_23 == nullptr);
+        snakehead::print(get_3, snk_h_self_narrowed_94_23 == snakehead::none);
                 SNK_KEEP(get_3); SNK_DROP(snk_h_self_narrowed_94_23); SNK_CHECK_GC(94);
     }
     // L95: with Below(5) as w:
