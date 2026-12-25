@@ -445,7 +445,12 @@ public:
             }
         }
 #endif
-        return itself().item_shared(at, out);
+        // (into a value of its own: a function apart that is given `out` keeps the caller's local in memory, at each read of
+        // a list that no other thread reaches as well)
+        T value = out;
+        const bool found = itself().item_shared(at, value);
+        out = std::move(value);
+        return found;
     }
     // (Apart: inline, the calls on the way to a lock
     // made what the loop around it computes be kept in memory.)
