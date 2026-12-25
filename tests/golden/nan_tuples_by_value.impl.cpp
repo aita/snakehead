@@ -5,9 +5,11 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// SPEC.md 4.3 rows 8 and 8a: a nan in a tuple or a list compares by value, with no error. Each
+// SPEC.md 4.3 rows 8 and 8a: the order of tuples takes a nan by value, with no error. Each
 // nan here is its own float object (float("nan") makes a new one), so CPython, which takes the same
-// object as equal to itself first, gives the same answers (a nan equals nothing).
+// object as equal to itself first, gives the same order (a nan equals nothing). The last two lines
+//         differ
+// (KNOWN_STDOUT): in ==, `in` and count() nans of the same bits are one, as in PyPy.
 module;
 
 #include <utility>
@@ -73,33 +75,33 @@ bool Vec::ge_(const Vec& other) const
     return true;
 }
 
-// L13: def nan() -> float:
+// L14: def nan() -> float:
 SNK_SMALL double nan()
 {
-    SNK_DEF("nan", 13, double);
+    SNK_DEF("nan", 14, double);
 
-    // L14: return float("nan")
-    double tmp_1 = py::parse_float("nan");  SNK_CHECK(14);
+    // L15: return float("nan")
+    double tmp_1 = py::parse_float("nan");  SNK_CHECK(15);
     return tmp_1;
 }
 
 std::pair<double, Int> lambda_closure_0::operator()(std::pair<double, Int> p)
 {
-    SNK_DEF("<lambda>", 20, std::pair<double, Int>);
+    SNK_DEF("<lambda>", 21, std::pair<double, Int>);
 
     return {std::get<0>(p), std::get<1>(p)};
 }
 
 std::pair<Int, double> lambda_closure_1::operator()(std::pair<double, Int> p)
 {
-    SNK_DEF("<lambda>", 25, std::pair<Int, double>);
+    SNK_DEF("<lambda>", 26, std::pair<Int, double>);
 
     return {std::get<1>(p), std::get<0>(p)};
 }
 
 std::pair<Int, double> lambda_closure_2::operator()(std::pair<double, Int> p)
 {
-    SNK_DEF("<lambda>", 25, std::pair<Int, double>);
+    SNK_DEF("<lambda>", 26, std::pair<Int, double>);
 
     return {std::get<1>(p), std::get<0>(p)};
 }
@@ -114,86 +116,86 @@ std::pair<double, Int> lambda_closure_4::operator()(std::pair<double, Int> p)
     return p;
 }
 
-// L17: def main() -> None:
+// L18: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 17, void);
+    SNK_DEF("main", 18, void);
 
-    // L18: x = math.sqrt(2.0) * 1e308 * 10.0
-    double tmp_1 = py::math::sqrt(2.0);  SNK_CHECK(18);
+    // L19: x = math.sqrt(2.0) * 1e308 * 10.0
+    double tmp_1 = py::math::sqrt(2.0);  SNK_CHECK(19);
     double x = tmp_1 * 1e308 * 10.0;
-    // L19: ps = [(1.0, 2), (x - x, 1), (0.5, 3), (nan(), 0)]
+    // L20: ps = [(1.0, 2), (x - x, 1), (0.5, 3), (nan(), 0)]
     std::pair<double, Int> tmp_2 = std::pair<double, Int>{1.0, 2};
     std::pair<double, Int> tmp_3 = std::pair<double, Int>{x - x, 1};
     std::pair<double, Int> tmp_4 = std::pair<double, Int>{0.5, 3};
-    double nan_1 = nan_tuples_by_value::nan();  SNK_CHECK(19);
+    double nan_1 = nan_tuples_by_value::nan();  SNK_CHECK(20);
     list<std::pair<double, Int>> ps{tmp_2, tmp_3, tmp_4, std::pair<double, Int>{nan_1, 0}};
             SNK_ROOTS(ps, (std::pair<double, Int>) tmp_5, (std::pair<double, Int>) tmp_6,
                     (std::pair<double, Int>) tmp_7, (std::pair<double, Int>) tmp_8,
                     (std::pair<double, Int>) tmp_9, (std::pair<double, Int>) tmp_10, (Vec) a,
                     (Vec) b, (Vec) c, (list<double>) xs, (std::pair<double, Int>) tmp_11);
-    ps.sort_by(lambda_closure_0{}, false);  SNK_CHECK_GC(20);
-    py::print(ps);  SNK_CHECK_GC(21);
-    py::print(py::sorted(ps, false));  SNK_CHECK_GC(22);
-    py::print(py::sorted(ps, true));  SNK_CHECK_GC(23);
-    // L24: print(min(ps), max(ps))
-    std::pair<double, Int> tmp_5 = py::list_min(ps);  SNK_KEEP(tmp_5); SNK_CHECK_GC(24);
-    std::pair<double, Int> tmp_6 = py::list_max(ps);  SNK_KEEP(tmp_6); SNK_CHECK_GC(24);
-    py::print(tmp_5, tmp_6);  SNK_DROP(tmp_5, tmp_6); SNK_CHECK_GC(24);
-    // L25: print(min(ps, key=lambda p: (p[1], p[0])), max(ps, key=lambda p: (p[1], p[0])))
+    ps.sort_by(lambda_closure_0{}, false);  SNK_CHECK_GC(21);
+    py::print(ps);  SNK_CHECK_GC(22);
+    py::print(py::sorted(ps, false));  SNK_CHECK_GC(23);
+    py::print(py::sorted(ps, true));  SNK_CHECK_GC(24);
+    // L25: print(min(ps), max(ps))
+    std::pair<double, Int> tmp_5 = py::list_min(ps);  SNK_KEEP(tmp_5); SNK_CHECK_GC(25);
+    std::pair<double, Int> tmp_6 = py::list_max(ps);  SNK_KEEP(tmp_6); SNK_CHECK_GC(25);
+    py::print(tmp_5, tmp_6);  SNK_DROP(tmp_5, tmp_6); SNK_CHECK_GC(25);
+    // L26: print(min(ps, key=lambda p: (p[1], p[0])), max(ps, key=lambda p: (p[1], p[0])))
     std::pair<double, Int> tmp_7 = py::list_min_by(ps, lambda_closure_1{});
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(25);
+            SNK_KEEP(tmp_7); SNK_CHECK_GC(26);
     std::pair<double, Int> tmp_8 = py::list_max_by(ps, lambda_closure_2{});
-            SNK_KEEP(tmp_8); SNK_DROP(ps); SNK_CHECK_GC(25);
-    py::print(tmp_7, tmp_8);  SNK_DROP(tmp_7, tmp_8); SNK_CHECK_GC(25);
-    // L26: print(min((nan(), 2), (1.0, 1), key=lambda p: p), max((1.0, 1), (nan(), 2), key=lambda
+            SNK_KEEP(tmp_8); SNK_DROP(ps); SNK_CHECK_GC(26);
+    py::print(tmp_7, tmp_8);  SNK_DROP(tmp_7, tmp_8); SNK_CHECK_GC(26);
+    // L27: print(min((nan(), 2), (1.0, 1), key=lambda p: p), max((1.0, 1), (nan(), 2), key=lambda
     //         p: p))
-    double nan_2 = nan_tuples_by_value::nan();  SNK_CHECK(26);
+    double nan_2 = nan_tuples_by_value::nan();  SNK_CHECK(27);
     std::pair<double, Int> snk_u = std::pair<double, Int>{nan_2, 2};
     std::pair<double, Int> snk_u_1 = std::pair<double, Int>{1.0, 1};
     fn<std::pair<double, Int>(std::pair<double, Int>)> snk_u_2 = lambda_closure_3{};
     std::pair<double, Int> tmp_9 = py::min_by(snk_u_2, snk_u, snk_u_1);
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(26);
+            SNK_KEEP(tmp_9); SNK_CHECK_GC(27);
     std::pair<double, Int> snk_u_3 = std::pair<double, Int>{1.0, 1};
-    double nan_3 = nan_tuples_by_value::nan();  SNK_CHECK(26);
+    double nan_3 = nan_tuples_by_value::nan();  SNK_CHECK(27);
     std::pair<double, Int> snk_u_4 = std::pair<double, Int>{nan_3, 2};
     fn<std::pair<double, Int>(std::pair<double, Int>)> snk_u_5 = lambda_closure_4{};
     std::pair<double, Int> tmp_10 = py::max_by(snk_u_5, snk_u_3, snk_u_4);
-            SNK_KEEP(tmp_10); SNK_CHECK_GC(26);
-    py::print(tmp_9, tmp_10);  SNK_DROP(tmp_10, tmp_9); SNK_CHECK_GC(26);
+            SNK_KEEP(tmp_10); SNK_CHECK_GC(27);
+    py::print(tmp_9, tmp_10);  SNK_DROP(tmp_10, tmp_9); SNK_CHECK_GC(27);
     Vec a{1.0, 2.0};  SNK_KEEP(a);
     Vec b{1.0, 3.0};  SNK_KEEP(b);
-    // L29: c = Vec(nan(), 1.0)
-    double nan_4 = nan_tuples_by_value::nan();  SNK_CHECK(29);
+    // L30: c = Vec(nan(), 1.0)
+    double nan_4 = nan_tuples_by_value::nan();  SNK_CHECK(30);
     Vec c{nan_4, 1.0};  SNK_KEEP(c);
     py::print(a.lt_(b), b.lt_(a), a.le_(b), b.ge_(a), a.gt_(b));  SNK_DROP(b); SNK_GC();
-    // L31: print(c < a, a < c, c <= Vec(nan(), 1.0), c >= Vec(nan(), 0.0), Vec(0.5, nan()) <
+    // L32: print(c < a, a < c, c <= Vec(nan(), 1.0), c >= Vec(nan(), 0.0), Vec(0.5, nan()) <
     //         Vec(0.5, 1.0))
-    double nan_5 = nan_tuples_by_value::nan();  SNK_CHECK(31);
+    double nan_5 = nan_tuples_by_value::nan();  SNK_CHECK(32);
     bool snk_u_6 = c.le_(Vec{nan_5, 1.0});  SNK_GC();
-    double nan_6 = nan_tuples_by_value::nan();  SNK_CHECK(31);
+    double nan_6 = nan_tuples_by_value::nan();  SNK_CHECK(32);
     bool snk_u_7 = c.ge_(Vec{nan_6, 0.0});  SNK_GC();
-    double nan_7 = nan_tuples_by_value::nan();  SNK_CHECK(31);
+    double nan_7 = nan_tuples_by_value::nan();  SNK_CHECK(32);
     py::print(c.lt_(a), a.lt_(c), snk_u_6, snk_u_7, Vec{0.5, nan_7}.lt_(Vec{0.5, 1.0}));
             SNK_DROP(a, c); SNK_GC();
-    // L32: xs = [nan(), 1.0]
-    double nan_8 = nan_tuples_by_value::nan();  SNK_CHECK(32);
+    // L33: xs = [nan(), 1.0]
+    double nan_8 = nan_tuples_by_value::nan();  SNK_CHECK(33);
     list<double> xs{nan_8, 1.0};  SNK_KEEP(xs);
-    // L33: print(xs == [nan(), 1.0], [1.0, 2.0] == [1.0, 2.0], nan() in xs, 1.0 in xs,
+    // L34: print(xs == [nan(), 1.0], [1.0, 2.0] == [1.0, 2.0], nan() in xs, 1.0 in xs,
     //         xs.count(nan()))
-    double nan_9 = nan_tuples_by_value::nan();  SNK_CHECK(33);
+    double nan_9 = nan_tuples_by_value::nan();  SNK_CHECK(34);
     bool snk_u_8 = py::py_eq(xs, list<double>{nan_9, 1.0});  SNK_GC();
     bool snk_u_9 = py::py_eq(list<double>{1.0, 2.0}, list<double>{1.0, 2.0});  SNK_GC();
-    double nan_10 = nan_tuples_by_value::nan();  SNK_CHECK(33);
+    double nan_10 = nan_tuples_by_value::nan();  SNK_CHECK(34);
     bool snk_u_10 = xs.contains(nan_10);  SNK_GC();
     bool snk_u_11 = xs.contains(1.0);  SNK_GC();
-    double nan_11 = nan_tuples_by_value::nan();  SNK_CHECK(33);
+    double nan_11 = nan_tuples_by_value::nan();  SNK_CHECK(34);
     py::print(snk_u_8, snk_u_9, snk_u_10, snk_u_11, xs.count(nan_11));
-            SNK_DROP(xs); SNK_CHECK_GC(33);
-    // L34: print((nan(), 1) == (nan(), 1), (1.0, 1) == (1.0, 1))
-    double nan_12 = nan_tuples_by_value::nan();  SNK_CHECK(34);
+            SNK_DROP(xs); SNK_CHECK_GC(34);
+    // L35: print((nan(), 1) == (nan(), 1), (1.0, 1) == (1.0, 1))
+    double nan_12 = nan_tuples_by_value::nan();  SNK_CHECK(35);
     std::pair<double, Int> tmp_11 = std::pair<double, Int>{nan_12, 1};  SNK_KEEP(tmp_11);
-    double nan_13 = nan_tuples_by_value::nan();  SNK_CHECK(34);
+    double nan_13 = nan_tuples_by_value::nan();  SNK_CHECK(35);
     py::print(py::py_eq(tmp_11, std::pair<double, Int>{nan_13, 1}),
             py::py_eq(std::pair<double, Int>{1.0, 1}, std::pair<double, Int>{1.0, 1}));
             SNK_DROP(tmp_11); SNK_GC();
@@ -204,7 +206,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::math::snk_h_init();  SNK_CHECK(4);
+    ::snk::math::snk_h_init();  SNK_CHECK(5);
 }
 
 // The module's initialisation (nan_tuples_by_value.py's top): it runs once, at the first import of
@@ -222,13 +224,13 @@ void snk_h_init()
     }
 }
 
-// L17: def main() -> None:
+// L18: def main() -> None:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    nan_tuples_by_value::snk_h_init();  SNK_CHECK(17);
-    nan_tuples_by_value::main();  SNK_CHECK(38);
+    nan_tuples_by_value::snk_h_init();  SNK_CHECK(18);
+    nan_tuples_by_value::main();  SNK_CHECK(39);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

@@ -384,7 +384,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     `special_methods_truth.py`, `special_methods_aug.py`, `init_dispatch_special.py`, `tests/rejects/special_*.py`.
 - A frozen dataclass without a `__hash__` of its own is a dict key and a set element by its
   fields, as the `__hash__` `@dataclass(frozen=True)` makes: `hash_key`, `key_equal` (its
-  `eq_`) and `check_key` (a nan field faults, as a nan key does) beside the class, written for
+  `eq_`) beside the class, written for
   the classes some key or element type reaches (`cls.hashed`).
 - `__str__`, `__repr__` and `__format__` of one's own (`def __str__(self) -> str`,
   `def __format__(self, spec: str) -> str`), in frozen value dataclasses too: `print`, `str()`

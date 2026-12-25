@@ -137,23 +137,11 @@ namespace snk::functools_cache {
 str snk_h_cached_small(Int how, Int x, str y, double z)
 {
     SNK_LIB_FRAME(str);
-    SNK_ROOTS_IN(py::ctx(), how, x, y, (std::tuple<Int, Int, str, double>) key, (str) result);
-
-    if (z != z) {
-        functools_cache::snk_h_misses_small += 1;
-        functools_cache::snk_h_misses_small =
-                py::stored_global<Int>(functools_cache::snk_h_misses_small);
-
-        // L12: lru_cache(maxsize=2)
-        str _decorated_small_1 = functools_cache::_decorated_small(x, y, z);  SNK_CHECK(12);
-        return _decorated_small_1;
-    }
 
     std::tuple<Int, Int, str, double> key = std::tuple<Int, Int, str, double>{how, x, y, z};
-            SNK_KEEP(key); SNK_DROP(how);
-    str result;  SNK_KEEP(result);
-
+    str result;  SNK_ROOTS_IN(py::ctx(), x, y, key, result);
     // L12: lru_cache(maxsize=2)
+
     bool tmp_1 = functools_cache::snk_h_cache_small.contains(key);  SNK_CHECK(12);
     if (tmp_1) {
         functools_cache::snk_h_hits_small += 1;
@@ -405,16 +393,6 @@ namespace snk::functools_cache {
 double snk_h_cached_bad(Int how, double x)
 {
     SNK_LIB_FRAME(double);
-
-    if (x != x) {
-        functools_cache::snk_h_misses_bad += 1;
-        functools_cache::snk_h_misses_bad =
-                py::stored_global<Int>(functools_cache::snk_h_misses_bad);
-
-        // L29: cache
-        double _decorated_bad_1 = functools_cache::_decorated_bad(x);  SNK_CHECK(29);
-        return _decorated_bad_1;
-    }
 
     std::pair<Int, double> key = std::pair<Int, double>{how, x};  SNK_ROOTS_IN(py::ctx(), key);
     // L29: cache

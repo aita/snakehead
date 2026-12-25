@@ -59,8 +59,8 @@ the classes the call lets through. Int arithmetic raises nothing. What the raise
   p.name; if n is not None: len(n)`);
 - calls of functions and methods whose raise sets are empty (but for `RecursionError`), and of
   the built-ins whose facts say they cannot fail (`len`, `abs` and `max` of floats, ...);
-- a loop over a list; `in` on a dict or set keyed by a type that cannot be a float (a nan key is
-  a `ValueError`);
+- a loop over a list; `in` on a dict or set keyed by a type that cannot be a float (a nan key
+  counts as a possible `ValueError`, which no run raises any more);
 - what relations between values prove (docs/design/relations.md): an index inside its container
   (`xs[i]` under `for i in range(len(xs))`, after `if 0 <= i < len(xs):`, in a binary search), `//`,
   `/` and `%` by a value that is not 0, a shift by a count that is not negative, `xs.pop()` of a list

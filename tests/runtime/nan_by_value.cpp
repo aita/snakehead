@@ -9,6 +9,7 @@
 #include <cstdio>
 #include <limits>
 #include <tuple>
+#include <variant>
 #include <utility>
 
 using namespace snakehead;
@@ -47,6 +48,23 @@ int main()
     expect(!(P{1.0, 2} < P{1.0, 2}), "(1.0, 2) < (1.0, 2) is False");
     expect((std::pair<Int, double>{1, 5.0} < std::pair<Int, double>{2, qnan}), "(1, 5.0) < (2, nan)");
     expect(!(std::pair<Int, double>{1, qnan} < std::pair<Int, double>{1, 0.0}), "(1, nan) < (1, 0.0) is False");
+
+    // rows 7 and 8a: in ==, in a list's searches and as a key a nan is itself, by its bits, and no other nan
+    const double other = -qnan;
+    expect(py_eq(P{qnan, 1}, P{qnan, 1}) && !py_eq(P{qnan, 1}, P{other, 1}), "(nan, 1) == (nan, 1), and not (-nan, 1)");
+    expect(!py_eq(qnan, qnan), "nan == nan is False");
+    using U = std::variant<double, Int>;
+    expect(!py_eq(U{qnan}, U{qnan}) && item_eq(U{qnan}, U{qnan}), "a union's nan: == is False, an item is itself");
+    list<double> ds;
+    ds.append(1.0);
+    ds.append(other);
+    ds.append(qnan);
+    expect(ds.index(qnan) == 2 && ds.index(other) == 1 && ds.count(qnan) == 1 && ds.count(1.0) == 1, "a list finds each nan");
+    set<double> keys;
+    keys.add(qnan);
+    keys.add(qnan);
+    keys.add(other);
+    expect(keys.size() == 2 && keys.contains(qnan) && !raised(), "two nans of other bits are two keys");
 
     // min, max and sort with a nan in a tuple: no error, the order by value
     list<P> xs;

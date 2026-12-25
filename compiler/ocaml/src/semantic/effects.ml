@@ -869,8 +869,9 @@ let arith_raises ?a (op : Syntax.Ast.binop) (t : ty) (b : expr option) =
   | (Syntax.Ast.LShift | RShift), TFixed _ -> count
   | _ -> []
 
-(* Whether a dict key or set element of type [t] may be a nan, which the runtime refuses to hash
-   (check_key: ValueError, Snakehead's own); a type variable may be float. *)
+(* Whether a dict key or set element of type [t] may be a nan. The runtime refused one (ValueError) and finds it by
+   its bits now: the ValueError stays in the raise sets, an upper bound, until the formal model, which
+   raises it, is changed with them. A type variable may be float. *)
 let rec hashes_float (t : ty) =
   match t with
   | TFloat | TVar _ -> true

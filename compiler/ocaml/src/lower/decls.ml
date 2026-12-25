@@ -1207,6 +1207,8 @@ let field_eq (c : cls) (f : field) =
   (* containers, other objects (identity), optional ones, unions, a type parameter's value:
      as Python compares them *)
   | TList _ | TTupleOf _ | TDict _ | TSet _ | TTuple _ | TOptional _ | TUnion _ | TClass _ | TVar _ -> C.Call (C.Id "snakehead::py_eq", [ C.Id n; other_field c f ])
+  (* (a NamedTuple is a tuple: one nan is itself in it) *)
+  | TFloat when is_namedtuple c -> C.Call (C.Id "snakehead::item_eq", [ C.Id n; other_field c f ])
   | _ -> C.Bin ("==", C.Id n, other_field c f)
 
 let other_param (c : cls) =

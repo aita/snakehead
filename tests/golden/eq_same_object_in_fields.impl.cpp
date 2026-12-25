@@ -71,7 +71,7 @@ bool Deep::eq_(const Deep* other) const
 // (the __eq__ @dataclass generates)
 bool F::eq_(const F& other) const
 {
-    return f == other.f;
+    return py::item_eq(f, other.f);
 }
 
 // (the __init__ @dataclass generates)
@@ -283,8 +283,7 @@ void main()
             (py::stack<M>) m_obj_2, (py::stack<M>) m_obj_3, (py::stack<D>) d_obj,
             (py::stack<D>) d_obj_1, (py::stack<D>) d_obj_2, (py::stack<D>) d_obj_3,
             (py::stack<G>) g_obj, (py::stack<G>) g_obj_1, (py::stack<G>) g_obj_2, (Never*) x,
-            (Never*) a, (Never*) b, (N*) n, (Int) tmp_2, (Deep*) d, (D*) e, (G*) g,
-            (std::tuple<double>) tmp_3);
+            (Never*) a, (Never*) b, (N*) n, (Int) tmp_2, (Deep*) d, (D*) e, (G*) g);
 
     py::stack<Maybe> maybe_obj;  SNK_KEEP(maybe_obj);
     py::stack<Maybe> maybe_obj_1;  SNK_KEEP(maybe_obj_1);
@@ -397,12 +396,8 @@ void main()
             SNK_DROP(a, b, n); SNK_CHECK_GC(119);
     py::print(eq_16, eq_17);  SNK_GC();
     double nan = py::parse_float("nan");  SNK_CHECK_GC(120);
-    // L121: print((nan,) == (float("nan"),), F(nan) == F(float("nan")), F(1.0) == F(1.0))
-    std::tuple<double> tmp_3 = std::tuple<double>{nan};  SNK_KEEP(tmp_3);
-    double tmp_4 = py::parse_float("nan");  SNK_CHECK_GC(121);
-    bool snk_u = py::py_eq(tmp_3, std::tuple<double>{tmp_4});  SNK_DROP(tmp_3); SNK_GC();
-    double tmp_5 = py::parse_float("nan");  SNK_CHECK_GC(121);
-    py::print(snk_u, F{nan}.eq_(F{tmp_5}), F{1.0}.eq_(F{1.0}));  SNK_GC();
+    py::print(py::py_eq(std::tuple<double>{nan}, std::tuple<double>{nan}), F{nan}.eq_(F{nan}),
+            F{1.0}.eq_(F{1.0}));  SNK_GC();
 }
 
 // eq_same_object_in_fields.py's top, which the initialisation runs.

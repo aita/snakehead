@@ -232,9 +232,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   And two equal ones written in different orders print each in its own order, where CPython shows
   both in the first's, if an element of one is written as `//`, `%`, `/`, `>>`, `&`, `|` or `^` of an
   int past 64 bits, a true division of ints past 2**53, or an operation on complex numbers.
-- A nan looked up in a dict or a set (`in`, `get()`, `d[nan]`, `discard()`) is not found in dynamic code
-  and in the VM, as in CPython where none was stored; typed code compiled to C++ raises the
-  `ValueError` of SPEC.md 4.3 row 7. So a typed program may raise there and go on in the VM.
+- A nan is found by its bits, as in PyPy, in a dict, a set, a list and a tuple (`in`, `d[x]`, `index()`, `count()`, `==` of two
+  containers): one nan stored twice is one key, as in CPython, and `float("nan")` made twice is one key too, where CPython has two objects
+  and two keys. `hash()` of a nan is made of its bits. The order of tuples, NamedTuples and dataclasses (`<`, `sort()`, `min()`)
+  in typed code takes a nan as equal to nothing: `(x, 1) < (x, 2)` is False of a nan `x`, and True in CPython and PyPy. SPEC.md 4.3 rows 7 to 8a.
 - In the VM an exception's `args` read twice by dynamic code are two equal tuples (`e.args is e.args` is `False`).
 - `g.send(x)` in dynamic code to a generator that delegates with `yield from` is a `TypeError` (`send() to this
   generator by dynamic code is not supported yet`): the value has to go to a variable of the generator's own (`got = yield v`).
@@ -289,9 +290,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   `a + b`, "unsupported operand type(s) for +: ...", where CPython's names `+=`.
 - The TypeError of an unhashable object as a dict's key or a set's element says `unhashable type: 'E'`, as PyPy's; CPython 3.14
   puts `cannot use 'E' as a dict key` before it.
-- A function under `functools.cache` or `lru_cache`: a call with a nan for a `float` parameter is
-  counted as a miss and not kept (CPython keeps it, and finds it by the same float object), and a
-  nan inside a tuple argument is the `ValueError` it is as any dict's key; an argument's own
+- A function under `functools.cache` or `lru_cache`: an argument's own
   `__hash__` may run twice for one call. Its calls are checked against the function's parameters,
   which mypy does not do.
 

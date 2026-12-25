@@ -284,7 +284,7 @@ def nonzero(x: Expr) -> bool:
 
 
 def hashes_float(t: Ty) -> bool:
-    """Whether a key of type t may be a nan, which the runtime refuses to hash."""
+    """Whether a key of type t may be a nan (its ValueError is an upper bound: no run raises it any more)."""
     match t:
         case TFloat() | TVar():
             return True

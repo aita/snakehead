@@ -2329,12 +2329,9 @@ tests/expect/dynamic/library_function_value.py:
 tests/expect/exceptions/int_past_limit.py:
 tests/expect/exceptions/raise_of_exception.py:
 tests/expect/expressions/contains_eq_pops.py:
-tests/expect/expressions/frozen_nan_key.py:
-tests/expect/expressions/hash_nan.py:
 tests/expect/expressions/index_missing.py:
 tests/expect/expressions/masked_shift_negative.py:
   main: bound 0 to 4294967295
-tests/expect/expressions/nan_key.py:
 tests/expect/expressions/negative_power.py:
 tests/expect/expressions/store_out_of_range.py:
 tests/expect/finalizer/greedy_drop.py:
@@ -2396,12 +2393,9 @@ tests/expect/raise/during_handling.py:
 tests/expect/raise/final_divide_zero.py:
 tests/expect/raise/final_shift_negative.py:
 tests/expect/raise/gen_dict_grows.py:
-tests/expect/raise/gen_nan_read.py:
 tests/expect/raise/int_base_const.py:
 tests/expect/raise/int_of_nan.py:
 tests/expect/raise/key_error.py:
-tests/expect/raise/nan_key.py:
-tests/expect/raise/nan_store.py:
 tests/expect/raise/narrow_bool_to_int.py:
 tests/expect/raise/narrowed_union_field.py:
 tests/expect/raise/narrowed_union_members.py:

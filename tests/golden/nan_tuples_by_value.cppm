@@ -5,9 +5,11 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// SPEC.md 4.3 rows 8 and 8a: a nan in a tuple or a list compares by value, with no error. Each
+// SPEC.md 4.3 rows 8 and 8a: the order of tuples takes a nan by value, with no error. Each
 // nan here is its own float object (float("nan") makes a new one), so CPython, which takes the same
-// object as equal to itself first, gives the same answers (a nan equals nothing).
+// object as equal to itself first, gives the same order (a nan equals nothing). The last two lines
+//         differ
+// (KNOWN_STDOUT): in ==, `in` and count() nans of the same bits are one, as in PyPy.
 module;
 
 #include <utility>
@@ -26,7 +28,7 @@ using py::Int;
 
 export namespace snk::nan_tuples_by_value {
 
-// L8: class Vec(NamedTuple):
+// L9: class Vec(NamedTuple):
 struct Vec {
     static const py::Descriptor descriptor;
     double x;
@@ -48,45 +50,45 @@ struct Vec {
 };
 inline std::pair<double, double> as_tuple_(const Vec& o) { return {o.x, o.y}; }
 
-// L13: def nan() -> float:
+// L14: def nan() -> float:
 SNK_SMALL double nan();
 
-// L20: lambda p:
+// L21: lambda p:
 struct lambda_closure_0 {
     std::pair<double, Int> operator()(std::pair<double, Int> p);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L25: lambda p:
+// L26: lambda p:
 struct lambda_closure_1 {
     std::pair<Int, double> operator()(std::pair<double, Int> p);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L25: lambda p:
+// L26: lambda p:
 struct lambda_closure_2 {
     std::pair<Int, double> operator()(std::pair<double, Int> p);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L26: lambda p:
+// L27: lambda p:
 struct lambda_closure_3 {
     std::pair<double, Int> operator()(std::pair<double, Int> p);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L26: lambda p:
+// L27: lambda p:
 struct lambda_closure_4 {
     std::pair<double, Int> operator()(std::pair<double, Int> p);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L17: def main() -> None:
+// L18: def main() -> None:
 void main();
 
 // nan_tuples_by_value.py's top, which the initialisation runs.
@@ -96,7 +98,7 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L17: def main() -> None:
+// L18: def main() -> None:
 void snk_h_start();
 
 }  // namespace snk::nan_tuples_by_value

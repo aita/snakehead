@@ -71,6 +71,43 @@ bool sort_less(const std::pair<A, B>& a, const std::pair<A, B>& b)
 }  // namespace detail
 
 namespace detail {
+// Two floats of containers, or two keys: equal, or the same nan. CPython asks whether the two are one object before
+// it asks ==, which of numbers alone a nan shows; a float here is no object, and is the same where its bits are, as
+// PyPy's is (SPEC.md 4.3 rows 7 to 8a).
+template <class T>
+    requires std::is_floating_point_v<T>
+SNAKEHEAD_INLINE bool same_float(T a, T b)
+{
+    if (a < b || a > b)   // (one test and one jump, as == of two that differ takes)
+        return false;
+    return a == b || std::memcmp(&a, &b, sizeof a) == 0;   // (equal, or one of them a nan)
+}
+// Whether a T is a union that a float may be a member of
+template <class T>
+inline constexpr bool union_with_float = false;
+template <class... Ts>
+inline constexpr bool union_with_float<std::variant<Ts...>> = (std::is_same_v<Ts, double> || ...);
+// == of two items of a container whose type compares by its C++ ==, and a float among them, or in a tuple, as above
+template <class T>
+SNAKEHEAD_INLINE bool same_item(const T& a, const T& b)
+{
+    if constexpr (std::is_floating_point_v<T>)
+        return same_float(a, b);
+    else if constexpr (requires { std::tuple_size<T>::value; })
+        return [&]<std::size_t... I>(std::index_sequence<I...>) {
+            return (same_item(std::get<I>(a), std::get<I>(b)) && ...);
+        }(std::make_index_sequence<std::tuple_size_v<T>>{});
+    else if constexpr (std::is_same_v<T, std::optional<double>>)
+        return a == b || (a && b && same_float(*a, *b));
+    else if constexpr (union_with_float<T>) {
+        const double *x = std::get_if<double>(&a), *y = std::get_if<double>(&b);
+        return a == b || (x != nullptr && y != nullptr && same_float(*x, *y));
+    } else
+        return a == b;
+}
+}  // namespace detail
+
+namespace detail {
 // A container handle made from its heap object (list::of_object, dict::of_object).
 struct Adopt {};
 template <class T>
@@ -708,8 +745,14 @@ public:
     {
         const LockedRead hold(o_);
         std::int64_t n = 0;
+        if constexpr (std::is_floating_point_v<T>)
+            if (value != value) [[unlikely]] {   // (a nan: asked for once, not at each item)
+                for (auto& s : o_->items)
+                    n += detail::same_float(Slot::get(s), value) ? 1 : 0;
+                return n;
+            }
         for (auto& s : o_->items)
-            if (Slot::get(s) == value)
+            if (plain_same(Slot::get(s), value))
                 ++n;
         return n;
     }
@@ -1458,10 +1501,25 @@ private:
     }
     std::int64_t find_held(const T& value) const
     {
+        if constexpr (std::is_floating_point_v<T>)
+            if (value != value) [[unlikely]] {   // (a nan: asked for once, not at each item)
+                for (std::size_t i = 0; i < o_->items.size(); ++i)
+                    if (detail::same_float(Slot::get(o_->items[i]), value))
+                        return static_cast<std::int64_t>(i);
+                return -1;
+            }
         for (std::size_t i = 0; i < o_->items.size(); ++i)
-            if (Slot::get(o_->items[i]) == value)
+            if (plain_same(Slot::get(o_->items[i]), value))
                 return static_cast<std::int64_t>(i);
         return -1;
+    }
+    // (value is no nan, but may be a tuple with one)
+    static SNAKEHEAD_INLINE bool plain_same(const T& a, const T& value)
+    {
+        if constexpr (std::is_floating_point_v<T>)
+            return a == value;
+        else
+            return detail::same_item(a, value);
     }
     // the place index names, or -1 (the list's lock held)
     SNAKEHEAD_INLINE std::int64_t position(std::int64_t i) const

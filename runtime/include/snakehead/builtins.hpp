@@ -184,8 +184,8 @@ Int id_of(const set<T>& s)
 
 // hash(x) as CPython 3.14 gives it on a 64-bit platform: of an int, its value modulo the
 // Mersenne prime 2 ** 61 - 1 (with its sign); of a float, the same of its exact value (so
-// hash(2.0) == hash(2)), infinities +-314159, and a nan a ValueError (CPython hashes the
-// float object's identity); of a str, SipHash-1-3 of its code points as CPython stores them
+// hash(2.0) == hash(2)), infinities +-314159, and a nan's its bits' (CPython hashes the
+// float object's identity, which PyPy makes of the bits); of a str, SipHash-1-3 of its code points as CPython stores them
 // with the key CPython uses under PYTHONHASHSEED=0 (CPython's default key is random per
 // process); of a tuple, CPython's xxHash-based combination; of a frozenset, CPython's
 // shuffled exclusive or. -1 is never a hash: CPython gives -2 instead.
@@ -224,8 +224,6 @@ inline Int hash_i64(std::int64_t v)
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int hash_float(double v)
 {
     expect_clear();
-    if (std::isnan(v)) [[unlikely]]
-        return raise_kind(FaultKind::ValueError, "cannot hash a nan"), Int{};
     return detail::word_bits == 32 ? Int(detail::hash_double_32(v)) : Int(snk_hash_double(v));
 }
 Int hash_str(const str& s);
@@ -328,7 +326,7 @@ public:
     Int size() const { return Int::of_size(static_cast<std::size_t>(o_->table.used)); }
     SNAKEHEAD_INLINE bool contains(const T& item) const
     {
-        return key_ok(item) && o_->table.find(item) >= 0;
+        return o_->table.find(item) >= 0;
     }
 
     // sorted(s): the one way to walk it, as a set's
@@ -390,8 +388,7 @@ public:
     // made only while it is built: no frozenset changes after it is made
     void add_(const T& item) const
     {
-        if (key_ok(item)) [[likely]]
-            o_->table.add(item);
+        o_->table.add(item);
     }
     // the elements of a set's or frozenset's table (CPython's set_merge)
     void merge_(const SetObject<T>* s) const { o_->table.merge(s->table); }
@@ -532,7 +529,7 @@ std::int64_t element_hash(const T& v)
     else if constexpr (std::is_integral_v<T>)
         return hash_i64(static_cast<std::int64_t>(v)).value();
     else if constexpr (std::is_floating_point_v<T>)
-        return hash_of(static_cast<double>(v));   // (a nan raises: hash() of a tuple)
+        return hash_of(static_cast<double>(v));
     else if constexpr (std::is_same_v<T, bytes>)
         return hash_seen_word(hash_binary(v));
     else if constexpr (std::is_same_v<T, std::monostate>)
