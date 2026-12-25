@@ -6,6 +6,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 the smaller tables of section 10.
 
 Section 9 has the measurements.
+State: sections 1 to 3 are built, for every kind of name, and section 8 (the operations on values of no
+known type, on the C++ path). Of section 4, lists and dicts are built: a list that would be copied makes its name an
+`Any`, a written `list[int]` is held by reference, and a dict is one for both sides. Section 5 is not built, and of section 6 the slowest operations are. Section 9 has the measurements.
 
 `# snakehead: dynamic` made every name without a hint an `Any`
 ([microcontroller.md](microcontroller.md), 9.8). That was slow, and it was also wrong: the marker
@@ -271,39 +274,56 @@ its 178 MB). The frame's slots are now bases of its own, each named by its numbe
 ## 9. Measurements
 
 `python bench/dynamic/measure.py`: five programs without hints, each on every engine, the fastest of the runs; instructions by
-valgrind, for one step of the loop. A shared machine with 4 processors, clang 18, CPython 3.14.6, Cython 3.3.0. "Before" is every
-name an `Any` and each operation a call of `eval()`; "all `Any`" the same names with section 8.
+valgrind, for one step of the loop. A shared machine with 4 processors, clang 18, CPython 3.14.6, Cython 3.3.0. In 0.2.5 every
+name was an `Any`; its rows are of another run, in which CPython took 0.0125 to 0.0147, 0.0687 to 0.0715, 0.0175 to 0.0225,
+0.0730 to 0.0901 and 0.0534 to 0.0601.
 
 | seconds | fib | loop | lists | floats | attrs |
 |---|---:|---:|---:|---:|---:|
-| CPython | 0.0132 | 0.0618 | 0.0173 | 0.0710 | 0.0526 |
-| Cython | 0.0087 | 0.0813 | 0.0140 | 0.0990 | 0.0892 |
-| VM, before | 0.0161 | 0.0437 | 0.0198 | 0.0598 | 0.0457 |
-| VM | 0.0099 | 0.0193 | 0.0075 | 0.0298 | 0.0228 |
-| C++, before | 0.0177 | 0.0742 | 0.0334 | 0.1021 | 0.1007 |
-| C++, all `Any` | 0.0031 | 0.0087 | 0.0085 | 0.0100 | 0.0186 |
-| C++ | 0.0020 | 0.0095 | 0.0011 | 0.0033 | 0.0014 |
+| CPython | 0.0129 | 0.0596 | 0.0170 | 0.0711 | 0.0522 |
+| Cython | 0.0087 | 0.0775 | 0.0134 | 0.0995 | 0.0887 |
+| VM, 0.2.5 | 0.0168 | 0.0483 | 0.0207 | 0.0617 | 0.0568 |
+| VM | 0.0101 | 0.0171 | 0.0060 | 0.0240 | 0.0213 |
+| C++, 0.2.5 | 0.0202 | 0.0735 | 0.0318 | 0.0966 | 0.1001 |
+| C++ | 0.0017 | 0.0092 | 0.0008 | 0.0033 | 0.0010 |
 
-No name of the five is an `Any`: their code is that of their twins with hints (`typed/`), and so are their times.
+The VM is 1.3 to 3.5 times as fast as CPython, C++ 6.5 to 52 times. No name of the five is an `Any`: their code is that of
+their twins with hints (`typed/`), and so are their times.
 
 One operation on values of no known type, an empty loop's instructions taken off (`measure.py --ops`). Attributes, class
 attributes and the VM's operations on ints and lists have been made shorter since; their rows are from before that:
+One operation on values of no known type, an empty loop's instructions taken off (`measure.py --ops`). The loop itself is the first
+row, so the whole of a step is the sum of two:
 
-| | CPython | VM, before | VM | C++, before | C++ |
+| | CPython | VM, 0.2.5 | VM | C++, 0.2.5 | C++ |
 |---|---:|---:|---:|---:|---:|
-| int + 1 | 72 | 92 | 92 | 167 | 12 |
-| int < 3 | 75 | 97 | 97 | 163 | 11 |
-| float * 1.5 | 116 | 111 | 111 | 150 | 14 |
-| read an attribute | 37 | 307 | 189 | 369 | 16 |
-| write an attribute | 14 | 193 | 254 | 332 | 76 |
-| read a class attribute | 33 | 1874 | 171 | 600 | 88 |
-| call a method | 259 | 224 | 224 | 952 | 94 |
-| call a function value | 221 | 306 | 306 | 423 | 95 |
-| `a[1]` of a list | 57 | 105 | 105 | 261 | 17 |
-| `d["b"]` | 120 | 626 | 171 | 802 | 80 |
-| `d["b"] = i` | 158 | 504 | 229 | 804 | 102 |
-| `x, y = t` | 82 | 448 | 278 | 323 | 29 |
-| `min(a, i)` | 394 | 1418 | 260 | 780 | 26 |
+| the empty loop | 184 | 144 | 66 | 14 | 0 |
+| int + 1 | 72 | 92 | 49 | 166 | 8 |
+| int % 5 | 160 | 110 | 127 | 179 | 8 |
+| int < 3 | 75 | 97 | 60 | 165 | 0 |
+| float * 1.5 | 116 | 111 | 119 | 149 | 8 |
+| truth of a value | 63 | 108 | 99 | 130 | 16 |
+| read an attribute | 37 | 307 | 41 | 368 | 14 |
+| write an attribute | 14 | 193 | 73 | 376 | 22 |
+| read a class attribute | 33 | 1874 | 46 | 599 | 25 |
+| call a method | 259 | 224 | 230 | 943 | 78 |
+| call a method with arguments | 341 | 248 | 288 | 1160 | 106 |
+| call a function value | 221 | 306 | 306 | 407 | 73 |
+| make an object | 1046 | 490 | 547 | 92 | 83 |
+| `a[1]` of a list | 57 | 105 | 136 | 261 | 15 |
+| `a[1] = i` | 32 | 116 | 138 | 185 | 24 |
+| `a.append(i)` | 201 | 405 | 44 | 321 | 27 |
+| make a list | 302 | 830 | 759 | 253 | 258 |
+| `d["b"]` | 120 | 615 | 186 | 755 | 84 |
+| `d["b"] = i` | 158 | 496 | 186 | 774 | 102 |
+| `x, y = t` | 82 | 448 | 258 | 323 | 50 |
+| str == str | 127 | 368 | 195 | 266 | 108 |
+| str + str | 400 | 727 | 773 | 383 | 262 |
+| `len(a)` | 110 | 339 | 174 | 81 | 11 |
+| `min(a, i)` | 394 | 1993 | 213 | 1125 | 23 |
+
+C++ takes fewer than CPython in every row but one, an attribute that is written. In about half of the rows the VM's own instructions
+are more than CPython's; with the loop's they are for three: a new list, `x, y = t` and `str + str`.
 
 A str that is all ASCII keeps its hash, as CPython's do (in the word of its length, which is its size). A str or a small int is looked up in a dict of dynamic code by its hash and its bits alone, in the call or the VM's loop; every other key by `__hash__` and `__eq__`.
 
@@ -311,14 +331,15 @@ A str that is all ASCII keeps its hash, as CPython's do (in the word of its leng
 
 | | names | `Any` |
 |---|---:|---:|
-| parameters | 314 | 272 |
-| results | 118 | 39 |
-| locals | 801 | 661 |
-| fields | 47 | 29 |
-| module variables | 57 | 13 |
+| parameters | 314 | 268 |
+| results | 136 | 38 |
+| locals | 814 | 667 |
+| fields | 44 | 32 |
+| module variables | 55 | 18 |
 
-Three quarters are `Any`, and the types of the rest made it no faster. What did is section 8 and the runtime: 101 to 110 frames/s, where
-it ran at 40 to 45 before the last parts of it (`--release --no-debug`; CPython runs the original of it at 30). The reasons for the `Any`s are not errors of the inference:
+Three quarters are `Any`, and the types of the rest made it no faster. What did is section 8 and the runtime: 72 to 96 frames/s
+in five runs, where 0.2.5 ran it at 14 (`--release --no-debug`; CPython runs the original of it at 23 to 28), and 120 million instructions a
+frame for 699 million. The reasons for the `Any`s are not errors of the inference:
 
 - its numbers are read from a file: `unpack()` gives ints or strs, as a format says that is only known when it runs, and what is
   computed from an `Any` is one;
@@ -327,7 +348,7 @@ it ran at 40 to 45 before the last parts of it (`--release --no-debug`; CPython 
 
 At the entry of `flat_col(x, y0, count, ...)` the arguments are ints and floats every time; section 5 says what testing them gives.
 
-Checking it takes 1.8 s and 20 loads of the program, where a check of it with every name an `Any` takes 0.4 s (open: at most three times that).
+Checking it takes 3.1 s (open: at most three times a check with every name an `Any`, which took 0.4 s).
 
 ## 10. What the classes' tables hold in the program (open)
 
