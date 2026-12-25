@@ -20,6 +20,7 @@
 //   its frames for a handler (each function's table of pc ranges), adding a traceback entry per
 //   frame it leaves, and runs the loop again from there.
 #include "vm.hpp"
+#include "image_format.hpp"
 
 #include <algorithm>
 #include <bit>
@@ -64,6 +65,24 @@ import snakehead;
 
 #include "../src/few.hpp"
 #include "vm_host.hpp"
+#if SNAKEHEAD_VM_LOADING
+#if defined(_WIN32)
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#define SNAKEHEAD_VM_BACKSLASH true
+#else
+#include <fcntl.h>
+#include <unistd.h>
+#define SNAKEHEAD_VM_BACKSLASH false
+#endif
+#include "verify.hpp"
+#include "../src/files.hpp"
+#endif
 // the natives of the standard modules over C libraries that shvm was built with
 constinit snakehead::vm::host::Natives* snakehead::vm::host::added_natives = nullptr;
 
@@ -283,7 +302,6 @@ inline bool is_a_dict(const Object* o) { return o->type == &VDictA::gc_type || i
 #ifndef SNAKEHEAD_VM_NARROW_LISTS
 #define SNAKEHEAD_VM_NARROW_LISTS 1
 #endif
-enum ListKind : std::uint8_t { K_W, K_I, K_F, K_B, K_R, K_I8, K_U8, K_I16, K_U16, K_I32, K_U32, K_F32 };
 
 inline Word to_w(const Word& w) { return w; }
 inline Word to_w(Int x) { return wI(x); }
@@ -573,14 +591,7 @@ void update_strs(Object* o, Object* other)
 }
 inline std::string as_str_text(Word w) { return w.p == nullptr ? std::string("None") : as_str(w).text(); }
 
-// -- the image -----------------------------------------------------------------------------
-
-enum Op : std::uint8_t {
-#define OP(name) name,
-#include "opcodes.def"
-#undef OP
-    op_count
-};
+// -- the image (image_format.hpp has its numbers) ------------------------------------------
 
 // A firmware for one program (runtime/mcu/build.py --vm PROGRAM) has the instructions and the natives
 // its image uses and no others: SNAKEHEAD_VM_USES names the header that lists them (used_ops and
@@ -609,23 +620,6 @@ constexpr bool op_linked(Op op)
 #else
 constexpr bool op_linked(Op) { return true; }
 #endif
-
-enum TypeTag : std::uint8_t { T_INT, T_FLOAT, T_BOOL, T_NONE, T_STR, T_LIST, T_DICT, T_CLASS, T_OPT, T_TUPLE, T_EXC, T_GEN, T_FUNC, T_ANY,
-                              T_TUPOF,  // tuple[T, ...]: a list of its items (a), shown and compared as a tuple
-                              T_ENUM,   // an enum's member (an int: its position): a its name's const, b its kind (0
-                                        // Enum, 1 IntEnum, 2 StrEnum; 16: its values strs, else ints), items its
-                                        // members' name and value consts
-                              T_VIEW,   // a typed dict's keys(), values() or items() view (b: 0, 1, 2), an object of
-                                        // one word, the dict (of type a): read as the dict is now
-                              T_TYPE,   // a type object: its Descriptor's address (static, or of the image's
-                                        // classes: no heap object)
-                              T_KIND = 19, // only ANYIS's: any dict (a: 0), set (1) or frozenset (2), of
-                                        // whatever types (18: in the image, an Any with its members)
-                              T_UNION = 21,   // only a parameter's: a union, items its members' types
-                              T_PROTOCOL // only a parameter's: a Protocol, a its name's const, items its
-                                        // members (a field: its name's const, 0, its type + 1; a method: its
-                                        // name's, 1 + its parameters, its result's type + 1, then theirs)
-};
 
 struct TypeDesc {
     TypeTag tag;
@@ -929,6 +923,11 @@ struct Image {
     // file's name, a line's number and its text
     const std::uint8_t* src = nullptr;
     const std::uint8_t* src_end = nullptr;
+#if SNAKEHEAD_VM_LOADING
+    // its modules and their names, where the image is (vmgen.ml, exports_table; loading.inc): none for a program that loads no module
+    const std::uint8_t* table = nullptr;
+    const std::uint8_t* table_end = nullptr;
+#endif
 };
 
 // How the collector reads a field, an element or a register of a type (trace_typed): an Int's
@@ -1191,26 +1190,6 @@ Word regs[SNAKEHEAD_VM_REGISTERS];   // in bss, left out of the scan: trace_regi
 Word* regs_used = regs;
 
 struct GenObj;
-
-// How a generator was resumed (RESUME's mode word): what its yield, its end or an exception
-// leaving it gives the resumer.
-enum ResumeMode : std::uint8_t {
-    M_NEXT,    // next(g): the value; at the end StopIteration
-    M_FOR,     // a for loop, next(g, d), yield from: the value and R[A+1] = 0; at the end
-               // R[A] = the return value and R[A+1] = 1
-    M_SEND,    // g.send(v): as next
-    M_THROW,   // g.throw(e): e raised where it is suspended, then as next
-    M_CLOSE,   // g.close(): GeneratorExit raised there; its end or GeneratorExit: None;
-               // a yield: RuntimeError
-    M_DROP,    // a for loop letting go of it (break, return, an exception): as close, but an
-               // exception or a yield is reported as ignored and dropped, as CPython does
-    M_FORANY,  // a for loop of dynamic code (dynamic.inc, DynIter): as M_FOR, the value yielded
-               // boxed as an Any by what the generator function yields
-    M_FORTHROW,  // yield from passing on what was thrown into it: e raised where the generator
-                 // it delegates to is suspended, then as M_FOR
-    M_BOXRET,  // not a generator's: a call dynamic code made in the loop (DYN), its result
-               // boxed as an Any by the function's return type
-};
 
 struct Frame {
     const Func* fn;
@@ -1946,6 +1925,13 @@ inline Bound bnd(Word* a, std::uint32_t n, std::uint32_t i)
     return Bound(iv(a[i]));
 }
 
+#if SNAKEHEAD_VM_LOADING
+// importlib.import_module and what stands for a module (loading.inc)
+Word import_module(const std::string& name, bool first);
+Word import_from(const std::string& module, const std::string& name);
+Object* search_path();
+#endif
+
 constexpr NativeEntry native_table[] = {
     // bytes and bytearray (snakehead/bytes.hpp): a register holds the object (an empty bytes an
     // object too, not the C++ value's null); the last argument of each "b." native flags its
@@ -2463,6 +2449,12 @@ constexpr NativeEntry native_table[] = {
     {"log.set_deliver", NV(x) *r = wp(nullptr); NE},   // (a host's own records reach the built-in sinks alone here)
     {"log.now", NV(x) *r = wI(snakehead::log::now()); NE},
     {"log.thread", NV(x) *r = wI(snakehead::log::thread()); NE},
+#if SNAKEHEAD_VM_LOADING
+    {"import.module", NV(x) *r = import_module(as_str(a[0]).text(), false); NE},
+    {"import.first", NV(x) *r = import_module(as_str(a[0]).text(), true); NE},
+    {"import.from", NV(x) *r = import_from(as_str(a[0]).text(), as_str(a[1]).text()); NE},
+    {"import.path", NV(x) *r = wp(search_path()); NE},
+#endif
     {"heap.live_bytes", NV(x) *r = wI(snakehead::heap::live_bytes()); NE},
     {"heap.used_bytes", NV(x) *r = wI(snakehead::heap::used_bytes()); NE},
     {"heap.collections", NV(x) *r = wI(snakehead::heap::collections()); NE},
@@ -3058,6 +3050,14 @@ std::string fn_text(Object* o);
 bool equal(Word a, Word b, const Image* im, std::uint32_t t, bool direct = false);
 Word call_function(const Func* f, Word* args, std::uint32_t n);
 Word call_function(const Func* f, Word* args, std::uint32_t n);
+#if SNAKEHEAD_VM_LOADING
+bool is_module(Word w);
+std::string module_text(Word w);
+bool module_getattr(Word m, std::string_view name, Word* out);
+void module_setattr(Word m, std::string_view name, Word x);
+std::vector<std::string> module_names(Word m);
+void no_module_attribute(Word m, std::string_view name);
+#endif
 std::string any_text(Word w, bool as_str);
 bool any_equal(Word a, Word b);
 int value_equal(Word a, Word b);   // dynamic.inc
@@ -4288,6 +4288,10 @@ std::string any_text(Word w, bool as_str_)
 {
     if (nested_check())
         return {};
+#if SNAKEHEAD_VM_LOADING
+    if (is_module(w))
+        return module_text(w);
+#endif
     switch (any_kind(w)) {
     case A_NONE: return "None";
     case A_BOOL: return w.u == anyw::true_ ? "True" : "False";
@@ -5192,24 +5196,6 @@ std::string fn_text(Object* o)
 // instructions whose result has the type of something else (a call, a field, an element, a
 // global, a constant, None) are left to the collection's check.
 
-// The words that follow an instruction (opcodes.def's "W").
-std::uint32_t words_after(Op op) noexcept
-{
-    switch (op) {
-    case EQT: case ORD: case LFIND: case CMPIF: case CALL: case CALLV: case CALLM: case CALLN: case NOTNONE: case FUNC: case BIND: case BINDV:
-    case RESUME: case NEWLIST: case LIN: case DITEMS: case NEWTUP: case TOSTR: case REPR: case TRUTH:
-    case NEWEXC: case ISINST: case ECHO: case BOX: case ANYIS: case DYN: case DYN2: case QDYN: case DYNTO:
-    case JFEQI: case JFNEI: case JFLTI: case JFLEI: case JFGTI: case JFGEI:
-    case JFEQF: case JFNEF: case JFLTF: case JFLEF: case JFGTF: case JFGEF:
-    case FORLT: case FORGT:
-        return 1;
-    case UNBOX:
-        return 2;
-    default:
-        return 0;
-    }
-}
-
 // How a register is read: its value's kind
 enum RegKind : std::uint8_t { RK_UNKNOWN, RK_INT, RK_FLOAT, RK_REF, RK_ANY };
 
@@ -5254,15 +5240,6 @@ RegKind result_kind(Op op) noexcept
 }
 
 // nullptr, or what is wrong with f's code against its registers' types
-const char* op_name(Op op) noexcept
-{
-    static const char* const names[] = {
-#define OP(name) #name,
-#include "opcodes.def"
-#undef OP
-    };
-    return names[op];
-}
 const char* verify_registers(const Func* f, const Image* im)
 {
     std::vector<RegKind> kinds(f->nregs, RK_UNKNOWN);
@@ -5439,6 +5416,9 @@ bool find_source_line(std::string_view file, long line, std::string_view* text)
 }  // namespace
 
 namespace {
+#if SNAKEHEAD_VM_LOADING
+void note_modules(const Image* im, const std::string& file);   // loading.inc
+#endif
 void forget_methods();   // the caches that hold a class's methods (after dynamic.inc, which has one)
 
 // Functions an earlier image defined under the same name, compiled again because a name they use
@@ -5521,6 +5501,9 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
         return err;
     }
     linker.images.push_back(*out);
+#if SNAKEHEAD_VM_LOADING
+    note_modules(*out, "");
+#endif
     if (funcs != 0)
         relink(*out, funcs);
     return nullptr;
@@ -5550,7 +5533,7 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
         return load_error.c_str();
     }
     snakehead::dyn::enum_member_value = enum_value_read;
-    r.u16();
+    [[maybe_unused]] const std::uint16_t form = r.u16();
     auto* im = new Image;
     // constants
     const std::uint32_t nk = r.u32();
@@ -5994,7 +5977,9 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
         Native fn = native_named(n);
         if (fn == nullptr) {
             const std::size_t colon = n.find(':');
-            if (colon != std::string::npos && !n.starts_with("host"))   // (a module over a C library: "zlib:crc32")
+            if (n.starts_with("import."))
+                load_error = "this image loads modules while it runs: build shvm with --loading";
+            else if (colon != std::string::npos && !n.starts_with("host"))   // (a module over a C library: "zlib:crc32")
                 load_error = "this image needs the module " + n.substr(0, colon) + ": build shvm with --native " + n.substr(0, colon);
             else
                 load_error = "unknown native " + n;
@@ -6012,6 +5997,12 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
         r.skip_text();
     }
     im->src_end = r.p;
+#if SNAKEHEAD_VM_LOADING
+    if (form != 0) {
+        im->table = r.p;
+        im->table_end = r.end;
+    }
+#endif
     if (nsrc != 0 && r.error == nullptr) {
         loaded_images().push_back(im);
         snakehead::add_source_lookup(find_source_line);
@@ -8078,6 +8069,10 @@ namespace {
 // once less than SNAKEHEAD_VM_C_STACK_MARGIN bytes are left (open point 13).
 Word call_function(const Func* f, Word* args, std::uint32_t n)
 {
+#if SNAKEHEAD_VM_LOADING
+    if (n < f->nparams)   // (a method of a loaded module's that Python calls by its name, a __bool__ of two parameters)
+        return throw_text<TypeError>(std::string(f->qualname) + "() missing " + std::to_string(f->nparams - n) + " required positional argument" + (f->nparams - n == 1 ? "" : "s")), Word();
+#endif
     // the arguments above the top frame's registers
     Word* base = nframes > 0 ? frames[nframes - 1].base + frames[nframes - 1].fn->nregs : regs;
     for (std::uint32_t i = 0; i < n; i++)
@@ -8737,5 +8732,14 @@ void repl(bool (*read)(void* data, std::uint8_t* buf, std::size_t n), void* data
         flush_stream(Stream::out);
     }
 }
+
+#if SNAKEHEAD_VM_LOADING
+namespace {
+#include "loading.inc"
+}  // namespace
+std::string verify(const std::uint8_t* bytes, std::size_t size, const std::string& name) { return verify_image(bytes, size, name, builtin_exception); }
+#else
+std::string verify(const std::uint8_t*, std::size_t, const std::string&) { return "this VM was built without the loading of modules"; }
+#endif
 
 }  // namespace snakehead::vm

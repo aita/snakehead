@@ -2,8 +2,8 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: decided, for 0.4** (checked 2026-12-25). A is built ([docs/hosts.md](../hosts.md), "snakehead.ffi"; section 9);
-B and C are not.
+**Status: decided, for 0.4** (checked 2026-12-25). A is built ([docs/hosts.md](../hosts.md), "snakehead.ffi"), and B, for programs that
+run on the register VM ([docs/usage.md](../usage.md), "Modules loaded while a program runs"); section 9 says what building them settled. C is not.
 
 What a program may load after it has started, how it says so in Python, and what is checked: a C library
 chosen at run time, a module as bytecode, and a compiled module in a development build.
@@ -178,3 +178,34 @@ program's release build ([SPEC.md](../../SPEC.md), section 10): the record of wh
 5. **`ffi.error` is read in an `except` clause alone**; raising it, or `isinstance` with it, is an error.
 6. The effects take what a lookup raises for an `Exception`, not for an `ffi.error`: a
    function that catches `ffi.error` around one is not proven `@noraise`.
+
+**B**, as built (**[Proposed]** too):
+
+1. **Only a program that runs on the VM loads modules** (`--kind=bytecode`, `--kind=bundle`, `snakehead vm --run`): a program compiled
+   to C++ has no VM in it, and the two keep objects differently. There `importlib.import_module` and `sys.path` are errors when
+   compiling. Section 1's "with the VM linked in" waits for one that shares the runtime's objects. The VM that loads is built with
+   `runtime/vm/build.py --loading`, for a program that imports `importlib.import_module` and no other: others' VMs have neither the
+   import nor the check in them. That is the build option of section 6 so far; `loading=` and a host's list of refused modules are not built.
+2. **A loaded module is dynamic code compiled alone** (`snakehead vm --module`; `Syntax.Loaded`): its hints are taken off, as
+   the program's types are not known there, and CPython reads none at a call. Its imports of anything but itself and a few standard modules run
+   when it does, by name, in section 3's order. So there is **no hash of an interface**: what it finds of the program is looked up by name, and
+   converted at the call.
+3. **Standard modules in it are its own copies**, compiled into the image: those whose code the check follows, 18 of them. The
+   others are an error of `vm --module`. Files, sockets and processes are therefore the program's to give.
+4. **What the program exports** is what `build(register=[...])` names. The image says which modules the program has, so an import of
+   another is an `ImportError` with that reason, and not a search on `sys.path`.
+5. **The hash of the layouts** is one of the instructions' names, beside the image's version: an image holds no offset
+   and no layout of the runtime's, which the VM works out from the fields' types when it links.
+6. **The check** (`runtime/vm/verify.cpp`) reads the bytes itself, before the loader, and runs each function over abstract values, a state of
+   its registers where jumps and handlers go. It accepts what it has a rule for, and names the rest: a native without a signature in its table, a
+   protocol, an enum of typed code. Registers hold no type but a variable's, so `vm --module` writes some more into the
+   code: the type of a new list or dict (in a `NOP` after it), and a test for `None` where a field or a variable is read
+   that the module sets later. It refuses what takes too long to check (4 million register states, 400 million steps).
+7. **Names cannot meet**: all an image defines begins with its module's name, so a loaded module never replaces a function
+   of the program's or of another's.
+8. **A module that raises while it is imported** is forgotten, as in CPython, and its code runs again at the next import; the image stays loaded.
+   No image is unloaded: the VM's tables of functions and classes only grow, where section 3 has an image collected.
+9. **The module's object** is an `Any` whose type is `module`. Its variables can be set from outside; its functions
+   and classes cannot, as its own code calls them directly. There is no `sys.modules`.
+10. **A name read before the module that is running has bound it** is an `AttributeError`, as in CPython, by the line that binds it: an import
+    cycle between two loaded modules behaves the same.

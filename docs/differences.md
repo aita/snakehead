@@ -76,6 +76,13 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   raises `ffi.error` when it is called, where cffi calls into memory that is gone; on Windows a bare name is
   looked for in the safe directories alone, never the current one or `PATH`
   ([hosts.md](hosts.md), "snakehead.ffi").
+- **`sys.path` starts empty**, where CPython's holds the program's directory, `PYTHONPATH` and the standard library:
+  `importlib.import_module` finds the modules imported already, the program's own that `build(register=...)` names, and
+  then, in a directory that the program added, `NAME.shbc`, not `NAME.py` ([usage.md](usage.md), "Modules loaded while a program
+  runs"). There is no `sys.modules`, a program's module is not replaced by a file of its name, and a module that was
+  loaded stays until the program ends. A loaded module's functions and classes are not replaced from outside
+  (`m.f = g` is an `AttributeError`; its variables are), and it has standard modules of its own: `isinstance(x, defaultdict)` is
+  False there for one that the program made (`tests/loading`).
 - `open()` and `TextIOWrapper` take utf-8 where no encoding is given, on every system: CPython 3.14
   under `-X utf8`. Without it CPython takes the locale's, the ANSI code page on Windows.
 - `os.stat()`'s result, `os.get_terminal_size()`'s and `sys.float_info` are read by their fields; they

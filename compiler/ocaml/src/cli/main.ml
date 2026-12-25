@@ -27,6 +27,8 @@ let usage =
   fmt FILE...        format each file in place as ruff format does; --check lists the files
                      that would change (exit 1), --diff prints the change; --no-infer only
                      formats (the one mode for now)
+  vm --module FILE   compile a module, or a package's directory, alone: for a program on the register VM
+                     to load while it runs, with importlib.import_module (FILE.shbc, -o PATH)
   vm FILE            compile to an image for the register VM (FILE.shbc, -o PATH); with --run,
                      run it with shvm (docs/design/microcontroller.md); --uses PATH: also the list of the
                      instructions and natives it uses, a header for a firmware with no others
@@ -205,6 +207,7 @@ type opts = {
   mutable write_record : string option;
   mutable jobs : int option;
   mutable vm_run : bool;  (** vm --run *)
+  mutable vm_module : bool;  (** vm --module: a module for importlib.import_module *)
   mutable vm_uses : string option;  (** vm --uses PATH *)
   mutable device : string option;  (** repl --device CMD *)
   mutable typed_repl : bool;  (** repl --typed *)
@@ -249,7 +252,7 @@ let int_size s =
 let parse_opts args =
   let o = { file = None; out = None; cc = "clang"; cc_given = None; pack = None; shvm = None; kind = None; cpp_options = []; runtime = None; debug = true; debug_checks = false; release = None; small = None; static_cxx = false; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; relations = false; ranges = false; opts = false; no_opt = None; args = []; project = None; explain = false;
             modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None; libs = None; int_size = None;
-            vm_run = false; vm_uses = None; device = None; typed_repl = false; dynamic = None; from_hir = false; analyse = false } in
+            vm_run = false; vm_module = false; vm_uses = None; device = None; typed_repl = false; dynamic = None; from_hir = false; analyse = false } in
   let cpp_only x =
     List.mem x [ "--release"; "--size"; "--dev"; "--static-cxx"; "--debug-checks"; "--shipping"; "--gc"; "--no-debug"; "--modules"; "--no-modules"; "--assert-ranges"; "--no-eager-free"; "--timings"; "--explain" ]
     || String.starts_with ~prefix:"--threads=" x || String.starts_with ~prefix:"--size=" x in
@@ -271,6 +274,7 @@ let parse_opts args =
     | "--debug-checks" :: rest -> o.debug_checks <- true; go rest
     | "--dump-cpp-tree" :: f :: rest -> Driver.Tree_dump.path := Some f; go rest
     | "--run" :: rest -> o.vm_run <- true; go rest
+    | "--module" :: rest -> o.vm_module <- true; go rest
     | "--uses" :: p :: rest -> o.vm_uses <- Some p; go rest
     | "--device" :: d :: rest -> o.device <- Some d; go rest
     | "--from-hir" :: rest -> o.from_hir <- true; go rest
@@ -528,6 +532,10 @@ let () =
     prerr_endline ("snakehead " ^ cmd ^ ": --from-hir reads a program for cpp, vm or hir");
     exit 2
   end;
+  if o.vm_module && (cmd <> "vm" || o.vm_run || o.from_hir) then begin
+    prerr_endline "--module compiles a module for a program to load: snakehead vm --module FILE [-o PATH]";
+    exit 2
+  end;
   if o.from_hir && o.int_size <> None then begin
     prerr_endline "--int and --no-bigint are of a program's check: its HIR says what int is";
     exit 2
@@ -641,6 +649,7 @@ let () =
       print_endline (file ^ ": ok")
     | "vm" ->
       if not !Syntax.Int_mode.bigint then failwith vm_without_bigint;
+      if o.vm_module then Vm_cmd.vm_module ~project ~out:o.out file else
       Vm_cmd.vm ?program ~project ?runtime:o.runtime ~libs ~out:o.out ~uses:o.vm_uses ~run:o.vm_run ~args:o.args file
     | "hir" ->
       let p = match program with
@@ -693,6 +702,7 @@ let () =
       if List.length kinds > 1 then Syntax.Diag.once_a_build ();
       (* the image first, which is checked before any kind writes a file *)
       let image = Option.map (fun kind -> place kind; Kinds.image ~kind ~project file) (List.find_opt Kinds.on_vm kinds) in
+      let loading = Vmgen.loads_modules () in
       (* (of the program as the image has it: a compiled kind loads it again) *)
       let needs = List.map (fun (l : Driver.Native.t) -> l.name) (Driver.Native.needed ()) in
       let built = List.map (fun kind ->
@@ -700,9 +710,9 @@ let () =
           | "bytecode" ->
             place kind;
             let out = laid (Kinds.write_bytecode ?runtime:o.runtime ~project ~build_dir file (Option.get image)) in
-            (out, fun () -> Driver.Toolchain.run ~program:true (Vm_cmd.shvm ?runtime:o.runtime ~libs ~project ()) (out :: o.args))
+            (out, fun () -> Driver.Toolchain.run ~program:true (Vm_cmd.shvm ?runtime:o.runtime ~libs ~project ~loading ()) (out :: o.args))
           | "bundle" ->
-            let shvm = Vm_cmd.shvm_to_ship ?runtime:o.runtime ?given:o.shvm ~libs:libs_to_ship ~project () in
+            let shvm = Vm_cmd.shvm_to_ship ?runtime:o.runtime ?given:o.shvm ~loading ~libs:libs_to_ship ~project () in
             place kind;
             let out = laid (Kinds.write_bundle ?runtime:o.runtime ~needs ~project ~build_dir ~shvm file (Option.get image)) in
             (out, fun () -> Driver.Toolchain.run ~program:true out o.args)

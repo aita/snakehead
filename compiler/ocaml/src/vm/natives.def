@@ -196,6 +196,10 @@ heap.shared_bytes = snakehead::heap::shared_bytes
 heap.shared_collections = snakehead::heap::shared_collections
 heap.used_bytes = snakehead::heap::used_bytes
 id
+import.first = snakehead::loading::import_first
+import.from = snakehead::loading::import_from
+import.module = snakehead::loading::import_module
+import.path = snakehead::loading::search_path
 int.bit_count = snakehead::int_bit_count
 int.bit_length = snakehead::int_bit_length
 int.from_bytes = snakehead::int_from_bytes

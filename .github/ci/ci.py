@@ -168,6 +168,11 @@ JOBS = [
         py("tests/re_test.py", "--random", "50000"),
         py("tests/re_test.py", "--vm", "--build", "build/re_test_vm", "--random", "20000", "--seed", "2"),
     ]),
+    # modules loaded while a program runs: the same as CPython, and damaged images under AddressSanitizer
+    Job("loading", FAST, LLVM, [
+        py("tests/loading_test.py", "--fuzz", "20000"),
+        py("tests/loading_test.py", "--sanitize", "address", "--fuzz", "6000", "--seed", "2", "--corpus", "12"),
+    ]),
     Job("ffi-linux", FAST, FFI, [
         py("tests/ffi_test.py", "--cc", "clang", "--cc", "gcc"),
     ]),
