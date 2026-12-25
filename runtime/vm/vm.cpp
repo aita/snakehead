@@ -8737,7 +8737,7 @@ void repl(bool (*read)(void* data, std::uint8_t* buf, std::size_t n), void* data
 namespace {
 #include "loading.inc"
 }  // namespace
-std::string verify(const std::uint8_t* bytes, std::size_t size, const std::string& name) { return verify_image(bytes, size, name, builtin_exception); }
+std::string verify(const std::uint8_t* bytes, std::size_t size, const std::string& name) { return verify_image(bytes, size, name, known); }
 #else
 std::string verify(const std::uint8_t*, std::size_t, const std::string&) { return "this VM was built without the loading of modules"; }
 #endif

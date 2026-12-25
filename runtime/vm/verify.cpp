@@ -15,6 +15,7 @@
 
 #include <algorithm>
 #include <cstring>
+#include <iterator>
 #include <map>
 #include <new>
 #include <string_view>
@@ -23,13 +24,10 @@
 
 #include "image_format.hpp"
 #include "vm.hpp"
-#include "snakehead/snakehead.hpp"
-#include "snakehead/dynamic.hpp"
 
 namespace snakehead::vm {
 namespace {
-using DOp = snakehead::dyn::Op;
-using snakehead::dyn::Given;
+using DOp = CheckedOp;
 
 // The natives that a loaded module may call, with their arguments' and results' kinds:
 //   i an int   b a bool   f a float   s a str   e an exception   E one or None   a an Any   B a bytes or a bytearray
@@ -230,8 +228,13 @@ struct Verifier {
     Reader r;
     std::string own, apart;   // what the names that the image defines begin with: "NAME.", "NAME:"
     std::int64_t steps = 400'000'000;
-    BuiltinException* builtin_exception = nullptr;
-    explicit Verifier(const std::uint8_t* bytes, std::size_t size) : start(bytes), r{bytes, bytes + size} {}
+    const Known& known_;
+    Verifier(const std::uint8_t* bytes, std::size_t size, const Known& k) : start(bytes), r{bytes, bytes + size}, known_(k) {}
+    const void* exception_named(std::string_view name) const
+    {
+        bool makes;
+        return known_.exception(name, &makes);
+    }
 
     struct Const {
         std::uint8_t tag;
@@ -268,7 +271,7 @@ struct Verifier {
     };
     struct Cls {
         std::string_view link;
-        const Descriptor* desc = nullptr;   // a built-in exception class's
+        const void* desc = nullptr;   // a built-in exception class's
         bool makes = false;                 // (one that can be made)
         bool tuple = false;                 // the class "tuple"
         std::uint32_t base = nothing;
@@ -483,7 +486,8 @@ struct Verifier {
         if (name == "tuple") {
             c.tuple = true;
         } else {
-            if (!builtin_exception(name, &c.desc, &c.makes))
+            c.desc = known_.exception(name, &c.makes);
+            if (c.desc == nullptr)
                 refuse("the class " + std::string(name) + " is none of the module's and no built-in exception");
             c.exception = true;
         }
@@ -499,7 +503,7 @@ struct Verifier {
             if (c == d)
                 return true;
             if (classes[c].desc != nullptr)
-                return classes[d].desc != nullptr && is_subtype(classes[c].desc, classes[d].desc);
+                return classes[d].desc != nullptr && known_.subtype(classes[c].desc, classes[d].desc);
         }
         return false;
     }
@@ -744,7 +748,7 @@ struct Verifier {
                 (void)text();
                 p.kind = r.u8();
                 p.dflt = r.u8();
-                if ((p.kind & 15) > 4 || (p.kind >> 4) > static_cast<int>(Given::Refuse) || p.dflt > 9)
+                if ((p.kind & 15) > 4 || (p.kind >> 4) > static_cast<int>(given_ways - 1) || p.dflt > 9)
                     refuse(std::string(f.name) + ": a parameter of an unknown kind");
                 if (p.dflt == 4 || p.dflt == 5)
                     (void)r.u64();
@@ -824,7 +828,7 @@ struct Verifier {
                     refuse("the class " + std::string(c.link) + " has a base that is not there: " + std::string(base));
                 c.exception = classes[c.base].exception;
                 // (its objects are the runtime's Exception with the fields after it)
-                if (classes[c.base].desc != nullptr && is_subtype(classes[c.base].desc, &UnicodeError::descriptor))
+                if (classes[c.base].desc != nullptr && known_.subtype(classes[c.base].desc, exception_named("UnicodeError")))
                     refuse("the class " + std::string(c.link) + " derives from " + std::string(base) + ", which a loaded module's may not");
             }
             const std::uint32_t nf = count(9);
@@ -1437,11 +1441,11 @@ struct Verifier {
         if (name == "ose.errno" || name == "ue.decode_object" || name == "ue.encode_object" || name == "ue.encoding" || name == "ue.end" || name == "ue.reason"
             || name == "ue.start") {
             takes(1, 1);
-            const Descriptor& needed = name == "ose.errno" ? OSError::descriptor : UnicodeError::descriptor;
+            const void* const needed = exception_named(name == "ose.errno" ? "OSError" : "UnicodeError");
             bool right = false;
             if (at(a).k == V_REF && of(at(a).t).tag == T_CLASS)
                 for (std::uint32_t c = of(at(a).t).a; c != nothing; c = classes[c].base)
-                    right = right || (classes[c].desc != nullptr && is_subtype(classes[c].desc, &needed));
+                    right = right || (classes[c].desc != nullptr && known_.subtype(classes[c].desc, needed));
             need(right, "an exception of another class");
             return name == "ose.errno" ? any() : name == "ue.decode_object" ? any(s_bytes) : name == "ue.end" || name == "ue.start" ? Val{V_INT, 0, 0} : ref(s_str);
         }
@@ -1554,7 +1558,7 @@ struct Verifier {
                     letter(b + 1, 's');
                 if (f == "typeobj") {
                     letter(b, 's');
-                    need(at(b).x != 0 && snakehead::dyn::builtin_type(consts[static_cast<std::size_t>(at(b).x - 1)].text) != nullptr, "an unknown type");
+                    need(at(b).x != 0 && known_.type(consts[static_cast<std::size_t>(at(b).x - 1)].text), "an unknown type");
                 }
                 out = of_letter(rule->result);
             }
@@ -2286,7 +2290,7 @@ bool Verifier::step(std::uint32_t ins, std::uint32_t here, std::uint32_t next)
     case DYNTO: {
         want_any(b);
         const std::uint32_t t = type_of_word(w);
-        need(converts(t) && c <= static_cast<std::uint32_t>(Given::Refuse), "an Any read as a type that proves too little");
+        need(converts(t) && c < given_ways, "an Any read as a type that proves too little");
         write(a, value_of(t));
         return true;
     }
@@ -2298,11 +2302,10 @@ bool Verifier::step(std::uint32_t ins, std::uint32_t here, std::uint32_t next)
 
 }  // namespace
 
-std::string verify_image(const std::uint8_t* bytes, std::size_t size, const std::string& name, BuiltinException* builtin_exception)
+std::string verify_image(const std::uint8_t* bytes, std::size_t size, const std::string& name, const Known& known)
 {
     try {
-        Verifier v(bytes, size);
-        v.builtin_exception = builtin_exception;
+        Verifier v(bytes, size, known);
         v.own = name + ".";
         v.apart = name + ":";
         v.run();

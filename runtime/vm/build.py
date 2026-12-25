@@ -237,7 +237,7 @@ def main() -> int:
         results = list(ex.map(lambda s: compile_one(s, own, objects[0].stat().st_mtime if objects else 0.0), sources))
         results.append(vm.result())
         if a.loading:   # (the check ends by an exception: verify.cpp)
-            results.append(compile_one(HERE / "verify.cpp", [*own, "-fexceptions"]))
+            results.append(compile_one(HERE / "verify.cpp", [f"-I{HERE}", "-fexceptions"]))
         # (the units that import a host's module, -O0 with clang 18: optimizing, it defines the
         # vtable of a module's class, strongly, in every unit that constructs one, beside the
         # module's own, and the link fails with two definitions; clang 19 emits it in the

@@ -6,17 +6,23 @@
 // names of those that it exports, or a loaded module's own. A module of the table is an object of dynamic
 // code (`module_class`), whose attributes are the module's variables where they are, its functions and its classes.
 
-// The runtime's exception classes, for the check (verify.cpp)
-bool builtin_exception(std::string_view name, const Descriptor** desc, bool* makes)
-{
-    for (const BuiltinExc& e : builtin_excs)
-        if (name == e.name) {
-            *desc = e.desc;
-            *makes = e.make != nullptr;
-            return true;
-        }
-    return false;
-}
+// What the check of an image asks of the runtime (verify.hpp)
+const Known known{
+    [](std::string_view name, bool* makes) -> const void* {
+        for (const BuiltinExc& e : builtin_excs)
+            if (name == e.name) {
+                *makes = e.make != nullptr;
+                return e.desc;
+            }
+        return nullptr;
+    },
+    [](const void* a, const void* b) { return is_subtype(static_cast<const Descriptor*>(a), static_cast<const Descriptor*>(b)); },
+    [](std::string_view name) { return snakehead::dyn::builtin_type(name) != nullptr; },
+};
+#define X(name) static_assert(static_cast<int>(CheckedOp::name) == static_cast<int>(DOp::name));
+SNAKEHEAD_DYN_OPS(X)
+#undef X
+static_assert(given_ways == static_cast<std::uint32_t>(Given::Refuse) + 1);
 
 struct ModuleEntry {
     std::string name;
@@ -274,7 +280,7 @@ bool find_image(const std::string& name)
     auto* const words = new std::uint32_t[bytes.size() / 4 + 1];
     std::memcpy(words, bytes.data(), bytes.size());
     const auto* const at = reinterpret_cast<const std::uint8_t*>(words);
-    std::string why = verify_image(at, bytes.size(), name, builtin_exception);
+    std::string why = verify_image(at, bytes.size(), name, known);
     Image* im = nullptr;
     if (why.empty())
         if (const char* err = load(at, bytes.size(), &im))
