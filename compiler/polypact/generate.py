@@ -18,12 +18,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 HERE = Path(__file__).resolve().parent
-COMMIT = "5c06e4f637ef07dfcd4bef59513ef2a8ea39dad4"  # of https://github.com/aita/polypact
+COMMIT = "4ed954715d63ebb3d66d17743b1a10b94095b4a4"  # of https://github.com/aita/polypact
 SPEC = HERE / "python.polypact"
+TYPES = HERE / "ast.types"  # the types of ast.ml that the OCaml one uses
 RECORD = HERE / "generated.txt"
 # the file, the line before what polypact writes, and how it is made
 MADE = [
-    (HERE / "pygram.ml", "(* SPDX-License-Identifier: MIT *)\n", ["--target", "ocaml"]),
+    (ROOT / "compiler" / "ocaml" / "src" / "syntax" / "pygram.ml", "(* SPDX-License-Identifier: MIT *)\n", ["--target", "ocaml", "--types", str(TYPES)]),
     (ROOT / "compiler" / "python" / "syntax" / "pygram.py", "# SPDX-License-Identifier: MIT\n", ["--target", "python", "--opt", "style=plain"]),
 ]
 
@@ -39,7 +40,7 @@ def written(polypact: str, first: str, how: list[str], name: str) -> bytes:
 
 
 def record() -> str:
-    lines = [f"polypact {COMMIT}"] + [f"{digest(p)}  {p.relative_to(ROOT).as_posix()}" for p in [SPEC, *(p for p, _, _ in MADE)]]
+    lines = [f"polypact {COMMIT}"] + [f"{digest(p)}  {p.relative_to(ROOT).as_posix()}" for p in [SPEC, TYPES, *(p for p, _, _ in MADE)]]
     return "".join(line + "\n" for line in lines)
 
 

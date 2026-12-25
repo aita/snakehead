@@ -1,9 +1,9 @@
-# indexes: 2733 of 3191; 2300 of 2750; 1252 of 1382
-# divisors: 145 of 146; 87 of 88; 52 of 52
-# shift counts: 340 of 342; 213 of 213; 55 of 59
-# pop()s: 107 of 127; 92 of 112; 62 of 66
-# bounds: 22050 of 23262; none claimed; none claimed
-# programs with threads, not checked: 101 of 1348; 100 of 1327; 87 of 1220
+# indexes: 2771 of 3229; 2336 of 2786; 1284 of 1414
+# divisors: 149 of 150; 87 of 88; 52 of 52
+# shift counts: 346 of 348; 219 of 219; 61 of 65
+# pop()s: 111 of 131; 96 of 116; 66 of 70
+# bounds: 22450 of 23688; none claimed; none claimed
+# programs with threads, not checked: 101 of 1350; 100 of 1329; 87 of 1222
 tests/cases/abstract_class_methods.py:
 tests/cases/alias_beside_module_var.py:
 tests/cases/any_bytes.py:
@@ -875,6 +875,28 @@ tests/cases/mixed.py:
   Random._init_by_array: bound 624 to 281474976710656
   Random._sample_indices: index
   main: bound -3 to 0
+tests/cases/mmap_two_maps.py:
+  BufferedReader._long_line: bound 0 to 281474976710656
+  BufferedReader.read: bound  to 281474976710656 (x2)
+  TextIOWrapper._line: bound 0 to 281474976710656
+  TextIOWrapper._some: bound -281474976710656 to
+  TextIOWrapper._some: bound 0 to (x2)
+  TextIOWrapper._some: bound 0 to 281474976710656
+  TextIOWrapper.read: bound  to 281474976710656 (x2)
+  TextIOWrapper.read: bound 0 to
+  memoryview.index: bound  to -1
+  memoryview.index: bound  to 281474976710655
+tests/cases/mmap_unix.py:
+  BufferedReader._long_line: bound 0 to 281474976710656
+  BufferedReader.read: bound  to 281474976710656 (x2)
+  TextIOWrapper._line: bound 0 to 281474976710656
+  TextIOWrapper._some: bound -281474976710656 to
+  TextIOWrapper._some: bound 0 to (x2)
+  TextIOWrapper._some: bound 0 to 281474976710656
+  TextIOWrapper.read: bound  to 281474976710656 (x2)
+  TextIOWrapper.read: bound 0 to
+  memoryview.index: bound  to -1
+  memoryview.index: bound  to 281474976710655
 tests/cases/mmap_views_dropped.py:
   memoryview.index: bound  to -1
   memoryview.index: bound  to 281474976710655

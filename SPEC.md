@@ -723,7 +723,7 @@ What is built today, against what is specified:
 
 ### 7.1 Language and parser
 
-- **[Decided]** Written in **OCaml** (dune, Menhir). A hand-written lexer (indentation, f-strings) and a Menhir grammar **for the subset only**.
+- **[Decided]** Written in **OCaml** (dune). A hand-written lexer (indentation, f-strings) and a grammar **for the subset only**, from which polypact makes the parser ([docs/design/parser-generator.md](docs/design/parser-generator.md)).
 - **[Decided]** **Every construct CPython 3.14 reports as a `SyntaxWarning` is a compile error**, always, with no option: an invalid escape sequence and an octal escape above `\377` in a str, bytes or f-string literal; a number followed at once by a keyword (`1if x else y`); `is` / `is not` with a literal; an assert of a non-empty tuple; a call of a literal, a literal subscripted where it cannot be, or indexed by a literal of another type (CPython's "perhaps you missed a comma?"); `return`, `break` and `continue` leaving a `finally` (PEP 765). The error is CPython's message. Snakehead is stricter in one place: a `return` in a loop inside a `finally` is rejected too, where CPython 3.14 does not warn.
 - `snakehead check` compares its tree with CPython's `ast` for every user file (CPython is present in development); CI runs the front end over CPython's own `Lib/test` sources (each file rejected, or an equal normalised dump).
 
@@ -731,7 +731,7 @@ What is built today, against what is specified:
 
 ```mermaid
 flowchart TD
-    load["load: modules, imports, allowlist"] --> parse["parse: lexer + Menhir"]
+    load["load: modules, imports, allowlist"] --> parse["parse: lexer + generated parser"]
     parse --> lower["lower: syntax tree, subset check"]
     lower --> declare["declare: scopes, classes, fields, signatures"]
     declare --> check["check: inference, narrowing,<br/>definite assignment, call resolution"]
