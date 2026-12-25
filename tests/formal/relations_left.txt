@@ -244,6 +244,7 @@ tests/cases/dynamic_item_equality.py:
 tests/cases/dynamic_list_of_tuples.py:
 tests/cases/dynamic_map_function_stops.py:
 tests/cases/dynamic_math_floor.py:
+  main: index (x4)
 tests/cases/dynamic_math_log.py:
 tests/cases/dynamic_mul_errors.py:
 tests/cases/dynamic_namedtuple.py:
@@ -1122,6 +1123,8 @@ tests/cases/std_compressed_files.py:
   _GzipReader._exactly: bound 0 to 281474976710656
   _GzipReader._read_eof: bound 0 to 4294967295
   _GzipReader._take: bound  to 281474976710655
+  main: bound 1 to 3
+  main: bound 2 to 3
 tests/cases/std_configparser.py:
   BufferedReader._long_line: bound 0 to 281474976710656
   BufferedReader.read: bound  to 281474976710656 (x2)
@@ -1600,6 +1603,9 @@ tests/cases/std_textwrap_wrap.py:
   TextWrapper._wrap_chunks: bound 1 to
 tests/cases/std_time.py:
 tests/cases/std_tomllib.py:
+  $init: bound 0 to
+  $init: bound 0 to 2147483647 (x2)
+  $init: bound 0 to 32767
   Match._expand: index
   Pattern._state: pop()
   Tokenizer._advance: bound -281474976710655 to 281474976710656
