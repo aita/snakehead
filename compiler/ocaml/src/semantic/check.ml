@@ -580,6 +580,9 @@ and check_display fs ?expected (e : A.expr) : expr =
   | A.Name (("int" | "float" | "str" | "bool" | "list" | "dict" | "tuple" | "set" | "frozenset" | "object" | "range" | "type" | "bytes" | "bytearray") as n)
     when dynamic_now () && builtin_name fs n && (match expected with Some (TFunc _) -> false | _ -> true) ->
     dyn "builtin:typeobj" TAny loc [ mk (Str n) TStr loc ]
+  (* (`r is NotImplemented` in a method that gives a bool: the value; only what it returns is the mark) *)
+  | A.Name "NotImplemented" when dynamic_now () && expected <> Some TBool && builtin_name fs "NotImplemented" ->
+    dyn "builtin:notimplemented" TAny loc []
   | A.Name n -> check_name fs loc n
   | A.Call ({ desc = A.Name n; _ }, [ a; b ], []) when Dynamic.inplace_op n <> None ->
     let x = as_bound (check_any fs a) in

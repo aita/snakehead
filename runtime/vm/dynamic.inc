@@ -2046,6 +2046,26 @@ Word dyn_call(const Func* f, Word* args, std::uint32_t n, std::uint32_t skip, co
 }
 
 // a function value (a FnObj) called from dynamic code
+// Whether a method may answer NotImplemented by a mark (snakehead::declined): one with a name of two underscores whose result is a bool
+bool may_decline(const Func* f)
+{
+    if (f->rtype == 0 || f->image->types[f->rtype - 1].tag != T_BOOL)
+        return false;
+    const std::string_view name = f->name;
+    const auto dot = name.rfind('.');
+    return name.substr(dot == std::string_view::npos ? 0 : dot + 1).starts_with("__");
+}
+// ... called by its name, as any method: then NotImplemented is its value
+template <class F>
+Word asked_by_name(const Func* f, F call)
+{
+    if (!may_decline(f))
+        return call();
+    snakehead::Asking asking;
+    const Word r = call();
+    return asking.no() ? box_type(&snakehead::dyn::not_implemented) : r;
+}
+
 Word dyn_call_value(Word fn, Word* args, std::uint32_t n, const Names& kws = no_names)
 {
     auto* o = static_cast<FnObj*>(fn.p);
@@ -3893,6 +3913,8 @@ SNAKEHEAD_VM_HOT bool dyn_setitem_fast(const Word* x)
 enum : std::uint8_t { D_DIRECT = 1, D_CONVERT = 2, D_BOX = 4, D_FILL = 8 };
 std::uint8_t direct_flags(const Func* f, std::uint32_t n, std::uint32_t skip)
 {
+    if (skip == 1 && may_decline(f))   // (its answer is looked at: asked_by_name)
+        return 0;
     if (n > f->nparams || f->ptypes.size() < f->nparams)
         return 0;
     std::uint8_t flags = D_DIRECT;
@@ -4098,7 +4120,7 @@ const Func* dyn_bind_kw(DOp op, Word* x, std::uint32_t n, const Image* im, std::
     *fn = nullptr;
     if (op == DOp::CallMethod) {
         const VClass* c = script_class(x[0]);
-        if (c == nullptr || (f = called_method(c, spec.substr(0, slash))) == nullptr || own_attr(c, x[0].p, spec.substr(0, slash)) != nullptr)
+        if (c == nullptr || (f = called_method(c, spec.substr(0, slash))) == nullptr || may_decline(f) || own_attr(c, x[0].p, spec.substr(0, slash)) != nullptr)
             return nullptr;
         *base = x;
     } else {
@@ -4519,7 +4541,7 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
     }
     if (const VClass* c = script_class(v)) {
         if (const Func* f = called_method(c, name); f != nullptr && own_attr(c, v.p, name) == nullptr)
-            return dyn_call(f, args, n, 1, kws);
+            return asked_by_name(f, [&] { return dyn_call(f, args, n, 1, kws); });
         Word fn = wp(nullptr);
         const int i = field_of(c, name);
         if (is_property(c, name))   // o.p(x): what the getter gives, called
@@ -6483,7 +6505,7 @@ Word dyn_call_any(Word* x, std::uint32_t n, const Names& kws)
 {
     SNAKEHEAD_VM_DEFER(foreign(x[0]), defer(DOp::Call, with_names("call:", kws), x, n))
     if (any_kind(x[0]) == A_OBJ && x[0].p->type == &fn_class_gctype())
-        return dyn_call_value(x[0], x + 1, n - 1, kws);
+        return asked_by_name(static_cast<const FnObj*>(x[0].p)->fn, [&] { return dyn_call_value(x[0], x + 1, n - 1, kws); });
     if (is_native_bound(x[0])) {
         const Word* bound = fields_of(static_cast<DynIter*>(x[0].p)->src.p);
         const std::string_view name = as_str(bound[1]).view();

@@ -1931,12 +1931,25 @@ void bind_args(const Shown& shown, const Param* params, std::uint16_t nparams, s
         });
 }
 
+// A method that may answer NotImplemented by a mark (`declined`), where its result is a bool
+bool is_special(const char* name) { return name[0] == '_' && name[1] == '_'; }
+Any call_with(const Any& self, const Method* m, const Any* args, std::size_t npos, const std::string_view* kw, std::size_t nkw, bool held);
+
 // self.m(args...): the arguments bound to m's parameters, then m called
 // `held`: whether a frame of the runtime above holds values in no root while the method runs (the
 // operands, a sort's lists; SPEC.md 10, Snakehead 0.2): no collection then runs below it. False for
 // a call that compiled code makes, whose own frame keeps what it needs: the callee keeps its
 // arguments, as any function does.
 Any call_bound(const Any& self, const Method* m, const Any* args, std::size_t npos, const std::string_view* kw, std::size_t nkw, bool held = true)
+{
+    if (is_special(m->name)) {
+        Asking asking;
+        const Any r = call_with(self, m, args, npos, kw, nkw, held);
+        return asking.no() ? Any::of_type(&not_implemented) : r;
+    }
+    return call_with(self, m, args, npos, kw, nkw, held);
+}
+Any call_with(const Any& self, const Method* m, const Any* args, std::size_t npos, const std::string_view* kw, std::size_t nkw, bool held)
 {
     if (nkw == 0 && npos == m->nparams && m->call != nullptr && plain_params(m->params, m->nparams)) [[likely]] {
         const Unrooted unrooted(held);
@@ -2046,6 +2059,7 @@ Answer* make_answer(const Descriptor* type, const Site& s, Object* o)
 {
     const std::string_view name(s.name, s.size);
     Answer* a = new Answer{type, &missing_desc, &missing_desc, &missing_desc, s.hash, Answer::Nothing, false, false, 0, 0, -1, nullptr, nullptr, nullptr, nullptr, s.name, nullptr};
+    a->generated = is_generated(type, name);
     const auto offset_of = [&](const Any* at) { return static_cast<std::int32_t>(reinterpret_cast<const char*>(at) - reinterpret_cast<const char*>(o)); };
     for (const Descriptor* d = type; d != nullptr; d = d->base)
         if (const ClassTable* t = table_of(d); t != nullptr && t->extras != nullptr) {
@@ -2073,7 +2087,6 @@ Answer* make_answer(const Descriptor* type, const Site& s, Object* o)
             a->writes = type;
         return a;
     }
-    a->generated = is_generated(type, name);
     const ClassMember m = find_member(type, name);
     if (m.method != nullptr) {
         a->what = Answer::IsMethod;
@@ -2081,7 +2094,7 @@ Answer* make_answer(const Descriptor* type, const Site& s, Object* o)
         a->nparams = m.method->nparams;
         a->call = m.method->call;
         a->plain = m.method->call != nullptr && plain_params(m.method->params, m.method->nparams);
-        if (a->plain && a->extras < 0)
+        if (a->plain && a->extras < 0 && !is_special(s.name))
             a->calls = type;
     } else if (m.attr != nullptr) {   // (a property goes before the object's own attributes, which cannot have its name)
         a->field = m.attr;
@@ -7521,7 +7534,7 @@ Any callmethod_of(const Site& s, Any o, std::initializer_list<Any> args)
     const Answer* const a = answer_of(s, o);
     if (Any own; a->what == Answer::IsMethod && !extra_at(a, s, o, own)) {
         // (the arguments are the callee's to keep, as any call's: what is held here is not read again)
-        if (a->plain && args.size() == a->nparams)
+        if (a->plain && args.size() == a->nparams && !is_special(s.name))
             return a->call(o.object_unchecked(), args.begin());
         return settled(call_bound(o, a->method, args.begin(), args.size(), nullptr, 0, false));
     }
