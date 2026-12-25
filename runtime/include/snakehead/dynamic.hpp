@@ -1368,18 +1368,41 @@ SNAKEHEAD_INLINE Any isub(Any a, Any b) { return sub<Op::ISub>(a, b); }
 Any mul_other(Any a, Any b);
 SNAKEHEAD_INLINE Any mul(Any a, Any b)
 {
+    if (two_small(a, b)) [[likely]]
+        return Any::of_int(a.int_value() * b.int_value());
     if (two_floats(a, b))
         return Any::of_float(a.float_value() * b.float_value());
     return mul_other(a, b);
 }
-Any truediv(Any a, Any b);
+Any truediv_other(Any a, Any b);
+SNAKEHEAD_INLINE Any truediv(Any a, Any b)
+{
+    if (two_floats(a, b) && b.float_value() != 0.0) [[likely]]
+        return Any::of_float(a.float_value() / b.float_value());
+    return truediv_other(a, b);
+}
 Any floordiv(Any a, Any b);
 Any mod(Any a, Any b);
-Any bit_and(Any a, Any b);
-Any bit_or(Any a, Any b);
-Any bit_xor(Any a, Any b);
+SNAKEHEAD_INLINE Any bit_and(Any a, Any b)
+{
+    return two_small(a, b) ? Any::of_int(a.int_value() & b.int_value()) : arith(Op::And, a, b);
+}
+SNAKEHEAD_INLINE Any bit_or(Any a, Any b)
+{
+    return two_small(a, b) ? Any::of_int(a.int_value() | b.int_value()) : arith(Op::Or, a, b);
+}
+SNAKEHEAD_INLINE Any bit_xor(Any a, Any b)
+{
+    return two_small(a, b) ? Any::of_int(a.int_value() ^ b.int_value()) : arith(Op::Xor, a, b);
+}
 Any lshift(Any a, Any b);
-Any rshift(Any a, Any b);
+SNAKEHEAD_INLINE Any rshift(Any a, Any b)
+{
+    if (two_small(a, b))
+        if (const std::int64_t n = b.int_value().value(); n >= 0 && n < 63) [[likely]]
+            return Any::of_int(Int(a.int_value().value() >> n));
+    return arith(Op::RShift, a, b);
+}
 
 #if SNAKEHEAD_BIGINT
 #define SNK_DYN_COMPARE(NAME, OP, SYMBOL)                                                                              \
