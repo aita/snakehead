@@ -544,6 +544,10 @@ def main() -> int:
             print(r.stdout + r.stderr)
             print("FAIL: shvm does not build")
             return 1
+        # (its path and nothing else, which the driver reads: a linker's notes do not belong there)
+        if len(r.stdout.splitlines()) != 1:
+            print(f"FAIL: runtime/vm/build.py's stdout is not shvm's path alone: {r.stdout!r}")
+            failures += 1
         shvm = Path(r.stdout.strip().splitlines()[-1])
     env = dict(os.environ, SNAKEHEAD_SHVM=str(shvm))
     out = ROOT / "build" / "vm_tests"
