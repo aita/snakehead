@@ -33,6 +33,9 @@ import snakehead_sys;
 
 namespace snk::os::path {
 
+namespace py = snakehead;
+using py::Optional, py::str, py::tuple_of;
+
 // L45: def normcase(s: StrPath) -> str:
 // Normalize case of pathname.  Has no effect under Posix
 SNK_SMALL str normcase(std::variant<::snk::snakehead_files::PathLike*, str> s)

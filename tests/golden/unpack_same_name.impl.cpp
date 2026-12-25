@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::unpack_same_name {
 
-using py::dict, py::list;
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "unpack_same_name.py";
 

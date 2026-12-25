@@ -29,8 +29,9 @@ import tempfile;
 
 namespace snk::log_file {
 
+namespace py = snakehead;
 using py::Any, py::Exception, py::Int, py::OSError, py::Optional, py::ValueError, py::dict, py::fn,
-        py::list, py::none, py::tuple_of;
+        py::list, py::none, py::str, py::tuple_of;
 using py::operator*;
 
 constexpr const char* snk_file_ = "log_file.py";

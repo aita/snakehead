@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::except_name_closure {
 
-using py::Int, py::NameError;
+namespace py = snakehead;
+using py::Int, py::KeyError, py::NameError, py::ValueError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "except_name_closure.py";
 

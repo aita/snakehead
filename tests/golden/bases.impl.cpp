@@ -20,7 +20,9 @@ import snakehead;
 
 namespace snk::bases {
 
-using py::BaseException, py::TypeError, py::ValueError, py::dict, py::fn;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Exception, py::Int, py::Optional, py::TypeError,
+        py::ValueError, py::dict, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "bases.py";
 

@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::places_in_lists {
 
-using py::IndexError;
+namespace py = snakehead;
+using py::IndexError, py::Int, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "places_in_lists.py";
 
@@ -145,7 +146,7 @@ void main()
     for (list<Int> xs : lists) {  SNK_KEEP(xs); SNK_GC_POLL(43);
         {
             auto&& held = list<Int>{0, 1, 2, 3, -1, -2, -3, -4, far_, -far_, -far_ - 1,
-                    Int::from_i128(py::i128(far_) + 1),
+                    py::add64(far_, 1),
                     (
                     []() noexcept { static constexpr py::bigint::Constant<4> k{
                     &py::bigint::Big::gc_type, 4, 4, {0u, 433305513u, 852086020u, 807u}};

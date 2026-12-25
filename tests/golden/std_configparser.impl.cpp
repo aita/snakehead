@@ -23,8 +23,9 @@ import snakehead_files;
 
 namespace snk::std_configparser {
 
+namespace py = snakehead;
 using py::Exception, py::Int, py::KeyError, py::Optional, py::ValueError, py::dict, py::list,
-        py::tuple_of;
+        py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "std_configparser.py";
 

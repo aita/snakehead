@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::bigint_ranges_of_values {
 
-using py::ValueError, py::bytearray, py::bytes, py::list, py::str;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::bytearray, py::bytes, py::list, py::str;
 
 constexpr const char* snk_file_ = "bigint_ranges_of_values.py";
 

@@ -33,7 +33,8 @@ import snakehead;
 
 namespace snk::string {
 
-using py::list, py::none;
+namespace py = snakehead;
+using py::Optional, py::list, py::none, py::str;
 using py::operator*;
 
 // L34: def capwords(s: str, sep: str | None = None) -> str:

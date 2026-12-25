@@ -25,6 +25,9 @@ import heapq;
 
 namespace snk::sort_listsort {
 
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
 constexpr const char* snk_file_ = "sort_listsort.py";
 
 // L16: def __init__(self, seed: int) -> None:

@@ -25,6 +25,9 @@ import snakehead;
 
 namespace snk::snakehead_pattern {
 
+namespace py = snakehead;
+using py::str;
+
 // ../../stdlib/snakehead_pattern.py's top, which the initialisation runs.
 void snk_h_top()
 {

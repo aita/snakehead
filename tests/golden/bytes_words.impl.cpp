@@ -17,7 +17,8 @@ import struct_;
 
 namespace snk::bytes_words {
 
-using py::Exception, py::OverflowError, py::str;
+namespace py = snakehead;
+using py::Exception, py::Int, py::OverflowError, py::bytearray, py::bytes, py::list, py::str;
 
 constexpr const char* snk_file_ = "bytes_words.py";
 

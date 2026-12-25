@@ -19,7 +19,9 @@ import threading;
 
 namespace snk::threads_futures {
 
-using py::IndexError, py::Optional, py::ValueError, py::fn, py::none, py::set;
+namespace py = snakehead;
+using py::IndexError, py::Int, py::Optional, py::ValueError, py::fn, py::list, py::none, py::set,
+        py::str;
 
 constexpr const char* snk_file_ = "threads_futures.py";
 

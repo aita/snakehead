@@ -23,6 +23,8 @@ import template_;
 
 namespace snk::reservednames {
 
+namespace py = snakehead;
+
 constexpr const char* snk_file_ = "reservednames.py";
 
 // reservednames.py's top, which the initialisation runs.

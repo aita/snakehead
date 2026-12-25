@@ -15,7 +15,8 @@ import _dyn_builtins;
 
 namespace snk::dynamic_sort_changed {
 
-using py::Int, py::KeyError, py::ValueError, py::fn, py::list, py::str;
+namespace py = snakehead;
+using py::Any, py::Int, py::KeyError, py::ValueError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_sort_changed.py";
 

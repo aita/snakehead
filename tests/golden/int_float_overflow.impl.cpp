@@ -16,7 +16,9 @@ import math;
 
 namespace snk::int_float_overflow {
 
-using py::ZeroDivisionError, py::fn;
+namespace py = snakehead;
+using py::BaseException, py::Generator, py::Int, py::OverflowError, py::ZeroDivisionError, py::fn,
+        py::list, py::str;
 
 constexpr const char* snk_file_ = "int_float_overflow.py";
 

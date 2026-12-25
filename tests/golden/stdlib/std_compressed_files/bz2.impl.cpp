@@ -35,7 +35,9 @@ import snakehead_files;
 
 namespace snk::bz2 {
 
-using py::OSError, py::TypeError, py::ValueError, py::none;
+namespace py = snakehead;
+using py::Int, py::OSError, py::Optional, py::TypeError, py::ValueError, py::bytes, py::list,
+        py::none, py::str;
 
 // L30: def __init__(self) -> None:
 SNK_SMALL void Bz2Decoder_::init_()

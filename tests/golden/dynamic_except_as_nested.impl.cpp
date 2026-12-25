@@ -15,8 +15,9 @@ import snakehead;
 
 namespace snk::dynamic_except_as_nested {
 
-using py::Exception, py::IndexError, py::Int, py::KeyError, py::NameError, py::UnboundLocalError,
-        py::ValueError, py::str;
+namespace py = snakehead;
+using py::Any, py::Exception, py::IndexError, py::Int, py::KeyError, py::NameError,
+        py::UnboundLocalError, py::ValueError, py::str;
 
 constexpr const char* snk_file_ = "dynamic_except_as_nested.py";
 

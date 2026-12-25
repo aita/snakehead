@@ -3,76 +3,76 @@ file dict_views.cppm dict_views.py
 25 36 print(list(reversed(ks)), list(map(len, ks)))
 32 40 print(next(it), list(it), list(enumerate(its)), list(filter(lambda k: k > "b", ks)))
 file dict_views.impl.cpp dict_views.py
-22 36 print(list(reversed(ks)), list(map(len, ks)))
-27 40 print(next(it), list(it), list(enumerate(its)), list(filter(lambda k: k > "b", ks)))
-33 4 def main() -> None:
-37 5 d: dict[str, int] = {"a": 1, "b": 2}
-61 6 ks = d.keys()
-62 7 vs = d.values()
-63 8 its = d.items()
-64 9 print(ks, vs, its)
-67 10 print(len(ks), len(vs), len(its), "a" in ks, "z" in ks, 2 in vs, 5 in vs, ("a", 1) in its, ("a", 2) in its)
-77 11 d["c"] = 3
-78 12 del d["a"]
-79 13 print(ks, vs, its, len(ks))
-81 14 print(repr(ks), str(vs), f"{its}")
-86 15 for k in ks:
-88 16 print("key", k)
-91 17 for v in vs:
-93 18 print("value", v)
-95 19 for k, v in its:
-100 20 print("item", k, v)
-103 21 print(list(ks), sorted(vs), list(its), tuple(ks), sum(vs), max(vs), min(ks))
-114 22 print([k + "!" for k in ks], {v * 2 for v in vs} == {4, 6}, ", ".join(ks), any(v > 2 for v in vs))
-134 23 print(sorted(set(ks)), sorted(ks & {"b", "x"}), sorted(ks | {"x"}), sorted(ks - {"b"}), sorted(ks ^ {"b", "y"}))
-148 24 e: dict[str, int] = {"c": 30, "b": 20}
-150 25 print(ks == e.keys(), ks == {"b", "c"}, {"b", "c"} == ks, ks != {"b"}, its == e.items())
-157 26 print(vs == vs, d.values() == d.values(), vs != d.values())
-162 27 print(sorted(d.keys() & e.keys()), sorted(d.items() - {("b", 2)}))
-171 28 if ks:
-172 29 print("not empty")
-174 30 empty: dict[str, int] = {}
-175 31 print(empty.keys(), empty.values(), empty.items(), bool(empty.keys()), not empty.values())
-178 32 for i, k in enumerate(ks):
-185 33 print(i, k)
-190 34 for k, v in zip(ks, vs):
-198 35 print(k, v)
-l 193 201
-l 202 203
-205 36 print(list(reversed(ks)), list(map(len, ks)))
-l 209 213
-l 214 215
-l 222 226
-l 227 228
-230 37 nums: dict[int, float] = {1: 0.5, 2: 1.5}
-231 38 print(nums.keys(), nums.values(), nums.items(), 1 in nums.keys())
-233 39 it = iter(vs)
-235 40 print(next(it), list(it), list(enumerate(its)), list(filter(lambda k: k > "b", ks)))
-l 258 262
-l 263 264
-266 41 try:
-267 42 for k in ks:
-269 43 d["new" + k] = 0
-271 42 for k in ks:
-l 267 272
-274 45 print("RuntimeError:", err)
-l 273 276
-277 46 try:
-281 47 for k, v in zip(ks, vs):
-290 48 del d[k]
-l 285 293
-l 294 295
-l 278 296
-298 50 print("RuntimeError:", err, len(d))
-l 297 302
-303 51 try:
-306 52 for k in reversed(d.keys()):
-310 53 d.pop(k)
-l 309 313
-l 314 315
-l 304 316
-318 55 print("RuntimeError:", err, len(d))
-l 317 322
-f 34 323 4 main
-326 58 main()
-f 327 331 1 <module>
+24 36 print(list(reversed(ks)), list(map(len, ks)))
+29 40 print(next(it), list(it), list(enumerate(its)), list(filter(lambda k: k > "b", ks)))
+35 4 def main() -> None:
+39 5 d: dict[str, int] = {"a": 1, "b": 2}
+63 6 ks = d.keys()
+64 7 vs = d.values()
+65 8 its = d.items()
+66 9 print(ks, vs, its)
+69 10 print(len(ks), len(vs), len(its), "a" in ks, "z" in ks, 2 in vs, 5 in vs, ("a", 1) in its, ("a", 2) in its)
+79 11 d["c"] = 3
+80 12 del d["a"]
+81 13 print(ks, vs, its, len(ks))
+83 14 print(repr(ks), str(vs), f"{its}")
+88 15 for k in ks:
+90 16 print("key", k)
+93 17 for v in vs:
+95 18 print("value", v)
+97 19 for k, v in its:
+102 20 print("item", k, v)
+105 21 print(list(ks), sorted(vs), list(its), tuple(ks), sum(vs), max(vs), min(ks))
+116 22 print([k + "!" for k in ks], {v * 2 for v in vs} == {4, 6}, ", ".join(ks), any(v > 2 for v in vs))
+136 23 print(sorted(set(ks)), sorted(ks & {"b", "x"}), sorted(ks | {"x"}), sorted(ks - {"b"}), sorted(ks ^ {"b", "y"}))
+150 24 e: dict[str, int] = {"c": 30, "b": 20}
+152 25 print(ks == e.keys(), ks == {"b", "c"}, {"b", "c"} == ks, ks != {"b"}, its == e.items())
+159 26 print(vs == vs, d.values() == d.values(), vs != d.values())
+164 27 print(sorted(d.keys() & e.keys()), sorted(d.items() - {("b", 2)}))
+173 28 if ks:
+174 29 print("not empty")
+176 30 empty: dict[str, int] = {}
+177 31 print(empty.keys(), empty.values(), empty.items(), bool(empty.keys()), not empty.values())
+180 32 for i, k in enumerate(ks):
+187 33 print(i, k)
+192 34 for k, v in zip(ks, vs):
+200 35 print(k, v)
+l 195 203
+l 204 205
+207 36 print(list(reversed(ks)), list(map(len, ks)))
+l 211 215
+l 216 217
+l 224 228
+l 229 230
+232 37 nums: dict[int, float] = {1: 0.5, 2: 1.5}
+233 38 print(nums.keys(), nums.values(), nums.items(), 1 in nums.keys())
+235 39 it = iter(vs)
+237 40 print(next(it), list(it), list(enumerate(its)), list(filter(lambda k: k > "b", ks)))
+l 260 264
+l 265 266
+268 41 try:
+269 42 for k in ks:
+271 43 d["new" + k] = 0
+273 42 for k in ks:
+l 269 274
+276 45 print("RuntimeError:", err)
+l 275 278
+279 46 try:
+283 47 for k, v in zip(ks, vs):
+292 48 del d[k]
+l 287 295
+l 296 297
+l 280 298
+300 50 print("RuntimeError:", err, len(d))
+l 299 304
+305 51 try:
+308 52 for k in reversed(d.keys()):
+312 53 d.pop(k)
+l 311 315
+l 316 317
+l 306 318
+320 55 print("RuntimeError:", err, len(d))
+l 319 324
+f 36 325 4 main
+328 58 main()
+f 329 333 1 <module>

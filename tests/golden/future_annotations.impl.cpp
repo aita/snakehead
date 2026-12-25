@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::future_annotations {
 
-using py::none;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::list, py::none;
 
 constexpr const char* snk_file_ = "future_annotations.py";
 

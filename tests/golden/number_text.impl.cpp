@@ -14,6 +14,7 @@ import snakehead;
 
 namespace snk::number_text {
 
+namespace py = snakehead;
 using py::Int, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "number_text.py";

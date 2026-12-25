@@ -26,7 +26,8 @@ import html.entities;
 
 namespace snk::html {
 
-using py::list;
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::set, py::str;
 
 // L19: def escape(s: str, quote: bool = True) -> str:
 // Replace special characters "&", "<" and ">" to HTML-safe sequences.

@@ -17,6 +17,7 @@ import snakehead;
 
 namespace snk::list_of_containers_search {
 
+namespace py = snakehead;
 using py::Int, py::Optional, py::ValueError, py::bytearray, py::dict, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "list_of_containers_search.py";

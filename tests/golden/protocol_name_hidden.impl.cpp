@@ -14,6 +14,9 @@ import snakehead;
 
 namespace snk::protocol_name_hidden {
 
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
 // (the attributes: references to the object's own fields)
 snk_h_type_Named::snk_h_type_Named(str& Named) : Named(Named) {}
 

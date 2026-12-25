@@ -22,7 +22,8 @@ import threading;
 
 namespace snk::threads_reads_dicts {
 
-using py::KeyError, py::Optional, py::fn, py::none;
+namespace py = snakehead;
+using py::Int, py::KeyError, py::Optional, py::dict, py::fn, py::list, py::none, py::str;
 using py::operator*;
 
 // L8: def __init__(self, v: int) -> None:

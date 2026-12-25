@@ -14,7 +14,8 @@ import snakehead;
 
 namespace snk::dyn_vars_loop {
 
-using py::Iterator, py::TypeError, py::list;
+namespace py = snakehead;
+using py::Any, py::Int, py::Iterator, py::TypeError, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "dyn_vars_loop.py";
 

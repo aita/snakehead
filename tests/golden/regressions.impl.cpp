@@ -21,7 +21,9 @@ import snakehead;
 
 namespace snk::regressions {
 
-using py::dict, py::none, py::set;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Generator, py::Int, py::dict, py::fn, py::list,
+        py::none, py::set, py::str;
 
 constexpr const char* snk_file_ = "regressions.py";
 

@@ -18,6 +18,9 @@ import snakehead;
 
 namespace snk::int_comparisons {
 
+namespace py = snakehead;
+using py::Int;
+
 constexpr const char* snk_file_ = "int_comparisons.py";
 
 // L12: def same(n: int) -> bool:

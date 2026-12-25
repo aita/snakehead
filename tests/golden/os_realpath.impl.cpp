@@ -24,7 +24,8 @@ import snakehead_sys;
 
 namespace snk::os_realpath {
 
-using py::Int, py::OSError, py::Optional, py::none;
+namespace py = snakehead;
+using py::Int, py::OSError, py::Optional, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "os_realpath.py";

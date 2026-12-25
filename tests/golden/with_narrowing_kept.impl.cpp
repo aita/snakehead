@@ -16,7 +16,9 @@ import contextlib;
 
 namespace snk::with_narrowing_kept {
 
-using py::Exception, py::ValueError, py::none, py::tuple_of;
+namespace py = snakehead;
+using py::Exception, py::Generator, py::Int, py::Optional, py::ValueError, py::list, py::none,
+        py::str, py::tuple_of;
 using py::operator*;
 
 constexpr const char* snk_file_ = "with_narrowing_kept.py";

@@ -6,49 +6,49 @@ file exception_args_outlive.cppm exception_args_outlive.py
 60 21 class Bare(Exception):
 68 25 class Sub(Own):
 file exception_args_outlive.impl.cpp exception_args_outlive.py
-24 7 def __init__(self, n: int) -> None:
-26 8 self.n = n
-30 12 def __init__(self, k: K, m: int) -> None:
-32 13 self.m = k.n + m
-36 17 def __init__(self, k: K) -> None:
-40 18 super().__init__(k, 1)
-f 37 41 17 __init__
-44 29 def f(i: int, how: int) -> None:
-49 30 if how == 0: raise ValueError(K(i))
-53 31 if how == 1: raise ValueError("x", K(i))
-58 32 if how == 2: raise Own(K(i), 2)
-64 33 if how == 3: raise Sup(K(i))
-70 34 if how == 4: raise Bare(K(i))
-74 35 if how == 5: raise Sub(K(i), 3)
-80 36 if how == 6: raise KeyError([K(i)])
-85 37 if how == 7:
-86 38 k = K(i)
-88 39 raise RuntimeError(k)
-90 40 if how == 8: raise StopIteration(K(i))
-94 41 if how == 9: raise Bare(1, {"a": K(i)})
-99 42 if how == 10:
-100 43 e = IndexError(K(i))
-103 44 raise e
-f 45 105 29 f
-108 47 def g(i: int) -> int:
-113 48 k = K(i)
-115 49 return k.n * 3 + 1 if i < 5 else g(i - 1) + 1
-f 109 123 47 g
-126 52 def show(a: object) -> str:
-130 53 if isinstance(a, K): return f"K{a.n}"
-138 54 if isinstance(a, list): return "list"
-142 55 if isinstance(a, dict): return "dict"
-146 56 return "other"
-f 127 147 52 show
-150 59 def main() -> None:
-155 60 for how in range(11):
-158 61 for i in range(2):
-161 62 try:
-162 63 f(i, how)
-l 162 163
-164 65 s = g(30)
-166 66 print(how, s, [show(a) for a in e.args])
-l 164 175
-f 151 180 59 main
-183 69 main()
-f 184 188 1 <module>
+25 7 def __init__(self, n: int) -> None:
+27 8 self.n = n
+31 12 def __init__(self, k: K, m: int) -> None:
+33 13 self.m = k.n + m
+37 17 def __init__(self, k: K) -> None:
+41 18 super().__init__(k, 1)
+f 38 42 17 __init__
+45 29 def f(i: int, how: int) -> None:
+50 30 if how == 0: raise ValueError(K(i))
+54 31 if how == 1: raise ValueError("x", K(i))
+59 32 if how == 2: raise Own(K(i), 2)
+65 33 if how == 3: raise Sup(K(i))
+71 34 if how == 4: raise Bare(K(i))
+75 35 if how == 5: raise Sub(K(i), 3)
+81 36 if how == 6: raise KeyError([K(i)])
+86 37 if how == 7:
+87 38 k = K(i)
+89 39 raise RuntimeError(k)
+91 40 if how == 8: raise StopIteration(K(i))
+95 41 if how == 9: raise Bare(1, {"a": K(i)})
+100 42 if how == 10:
+101 43 e = IndexError(K(i))
+104 44 raise e
+f 46 106 29 f
+109 47 def g(i: int) -> int:
+114 48 k = K(i)
+116 49 return k.n * 3 + 1 if i < 5 else g(i - 1) + 1
+f 110 124 47 g
+127 52 def show(a: object) -> str:
+131 53 if isinstance(a, K): return f"K{a.n}"
+139 54 if isinstance(a, list): return "list"
+143 55 if isinstance(a, dict): return "dict"
+147 56 return "other"
+f 128 148 52 show
+151 59 def main() -> None:
+156 60 for how in range(11):
+159 61 for i in range(2):
+162 62 try:
+163 63 f(i, how)
+l 163 164
+165 65 s = g(30)
+167 66 print(how, s, [show(a) for a in e.args])
+l 165 176
+f 152 181 59 main
+184 69 main()
+f 185 189 1 <module>

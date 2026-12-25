@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::dynamic_generator_send {
 
-using py::Int, py::StopIteration, py::TypeError, py::list, py::str;
+namespace py = snakehead;
+using py::Any, py::Generator, py::Int, py::StopIteration, py::TypeError, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_generator_send.py";
 

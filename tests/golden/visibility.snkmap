@@ -4,15 +4,15 @@ file visibility.cppm visibility.py
 36 9 class _Helper:
 file visibility.impl.cpp visibility.py
 0 30 main()
-23 10 def __init__(self, base: int) -> None:
-25 11 self.base = base
-29 13 def apply(self, x: int) -> int:
-31 14 return self.base + x * SCALE
-35 17 def _shifted(x: int) -> int:
-37 18 return x + _OFFSET
-45 21 def compute(x: int) -> int:
-50 22 return _Helper(_shifted(x)).apply(x)
-f 46 51 21 compute
-54 25 def main() -> None:
-59 26 print(compute(2), compute(-1))
-f 55 62 25 main
+26 10 def __init__(self, base: int) -> None:
+28 11 self.base = base
+32 13 def apply(self, x: int) -> int:
+34 14 return self.base + x * SCALE
+38 17 def _shifted(x: int) -> int:
+40 18 return x + _OFFSET
+48 21 def compute(x: int) -> int:
+53 22 return _Helper(_shifted(x)).apply(x)
+f 49 54 21 compute
+57 25 def main() -> None:
+62 26 print(compute(2), compute(-1))
+f 58 65 25 main

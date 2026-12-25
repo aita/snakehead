@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::format_digits_limit {
 
-using py::ValueError;
+namespace py = snakehead;
+using py::ValueError, py::str;
 
 constexpr const char* snk_file_ = "format_digits_limit.py";
 

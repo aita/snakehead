@@ -19,7 +19,8 @@ import re;
 
 namespace snk::std_re_names {
 
-using py::Int, py::Optional, py::dict, py::fn, py::none;
+namespace py = snakehead;
+using py::Any, py::Int, py::Optional, py::dict, py::fn, py::list, py::none, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "std_re_names.py";
 

@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::eq_declined {
 
-using py::dict, py::list, py::set;
+namespace py = snakehead;
+using py::Any, py::Int, py::Optional, py::dict, py::list, py::set, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "eq_declined.py";

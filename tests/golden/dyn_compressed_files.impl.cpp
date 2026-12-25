@@ -33,8 +33,9 @@ import tempfile;
 
 namespace snk::dyn_compressed_files {
 
-using py::BaseException, py::Exception, py::OSError, py::ValueError, py::bytes, py::dict, py::fn,
-        py::tuple_of;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Exception, py::Int, py::OSError, py::Optional, py::ValueError,
+        py::bytes, py::dict, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dyn_compressed_files.py";
 

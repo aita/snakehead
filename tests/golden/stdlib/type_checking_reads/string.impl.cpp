@@ -35,7 +35,8 @@ import snakehead;
 
 namespace snk::string {
 
-using py::ValueError, py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::ValueError, py::dict, py::list, py::none, py::str;
 using py::operator*;
 
 // L77: def __init__(self, template: str) -> None:

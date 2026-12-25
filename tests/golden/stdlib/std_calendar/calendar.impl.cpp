@@ -39,7 +39,9 @@ import datetime;
 
 namespace snk::calendar {
 
-using py::Exception, py::RuntimeError, py::StopIteration, py::none;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Exception, py::Generator, py::Int, py::Iterator, py::Optional,
+        py::RuntimeError, py::StopIteration, py::ValueError, py::fn, py::list, py::none, py::str;
 using py::operator*;
 
 // L43: def __init__(self, month: int) -> None:

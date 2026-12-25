@@ -16,7 +16,9 @@ import snakehead;
 
 namespace snk::dynamic_genexp_stop {
 
-using py::Exception, py::RuntimeError, py::StopIteration, py::str;
+namespace py = snakehead;
+using py::Any, py::Exception, py::Int, py::RuntimeError, py::StopIteration, py::fn, py::list,
+        py::str;
 
 constexpr const char* snk_file_ = "dynamic_genexp_stop.py";
 

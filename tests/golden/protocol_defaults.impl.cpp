@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::protocol_defaults {
 
-using py::TypeError, py::str;
+namespace py = snakehead;
+using py::Int, py::TypeError, py::list, py::str;
 
 // L12: def go(self, x: int, y: int = 5) -> int:
 Int A::go(Int x, Int y)

@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::storage_given_back {
 
-using py::ValueError, py::ZeroDivisionError, py::dict;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::ZeroDivisionError, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "storage_given_back.py";
 

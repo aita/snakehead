@@ -27,7 +27,9 @@ import tempfile;
 
 namespace snk::std_tempfile {
 
-using py::FileNotFoundError, py::LookupError, py::OSError, py::Optional, py::bytes, py::list;
+namespace py = snakehead;
+using py::FileNotFoundError, py::Int, py::LookupError, py::OSError, py::Optional, py::bytes,
+        py::list, py::str;
 
 constexpr const char* snk_file_ = "std_tempfile.py";
 

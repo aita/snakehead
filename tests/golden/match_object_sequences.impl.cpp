@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::match_object_sequences {
 
-using py::bytes, py::dict;
+namespace py = snakehead;
+using py::Any, py::Int, py::bytes, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "match_object_sequences.py";
 

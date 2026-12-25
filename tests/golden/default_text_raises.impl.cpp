@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::default_text_raises {
 
-using py::RecursionError, py::ValueError;
+namespace py = snakehead;
+using py::Int, py::RecursionError, py::ValueError, py::str;
 
 constexpr const char* snk_file_ = "default_text_raises.py";
 

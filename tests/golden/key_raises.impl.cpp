@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::key_raises {
 
-using py::RecursionError, py::ValueError, py::list;
+namespace py = snakehead;
+using py::BaseException, py::Int, py::RecursionError, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "key_raises.py";
 

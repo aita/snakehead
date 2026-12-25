@@ -19,6 +19,9 @@ import snakehead;
 
 namespace snk::super_calls {
 
+namespace py = snakehead;
+using py::Generator, py::Iterator, py::list, py::str;
+
 constexpr const char* snk_file_ = "super_calls.py";
 
 // (object.__format__: str(self), for an empty spec)

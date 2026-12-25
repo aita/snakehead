@@ -18,6 +18,9 @@ import snakehead;
 
 namespace snk::special_methods_generic {
 
+namespace py = snakehead;
+using py::Int, py::Iterator, py::fn, py::list, py::str;
+
 // L9: def __init__(self, n: int) -> None:
 SNK_SMALL void P::init_(Int n)
 {

@@ -2,33 +2,33 @@ snakehead-sourcemap 1
 file assignment_expr_suspend.cppm assignment_expr_suspend.py
 33 8 def g() -> Generator[int, int, None]:
 file assignment_expr_suspend.impl.cpp assignment_expr_suspend.py
-38 9 x = 1
-40 10 x = x + (x := 2) + (yield x) + x
-60 11 print("a", x)
-67 12 print((y := (yield 5)) + y, y)
-90 13 print(x, (x := 7), (yield x), x)
-117 14 if (z := (yield 6)) > 3 and z < 9:
-136 15 print("z", z)
-143 16 while (w := (yield 8)) < 3:
-156 17 print("w", w)
-158 18 print(w)
-164 19 print(x, (x := 3), (yield x), x, max(x, (x := 4) + (yield x)))
-212 20 x += (x := 5) + (yield x)
-234 21 xs = [1, 2, 3]
-235 22 i = 0
-236 23 xs[i] += (i := (yield i))
-258 24 print(xs, i, x)
-265 25 xs[i] = (i := (yield i))
-288 26 print(xs, i)
-c 29 297 8 g
-324 29 it = g()
-332 30 print(next(it))
-334 31 for v in (10, 20, 30, 4, 1, 9, 50, 60, 70, 2, 1):
-355 32 print(it.send(v))
-360 33 try:
-361 34 it.send(9)
-l 361 362
-363 36 print("end")
-l 363 364
-f 325 365 1 <module>
-369 29 it = g()
+39 9 x = 1
+41 10 x = x + (x := 2) + (yield x) + x
+61 11 print("a", x)
+68 12 print((y := (yield 5)) + y, y)
+91 13 print(x, (x := 7), (yield x), x)
+118 14 if (z := (yield 6)) > 3 and z < 9:
+137 15 print("z", z)
+144 16 while (w := (yield 8)) < 3:
+157 17 print("w", w)
+159 18 print(w)
+165 19 print(x, (x := 3), (yield x), x, max(x, (x := 4) + (yield x)))
+213 20 x += (x := 5) + (yield x)
+235 21 xs = [1, 2, 3]
+236 22 i = 0
+237 23 xs[i] += (i := (yield i))
+259 24 print(xs, i, x)
+266 25 xs[i] = (i := (yield i))
+289 26 print(xs, i)
+c 30 298 8 g
+325 29 it = g()
+333 30 print(next(it))
+335 31 for v in (10, 20, 30, 4, 1, 9, 50, 60, 70, 2, 1):
+356 32 print(it.send(v))
+361 33 try:
+362 34 it.send(9)
+l 362 363
+364 36 print("end")
+l 364 365
+f 326 366 1 <module>
+370 29 it = g()

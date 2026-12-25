@@ -21,7 +21,9 @@ import snakehead;
 
 namespace snk::int_eager {
 
-using py::ZeroDivisionError, py::fn;
+namespace py = snakehead;
+using py::BaseException, py::Generator, py::Int, py::ZeroDivisionError, py::dict, py::fn, py::list,
+        py::str;
 
 constexpr const char* snk_file_ = "int_eager.py";
 

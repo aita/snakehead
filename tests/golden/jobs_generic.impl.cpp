@@ -18,6 +18,9 @@ import snakehead;
 
 namespace snk::jobs_generic {
 
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
 // L24: def sq(n: int) -> int:
 SNK_SMALL Int sq(Int n)
 {

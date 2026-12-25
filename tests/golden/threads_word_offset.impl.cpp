@@ -21,7 +21,8 @@ import threading;
 
 namespace snk::threads_word_offset {
 
-using py::Optional, py::bytes, py::fn, py::list, py::set, py::str;
+namespace py = snakehead;
+using py::Int, py::Optional, py::bytes, py::fn, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "threads_word_offset.py";
 

@@ -20,7 +20,9 @@ import snakehead;
 
 namespace snk::star_targets {
 
-using py::Iterator, py::ValueError;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::ValueError, py::dict, py::list, py::str,
+        py::tuple_of;
 
 constexpr const char* snk_file_ = "star_targets.py";
 

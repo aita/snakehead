@@ -48,8 +48,10 @@ import snakehead;
 
 namespace snk::sqlite3 {
 
-using py::IndexError, py::MemoryError, py::OverflowError, py::StopIteration, py::ValueError,
-        py::none;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Exception, py::Generator, py::IndexError, py::Int,
+        py::Iterator, py::MemoryError, py::Optional, py::OverflowError, py::StopIteration,
+        py::ValueError, py::bytes, py::dict, py::list, py::none, py::str, py::tuple_of;
 using py::operator*;
 
 // L369: def __init__(self, message: str = "") -> None:

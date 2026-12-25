@@ -22,7 +22,8 @@ import snakehead;
 
 namespace snk::class_attribute_narrowed {
 
-using py::AttributeError, py::Iterator, py::TypeError, py::none;
+namespace py = snakehead;
+using py::AttributeError, py::Int, py::Iterator, py::TypeError, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "class_attribute_narrowed.py";
 

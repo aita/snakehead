@@ -20,7 +20,9 @@ import snakehead;
 
 namespace snk::class_make_types {
 
-using py::BaseException, py::TypeError, py::none;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Exception, py::Int, py::Optional, py::TypeError, py::list,
+        py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "class_make_types.py";

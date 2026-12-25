@@ -19,6 +19,8 @@ import pkg.slow;
 
 namespace snk::compat {
 
+namespace py = snakehead;
+
 constexpr const char* snk_file_ = "compat.py";
 
 // compat.py's top, which the initialisation runs.

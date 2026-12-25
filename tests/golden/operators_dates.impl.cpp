@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::operators_dates {
 
-using py::TypeError;
+namespace py = snakehead;
+using py::Int, py::TypeError, py::str;
 
 constexpr const char* snk_file_ = "operators_dates.py";
 

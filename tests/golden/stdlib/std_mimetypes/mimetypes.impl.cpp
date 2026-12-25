@@ -55,7 +55,8 @@ import urllib.parse;
 
 namespace snk::mimetypes {
 
-using py::Int, py::OSError, py::none;
+namespace py = snakehead;
+using py::Int, py::OSError, py::Optional, py::dict, py::fn, py::list, py::none, py::str;
 using py::operator*;
 
 // L317: def __init__(self, filenames: list[str] | None = None, strict: bool = True) -> None:

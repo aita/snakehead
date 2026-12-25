@@ -39,6 +39,8 @@ import snakehead;
 
 namespace snk::math {
 
+namespace py = snakehead;
+
 // L444: def copysign(x: float, y: float, /) -> float:
 // Return a float with the magnitude (absolute value) of x but the sign of y.
 //

@@ -23,7 +23,8 @@ import snakehead;
 
 namespace snk::hunt_accepts {
 
-using py::ValueError, py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::ValueError, py::fn, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "hunt_accepts.py";

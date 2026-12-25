@@ -19,8 +19,9 @@ import operator_;
 
 namespace snk::dyn_operator {
 
-using py::Exception, py::IndexError, py::Iterator, py::TypeError, py::ValueError, py::dict, py::fn,
-        py::list;
+namespace py = snakehead;
+using py::Any, py::Exception, py::IndexError, py::Int, py::Iterator, py::TypeError, py::ValueError,
+        py::dict, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dyn_operator.py";
 

@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::local_declared {
 
-using py::ValueError, py::dict, py::fn;
+namespace py = snakehead;
+using py::Int, py::Optional, py::ValueError, py::dict, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "local_declared.py";
 

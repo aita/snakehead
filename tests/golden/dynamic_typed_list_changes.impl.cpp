@@ -18,7 +18,9 @@ import snakehead;
 
 namespace snk::dynamic_typed_list_changes {
 
-using py::Exception, py::fn;
+namespace py = snakehead;
+using py::Any, py::Exception, py::Generator, py::Int, py::Iterator, py::fn, py::list, py::str,
+        py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_typed_list_changes.py";
 

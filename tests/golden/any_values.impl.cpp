@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::any_values {
 
-using py::dict;
+namespace py = snakehead;
+using py::Any, py::Int, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "any_values.py";
 

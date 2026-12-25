@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::assert_narrowing {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "assert_narrowing.py";

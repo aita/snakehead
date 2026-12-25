@@ -18,7 +18,9 @@ import traceback;
 
 namespace snk::traceback_field {
 
-using py::AssertionError, py::Optional, py::ValueError, py::none, py::set;
+namespace py = snakehead;
+using py::AssertionError, py::Int, py::Optional, py::ValueError, py::list, py::none, py::set,
+        py::str;
 
 constexpr const char* snk_file_ = "traceback_field.py";
 

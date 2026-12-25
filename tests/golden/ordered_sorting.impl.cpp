@@ -14,7 +14,8 @@ import snakehead;
 
 namespace snk::ordered_sorting {
 
-using py::ValueError;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::list, py::str;
 
 // L9: def __init__(self, n: int, tag: str = "") -> None:
 SNK_SMALL void V::init_(Int n, str tag)

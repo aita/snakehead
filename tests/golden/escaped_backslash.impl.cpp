@@ -18,6 +18,7 @@ import snakehead;
 
 namespace snk::escaped_backslash {
 
+namespace py = snakehead;
 using py::bytes, py::str;
 
 constexpr const char* snk_file_ = "escaped_backslash.py";

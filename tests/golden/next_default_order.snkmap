@@ -3,53 +3,53 @@ file next_default_order.cppm next_default_order.py
 28 8 def gen(n: int) -> Iterator[int]:
 62 31 elif k == 4: print(max(xs, key=lambda x: -x))
 file next_default_order.impl.cpp next_default_order.py
-35 9 for i in range(n):
-40 10 LOG.append(f"y{i}")
-43 11 yield i
-c 26 52 8 gen
-79 14 def d(n: int) -> int:
-84 15 LOG.append(f"d{n}")
-86 16 return n
-f 80 87 14 d
-90 19 def bad() -> int:
-94 20 LOG.append("bad")
-96 21 raise ValueError("bad")
-f 91 97 19 bad
-99 31 elif k == 4: print(max(xs, key=lambda x: -x))
-105 24 def mx(xs: list[int], fs: list[float], ss: list[str]) -> None:
-110 25 for k in range(8):
-113 26 try:
-114 27 if k == 0: print(max(xs))
-118 28 elif k == 1: print(min(xs))
-122 29 elif k == 2: print(max(fs), min(fs))
-127 30 elif k == 3: print(min(ss))
-131 31 elif k == 4: print(max(xs, key=lambda x: -x))
-135 32 elif k == 5: print(max([x for x in xs if x > 100]))
-154 33 elif k == 6: print(max(xs, default=7))
-158 34 else: print(max(max(xs) for _ in range(1)))
-l 114 175
-177 36 print(k, type(e).__name__, e)
-l 176 180
-f 106 183 24 mx
-186 39 def main() -> None:
-190 40 g = gen(1)
-195 41 print(next(g, d(3)), next(g, d(4)), LOG)
-200 42 LOG.clear()
-201 43 try:
-203 44 print(next(gen(1), bad()))
-l 202 207
-209 46 print(e, LOG)
-l 208 211
-212 47 LOG.clear()
-213 48 it = iter([1, 2])
-215 49 print(next(it, d(5)), next(it, d(6)), next(it, d(7)), LOG)
-222 50 LOG.clear()
-223 51 m = map(d, [1])
-226 52 print(next(m, d(8)), next(m, d(9)), LOG)
-231 53 mx([], [], [])
-232 54 mx([1, 2], [1.5], ["a"])
-f 187 233 39 main
-236 5 LOG: list[str] = []
-242 57 main()
-f 237 243 1 <module>
-247 5 LOG: list[str] = []
+37 9 for i in range(n):
+42 10 LOG.append(f"y{i}")
+45 11 yield i
+c 28 54 8 gen
+81 14 def d(n: int) -> int:
+86 15 LOG.append(f"d{n}")
+88 16 return n
+f 82 89 14 d
+92 19 def bad() -> int:
+96 20 LOG.append("bad")
+98 21 raise ValueError("bad")
+f 93 99 19 bad
+101 31 elif k == 4: print(max(xs, key=lambda x: -x))
+107 24 def mx(xs: list[int], fs: list[float], ss: list[str]) -> None:
+112 25 for k in range(8):
+115 26 try:
+116 27 if k == 0: print(max(xs))
+120 28 elif k == 1: print(min(xs))
+124 29 elif k == 2: print(max(fs), min(fs))
+129 30 elif k == 3: print(min(ss))
+133 31 elif k == 4: print(max(xs, key=lambda x: -x))
+137 32 elif k == 5: print(max([x for x in xs if x > 100]))
+156 33 elif k == 6: print(max(xs, default=7))
+160 34 else: print(max(max(xs) for _ in range(1)))
+l 116 177
+179 36 print(k, type(e).__name__, e)
+l 178 182
+f 108 185 24 mx
+188 39 def main() -> None:
+192 40 g = gen(1)
+197 41 print(next(g, d(3)), next(g, d(4)), LOG)
+202 42 LOG.clear()
+203 43 try:
+205 44 print(next(gen(1), bad()))
+l 204 209
+211 46 print(e, LOG)
+l 210 213
+214 47 LOG.clear()
+215 48 it = iter([1, 2])
+217 49 print(next(it, d(5)), next(it, d(6)), next(it, d(7)), LOG)
+224 50 LOG.clear()
+225 51 m = map(d, [1])
+228 52 print(next(m, d(8)), next(m, d(9)), LOG)
+233 53 mx([], [], [])
+234 54 mx([1, 2], [1.5], ["a"])
+f 189 235 39 main
+238 5 LOG: list[str] = []
+244 57 main()
+f 239 245 1 <module>
+249 5 LOG: list[str] = []

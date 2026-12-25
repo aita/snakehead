@@ -18,6 +18,7 @@ import snakehead;
 
 namespace snk::generic_constrained_bool_int {
 
+namespace py = snakehead;
 using py::Int;
 
 // generic_constrained_bool_int.py's top, which the initialisation runs.

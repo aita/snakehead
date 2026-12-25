@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::global_narrowed_again {
 
-using py::AttributeError, py::TypeError, py::none;
+namespace py = snakehead;
+using py::AttributeError, py::Int, py::TypeError, py::none, py::str;
 
 constexpr const char* snk_file_ = "global_narrowed_again.py";
 

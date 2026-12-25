@@ -21,7 +21,8 @@ import threading;
 
 namespace snk::threads_vars {
 
-using py::Optional, py::none;
+namespace py = snakehead;
+using py::BaseException, py::Int, py::Optional, py::dict, py::fn, py::list, py::none, py::str;
 
 // L10: def __init__(self, text: str) -> None:
 SNK_SMALL void Note::init_(str text)

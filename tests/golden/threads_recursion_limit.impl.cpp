@@ -20,7 +20,8 @@ import threading;
 
 namespace snk::threads_recursion_limit {
 
-using py::Optional, py::RecursionError, py::fn;
+namespace py = snakehead;
+using py::Int, py::Optional, py::RecursionError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "threads_recursion_limit.py";
 

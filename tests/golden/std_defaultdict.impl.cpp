@@ -21,7 +21,9 @@ import collections;
 
 namespace snk::std_defaultdict {
 
-using py::Iterator, py::KeyError, py::Optional, py::RuntimeError, py::dict, py::fn, py::none;
+namespace py = snakehead;
+using py::Int, py::Iterator, py::KeyError, py::Optional, py::RuntimeError, py::dict, py::fn,
+        py::list, py::none, py::set, py::str;
 
 constexpr const char* snk_file_ = "std_defaultdict.py";
 

@@ -31,7 +31,9 @@ import snakehead_files;
 
 namespace snk::snakehead_osbase {
 
-using py::KeyError, py::OSError, py::ValueError, py::bytes;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::KeyError, py::OSError, py::Optional, py::ValueError,
+        py::bytes, py::dict, py::list, py::str;
 using py::operator*;
 
 extern "C" const char *(*const snakehead_ffi_snakehead_system_sys_data)(void);

@@ -13,6 +13,9 @@ import snakehead;
 
 namespace snk::ordered_listed {
 
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
 // (the __init__ @dataclass generates)
 void D::init_(Int a, str b)
 {

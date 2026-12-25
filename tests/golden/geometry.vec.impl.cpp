@@ -16,6 +16,8 @@ import snakehead;
 
 namespace snk::geometry::vec {
 
+namespace py = snakehead;
+
 // L14: def __add__(self, o: "Vec") -> "Vec":
 SNK_SMALL Vec Vec::operator+(const Vec& o) const
 {

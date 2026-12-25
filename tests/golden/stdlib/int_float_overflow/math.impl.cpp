@@ -39,6 +39,8 @@ import snakehead;
 
 namespace snk::math {
 
+namespace py = snakehead;
+
 // L54: def sqrt(x: float, /) -> float:
 // Return the square root of x.
 SNK_SMALL double sqrt(double x)

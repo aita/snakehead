@@ -18,6 +18,9 @@ import snakehead;
 
 namespace snk::boxes {
 
+namespace py = snakehead;
+using py::Int;
+
 // L9: def __init__(self, x: T) -> None:
 template <> void Box<Int>::init_(Int x)
 {

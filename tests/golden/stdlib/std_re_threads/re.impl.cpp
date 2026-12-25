@@ -142,6 +142,9 @@ import re._parser;
 
 namespace snk::re {
 
+namespace py = snakehead;
+using py::Any, py::Int, py::bytes, py::dict, py::fn, py::list, py::none, py::str, py::tuple_of;
+
 // L398: def _found(self, string: AnyStr, pos: int, endpos: int, st: State) -> Match[AnyStr]:
 template <> Match<str>* Pattern<str>::_found(str string, Int pos, Int endpos,
         re::_engine::State* st)

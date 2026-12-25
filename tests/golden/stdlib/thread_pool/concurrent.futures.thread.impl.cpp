@@ -39,7 +39,9 @@ import time;
 
 namespace snk::concurrent::futures::thread {
 
-using py::Iterator, py::NotImplementedError, py::RuntimeError, py::ValueError, py::none;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Int, py::Iterator, py::NotImplementedError, py::Optional,
+        py::RuntimeError, py::ValueError, py::list, py::none, py::str;
 using py::operator*;
 
 // L46: def run(self) -> None:

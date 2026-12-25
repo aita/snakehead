@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::bound_method_of_field {
 
-using py::Iterator, py::str;
+namespace py = snakehead;
+using py::Int, py::Iterator, py::dict, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "bound_method_of_field.py";
 

@@ -48,7 +48,8 @@ import snakehead;
 
 namespace snk::struct_ {
 
-using py::BaseException;
+namespace py = snakehead;
+using py::BaseException, py::Exception;
 
 // ../../stdlib/struct.py's top, which the initialisation runs.
 void snk_h_top()

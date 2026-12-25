@@ -18,7 +18,8 @@ import collections;
 
 namespace snk::type_as_function {
 
-using py::ValueError, py::dict;
+namespace py = snakehead;
+using py::Int, py::Optional, py::ValueError, py::dict, py::fn, py::list, py::str;
 
 // (the __init__ @dataclass generates)
 void Name::init_(str text)

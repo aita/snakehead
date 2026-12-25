@@ -21,6 +21,9 @@ import snakehead;
 
 namespace snk::re::_casefix {
 
+namespace py = snakehead;
+using py::Int, py::dict, py::tuple_of;
+
 // ../../stdlib/re/_casefix.py's top, which the initialisation runs.
 void snk_h_top()
 {

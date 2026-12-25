@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::dict_comp_order {
 
-using py::dict;
+namespace py = snakehead;
+using py::Int, py::dict, py::str;
 
 constexpr const char* snk_file_ = "dict_comp_order.py";
 

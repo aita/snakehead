@@ -21,7 +21,8 @@ import functools;
 
 namespace snk::identity_keys {
 
-using py::KeyError, py::Optional, py::list, py::set;
+namespace py = snakehead;
+using py::Int, py::KeyError, py::Optional, py::dict, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "identity_keys.py";
 

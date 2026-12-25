@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::generator_dropped_exit {
 
-using py::GeneratorExit, py::Iterator;
+namespace py = snakehead;
+using py::BaseException, py::Generator, py::GeneratorExit, py::Int, py::Iterator;
 
 constexpr const char* snk_file_ = "generator_dropped_exit.py";
 

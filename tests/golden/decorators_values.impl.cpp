@@ -19,6 +19,9 @@ import snakehead;
 
 namespace snk::decorators_values {
 
+namespace py = snakehead;
+using py::Int, py::dict, py::fn, py::str;
+
 Int wrapper_closure_0::operator()(Int x)
 {
     SNK_DEF_RECURSIVE("wrapper", 11, Int);  SNK_ROOTS((Int) result_1, (Int) result_2);

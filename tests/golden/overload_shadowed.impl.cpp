@@ -17,6 +17,9 @@ import snakehead;
 
 namespace snk::overload_shadowed {
 
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::str;
+
 // L23: def main() -> None:
 SNK_SMALL void main()
 {

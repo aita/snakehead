@@ -28,7 +28,9 @@ import tempfile;
 
 namespace snk::io_in_scope {
 
-using py::Optional, py::bytes, py::list, py::none, py::tuple_of;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::Optional, py::bytes, py::fn, py::list, py::none,
+        py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "io_in_scope.py";
 

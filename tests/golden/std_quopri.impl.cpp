@@ -16,6 +16,9 @@ import quopri;
 
 namespace snk::std_quopri {
 
+namespace py = snakehead;
+using py::bytes, py::list;
+
 constexpr const char* snk_file_ = "std_quopri.py";
 
 // std_quopri.py's top, which the initialisation runs.

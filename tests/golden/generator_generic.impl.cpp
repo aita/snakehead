@@ -22,6 +22,9 @@ import snakehead;
 
 namespace snk::generator_generic {
 
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::list, py::str;
+
 // (object.__str__: its __repr__)
 str Point::str_()
 {

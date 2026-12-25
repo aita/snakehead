@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::eq_asked_more {
 
-using py::ValueError, py::none;
+namespace py = snakehead;
+using py::Any, py::Int, py::Optional, py::ValueError, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "eq_asked_more.py";

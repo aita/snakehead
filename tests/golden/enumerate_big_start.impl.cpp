@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::enumerate_big_start {
 
-using py::Iterator, py::list, py::str;
+namespace py = snakehead;
+using py::Int, py::Iterator, py::list, py::str;
 
 constexpr const char* snk_file_ = "enumerate_big_start.py";
 

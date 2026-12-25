@@ -18,7 +18,9 @@ import snakehead;
 
 namespace snk::any_bytes_tuples {
 
-using py::Optional, py::TypeError, py::bytearray, py::bytes, py::dict, py::tuple_of;
+namespace py = snakehead;
+using py::Any, py::Int, py::Optional, py::TypeError, py::bytearray, py::bytes, py::dict, py::list,
+        py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "any_bytes_tuples.py";
 

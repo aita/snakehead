@@ -29,7 +29,9 @@ import snakehead_sys;
 
 namespace snk::std_shutil {
 
-using py::Int, py::OSError, py::Optional, py::bytes, py::set, py::tuple_of;
+namespace py = snakehead;
+using py::BaseException, py::Int, py::OSError, py::Optional, py::bytes, py::fn, py::list, py::set,
+        py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "std_shutil.py";
 

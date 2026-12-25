@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::class_attribute_defaults {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "class_attribute_defaults.py";
 

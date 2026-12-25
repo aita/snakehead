@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::dynamic_hash_of_large {
 
-using py::list;
+namespace py = snakehead;
+using py::Any, py::Int, py::list;
 
 constexpr const char* snk_file_ = "dynamic_hash_of_large.py";
 

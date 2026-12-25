@@ -56,181 +56,181 @@ g 336
 g 362
 363 100 class Square(Shape):
 file dynamic_cpp_classes.impl.cpp dynamic_cpp_classes.py
-24 11 def __init__(self, cents, cur="EUR"):
-26 12 self.cents = cents
-27 13 self.cur = cur
-31 15 def __add__(self, other):
-38 16 if isinstance(other, int):
-40 17 return Money(self.cents + other, self.cur)
-45 18 return Money(self.cents + other.cents, self.cur)
-f 32 49 15 __add__
-52 20 def __radd__(self, other):
-57 21 return Money(self.cents + other, self.cur)
-f 53 59 20 __radd__
-62 23 def __sub__(self, other):
-69 24 return Money(self.cents - other.cents, self.cur)
-f 63 73 23 __sub__
-76 26 def __neg__(self):
-81 27 return Money(-self.cents, self.cur)
-f 77 83 26 __neg__
-86 29 def __eq__(self, other):
-95 30 return isinstance(other, Money) and self.cents == other.cents and self.cur == other.cur
-f 87 109 29 __eq__
-112 32 def __lt__(self, other):
-119 33 return self.cents < other.cents
-f 113 123 32 __lt__
-126 35 def __hash__(self):
-132 36 return hash((self.cents, self.cur))
-f 127 137 35 __hash__
-140 38 def __repr__(self):
-146 39 return "Money(" + str(self.cents) + ", " + repr(self.cur) + ")"
-f 141 149 38 __repr__
-152 41 def __str__(self):
-159 42 return str(self.cents // 100) + "." + str(self.cents % 100).zfill(2) + " " + self.cur
-f 153 168 41 __str__
-171 44 def scaled(self, k, *, rounding="down"):
-179 45 v = self.cents * k * self.rate
-184 46 return Money(int(v) if rounding == "down" else int(v + 0.5), self.cur)
-f 172 197 44 scaled
-200 50 def __init__(self):
-204 51 self.items = []
-f 201 205 50 __init__
-208 53 def add(self, x, times=1):
-212 54 while times > 0:
-213 55 self.items.append(x)
-214 56 times -= 1
-216 57 return self
-f 209 217 53 add
-220 59 def __len__(self):
-222 60 return len(self.items)
-226 62 def __contains__(self, x):
-231 63 return x in self.items
-f 227 234 62 __contains__
-237 65 def __getitem__(self, i):
-242 66 return self.items[i]
-f 238 257 65 __getitem__
-260 68 def __setitem__(self, i, v):
-265 69 self.items[i] = v
-f 261 278 68 __setitem__
-281 71 def __delitem__(self, i):
-286 72 del self.items[i]
-f 282 299 71 __delitem__
-302 74 def __call__(self, x):
-308 75 return self.items.count(x)
-f 303 311 74 __call__
-314 79 def __bool__(self):
-316 80 return False
-320 87 def __init__(self, size):
-324 88 self.size = size
-f 321 325 87 __init__
-328 90 def describe(self):
-337 91 return self.name + " of " + str(self.sides) + " sides, size " + str(self.size)
-f 329 350 90 describe
-353 93 def area(self):
-355 94 return 0
-359 96 def __repr__(self):
-365 97 return type(self).__name__ + "(" + str(self.size) + ")"
-f 360 369 96 __repr__
-372 104 def area(self):
-377 105 return self.size * self.size
-f 373 379 104 area
-382 108 def money():
-390 109 a = Money(150)
-403 110 b = Money(275, "EUR")
-405 111 print(a + b, a + 5, 5 + a, b - a, -a)
-414 112 print(repr(a + b), [a, b], str(a), f"{a}")
-427 113 print(a == Money(150), a != Money(150), a == b, a != b, a < b, b > a, a == 1)
-444 114 print(sorted([b, a, Money(1)]), max(a, b), min([b, a]))
-456 115 seen = {a: "a", b: "b"}
-461 116 print(seen[Money(150)], Money(275) in seen, len({a, Money(150), b}))
-476 117 print(a.scaled(3), a.scaled(1.5), a.scaled(1.5, rounding="up"), a.scaled(k=2))
-485 118 try:
-486 119 a.scaled()
-l 486 487
-489 121 print("TE", e)
-l 488 491
-492 122 try:
-493 123 a.scaled(1, 2)
-l 493 495
-497 125 print("TE", e)
-l 496 499
-500 126 try:
-501 127 a.scaled(1, mode="x")
-l 501 503
-505 129 print("TE", e)
-l 504 507
-508 130 try:
-509 131 a.scaled(1, k=2)
-l 509 511
-513 133 print("TE", e)
-l 512 515
-522 134 try:
-524 135 print(a < 3)
-l 523 526
-528 137 print("AE", e)
-l 527 530
-f 383 531 108 money
-534 140 def bags():
-542 141 g = Bag()
-544 142 g.add("x").add("y", times=2).add("z", 1)
-547 143 h = Bag()
-549 144 print(len(g), "y" in g, "q" in g, g[0], g[-1], g("y"), bool(g), bool(h))
-561 145 g[1] = "w"
-562 146 del g[0]
-564 147 print(g.items, len(g))
-567 148 e = Empty()
-568 149 if e:
-569 150 print("empty is true")
-571 152 print("empty is false")
-574 153 print(not e, not g)
-f 535 578 140 bags
-581 156 def shapes():
-600 157 for s in [Shape(1), Square(3)]:
-616 158 print(s.describe(), s.area(), s.sides, s.name)
-627 159 sq = Square(2)
-629 160 m = sq.area
-631 161 print(m(), m)
-633 162 sq.size = 5
-635 163 print(m(), sq.describe())
-638 164 sq.color = "red"
-640 165 sq.size = sq.size + 1
-645 166 print(sq.color, sq.size, getattr(sq, "color"), getattr(sq, "nope", "dflt"), hasattr(sq, "color"), hasattr(sq, "nope"))
-656 167 setattr(sq, "weight", 9)
-659 168 print(sq.weight, hasattr(sq, "area"), getattr(sq, "sides"))
-666 169 try:
-668 170 print(Shape(1).color)
-l 667 672
-674 172 print("AE", e)
-l 673 676
-677 173 try:
-678 174 sq.missing()
-l 678 679
-681 176 print("AE", e)
-l 680 683
-684 177 try:
-685 178 sq.area(1)
-l 685 686
-688 180 print("TE", e)
-l 687 690
-691 181 try:
-692 182 sq()
-l 692 693
-695 184 print("TE", e)
-l 694 697
-698 185 try:
-699 186 len(sq)
-l 699 700
-702 188 print("TE", e)
-l 701 704
-f 582 705 156 shapes
-708 0 
-717 9 rate = 1
-719 84 sides = 0
-721 85 name = "shape"
-723 101 sides = 4
-725 102 name = "square"
-727 192 money()
-728 193 bags()
-729 194 shapes()
-f 709 730 1 <module>
-734 0 
+25 11 def __init__(self, cents, cur="EUR"):
+27 12 self.cents = cents
+28 13 self.cur = cur
+32 15 def __add__(self, other):
+39 16 if isinstance(other, int):
+41 17 return Money(self.cents + other, self.cur)
+46 18 return Money(self.cents + other.cents, self.cur)
+f 33 50 15 __add__
+53 20 def __radd__(self, other):
+58 21 return Money(self.cents + other, self.cur)
+f 54 60 20 __radd__
+63 23 def __sub__(self, other):
+70 24 return Money(self.cents - other.cents, self.cur)
+f 64 74 23 __sub__
+77 26 def __neg__(self):
+82 27 return Money(-self.cents, self.cur)
+f 78 84 26 __neg__
+87 29 def __eq__(self, other):
+96 30 return isinstance(other, Money) and self.cents == other.cents and self.cur == other.cur
+f 88 110 29 __eq__
+113 32 def __lt__(self, other):
+120 33 return self.cents < other.cents
+f 114 124 32 __lt__
+127 35 def __hash__(self):
+133 36 return hash((self.cents, self.cur))
+f 128 138 35 __hash__
+141 38 def __repr__(self):
+147 39 return "Money(" + str(self.cents) + ", " + repr(self.cur) + ")"
+f 142 150 38 __repr__
+153 41 def __str__(self):
+160 42 return str(self.cents // 100) + "." + str(self.cents % 100).zfill(2) + " " + self.cur
+f 154 169 41 __str__
+172 44 def scaled(self, k, *, rounding="down"):
+180 45 v = self.cents * k * self.rate
+185 46 return Money(int(v) if rounding == "down" else int(v + 0.5), self.cur)
+f 173 198 44 scaled
+201 50 def __init__(self):
+205 51 self.items = []
+f 202 206 50 __init__
+209 53 def add(self, x, times=1):
+213 54 while times > 0:
+214 55 self.items.append(x)
+215 56 times -= 1
+217 57 return self
+f 210 218 53 add
+221 59 def __len__(self):
+223 60 return len(self.items)
+227 62 def __contains__(self, x):
+232 63 return x in self.items
+f 228 235 62 __contains__
+238 65 def __getitem__(self, i):
+243 66 return self.items[i]
+f 239 258 65 __getitem__
+261 68 def __setitem__(self, i, v):
+266 69 self.items[i] = v
+f 262 279 68 __setitem__
+282 71 def __delitem__(self, i):
+287 72 del self.items[i]
+f 283 300 71 __delitem__
+303 74 def __call__(self, x):
+309 75 return self.items.count(x)
+f 304 312 74 __call__
+315 79 def __bool__(self):
+317 80 return False
+321 87 def __init__(self, size):
+325 88 self.size = size
+f 322 326 87 __init__
+329 90 def describe(self):
+338 91 return self.name + " of " + str(self.sides) + " sides, size " + str(self.size)
+f 330 351 90 describe
+354 93 def area(self):
+356 94 return 0
+360 96 def __repr__(self):
+366 97 return type(self).__name__ + "(" + str(self.size) + ")"
+f 361 370 96 __repr__
+373 104 def area(self):
+378 105 return self.size * self.size
+f 374 380 104 area
+383 108 def money():
+391 109 a = Money(150)
+404 110 b = Money(275, "EUR")
+406 111 print(a + b, a + 5, 5 + a, b - a, -a)
+415 112 print(repr(a + b), [a, b], str(a), f"{a}")
+428 113 print(a == Money(150), a != Money(150), a == b, a != b, a < b, b > a, a == 1)
+445 114 print(sorted([b, a, Money(1)]), max(a, b), min([b, a]))
+457 115 seen = {a: "a", b: "b"}
+462 116 print(seen[Money(150)], Money(275) in seen, len({a, Money(150), b}))
+477 117 print(a.scaled(3), a.scaled(1.5), a.scaled(1.5, rounding="up"), a.scaled(k=2))
+486 118 try:
+487 119 a.scaled()
+l 487 488
+490 121 print("TE", e)
+l 489 492
+493 122 try:
+494 123 a.scaled(1, 2)
+l 494 496
+498 125 print("TE", e)
+l 497 500
+501 126 try:
+502 127 a.scaled(1, mode="x")
+l 502 504
+506 129 print("TE", e)
+l 505 508
+509 130 try:
+510 131 a.scaled(1, k=2)
+l 510 512
+514 133 print("TE", e)
+l 513 516
+523 134 try:
+525 135 print(a < 3)
+l 524 527
+529 137 print("AE", e)
+l 528 531
+f 384 532 108 money
+535 140 def bags():
+543 141 g = Bag()
+545 142 g.add("x").add("y", times=2).add("z", 1)
+548 143 h = Bag()
+550 144 print(len(g), "y" in g, "q" in g, g[0], g[-1], g("y"), bool(g), bool(h))
+562 145 g[1] = "w"
+563 146 del g[0]
+565 147 print(g.items, len(g))
+568 148 e = Empty()
+569 149 if e:
+570 150 print("empty is true")
+572 152 print("empty is false")
+575 153 print(not e, not g)
+f 536 579 140 bags
+582 156 def shapes():
+601 157 for s in [Shape(1), Square(3)]:
+617 158 print(s.describe(), s.area(), s.sides, s.name)
+628 159 sq = Square(2)
+630 160 m = sq.area
+632 161 print(m(), m)
+634 162 sq.size = 5
+636 163 print(m(), sq.describe())
+639 164 sq.color = "red"
+641 165 sq.size = sq.size + 1
+646 166 print(sq.color, sq.size, getattr(sq, "color"), getattr(sq, "nope", "dflt"), hasattr(sq, "color"), hasattr(sq, "nope"))
+657 167 setattr(sq, "weight", 9)
+660 168 print(sq.weight, hasattr(sq, "area"), getattr(sq, "sides"))
+667 169 try:
+669 170 print(Shape(1).color)
+l 668 673
+675 172 print("AE", e)
+l 674 677
+678 173 try:
+679 174 sq.missing()
+l 679 680
+682 176 print("AE", e)
+l 681 684
+685 177 try:
+686 178 sq.area(1)
+l 686 687
+689 180 print("TE", e)
+l 688 691
+692 181 try:
+693 182 sq()
+l 693 694
+696 184 print("TE", e)
+l 695 698
+699 185 try:
+700 186 len(sq)
+l 700 701
+703 188 print("TE", e)
+l 702 705
+f 583 706 156 shapes
+709 0 
+718 9 rate = 1
+720 84 sides = 0
+722 85 name = "shape"
+724 101 sides = 4
+726 102 name = "square"
+728 192 money()
+729 193 bags()
+730 194 shapes()
+f 710 731 1 <module>
+735 0 

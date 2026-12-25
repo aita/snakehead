@@ -20,7 +20,8 @@ import functools;
 
 namespace snk::decorators_expanded {
 
-using py::Iterator, py::list;
+namespace py = snakehead;
+using py::Int, py::Iterator, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "decorators_expanded.py";
 

@@ -25,7 +25,8 @@ import snakehead;
 
 namespace snk::gc {
 
-using py::ValueError, py::str;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::str;
 
 // L19: def _collect() -> None:
 SNK_SMALL void _collect()

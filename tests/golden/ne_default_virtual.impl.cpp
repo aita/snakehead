@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::ne_default_virtual {
 
-using py::list;
+namespace py = snakehead;
+using py::Any, py::Int, py::list;
 
 constexpr const char* snk_file_ = "ne_default_virtual.py";
 

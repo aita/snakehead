@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::module_var_paths {
 
-using py::BaseException;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Int, py::list, py::str;
 
 constexpr const char* snk_file_ = "module_var_paths.py";
 

@@ -21,8 +21,10 @@ import sqlite3;
 
 namespace snk::std_sqlite3 {
 
-using py::Exception, py::IndexError, py::Optional, py::OverflowError, py::ValueError, py::bytearray,
-        py::bytes, py::dict, py::fn, py::none;
+namespace py = snakehead;
+using py::Any, py::Exception, py::Generator, py::IndexError, py::Int, py::Optional,
+        py::OverflowError, py::ValueError, py::bytearray, py::bytes, py::dict, py::fn, py::list,
+        py::none, py::str, py::tuple_of;
 using py::operator*;
 
 constexpr const char* snk_file_ = "std_sqlite3.py";

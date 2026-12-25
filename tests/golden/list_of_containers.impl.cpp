@@ -20,7 +20,9 @@ import snakehead;
 
 namespace snk::list_of_containers {
 
-using py::ValueError;
+namespace py = snakehead;
+using py::Int, py::Optional, py::ValueError, py::dict, py::frozenset, py::list, py::set, py::str,
+        py::tuple_of;
 
 constexpr const char* snk_file_ = "list_of_containers.py";
 

@@ -20,7 +20,9 @@ import _snakehead_log;
 
 namespace snk::log_inject {
 
-using py::Any, py::Optional, py::ValueError, py::dict, py::fn, py::none, py::tuple_of;
+namespace py = snakehead;
+using py::Any, py::Int, py::Optional, py::ValueError, py::dict, py::fn, py::list, py::none, py::str,
+        py::tuple_of;
 using py::operator*;
 
 constexpr const char* snk_file_ = "log_inject.py";

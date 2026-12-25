@@ -15,7 +15,8 @@ import snakehead;
 
 namespace snk::set_eq_changes_table {
 
-using py::str;
+namespace py = snakehead;
+using py::Int, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "set_eq_changes_table.py";
 

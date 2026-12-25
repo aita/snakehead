@@ -14,7 +14,9 @@ import snakehead;
 
 namespace snk::map_goes_on {
 
-using py::StopIteration, py::ValueError, py::ZeroDivisionError, py::fn, py::str;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::StopIteration, py::ValueError,
+        py::ZeroDivisionError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "map_goes_on.py";
 

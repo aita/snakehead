@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::reraise_uncaught {
 
-using py::KeyError, py::ValueError, py::str;
+namespace py = snakehead;
+using py::Int, py::KeyError, py::ValueError, py::str;
 
 constexpr const char* snk_file_ = "reraise_uncaught.py";
 

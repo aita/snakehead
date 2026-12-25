@@ -21,7 +21,8 @@ import snakehead;
 
 namespace snk::literal_in_comprehension {
 
-using py::dict, py::set;
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "literal_in_comprehension.py";
 

@@ -30,6 +30,9 @@ import snakehead;
 
 namespace snk::http {
 
+namespace py = snakehead;
+using py::Int, py::dict, py::str;
+
 // L234: def phrase(self) -> str:
 SNK_SMALL str HTTPStatus_phrase(HTTPStatus self)
 {

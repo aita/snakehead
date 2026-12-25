@@ -20,6 +20,9 @@ import snakehead;
 
 namespace snk::range_limits {
 
+namespace py = snakehead;
+using py::Int, py::list;
+
 constexpr const char* snk_file_ = "range_limits.py";
 
 // L13: def forward(start: int, stop: int, step: int) -> list[int]:

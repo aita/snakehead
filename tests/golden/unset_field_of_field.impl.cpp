@@ -17,7 +17,8 @@ import io;
 
 namespace snk::unset_field_of_field {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::none, py::str;
 
 constexpr const char* snk_file_ = "unset_field_of_field.py";
 

@@ -21,7 +21,8 @@ import snakehead;
 
 namespace snk::enumerate_zip {
 
-using py::Iterator, py::dict, py::fn, py::set, py::str;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::dict, py::fn, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "enumerate_zip.py";
 
@@ -50,9 +51,7 @@ Int Grid::total()
             auto held_2 = std::pair<Int, Int>{count22_24, counted22_24};
             auto& [x, v] = held_2;
             count22_24 += 1;
-            t =
-                    py::own::add<3>(t,
-                    py::own::mul<1>(Int::from_i128(py::i128(x.value()) * y.value()), v));
+            t = py::own::add<3>(t, py::own::mul<1>(x * y, v));
         }
     }
     return t;

@@ -22,7 +22,8 @@ import threading;
 
 namespace snk::threads_dynamic_shared {
 
-using py::Int, py::Iterator, py::Optional, py::fn, py::list, py::str;
+namespace py = snakehead;
+using py::Any, py::Int, py::Iterator, py::Optional, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "threads_dynamic_shared.py";
 

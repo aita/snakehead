@@ -18,6 +18,9 @@ import snakehead;
 
 namespace snk::star_args_derived {
 
+namespace py = snakehead;
+using py::Int, py::list, py::str, py::tuple_of;
+
 constexpr const char* snk_file_ = "star_args_derived.py";
 
 // L6: def __init__(self, name: str) -> None:

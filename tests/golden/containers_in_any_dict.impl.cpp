@@ -24,7 +24,9 @@ import snakehead;
 
 namespace snk::containers_in_any_dict {
 
-using py::frozenset, py::none, py::set;
+namespace py = snakehead;
+using py::Int, py::Optional, py::dict, py::frozenset, py::list, py::none, py::set, py::str,
+        py::tuple_of;
 using py::operator*;
 
 constexpr const char* snk_file_ = "containers_in_any_dict.py";

@@ -16,7 +16,8 @@ import functools;
 
 namespace snk::total_ordering {
 
-using py::ValueError, py::fn, py::tuple_of;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::fn, py::list, py::str, py::tuple_of;
 
 // L13: def __init__(self, n: int) -> None:
 SNK_SMALL void ByLt::init_(Int n)

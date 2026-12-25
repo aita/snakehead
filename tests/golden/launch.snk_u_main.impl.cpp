@@ -18,6 +18,7 @@ import launch.parts;
 
 namespace snk::launch::snk_u_main {
 
+namespace py = snakehead;
 using py::str;
 
 constexpr const char* snk_file_ = "launch/__main__.py";

@@ -22,7 +22,8 @@ import snakehead;
 
 namespace snk::int_low_bits {
 
-using py::ValueError, py::ZeroDivisionError, py::str;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::ZeroDivisionError, py::list, py::str;
 
 constexpr const char* snk_file_ = "int_low_bits.py";
 

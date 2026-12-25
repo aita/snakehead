@@ -34,8 +34,9 @@ import snakehead;
 
 namespace snk::shlex {
 
-using py::Iterator, py::NotImplementedError, py::RuntimeError, py::StopIteration, py::ValueError,
-        py::bytes, py::none;
+namespace py = snakehead;
+using py::Any, py::Int, py::Iterator, py::NotImplementedError, py::Optional, py::RuntimeError,
+        py::StopIteration, py::ValueError, py::bytes, py::list, py::none, py::str;
 using py::operator*;
 
 // L30: def __init__(self, text):

@@ -5,14 +5,14 @@ file factory_inherited.cppm factory_inherited.py
 56 17 class T(S):
 68 23 class U(T):
 file factory_inherited.impl.cpp factory_inherited.py
-g 30
-g 36
-42 18 def total(self) -> int:
-46 19 return self.x + sum(self.s)
-f 43 47 18 total
-g 58
-64 27 s = S(2)
-79 28 s.s.append(4)
-81 29 print(s, S(3), T(5, [1, 2]).total(), U(1), T().s == S().s)
-f 65 93 1 <module>
-97 27 s = S(2)
+g 33
+g 39
+45 18 def total(self) -> int:
+49 19 return self.x + sum(self.s)
+f 46 50 18 total
+g 61
+67 27 s = S(2)
+82 28 s.s.append(4)
+84 29 print(s, S(3), T(5, [1, 2]).total(), U(1), T().s == S().s)
+f 68 96 1 <module>
+100 27 s = S(2)

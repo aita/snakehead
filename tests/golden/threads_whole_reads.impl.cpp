@@ -22,7 +22,9 @@ import threading;
 
 namespace snk::threads_whole_reads {
 
-using py::Optional, py::bytearray, py::fn, py::frozenset;
+namespace py = snakehead;
+using py::Int, py::Optional, py::bytearray, py::bytes, py::dict, py::fn, py::frozenset, py::list,
+        py::set, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "threads_whole_reads.py";
 

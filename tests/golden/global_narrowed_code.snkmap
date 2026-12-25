@@ -3,54 +3,54 @@ file global_narrowed_code.cppm global_narrowed_code.py
 30 7 class N:
 55 28 def gen() -> Iterator[int]:
 file global_narrowed_code.impl.cpp global_narrowed_code.py
-g 27
-33 10 def __init__(self, k: int) -> None:
-35 11 self.k = k
-39 13 def __str__(self) -> str:
-41 15 cur = None
-42 16 return "N"
-46 19 def p(self) -> int:
-48 21 cur = None
-49 22 return 1
-65 30 cur = N(5)
-66 31 if cur is not None:
-68 32 yield 1
-78 33 yield cur.k
-c 56 96 28 gen
-123 36 def text() -> int:
-127 38 cur = N(6)
-129 39 if cur is not None:
-131 40 s = f"{cur}"
-134 41 return cur.k + len(s)
-137 42 return 0
-f 124 138 36 text
-141 45 def prop() -> int:
-145 47 cur = N(7)
-146 48 if cur is not None:
-147 49 t = cur.p
-149 50 return cur.k + t
-152 51 return 0
-f 142 153 45 prop
-156 54 def same() -> int:
-160 56 cur = N(8)
-161 57 if cur is not None:
-163 58 return cur.p + cur.k
-167 59 return 0
-f 157 168 54 same
-171 25 cur: N | None = None
-177 62 g = gen()
-182 63 print(next(g))
-184 64 cur = None
-185 65 try:
-187 66 print(next(g))
-l 186 189
-191 68 print(e)
-l 190 193
-194 69 for f in [text, prop, same]:
-200 70 try:
-202 71 print(f())
-l 201 205
-207 73 print(e)
-l 206 209
-f 172 212 1 <module>
-216 25 cur: N | None = None
+g 28
+34 10 def __init__(self, k: int) -> None:
+36 11 self.k = k
+40 13 def __str__(self) -> str:
+42 15 cur = None
+43 16 return "N"
+47 19 def p(self) -> int:
+49 21 cur = None
+50 22 return 1
+66 30 cur = N(5)
+67 31 if cur is not None:
+69 32 yield 1
+79 33 yield cur.k
+c 57 97 28 gen
+124 36 def text() -> int:
+128 38 cur = N(6)
+130 39 if cur is not None:
+132 40 s = f"{cur}"
+135 41 return cur.k + len(s)
+138 42 return 0
+f 125 139 36 text
+142 45 def prop() -> int:
+146 47 cur = N(7)
+147 48 if cur is not None:
+148 49 t = cur.p
+150 50 return cur.k + t
+153 51 return 0
+f 143 154 45 prop
+157 54 def same() -> int:
+161 56 cur = N(8)
+162 57 if cur is not None:
+164 58 return cur.p + cur.k
+168 59 return 0
+f 158 169 54 same
+172 25 cur: N | None = None
+178 62 g = gen()
+183 63 print(next(g))
+185 64 cur = None
+186 65 try:
+188 66 print(next(g))
+l 187 190
+192 68 print(e)
+l 191 194
+195 69 for f in [text, prop, same]:
+201 70 try:
+203 71 print(f())
+l 202 206
+208 73 print(e)
+l 207 210
+f 173 213 1 <module>
+217 25 cur: N | None = None

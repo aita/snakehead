@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::jobs_snakehead_futures {
 
-using py::BaseException, py::list;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Int, py::list, py::str;
 
 constexpr const char* snk_file_ = "jobs_snakehead_futures.py";
 

@@ -16,6 +16,9 @@ import snakehead;
 
 namespace snk::large_tuple_list {
 
+namespace py = snakehead;
+using py::list;
+
 constexpr const char* snk_file_ = "large_tuple_list.py";
 
 // large_tuple_list.py's top, which the initialisation runs.

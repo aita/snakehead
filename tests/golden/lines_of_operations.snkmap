@@ -2,87 +2,87 @@ snakehead-sourcemap 1
 file traceback.cppm ../../stdlib/traceback.py
 96 78 class FrameSummary:
 file traceback.impl.cpp ../../stdlib/traceback.py
-69 92 def __init__(self, filename: str, lineno: int | None, name: str, *, line: str | None = None) -> None:
-73 104 self.filename = filename
-74 105 self.lineno = lineno
-75 106 self.name = name
-76 109 text: str | None = None
-78 110 if line is not None:
-80 111 text = line.split("\n", 1)[0].strip()
-82 112 elif lineno is not None:
-83 113 text = ""
-85 114 self.line = text
-91 116 def __eq__(self, other: object) -> bool:
-93 121 return self.filename == other.filename and self.lineno == other.lineno and self.name == other.name
-98 123 def __repr__(self) -> str:
-104 124 return f"<FrameSummary file {self.filename}, line {self.lineno} in {self.name}>"
-115 49 def _tb_name(tb: TracebackType, /) -> str:
-122 55 def _tb_filename(tb: TracebackType, /) -> str:
-129 61 def _tb_source(tb: TracebackType, /) -> str:
-151 127 def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
-155 143 frames: list[FrameSummary] = []
-158 144 while tb is not None:
-161 145 frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb), line=_tb_source(tb)))
-168 146 tb = tb.tb_next
-171 147 if limit is not None:
-172 148 frames = frames[:limit] if limit >= 0 else frames[limit:]
-176 149 return frames
-180 45 _RECURSIVE_CUTOFF = 3
-184 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
-186 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
-192 45 _RECURSIVE_CUTOFF = 3
+70 92 def __init__(self, filename: str, lineno: int | None, name: str, *, line: str | None = None) -> None:
+74 104 self.filename = filename
+75 105 self.lineno = lineno
+76 106 self.name = name
+77 109 text: str | None = None
+79 110 if line is not None:
+81 111 text = line.split("\n", 1)[0].strip()
+83 112 elif lineno is not None:
+84 113 text = ""
+86 114 self.line = text
+92 116 def __eq__(self, other: object) -> bool:
+94 121 return self.filename == other.filename and self.lineno == other.lineno and self.name == other.name
+99 123 def __repr__(self) -> str:
+105 124 return f"<FrameSummary file {self.filename}, line {self.lineno} in {self.name}>"
+116 49 def _tb_name(tb: TracebackType, /) -> str:
+123 55 def _tb_filename(tb: TracebackType, /) -> str:
+130 61 def _tb_source(tb: TracebackType, /) -> str:
+152 127 def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
+156 143 frames: list[FrameSummary] = []
+159 144 while tb is not None:
+162 145 frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb), line=_tb_source(tb)))
+169 146 tb = tb.tb_next
+172 147 if limit is not None:
+173 148 frames = frames[:limit] if limit >= 0 else frames[limit:]
+177 149 return frames
+181 45 _RECURSIVE_CUTOFF = 3
+185 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
+187 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
+193 45 _RECURSIVE_CUTOFF = 3
 file lines_of_operations.cppm lines_of_operations.py
 file lines_of_operations.impl.cpp lines_of_operations.py
-30 6 def fails(k: int, big: int, zero: int, xs: list[int], s: str) -> None:
-36 7 if k == 0:
-40 9 str(big) +
-41 8 print("a" + s +
+32 6 def fails(k: int, big: int, zero: int, xs: list[int], s: str) -> None:
+38 7 if k == 0:
 42 9 str(big) +
 43 8 print("a" + s +
-44 11 elif k == 1:
-48 13 repr([big]),
-49 12 print("a", s,
+44 9 str(big) +
+45 8 print("a" + s +
+46 11 elif k == 1:
 50 13 repr([big]),
-51 15 elif k == 2:
-54 17 float(big))
-56 16 print(s, 1.0 +
-57 17 float(big))
-58 18 elif k == 3:
-61 20 big / 3)
-63 19 print(s,
-64 20 big / 3)
-65 21 elif k == 4:
-68 23 1.0 / zero)
-72 22 print(s,
-73 23 1.0 / zero)
-74 24 elif k == 5:
-78 25 print(s, len(xs) +
-79 26 xs[7] +
-81 25 print(s, len(xs) +
-82 26 xs[7] +
-83 28 elif k == 6:
-86 30 1 << (zero - 1))
-88 29 print(s,
-89 30 1 << (zero - 1))
-90 31 elif k == 7:
-94 33 big // zero,
-96 32 print(s,
-97 33 big // zero,
-98 35 elif k == 8:
-101 37 big % zero)
-103 36 print(s,
-104 37 big % zero)
-105 38 elif k == 9:
-110 40 0.0 ** (zero - 1),
-114 39 print(s, [
-115 40 0.0 ** (zero - 1),
-f 31 117 6 fails
-120 3 import traceback
-126 45 for k in range(10):
-133 46 try:
-135 47 fails(k, 10**5000, 0, [1], "s")
-l 134 215
-217 49 print(k, type(e).__name__, traceback.extract_tb(e.__traceback__)[1].lineno)
-l 216 227
-f 121 230 1 <module>
-234 3 import traceback
+51 12 print("a", s,
+52 13 repr([big]),
+53 15 elif k == 2:
+56 17 float(big))
+58 16 print(s, 1.0 +
+59 17 float(big))
+60 18 elif k == 3:
+63 20 big / 3)
+65 19 print(s,
+66 20 big / 3)
+67 21 elif k == 4:
+70 23 1.0 / zero)
+74 22 print(s,
+75 23 1.0 / zero)
+76 24 elif k == 5:
+80 25 print(s, len(xs) +
+81 26 xs[7] +
+83 25 print(s, len(xs) +
+84 26 xs[7] +
+85 28 elif k == 6:
+88 30 1 << (zero - 1))
+90 29 print(s,
+91 30 1 << (zero - 1))
+92 31 elif k == 7:
+96 33 big // zero,
+98 32 print(s,
+99 33 big // zero,
+100 35 elif k == 8:
+103 37 big % zero)
+105 36 print(s,
+106 37 big % zero)
+107 38 elif k == 9:
+112 40 0.0 ** (zero - 1),
+116 39 print(s, [
+117 40 0.0 ** (zero - 1),
+f 33 119 6 fails
+122 3 import traceback
+128 45 for k in range(10):
+135 46 try:
+137 47 fails(k, 10**5000, 0, [1], "s")
+l 136 217
+219 49 print(k, type(e).__name__, traceback.extract_tb(e.__traceback__)[1].lineno)
+l 218 229
+f 123 232 1 <module>
+236 3 import traceback

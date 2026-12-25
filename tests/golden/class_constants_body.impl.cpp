@@ -17,6 +17,9 @@ import snakehead;
 
 namespace snk::class_constants_body {
 
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::str;
+
 constexpr const char* snk_file_ = "class_constants_body.py";
 
 // L4: class A:

@@ -22,7 +22,9 @@ import snakehead;
 
 namespace snk::class_constants {
 
-using py::BaseException;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Int, py::Optional, py::dict, py::list, py::str,
+        py::tuple_of;
 
 // (the __init__ @dataclass generates)
 void Item::init_(str kind, Int n)

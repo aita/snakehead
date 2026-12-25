@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::int_text_noraise {
 
-using py::ValueError;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "int_text_noraise.py";
 

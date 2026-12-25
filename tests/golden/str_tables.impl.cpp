@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::str_tables {
 
-using py::Optional, py::dict, py::list, py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::dict, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "str_tables.py";
 

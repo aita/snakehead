@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::set_order {
 
-using py::list, py::str;
+namespace py = snakehead;
+using py::Int, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "set_order.py";
 

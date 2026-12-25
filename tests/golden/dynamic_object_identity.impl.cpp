@@ -17,6 +17,7 @@ import snakehead;
 
 namespace snk::dynamic_object_identity {
 
+namespace py = snakehead;
 using py::Any, py::Int, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_object_identity.py";

@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::generic_base_operators {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::Iterator, py::Optional, py::list, py::none;
 using py::operator*;
 
 // L38: def total(self) -> int:

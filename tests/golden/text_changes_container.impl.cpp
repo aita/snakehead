@@ -17,7 +17,9 @@ import snakehead;
 
 namespace snk::text_changes_container {
 
-using py::Exception, py::Iterator, py::RuntimeError, py::ValueError, py::fn;
+namespace py = snakehead;
+using py::Exception, py::Int, py::Iterator, py::RuntimeError, py::ValueError, py::dict, py::fn,
+        py::list, py::str;
 
 constexpr const char* snk_file_ = "text_changes_container.py";
 

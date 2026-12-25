@@ -16,6 +16,7 @@ import math;
 
 namespace snk::float_nan_conditions {
 
+namespace py = snakehead;
 using py::Int, py::list;
 
 constexpr const char* snk_file_ = "float_nan_conditions.py";

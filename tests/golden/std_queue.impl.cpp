@@ -18,7 +18,8 @@ import threading;
 
 namespace snk::std_queue {
 
-using py::Optional, py::ValueError, py::fn, py::list, py::str;
+namespace py = snakehead;
+using py::Int, py::Optional, py::ValueError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "std_queue.py";
 

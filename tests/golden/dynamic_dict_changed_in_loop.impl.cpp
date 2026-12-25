@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::dynamic_dict_changed_in_loop {
 
-using py::RuntimeError, py::fn, py::list;
+namespace py = snakehead;
+using py::Int, py::RuntimeError, py::dict, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_dict_changed_in_loop.py";
 

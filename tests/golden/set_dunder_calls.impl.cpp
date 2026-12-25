@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::set_dunder_calls {
 
-using py::KeyError, py::ValueError, py::list, py::set, py::str;
+namespace py = snakehead;
+using py::Int, py::KeyError, py::ValueError, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "set_dunder_calls.py";
 

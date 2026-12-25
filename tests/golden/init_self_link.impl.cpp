@@ -14,6 +14,9 @@ import snakehead;
 
 namespace snk::init_self_link {
 
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
 constexpr const char* snk_file_ = "init_self_link.py";
 
 // L6: def __init__(self, value: int) -> None:

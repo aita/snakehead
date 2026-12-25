@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::closure_varargs {
 
-using py::fn, py::list;
+namespace py = snakehead;
+using py::Int, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "closure_varargs.py";
 

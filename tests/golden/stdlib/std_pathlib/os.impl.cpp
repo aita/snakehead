@@ -40,7 +40,9 @@ import snakehead_osbase;
 
 namespace snk::os {
 
-using py::OSError, py::StopIteration, py::ValueError, py::none, py::tuple_of;
+namespace py = snakehead;
+using py::BaseException, py::Generator, py::Int, py::Iterator, py::OSError, py::Optional,
+        py::StopIteration, py::ValueError, py::bytes, py::list, py::none, py::str, py::tuple_of;
 using py::operator*;
 
 extern "C" const char *(*const snakehead_ffi_snakehead_system_sys_data)(void);

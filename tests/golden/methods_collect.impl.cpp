@@ -19,7 +19,9 @@ import snakehead;
 
 namespace snk::methods_collect {
 
-using py::fn;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Int, py::Iterator, py::dict, py::fn, py::list, py::set,
+        py::str;
 
 // L20: def __init__(self, n: int) -> None:
 SNK_SMALL void Num::init_(Int n)

@@ -15,7 +15,8 @@ import snakehead;
 
 namespace snk::hash_of_large {
 
-using py::dict, py::list, py::set;
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::set;
 
 constexpr const char* snk_file_ = "hash_of_large.py";
 

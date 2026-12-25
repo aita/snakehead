@@ -19,57 +19,57 @@ file class_slots.cppm class_slots.py
 187 79 class D:
 209 85 class Err(Exception):
 file class_slots.impl.cpp class_slots.py
-g 28
-34 9 def __init__(self, x: int, y: int) -> None:
-36 10 self.x = x
-37 11 self.y = y
-41 13 def __repr__(self) -> str:
-47 14 return f"P({self.x}, {self.y})"
-f 42 50 13 __repr__
-53 20 def __init__(self) -> None:
-57 21 super().__init__(1, 2)
-58 22 self.z = 3
-59 23 self.__secret = "s"
-f 54 60 20 __init__
-63 25 def tell(self) -> str:
-65 26 return self.__secret
-69 32 def __init__(self) -> None:
-73 33 super().__init__(5, 6)
-74 34 self.more = "more"
-f 70 75 32 __init__
-78 40 def __init__(self) -> None:
-82 41 self.only = [1]
-f 79 83 40 __init__
-86 49 def f(self) -> int:
-88 50 return self.LIMIT
-92 57 def area(self) -> int: ...
-f 93 98 57 area
-101 63 def __init__(self, side: int) -> None:
-103 64 self.side = side
-107 66 def area(self) -> int:
-109 67 return self.side ** 2
-g 120
-g 126
-g 132
-138 88 def __init__(self, code: int) -> None:
-143 89 super().__init__(f"code {code}")
-145 90 self.code = code
-146 91 self.extra = code + 1
-f 139 147 88 __init__
-150 94 def main() -> None:
-173 95 p = P(1, 2)
-174 96 p.x += 4
-177 97 print(p, Q().z, Q().tell(), Free().more, One().only, Empty().f(), Square(4).area())
-193 98 n = Node(1, Node(2))
-196 99 print(n.value, n.next.value if n.next is not None else None)
-207 100 print(D(1, "b"), D(1, "b") == D(1, "b"))
-212 101 try:
-214 102 raise Err(4)
-l 213 216
-218 104 print(e, e.code, e.extra)
-l 217 223
-f 151 224 94 main
-227 2 from abc import ABC, abstractmethod
-231 107 main()
-f 228 232 1 <module>
-236 2 from abc import ABC, abstractmethod
+g 30
+36 9 def __init__(self, x: int, y: int) -> None:
+38 10 self.x = x
+39 11 self.y = y
+43 13 def __repr__(self) -> str:
+49 14 return f"P({self.x}, {self.y})"
+f 44 52 13 __repr__
+55 20 def __init__(self) -> None:
+59 21 super().__init__(1, 2)
+60 22 self.z = 3
+61 23 self.__secret = "s"
+f 56 62 20 __init__
+65 25 def tell(self) -> str:
+67 26 return self.__secret
+71 32 def __init__(self) -> None:
+75 33 super().__init__(5, 6)
+76 34 self.more = "more"
+f 72 77 32 __init__
+80 40 def __init__(self) -> None:
+84 41 self.only = [1]
+f 81 85 40 __init__
+88 49 def f(self) -> int:
+90 50 return self.LIMIT
+94 57 def area(self) -> int: ...
+f 95 100 57 area
+103 63 def __init__(self, side: int) -> None:
+105 64 self.side = side
+109 66 def area(self) -> int:
+111 67 return self.side ** 2
+g 122
+g 128
+g 134
+140 88 def __init__(self, code: int) -> None:
+145 89 super().__init__(f"code {code}")
+147 90 self.code = code
+148 91 self.extra = code + 1
+f 141 149 88 __init__
+152 94 def main() -> None:
+175 95 p = P(1, 2)
+176 96 p.x += 4
+179 97 print(p, Q().z, Q().tell(), Free().more, One().only, Empty().f(), Square(4).area())
+195 98 n = Node(1, Node(2))
+198 99 print(n.value, n.next.value if n.next is not None else None)
+209 100 print(D(1, "b"), D(1, "b") == D(1, "b"))
+214 101 try:
+216 102 raise Err(4)
+l 215 218
+220 104 print(e, e.code, e.extra)
+l 219 225
+f 153 226 94 main
+229 2 from abc import ABC, abstractmethod
+233 107 main()
+f 230 234 1 <module>
+238 2 from abc import ABC, abstractmethod

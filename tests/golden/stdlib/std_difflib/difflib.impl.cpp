@@ -58,7 +58,10 @@ import snakehead;
 
 namespace snk::difflib {
 
-using py::KeyError, py::LookupError, py::RuntimeError, py::TypeError, py::ValueError, py::none;
+namespace py = snakehead;
+using py::Any, py::Generator, py::Int, py::Iterator, py::KeyError, py::LookupError, py::Object,
+        py::Optional, py::RuntimeError, py::StopIteration, py::TypeError, py::ValueError, py::bytes,
+        py::fn, py::list, py::none, py::str, py::tuple_of;
 using py::operator*;
 
 // (object.__str__: its __repr__)

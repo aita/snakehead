@@ -24,7 +24,8 @@ import snakehead;
 
 namespace snk::union_features {
 
-using py::Optional, py::dict, py::none, py::set;
+namespace py = snakehead;
+using py::Int, py::Optional, py::dict, py::list, py::none, py::set, py::str;
 
 constexpr const char* snk_file_ = "union_features.py";
 

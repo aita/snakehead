@@ -14,7 +14,8 @@ import snakehead;
 
 namespace snk::fault_continuation_arg {
 
-using py::IndexError;
+namespace py = snakehead;
+using py::IndexError, py::Int, py::list, py::str;
 
 constexpr const char* snk_file_ = "fault_continuation_arg.py";
 

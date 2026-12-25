@@ -15,6 +15,9 @@ import snakehead;
 
 namespace snk::range_reversed_big {
 
+namespace py = snakehead;
+using py::Generator, py::Int, py::list;
+
 constexpr const char* snk_file_ = "range_reversed_big.py";
 
 gen::gen(Int a, Int z) : a(a), z(z) {}

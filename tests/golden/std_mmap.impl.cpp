@@ -28,8 +28,10 @@ import tempfile;
 
 namespace snk::std_mmap {
 
-using py::BufferError, py::Exception, py::IndexError, py::OSError, py::Optional, py::OverflowError,
-        py::TypeError, py::ValueError, py::bytearray, py::list, py::tuple_of;
+namespace py = snakehead;
+using py::Any, py::BufferError, py::Exception, py::IndexError, py::Int, py::OSError, py::Optional,
+        py::OverflowError, py::TypeError, py::ValueError, py::bytearray, py::bytes, py::fn,
+        py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "std_mmap.py";
 

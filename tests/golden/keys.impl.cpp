@@ -21,7 +21,8 @@ import snakehead;
 
 namespace snk::keys {
 
-using py::dict, py::list, py::set;
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "keys.py";
 

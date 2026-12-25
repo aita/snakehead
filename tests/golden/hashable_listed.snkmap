@@ -13,20 +13,20 @@ f 66 72 9 code
 105 14 def __init__(self, x: A) -> None:
 107 15 self.x: A = x
 file hashable_listed.impl.cpp hashable_listed.py
-21 17 def __hash__(self) -> int:
-25 18 return hash(self.x) ^ 1
-f 22 26 17 __hash__
-29 17 def __hash__(self) -> int:
-33 18 return hash(self.x) ^ 1
-f 30 34 17 __hash__
-37 20 def code(self) -> int:
-41 21 return hash(self.x)
-f 38 42 20 code
-45 20 def code(self) -> int:
-49 21 return hash(self.x)
-f 46 50 20 code
-53 24 print(hash(Box(1)), Box(2).code(), Box("a").code() == hash("a"), hash(Box("a")) == hash("a"))
-76 25 print(hash(Two("a")) == hash("a") ^ 1, Two(b"a").code() == hash(b"a"))
-81 26 print(hash(Two(b"a")) == hash(b"a") ^ 1)
-f 54 83 1 <module>
-87 24 print(hash(Box(1)), Box(2).code(), Box("a").code() == hash("a"), hash(Box("a")) == hash("a"))
+24 17 def __hash__(self) -> int:
+28 18 return hash(self.x) ^ 1
+f 25 29 17 __hash__
+32 17 def __hash__(self) -> int:
+36 18 return hash(self.x) ^ 1
+f 33 37 17 __hash__
+40 20 def code(self) -> int:
+44 21 return hash(self.x)
+f 41 45 20 code
+48 20 def code(self) -> int:
+52 21 return hash(self.x)
+f 49 53 20 code
+56 24 print(hash(Box(1)), Box(2).code(), Box("a").code() == hash("a"), hash(Box("a")) == hash("a"))
+79 25 print(hash(Two("a")) == hash("a") ^ 1, Two(b"a").code() == hash(b"a"))
+84 26 print(hash(Two(b"a")) == hash(b"a") ^ 1)
+f 57 86 1 <module>
+90 24 print(hash(Box(1)), Box(2).code(), Box("a").code() == hash("a"), hash(Box("a")) == hash("a"))

@@ -16,7 +16,8 @@ import pc;
 
 namespace snk::pc::b {
 
-using py::AttributeError, py::ImportError, py::str;
+namespace py = snakehead;
+using py::AttributeError, py::ImportError, py::Int, py::str;
 
 constexpr const char* snk_file_ = "pc/b.py";
 

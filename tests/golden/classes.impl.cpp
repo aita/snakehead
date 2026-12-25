@@ -25,6 +25,9 @@ import snakehead;
 
 namespace snk::classes {
 
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
 constexpr const char* snk_file_ = "classes.py";
 
 // L20: def __add__(self, o: "P") -> "P":

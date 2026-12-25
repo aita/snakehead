@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::loose {
 
-using py::BaseException, py::Int, py::Iterator, py::ValueError, py::list, py::str;
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Int, py::Iterator, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "loose.py";
 

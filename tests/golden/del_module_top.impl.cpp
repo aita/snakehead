@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::del_module_top {
 
-using py::KeyError;
+namespace py = snakehead;
+using py::Int, py::KeyError, py::bytearray, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "del_module_top.py";
 

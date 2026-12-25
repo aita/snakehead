@@ -36,27 +36,27 @@ f 185 189 51 add
 f 193 197 54 over
 file generic_class_bounds.impl.cpp generic_class_bounds.py
 0 73 main()
-23 6 def __init__(self, name: str) -> None:
-25 7 self.name = name
-29 9 def area(self) -> float:
-31 10 return 0.0
-35 14 def __init__(self, w: float, h: float) -> None:
-39 15 super().__init__("rect")
-40 16 self.w = w
-41 17 self.h = h
-f 36 42 14 __init__
-45 19 def area(self) -> float:
-47 20 return self.w * self.h
-51 58 def main() -> None:
-64 59 g = Gallery(Rect(1.0, 2.0))
-68 60 g.add(Rect(3.0, 1.5))
-71 61 print(g.total(), g.names(), g.biggest().w)
-75 62 shapes: Gallery[Shape] = Gallery(Shape("dot"))
-78 63 shapes.add(Rect(2.0, 2.0))
-81 64 print(shapes.total(), shapes.names(), shapes.biggest().name)
-85 65 ints = Tally(3)
-86 66 ints.add(4)
-87 67 floats: Tally[float] = Tally(0.5)
-88 68 floats.add(0.25)
-90 69 print(ints.total, ints.over(5), floats.total, floats.over(1.0))
-f 52 95 58 main
+24 6 def __init__(self, name: str) -> None:
+26 7 self.name = name
+30 9 def area(self) -> float:
+32 10 return 0.0
+36 14 def __init__(self, w: float, h: float) -> None:
+40 15 super().__init__("rect")
+41 16 self.w = w
+42 17 self.h = h
+f 37 43 14 __init__
+46 19 def area(self) -> float:
+48 20 return self.w * self.h
+52 58 def main() -> None:
+65 59 g = Gallery(Rect(1.0, 2.0))
+69 60 g.add(Rect(3.0, 1.5))
+72 61 print(g.total(), g.names(), g.biggest().w)
+76 62 shapes: Gallery[Shape] = Gallery(Shape("dot"))
+79 63 shapes.add(Rect(2.0, 2.0))
+82 64 print(shapes.total(), shapes.names(), shapes.biggest().name)
+86 65 ints = Tally(3)
+87 66 ints.add(4)
+88 67 floats: Tally[float] = Tally(0.5)
+89 68 floats.add(0.25)
+91 69 print(ints.total, ints.over(5), floats.total, floats.over(1.0))
+f 53 96 58 main

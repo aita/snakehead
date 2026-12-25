@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::int_huge_positions {
 
-using py::Exception, py::IndexError, py::MemoryError, py::OverflowError, py::ValueError,
+namespace py = snakehead;
+using py::Exception, py::IndexError, py::Int, py::MemoryError, py::OverflowError, py::ValueError,
         py::bytearray, py::bytes, py::list, py::str;
 
 constexpr const char* snk_file_ = "int_huge_positions.py";

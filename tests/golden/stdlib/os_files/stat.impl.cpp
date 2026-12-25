@@ -25,7 +25,8 @@ import snakehead;
 
 namespace snk::stat {
 
-using py::dict, py::list;
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::str;
 
 // L52: def S_IMODE(mode: int, /) -> int:
 // Return the portion of the file's mode that can be set by

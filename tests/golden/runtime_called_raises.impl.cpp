@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::runtime_called_raises {
 
-using py::BaseException, py::dict, py::set;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Int, py::dict, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "runtime_called_raises.py";
 

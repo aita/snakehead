@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::sorting_objects {
 
-using py::ValueError, py::fn;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "sorting_objects.py";
 

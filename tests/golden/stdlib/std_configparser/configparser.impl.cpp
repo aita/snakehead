@@ -40,7 +40,10 @@ import snakehead_files;
 
 namespace snk::configparser {
 
-using py::BaseException, py::KeyError, py::OSError, py::TypeError, py::ValueError, py::fn, py::none;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Generator, py::Int, py::Iterator, py::KeyError,
+        py::OSError, py::Optional, py::TypeError, py::ValueError, py::dict, py::fn, py::list,
+        py::none, py::str, py::tuple_of;
 using py::operator*;
 
 // L42: def __init__(self, msg: str = "") -> None:

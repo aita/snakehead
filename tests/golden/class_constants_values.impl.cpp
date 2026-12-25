@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::class_constants_values {
 
-using py::TypeError, py::list, py::str;
+namespace py = snakehead;
+using py::Int, py::TypeError, py::bytes, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "class_constants_values.py";
 

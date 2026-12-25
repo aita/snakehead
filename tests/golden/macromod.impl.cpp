@@ -17,6 +17,8 @@ import EDOM_;
 
 namespace snk::macromod {
 
+namespace py = snakehead;
+
 constexpr const char* snk_file_ = "macromod.py";
 
 // macromod.py's top, which the initialisation runs.

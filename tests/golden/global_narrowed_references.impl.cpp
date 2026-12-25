@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::global_narrowed_references {
 
-using py::TypeError, py::list, py::none;
+namespace py = snakehead;
+using py::Int, py::TypeError, py::fn, py::list, py::none;
 
 constexpr const char* snk_file_ = "global_narrowed_references.py";
 

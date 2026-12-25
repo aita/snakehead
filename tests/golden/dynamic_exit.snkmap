@@ -37,144 +37,144 @@ g 332
 g 335
 336 59 def gen(m: W):
 file dynamic_exit.impl.cpp dynamic_exit.py
-28 5 def __bool__(self):
-32 6 print("asked")
-34 7 raise KeyError("b")
-f 29 35 5 __bool__
-38 11 def __init__(self, r):
-40 12 self.r = r
-44 14 def __enter__(self):
-46 15 return self
-50 17 def __exit__(self, t, v, tb):
-56 18 print("exit", t, repr(v), tb is None)
-59 19 return self.r
-f 51 60 17 __exit__
-63 23 def __exit__(self, t, v, tb):
-68 24 print("V")
-70 25 return super().__exit__(t, v, tb)
-f 64 72 23 __exit__
-75 89 def __enter__(self):
-77 90 return 3
-81 92 def __exit__(self, t, v: BaseException | None, tb):
-87 93 print(t is None, v is None, tb is None)
-88 94 t = 5
-89 95 return t
-f 82 90 92 __exit__
-93 99 def __enter__(self):
-95 100 return self
-99 102 def __exit__(self, t, v, tb) -> bool:
-103 103 if v is not None:
-104 104 return isinstance(v, KeyError)
-106 105 return False
-f 100 107 102 __exit__
-110 109 def __enter__(self):
-112 110 return self
-116 112 def __exit__(self, t, v, tb):
-121 113 print("none", v)
-f 117 122 112 __exit__
-125 129 def __init__(self):
-129 130 self.seen = []
-f 126 130 129 __init__
-133 132 def __enter__(self):
-135 133 return self
-139 135 def __exit__(self, t, v, tb):
-147 136 self.seen.append((t.__name__ if t else None, v))
-160 137 if v is None:
-162 138 raise RuntimeError("from exit")
-166 139 return [0] * 3
-f 140 168 135 __exit__
-180 61 yield 1
-190 62 raise ValueError("g")
-c 174 197 59 gen
-211 60 with m:
-225 63 yield 2
-c 201 237 59 gen
-271 30 def go(m: W):
-275 31 try:
-276 32 with m:
-278 33 raise ValueError("v")
-l 276 279
-280 34 print("swallowed")
-l 276 281
-283 36 print(repr(e), repr(e.__context__))
-l 282 287
-f 272 288 30 go
-291 39 def noexc(m: W):
-298 40 for i in range(3):
-303 41 with m as x:
-306 42 if i == 0:
-307 43 continue
-310 44 if i == 1:
-311 45 break
-l 303 314
-318 41 with m as x:
-324 46 with m:
-326 47 return x.r
-l 324 330
-334 46 with m:
-f 292 337 39 noexc
-340 50 def fin(m: W):
-346 51 with m:
-347 52 try:
-348 53 return 1
-l 348 350
-352 55 raise ValueError("f")
-l 351 353
-354 52 try:
-l 346 356
-359 51 with m:
-362 56 return 2
-f 341 363 50 fin
-366 81 def callit(o):
-372 82 return o.__exit__(1, "two", [3])
-f 367 376 81 callit
-379 142 def keep(k: Keep):
-383 143 for i in range(400):
-384 144 with k:
-386 145 raise ValueError("n" * i)
-l 384 388
-391 146 print(len(k.seen), k.seen[3])
-394 147 try:
-395 148 with k:
-l 395 396
-l 395 397
-399 151 print(e)
-l 398 401
-f 380 402 142 keep
-405 0 
-425 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
-444 67 go(W(r))
-447 68 go(V(r))
-452 69 print(noexc(W(3)))
-456 70 print(noexc(V(T())) is None)
-460 71 print(fin(W(1)))
-464 72 print(list(gen(W("x"))))
-469 73 try:
-471 74 print(list(gen(W(T()))))
-l 470 477
-479 76 print(repr(e), repr(e.__context__))
-l 478 483
-484 77 w = W(5)
-487 78 print(w.__exit__(None, None, None))
-492 85 print(callit(W(7)), callit(V("s")))
-498 116 with Mixed() as three:
-505 117 print(three)
-507 118 raise OSError(2, "no")
-l 501 508
-510 116 with Mixed() as three:
-511 119 with Bools():
-515 120 raise KeyError(1)
-l 513 516
-518 119 with Bools():
-519 121 try:
-520 122 with Bools(), Nones():
-527 123 raise IndexError("i")
-l 525 528
-530 122 with Bools(), Nones():
-l 522 531
-l 520 534
-536 125 print(e)
-l 535 538
-541 154 keep(Keep())
-f 406 543 1 <module>
-547 0 
+30 5 def __bool__(self):
+34 6 print("asked")
+36 7 raise KeyError("b")
+f 31 37 5 __bool__
+40 11 def __init__(self, r):
+42 12 self.r = r
+46 14 def __enter__(self):
+48 15 return self
+52 17 def __exit__(self, t, v, tb):
+58 18 print("exit", t, repr(v), tb is None)
+61 19 return self.r
+f 53 62 17 __exit__
+65 23 def __exit__(self, t, v, tb):
+70 24 print("V")
+72 25 return super().__exit__(t, v, tb)
+f 66 74 23 __exit__
+77 89 def __enter__(self):
+79 90 return 3
+83 92 def __exit__(self, t, v: BaseException | None, tb):
+89 93 print(t is None, v is None, tb is None)
+90 94 t = 5
+91 95 return t
+f 84 92 92 __exit__
+95 99 def __enter__(self):
+97 100 return self
+101 102 def __exit__(self, t, v, tb) -> bool:
+105 103 if v is not None:
+106 104 return isinstance(v, KeyError)
+108 105 return False
+f 102 109 102 __exit__
+112 109 def __enter__(self):
+114 110 return self
+118 112 def __exit__(self, t, v, tb):
+123 113 print("none", v)
+f 119 124 112 __exit__
+127 129 def __init__(self):
+131 130 self.seen = []
+f 128 132 129 __init__
+135 132 def __enter__(self):
+137 133 return self
+141 135 def __exit__(self, t, v, tb):
+149 136 self.seen.append((t.__name__ if t else None, v))
+162 137 if v is None:
+164 138 raise RuntimeError("from exit")
+168 139 return [0] * 3
+f 142 170 135 __exit__
+182 61 yield 1
+192 62 raise ValueError("g")
+c 176 199 59 gen
+213 60 with m:
+227 63 yield 2
+c 203 239 59 gen
+273 30 def go(m: W):
+277 31 try:
+278 32 with m:
+280 33 raise ValueError("v")
+l 278 281
+282 34 print("swallowed")
+l 278 283
+285 36 print(repr(e), repr(e.__context__))
+l 284 289
+f 274 290 30 go
+293 39 def noexc(m: W):
+300 40 for i in range(3):
+305 41 with m as x:
+308 42 if i == 0:
+309 43 continue
+312 44 if i == 1:
+313 45 break
+l 305 316
+320 41 with m as x:
+326 46 with m:
+328 47 return x.r
+l 326 332
+336 46 with m:
+f 294 339 39 noexc
+342 50 def fin(m: W):
+348 51 with m:
+349 52 try:
+350 53 return 1
+l 350 352
+354 55 raise ValueError("f")
+l 353 355
+356 52 try:
+l 348 358
+361 51 with m:
+364 56 return 2
+f 343 365 50 fin
+368 81 def callit(o):
+374 82 return o.__exit__(1, "two", [3])
+f 369 378 81 callit
+381 142 def keep(k: Keep):
+385 143 for i in range(400):
+386 144 with k:
+388 145 raise ValueError("n" * i)
+l 386 390
+393 146 print(len(k.seen), k.seen[3])
+396 147 try:
+397 148 with k:
+l 397 398
+l 397 399
+401 151 print(e)
+l 400 403
+f 382 404 142 keep
+407 0 
+427 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
+446 67 go(W(r))
+449 68 go(V(r))
+454 69 print(noexc(W(3)))
+458 70 print(noexc(V(T())) is None)
+462 71 print(fin(W(1)))
+466 72 print(list(gen(W("x"))))
+471 73 try:
+473 74 print(list(gen(W(T()))))
+l 472 479
+481 76 print(repr(e), repr(e.__context__))
+l 480 485
+486 77 w = W(5)
+489 78 print(w.__exit__(None, None, None))
+494 85 print(callit(W(7)), callit(V("s")))
+500 116 with Mixed() as three:
+507 117 print(three)
+509 118 raise OSError(2, "no")
+l 503 510
+512 116 with Mixed() as three:
+513 119 with Bools():
+517 120 raise KeyError(1)
+l 515 518
+520 119 with Bools():
+521 121 try:
+522 122 with Bools(), Nones():
+529 123 raise IndexError("i")
+l 527 530
+532 122 with Bools(), Nones():
+l 524 533
+l 522 536
+538 125 print(e)
+l 537 540
+543 154 keep(Keep())
+f 408 545 1 <module>
+549 0 

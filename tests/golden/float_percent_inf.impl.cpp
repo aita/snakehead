@@ -14,6 +14,7 @@ import snakehead;
 
 namespace snk::float_percent_inf {
 
+namespace py = snakehead;
 using py::list;
 
 constexpr const char* snk_file_ = "float_percent_inf.py";

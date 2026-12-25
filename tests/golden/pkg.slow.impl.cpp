@@ -13,6 +13,9 @@ import snakehead;
 
 namespace snk::pkg::slow {
 
+namespace py = snakehead;
+using py::Int, py::list;
+
 constexpr const char* snk_file_ = "pkg/slow.py";
 
 // L1: def fill(n: int) -> list[int]:

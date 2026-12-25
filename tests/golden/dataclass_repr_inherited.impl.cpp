@@ -14,7 +14,8 @@ import snakehead;
 
 namespace snk::dataclass_repr_inherited {
 
-using py::list;
+namespace py = snakehead;
+using py::Int, py::list, py::str;
 
 constexpr const char* snk_file_ = "dataclass_repr_inherited.py";
 

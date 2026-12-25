@@ -15,7 +15,9 @@ import logging;
 
 namespace snk::std_logging {
 
-using py::KeyError, py::Optional, py::dict, py::list, py::tuple_of;
+namespace py = snakehead;
+using py::Any, py::Int, py::KeyError, py::Object, py::Optional, py::dict, py::list, py::str,
+        py::tuple_of;
 
 constexpr const char* snk_file_ = "std_logging.py";
 

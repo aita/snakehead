@@ -140,76 +140,76 @@ file order_reflected.cppm order_reflected.py
 163 79 vs.sort()
 170 80 print(bisect.bisect_left(vs, Version(2)), bisect.bisect_right(vs, Dev(4)))
 file order_reflected.impl.cpp order_reflected.py
-25 9 def __init__(self, n: int) -> None:
-27 10 self.n = n
-31 12 def __lt__(self, other: "Version") -> bool:
-35 13 print("lt", self.n, other.n)
-36 14 return self.n < other.n
-f 32 37 12 __lt__
-40 16 def __gt__(self, other: "Version") -> bool:
-44 17 print("gt", self.n, other.n)
-45 18 return self.n > other.n
-f 41 46 16 __gt__
-49 20 def __le__(self, other: "Version") -> bool:
-51 21 return self.n <= other.n
-55 23 def __ge__(self, other: "Version") -> bool:
-57 24 return self.n > other.n   # (not the mirror of <=)
-61 32 def __lt__(self, other: Version) -> bool:
-63 33 return not isinstance(other, Dev) or self.n < other.n
-67 35 def __gt__(self, other: Version) -> bool:
-69 36 return isinstance(other, Dev) and self.n > other.n
-73 44 def __init__(self, n: int) -> None:
-75 45 self.n = n
-79 47 def __lt__(self, other: "Alone") -> bool:
-81 48 return self.n < other.n
-85 50 def __gt__(self, other: "Alone") -> bool:
-87 51 return self.n > other.n
-91 54 def made(n: int, dev: bool) -> Version:
-95 55 print("made", n)
-96 56 return Dev(n) if dev else Version(n)
-f 92 98 54 made
-101 59 def shown(vs: list[Version]) -> str:
-106 60 return " ".join(f"{type(v).__name__}{v.n}" for v in vs)
-f 102 113 59 shown
-115 71 print(shown(sorted(vs)))
-f 116 129 71 <lambda>
-131 72 print(shown(sorted(vs, reverse=True)))
-f 132 145 72 <lambda>
-147 73 print(min(vs).n, max(vs).n, min(vs[0], vs[1]).n, max(vs[0], vs[1]).n)
-f 148 161 73 <lambda>
-f 164 177 73 <lambda>
-f 180 193 73 <lambda>
-f 196 209 73 <lambda>
-211 76 heapq.heappush(heap, x)
-f 212 225 76 <lambda>
-227 78 print(shown([heapq.heappop(heap) for _ in vs]))
-f 228 241 78 <lambda>
-243 79 vs.sort()
-f 244 257 79 <lambda>
-259 80 print(bisect.bisect_left(vs, Version(2)), bisect.bisect_right(vs, Dev(4)))
-f 260 273 80 <lambda>
-f 276 289 80 <lambda>
-292 63 def main() -> None:
-316 64 v, d, s, n = Version(1), Dev(2), Same(3), Nightly(4)
-321 65 print(v < d, v > d, d < v, d > v)
-351 66 print(v < s, s < v, v > s, s > v)
-371 67 print(v <= Same(1), Same(1) <= v, v >= Same(1), Same(1) >= v)
-394 68 print(d < n, n < d, d > n, n > d, s < d, d < s)
-401 69 print(made(1, False) < made(2, True), made(3, True) < made(2, False))
-428 70 vs = [Version(3), Dev(5), Version(1), Dev(2), Nightly(4), Version(2)]
-432 71 print(shown(sorted(vs)))
-437 72 print(shown(sorted(vs, reverse=True)))
-442 73 print(min(vs).n, max(vs).n, min(vs[0], vs[1]).n, max(vs[0], vs[1]).n)
-463 74 heap: list[Version] = []
-464 75 for x in vs:
-465 76 heapq.heappush(heap, x)
-468 77 print(shown(heap))
-471 78 print(shown([heapq.heappop(heap) for _ in vs]))
-480 79 vs.sort()
-482 80 print(bisect.bisect_left(vs, Version(2)), bisect.bisect_right(vs, Dev(4)))
-492 81 print(Alone(1) < Alone(2), Alone(1) > Alone(2))
-f 293 503 63 main
-506 4 import bisect
-510 84 main()
-f 507 511 1 <module>
-515 4 import bisect
+26 9 def __init__(self, n: int) -> None:
+28 10 self.n = n
+32 12 def __lt__(self, other: "Version") -> bool:
+36 13 print("lt", self.n, other.n)
+37 14 return self.n < other.n
+f 33 38 12 __lt__
+41 16 def __gt__(self, other: "Version") -> bool:
+45 17 print("gt", self.n, other.n)
+46 18 return self.n > other.n
+f 42 47 16 __gt__
+50 20 def __le__(self, other: "Version") -> bool:
+52 21 return self.n <= other.n
+56 23 def __ge__(self, other: "Version") -> bool:
+58 24 return self.n > other.n   # (not the mirror of <=)
+62 32 def __lt__(self, other: Version) -> bool:
+64 33 return not isinstance(other, Dev) or self.n < other.n
+68 35 def __gt__(self, other: Version) -> bool:
+70 36 return isinstance(other, Dev) and self.n > other.n
+74 44 def __init__(self, n: int) -> None:
+76 45 self.n = n
+80 47 def __lt__(self, other: "Alone") -> bool:
+82 48 return self.n < other.n
+86 50 def __gt__(self, other: "Alone") -> bool:
+88 51 return self.n > other.n
+92 54 def made(n: int, dev: bool) -> Version:
+96 55 print("made", n)
+97 56 return Dev(n) if dev else Version(n)
+f 93 99 54 made
+102 59 def shown(vs: list[Version]) -> str:
+107 60 return " ".join(f"{type(v).__name__}{v.n}" for v in vs)
+f 103 114 59 shown
+116 71 print(shown(sorted(vs)))
+f 117 130 71 <lambda>
+132 72 print(shown(sorted(vs, reverse=True)))
+f 133 146 72 <lambda>
+148 73 print(min(vs).n, max(vs).n, min(vs[0], vs[1]).n, max(vs[0], vs[1]).n)
+f 149 162 73 <lambda>
+f 165 178 73 <lambda>
+f 181 194 73 <lambda>
+f 197 210 73 <lambda>
+212 76 heapq.heappush(heap, x)
+f 213 226 76 <lambda>
+228 78 print(shown([heapq.heappop(heap) for _ in vs]))
+f 229 242 78 <lambda>
+244 79 vs.sort()
+f 245 258 79 <lambda>
+260 80 print(bisect.bisect_left(vs, Version(2)), bisect.bisect_right(vs, Dev(4)))
+f 261 274 80 <lambda>
+f 277 290 80 <lambda>
+293 63 def main() -> None:
+317 64 v, d, s, n = Version(1), Dev(2), Same(3), Nightly(4)
+322 65 print(v < d, v > d, d < v, d > v)
+352 66 print(v < s, s < v, v > s, s > v)
+372 67 print(v <= Same(1), Same(1) <= v, v >= Same(1), Same(1) >= v)
+395 68 print(d < n, n < d, d > n, n > d, s < d, d < s)
+402 69 print(made(1, False) < made(2, True), made(3, True) < made(2, False))
+429 70 vs = [Version(3), Dev(5), Version(1), Dev(2), Nightly(4), Version(2)]
+433 71 print(shown(sorted(vs)))
+438 72 print(shown(sorted(vs, reverse=True)))
+443 73 print(min(vs).n, max(vs).n, min(vs[0], vs[1]).n, max(vs[0], vs[1]).n)
+464 74 heap: list[Version] = []
+465 75 for x in vs:
+466 76 heapq.heappush(heap, x)
+469 77 print(shown(heap))
+472 78 print(shown([heapq.heappop(heap) for _ in vs]))
+481 79 vs.sort()
+483 80 print(bisect.bisect_left(vs, Version(2)), bisect.bisect_right(vs, Dev(4)))
+493 81 print(Alone(1) < Alone(2), Alone(1) > Alone(2))
+f 294 504 63 main
+507 4 import bisect
+511 84 main()
+f 508 512 1 <module>
+516 4 import bisect

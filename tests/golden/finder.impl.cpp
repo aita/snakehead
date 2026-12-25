@@ -18,7 +18,8 @@ import addons;
 
 namespace snk::finder {
 
-using py::AttributeError, py::TypeError, py::dict, py::fn, py::list, py::none;
+namespace py = snakehead;
+using py::AttributeError, py::TypeError, py::dict, py::fn, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "finder.py";
 

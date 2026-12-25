@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::dynamic_except_as_global {
 
-using py::Int, py::NameError, py::ValueError, py::list, py::str;
+namespace py = snakehead;
+using py::Any, py::Int, py::NameError, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_except_as_global.py";
 

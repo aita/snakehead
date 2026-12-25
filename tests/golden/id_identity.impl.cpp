@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::id_identity {
 
-using py::ValueError, py::bytearray, py::dict, py::set, py::str;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::bytearray, py::dict, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "id_identity.py";
 

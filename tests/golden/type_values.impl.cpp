@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::type_values {
 
-using py::Any, py::TypeError, py::dict, py::list, py::none;
+namespace py = snakehead;
+using py::Any, py::Int, py::TypeError, py::dict, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "type_values.py";
 

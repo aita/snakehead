@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::box {
 
-using py::ValueError, py::list;
+namespace py = snakehead;
+using py::Any, py::Int, py::Optional, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "box.py";
 

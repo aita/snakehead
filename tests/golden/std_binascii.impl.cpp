@@ -16,7 +16,8 @@ import binascii;
 
 namespace snk::std_binascii {
 
-using py::ValueError, py::str;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::bytes, py::list, py::str;
 
 constexpr const char* snk_file_ = "std_binascii.py";
 

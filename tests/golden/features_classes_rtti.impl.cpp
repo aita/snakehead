@@ -26,7 +26,8 @@ import snakehead;
 
 namespace snk::features_classes_rtti {
 
-using py::dict;
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "features_classes_rtti.py";
 

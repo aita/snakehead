@@ -53,7 +53,9 @@ import time;
 
 namespace snk::datetime {
 
-using py::NotImplementedError, py::OverflowError, py::TypeError, py::ValueError, py::none;
+namespace py = snakehead;
+using py::Int, py::NotImplementedError, py::Object, py::Optional, py::OverflowError, py::TypeError,
+        py::ValueError, py::list, py::none, py::str;
 using py::operator*;
 
 // L906: def __repr__(self) -> str:

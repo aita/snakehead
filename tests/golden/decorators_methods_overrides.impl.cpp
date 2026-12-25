@@ -17,7 +17,8 @@ import abc;
 
 namespace snk::decorators_methods_overrides {
 
-using py::NotImplementedError, py::list;
+namespace py = snakehead;
+using py::Int, py::NotImplementedError, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "decorators_methods_overrides.py";
 

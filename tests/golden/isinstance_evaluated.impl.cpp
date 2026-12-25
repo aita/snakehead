@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::isinstance_evaluated {
 
-using py::none;
+namespace py = snakehead;
+using py::Int, py::none;
 
 constexpr const char* snk_file_ = "isinstance_evaluated.py";
 

@@ -21,7 +21,8 @@ import bases;
 
 namespace snk::dynoverride {
 
-using py::TypeError, py::ValueError;
+namespace py = snakehead;
+using py::Any, py::Int, py::Optional, py::TypeError, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynoverride.py";
 

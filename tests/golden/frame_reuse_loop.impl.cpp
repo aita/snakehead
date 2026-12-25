@@ -21,7 +21,8 @@ import snakehead;
 
 namespace snk::frame_reuse_loop {
 
-using py::ValueError, py::list, py::none;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "frame_reuse_loop.py";
 

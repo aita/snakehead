@@ -20,7 +20,8 @@ import calendar;
 
 namespace snk::std_calendar {
 
-using py::ValueError, py::list, py::str;
+namespace py = snakehead;
+using py::Any, py::Int, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "std_calendar.py";
 

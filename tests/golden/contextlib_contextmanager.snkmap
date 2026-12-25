@@ -53,55 +53,55 @@ l 183 184
 185 98 try:
 204 104 class _GeneratorContextManagerNone:
 file contextlib.impl.cpp ../../stdlib/contextlib.py
-46 108 def __init__(self, gen: Generator[None, None, None]) -> None:
-49 109 self.gen = gen
-53 111 def __enter__(self) -> None:
-58 112 try:
-59 113 next(self.gen)
-l 59 60
-62 115 raise RuntimeError("generator didn't yield") from None
-l 61 65
-70 117 def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
-78 121 if value is None:
-80 122 return self._finish()
-83 123 try:
-84 124 self.gen.throw(value)
-l 84 85
-86 129 return exc is not value
-l 86 88
-89 132 if exc is value:
-90 133 exc.with_traceback(traceback)
-91 134 return False
-95 138 if isinstance(value, StopIteration) and exc.__cause__ is value:
-97 139 value.with_traceback(traceback)
-98 140 return False
-103 141 raise
-l 89 104
-105 147 if exc is not value:
-107 148 raise
-109 149 exc.with_traceback(traceback)
-110 150 return False
-l 105 112
-113 123 try:
-115 151 try:
-117 152 raise RuntimeError("generator didn't stop after throw()")
-l 116 119
-120 154 self.gen.close()
-l 120 121
-122 151 try:
-127 156 def _finish(self) -> bool:
-133 158 try:
-134 159 next(self.gen)
-l 134 135
-136 161 return False
-l 136 138
-139 158 try:
-141 162 try:
-143 163 raise RuntimeError("generator didn't stop")
-l 142 144
-145 165 self.gen.close()
-l 145 146
-147 162 try:
+49 108 def __init__(self, gen: Generator[None, None, None]) -> None:
+52 109 self.gen = gen
+56 111 def __enter__(self) -> None:
+61 112 try:
+62 113 next(self.gen)
+l 62 63
+65 115 raise RuntimeError("generator didn't yield") from None
+l 64 68
+73 117 def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
+81 121 if value is None:
+83 122 return self._finish()
+86 123 try:
+87 124 self.gen.throw(value)
+l 87 88
+89 129 return exc is not value
+l 89 91
+92 132 if exc is value:
+93 133 exc.with_traceback(traceback)
+94 134 return False
+98 138 if isinstance(value, StopIteration) and exc.__cause__ is value:
+100 139 value.with_traceback(traceback)
+101 140 return False
+106 141 raise
+l 92 107
+108 147 if exc is not value:
+110 148 raise
+112 149 exc.with_traceback(traceback)
+113 150 return False
+l 108 115
+116 123 try:
+118 151 try:
+120 152 raise RuntimeError("generator didn't stop after throw()")
+l 119 122
+123 154 self.gen.close()
+l 123 124
+125 151 try:
+130 156 def _finish(self) -> bool:
+136 158 try:
+137 159 next(self.gen)
+l 137 138
+139 161 return False
+l 139 141
+142 158 try:
+144 162 try:
+146 163 raise RuntimeError("generator didn't stop")
+l 145 147
+148 165 self.gen.close()
+l 148 149
+150 162 try:
 file contextlib_contextmanager.cppm contextlib_contextmanager.py
 40 132 class Account:
 61 13 @contextmanager
@@ -130,275 +130,275 @@ f 695 700 84 first
 738 117 @contextmanager
 746 118 def captured(n: int) -> Iterator[str]:
 file contextlib_contextmanager.impl.cpp contextlib_contextmanager.py
-39 18 yield name.upper()
-c 33 51 13 tag
-64 16 print("<" + name + ">")
-72 17 try:
-80 20 print("</" + name + ">")
-86 17 try:
-c 55 95 13 tag
-140 26 yield
-c 134 152 23 swallow
-167 25 try:
-177 28 print("swallowed", repr(e), kinds)
-c 156 195 23 swallow
-239 34 yield 1
-c 233 251 31 reraise
-266 33 try:
-276 36 print("seen", e)
-289 37 raise
-c 255 298 31 reraise
-342 43 yield 2
-c 336 354 40 replace
-369 42 try:
-379 45 raise KeyError("replaced") from e
-c 358 390 40 replace
-434 51 yield 3
-c 428 446 48 other
-461 50 try:
-470 53 raise TypeError("other")
-c 450 480 48 other
-527 58 if give:
-529 59 yield 4
-c 518 542 56 maybe
-582 64 yield 5
-592 65 yield 6
-c 572 604 62 twice
-640 71 yield 7
-c 634 652 68 stubborn
-667 70 try:
-675 73 print("yields again")
-677 74 yield 8
-c 656 692 68 stubborn
-744 79 print("counted", label, start, step)
-751 80 yield start + step
-c 735 763 77 counted
-803 90 yield "dotted"
-c 793 815 88 dotted
-855 95 yield 9
-865 96 raise IndexError("after the yield")
-c 845 872 93 late_error
-912 101 yield 11
-c 902 924 99 short
-964 151 yield t
-974 152 yield t + "!"
-c 958 986 149 inside
-1000 150 with tag("gen") as t:
-c 990 1027 149 inside
-1075 140 try:
-1082 143 self.balance = saved
-1083 144 print("rolled back to", self.balance)
-1090 140 try:
-c 1069 1097 136 Account__contextmanager_transaction
-1107 141 yield self.balance
-c 1101 1119 136 Account__contextmanager_transaction
-1132 138 saved = self.balance
-1133 139 self.balance -= amount
-1136 140 try:
-1144 146 print("transaction ends")
-1145 140 try:
-c 1123 1154 136 Account__contextmanager_transaction
-1205 113 yield 12
-c 1199 1217 109 _contextmanager_plain_gen
-1230 111 print("plain enter")
-1233 112 try:
-1241 115 print("plain exit")
-1242 112 try:
-c 1221 1251 109 _contextmanager_plain_gen
-1298 120 yield prefix + str(n)
-c 1292 1316 117 _contextmanager_captured_gen
-1331 119 try:
-1341 122 print(prefix, "caught", repr(e))
-c 1320 1359 117 _contextmanager_captured_gen
-1398 133 def __init__(self, balance: int) -> None:
-1400 134 self.balance = balance
-1404 136 @contextmanager
-f 1405 1409 136 transaction
-1412 137 def transaction(self, amount: int) -> Iterator[int]:
-f 1413 1432 137 transaction
-1436 14 def tag(name: str) -> Iterator[str]:
-f 1437 1442 14 tag
-1445 24 def swallow(*kinds: str) -> Iterator[None]:
-f 1446 1451 24 swallow
-1454 32 def reraise() -> Iterator[int]:
-f 1455 1460 32 reraise
-1463 41 def replace() -> Generator[int, None, None]:
-f 1464 1469 41 replace
-1472 49 def other() -> Iterator[int]:
-f 1473 1478 49 other
-1481 57 def maybe(give: bool) -> Iterator[int]:
-f 1482 1487 57 maybe
-1490 63 def twice() -> Iterator[int]:
-f 1491 1496 63 twice
-1499 69 def stubborn() -> Iterator[int]:
-f 1500 1505 69 stubborn
-1508 78 def counted(start: int, step: int = 1, *, label: str = "n") -> Iterator[int]:
-f 1509 1514 78 counted
-1517 89 def dotted() -> Iterator[str]:
-f 1518 1523 89 dotted
-1526 94 def late_error() -> Iterator[int]:
-f 1527 1532 94 late_error
-1535 100 def short() -> Generator[int]:
-f 1536 1541 100 short
-1548 104 def _contextmanager_tag() -> str:
-1550 105 return "the program's own"
-1557 109 @contextmanager
-f 1558 1562 109 plain
-1564 110 def plain() -> Iterator[int]:
-f 1565 1578 110 plain
-1580 117 @contextmanager
-f 1581 1585 117 captured
-1587 118 def captured(n: int) -> Iterator[str]:
-f 1588 1600 118 captured
-1603 108 def nested(prefix: str) -> None:
-1607 109 @contextmanager
-1609 110 def plain() -> Iterator[int]:
-1612 117 @contextmanager
-1614 118 def captured(n: int) -> Iterator[str]:
-1623 124 with plain() as p:
-1627 125 print(p)
-l 1625 1628
-1631 126 with captured(1) as c:
-1635 127 print(c)
-l 1633 1636
-1639 128 with captured(2):
-1643 129 raise KeyError(prefix)
-l 1641 1644
-f 1604 1645 108 nested
-1648 155 def returns() -> int:
-1657 156 with tag("ret"):
-1660 157 return 1
-l 1659 1662
-1665 156 with tag("ret"):
-1668 158 return 0   # mypy too: an __exit__ that returns bool may swallow the exception
-f 1649 1669 155 returns
-1672 161 def show(e: BaseException) -> None:
-1678 162 print(type(e).__name__, e, repr(e.__context__), repr(e.__cause__))
-f 1673 1686 161 show
-1689 165 def main() -> None:
-1720 166 with tag("a") as a:
-1724 167 print("body", a)
-l 1722 1725
-1728 168 with swallow("x", "y"):
-1733 169 raise KeyError("k")
-l 1731 1734
-1735 170 print("after swallow")
-1736 171 try:
-1740 172 with reraise() as one:
-1744 173 print(one)
-1746 174 raise ValueError("v")
-l 1742 1747
-l 1737 1748
-1749 176 show(e)
-l 1749 1750
-1751 177 try:
-1754 178 with replace():
-1758 179 raise ValueError("v2")
-l 1756 1759
-l 1752 1760
-1761 181 show(e)
-l 1761 1762
-1763 182 try:
-1766 183 with other():
-1770 184 raise ValueError("v3")
-l 1768 1771
-l 1764 1772
-1773 186 show(e)
-l 1773 1774
-1775 187 try:
-1778 188 with reraise():
-1782 189 raise KeyError("not handled there")
-l 1780 1783
-l 1776 1784
-1785 191 show(e)
-l 1785 1786
-1787 192 try:
-1790 193 with maybe(False):
-1793 194 print("not reached")
-l 1792 1794
-l 1788 1795
-1796 196 show(e)
-l 1796 1797
-1800 197 with maybe(True) as m:
-1804 198 print(m)
-l 1802 1805
-1806 199 try:
-1809 200 with twice() as w:
-1813 201 print(w)
-l 1811 1814
-l 1807 1815
-1816 203 show(e)
-l 1816 1817
-1818 204 try:
-1821 205 with stubborn():
-1825 206 raise ValueError("v4")
-l 1823 1826
-l 1819 1827
-1828 208 show(e)
-l 1828 1829
-1830 209 try:
-1833 210 with tag("stop"):
-1837 211 raise StopIteration(10)
-l 1835 1838
-l 1831 1839
-1841 213 print("StopIteration", repr(e))
-l 1840 1843
-1844 214 try:
-1847 215 with late_error():
-1850 216 print("late")
-l 1849 1851
-l 1845 1852
-1853 218 show(e)
-l 1853 1854
-1857 219 with counted(1) as c1, counted(2, 3, label="m") as c2:
-1867 220 print(c1, c2)
-l 1865 1868
-l 1859 1869
-1872 221 with first(["x", "y"]) as f:
-1877 222 print(f)
-l 1875 1878
-1881 223 with first([1.5]) as g:
-1885 224 print(g)
-l 1884 1886
-1889 225 with dotted() as d:
-1893 226 print(d)
-l 1891 1894
-1897 227 with short() as sh:
-1901 228 print(sh, _contextmanager_tag())
-l 1899 1902
-1903 229 nested("n")
-1904 230 acct = Account(100)
-1907 231 with acct.transaction(30) as left:
-1911 232 print("left", left)
-l 1909 1912
-1915 233 with acct.transaction(50):
-1919 234 raise ValueError("cancel")
-l 1917 1920
-1921 235 print(acct.balance)
-1925 236 with tag("outer"):
-1930 237 with tag("inner") as i:
-1934 238 print(i)
-l 1932 1935
-l 1927 1936
-1938 239 for s in inside():
-1942 240 print(s)
-l 1941 1945
-l 1946 1947
-1949 241 print(returns())
-1951 242 for k in range(3):
-1960 243 with tag("loop" + str(k)):
-1964 244 if k == 0:
-1965 245 continue
-1968 246 if k == 2:
-1969 247 break
-1972 248 print("k", k)
-l 1963 1973
-1977 243 with tag("loop" + str(k)):
-1985 249 with tag("last"):
-1989 250 raise ValueError("uncaught")
-l 1987 1990
-f 1690 1991 165 main
-1994 1 """@contextmanager (C7, SPEC.md 4.2): the body's exception thrown into the generator at
-1998 253 main()
-f 1995 1999 1 <module>
-2003 1 """@contextmanager (C7, SPEC.md 4.2): the body's exception thrown into the generator at
+41 18 yield name.upper()
+c 35 53 13 tag
+66 16 print("<" + name + ">")
+74 17 try:
+82 20 print("</" + name + ">")
+88 17 try:
+c 57 97 13 tag
+142 26 yield
+c 136 154 23 swallow
+169 25 try:
+179 28 print("swallowed", repr(e), kinds)
+c 158 197 23 swallow
+241 34 yield 1
+c 235 253 31 reraise
+268 33 try:
+278 36 print("seen", e)
+291 37 raise
+c 257 300 31 reraise
+344 43 yield 2
+c 338 356 40 replace
+371 42 try:
+381 45 raise KeyError("replaced") from e
+c 360 392 40 replace
+436 51 yield 3
+c 430 448 48 other
+463 50 try:
+472 53 raise TypeError("other")
+c 452 482 48 other
+529 58 if give:
+531 59 yield 4
+c 520 544 56 maybe
+584 64 yield 5
+594 65 yield 6
+c 574 606 62 twice
+642 71 yield 7
+c 636 654 68 stubborn
+669 70 try:
+677 73 print("yields again")
+679 74 yield 8
+c 658 694 68 stubborn
+746 79 print("counted", label, start, step)
+753 80 yield start + step
+c 737 765 77 counted
+805 90 yield "dotted"
+c 795 817 88 dotted
+857 95 yield 9
+867 96 raise IndexError("after the yield")
+c 847 874 93 late_error
+914 101 yield 11
+c 904 926 99 short
+966 151 yield t
+976 152 yield t + "!"
+c 960 988 149 inside
+1002 150 with tag("gen") as t:
+c 992 1029 149 inside
+1077 140 try:
+1084 143 self.balance = saved
+1085 144 print("rolled back to", self.balance)
+1092 140 try:
+c 1071 1099 136 Account__contextmanager_transaction
+1109 141 yield self.balance
+c 1103 1121 136 Account__contextmanager_transaction
+1134 138 saved = self.balance
+1135 139 self.balance -= amount
+1138 140 try:
+1146 146 print("transaction ends")
+1147 140 try:
+c 1125 1156 136 Account__contextmanager_transaction
+1207 113 yield 12
+c 1201 1219 109 _contextmanager_plain_gen
+1232 111 print("plain enter")
+1235 112 try:
+1243 115 print("plain exit")
+1244 112 try:
+c 1223 1253 109 _contextmanager_plain_gen
+1300 120 yield prefix + str(n)
+c 1294 1318 117 _contextmanager_captured_gen
+1333 119 try:
+1343 122 print(prefix, "caught", repr(e))
+c 1322 1361 117 _contextmanager_captured_gen
+1400 133 def __init__(self, balance: int) -> None:
+1402 134 self.balance = balance
+1406 136 @contextmanager
+f 1407 1411 136 transaction
+1414 137 def transaction(self, amount: int) -> Iterator[int]:
+f 1415 1434 137 transaction
+1438 14 def tag(name: str) -> Iterator[str]:
+f 1439 1444 14 tag
+1447 24 def swallow(*kinds: str) -> Iterator[None]:
+f 1448 1453 24 swallow
+1456 32 def reraise() -> Iterator[int]:
+f 1457 1462 32 reraise
+1465 41 def replace() -> Generator[int, None, None]:
+f 1466 1471 41 replace
+1474 49 def other() -> Iterator[int]:
+f 1475 1480 49 other
+1483 57 def maybe(give: bool) -> Iterator[int]:
+f 1484 1489 57 maybe
+1492 63 def twice() -> Iterator[int]:
+f 1493 1498 63 twice
+1501 69 def stubborn() -> Iterator[int]:
+f 1502 1507 69 stubborn
+1510 78 def counted(start: int, step: int = 1, *, label: str = "n") -> Iterator[int]:
+f 1511 1516 78 counted
+1519 89 def dotted() -> Iterator[str]:
+f 1520 1525 89 dotted
+1528 94 def late_error() -> Iterator[int]:
+f 1529 1534 94 late_error
+1537 100 def short() -> Generator[int]:
+f 1538 1543 100 short
+1550 104 def _contextmanager_tag() -> str:
+1552 105 return "the program's own"
+1559 109 @contextmanager
+f 1560 1564 109 plain
+1566 110 def plain() -> Iterator[int]:
+f 1567 1580 110 plain
+1582 117 @contextmanager
+f 1583 1587 117 captured
+1589 118 def captured(n: int) -> Iterator[str]:
+f 1590 1602 118 captured
+1605 108 def nested(prefix: str) -> None:
+1609 109 @contextmanager
+1611 110 def plain() -> Iterator[int]:
+1614 117 @contextmanager
+1616 118 def captured(n: int) -> Iterator[str]:
+1625 124 with plain() as p:
+1629 125 print(p)
+l 1627 1630
+1633 126 with captured(1) as c:
+1637 127 print(c)
+l 1635 1638
+1641 128 with captured(2):
+1645 129 raise KeyError(prefix)
+l 1643 1646
+f 1606 1647 108 nested
+1650 155 def returns() -> int:
+1659 156 with tag("ret"):
+1662 157 return 1
+l 1661 1664
+1667 156 with tag("ret"):
+1670 158 return 0   # mypy too: an __exit__ that returns bool may swallow the exception
+f 1651 1671 155 returns
+1674 161 def show(e: BaseException) -> None:
+1680 162 print(type(e).__name__, e, repr(e.__context__), repr(e.__cause__))
+f 1675 1688 161 show
+1691 165 def main() -> None:
+1722 166 with tag("a") as a:
+1726 167 print("body", a)
+l 1724 1727
+1730 168 with swallow("x", "y"):
+1735 169 raise KeyError("k")
+l 1733 1736
+1737 170 print("after swallow")
+1738 171 try:
+1742 172 with reraise() as one:
+1746 173 print(one)
+1748 174 raise ValueError("v")
+l 1744 1749
+l 1739 1750
+1751 176 show(e)
+l 1751 1752
+1753 177 try:
+1756 178 with replace():
+1760 179 raise ValueError("v2")
+l 1758 1761
+l 1754 1762
+1763 181 show(e)
+l 1763 1764
+1765 182 try:
+1768 183 with other():
+1772 184 raise ValueError("v3")
+l 1770 1773
+l 1766 1774
+1775 186 show(e)
+l 1775 1776
+1777 187 try:
+1780 188 with reraise():
+1784 189 raise KeyError("not handled there")
+l 1782 1785
+l 1778 1786
+1787 191 show(e)
+l 1787 1788
+1789 192 try:
+1792 193 with maybe(False):
+1795 194 print("not reached")
+l 1794 1796
+l 1790 1797
+1798 196 show(e)
+l 1798 1799
+1802 197 with maybe(True) as m:
+1806 198 print(m)
+l 1804 1807
+1808 199 try:
+1811 200 with twice() as w:
+1815 201 print(w)
+l 1813 1816
+l 1809 1817
+1818 203 show(e)
+l 1818 1819
+1820 204 try:
+1823 205 with stubborn():
+1827 206 raise ValueError("v4")
+l 1825 1828
+l 1821 1829
+1830 208 show(e)
+l 1830 1831
+1832 209 try:
+1835 210 with tag("stop"):
+1839 211 raise StopIteration(10)
+l 1837 1840
+l 1833 1841
+1843 213 print("StopIteration", repr(e))
+l 1842 1845
+1846 214 try:
+1849 215 with late_error():
+1852 216 print("late")
+l 1851 1853
+l 1847 1854
+1855 218 show(e)
+l 1855 1856
+1859 219 with counted(1) as c1, counted(2, 3, label="m") as c2:
+1869 220 print(c1, c2)
+l 1867 1870
+l 1861 1871
+1874 221 with first(["x", "y"]) as f:
+1879 222 print(f)
+l 1877 1880
+1883 223 with first([1.5]) as g:
+1887 224 print(g)
+l 1886 1888
+1891 225 with dotted() as d:
+1895 226 print(d)
+l 1893 1896
+1899 227 with short() as sh:
+1903 228 print(sh, _contextmanager_tag())
+l 1901 1904
+1905 229 nested("n")
+1906 230 acct = Account(100)
+1909 231 with acct.transaction(30) as left:
+1913 232 print("left", left)
+l 1911 1914
+1917 233 with acct.transaction(50):
+1921 234 raise ValueError("cancel")
+l 1919 1922
+1923 235 print(acct.balance)
+1927 236 with tag("outer"):
+1932 237 with tag("inner") as i:
+1936 238 print(i)
+l 1934 1937
+l 1929 1938
+1940 239 for s in inside():
+1944 240 print(s)
+l 1943 1947
+l 1948 1949
+1951 241 print(returns())
+1953 242 for k in range(3):
+1962 243 with tag("loop" + str(k)):
+1966 244 if k == 0:
+1967 245 continue
+1970 246 if k == 2:
+1971 247 break
+1974 248 print("k", k)
+l 1965 1975
+1979 243 with tag("loop" + str(k)):
+1987 249 with tag("last"):
+1991 250 raise ValueError("uncaught")
+l 1989 1992
+f 1692 1993 165 main
+1996 1 """@contextmanager (C7, SPEC.md 4.2): the body's exception thrown into the generator at
+2000 253 main()
+f 1997 2001 1 <module>
+2005 1 """@contextmanager (C7, SPEC.md 4.2): the body's exception thrown into the generator at

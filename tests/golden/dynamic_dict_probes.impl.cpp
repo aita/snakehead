@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::dynamic_dict_probes {
 
-using py::list;
+namespace py = snakehead;
+using py::Any, py::Int, py::list;
 
 constexpr const char* snk_file_ = "dynamic_dict_probes.py";
 

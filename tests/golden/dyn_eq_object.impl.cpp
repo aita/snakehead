@@ -15,7 +15,8 @@ import snakehead;
 
 namespace snk::dyn_eq_object {
 
-using py::Iterator, py::list, py::str;
+namespace py = snakehead;
+using py::Any, py::Int, py::Iterator, py::list, py::str;
 
 constexpr const char* snk_file_ = "dyn_eq_object.py";
 

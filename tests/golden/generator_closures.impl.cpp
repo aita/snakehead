@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::generator_closures {
 
-using py::list;
+namespace py = snakehead;
+using py::Generator, py::Int, py::fn, py::list;
 
 constexpr const char* snk_file_ = "generator_closures.py";
 

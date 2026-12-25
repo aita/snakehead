@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::dataclass_phases {
 
-using py::BaseException;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Int, py::list, py::str;
 
 constexpr const char* snk_file_ = "dataclass_phases.py";
 

@@ -22,7 +22,8 @@ import math;
 
 namespace snk::std_math {
 
-using py::Int, py::Iterator, py::Optional, py::fn, py::list, py::tuple_of;
+namespace py = snakehead;
+using py::Int, py::Iterator, py::Optional, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "std_math.py";
 

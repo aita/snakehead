@@ -30,7 +30,9 @@ import mockcore;
 
 namespace snk::tasks {
 
-using py::IndexError, py::none;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Generator, py::IndexError, py::Int, py::list, py::none,
+        py::str;
 
 // L21: def __init__(self, code: int) -> None:
 SNK_SMALL void Oops::init_(Int code)

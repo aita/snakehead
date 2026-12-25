@@ -19,7 +19,8 @@ import snakehead;
 
 namespace snk::global_narrowed_loops {
 
-using py::AttributeError, py::none;
+namespace py = snakehead;
+using py::AttributeError, py::Int, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "global_narrowed_loops.py";
 

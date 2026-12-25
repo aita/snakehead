@@ -14,6 +14,9 @@ import snakehead;
 
 namespace snk::comp_nested {
 
+namespace py = snakehead;
+using py::Int, py::list;
+
 constexpr const char* snk_file_ = "comp_nested.py";
 
 // L3: def size(xs: list[int]) -> int:

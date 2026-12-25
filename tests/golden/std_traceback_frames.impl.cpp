@@ -21,8 +21,9 @@ import traceback;
 
 namespace snk::std_traceback_frames {
 
-using py::IndexError, py::KeyError, py::Optional, py::ValueError, py::ZeroDivisionError, py::fn,
-        py::none;
+namespace py = snakehead;
+using py::BaseException, py::IndexError, py::Int, py::KeyError, py::Optional, py::ValueError,
+        py::ZeroDivisionError, py::fn, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "std_traceback_frames.py";
 

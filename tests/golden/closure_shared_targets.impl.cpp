@@ -19,6 +19,9 @@ import snakehead;
 
 namespace snk::closure_shared_targets {
 
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Int, py::fn, py::list, py::str;
+
 constexpr const char* snk_file_ = "closure_shared_targets.py";
 
 // L60: def __init__(self, label: str) -> None:

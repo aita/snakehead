@@ -20,6 +20,9 @@ import snakehead;
 
 namespace snk::_dyn_builtins {
 
+namespace py = snakehead;
+using py::Any;
+
 // L91: def ord_(c, /):
 SNK_SMALL Any ord_(Any c)
 {

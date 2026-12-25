@@ -17,6 +17,7 @@ import snakehead;
 
 namespace snk::set_constants_long {
 
+namespace py = snakehead;
 using py::Int, py::set;
 
 constexpr const char* snk_file_ = "set_constants_long.py";

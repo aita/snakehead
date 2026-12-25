@@ -19,6 +19,9 @@ import snakehead;
 
 namespace snk::get_type_hints {
 
+namespace py = snakehead;
+using py::Any, py::Int, py::Optional, py::dict, py::list, py::str;
+
 constexpr const char* snk_file_ = "get_type_hints.py";
 
 // (the __init__ @dataclass generates)

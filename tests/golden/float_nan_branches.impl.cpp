@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::float_nan_branches {
 
-using py::Exception, py::OverflowError, py::ValueError;
+namespace py = snakehead;
+using py::Exception, py::Int, py::OverflowError, py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "float_nan_branches.py";
 

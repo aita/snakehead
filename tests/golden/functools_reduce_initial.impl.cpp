@@ -21,7 +21,8 @@ import functools;
 
 namespace snk::functools_reduce_initial {
 
-using py::TypeError, py::list, py::str, py::tuple_of;
+namespace py = snakehead;
+using py::Int, py::TypeError, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "functools_reduce_initial.py";
 

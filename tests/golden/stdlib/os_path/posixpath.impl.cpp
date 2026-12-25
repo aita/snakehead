@@ -30,7 +30,9 @@ import snakehead_osbase;
 
 namespace snk::posixpath {
 
-using py::Exception, py::OSError, py::ValueError, py::dict, py::none, py::set;
+namespace py = snakehead;
+using py::Exception, py::Int, py::Iterator, py::OSError, py::Optional, py::ValueError, py::dict,
+        py::list, py::none, py::set, py::str, py::tuple_of;
 using py::operator*;
 
 // L39: def isabs(s: StrPath) -> bool:

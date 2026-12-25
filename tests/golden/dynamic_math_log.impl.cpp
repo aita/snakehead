@@ -19,7 +19,9 @@ import math;
 
 namespace snk::dynamic_math_log {
 
-using py::Exception, py::Int, py::TypeError, py::ValueError, py::fn, py::list;
+namespace py = snakehead;
+using py::Any, py::Exception, py::Int, py::TypeError, py::ValueError, py::fn, py::list, py::str,
+        py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_math_log.py";
 

@@ -19,7 +19,9 @@ import ipaddress;
 
 namespace snk::std_ipaddress {
 
-using py::Optional, py::ValueError, py::bytes, py::dict, py::none;
+namespace py = snakehead;
+using py::Int, py::Optional, py::ValueError, py::bytes, py::dict, py::list, py::none, py::set,
+        py::str;
 
 constexpr const char* snk_file_ = "std_ipaddress.py";
 

@@ -23,7 +23,9 @@ import snakehead_slice;
 
 namespace snk::slice_objects {
 
-using py::Optional, py::ValueError, py::bytearray, py::bytes, py::none, py::tuple_of;
+namespace py = snakehead;
+using py::Int, py::Optional, py::ValueError, py::bytearray, py::bytes, py::list, py::none, py::str,
+        py::tuple_of;
 using py::operator*;
 
 constexpr const char* snk_file_ = "slice_objects.py";

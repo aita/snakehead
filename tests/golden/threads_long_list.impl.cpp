@@ -24,7 +24,8 @@ import threading;
 
 namespace snk::threads_long_list {
 
-using py::Optional, py::fn, py::none, py::set, py::str;
+namespace py = snakehead;
+using py::Int, py::Optional, py::fn, py::list, py::none, py::set, py::str;
 
 constexpr const char* snk_file_ = "threads_long_list.py";
 

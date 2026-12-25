@@ -16,7 +16,9 @@ import snakehead;
 
 namespace snk::read_params {
 
-using py::none;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Iterator, py::Optional, py::dict, py::fn, py::list, py::none,
+        py::str, py::tuple_of;
 using py::operator*;
 
 // L76: def __init__(self) -> None:

@@ -19,8 +19,9 @@ import snakehead;
 
 namespace snk::job_errors_caught {
 
-using py::IndexError, py::KeyError, py::LookupError, py::RuntimeError, py::ValueError, py::dict,
-        py::list;
+namespace py = snakehead;
+using py::Generator, py::IndexError, py::Int, py::KeyError, py::LookupError, py::RuntimeError,
+        py::ValueError, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "job_errors_caught.py";
 

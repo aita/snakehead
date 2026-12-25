@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::none_again_attribute {
 
-using py::AttributeError, py::none;
+namespace py = snakehead;
+using py::AttributeError, py::none, py::str;
 
 constexpr const char* snk_file_ = "none_again_attribute.py";
 

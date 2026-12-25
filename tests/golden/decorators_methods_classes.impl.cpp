@@ -20,7 +20,8 @@ import snakehead;
 
 namespace snk::decorators_methods_classes {
 
-using py::Iterator, py::ValueError, py::list;
+namespace py = snakehead;
+using py::Any, py::Int, py::Iterator, py::ValueError, py::fn, py::list, py::str;
 
 // (the __init__ @dataclass generates)
 void P2::init_(Int x)

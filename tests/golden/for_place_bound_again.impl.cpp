@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::for_place_bound_again {
 
-using py::dict;
+namespace py = snakehead;
+using py::Int, py::dict, py::list, py::str;
 
 // L6: def __init__(self, v: int) -> None:
 SNK_SMALL void Node::init_(Int v)

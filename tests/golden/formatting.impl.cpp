@@ -23,7 +23,8 @@ import snakehead;
 
 namespace snk::formatting {
 
-using py::list, py::str;
+namespace py = snakehead;
+using py::Int, py::list, py::str;
 
 constexpr const char* snk_file_ = "formatting.py";
 

@@ -20,7 +20,8 @@ import threading;
 
 namespace snk::threads_opt {
 
-using py::Optional, py::fn;
+namespace py = snakehead;
+using py::Int, py::Optional, py::dict, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "threads_opt.py";
 

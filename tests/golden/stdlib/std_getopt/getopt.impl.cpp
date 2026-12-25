@@ -36,7 +36,9 @@ import snakehead;
 
 namespace snk::getopt {
 
-using py::BaseException, py::ValueError, py::none;
+namespace py = snakehead;
+using py::BaseException, py::Exception, py::Int, py::Optional, py::ValueError, py::list, py::none,
+        py::str;
 using py::operator*;
 
 // L26: def __init__(self, msg: str, opt: str = "") -> None:

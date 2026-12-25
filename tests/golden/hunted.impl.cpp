@@ -22,7 +22,8 @@ import snakehead;
 
 namespace snk::hunted {
 
-using py::none;
+namespace py = snakehead;
+using py::Generator, py::Int, py::Optional, py::dict, py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "hunted.py";

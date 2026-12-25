@@ -21,7 +21,8 @@ import snakehead_files;
 
 namespace snk::io_unclosed {
 
-using py::FileNotFoundError, py::OSError, py::Optional;
+namespace py = snakehead;
+using py::FileNotFoundError, py::Int, py::OSError, py::Optional, py::bytes, py::str;
 
 constexpr const char* snk_file_ = "io_unclosed.py";
 

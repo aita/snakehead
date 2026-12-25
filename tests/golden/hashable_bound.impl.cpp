@@ -16,7 +16,8 @@ import snakehead;
 
 namespace snk::hashable_bound {
 
-using py::ValueError;
+namespace py = snakehead;
+using py::Int, py::ValueError, py::dict, py::list, py::str;
 
 // (the attributes: references to the object's own fields)
 Named::Named(str& name) : name(name) {}

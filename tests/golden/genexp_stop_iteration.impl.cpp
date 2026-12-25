@@ -18,7 +18,8 @@ import snakehead;
 
 namespace snk::genexp_stop_iteration {
 
-using py::RuntimeError, py::StopIteration, py::set;
+namespace py = snakehead;
+using py::Int, py::RuntimeError, py::StopIteration, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "genexp_stop_iteration.py";
 

@@ -16,6 +16,9 @@ import cyclepkg;
 
 namespace snk::cyclepkg::world {
 
+namespace py = snakehead;
+using py::list, py::str;
+
 constexpr const char* snk_file_ = "cyclepkg/world.py";
 
 // L7: def __init__(self) -> None:

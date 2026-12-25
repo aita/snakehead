@@ -23,6 +23,9 @@ import snakehead;
 
 namespace snk::keyword {
 
+namespace py = snakehead;
+using py::frozenset, py::list, py::str;
+
 // L65: def iskeyword(s: str, /) -> bool:
 // x.__contains__(y) <==> y in x.
 SNK_SMALL bool iskeyword(str s)

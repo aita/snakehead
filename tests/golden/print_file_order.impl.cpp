@@ -21,7 +21,8 @@ import snakehead_files;
 
 namespace snk::print_file_order {
 
-using py::Optional;
+namespace py = snakehead;
+using py::Int, py::Optional, py::str;
 
 constexpr const char* snk_file_ = "print_file_order.py";
 

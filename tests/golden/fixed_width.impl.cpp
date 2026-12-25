@@ -20,6 +20,9 @@ import snakehead;
 
 namespace snk::fixed_width {
 
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
 constexpr const char* snk_file_ = "fixed_width.py";
 
 // (the __init__ @dataclass generates)

@@ -36,8 +36,10 @@ import tempfile;
 
 namespace snk::std_compressed_files {
 
+namespace py = snakehead;
 using py::Any, py::EOFError, py::Exception, py::Int, py::Iterator, py::LookupError, py::OSError,
-        py::Optional, py::TypeError, py::ValueError, py::dict, py::list, py::tuple_of;
+        py::Optional, py::TypeError, py::ValueError, py::bytearray, py::bytes, py::dict, py::fn,
+        py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "std_compressed_files.py";
 

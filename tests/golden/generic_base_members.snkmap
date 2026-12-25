@@ -43,47 +43,47 @@ f 258 265 75 first
 268 79 def value_or[T](c: Box[T] | None, d: T) -> T:
 270 80 return c.item if c is not None else d
 file generic_base_members.impl.cpp generic_base_members.py
-23 30 def set(self, item: int) -> int:
-27 31 self.item = item
-28 32 size = self.size()
-29 33 return size
-f 24 30 30 set
-33 35 def add(self, x: int) -> int:
-35 36 items = self.items
-36 37 items.append(x)
-37 38 return len(items)
-41 42 def __init__(self) -> None:
-45 43 super().__init__(1)
-46 44 self.next = self.item + 1
-47 45 self.after = self.next + len(self.items)
-f 42 48 42 __init__
-51 102 def held() -> int:
-58 103 with IntBox(8) as ib:
-65 104 return ib.set(9) + ib.item
-l 60 67
-68 103 with IntBox(8) as ib:
-f 52 69 102 held
-72 83 b = IntBox(1)
-96 84 print(b.set(5), b.item, b.add(3), b.items)
-101 85 late = Late()
-103 86 print(late.next, late.after)
-107 88 print(Below(1).me().item, Below("a").me().get(), Text("z").me().again().me().item)
-126 89 t = Text("q")
-128 90 t.set("r")
-130 91 print(t.get())
-133 92 maybe = Below(2).when(True)
-146 93 if maybe is not None:
-148 94 print(maybe.get(), Below(2).when(False) is None)
-164 95 with Below(5) as w:
-173 96 print(w.get(), w.items)
-l 166 175
-176 97 print(w.items)
-179 98 with Text("in") as tw:
-186 99 print(tw.again().get())
-l 180 191
-194 107 print(held())
-198 109 print(swap_in(IntBox(1), 2), swap_in(Pair("a", 2.5), 1.5), value_or(IntBox(3), 4))
-210 110 boxes: list[Box[int]] = [IntBox(7)]
-215 111 print(first(boxes))
-f 73 217 1 <module>
-221 83 b = IntBox(1)
+26 30 def set(self, item: int) -> int:
+30 31 self.item = item
+31 32 size = self.size()
+32 33 return size
+f 27 33 30 set
+36 35 def add(self, x: int) -> int:
+38 36 items = self.items
+39 37 items.append(x)
+40 38 return len(items)
+44 42 def __init__(self) -> None:
+48 43 super().__init__(1)
+49 44 self.next = self.item + 1
+50 45 self.after = self.next + len(self.items)
+f 45 51 42 __init__
+54 102 def held() -> int:
+61 103 with IntBox(8) as ib:
+68 104 return ib.set(9) + ib.item
+l 63 70
+71 103 with IntBox(8) as ib:
+f 55 72 102 held
+75 83 b = IntBox(1)
+99 84 print(b.set(5), b.item, b.add(3), b.items)
+104 85 late = Late()
+106 86 print(late.next, late.after)
+110 88 print(Below(1).me().item, Below("a").me().get(), Text("z").me().again().me().item)
+129 89 t = Text("q")
+131 90 t.set("r")
+133 91 print(t.get())
+136 92 maybe = Below(2).when(True)
+149 93 if maybe is not None:
+151 94 print(maybe.get(), Below(2).when(False) is None)
+167 95 with Below(5) as w:
+176 96 print(w.get(), w.items)
+l 169 178
+179 97 print(w.items)
+182 98 with Text("in") as tw:
+189 99 print(tw.again().get())
+l 183 194
+197 107 print(held())
+201 109 print(swap_in(IntBox(1), 2), swap_in(Pair("a", 2.5), 1.5), value_or(IntBox(3), 4))
+213 110 boxes: list[Box[int]] = [IntBox(7)]
+218 111 print(first(boxes))
+f 76 220 1 <module>
+224 83 b = IntBox(1)

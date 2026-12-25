@@ -17,7 +17,8 @@ import snakehead;
 
 namespace snk::generic_constrained_mono {
 
-using py::fn;
+namespace py = snakehead;
+using py::Int, py::fn, py::list, py::str;
 
 // L40: def main() -> None:
 void main()
