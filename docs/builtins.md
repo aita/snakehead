@@ -653,7 +653,7 @@ their facts in `Builtin_facts` (`tests/cases/builtins_more.py`):
   (`Builtins.bool_int`) and give an int (a float), as in CPython; `&`, `|` and `^` of two bools
   stay a bool. `~flag` warns (cpython-diff): CPython 3.14 also prints a DeprecationWarning there.
   A bool stored where an int is expected stays rejected (a compiled int cannot keep it a bool,
-  SPEC.md 8.1 item 19; `tests/cases/bool_arithmetic.py`).
+  SPEC.md 8.1 item 38; `tests/cases/bool_arithmetic.py`).
 - `hex(n)`, `bin(n)`, `oct(n)` are `f"{n:#x}"` and so on; `format(x)` and `format(x, spec)` are
   `f"{x}"` and `f"{x:spec}"`, a spec that is not a literal read when the program runs (an
   invalid one CPython's ValueError, a fault).

@@ -7,6 +7,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - An int where a float is expected is converted to a float (SPEC.md 8.1 item 14), with a
   `cpython-diff` warning at the site (Warnings): `x: float = 2; print(x)` prints `2.0` where
   CPython prints `2`; an int above 2**53 loses its low digits, which CPython keeps.
+- A bool read as an int out of an `Any` (`isinstance(x, int)` holds for it) is a `TypeError`: test
+  `isinstance(x, bool)` first (SPEC.md 8.1 item 38).
 - A bool that dynamic code passes where a type with `int` is expected (`int`, `int | float`,
   `int | None`: a parameter, a field, a result) becomes the int `1` or `0`, and prints as one,
   where CPython keeps `True` or `False`. The VM keeps the bool in a union. Where the union has

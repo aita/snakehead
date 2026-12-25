@@ -232,9 +232,8 @@ supported module is Snakehead source shipped with the compiler in `stdlib/` (`St
     CPython's texts, the same on Linux and Windows: `timestamp out of range for platform time_t`
     for a float, `timestamp too large to convert to C PyTime_t` for an int, which is checked as
     one, not through a float: `sleep` is one `@cpp` function taking `int | float`, so a fault
-    is reported at the caller's line). **For when WebAssembly builds of programs land** (
-    not implemented): `time.sleep` in a web build is to be a
-    compile-time error with a neutral message (naming no host), not a wait that a host provides.
+    is reported at the caller's line). A WebAssembly build has the same `sleep`: it blocks the thread
+    that calls it.
   - `datetime` (CPython 3.14's `_pydatetime.py`, typed): `date`, `time`, `datetime`, `timedelta`,
     `timezone`, `tzinfo` (a program's own subclasses), `UTC`, `MINYEAR`, `MAXYEAR` and
     `IsoCalendarDate`, with the C module's messages: isoformat(), fromisoformat() (as the C
