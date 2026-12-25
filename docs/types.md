@@ -6,16 +6,16 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 
 `snakehead check --effects FILE` prints, for each function and method, what the two claims of
 SPEC.md 4.5 would find: `noraise`, or the exception classes it may raise (the errors of its
-operations among them, since C1; `RecursionError` left out), and `noalloc`, or
+operations among them; `RecursionError` left out), and `noalloc`, or
 `may allocate:` with the first site that does (`f: may raise KeyError; noalloc`). The golden
 tests keep this report for every case (`tests/golden/*.effects`).
 
-`@noalloc` code (C5; it replaced `@realtime`, which meant the same since C1) does not
+`@noalloc` code does not
 allocate, so it never triggers collector work (SPEC.md 5), and calls no host function marked
 `@reenters` (the script code it runs may allocate). What a path that raises allocates does not
 count: neither an operation that can raise nor a `raise` (its exception and arguments) breaks
-the claim. An `int` operation not proven to fit does not break it yet: that part comes with the
-integers' integration (C9). These count as allocating:
+the claim. An `int` operation whose result is not proven to fit a machine integer does break it: it
+may make a big integer (SPEC.md 3.3; `tests/rejects/noalloc_big_int.py`). These count as allocating:
 
 - list, dict and set literals and comprehensions; f-strings, `%` formatting and
   `str.format()`; `str()`, `repr()`, `chr()`; str concatenation, repetition, indexing and
@@ -45,9 +45,9 @@ keep the claim, because a call can dispatch to them. A generator cannot be claim
 `@noraise` reads the raise sets (`Effects.raises_and_fails`): no class but `RecursionError` may
 leave the function, nor what `print()` raises for a str with a lone surrogate, which stdout does not
 take (`Effects.unwritten`); the ValueError of an int's text past 4300 digits has a check of its own
-(`Effects.check_noraise_texts`). `RecursionError` is not covered (decision 4, option (a), the
-recommended reading, not yet decided): every call of the program's code can raise it (C1 part
-4), as the interrupt checks are not covered either. The site search (`Effects.block_raise_site`)
+(`Effects.check_noraise_texts`). `RecursionError` is not covered (the reading that
+SPEC.md 4.5 proposes, not yet decided): every call of the program's code can raise it, as the
+interrupt checks are not covered either. The site search (`Effects.block_raise_site`)
 walks the body in source order with the classes still uncaught: a `try` takes out of its body's
 search the classes its handlers catch; a call names its callee and searches the callee's body for
 the classes the call lets through. Int arithmetic raises nothing. What the raise sets prove cannot raise, and so what `@noraise` accepts without a `try`:
@@ -77,7 +77,7 @@ or loses a key during the loop faults, as CPython raises RuntimeError.
 
 The whole-program analyses (the raise sets and fault flags, the recursive functions, the
 escaping parameters, the unsafe sites, the side-effect levels) run on
-`compiler/lib/semantic/callgraph.ml`, which keeps them linear in the program (task B2 of "Build speed"):
+`compiler/lib/semantic/callgraph.ml`, which keeps them linear in the program:
 
 - The edges are collected once per function: what its body calls, or what its effects read
   of other functions. A method call is a node of its own, a virtual call, whose edges go to
@@ -107,7 +107,7 @@ escaping parameters, the unsafe sites, the side-effect levels) run on
   found, in the same order: a raise set keeps the order its exceptions were found in, which
   the error checks after a call and the diagnostics follow.
 - The components, in callee-first order (`Callgraph.sccs`), are for a fact that is a union
-  over the callees, such as what a call may resize (P4): final for a component once the
+  over the callees, such as what a call may resize: final for a component once the
   ones it calls are. The side-effect levels (`Levels.compute`) are such a fact: their fixed
   point evaluates the bodies in that order, again only where a level they read rose,
   so a call chain takes one pass whatever order its functions are written in.
@@ -194,7 +194,8 @@ order, with the order Python evaluates them in.
   it), and `==`, `!=`, `<`, `<=`, `>`, `>=` compare item by item as a list's do (above); the
   other operand may be a fixed tuple of `T`s of any length, converted, as mypy types it
   (`tests/cases/tuple_of_ops.py`). It cannot be changed (no store, no method that writes,
-  rejected), or be a dict key yet. A written tuple of `T`s, `(1, 2)`, converts where a `tuple[int, ...]` is expected.
+  rejected). It is a dict key where its items are, but for floats.
+  A written tuple of `T`s, `(1, 2)`, converts where a `tuple[int, ...]` is expected.
 - `f(*xs)`: a list, a `tuple[T, ...]` or a tuple of `T`s spreads into `*args`
   (`snakehead::tuple_of<T>::of(1, snakehead::spread(xs))`), its elements of the item type, or of a class below it (`spreads_as`): they are read into the call's own tuple.
   `*t` of a `tuple[T, ...]` alone is `t` itself, as in CPython (a tuple is never changed); a
@@ -213,7 +214,8 @@ order, with the order Python evaluates them in.
   value yet (a `Callable[[...], R]` takes every parameter by position): call it, or wrap it in
   a lambda. A lambda takes plain parameters only. A host function's `*args` is a `std::span<const T>` in
   its C++ (hosts.md); one with `/` or `**kwargs` is left out with why.
-- `**kwargs` and `f(**d)` are out (SPEC.md 3.4); the calls of `snakehead.log` that take `**values` are the compiler's own (stdlib.md, "The
+- In typed code `**kwargs` and `f(**d)` are out (SPEC.md 3.4), which dynamic code has
+  (`tests/vm/cases/dynamic_spread.py`); the calls of `snakehead.log` that take `**values` are the compiler's own (stdlib.md, "The
   log library").
 - `xs.append` of a list is a function value (`Callable[[T], None]`), as a bound method of a class of the program is: the list is read
   where it is written. A list's other methods are not yet: write a lambda.
@@ -254,8 +256,9 @@ results, locals, fields and list elements may hold one, and calling it calls the
   over the body before it is checked, so a read written before the nested `def` in source
   order is through the cell too (and a narrowed read there is checked). An except
   clause's `as` name is one of the function's bindings for that pre-pass too, so a nested
-  function's `nonlocal` of it makes it a cell from the handler's start. A variable of a
-  generator cannot be shared yet. `nonlocal` is part of the subset (SPEC.md 3.4).
+  function's `nonlocal` of it makes it a cell from the handler's start. A generator's
+  variables are shared the same way (`tests/cases/generator_closures.py`), but not yet a parameter that
+  the generator changes. `nonlocal` is part of the subset (SPEC.md 3.4).
 - A nested function may call itself: its name is declared before its body and shared (its cell
   is set once the function is made).
 - A nested function may have default values. CPython evaluates them once, when the `def` runs:
@@ -287,8 +290,8 @@ results, locals, fields and list elements may hold one, and calling it calls the
 
 A closure becomes a C++ struct of the captured values whose `operator()` is the body, emitted
 before the function it is in. A `Callable` is a `snakehead::fn`: one pointer to a heap object
-holding the closure's struct or the function's address, with no destructor, so a fault may
-skip a local holding one; making one allocates. In a method a closure may read
+holding the closure's struct or the function's address, with no destructor, so the jump of a
+fatal error may skip a local holding one; making one allocates. In a method a closure may read
 `self` (and assign its fields): it captures the object as the field `self_`. The class and the
 closure need each other there, so the struct comes before the class with `operator()` declared,
 and its body after the class.
@@ -415,7 +418,8 @@ are rejected.
   of `T` take `+`, `-`, `*` (when each type keeps its type under the operator), comparisons
   (when each type is ordered) and printing. Where the constraints are `int` and `float`, two
   values of `T` also take `/` (a float: `snakehead::param_truediv`, an overload for each), `//` and
-  `%` (a `T`, with CPython's floor semantics for each type), and one takes unary `-`.
+  `%` (a `T`, with CPython's floor semantics for each type), and one takes unary `-`. Where the constraints
+  are `int` and `bool`, two values also take `&`, `|` and `^`.
 - On a cycle of calls a type parameter may be passed on, swapped with another or replaced by a type
   that does not name it, but not made larger: `def f[T](x: T): f([x])` needs `f<Int>`,
   `f<list<Int>>` and so on with no end, where CPython, which has no instances, runs it
@@ -424,8 +428,8 @@ are rejected.
   inferred (`tests/rejects/infer_no_end.py`).
 - A function whose type parameters are all constrained and whose body does not check with them
   left as they are (an operator with a constant, `x * 2` on `T: (int, float)`; a built-in or
-  method of each type) is checked once per combination of its constraints, as mypy checks it
-   (D4): each combination is a function of those concrete types
+  method of each type) is checked once per combination of its constraints, as mypy checks it:
+  each combination is a function of those concrete types
   (`Hir.func.mono`), written as an explicit specialisation of the declared function template
   (`template <> inline snakehead::Int double_<snakehead::Int>(snakehead::Int x)`), so that calls and
   references name their type arguments as for any generic function. The passes after the
@@ -586,7 +590,7 @@ instead, converted at the call ("The host API and the project file").
   does: after `n = n or 10` of an `int | None`, `n` is an int.
 - A field (of self or of a local) narrows as a local does, `if self.next is not None:
   self.next.name`; so does a field path through more objects, `if self.mid.leaf is not None:
-  self.mid.leaf.v`, `isinstance(m.body.shape, Circle)` (item 3). An assignment to a field
+  self.mid.leaf.v`, `isinstance(m.body.shape, Circle)`. An assignment to a field
   of any name on the path (of any object: `m.leaf = None` may be `self.mid.leaf`, `self.mid =
   m` changes what `self.mid.leaf` is), or to the local it starts from, ends it. A call in
   between may change the field without Python's typing seeing it, so each read of a narrowed
@@ -817,10 +821,10 @@ an int, a float, a str, a bytes, a bytearray (the same one: what changes it is s
   Literal type of ints, strs or bools (as its type's value). A dataclass, a heap NamedTuple and
   an exception are objects of their class. Other types are rejected, since `isinstance` could
   not give them back: a `list[int]` (isinstance narrows to `list[Any]`; build the list as a
-  `list[Any]`), a set, an Enum member, a function, a generator, a type object, an
+  `list[Any]`), a set, an Enum member, a function, a generator, an
   instance of a generic class, a host class's object, a value struct (a frozen dataclass or a
   NamedTuple whose fields are all values: a C++ value with no header; its type's descriptor
-  exists, and a box of one, a heap copy tagged with it, is step 2), a Protocol value (an
+  exists, and in a program with dynamic code a copy goes in, in a `snakehead::ValueBox`), a Protocol value (an
   erased `P_of<T>` wrapper, whose descriptor is not the object's class) and a TypedDict (a dict
   in CPython, where `isinstance(x, dict)` holds, but an object of its own type here). A list or dict
   literal where an `Any` is expected is a `list[Any]` or `dict[str, Any]`. Boxing allocates
@@ -965,11 +969,11 @@ the hints it found into the syntax tree, and the checker checks that tree as usu
 - **Before the run**, hints that need no inference are filled: `__eq__(self, other: object) -> bool`,
   `__str__ -> str`, `__init__ -> None`, and an override's parameters and result from the written
   (or host stub) method it overrides.
-- **Not compiled:** an unannotated function never called (a warning, D7). An error instead for
-  one in a module without a main guard, which a host may call (R1).
+- **Not compiled:** an unannotated function never called (a warning). An error instead for
+  one in a module without a main guard, which a host may call.
 - `snakehead check --show-inferred` prints each filled signature and hint; `--emit-annotated` prints
   the source with them written in as text (a test aid);
-  `--write-record FILE` writes the record of them and `--record FILE` reads it (D6: a recorded
+  `--write-record FILE` writes the record of them and `--record FILE` reads it (a recorded
   hint unchanged in the source is inferred again). `tests/infer_test.py` checks the programs of
   `tests/infer` (written without hints): the `--show-inferred` lines, mypy `--strict` over the
   annotated source, the same C++ for P and annotated(P) (comments and place-named temporaries
@@ -1160,11 +1164,11 @@ accepts a value with nothing left and is an AssertionError fault if it ever runs
 definite-return check takes it as the end of the path. So has a union, a `T | None` or an object
 nothing left once `isinstance()`, `is None` or the cases of a `match` have tested each type it may be of
 (`Narrow.nothing_left`); a case counts where its pattern takes every object of the class: `case Rect(w, h):`, `case
-Rect(h=height):`, not `case Rect(1.0, h):` nor one with a guard (`tests/cases/exhausted_cases.py`). Not yet: a bool
-tested against True and False, and the names of `match a, b:`.
+Rect(h=height):`, not `case Rect(1.0, h):` nor one with a guard (`tests/cases/exhausted_cases.py`). Not yet: the
+names of `match a, b:`.
 
 A field (or a field path, `self.cfg.mode`) of a Literal or Enum type narrows by `==`, `!=`
-and `in` a tuple of constants (with its `else`), as a local does (item 3); `not in`
+and `in` a tuple of constants (with its `else`), as a local does; `not in`
 narrows only in its `else`, as for a local. Nothing reads such a field again: it is held as
 its value, so the narrowing holds only while no code of the program's may have run between the
 test and the read, as decided for the item ("no assignment or call between the test
@@ -1286,8 +1290,8 @@ part of it. A call checks its arguments once, then takes the first overload that
 as mypy does, which gives the call's type. The call is the implementation's: the arguments are
 converted to its parameters (`int` to `int | str`), and the result from its type to the
 overload's: `snakehead::overload_member<0>(double_(...))` for a member of its union,
-`snakehead::overload_not_none(find(...))` for an object that may be None, `snakehead::overload_cast` for a
-smaller union, each given the function's name and the types' names. An implementation returning
+`snakehead::overload_not_none(find(...))` for an object that may be None, `snakehead::union_cast` for a
+smaller union, after `snakehead::union_holds`, each given the function's name and the types' names. An implementation returning
 another member than its overload says is a TypeError, which CPython would not notice (SPEC.md 4.3
 row 12): `pick() returned str, but the overload chosen for this call gives int`.
 

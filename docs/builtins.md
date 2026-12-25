@@ -24,8 +24,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - `& | ^ ~ << >>` on ints, and their augmented forms. A negative shift count is a ValueError
   (CPython's); with `--int 64`, `<<` keeps the low 64 bits (`x << 64` is 0), `>>` by 63 or
   more leaves the sign.
-- **Ints have arbitrary precision** by default (SPEC.md 3.3; docs/design/integers.md, "What C9a
-  and C9c built"): every operation, conversion and constant gives CPython's value, a result
+- **Ints have arbitrary precision** by default (SPEC.md 3.3; docs/design/integers.md, "What C9a,
+  C9c and C9b built"): every operation, conversion and constant gives CPython's value, a result
   past ±2**62 becoming a big integer on the heap (`tests/cases/int_big.py`); a literal or a
   constant expression past that is folded exactly and written into the program's data, once
   (`snakehead::int_constant`), so evaluating it allocates nothing (`tests/cases/int_constants.py`).
@@ -65,10 +65,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   `a % b` on ints takes the unsigned remainder where neither operand is negative (no sign to
   put right), and Python's signed one otherwise.
 - `%` and `//` on floats, with CPython's signs (`-7.5 % 2.0` is `0.5`).
-- `abs()` of an int or a float; `abs()` of the most negative int wraps to itself.
+- `abs()` of an int or a float; with `--int 64`, `abs()` of the most negative int wraps to itself.
 - `int(s)` and `float(s)` of a str take Python's syntax (surrounding whitespace, a sign,
-  underscores between digits); another str is a ValueError fault with CPython's message, and
-  with `--int 64` an int beyond 64 bits a catchable ValueError ("int() result does not fit in 64 bits ..."
+  underscores between digits); another str is a ValueError with CPython's message, and
+  with `--int 64` so is an int beyond 64 bits ("int() result does not fit in 64 bits ..."
   SPEC.md 8.1 item 20; `tests/expect/no_bigint/int_str_too_big.py`). `int(s, base)` takes CPython's bases 2 to 36, and 0 with
   a `0x`/`0o`/`0b` prefix (a prefix of another base is a digit only where that base has it, as
   in CPython): another base is CPython's ValueError at run time, catchable; a constant one is
@@ -93,20 +93,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   `final_shift_negative.py`, `default_divide_zero.py`.
 - `assert cond` and `assert cond, "message"`: a failed assert is an AssertionError fault; the
   message, a str, is made only then.
-- **Raising a built-in fault** (decision 2): `raise ValueError("bad")` in any module, and
-  likewise `IndexError`, `KeyError`, `ZeroDivisionError`, `OverflowError`, `RuntimeError`,
-  `TypeError` and `NotImplementedError` (`Stdmods.fault_kinds`), as a bare name, with no argument
-  or with one `str`. It is the runtime call `snakehead::raise_fault<K>(message)`, a fault: it stops
-  the program with CPython's type and message at the line of the `raise`, running the cleanups
-  on the way out. A `KeyError`'s message is its argument's repr, and an empty message prints the
-  type alone, as CPython's traceback does (`tests/expect/raise`). It cannot be caught, by the
-  rules every fault has: `except ValueError` (or any of these names) is rejected by
-  `Check.check_try` (`Builtins.fault_types`), and `except Exception` / `BaseException` around a
-  body that can fault, this call included, directly or in a function it calls, by
-  `Effects.reject_broad_handlers`. A handler of a user exception class is allowed around it, as
-  it would not catch the fault under CPython either. Creating one of these exceptions outside
-  a `raise`, other arguments, and the other built-in exceptions (`raise LookupError(...)`) stay
-  rejected (`tests/rejects/raise_fault_*.py`, `builtin_exception_raised.py`).
+- **Built-in exceptions** are raised, made and caught as in CPython: any class of CPython's hierarchy
+  but the groups, with any positional arguments (a keyword argument is a compile-time error, as CPython
+  raises TypeError). The design is [design/exceptions.md](design/exceptions.md); `tests/cases/catch_builtin.py`,
+  `tests/cases/exception_objects.py`, `tests/expect/raise`.
 - An empty list, dict or set (`[]`, `{}`, `set()`, `dict()`) takes its type from where it goes,
   as mypy does: an annotated variable, a parameter, a field, a declared return type, or the other
   branch of a conditional expression (`ys = [n] if n else []`). `x or y` and
@@ -168,7 +158,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   expression with `key=` are rejected: CPython calls the key between the elements.
 
 The runtime functions for these (`ipow`, `lshift`, `rshift`, `mod` and `floordiv` on doubles,
-`fpow`, `assertion_text`) are in `runtime/` (core.hpp, str.hpp).
+`fpow`) are in `runtime/` (core.hpp, str.hpp).
 
 ## Lists
 
@@ -180,8 +170,8 @@ change), as in Python; `del xs[i]`; `list(xs)`; `sorted(xs)`, `min(xs)`, `max(xs
 ...)` and `max(a, b, ...)` of one type (CPython returns the argument itself, so int and float
 are not mixed). Without `key=`, `sort()`, `sorted()`, `min()` and `max()` of a list order what a
 key may give (below), the missing key being the identity: a list of tuples of ints, floats,
-strs and bools sorts in CPython's order. `remove`, `index` and `count` on dataclass elements are rejected, as `in` is
-(CPython compares their fields).
+strs and bools sorts in CPython's order. `remove`, `index`, `count` and `in` on dataclass elements compare
+their fields ([classes.md](classes.md), "Classes").
 
 - **Order**: `<`, `<=`, `>` and `>=` of two lists of one type (chains of them too), as
   CPython's `list_richcompare` orders them: the first position whose items are not equal
@@ -336,7 +326,7 @@ trailing zeros), and zero padding with a separator (the zeros grouped too, as CP
 them). The compiler checks a written spec as CPython would and rejects it with CPython's reason;
 the runtime's `format_int`, `format_float`, `format_str` and `format_bool` write it. A spec with
 fields of its own (`f"{x:{w}.{p}f}"`) is made when the program runs, after the value, and
-checked then (`snakehead::check_spec`: CPython's ValueError and message).
+checked then (CPython's ValueError and message).
 
 ## bytes and bytearray
 
@@ -380,7 +370,7 @@ handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteA
   `translate` (a table of 256 bytes, or a literal `None`, and the bytes to delete; its table by
   `bytes.maketrans` or `bytearray.maketrans`). `str.encode`.
 - **Sizes**: `bytes(n)`, `bytearray(n)`, `b * n`, `ba * n` and `ba *= n` follow SPEC.md 4.3's
-  memory rule (`check_request`, "Memory" under "Exceptions"): `b * n` past 2**63 - 1 bytes is
+  memory rule (`check_request`): `b * n` past 2**63 - 1 bytes is
   CPython's `OverflowError: repeated bytes are too long`, `bytes(n)` within 33 bytes of it
   `OverflowError: byte string is too large`; above 2**60 bytes a `MemoryError`.
 - **Codecs**: utf-8, ascii and latin-1, by any of CPython's spellings and aliases, looked up as
@@ -443,12 +433,12 @@ handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteA
   read by a job, as a str one);
 - `startswith`/`endswith` of a tuple, `hex(sep)`, `int(b)` of a bytes, `%` formatting of bytes,
   and the other methods (`rfind`, `rindex`, `partition`, `rsplit`, `splitlines`, `center`,
-  `isdigit` and the other tests, `translate`, `maketrans`, `title`, `zfill`, ...);
+  `isdigit` and the other tests, `title`, `zfill`, ...);
 - a bytes or a bytearray where a `list[int]` is expected (they are taken where an argument is
   a bytes-like object; `list(b)` converts).
 
-**Later**: snakehead.ffi's `char` and `char *` map to `bytes` (a pointer into the
-object's NUL-terminated data, for an argument) and a bytearray for writable buffers.
+With snakehead.ffi a `char *` argument takes a `bytes` (a pointer to the object's NUL-terminated
+data), and `ffi.from_buffer` lends a bytearray's bytes for C to write ([hosts.md](hosts.md)).
 
 ## Tuples
 
@@ -634,13 +624,14 @@ their facts in `Builtin_facts` (`tests/cases/builtins_more.py`):
   (`set_line_sink`, a host collecting each thread's lines) gets a line once its newline is
   written. In the browser build without node each write is shown as a line of its own.
 
-- `round(x)` of a float is an int, a half to even (nan a ValueError, an infinity or a value
-  beyond 64 bits an OverflowError: a conversion); of an int, the int. `round(x, n)` of a float is x correctly
+- `round(x)` of a float is an int, a half to even (nan a ValueError, an infinity an
+  OverflowError, and with `--int 64` a value beyond 64 bits too: a conversion); of an int, the int.
+  `round(x, n)` of a float is x correctly
   rounded to n decimal places on its exact binary value, a half to even, as CPython's
   `double_round` gives it (`round(2.675, 2)` is 2.67); the runtime takes the exact decimal
   expansion and reads the rounded digits back (`snk_float_round`, `runtime/src/core_number.cpp`).
-  `round(n, k)` of an int rounds to a multiple of `10 ** -k`, a half to even; a result beyond 64
-  bits wraps modulo 2**64, as int arithmetic does (CPython gives a bigger int; SPEC.md 8.1 item 20). `round(x, None)` is `round(x)`.
+  `round(n, k)` of an int rounds to a multiple of `10 ** -k`, a half to even; with `--int 64` a result
+  beyond 64 bits wraps modulo 2**64, as int arithmetic does (CPython gives a bigger int; SPEC.md 8.1 item 20). `round(x, None)` is `round(x)`.
 - `divmod(a, b)`: `(a // b, a % b)` of ints, or of floats where either is one, by the same
   rules (and faults) as `//` and `%`.
 - `pow(a, b)` is `a ** b`; `pow(a, b, m)` of ints is computed modulo m (64-bit products done in
@@ -763,8 +754,8 @@ checks it. A value of one is stored in its width:
 - storing an `int` is explicit, as mypy requires: `i32(x)` keeps `x` modulo the width, the same
   as `wrap_i32(x)` (`WrapFixed`; a constant is wrapped by the compiler). A literal above
   2**63 - 1, up to 2**64 - 1, is accepted as the argument of `u64(...)` (bitboard masks:
-  `u64(0xFF00000000000000)`); `u64(1 << 63)` and `u64(2**63)` compute an int first, which has
-  64 bits, so they are written as the literal;
+  `u64(0xFF00000000000000)`); `u64(1 << 63)` and `u64(2**63)` give the same, but with
+  `--int 64` they compute an int of 64 bits first, so the literal is written there;
 - a tuple literal (`(u8(255), u8(1))` is a `tuple[u8, u8]`, so its items and an unpacking of
   it keep the type), a conditional expression whose branches are of one fixed type, and
   `max()`/`min()` of arguments of one fixed type keep it, as CPython keeps the object. A
@@ -789,13 +780,10 @@ checks it. A value of one is stored in its width:
   `d[m] = v` stores the key and asks for `int(m)`. Taken as an index (`xs.pop(m)`, `xs.insert(m, v)`, `xs[m]`,
   `s.zfill(m)`), one above 2**63 - 1 is an OverflowError fault, where CPython raises
   IndexError or OverflowError;
-- `int(x)` gives a plain int; of a `u64` above 2**63 - 1, which no 64-bit int holds, it is an
-  OverflowError fault (`snakehead::widen_u64`), where CPython gives the big int (documented;
-  `tests/expect/fixed`). So are what read a u64 as an int and give an int: `round()`, `abs()`,
-  `divmod()`, `**` and `pow(m, e, mod)` of one above 2**63 - 1 (until `int` has arbitrary
-  precision). `round(x)` of a fixed-width integer is a plain int, as CPython's
-  `int.__round__` gives, so it no longer wraps. `abs(i64(-2**63))` and `divmod(i64(-2**63),
-  -1)` wrap as `abs(-2**63)` of an int does (`-2**63`; SPEC.md 8.1 item 20);
+- `int(x)` gives a plain int, and so do `round()`, `abs()`, `divmod()`, `**` and `pow(m, e, mod)`,
+  with CPython's value. With `--int 64` each of them of a `u64` above 2**63 - 1, which no 64-bit int
+  holds, is an OverflowError (`tests/expect/no_bigint/u64_above_int.py`), and `abs(i64(-2**63))` and
+  `divmod(i64(-2**63), -1)` wrap as `abs(-2**63)` of an int does (`-2**63`; SPEC.md 8.1 item 20);
 - `f32(x)` rounds to the nearest float (OverflowError for a finite value beyond its range), and
   arithmetic on an `f32` gives a plain `float`, so `x += 1.0` on an `f32` target is rejected;
 - a local, field or constant first assigned `i32(...)` is an `i32`, and so is a list, set, dict
