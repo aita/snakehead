@@ -1445,7 +1445,8 @@ SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool still_object(T v, const cha
 }
 
 // A step of the collector's work, when no script code runs (script_depth() == 0; false, and
-// nothing done, otherwise): snakehead::gc::collect_step(). Called between frames.
+// nothing done, otherwise): snakehead::gc::collect_step(). Called between frames, on the thread that runs the program: on another
+// it takes a step of that thread's own heap alone, and the heap that threads share is not collected by it.
 bool collect_step();
 // The same for a host with a time to give, a part of a frame: about `ns` nanoseconds at most, however much
 // is live or was allocated (snakehead::gc::collect_within(): a host that gives too little sees the heap
