@@ -1188,8 +1188,13 @@ void set_text_args(BaseException* e, const char* text, std::size_t size)
         e->args_ = nullptr;
         return;
     }
+    set_str_args(e, str(std::string_view(text, size)));
+}
+
+void set_str_args(BaseException* e, const str& text)
+{
     tuple_of<Any> args;
-    args.append(box(str(std::string_view(text, size))));
+    args.append(box(text));
     e->args_ = stored(e, static_cast<Object*>(args.object()));
 }
 

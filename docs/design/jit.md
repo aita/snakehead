@@ -120,8 +120,28 @@ ratios use the fastest. `nbody`, `bintrees` and `aobench` are bench/'s programs 
   section 9 (in four of them where every name is an `Any`). The JIT has not been measured against it again.
 - `generators`, `strings` and `big` are 7 to 9% slower than interpreted: they leave the compiled code
   every iteration. That is the worst case of this design in these programs.
-- `exceptions` takes 46 ms on the VM, with or without the JIT, against CPython's 7: raising is the
-  VM's cost, not the JIT's.
+- `exceptions` took 46 ms on the VM then, with or without the JIT, against CPython's 7. Raising was a
+  `longjmp` and an entry of the runtime for each; since exceptions are pending values
+  ([exceptions.md](exceptions.md)) it is a return from the dispatch loop: "Exceptions" below.
+
+**Exceptions** (2026-12-25, another machine of the same kind; `bench/vm_jit/excs.py`, 100,000 rounds of
+each, half of them raising; the fastest of 9 runs and the median, milliseconds, no JIT). A raise and
+its handler (`item`) were about 2,200 instructions and are 1,450, most of them in five allocations: the exception, its
+`args` (an object, its items and the text) and the traceback's entry. A small allocation in the mini
+collector is about 100 instructions on a desktop now, where it was 250 (a mask of the sizes that have free
+blocks, the first arena tried at once, the usual block taken without a call), an exception made of a str keeps that str
+where it copied it, and the line of a traceback's entry is found by halving.
+
+| ms | before | now | CPython 3.14.6 |
+|---|---|---|---|
+| item: `xs[i]` past the end | 9.7 (10.6) | 7.8 (9.3) | 6.1 (7.3) |
+| key: a dict without the key | 9.1 (10.1) | 6.9 (7.8) | 5.6 (7.5) |
+| here: `raise` in the frame that catches | 9.2 (10.0) | 6.4 (8.4) | 6.4 (7.7) |
+| called: one frame below | 12.7 (14.7) | 10.2 (11.8) | 10.6 (14.6) |
+| deep: ten frames below | 40.2 (48.8) | 36.6 (42.5) | 64.1 (74.6) |
+| own: a class of the program's, with a field | 9.8 (12.9) | 7.9 (10.0) | 20.0 (21.2) |
+| cleanup: past a `finally` | 12.4 (14.8) | 10.1 (13.2) | 26.0 (32.3) |
+| untyped: `item` in dynamic code | 7.5 (9.2) | 5.8 (6.5) | 6.0 (9.1) |
 
 **The interpreter pays too.** A `--jit` build with `SNAKEHEAD_VM_JIT=off` is 6.5% slower than one
 without (geometric mean, 11 runs): the loop tests a flag at each instruction. A plain build has
