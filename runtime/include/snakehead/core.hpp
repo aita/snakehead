@@ -55,10 +55,12 @@
 #define SNAKEHEAD_COLD __declspec(noinline)
 #define SNAKEHEAD_NOINLINE __declspec(noinline)
 #define SNAKEHEAD_INLINE __forceinline
+#define SNK_EMPTY_MEMBER [[msvc::no_unique_address]]   // (a member of an empty type takes no room)
 #else
 #define SNAKEHEAD_COLD [[gnu::cold]] [[gnu::noinline]]
 #define SNAKEHEAD_NOINLINE [[gnu::noinline]]
 #define SNAKEHEAD_INLINE __attribute__((always_inline)) inline
+#define SNK_EMPTY_MEMBER [[no_unique_address]]
 #endif
 
 // `inline` is written out on every function defined inside a class here that is not a template's.

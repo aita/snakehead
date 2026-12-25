@@ -1534,7 +1534,9 @@ list<Any> namedtuple_items(const Any& a, const ClassTable* t);
 bool is_plain_tuple(const Any& a) { return a.type() == &tuple_type; }
 bool is_tuple(const Any& a) { return is_plain_tuple(a) || namedtuple_table(a) != nullptr; }
 bool is_seq(const Any& a) { return is_list(a) || is_tuple(a); }
-bool is_sdict(const Any& a) { return a.type() == &DictObject<str, Any>::descriptor; }
+// a dict of dynamic code that typed code took as a dict[str, Any]: that dict (take_strs)
+Object* successor_of(const Any& a);
+bool is_sdict(const Any& a) { return a.type() == &DictObject<str, Any>::descriptor || successor_of(a) != nullptr; }
 // a frozenset: a set's object under another descriptor, so that its box tells it
 const Descriptor frozenset_desc = detail::runtime_descriptor<SetObj>("frozenset");
 bool is_frozenset(const Any& a) { return a.type() == &frozenset_desc; }
@@ -1611,7 +1613,11 @@ Any change_typed(const Any& a, F&& f)
     splice(a, nullptr, nullptr, Int(1), items);
     return r;
 }
-dict<str, Any> sdict_of(const Any& a) { return dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(a.object())); }
+dict<str, Any> sdict_of(const Any& a)
+{
+    Object* const now = successor_of(a);
+    return dict<str, Any>::of_object(static_cast<DictObject<str, Any>*>(now != nullptr ? now : a.object()));
+}
 SetObj* set_obj(const Any& a) { return static_cast<SetObj*>(a.object()); }
 RangeObj* range_obj(const Any& a) { return static_cast<RangeObj*>(a.object()); }
 DynIterator* dyn_iter(const Any& a) { return static_cast<DynIterator*>(a.object()); }
@@ -1620,7 +1626,8 @@ FuncObj* func_obj(const Any& a) { return static_cast<FuncObj*>(a.object()); }
 // (of a typed field's list, the list it was read from)
 const Object* identity(const Any& v)
 {
-    return is_func(v) ? func_obj(v)->closure(func_obj(v)) : is_field_list(v) ? static_cast<FieldList*>(v.object())->of : v.object();
+    return is_func(v) ? func_obj(v)->closure(func_obj(v)) : is_field_list(v) ? static_cast<FieldList*>(v.object())->of
+           : is_sdict(v) ? sdict_of(v).object() : v.object();
 }
 Any view_dict(const Any& a) { return static_cast<ViewObj<0>*>(a.object())->dict; }
 
@@ -2423,6 +2430,7 @@ std::int64_t py_hash(const Any& a, const char* as)
 // A key of a dict of dynamic code: an Any, hashed and compared as CPython does (1, 1.0 and True
 // are one key; a list is unhashable). dict.hpp's table finds these by argument-dependent lookup.
 struct AnyKey {
+    using becomes = void;   // (dict.hpp, Successor)
     Any a;
     void trace_fields(Tracer& t) const { trace(t, a); }
     // (dict.hpp: the same object; of a number it says no, and == decides)
@@ -2456,14 +2464,104 @@ Any box(const AnyKey& k) { return k.a; }   // a KeyError's args hold the key its
 namespace {
 
 using ADict = dict<AnyKey, Any>;
-bool is_adict(const Any& a) { return a.type() == &DictObject<AnyKey, Any>::descriptor; }
+Object* successor_of(const Any& a)
+{
+    return a.type() != &DictObject<AnyKey, Any>::descriptor ? nullptr
+           : static_cast<DictObject<AnyKey, Any>*>(a.object_unchecked())->successor.word().load(std::memory_order_acquire);
+}
+bool is_adict(const Any& a) { return a.type() == &DictObject<AnyKey, Any>::descriptor && successor_of(a) == nullptr; }
 Any box_adict(const ADict& d) { return Any::of_object(&DictObject<AnyKey, Any>::descriptor, d.object()); }
 bool is_dict(const Any& a) { return is_adict(a) || is_sdict(a); }
 ADict adict_of(const Any& a) { return ADict::of_object(static_cast<DictObject<AnyKey, Any>*>(a.object())); }
 
+// Whether each key of a dict of dynamic code is a str; if so *out is the dict as a dict[str, Any]. With `take`
+// both are one dict from then on: the entries are in the new one, and the old object names it as its
+// successor, so that whoever has the old one reads and changes the new one. It takes no other key then.
+bool take_strs(const Any& a, bool take, dict<str, Any>* out, Any* bad = nullptr)
+{
+    const ADict d = adict_of(a);
+    auto* const old = static_cast<DictObject<AnyKey, Any>*>(d.object());
+    const dict<str, Any> made;
+    const LockedWrite hold(old);   // (another thread's operation on it is before all this, or after: meets_successor)
+    if (old->successor.word().load(std::memory_order_relaxed) != nullptr) {
+        *out = sdict_of(a);
+        return true;
+    }
+    const auto& entries = old->table.entries;
+    for (std::size_t i = 0; i < entries.size(); i++)
+        if (const auto e = entries[i]; e.live && e.key.a.kind() != Kind::Str) {
+            if (bad != nullptr)
+                *bad = e.key.a;
+            return false;
+        }
+    // each entry at its place, the dead ones too: an iterator may be under way
+    std::vector<str> holes;
+    for (std::size_t i = 0; i < entries.size(); i++) {
+        const auto e = entries[i];
+        if (e.live) {
+            made.set(str_of(e.key.a), e.value);
+        } else if (take) {
+            std::size_t n = i;
+            str hole;
+            do {
+                hole = str("\x01" + std::to_string(n));
+                n += entries.size();
+            } while (old->table.find(AnyKey{of_str(hole)}) >= 0);
+            made.set(hole, Any());
+            holes.push_back(hole);
+        }
+    }
+    for (const str& hole : holes)
+        made.erase(hole);
+    *out = made;
+    if (take) {
+        old->successor.word().store(stored(old, made.object()), std::memory_order_release);
+        old->table.clear();
+    }
+    return true;
+}
+
 // -- dicts of either kind (a dict[str, Any] from typed code, a dict of any key from dynamic code) --
 
-std::int64_t dict_len(const Any& d) { return is_adict(d) ? adict_of(d).size().value() : sdict_of(d).size().value(); }
+// An operation on a dict of dynamic code that did not find what it asked for, or wrote: whether the dict became a
+// dict[str, Any] meanwhile, by another thread or by an __eq__ that it ran. It is done again then, on that one.
+bool meets_successor(const Any& d) { return successor_of(d) != nullptr; }
+
+std::int64_t dict_len(const Any& d)
+{
+    if (is_adict(d))
+        if (const std::int64_t n = adict_of(d).size().value(); n != 0 || !meets_successor(d))
+            return n;
+    return sdict_of(d).size().value();
+}
+
+bool item_equal(const Any& a, const Any& b);
+list<Any> dict_list(const Any& d, int what);
+// The key of a dict[str, Any] that `key` is: itself, a str, or the one that an object with a __hash__ and an __eq__ of
+// its own (a StrEnum's member) equals, which is looked for among all. False where there is none, or an exception is
+// pending (an unhashable key's, a method's).
+bool sdict_key(const Any& d, const Any& key, str& out)
+{
+    if (key.kind() == Kind::Str) [[likely]] {
+        out = str_of(key);
+        return true;
+    }
+    const std::int64_t h = py_hash(key, "dict key");
+    if (raised() || !has_table(key))
+        return false;
+    for (const Any& k : dict_list(d, 0)) {   // (as they are now: an __eq__ may change the dict)
+        if (py_hash(k, "dict key") != h)
+            continue;
+        const bool same = item_equal(key, k);
+        if (raised())
+            return false;
+        if (same) {
+            out = str_of(k);
+            return true;
+        }
+    }
+    return false;
+}
 
 // Most keys are strs and small ints, whose hash and == run no code of the program and raise nothing. These find one in a
 // dict of any key that no other thread reaches, at once: the hash and the position; `ask` where the general way must.
@@ -2478,8 +2576,8 @@ SNK_AT_ONCE AnyTable* own_table(const Any& a)
     if (a.type() != &DictObject<AnyKey, Any>::descriptor)
         return nullptr;
     auto* const d = static_cast<DictObject<AnyKey, Any>*>(a.object_unchecked());
-    // (the header's type too: a dict that gave its table away keeps the descriptor)
-    return d->type == &DictObject<AnyKey, Any>::gc_type && !snakehead::detail::shared_now(d) ? &d->table : nullptr;
+    // (one that became a dict[str, Any] keeps the descriptor)
+    return d->successor.word().load(std::memory_order_relaxed) == nullptr && !snakehead::detail::shared_now(d) ? &d->table : nullptr;
 }
 struct Place {
     std::int64_t at, hash;
@@ -2532,16 +2630,17 @@ void put_at(AnyTable& t, const Place& p, const Any& key, const Any& v)
     (void)t.put(-1, static_cast<std::uint64_t>(p.hash), AnyKey{key}, v);
 }
 
-// d[key]'s value, or none; a dict[str, Any] has no other key (but an unhashable one is an error)
+// d[key]'s value, or none; an unhashable key is an error
 std::optional<Any> dict_find(const Any& d, const Any& key)
 {
     if (const AnyTable* const t = own_table(d))
         if (const Place p = place_of(*t, key); p.at != AnyTable::ask)
             return p.at < 0 ? std::nullopt : std::optional<Any>(t->entries[static_cast<std::size_t>(p.at)].value);
     if (is_adict(d))
-        return adict_of(d).found(AnyKey{key});
-    (void)py_hash(key, "dict key");
-    return key.kind() == Kind::Str ? sdict_of(d).found(str_of(key)) : std::nullopt;
+        if (const std::optional<Any> v = adict_of(d).found(AnyKey{key}); v || raised() || !meets_successor(d))
+            return v;
+    str k;
+    return sdict_key(d, key, k) ? sdict_of(d).found(k) : std::nullopt;
 }
 
 void dict_set(const Any& d, const Any& key, const Any& v)
@@ -2551,22 +2650,35 @@ void dict_set(const Any& d, const Any& key, const Any& v)
             return put_at(*t, p, key, v);
     if (is_adict(d)) {
         adict_of(d).set(AnyKey{key}, v);
-        return;
+        if (raised() || !meets_successor(d))
+            return;
     }
-    if (key.kind() != Kind::Str)
-        return type_error(std::string("a dict[str, Any] takes str keys, not ") + type_name(key));
-    sdict_of(d).set(str_of(key), v);
+    str k;
+    const bool there = sdict_key(d, key, k);
+    if (raised())
+        return;
+    if (!there)
+        return type_error(std::string("this dict takes str keys only, not ") + type_name(key) + ": typed code holds it as a dict[str, Any] (give typed code dict(...) of it)");
+    sdict_of(d).set(k, v);
 }
 
 bool dict_del(const Any& d, const Any& key)
 {
     if (is_adict(d)) {
-        adict_of(d).erase(AnyKey{key});   // (raises the KeyError itself: the key is hashed once)
-        return true;
+        if (dict_len(d) == 0)
+            (void)py_hash(key, "dict key");   // (an empty dict's pop() asks for none, its del does)
+        if (raised())
+            return true;   // (the caller finds it pending)
+        const Any was = adict_of(d).pop(AnyKey{key}, unbound());
+        if (raised() || was.type() != &unbound_desc)
+            return true;
+        if (!meets_successor(d))
+            return false;
     }
-    if (!dict_find(d, key))
-        return false;
-    sdict_of(d).erase(str_of(key));
+    str k;
+    if (!sdict_key(d, key, k) || !sdict_of(d).contains(k))
+        return raised();   // (pending: the caller finds it)
+    sdict_of(d).erase(k);
     return true;
 }
 
@@ -2574,6 +2686,7 @@ bool dict_del(const Any& d, const Any& key)
 list<Any> dict_list(const Any& d, int what)
 {
     list<Any> out;
+    const bool was_adict = is_adict(d);
     auto add = [&](const Any& k, const Any& v) {
         if (what == 0)
             out.append(k);
@@ -2588,7 +2701,7 @@ list<Any> dict_list(const Any& d, int what)
     else
         for (auto [k, v] : sdict_of(d).items())
             add(of_str(k), v);
-    return out;
+    return out.size() == Int(0) && was_adict && meets_successor(d) ? dict_list(d, what) : out;
 }
 
 void key_error(const Any& key) { detail::raise_key_of(AnyKey{key}); }
@@ -4444,17 +4557,32 @@ Any dict_method(const Any& self, std::string_view name, const Any* args, std::si
 {
     if (is_adict(self)) {   // one lookup, one __hash__ an operation, as CPython's
         const ADict d = adict_of(self);
-        if (name == "pop" && n == 1)
-            return d.pop(AnyKey{args[0]});
-        if (name == "pop" && n == 2)
-            return d.pop(AnyKey{args[0]}, args[1]);
-        if (name == "setdefault" && (n == 1 || n == 2))
-            return d.setdefault(AnyKey{args[0]}, n == 2 ? args[1] : Any());
+        const auto again = [&] { return !raised() && meets_successor(self); };
+        if (name == "pop" && (n == 1 || n == 2)) {
+            const Any v = d.pop(AnyKey{args[0]}, unbound());
+            if (again() && v.type() == &unbound_desc)
+                return dict_method(self, name, args, n);
+            if (raised() || v.type() != &unbound_desc)
+                return v;
+            if (n == 2)
+                return args[1];
+            return key_error(args[0]), Any();
+        }
+        if (name == "setdefault" && (n == 1 || n == 2)) {
+            const Any v = d.setdefault(AnyKey{args[0]}, n == 2 ? args[1] : Any());
+            return again() ? dict_method(self, name, args, n) : v;
+        }
         if (name == "update" && n == 1 && is_adict(args[0])) {
             d.update(adict_of(args[0]));
-            return Any();
+            return again() || (!raised() && meets_successor(args[0])) ? dict_method(self, name, args, n) : Any();
+        }
+        if (name == "clear" && n == 0) {
+            d.clear();
+            return again() ? dict_method(self, name, args, n) : Any();
         }
         if (name == "popitem" && n == 0) {
+            if (d.size() == 0 && again())
+                return dict_method(self, name, args, n);
             if (d.size() == 0)
                 return detail::raise_key_of(str("popitem(): dictionary is empty")), Any();
             const auto [k, v] = d.popitem();
@@ -4467,22 +4595,24 @@ Any dict_method(const Any& self, std::string_view name, const Any* args, std::si
     }
     if (name == "pop" && (n == 1 || n == 2)) {
         // (of a dict[str, Any]: an adict's is above; one operation, T7)
-        (void)py_hash(args[0], "dict key");
-        if (raised())
-            return Any();
-        if (args[0].kind() == Kind::Str) {
-            const auto taken = sdict_of(self).pop_or_none(str_of(args[0]));
+        str k;
+        if (sdict_key(self, args[0], k)) {
+            const auto taken = sdict_of(self).pop_or_none(k);
             if (const Any* v = std::get_if<0>(&taken))
                 return *v;
         }
+        if (raised())
+            return Any();
         if (n == 2)
             return args[1];
         return key_error(args[0]), Any();
     }
     if (name == "setdefault" && (n == 1 || n == 2)) {
         const Any v = n == 2 ? args[1] : Any();
-        if (args[0].kind() == Kind::Str)
-            return sdict_of(self).setdefault(str_of(args[0]), v);
+        if (str k; sdict_key(self, args[0], k))
+            return sdict_of(self).setdefault(k, v);
+        if (raised())
+            return Any();
         dict_set(self, args[0], v);   // (its TypeError)
         return v;
     }
@@ -4492,10 +4622,7 @@ Any dict_method(const Any& self, std::string_view name, const Any* args, std::si
         return Any::of_object(name == "keys" ? &ViewObj<0>::descriptor : name == "values" ? &ViewObj<1>::descriptor : &ViewObj<2>::descriptor, o);
     }
     if (name == "clear" && n == 0) {
-        if (is_adict(self))
-            adict_of(self).clear();
-        else
-            sdict_of(self).clear();
+        sdict_of(self).clear();
         return Any();
     }
     if (name == "copy" && n == 0)
@@ -6494,7 +6621,7 @@ void not_supported(const char* what) { return not_yet(what); }
 
 bool repr_dynamic(std::string& out, const Any& a)
 {
-    if (!is_adict(a) && !is_set(a) && view_kind(a) < 0 && !is_range(a) && !is_bound(a) && !is_native_bound(a) && !is_func(a)
+    if (a.type() != &DictObject<AnyKey, Any>::descriptor && !is_set(a) && view_kind(a) < 0 && !is_range(a) && !is_bound(a) && !is_native_bound(a) && !is_func(a)
         && !has_table(a))
         return false;
     // (an object without a __repr__: object's, which the caller writes)
@@ -6507,13 +6634,11 @@ bool repr_dynamic(std::string& out, const Any& a)
 namespace {
 bool str_dict(const Any& a, dict<str, Any>& out)
 {
-    if (!is_adict(a))
+    if (is_adict(a))
+        return take_strs(a, true, &out);
+    if (successor_of(a) == nullptr)
         return false;
-    for (auto [k, v] : adict_of(a).items()) {
-        if (k.a.kind() != Kind::Str)
-            return false;
-        out.set(str_of(k.a), v);
-    }
+    out = sdict_of(a);
     return true;
 }
 }  // namespace
@@ -6523,6 +6648,12 @@ static char pairs_of(const Any& a, DynPair pair, void* data)
 {
     if (is_set(a))
         return 's';
+    if (successor_of(a) != nullptr) {
+        if (pair != nullptr)
+            for (auto [k, v] : sdict_of(a).stable().items())
+                pair(data, of_str(k), v);
+        return 'd';
+    }
     if (!is_adict(a))
         return 0;
     if (pair != nullptr) {
@@ -6558,7 +6689,7 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
     case Op::IMod: case Op::IPow: case Op::ILShift: case Op::IRShift: case Op::IAnd: case Op::IOr: case Op::IXor:
         return inplace(static_cast<Op>(static_cast<int>(op) - static_cast<int>(Op::IAdd)), x[0], x[1]);
     case Op::Is: case Op::IsNot: {
-        const bool same = x[0].type() == x[1].type()
+        const bool same = is_sdict(x[0]) && is_sdict(x[1]) ? identity(x[0]) == identity(x[1]) : x[0].type() == x[1].type()
                           && (x[0].object() != nullptr || x[1].object() != nullptr ? identity(x[0]) == identity(x[1])
                               : x[0].kind() == Kind::None || equal(x[0], x[1])
                                     || (x[0].kind() == Kind::Float && std::isnan(x[0].float_value()) && std::isnan(x[1].float_value())));
@@ -6948,7 +7079,7 @@ bool is_fixed(const Descriptor* type)
 Answer* make_answer(const Descriptor* type, const Site& s, Object* o)
 {
     const std::string_view name(s.name, s.size);
-    Answer* a = new Answer{type, s.hash, Answer::Nothing, false, 0, 0, -1, nullptr, nullptr, nullptr, s.name, nullptr};
+    Answer* a = new Answer{type, &missing_desc, s.hash, Answer::Nothing, false, 0, 0, -1, nullptr, nullptr, nullptr, nullptr, s.name, nullptr};
     const auto offset_of = [&](const Any* at) { return static_cast<std::int32_t>(reinterpret_cast<const char*>(at) - reinterpret_cast<const char*>(o)); };
     for (const Descriptor* d = type; d != nullptr; d = d->base)
         if (const ClassTable* t = table_of(d); t != nullptr && t->extras != nullptr) {
@@ -6968,6 +7099,8 @@ Answer* make_answer(const Descriptor* type, const Site& s, Object* o)
         a->what = is_fixed(type) ? Answer::Fixed : f->slot != nullptr ? Answer::Slot : Answer::ByCall;
         if (f->slot != nullptr)
             a->offset = offset_of(f->slot(o));
+        if (a->what == Answer::Slot)
+            a->slots = type;
         return a;
     }
     const ClassMember m = find_member(type, name);
@@ -6980,6 +7113,7 @@ Answer* make_answer(const Descriptor* type, const Site& s, Object* o)
     } else if (m.attr != nullptr) {   // (a property goes before the object's own attributes, which cannot have its name)
         a->field = m.attr;
         a->what = m.attr->set == &property_set ? Answer::ByCall : Answer::OfClass;
+        a->global = m.attr->global;
     }
     return a;
 }
@@ -7026,7 +7160,7 @@ bool extra_at(const Answer* a, const Site& s, const Any& o, Any& out)
 
 }  // namespace
 
-constinit const Answer no_answer{&missing_desc, 0, Answer::Nothing, false, 0, 0, -1, nullptr, nullptr, nullptr, "", nullptr};
+constinit const Answer no_answer{&missing_desc, &missing_desc, 0, Answer::Nothing, false, 0, 0, -1, nullptr, nullptr, nullptr, nullptr, "", nullptr};
 
 Any arith(Op op, Any a, Any b)
 {
@@ -7160,7 +7294,8 @@ Int index_value(Any a)
     return v;
 }
 
-Any getattr_of(const Site& s, Any o)
+namespace {
+[[gnu::noinline]] Any getattr_by_answer(const Site& s, Any o)
 {
     const Answer* const a = answer_of(s, o);
     switch (a->what) {
@@ -7177,8 +7312,18 @@ Any getattr_of(const Site& s, Any o)
     }
     return run(Op::GetAttr, std::string_view(s.name, s.size), {o});
 }
+}  // namespace
 
-void setattr(const Site& s, Any o, Any v)
+Any getattr_of(const Site& s, Any o)
+{
+    // a class attribute of the class seen last, of an object without attributes of its own
+    if (const Answer* const a = s.last.load(std::memory_order_acquire); a->type == o.type() && a->global != nullptr) [[likely]]
+        if (const Any* const own = extras_at(a, o); own == nullptr || load(*own).is_none()) [[likely]]
+            return load(*a->global);
+    return getattr_by_answer(s, o);
+}
+
+void setattr_of(const Site& s, Any o, Any v)
 {
     const Answer* const a = answer_of(s, o);
     Object* const p = o.object_unchecked();
@@ -7458,21 +7603,19 @@ list<str> to_list_str(const Any& a)
     return list_copy<str>(a, "list[str]", [](const Any& x, bool& ok) { ok = x.kind() == Kind::Str; return ok ? str_of(x) : str(); });
 }
 
-dict<str, Any> to_dict(const Any& a)
+static dict<str, Any> strs_dict(const Any& a, bool take)
 {
     if (is_sdict(a))
         return sdict_of(a);
     if (!is_adict(a))
         return expected(a, "dict[str, Any]"), unfilled<dict<str, Any>>();
-    // a dict of dynamic code where a dict[str, Any] is expected: a copy, its keys strs
     dict<str, Any> out;
-    for (auto [k, v] : adict_of(a).items()) {
-        if (k.a.kind() != Kind::Str)
-            return detail::raise_narrowed_type(detail::NarrowForm::narrowed, "a key", "str", nullptr, 0, type_name(k.a)), out;
-        out.set(str_of(k.a), v);
-    }
+    if (Any bad; !take_strs(a, take, &out, &bad))
+        detail::raise_narrowed_type(detail::NarrowForm::narrowed, "a key", "str", nullptr, 0, type_name(bad));
     return out;
 }
+dict<str, Any> to_dict(const Any& a) { return strs_dict(a, true); }
+dict<str, Any> to_dict_read(const Any& a) { return strs_dict(a, false); }
 
 }  // namespace snakehead::dyn
 

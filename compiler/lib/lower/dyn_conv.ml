@@ -126,7 +126,8 @@ let held_args (xs : string list) =
 
 (* The same, and what becomes of the list a typed one is made of (Hir.lent) *)
 let lent_text (l : lent) (t : ty) (v : string) =
-  if l = LRead || not (has_typed_list t) then to_text t v
+  if l = LRead && t = TDict (TStr, TAny) then Some (Printf.sprintf "snakehead::dyn::to_dict_read(%s)" v)
+  else if l = LRead || not (has_typed_list t) then to_text t v
   else
     let how = match l with LKeep -> "Keep" | LRead -> "Read" | LHold -> "Hold" | LBack -> "Back" | LRefuse -> "Refuse" in
     Option.map (Printf.sprintf "snakehead::dyn::given<snakehead::dyn::Given::%s>(%s, [](const snakehead::Any& v) -> %s { return %s; })" how v (cty t))
