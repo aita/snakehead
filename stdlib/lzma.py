@@ -29,7 +29,7 @@ from _lzma import (
     LZMAError, MF_BT2, MF_BT3, MF_BT4, MF_HC3, MF_HC4, MODE_FAST, MODE_NORMAL, PRESET_DEFAULT,
     PRESET_EXTREME, compress, decompress, is_check_supported,
 )
-from compression._streams import CompressedFile, DecompressReader, Decoder, check_text, underlying
+from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
 from snakehead_files import PathLike
 
 __all__ = [
@@ -196,5 +196,5 @@ def open(filename: str | PathLike | _BinaryBase, mode: str = "rb", *, format: in
     text = check_text(mode, encoding, errors, newline, "'")
     file = LZMAFile(filename, mode.replace("t", ""), format=format, check=check, preset=preset, filters=filters)
     if text:
-        return io.TextIOWrapper(file, encoding, errors, newline)
+        return as_text(file, encoding, errors, newline)
     return file

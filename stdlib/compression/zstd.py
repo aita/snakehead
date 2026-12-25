@@ -20,7 +20,7 @@ from _zstd import (
     ZstdCompressor, ZstdDecompressor, ZstdDict, ZstdError, compress, decompress, finalize_dict,
     get_frame_info, get_frame_size, train_dict, zstd_version, zstd_version_info,
 )
-from compression._streams import CompressedFile, DecompressReader, Decoder, check_text, underlying
+from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, underlying
 from snakehead_files import PathLike
 
 __all__ = [
@@ -191,5 +191,5 @@ def open(file: str | PathLike | _BinaryBase, /, mode: str = "rb", *, level: int 
     text = check_text(mode, encoding, errors, newline, '"')
     binary = ZstdFile(file, mode.replace("t", ""), level=level, options=options, zstd_dict=zstd_dict)
     if text:
-        return io.TextIOWrapper(binary, encoding, errors, newline)
+        return as_text(binary, encoding, errors, newline)
     return binary
