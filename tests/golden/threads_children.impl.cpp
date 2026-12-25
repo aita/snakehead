@@ -88,7 +88,8 @@ void Runs::run()
             SNK_WITH(tmp_1, 18, ::snk::subprocess::_snk_class_Popen_str* p) {
                         SNK_KEEP(p);
                 auto held = p->communicate(Optional<str>{py::some, text},
-                        Optional<double>{py::nothing});  SNK_KEEP(held);
+                        std::variant<double, Int, std::monostate>{std::in_place_index<2>});
+                        SNK_KEEP(held);
                 auto& [out_, err] = held;  SNK_CHECK(19);
                 py::store(this, this->right,
                         py::stored<Int>(this, py::load(this->right) +
@@ -108,7 +109,8 @@ void Runs::run()
                     std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
                     std::in_place_index<2>}, Optional<dict<str, str>>{py::nothing},
                     Optional<bool>{py::nothing}, Optional<Int>{py::nothing}, 0, true, false,
-                    Optional<list<Int>>{py::nothing}, Optional<double>{py::nothing},
+                    Optional<list<Int>>{py::nothing},
+                    std::variant<double, Int, std::monostate>{std::in_place_index<2>},
                     Optional<bool>{py::nothing}, Optional<str>{py::nothing},
                     Optional<str>{py::nothing}, Optional<Int>{py::nothing},
                     Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, -1, -1,
@@ -135,7 +137,8 @@ SNK_SMALL void Waits::run()
     SNK_DEF("run", 30, void);  SNK_ROOTS(this, (Int) wait_1);
 
     // L31: self.code = self.child.wait()
-    Int wait_1 = py::load(this->child)->wait(Optional<double>{py::nothing});
+    Int wait_1 = py::load(this->child)->wait(
+            std::variant<double, Int, std::monostate>{std::in_place_index<2>});
             SNK_KEEP(wait_1); SNK_CHECK_GC(31);
     py::store(this, this->code, py::stored<Int>(this, wait_1));
 }

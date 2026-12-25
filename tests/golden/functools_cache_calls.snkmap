@@ -75,7 +75,7 @@ f 644 652 63 fail
 727 73 deep(5000)
 l 726 728
 730 75 print("RecursionError", e)
-l 729 732
-733 76 fail(2)
-f 674 734 1 <module>
-738 1 """Recursion depth, tracebacks and exceptions of cached functions."""
+l 729 733
+734 76 fail(2)
+f 674 735 1 <module>
+739 1 """Recursion depth, tracebacks and exceptions of cached functions."""

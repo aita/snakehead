@@ -21,9 +21,9 @@ file bigint_ranges_of_values.impl.cpp bigint_ranges_of_values.py
 64 21 b.append(big)
 l 36 67
 69 23 print(what, e)
-l 68 71
-f 26 72 3 show
-75 26 for i in range(7):
-87 27 show(i)
-f 76 91 1 <module>
-95 26 for i in range(7):
+l 68 72
+f 26 73 3 show
+76 26 for i in range(7):
+88 27 show(i)
+f 77 92 1 <module>
+96 26 for i in range(7):

@@ -180,10 +180,10 @@ void snk_h_top()
     SNK_ROOTS((py::stack<Span>) span_obj, (py::stack<Span>) span_obj_1,
             (py::stack<Span>) span_obj_2, (py::stack<Span>) span_obj_3,
             (py::stack<Index>) index_obj, (py::stack<Index>) index_obj_1, (Span*) print_arg0,
-            (Span*) print_arg1, (Int) print_arg2, (str) _round_1, (str) _round_2, (str) _round_3,
-            (std::pair<Int, Span*>) values_1, (Int) print_arg0_2, (Span*) print_arg1_2,
-            (std::pair<Int, Span*>) print_arg2_2, (Int) snk_u, (Int) tmp_1, (Money*) tmp_2,
-            (Int) snk_u_1, (Money*) _neg_1, (Int) snk_u_2, (Int) total_1);
+            (Span*) print_arg1, (Int) print_arg2, (Int) print_arg4, (str) _round_1, (str) _round_2,
+            (str) _round_3, (std::pair<Int, Span*>) values_1, (Int) print_arg0_2,
+            (Span*) print_arg1_2, (std::pair<Int, Span*>) print_arg2_2, (Int) snk_u, (Int) tmp_1,
+            (Money*) tmp_2, (Int) snk_u_1, (Money*) _neg_1, (Int) snk_u_2, (Int) total_1);
 
     py::stack<Span> span_obj;  SNK_KEEP(span_obj);
     py::stack<Span> span_obj_1;  SNK_KEEP(span_obj_1);
@@ -202,10 +202,11 @@ void snk_h_top()
     double print_arg3 = number_methods::s->snk_u_ZuZufloat_Zu();  SNK_CHECK(71);
     // L71: print(abs(s), abs(Span(4)), int(s) + 1, float(s), abs(s).days)
     Span* _abs_1 = number_methods::s->snk_u_ZuZuabs_Zu();  SNK_CHECK(71);
-    Int print_arg4 = _abs_1->days;
+    Int print_arg4 = _abs_1->days;  SNK_KEEP(print_arg4);
     str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(71);
+    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(71);
     str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(71);
-    py::print(print_text0, print_text1, print_arg2, print_arg3, print_arg4);  SNK_CHECK_GC(71);
+    py::print(print_text1, print_arg2, print_arg3, print_arg4);  SNK_CHECK_GC(71);
     // L72: print(round(s), round(s, 2), round(s, ndigits=1), round(s, None))
     str _round_1 = number_methods::s->snk_u_ZuZuround_Zu(Optional<Int>{py::nothing});
             SNK_KEEP(_round_1); SNK_CHECK(72);
@@ -231,8 +232,9 @@ void snk_h_top()
             py::init(span_obj_3.make(), 9,
             "s")->snk_u_ZuZudivmod_Zu(py::init(span_obj_2.make(), 4, "s"));
             SNK_KEEP(print_arg2_2); SNK_CHECK_GC(74);
+    py::print_with(" ", " ", print_arg0_2);  SNK_CHECK_GC(74);
     str print_text1_2 = print_arg1_2->str_();  SNK_DROP(print_arg1_2); SNK_CHECK(74);
-    py::print(print_arg0_2, print_text1_2, print_arg2_2);  SNK_DROP(print_arg2_2); SNK_CHECK_GC(74);
+    py::print(print_text1_2, print_arg2_2);  SNK_DROP(print_arg2_2); SNK_CHECK_GC(74);
     // L75: print(int(Index(7)), float(Index(7)))
     Int snk_u = py::init(index_obj.make(), 7)->snk_u_ZuZuindex_Zu();  SNK_KEEP(snk_u); SNK_GC();
     double value_1{};

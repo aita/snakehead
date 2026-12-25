@@ -490,47 +490,47 @@ f 187 206 67 with_none
 f 210 220 75 defaults
 223 81 def keys() -> None:
 227 82 d = {Key(1): 1, Key(2): 2}
-233 83 print(d.pop(Key(1), None), d.pop(Key(1), None), len(d))
-240 84 try:
-242 85 print(d.pop(Key(-1), None))
-l 241 245
-247 87 print("ValueError", e)
-l 246 249
-251 88 print(len(d))
-253 89 q = {1: 2, 3: 4}
-255 90 print(q.get(u64(1)), q.get(u64(1), None), q.pop(u64(1), None), q.pop(u64(1), None), q)
-f 224 266 81 keys
-268 94 dd: defaultdict[str, int] = defaultdict(int)
-274 93 def collections() -> None:
-298 94 dd: defaultdict[str, int] = defaultdict(int)
-302 95 dd["a"] += 1
-306 96 print(dd.pop("a", None), dd.pop("a", None), dd.get("a", None), len(dd))
-311 97 c = Counter("abca")
-315 98 print(c.pop("a", None), c.pop("z", None), c)
-320 99 od: OrderedDict[str, int] = OrderedDict()
-323 100 od["x"] = 1
-324 101 od["y"] = 2
-325 102 od["z"] = 3
-328 103 print(od.pop("y", None), od.pop("y", None), od.pop("y", 7), list(od), od.get("q", None))
-l 340 344
-l 345 346
-350 104 on: OrderedDict[str, int | None] = OrderedDict()
-353 105 on["x"] = None
-355 106 print(on.pop("x", None), on.pop("x", None), len(on))
-361 107 ob: OrderedDict[str, Box] = OrderedDict()
-364 108 ob["x"] = Box(3)
-366 109 b = ob.pop("x", None)
-369 110 print(b.n if b is not None else None, ob.pop("x", None) is None)
-f 275 374 93 collections
-377 113 def main() -> None:
-381 114 values()
-382 115 objects()
-383 116 with_none()
-384 117 defaults()
-385 118 keys()
-386 119 collections()
-f 378 387 113 main
-390 2 from collections import Counter, OrderedDict, defaultdict
-394 122 main()
-f 391 395 1 <module>
-399 2 from collections import Counter, OrderedDict, defaultdict
+234 83 print(d.pop(Key(1), None), d.pop(Key(1), None), len(d))
+241 84 try:
+243 85 print(d.pop(Key(-1), None))
+l 242 246
+248 87 print("ValueError", e)
+l 247 251
+253 88 print(len(d))
+255 89 q = {1: 2, 3: 4}
+257 90 print(q.get(u64(1)), q.get(u64(1), None), q.pop(u64(1), None), q.pop(u64(1), None), q)
+f 224 268 81 keys
+270 94 dd: defaultdict[str, int] = defaultdict(int)
+276 93 def collections() -> None:
+301 94 dd: defaultdict[str, int] = defaultdict(int)
+305 95 dd["a"] += 1
+309 96 print(dd.pop("a", None), dd.pop("a", None), dd.get("a", None), len(dd))
+314 97 c = Counter("abca")
+318 98 print(c.pop("a", None), c.pop("z", None), c)
+325 99 od: OrderedDict[str, int] = OrderedDict()
+328 100 od["x"] = 1
+329 101 od["y"] = 2
+330 102 od["z"] = 3
+333 103 print(od.pop("y", None), od.pop("y", None), od.pop("y", 7), list(od), od.get("q", None))
+l 345 349
+l 350 351
+355 104 on: OrderedDict[str, int | None] = OrderedDict()
+358 105 on["x"] = None
+360 106 print(on.pop("x", None), on.pop("x", None), len(on))
+366 107 ob: OrderedDict[str, Box] = OrderedDict()
+369 108 ob["x"] = Box(3)
+371 109 b = ob.pop("x", None)
+374 110 print(b.n if b is not None else None, ob.pop("x", None) is None)
+f 277 379 93 collections
+382 113 def main() -> None:
+386 114 values()
+387 115 objects()
+388 116 with_none()
+389 117 defaults()
+390 118 keys()
+391 119 collections()
+f 383 392 113 main
+395 2 from collections import Counter, OrderedDict, defaultdict
+399 122 main()
+f 396 400 1 <module>
+404 2 from collections import Counter, OrderedDict, defaultdict

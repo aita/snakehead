@@ -1,0 +1,25 @@
+snakehead-sourcemap 1
+file dict_repr_changes.cppm dict_repr_changes.py
+28 6 class K:
+file dict_repr_changes.impl.cpp dict_repr_changes.py
+26 7 def __init__(self, n: int) -> None:
+28 8 self.n = n
+32 10 def __repr__(self) -> str:
+37 11 if self.n == 1:
+38 12 ds["b"] = K(5)
+39 13 di[7] = K(6)
+42 14 if self.n == 2:
+43 15 ds.pop("a", None)
+44 16 di.clear()
+45 17 di[9] = K(8)
+48 18 return f"K{self.n}"
+f 33 50 10 __repr__
+53 21 ds: dict[str, K] = {"a": K(1)}
+59 22 di: dict[int, K] = {1: K(1), 2: K(2), 3: K(3)}
+62 23 print(ds)
+63 24 print(di)
+65 25 print(f"{ds} {di!r}")
+68 26 ds = {"a": K(2), "c": K(4)}
+71 27 print(str(ds), [ds])
+f 54 74 1 <module>
+78 21 ds: dict[str, K] = {"a": K(1)}

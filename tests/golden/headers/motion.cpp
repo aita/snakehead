@@ -927,7 +927,7 @@ void numbers()
     SNK_ROOTS((vectors::Cell*) cell_1, (vectors::Cell*) self_1, (vectors::Cell*) cell_2,
             (Int) _sub_1, (vectors::Cell*) cell_3, (vectors::Cell*) _add_1, (Int) snk_u,
             (vectors::Cell*) cell_4, (Int) snk_u_1, (vectors::Cell*) cell_5, (Int) snk_u_2,
-            (vectors::Cell*) cell_6, (vectors::Cell*) _add_2, (str) tmp_1);
+            (vectors::Cell*) cell_6, (vectors::Cell*) _add_2, (str) print_text1);
 
     // L179: print(Cell(5, 5) - Cell(1, 2), (Cell(1, 1) + 4).col, hash(Cell(2, 1)), hash(Cell(0,
     //         -1)))
@@ -973,8 +973,9 @@ void numbers()
         py::print(_add_2->col);  SNK_DROP(_add_2); SNK_CHECK_GC(181);
     } SNK_EXCEPT(ValueError, e) {
         // L183: print("ValueError:", e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(183);
-        py::print("ValueError:", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(183);
+        py::print_with(" ", " ", "ValueError:");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(183);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(183);
     } SNK_END_TRY
 }
 
@@ -1002,7 +1003,7 @@ void unpacking()
             (vectors::Cell*) unpacked205, (vectors::Cell*) unpacked205_2, (Int) snk_u_2,
             (list<double>) comp_3, (vectors::Vec*) container208_22, (Int) index208_22_from_1,
             (Int) index208_22_to_1, (py::RangeLoop<true>) index208_22_range_1,
-            (Int) index208_22_big_1, (Int) tmp_2, (vectors::Vec*) taken208_50),
+            (Int) index208_22_big_1, (Int) tmp_1, (vectors::Vec*) taken208_50),
             ((vectors::Vec*) container208_50, (Int) index208_50_from_1, (Int) index208_50_to_1,
             (py::RangeLoop<true>) index208_50_range_1, (Int) index208_50_big_1));
 
@@ -1283,8 +1284,9 @@ void unpacking()
                 c = unpacked205_3;  SNK_KEEP(c);
             } SNK_EXCEPT(ValueError, e) {
                 // L207: print("ValueError:", e)
-                str tmp_1 = py::exception_str(e);  SNK_CHECK(207);
-                py::print("ValueError:", tmp_1);  SNK_CHECK(207);
+                py::print_with(" ", " ", "ValueError:");
+                str print_text1 = py::exception_str(e);  SNK_CHECK(207);
+                py::print(print_text1);  SNK_CHECK(207);
             } SNK_END_TRY
         }
     }
@@ -1338,7 +1340,7 @@ void unpacking()
     std::int64_t _len_5 = py::host_call([](vectors::Vec* o, auto... a) { return o->len(a...); },
             py::host_call_allocating(py::host_noraise(
             [](auto... a) { return py::make<vectors::Vec>(a...); }), 0.0, 0.0));  SNK_CHECK_GC(208);
-    Int tmp_2 = py::len_result(_len_5);  SNK_KEEP(tmp_2); SNK_CHECK_GC(208);
+    Int tmp_1 = py::len_result(_len_5);  SNK_KEEP(tmp_1); SNK_CHECK_GC(208);
     double sought208_50 = 6.0;
     vectors::Vec* taken208_50 = py::host_call_allocating(
             py::host_noraise([](auto... a) { return py::make<vectors::Vec>(a...); }), 5.0, 6.0);
@@ -1397,7 +1399,7 @@ void unpacking()
             SNK_DROP(container198_14, container200_19, container208_22, container208_50);
             SNK_DROP(items200_4, taken208_50, unpacked198_3, unpacked198, unpacked198_2);
             SNK_DROP(unpacked200_4);
-    py::print(snk_u_2, comp_3, tmp_2, comp_4);  SNK_DROP(comp_3); SNK_CHECK_GC(208);
+    py::print(snk_u_2, comp_3, tmp_1, comp_4);  SNK_DROP(comp_3); SNK_CHECK_GC(208);
 }
 
 // L211: def main() -> None:

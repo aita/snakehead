@@ -1,8 +1,8 @@
 snakehead-interface 1
 module finder (finder.py)
 imports addons
-def load(name: str) -> None: may raise UnicodeEncodeError, ValueError, RecursionError, TypeError; may allocate; escapes name
-def main() -> None: may raise UnicodeEncodeError, ValueError, RecursionError, TypeError, KeyboardInterrupt; may allocate
+def load(name: str) -> None: may raise ValueError, RecursionError, UnicodeEncodeError, TypeError; may allocate; escapes name
+def main() -> None: may raise ValueError, RecursionError, UnicodeEncodeError, TypeError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise RecursionError; noalloc
-def $start() -> None: may raise RecursionError, UnicodeEncodeError, ValueError, TypeError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise RecursionError, ValueError, UnicodeEncodeError, TypeError, KeyboardInterrupt; may allocate
 cpp-interface 366a19e9fcae9fa6256020055f6070c0

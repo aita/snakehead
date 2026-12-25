@@ -127,39 +127,39 @@ f 88 101 32 cond
 106 75 return pi * 2.0
 109 80 print(list(map(lambda pi: pi + 1.0, [1.0])))
 115 36 try:
-127 37 print(root())
-l 126 129
-131 39 print("NameError:", e)
-l 130 133
-134 40 try:
-136 41 print(half())
-l 135 138
-140 43 print("NameError:", e)
-l 139 142
-143 44 try:
-145 45 print(is_template(1))
-l 144 149
-151 47 print("NameError:", e)
-l 150 153
-154 48 try:
-156 49 print(make("a").template)
-l 155 159
-161 51 print("NameError:", e)
-l 160 163
-165 52 print(cond(True))
-167 53 try:
-169 54 print(cond(False))
-l 168 171
-173 56 print("NameError:", e)
-l 172 175
-176 57 try:
-178 58 print(half())
-l 177 180
-182 60 print("NameError:", e)
-l 181 184
-186 71 print(Holder().get())
-188 78 print(scale(1.5))
-190 79 print([pi * 2.0 for pi in [1.0, 2.0]])
-199 80 print(list(map(lambda pi: pi + 1.0, [1.0])))
-f 116 209 1 <module>
-213 36 try:
+128 37 print(root())
+l 127 130
+132 39 print("NameError:", e)
+l 131 135
+136 40 try:
+138 41 print(half())
+l 137 140
+142 43 print("NameError:", e)
+l 141 145
+146 44 try:
+148 45 print(is_template(1))
+l 147 152
+154 47 print("NameError:", e)
+l 153 157
+158 48 try:
+160 49 print(make("a").template)
+l 159 163
+165 51 print("NameError:", e)
+l 164 168
+170 52 print(cond(True))
+172 53 try:
+174 54 print(cond(False))
+l 173 176
+178 56 print("NameError:", e)
+l 177 181
+182 57 try:
+184 58 print(half())
+l 183 186
+188 60 print("NameError:", e)
+l 187 191
+193 71 print(Holder().get())
+195 78 print(scale(1.5))
+197 79 print([pi * 2.0 for pi in [1.0, 2.0]])
+206 80 print(list(map(lambda pi: pi + 1.0, [1.0])))
+f 116 216 1 <module>
+220 36 try:

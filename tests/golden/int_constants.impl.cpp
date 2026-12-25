@@ -364,11 +364,11 @@ void main()
             (py::stack<C>) c_obj_1, (py::stack<C>) c_obj_2, (py::stack<C>) c_obj_3, (P*) print_arg0,
             (P*) print_arg1, (N) print_arg2, (Int) print_arg3, (Int) print_arg4, (Int) print_arg5,
             (Int) print_arg6, (Int) print_arg7, (Optional<Int>) print_arg8,
-            (Optional<Int>) print_arg9, (Int) print_arg10, (Int) print_arg11, (str) print_text0,
-            (str) print_text1, (Int) snk_u, (Int) snk_u_1, (Int) local_1, (Int) local_2,
-            (list<Int>) fns_1, (Int) lam_1, (list<Int>) comp, (Int) elt,
-            (int_constants::gen*) gen_1, (list<bool>) cmps_1, (list<bool>) cmps_2, (Int) getters_1,
-            (Int) getters_2, (Any) obj_1, (C*) c, (py::shadow::ErasedWide) held);
+            (Optional<Int>) print_arg9, (Int) print_arg10, (Int) print_arg11, (str) print_text1,
+            (Int) snk_u, (Int) snk_u_1, (Int) local_1, (Int) local_2, (list<Int>) fns_1,
+            (Int) lam_1, (list<Int>) comp, (Int) elt, (int_constants::gen*) gen_1,
+            (list<bool>) cmps_1, (list<bool>) cmps_2, (Int) getters_1, (Int) getters_2, (Any) obj_1,
+            (C*) c, (py::shadow::ErasedWide) held);
 
     py::stack<P> p_obj;  SNK_KEEP(p_obj);
     py::stack<P> p_obj_1;  SNK_KEEP(p_obj_1);
@@ -399,15 +399,14 @@ void main()
     Optional<Int> print_arg9 = int_constants::opt(false);  SNK_KEEP(print_arg9);
     Int print_arg10 = int_constants::either(true, 1);  SNK_KEEP(print_arg10);
     Int print_arg11 = int_constants::default_(py::int_constant<LOW>());  SNK_KEEP(print_arg11);
-    str print_text0 = print_arg0->str_();
-            SNK_KEEP(print_text0); SNK_DROP(print_arg0); SNK_CHECK(129);
+    str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(129);
+    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(129);
     str print_text1 = print_arg1->str_();
             SNK_KEEP(print_text1); SNK_DROP(print_arg1); SNK_CHECK(129);
-    py::print(print_text0, print_text1, print_arg2, print_arg3, print_arg4, print_arg5, print_arg6,
-            print_arg7, int_constants::union_text_(print_arg8),
-            int_constants::union_text_(print_arg9), print_arg10, print_arg11);
-            SNK_DROP(print_arg2, print_arg8, print_arg9, print_text0, print_text1);
-            SNK_CHECK_GC(129);
+    py::print(print_text1, print_arg2, print_arg3, print_arg4, print_arg5, print_arg6, print_arg7,
+            int_constants::union_text_(print_arg8), int_constants::union_text_(print_arg9),
+            print_arg10, print_arg11);
+            SNK_DROP(print_arg2, print_arg8, print_arg9, print_text1); SNK_CHECK_GC(129);
     // L130: print(aug(5), aug(TOP), local(3), local(12), shows(4))
     Int snk_u = int_constants::aug(5);  SNK_KEEP(snk_u);
     Int snk_u_1 = int_constants::aug(py::int_constant<TOP>());  SNK_KEEP(snk_u_1);

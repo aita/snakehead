@@ -2665,7 +2665,7 @@ bool dyn_compare(DOp op, Word a, Word b)
             snakehead::dyn::check_same_list(other.p, static_cast<FieldListW*>(typed.p)->of);
     }
     if (op == DOp::Is || op == DOp::IsNot)
-        return (a.u == b.u || same_typebox(a, b)
+        return (a.u == b.u || same_typebox(a, b) || (any_kind(a) == A_INT && any_kind(b) == A_INT && any_Int(a) == any_Int(b))   // (two big ones)
                 || (is_field_list(a) && is_field_list(b) && static_cast<FieldListW*>(a.p)->of == static_cast<FieldListW*>(b.p)->of))
             == (op == DOp::Is);
     if ((op == DOp::Eq || op == DOp::Ne) && a.u == b.u && is_set(a))   // s == s looks its elements up, as set_richcompare

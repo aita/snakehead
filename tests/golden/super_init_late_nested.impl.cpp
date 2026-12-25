@@ -69,14 +69,15 @@ SNK_SMALL void Under::show()
 // L27: def __init__(self) -> None:
 void Tried::init_()
 {
-    SNK_DEF("__init__", 27, void);  SNK_ROOTS(this, (str) tmp_1);
+    SNK_DEF("__init__", 27, void);  SNK_ROOTS(this, (str) print_text1);
 
     SNK_TRY {
         Base::init_();  SNK_CHECK_GC(29);
     } SNK_EXCEPT(AttributeError, e) {
         // L31: print("caught", e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
-        py::print("caught", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(31);
+        py::print_with(" ", " ", "caught");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(31);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(31);
     } SNK_END_TRY
     py::set_field(this, &Tried::c, &Tried::fields_set_, 0) = py::stored<str>(this, str("x") * 40);
             SNK_GC();
@@ -145,7 +146,7 @@ SNK_SMALL void Named::show()
 void main()
 {
     SNK_DEF("main", 60, void);
-    SNK_ROOTS((py::stack<Tried>) tried_obj, (py::stack<Named>) named_obj, (Tried*) t, (str) tmp_2);
+    SNK_ROOTS((py::stack<Tried>) tried_obj, (py::stack<Named>) named_obj, (Tried*) t, (str) tmp_1);
 
     py::stack<Tried> tried_obj;  SNK_KEEP(tried_obj);
     py::stack<Named> named_obj;  SNK_KEEP(named_obj);
@@ -157,8 +158,9 @@ void main()
                 u->show();  SNK_CHECK(64);
             } SNK_EXCEPT(AttributeError, e) {
                 // L66: print(k, e)
-                str tmp_1 = py::exception_str(e);  SNK_CHECK(66);
-                py::print(k, tmp_1);  SNK_CHECK(66);
+                py::print_with(" ", " ", k);
+                str print_text1 = py::exception_str(e);  SNK_CHECK(66);
+                py::print(print_text1);  SNK_CHECK(66);
             } SNK_END_TRY
         }
     }
@@ -168,8 +170,8 @@ void main()
         py::init(named_obj.make());  SNK_CHECK_GC(70);
     } SNK_EXCEPT(AttributeError, e) {
         // L72: print(e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(72);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(72);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(72);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(72);
     } SNK_END_TRY
 }
 

@@ -526,31 +526,31 @@ f 79 83 30 opt
 85 49 grid: defaultdict[tuple[int, int], int] = defaultdict(int)
 90 53 f: defaultdict[str, float] = defaultdict(float)
 96 34 def main() -> None:
-122 35 xs: list[A] = [A(1), B(2), A(0)]
-125 36 print([len(x) for x in xs], [pick(x) for x in xs], pick(None))
-139 37 print(1 if loud(xs[0]) else 2, bool(loud(xs[2])))
-147 38 x = xs[0]
-150 39 if x and len(x) > 0:
-156 40 print("and")
-161 41 while x:
-166 42 x.n -= 1
-170 43 print(opt(None), opt(deque()), opt(deque([1])))
-181 44 d: deque[int] = deque(maxlen=2)
-184 45 for i in range(5):
-187 46 d.append(i)
-188 47 assert len(d) <= 2
-194 48 print(d)
-196 49 grid: defaultdict[tuple[int, int], int] = defaultdict(int)
-200 50 grid[0, 1] += 2
-204 51 grid[0, 1] -= 1
-209 52 print(grid[0, 1], (0, 1) in grid, (9, 9) in grid)
-214 53 f: defaultdict[str, float] = defaultdict(float)
-218 54 f["a"] += 1.5
-222 55 print(f)
-225 56 c = Counter(len(w) for w in ["a", "bb", "cc"])
-237 57 print(c.most_common(1)[0][0], c)
-f 97 243 34 main
-246 3 from collections import deque, Counter, defaultdict
-250 60 main()
-f 247 251 1 <module>
-255 3 from collections import deque, Counter, defaultdict
+123 35 xs: list[A] = [A(1), B(2), A(0)]
+126 36 print([len(x) for x in xs], [pick(x) for x in xs], pick(None))
+140 37 print(1 if loud(xs[0]) else 2, bool(loud(xs[2])))
+148 38 x = xs[0]
+151 39 if x and len(x) > 0:
+157 40 print("and")
+162 41 while x:
+167 42 x.n -= 1
+171 43 print(opt(None), opt(deque()), opt(deque([1])))
+182 44 d: deque[int] = deque(maxlen=2)
+185 45 for i in range(5):
+188 46 d.append(i)
+189 47 assert len(d) <= 2
+195 48 print(d)
+197 49 grid: defaultdict[tuple[int, int], int] = defaultdict(int)
+201 50 grid[0, 1] += 2
+205 51 grid[0, 1] -= 1
+210 52 print(grid[0, 1], (0, 1) in grid, (9, 9) in grid)
+215 53 f: defaultdict[str, float] = defaultdict(float)
+219 54 f["a"] += 1.5
+223 55 print(f)
+226 56 c = Counter(len(w) for w in ["a", "bb", "cc"])
+239 57 print(c.most_common(1)[0][0], c)
+f 97 247 34 main
+250 3 from collections import deque, Counter, defaultdict
+254 60 main()
+f 251 255 1 <module>
+259 3 from collections import deque, Counter, defaultdict

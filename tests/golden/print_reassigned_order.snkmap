@@ -16,13 +16,13 @@ f 35 42 11 __str__
 f 46 53 19 bump
 56 26 def main() -> None:
 61 27 print(p, bump())
-72 28 print(p, bump(), sep="-")
-80 29 print(n, bump(), n)
-85 30 print(n, p, end=str(bump()) + "\n")
-f 57 94 26 main
-97 15 p = P(1)
-102 16 n = 1
-f 98 103 1 <module>
-107 15 p = P(1)
-126 26 def main() -> None:
-131 34 main()
+71 28 print(p, bump(), sep="-")
+78 29 print(n, bump(), n)
+84 30 print(n, p, end=str(bump()) + "\n")
+f 57 93 26 main
+96 15 p = P(1)
+101 16 n = 1
+f 97 102 1 <module>
+106 15 p = P(1)
+125 26 def main() -> None:
+130 34 main()

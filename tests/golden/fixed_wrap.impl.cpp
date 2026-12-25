@@ -399,7 +399,11 @@ void main()
     Drone* d = py::init_rooted(py::make<Drone>(), static_cast<std::int32_t>(5));
             SNK_KEEP(d); SNK_GC();
     py::reflect::set(d, "armour", py::box(Int(std::int64_t{1099511627783})));  SNK_CHECK_GC(139);
-    py::print(static_cast<std::int64_t>(d->armour), d->str_());  SNK_DROP(d); SNK_CHECK_GC(140);
+    // L140: print(d.armour, d)
+    std::int64_t print_arg0 = static_cast<std::int64_t>(d->armour);
+    py::print_with(" ", " ", print_arg0);  SNK_GC();
+    str print_text1 = d->str_();  SNK_DROP(d);
+    py::print(print_text1);  SNK_CHECK_GC(140);
     fixed_wrap::kept();  SNK_CHECK(141);
 }
 

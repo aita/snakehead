@@ -145,8 +145,8 @@ void tags()
     SNK_DEF("tags", 58, void);
     SNK_ROOTS((py::stack<::snk::creatures::Badge>) badge_obj,
             (list<::snk::creatures::Tag*>) all_tags, (::snk::creatures::Tag*) t,
-            (const py::Descriptor*) print_arg1, (str) print_text0, (Int) value_1,
-            (::snk::creatures::Spot) s, (Int) print_arg4, (str) print_text1_2);
+            (const py::Descriptor*) print_arg1, (Int) value_1, (const py::Descriptor*) print_arg1_2,
+            (Int) print_arg4, (str) print_text1_2);
 
     py::stack<::snk::creatures::Badge> badge_obj;  SNK_KEEP(badge_obj);
     list<::snk::creatures::Tag*> all_tags{py::init_rooted(py::make<::snk::creatures::Tag>(), "a"),
@@ -156,10 +156,10 @@ void tags()
         // L61: print(t, type(t), t == Badge("b", 2), hasattr(t, "KIND"), getattr(t, "KIND"))
         const py::Descriptor* print_arg1 = py::type_of(t);  SNK_KEEP(print_arg1);
         bool print_arg2 = t->eq_(py::init_rooted(badge_obj.make(), "b", 2));
-        str print_text0 = t->str_();  SNK_KEEP(print_text0); SNK_CHECK(61);
+        str print_text0 = t->str_();  SNK_CHECK(61);
+        py::print_with(" ", " ", print_text0);  SNK_CHECK(61);
         str print_text1 = py::type_repr(print_arg1);  SNK_DROP(print_arg1);
-        py::print(print_text0, print_text1, print_arg2, true, ::snk::creatures::Tag::KIND);
-                SNK_DROP(print_text0); SNK_CHECK(61);
+        py::print(print_text1, print_arg2, true, ::snk::creatures::Tag::KIND);  SNK_CHECK(61);
         if (py::is<Medal>(t)) {
             py::print("medal", static_cast<Medal*>(t)->metal, static_cast<Medal*>(t)->level);
                     SNK_CHECK(63);
@@ -179,15 +179,18 @@ void tags()
         py::print(py::is<::snk::creatures::Badge>(t), value_1, py::is<Medal>(t));  SNK_CHECK(66);
     }
             SNK_DROP(all_tags);
-    ::snk::creatures::Spot s{1, 2};  SNK_KEEP(s);
+    ::snk::creatures::Spot s{1, 2};
     // L68: print(s, type(s), type(s) is Spot, hasattr(s, "y"), getattr(s, "x"), Spot.__module__)
     const py::Descriptor* print_arg1_2 = &::snk::creatures::Spot::descriptor;
+            SNK_KEEP(print_arg1_2);
     bool print_arg2_2 = &::snk::creatures::Spot::descriptor == &::snk::creatures::Spot::descriptor;
     bool print_arg3 = true;
     Int print_arg4 = s.x;  SNK_KEEP(print_arg4);
-    str print_text1_2 = py::type_repr(print_arg1_2);  SNK_KEEP(print_text1_2); SNK_GC();
-    py::print(s, print_text1_2, print_arg2_2, print_arg3, print_arg4, "creatures");
-            SNK_DROP(s, print_text1_2); SNK_CHECK_GC(68);
+    py::print_with(" ", " ", s);  SNK_CHECK_GC(68);
+    str print_text1_2 = py::type_repr(print_arg1_2);
+            SNK_KEEP(print_text1_2); SNK_DROP(print_arg1_2); SNK_GC();
+    py::print(print_text1_2, print_arg2_2, print_arg3, print_arg4, "creatures");
+            SNK_DROP(print_text1_2); SNK_CHECK_GC(68);
 }
 
 // L71: def main() -> None:

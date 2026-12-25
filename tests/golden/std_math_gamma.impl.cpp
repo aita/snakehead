@@ -73,12 +73,13 @@ void main()
             py::print_with(" ", " ", x, tmp_1);
         } SNK_EXCEPT(OverflowError, e) {
             // L13: print(x, e, end=" ")
-            str tmp_2 = py::exception_str(e);  SNK_CHECK(13);
-            py::print_with(" ", " ", x, tmp_2);  SNK_CHECK(13);
+            py::print_with(" ", " ", x);
+            str print_text1 = py::exception_str(e);  SNK_CHECK(13);
+            py::print_with(" ", " ", print_text1);  SNK_CHECK(13);
         } SNK_END_TRY
         // L14: print(math.lgamma(x))
-        double tmp_3 = py::math::lgamma(x);  SNK_CHECK(14);
-        py::print(tmp_3);
+        double tmp_2 = py::math::lgamma(x);  SNK_CHECK(14);
+        py::print(tmp_2);
     }
 }
 

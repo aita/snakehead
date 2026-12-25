@@ -1,0 +1,3 @@
+f: may raise ValueError, ZeroDivisionError; may allocate: line 6 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+$init: may raise NameError, ValueError, ZeroDivisionError; may allocate: line 18 allocates a list
+$start: may raise NameError, ValueError, ZeroDivisionError; may allocate: line 18 calls $init, which allocates a list (line 18)

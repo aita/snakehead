@@ -103,15 +103,16 @@ SNK_SMALL ::snk::snakehead_memoryview::memoryview* kept(::snk::mmap::mmap* m)
 // L14: def shut(what: str, m: mmap.mmap) -> None:
 void shut(str what, ::snk::mmap::mmap* m)
 {
-    SNK_DEF("shut", 14, void);  SNK_ROOTS(what, m, (str) tmp_1);
+    SNK_DEF("shut", 14, void);  SNK_ROOTS(what, m, (str) print_text1);
 
     SNK_TRY {
         m->close();  SNK_CHECK_GC(16);
         py::print(what, "closed");  SNK_CHECK_GC(17);
     } SNK_EXCEPT(BufferError, e) {
         // L19: print(what, e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
-        py::print(what, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(19);
+        py::print_with(" ", " ", what);  SNK_CHECK_GC(19);
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(19);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(19);
     } SNK_END_TRY
 }
 

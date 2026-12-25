@@ -372,8 +372,8 @@ void main()
             (str) named_text_1, (str) named_text_2, (str) named_text_3, (str) tagged_text_1,
             (str) tagged_text_2, (py::shadow::ErasedWide) held, (Root*) r, (Money*) m, (Euros*) e,
             (list<Euros*>) print_arg1, (Point*) p, (Pixel*) q, (list<Point*>) print_arg2,
-            (str) print_text0_2, (Shade) print_arg0, (str) print_arg1_2, (str) print_arg2_2,
-            (str) print_arg3, (str) print_arg4);
+            (Shade) print_arg0, (str) print_arg1_2, (str) print_arg2_2, (str) print_arg3,
+            (str) print_arg4);
 
     py::stack<Three> three_obj;  SNK_KEEP(three_obj);
     py::stack<Shown> shown_obj;  SNK_KEEP(shown_obj);
@@ -474,10 +474,10 @@ void main()
     py::print(point_text_2);  SNK_CHECK_GC(177);
     // L178: print(p, q, [p, q])
     list<Point*> print_arg2{p, q};  SNK_KEEP(print_arg2);
-    str print_text0_2 = p->str_();  SNK_KEEP(print_text0_2); SNK_DROP(p); SNK_CHECK(178);
+    str print_text0_2 = p->str_();  SNK_DROP(p); SNK_CHECK(178);
+    py::print_with(" ", " ", print_text0_2);  SNK_CHECK_GC(178);
     str print_text1 = q->str_();  SNK_DROP(q); SNK_CHECK(178);
-    py::print(print_text0_2, print_text1, print_arg2);
-            SNK_DROP(print_arg2, print_text0_2); SNK_CHECK_GC(178);
+    py::print(print_text1, print_arg2);  SNK_DROP(print_arg2); SNK_CHECK_GC(178);
 
     py::print(Color::RED, str(to_text(Color::GREEN)), str(repr_text(Color::RED)),
             py::format(Color::RED), py::format(Color::GREEN), list<Color>{Color::RED});

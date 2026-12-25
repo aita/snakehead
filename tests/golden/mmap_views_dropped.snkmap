@@ -784,46 +784,46 @@ f 87 101 10 kept
 110 17 print(what, "closed")
 l 109 111
 113 19 print(what, e)
-l 112 115
-f 105 116 14 shut
-119 22 def part_of_released(m: mmap.mmap) -> None:
-124 23 v = memoryview(m)
-130 24 print(v[:4][0])
-134 25 v.release()
-135 26 shut("a part of a released view", m)
-f 120 136 22 part_of_released
-139 29 def cast_of_released(m: mmap.mmap) -> None:
-146 30 v = memoryview(m)
-152 31 v[4:12].cast("I")[1] = 5
-159 32 print(v.cast("b")[8])
-162 33 v.release()
-163 34 shut("casts of a released view", m)
-f 140 164 29 cast_of_released
-167 37 def of_a_view_in_use(m: mmap.mmap) -> None:
-172 38 v = memoryview(m)
-178 39 print(v[:4][0])
-182 40 shut("a part of a view in use", m)
-184 41 print(len(v))
-f 168 186 37 of_a_view_in_use
-189 44 def main() -> None:
-197 45 m = mmap.mmap(-1, 64)
-201 46 m[:4] = b"abcd"
-212 47 print(total(m), total(m))
-216 48 views = [kept(m), kept(m)]
-221 49 for _ in range(3):
-224 50 try:
-225 51 m.close()
-227 52 print("closed", m.closed)
-l 225 229
-231 54 print(e, m.closed, len(views))
-237 55 views.pop()
-l 230 238
-242 56 part_of_released(mmap.mmap(-1, 64))
-247 57 cast_of_released(mmap.mmap(-1, 64))
-252 58 of_a_view_in_use(mmap.mmap(-1, 64))
-f 190 256 44 main
-259 1 """mmap.close() where the program let go of the views, without a release()."""
-264 2 import mmap
-266 61 main()
-f 260 267 1 <module>
-271 1 """mmap.close() where the program let go of the views, without a release()."""
+l 112 116
+f 105 117 14 shut
+120 22 def part_of_released(m: mmap.mmap) -> None:
+125 23 v = memoryview(m)
+131 24 print(v[:4][0])
+135 25 v.release()
+136 26 shut("a part of a released view", m)
+f 121 137 22 part_of_released
+140 29 def cast_of_released(m: mmap.mmap) -> None:
+147 30 v = memoryview(m)
+153 31 v[4:12].cast("I")[1] = 5
+160 32 print(v.cast("b")[8])
+163 33 v.release()
+164 34 shut("casts of a released view", m)
+f 141 165 29 cast_of_released
+168 37 def of_a_view_in_use(m: mmap.mmap) -> None:
+173 38 v = memoryview(m)
+179 39 print(v[:4][0])
+183 40 shut("a part of a view in use", m)
+185 41 print(len(v))
+f 169 187 37 of_a_view_in_use
+190 44 def main() -> None:
+198 45 m = mmap.mmap(-1, 64)
+202 46 m[:4] = b"abcd"
+213 47 print(total(m), total(m))
+217 48 views = [kept(m), kept(m)]
+222 49 for _ in range(3):
+225 50 try:
+226 51 m.close()
+228 52 print("closed", m.closed)
+l 226 230
+232 54 print(e, m.closed, len(views))
+238 55 views.pop()
+l 231 239
+243 56 part_of_released(mmap.mmap(-1, 64))
+248 57 cast_of_released(mmap.mmap(-1, 64))
+253 58 of_a_view_in_use(mmap.mmap(-1, 64))
+f 191 257 44 main
+260 1 """mmap.close() where the program let go of the views, without a release()."""
+265 2 import mmap
+267 61 main()
+f 261 268 1 <module>
+272 1 """mmap.close() where the program let go of the views, without a release()."""

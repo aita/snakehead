@@ -183,13 +183,16 @@ bool gen2::body_1(double& out)
             e = py::take_raised<OverflowError>();
             py::generator_handle(this, e, hprev_2);
             // L58: print("gen2", e)
+            py::print_with(" ", " ", "gen2");
+            // L58: print("gen2", e)
             tmp_1 = py::exception_str(e);
             if (py::raised()) {
                 py::tb_here(&fn_, 58);
                 tstate_1 = 0;
                 return false;
             }
-            py::print("gen2", tmp_1);
+            snk_h_print_text1_58_8 = tmp_1;
+            py::print(snk_h_print_text1_58_8);
             if (py::raised()) {
                 py::tb_here(&fn_, 58);
                 tstate_1 = 0;
@@ -432,9 +435,9 @@ void main()
             22065069u, 342109743u, 769808639u, 767119712u, 24626061u, 859610095u, 872365233u,
             991945829u, 436u}}; return py::bigint::constant_int(k); }());
             SNK_ROOTS(big, (C*) c, (list<str>) print_arg2, (str) print_text0,
-                    (int_float_overflow::gen*) gen_1, (str) tmp_2,
-                    (int_float_overflow::gen2*) gen2_1, (str) tmp_3, (list<double>) comp,
-                    (fn<double(Int)>) f, (str) tmp_4);
+                    (int_float_overflow::gen*) gen_1, (str) tmp_1,
+                    (int_float_overflow::gen2*) gen2_1, (str) tmp_2, (list<double>) comp,
+                    (fn<double(Int)>) f, (str) tmp_3);
     C* c = py::init_rooted(py::make<C>());  SNK_KEEP(c); SNK_CHECK_GC(79);
     for (std::int64_t k = 0; k < 4; ) {  SNK_GC_POLL(80);
         const std::int64_t k_end_1 = py::range_block_end(k, 4, 1);
@@ -445,8 +448,9 @@ void main()
                 py::print(fin_1);
             } SNK_EXCEPT(OverflowError, e) {
                 // L84: print(k, e)
-                str tmp_1 = py::exception_str(e);  SNK_CHECK(84);
-                py::print(k, tmp_1);  SNK_CHECK(84);
+                py::print_with(" ", " ", k);
+                str print_text1 = py::exception_str(e);  SNK_CHECK(84);
+                py::print(print_text1);  SNK_CHECK(84);
             } SNK_END_TRY
         }
     }
@@ -473,8 +477,8 @@ void main()
         } SNK_END_GUARD  SNK_DROP(gen_1); SNK_PASS();
     } SNK_EXCEPT(OverflowError, e) {
         // L93: print(e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(93);
-        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(93);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(93);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(93);
     } SNK_END_TRY
     double y;
     int_float_overflow::gen2* gen2_1 = py::make<int_float_overflow::gen2>(big);  SNK_KEEP(gen2_1);
@@ -495,8 +499,8 @@ void main()
         py::print(outer_2);  SNK_CHECK_GC(98);
     } SNK_EXCEPT(OverflowError, e) {
         // L100: print(e)
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(100);
-        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(100);
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(100);
+        py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(100);
     } SNK_END_TRY
     // L101: print([i / 2 for i in range(3)], len("abc") / 2, (big % 7) / 2, (big & 255) / 2)
     list<double> comp;  SNK_KEEP(comp);
@@ -513,8 +517,8 @@ void main()
         py::print(result_1);  SNK_GC();
     } SNK_EXCEPT(OverflowError, e) {
         // L106: print(e)
-        str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(106);
-        py::print(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(106);
+        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(106);
+        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(106);
     } SNK_END_TRY
 }
 
@@ -645,8 +649,9 @@ void more()
                 }
             } SNK_EXCEPT(OverflowError, e) {
                 // L148: print(i, e, ys)
-                str tmp_1 = py::exception_str(e);  SNK_CHECK(148);
-                py::print(i, tmp_1, ys);  SNK_CHECK(148);
+                py::print_with(" ", " ", i);
+                str print_text1 = py::exception_str(e);  SNK_CHECK(148);
+                py::print(print_text1, ys);  SNK_CHECK(148);
             } SNK_END_TRY
         }
     }
@@ -718,6 +723,7 @@ void gen2::trace_fields(py::Tracer& t) const
     Generator<double, py::NoneType, py::NoneType>::trace_fields(t);
     py::trace(t, this->n);
     py::trace(t, this->e);
+    py::trace(t, this->snk_h_print_text1_58_8);
     py::trace(t, this->tmp_1);
     py::trace(t, this->value_1);
     py::trace(t, this->tstate_1);

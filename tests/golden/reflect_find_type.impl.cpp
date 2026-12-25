@@ -62,7 +62,7 @@ void load(str name)
     SNK_DEF("load", 31, void);
     SNK_ROOTS(name, (py::stack<Echo>) echo_obj, (py::stack<Plugin>) plugin_obj,
             (const py::Descriptor*) t, (const py::Descriptor*) ftype_value, (str) ftype_name,
-            (str) ftype_attr, (str) tmp_1, (Plugin*) tcall_value,
+            (str) ftype_attr, (str) print_text1, (Plugin*) tcall_value,
             (const py::Descriptor*) tcall_type, (Plugin*) p, (str) snk_u);
 
     py::stack<Echo> echo_obj;  SNK_KEEP(echo_obj);
@@ -144,8 +144,9 @@ void load(str name)
         t = ftype_value;  SNK_KEEP(t); SNK_DROP(ftype_value);
     } SNK_EXCEPT(TypeError, e) {
         // L35: print("TypeError:", e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(35);
-        py::print("TypeError:", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(35);
+        py::print_with(" ", " ", "TypeError:");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(35);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(35);
         returning = true;
     } SNK_END_TRY
     if (returning)

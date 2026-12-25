@@ -109,8 +109,9 @@ void show(str path, bytes data, list<Int> sizes, str encoding, Optional<str> new
                 // L18: print(" ", e, len(e.object))
                 bytes tmp_3 = py::unicode_error_decode_object(e);  SNK_CHECK(18);
                 std::int64_t print_arg2 = py::len(tmp_3).value();
+                py::print_with(" ", " ", " ");
                 str print_text1 = py::exception_str(e);  SNK_CHECK(18);
-                py::print(" ", print_text1, print_arg2);  SNK_CHECK(18);
+                py::print(print_text1, print_arg2);  SNK_CHECK(18);
             } SNK_END_TRY
         }
     } SNK_END_WITH  SNK_PASS();

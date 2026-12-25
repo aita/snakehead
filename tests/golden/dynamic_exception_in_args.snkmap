@@ -15,12 +15,12 @@ file dynamic_exception_in_args.impl.cpp dynamic_exception_in_args.py
 45 12 raise ValueError(x)
 l 44 46
 48 14 print(str(e), repr(e), e, [e], f"{e}", {"a": e})
-l 47 60
-f 38 61 10 f
-64 17 f(L("a"))
-70 18 f([L("a"), 1])
-73 19 f((L("a"), 1))
-76 20 f(KeyError(L("b")))
-80 21 print(L("c"), [L("c")], repr(L("c")))
-f 65 88 1 <module>
-92 17 f(L("a"))
+l 47 61
+f 38 62 10 f
+65 17 f(L("a"))
+71 18 f([L("a"), 1])
+74 19 f((L("a"), 1))
+77 20 f(KeyError(L("b")))
+81 21 print(L("c"), [L("c")], repr(L("c")))
+f 66 89 1 <module>
+93 17 f(L("a"))

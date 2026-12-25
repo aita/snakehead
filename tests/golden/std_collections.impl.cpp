@@ -425,10 +425,13 @@ void snk_h_top()
             py::init_rooted(deque_obj_4.make(), _reversed_1, Optional<Int>{py::nothing});
             SNK_KEEP(print_arg3_2); SNK_DROP(_reversed_1); SNK_CHECK_GC(74);
     str print_text0_6 = print_arg0_6->str_();  SNK_DROP(print_arg0_6); SNK_CHECK(74);
+    py::print_with(" ", " ", print_text0_6);  SNK_CHECK_GC(74);
     str print_text1 = print_arg1_6->str_();  SNK_DROP(print_arg1_6); SNK_CHECK(74);
+    py::print_with(" ", " ", print_text1);  SNK_CHECK_GC(74);
     str print_text2 = print_arg2_2->str_();  SNK_DROP(print_arg2_2); SNK_CHECK(74);
+    py::print_with(" ", " ", print_text2);  SNK_CHECK_GC(74);
     str print_text3 = print_arg3_2->str_();  SNK_DROP(print_arg3_2); SNK_CHECK(74);
-    py::print(print_text0_6, print_text1, print_text2, print_text3);  SNK_CHECK_GC(74);
+    py::print(print_text3);  SNK_CHECK_GC(74);
 }
 
 // The module's initialisation (std_collections.py's top): it runs once, at the first import of the

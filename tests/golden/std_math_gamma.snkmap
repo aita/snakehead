@@ -16,10 +16,10 @@ file std_math_gamma.impl.cpp std_math_gamma.py
 72 11 print(x, math.gamma(x), end=" ")
 l 71 74
 76 13 print(x, e, end=" ")
-l 75 78
-80 14 print(math.lgamma(x))
-f 26 83 6 main
-86 3 import math
-92 17 main()
-f 87 93 1 <module>
-97 3 import math
+l 75 79
+81 14 print(math.lgamma(x))
+f 26 84 6 main
+87 3 import math
+93 17 main()
+f 88 94 1 <module>
+98 3 import math

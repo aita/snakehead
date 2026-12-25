@@ -177,83 +177,83 @@ struct GzipFile : ::snk::compression::_streams::CompressedFile {
             Int compresslevel = 9, ::snk::io::BinaryBase_* fileobj = nullptr,
             Optional<double> mtime = Optional<double>{py::nothing});
 
-    // L261: def __enter__(self) -> "GzipFile":
+    // L262: def __enter__(self) -> "GzipFile":
     SNK_SMALL GzipFile* enter_();
 
-    // L265: def __repr__(self) -> str:
+    // L266: def __repr__(self) -> str:
     SNK_SMALL str repr_();
 
-    // L269: def name(self) -> str:
+    // L270: def name(self) -> str:
     SNK_SMALL str name() override;
 
-    // L273: def mode(self) -> str:
+    // L274: def mode(self) -> str:
     SNK_SMALL str mode() override;
 
-    // L277: def fileobj(self) -> _BinaryBase | None:
+    // L278: def fileobj(self) -> _BinaryBase | None:
     SNK_SMALL ::snk::io::BinaryBase_* fileobj();
 
-    // L281: def mtime(self) -> int | None:
+    // L282: def mtime(self) -> int | None:
     // Last modification time read from stream, or None
     SNK_SMALL Optional<Int> mtime();
 
-    // L285: def _write_header(self, compresslevel: int, mtime: float | None) -> None:
+    // L286: def _write_header(self, compresslevel: int, mtime: float | None) -> None:
     void _write_header(Int compresslevel, Optional<double> mtime);
 
-    // L299: def _packed(self, data: bytes) -> bytes:
+    // L300: def _packed(self, data: bytes) -> bytes:
     SNK_SMALL bytes _packed(bytes data) override;
 
-    // L304: def _pack_waiting(self) -> bytes:
+    // L305: def _pack_waiting(self) -> bytes:
     bytes _pack_waiting();
 
-    // L313: def _rest(self) -> bytes:
+    // L314: def _rest(self) -> bytes:
     bytes _rest() override;
 
-    // L318: def _check_read(self, caller: str) -> None:
+    // L319: def _check_read(self, caller: str) -> None:
     void _check_read(str caller);
 
-    // L323: def write(self, data: bytes) -> int:
+    // L324: def write(self, data: bytes) -> int:
     Int write(bytes data) override;
 
-    // L329: def read(self, size: int | None = -1) -> bytes:
+    // L330: def read(self, size: int | None = -1) -> bytes:
     bytes read(Optional<Int> size = Optional<Int>{py::some, -1}) override;
 
-    // L333: def read1(self, size: int | None = -1) -> bytes:
+    // L334: def read1(self, size: int | None = -1) -> bytes:
     // Implements BufferedIOBase.read1()
     //
     // Reads up to a buffer's worth of data if size is negative.
     SNK_SMALL bytes read1(Optional<Int> size = Optional<Int>{py::some, -1}) override;
 
-    // L340: def peek(self, n: int = -1, /) -> bytes:
+    // L341: def peek(self, n: int = -1, /) -> bytes:
     SNK_SMALL bytes peek(Int n = -1) override;
 
-    // L344: def flush(self, zlib_mode: int = 2) -> None:
+    // L345: def flush(self, zlib_mode: int = 2) -> None:
     void flush() override;
 
-    // L344: def flush(self, zlib_mode: int = 2) -> None:
+    // L345: def flush(self, zlib_mode: int = 2) -> None:
     void snk_h_own_5_flush_GzipFile(Int zlib_mode = 2);
 
-    // L351: def fileno(self) -> int:
+    // L352: def fileno(self) -> int:
     // Invoke the underlying file object's fileno() method.
     //
     // This will raise AttributeError if the underlying file object
     // doesn't support fileno().
     Int fileno() override;
 
-    // L361: def rewind(self) -> None:
+    // L362: def rewind(self) -> None:
     // Return the uncompressed stream file position indicator to the
     // beginning of the file
     void rewind();
 
-    // L368: def readable(self) -> bool:
+    // L369: def readable(self) -> bool:
     SNK_SMALL bool readable() override;
 
-    // L371: def writable(self) -> bool:
+    // L372: def writable(self) -> bool:
     SNK_SMALL bool writable() override;
 
-    // L374: def seekable(self) -> bool:
+    // L375: def seekable(self) -> bool:
     SNK_SMALL bool seekable() override;
 
-    // L377: def seek(self, offset: int, whence: int = 0) -> int:
+    // L378: def seek(self, offset: int, whence: int = 0) -> int:
     Int seek(Int offset, Int whence = 0) override;
 
     // L179: class GzipFile(CompressedFile):
@@ -274,7 +274,7 @@ SNK_SMALL Int _number(bytes data);
 
 export namespace snk::gzip {
 
-// L402: def open(filename: str | PathLike | _BinaryBase, mode: str = "rb", compresslevel: int = 9,
+// L403: def open(filename: str | PathLike | _BinaryBase, mode: str = "rb", compresslevel: int = 9,
 //         encoding: str | None = None, errors: str | None = None, newline: str | None = None) ->
 //         GzipFile | io.TextIOWrapper:
 // Open a gzip-compressed file in binary or text mode.

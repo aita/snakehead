@@ -57,8 +57,8 @@ void options(dict<Int, Int> given)
     list<std::pair<Int, Int>> comp;
             SNK_ROOTS(given, comp, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
                     (list<std::pair<Int, Int>>) numbers, (bytes) packed,
-                    (::snk::_zstd::FrameInfo*) info, (bytes) decompress_1, (str) snk_u,
-                    (str) tmp_1);
+                    (::snk::_zstd::FrameInfo*) info, (bytes) decompress_1, (str) print_arg1_2,
+                    (str) print_text2_2);
     // L18: [(k + 0, v + 0) for k, v in given.items()]   # (not the Enum's members, which CPython's
     //         dict keeps)
     {
@@ -86,13 +86,15 @@ void options(dict<Int, Int> given)
         //         len(packed))
         Int get_frame_size_1 = ::snk::_zstd::get_frame_size(packed);  SNK_CHECK(22);
         bool print_arg3 = get_frame_size_1 == py::len(packed);  SNK_DROP(packed);
+        py::print_with(" ", " ", numbers, print_arg1);  SNK_CHECK_GC(22);
         str print_text2 = info->str_();  SNK_DROP(info); SNK_CHECK(22);
-        py::print(numbers, print_arg1, print_text2, print_arg3);  SNK_CHECK_GC(22);
+        py::print(print_text2, print_arg3);  SNK_CHECK_GC(22);
     } SNK_EXCEPT_OF(Exception, (::snk::_zstd::ZstdError, ValueError, OverflowError), e) {
         // L24: print(numbers, type(e).__name__, e)
-        str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
-        py::print(numbers, snk_u, tmp_1);  SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(24);
+        str print_arg1_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1_2); SNK_GC();
+        py::print_with(" ", " ", numbers, print_arg1_2);  SNK_DROP(print_arg1_2); SNK_CHECK_GC(24);
+        str print_text2_2 = py::exception_str(e);  SNK_KEEP(print_text2_2); SNK_CHECK_GC(24);
+        py::print(print_text2_2);  SNK_DROP(print_text2_2); SNK_CHECK_GC(24);
     } SNK_END_TRY
 }
 
@@ -108,7 +110,7 @@ void dictionaries(::snk::random::Random* rng)
             (bytes) data, (bytes) compress_1, (bytes) packed, (bytes) back,
             (::snk::_zstd::ZstdDict*) raw, (str) tmp_5, (bytes) decompress_1,
             (::snk::_zstd::ZstdDict*) final, (bytes) compress_2, (bytes) decompress_2,
-            (::snk::_zstd::ZstdCompressor*) c, (bytes) decompress_3, (bytes) item_3, (str) snk_u_9);
+            (::snk::_zstd::ZstdCompressor*) c, (bytes) decompress_3, (bytes) item_3);
 
     py::stack<::snk::_zstd::ZstdCompressor> zstdcompressor_obj;  SNK_KEEP(zstdcompressor_obj);
     py::stack<::snk::_zstd::ZstdDict> zstddict_obj;  SNK_KEEP(zstddict_obj);
@@ -270,9 +272,10 @@ void dictionaries(::snk::random::Random* rng)
                 py::print("no error");
             } SNK_EXCEPT_OF(Exception, (::snk::_zstd::ZstdError, ValueError), e) {
                 // L72: print(turn, type(e).__name__, e)
-                str snk_u_9 = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u_9);
-                str tmp_6 = py::exception_str(e);  SNK_CHECK(72);
-                py::print(turn, snk_u_9, tmp_6);  SNK_DROP(snk_u_9); SNK_CHECK(72);
+                str print_arg1 = py::type_attr_name(py::type_of(e));
+                py::print_with(" ", " ", turn, print_arg1);  SNK_CHECK(72);
+                str print_text2 = py::exception_str(e);  SNK_CHECK(72);
+                py::print(print_text2);  SNK_CHECK(72);
             } SNK_END_TRY
         }
     }
@@ -296,17 +299,17 @@ void main()
             (Int) level, (bytes) print_arg2, (::snk::_zstd::FrameInfo*) print_arg4, (bytes) snk_u,
             (list<bytes>) comp_2, (Int) at_from_1_2, (Int) at_to_1_2,
             (py::RangeLoop<true>) at_range_1_2, (Int) at_big_1, (Int) first,
-            (py::RangeLoop<true>) at_range_1, (bytes) snk_u_3, (Int) snk_u_4, (list<str>) steps,
-            (bytes) decompress_4, (bytes) decompress_5, (bytes) decompress_6, (bytes) decompress_7,
-            (bytes) value_2, (str) tried_1, (str) tried_2, (str) tried_3, (str) tried_4,
-            (str) tried_5, (py::shadow::ErasedWide) held_3, (Int) at_item_1, (bytes) tmp_3,
-            (Int) item_1, (bytes) tmp_4, (bytes) tmp_5, (bytes) decompress_8,
-            (py::shadow::ErasedWide) held_4, (dict<Int, Int>) given,
-            (py::shadow::ErasedWide) held_5, (::snk::_zstd::CompressionParameter) p, (str) snk_u_7,
-            (Int) snk_u_8, (Int) snk_u_9, (list<str>) comp_3, (py::shadow::ErasedWide) held_6,
-            (::snk::_zstd::Strategy) s, (dict<Int, Int>) small),
-            ((bytes) big, (Any) wrong, (bytes) decompress_9, (bytes) compress_3, (bytes) flush_5,
-            (str) snk_u_12, (str) tmp_7));
+            (py::RangeLoop<true>) at_range_1, (bytes) print_arg3_2, (Int) print_arg4_2,
+            (::snk::_zstd::FrameInfo*) print_arg5_2, (list<str>) steps, (bytes) decompress_4,
+            (bytes) decompress_5, (bytes) decompress_6, (bytes) decompress_7, (bytes) value_2,
+            (str) tried_1, (str) tried_2, (str) tried_3, (str) tried_4, (str) tried_5,
+            (py::shadow::ErasedWide) held_3, (Int) at_item_1, (bytes) tmp_3, (Int) item_1,
+            (bytes) tmp_4, (bytes) tmp_5, (bytes) decompress_8, (py::shadow::ErasedWide) held_4,
+            (dict<Int, Int>) given, (py::shadow::ErasedWide) held_5,
+            (::snk::_zstd::CompressionParameter) p, (str) snk_u_3, (Int) snk_u_4, (Int) snk_u_5,
+            (list<str>) comp_3, (py::shadow::ErasedWide) held_6, (::snk::_zstd::Strategy) s),
+            ((dict<Int, Int>) small, (bytes) big, (Any) wrong, (bytes) decompress_9,
+            (bytes) compress_3, (bytes) flush_5, (str) tmp_6));
 
     py::stack<::snk::_zstd::ZstdCompressor> zstdcompressor_obj;  SNK_KEEP(zstdcompressor_obj);
     py::stack<::snk::_zstd::ZstdDecompressor> zstddecompressor_obj;  SNK_KEEP(zstddecompressor_obj);
@@ -376,9 +379,10 @@ void main()
                     //         len(packed))
                     Int get_frame_size_1 = ::snk::_zstd::get_frame_size(packed);  SNK_CHECK(83);
                     bool print_arg5 = get_frame_size_1 == py::len(packed);
-                    str print_text4 = print_arg4->str_();  SNK_DROP(print_arg4); SNK_CHECK(83);
-                    py::print(print_arg0, level, print_arg2, print_arg3, print_text4, print_arg5);
+                    py::print_with(" ", " ", print_arg0, level, print_arg2, print_arg3);
                             SNK_DROP(print_arg2); SNK_CHECK(83);
+                    str print_text4 = print_arg4->str_();  SNK_DROP(print_arg4); SNK_CHECK(83);
+                    py::print(print_text4, print_arg5);  SNK_CHECK(83);
                 }
             }
             c = py::init_rooted(zstdcompressor_obj.make(), Optional<Int>{py::nothing},
@@ -442,15 +446,17 @@ void main()
             }
             // L96: print(got == data, d.eof, d.needs_input, d.unused_data, c.last_mode,
             //         zstd.get_frame_info(packed))
-            bool snk_u_1 = d->eof;
-            bool snk_u_2 = d->needs_input;
-            bytes snk_u_3 = d->unused_data;  SNK_KEEP(snk_u_3);
-            Int snk_u_4 = c->last_mode;  SNK_KEEP(snk_u_4);
-            ::snk::_zstd::FrameInfo* get_frame_info_1 = ::snk::_zstd::get_frame_info(packed);
-                    SNK_CHECK(96);
-            str _str_1 = get_frame_info_1->str_();  SNK_CHECK(96);
-            py::print(got == data, snk_u_1, snk_u_2, snk_u_3, snk_u_4, _str_1);
-                    SNK_DROP(snk_u_3); SNK_CHECK(96);
+            bool print_arg0_2 = got == data;
+            bool print_arg1 = d->eof;
+            bool print_arg2_2 = d->needs_input;
+            bytes print_arg3_2 = d->unused_data;  SNK_KEEP(print_arg3_2);
+            Int print_arg4_2 = c->last_mode;  SNK_KEEP(print_arg4_2);
+            ::snk::_zstd::FrameInfo* print_arg5_2 = ::snk::_zstd::get_frame_info(packed);
+                    SNK_KEEP(print_arg5_2); SNK_CHECK(96);
+            py::print_with(" ", " ", print_arg0_2, print_arg1, print_arg2_2, print_arg3_2,
+                    print_arg4_2);  SNK_DROP(print_arg3_2); SNK_CHECK(96);
+            str print_text5 = print_arg5_2->str_();  SNK_DROP(print_arg5_2); SNK_CHECK(96);
+            py::print(print_text5);  SNK_CHECK(96);
         }
     }
     packed = ::snk::_zstd::compress(text, Optional<Int>{py::nothing},
@@ -477,11 +483,11 @@ void main()
     bytes decompress_5 = d->decompress(
             packed.slice(20, py::int_constant<std::int64_t{9223372036854775807}>()), 0);
             SNK_KEEP(decompress_5); SNK_CHECK_GC(106);
-    bool snk_u_5 = d->needs_input;
+    bool snk_u_1 = d->needs_input;
     bytes decompress_6 = d->decompress(py::bytes_literal<"">(), -1);
             SNK_KEEP(decompress_6); SNK_CHECK_GC(106);
-    bool snk_u_6 = decompress_6 == text;  SNK_DROP(decompress_6);
-    py::print(decompress_4, decompress_5, snk_u_5, snk_u_6, d->eof);
+    bool snk_u_2 = decompress_6 == text;  SNK_DROP(decompress_6);
+    py::print(decompress_4, decompress_5, snk_u_1, snk_u_2, d->eof);
             SNK_DROP(decompress_4, decompress_5); SNK_GC();
     // L107: print(zstd.decompress(packed + packed) == text * 2)
     bytes decompress_7 = ::snk::_zstd::decompress(packed + packed, Any(),
@@ -549,19 +555,19 @@ void main()
                 ::snk::_zstd::CompressionParameter::min_match};  SNK_KEEP(held_5);
         for (::snk::_zstd::CompressionParameter p : held_5) {  SNK_KEEP(p); SNK_GC_POLL(117);
             // L118: print(p.name, p.value, p.bounds())
-            str snk_u_7 = str(enum_name_(p));  SNK_KEEP(snk_u_7);
-            Int snk_u_8 = enum_value_(p);  SNK_KEEP(snk_u_8);
+            str snk_u_3 = str(enum_name_(p));  SNK_KEEP(snk_u_3);
+            Int snk_u_4 = enum_value_(p);  SNK_KEEP(snk_u_4);
             std::pair<Int, Int> CompressionParameter_bounds_1 =
                     ::snk::_zstd::CompressionParameter_bounds(p);  SNK_CHECK(118);
-            py::print(snk_u_7, snk_u_8, CompressionParameter_bounds_1);
-                    SNK_DROP(snk_u_7); SNK_CHECK(118);
+            py::print(snk_u_3, snk_u_4, CompressionParameter_bounds_1);
+                    SNK_DROP(snk_u_3); SNK_CHECK(118);
         }
     }
     // L119: print(DecompressionParameter.window_log_max.bounds()[0], [s.name for s in Strategy])
     std::pair<Int, Int> DecompressionParameter_bounds_1 =
             ::snk::_zstd::DecompressionParameter_bounds(
             ::snk::_zstd::DecompressionParameter::window_log_max);  SNK_CHECK(119);
-    Int snk_u_9 = std::get<0>(DecompressionParameter_bounds_1);  SNK_KEEP(snk_u_9); SNK_GC();
+    Int snk_u_5 = std::get<0>(DecompressionParameter_bounds_1);  SNK_KEEP(snk_u_5); SNK_GC();
     list<str> comp_3;  SNK_KEEP(comp_3);
     {
         auto&& held_6 = enum_members_(::snk::_zstd::Strategy{});  SNK_KEEP(held_6); SNK_GC();
@@ -569,7 +575,7 @@ void main()
             comp_3.append(str(enum_name_(s)));
         }
     }
-    py::print(snk_u_9, comp_3);  SNK_DROP(comp_3); SNK_CHECK_GC(119);
+    py::print(snk_u_5, comp_3);  SNK_DROP(comp_3); SNK_CHECK_GC(119);
     std_zstd::dictionaries(rng);  SNK_DROP(rng); SNK_CHECK(120);
 
     dict<Int, Int> small = dict<Int, Int>{
@@ -599,10 +605,10 @@ void main()
                 } else if (turn == 2) {
                     // L134: print(len(c.flush()) > 0, len(c.flush()) > 0)
                     bytes flush_3 = c->flush(2);  SNK_CHECK(134);
-                    bool snk_u_10 = py::len(flush_3) > 0;
+                    bool snk_u_6 = py::len(flush_3) > 0;
                     bytes flush_4 = c->flush(2);  SNK_CHECK(134);
-                    bool snk_u_11 = py::len(flush_4) > 0;
-                    py::print(snk_u_10, snk_u_11);
+                    bool snk_u_7 = py::len(flush_4) > 0;
+                    py::print(snk_u_6, snk_u_7);
                 } else if (turn == 3) {
                     c->set_pledged_input_size(Optional<Int>{py::some,
                             py::int_constant<std::int64_t{4611686018427387904}>()});
@@ -616,10 +622,10 @@ void main()
                         d->decompress(py::bytes_literal<"no stream at all">(), -1);  SNK_CHECK(143);
                     } SNK_EXCEPT(::snk::_zstd::ZstdError, e) {
                         // L145: print(e, d.needs_input, d.eof)
-                        bool print_arg1 = d->needs_input;
-                        bool print_arg2_2 = d->eof;
+                        bool print_arg1_2 = d->needs_input;
+                        bool print_arg2_3 = d->eof;
                         str print_text0 = py::exception_str(e);  SNK_CHECK(145);
-                        py::print(print_text0, print_arg1, print_arg2_2);  SNK_CHECK(145);
+                        py::print(print_text0, print_arg1_2, print_arg2_3);  SNK_CHECK(145);
                     } SNK_END_TRY
                     // L146: print(d.decompress(packed) == text)
                     bytes decompress_9 = d->decompress(packed, -1);
@@ -631,11 +637,11 @@ void main()
                     bytes compress_3 = c->compress(py::bytes_literal<"hello">(), 0);
                             SNK_KEEP(compress_3); SNK_CHECK(149);
                     bytes flush_5 = c->flush(2);  SNK_KEEP(flush_5); SNK_CHECK(149);
-                    ::snk::_zstd::FrameInfo* get_frame_info_2 =
+                    ::snk::_zstd::FrameInfo* get_frame_info_1 =
                             ::snk::_zstd::get_frame_info(compress_3 + flush_5);
                             SNK_DROP(compress_3, flush_5); SNK_CHECK(149);
-                    str _str_2 = get_frame_info_2->str_();  SNK_CHECK(149);
-                    py::print(_str_2);  SNK_CHECK(149);
+                    str _str_1 = get_frame_info_1->str_();  SNK_CHECK(149);
+                    py::print(_str_1);  SNK_CHECK(149);
                 } else if (turn == 7) {
                     c->set_pledged_input_size(Optional<Int>{py::some, 5});  SNK_CHECK(151);
                     c->compress(py::bytes_literal<"hell">(),
@@ -662,9 +668,10 @@ void main()
             } SNK_EXCEPT_OF(Exception, (::snk::_zstd::ZstdError, ValueError, EOFError, TypeError),
                     e) {
                 // L168: print(turn, type(e).__name__, e)
-                str snk_u_12 = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u_12);
-                str tmp_6 = py::exception_str(e);  SNK_CHECK(168);
-                py::print(turn, snk_u_12, tmp_6);  SNK_DROP(snk_u_12); SNK_CHECK(168);
+                str print_arg1_3 = py::type_attr_name(py::type_of(e));
+                py::print_with(" ", " ", turn, print_arg1_3);  SNK_CHECK(168);
+                str print_text2 = py::exception_str(e);  SNK_CHECK(168);
+                py::print(print_text2);  SNK_CHECK(168);
             } SNK_END_TRY
         }
     }
@@ -673,8 +680,8 @@ void main()
         ::snk::_zstd::get_frame_info(py::bytes_literal<"no">());  SNK_CHECK_GC(170);
     } SNK_EXCEPT(::snk::_zstd::ZstdError, e) {
         // L172: print(e)
-        str tmp_7 = py::exception_str(e);  SNK_KEEP(tmp_7); SNK_CHECK_GC(172);
-        py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(172);
+        str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(172);
+        py::print(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK_GC(172);
     } SNK_END_TRY
 }
 

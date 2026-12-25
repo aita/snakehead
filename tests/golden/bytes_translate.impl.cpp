@@ -25,7 +25,7 @@ constexpr const char* snk_file_ = "bytes_translate.py";
 // L2: def attempt(table: bytes, data: bytes) -> None:
 void attempt(bytes table, bytes data)
 {
-    SNK_DEF("attempt", 2, void);  SNK_ROOTS(table, data, (bytes) tmp_1, (str) tmp_2);
+    SNK_DEF("attempt", 2, void);  SNK_ROOTS(table, data, (bytes) tmp_1, (str) print_text1);
 
     SNK_TRY {
         // L4: print(data.translate(table))
@@ -33,15 +33,16 @@ void attempt(bytes table, bytes data)
         py::print(tmp_1);  SNK_DROP(tmp_1); SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
         // L6: print("ValueError", e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(6);
-        py::print("ValueError", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(6);
+        py::print_with(" ", " ", "ValueError");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(6);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(6);
     } SNK_END_TRY
 }
 
 // L7: def pair(a: bytes, b: bytearray) -> None:
 void pair(bytes a, bytearray b)
 {
-    SNK_DEF("pair", 7, void);  SNK_ROOTS(a, b, (bytes) tmp_1, (str) tmp_2);
+    SNK_DEF("pair", 7, void);  SNK_ROOTS(a, b, (bytes) tmp_1, (str) print_text1);
 
     SNK_TRY {
         // L9: print(len(bytes.maketrans(a, b)))
@@ -49,8 +50,9 @@ void pair(bytes a, bytearray b)
         py::print(py::len(tmp_1));  SNK_DROP(tmp_1); SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
         // L11: print("ValueError", e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
-        py::print("ValueError", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(11);
+        py::print_with(" ", " ", "ValueError");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(11);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(11);
     } SNK_END_TRY
 }
 

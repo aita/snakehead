@@ -177,12 +177,13 @@ void snk_h_top()
             (py::stack<Delta>) delta_obj_4, (std::variant<Date*, Delta*>) _sub_1, (Delta*) tmp_1,
             (Delta*) print_arg0, (Int) print_arg1, (Date*) tmp_2, (Int) print_arg2,
             (std::variant<Date*, Delta*>) _sub_3, (Date*) print_arg3, (Delta*) tmp_3,
-            (Date*) self_1, (Date*) at_2, (Delta*) print_arg0_2, (Date*) at_3,
+            (Date*) print_arg4, (Date*) self_1, (Date*) at_2, (Delta*) print_arg0_2, (Date*) at_3,
             (std::variant<Date*, Delta*>) _sub_6, (Date*) print_arg1_2, (Delta*) print_arg0_3,
             (std::variant<Delta*, double>) _truediv_2, (std::variant<Date*, Delta*>) _sub_7,
             (Date*) tmp_4, (Date*) tmp_5, (Int) print_arg0_4, (Date*) print_arg1_4,
-            (Date*) print_arg2_2, (Delta*) print_arg0_5, (std::variant<Date*, Delta*>) _sub_9,
-            (Date*) print_arg1_5, (Vec) tmp_6, (str) _getitem_1, (str) _getitem_2);
+            (Date*) print_arg2_2, (Date*) print_arg3_2, (Delta*) print_arg0_5,
+            (std::variant<Date*, Delta*>) _sub_9, (Date*) print_arg1_5, (Int) print_arg2_3,
+            (Vec) tmp_6, (str) _getitem_1, (str) _getitem_2);
 
     py::stack<Delta> delta_obj;  SNK_KEEP(delta_obj);
     py::stack<Delta> delta_obj_1;  SNK_KEEP(delta_obj_1);
@@ -225,11 +226,14 @@ void snk_h_top()
             SNK_CHECK(100);
     Delta* tmp_3 = py::overload_member<1>(_sub_4, "Date.__sub__", "Delta", "Date|Delta");
             SNK_KEEP(tmp_3); SNK_CHECK_GC(100);
-    Date* print_arg4 = overload_methods::a->operator+(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(100);
+    Date* print_arg4 = overload_methods::a->operator+(tmp_3);
+            SNK_KEEP(print_arg4); SNK_DROP(tmp_3); SNK_CHECK(100);
     str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(100);
+    py::print_with(" ", " ", print_text0, print_arg1, print_arg2);  SNK_CHECK_GC(100);
     str print_text3 = print_arg3->str_();  SNK_DROP(print_arg3); SNK_CHECK(100);
-    str print_text4 = print_arg4->str_();  SNK_CHECK(100);
-    py::print(print_text0, print_arg1, print_arg2, print_text3, print_text4);  SNK_CHECK_GC(100);
+    py::print_with(" ", " ", print_text3);  SNK_CHECK_GC(100);
+    str print_text4 = print_arg4->str_();  SNK_DROP(print_arg4); SNK_CHECK(100);
+    py::print(print_text4);  SNK_CHECK_GC(100);
     // L101: print(at(9) - at(5), at(9) - Delta(5))
     // L101: print(at(9) - at(5), at(9) - Delta(5))
     Date* at_1 = overload_methods::at(9);  SNK_CHECK(101);
@@ -248,8 +252,9 @@ void snk_h_top()
     Date* print_arg1_2 = py::overload_member<0>(_sub_6, "Date.__sub__", "Date", "Date|Delta");
             SNK_KEEP(print_arg1_2); SNK_DROP(_sub_6); SNK_CHECK_GC(101);
     str print_text0_2 = print_arg0_2->str_();  SNK_DROP(print_arg0_2); SNK_CHECK(101);
+    py::print_with(" ", " ", print_text0_2);  SNK_CHECK_GC(101);
     str print_text1 = print_arg1_2->str_();  SNK_DROP(print_arg1_2); SNK_CHECK(101);
-    py::print(print_text0_2, print_text1);  SNK_CHECK_GC(101);
+    py::print(print_text1);  SNK_CHECK_GC(101);
     // L102: print(d / 2, d / Delta(2))
     // L102: print(d / 2, d / Delta(2))
     std::variant<Delta*, double> _truediv_1 =
@@ -292,10 +297,12 @@ void snk_h_top()
     Date* print_arg2_2 = py::overload_not_none(replace_3, "Date.replace", "Date");
             SNK_KEEP(print_arg2_2); SNK_CHECK_GC(105);
     Date* print_arg3_2 = overload_methods::a->replace(Optional<Int>{py::nothing}, 1);
-            SNK_CHECK(105);
+            SNK_KEEP(print_arg3_2); SNK_CHECK(105);
+    py::print_with(" ", " ", print_arg0_4);  SNK_CHECK_GC(105);
     str print_text1_2 = print_arg1_4->str_();  SNK_DROP(print_arg1_4); SNK_CHECK(105);
+    py::print_with(" ", " ", print_text1_2);  SNK_CHECK_GC(105);
     str print_text2 = print_arg2_2->str_();  SNK_DROP(print_arg2_2); SNK_CHECK(105);
-    py::print(print_arg0_4, print_text1_2, print_text2, print_arg3_2);  SNK_CHECK_GC(105);
+    py::print(print_text2, print_arg3_2);  SNK_DROP(print_arg3_2); SNK_CHECK_GC(105);
     // L106: s = Stamp(20, 5)
     Stamp* stamp_1 = py::init(py::make<Stamp>(), 20, 5);  SNK_CHECK(106);
     overload_methods::s = py::stored_global<Stamp*>(stamp_1);  SNK_CHECK(106);
@@ -314,10 +321,11 @@ void snk_h_top()
             SNK_KEEP(_sub_9); SNK_CHECK_GC(107);
     Date* print_arg1_5 = py::overload_member<0>(_sub_9, "Date.__sub__", "Date", "Date|Delta");
             SNK_KEEP(print_arg1_5); SNK_DROP(_sub_9); SNK_CHECK_GC(107);
-    Int print_arg2_3 = overload_methods::s->back();  SNK_CHECK(107);
+    Int print_arg2_3 = overload_methods::s->back();  SNK_KEEP(print_arg2_3); SNK_CHECK(107);
     str print_text0_4 = print_arg0_5->str_();  SNK_DROP(print_arg0_5); SNK_CHECK(107);
+    py::print_with(" ", " ", print_text0_4);  SNK_CHECK_GC(107);
     str print_text1_3 = print_arg1_5->str_();  SNK_DROP(print_arg1_5); SNK_CHECK(107);
-    py::print(print_text0_4, print_text1_3, print_arg2_3);  SNK_CHECK_GC(107);
+    py::print(print_text1_3, print_arg2_3);  SNK_CHECK_GC(107);
     // L108: print(Vec(1.0, 2.0) * 2.0, Vec(1.0, 2.0) * Vec(3.0, 4.0))
     Vec tmp_6 = py::overload_member<0>(Vec{1.0, 2.0} *
             std::variant<Vec, double>{std::in_place_index<1>, 2.0}, "Vec.__mul__", "Vec",

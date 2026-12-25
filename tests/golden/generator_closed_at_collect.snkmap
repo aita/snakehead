@@ -1,0 +1,84 @@
+snakehead-sourcemap 1
+file gc.cppm ../../stdlib/gc.py
+file gc.impl.cpp ../../stdlib/gc.py
+32 19 def _collect() -> None: ...
+45 45 def collect(generation: int = 2) -> None:
+49 47 if generation < 0 or generation > 2:
+51 48 raise ValueError("invalid generation")
+54 49 _collect()
+file generator_closed_at_collect.cppm generator_closed_at_collect.py
+27 9 class C:
+52 20 def inner(n: int) -> Iterator[int]:
+88 28 def g(n: int) -> Iterator[int]:
+134 38 def bad() -> Iterator[int]:
+168 45 def plain() -> Iterator[int]:
+file generator_closed_at_collect.impl.cpp generator_closed_at_collect.py
+27 10 def __init__(self, n: str) -> None:
+29 11 self.n = n
+33 13 def __enter__(self) -> str:
+35 14 return self.n
+39 16 def __exit__(self, a: object, b: object, c: object) -> None:
+43 17 print("exit", self.n)
+f 40 45 16 __exit__
+57 22 yield n
+67 23 yield n
+c 51 79 20 inner
+94 21 try:
+103 25 log.append(f"inner{n}")
+110 21 try:
+c 83 119 20 inner
+165 30 try:
+173 33 log.append(f"g{n}")
+180 34 for i in inner(n + 10):
+185 35 break
+l 182 191
+l 192 193
+194 34 for i in inner(n + 10):
+198 30 try:
+c 158 206 28 g
+216 31 yield from inner(n)
+c 210 230 28 g
+244 29 with C(f"c{n}"):
+c 234 266 28 g
+312 40 yield 1
+c 306 324 38 bad
+339 39 try:
+347 42 log.append("bad")
+348 39 try:
+c 328 357 38 bad
+406 46 yield 1
+416 47 yield 2
+c 396 428 45 plain
+455 50 def use(k: int) -> None:
+459 51 its = [g(i) for i in range(k)]
+487 52 for it in its:
+488 53 next(it)
+491 54 b = bad()
+492 55 next(b)
+493 56 p = plain()
+494 57 next(p)   # (the VM's collector may still see the last generator that ran)
+f 456 495 50 use
+498 60 def deep(n: int) -> int:
+502 61 if n == 0:
+503 62 use(1)
+504 63 gc.collect()
+505 64 x = len(log)
+506 65 return x
+509 66 s = "s" * n
+511 67 r = deep(n - 1)
+512 68 return r + len(s)
+f 499 513 60 deep
+516 3 import gc
+520 6 log: list[str] = []
+522 71 use(1)
+523 72 gc.collect()
+524 73 print(sorted(log))
+525 74 log.clear()
+527 75 print(deep(5), sorted(log))
+529 76 for i in range(3):
+534 77 n = len(log)
+537 78 use(2)
+538 79 gc.collect()
+540 80 print(len(log) - n)
+f 517 545 1 <module>
+549 3 import gc

@@ -28,7 +28,8 @@ void after_clause()
 {
     SNK_DEF("after_clause", 6, void);
 
-    Any e = py::dyn::unbound();  SNK_CHECK(7);  SNK_ROOTS(e, (str) tmp_1, (str) tmp_4);
+    Any e = py::dyn::unbound();  SNK_CHECK(7);
+            SNK_ROOTS(e, (str) print_text1, (str) print_text1_2);
     e = py::box(Int(1));  SNK_KEEP(e); SNK_GC();
     SNK_TRY {
         // L9: raise ValueError("b")
@@ -37,23 +38,25 @@ void after_clause()
         SNK_TRY {
             e = py::box(e_2);  SNK_KEEP(e); SNK_GC();
             // L11: print("caught", e)
-            str tmp_1 = py::exception_str(e_2);  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
-            py::print("caught", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(11);
+            py::print_with(" ", " ", "caught");  SNK_GC();
+            str print_text1 = py::exception_str(e_2);  SNK_KEEP(print_text1); SNK_CHECK_GC(11);
+            py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(11);
         } SNK_FINALLY {
             // L10: except ValueError as e:
             //          print("caught", e)
-            Any tmp_2 = py::dyn::unbound();  SNK_CHECK(10);
-            e = tmp_2;  SNK_KEEP(e);
+            Any tmp_1 = py::dyn::unbound();  SNK_CHECK(10);
+            e = tmp_1;  SNK_KEEP(e);
         } SNK_END_TRY
     } SNK_END_TRY
     SNK_TRY {
         // L13: print(e)
-        Any tmp_3 = py::dyn::bound(e, "e");  SNK_CHECK(13);
-        py::print(tmp_3);  SNK_CHECK_GC(13);
+        Any tmp_2 = py::dyn::bound(e, "e");  SNK_CHECK(13);
+        py::print(tmp_2);  SNK_CHECK_GC(13);
     } SNK_EXCEPT(UnboundLocalError, x) {
         // L15: print("unbound:", x)
-        str tmp_4 = py::exception_str(x);  SNK_KEEP(tmp_4); SNK_CHECK_GC(15);
-        py::print("unbound:", tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(15);
+        py::print_with(" ", " ", "unbound:");  SNK_GC();
+        str print_text1_2 = py::exception_str(x);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(15);
+        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(15);
     } SNK_END_TRY
 }
 
@@ -63,11 +66,11 @@ Any in_loop()
     SNK_DEF("in_loop", 18, Any);
 
     Any e = py::dyn::unbound();  SNK_CHECK(19);
-    Any i = py::dyn::unbound();  SNK_CHECK(19);  SNK_ROOTS(e, i, (str) tmp_4);
+    Any i = py::dyn::unbound();  SNK_CHECK(19);  SNK_ROOTS(e, i, (str) tmp_3);
     e = py::box(Int(1));  SNK_KEEP(e); SNK_GC();
     for (std::int64_t _dyn_i_20_4 = 0; _dyn_i_20_4 < 3; _dyn_i_20_4++) {  SNK_GC();
         bool breaking = false;
-        bool continuing = false;
+        bool continuing = false;  SNK_POLL(20);
         i = py::box(Int(_dyn_i_20_4));  SNK_KEEP(i);
         SNK_TRY {
             // L22: print(i, e)
@@ -75,29 +78,30 @@ Any in_loop()
             py::print(i, tmp_1);  SNK_CHECK(22);
         } SNK_EXCEPT(UnboundLocalError, x) {
             // L24: print("unbound:", x)
-            str tmp_2 = py::exception_str(x);  SNK_CHECK(24);
-            py::print("unbound:", tmp_2);  SNK_CHECK(24);
+            py::print_with(" ", " ", "unbound:");
+            str print_text1 = py::exception_str(x);  SNK_CHECK(24);
+            py::print(print_text1);  SNK_CHECK(24);
         } SNK_END_TRY
         SNK_TRY {
             // L26: if i == 1:
             //          continue
-            bool tmp_3 = py::dyn::eq(i, py::box(Int(1)));  SNK_CHECK(26);
-            if (tmp_3) {
+            bool tmp_2 = py::dyn::eq(i, py::box(Int(1)));  SNK_CHECK(26);
+            if (tmp_2) {
                 continuing = true;
                 return;
             }
             // L28: raise ValueError(str(i))
-            str tmp_4 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {i}));
-                    SNK_KEEP(tmp_4); SNK_CHECK(28);
-            SNK_RAISE(py::exception_with<ValueError>(py::box(tmp_4)), 28);
+            str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {i}));
+                    SNK_KEEP(tmp_3); SNK_CHECK(28);
+            SNK_RAISE(py::exception_with<ValueError>(py::box(tmp_3)), 28);
         } SNK_EXCEPT(ValueError, e_2) {
             continuing = false;
             SNK_TRY {
                 e = py::box(e_2);  SNK_KEEP(e);
                 // L30: if i == 2:
                 //          break
-                bool tmp_5 = py::dyn::eq(i, py::box(Int(2)));  SNK_CHECK(30);
-                if (tmp_5) {
+                bool tmp_4 = py::dyn::eq(i, py::box(Int(2)));  SNK_CHECK(30);
+                if (tmp_4) {
                     breaking = true;
                     return;
                 }
@@ -105,8 +109,8 @@ Any in_loop()
                 // L29: except ValueError as e:
                 //          if i == 2:
                 //              break
-                Any tmp_6 = py::dyn::unbound();  SNK_CHECK(29);
-                e = tmp_6;  SNK_KEEP(e);
+                Any tmp_5 = py::dyn::unbound();  SNK_CHECK(29);
+                e = tmp_5;  SNK_KEEP(e);
             } SNK_END_TRY
             if (breaking)
                 return;
@@ -117,8 +121,8 @@ Any in_loop()
             continue;
     }
     // L32: return i
-    Any tmp_7 = py::dyn::bound(i, "i");  SNK_CHECK(32);
-    return tmp_7;
+    Any tmp_6 = py::dyn::bound(i, "i");  SNK_CHECK(32);
+    return tmp_6;
 }
 
 // L35: def left_by_raise():
@@ -126,7 +130,7 @@ void left_by_raise()
 {
     SNK_DEF("left_by_raise", 35, void);
 
-    Any e = py::dyn::unbound();  SNK_CHECK(36);  SNK_ROOTS(e, (str) tmp_3);
+    Any e = py::dyn::unbound();  SNK_CHECK(36);  SNK_ROOTS(e, (str) print_text1);
     e = py::box(Int(1));  SNK_KEEP(e); SNK_GC();
     SNK_TRY {
         SNK_TRY {
@@ -151,8 +155,9 @@ void left_by_raise()
             py::print(tmp_2);  SNK_CHECK_GC(44);
         } SNK_EXCEPT(UnboundLocalError, x) {
             // L46: print("unbound:", x)
-            str tmp_3 = py::exception_str(x);  SNK_KEEP(tmp_3); SNK_CHECK_GC(46);
-            py::print("unbound:", tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(46);
+            py::print_with(" ", " ", "unbound:");  SNK_GC();
+            str print_text1 = py::exception_str(x);  SNK_KEEP(print_text1); SNK_CHECK_GC(46);
+            py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(46);
         } SNK_END_TRY
     } SNK_END_TRY
 }

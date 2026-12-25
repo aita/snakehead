@@ -150,10 +150,10 @@ void structural()
     const py::Descriptor* print_arg2 = &py::StrObject::descriptor;  SNK_KEEP(print_arg2);
     bool print_arg3 = &py::StrObject::descriptor == &py::StrObject::descriptor;
     str print_text0 = py::type_repr(print_arg0);  SNK_KEEP(print_text0); SNK_GC();
+    py::print_with(" ", " ", print_text0, print_arg1);  SNK_DROP(print_text0); SNK_CHECK_GC(77);
     str print_text2 = py::type_repr(print_arg2);
             SNK_KEEP(print_text2); SNK_DROP(print_arg2); SNK_GC();
-    py::print(print_text0, print_arg1, print_text2, print_arg3);
-            SNK_DROP(print_text0, print_text2); SNK_CHECK_GC(77);
+    py::print(print_text2, print_arg3);  SNK_DROP(print_text2); SNK_CHECK_GC(77);
     list<Unit*> units{py::init_rooted(py::make<Unit>(), "u"),
             py::init_rooted(py::make<Tank>(), "t", 9)};  SNK_KEEP(units); SNK_GC();
     for (Unit* u : units) {  SNK_KEEP(u); SNK_GC_POLL(79);
@@ -377,10 +377,12 @@ void main()
     str print_arg5 = py::type_attr_name(&Color_type_);  SNK_KEEP(print_arg5); SNK_GC();
     str print_text0_2 = py::type_repr(print_arg0_2);
             SNK_KEEP(print_text0_2); SNK_DROP(print_arg0_2); SNK_GC();
+    py::print_with(" ", " ", print_text0_2, print_arg1_2, print_arg2_2);
+            SNK_DROP(print_arg1_2, print_text0_2); SNK_CHECK_GC(154);
     str print_text3 = py::type_repr(print_arg3_2);
             SNK_KEEP(print_text3); SNK_DROP(print_arg3_2); SNK_GC();
-    py::print(print_text0_2, print_arg1_2, print_arg2_2, print_text3, print_arg4, print_arg5);
-            SNK_DROP(print_arg1_2, print_arg5, print_text0_2, print_text3); SNK_CHECK_GC(154);
+    py::print(print_text3, print_arg4, print_arg5);
+            SNK_DROP(print_arg5, print_text3); SNK_CHECK_GC(154);
     // L155: print(type(n), type(f), type(b), type(text), type(xs), type(None), type(b) is int,
     //         type(n) is int)
     const py::Descriptor* print_arg0_3 = &py::int_type;
@@ -392,20 +394,22 @@ void main()
     bool print_arg6 = &py::bool_type == &py::int_type;
     bool print_arg7 = &py::int_type == &py::int_type;
     str print_text0_3 = py::type_repr(print_arg0_3);  SNK_KEEP(print_text0_3); SNK_GC();
+    py::print_with(" ", " ", print_text0_3);  SNK_DROP(print_text0_3); SNK_CHECK_GC(155);
     str print_text1 = py::type_repr(print_arg1_3);
             SNK_KEEP(print_text1); SNK_DROP(print_arg1_3); SNK_GC();
+    py::print_with(" ", " ", print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(155);
     str print_text2 = py::type_repr(print_arg2_3);
             SNK_KEEP(print_text2); SNK_DROP(print_arg2_3); SNK_GC();
+    py::print_with(" ", " ", print_text2);  SNK_DROP(print_text2); SNK_CHECK_GC(155);
     str print_text3_2 = py::type_repr(print_arg3_3);
             SNK_KEEP(print_text3_2); SNK_DROP(print_arg3_3); SNK_GC();
+    py::print_with(" ", " ", print_text3_2);  SNK_DROP(print_text3_2); SNK_CHECK_GC(155);
     str print_text4 = py::type_repr(print_arg4_2);
             SNK_KEEP(print_text4); SNK_DROP(print_arg4_2); SNK_GC();
+    py::print_with(" ", " ", print_text4);  SNK_DROP(print_text4); SNK_CHECK_GC(155);
     str print_text5 = py::type_repr(print_arg5_2);
             SNK_KEEP(print_text5); SNK_DROP(print_arg5_2); SNK_GC();
-    py::print(print_text0_3, print_text1, print_text2, print_text3_2, print_text4, print_text5,
-            print_arg6, print_arg7);
-            SNK_DROP(print_text0_3, print_text1, print_text2, print_text3_2, print_text4);
-            SNK_DROP(print_text5); SNK_CHECK_GC(155);
+    py::print(print_text5, print_arg6, print_arg7);  SNK_DROP(print_text5); SNK_CHECK_GC(155);
     py::print("Shape", "Cube", "__main__");  SNK_GC();
     rtti::structural();  SNK_CHECK(157);
 }

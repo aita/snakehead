@@ -319,9 +319,9 @@ void main()
             (py::stack<Version>) version_obj_7, (py::stack<Range<Int>>) range_obj,
             (py::stack<Version>) version_obj_8, (py::stack<Range<Version*>>) range_obj_1,
             (py::stack<Card>) card_obj_2, (py::stack<Range<Card*>>) range_obj_2, (Int) snk_u,
-            (Card*) print_arg0, (Int) snk_u_2, (Int) clamp_2, (Card*) clamp_3,
+            (Card*) print_arg0, (Int) print_arg0_2, (Int) print_arg1_2, (Card*) print_arg2,
             (std::pair<bool, bool>) same_1, (std::pair<bool, bool>) same_2,
-            (std::pair<bool, bool>) same_3, (str) snk_u_3, (Sorted<Version*>*) s,
+            (std::pair<bool, bool>) same_3, (str) snk_u_2, (Sorted<Version*>*) s,
             (py::shadow::ErasedWide) held, (Int) n, (list<Int>) comp,
             (py::shadow::ErasedWide) held_2, (Version*) v, (Version*) top_1, (list<Version*>) vs,
             (Int) _bisect_left_objects_1, (py::shadow::ErasedWide) held_3, (list<Strict*>) xs,
@@ -370,16 +370,20 @@ void main()
     py::print(print_text0, print_arg1);  SNK_CHECK_GC(136);
     // L137: print(clamp(Version(7), Version(1), Version(5)).n, clamp(3, 1, 5), clamp(Card(1, "a"),
     //         Card(2, "a"), Card(3, "a")))
+    // L137: print(clamp(Version(7), Version(1), Version(5)).n, clamp(3, 1, 5), clamp(Card(1, "a"),
+    //         Card(2, "a"), Card(3, "a")))
     Version* clamp_1 = ordered_objects::clamp<Version*>(py::init(py::make<Version>(), 7, ""),
             py::init(py::make<Version>(), 1, ""), py::init(py::make<Version>(), 5, ""));
             SNK_CHECK(137);
-    Int snk_u_2 = clamp_1->n;  SNK_KEEP(snk_u_2);
-    Int clamp_2 = ordered_objects::clamp<Int>(3, 1, 5);  SNK_KEEP(clamp_2); SNK_CHECK(137);
-    Card* clamp_3 = ordered_objects::clamp<Card*>(py::init_rooted(py::make<Card>(), 1, "a"),
+    Int print_arg0_2 = clamp_1->n;  SNK_KEEP(print_arg0_2);
+    Int print_arg1_2 = ordered_objects::clamp<Int>(3, 1, 5);
+            SNK_KEEP(print_arg1_2); SNK_CHECK(137);
+    Card* print_arg2 = ordered_objects::clamp<Card*>(py::init_rooted(py::make<Card>(), 1, "a"),
             py::init_rooted(py::make<Card>(), 2, "a"), py::init_rooted(py::make<Card>(), 3, "a"));
-            SNK_KEEP(clamp_3); SNK_CHECK_GC(137);
-    str _str_1 = clamp_3->str_();  SNK_DROP(clamp_3); SNK_CHECK(137);
-    py::print(snk_u_2, clamp_2, _str_1);  SNK_CHECK_GC(137);
+            SNK_KEEP(print_arg2); SNK_CHECK_GC(137);
+    py::print_with(" ", " ", print_arg0_2, print_arg1_2);  SNK_CHECK_GC(137);
+    str print_text2 = print_arg2->str_();  SNK_DROP(print_arg2); SNK_CHECK(137);
+    py::print(print_text2);  SNK_CHECK_GC(137);
     // L138: print(same(Version(1), Version(1)), same(Version(1), Version(2)), same(Card(1, "a"),
     //         Card(1, "a")), same(Point(1, 2), Point(1, 2)))
     std::pair<bool, bool> same_1 = ordered_objects::same<Version*>(
@@ -398,10 +402,10 @@ void main()
             py::init(py::make<Version>(), 1, "w")};
     // L140: print(largest(mixed).name, smallest(mixed).name)
     Version* largest_5 = ordered_objects::largest<Version*>(mixed);  SNK_CHECK(140);
-    str snk_u_3 = largest_5->name;  SNK_KEEP(snk_u_3);
+    str snk_u_2 = largest_5->name;  SNK_KEEP(snk_u_2);
     Version* smallest_2 = ordered_objects::smallest<Version*>(mixed);  SNK_CHECK(140);
-    str snk_u_4 = smallest_2->name;
-    py::print(snk_u_3, snk_u_4);  SNK_DROP(snk_u_3); SNK_CHECK_GC(140);
+    str snk_u_3 = smallest_2->name;
+    py::print(snk_u_2, snk_u_3);  SNK_DROP(snk_u_2); SNK_CHECK_GC(140);
     Sorted<Version*>* s = py::init_rooted(sorted_obj.make());  SNK_KEEP(s); SNK_CHECK_GC(141);
     {
         auto&& held = list<Int>{3, 1, 2};  SNK_KEEP(held);
@@ -460,8 +464,9 @@ void main()
                 py::print(largest_6->n);  SNK_DROP(largest_6); SNK_CHECK(151);
             } SNK_EXCEPT(ValueError, e) {
                 // L153: print("raised", e)
-                str tmp_1 = py::exception_str(e);  SNK_CHECK(153);
-                py::print("raised", tmp_1);  SNK_CHECK(153);
+                py::print_with(" ", " ", "raised");
+                str print_text1 = py::exception_str(e);  SNK_CHECK(153);
+                py::print(print_text1);  SNK_CHECK(153);
             } SNK_END_TRY
         }
     }

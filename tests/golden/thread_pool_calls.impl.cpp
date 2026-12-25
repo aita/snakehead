@@ -213,10 +213,11 @@ void main()
             (::snk::concurrent::futures::thread::ThreadPoolExecutor*) threadpoolexecutor_1,
             (::snk::concurrent::futures::thread::ThreadPoolExecutor*) ex_1,
             (::snk::concurrent::futures::thread::ThreadPoolExecutor*) part_pool,
-            (::snk::concurrent::futures::_base::Future<Any>*) nothing, (str) tmp_1,
-            (::snk::concurrent::futures::_base::Future<str>*) part_pool_result_2, (str) result_1,
-            (::snk::concurrent::futures::_base::Future<Int>*) part_pool_result_3, (list<Int>) comp,
-            (Int) elt, (::snk::concurrent::futures::thread::ThreadPoolExecutor*) part_pool6,
+            (::snk::concurrent::futures::_base::Future<Any>*) nothing, (BaseException*) print_arg1,
+            (str) print_text1, (::snk::concurrent::futures::_base::Future<str>*) part_pool_result_2,
+            (str) result_1, (::snk::concurrent::futures::_base::Future<Int>*) part_pool_result_3,
+            (list<Int>) comp, (Int) elt,
+            (::snk::concurrent::futures::thread::ThreadPoolExecutor*) part_pool6,
             (Iterator<Int>*) part_pool6_result, (Iterator<Int>*) generator_1, (list<Int>) comp_2,
             (Int) elt_2, (::snk::concurrent::futures::thread::ThreadPoolExecutor*) part_pool6_2,
             (py::fn<Int(Int, Int)>) fn, (Iterator<Int>*) part_pool6_result_2,
@@ -226,7 +227,7 @@ void main()
             (Iterator<Int>*) ys, (Iterator<Any>*) generator_3,
             (::snk::concurrent::futures::thread::ThreadPoolExecutor*) part_pool_4,
             (Iterator<Int>*) part_pool_result_4, (Iterator<Int>*) results, (Int) x,
-            (Iterator<Int>*) generator_4, (str) tmp_2,
+            (Iterator<Int>*) generator_4, (str) print_text1_2,
             (dict<::snk::concurrent::futures::_base::Future<Int>*, Int>) comp_4,
             (::snk::concurrent::futures::thread::ThreadPoolExecutor*) part_pool_5,
             (dict<::snk::concurrent::futures::_base::Future<Int>*, Int>) by, (Int) sum_of_comp,
@@ -238,7 +239,7 @@ void main()
             (::snk::concurrent::futures::_base::DoneAndNotDoneFutures<Int>*) both,
             (list<Int>) snk_u, (Int) snk_u_1, (Int) snk_u_2,
             (set<::snk::concurrent::futures::_base::Future<Int>*>) _getitem_1,
-            (::snk::concurrent::futures::_base::Future<Int>*) part_pool_result_6, (str) tmp_3,
+            (::snk::concurrent::futures::_base::Future<Int>*) part_pool_result_6, (str) tmp_1,
             (Pooled*) pooled_1, (::snk::concurrent::futures::thread::ThreadPoolExecutor*) left,
             (::snk::concurrent::futures::thread::ThreadPoolExecutor*) part_pool_8,
             (py::fn<Any(str, Int)>) _none2_3,
@@ -295,12 +296,14 @@ void main()
                 SNK_KEEP(nothing);
         nothing->result(Optional<double>{py::nothing});  SNK_CHECK(51);
         // L52: print(nothing.done(), nothing.exception(), table)
-        bool done_1 = nothing->done();  SNK_CHECK(52);
-        BaseException* exception_1 = nothing->exception(Optional<double>{py::nothing});
-                SNK_CHECK(52);
-        str tmp_1 = py::exception_str_or_none(exception_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
-        py::print(done_1, tmp_1, py::load_global(thread_pool_calls::table));
-                SNK_DROP(tmp_1); SNK_CHECK_GC(52);
+        bool print_arg0 = nothing->done();  SNK_CHECK(52);
+        BaseException* print_arg1 = nothing->exception(Optional<double>{py::nothing});
+                SNK_KEEP(print_arg1); SNK_CHECK(52);
+        py::print_with(" ", " ", print_arg0);  SNK_GC();
+        str print_text1 = py::exception_str_or_none(print_arg1);
+                SNK_KEEP(print_text1); SNK_DROP(print_arg1); SNK_CHECK_GC(52);
+        py::print(print_text1, py::load_global(thread_pool_calls::table));
+                SNK_DROP(print_text1); SNK_CHECK_GC(52);
         // L53: print(ex.submit(six, 1, "b", 2.5, True, (3, 4), None).result(), ex.submit(lambda:
         //         len(table)).result())
         ::snk::concurrent::futures::thread::ThreadPoolExecutor* part_pool_2 = ex;
@@ -412,8 +415,9 @@ void main()
                     SNK_KEEP(x); SNK_DROP(generator_4); SNK_CHECK(60);
         } SNK_EXCEPT(IndexError, e) {
             // L63: print("IndexError:", e)
-            str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(63);
-            py::print("IndexError:", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(63);
+            py::print_with(" ", " ", "IndexError:");  SNK_GC();
+            str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(63);
+            py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(63);
         } SNK_END_TRY
         dict<::snk::concurrent::futures::_base::Future<Int>*, Int> comp_4;  SNK_KEEP(comp_4);
         for (std::int64_t n = 0; n < 4; ) {  SNK_GC_POLL(64);
@@ -517,8 +521,8 @@ void main()
                 thread_pool_calls::nap, 1);  SNK_CHECK(79);
     } SNK_EXCEPT(RuntimeError, e) {
         // L81: print(e)
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(81);
-        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(81);
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(81);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(81);
     } SNK_END_TRY
     // L82: print(Pooled(2).run())
     Pooled* pooled_1 = py::init_rooted(py::make<Pooled>(), 2);

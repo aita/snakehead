@@ -139,4 +139,4 @@ l 659 660
 662 158 print(Vec.unit() + Vec(2, 3), Vec(1, 2).times(3))
 663 159 t = Tree(1, Tree(2), Tree(3, Tree(4)))
 669 160 print(t.total(), t.copy())
-f 503 673 138 main
+f 503 674 138 main

@@ -772,5 +772,5 @@ l 309 310
 396 74 print(deque(gen), deque(HISTORY), deque(sorted(HISTORY)), deque(reversed(HISTORY)))
 l 410 414
 l 415 416
-f 166 432 1 <module>
-436 4 from collections import Counter, OrderedDict, defaultdict, deque
+f 166 435 1 <module>
+439 4 from collections import Counter, OrderedDict, defaultdict, deque

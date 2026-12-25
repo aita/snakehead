@@ -47,7 +47,7 @@ SNK_SMALL void Holder::clear()
 void main()
 {
     SNK_DEF("main", 23, void);
-    SNK_ROOTS((py::stack<Holder>) holder_obj, (Holder*) h, (str) tmp_1, (str) tmp_2);
+    SNK_ROOTS((py::stack<Holder>) holder_obj, (Holder*) h, (str) print_text1, (str) print_text1_2);
 
     py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
     Holder* h = py::init_rooted(holder_obj.make());  SNK_KEEP(h); SNK_CHECK_GC(24);
@@ -66,8 +66,9 @@ void main()
             py::print(py::narrowed_cast<Circle, Shape>(h->item)->r);  SNK_GC();
         } SNK_EXCEPT(AttributeError, e) {
             // L31: print("AttributeError:", e)
-            str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
-            py::print("AttributeError:", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(31);
+            py::print_with(" ", " ", "AttributeError:");  SNK_GC();
+            str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(31);
+            py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(31);
         } SNK_END_TRY
     }
     h->item = py::init(py::make<Circle>(), 3.0);
@@ -88,8 +89,9 @@ void main()
             py::narrowed_cast<Circle, Shape>(h->item)->r = 1.0;
         } SNK_EXCEPT(AttributeError, e) {
             // L38: print("AttributeError:", e)
-            str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(38);
-            py::print("AttributeError:", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(38);
+            py::print_with(" ", " ", "AttributeError:");  SNK_GC();
+            str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(38);
+            py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(38);
         } SNK_END_TRY
     }
 }

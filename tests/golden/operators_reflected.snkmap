@@ -81,27 +81,27 @@ f 264 269 91 delta
 354 102 n = 7
 356 103 n2 = n * Delta(2)
 361 104 print(n2, Delta(1) + Delta(2), Delta(1) + 4)
-372 105 for bad in (0, 1):
-377 106 try:
-379 107 print(Delta(1) + (bad - 1))
-l 378 386
-388 109 print(e)
-l 387 390
-393 110 for d in [Delta(2), Delta(0)]:
-399 111 try:
-401 112 print(Delta(4) // d)
-l 400 407
-409 114 print(e)
-l 408 411
-414 115 try:
-416 116 print(Delta(4) // None)
-l 415 420
-422 118 print(e)
-l 421 424
-425 119 try:
-427 120 print(Delta(4) // 2)
-l 426 431
-433 122 print(e)
-l 432 435
-f 273 436 1 <module>
-440 96 print(num(2) * delta(3))
+374 105 for bad in (0, 1):
+379 106 try:
+381 107 print(Delta(1) + (bad - 1))
+l 380 388
+390 109 print(e)
+l 389 392
+395 110 for d in [Delta(2), Delta(0)]:
+401 111 try:
+403 112 print(Delta(4) // d)
+l 402 409
+411 114 print(e)
+l 410 413
+416 115 try:
+418 116 print(Delta(4) // None)
+l 417 422
+424 118 print(e)
+l 423 426
+427 119 try:
+429 120 print(Delta(4) // 2)
+l 428 433
+435 122 print(e)
+l 434 437
+f 273 438 1 <module>
+442 96 print(num(2) * delta(3))

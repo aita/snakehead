@@ -38,7 +38,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 
 - A generator suspended inside `try`/`finally` or `with` and then dropped unfinished runs that
   `finally` (or `__exit__`) later than CPython: without reference counting, Snakehead closes it
-  when the collector reclaims it (under a host) or at a stand-alone program's end, where CPython
+  when the collector reclaims it (at `gc.collect()`; between the calls of a host) or at a stand-alone program's end, where CPython
   closes it as its last reference goes (SPEC.md 5.2 A8, 8.1 item 1). **A generator a named
   variable still holds when its function returns** (`g = gen()`, then `break` out of `for x in
   g`) is not closed at that return: its `finally` runs after the collection that finds it
@@ -63,8 +63,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   then another reader may see it short of its last bytes, and an error of that last write is lost
   (CPython prints it as ignored). Opening many files asks for a collection, so that a loop that
   drops them does not run out of descriptors (`tests/cases/io_unclosed.py`).
-  A file of `gzip`, `bz2`, `lzma` or `compression.zstd` open for writing and never closed is not finished at all: the end
-  of its stream is missing. Use `with`.
+  A file of `gzip`, `bz2`, `lzma` or `compression.zstd` open for writing gets the end of its stream then too.
 - **An object of C with a destructor** (`ffi.gc`) that the program lets go of is ended after the collection
   that finds it, or at the program's end, the last made first, where CPython's cffi ends it as its last
   reference goes; `with` and `ffi.release()` end it at once on both sides
@@ -94,8 +93,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   text of it on POSIX is `[Errno None] None: 'path'`.
 - A path with a NUL raises ValueError `embedded null byte` in every function of `os`; CPython's text names
   the function (`stat: embedded null character in path`).
-- An error of the last write of a file without a name (`open("/dev/full", "w").write(s)`) is raised;
-  CPython prints it as ignored.
+- The report of an error of the last write of a file without a name (`open("/dev/full", "w").write(s)`), ignored as in
+  CPython, has no traceback.
 - Threads that share a `BytesIO` or a `StringIO` take turns by a `threading.Lock`, as the GIL hides. Those
   that share a file need none: each line goes to one of them, whole. CPython does not promise that, and may cut a line or give it twice.
 - `readinto()` of a bytearray that another thread makes shorter meanwhile is a `ValueError` there; in CPython the other
@@ -105,8 +104,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - After a `BufferedReader.read()` of more than its buffer, `read1()` and `peek()` may find another number of bytes.
 - `Popen.communicate()` gives an empty str or bytes for an output that is no pipe, where CPython gives None (typeshed's type
   says a str or bytes); `CompletedProcess.stdout` and `.stderr` raise TypeError then.
-- `TimeoutExpired` shows a whole number of seconds without a fraction (`after 2 seconds`), also where a float was given.
-- After `sys.stdout.close()` `print()` still prints; CPython raises ValueError.
+- After `sys.stdout.close()` `print()` still prints; CPython raises ValueError (an error of the output is raised at a safe point after
+  the `print()`, which may be past the `try` around it).
 - What is written to `sys.stderr` goes out at once, also `print("...", end="", file=sys.stderr)`, whatever `reconfigure()` says; CPython
   keeps a text without a newline until one comes, a flush or the program's end.
 - A Ctrl+C that ends a `print()` which waits for its reader is raised at the next safe point, as an error of the output is; what is
@@ -116,8 +115,6 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 - Status 120 is also what a program ends with that caught the error of a `sys.stdout.write()` of a text larger than the
   buffer, where CPython, which keeps nothing of such a text, ends with 0.
 - `shutil.rmtree(onexc=...)` calls `onexc` after the rest is removed, not as each failure comes.
-- `print(x, file=EXPR)` makes the text of `x` (its `str()`) before `EXPR` is evaluated, CPython after it; the
-  values themselves are evaluated first in both.
 - `math.factorial(n)` of an n past 64 bits says "should not exceed 9223372036854775807" on Windows too, where CPython's
   words name 2147483647, the largest C long there.
 - `open(fd)` of a descriptor that is not open is `[Errno 9] Bad file descriptor` on Windows too; CPython's
@@ -164,7 +161,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   decides. On the VM `==` of two dicts asks the keys' `__eq__` with its operands the other way round.
 - `collections.defaultdict`, `Counter` and `OrderedDict` are classes that hold a dict, not dicts: one
   is a compile-time error where a `dict[K, V]` is expected (`tests/rejects/counter_as_dict.py`;
-  `dict(d)` is one), and `isinstance(d, dict)` is not True of it (in dynamic code it is). A `defaultdict` whose factory is
+  `dict(d)` is one), and `isinstance(d, dict)` is not True of it (in dynamic code it is). In typed code a `defaultdict` whose factory is
   a function or a lambda shows it as `<function>` in its repr, where CPython shows its name and
   address. An iterator that raised "deque mutated during iteration" (or OrderedDict's) is over: a
   `next()` after that raises StopIteration, where CPython raises the RuntimeError again (an iterator that
@@ -193,8 +190,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   the loop. (The negation of the whole condition, with `break` leaving the loop where it holds,
   is left out.)
 - Where a built-in calls the program's code (SPEC.md 8.1 item 32): `max()` and `min()` of an iterator
-  with `key=` take all its elements before the first call of the key; `set(d)` hashes the keys again; `print()` makes the
-  texts of all its arguments before it writes the first. Each saves a step or an iterator that
+  with `key=` take all its elements before the first call of the key; `set(d)` hashes the keys again. Each saves a step or an iterator that
   nearly no program can tell from CPython's.
 - `list.sort()` of dynamic code whose key or `__lt__` changes the list may call the program's `__lt__`
   another number of times than CPython before it raises "list modified during sort".
@@ -209,7 +205,6 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   as the int 1 or 0: read back, it prints so, where CPython keeps the `True`.
 - A bytearray is resized while a `memoryview` of it lives: CPython raises `BufferError`; here, as in PyPy, it is done and the view
   shows the bytearray as it is then. A part keeps its place, and an index past the bytearray's new end is an `IndexError`.
-- `struct.pack_into()` of a view of an `mmap` writes nothing where a value does not fit; CPython has cleared the bytes, and written the items before it.
 - `mmap.close()` of a map that had views waits, in a program with threads, until each other thread was at a safe point (it may be reading a
   released view). In a `--shipping` program a loop that neither allocates nor waits has none, so `close()` waits until the loop ends.
 - On the register VM, `mmap.close()` may raise `BufferError` for a view that the program is done with and never released: its collector scans
@@ -238,7 +233,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   and in the VM, as in CPython where none was stored; typed code compiled to C++ raises the
   `ValueError` of SPEC.md 4.3 row 7. So a typed program may raise there and go on in the VM.
 - In the VM an exception's `args` read twice by dynamic code are two equal tuples (`e.args is e.args` is `False`).
-- `g.send(x)` in dynamic code to a generator that delegates with `yield from` is a `TypeError` in the VM (`send() to this
+- `g.send(x)` in dynamic code to a generator that delegates with `yield from` is a `TypeError` (`send() to this
   generator by dynamic code is not supported yet`): the value has to go to a variable of the generator's own (`got = yield v`).
 - A list whose hint gives its items' type (`list[int]`) and that dynamic code (`# snakehead: dynamic`)
   holds is the same list there, and takes no value of another type: `xs.append("a")` is a `TypeError`
@@ -297,9 +292,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   `__hash__` may run twice for one call. Its calls are checked against the function's parameters,
   which mypy does not do.
 
-- **`print()` takes the text of every argument before it writes any**; CPython writes each one before
-  it takes the next one's. The output differs only where a `__str__` or `__repr__` itself prints, or
-  raises: then the arguments before it are not written.
+- In dynamic code `print()` takes the text of every argument before it writes any; CPython writes each one before
+  it takes the next one's. The output differs only where a `__str__` or `__repr__` itself prints.
+- `is` of two ints, two floats or two complex numbers of dynamic code compares their values, as PyPy's does: `x + 1 is y + 1` is True
+  where the sums are equal, and CPython's answer depends on what it keeps (small ints, a constant used twice).
 - **A `sqlite3` cursor dropped in the middle of its rows** (`con.execute("select v from t").fetchone()`) holds its
   lock on the database until a collection finds it, where CPython's count of references ends it at once. A call in this
   program that such a lock stops (`drop table`, `vacuum`, a write or a commit of another connection) makes a collection
@@ -312,7 +308,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   `DivisionByZero` is a `ZeroDivisionError` and no `DecimalException`, `Overflow` an `Inexact` and
   no `Rounded`, `Underflow` an `Inexact` and neither `Rounded` nor `Subnormal`, `FloatOperation`
   no `TypeError`. An `except` of a base left out does not catch them, and the exception goes on.
-- `decimal` in dynamic code: a context's attributes and signals cannot be set (an error).
+- `decimal` in dynamic code: a context's `traps` and `flags` cannot be set one by one (`c.traps[Inexact] = True` is an error); its other
+  attributes can.
 
 ### The REPL
 

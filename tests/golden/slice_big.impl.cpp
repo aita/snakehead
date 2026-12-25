@@ -80,7 +80,7 @@ void more()
             3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }());
     list<Int> xs{1, 2, 3};
             SNK_ROOTS(big, xs, (bytearray) ba, (list<Int>) tmp_1, (list<Int>) tmp_2,
-                    (list<Int>) tmp_3, (str) tmp_4, (bytearray) tmp_5, (str) snk_u);
+                    (list<Int>) tmp_3, (str) tmp_4, (bytearray) tmp_5);
     bytearray ba = bytearray::of_view(py::bytes_literal<"abc">());  SNK_KEEP(ba); SNK_GC();
     std::int64_t top = std::int64_t{9223372036854775807};
     // L27: print(xs[2::top], xs[0::-top], xs[2::big], "abc"[1::big], ba[2::top])
@@ -97,43 +97,47 @@ void more()
     xs.erase_slice(0, nullptr, big);  SNK_CHECK_GC(31);
     ba.erase_slice(0, nullptr, -big);  SNK_CHECK_GC(32);
     py::print(xs, ba);  SNK_CHECK_GC(33);
-    for (std::int64_t k = 0; k < 10; k++) {  SNK_GC();
-        SNK_TRY {
-            if (k == 0) {
-                xs.insert(big, 1);  SNK_CHECK(37);
-            } else if (k == 1) {
-                xs.pop(big);  SNK_CHECK(39);
-            } else if (k == 2) {
-                SNK_REQUIRE(xs.put(big, 1), 41);
-            } else if (k == 3) {
-                // L43: print(xs[-big])
-                Int item_1{};
-                SNK_REQUIRE(xs.item(-big, item_1), 43);
-                py::print(item_1);  SNK_CHECK(43);
-            } else if (k == 4) {
-                ba.insert(big, 1);  SNK_CHECK(45);
-            } else if (k == 5) {
-                ba.pop(-big);  SNK_CHECK(47);
-            } else if (k == 6) {
-                SNK_REQUIRE(ba.put(big, 1), 49);
-            } else if (k == 7) {
-                // L51: print(ba[big])
-                Int item_2{};
-                SNK_REQUIRE(ba.item(big, item_2), 51);
-                py::print(item_2);  SNK_CHECK(51);
-            } else if (k == 8) {
-                xs.erase(big);  SNK_CHECK(53);
-            } else {
-                ba.erase(big);  SNK_CHECK(55);
-            }
-        } SNK_EXCEPT_OF(Exception, (OverflowError, IndexError), e) {
-            // L57: print(k, type(e).__name__, e)
-            str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u);
-            str tmp_6 = py::exception_str(e);  SNK_CHECK(57);
-            py::print(k, snk_u, tmp_6);  SNK_DROP(snk_u); SNK_CHECK(57);
-        } SNK_END_TRY
-        xs.append(py::small(k));
-        ba.append(py::small(k));  SNK_CHECK(59);
+    for (std::int64_t k = 0; k < 10; ) {  SNK_GC_POLL(34);
+        const std::int64_t k_end_1 = py::range_block_end(k, 10, 1);
+        for (; k < k_end_1; k++) {  SNK_GC();
+            SNK_TRY {
+                if (k == 0) {
+                    xs.insert(big, 1);  SNK_CHECK(37);
+                } else if (k == 1) {
+                    xs.pop(big);  SNK_CHECK(39);
+                } else if (k == 2) {
+                    SNK_REQUIRE(xs.put(big, 1), 41);
+                } else if (k == 3) {
+                    // L43: print(xs[-big])
+                    Int item_1{};
+                    SNK_REQUIRE(xs.item(-big, item_1), 43);
+                    py::print(item_1);  SNK_CHECK(43);
+                } else if (k == 4) {
+                    ba.insert(big, 1);  SNK_CHECK(45);
+                } else if (k == 5) {
+                    ba.pop(-big);  SNK_CHECK(47);
+                } else if (k == 6) {
+                    SNK_REQUIRE(ba.put(big, 1), 49);
+                } else if (k == 7) {
+                    // L51: print(ba[big])
+                    Int item_2{};
+                    SNK_REQUIRE(ba.item(big, item_2), 51);
+                    py::print(item_2);  SNK_CHECK(51);
+                } else if (k == 8) {
+                    xs.erase(big);  SNK_CHECK(53);
+                } else {
+                    ba.erase(big);  SNK_CHECK(55);
+                }
+            } SNK_EXCEPT_OF(Exception, (OverflowError, IndexError), e) {
+                // L57: print(k, type(e).__name__, e)
+                str print_arg1 = py::type_attr_name(py::type_of(e));
+                py::print_with(" ", " ", k, print_arg1);  SNK_CHECK(57);
+                str print_text2 = py::exception_str(e);  SNK_CHECK(57);
+                py::print(print_text2);  SNK_CHECK(57);
+            } SNK_END_TRY
+            xs.append(py::small(k));
+            ba.append(py::small(k));  SNK_CHECK(59);
+        }
     }
     py::print(xs, ba);  SNK_DROP(ba, xs); SNK_CHECK_GC(60);
 }
@@ -151,7 +155,7 @@ void index(Int k)
     str s = "abc";
     str u = "héé";
             SNK_ROOTS(k, big, xs, s, u, (bytes) b, (bytearray) ba, (tuple_of<Int>) vt,
-                    (list<Int>) ns, (Int) i, (char32_t) code_1, (str) snk_u);
+                    (list<Int>) ns, (Int) i, (char32_t) code_1);
     bytes b = py::bytes_literal<"abc">();  SNK_KEEP(b); SNK_GC();
     bytearray ba = bytearray::of_view(py::bytes_literal<"abc">());  SNK_KEEP(ba); SNK_GC();
     std::tuple<Int, Int, Int> t = std::tuple<Int, Int, Int>{1, 2, 3};
@@ -227,9 +231,10 @@ void index(Int k)
             }
         } SNK_EXCEPT_OF(Exception, (IndexError, OverflowError), e) {
             // L114: print(k, type(e).__name__, e)
-            str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u);
-            str tmp_1 = py::exception_str(e);  SNK_CHECK(114);
-            py::print(k, snk_u, tmp_1);  SNK_DROP(snk_u); SNK_CHECK(114);
+            str print_arg1 = py::type_attr_name(py::type_of(e));
+            py::print_with(" ", " ", k, print_arg1);  SNK_CHECK(114);
+            str print_text2 = py::exception_str(e);  SNK_CHECK(114);
+            py::print(print_text2);  SNK_CHECK(114);
         } SNK_END_TRY
     }
 }

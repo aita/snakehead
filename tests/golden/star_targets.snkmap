@@ -62,17 +62,17 @@ f 311 366 53 targets
 386 71 print(a, b, c)
 l 375 387
 389 73 print("ValueError", e)
-l 388 391
-f 370 392 68 short
-395 76 def main() -> None:
-401 77 lists([1, 2, 3, 4])
-402 78 others((1, 2, 3), (1, "a", 2.5), {"a": 1, "b": 2})
-404 79 targets()
-405 80 short([])
-406 81 short([1])
-407 82 short([1, 2])
-408 83 a, *b = gen(0)
-428 84 print(a, b)
-f 396 429 76 main
-432 87 main()
-f 433 437 1 <module>
+l 388 392
+f 370 393 68 short
+396 76 def main() -> None:
+402 77 lists([1, 2, 3, 4])
+403 78 others((1, 2, 3), (1, "a", 2.5), {"a": 1, "b": 2})
+405 79 targets()
+406 80 short([])
+407 81 short([1])
+408 82 short([1, 2])
+409 83 a, *b = gen(0)
+429 84 print(a, b)
+f 397 430 76 main
+433 87 main()
+f 434 438 1 <module>

@@ -36,11 +36,11 @@ file functools_reduce_initial.impl.cpp functools_reduce_initial.py
 67 23 print(reduce(add, ys))
 l 66 70
 72 25 print("TypeError", e)
-l 71 74
-75 26 try:
-76 27 extra: list[int] = [0, 5]
-78 28 print(reduce(add, xs, *extra))
-l 76 82
-84 30 print("TypeError", e)
-l 83 86
-f 37 87 14 main
+l 71 75
+76 26 try:
+77 27 extra: list[int] = [0, 5]
+79 28 print(reduce(add, xs, *extra))
+l 77 83
+85 30 print("TypeError", e)
+l 84 88
+f 37 89 14 main

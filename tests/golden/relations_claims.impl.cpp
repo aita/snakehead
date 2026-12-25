@@ -221,7 +221,7 @@ Int caught(list<Int> xs, Int i)
 {
     SNK_DEF("caught", 88, Int);
 
-    Int result = 0;  SNK_ROOTS(xs, i, result, (str) tmp_1);
+    Int result = 0;  SNK_ROOTS(xs, i, result, (str) print_text1);
     SNK_TRY {
         // L91: first = xs[i]
         Int item_1{};
@@ -230,8 +230,9 @@ Int caught(list<Int> xs, Int i)
         result = first + xs[i];  SNK_KEEP(result);
     } SNK_EXCEPT(IndexError, e) {
         // L94: print("caught", e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(94);
-        py::print("caught", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(94);
+        py::print_with(" ", " ", "caught");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(94);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(94);
         result = -1;  SNK_KEEP(result);
     } SNK_END_TRY
     return result;

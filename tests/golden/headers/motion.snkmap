@@ -152,40 +152,40 @@ f 810 921 161 equality
 967 181 print((Cell(1, 1) + -1).col)
 l 966 974
 976 183 print("ValueError:", e)
-l 975 978
-f 925 979 178 numbers
-982 186 def unpacking() -> None:
-1009 187 x, y = Vec(1.5, 2.5)
-1031 188 print(x, y)
-1032 189 body = Body(Vec(3.0, 4.0))
-1038 190 bx, by = body.pos * 2.0
-1062 191 print(bx, by)
-1063 192 x, y = Vec(y, x)
-1085 193 print(x, y)
-1088 194 for px, py in [Vec(1.0, 2.0), Vec(3.0, 4.0)]:
-1119 195 print(px * py, end=" ")
-1123 196 print([py for _, py in [Vec(1.0, 2.0), Vec(3.0, 4.0)]])
-1157 197 row = Row()
-1158 198 a, b, c = row
-1184 199 print(a.row, b.row, c.row)
-1185 200 first, *rest = row
-1245 201 print(first.col, len(rest))
-1248 202 for n in (2, 5):
-1251 203 row.resize(n)
-1253 204 try:
-1254 205 a, b, c = row
-l 1254 1284
-1286 207 print("ValueError:", e)
-l 1285 1288
-1292 208 print(c.row, list(Vec(5.0, 6.0)), len(Vec()), 6.0 in Vec(5.0, 6.0))
-f 983 1401 186 unpacking
-1404 211 def main() -> None:
-1408 212 arithmetic()
-1409 213 in_place()
-1410 214 equality()
-1411 215 numbers()
-1412 216 unpacking()
-1413 217 tracks()
-1414 218 heading()
-1415 219 mixed()
-f 1405 1416 211 main
+l 975 979
+f 925 980 178 numbers
+983 186 def unpacking() -> None:
+1010 187 x, y = Vec(1.5, 2.5)
+1032 188 print(x, y)
+1033 189 body = Body(Vec(3.0, 4.0))
+1039 190 bx, by = body.pos * 2.0
+1063 191 print(bx, by)
+1064 192 x, y = Vec(y, x)
+1086 193 print(x, y)
+1089 194 for px, py in [Vec(1.0, 2.0), Vec(3.0, 4.0)]:
+1120 195 print(px * py, end=" ")
+1124 196 print([py for _, py in [Vec(1.0, 2.0), Vec(3.0, 4.0)]])
+1158 197 row = Row()
+1159 198 a, b, c = row
+1185 199 print(a.row, b.row, c.row)
+1186 200 first, *rest = row
+1246 201 print(first.col, len(rest))
+1249 202 for n in (2, 5):
+1252 203 row.resize(n)
+1254 204 try:
+1255 205 a, b, c = row
+l 1255 1285
+1287 207 print("ValueError:", e)
+l 1286 1290
+1294 208 print(c.row, list(Vec(5.0, 6.0)), len(Vec()), 6.0 in Vec(5.0, 6.0))
+f 984 1403 186 unpacking
+1406 211 def main() -> None:
+1410 212 arithmetic()
+1411 213 in_place()
+1412 214 equality()
+1413 215 numbers()
+1414 216 unpacking()
+1415 217 tracks()
+1416 218 heading()
+1417 219 mixed()
+f 1407 1418 211 main

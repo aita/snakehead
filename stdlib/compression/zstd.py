@@ -103,6 +103,8 @@ class ZstdFile(CompressedFile):
             except (ValueError, ZstdError, TypeError, OverflowError):
                 self._abandon()
                 raise
+        else:
+            self._finish_when_dropped()
 
     def __enter__(self) -> "ZstdFile":
         self._check_closed()

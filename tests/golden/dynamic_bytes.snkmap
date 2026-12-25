@@ -193,169 +193,169 @@ f 59 65 27 __index__
 85 34 print(r)
 l 77 86
 88 36 print(type(e).__name__, e)
-l 87 91
-f 69 92 31 tr
-95 39 def seti(b, i, x):
-99 40 b[i] = x
-100 41 return b
-f 96 101 39 seti
-104 44 def deli(b, i):
-108 45 del b[i]
-109 46 return b
-f 105 110 44 deli
-113 49 def sets(b, x):
-117 50 b[0:2] = x
-119 51 return b
-f 114 120 49 sets
-123 54 def sets2(b, x):
-127 55 b[::2] = x
-129 56 return b
-f 124 130 54 sets2
-133 59 def dels(b):
-137 60 del b[1:3]
-139 61 return b
-f 134 140 59 dels
-143 64 def dels2(b):
-147 65 del b[::2]
-148 66 return b
-f 144 149 64 dels2
-152 69 def join_typed(xs: list[bytes]) -> bytes:
-156 70 return b"-".join(xs)
-f 153 157 69 join_typed
-160 73 def opt(x: bytes | None) -> str:
-164 74 return "none" if x is None else repr(x)
-f 161 165 73 opt
-168 77 def either(x: bytes | str | int) -> str:
-172 78 if isinstance(x, bytes):
-173 79 return f"b {len(x)}"
-175 80 if isinstance(x, str):
-176 81 return f"s {len(x)}"
-179 82 return f"i {x + 1}"
-f 169 182 77 either
-185 85 def pair(x: tuple[bytes, int]) -> str:
-190 86 return repr(x)
-f 186 192 85 pair
-195 89 def rest(*xs: bytes) -> int:
-200 90 return sum([len(x) for x in xs])
-f 196 208 89 rest
-211 93 def make(k: int) -> bytes:
-216 94 return bytes([k, k + 1])
-f 212 221 93 make
-224 97 def parts() -> list[bytes]:
-229 98 return b"a,b,c".split(b",")
-f 225 232 97 parts
-235 101 def run(b):
-259 102 tr(seti, bytearray(b), 0, 65)
-g 308
-309 102 tr(seti, bytearray(b), 0, 65)
-315 103 tr(seti, bytearray(b), Ix(1), Ix(66))
-g 322
-323 103 tr(seti, bytearray(b), Ix(1), Ix(66))
-330 104 tr(seti, bytearray(b), 9, 1)
-g 337
-338 104 tr(seti, bytearray(b), 9, 1)
-344 105 tr(seti, bytearray(b), 0, 256)
-g 351
-352 105 tr(seti, bytearray(b), 0, 256)
-358 106 tr(seti, bytearray(b), 0, "a")
-g 365
-366 106 tr(seti, bytearray(b), 0, "a")
-372 107 tr(seti, bytearray(b), "a", 1)
-g 379
-380 107 tr(seti, bytearray(b), "a", 1)
-386 108 tr(seti, b, 0, 1)
-g 393
-394 108 tr(seti, b, 0, 1)
-398 109 tr(deli, bytearray(b), -1)
-g 404
-405 109 tr(deli, bytearray(b), -1)
-410 110 tr(deli, bytearray(b), 9)
-g 416
-417 110 tr(deli, bytearray(b), 9)
-422 111 tr(deli, bytearray(b), "a")
-g 428
-429 111 tr(deli, bytearray(b), "a")
-434 112 tr(deli, b, 0)
-g 440
-441 112 tr(deli, b, 0)
-443 113 for x in [b"XYZ", bytearray(b"Q"), [1, 2], (3,), 5, 3.5, "ab", None, [1, 300], [1, "a"], b""]:
-454 114 tr(sets, bytearray(b), x)
-g 460
-461 114 tr(sets, bytearray(b), x)
-466 115 tr(sets2, bytearray(b), x)
-g 472
-473 115 tr(sets2, bytearray(b), x)
-481 116 tr(sets, b, b"q")
-g 487
-488 116 tr(sets, b, b"q")
-492 117 tr(dels, bytearray(b))
-g 497
-498 117 tr(dels, bytearray(b))
-503 118 tr(dels2, bytearray(b))
-g 509
-510 118 tr(dels2, bytearray(b))
-515 119 tr(dels, b)
-g 520
-521 119 tr(dels, b)
-524 120 r = Rec(b, bytearray(b))
-531 121 r.buf.append(1)
-533 122 r.opt = b
-535 123 print(r, r.tag, r.buf, r.opt)
-539 124 r.tag = b"new"
-541 125 print(r.tag[0], r)
-547 127 print(join_typed([b, b"x"]), opt(b), opt(None), either(b), either("abc"), either(4), pair((b, 1)))
-575 128 print(rest(b, b"zz"), make(65), parts(), make(1) in [b"\x01\x02"])
-588 129 f = Free(b)
-591 130 f.parts[1][0] = 90
-596 131 print(f.data, f.parts)
-599 132 c = copy.copy(f)
-600 133 d = copy.deepcopy(f)
-602 134 d.parts[1][0] = 89
-607 135 print(f.parts, d.parts, c.parts is f.parts)
-614 136 x = y = bytearray(b)
-618 137 x += b"++"
-619 138 x *= 2
-621 139 print(x, y, x is y)
-623 140 z = b
-624 141 z += b"!"
-625 142 print(z, b)
-626 143 p, q, *s = b
-635 144 print(p, q, s)
-636 145 ba = bytearray(b"ab")
-642 146 for v in ba:
-647 147 print(v, end=" ")
-650 148 if len(ba) < 6:
-653 149 ba.append(v + 1)
-658 150 print(ba)
-659 151 it = iter(b)
-661 152 print(next(it), list(it))
-665 153 print(f"{b} {b!r} {b!s}", "%s" % b, "{}".format(b), str(b))
-680 154 print({b: 1, bytearray(b).decode(): 2}, {b, b}, (b, 1) in {(b, 1): 2})
-697 155 print(b"".join([bytes([i]) for i in b]), dict(enumerate(b)), list(zip(b, b"xyz")), sum(b), b or 1, not b)
-730 156 print(getattr(b, "hex")(), hasattr(b, "append"), hasattr(bytearray(), "append"), [m(b) for m in (len, max, bytes, bytearray)])
-g 744
-745 156 print(getattr(b, "hex")(), hasattr(b, "append"), hasattr(bytearray(), "append"), [m(b) for m in (len, max, bytes, bytearray)])
-g 754
-755 156 print(getattr(b, "hex")(), hasattr(b, "append"), hasattr(bytearray(), "append"), [m(b) for m in (len, max, bytes, bytearray)])
-772 157 print(isinstance(b, (str, bytes)), isinstance(b, (int, str)), type(b), type(b) == bytes, type(b) is bytearray)
-789 158 print(b is b, b"" == bytes(), b == bytearray(b), b[:0], b[5:], b[-2:])
-f 236 818 101 run
-821 5 import copy
-835 0 
-838 161 run(b"abcd")
-839 162 try:
-841 163 raise ValueError(b"bad", bytearray(b"x"))
-l 840 843
-845 165 print(e, repr(e), e.args)
-l 844 851
-852 166 try:
-854 167 {b"a": 1}[b"zz"]
-l 853 859
-861 169 print("KeyError", e)
-l 860 863
-864 170 h = "616263"
-867 171 print(b"abc".rfind(b"c"), b"abc".title(), bytes.fromhex(h), bytearray.fromhex(h), b"abc".join([b"1", b"2"]))
-881 172 n = 258
-883 173 print((258).to_bytes(2, "big"), n.to_bytes(2, "little"))
-f 822 888 1 <module>
-892 5 import copy
+l 87 92
+f 69 93 31 tr
+96 39 def seti(b, i, x):
+100 40 b[i] = x
+101 41 return b
+f 97 102 39 seti
+105 44 def deli(b, i):
+109 45 del b[i]
+110 46 return b
+f 106 111 44 deli
+114 49 def sets(b, x):
+118 50 b[0:2] = x
+120 51 return b
+f 115 121 49 sets
+124 54 def sets2(b, x):
+128 55 b[::2] = x
+130 56 return b
+f 125 131 54 sets2
+134 59 def dels(b):
+138 60 del b[1:3]
+140 61 return b
+f 135 141 59 dels
+144 64 def dels2(b):
+148 65 del b[::2]
+149 66 return b
+f 145 150 64 dels2
+153 69 def join_typed(xs: list[bytes]) -> bytes:
+157 70 return b"-".join(xs)
+f 154 158 69 join_typed
+161 73 def opt(x: bytes | None) -> str:
+165 74 return "none" if x is None else repr(x)
+f 162 166 73 opt
+169 77 def either(x: bytes | str | int) -> str:
+173 78 if isinstance(x, bytes):
+174 79 return f"b {len(x)}"
+176 80 if isinstance(x, str):
+177 81 return f"s {len(x)}"
+180 82 return f"i {x + 1}"
+f 170 183 77 either
+186 85 def pair(x: tuple[bytes, int]) -> str:
+191 86 return repr(x)
+f 187 193 85 pair
+196 89 def rest(*xs: bytes) -> int:
+201 90 return sum([len(x) for x in xs])
+f 197 209 89 rest
+212 93 def make(k: int) -> bytes:
+217 94 return bytes([k, k + 1])
+f 213 222 93 make
+225 97 def parts() -> list[bytes]:
+230 98 return b"a,b,c".split(b",")
+f 226 233 97 parts
+236 101 def run(b):
+260 102 tr(seti, bytearray(b), 0, 65)
+g 309
+310 102 tr(seti, bytearray(b), 0, 65)
+316 103 tr(seti, bytearray(b), Ix(1), Ix(66))
+g 323
+324 103 tr(seti, bytearray(b), Ix(1), Ix(66))
+331 104 tr(seti, bytearray(b), 9, 1)
+g 338
+339 104 tr(seti, bytearray(b), 9, 1)
+345 105 tr(seti, bytearray(b), 0, 256)
+g 352
+353 105 tr(seti, bytearray(b), 0, 256)
+359 106 tr(seti, bytearray(b), 0, "a")
+g 366
+367 106 tr(seti, bytearray(b), 0, "a")
+373 107 tr(seti, bytearray(b), "a", 1)
+g 380
+381 107 tr(seti, bytearray(b), "a", 1)
+387 108 tr(seti, b, 0, 1)
+g 394
+395 108 tr(seti, b, 0, 1)
+399 109 tr(deli, bytearray(b), -1)
+g 405
+406 109 tr(deli, bytearray(b), -1)
+411 110 tr(deli, bytearray(b), 9)
+g 417
+418 110 tr(deli, bytearray(b), 9)
+423 111 tr(deli, bytearray(b), "a")
+g 429
+430 111 tr(deli, bytearray(b), "a")
+435 112 tr(deli, b, 0)
+g 441
+442 112 tr(deli, b, 0)
+444 113 for x in [b"XYZ", bytearray(b"Q"), [1, 2], (3,), 5, 3.5, "ab", None, [1, 300], [1, "a"], b""]:
+455 114 tr(sets, bytearray(b), x)
+g 461
+462 114 tr(sets, bytearray(b), x)
+467 115 tr(sets2, bytearray(b), x)
+g 473
+474 115 tr(sets2, bytearray(b), x)
+482 116 tr(sets, b, b"q")
+g 488
+489 116 tr(sets, b, b"q")
+493 117 tr(dels, bytearray(b))
+g 498
+499 117 tr(dels, bytearray(b))
+504 118 tr(dels2, bytearray(b))
+g 510
+511 118 tr(dels2, bytearray(b))
+516 119 tr(dels, b)
+g 521
+522 119 tr(dels, b)
+525 120 r = Rec(b, bytearray(b))
+532 121 r.buf.append(1)
+534 122 r.opt = b
+536 123 print(r, r.tag, r.buf, r.opt)
+540 124 r.tag = b"new"
+542 125 print(r.tag[0], r)
+548 127 print(join_typed([b, b"x"]), opt(b), opt(None), either(b), either("abc"), either(4), pair((b, 1)))
+576 128 print(rest(b, b"zz"), make(65), parts(), make(1) in [b"\x01\x02"])
+589 129 f = Free(b)
+592 130 f.parts[1][0] = 90
+597 131 print(f.data, f.parts)
+600 132 c = copy.copy(f)
+601 133 d = copy.deepcopy(f)
+603 134 d.parts[1][0] = 89
+608 135 print(f.parts, d.parts, c.parts is f.parts)
+615 136 x = y = bytearray(b)
+619 137 x += b"++"
+620 138 x *= 2
+622 139 print(x, y, x is y)
+624 140 z = b
+625 141 z += b"!"
+626 142 print(z, b)
+627 143 p, q, *s = b
+636 144 print(p, q, s)
+637 145 ba = bytearray(b"ab")
+643 146 for v in ba:
+648 147 print(v, end=" ")
+651 148 if len(ba) < 6:
+654 149 ba.append(v + 1)
+659 150 print(ba)
+660 151 it = iter(b)
+662 152 print(next(it), list(it))
+666 153 print(f"{b} {b!r} {b!s}", "%s" % b, "{}".format(b), str(b))
+681 154 print({b: 1, bytearray(b).decode(): 2}, {b, b}, (b, 1) in {(b, 1): 2})
+698 155 print(b"".join([bytes([i]) for i in b]), dict(enumerate(b)), list(zip(b, b"xyz")), sum(b), b or 1, not b)
+731 156 print(getattr(b, "hex")(), hasattr(b, "append"), hasattr(bytearray(), "append"), [m(b) for m in (len, max, bytes, bytearray)])
+g 745
+746 156 print(getattr(b, "hex")(), hasattr(b, "append"), hasattr(bytearray(), "append"), [m(b) for m in (len, max, bytes, bytearray)])
+g 755
+756 156 print(getattr(b, "hex")(), hasattr(b, "append"), hasattr(bytearray(), "append"), [m(b) for m in (len, max, bytes, bytearray)])
+773 157 print(isinstance(b, (str, bytes)), isinstance(b, (int, str)), type(b), type(b) == bytes, type(b) is bytearray)
+790 158 print(b is b, b"" == bytes(), b == bytearray(b), b[:0], b[5:], b[-2:])
+f 237 819 101 run
+822 5 import copy
+836 0 
+839 161 run(b"abcd")
+840 162 try:
+842 163 raise ValueError(b"bad", bytearray(b"x"))
+l 841 844
+846 165 print(e, repr(e), e.args)
+l 845 852
+853 166 try:
+855 167 {b"a": 1}[b"zz"]
+l 854 860
+862 169 print("KeyError", e)
+l 861 865
+866 170 h = "616263"
+869 171 print(b"abc".rfind(b"c"), b"abc".title(), bytes.fromhex(h), bytearray.fromhex(h), b"abc".join([b"1", b"2"]))
+883 172 n = 258
+885 173 print((258).to_bytes(2, "big"), n.to_bytes(2, "little"))
+f 823 890 1 <module>
+894 5 import copy

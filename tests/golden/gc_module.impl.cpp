@@ -171,8 +171,9 @@ void main()
                 ::snk::gc::collect(generation);  SNK_CHECK(67);
             } SNK_EXCEPT(ValueError, e) {
                 // L69: print("ValueError:", e)
-                str tmp_1 = py::exception_str(e);  SNK_CHECK(69);
-                py::print("ValueError:", tmp_1);  SNK_CHECK(69);
+                py::print_with(" ", " ", "ValueError:");
+                str print_text1 = py::exception_str(e);  SNK_CHECK(69);
+                py::print(print_text1);  SNK_CHECK(69);
             } SNK_END_TRY
         }
     }

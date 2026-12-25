@@ -39,9 +39,9 @@ void snk_h_top()
             (bytes) data_19, (bytes) b85encode_1, (bytes) b85encode_2, (bytes) b85decode_1,
             (bytes) data_23, (bytes) encodebytes_1, (bytes) decodebytes_1, (bytes) data_26,
             (py::shadow::ErasedWide) held_2, (bytes) text_item_1, (py::shadow::ErasedWide) held_3,
-            (std::pair<bool, bytes>) item17_8, (bytes) text_1, (bytes) text_3,
-            (py::shadow::ErasedWide) held_4, (bytes) text_item_2, (bytes) b16decode_2,
-            (py::shadow::ErasedWide) held_5, (bytes) text_item_3);
+            (std::pair<bool, bytes>) item17_8, (bytes) text_1, (py::shadow::ErasedWide) held_4,
+            (bytes) text_item_2, (bytes) b16decode_2, (py::shadow::ErasedWide) held_5,
+            (bytes) text_item_3);
 
     ::snk::base64::snk_h_init();  SNK_GC();
     ::snk::binascii::snk_h_init();
@@ -210,9 +210,11 @@ void snk_h_top()
                         py::print(text_1, b32decode_2);  SNK_DROP(text_1);
                     } SNK_EXCEPT(::snk::binascii::Error, e) {
                         // L21: print(text, e)
-                        bytes text_3 = std_base64::text;  SNK_KEEP(text_3);
-                        str tmp_9 = py::exception_str(e);  SNK_CHECK(21);
-                        py::print(text_3, tmp_9);  SNK_DROP(text_3); SNK_CHECK(21);
+                        // L21: print(text, e)
+                        bytes text_3 = std_base64::text;
+                        py::print_with(" ", " ", text_3);
+                        str print_text1 = py::exception_str(e);  SNK_CHECK(21);
+                        py::print(print_text1);  SNK_CHECK(21);
                     } SNK_END_TRY
                 }
             }
@@ -234,8 +236,8 @@ void snk_h_top()
                 py::print(b16decode_2, b16decode_3);  SNK_DROP(b16decode_2);
             } SNK_EXCEPT(::snk::binascii::Error, e) {
                 // L26: print(e)
-                str tmp_10 = py::exception_str(e);  SNK_CHECK(26);
-                py::print(tmp_10);  SNK_CHECK(26);
+                str tmp_9 = py::exception_str(e);  SNK_CHECK(26);
+                py::print(tmp_9);  SNK_CHECK(26);
             } SNK_END_TRY
         }
     }
@@ -253,8 +255,8 @@ void snk_h_top()
                 py::print(b85decode_2);
             } SNK_EXCEPT(ValueError, e) {
                 // L31: print(e)
-                str tmp_11 = py::exception_str(e);  SNK_CHECK(31);
-                py::print(tmp_11);  SNK_CHECK(31);
+                str tmp_10 = py::exception_str(e);  SNK_CHECK(31);
+                py::print(tmp_10);  SNK_CHECK(31);
             } SNK_END_TRY
         }
     }

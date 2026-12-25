@@ -567,9 +567,9 @@ void main()
             (Int) snk_u_3, (Vec) item_1, (Vec) unit_1, (Big) b, (list<Big>) kept, (Int) sum_of_comp,
             (const Big&) k, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
             (list<Money>) print_arg2, (str) _str_1, (str) tmp_1, (str) print_arg6, (str) _str_2,
-            (str) tmp_2, (str) print_arg7, (str) print_text0, (Bare) s, (str) tmp_3,
-            (list<list<Vec>>) comp, (list<Vec>) comp_2, (list<list<Vec>>) grid, (Vec) item_3,
-            (list<Vec>) row, (const Vec&) p, (dict<str, Vec>) names, (Vec) item_4, (Vec) item_5);
+            (str) tmp_2, (str) print_arg7, (Bare) s, (str) tmp_3, (list<list<Vec>>) comp,
+            (list<Vec>) comp_2, (list<list<Vec>>) grid, (Vec) item_3, (list<Vec>) row,
+            (const Vec&) p, (dict<str, Vec>) names, (Vec) item_4, (Vec) item_5);
 
     Body* body = py::init_rooted(py::make<Body>(), value_classes::ORIGIN);
             SNK_KEEP(body); SNK_CHECK_GC(243);
@@ -639,11 +639,11 @@ void main()
     str _str_2 = a.str_();  SNK_KEEP(_str_2); SNK_CHECK(260);
     str tmp_2 = str(py::repr_text(c));  SNK_KEEP(tmp_2); SNK_CHECK_GC(260);
     str print_arg7 = _str_2 + tmp_2;  SNK_KEEP(print_arg7); SNK_DROP(_str_2, tmp_2); SNK_GC();
-    str print_text0 = a.str_();  SNK_KEEP(print_text0); SNK_CHECK(260);
+    str print_text0 = a.str_();  SNK_CHECK(260);
+    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(260);
     str print_text1 = c.str_();  SNK_CHECK(260);
-    py::print(print_text0, print_text1, print_arg2, print_arg3, print_arg4, print_arg5, print_arg6,
-            print_arg7);
-            SNK_DROP(print_arg2, print_arg6, print_arg7, print_text0); SNK_CHECK_GC(260);
+    py::print(print_text1, print_arg2, print_arg3, print_arg4, print_arg5, print_arg6, print_arg7);
+            SNK_DROP(print_arg2, print_arg6, print_arg7); SNK_CHECK_GC(260);
     Bare s = Bare{1.5, 2.5}.swapped();  SNK_KEEP(s);
     py::print(s.a, s.b);  SNK_DROP(s); SNK_GC();
     SNK_TRY {

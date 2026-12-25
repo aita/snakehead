@@ -39,7 +39,7 @@ constexpr const char* snk_file_ = "std_mmap.py";
 // L10: def error(what: str, f: Callable[[], object]) -> None:
 void error(str what, fn<Any()> f)
 {
-    SNK_DEF("error", 10, void);  SNK_ROOTS(what, f, (str) snk_u, (str) tmp_1);
+    SNK_DEF("error", 10, void);  SNK_ROOTS(what, f, (str) print_arg1, (str) print_text2);
 
     SNK_TRY {
         f();  SNK_CHECK_GC(12);
@@ -47,9 +47,10 @@ void error(str what, fn<Any()> f)
     } SNK_EXCEPT_OF(Exception, (TypeError, ValueError, IndexError, OverflowError, OSError,
             BufferError), e) {
         // L15: print(what, type(e).__name__, e)
-        str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
-        py::print(what, snk_u, tmp_1);  SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(15);
+        str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1); SNK_GC();
+        py::print_with(" ", " ", what, print_arg1);  SNK_DROP(print_arg1); SNK_CHECK_GC(15);
+        str print_text2 = py::exception_str(e);  SNK_KEEP(print_text2); SNK_CHECK_GC(15);
+        py::print(print_text2);  SNK_DROP(print_text2); SNK_CHECK_GC(15);
     } SNK_END_TRY
 }
 
@@ -160,30 +161,33 @@ void reads(::snk::mmap::mmap* m)
     py::Cell<Int>* at = py::make<py::Cell<Int>>();
     py::Cell<Int>* whence = py::make<py::Cell<Int>>();
     // L39: print(len(m), m[0], m[-1], m[1:4], m[5:2], m[:], m)
-    Int _len_1 = m->snk_u_ZuZulen_Zu();  SNK_CHECK(39);
-            SNK_ROOTS(m, i, far_, at, whence, _len_1, (std::variant<bytes, Int>) _getitem_1,
-                    (Int) tmp_1, (Int) tmp_2, (::snk::snakehead_slice::slice*) slice_1,
-                    (bytes) tmp_3, (::snk::snakehead_slice::slice*) slice_2, (bytes) tmp_4,
-                    (::snk::snakehead_slice::slice*) slice_3, (bytes) tmp_5,
-                    (py::shadow::ErasedWide) held, (Int) i_value, (Int) find_1, (Int) find_2,
-                    (Int) find_3, (Int) find_4, (Int) find_5, (Int) find_6, (Int) find_7,
-                    (Int) rfind_1, (Int) rfind_2, (Int) rfind_3, (Int) find_8,
+    Int print_arg0 = m->snk_u_ZuZulen_Zu();  SNK_CHECK(39);
+            SNK_ROOTS(m, i, far_, at, whence, print_arg0, (std::variant<bytes, Int>) _getitem_1,
+                    (Int) print_arg1, (Int) print_arg2, (::snk::snakehead_slice::slice*) slice_1,
+                    (bytes) print_arg3, (::snk::snakehead_slice::slice*) slice_2,
+                    (bytes) print_arg4, (::snk::snakehead_slice::slice*) slice_3,
+                    (bytes) print_arg5, (py::shadow::ErasedWide) held, (Int) i_value, (Int) find_1,
+                    (Int) find_2, (Int) find_3, (Int) find_4, (Int) find_5, (Int) find_6,
+                    (Int) find_7, (Int) rfind_1, (Int) rfind_2, (Int) rfind_3, (Int) find_8,
                     (py::shadow::ErasedWide) held_2, (Int) far_value, (Int) tell_1, (bytes) read_1,
                     (bytes) readline_1, (bytes) readline_2, (bytes) read_2, (bytes) read_3,
                     (Int) seek_1, (Int) read_byte_1, (Int) tell_3, (Int) seek_2, (Int) read_byte_2,
                     (Int) seek_3, (Int) seek_4, (bytes) read_4, (Int) find_9,
                     (py::shadow::ErasedWide) held_3, (py::shadow::ErasedWide) held_4, (Int) size_1,
                     (list<bytes>) comp, (bytes) elt, (::snk::mmap::mmap_ZuZuiter_Zu*) mmap_iter_1);
+    // L39: print(len(m), m[0], m[-1], m[1:4], m[5:2], m[:], m)
     std::variant<bytes, Int> _getitem_1 =
             m->snk_u_ZuZugetitem_Zu(std::variant<Int, ::snk::snakehead_slice::slice*>{
             std::in_place_index<0>, 0});  SNK_KEEP(_getitem_1); SNK_CHECK_GC(39);
-    Int tmp_1 = py::overload_member<1>(_getitem_1, "mmap.__getitem__", "int", "bytes|int");
-            SNK_KEEP(tmp_1); SNK_DROP(_getitem_1); SNK_CHECK_GC(39);
+    Int print_arg1 = py::overload_member<1>(_getitem_1, "mmap.__getitem__", "int", "bytes|int");
+            SNK_KEEP(print_arg1); SNK_DROP(_getitem_1); SNK_CHECK_GC(39);
+    // L39: print(len(m), m[0], m[-1], m[1:4], m[5:2], m[:], m)
     std::variant<bytes, Int> _getitem_2 =
             m->snk_u_ZuZugetitem_Zu(std::variant<Int, ::snk::snakehead_slice::slice*>{
             std::in_place_index<0>, -1});  SNK_CHECK(39);
-    Int tmp_2 = py::overload_member<1>(_getitem_2, "mmap.__getitem__", "int", "bytes|int");
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(39);
+    Int print_arg2 = py::overload_member<1>(_getitem_2, "mmap.__getitem__", "int", "bytes|int");
+            SNK_KEEP(print_arg2); SNK_CHECK_GC(39);
+    // L39: print(len(m), m[0], m[-1], m[1:4], m[5:2], m[:], m)
     ::snk::snakehead_slice::slice* slice_1 =
             py::init(py::make<::snk::snakehead_slice::slice>(), Optional<Int>{py::some, 1},
             tuple_of<Optional<Int>>{Optional<Int>{py::some, 4}, Optional<Int>{py::nothing}});
@@ -191,8 +195,9 @@ void reads(::snk::mmap::mmap* m)
     std::variant<bytes, Int> _getitem_3 =
             m->snk_u_ZuZugetitem_Zu(std::variant<Int, ::snk::snakehead_slice::slice*>{
             std::in_place_index<1>, slice_1});  SNK_DROP(slice_1); SNK_CHECK(39);
-    bytes tmp_3 = py::overload_member<0>(_getitem_3, "mmap.__getitem__", "bytes", "bytes|int");
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(39);
+    bytes print_arg3 = py::overload_member<0>(_getitem_3, "mmap.__getitem__", "bytes", "bytes|int");
+            SNK_KEEP(print_arg3); SNK_CHECK_GC(39);
+    // L39: print(len(m), m[0], m[-1], m[1:4], m[5:2], m[:], m)
     ::snk::snakehead_slice::slice* slice_2 =
             py::init(py::make<::snk::snakehead_slice::slice>(), Optional<Int>{py::some, 5},
             tuple_of<Optional<Int>>{Optional<Int>{py::some, 2}, Optional<Int>{py::nothing}});
@@ -200,8 +205,9 @@ void reads(::snk::mmap::mmap* m)
     std::variant<bytes, Int> _getitem_4 =
             m->snk_u_ZuZugetitem_Zu(std::variant<Int, ::snk::snakehead_slice::slice*>{
             std::in_place_index<1>, slice_2});  SNK_DROP(slice_2); SNK_CHECK(39);
-    bytes tmp_4 = py::overload_member<0>(_getitem_4, "mmap.__getitem__", "bytes", "bytes|int");
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(39);
+    bytes print_arg4 = py::overload_member<0>(_getitem_4, "mmap.__getitem__", "bytes", "bytes|int");
+            SNK_KEEP(print_arg4); SNK_CHECK_GC(39);
+    // L39: print(len(m), m[0], m[-1], m[1:4], m[5:2], m[:], m)
     ::snk::snakehead_slice::slice* slice_3 =
             py::init(py::make<::snk::snakehead_slice::slice>(), Optional<Int>{py::nothing},
             tuple_of<Optional<Int>>{Optional<Int>{py::nothing}, Optional<Int>{py::nothing}});
@@ -209,11 +215,12 @@ void reads(::snk::mmap::mmap* m)
     std::variant<bytes, Int> _getitem_5 =
             m->snk_u_ZuZugetitem_Zu(std::variant<Int, ::snk::snakehead_slice::slice*>{
             std::in_place_index<1>, slice_3});  SNK_DROP(slice_3); SNK_CHECK(39);
-    bytes tmp_5 = py::overload_member<0>(_getitem_5, "mmap.__getitem__", "bytes", "bytes|int");
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(39);
-    str _str_1 = m->str_();  SNK_CHECK(39);
-    py::print(_len_1, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, _str_1);
-            SNK_DROP(tmp_3, tmp_4, tmp_5); SNK_CHECK_GC(39);
+    bytes print_arg5 = py::overload_member<0>(_getitem_5, "mmap.__getitem__", "bytes", "bytes|int");
+            SNK_KEEP(print_arg5); SNK_CHECK_GC(39);
+    py::print_with(" ", " ", print_arg0, print_arg1, print_arg2, print_arg3, print_arg4,
+            print_arg5);  SNK_DROP(print_arg3, print_arg4, print_arg5); SNK_CHECK_GC(39);
+    str print_text6 = m->str_();  SNK_CHECK(39);
+    py::print(print_text6);  SNK_CHECK_GC(39);
     {
         auto&& held = list<Int>{15, -16,
                 (
@@ -506,9 +513,10 @@ void made(Int fd)
         py::print(tmp_1, ::snk::mmap::PAGESIZE_ > 0);  SNK_DROP(tmp_1); SNK_GC();
     } SNK_END_WITH  SNK_PASS();
     // L79: print(m.closed, m)
-    bool closed_1 = m->closed();  SNK_CHECK(79);
-    str _str_1 = m->str_();  SNK_CHECK(79);
-    py::print(closed_1, _str_1);  SNK_CHECK_GC(79);
+    bool print_arg0 = m->closed();  SNK_CHECK(79);
+    py::print_with(" ", " ", print_arg0);  SNK_GC();
+    str print_text1 = m->str_();  SNK_CHECK(79);
+    py::print(print_text1);  SNK_CHECK_GC(79);
 }
 
 Any lambda_closure_15::operator()()
@@ -559,8 +567,8 @@ Any lambda_closure_19::operator()()
 void accesses(Int fd, ::snk::mmap::mmap* m)
 {
     SNK_DEF("accesses", 82, void);
-    SNK_ROOTS(fd, m, (::snk::mmap::mmap*) r, (::snk::mmap::mmap*) c, (Int) tmp_1, (Int) tmp_2,
-            (py::shadow::ErasedWide) held, (::snk::mmap::mmap*) x);
+    SNK_ROOTS(fd, m, (::snk::mmap::mmap*) r, (::snk::mmap::mmap*) c, (Int) print_arg0,
+            (Int) print_arg1, (py::shadow::ErasedWide) held, (::snk::mmap::mmap*) x);
 
     ::snk::mmap::mmap* r = py::init_rooted(py::make<::snk::mmap::mmap>(), fd, 0,
             Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, ::snk::mmap::ACCESS_READ, 0);
@@ -580,18 +588,21 @@ void accesses(Int fd, ::snk::mmap::mmap* m)
             std::in_place_index<0>, 0}, std::variant<bytes, Int>{std::in_place_index<1>, 1});
             SNK_CHECK(91);
     // L92: print(m[0], c[0], r)
+    // L92: print(m[0], c[0], r)
     std::variant<bytes, Int> _getitem_1 =
             m->snk_u_ZuZugetitem_Zu(std::variant<Int, ::snk::snakehead_slice::slice*>{
             std::in_place_index<0>, 0});  SNK_CHECK(92);
-    Int tmp_1 = py::overload_member<1>(_getitem_1, "mmap.__getitem__", "int", "bytes|int");
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(92);
+    Int print_arg0 = py::overload_member<1>(_getitem_1, "mmap.__getitem__", "int", "bytes|int");
+            SNK_KEEP(print_arg0); SNK_CHECK_GC(92);
+    // L92: print(m[0], c[0], r)
     std::variant<bytes, Int> _getitem_2 =
             c->snk_u_ZuZugetitem_Zu(std::variant<Int, ::snk::snakehead_slice::slice*>{
             std::in_place_index<0>, 0});  SNK_CHECK(92);
-    Int tmp_2 = py::overload_member<1>(_getitem_2, "mmap.__getitem__", "int", "bytes|int");
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(92);
-    str _str_1 = r->str_();  SNK_CHECK(92);
-    py::print(tmp_1, tmp_2, _str_1);  SNK_CHECK_GC(92);
+    Int print_arg1 = py::overload_member<1>(_getitem_2, "mmap.__getitem__", "int", "bytes|int");
+            SNK_KEEP(print_arg1); SNK_CHECK_GC(92);
+    py::print_with(" ", " ", print_arg0, print_arg1);  SNK_CHECK_GC(92);
+    str print_text2 = r->str_();  SNK_CHECK(92);
+    py::print(print_text2);  SNK_CHECK_GC(92);
     {
         auto&& held = list<::snk::mmap::mmap*>{r, c};  SNK_KEEP(held);
         for (::snk::mmap::mmap* x : held) {  SNK_KEEP(x); SNK_GC_POLL(93);
@@ -823,9 +834,12 @@ void views(Int fd, ::snk::mmap::mmap* m)
         part_struct_at = static_cast<std::int64_t>(_into_start_1.low_bits() & 281474976710655ULL);
     }
     Int part_struct_from = part_struct_buffer->_place(py::small(part_struct_at));
-    py::structs::write_int(part_struct_data, part_struct_from, 2, true, 16706);
-    part_struct_buffer->_packed(py::small(part_struct_offset), part_struct_data);
-            SNK_DROP(part_struct_buffer); SNK_CHECK(109);
+    SNK_TRY {
+        py::structs::write_int(part_struct_data, part_struct_from, 2, true, 16706);
+    } SNK_FINALLY {
+        part_struct_buffer->_packed(py::small(part_struct_offset), part_struct_data);
+                SNK_CHECK(109);
+    } SNK_END_GUARD  SNK_DROP(part_struct_buffer); SNK_PASS();
     bool part_struct_struct = true;
     // L110: print(m[:], w == m[:], w.tolist() == list(m[:]), struct.unpack_from("<IB", w, 7),
     //         parts.cast("b")[2], parts[:4].cast("I")[0], w.index(97))
@@ -909,9 +923,10 @@ void views(Int fd, ::snk::mmap::mmap* m)
     m->close();  SNK_CHECK(118);
     m->close();  SNK_CHECK(119);
     // L120: print(m.closed, m)
-    bool closed_2 = m->closed();  SNK_CHECK(120);
-    str _str_1 = m->str_();  SNK_CHECK(120);
-    py::print(closed_2, _str_1);  SNK_CHECK_GC(120);
+    bool print_arg0 = m->closed();  SNK_CHECK(120);
+    py::print_with(" ", " ", print_arg0);  SNK_GC();
+    str print_text1 = m->str_();  SNK_CHECK(120);
+    py::print(print_text1);  SNK_CHECK_GC(120);
     std_mmap::error("read", lambda_closure_24{m});  SNK_CHECK(121);
     std_mmap::error("len", lambda_closure_25{m});  SNK_CHECK(122);
     std_mmap::error("read", lambda_closure_26{m});  SNK_CHECK(123);
@@ -927,8 +942,8 @@ void views(Int fd, ::snk::mmap::mmap* m)
     } SNK_END_WITH  SNK_PASS();
     r->close();  SNK_CHECK(131);
     // L132: print(r.closed)
-    bool closed_3 = r->closed();  SNK_CHECK(132);
-    py::print(closed_3);  SNK_GC();
+    bool closed_2 = r->closed();  SNK_CHECK(132);
+    py::print(closed_2);  SNK_GC();
 }
 
 // L135: def total(m: mmap.mmap) -> int:

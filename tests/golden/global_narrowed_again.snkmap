@@ -20,51 +20,51 @@ file global_narrowed_again.impl.cpp global_narrowed_again.py
 63 33 return str(LAST.n)
 l 62 68
 71 35 print(n, e)
-l 69 73
-74 32 try:
-77 36 return ""
-f 49 78 25 kept
-81 39 def sub() -> int:
-87 41 LAST = D(4)
-89 42 if isinstance(LAST, D):
-91 43 k = LAST.low()
-94 44 clear()
-95 45 try:
-97 46 return LAST.low()
-l 96 101
-104 48 print(k, e)
-l 102 106
-107 45 try:
-110 49 return 0
-f 82 111 39 sub
-114 68 def other() -> None:
-116 70 V = "s"
-121 73 def member() -> int:
-127 75 if isinstance(V, int):
-128 76 other()
-129 77 try:
-131 78 return V + 1
-l 130 135
-137 80 print("TypeError")
-l 136 138
-139 77 try:
-142 81 return 0
-f 122 143 73 member
-146 15 LAST: C | None = None
-151 16 U: int | str | None = 1
-155 52 print("start")
-157 53 print(kept())
-160 54 print(sub())
-162 55 LAST = C(2)
-163 56 if LAST is not None:
-164 57 print(LAST.n)
-165 58 clear()
-166 59 try:
-168 60 print(LAST.n)
-l 167 170
-172 62 print("top", e)
-l 171 174
-177 65 V: int | str = 1
-181 84 print(member())
-f 147 183 1 <module>
-187 15 LAST: C | None = None
+l 69 74
+75 32 try:
+78 36 return ""
+f 49 79 25 kept
+82 39 def sub() -> int:
+88 41 LAST = D(4)
+90 42 if isinstance(LAST, D):
+92 43 k = LAST.low()
+95 44 clear()
+96 45 try:
+98 46 return LAST.low()
+l 97 102
+105 48 print(k, e)
+l 103 108
+109 45 try:
+112 49 return 0
+f 83 113 39 sub
+116 68 def other() -> None:
+118 70 V = "s"
+123 73 def member() -> int:
+129 75 if isinstance(V, int):
+130 76 other()
+131 77 try:
+133 78 return V + 1
+l 132 137
+139 80 print("TypeError")
+l 138 140
+141 77 try:
+144 81 return 0
+f 124 145 73 member
+148 15 LAST: C | None = None
+153 16 U: int | str | None = 1
+157 52 print("start")
+159 53 print(kept())
+162 54 print(sub())
+164 55 LAST = C(2)
+165 56 if LAST is not None:
+166 57 print(LAST.n)
+167 58 clear()
+168 59 try:
+170 60 print(LAST.n)
+l 169 172
+174 62 print("top", e)
+l 173 177
+180 65 V: int | str = 1
+184 84 print(member())
+f 149 186 1 <module>
+190 15 LAST: C | None = None

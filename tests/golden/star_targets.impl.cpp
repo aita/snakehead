@@ -369,7 +369,7 @@ void targets()
 void short_(list<Int> xs)
 {
     SNK_DEF("short", 68, void);
-    SNK_ROOTS(xs, (list<Int>) unpacked70_8, (Int) a, (Int) b, (list<Int>) c, (str) tmp_1);
+    SNK_ROOTS(xs, (list<Int>) unpacked70_8, (Int) a, (Int) b, (list<Int>) c, (str) print_text1);
 
     SNK_TRY {
         list<Int> unpacked70_8 = xs;  SNK_KEEP(unpacked70_8);
@@ -386,8 +386,9 @@ void short_(list<Int> xs)
         py::print(a, b, c);  SNK_DROP(c); SNK_CHECK_GC(71);
     } SNK_EXCEPT(ValueError, e) {
         // L73: print("ValueError", e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(73);
-        py::print("ValueError", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(73);
+        py::print_with(" ", " ", "ValueError");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(73);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(73);
     } SNK_END_TRY
 }
 

@@ -174,9 +174,11 @@ void main()
             list<std::pair<Int, double>>{std::pair<Int, double>{1, 2.5}});
             SNK_KEEP(print_arg2_2); SNK_GC();
     str print_text0_2 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(85);
+    py::print_with(" ", " ", print_text0_2);  SNK_CHECK_GC(85);
     str print_text1 = print_arg1_2->str_();  SNK_DROP(print_arg1_2); SNK_CHECK(85);
+    py::print_with(" ", " ", print_text1);  SNK_CHECK_GC(85);
     str print_text2 = print_arg2_2->str_();  SNK_DROP(print_arg2_2); SNK_CHECK(85);
-    py::print(print_text0_2, print_text1, print_text2);  SNK_CHECK_GC(85);
+    py::print(print_text2);  SNK_CHECK_GC(85);
     Box<Int>* ns = py::init(py::make<Box<Int>>(), list<Int>{1, 2});  SNK_KEEP(ns);
     Int aug_item87_4 = ns->snk_u_ZuZugetitem_Zu(0);  SNK_CHECK(87);
     aug_item87_4 += 10;
@@ -238,8 +240,9 @@ void main()
     lists->snk_u_ZuZusetitem_Zu("a", aug_item96_4);  SNK_DROP(aug_item96_4); SNK_CHECK(96);
     // L97: print(counts, lists, alias)
     str print_text0_4 = counts->str_();  SNK_DROP(counts); SNK_CHECK(97);
+    py::print_with(" ", " ", print_text0_4);  SNK_CHECK_GC(97);
     str print_text1_2 = lists->str_();  SNK_DROP(lists); SNK_CHECK(97);
-    py::print(print_text0_4, print_text1_2, alias);  SNK_DROP(alias); SNK_CHECK_GC(97);
+    py::print(print_text1_2, alias);  SNK_DROP(alias); SNK_CHECK_GC(97);
     fn<str()> make = lambda_closure_4{};  SNK_KEEP(make);
     fn<str(Int)> convert = lambda_closure_5{};  SNK_KEEP(convert);
     // L100: print(repr(make()), convert(5))

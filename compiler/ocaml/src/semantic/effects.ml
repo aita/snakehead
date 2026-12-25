@@ -2056,6 +2056,8 @@ let calls_of ?(logged = true) ?(direct = fun (_ : var) -> None) ~(value : ty -> 
      | Call (Super m, _, _) -> add (M m)
      | Call (Ctor (c, _), _, _) -> Option.iter (fun m -> add (M m)) (ctor_meth c)
      | Call (Builtin { bk = GenOp _; _ }, _, _) -> add (S resumed_by_call)
+     (* gc.collect(): the cleanups of the generators that it finds dropped *)
+     | Call (Builtin { info = { bcall = CFunc "snakehead::heap::collect"; _ }; _ }, _, _) -> add (S resumed_by_call)
       | Call (Builtin b, _, _) when Builtin_facts.logs b && not logged -> ()
       (* ffi.release: a destructor, which may call the program as any C function *)
       | Call (Builtin { info = { bcall = CFunc "snakehead::ffi::release"; _ }; _ }, _, _) -> if Ffi.may_call_back () then add (S host_reentry)

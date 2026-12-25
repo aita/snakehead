@@ -163,8 +163,9 @@ void main()
                 }
             } SNK_EXCEPT(RuntimeError, x) {
                 // L52: print(i, x)
-                str tmp_1 = py::exception_str(x);  SNK_CHECK(52);
-                py::print(i, tmp_1);  SNK_CHECK(52);
+                py::print_with(" ", " ", i);
+                str print_text1 = py::exception_str(x);  SNK_CHECK(52);
+                py::print(print_text1);  SNK_CHECK(52);
             } SNK_END_TRY
         }
     }

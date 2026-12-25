@@ -37,7 +37,8 @@ enum snk_status : int32_t {
     SNK_ERR_SYNTAX,             // a text that is not what is parsed
     SNK_ERR_RANGE,              // a value past the type it is parsed into
     SNK_ERR_BASE,               // a base that is not 0 or 2 to 36
-    SNK_ERR_ODD_LENGTH          // hexadecimal digits that are not in pairs
+    SNK_ERR_ODD_LENGTH,         // hexadecimal digits that are not in pairs
+    SNK_ERR_MEMORY              // an integer larger than any machine's memory (a terabyte)
 };
 
 // -- what the core asks of the runtime around it ---------------------------------------------

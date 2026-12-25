@@ -68,9 +68,10 @@ void show(str what, ::snk::collections::deque<Int>* d)
     SNK_DEF("show", 25, void);
 
     // L26: print(what, d, len(d))
-    Int print_arg2 = d->snk_u_ZuZulen_Zu();  SNK_CHECK(26);
-    str print_text1 = d->str_();  SNK_CHECK(26);
-    py::print(what, print_text1, print_arg2);  SNK_CHECK_GC(26);
+    Int print_arg2 = d->snk_u_ZuZulen_Zu();  SNK_CHECK(26);  SNK_ROOTS(d, print_arg2);
+    py::print_with(" ", " ", what);  SNK_CHECK_GC(26);
+    str print_text1 = d->str_();  SNK_DROP(d); SNK_CHECK(26);
+    py::print(print_text1, print_arg2);  SNK_CHECK_GC(26);
 }
 
 // L29: def mutate(how: int) -> None:
@@ -78,7 +79,7 @@ void mutate(Int how)
 {
     SNK_DEF("mutate", 29, void);
     SNK_ROOTS(how, (::snk::collections::deque<Int>*) d, (Int) x, (Iterator<Int>*) generator_1,
-            (str) tmp_1);
+            (str) print_text1);
 
     ::snk::collections::deque<Int>* d =
             py::init_rooted(py::make<::snk::collections::deque<Int>>(),
@@ -149,8 +150,9 @@ void mutate(Int how)
         py::print("done");  SNK_GC();
     } SNK_EXCEPT(RuntimeError, e) {
         // L58: print("RuntimeError", e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(58);
-        py::print("RuntimeError", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(58);
+        py::print_with(" ", " ", "RuntimeError");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(58);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(58);
     } SNK_END_TRY
 }
 
@@ -165,8 +167,8 @@ void errors()
             (::snk::collections::deque<Int>*) d, (str) tmp_1, (str) tmp_2, (str) tmp_3, (str) tmp_4,
             (str) tmp_5, (::snk::collections::deque<Int>*) empty, (str) tmp_6, (str) tmp_7,
             (str) tmp_8, (::snk::collections::deque<Int>*) deque_1, (str) tmp_9,
-            (::snk::collections::deque<E*>*) q, (E*) other, (str) tmp_10, (str) tmp_11,
-            (str) tmp_12, (str) tmp_13);
+            (::snk::collections::deque<E*>*) q, (E*) other, (str) print_text1, (str) print_text1_2,
+            (str) print_text1_3, (str) print_text1_4);
 
     py::stack<::snk::collections::deque<Int>> deque_obj;  SNK_KEEP(deque_obj);
     py::stack<::snk::collections::deque<Int>> deque_obj_1;  SNK_KEEP(deque_obj_1);
@@ -257,22 +259,25 @@ void errors()
         q->index(other, 0, Optional<Int>{py::nothing});  SNK_CHECK(104);
     } SNK_EXCEPT(RuntimeError, e) {
         // L106: print("index", e)
-        str tmp_10 = py::exception_str(e);  SNK_KEEP(tmp_10); SNK_CHECK_GC(106);
-        py::print("index", tmp_10);  SNK_DROP(tmp_10); SNK_CHECK_GC(106);
+        py::print_with(" ", " ", "index");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(106);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(106);
     } SNK_END_TRY
     SNK_TRY {
         q->count(other);  SNK_CHECK(108);
     } SNK_EXCEPT(RuntimeError, e) {
         // L110: print("count", e)
-        str tmp_11 = py::exception_str(e);  SNK_KEEP(tmp_11); SNK_CHECK_GC(110);
-        py::print("count", tmp_11);  SNK_DROP(tmp_11); SNK_CHECK_GC(110);
+        py::print_with(" ", " ", "count");  SNK_GC();
+        str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(110);
+        py::print(print_text1_2);  SNK_DROP(print_text1_2); SNK_CHECK_GC(110);
     } SNK_END_TRY
     SNK_TRY {
         q->remove(other);  SNK_CHECK(112);
     } SNK_EXCEPT(IndexError, e) {
         // L114: print("remove", e)
-        str tmp_12 = py::exception_str(e);  SNK_KEEP(tmp_12); SNK_CHECK_GC(114);
-        py::print("remove", tmp_12);  SNK_DROP(tmp_12); SNK_CHECK_GC(114);
+        py::print_with(" ", " ", "remove");  SNK_GC();
+        str print_text1_3 = py::exception_str(e);  SNK_KEEP(print_text1_3); SNK_CHECK_GC(114);
+        py::print(print_text1_3);  SNK_DROP(print_text1_3); SNK_CHECK_GC(114);
     } SNK_END_TRY
     SNK_TRY {
         // L116: print(other in q)
@@ -280,8 +285,9 @@ void errors()
         py::print(_contains_1);  SNK_GC();
     } SNK_EXCEPT(RuntimeError, e) {
         // L118: print("in", e)
-        str tmp_13 = py::exception_str(e);  SNK_KEEP(tmp_13); SNK_CHECK_GC(118);
-        py::print("in", tmp_13);  SNK_DROP(tmp_13); SNK_CHECK_GC(118);
+        py::print_with(" ", " ", "in");  SNK_GC();
+        str print_text1_4 = py::exception_str(e);  SNK_KEEP(print_text1_4); SNK_CHECK_GC(118);
+        py::print(print_text1_4);  SNK_DROP(print_text1_4); SNK_CHECK_GC(118);
     } SNK_END_TRY
 }
 
@@ -307,7 +313,8 @@ void main()
             (Int) index_1, (Int) index_2, (Int) index_3, (::snk::collections::deque<Int>*) c,
             (::snk::collections::deque<Int>*) m, (::snk::collections::deque<Int>*) print_arg0,
             (::snk::collections::deque<Int>*) deque_1, (::snk::collections::deque<Int>*) print_arg1,
-            (::snk::collections::deque<Int>*) print_arg2, (::snk::collections::deque<Int>*) z,
+            (::snk::collections::deque<Int>*) print_arg2,
+            (::snk::collections::deque<Int>*) print_arg3, (::snk::collections::deque<Int>*) z,
             (::snk::collections::deque<P*>*) ps, (Int) print_arg2_2, (Int) print_arg3_2,
             (::snk::collections::deque<P*>*) deque_2, (::snk::collections::deque<Int>*) deque_3,
             (::snk::collections::deque<Int>*) deque_4,
@@ -430,12 +437,16 @@ void main()
             SNK_KEEP(print_arg1); SNK_DROP(deque_1); SNK_CHECK(165);
     ::snk::collections::deque<Int>* print_arg2 = m->operator*(3);
             SNK_KEEP(print_arg2); SNK_CHECK(165);
-    ::snk::collections::deque<Int>* print_arg3 = m->operator*(0);  SNK_CHECK(165);
+    ::snk::collections::deque<Int>* print_arg3 = m->operator*(0);
+            SNK_KEEP(print_arg3); SNK_CHECK(165);
     str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(165);
+    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(165);
     str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(165);
+    py::print_with(" ", " ", print_text1);  SNK_CHECK_GC(165);
     str print_text2 = print_arg2->str_();  SNK_DROP(print_arg2); SNK_CHECK(165);
-    str print_text3 = print_arg3->str_();  SNK_CHECK(165);
-    py::print(print_text0, print_text1, print_text2, print_text3);  SNK_CHECK_GC(165);
+    py::print_with(" ", " ", print_text2);  SNK_CHECK_GC(165);
+    str print_text3 = print_arg3->str_();  SNK_DROP(print_arg3); SNK_CHECK(165);
+    py::print(print_text3);  SNK_CHECK_GC(165);
     m = m->snk_u_ZuZuimul_Zu(2);  SNK_KEEP(m); SNK_CHECK(166);
     std_deque::show("imul", m);  SNK_DROP(m); SNK_CHECK(167);
     ::snk::collections::deque<Int>* z =

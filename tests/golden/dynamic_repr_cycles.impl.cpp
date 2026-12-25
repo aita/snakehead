@@ -39,7 +39,8 @@ ValueError* f(Int n)
     Any d = py::dyn::unbound();  SNK_CHECK(8);
     Any t = py::dyn::unbound();  SNK_CHECK(8);
             SNK_ROOTS(n, xs, d, t, (ValueError*) b, (str) tmp_1, (str) tmp_2, (Any) print_arg1,
-                    (str) print_text0, (str) tmp_3, (str) tmp_4, (str) tmp_5);
+                    (str) print_text0, (ValueError*) print_arg1_2, (str) print_text1, (str) tmp_3,
+                    (str) tmp_4);
     xs = py::box(list<Any>{py::box(Int(1))});  SNK_KEEP(xs); SNK_GC();
     ValueError* b = n == 1 ? py::exception_with<ValueError>(xs)
             : py::exception_with<ValueError>(xs, py::box(Int(2)));  SNK_KEEP(b); SNK_GC();
@@ -59,22 +60,24 @@ ValueError* f(Int n)
             SNK_KEEP(d); SNK_DROP(n, print_arg1, print_text0, tmp_1, tmp_2); SNK_CHECK_GC(15);
     py::dyn::setitem(d, py::box(str("d")), d);  SNK_CHECK_GC(16);
     // L17: print(d, ValueError(d))
-    str tmp_3 = py::exception_own_str(py::exception_with<ValueError>(d));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(17);
-    py::print(d, tmp_3);  SNK_DROP(d, tmp_3); SNK_CHECK_GC(17);
+    ValueError* print_arg1_2 = py::exception_with<ValueError>(d);  SNK_KEEP(print_arg1_2); SNK_GC();
+    py::print_with(" ", " ", d);  SNK_DROP(d); SNK_CHECK_GC(17);
+    str print_text1 = py::exception_own_str(print_arg1_2);
+            SNK_KEEP(print_text1); SNK_DROP(print_arg1_2); SNK_CHECK_GC(17);
+    py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(17);
     t = py::box(std::pair<Any, Any>{py::box(Int(1)), xs});  SNK_KEEP(t); SNK_GC();
     py::dyn::callmethod(site_append_3, xs, {t});  SNK_CHECK(19);
     py::print(t);  SNK_CHECK_GC(20);
     py::print(xs);  SNK_DROP(xs); SNK_CHECK_GC(21);
     // L22: print(repr(ValueError(t)))
-    str tmp_4 = py::exception_own_repr(py::exception_with<ValueError>(t));
-            SNK_KEEP(tmp_4); SNK_DROP(t); SNK_CHECK_GC(22);
-    py::print(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(22);
+    str tmp_3 = py::exception_own_repr(py::exception_with<ValueError>(t));
+            SNK_KEEP(tmp_3); SNK_DROP(t); SNK_CHECK_GC(22);
+    py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(22);
     // L23: print(str(ValueError(X("a"))))
-    str tmp_5 = py::exception_own_str(
+    str tmp_4 = py::exception_own_str(
             py::exception_with<ValueError>(py::box(py::exception_with<X>(py::box(str("a"))))));
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(23);
-    py::print(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(23);
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(23);
+    py::print(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(23);
     return b;
 }
 

@@ -85,16 +85,16 @@ f 115 140 40 attributes
 170 66 print(hasattr(t, "level"), getattr(t, "level", 0), hasattr(t, "metal"))
 182 67 s = Spot(1, 2)
 184 68 print(s, type(s), type(s) is Spot, hasattr(s, "y"), getattr(s, "x"), Spot.__module__)
-f 144 191 58 tags
-194 71 def main() -> None:
-200 72 zoo: list[Animal] = [Dog("rex", 3), Puppy("bit"), Cat("tom", 7), Lion("leo"), Animal("blob")]
-211 73 for a in zoo:
-213 74 print(describe(a), "|", a.sound(), "|", tricks_of(a), "|", kind(a))
-220 75 print(type(a), type(a).__name__, type(a) is Cat, isinstance(a, Dog))
-227 76 attributes(a)
-228 77 print(a.name)
-230 78 leo = zoo[3]
-232 79 print(getattr(leo, "mane"))
-235 80 print(Dog.__module__, Cat.__module__, Lion.__qualname__)
-236 81 tags()
-f 195 237 71 main
+f 144 194 58 tags
+197 71 def main() -> None:
+203 72 zoo: list[Animal] = [Dog("rex", 3), Puppy("bit"), Cat("tom", 7), Lion("leo"), Animal("blob")]
+214 73 for a in zoo:
+216 74 print(describe(a), "|", a.sound(), "|", tricks_of(a), "|", kind(a))
+223 75 print(type(a), type(a).__name__, type(a) is Cat, isinstance(a, Dog))
+230 76 attributes(a)
+231 77 print(a.name)
+233 78 leo = zoo[3]
+235 79 print(getattr(leo, "mane"))
+238 80 print(Dog.__module__, Cat.__module__, Lion.__qualname__)
+239 81 tags()
+f 198 240 71 main

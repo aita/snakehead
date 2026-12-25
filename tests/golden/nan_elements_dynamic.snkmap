@@ -4,38 +4,38 @@ file nan_elements_dynamic.impl.cpp nan_elements_dynamic.py
 28 22 def store(x):
 33 23 d = {}
 36 24 for k in range(4):
-38 25 try:
-47 26 if k == 0:
-50 27 print(len({x, 1.0}))
-61 28 elif k == 1:
-64 29 print(len({x: 1}))
-73 30 elif k == 2:
-75 31 d[x] = 1
-78 33 print(d.setdefault(x, 2), len(d))
-l 39 85
-87 35 print("ValueError:", e)
-l 86 89
-f 29 91 22 store
-94 0 
-111 5 n = float("nan")
-113 6 for x in [n, (1, n), 2.5]:
-124 7 d = {1.0: "one"}
-128 8 s = {1.0, 2.0}
-132 9 print(x in d, d.get(x, "none"), d.pop(x, "gone"), x in s, x in d.keys())
-150 10 s.discard(x)
-153 11 print(len(s), len(s & {1.0}))
-159 12 try:
-161 13 print(d[x])
-l 160 164
-166 15 print("KeyError", e)
-l 165 168
-169 16 try:
-170 17 s.remove(x)
-l 170 172
-174 19 print("KeyError", e)
-l 173 176
-180 38 store(2.5)
-181 39 store(n)
-182 40 store((1, n))
-f 95 184 1 <module>
-188 0 
+40 25 try:
+49 26 if k == 0:
+52 27 print(len({x, 1.0}))
+63 28 elif k == 1:
+66 29 print(len({x: 1}))
+75 30 elif k == 2:
+77 31 d[x] = 1
+80 33 print(d.setdefault(x, 2), len(d))
+l 41 87
+89 35 print("ValueError:", e)
+l 88 92
+f 29 95 22 store
+98 0 
+115 5 n = float("nan")
+117 6 for x in [n, (1, n), 2.5]:
+128 7 d = {1.0: "one"}
+132 8 s = {1.0, 2.0}
+136 9 print(x in d, d.get(x, "none"), d.pop(x, "gone"), x in s, x in d.keys())
+154 10 s.discard(x)
+157 11 print(len(s), len(s & {1.0}))
+163 12 try:
+165 13 print(d[x])
+l 164 168
+170 15 print("KeyError", e)
+l 169 173
+174 16 try:
+175 17 s.remove(x)
+l 175 177
+179 19 print("KeyError", e)
+l 178 182
+186 38 store(2.5)
+187 39 store(n)
+188 40 store((1, n))
+f 99 190 1 <module>
+194 0 
