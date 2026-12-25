@@ -94,6 +94,7 @@ str Pipes::snk_h_get1_quotechar()
 // L36: def main() -> None:
 void main()
 {
+    SNK_LARGE_FRAME(266416, void);
     SNK_DEF("main", 36, void);
     SNK_ROOTS_GROUPS(((py::stack<::snk::csv::DictWriter>) dictwriter_obj,
             (py::stack<::snk::csv::Sniffer>) sniffer_obj, (::snk::csv::Reader*) r, (list<str>) row,
@@ -657,6 +658,7 @@ void main()
             } SNK_END_TRY
         }
     }
+    SNK_LARGE_FRAME_END();
 }
 
 // std_csv_sniffer.py's top, which the initialisation runs.

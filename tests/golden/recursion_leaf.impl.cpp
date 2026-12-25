@@ -135,6 +135,7 @@ double fall(Int n, Point* p, const Large& x)
 //         itself too.
 Int wide(Int k)
 {
+    SNK_LARGE_FRAME(450944, Int);
     SNK_DEF("wide", 90, Int);
 
     // L93: total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
@@ -1258,6 +1259,7 @@ Int wide(Int k)
             py::line_arg(floordiv_217)), floordiv_218), floordiv_219), floordiv_220),
             py::line_arg(floordiv_221)), floordiv_222), floordiv_223), floordiv_224);
     return total;
+    SNK_LARGE_FRAME_END();
 }
 
 // L152: def ended(n: int) -> int:

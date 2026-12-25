@@ -3280,177 +3280,177 @@ l 1820 1833
 file std_subprocess.cppm std_subprocess.py
 file std_subprocess.impl.cpp std_subprocess.py
 38 12 def runs() -> None:
-80 13 r = subprocess.run([SH, "-c", "echo out; echo err >&2; exit 3"], capture_output=True, text=True)
-105 14 print(r, r.stdout.splitlines(), r.stderr, r.returncode)
-112 15 b = subprocess.run([SH, "-c", "cat"], input=b"\x00\xff\r\n", stdout=PIPE)
-139 16 print(b, b.stdout, b.args)
-146 17 print(subprocess.run("echo $0 $1; true", shell=True, stdout=PIPE, encoding="utf-8").stdout)
-173 18 print(subprocess.run([SH, "-c", "printf 'a\\r\\nb\\rc\\n'"], stdout=PIPE, universal_newlines=True).stdout.encode())
-202 19 print(subprocess.run([SH, "-c", "printf '\\377x'"], stdout=PIPE, errors="replace").stdout.encode())
-230 20 print(subprocess.run([SH, "-c", "printf '\\351'"], stdout=PIPE, encoding="latin-1").stdout)
-256 21 print(subprocess.call([SH, "-c", "exit 7"]), subprocess.check_call(["true"]))
-291 22 print(subprocess.check_output([SH, "-c", "echo x"]), subprocess.check_output(["cat"], input="é\n", text=True))
-341 23 print(subprocess.getstatusoutput("echo a; echo b >&2; exit 2"), subprocess.getoutput("echo c"))
-351 24 print(subprocess.check_output([SH, "-c", "echo to; echo both >&2"], stderr=STDOUT))
-373 25 print(subprocess.run([SH, "-c", "echo gone >&2; exit 1"], stderr=subprocess.DEVNULL).returncode)
-397 26 try:
-399 27 subprocess.run([SH, "-c", "echo part; exit 9"], stdout=PIPE, check=True)
-l 398 423
-425 29 print(e, e.returncode, e.cmd, e.output, e.stderr, e.stdout)
-l 424 436
-437 30 try:
-438 31 r.check_returncode()
-l 438 439
-441 33 print(e, repr(e.output))
-l 440 445
-f 39 446 12 runs
-449 36 def environment() -> None:
-453 37 env = {"PATH": "/usr/bin:/bin", "NAME": "väl ue"}
-463 38 print(subprocess.check_output([SH, "-c", 'echo "$NAME" "$HOME"'], env=env, text=True), end="")
-485 39 place = os.path.realpath(tempfile.mkdtemp())
-493 40 print(subprocess.check_output(["pwd"], cwd=place, text=True).strip() == place)
-514 41 path = os.path.join(place, "a program")
-521 42 with open(path, "w") as f:
-532 43 f.write('#!/bin/sh\necho "[$1] [$2]"\n')
-l 530 533
-534 44 os.chmod(path, 0o755)
-537 45 print(subprocess.check_output([path, "a b", ""], text=True), end="")
-560 46 print(subprocess.check_output(["a program", "x"], text=True, env={"PATH": place}), end="")
-583 47 print(subprocess.check_output(["shown", "-c", "echo $0"], executable=SH, text=True), end="")
-604 48 out = os.path.join(place, "out")
-613 49 with open(out, "wb") as w:
-624 50 w.write(b"first\n")
-625 51 w.flush()
-627 52 print(subprocess.call(["echo", "second"], stdout=w))
-l 622 644
-647 53 with open(out, "rb") as f2:
-659 54 print(subprocess.check_output(["cat"], stdin=f2))
-l 656 680
-681 55 r, w2 = os.pipe()
-685 56 print(subprocess.check_output([SH, "-c", f"echo kept >&{w2}"], pass_fds=[w2]), os.read(r, 10))
-710 57 print(subprocess.call([SH, "-c", f"echo closed >&{w2}"], stderr=subprocess.DEVNULL) != 0)
-728 58 os.close(r)
-729 59 os.close(w2)
-731 60 print(subprocess.check_output([SH, "-c", "umask"], umask=0o27, text=True), end="")
-752 61 os.remove(path)
-754 62 os.remove(out)
-756 63 os.rmdir(place)
-f 450 758 36 environment
-761 66 def files() -> None:
-789 67 with Popen(["cat"], stdin=PIPE, stdout=PIPE, text=True, bufsize=1) as p:
-815 68 assert p.stdin is not None and p.stdout is not None
-818 69 for line in ["one\n", "two\n"]:
-822 70 p.stdin.write(line)
-825 71 print(p.stdout.readline(), end="")
-831 72 p.stdin.close()
-834 73 print(repr(p.stdout.read()), p.wait(), p.poll(), p.pid > 0)
-l 813 841
-849 74 with Popen([SH, "-c", "read x; echo got $x; echo e >&2"], stdin=PIPE, stdout=PIPE, stderr=PIPE) as q:
-876 75 out, err = q.communicate(b"it\n")
-882 76 print(out, err, q.returncode, q)
-l 872 886
-887 78 big = b"0123456789abcdef" * 40_000
-892 79 with Popen([SH, "-c", "cat; cat /dev/null >&2"], stdin=PIPE, stdout=PIPE, stderr=PIPE) as q:
-919 80 out, err = q.communicate(big)
-924 81 print(len(out), out == big, err)
-l 915 925
-928 83 with Popen(["true"], stdin=PIPE, stdout=PIPE, stderr=PIPE) as q:
-955 84 print(q.communicate(big))
-l 951 959
-963 85 with Popen(["echo", "raw"], stdout=PIPE, bufsize=0) as q:
-988 86 assert q.stdout is not None
-992 87 print(q.stdout.read(2), q.stdout.read())
-l 985 998
-f 762 999 66 files
-1002 90 def ends() -> None:
-1022 91 for sig in [15, 9, 10]:
-1026 92 p = Popen(["sleep", "20"])
-1047 93 print(p.poll(), end=" ")
-1050 94 p.send_signal(sig)
-1052 95 print(p.wait(), p.returncode)
-1054 96 p.kill()
-1057 97 try:
-1059 98 subprocess.run([SH, "-c", "kill -9 $$"], check=True)
-l 1058 1081
-1083 100 print(e)
-l 1082 1085
-1092 101 with Popen(["sleep", "20"]) as p:
-1117 102 try:
-1118 103 p.wait(0.05)
-l 1118 1119
-1121 105 print(e, e.cmd, e.timeout)
-l 1120 1126
-1127 106 p.terminate()
-l 1114 1128
-1129 107 try:
-1131 108 subprocess.run([SH, "-c", "echo before; exec sleep 20"], stdout=PIPE, timeout=0.5)
-l 1130 1155
-1157 110 print(e, e.output, e.stderr)
-l 1156 1163
-1170 111 with Popen([SH, "-c", "echo a; sleep 0.5; echo b"], stdout=PIPE, text=True) as t:
-1194 112 try:
-1195 113 t.communicate(timeout=0.2)
-l 1195 1197
-1198 115 print(e.output)
-l 1198 1199
-1201 116 print(t.communicate()[0].split())
-l 1192 1205
-f 1003 1206 90 ends
-1209 119 def errors() -> None:
-1236 120 for args in [["no-such-program"], ["/no/such"], ["/etc/passwd"], ["/"]]:
-1240 121 try:
-1242 122 subprocess.run(args)
-l 1241 1267
-1269 124 print(type(e).__name__, e)
-l 1268 1272
-1275 125 try:
-1277 126 subprocess.run(["true"], cwd="/no/where")
-l 1276 1299
-1301 128 print(type(e).__name__, e)
-l 1300 1304
-1305 129 try:
-1307 130 subprocess.run(["true"], process_group=999_999)
-l 1306 1329
-1331 132 print(type(e).__name__, e)
-l 1330 1334
-1335 133 try:
-1337 134 subprocess.run(["a\0b"])
-l 1336 1359
-1361 136 print(e)
-l 1360 1363
-1364 137 try:
-1366 138 subprocess.run(["true"], env={"A=B": "c"})
-l 1365 1388
-1390 140 print(e)
-l 1389 1392
-1393 141 try:
-1395 142 subprocess.run(["true"], input=b"", stdin=PIPE)
-l 1394 1421
-1423 144 print(e)
-l 1422 1425
-1426 145 try:
-1428 146 subprocess.run(["true"], capture_output=True, stdout=PIPE)
-l 1427 1451
-1453 148 print(e)
-l 1452 1455
-1457 150 p = Popen(["true"])
-1480 151 print(subprocess.list2cmdline(["a b", 'c"d', "e\\", "f g\\", "", "h\ti"]))
-1483 152 p.wait()
-f 1210 1484 119 errors
-1487 155 def main() -> None:
-1492 156 sys.stdout.flush()
-1495 157 runs()
-1496 158 environment()
-1497 159 files()
-1498 160 ends()
-1499 161 errors()
-f 1488 1500 155 main
-1503 1 """subprocess: run() and what stands on it, Popen's files, communicate(), timeouts, signals and errors."""
-1510 3 import os
-1511 4 import subprocess
-1512 6 import tempfile
-1513 7 from subprocess import PIPE, STDOUT, CalledProcessError, Popen, TimeoutExpired
-1515 9 SH = "/bin/sh"
-1517 164 main()
-f 1504 1518 1 <module>
-1522 1 """subprocess: run() and what stands on it, Popen's files, communicate(), timeouts, signals and errors."""
+81 13 r = subprocess.run([SH, "-c", "echo out; echo err >&2; exit 3"], capture_output=True, text=True)
+106 14 print(r, r.stdout.splitlines(), r.stderr, r.returncode)
+113 15 b = subprocess.run([SH, "-c", "cat"], input=b"\x00\xff\r\n", stdout=PIPE)
+140 16 print(b, b.stdout, b.args)
+147 17 print(subprocess.run("echo $0 $1; true", shell=True, stdout=PIPE, encoding="utf-8").stdout)
+174 18 print(subprocess.run([SH, "-c", "printf 'a\\r\\nb\\rc\\n'"], stdout=PIPE, universal_newlines=True).stdout.encode())
+203 19 print(subprocess.run([SH, "-c", "printf '\\377x'"], stdout=PIPE, errors="replace").stdout.encode())
+231 20 print(subprocess.run([SH, "-c", "printf '\\351'"], stdout=PIPE, encoding="latin-1").stdout)
+257 21 print(subprocess.call([SH, "-c", "exit 7"]), subprocess.check_call(["true"]))
+292 22 print(subprocess.check_output([SH, "-c", "echo x"]), subprocess.check_output(["cat"], input="é\n", text=True))
+342 23 print(subprocess.getstatusoutput("echo a; echo b >&2; exit 2"), subprocess.getoutput("echo c"))
+352 24 print(subprocess.check_output([SH, "-c", "echo to; echo both >&2"], stderr=STDOUT))
+374 25 print(subprocess.run([SH, "-c", "echo gone >&2; exit 1"], stderr=subprocess.DEVNULL).returncode)
+398 26 try:
+400 27 subprocess.run([SH, "-c", "echo part; exit 9"], stdout=PIPE, check=True)
+l 399 424
+426 29 print(e, e.returncode, e.cmd, e.output, e.stderr, e.stdout)
+l 425 437
+438 30 try:
+439 31 r.check_returncode()
+l 439 440
+442 33 print(e, repr(e.output))
+l 441 446
+f 39 448 12 runs
+451 36 def environment() -> None:
+455 37 env = {"PATH": "/usr/bin:/bin", "NAME": "väl ue"}
+465 38 print(subprocess.check_output([SH, "-c", 'echo "$NAME" "$HOME"'], env=env, text=True), end="")
+487 39 place = os.path.realpath(tempfile.mkdtemp())
+495 40 print(subprocess.check_output(["pwd"], cwd=place, text=True).strip() == place)
+516 41 path = os.path.join(place, "a program")
+523 42 with open(path, "w") as f:
+534 43 f.write('#!/bin/sh\necho "[$1] [$2]"\n')
+l 532 535
+536 44 os.chmod(path, 0o755)
+539 45 print(subprocess.check_output([path, "a b", ""], text=True), end="")
+562 46 print(subprocess.check_output(["a program", "x"], text=True, env={"PATH": place}), end="")
+585 47 print(subprocess.check_output(["shown", "-c", "echo $0"], executable=SH, text=True), end="")
+606 48 out = os.path.join(place, "out")
+615 49 with open(out, "wb") as w:
+626 50 w.write(b"first\n")
+627 51 w.flush()
+629 52 print(subprocess.call(["echo", "second"], stdout=w))
+l 624 646
+649 53 with open(out, "rb") as f2:
+661 54 print(subprocess.check_output(["cat"], stdin=f2))
+l 658 682
+683 55 r, w2 = os.pipe()
+687 56 print(subprocess.check_output([SH, "-c", f"echo kept >&{w2}"], pass_fds=[w2]), os.read(r, 10))
+712 57 print(subprocess.call([SH, "-c", f"echo closed >&{w2}"], stderr=subprocess.DEVNULL) != 0)
+730 58 os.close(r)
+731 59 os.close(w2)
+733 60 print(subprocess.check_output([SH, "-c", "umask"], umask=0o27, text=True), end="")
+754 61 os.remove(path)
+756 62 os.remove(out)
+758 63 os.rmdir(place)
+f 452 760 36 environment
+763 66 def files() -> None:
+791 67 with Popen(["cat"], stdin=PIPE, stdout=PIPE, text=True, bufsize=1) as p:
+817 68 assert p.stdin is not None and p.stdout is not None
+820 69 for line in ["one\n", "two\n"]:
+824 70 p.stdin.write(line)
+827 71 print(p.stdout.readline(), end="")
+833 72 p.stdin.close()
+836 73 print(repr(p.stdout.read()), p.wait(), p.poll(), p.pid > 0)
+l 815 843
+851 74 with Popen([SH, "-c", "read x; echo got $x; echo e >&2"], stdin=PIPE, stdout=PIPE, stderr=PIPE) as q:
+878 75 out, err = q.communicate(b"it\n")
+884 76 print(out, err, q.returncode, q)
+l 874 888
+889 78 big = b"0123456789abcdef" * 40_000
+894 79 with Popen([SH, "-c", "cat; cat /dev/null >&2"], stdin=PIPE, stdout=PIPE, stderr=PIPE) as q:
+921 80 out, err = q.communicate(big)
+926 81 print(len(out), out == big, err)
+l 917 927
+930 83 with Popen(["true"], stdin=PIPE, stdout=PIPE, stderr=PIPE) as q:
+957 84 print(q.communicate(big))
+l 953 961
+965 85 with Popen(["echo", "raw"], stdout=PIPE, bufsize=0) as q:
+990 86 assert q.stdout is not None
+994 87 print(q.stdout.read(2), q.stdout.read())
+l 987 1000
+f 764 1001 66 files
+1004 90 def ends() -> None:
+1024 91 for sig in [15, 9, 10]:
+1028 92 p = Popen(["sleep", "20"])
+1049 93 print(p.poll(), end=" ")
+1052 94 p.send_signal(sig)
+1054 95 print(p.wait(), p.returncode)
+1056 96 p.kill()
+1059 97 try:
+1061 98 subprocess.run([SH, "-c", "kill -9 $$"], check=True)
+l 1060 1083
+1085 100 print(e)
+l 1084 1087
+1094 101 with Popen(["sleep", "20"]) as p:
+1119 102 try:
+1120 103 p.wait(0.05)
+l 1120 1121
+1123 105 print(e, e.cmd, e.timeout)
+l 1122 1128
+1129 106 p.terminate()
+l 1116 1130
+1131 107 try:
+1133 108 subprocess.run([SH, "-c", "echo before; exec sleep 20"], stdout=PIPE, timeout=0.5)
+l 1132 1157
+1159 110 print(e, e.output, e.stderr)
+l 1158 1165
+1172 111 with Popen([SH, "-c", "echo a; sleep 0.5; echo b"], stdout=PIPE, text=True) as t:
+1196 112 try:
+1197 113 t.communicate(timeout=0.2)
+l 1197 1199
+1200 115 print(e.output)
+l 1200 1201
+1203 116 print(t.communicate()[0].split())
+l 1194 1207
+f 1005 1208 90 ends
+1211 119 def errors() -> None:
+1238 120 for args in [["no-such-program"], ["/no/such"], ["/etc/passwd"], ["/"]]:
+1242 121 try:
+1244 122 subprocess.run(args)
+l 1243 1269
+1271 124 print(type(e).__name__, e)
+l 1270 1274
+1277 125 try:
+1279 126 subprocess.run(["true"], cwd="/no/where")
+l 1278 1301
+1303 128 print(type(e).__name__, e)
+l 1302 1306
+1307 129 try:
+1309 130 subprocess.run(["true"], process_group=999_999)
+l 1308 1331
+1333 132 print(type(e).__name__, e)
+l 1332 1336
+1337 133 try:
+1339 134 subprocess.run(["a\0b"])
+l 1338 1361
+1363 136 print(e)
+l 1362 1365
+1366 137 try:
+1368 138 subprocess.run(["true"], env={"A=B": "c"})
+l 1367 1390
+1392 140 print(e)
+l 1391 1394
+1395 141 try:
+1397 142 subprocess.run(["true"], input=b"", stdin=PIPE)
+l 1396 1423
+1425 144 print(e)
+l 1424 1427
+1428 145 try:
+1430 146 subprocess.run(["true"], capture_output=True, stdout=PIPE)
+l 1429 1453
+1455 148 print(e)
+l 1454 1457
+1459 150 p = Popen(["true"])
+1482 151 print(subprocess.list2cmdline(["a b", 'c"d', "e\\", "f g\\", "", "h\ti"]))
+1485 152 p.wait()
+f 1212 1486 119 errors
+1489 155 def main() -> None:
+1494 156 sys.stdout.flush()
+1497 157 runs()
+1498 158 environment()
+1499 159 files()
+1500 160 ends()
+1501 161 errors()
+f 1490 1502 155 main
+1505 1 """subprocess: run() and what stands on it, Popen's files, communicate(), timeouts, signals and errors."""
+1512 3 import os
+1513 4 import subprocess
+1514 6 import tempfile
+1515 7 from subprocess import PIPE, STDOUT, CalledProcessError, Popen, TimeoutExpired
+1517 9 SH = "/bin/sh"
+1519 164 main()
+f 1506 1520 1 <module>
+1524 1 """subprocess: run() and what stands on it, Popen's files, communicate(), timeouts, signals and errors."""

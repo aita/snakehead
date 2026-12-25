@@ -794,7 +794,11 @@ let head_of (body : stmt list) =
   | Some (roots, rest) -> (Option.to_list head @ [ roots ^ ";" ], cs @ rest)
   | None -> (Option.to_list head, rest)
 
-let func_body o ind (body : stmt list) =
+let rec func_body o ind (body : stmt list) =
+  match body with
+  (* (a large frame's: the whole body is a lambda's, whose head follows) *)
+  | ({ st = ExprS (Call (Id "SNK_LARGE_FRAME", _)); _ } as x) :: rest -> stmt o ind x; func_body o ind rest
+  | _ ->
   name_slots body;
   framed := List.exists (fun (x : stmt) -> match x.st with ExprS (Call (Id ("SNK_FRAME" | "SNK_LIB_FRAME"), _)) -> true | _ -> false) body;
   let head, rest = head_of body in
