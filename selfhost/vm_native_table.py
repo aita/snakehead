@@ -525,7 +525,9 @@ KNOWN = {
     "ue.start": True,
     "undeclined": True,
     "view.dict": True,
+    "view.item": True,
     "view.new": True,
+    "view.store": True,
     "vm.collect": True,
     "vm.live_bytes": True,
 }
@@ -669,6 +671,8 @@ CALLS = {
     "snakehead::type_form": "type.form",
     "snakehead::type_repr": "tdesc.repr",
     "snakehead::undeclined": "undeclined",
+    "snakehead::views::item": "view.item",
+    "snakehead::views::store": "view.store",
     "snakehead::with_cause": "exc.with_cause",
     "snakehead::with_traceback": "exc.with_tb",
     "snakehead::write_output": "sys:$write_output",

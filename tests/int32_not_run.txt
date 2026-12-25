@@ -76,6 +76,7 @@ long_chain: ints past 32 bits
 masked_shift: a literal past 32 bits
 math_log_bigint: ints past 32 bits
 memory_sizes: a literal past 32 bits
+memoryview_bytes: ints past 32 bits
 neg_of_big_part: ints past 32 bits
 number_space: int() of a str past 32 bits
 number_sweeps: a literal past 32 bits

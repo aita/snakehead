@@ -1248,6 +1248,8 @@ and check_subscript_ fs loc (v : expr) (i : A.expr) =
         mk (Field (v, c, f)) (member_ty c f.fty) loc
       | Some _ -> error i.loc "tuple index out of range (%s has %d fields)" c.cname n
       | None -> error i.loc "a NamedTuple is indexed by a constant int (each field has its own type)"))
+  | TClass c, A.Slice (lo, hi, st) when Bytes_check.is_view v.ty -> dunder fs loc v c "_part" (view_bounds lo hi st i.loc) ~order:[ 0; 1; 2 ]
+  | TClass c, _ when Bytes_check.is_view v.ty && not (is_slice_object fs i) -> dunder fs loc v c "_item" [ i ] ~order:[ 0; 1 ]
   | TClass c, A.Slice _ when Dunders.find v.ty "__getitem__" <> None -> dunder fs loc v c "__getitem__" [ i ] ~order:[ 0; 1 ]
   | (TStr | TList _ | TTupleOf _ | TBytes | TByteArray), _ when is_slice_object fs i ->
     let pre, part = sliced_by fs loc v i in
@@ -1319,6 +1321,14 @@ and slice_object fs (i : A.expr) name owner =
     let bound = function Some x -> x | None -> A.mk (A.Constant A.None_) i.loc in
     construct fs i.loc c [ bound lo; bound hi; bound st ] []
   | _ -> error i.loc "a slice of a %s: its %s takes no slice (its parameter would be annotated `slice`, or `int | slice`)" owner name
+
+(* The bounds of a memoryview's slice, None where one is left out: _part's and _put_part's *)
+and view_bounds lo hi st loc =
+  (match st with
+   | Some (s : A.expr) when s.desc <> A.Constant A.None_ -> error s.loc "a slice of a memoryview with a step is not supported (CPython gives a view of every k-th item)"
+   | _ -> ());
+  let bound = function Some x -> x | None -> A.mk (A.Constant A.None_) loc in
+  [ bound lo; bound hi ]
 
 (* [v], a list, a str, a tuple or bytes, and the slice object [i]: the statements that hold them (in this order) and the
    slice's bounds for its length, and v[a:b:c] of those *)
@@ -3518,6 +3528,12 @@ and compare_checked fs loc ops xs =
     let x = as_union fs loc u x in
     let y = as_union fs loc u y in
     mk (Compare (op, x, y)) TBool loc
+  | [ (A.Eq | A.NotEq) as op ], [ x; y ] when (Bytes_check.is_view x.ty && Bytes_check.is_byte_seq y.ty) || (Bytes_check.is_byte_seq x.ty && Bytes_check.is_view y.ty) ->
+    (* a memoryview and a bytes or a bytearray, by their bytes (a released view is equal to none) *)
+    let view, other, order = if Bytes_check.is_view x.ty then (x, y, [ 0; 1 ]) else (y, x, [ 1; 0 ]) in
+    let c = match view.ty with TClass c -> c | _ -> assert false in
+    let same = dunder_of fs loc view c "_same_bytes" [ (other.loc, other) ] ~order in
+    if op = A.Eq then same else mk (Not same) TBool loc
   | [ (A.Eq | A.NotEq) as op ], [ ({ ty = TClass c; _ } as x); y ] when c.dataclass && find_method c "__eq__" = None && not (has_gen_eq c) ->
     (* @dataclass(eq=False): object's __eq__, identity *)
     if not (equal_ty x.ty y.ty) then error loc "comparing %s and %s is not supported" (ty_name x.ty) (ty_name y.ty);
@@ -13818,6 +13834,8 @@ and assign_slice fs loc (v : A.expr) lo hi st (value : A.expr) =
   | TBytes -> error loc "a bytes cannot be changed (CPython: TypeError); a bytearray can"
   | t when Cdata_check.is_cdata t ->
     one (ExprStmt (Cdata_check.store_slice (fun ?expected a -> check_expr fs ?expected a) loc l lo hi st value))
+  | TClass c when Bytes_check.is_view l.ty ->
+    one (ExprStmt (dunder fs loc l c "_put_part" (view_bounds lo hi st loc @ [ value ]) ~order:[ 3; 0; 1; 2 ]))
   | TClass c when Dunders.find l.ty "__setitem__" <> None ->
     one (ExprStmt (dunder fs loc l c "__setitem__" [ A.mk (A.Slice (lo, hi, st)) loc; value ] ~order:[ 2; 0; 1 ]))
   | t -> error loc "assigning to a slice of a %s is not supported" (ty_name t)
@@ -13840,7 +13858,8 @@ and assign_item fs loc (target : A.expr) (value : A.expr) =
     (* o[k] = v: v first, then o, then k *)
     let d = check_expr fs dv in
     let c = match d.ty with TClass c -> c | _ -> assert false in
-    one (ExprStmt (dunder fs loc d c "__setitem__" [ kx; value ] ~order:[ 2; 0; 1 ]))
+    let name = if Bytes_check.is_view d.ty && not (is_slice_object fs kx) then "_put" else "__setitem__" in
+    one (ExprStmt (dunder fs loc d c name [ kx; value ] ~order:[ 2; 0; 1 ]))
   | A.Subscript (dv, _) when Dunders.find (check_expr fs dv).ty "__getitem__" <> None ->
     error loc "%s has no __setitem__ (CPython raises TypeError)" (ty_name (check_expr fs dv).ty)
   | A.Subscript (dv, kx) when (match (check_expr fs dv).ty with TList _ | TByteArray -> is_slice_object fs kx | _ -> false) ->

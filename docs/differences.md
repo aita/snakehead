@@ -191,6 +191,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   tell two readings of one field apart (`d.p is d.p` is False). `==`, `hash()` and `in` are CPython's.
 - A bool that dynamic code gives to typed code as an `int` (an argument, a field, an item of a `list[int]`) arrives
   as the int 1 or 0: read back, it prints so, where CPython keeps the `True`.
+- A bytearray is resized while a `memoryview` of it lives: CPython raises `BufferError`; here, as in PyPy, it is done and the view
+  shows the bytearray as it is then. A part keeps its place, and an index past the bytearray's new end is an `IndexError`.
 - `x in b` of a bytearray `b` that `x.__index__()` resizes: CPython refuses the resize inside the test and then raises
   TypeError; here it is done, and the test goes on with the resized bytearray. (`b.find()`, `b.insert()`, `b[x]` and
   the others are CPython's.)

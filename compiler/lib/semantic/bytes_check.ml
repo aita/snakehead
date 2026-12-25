@@ -15,6 +15,15 @@ type chk = ?expected:ty -> A.expr -> expr
 
 let is_byte_seq = function TBytes | TByteArray -> true | _ -> false
 
+(* The built-in memoryview (stdlib/snakehead_memoryview.py) *)
+let is_view = function TClass c -> c.cname = "memoryview" && c.cmod = "snakehead_memoryview" && Stdmods.is_std_module c.cmod | _ -> false
+
+(* A bytes-like argument that is a memoryview: its bytes, which the runtime's functions take *)
+let bytes_of_view (x : expr) =
+  match x.ty with
+  | TClass c when is_view x.ty -> mk (Call (Method (Option.get (find_method c "_bytes")), [ x ], [ 0 ])) TBytes x.loc
+  | _ -> x
+
 let class_cpp = function TBytes -> "snakehead::bytes" | _ -> "snakehead::bytearray"
 
 let alloc_of = function TBytes -> "allocates a bytes" | TByteArray -> "allocates a bytearray" | TStr -> "allocates a str" | TList _ -> "allocates a list" | _ -> "allocates"
@@ -146,14 +155,14 @@ let int_arg (chk : chk) what (a : A.expr) =
 
 (* a bytes-like argument: a bytes or a bytearray (the C++ takes either as a ByteView) *)
 let byte_like (chk : chk) what (a : A.expr) =
-  let x = chk a in
+  let x = bytes_of_view (chk a) in
   no_any x ("passing it to " ^ what);
   if not (is_byte_seq x.ty) then error a.loc "%s takes a bytes-like object (bytes or bytearray), not %s" what (ty_name x.ty);
   x
 
 (* an int (a byte) or a bytes-like object: find(), index(), count(), `in` *)
 let int_or_bytes (chk : chk) what (a : A.expr) =
-  let x = widen (chk a) in
+  let x = bytes_of_view (widen (chk a)) in
   no_any x ("passing it to " ^ what);
   match x.ty with
   | TInt | TBool -> expect_ty a.loc ~target:TInt x
@@ -162,6 +171,7 @@ let int_or_bytes (chk : chk) what (a : A.expr) =
 
 (* `x in b`: an int in range(256) (CPython's ValueError otherwise, an error) or a bytes-like part *)
 let contains loc ~negated (b : expr) (x : expr) =
+  let x = bytes_of_view x in
   (match x.ty with
    | TInt | TBool -> ()
    | t when is_byte_seq t -> ()
@@ -192,7 +202,7 @@ let construct (chk : chk) loc (t : ty) (args : A.expr list) (kws : A.keyword lis
     if enc = None then error loc "string argument without an encoding (CPython raises TypeError)";
     encode loc x (codec_choice chk (name ^ "()") loc enc errs) t
   | [ Some s; None; None ] -> (
-    let x = widen (chk s) in
+    let x = bytes_of_view (widen (chk s)) in
     no_any x ("passing it to " ^ name ^ "()");
     match x.ty with
     | TInt -> rt ~fails:true "::of_count" [ x ]
@@ -278,7 +288,7 @@ let int_from_bytes (chk : chk) hold loc (args : A.expr list) (kws : A.keyword li
   let source = match List.nth slots 0 with
     | None -> error loc "%s missing required argument 'bytes' (CPython raises TypeError)" what
     | Some a -> (
-      let x = widen (chk a) in
+      let x = bytes_of_view (widen (chk a)) in
       no_any x ("passing it to " ^ what);
       if is_byte_seq x.ty then x
       else match int_list x with
@@ -385,7 +395,7 @@ let method_call (chk : chk) loc (b : expr) (t : ty) attr (args : A.expr list) (k
     no_kws ();
     match args with
     | [ a ] ->
-      let x = chk a in
+      let x = bytes_of_view (chk a) in
       no_any x ("passing it to " ^ what);
       let x = if is_byte_seq x.ty then x
         else match int_list x with
@@ -427,6 +437,7 @@ let method_call (chk : chk) loc (b : expr) (t : ty) attr (args : A.expr list) (k
 
 (* a + b (of the left operand's type), a * n, n * a; None for other operands *)
 let binop loc op (a : expr) (b : expr) =
+  let b = if op = A.Add && is_byte_seq a.ty then bytes_of_view b else b in
   match (op, a.ty, b.ty) with
   | A.Add, ta, tb when is_byte_seq ta && is_byte_seq tb -> Some (mk (Arith (A.Add, a, b)) ta loc)
   | A.Mult, ta, TInt when is_byte_seq ta -> Some (mk (Arith (A.Mult, a, b)) ta loc)

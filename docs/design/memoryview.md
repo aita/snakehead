@@ -2,12 +2,10 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Proposed, for Snakehead 0.3; nothing is built.** `memoryview` is refused today
-([builtins.md](../builtins.md), "Left out"). This note proposes a read-only one, and a function that gives the
+**The `memoryview` that is built is [span.md](span.md)'s**, section 3: an object, also of a `bytearray`, and written through. This
+note is the proposal before it, kept for its trial with the engine of `re`. It proposes a read-only one, and a function that gives the
 UTF-8 of a `str` as one, so that code which reads characters (the engine of `re`, later `str` methods, `int()`
 of a text, `json`) can be written in Snakehead. Section 7 has a trial with the engine's loops.
-
-**Writing through a view, a `bytearray`'s, `cast` and `mmap`: [span.md](span.md)**, which also changes what a view owns.
 
 For a `str`, [utf8-view.md](utf8-view.md) takes the place of this note: a type of its own, one word instead of three.
 

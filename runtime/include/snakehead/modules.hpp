@@ -586,6 +586,36 @@ extern Any (*number_of_object)(const Any& value, std::int64_t kind);   // (dynam
 
 }  // namespace snakehead::structs
 
+// memoryview (snakehead/stdlib/snakehead_memoryview.py): one byte of the part [start, stop) of a bytes, or of a
+// bytearray, which the view follows: what is there now counts. An index below zero counts from the end.
+SNAKEHEAD_EXPORT namespace snakehead::views {
+
+// Where the index is in the bytes, or -1. A part's start is at most its stop, and neither is below zero.
+SNAKEHEAD_INLINE std::int64_t place(std::int64_t start, std::int64_t stop, Int index)
+{
+    if (!index.is_small()) [[unlikely]]
+        return -1;
+    const std::int64_t n = stop > start ? stop - start : 0;
+    const std::int64_t i = index.value() < 0 ? index.value() + n : index.value();
+    return static_cast<std::uint64_t>(i) < static_cast<std::uint64_t>(n) ? start + i : -1;
+}
+SNAKEHEAD_INLINE Int item(const bytes& fixed, const bytearray& data, bool follows, structs::At start, structs::At stop, Int index)
+{
+    if (!follows) {
+        const std::int64_t at = place(start.value(), stop.value(), index);
+        return at < 0 ? Int(-1) : fixed.unchecked(at);
+    }
+    const std::int64_t at = place(start.value(), std::min(stop.value(), data.size().value()), index);
+    return at < 0 ? Int(-1) : Int(data.at_or_none(at));
+}
+SNAKEHEAD_INLINE bool store(const bytearray& data, structs::At start, structs::At stop, Int index, Int value)
+{
+    const std::int64_t at = place(start.value(), std::min(stop.value(), data.size().value()), index);
+    return at >= 0 && data.set_if_there(at, static_cast<std::uint8_t>(value.value()));
+}
+
+}  // namespace snakehead::views
+
 // time (snakehead/stdlib/time.py declares these with @cpp): the monotonic clock (perf_counter and
 // monotonic, as CPython's on Linux: one clock), the system clock, and sleep
 SNAKEHEAD_EXPORT namespace snakehead::time {

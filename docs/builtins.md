@@ -436,9 +436,18 @@ handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteA
   `case bytes():`) and as bounds and constraints of a type parameter (`def join[T: (str, bytes)]`):
   `tests/cases/bytes_unions.py`.
 
+**memoryview** of a `bytes`, a `bytearray` or a `memoryview`: format `"B"`, one dimension (`stdlib/snakehead_memoryview.py`;
+[design/span.md](design/span.md), section 3).
+- Items, stores, slices and their assignment without a copy of the rest, `len`, iteration, `in`, `==` and `!=` also with a `bytes` or a `bytearray`,
+  `hash` of a read-only one, `tobytes`, `tolist`, `hex` with a separator, `index`, `count`, `toreadonly`, `release`, `with`, and the attributes.
+  Results and messages are CPython 3.14's (`tests/cases/memoryview_bytes.py`).
+- Taken where a bytes-like object is: `bytes(v)`, `ba += v`, `ba[a:b] = v`, `b.find(v)`, `int.from_bytes(v)`. That copies the bytes of a
+  bytearray's view.
+- A view of a bytearray follows it when it is resized, where CPython raises `BufferError` ([differences.md](differences.md)).
+- Not yet: `cast`, a slice with a step, a view of an `array.array`, `struct` and files over a view, and dynamic code.
+
 **Left out** (each an error that says so):
-- `memoryview` and the buffer protocol (a later step; snakehead.ffi's `from_buffer`
-  lends a bytearray's bytes to C without a copy);
+- the buffer protocol (snakehead.ffi's `from_buffer` lends a bytearray's bytes to C without a copy);
 - the other error handlers, codecs other than the three (above);
 - a union that holds a `bytes` as a dict key or a set element, a tuple key, `sorted`/`min`/`max` of
   bytes values, a job's argument (`submit()`: not sendable yet; a bytes constant may be

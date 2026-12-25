@@ -540,6 +540,8 @@ ue.reason
 ue.start
 undeclined = snakehead::undeclined
 view.dict
+view.item = snakehead::views::item
 view.new
+view.store = snakehead::views::store
 vm.collect = snakehead::request_collection
 vm.live_bytes
