@@ -113,7 +113,7 @@ def main() -> int:
     ap.add_argument("--target", help="build for this system (clang's --target=, x86_64-w64-windows-gnu say), not for this machine's")
     ap.add_argument("--ship", action="store_true", help="for a program to distribute (snakehead build --kind=bundle): no debug information, "
                     "no symbols, the C++ library linked in")
-    ap.add_argument("--gc", choices=["mini", "desktop"], default="mini", help="the collector: the mini one, which stops the program and scans its "
+    ap.add_argument("--gc", choices=["mini", "desktop"], default=profiles.DEFAULT_GC, help=f"the collector (default {profiles.DEFAULT_GC}): the mini one, which stops the program and scans its "
                     "stack (the boards'), or the desktop's, which marks beside the program (docs/design/vm-in-programs.md, 4)")
     ap.add_argument("--gc-stress", action="store_true", help="tests only, with --gc desktop: a whole collection at every safe point, "
                     "or with SNAKEHEAD_VM_GC_STEPS set a step that checks each mark; freed cells poisoned")
