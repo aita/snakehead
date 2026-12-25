@@ -211,6 +211,14 @@ bool copy_out(JobState* s);
 
 }  // namespace detail
 
+namespace detail {
+#if defined(SNAKEHEAD_GC_MINI)
+inline constexpr bool one_heap = true;
+#else
+inline constexpr bool one_heap = false;
+#endif
+}  // namespace detail
+
 // How many jobs' states (each with its heap) are alive: submitted and not yet let go of by both the
 // job's thread and its Future (tests: a program's jobs do not pile up).
 std::int64_t live_job_states();
@@ -245,6 +253,13 @@ struct Future final : Object {
         if (value)
             trace(t, *value);
         trace(t, error);
+#if defined(SNAKEHEAD_GC_MINI)
+        // (one heap: what the job has or left there until result() takes it. The job writes it with no barrier: rescanned)
+        if (state != nullptr) {
+            state->trace_roots(t);
+            trace(t, state->raised);
+        }
+#endif
     }
     static void finalize(Object* o) noexcept
     {
@@ -336,7 +351,7 @@ void drop_job(Future<R>* job)
 }
 
 template <class R>
-const GcType Future<R>::gc_type = heap_type<Future<R>, &Future<R>::finalize>();
+const GcType Future<R>::gc_type = heap_type<Future<R>, &Future<R>::finalize>(detail::one_heap);
 template <class R>
 const Descriptor Future<R>::descriptor = detail::runtime_descriptor<Future<R>>("Future");
 
