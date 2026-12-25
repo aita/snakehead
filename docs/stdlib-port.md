@@ -30,7 +30,7 @@ A module may have both, as `json` does: the typed part answers for the common ca
   - a class and its instances in one union (`type[D] | D`): `csv`'s dialects are instances;
   - a class method of a typed class from dynamic code (`Fraction.from_float`);
   - a dynamic override must repeat a typed method's signature (`HTMLParser.handle_starttag`);
-  - dynamic code's `str.join` of a list of Any, `delattr()`, two base classes;
+  - dynamic code's `delattr()`, two base classes;
   - `from module import Type` of `collections.abc.Iterable` in a program; a tuple from dynamic code
     where a union of tuple types is taken.
 - **Not written**: `csv`'s `QUOTE_NONNUMERIC` reading, `configparser`'s converters, `logging` over
