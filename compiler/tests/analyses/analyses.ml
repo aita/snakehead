@@ -177,7 +177,6 @@ let restrictions (p : program) =
   List.iter (fun (f : func) -> f.raises <- []; f.fails <- false) (program_funcs p);
   List.iter (fun (m : meth) -> m.mraises <- []; m.mfails <- false) (program_meths p);
   Semantic.Unset.classes p;
-  unbound_reads p;
   Semantic.Effects.raises_and_fails p;
   Semantic.Levels.compute p;
   (* (the documents have the names made unique already) *)
