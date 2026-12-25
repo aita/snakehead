@@ -60,13 +60,11 @@ snakehead::Int low(snakehead::Int x)
     // L10: if (y := x & 7) > 3 and (z := y & 3) != 0:
     //          return y + z
     y = static_cast<std::int64_t>(x.low_bits() & 7ULL);
-    bool and_1 = y > 3;
-    if (and_1) {
+    if (y > 3) {
         z = y & 3;
-        and_1 = z != 0;
-    }
-    if (and_1) {
-        return snakehead::small(y + z);
+        if (z != 0) {
+            return snakehead::small(y + z);
+        }
     }
     return snakehead::small(y);
 }

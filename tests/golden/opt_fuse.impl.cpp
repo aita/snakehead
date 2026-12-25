@@ -2099,19 +2099,16 @@ void nested(snakehead::list<Row*> rows)
         }
         chain_1 = tmp_1 <= snk_h_max_of_comp_120_58 * 9;
     }
-    bool and_1 = chain_1;
-    if (and_1) {
+    if (chain_1) {
         std::int64_t snk_h_len_of_comp_120_106 = 0;
         for (Row* snk_h_v_r_120_106 : rows) {
             SNK_SAFEPOINT(120);
             snk_h_len_of_comp_120_106 += 1;
         }
-        and_1 = snk_h_len_of_comp_120_106 == 3;
-    }
-    snakehead::shadow::unroot<0>(snk_roots_);
-    if (and_1) {
-        snakehead::print("in a condition");
-        snakehead::shadow::safe_point();
+        if (snk_h_len_of_comp_120_106 == 3) {
+            snakehead::print("in a condition");
+            snakehead::shadow::safe_point();
+        }
     }
 }
 

@@ -340,36 +340,32 @@ snakehead::Int _set_end(snakehead::str pat, snakehead::Int i)
     snakehead::Int j = i;
     // L200: if j < n and pat[j] == "!":
     //           j += 1
-    bool and_1 = j < snakehead::small(n);
-    if (and_1) {
+    if (j < snakehead::small(n)) {
         char32_t code_1{};
         SNK_REQUIRE(pat.code(j, code_1), 200);
-        and_1 = code_1 == U'!';
-    }
-    if (and_1) {
-        j += 1;
+        if (code_1 == U'!') {
+            j += 1;
+        }
     }
     // L202: if j < n and pat[j] == "]":
     //           j += 1
-    bool and_2 = j < snakehead::small(n);
-    if (and_2) {
+    if (j < snakehead::small(n)) {
         char32_t code_2{};
         SNK_REQUIRE(pat.code(j, code_2), 202);
-        and_2 = code_2 == U']';
-    }
-    if (and_2) {
-        j += 1;
+        if (code_2 == U']') {
+            j += 1;
+        }
     }
     // L204: while j < n and pat[j] != "]":
     //           j += 1
     while (true) {
-        bool and_3 = j < snakehead::small(n);
-        if (and_3) {
+        bool and_1 = j < snakehead::small(n);
+        if (and_1) {
             char32_t code_3{};
             SNK_REQUIRE(pat.code(j, code_3), 204);
-            and_3 = code_3 != U']';
+            and_1 = code_3 != U']';
         }
-        if (!and_3)
+        if (!and_1)
             break;
         j += 1;
     }

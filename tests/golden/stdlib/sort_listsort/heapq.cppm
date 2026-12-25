@@ -661,8 +661,7 @@ template <class T> void _merge_siftup(snakehead::list<snakehead::Int> h, snakehe
         snakehead::Int rightpos = childpos + 1;
         // L381: if rightpos < endpos and not _merge_before(values, orders, h[childpos], h[rightpos], reverse):
         //           childpos = rightpos
-        bool and_1 = rightpos < snakehead::small(endpos);
-        if (and_1) {
+        if (rightpos < snakehead::small(endpos)) {
             snakehead::Int item_2{};
             SNK_REQUIRE(h.item(childpos, item_2), 381);
             snakehead::Int item_3{};
@@ -670,10 +669,9 @@ template <class T> void _merge_siftup(snakehead::list<snakehead::Int> h, snakehe
             bool _merge_before_1 = ::snk::heapq::_merge_before<T>(values, orders, item_2, item_3,
                                                                   reverse);
             SNK_CHECK(381);
-            and_1 = !_merge_before_1;
-        }
-        if (and_1) {
-            childpos = rightpos;
+            if (!_merge_before_1) {
+                childpos = rightpos;
+            }
         }
         // L383: h[pos] = h[childpos]
         snakehead::Int item_4{};

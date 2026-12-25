@@ -105,24 +105,24 @@ f 81 104 19 start
 113 37 bad = 0
 117 38 for i in range(200000):
 125 39 if i == 1000 and repr(ws) != "[W]":
-133 40 bad += 1
-135 41 xs[0] = i
-138 42 if xs[0] != i:
-141 43 bad += 1
-145 44 return bad
-f 108 146 35 work
-149 47 def main() -> None:
-154 48 w = W(1)
-159 49 print(work([w]))
-167 50 STOP[0] = True
-169 51 for t in STARTED:
-176 52 t.join()
-180 53 print(len(STARTED))
-f 150 182 47 main
-185 2 """The first thread is started by a __repr__ that a built-in calls in the middle of a loop which stores into a
-192 7 TABLE: list[int] = [0] * 8
-195 8 STOP: list[bool] = [False]
-197 9 STARTED: list[Thread] = []
-200 56 main()
-f 186 202 1 <module>
-205 2 """The first thread is started by a __repr__ that a built-in calls in the middle of a loop which stores into a
+130 40 bad += 1
+133 41 xs[0] = i
+136 42 if xs[0] != i:
+139 43 bad += 1
+143 44 return bad
+f 108 144 35 work
+147 47 def main() -> None:
+152 48 w = W(1)
+157 49 print(work([w]))
+165 50 STOP[0] = True
+167 51 for t in STARTED:
+174 52 t.join()
+178 53 print(len(STARTED))
+f 148 180 47 main
+183 2 """The first thread is started by a __repr__ that a built-in calls in the middle of a loop which stores into a
+190 7 TABLE: list[int] = [0] * 8
+193 8 STOP: list[bool] = [False]
+195 9 STARTED: list[Thread] = []
+198 56 main()
+f 184 200 1 <module>
+203 2 """The first thread is started by a __repr__ that a built-in calls in the middle of a loop which stores into a

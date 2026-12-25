@@ -1431,28 +1431,26 @@ template <class T> void Popen<T>::_all_at_once(snakehead::bytes data, std::varia
         //               pass   # communicate() must ignore BrokenPipeError.
         //           if not data:
         //               self._close_in()
-        bool and_1 = _in != nullptr;
-        if (and_1) {
+        if (_in != nullptr) {
             SNK_REQUIRE(snakehead::not_none_attr_ok(_in, "closed"), 640);
             bool closed_1 = snakehead::not_none(_in)->closed();
             SNK_CHECK(640);
-            and_1 = !closed_1;
-        }
-        if (and_1) {
-            snakehead::try_(
-                [&] {
-                    SNK_LIB_FRAME(void);
-                    // L642: self._in.flush()
-                    SNK_REQUIRE(snakehead::not_none_attr_ok(_in, "flush"), 642);
-                    snakehead::not_none(_in)->flush();
-                    SNK_CHECK(642);
-                },
-                snakehead::except<snakehead::BrokenPipeError>([&](snakehead::BrokenPipeError*) {
-                }));
-            SNK_PASS
-            if (snakehead::len(data) == 0) {
-                _close_in();
-                SNK_CHECK(646);
+            if (!closed_1) {
+                snakehead::try_(
+                    [&] {
+                        SNK_LIB_FRAME(void);
+                        // L642: self._in.flush()
+                        SNK_REQUIRE(snakehead::not_none_attr_ok(_in, "flush"), 642);
+                        snakehead::not_none(_in)->flush();
+                        SNK_CHECK(642);
+                    },
+                    snakehead::except<snakehead::BrokenPipeError>([&](snakehead::BrokenPipeError*) {
+                    }));
+                SNK_PASS
+                if (snakehead::len(data) == 0) {
+                    _close_in();
+                    SNK_CHECK(646);
+                }
             }
         }
         _input = snakehead::stored<snakehead::bytes>(this, data);
@@ -1467,51 +1465,42 @@ template <class T> void Popen<T>::_all_at_once(snakehead::bytes data, std::varia
         snakehead::shadow::root<4>(snk_roots_, err);
         // L652: if self._in is not None and not self._in.closed and self._input:
         //           into = self._in.fileno()
-        bool and_2 = _in != nullptr;
-        if (and_2) {
+        if (_in != nullptr) {
             SNK_REQUIRE(snakehead::not_none_attr_ok(_in, "closed"), 652);
             bool closed_2 = snakehead::not_none(_in)->closed();
             SNK_CHECK(652);
-            and_2 = !closed_2;
-        }
-        if (and_2) {
-            and_2 = snakehead::len(_input) != 0;
-        }
-        if (and_2) {
-            // L653: into = self._in.fileno()
-            SNK_REQUIRE(snakehead::not_none_attr_ok(_in, "fileno"), 653);
-            snakehead::shadow::root<2>(snk_roots_, into = snakehead::not_none(_in)->fileno());
-            SNK_CHECK(653);
+            if (!closed_2 && snakehead::len(_input) != 0) {
+                // L653: into = self._in.fileno()
+                SNK_REQUIRE(snakehead::not_none_attr_ok(_in, "fileno"), 653);
+                snakehead::shadow::root<2>(snk_roots_, into = snakehead::not_none(_in)->fileno());
+                SNK_CHECK(653);
+            }
         }
         // L654: if self._out is not None and not self._out.closed:
         //           out = self._out.fileno()
-        bool and_3 = _out != nullptr;
-        if (and_3) {
+        if (_out != nullptr) {
             SNK_REQUIRE(snakehead::not_none_attr_ok(_out, "closed"), 654);
             bool closed_3 = snakehead::not_none(_out)->closed();
             SNK_CHECK(654);
-            and_3 = !closed_3;
-        }
-        if (and_3) {
-            // L655: out = self._out.fileno()
-            SNK_REQUIRE(snakehead::not_none_attr_ok(_out, "fileno"), 655);
-            snakehead::shadow::root<3>(snk_roots_, out_ = snakehead::not_none(_out)->fileno());
-            SNK_CHECK(655);
+            if (!closed_3) {
+                // L655: out = self._out.fileno()
+                SNK_REQUIRE(snakehead::not_none_attr_ok(_out, "fileno"), 655);
+                snakehead::shadow::root<3>(snk_roots_, out_ = snakehead::not_none(_out)->fileno());
+                SNK_CHECK(655);
+            }
         }
         // L656: if self._err is not None and not self._err.closed:
         //           err = self._err.fileno()
-        bool and_4 = _err != nullptr;
-        if (and_4) {
+        if (_err != nullptr) {
             SNK_REQUIRE(snakehead::not_none_attr_ok(_err, "closed"), 656);
             bool closed_4 = snakehead::not_none(_err)->closed();
             SNK_CHECK(656);
-            and_4 = !closed_4;
-        }
-        if (and_4) {
-            // L657: err = self._err.fileno()
-            SNK_REQUIRE(snakehead::not_none_attr_ok(_err, "fileno"), 657);
-            snakehead::shadow::root<4>(snk_roots_, err = snakehead::not_none(_err)->fileno());
-            SNK_CHECK(657);
+            if (!closed_4) {
+                // L657: err = self._err.fileno()
+                SNK_REQUIRE(snakehead::not_none_attr_ok(_err, "fileno"), 657);
+                snakehead::shadow::root<4>(snk_roots_, err = snakehead::not_none(_err)->fileno());
+                SNK_CHECK(657);
+            }
         }
         if (into == -1 && out_ == -1 && err == -1) {
             return;

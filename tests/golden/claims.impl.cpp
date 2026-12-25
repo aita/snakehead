@@ -200,14 +200,12 @@ snakehead::Int count_in(snakehead::dict<snakehead::str, snakehead::Int> d,
         SNK_SAFEPOINT(82);
         // L83: if k in d and d[k] > 0:
         //          found += 1
-        bool and_1 = d.contains(k);
-        if (and_1) {
+        if (d.contains(k)) {
             snakehead::Int item_1{};
             SNK_REQUIRE(d.item(k, item_1), 83);
-            and_1 = item_1 > 0;
-        }
-        if (and_1) {
-            found += 1;
+            if (item_1 > 0) {
+                found += 1;
+            }
         }
     }
     return snakehead::small(found);

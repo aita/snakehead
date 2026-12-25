@@ -50,12 +50,12 @@ file heapq.cppm ../../stdlib/heapq.py
 193 336 while childpos < endpos:
 194 337 rightpos = childpos + 1
 197 338 if rightpos < endpos and not heap[rightpos] < heap[childpos]:
-206 339 childpos = rightpos
-209 340 heap[pos] = heap[childpos]
-212 341 pos = childpos
-213 342 childpos = 2 * pos + 1
-215 343 heap[pos] = newitem
-216 344 _siftdown_max(heap, startpos, pos)
+203 339 childpos = rightpos
+207 340 heap[pos] = heap[childpos]
+210 341 pos = childpos
+211 342 childpos = 2 * pos + 1
+213 343 heap[pos] = newitem
+214 344 _siftdown_max(heap, startpos, pos)
 file heapq.impl.cpp ../../stdlib/heapq.py
 file std_heapq_max.cppm std_heapq_max.py
 0 37 main()

@@ -212,6 +212,17 @@ SNAKEHEAD_RAISES SNAKEHEAD_COLD double truediv(word a, word b);
 }  // namespace bigint
 
 namespace detail {
+// What a function apart gives through a reference, by way of a variable of this path's own: given the caller's,
+// that would be kept in memory on every path.
+template <class T, class Call>
+SNAKEHEAD_INLINE bool by_way(T& out, Call call)
+{
+    T own{};
+    if (!call(own)) [[unlikely]]
+        return false;
+    out = own;
+    return true;
+}
 // A big Int's value as a machine integer; a fatal error for one past 64 bits, which the code that
 // may meet one asks for first (value_fits, index_fits, count_fits, below).
 SNAKEHEAD_COLD std::int64_t big_to_i64(bigint::word w);
@@ -1423,7 +1434,7 @@ SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool to_float(Int i, double& out
         out = static_cast<double>(i.value());
         return true;
     }
-    return detail::big_to_float(i.word(), out);
+    return detail::by_way(out, [&](double& own) { return detail::big_to_float(i.word(), own); });
 }
 // (0.0 with the error pending: for a caller that tests raised())
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE double to_float(Int i)
@@ -1460,7 +1471,7 @@ SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool truediv(Int a, Int b, doubl
         return raise_zero_division(), false;
 #if SNAKEHEAD_BIGINT
     if (!a.is_small() || !b.is_small()) [[unlikely]] {
-        return detail::big_truediv(a.word(), b.word(), out);   // (OverflowError past a float's range)
+        return detail::by_way(out, [&](double& own) { return detail::big_truediv(a.word(), b.word(), own); });   // (OverflowError past a float's range)
     }
 #endif
     if (detail::exact(a.value()) && detail::exact(b.value()))
@@ -1796,7 +1807,11 @@ SNAKEHEAD_INLINE T proven_count(T v, int line)
 namespace detail {
 // An int that is not small, where it fits 64 bits all the same; else false, with the error pending
 #if SNAKEHEAD_BIGINT
-SNAKEHEAD_COLD bool big_fits(Int v, std::int64_t& out, FaultKind kind, const char* why);
+SNAKEHEAD_COLD bool big_value_fits(Int v, std::int64_t& out, FaultKind kind, const char* why);
+SNAKEHEAD_INLINE bool big_fits(Int v, std::int64_t& out, FaultKind kind, const char* why)
+{
+    return by_way(out, [&](std::int64_t& own) { return big_value_fits(v, own, kind, why); });
+}
 #else
 SNAKEHEAD_INLINE bool big_fits(Int, std::int64_t&, FaultKind, const char*) { return false; }   // (every int is small)
 #endif
@@ -1815,6 +1830,18 @@ SNAKEHEAD_INLINE bool index_fits(Int index, std::int64_t& at)
         return true;
     }
     return big_fits(index, at, FaultKind::IndexError, "cannot fit 'int' into an index-sized integer");
+}
+// The item of n that a place names, a negative one from the end; false outside. A place from the start is found
+// by the one comparison.
+SNAKEHEAD_INLINE bool placed(std::int64_t at, std::int64_t n, std::int64_t& i)
+{
+    i = at;
+    if (static_cast<std::uint64_t>(at) < static_cast<std::uint64_t>(n)) [[likely]]
+        return true;
+    if (at >= 0)
+        return false;
+    i = at + n;
+    return i >= 0;
 }
 // ... an argument (a place in a list, a width), and a repeat count (s * n, bytes(n)): OverflowError with
 // CPython's text for a Py_ssize_t, and for an index

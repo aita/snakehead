@@ -288,8 +288,7 @@ void HTMLParser::goahead(bool end)
                 // L268: if (amppos >= 0 and
                 //           not re.compile(r'[\t\n\r\f ;]').search(rawdata, amppos)):
                 //           break  # wait till we get all the text
-                bool and_3 = amppos >= 0;
-                if (and_3) {
+                if (amppos >= 0) {
                     ::snk::re::Pattern<snakehead::str>* compile_1 = ::snk::re::compile<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
                                                                                                        snakehead::str>{std::in_place_index<1>, "[\\t\\n\\r\\f ;]"},
                                                                                                        0);
@@ -299,11 +298,10 @@ void HTMLParser::goahead(bool end)
                                                                                    std::int64_t{4611686018427387903});
                     snakehead::shadow::unroot<6>(snk_roots_);
                     SNK_CHECK(269);
-                    and_3 = !(
-                            search_1 != nullptr);
-                }
-                if (and_3) {
-                    break;
+                    if (!(
+                            search_1 != nullptr)) {
+                        break;
+                    }
                 }
                 snakehead::shadow::root<3>(snk_roots_, j = snakehead::small(n));
             }
@@ -318,14 +316,12 @@ void HTMLParser::goahead(bool end)
             } else {
                 // L277: if self.cdata_elem:
                 //           break
-                bool and_4 = cdata_elem.index() != 1;
-                if (and_4) {
+                if (cdata_elem.index() != 1) {
                     SNK_REQUIRE(snakehead::holds_member<0>(cdata_elem, "field 'cdata_elem' of 'HTMLParser'", "str", "str|NoneType"),
                                 277);
-                    and_4 = snakehead::len(*std::get_if<0>(&cdata_elem)) != 0;
-                }
-                if (and_4) {
-                    break;
+                    if (snakehead::len(*std::get_if<0>(&cdata_elem)) != 0) {
+                        break;
+                    }
                 }
                 snakehead::shadow::root<3>(snk_roots_, j = snakehead::small(n));
             }

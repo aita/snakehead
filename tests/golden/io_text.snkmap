@@ -1691,195 +1691,195 @@ l 7922 7924
 8142 2209 high = middle
 8144 2211 low = middle + 1
 8149 2212 if self._translate and raw[low - 1] == 13 and low < len(raw) and raw[low] == 10:
-8162 2213 low += 1
-8164 2214 return low
-8168 2216 def _characters(self, data: bytes) -> int:
-8172 2217 n = lib.sys_utf8_whole(data, len(data)) if self._kind < 2 else len(data)
-8194 2218 text = data[:n].decode(self._codec, self._errors)  # snakehead: ignore[cpython-may-diff]
-8199 2219 return len(text) - text.count("\r\n") if self._translate else len(text)
-8207 2221 def tell(self) -> int:
-8212 2227 self._check_closed()
-8219 2228 if not self.buffer.seekable():
-8224 2229 raise UnsupportedOperation("underlying stream is not seekable")
-8227 2230 if not self._telling:
-8229 2231 raise OSError("telling position disabled by next() call")
-8232 2232 self.flush()
-8234 2233 self._enter()
-8236 2234 try:
-8239 2235 ahead = len(self._tail)
-8241 2236 if self._text:
-8243 2237 ahead += len(self._raw) - self._bytes_read()
-8250 2238 return self.buffer.tell() - ahead
-l 8237 8253
-8255 2240 _leave(self)
-l 8254 8257
-8258 2234 try:
-8281 2242 def seek(self, cookie: int, whence: int = 0, /) -> int:
-8285 2262 self._check_closed()
-8294 2263 if not self.buffer.seekable():
-8299 2264 raise UnsupportedOperation("underlying stream is not seekable")
-8302 2265 if whence == 1:
-8303 2266 if cookie != 0:
-8305 2267 raise UnsupportedOperation("can't do nonzero cur-relative seeks")
-8308 2268 cookie = self.tell()
-8310 2269 elif whence == 2:
-8311 2270 if cookie != 0:
-8313 2271 raise UnsupportedOperation("can't do nonzero end-relative seeks")
-8316 2272 self.flush()
-8318 2273 end = self._go(0, 2)
-8320 2274 self._mark_due = self._kind == 1 and end == 0
-8321 2275 return end
-8322 2276 elif whence != 0:
-8324 2277 raise ValueError(f"invalid whence ({whence}, should be 0, 1 or 2)")
-8333 2278 if cookie < 0:
-8335 2279 raise ValueError(f"negative seek position {cookie}")
-8342 2280 self.flush()
-8344 2281 self._go(cookie, 0)
-8346 2282 self._starting = self._kind == 1 and cookie == 0
-8347 2283 self._mark_due = self._starting
-8348 2284 return cookie
-8352 2286 def _go(self, offset: int, whence: int) -> int:
-8362 2287 self._enter()
-8365 2288 try:
-8368 2289 self._forget()
-8370 2290 return self.buffer.seek(offset, whence)
-l 8366 8373
-8375 2292 _leave(self)
-l 8374 8377
-8378 2288 try:
-8383 2294 def truncate(self, pos: int | None = None, /) -> int:
-8390 2295 self.flush()
-8394 2296 return self.buffer.truncate(pos)
-8400 2152 def __next__(self) -> str:
-8411 62 def _request_collection() -> None:
-8418 68 def _claim(file: IOBase) -> bool:
-8424 74 def _leave(file: IOBase) -> None: ...
-8430 80 def _claim_now(file: IOBase) -> bool: ...
-8436 84 def _leave_now(file: IOBase) -> None: ...
-8442 390 def _open_path(path: str, flags: int, closefd: bool) -> int:
-8449 391 if not closefd:
-8451 392 raise ValueError("Cannot use closefd=False with file name")
-8454 393 name = encode_path(path)
-8457 394 fd = lib.sys_open(name, flags)
-8464 395 while fd == EINTR:
-8465 396 check_signals()
-8467 397 fd = lib.sys_open(name, flags)
-8475 398 if fd < 0:
-8477 399 raise path_error(fd, path)
-8481 400 r = lib.sys_check(fd)
-8486 401 if r < 0:
-8487 402 lib.sys_close(fd)
-8491 403 raise path_error(r, path)
-8495 404 return fd
-8499 407 def _checked_descriptor(fd: int) -> int:
-8504 408 if fd < 0:
-8506 409 raise ValueError("negative file descriptor")
-8509 410 r = lib.sys_check(fd)
-8514 411 if r < 0:
-8516 412 raise os_error(r)
-8520 413 return fd
-8524 416 def _name_of(file: str | PathLike | int) -> str | int:
-8528 417 if isinstance(file, int):
-8529 418 return file
-8532 419 return fspath(file)
-8539 1630 def _codec_kind(encoding: str) -> int:
-8544 1633 if encoding.lower().replace("-", "_").replace(" ", "_") == "utf_8_sig":
-8545 1634 return 1
-8548 1636 return 0 if len("\xe9".encode(encoding, "replace")) == 2 else 2  # snakehead: ignore[cpython-may-diff]
-8555 1788 def _line_ends(text: str) -> int:
-8557 1789 crs = text.count("\r")
-8558 1790 if crs == 0:
-8559 1791 return _LF if "\n" in text else 0
-8561 1792 crlfs = text.count("\r\n")
-8562 1793 seen = _CRLF if crlfs > 0 else 0
-8563 1794 if crs > crlfs:
-8564 1795 seen |= _CR
-8566 1796 if text.count("\n") > crlfs:
-8567 1797 seen |= _LF
-8569 1798 return seen
-8573 1801 def _shown_line_ends(seen: int) -> str | None:
-8576 1802 found = [end for bit, end in [(_CR, "\r"), (_LF, "\n"), (_CRLF, "\r\n")] if seen & bit]
-8592 1803 if not found:
-8593 1804 return None
-8595 1805 if len(found) > 1:
-8597 1807 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
-8600 1808 return found[0]
-8604 1811 def _check_newline(newline: str | None) -> None:
-8607 1812 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
-8609 1813 raise ValueError(f"illegal newline value: {newline}")
-8616 2479 def _write_output(which: int, data: bytes, /) -> int:
-8622 2485 def _flush_output(which: int, /) -> int: ...
-8629 2489 def _output_lines(which: int, on: bool, /) -> None:
-8640 2548 def _sys_stdout() -> TextIOWrapper:
-8643 2551 made = _stdout
-8644 2552 if made is not None:
-8645 2553 return made
-8649 2554 f = TextIOWrapper(_Standard(1))
-8660 2555 f.mode = "w"
-8662 2556 f.line_buffering = f.isatty()
-8665 2557 _stdout = f
-8666 2558 return f
-8674 2595 def _buffered(raw: FileIO, mode: str, buffering: int) -> BufferedIOBase:
-8679 2596 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
-8685 2597 if "+" in mode:
-8686 2598 try:
-8690 2599 return BufferedRandom(raw, size)
-l 8687 8695
-8699 2601 raw.close()   # (a pipe: not seekable)
-8702 2602 raise
-l 8696 8704
-8705 2598 try:
-8710 2603 if "r" in mode:
-8712 2604 return BufferedReader(raw, size)
-8718 2605 return BufferedWriter(raw, size)
-8730 2621 def open_as(file: str | PathLike | int, mode: str, buffering: int, encoding: str | None, errors: str | None,
-8745 2624 for i, c in enumerate(mode):
-8767 2625 if c not in "rwxabt+" or c in mode[:i]:
-8769 2626 raise ValueError(f"invalid mode: {mode!r}")
-8774 2627 binary = "b" in mode
-8775 2628 if binary and "t" in mode:
-8777 2629 raise ValueError("can't have text and binary mode at once")
-8782 2630 if len([c for c in mode if c in "rwxa"]) > 1:
-8794 2631 raise ValueError("must have exactly one of create/read/write/append mode")
-8797 2632 if binary and encoding is not None:
-8799 2633 raise ValueError("binary mode doesn't take an encoding argument")
-8802 2634 if binary and errors is not None:
-8804 2635 raise ValueError("binary mode doesn't take an errors argument")
-8807 2636 if binary and newline is not None:
-8809 2637 raise ValueError("binary mode doesn't take a newline argument")
-8812 2638 if buffering == 0 and not binary:
-8814 2639 raise ValueError("can't have unbuffered text I/O")
-8817 2640 raw = FileIO(file, mode.replace("t", ""), closefd)
-8821 2641 if buffering == 0:
-8822 2642 return raw
-8825 2643 if not binary:
-8827 2644 line_buffering = buffering == 1 or (buffering < 0 and raw.isatty())
-8839 2645 try:
-8843 2646 f = TextIOWrapper(_buffered(raw, mode, buffering), encoding, errors, newline, line_buffering)
-l 8840 8853
-8856 2648 raw.close()
-8859 2649 raise
-l 8854 8861
-8862 2645 try:
-8863 2650 f.mode = mode
-8864 2651 return f
-8870 2652 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
-8873 2653 if "+" in mode:
-8875 2654 return BufferedRandom(raw, size)
-8881 2655 if "r" in mode:
-8883 2656 return BufferedReader(raw, size)
-8890 2657 return BufferedWriter(raw, size)
-8899 2660 def open_dynamic(file: str, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
-8914 2663 return open_as(file, mode, buffering, encoding, errors, newline, True)
-8948 2687 def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
-8971 2710 if closefd and isinstance(file, str):
-8973 2711 return open_dynamic(file, mode, buffering, encoding, errors, newline)
-8984 2712 return open_as(file, mode, buffering, encoding, errors, newline, closefd)
+8153 2213 low += 1
+8156 2214 return low
+8160 2216 def _characters(self, data: bytes) -> int:
+8164 2217 n = lib.sys_utf8_whole(data, len(data)) if self._kind < 2 else len(data)
+8186 2218 text = data[:n].decode(self._codec, self._errors)  # snakehead: ignore[cpython-may-diff]
+8191 2219 return len(text) - text.count("\r\n") if self._translate else len(text)
+8199 2221 def tell(self) -> int:
+8204 2227 self._check_closed()
+8211 2228 if not self.buffer.seekable():
+8216 2229 raise UnsupportedOperation("underlying stream is not seekable")
+8219 2230 if not self._telling:
+8221 2231 raise OSError("telling position disabled by next() call")
+8224 2232 self.flush()
+8226 2233 self._enter()
+8228 2234 try:
+8231 2235 ahead = len(self._tail)
+8233 2236 if self._text:
+8235 2237 ahead += len(self._raw) - self._bytes_read()
+8242 2238 return self.buffer.tell() - ahead
+l 8229 8245
+8247 2240 _leave(self)
+l 8246 8249
+8250 2234 try:
+8273 2242 def seek(self, cookie: int, whence: int = 0, /) -> int:
+8277 2262 self._check_closed()
+8286 2263 if not self.buffer.seekable():
+8291 2264 raise UnsupportedOperation("underlying stream is not seekable")
+8294 2265 if whence == 1:
+8295 2266 if cookie != 0:
+8297 2267 raise UnsupportedOperation("can't do nonzero cur-relative seeks")
+8300 2268 cookie = self.tell()
+8302 2269 elif whence == 2:
+8303 2270 if cookie != 0:
+8305 2271 raise UnsupportedOperation("can't do nonzero end-relative seeks")
+8308 2272 self.flush()
+8310 2273 end = self._go(0, 2)
+8312 2274 self._mark_due = self._kind == 1 and end == 0
+8313 2275 return end
+8314 2276 elif whence != 0:
+8316 2277 raise ValueError(f"invalid whence ({whence}, should be 0, 1 or 2)")
+8325 2278 if cookie < 0:
+8327 2279 raise ValueError(f"negative seek position {cookie}")
+8334 2280 self.flush()
+8336 2281 self._go(cookie, 0)
+8338 2282 self._starting = self._kind == 1 and cookie == 0
+8339 2283 self._mark_due = self._starting
+8340 2284 return cookie
+8344 2286 def _go(self, offset: int, whence: int) -> int:
+8354 2287 self._enter()
+8357 2288 try:
+8360 2289 self._forget()
+8362 2290 return self.buffer.seek(offset, whence)
+l 8358 8365
+8367 2292 _leave(self)
+l 8366 8369
+8370 2288 try:
+8375 2294 def truncate(self, pos: int | None = None, /) -> int:
+8382 2295 self.flush()
+8386 2296 return self.buffer.truncate(pos)
+8392 2152 def __next__(self) -> str:
+8403 62 def _request_collection() -> None:
+8410 68 def _claim(file: IOBase) -> bool:
+8416 74 def _leave(file: IOBase) -> None: ...
+8422 80 def _claim_now(file: IOBase) -> bool: ...
+8428 84 def _leave_now(file: IOBase) -> None: ...
+8434 390 def _open_path(path: str, flags: int, closefd: bool) -> int:
+8441 391 if not closefd:
+8443 392 raise ValueError("Cannot use closefd=False with file name")
+8446 393 name = encode_path(path)
+8449 394 fd = lib.sys_open(name, flags)
+8456 395 while fd == EINTR:
+8457 396 check_signals()
+8459 397 fd = lib.sys_open(name, flags)
+8467 398 if fd < 0:
+8469 399 raise path_error(fd, path)
+8473 400 r = lib.sys_check(fd)
+8478 401 if r < 0:
+8479 402 lib.sys_close(fd)
+8483 403 raise path_error(r, path)
+8487 404 return fd
+8491 407 def _checked_descriptor(fd: int) -> int:
+8496 408 if fd < 0:
+8498 409 raise ValueError("negative file descriptor")
+8501 410 r = lib.sys_check(fd)
+8506 411 if r < 0:
+8508 412 raise os_error(r)
+8512 413 return fd
+8516 416 def _name_of(file: str | PathLike | int) -> str | int:
+8520 417 if isinstance(file, int):
+8521 418 return file
+8524 419 return fspath(file)
+8531 1630 def _codec_kind(encoding: str) -> int:
+8536 1633 if encoding.lower().replace("-", "_").replace(" ", "_") == "utf_8_sig":
+8537 1634 return 1
+8540 1636 return 0 if len("\xe9".encode(encoding, "replace")) == 2 else 2  # snakehead: ignore[cpython-may-diff]
+8547 1788 def _line_ends(text: str) -> int:
+8549 1789 crs = text.count("\r")
+8550 1790 if crs == 0:
+8551 1791 return _LF if "\n" in text else 0
+8553 1792 crlfs = text.count("\r\n")
+8554 1793 seen = _CRLF if crlfs > 0 else 0
+8555 1794 if crs > crlfs:
+8556 1795 seen |= _CR
+8558 1796 if text.count("\n") > crlfs:
+8559 1797 seen |= _LF
+8561 1798 return seen
+8565 1801 def _shown_line_ends(seen: int) -> str | None:
+8568 1802 found = [end for bit, end in [(_CR, "\r"), (_LF, "\n"), (_CRLF, "\r\n")] if seen & bit]
+8584 1803 if not found:
+8585 1804 return None
+8587 1805 if len(found) > 1:
+8589 1807 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
+8592 1808 return found[0]
+8596 1811 def _check_newline(newline: str | None) -> None:
+8599 1812 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
+8601 1813 raise ValueError(f"illegal newline value: {newline}")
+8608 2479 def _write_output(which: int, data: bytes, /) -> int:
+8614 2485 def _flush_output(which: int, /) -> int: ...
+8621 2489 def _output_lines(which: int, on: bool, /) -> None:
+8632 2548 def _sys_stdout() -> TextIOWrapper:
+8635 2551 made = _stdout
+8636 2552 if made is not None:
+8637 2553 return made
+8641 2554 f = TextIOWrapper(_Standard(1))
+8652 2555 f.mode = "w"
+8654 2556 f.line_buffering = f.isatty()
+8657 2557 _stdout = f
+8658 2558 return f
+8666 2595 def _buffered(raw: FileIO, mode: str, buffering: int) -> BufferedIOBase:
+8671 2596 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
+8677 2597 if "+" in mode:
+8678 2598 try:
+8682 2599 return BufferedRandom(raw, size)
+l 8679 8687
+8691 2601 raw.close()   # (a pipe: not seekable)
+8694 2602 raise
+l 8688 8696
+8697 2598 try:
+8702 2603 if "r" in mode:
+8704 2604 return BufferedReader(raw, size)
+8710 2605 return BufferedWriter(raw, size)
+8722 2621 def open_as(file: str | PathLike | int, mode: str, buffering: int, encoding: str | None, errors: str | None,
+8737 2624 for i, c in enumerate(mode):
+8759 2625 if c not in "rwxabt+" or c in mode[:i]:
+8761 2626 raise ValueError(f"invalid mode: {mode!r}")
+8766 2627 binary = "b" in mode
+8767 2628 if binary and "t" in mode:
+8769 2629 raise ValueError("can't have text and binary mode at once")
+8774 2630 if len([c for c in mode if c in "rwxa"]) > 1:
+8786 2631 raise ValueError("must have exactly one of create/read/write/append mode")
+8789 2632 if binary and encoding is not None:
+8791 2633 raise ValueError("binary mode doesn't take an encoding argument")
+8794 2634 if binary and errors is not None:
+8796 2635 raise ValueError("binary mode doesn't take an errors argument")
+8799 2636 if binary and newline is not None:
+8801 2637 raise ValueError("binary mode doesn't take a newline argument")
+8804 2638 if buffering == 0 and not binary:
+8806 2639 raise ValueError("can't have unbuffered text I/O")
+8809 2640 raw = FileIO(file, mode.replace("t", ""), closefd)
+8813 2641 if buffering == 0:
+8814 2642 return raw
+8817 2643 if not binary:
+8819 2644 line_buffering = buffering == 1 or (buffering < 0 and raw.isatty())
+8831 2645 try:
+8835 2646 f = TextIOWrapper(_buffered(raw, mode, buffering), encoding, errors, newline, line_buffering)
+l 8832 8845
+8848 2648 raw.close()
+8851 2649 raise
+l 8846 8853
+8854 2645 try:
+8855 2650 f.mode = mode
+8856 2651 return f
+8862 2652 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
+8865 2653 if "+" in mode:
+8867 2654 return BufferedRandom(raw, size)
+8873 2655 if "r" in mode:
+8875 2656 return BufferedReader(raw, size)
+8882 2657 return BufferedWriter(raw, size)
+8891 2660 def open_dynamic(file: str, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+8906 2663 return open_as(file, mode, buffering, encoding, errors, newline, True)
+8940 2687 def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+8963 2710 if closefd and isinstance(file, str):
+8965 2711 return open_dynamic(file, mode, buffering, encoding, errors, newline)
+8976 2712 return open_as(file, mode, buffering, encoding, errors, newline, closefd)
+8988 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+8990 2528 _stdin: TextIOWrapper | None = None
+8991 2529 _stdout: TextIOWrapper | None = None
+8992 2530 _stderr: TextIOWrapper | None = None
 8996 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-8998 2528 _stdin: TextIOWrapper | None = None
-8999 2529 _stdout: TextIOWrapper | None = None
-9000 2530 _stderr: TextIOWrapper | None = None
-9004 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file snakehead_sys.cppm ../../stdlib/snakehead_sys.py
 31 29 class float_info:
 file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
@@ -2167,38 +2167,38 @@ file posixpath.cppm ../../stdlib/posixpath.py
 file posixpath.impl.cpp ../../stdlib/posixpath.py
 33 61 def split(p: StrPath) -> tuple[str, str]:
 37 64 name = fspath(p)
-41 65 i = name.rfind("/") + 1
-43 66 head = name[:i]
-48 67 if head and head != "/" * len(head):
-55 68 head = head.rstrip("/")
-57 69 return head, name[i:]
-62 313 def exists(path: StrPath | int) -> bool:
-69 315 try:
-72 316 stat(path)
-l 70 74
-76 318 return False
-l 75 78
-79 315 try:
-82 319 return True
-87 340 def isdir(s: StrPath | int) -> bool:
-95 342 try:
-99 343 st = stat(s)
-l 96 102
-104 345 return False
-l 103 106
-107 342 try:
-110 346 return st.st_mode & 0o170000 == 0o040000
-114 12 from errno import ELOOP, ENOENT, ENOTDIR
-119 15 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
-121 24 curdir = "."
-122 25 pardir = ".."
-123 26 extsep = "."
-124 27 sep = "/"
-125 28 pathsep = ":"
-126 29 defpath = "/bin:/usr/bin"
-127 30 altsep: str | None = None
-129 31 devnull = "/dev/null"
-133 12 from errno import ELOOP, ENOENT, ENOTDIR
+42 65 i = name.rfind("/") + 1
+44 66 head = name[:i]
+49 67 if head and head != "/" * len(head):
+54 68 head = head.rstrip("/")
+58 69 return head, name[i:]
+63 313 def exists(path: StrPath | int) -> bool:
+70 315 try:
+73 316 stat(path)
+l 71 75
+77 318 return False
+l 76 79
+80 315 try:
+83 319 return True
+88 340 def isdir(s: StrPath | int) -> bool:
+96 342 try:
+100 343 st = stat(s)
+l 97 103
+105 345 return False
+l 104 107
+108 342 try:
+111 346 return st.st_mode & 0o170000 == 0o040000
+115 12 from errno import ELOOP, ENOENT, ENOTDIR
+120 15 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
+122 24 curdir = "."
+123 25 pardir = ".."
+124 26 extsep = "."
+125 27 sep = "/"
+126 28 pathsep = ":"
+127 29 defpath = "/bin:/usr/bin"
+128 30 altsep: str | None = None
+130 31 devnull = "/dev/null"
+134 12 from errno import ELOOP, ENOENT, ENOTDIR
 file os.path.cppm ../../stdlib/os/path.py
 file os.path.impl.cpp ../../stdlib/os/path.py
 36 63 def split(p: StrPath) -> tuple[str, str]:
@@ -2229,45 +2229,45 @@ file os.impl.cpp ../../stdlib/os/__init__.py
 1380 110 if not tail:
 1382 111 head, tail = path.split(head)
 1398 112 if head and tail and not path.exists(head):
-1410 113 try:
-1413 114 makedirs(head, exist_ok=exist_ok)
-l 1411 1416
-l 1417 1418
-1419 113 try:
-1420 118 if tail == curdir:   # xxx/newdir/. exists if xxx/newdir exists
-1421 119 return
-1424 120 try:
-1427 121 mkdir(p, mode)
-l 1425 1430
-1435 125 if not exist_ok or not path.isdir(p):
-1445 126 raise
-l 1431 1449
-1450 120 try:
-1455 369 def unlink(path: StrPath) -> None:
-1458 371 p = fspath(path)
-1463 372 r = lib.sys_unlink(encode_path(p))
-1472 373 if r < 0:
-1474 374 raise path_error(r, p)
-1482 377 def remove(path: StrPath) -> None:
-1487 379 unlink(path)
-1492 19 from io import open as fdopen
-1496 20 from os import path as path
-1498 32 from snakehead_osbase import environ as environ
-1500 53 name = "nt" if on_windows else "posix"
-1501 54 linesep = "\r\n" if on_windows else "\n"
-1503 66 O_RDONLY = lib.sys_open_flag(0)
-1509 67 O_WRONLY = lib.sys_open_flag(1)
-1515 68 O_RDWR = lib.sys_open_flag(2)
-1521 69 O_APPEND = lib.sys_open_flag(3)
-1527 70 O_CREAT = lib.sys_open_flag(4)
-1533 71 O_EXCL = lib.sys_open_flag(5)
-1539 72 O_TRUNC = lib.sys_open_flag(6)
-1545 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
-1551 74 O_CLOEXEC = lib.sys_open_flag(8)
-1557 75 O_NOFOLLOW = lib.sys_open_flag(9)
-1563 76 O_DIRECTORY = lib.sys_open_flag(10)
-1569 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
-1577 19 from io import open as fdopen
+1404 113 try:
+1407 114 makedirs(head, exist_ok=exist_ok)
+l 1405 1411
+l 1412 1413
+1414 113 try:
+1415 118 if tail == curdir:   # xxx/newdir/. exists if xxx/newdir exists
+1416 119 return
+1420 120 try:
+1423 121 mkdir(p, mode)
+l 1421 1426
+1431 125 if not exist_ok or not path.isdir(p):
+1441 126 raise
+l 1427 1445
+1446 120 try:
+1451 369 def unlink(path: StrPath) -> None:
+1454 371 p = fspath(path)
+1459 372 r = lib.sys_unlink(encode_path(p))
+1468 373 if r < 0:
+1470 374 raise path_error(r, p)
+1478 377 def remove(path: StrPath) -> None:
+1483 379 unlink(path)
+1488 19 from io import open as fdopen
+1492 20 from os import path as path
+1494 32 from snakehead_osbase import environ as environ
+1496 53 name = "nt" if on_windows else "posix"
+1497 54 linesep = "\r\n" if on_windows else "\n"
+1499 66 O_RDONLY = lib.sys_open_flag(0)
+1505 67 O_WRONLY = lib.sys_open_flag(1)
+1511 68 O_RDWR = lib.sys_open_flag(2)
+1517 69 O_APPEND = lib.sys_open_flag(3)
+1523 70 O_CREAT = lib.sys_open_flag(4)
+1529 71 O_EXCL = lib.sys_open_flag(5)
+1535 72 O_TRUNC = lib.sys_open_flag(6)
+1541 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
+1547 74 O_CLOEXEC = lib.sys_open_flag(8)
+1553 75 O_NOFOLLOW = lib.sys_open_flag(9)
+1559 76 O_DIRECTORY = lib.sys_open_flag(10)
+1565 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
+1573 19 from io import open as fdopen
 file io_text.cppm io_text.py
 file io_text.impl.cpp io_text.py
 28 11 def fails(what: str, e: BaseException) -> None:

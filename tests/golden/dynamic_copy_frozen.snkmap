@@ -123,55 +123,55 @@ l 1293 1302
 1307 233 def _reconstruct(x, memo, func, args,
 1318 235 deep = memo is not None
 1363 236 if deep and args:
-1372 237 args = [_deepcopy(arg, memo) for arg in args]
-1406 238 y = func(*args)
-1420 239 if deep:
-1424 240 memo[id(x)] = y
-1432 242 if state is not None:
-1435 243 if deep:
-1438 244 state = _deepcopy(state, memo)
-1454 245 if hasattr(y, '__setstate__'):
-1462 246 y.__setstate__(state)
-1469 248 if isinstance(state, tuple) and len(state) == 2:
-1482 249 state, slotstate = state
-1491 251 slotstate = None
-1494 252 if state is not None:
-1499 253 for key, value in state.items():
-1521 254 __put__(y, key, value)
-1529 253 for key, value in state.items():
-1532 255 if slotstate is not None:
-1537 256 for key, value in slotstate.items():
-1559 257 __put__(y, key, value)
-1567 256 for key, value in slotstate.items():
-1574 259 if listiter is not None:
-1582 260 if deep:
-1590 261 for item in listiter:
-1604 262 item = _deepcopy(item, memo)
-1606 263 y.append(item)
-1612 261 for item in listiter:
-1618 265 for item in listiter:
-1632 266 y.append(item)
-1638 265 for item in listiter:
-1642 267 if dictiter is not None:
-1651 268 if deep:
-1660 269 for key, value in dictiter:
-1680 270 key = _deepcopy(key, memo)
-1682 271 value = _deepcopy(value, memo)
-1685 272 y[key] = value
-1691 269 for key, value in dictiter:
-1697 274 for key, value in dictiter:
-1717 275 y[key] = value
-1723 274 for key, value in dictiter:
-1741 276 return y
-1749 279 def replace(obj: Any, /, **changes: Any) -> Any:
-1752 280 """Return a new object replacing specified fields with new values.
-1759 285 func = getattr(obj, '__replace__', None)
-1762 286 if func is None:
-1764 287 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
-1772 288 return func(**changes)
-1786 0 
-1790 68 error = Error   # backward compatibility
-1794 0 
+1369 237 args = [_deepcopy(arg, memo) for arg in args]
+1404 238 y = func(*args)
+1418 239 if deep:
+1422 240 memo[id(x)] = y
+1430 242 if state is not None:
+1433 243 if deep:
+1436 244 state = _deepcopy(state, memo)
+1452 245 if hasattr(y, '__setstate__'):
+1460 246 y.__setstate__(state)
+1467 248 if isinstance(state, tuple) and len(state) == 2:
+1480 249 state, slotstate = state
+1489 251 slotstate = None
+1492 252 if state is not None:
+1497 253 for key, value in state.items():
+1519 254 __put__(y, key, value)
+1527 253 for key, value in state.items():
+1530 255 if slotstate is not None:
+1535 256 for key, value in slotstate.items():
+1557 257 __put__(y, key, value)
+1565 256 for key, value in slotstate.items():
+1572 259 if listiter is not None:
+1580 260 if deep:
+1588 261 for item in listiter:
+1602 262 item = _deepcopy(item, memo)
+1604 263 y.append(item)
+1610 261 for item in listiter:
+1616 265 for item in listiter:
+1630 266 y.append(item)
+1636 265 for item in listiter:
+1640 267 if dictiter is not None:
+1649 268 if deep:
+1658 269 for key, value in dictiter:
+1678 270 key = _deepcopy(key, memo)
+1680 271 value = _deepcopy(value, memo)
+1683 272 y[key] = value
+1689 269 for key, value in dictiter:
+1695 274 for key, value in dictiter:
+1715 275 y[key] = value
+1721 274 for key, value in dictiter:
+1739 276 return y
+1747 279 def replace(obj: Any, /, **changes: Any) -> Any:
+1750 280 """Return a new object replacing specified fields with new values.
+1757 285 func = getattr(obj, '__replace__', None)
+1760 286 if func is None:
+1762 287 raise TypeError(f"replace() does not support {type(obj).__name__} objects")
+1770 288 return func(**changes)
+1784 0 
+1788 68 error = Error   # backward compatibility
+1792 0 
 file dynamic_copy_frozen.cppm dynamic_copy_frozen.py
 19 9 class P(NamedTuple):
 46 17 class F:

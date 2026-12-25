@@ -194,18 +194,13 @@ void main()
     //          print(m.v, n.v)
     snakehead::shadow::root<1>(snk_roots_, m = ::snk::assignment_expr_narrowing::find(1));
     SNK_CHECK(53);
-    bool and_1 = m != nullptr;
-    if (and_1) {
+    if (m != nullptr) {
         snakehead::shadow::root<2>(snk_roots_, n = m->next);
-        and_1 = n != nullptr;
-    }
-    if (and_1) {
-        and_1 = n->v > 1;
-    }
-    if (and_1) {
-        snakehead::print(m->v, n->v);
-        SNK_CHECK(54);
-        snakehead::shadow::safe_point();
+        if (n != nullptr && n->v > 1) {
+            snakehead::print(m->v, n->v);
+            SNK_CHECK(54);
+            snakehead::shadow::safe_point();
+        }
     }
     snakehead::shadow::unroot<2>(snk_roots_);
     // L55: if (m := find(1)) is None or m.v == 1:
@@ -240,13 +235,13 @@ void main()
             //          print("false")
             snakehead::shadow::root<6>(snk_roots_, b = ::snk::assignment_expr_narrowing::bag(k));
             SNK_CHECK(59);
-            bool and_2 = b != nullptr;
-            if (and_2) {
+            bool and_1 = b != nullptr;
+            if (and_1) {
                 bool _bool_1 = b->snk_u_ZuZubool_Zu();
                 SNK_CHECK(59);
-                and_2 = _bool_1;
+                and_1 = _bool_1;
             }
-            if (and_2) {
+            if (and_1) {
                 snakehead::print("true", b->n);
                 SNK_CHECK(60);
             } else {

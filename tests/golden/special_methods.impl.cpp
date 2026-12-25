@@ -343,41 +343,39 @@ snakehead::str maybe(Bag* b)
     SNK_ENTER();
     // L83: if b:
     //          return f"some {len(b)}"
-    bool and_1 = b != nullptr;
     SNK_ROOTS(depth_.context(), decltype(b), snakehead::Int, snakehead::Int, snakehead::str,
               snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, b);
-    if (and_1) {
+    if (b != nullptr) {
         snakehead::Int tmp_1 = snakehead::len_result(b->snk_u_ZuZulen_Zu());
         snakehead::shadow::root<1>(snk_roots_, tmp_1);
         SNK_CHECK(83);
         snakehead::shadow::safe_point();
-        and_1 = tmp_1 != 0;
-    }
-    if (and_1) {
-        // L84: return f"some {len(b)}"
-        snakehead::Int tmp_2 = snakehead::len_result(b->snk_u_ZuZulen_Zu());
-        snakehead::shadow::root<2>(snk_roots_, tmp_2);
-        SNK_CHECK(84);
-        snakehead::shadow::safe_point();
-        snakehead::str value_1 = snakehead::format("some ", tmp_2);
-        snakehead::shadow::root<3>(snk_roots_, value_1);
-        snakehead::shadow::root<2>(snk_roots_, tmp_2);
-        SNK_CHECK(84);
-        snakehead::shadow::safe_point();
-        return value_1;
+        if (tmp_1 != 0) {
+            // L84: return f"some {len(b)}"
+            snakehead::Int tmp_2 = snakehead::len_result(b->snk_u_ZuZulen_Zu());
+            snakehead::shadow::root<2>(snk_roots_, tmp_2);
+            SNK_CHECK(84);
+            snakehead::shadow::safe_point();
+            snakehead::str value_1 = snakehead::format("some ", tmp_2);
+            snakehead::shadow::root<3>(snk_roots_, value_1);
+            snakehead::shadow::root<2>(snk_roots_, tmp_2);
+            SNK_CHECK(84);
+            snakehead::shadow::safe_point();
+            return value_1;
+        }
     }
     // L85: if not b:
     //          return "none or empty"
-    bool and_2 = b != nullptr;
-    if (and_2) {
+    bool and_1 = b != nullptr;
+    if (and_1) {
         snakehead::Int tmp_3 = snakehead::len_result(b->snk_u_ZuZulen_Zu());
         snakehead::shadow::root<4>(snk_roots_, tmp_3);
         SNK_CHECK(85);
         snakehead::shadow::safe_point();
-        and_2 = tmp_3 != 0;
+        and_1 = tmp_3 != 0;
     }
-    if (!and_2) {
+    if (!and_1) {
         return "none or empty";
     }
     return "?";

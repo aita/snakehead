@@ -211,7 +211,7 @@ template <class T> void _siftup(snakehead::list<T> heap, snakehead::Int pos)
     T newitem = item_1;
     snakehead::Int childpos = snakehead::small(2 * pos.value() + 1);
     SNK_ROOTS(snakehead::ctx(), decltype(heap), decltype(pos), snakehead::Int, T, snakehead::Int,
-              snakehead::Int);
+              snakehead::Int, T, T);
     snakehead::shadow::root<0>(snk_roots_, heap);
     snakehead::shadow::root<1>(snk_roots_, pos);
     snakehead::shadow::root<2>(snk_roots_, startpos);
@@ -222,16 +222,23 @@ template <class T> void _siftup(snakehead::list<T> heap, snakehead::Int pos)
         snakehead::shadow::root<5>(snk_roots_, rightpos);
         // L309: if rightpos < endpos and not heap[childpos] < heap[rightpos]:
         //           childpos = rightpos
-        bool and_1 = rightpos < snakehead::small(endpos);
-        if (and_1) {
+        if (rightpos < snakehead::small(endpos)) {
             T item_2 = snakehead::unfilled<T>();
             SNK_REQUIRE(heap.item(childpos, item_2), 309);
+            snakehead::shadow::root<6>(snk_roots_, item_2);
             T item_3 = snakehead::unfilled<T>();
             SNK_REQUIRE(heap.item(rightpos, item_3), 309);
-            and_1 = !snakehead::param_lt<T>(item_2, item_3);
-        }
-        if (and_1) {
-            snakehead::shadow::root<4>(snk_roots_, childpos = rightpos);
+            snakehead::shadow::root<7>(snk_roots_, item_3);
+            if (!snakehead::param_lt<T>(item_2, item_3)) {
+                snakehead::shadow::root<6>(snk_roots_, item_2);
+                snakehead::shadow::root<7>(snk_roots_, item_3);
+                snakehead::shadow::root<4>(snk_roots_, childpos = rightpos);
+            } else {
+                snakehead::shadow::root<6>(snk_roots_, item_2);
+                snakehead::shadow::root<7>(snk_roots_, item_3);
+            }
+            snakehead::shadow::unroot<6>(snk_roots_);
+            snakehead::shadow::unroot<7>(snk_roots_);
         }
         // L311: heap[pos] = heap[childpos]
         T item_4 = snakehead::unfilled<T>();
@@ -323,29 +330,27 @@ template <class T> T _heappushpop_objects(snakehead::list<T> heap, T item,
     //           heap[0] = item
     //           _siftup_objects(heap, 0, less)
     //           return returnitem
-    bool and_1 = snakehead::len(heap) != 0;
     SNK_ROOTS(snakehead::ctx(), decltype(heap), decltype(item), decltype(less), T);
     snakehead::shadow::root<0>(snk_roots_, heap);
     snakehead::shadow::root<1>(snk_roots_, item);
     snakehead::shadow::root<2>(snk_roots_, less);
-    if (and_1) {
+    if (snakehead::len(heap) != 0) {
         bool result_1 = less(heap.unchecked(0), item);
         snakehead::shadow::root<1>(snk_roots_, item);
         SNK_CHECK(423);
-        and_1 = result_1;
-    }
-    if (and_1) {
-        if (snakehead::len(heap) == 0) {
-            // L425: raise IndexError("index out of range")  # emptied by the comparison
-            SNK_RAISE(snakehead::exception_with<snakehead::IndexError>(snakehead::box(snakehead::str("index out of range"))),
-                      425);
+        if (result_1) {
+            if (snakehead::len(heap) == 0) {
+                // L425: raise IndexError("index out of range")  # emptied by the comparison
+                SNK_RAISE(snakehead::exception_with<snakehead::IndexError>(snakehead::box(snakehead::str("index out of range"))),
+                          425);
+            }
+            T returnitem = heap.unchecked(0);
+            snakehead::shadow::root<3>(snk_roots_, returnitem);
+            heap.set_unchecked(0, item);
+            ::snk::heapq::_siftup_objects<T>(heap, 0, less);
+            SNK_CHECK(428);
+            return returnitem;
         }
-        T returnitem = heap.unchecked(0);
-        snakehead::shadow::root<3>(snk_roots_, returnitem);
-        heap.set_unchecked(0, item);
-        ::snk::heapq::_siftup_objects<T>(heap, 0, less);
-        SNK_CHECK(428);
-        return returnitem;
     }
     return item;
 }

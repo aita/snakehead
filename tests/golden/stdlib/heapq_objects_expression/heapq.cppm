@@ -211,16 +211,14 @@ template <class T> void _siftup(snakehead::list<T> heap, snakehead::Int pos)
         snakehead::Int rightpos = childpos + 1;
         // L309: if rightpos < endpos and not heap[childpos] < heap[rightpos]:
         //           childpos = rightpos
-        bool and_1 = rightpos < snakehead::small(endpos);
-        if (and_1) {
+        if (rightpos < snakehead::small(endpos)) {
             T item_2 = snakehead::unfilled<T>();
             SNK_REQUIRE(heap.item(childpos, item_2), 309);
             T item_3 = snakehead::unfilled<T>();
             SNK_REQUIRE(heap.item(rightpos, item_3), 309);
-            and_1 = !(item_2 < item_3);
-        }
-        if (and_1) {
-            childpos = rightpos;
+            if (!(item_2 < item_3)) {
+                childpos = rightpos;
+            }
         }
         // L311: heap[pos] = heap[childpos]
         T item_4 = snakehead::unfilled<T>();
@@ -312,29 +310,27 @@ template <class T> T _heappushpop_objects(snakehead::list<T> heap, T item,
     //           heap[0] = item
     //           _siftup_objects(heap, 0, less)
     //           return returnitem
-    bool and_1 = snakehead::len(heap) != 0;
     SNK_ROOTS(snakehead::ctx(), decltype(heap), decltype(item), decltype(less), T);
     snakehead::shadow::root<0>(snk_roots_, heap);
     snakehead::shadow::root<1>(snk_roots_, item);
     snakehead::shadow::root<2>(snk_roots_, less);
-    if (and_1) {
+    if (snakehead::len(heap) != 0) {
         bool result_1 = less(heap.unchecked(0), item);
         snakehead::shadow::root<1>(snk_roots_, item);
         SNK_CHECK(423);
-        and_1 = result_1;
-    }
-    if (and_1) {
-        if (snakehead::len(heap) == 0) {
-            // L425: raise IndexError("index out of range")  # emptied by the comparison
-            SNK_RAISE(snakehead::exception_with<snakehead::IndexError>(snakehead::box(snakehead::str("index out of range"))),
-                      425);
+        if (result_1) {
+            if (snakehead::len(heap) == 0) {
+                // L425: raise IndexError("index out of range")  # emptied by the comparison
+                SNK_RAISE(snakehead::exception_with<snakehead::IndexError>(snakehead::box(snakehead::str("index out of range"))),
+                          425);
+            }
+            T returnitem = heap.unchecked(0);
+            snakehead::shadow::root<3>(snk_roots_, returnitem);
+            heap.set_unchecked(0, item);
+            ::snk::heapq::_siftup_objects<T>(heap, 0, less);
+            SNK_CHECK(428);
+            return returnitem;
         }
-        T returnitem = heap.unchecked(0);
-        snakehead::shadow::root<3>(snk_roots_, returnitem);
-        heap.set_unchecked(0, item);
-        ::snk::heapq::_siftup_objects<T>(heap, 0, less);
-        SNK_CHECK(428);
-        return returnitem;
     }
     return item;
 }

@@ -91,43 +91,39 @@ void snk_h_top()
                             //          out.append(colorsys.rgb_to_hls(a, b, c))
                             //          out.append(colorsys.rgb_to_hsv(a, b, c))
                             double a_5 = ::snk::std_colorsys::a;
-                            bool and_1 = a_5 >= 0;
-                            if (and_1) {
+                            if (a_5 >= 0) {
                                 double b_5 = ::snk::std_colorsys::b;
-                                and_1 = b_5 >= 0;
-                            }
-                            if (and_1) {
-                                double c_5 = ::snk::std_colorsys::c;
-                                and_1 = c_5 >= 0;
-                            }
-                            if (and_1) {
-                                double a_6 = ::snk::std_colorsys::a;
-                                double b_6 = ::snk::std_colorsys::b;
-                                double snk_u = snakehead::max_of<double>(a_6, b_6);
-                                double c_6 = ::snk::std_colorsys::c;
-                                and_1 = snakehead::max_of<double>(snk_u, c_6) <= 1.0;
-                            }
-                            if (and_1) {
-                                // L11: out.append(colorsys.rgb_to_hls(a, b, c))
-                                snakehead::list<std::tuple<double, double, double>> out_1 = ::snk::std_colorsys::out_;
-                                double a_7 = ::snk::std_colorsys::a;
-                                double b_7 = ::snk::std_colorsys::b;
-                                double c_7 = ::snk::std_colorsys::c;
-                                std::tuple<double, double, double> rgb_to_hls_1 = ::snk::colorsys::rgb_to_hls(a_7,
-                                                                                                              b_7,
-                                                                                                              c_7);
-                                SNK_CHECK(11);
-                                out_1.append(rgb_to_hls_1);
-                                // L12: out.append(colorsys.rgb_to_hsv(a, b, c))
-                                snakehead::list<std::tuple<double, double, double>> out_2 = ::snk::std_colorsys::out_;
-                                double a_8 = ::snk::std_colorsys::a;
-                                double b_8 = ::snk::std_colorsys::b;
-                                double c_8 = ::snk::std_colorsys::c;
-                                std::tuple<double, double, double> rgb_to_hsv_1 = ::snk::colorsys::rgb_to_hsv(a_8,
-                                                                                                              b_8,
-                                                                                                              c_8);
-                                SNK_CHECK(12);
-                                out_2.append(rgb_to_hsv_1);
+                                if (b_5 >= 0) {
+                                    double c_5 = ::snk::std_colorsys::c;
+                                    if (c_5 >= 0) {
+                                        double a_6 = ::snk::std_colorsys::a;
+                                        double b_6 = ::snk::std_colorsys::b;
+                                        double snk_u = snakehead::max_of<double>(a_6, b_6);
+                                        double c_6 = ::snk::std_colorsys::c;
+                                        if (snakehead::max_of<double>(snk_u, c_6) <= 1.0) {
+                                            // L11: out.append(colorsys.rgb_to_hls(a, b, c))
+                                            snakehead::list<std::tuple<double, double, double>> out_1 = ::snk::std_colorsys::out_;
+                                            double a_7 = ::snk::std_colorsys::a;
+                                            double b_7 = ::snk::std_colorsys::b;
+                                            double c_7 = ::snk::std_colorsys::c;
+                                            std::tuple<double, double, double> rgb_to_hls_1 = ::snk::colorsys::rgb_to_hls(a_7,
+                                                                                                                          b_7,
+                                                                                                                          c_7);
+                                            SNK_CHECK(11);
+                                            out_1.append(rgb_to_hls_1);
+                                            // L12: out.append(colorsys.rgb_to_hsv(a, b, c))
+                                            snakehead::list<std::tuple<double, double, double>> out_2 = ::snk::std_colorsys::out_;
+                                            double a_8 = ::snk::std_colorsys::a;
+                                            double b_8 = ::snk::std_colorsys::b;
+                                            double c_8 = ::snk::std_colorsys::c;
+                                            std::tuple<double, double, double> rgb_to_hsv_1 = ::snk::colorsys::rgb_to_hsv(a_8,
+                                                                                                                          b_8,
+                                                                                                                          c_8);
+                                            SNK_CHECK(12);
+                                            out_2.append(rgb_to_hsv_1);
+                                        }
+                                    }
+                                }
                             }
                             // L13: print(out)
                             snakehead::list<std::tuple<double, double, double>> out_3 = ::snk::std_colorsys::out_;

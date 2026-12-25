@@ -162,8 +162,7 @@ void work(snakehead::Any o, snakehead::Any k, snakehead::Any bad)
         }
         // L29: if t == "tuple" and v[0] != v[1]:
         //          bad.append(v)
-        bool and_1 = t == "tuple";
-        if (and_1) {
+        if (t == "tuple") {
             snakehead::Any tmp_10 = snakehead::dyn::getitem(v, snakehead::box(snakehead::Int(0)));
             snakehead::shadow::root<16>(snk_roots_, tmp_10);
             SNK_CHECK(29);
@@ -172,16 +171,14 @@ void work(snakehead::Any o, snakehead::Any k, snakehead::Any bad)
             bool tmp_12 = snakehead::dyn::ne(tmp_10, tmp_11);
             snakehead::shadow::unroot<16>(snk_roots_);
             SNK_CHECK(29);
-            and_1 = tmp_12;
-        }
-        if (and_1) {
-            snakehead::dyn::callmethod(site_append_2, bad, {v});
-            SNK_CHECK(30);
+            if (tmp_12) {
+                snakehead::dyn::callmethod(site_append_2, bad, {v});
+                SNK_CHECK(30);
+            }
         }
         // L31: if t == "str" and v.strip("s") != "":
         //          bad.append(v)
-        bool and_2 = t == "str";
-        if (and_2) {
+        if (t == "str") {
             snakehead::Any tmp_13 = snakehead::dyn::callmethod(site_strip_1, v,
                                                                {snakehead::box(snakehead::str("s"))});
             snakehead::shadow::root<17>(snk_roots_, tmp_13);
@@ -189,16 +186,14 @@ void work(snakehead::Any o, snakehead::Any k, snakehead::Any bad)
             bool tmp_14 = snakehead::dyn::ne(tmp_13, snakehead::box(snakehead::str("")));
             snakehead::shadow::unroot<17>(snk_roots_);
             SNK_CHECK(31);
-            and_2 = tmp_14;
-        }
-        if (and_2) {
-            snakehead::dyn::callmethod(site_append_3, bad, {v});
-            SNK_CHECK(32);
+            if (tmp_14) {
+                snakehead::dyn::callmethod(site_append_3, bad, {v});
+                SNK_CHECK(32);
+            }
         }
         // L33: if t == "Node" and v.v not in range(4):
         //          bad.append("node")
-        bool and_3 = t == "Node";
-        if (and_3) {
+        if (t == "Node") {
             snakehead::Any tmp_15 = snakehead::dyn::getattr(site_v_3, v);
             snakehead::shadow::root<18>(snk_roots_, tmp_15);
             SNK_CHECK(33);
@@ -211,12 +206,11 @@ void work(snakehead::Any o, snakehead::Any k, snakehead::Any bad)
             snakehead::shadow::unroot<18>(snk_roots_);
             snakehead::shadow::unroot<19>(snk_roots_);
             SNK_CHECK(33);
-            and_3 = tmp_17;
-        }
-        if (and_3) {
-            snakehead::dyn::callmethod(site_append_4, bad,
-                                       {snakehead::box(snakehead::str("node"))});
-            SNK_CHECK(34);
+            if (tmp_17) {
+                snakehead::dyn::callmethod(site_append_4, bad,
+                                           {snakehead::box(snakehead::str("node"))});
+                SNK_CHECK(34);
+            }
         }
         // L35: setattr(o, "name", str(k) * 3)
         snakehead::Any snk_u_1 = snakehead::box(snakehead::str("name"));

@@ -2131,20 +2131,15 @@ std::pair<snakehead::Int, snakehead::str> mkstemp(std::variant<snakehead::str,
                 returning = false;
                 // L160: if os.name == "nt" and os.path.isdir(directory) and seq < TMP_MAX - 1:
                 //           continue
-                bool and_1 = ::snk::os::name == "nt";
-                if (and_1) {
+                if (::snk::os::name == "nt") {
                     bool isdir_1 = ::snk::posixpath::isdir(std::variant<::snk::snakehead_files::PathLike*,
                                                            snakehead::Int,
                                                            snakehead::str>{std::in_place_index<2>, directory});
                     SNK_CHECK(160);
-                    and_1 = isdir_1;
-                }
-                if (and_1) {
-                    and_1 = seq < TMP_MAX_ - 1;
-                }
-                if (and_1) {
-                    continuing = true;
-                    return;
+                    if (isdir_1 && seq < TMP_MAX_ - 1) {
+                        continuing = true;
+                        return;
+                    }
                 }
                 // L162: raise
                 SNK_REQUIRE(snakehead::reraise(), 162);
@@ -2228,20 +2223,15 @@ snakehead::str mkdtemp(std::variant<snakehead::str, std::monostate> suffix,
                 SNK_LIB_FRAME(void);
                 // L195: if os.name == "nt" and os.path.isdir(directory) and seq < TMP_MAX - 1:
                 //           continue
-                bool and_1 = ::snk::os::name == "nt";
-                if (and_1) {
+                if (::snk::os::name == "nt") {
                     bool isdir_1 = ::snk::posixpath::isdir(std::variant<::snk::snakehead_files::PathLike*,
                                                            snakehead::Int,
                                                            snakehead::str>{std::in_place_index<2>, directory});
                     SNK_CHECK(195);
-                    and_1 = isdir_1;
-                }
-                if (and_1) {
-                    and_1 = seq < TMP_MAX_ - 1;
-                }
-                if (and_1) {
-                    continuing = true;
-                    return;
+                    if (isdir_1 && seq < TMP_MAX_ - 1) {
+                        continuing = true;
+                        return;
+                    }
                 }
                 // L197: raise
                 SNK_REQUIRE(snakehead::reraise(), 197);

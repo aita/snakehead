@@ -202,14 +202,12 @@ snakehead::str conditions(snakehead::Int n)
     //          n += 10
     bool said_1 = ::snk::opt_simplify::said("a", true);
     SNK_CHECK(22);
-    bool and_1 = said_1;
-    if (and_1) {
+    if (said_1) {
         bool said_2 = ::snk::opt_simplify::said("b", n > 3);
         SNK_CHECK(22);
-        and_1 = said_2;
-    }
-    if (and_1) {
-        n += 10;
+        if (said_2) {
+            n += 10;
+        }
     }
     // L24: if said("c", False) or True or said("d", True):
     //          n += 20

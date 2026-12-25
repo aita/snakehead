@@ -114,40 +114,40 @@ f 23 41 11 __init__
 158 27 if t not in ("int", "float", "str", "tuple", "list", "NoneType", "Node"):
 159 28 bad.append(t)
 165 29 if t == "tuple" and v[0] != v[1]:
-178 30 bad.append(v)
-183 31 if t == "str" and v.strip("s") != "":
-195 32 bad.append(v)
-200 33 if t == "Node" and v.v not in range(4):
-217 34 bad.append("node")
-222 35 setattr(o, "name", str(k) * 3)
-238 36 if getattr(o, "name") not in ("n", "000", "111", "222", "333"):
-246 37 bad.append("name")
-250 38 o.next = values[7]
-253 39 o.n = 10**25 + k
-260 40 o.f = float(k)
-265 41 o.s = str(k) * 20
-275 42 o.xs = [k, k]
-281 43 if o.n % 10**25 not in range(4) or o.f > 3.0 or len(set(o.s)) != 1 or len(set(o.xs)) != 1:
-328 44 bad.append("typed")
-334 45 if o.next.v not in range(4):
-348 46 bad.append("next")
-352 47 Node.count = k
-356 48 if o.count not in range(4):
-384 49 bad.append("count")
-f 64 389 21 work
-392 52 def main():
-405 53 o = Node(0)
-409 54 bad = []
-411 55 ts = [threading.Thread(target=work, args=([o][0], k, bad)) for k in range(4)]
-453 56 for t in ts:
-458 57 t.start()
-461 58 for t in ts:
-466 59 t.join()
-470 60 print(bad[:5], len(bad), type(o.next).__name__, len(o.s))
-f 393 494 52 main
-497 5 import threading
-504 0 
-507 9 count = 0
-510 63 main()
-f 498 512 1 <module>
-515 5 import threading
+175 30 bad.append(v)
+181 31 if t == "str" and v.strip("s") != "":
+190 32 bad.append(v)
+196 33 if t == "Node" and v.v not in range(4):
+210 34 bad.append("node")
+216 35 setattr(o, "name", str(k) * 3)
+232 36 if getattr(o, "name") not in ("n", "000", "111", "222", "333"):
+240 37 bad.append("name")
+244 38 o.next = values[7]
+247 39 o.n = 10**25 + k
+254 40 o.f = float(k)
+259 41 o.s = str(k) * 20
+269 42 o.xs = [k, k]
+275 43 if o.n % 10**25 not in range(4) or o.f > 3.0 or len(set(o.s)) != 1 or len(set(o.xs)) != 1:
+322 44 bad.append("typed")
+328 45 if o.next.v not in range(4):
+342 46 bad.append("next")
+346 47 Node.count = k
+350 48 if o.count not in range(4):
+378 49 bad.append("count")
+f 64 383 21 work
+386 52 def main():
+399 53 o = Node(0)
+403 54 bad = []
+405 55 ts = [threading.Thread(target=work, args=([o][0], k, bad)) for k in range(4)]
+447 56 for t in ts:
+452 57 t.start()
+455 58 for t in ts:
+460 59 t.join()
+464 60 print(bad[:5], len(bad), type(o.next).__name__, len(o.s))
+f 387 488 52 main
+491 5 import threading
+498 0 
+501 9 count = 0
+504 63 main()
+f 492 506 1 <module>
+509 5 import threading

@@ -33,12 +33,12 @@ file heapq.cppm ../../stdlib/heapq.py
 134 307 while childpos < endpos:
 135 308 rightpos = childpos + 1
 138 309 if rightpos < endpos and not heap[childpos] < heap[rightpos]:
-147 310 childpos = rightpos
-150 311 heap[pos] = heap[childpos]
-153 312 pos = childpos
-154 313 childpos = 2 * pos + 1
-156 314 heap[pos] = newitem
-157 315 _siftdown(heap, startpos, pos)
+144 310 childpos = rightpos
+148 311 heap[pos] = heap[childpos]
+151 312 pos = childpos
+152 313 childpos = 2 * pos + 1
+154 314 heap[pos] = newitem
+155 315 _siftdown(heap, startpos, pos)
 file heapq.impl.cpp ../../stdlib/heapq.py
 file snakehead_types.cppm snakehead_types.py
 19 12 class Quiet:

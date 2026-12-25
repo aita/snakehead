@@ -68,56 +68,56 @@ f 319 326 72 val
 335 79 return b
 f 330 336 77 bag
 339 82 def maybe(b: Bag | None) -> str:
-346 83 if b:
-359 84 return f"some {len(b)}"
-372 85 if not b:
-381 86 return "none or empty"
-383 87 return "?"
-f 340 384 82 maybe
-386 101 print(list(map(str, b)), list(zip(b, b)), any(x > 3 for x in b), max(b))
-f 387 398 101 <lambda>
-403 90 def main() -> None:
-456 91 b = Bag([3, 1, 2])
-459 92 print(len(b), b[0], b[-1], 1 in b, 7 in b, 7 not in b)
-477 93 b[1] = 10
-480 94 bag(b)[key(2)] = val(5)
-488 95 b[0] += 4
-493 96 bag(b)[key(0)] *= val(3)
-505 97 del b[1]
-509 98 for x in b:
-515 99 print(x)
-521 98 for x in b:
-523 100 print(list(b), sorted(b), sum(b), list(reversed(b)), [x * 2 for x in b])
-l 580 589
-l 590 594
-626 101 print(list(map(str, b)), list(zip(b, b)), any(x > 3 for x in b), max(b))
-l 645 654
-l 655 659
-l 680 689
-l 690 694
-751 102 for i, x in enumerate(b):
-767 103 print(i, x)
-773 102 for i, x in enumerate(b):
-774 104 c = b + Bag([1])
-778 105 d = c
-780 106 c += Bag([9])
-785 107 print(list(c), list(d), c is d, list(c & Bag([9, 1])), b < c, c < b)
-853 108 h = Holder()
-857 109 h.bag += Bag([4])
-866 110 print(list(h.bag))
-888 111 print(maybe(None), maybe(Bag([])), maybe(b))
-906 112 print(bool(Bag([])), bool(b), not b, bool(Flag(True)), "x" if Flag(False) else "y")
-926 113 while c:
-933 114 del c[0]
-937 115 print(len(c))
-946 116 e = iter(b)
-950 117 print(next(e))
-958 118 try:
-962 119 print(len(Neg()))
-l 959 970
-974 121 print("ValueError", err)
-l 971 983
-984 118 try:
-f 404 985 90 main
-988 124 main()
-f 989 996 1 <module>
+349 83 if b:
+356 84 return f"some {len(b)}"
+370 85 if not b:
+379 86 return "none or empty"
+381 87 return "?"
+f 340 382 82 maybe
+384 101 print(list(map(str, b)), list(zip(b, b)), any(x > 3 for x in b), max(b))
+f 385 396 101 <lambda>
+401 90 def main() -> None:
+454 91 b = Bag([3, 1, 2])
+457 92 print(len(b), b[0], b[-1], 1 in b, 7 in b, 7 not in b)
+475 93 b[1] = 10
+478 94 bag(b)[key(2)] = val(5)
+486 95 b[0] += 4
+491 96 bag(b)[key(0)] *= val(3)
+503 97 del b[1]
+507 98 for x in b:
+513 99 print(x)
+519 98 for x in b:
+521 100 print(list(b), sorted(b), sum(b), list(reversed(b)), [x * 2 for x in b])
+l 578 587
+l 588 592
+624 101 print(list(map(str, b)), list(zip(b, b)), any(x > 3 for x in b), max(b))
+l 643 652
+l 653 657
+l 678 687
+l 688 692
+749 102 for i, x in enumerate(b):
+765 103 print(i, x)
+771 102 for i, x in enumerate(b):
+772 104 c = b + Bag([1])
+776 105 d = c
+778 106 c += Bag([9])
+783 107 print(list(c), list(d), c is d, list(c & Bag([9, 1])), b < c, c < b)
+851 108 h = Holder()
+855 109 h.bag += Bag([4])
+864 110 print(list(h.bag))
+886 111 print(maybe(None), maybe(Bag([])), maybe(b))
+904 112 print(bool(Bag([])), bool(b), not b, bool(Flag(True)), "x" if Flag(False) else "y")
+924 113 while c:
+931 114 del c[0]
+935 115 print(len(c))
+944 116 e = iter(b)
+948 117 print(next(e))
+956 118 try:
+960 119 print(len(Neg()))
+l 957 968
+972 121 print("ValueError", err)
+l 969 981
+982 118 try:
+f 402 983 90 main
+986 124 main()
+f 987 994 1 <module>

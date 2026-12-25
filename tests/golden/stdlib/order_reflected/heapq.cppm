@@ -143,18 +143,16 @@ template <class T> void _siftup(snakehead::list<T> heap, snakehead::Int pos)
         snakehead::shadow::root<5>(snk_roots_, rightpos);
         // L309: if rightpos < endpos and not heap[childpos] < heap[rightpos]:
         //           childpos = rightpos
-        bool and_1 = rightpos < snakehead::small(endpos);
-        if (and_1) {
+        if (rightpos < snakehead::small(endpos)) {
             T item_2 = snakehead::unfilled<T>();
             SNK_REQUIRE(heap.item(childpos, item_2), 309);
             T item_3 = snakehead::unfilled<T>();
             SNK_REQUIRE(heap.item(rightpos, item_3), 309);
             bool order_1 = snakehead::param_lt<T>(item_2, item_3);
             SNK_CHECK(309);
-            and_1 = !order_1;
-        }
-        if (and_1) {
-            snakehead::shadow::root<4>(snk_roots_, childpos = rightpos);
+            if (!order_1) {
+                snakehead::shadow::root<4>(snk_roots_, childpos = rightpos);
+            }
         }
         // L311: heap[pos] = heap[childpos]
         T item_4 = snakehead::unfilled<T>();

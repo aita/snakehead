@@ -437,27 +437,25 @@ snakehead::Any Scanner::number(snakehead::Int start, snakehead::str missing)
     // L154: if pos + 1 < size and data[pos] == 46 and 48 <= data[pos + 1] <= 57:
     //           real = True
     //           pos = self.digits(pos + 1)
-    bool and_1 = pos + 1 < size;
-    if (and_1) {
+    if (pos + 1 < size) {
         snakehead::Int item_3{};
         SNK_REQUIRE(data.item(pos, item_3), 154);
-        and_1 = item_3 == 46;
-    }
-    if (and_1) {
-        bool chain_2 = false;
-        snakehead::Int item_4{};
-        SNK_REQUIRE(data.item(pos.value() + 1, item_4), 154);
-        snakehead::Int tmp_3 = item_4;
-        chain_2 = 48 <= tmp_3;
-        if (chain_2) {
-            chain_2 = tmp_3 <= 57;
+        if (item_3 == 46) {
+            bool chain_2 = false;
+            snakehead::Int item_4{};
+            SNK_REQUIRE(data.item(pos.value() + 1, item_4), 154);
+            snakehead::Int tmp_3 = item_4;
+            chain_2 = 48 <= tmp_3;
+            if (chain_2) {
+                chain_2 = tmp_3 <= 57;
+            }
+            if (chain_2) {
+                real = true;
+                snakehead::shadow::root<5>(snk_roots_,
+                                           pos = digits(snakehead::small(pos.value() + 1)));
+                SNK_CHECK(156);
+            }
         }
-        and_1 = chain_2;
-    }
-    if (and_1) {
-        real = true;
-        snakehead::shadow::root<5>(snk_roots_, pos = digits(snakehead::small(pos.value() + 1)));
-        SNK_CHECK(156);
     }
     // L157: if pos + 1 < size and (data[pos] == 101 or data[pos] == 69):
     //           at = pos + 1
@@ -466,40 +464,36 @@ snakehead::Any Scanner::number(snakehead::Int start, snakehead::str missing)
     //           if at < size and 48 <= data[at] <= 57:
     //               real = True
     //               pos = self.digits(at)
-    bool and_2 = pos + 1 < size;
-    if (and_2) {
+    if (pos + 1 < size) {
         snakehead::Int item_5{};
         SNK_REQUIRE(data.item(pos, item_5), 157);
-        and_2 = item_5 == 101 || data[pos] == 69;
-    }
-    if (and_2) {
-        std::int64_t at = pos.value() + 1;
-        // L159: if data[at] == 43 or data[at] == 45:
-        //           at += 1
-        snakehead::Int item_6{};
-        SNK_REQUIRE(data.item(at, item_6), 159);
-        if (item_6 == 43 || data[at] == 45) {
-            at += 1;
-        }
-        // L161: if at < size and 48 <= data[at] <= 57:
-        //           real = True
-        //           pos = self.digits(at)
-        bool and_3 = snakehead::small(at) < size;
-        if (and_3) {
-            bool chain_3 = false;
-            snakehead::Int item_7{};
-            SNK_REQUIRE(data.item(at, item_7), 161);
-            snakehead::Int tmp_4 = item_7;
-            chain_3 = 48 <= tmp_4;
-            if (chain_3) {
-                chain_3 = tmp_4 <= 57;
+        if (item_5 == 101 || data[pos] == 69) {
+            std::int64_t at = pos.value() + 1;
+            // L159: if data[at] == 43 or data[at] == 45:
+            //           at += 1
+            snakehead::Int item_6{};
+            SNK_REQUIRE(data.item(at, item_6), 159);
+            if (item_6 == 43 || data[at] == 45) {
+                at += 1;
             }
-            and_3 = chain_3;
-        }
-        if (and_3) {
-            real = true;
-            snakehead::shadow::root<5>(snk_roots_, pos = digits(snakehead::small(at)));
-            SNK_CHECK(163);
+            // L161: if at < size and 48 <= data[at] <= 57:
+            //           real = True
+            //           pos = self.digits(at)
+            if (snakehead::small(at) < size) {
+                bool chain_3 = false;
+                snakehead::Int item_7{};
+                SNK_REQUIRE(data.item(at, item_7), 161);
+                snakehead::Int tmp_4 = item_7;
+                chain_3 = 48 <= tmp_4;
+                if (chain_3) {
+                    chain_3 = tmp_4 <= 57;
+                }
+                if (chain_3) {
+                    real = true;
+                    snakehead::shadow::root<5>(snk_roots_, pos = digits(snakehead::small(at)));
+                    SNK_CHECK(163);
+                }
+            }
         }
     }
     end = snakehead::stored<snakehead::Int>(this, pos);
@@ -684,7 +678,7 @@ snakehead::str Scanner::escape(snakehead::Int pos, snakehead::Int begin)
     SNK_LIB_FRAME(snakehead::str);
     snakehead::bytes data = this->data;
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(pos), decltype(begin), snakehead::bytes,
-              snakehead::Int, snakehead::Int);
+              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, pos);
     snakehead::shadow::root<2>(snk_roots_, begin);
@@ -739,30 +733,26 @@ snakehead::str Scanner::escape(snakehead::Int pos, snakehead::Int begin)
     //           if 0xDC00 <= low <= 0xDFFF:
     //               code = 0x10000 + (((code - 0xD800) << 10) | (low - 0xDC00))
     //               pos += 6
-    bool and_1 = 55296 <= code && code <= 56319;
-    if (and_1) {
-        and_1 = snakehead::small(pos.value() + 1) < size;
-    }
-    if (and_1) {
+    if (55296 <= code && code <= 56319 && snakehead::small(pos.value() + 1) < size) {
         snakehead::Int item_2{};
         SNK_REQUIRE(data.item(pos, item_2), 238);
-        and_1 = item_2 == 92;
-    }
-    if (and_1) {
-        snakehead::Int item_3{};
-        SNK_REQUIRE(data.item(pos.value() + 1, item_3), 238);
-        and_1 = item_3 == 117;
-    }
-    snakehead::shadow::unroot<3>(snk_roots_);
-    if (and_1) {
-        snakehead::Int low = hex4(snakehead::small(pos.value() + 1));
-        SNK_CHECK(239);
-        if (56320 <= low && low <= 57343) {
-            snakehead::shadow::root<5>(snk_roots_,
-                                       code = snakehead::small(65536 + (snakehead::lshift64(code.value() - 55296, 10) | low.value() - 56320)));
-            snakehead::shadow::root<1>(snk_roots_, pos += 6);
+        snakehead::shadow::root<6>(snk_roots_, item_2);
+        if (item_2 == 92) {
+            snakehead::Int item_3{};
+            SNK_REQUIRE(data.item(pos.value() + 1, item_3), 238);
+            snakehead::shadow::root<7>(snk_roots_, item_3);
+            if (item_3 == 117) {
+                snakehead::Int low = hex4(snakehead::small(pos.value() + 1));
+                SNK_CHECK(239);
+                if (56320 <= low && low <= 57343) {
+                    snakehead::shadow::root<5>(snk_roots_,
+                                               code = snakehead::small(65536 + (snakehead::lshift64(code.value() - 55296, 10) | low.value() - 56320)));
+                    snakehead::shadow::root<1>(snk_roots_, pos += 6);
+                }
+            }
         }
     }
+    snakehead::shadow::unroot<3>(snk_roots_);
     end = snakehead::stored<snakehead::Int>(this, pos);
     snakehead::shadow::unroot<1>(snk_roots_);
     // L244: return chr(code)
@@ -828,20 +818,18 @@ snakehead::list<snakehead::Any> Scanner::array(snakehead::Int pos)
     // L263: if pos < size and data[pos] == 93:
     //           self.end = pos + 1
     //           return values
-    bool and_1 = pos < size;
-    if (and_1) {
+    if (pos < size) {
         snakehead::Int item_1{};
         SNK_REQUIRE(data.item(pos, item_1), 263);
-        and_1 = item_1 == 93;
-    }
-    if (and_1) {
-        end = snakehead::small(pos.value() + 1);
-        return values;
+        if (item_1 == 93) {
+            end = snakehead::small(pos.value() + 1);
+            return values;
+        }
     }
     SNK_ROOTS(depth_.context(), decltype(this), decltype(pos), snakehead::bytes, snakehead::Int,
               snakehead::list<snakehead::Any>, snakehead::Int, snakehead::Int,
               snakehead::list<snakehead::Any>, snakehead::dict<snakehead::str, snakehead::Any>,
-              snakehead::Int, snakehead::Int);
+              snakehead::Int, snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, pos);
     snakehead::shadow::root<2>(snk_roots_, data);
@@ -915,16 +903,15 @@ snakehead::list<snakehead::Any> Scanner::array(snakehead::Int pos)
         SNK_CHECK(283);
         // L284: if pos < size and data[pos] == 93:
         //           raise ScanError("Illegal trailing comma before end of array", comma)
-        bool and_2 = pos < size;
-        if (and_2) {
+        if (pos < size) {
             snakehead::Int item_4{};
             SNK_REQUIRE(data.item(pos, item_4), 284);
-            and_2 = item_4 == 93;
-        }
-        if (and_2) {
-            // L285: raise ScanError("Illegal trailing comma before end of array", comma)
-            SNK_RAISE(snakehead::init_rooted(snakehead::make<ScanError>(), "Illegal trailing comma before end of array", comma),
-                      285);
+            snakehead::shadow::root<11>(snk_roots_, item_4);
+            if (item_4 == 93) {
+                // L285: raise ScanError("Illegal trailing comma before end of array", comma)
+                SNK_RAISE(snakehead::init_rooted(snakehead::make<ScanError>(), "Illegal trailing comma before end of array", comma),
+                          285);
+            }
         }
     }
     snakehead::shadow::unroot<2>(snk_roots_);

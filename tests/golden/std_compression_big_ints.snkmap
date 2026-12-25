@@ -1397,130 +1397,130 @@ l 6268 6270
 6488 2209 high = middle
 6490 2211 low = middle + 1
 6495 2212 if self._translate and raw[low - 1] == 13 and low < len(raw) and raw[low] == 10:
-6508 2213 low += 1
-6510 2214 return low
-6514 2216 def _characters(self, data: bytes) -> int:
-6518 2217 n = lib.sys_utf8_whole(data, len(data)) if self._kind < 2 else len(data)
-6540 2218 text = data[:n].decode(self._codec, self._errors)  # snakehead: ignore[cpython-may-diff]
-6545 2219 return len(text) - text.count("\r\n") if self._translate else len(text)
-6553 2221 def tell(self) -> int:
-6558 2227 self._check_closed()
-6565 2228 if not self.buffer.seekable():
-6570 2229 raise UnsupportedOperation("underlying stream is not seekable")
-6573 2230 if not self._telling:
-6575 2231 raise OSError("telling position disabled by next() call")
-6578 2232 self.flush()
-6580 2233 self._enter()
-6582 2234 try:
-6585 2235 ahead = len(self._tail)
-6587 2236 if self._text:
-6589 2237 ahead += len(self._raw) - self._bytes_read()
-6596 2238 return self.buffer.tell() - ahead
-l 6583 6599
-6601 2240 _leave(self)
-l 6600 6603
-6604 2234 try:
-6627 2242 def seek(self, cookie: int, whence: int = 0, /) -> int:
-6631 2262 self._check_closed()
-6640 2263 if not self.buffer.seekable():
-6645 2264 raise UnsupportedOperation("underlying stream is not seekable")
-6648 2265 if whence == 1:
-6649 2266 if cookie != 0:
-6651 2267 raise UnsupportedOperation("can't do nonzero cur-relative seeks")
-6654 2268 cookie = self.tell()
-6656 2269 elif whence == 2:
-6657 2270 if cookie != 0:
-6659 2271 raise UnsupportedOperation("can't do nonzero end-relative seeks")
-6662 2272 self.flush()
-6664 2273 end = self._go(0, 2)
-6666 2274 self._mark_due = self._kind == 1 and end == 0
-6667 2275 return end
-6668 2276 elif whence != 0:
-6670 2277 raise ValueError(f"invalid whence ({whence}, should be 0, 1 or 2)")
-6679 2278 if cookie < 0:
-6681 2279 raise ValueError(f"negative seek position {cookie}")
-6688 2280 self.flush()
-6690 2281 self._go(cookie, 0)
-6692 2282 self._starting = self._kind == 1 and cookie == 0
-6693 2283 self._mark_due = self._starting
-6694 2284 return cookie
-6698 2286 def _go(self, offset: int, whence: int) -> int:
-6708 2287 self._enter()
-6711 2288 try:
-6714 2289 self._forget()
-6716 2290 return self.buffer.seek(offset, whence)
-l 6712 6719
-6721 2292 _leave(self)
-l 6720 6723
-6724 2288 try:
-6729 2294 def truncate(self, pos: int | None = None, /) -> int:
-6736 2295 self.flush()
-6740 2296 return self.buffer.truncate(pos)
-6746 2152 def __next__(self) -> str:
-6757 62 def _request_collection() -> None:
-6764 68 def _claim(file: IOBase) -> bool:
-6770 74 def _leave(file: IOBase) -> None: ...
-6776 80 def _claim_now(file: IOBase) -> bool: ...
-6782 84 def _leave_now(file: IOBase) -> None: ...
-6788 390 def _open_path(path: str, flags: int, closefd: bool) -> int:
-6795 391 if not closefd:
-6797 392 raise ValueError("Cannot use closefd=False with file name")
-6800 393 name = encode_path(path)
-6803 394 fd = lib.sys_open(name, flags)
-6810 395 while fd == EINTR:
-6811 396 check_signals()
-6813 397 fd = lib.sys_open(name, flags)
-6821 398 if fd < 0:
-6823 399 raise path_error(fd, path)
-6827 400 r = lib.sys_check(fd)
-6832 401 if r < 0:
-6833 402 lib.sys_close(fd)
-6837 403 raise path_error(r, path)
-6841 404 return fd
-6845 407 def _checked_descriptor(fd: int) -> int:
-6850 408 if fd < 0:
-6852 409 raise ValueError("negative file descriptor")
-6855 410 r = lib.sys_check(fd)
-6860 411 if r < 0:
-6862 412 raise os_error(r)
-6866 413 return fd
-6870 416 def _name_of(file: str | PathLike | int) -> str | int:
-6874 417 if isinstance(file, int):
-6875 418 return file
-6878 419 return fspath(file)
-6885 1630 def _codec_kind(encoding: str) -> int:
-6890 1633 if encoding.lower().replace("-", "_").replace(" ", "_") == "utf_8_sig":
-6891 1634 return 1
-6894 1636 return 0 if len("\xe9".encode(encoding, "replace")) == 2 else 2  # snakehead: ignore[cpython-may-diff]
-6901 1788 def _line_ends(text: str) -> int:
-6903 1789 crs = text.count("\r")
-6904 1790 if crs == 0:
-6905 1791 return _LF if "\n" in text else 0
-6907 1792 crlfs = text.count("\r\n")
-6908 1793 seen = _CRLF if crlfs > 0 else 0
-6909 1794 if crs > crlfs:
-6910 1795 seen |= _CR
-6912 1796 if text.count("\n") > crlfs:
-6913 1797 seen |= _LF
-6915 1798 return seen
-6919 1801 def _shown_line_ends(seen: int) -> str | None:
-6922 1802 found = [end for bit, end in [(_CR, "\r"), (_LF, "\n"), (_CRLF, "\r\n")] if seen & bit]
-6938 1803 if not found:
-6939 1804 return None
-6941 1805 if len(found) > 1:
-6943 1807 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
-6946 1808 return found[0]
-6950 1811 def _check_newline(newline: str | None) -> None:
-6953 1812 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
-6955 1813 raise ValueError(f"illegal newline value: {newline}")
-6962 2479 def _write_output(which: int, data: bytes, /) -> int:
-6968 2485 def _flush_output(which: int, /) -> int: ...
-6975 2489 def _output_lines(which: int, on: bool, /) -> None:
+6499 2213 low += 1
+6502 2214 return low
+6506 2216 def _characters(self, data: bytes) -> int:
+6510 2217 n = lib.sys_utf8_whole(data, len(data)) if self._kind < 2 else len(data)
+6532 2218 text = data[:n].decode(self._codec, self._errors)  # snakehead: ignore[cpython-may-diff]
+6537 2219 return len(text) - text.count("\r\n") if self._translate else len(text)
+6545 2221 def tell(self) -> int:
+6550 2227 self._check_closed()
+6557 2228 if not self.buffer.seekable():
+6562 2229 raise UnsupportedOperation("underlying stream is not seekable")
+6565 2230 if not self._telling:
+6567 2231 raise OSError("telling position disabled by next() call")
+6570 2232 self.flush()
+6572 2233 self._enter()
+6574 2234 try:
+6577 2235 ahead = len(self._tail)
+6579 2236 if self._text:
+6581 2237 ahead += len(self._raw) - self._bytes_read()
+6588 2238 return self.buffer.tell() - ahead
+l 6575 6591
+6593 2240 _leave(self)
+l 6592 6595
+6596 2234 try:
+6619 2242 def seek(self, cookie: int, whence: int = 0, /) -> int:
+6623 2262 self._check_closed()
+6632 2263 if not self.buffer.seekable():
+6637 2264 raise UnsupportedOperation("underlying stream is not seekable")
+6640 2265 if whence == 1:
+6641 2266 if cookie != 0:
+6643 2267 raise UnsupportedOperation("can't do nonzero cur-relative seeks")
+6646 2268 cookie = self.tell()
+6648 2269 elif whence == 2:
+6649 2270 if cookie != 0:
+6651 2271 raise UnsupportedOperation("can't do nonzero end-relative seeks")
+6654 2272 self.flush()
+6656 2273 end = self._go(0, 2)
+6658 2274 self._mark_due = self._kind == 1 and end == 0
+6659 2275 return end
+6660 2276 elif whence != 0:
+6662 2277 raise ValueError(f"invalid whence ({whence}, should be 0, 1 or 2)")
+6671 2278 if cookie < 0:
+6673 2279 raise ValueError(f"negative seek position {cookie}")
+6680 2280 self.flush()
+6682 2281 self._go(cookie, 0)
+6684 2282 self._starting = self._kind == 1 and cookie == 0
+6685 2283 self._mark_due = self._starting
+6686 2284 return cookie
+6690 2286 def _go(self, offset: int, whence: int) -> int:
+6700 2287 self._enter()
+6703 2288 try:
+6706 2289 self._forget()
+6708 2290 return self.buffer.seek(offset, whence)
+l 6704 6711
+6713 2292 _leave(self)
+l 6712 6715
+6716 2288 try:
+6721 2294 def truncate(self, pos: int | None = None, /) -> int:
+6728 2295 self.flush()
+6732 2296 return self.buffer.truncate(pos)
+6738 2152 def __next__(self) -> str:
+6749 62 def _request_collection() -> None:
+6756 68 def _claim(file: IOBase) -> bool:
+6762 74 def _leave(file: IOBase) -> None: ...
+6768 80 def _claim_now(file: IOBase) -> bool: ...
+6774 84 def _leave_now(file: IOBase) -> None: ...
+6780 390 def _open_path(path: str, flags: int, closefd: bool) -> int:
+6787 391 if not closefd:
+6789 392 raise ValueError("Cannot use closefd=False with file name")
+6792 393 name = encode_path(path)
+6795 394 fd = lib.sys_open(name, flags)
+6802 395 while fd == EINTR:
+6803 396 check_signals()
+6805 397 fd = lib.sys_open(name, flags)
+6813 398 if fd < 0:
+6815 399 raise path_error(fd, path)
+6819 400 r = lib.sys_check(fd)
+6824 401 if r < 0:
+6825 402 lib.sys_close(fd)
+6829 403 raise path_error(r, path)
+6833 404 return fd
+6837 407 def _checked_descriptor(fd: int) -> int:
+6842 408 if fd < 0:
+6844 409 raise ValueError("negative file descriptor")
+6847 410 r = lib.sys_check(fd)
+6852 411 if r < 0:
+6854 412 raise os_error(r)
+6858 413 return fd
+6862 416 def _name_of(file: str | PathLike | int) -> str | int:
+6866 417 if isinstance(file, int):
+6867 418 return file
+6870 419 return fspath(file)
+6877 1630 def _codec_kind(encoding: str) -> int:
+6882 1633 if encoding.lower().replace("-", "_").replace(" ", "_") == "utf_8_sig":
+6883 1634 return 1
+6886 1636 return 0 if len("\xe9".encode(encoding, "replace")) == 2 else 2  # snakehead: ignore[cpython-may-diff]
+6893 1788 def _line_ends(text: str) -> int:
+6895 1789 crs = text.count("\r")
+6896 1790 if crs == 0:
+6897 1791 return _LF if "\n" in text else 0
+6899 1792 crlfs = text.count("\r\n")
+6900 1793 seen = _CRLF if crlfs > 0 else 0
+6901 1794 if crs > crlfs:
+6902 1795 seen |= _CR
+6904 1796 if text.count("\n") > crlfs:
+6905 1797 seen |= _LF
+6907 1798 return seen
+6911 1801 def _shown_line_ends(seen: int) -> str | None:
+6914 1802 found = [end for bit, end in [(_CR, "\r"), (_LF, "\n"), (_CRLF, "\r\n")] if seen & bit]
+6930 1803 if not found:
+6931 1804 return None
+6933 1805 if len(found) > 1:
+6935 1807 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
+6938 1808 return found[0]
+6942 1811 def _check_newline(newline: str | None) -> None:
+6945 1812 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
+6947 1813 raise ValueError(f"illegal newline value: {newline}")
+6954 2479 def _write_output(which: int, data: bytes, /) -> int:
+6960 2485 def _flush_output(which: int, /) -> int: ...
+6967 2489 def _output_lines(which: int, on: bool, /) -> None:
+6977 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+6979 2528 _stdin: TextIOWrapper | None = None
+6980 2529 _stdout: TextIOWrapper | None = None
+6981 2530 _stderr: TextIOWrapper | None = None
 6985 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-6987 2528 _stdin: TextIOWrapper | None = None
-6988 2529 _stdout: TextIOWrapper | None = None
-6989 2530 _stderr: TextIOWrapper | None = None
-6993 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file _lzma.cppm ../../stdlib/_lzma.py
 79 75 class LZMAError(Exception):
 113 213 class LZMACompressor:
@@ -2291,36 +2291,36 @@ file _zstd.impl.cpp ../../stdlib/_zstd.py
 1334 430 def _set_dict(stream: Any, zstd_dict: Any, how: int) -> None:
 1337 431 given = zstd_dict
 1349 432 if isinstance(zstd_dict, tuple) and len(zstd_dict) == 2 and zstd_dict[1] in (0, 1, 2):
-1371 433 given = zstd_dict[0]
-1375 434 how = zstd_dict[1]
-1381 435 if not isinstance(given, ZstdDict):
-1384 436 raise TypeError("zstd_dict argument should be a ZstdDict object.")
-1390 437 _raise(_load_dict(stream, given._dict, how))
-1409 606 def compress(data: bytes, level: int | None = None, options: dict[int, int] | None = None, zstd_dict: Any = None) -> bytes:
-1415 607 """Return Zstandard compressed *data* as bytes.
-1425 618 comp = ZstdCompressor(level=level, options=options, zstd_dict=zstd_dict)
-1432 619 return comp.compress(data, mode=2)
-1446 622 def decompress(data: bytes, zstd_dict: Any = None, options: dict[int, int] | None = None) -> bytes:
-1454 623 """Decompress one or more frames of Zstandard compressed *data*.
-1456 632 results: list[bytes] = []
-1464 633 while True:
-1466 634 decomp = ZstdDecompressor(options=options, zstd_dict=zstd_dict)
-1471 635 results.append(decomp.decompress(data))
-1480 636 if not decomp.eof:
-1486 637 raise ZstdError("Compressed data ended before the end-of-stream marker was reached")
-1490 638 data = decomp.unused_data
-1494 639 if not data:
-1495 640 break
-1500 641 return b"".join(results)
-1507 367 def bounds(self) -> tuple[int, int]:
-1511 372 return _bounds(self.value, True)
-1521 380 def bounds(self) -> tuple[int, int]:
-1525 385 return _bounds(self.value, False)
-1532 0 
-1536 150 zstd_version: str = _version()
-1538 153 zstd_version_info: tuple[int, int, int] = (_version_number() // 10000, _version_number() // 100 % 100, _version_number() % 100)
-1548 156 COMPRESSION_LEVEL_DEFAULT: int = _default_level()
-1552 0 
+1367 433 given = zstd_dict[0]
+1371 434 how = zstd_dict[1]
+1379 435 if not isinstance(given, ZstdDict):
+1382 436 raise TypeError("zstd_dict argument should be a ZstdDict object.")
+1388 437 _raise(_load_dict(stream, given._dict, how))
+1407 606 def compress(data: bytes, level: int | None = None, options: dict[int, int] | None = None, zstd_dict: Any = None) -> bytes:
+1413 607 """Return Zstandard compressed *data* as bytes.
+1423 618 comp = ZstdCompressor(level=level, options=options, zstd_dict=zstd_dict)
+1430 619 return comp.compress(data, mode=2)
+1444 622 def decompress(data: bytes, zstd_dict: Any = None, options: dict[int, int] | None = None) -> bytes:
+1452 623 """Decompress one or more frames of Zstandard compressed *data*.
+1454 632 results: list[bytes] = []
+1462 633 while True:
+1464 634 decomp = ZstdDecompressor(options=options, zstd_dict=zstd_dict)
+1469 635 results.append(decomp.decompress(data))
+1478 636 if not decomp.eof:
+1484 637 raise ZstdError("Compressed data ended before the end-of-stream marker was reached")
+1488 638 data = decomp.unused_data
+1492 639 if not data:
+1493 640 break
+1498 641 return b"".join(results)
+1505 367 def bounds(self) -> tuple[int, int]:
+1509 372 return _bounds(self.value, True)
+1519 380 def bounds(self) -> tuple[int, int]:
+1523 385 return _bounds(self.value, False)
+1530 0 
+1534 150 zstd_version: str = _version()
+1536 153 zstd_version_info: tuple[int, int, int] = (_version_number() // 10000, _version_number() // 100 % 100, _version_number() % 100)
+1546 156 COMPRESSION_LEVEL_DEFAULT: int = _default_level()
+1550 0 
 file compression.zstd.cppm ../../stdlib/compression/zstd.py
 35 34 class _ZstdDecoder(Decoder):
 77 56 class ZstdFile(CompressedFile):

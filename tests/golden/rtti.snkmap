@@ -80,36 +80,36 @@ f 381 397 107 either
 405 120 if isinstance(h.item, Square):
 407 121 return h.item.side
 413 122 if isinstance(h.item, Circle) and h.item.r > 1.0:
-421 123 return h.item.r
-425 124 return -1.0
-f 401 426 118 held
-429 127 def attributes(s: Shape) -> None:
-437 129 print(getattr(s, "area")(), hasattr(s, "r"), getattr(s, "side", 0.0), getattr(s, "name"))
-452 130 if hasattr(s, "depth"):
-453 131 setattr(s, "depth", s.depth + 1)
-455 132 print("depth", getattr(s, "depth"))
-f 430 459 127 attributes
-462 135 def main() -> None:
-486 136 shapes: list[Shape] = [Circle(2.0), Square(3.0), Cube(4.0, 5), Shape("blob")]
-495 137 for s in shapes:
-500 138 print(describe(s), "|", exact(s), "|", either(s))
-514 139 attributes(s)
-517 140 print(type(s), type(s).__name__, type(s).__qualname__, type(s).__module__)
-538 141 print(f"{type(s)} {s.area()}")
-547 142 print(either(None))
-556 143 t = type(shapes[1])
-558 144 print(t is Square, t is Shape, t == type(shapes[2]), str(t), repr(t))
-566 145 print(held(Holder(Square(7.0))), held(Holder(Circle(2.5))), held(Holder(Circle(0.5))), held(Holder(None)))
-592 146 print(isinstance(shapes[2], Shape), isinstance(shapes[2], Square))
-595 147 p = Point(1, 2)
-596 148 c = Color.GREEN
-597 149 n = 3
-598 150 f = 2.5
-599 151 b = True
-600 152 text = "x"
-601 153 xs = [1, 2]
-603 154 print(type(p), type(p).__name__, type(p) is Point, type(c), type(c) is Color, type(c).__name__)
-638 155 print(type(n), type(f), type(b), type(text), type(xs), type(None), type(b) is int, type(n) is int)
-696 156 print(Shape.__name__, Cube.__qualname__, Circle.__module__)
-698 157 structural()
-f 463 700 135 main
+418 123 return h.item.r
+423 124 return -1.0
+f 401 424 118 held
+427 127 def attributes(s: Shape) -> None:
+435 129 print(getattr(s, "area")(), hasattr(s, "r"), getattr(s, "side", 0.0), getattr(s, "name"))
+450 130 if hasattr(s, "depth"):
+451 131 setattr(s, "depth", s.depth + 1)
+453 132 print("depth", getattr(s, "depth"))
+f 428 457 127 attributes
+460 135 def main() -> None:
+484 136 shapes: list[Shape] = [Circle(2.0), Square(3.0), Cube(4.0, 5), Shape("blob")]
+493 137 for s in shapes:
+498 138 print(describe(s), "|", exact(s), "|", either(s))
+512 139 attributes(s)
+515 140 print(type(s), type(s).__name__, type(s).__qualname__, type(s).__module__)
+536 141 print(f"{type(s)} {s.area()}")
+545 142 print(either(None))
+554 143 t = type(shapes[1])
+556 144 print(t is Square, t is Shape, t == type(shapes[2]), str(t), repr(t))
+564 145 print(held(Holder(Square(7.0))), held(Holder(Circle(2.5))), held(Holder(Circle(0.5))), held(Holder(None)))
+590 146 print(isinstance(shapes[2], Shape), isinstance(shapes[2], Square))
+593 147 p = Point(1, 2)
+594 148 c = Color.GREEN
+595 149 n = 3
+596 150 f = 2.5
+597 151 b = True
+598 152 text = "x"
+599 153 xs = [1, 2]
+601 154 print(type(p), type(p).__name__, type(p) is Point, type(c), type(c) is Color, type(c).__name__)
+636 155 print(type(n), type(f), type(b), type(text), type(xs), type(None), type(b) is int, type(n) is int)
+694 156 print(Shape.__name__, Cube.__qualname__, Circle.__module__)
+696 157 structural()
+f 461 698 135 main

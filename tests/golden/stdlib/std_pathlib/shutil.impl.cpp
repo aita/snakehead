@@ -1467,26 +1467,24 @@ snakehead::str copyfile(std::variant<::snk::snakehead_files::PathLike*, snakehea
     // L89: if not follow_symlinks and os.path.islink(a):
     //          os.symlink(os.readlink(a), b)
     //          return b
-    bool and_1 = !follow_symlinks;
-    if (and_1) {
+    if (!follow_symlinks) {
         bool islink_1 = ::snk::posixpath::islink(std::variant<::snk::snakehead_files::PathLike*,
                                                  snakehead::str>{std::in_place_index<1>, a});
         SNK_CHECK(89);
-        and_1 = islink_1;
-    }
-    if (and_1) {
-        // L90: os.symlink(os.readlink(a), b)
-        snakehead::str readlink_1 = ::snk::snakehead_osbase::readlink(std::variant<::snk::snakehead_files::PathLike*,
-                                                                      snakehead::str>{std::in_place_index<1>, a});
-        snakehead::shadow::root<7>(snk_roots_, readlink_1);
-        SNK_CHECK(90);
-        ::snk::os::symlink(std::variant<::snk::snakehead_files::PathLike*,
-                           snakehead::str>{std::in_place_index<1>, readlink_1},
-                           std::variant<::snk::snakehead_files::PathLike*,
-                           snakehead::str>{std::in_place_index<1>, b}, false);
-        snakehead::shadow::unroot<7>(snk_roots_);
-        SNK_CHECK(90);
-        return b;
+        if (islink_1) {
+            // L90: os.symlink(os.readlink(a), b)
+            snakehead::str readlink_1 = ::snk::snakehead_osbase::readlink(std::variant<::snk::snakehead_files::PathLike*,
+                                                                          snakehead::str>{std::in_place_index<1>, a});
+            snakehead::shadow::root<7>(snk_roots_, readlink_1);
+            SNK_CHECK(90);
+            ::snk::os::symlink(std::variant<::snk::snakehead_files::PathLike*,
+                               snakehead::str>{std::in_place_index<1>, readlink_1},
+                               std::variant<::snk::snakehead_files::PathLike*,
+                               snakehead::str>{std::in_place_index<1>, b}, false);
+            snakehead::shadow::unroot<7>(snk_roots_);
+            SNK_CHECK(90);
+            return b;
+        }
     }
     // L92: with open(a, "rb", buffering=0) as fsrc:
     //          try:
@@ -1626,23 +1624,20 @@ void copystat(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> sr
     SNK_LIB_FRAME(void);
     // L134: if not follow_symlinks and os.path.islink(src) and os.path.islink(dst):
     //           return
-    bool and_1 = !follow_symlinks;
     SNK_ROOTS(snakehead::ctx(), decltype(src), decltype(dst),
               ::snk::snakehead_osbase::stat_result*);
     snakehead::shadow::root<0>(snk_roots_, src);
     snakehead::shadow::root<1>(snk_roots_, dst);
-    if (and_1) {
+    if (!follow_symlinks) {
         bool islink_1 = ::snk::posixpath::islink(src);
         SNK_CHECK(134);
-        and_1 = islink_1;
-    }
-    if (and_1) {
-        bool islink_2 = ::snk::posixpath::islink(dst);
-        SNK_CHECK(134);
-        and_1 = islink_2;
-    }
-    if (and_1) {
-        return;
+        if (islink_1) {
+            bool islink_2 = ::snk::posixpath::islink(dst);
+            SNK_CHECK(134);
+            if (islink_2) {
+                return;
+            }
+        }
     }
     ::snk::snakehead_osbase::stat_result* st = ::snk::snakehead_osbase::stat(std::visit([](const auto& x) { return std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snakehead::str>{std::in_place_type<std::decay_t<decltype(x)>>, x}; }, src),
                                                                              true);

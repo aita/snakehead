@@ -42,38 +42,38 @@ f 129 149 36 walk
 186 51 if m := find(3):
 189 52 print(m is None)
 195 53 if (m := find(1)) is not None and (n := m.next) is not None and n.v > 1:
-206 54 print(m.v, n.v)
-213 55 if (m := find(1)) is None or m.v == 1:
-216 56 print("or")
-220 57 print(m.v if (m := find(4)) is not None else 0)
-228 58 for k in (-1, 0, 1):
-241 59 if b := bag(k):
-250 60 print("true", b.n)
-253 62 print("false")
-258 63 for k in (-2, 0, 5):
-272 64 if isinstance(x := val(k), int):
-275 65 print("int", x + 1)
-278 66 elif x is not None:
-279 67 print("str", x + "!")
-288 68 if isinstance((y := val(k)), (int, str)):
-291 69 print(y)
-297 70 if (z := val(k)) is None:
-301 71 print("None")
-307 72 print(walk(Node(1, Node(2, Node(3)))), walk(None))
-319 73 q = 4
-325 74 while (r := q % 3) != 0:
-331 75 print(q, r)
-334 76 q += 1
-336 77 print(q, r)
-345 78 while (node := find(q)) is not None:
-352 79 q -= 3
-353 80 if node.v == 0:
-354 81 break
-357 82 print(q, node is None)
-365 83 if (c := len("abc")) in (1, 3):
-367 84 print("in", c)
-370 85 w: int | None = None
-373 86 print((w := 5) + 1, w)
-380 87 if w is not None:
-382 88 print((w := None) is None, w is None)
-f 153 387 46 main
+200 54 print(m.v, n.v)
+208 55 if (m := find(1)) is None or m.v == 1:
+211 56 print("or")
+215 57 print(m.v if (m := find(4)) is not None else 0)
+223 58 for k in (-1, 0, 1):
+236 59 if b := bag(k):
+245 60 print("true", b.n)
+248 62 print("false")
+253 63 for k in (-2, 0, 5):
+267 64 if isinstance(x := val(k), int):
+270 65 print("int", x + 1)
+273 66 elif x is not None:
+274 67 print("str", x + "!")
+283 68 if isinstance((y := val(k)), (int, str)):
+286 69 print(y)
+292 70 if (z := val(k)) is None:
+296 71 print("None")
+302 72 print(walk(Node(1, Node(2, Node(3)))), walk(None))
+314 73 q = 4
+320 74 while (r := q % 3) != 0:
+326 75 print(q, r)
+329 76 q += 1
+331 77 print(q, r)
+340 78 while (node := find(q)) is not None:
+347 79 q -= 3
+348 80 if node.v == 0:
+349 81 break
+352 82 print(q, node is None)
+360 83 if (c := len("abc")) in (1, 3):
+362 84 print("in", c)
+365 85 w: int | None = None
+368 86 print((w := 5) + 1, w)
+375 87 if w is not None:
+377 88 print((w := None) is None, w is None)
+f 153 382 46 main

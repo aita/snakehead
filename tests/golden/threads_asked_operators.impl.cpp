@@ -218,17 +218,15 @@ snakehead::Int contains(snakehead::list<snakehead::Int> xs, snakehead::list<W*> 
             SNK_SAFEPOINT(51);
             // L52: if i == 1000 and w in ws:
             //          bad += 1
-            bool and_1 = i_big_1 == 1000;
-            if (and_1) {
+            if (i_big_1 == 1000) {
                 bool tmp_1 = snakehead::py_contains(ws, w);
                 snakehead::shadow::root<1>(snk_roots_, ws);
                 snakehead::shadow::root<2>(snk_roots_, w);
                 SNK_CHECK(52);
-                and_1 = tmp_1;
-            }
-            if (and_1) {
-                snakehead::shadow::root<3>(snk_roots_,
-                                           bad = snakehead::own::add<1>(bad, snakehead::Int(1)));
+                if (tmp_1) {
+                    snakehead::shadow::root<3>(snk_roots_,
+                                               bad = snakehead::own::add<1>(bad, snakehead::Int(1)));
+                }
             }
             SNK_REQUIRE(xs.put(0, i_big_1), 54);
             // L55: if xs[0] != i:
@@ -250,17 +248,15 @@ snakehead::Int contains(snakehead::list<snakehead::Int> xs, snakehead::list<W*> 
                 snakehead::shadow::safe_point();
                 // L52: if i == 1000 and w in ws:
                 //          bad += 1
-                bool and_2 = i == 1000;
-                if (and_2) {
+                if (i == 1000) {
                     bool tmp_2 = snakehead::py_contains(ws, w);
                     snakehead::shadow::root<1>(snk_roots_, ws);
                     snakehead::shadow::root<2>(snk_roots_, w);
                     SNK_CHECK(52);
-                    and_2 = tmp_2;
-                }
-                if (and_2) {
-                    snakehead::shadow::root<3>(snk_roots_,
-                                               bad = snakehead::own::add<1>(bad, snakehead::Int(1)));
+                    if (tmp_2) {
+                        snakehead::shadow::root<3>(snk_roots_,
+                                                   bad = snakehead::own::add<1>(bad, snakehead::Int(1)));
+                    }
                 }
                 SNK_REQUIRE(xs.put(0, i), 54);
                 // L55: if xs[0] != i:
@@ -319,17 +315,15 @@ snakehead::Int index(snakehead::list<snakehead::Int> xs, snakehead::list<W*> ws,
             SNK_SAFEPOINT(62);
             // L63: if i == 1000 and ws.count(w) == 9:
             //          bad += 1
-            bool and_1 = i_big_1 == 1000;
-            if (and_1) {
+            if (i_big_1 == 1000) {
                 snakehead::Int tmp_1 = snakehead::py_count(ws, w);
                 snakehead::shadow::root<1>(snk_roots_, ws);
                 snakehead::shadow::root<2>(snk_roots_, w);
                 SNK_CHECK(63);
-                and_1 = tmp_1 == 9;
-            }
-            if (and_1) {
-                snakehead::shadow::root<3>(snk_roots_,
-                                           bad = snakehead::own::add<1>(bad, snakehead::Int(1)));
+                if (tmp_1 == 9) {
+                    snakehead::shadow::root<3>(snk_roots_,
+                                               bad = snakehead::own::add<1>(bad, snakehead::Int(1)));
+                }
             }
             SNK_REQUIRE(xs.put(0, i_big_1), 65);
             // L66: if xs[0] != i:
@@ -351,17 +345,15 @@ snakehead::Int index(snakehead::list<snakehead::Int> xs, snakehead::list<W*> ws,
                 snakehead::shadow::safe_point();
                 // L63: if i == 1000 and ws.count(w) == 9:
                 //          bad += 1
-                bool and_2 = i == 1000;
-                if (and_2) {
+                if (i == 1000) {
                     snakehead::Int tmp_2 = snakehead::py_count(ws, w);
                     snakehead::shadow::root<1>(snk_roots_, ws);
                     snakehead::shadow::root<2>(snk_roots_, w);
                     SNK_CHECK(63);
-                    and_2 = tmp_2 == 9;
-                }
-                if (and_2) {
-                    snakehead::shadow::root<3>(snk_roots_,
-                                               bad = snakehead::own::add<1>(bad, snakehead::Int(1)));
+                    if (tmp_2 == 9) {
+                        snakehead::shadow::root<3>(snk_roots_,
+                                                   bad = snakehead::own::add<1>(bad, snakehead::Int(1)));
+                    }
                 }
                 SNK_REQUIRE(xs.put(0, i), 65);
                 // L66: if xs[0] != i:
@@ -419,18 +411,16 @@ snakehead::Int made_a_set(snakehead::list<snakehead::Int> xs, snakehead::list<W*
             SNK_SAFEPOINT(73);
             // L74: if i == 1000 and len(set(ws)) == 9:
             //          bad += 1
-            bool and_1 = i_big_1 == 1000;
-            if (and_1) {
+            if (i_big_1 == 1000) {
                 snakehead::set<W*> tmp_1 = snakehead::set_of(ws);
                 snakehead::shadow::root<1>(snk_roots_, ws);
                 SNK_CHECK(74);
                 snakehead::Int tmp_2 = snakehead::len(tmp_1);
                 SNK_CHECK(74);
-                and_1 = tmp_2 == 9;
-            }
-            if (and_1) {
-                snakehead::shadow::root<2>(snk_roots_,
-                                           bad = snakehead::own::add<1>(bad, snakehead::Int(1)));
+                if (tmp_2 == 9) {
+                    snakehead::shadow::root<2>(snk_roots_,
+                                               bad = snakehead::own::add<1>(bad, snakehead::Int(1)));
+                }
             }
             SNK_REQUIRE(xs.put(0, i_big_1), 76);
             // L77: if xs[0] != i:
@@ -452,18 +442,16 @@ snakehead::Int made_a_set(snakehead::list<snakehead::Int> xs, snakehead::list<W*
                 snakehead::shadow::safe_point();
                 // L74: if i == 1000 and len(set(ws)) == 9:
                 //          bad += 1
-                bool and_2 = i == 1000;
-                if (and_2) {
+                if (i == 1000) {
                     snakehead::set<W*> tmp_3 = snakehead::set_of(ws);
                     snakehead::shadow::root<1>(snk_roots_, ws);
                     SNK_CHECK(74);
                     snakehead::Int tmp_4 = snakehead::len(tmp_3);
                     SNK_CHECK(74);
-                    and_2 = tmp_4 == 9;
-                }
-                if (and_2) {
-                    snakehead::shadow::root<2>(snk_roots_,
-                                               bad = snakehead::own::add<1>(bad, snakehead::Int(1)));
+                    if (tmp_4 == 9) {
+                        snakehead::shadow::root<2>(snk_roots_,
+                                                   bad = snakehead::own::add<1>(bad, snakehead::Int(1)));
+                    }
                 }
                 SNK_REQUIRE(xs.put(0, i), 76);
                 // L77: if xs[0] != i:
@@ -603,16 +591,14 @@ snakehead::Int as_text(snakehead::list<snakehead::Int> xs, snakehead::list<W*> w
             SNK_SAFEPOINT(95);
             // L96: if i == 1000 and repr(ws) == "":
             //          bad += 1
-            bool and_1 = i_big_1 == 1000;
-            if (and_1) {
+            if (i_big_1 == 1000) {
                 snakehead::str tmp_1 = snakehead::str(repr_text(ws));
                 snakehead::shadow::root<1>(snk_roots_, ws);
                 SNK_CHECK(96);
-                and_1 = tmp_1 == "";
-            }
-            if (and_1) {
-                snakehead::shadow::root<2>(snk_roots_,
-                                           bad = snakehead::own::add<1>(bad, snakehead::Int(1)));
+                if (tmp_1 == "") {
+                    snakehead::shadow::root<2>(snk_roots_,
+                                               bad = snakehead::own::add<1>(bad, snakehead::Int(1)));
+                }
             }
             SNK_REQUIRE(xs.put(0, i_big_1), 98);
             // L99: if xs[0] != i:
@@ -634,16 +620,14 @@ snakehead::Int as_text(snakehead::list<snakehead::Int> xs, snakehead::list<W*> w
                 snakehead::shadow::safe_point();
                 // L96: if i == 1000 and repr(ws) == "":
                 //          bad += 1
-                bool and_2 = i == 1000;
-                if (and_2) {
+                if (i == 1000) {
                     snakehead::str tmp_2 = snakehead::str(repr_text(ws));
                     snakehead::shadow::root<1>(snk_roots_, ws);
                     SNK_CHECK(96);
-                    and_2 = tmp_2 == "";
-                }
-                if (and_2) {
-                    snakehead::shadow::root<2>(snk_roots_,
-                                               bad = snakehead::own::add<1>(bad, snakehead::Int(1)));
+                    if (tmp_2 == "") {
+                        snakehead::shadow::root<2>(snk_roots_,
+                                                   bad = snakehead::own::add<1>(bad, snakehead::Int(1)));
+                    }
                 }
                 SNK_REQUIRE(xs.put(0, i), 98);
                 // L99: if xs[0] != i:
