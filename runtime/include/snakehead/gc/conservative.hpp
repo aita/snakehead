@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-/* Words of no known kind, for a user of the desktop's collector that has some (Snakehead's register VM: its
+/* Words of no known kind, for a user of the incremental collector that has some (Snakehead's register VM: its
  * temporaries, and the C++ frames under a nested call of its loop; docs/design/vm-in-programs.md, 4). The collector
  * itself never asks: nothing moves, so a word taken for a reference by mistake keeps an object and does no other harm.
  * Built with SNAKEHEAD_GC_CONSERVATIVE alone (gc.cpp). */

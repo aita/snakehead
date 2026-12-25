@@ -6,7 +6,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 
 This note is about memory that a
 program gives back as a whole (a level of a game, a menu, a request), beside the collector. The numbers are the
-Game Boy Advance's under an emulator (`runtime/mcu`, the mini collector); a pause of the desktop's collector is
+Game Boy Advance's under an emulator (`runtime/mcu`, the mini collector); a pause of the incremental collector is
 bounded already ([memory.md](../memory.md)).
 
 ## 1. What was measured first

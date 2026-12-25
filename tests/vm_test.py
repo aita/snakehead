@@ -513,7 +513,7 @@ def main() -> int:
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
     ap.add_argument("--shvm", type=Path)
     ap.add_argument("--sanitize", choices=["address"], help="build shvm under this sanitizer")
-    ap.add_argument("--gc", choices=["mini", "desktop", "checked"], default="mini", help="build shvm with this collector; checked: the desktop's, "
+    ap.add_argument("--gc", choices=["mini", "incremental", "checked"], default="mini", help="build shvm with this collector; checked: the incremental one, "
                     "at work at every safe point, each mark checked by a second one (runtime/vm/build.py --gc-stress)")
     ap.add_argument("--device", help="the REPL's device command (default: shvm --repl)")
     ap.add_argument("--corpus", action="store_true",
@@ -543,7 +543,7 @@ def main() -> int:
     if shvm is None:
         kind = "-".join(["vm", *([args.sanitize] if args.sanitize else []), *([args.gc] if args.gc != "mini" else [])])
         r = subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "build.py"), "-o", str(ROOT / "build" / kind),
-                            *(["--sanitize", args.sanitize] if args.sanitize else []), *(["--gc", "desktop"] if args.gc != "mini" else []),
+                            *(["--sanitize", args.sanitize] if args.sanitize else []), *(["--gc", "incremental"] if args.gc != "mini" else []),
                             *(["--gc-stress"] if args.gc == "checked" else [])], capture_output=True, text=True)
         if r.returncode != 0:
             print(r.stdout + r.stderr)

@@ -2,13 +2,13 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: built** (2026-12-25): the border (section 3; `runtime/vm/border.inc`, `tests/border_test.py`), the VM on the desktop's collector
+**Status: built** (2026-12-25): the border (section 3; `runtime/vm/border.inc`, `tests/border_test.py`), the VM on the incremental collector
 (section 4), and `importlib.import_module` in a compiled program (section 3, "In the product"; `tests/loading_test.py --compiled`). What is not is
 listed at its place. The measurements of sections 1 to 3 are of trials that were not kept.
 
 A program compiled to C++ loads a module as bytecode and runs it on the VM, in one heap: a list that one
 side makes, the other changes ([SPEC.md](../../SPEC.md) 10, item 5 of 0.4). Two parts: the **border**, and the VM on the
-desktop's **collector**. One form of an `Any` in both is not a condition for either.
+incremental **collector**. One form of an `Any` in both is not a condition for either.
 
 ## 1. What makes it smaller than it looks
 
@@ -26,7 +26,7 @@ The VM is on the same runtime already: strs, ints, typed lists and exceptions ar
 |---|---|---|
 | an `Any` | each side keeps its form, 16 bytes and one word; converted at the border, as `to_any` and `from_any` do now | one form in both: a question of speed, for later (section 5) |
 | containers of `Any`s | the runtime's form from the first crossing on, in place | a copy, whose changes the other side does not see; or a view |
-| words of no known kind, in registers and on the C stack under a nested loop | the desktop's collector learns to tell a word that is an object | exact maps of the registers |
+| words of no known kind, in registers and on the C stack under a nested loop | the incremental collector learns to tell a word that is an object | exact maps of the registers |
 | boards | nothing changes: mini collector, words everywhere | |
 
 ## 3. The border
@@ -113,7 +113,7 @@ frames stays its own limit (1,001, also after a higher `sys.setrecursionlimit()`
 
 **What a program pays.** One that imports no `importlib.import_module` links none of it: no VM, no check, no
 class tables that it does not have today. One that does: 3.0 MB more of text in the release profile (0.37 to 3.35 MB for a small program), the JIT with it,
-and the tables of the classes in the modules that it exports (`register=`). The first build compiles the VM, about a minute.
+and the tables of the classes in the modules that it exports (`register=`). The first build compiles the VM, about 45 seconds.
 
 **Speed.** The module's own code runs as fast as in shvm (`bench/vm_jit/dyn.py` as a module: every part within 3%, `dlist` 13.1 against 16.9 ms).
 What crosses costs more, as each name is looked up by its text (release profile, ns, against CPython's): a call of the module's function by the program 83 (19), of
@@ -127,10 +127,10 @@ keeps the way open: the VM's state reached from the context and not in globals, 
 compiled program (578 of 615 print what CPython prints; the 37 others are dynamic code's limits, the same on the VM); damaged images. `--stress`: with a
 collection at every safe point. `tests/border_test.py`: each kind of value both ways.
 
-## 4. The VM on the desktop's collector
+## 4. The VM on the incremental collector
 
 **What differs.** The mini collector stops the program, inside an allocation if need be, and scans the C stack. The
-desktop's ([gc.hpp](../../runtime/include/snakehead/gc/gc.hpp), "The contract") collects only at safe points, step by
+incremental one ([gc.hpp](../../runtime/include/snakehead/gc/gc.hpp), "The contract") collects only at safe points, step by
 step while the program goes on, scans no stack, moves nothing, and has to hear of every reference stored while it marks.
 
 ### Roots
@@ -193,7 +193,7 @@ Nothing in compiled code holds a reference only in a machine register there: eve
 
 A tree program (`Node`s with two fields) that drops 200 trees of 8,191 objects beside a live set, with the JIT:
 
-| live objects | desktop: ns an object | longest pause | mini: ns an object | longest pause |
+| live objects | incremental: ns an object | longest pause | mini: ns an object | longest pause |
 |---|---|---|---|---|
 | none | 22 to 34 | 0.1 to 0.3 ms | 22 to 23 | not measured |
 | 260,000 | 38 to 40 | 0.2 to 0.4 ms | 34 to 50 | 12 ms |
@@ -202,7 +202,7 @@ A tree program (`Node`s with two fields) that drops 200 trees of 8,191 objects b
 
 (Two runs of each; the mini collector's pauses from one, by its own report. Its arena is 64 MiB, and it collected three times in a run.)
 
-`bench/vm_jit` with the JIT, the mini collector's time over the desktop's (the fastest of 7 runs; the geometric mean of the parts):
+`bench/vm_jit` with the JIT, the mini collector's time over the incremental one's (the fastest of 7 runs; the geometric mean of the parts):
 
 | program | | what stands out |
 |---|---|---|
@@ -221,13 +221,13 @@ with 1, 2, 4, 8 and 16 MiB, on a processor with 2 MiB of second-level cache for 
 
 shvm has 164 KB more of text (2.57 to 2.73 MB).
 
-**The choice**: `--gc desktop|mini`, of `snakehead vm`, `repl`, `run` and `build` and of `runtime/vm/build.py`; mini the default (`DEFAULT_GC` in `runtime/vm/profiles.py`) until it is decided otherwise (section 7). A program that holds the
-VM will have the desktop's. With the mini collector the VM's object code is the same as before on a desktop, to the byte, with the JIT and without;
+**The choice**: `--gc incremental|mini`, of `snakehead vm`, `repl`, `run` and `build` and of `runtime/vm/build.py`; mini the default (`DEFAULT_GC` in `runtime/vm/profiles.py`) until it is decided otherwise (section 7). A program that holds the
+VM will have the incremental one. With the mini collector the VM's object code is the same as before on a desktop, to the byte, with the JIT and without;
 on a Cortex-M3 it is 342 bytes smaller.
 
 ### Tests
 
-`build.py --gc desktop --gc-stress` has a whole collection at every safe point, or with `SNAKEHEAD_VM_GC_STEPS` set some small steps, and then **each mark is
+`build.py --gc incremental --gc-stress` has a whole collection at every safe point, or with `SNAKEHEAD_VM_GC_STEPS` set some small steps, and then **each mark is
 checked by a second one** from the roots alone, before anything is freed (the collector's test mode); freed cells are poisoned. `vm_test.py --gc
 checked` runs the VM's tests so.
 
@@ -282,7 +282,7 @@ less certain. The full CI and reviews are not in them.
 | part | what changes | estimate | alone it gives |
 |---|---|---|---|
 | A. the border (built) | the VM linked into a compiled program, class tables, functions, lists in place, the depth | 3 to 5 hours | the feature's trial, whole but for dicts and sets, in a program built with `--gc mini` |
-| B. the VM on the desktop's collector (built) | the collector's question about a word; the VM's stores, roots, nested loops; the JIT's store stencils; `--gc` | 2 to 3 hours | shorter pauses and faster allocation for `snakehead vm`, bundles and the REPL |
+| B. the VM on the incremental collector (built) | the collector's question about a word; the VM's stores, roots, nested loops; the JIT's store stencils; `--gc` | 2 to 3 hours | shorter pauses and faster allocation for `snakehead vm`, bundles and the REPL |
 | C. dicts and sets of `Any`s (built) | in place, as lists | 1 to 2 hours | nothing without A |
 | D. in the product (built) | A on B; the loader (`verify.cpp`, modules registered by name) and the driver; tracebacks of both sides | 2 to 4 hours | the feature |
 

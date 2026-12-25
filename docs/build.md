@@ -457,7 +457,7 @@ board's firmware; the Pico's CMake takes `-DSNAKEHEAD_VM_PROFILE` and `-DSNAKEHE
 | `--caches` | `on`, `off` | tables of what such instructions learnt, by instruction and class (10 KiB on the RP2040) |
 | `--hot-sram` | `on`, `off` | the dispatch loop and its helpers in SRAM (a board's build only) |
 | `--dispatch` | `goto`, `switch` | computed goto, or a `switch` (a compiler without labels as values) |
-| `--gc` | `mini`, `desktop` | the collector (runtime/vm/build.py alone; the default is `DEFAULT_GC` in profiles.py): [memory.md](memory.md), "The two collectors" |
+| `--gc` | `mini`, `incremental` | the collector (runtime/vm/build.py alone; the default is `DEFAULT_GC` in profiles.py): [memory.md](memory.md), "The two collectors" |
 | `--narrow-lists` | `on`, `off` | a list of a fixed-width type at its width (a `list[u8]` one byte an element), or as a list of ints or floats: 45 KB less code on the Cortex-M3 |
 
 | profile | image | quicken | caches | hot-sram | narrow-lists |

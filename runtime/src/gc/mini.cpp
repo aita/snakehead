@@ -458,6 +458,9 @@ void init_arena(void *mem, std::size_t bytes) noexcept
     A->lo = p;
     A->ngran = n;
     A->hi = p + std::size_t{n} * gran;
+#if defined(SNAKEHEAD_GC_MINI_HOST)
+    if (mem != default_arena)   /* (static, so zero already: a large one's bitmaps, unwritten, take no pages and no time at the start) */
+#endif
     std::memset(A->start, 0, std::size_t{A->words} * 16);
     bset(A->start, 0);
     free_push(0, n);
