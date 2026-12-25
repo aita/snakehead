@@ -253,6 +253,10 @@ Object* typed_ref_of(Object* o);
 Word typed_ref_item(Object* o, std::int64_t i);
 // w, an Any, as a value of type t; member: a union's member (of a tuple too), whose dict may be a
 // typed one, held as it is
+// The attributes dynamic code gave o after its __init__, a dict[str, Any], or null (dynamic.inc)
+Object* extra_attrs(Object* o);
+// ... and the attribute of its class there (class C: x = 1), or null
+Word* class_attr_of(Object* o, std::string_view name);
 bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member = false);
 std::string set_text(Object* s);
 [[noreturn]] void throw_key(Word key);
@@ -552,8 +556,12 @@ enum TypeTag : std::uint8_t { T_INT, T_FLOAT, T_BOOL, T_NONE, T_STR, T_LIST, T_D
                                         // one word, the dict (of type a): read as the dict is now
                               T_TYPE,   // a type object: its Descriptor's address (static, or of the image's
                                         // classes: no heap object)
-                              T_KIND = 19 // only ANYIS's: any dict (a: 0), set (1) or frozenset (2), of
+                              T_KIND = 19, // only ANYIS's: any dict (a: 0), set (1) or frozenset (2), of
                                         // whatever types (18: in the image, an Any with its members)
+                              T_UNION = 21,   // only a parameter's: a union, items its members' types
+                              T_PROTOCOL // only a parameter's: a Protocol, a its name's const, items its
+                                        // members (a field: its name's const, 0, its type + 1; a method: its
+                                        // name's, 1 + its parameters, its result's type + 1, then theirs)
 };
 
 struct TypeDesc {
@@ -3734,6 +3742,10 @@ bool eq_takes(const Func* f, Word other)
     if (f->ptypes.size() < 2 || f->ptypes[1] == 0)
         return true;
     const auto& d = f->image->types[f->ptypes[1] - 1];
+    if (d.tag == T_UNION) {
+        Word x;
+        return dyn_to(other, f->image, f->ptypes[1] - 1, &x);
+    }
     return d.tag != T_CLASS || (any_kind(other) == A_OBJ && is_instance(other.p, f->image->classrefs[d.a].desc));
 }
 
@@ -5442,6 +5454,15 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
         } else if (d.tag == 20) {   // a bytes (a: 1) or a bytearray (2), held as an Any word
             d.tag = T_ANY;
             d.a = r.u8();
+        } else if (d.tag == T_UNION || d.tag == T_PROTOCOL) {
+            if (d.tag == T_PROTOCOL)
+                d.a = r.u32();
+            const std::uint32_t n = r.u32();
+            for (std::uint32_t j = 0; j < n && r.error == nullptr; j++) {
+                d.items.push_back(r.u32());
+                if (d.tag == T_UNION && d.items.back() >= nt)
+                    r.error = "a union's member type out of range";
+            }
         } else if (d.tag == 18) {   // a union that may hold a typed dict: an Any with its members' types
             d.tag = T_ANY;
             const std::uint32_t n = r.u32();
@@ -6096,6 +6117,11 @@ void cannot_answer(const VClass* c, std::string_view n, bool dunder)
 
 void reflect_vars(Object* o, Word* r)
 {
+    const auto add_extras = [&] {
+        if (extra_attrs(o) != nullptr)
+            for (const str& k : dict<str, Word>::of_object(static_cast<VDictS*>(extra_attrs(o))).keys())
+                dict<str, Word>::of_object(static_cast<VDictS*>(r->p)).set(k, *dict<str, Word>::of_object(static_cast<VDictS*>(extra_attrs(o))).find(k));
+    };
     const VClass* c = class_of(o);
     if (!c->closed || c->slots) {
         reflect_type_error("vars() argument must have __dict__ attribute");
@@ -6115,6 +6141,7 @@ void reflect_vars(Object* o, Word* r)
             for (std::int64_t j = 0; j < n; j++)
                 put(static_cast<std::uint32_t>(list_at<Int>(fields_of(o)[c->order_slot].p)[j].value()));
         }
+        add_extras();
         return;
     }
     if (!c->has_vars_order) {
@@ -6123,6 +6150,7 @@ void reflect_vars(Object* o, Word* r)
     }
     for (const std::uint32_t i : c->vars_order)
         put(i);
+    add_extras();
 }
 
 }  // namespace
@@ -6574,6 +6602,16 @@ void reflect_native(int op, Word* a, Word* r)
         *r = box_field(fv, c->image, c->field_types[static_cast<std::size_t>(i)]);
     if (i < 0) {
         const std::uint8_t k = member_kind(c, n);
+        // (before what the class has, but a property)
+        if (Object* const more = k == 5 ? nullptr : extra_attrs(o); more != nullptr)
+            if (const Word* v = dict<str, Word>::of_object(static_cast<VDictS*>(more)).find(as_str(a[1]))) {
+                *r = op == 1 ? wi(1) : *v;
+                return;
+            }
+        if (const Word* const v = k != 0 ? nullptr : class_attr_of(o, n); v != nullptr) {   // (dynamic code's x = 1 in a class)
+            *r = op == 1 ? wi(1) : *v;
+            return;
+        }
         if (k != 0) {
             found = k != 4;
             if (k == 5) {

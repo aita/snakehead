@@ -151,6 +151,26 @@ def main() -> None:
             except (OSError, ValueError, TypeError) as e:
                 print(turn, type(e).__name__, str(e).split(": ")[0])
         print(os.path.getsize(path) == size, os.listdir(folder))
+        # a file opened for text that is refused is closed at once: the next one has its descriptor
+        with open(path, "rb") as plain:
+            descriptor = plain.fileno()
+        for turn in range(8):
+            newline, encoding = ("x", "utf-8") if turn < 4 else ("", "no-such-encoding")
+            try:
+                if turn % 4 == 0:
+                    gzip.open(path, "rt", encoding=encoding, newline=newline)
+                elif turn % 4 == 1:
+                    bz2.open(path, "rt", encoding=encoding, newline=newline)
+                elif turn % 4 == 2:
+                    lzma.open(path, "rt", encoding=encoding, newline=newline)
+                else:
+                    zstd.open(path, "rt", encoding=encoding, newline=newline)
+                print("no error")
+            except (ValueError, LookupError) as e:
+                print(turn, type(e).__name__)
+            # (after the clause: CPython's exception holds the file until then)
+            with open(path, "rb") as plain:
+                print(plain.fileno() == descriptor)
         with bz2.BZ2File(path, "w") as closed:
             closed.write(b"x")
         with zstd.ZstdFile(path, "w") as closed_zstd:

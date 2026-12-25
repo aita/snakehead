@@ -217,7 +217,7 @@ JH(h_isinst)
 JH(h_box) { R[opA(ins)] = box_as(R[opB(ins)], im, ip[1], opC(ins) != 0); return 0; }
 JH(h_dynto)
 {
-    const Word v = dyn_convert(R[opB(ins)], im, ip[1], nullptr);
+    const Word v = dyn_convert(R[opB(ins)], im, ip[1], nullptr, static_cast<Given>(opC(ins)));
     if (raised())
         return 1;
     R[opA(ins)] = v;

@@ -1279,6 +1279,15 @@ std::string type_text(const Image* im, std::uint32_t t)
     case T_OPT: return type_text(im, d.a) + " | None";
     case T_ANY: return d.a != 0 ? (d.a == 1 ? "bytes" : "bytearray") : d.items.size() == 1 ? type_text(im, d.items[0]) : "Any";
     case T_ENUM: return as_str_text(im->consts[d.a]);
+    case T_FUNC: return "Callable";
+    case T_PROTOCOL: return as_str_text(im->consts[d.a]);
+    case T_UNION: {
+        std::string t;
+        for (const std::uint32_t x : d.items)
+            t += (t.empty() ? "" : " | ") + type_text(im, x);
+        return t;
+    }
+    case T_KIND: return d.a == 0 ? "dict" : d.a == 1 ? "set" : "frozenset";
     default: return "this type";
     }
 }
@@ -1298,6 +1307,74 @@ const snakehead::gc::Type* list_storage(const Image* im, std::uint32_t elem)
 
 Word dyn_aslist(Word v);
 
+const VClass* script_class(Word w);
+const Func* find_method(const VClass* c, std::string_view name);
+int field_of(const VClass* c, std::string_view name);
+
+// whether w's class has the members of the Protocol d, each of the same types
+bool has_members(Word w, const Image* im, const TypeDesc& d)
+{
+    const VClass* c = script_class(w);
+    if (c == nullptr)
+        return false;
+    for (std::size_t i = 0; i + 2 < d.items.size();) {
+        const str text = as_str(im->consts[d.items[i]]);
+        const std::string_view name = text.view();
+        const std::uint32_t n = d.items[i + 1], type = d.items[i + 2];
+        i += 3;
+        if (n == 0) {
+            const int f = field_of(c, name);
+            if (f < 0 || c->image != im || c->field_types[static_cast<std::size_t>(f)] + 1 != type)
+                return false;
+            continue;
+        }
+        const Func* f = find_method(c, name);
+        if (f == nullptr || f->image != im || f->nparams != n || f->rtype != type)
+            return false;
+        for (std::uint32_t j = 1; j < n; j++)
+            if (f->ptypes[j] != d.items[i++])
+                return false;
+    }
+    return true;
+}
+
+// An Any word where a union is expected: the first member that takes it. The union's word is an
+// Any, so what is no list, dict or function stays as it is.
+bool union_takes(Word w, const Image* im, const TypeDesc& d, Word* out, bool member)
+{
+    bool has_int = false, has_float = false;
+    for (const std::uint32_t t : d.items) {
+        *out = w;
+        switch (im->types[t].tag) {
+        case T_TUPLE: case T_TUPOF: {
+            Word x;
+            if (dyn_to(w, im, t, &x, member)) {
+                *out = as_tuple_w(w);
+                return true;
+            }
+            break;
+        }
+        case T_LIST: case T_DICT: case T_FUNC: case T_GEN: case T_CLASS: case T_EXC: case T_PROTOCOL:
+            if (dyn_to(w, im, t, out, member))
+                return true;
+            break;
+        case T_TYPE:
+            if (is_typebox(w))
+                return true;
+            break;
+        default:
+            has_int = has_int || im->types[t].tag == T_INT;
+            has_float = has_float || im->types[t].tag == T_FLOAT;
+            if (any_isinstance(w, im, false, t))
+                return true;
+        }
+    }
+    if (!has_float || has_int || any_kind(w) != A_INT)
+        return false;
+    *out = box_float(to_float(any_Int(w)));
+    return true;
+}
+
 // An Any word where a value of type t is expected (DYNTO, a parameter of a dynamic call): the
 // typed word, a float taking an int, an Optional taking None. False when it holds another type.
 bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member)
@@ -1307,6 +1384,8 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member)
     *out = w;
     switch (d.tag) {
     case T_ANY: return fits_any(w, d);
+    case T_UNION: return union_takes(w, im, d, out, member);
+    case T_PROTOCOL: return has_members(w, im, d);
     case T_INT:
         if (k == A_INT) { *out = wI(any_Int(w)); return true; }
         if (k == A_BOOL) { *out = wi(w.u == anyw::true_ ? 1 : 0); return true; }
@@ -1400,7 +1479,7 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member)
         if (k != A_OBJ || !is_tuple_object(w.p))
             return false;
         const TypeTag e = im->types[d.a].tag;
-        const ListKind kind = e == T_INT ? K_I : e == T_FLOAT ? K_F : e == T_BOOL ? K_B : e == T_ANY ? K_W : K_R;
+        const ListKind kind = e == T_INT ? K_I : e == T_FLOAT ? K_F : e == T_BOOL ? K_B : e == T_ANY || e == T_UNION ? K_W : K_R;
         Object* l = new_list(kind);
         for (std::int64_t i = 0; i < tuple_size(w.p); i++) {
             Word x;
@@ -1434,6 +1513,12 @@ void lend_word(Word w, const Image* im, std::uint32_t t, Word out, Given how)
         return;
     switch (d.tag) {
     case T_OPT: return lend_word(w, im, d.a, out, how);
+    case T_UNION:   // the member it was converted to (union_takes: the first)
+        for (const std::uint32_t m : d.items)
+            if (Word x; im->types[m].tag == T_LIST && any_kind(out) == A_OBJ && list_storage(im, im->types[m].a) == out.p->type
+                        && dyn_to(w, im, m, &x))
+                return lend_word(w, im, m, out, how);
+        return;
     case T_LIST: {
         const std::string type = type_text(im, t);
         const TypeTag e = im->types[d.a].tag;
@@ -2647,6 +2732,15 @@ Word* class_attr(const VClass* c, std::string_view name)
     const int i = class_attr_place(c, name);
     return i < 0 ? nullptr : linker.globals[static_cast<std::size_t>(i)].second;
 }
+
+Object* extra_attrs(Object* o)
+{
+    const VClass* c = class_of(o);
+    const int a = field_of(c, "<attrs>");
+    return a < 0 ? nullptr : fields_of(o)[a].p;
+}
+
+Word* class_attr_of(Object* o, std::string_view name) { return class_attr(class_of(o), name); }
 
 // the attributes an object of dynamic code was given after __init__ (its "<attrs>" field, a dict
 // once one is set): the one named, or null

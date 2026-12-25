@@ -3,6 +3,7 @@
 Windows neither CPython nor Snakehead has them, and the program says so.)"""
 from __future__ import annotations
 
+import errno
 import os
 import sys
 from collections.abc import Callable
@@ -43,7 +44,7 @@ def main() -> None:
     try:
         os.pread(r, 1, 0)
     except OSError as e:
-        print("a pipe", e)
+        print("a pipe", e.errno == errno.ESPIPE)   # (its text is the C library's)
     os.close(r)
     os.close(w)
     os.remove(PATH)

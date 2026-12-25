@@ -94,6 +94,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   printed until there, and what waited, is not written.
 - An error of the standard output is raised by `print()`'s next safe point (the loop's next turn, the next
   call), not inside `print()`; one that the program's end finds gives CPython's line and status 120.
+- Status 120 is also what a program ends with that caught the error of a `sys.stdout.write()` of a text larger than the
+  buffer, where CPython, which keeps nothing of such a text, ends with 0.
 - `shutil.rmtree(onexc=...)` calls `onexc` after the rest is removed, not as each failure comes.
 - `print(x, file=EXPR)` makes the text of `x` (its `str()`) before `EXPR` is evaluated, CPython after it; the
   values themselves are evaluated first in both.
@@ -234,7 +236,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   These refuse programs that no difference would have shown in: the compiler does not know that nobody looks at `xs` again.
   Without an error: a change that typed code makes in a later call to a list it kept (`s = Stack(xs)`, then `s.push(1)`:
   `xs` does not have the 1), and one that it makes to a list a dynamic function returned, if that function's module holds
-  the list too.
+  the list too; and a change that dynamic code itself makes to typed code's new list (`s.items.append(1)`, or the list a
+  typed function gave back), which `xs` does not have either.
 - A dict that dynamic code made is a copy too where typed code reads it as a `dict[str, Any]`, a dict nested in
   one it was given among them (`s = make()["s"]`, then `isinstance(s, dict)`): each read of `s` makes one, so
   `s["n"] = 3` is lost, without an error. Change it in dynamic code, or build a `dict[str, Any]` of your own
@@ -496,8 +499,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   no `__format__` of its own or inherited (even where a subclass has one), a union or a
   `T | None` printed alone whose `__str__` may raise or formatted where its class has a
   `__format__`, `yield` with a range over a computed stop, `__post_init__` in a frozen
-  dataclass, `return NotImplemented` in `__eq__` where it can be reached (it reads as False;
-  CPython falls back to identity). A float field that is nan makes two dataclasses unequal
+  dataclass. A float field that is nan makes two dataclasses unequal
   even when CPython finds the same float object in both (its identity check); the same object
   is equal to itself. Static and class methods and properties: `cls(*args)`, `cls(...)` in a
   generic class, a static or class method called on a class deriving from a host class, one

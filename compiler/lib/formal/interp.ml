@@ -612,10 +612,44 @@ let rec nested_view (t : ty) =
   | TAny
   | TType _
   | TLiteral _ | TMaybe _ -> false
+(* a frozenset is a set here, whose text only its type tells apart *)
+let rec has_frozen (t : ty) =
+  match t with
+  | TFrozenSet _ -> true
+  | TDictView (_, k, v) -> has_frozen k || has_frozen v
+  | TList t | TTupleOf t | TOptional t | TSet t -> has_frozen t
+  | TTuple ts | TUnion ts -> List.exists has_frozen ts
+  | TDict (k, v) -> has_frozen k || has_frozen v
+  | TInt
+  | TFloat
+  | TBool
+  | TStr
+  | TBytes
+  | TByteArray
+  | TArray _
+  | TNone
+  | TClass _
+  | TIter _
+  | TGen _
+  | TCoro _
+  | TJob _
+  | TExecutor
+  | TExcType
+  | TTraceback
+  | TEnum _
+  | TFixed _
+  | TFunc _
+  | TVar _
+  | TAny
+  | TType _
+  | TLiteral _ | TMaybe _ -> false
 let view_text (e : expr) (v : F.expr) =
   match e.ty with
   | TDictView (w, _, _) -> F.Format [ str (dview_name w ^ "("); F.X (F.XShow true, [ view_list w v ]); str ")" ]
   | t when nested_view t -> outside "a dict view shown inside a %s" (ty_name t)
+  | TFrozenSet t when (match[@warning "-4"] v with F.Local _ | F.Global _ -> true | _ -> false) && not (has_frozen t) ->
+    F.Format [ str "frozenset("; F.IfExp (xp (F.PCmp F.Eq0) [ xp F.PLen [ v ]; F.Int Z.zero ], str "", F.X (F.XShow false, [ v ])); str ")" ]
+  | t when has_frozen t -> outside "a frozenset shown inside a %s" (ty_name t)
   | TInt
   | TFloat
   | TBool
@@ -2221,6 +2255,7 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
   | StrOf, [ a ] when (match a.ty with TDictView _ -> true | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TArray _ | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _ | TMaybe _) -> false) -> view_text a (List.hd (raw_vs ()))
   | ReprOf, [ a ] when (match a.ty with TDictView _ -> true | (TInt | TFloat | TBool | TStr | TBytes | TByteArray | TArray _ | TNone | TList _ | TTuple _ | TTupleOf _ | TClass _ | TOptional _ | TIter _ | TGen _ | TCoro _ | TJob _ | TExecutor | TDict _ | TSet _ | TFrozenSet _ | TExcType | TTraceback | TEnum _ | TFixed _ | TFunc _ | TVar _ | TUnion _ | TAny | TType _ | TLiteral _ | TMaybe _) -> false) -> view_text a (List.hd (raw_vs ()))
   | (StrOf | ReprOf), [ { ty = TInt; _ } ] -> F.X (F.XShow false, List.map (short_int ctx pre) (vs ()))
+  | (StrOf | ReprOf), [ a ] when has_frozen a.ty -> view_text a (spill ctx pre (List.hd (vs ())))
   | StrOf, [ _ ] -> F.X (F.XShow false, vs ())
   | ReprOf, [ { ty = TType _; _ } ] -> List.hd (vs ())   (* a type's text is its repr *)
   | ReprOf, [ _ ] -> F.X (F.XShow true, vs ())
@@ -6162,11 +6197,12 @@ and translate_plain env (k : key) : F.func =
         let test = if kind = "filter" then truth (F.X (F.XCallV, [ extra; F.Local (x 0) ])) else truth (F.Local (x 0)) in
         ([ F.While (F.Bool true, take 0 @ [ F.If (test, [ F.Break ], []) ]) ], F.Local (x 0), [])
       | _ -> (List.concat (List.init n take), result, after) in
+    (* a StopIteration of the function's own ends the iteration, as whoever asks __next__ takes it; the next step goes on *)
+    let ends steps = if kind = "map" || kind = "filter" then [ F.Try (steps, [ ([ xb "StopIteration" ], done_) ], [], []) ] else steps in
     { F.fparams = [ F.TNone; F.TNone; F.TNone ]; fextra = List.init (n + 2) (fun _ -> F.TNone); fret = F.TNone;
       fbody = [ F.If (xp (F.PCmp F.Eq0) [ F.Local 1; int 1 ], [ F.ExprStmt (xp F.PSetItem [ g; int 1; int (-1) ]); raise_ (F.Local 2) ], []);
                 F.If (xp (F.PCmp F.Eq0) [ xp F.PGetItem [ g; int 1 ]; int (-1) ], [ F.Return (Some (xp F.PTuple [ F.Bool false; F.None_ ])) ], []) ]
-              @ take_all
-              @ [ F.Assign (t, result) ] @ after
+              @ ends (take_all @ [ F.Assign (t, result) ]) @ after
               @ [ F.Return (Some (xp F.PTuple [ F.Bool true; F.Local t ])) ] }
   | KF32 ->
     let t = 1 and r = 2 in
