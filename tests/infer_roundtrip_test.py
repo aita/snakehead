@@ -64,6 +64,7 @@ BY_DESIGN_PROTOCOL = "by design: a Protocol parameter or result; inference write
 BY_DESIGN_BASE = "by design: a parameter hinted as a base class (BinaryIO, IO[str]) that the calls pass its subclasses for: inference writes the class the calls pass, or finds no one class"
 NEXT_UNHINTED = "a class's __next__ without its result's hint: the hint gives the item type of the iteration over the class, which is needed before inference runs (Syntax.Iterclass)"
 BY_DESIGN_ONE_INSTANCE = "by design: a generic hint whose function is called with one instance; inference writes that instance's concrete types"
+BY_DESIGN_DYNAMIC = "by design: in a dynamic module a name without a hint may stay an Any"
 BY_DESIGN_ABSTRACT = "by design: an abstract method's body (`...`, raise) gives no types; its hints declare what the overrides implement"
 STORED_AS_ANY = "an unannotated parameter stored where Any is written: the type parameter inference writes for it cannot be stored as Any yet"
 WITH_UNHINTED = "`with` on a class whose __enter__/__exit__ have no hints: they are never called directly, so never inferred (D7)"
@@ -156,6 +157,14 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/isinstance_generic_below.py::G.__init__": GENERIC_CLASSES,
     "tests/cases/isinstance_generic_below.py::num": FUNCTION_VALUES,
     "tests/cases/isinstance_generic_below.py::kind": NARROWED_UNIONS,
+    "tests/cases/abstract_class_methods.py::A.make": BY_DESIGN_ABSTRACT,
+    "tests/cases/abstract_class_methods.py::A.p": BY_DESIGN_ABSTRACT,
+    "tests/cases/abstract_class_methods.py::A.s": BY_DESIGN_ABSTRACT,
+    "tests/cases/dyn_eq_object.py::Named.__eq__": BY_DESIGN_DYNAMIC,
+    "tests/cases/dyn_eq_object.py::Named.__hash__": BY_DESIGN_DYNAMIC,
+    "tests/cases/dyn_eq_object.py::Louder.__eq__": BY_DESIGN_DYNAMIC,
+    "tests/cases/dyn_eq_object.py::Louder.__hash__": BY_DESIGN_DYNAMIC,
+    "tests/cases/dyn_eq_object.py::Declines.__eq__": BY_DESIGN_DYNAMIC,
     "tests/cases/log_values_raise.py::Leaves.__repr__": BY_DESIGN_RAISE_ONLY,
     "tests/cases/log_values_raise.py::Fails.__repr__": BY_DESIGN_RAISE_ONLY,
     "tests/cases/iterators_after_arguments.py::It.__next__": NEXT_UNHINTED,
