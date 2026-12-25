@@ -913,6 +913,7 @@ MINI_ARENA = 256 << 10
 STRESS_NOT_RUN: dict[str, str] = {
     "set_of_objects_hashes": "it checks its own time, with 50,000 objects live at every collection",
     "identity_numbers": "its 60,000 objects, marked at every collection, take more than ten minutes",
+    "suspended_at_end": "a hundred thousand objects live at every collection: more than ten minutes",
 }
 
 # Programs that are not run on Windows, and why

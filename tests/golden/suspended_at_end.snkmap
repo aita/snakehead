@@ -1,0 +1,48 @@
+snakehead-sourcemap 1
+file _snakehead_heap.cppm ../../stdlib/_snakehead_heap.py
+file _snakehead_heap.impl.cpp ../../stdlib/_snakehead_heap.py
+24 63 def collect_for(us: int) -> bool:
+file suspended_at_end.cppm suspended_at_end.py
+21 8 class Node:
+39 14 def gen(name: str) -> Iterator[int]:
+file suspended_at_end.impl.cpp suspended_at_end.py
+23 9 def __init__(self, n: int, after: "Optional[Node]") -> None:
+25 10 self.n = n
+26 11 self.after = after
+51 16 yield 1
+61 17 yield 2
+c 46 73 14 gen
+90 15 try:
+100 19 print("finally", name)
+108 15 try:
+c 77 118 14 gen
+171 22 def chain(n: int) -> Optional[Node]:
+176 23 head: Optional[Node] = None
+179 24 for i in range(n):
+192 25 head = Node(i, head)
+198 24 for i in range(n):
+202 25 head = Node(i, head)
+206 26 return head
+f 172 207 22 chain
+211 29 def begin_mark() -> None:
+216 31 for _ in range(50):
+219 32 chain(3000)
+223 33 if not collect_for(1):
+226 34 break
+f 212 229 29 begin_mark
+232 37 def work() -> int:
+238 38 a, b = gen("local a"), gen("local b")   # (roots, which the mark takes first)
+247 39 t = next(a) + next(b)
+257 40 begin_mark()
+259 41 return t
+f 233 260 37 work
+263 5 from snakehead import collect_for
+268 44 first = gen("global first")
+269 45 next(first)
+272 46 last = gen("global last")
+273 47 next(last)
+277 48 held = chain(100000)
+281 49 print("end")
+283 50 work()
+f 264 285 1 <module>
+288 5 from snakehead import collect_for

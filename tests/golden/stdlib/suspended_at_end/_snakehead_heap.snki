@@ -1,0 +1,5 @@
+snakehead-interface 1
+module _snakehead_heap (../../stdlib/_snakehead_heap.py)
+imports 
+def collect_for(us: int) -> bool: may raise KeyboardInterrupt; noalloc
+cpp-interface e19488a61bd4934b7f6ae98ab987d832
