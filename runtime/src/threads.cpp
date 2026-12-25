@@ -1066,6 +1066,7 @@ void end_marking(Record& me, bool whole)
         const snakehead::gc::Status st = snakehead::gc::shared_mark_end(
             regions, whole || cut_ends.load(std::memory_order_relaxed) >= most_cut_ends ? ~std::uint64_t{0} : end_marks, stress, &ended, &in_stop);
         World& w = world();
+        const std::lock_guard<std::mutex> hold(w.lock);   // (a host in its wait may be reading them: pause_stats)
         w.stats.marked_in_stop += in_stop;
         if (ended) {
             w.stats.cycles += 1;
