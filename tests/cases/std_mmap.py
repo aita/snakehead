@@ -41,6 +41,9 @@ def reads(m: mmap.mmap) -> None:
         error("item", lambda: m[i])
     print(m.find(b"o"), m.find(b"o", 5), m.find(b"o", -3), m.find(b"zz"), m.find(b"o\nw"), m.find(b"c", 0, 14), m.find(b""))
     print(m.rfind(b"o"), m.rfind(b"o", 0, 5), m.rfind(b"zz"), m.find(b"abc", -3))
+    for far in (2**63, -(2**63) - 1):
+        error("find", lambda: m.find(b"a", far))
+        error("rfind", lambda: m.rfind(b"a", 0, far))
     print(m.tell(), m.read(3), m.readline(), m.readline(), m.read(), m.read(), m.readline(), m.tell())
     print(m.seek(0), m.read_byte(), m.tell(), m.seek(-1, 2), m.read_byte(), m.seek(3), m.seek(2, 1), m.read(4), m.find(b"o"))
     error("read byte", lambda: (m.seek(0, 2), m.read_byte())[1])

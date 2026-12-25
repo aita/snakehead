@@ -46,16 +46,34 @@ struct lambda_closure_0 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L46: lambda:
+// L45: lambda:
 struct lambda_closure_1 {
+    ::snk::mmap::mmap* m;
+    snakehead::Cell<snakehead::Int>* far_;
+    snakehead::Any operator()();
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+// L46: lambda:
+struct lambda_closure_2 {
+    ::snk::mmap::mmap* m;
+    snakehead::Cell<snakehead::Int>* far_;
+    snakehead::Any operator()();
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+// L49: lambda:
+struct lambda_closure_3 {
     ::snk::mmap::mmap* m;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L48: lambda:
-struct lambda_closure_2 {
+// L51: lambda:
+struct lambda_closure_4 {
     ::snk::mmap::mmap* m;
     snakehead::Cell<snakehead::Int>* at;
     snakehead::Cell<snakehead::Int>* whence;
@@ -67,31 +85,15 @@ struct lambda_closure_2 {
 // L38: def reads(m: mmap.mmap) -> None:
 void reads(::snk::mmap::mmap* m);
 
-// L56: lambda:
-struct lambda_closure_3 {
+// L59: lambda:
+struct lambda_closure_5 {
     ::snk::mmap::mmap* m;
     void operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L56: lambda:
-struct lambda_closure_4 {
-    ::snk::mmap::mmap* m;
-    snakehead::Any operator()();
-
-    void trace_fields(snakehead::Tracer& t) const;
-};
-
-// L58: lambda:
-struct lambda_closure_5 {
-    ::snk::mmap::mmap* m;
-    snakehead::Any operator()();
-
-    void trace_fields(snakehead::Tracer& t) const;
-};
-
-// L61: lambda:
+// L59: lambda:
 struct lambda_closure_6 {
     ::snk::mmap::mmap* m;
     snakehead::Any operator()();
@@ -99,7 +101,7 @@ struct lambda_closure_6 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L62: lambda:
+// L61: lambda:
 struct lambda_closure_7 {
     ::snk::mmap::mmap* m;
     snakehead::Any operator()();
@@ -107,7 +109,7 @@ struct lambda_closure_7 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L63: lambda:
+// L64: lambda:
 struct lambda_closure_8 {
     ::snk::mmap::mmap* m;
     snakehead::Any operator()();
@@ -115,10 +117,10 @@ struct lambda_closure_8 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L66: lambda:
+// L65: lambda:
 struct lambda_closure_9 {
     ::snk::mmap::mmap* m;
-    void operator()();
+    snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -131,26 +133,26 @@ struct lambda_closure_10 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L52: def writes(m: mmap.mmap) -> None:
+// L69: lambda:
+struct lambda_closure_11 {
+    ::snk::mmap::mmap* m;
+    void operator()();
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+// L69: lambda:
+struct lambda_closure_12 {
+    ::snk::mmap::mmap* m;
+    snakehead::Any operator()();
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+// L55: def writes(m: mmap.mmap) -> None:
 void writes(::snk::mmap::mmap* m);
 
-// L73: lambda:
-struct lambda_closure_11 {
-    snakehead::Int fd;
-    snakehead::Any operator()();
-
-    void trace_fields(snakehead::Tracer& t) const;
-};
-
-// L74: lambda:
-struct lambda_closure_12 {
-    snakehead::Int fd;
-    snakehead::Any operator()();
-
-    void trace_fields(snakehead::Tracer& t) const;
-};
-
-// L75: lambda:
+// L76: lambda:
 struct lambda_closure_13 {
     snakehead::Int fd;
     snakehead::Any operator()();
@@ -158,7 +160,7 @@ struct lambda_closure_13 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L76: lambda:
+// L77: lambda:
 struct lambda_closure_14 {
     snakehead::Int fd;
     snakehead::Any operator()();
@@ -166,15 +168,8 @@ struct lambda_closure_14 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L77: lambda:
-struct lambda_closure_15 {
-    snakehead::Any operator()();
-
-    void trace_fields(snakehead::Tracer&) const;
-};
-
 // L78: lambda:
-struct lambda_closure_16 {
+struct lambda_closure_15 {
     snakehead::Int fd;
     snakehead::Any operator()();
 
@@ -182,49 +177,56 @@ struct lambda_closure_16 {
 };
 
 // L79: lambda:
-struct lambda_closure_17 {
+struct lambda_closure_16 {
     snakehead::Int fd;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
+// L80: lambda:
+struct lambda_closure_17 {
+    snakehead::Any operator()();
+
+    void trace_fields(snakehead::Tracer&) const;
+};
+
 // L81: lambda:
 struct lambda_closure_18 {
+    snakehead::Int fd;
+    snakehead::Any operator()();
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+// L82: lambda:
+struct lambda_closure_19 {
+    snakehead::Int fd;
+    snakehead::Any operator()();
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+// L84: lambda:
+struct lambda_closure_20 {
     ::snk::mmap::mmap* m;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L72: def made(fd: int) -> None:
+// L75: def made(fd: int) -> None:
 void made(snakehead::Int fd);
 
-// L90: lambda:
-struct lambda_closure_19 {
-    ::snk::mmap::mmap* r;
-    snakehead::Any operator()();
-
-    void trace_fields(snakehead::Tracer& t) const;
-};
-
-// L91: lambda:
-struct lambda_closure_20 {
-    ::snk::mmap::mmap* r;
-    snakehead::Any operator()();
-
-    void trace_fields(snakehead::Tracer& t) const;
-};
-
-// L92: lambda:
-struct lambda_closure_21 {
-    ::snk::mmap::mmap* p;
-    snakehead::Any operator()();
-
-    void trace_fields(snakehead::Tracer& t) const;
-};
-
 // L93: lambda:
+struct lambda_closure_21 {
+    ::snk::mmap::mmap* r;
+    snakehead::Any operator()();
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+// L94: lambda:
 struct lambda_closure_22 {
     ::snk::mmap::mmap* r;
     snakehead::Any operator()();
@@ -232,15 +234,15 @@ struct lambda_closure_22 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L94: lambda:
+// L95: lambda:
 struct lambda_closure_23 {
-    ::snk::mmap::mmap* r;
-    void operator()();
+    ::snk::mmap::mmap* p;
+    snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L94: lambda:
+// L96: lambda:
 struct lambda_closure_24 {
     ::snk::mmap::mmap* r;
     snakehead::Any operator()();
@@ -248,42 +250,42 @@ struct lambda_closure_24 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L86: def accesses(fd: int, m: mmap.mmap) -> None:
+// L97: lambda:
+struct lambda_closure_25 {
+    ::snk::mmap::mmap* r;
+    void operator()();
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+// L97: lambda:
+struct lambda_closure_26 {
+    ::snk::mmap::mmap* r;
+    snakehead::Any operator()();
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+// L89: def accesses(fd: int, m: mmap.mmap) -> None:
 void accesses(snakehead::Int fd, ::snk::mmap::mmap* m);
 
-// L108: lambda:
-struct lambda_closure_25 {
-    ::snk::snakehead_memoryview::memoryview* v;
-    snakehead::Any operator()();
-
-    void trace_fields(snakehead::Tracer& t) const;
-};
-
-// L109: lambda:
-struct lambda_closure_26 {
-    ::snk::snakehead_memoryview::memoryview* v;
-    snakehead::Any operator()();
-
-    void trace_fields(snakehead::Tracer& t) const;
-};
-
-// L116: lambda:
+// L111: lambda:
 struct lambda_closure_27 {
-    ::snk::mmap::mmap* m;
+    ::snk::snakehead_memoryview::memoryview* v;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L120: lambda:
+// L112: lambda:
 struct lambda_closure_28 {
-    ::snk::mmap::mmap* m;
+    ::snk::snakehead_memoryview::memoryview* v;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L125: lambda:
+// L119: lambda:
 struct lambda_closure_29 {
     ::snk::mmap::mmap* m;
     snakehead::Any operator()();
@@ -291,7 +293,7 @@ struct lambda_closure_29 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L126: lambda:
+// L123: lambda:
 struct lambda_closure_30 {
     ::snk::mmap::mmap* m;
     snakehead::Any operator()();
@@ -299,7 +301,7 @@ struct lambda_closure_30 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L127: lambda:
+// L128: lambda:
 struct lambda_closure_31 {
     ::snk::mmap::mmap* m;
     snakehead::Any operator()();
@@ -307,7 +309,7 @@ struct lambda_closure_31 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L128: lambda:
+// L129: lambda:
 struct lambda_closure_32 {
     ::snk::mmap::mmap* m;
     snakehead::Any operator()();
@@ -315,7 +317,7 @@ struct lambda_closure_32 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L129: lambda:
+// L130: lambda:
 struct lambda_closure_33 {
     ::snk::mmap::mmap* m;
     snakehead::Any operator()();
@@ -323,7 +325,7 @@ struct lambda_closure_33 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L130: lambda:
+// L131: lambda:
 struct lambda_closure_34 {
     ::snk::mmap::mmap* m;
     snakehead::Any operator()();
@@ -331,15 +333,15 @@ struct lambda_closure_34 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L131: lambda:
+// L132: lambda:
 struct lambda_closure_35 {
     ::snk::mmap::mmap* m;
-    void operator()();
+    snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L131: lambda:
+// L133: lambda:
 struct lambda_closure_36 {
     ::snk::mmap::mmap* m;
     snakehead::Any operator()();
@@ -347,21 +349,37 @@ struct lambda_closure_36 {
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L132: lambda:
+// L134: lambda:
 struct lambda_closure_37 {
+    ::snk::mmap::mmap* m;
+    void operator()();
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+// L134: lambda:
+struct lambda_closure_38 {
+    ::snk::mmap::mmap* m;
+    snakehead::Any operator()();
+
+    void trace_fields(snakehead::Tracer& t) const;
+};
+
+// L135: lambda:
+struct lambda_closure_39 {
     ::snk::mmap::mmap* r;
     snakehead::Any operator()();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L103: def views(fd: int, m: mmap.mmap) -> None:
+// L106: def views(fd: int, m: mmap.mmap) -> None:
 void views(snakehead::Int fd, ::snk::mmap::mmap* m);
 
-// L139: def total(m: mmap.mmap) -> int:
+// L142: def total(m: mmap.mmap) -> int:
 snakehead::Int total(::snk::mmap::mmap* m);
 
-// L145: def main() -> None:
+// L148: def main() -> None:
 void main();
 
 // std_mmap.py's top, which the initialisation runs.

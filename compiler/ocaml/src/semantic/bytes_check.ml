@@ -233,9 +233,9 @@ let fromhex (chk : chk) loc (t : ty) (args : A.expr list) (kws : A.keyword list)
 (* int.from_bytes(b[i : i + 4], "little"): those bytes of [b] read as a word where they are all there, else [whole],
    the call as written. For a bytes (which no thread changes) in a local, a width of 1 to 8 (as many as an int
    that wraps holds) and a constant order. *)
-let word hold (source : expr) (byteorder : expr) (is_signed : expr) (whole : expr) : expr =
+let word ~own hold (source : expr) (byteorder : expr) (is_signed : expr) (whole : expr) : expr =
   let loc = whole.loc in
-  let plain, again = Struct_expand.(plain, again) in
+  let plain, again = Struct_expand.(plain ~own, again) in
   let widest signed = if !Syntax.Int_mode.bigint then 8L else Int64.of_int ((Syntax.Int_mode.word_bits () / 8) - if signed then 0 else 1) in
   let split (x : expr) = match x.e with
     | Int n -> (None, n)
@@ -278,7 +278,7 @@ let maketrans (chk : chk) loc (t : ty) (args : A.expr list) (kws : A.keyword lis
 
 (* int.from_bytes(bytes, byteorder="big", *, signed=False) of a bytes-like object or of ints, which are
    made a bytes first as CPython does; the arguments are evaluated as written *)
-let int_from_bytes (chk : chk) hold loc (args : A.expr list) (kws : A.keyword list) =
+let int_from_bytes (chk : chk) ~own hold loc (args : A.expr list) (kws : A.keyword list) =
   let what = "int.from_bytes()" in
   if List.length args > 2 then error loc "%s takes at most 2 positional arguments" what;
   let slots = bind loc what [ "bytes"; "byteorder"; "signed" ] args kws in
@@ -301,7 +301,7 @@ let int_from_bytes (chk : chk) hold loc (args : A.expr list) (kws : A.keyword li
         | None -> error a.loc "%s of a %s is not supported (bytes, bytearray or a list of ints is)" what (ty_name x.ty)) in
   let byteorder = typed 1 TStr (Str "big") in
   let signed = typed 2 TBool (Bool false) in
-  word hold source byteorder signed @@
+  word ~own hold source byteorder signed @@
   call_rt_ (runtime ~fails:true ~allocates:(Some "may allocate a big int") (CFunc "snakehead::int_from_bytes")) TInt loc
     [ source; byteorder; signed ] (order @ List.filter (fun i -> not (List.mem i order)) [ 0; 1; 2 ])
 

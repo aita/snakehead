@@ -5,4 +5,4 @@ def check_signals() -> None: may raise Exception; may allocate
 def taken(n: int) -> bytes: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError; may allocate; escapes n
 def _text(code: int) -> str: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate; escapes code
 def os_error(code: int) -> OSError: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate; escapes code
-cpp-interface 1103243473d379d991fba764e8f558d0
+cpp-interface 38bb4d3d711ffbfcc82793b2c68c9d27

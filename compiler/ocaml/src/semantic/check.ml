@@ -1020,7 +1020,7 @@ and operand_value fs ?expected loc op (a : A.expr) (x : expr) (b : A.expr) =
   (* what nothing else may assign between the reads: a constant, or a local no other function and
      no thread has *)
   let rec settled (y : expr) = match y.e with
-    | Local v -> not (module_var fs v) && not v.boxed && not (Hashtbl.mem fs.cells v.vname) && not (List.mem v.vname fs.nonlocals)
+    | Local v -> own_local fs v
     | Field _ -> false
     | Widen z | UnionGet (z, _) | NotNone (z, _) | NarrowedAs (z, _, None, _) -> settled z
     | _ -> plain_read y in
@@ -4966,6 +4966,10 @@ and print_to_file fs loc (f : A.expr) (args : A.expr list) (kws : A.keyword list
 
 (* Whether [v] is a module variable: one the module's top assigns too, while the top is checked
    (it is the module's, Hir.var.vglobal, only after: module_init) *)
+(* A local that no other function and no thread assigns: read twice, it gives the same *)
+and own_local fs (v : var) =
+  not (module_var fs v) && not v.boxed && not (Hashtbl.mem fs.cells v.vname) && not (List.mem v.vname fs.nonlocals)
+
 and module_var fs (v : var) =
   v.vglobal <> None
   || (match !top_scope with Some t -> t == fs && Hashtbl.fold (fun _ (w : var) found -> found || w == v) t.vars false | None -> false)
@@ -6975,7 +6979,7 @@ and struct_call fs loc home name layout args (kws : A.keyword list) =
       | None -> mk (Call (Func fn, xs, order)) fn.fsig.ret loc)
     | _ -> error loc "internal error: stdlib/struct.py has no %s" f in
   let hold what x = let v, s = hold_hidden fs loc ("struct_" ^ what) loc x in (mk (Local v) v.vty loc, s) in
-  Struct_expand.expand { call; hold } loc name layout (List.map (fun a -> as_bound (check_expr fs a)) args)
+  Struct_expand.expand { call; hold; own = own_local fs } loc name layout (List.map (fun a -> as_bound (check_expr fs a)) args)
 
 (* A call of global [n]: an Enum (by value), a function, a class's constructor. *)
 and call_global fs ?expected loc n args kws =
@@ -7189,7 +7193,7 @@ and call_attribute fs loc (f : A.expr) (base : A.expr) attr args kws =
   | A.Name (("bytes" | "bytearray") as n) when attr = "maketrans" && builtin_name fs n && not (dynamic_now ()) ->
     Bytes_check.maketrans (fun ?expected a -> check_expr fs ?expected a) loc (if n = "bytes" then TBytes else TByteArray) args kws
   | A.Name "int" when attr = "from_bytes" && builtin_name fs "int" && not (dynamic_now ()) ->
-    Bytes_check.int_from_bytes (fun ?expected a -> check_expr fs ?expected a)
+    Bytes_check.int_from_bytes (fun ?expected a -> check_expr fs ?expected a) ~own:(own_local fs)
       (fun what x -> let v, s = hold_hidden fs loc ("bytes_" ^ what) loc x in (mk (Local v) v.vty loc, s)) loc
       (List.mapi (fun i a -> if i = 0 then ints_source fs a else a) args)
       (List.map (fun (k : A.keyword) -> if k.arg = Some "bytes" then { k with value = ints_source fs k.value } else k) kws)

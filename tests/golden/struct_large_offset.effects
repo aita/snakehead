@@ -1,0 +1,127 @@
+[../../stdlib/snakehead_slice.py]
+slice.__init__: may raise TypeError; noalloc
+slice.start: noraise; noalloc
+slice.stop: noraise; noalloc
+slice.step: noraise; noalloc
+slice.__repr__: noraise; may allocate: line 33 allocates a str
+slice.__eq__: noraise; noalloc
+slice.indices: may raise TypeError, ValueError; may allocate: line 48 makes an int that has no range (`length` is a parameter of plain int), which may be a big int, which allocates
+slice._snk_bounds: may raise TypeError, ValueError; may allocate: line 67 calls slice.indices, which makes an int that has no range (`length` is a parameter of plain int), which may be a big int, which allocates (line 48)
+[../../stdlib/snakehead_memoryview.py]
+_byte: noraise; may allocate: line 44 makes an int that has no range (`def _byte(fixed: bytes, data: bytearray, where: i64, start: i64, stop: i64, index: int, /) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_store: noraise; noalloc
+_word: noraise; may allocate: line 55 makes an int that has no range (`def _word(fixed: bytes, data: bytearray, where: i64, start: i64, stop: i64, kind: i64, index: int, /) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_word_there: may raise Exception; may allocate: line 60 makes an int that has no range (`def _word_there(fixed: bytes, data: bytearray, where: i64, start: i64, stop: i64, kind: i64, index: int, /) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_store_word: noraise; noalloc
+_native_long: noraise; may allocate: line 68 makes an int that has no range (`def _native_long() -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_native_pointer: noraise; may allocate: line 72 makes an int that has no range (`def _native_pointer() -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_size: noraise; may allocate: line 84 makes an int that has no range (`_native_long()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+Export.__init__: noraise; noalloc
+Export._count: noraise; noalloc
+Export._hold: noraise; noalloc
+Export._let_go: noraise; noalloc
+Memory._exported: may raise TypeError; noalloc
+Memory.__repr__: noraise; noalloc
+_copied: noraise; may allocate: line 126 allocates a bytes
+_put: noraise; noalloc
+_put_into: noraise; noalloc
+memoryview.__init__: may raise TypeError, ValueError; may allocate: line 169 allocates a list
+memoryview._take: may raise ValueError; may allocate: line 185 allocates a list
+memoryview._check: may raise ValueError; noalloc
+memoryview._shared: may raise ValueError; noalloc
+memoryview._length: may raise ZeroDivisionError; may allocate: line 206 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+memoryview._width: noraise; may allocate: line 213 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+memoryview._outside: may raise ValueError, IndexError; may allocate: line 219 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+memoryview._item: may raise ValueError, IndexError, ZeroDivisionError, Exception; may allocate: line 224 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+memoryview._part: may raise ValueError, ZeroDivisionError, TypeError; may allocate: line 240 calls memoryview._length, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 206)
+memoryview._put: may raise ValueError, TypeError, ZeroDivisionError, IndexError; may allocate: line 260 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+memoryview._put_part: may raise ValueError, TypeError, ZeroDivisionError, KeyError, IndexError; may allocate: line 276 calls memoryview._part, which calls memoryview._length, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 206)
+memoryview._fill: may raise ValueError; may allocate: line 294 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+memoryview.__getitem__: may raise TypeError, ValueError, NotImplementedError, ZeroDivisionError; may allocate: line 304 calls memoryview._bounds, which calls slice.indices, which makes an int that has no range (`length` is a parameter of plain int), which may be a big int, which allocates (line 48)
+memoryview.__setitem__: may raise ValueError, TypeError, NotImplementedError, ZeroDivisionError, KeyError, IndexError; may allocate: line 311 calls memoryview._bounds, which calls slice.indices, which makes an int that has no range (`length` is a parameter of plain int), which may be a big int, which allocates (line 48)
+memoryview._bounds: may raise ValueError, ZeroDivisionError, TypeError, NotImplementedError; may allocate: line 315 calls memoryview.__len__, which calls memoryview._length, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 206)
+memoryview.__len__: may raise ValueError, ZeroDivisionError; may allocate: line 322 calls memoryview._length, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 206)
+memoryview.__iter__: noraise; may allocate: line 324 creates a generator, which allocates its frame
+memoryview.__reversed__: noraise; may allocate: line 334 creates a generator, which allocates its frame
+memoryview.__contains__: may raise ValueError, ZeroDivisionError, TypeError; may allocate: line 341 calls memoryview.count, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 432)
+memoryview.tobytes: may raise ValueError, ZeroDivisionError; may allocate: line 349 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+memoryview._mapped: may raise ValueError; may allocate: line 362 allocates a bytes
+memoryview._bytes: may raise ValueError, ZeroDivisionError; may allocate: line 367 calls memoryview.tobytes, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 349)
+memoryview.tolist: may raise ValueError, ZeroDivisionError; may allocate: line 370 calls memoryview.tobytes, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 349)
+memoryview._code: may raise IndexError; may allocate: line 377 allocates a str
+memoryview.cast: may raise ValueError, NotImplementedError, TypeError, ZeroDivisionError; may allocate: line 383 allocates a str
+memoryview.hex: may raise ValueError, ZeroDivisionError, TypeError; may allocate: line 399 calls memoryview.tobytes, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 349)
+memoryview.index: may raise ValueError, ZeroDivisionError, TypeError; may allocate: line 416 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+memoryview.count: may raise ValueError, ZeroDivisionError, TypeError; may allocate: line 432 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+memoryview.toreadonly: may raise ValueError, ZeroDivisionError, TypeError; may allocate: line 438 calls memoryview._part, which calls memoryview._length, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 206)
+memoryview.__eq__: may raise IndexError, ValueError, ZeroDivisionError, TypeError; may allocate: line 446 calls memoryview._code, which allocates a str (line 377)
+memoryview._same_bytes: may raise ValueError, ZeroDivisionError, TypeError; may allocate: line 456 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+memoryview._same_as_left: may raise ValueError, ZeroDivisionError, TypeError; may allocate: line 463 calls memoryview.tobytes, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 349)
+memoryview.__hash__: may raise ValueError, TypeError, ZeroDivisionError; may allocate: line 472 calls memoryview._width, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 213)
+memoryview._byte_count: may raise ValueError, ZeroDivisionError; may allocate: line 484 calls memoryview._length, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 206)
+memoryview._window: may raise ValueError, IndexError; may allocate: line 488 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+memoryview._window_from: noraise; may allocate: line 499 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+memoryview._place: noraise; may allocate: line 503 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+memoryview._packed: may raise ValueError, ZeroDivisionError; may allocate: line 507 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+memoryview._writable: may raise TypeError, OverflowError, ValueError, MemoryError; may allocate: line 513 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+memoryview._filled_by: may raise TypeError, OverflowError, ZeroDivisionError, ValueError, MemoryError; may allocate: line 519 calls memoryview._length, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 206)
+memoryview.release: may raise KeyError, ValueError; noalloc
+memoryview.__enter__: may raise ValueError; noalloc
+memoryview.__exit__: may raise KeyError, ValueError; noalloc
+memoryview.obj: may raise ValueError; may allocate: line 552 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+memoryview.nbytes: may raise ValueError, ZeroDivisionError; may allocate: line 556 calls memoryview.__len__, which calls memoryview._length, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 206)
+memoryview.readonly: may raise ValueError; noalloc
+memoryview.format: may raise ValueError; noalloc
+memoryview.itemsize: may raise ValueError; may allocate: line 571 calls memoryview._width, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 213)
+memoryview.ndim: may raise ValueError; noalloc
+memoryview.shape: may raise ValueError, ZeroDivisionError; may allocate: line 580 calls memoryview.__len__, which calls memoryview._length, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 206)
+memoryview.strides: may raise ValueError; may allocate: line 585 calls memoryview._width, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 213)
+memoryview.suboffsets: may raise ValueError; may allocate: line 590 allocates the tuple of *args
+memoryview.c_contiguous: may raise ValueError; noalloc
+memoryview.f_contiguous: may raise ValueError; noalloc
+memoryview.contiguous: may raise ValueError; noalloc
+memoryview___iter__: may raise ValueError, ZeroDivisionError, IndexError, Exception; may allocate: line 324 is a generator, whose call allocates its frame
+memoryview___reversed__: may raise ValueError, ZeroDivisionError, IndexError, Exception; may allocate: line 334 is a generator, whose call allocates its frame
+$init: noraise; may allocate: line 33 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+[../../stdlib/struct.py]
+_snapshot: noraise; may allocate: line 59 allocates a bytearray
+_read_uint: noraise; may allocate: line 63 makes an int that has no range (`def _read_uint(buffer: bytes, at: int, size: int, little: bool, /) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_read_int: noraise; may allocate: line 67 makes an int that has no range (`def _read_int(buffer: bytes, at: int, size: int, little: bool, /) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_read_bool: noraise; noalloc
+_read_float: noraise; noalloc
+_read_bytes: noraise; may allocate: line 79 allocates a bytes
+_read_pascal: noraise; may allocate: line 83 allocates a bytes
+_write_int: noraise; noalloc
+_write_float: may raise Exception; noalloc
+_write_bytes: noraise; noalloc
+_write_pascal: noraise; noalloc
+_native_long: noraise; may allocate: line 103 makes an int that has no range (`def _native_long() -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_native_pointer: noraise; may allocate: line 107 makes an int that has no range (`def _native_pointer() -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_number: may raise Exception; may allocate: line 111 runs an object's __index__, __float__ or __bool__
+_int: may raise ValueError, error; may allocate: line 125 makes an int that has no range (`size` is a parameter of plain int), which may be a big int, which allocates
+_char: may raise error; noalloc
+_count: may raise error; noalloc
+_name: may raise Exception, TypeError, AttributeError; may allocate: line 157 runs an object's __index__, __float__ or __bool__
+_index: may raise Exception, TypeError, AttributeError; may allocate: line 162 runs an object's __index__, __float__ or __bool__
+_start: may raise error; may allocate: line 173 makes an int that has no range (`offset` is a parameter of plain int), which may be a big int, which allocates
+_into_start: may raise error; may allocate: line 187 makes an int that has no range (`offset` is a parameter of plain int), which may be a big int, which allocates
+_item_size: noraise; may allocate: line 223 makes an int that has no range (`_native_long()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_groups: may raise TypeError, error, ZeroDivisionError; may allocate: line 231 allocates a list
+_text: may raise UnicodeEncodeError, error; may allocate: line 272 allocates a str
+_items: may raise TypeError, error, ZeroDivisionError; may allocate: line 291 allocates a list
+_as_int: may raise TypeError, AttributeError, Exception, error; may allocate: line 318 runs an object's __index__, __float__ or __bool__
+_as_float: may raise TypeError, AttributeError, error; may allocate: line 331 runs an object's __index__, __float__ or __bool__
+_as_bytes: may raise TypeError, AttributeError, error; may allocate: line 345 allocates a bytes
+_truth: may raise TypeError, AttributeError, Exception, error; may allocate: line 370 runs an object's __index__, __float__ or __bool__
+_unchanged: may raise BufferError; noalloc
+_fill: may raise TypeError, error, ZeroDivisionError, IndexError, AttributeError, Exception, BufferError, ValueError; may allocate: line 386 calls _groups, which allocates a list (line 231)
+_expected: may raise TypeError, error, ZeroDivisionError; may allocate: line 417 calls _groups, which allocates a list (line 231)
+_held: noraise; may allocate: line 426 allocates a bytearray
+unpack_from: may raise UnicodeEncodeError, error, TypeError, ZeroDivisionError, Exception, AttributeError, OverflowError; may allocate: line 439 calls _text, which allocates a str (line 272)
+pack_into: may raise UnicodeEncodeError, error, TypeError, ZeroDivisionError, Exception, AttributeError, IndexError, BufferError, ValueError; may allocate: line 472 calls _text, which allocates a str (line 272)
+$init: noraise; noalloc
+[struct_large_offset.py]
+tried: may raise ValueError; may allocate: line 8 makes an int that has no range (`o` is a parameter of plain int), which may be a big int, which allocates
+main: may raise ValueError, MemoryError, OverflowError, TypeError, NotImplementedError, ZeroDivisionError, IndexError, Exception; may allocate: line 20 allocates a list
+$init: may raise ValueError, MemoryError, OverflowError, TypeError, NotImplementedError, ZeroDivisionError, IndexError, Exception; may allocate: line 2 calls $init, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 33)
+$start: may raise ValueError, MemoryError, OverflowError, TypeError, NotImplementedError, ZeroDivisionError, IndexError, Exception; may allocate: line 2 calls $init, which calls $init, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 33)

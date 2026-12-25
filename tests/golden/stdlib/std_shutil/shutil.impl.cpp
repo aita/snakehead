@@ -196,6 +196,7 @@ extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_map_pin)(void *);
 extern "C" void (*const snakehead_ffi_snakehead_system_map_unpin)(void *);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_map_exports)(void *);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_map_close)(void *);
+extern "C" void (*const snakehead_ffi_snakehead_system_map_unmap)(void *);
 extern "C" void (*const snakehead_ffi_snakehead_system_map_free)(void *);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_map_find)(void *, const char *,
                                                                          std::int64_t, std::int64_t,
@@ -212,7 +213,7 @@ extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_map_advise)(void 
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_map_size)(void *);
 extern "C" void *(*const snakehead_ffi_snakehead_system_export_new)(void *);
 extern "C" void (*const snakehead_ffi_snakehead_system_export_free)(void *);
-extern "C" void (*const snakehead_ffi_snakehead_system_export_count)(void *, std::int64_t);
+extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_export_count)(void *, std::int64_t);
 
 // snakehead_system.lib.sys_data (linked): sys_data() -> const char *
 snakehead::ffi::CData* ffi_fn_snakehead_system_sys_data_() noexcept
@@ -1451,6 +1452,15 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_map_close_(const 
     return snakehead::ffi::result(snakehead_ffi_snakehead_system_map_close(reinterpret_cast<void *>(a0->data)));
 }
 
+// snakehead_system.lib.map_unmap (linked): map_unmap(sys_map *) -> void
+void ffi_fn_snakehead_system_map_unmap_(const snakehead::ffi::CData* a0) noexcept
+{
+    if (!snakehead::ffi::in_use(a0)) {
+        return;
+    }
+    snakehead_ffi_snakehead_system_map_unmap(reinterpret_cast<void *>(a0->data));
+}
+
 // snakehead_system.lib.map_free (linked): map_free(sys_map *) -> void
 void ffi_fn_snakehead_system_map_free_(const snakehead::ffi::CData* a0) noexcept
 {
@@ -1588,18 +1598,18 @@ void ffi_fn_snakehead_system_export_free_(const snakehead::ffi::CData* a0) noexc
     snakehead_ffi_snakehead_system_export_free(reinterpret_cast<void *>(a0->data));
 }
 
-// snakehead_system.lib.export_count (linked): export_count(sys_export *, int64_t) -> void
-void ffi_fn_snakehead_system_export_count_(const snakehead::ffi::CData* a0,
-                                           snakehead::Int a1) noexcept
+// snakehead_system.lib.export_count (linked): export_count(sys_export *, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_export_count_(const snakehead::ffi::CData* a0,
+                                                                             snakehead::Int a1) noexcept
 {
     if (!snakehead::ffi::in_use(a0)) {
-        return;
+        return {};
     }
     if (!snakehead::ffi::fits<std::int64_t>(a1)) {
-        return;
+        return {};
     }
-    snakehead_ffi_snakehead_system_export_count(reinterpret_cast<void *>(a0->data),
-                                                static_cast<std::int64_t>(a1.low_bits()));
+    return snakehead::ffi::result(snakehead_ffi_snakehead_system_export_count(reinterpret_cast<void *>(a0->data),
+                                                                              static_cast<std::int64_t>(a1.low_bits())));
 }
 
 }  // namespace snk::shutil
@@ -2936,8 +2946,8 @@ namespace snk::shutil {
 bool _destinsrc(snakehead::str src, snakehead::str dst)
 {
     SNK_LIB_FRAME(bool);
-    std::uint64_t b_room = 0;
     std::uint64_t a_room = 0;
+    std::uint64_t b_room = 0;
     a_room = 0;
     SNK_ROOTS(snakehead::ctx(), decltype(src), decltype(dst), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, src);

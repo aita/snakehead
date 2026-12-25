@@ -1,0 +1,10 @@
+snakehead-interface 1
+module threads_views_released (threads_views_released.py)
+imports snakehead_memoryview threading mmap
+def items(v: memoryview, out: list[str], at: int) -> None: may raise IndexError, ZeroDivisionError, Exception, KeyboardInterrupt, ValueError, RecursionError; may allocate
+def words(v: memoryview, w: memoryview, out: list[str], at: int) -> None: may raise ZeroDivisionError, IndexError, Exception, KeyboardInterrupt, TypeError, KeyError, ValueError, RecursionError; may allocate
+def mapped(rounds: int) -> None: may raise OverflowError, ValueError, Exception, IndexError, RuntimeError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, NotImplementedError, ZeroDivisionError, KeyboardInterrupt, KeyError, UnicodeEncodeError, RecursionError; may allocate
+def of_bytes(rounds: int) -> None: may raise TypeError, Exception, ValueError, ZeroDivisionError, KeyboardInterrupt, RuntimeError, RecursionError, IndexError, KeyError, OverflowError, UnicodeEncodeError; may allocate
+def $init() -> None: may raise Exception, OverflowError, ValueError, IndexError, RuntimeError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, NotImplementedError, ZeroDivisionError, KeyboardInterrupt, KeyError, UnicodeEncodeError, RecursionError; may allocate
+def $start() -> None: may raise Exception, OverflowError, ValueError, IndexError, RuntimeError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, NotImplementedError, ZeroDivisionError, KeyboardInterrupt, KeyError, UnicodeEncodeError, RecursionError; may allocate
+cpp-interface bb2729fbf59ae0e92a62bd9870ff6bef

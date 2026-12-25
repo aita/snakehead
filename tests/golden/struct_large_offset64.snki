@@ -1,0 +1,8 @@
+snakehead-interface 1
+module struct_large_offset64 (struct_large_offset64.py)
+imports snakehead_memoryview struct_
+def tried(b: bytes, o: int) -> None: may raise UnicodeEncodeError, RecursionError, ValueError; may allocate; escapes b, o
+def main() -> None: may raise ValueError, MemoryError, OverflowError, UnicodeEncodeError, RecursionError, KeyboardInterrupt, TypeError, NotImplementedError, ZeroDivisionError, IndexError, Exception; may allocate
+def $init() -> None: may raise ValueError, MemoryError, OverflowError, UnicodeEncodeError, RecursionError, KeyboardInterrupt, TypeError, NotImplementedError, ZeroDivisionError, IndexError, Exception; may allocate
+def $start() -> None: may raise ValueError, MemoryError, OverflowError, UnicodeEncodeError, RecursionError, KeyboardInterrupt, TypeError, NotImplementedError, ZeroDivisionError, IndexError, Exception; may allocate
+cpp-interface e727b3172adfbb4e6229b11c9581bee7

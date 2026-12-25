@@ -423,6 +423,9 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_map_exports_(cons
 // snakehead_system.lib.map_close (linked): map_close(sys_map *) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_map_close_(const snakehead::ffi::CData* a0) noexcept;
 
+// snakehead_system.lib.map_unmap (linked): map_unmap(sys_map *) -> void
+void ffi_fn_snakehead_system_map_unmap_(const snakehead::ffi::CData* a0) noexcept;
+
 // snakehead_system.lib.map_free (linked): map_free(sys_map *) -> void
 void ffi_fn_snakehead_system_map_free_(const snakehead::ffi::CData* a0) noexcept;
 
@@ -460,9 +463,9 @@ snakehead::ffi::CData* ffi_fn_snakehead_system_export_new_(const snakehead::ffi:
 // snakehead_system.lib.export_free (linked): export_free(sys_export *) -> void
 void ffi_fn_snakehead_system_export_free_(const snakehead::ffi::CData* a0) noexcept;
 
-// snakehead_system.lib.export_count (linked): export_count(sys_export *, int64_t) -> void
-void ffi_fn_snakehead_system_export_count_(const snakehead::ffi::CData* a0,
-                                           snakehead::Int a1) noexcept;
+// snakehead_system.lib.export_count (linked): export_count(sys_export *, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_export_count_(const snakehead::ffi::CData* a0,
+                                                                             snakehead::Int a1) noexcept;
 
 }  // namespace snk::ntpath
 

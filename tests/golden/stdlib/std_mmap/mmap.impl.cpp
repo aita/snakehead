@@ -193,6 +193,7 @@ extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_map_pin)(void *);
 extern "C" void (*const snakehead_ffi_snakehead_system_map_unpin)(void *);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_map_exports)(void *);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_map_close)(void *);
+extern "C" void (*const snakehead_ffi_snakehead_system_map_unmap)(void *);
 extern "C" void (*const snakehead_ffi_snakehead_system_map_free)(void *);
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_map_find)(void *, const char *,
                                                                          std::int64_t, std::int64_t,
@@ -209,7 +210,7 @@ extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_map_advise)(void 
 extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_map_size)(void *);
 extern "C" void *(*const snakehead_ffi_snakehead_system_export_new)(void *);
 extern "C" void (*const snakehead_ffi_snakehead_system_export_free)(void *);
-extern "C" void (*const snakehead_ffi_snakehead_system_export_count)(void *, std::int64_t);
+extern "C" std::int64_t (*const snakehead_ffi_snakehead_system_export_count)(void *, std::int64_t);
 
 // snakehead_system.lib.sys_data (linked): sys_data() -> const char *
 snakehead::ffi::CData* ffi_fn_snakehead_system_sys_data_() noexcept
@@ -1448,6 +1449,15 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_map_close_(const 
     return snakehead::ffi::result(snakehead_ffi_snakehead_system_map_close(reinterpret_cast<void *>(a0->data)));
 }
 
+// snakehead_system.lib.map_unmap (linked): map_unmap(sys_map *) -> void
+void ffi_fn_snakehead_system_map_unmap_(const snakehead::ffi::CData* a0) noexcept
+{
+    if (!snakehead::ffi::in_use(a0)) {
+        return;
+    }
+    snakehead_ffi_snakehead_system_map_unmap(reinterpret_cast<void *>(a0->data));
+}
+
 // snakehead_system.lib.map_free (linked): map_free(sys_map *) -> void
 void ffi_fn_snakehead_system_map_free_(const snakehead::ffi::CData* a0) noexcept
 {
@@ -1585,18 +1595,18 @@ void ffi_fn_snakehead_system_export_free_(const snakehead::ffi::CData* a0) noexc
     snakehead_ffi_snakehead_system_export_free(reinterpret_cast<void *>(a0->data));
 }
 
-// snakehead_system.lib.export_count (linked): export_count(sys_export *, int64_t) -> void
-void ffi_fn_snakehead_system_export_count_(const snakehead::ffi::CData* a0,
-                                           snakehead::Int a1) noexcept
+// snakehead_system.lib.export_count (linked): export_count(sys_export *, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_export_count_(const snakehead::ffi::CData* a0,
+                                                                             snakehead::Int a1) noexcept
 {
     if (!snakehead::ffi::in_use(a0)) {
-        return;
+        return {};
     }
     if (!snakehead::ffi::fits<std::int64_t>(a1)) {
-        return;
+        return {};
     }
-    snakehead_ffi_snakehead_system_export_count(reinterpret_cast<void *>(a0->data),
-                                                static_cast<std::int64_t>(a1.low_bits()));
+    return snakehead::ffi::result(snakehead_ffi_snakehead_system_export_count(reinterpret_cast<void *>(a0->data),
+                                                                              static_cast<std::int64_t>(a1.low_bits())));
 }
 
 }  // namespace snk::mmap
@@ -1607,6 +1617,7 @@ void Views_::trace_fields(snakehead::Tracer& t) const
 {
     ::snk::snakehead_memoryview::Export::trace_fields(t);
     snakehead::trace(t, this->_held);
+    snakehead::trace(t, this->_of);
 }
 
 const snakehead::GcType Views_::gc_type{sizeof(Views_), &snakehead::trace_object<Views_>,
@@ -1661,7 +1672,7 @@ bool mmap_ZuZuiter_Zu::snk_h_step(snakehead::bytes& out)
         return snakehead::detail::already_running();
     case 0:
         i = 0;
-        // L202: while i < len(self):
+        // L215: while i < len(self):
         //           yield self._copy(i, 1)
         //           i += 1
         while (true) {
@@ -1672,7 +1683,7 @@ bool mmap_ZuZuiter_Zu::snk_h_step(snakehead::bytes& out)
             }
             if (!(i < _len_1))
                 break;
-            // L203: yield self._copy(i, 1)
+            // L216: yield self._copy(i, 1)
             _copy_1 = self->_copy(i, 1);
             if (snakehead::raised()) {
                 state = -1;
@@ -1732,7 +1743,7 @@ const snakehead::Descriptor mmap_ZuZuiter_Zu::descriptor{"mmap___iter__", nullpt
 
 namespace snk::mmap {
 
-// L62: def __init__(self, memory: mmap, start: i64, stop: i64, readonly: bool) -> None:
+// L67: def __init__(self, memory: mmap, start: i64, stop: i64, readonly: bool) -> None:
 void Views_::init_(mmap* memory, std::int64_t start, std::int64_t stop, bool readonly)
 {
     SNK_LIB_FRAME(void);
@@ -1740,26 +1751,54 @@ void Views_::init_(mmap* memory, std::int64_t start, std::int64_t stop, bool rea
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, memory);
     ::snk::snakehead_memoryview::Export::init_(memory, start, stop, readonly);
-    // L64: self._held = ffi.gc(lib.export_new(memory._map), lib.export_free)
+    // L69: self._held = ffi.gc(lib.export_new(memory._map), lib.export_free)
     snakehead::ffi::CData* export_new_1 = snakehead::host_call_allocating(ffi_fn_snakehead_system_export_new_,
                                                                           memory->_map);
-    SNK_CHECK(64);
+    SNK_CHECK(69);
     _held = snakehead::ffi::Destructor{&ffi_fn_snakehead_system_export_free_}(export_new_1);
+    _of = memory->_map;
 }
 
-// L66: def _count(self, more: int) -> None:
-void Views_::_count(snakehead::Int more)
+// L72: def _count(self, more: int) -> bool:
+bool Views_::_count(snakehead::Int more)
+{
+    SNK_LIB_FRAME(bool);
+    // L73: return lib.export_count(self._held, more) != 0
+    snakehead::Int export_count_1 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_export_count_,
+                                                                                    _held, more));
+    SNK_CHECK(73);
+    return export_count_1 != 0;
+}
+
+// L75: def _hold(self) -> None:
+void Views_::_hold()
 {
     SNK_LIB_FRAME(void);
-    snakehead::host_call(ffi_fn_snakehead_system_export_count_, _held, more);
-    SNK_CHECK(67);
+    // L76: if lib.map_pin(self._of) == 0:   # (closed since the view was released)
+    //          raise ValueError("operation forbidden on released memoryview object")
+    snakehead::Int map_pin_1 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_map_pin_,
+                                                                               _of));
+    SNK_CHECK(76);
+    if (map_pin_1 == 0) {
+        // L77: raise ValueError("operation forbidden on released memoryview object")
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("operation forbidden on released memoryview object"))),
+                  77);
+    }
+}
+
+// L79: def _let_go(self) -> None:
+void Views_::_let_go()
+{
+    SNK_LIB_FRAME(void);
+    snakehead::host_call(ffi_fn_snakehead_system_map_unpin_, _of);
+    SNK_CHECK(80);
 }
 
 }  // namespace snk::mmap
 
 namespace snk::mmap {
 
-// L71: def __init__(self, fileno: int, length: int, flags: int | None = None, prot: int | None = None, access: int = ACCESS_DEFAULT, offset: int = 0) -> None:
+// L84: def __init__(self, fileno: int, length: int, flags: int | None = None, prot: int | None = None, access: int = ACCESS_DEFAULT, offset: int = 0) -> None:
 void mmap::init_(snakehead::Int fileno, snakehead::Int length, std::variant<snakehead::Int,
                  std::monostate> flags, std::variant<snakehead::Int, std::monostate> prot,
                  snakehead::Int access, snakehead::Int offset)
@@ -1776,21 +1815,21 @@ void mmap::init_(snakehead::Int fileno, snakehead::Int length, std::variant<snak
     snakehead::shadow::root<5>(snk_roots_, access);
     snakehead::shadow::root<6>(snk_roots_, offset);
     if (length < 0) {
-        // L74: raise OverflowError("memory mapped length must be positive")
+        // L87: raise OverflowError("memory mapped length must be positive")
         SNK_RAISE(snakehead::exception_with<snakehead::OverflowError>(snakehead::box(snakehead::str("memory mapped length must be positive"))),
-                  74);
+                  87);
     }
     if (offset < 0) {
-        // L76: raise OverflowError("memory mapped offset must be positive")
+        // L89: raise OverflowError("memory mapped offset must be positive")
         SNK_RAISE(snakehead::exception_with<snakehead::OverflowError>(snakehead::box(snakehead::str("memory mapped offset must be positive"))),
-                  76);
+                  89);
     }
     if (access != ACCESS_DEFAULT && (flags.index() != 1 && *std::get_if<0>(&flags) != ::snk::mmap::MAP_SHARED_ || prot.index() != 1 && *std::get_if<0>(&prot) != (PROT_READ_ | PROT_WRITE_))) {
         snakehead::shadow::root<3>(snk_roots_, flags);
         snakehead::shadow::root<4>(snk_roots_, prot);
-        // L78: raise ValueError("mmap can't specify both access and flags, prot.")
+        // L91: raise ValueError("mmap can't specify both access and flags, prot.")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("mmap can't specify both access and flags, prot."))),
-                  78);
+                  91);
     } else {
         snakehead::shadow::root<3>(snk_roots_, flags);
         snakehead::shadow::root<4>(snk_roots_, prot);
@@ -1818,13 +1857,13 @@ void mmap::init_(snakehead::Int fileno, snakehead::Int length, std::variant<snak
             snakehead::shadow::root<5>(snk_roots_, access = ACCESS_WRITE);
         }
     } else if (access != ACCESS_WRITE) {
-        // L95: raise ValueError("mmap invalid access parameter.")
+        // L108: raise ValueError("mmap invalid access parameter.")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("mmap invalid access parameter."))),
-                  95);
+                  108);
     }
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
-    // L96: self._map = ffi.gc(lib.map_new(fileno, length, how, protection, offset), lib.map_free)
+    // L109: self._map = ffi.gc(lib.map_new(fileno, length, how, protection, offset), lib.map_free)
     snakehead::ffi::CData* map_new_1 = snakehead::host_call_allocating(ffi_fn_snakehead_system_map_new_,
                                                                        fileno, length, how,
                                                                        protection, offset);
@@ -1834,7 +1873,7 @@ void mmap::init_(snakehead::Int fileno, snakehead::Int length, std::variant<snak
     snakehead::shadow::root<8>(snk_roots_, protection);
     snakehead::shadow::root<6>(snk_roots_, offset);
     snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(96);
+    SNK_CHECK(109);
     _map = snakehead::ffi::Destructor{&ffi_fn_snakehead_system_map_free_}(map_new_1);
     _access = snakehead::stored<snakehead::Int>(this, access);
     snakehead::shadow::unroot<5>(snk_roots_);
@@ -1843,106 +1882,106 @@ void mmap::init_(snakehead::Int fileno, snakehead::Int length, std::variant<snak
     snakehead::Int failed = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_map_failed_,
                                                                             _map));
     snakehead::shadow::root<9>(snk_roots_, failed);
-    SNK_CHECK(100);
+    SNK_CHECK(113);
     if (failed == 1) {
-        // L102: raise ValueError("mmap length is greater than file size")
+        // L115: raise ValueError("mmap length is greater than file size")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("mmap length is greater than file size"))),
-                  102);
+                  115);
     }
     snakehead::shadow::unroot<2>(snk_roots_);
     if (failed == 2) {
-        // L104: raise ValueError("mmap offset is greater than file size")
+        // L117: raise ValueError("mmap offset is greater than file size")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("mmap offset is greater than file size"))),
-                  104);
+                  117);
     }
     snakehead::shadow::unroot<6>(snk_roots_);
     if (failed == 3) {
-        // L106: raise ValueError("cannot mmap an empty file")
+        // L119: raise ValueError("cannot mmap an empty file")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("cannot mmap an empty file"))),
-                  106);
+                  119);
     }
     if (failed != 0) {
-        // L108: raise os_error(failed)
+        // L121: raise os_error(failed)
         snakehead::OSError* os_error_1 = ::snk::snakehead_files::os_error(failed);
-        SNK_CHECK(108);
-        SNK_RAISE(os_error_1, 108);
+        SNK_CHECK(121);
+        SNK_RAISE(os_error_1, 121);
     }
-    // L109: self._length: int = lib.map_length(self._map)
+    // L122: self._length: int = lib.map_length(self._map)
     snakehead::Int map_length_1 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_map_length_,
                                                                                   _map));
-    SNK_CHECK(109);
+    SNK_CHECK(122);
     _length = snakehead::stored<snakehead::Int>(this, map_length_1);
-    // L110: self._base = i64(lib.map_address(self._map, 2)) << i64(48) | i64(lib.map_address(self._map, 1)) << i64(24) | i64(lib.map_address(self._map, 0))
+    // L123: self._base = i64(lib.map_address(self._map, 2)) << i64(48) | i64(lib.map_address(self._map, 1)) << i64(24) | i64(lib.map_address(self._map, 0))
     snakehead::Int map_address_1 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_map_address_,
                                                                                    _map,
                                                                                    snakehead::Int(2)));
-    SNK_CHECK(110);
+    SNK_CHECK(123);
     std::int64_t tmp_1 = snakehead::fixed_lshift<std::int64_t>(static_cast<std::int64_t>(map_address_1.low_bits()),
                                                                static_cast<std::int64_t>(48));
     snakehead::Int map_address_2 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_map_address_,
                                                                                    _map,
                                                                                    snakehead::Int(1)));
-    SNK_CHECK(110);
+    SNK_CHECK(123);
     std::int64_t tmp_2 = snakehead::fixed_lshift<std::int64_t>(static_cast<std::int64_t>(map_address_2.low_bits()),
                                                                static_cast<std::int64_t>(24));
     std::int64_t tmp_3 = snakehead::fixed_or<std::int64_t>(tmp_1, tmp_2);
     snakehead::Int map_address_3 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_map_address_,
                                                                                    _map,
                                                                                    snakehead::Int(0)));
-    SNK_CHECK(110);
+    SNK_CHECK(123);
     _base = snakehead::fixed_or<std::int64_t>(tmp_3,
                                               static_cast<std::int64_t>(map_address_3.low_bits()));
 }
 
-// L114: def _pin(self) -> None:
+// L127: def _pin(self) -> None:
 void mmap::_pin()
 {
     SNK_LIB_FRAME(void);
-    // L115: if lib.map_pin(self._map) == 0:
+    // L128: if lib.map_pin(self._map) == 0:
     //           raise ValueError(_CLOSED)
     snakehead::Int map_pin_1 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_map_pin_,
                                                                                _map));
-    SNK_CHECK(115);
+    SNK_CHECK(128);
     if (map_pin_1 == 0) {
-        // L116: raise ValueError(_CLOSED)
+        // L129: raise ValueError(_CLOSED)
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(::snk::mmap::CLOSED_)),
-                  116);
+                  129);
     }
 }
 
-// L118: def _open(self) -> None:
+// L131: def _open(self) -> None:
 void mmap::_open()
 {
     SNK_LIB_FRAME(void);
-    // L119: if self.closed:
+    // L132: if self.closed:
     //           raise ValueError(_CLOSED)
     bool closed_1 = closed();
-    SNK_CHECK(119);
+    SNK_CHECK(132);
     if (closed_1) {
-        // L120: raise ValueError(_CLOSED)
+        // L133: raise ValueError(_CLOSED)
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(::snk::mmap::CLOSED_)),
-                  120);
+                  133);
     }
 }
 
-// L122: def _writable(self) -> None:
+// L135: def _writable(self) -> None:
 void mmap::_writable()
 {
     SNK_LIB_FRAME(void);
     if (_access == ACCESS_READ) {
-        // L124: raise TypeError(_READ_ONLY)
+        // L137: raise TypeError(_READ_ONLY)
         SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(::snk::mmap::READ_ONLY_)),
-                  124);
+                  137);
     }
 }
 
-// L126: def _copy(self, at: int, n: int) -> bytes:
+// L139: def _copy(self, at: int, n: int) -> bytes:
 snakehead::bytes mmap::_copy(snakehead::Int at, snakehead::Int n)
 {
     SNK_LIB_FRAME(snakehead::bytes);
     snakehead::bytes result = {};
     _pin();
-    SNK_CHECK(127);
+    SNK_CHECK(140);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(at), decltype(n), snakehead::bytes);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, at);
@@ -1956,99 +1995,99 @@ snakehead::bytes mmap::_copy(snakehead::Int at, snakehead::Int n)
         snakehead::finally([&] {
             SNK_LIB_FRAME(void);
             snakehead::host_call(ffi_fn_snakehead_system_map_unpin_, _map);
-            SNK_CHECK(131);
+            SNK_CHECK(144);
         }));
     SNK_PASS
     return result;
 }
 
-// L133: def _store(self, at: int, data: bytes) -> None:
+// L146: def _store(self, at: int, data: bytes) -> None:
 void mmap::_store(snakehead::Int at, snakehead::bytes data)
 {
     SNK_LIB_FRAME(void);
     _pin();
-    SNK_CHECK(134);
+    SNK_CHECK(147);
     ::snk::snakehead_memoryview::put(snakehead::fixed_add<std::int64_t>(_base, static_cast<std::int64_t>(at.low_bits())),
                                      data);
     snakehead::host_call(ffi_fn_snakehead_system_map_unpin_, _map);
-    SNK_CHECK(136);
+    SNK_CHECK(149);
 }
 
-// L138: def _exported(self) -> Export:
+// L151: def _exported(self) -> Export:
 ::snk::snakehead_memoryview::Export* mmap::_exported()
 {
     SNK_LIB_FRAME(::snk::snakehead_memoryview::Export*);
     ::snk::snakehead_memoryview::Export* result = nullptr;
     _pin();
-    SNK_CHECK(139);
+    SNK_CHECK(152);
     SNK_ROOTS(snakehead::ctx(), decltype(this), ::snk::snakehead_memoryview::Export*);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, result);
     snakehead::try_(
         [&] {
             SNK_LIB_FRAME(void);
-            // L141: return _Views(self, self._base, self._base + i64(self._length), self._access == ACCESS_READ)
+            // L154: return _Views(self, self._base, self._base + i64(self._length), self._access == ACCESS_READ)
             Views_* _views_1 = snakehead::init_rooted(snakehead::make<Views_>(), this, _base,
                                                       snakehead::fixed_add<std::int64_t>(_base, static_cast<std::int64_t>(_length.low_bits())),
                                                       _access == ACCESS_READ);
-            SNK_CHECK(141);
+            SNK_CHECK(154);
             snakehead::shadow::root<1>(snk_roots_, result = _views_1);
         },
         snakehead::finally([&] {
             SNK_LIB_FRAME(void);
             snakehead::host_call(ffi_fn_snakehead_system_map_unpin_, _map);
-            SNK_CHECK(143);
+            SNK_CHECK(156);
         }));
     SNK_PASS
     return result;
 }
 
-// L145: def _place(self, i: int) -> int:
+// L158: def _place(self, i: int) -> int:
 snakehead::Int mmap::_place(snakehead::Int i)
 {
     SNK_LIB_FRAME(snakehead::Int);
     _open();
-    SNK_CHECK(146);
+    SNK_CHECK(159);
     if (snakehead::int_bit_length(i < 0 ? i ^ -1 : i) > 63) {
-        // L148: raise IndexError("cannot fit 'int' into an index-sized integer")
+        // L161: raise IndexError("cannot fit 'int' into an index-sized integer")
         SNK_RAISE(snakehead::exception_with<snakehead::IndexError>(snakehead::box(snakehead::str("cannot fit 'int' into an index-sized integer"))),
-                  148);
+                  161);
     }
     snakehead::Int at = i < 0 ? i + _length : i;
     if (at < 0 || at >= _length) {
-        // L151: raise IndexError("mmap index out of range")
+        // L164: raise IndexError("mmap index out of range")
         SNK_RAISE(snakehead::exception_with<snakehead::IndexError>(snakehead::box(snakehead::str("mmap index out of range"))),
-                  151);
+                  164);
     }
     return at;
 }
 
-// L154: def _bounds(self, key: slice) -> tuple[int, int]:
+// L167: def _bounds(self, key: slice) -> tuple[int, int]:
 std::pair<snakehead::Int, snakehead::Int> mmap::_bounds(::snk::snakehead_slice::slice* key)
 {
     SNK_LIB_FRAME(std::pair<snakehead::Int, snakehead::Int>);
     _open();
-    SNK_CHECK(155);
+    SNK_CHECK(168);
     auto [start, stop, step] = key->indices(_length);
-    SNK_CHECK(156);
+    SNK_CHECK(169);
     if (step != 1) {
-        // L158: raise NotImplementedError("mmap: a slice with a step is not supported by Snakehead")
+        // L171: raise NotImplementedError("mmap: a slice with a step is not supported by Snakehead")
         SNK_RAISE(snakehead::exception_with<snakehead::NotImplementedError>(snakehead::box(snakehead::str("mmap: a slice with a step is not supported by Snakehead"))),
-                  158);
+                  171);
     }
     return {start, snakehead::max_of<snakehead::Int>(start, stop)};
 }
 
-// L161: def __len__(self) -> int:
+// L174: def __len__(self) -> int:
 snakehead::Int mmap::snk_u_ZuZulen_Zu()
 {
     SNK_LIB_FRAME(snakehead::Int);
     _open();
-    SNK_CHECK(162);
+    SNK_CHECK(175);
     return _length;
 }
 
-// L169: def __getitem__(self, key: int | slice) -> int | bytes:
+// L182: def __getitem__(self, key: int | slice) -> int | bytes:
 std::variant<snakehead::bytes, snakehead::Int> mmap::snk_u_ZuZugetitem_Zu(std::variant<snakehead::Int,
                                                                           ::snk::snakehead_slice::slice*> key)
 {
@@ -2057,14 +2096,14 @@ std::variant<snakehead::bytes, snakehead::Int> mmap::snk_u_ZuZugetitem_Zu(std::v
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, key);
     if (key.index() == 0) {
-        // L171: return self._copy(self._place(key), 1)[0]
+        // L184: return self._copy(self._place(key), 1)[0]
         snakehead::Int _place_1 = _place(*std::get_if<0>(&key));
         snakehead::shadow::root<1>(snk_roots_, key);
-        SNK_CHECK(171);
+        SNK_CHECK(184);
         snakehead::bytes _copy_1 = _copy(_place_1, 1);
-        SNK_CHECK(171);
+        SNK_CHECK(184);
         snakehead::Int item_1{};
-        SNK_REQUIRE(_copy_1.item(0, item_1), 171);
+        SNK_REQUIRE(_copy_1.item(0, item_1), 184);
         return std::variant<snakehead::bytes, snakehead::Int>{std::in_place_index<1>, item_1};
     }
     auto snk_held_13 = _bounds(*std::get_if<1>(&key));
@@ -2072,22 +2111,22 @@ std::variant<snakehead::bytes, snakehead::Int> mmap::snk_u_ZuZugetitem_Zu(std::v
     snakehead::shadow::root<1>(snk_roots_, key);
     snakehead::shadow::unroot<1>(snk_roots_);
     auto& [start, stop] = snk_held_13;
-    SNK_CHECK(172);
-    // L173: return self._copy(start, stop - start)
+    SNK_CHECK(185);
+    // L186: return self._copy(start, stop - start)
     snakehead::bytes _copy_2 = _copy(start, stop - start);
-    SNK_CHECK(173);
+    SNK_CHECK(186);
     return std::variant<snakehead::bytes, snakehead::Int>{std::in_place_index<0>, _copy_2};
 }
 
-// L179: def __setitem__(self, key: int | slice, value: int | bytes) -> None:
+// L192: def __setitem__(self, key: int | slice, value: int | bytes) -> None:
 void mmap::snk_u_ZuZusetitem_Zu(std::variant<snakehead::Int, ::snk::snakehead_slice::slice*> key,
                                 std::variant<snakehead::bytes, snakehead::Int> value)
 {
     SNK_LIB_FRAME(void);
     _open();
-    SNK_CHECK(180);
+    SNK_CHECK(193);
     _writable();
-    SNK_CHECK(181);
+    SNK_CHECK(194);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(key), decltype(value), snakehead::Int,
               snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -2097,74 +2136,65 @@ void mmap::snk_u_ZuZusetitem_Zu(std::variant<snakehead::Int, ::snk::snakehead_sl
         snakehead::Int at = _place(*std::get_if<0>(&key));
         snakehead::shadow::root<3>(snk_roots_, at);
         snakehead::shadow::root<1>(snk_roots_, key);
-        SNK_CHECK(183);
+        SNK_CHECK(196);
         if (value.index() == 1) {
             if (*std::get_if<1>(&value) < 0 || *std::get_if<1>(&value) > 255) {
                 snakehead::shadow::root<2>(snk_roots_, value);
-                // L186: raise ValueError("mmap item value must be in range(0, 256)")
+                // L199: raise ValueError("mmap item value must be in range(0, 256)")
                 SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("mmap item value must be in range(0, 256)"))),
-                          186);
+                          199);
             } else {
                 snakehead::shadow::root<2>(snk_roots_, value);
             }
-            // L187: self._store(at, bytes([value]))
+            // L200: self._store(at, bytes([value]))
             snakehead::bytes tmp_1 = snakehead::bytes::of_ints(snakehead::list<snakehead::Int>{*std::get_if<1>(&value)});
             snakehead::shadow::root<2>(snk_roots_, value);
-            SNK_CHECK(187);
+            SNK_CHECK(200);
             _store(at, tmp_1);
-            SNK_CHECK(187);
+            SNK_CHECK(200);
         } else {
-            // L189: raise TypeError("mmap item value must be an int")
+            // L202: raise TypeError("mmap item value must be an int")
             SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("mmap item value must be an int"))),
-                      189);
+                      202);
         }
     } else {
         auto snk_held_14 = _bounds(*std::get_if<1>(&key));
         snakehead::shadow::root<4>(snk_roots_, snk_held_14);
         snakehead::shadow::root<1>(snk_roots_, key);
         auto& [start, stop] = snk_held_14;
-        SNK_CHECK(191);
+        SNK_CHECK(204);
         if (value.index() == 0) {
             if (snakehead::len(*std::get_if<0>(&value)) != stop - start) {
                 snakehead::shadow::root<2>(snk_roots_, value);
-                // L194: raise IndexError("mmap slice assignment is wrong size")
+                // L207: raise IndexError("mmap slice assignment is wrong size")
                 SNK_RAISE(snakehead::exception_with<snakehead::IndexError>(snakehead::box(snakehead::str("mmap slice assignment is wrong size"))),
-                          194);
+                          207);
             } else {
                 snakehead::shadow::root<2>(snk_roots_, value);
             }
             _store(start, *std::get_if<0>(&value));
             snakehead::shadow::root<2>(snk_roots_, value);
-            SNK_CHECK(195);
+            SNK_CHECK(208);
         } else {
-            // L197: raise TypeError("a bytes-like object is required, not 'int'")
+            // L210: raise TypeError("a bytes-like object is required, not 'int'")
             SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("a bytes-like object is required, not 'int'"))),
-                      197);
+                      210);
         }
     }
 }
 
-// L199: def __iter__(self) -> Iterator[bytes]:
+// L212: def __iter__(self) -> Iterator[bytes]:
 // Each byte as a bytes, as CPython's.
 snakehead::Iterator<snakehead::bytes>* mmap::snk_u_ZuZuiter_Zu()
 {
     return snakehead::make<::snk::mmap::mmap_ZuZuiter_Zu>(this);
 }
 
-// L206: def _find(self, sub: bytes, start: int, stop: int, last: int) -> int:
+// L219: def _find(self, sub: bytes, start: int, stop: int, last: int) -> int:
 snakehead::Int mmap::_find(snakehead::bytes sub, snakehead::Int start, snakehead::Int stop,
                            snakehead::Int last)
 {
     SNK_LIB_FRAME(snakehead::Int);
-    snakehead::Int n = _length;
-    start = start < 0 ? snakehead::max_of<snakehead::Int>(start + n,
-                                                          0) : snakehead::min_of<snakehead::Int>(start, n);
-    stop = stop < 0 ? snakehead::max_of<snakehead::Int>(stop + n,
-                                                        0) : snakehead::min_of<snakehead::Int>(stop, n);
-    _pin();
-    SNK_CHECK(210);
-    // L211: at = lib.map_find(self._map, sub, len(sub), start, stop, last)
-    snakehead::ffi::CData* a0 = _map;
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(sub), decltype(start), decltype(stop),
               decltype(last), snakehead::ffi::CData*, snakehead::ffi::CData*, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -2172,6 +2202,20 @@ snakehead::Int mmap::_find(snakehead::bytes sub, snakehead::Int start, snakehead
     snakehead::shadow::root<2>(snk_roots_, start);
     snakehead::shadow::root<3>(snk_roots_, stop);
     snakehead::shadow::root<4>(snk_roots_, last);
+    if (snakehead::int_bit_length(start < 0 ? start ^ -1 : start) > 63 || snakehead::int_bit_length(stop < 0 ? stop ^ -1 : stop) > 63) {
+        // L221: raise OverflowError("Python int too large to convert to C ssize_t")
+        SNK_RAISE(snakehead::exception_with<snakehead::OverflowError>(snakehead::box(snakehead::str("Python int too large to convert to C ssize_t"))),
+                  221);
+    }
+    snakehead::Int n = _length;
+    snakehead::shadow::root<2>(snk_roots_,
+                               start = start < 0 ? snakehead::max_of<snakehead::Int>(start + n, 0) : snakehead::min_of<snakehead::Int>(start, n));
+    snakehead::shadow::root<3>(snk_roots_,
+                               stop = stop < 0 ? snakehead::max_of<snakehead::Int>(stop + n, 0) : snakehead::min_of<snakehead::Int>(stop, n));
+    _pin();
+    SNK_CHECK(225);
+    // L226: at = lib.map_find(self._map, sub, len(sub), start, stop, last)
+    snakehead::ffi::CData* a0 = _map;
     snakehead::shadow::root<5>(snk_roots_, a0);
     snakehead::ffi::CData* a1 = snakehead::ffi::of_bytes(sub);
     snakehead::shadow::root<6>(snk_roots_, a1);
@@ -2191,18 +2235,18 @@ snakehead::Int mmap::_find(snakehead::bytes sub, snakehead::Int start, snakehead
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(211);
+    SNK_CHECK(226);
     snakehead::host_call(ffi_fn_snakehead_system_map_unpin_, _map);
-    SNK_CHECK(212);
+    SNK_CHECK(227);
     return at;
 }
 
-// L215: def find(self, sub: bytes, start: int | None = None, stop: int | None = None, /) -> int:
+// L230: def find(self, sub: bytes, start: int | None = None, stop: int | None = None, /) -> int:
 snakehead::Int mmap::find(snakehead::bytes sub, std::variant<snakehead::Int, std::monostate> start,
                           std::variant<snakehead::Int, std::monostate> stop)
 {
     SNK_LIB_FRAME(snakehead::Int);
-    // L216: return self._find(sub, self._pos if start is None else start, self._length if stop is None else stop, 0)
+    // L231: return self._find(sub, self._pos if start is None else start, self._length if stop is None else stop, 0)
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(sub), decltype(start), decltype(stop));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, sub);
@@ -2212,16 +2256,16 @@ snakehead::Int mmap::find(snakehead::bytes sub, std::variant<snakehead::Int, std
                                    stop.index() == 1 ? _length : *std::get_if<0>(&stop), 0);
     snakehead::shadow::root<2>(snk_roots_, start);
     snakehead::shadow::root<3>(snk_roots_, stop);
-    SNK_CHECK(216);
+    SNK_CHECK(231);
     return _find_1;
 }
 
-// L218: def rfind(self, sub: bytes, start: int | None = None, stop: int | None = None, /) -> int:
+// L233: def rfind(self, sub: bytes, start: int | None = None, stop: int | None = None, /) -> int:
 snakehead::Int mmap::rfind(snakehead::bytes sub, std::variant<snakehead::Int, std::monostate> start,
                            std::variant<snakehead::Int, std::monostate> stop)
 {
     SNK_LIB_FRAME(snakehead::Int);
-    // L219: return self._find(sub, self._pos if start is None else start, self._length if stop is None else stop, 1)
+    // L234: return self._find(sub, self._pos if start is None else start, self._length if stop is None else stop, 1)
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(sub), decltype(start), decltype(stop));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, sub);
@@ -2231,52 +2275,52 @@ snakehead::Int mmap::rfind(snakehead::bytes sub, std::variant<snakehead::Int, st
                                    stop.index() == 1 ? _length : *std::get_if<0>(&stop), 1);
     snakehead::shadow::root<2>(snk_roots_, start);
     snakehead::shadow::root<3>(snk_roots_, stop);
-    SNK_CHECK(219);
+    SNK_CHECK(234);
     return _find_1;
 }
 
-// L223: def tell(self) -> int:
+// L238: def tell(self) -> int:
 snakehead::Int mmap::tell()
 {
     SNK_LIB_FRAME(snakehead::Int);
     _open();
-    SNK_CHECK(224);
+    SNK_CHECK(239);
     return _pos;
 }
 
-// L227: def seek(self, pos: int, whence: int = 0, /) -> int:
+// L242: def seek(self, pos: int, whence: int = 0, /) -> int:
 snakehead::Int mmap::seek(snakehead::Int pos, snakehead::Int whence)
 {
     SNK_LIB_FRAME(snakehead::Int);
     _open();
-    SNK_CHECK(228);
+    SNK_CHECK(243);
     if (whence < 0 || whence > 2) {
-        // L230: raise ValueError("unknown seek type")
+        // L245: raise ValueError("unknown seek type")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("unknown seek type"))),
-                  230);
+                  245);
     }
     snakehead::Int at = whence == 0 ? pos : whence == 1 ? _pos + pos : _length + pos;
     if (at < 0 || at > _length) {
-        // L233: raise ValueError("seek out of range")
+        // L248: raise ValueError("seek out of range")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("seek out of range"))),
-                  233);
+                  248);
     }
     _pos = snakehead::stored<snakehead::Int>(this, at);
     return at;
 }
 
-// L237: def seekable(self) -> bool:
+// L252: def seekable(self) -> bool:
 bool mmap::seekable()
 {
     return true;
 }
 
-// L240: def read(self, n: int | None = None, /) -> bytes:
+// L255: def read(self, n: int | None = None, /) -> bytes:
 snakehead::bytes mmap::read(std::variant<snakehead::Int, std::monostate> n)
 {
     SNK_LIB_FRAME(snakehead::bytes);
     _open();
-    SNK_CHECK(241);
+    SNK_CHECK(256);
     snakehead::Int left = snakehead::max_of<snakehead::Int>(_length - _pos, 0);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(n), snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -2288,157 +2332,157 @@ snakehead::bytes mmap::read(std::variant<snakehead::Int, std::monostate> n)
     snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::bytes data = _copy(_pos, size);
-    SNK_CHECK(244);
+    SNK_CHECK(259);
     _pos += size;
     return data;
 }
 
-// L248: def read_byte(self) -> int:
+// L263: def read_byte(self) -> int:
 snakehead::Int mmap::read_byte()
 {
     SNK_LIB_FRAME(snakehead::Int);
     _open();
-    SNK_CHECK(249);
+    SNK_CHECK(264);
     SNK_ROOTS(snakehead::ctx(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
     if (_pos >= _length) {
-        // L251: raise ValueError("read byte out of range")
+        // L266: raise ValueError("read byte out of range")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("read byte out of range"))),
-                  251);
+                  266);
     }
-    // L252: x = self._copy(self._pos, 1)[0]
+    // L267: x = self._copy(self._pos, 1)[0]
     snakehead::bytes _copy_1 = _copy(_pos, 1);
-    SNK_CHECK(252);
+    SNK_CHECK(267);
     snakehead::Int item_1{};
-    SNK_REQUIRE(_copy_1.item(0, item_1), 252);
+    SNK_REQUIRE(_copy_1.item(0, item_1), 267);
     snakehead::Int x = item_1;
     _pos += 1;
     return x;
 }
 
-// L256: def readline(self) -> bytes:
+// L271: def readline(self) -> bytes:
 snakehead::bytes mmap::readline()
 {
     SNK_LIB_FRAME(snakehead::bytes);
     _open();
-    SNK_CHECK(257);
+    SNK_CHECK(272);
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Int at = _find(snakehead::bytes_literal<"\012">(), _pos, _length, 0);
-    SNK_CHECK(258);
+    SNK_CHECK(273);
     snakehead::Int end = at < 0 ? _length : at + 1;
     snakehead::shadow::root<1>(snk_roots_, end);
     snakehead::bytes data = _copy(_pos, end - _pos);
-    SNK_CHECK(260);
+    SNK_CHECK(275);
     _pos = snakehead::stored<snakehead::Int>(this, end);
     return data;
 }
 
-// L264: def write(self, data: bytes, /) -> int:
+// L279: def write(self, data: bytes, /) -> int:
 snakehead::Int mmap::write(snakehead::bytes data)
 {
     SNK_LIB_FRAME(snakehead::Int);
     _open();
-    SNK_CHECK(265);
+    SNK_CHECK(280);
     _writable();
-    SNK_CHECK(266);
+    SNK_CHECK(281);
     if (_pos + snakehead::len(data) > _length) {
-        // L268: raise ValueError("data out of range")
+        // L283: raise ValueError("data out of range")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("data out of range"))),
-                  268);
+                  283);
     }
     _store(_pos, data);
-    SNK_CHECK(269);
+    SNK_CHECK(284);
     _pos += snakehead::len(data);
     return snakehead::len(data);
 }
 
-// L273: def write_byte(self, byte: int, /) -> None:
+// L288: def write_byte(self, byte: int, /) -> None:
 void mmap::write_byte(snakehead::Int byte)
 {
     SNK_LIB_FRAME(void);
     _open();
-    SNK_CHECK(274);
+    SNK_CHECK(289);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(byte), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, byte);
     if (byte > 255) {
-        // L276: raise OverflowError("unsigned byte integer is greater than maximum")
+        // L291: raise OverflowError("unsigned byte integer is greater than maximum")
         SNK_RAISE(snakehead::exception_with<snakehead::OverflowError>(snakehead::box(snakehead::str("unsigned byte integer is greater than maximum"))),
-                  276);
+                  291);
     }
     if (byte < 0) {
-        // L278: raise OverflowError("unsigned byte integer is less than minimum")
+        // L293: raise OverflowError("unsigned byte integer is less than minimum")
         SNK_RAISE(snakehead::exception_with<snakehead::OverflowError>(snakehead::box(snakehead::str("unsigned byte integer is less than minimum"))),
-                  278);
+                  293);
     }
     _writable();
-    SNK_CHECK(279);
+    SNK_CHECK(294);
     if (_pos >= _length) {
-        // L281: raise ValueError("write byte out of range")
+        // L296: raise ValueError("write byte out of range")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("write byte out of range"))),
-                  281);
+                  296);
     }
-    // L282: self._store(self._pos, bytes([byte]))
+    // L297: self._store(self._pos, bytes([byte]))
     snakehead::Int at = _pos;
     snakehead::shadow::root<2>(snk_roots_, at);
     snakehead::bytes tmp_1 = snakehead::bytes::of_ints(snakehead::list<snakehead::Int>{byte});
-    SNK_CHECK(282);
+    SNK_CHECK(297);
     _store(at, tmp_1);
-    SNK_CHECK(282);
+    SNK_CHECK(297);
     _pos += 1;
 }
 
-// L285: def move(self, dest: int, src: int, count: int, /) -> None:
+// L300: def move(self, dest: int, src: int, count: int, /) -> None:
 void mmap::move(snakehead::Int dest, snakehead::Int src, snakehead::Int count)
 {
     SNK_LIB_FRAME(void);
     _open();
-    SNK_CHECK(286);
+    SNK_CHECK(301);
     _writable();
-    SNK_CHECK(287);
+    SNK_CHECK(302);
     snakehead::Int n = _length;
     if (dest < 0 || src < 0 || count < 0 || n - dest < count || n - src < count) {
-        // L290: raise ValueError("source, destination, or count out of range")
+        // L305: raise ValueError("source, destination, or count out of range")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("source, destination, or count out of range"))),
-                  290);
+                  305);
     }
     _pin();
-    SNK_CHECK(291);
+    SNK_CHECK(306);
     snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_map_move_, _map, dest,
                                                     src, count));
-    SNK_CHECK(292);
+    SNK_CHECK(307);
     snakehead::host_call(ffi_fn_snakehead_system_map_unpin_, _map);
-    SNK_CHECK(293);
+    SNK_CHECK(308);
 }
 
-// L295: def size(self) -> int:
+// L310: def size(self) -> int:
 snakehead::Int mmap::size()
 {
     SNK_LIB_FRAME(snakehead::Int);
     _open();
-    SNK_CHECK(296);
+    SNK_CHECK(311);
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Int n = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_map_size_,
                                                                        _map));
     snakehead::shadow::root<1>(snk_roots_, n);
-    SNK_CHECK(297);
+    SNK_CHECK(312);
     if (n < 0) {
-        // L299: raise os_error(n)
+        // L314: raise os_error(n)
         snakehead::OSError* os_error_1 = ::snk::snakehead_files::os_error(n);
-        SNK_CHECK(299);
-        SNK_RAISE(os_error_1, 299);
+        SNK_CHECK(314);
+        SNK_RAISE(os_error_1, 314);
     }
     return n;
 }
 
-// L302: def flush(self, offset: int = 0, size: int | None = None, /) -> None:
+// L317: def flush(self, offset: int = 0, size: int | None = None, /) -> None:
 void mmap::flush(snakehead::Int offset, std::variant<snakehead::Int, std::monostate> size)
 {
     SNK_LIB_FRAME(void);
     _open();
-    SNK_CHECK(303);
+    SNK_CHECK(318);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(offset), decltype(size), snakehead::Int,
               snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -2449,39 +2493,39 @@ void mmap::flush(snakehead::Int offset, std::variant<snakehead::Int, std::monost
     snakehead::shadow::root<2>(snk_roots_, size);
     snakehead::shadow::unroot<2>(snk_roots_);
     if (n < 0 || offset < 0 || _length - offset < n) {
-        // L306: raise ValueError("flush values out of range")
+        // L321: raise ValueError("flush values out of range")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("flush values out of range"))),
-                  306);
+                  321);
     }
     if (_access == ACCESS_READ || _access == ACCESS_COPY) {
         return;
     }
     _pin();
-    SNK_CHECK(309);
+    SNK_CHECK(324);
     snakehead::Int r = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_map_flush_,
                                                                        _map, offset, n));
     snakehead::shadow::root<4>(snk_roots_, r);
     snakehead::shadow::root<1>(snk_roots_, offset);
     snakehead::shadow::root<3>(snk_roots_, n);
     snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(310);
+    SNK_CHECK(325);
     snakehead::host_call(ffi_fn_snakehead_system_map_unpin_, _map);
-    SNK_CHECK(311);
+    SNK_CHECK(326);
     if (r < 0) {
-        // L313: raise os_error(r)
+        // L328: raise os_error(r)
         snakehead::OSError* os_error_1 = ::snk::snakehead_files::os_error(r);
-        SNK_CHECK(313);
-        SNK_RAISE(os_error_1, 313);
+        SNK_CHECK(328);
+        SNK_RAISE(os_error_1, 328);
     }
 }
 
-// L315: def madvise(self, option: int, start: int = 0, length: int | None = None, /) -> None:
+// L330: def madvise(self, option: int, start: int = 0, length: int | None = None, /) -> None:
 void mmap::madvise(snakehead::Int option, snakehead::Int start, std::variant<snakehead::Int,
                    std::monostate> length)
 {
     SNK_LIB_FRAME(void);
     _open();
-    SNK_CHECK(316);
+    SNK_CHECK(331);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(option), decltype(start), decltype(length),
               snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -2492,18 +2536,18 @@ void mmap::madvise(snakehead::Int option, snakehead::Int start, std::variant<sna
     snakehead::shadow::root<4>(snk_roots_, n);
     snakehead::shadow::root<3>(snk_roots_, length);
     if (start < 0 || start >= _length) {
-        // L319: raise ValueError("madvise start out of bounds")
+        // L334: raise ValueError("madvise start out of bounds")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("madvise start out of bounds"))),
-                  319);
+                  334);
     }
     if (n < 0) {
-        // L321: raise ValueError("madvise length invalid")
+        // L336: raise ValueError("madvise length invalid")
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("madvise length invalid"))),
-                  321);
+                  336);
     }
     snakehead::shadow::unroot<3>(snk_roots_);
     _pin();
-    SNK_CHECK(322);
+    SNK_CHECK(337);
     snakehead::Int r = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_map_advise_,
                                                                        _map, option, start,
                                                                        snakehead::min_of<snakehead::Int>(n, _length - start)));
@@ -2512,78 +2556,83 @@ void mmap::madvise(snakehead::Int option, snakehead::Int start, std::variant<sna
     snakehead::shadow::root<2>(snk_roots_, start);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
-    SNK_CHECK(323);
+    SNK_CHECK(338);
     snakehead::host_call(ffi_fn_snakehead_system_map_unpin_, _map);
-    SNK_CHECK(324);
+    SNK_CHECK(339);
     if (r < 0) {
-        // L326: raise os_error(r)
+        // L341: raise os_error(r)
         snakehead::OSError* os_error_1 = ::snk::snakehead_files::os_error(r);
-        SNK_CHECK(326);
-        SNK_RAISE(os_error_1, 326);
+        SNK_CHECK(341);
+        SNK_RAISE(os_error_1, 341);
     }
 }
 
-// L331: def closed(self) -> bool:
+// L346: def closed(self) -> bool:
 bool mmap::closed()
 {
     SNK_LIB_FRAME(bool);
-    // L332: if lib.map_pin(self._map) == 0:
+    // L347: if lib.map_pin(self._map) == 0:
     //           return True
     snakehead::Int map_pin_1 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_map_pin_,
                                                                                _map));
-    SNK_CHECK(332);
+    SNK_CHECK(347);
     if (map_pin_1 == 0) {
         return true;
     }
     snakehead::host_call(ffi_fn_snakehead_system_map_unpin_, _map);
-    SNK_CHECK(334);
+    SNK_CHECK(349);
     return false;
 }
 
-// L337: def close(self) -> None:
+// L352: def close(self) -> None:
 void mmap::close()
 {
     SNK_LIB_FRAME(void);
-    // L338: if lib.map_exports(self._map) > 0:
+    // L353: if lib.map_exports(self._map) > 0:
     //           collect()   # (the views that the program let go of are gone then)
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::Int, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::Int map_exports_1 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_map_exports_,
                                                                                    _map));
     snakehead::shadow::root<1>(snk_roots_, map_exports_1);
-    SNK_CHECK(338);
+    SNK_CHECK(353);
     if (map_exports_1 > 0) {
         ::snk::gc::collect(2);
-        SNK_CHECK(339);
+        SNK_CHECK(354);
     }
     snakehead::Int r = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_map_close_,
                                                                        _map));
     snakehead::shadow::root<2>(snk_roots_, r);
-    SNK_CHECK(340);
+    SNK_CHECK(355);
     while (r < 0) {
         snakehead::check_signals();
-        SNK_CHECK(342);
+        SNK_CHECK(357);
         snakehead::shadow::root<2>(snk_roots_,
                                    r = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_map_close_, _map)));
-        SNK_CHECK(343);
+        SNK_CHECK(358);
     }
     if (r == 0) {
-        // L345: raise BufferError("cannot close exported pointers exist")
+        // L360: raise BufferError("cannot close exported pointers exist")
         SNK_RAISE(snakehead::exception_with<snakehead::BufferError>(snakehead::box(snakehead::str("cannot close exported pointers exist"))),
-                  345);
+                  360);
+    }
+    if (r == 2) {
+        snakehead::views::wait_for_readers();
+        snakehead::host_call(ffi_fn_snakehead_system_map_unmap_, _map);
+        SNK_CHECK(364);
     }
 }
 
-// L347: def __enter__(self) -> mmap:
+// L366: def __enter__(self) -> mmap:
 mmap* mmap::enter_()
 {
     SNK_LIB_FRAME(mmap*);
     _open();
-    SNK_CHECK(348);
+    SNK_CHECK(367);
     return this;
 }
 
-// L351: def __exit__(self, *args: object) -> None:
+// L370: def __exit__(self, *args: object) -> None:
 bool mmap::exit_(snakehead::BaseException*)
 {
     SNK_LIB_FRAME(bool);
@@ -2591,19 +2640,19 @@ bool mmap::exit_(snakehead::BaseException*)
     SNK_ROOTS(snakehead::ctx(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
     close();
-    SNK_CHECK(352);
+    SNK_CHECK(371);
     return false;
 }
 
-// L354: def __repr__(self) -> str:
+// L373: def __repr__(self) -> str:
 snakehead::str mmap::repr_()
 {
     SNK_LIB_FRAME(snakehead::str);
     snakehead::Unrooted unrooted_;
-    // L355: if self.closed:
+    // L374: if self.closed:
     //           return "<mmap.mmap closed=True>"
     bool closed_1 = closed();
-    SNK_CHECK(355);
+    SNK_CHECK(374);
     if (closed_1) {
         return "<mmap.mmap closed=True>";
     }
@@ -2613,63 +2662,77 @@ snakehead::str mmap::repr_()
                                                    snakehead::str,
                                                    snakehead::str>{"ACCESS_DEFAULT", "ACCESS_READ", "ACCESS_WRITE", "ACCESS_COPY"},
                                                    _access);
-    SNK_CHECK(357);
-    // L358: return f"<mmap.mmap closed=False, access={access}, length={self._length}, pos={self._pos}, offset={self._offset}>"
+    SNK_CHECK(376);
+    // L377: return f"<mmap.mmap closed=False, access={access}, length={self._length}, pos={self._pos}, offset={self._offset}>"
     snakehead::str value_1 = snakehead::format("<mmap.mmap closed=False, access=", access,
                                                ", length=", _length, ", pos=", _pos, ", offset=",
                                                _offset, ">");
-    SNK_CHECK(358);
+    SNK_CHECK(377);
     return value_1;
 }
+
+}  // namespace snk::mmap
+
+namespace snk::mmap {
+
+// L61: def _wait_for_readers() -> None:
+SNK_SMALL void _wait_for_readers()
+{
+    snakehead::views::wait_for_readers();
+}
+
+}  // namespace snk::mmap
+
+namespace snk::mmap {
 
 // ../../stdlib/mmap.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_LIB_FRAME(void);
     ::snk::snakehead_memoryview::snk_h_init();
-    // L44: MAP_SHARED: int = lib.map_constant(0)
+    // L45: MAP_SHARED: int = lib.map_constant(0)
     snakehead::Int map_constant_1 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_map_constant_,
                                                                                     snakehead::Int(0)));
-    SNK_CHECK(44);
+    SNK_CHECK(45);
     ::snk::mmap::MAP_SHARED_ = snakehead::stored_global<snakehead::Int>(map_constant_1);
-    SNK_CHECK(44);
-    // L45: MAP_PRIVATE: int = lib.map_constant(1)
+    SNK_CHECK(45);
+    // L46: MAP_PRIVATE: int = lib.map_constant(1)
     snakehead::Int map_constant_2 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_map_constant_,
                                                                                     snakehead::Int(1)));
-    SNK_CHECK(45);
+    SNK_CHECK(46);
     ::snk::mmap::MAP_PRIVATE_ = snakehead::stored_global<snakehead::Int>(map_constant_2);
-    SNK_CHECK(45);
-    // L46: MAP_ANONYMOUS: int = lib.map_constant(2)
+    SNK_CHECK(46);
+    // L47: MAP_ANONYMOUS: int = lib.map_constant(2)
     snakehead::Int map_constant_3 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_map_constant_,
                                                                                     snakehead::Int(2)));
-    SNK_CHECK(46);
+    SNK_CHECK(47);
     ::snk::mmap::MAP_ANONYMOUS_ = snakehead::stored_global<snakehead::Int>(map_constant_3);
-    SNK_CHECK(46);
+    SNK_CHECK(47);
     ::snk::mmap::MAP_ANON_ = snakehead::stored_global<snakehead::Int>(::snk::mmap::MAP_ANONYMOUS_);
-    // L48: MAP_POPULATE: int = lib.map_constant(3)
+    // L49: MAP_POPULATE: int = lib.map_constant(3)
     snakehead::Int map_constant_4 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_map_constant_,
                                                                                     snakehead::Int(3)));
-    SNK_CHECK(48);
+    SNK_CHECK(49);
     ::snk::mmap::MAP_POPULATE_ = snakehead::stored_global<snakehead::Int>(map_constant_4);
-    SNK_CHECK(48);
-    // L49: MADV_HUGEPAGE: int = lib.map_constant(4)
+    SNK_CHECK(49);
+    // L50: MADV_HUGEPAGE: int = lib.map_constant(4)
     snakehead::Int map_constant_5 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_map_constant_,
                                                                                     snakehead::Int(4)));
-    SNK_CHECK(49);
+    SNK_CHECK(50);
     ::snk::mmap::MADV_HUGEPAGE_ = snakehead::stored_global<snakehead::Int>(map_constant_5);
-    SNK_CHECK(49);
-    // L50: PAGESIZE: int = lib.map_constant(5)
+    SNK_CHECK(50);
+    // L51: PAGESIZE: int = lib.map_constant(5)
     snakehead::Int map_constant_6 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_map_constant_,
                                                                                     snakehead::Int(5)));
-    SNK_CHECK(50);
+    SNK_CHECK(51);
     ::snk::mmap::PAGESIZE_ = snakehead::stored_global<snakehead::Int>(map_constant_6);
-    SNK_CHECK(50);
-    // L51: ALLOCATIONGRANULARITY: int = lib.map_constant(6)
+    SNK_CHECK(51);
+    // L52: ALLOCATIONGRANULARITY: int = lib.map_constant(6)
     snakehead::Int map_constant_7 = snakehead::ffi::int_result(snakehead::host_call(ffi_fn_snakehead_system_map_constant_,
                                                                                     snakehead::Int(6)));
-    SNK_CHECK(51);
+    SNK_CHECK(52);
     ::snk::mmap::ALLOCATIONGRANULARITY = snakehead::stored_global<snakehead::Int>(map_constant_7);
-    SNK_CHECK(51);
+    SNK_CHECK(52);
     ::snk::mmap::error = &snakehead::OSError::descriptor;
     ::snk::mmap::CLOSED_ = snakehead::stored_global<snakehead::str>("mmap closed or invalid");
     ::snk::mmap::READ_ONLY_ = snakehead::stored_global<snakehead::str>("mmap can't modify a readonly memory map.");

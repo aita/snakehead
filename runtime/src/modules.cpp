@@ -373,6 +373,29 @@ bool sleep_seconds(double seconds)
 
 }  // namespace snakehead::time
 
+namespace snakehead::views {
+
+bool put_into(const bytearray& data, structs::At at, const bytes& from)
+{
+    const ByteView b(from);
+    const LockedWrite hold(data.object());
+    auto& items = data.object()->items;
+    if (at.value() < 0 || static_cast<std::uint64_t>(at.value()) + b.size > items.size())
+        return false;
+    if (b.size != 0)
+        std::memcpy(items.begin() + at.value(), b.data, b.size);
+    return true;
+}
+
+void wait_for_readers()
+{
+#if defined(SNAKEHEAD_THREADS)
+    threading::wait_for_readers();
+#endif
+}
+
+}  // namespace snakehead::views
+
 namespace snakehead::sys {
 
 snakehead::list<snakehead::str> argv{};

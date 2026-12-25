@@ -121,6 +121,7 @@ ffibuilder.cdef("""
     void map_unpin(sys_map *m);
     int64_t map_exports(sys_map *m);
     int64_t map_close(sys_map *m);
+    void map_unmap(sys_map *m);
     void map_free(sys_map *m);
     int64_t map_find(sys_map *m, const char *part, int64_t n, int64_t start, int64_t stop, int64_t last);
     int64_t map_move(sys_map *m, int64_t to, int64_t from, int64_t n);
@@ -129,7 +130,7 @@ ffibuilder.cdef("""
     int64_t map_size(sys_map *m);
     sys_export *export_new(sys_map *m);
     void export_free(sys_export *e);
-    void export_count(sys_export *e, int64_t more);
+    int64_t export_count(sys_export *e, int64_t more);
 """)
 ffibuilder.set_source("snakehead_system", r"""
 #define _CRT_RAND_S
@@ -2694,6 +2695,7 @@ struct sys_map {
     int64_t length, offset;
     int64_t failed;      /* 1: longer than the file; 2: from past its end; 3: an empty file; below zero, an error */
     int64_t pins, exports, holders;
+    int64_t shown;       /* an export was made of it */
     int fd;              /* (a descriptor of its own, or -1) */
 #if defined(_WIN32)
     HANDLE mapping;
@@ -2890,7 +2892,8 @@ static void map_drop(sys_map *m)   /* (its memory: no lock is held, no one else 
     m->fd = -1;
 }
 
-/* 1 when it is closed (or was); 0 where views are left; -1 where another thread is in an operation of it */
+/* 1 when it is closed (or was); 2: closed, and map_unmap() is left to do once no thread reads an item of a view that
+   was released just now; 0 where views are left; -1 where another thread is in an operation of it */
 static int64_t map_close(sys_map *m)
 {
     int64_t r = 1;
@@ -2903,13 +2906,18 @@ static int64_t map_close(sys_map *m)
         r = -1;
     else if (m->exports > 0)
         r = 0;
-    else
+    else {
         m->at = NULL;
+        if (m->shown)
+            r = 2;
+    }
     sys_leave();
     if (r == 1)
         map_drop(m);
     return r;
 }
+
+static void map_unmap(sys_map *m) { map_drop(m); }
 
 static void map_let_go(sys_map *m)
 {
@@ -2942,6 +2950,7 @@ static sys_export *export_new(sys_map *m)
         return NULL;
     }
     m->exports++;
+    m->shown = 1;
     m->holders++;
     sys_leave();
     e->map = m;
@@ -2961,14 +2970,22 @@ static void export_free(sys_export *e)
     free(e);
 }
 
-/* A view of it made from another (1), or released (-1): with the last, close() has nothing to collect for */
-static void export_count(sys_export *e, int64_t more)
+/* A view of it made from another (1), or released (-1): with the last, close() has nothing to collect for, and no
+   more are made (0) */
+static int64_t export_count(sys_export *e, int64_t more)
 {
+    int64_t r = 0;
+    if (e == NULL)   /* (no memory was left for it) */
+        return 0;
     sys_enter();
-    e->views += more;
-    if (more < 0 && e->views == 0)
-        e->map->exports--;
+    if (e->views > 0) {
+        r = 1;
+        e->views += more;
+        if (e->views == 0)
+            e->map->exports--;
+    }
     sys_leave();
+    return r;
 }
 
 /* (What follows is of a pinned map, the places tested.) Where the n bytes are in [start, stop), the first or the last; -1 */

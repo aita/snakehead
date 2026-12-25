@@ -47,6 +47,7 @@ int_divide_big: a literal past 32 bits
 int_eager: a literal past 32 bits
 int_eager_jobs: ints past 32 bits
 int_float_overflow: ints past 32 bits
+int_from_bytes: a value past 32 bits is read
 int_huge_positions: ints past 32 bits
 int_low_bits: a literal past 32 bits
 int_machine_ops: a literal past 32 bits
@@ -59,6 +60,7 @@ int_text_pieces: an int of 5,000 digits
 int_to_bytes: ints past 32 bits
 int_wide_products: a literal past 32 bits
 intword: ints past 32 bits
+io_memoryview: hashlib computes past 32 bits
 journal: snakehead.log keeps times in nanoseconds, past 32 bits
 key_collects: ints past 32 bits
 lines_of_operations: an int of 5,000 digits
@@ -151,6 +153,7 @@ std_time: the clocks in nanoseconds pass 32 bits
 storage_given_back: ints past 32 bits
 str_padding_huge: ints past 32 bits
 str_sized: a literal past 32 bits
+struct_large_offset64: ints past 32 bits
 struct_memoryview: ints past 32 bits
 tally: a host is given an int past 64 bits
 threads_faults: ints past 32 bits

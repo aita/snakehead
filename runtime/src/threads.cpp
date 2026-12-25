@@ -118,6 +118,7 @@ struct Record {
     // Its own thread goes from running to blocked and back without the World's lock (enter_blocked, leave_blocked);
     // every other change is under it.
     std::atomic<State> state{State::running};
+    std::atomic<std::uint64_t> passed{0};       // the last wait_for_readers() that it was at a safe point in
     // under the World's lock:
     std::uint64_t promoted_seen = 0;            // promoted_here() at its last step (its own thread's)
     bool ending = false;                        // its region is being handed over
@@ -139,6 +140,8 @@ struct World {
     bool others = false;               // a host's threads may be there as well, which are in no list
     std::atomic<bool> stopping{false};   // (written under the lock)
     bool withdrawn = false;
+    std::atomic<std::uint64_t> passes{0};   // wait_for_readers() so far (written under the lock)
+    std::uint32_t passes_waited = 0;        // of them, under way
     PauseStats stats;
 };
 
@@ -812,6 +815,61 @@ void open_other()
         link(w, r);
     }
     leave_blocked(*r);   // (once no stop is under way)
+}
+
+void at_safe_point() noexcept
+{
+    if (self != nullptr)
+        self->passed.store(world().passes.load(std::memory_order_acquire), std::memory_order_release);
+}
+
+void wait_for_readers() noexcept
+{
+    const Record* me = self;
+    World& w = world();
+    std::uint64_t mine = 0;
+    {
+        std::lock_guard<std::mutex> hold(w.lock);
+        if (w.first == nullptr || (w.first == me && me->next == nullptr))
+            return;
+        mine = w.passes.fetch_add(1, std::memory_order_acq_rel) + 1;
+        w.passes_waited += 1;
+        snakehead::detail::interrupt_state.fetch_or(snakehead::detail::interrupt_pass, std::memory_order_seq_cst);
+        for (Record* r = w.first; r != nullptr; r = r->next)
+            if (r != me && r->due != nullptr)
+                snakehead::gc::ask_to_stop(*r->due);   // (its next allocation is a safe point)
+    }
+    {
+        const Blocked waiting;   // (another thread may stop the world, or wait for this one, meanwhile)
+        const Clock::time_point until = Clock::now() + std::chrono::nanoseconds(look_ns);
+        for (;;) {
+            bool all = true;
+            {
+                std::lock_guard<std::mutex> hold(w.lock);
+                for (Record* r = w.first; r != nullptr; r = r->next) {
+                    std::uint64_t seen = r->passed.load(std::memory_order_acquire);
+                    if (r == me || seen >= mine)
+                        continue;
+                    // One in a wait reads nothing. (The state is written, with what it was: the thread's own change of
+                    // it comes after this one, and so it sees what was done before the call.)
+                    State state = r->state.load(std::memory_order_seq_cst);
+                    if (state != State::running && r->state.compare_exchange_strong(state, state, std::memory_order_seq_cst))
+                        r->passed.compare_exchange_strong(seen, mine, std::memory_order_acq_rel);
+                    else
+                        all = false;
+                }
+            }
+            if (all)
+                break;
+            if (Clock::now() < until)
+                pause_a_little();
+            else
+                std::this_thread::sleep_for(std::chrono::nanoseconds(look_ns));
+        }
+    }
+    std::lock_guard<std::mutex> hold(w.lock);
+    if (--w.passes_waited == 0)
+        snakehead::detail::interrupt_state.fetch_and(~snakehead::detail::interrupt_pass, std::memory_order_seq_cst);
 }
 
 void stopping_point(bool rooted) noexcept

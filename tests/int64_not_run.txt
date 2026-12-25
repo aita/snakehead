@@ -30,6 +30,7 @@ int_divide_big: ints past 64 bits
 int_eager: ints past 64 bits
 int_eager_jobs: ints past 64 bits
 int_float_overflow: ints past 64 bits
+int_from_bytes: a value past 64 bits is read
 int_huge_positions: indexes past 64 bits
 int_low_bits: a literal past 64 bits
 int_machine_ops: ints past 64 bits
@@ -41,6 +42,7 @@ int_text_order: an int of 5,000 digits
 int_text_pieces: an int of 5,000 digits
 int_to_bytes: ints past 64 bits
 intword: indexes past 64 bits
+io_memoryview: hashlib computes past 64 bits
 key_collects: ints past 64 bits
 lines_of_operations: an int of 5,000 digits
 log_limits: ints past 64 bits

@@ -8,76 +8,83 @@ slice.__eq__: noraise; noalloc
 slice.indices: may raise TypeError, ValueError; may allocate: line 48 makes an int that has no range (`length` is a parameter of plain int), which may be a big int, which allocates
 slice._snk_bounds: may raise TypeError, ValueError; may allocate: line 67 calls slice.indices, which makes an int that has no range (`length` is a parameter of plain int), which may be a big int, which allocates (line 48)
 [../../stdlib/snakehead_memoryview.py]
-_byte: noraise; may allocate: line 38 makes an int that has no range (`def _byte(fixed: bytes, data: bytearray, where: i64, start: i64, stop: i64, index: int, /) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_byte: noraise; may allocate: line 44 makes an int that has no range (`def _byte(fixed: bytes, data: bytearray, where: i64, start: i64, stop: i64, index: int, /) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 _store: noraise; noalloc
-_word: noraise; may allocate: line 49 makes an int that has no range (`def _word(fixed: bytes, data: bytearray, where: i64, start: i64, stop: i64, kind: i64, index: int, /) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_word: noraise; may allocate: line 55 makes an int that has no range (`def _word(fixed: bytes, data: bytearray, where: i64, start: i64, stop: i64, kind: i64, index: int, /) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_word_there: may raise Exception; may allocate: line 60 makes an int that has no range (`def _word_there(fixed: bytes, data: bytearray, where: i64, start: i64, stop: i64, kind: i64, index: int, /) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 _store_word: noraise; noalloc
-_native_long: noraise; may allocate: line 57 makes an int that has no range (`def _native_long() -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
-_native_pointer: noraise; may allocate: line 61 makes an int that has no range (`def _native_pointer() -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
-_size: noraise; may allocate: line 73 makes an int that has no range (`_native_long()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_native_long: noraise; may allocate: line 68 makes an int that has no range (`def _native_long() -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_native_pointer: noraise; may allocate: line 72 makes an int that has no range (`def _native_pointer() -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_size: noraise; may allocate: line 84 makes an int that has no range (`_native_long()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 Export.__init__: noraise; noalloc
 Export._count: noraise; noalloc
+Export._hold: noraise; noalloc
+Export._let_go: noraise; noalloc
 Memory._exported: may raise TypeError; noalloc
 Memory.__repr__: noraise; noalloc
-copied: noraise; may allocate: line 104 allocates a bytes
-_copied: noraise; may allocate: line 108 allocates a bytes
+copied: noraise; may allocate: line 122 allocates a bytes
+_copied: noraise; may allocate: line 126 allocates a bytes
 _put: noraise; noalloc
 put: noraise; noalloc
-memoryview.__init__: may raise TypeError, Exception, ValueError; may allocate: line 144 calls mmap._exported, which calls mmap._pin, which makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 115)
-memoryview._take: may raise Exception; noalloc
+_put_into: noraise; noalloc
+memoryview.__init__: may raise TypeError, Exception, ValueError; may allocate: line 167 calls mmap._exported, which calls mmap._pin, which makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 128)
+memoryview._take: may raise ValueError, Exception; may allocate: line 183 calls _Views._count, which makes an int that has no range (`lib.export_count(self._held, more)` is a call's result of plain int), which may be a big int, which allocates (line 73)
 memoryview._check: may raise ValueError; noalloc
-memoryview._length: may raise ZeroDivisionError; may allocate: line 174 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-memoryview._width: noraise; may allocate: line 181 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-memoryview._outside: may raise ValueError, IndexError; may allocate: line 187 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
-memoryview._item: may raise ValueError, IndexError, ZeroDivisionError; may allocate: line 192 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-memoryview._part: may raise ValueError, ZeroDivisionError, TypeError, Exception; may allocate: line 206 calls memoryview._length, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 174)
-memoryview._put: may raise ValueError, TypeError, ZeroDivisionError, IndexError; may allocate: line 226 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-memoryview._put_part: may raise ValueError, TypeError, ZeroDivisionError, Exception, IndexError; may allocate: line 243 calls memoryview._part, which calls memoryview._length, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 174)
-memoryview.__getitem__: may raise TypeError, ValueError, NotImplementedError, ZeroDivisionError, Exception; may allocate: line 265 calls memoryview._bounds, which calls slice.indices, which makes an int that has no range (`length` is a parameter of plain int), which may be a big int, which allocates (line 48)
-memoryview.__setitem__: may raise ValueError, TypeError, NotImplementedError, ZeroDivisionError, Exception, IndexError; may allocate: line 272 calls memoryview._bounds, which calls slice.indices, which makes an int that has no range (`length` is a parameter of plain int), which may be a big int, which allocates (line 48)
-memoryview._bounds: may raise ValueError, ZeroDivisionError, TypeError, NotImplementedError; may allocate: line 276 calls memoryview.__len__, which calls memoryview._length, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 174)
-memoryview.__len__: may raise ValueError, ZeroDivisionError; may allocate: line 283 calls memoryview._length, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 174)
-memoryview.__iter__: noraise; may allocate: line 285 creates a generator, which allocates its frame
-memoryview.__reversed__: noraise; may allocate: line 292 creates a generator, which allocates its frame
-memoryview.__contains__: may raise ValueError, ZeroDivisionError, TypeError; may allocate: line 299 calls memoryview.count, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 380)
-memoryview.tobytes: may raise ValueError, ZeroDivisionError; may allocate: line 307 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-memoryview._bytes: may raise ValueError, ZeroDivisionError; may allocate: line 315 calls memoryview.tobytes, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 307)
-memoryview.tolist: may raise ValueError, ZeroDivisionError; may allocate: line 318 calls memoryview.tobytes, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 307)
-memoryview._code: may raise IndexError; may allocate: line 325 allocates a str
-memoryview.cast: may raise ValueError, NotImplementedError, TypeError, ZeroDivisionError, Exception; may allocate: line 331 allocates a str
-memoryview.hex: may raise ValueError, ZeroDivisionError, TypeError; may allocate: line 347 calls memoryview.tobytes, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 307)
-memoryview.index: may raise ValueError, ZeroDivisionError, IndexError, TypeError; may allocate: line 364 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-memoryview.count: may raise ValueError, ZeroDivisionError, TypeError; may allocate: line 380 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-memoryview.toreadonly: may raise ValueError, ZeroDivisionError, TypeError, Exception; may allocate: line 386 calls memoryview._part, which calls memoryview._length, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 174)
-memoryview.__eq__: may raise IndexError, ValueError, ZeroDivisionError, TypeError; may allocate: line 394 calls memoryview._code, which allocates a str (line 325)
-memoryview._same_bytes: may raise ValueError, ZeroDivisionError, TypeError, Exception; may allocate: line 404 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-memoryview._same_as_left: may raise ValueError, ZeroDivisionError, TypeError, Exception; may allocate: line 411 calls memoryview.tobytes, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 307)
-memoryview.__hash__: may raise ValueError, TypeError, ZeroDivisionError; may allocate: line 420 calls memoryview._width, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 181)
-memoryview._byte_count: may raise ValueError, ZeroDivisionError; may allocate: line 432 calls memoryview._length, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 174)
-memoryview._window: may raise IndexError; may allocate: line 436 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-memoryview._window_from: noraise; may allocate: line 447 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-memoryview._place: noraise; may allocate: line 451 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-memoryview._packed: may raise ValueError, ZeroDivisionError; may allocate: line 455 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-memoryview._writable: may raise TypeError, OverflowError, ValueError, MemoryError; may allocate: line 461 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-memoryview._filled_by: may raise TypeError, OverflowError, ZeroDivisionError, ValueError, MemoryError; may allocate: line 467 calls memoryview._length, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 174)
-memoryview.release: may raise Exception; noalloc
+memoryview._shared: may raise ValueError; noalloc
+memoryview._length: may raise ZeroDivisionError; may allocate: line 206 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+memoryview._width: noraise; may allocate: line 213 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+memoryview._outside: may raise ValueError, IndexError; may allocate: line 219 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+memoryview._item: may raise ValueError, IndexError, ZeroDivisionError, Exception; may allocate: line 224 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+memoryview._part: may raise ValueError, ZeroDivisionError, TypeError, Exception; may allocate: line 240 calls memoryview._length, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 206)
+memoryview._put: may raise ValueError, TypeError, ZeroDivisionError, IndexError; may allocate: line 260 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+memoryview._put_part: may raise ValueError, TypeError, ZeroDivisionError, Exception, KeyError, IndexError; may allocate: line 276 calls memoryview._part, which calls memoryview._length, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 206)
+memoryview._fill: may raise ValueError, Exception; may allocate: line 294 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+memoryview.__getitem__: may raise TypeError, ValueError, NotImplementedError, ZeroDivisionError, Exception; may allocate: line 304 calls memoryview._bounds, which calls slice.indices, which makes an int that has no range (`length` is a parameter of plain int), which may be a big int, which allocates (line 48)
+memoryview.__setitem__: may raise ValueError, TypeError, NotImplementedError, ZeroDivisionError, Exception, KeyError, IndexError; may allocate: line 311 calls memoryview._bounds, which calls slice.indices, which makes an int that has no range (`length` is a parameter of plain int), which may be a big int, which allocates (line 48)
+memoryview._bounds: may raise ValueError, ZeroDivisionError, TypeError, NotImplementedError; may allocate: line 315 calls memoryview.__len__, which calls memoryview._length, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 206)
+memoryview.__len__: may raise ValueError, ZeroDivisionError; may allocate: line 322 calls memoryview._length, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 206)
+memoryview.__iter__: noraise; may allocate: line 324 creates a generator, which allocates its frame
+memoryview.__reversed__: noraise; may allocate: line 334 creates a generator, which allocates its frame
+memoryview.__contains__: may raise ValueError, ZeroDivisionError, Exception, TypeError; may allocate: line 341 calls memoryview.count, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 432)
+memoryview.tobytes: may raise ValueError, ZeroDivisionError, Exception; may allocate: line 349 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+memoryview._mapped: may raise ValueError, Exception; may allocate: line 360 calls _Views._hold, which makes an int that has no range (`lib.map_pin(self._of)` is a call's result of plain int), which may be a big int, which allocates (line 76)
+memoryview._bytes: may raise ValueError, ZeroDivisionError, Exception; may allocate: line 367 calls memoryview.tobytes, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 349)
+memoryview.tolist: may raise ValueError, ZeroDivisionError, Exception; may allocate: line 370 calls memoryview.tobytes, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 349)
+memoryview._code: may raise IndexError; may allocate: line 377 allocates a str
+memoryview.cast: may raise ValueError, NotImplementedError, TypeError, ZeroDivisionError, Exception; may allocate: line 383 allocates a str
+memoryview.hex: may raise ValueError, ZeroDivisionError, Exception, TypeError; may allocate: line 399 calls memoryview.tobytes, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 349)
+memoryview.index: may raise ValueError, ZeroDivisionError, Exception, IndexError, TypeError; may allocate: line 416 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+memoryview.count: may raise ValueError, ZeroDivisionError, Exception, TypeError; may allocate: line 432 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+memoryview.toreadonly: may raise ValueError, ZeroDivisionError, TypeError, Exception; may allocate: line 438 calls memoryview._part, which calls memoryview._length, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 206)
+memoryview.__eq__: may raise IndexError, ValueError, ZeroDivisionError, TypeError, Exception; may allocate: line 446 calls memoryview._code, which allocates a str (line 377)
+memoryview._same_bytes: may raise ValueError, ZeroDivisionError, TypeError, Exception; may allocate: line 456 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+memoryview._same_as_left: may raise ValueError, ZeroDivisionError, TypeError, Exception; may allocate: line 463 calls memoryview.tobytes, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 349)
+memoryview.__hash__: may raise ValueError, TypeError, ZeroDivisionError, Exception; may allocate: line 472 calls memoryview._width, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 213)
+memoryview._byte_count: may raise ValueError, ZeroDivisionError; may allocate: line 484 calls memoryview._length, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 206)
+memoryview._window: may raise ValueError, Exception, IndexError; may allocate: line 488 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+memoryview._window_from: noraise; may allocate: line 499 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+memoryview._place: noraise; may allocate: line 503 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+memoryview._packed: may raise ValueError, ZeroDivisionError, Exception; may allocate: line 507 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+memoryview._writable: may raise TypeError, OverflowError, ValueError, MemoryError; may allocate: line 513 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+memoryview._filled_by: may raise TypeError, OverflowError, ZeroDivisionError, ValueError, MemoryError, Exception; may allocate: line 519 calls memoryview._length, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 206)
+memoryview.release: may raise KeyError, ValueError, Exception; may allocate: line 536 calls _Views._count, which makes an int that has no range (`lib.export_count(self._held, more)` is a call's result of plain int), which may be a big int, which allocates (line 73)
 memoryview.__enter__: may raise ValueError; noalloc
-memoryview.__exit__: may raise Exception; noalloc
-memoryview.obj: may raise ValueError; may allocate: line 509 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-memoryview.nbytes: may raise ValueError, ZeroDivisionError; may allocate: line 513 calls memoryview.__len__, which calls memoryview._length, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 174)
+memoryview.__exit__: may raise KeyError, ValueError, Exception; may allocate: line 543 calls memoryview.release, which calls _Views._count, which makes an int that has no range (`lib.export_count(self._held, more)` is a call's result of plain int), which may be a big int, which allocates (line 73)
+memoryview.obj: may raise ValueError; may allocate: line 552 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+memoryview.nbytes: may raise ValueError, ZeroDivisionError; may allocate: line 556 calls memoryview.__len__, which calls memoryview._length, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 206)
 memoryview.readonly: may raise ValueError; noalloc
 memoryview.format: may raise ValueError; noalloc
-memoryview.itemsize: may raise ValueError; may allocate: line 528 calls memoryview._width, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 181)
+memoryview.itemsize: may raise ValueError; may allocate: line 571 calls memoryview._width, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 213)
 memoryview.ndim: may raise ValueError; noalloc
-memoryview.shape: may raise ValueError, ZeroDivisionError; may allocate: line 537 calls memoryview.__len__, which calls memoryview._length, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 174)
-memoryview.strides: may raise ValueError; may allocate: line 542 calls memoryview._width, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 181)
-memoryview.suboffsets: may raise ValueError; may allocate: line 547 allocates the tuple of *args
+memoryview.shape: may raise ValueError, ZeroDivisionError; may allocate: line 580 calls memoryview.__len__, which calls memoryview._length, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 206)
+memoryview.strides: may raise ValueError; may allocate: line 585 calls memoryview._width, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 213)
+memoryview.suboffsets: may raise ValueError; may allocate: line 590 allocates the tuple of *args
 memoryview.c_contiguous: may raise ValueError; noalloc
 memoryview.f_contiguous: may raise ValueError; noalloc
 memoryview.contiguous: may raise ValueError; noalloc
-memoryview___iter__: may raise ValueError, ZeroDivisionError, IndexError; may allocate: line 285 is a generator, whose call allocates its frame
-memoryview___reversed__: may raise ValueError, ZeroDivisionError, IndexError; may allocate: line 292 is a generator, whose call allocates its frame
-$init: noraise; may allocate: line 27 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
+memoryview___iter__: may raise ValueError, ZeroDivisionError, IndexError, Exception; may allocate: line 324 is a generator, whose call allocates its frame
+memoryview___reversed__: may raise ValueError, ZeroDivisionError, IndexError, Exception; may allocate: line 334 is a generator, whose call allocates its frame
+$init: noraise; may allocate: line 33 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
 [../../stdlib/threading.py]
 get_ident: noraise; may allocate: line 34 makes an int that has no range (`def get_ident() -> int` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
 _lock_acquire: noraise; noalloc
@@ -116,47 +123,50 @@ taken: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, 
 _text: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate: line 59 makes an int that has no range (`lib.sys_strerror(code)` is a call's result of plain int), which may be a big int, which allocates
 os_error: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate: line 65 calls _text, which makes an int that has no range (`lib.sys_strerror(code)` is a call's result of plain int), which may be a big int, which allocates (line 59)
 [../../stdlib/mmap.py]
-_Views.__init__: may raise Exception; may allocate: line 64 calls the host function export_new, which allocates (@allocates)
-_Views._count: may raise Exception; noalloc
-mmap.__init__: may raise OverflowError, ValueError, Exception, IndexError, RuntimeError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate: line 87 makes an int that has no range (`flags` is an int out of a union), which may be a big int, which allocates
-mmap._pin: may raise Exception, ValueError; may allocate: line 115 makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates
-mmap._open: may raise Exception, ValueError; may allocate: line 119 calls mmap.closed, which makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 332)
+_wait_for_readers: noraise; noalloc
+_Views.__init__: may raise Exception; may allocate: line 69 calls the host function export_new, which allocates (@allocates)
+_Views._count: may raise Exception; may allocate: line 73 makes an int that has no range (`lib.export_count(self._held, more)` is a call's result of plain int), which may be a big int, which allocates
+_Views._hold: may raise Exception, ValueError; may allocate: line 76 makes an int that has no range (`lib.map_pin(self._of)` is a call's result of plain int), which may be a big int, which allocates
+_Views._let_go: may raise Exception; noalloc
+mmap.__init__: may raise OverflowError, ValueError, Exception, IndexError, RuntimeError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate: line 100 makes an int that has no range (`flags` is an int out of a union), which may be a big int, which allocates
+mmap._pin: may raise Exception, ValueError; may allocate: line 128 makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates
+mmap._open: may raise Exception, ValueError; may allocate: line 132 calls mmap.closed, which makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 347)
 mmap._writable: may raise TypeError; noalloc
-mmap._copy: may raise Exception, ValueError; may allocate: line 127 calls mmap._pin, which makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 115)
-mmap._store: may raise Exception, ValueError; may allocate: line 134 calls mmap._pin, which makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 115)
-mmap._exported: may raise Exception, ValueError; may allocate: line 139 calls mmap._pin, which makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 115)
-mmap._place: may raise Exception, ValueError, IndexError; may allocate: line 146 calls mmap._open, which calls mmap.closed, which makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 332)
-mmap._bounds: may raise Exception, ValueError, TypeError, NotImplementedError; may allocate: line 155 calls mmap._open, which calls mmap.closed, which makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 332)
-mmap.__len__: may raise Exception, ValueError; may allocate: line 162 calls mmap._open, which calls mmap.closed, which makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 332)
-mmap.__getitem__: may raise IndexError, ValueError, Exception, TypeError, NotImplementedError; may allocate: line 171 calls mmap._place, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 147)
-mmap.__setitem__: may raise ValueError, TypeError, IndexError, Exception, NotImplementedError; may allocate: line 180 calls mmap._open, which calls mmap.closed, which makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 332)
-mmap.__iter__: noraise; may allocate: line 199 creates a generator, which allocates its frame
-mmap._find: may raise Exception, ValueError; may allocate: line 208 makes an int that has no range (`start` is a parameter of plain int), which may be a big int, which allocates
-mmap.find: may raise Exception, ValueError; may allocate: line 216 calls mmap._find, which makes an int that has no range (`start` is a parameter of plain int), which may be a big int, which allocates (line 208)
-mmap.rfind: may raise Exception, ValueError; may allocate: line 219 calls mmap._find, which makes an int that has no range (`start` is a parameter of plain int), which may be a big int, which allocates (line 208)
-mmap.tell: may raise Exception, ValueError; may allocate: line 224 calls mmap._open, which calls mmap.closed, which makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 332)
-mmap.seek: may raise Exception, ValueError; may allocate: line 228 calls mmap._open, which calls mmap.closed, which makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 332)
+mmap._copy: may raise Exception, ValueError; may allocate: line 140 calls mmap._pin, which makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 128)
+mmap._store: may raise Exception, ValueError; may allocate: line 147 calls mmap._pin, which makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 128)
+mmap._exported: may raise Exception, ValueError; may allocate: line 152 calls mmap._pin, which makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 128)
+mmap._place: may raise Exception, ValueError, IndexError; may allocate: line 159 calls mmap._open, which calls mmap.closed, which makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 347)
+mmap._bounds: may raise Exception, ValueError, TypeError, NotImplementedError; may allocate: line 168 calls mmap._open, which calls mmap.closed, which makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 347)
+mmap.__len__: may raise Exception, ValueError; may allocate: line 175 calls mmap._open, which calls mmap.closed, which makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 347)
+mmap.__getitem__: may raise IndexError, ValueError, Exception, TypeError, NotImplementedError; may allocate: line 184 calls mmap._place, which makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates (line 160)
+mmap.__setitem__: may raise ValueError, TypeError, IndexError, Exception, NotImplementedError; may allocate: line 193 calls mmap._open, which calls mmap.closed, which makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 347)
+mmap.__iter__: noraise; may allocate: line 212 creates a generator, which allocates its frame
+mmap._find: may raise OverflowError, Exception, ValueError; may allocate: line 220 makes an int that has no range (`start` is a parameter of plain int), which may be a big int, which allocates
+mmap.find: may raise OverflowError, Exception, ValueError; may allocate: line 231 calls mmap._find, which makes an int that has no range (`start` is a parameter of plain int), which may be a big int, which allocates (line 220)
+mmap.rfind: may raise OverflowError, Exception, ValueError; may allocate: line 234 calls mmap._find, which makes an int that has no range (`start` is a parameter of plain int), which may be a big int, which allocates (line 220)
+mmap.tell: may raise Exception, ValueError; may allocate: line 239 calls mmap._open, which calls mmap.closed, which makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 347)
+mmap.seek: may raise Exception, ValueError; may allocate: line 243 calls mmap._open, which calls mmap.closed, which makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 347)
 mmap.seekable: noraise; noalloc
-mmap.read: may raise ValueError, Exception; may allocate: line 241 calls mmap._open, which calls mmap.closed, which makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 332)
-mmap.read_byte: may raise ValueError, IndexError, Exception; may allocate: line 249 calls mmap._open, which calls mmap.closed, which makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 332)
-mmap.readline: may raise ValueError, Exception; may allocate: line 257 calls mmap._open, which calls mmap.closed, which makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 332)
-mmap.write: may raise ValueError, TypeError, Exception; may allocate: line 265 calls mmap._open, which calls mmap.closed, which makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 332)
-mmap.write_byte: may raise ValueError, OverflowError, TypeError, Exception; may allocate: line 274 calls mmap._open, which calls mmap.closed, which makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 332)
-mmap.move: may raise ValueError, TypeError, Exception; may allocate: line 286 calls mmap._open, which calls mmap.closed, which makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 332)
-mmap.size: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate: line 296 calls mmap._open, which calls mmap.closed, which makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 332)
-mmap.flush: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate: line 303 calls mmap._open, which calls mmap.closed, which makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 332)
-mmap.madvise: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate: line 316 calls mmap._open, which calls mmap.closed, which makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 332)
-mmap.closed: may raise Exception; may allocate: line 332 makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates
-mmap.close: may raise Exception, ValueError, BufferError; may allocate: line 338 makes an int that has no range (`lib.map_exports(self._map)` is a call's result of plain int), which may be a big int, which allocates
-mmap.__enter__: may raise Exception, ValueError; may allocate: line 348 calls mmap._open, which calls mmap.closed, which makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 332)
-mmap.__exit__: may raise Exception, ValueError, BufferError; may allocate: line 352 calls mmap.close, which makes an int that has no range (`lib.map_exports(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 338)
-mmap.__repr__: may raise Exception, IndexError; may allocate: line 355 calls mmap.closed, which makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 332)
-mmap___iter__: may raise ValueError, Exception; may allocate: line 199 is a generator, whose call allocates its frame
-$init: may raise Exception; may allocate: line 20 calls $init, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 27)
+mmap.read: may raise ValueError, Exception; may allocate: line 256 calls mmap._open, which calls mmap.closed, which makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 347)
+mmap.read_byte: may raise ValueError, IndexError, Exception; may allocate: line 264 calls mmap._open, which calls mmap.closed, which makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 347)
+mmap.readline: may raise ValueError, OverflowError, Exception; may allocate: line 272 calls mmap._open, which calls mmap.closed, which makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 347)
+mmap.write: may raise ValueError, TypeError, Exception; may allocate: line 280 calls mmap._open, which calls mmap.closed, which makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 347)
+mmap.write_byte: may raise ValueError, OverflowError, TypeError, Exception; may allocate: line 289 calls mmap._open, which calls mmap.closed, which makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 347)
+mmap.move: may raise ValueError, TypeError, Exception; may allocate: line 301 calls mmap._open, which calls mmap.closed, which makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 347)
+mmap.size: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate: line 311 calls mmap._open, which calls mmap.closed, which makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 347)
+mmap.flush: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate: line 318 calls mmap._open, which calls mmap.closed, which makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 347)
+mmap.madvise: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError; may allocate: line 331 calls mmap._open, which calls mmap.closed, which makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 347)
+mmap.closed: may raise Exception; may allocate: line 347 makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates
+mmap.close: may raise Exception, ValueError, BufferError; may allocate: line 353 makes an int that has no range (`lib.map_exports(self._map)` is a call's result of plain int), which may be a big int, which allocates
+mmap.__enter__: may raise Exception, ValueError; may allocate: line 367 calls mmap._open, which calls mmap.closed, which makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 347)
+mmap.__exit__: may raise Exception, ValueError, BufferError; may allocate: line 371 calls mmap.close, which makes an int that has no range (`lib.map_exports(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 353)
+mmap.__repr__: may raise Exception, IndexError; may allocate: line 374 calls mmap.closed, which makes an int that has no range (`lib.map_pin(self._map)` is a call's result of plain int), which may be a big int, which allocates (line 347)
+mmap___iter__: may raise ValueError, Exception; may allocate: line 212 is a generator, whose call allocates its frame
+$init: may raise Exception; may allocate: line 21 calls $init, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 33)
 [threads_mmap.py]
-fill: may raise ValueError, ZeroDivisionError, TypeError, IndexError; may allocate: line 7 calls memoryview.__len__, which calls memoryview._length, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 174)
+fill: may raise ValueError, ZeroDivisionError, TypeError, IndexError; may allocate: line 7 calls memoryview.__len__, which calls memoryview._length, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 206)
 read: may raise TypeError, IndexError, Exception, NotImplementedError, MemoryError, OverflowError; may allocate: line 15 allocates the tuple of *args
-written: may raise TypeError, Exception, ValueError, ZeroDivisionError, RuntimeError, MemoryError, OverflowError, IndexError, NotImplementedError; may allocate: line 24 allocates a memoryview object (its field _hash is a int | None)
+written: may raise TypeError, Exception, ValueError, ZeroDivisionError, RuntimeError, MemoryError, OverflowError, IndexError, NotImplementedError; may allocate: line 24 allocates a memoryview object (its field _export is a list[Export] | None)
 main: may raise OverflowError, ValueError, Exception, IndexError, RuntimeError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError, NotImplementedError, BufferError; may allocate: line 34 allocates a mmap object (it escapes: passed to written, which keeps it at line 35)
-$init: may raise Exception, OverflowError, ValueError, IndexError, RuntimeError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError, NotImplementedError, BufferError; may allocate: line 1 calls $init, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 27)
-$start: may raise Exception, OverflowError, ValueError, IndexError, RuntimeError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError, NotImplementedError, BufferError; may allocate: line 1 calls $init, which calls $init, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 27)
+$init: may raise Exception, OverflowError, ValueError, IndexError, RuntimeError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError, NotImplementedError, BufferError; may allocate: line 1 calls $init, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 33)
+$start: may raise Exception, OverflowError, ValueError, IndexError, RuntimeError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError, NotImplementedError, BufferError; may allocate: line 1 calls $init, which calls $init, which may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates (line 33)

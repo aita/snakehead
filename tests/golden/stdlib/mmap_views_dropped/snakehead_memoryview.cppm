@@ -11,6 +11,12 @@
 // is the bytearray's bytes as they are now, and fewer of them where the bytearray became shorter. CPython raises
 // BufferError when a bytearray is resized while a view of it lives (docs/design/span.md, section 3).
 //
+// With threads, a view's _fixed, _data, _where, _start and _kind stay as they were made, and release() takes its bytes
+// from sight by _stop alone: whichever of the fields another thread's read sees before and after it, the place it tests is
+// one of the view's. Memory outside the heap is there for that read too: close() unmaps it only after each thread was at a
+// safe point, and there is none between the test and the load (snakehead::threading::wait_for_readers). What reads or
+// writes many bytes holds the memory (Export._hold).
+//
 // The messages are CPython 3.14's.
 module;
 
@@ -42,9 +48,7 @@ snakehead::Int _size(snakehead::str code);
 
 export namespace snk::snakehead_memoryview {
 
-void put(std::int64_t at, snakehead::bytes data);
-
-// L80: class Export:
+// L91: class Export:
 // What the views made of one memoryview(memory) hold: where the bytes are, for as long as they hold it
 struct Export : snakehead::Object {
     static const snakehead::GcType gc_type;
@@ -56,35 +60,39 @@ struct Export : snakehead::Object {
 
     SNK_SMALL void init_(Memory* memory, std::int64_t start, std::int64_t stop, bool readonly);
 
-    virtual void _count(snakehead::Int more);
+    virtual bool _count(snakehead::Int more);
+
+    virtual void _hold();
+
+    virtual void _let_go();
 
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L93: class Memory:
+// L111: class Memory:
 // An object whose bytes are outside the heap, at one place while an Export of it lives (mmap.mmap)
 struct Memory : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
 
-    // L96: def _exported(self) -> Export:
+    // L114: def _exported(self) -> Export:
     virtual Export* _exported();
 
-    // L99: def __repr__(self) -> str:
+    // L117: def __repr__(self) -> str:
     virtual snakehead::str repr_();
 
     void trace_fields(snakehead::Tracer&) const;
 };
 
-// L119: @final
-// L120: class memoryview:
+// L142: @final
+// L143: class memoryview:
 struct memoryview : snakehead::Object {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::bytes _fixed{};
     snakehead::bytearray _data{};
     std::int64_t _where{};
-    snakehead::member<Export> _export{};
+    std::variant<snakehead::list<Export*>, std::monostate> _export{};
     std::int64_t _start{};
     std::int64_t _stop{};
     std::int64_t _kind{};
@@ -95,9 +103,11 @@ struct memoryview : snakehead::Object {
 
     void init_(std::variant<Memory*, snakehead::bytearray, snakehead::bytes, memoryview*> object);
 
-    SNK_SMALL void _take(memoryview* v, std::int64_t start, std::int64_t stop);
+    void _take(memoryview* v, std::int64_t start, std::int64_t stop);
 
     void _check();
+
+    Export* _shared();
 
     snakehead::Int _length();
 
@@ -115,6 +125,8 @@ struct memoryview : snakehead::Object {
     void _put_part(std::variant<snakehead::Int, std::monostate> a, std::variant<snakehead::Int,
                    std::monostate> b, std::variant<snakehead::bytearray, snakehead::bytes,
                    memoryview*> value);
+
+    void _fill(std::int64_t start, snakehead::bytes new_);
 
     SNK_SMALL memoryview* snk_u_ZuZugetitem_Zu(::snk::snakehead_slice::slice* key);
 
@@ -134,6 +146,8 @@ struct memoryview : snakehead::Object {
     snakehead::bytes tobytes(std::variant<snakehead::str,
                              std::monostate> order = std::variant<snakehead::str,
                              std::monostate>{std::in_place_index<0>, "C"});
+
+    snakehead::bytes _mapped(snakehead::Int at, snakehead::Int n);
 
     SNK_SMALL snakehead::bytes _bytes();
 
@@ -225,7 +239,7 @@ inline std::int64_t MAPPED_{};
 inline snakehead::str INTS_{};
 inline snakehead::bytearray NOTHING_ = snakehead::bytearray::of_object(nullptr);
 
-// L285: def __iter__(self) -> Iterator[int]:
+// L324: def __iter__(self) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct memoryview_ZuZuiter_Zu final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -233,8 +247,10 @@ struct memoryview_ZuZuiter_Zu final : snakehead::Generator<snakehead::Int, snake
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     memoryview* self = nullptr;
+    snakehead::Int n;
     snakehead::Int i;
     snakehead::Int _length_1;
+    snakehead::Int _length_2;
     snakehead::Int _item_1;
 
     explicit memoryview_ZuZuiter_Zu(memoryview* self);
@@ -251,7 +267,7 @@ struct memoryview_ZuZuiter_Zu final : snakehead::Generator<snakehead::Int, snake
     void trace_fields(snakehead::Tracer& t) const;
 };
 
-// L292: def __reversed__(self) -> Iterator[int]:
+// L334: def __reversed__(self) -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct memoryview_ZuZureversed_Zu final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
     static const snakehead::GcType gc_type;
@@ -281,32 +297,37 @@ struct memoryview_ZuZureversed_Zu final : snakehead::Generator<snakehead::Int, s
 
 namespace snk::snakehead_memoryview {
 
-// L38: def _byte(fixed: bytes, data: bytearray, where: i64, start: i64, stop: i64, index: int, /) -> int:
+// L44: def _byte(fixed: bytes, data: bytearray, where: i64, start: i64, stop: i64, index: int, /) -> int:
 SNK_SMALL snakehead::Int _byte(snakehead::bytes fixed, snakehead::bytearray data,
                                std::int64_t where, std::int64_t start, std::int64_t stop,
                                snakehead::Int index);
 
-// L43: def _store(data: bytearray, where: i64, start: i64, stop: i64, index: int, value: int, /) -> bool:
+// L49: def _store(data: bytearray, where: i64, start: i64, stop: i64, index: int, value: int, /) -> bool:
 SNK_SMALL bool _store(snakehead::bytearray data, std::int64_t where, std::int64_t start,
                       std::int64_t stop, snakehead::Int index, snakehead::Int value);
 
-// L49: def _word(fixed: bytes, data: bytearray, where: i64, start: i64, stop: i64, kind: i64, index: int, /) -> int:
+// L55: def _word(fixed: bytes, data: bytearray, where: i64, start: i64, stop: i64, kind: i64, index: int, /) -> int:
 SNK_SMALL snakehead::Int _word(snakehead::bytes fixed, snakehead::bytearray data,
                                std::int64_t where, std::int64_t start, std::int64_t stop,
                                std::int64_t kind, snakehead::Int index);
 
-// L53: def _store_word(data: bytearray, where: i64, start: i64, stop: i64, kind: i64, index: int, value: int, /) -> bool:
+// L60: def _word_there(fixed: bytes, data: bytearray, where: i64, start: i64, stop: i64, kind: i64, index: int, /) -> int:
+SNK_SMALL snakehead::Int _word_there(snakehead::bytes fixed, snakehead::bytearray data,
+                                     std::int64_t where, std::int64_t start, std::int64_t stop,
+                                     std::int64_t kind, snakehead::Int index);
+
+// L64: def _store_word(data: bytearray, where: i64, start: i64, stop: i64, kind: i64, index: int, value: int, /) -> bool:
 SNK_SMALL bool _store_word(snakehead::bytearray data, std::int64_t where, std::int64_t start,
                            std::int64_t stop, std::int64_t kind, snakehead::Int index,
                            snakehead::Int value);
 
-// L57: def _native_long() -> int:
+// L68: def _native_long() -> int:
 SNK_SMALL snakehead::Int _native_long();
 
-// L61: def _native_pointer() -> int:
+// L72: def _native_pointer() -> int:
 SNK_SMALL snakehead::Int _native_pointer();
 
-// L64: def _size(code: str) -> int:
+// L75: def _size(code: str) -> int:
 // An item's bytes, of a code of _INTS
 snakehead::Int _size(snakehead::str code);
 
@@ -314,25 +335,36 @@ snakehead::Int _size(snakehead::str code);
 
 export namespace snk::snakehead_memoryview {
 
-// L103: def copied(at: i64, n: int) -> bytes:
+// L121: def copied(at: i64, n: int) -> bytes:
 SNK_SMALL snakehead::bytes copied(std::int64_t at, snakehead::Int n);
 
 }  // namespace snk::snakehead_memoryview
 
 namespace snk::snakehead_memoryview {
 
-// L108: def _copied(at: i64, n: i64, /) -> bytes:
+// L126: def _copied(at: i64, n: i64, /) -> bytes:
 SNK_SMALL snakehead::bytes _copied(std::int64_t at, std::int64_t n);
 
-// L112: def _put(at: i64, data: bytes, /) -> None:
+// L130: def _put(at: i64, data: bytes, /) -> None:
 SNK_SMALL void _put(std::int64_t at, snakehead::bytes data);
 
 }  // namespace snk::snakehead_memoryview
 
 export namespace snk::snakehead_memoryview {
 
-// L115: def put(at: i64, data: bytes) -> None:
+// L133: def put(at: i64, data: bytes) -> None:
 SNK_SMALL void put(std::int64_t at, snakehead::bytes data);
+
+}  // namespace snk::snakehead_memoryview
+
+namespace snk::snakehead_memoryview {
+
+// L139: def _put_into(data: bytearray, start: i64, new: bytes, /) -> bool:
+SNK_SMALL bool _put_into(snakehead::bytearray data, std::int64_t start, snakehead::bytes new_);
+
+}  // namespace snk::snakehead_memoryview
+
+export namespace snk::snakehead_memoryview {
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

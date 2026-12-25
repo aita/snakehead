@@ -46,4 +46,4 @@ def urandom(size: int) -> bytes: may raise ValueError, Exception, IndexError, Ru
 def fsencode(filename: PathLike | str) -> bytes: may raise UnicodeEncodeError, LookupError, ValueError; may allocate; escapes filename
 def ScandirIterator__snk_iterate(self: ScandirIterator) -> Iterator[DirEntry]: generator; may raise IndexError; may allocate; escapes self
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError; may allocate
-cpp-interface 9c62168ee9b90ce64b02ababb1c6c274
+cpp-interface cc02908714216365eca79719cce0d98f

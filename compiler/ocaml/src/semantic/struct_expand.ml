@@ -78,6 +78,7 @@ let signed c = match c with 'b' | 'h' | 'i' | 'l' | 'q' | 'n' -> true | _ -> fal
 type host = {
   call : string -> expr list -> expr;
   hold : string -> expr -> expr * stmt;
+  own : var -> bool;   (* a local that no other function and no thread assigns *)
 }
 
 let int loc n = mk (Int (Int64.of_int n)) TInt loc
@@ -91,10 +92,11 @@ let plus loc (a : expr) n = if n = 0 then a else match a.e with
 
 (* An expression that reads a local of the function's or computes on ints and constants: evaluated again it gives
    the same, and it changes nothing *)
-let rec plain (x : expr) =
+let rec plain ~own (x : expr) =
+  let plain = plain ~own in
   match x.e with
   | Int _ | Str _ | Bytes _ | Bool _ | Float _ -> true
-  | Local v -> v.vglobal = None
+  | Local v -> own v
   | Arith ((Syntax.Ast.Add | Sub | Mult), a, b) when x.ty = TInt && a.ty = TInt && b.ty = TInt -> plain a && plain b
   | _ -> false
 
@@ -107,12 +109,15 @@ let rec again (x : expr) =
 let le loc a b = mk (Compare (Syntax.Ast.LtE, a, b)) TBool loc
 let between loc lo x hi = mk (And [ le loc lo (again x); le loc (again x) hi ]) TBool loc
 
-(* Whether [n] bytes from [at] lie in [length] bytes, a negative [at] never. Both are asked of 0, so that the bounds
-   relations give an expression answer them (Opt.Simplify). *)
+(* Whether [n] bytes from [at] lie in [length] bytes, a negative [at] never. All is asked of 0, so that the bounds
+   relations give an expression answer them (Opt.Simplify). An int that wraps has the room asked too: below 0,
+   less an [at] near the largest int, it would come out above 0. *)
 let inside loc at length n =
   let minus a b = mk (Arith (Syntax.Ast.Sub, a, b)) TInt loc in
   let room = match length.e with Int k -> int loc (Int64.to_int k - n) | _ -> minus length (int loc n) in
-  mk (And [ le loc (int loc 0) (again at); le loc (int loc 0) (minus room (again at)) ]) TBool loc
+  let zero () = int loc 0 in
+  let fits = le loc (zero ()) (minus room (again at)) in
+  mk (And (le loc (zero ()) (again at) :: (if !Syntax.Int_mode.bigint then [ fits ] else [ le loc (zero ()) (again room); fits ]))) TBool loc
 
 (* A hidden local that is [yes] where [cond] holds, else [no]: the local, and the statements that set it. (Not an
    IfExp: a local keeps its range, and so is held in a register, where the lowering makes a conditional's an int.) *)
@@ -274,8 +279,8 @@ let expand h loc name (l : layout) (args : expr list) =
     arity loc name 1 2 n;
     let given = buffer name (List.hd args) in
     let off = match args with [ _; o ] -> index name o | _ -> int loc 0 in
-    let b, s = if given.ty = TBytes && plain given && plain off then (given, []) else let b, s = hold "buffer" (snapshot h loc given) in (b, [ s ]) in
-    let off, more = if plain off then (off, []) else let o, s = hold "offset" off in (o, [ s ]) in
+    let b, s = if given.ty = TBytes && plain ~own:h.own given && plain ~own:h.own off then (given, []) else let b, s = hold "buffer" (snapshot h loc given) in (b, [ s ]) in
+    let off, more = if plain ~own:h.own off then (off, []) else let o, s = hold "offset" off in (o, [ s ]) in
     let at, t = start hold loc off (fun () -> size_of loc (again b)) l.total (fun () ->
         h.call "_start" [ size_of loc (again b); again off; int loc l.total ]) in
     if is_view b.ty then

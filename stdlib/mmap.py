@@ -16,6 +16,7 @@ from collections.abc import Iterator
 from typing import Final, overload
 
 from gc import collect
+from snakehead.pragma import cpp
 from snakehead_files import check_signals, os_error
 from snakehead_memoryview import Export, Memory, copied, put
 from snakehead_system import ffi, lib
@@ -56,15 +57,27 @@ _CLOSED = "mmap closed or invalid"
 _READ_ONLY = "mmap can't modify a readonly memory map."
 
 
+@cpp("snakehead::views::wait_for_readers", raises=False, allocates=None, waits=True)
+def _wait_for_readers() -> None: ...
+
+
 class _Views(Export):
     """The system layer counts it until the collector frees it."""
 
     def __init__(self, memory: mmap, start: i64, stop: i64, readonly: bool) -> None:
         super().__init__(memory, start, stop, readonly)
         self._held = ffi.gc(lib.export_new(memory._map), lib.export_free)
+        self._of = memory._map
 
-    def _count(self, more: int) -> None:
-        lib.export_count(self._held, more)
+    def _count(self, more: int) -> bool:
+        return lib.export_count(self._held, more) != 0
+
+    def _hold(self) -> None:
+        if lib.map_pin(self._of) == 0:   # (closed since the view was released)
+            raise ValueError("operation forbidden on released memoryview object")
+
+    def _let_go(self) -> None:
+        lib.map_unpin(self._of)
 
 
 class mmap(Memory):
@@ -204,6 +217,8 @@ class mmap(Memory):
             i += 1
 
     def _find(self, sub: bytes, start: int, stop: int, last: int) -> int:
+        if (~start if start < 0 else start).bit_length() > 63 or (~stop if stop < 0 else stop).bit_length() > 63:
+            raise OverflowError("Python int too large to convert to C ssize_t")
         n = self._length
         start = max(start + n, 0) if start < 0 else min(start, n)
         stop = max(stop + n, 0) if stop < 0 else min(stop, n)
@@ -343,6 +358,10 @@ class mmap(Memory):
             r = lib.map_close(self._map)
         if r == 0:
             raise BufferError("cannot close exported pointers exist")
+        if r == 2:
+            # Views were made of it, and all are released: another thread may be in the read of an item yet.
+            _wait_for_readers()
+            lib.map_unmap(self._map)
 
     def __enter__(self) -> mmap:
         self._open()

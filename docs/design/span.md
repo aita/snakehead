@@ -97,6 +97,11 @@ ends; an index past that is `IndexError`. Nothing written is lost, and developme
 - **`close()` with views alive**: `BufferError`, as CPython's, exactly. Released views are counted. If others are left, `close()` collects, with all
   threads stopped, and the collector's finalizer takes the exports that no view reaches. PyPy closes, and its views are empty then; here another thread
   may be reading at that moment, with no lock, and unmapped memory would end the program.
+- **`release()` while another thread reads**: that read gives the byte or raises CPython's `ValueError`, and costs nothing for it. `release()`
+  takes a view's bytes from sight by its end alone, so the fields that a read sees always name a place of the view. There is no safe point between
+  a read's test and its load; so `close()`, once no view is left, waits until each other thread was at a safe point or in a wait
+  (`threading::wait_for_readers`), and unmaps then. A program with one thread does not wait. What copies many bytes holds the mapping by a count.
+  A released view keeps its `bytes` or `bytearray` until it is collected itself.
 - **Speed**: 100 MB are mapped in 0.02 ms, where `read()` takes 29 ms. An item of a view costs what one of a `bytes` does (section 3).
 - **A file that becomes shorter** ends the program with SIGBUS on access, as it does CPython's.
 

@@ -197,6 +197,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   as the int 1 or 0: read back, it prints so, where CPython keeps the `True`.
 - A bytearray is resized while a `memoryview` of it lives: CPython raises `BufferError`; here, as in PyPy, it is done and the view
   shows the bytearray as it is then. A part keeps its place, and an index past the bytearray's new end is an `IndexError`.
+- `struct.pack_into()` of a view of an `mmap` writes nothing where a value does not fit; CPython has cleared the bytes, and written the items before it.
 - On the register VM, `mmap.close()` may raise `BufferError` for a view that the program is done with and never released: its collector scans
   registers conservatively. After `release()` it does not; a compiled program knows exactly.
 - `x in b` of a bytearray `b` that `x.__index__()` resizes: CPython refuses the resize inside the test and then raises

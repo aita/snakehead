@@ -644,9 +644,10 @@ SNAKEHEAD_INLINE auto of_kind(std::int64_t kind, F use)
     }
 }
 
-// -1 also where the index is outside: the caller looks whether it is
-SNAKEHEAD_INLINE Int word(const bytes& fixed, const bytearray& data, structs::At where, structs::At start, structs::At stop, structs::At kind, Int index)
+// -1 also where the index is outside, and `there` is false then
+SNAKEHEAD_INLINE Int word_if_there(const bytes& fixed, const bytearray& data, structs::At where, structs::At start, structs::At stop, structs::At kind, Int index, bool& there)
 {
+    there = false;
     return of_kind(kind.value(), [&](auto w) -> Int {
         constexpr std::int64_t size = sizeof w;
         const std::int64_t end = where.value() == in_data ? std::min(stop.value(), data.size().value()) : stop.value();
@@ -661,12 +662,27 @@ SNAKEHEAD_INLINE Int word(const bytes& fixed, const bytearray& data, structs::At
             std::memcpy(raw, address(at), size);
         else if (!data.template load_if_there<size>(at, raw)) [[unlikely]]
             return Int(-1);
+        there = true;
         std::memcpy(&w, raw, size);
         if constexpr (std::is_unsigned_v<decltype(w)>)
             return Int::from_u64(w);
         else
             return Int::fit(static_cast<std::int64_t>(w));
     });
+}
+SNAKEHEAD_INLINE Int word(const bytes& fixed, const bytearray& data, structs::At where, structs::At start, structs::At stop, structs::At kind, Int index)
+{
+    bool there;
+    return word_if_there(fixed, data, where, start, stop, kind, index, there);
+}
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int word_there(const bytes& fixed, const bytearray& data, structs::At where, structs::At start, structs::At stop, structs::At kind, Int index)
+{
+    expect_clear();
+    bool there;
+    const Int x = word_if_there(fixed, data, where, start, stop, kind, index, there);
+    if (!there) [[unlikely]]
+        raise_kind(FaultKind::IndexError, "index out of bounds on dimension 1");
+    return x;
 }
 
 // A value that fits the kind
@@ -700,6 +716,10 @@ SNAKEHEAD_INLINE void put(structs::At at, const bytes& from)
     if (b.size != 0)
         std::memcpy(address(at.value()), b.data, b.size);
 }
+// ... and into the bytearray that a view follows, at `at`: false where it has not so many bytes there (now)
+bool put_into(const bytearray& data, structs::At at, const bytes& from);
+// Until no other thread is in item(), store(), word() or store_word() of memory that no view shows any more
+void wait_for_readers();
 
 }  // namespace snakehead::views
 

@@ -427,6 +427,9 @@ snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_map_exports_(cons
 // snakehead_system.lib.map_close (linked): map_close(sys_map *) -> int64_t
 snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_map_close_(const snakehead::ffi::CData* a0) noexcept;
 
+// snakehead_system.lib.map_unmap (linked): map_unmap(sys_map *) -> void
+void ffi_fn_snakehead_system_map_unmap_(const snakehead::ffi::CData* a0) noexcept;
+
 // snakehead_system.lib.map_free (linked): map_free(sys_map *) -> void
 void ffi_fn_snakehead_system_map_free_(const snakehead::ffi::CData* a0) noexcept;
 
@@ -464,9 +467,9 @@ snakehead::ffi::CData* ffi_fn_snakehead_system_export_new_(const snakehead::ffi:
 // snakehead_system.lib.export_free (linked): export_free(sys_export *) -> void
 void ffi_fn_snakehead_system_export_free_(const snakehead::ffi::CData* a0) noexcept;
 
-// snakehead_system.lib.export_count (linked): export_count(sys_export *, int64_t) -> void
-void ffi_fn_snakehead_system_export_count_(const snakehead::ffi::CData* a0,
-                                           snakehead::Int a1) noexcept;
+// snakehead_system.lib.export_count (linked): export_count(sys_export *, int64_t) -> int64_t
+snakehead::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_export_count_(const snakehead::ffi::CData* a0,
+                                                                             snakehead::Int a1) noexcept;
 
 }  // namespace snk::mmap
 
@@ -490,16 +493,21 @@ constexpr std::int64_t MADV_WILLNEED_ = 3;
 
 namespace snk::mmap {
 
-// L59: class _Views(Export):
+// L64: class _Views(Export):
 // The system layer counts it until the collector frees it.
 struct Views_ : ::snk::snakehead_memoryview::Export {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
     snakehead::member<snakehead::ffi::CData> _held{};
+    snakehead::member<snakehead::ffi::CData> _of{};
 
     SNK_SMALL void init_(mmap* memory, std::int64_t start, std::int64_t stop, bool readonly);
 
-    SNK_SMALL void _count(snakehead::Int more) override;
+    SNK_SMALL bool _count(snakehead::Int more) override;
+
+    void _hold() override;
+
+    SNK_SMALL void _let_go() override;
 
     void trace_fields(snakehead::Tracer& t) const;
 };
@@ -508,7 +516,7 @@ struct Views_ : ::snk::snakehead_memoryview::Export {
 
 export namespace snk::mmap {
 
-// L70: class mmap(Memory):
+// L83: class mmap(Memory):
 struct mmap : ::snk::snakehead_memoryview::Memory {
     static const snakehead::GcType gc_type;
     static const snakehead::Descriptor descriptor;
@@ -624,7 +632,7 @@ inline const snakehead::Descriptor* error{};
 inline snakehead::str CLOSED_{};
 inline snakehead::str READ_ONLY_{};
 
-// L199: def __iter__(self) -> Iterator[bytes]:
+// L212: def __iter__(self) -> Iterator[bytes]:
 // Each byte as a bytes, as CPython's.
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct mmap_ZuZuiter_Zu final : snakehead::Generator<snakehead::bytes, snakehead::NoneType, snakehead::NoneType> {
@@ -650,6 +658,13 @@ struct mmap_ZuZuiter_Zu final : snakehead::Generator<snakehead::bytes, snakehead
 
     void trace_fields(snakehead::Tracer& t) const;
 };
+
+}  // namespace snk::mmap
+
+namespace snk::mmap {
+
+// L61: def _wait_for_readers() -> None:
+SNK_SMALL void _wait_for_readers();
 
 }  // namespace snk::mmap
 
