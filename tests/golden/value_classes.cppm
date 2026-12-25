@@ -9,6 +9,9 @@
 // (docs/design/value-classes.md).
 module;
 
+#include <string>
+#include <tuple>
+#include <type_traits>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -22,118 +25,121 @@ namespace snk::value_classes {
 namespace py = snakehead;
 using py::Int, py::Object, py::Optional, py::list, py::str;
 
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
+
 }  // namespace snk::value_classes
 
 export namespace snk::value_classes {
 
 // L9: class Vec:
+// L9: class Vec:
 // Three floats.
-struct Vec : Object {
-    static const py::GcType gc_type;
+struct Vec {
     static const py::Descriptor descriptor;
-    double x{};
-    double y{};
-    double z{};
-
-    // (object.__str__: its __repr__)
-    str str_();
-
-    // L12: def __init__(self, x: float, y: float, z: float = 0.0) -> None:
-    SNK_SMALL void init_(double x, double y, double z = 0.0);
+    double x;
+    double y;
+    double z = 0.0;
 
     // L17: def __add__(self, o: Vec) -> Vec:
-    SNK_SMALL Vec* operator+(Vec* o);
+    SNK_SMALL Vec operator+(const Vec& o) const;
 
     // L20: def __neg__(self) -> Vec:
-    SNK_SMALL Vec* snk_u_ZuZuneg_Zu();
+    SNK_SMALL Vec snk_u_ZuZuneg_Zu() const;
 
     // L23: def dot(self, o: Vec) -> float:
-    SNK_SMALL double dot(Vec* o);
+    SNK_SMALL double dot(const Vec& o) const;
 
     // L26: def unit(self) -> Vec:
-    Vec* unit();
+    Vec unit() const;
 
     // L32: def __repr__(self) -> str:
-    SNK_SMALL str repr_();
+    SNK_SMALL str repr_() const;
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L36: class Ray:
-struct Ray : Object {
-    static const py::GcType gc_type;
+// L36: class Ray:
+struct Ray {
     static const py::Descriptor descriptor;
-    py::member<Vec> org{};
-    py::member<Vec> dir{};
-
-    // L37: def __init__(self, org: Vec, dir: Vec) -> None:
-    SNK_SMALL void init_(Vec* org, Vec* dir);
+    Vec org;
+    Vec dir;
 
     // L41: def at(self, t: float) -> Vec:
-    SNK_SMALL Vec* at(double t);
+    SNK_SMALL Vec at(double t) const;
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L45: class Big:
+// L45: class Big:
 // Its ints may be of any size: a value with references in it.
-struct Big : Object {
-    static const py::GcType gc_type;
+struct Big {
     static const py::Descriptor descriptor;
-    Int n{};
-    bool on{};
-
-    // L48: def __init__(self, n: int, on: bool) -> None:
-    SNK_SMALL void init_(Int n, bool on);
+    Int n;
+    bool on;
 
     // L52: def times(self, k: int) -> Big:
-    Big* times(Int k);
+    Big times(Int k) const;
 
     // L56: def __eq__(self, o: object) -> bool:
-    SNK_SMALL bool eq_(Big* o);
+    SNK_SMALL bool eq_(const Big& o) const;
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L60: class Money:
-struct Money : Object {
-    static const py::GcType gc_type;
+// L60: class Money:
+struct Money {
     static const py::Descriptor descriptor;
-    Int cents{};
-
-    // (object.__format__: str(self), for an empty spec)
-    str format_(str);
-
-    // L61: def __init__(self, cents: int) -> None:
-    SNK_SMALL void init_(Int cents);
+    Int cents;
 
     // L64: def __eq__(self, o: object) -> bool:
-    SNK_SMALL bool eq_(Money* o);
+    SNK_SMALL bool eq_(const Money& o) const;
 
     // L67: def __lt__(self, o: Money) -> bool:
-    SNK_SMALL bool snk_u_ZuZult_Zu(Money* o);
+    SNK_SMALL bool snk_u_ZuZult_Zu(const Money& o) const;
 
     // L70: def __str__(self) -> str:
-    SNK_SMALL str str_();
+    SNK_SMALL str str_() const;
 
     // L73: def __repr__(self) -> str:
-    SNK_SMALL str repr_();
+    SNK_SMALL str repr_() const;
 
     void trace_fields(py::Tracer& t) const;
 };
 
 // L77: class Bare:
-struct Bare : Object {
-    static const py::GcType gc_type;
+// L77: class Bare:
+struct Bare {
     static const py::Descriptor descriptor;
-    double b{};
-    double a{};
-
-    // L78: def __init__(self, a, b):
-    SNK_SMALL void init_(double a, double b);
+    double a;
+    double b;
 
     // L82: def swapped(self):
-    SNK_SMALL Bare* swapped();
+    SNK_SMALL Bare swapped() const;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -143,15 +149,15 @@ struct Bare : Object {
 struct Body : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    py::member<Vec> at{};
-    py::member<Vec> last{};
-    list<Vec*> trail{};
+    Vec at{};
+    Optional<Vec> last{};
+    list<Vec> trail{};
 
     // L89: def __init__(self, at: Vec) -> None:
-    SNK_SMALL void init_(Vec* at);
+    SNK_SMALL void init_(const Vec& at);
 
     // L94: def move(self, by: Vec) -> None:
-    SNK_SMALL void move(Vec* by);
+    SNK_SMALL void move(const Vec& by);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -170,7 +176,7 @@ struct Tag {
 struct Slot : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    py::member<Vec> at{};
+    Optional<Vec> at{};
     Optional<Tag> tag{};
 
     // L108: def __init__(self) -> None:
@@ -186,59 +192,81 @@ struct Slot : Object {
 };
 
 // L148: class P:
-struct P : Object {
-    static const py::GcType gc_type;
+// L148: class P:
+struct P {
     static const py::Descriptor descriptor;
-    Int x{};
-
-    // L149: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    Int x;
 
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Vec* ORIGIN{};
+// L194: class Pt:
+// L194: class Pt:
+struct Pt {
+    static const py::Descriptor descriptor;
+    Int n;
+
+    // L198: def plus(self, k: int) -> int:
+    SNK_SMALL Int plus(Int k) const;
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L202: class Cell:
+struct Cell : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Pt p{};
+
+    // L203: def __init__(self, p: Pt) -> None:
+    SNK_SMALL void init_(const Pt& p);
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+inline Vec ORIGIN{};
+inline Pt now{};
 
 // L134: def far(r: Ray, n: int) -> Vec:
-Vec* far_(Ray* r, Int n);
+Vec far_(const Ray& r, Int n);
 
 // L138: def pair(n: int) -> tuple[Vec, Big]:
-SNK_SMALL std::pair<Vec*, Big*> pair(Int n);
+SNK_SMALL std::pair<Vec, Big> pair(Int n);
 
 // L142: def fails(x: float) -> Vec:
-Vec* fails(double x);
+Vec fails(double x);
 
 // L178: lambda p:
 struct lambda_closure_0 {
-    Int operator()(P* p);
+    Int operator()(const P& p);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L179: lambda p:
 struct lambda_closure_1 {
-    Int operator()(P* p);
+    Int operator()(const P& p);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L180: lambda p:
 struct lambda_closure_2 {
-    Int operator()(P* p);
+    Int operator()(const P& p);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L188: lambda p:
 struct lambda_closure_3 {
-    Int operator()(P* p);
+    Int operator()(const P& p);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L189: lambda p:
 struct lambda_closure_4 {
-    bool operator()(P* p);
+    bool operator()(const P& p);
 
     void trace_fields(py::Tracer&) const;
 };
@@ -247,13 +275,24 @@ struct lambda_closure_4 {
 // What a list or a dict does with its objects and compares none.
 void lists();
 
-// L194: def main() -> None:
+// L210: def change(xs: list[Pt], c: Cell) -> int:
+// Puts other objects where the first argument was read from, and moves the list's room.
+Int change(list<Pt> xs, Cell* c);
+
+// L221: def show(p: Pt, k: int, q: Pt) -> None:
+SNK_SMALL void show(const Pt& p, Int k, const Pt& q);
+
+// L225: def order() -> None:
+// What was read before a call in the same expression is what it was then.
+void order();
+
+// L242: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, ORIGIN);
+    py::trace(tracer, now);
 }
 
 // value_classes.py's top, which the initialisation runs.

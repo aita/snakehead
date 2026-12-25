@@ -48,25 +48,96 @@ class InList:
         self.x = x
 
 
-class NeverEqual:
-    """Found in a list by its identity, though its __eq__ says no."""
+# Each is equal to nothing by its __eq__; CPython's containers ask for the same object first and find it. A value would
+# be compared by its __eq__ alone, and print another line.
 
-    def __init__(self, x: float) -> None:
+
+class NeverIn:
+    def __init__(self, x: int) -> None:
         self.x = x
 
     def __eq__(self, other: object) -> bool:
         return False
 
     def __hash__(self) -> int:
-        return 1
+        return self.x
 
 
-class Lists:
-    def __init__(self, x: float) -> None:
+class NeverIndex:
+    def __init__(self, x: int) -> None:
         self.x = x
 
     def __eq__(self, other: object) -> bool:
         return False
+
+    def __hash__(self) -> int:
+        return self.x
+
+
+class NeverCount:
+    def __init__(self, x: int) -> None:
+        self.x = x
+
+    def __eq__(self, other: object) -> bool:
+        return False
+
+    def __hash__(self) -> int:
+        return self.x
+
+
+class NeverRemoved:
+    def __init__(self, x: int) -> None:
+        self.x = x
+
+    def __eq__(self, other: object) -> bool:
+        return False
+
+    def __hash__(self) -> int:
+        return self.x
+
+
+class NeverKey:
+    def __init__(self, x: int) -> None:
+        self.x = x
+
+    def __eq__(self, other: object) -> bool:
+        return False
+
+    def __hash__(self) -> int:
+        return self.x
+
+
+class NeverMember:
+    def __init__(self, x: int) -> None:
+        self.x = x
+
+    def __eq__(self, other: object) -> bool:
+        return False
+
+    def __hash__(self) -> int:
+        return self.x
+
+
+class NeverList:
+    def __init__(self, x: int) -> None:
+        self.x = x
+
+    def __eq__(self, other: object) -> bool:
+        return False
+
+    def __hash__(self) -> int:
+        return self.x
+
+
+class NeverTuple:
+    def __init__(self, x: int) -> None:
+        self.x = x
+
+    def __eq__(self, other: object) -> bool:
+        return False
+
+    def __hash__(self) -> int:
+        return self.x
 
 
 class Key:
@@ -177,6 +248,52 @@ def through(o: object) -> bool:
     return isinstance(o, Anything)
 
 
+def neverin() -> None:
+    n = NeverIn(1)
+    print(n in [n], NeverIn(1) in [n])
+
+
+def neverindex() -> None:
+    n = NeverIndex(1)
+    ns = [n]
+    print(ns.index(n))
+
+
+def nevercount() -> None:
+    n = NeverCount(1)
+    print([n, n].count(n))
+
+
+def neverremoved() -> None:
+    n = NeverRemoved(1)
+    ns = [n, n]
+    ns.remove(n)
+    print(len(ns))
+
+
+def neverkey() -> None:
+    n = NeverKey(1)
+    d = {n: 1}
+    print(n in d, d[n], d.get(n))
+
+
+def nevermember() -> None:
+    n = NeverMember(1)
+    s = {n}
+    s.add(n)
+    print(len(s), n in s)
+
+
+def neverlist() -> None:
+    n = NeverList(1)
+    print([n] == [n])
+
+
+def nevertuple() -> None:
+    n = NeverTuple(1)
+    print((n, 1) == (n, 1))
+
+
 def main() -> None:
     s = Stored(1)
     t = s
@@ -211,11 +328,14 @@ def main() -> None:
     i = InList(1)
     print(i in [i], InList(1) in [i], [i].index(i), [i, i].count(i), [i] == [i], [i] == [InList(1)])
 
-    n = NeverEqual(1.0)
-    ns = [n]
-    print(n in ns, NeverEqual(1.0) in ns, n == n, ns.index(n))
-    ls = Lists(1.0)
-    print([ls] == [ls], (ls, 1) == (ls, 1), ls == ls)
+    neverin()
+    neverindex()
+    nevercount()
+    neverremoved()
+    neverkey()
+    nevermember()
+    neverlist()
+    nevertuple()
 
     k = Key(1)
     d = {k: "one"}

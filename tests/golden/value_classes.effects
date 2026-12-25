@@ -30,7 +30,13 @@ pair: may raise OverflowError; may allocate: line 139 allocates a Vec object (it
 fails: may raise ValueError; may allocate: line 145 allocates a Vec object (it escapes: returned at line 145)
 P.__init__: noraise; noalloc
 lists: may raise IndexError, KeyError, ValueError; may allocate: line 155 allocates a list
-main: may raise IndexError, AttributeError, ValueError, OverflowError, ZeroDivisionError, TypeError, KeyError; may allocate: line 195 calls Body.__init__, which allocates a list (line 92)
+Pt.__init__: noraise; noalloc
+Pt.plus: noraise; may allocate: line 199 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+Cell.__init__: noraise; noalloc
+change: may raise IndexError; may allocate: line 213 makes an int that has no range (`xs[0].n` is a field of plain int), which may be a big int, which allocates
+show: noraise; noalloc
+order: may raise IndexError; may allocate: line 227 allocates a Pt object (it escapes: stored in a literal at line 227)
+main: may raise IndexError, AttributeError, ValueError, OverflowError, ZeroDivisionError, TypeError, KeyError; may allocate: line 243 calls Body.__init__, which allocates a list (line 92)
 $init: may raise ValueError, IndexError, AttributeError, OverflowError, ZeroDivisionError, TypeError, KeyError; may allocate: line 131 allocates a Vec object (it escapes: stored in a module variable at line 131)
 $start: may raise ValueError, IndexError, AttributeError, OverflowError, ZeroDivisionError, TypeError, KeyError; may allocate: line 5 calls $init, which allocates a Vec object (it escapes: stored in a module variable at line 131) (line 131)
 lambda (line 178): noraise; noalloc

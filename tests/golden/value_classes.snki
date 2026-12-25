@@ -1,39 +1,39 @@
 snakehead-interface 1
 module value_classes (value_classes.py)
 imports math
-class Vec: heap
+class Vec: value dataclass frozen
   field x: float
   field y: float
   field z: float
-  def __init__(x: float, y: float, z: float) -> None: noalloc; escapes x, y, z
-  def __add__(o: Vec) -> Vec: may raise RecursionError; may allocate
-  def __neg__() -> Vec: may raise RecursionError; may allocate
+  dataclass ; init(x: float, y: float, z: float = 0x0p+0)
+  def __add__(o: Vec) -> Vec: noalloc
+  def __neg__() -> Vec: noalloc
   def dot(o: Vec) -> float: noalloc
-  def unit() -> Vec: may raise ValueError, OverflowError, ZeroDivisionError, RecursionError; may allocate; escapes self
+  def unit() -> Vec: may raise ValueError, OverflowError, ZeroDivisionError, RecursionError; noalloc; escapes self
   def __repr__() -> str: may raise RecursionError; may allocate
-class Ray: heap
+class Ray: value dataclass frozen
   field org: Vec
   field dir: Vec
-  def __init__(org: Vec, dir: Vec) -> None: noalloc; escapes org, dir
-  def at(t: float) -> Vec: may raise RecursionError; may allocate
-class Big: heap
+  dataclass ; init(org: Vec, dir: Vec)
+  def at(t: float) -> Vec: noalloc
+class Big: value dataclass frozen
   field n: int
   field on: bool
-  def __init__(n: int, on: bool) -> None: noalloc; escapes n, on
+  dataclass ; init(n: int, on: bool)
   def times(k: int) -> Big: may raise RecursionError; may allocate
   def __eq__(o: Big) -> bool: noalloc
-class Money: heap
+class Money: value dataclass frozen
   field cents: int
-  def __init__(cents: int) -> None: noalloc; escapes cents
+  dataclass ; init(cents: int)
   def __eq__(o: Money) -> bool: noalloc
   def __lt__(o: Money) -> bool: noalloc
   def __str__() -> str: may raise OverflowError, RecursionError; may allocate
   def __repr__() -> str: may raise ValueError, RecursionError; may allocate
-class Bare: heap
-  field b: float
+class Bare: value dataclass frozen
   field a: float
-  def __init__(a: float, b: float) -> None: noalloc; escapes a, b
-  def swapped() -> Bare: may raise RecursionError; may allocate
+  field b: float
+  dataclass ; init(a: float, b: float)
+  def swapped() -> Bare: noalloc
 class Body: heap
   field at: Vec
   field last: Vec | None
@@ -46,17 +46,27 @@ class Tag: value dataclass frozen
 class Slot: heap
   field at: Vec | None
   field tag: Tag | None
-  def __init__() -> None: may raise RecursionError; may allocate
+  def __init__() -> None: noalloc
   def clear() -> None: noalloc
-  def read(how: int) -> None: may raise ValueError, OverflowError, ZeroDivisionError, RecursionError, UnicodeEncodeError; may allocate
+  def read(how: int) -> None: may raise RecursionError, ValueError, OverflowError, ZeroDivisionError, UnicodeEncodeError; may allocate
 def far(r: Ray, n: int) -> Vec: may raise RecursionError, KeyboardInterrupt; may allocate
-def pair(n: int) -> tuple[Vec, Big]: may raise OverflowError, RecursionError; may allocate; escapes n
-def fails(x: float) -> Vec: may raise ValueError, RecursionError; may allocate; escapes x
-class P: heap
+def pair(n: int) -> tuple[Vec, Big]: may raise OverflowError; noalloc; escapes n
+def fails(x: float) -> Vec: may raise ValueError, RecursionError; noalloc; escapes x
+class P: value dataclass frozen
   field x: int
-  def __init__(x: int) -> None: noalloc; escapes x
+  dataclass ; init(x: int)
 def lists() -> None: may raise KeyboardInterrupt, IndexError, KeyError, ValueError, RecursionError; may allocate
-def main() -> None: may raise RecursionError, KeyboardInterrupt, IndexError, UnicodeEncodeError, AttributeError, ValueError, OverflowError, ZeroDivisionError, TypeError, KeyError; may allocate
-def $init() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, IndexError, UnicodeEncodeError, AttributeError, OverflowError, ZeroDivisionError, TypeError, KeyError; may allocate
-def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, IndexError, UnicodeEncodeError, AttributeError, OverflowError, ZeroDivisionError, TypeError, KeyError; may allocate
-cpp-interface a997b3d1b08cb4f868cb68e6dff67601
+class Pt: value dataclass frozen
+  field n: int
+  dataclass ; init(n: int)
+  def plus(k: int) -> int: may allocate
+class Cell: heap
+  field p: Pt
+  def __init__(p: Pt) -> None: noalloc; escapes p
+def change(xs: list[Pt], c: Cell) -> int: may raise IndexError, KeyboardInterrupt, RecursionError; may allocate
+def show(p: Pt, k: int, q: Pt) -> None: may raise ValueError, RecursionError; noalloc
+def order() -> None: may raise IndexError, KeyboardInterrupt, RecursionError, ValueError; may allocate
+def main() -> None: may raise RecursionError, KeyboardInterrupt, UnicodeEncodeError, IndexError, AttributeError, ValueError, OverflowError, ZeroDivisionError, TypeError, KeyError; may allocate
+def $init() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, UnicodeEncodeError, IndexError, AttributeError, OverflowError, ZeroDivisionError, TypeError, KeyError; may allocate
+def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, UnicodeEncodeError, IndexError, AttributeError, OverflowError, ZeroDivisionError, TypeError, KeyError; may allocate
+cpp-interface bb3a0c263478e4d4b9c855eb471f1a96

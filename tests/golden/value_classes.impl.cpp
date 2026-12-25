@@ -10,6 +10,9 @@
 module;
 
 #include <cstdint>
+#include <string>
+#include <tuple>
+#include <type_traits>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -21,53 +24,37 @@ import math;
 
 namespace snk::value_classes {
 
-using py::AttributeError, py::Iterator, py::ValueError, py::dict, py::fn, py::none, py::tuple_of;
+namespace py = snakehead;
+using py::AttributeError, py::Int, py::Iterator, py::Optional, py::ValueError, py::dict, py::fn,
+        py::list, py::none, py::str, py::tuple_of;
+using py::operator*;
 
 constexpr const char* snk_file_ = "value_classes.py";
 
-// (object.__str__: its __repr__)
-str Vec::str_()
-{
-    return repr_();
-}
-
-// L12: def __init__(self, x: float, y: float, z: float = 0.0) -> None:
-SNK_SMALL void Vec::init_(double x, double y, double z)
-{
-    this->x = x;
-    this->y = y;
-    this->z = z;
-}
-
 // L17: def __add__(self, o: Vec) -> Vec:
-SNK_SMALL Vec* Vec::operator+(Vec* o)
+SNK_SMALL Vec Vec::operator+(const Vec& o) const
 {
-    SNK_DEF("__add__", 17, Vec*);
-
-    py::Unrooted unrooted_;
-    return py::init(py::make<Vec>(), this->x + o->x, this->y + o->y, this->z + o->z);
+    return {this->x + o.x, this->y + o.y, this->z + o.z};
 }
 
 // L20: def __neg__(self) -> Vec:
-SNK_SMALL Vec* Vec::snk_u_ZuZuneg_Zu()
+SNK_SMALL Vec Vec::snk_u_ZuZuneg_Zu() const
 {
-    SNK_DEF("__neg__", 20, Vec*);
-
-    return py::init(py::make<Vec>(), -this->x, -this->y, -this->z);
+    return {-this->x, -this->y, -this->z};
 }
 
 // L23: def dot(self, o: Vec) -> float:
-SNK_SMALL double Vec::dot(Vec* o)
+SNK_SMALL double Vec::dot(const Vec& o) const
 {
-    return this->x * o->x + this->y * o->y + this->z * o->z;
+    return this->x * o.x + this->y * o.y + this->z * o.z;
 }
 
 // L26: def unit(self) -> Vec:
-Vec* Vec::unit()
+Vec Vec::unit() const
 {
-    SNK_DEF("unit", 26, Vec*);
+    SNK_DEF("unit", 26, Vec);
 
-    double n = py::math::sqrt(dot(this));  SNK_CHECK(27);
+    double n = py::math::sqrt(dot(*this));  SNK_CHECK(27);
     if (n > 0.0) {
         // L29: return Vec(self.x / n, self.y / n, self.z / n)
         double div_1{};
@@ -76,90 +63,61 @@ Vec* Vec::unit()
         SNK_REQUIRE(py::div(this->y, n, div_2), 29);
         double div_3{};
         SNK_REQUIRE(py::div(this->z, n, div_3), 29);
-        return py::init(py::make<Vec>(), div_1, div_2, div_3);
+        return {div_1, div_2, div_3};
     }
-    return this;
+    return *this;
 }
 
 // L32: def __repr__(self) -> str:
-SNK_SMALL str Vec::repr_()
+SNK_SMALL str Vec::repr_() const
 {
     SNK_DEF("__repr__", 32, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this);
+    py::Unrooted unrooted_;
     return py::format("<", py::fixed(this->x, 2), " ", py::fixed(this->y, 2), " ",
             py::fixed(this->z, 2), ">");
 }
 
-// L37: def __init__(self, org: Vec, dir: Vec) -> None:
-SNK_SMALL void Ray::init_(Vec* org, Vec* dir)
-{
-    this->org = org;
-    this->dir = dir;
-}
-
 // L41: def at(self, t: float) -> Vec:
-SNK_SMALL Vec* Ray::at(double t)
+SNK_SMALL Vec Ray::at(double t) const
 {
-    SNK_DEF("at", 41, Vec*);
-
-    return py::init(py::make<Vec>(), this->org->x + this->dir->x * t,
-            this->org->y + this->dir->y * t, this->org->z + this->dir->z * t);
-}
-
-// L48: def __init__(self, n: int, on: bool) -> None:
-SNK_SMALL void Big::init_(Int n, bool on)
-{
-    this->n = py::stored<Int>(this, n);
-    this->on = on;
+    return {this->org.x + this->dir.x * t, this->org.y + this->dir.y * t,
+            this->org.z + this->dir.z * t};
 }
 
 // L52: def times(self, k: int) -> Big:
-Big* Big::times(Int k)
+Big Big::times(Int k) const
 {
-    SNK_DEF("times", 52, Big*);
+    SNK_DEF("times", 52, Big);
 
-    list<str> comp;  SNK_ROOTS(this, k, comp);
+    list<str> comp;  SNK_ROOTS(k, comp);
     for (std::int64_t i = 0; i < 50; i++) {  SNK_GC();
         comp.append(py::to_str(Int(i)));
     }
     list<str> waste = comp;
-    return py::init(py::make<Big>(),
-            py::own::sub<1>(py::own::add<1>(this->n * k, py::len(waste)), Int(50)), !this->on);
+    return {py::own::sub<1>(py::own::add<1>(this->n * k, py::len(waste)), Int(50)), !this->on};
 }
 
 // L56: def __eq__(self, o: object) -> bool:
-SNK_SMALL bool Big::eq_(Big* o)
+SNK_SMALL bool Big::eq_(const Big& o) const
 {
-    return this->n == o->n;
-}
-
-// (object.__format__: str(self), for an empty spec)
-str Money::format_(str)
-{
-    return str_();
-}
-
-// L61: def __init__(self, cents: int) -> None:
-SNK_SMALL void Money::init_(Int cents)
-{
-    this->cents = py::stored<Int>(this, cents);
+    return this->n == o.n;
 }
 
 // L64: def __eq__(self, o: object) -> bool:
-SNK_SMALL bool Money::eq_(Money* o)
+SNK_SMALL bool Money::eq_(const Money& o) const
 {
-    return this->cents == o->cents;
+    return this->cents == o.cents;
 }
 
 // L67: def __lt__(self, o: Money) -> bool:
-SNK_SMALL bool Money::snk_u_ZuZult_Zu(Money* o)
+SNK_SMALL bool Money::snk_u_ZuZult_Zu(const Money& o) const
 {
-    return this->cents < o->cents;
+    return this->cents < o.cents;
 }
 
 // L70: def __str__(self) -> str:
-SNK_SMALL str Money::str_()
+SNK_SMALL str Money::str_() const
 {
     SNK_DEF("__str__", 70, str);
 
@@ -171,100 +129,81 @@ SNK_SMALL str Money::str_()
 }
 
 // L73: def __repr__(self) -> str:
-SNK_SMALL str Money::repr_()
+SNK_SMALL str Money::repr_() const
 {
     SNK_DEF("__repr__", 73, str);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
+    py::Unrooted unrooted_;  SNK_ROOTS((str) value_1);
     // L74: return f"Money({self.cents})"
     str value_1 = py::format("Money(", this->cents, ")");  SNK_KEEP(value_1); SNK_CHECK_GC(74);
     return value_1;
 }
 
-// L78: def __init__(self, a, b):
-SNK_SMALL void Bare::init_(double a, double b)
-{
-    this->b = b;
-    this->a = a;
-}
-
 // L82: def swapped(self):
-SNK_SMALL Bare* Bare::swapped()
+SNK_SMALL Bare Bare::swapped() const
 {
-    SNK_DEF("swapped", 82, Bare*);
-
-    return py::init(py::make<Bare>(), this->b, this->a);
+    return {this->b, this->a};
 }
 
 // L89: def __init__(self, at: Vec) -> None:
-SNK_SMALL void Body::init_(Vec* at)
+SNK_SMALL void Body::init_(const Vec& at)
 {
     SNK_DEF("__init__", 89, void);
 
     this->at = at;
-    this->last = nullptr;  SNK_ROOTS(this);
-    this->trail = py::stored<list<Vec*>>(this, list<Vec*>());  SNK_GC();
+    this->last = Optional<Vec>{py::nothing};  SNK_ROOTS(this);
+    this->trail = py::stored<list<Vec>>(this, list<Vec>());  SNK_GC();
 }
 
 // L94: def move(self, by: Vec) -> None:
-SNK_SMALL void Body::move(Vec* by)
+SNK_SMALL void Body::move(const Vec& by)
 {
     SNK_DEF("move", 94, void);
 
     this->trail.append(this->at);
-    this->last = this->at;  SNK_ROOTS(this, (Vec*) _add_1);
-    // L97: self.at = self.at + by
-    Vec* _add_1 = this->at->operator+(by);  SNK_KEEP(_add_1); SNK_CHECK_GC(97);
-    this->at = _add_1;
+    this->last = Optional<Vec>{py::some, this->at};  SNK_ROOTS(this);
+    this->at = this->at + by;  SNK_GC();
 }
 
 // L108: def __init__(self) -> None:
 SNK_SMALL void Slot::init_()
 {
-    SNK_DEF("__init__", 108, void);
-
-    this->at = py::init(py::make<Vec>(), 1.0, 2.0, 0.0);
+    this->at = Optional<Vec>{py::some, Vec{1.0, 2.0, 0.0}};
     this->tag = py::stored<Optional<Tag>>(this, Optional<Tag>{py::some, Tag{3}});
 }
 
 // L112: def clear(self) -> None:
 SNK_SMALL void Slot::clear()
 {
-    this->at = nullptr;
+    this->at = Optional<Vec>{py::nothing};
     this->tag = py::stored<Optional<Tag>>(this, Optional<Tag>{py::nothing});
 }
 
 // L116: def read(self, how: int) -> None:
 void Slot::read(Int how)
 {
-    SNK_DEF("read", 116, void);  SNK_ROOTS(this, how, (Vec*) print_arg1, (str) tmp_1);
+    SNK_DEF("read", 116, void);  SNK_ROOTS(this, how, (Vec) unit_1, (str) tmp_1);
 
     SNK_TRY {
         if (this->at != none && this->tag != none) {
             // L119: print(self.at.x, self.at.unit(), self.tag.n)
-            // L119: print(self.at.x, self.at.unit(), self.tag.n)
             SNK_REQUIRE(py::not_none_attr_ok(this->at, "x"), 119);
-            double print_arg0 = py::not_none(this->at)->x;
-            // L119: print(self.at.x, self.at.unit(), self.tag.n)
+            double snk_u = py::not_none(this->at).x;
             SNK_REQUIRE(py::not_none_attr_ok(this->at, "unit"), 119);
-            Vec* print_arg1 = py::not_none(this->at)->unit();
-                    SNK_KEEP(print_arg1); SNK_CHECK_GC(119);
-            // L119: print(self.at.x, self.at.unit(), self.tag.n)
+            Vec unit_1 = py::not_none(this->at).unit();  SNK_KEEP(unit_1); SNK_CHECK(119);
             SNK_REQUIRE(py::not_none_attr_ok(this->tag, "n"), 119);
-            Int print_arg2 = py::not_none(this->tag).n;
-            str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(119);
-            py::print(print_arg0, print_text1, print_arg2);  SNK_CHECK_GC(119);
+            py::print(snk_u, unit_1, py::not_none(this->tag).n);
+                    SNK_DROP(unit_1); SNK_CHECK_GC(119);
             clear();
             if (how == 0) {
                 // L122: print(self.at.x)
                 SNK_REQUIRE(py::not_none_attr_ok(this->at, "x"), 122);
-                py::print(py::not_none(this->at)->x);  SNK_GC();
+                py::print(py::not_none(this->at).x);  SNK_GC();
             } else if (how == 1) {
                 // L124: print(self.at.unit())
                 SNK_REQUIRE(py::not_none_attr_ok(this->at, "unit"), 124);
-                Vec* unit_1 = py::not_none(this->at)->unit();  SNK_CHECK(124);
-                str _str_1 = unit_1->str_();  SNK_CHECK(124);
-                py::print(_str_1);  SNK_CHECK_GC(124);
+                Vec unit_2 = py::not_none(this->at).unit();  SNK_CHECK(124);
+                py::print(unit_2);  SNK_CHECK_GC(124);
             } else {
                 // L126: print(self.tag.n)
                 SNK_REQUIRE(py::not_none_attr_ok(this->tag, "n"), 126);
@@ -278,80 +217,81 @@ void Slot::read(Int how)
     } SNK_END_TRY
 }
 
-// L149: def __init__(self, x: int) -> None:
-SNK_SMALL void P::init_(Int x)
+// L198: def plus(self, k: int) -> int:
+SNK_SMALL Int Pt::plus(Int k) const
 {
-    this->x = py::stored<Int>(this, x);
+    return py::own::add<1>(this->n * 100, k);
+}
+
+// L203: def __init__(self, p: Pt) -> None:
+SNK_SMALL void Cell::init_(const Pt& p)
+{
+    this->p = py::stored<Pt>(this, p);
 }
 
 // L134: def far(r: Ray, n: int) -> Vec:
-Vec* far_(Ray* r, Int n)
+Vec far_(const Ray& r, Int n)
 {
-    SNK_DEF_RECURSIVE("far", 134, Vec*);
-    SNK_ROOTS(r, n, (py::stack<Ray>) ray_obj, (Vec*) value_1, (Vec*) at_1, (Vec*) at_2,
-            (Vec*) far_1);
+    SNK_DEF_RECURSIVE("far", 134, Vec);
 
-    py::stack<Ray> ray_obj;  SNK_KEEP(ray_obj);
     // L135: return r.at(1.0) if n == 0 else far(Ray(r.at(1.0), r.dir), n - 1)
-    Vec* value_1;
+    Vec value_1 = py::unset<Vec>();  SNK_ROOTS(n, value_1, (Vec) far_1);
     if (n == 0) {
-        Vec* at_1 = r->at(1.0);  SNK_KEEP(at_1); SNK_CHECK_GC(135);
-        value_1 = at_1;  SNK_KEEP(value_1);
+        value_1 = r.at(1.0);  SNK_KEEP(value_1);
     } else {
-        Vec* at_2 = r->at(1.0);  SNK_KEEP(at_2); SNK_CHECK_GC(135);
-        Vec* far_1 = value_classes::far_(py::init(ray_obj.make(), at_2, r->dir), n - 1);
-                SNK_KEEP(far_1); SNK_DROP(at_2); SNK_CHECK_GC(135);
+        Vec far_1 = value_classes::far_(Ray{r.at(1.0), r.dir}, n - 1);
+                SNK_KEEP(far_1); SNK_CHECK_GC(135);
         value_1 = far_1;  SNK_KEEP(value_1);
     }
     return value_1;
 }
 
 // L138: def pair(n: int) -> tuple[Vec, Big]:
-SNK_SMALL std::pair<Vec*, Big*> pair(Int n)
+SNK_SMALL std::pair<Vec, Big> pair(Int n)
 {
-    SNK_DEF("pair", 138, std::pair<Vec*, Big*>);
+    SNK_DEF_LEAF("pair", 138, std::pair<Vec, Big>);
 
     // L139: return Vec(float(n), 1.0), Big(n, True)
     double value_1{};
     SNK_REQUIRE(py::to_float(n, value_1), 139);
-    return {py::init(py::make<Vec>(), value_1, 1.0, 0.0), py::init(py::make<Big>(), n, true)};
+    return {Vec{value_1, 1.0, 0.0}, Big{n, true}};
 }
 
 // L142: def fails(x: float) -> Vec:
-Vec* fails(double x)
+Vec fails(double x)
 {
-    SNK_DEF("fails", 142, Vec*);
+    SNK_DEF("fails", 142, Vec);
 
     if (x < 0) {
         // L144: raise ValueError(f"negative: {x}")
         SNK_RAISE(py::exception_with<ValueError>(py::box(py::format("negative: ", x))), 144);
     }
-    return py::init(py::make<Vec>(), x, x, x);
+    return {x, x, x};
 }
 
-Int lambda_closure_0::operator()(P* p)
+Int lambda_closure_0::operator()(const P& p)
 {
-    return p->x;
+    return p.x;
 }
 
-Int lambda_closure_1::operator()(P* p)
+Int lambda_closure_1::operator()(const P& p)
 {
-    return -p->x;
+    return -p.x;
 }
 
-Int lambda_closure_2::operator()(P* p)
+Int lambda_closure_2::operator()(const P& p)
 {
-    return p->x;
+    return p.x;
 }
 
-Int lambda_closure_3::operator()(P* p)
+Int lambda_closure_3::operator()(const P& p)
 {
-    return p->x;
+    return p.x;
 }
 
-bool lambda_closure_4::operator()(P* p)
+bool lambda_closure_4::operator()(const P& p)
 {
-    return p->x > 2;
+    return p.x > 2;
 }
 
 // L153: def lists() -> None:
@@ -360,44 +300,44 @@ void lists()
 {
     SNK_DEF("lists", 153, void);
 
-    list<P*> comp;
-            SNK_ROOTS(comp, (list<P*>) xs, (list<P*>) ys, (list<P*>) zs, (list<P*>) zs2,
-                    (py::shadow::ErasedWide) held, (std::pair<P*, P*>) values_1, (tuple_of<P*>) t,
-                    (list<P*>) unpacked171_4, (P*) first, (list<P*>) rest, (P*) p,
-                    (P*) counted172_16, (std::pair<P*, P*>) item174_8,
-                    (Iterator<std::pair<P*, P*>>*) generator_1, (P*) q, (Iterator<P*>*) generator_2,
-                    (P*) big, (list<P*>) ws, (dict<str, P*>) d, (P*) g, (P*) tmp_1, (Int) snk_u,
-                    (list<Int>) comp_2, (P*) w, (Int) sum_of_comp, (P*) p_3, (list<Int>) comp_4,
-                    (Int) elt, (fn<Int(P*)>) snk_u_1, (Iterator<Int>*) generator_3, (list<Int>) m,
-                    (list<P*>) comp_5, (P*) p_4, (fn<bool(P*)>) snk_u_2,
-                    (Iterator<P*>*) generator_4, (list<P*>) n);
+    list<P> comp;
+            SNK_ROOTS(comp, (list<P>) xs, (list<P>) ys, (list<P>) zs, (list<P>) zs2,
+                    (py::shadow::ErasedWide) held, (std::pair<P, P>) values_1, (tuple_of<P>) t,
+                    (list<P>) unpacked171_4, (P) first, (list<P>) rest, (P) p,
+                    (const P&) counted172_16, (std::pair<P, P>) item174_8,
+                    (Iterator<std::pair<P, P>>*) generator_1, (P) q, (Iterator<P>*) generator_2,
+                    (P) big, (list<P>) ws, (dict<str, P>) d, (Optional<P>) g, (P) tmp_1,
+                    (Int) snk_u, (list<Int>) comp_2, (const P&) w, (Int) sum_of_comp,
+                    (const P&) p_3, (list<Int>) comp_4, (Int) elt, (fn<Int(P)>) snk_u_1,
+                    (Iterator<Int>*) generator_3, (list<Int>) m, (list<P>) comp_5, (P) p_4,
+                    (fn<bool(P)>) snk_u_2, (Iterator<P>*) generator_4, (list<P>) n);
     for (std::int64_t i_2 = 0; i_2 < 9; ) {  SNK_GC_POLL(155);
         const std::int64_t i_end_1 = py::range_block_end(i_2, 9, 1);
         for (; i_2 < i_end_1; i_2++) {  SNK_GC();
-            comp.append(py::init(py::make<P>(), py::small(i_2)));
+            comp.append(P{py::small(i_2)});
         }
     }
-    list<P*> xs = comp;  SNK_KEEP(xs);
-    list<P*> ys = xs.slice(2, 5);  SNK_KEEP(ys); SNK_GC();
+    list<P> xs = comp;  SNK_KEEP(xs);
+    list<P> ys = xs.slice(2, 5);  SNK_KEEP(ys); SNK_GC();
     xs.pop();  SNK_GC();
     xs.pop(0);  SNK_CHECK_GC(158);
-    xs.insert(1, py::init(py::make<P>(), 7));  SNK_GC();
+    xs.insert(1, P{7});  SNK_GC();
     xs.extend(ys);  SNK_GC();
     xs += ys;  SNK_KEEP(xs); SNK_GC();
     xs.reverse();  SNK_GC();
-    list<P*> zs = xs.copy();  SNK_KEEP(zs); SNK_GC();
-    list<P*> zs2 = xs.copy();  SNK_KEEP(zs2); SNK_GC();
+    list<P> zs = xs.copy();  SNK_KEEP(zs); SNK_GC();
+    list<P> zs2 = xs.copy();  SNK_KEEP(zs2); SNK_GC();
     xs.clear();  SNK_GC();
     zs.erase(0);  SNK_CHECK_GC(166);
     zs.set_slice(1, 3, ys);  SNK_CHECK_GC(167);
-    auto held = std::pair<P*, P*>{ys.unchecked(0), ys.unchecked(1)};  SNK_KEEP(held);
+    auto held = std::pair<P, P>{ys.unchecked(0), ys.unchecked(1)};  SNK_KEEP(held);
     auto& [a, b] = held;
     // L169: a, b = b, a
-    std::pair<P*, P*> values_1 = std::pair<P*, P*>{b, a};  SNK_KEEP(values_1);
+    std::pair<P, P> values_1 = std::pair<P, P>{b, a};  SNK_KEEP(values_1);
     a = values_1.first;  SNK_KEEP(held);
     b = values_1.second;  SNK_KEEP(held);
-    tuple_of<P*> t = py::to_tuple(ys);  SNK_KEEP(t); SNK_GC();
-    list<P*> unpacked171_4 = zs2;  SNK_KEEP(unpacked171_4);
+    tuple_of<P> t = py::to_tuple(ys);  SNK_KEEP(t); SNK_GC();
+    list<P> unpacked171_4 = zs2;  SNK_KEEP(unpacked171_4);
     if (py::len(unpacked171_4) < 1) {
         // L171: first, *rest = zs2
         SNK_RAISE(py::exception_with<ValueError>(
@@ -405,79 +345,78 @@ void lists()
                 py::len(unpacked171_4), ")"))), 171);
     }
             SNK_DROP(comp, values_1, xs, zs2);
-    P* first = unpacked171_4.unchecked(0);  SNK_KEEP(first);
-    list<P*> rest = unpacked171_4.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
+    P first = unpacked171_4.unchecked(0);  SNK_KEEP(first);
+    list<P> rest = unpacked171_4.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
             SNK_KEEP(rest); SNK_DROP(unpacked171_4); SNK_GC();
     std::int64_t count172_16 = 0;
-    P* p = nullptr;
-    for (P* counted172_16 : ys) {  SNK_KEEP(counted172_16); SNK_GC_POLL(172);
+    P p = py::unset<P>();  SNK_KEEP(p);
+    for (const P& counted172_16 : ys) {  SNK_KEEP(counted172_16); SNK_GC_POLL(172);
         // L172: for i, p in enumerate(ys):
-        std::pair<Int, P*> values_2 = std::pair<Int, P*>{count172_16, counted172_16};
+        std::pair<Int, P> values_2 = std::pair<Int, P>{count172_16, counted172_16};
         Int i = values_2.first;
         p = values_2.second;  SNK_KEEP(p);
         count172_16 += 1;
-        py::print(i, p->x);  SNK_CHECK(173);
+        py::print(i, p.x);  SNK_CHECK(173);
     }
-    std::pair<P*, P*> item174_8;  SNK_KEEP(item174_8);
+    std::pair<P, P> item174_8;  SNK_KEEP(item174_8);
     // L174: for p, q in zip(ys, zs):
     //           print(p.x + q.x)
-    Iterator<std::pair<P*, P*>>* generator_1 = py::zip_iter(py::iter_list(ys), py::iter_list(zs));
+    Iterator<std::pair<P, P>>* generator_1 = py::zip_iter(py::iter_list(ys), py::iter_list(zs));
             SNK_KEEP(generator_1); SNK_GC();
     while (generator_1->next(item174_8)) {  SNK_KEEP(item174_8); SNK_GC_POLL(174);
         // L174: for p, q in zip(ys, zs):
-        std::pair<P*, P*> values_3 = item174_8;
+        std::pair<P, P> values_3 = item174_8;
         p = values_3.first;  SNK_KEEP(p);
-        P* q = values_3.second;  SNK_KEEP(q);
-        py::print(p->x + q->x);  SNK_DROP(q); SNK_CHECK(175);
+        P q = values_3.second;  SNK_KEEP(q);
+        py::print(p.x + q.x);  SNK_DROP(q); SNK_CHECK(175);
     }
             SNK_DROP(generator_1, item174_8); SNK_CHECK(174);
     // L176: for p in reversed(ys):
     //           print(p.x)
-    Iterator<P*>* generator_2 = py::reversed_list(ys);  SNK_KEEP(generator_2); SNK_GC();
+    Iterator<P>* generator_2 = py::reversed_list(ys);  SNK_KEEP(generator_2); SNK_GC();
     while (generator_2->next(p)) {  SNK_KEEP(p); SNK_GC_POLL(176);
-        py::print(p->x);  SNK_CHECK(177);
+        py::print(p.x);  SNK_CHECK(177);
     }
             SNK_DROP(generator_2, p); SNK_CHECK(176);
-    P* big = py::list_max_by(ys, lambda_closure_0{});  SNK_KEEP(big); SNK_CHECK_GC(178);
+    P big = py::list_max_by(ys, lambda_closure_0{});  SNK_KEEP(big); SNK_CHECK_GC(178);
     ys.sort_by(lambda_closure_1{}, false);  SNK_CHECK_GC(179);
-    list<P*> ws = py::sorted_by(zs, lambda_closure_2{}, false);
+    list<P> ws = py::sorted_by(zs, lambda_closure_2{}, false);
             SNK_KEEP(ws); SNK_DROP(zs); SNK_CHECK_GC(180);
-    dict<str, P*> d = dict<str, P*>{{"a", a}};  SNK_KEEP(d);
-    P* g = d.get_or_none("a");  SNK_KEEP(g); SNK_GC();
+    dict<str, P> d = dict<str, P>{{"a", a}};  SNK_KEEP(d);
+    Optional<P> g = d.get_or_none("a");  SNK_KEEP(g); SNK_GC();
     // L183: print(d.pop("a").x, [w.x for w in ws], big.x, len(t), first.x, len(rest), a.x, b.x)
-    P* tmp_1 = d.pop("a");  SNK_KEEP(tmp_1); SNK_DROP(d); SNK_CHECK_GC(183);
-    Int snk_u = tmp_1->x;  SNK_KEEP(snk_u); SNK_DROP(tmp_1);
+    P tmp_1 = d.pop("a");  SNK_KEEP(tmp_1); SNK_DROP(d); SNK_CHECK_GC(183);
+    Int snk_u = tmp_1.x;  SNK_KEEP(snk_u); SNK_DROP(tmp_1);
     list<Int> comp_2;  SNK_KEEP(comp_2);
-    for (P* w : ws) {  SNK_KEEP(w); SNK_GC_POLL(183);
-        comp_2.append(w->x);
+    for (const P& w : ws) {  SNK_KEEP(w); SNK_GC_POLL(183);
+        comp_2.append(w.x);
     }
             SNK_DROP(ws);
-    py::print(snk_u, comp_2, big->x, py::len(t), first->x, py::len(rest), a->x, b->x);
+    py::print(snk_u, comp_2, big.x, py::len(t), first.x, py::len(rest), a.x, b.x);
             SNK_DROP(big, first, rest, comp_2, t); SNK_CHECK_GC(183);
     if (g != none) {
-        py::print(g->x);  SNK_CHECK_GC(185);
+        py::print((*g).x);  SNK_CHECK_GC(185);
     }
             SNK_DROP(g);
     if (py::len(ys) != 0) {
         // L187: print(any(p.x > 3 for p in ys), sum(p.x for p in ys))
         bool comp_3 = false;
-        for (P* p_2 : ys) {  SNK_POLL(187);
-            if (p_2->x > 3) {
+        for (const P& p_2 : ys) {  SNK_POLL(187);
+            if (p_2.x > 3) {
                 comp_3 = true;
                 break;
             }
         }
         Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-        for (P* p_3 : ys) {  SNK_KEEP(p_3); SNK_POLL(187);
-            sum_of_comp += p_3->x;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
+        for (const P& p_3 : ys) {  SNK_KEEP(p_3); SNK_POLL(187);
+            sum_of_comp += p_3.x;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
         }
         py::print(comp_3, sum_of_comp);  SNK_CHECK_GC(187);
     }
     // L188: m = list(map(lambda p: p.x, ys))
     list<Int> comp_4;  SNK_KEEP(comp_4);
     Int elt;  SNK_KEEP(elt);
-    // L188: map(lambda p: p.x, ys))
-    fn<Int(P*)> snk_u_1 = lambda_closure_3{};  SNK_KEEP(snk_u_1);
+    fn<Int(P)> snk_u_1 = lambda_closure_3{};  SNK_KEEP(snk_u_1);
     Iterator<Int>* generator_3 = py::map_iter(snk_u_1, py::iter_list(ys));
             SNK_KEEP(generator_3); SNK_DROP(snk_u_1); SNK_GC();
     while (generator_3->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(188);
@@ -485,183 +424,263 @@ void lists()
     }
             SNK_KEEP(elt); SNK_DROP(generator_3); SNK_CHECK(188);
     list<Int> m = comp_4;  SNK_KEEP(m); SNK_DROP(comp_4);
-    list<P*> comp_5;  SNK_KEEP(comp_5);
-    P* p_4 = nullptr;
+    list<P> comp_5;  SNK_KEEP(comp_5);
+    P p_4 = py::unset<P>();  SNK_KEEP(p_4);
     // L189: [p for p in filter(lambda p: p.x > 2, ys)]
-    fn<bool(P*)> snk_u_2 = lambda_closure_4{};  SNK_KEEP(snk_u_2);
-    Iterator<P*>* generator_4 = py::filter_iter(snk_u_2, py::iter_list(ys));
+    fn<bool(P)> snk_u_2 = lambda_closure_4{};  SNK_KEEP(snk_u_2);
+    Iterator<P>* generator_4 = py::filter_iter(snk_u_2, py::iter_list(ys));
             SNK_KEEP(generator_4); SNK_DROP(snk_u_2, ys); SNK_GC();
     while (generator_4->next(p_4)) {  SNK_KEEP(p_4); SNK_GC_POLL(189);
         comp_5.append(p_4);
     }
             SNK_DROP(generator_4, p_4); SNK_CHECK(189);
-    list<P*> n = comp_5;  SNK_KEEP(n); SNK_DROP(comp_5);
+    list<P> n = comp_5;  SNK_KEEP(n); SNK_DROP(comp_5);
     py::print(m, py::len(n));  SNK_DROP(m, n); SNK_CHECK_GC(190);
 }
 
-// L194: def main() -> None:
-void main()
+// L210: def change(xs: list[Pt], c: Cell) -> int:
+// Puts other objects where the first argument was read from, and moves the list's room.
+Int change(list<Pt> xs, Cell* c)
 {
-    SNK_DEF("main", 194, void);
-    SNK_ROOTS((py::stack<Body>) body_obj, (py::stack<Vec>) vec_obj, (py::stack<Ray>) ray_obj,
-            (py::stack<Big>) big_obj, (py::stack<Big>) big_obj_1, (py::stack<Bare>) bare_obj,
-            (py::stack<Vec>) vec_obj_1, (Body*) body, (Vec*) print_arg0_2, (Vec*) print_arg0_3,
-            (Vec*) far_1, (Big*) b, (list<Big*>) kept, (Int) snk_u, (Int) sum_of_comp, (Big*) k,
-            (py::shadow::ErasedWide) held, (Int) print_arg1_4, (py::shadow::ErasedWide) held_2,
-            (list<Money*>) print_arg2_3, (str) _format_1, (str) tmp_1, (str) print_arg6,
-            (str) _str_2, (str) tmp_2, (str) print_arg7, (str) print_text0_5, (Bare*) s,
-            (str) tmp_3, (list<list<Vec*>>) comp, (list<Vec*>) comp_2, (list<list<Vec*>>) grid,
-            (Vec*) print_arg0_4, (list<Vec*>) row, (Vec*) p, (Slot*) slot_1,
-            (dict<str, Vec*>) names, (Vec*) item_4, (Vec*) _add_1);
+    SNK_DEF("change", 210, Int);
 
-    py::stack<Body> body_obj;  SNK_KEEP(body_obj);
-    py::stack<Vec> vec_obj;  SNK_KEEP(vec_obj);
-    py::stack<Ray> ray_obj;  SNK_KEEP(ray_obj);
-    py::stack<Big> big_obj;  SNK_KEEP(big_obj);
-    py::stack<Big> big_obj_1;  SNK_KEEP(big_obj_1);
-    py::stack<Bare> bare_obj;  SNK_KEEP(bare_obj);
-    py::stack<Vec> vec_obj_1;  SNK_KEEP(vec_obj_1);
-    Body* body = py::init_rooted(body_obj.make(), value_classes::ORIGIN);
-            SNK_KEEP(body); SNK_CHECK_GC(195);
-    std::int64_t i;
-    for (std::int64_t i = 0; i < 5; ) {  SNK_GC_POLL(196);
-        const std::int64_t i_end_1 = py::range_block_end(i, 5, 1);
-        for (; i < i_end_1; i++) {  SNK_GC();
-            body->move(py::init(vec_obj.make(), static_cast<double>(i), 1.0, 0.5));  SNK_CHECK(197);
+    // L213: xs[0] = Pt(xs[0].n + 1)
+    Pt item_1{};
+    SNK_REQUIRE(xs.item(0, item_1), 213);
+    xs.set_unchecked(0, Pt{item_1.n + 1});
+    for (std::int64_t i = 0; i < 40; ) {  SNK_GC_WITH(xs, c); SNK_POLL(214);
+        const std::int64_t i_end_1 = py::range_block_end(i, 40, 1);
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(xs, c);
+            xs.append(Pt{py::small(i)});
         }
     }
-    // L198: print(body.at, body.last, body.trail, len(body.trail), body.trail[2].y)
-    Vec* print_arg0 = body->at;
-    Vec* print_arg1 = body->last;
-    list<Vec*> print_arg2 = body->trail;
-    std::int64_t print_arg3 = py::len(body->trail).value();
-    // L198: print(body.at, body.last, body.trail, len(body.trail), body.trail[2].y)
-    Vec* item_1 = nullptr;
-    SNK_REQUIRE(body->trail.item(2, item_1), 198);
-    double print_arg4 = item_1->y;
-    str print_text0 = print_arg0->str_();  SNK_CHECK(198);
-    py::print(print_text0, print_arg1, print_arg2, print_arg3, print_arg4);  SNK_CHECK_GC(198);
+    c->p = py::stored<Pt>(c, Pt{c->p.n + 1});
+    value_classes::now = py::stored_global<Pt>(Pt{value_classes::now.n + 1});
+    return py::len(xs);
+}
+
+// L221: def show(p: Pt, k: int, q: Pt) -> None:
+SNK_SMALL void show(const Pt& p, Int k, const Pt& q)
+{
+    SNK_DEF("show", 221, void);
+
+    py::print(p.n, k, q.n);  SNK_CHECK(222);
+}
+
+// L225: def order() -> None:
+// What was read before a call in the same expression is what it was then.
+void order()
+{
+    SNK_DEF("order", 225, void);
+    SNK_ROOTS((py::stack<Cell>) cell_obj, (list<Pt>) xs, (Cell*) c, (Pt) p_1, (Pt) p_2, (Pt) p_3,
+            (Pt) self_1, (Int) snk_u, (Pt) self_2, (Int) snk_u_1, (Pt) self_3, (Pt) item_3,
+            (py::shadow::ErasedWide) held, (Pt) tmp_1, (list<Pt>) both, (list<Int>) comp,
+            (const Pt&) p_4, (py::shadow::ErasedWide) held_2, (const Pt&) p, (Pt) value_1);
+
+    py::stack<Cell> cell_obj;  SNK_KEEP(cell_obj);
+    list<Pt> xs{Pt{1}};  SNK_KEEP(xs);
+    Cell* c = py::init(cell_obj.make(), Pt{1});  SNK_KEEP(c); SNK_GC();
+    // L229: show(xs[0], change(xs, c), xs[0])
+    Pt p_1 = xs.unchecked(0);  SNK_KEEP(p_1);
+    Int change_1 = value_classes::change(xs, c);  SNK_CHECK(229);
+    Pt item_1{};
+    SNK_REQUIRE(xs.item(0, item_1), 229);
+    value_classes::show(p_1, change_1, item_1);  SNK_DROP(p_1); SNK_CHECK(229);
+    // L230: show(c.p, change(xs, c), c.p)
+    Pt p_2 = c->p;  SNK_KEEP(p_2);
+    Int change_2 = value_classes::change(xs, c);  SNK_CHECK(230);
+    value_classes::show(p_2, change_2, c->p);  SNK_DROP(p_2); SNK_CHECK(230);
+    // L231: show(now, change(xs, c), now)
+    Pt p_3 = value_classes::now;  SNK_KEEP(p_3);
+    Int change_3 = value_classes::change(xs, c);  SNK_CHECK(231);
+    value_classes::show(p_3, change_3, value_classes::now);  SNK_DROP(p_3); SNK_CHECK(231);
+    // L232: print(xs[0].plus(change(xs, c)), c.p.plus(change(xs, c)), now.plus(change(xs, c)))
+    Pt item_2{};
+    SNK_REQUIRE(xs.item(0, item_2), 232);
+    Pt self_1 = item_2;  SNK_KEEP(self_1);
+    Int change_4 = value_classes::change(xs, c);  SNK_CHECK(232);
+    Int snk_u = self_1.plus(change_4);  SNK_KEEP(snk_u); SNK_DROP(self_1);
+    Pt self_2 = c->p;  SNK_KEEP(self_2);
+    Int change_5 = value_classes::change(xs, c);  SNK_CHECK(232);
+    Int snk_u_1 = self_2.plus(change_5);  SNK_KEEP(snk_u_1); SNK_DROP(self_2);
+    Pt self_3 = value_classes::now;  SNK_KEEP(self_3);
+    Int change_6 = value_classes::change(xs, c);  SNK_CHECK(232);
+    Int snk_u_2 = self_3.plus(change_6);  SNK_DROP(self_3);
+    py::print(snk_u, snk_u_1, snk_u_2);  SNK_CHECK_GC(232);
+    // L233: a, k, b = xs[0], change(xs, c), xs[0]
+    Pt item_3{};
+    SNK_REQUIRE(xs.item(0, item_3), 233);  SNK_KEEP(item_3);
+    Int change_7 = value_classes::change(xs, c);  SNK_CHECK(233);
+    Pt item_4{};
+    SNK_REQUIRE(xs.item(0, item_4), 233);
+    auto held = std::tuple<Pt, Int, Pt>{item_3, change_7, item_4};
+            SNK_KEEP(held); SNK_DROP(item_3);
+    auto& [a, k, b] = held;
+    py::print(a.n, k, b.n);  SNK_CHECK_GC(234);
+    // L235: both = [xs[0], Pt(change(xs, c)), xs[0], c.p]
+    Pt tmp_1 = xs.unchecked(0);  SNK_KEEP(tmp_1);
+    Int change_8 = value_classes::change(xs, c);  SNK_CHECK(235);
+    Pt pt_1 = Pt{change_8};
+    Pt item_5{};
+    SNK_REQUIRE(xs.item(0, item_5), 235);
+    list<Pt> both{tmp_1, pt_1, item_5, c->p};  SNK_KEEP(both); SNK_DROP(tmp_1);
+    // L236: print([p.n for p in both])
+    list<Int> comp;  SNK_KEEP(comp);
+    for (const Pt& p_4 : both) {  SNK_KEEP(p_4); SNK_GC_POLL(236);
+        comp.append(p_4.n);
+    }
+            SNK_DROP(both);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(236);
+    {
+        auto&& held_2 = xs.slice(0, 2);  SNK_KEEP(held_2); SNK_GC();
+        for (const Pt& p : held_2) {  SNK_KEEP(p); SNK_GC_POLL(237);
+            // L238: print(p.n, change(xs, c), p.n)
+            Int change_9 = value_classes::change(xs, c);  SNK_CHECK(238);
+            py::print(p.n, change_9, p.n);  SNK_CHECK(238);
+        }
+    }
+    // L239: show(xs[0] if change(xs, c) > 0 else now, change(xs, c), xs[0])
+    Int change_10 = value_classes::change(xs, c);  SNK_CHECK(239);
+    Pt value_1 = py::unset<Pt>();  SNK_KEEP(value_1);
+    if (change_10 > 0) {
+        Pt item_6{};
+        SNK_REQUIRE(xs.item(0, item_6), 239);
+        value_1 = item_6;  SNK_KEEP(value_1);
+    } else {
+        value_1 = value_classes::now;  SNK_KEEP(value_1);
+    }
+    Int change_11 = value_classes::change(xs, c);  SNK_CHECK(239);
+    Pt item_7{};
+    SNK_REQUIRE(xs.item(0, item_7), 239);
+    value_classes::show(value_1, change_11, item_7);  SNK_CHECK(239);
+}
+
+// L242: def main() -> None:
+void main()
+{
+    SNK_DEF("main", 242, void);
+    SNK_ROOTS((Body*) body, (Vec) snk_u, (Optional<Vec>) snk_u_1, (list<Vec>) snk_u_2,
+            (Int) snk_u_3, (Vec) item_1, (Vec) unit_1, (Big) b, (list<Big>) kept, (Int) sum_of_comp,
+            (const Big&) k, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
+            (list<Money>) print_arg2, (str) _str_1, (str) tmp_1, (str) print_arg6, (str) _str_2,
+            (str) tmp_2, (str) print_arg7, (str) print_text0, (Bare) s, (str) tmp_3,
+            (list<list<Vec>>) comp, (list<Vec>) comp_2, (list<list<Vec>>) grid, (Vec) item_3,
+            (list<Vec>) row, (const Vec&) p, (dict<str, Vec>) names, (Vec) item_4, (Vec) item_5);
+
+    Body* body = py::init_rooted(py::make<Body>(), value_classes::ORIGIN);
+            SNK_KEEP(body); SNK_CHECK_GC(243);
+    std::int64_t i;
+    for (std::int64_t i = 0; i < 5; ) {  SNK_GC_POLL(244);
+        const std::int64_t i_end_1 = py::range_block_end(i, 5, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            body->move(Vec{static_cast<double>(i), 1.0, 0.5});  SNK_CHECK(245);
+        }
+    }
+    // L246: print(body.at, body.last, body.trail, len(body.trail), body.trail[2].y)
+    Vec snk_u = body->at;  SNK_KEEP(snk_u);
+    Optional<Vec> snk_u_1 = body->last;  SNK_KEEP(snk_u_1);
+    list<Vec> snk_u_2 = body->trail;  SNK_KEEP(snk_u_2);
+    Int snk_u_3 = py::len(body->trail);  SNK_KEEP(snk_u_3);
+    Vec item_1{};
+    SNK_REQUIRE(body->trail.item(2, item_1), 246);  SNK_KEEP(item_1);
+    py::print(snk_u, value_classes::union_text_(snk_u_1), snk_u_2, snk_u_3, item_1.y);
+            SNK_DROP(item_1, snk_u, snk_u_1, snk_u_2); SNK_CHECK_GC(246);
     if (body->last != none) {
-        // L200: print(body.last.unit(), -body.last)
-        // L200: print(body.last.unit(), -body.last)
-        SNK_REQUIRE(py::not_none_attr_ok(body->last, "unit"), 200);
-        Vec* print_arg0_2 = py::not_none(body->last)->unit();
-                SNK_KEEP(print_arg0_2); SNK_CHECK(200);
-        // L200: print(body.last.unit(), -body.last)
-        SNK_REQUIRE(py::not_none_ok(body->last, "field 'last' of 'Body'", "Vec"), 200);  SNK_GC();
-        Vec* print_arg1_2 = py::not_none(body->last)->snk_u_ZuZuneg_Zu();  SNK_CHECK(200);
-        str print_text0_2 = print_arg0_2->str_();  SNK_DROP(print_arg0_2); SNK_CHECK(200);
-        str print_text1 = print_arg1_2->str_();  SNK_CHECK(200);
-        py::print(print_text0_2, print_text1);  SNK_CHECK_GC(200);
+        // L248: print(body.last.unit(), -body.last)
+        SNK_REQUIRE(py::not_none_attr_ok(body->last, "unit"), 248);
+        Vec unit_1 = py::not_none(body->last).unit();  SNK_KEEP(unit_1); SNK_CHECK(248);
+        SNK_REQUIRE(py::holds_member<0>(body->last, "field 'last' of 'Body'", "Vec",
+                "Vec|NoneType"), 248);
+        py::print(unit_1, (*body->last).snk_u_ZuZuneg_Zu());  SNK_DROP(unit_1); SNK_CHECK_GC(248);
     }
             SNK_DROP(body);
-    // L201: print(ORIGIN, ORIGIN.unit())
-    Vec* print_arg0_3 = value_classes::ORIGIN;  SNK_KEEP(print_arg0_3);
-    Vec* print_arg1_3 = value_classes::ORIGIN->unit();  SNK_CHECK(201);
-    str print_text0_3 = print_arg0_3->str_();  SNK_DROP(print_arg0_3); SNK_CHECK(201);
-    str print_text1_2 = print_arg1_3->str_();  SNK_CHECK(201);
-    py::print(print_text0_3, print_text1_2);  SNK_CHECK_GC(201);
-    // L202: print(far(Ray(ORIGIN, Vec(1.0, 2.0, 3.0)), 6))
-    Vec* far_1 = value_classes::far_(
-            py::init(ray_obj.make(), value_classes::ORIGIN,
-            py::init(py::make<Vec>(), 1.0, 2.0, 3.0)), 6);  SNK_KEEP(far_1); SNK_CHECK_GC(202);
-    str _str_1 = far_1->str_();  SNK_DROP(far_1); SNK_CHECK(202);
-    py::print(_str_1);  SNK_CHECK_GC(202);
-    Big* b = py::init(py::make<Big>(), 3, false);  SNK_KEEP(b);
-    list<Big*> kept;  SNK_KEEP(kept);
-    for (std::int64_t i = 1; i < 40; ) {  SNK_GC_POLL(205);
+    // L249: print(ORIGIN, ORIGIN.unit())
+    Vec unit_2 = value_classes::ORIGIN.unit();  SNK_CHECK(249);
+    py::print(value_classes::ORIGIN, unit_2);  SNK_CHECK_GC(249);
+    // L250: print(far(Ray(ORIGIN, Vec(1.0, 2.0, 3.0)), 6))
+    Vec far_1 = value_classes::far_(Ray{value_classes::ORIGIN, Vec{1.0, 2.0, 3.0}}, 6);
+            SNK_CHECK(250);
+    py::print(far_1);  SNK_CHECK_GC(250);
+    Big b{3, false};  SNK_KEEP(b);
+    list<Big> kept;  SNK_KEEP(kept);
+    for (std::int64_t i = 1; i < 40; ) {  SNK_GC_POLL(253);
         const std::int64_t i_end_2 = py::range_block_end(i, 40, 1);
         for (; i < i_end_2; i++) {  SNK_GC();
-            b = b->times(py::small(i * 1000003));  SNK_KEEP(b); SNK_CHECK(206);
+            b = b.times(py::small(i * 1000003));  SNK_KEEP(b); SNK_CHECK(254);
             kept.append(b);
         }
     }
-    // L208: print(b.n, b.on, sum(k.n for k in kept), kept[10].n)
-    Int snk_u = b->n;  SNK_KEEP(snk_u);
-    bool snk_u_1 = b->on;
+    // L256: print(b.n, b.on, sum(k.n for k in kept), kept[10].n)
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-    for (Big* k : kept) {  SNK_KEEP(k); SNK_POLL(208);
-        sum_of_comp += k->n;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
+    for (const Big& k : kept) {  SNK_KEEP(k); SNK_POLL(256);
+        sum_of_comp += k.n;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
     }
-    py::print(snk_u, snk_u_1, sum_of_comp, kept.unchecked(10)->n);
-            SNK_DROP(kept); SNK_CHECK_GC(208);
+    py::print(b.n, b.on, sum_of_comp, kept.unchecked(10).n);  SNK_DROP(kept); SNK_CHECK_GC(256);
     auto held = value_classes::pair(7);  SNK_KEEP(held);
-    auto& [v, g] = held;  SNK_CHECK(209);
-    // L210: print(v, g.n, g == Big(7, False), g == Big(8, True))
-    Int print_arg1_4 = g->n;  SNK_KEEP(print_arg1_4);
-    bool print_arg2_2 = g->eq_(py::init(big_obj.make(), 7, false));  SNK_GC();
-    bool print_arg3_2 = g->eq_(py::init(big_obj_1.make(), 8, true));  SNK_GC();
-    str print_text0_4 = v->str_();  SNK_CHECK(210);
-    py::print(print_text0_4, print_arg1_4, print_arg2_2, print_arg3_2);  SNK_CHECK_GC(210);
-    auto held_2 = std::pair<Money*, Money*>{py::init(py::make<Money>(), 250),
-            py::init(py::make<Money>(), 99)};  SNK_KEEP(held_2);
+    auto& [v, g] = held;  SNK_CHECK(257);
+    py::print(v, g.n, g.eq_(Big{7, false}), g.eq_(Big{8, true}));  SNK_CHECK_GC(258);
+    auto held_2 = std::pair<Money, Money>{Money{250}, Money{99}};  SNK_KEEP(held_2);
     auto& [a, c] = held_2;
-    // L212: print(a, c, [a, c], a == c, a < c, c < a, f"{a} and {c!r}", str(a) + repr(c))
-    list<Money*> print_arg2_3{a, c};  SNK_KEEP(print_arg2_3);
-    bool print_arg3_3 = a->eq_(c);
-    bool print_arg4_2 = a->snk_u_ZuZult_Zu(c);
-    bool print_arg5 = c->snk_u_ZuZult_Zu(a);
-    // L212: print(a, c, [a, c], a == c, a < c, c < a, f"{a} and {c!r}", str(a) + repr(c))
-    str _format_1 = a->format_("");  SNK_KEEP(_format_1); SNK_CHECK(212);
-    str tmp_1 = str(repr_text(c));  SNK_KEEP(tmp_1); SNK_CHECK_GC(212);
-    str print_arg6 = py::format(_format_1, " and ", tmp_1);
-            SNK_KEEP(print_arg6); SNK_DROP(_format_1, tmp_1); SNK_GC();
-    // L212: print(a, c, [a, c], a == c, a < c, c < a, f"{a} and {c!r}", str(a) + repr(c))
-    str _str_2 = a->str_();  SNK_KEEP(_str_2); SNK_CHECK(212);
-    str tmp_2 = str(repr_text(c));  SNK_KEEP(tmp_2); SNK_CHECK_GC(212);
+    // L260: print(a, c, [a, c], a == c, a < c, c < a, f"{a} and {c!r}", str(a) + repr(c))
+    list<Money> print_arg2{a, c};  SNK_KEEP(print_arg2);
+    bool print_arg3 = a.eq_(c);  SNK_GC();
+    bool print_arg4 = a.snk_u_ZuZult_Zu(c);
+    bool print_arg5 = c.snk_u_ZuZult_Zu(a);
+    // L260: print(a, c, [a, c], a == c, a < c, c < a, f"{a} and {c!r}", str(a) + repr(c))
+    str _str_1 = a.str_();  SNK_KEEP(_str_1); SNK_CHECK(260);
+    str tmp_1 = str(py::repr_text(c));  SNK_KEEP(tmp_1); SNK_CHECK_GC(260);
+    str print_arg6 = py::format(_str_1, " and ", tmp_1);
+            SNK_KEEP(print_arg6); SNK_DROP(_str_1, tmp_1); SNK_GC();
+    // L260: print(a, c, [a, c], a == c, a < c, c < a, f"{a} and {c!r}", str(a) + repr(c))
+    str _str_2 = a.str_();  SNK_KEEP(_str_2); SNK_CHECK(260);
+    str tmp_2 = str(py::repr_text(c));  SNK_KEEP(tmp_2); SNK_CHECK_GC(260);
     str print_arg7 = _str_2 + tmp_2;  SNK_KEEP(print_arg7); SNK_DROP(_str_2, tmp_2); SNK_GC();
-    str print_text0_5 = a->str_();  SNK_KEEP(print_text0_5); SNK_CHECK(212);
-    str print_text1_3 = c->str_();  SNK_CHECK(212);
-    py::print(print_text0_5, print_text1_3, print_arg2_3, print_arg3_3, print_arg4_2, print_arg5,
-            print_arg6, print_arg7);
-            SNK_DROP(print_arg2_3, print_arg6, print_arg7, print_text0_5); SNK_CHECK_GC(212);
-    Bare* s = py::init(bare_obj.make(), 1.5, 2.5)->swapped();  SNK_KEEP(s); SNK_CHECK_GC(213);
-    py::print(s->a, s->b);  SNK_DROP(s); SNK_GC();
+    str print_text0 = a.str_();  SNK_KEEP(print_text0); SNK_CHECK(260);
+    str print_text1 = c.str_();  SNK_CHECK(260);
+    py::print(print_text0, print_text1, print_arg2, print_arg3, print_arg4, print_arg5, print_arg6,
+            print_arg7);
+            SNK_DROP(print_arg2, print_arg6, print_arg7, print_text0); SNK_CHECK_GC(260);
+    Bare s = Bare{1.5, 2.5}.swapped();  SNK_KEEP(s);
+    py::print(s.a, s.b);  SNK_DROP(s); SNK_GC();
     SNK_TRY {
-        // L216: print(fails(1.0))
-        Vec* fails_1 = value_classes::fails(1.0);  SNK_CHECK(216);
-        str _str_3 = fails_1->str_();  SNK_CHECK(216);
-        py::print(_str_3);  SNK_CHECK_GC(216);
-        // L217: print(fails(-1.0))
-        Vec* fails_2 = value_classes::fails(-1.0);  SNK_CHECK(217);
-        str _str_4 = fails_2->str_();  SNK_CHECK(217);
-        py::print(_str_4);  SNK_CHECK_GC(217);
+        // L264: print(fails(1.0))
+        Vec fails_1 = value_classes::fails(1.0);  SNK_CHECK(264);
+        py::print(fails_1);  SNK_CHECK_GC(264);
+        // L265: print(fails(-1.0))
+        Vec fails_2 = value_classes::fails(-1.0);  SNK_CHECK(265);
+        py::print(fails_2);  SNK_CHECK_GC(265);
     } SNK_EXCEPT(ValueError, e) {
-        // L219: print(e)
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(219);
-        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(219);
+        // L267: print(e)
+        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(267);
+        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(267);
     } SNK_END_TRY
-    list<list<Vec*>> comp;  SNK_KEEP(comp);
-    for (std::int64_t i_2 = 0; i_2 < 3; ) {  SNK_GC_POLL(220);
+    list<list<Vec>> comp;  SNK_KEEP(comp);
+    for (std::int64_t i_2 = 0; i_2 < 3; ) {  SNK_GC_POLL(268);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 3, 1);
         for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
-            list<Vec*> comp_2;  SNK_KEEP(comp_2);
-            for (std::int64_t j = 0; j < 3; ) {  SNK_GC_POLL(220);
+            list<Vec> comp_2;  SNK_KEEP(comp_2);
+            for (std::int64_t j = 0; j < 3; ) {  SNK_GC_POLL(268);
                 const std::int64_t j_end_1 = py::range_block_end(j, 3, 1);
                 for (; j < j_end_1; j++) {  SNK_GC();
-                    comp_2.append(py::init(py::make<Vec>(), static_cast<double>(i_2),
-                            static_cast<double>(j), 0.0));
+                    comp_2.append(Vec{static_cast<double>(i_2), static_cast<double>(j), 0.0});
                 }
             }
             comp.append(comp_2);  SNK_DROP(comp_2);
         }
     }
-    list<list<Vec*>> grid = comp;  SNK_KEEP(grid); SNK_DROP(comp);
-    // L221: grid[1][1] = grid[0][2]
-    Vec* item_2 = nullptr;
-    SNK_REQUIRE(grid.unchecked(0).item(2, item_2), 221);
-    SNK_REQUIRE(grid.unchecked(1).put(1, item_2), 221);
-    // L222: print(grid[1][1], sum((p.dot(p) for row in grid for p in row), 0.0))
-    // L222: print(grid[1][1], sum((p.dot(p) for row in grid for p in row), 0.0))
-    Vec* item_3 = nullptr;
-    SNK_REQUIRE(grid.unchecked(1).item(1, item_3), 222);
-    Vec* print_arg0_4 = item_3;  SNK_KEEP(print_arg0_4);
-    // L222: print(grid[1][1], sum((p.dot(p) for row in grid for p in row), 0.0))
+    list<list<Vec>> grid = comp;  SNK_KEEP(grid); SNK_DROP(comp);
+    // L269: grid[1][1] = grid[0][2]
+    Vec item_2{};
+    SNK_REQUIRE(grid.unchecked(0).item(2, item_2), 269);
+    SNK_REQUIRE(grid.unchecked(1).put(1, item_2), 269);
+    // L270: print(grid[1][1], sum((p.dot(p) for row in grid for p in row), 0.0))
+    Vec item_3{};
+    SNK_REQUIRE(grid.unchecked(1).item(1, item_3), 270);  SNK_KEEP(item_3);
     double sum_of_comp_2 = 0.0;
     double low_of_comp = 0.0;
-    for (list<Vec*> row : grid) {  SNK_KEEP(row); SNK_GC_POLL(222);
-        for (Vec* p : row) {  SNK_KEEP(p); SNK_GC_POLL(222);
-            double item_of_comp = p->dot(p);
+    for (list<Vec> row : grid) {  SNK_KEEP(row); SNK_GC_POLL(270);
+        for (const Vec& p : row) {  SNK_KEEP(p); SNK_GC_POLL(270);
+            double item_of_comp = p.dot(p);
             double next_of_comp = sum_of_comp_2 + item_of_comp;
             if (py::abs(sum_of_comp_2) >= py::abs(item_of_comp)) {
                 low_of_comp += sum_of_comp_2 - next_of_comp + item_of_comp;
@@ -675,34 +694,25 @@ void main()
     if (low_of_comp != 0.0 && low_of_comp - low_of_comp == 0.0) {
         sum_of_comp_2 += low_of_comp;
     }
-    double print_arg1_5 = sum_of_comp_2;
-    str print_text0_6 = print_arg0_4->str_();  SNK_DROP(print_arg0_4); SNK_CHECK(222);
-    py::print(print_text0_6, print_arg1_5);  SNK_CHECK_GC(222);
-    for (std::int64_t how = 0; how < 3; ) {  SNK_GC_POLL(223);
+    py::print(item_3, sum_of_comp_2);  SNK_DROP(item_3); SNK_CHECK_GC(270);
+    for (std::int64_t how = 0; how < 3; ) {  SNK_GC_POLL(271);
         const std::int64_t how_end_1 = py::range_block_end(how, 3, 1);
         for (; how < how_end_1; how++) {  SNK_GC();
-            // L224: Slot().read(how)
-            Slot* slot_1 = py::init_rooted(py::make<Slot>());  SNK_KEEP(slot_1); SNK_CHECK(224);
-            slot_1->read(py::small(how));  SNK_DROP(slot_1); SNK_CHECK(224);
+            py::init(py::make<Slot>())->read(py::small(how));  SNK_CHECK(272);
         }
     }
-    dict<str, Vec*> names = dict<str, Vec*>{{"a", v}, {"b", value_classes::ORIGIN}};
+    dict<str, Vec> names = dict<str, Vec>{{"a", v}, {"b", value_classes::ORIGIN}};
             SNK_KEEP(names); SNK_DROP(b);
-    // L226: names["c"] = names["a"] + Vec(1.0, 1.0, 1.0)
-    Vec* item_4 = nullptr;
-    SNK_REQUIRE(names.item("a", item_4), 226);  SNK_KEEP(item_4);
-    Vec* _add_1 = item_4->operator+(py::init(vec_obj_1.make(), 1.0, 1.0, 1.0));
-            SNK_KEEP(_add_1); SNK_DROP(item_4); SNK_CHECK_GC(226);
-    names.set("c", _add_1);  SNK_DROP(_add_1);
-    // L227: print(names["c"], len(names))
-    // L227: print(names["c"], len(names))
-    Vec* item_5 = nullptr;
-    SNK_REQUIRE(names.item("c", item_5), 227);
-    Vec* print_arg0_5 = item_5;
-    std::int64_t print_arg1_6 = py::len(names).value();  SNK_DROP(names);
-    str print_text0_7 = print_arg0_5->str_();  SNK_CHECK(227);
-    py::print(print_text0_7, print_arg1_6);  SNK_CHECK_GC(227);
-    value_classes::lists();  SNK_CHECK(228);
+    // L274: names["c"] = names["a"] + Vec(1.0, 1.0, 1.0)
+    Vec item_4{};
+    SNK_REQUIRE(names.item("a", item_4), 274);  SNK_KEEP(item_4);
+    names.set("c", item_4 + Vec{1.0, 1.0, 1.0});  SNK_DROP(item_4); SNK_GC();
+    // L275: print(names["c"], len(names))
+    Vec item_5{};
+    SNK_REQUIRE(names.item("c", item_5), 275);  SNK_KEEP(item_5);
+    py::print(item_5, py::len(names));  SNK_DROP(item_5, names); SNK_CHECK_GC(275);
+    value_classes::lists();  SNK_CHECK(276);
+    value_classes::order();  SNK_CHECK(277);
 }
 
 // value_classes.py's top, which the initialisation runs.
@@ -712,9 +722,11 @@ void snk_h_top()
 
     ::snk::math::snk_h_init();  SNK_CHECK(5);
 
-    value_classes::ORIGIN = py::stored_global<Vec*>(py::init(py::make<Vec>(), 0.0, 0.0, 0.0));
+    value_classes::ORIGIN = Vec{0.0, 0.0, 0.0};
 
-    value_classes::main();  SNK_CHECK_GC(231);
+    value_classes::now = py::stored_global<Pt>(Pt{1});
+
+    value_classes::main();  SNK_CHECK_GC(280);
 }
 
 // The module's initialisation (value_classes.py's top): it runs once, at the first import of the
@@ -754,9 +766,8 @@ void Vec::trace_fields(py::Tracer& t) const
     py::trace(t, this->z);
 }
 
-const py::GcType Vec::gc_type{sizeof(Vec), nullptr, nullptr, false, 0, &Vec::descriptor};
-const py::Descriptor Vec::descriptor{"Vec", nullptr, &Vec::gc_type, "__main__",
-        py::type_id("__main__", "Vec"), py::Kind::Class, 0, py::object_offset_of<Vec>};
+const py::Descriptor Vec::descriptor{"Vec", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Vec"), py::Kind::Value};
 
 void Ray::trace_fields(py::Tracer& t) const
 {
@@ -764,7 +775,8 @@ void Ray::trace_fields(py::Tracer& t) const
     py::trace(t, this->dir);
 }
 
-SNK_CLASS_TABLES(Ray, "Ray", "__main__");
+const py::Descriptor Ray::descriptor{"Ray", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Ray"), py::Kind::Value};
 
 void Big::trace_fields(py::Tracer& t) const
 {
@@ -772,24 +784,25 @@ void Big::trace_fields(py::Tracer& t) const
     py::trace(t, this->on);
 }
 
-SNK_CLASS_TABLES(Big, "Big", "__main__");
+const py::Descriptor Big::descriptor{"Big", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Big"), py::Kind::Value};
 
 void Money::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->cents);
 }
 
-SNK_CLASS_TABLES(Money, "Money", "__main__");
+const py::Descriptor Money::descriptor{"Money", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Money"), py::Kind::Value};
 
 void Bare::trace_fields(py::Tracer& t) const
 {
-    py::trace(t, this->b);
     py::trace(t, this->a);
+    py::trace(t, this->b);
 }
 
-const py::GcType Bare::gc_type{sizeof(Bare), nullptr, nullptr, false, 0, &Bare::descriptor};
-const py::Descriptor Bare::descriptor{"Bare", nullptr, &Bare::gc_type, "__main__",
-        py::type_id("__main__", "Bare"), py::Kind::Class, 0, py::object_offset_of<Bare>};
+const py::Descriptor Bare::descriptor{"Bare", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Bare"), py::Kind::Value};
 
 void Body::trace_fields(py::Tracer& t) const
 {
@@ -821,7 +834,23 @@ void P::trace_fields(py::Tracer& t) const
     py::trace(t, this->x);
 }
 
-SNK_CLASS_TABLES(P, "P", "__main__");
+const py::Descriptor P::descriptor{"P", nullptr, nullptr, "__main__", py::type_id("__main__", "P"),
+        py::Kind::Value};
+
+void Pt::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->n);
+}
+
+const py::Descriptor Pt::descriptor{"Pt", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Pt"), py::Kind::Value};
+
+void Cell::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->p);
+}
+
+SNK_CLASS_TABLES(Cell, "Cell", "__main__");
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
 

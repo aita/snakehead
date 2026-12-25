@@ -11,7 +11,10 @@
 module;
 
 #include <cstdint>
+#include <string>
+#include <type_traits>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module value_classes_kept;
@@ -28,6 +31,38 @@ using py::Any, py::Generator, py::Int, py::Object, py::str;
 export namespace snk::value_classes_kept {
 
 inline constexpr const char* snk_file_ = "value_classes_kept.py";
+
+}  // namespace snk::value_classes_kept
+
+namespace snk::value_classes_kept {
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
+
+}  // namespace snk::value_classes_kept
+
+export namespace snk::value_classes_kept {
 
 // L10: class Stored:
 struct Stored : Object {
@@ -126,49 +161,173 @@ struct InList : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L51: class NeverEqual:
-// Found in a list by its identity, though its __eq__ says no.
-struct NeverEqual : Object {
+// L55: class NeverIn:
+struct NeverIn : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    double x{};
+    Int x{};
 
-    // L54: def __init__(self, x: float) -> None:
-    SNK_SMALL void init_(double x);
+    // L56: def __init__(self, x: int) -> None:
+    SNK_SMALL void init_(Int x);
 
-    // L57: def __eq__(self, other: object) -> bool:
-    SNK_SMALL bool eq_(NeverEqual* other);
+    // L59: def __eq__(self, other: object) -> bool:
+    SNK_SMALL bool eq_(NeverIn* other);
 
-    // L60: def __hash__(self) -> int:
+    // L62: def __hash__(self) -> int:
     SNK_SMALL Int hash_();
 
     void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(NeverEqual* o) { return py::hash_key(o->hash_()); }
-inline bool key_equal(NeverEqual* a, NeverEqual* b) { return py::py_eq(a, b); }
+inline std::uint64_t hash_key(NeverIn* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(NeverIn* a, NeverIn* b) { return py::py_eq(a, b); }
 
-// L64: class Lists:
-struct Lists : Object {
+// L66: class NeverIndex:
+struct NeverIndex : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    double x{};
+    Int x{};
 
-    // L65: def __init__(self, x: float) -> None:
-    SNK_SMALL void init_(double x);
+    // L67: def __init__(self, x: int) -> None:
+    SNK_SMALL void init_(Int x);
 
-    // L68: def __eq__(self, other: object) -> bool:
-    SNK_SMALL bool eq_(Lists* other);
+    // L70: def __eq__(self, other: object) -> bool:
+    SNK_SMALL bool eq_(NeverIndex* other);
+
+    // L73: def __hash__(self) -> int:
+    SNK_SMALL Int hash_();
 
     void trace_fields(py::Tracer& t) const;
 };
+inline std::uint64_t hash_key(NeverIndex* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(NeverIndex* a, NeverIndex* b) { return py::py_eq(a, b); }
 
-// L72: class Key:
+// L77: class NeverCount:
+struct NeverCount : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
+
+    // L78: def __init__(self, x: int) -> None:
+    SNK_SMALL void init_(Int x);
+
+    // L81: def __eq__(self, other: object) -> bool:
+    SNK_SMALL bool eq_(NeverCount* other);
+
+    // L84: def __hash__(self) -> int:
+    SNK_SMALL Int hash_();
+
+    void trace_fields(py::Tracer& t) const;
+};
+inline std::uint64_t hash_key(NeverCount* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(NeverCount* a, NeverCount* b) { return py::py_eq(a, b); }
+
+// L88: class NeverRemoved:
+struct NeverRemoved : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
+
+    // L89: def __init__(self, x: int) -> None:
+    SNK_SMALL void init_(Int x);
+
+    // L92: def __eq__(self, other: object) -> bool:
+    SNK_SMALL bool eq_(NeverRemoved* other);
+
+    // L95: def __hash__(self) -> int:
+    SNK_SMALL Int hash_();
+
+    void trace_fields(py::Tracer& t) const;
+};
+inline std::uint64_t hash_key(NeverRemoved* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(NeverRemoved* a, NeverRemoved* b) { return py::py_eq(a, b); }
+
+// L99: class NeverKey:
+struct NeverKey : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
+
+    // L100: def __init__(self, x: int) -> None:
+    SNK_SMALL void init_(Int x);
+
+    // L103: def __eq__(self, other: object) -> bool:
+    SNK_SMALL bool eq_(NeverKey* other);
+
+    // L106: def __hash__(self) -> int:
+    SNK_SMALL Int hash_();
+
+    void trace_fields(py::Tracer& t) const;
+};
+inline std::uint64_t hash_key(NeverKey* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(NeverKey* a, NeverKey* b) { return py::py_eq(a, b); }
+
+// L110: class NeverMember:
+struct NeverMember : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
+
+    // L111: def __init__(self, x: int) -> None:
+    SNK_SMALL void init_(Int x);
+
+    // L114: def __eq__(self, other: object) -> bool:
+    SNK_SMALL bool eq_(NeverMember* other);
+
+    // L117: def __hash__(self) -> int:
+    SNK_SMALL Int hash_();
+
+    void trace_fields(py::Tracer& t) const;
+};
+inline std::uint64_t hash_key(NeverMember* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(NeverMember* a, NeverMember* b) { return py::py_eq(a, b); }
+
+// L121: class NeverList:
+struct NeverList : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
+
+    // L122: def __init__(self, x: int) -> None:
+    SNK_SMALL void init_(Int x);
+
+    // L125: def __eq__(self, other: object) -> bool:
+    SNK_SMALL bool eq_(NeverList* other);
+
+    // L128: def __hash__(self) -> int:
+    SNK_SMALL Int hash_();
+
+    void trace_fields(py::Tracer& t) const;
+};
+inline std::uint64_t hash_key(NeverList* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(NeverList* a, NeverList* b) { return py::py_eq(a, b); }
+
+// L132: class NeverTuple:
+struct NeverTuple : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int x{};
+
+    // L133: def __init__(self, x: int) -> None:
+    SNK_SMALL void init_(Int x);
+
+    // L136: def __eq__(self, other: object) -> bool:
+    SNK_SMALL bool eq_(NeverTuple* other);
+
+    // L139: def __hash__(self) -> int:
+    SNK_SMALL Int hash_();
+
+    void trace_fields(py::Tracer& t) const;
+};
+inline std::uint64_t hash_key(NeverTuple* o) { return py::hash_key(o->hash_()); }
+inline bool key_equal(NeverTuple* a, NeverTuple* b) { return py::py_eq(a, b); }
+
+// L143: class Key:
 struct Key : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int x{};
 
-    // L73: def __init__(self, x: int) -> None:
+    // L144: def __init__(self, x: int) -> None:
     SNK_SMALL void init_(Int x);
 
     void trace_fields(py::Tracer& t) const;
@@ -177,13 +336,13 @@ inline std::uint64_t hash_key(Key* o) {
          return py::hash_key(Int(o == nullptr ? 0 : py::identity_hash(o))); }
 inline bool key_equal(Key* a, Key* b) { return a == b; }
 
-// L77: class Member:
+// L148: class Member:
 struct Member : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int x{};
 
-    // L78: def __init__(self, x: int) -> None:
+    // L149: def __init__(self, x: int) -> None:
     SNK_SMALL void init_(Int x);
 
     void trace_fields(py::Tracer& t) const;
@@ -192,7 +351,7 @@ inline std::uint64_t hash_key(Member* o) {
          return py::hash_key(Int(o == nullptr ? 0 : py::identity_hash(o))); }
 inline bool key_equal(Member* a, Member* b) { return a == b; }
 
-// L82: class Named(Protocol):
+// L153: class Named(Protocol):
 struct Named : Object {
     Int& x;
 
@@ -232,160 +391,157 @@ template <class T> const py::Descriptor Named_of<T>::descriptor{"Named", nullptr
 template <class T>
 concept Named_protocol = requires(T x) { x->x; };
 
-// L86: class Seen:
+// L157: class Seen:
 struct Seen : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int x{};
 
-    // L87: def __init__(self, x: int) -> None:
+    // L158: def __init__(self, x: int) -> None:
     SNK_SMALL void init_(Int x);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L91: class Anything:
+// L162: class Anything:
 struct Anything : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int x{};
 
-    // L92: def __init__(self, x: int) -> None:
+    // L163: def __init__(self, x: int) -> None:
     SNK_SMALL void init_(Int x);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L96: class Generic1:
+// L167: class Generic1:
 struct Generic1 : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int x{};
 
-    // L97: def __init__(self, x: int) -> None:
+    // L168: def __init__(self, x: int) -> None:
     SNK_SMALL void init_(Int x);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L101: class Typed:
+// L172: class Typed:
 struct Typed : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int x{};
 
-    // L102: def __init__(self, x: int) -> None:
+    // L173: def __init__(self, x: int) -> None:
     SNK_SMALL void init_(Int x);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L106: class SetByName:
+// L177: class SetByName:
 struct SetByName : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int x{};
 
-    // L107: def __init__(self, x: int) -> None:
+    // L178: def __init__(self, x: int) -> None:
     SNK_SMALL void init_(Int x);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L111: class Made:
-struct Made : Object {
-    static const py::GcType gc_type;
+// L182: class Made:
+// L182: class Made:
+struct Made {
     static const py::Descriptor descriptor;
-    Int x{};
-
-    // L112: def __init__(self, x: int) -> None:
-    SNK_SMALL void init_(Int x);
+    Int x;
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L116: class Base:
+// L187: class Base:
 struct Base : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int x{};
 
-    // L117: def __init__(self, x: int) -> None:
+    // L188: def __init__(self, x: int) -> None:
     SNK_SMALL void init_(Int x);
 
-    // L120: def who(self) -> str:
+    // L191: def who(self) -> str:
     virtual str who();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L124: class Below(Base):
+// L195: class Below(Base):
 struct Below : Base {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
-    // L125: def who(self) -> str:
+    // L196: def who(self) -> str:
     SNK_SMALL str who() override;
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L129: class Self1:
+// L200: class Self1:
 struct Self1 : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int x{};
 
-    // L130: def __init__(self, x: int) -> None:
+    // L201: def __init__(self, x: int) -> None:
     SNK_SMALL void init_(Int x);
 
-    // L133: def grow(self) -> Self1:
+    // L204: def grow(self) -> Self1:
     SNK_SMALL Self1* grow();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L138: class Aliased:
+// L209: class Aliased:
 struct Aliased : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int x{};
 
-    // L139: def __init__(self, x: int) -> None:
+    // L210: def __init__(self, x: int) -> None:
     SNK_SMALL void init_(Int x);
 
-    // L142: def grow(self) -> None:
+    // L213: def grow(self) -> None:
     SNK_SMALL void grow();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L147: class Next:
+// L218: class Next:
 struct Next : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int x{};
     py::member<Next> after{};
 
-    // L148: def __init__(self, x: int, after: Next | None) -> None:
+    // L219: def __init__(self, x: int, after: Next | None) -> None:
     SNK_SMALL void init_(Int x, Next* after);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L153: class Text:
+// L224: class Text:
 struct Text : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str x{};
 
-    // L154: def __init__(self, x: str) -> None:
+    // L225: def __init__(self, x: str) -> None:
     SNK_SMALL void init_(str x);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L166: def each(n: int) -> Iterator[Counted]:
+// L237: def each(n: int) -> Iterator[Counted]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct each final : Generator<Counted*, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
@@ -411,34 +567,58 @@ struct each final : Generator<Counted*, py::NoneType, py::NoneType> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L158: def pick(a: T, b: T) -> T:
+// L229: def pick(a: T, b: T) -> T:
 template <class T> T pick(T a, T b)
 {
     return a;
 }
 
-// L162: def set_x(o: Stored, x: int) -> None:
+// L233: def set_x(o: Stored, x: int) -> None:
 SNK_SMALL void set_x(Stored* o, Int x);
 
-// L172: def named(o: Named) -> int:
+// L243: def named(o: Named) -> int:
 template <Named_protocol Named_o> Int named(Named_o o)
 {
-    SNK_DEF("named", 172, Int);
+    SNK_DEF("named", 243, Int);
 
     return o->x;
 }
 
-// L176: def through(o: object) -> bool:
+// L247: def through(o: object) -> bool:
 SNK_SMALL bool through(Any o);
 
-// L241: Made print(make(4).x) bs:
+// L251: def neverin() -> None:
+SNK_SMALL void neverin();
+
+// L256: def neverindex() -> None:
+SNK_SMALL void neverindex();
+
+// L262: def nevercount() -> None:
+SNK_SMALL void nevercount();
+
+// L267: def neverremoved() -> None:
+SNK_SMALL void neverremoved();
+
+// L274: def neverkey() -> None:
+SNK_SMALL void neverkey();
+
+// L280: def nevermember() -> None:
+SNK_SMALL void nevermember();
+
+// L287: def neverlist() -> None:
+SNK_SMALL void neverlist();
+
+// L292: def nevertuple() -> None:
+SNK_SMALL void nevertuple();
+
+// L361: Made print(make(4).x) bs:
 struct lambda_closure_0 {
-    Made* operator()(Int snk_h_shorter_arg0);
+    Made operator()(Int snk_h_shorter_arg0);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L180: def main() -> None:
+// L297: def main() -> None:
 void main();
 
 // value_classes_kept.py's top, which the initialisation runs.
@@ -448,7 +628,7 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L262: main()
+// L382: main()
 void snk_h_start();
 
 }  // namespace snk::value_classes_kept

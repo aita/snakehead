@@ -135,6 +135,7 @@ options:
                      64 bits, 128 bits or tagged, and the conversions to a plain int that may allocate
   --values           check: print each ordinary class that `build` holds by value, as a frozen dataclass, and why
                      each other one is an object (docs/design/value-classes.md)
+                     cpp: write such classes as build compiles them
   --opts             check: print each rewrite of the program the compiler makes before it writes C++ or
                      bytecode (docs/design/hir-opt.md), and each candidate it leaves, and why; of a program
                      with threads, which module variables a started thread may come to
@@ -681,6 +682,7 @@ let () =
        | None -> set_binary_mode_out stdout true; print_string json)
     | "cpp" ->
       let modules = Option.value o.modules ~default:project.modules in
+      Semantic.Value_classes.enabled := o.values;
       let g = try Driver.Build.generate ?program ~project ~modules file
         with Driver.Build.Runtime_header_host why ->
           failwith (why ^ ": the module form imports the runtime as a module, so it needs the header form (build falls back to it)") in

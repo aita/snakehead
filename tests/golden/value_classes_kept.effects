@@ -6,11 +6,30 @@ ByField.__init__: noraise; noalloc
 Holds.__init__: noraise; noalloc
 Same.__init__: noraise; noalloc
 InList.__init__: noraise; noalloc
-NeverEqual.__init__: noraise; noalloc
-NeverEqual.__eq__: noraise; noalloc
-NeverEqual.__hash__: noraise; noalloc
-Lists.__init__: noraise; noalloc
-Lists.__eq__: noraise; noalloc
+NeverIn.__init__: noraise; noalloc
+NeverIn.__eq__: noraise; noalloc
+NeverIn.__hash__: noraise; noalloc
+NeverIndex.__init__: noraise; noalloc
+NeverIndex.__eq__: noraise; noalloc
+NeverIndex.__hash__: noraise; noalloc
+NeverCount.__init__: noraise; noalloc
+NeverCount.__eq__: noraise; noalloc
+NeverCount.__hash__: noraise; noalloc
+NeverRemoved.__init__: noraise; noalloc
+NeverRemoved.__eq__: noraise; noalloc
+NeverRemoved.__hash__: noraise; noalloc
+NeverKey.__init__: noraise; noalloc
+NeverKey.__eq__: noraise; noalloc
+NeverKey.__hash__: noraise; noalloc
+NeverMember.__init__: noraise; noalloc
+NeverMember.__eq__: noraise; noalloc
+NeverMember.__hash__: noraise; noalloc
+NeverList.__init__: noraise; noalloc
+NeverList.__eq__: noraise; noalloc
+NeverList.__hash__: noraise; noalloc
+NeverTuple.__init__: noraise; noalloc
+NeverTuple.__eq__: noraise; noalloc
+NeverTuple.__hash__: noraise; noalloc
 Key.__init__: noraise; noalloc
 Member.__init__: noraise; noalloc
 Seen.__init__: noraise; noalloc
@@ -23,17 +42,25 @@ Base.__init__: noraise; noalloc
 Base.who: noraise; noalloc
 Below.who: noraise; noalloc
 Self1.__init__: noraise; noalloc
-Self1.grow: noraise; may allocate: line 134 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+Self1.grow: noraise; may allocate: line 205 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
 Aliased.__init__: noraise; noalloc
-Aliased.grow: noraise; may allocate: line 144 makes an int that has no range (`me.x` is a field of plain int), which may be a big int, which allocates
+Aliased.grow: noraise; may allocate: line 215 makes an int that has no range (`me.x` is a field of plain int), which may be a big int, which allocates
 Next.__init__: noraise; noalloc
 Text.__init__: noraise; noalloc
 pick: noraise; noalloc
 set_x: noraise; noalloc
-each: noraise; may allocate: line 166 is a generator, whose call allocates its frame
+each: noraise; may allocate: line 237 is a generator, whose call allocates its frame
 named: noraise; noalloc
 through: noraise; noalloc
-main: may raise ValueError, KeyError, AttributeError; may allocate: line 186 creates a generator, which allocates its frame
-$init: may raise ValueError, KeyError, AttributeError; may allocate: line 262 calls main, which creates a generator, which allocates its frame (line 186)
-$start: may raise ValueError, KeyError, AttributeError; may allocate: line 262 calls $init, which calls main, which creates a generator, which allocates its frame (line 186)
-lambda (line 241): noraise; may allocate: line 241 allocates a Made object (it escapes: returned at line 241)
+neverin: noraise; may allocate: line 252 allocates a NeverIn object (it escapes: passed to a built-in at line 253)
+neverindex: may raise ValueError; may allocate: line 257 allocates a NeverIndex object (it escapes: stored in a literal at line 258)
+nevercount: noraise; may allocate: line 263 allocates a NeverCount object (it escapes: passed to a built-in at line 264)
+neverremoved: may raise ValueError; may allocate: line 268 allocates a NeverRemoved object (it escapes: stored in a literal at line 269)
+neverkey: may raise KeyError; may allocate: line 275 allocates a NeverKey object (it escapes: passed to a built-in at line 276)
+nevermember: noraise; may allocate: line 281 allocates a NeverMember object (it escapes: passed to a built-in at line 282)
+neverlist: noraise; may allocate: line 288 allocates a NeverList object (it escapes: stored in a literal at line 289)
+nevertuple: noraise; may allocate: line 293 allocates a NeverTuple object (it escapes: stored in a literal at line 294)
+main: may raise ValueError, KeyError, AttributeError; may allocate: line 303 creates a generator, which allocates its frame
+$init: may raise ValueError, KeyError, AttributeError; may allocate: line 382 calls main, which creates a generator, which allocates its frame (line 303)
+$start: may raise ValueError, KeyError, AttributeError; may allocate: line 382 calls $init, which calls main, which creates a generator, which allocates its frame (line 303)
+lambda (line 361): noraise; may allocate: line 361 allocates a Made object (it escapes: returned at line 361)

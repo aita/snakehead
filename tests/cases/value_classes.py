@@ -191,6 +191,54 @@ def lists() -> None:
 
 
 
+class Pt:
+    def __init__(self, n: int) -> None:
+        self.n = n
+
+    def plus(self, k: int) -> int:
+        return self.n * 100 + k
+
+
+class Cell:
+    def __init__(self, p: Pt) -> None:
+        self.p = p
+
+
+now = Pt(1)
+
+
+def change(xs: list[Pt], c: Cell) -> int:
+    """Puts other objects where the first argument was read from, and moves the list's room."""
+    global now
+    xs[0] = Pt(xs[0].n + 1)
+    for i in range(40):
+        xs.append(Pt(i))
+    c.p = Pt(c.p.n + 1)
+    now = Pt(now.n + 1)
+    return len(xs)
+
+
+def show(p: Pt, k: int, q: Pt) -> None:
+    print(p.n, k, q.n)
+
+
+def order() -> None:
+    """What was read before a call in the same expression is what it was then."""
+    xs = [Pt(1)]
+    c = Cell(Pt(1))
+    show(xs[0], change(xs, c), xs[0])
+    show(c.p, change(xs, c), c.p)
+    show(now, change(xs, c), now)
+    print(xs[0].plus(change(xs, c)), c.p.plus(change(xs, c)), now.plus(change(xs, c)))
+    a, k, b = xs[0], change(xs, c), xs[0]
+    print(a.n, k, b.n)
+    both = [xs[0], Pt(change(xs, c)), xs[0], c.p]
+    print([p.n for p in both])
+    for p in xs[:2]:
+        print(p.n, change(xs, c), p.n)
+    show(xs[0] if change(xs, c) > 0 else now, change(xs, c), xs[0])
+
+
 def main() -> None:
     body = Body(ORIGIN)
     for i in range(5):
@@ -226,6 +274,7 @@ def main() -> None:
     names["c"] = names["a"] + Vec(1.0, 1.0, 1.0)
     print(names["c"], len(names))
     lists()
+    order()
 
 
 main()

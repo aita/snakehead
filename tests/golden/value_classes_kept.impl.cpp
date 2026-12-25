@@ -11,7 +11,10 @@
 module;
 
 #include <cstdint>
+#include <string>
+#include <type_traits>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module value_classes_kept;
@@ -20,7 +23,8 @@ import snakehead;
 
 namespace snk::value_classes_kept {
 
-using py::dict, py::fn, py::list, py::none, py::set;
+namespace py = snakehead;
+using py::Any, py::Generator, py::Int, py::dict, py::fn, py::list, py::none, py::set, py::str;
 
 // L11: def __init__(self, x: int) -> None:
 SNK_SMALL void Stored::init_(Int x)
@@ -71,43 +75,157 @@ SNK_SMALL void InList::init_(Int x)
     this->x = py::stored<Int>(this, x);
 }
 
-// L54: def __init__(self, x: float) -> None:
-SNK_SMALL void NeverEqual::init_(double x)
+// L56: def __init__(self, x: int) -> None:
+SNK_SMALL void NeverIn::init_(Int x)
 {
-    this->x = x;
+    this->x = py::stored<Int>(this, x);
 }
 
-// L57: def __eq__(self, other: object) -> bool:
-SNK_SMALL bool NeverEqual::eq_(NeverEqual* other)
-{
-    return false;
-}
-
-// L60: def __hash__(self) -> int:
-SNK_SMALL Int NeverEqual::hash_()
-{
-    return 1;
-}
-
-// L65: def __init__(self, x: float) -> None:
-SNK_SMALL void Lists::init_(double x)
-{
-    this->x = x;
-}
-
-// L68: def __eq__(self, other: object) -> bool:
-SNK_SMALL bool Lists::eq_(Lists* other)
+// L59: def __eq__(self, other: object) -> bool:
+SNK_SMALL bool NeverIn::eq_(NeverIn* other)
 {
     return false;
 }
 
-// L73: def __init__(self, x: int) -> None:
+// L62: def __hash__(self) -> int:
+SNK_SMALL Int NeverIn::hash_()
+{
+    return this->x;
+}
+
+// L67: def __init__(self, x: int) -> None:
+SNK_SMALL void NeverIndex::init_(Int x)
+{
+    this->x = py::stored<Int>(this, x);
+}
+
+// L70: def __eq__(self, other: object) -> bool:
+SNK_SMALL bool NeverIndex::eq_(NeverIndex* other)
+{
+    return false;
+}
+
+// L73: def __hash__(self) -> int:
+SNK_SMALL Int NeverIndex::hash_()
+{
+    return this->x;
+}
+
+// L78: def __init__(self, x: int) -> None:
+SNK_SMALL void NeverCount::init_(Int x)
+{
+    this->x = py::stored<Int>(this, x);
+}
+
+// L81: def __eq__(self, other: object) -> bool:
+SNK_SMALL bool NeverCount::eq_(NeverCount* other)
+{
+    return false;
+}
+
+// L84: def __hash__(self) -> int:
+SNK_SMALL Int NeverCount::hash_()
+{
+    return this->x;
+}
+
+// L89: def __init__(self, x: int) -> None:
+SNK_SMALL void NeverRemoved::init_(Int x)
+{
+    this->x = py::stored<Int>(this, x);
+}
+
+// L92: def __eq__(self, other: object) -> bool:
+SNK_SMALL bool NeverRemoved::eq_(NeverRemoved* other)
+{
+    return false;
+}
+
+// L95: def __hash__(self) -> int:
+SNK_SMALL Int NeverRemoved::hash_()
+{
+    return this->x;
+}
+
+// L100: def __init__(self, x: int) -> None:
+SNK_SMALL void NeverKey::init_(Int x)
+{
+    this->x = py::stored<Int>(this, x);
+}
+
+// L103: def __eq__(self, other: object) -> bool:
+SNK_SMALL bool NeverKey::eq_(NeverKey* other)
+{
+    return false;
+}
+
+// L106: def __hash__(self) -> int:
+SNK_SMALL Int NeverKey::hash_()
+{
+    return this->x;
+}
+
+// L111: def __init__(self, x: int) -> None:
+SNK_SMALL void NeverMember::init_(Int x)
+{
+    this->x = py::stored<Int>(this, x);
+}
+
+// L114: def __eq__(self, other: object) -> bool:
+SNK_SMALL bool NeverMember::eq_(NeverMember* other)
+{
+    return false;
+}
+
+// L117: def __hash__(self) -> int:
+SNK_SMALL Int NeverMember::hash_()
+{
+    return this->x;
+}
+
+// L122: def __init__(self, x: int) -> None:
+SNK_SMALL void NeverList::init_(Int x)
+{
+    this->x = py::stored<Int>(this, x);
+}
+
+// L125: def __eq__(self, other: object) -> bool:
+SNK_SMALL bool NeverList::eq_(NeverList* other)
+{
+    return false;
+}
+
+// L128: def __hash__(self) -> int:
+SNK_SMALL Int NeverList::hash_()
+{
+    return this->x;
+}
+
+// L133: def __init__(self, x: int) -> None:
+SNK_SMALL void NeverTuple::init_(Int x)
+{
+    this->x = py::stored<Int>(this, x);
+}
+
+// L136: def __eq__(self, other: object) -> bool:
+SNK_SMALL bool NeverTuple::eq_(NeverTuple* other)
+{
+    return false;
+}
+
+// L139: def __hash__(self) -> int:
+SNK_SMALL Int NeverTuple::hash_()
+{
+    return this->x;
+}
+
+// L144: def __init__(self, x: int) -> None:
 SNK_SMALL void Key::init_(Int x)
 {
     this->x = py::stored<Int>(this, x);
 }
 
-// L78: def __init__(self, x: int) -> None:
+// L149: def __init__(self, x: int) -> None:
 SNK_SMALL void Member::init_(Int x)
 {
     this->x = py::stored<Int>(this, x);
@@ -116,94 +234,88 @@ SNK_SMALL void Member::init_(Int x)
 // (the attributes: references to the object's own fields)
 Named::Named(Int& x) : x(x) {}
 
-// L87: def __init__(self, x: int) -> None:
+// L158: def __init__(self, x: int) -> None:
 SNK_SMALL void Seen::init_(Int x)
 {
     this->x = py::stored<Int>(this, x);
 }
 
-// L92: def __init__(self, x: int) -> None:
+// L163: def __init__(self, x: int) -> None:
 SNK_SMALL void Anything::init_(Int x)
 {
     this->x = py::stored<Int>(this, x);
 }
 
-// L97: def __init__(self, x: int) -> None:
+// L168: def __init__(self, x: int) -> None:
 SNK_SMALL void Generic1::init_(Int x)
 {
     this->x = py::stored<Int>(this, x);
 }
 
-// L102: def __init__(self, x: int) -> None:
+// L173: def __init__(self, x: int) -> None:
 SNK_SMALL void Typed::init_(Int x)
 {
     this->x = py::stored<Int>(this, x);
 }
 
-// L107: def __init__(self, x: int) -> None:
+// L178: def __init__(self, x: int) -> None:
 SNK_SMALL void SetByName::init_(Int x)
 {
     this->x = py::stored<Int>(this, x);
 }
 
-// L112: def __init__(self, x: int) -> None:
-SNK_SMALL void Made::init_(Int x)
-{
-    this->x = py::stored<Int>(this, x);
-}
-
-// L117: def __init__(self, x: int) -> None:
+// L188: def __init__(self, x: int) -> None:
 SNK_SMALL void Base::init_(Int x)
 {
     this->x = py::stored<Int>(this, x);
 }
 
-// L120: def who(self) -> str:
+// L191: def who(self) -> str:
 str Base::who()
 {
     return "base";
 }
 
-// L125: def who(self) -> str:
+// L196: def who(self) -> str:
 SNK_SMALL str Below::who()
 {
     return "below";
 }
 
-// L130: def __init__(self, x: int) -> None:
+// L201: def __init__(self, x: int) -> None:
 SNK_SMALL void Self1::init_(Int x)
 {
     this->x = py::stored<Int>(this, x);
 }
 
-// L133: def grow(self) -> Self1:
+// L204: def grow(self) -> Self1:
 SNK_SMALL Self1* Self1::grow()
 {
     this->x += 1;
     return this;
 }
 
-// L139: def __init__(self, x: int) -> None:
+// L210: def __init__(self, x: int) -> None:
 SNK_SMALL void Aliased::init_(Int x)
 {
     this->x = py::stored<Int>(this, x);
 }
 
-// L142: def grow(self) -> None:
+// L213: def grow(self) -> None:
 SNK_SMALL void Aliased::grow()
 {
     Aliased* me = this;
     me->x += 1;
 }
 
-// L148: def __init__(self, x: int, after: Next | None) -> None:
+// L219: def __init__(self, x: int, after: Next | None) -> None:
 SNK_SMALL void Next::init_(Int x, Next* after)
 {
     this->x = py::stored<Int>(this, x);
     this->after = after;
 }
 
-// L154: def __init__(self, x: str) -> None:
+// L225: def __init__(self, x: str) -> None:
 SNK_SMALL void Text::init_(str x)
 {
     this->x = py::stored<str>(this, x);
@@ -214,7 +326,7 @@ each::each(Int n) : n(n) {}
 // The machine: runs to the next yield (true) or to the end (false).
 bool each::snk_h_step(Counted*& out)
 {
-    SNK_PART_OF("each", 166);
+    SNK_PART_OF("each", 237);
 
     const int resume = state;
     state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
@@ -224,11 +336,11 @@ bool each::snk_h_step(Counted*& out)
     case 0:
         c = py::init(py::make<Counted>(), n);
         for (_ = 0; _ < 3; _++) {  SNK_GC();
-            // L169: yield c
+            // L240: yield c
             out = c;  SNK_KEEP(out);
             state = 1;
             return true;
-        case 1:;  SNK_LEAVE_CHECK(169);
+        case 1:;  SNK_LEAVE_CHECK(240);
         }
     }
     state = -1;
@@ -259,31 +371,119 @@ bool each::next(Counted*& out)
     return yielded_;
 }
 
-// L162: def set_x(o: Stored, x: int) -> None:
+// L233: def set_x(o: Stored, x: int) -> None:
 SNK_SMALL void set_x(Stored* o, Int x)
 {
     o->x = py::stored<Int>(o, x);
 }
 
-// L176: def through(o: object) -> bool:
+// L247: def through(o: object) -> bool:
 SNK_SMALL bool through(Any o)
 {
-    SNK_DEF("through", 176, bool);
+    SNK_DEF("through", 247, bool);
 
     return py::any_is_object<Anything>(o);
 }
 
-Made* lambda_closure_0::operator()(Int shorter_arg0)
+// L251: def neverin() -> None:
+SNK_SMALL void neverin()
 {
-    SNK_DEF("<lambda>", 241, Made*);
+    SNK_DEF("neverin", 251, void);
 
-    return py::init(py::make<Made>(), shorter_arg0);
+    NeverIn* n = py::init(py::make<NeverIn>(), 1);  SNK_ROOTS(n);
+    // L253: print(n in [n], NeverIn(1) in [n])
+    bool snk_u = py::py_contains(list<NeverIn*>{n}, n);  SNK_GC();
+    bool snk_u_1 = py::py_contains(list<NeverIn*>{n}, py::init(py::make<NeverIn>(), 1));
+            SNK_DROP(n); SNK_GC();
+    py::print(snk_u, snk_u_1);  SNK_GC();
 }
 
-// L180: def main() -> None:
+// L256: def neverindex() -> None:
+SNK_SMALL void neverindex()
+{
+    SNK_DEF("neverindex", 256, void);
+
+    NeverIndex* n = py::init(py::make<NeverIndex>(), 1);
+    list<NeverIndex*> ns{n};  SNK_ROOTS((Int) tmp_1);
+    // L259: print(ns.index(n))
+    Int tmp_1 = py::py_index(ns, n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(259);
+    py::print(tmp_1);  SNK_CHECK_GC(259);
+}
+
+// L262: def nevercount() -> None:
+SNK_SMALL void nevercount()
+{
+    SNK_DEF("nevercount", 262, void);
+
+    NeverCount* n = py::init(py::make<NeverCount>(), 1);  SNK_ROOTS(n);
+    py::print(py::py_count(list<NeverCount*>{n, n}, n));  SNK_DROP(n); SNK_CHECK_GC(264);
+}
+
+// L267: def neverremoved() -> None:
+SNK_SMALL void neverremoved()
+{
+    SNK_DEF("neverremoved", 267, void);
+
+    NeverRemoved* n = py::init(py::make<NeverRemoved>(), 1);
+    list<NeverRemoved*> ns{n, n};  SNK_ROOTS(ns);
+    py::py_remove(ns, n);  SNK_CHECK_GC(270);
+    py::print(py::len(ns));  SNK_DROP(ns); SNK_GC();
+}
+
+// L274: def neverkey() -> None:
+SNK_SMALL void neverkey()
+{
+    SNK_DEF("neverkey", 274, void);
+
+    NeverKey* n = py::init(py::make<NeverKey>(), 1);
+    dict<NeverKey*, Int> d = dict<NeverKey*, Int>{{n, 1}};  SNK_ROOTS(n, d, (Int) item_1);
+    // L277: print(n in d, d[n], d.get(n))
+    bool snk_u = d.contains(n);  SNK_GC();
+    Int item_1{};
+    SNK_REQUIRE(d.item(n, item_1), 277);  SNK_KEEP(item_1); SNK_GC();
+    py::print(snk_u, item_1, value_classes_kept::union_text_(d.get_or_none(n)));
+            SNK_DROP(d, n); SNK_CHECK_GC(277);
+}
+
+// L280: def nevermember() -> None:
+SNK_SMALL void nevermember()
+{
+    SNK_DEF("nevermember", 280, void);
+
+    NeverMember* n = py::init(py::make<NeverMember>(), 1);
+    set<NeverMember*> s = set<NeverMember*>{n};  SNK_ROOTS(n, s);
+    s.add(n);  SNK_GC();
+    py::print(py::len(s), s.contains(n));  SNK_DROP(n, s); SNK_GC();
+}
+
+// L287: def neverlist() -> None:
+SNK_SMALL void neverlist()
+{
+    SNK_DEF("neverlist", 287, void);
+
+    NeverList* n = py::init(py::make<NeverList>(), 1);  SNK_ROOTS(n);
+    py::print(py::py_eq(list<NeverList*>{n}, list<NeverList*>{n}));  SNK_DROP(n); SNK_GC();
+}
+
+// L292: def nevertuple() -> None:
+SNK_SMALL void nevertuple()
+{
+    SNK_DEF("nevertuple", 292, void);
+
+    NeverTuple* n = py::init(py::make<NeverTuple>(), 1);  SNK_ROOTS(n);
+    py::print(py::py_eq(std::pair<NeverTuple*, Int>{n, 1}, std::pair<NeverTuple*, Int>{n, 1}));
+            SNK_DROP(n); SNK_GC();
+}
+
+Made lambda_closure_0::operator()(Int shorter_arg0)
+{
+    return {shorter_arg0};
+}
+
+// L297: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 180, void);
+    SNK_DEF("main", 297, void);
     SNK_ROOTS((py::stack<Stored>) stored_obj, (py::stack<Looped>) looped_obj,
             (py::stack<Unpacked>) unpacked_obj, (py::stack<Holds>) holds_obj,
             (py::stack<Same>) same_obj, (py::stack<Same>) same_obj_1,
@@ -294,11 +494,10 @@ void main()
             (py::stack<Text>) text_obj, (Stored*) s, (Stored*) t, (Counted*) c,
             (value_classes_kept::each*) each_1, (Looped*) o, (Looped*) p, (Unpacked*) u,
             (Unpacked*) v, (py::shadow::ErasedWide) held, (Holds*) h, (ByField*) b, (Same*) x,
-            (Same*) y, (InList*) i, (Int) tmp_1, (NeverEqual*) n, (list<NeverEqual*>) ns,
-            (Int) tmp_2, (Lists*) ls, (Key*) k, (dict<Key*, str>) d, (str) item_1, (Member*) m,
-            (Seen*) q, (Anything*) a, (Generic1*) r, (Typed*) w, (SetByName*) z, (SetByName*) z2,
-            (fn<Made*(Int)>) make, (Made*) result_1, (list<Base*>) bs, (list<str>) comp,
-            (Base*) j_2, (Aliased*) al, (Aliased*) al2, (Next*) chain);
+            (Same*) y, (InList*) i, (Int) tmp_1, (Key*) k, (dict<Key*, str>) d, (str) item_1,
+            (Member*) m, (Seen*) q, (Anything*) a, (Generic1*) r, (Typed*) w, (SetByName*) z,
+            (SetByName*) z2, (fn<Made(Int)>) make, (list<Base*>) bs, (list<str>) comp, (Base*) j_2,
+            (Aliased*) al, (Aliased*) al2, (Next*) chain);
 
     py::stack<Stored> stored_obj;  SNK_KEEP(stored_obj);
     py::stack<Looped> looped_obj;  SNK_KEEP(looped_obj);
@@ -319,16 +518,16 @@ void main()
     Stored* s = py::init(stored_obj.make(), 1);  SNK_KEEP(s); SNK_GC();
     Stored* t = s;  SNK_KEEP(t);
     value_classes_kept::set_x(t, 5);
-    py::print(s->x, t->x);  SNK_DROP(s, t); SNK_CHECK_GC(184);
+    py::print(s->x, t->x);  SNK_DROP(s, t); SNK_CHECK_GC(301);
     Counted* c = nullptr;
 
     value_classes_kept::each* each_1 = py::make<value_classes_kept::each>(3);  SNK_KEEP(each_1);
-    while (each_1->snk_h_next(c)) {  SNK_KEEP(c); SNK_GC_POLL(186);
+    while (each_1->snk_h_next(c)) {  SNK_KEEP(c); SNK_GC_POLL(303);
 
         c->x += 1;
-        py::print_with(" ", " ", c->x);  SNK_CHECK(188);
+        py::print_with(" ", " ", c->x);  SNK_CHECK(305);
     }
-            SNK_DROP(c, each_1); SNK_CHECK(186);
+            SNK_DROP(c, each_1); SNK_CHECK(303);
     py::print();  SNK_GC();
 
     Looped* o = py::init(looped_obj.make(), 0);  SNK_KEEP(o); SNK_GC();
@@ -337,20 +536,20 @@ void main()
         o->x += j;  SNK_GC_BIG(o->x);
     }
             SNK_DROP(o);
-    py::print(p->x);  SNK_DROP(p); SNK_CHECK_GC(195);
+    py::print(p->x);  SNK_DROP(p); SNK_CHECK_GC(312);
 
     Unpacked* u = py::init(unpacked_obj.make(), 1, 2);  SNK_KEEP(u); SNK_GC();
     Unpacked* v = u;  SNK_KEEP(v);
     auto held = std::pair<Int, Int>{u->y, u->x};  SNK_KEEP(held);
-    auto& [unpacked199, unpacked199_2] = held;
-    u->x = py::stored<Int>(u, unpacked199);
-    u->y = py::stored<Int>(u, unpacked199_2);  SNK_DROP(u);
-    py::print(v->x, v->y);  SNK_DROP(v); SNK_CHECK_GC(200);
+    auto& [unpacked316, unpacked316_2] = held;
+    u->x = py::stored<Int>(u, unpacked316);
+    u->y = py::stored<Int>(u, unpacked316_2);  SNK_DROP(u);
+    py::print(v->x, v->y);  SNK_DROP(v); SNK_CHECK_GC(317);
 
     Holds* h = py::init(holds_obj.make(), py::init(py::make<ByField>(), 1));  SNK_KEEP(h); SNK_GC();
     ByField* b = h->b;  SNK_KEEP(b);
     h->b->x = 7;  SNK_DROP(h);
-    py::print(b->x);  SNK_DROP(b); SNK_CHECK_GC(205);
+    py::print(b->x);  SNK_DROP(b); SNK_CHECK_GC(322);
 
     Same* x = py::init(same_obj.make(), 1);  SNK_KEEP(x); SNK_GC();
     Same* y = py::init(same_obj_1.make(), 1);  SNK_KEEP(y); SNK_GC();
@@ -358,100 +557,94 @@ void main()
             SNK_DROP(y); SNK_GC();
 
     InList* i = py::init(py::make<InList>(), 1);  SNK_KEEP(i);
-    // L212: print(i in [i], InList(1) in [i], [i].index(i), [i, i].count(i), [i] == [i], [i] ==
+    // L329: print(i in [i], InList(1) in [i], [i].index(i), [i, i].count(i), [i] == [i], [i] ==
     //         [InList(1)])
     bool snk_u = list<InList*>{i}.contains(i);  SNK_GC();
     bool snk_u_1 = list<InList*>{i}.contains(py::init(inlist_obj.make(), 1));  SNK_GC();
-    Int tmp_1 = list<InList*>{i}.index(i);  SNK_KEEP(tmp_1); SNK_CHECK_GC(212);
+    Int tmp_1 = list<InList*>{i}.index(i);  SNK_KEEP(tmp_1); SNK_CHECK_GC(329);
     py::print(snk_u, snk_u_1, tmp_1, list<InList*>{i, i}.count(i),
             py::py_eq(list<InList*>{i}, list<InList*>{i}),
             py::py_eq(list<InList*>{i}, list<InList*>{py::init(py::make<InList>(), 1)}));
-            SNK_DROP(i); SNK_CHECK_GC(212);
+            SNK_DROP(i); SNK_CHECK_GC(329);
 
-    NeverEqual* n = py::init(py::make<NeverEqual>(), 1.0);  SNK_KEEP(n);
-    list<NeverEqual*> ns{n};  SNK_KEEP(ns);
-    // L216: print(n in ns, NeverEqual(1.0) in ns, n == n, ns.index(n))
-    bool snk_u_2 = py::py_contains(ns, n);  SNK_GC();
-    bool snk_u_3 = py::py_contains(ns, py::init(py::make<NeverEqual>(), 1.0));  SNK_GC();
-    Int tmp_2 = py::py_index(ns, n);  SNK_KEEP(tmp_2); SNK_DROP(ns); SNK_CHECK_GC(216);
-    py::print(snk_u_2, snk_u_3, n->eq_(n), tmp_2);  SNK_DROP(n); SNK_CHECK_GC(216);
-    Lists* ls = py::init(py::make<Lists>(), 1.0);  SNK_KEEP(ls);
-    py::print(py::py_eq(list<Lists*>{ls}, list<Lists*>{ls}),
-            py::py_eq(std::pair<Lists*, Int>{ls, 1}, std::pair<Lists*, Int>{ls, 1}), ls->eq_(ls));
-            SNK_DROP(ls); SNK_GC();
+    value_classes_kept::neverin();  SNK_CHECK(331);
+    value_classes_kept::neverindex();  SNK_CHECK(332);
+    value_classes_kept::nevercount();  SNK_CHECK(333);
+    value_classes_kept::neverremoved();  SNK_CHECK(334);
+    value_classes_kept::neverkey();  SNK_CHECK(335);
+    value_classes_kept::nevermember();  SNK_CHECK(336);
+    value_classes_kept::neverlist();  SNK_CHECK(337);
+    value_classes_kept::nevertuple();  SNK_CHECK(338);
 
     Key* k = py::init(py::make<Key>(), 1);  SNK_KEEP(k);
     dict<Key*, str> d = dict<Key*, str>{{k, "one"}};  SNK_KEEP(d);
-    // L222: print(k in d, Key(1) in d, d[k])
-    bool snk_u_4 = d.contains(k);  SNK_GC();
-    bool snk_u_5 = d.contains(py::init(key_obj.make(), 1));  SNK_GC();
+    // L342: print(k in d, Key(1) in d, d[k])
+    bool snk_u_2 = d.contains(k);  SNK_GC();
+    bool snk_u_3 = d.contains(py::init(key_obj.make(), 1));  SNK_GC();
     str item_1{};
-    SNK_REQUIRE(d.item(k, item_1), 222);  SNK_KEEP(item_1); SNK_DROP(d, k); SNK_GC();
-    py::print(snk_u_4, snk_u_5, item_1);  SNK_DROP(item_1); SNK_CHECK_GC(222);
+    SNK_REQUIRE(d.item(k, item_1), 342);  SNK_KEEP(item_1); SNK_DROP(d, k); SNK_GC();
+    py::print(snk_u_2, snk_u_3, item_1);  SNK_DROP(item_1); SNK_CHECK_GC(342);
     Member* m = py::init(py::make<Member>(), 1);  SNK_KEEP(m);
     py::print(py::len(set<Member*>{m, m}),
             py::len(set<Member*>{m, py::init(py::make<Member>(), 1)}));  SNK_DROP(m); SNK_GC();
 
     Seen* q = py::init(seen_obj.make(), 3);  SNK_KEEP(q); SNK_GC();
-    // L227: print(named(q), q.x)
-    Int named_1 = value_classes_kept::named<Seen*>(q);  SNK_CHECK(227);
-    py::print(named_1, q->x);  SNK_DROP(q); SNK_CHECK_GC(227);
+    // L347: print(named(q), q.x)
+    Int named_1 = value_classes_kept::named<Seen*>(q);  SNK_CHECK(347);
+    py::print(named_1, q->x);  SNK_DROP(q); SNK_CHECK_GC(347);
     Anything* a = py::init(anything_obj.make(), 1);  SNK_KEEP(a); SNK_GC();
-    // L229: print(through(a))
-    bool through_1 = value_classes_kept::through(py::box(a));  SNK_CHECK_GC(229);
+    // L349: print(through(a))
+    bool through_1 = value_classes_kept::through(py::box(a));  SNK_CHECK_GC(349);
     py::print(through_1);  SNK_GC();
     Generic1* r = py::init(py::make<Generic1>(), 1);  SNK_KEEP(r);
     value_classes_kept::pick<Generic1*>(r, py::init(generic1_obj.make(), 1))->x = 6;  SNK_GC();
-    py::print(r->x);  SNK_DROP(r); SNK_CHECK_GC(232);
+    py::print(r->x);  SNK_DROP(r); SNK_CHECK_GC(352);
     Typed* w = py::init(typed_obj.make(), 1);  SNK_KEEP(w); SNK_GC();
     py::print(py::type_attr_name(py::type_of(w)), py::type_of(w) == &Typed::descriptor);
-            SNK_DROP(w); SNK_CHECK_GC(234);
+            SNK_DROP(w); SNK_CHECK_GC(354);
 
     SetByName* z = py::init(setbyname_obj.make(), 1);  SNK_KEEP(z); SNK_GC();
     SetByName* z2 = z;  SNK_KEEP(z2);
     z->x = 9;
-    py::print(z2->x, z->x);  SNK_DROP(z, z2); SNK_CHECK_GC(239);
+    py::print(z2->x, z->x);  SNK_DROP(z, z2); SNK_CHECK_GC(359);
 
-    fn<Made*(Int)> make = lambda_closure_0{};  SNK_KEEP(make);
-    // L242: print(make(4).x)
-    Made* result_1 = make(Int(4));  SNK_KEEP(result_1); SNK_CHECK_GC(242);
-    py::print(result_1->x);  SNK_DROP(result_1); SNK_CHECK_GC(242);
+    fn<Made(Int)> make = lambda_closure_0{};  SNK_KEEP(make);
+    py::print(make(Int(4)).x);  SNK_CHECK_GC(362);
 
     list<Base*> bs{py::init(py::make<Base>(), 1), py::init(py::make<Below>(), 2)};  SNK_KEEP(bs);
-    // L245: print([j.who() for j in bs])
+    // L365: print([j.who() for j in bs])
     list<str> comp;  SNK_KEEP(comp);
-    for (Base* j_2 : bs) {  SNK_KEEP(j_2); SNK_GC_POLL(245);
-        // L245: [j.who() for j in bs])
+    for (Base* j_2 : bs) {  SNK_KEEP(j_2); SNK_GC_POLL(365);
         str who_1 = j_2->who();
         comp.append(who_1);
     }
             SNK_DROP(bs);
-    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(245);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(365);
 
     Self1* s1 = py::init(py::make<Self1>(), 1);
     Self1* s2 = s1->grow();
-    // L249: print(s1.x, s1.grow() is s2)
-    Int snk_u_6 = s1->x;
+    // L369: print(s1.x, s1.grow() is s2)
+    Int snk_u_4 = s1->x;
     Self1* grow_1 = s1->grow();
-    bool snk_u_7 = py::same_object(grow_1, s2);
-    py::print(snk_u_6, snk_u_7);  SNK_CHECK_GC(249);
+    bool snk_u_5 = py::same_object(grow_1, s2);
+    py::print(snk_u_4, snk_u_5);  SNK_CHECK_GC(369);
     Aliased* al = py::init(aliased_obj.make(), 1);  SNK_KEEP(al); SNK_GC();
     Aliased* al2 = al;  SNK_KEEP(al2);
     al->grow();  SNK_DROP(al);
-    py::print(al2->x);  SNK_DROP(al2); SNK_CHECK_GC(253);
+    py::print(al2->x);  SNK_DROP(al2); SNK_CHECK_GC(373);
 
     Next* chain = py::init(next_obj.make(), 1, py::init(py::make<Next>(), 2, nullptr));
             SNK_KEEP(chain); SNK_DROP(make); SNK_GC();
     if (chain->after != none) {
-        // L257: chain.after.x = 5
-        SNK_REQUIRE(py::not_none_store_ok(chain->after, "x"), 257);  SNK_GC();
+        // L377: chain.after.x = 5
+        SNK_REQUIRE(py::not_none_store_ok(chain->after, "x"), 377);  SNK_GC();
         py::not_none(chain->after)->x = 5;
-        // L258: print(chain.after.x)
-        SNK_REQUIRE(py::not_none_attr_ok(chain->after, "x"), 258);
-        py::print(py::not_none(chain->after)->x);  SNK_CHECK_GC(258);
+        // L378: print(chain.after.x)
+        SNK_REQUIRE(py::not_none_attr_ok(chain->after, "x"), 378);
+        py::print(py::not_none(chain->after)->x);  SNK_CHECK_GC(378);
     }
             SNK_DROP(chain, x);
-    py::print(py::init(text_obj.make(), "a")->x);  SNK_DROP(a); SNK_CHECK_GC(259);
+    py::print(py::init(text_obj.make(), "a")->x);  SNK_DROP(a); SNK_CHECK_GC(379);
 }
 
 // value_classes_kept.py's top, which the initialisation runs.
@@ -459,7 +652,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    value_classes_kept::main();  SNK_CHECK_GC(262);
+    value_classes_kept::main();  SNK_CHECK_GC(382);
 }
 
 // The module's initialisation (value_classes_kept.py's top): it runs once, at the first import of
@@ -477,12 +670,12 @@ void snk_h_init()
     }
 }
 
-// L262: main()
+// L382: main()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    value_classes_kept::snk_h_init();  SNK_CHECK(262);
+    value_classes_kept::snk_h_init();  SNK_CHECK(382);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
@@ -544,25 +737,61 @@ void InList::trace_fields(py::Tracer& t) const
 
 SNK_CLASS_TABLES(InList, "InList", "__main__");
 
-void NeverEqual::trace_fields(py::Tracer& t) const
+void NeverIn::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->x);
 }
 
-const py::GcType NeverEqual::gc_type{sizeof(NeverEqual), nullptr, nullptr, false, 0,
-        &NeverEqual::descriptor};
-const py::Descriptor NeverEqual::descriptor{"NeverEqual", nullptr, &NeverEqual::gc_type, "__main__",
-        py::type_id("__main__", "NeverEqual"), py::Kind::Class, 0,
-        py::object_offset_of<NeverEqual>};
+SNK_CLASS_TABLES(NeverIn, "NeverIn", "__main__");
 
-void Lists::trace_fields(py::Tracer& t) const
+void NeverIndex::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->x);
 }
 
-const py::GcType Lists::gc_type{sizeof(Lists), nullptr, nullptr, false, 0, &Lists::descriptor};
-const py::Descriptor Lists::descriptor{"Lists", nullptr, &Lists::gc_type, "__main__",
-        py::type_id("__main__", "Lists"), py::Kind::Class, 0, py::object_offset_of<Lists>};
+SNK_CLASS_TABLES(NeverIndex, "NeverIndex", "__main__");
+
+void NeverCount::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->x);
+}
+
+SNK_CLASS_TABLES(NeverCount, "NeverCount", "__main__");
+
+void NeverRemoved::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->x);
+}
+
+SNK_CLASS_TABLES(NeverRemoved, "NeverRemoved", "__main__");
+
+void NeverKey::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->x);
+}
+
+SNK_CLASS_TABLES(NeverKey, "NeverKey", "__main__");
+
+void NeverMember::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->x);
+}
+
+SNK_CLASS_TABLES(NeverMember, "NeverMember", "__main__");
+
+void NeverList::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->x);
+}
+
+SNK_CLASS_TABLES(NeverList, "NeverList", "__main__");
+
+void NeverTuple::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->x);
+}
+
+SNK_CLASS_TABLES(NeverTuple, "NeverTuple", "__main__");
 
 void Key::trace_fields(py::Tracer& t) const
 {
@@ -618,7 +847,8 @@ void Made::trace_fields(py::Tracer& t) const
     py::trace(t, this->x);
 }
 
-SNK_CLASS_TABLES(Made, "Made", "__main__");
+const py::Descriptor Made::descriptor{"Made", nullptr, nullptr, "__main__",
+        py::type_id("__main__", "Made"), py::Kind::Value};
 
 void Base::trace_fields(py::Tracer& t) const
 {

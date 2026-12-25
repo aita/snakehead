@@ -88,6 +88,11 @@ So: **up to 32 bytes** a class is a value. **From 33 to 64 bytes** only if its o
 field, module variable or result has its type (`Ray` and `Plane`, 48 bytes, are such). **Above**, never. The loss that is accepted: a function that
 only gives back objects it was given takes 1.6 to 1.8 times as long.
 
+**On whole programs**, each program of the corpus and of `bench/` that has such a class, 60 of them, built with `--release` with and
+without this, instructions with cachegrind (starting takes 2.05M of each): none takes more than 300 instructions more. The largest gains are
+`bench/vm_jit/typed.py` 10.8% (339.7M to 303.0M), `dataclass_key_object_field` 9.1% and `for_place_bound_again` 7.3%. So no rule was
+added for functions that only give objects back.
+
 ## What does not depend on it
 
 - **Which programs are accepted.** The first check decides. For `@noalloc` making such an object counts as an allocation, although it is none:
@@ -97,8 +102,9 @@ only gives back objects it was given takes 1.6 to 1.8 times as long.
 - **Output**, tracebacks included. `__init__` cannot raise, so no traceback has a line for it. The depth at which `RecursionError` comes may differ, as it may
   by inlining (docs/differences.md has it).
 - **The VM**, which keeps objects: the walk is not run for an image. Only `build` and `run` hold a class so; `check`, `hir` and `cpp`,
-  which do not know whether a host will use the program, show and write what the first check found.
-- **The port** (`compiler/python`) reads the HIR and the C++ tree; it needs nothing.
+  which do not know whether a host will use the program, show and write what the first check found (`cpp --values`: what `build` compiles).
+- **The port** (`compiler/python`) reads the HIR, in which the classes are objects, and the C++ tree, in which they are values:
+  `selfhost_test.py` compares the trees of `snakehead cpp --values`, which writes what `build` compiles.
 
 Memory does: a list of a million references to one object is a million copies.
 
@@ -123,7 +129,11 @@ users, as any change of a class's layout does. In the dev profile the classes ar
 
 ## Tests
 
-- `tests/cases/value_classes.py`: the allowed uses. `tests/cases/value_classes_kept.py`: a class for each use that needs an object, where a
-  value would print something else than CPython.
-- `tests/checks/values`: the report of both.
+- `tests/cases/value_classes.py`: the allowed uses, and what an expression read before a call in it changed the list, field or variable.
+- `tests/cases/value_classes_kept.py`: a class for each use that needs an object. Each was forced to be a value, with a compiler changed
+  for that: the stores, `is`, `in` and keys of a class without an `__eq__`, a Protocol, `isinstance()` of an `Any` and a subclass are then refused
+  by the checker, so a gap in the walk there ends in the first check's program. The silent ones are the containers of a class with an
+  `__eq__` of its own (`in`, `index()`, `count()`, `remove()`, a key, a member, `==` of two lists or tuples): each prints another line or
+  raises. `Typed` (`type(v)`), `Holds` and `Text` show nothing: the first is kept without need, the others have a field that is no value.
+- `tests/checks/values`: the report of both. The golden files of both are written with `--values`.
 - `corpus_test.py` and `expect_test.py` build with `SNAKEHEAD_VALUE_CLASSES=check`: 85 classes of the test programs are values.
