@@ -24,7 +24,7 @@ from io import _BinaryBase
 from typing import Literal, TypeAlias, overload
 
 from _gzip import BadGzipFile, compress, decompress
-from compression._streams import CompressedFile, DecompressReader, Decoder, check_text, end_of_file, underlying
+from compression._streams import CompressedFile, DecompressReader, Decoder, as_text, check_text, end_of_file, underlying
 from snakehead_files import PathLike
 
 __all__ = ["BadGzipFile", "GzipFile", "open", "compress", "decompress"]
@@ -425,5 +425,5 @@ def open(filename: str | PathLike | _BinaryBase, mode: str = "rb", compresslevel
     else:
         file = GzipFile(filename, kind, compresslevel)
     if text:
-        return io.TextIOWrapper(file, encoding, errors, newline)
+        return as_text(file, encoding, errors, newline)
     return file
