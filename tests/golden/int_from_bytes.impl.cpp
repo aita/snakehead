@@ -47,8 +47,8 @@ void main()
             (Int) tmp_12, (Int) tmp_13, (Int) tmp_14, (bytes) tmp_15, (Int) tmp_16, (bytes) tmp_17,
             (Int) tmp_18, (str) order_1, (bytes) told_1, (Int) tmp_19,
             (py::shadow::ErasedWide) held_2, (Int) n, (Int) tmp_21, (bytes) tmp_22, (Int) tmp_23,
-            (str) tmp_24, (bytes) header, (Int) size, (list<Int>) comp_3, (Int) elt_from_1,
-            (Int) elt_to_1, (py::RangeLoop<true>) elt_range_1, (Int) elt_big_1);
+            (str) tmp_24, (bytes) header, (Int) tmp_25, (Int) size, (list<Int>) comp_3,
+            (Int) elt_from_1, (Int) elt_to_1, (py::RangeLoop<true>) elt_range_1, (Int) elt_big_1);
 
     // L17: for b in [b"", b"\x00", b"\x7f", b"\x80", b"\xff\xfe", bytes(range(1, 9)), b"\xff" * 8,
     //         b"\x80" + b"\x00" * 7, bytes(range(200, 220))]:
@@ -151,8 +151,17 @@ void main()
         py::print(tmp_24);  SNK_KEEP(tmp_24); SNK_CHECK_GC(31);
     } SNK_END_TRY
     bytes header = py::bytes_literal<"\000\000\001\002rest">();  SNK_KEEP(header); SNK_GC();
-    Int size = py::int_from_bytes(header.slice(0, 4), "big", false);
-            SNK_KEEP(size); SNK_CHECK_GC(33);
+    // L33: size = int.from_bytes(header[:4], "big")
+    std::int64_t part_bytes_word;
+    if (0 <= 0 && 0 <= py::len(header).value() - 4 - 0) {
+        part_bytes_word = py::structs::read_uint(header, 0, 4, false).value();
+    } else {
+        // L33: int.from_bytes(header[:4], "big")
+        Int tmp_25 = py::int_from_bytes(header.slice(0, 4), "big", false);
+                SNK_KEEP(tmp_25); SNK_CHECK_GC(33);
+        part_bytes_word = static_cast<std::int64_t>(tmp_25.low_bits() & 4294967295ULL);
+    }
+    Int size = py::small(part_bytes_word);  SNK_KEEP(size);
     // L34: print(size, size + 1, list(range(size))[-1])
     list<Int> comp_3;  SNK_KEEP(comp_3);
     // L34: range(size))[-1])

@@ -760,6 +760,14 @@ let with_ranges (params : param list) (body : stmt list) k =
     Fun.protect ~finally:(fun () -> cur_ranges := saved) k
   end
 
+(* Whether x <= y wherever the body [with_ranges] was given evaluates them, by their ranges *)
+let always_le (x : expr) (y : expr) =
+  match !cur_ranges with
+  | None -> false
+  | Some r ->
+    let of_ (e : expr) = Ranges.of_expr (Lazy.force r) e in
+    Ranges.bcmp (of_ x).hi (of_ y).lo <= 0
+
 let is_int_result (t : ty) = match t with TInt | TLiteral (TInt, _) -> true | _ -> false
 
 (* At most how many bits an int expression's value has, where its form alone says so (a constant,

@@ -5,6 +5,7 @@ big_int_arguments: ints past 64 bits
 big_int_owners: ints past 64 bits
 bigint_exception_args: ints past 64 bits
 bigint_ranges_of_values: ints past 64 bits
+bytes_words: ints past 64 bits
 dict_pop_none: ints past 64 bits
 display_tables: ints past 64 bits
 dynamic_bytes_errors: indexes past 64 bits
@@ -29,6 +30,7 @@ int_divide_big: ints past 64 bits
 int_eager: ints past 64 bits
 int_eager_jobs: ints past 64 bits
 int_float_overflow: ints past 64 bits
+int_from_bytes: a value past 64 bits is read
 int_huge_positions: indexes past 64 bits
 int_low_bits: a literal past 64 bits
 int_machine_ops: ints past 64 bits
@@ -40,6 +42,7 @@ int_text_order: an int of 5,000 digits
 int_text_pieces: an int of 5,000 digits
 int_to_bytes: ints past 64 bits
 intword: indexes past 64 bits
+io_memoryview: hashlib computes past 64 bits
 key_collects: ints past 64 bits
 lines_of_operations: an int of 5,000 digits
 log_limits: ints past 64 bits
@@ -47,6 +50,8 @@ log_shown: decimal needs ints of any size
 log_values: ints past 64 bits
 long_chain: ints past 64 bits
 math_log_bigint: ints past 64 bits
+memoryview_bytes: ints past 64 bits
+memoryview_cast: ints past 64 bits
 neg_of_big_part: ints past 64 bits
 number_space: ints past 64 bits
 numdecimal: decimal needs ints of any size
@@ -89,6 +94,7 @@ std_decimal_threads: decimal needs ints of any size
 std_deepcopy_fields: ints past 64 bits
 std_ipaddress: ipaddress needs ints of any size
 std_json: a number past 64 bits is parsed
+std_mmap: ints past 64 bits
 std_random: getrandbits() of more bits than an int holds
 std_statistics: statistics needs ints of any size
 std_statistics_spread: statistics needs ints of any size

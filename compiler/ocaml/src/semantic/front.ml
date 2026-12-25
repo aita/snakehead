@@ -871,6 +871,10 @@ and load_unit ?(again = false) st (u : unit_) =
           (* the built-in slice as a name (a parameter's type, isinstance(k, slice), slice(1, 2)): stdlib/'s class *)
           let ast = if u.pyname <> "snakehead_slice" && Syntax.Implicit_import.(reads "slice" ast.body || annotates "slice" ast.body) && not (Syntax.Implicit_import.binds "slice" ast.body) then
               { A.body = Syntax.Implicit_import.add ~m:"snakehead_slice" "slice" ast.body } else ast in
+          (* the built-in memoryview, alike *)
+          let ast = if u.pyname <> "snakehead_memoryview" && Syntax.Implicit_import.(reads "memoryview" ast.body || annotates "memoryview" ast.body)
+                       && not (Syntax.Implicit_import.binds "memoryview" ast.body) then
+              { A.body = Syntax.Implicit_import.add ~m:"snakehead_memoryview" "memoryview" ast.body } else ast in
           (* __exit__(self, *exc: object) (Syntax.Exit_args) *)
           let ast = Syntax.Exit_args.module_ ast in
           Def_defaults.module_ ~const_shape:Decl.const_shape ~dynamic (Class_consts.module_ ~const_shape:Decl.const_shape ~md:u.cname ast) in
