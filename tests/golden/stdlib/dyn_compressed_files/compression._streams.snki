@@ -4,6 +4,7 @@ imports io snakehead_files
 def end_of_file() -> EOFError: may allocate
 def underlying(file: PathLike | _BinaryBase | str, mode: str) -> _BinaryBase: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, io.UnsupportedOperation; may allocate; escapes file
 def check_text(mode: str, encoding: str | None, errors: str | None, newline: str | None, quote: str) -> bool: may raise ValueError; noalloc
+def as_text(file: CompressedFile, encoding: str | None, errors: str | None, newline: str | None) -> TextIOWrapper: may raise NotImplementedError, AttributeError, Exception, OSError, ValueError, MemoryError, zlib.error, OverflowError, TypeError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, io.UnsupportedOperation, struct.error, _gzip.BadGzipFile, _lzma.LZMAError, _zstd.ZstdError, UnicodeDecodeError, LookupError, KeyboardInterrupt, BaseException; may allocate; escapes file, encoding, errors, newline
 class Decoder: heap
   def decompress(data: bytes, max_length: int) -> bytes: virtual; may raise NotImplementedError; noalloc; overridden in bz2._Bz2Decoder, gzip._DeflateDecoder, lzma._LzmaDecoder, compression.zstd._ZstdDecoder
   def ended() -> bool: virtual; may raise NotImplementedError; noalloc; overridden in bz2._Bz2Decoder, gzip._DeflateDecoder, lzma._LzmaDecoder, compression.zstd._ZstdDecoder
@@ -59,4 +60,4 @@ class CompressedFile(io.BufferedIOBase): heap
   def seek(offset: int, whence: int) -> int: virtual; may raise ValueError, io.UnsupportedOperation, Exception, RecursionError, KeyboardInterrupt, NotImplementedError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, EOFError, zlib.error, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, struct.error, _gzip.BadGzipFile, _lzma.LZMAError, _zstd.ZstdError, BaseException, UnicodeEncodeError; may allocate; escapes offset; overridden in gzip.GzipFile, compression.zstd.ZstdFile
   def tell() -> int: may raise ValueError; may allocate
 def $init() -> None: noalloc
-cpp-interface a79b78194bb68426187095bd696a520e
+cpp-interface fd9c28c942a5a552dd3df245b65827ca

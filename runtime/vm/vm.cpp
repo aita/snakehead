@@ -556,8 +556,12 @@ enum TypeTag : std::uint8_t { T_INT, T_FLOAT, T_BOOL, T_NONE, T_STR, T_LIST, T_D
                                         // one word, the dict (of type a): read as the dict is now
                               T_TYPE,   // a type object: its Descriptor's address (static, or of the image's
                                         // classes: no heap object)
-                              T_KIND = 19 // only ANYIS's: any dict (a: 0), set (1) or frozenset (2), of
+                              T_KIND = 19, // only ANYIS's: any dict (a: 0), set (1) or frozenset (2), of
                                         // whatever types (18: in the image, an Any with its members)
+                              T_UNION = 21,   // only a parameter's: a union, items its members' types
+                              T_PROTOCOL // only a parameter's: a Protocol, a its name's const, items its
+                                        // members (a field: its name's const, 0, its type + 1; a method: its
+                                        // name's, 1 + its parameters, its result's type + 1, then theirs)
 };
 
 struct TypeDesc {
@@ -3738,6 +3742,10 @@ bool eq_takes(const Func* f, Word other)
     if (f->ptypes.size() < 2 || f->ptypes[1] == 0)
         return true;
     const auto& d = f->image->types[f->ptypes[1] - 1];
+    if (d.tag == T_UNION) {
+        Word x;
+        return dyn_to(other, f->image, f->ptypes[1] - 1, &x);
+    }
     return d.tag != T_CLASS || (any_kind(other) == A_OBJ && is_instance(other.p, f->image->classrefs[d.a].desc));
 }
 
@@ -5446,6 +5454,15 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
         } else if (d.tag == 20) {   // a bytes (a: 1) or a bytearray (2), held as an Any word
             d.tag = T_ANY;
             d.a = r.u8();
+        } else if (d.tag == T_UNION || d.tag == T_PROTOCOL) {
+            if (d.tag == T_PROTOCOL)
+                d.a = r.u32();
+            const std::uint32_t n = r.u32();
+            for (std::uint32_t j = 0; j < n && r.error == nullptr; j++) {
+                d.items.push_back(r.u32());
+                if (d.tag == T_UNION && d.items.back() >= nt)
+                    r.error = "a union's member type out of range";
+            }
         } else if (d.tag == 18) {   // a union that may hold a typed dict: an Any with its members' types
             d.tag = T_ANY;
             const std::uint32_t n = r.u32();

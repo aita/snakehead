@@ -603,7 +603,11 @@ struct HeldText<std::variant<Ts...>> {
 };
 template <class T>
 struct HeldText<list<T>> {
-    static std::string of() { return "list[" + HeldText<T>::of() + "]"; }
+    static std::string of()
+    {
+        std::string s = "list[";   // (no `"list[" + ...`: MSVC finds no std::operator+ from a module)
+        return (s += HeldText<T>::of()) += "]";
+    }
 };
 template <class... Ts>
 struct HeldText<std::tuple<Ts...>> {
