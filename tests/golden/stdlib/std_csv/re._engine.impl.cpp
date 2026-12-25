@@ -1609,14 +1609,13 @@ void _save_marks(State* st, std::int64_t lastmark)
     // L885: for i in range(int(lastmark) + 1):
     //           st.saved.append(st.marks[i])
     Int i_from_1 = Int(0);
-            SNK_ROOTS_IN(py::ctx(), st, i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
-                    (Int) i_big_1);
-    Int i_to_1 = Int::from_i128(py::i128(lastmark) + 1);  SNK_KEEP(i_to_1);
+    Int i_to_1 = py::add64(lastmark, 1);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
+            SNK_ROOTS_IN(py::ctx(), st, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1,
+                    (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1);
@@ -1643,20 +1642,19 @@ void _save_marks(State* st, std::int64_t lastmark)
 void _restore_marks(State* st, std::int64_t lastmark)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), st, (Int) at, (Int) i_from_1, (Int) i_to_1,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
-    Int n = Int::from_i128(py::i128(lastmark) + 1);
-    Int at = py::len(st->saved) - n;  SNK_KEEP(at);
+    Int n = py::add64(lastmark, 1);
+    Int at = py::len(st->saved) - n;
     // L892: for i in range(n):
     //           st.marks[i] = st.saved[at + i]
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = n;  SNK_KEEP(i_to_1);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
+            SNK_ROOTS_IN(py::ctx(), st, at, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1,
+                    (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1);
@@ -1685,13 +1683,13 @@ void _drop_marks(State* st, std::int64_t lastmark)
     // L897: for _ in range(int(lastmark) + 1):
     //           st.saved.pop()
     Int _from_1 = Int(0);
-            SNK_ROOTS_IN(py::ctx(), st, _from_1, (Int) _to_1, (py::RangeLoop<true>) _range_1,
-                    (Int) _big_1);
-    Int _to_1 = Int::from_i128(py::i128(lastmark) + 1);  SNK_KEEP(_to_1);
+    Int _to_1 = py::add64(lastmark, 1);
     std::int64_t _a_1 = 0;
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
-    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);  SNK_KEEP(_from_1, _to_1);
+    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
+            SNK_ROOTS_IN(py::ctx(), st, _from_1, _to_1, (py::RangeLoop<true>) _range_1,
+                    (Int) _big_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);  SNK_KEEP(_range_1);
         Int _big_1;  SNK_KEEP(_big_1);

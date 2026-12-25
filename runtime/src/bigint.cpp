@@ -267,3 +267,49 @@ bigint::word own_op(bigint::word a, bigint::word b, OwnOp op, unsigned owned) no
 #endif
 
 }  // namespace snakehead::detail
+
+#if SNAKEHEAD_BIGINT
+// snakehead::Wide, from where a result leaves 64 bits.
+namespace snakehead {
+
+// The value of a word nothing else holds: one that fits is a machine integer again.
+Wide Wide::of(bigint::word w) noexcept
+{
+    std::int64_t v = 0;
+    if (bigint::is_small(w))
+        return Wide(bigint::small_value(w));
+    if (bigint::to_i64(w, v)) {
+        detail::release_big(w);
+        return Wide(v);
+    }
+    Wide r(w);
+    r.big_ = true;
+    return r;
+}
+
+Wide Wide::past(Wide a, Wide b, detail::OwnOp op) noexcept
+{
+    const auto word = [](Wide x) { return x.big_ ? x.v_ : Int(x.v_).word(); };
+    return of(detail::own_op(word(a), word(b), op, 3));
+}
+
+Wide Wide::past_floordiv(bigint::word a, std::int64_t b)
+{
+    const Int divisor(b);
+    const bigint::word q = bigint::floordiv(a, divisor.word());
+    detail::release_big(a);
+    drop(divisor, Int());
+    return of(q);
+}
+
+std::int64_t Wide::past_mod(bigint::word a, std::int64_t b)
+{
+    const Int divisor(b);
+    const Wide r = of(bigint::mod(a, divisor.word()));
+    detail::release_big(a);
+    drop(divisor, Int());
+    return r.v_;
+}
+
+}  // namespace snakehead
+#endif
