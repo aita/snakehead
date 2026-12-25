@@ -144,6 +144,35 @@ Word box_as(Word v, const Image* im, std::uint32_t t, bool member)
     }
 }
 
+// A union's member that is a tuple, of type t, for dynamic code: it is one of Anys already, but for its
+// lists, which typed code keeps as they are: those by reference
+Word box_member_tuple(Word v, const Image* im, std::uint32_t t)
+{
+    const TypeDesc& d = im->types[t];
+    const auto one = [&](Word x, std::uint32_t it) -> Word {
+        const TypeDesc& e = im->types[it];
+        const bool named = e.tag == T_LIST || e.tag == T_OPT || (e.tag == T_ANY && !e.items.empty());
+        return !named || any_kind(x) != A_OBJ || is_any_list(x.p) ? x : box_field(x, im, it);
+    };
+    const auto n = static_cast<std::uint32_t>(tuple_size(v.p));
+    if (d.tag == T_TUPLE && n != d.items.size())
+        return v;
+    Object* o = nullptr;   // (none made for a tuple without such a list)
+    for (std::uint32_t i = 0; i < n && !raised(); i++) {
+        const Word x = fields_of(v.p)[i];
+        const Word y = one(x, d.tag == T_TUPLE ? d.items[i] : d.a);
+        if (o == nullptr && y.u == x.u)
+            continue;
+        if (o == nullptr) {
+            o = new_tuple(n, TREF_ANY);
+            for (std::uint32_t k = 0; k < i; k++)
+                fields_of(o)[k] = fields_of(v.p)[k];
+        }
+        fields_of(o)[i] = y;
+    }
+    return o == nullptr ? v : wp(o);
+}
+
 // A typed value read by dynamic code (a field, a result, what a generator yields) as an Any. A
 // typed dict of ints, floats or bools holds them without their tags, which nothing in the dict
 // says: a TypeError, as storing one as an Any is an error where the checker sees it.
@@ -153,7 +182,8 @@ Word box_dynamic(Word v, const Image* im, std::uint32_t t)
     const TypeTag tag = type.tag;
     if (tag == T_ANY && !type.items.empty()) {   // (a union's member of its own type)
         const std::int64_t m = any_member(v, im, type);
-        return m < 0 ? v : im->types[static_cast<std::size_t>(m)].tag == T_TUPLE ? box_as(v, im, t) : box_dynamic(v, im, static_cast<std::uint32_t>(m));
+        const TypeTag mt = m < 0 ? T_ANY : im->types[static_cast<std::size_t>(m)].tag;
+        return m < 0 ? v : mt == T_TUPLE || mt == T_TUPOF ? box_member_tuple(v, im, static_cast<std::uint32_t>(m)) : box_dynamic(v, im, static_cast<std::uint32_t>(m));
     }
     if ((tag == T_DICT || tag == T_LIST || tag == T_OPT || tag == T_TUPLE || tag == T_TUPOF) && v.p != nullptr)
         if (const std::int64_t d = typed_dict_in(im, t); d >= 0)
@@ -1516,6 +1546,7 @@ bool union_takes(Word w, const Image* im, const TypeDesc& d, Word* out, bool mem
     return true;
 }
 
+bool as_member(Word w, const Image* im, std::uint32_t t, Word* out);
 // An Any word where a value of type t is expected (DYNTO, a parameter of a dynamic call): the
 // typed word, a float taking an int, an Optional taking None. False when it holds another type.
 bool only_read = false;   // whether typed code only reads what is converted (Given::Read)
@@ -1525,7 +1556,7 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member)
     const AnyKind k = any_kind(w);
     *out = w;
     switch (d.tag) {
-    case T_ANY: return fits_any(w, d);
+    case T_ANY: return fits_any(w, d) && (member || d.items.empty() || as_member(w, im, t, out));
     case T_UNION: return union_takes(w, im, d, out, member);
     case T_PROTOCOL: return has_members(w, im, d);
     case T_INT:
@@ -1721,6 +1752,48 @@ Word dyn_convert(Word w, const Image* im, std::uint32_t t, const char* where, Gi
         lend_word(w, im, t, out, how);
     return out;
 }
+// w (an Any) as a union that keeps the lists, dicts and tuples in it as typed code has them (an Any with its
+// members, TypeDesc::items): the first of its members that takes it. False: none does. (Which scalars it takes its
+// type does not say: those as they are.)
+bool as_member(Word w, const Image* im, std::uint32_t t, Word* out)
+{
+    const TypeDesc& d = im->types[t];
+    *out = w;
+    if (d.tag == T_OPT)
+        return any_kind(w) == A_NONE || as_member(w, im, d.a, out);
+    if (d.tag != T_ANY)
+        return dyn_to(w, im, t, out);
+    const bool tuple = any_kind(w) == A_OBJ && is_tuple_object(w.p);
+    if (d.items.empty() || any_kind(w) != A_OBJ || !(tuple || is_list_object(w.p) || is_dict_object(w.p)))
+        return true;
+    for (const std::uint32_t m : d.items) {
+        const TypeDesc& md = im->types[m];
+        if (md.tag != T_TUPLE && md.tag != T_TUPOF) {
+            if (dyn_to(w, im, m, out))
+                return true;
+            if (raised())
+                return false;
+            continue;
+        }
+        // (a tuple of Anys, the lists in it typed)
+        const std::int64_t n = tuple ? tuple_size(w.p) : -1;
+        if (n < 0 || (md.tag == T_TUPLE && n != static_cast<std::int64_t>(md.items.size())))
+            continue;
+        Object* const o = new_tuple(static_cast<std::uint32_t>(n), TREF_ANY);
+        bool all = true;
+        for (std::int64_t i = 0; i < n && all; i++)
+            all = as_member(fields_of(w.p)[i], im, md.tag == T_TUPLE ? md.items[static_cast<std::size_t>(i)] : md.a, &fields_of(o)[i]);
+        if (raised())
+            return false;
+        if (all) {   // (the tuple itself where nothing in it changed)
+            const auto k = static_cast<std::size_t>(n) * sizeof(Word);
+            *out = std::memcmp(static_cast<const void*>(fields_of(o)), static_cast<const void*>(fields_of(w.p)), k) == 0 ? w : wp(o);
+            return true;
+        }
+    }
+    return false;
+}
+
 // what becomes of the list that parameter i of f is given
 Given lent_to(const Func* f, std::uint32_t i) { return i < f->params.size() ? static_cast<Given>(f->params[i].lent) : Given::Keep; }
 
@@ -3431,7 +3504,14 @@ void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
         const int i = field_of(c, name);
         if (i >= 0) {
             const std::string where = "field '" + std::string(name) + "' of '" + short_name(c) + "'";
-            const Word made = dyn_convert(x, c->image, c->field_types[static_cast<std::size_t>(i)], where.c_str(), Given::Keep);
+            const std::uint32_t t = c->field_types[static_cast<std::size_t>(i)];
+            Word made;
+            if (const TypeDesc& d = c->image->types[t]; d.tag == T_ANY && !d.items.empty()) {
+                if (!as_member(x, c->image, t, &made) && !raised())
+                    throw_text<TypeError>(where + " takes no " + any_type_name(x) + " of these items (typed code holds it, whose hint gives their types)");
+            } else {
+                made = dyn_convert(x, c->image, t, where.c_str(), Given::Keep);
+            }
             if (raised())
                 return;
             fields_of(v.p)[i] = made;
@@ -3553,7 +3633,7 @@ SNAKEHEAD_VM_HOT bool dyn_attr_fast(DOp op, Word* x, std::string_view name, Fiel
             const auto offset = [&](int k) { return static_cast<std::int32_t>(reinterpret_cast<const char*>(fields_of(x[0].p) + k) - reinterpret_cast<const char*>(x[0].p)); };
             if (i >= 0 && c->image != nullptr && static_cast<std::size_t>(i) < c->field_types.size()) {
                 const TypeDesc& d = c->image->types[c->field_types[static_cast<std::size_t>(i)]];
-                if (op == DOp::SetAttr ? d.tag == T_ANY : d.tag == T_STR || (d.tag == T_ANY && d.items.empty()))
+                if ((d.tag == T_ANY && d.items.empty()) || (op == DOp::GetAttr && d.tag == T_STR))
                     e->at = offset(i);
             } else if (i <= -2 && op == DOp::GetAttr) {
                 e->global = linker.globals[static_cast<std::size_t>(-2 - i)].second;
@@ -3576,7 +3656,7 @@ SNAKEHEAD_VM_HOT bool dyn_attr_fast(DOp op, Word* x, std::string_view name, Fiel
              : d.tag == T_STR || (d.tag == T_ANY && d.items.empty()) ? w : box_field(w, c->image, t);
         return true;
     }
-    if (c->image->types[t].tag != T_ANY)
+    if (const TypeDesc& d = c->image->types[t]; d.tag != T_ANY || !d.items.empty())
         return false;
     fields_of(x[0].p)[i] = x[1];
     out->u = 0;

@@ -686,6 +686,16 @@ let shares_lists (t : ty) =
   let rec has f t = f t || match t with TTuple ts -> List.exists (has f) ts | TTupleOf t | TOptional t | TList t -> has f t | _ -> false in
   has (function TList TAny -> false | TList _ -> true | _ -> false) t && not (has (function TDict _ -> true | _ -> false) t)
 
+(* a list whose items typed code does not keep as Anys do, and the list does not say so: tuples and enums' members *)
+let rec typed_items (t : ty) = match base_ty t with
+  | TList e -> enum_of e <> None || (match base_ty e with TTuple _ | TTupleOf _ -> true | _ -> typed_items e)
+  | _ -> false
+
+(* a tuple with a list in it, in a tuple of its own too *)
+let rec lists_in_tuple (t : ty) =
+  let lists u = match base_ty u with TList _ -> true | TTuple _ | TTupleOf _ -> lists_in_tuple u | _ -> false in
+  match base_ty t with TTuple ts -> List.exists lists ts | TTupleOf e -> lists e | _ -> false
+
 (* a tuple's type, for the collector (NEWTUP, DITEMS): none (all ones, its fields traced
    conservatively) for one the table cannot hold *)
 let tuple_type loc t = try type_index loc t with Unsupported _ -> 0xffffffff
@@ -1288,6 +1298,10 @@ and into fc (x : expr) d =
    | UnionCast a when union_ok a.ty && not (union_ok x.ty) -> union_member fc loc a x.ty d
    | Widen a | WidenUnion a | UnionCast a -> into fc a d
    (* a union's member: boxed into it, read out of it (where the narrowing made sure of it), tested *)
+   (* (a list of tuples or of enums' members, and one in a tuple, as typed code keeps it, whose union it may
+      be: dynamic code that reads it has it boxed there, AnyBox) *)
+   | ToUnion (_, a) when union_ok x.ty && typed_items a.ty -> into fc a d
+   | ToUnion (_, a) when union_ok x.ty && lists_in_tuple a.ty -> let r = expr fc a in abc fc "BOX" d r 1; word fc (type_index loc a.ty)
    | ToUnion (_, a) when union_ok x.ty -> let r = expr fc a in box_reg fc loc a.ty r d
    | UnionGet (a, i) when union_ok a.ty -> (
      let m = match a.ty with TUnion ts -> List.nth ts i | _ -> assert false in
@@ -2438,6 +2452,8 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     (* (a typed module's stays as it is: a value of a dict that holds Anys, read back as typed) *)
     | TList (TTuple _) when Hashtbl.mem Semantic.Types.dynamic_mods !cur_mod -> let r = expr fc x in abc fc "BOX" d r 0; word fc (type_index loc x.ty)
     | TNone -> abc fc "LOADNIL" d 0 0
+    | TUnion ts when union_ok x.ty && List.exists (fun t -> typed_items t || lists_in_tuple t) ts && Hashtbl.mem Semantic.Types.dynamic_mods !cur_mod ->
+      let r = expr fc x in abc fc "BOX" d r 2; word fc (type_index loc x.ty)
     | TUnion _ when union_ok x.ty -> into fc x d
     | TUnion _ | TVar _ -> unsupported loc "a %s boxed as an Any in the VM" (ty_name x.ty)
     | TOptional e when kind_of e <> KR -> unsupported loc "a %s boxed as an Any in the VM" (ty_name x.ty)
