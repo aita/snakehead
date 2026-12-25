@@ -5908,6 +5908,21 @@ inline std::uint32_t opC(std::uint32_t i) { return i >> 24; }
 inline std::uint32_t opBx(std::uint32_t i) { return i >> 16; }
 inline std::int32_t opsBx(std::uint32_t i) { return static_cast<std::int32_t>(i >> 16) - 32768; }
 
+// The text of register `at` raised: where it is an argument of a print(a, b, ...), whose conversions stand before
+// its PRINT, the arguments before it go out, which CPython has written by then. (Not with sep= or end=.)
+SNAKEHEAD_COLD void print_before(const Word* regs, std::uint32_t at, const std::uint32_t* ip)
+{
+    while ((*ip & 0xff) == TOSTR)
+        ip += 2;
+    const std::uint32_t base = opA(*ip);
+    if ((*ip & 0xff) != PRINT || (opC(*ip) & 2) != 0 || at <= base || at >= base + opB(*ip))
+        return;
+    std::string line;
+    for (std::uint32_t i = base; i < at; i++)
+        line += as_str_text(regs[i]) + " ";
+    snakehead::write_text((opC(*ip) & 1) != 0 ? Stream::err : Stream::out, line);
+}
+
 #include "dynamic.inc"
 
 // The last value the prompt showed, in the variable the host reads as `_` ("repl.$last")
@@ -7466,8 +7481,11 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                 break;
             }
             const std::string text = text_of(R[opB(ins)], im, t, s);
-            if (raised())
+            if (raised()) {
+                if (s && opB(ins) == a)
+                    print_before(R, a, ip);
                 return {false, {}};
+            }
             R[a] = of_str(str(std::string_view(text)));
             break;
         }

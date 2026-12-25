@@ -32,7 +32,12 @@ snakehead::Any key_any(Word key)
     return snakehead::Any::of_object(&snakehead::tuple_type, t.object());
 }
 
-void throw_key(Word key) { snakehead::raise_key_error(key_any(key)); }
+void throw_key(Word key)
+{
+    std::string message;   // (made here: an enum's member or an object of the VM's own is not the runtime's to print)
+    snakehead::report_text([](const void* k, std::string& out) { out = any_text(*static_cast<const Word*>(k), false); }, &key, message);
+    snakehead::raise_key_with_text(message.data(), message.size(), snakehead::key_args(key_any(key)));
+}
 
 // a native called from here: what it raises is left pending
 void call_native(Image::Native fn, Word* args, std::uint32_t n, Word* out) { fn(args, n, out); }
