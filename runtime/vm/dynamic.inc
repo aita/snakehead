@@ -5900,7 +5900,8 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
     if (name == "type") {
         if (!only({}) || !arity(1, 1))
             return Word();
-        return box_type(snakehead::dyn::type_of_value(to_any(x[0])));
+        // (a function's object holds a method's too)
+        return box_type(any_kind(x[0]) == A_OBJ && is_bound_method(x[0].p) ? snakehead::dyn::builtin_type("method") : snakehead::dyn::type_of_value(to_any(x[0])));
     }
     if (name == "union") {   // x where a union is expected: its text, and its members' types
         const snakehead::Any a = to_any(x[0]);

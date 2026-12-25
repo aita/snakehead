@@ -1258,7 +1258,7 @@ let to_any loc (e : expr) =
   match (e.e, e.ty) with
   | _, TAny -> e
   (* a method as a value: the one dynamic code reads, equal to another read of it *)
-  | BoundMethod (o, m), _ when mixed_now () && unboxable o.ty = None ->
+  | BoundMethod (o, m), _ when dynamic_now () && unboxable o.ty = None ->
     Builtin_facts.call (Dyn ("getattr:" ^ m.mname)) TAny loc [ Builtin_facts.call_ AnyBox TAny o.loc [ o ] [ 0 ] ]
   (* an Any narrowed by isinstance, stored as Any again: its box as it is (a bool narrowed to int
      stays a bool, an object keeps its own class) *)
