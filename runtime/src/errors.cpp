@@ -241,6 +241,7 @@ void finish_running(Context& c, const Recovery* r)
     c.raised = nullptr;
     c.fault_object = nullptr;
     snakehead::gc::set_unrooted_frames(r->script_depth);
+    snakehead::handed_now = 0;
     std::longjmp(r->jump, 2);
 }
 
@@ -1340,6 +1341,7 @@ void raise(BaseException* e)
     }
     set_context(e, c.handling);
     c.raised = e;
+    snakehead::handed_now = 0;
     if (!load(e->was_raised))
         store(e->was_raised, true);
 }

@@ -828,7 +828,7 @@ class Effects:
         match name:
             case "snakehead::time::sleep" | "snakehead::to_int" | "snakehead::round_float" | "snakehead::floor_bits" | "snakehead::ceil_bits" | "snakehead::trunc_bits" | "snakehead::round_bits":
                 return self.err("ValueError", "OverflowError")
-            case "ljust" | "rjust" | "center" | "snakehead::ord" | "snakehead::overload_not_none" | "snakehead::exception_code":
+            case "ljust" | "rjust" | "center" | "snakehead::ord" | "snakehead::overload_not_none" | "snakehead::exception_code" | "snakehead::dyn::own_list":
                 return self.err("TypeError")
             case "find" | "count" | "contains" | "extend":
                 return self.err("ValueError", "TypeError")
@@ -983,6 +983,9 @@ class Effects:
             own = union(own, self.meth_raises(o))
         if is_default_text(m):
             own = union(own, self.generated_text_raises(m.cls))
+            for held in self.generated_text_runs(m.cls):
+                if held is not m:
+                    own = union(own, self.meth_raises(held))
         for r in self.default_runs(m):
             if r is not m:
                 own = union(own, self.meth_raises(r))
@@ -1384,10 +1387,36 @@ class Effects:
             out = union(out, [self.too_long])
         return union(out, self.args_text()) if self.exception_in_text(t) else out
 
+    def generated_text_runs(self, c: Cls) -> list[Meth]:
+        """The __repr__ methods it runs of the objects that the fields it shows may hold."""
+        found: list[Meth] = []
+        self.shown_fields(c, [], found)
+        return found
+
+    def shown_fields(self, k: Cls, seen: list[Cls], found: list[Meth]) -> None:
+        c = generic_of(k)
+        if any(c is s for s in seen):
+            return
+        seen.append(c)
+        g = generated_by(c, "__repr__")
+        if g is not None:
+            for f in g.dfields:
+                if f.in_repr:
+                    for held in self.classes_in(f.ty):
+                        for m in self.runtime_dunder(held, "__repr__"):
+                            if not any(m is o for o in found):
+                                found.append(m)
+                        self.shown_fields(held, seen, found)
+        for s in c.subclasses:
+            self.shown_fields(s, seen, found)
+
     def dunders_raise(self, names: list[str], x: Expr) -> list[Cls]:
         """What the methods the runtime calls on the objects x may hold raise."""
+        return self.dunders_raise_of(names, x.ty)
+
+    def dunders_raise_of(self, names: list[str], t: Ty) -> list[Cls]:
         out: list[Cls] = []
-        for c in self.classes_for(names, x.ty):
+        for c in self.classes_for(names, t):
             for n in names:
                 made = generated_name(n)
                 if self.generated_reads_unset(c, made):
@@ -1431,7 +1460,7 @@ class Effects:
                     out = union(out, self.dunders_raise(chain_dunders(ops), y))
             case Index(Expr(ty=TDict()), k):
                 return self.dunders_raise(KEY_DUNDERS, k)
-            case Arith(_, Expr(ty=TSet() | TFrozenSet()) as a, _):
+            case Arith(_, Expr(ty=TSet() | TFrozenSet() | TDict()) as a, _):
                 return self.dunders_raise(KEY_DUNDERS, a)
             case _:
                 pass
@@ -1572,6 +1601,9 @@ class Effects:
                 changed = self.change_raises(xs.ty)
             case _:
                 pass
+        key = combined_key(s)
+        if key is not None:
+            changed = union(changed, self.dunders_raise_of(KEY_DUNDERS, key))
         return union(changed, self.own_raises_of(s))
 
     def own_raises_of(self, s: Stmt) -> list[Cls]:
@@ -1736,13 +1768,19 @@ class Effects:
                     self.runs_on(KEY_DUNDERS, k, out)
                 case _:
                     pass
+            key = combined_key(s)
+            if key is not None:
+                self.runs_on_type(KEY_DUNDERS, key, out)
             for x in stmt_exprs(s):
                 self.expr_calls(x, out)
             for b in sub_blocks(s):
                 self.calls_of(b, out)
 
     def runs_on(self, names: list[str], x: Expr, out: list[Node]) -> None:
-        for c in self.classes_for(names, x.ty):
+        self.runs_on_type(names, x.ty, out)
+
+    def runs_on_type(self, names: list[str], t: Ty, out: list[Node]) -> None:
+        for c in self.classes_for(names, t):
             for n in names:
                 out.extend(self.runtime_runs(c, n))
 
@@ -1796,7 +1834,7 @@ class Effects:
                     self.runs_on(chain_dunders(ops), y, out)
             case Index(Expr(ty=TDict()), k):
                 self.runs_on(KEY_DUNDERS, k, out)
-            case Arith(_, Expr(ty=TSet() | TFrozenSet()) as a, _):
+            case Arith(_, Expr(ty=TSet() | TFrozenSet() | TDict()) as a, _):
                 self.runs_on(KEY_DUNDERS, a, out)
             case CallValue(value, _):
                 named = self.direct(value)
@@ -1851,17 +1889,23 @@ class Effects:
     # -- what a body reads of other functions --
 
     def dunder_reads(self, names: list[str], x: Expr, out: list[Node]) -> None:
-        for c in self.classes_for(names, x.ty):
+        self.dunder_reads_of(names, x.ty, out)
+
+    def dunder_reads_of(self, names: list[str], t: Ty, out: list[Node]) -> None:
+        for c in self.classes_for(names, t):
             for n in names:
                 for m in self.runtime_dunder(c, n):
                     out.append(NVirtual(m))
 
     def meth_reads(self, m: Meth, out: list[Node]) -> None:
-        """m, and what a default text method runs: __format__ a __str__, that one a __repr__."""
+        """m, and what a default text method runs: __format__ a __str__, that one a __repr__, and those of its fields."""
         out.append(NVirtual(m))
         for r in self.default_runs(m):
             if r is not m:
                 self.meth_reads(r, out)
+        if is_default_text(m):
+            for held in self.generated_text_runs(m.cls):
+                out.append(NVirtual(held))
 
     def reads_of(self, body: list[Stmt], out: list[Node]) -> bool:
         """Every function and method whose raise set or fail flag the effects of a body look at; the
@@ -1883,6 +1927,9 @@ class Effects:
                     self.dunder_reads(KEY_DUNDERS, k, out)
                 case _:
                     pass
+            key = combined_key(s)
+            if key is not None:
+                self.dunder_reads_of(KEY_DUNDERS, key, out)
             for x in stmt_exprs(s):
                 shared = self.expr_reads(x, out) or shared
             for b in sub_blocks(s):
@@ -1926,7 +1973,7 @@ class Effects:
                     self.dunder_reads(chain_dunders(ops), y, out)
             case Index(Expr(ty=TDict()), k):
                 self.dunder_reads(KEY_DUNDERS, k, out)
-            case Arith(_, Expr(ty=TSet() | TFrozenSet()) as a, _):
+            case Arith(_, Expr(ty=TSet() | TFrozenSet() | TDict()) as a, _):
                 self.dunder_reads(KEY_DUNDERS, a, out)
             case _:
                 pass
@@ -2207,6 +2254,27 @@ def key_text(n: Node) -> str:
             return meth_key(m)
         case _:
             return ""
+
+
+def combined_key(s: Stmt) -> Ty | None:
+    """What x op= y combines in place that runs the methods of its keys: a set's element, a dict's key."""
+    match s.s:
+        case AugLocal(v):
+            return key_type(v.ty)
+        case AugField(_, f):
+            return key_type(f.ty)
+        case AugIndex(Expr(ty=TList(t) | TDict(_, t))):
+            return key_type(t)
+        case _:
+            return None
+
+
+def key_type(t: Ty) -> Ty | None:
+    match t:
+        case TSet(k) | TFrozenSet(k) | TDict(k, _):
+            return k
+        case _:
+            return None
 
 
 def generated_name(name: str) -> str:

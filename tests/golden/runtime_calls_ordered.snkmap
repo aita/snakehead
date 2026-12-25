@@ -35,20 +35,20 @@ f 64 69 19 both
 196 40 LOG[0] += len({K(5): 1})
 204 41 print("i", LOG)
 208 42 LOG[0] += len(d.copy() | e)
-220 43 print("j", LOG)
-223 44 xs = [K(1), K(2)]
-227 45 LOG[0] += xs.count(K(2))
-235 46 print("k", LOG)
-239 47 LOG[0] += 1 if xs == [K(1), K(2)] else 0
-250 48 print("l", LOG)
-254 49 LOG[0] += 1 if (1, K(2)) == (1, K(2)) else 0
-265 50 print("m", LOG)
-269 51 LOG[0] += d.setdefault(K(9), 4) + d.pop(K(9))
-280 52 print("n", LOG)
-284 53 LOG[0] += 1 if set(d) == set(e) else 0
-318 54 print("o", LOG)
-f 73 321 23 main
-324 3 LOG = [1]
-330 57 main()
-f 325 333 1 <module>
-336 3 LOG = [1]
+224 43 print("j", LOG)
+227 44 xs = [K(1), K(2)]
+231 45 LOG[0] += xs.count(K(2))
+239 46 print("k", LOG)
+243 47 LOG[0] += 1 if xs == [K(1), K(2)] else 0
+254 48 print("l", LOG)
+258 49 LOG[0] += 1 if (1, K(2)) == (1, K(2)) else 0
+269 50 print("m", LOG)
+273 51 LOG[0] += d.setdefault(K(9), 4) + d.pop(K(9))
+284 52 print("n", LOG)
+288 53 LOG[0] += 1 if set(d) == set(e) else 0
+322 54 print("o", LOG)
+f 73 325 23 main
+328 3 LOG = [1]
+334 57 main()
+f 329 337 1 <module>
+340 3 LOG = [1]

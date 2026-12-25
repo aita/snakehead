@@ -217,12 +217,21 @@ Word typed_ref_item(Object* o, std::int64_t i)
     }
 }
 void lend_word(Word w, const Image* im, std::uint32_t t, Word out, Given how);
+// dyn.hand: x, a list that nothing else holds, for the operation it is given to
+Word hand_word(Word x, Int levels)
+{
+    if (any_kind(x) == A_OBJ && x.p != nullptr && is_list_object(x.p) && !is_typed_ref(x.p))
+        snakehead::dyn::hand_list(x.p, static_cast<int>(levels.value()), nframes);
+    return x;
+}
 // x as an item of the typed list f, or the TypeError
 Word item_for(const FieldListW* f, Word x)
 {
     const std::uint32_t e = f->im->types[f->t].a;
     if (f->im->types[e].tag == T_TUPLE || f->im->types[e].tag == T_TUPOF)
         return snakehead::dyn::refuse_field_list("a change"), Word();
+    if (!snakehead::dyn::changing_typed(f->of))
+        return Word();
     Word out;
     if (!dyn_to(x, f->im, e, &out))
         return raised() ? void() : throw_text<TypeError>("a " + type_text(f->im, f->t) + " takes no " + any_type_name(x) + " (typed code holds the list, whose hint gives its items' type)"), Word();
@@ -233,6 +242,8 @@ Word item_for(const FieldListW* f, Word x)
 void splice_typed(Word v, snakehead::Bound lo, snakehead::Bound hi, Int step, const list<Word>& xs)
 {
     const auto* typed = static_cast<const FieldListW*>(v.p);
+    if (!snakehead::dyn::changing_typed(typed->of))
+        return;
     list<Word> back;   // (typed words, kept by the items they are of)
     hold_raw(back);
     for (const Word x : xs) {
@@ -250,12 +261,16 @@ void splice_typed(Word v, snakehead::Bound lo, snakehead::Bound hi, Int step, co
 }
 void erase_typed(Word v, snakehead::Bound lo, snakehead::Bound hi, Int step)
 {
+    if (!snakehead::dyn::changing_typed(static_cast<const FieldListW*>(v.p)->of))
+        return;
     visit_list(static_cast<const FieldListW*>(v.p)->of, [&](auto l) { l.erase_slice(lo, hi, step); });
 }
 // A change of a whole typed list, by f of a list of Anys with its items, which go back into it
 template <class F>
 Word change_typed(Word v, F&& f)
 {
+    if (!snakehead::dyn::changing_typed(static_cast<const FieldListW*>(v.p)->of))
+        return Word();
     list<Word> items;
     const std::int64_t n = list_size(v.p);
     for (std::int64_t i = 0; i < n; i++)
@@ -1515,14 +1530,14 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member)
         const snakehead::gc::Type* want = list_storage(im, d.a);
         if (is_field_list(w)) {   // the list itself, or a list of its own
             const auto* f = static_cast<const FieldListW*>(w.p);
-            if (f->of->type == want && ((im == f->im && t == f->t) || im->types[d.a].tag == T_INT || im->types[d.a].tag == T_FLOAT
+            if (plain_type(f->of) == want && ((im == f->im && t == f->t) || im->types[d.a].tag == T_INT || im->types[d.a].tag == T_FLOAT
                                         || im->types[d.a].tag == T_BOOL || type_text(im, t) == type_text(f->im, f->t))) {
                 *out = wp(f->of);
                 return true;
             }
             *out = w = wp(any_list_of(w.p));
         }
-        if (w.p->type == want || (want == &ListObject<Word>::gc_type && is_any_list(w.p)))
+        if (plain_type(w.p) == want || (want == &ListObject<Word>::gc_type && is_any_list(w.p)))
             return true;
         if (want == nullptr)
             return false;
@@ -1625,7 +1640,7 @@ void lend_word(Word w, const Image* im, std::uint32_t t, Word out, Given how)
     case T_OPT: return lend_word(w, im, d.a, out, how);
     case T_UNION:   // the member it was converted to (union_takes: the first)
         for (const std::uint32_t m : d.items)
-            if (Word x; im->types[m].tag == T_LIST && any_kind(out) == A_OBJ && list_storage(im, im->types[m].a) == out.p->type
+            if (Word x; im->types[m].tag == T_LIST && any_kind(out) == A_OBJ && list_storage(im, im->types[m].a) == plain_type(out.p)
                         && dyn_to(w, im, m, &x))
                 return lend_word(w, im, m, out, how);
         return;
@@ -1633,19 +1648,24 @@ void lend_word(Word w, const Image* im, std::uint32_t t, Word out, Given how)
         const std::string type = type_text(im, t);
         const TypeTag e = im->types[d.a].tag;
         if (is_field_list(w)) {
+            if (static_cast<const FieldListW*>(w.p)->of == out.p && (how == Given::Back || how == Given::Refuse))
+                (void)snakehead::dyn::changing_typed(out.p);
             if (static_cast<const FieldListW*>(w.p)->of != out.p && how != Given::Read && how != Given::Hold)
                 throw_text<TypeError>("a " + type_text(static_cast<const FieldListW*>(w.p)->im, static_cast<const FieldListW*>(w.p)->t)
                                       + " given where typed code keeps or changes a " + type);
             return;
         }
+        const int hand = how == Given::Keep && snakehead::handed_now != 0 ? snakehead::dyn::is_handed(w.p, nframes) : 0;
         const std::int64_t n = list_size(out.p);
         bool same = true;
         if (how == Given::Back && (e == T_INT || e == T_FLOAT))
             for (std::int64_t i = 0; i < n && same; i++)
                 same = any_kind(list_get(w.p, i)) == (e == T_INT ? A_INT : A_FLOAT);
-        snakehead::dyn::lend_list(w.p, out.p, how, type.c_str(), same);
+        if (hand == 0)
+            snakehead::dyn::lend_list(w.p, out.p, how, type.c_str(), same);
         if (raised())
             return;
+        const snakehead::dyn::HandedItems inside{hand - 1};
         if (e == T_LIST || e == T_OPT || e == T_TUPLE || e == T_TUPOF)
             for (std::int64_t i = 0; i < n && !raised(); i++)
                 lend_word(list_get(w.p, i), im, d.a, list_get(out.p, i), how);
@@ -2450,6 +2470,11 @@ int ranges_or_views_equal(Word a, Word b)
 
 bool dyn_compare(DOp op, Word a, Word b)
 {
+    if ((op == DOp::Is || op == DOp::IsNot) && is_field_list(a) != is_field_list(b)) {
+        const Word typed = is_field_list(a) ? a : b, other = is_field_list(a) ? b : a;
+        if (any_kind(other) == A_OBJ && other.p != nullptr && is_any_list(other.p))
+            snakehead::dyn::check_same_list(other.p, static_cast<FieldListW*>(typed.p)->of);
+    }
     if (op == DOp::Is || op == DOp::IsNot)
         return (a.u == b.u || same_typebox(a, b)
                 || (is_field_list(a) && is_field_list(b) && static_cast<FieldListW*>(a.p)->of == static_cast<FieldListW*>(b.p)->of))
@@ -2519,6 +2544,7 @@ bool dyn_compare(DOp op, Word a, Word b)
 
 Word dyn_getitem(Word v, Word key);
 bool is_gen(Word w);
+Word gen_send(GenObj* g, Word v);
 Word dyn_iter(Word v, bool stepped);
 bool enum_members(Word v, Word* out);
 bool enum_find(Word members, Word x, Word* out);
@@ -4277,6 +4303,10 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
             erase_typed(v, nullptr, nullptr, Int(1));
             return wp(nullptr);
         }
+        if (DOp op; kws.empty() && snakehead::dyn::dunder_operation(name, n - 1, op) && (op == DOp::SetItem || op == DOp::DelItem)) {
+            Word x[3] = {v, args[1], n > 2 ? args[2] : wp(nullptr)};   // on the list itself, not on its copy
+            return dyn_exec(op, "", x, n);
+        }
         if (snakehead::dyn::changes_list(name))
             return change_typed(v, [&](Word l) {
                 list<Word> call;   // the list, then the arguments
@@ -4653,8 +4683,11 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
         }
         return no_method(v, name), Word();
     }
-    if (v.p->type == &fn_class_gctype())
-        return no_method(v, name), Word();
+    if (is_gen(v) && (name == "send" || name == "throw" || name == "close")) {
+        if (name == "send" && n == 2)
+            return gen_send(static_cast<GenObj*>(static_cast<Object*>(v.p)), args[1]);
+        return throw_text<TypeError>(std::string(name) + "() of a generator by dynamic code is not supported yet"), Word();
+    }
     return no_method(v, name), Word();
 }
 
@@ -4662,7 +4695,8 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
 // nested dispatch loop, as call_function runs a function.
 Word execute(int stop);
 // g's next value; false at its end, *out then what it returned, an Any (None once it had ended before)
-bool gen_next(GenObj* g, Word* out)
+// (`sent`: what g.send() passes)
+bool gen_next(GenObj* g, Word* out, const Word* sent = nullptr)
 {
     if (g->state == G_FINISHED) {
         out->u = 0;
@@ -4679,7 +4713,8 @@ bool gen_next(GenObj* g, Word* out)
     }
     std::memcpy(static_cast<void*>(base), g->regs(), g->nregs * sizeof(Word));
     if (g->state == G_SUSPENDED && g->send_reg != 0xffff)
-        base[g->send_reg].u = 0;   // x = yield v: None, as next() sends
+        base[g->send_reg].u = sent != nullptr ? sent->u : 0;   // x = yield v: None, as next() sends
+    g->resumed_none = sent == nullptr;
     if (base + g->nregs > regs_used)
         regs_used = base + g->nregs;
     g->state = G_RUNNING;
@@ -4702,6 +4737,39 @@ bool gen_next(GenObj* g, Word* out)
 }
 
 bool is_gen(Word w) { return any_kind(w) == A_OBJ && w.p->type == &gen_class_gctype(); }
+
+// The StopIteration of a generator that ended, with what it returned (gen_next)
+void gen_ended(Word returned)
+{
+    auto* const stop = make<StopIteration>();
+    if (any_kind(returned) != A_NONE) {
+        tuple_of<snakehead::Any> args;
+        args.append(to_any(returned));
+        stop->args_ = snakehead::stored(stop, static_cast<Object*>(args.object()));
+    }
+    snakehead::raise(stop);
+}
+
+// g.send(v): v becomes what the yield gives, a value of the variable's type
+Word gen_send(GenObj* g, Word v)
+{
+    if (g->state == G_CREATED && any_kind(v) != A_NONE)
+        return throw_text<TypeError>("can't send non-None value to a just-started generator"), Word();
+    if (g->state == G_SUSPENDED && g->send_reg != 0xffff) {
+        std::size_t k = 0;
+        while (k < g->fn->rtypes.size() && g->fn->rtypes[k].reg != g->send_reg)
+            k++;
+        if (k == g->fn->rtypes.size())
+            return throw_text<TypeError>("send() to this generator by dynamic code is not supported yet (assign the yield's value to a variable of its own)"), Word();
+        v = dyn_convert(v, g->fn->image, g->fn->rtypes[k].type(), "send()", Given::Keep);
+        if (raised())
+            return Word();
+    }
+    Word out;
+    if (gen_next(g, &out, &v))
+        return out;
+    return raised() ? Word() : (gen_ended(out), Word());
+}
 
 // for x in v of dynamic code: a DynIter, which RESUME steps (vm.cpp): a list walked by index
 // as it is now (as CPython walks it), a snapshot of a str's characters or a dict's keys, or a
@@ -5875,7 +5943,7 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         };
         Word* const to = slot(x[0], x[1]);
         const Word* const from = slot(x[2], x[3]);
-        if (to == nullptr || from == nullptr || to->p == nullptr || from->p == nullptr || to->p->type != from->p->type)
+        if (to == nullptr || from == nullptr || to->p == nullptr || from->p == nullptr || plain_type(to->p) != plain_type(from->p))
             return box_bool(false);
         *to = *from;
         return box_bool(true);
@@ -6067,16 +6135,11 @@ Word dyn_exec(DOp op, std::string_view name, Word* x, std::uint32_t n)
             return Word();
         if (n > 1)
             return x[1];
+        if (is_gen(x[0]))
+            return gen_ended(out), Word();
         auto* stop = make<StopIteration>();
-        if (is_gen(x[0])) {
-            if (any_kind(out) != A_NONE) {   // (what it returned)
-                tuple_of<snakehead::Any> args;
-                args.append(to_any(out));
-                stop->args_ = snakehead::stored(stop, static_cast<Object*>(args.object()));
-            }
-        } else
-            if (const auto* it = static_cast<DynIter*>(x[0].p); (it->kind == DI_MAP || it->kind == DI_FILTER) && any_kind(it->count) == A_OBJ)
-                stop->args_ = snakehead::stored(stop, it->count.p);
+        if (const auto* it = static_cast<DynIter*>(x[0].p); (it->kind == DI_MAP || it->kind == DI_FILTER) && any_kind(it->count) == A_OBJ)
+            stop->args_ = snakehead::stored(stop, it->count.p);
         return snakehead::raise(stop), Word();
     }
     case DOp::Iter: return dyn_iter(x[0], true);

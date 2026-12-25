@@ -877,7 +877,10 @@ let box_value (x : expr) ((c : C.expr), k) =
     C.Id (Dyn_conv.function_text ?tag ?lents ~fty:x.ty ~name ~params ~default_of (Cppgen.Emit.expr c))
   | TIter t when Dyn_conv.box_text x.ty "" = None ->
     failwith (Printf.sprintf "line %d: a generator of %s in dynamic code does not compile to C++ yet (snakehead vm runs it)" x.loc.line (ty_name t))
-  | TIter _ -> C.Call (C.Id "snakehead::dyn::from_iterator", [ c ])
+  | TGen (t, _, _) when Dyn_conv.box_text x.ty "" = None ->
+    failwith (Printf.sprintf "line %d: a generator of %s in dynamic code does not compile to C++ yet (snakehead vm runs it)" x.loc.line (ty_name t))
+  | TGen (TAny, TAny, _) -> C.Call (C.Id "snakehead::dyn::from_generator", [ c ])
+  | TIter _ | TGen _ -> C.Call (C.Id "snakehead::dyn::from_iterator", [ c ])
   | TUnion _ ->
     (* the member it holds, boxed (std::monostate is None) *)
     C.Call (C.Id "std::visit", [ C.Id (Printf.sprintf "[](const auto& v) { return snakehead::%s(v); }" (if Dyn_conv.has_typed_list x.ty then "dyn::boxed" else "box")); c ])

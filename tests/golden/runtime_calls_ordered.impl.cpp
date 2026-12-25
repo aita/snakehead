@@ -77,10 +77,10 @@ void main()
     SNK_ROOTS(depth_.context(), snakehead::stack<K>, snakehead::dict<K*, snakehead::Int>,
               snakehead::dict<K*, snakehead::Int>, snakehead::Int, snakehead::Int, snakehead::Int,
               snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::dict<K*, snakehead::Int>, snakehead::list<K*>,
-              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::list<K*>, snakehead::set<K*>, snakehead::list<K*>,
-              snakehead::set<K*>);
+              snakehead::Int, snakehead::dict<K*, snakehead::Int>, snakehead::dict<K*,
+              snakehead::Int>, snakehead::list<K*>, snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::Int, snakehead::Int, snakehead::Int, snakehead::list<K*>,
+              snakehead::set<K*>, snakehead::list<K*>, snakehead::set<K*>);
     snakehead::stack<K> k_obj;
     snakehead::shadow::root<0>(snk_roots_, k_obj);
     snakehead::dict<K*, snakehead::Int> d = snakehead::dict<K*, snakehead::Int>{{snakehead::init(snakehead::make<K>(), 1), 1},
@@ -212,23 +212,27 @@ void main()
     snakehead::shadow::root<12>(snk_roots_, tmp_8);
     SNK_CHECK(42);
     snakehead::shadow::safe_point();
-    snakehead::Int tmp_9 = snakehead::len(tmp_8 | e);
+    snakehead::dict<K*, snakehead::Int> value_5 = tmp_8 | e;
+    snakehead::shadow::root<13>(snk_roots_, value_5);
     snakehead::shadow::unroot<12>(snk_roots_);
     SNK_CHECK(42);
-    SNK_REQUIRE(::snk::runtime_calls_ordered::LOG.put(0, item_9 + tmp_9), 42);
     snakehead::shadow::safe_point();
+    snakehead::Int tmp_9 = snakehead::len(value_5);
+    snakehead::shadow::unroot<13>(snk_roots_);
+    SNK_CHECK(42);
+    SNK_REQUIRE(::snk::runtime_calls_ordered::LOG.put(0, item_9 + tmp_9), 42);
     snakehead::print("j", ::snk::runtime_calls_ordered::LOG);
     SNK_CHECK(43);
     snakehead::shadow::safe_point();
     snakehead::list<K*> xs{snakehead::init(snakehead::make<K>(), 1),
                            snakehead::init(snakehead::make<K>(), 2)};
-    snakehead::shadow::root<13>(snk_roots_, xs);
+    snakehead::shadow::root<14>(snk_roots_, xs);
     // L45: LOG[0] += xs.count(K(2))
     snakehead::Int item_10{};
     SNK_REQUIRE(::snk::runtime_calls_ordered::LOG.item(0, item_10), 45);
-    snakehead::shadow::root<14>(snk_roots_, item_10);
+    snakehead::shadow::root<15>(snk_roots_, item_10);
     snakehead::Int tmp_10 = snakehead::py_count(xs, snakehead::init(snakehead::make<K>(), 2));
-    snakehead::shadow::root<13>(snk_roots_, xs);
+    snakehead::shadow::root<14>(snk_roots_, xs);
     SNK_CHECK(45);
     SNK_REQUIRE(::snk::runtime_calls_ordered::LOG.put(0, item_10 + tmp_10), 45);
     snakehead::shadow::safe_point();
@@ -238,13 +242,13 @@ void main()
     // L47: LOG[0] += 1 if xs == [K(1), K(2)] else 0
     snakehead::Int item_11{};
     SNK_REQUIRE(::snk::runtime_calls_ordered::LOG.item(0, item_11), 47);
-    snakehead::shadow::root<15>(snk_roots_, item_11);
-    bool value_5 = snakehead::py_eq(xs,
+    snakehead::shadow::root<16>(snk_roots_, item_11);
+    bool value_6 = snakehead::py_eq(xs,
                                     snakehead::list<K*>{snakehead::init(snakehead::make<K>(), 1), snakehead::init(snakehead::make<K>(), 2)});
-    snakehead::shadow::root<13>(snk_roots_, xs);
-    snakehead::shadow::unroot<13>(snk_roots_);
+    snakehead::shadow::root<14>(snk_roots_, xs);
+    snakehead::shadow::unroot<14>(snk_roots_);
     SNK_CHECK(47);
-    SNK_REQUIRE(::snk::runtime_calls_ordered::LOG.put(0, item_11 + (value_5 ? snakehead::Int(1) : snakehead::Int(0))),
+    SNK_REQUIRE(::snk::runtime_calls_ordered::LOG.put(0, item_11 + (value_6 ? snakehead::Int(1) : snakehead::Int(0))),
                 47);
     snakehead::shadow::safe_point();
     snakehead::print("l", ::snk::runtime_calls_ordered::LOG);
@@ -253,13 +257,13 @@ void main()
     // L49: LOG[0] += 1 if (1, K(2)) == (1, K(2)) else 0
     snakehead::Int item_12{};
     SNK_REQUIRE(::snk::runtime_calls_ordered::LOG.item(0, item_12), 49);
-    snakehead::shadow::root<16>(snk_roots_, item_12);
-    bool value_6 = snakehead::py_eq(std::pair<snakehead::Int,
+    snakehead::shadow::root<17>(snk_roots_, item_12);
+    bool value_7 = snakehead::py_eq(std::pair<snakehead::Int,
                                     K*>{1, snakehead::init(snakehead::make<K>(), 2)},
                                     std::pair<snakehead::Int,
                                     K*>{1, snakehead::init(snakehead::make<K>(), 2)});
     SNK_CHECK(49);
-    SNK_REQUIRE(::snk::runtime_calls_ordered::LOG.put(0, item_12 + (value_6 ? snakehead::Int(1) : snakehead::Int(0))),
+    SNK_REQUIRE(::snk::runtime_calls_ordered::LOG.put(0, item_12 + (value_7 ? snakehead::Int(1) : snakehead::Int(0))),
                 49);
     snakehead::shadow::safe_point();
     snakehead::print("m", ::snk::runtime_calls_ordered::LOG);
@@ -268,9 +272,9 @@ void main()
     // L51: LOG[0] += d.setdefault(K(9), 4) + d.pop(K(9))
     snakehead::Int item_13{};
     SNK_REQUIRE(::snk::runtime_calls_ordered::LOG.item(0, item_13), 51);
-    snakehead::shadow::root<17>(snk_roots_, item_13);
+    snakehead::shadow::root<18>(snk_roots_, item_13);
     snakehead::Int tmp_11 = d.setdefault(snakehead::init(snakehead::make<K>(), 9), 4);
-    snakehead::shadow::root<18>(snk_roots_, tmp_11);
+    snakehead::shadow::root<19>(snk_roots_, tmp_11);
     SNK_CHECK(51);
     snakehead::shadow::safe_point();
     snakehead::Int tmp_12 = d.pop(snakehead::init(snakehead::make<K>(), 9));
@@ -283,36 +287,36 @@ void main()
     // L53: LOG[0] += 1 if set(d) == set(e) else 0
     snakehead::Int item_14{};
     SNK_REQUIRE(::snk::runtime_calls_ordered::LOG.item(0, item_14), 53);
-    snakehead::shadow::root<19>(snk_roots_, item_14);
+    snakehead::shadow::root<20>(snk_roots_, item_14);
     snakehead::list<K*> tmp_13 = d.keys_view().list();
-    snakehead::shadow::root<20>(snk_roots_, tmp_13);
+    snakehead::shadow::root<21>(snk_roots_, tmp_13);
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(53);
     snakehead::shadow::safe_point();
     snakehead::set<K*> tmp_14 = snakehead::set_of_keys(tmp_13);
-    snakehead::shadow::root<21>(snk_roots_, tmp_14);
-    snakehead::shadow::root<20>(snk_roots_, tmp_13);
-    snakehead::shadow::unroot<20>(snk_roots_);
+    snakehead::shadow::root<22>(snk_roots_, tmp_14);
+    snakehead::shadow::root<21>(snk_roots_, tmp_13);
+    snakehead::shadow::unroot<21>(snk_roots_);
     SNK_CHECK(53);
     snakehead::shadow::safe_point();
     snakehead::list<K*> tmp_15 = e.keys_view().list();
-    snakehead::shadow::root<22>(snk_roots_, tmp_15);
+    snakehead::shadow::root<23>(snk_roots_, tmp_15);
     snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(53);
     snakehead::shadow::safe_point();
     snakehead::set<K*> tmp_16 = snakehead::set_of_keys(tmp_15);
-    snakehead::shadow::root<23>(snk_roots_, tmp_16);
-    snakehead::shadow::root<22>(snk_roots_, tmp_15);
-    snakehead::shadow::unroot<22>(snk_roots_);
-    SNK_CHECK(53);
-    snakehead::shadow::safe_point();
-    bool value_7 = snakehead::py_eq(tmp_14, tmp_16);
-    snakehead::shadow::root<21>(snk_roots_, tmp_14);
-    snakehead::shadow::root<23>(snk_roots_, tmp_16);
-    snakehead::shadow::unroot<21>(snk_roots_);
+    snakehead::shadow::root<24>(snk_roots_, tmp_16);
+    snakehead::shadow::root<23>(snk_roots_, tmp_15);
     snakehead::shadow::unroot<23>(snk_roots_);
     SNK_CHECK(53);
-    SNK_REQUIRE(::snk::runtime_calls_ordered::LOG.put(0, item_14 + (value_7 ? snakehead::Int(1) : snakehead::Int(0))),
+    snakehead::shadow::safe_point();
+    bool value_8 = snakehead::py_eq(tmp_14, tmp_16);
+    snakehead::shadow::root<22>(snk_roots_, tmp_14);
+    snakehead::shadow::root<24>(snk_roots_, tmp_16);
+    snakehead::shadow::unroot<22>(snk_roots_);
+    snakehead::shadow::unroot<24>(snk_roots_);
+    SNK_CHECK(53);
+    SNK_REQUIRE(::snk::runtime_calls_ordered::LOG.put(0, item_14 + (value_8 ? snakehead::Int(1) : snakehead::Int(0))),
                 53);
     snakehead::shadow::safe_point();
     snakehead::print("o", ::snk::runtime_calls_ordered::LOG);

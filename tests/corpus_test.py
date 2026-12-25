@@ -123,6 +123,7 @@ PROGRAMS = [
     ("paths", "tests/corpus/paths.py", "tests/corpus/paths.py", []),
     # (not in tests/cases: its golden C++ would be that of the fifteen modules it asks)
     ("big_int_arguments", "tests/corpus/big_int_arguments.py", "tests/corpus/big_int_arguments.py", []),
+    ("dunder_raises", "tests/corpus/dunder_raises.py", "tests/corpus/dunder_raises.py", []),
     ("pixels", "tests/corpus/pixels.py", "tests/corpus/pixels.py", ["64", "48"]),
     # rows computed by jobs, each on a thread and a heap of its own (InterpreterPoolExecutor)
     ("mandel_jobs", "tests/corpus/mandel_jobs.py", "tests/corpus/mandel_jobs.py", ["60", "24", "5"]),
@@ -224,6 +225,8 @@ PROGRAMS += [
     ("lentlists", "tests/modules/lentlists/lentlists.py", "tests/modules/lentlists/lentlists.py", []),
     ("lentlists_refusals", "tests/modules/lentlists/refusals.py", "tests/modules/lentlists/refusals.py", []),
     ("lentlists_changes", "tests/modules/lentlists/changes.py", "tests/modules/lentlists/changes.py", []),
+
+    ("stdliblists", "tests/modules/stdliblists/stdliblists.py", "tests/modules/stdliblists/stdliblists.py", []),
     ("typesonly", "tests/modules/typesonly/typesonly.py", "tests/modules/typesonly/typesonly.py", []),
     # a typed module's Enums in dynamic code (Semantic.Enum_twins)
     ("enum_dynamic", "tests/modules/enum_dynamic/enum_dynamic.py", "tests/modules/enum_dynamic/enum_dynamic.py", []),
@@ -349,6 +352,8 @@ PROGRAMS += [
     # typed functions, methods and generators of every kind of signature called by dynamic code, by name and as values
     ("dynsigs", "tests/modules/dynsigs/dynsigs.py", "tests/modules/dynsigs/dynsigs.py", []),
     ("dynextras", "tests/modules/dynextras/dynextras.py", "tests/modules/dynextras/dynextras.py", []),
+    ("dynkept", "tests/modules/dynkept/dynkept.py", "tests/modules/dynkept/dynkept.py", []),
+    ("dynhanded", "tests/modules/dynkept/handed.py", "tests/modules/dynkept/handed.py", []),
     ("dynunions", "tests/modules/dynunions/dynunions.py", "tests/modules/dynunions/dynunions.py", []),
     ("dyntuple", "tests/modules/dyntuple/dyntuple.py", "tests/modules/dyntuple/dyntuple.py", []),
     # typed NamedTuples of values only, held and read by dynamic code

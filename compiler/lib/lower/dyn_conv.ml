@@ -49,7 +49,8 @@ let rec box_text ?(field = false) (t : ty) (c : string) =
   | (TTupleOf e | TOptional (TTupleOf e)) when parts [ e ] && (not field || Semantic.Types.immutable e) -> boxed c
   | TUnion ts when parts (List.filter (fun t -> t <> TNone) ts) && (not field || List.for_all Semantic.Types.immutable ts) -> boxed c
   (* a generator: an iterator of dynamic code over its values *)
-  | TIter e when not field && (e = TAny || parts [ e ]) -> Some ("snakehead::dyn::from_iterator(" ^ c ^ ")")
+  | TGen (TAny, TAny, _) when not field -> Some ("snakehead::dyn::from_generator(" ^ c ^ ")")
+  | (TIter e | TGen (e, _, _)) when not field && (e = TAny || parts [ e ]) -> Some ("snakehead::dyn::from_iterator(" ^ c ^ ")")
   | TLiteral (b, _) -> box_text ~field b c
   | TEnum en when Semantic.Enum_twins.has_twin en -> Some ("snakehead::box(" ^ c ^ ")")
   | TMaybe t -> box_text ~field (or_none t) c
@@ -67,7 +68,7 @@ let rec box_text ?(field = false) (t : ty) (c : string) =
 
 and boxed c = Some ("snakehead::dyn::boxed(" ^ c ^ ")")
 (* Whether each of these is boxed as a part of another value *)
-and parts ts = List.for_all (function TIter _ | TNone -> false | t -> box_text t "" <> None) ts
+and parts ts = List.for_all (function TIter _ | TGen _ | TNone -> false | t -> box_text t "" <> None) ts
 
 (* An Any [v] as a [t], or None *)
 let rec to_text (t : ty) (v : string) =

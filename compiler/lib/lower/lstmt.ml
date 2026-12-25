@@ -107,8 +107,9 @@ let rec lstmt fx sx (s : stmt) : C.stmt list =
   match lstmt_ fx sx s with
   | r ->
     restore ();
-    (* (a list that typed code holds a copy of is not changed: list.hpp, changing) *)
-    if Semantic.Effects.changed_raises s <> [] then r @ [ check_stmt fx sx ] else r
+    (* (a list that typed code holds a copy of is not changed: list.hpp, changing; the methods of a key run
+       again at the store of d[k] op= v) *)
+    if Semantic.Effects.changed_raises s <> [] || Semantic.Effects.stores_key s then r @ [ check_stmt fx sx ] else r
   | exception ex -> restore (); raise ex
 
 and lstmt_ fx sx (s : stmt) : C.stmt list =

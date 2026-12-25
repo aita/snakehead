@@ -2482,8 +2482,11 @@ public:
     set() : o_(make<SetObject<T>>()) {}
     set(std::initializer_list<T> items) : set()
     {
-        for (const T& item : items)
+        for (const T& item : items) {
             add(item);
+            if (raised()) [[unlikely]]
+                break;
+        }
     }
 
     Int size() const
@@ -2648,7 +2651,7 @@ public:
     {
         const set from = stable();
         const shadow::Kept<set> kept(from);
-        from.o_->table.each([&](const T& item, std::int64_t) { return f(item), true; });
+        from.o_->table.each([&](const T& item, std::int64_t) { return f(item), !raised(); });
     }
 
     // a == b (a dataclass's field): the same elements, which compare by their keys

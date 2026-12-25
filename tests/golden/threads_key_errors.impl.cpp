@@ -196,6 +196,7 @@ snakehead::str attempt(snakehead::Int k, Key* key)
                 snakehead::shadow::root<11>(snk_roots_, item_2);
                 snakehead::shadow::safe_point();
                 snakehead::load_global(::snk::threads_key_errors::D).set(key, item_2 + 1);
+                SNK_CHECK(52);
             } else if (k == 8) {
                 // L55: D.update({key: 3})
                 snakehead::dict<Key*, snakehead::Int> tmp_9 = snakehead::dict<Key*, snakehead::Int>{{key,

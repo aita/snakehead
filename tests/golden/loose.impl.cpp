@@ -116,20 +116,64 @@ snakehead::Any make(snakehead::Any cls)
     SNK_FRAME(snakehead::Any);
     SNK_ENTER();
     // L16: return cls("x", [1], ks=["b"]), cls(name="y", n=4, xs=[], ks=["c"])
-    SNK_ROOTS(depth_.context(), decltype(cls), snakehead::Any, snakehead::Any);
+    SNK_ROOTS(depth_.context(), decltype(cls), snakehead::Any, snakehead::Any, snakehead::Any,
+              snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
+              snakehead::Any, snakehead::Any, snakehead::Any);
     snakehead::shadow::root<0>(snk_roots_, cls);
+    snakehead::Any snk_u = snakehead::box(snakehead::str("x"));
+    snakehead::shadow::root<1>(snk_roots_, snk_u);
+    snakehead::shadow::safe_point();
+    snakehead::Any snk_u_1 = snakehead::dyn::hand(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1))}),
+                                                  100);
+    snakehead::shadow::root<2>(snk_roots_, snk_u_1);
+    snakehead::shadow::safe_point();
+    snakehead::Any snk_u_2 = snakehead::dyn::hand(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("b"))}),
+                                                  100);
+    snakehead::shadow::root<3>(snk_roots_, snk_u_2);
+    snakehead::shadow::safe_point();
     snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(37), "/ks",
-                                               {cls, snakehead::box(snakehead::str("x")), snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::Int(1))}), snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("b"))})});
-    snakehead::shadow::root<1>(snk_roots_, tmp_1);
+                                               {cls, snk_u, snk_u_1, snk_u_2});
+    snakehead::shadow::root<4>(snk_roots_, tmp_1);
     SNK_CHECK(16);
     snakehead::shadow::safe_point();
-    snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(37), "/name,n,xs,ks",
-                                               {cls, snakehead::box(snakehead::str("y")), snakehead::box(snakehead::Int(4)), snakehead::box(snakehead::list<snakehead::Any>()), snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("c"))})});
-    snakehead::shadow::root<2>(snk_roots_, tmp_2);
+    snakehead::Any tmp_2 = snakehead::dyn::handed_over(tmp_1);
+    snakehead::shadow::root<5>(snk_roots_, tmp_2);
+    snakehead::shadow::root<4>(snk_roots_, tmp_1);
+    snakehead::shadow::safe_point();
+    snakehead::Any snk_u_3 = snakehead::box(snakehead::str("y"));
+    snakehead::shadow::root<6>(snk_roots_, snk_u_3);
+    snakehead::shadow::safe_point();
+    snakehead::Any snk_u_4 = snakehead::box(snakehead::Int(4));
+    snakehead::shadow::root<7>(snk_roots_, snk_u_4);
+    snakehead::shadow::safe_point();
+    snakehead::Any snk_u_5 = snakehead::dyn::hand(snakehead::box(snakehead::list<snakehead::Any>()),
+                                                  100);
+    snakehead::shadow::root<8>(snk_roots_, snk_u_5);
+    snakehead::shadow::safe_point();
+    snakehead::Any snk_u_6 = snakehead::dyn::hand(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("c"))}),
+                                                  100);
+    snakehead::shadow::root<9>(snk_roots_, snk_u_6);
+    snakehead::shadow::safe_point();
+    snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(37), "/name,n,xs,ks",
+                                               {cls, snk_u_3, snk_u_4, snk_u_5, snk_u_6});
+    snakehead::shadow::root<10>(snk_roots_, tmp_3);
     snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
     SNK_CHECK(16);
     snakehead::shadow::safe_point();
-    return snakehead::box(std::pair<snakehead::Any, snakehead::Any>{tmp_1, tmp_2});
+    snakehead::Any tmp_4 = snakehead::dyn::handed_over(tmp_3);
+    snakehead::shadow::root<11>(snk_roots_, tmp_4);
+    snakehead::shadow::root<10>(snk_roots_, tmp_3);
+    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::shadow::safe_point();
+    return snakehead::box(std::pair<snakehead::Any, snakehead::Any>{tmp_2, tmp_4});
 }
 
 // L19: def show(x: Any) -> None:

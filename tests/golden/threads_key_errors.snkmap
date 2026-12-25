@@ -289,60 +289,60 @@ g 82
 178 51 return str(D.setdefault(key, 5))
 191 52 elif k == 7:
 193 53 D[key] += 1
-199 54 elif k == 8:
-201 55 D.update({key: 3})
-207 56 elif k == 9:
-209 57 return str(D.pop(key, None))
-222 58 return "done"
-l 112 223
-227 60 return f"{type(e).__name__} {e}"
-l 224 240
-241 37 try:
-f 98 243 36 attempt
-246 63 def fail(start: Event, out: list[str]) -> None:
-255 64 start.wait()
-259 65 seen: dict[str, int] = {}
-261 66 for _ in range(60):
-267 67 for k in range(10):
-273 68 for bad in ("hash", "eq"):
-281 69 r = f"{k} {bad} {attempt(k, Key(1000, bad))}"
-290 70 seen[r] = seen.get(r, 0) + 1
-297 71 out.extend(sorted(seen))
-f 247 301 63 fail
-304 74 def work(start: Event, first: int, out: list[str]) -> None:
-315 75 start.wait()
-319 76 wrong = 0
-320 77 for i in range(1500):
-326 78 k = Key(first + i % 40 * 8 + 1)
-330 79 D[k] = i
-332 80 T[Pair(k.n, 2)] = str(i)
-337 81 if D.get(Key(k.n)) != i or T[Pair(k.n, 2)] != str(i):
-352 82 wrong += 1
-354 83 if i % 3 == 0:
-357 84 if D.pop(Key(k.n), -1) != i:
-361 85 wrong += 1
-363 86 del T[Pair(k.n, 2)]
-371 87 out.append(str(wrong))
-f 306 374 74 work
-377 90 def main() -> None:
-382 91 D[Key(0)] = 0  # (the bad ones are compared with it: never removed)
-385 92 T[0] = "zero"
-397 93 start = Event()
-400 94 outs: list[list[str]] = [[] for _ in range(4)]
-412 95 ts = [Thread(target=fail, args=(start, outs[0])), Thread(target=fail, args=(start, outs[1]))]
-451 96 ts += [Thread(target=work, args=(start, 10_000, outs[2])), Thread(target=work, args=(start, 20_000, outs[3]))]
-493 97 for t in ts:
-498 98 t.start()
-501 99 start.set()
-504 100 for t in ts:
-509 101 t.join()
-514 102 for line in outs[0]:
-524 103 print(line)
-530 104 print(outs[0] == outs[1], outs[2], outs[3], len(D), len(T))
-f 378 555 90 main
-558 1 """Keys whose __hash__ or __eq__ raises, or changes the dict, in dicts that several threads use: the
-565 32 D: dict[Key, int] = {}
-569 33 T: dict[int | Pair, str] = {}
-574 107 main()
-f 559 576 1 <module>
-579 1 """Keys whose __hash__ or __eq__ raises, or changes the dict, in dicts that several threads use: the
+200 54 elif k == 8:
+202 55 D.update({key: 3})
+208 56 elif k == 9:
+210 57 return str(D.pop(key, None))
+223 58 return "done"
+l 112 224
+228 60 return f"{type(e).__name__} {e}"
+l 225 241
+242 37 try:
+f 98 244 36 attempt
+247 63 def fail(start: Event, out: list[str]) -> None:
+256 64 start.wait()
+260 65 seen: dict[str, int] = {}
+262 66 for _ in range(60):
+268 67 for k in range(10):
+274 68 for bad in ("hash", "eq"):
+282 69 r = f"{k} {bad} {attempt(k, Key(1000, bad))}"
+291 70 seen[r] = seen.get(r, 0) + 1
+298 71 out.extend(sorted(seen))
+f 248 302 63 fail
+305 74 def work(start: Event, first: int, out: list[str]) -> None:
+316 75 start.wait()
+320 76 wrong = 0
+321 77 for i in range(1500):
+327 78 k = Key(first + i % 40 * 8 + 1)
+331 79 D[k] = i
+333 80 T[Pair(k.n, 2)] = str(i)
+338 81 if D.get(Key(k.n)) != i or T[Pair(k.n, 2)] != str(i):
+353 82 wrong += 1
+355 83 if i % 3 == 0:
+358 84 if D.pop(Key(k.n), -1) != i:
+362 85 wrong += 1
+364 86 del T[Pair(k.n, 2)]
+372 87 out.append(str(wrong))
+f 307 375 74 work
+378 90 def main() -> None:
+383 91 D[Key(0)] = 0  # (the bad ones are compared with it: never removed)
+386 92 T[0] = "zero"
+398 93 start = Event()
+401 94 outs: list[list[str]] = [[] for _ in range(4)]
+413 95 ts = [Thread(target=fail, args=(start, outs[0])), Thread(target=fail, args=(start, outs[1]))]
+452 96 ts += [Thread(target=work, args=(start, 10_000, outs[2])), Thread(target=work, args=(start, 20_000, outs[3]))]
+494 97 for t in ts:
+499 98 t.start()
+502 99 start.set()
+505 100 for t in ts:
+510 101 t.join()
+515 102 for line in outs[0]:
+525 103 print(line)
+531 104 print(outs[0] == outs[1], outs[2], outs[3], len(D), len(T))
+f 379 556 90 main
+559 1 """Keys whose __hash__ or __eq__ raises, or changes the dict, in dicts that several threads use: the
+566 32 D: dict[Key, int] = {}
+570 33 T: dict[int | Pair, str] = {}
+575 107 main()
+f 560 577 1 <module>
+580 1 """Keys whose __hash__ or __eq__ raises, or changes the dict, in dicts that several threads use: the
