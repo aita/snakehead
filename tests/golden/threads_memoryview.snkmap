@@ -44,8 +44,8 @@ file snakehead_slice.impl.cpp ../../stdlib/snakehead_slice.py
 135 68 return first if first >= 0 else -length - 1, last if last >= 0 else -length - 1, step
 file snakehead_memoryview.cppm ../../stdlib/snakehead_memoryview.py
 46 75 class memoryview:
-187 223 def __iter__(self) -> Iterator[int]:
-213 230 def __reversed__(self) -> Iterator[int]:
+189 223 def __iter__(self) -> Iterator[int]:
+215 230 def __reversed__(self) -> Iterator[int]:
 file snakehead_memoryview.impl.cpp ../../stdlib/snakehead_memoryview.py
 69 224 self._check()
 74 225 i = 0
@@ -301,80 +301,90 @@ file snakehead_memoryview.impl.cpp ../../stdlib/snakehead_memoryview.py
 1252 388 if self._readonly:
 1254 389 raise TypeError("argument must be read-write bytes-like object, not memoryview")
 1257 390 return self._data
-1261 394 def release(self) -> None:
-1263 395 self._released = True
-1264 396 self._readonly = True
-1265 397 self._follows = False
-1266 398 self._fixed = b""
-1268 399 self._data = _NOTHING
-1270 400 self._start = i64(0)
-1271 401 self._stop = i64(0)
-1272 402 self._kind = i64(1)
-1276 404 def __enter__(self) -> memoryview:
-1279 405 self._check()
-1281 406 return self
-1285 408 def __exit__(self, *args: object) -> None:
-1287 409 self.release()
-1292 414 def obj(self) -> bytes | bytearray:
-1295 415 self._check()
-1297 416 return self._data if self._follows else self._fixed
-1302 419 def nbytes(self) -> int:
-1306 420 return len(self) * self._width()
-1312 423 def readonly(self) -> bool:
-1315 424 self._check()
-1317 425 return self._readonly
-1321 428 def format(self) -> str:
-1324 429 self._check()
-1326 430 return self._format
-1330 433 def itemsize(self) -> int:
-1333 434 self._check()
-1335 435 return self._width()
-1339 438 def ndim(self) -> int:
-1342 439 self._check()
-1344 440 return 1
-1348 443 def shape(self) -> tuple[int, ...]:
-1352 444 return (len(self),)
-1358 447 def strides(self) -> tuple[int, ...]:
-1361 448 self._check()
-1363 449 return (self._width(),)
-1367 452 def suboffsets(self) -> tuple[int, ...]:
-1370 453 self._check()
-1372 454 return ()
-1376 457 def c_contiguous(self) -> bool:
-1379 458 self._check()
-1381 459 return True
-1385 462 def f_contiguous(self) -> bool:
-1388 463 self._check()
-1390 464 return True
-1394 467 def contiguous(self) -> bool:
-1397 468 self._check()
-1399 469 return True
-1407 32 def _byte(fixed: bytes, data: bytearray, follows: bool, start: i64, stop: i64, index: int, /) -> int: ...
-1414 37 def _store(data: bytearray, start: i64, stop: i64, index: int, value: int, /) -> bool: ...
-1421 43 def _word(fixed: bytes, data: bytearray, follows: bool, start: i64, stop: i64, kind: i64, index: int, /) -> int: ...
-1429 47 def _store_word(data: bytearray, start: i64, stop: i64, kind: i64, index: int, value: int, /) -> bool: ...
-1436 51 def _native_long() -> int: ...
-1442 55 def _native_pointer() -> int: ...
-1449 58 def _size(code: str) -> int:
-1451 60 if code in "Bb":
-1452 61 return 1
-1454 62 if code in "Hh":
-1455 63 return 2
-1457 64 if code in "Ii":
-1458 65 return 4
-1460 66 if code in "Ll":
-1461 67 return _native_long()
-1463 68 return 8 if code in "Qq" else _native_pointer()
-1472 3 """The built-in memoryview, of typed code: a module that names it imports it from here (Syntax.Implicit_import), and the
-1474 21 _RELEASED = "operation forbidden on released memoryview object"
-1476 22 _READ_ONLY = "cannot modify read-only memory"
-1478 23 _INDEX = "index out of bounds on dimension 1"
-1480 24 _LARGE = "cannot fit 'int' into an index-sized integer"
-1482 25 _NOT_FOUND = "memoryview.index(x): x not found"
-1484 27 _WHOLE = i64(1) << i64(46)  # (more bytes than any bytearray has: a view with this end grows with its bytearray)
-1486 71 _INTS = "BbHhIiLlQqNn"
-1488 472 _NOTHING = bytearray()
-1493 3 """The built-in memoryview, of typed code: a module that names it imports it from here (Syntax.Implicit_import), and the
+1262 392 def _filled_by(self, readinto: Callable[[bytearray], int]) -> int:
+1269 394 if self._readonly:
+1271 395 raise TypeError("readinto() argument must be read-write bytes-like object, not memoryview")
+1275 396 data = bytearray(self._length() * self._width())
+1281 397 n = readinto(data)
+1285 398 start = int(self._start)
+1286 399 if start + n > len(self._data):
+1288 400 raise ValueError("the buffer became shorter while it was read into")
+1291 401 self._data[start:start + n] = data if n == len(data) else data[:n]
+1295 402 return n
+1299 406 def release(self) -> None:
+1301 407 self._released = True
+1302 408 self._readonly = True
+1303 409 self._follows = False
+1304 410 self._fixed = b""
+1306 411 self._data = _NOTHING
+1308 412 self._start = i64(0)
+1309 413 self._stop = i64(0)
+1310 414 self._kind = i64(1)
+1314 416 def __enter__(self) -> memoryview:
+1317 417 self._check()
+1319 418 return self
+1323 420 def __exit__(self, *args: object) -> None:
+1325 421 self.release()
+1330 426 def obj(self) -> bytes | bytearray:
+1333 427 self._check()
+1335 428 return self._data if self._follows else self._fixed
+1340 431 def nbytes(self) -> int:
+1344 432 return len(self) * self._width()
+1350 435 def readonly(self) -> bool:
+1353 436 self._check()
+1355 437 return self._readonly
+1359 440 def format(self) -> str:
+1362 441 self._check()
+1364 442 return self._format
+1368 445 def itemsize(self) -> int:
+1371 446 self._check()
+1373 447 return self._width()
+1377 450 def ndim(self) -> int:
+1380 451 self._check()
+1382 452 return 1
+1386 455 def shape(self) -> tuple[int, ...]:
+1390 456 return (len(self),)
+1396 459 def strides(self) -> tuple[int, ...]:
+1399 460 self._check()
+1401 461 return (self._width(),)
+1405 464 def suboffsets(self) -> tuple[int, ...]:
+1408 465 self._check()
+1410 466 return ()
+1414 469 def c_contiguous(self) -> bool:
+1417 470 self._check()
+1419 471 return True
+1423 474 def f_contiguous(self) -> bool:
+1426 475 self._check()
+1428 476 return True
+1432 479 def contiguous(self) -> bool:
+1435 480 self._check()
+1437 481 return True
+1445 32 def _byte(fixed: bytes, data: bytearray, follows: bool, start: i64, stop: i64, index: int, /) -> int: ...
+1452 37 def _store(data: bytearray, start: i64, stop: i64, index: int, value: int, /) -> bool: ...
+1459 43 def _word(fixed: bytes, data: bytearray, follows: bool, start: i64, stop: i64, kind: i64, index: int, /) -> int: ...
+1467 47 def _store_word(data: bytearray, start: i64, stop: i64, kind: i64, index: int, value: int, /) -> bool: ...
+1474 51 def _native_long() -> int: ...
+1480 55 def _native_pointer() -> int: ...
+1487 58 def _size(code: str) -> int:
+1489 60 if code in "Bb":
+1490 61 return 1
+1492 62 if code in "Hh":
+1493 63 return 2
+1495 64 if code in "Ii":
+1496 65 return 4
+1498 66 if code in "Ll":
+1499 67 return _native_long()
+1501 68 return 8 if code in "Qq" else _native_pointer()
+1510 3 """The built-in memoryview, of typed code: a module that names it imports it from here (Syntax.Implicit_import), and the
+1512 21 _RELEASED = "operation forbidden on released memoryview object"
+1514 22 _READ_ONLY = "cannot modify read-only memory"
+1516 23 _INDEX = "index out of bounds on dimension 1"
+1518 24 _LARGE = "cannot fit 'int' into an index-sized integer"
+1520 25 _NOT_FOUND = "memoryview.index(x): x not found"
+1522 27 _WHOLE = i64(1) << i64(46)  # (more bytes than any bytearray has: a view with this end grows with its bytearray)
+1524 71 _INTS = "BbHhIiLlQqNn"
+1526 484 _NOTHING = bytearray()
+1531 3 """The built-in memoryview, of typed code: a module that names it imports it from here (Syntax.Implicit_import), and the
 file threading.cppm ../../stdlib/threading.py
 47 92 class Lock:
 86 577 class Thread:

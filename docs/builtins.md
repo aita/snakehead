@@ -448,7 +448,9 @@ handle). A `bytearray` is a growable buffer held by reference (`snakehead::ByteA
   raises `NotImplementedError` (`tests/cases/memoryview_cast.py`).
 - `struct`'s `unpack`, `unpack_from` and `pack_into`: of a view of a `bytes` in place, of a bytearray's view the format's bytes are copied first
   (`tests/cases/struct_memoryview.py`).
-- Not yet: a slice with a step, a view of an `array.array`, files over a view, `iter_unpack`, and dynamic code.
+- A file's `write()` and `readinto()`, `os.write`, `os.pwrite`, `Path.write_bytes`, and the data of `hashlib`, `zlib`, `gzip`, `bz2`, `lzma` and
+  `binascii`: a `bytearray` or a view is taken where a `bytes` is, and copied at the call (`tests/cases/io_memoryview.py`).
+- Not yet: a slice with a step, a view of an `array.array`, `iter_unpack`, and dynamic code.
 
 **Left out** (each an error that says so):
 - the buffer protocol (snakehead.ffi's `from_buffer` lends a bytearray's bytes to C without a copy);

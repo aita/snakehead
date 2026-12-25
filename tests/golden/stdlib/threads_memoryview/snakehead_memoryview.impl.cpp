@@ -1257,7 +1257,45 @@ snakehead::bytearray memoryview::_writable()
     return snakehead::load(_data);
 }
 
-// L394: def release(self) -> None:
+// L392: def _filled_by(self, readinto: Callable[[bytearray], int]) -> int:
+// f.readinto(self)
+snakehead::Int memoryview::_filled_by(snakehead::fn<snakehead::Int(snakehead::bytearray)> readinto)
+{
+    SNK_LIB_FRAME(snakehead::Int);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(readinto), snakehead::Int,
+              snakehead::bytearray, snakehead::Int);
+    snakehead::shadow::root<0>(snk_roots_, this);
+    snakehead::shadow::root<1>(snk_roots_, readinto);
+    if (snakehead::load(_readonly)) {
+        // L395: raise TypeError("readinto() argument must be read-write bytes-like object, not memoryview")
+        SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::str("readinto() argument must be read-write bytes-like object, not memoryview"))),
+                  395);
+    }
+    // L396: data = bytearray(self._length() * self._width())
+    snakehead::Int _length_1 = _length();
+    snakehead::shadow::root<2>(snk_roots_, _length_1);
+    SNK_CHECK(396);
+    snakehead::bytearray data = snakehead::bytearray::of_count(_length_1 * _width());
+    snakehead::shadow::root<3>(snk_roots_, data);
+    SNK_CHECK(396);
+    snakehead::Int n = readinto(data);
+    snakehead::shadow::root<4>(snk_roots_, n);
+    snakehead::shadow::root<3>(snk_roots_, data);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    std::int64_t start = snakehead::load(_start);
+    if (start + n > snakehead::len(snakehead::load(_data))) {
+        // L400: raise ValueError("the buffer became shorter while it was read into")
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("the buffer became shorter while it was read into"))),
+                  400);
+    }
+    snakehead::load(_data).set_slice(start, start + n,
+                                     n == snakehead::len(data) ? data : data.slice(0, n));
+    snakehead::shadow::root<4>(snk_roots_, n);
+    SNK_CHECK(401);
+    return n;
+}
+
+// L406: def release(self) -> None:
 void memoryview::release()
 {
     snakehead::store(_released, true);
@@ -1272,130 +1310,130 @@ void memoryview::release()
     snakehead::store(_kind, static_cast<std::int64_t>(1));
 }
 
-// L404: def __enter__(self) -> memoryview:
+// L416: def __enter__(self) -> memoryview:
 memoryview* memoryview::enter_()
 {
     SNK_LIB_FRAME(memoryview*);
     _check();
-    SNK_CHECK(405);
+    SNK_CHECK(417);
     return this;
 }
 
-// L408: def __exit__(self, *args: object) -> None:
+// L420: def __exit__(self, *args: object) -> None:
 bool memoryview::exit_(snakehead::BaseException*)
 {
     release();
     return false;
 }
 
-// L414: def obj(self) -> bytes | bytearray:
+// L426: def obj(self) -> bytes | bytearray:
 std::variant<snakehead::bytearray, snakehead::bytes> memoryview::obj()
 {
     SNK_LIB_FRAME(std::variant<snakehead::bytearray, snakehead::bytes>);
     _check();
-    SNK_CHECK(415);
+    SNK_CHECK(427);
     return snakehead::load(_follows) ? std::variant<snakehead::bytearray, snakehead::bytes>{std::in_place_index<0>,
                                                                                             snakehead::load(_data)} : std::variant<snakehead::bytearray, snakehead::bytes>{std::in_place_index<1>, snakehead::load(_fixed)};
 }
 
-// L419: def nbytes(self) -> int:
+// L431: def nbytes(self) -> int:
 snakehead::Int memoryview::nbytes()
 {
     SNK_LIB_FRAME(snakehead::Int);
-    // L420: return len(self) * self._width()
+    // L432: return len(self) * self._width()
     snakehead::Int _len_1 = snk_u_ZuZulen_Zu();
-    SNK_CHECK(420);
+    SNK_CHECK(432);
     return _len_1 * _width();
 }
 
-// L423: def readonly(self) -> bool:
+// L435: def readonly(self) -> bool:
 bool memoryview::readonly()
 {
     SNK_LIB_FRAME(bool);
     _check();
-    SNK_CHECK(424);
+    SNK_CHECK(436);
     return snakehead::load(_readonly);
 }
 
-// L428: def format(self) -> str:
+// L440: def format(self) -> str:
 snakehead::str memoryview::format()
 {
     SNK_LIB_FRAME(snakehead::str);
     _check();
-    SNK_CHECK(429);
+    SNK_CHECK(441);
     return snakehead::load(_format);
 }
 
-// L433: def itemsize(self) -> int:
+// L445: def itemsize(self) -> int:
 snakehead::Int memoryview::itemsize()
 {
     SNK_LIB_FRAME(snakehead::Int);
     _check();
-    SNK_CHECK(434);
+    SNK_CHECK(446);
     return _width();
 }
 
-// L438: def ndim(self) -> int:
+// L450: def ndim(self) -> int:
 snakehead::Int memoryview::ndim()
 {
     SNK_LIB_FRAME(snakehead::Int);
     _check();
-    SNK_CHECK(439);
+    SNK_CHECK(451);
     return 1;
 }
 
-// L443: def shape(self) -> tuple[int, ...]:
+// L455: def shape(self) -> tuple[int, ...]:
 snakehead::tuple_of<snakehead::Int> memoryview::shape()
 {
     SNK_LIB_FRAME(snakehead::tuple_of<snakehead::Int>);
-    // L444: return (len(self),)
+    // L456: return (len(self),)
     snakehead::Int _len_1 = snk_u_ZuZulen_Zu();
-    SNK_CHECK(444);
+    SNK_CHECK(456);
     return snakehead::tuple_of<snakehead::Int>{_len_1};
 }
 
-// L447: def strides(self) -> tuple[int, ...]:
+// L459: def strides(self) -> tuple[int, ...]:
 snakehead::tuple_of<snakehead::Int> memoryview::strides()
 {
     SNK_LIB_FRAME(snakehead::tuple_of<snakehead::Int>);
     _check();
-    SNK_CHECK(448);
+    SNK_CHECK(460);
     return snakehead::tuple_of<snakehead::Int>{_width()};
 }
 
-// L452: def suboffsets(self) -> tuple[int, ...]:
+// L464: def suboffsets(self) -> tuple[int, ...]:
 snakehead::tuple_of<snakehead::Int> memoryview::suboffsets()
 {
     SNK_LIB_FRAME(snakehead::tuple_of<snakehead::Int>);
     _check();
-    SNK_CHECK(453);
+    SNK_CHECK(465);
     return snakehead::tuple_of<snakehead::Int>();
 }
 
-// L457: def c_contiguous(self) -> bool:
+// L469: def c_contiguous(self) -> bool:
 bool memoryview::c_contiguous()
 {
     SNK_LIB_FRAME(bool);
     _check();
-    SNK_CHECK(458);
+    SNK_CHECK(470);
     return true;
 }
 
-// L462: def f_contiguous(self) -> bool:
+// L474: def f_contiguous(self) -> bool:
 bool memoryview::f_contiguous()
 {
     SNK_LIB_FRAME(bool);
     _check();
-    SNK_CHECK(463);
+    SNK_CHECK(475);
     return true;
 }
 
-// L467: def contiguous(self) -> bool:
+// L479: def contiguous(self) -> bool:
 bool memoryview::contiguous()
 {
     SNK_LIB_FRAME(bool);
     _check();
-    SNK_CHECK(468);
+    SNK_CHECK(480);
     return true;
 }
 

@@ -10,7 +10,7 @@ BufferError when a bytearray is resized while a view of it lives (docs/design/sp
 The messages are CPython 3.14's."""
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from typing import final
 
 from snakehead.pragma import cpp
@@ -388,6 +388,18 @@ class memoryview:
         if self._readonly:
             raise TypeError("argument must be read-write bytes-like object, not memoryview")
         return self._data
+
+    def _filled_by(self, readinto: Callable[[bytearray], int]) -> int:
+        """f.readinto(self)"""
+        if self._readonly:
+            raise TypeError("readinto() argument must be read-write bytes-like object, not memoryview")
+        data = bytearray(self._length() * self._width())
+        n = readinto(data)
+        start = int(self._start)
+        if start + n > len(self._data):
+            raise ValueError("the buffer became shorter while it was read into")
+        self._data[start:start + n] = data if n == len(data) else data[:n]
+        return n
 
     # -- its end
 

@@ -3827,7 +3827,11 @@ and bind_args ?(floats = false) ?(iters = `No) ?recv fs loc (params : param list
   (* the argument of parameter p *)
   let arg (p : param) (a : A.expr) = into ?who:(param p.pvar) (hinted_var p.pvar) @@ fun () ->
     if is_dynamic_any p && not (dynamic_now ()) then given_to_dynamic fs a
-    else expect_ty a.loc ~target:p.pty (std_arg p.pty a) in
+    else
+      let x = std_arg p.pty a in
+      (* (every parameter `data` of a standard module takes what holds bytes: what they are at the call) *)
+      let x = if floats && p.pty = TBytes && p.pname = "data" then Bytes_check.as_bytes x else x in
+      expect_ty a.loc ~target:p.pty x in
   let n = List.length params in
   let positional = List.filter (fun p -> p.pkind = Positional || p.pkind = PosOnly) params in
   let npos = List.length positional in
@@ -7744,6 +7748,12 @@ and own_method_call fs loc (f : A.expr) (b : expr) (c : cls) (found : meth optio
       let tys, xs, order, ret = infer_generic fs ~home:m.mcls.cmod ~method_:true loc attr m.mast.type_params params mret args kws in
       mk (Call (GenericMethod (m, tys), b :: xs, 0 :: List.map (fun i -> i + 1) order)) ret loc
     end else
+    if kws = [] && List.mem attr [ "readinto"; "readinto1" ] && Stdmods.is_std_module m.mcls.cmod
+       && (match args with [ { desc = A.Starred _; _ } ] -> false | [ a ] -> Bytes_check.is_view (check_expr fs a).ty | _ -> false) then
+      (* f.readinto(v) of a memoryview: into a bytearray of its length, then through the view *)
+      let v = check_expr fs (List.hd args) in
+      dunder fs loc v (match v.ty with TClass c -> c | _ -> assert false) "_filled_by" [ f ] ~order:[ 1; 0 ]
+    else
     let iters = if Dunders.trusted m.mcls then `Iter else `No in
     let args, kws = if iters = `Iter then mapping_args fs loc params args kws else (args, kws) in
     let xs, order = bind_args ~floats:(Stdmods.is_std_module m.mcls.cmod) ~iters ~recv:b fs loc params args kws in

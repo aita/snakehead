@@ -26,6 +26,11 @@ let bytes_of_view (x : expr) =
 
 let class_cpp = function TBytes -> "snakehead::bytes" | _ -> "snakehead::bytearray"
 
+(* A bytearray's or a memoryview's bytes as they are now *)
+let as_bytes (x : expr) = match x.ty with
+  | TByteArray -> call_rt (runtime ~fails:false ~allocates:(Some "allocates a bytes") (CFunc "snakehead::bytes::of_view")) TBytes x.loc [ x ]
+  | _ -> bytes_of_view x
+
 let alloc_of = function TBytes -> "allocates a bytes" | TByteArray -> "allocates a bytearray" | TStr -> "allocates a str" | TList _ -> "allocates a list" | _ -> "allocates"
 
 (* -- codecs -------------------------------------------------------------------------- *)

@@ -138,6 +138,8 @@ struct memoryview : snakehead::Object {
 
     snakehead::bytearray _writable();
 
+    snakehead::Int _filled_by(snakehead::fn<snakehead::Int(snakehead::bytearray)> readinto);
+
     SNK_SMALL void release();
 
     SNK_SMALL memoryview* enter_();
