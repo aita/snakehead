@@ -222,7 +222,8 @@ module Hidden = struct
   (* the generator a generator expression of dynamic code gives *)
   let genexpr = h "genexpr"
 
-  let boolop_cpp (loc : A.loc) = Names.cpp (h (Printf.sprintf "boolop_%d_%d" loc.line loc.col))
+  (* (the `a and b` that `a and b or c` begins with is at its place too: `inner`, which this one's name differs from) *)
+  let boolop_cpp ~inner (loc : A.loc) = Names.cpp (h (Printf.sprintf "%s_%d_%d" (if inner then "boolops" else "boolop") loc.line loc.col))
 
   let formatted_cpp (loc : A.loc) = Names.cpp (h (Printf.sprintf "formatted_%d_%d" loc.line loc.col))
 
