@@ -262,13 +262,15 @@ template <class T> template <class V> inline snakehead::Int Point<T>::snk_h_tagg
     static constexpr snakehead::Function fn_{"tagged", "boxes.py", 44};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(v), decltype(x));
+    const Point<T> self = *this;
+    SNK_ROOTS(depth_.context(), decltype(v), decltype(x), const Point<T>);
     snakehead::shadow::root<0>(snk_roots_, v);
     snakehead::shadow::root<1>(snk_roots_, x);
+    snakehead::shadow::root<2>(snk_roots_, self);
     snakehead::print(snakehead::len(snakehead::list<V>{v, v, v}));
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
-    return snakehead::own::add<1>(x * 3, n);
+    return snakehead::own::add<1>(x * 3, self.n);
 }
 template <class T> template <class V> inline double Point<T>::snk_h_tagged_mono(snakehead::type_args<double>,
                                                                                 V v, double x) const
@@ -276,14 +278,16 @@ template <class T> template <class V> inline double Point<T>::snk_h_tagged_mono(
     static constexpr snakehead::Function fn_{"tagged", "boxes.py", 44};
     SNK_FRAME(double);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(v));
+    const Point<T> self = *this;
+    SNK_ROOTS(depth_.context(), decltype(v), const Point<T>);
     snakehead::shadow::root<0>(snk_roots_, v);
+    snakehead::shadow::root<1>(snk_roots_, self);
     snakehead::print(snakehead::len(snakehead::list<V>{v, v, v}));
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::safe_point();
     // L46: return x * 3 + self.n
     double value_1{};
-    SNK_REQUIRE(snakehead::to_float(n, value_1), 46);
+    SNK_REQUIRE(snakehead::to_float(self.n, value_1), 46);
     return x * 3.0 + value_1;
 }
 

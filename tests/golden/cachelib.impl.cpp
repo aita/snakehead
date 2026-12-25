@@ -49,10 +49,10 @@ SNK_SMALL snakehead::Int Shape::area(snakehead::Int k) const
     static constexpr snakehead::Function fn_{"area", "cachelib.py", 27};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
+    const Shape self = *this;
     // L27: cache
     SNK_ROOTS(depth_.context(), snakehead::Int);
-    snakehead::Int snk_h_cached_ShapeZd_area_1 = ::snk::cachelib::snk_h_cached_ShapeZd_area(3,
-                                                                                            *this,
+    snakehead::Int snk_h_cached_ShapeZd_area_1 = ::snk::cachelib::snk_h_cached_ShapeZd_area(3, self,
                                                                                             k);
     snakehead::shadow::root<0>(snk_roots_, snk_h_cached_ShapeZd_area_1);
     SNK_CHECK(27);

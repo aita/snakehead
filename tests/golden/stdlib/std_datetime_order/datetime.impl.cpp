@@ -72,9 +72,13 @@ SNK_SMALL snakehead::str IsoCalendarDate::repr_() const
 {
     SNK_LIB_FRAME(snakehead::str);
     snakehead::Unrooted unrooted_;
+    const IsoCalendarDate self = *this;
     // L907: return f"datetime.IsoCalendarDate(year={self.year}, week={self.week}, weekday={self.weekday})"
-    snakehead::str value_1 = snakehead::format("datetime.IsoCalendarDate(year=", year, ", week=",
-                                               week, ", weekday=", weekday, ")");
+    SNK_ROOTS(snakehead::ctx(), const IsoCalendarDate);
+    snakehead::shadow::root<0>(snk_roots_, self);
+    snakehead::str value_1 = snakehead::format("datetime.IsoCalendarDate(year=", self.year,
+                                               ", week=", self.week, ", weekday=", self.weekday,
+                                               ")");
     SNK_CHECK(907);
     return value_1;
 }

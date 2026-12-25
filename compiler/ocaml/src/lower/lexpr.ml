@@ -412,6 +412,33 @@ let u64_key (l : expr) (i : expr) =
   match (l.ty, i.e) with TDict _, Widen ({ ty = TFixed k; _ } as m) when i.ty = TInt && past_int k -> Some m | _ -> None
 
 (* xs[i] proven in range (Semantic.Relations) *)
+(* A value class's value goes to a function by reference (Cnames.param_ty). Where [e] runs code of the program that may store into such a place, a module variable, an object's field,
+   an optional or a variable shared with a closure, the function is given a copy: in Python it holds the object, whatever the
+   place holds since. A list's or dict's element is read as a copy already, and a parameter is a reference its caller made so. *)
+let may_store (e : expr) =
+  let heap c = Semantic.Levels.callee_level c = Heap in
+  (match e.e with
+   | Call (Builtin _, xs, _) -> List.exists (fun (x : expr) -> match x.ty with TFunc _ -> true | _ -> false) xs || Semantic.Effects.exception_texts e <> []
+   | Call (c, _, _) -> heap c
+   | Operator (_, _, m, _, _) -> heap (Method m)
+   | _ -> false)
+  || List.exists (fun m -> heap (Method m)) (Semantic.Effects.runtime_methods e)
+
+let rec stored_place (x : expr) =
+  match x.e with
+  | Local v -> v.boxed || is_rebound v
+  | Field (o, c, _) -> (not c.value) || stored_place o
+  | UnionGet (y, _) | UnionCast y | NotNone (y, _) -> stored_place y
+  | Index (t, _) -> (match t.ty with TTuple _ -> stored_place t | _ -> false)
+  | Call (Builtin { info = { bcall = CFunc n; _ }; _ }, [ t ], _) -> String.starts_with ~prefix:"std::get<" n && stored_place t
+  | IfExp (_, a, b) -> stored_place a || stored_place b
+  | _ -> false
+
+let own_value (x : expr) c =
+  match x.ty with
+  | TClass k when k.value && stored_place x && (match c with C.Call (C.Id f, [ _ ]) -> f <> cty x.ty | _ -> true) -> C.Call (C.Id (cty x.ty), [ c ])
+  | _ -> c
+
 let unchecked_index (l : expr) (_ : expr) = An.unchecked l
 
 (* With --assert-ranges, each answer of Semantic.Relations is checked where it is used (int.hpp,
@@ -1644,7 +1671,7 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
   | Compare ((Lt | LtE | Gt | GtE) as op, ({ ty = TClass c; _ } as a), b) when c.dataclass ->
     (* the order methods: lt_, le_, gt_, ge_ of @dataclass(order=True), or a NamedTuple's tuple
        order next to it (Structural.nt_order_methods) *)
-    let pre, xs = seq fx sx [ (a, "", false); (b, "", false) ] in
+    let pre, xs = seq ~copies:(may_store e) fx sx [ (a, "", false); (b, "", false) ] in
     let ca, cb = match xs with [ x; y ] -> (x, y) | _ -> assert false in
     let m = match op with Lt -> "lt_" | LtE -> "le_" | Gt -> "gt_" | _ -> "ge_" in
     (pre, C.Call ((if c.value then C.Dot (ca, m) else C.Arrow (ca, m)), [ cb ]), KNone)
@@ -1656,7 +1683,7 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
        the operand boxed; one that may raise is tested after it. In a class with
        subclasses and an __eq__ or __ne__ of its own, the right operand's goes first when its class is a
        proper subclass of the left one's, as in CPython (snakehead::reflected) *)
-    let pre, xs = seq_k fx sx [ (a, "", false); (b, "", false) ] in
+    let pre, xs = seq_k ~copies:(may_store e) fx sx [ (a, "", false); (b, "", false) ] in
     let ca, (cb, kb) = match xs with [ (x, _); y ] -> (x, y) | _ -> assert false in
     let compare ca cb =
       if (match b.ty with TOptional _ -> true | _ -> false) then
@@ -1963,7 +1990,7 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
     let pre, c = lexpr fx sx x in
     (pre, C.Bin ((if is then "==" else "!="), c, C.Id "nullptr"), KNone)
   | Operator (sym, _, _, a, b) ->
-    let pre, xs = seq fx sx [ (a, "", false); (b, "", false) ] in
+    let pre, xs = seq ~copies:(may_store e) fx sx [ (a, "", false); (b, "", false) ] in
     (pre, C.Bin (sym, bulk_operand (List.nth xs 0), List.nth xs 1), int_k e)
 
 (* A call of a function value: the callee, then the arguments. *)
@@ -2202,10 +2229,10 @@ and lexpr_int fx sx (e : expr) : C.stmt list * C.expr =
 
 (* Operands in Python's order: those whose evaluation could be reordered
    against another become named temporaries (specification 7.5). *)
-and seq_k fx sx items = seq_by (fun ~text x -> lexpr_k fx sx ~text x) fx items
+and seq_k ?copies fx sx items = seq_by ?copies (fun ~text x -> lexpr_k fx sx ~text x) fx items
 
 (* ... each lowered by [lower] *)
-and seq_by lower fx (items : (expr * string * bool) list) : C.stmt list * (C.expr * ik) list =
+and seq_by ?(copies = false) lower fx (items : (expr * string * bool) list) : C.stmt list * (C.expr * ik) list =
   let lowered = List.map (fun (x, hint, text) -> (x, hint, lower ~text x)) items in
   let arr = Array.of_list lowered in
   let n = Array.length arr in
@@ -2257,11 +2284,11 @@ and seq_by lower fx (items : (expr * string * bool) list) : C.stmt list * (C.exp
           | _ -> (c, C.Id t) in
         pre := !pre @ [ C.s (C.Decl (temp_ty x k, t, C.Eq c)) ];
         out := (passed, k) :: !out
-      end else out := (c, k) :: !out) arr;
+      end else out := ((if copies then own_value x c else c), k) :: !out) arr;
   (!pre, List.rev !out)
 
-and seq fx sx items : C.stmt list * C.expr list =
-  let pre, xs = seq_k fx sx items in
+and seq ?copies fx sx items : C.stmt list * C.expr list =
+  let pre, xs = seq_k ?copies fx sx items in
   (pre, List.map fst xs)
 
 and lcall fx sx ~top (e : expr) callee args order : C.stmt list * C.expr =
@@ -2487,7 +2514,8 @@ and lcall_places fx sx callee params (args : expr list) order =
   let items = List.map (fun i ->
       let hint = match List.nth_opt params i with Some "self" | None -> "" | Some p -> Semantic.Names.cpp p in
       (arr.(i), hint, text)) rest_order in
-  let pre_args, cargs_eval = seq_k fx sx items in
+  let copies = may_store { e = Call (callee, args, order); ty = TNone; loc = Syntax.Ast.no_loc } in
+  let pre_args, cargs_eval = seq_k ~copies fx sx items in
   let by_param = Array.make (Array.length arr) (C.Id "", KNone) in
   List.iteri (fun k i -> by_param.(i) <- List.nth cargs_eval k) rest_order;
   let pre_recv, recv = match recv with

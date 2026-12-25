@@ -39,26 +39,28 @@ snakehead::Int Grid::_cached_functools_cache_methods_4_Grid_ways(snakehead::Int 
     static constexpr snakehead::Function fn_{"ways", "functools_cache_methods.py", 13};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER_POLL();
-    if (x >= w || y >= h) {
+    const Grid self = *this;
+    if (x >= self.w || y >= self.h) {
         return 0;
     }
-    SNK_ROOTS(depth_.context(), decltype(x), decltype(y), snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(x), decltype(y), const Grid, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, x);
     snakehead::shadow::root<1>(snk_roots_, y);
+    snakehead::shadow::root<2>(snk_roots_, self);
     if (snakehead::py_eq(std::pair<snakehead::Int, snakehead::Int>{x, y}, std::pair<snakehead::Int,
-                         snakehead::Int>{w - 1, h - 1})) {
+                         snakehead::Int>{self.w - 1, self.h - 1})) {
         return 1;
     }
     snakehead::shadow::safe_point();
     // L19: return self.ways(x + 1, y) + self.ways(x, y + 1)
     snakehead::Int snk_h_cached_GridZd_ways_1 = ::snk::functools_cache_methods::snk_h_cached_GridZd_ways(4,
-                                                                                                         *this,
+                                                                                                         self,
                                                                                                          x + 1,
                                                                                                          y);
-    snakehead::shadow::root<2>(snk_roots_, snk_h_cached_GridZd_ways_1);
+    snakehead::shadow::root<3>(snk_roots_, snk_h_cached_GridZd_ways_1);
     SNK_CHECK(19);
     snakehead::Int snk_h_cached_GridZd_ways_2 = ::snk::functools_cache_methods::snk_h_cached_GridZd_ways(4,
-                                                                                                         *this,
+                                                                                                         self,
                                                                                                          x,
                                                                                                          y + 1);
     SNK_CHECK(19);
@@ -71,10 +73,11 @@ SNK_SMALL snakehead::Int Grid::ways(snakehead::Int x, snakehead::Int y) const
     static constexpr snakehead::Function fn_{"ways", "functools_cache_methods.py", 13};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
+    const Grid self = *this;
     // L13: cache
     SNK_ROOTS(depth_.context(), snakehead::Int);
     snakehead::Int snk_h_cached_GridZd_ways_1 = ::snk::functools_cache_methods::snk_h_cached_GridZd_ways(4,
-                                                                                                         *this,
+                                                                                                         self,
                                                                                                          x,
                                                                                                          y);
     snakehead::shadow::root<0>(snk_roots_, snk_h_cached_GridZd_ways_1);
@@ -90,25 +93,30 @@ SNK_SMALL snakehead::str Grid::_cached_functools_cache_methods_4_Grid_name(snake
     static constexpr snakehead::Function fn_{"name", "functools_cache_methods.py", 21};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(p), decltype(n), snakehead::str, snakehead::str);
+    const Grid self = *this;
+    SNK_ROOTS(depth_.context(), decltype(p), decltype(n), const Grid, snakehead::str,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, p);
     snakehead::shadow::root<1>(snk_roots_, n);
-    snakehead::print("name", *this, p, n);
+    snakehead::shadow::root<2>(snk_roots_, self);
+    snakehead::print("name", self, p, n);
     snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::shadow::root<0>(snk_roots_, p);
+    snakehead::shadow::root<2>(snk_roots_, self);
     SNK_CHECK(23);
     snakehead::shadow::safe_point();
     // L24: return f"{p}{self.w}x{self.h}" * n
-    snakehead::str value_1 = snakehead::format(p, w, "x", h);
-    snakehead::shadow::root<2>(snk_roots_, value_1);
+    snakehead::str value_1 = snakehead::format(p, self.w, "x", self.h);
+    snakehead::shadow::root<3>(snk_roots_, value_1);
     snakehead::shadow::root<0>(snk_roots_, p);
     snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(24);
     snakehead::shadow::safe_point();
     snakehead::str value_2 = value_1 * n;
-    snakehead::shadow::root<3>(snk_roots_, value_2);
+    snakehead::shadow::root<4>(snk_roots_, value_2);
     snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(24);
     snakehead::shadow::safe_point();
     return value_2;
@@ -120,10 +128,11 @@ SNK_SMALL snakehead::str Grid::name(snakehead::str p, snakehead::Int n) const
     static constexpr snakehead::Function fn_{"name", "functools_cache_methods.py", 21};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
+    const Grid self = *this;
     // L21: lru_cache(maxsize=2)
     SNK_ROOTS(depth_.context(), snakehead::str);
     snakehead::str snk_h_cached_GridZd_name_1 = ::snk::functools_cache_methods::snk_h_cached_GridZd_name(4,
-                                                                                                         *this,
+                                                                                                         self,
                                                                                                          p,
                                                                                                          n);
     snakehead::shadow::root<0>(snk_roots_, snk_h_cached_GridZd_name_1);
@@ -148,7 +157,8 @@ SNK_SMALL void Grid::show() const
     static constexpr snakehead::Function fn_{"show", "functools_cache_methods.py", 26};
     SNK_FRAME(void);
     SNK_ENTER();
-    ::snk::functools_cache_methods::snk_h_cached_GridZd_show(2, *this);
+    const Grid self = *this;
+    ::snk::functools_cache_methods::snk_h_cached_GridZd_show(2, self);
     SNK_CHECK(26);
     snakehead::shadow::safe_point();
 }
