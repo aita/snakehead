@@ -659,6 +659,16 @@ int dview_kind(const Object* o);
 using snakehead::detail::Few;   // (few.hpp)
 using Names = Few<std::string_view>;
 const Names no_names;
+#if SNAKEHEAD_VM_BORDER
+// "name/k1,k2", as a call with keywords is written
+std::string with_names(std::string_view name, const Names& kws)
+{
+    std::string s(name);
+    for (std::size_t i = 0; i < kws.size(); i++)
+        s += (i == 0 ? "/" : ",") + std::string(kws[i]);
+    return s;
+}
+#endif
 
 const VClass* script_class(Word w);
 const Func* find_method(const VClass* c, std::string_view name);
@@ -698,6 +708,7 @@ bool is_namedtuple_w(Word w);
 
 bool hash_of(Word w, std::int64_t* out, const char** bad)
 {
+    SNAKEHEAD_VM_DEFER(foreign(w), hash_foreign(w, out))
     if (nested_check())
         return true;
     switch (any_kind(w)) {
@@ -2369,6 +2380,7 @@ bool view_compare(DOp op, Word a, Word b)
 // a op b, and a op= b (inplace: only its error's text differs; dyn_inplace has what changes a)
 Word dyn_binary(DOp op, Word a, Word b, bool inplace = false)
 {
+    SNAKEHEAD_VM_DEFER(foreign(a) || foreign(b), defer(op, {}, {a, b}))
     if (op == DOp::Mod && any_kind(a) == A_OBJ && a.p->type == &StrObject::gc_type) {
         b = as_tuple_w(b);
         if (raised())
@@ -2512,6 +2524,7 @@ Word dyn_binary(DOp op, Word a, Word b, bool inplace = false)
 // object's __iadd__ and the rest, else a op b
 Word dyn_inplace(DOp op, Word a, Word b)
 {
+    SNAKEHEAD_VM_DEFER(foreign(a) || foreign(b), defer(static_cast<DOp>(static_cast<int>(op) + static_cast<int>(DOp::IAdd)), {}, {a, b}))
     const bool list_a = any_kind(a) == A_OBJ && is_any_list(a.p);
     if (Word r; list_a && op == DOp::Add && dunder(b, "__radd__", &a, 1, &r))
         return r;
@@ -2568,6 +2581,7 @@ int ranges_or_views_equal(Word a, Word b)
 
 bool dyn_compare(DOp op, Word a, Word b)
 {
+    SNAKEHEAD_VM_DEFER((foreign(a) || foreign(b)) && op != DOp::Is && op != DOp::IsNot, defer_truth(op, {a, b}))
     if ((op == DOp::Is || op == DOp::IsNot) && is_field_list(a) != is_field_list(b)) {
         const Word typed = is_field_list(a) ? a : b, other = is_field_list(a) ? b : a;
         if (any_kind(other) == A_OBJ && other.p != nullptr && is_any_list(other.p))
@@ -2651,6 +2665,7 @@ void dyn_setitem(Word v, Word key, Word x);
 
 bool dyn_contains(Word c, Word x)
 {
+    SNAKEHEAD_VM_DEFER(foreign(c), defer_truth(DOp::Contains, {x, c}))
     const Word item = is_bytes_w(c) ? indexed(x) : x;
     if (raised())
         return false;
@@ -2788,6 +2803,7 @@ constexpr snakehead::dyn::BytesHost bytes_host{
 
 Word dyn_getitem(Word v, Word key)
 {
+    SNAKEHEAD_VM_DEFER(foreign(v), defer(DOp::GetItem, {}, {v, key}))
     if (Word members; enum_members(v, &members))
         return dyn_getitem(members, key);
     if (script_class(v) == nullptr && !is_dict_w(v))
@@ -2848,6 +2864,7 @@ Word dyn_getitem(Word v, Word key)
 
 void dyn_setitem(Word v, Word key, Word x)
 {
+    SNAKEHEAD_VM_DEFER(foreign(v), (void)defer(DOp::SetItem, {}, {v, key, x}))
     if (any_kind(v) == A_OBJ && is_any_list(v.p)) {
         key = indexed(key);
         std::int64_t i = raised() ? 0 : position_of(key);
@@ -2931,6 +2948,7 @@ bool takes_keys(Word v, const char* method)
 
 Word dyn_getslice(Word v, Word lo, Word hi, Word st)
 {
+    SNAKEHEAD_VM_DEFER(foreign(v), defer(DOp::GetSlice, {}, {v, lo, hi, st}))
     if (Word text; enum_prim(v, true, &text))
         return dyn_getslice(text, lo, hi, st);   // (a StrEnum's member's is its str's)
     const Int step = slice_step(st);
@@ -2970,6 +2988,7 @@ Word dyn_getslice(Word v, Word lo, Word hi, Word st)
 
 void dyn_setslice(Word v, Word lo, Word hi, Word st, Word x)
 {
+    SNAKEHEAD_VM_DEFER(foreign(v), (void)defer(DOp::SetSlice, {}, {v, lo, hi, st, x}))
     if (any_kind(v) == A_OBJ && is_any_list(v.p)) {
         const Int step = slice_step(st);
         if (raised())
@@ -3008,6 +3027,7 @@ void dyn_setslice(Word v, Word lo, Word hi, Word st, Word x)
 
 void dyn_delitem(Word v, Word key)
 {
+    SNAKEHEAD_VM_DEFER(foreign(v), (void)defer(DOp::DelItem, {}, {v, key}))
     if (any_kind(v) == A_OBJ && is_list_object(v.p)) {
         key = indexed(key);
         std::int64_t i = raised() ? 0 : position_of(key);
@@ -3046,6 +3066,7 @@ void dyn_delitem(Word v, Word key)
 
 void dyn_delslice(Word v, Word lo, Word hi, Word st)
 {
+    SNAKEHEAD_VM_DEFER(foreign(v), (void)defer(DOp::DelSlice, {}, {v, lo, hi, st}))
     if (any_kind(v) == A_OBJ && is_list_object(v.p)) {
         const Int step = slice_step(st);
         if (raised())
@@ -3072,6 +3093,7 @@ void dyn_delslice(Word v, Word lo, Word hi, Word st)
 
 std::int64_t dyn_len(Word v)
 {
+    SNAKEHEAD_VM_DEFER(foreign(v), defer_len(v))
     if (anyw::is_ref(v)) {   // what most values are, by their type alone
         if (v.p->type == &ListObject<Word>::gc_type)
             return static_cast<std::int64_t>(static_cast<ListObject<Word>*>(v.p)->items.size());
@@ -3443,6 +3465,7 @@ std::vector<std::string> attribute_names(Word v, bool methods)
 
 Word dyn_getattr(Word v, std::string_view name)
 {
+    SNAKEHEAD_VM_DEFER(foreign(v), defer(DOp::GetAttr, name, {v}))
     if (is_typebox(v)) {
         Word w;
         if (type_getattr(v, name, &w))
@@ -3496,6 +3519,7 @@ Word dyn_getattr(Word v, std::string_view name)
 // (put: of an object being made, as object.__setattr__: a frozen one's too)
 void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
 {
+    SNAKEHEAD_VM_DEFER(foreign(v), (void)defer(DOp::SetAttr, name, {v, x}))
     if (const VClass* c = script_class(v)) {
         if (!put && c->namedtuple)
             return snakehead::dyn::namedtuple_set_error(short_name(c), name, field_of(c, name) >= 0, has_method(v, name));
@@ -4351,6 +4375,7 @@ bool namedtuple_method(const VClass* c, Word* args, std::uint32_t n, std::string
 // args[0].name(args[1]...), the last arguments by the keywords kws
 Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const Names& kws)
 {
+    SNAKEHEAD_VM_DEFER(foreign(args[0]), defer(DOp::CallMethod, with_names(name, kws), args, n))
     const Word v = args[0];
     // the commonest calls, the number of their arguments right, before the checks of the others
     if (any_kind(v) == A_OBJ && kws.empty()) {
@@ -4912,6 +4937,7 @@ Word new_dyniter(Word src, DynIterKind kind, std::int64_t index)
 // over it
 Word dyn_iter(Word v, bool stepped)
 {
+    SNAKEHEAD_VM_DEFER(foreign(v), iter_foreign(v))
     if (is_dyniter(v))
         return v;
     if (Word members; enum_members(v, &members))
@@ -5055,6 +5081,7 @@ bool dyn_step(DynIter* it, Word* out)
         return true;
     case DI_GETITEM:
     case DI_NEXT: {
+        SNAKEHEAD_VM_DEFER(foreign(it->src), next_foreign(it->src, out))
         if (it->index < 0)
             return false;
         const Func* f = find_method(script_class(it->src), it->kind == DI_NEXT ? "__next__" : "__getitem__");
@@ -5168,6 +5195,7 @@ bool dyn_step(DynIter* it, Word* out)
 // the list a for loop of dynamic code walked before DynIter, and list(x)
 Word dyn_aslist(Word v)
 {
+    SNAKEHEAD_VM_DEFER(foreign(v), list_of_foreign(v))
     const AnyKind k = any_kind(v);
     if (k == A_OBJ && is_list_object(v.p))
         return wp(any_list_of(v.p));
@@ -5222,6 +5250,7 @@ Word dyn_aslist(Word v)
 // list between them.
 Word dyn_unpack(Word v, std::string_view count)
 {
+    SNAKEHEAD_VM_DEFER(foreign(v), dyn_unpack(list_of_foreign(v), count))
     if (count.size() == 1 && is_tuple_w(v) && tuple_size(v.p) == count[0] - '0')   // (as many values as targets, under ten)
         return v;
     const std::size_t star = count.find('*');
@@ -5389,6 +5418,7 @@ void dyn_sort(Object* xs, Word key, bool reverse)
 Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names& kws);
 Word dyn_builtin(std::string_view spec, Word* x, std::uint32_t n)
 {
+    SNAKEHEAD_VM_DEFER(any_foreign(x, n), builtin_foreign(spec, x, n))
     if (n == 2 && (spec == "min" || spec == "max")) {   // of two ints or two floats
         const bool less = spec == "min";
         if (anyw::is_int48(x[0]) && anyw::is_int48(x[1])) {
@@ -6153,6 +6183,7 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
 
 Word dyn_unary(DOp op, Word v)
 {
+    SNAKEHEAD_VM_DEFER(foreign(v), defer(op, {}, {v}))
     snakehead::Any x = to_any(v), r;
     if (snakehead::dyn::unary(op, x, r))
         return from_any(r);
@@ -6170,6 +6201,7 @@ Word dyn_unary(DOp op, Word v)
 // DYN: R[A] = op(R[B], ..., R[B+C-1]), the operation and its name (K[name - 1]) in W
 Word dyn_exec(DOp op, std::string_view name, Word* x, std::uint32_t n)
 {
+    SNAKEHEAD_VM_DEFER((op == DOp::Int || op == DOp::Float || op == DOp::Format || op == DOp::Next) && foreign(x[0]), raw_result(op, defer(op, name, x, n)))
     switch (op) {
     case DOp::Add: case DOp::Sub: case DOp::Mul: case DOp::MatMul: case DOp::TrueDiv: case DOp::FloorDiv:
     case DOp::Mod: case DOp::Pow: case DOp::LShift: case DOp::RShift: case DOp::And: case DOp::Or: case DOp::Xor:
@@ -6304,6 +6336,7 @@ Word dyn_exec(DOp op, std::string_view name, Word* x, std::uint32_t n)
 // x[0](x[1]...), the last arguments by the keywords kws
 Word dyn_call_any(Word* x, std::uint32_t n, const Names& kws)
 {
+    SNAKEHEAD_VM_DEFER(foreign(x[0]), defer(DOp::Call, with_names("call:", kws), x, n))
     if (any_kind(x[0]) == A_OBJ && x[0].p->type == &fn_class_gctype())
         return dyn_call_value(x[0], x + 1, n - 1, kws);
     if (is_native_bound(x[0])) {

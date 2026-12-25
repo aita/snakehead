@@ -300,6 +300,7 @@ python tests/analyses_test.py [--compiled]          # compiler/python/: the anal
 python tests/selfhost_test.py [--compiled]          # compiler/python/: the ports (the C++ printer, the effects pass, a part of the VM's
                                                     # generator) give what the OCaml ones give, byte for byte
 python tests/vm_test.py [--corpus] [--repl]         # the register VM against CPython; the REPL's sessions (--repl: those alone)
+python tests/border_test.py [--release]             # a program compiled to C++ with the VM in it: values passed both ways
 python tests/repl_tty_test.py [NAME ...] [--show]   # the REPL in a pseudo-terminal: keys typed, the screen compared (not on Windows)
 python tests/fuzz/fuzz.py --seeds 0:100 --out DIR [--target vm] [--target dev] [--target release] [--jobs N]
                                                     # random well-typed programs (tests/fuzz/gen.py) on CPython and on each target: a

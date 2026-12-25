@@ -159,6 +159,7 @@ JOBS = [
         py("tests/vm_test.py"),
         py("tests/io_test.py"),
         py("tests/repl_tty_test.py"),
+        py("tests/border_test.py"),
     ]),
     # the forms to distribute, and what they are packed in: one shvm for both (AppImage's runtime is fetched)
     Job("ship-linux", FULL, SHIP, [py("tests/build_kinds_test.py", "--pack")]),

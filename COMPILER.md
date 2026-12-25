@@ -117,7 +117,7 @@ experiment (made to measure, not a part of a release); dropped.
 | The host API: containers, operators, parameters | built | [docs/design/host-api.md](docs/design/host-api.md) |
 | snakehead.ffi in the register VM: what it would take | proposed | [docs/design/ffi.md](docs/design/ffi.md) |
 | Loading libraries while a program runs: C libraries, bytecode modules, development DLLs | decided, for 0.4 | [docs/design/loading.md](docs/design/loading.md) |
-| A compiled program that holds the VM: the border between the two, the VM on the desktop's collector | proposed | [docs/design/vm-in-programs.md](docs/design/vm-in-programs.md) |
+| A compiled program that holds the VM: the border between the two, the VM on the desktop's collector | built in part | [docs/design/vm-in-programs.md](docs/design/vm-in-programs.md) |
 | Standard modules over C libraries: zlib, sqlite3, hashlib, bz2, lzma, zstd | built in part | [docs/design/native-libs.md](docs/design/native-libs.md) |
 | Files and the operating system | built | [docs/design/files.md](docs/design/files.md) |
 | subprocess (Windows: not built) | built in part | [docs/design/subprocess.md](docs/design/subprocess.md) |

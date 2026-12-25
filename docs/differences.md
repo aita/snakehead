@@ -225,6 +225,9 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   This holds for a list in a list or in a tuple too, and for one that a typed function, method, property or
   generator gives; one in a typed dict (`dict[str, list[int]]`) or given to a callback refuses the change with a
   `TypeError`.
+  In the VM a list in a tuple that a typed field holds as a union (`self.g: tuple[list[int], int] | int`) refuses it too:
+  `b.g[0].append(9)` in dynamic code is a `TypeError` (`'append' of a 'list' is not supported in dynamic code yet`), where
+  CPython appends. Reading it shows what the list has now. On the C++ path reading such a field is already the `TypeError`.
 - A list made by dynamic code and given where a hint says `list[int]` (an argument, a field, an item of a
   `list[list[int]]`) cannot become a list of ints in place: typed code has a new one. By what typed code does with it:
   - it only reads it: no difference;

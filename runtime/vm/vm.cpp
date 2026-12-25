@@ -67,6 +67,9 @@ import snakehead;
 
 #include "../src/few.hpp"
 #include "vm_host.hpp"
+#if SNAKEHEAD_VM_BORDER
+#include "border.hpp"
+#endif
 // the natives of the standard modules over C libraries that shvm was built with
 constinit snakehead::vm::host::Natives* snakehead::vm::host::added_natives = nullptr;
 
@@ -327,6 +330,17 @@ template <>
 inline std::uint32_t from_w<std::uint32_t>(Word w) { return static_cast<std::uint32_t>(iv(w).value()); }
 template <>
 inline float from_w<float>(Word w) { return static_cast<float>(w.f); }
+#if SNAKEHEAD_VM_BORDER
+// A list of Anys that the program that holds this VM shares: the runtime's (border.inc), an element converted at each use
+namespace {
+Word back(const snakehead::Any& a);
+snakehead::Any over(Word w);
+}
+inline Word to_w(const snakehead::Any& a) { return back(a); }
+template <>
+inline snakehead::Any from_w<snakehead::Any>(Word w) { return over(w); }
+inline bool is_shared_list(const Object* o) { return o->type == &ListObject<snakehead::Any>::gc_type; }
+#endif
 
 template <class T>
 inline list<T> list_at(Object* o) { return list<T>::of_object(static_cast<ListObject<T>*>(o)); }
@@ -353,6 +367,10 @@ again:
         return f(list_at<bool>(o));
     if (t == &ListObject<Object*>::gc_type)
         return f(list_at<Object*>(o));
+#if SNAKEHEAD_VM_BORDER
+    if (is_shared_list(o))
+        return f(list_at<snakehead::Any>(o));
+#endif
 #if SNAKEHEAD_VM_NARROW_LISTS
     if (t == &ListObject<std::uint8_t>::gc_type)
         return f(list_at<std::uint8_t>(o));
@@ -3087,6 +3105,27 @@ struct CompareDepth {
             snakehead::raise_recursion();
     }
 };
+#if SNAKEHEAD_VM_BORDER
+// An object of the program that holds this VM, and the operations on one, which are the runtime's (border.inc)
+bool foreign(Word w);
+bool any_foreign(const Word* x, std::uint32_t n);
+Word defer(snakehead::dyn::Op op, std::string_view name, const Word* x, std::uint32_t n);
+Word defer(snakehead::dyn::Op op, std::string_view name, std::initializer_list<Word> x);
+bool defer_truth(snakehead::dyn::Op op, std::initializer_list<Word> x);
+std::int64_t defer_len(Word v);
+Word raw_result(snakehead::dyn::Op op, Word r);
+bool hash_foreign(Word w, std::int64_t* out);
+std::string text_foreign(Word w, bool as_str);
+Word iter_foreign(Word v);
+bool next_foreign(Word it, Word* out);
+Word list_of_foreign(Word v);
+Word builtin_foreign(std::string_view spec, const Word* x, std::uint32_t n);
+#define SNAKEHEAD_VM_DEFER(is, ...) \
+    if (is) [[unlikely]]             \
+        return __VA_ARGS__;
+#else
+#define SNAKEHEAD_VM_DEFER(is, ...)
+#endif
 bool any_truth(Word w);
 inline std::int64_t tuple_size(const Object* o);
 // which of a union's named members (TypeDesc::items) the Any w holds: its type's index, or -1
@@ -4273,7 +4312,7 @@ Word any_of_element(Object* o, std::int64_t i)
         else if constexpr (std::is_integral_v<T>)
             return box_int(static_cast<std::int64_t>(x));
         else
-            return wp(x);
+            return to_w(x);
     });
 }
 
@@ -4299,6 +4338,7 @@ bool own_object_text(std::string& out, const snakehead::Any& a)
 // (as text_of: "" with an exception pending)
 std::string any_text(Word w, bool as_str_)
 {
+    SNAKEHEAD_VM_DEFER(foreign(w), text_foreign(w, as_str_))
     if (nested_check())
         return {};
     switch (any_kind(w)) {
@@ -4346,7 +4386,7 @@ std::string any_text(Word w, bool as_str_)
                 else if constexpr (std::is_integral_v<T>)
                     s += to_text(Int(static_cast<std::int64_t>(x)));
                 else
-                    s += any_text(wp(x), false);
+                    s += any_text(to_w(x), false);
             }
         });
         return s + "]";
@@ -4660,6 +4700,7 @@ const Func* find_method(const VClass* c, std::string_view name);
 // (false too with an exception pending)
 bool any_equal(Word a, Word b)
 {
+    SNAKEHEAD_VM_DEFER(foreign(a) || foreign(b), defer_truth(snakehead::dyn::Op::Eq, {a, b}))
     if (nested_check())
         return false;
     // an enum's member: one of its type at its position; an IntEnum's or a StrEnum's as its value
@@ -4772,6 +4813,7 @@ bool any_equal(Word a, Word b)
 
 bool any_truth(Word w)
 {
+    SNAKEHEAD_VM_DEFER(foreign(w), defer_truth(snakehead::dyn::Op::Truth, {w}))
     switch (any_kind(w)) {
     case A_NONE: return false;
     case A_BOOL: return w.u == anyw::true_;
@@ -6093,6 +6135,9 @@ SNAKEHEAD_COLD void print_before(const Word* regs, std::uint32_t at, const std::
 }
 
 #include "dynamic.inc"
+#if SNAKEHEAD_VM_BORDER
+#include "border.inc"
+#endif
 
 // The last value the prompt showed, in the variable the host reads as `_` ("repl.$last")
 void keep_shown(Word v, const Image* im, std::uint32_t t)
@@ -7566,8 +7611,20 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
             R[a] = wp(l);
             break;
         }
+#if SNAKEHEAD_VM_BORDER   // (a list that code without a test takes for one of Words may be the program's by now)
+#define SH_SHARED_LIST(T, o, ...)                    \
+    if constexpr (std::is_same_v<T, Word>)           \
+        if (is_shared_list(o)) [[unlikely]] {        \
+            __VA_ARGS__;                             \
+            VM_RAISED();                             \
+            break;                                   \
+        }
+#else
+#define SH_SHARED_LIST(T, o, ...)
+#endif
 #define SH_LIST_OPS(SUFFIX, T)                                                                         \
     VM_CASE(LGET##SUFFIX) {                                                                            \
+        SH_SHARED_LIST(T, R[opB(ins)].p, const Word s_ = list_get_checked(R[opB(ins)].p, iv(R[opC(ins)])); if (!raised()) R[a] = s_) \
         T v_ = snakehead::unfilled<T>();                                                               \
         if (!list_at<T>(R[opB(ins)].p).item(iv(R[opC(ins)]), v_)) [[unlikely]]                         \
             return {false, {}};                                                                        \
@@ -7575,10 +7632,13 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
         break;                                                                                         \
     }                                                                                                  \
     VM_CASE(LSET##SUFFIX)                                                                              \
+        SH_SHARED_LIST(T, R[a].p, list_set_checked(R[a].p, iv(R[opB(ins)]), R[opC(ins)]))              \
         if (!list_at<T>(R[a].p).put(iv(R[opB(ins)]), from_w<T>(R[opC(ins)]))) [[unlikely]]             \
             return {false, {}};                                                                        \
         break;                                                                                         \
-    VM_CASE(LAPPEND##SUFFIX) list_at<T>(R[a].p).append(from_w<T>(R[opB(ins)]));                        \
+    VM_CASE(LAPPEND##SUFFIX)                                                                           \
+        SH_SHARED_LIST(T, R[a].p, list_append(R[a].p, R[opB(ins)]))                                    \
+        list_at<T>(R[a].p).append(from_w<T>(R[opB(ins)]));                        \
         if constexpr (snakehead::detail::Lendable<T>)                                                  \
             VM_RAISED();                                                                               \
         break;
@@ -7588,6 +7648,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
         SH_LIST_OPS(B, bool)
         SH_LIST_OPS(R, Object*)
 #undef SH_LIST_OPS
+#undef SH_SHARED_LIST
         // a list of any kind, found from its object (a fixed-width type's at its width)
         VM_CASE(LGETV) { const Word v_ = list_get_checked(R[opB(ins)].p, iv(R[opC(ins)])); VM_RAISED(); R[a] = v_; } VM_NEXT;
         VM_CASE(LSETV) list_set_checked(R[a].p, iv(R[opB(ins)]), R[opC(ins)]); VM_RAISED(); VM_NEXT;
@@ -8792,5 +8853,22 @@ void repl(bool (*read)(void* data, std::uint8_t* buf, std::size_t n), void* data
         flush_stream(Stream::out);
     }
 }
+
+#if SNAKEHEAD_VM_BORDER
+namespace border {
+const char* load(const std::uint8_t* bytes, std::size_t size)
+{
+    Image* im = nullptr;
+    if (const char* wrong = vm::load(bytes, size, &im))
+        return wrong;
+    return vm::run(im, false) == 0 ? nullptr : "its top level ended by an exception";
+}
+snakehead::Any function(const char* name)
+{
+    const Func* const f = find_named(linker.funcs, name);
+    return f == nullptr ? snakehead::Any() : over(wp(new_fn(f, nullptr, 0)));
+}
+}  // namespace border
+#endif
 
 }  // namespace snakehead::vm
