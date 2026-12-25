@@ -140,57 +140,53 @@ f 540 550 159 <lambda>
 552 160 print([v.name for v in map(lambda n: (churn(20), n)[1], [Node("p"), Node("q")])])
 f 553 560 160 <lambda>
 563 121 def main():
-575 122 for r in range(3):
-613 123 box["n"] = Node("recv" + str(r))
-620 124 print(box["n"].alone())
-626 125 box["n"] = Node("recv" + str(r))
-634 126 print(box["n"].swap(Node("other" + str(r))))
-644 127 box["n"] = Node("args" + str(r))
-653 128 print(box["n"].many(Node("a"), Node("b"), Node("c"), last="L", k=Node("k"), j=Node("j")))
-676 129 box["n"] = Node("spread" + str(r))
-685 130 print(box["n"].many(*[Node("a"), Node("b")], **{"k": Node("k"), "j": Node("j")}))
-711 131 box["n"] = Node("dflt" + str(r))
-719 132 print(box["n"].defaulted(Node("a")))
-727 133 box["n"] = Node("dflt" + str(r))
-735 134 print(box["n"].defaulted(c="C" + str(r), a=Node("a")))
-747 135 box["n"] = Node("call" + str(r))
-755 136 print(box["n"](Node("x")))
-763 137 box["n"] = Node("bound" + str(r)).alone
-g 771
-772 137 box["n"] = Node("bound" + str(r)).alone
-775 138 print(box["n"]())
-780 139 box["n"] = Node("bound" + str(r)).swap
-g 788
-789 139 box["n"] = Node("bound" + str(r)).swap
-792 140 print(box["n"](Node("x")))
-800 141 box["n"] = closure("clo" + str(r))
-807 142 print(box["n"](Node("x")))
-815 143 box["n"] = closure("clo" + str(r))
-822 144 print(box["n"](y=[r], x=Node("x")))
-832 145 box["n"] = keeper("keep" + str(r))
-839 146 print(box["n"](Node("a"), Node("b"), k=Node("k")))
-854 147 box["n"] = keeper("keep" + str(r))
-861 148 print(box["n"](*[Node("a"), Node("b")], **{"k": Node("k")}))
-883 149 print(armed("fire" + str(r)).fire())
-891 150 h = armed("self" + str(r))
-895 151 print(h.f(h, Node("y")))
-901 152 print(h.drop(Node("z")))
-907 153 box["n"] = raises("up" + str(r))
-930 154 try:
-932 155 box["n"](Node("x"))
-l 931 938
-939 157 churn(40)
-941 158 print(e)
-l 939 943
-947 159 print(sorted([Node("b"), Node("a")], key=lambda n: (churn(20), n.name)[1])[0].name)
-g 958
-959 159 print(sorted([Node("b"), Node("a")], key=lambda n: (churn(20), n.name)[1])[0].name)
-966 160 print([v.name for v in map(lambda n: (churn(20), n)[1], [Node("p"), Node("q")])])
-g 972
-973 160 print([v.name for v in map(lambda n: (churn(20), n)[1], [Node("p"), Node("q")])])
-f 564 993 121 main
-996 0 
-1003 7 box = {}
-1006 163 main()
-f 997 1007 1 <module>
-1011 0 
+577 122 for r in range(3):
+615 123 box["n"] = Node("recv" + str(r))
+622 124 print(box["n"].alone())
+628 125 box["n"] = Node("recv" + str(r))
+636 126 print(box["n"].swap(Node("other" + str(r))))
+646 127 box["n"] = Node("args" + str(r))
+655 128 print(box["n"].many(Node("a"), Node("b"), Node("c"), last="L", k=Node("k"), j=Node("j")))
+678 129 box["n"] = Node("spread" + str(r))
+687 130 print(box["n"].many(*[Node("a"), Node("b")], **{"k": Node("k"), "j": Node("j")}))
+713 131 box["n"] = Node("dflt" + str(r))
+721 132 print(box["n"].defaulted(Node("a")))
+729 133 box["n"] = Node("dflt" + str(r))
+737 134 print(box["n"].defaulted(c="C" + str(r), a=Node("a")))
+749 135 box["n"] = Node("call" + str(r))
+757 136 print(box["n"](Node("x")))
+765 137 box["n"] = Node("bound" + str(r)).alone
+773 138 print(box["n"]())
+778 139 box["n"] = Node("bound" + str(r)).swap
+786 140 print(box["n"](Node("x")))
+794 141 box["n"] = closure("clo" + str(r))
+801 142 print(box["n"](Node("x")))
+809 143 box["n"] = closure("clo" + str(r))
+816 144 print(box["n"](y=[r], x=Node("x")))
+826 145 box["n"] = keeper("keep" + str(r))
+833 146 print(box["n"](Node("a"), Node("b"), k=Node("k")))
+848 147 box["n"] = keeper("keep" + str(r))
+855 148 print(box["n"](*[Node("a"), Node("b")], **{"k": Node("k")}))
+877 149 print(armed("fire" + str(r)).fire())
+885 150 h = armed("self" + str(r))
+889 151 print(h.f(h, Node("y")))
+895 152 print(h.drop(Node("z")))
+901 153 box["n"] = raises("up" + str(r))
+924 154 try:
+926 155 box["n"](Node("x"))
+l 925 932
+933 157 churn(40)
+935 158 print(e)
+l 933 937
+941 159 print(sorted([Node("b"), Node("a")], key=lambda n: (churn(20), n.name)[1])[0].name)
+g 952
+953 159 print(sorted([Node("b"), Node("a")], key=lambda n: (churn(20), n.name)[1])[0].name)
+960 160 print([v.name for v in map(lambda n: (churn(20), n)[1], [Node("p"), Node("q")])])
+g 966
+967 160 print([v.name for v in map(lambda n: (churn(20), n)[1], [Node("p"), Node("q")])])
+f 564 987 121 main
+990 0 
+997 7 box = {}
+1000 163 main()
+f 991 1001 1 <module>
+1005 0 

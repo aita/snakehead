@@ -631,7 +631,8 @@ and check_display fs ?expected (e : A.expr) : expr =
       (* a and b of dynamic code: the first operand that decides, as CPython gives it (each
          later operand evaluated only while the earlier ones have not decided) *)
       let res = new_var Hidden.boolop TAny in
-      res.cname_ <- Hidden.boolop_cpp loc;
+      let inner = match vs with { A.desc = A.BoolOp _; loc = first; _ } :: _ -> first.line = loc.line && first.col = loc.col | _ -> false in
+      res.cname_ <- Hidden.boolop_cpp ~inner loc;
       let cur = mk (Local res) TAny loc in
       let rec chain = function
         | [] -> []
