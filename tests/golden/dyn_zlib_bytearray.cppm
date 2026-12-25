@@ -19,7 +19,7 @@ import zlib;
 namespace snk::dyn_zlib_bytearray {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::bytes;
+using py::Any, py::Int, py::Object, py::bytearray, py::bytes, py::dict, py::str;
 
 }  // namespace snk::dyn_zlib_bytearray
 
@@ -30,7 +30,7 @@ struct Png : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any buf{};
-    Any parts{};
+    dict<str, bytearray> parts{};
     Any dyn_attrs_{};
 
     // L10: def __init__(self):
@@ -78,7 +78,9 @@ void snk_h_start();
 // the names of class Png for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Png_fields_[] = {
     py::dyn::any_field("buf", [](Object* o) -> Any* { return &static_cast<Png*>(o)->buf; }),
-    py::dyn::any_field("parts", [](Object* o) -> Any* { return &static_cast<Png*>(o)->parts; }),
+    {"parts",
+        [](Object*) -> Any { return py::dyn::not_supported(
+        "reading the attribute 'parts' of a 'Png'"), Any(); }, nullptr},
 };
 inline const py::dyn::Param snk_dyn_Png_params1_[] = {{"tag", 0, false}, {"data", 0, false}};
 inline const py::dyn::Method snk_dyn_Png_methods_[] = {

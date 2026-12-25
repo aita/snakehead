@@ -41,6 +41,11 @@ let bound : (string * string, bound) Hashtbl.t = Hashtbl.create 32
 type reach = Read of string | Set of string | Called of string | Value of string | Result_of of string | Everything
 let reached : (reach, unit) Hashtbl.t = Hashtbl.create 64
 
+(* [f ()], a question about an expression that the program does not evaluate there: it reaches nothing *)
+let unreached f =
+  let before = Hashtbl.copy reached in
+  Fun.protect f ~finally:(fun () -> Hashtbl.reset reached; Hashtbl.iter (Hashtbl.replace reached) before)
+
 (* What stopped the checker in the last run, in order: the file, the place, the text *)
 (* ... and the name to blame, where the checker knows it: a parameter by its file and place, a field *)
 type blamed = Param_at of string * A.loc | Attr of string

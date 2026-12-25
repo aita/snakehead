@@ -21,21 +21,19 @@ import zlib;
 namespace snk::dyn_zlib_bytearray {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::TypeError, py::bytearray, py::bytes, py::list, py::str, py::tuple_of;
+using py::Any, py::Int, py::TypeError, py::bytearray, py::bytes, py::dict, py::list, py::str,
+        py::tuple_of;
 
 constexpr const char* snk_file_ = "dyn_zlib_bytearray.py";
 
 // L10: def __init__(self):
 SNK_SMALL void Png::init_()
 {
-    SNK_DEF("__init__", 10, void);  SNK_ROOTS(this, (Any) tmp_1);
+    SNK_DEF("__init__", 10, void);  SNK_ROOTS(this);
 
     this->buf = py::stored<Any>(this, py::box(bytearray()));  SNK_GC();
-    // L12: self.parts = {"a": bytearray(b"xyz")}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of",
-            {py::box(str("a")), py::box(bytearray::of_view(py::bytes_literal<"xyz">()))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
-    this->parts = py::stored<Any>(this, tmp_1);
+    this->parts = py::stored<dict<str, bytearray>>(this,
+            dict<str, bytearray>{{"a", bytearray::of_view(py::bytes_literal<"xyz">())}});  SNK_GC();
 }
 
 // L14: def chunk(self, tag, data):
@@ -46,9 +44,8 @@ std::tuple<Int, Int, Int, Int> Png::chunk(bytes tag, Any data)
     Any body = py::dyn::unbound();  SNK_CHECK(15);
             SNK_ROOTS(this, tag, data, body, (Any) aug_item17_8, (Int) tmp_1, (bytes) pack_1,
                     (Any) tmp_2, (Any) tmp_3, (bytes) tmp_4, (bytes) pack_2, (Any) tmp_5,
-                    (Any) tmp_6, (Any) tmp_7, (bytes) tmp_8, (Int) crc32_1, (Any) tmp_9,
-                    (bytes) tmp_10, (Int) crc32_2, (Any) tmp_11, (bytes) tmp_12, (Int) crc32_3,
-                    (Any) tmp_13, (bytes) tmp_14);
+                    (bytearray) item_1, (Int) crc32_1, (Any) tmp_6, (bytes) tmp_7, (Int) crc32_2,
+                    (Any) tmp_8, (bytes) tmp_9, (Int) crc32_3, (Any) tmp_10, (bytes) tmp_11);
     body = py::box(bytearray::of_view(tag));  SNK_KEEP(body); SNK_GC();
     body = py::dyn::iadd(body, data);  SNK_KEEP(body); SNK_CHECK(16);
     Any aug_item17_8 = this->buf;  SNK_KEEP(aug_item17_8);
@@ -72,27 +69,23 @@ std::tuple<Int, Int, Int, Int> Png::chunk(bytes tag, Any data)
     this->buf = py::stored<Any>(this, aug_item17_8);
     // L18: return zlib.crc32(self.parts["a"]), zlib.crc32(self.buf), z.crc32(self.buf, 3),
     //         crc32(self.buf)
-    Any tmp_6 = py::dyn::getitem(this->parts, py::box(str("a")));
+    bytearray item_1 = py::unfilled<bytearray>();
+    SNK_REQUIRE(this->parts.item("a", item_1), 18);  SNK_KEEP(item_1);
+    Int crc32_1 = ::snk::zlib::crc32(bytes::of_view(item_1), 0);  SNK_KEEP(crc32_1); SNK_GC();
+    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "bytes_like", {this->buf});
             SNK_KEEP(tmp_6); SNK_CHECK_GC(18);
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "bytes_like", {tmp_6});
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(18);
-    bytes tmp_8 = py::dyn::to_bytes(tmp_7);  SNK_KEEP(tmp_8); SNK_CHECK_GC(18);
-    Int crc32_1 = ::snk::zlib::crc32(tmp_8, 0);  SNK_KEEP(crc32_1);
-    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "bytes_like", {this->buf});
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(18);
-    bytes tmp_10 = py::dyn::to_bytes(tmp_9);  SNK_KEEP(tmp_10); SNK_CHECK_GC(18);
-    Int crc32_2 = ::snk::zlib::crc32(tmp_10, 0);  SNK_KEEP(crc32_2);
-    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "bytes_like", {this->buf});
-            SNK_KEEP(tmp_11); SNK_CHECK_GC(18);
-    bytes tmp_12 = py::dyn::to_bytes(tmp_11);  SNK_KEEP(tmp_12); SNK_CHECK_GC(18);
-    Int crc32_3 = ::snk::zlib::crc32(tmp_12, 3);  SNK_KEEP(crc32_3);
-    Any tmp_13 = py::dyn::run(py::dyn::Op(49), "bytes_like", {this->buf});
-            SNK_KEEP(tmp_13);
-            SNK_DROP(body, data, pack_1, pack_2, aug_item17_8, tag, tmp_10, tmp_11);
-            SNK_DROP(tmp_12, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8); SNK_DROP(tmp_9);
-            SNK_CHECK_GC(18);
-    bytes tmp_14 = py::dyn::to_bytes(tmp_13);  SNK_KEEP(tmp_14); SNK_DROP(tmp_13); SNK_CHECK_GC(18);
-    Int crc32_4 = ::snk::zlib::crc32(tmp_14, 0);
+    bytes tmp_7 = py::dyn::to_bytes(tmp_6);  SNK_KEEP(tmp_7); SNK_CHECK_GC(18);
+    Int crc32_2 = ::snk::zlib::crc32(tmp_7, 0);  SNK_KEEP(crc32_2);
+    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "bytes_like", {this->buf});
+            SNK_KEEP(tmp_8); SNK_CHECK_GC(18);
+    bytes tmp_9 = py::dyn::to_bytes(tmp_8);  SNK_KEEP(tmp_9); SNK_CHECK_GC(18);
+    Int crc32_3 = ::snk::zlib::crc32(tmp_9, 3);  SNK_KEEP(crc32_3);
+    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "bytes_like", {this->buf});
+            SNK_KEEP(tmp_10);
+            SNK_DROP(body, data, item_1, pack_1, pack_2, aug_item17_8, tag, tmp_2);
+            SNK_DROP(tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(18);
+    bytes tmp_11 = py::dyn::to_bytes(tmp_10);  SNK_KEEP(tmp_11); SNK_DROP(tmp_10); SNK_CHECK_GC(18);
+    Int crc32_4 = ::snk::zlib::crc32(tmp_11, 0);
     return {crc32_1, crc32_2, crc32_3, crc32_4};
 }
 
