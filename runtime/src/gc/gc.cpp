@@ -704,11 +704,23 @@ void fill_freed(void *, std::size_t) noexcept {}
 
 /* The least cap of the spares. */
 constexpr std::uint64_t spare_floor = std::uint64_t{1} << 20;
-/* What counts as live when less is, for a mark's due. (The VM's own program has a higher one: runtime/vm/build.py) */
-#if !defined(SNAKEHEAD_GC_MARK_FLOOR)
-#define SNAKEHEAD_GC_MARK_FLOOR (1u << 20)
-#endif
-constexpr std::uint64_t mark_floor = SNAKEHEAD_GC_MARK_FLOOR;
+/* What counts as live when less is, for a mark's due and its room. */
+constexpr std::uint64_t mark_floor = std::uint64_t{1} << 20;
+
+/* A mark is due once this many times what is live was allocated: 2, or what SNAKEHEAD_GC_PACE says (0.25 to 16; 1 is the
+ * pace of 0.3, with less memory and more marks). */
+double pace() noexcept
+{
+    static const double times = [] {
+        const char *text = std::getenv("SNAKEHEAD_GC_PACE");
+        if (text == nullptr || *text == '\0')
+            return 2.0;
+        char *end = nullptr;
+        const double given = std::strtod(text, &end);
+        return *end == '\0' && given >= 0.25 && given <= 16.0 ? given : 2.0;
+    }();
+    return times;
+}
 
 /* A spare of `bytes` bytes, zeroed (null: none). */
 void *take_spare(Records &r, std::size_t bytes) noexcept
@@ -1667,6 +1679,15 @@ bool is_marked(Records &, const Object *o) noexcept
     return bits != nullptr && test_bit(bits->shared, c);
 }
 
+/* How much is allocated before a mark: pace() times what is live, and at least as many MiB in the program's own heap.
+ * A thread's or a job's waits for no more than 1 MiB of a small one: there may be many of them. */
+std::uint64_t mark_after(const Heap &h, const Records &r) noexcept
+{
+    const double times = pace();
+    const double least = &h == &detail::the_default_heap.heap || times < 1.0 ? times : 1.0;
+    return static_cast<std::uint64_t>(std::max(times * static_cast<double>(r.totals.live_bytes), least * static_cast<double>(mark_floor)));
+}
+
 void start_mark(Heap &h, Records &r) noexcept
 {
     r.mark_steps = 0;
@@ -1674,7 +1695,7 @@ void start_mark(Heap &h, Records &r) noexcept
     const std::uint64_t since = detail::allocated(h.state) - r.allocated_at_cycle;
     r.in_use = r.totals.live_bytes + since;
     /* (more than was due, when the program made so much at once) */
-    const std::uint64_t burst = since > r.totals.live_bytes ? since - r.totals.live_bytes : 0;
+    const std::uint64_t due = mark_after(h, r), burst = since > due ? since - due : 0;
     r.room = std::max(room_base(r), burst) / 2;
     r.mark_began = detail::allocated(h.state);
     r.room_end = detail::allocated(h.state) + r.room;
@@ -1928,18 +1949,18 @@ Status finish_mark(Heap &h, Records &r, KeepBudget &b) noexcept
     return st;
 }
 
-/* The least heap at which a mark starts, and against which the limit is set. */
+/* What is live, as the limit takes it. */
 
 std::uint64_t live_floor(const Records &r) noexcept
 {
     return r.totals.live_bytes > mark_floor ? r.totals.live_bytes : mark_floor;
 }
 
-/* A mark is due once as much was allocated as is live (at least 1 MiB), or
+/* A mark is due once mark_after() was allocated, or
  * while the shared cycle under way waits for one of this heap. */
 bool mark_due(const Heap &h, const Records &r) noexcept
 {
-    return r.test_mode || h.state.mark_asked || detail::allocated(h.state) - r.allocated_at_cycle >= live_floor(r) || owes_mark(h);
+    return r.test_mode || h.state.mark_asked || detail::allocated(h.state) - r.allocated_at_cycle >= mark_after(h, r) || owes_mark(h);
 }
 
 std::int64_t steady_now(void *) noexcept
@@ -2171,7 +2192,7 @@ void plan_step(Heap &h, const Records &r) noexcept
     else if (s.marking || s.sweeping || walk_pending(h, r) || owes_mark(h))
         detail::set_step_at(s, now + step_quantum);
     else
-        detail::set_step_at(s, r.allocated_at_cycle + live_floor(r));
+        detail::set_step_at(s, r.allocated_at_cycle + mark_after(h, r));
     detail::settle_step(s);
 }
 
@@ -2186,7 +2207,7 @@ void plan_within(Heap &h, const Records &r) noexcept
 {
     detail::State &s = h.state;
     if (!s.marking && !s.sweeping && !walk_pending(h, r) && !owes_mark(h)) {
-        detail::set_step_at(s, r.allocated_at_cycle + live_floor(r));
+        detail::set_step_at(s, r.allocated_at_cycle + mark_after(h, r));
         detail::settle_step(s);
         return;
     }

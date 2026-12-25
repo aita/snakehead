@@ -155,7 +155,7 @@ def main() -> int:
     held = alone(out)  # noqa: F841 (closed when this ends)
     flags = ["-std=c++20", "-ffp-contract=off", "-fno-exceptions", "-fno-rtti",
              *(["-DSNAKEHEAD_GC_MINI", f"-DSNAKEHEAD_GC_MINI_ARENA={a.arena}u"] if a.gc == "mini" else
-               ["-DSNAKEHEAD_GC_CONSERVATIVE", *([] if a.gc_stress else [f"-DSNAKEHEAD_GC_MARK_FLOOR={2 << 20}u"])]),   # (measured: docs/design/vm-in-programs.md, 4)
+               ["-DSNAKEHEAD_GC_CONSERVATIVE"]),
              *(["-DSNAKEHEAD_GC_STRESS", "-DSNAKEHEAD_GC_POISON=1"] if a.gc_stress else []), f"-I{RUNTIME / 'include'}"]
     if not a.ship:
         # (lines for a backtrace and a profiler; all of -g only to debug the VM: it is a fifth of vm.cpp's compile time)
