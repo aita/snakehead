@@ -3542,10 +3542,17 @@ Word dyn_getattr(Word v, std::string_view name)
     return snakehead::dyn::attribute_error(to_any(v), name), Word();
 }
 
+snakehead::Any shared_any(Word w);
+Word dyn_aslist(Word v);
 // (put: of an object being made, as object.__setattr__: a frozen one's too)
 void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
 {
     SNAKEHEAD_VM_DEFER(foreign(v), (void)defer(DOp::SetAttr, name, {v, x}))
+    if (const VClass* c = script_class(v); any_kind(v) == A_OBJ && is_instance(v.p, &BaseException::descriptor) && (c == nullptr || field_of(c, name) < 0)) {
+        const snakehead::Any items = name == "args" ? shared_any(dyn_aslist(x)) : snakehead::Any();
+        if (raised() || snakehead::dyn::set_exception_attr(v.p, name, to_any(x), items))
+            return;
+    }
     if (const VClass* c = script_class(v)) {
         if (!put && c->namedtuple)
             return snakehead::dyn::namedtuple_set_error(short_name(c), name, field_of(c, name) >= 0, has_method(v, name));

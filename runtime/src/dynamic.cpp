@@ -2289,10 +2289,16 @@ void no_new_attribute(std::string_view type, std::string_view name)
     return raise_text<AttributeError>(text.data(), text.size());
 }
 
+list<Any> values_of(const Any& v);
 // setattr(v, name, x): a field, or an attribute after __init__ (where v's class keeps them);
 // put: of an object being made, as object.__setattr__ (a frozen one's too); true too where it raised
 bool object_setattr(const Any& v, std::string_view name, const Any& x, bool put = false)
 {
+    if (v.object() != nullptr && !known(v) && is_instance(v.object(), &BaseException::descriptor) && find_field(v, name) == nullptr) {
+        const Any items = name == "args" ? list_any(values_of(x)) : Any();
+        if (raised() || set_exception_attr(v.object(), name, x, items))
+            return true;
+    }
     if (!has_table(v))
         return false;
     if (!put && namedtuple_table(v) != nullptr)
@@ -6090,6 +6096,15 @@ bool exception_attr(Object* o, std::string_view name, Any& out)
         out = args.size().value() == 0 ? Any() : args.size().value() == 1 ? args[0] : box(args);
         return true;
     }
+    if (name == "__cause__" || name == "__context__") {
+        const auto* const e = static_cast<const BaseException*>(o);
+        out = box(static_cast<const Object*>(name == "__cause__" ? e->cause : e->context));
+        return true;
+    }
+    if (name == "__suppress_context__") {
+        out = Any::of_bool(static_cast<const BaseException*>(o)->suppress_context);
+        return true;
+    }
     int at = name == "errno" ? 0 : name == "strerror" ? 1 : name == "filename" ? 2 : name == "filename2" ? 3 : -1;
 #if defined(_WIN32)
     if (name == "winerror")
@@ -6098,6 +6113,32 @@ bool exception_attr(Object* o, std::string_view name, Any& out)
     if (at < 0 || !is_instance(o, &OSError::descriptor))
         return false;
     out = os_error_attribute(static_cast<BaseException*>(o), at);
+    return true;
+}
+
+bool set_exception_attr(Object* o, std::string_view name, const Any& v, const Any& items)
+{
+    auto* const e = static_cast<BaseException*>(o);
+    if (name == "args") {
+        const list<Any> copy = list_of(items).copy();
+        store(e->args_, stored(o, static_cast<Object*>(copy.object())));
+        return true;
+    }
+    if (name == "__suppress_context__") {
+        if (v.kind() != Kind::Bool)
+            return type_error("attribute value type must be bool"), true;
+        e->suppress_context = v.bool_value();
+        return true;
+    }
+    const bool cause = name == "__cause__";
+    if (!cause && name != "__context__")
+        return false;
+    if (!v.is_none() && (v.object() == nullptr || known(v) || !is_instance(v.object(), &BaseException::descriptor)))
+        return type_error(std::string("exception ") + (cause ? "cause" : "context") + " must be None or derive from BaseException"), true;
+    auto* const other = v.is_none() ? nullptr : static_cast<BaseException*>(v.object());
+    store(cause ? e->cause : e->context, stored(o, other));
+    if (cause)
+        e->suppress_context = true;
     return true;
 }
 
