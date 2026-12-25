@@ -13,7 +13,7 @@ for a part, one test for an access, none where it is proven, and nothing between
 
 - **R1. Two types.** `memoryview` is CPython's: an object, with `release()`, which every name of it sees. `Span[T]` is a value of
   three words with an element type that the program names, a fixed-width number or a record. It is the one for a hot loop.
-- **R2. A view of a `bytearray` follows the bytearray**, as PyPy's does (section 3). A view of a `bytes` or a mapping has a place
+- **R2. A view of a `bytearray` follows the bytearray** (section 3). A view of a `bytes` or a mapping has a place
   and a length that never change.
 - **R3. A view can never read memory that is gone**: it keeps what it looks into alive, and tests each index against the length of now.
 - **R4. A `Span` is never an allocation** as a local, a parameter, a result, a field or an element. A `memoryview` is an object of about 60 bytes,
@@ -84,8 +84,13 @@ view goes. A collector does not know that moment. The choices were:
 | before a resize, collect and look for views | runs | raises; each view is recorded, and a resize may cost a collection |
 | **the view follows the bytearray** (built) | runs | runs: the view shows the bytearray as it is |
 
-The last is PyPy's (tried with PyPy 7.3.16): a view of the whole grows and shrinks with its bytearray; a part keeps its place and ends where the bytearray
+The last was PyPy 7.3.16's way too: a view of the whole grows and shrinks with its bytearray; a part keeps its place and ends where the bytearray
 ends; an index past that is `IndexError`. Nothing written is lost, and development and release builds do the same. `tests/expect/memoryview/shorter.py`.
+
+**Looked at again and kept** (2026-12-25). PyPy 8.1.1 raises `BufferError` by a count of the views, without a collection: a view that was
+dropped but not yet collected makes it raise too, in each of 10,000 rounds of a program that CPython runs. To collect first is right, but costs a
+collection for each resize after a view that was dropped without `release()`: 0.24 µs become 1.45 ms with 100,000 live objects, 18.5 ms with 1,000,000.
+A release at the last use, found by the compiler, would take most of that away; slices are made by a method and live on the heap, so it is no small step.
 
 **A `Span` of a bytearray** has to answer the same question, and its three words would be stale. Open (section 7).
 
