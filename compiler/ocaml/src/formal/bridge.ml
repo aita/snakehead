@@ -1463,6 +1463,9 @@ and expr_slice env ls (x : expr) : F.expr =
   (* a constant, as the compiler folds it (`2**32`) *)
   | Arith _ when x.ty = TInt && env.opq > 0 && !Syntax.Int_mode.bigint && Semantic.Types.const_big x <> None ->
     F.Int (Z.of_string (Syntax.Bigint.to_string (Option.get (Semantic.Types.const_big x))))
+  | Arith _ when x.ty = TInt && env.opq > 0 && (not !Syntax.Int_mode.bigint) && Semantic.Types.const_value x <> None ->
+    (* folded as an int of a fixed size wraps (`a // (1 << 40)` divides by no 0; `1 << 64` is 0) *)
+    F.Int (Z.of_int64 (Option.get (Semantic.Types.const_value x)))
   | Arith (op, a, b) when x.ty = TInt -> int_arith op b (expr env ls a) (expr env ls b)
   | Neg a when x.ty = TInt -> F.Neg (expr env ls a)
   | Not a -> F.Not (expr env ls a)

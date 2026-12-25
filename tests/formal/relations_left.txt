@@ -1,9 +1,9 @@
-# indexes: 2730 of 3188; 2297 of 2747; 1252 of 1382
-# divisors: 143 of 144; 87 of 88; 52 of 52
+# indexes: 2733 of 3191; 2300 of 2750; 1252 of 1382
+# divisors: 145 of 146; 87 of 88; 52 of 52
 # shift counts: 340 of 342; 213 of 213; 55 of 59
 # pop()s: 107 of 127; 92 of 112; 62 of 66
-# bounds: 21994 of 23202; none claimed; none claimed
-# programs with threads, not checked: 101 of 1347; 100 of 1326; 87 of 1220
+# bounds: 22050 of 23262; none claimed; none claimed
+# programs with threads, not checked: 101 of 1348; 100 of 1327; 87 of 1220
 tests/cases/abstract_class_methods.py:
 tests/cases/alias_beside_module_var.py:
 tests/cases/any_bytes.py:
@@ -560,6 +560,9 @@ tests/cases/int_text_order.py:
 tests/cases/int_text_pieces.py:
 tests/cases/int_to_bytes.py:
 tests/cases/int_to_float.py:
+tests/cases/int_wide.py:
+  constants: bound 0 to (x2)
+  several: bound 0 to 999 (x2)
 tests/cases/int_wide_products.py:
 tests/cases/ints.py:
 tests/cases/io_binary.py:
