@@ -60,6 +60,8 @@ struct FnCode {
         std::int16_t t = -1, f = -1; // the registers its code expects in t and f
     };
     std::vector<Entry> entries;   // by pc
+    std::uint32_t at = 0, size = 0;   // its place in the cache
+    std::vector<std::unique_ptr<Cell>> cells;
 };
 
 namespace {
@@ -67,19 +69,22 @@ namespace {
 // -- the code cache ------------------------------------------------------------------------------
 
 // One region near the VM's own code, so that a stencil reaches the VM's variables and functions
-// by 32-bit displacements. Reserved whole, never both writable and executable: a compile makes
-// the pages it writes writable (no compiled code runs then) and executable again.
+// by 32-bit displacements. Reserved whole; its pages are readable and executable once they hold code,
+// and never writable: code is written in pages apart, which then take the place of the cache's in one step
+// (put()). So a thread may run code of the cache, of the same page even, while another adds to it.
 struct Cache {
     unsigned char* base = nullptr;
-    std::size_t size = 0, used = 0;
+    std::size_t size = 0, top = 0;   // (nothing was ever put from top on)
+    std::vector<std::pair<std::uint32_t, std::uint32_t>> holes;   // the freed ranges below it: place and size, in order
     // what it did, for SNAKEHEAD_VM_JIT=stats
-    std::uint64_t functions = 0, instructions = 0, helpers = 0, exits_static = 0, hot = 0, nanoseconds = 0;
+    std::uint64_t functions = 0, instructions = 0, helpers = 0, exits_static = 0, hot = 0, nanoseconds = 0, freed = 0;
     std::uint64_t entered = 0, left_at[256] = {};
     bool stats = false;
 } cache;
+std::mutex cache_lock;   // whoever compiles or frees holds it
 
 constexpr std::size_t cache_size = std::size_t{32} << 20;
-std::uint32_t threshold = 100;   // the calls and loop rounds before a function is compiled
+std::uint32_t threshold = 1000;  // the calls and loop rounds before a function is compiled
 
 std::size_t page() { return static_cast<std::size_t>(sysconf(_SC_PAGESIZE)); }
 
@@ -105,23 +110,70 @@ bool reserve()
     return false;
 }
 
-// bytes into the cache, at its end
-bool install(const std::vector<unsigned char>& bytes)
+// `n` bytes at `at`, the pages around them with what they held: false where the system refuses (the cache
+// is as it was then)
+bool put(std::size_t at, const unsigned char* bytes, std::size_t n)
 {
     const std::size_t ps = page();
-    const std::size_t from = cache.used & ~(ps - 1), to = (cache.used + bytes.size() + ps - 1) & ~(ps - 1);
-    if (mprotect(cache.base + from, to - from, PROT_READ | PROT_WRITE) != 0)
+    const std::size_t from = at & ~(ps - 1), to = (at + n + ps - 1) & ~(ps - 1);
+    void* const p = mmap(nullptr, to - from, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    if (p == MAP_FAILED)
         return false;
-    std::memcpy(cache.base + cache.used, bytes.data(), bytes.size());
-    if (mprotect(cache.base + from, to - from, PROT_READ | PROT_EXEC) != 0) {
-        // a system that refuses executable memory refuses the first install, start()'s: the VM
-        // interprets then. Later, only code already in these pages could not run any more.
-        if (cache.functions != 0 && cache.used != from)
-            vm_fatal("the JIT could not make its code executable again");
+    auto* const apart = static_cast<unsigned char*>(p);
+    const std::size_t used = (cache.top + ps - 1) & ~(ps - 1);   // (pages from there on hold nothing, and cannot be read)
+    if (from < used)
+        std::memcpy(apart, cache.base + from, std::min(used, to) - from);
+    std::memcpy(apart + (at - from), bytes, n);
+    // (a thread that runs into a page just then waits for the system's lock on the address space, and
+    // finds the new page)
+    if (mprotect(apart, to - from, PROT_READ | PROT_EXEC) != 0
+        || mremap(apart, to - from, to - from, MREMAP_MAYMOVE | MREMAP_FIXED, cache.base + from) == MAP_FAILED) {
+        munmap(apart, to - from);
         return false;
     }
-    cache.used += bytes.size();
+    cache.top = std::max(cache.top, at + n);
     return true;
+}
+
+// Room for n bytes: a freed range, or the end; the cache's size where there is none
+std::size_t room(std::size_t n)
+{
+    for (auto& [at, size] : cache.holes)
+        if (size >= n)
+            return at;
+    const std::size_t at = (cache.top + 15) & ~std::size_t{15};
+    return at + n <= cache.size ? at : cache.size;
+}
+// ... taken, once the code is there
+void taken(std::size_t at, std::size_t n)
+{
+    for (std::size_t i = 0; i < cache.holes.size(); i++)
+        if (auto& [from, size] = cache.holes[i]; from == at) {
+            const auto whole = static_cast<std::uint32_t>((n + 15) & ~std::size_t{15});
+            if (size <= whole) {
+                cache.holes.erase(cache.holes.begin() + static_cast<std::ptrdiff_t>(i));
+            } else {
+                from += whole;
+                size -= whole;
+            }
+            return;
+        }
+}
+void give_back(std::uint32_t at, std::uint32_t n)
+{
+    n = (n + 15) & ~15u;
+    auto next = std::lower_bound(cache.holes.begin(), cache.holes.end(), std::pair{at, 0u});
+    if (next != cache.holes.end() && at + n == next->first) {
+        next->first = at;
+        next->second += n;
+    } else {
+        next = cache.holes.insert(next, {at, n});
+    }
+    if (next != cache.holes.begin())
+        if (const auto before = next - 1; before->first + before->second == next->first) {
+            before->second += next->second;
+            cache.holes.erase(next);
+        }
 }
 
 // Where the fields of an object of register r's class start, or 0 where it is not known: a script
@@ -346,8 +398,10 @@ void fill_attr(Cell* cell, Word o, std::string_view name)
     if (i < 0 || static_cast<std::size_t>(i) >= c->field_types.size()
         || c->image->types[c->field_types[static_cast<std::size_t>(i)]].tag != T_ANY)
         return;
-    cell->cls = &c->gctype;
-    cell->ofs = c->field_offset + static_cast<std::uint64_t>(i) * sizeof(Word);
+    const std::uint64_t at = c->field_offset / sizeof(Word) + static_cast<std::uint64_t>(i);
+    const auto cls = reinterpret_cast<std::uint64_t>(&c->gctype);
+    if (at <= 0xffff && (cls >> 48) == 0)
+        __atomic_store_n(&cell->place, cls | at << 48, __ATOMIC_RELEASE);
 }
 std::uint32_t dyn_word(const Image* im, const std::uint32_t* ip)
 {
@@ -371,6 +425,17 @@ JH(h_attr)
     return 0;
 }
 
+constexpr Target no_target{};
+// The target for a class's objects and a function: made once, kept as long as the VM
+const Target* target_of(const VClass* c, const Func* f)
+{
+    static std::mutex lock;
+    static std::map<std::tuple<const VClass*, const Func*, std::uint32_t>, Target> made;
+    const std::lock_guard<std::mutex> held(lock);
+    const auto bytes = [](std::uint32_t n) { return n * static_cast<std::uint32_t>(sizeof(Word)); };
+    return &made.try_emplace({c, f, f->nregs}, Target{&c->gctype, f, bytes(f->nregs), bytes(f->nparams)}).first->second;
+}
+
 std::uint64_t h_fill(Word* R, std::uint32_t ins, const std::uint32_t* ip, Cell* cell)
 {
     const Image* const im = frames[nframes - 1].fn->image;
@@ -384,10 +449,7 @@ std::uint64_t h_fill(Word* R, std::uint32_t ins, const std::uint32_t* ip, Cell* 
     const Func* f = dyn_direct(DOp::CallMethod, R + opB(ins), opC(ins), im, dyn_word(im, ip), nullptr, &skip, &fn_value, &flags);
     if (f == nullptr || flags != D_DIRECT)
         return 0;
-    cell->cls = &c->gctype;
-    cell->callee = f;
-    cell->end = f->nregs * static_cast<std::uint32_t>(sizeof(Word));
-    cell->args = f->nparams * static_cast<std::uint32_t>(sizeof(Word));
+    __atomic_store_n(&cell->target, target_of(c, f), __ATOMIC_RELEASE);
     return 1;
 }
 // PUSHED's: the frame of a call of f from the instruction at ip (its `words` with it), its
@@ -692,7 +754,12 @@ struct Compiler {
     }
     void wrote_t(std::uint32_t a) { now.set_t(a); known[a] = false; }
     void wrote_f(std::uint32_t a) { now.set_f(a); known[a] = false; }
-    Cell* new_cell() { return new Cell{}; }
+    std::vector<std::unique_ptr<Cell>> cells;
+    Cell* new_cell()
+    {
+        cells.push_back(std::make_unique<Cell>(Cell{0, &no_target}));
+        return cells.back().get();
+    }
 
     // whether the next use of register r in this block is as a float
     bool float_next(std::uint32_t pc, std::uint32_t r) const
@@ -1184,11 +1251,11 @@ bool Compiler::run(FnCode* out)
             at += stencils[p.slow].hot + 5u + stencils[p.slow].cold;   // (5: its jump on)
         }
     }
-    const std::size_t start = (cache.used + 15) & ~std::size_t{15};
+    const std::size_t start = room(at);
     if (start + at > cache.size)
         return false;
-    std::vector<unsigned char> code(start - cache.used + at, 0xcc);
-    unsigned char* const bytes = code.data() + (start - cache.used);
+    std::vector<unsigned char> code(at, 0xcc);
+    unsigned char* const bytes = code.data();
     const std::uint64_t home = reinterpret_cast<std::uint64_t>(cache.base) + start;
     bool ok = true;
 
@@ -1251,8 +1318,12 @@ bool Compiler::run(FnCode* out)
             std::memcpy(bytes + jump + 1, &rel, 4);
         }
     }
-    if (!ok || !install(code))
+    if (!ok || !put(start, bytes, at))
         return false;
+    taken(start, at);
+    out->at = static_cast<std::uint32_t>(start);
+    out->size = at;
+    out->cells = std::move(cells);
     for (std::uint32_t pc = 0; pc < fn->ncode; pc++)
         if (first[pc] >= 0 && pieces[static_cast<std::size_t>(first[pc])].id != ST_EXIT_HERE)
             entries[pc].at = static_cast<std::uint32_t>(start) + pieces[static_cast<std::size_t>(first[pc])].at;
@@ -1267,8 +1338,9 @@ void print_stats()
     const auto n = [](std::uint64_t v) { return std::to_string(v); };
     const std::uint64_t us = cache.nanoseconds / 1000;
     const std::string part = n(us % 1000);
-    snakehead::write_line(snakehead::Stream::err, "jit: " + n(cache.functions) + " functions, " + n(cache.instructions) + " instructions, " + n(cache.used) + " bytes of code (" + n(cache.hot)
-                          + " hot), " + n(us / 1000) + "." + std::string(3 - part.size(), '0') + part + " ms; " + n(cache.helpers) + " by a helper, " + n(cache.exits_static) + " left to the interpreter");
+    snakehead::write_line(snakehead::Stream::err, "jit: " + n(cache.functions) + " functions, " + n(cache.instructions) + " instructions, " + n(cache.top) + " bytes of code (" + n(cache.hot)
+                          + " hot), " + n(us / 1000) + "." + std::string(3 - part.size(), '0') + part + " ms; " + n(cache.helpers) + " by a helper, " + n(cache.exits_static) + " left to the interpreter"
+                          + (cache.freed != 0 ? "; " + n(cache.freed) + " freed" : ""));
     std::string left = "jit: entered " + n(cache.entered) + " times; left at:";
     static const char* const names[] = {
 #define OP(name) #name,
@@ -1298,8 +1370,7 @@ bool asked = false;   // SNAKEHEAD_VM_JIT is set: that the JIT cannot run is wor
 // The code cache, before the first function is compiled; false: this system gives no memory for code
 bool make_cache()
 {
-    const std::vector<unsigned char> constants(std::begin(stencil_rodata), std::end(stencil_rodata));
-    if (!layout_ok() || !reserve() || !install(constants)) {
+    if (!layout_ok() || !reserve() || !put(0, stencil_rodata, sizeof stencil_rodata)) {
         if (asked)
             snakehead::write_line(snakehead::Stream::err, "shvm: the JIT cannot run here; interpreting");
         return false;
@@ -1314,6 +1385,13 @@ bool make_cache()
 // Compiles f; false: it stays interpreted (and is not tried again)
 SNAKEHEAD_COLD bool compile(const Func* f)
 {
+    const std::lock_guard<std::mutex> held(cache_lock);
+    if (f->jit != nullptr)   // (another thread did)
+        return true;
+    if (cache.base == nullptr && !make_cache()) {
+        on = false;
+        return false;
+    }
     struct timespec t0, t1;
     clock_gettime(CLOCK_MONOTONIC, &t0);
     auto code = std::make_unique<FnCode>();
@@ -1323,9 +1401,95 @@ SNAKEHEAD_COLD bool compile(const Func* f)
     if (!ok)
         return false;
     cache.functions++;
-    f->jit = code.release();
-    f->jit_code = f->jit->entries[0].at != 0 ? cache.base + f->jit->entries[0].at : nullptr;
+    // (its code and its entries before what leads to them)
+    const unsigned char* const first = code->entries[0].at != 0 ? cache.base + code->entries[0].at : nullptr;
+    __atomic_store_n(&f->jit, code.release(), __ATOMIC_RELEASE);
+    __atomic_store_n(&f->jit_code, first, __ATOMIC_RELEASE);
     return true;
+}
+
+// -- code let go of ---------------------------------------------------------------------------------
+
+// Code no function has any more, while a frame may still return into it
+std::vector<std::pair<const Func*, FnCode*>> retired;
+
+// Gives back what no frame runs. A frame's return address in compiled code is its caller's, and code that
+// is on the C stack has called a helper: either way the function it is of has a frame.
+void free_retired()
+{
+    std::erase_if(retired, [](const auto& r) {
+        for (int i = 0; i < nframes; i++)
+            if (frames[i].fn == r.first)
+                return false;
+        give_back(r.second->at, r.second->size);
+        cache.freed++;
+        delete r.second;
+        return true;
+    });
+}
+
+// f's code is not to be entered any more: its function was defined anew, or one it calls. It counts from
+// the start again, for the code made of what it calls now.
+void forget(const Func* f)
+{
+    f->countdown = 1;
+    f->met = false;
+    if (f->jit == nullptr)
+        return;
+    retired.emplace_back(f, const_cast<FnCode*>(f->jit));
+    f->jit_code = nullptr;   // (a call of f in code that stays leaves for the interpreter)
+    f->jit = nullptr;
+}
+// The name that a REPL's definition of a function had before (`f$3`: f$2, `C$2.m`: C.m); empty for another
+std::string name_before(std::string_view name)
+{
+    for (std::size_t at = name.find('$'); at != std::string_view::npos; at = name.find('$', at + 1)) {
+        std::size_t end = at + 1;
+        std::uint32_t n = 0;
+        for (; end < name.size() && end < at + 9 && name[end] >= '0' && name[end] <= '9'; end++)
+            n = n * 10 + static_cast<std::uint32_t>(name[end] - '0');
+        if (n >= 2 && (end == name.size() || name[end] == '.'))
+            return std::string(name.substr(0, at)) + (n == 2 ? std::string() : "$" + std::to_string(n - 1)) + std::string(name.substr(end));
+    }
+    return {};
+}
+// When `now` is loaded after other images (a REPL's chunk): the code of the chunk before it, which has run,
+// and of the functions that it defines anew under a name of their own. What calls one of these still
+// (a value made of it) finds it interpreted, and compiled again once it is hot.
+void loaded_after(const Image* before, const Image* now)
+{
+    bool any = false;
+    const auto drop = [&](const Func* f) {
+        if (f == nullptr || f->jit == nullptr)
+            return;
+        for (int i = 0; i < nframes; i++)
+            if (frames[i].fn == f)
+                return;
+        forget(f);
+        any = true;
+    };
+    drop(before->entry);
+    for (const Func* f : now->funcs)
+        if (const std::string name = name_before(f->name); !name.empty())
+            drop(find_named(linker.funcs, name));
+    if (any) {
+        const std::lock_guard<std::mutex> held(cache_lock);
+        free_retired();
+    }
+}
+// After an image whose functions are defined anew (relink)
+void forgotten()
+{
+    const std::lock_guard<std::mutex> held(cache_lock);
+    for (const Image* i : linker.images)
+        for (const Func* f : i->funcs)
+            if (f->jit != nullptr)
+                for (const auto& cell : f->jit->cells)
+                    cell->target = &no_target;
+    free_retired();
+    if (cache.stats)
+        snakehead::write_line(snakehead::Stream::err, "jit: " + std::to_string(cache.freed) + " functions' code freed, " + std::to_string(retired.size())
+                              + " to free, the cache used up to " + std::to_string(cache.top));
 }
 
 // Where a function is entered or goes round a loop, its countdown at 1: whether it has compiled
@@ -1343,11 +1507,6 @@ SNAKEHEAD_COLD bool compile(const Func* f)
             f->countdown = threshold - 1;
             return false;
         }
-    }
-    if (cache.base == nullptr && !make_cache()) {
-        on = false;
-        f->countdown = ~0u;
-        return false;
     }
     const bool ok = compile(f);
     f->countdown = ok ? 1 : ~0u;

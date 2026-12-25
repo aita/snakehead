@@ -705,15 +705,17 @@ STENCIL(DAPPEND)
 }
 // o.name and o.name = v of an object of the class the instruction's cell holds, a field of type
 // Any; else the helper, which fills the cell
+AI bool same_class(u64 object, u64 place) { return ((*reinterpret_cast<const u64*>(object) ^ place) << 16) == 0; }
 #define DGETATTR(B_) \
     STENCIL(DGETATTR_##B_) \
     { \
         const Cell* const cell = reinterpret_cast<const Cell*>(H64(J_CELL)); \
         const u64 b = U_##B_(B); \
-        if (unlikely(!is_ref(b) || *reinterpret_cast<const void* const*>(b) != cell->cls)) { \
+        const u64 place = cell->place; \
+        if (unlikely(!is_ref(b) || !same_class(b, place))) { \
             [[clang::musttail]] return J_SLOW(R, fr, t, f); \
         } \
-        t = *reinterpret_cast<const i64*>(b + cell->ofs); \
+        t = reinterpret_cast<const i64*>(b)[place >> 48]; \
         REG(A).i = t; \
         NEXT; \
     }
@@ -722,10 +724,11 @@ STENCIL(DSETATTR)
 {
     Cell* const cell = reinterpret_cast<Cell*>(H64(J_CELL));
     const u64 b = REG(B).u;
-    if (unlikely(!is_ref(b) || *reinterpret_cast<const void* const*>(b) != cell->cls)) {
+    const u64 place = cell->place;
+    if (unlikely(!is_ref(b) || !same_class(b, place))) {
         [[clang::musttail]] return J_SLOW(R, fr, t, f);
     }
-    *reinterpret_cast<i64*>(b + cell->ofs) = REG(C).i;
+    reinterpret_cast<i64*>(b)[place >> 48] = REG(C).i;
     REG(A).i = 0;
     t = 0;
     NEXT;
@@ -746,11 +749,12 @@ STENCIL(DCALL)
     Cell* const cell = reinterpret_cast<Cell*>(H64(J_CELL));
     W* const base = &REG(B);
     const u64 b = base->u;
-    if (unlikely(!is_ref(b) || *reinterpret_cast<const void* const*>(b) != cell->cls))
+    const Target* const to = cell->target;
+    if (unlikely(!is_ref(b) || *reinterpret_cast<const void* const*>(b) != to->cls))
         [[clang::musttail]] return J_SLOW(R, fr, t, f);
-    const char* const callee = static_cast<const char*>(cell->callee);
-    W* const end = reinterpret_cast<W*>(reinterpret_cast<char*>(base) + cell->end);
-    PUSH(static_cast<u32>(H(N)), clear(reinterpret_cast<W*>(reinterpret_cast<char*>(base) + cell->args), end));
+    const char* const callee = static_cast<const char*>(to->callee);
+    W* const end = reinterpret_cast<W*>(reinterpret_cast<char*>(base) + to->end);
+    PUSH(static_cast<u32>(H(N)), clear(reinterpret_cast<W*>(reinterpret_cast<char*>(base) + to->args), end));
 }
 
 // an int, a float or a bool into an Any, and back

@@ -23,8 +23,8 @@ python runtime/vm/build.py --jit -o build/vm-jit     # needs clang as --cxx, x86
 SNAKEHEAD_VM_JIT=stats build/vm-jit/shvm prog.shbc    # off | N | stats | stats,N
 ```
 
-`SNAKEHEAD_VM_JIT=N` compiles a function after N calls, returns into it and loop rounds (100 by
-default; 1: at once), `off` interprets, `stats` prints what was compiled and at which instructions
+`SNAKEHEAD_VM_JIT=N` compiles a function after N calls, returns into it and loop rounds (1,000
+by default; 1: at once), `off` interprets, `stats` prints what was compiled and at which instructions
 compiled code was left. `SNAKEHEAD_SHVM_JIT=1` in the environment makes build.py act as with
 `--jit`, for the shvms that `snakehead vm --run` builds for a program's hosts.
 
@@ -80,9 +80,23 @@ browsers, and jit.inc refuses to compile for them.
   across a helper is on the C stack, which is scanned conservatively and pins what it finds.
   Compiled code never holds the address of a heap object; a constant is read from the image's table.
 - **Write xor execute.** The cache is 32 MiB of address space reserved near the VM's own code, so
-  that its variables and functions are in reach of 32-bit displacements. Installing a function makes
-  its pages writable, not executable, copies it, and makes them executable, not writable. Where no
-  such region is free, or the system refuses executable memory, the VM says so and interprets.
+  that its variables and functions are in reach of 32-bit displacements. A page of it is readable and
+  executable from when it holds code, and never writable: new code is written into pages apart, with what
+  the cache's page held already, and these take its place in one `mremap` ("Threads"). Where no such region
+  is free, or the system refuses executable memory, the VM interprets; it says so where
+  `SNAKEHEAD_VM_JIT` is set.
+- **Threads.** The VM runs a program on one thread, and has none of `threading`. What the JIT adds does not
+  stand in the way of more: compiled code can run on one thread, in the very page that another adds a
+  function to; one lock is held by whoever compiles or frees; a function's code is made known after it is
+  whole; and an inline cache is one word, a class and what belongs to it, so that it is never read half
+  old and half new. What is still one for the whole VM is the interpreter's as much: the frames, the
+  registers and their counts (`nframes`, `regs_used`, `return_count`), whose addresses are in the
+  stencils. A thread of the VM's own would have them in a record that the frame's points to.
+- **Freeing.** Code that names a function defined anew, that function's own, and a REPL's chunk once it has
+  run give their place in the cache back, for the next that fits (`forget`, `loaded_after`). A frame may
+  still return into such code, or be in a call from it: it waits then until no frame is that
+  function's (`free_retired`). Freeing is never wrong, only slower: what is called after all is
+  interpreted, and compiled again once it is hot.
 
 ## 3. Speed
 
@@ -177,7 +191,7 @@ has the programs from `factorials` on: loops whose work is the runtime's.
 - *The interpreter itself* jumps from the end of each common instruction to the next one's code, no more
   from one place: 1.2 times as fast in `typed.py` and `dyn.py` by the same number of instructions, as each
   of the jumps is predicted by itself. It is more code (9 KB), so a board's VM keeps the one jump.
-- The programs of the tests that run longer than 10 ms take at most 1 ms more with the JIT than without:
+- The programs of the tests that run longer than 10 ms take up to 2 ms more with the JIT than without:
   the compiles of a program that ends before they pay.
 
 ## 4. Size and compile time
@@ -191,8 +205,11 @@ has the programs from `factorials` on: loops whose work is the runtime's.
 | compiling | 0.36 ms for `typed.py`'s 12 functions, 0.34 ms for `aobench`'s 22: 0.5 to 1.5 µs an instruction, two `mprotect`s a function included |
 | memory beside the code | 8 bytes a word of bytecode (the entry table) and 32 bytes a dynamic attribute or method call |
 
-The threshold hardly matters: 1, 10, 100, 1,000 and 10,000 gave the same total times within the
-noise, short runs included (`bintrees 8`, 5 ms).
+A compile takes 20 to 40 µs a function, about 15 of them the system's (`mmap`, `mprotect`, `mremap`): with
+two `mprotect`s, which would take the right to execute from code that runs, it was about 10. The
+threshold is 1,000 for this: a function pays its compile back after some hundreds of calls. The benchmarks
+of section 3 take the same time within 5% from 100 to 2,000, and the tests' short programs less with 1,000
+than with 100 (`std_argparse`, 13 ms: 4 ms more than interpreted with 100, 1 ms with 1,000).
 
 ## 5. What helped and what did not
 
@@ -248,7 +265,8 @@ Before it can be on by default:
 
 1. Done (section 3, "Nothing slower"): generators in compiled code, big ints and texts by helpers.
 2. Done (the same): a second jump table, and a copy of the loop for a JIT switched off.
-3. Room for more than one thread, and freeing code (the REPL's redefined functions keep theirs).
+3. Done (section 2, "Threads" and "Freeing"). A REPL that defines a function, its caller and a class 150
+   times needs 3 KB of the cache, where each definition took 300 to 400 bytes more.
 4. Unwind information, for debuggers and profilers.
 5. One source for the fast paths. The stencils repeat what vm.cpp's cases say; the tests above are
    what keeps them equal. Generating both from one description would be the larger change.

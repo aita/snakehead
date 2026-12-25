@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import concurrent.futures
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -300,6 +301,32 @@ main()
 '''
 
 
+def redefined(snakehead: Path, shvm: Path) -> int:
+    """A REPL that defines a function, its caller's callee and a class 60 times: the answers of an
+    interpreting one, and the code of what was defined before given back."""
+    text = ["def f(x):\n    return x + 1\n", "def g(n):\n    t = 0\n    for i in range(n):\n        t = t + f(i)\n    return t\n",
+            "class C:\n    def m(self, x):\n        return x * 2\n",
+            "def h(n):\n    c = C()\n    t = 0\n    for i in range(n):\n        t = t + c.m(i)\n    return t\n", "old = f\n"]
+    for k in range(60):
+        text += [f"def f(x):\n    return x + {k}\n", "g(300)", "old(5)"]
+        if k % 7 == 0:
+            text += [f"class C:\n    def m(self, x):\n        return x * {k}\n"]
+        text += ["h(200)"]
+    failures = 0
+    outs = {}
+    for how in ("off", "stats,1", "stats,30"):
+        r = subprocess.run([str(snakehead.resolve()), "repl"], input="\n".join(text) + "\n", capture_output=True, text=True, timeout=300,
+                           env={**os.environ, "SNAKEHEAD_SHVM": str(shvm.resolve()), "SNAKEHEAD_VM_JIT": how})
+        outs[how] = r.stdout
+        tops = [int(m) for m in re.findall(r"the cache used up to (\d+)", r.stderr)]
+        # (what the first ten definitions needed is enough for the others)
+        ok = r.returncode == 0 and outs[how] == outs["off"] and str(sum(i + 59 for i in range(300))) in r.stdout
+        ok = ok and (how == "off" or (len(tops) >= 60 and tops[-1] <= max(tops[:12]) + 512))
+        failures += not ok
+        print(f"{'ok  ' if ok else 'FAIL'} functions defined anew, {how}" + (f": {tops[-1]} bytes of the cache used" if tops else ""))
+    return failures
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
@@ -351,6 +378,7 @@ def main() -> int:
         print(f"FAIL refused: exit {vm.returncode} {vm.stderr[-300:]}")
     else:
         print("ok   refused (no executable memory: interpreted)")
+    failures += redefined(a.snakehead, a.shvm)
     print("ALL OK" if failures == 0 else f"{failures} FAILED")
     return 0 if failures == 0 else 1
 

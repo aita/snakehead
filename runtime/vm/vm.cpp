@@ -40,7 +40,10 @@
 #include <array>
 #include <bit>
 #include <cstdlib>
+#include <map>
 #include <memory>
+#include <mutex>
+#include <tuple>
 #endif
 
 #include "snakehead/core/message.hpp"
@@ -645,10 +648,14 @@ struct TypeDesc {
 
 struct VClass;
 struct Func;
+struct Image;
 #if SNAKEHEAD_VM_JIT
 namespace jit {
 struct FnCode;
 void start();   // (jit/jit.inc)
+void forget(const Func* f);
+void forgotten();
+void loaded_after(const Image* before, const Image* now);
 }
 #endif
 
@@ -5495,13 +5502,9 @@ void relink(const Image* im, std::size_t before)
         }
 #if SNAKEHEAD_VM_JIT
         // (machine code names the function it calls: made again from the bytecode)
-        if (calls)
-            for (Func* f : i->funcs) {
-                f->jit = nullptr;
-                f->jit_code = nullptr;
-                f->countdown = 1;
-                f->met = false;
-            }
+        for (const Func* f : i->funcs)
+            if (calls || f->again != nullptr)
+                jit::forget(f);
 #endif
         for (QSlot* q : i->qslots)
             q->method = MethodEntry{};
@@ -5521,6 +5524,9 @@ void relink(const Image* im, std::size_t before)
         }
     std::erase_if(linker.funcs, [](const auto& n) { return n.second->again != nullptr; });
     forget_methods();
+#if SNAKEHEAD_VM_JIT
+    jit::forgotten();
+#endif
     (void)snakehead::gc::collect();
 }
 
@@ -5538,10 +5544,13 @@ const char* load(const std::uint8_t* bytes, std::size_t size, Image** out)
         linker.globals.resize(globals);
         return err;
     }
-    linker.images.push_back(*out);
 #if SNAKEHEAD_VM_JIT
-    jit::start();
+    if (linker.images.empty())
+        jit::start();
+    else
+        jit::loaded_after(linker.images.back(), *out);
 #endif
+    linker.images.push_back(*out);
     if (funcs != 0)
         relink(*out, funcs);
     return nullptr;
