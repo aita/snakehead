@@ -11,17 +11,18 @@ file shift_past_memory.impl.cpp shift_past_memory.py
 48 11 if k == 3:
 50 12 return -5 << n
 54 13 if k == 4:
-56 14 return 2 ** n
-61 15 return 5 >> n
-f 27 64 4 f
-67 18 for n in [2**62, 2**63, 2**70, 2**45]:
-89 19 for k in range(6):
-96 20 if k == 4 or k == 0:
-103 21 continue
-105 22 try:
-107 23 print(n, k, f(n, k))
-l 106 113
-115 25 print(n, k, type(e).__name__)
-l 114 118
-f 68 123 1 <module>
-127 18 for n in [2**62, 2**63, 2**70, 2**45]:
+56 14 power: int = 2 ** n
+59 15 return power
+62 16 return 5 >> n
+f 27 65 4 f
+68 19 for n in [2**62, 2**63, 2**70, 2**45]:
+90 20 for k in range(6):
+97 21 if k == 4 or k == 0:
+104 22 continue
+106 23 try:
+108 24 print(n, k, f(n, k))
+l 107 114
+116 26 print(n, k, type(e).__name__)
+l 115 119
+f 69 124 1 <module>
+128 19 for n in [2**62, 2**63, 2**70, 2**45]:

@@ -23,7 +23,7 @@ using py::Exception, py::Int, py::MemoryError, py::OverflowError, py::list;
 constexpr const char* snk_file_ = "shift_past_memory.py";
 
 // L4: def f(n: int, k: int) -> int:
-SNK_SMALL Int f(Int n, Int k)
+Int f(Int n, Int k)
 {
     SNK_DEF_LEAF("f", 4, Int);
 
@@ -52,14 +52,15 @@ SNK_SMALL Int f(Int n, Int k)
         return lshift_3;
     }
     if (k == 4) {
-        // L14: return 2 ** n
+        // L14: power: int = 2 ** n
         Int ipow_1{};
         SNK_REQUIRE(py::ipow(Int(2), n, ipow_1), 14);
-        return ipow_1;
+        Int power = ipow_1;
+        return power;
     }
-    // L15: return 5 >> n
+    // L16: return 5 >> n
     Int rshift_1{};
-    SNK_REQUIRE(py::rshift(Int(5), n, rshift_1), 15);
+    SNK_REQUIRE(py::rshift(Int(5), n, rshift_1), 16);
     return rshift_1;
 }
 
@@ -82,16 +83,16 @@ void snk_h_top()
                 SNK_KEEP(held);
 
         for (Int n_item_1 : held) {  SNK_KEEP(n_item_1); SNK_GC();
-            shift_past_memory::n = n_item_1;  SNK_POLL(18);
+            shift_past_memory::n = n_item_1;  SNK_POLL(19);
 
 
             shift_past_memory::snk_h_set_n = true;
-            for (std::int64_t k_i_1 = 0; k_i_1 < 6; ) {  SNK_GC_POLL(19);
+            for (std::int64_t k_i_1 = 0; k_i_1 < 6; ) {  SNK_GC_POLL(20);
                 const std::int64_t k_i_1_end_1 = py::range_block_end(k_i_1, 6, 1);
                 for (; k_i_1 < k_i_1_end_1; k_i_1++) {  SNK_GC();
                     shift_past_memory::k = k_i_1;
                     shift_past_memory::snk_h_set_k = true;
-                    // L20: if k == 4 or k == 0:
+                    // L21: if k == 4 or k == 0:
                     //          continue
                     Int k_1 = shift_past_memory::k;
                     bool or_1 = k_1 == 4;
@@ -103,18 +104,18 @@ void snk_h_top()
                         continue;
                     }
                     SNK_TRY {
-                        // L23: print(n, k, f(n, k))
+                        // L24: print(n, k, f(n, k))
                         Int n_1 = shift_past_memory::n;
                         Int k_3 = shift_past_memory::k;
                         Int n_2 = shift_past_memory::n;
                         Int k_4 = shift_past_memory::k;
-                        Int f_1 = shift_past_memory::f(n_2, k_4);  SNK_CHECK(23);
-                        py::print(n_1, k_3, f_1);  SNK_CHECK(23);
+                        Int f_1 = shift_past_memory::f(n_2, k_4);  SNK_CHECK(24);
+                        py::print(n_1, k_3, f_1);  SNK_CHECK(24);
                     } SNK_EXCEPT_OF(Exception, (MemoryError, OverflowError), e) {
-                        // L25: print(n, k, type(e).__name__)
+                        // L26: print(n, k, type(e).__name__)
                         Int n_3 = shift_past_memory::n;  SNK_KEEP(n_3);
                         Int k_5 = shift_past_memory::k;  SNK_KEEP(k_5);
-                        py::print(n_3, k_5, py::type_attr_name(py::type_of(e)));  SNK_CHECK(25);
+                        py::print(n_3, k_5, py::type_attr_name(py::type_of(e)));  SNK_CHECK(26);
                     } SNK_END_TRY
                 }
             }
@@ -142,12 +143,12 @@ void snk_h_init()
     }
 }
 
-// L18: for n in [2**62, 2**63, 2**70, 2**45]:
+// L19: for n in [2**62, 2**63, 2**70, 2**45]:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    shift_past_memory::snk_h_init();  SNK_CHECK(18);
+    shift_past_memory::snk_h_init();  SNK_CHECK(19);
 }
 
 }  // namespace snk::shift_past_memory
