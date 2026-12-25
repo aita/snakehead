@@ -377,16 +377,36 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   hint: write 2.0 (a float literal)
 ```
 
-- Three tags: `cpython-diff`, where the behaviour certainly differs, and `cpython-may-diff`
+- The tags (`Diag.kinds`; each prints as `WHERE: warning: HEADING: WHAT [TAG]`):
+
+  | tag | heading | default | with `--pedantic` |
+  |---|---|---|---|
+  | `cpython-diff` | differs from CPython | warn | warn |
+  | `cpython-may-diff` | may differ from CPython | warn | warn |
+  | `always-raises` | always raises | warn | error |
+  | `unused-ignore` | unused ignore | off | error |
+
+- `cpython-diff` is where the behaviour certainly differs, and `cpython-may-diff`
   ("may differ from CPython"), where it depends on the run; and `always-raises` ("always
   raises"), for code that raises whenever it runs, as it does in CPython:
   a read the order of initialisation of an import cycle shows always fails (D1,
   modules.md).
 - `# snakehead: ignore[cpython-diff]` (or another tag, or several separated by commas) on
-  the line silences the warnings of those tags there.
-- `--no-cpython-diff-warnings` / `--cpython-diff-warnings=off|warn|error` for `check`, `cpp`,
-  `build` and `run`, and the same for `cpython-may-diff` and `always-raises`; `error` prints
-  them as errors and stops.
+  the line silences the warnings of those tags there. A tag that there is not is an error in a module of the
+  program's own. The comments are the lexer's (`compiler/ocaml/src/syntax/ignores.ml`), so a str that holds
+  such a text is none.
+- `unused-ignore`: a tag of such a comment that silences nothing, at the tag's place (`Diag.unused_ignores`).
+  Not judged are an ignore of a tag that is off, one in a function that nothing reaches (its body is not checked:
+  `Front.judged_ignores`), and those of `stdlib/` and of installed packages. Where a warning is given for one
+  target or one size of `int` alone, `ignore[cpython-diff, unused-ignore]` says so.
+- `--no-TAG-warnings` / `--TAG-warnings=off|warn|error` for `check`, `cpp`, `build` and `run`;
+  `error` prints them as errors and stops. In `snakehead.build`, `warnings(cpython_diff="off",
+  always_raises="error")`, the tags with `_` for `-`.
+- **`--pedantic`**, or `build(pedantic=True)` in `snakehead.build`: code that is likely broken is an error
+  ([design/pedantic.md](design/pedantic.md)): the tags with "error" in the table's last column. `--no-pedantic`
+  undoes the project file's. A tag's own mode, by its option or in `warnings(...)`, wins over `--pedantic`
+  wherever either is given; an option wins over the project file's word on the same thing. What is said is all
+  that these options change: neither the types found nor the generated C++ depends on them.
 - A cause that does not depend on the site (`warn ~once`) is printed once per build, at its first
   site, with "(and N more sites)"; the others once per site.
 - A probe whose code is not compiled gives none (`Diag.quietly`).
@@ -412,7 +432,8 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   a float that is not a constant; `==`, ordering and `in` on lists and tuples of floats.
   SPEC.md 8.1 says, item by item, what is warned about and what is not visible.
 - `tests/warnings_test.py` checks what `tests/warnings/*.py` print (`*.expected`) and the
-  options. The inference's warning of a function never called is printed as before (not one of
+  options; `tests/pedantic_test.py` what `tests/pedantic/*.py` give without an option, with `--pedantic` and with
+  options of single tags, and that the C++ is the same. The inference's warning of a function never called is printed as before (not one of
   these tags).
 
 ## Not yet

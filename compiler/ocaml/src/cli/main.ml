@@ -123,12 +123,18 @@ options:
                      of (the default) a header and a source; also build(modules=True) in snakehead.build
   --no-modules       cpp, build, run: the header form explicitly (the default)
   --no-ast-compare   check without comparing with CPython's ast
-  --no-cpython-diff-warnings, --cpython-diff-warnings=error|warn|off
-                     check, cpp, build, run: the warnings of code that differs from CPython
-                     (default: warn); --no-cpython-may-diff-warnings and
-                     --cpython-may-diff-warnings=... the same for code that may differ;
-                     --no-always-raises-warnings and --always-raises-warnings=... for code
-                     that raises whenever it runs (as it does in CPython)
+  --pedantic         check, cpp, build, run: code that is likely broken is an error: the warnings tagged
+                     always-raises, and unused-ignore; also build(pedantic=True) in snakehead.build
+  --no-pedantic      without what the project file's build(pedantic=True) asks for
+  --TAG-warnings=error|warn|off, --no-TAG-warnings
+                     check, cpp, build, run: the warnings of one tag, whatever --pedantic says; also
+                     warnings(TAG="error") in snakehead.build, with _ for the - of a tag:
+                       cpython-diff      code that differs from CPython (default: warn)
+                       cpython-may-diff  code that may differ from CPython (default: warn)
+                       always-raises     code that raises whenever it runs, as it does in CPython
+                                         (default: warn)
+                       unused-ignore     a `# snakehead: ignore[TAG]` that silences nothing
+                                         (default: off)
   --effects          check: print each function's effects, as the claims @noraise and @noalloc judge
                      them: "noraise" or what it may raise (not RecursionError or KeyboardInterrupt,
                      which every call of the program's functions may raise), "noalloc" or where
@@ -586,6 +592,8 @@ let () =
         (Some p, source) in
     let project = Semantic.Project.load ?project:o.project file in
     let project = match o.dynamic with Some d -> { project with dynamic = d } | None -> project in
+    Syntax.Diag.project.pedantic <- Some project.pedantic;
+    Syntax.Diag.project.modes <- project.warnings;
     if program = None then begin
       if project.host_threads then Semantic.Relations.host_threads := true;
       match o.int_size, project.int_size with

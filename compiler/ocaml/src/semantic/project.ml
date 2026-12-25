@@ -237,6 +237,9 @@ type t = {
   register : register;
       (** build(register=True), or a list of modules' Python names: a record of their public functions and
           classes for a host (docs/hosts.md) *)
+  pedantic : bool;  (** build(pedantic=True) (--pedantic and --no-pedantic override it) *)
+  warnings : (Syntax.Diag.tag * Syntax.Diag.mode) list;
+      (** warnings(always_raises="error", ...): the mode of a tag, which the tag's own option overrides *)
   opt : opt;  (** the rewrites of the HIR (docs/design/hir-opt.md): build(opt=...) *)
   dynamic : dynamic;
   notices : string list;
@@ -263,7 +266,7 @@ type t = {
 }
 
 let empty = { pfile = None; pack = []; application = None; kind = []; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = false;
-          include_dirs = []; defines = []; libraries = []; release = false; static_cxx = false; small = false; cpu = None; int_size = None; host_threads = false; host_shares = false; register = Reg_none; dynamic = Marked; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; libs = None; vm_profile = None; vm_options = [] }
+          include_dirs = []; defines = []; libraries = []; release = false; static_cxx = false; small = false; cpu = None; int_size = None; host_threads = false; host_shares = false; register = Reg_none; pedantic = false; warnings = []; dynamic = Marked; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; libs = None; vm_profile = None; vm_options = [] }
 
 (* The modules of --dynamic=NAME[,NAME] *)
 let dynamic_named text = Named (List.filter (( <> ) "") (List.map String.trim (String.split_on_char ',' text)))
@@ -298,7 +301,7 @@ let host_keeps p = has_host p && not (p.host_shares || !host_shares || p.host_th
 let read path : t =
   let dir = Filename.dirname path in
   let p = ref { empty with pfile = Some path } in
-  let seen_build = ref false in
+  let seen_build = ref false and seen_warnings = ref false in
   List.iter (fun (loc, f, args, kws) ->
       match f with
       | "build" ->
@@ -325,6 +328,7 @@ let read path : t =
                             error loc "pack= takes %s, or a list of them, not %S" (String.concat " or " (List.map (Printf.sprintf "%S") packs)) k) ps;
               if ps = [] then error loc "pack= takes at least one packing";
               p := { !p with pack = List.fold_left (fun acc k -> if List.mem k acc then acc else acc @ [ k ]) [] ps }
+            | "pedantic" -> p := { !p with pedantic = bool_ loc "pedantic" v }
             | "release" -> p := { !p with release = bool_ loc "release" v }
             | "dynamic" ->
               p := { !p with dynamic = (match v with
@@ -401,6 +405,21 @@ let read path : t =
         if !p.entry <> None && !p.main <> None then error loc "build(...) takes entry= or main=, not both";
         if !p.runner <> None && !p.main <> None then error loc "build(...) takes runner= or main=, not both";
         if !p.source_path && !p.runner = None then error loc "build(...) takes source_path= only with runner="
+      | "warnings" ->
+        (* a tag's name with _ for -, as a keyword is a name *)
+        if !seen_warnings then error loc "warnings(...) may appear only once";
+        seen_warnings := true;
+        if args <> [] then error loc "warnings(...) takes keyword arguments";
+        p := { !p with warnings = List.map (fun (k, v) ->
+            let dashed = String.map (fun c -> if c = '_' then '-' else c) k in
+            match Syntax.Diag.tag_named dashed with
+            | None ->
+              error loc "there is no warning tag %s: warnings(...) takes %s" k
+                (String.concat ", " (List.map (String.map (fun c -> if c = '-' then '_' else c)) Syntax.Diag.tag_names))
+            | Some tag ->
+              match Syntax.Diag.mode_named (str loc k v) with
+              | Some mode -> (tag, mode)
+              | None -> error loc "%s= takes \"error\", \"warn\" or \"off\"" k) kws }
       | "application" ->
         if !p.application <> None then error loc "application(...) may appear only once";
         if args <> [] then error loc "application(...) takes keyword arguments";
@@ -464,7 +483,7 @@ let read path : t =
             let f = resolve dir f in
             if Filename.is_relative f then Filename.concat (Sys.getcwd ()) f else f) args in
         p := { !p with cffi_modules = !p.cffi_modules @ files }
-      | _ -> error loc "unknown call %s (snakehead.build knows build, application, sources, stubgen_files, notices, ffi_library, cffi_modules)" f) (calls path);
+      | _ -> error loc "unknown call %s (snakehead.build knows build, warnings, application, sources, stubgen_files, notices, ffi_library, cffi_modules)" f) (calls path);
   (* one stub file per Python module *)
   let rec dups = function
     | [] -> ()

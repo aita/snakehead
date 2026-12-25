@@ -868,6 +868,7 @@ and load_unit ?(again = false) st (u : unit_) =
           | None -> let src = Syntax.Parse.read_file u.path in (src, Syntax.Parse.module_ src) in
         (* what CPython 3.14 warns of when it compiles the tree: always an error here *)
         Syntax.Cpython_warnings.check parsed;
+        Syntax.Ignores.note ~file:u.display ~own:(Project.own_module u.path) src;
         Syntax.Walrus.check parsed;
         type_statements ~top:true parsed.body;
         if not (Stdmods.in_dir u.path) then Stdmods.check_files parsed.body;
@@ -3041,6 +3042,27 @@ let forget_sources () =
   Hashtbl.reset parsed_files; Hashtbl.reset pool_errors;
   not_there := []; Syntax.Place.named := []; Syntax.Implicit_import.unclosed := []; Syntax.Implicit_import.uncaught := []
 
+(* The ignore comments of the program's own modules in code that was checked: not in a function that nothing
+   reaches, as what an ignore there would silence is not known *)
+let judged_ignores (p : program) =
+  let checked = Hashtbl.create 64 in
+  let at m (l : A.loc) = Hashtbl.replace checked (Hashtbl.find_opt mod_files m, (A.written l).line) () in
+  List.iter (fun f -> at f.fmod f.floc_) (program_funcs p);
+  List.iter (fun (m : module_) ->
+      List.iter (function
+          | IClass c -> at m.mod_name c.cloc; List.iter (fun (x : meth) -> at m.mod_name x.mloc) c.methods
+          | _ -> ()) m.items) p.modules;
+  List.concat_map (fun (m : module_) ->
+      match Hashtbl.find_opt mod_files m.mod_name with
+      | None -> []
+      | Some file ->
+        List.filter_map (fun (i : Syntax.Diag.ignore_) ->
+            let known = match i.within with
+              | None -> true
+              | Some (first, last) -> List.exists (fun l -> Hashtbl.mem checked (Some file, l)) (List.init (last - first + 1) (fun k -> first + k)) in
+            if i.own && known then Some (file, i) else None)
+          (Option.value (Hashtbl.find_opt Syntax.Diag.ignores file) ~default:[])) p.modules
+
 (* The program of [source]. The marker of dynamic code is a permission (SPEC.md 3.2): a module with it is
    checked as an ordinary one first, its types inferred; one that does not pass is taken again with the names
    concerned as Anys, more of them until it does, at last all of them (Anys). The error of a program that does
@@ -3086,7 +3108,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
   let notes () = List.iter prerr_endline !Infer.notes; Infer.notes := [] in
   let finish p =
     notes ();
-    Syntax.Diag.flush_warnings ~default:source;
+    Syntax.Diag.flush_warnings ~judged:(judged_ignores p) ~default:source ();
     if Hashtbl.length Types.dynamic_mods > 0 then !lend p;
     p in
   match go false with

@@ -32,6 +32,7 @@ snakehead run app.py --dynamic                # every module of the program as d
 snakehead run app.py --assert-ranges          # check every proven int range where it runs (a test mode)
 snakehead run app.py --no-eager-free          # leave every big int to the collector (none given back at once)
 snakehead run app.py --no-opt                 # without the rewrites of the checked program (below)
+snakehead check --pedantic app.py             # code that is likely broken is an error (differences.md, "Warnings")
 snakehead check --opts app.py                 # what they rewrite, and what they leave and why
 snakehead check --values app.py               # the ordinary classes held by value, and why the others are not
 ```

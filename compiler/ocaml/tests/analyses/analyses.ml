@@ -276,9 +276,7 @@ let () =
       | [ path; out ] -> write out (names (lines (read path)))
       | _ -> failwith job) (lines (read list))
   | [ "--rejected"; list ] ->
-    Syntax.Diag.diff_mode := Off;
-    Syntax.Diag.may_diff_mode := Off;
-    Syntax.Diag.raises_mode := Off;
+    Syntax.Diag.all_off ();
     List.iter (fun job -> match String.split_on_char ' ' job with
         | [ source; out ] -> (try rejected source out with Failure _ | Sys_error _ -> ())
         | _ -> failwith job) (lines (read list))

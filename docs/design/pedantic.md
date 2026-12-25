@@ -1,7 +1,7 @@
 # `--pedantic`: compile errors for code that is likely broken
 
-Status: **decided**, 2026-12-09, and the tag `untyped` (section 2.7) on 2026-12-25; a part of 0.4. Steps 1 and
-2 are built; section 7 is the order of the steps.
+Status: **decided**, 2026-12-09, and the tag `untyped` (section 2.7) on 2026-12-25; a part of 0.4. Steps 1 to
+3 are built; section 7 is the order of the steps.
 
 Snakehead's baseline is mypy `--strict` (SPEC.md 3.1). Today the compiler warns with three
 tags (`cpython-diff`, `cpython-may-diff`, `always-raises`; SPEC.md 8.1, COMPILER.md
@@ -148,8 +148,8 @@ inside a `finally` (SPEC.md 7.1).
 | C5 | Unused parameter | `def f(a, b): return a` | gcc `-Wunused-parameter`; OCaml 27 | **accepted** | high (overrides, callbacks) | **N** |
 | C6 | **Unused private function, method or class** (`_name` never referenced in its module) | `def _helper(): ...` | gcc `-Wunused-function`; OCaml 32 | **accepted** | low | **W**, under `never-called` |
 | C7 | **Unannotated function never called** (D7) | section 3 | — | **warn**, plain | — | **W**, own tag |
-| C8 | **A `# snakehead: ignore[tag]` that silences nothing** | `x = 1  # snakehead: ignore[unused]` | mypy `warn_unused_ignores`; Pyright `reportUnnecessaryTypeIgnoreComment` | **accepted** | none | **P** |
-| C9 | **An unknown tag in `# snakehead: ignore[...]`** | `ignore[cpython-dif]` | mypy `ignore-without-code` (in spirit) | **accepted** (`Diag.ignored_on` silences nothing and says nothing) | none | **error always** |
+| C8 | **A `# snakehead: ignore[tag]` that silences nothing** | `x = 1  # snakehead: ignore[unused]` | mypy `warn_unused_ignores`; Pyright `reportUnnecessaryTypeIgnoreComment` | built: `unused-ignore` | none | **P** |
+| C9 | **An unknown tag in `# snakehead: ignore[...]`** | `ignore[cpython-dif]` | mypy `ignore-without-code` (in spirit) | **error** (built: `Ignores.note`) | none | **error always** |
 | C10 | A module-level function or class defined twice (the later wins, as in CPython) | two `def g()` | ruff F811; Pyright `reportRedeclaration` | **error** already ("g is defined twice in this module") | none outside `@overload` | **P**, tag `unused` (the first is dead) |
 
 ### 2.4 Type looseness
@@ -293,6 +293,14 @@ same tag, as "functions nothing calls".
   command line wins over it.
 - **Python package**: nothing (the support package does not run the compiler).
 
+### 4.4 As built
+
+- The compiler knows a tag from the step on that builds its first check; until then its name is an unknown tag, as an
+  option or an ignore of it would do nothing without a word.
+- A tag's own mode in `warnings(...)` wins over `--pedantic` on the command line too: the option asks for the preset, and
+  the project file says what the preset is less there.
+- An ignore is judged (C8) only where its tag is not off and its code was checked, in the program's own modules.
+
 ## 5. Decisions
 
 | Q | Question | Decision |
@@ -329,7 +337,7 @@ Sizes: **S** under a day, **M** one to three days, **L** more. Each step updates
 |---|---|---|---|
 | 1 | (built) **SyntaxWarnings as errors**: SW1–SW3 in `compiler/ocaml/src/syntax/lexer.ml` (invalid escape, invalid octal escape, number followed by a keyword) with CPython's text; SW5, SW8–SW10 given CPython's message and "perhaps" hint in the checker; rejects for SW1–SW10 and the CPython cross-check | M | — |
 | 2 | (built) **B16**: a method defined twice in a class is a compile error | S | — |
-| 3 | **Tag machinery**: `Diag.tag` generalised to a list of tags with name, heading and default; `--pedantic` / `--no-pedantic`; per-tag options winning over pedantic; `build(pedantic=True)` and `warnings(...)` in snakehead.build; unknown ignore tag an error (C9); `unused-ignore` (C8); `tests/pedantic_test.py` | M | — |
+| 3 | (built) **Tag machinery**: `Diag.tag` generalised to a list of tags with name, heading and default; `--pedantic` / `--no-pedantic`; per-tag options winning over pedantic; `build(pedantic=True)` and `warnings(...)` in snakehead.build; unknown ignore tag an error (C9); `unused-ignore` (C8); `tests/pedantic_test.py` | M | — |
 | 3a | **`untyped`** (2.7) | M | 3 |
 | 4 | **`never-called`**: the D7 warning moved into the machinery (tag, ignore, options) | S | 3 |
 | 5 | **`unused-value`** (B1, B2, B3): the statement's type and `Levels` in `Check` | S | 3 |
