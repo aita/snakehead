@@ -103,7 +103,7 @@ inline void mark_raw(const Word& w) { snakehead::gc::mini::mark_maybe(static_cas
 
 // A raw 64-bit value: a count or a hash a table keeps for itself, never an int of the program.
 inline Word wraw(std::int64_t v) { Word w; w.u = 0; w.i = v; return w; }
-// The int word (docs/design/integers.md, section 1; microcontroller.md, open point 12): a
+// The int word (docs/design/integers.md, section 1; microcontroller.md, section 5): a
 // register, a field, a tuple's item or a list[int]'s element that holds an int, a bool or a
 // fixed-width integer holds the word of its snakehead::Int: with big integers (SNAKEHEAD_BIGINT,
 // the default) twice a small value, or a Big's address + 1; a bool is the int 0 or 1. Without
@@ -4829,7 +4829,7 @@ bool any_unbox(Word w, const Image* im, bool cls, std::uint32_t what, bool narro
 // A generator: its function's frame while it is suspended (docs/design/microcontroller.md,
 // 9.4). A Python generator suspends only its own frame, so it needs no stack of its own: a
 // YIELD copies the frame's registers here, and a RESUME copies them back into a window at the
-// top of the register file. Its registers are untyped Words, marked conservatively.
+// top of the register file. Its registers are traced by their types, as the register file's are.
 enum GenState : std::uint8_t { G_CREATED, G_SUSPENDED, G_RUNNING, G_FINISHED };
 
 struct GenObj : Object {

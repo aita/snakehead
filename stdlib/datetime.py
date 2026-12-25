@@ -827,7 +827,7 @@ class timedelta:
         """Number of microseconds (>= 0 and less than 1 second)."""
         return self._microseconds
 
-    # Narrowed until the compiler has reflected operators and overloaded methods: CPython's
+    # Narrowed (written before reflected operators and overloaded methods were there): CPython's
     # __radd__, __rsub__ and __rmul__ are missing, __floordiv__ and __truediv__ also take the
     # other's type, __truediv__ a float too, and there is __divmod__.
     def __add__(self, other: timedelta) -> timedelta:
@@ -1083,7 +1083,7 @@ class date:
             return date.fromordinal(o)
         raise OverflowError("date value out of range")
 
-    # Narrowed until methods can be overloaded: CPython also takes a timedelta (d - delta,
+    # Narrowed (written before methods could be overloaded): CPython also takes a timedelta (d - delta,
     # which gives a date), and has __radd__.
     def __sub__(self, other: date) -> timedelta:
         """Subtract two dates (d - delta is written d + -delta)."""
@@ -1884,7 +1884,7 @@ class datetime:
             return datetime(y, m, d, hour, minute, second, us, self._tzinfo)
         raise OverflowError("date value out of range")
 
-    # Narrowed until methods can be overloaded: CPython also takes a timedelta (d - delta,
+    # Narrowed (written before methods could be overloaded): CPython also takes a timedelta (d - delta,
     # which gives a datetime), and has __radd__.
     def __sub__(self, other: datetime) -> timedelta:
         """Subtract two datetimes (d - delta is written d + -delta)."""

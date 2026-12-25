@@ -167,7 +167,7 @@ const Descriptor ListObject<T>::descriptor = detail::runtime_descriptor<ListObje
 namespace detail {
 // list.sort(key=)'s scratch: the elements set aside and their keys, in a heap object of their
 // own, so that a collection inside a key traces both precisely through it. The frame refers to
-// it, so the conservative stack scan keeps (and pins) the object, and its blocks are found
+// it, and where the mini collector scans the stack that keeps (and pins) the object, and its blocks are found
 // through it and may move (moving_gc.md). After a fatal error's jump over the frame it is garbage.
 template <class T, class K>
 struct SortScratch final : Object {

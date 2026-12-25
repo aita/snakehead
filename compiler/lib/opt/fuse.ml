@@ -15,7 +15,7 @@
    What the consumer does besides (its error on an empty list, the start and default values) stays
    after the loops, unless it is a constant.
 
-   sum() of ints: exact (or modulo 2**64 with --no-bigint), so the start may be added last.
+   sum() of ints: exact (or modulo 2**64 or 2**32, by --int), so the start may be added last.
    sum() of floats: the operations of CPython's compensated sum (snakehead::list_fsum), in its
    order. min(), max(): the first element, replaced by one that compares less (greater), so the
    same one among equals, and a nan only where it is first.
