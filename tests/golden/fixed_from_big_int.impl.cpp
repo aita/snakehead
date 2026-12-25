@@ -129,8 +129,9 @@ void main()
                         py::print(k, v, f_1);  SNK_CHECK(37);
                     } SNK_EXCEPT(OverflowError, e) {
                         // L39: print(k, v, e)
-                        str tmp_1 = py::exception_str(e);  SNK_CHECK(39);
-                        py::print(k, v, tmp_1);  SNK_CHECK(39);
+                        py::print_with(" ", " ", k, v);  SNK_CHECK(39);
+                        str print_text2 = py::exception_str(e);  SNK_CHECK(39);
+                        py::print(print_text2);  SNK_CHECK(39);
                     } SNK_END_TRY
                 }
             }
@@ -191,8 +192,8 @@ void widths()
 void shifts(Int n)
 {
     SNK_DEF("shifts", 51, void);
-    SNK_ROOTS(n, (list<std::uint8_t>) comp, (py::shadow::ErasedWide) held, (Int) x_2, (str) snk_u,
-            (str) tmp_2);
+    SNK_ROOTS(n, (list<std::uint8_t>) comp, (py::shadow::ErasedWide) held, (Int) x_2,
+            (str) print_text1);
 
     for (std::int64_t k = 0; k < 6; ) {  SNK_GC_POLL(52);
         const std::int64_t k_end_1 = py::range_block_end(k, 6, 1);
@@ -253,9 +254,10 @@ void shifts(Int n)
                 }
             } SNK_EXCEPT_OF(Exception, (ValueError, OverflowError), e) {
                 // L61: print(k, type(e).__name__, e)
-                str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u);
-                str tmp_1 = py::exception_str(e);  SNK_CHECK(61);
-                py::print(k, snk_u, tmp_1);  SNK_DROP(snk_u); SNK_CHECK(61);
+                str print_arg1 = py::type_attr_name(py::type_of(e));
+                py::print_with(" ", " ", k, print_arg1);  SNK_CHECK(61);
+                str print_text2 = py::exception_str(e);  SNK_CHECK(61);
+                py::print(print_text2);  SNK_CHECK(61);
             } SNK_END_TRY
         }
     }
@@ -273,8 +275,9 @@ void shifts(Int n)
         py::print(y);  SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
         // L70: print("aug", e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(70);
-        py::print("aug", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(70);
+        py::print_with(" ", " ", "aug");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(70);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(70);
     } SNK_END_TRY
 }
 

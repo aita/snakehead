@@ -1381,16 +1381,16 @@ f 114 118 16 <lambda>
 121 6 def main() -> None:
 126 7 ds = [date(2024, 3, 1), date(2023, 5, 2), date(2024, 1, 9)]
 154 8 print(sorted(ds), min(ds), max(ds), min(ds[0], ds[1]))
-178 9 ds.sort(reverse=True)
-179 10 print(ds)
-181 11 ts = [datetime(2024, 3, 1, 4, tzinfo=UTC), datetime(2023, 5, 2, tzinfo=UTC)]
-189 12 print(sorted(ts), max(ts))
-196 13 ms = [time(4, 5), time(1, 2, 3)]
-204 14 print(sorted(ms), min(ms))
-211 15 es = [timedelta(days=-1, seconds=4), timedelta(hours=5), timedelta(0)]
-244 16 print(sorted(es), max(es), abs(es[0]), abs(timedelta(1)))
-f 122 273 6 main
-276 3 from datetime import UTC, date, datetime, time, timedelta
-282 19 main()
-f 277 283 1 <module>
-287 3 from datetime import UTC, date, datetime, time, timedelta
+181 9 ds.sort(reverse=True)
+182 10 print(ds)
+184 11 ts = [datetime(2024, 3, 1, 4, tzinfo=UTC), datetime(2023, 5, 2, tzinfo=UTC)]
+192 12 print(sorted(ts), max(ts))
+204 13 ms = [time(4, 5), time(1, 2, 3)]
+212 14 print(sorted(ms), min(ms))
+225 15 es = [timedelta(days=-1, seconds=4), timedelta(hours=5), timedelta(0)]
+258 16 print(sorted(es), max(es), abs(es[0]), abs(timedelta(1)))
+f 122 291 6 main
+294 3 from datetime import UTC, date, datetime, time, timedelta
+300 19 main()
+f 295 301 1 <module>
+305 3 from datetime import UTC, date, datetime, time, timedelta

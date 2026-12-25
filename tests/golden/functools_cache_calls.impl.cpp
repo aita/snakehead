@@ -672,7 +672,7 @@ void snk_h_clear_fail()
 // functools_cache_calls.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((str) tmp_1);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((str) print_text1);
 
     functools_cache_calls::snk_h_cache_deep =
             py::stored_global<dict<std::pair<Int, Int>, Int>>(dict<std::pair<Int, Int>, Int>());
@@ -727,8 +727,9 @@ void snk_h_top()
         functools_cache_calls::snk_h_cached_deep(2, 5000);  SNK_CHECK(73);
     } SNK_EXCEPT(RecursionError, e) {
         // L75: print("RecursionError", e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(75);
-        py::print("RecursionError", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(75);
+        py::print_with(" ", " ", "RecursionError");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(75);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(75);
     } SNK_END_TRY
     functools_cache_calls::snk_h_cached_fail(2, 2);  SNK_CHECK(76);
 }

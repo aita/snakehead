@@ -40,6 +40,7 @@ struct _contextmanager_logged final : Generator<str, py::NoneType, py::NoneType>
     void close_dropped() override { py::close_generator(this); }
     str name;
     ValueError* e = nullptr;
+    str snk_h_print_text1_37_8;
     str tmp_1;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;

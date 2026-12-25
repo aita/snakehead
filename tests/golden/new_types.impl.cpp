@@ -119,10 +119,11 @@ void main()
     str print_arg7 = py::to_str(b);  SNK_KEEP(print_arg7); SNK_GC();
     str print_arg8 = py::to_str(a);  SNK_KEEP(print_arg8); SNK_GC();
     str print_arg9 = py::format(py::format_int(b, "03d"));  SNK_KEEP(print_arg9); SNK_GC();
+    py::print_with(" ", " ", print_arg0, print_arg1, print_arg2, print_arg3, print_arg4,
+            print_arg5);  SNK_CHECK_GC(46);
     str print_text6 = py::type_repr(print_arg6);
             SNK_KEEP(print_text6); SNK_DROP(print_arg6); SNK_GC();
-    py::print(print_arg0, print_arg1, print_arg2, print_arg3, print_arg4, print_arg5, print_text6,
-            print_arg7, print_arg8, print_arg9);
+    py::print(print_text6, print_arg7, print_arg8, print_arg9);
             SNK_DROP(print_arg7, print_arg8, print_arg9, print_text6); SNK_CHECK_GC(46);
     if (a == 4) {
         py::print(a);  SNK_GC();

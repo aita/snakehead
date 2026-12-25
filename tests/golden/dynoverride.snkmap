@@ -109,8 +109,8 @@ f 252 258 100 <lambda>
 269 100 print(a == b, hash(a), [a, b], {a: 1}, a < b, a + 1, sorted([a, b]), str(a))
 l 268 284
 286 102 print("Bad", e)
-l 285 288
-f 262 289 98 same
+l 285 289
+f 262 290 98 same
 file dynoverride.cppm dynoverride.py
 32 9 class A(bases.Base):
 76 31 class B(A):

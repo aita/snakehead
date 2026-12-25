@@ -91,25 +91,25 @@ struct ZstdFile : ::snk::compression::_streams::CompressedFile {
             Optional<dict<Int, Int>> options = Optional<dict<Int, Int>>{py::nothing},
             Any zstd_dict = Any());
 
-    // L107: def __enter__(self) -> "ZstdFile":
+    // L109: def __enter__(self) -> "ZstdFile":
     SNK_SMALL ZstdFile* enter_();
 
-    // L111: def _packed(self, data: bytes) -> bytes:
+    // L113: def _packed(self, data: bytes) -> bytes:
     SNK_SMALL bytes _packed(bytes data) override;
 
-    // L114: def _rest(self) -> bytes:
+    // L116: def _rest(self) -> bytes:
     bytes _rest() override;
 
-    // L119: def mode(self) -> str:
+    // L121: def mode(self) -> str:
     SNK_SMALL str mode() override;
 
-    // L122: def seek(self, offset: int, whence: int = 0) -> int:
+    // L124: def seek(self, offset: int, whence: int = 0) -> int:
     Int seek(Int offset, Int whence = 0) override;
 
-    // L125: def flush(self, mode: int = 1) -> None:
+    // L127: def flush(self, mode: int = 1) -> None:
     void flush() override;
 
-    // L125: def flush(self, mode: int = 1) -> None:
+    // L127: def flush(self, mode: int = 1) -> None:
     void snk_h_own_5_flush_ZZstdFile(Int mode = 1);
 
     // L56: class ZstdFile(CompressedFile):
@@ -123,7 +123,7 @@ struct ZstdFile : ::snk::compression::_streams::CompressedFile {
 
 inline Any snk_u_ZuZuall_Zu{};
 
-// L160: def open(file: str | PathLike | _BinaryBase, /, mode: str = "rb", *, level: int | None =
+// L162: def open(file: str | PathLike | _BinaryBase, /, mode: str = "rb", *, level: int | None =
 //         None, options: dict[int, int] | None = None, zstd_dict: Any = None, encoding: str | None
 //         = None, errors: str | None = None, newline: str | None = None) -> ZstdFile |
 //         io.TextIOWrapper:

@@ -75,12 +75,12 @@ f 455 461 29 bad
 594 62 print(bad(f))
 l 593 597
 599 64 print("ValueError", e)
-l 598 601
-604 65 print(bad.cache_info())
-605 66 g = fib
-609 67 print(g(10), list(map(fib, [5, 6])), fib.cache_info())
-621 68 print([fib(i) for i in range(5)], fib(1), fib.cache_info())
-634 69 print(bad(1.0), bad(1.0), bad.cache_info())
-637 70 print(bad.cache_info().misses, bad.cache_info()[0])
-f 483 639 1 <module>
-643 1 """functools.cache and lru_cache: what is one key, maxsize, cache_info() and cache_clear()."""
+l 598 602
+605 65 print(bad.cache_info())
+606 66 g = fib
+610 67 print(g(10), list(map(fib, [5, 6])), fib.cache_info())
+622 68 print([fib(i) for i in range(5)], fib(1), fib.cache_info())
+635 69 print(bad(1.0), bad(1.0), bad.cache_info())
+638 70 print(bad.cache_info().misses, bad.cache_info()[0])
+f 483 640 1 <module>
+644 1 """functools.cache and lru_cache: what is one key, maxsize, cache_info() and cache_clear()."""

@@ -246,8 +246,9 @@ void main()
     str print_arg3 = py::format(_str_1);  SNK_KEEP(print_arg3); SNK_GC();
     list<Money> print_arg4{m, Money{5}};  SNK_KEEP(print_arg4);
     str print_text0_2 = m.str_();  SNK_DROP(m); SNK_CHECK(90);
-    py::print(print_text0_2, print_arg1_2, print_arg2_2, print_arg3, print_arg4);
-            SNK_DROP(print_arg1_2, print_arg2_2, print_arg3, print_arg4); SNK_CHECK_GC(90);
+    py::print_with(" ", " ", print_text0_2, print_arg1_2, print_arg2_2, print_arg3);
+            SNK_DROP(print_arg1_2, print_arg2_2, print_arg3); SNK_CHECK_GC(90);
+    py::print(print_arg4);  SNK_DROP(print_arg4); SNK_CHECK_GC(90);
     // L91: items.remove(Item("pear", []))
     Item* item_8 = py::init_rooted(py::make<Item>(), "pear", list<str>(), 1);
             SNK_KEEP(item_8); SNK_CHECK_GC(91);

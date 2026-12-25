@@ -171,42 +171,42 @@ file std_binascii.impl.cpp std_binascii.py
 34 8 print(data, binascii.a2b_base64(data, strict_mode=strict))
 l 33 36
 38 10 print(data, e)
-l 37 40
-f 26 43 5 show
-46 2 import binascii
-63 13 samples = [b"", b"a", b"ab", b"abc", b"abcd", b"hello, world", bytes(range(256))]
-79 14 for data in samples:
-85 15 coded = binascii.b2a_base64(data)
-91 16 print(coded, binascii.b2a_base64(data, newline=False), binascii.a2b_base64(coded) == data)
-103 17 print(binascii.hexlify(data), binascii.b2a_hex(data, ":"), binascii.hexlify(data, "-", 4),
-112 18 binascii.hexlify(data, "_", -3), binascii.hexlify(data, ".", 0))
-115 17 print(binascii.hexlify(data), binascii.b2a_hex(data, ":"), binascii.hexlify(data, "-", 4),
-118 18 binascii.hexlify(data, "_", -3), binascii.hexlify(data, ".", 0))
-121 19 print(binascii.a2b_hex(binascii.hexlify(data)) == data, binascii.unhexlify(binascii.hexlify(data).upper()) == data)
-135 20 print(binascii.crc32(data), binascii.crc32(data, 12345), binascii.crc32(data, -1))
-144 21 for text in [b"QQ==", b"QQ", b"Q", b"QUJD=", b"QQ=", b"=QQ==", b"QQ===", b"QQ==QQ==", b"QQ=Q", b"QU!JD",
-158 23 show(text)
-162 24 for bad in [b"a", b"zz", b"0g"]:
-168 25 try:
-170 26 print(binascii.unhexlify(bad))
-l 169 173
-175 28 print(e)
-l 174 177
-178 30 print("not an Error")
-l 178 179
-183 34 for text in [b"ab===", b"ab====", b"ab==:", b"abc=a", b"abc=:", b"ab==\n", b"abc==", b"abc===", b"abc====",
-212 39 show(text)
-216 40 packed = b"{s\x05\x00\x00\x00worldi\x02\x00\x00\x00s\x05\x00\x00\x00helloi\x01\x00\x00\x000"
-220 41 hexed = binascii.b2a_hex(packed)
-223 42 print(hexed, binascii.a2b_hex(hexed) == packed)
-227 43 print(binascii.hexlify(packed, ".", 8), binascii.b2a_hex(packed, ":"))
-231 44 for bad in [hexed[:-1], hexed[:-1] + b"q", b"\xff\xff", b"0G", b"0g", b"G0", b"g0"]:
-240 45 try:
-242 46 print(binascii.a2b_hex(bad))
-l 241 245
-247 48 print(e)
-l 246 249
-253 49 crc = binascii.crc32(b"Test the CRC-32 of")
-257 50 print(binascii.crc32(b" this string.", crc))
-f 47 260 1 <module>
-264 2 import binascii
+l 37 41
+f 26 44 5 show
+47 2 import binascii
+64 13 samples = [b"", b"a", b"ab", b"abc", b"abcd", b"hello, world", bytes(range(256))]
+80 14 for data in samples:
+86 15 coded = binascii.b2a_base64(data)
+92 16 print(coded, binascii.b2a_base64(data, newline=False), binascii.a2b_base64(coded) == data)
+104 17 print(binascii.hexlify(data), binascii.b2a_hex(data, ":"), binascii.hexlify(data, "-", 4),
+113 18 binascii.hexlify(data, "_", -3), binascii.hexlify(data, ".", 0))
+116 17 print(binascii.hexlify(data), binascii.b2a_hex(data, ":"), binascii.hexlify(data, "-", 4),
+119 18 binascii.hexlify(data, "_", -3), binascii.hexlify(data, ".", 0))
+122 19 print(binascii.a2b_hex(binascii.hexlify(data)) == data, binascii.unhexlify(binascii.hexlify(data).upper()) == data)
+136 20 print(binascii.crc32(data), binascii.crc32(data, 12345), binascii.crc32(data, -1))
+145 21 for text in [b"QQ==", b"QQ", b"Q", b"QUJD=", b"QQ=", b"=QQ==", b"QQ===", b"QQ==QQ==", b"QQ=Q", b"QU!JD",
+159 23 show(text)
+163 24 for bad in [b"a", b"zz", b"0g"]:
+169 25 try:
+171 26 print(binascii.unhexlify(bad))
+l 170 174
+176 28 print(e)
+l 175 178
+179 30 print("not an Error")
+l 179 180
+184 34 for text in [b"ab===", b"ab====", b"ab==:", b"abc=a", b"abc=:", b"ab==\n", b"abc==", b"abc===", b"abc====",
+213 39 show(text)
+217 40 packed = b"{s\x05\x00\x00\x00worldi\x02\x00\x00\x00s\x05\x00\x00\x00helloi\x01\x00\x00\x000"
+221 41 hexed = binascii.b2a_hex(packed)
+224 42 print(hexed, binascii.a2b_hex(hexed) == packed)
+228 43 print(binascii.hexlify(packed, ".", 8), binascii.b2a_hex(packed, ":"))
+232 44 for bad in [hexed[:-1], hexed[:-1] + b"q", b"\xff\xff", b"0G", b"0g", b"G0", b"g0"]:
+241 45 try:
+243 46 print(binascii.a2b_hex(bad))
+l 242 246
+248 48 print(e)
+l 247 250
+254 49 crc = binascii.crc32(b"Test the CRC-32 of")
+258 50 print(binascii.crc32(b" this string.", crc))
+f 48 261 1 <module>
+265 2 import binascii

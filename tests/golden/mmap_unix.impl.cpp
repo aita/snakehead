@@ -35,16 +35,17 @@ constexpr const char* snk_file_ = "mmap_unix.py";
 // L8: def error(what: str, f: Callable[[], object]) -> None:
 void error(str what, fn<Any()> f)
 {
-    SNK_DEF("error", 8, void);  SNK_ROOTS(what, f, (str) snk_u, (str) tmp_1);
+    SNK_DEF("error", 8, void);  SNK_ROOTS(what, f, (str) print_arg1, (str) print_text2);
 
     SNK_TRY {
         f();  SNK_CHECK_GC(10);
         py::print(what, "raised nothing");  SNK_CHECK_GC(11);
     } SNK_EXCEPT_OF(Exception, (TypeError, ValueError, OverflowError, OSError), e) {
         // L13: print(what, type(e).__name__, e)
-        str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
-        py::print(what, snk_u, tmp_1);  SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(13);
+        str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1); SNK_GC();
+        py::print_with(" ", " ", what, print_arg1);  SNK_DROP(print_arg1); SNK_CHECK_GC(13);
+        str print_text2 = py::exception_str(e);  SNK_KEEP(print_text2); SNK_CHECK_GC(13);
+        py::print(print_text2);  SNK_DROP(print_text2); SNK_CHECK_GC(13);
     } SNK_END_TRY
 }
 

@@ -55,8 +55,8 @@ void main()
                     (Int) tmp_4, (Int) tmp_5, (Int) tmp_6, (Int) tmp_7,
                     (py::shadow::ErasedWide) held_3, (str) s_item_3, (Int) tmp_8, (Int) tmp_9,
                     (Int) tmp_10, (Int) tmp_11, (Int) tmp_12, (Int) tmp_13, (Int) tmp_14,
-                    (Int) tmp_15, (str) tmp_16, (py::shadow::ErasedWide) held_4, (str) s_item_4,
-                    (Int) value_1);
+                    (Int) tmp_15, (str) print_text1, (py::shadow::ErasedWide) held_4,
+                    (str) s_item_4, (Int) value_1);
     {
         auto&& held = list<str>{"ff", "FF", "0xff", "0X_1", "1_0", " f "};  SNK_KEEP(held);
         for (str s_item_1 : held) {  SNK_KEEP(s_item_1); SNK_GC();
@@ -132,8 +132,9 @@ void main()
         py::print(parse_3);  SNK_CHECK_GC(32);
     } SNK_EXCEPT(ValueError, e) {
         // L34: print("value", e)
-        str tmp_16 = py::exception_str(e);  SNK_KEEP(tmp_16); SNK_CHECK_GC(34);
-        py::print("value", tmp_16);  SNK_DROP(tmp_16); SNK_CHECK_GC(34);
+        py::print_with(" ", " ", "value");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(34);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(34);
     } SNK_END_TRY
     {
         auto&& held_4 = [] {
@@ -155,17 +156,18 @@ void main()
                 // L37: print(int(s, 0) if s != "0o7" else int(s, 16))
                 Int value_1;  SNK_KEEP(value_1);
                 if (s != "0o7") {
-                    Int tmp_17 = py::parse_int_base(s, 0);  SNK_CHECK(37);
-                    value_1 = tmp_17;  SNK_KEEP(value_1);
+                    Int tmp_16 = py::parse_int_base(s, 0);  SNK_CHECK(37);
+                    value_1 = tmp_16;  SNK_KEEP(value_1);
                 } else {
-                    Int tmp_18 = py::parse_int_base(s, 16);  SNK_CHECK(37);
-                    value_1 = tmp_18;  SNK_KEEP(value_1);
+                    Int tmp_17 = py::parse_int_base(s, 16);  SNK_CHECK(37);
+                    value_1 = tmp_17;  SNK_KEEP(value_1);
                 }
                 py::print(value_1);  SNK_CHECK(37);
             } SNK_EXCEPT(ValueError, e) {
                 // L39: print("value", e)
-                str tmp_19 = py::exception_str(e);  SNK_CHECK(39);
-                py::print("value", tmp_19);  SNK_CHECK(39);
+                py::print_with(" ", " ", "value");
+                str print_text1_2 = py::exception_str(e);  SNK_CHECK(39);
+                py::print(print_text1_2);  SNK_CHECK(39);
             } SNK_END_TRY
         }
     }

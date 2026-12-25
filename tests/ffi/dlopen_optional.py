@@ -8,11 +8,12 @@ from _tiny_dl import ffi
 Tiny: TypeAlias = Annotated[Any, ffi.dlopen]
 
 
-def opened(path: str | None) -> Tiny | None:
+def opened(path: str | None, tell: bool = True) -> Tiny | None:
     try:
         return ffi.dlopen(path)
     except OSError as e:
-        print("without", type(e).__name__)
+        if tell:
+            print("without", type(e).__name__)
         return None
 
 
@@ -22,7 +23,7 @@ def main() -> None:
     if lib is not None:
         ffi.dlclose(lib)
     print(opened("no_such_library") is None)
-    everything = opened(None)
+    everything = opened(None, False)   # (Windows has no such library)
     print("end" if everything is None else "end")
 
 

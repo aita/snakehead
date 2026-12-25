@@ -68,67 +68,67 @@ file with_reraising_manager.cppm with_reraising_manager.py
 file with_reraising_manager.impl.cpp with_reraising_manager.py
 36 34 try:
 45 37 print("value", e)
-58 38 raise RuntimeError(name) from e
-63 34 try:
-67 40 raise
-71 34 try:
-c 30 78 32 logged
-88 35 yield name
-c 82 100 32 logged
-115 34 try:
-123 42 print("end", name)
-129 34 try:
-c 104 138 32 logged
-180 5 def boom(n: int) -> int:
-184 6 if n > 1:
-186 7 raise ValueError("boom")
-188 8 return n
-f 181 189 5 boom
-192 11 def a(x: int | str, n: int) -> str:
-199 12 if isinstance(x, int):
-200 13 with suppress(ValueError):
-205 14 x = "s"
-206 15 boom(n)
-207 16 x = 3
-l 204 208
-210 13 with suppress(ValueError):
-212 17 return "?" if isinstance(x, str) else str(x + 1)
-222 18 return x
-f 193 223 11 a
-226 21 def b(x: int | None, n: int) -> int:
-233 22 if x is not None:
-234 23 with suppress(ValueError):
-240 24 x += boom(n)
-242 25 if n == 0:
-243 26 x = 100
-245 27 boom(n + 1)
-l 238 246
-248 23 with suppress(ValueError):
-249 28 return x + 1
-251 29 return 0
-f 227 252 21 b
-255 33 def logged(name: str) -> Iterator[str]:
-f 256 261 33 logged
-264 45 def c(n: int) -> int:
-273 46 with logged("c"):
-277 47 return boom(n) + 10
-l 275 280
-284 46 with logged("c"):
-f 265 287 45 c
-290 50 def d(n: int) -> int:
-300 51 with logged("d") as s:
-306 52 k = boom(n)
-l 302 308
-309 53 return k + len(s)
-f 291 310 50 d
-313 1 from collections.abc import Iterator
-322 56 print(a(1, 1), a(1, 2), a("t", 0), b(5, 0), b(5, 1), b(5, 2), b(None, 0))
-337 57 print(c(1), d(1))
-340 58 for f in (c, d):
-346 59 try:
-348 60 f(2)
-l 347 350
-352 62 print(repr(e), repr(e.__cause__))
-l 351 355
-f 314 358 1 <module>
-362 1 from collections.abc import Iterator
+61 38 raise RuntimeError(name) from e
+66 34 try:
+70 40 raise
+74 34 try:
+c 30 81 32 logged
+91 35 yield name
+c 85 103 32 logged
+118 34 try:
+126 42 print("end", name)
+132 34 try:
+c 107 141 32 logged
+183 5 def boom(n: int) -> int:
+187 6 if n > 1:
+189 7 raise ValueError("boom")
+191 8 return n
+f 184 192 5 boom
+195 11 def a(x: int | str, n: int) -> str:
+202 12 if isinstance(x, int):
+203 13 with suppress(ValueError):
+208 14 x = "s"
+209 15 boom(n)
+210 16 x = 3
+l 207 211
+213 13 with suppress(ValueError):
+215 17 return "?" if isinstance(x, str) else str(x + 1)
+225 18 return x
+f 196 226 11 a
+229 21 def b(x: int | None, n: int) -> int:
+236 22 if x is not None:
+237 23 with suppress(ValueError):
+243 24 x += boom(n)
+245 25 if n == 0:
+246 26 x = 100
+248 27 boom(n + 1)
+l 241 249
+251 23 with suppress(ValueError):
+252 28 return x + 1
+254 29 return 0
+f 230 255 21 b
+258 33 def logged(name: str) -> Iterator[str]:
+f 259 264 33 logged
+267 45 def c(n: int) -> int:
+276 46 with logged("c"):
+280 47 return boom(n) + 10
+l 278 283
+287 46 with logged("c"):
+f 268 290 45 c
+293 50 def d(n: int) -> int:
+303 51 with logged("d") as s:
+309 52 k = boom(n)
+l 305 311
+312 53 return k + len(s)
+f 294 313 50 d
+316 1 from collections.abc import Iterator
+325 56 print(a(1, 1), a(1, 2), a("t", 0), b(5, 0), b(5, 1), b(5, 2), b(None, 0))
+340 57 print(c(1), d(1))
+343 58 for f in (c, d):
+349 59 try:
+351 60 f(2)
+l 350 353
+355 62 print(repr(e), repr(e.__cause__))
+l 354 358
+f 317 361 1 <module>
+365 1 from collections.abc import Iterator

@@ -87,6 +87,6 @@ f 106 124 35 figures
 171 67 gc.collect(generation)
 l 171 172
 174 69 print("ValueError:", e)
-l 173 176
-179 70 figures()
-f 128 180 52 main
+l 173 177
+180 70 figures()
+f 128 181 52 main

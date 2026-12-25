@@ -9,6 +9,7 @@
 // and int()'s message for a long text.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -61,7 +62,7 @@ void nested()
 // L23: def long_text() -> None:
 void long_text()
 {
-    SNK_DEF("long_text", 23, void);  SNK_ROOTS((Int) tmp_1, (str) tmp_2, (Int) snk_u, (str) tmp_3);
+    SNK_DEF("long_text", 23, void);  SNK_ROOTS((Int) tmp_1, (str) tmp_2, (str) print_text1);
 
     SNK_TRY {
         // L26: print(int("é" * 300))
@@ -69,10 +70,12 @@ void long_text()
         py::print(tmp_1);  SNK_CHECK_GC(26);
     } SNK_EXCEPT(ValueError, e) {
         // L28: print(len(str(e)), e)
+        // L28: print(len(str(e)), e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(28);
-        Int snk_u = py::len(tmp_2);  SNK_KEEP(snk_u); SNK_DROP(tmp_2);
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(28);
-        py::print(snk_u, tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(28);
+        std::int64_t print_arg0 = py::len(tmp_2).value();  SNK_DROP(tmp_2);
+        py::print_with(" ", " ", print_arg0);  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(28);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(28);
     } SNK_END_TRY
 }
 

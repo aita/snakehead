@@ -8,15 +8,15 @@ file generator_except_as_twice.impl.cpp generator_except_as_twice.py
 48 9 try:
 50 10 raise ValueError("a")
 l 49 52
-53 12 print("v", e)
-l 53 66
-67 13 try:
-69 14 raise TypeError("b")
-l 68 71
-72 16 print("t", e)
-l 72 85
-c 29 89 7 g
-116 19 def main() -> None:
-121 20 for v in g():
-124 21 print(v)
-f 117 127 19 main
+54 12 print("v", e)
+l 53 69
+70 13 try:
+72 14 raise TypeError("b")
+l 71 74
+76 16 print("t", e)
+l 75 91
+c 29 95 7 g
+122 19 def main() -> None:
+127 20 for v in g():
+130 21 print(v)
+f 123 133 19 main

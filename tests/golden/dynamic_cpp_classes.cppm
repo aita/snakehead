@@ -129,7 +129,7 @@ struct Shape : Object {
     Any describe();
 
     // L93: def area(self):
-    SNK_SMALL Int area();
+    virtual Any area();
 
     // L96: def __repr__(self):
     SNK_SMALL str repr_();
@@ -143,7 +143,7 @@ struct Square : Shape {
     static const py::Descriptor descriptor;
 
     // L104: def area(self):
-    SNK_SMALL Any area();
+    SNK_SMALL Any area() override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -330,8 +330,8 @@ inline const py::dyn::Method snk_dyn_Shape_methods_[] = {
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Shape*>(o)->describe(); }},
     {"area", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Shape*>(o)->area()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<Shape*>(o)->area();
+        }},
     {"__repr__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Shape*>(o)->repr_()); }},

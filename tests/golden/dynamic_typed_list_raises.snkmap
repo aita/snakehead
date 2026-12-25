@@ -12,21 +12,21 @@ f 26 30 12 __init__
 56 8 raise ValueError("mid")
 c 36 63 6 g
 90 16 def go(a, k):
-96 17 try:
-97 18 if k == 0:
-99 19 a[1:3] = g()
-103 20 elif k == 1:
-105 21 a[::2] = g()
-109 22 elif k == 5:
-110 23 a.insert(0, 1)
-114 25 a += g()
-l 97 120
-122 27 print(type(e).__name__, e)
-l 121 125
-f 91 126 16 go
-129 30 t = T()
-138 31 for k in (0, 1, 3):
-144 32 go(t.xs, k)
-148 33 print(t.xs)
-f 130 151 1 <module>
-155 30 t = T()
+97 17 try:
+98 18 if k == 0:
+100 19 a[1:3] = g()
+104 20 elif k == 1:
+106 21 a[::2] = g()
+110 22 elif k == 5:
+111 23 a.insert(0, 1)
+115 25 a += g()
+l 98 121
+123 27 print(type(e).__name__, e)
+l 122 127
+f 91 128 16 go
+131 30 t = T()
+140 31 for k in (0, 1, 3):
+146 32 go(t.xs, k)
+150 33 print(t.xs)
+f 132 153 1 <module>
+157 30 t = T()

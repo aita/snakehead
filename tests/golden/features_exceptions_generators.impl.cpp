@@ -532,13 +532,16 @@ bool throwing::snk_h_step(Int& out)
             e = py::take_raised<ValueError>();  SNK_GC();
             py::generator_handle(this, e, hprev_1);  SNK_GC();
             // L124: print("caught", e)
+            py::print_with(" ", " ", "caught");  SNK_GC();
+            // L124: print("caught", e)
             tmp_1 = py::exception_str(e);  SNK_GC();
             if (py::raised()) {
                 py::tb_here(&fn_, 124);  SNK_GC();
                 state = -1;
                 return py::raised_out(this);
             }
-            py::print("caught", tmp_1);  SNK_GC();
+            snk_h_print_text1_124_8 = tmp_1;
+            py::print(snk_h_print_text1_124_8);  SNK_GC();
             if (py::raised()) {
                 py::tb_here(&fn_, 124);  SNK_GC();
                 state = -1;
@@ -706,10 +709,10 @@ void chain_none()
             str print_arg0 = py::exception_str(e);  SNK_KEEP(print_arg0); SNK_CHECK_GC(86);
             BaseException* print_arg1 = py::exception_cause(e);  SNK_KEEP(print_arg1); SNK_GC();
             bool print_arg2 = py::exception_suppress_context(e);  SNK_GC();
+            py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(86);
             str print_text1 = py::exception_str_or_none(print_arg1);
                     SNK_KEEP(print_text1); SNK_DROP(print_arg1); SNK_CHECK_GC(86);
-            py::print(print_arg0, print_text1, print_arg2);
-                    SNK_DROP(print_arg0, print_text1); SNK_CHECK_GC(86);
+            py::print(print_text1, print_arg2);  SNK_DROP(print_text1); SNK_CHECK_GC(86);
         } SNK_END_TRY
     } SNK_END_TRY
 }
@@ -984,6 +987,7 @@ void throwing::trace_fields(py::Tracer& t) const
 {
     Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
     py::trace(t, this->e);
+    py::trace(t, this->snk_h_print_text1_124_8);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tstate_1);
     py::trace(t, this->hexc_1);

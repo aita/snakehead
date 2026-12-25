@@ -5,7 +5,7 @@ def deep(n, kind):
         x = [x] if kind == 0 else {"a": x} if kind == 1 else (x,)
     return x
 for kind in range(3):
-    x = deep(50000, kind)
+    x = deep(50000 if kind < 2 else 30000, kind)   # (a tuple goes over by recursion: some 40,000 fill the 8 MB stack on Windows)
     try:
         y = api.ret(x)
         n = 0

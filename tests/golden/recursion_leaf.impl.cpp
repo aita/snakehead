@@ -1435,7 +1435,7 @@ void main()
     SNK_ROOTS((py::stack<Point>) point_obj, (py::stack<Point>) point_obj_1,
             (py::stack<Point>) point_obj_2, (py::stack<Text>) text_obj,
             (py::stack<Shown>) shown_obj, (py::stack<Shown>) shown_obj_1, (Point*) p, (Int) base,
-            (list<bool>) comp, (Int) many_leaves_1, (str) tmp_1, (str) snk_u_1, (str) tmp_2,
+            (list<bool>) comp, (Int) many_leaves_1, (str) print_text1, (str) snk_u_1, (str) tmp_1,
             (Int) deepest_3, (str) bottom_2);
 
     py::stack<Point> point_obj;  SNK_KEEP(point_obj);
@@ -1464,8 +1464,9 @@ void main()
         p->put(list<Int>(), 2);  SNK_CHECK_GC(245);
     } SNK_EXCEPT(IndexError, e) {
         // L247: print("IndexError", e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(247);
-        py::print("IndexError", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(247);
+        py::print_with(" ", " ", "IndexError");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(247);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(247);
     } SNK_END_TRY
     // L248: print(deepest(0, p, 0) == base, p == Point(3, 9), p != Point(1, 1))
     Int deepest_2 = recursion_leaf::deepest(0, p, 0);  SNK_CHECK(248);
@@ -1474,9 +1475,9 @@ void main()
             !p->eq_(py::init_rooted(point_obj_2.make(), 1, 1)));  SNK_GC();
     // L249: print(str(Text()), repr(Shown()), str(Shown()))
     str snk_u_1 = text_obj.make()->str_();  SNK_KEEP(snk_u_1); SNK_GC();
-    str tmp_2 = str(repr_text(shown_obj.make()));  SNK_KEEP(tmp_2); SNK_CHECK_GC(249);
-    py::print(snk_u_1, tmp_2, shown_obj_1.make()->str_());
-            SNK_DROP(snk_u_1, tmp_2); SNK_CHECK_GC(249);
+    str tmp_1 = str(repr_text(shown_obj.make()));  SNK_KEEP(tmp_1); SNK_CHECK_GC(249);
+    py::print(snk_u_1, tmp_1, shown_obj_1.make()->str_());
+            SNK_DROP(snk_u_1, tmp_1); SNK_CHECK_GC(249);
     py::sys::setrecursionlimit(200);  SNK_CHECK_GC(250);
     // L251: print(base - deepest(0, p, 0))
     Int deepest_3 = recursion_leaf::deepest(0, p, 0);  SNK_KEEP(deepest_3); SNK_CHECK(251);

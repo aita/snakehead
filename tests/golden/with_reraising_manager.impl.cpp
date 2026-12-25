@@ -42,13 +42,16 @@ bool _contextmanager_logged::body_1(str& out)
             e = py::take_raised<ValueError>();
             py::generator_handle(this, e, hprev_2);
             // L37: print("value", e)
+            py::print_with(" ", " ", "value");
+            // L37: print("value", e)
             tmp_1 = py::exception_str(e);
             if (py::raised()) {
                 py::tb_here(&fn_, 37);
                 tstate_1 = 0;
                 return false;
             }
-            py::print("value", tmp_1);
+            snk_h_print_text1_37_8 = tmp_1;
+            py::print(snk_h_print_text1_37_8);
             if (py::raised()) {
                 py::tb_here(&fn_, 37);
                 tstate_1 = 0;
@@ -392,6 +395,7 @@ void _contextmanager_logged::trace_fields(py::Tracer& t) const
     Generator<str, py::NoneType, py::NoneType>::trace_fields(t);
     py::trace(t, this->name);
     py::trace(t, this->e);
+    py::trace(t, this->snk_h_print_text1_37_8);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tstate_1);
     py::trace(t, this->hexc_1);

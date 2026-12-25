@@ -109,7 +109,8 @@ void main()
             (::snk::collections::defaultdict<std::pair<Int, Int>, Int>*) grid,
             (std::pair<Int, Int>) key50_9, (std::pair<Int, Int>) key51_9,
             (::snk::collections::defaultdict<str, double>*) f, (list<Int>) comp_3,
-            (py::shadow::ErasedWide) held, (str) w, (::snk::collections::Counter<Int>*) c);
+            (py::shadow::ErasedWide) held, (str) w, (::snk::collections::Counter<Int>*) c,
+            (Int) print_arg0);
 
     py::stack<::snk::collections::deque<Int>> deque_obj;  SNK_KEEP(deque_obj);
     py::stack<::snk::collections::deque<Int>> deque_obj_1;  SNK_KEEP(deque_obj_1);
@@ -234,12 +235,15 @@ void main()
             Optional<dict<Int, Int>>{py::nothing});
             SNK_KEEP(c); SNK_DROP(comp_3); SNK_CHECK_GC(56);
     // L57: print(c.most_common(1)[0][0], c)
+    // L57: print(c.most_common(1)[0][0], c)
     list<std::pair<Int, Int>> most_common_1 = c->most_common(Optional<Int>{py::some, 1});
             SNK_CHECK(57);
-    Int item_1{};
-    SNK_REQUIRE(py::item_part<0>(most_common_1, 0, item_1), 57);
-    str _str_3 = c->str_();  SNK_DROP(c); SNK_CHECK(57);
-    py::print(item_1, _str_3);  SNK_CHECK_GC(57);
+    std::pair<Int, Int> item_1{};
+    SNK_REQUIRE(most_common_1.item(0, item_1), 57);
+    Int print_arg0 = std::get<0>(item_1);  SNK_KEEP(print_arg0); SNK_GC();
+    py::print_with(" ", " ", print_arg0);  SNK_CHECK_GC(57);
+    str print_text1 = c->str_();  SNK_DROP(c); SNK_CHECK(57);
+    py::print(print_text1);  SNK_CHECK_GC(57);
 }
 
 // special_methods_truth.py's top, which the initialisation runs.

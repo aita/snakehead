@@ -323,9 +323,10 @@ void snk_h_top()
     Item* n_2 = default_values_computed::c->n(default_values_computed::snk_h_default_CZd_nZd_item);
             SNK_CHECK(79);
     bool print_arg4 = py::same_object(n_1, n_2);  SNK_DROP(n_1);
-    str print_text3 = print_arg3->str_();  SNK_DROP(print_arg3);
-    py::print(print_arg0, print_arg1, print_arg2, print_text3, print_arg4);
+    py::print_with(" ", " ", print_arg0, print_arg1, print_arg2);
             SNK_DROP(print_arg0, print_arg1, print_arg2); SNK_CHECK_GC(79);
+    str print_text3 = print_arg3->str_();  SNK_DROP(print_arg3);
+    py::print(print_text3, print_arg4);  SNK_CHECK_GC(79);
     // L80: print(D().m(), D().m(), c.m())
     list<str> m_1 = d_obj.make()->m(default_values_computed::snk_h_default_DZd_mZd_x,
             default_values_computed::snk_h_default_DZd_mZd_names);  SNK_KEEP(m_1); SNK_CHECK_GC(80);

@@ -148,13 +148,13 @@ l 522 529
 530 89 print(how, k, "stop")
 l 530 531
 533 91 print(how, k, "runtime", e)
-l 532 535
-536 93 print(how, k, "key")
-l 536 537
-543 94 z: float | None = next((x for x in [0.5] if x > 1), 4)
-559 95 print(z is None)
-f 492 560 78 main
-563 1 """A StopIteration that is not a generator expression's own: of what takes its elements (__hash__, __eq__,
-567 98 main()
-f 564 568 1 <module>
-572 1 """A StopIteration that is not a generator expression's own: of what takes its elements (__hash__, __eq__,
+l 532 536
+537 93 print(how, k, "key")
+l 537 538
+544 94 z: float | None = next((x for x in [0.5] if x > 1), 4)
+560 95 print(z is None)
+f 492 561 78 main
+564 1 """A StopIteration that is not a generator expression's own: of what takes its elements (__hash__, __eq__,
+568 98 main()
+f 565 569 1 <module>
+573 1 """A StopIteration that is not a generator expression's own: of what takes its elements (__hash__, __eq__,

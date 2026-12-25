@@ -81,32 +81,32 @@ f 73 77 93 <lambda>
 84 99 convert: Callable[[int], str] = str
 f 85 91 99 <lambda>
 94 80 def main() -> None:
-120 81 ps = Box([P(1), P(2), P(2)])
-125 82 print(P(2) in ps, P(3) in ps, ps.index(P(2)), ps.count(P(2)), len(ps), ps[0].n, first(ps).n)
-135 83 ds = Box([D(1, "a"), D(2, "b")])
-140 84 print(ds, D(2, "b") in ds, ds.index(D(2, "b")), ds.same(Box([D(1, "a"), D(2, "b")])), [d.n for d in ds])
-l 155 159
-l 160 161
-166 85 print(Box(["x", "y"]), Box([Box([1]), Box([2, 3])]), Box([(1, 2.5)]))
-179 86 ns = Box([1, 2])
-180 87 ns[0] += 10
-185 88 print(ns, sum(ns), list(ns))
-l 190 194
-l 195 196
-l 204 208
-l 209 210
-214 89 fs: Table[str, Callable[[int], int]] = Table(lambda: lambda n: n + 1)
-217 90 print(fs["a"](1), len(fs.d))
-220 91 counts: Table[str, int] = Table(int)
-222 92 counts["a"] += 2
-225 93 lists: Table[str, list[int]] = Table(list)
-228 94 lists["a"].append(1)
-230 95 alias = lists["a"]
-231 96 lists["a"] += [2, 3]
-236 97 print(counts, lists, alias)
-239 98 make: Callable[[], str] = str
-240 99 convert: Callable[[int], str] = str
-242 100 print(repr(make()), convert(5))
-f 95 245 80 main
-248 103 main()
-f 249 253 1 <module>
+121 81 ps = Box([P(1), P(2), P(2)])
+126 82 print(P(2) in ps, P(3) in ps, ps.index(P(2)), ps.count(P(2)), len(ps), ps[0].n, first(ps).n)
+136 83 ds = Box([D(1, "a"), D(2, "b")])
+141 84 print(ds, D(2, "b") in ds, ds.index(D(2, "b")), ds.same(Box([D(1, "a"), D(2, "b")])), [d.n for d in ds])
+l 156 160
+l 161 162
+167 85 print(Box(["x", "y"]), Box([Box([1]), Box([2, 3])]), Box([(1, 2.5)]))
+182 86 ns = Box([1, 2])
+183 87 ns[0] += 10
+188 88 print(ns, sum(ns), list(ns))
+l 193 197
+l 198 199
+l 210 214
+l 215 216
+220 89 fs: Table[str, Callable[[int], int]] = Table(lambda: lambda n: n + 1)
+223 90 print(fs["a"](1), len(fs.d))
+226 91 counts: Table[str, int] = Table(int)
+228 92 counts["a"] += 2
+231 93 lists: Table[str, list[int]] = Table(list)
+234 94 lists["a"].append(1)
+236 95 alias = lists["a"]
+237 96 lists["a"] += [2, 3]
+242 97 print(counts, lists, alias)
+246 98 make: Callable[[], str] = str
+247 99 convert: Callable[[int], str] = str
+249 100 print(repr(make()), convert(5))
+f 95 252 80 main
+255 103 main()
+f 256 260 1 <module>

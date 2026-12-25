@@ -46,10 +46,10 @@ f 131 135 57 twice
 165 74 b.items.append(Item(2))
 166 75 b.items.append(Item(5, 0.25))
 168 76 print(b.size, len(b.items), b.items[1], b.opened)
-174 77 s = Shelf(3)
-176 78 print(s.total, s.boxes[2].size)
-181 79 print(Derived(4).twice())
-183 80 c = Cursor()
-184 81 c.move(3)
-186 82 print(c.move(4))
-f 152 188 70 main
+175 77 s = Shelf(3)
+177 78 print(s.total, s.boxes[2].size)
+182 79 print(Derived(4).twice())
+184 80 c = Cursor()
+185 81 c.move(3)
+187 82 print(c.move(4))
+f 152 189 70 main

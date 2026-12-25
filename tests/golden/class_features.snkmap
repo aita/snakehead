@@ -59,5 +59,5 @@ f 135 144 62 __repr__
 236 88 print(len(pts), Point(3, 0) in pts, Point(1, 1) in pts, Point(1, 2) == Point(3, 0))
 240 89 m = Money(1234)
 242 90 print(m, repr(m), str(m), f"{m}", [m, Money(5)])
-252 91 items.remove(Item("pear", []))
-f 148 255 66 main
+253 91 items.remove(Item("pear", []))
+f 148 256 66 main

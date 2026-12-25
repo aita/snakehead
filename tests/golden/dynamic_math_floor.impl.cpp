@@ -62,7 +62,7 @@ SNK_SMALL str Own::snk_u_ZuZutrunc_Zu()
 // L35: def show(f, v):
 void show(Any f, Any v)
 {
-    SNK_DEF("show", 35, void);  SNK_ROOTS(f, v, (Any) tmp_1, (str) snk_u, (str) tmp_2);
+    SNK_DEF("show", 35, void);  SNK_ROOTS(f, v, (Any) tmp_1, (str) print_arg0, (str) print_text1);
 
     SNK_TRY {
         // L37: print(f(v))
@@ -70,9 +70,10 @@ void show(Any f, Any v)
         py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(37);
     } SNK_EXCEPT_OF(Exception, (TypeError, ValueError, OverflowError), e) {
         // L39: print(type(e).__name__, e)
-        str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(39);
-        py::print(snk_u, tmp_2);  SNK_DROP(snk_u, tmp_2); SNK_CHECK_GC(39);
+        str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
+        py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(39);
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(39);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(39);
     } SNK_END_TRY
 }
 
@@ -140,15 +141,14 @@ Any lambda_closure_5::operator()(Any v)
 void main()
 {
     SNK_DEF("main", 42, void);
+    SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
+            (list<Any>) fs, (Any) v, (Any) f, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10,
+            (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16,
+            (Any) tmp_17, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (Any) tmp_21, (Any) tmp_23,
+            (py::shadow::ErasedWide) held, (Any) v_item_1, (Any) f_item_1,
+            (py::shadow::ErasedWide) held_2, (Any) v_item_2, (py::shadow::ErasedWide) held_3,
+            (Any) f_item_2);
 
-    Any v = py::dyn::unbound();  SNK_CHECK(43);
-            SNK_ROOTS(v, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-                    (Any) tmp_6, (list<Any>) fs, (Any) f, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9,
-                    (Any) tmp_10, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (Any) tmp_14,
-                    (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18, (Any) tmp_19,
-                    (Any) tmp_20, (Any) tmp_21, (Any) tmp_23, (py::shadow::ErasedWide) held,
-                    (Any) _dyn_v_44_4, (Any) f_item_1, (py::shadow::ErasedWide) held_2,
-                    (Any) _dyn_v_48_4, (py::shadow::ErasedWide) held_3, (Any) f_item_2);
     // L43: fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v:
     //         math.ceil(v), lambda v: math.trunc(v)]
     Any tmp_1 =
@@ -194,6 +194,7 @@ void main()
             }(), [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
             });  SNK_KEEP(tmp_6); SNK_CHECK_GC(43);
     list<Any> fs{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6};  SNK_KEEP(fs);
+    Any v;  SNK_KEEP(v);
     Any f;  SNK_KEEP(f);
     // L44: for v in (3.7, -3.7, 3, True, "3.7", "3", "x", b"3", bytearray(b"3"), None, [1], (1, 2),
     //         {}, 10**30, -0.5,
@@ -229,8 +230,8 @@ void main()
         auto&& held = list<Any>{tmp_7, tmp_8, tmp_9, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15,
                 tmp_16, tmp_17, tmp_18, tmp_19, tmp_20, tmp_21, tmp_23, py::box(tmp_24),
                 py::box(py::make<Own>()), py::box(py::make<Plain>())};  SNK_KEEP(held); SNK_GC();
-        for (Any _dyn_v_44_4 : held) {  SNK_KEEP(_dyn_v_44_4); SNK_GC_POLL(44);
-            v = _dyn_v_44_4;  SNK_KEEP(v);
+        for (Any v_item_1 : held) {  SNK_KEEP(v_item_1); SNK_GC();
+            v = v_item_1;  SNK_KEEP(v); SNK_POLL(44);
             for (Any f_item_1 : fs) {  SNK_KEEP(f_item_1); SNK_GC();
                 f = f_item_1;  SNK_KEEP(f); SNK_POLL(46);
                 dynamic_math_floor::show(f, v);  SNK_CHECK(47);
@@ -240,8 +241,8 @@ void main()
     {
         auto&& held_2 = list<Any>{py::box(py::init(py::make<Half>(), 2.5)),
                 py::box(py::make<Index>())};  SNK_KEEP(held_2); SNK_GC();
-        for (Any _dyn_v_48_4 : held_2) {  SNK_KEEP(_dyn_v_48_4); SNK_GC_POLL(48);
-            v = _dyn_v_48_4;  SNK_KEEP(v);
+        for (Any v_item_2 : held_2) {  SNK_KEEP(v_item_2); SNK_GC();
+            v = v_item_2;  SNK_KEEP(v); SNK_POLL(48);
             {
                 auto&& held_3 = list<Any>{fs.unchecked(0), fs.unchecked(1), fs.unchecked(3),
                         fs.unchecked(4)};  SNK_KEEP(held_3);

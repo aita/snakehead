@@ -41,6 +41,7 @@ void raise_status(snk_status status)
     case SNK_ERR_ZERO_DIVISION: raise_zero_division(); break;
     case SNK_ERR_NEGATIVE_SHIFT: raise_kind(FaultKind::ValueError, "negative shift count"); break;
     case SNK_ERR_SHIFT_TOO_LARGE: raise_kind(FaultKind::OverflowError, "too many digits in integer"); break;
+    case SNK_ERR_MEMORY: raise_kind(FaultKind::MemoryError, ""); break;
     case SNK_ERR_ZERO_MODULUS: raise_kind(FaultKind::ValueError, "pow() 3rd argument cannot be 0"); break;
     case SNK_ERR_NOT_INVERTIBLE: raise_kind(FaultKind::ValueError, "base is not invertible for the given modulus"); break;
     case SNK_ERR_INFINITY: raise_kind(FaultKind::OverflowError, "cannot convert float infinity to integer"); break;

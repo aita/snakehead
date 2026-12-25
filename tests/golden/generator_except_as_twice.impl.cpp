@@ -50,6 +50,8 @@ bool g::snk_h_step(Int& out)
             py::raise(py::exception_with<ValueError>(py::box(str("a"))));  SNK_GC();
             py::tb_here(&fn_, 10);  SNK_GC();
         } SNK_EXCEPT(ValueError, e) {
+            // L12: print("v", e)
+            py::print_with(" ", " ", "v");  SNK_GC();
             {
                 // L12: print("v", e)
                 str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_GC();
@@ -57,11 +59,12 @@ bool g::snk_h_step(Int& out)
                     py::tb_here(&fn_, 12);  SNK_GC();
                     return;
                 }
-                py::print("v", tmp_1);  SNK_GC();
-                if (py::raised()) {
-                    py::tb_here(&fn_, 12);  SNK_GC();
-                    return;
-                }
+                snk_h_print_text1_12_8 = tmp_1;
+            }
+            py::print(snk_h_print_text1_12_8);  SNK_GC();
+            if (py::raised()) {
+                py::tb_here(&fn_, 12);  SNK_GC();
+                return;
             }
         } SNK_END_GUARD  SNK_LEAVE_PASS();
         SNK_TRY {
@@ -69,6 +72,8 @@ bool g::snk_h_step(Int& out)
             py::raise(py::exception_with<TypeError>(py::box(str("b"))));  SNK_GC();
             py::tb_here(&fn_, 14);  SNK_GC();
         } SNK_EXCEPT(TypeError, e_1) {
+            // L16: print("t", e)
+            py::print_with(" ", " ", "t");  SNK_GC();
             {
                 // L16: print("t", e)
                 str tmp_2 = py::exception_str(e_1);  SNK_KEEP(tmp_2); SNK_GC();
@@ -76,11 +81,12 @@ bool g::snk_h_step(Int& out)
                     py::tb_here(&fn_, 16);  SNK_GC();
                     return;
                 }
-                py::print("t", tmp_2);  SNK_GC();
-                if (py::raised()) {
-                    py::tb_here(&fn_, 16);  SNK_GC();
-                    return;
-                }
+                snk_h_print_text1_16_8 = tmp_2;
+            }
+            py::print(snk_h_print_text1_16_8);  SNK_GC();
+            if (py::raised()) {
+                py::tb_here(&fn_, 16);  SNK_GC();
+                return;
             }
         } SNK_END_GUARD  SNK_LEAVE_PASS();
     }
@@ -132,7 +138,9 @@ void g::trace_fields(py::Tracer& t) const
 {
     Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
     py::trace(t, this->e);
+    py::trace(t, this->snk_h_print_text1_12_8);
     py::trace(t, this->e_1);
+    py::trace(t, this->snk_h_print_text1_16_8);
 }
 
 SNK_GENERATOR_TABLES(g, "g");

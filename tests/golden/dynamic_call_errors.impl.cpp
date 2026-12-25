@@ -241,8 +241,12 @@ void main()
                                 py::print(args, kw, "ok");  SNK_CHECK(51);
                             } SNK_EXCEPT(TypeError, e) {
                                 // L53: print(args, kw, e)
-                                str tmp_25 = py::exception_str(e);  SNK_CHECK(53);
-                                py::print(args, kw, tmp_25);  SNK_CHECK(53);
+                                str print_text0 = py::format(args);
+                                py::print_with(" ", " ", print_text0);  SNK_CHECK(53);
+                                str print_text1 = py::format(kw);
+                                py::print_with(" ", " ", print_text1);  SNK_CHECK(53);
+                                str print_text2 = py::exception_str(e);  SNK_CHECK(53);
+                                py::print(print_text2);  SNK_CHECK(53);
                             } SNK_END_TRY
                         }
                     }

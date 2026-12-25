@@ -53,11 +53,11 @@ f 160 164 62 __abs__
 f 168 174 66 total
 177 70 s = Span(-3)
 197 71 print(abs(s), abs(Span(4)), int(s) + 1, float(s), abs(s).days)
-210 72 print(round(s), round(s, 2), round(s, ndigits=1), round(s, None))
-221 73 q, r = divmod(Span(17), Span(5))
-228 74 print(q, r, divmod(Span(9), Span(4)))
-237 75 print(int(Index(7)), float(Index(7)))
-242 76 m = Money(1257)
-244 77 print(round(m), round(m, 1).cents, abs(-m).cents, total(m), total(Debt(-5)))
-f 178 259 1 <module>
-263 70 s = Span(-3)
+211 72 print(round(s), round(s, 2), round(s, ndigits=1), round(s, None))
+222 73 q, r = divmod(Span(17), Span(5))
+229 74 print(q, r, divmod(Span(9), Span(4)))
+240 75 print(int(Index(7)), float(Index(7)))
+245 76 m = Money(1257)
+247 77 print(round(m), round(m, 1).cents, abs(-m).cents, total(m), total(Debt(-5)))
+f 178 262 1 <module>
+266 70 s = Span(-3)

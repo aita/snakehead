@@ -109,7 +109,7 @@ f 271 290 127 attributes
 368 152 text = "x"
 369 153 xs = [1, 2]
 372 154 print(type(p), type(p).__name__, type(p) is Point, type(c), type(c) is Color, type(c).__name__)
-386 155 print(type(n), type(f), type(b), type(text), type(xs), type(None), type(b) is int, type(n) is int)
-409 156 print(Shape.__name__, Cube.__qualname__, Circle.__module__)
-410 157 structural()
-f 294 411 135 main
+388 155 print(type(n), type(f), type(b), type(text), type(xs), type(None), type(b) is int, type(n) is int)
+413 156 print(Shape.__name__, Cube.__qualname__, Circle.__module__)
+414 157 structural()
+f 294 415 135 main

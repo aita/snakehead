@@ -714,7 +714,7 @@ SNK_SMALL Int apply(fn<Int(Int)> f, Int n)
 // L182: def attempt(make: Callable[[], Temperature]) -> None:
 void attempt(fn<Temperature*()> make)
 {
-    SNK_DEF("attempt", 182, void);  SNK_ROOTS(make, (Temperature*) result_1, (str) tmp_1);
+    SNK_DEF("attempt", 182, void);  SNK_ROOTS(make, (Temperature*) result_1, (str) print_text1);
 
     SNK_TRY {
         // L184: print(make().show())
@@ -723,8 +723,9 @@ void attempt(fn<Temperature*()> make)
         py::print(show_1);  SNK_CHECK_GC(184);
     } SNK_EXCEPT(TypeError, e) {
         // L186: print("TypeError:", e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(186);
-        py::print("TypeError:", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(186);
+        py::print_with(" ", " ", "TypeError:");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(186);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(186);
     } SNK_END_TRY
 }
 
@@ -879,13 +880,19 @@ void main()
 
     str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(207);
 
+    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(207);
+
     str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(207);
+
+    py::print_with(" ", " ", print_text1);  SNK_CHECK_GC(207);
 
     str print_text2 = print_arg2->str_();  SNK_DROP(print_arg2); SNK_CHECK(207);
 
+    py::print_with(" ", " ", print_text2);  SNK_CHECK_GC(207);
+
     str print_text3 = print_arg3->str_();  SNK_DROP(print_arg3); SNK_CHECK(207);
 
-    py::print(print_text0, print_text1, print_text2, print_text3);  SNK_CHECK_GC(207);
+    py::print(print_text3);  SNK_CHECK_GC(207);
     // L208: print(len(Point.on_axis(1).tags), len(Point.on_axis(1).tags), Point.dist(Point(1),
     //         Point(2, 3)))
     Point* on_axis_1 = py::class_object<Point>()->on_axis(1);
@@ -984,9 +991,10 @@ void main()
         str print_arg0_2 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0_2); SNK_GC();
         Int print_arg2_2 = e->code();  SNK_KEEP(print_arg2_2);
         Int print_arg3_2 = ParseError::code();  SNK_KEEP(print_arg3_2);
+        py::print_with(" ", " ", print_arg0_2);  SNK_DROP(print_arg0_2); SNK_CHECK_GC(221);
         str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(221);
-        py::print(print_arg0_2, print_text1_2, print_arg2_2, print_arg3_2);
-                SNK_DROP(print_arg0_2, print_text1_2); SNK_CHECK_GC(221);
+        py::print(print_text1_2, print_arg2_2, print_arg3_2);
+                SNK_DROP(print_text1_2); SNK_CHECK_GC(221);
     } SNK_END_TRY
 }
 

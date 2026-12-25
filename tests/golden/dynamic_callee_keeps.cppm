@@ -22,21 +22,22 @@ import snakehead;
 namespace snk::dynamic_callee_keeps {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::dict, py::str, py::tuple_of;
+using py::Any, py::Int, py::Object, py::dict, py::list, py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_callee_keeps
 
 export namespace snk::dynamic_callee_keeps {
 
-Any churn(Any n);
-Any pick(Any v);
+struct Holder;
+Int churn(Int n);
+Holder* pick(Holder* v);
 
 // L22: class Node:
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any name{};
-    Any items{};
+    list<Any> items{};
     Any dyn_attrs_{};
 
     SNK_SMALL void init_(Any name);
@@ -47,7 +48,7 @@ struct Node : Object {
 
     Any many(Any first, tuple_of<Any> _dyn_rest, Any last, dict<str, Any> _dyn_more);
 
-    SNK_SMALL Any defaulted(Any a, Any b = Any(), Any c = py::box(str("c")));
+    SNK_SMALL list<Any> defaulted(Any a, Any b = Any(), Any c = py::box(str("c")));
 
     SNK_SMALL Any snk_u_ZuZucall_Zu(Any x);
 
@@ -76,15 +77,15 @@ struct Holder : Object {
 inline Any box{};
 
 // L10: def churn(n):
-Any churn(Any n);
+Int churn(Int n);
 
 // L18: def pick(v):
-SNK_SMALL Any pick(Any v);
+SNK_SMALL Holder* pick(Holder* v);
 
 // L59: def run(x, y=5):
 struct run_closure_0 {
-    py::Cell<Any>* node;
-    py::Cell<Any>* words;
+    Node* node;
+    list<Any> words;
     Any operator()(Any x, Any y = py::box(Int(5)));
 
     void trace_fields(py::Tracer& t) const;
@@ -95,7 +96,7 @@ Any closure(Any name);
 
 // L70: def run(*args, **kw):
 struct run_closure_1 {
-    py::Cell<Any>* node;
+    Node* node;
     Any operator()(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kw);
 
     void trace_fields(py::Tracer& t) const;
@@ -106,7 +107,7 @@ Any keeper(Any name);
 
 // L95: def run(holder, x):
 struct run_closure_2 {
-    py::Cell<Any>* words;
+    list<Any> words;
     Any operator()(Any holder, Any x);
 
     void trace_fields(py::Tracer& t) const;
@@ -120,7 +121,7 @@ SNK_SMALL Any armed(Any name);
 
 // L113: def run(x):
 struct run_closure_3 {
-    py::Cell<Any>* node;
+    Node* node;
     void operator()(Any x);
 
     void trace_fields(py::Tracer& t) const;
@@ -136,8 +137,15 @@ struct lambda_closure_4 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L160: lambda n:
+// L159: lambda n:
 struct lambda_closure_5 {
+    Any operator()(Any n);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L160: lambda n:
+struct lambda_closure_6 {
     Any operator()(Any n);
 
     void trace_fields(py::Tracer&) const;
@@ -168,7 +176,9 @@ void snk_h_start();
 // the names of class Node for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Node_fields_[] = {
     py::dyn::any_field("name", [](Object* o) -> Any* { return &static_cast<Node*>(o)->name; }),
-    py::dyn::any_field("items", [](Object* o) -> Any* { return &static_cast<Node*>(o)->items; }),
+    {"items", [](Object* o) -> Any { return py::box(static_cast<Node*>(o)->items); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_list(v); if (py::raised()) return;
+        static_cast<Node*>(o)->items = py::stored<list<Any>>(o, x); }},
 };
 inline const py::dyn::Param snk_dyn_Node_params0_[] = {{"name", 0, false}};
 inline const py::dyn::Param snk_dyn_Node_params2_[] = {{"other", 0, false}};
@@ -197,7 +207,8 @@ inline const py::dyn::Method snk_dyn_Node_methods_[] = {
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
         const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(py::box(str("c"))) : a[2]);
-        if (py::raised()) return Any(); return static_cast<Node*>(o)->defaulted(a[0], a1_, a2_); }},
+        if (py::raised()) return Any();
+        return py::box(static_cast<Node*>(o)->defaulted(a[0], a1_, a2_)); }},
     {"__call__", snk_dyn_Node_params5_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Node*>(o)->snk_u_ZuZucall_Zu(a[0]); }},

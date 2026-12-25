@@ -47,13 +47,13 @@ void snk_h_top()
     static constinit const py::dyn::Site site_decode_1{"decode"};
     static constinit const py::dyn::Site site_hex_1{"hex"};
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Int) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
-                    (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_11, (Int) tmp_12, (Any) tmp_13,
-                    (Any) tmp_14, (Iterator<Any>*) tmp_15, (Iterator<Any>*) generator_1,
-                    (Any) tmp_20, (Any) tmp_21, (Any) tmp_22, (Any) tmp_23, (Any) tmp_24,
-                    (Any) tmp_25, (bytes) tmp_26, (Int) snk_u, (bytearray) tmp_30, (str) tmp_31,
-                    (Any) tmp_33, (Any) tmp_34, (Any) tmp_36, (Any) tmp_37, (Int) snk_u_1,
-                    (Any) snk_u_4, (Any) tmp_39, (bytes) tmp_40, (bytes) tmp_41, (Any) tmp_42,
-                    (Any) tmp_43, (Any) tmp_44, (Any) tmp_45);
+                    (Any) held8, (Any) held8_2, (Any) held8_3, (Any) held8_5, (Any) tmp_7,
+                    (Int) tmp_8, (Any) tmp_9, (Any) tmp_10, (Iterator<Any>*) tmp_11,
+                    (Iterator<Any>*) generator_1, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18,
+                    (Any) tmp_19, (Any) tmp_20, (Any) tmp_21, (bytes) tmp_22, (Int) snk_u,
+                    (bytearray) tmp_26, (str) tmp_27, (Any) tmp_29, (Any) tmp_30, (Any) tmp_32,
+                    (Any) tmp_33, (Int) snk_u_1, (Any) snk_u_4, (Any) tmp_35, (bytes) tmp_36,
+                    (bytes) tmp_37, (Any) tmp_38, (Any) tmp_39, (Any) tmp_40, (Any) tmp_41);
     dynamic_bytes_basics::name = py::stored_global<Any>(Any());  SNK_GC();
     dynamic_bytes_basics::ba = py::stored_global<Any>(Any());  SNK_GC();
     dynamic_bytes_basics::name = py::stored_global<Any>(py::box(py::bytes_literal<"POSS">()));
@@ -78,16 +78,17 @@ void snk_h_top()
             py::box(Int(2))});  SNK_KEEP(tmp_6); SNK_CHECK_GC(7);
     dynamic_bytes_basics::d = py::stored_global<Any>(tmp_6);  SNK_CHECK(7);
     // L8: print(d[b"POSS"], d.get(b"x"), d.get(b"q"), b"x" in d, d)
-    Any tmp_7 = py::dyn::getitem(dynamic_bytes_basics::d, py::box(py::bytes_literal<"POSS">()));
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(8);
-    Any tmp_8 = py::dyn::callmethod(site_get_1, dynamic_bytes_basics::d,
-            {py::box(py::bytes_literal<"x">())});  SNK_KEEP(tmp_8); SNK_CHECK_GC(8);
-    Any tmp_9 = py::dyn::callmethod(site_get_2, dynamic_bytes_basics::d,
-            {py::box(py::bytes_literal<"q">())});  SNK_KEEP(tmp_9); SNK_CHECK_GC(8);
-    bool tmp_10 =
-            py::dyn::as_bool(py::dyn::run(py::dyn::Op(19), "",
+    Any held8 = py::dyn::getitem(dynamic_bytes_basics::d, py::box(py::bytes_literal<"POSS">()));
+            SNK_KEEP(held8); SNK_CHECK_GC(8);
+    Any held8_2 = py::dyn::callmethod(site_get_1, dynamic_bytes_basics::d,
+            {py::box(py::bytes_literal<"x">())});  SNK_KEEP(held8_2); SNK_CHECK_GC(8);
+    Any held8_3 = py::dyn::callmethod(site_get_2, dynamic_bytes_basics::d,
+            {py::box(py::bytes_literal<"q">())});  SNK_KEEP(held8_3); SNK_CHECK_GC(8);
+    bool held8_4 = py::dyn::as_bool(
+            py::dyn::run(py::dyn::Op(19), "",
             {py::box(py::bytes_literal<"x">()), dynamic_bytes_basics::d}));  SNK_CHECK_GC(8);
-    py::print(tmp_7, tmp_8, tmp_9, tmp_10, dynamic_bytes_basics::d);  SNK_CHECK_GC(8);
+    Any held8_5 = dynamic_bytes_basics::d;  SNK_KEEP(held8_5);
+    py::print(held8, held8_2, held8_3, held8_4, held8_5);  SNK_CHECK_GC(8);
     dynamic_bytes_basics::ba = py::stored_global<Any>(
             py::box(bytearray::of_view(py::bytes_literal<"hello">())));  SNK_GC();
     py::dyn::setitem(dynamic_bytes_basics::ba, py::box(Int(0)), py::box(Int(72)));
@@ -98,22 +99,22 @@ void snk_h_top()
     py::dyn::callmethod(site_append_1, dynamic_bytes_basics::ba, {py::box(Int(33))});
             SNK_CHECK_GC(12);
     // L13: ba += b"??"
-    Any tmp_11 = py::dyn::iadd(dynamic_bytes_basics::ba, py::box(py::bytes_literal<"\?\?">()));
-            SNK_KEEP(tmp_11); SNK_CHECK_GC(13);
-    dynamic_bytes_basics::ba = py::stored_global<Any>(tmp_11);  SNK_CHECK(13);
+    Any tmp_7 = py::dyn::iadd(dynamic_bytes_basics::ba, py::box(py::bytes_literal<"\?\?">()));
+            SNK_KEEP(tmp_7); SNK_CHECK_GC(13);
+    dynamic_bytes_basics::ba = py::stored_global<Any>(tmp_7);  SNK_CHECK(13);
     // L14: print(ba, len(ba), ba[1], bytes(ba))
-    Int tmp_12 = py::dyn::len(dynamic_bytes_basics::ba);  SNK_KEEP(tmp_12); SNK_CHECK(14);
-    Any tmp_13 = py::dyn::getitem(dynamic_bytes_basics::ba, py::box(Int(1)));
-            SNK_KEEP(tmp_13); SNK_CHECK_GC(14);
-    Any tmp_14 = py::dyn::run(py::dyn::Op(49), "bytes", {dynamic_bytes_basics::ba});
-            SNK_KEEP(tmp_14); SNK_CHECK_GC(14);
-    py::print(dynamic_bytes_basics::ba, tmp_12, tmp_13, tmp_14);  SNK_CHECK_GC(14);
+    Int tmp_8 = py::dyn::len(dynamic_bytes_basics::ba);  SNK_KEEP(tmp_8); SNK_CHECK(14);
+    Any tmp_9 = py::dyn::getitem(dynamic_bytes_basics::ba, py::box(Int(1)));
+            SNK_KEEP(tmp_9); SNK_CHECK_GC(14);
+    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "bytes", {dynamic_bytes_basics::ba});
+            SNK_KEEP(tmp_10); SNK_CHECK_GC(14);
+    py::print(dynamic_bytes_basics::ba, tmp_8, tmp_9, tmp_10);  SNK_CHECK_GC(14);
     // L15: for c in name:
     //          print(c, end=" ")
-    Iterator<Any>* tmp_15 = py::dyn::iterate(
+    Iterator<Any>* tmp_11 = py::dyn::iterate(
             py::dyn::run(py::dyn::Op(43), "", {dynamic_bytes_basics::name}));
-            SNK_KEEP(tmp_15); SNK_CHECK_GC(15);
-    Iterator<Any>* generator_1 = tmp_15;  SNK_KEEP(generator_1);
+            SNK_KEEP(tmp_11); SNK_CHECK_GC(15);
+    Iterator<Any>* generator_1 = tmp_11;  SNK_KEEP(generator_1);
     while (generator_1->next(c)) {  SNK_GC_POLL(15);
         dynamic_bytes_basics::snk_h_set_c = true;
         // L16: print(c, end=" ")
@@ -123,70 +124,70 @@ void snk_h_top()
             SNK_CHECK(15);
     py::print();  SNK_GC();
     // L18: print(name == b"POSS", name != b"x", name < b"Q", name == "POSS")
-    bool tmp_16 = py::dyn::eq(dynamic_bytes_basics::name, py::box(py::bytes_literal<"POSS">()));
+    bool tmp_12 = py::dyn::eq(dynamic_bytes_basics::name, py::box(py::bytes_literal<"POSS">()));
             SNK_CHECK_GC(18);
-    bool tmp_17 = py::dyn::ne(dynamic_bytes_basics::name, py::box(py::bytes_literal<"x">()));
+    bool tmp_13 = py::dyn::ne(dynamic_bytes_basics::name, py::box(py::bytes_literal<"x">()));
             SNK_CHECK_GC(18);
-    bool tmp_18 = py::dyn::lt(dynamic_bytes_basics::name, py::box(py::bytes_literal<"Q">()));
+    bool tmp_14 = py::dyn::lt(dynamic_bytes_basics::name, py::box(py::bytes_literal<"Q">()));
             SNK_CHECK_GC(18);
-    bool tmp_19 = py::dyn::eq(dynamic_bytes_basics::name, py::box(str("POSS")));  SNK_CHECK_GC(18);
-    py::print(tmp_16, tmp_17, tmp_18, tmp_19);  SNK_GC();
+    bool tmp_15 = py::dyn::eq(dynamic_bytes_basics::name, py::box(str("POSS")));  SNK_CHECK_GC(18);
+    py::print(tmp_12, tmp_13, tmp_14, tmp_15);  SNK_GC();
     // L19: print(name.lower(), name.find(b"S"), name.decode(), name.hex(), name + b"!", name * 2)
-    Any tmp_20 = py::dyn::callmethod(site_lower_1, dynamic_bytes_basics::name, {});
-            SNK_KEEP(tmp_20); SNK_CHECK(19);
-    Any tmp_21 = py::dyn::callmethod(site_find_1, dynamic_bytes_basics::name,
-            {py::box(py::bytes_literal<"S">())});  SNK_KEEP(tmp_21); SNK_CHECK_GC(19);
-    Any tmp_22 = py::dyn::callmethod(site_decode_1, dynamic_bytes_basics::name, {});
-            SNK_KEEP(tmp_22); SNK_CHECK(19);
-    Any tmp_23 = py::dyn::callmethod(site_hex_1, dynamic_bytes_basics::name, {});
-            SNK_KEEP(tmp_23); SNK_CHECK(19);
-    Any tmp_24 = py::dyn::add(dynamic_bytes_basics::name, py::box(py::bytes_literal<"!">()));
-            SNK_KEEP(tmp_24); SNK_CHECK_GC(19);
-    Any tmp_25 = py::dyn::mul(dynamic_bytes_basics::name, py::box(Int(2)));
-            SNK_KEEP(tmp_25); SNK_CHECK_GC(19);
-    py::print(tmp_20, tmp_21, tmp_22, tmp_23, tmp_24, tmp_25);  SNK_CHECK_GC(19);
+    Any tmp_16 = py::dyn::callmethod(site_lower_1, dynamic_bytes_basics::name, {});
+            SNK_KEEP(tmp_16); SNK_CHECK(19);
+    Any tmp_17 = py::dyn::callmethod(site_find_1, dynamic_bytes_basics::name,
+            {py::box(py::bytes_literal<"S">())});  SNK_KEEP(tmp_17); SNK_CHECK_GC(19);
+    Any tmp_18 = py::dyn::callmethod(site_decode_1, dynamic_bytes_basics::name, {});
+            SNK_KEEP(tmp_18); SNK_CHECK(19);
+    Any tmp_19 = py::dyn::callmethod(site_hex_1, dynamic_bytes_basics::name, {});
+            SNK_KEEP(tmp_19); SNK_CHECK(19);
+    Any tmp_20 = py::dyn::add(dynamic_bytes_basics::name, py::box(py::bytes_literal<"!">()));
+            SNK_KEEP(tmp_20); SNK_CHECK_GC(19);
+    Any tmp_21 = py::dyn::mul(dynamic_bytes_basics::name, py::box(Int(2)));
+            SNK_KEEP(tmp_21); SNK_CHECK_GC(19);
+    py::print(tmp_16, tmp_17, tmp_18, tmp_19, tmp_20, tmp_21);  SNK_CHECK_GC(19);
 
     // L30: print(f(name), isinstance(name, bytes), isinstance(ba, bytes), isinstance(ba,
     //         bytearray))
-    bytes tmp_26 = py::dyn::to_bytes(dynamic_bytes_basics::name);
-            SNK_KEEP(tmp_26); SNK_CHECK_GC(30);
-    Int snk_u = dynamic_bytes_basics::f(tmp_26);  SNK_KEEP(snk_u);
-    bool tmp_27 =
+    bytes tmp_22 = py::dyn::to_bytes(dynamic_bytes_basics::name);
+            SNK_KEEP(tmp_22); SNK_CHECK_GC(30);
+    Int snk_u = dynamic_bytes_basics::f(tmp_22);  SNK_KEEP(snk_u);
+    bool tmp_23 =
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
             {dynamic_bytes_basics::name, py::box(str("bytes"))}));  SNK_CHECK_GC(30);
-    bool tmp_28 =
+    bool tmp_24 =
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
             {dynamic_bytes_basics::ba, py::box(str("bytes"))}));  SNK_CHECK_GC(30);
-    bool tmp_29 =
+    bool tmp_25 =
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
             {dynamic_bytes_basics::ba, py::box(str("bytearray"))}));  SNK_CHECK_GC(30);
-    py::print(snk_u, tmp_27, tmp_28, tmp_29);  SNK_CHECK_GC(30);
+    py::print(snk_u, tmp_23, tmp_24, tmp_25);  SNK_CHECK_GC(30);
     // L31: g(ba)
-    bytearray tmp_30 = py::dyn::to_bytearray(dynamic_bytes_basics::ba);
-            SNK_KEEP(tmp_30); SNK_CHECK_GC(31);
-    dynamic_bytes_basics::g(tmp_30);  SNK_CHECK(31);
+    bytearray tmp_26 = py::dyn::to_bytearray(dynamic_bytes_basics::ba);
+            SNK_KEEP(tmp_26); SNK_CHECK_GC(31);
+    dynamic_bytes_basics::g(tmp_26);  SNK_CHECK(31);
     // L32: print(ba, type(name).__name__, type(ba) is bytearray)
-    str tmp_31 =
+    str tmp_27 =
             py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename",
-            {dynamic_bytes_basics::name}));  SNK_KEEP(tmp_31); SNK_CHECK_GC(32);
-    bool tmp_32 =
+            {dynamic_bytes_basics::name}));  SNK_KEEP(tmp_27); SNK_CHECK_GC(32);
+    bool tmp_28 =
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "typeis",
             {dynamic_bytes_basics::ba, py::box(str("bytearray"))}));  SNK_CHECK_GC(32);
-    py::print(dynamic_bytes_basics::ba, tmp_31, tmp_32);  SNK_CHECK_GC(32);
+    py::print(dynamic_bytes_basics::ba, tmp_27, tmp_28);  SNK_CHECK_GC(32);
     // L33: print({b"a", b"b", b"a"} == {b"b", b"a"}, hash(name) == hash(b"POSS"))
-    Any tmp_33 = py::dyn::run(py::dyn::Op(49), "set_ofc",
+    Any tmp_29 = py::dyn::run(py::dyn::Op(49), "set_ofc",
             {py::box(py::bytes_literal<"a">()), py::box(py::bytes_literal<"b">()),
-            py::box(py::bytes_literal<"a">())});  SNK_KEEP(tmp_33); SNK_CHECK_GC(33);
-    Any tmp_34 = py::dyn::run(py::dyn::Op(49), "set_of",
+            py::box(py::bytes_literal<"a">())});  SNK_KEEP(tmp_29); SNK_CHECK_GC(33);
+    Any tmp_30 = py::dyn::run(py::dyn::Op(49), "set_of",
             {py::box(py::bytes_literal<"b">()), py::box(py::bytes_literal<"a">())});
-            SNK_KEEP(tmp_34); SNK_CHECK_GC(33);
-    bool tmp_35 = py::dyn::eq(tmp_33, tmp_34);  SNK_CHECK(33);
-    Any tmp_36 = py::dyn::run(py::dyn::Op(49), "hash", {dynamic_bytes_basics::name});
-            SNK_KEEP(tmp_36); SNK_CHECK_GC(33);
-    Any tmp_37 = py::dyn::run(py::dyn::Op(49), "hash", {py::box(py::bytes_literal<"POSS">())});
-            SNK_KEEP(tmp_37); SNK_CHECK_GC(33);
-    bool tmp_38 = py::dyn::eq(tmp_36, tmp_37);  SNK_CHECK(33);
-    py::print(tmp_35, tmp_38);  SNK_GC();
+            SNK_KEEP(tmp_30); SNK_CHECK_GC(33);
+    bool tmp_31 = py::dyn::eq(tmp_29, tmp_30);  SNK_CHECK(33);
+    Any tmp_32 = py::dyn::run(py::dyn::Op(49), "hash", {dynamic_bytes_basics::name});
+            SNK_KEEP(tmp_32); SNK_CHECK_GC(33);
+    Any tmp_33 = py::dyn::run(py::dyn::Op(49), "hash", {py::box(py::bytes_literal<"POSS">())});
+            SNK_KEEP(tmp_33); SNK_CHECK_GC(33);
+    bool tmp_34 = py::dyn::eq(tmp_32, tmp_33);  SNK_CHECK(33);
+    py::print(tmp_31, tmp_34);  SNK_GC();
     dynamic_bytes_basics::e = py::stored_global<bytes>(py::bytes_literal<"">());  SNK_GC();
     // L35: print(e, len(e), bool(e), e == b"", e is None, [e, e], {e: 1})
     Int snk_u_1 = py::len(dynamic_bytes_basics::e);  SNK_KEEP(snk_u_1);
@@ -195,30 +196,30 @@ void snk_h_top()
     Any snk_u_4 =
             py::box(list<Any>{py::box(dynamic_bytes_basics::e), py::box(dynamic_bytes_basics::e)});
             SNK_KEEP(snk_u_4); SNK_GC();
-    Any tmp_39 = py::dyn::run(py::dyn::Op(49), "dict_of",
+    Any tmp_35 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(dynamic_bytes_basics::e), py::box(Int(1))});
-            SNK_KEEP(tmp_39); SNK_CHECK_GC(35);
+            SNK_KEEP(tmp_35); SNK_CHECK_GC(35);
     py::print(dynamic_bytes_basics::e, snk_u_1, py::len(dynamic_bytes_basics::e) != 0, snk_u_2,
-            snk_u_3, snk_u_4, tmp_39);  SNK_CHECK_GC(35);
+            snk_u_3, snk_u_4, tmp_35);  SNK_CHECK_GC(35);
     // L36: print("s".encode(), "é".encode("latin-1"), str(b"abc", "ascii"), list(name),
     //         sorted(name), max(name))
-    bytes tmp_40 = py::encode_utf8("s");  SNK_KEEP(tmp_40); SNK_CHECK_GC(36);
-    bytes tmp_41 = py::encode_latin1("é");  SNK_KEEP(tmp_41); SNK_CHECK_GC(36);
-    Any tmp_42 = py::dyn::run(py::dyn::Op(49), "str",
+    bytes tmp_36 = py::encode_utf8("s");  SNK_KEEP(tmp_36); SNK_CHECK_GC(36);
+    bytes tmp_37 = py::encode_latin1("é");  SNK_KEEP(tmp_37); SNK_CHECK_GC(36);
+    Any tmp_38 = py::dyn::run(py::dyn::Op(49), "str",
             {py::box(py::bytes_literal<"abc">()), py::box(str("ascii"))});
-            SNK_KEEP(tmp_42); SNK_CHECK_GC(36);
-    Any tmp_43 = py::dyn::run(py::dyn::Op(49), "list", {dynamic_bytes_basics::name});
-            SNK_KEEP(tmp_43); SNK_CHECK_GC(36);
-    Any tmp_44 = py::dyn::run(py::dyn::Op(49), "sorted", {dynamic_bytes_basics::name});
-            SNK_KEEP(tmp_44); SNK_CHECK_GC(36);
-    Any tmp_45 = py::dyn::run(py::dyn::Op(49), "max", {dynamic_bytes_basics::name});
-            SNK_KEEP(tmp_45);
-            SNK_DROP(generator_1, snk_u_4, tmp_1, tmp_11, tmp_13, tmp_14, tmp_15, tmp_2);
-            SNK_DROP(tmp_20, tmp_21, tmp_22, tmp_23, tmp_24, tmp_25, tmp_26, tmp_30);
-            SNK_DROP(tmp_31, tmp_33, tmp_34, tmp_36, tmp_37, tmp_39, tmp_4, tmp_5);
-            SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(36);
-    py::print(tmp_40, tmp_41, tmp_42, tmp_43, tmp_44, tmp_45);
-            SNK_DROP(tmp_40, tmp_41, tmp_42, tmp_43, tmp_44, tmp_45); SNK_CHECK_GC(36);
+            SNK_KEEP(tmp_38); SNK_CHECK_GC(36);
+    Any tmp_39 = py::dyn::run(py::dyn::Op(49), "list", {dynamic_bytes_basics::name});
+            SNK_KEEP(tmp_39); SNK_CHECK_GC(36);
+    Any tmp_40 = py::dyn::run(py::dyn::Op(49), "sorted", {dynamic_bytes_basics::name});
+            SNK_KEEP(tmp_40); SNK_CHECK_GC(36);
+    Any tmp_41 = py::dyn::run(py::dyn::Op(49), "max", {dynamic_bytes_basics::name});
+            SNK_KEEP(tmp_41);
+            SNK_DROP(generator_1, held8_2, held8_3, held8_5, held8, snk_u_4, tmp_1, tmp_10);
+            SNK_DROP(tmp_11, tmp_16, tmp_17, tmp_18, tmp_19, tmp_2, tmp_20, tmp_21);
+            SNK_DROP(tmp_22, tmp_26, tmp_27, tmp_29, tmp_30, tmp_32, tmp_33, tmp_35);
+            SNK_DROP(tmp_4, tmp_5, tmp_6, tmp_7, tmp_9); SNK_CHECK_GC(36);
+    py::print(tmp_36, tmp_37, tmp_38, tmp_39, tmp_40, tmp_41);
+            SNK_DROP(tmp_36, tmp_37, tmp_38, tmp_39, tmp_40, tmp_41); SNK_CHECK_GC(36);
 }
 
 // The module's initialisation (dynamic_bytes_basics.py's top): it runs once, at the first import of

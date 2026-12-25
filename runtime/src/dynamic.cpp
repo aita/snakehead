@@ -3949,18 +3949,36 @@ void container_into(std::string& out, const Any& a)
             return;
         out += items.size().value() == 1 ? ",)" : ")";
     } else {
+        // (an entry at a time: a __repr__ may add keys, which are shown too, as in CPython)
         out += '{';
         bool first = true;
-        for (const Any& kv : dict_list(a, 2)) {
-            const list<Any> p = list_of(kv);
+        std::size_t at = 0;
+        const auto entry = [&](Any& k, Any& v) {
+            if (is_adict(a)) {
+                std::pair<AnyKey, Any> e{};
+                const bool more = adict_of(a).entry_from(at, e) || (at == 0 && meets_successor(a) && adict_of(a).entry_from(at, e));
+                k = e.first.a;
+                v = e.second;
+                return more;
+            }
+            std::pair<str, Any> e{};
+            const bool more = sdict_of(a).entry_from(at, e);
+            k = more ? of_str(e.first) : Any();
+            v = e.second;
+            return more;
+        };
+        list<Any> held{Any(), Any()};
+        for (Any k, v; entry(k, v);) {
+            held.set(Int(0), k);
+            held.set(Int(1), v);
             if (!first)
                 out += ", ";
             first = false;
-            repr_into(out, p[Int(0)]);
+            repr_into(out, k);
             if (raised())
                 return;
             out += ": ";
-            repr_into(out, p[Int(1)]);
+            repr_into(out, v);
             if (raised())
                 return;
         }
@@ -6110,6 +6128,16 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             const std::string what(str_of(x[1]).view());
             return type_error(what + (what == "string" ? " indices must be integers, not " + quoted(a) : std::string(" indices must be integers or slices, not ") + type_name(a))), Any();
         }
+        return Any::of_int(int_val(a));
+    }
+    if (is("slice_bound")) {   // a bound of a slice of a typed value: (x, the bound where x is None)
+        if (x[0].kind() == Kind::None)
+            return x[1];
+        const Any a = indexed(x[0]);
+        if (raised())
+            return Any();
+        if (!is_intlike(a))
+            return type_error("slice indices must be integers or None or have an __index__ method"), Any();
         return Any::of_int(int_val(a));
     }
     if (is("index_of")) {   // a bound of range(), a start of enumerate(): the int x is, or its __index__'s

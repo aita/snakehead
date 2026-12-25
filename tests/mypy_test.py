@@ -84,8 +84,8 @@ def main() -> int:
                        # these programs are checked by the compiler and the corpus, not here
         if any(is_dynamic(p) for p in d.rglob("*.py")):
             continue   # (the modules of dynamic code, as above, and what calls their functions)
-        if d.name in ("madelater", "hasnames"):
-            continue   # without hints, for inference across modules (infer_test.py checks what it writes); names bound on some paths only
+        if d.name in ("madelater", "hasnames", "importraise"):
+            continue   # without hints, for inference across modules (infer_test.py checks what it writes); names bound on some paths only; a name imported in either of two ways
         groups.append((d.relative_to(ROOT).as_posix(), sorted(d.rglob("*.py")), d, search_paths.get(d.name, [])))
     # import cycles, each from its own directory too (not the one without hints, which
     # cycles_test.py checks the inferred hints of)

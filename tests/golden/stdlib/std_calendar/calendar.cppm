@@ -395,7 +395,7 @@ struct HTMLCalendar : Calendar {
 
     str formatweek(Any theweek);
 
-    str formatweekday(Int day);
+    SNK_SMALL str formatweekday(Int day);
 
     str formatweekheader();
 

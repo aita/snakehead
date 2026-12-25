@@ -9,6 +9,7 @@
 // reaches the one list.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -20,11 +21,13 @@ import snakehead;
 namespace snk::dynamic_lists_by_reference {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list, py::str, py::tuple_of;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 }  // namespace snk::dynamic_lists_by_reference
 
 export namespace snk::dynamic_lists_by_reference {
+
+inline constexpr const char* snk_file_ = "dynamic_lists_by_reference.py";
 
 // L7: class C:
 struct C : Object {
@@ -32,6 +35,9 @@ struct C : Object {
     static const py::Descriptor descriptor;
     Int n{};
     Any dyn_attrs_{};
+
+    // (object.__str__: its __repr__)
+    str str_();
 
     // L8: def __init__(self, n):
     SNK_SMALL void init_(Int n);
@@ -43,7 +49,7 @@ struct C : Object {
 };
 
 // L15: class T:
-struct T : Object {
+struct snk_h_type_T : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     list<Int> xs{};
@@ -63,14 +69,14 @@ struct T : Object {
 struct Q : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Any> items{};
+    Any items{};
     Any dyn_attrs_{};
 
     // L124: def __init__(self, a):
     void init_(Int a);
 
     // L127: def add(self, x):
-    SNK_SMALL void add(Int x);
+    SNK_SMALL void add(Any x);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -82,11 +88,122 @@ inline Q* q{};
 // L24: def grow(l, v):
 SNK_SMALL Any grow(Any l, Any v);
 
-// L29: def all_ways(l, v):
-void all_ways(Any l, Any v);
+template <class T> void all_ways(list<T> l, T v);
 
-// L42: def bad(f, *a):
-void bad(Any f, tuple_of<Any> _dyn_a);
+template <> inline void all_ways<Int>(list<Int> l, Int v)
+{
+    SNK_DEF("all_ways", 29, void);
+    SNK_ROOTS(l, v, (Int) snk_u, (Int) item_1, (Int) snk_u_1, (Int) snk_u_3, (Int) tmp_1);
+
+    py::dyn::own_list(l);  SNK_CHECK(30);
+    SNK_REQUIRE(l.put(0, v), 30);  SNK_GC();
+    l.insert(1, v);  SNK_GC();
+    l.extend(list<Int>{v, v});  SNK_GC();
+    l += list<Int>{v};  SNK_KEEP(l); SNK_GC();
+    l.set_slice(1, 2, list<Int>{v, v});  SNK_CHECK_GC(34);
+    l.erase(0);  SNK_CHECK_GC(35);
+    l.pop();  SNK_CHECK_GC(36);
+    l.pop(0);  SNK_CHECK_GC(37);
+    l.reverse();  SNK_GC();
+    // L39: print(len(l), l[0], l[-1], v in l, l.count(v), l.index(v), l == list(l), l)
+    Int snk_u = py::len(l);  SNK_KEEP(snk_u);
+    Int item_1{};
+    SNK_REQUIRE(l.item(0, item_1), 39);  SNK_KEEP(item_1);
+    Int snk_u_1 = l[-1];  SNK_KEEP(snk_u_1);
+    bool snk_u_2 = l.contains(v);  SNK_GC();
+    Int snk_u_3 = l.count(v);  SNK_KEEP(snk_u_3); SNK_GC();
+    Int tmp_1 = l.index(v);  SNK_KEEP(tmp_1); SNK_DROP(v); SNK_CHECK_GC(39);
+    py::print(snk_u, item_1, snk_u_1, snk_u_2, snk_u_3, tmp_1, py::py_eq(l, l.copy()), l);
+            SNK_DROP(l); SNK_CHECK_GC(39);
+}
+
+template <> inline void all_ways<double>(list<double> l, double v)
+{
+    SNK_DEF("all_ways", 29, void);  SNK_ROOTS(l, (Int) snk_u, (Int) snk_u_3, (Int) tmp_1);
+
+    py::dyn::own_list(l);  SNK_CHECK(30);
+    SNK_REQUIRE(l.put(0, v), 30);  SNK_GC();
+    l.insert(1, v);  SNK_GC();
+    l.extend(list<double>{v, v});  SNK_GC();
+    l += list<double>{v};  SNK_KEEP(l); SNK_GC();
+    l.set_slice(1, 2, list<double>{v, v});  SNK_CHECK_GC(34);
+    l.erase(0);  SNK_CHECK_GC(35);
+    l.pop();  SNK_CHECK_GC(36);
+    l.pop(0);  SNK_CHECK_GC(37);
+    l.reverse();  SNK_GC();
+    // L39: print(len(l), l[0], l[-1], v in l, l.count(v), l.index(v), l == list(l), l)
+    Int snk_u = py::len(l);  SNK_KEEP(snk_u);
+    double item_1{};
+    SNK_REQUIRE(l.item(0, item_1), 39);
+    double snk_u_1 = l[-1];
+    bool snk_u_2 = l.contains(v);  SNK_GC();
+    Int snk_u_3 = l.count(v);  SNK_KEEP(snk_u_3); SNK_GC();
+    Int tmp_1 = l.index(v);  SNK_KEEP(tmp_1); SNK_CHECK_GC(39);
+    py::print(snk_u, item_1, snk_u_1, snk_u_2, snk_u_3, tmp_1, py::py_eq(l, l.copy()), l);
+            SNK_DROP(l); SNK_CHECK_GC(39);
+}
+
+template <> inline void all_ways<str>(list<str> l, str v)
+{
+    SNK_DEF("all_ways", 29, void);
+    SNK_ROOTS(l, v, (Int) snk_u, (str) item_1, (str) snk_u_1, (Int) snk_u_3, (Int) tmp_1);
+
+    py::dyn::own_list(l);  SNK_CHECK(30);
+    SNK_REQUIRE(l.put(0, v), 30);  SNK_GC();
+    l.insert(1, v);  SNK_GC();
+    l.extend(list<str>{v, v});  SNK_GC();
+    l += list<str>{v};  SNK_KEEP(l); SNK_GC();
+    l.set_slice(1, 2, list<str>{v, v});  SNK_CHECK_GC(34);
+    l.erase(0);  SNK_CHECK_GC(35);
+    l.pop();  SNK_CHECK_GC(36);
+    l.pop(0);  SNK_CHECK_GC(37);
+    l.reverse();  SNK_GC();
+    // L39: print(len(l), l[0], l[-1], v in l, l.count(v), l.index(v), l == list(l), l)
+    Int snk_u = py::len(l);  SNK_KEEP(snk_u);
+    str item_1{};
+    SNK_REQUIRE(l.item(0, item_1), 39);  SNK_KEEP(item_1);
+    str snk_u_1 = l[-1];  SNK_KEEP(snk_u_1);
+    bool snk_u_2 = l.contains(v);  SNK_GC();
+    Int snk_u_3 = l.count(v);  SNK_KEEP(snk_u_3); SNK_GC();
+    Int tmp_1 = l.index(v);  SNK_KEEP(tmp_1); SNK_DROP(v); SNK_CHECK_GC(39);
+    py::print(snk_u, item_1, snk_u_1, snk_u_2, snk_u_3, tmp_1, py::py_eq(l, l.copy()), l);
+            SNK_DROP(item_1, l, snk_u_1); SNK_CHECK_GC(39);
+}
+
+template <> inline void all_ways<C*>(list<C*> l, C* v)
+{
+    SNK_DEF("all_ways", 29, void);
+    SNK_ROOTS(l, v, (C*) print_arg1, (C*) print_arg2, (Int) print_arg4, (Int) print_arg5);
+
+    py::dyn::own_list(l);  SNK_CHECK(30);
+    SNK_REQUIRE(l.put(0, v), 30);  SNK_GC();
+    l.insert(1, v);  SNK_GC();
+    l.extend(list<C*>{v, v});  SNK_GC();
+    l += list<C*>{v};  SNK_KEEP(l); SNK_GC();
+    l.set_slice(1, 2, list<C*>{v, v});  SNK_CHECK_GC(34);
+    l.erase(0);  SNK_CHECK_GC(35);
+    l.pop();  SNK_CHECK_GC(36);
+    l.pop(0);  SNK_CHECK_GC(37);
+    l.reverse();  SNK_GC();
+    // L39: print(len(l), l[0], l[-1], v in l, l.count(v), l.index(v), l == list(l), l)
+    std::int64_t print_arg0 = py::len(l).value();
+    // L39: print(len(l), l[0], l[-1], v in l, l.count(v), l.index(v), l == list(l), l)
+    C* item_1 = nullptr;
+    SNK_REQUIRE(l.item(0, item_1), 39);
+    C* print_arg1 = item_1;  SNK_KEEP(print_arg1);
+    C* print_arg2 = l[-1];  SNK_KEEP(print_arg2);
+    bool print_arg3 = l.contains(v);  SNK_GC();
+    Int print_arg4 = l.count(v);  SNK_KEEP(print_arg4); SNK_GC();
+    Int print_arg5 = l.index(v);  SNK_KEEP(print_arg5); SNK_DROP(v); SNK_CHECK_GC(39);
+    bool print_arg6 = py::py_eq(l, l.copy());  SNK_GC();
+    py::print_with(" ", " ", print_arg0);  SNK_GC();
+    str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(39);
+    py::print_with(" ", " ", print_text1);  SNK_CHECK_GC(39);
+    str print_text2 = print_arg2->str_();  SNK_DROP(print_arg2); SNK_CHECK(39);
+    py::print_with(" ", " ", print_text2, print_arg3, print_arg4, print_arg5, print_arg6);
+            SNK_CHECK_GC(39);
+    py::print(l);  SNK_DROP(l); SNK_CHECK_GC(39);
+}
 
 // L72: lambda v:
 struct lambda_closure_0 {
@@ -179,64 +296,73 @@ inline const bool snk_dyn_C_registered_ = py::dyn::register_class(&snk_dyn_C_);
 
 // the names of class T for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_T_fields_[] = {
-    {"xs", [](Object* o) -> Any { return py::dyn::box_list(static_cast<T*>(o)->xs, "list[int]"); },
+    {"xs",
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<snk_h_type_T*>(o)->xs,
+        "list[int]"); },
         [](Object* o, const Any& v) { const auto x =
         py::dyn::given<py::dyn::Given::Keep>(v,
         [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
-        if (py::raised()) return; static_cast<T*>(o)->xs = py::stored<list<Int>>(o, x); }, false,
-        [](Object* o, Object* set, bool fill) {
-         return py::dyn::field_list(o, static_cast<T*>(o)->xs, set, fill); }},
-    {"fs", [](Object* o) -> Any { return py::dyn::box_list(static_cast<T*>(o)->fs, "list[float]");
-        },
-        [](Object* o, const Any& v) { const auto x =
-        py::dyn::given<py::dyn::Given::Keep>(v,
+        if (py::raised()) return; static_cast<snk_h_type_T*>(o)->xs = py::stored<list<Int>>(o, x);
+        }, false, [](Object* o, Object* set,
+        bool fill) { return py::dyn::field_list(o, static_cast<snk_h_type_T*>(o)->xs, set, fill);
+        }},
+    {"fs",
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<snk_h_type_T*>(o)->fs,
+        "list[float]"); }, [](Object* o,
+        const Any& v) { const auto x = py::dyn::given<py::dyn::Given::Keep>(v,
         [](const Any& v) -> list<double> { return py::dyn::to_list_float(v); });
-        if (py::raised()) return; static_cast<T*>(o)->fs = py::stored<list<double>>(o, x); }, false,
+        if (py::raised()) return; static_cast<snk_h_type_T*>(o)->fs =
+        py::stored<list<double>>(o, x); }, false,
         [](Object* o, Object* set, bool fill) {
-         return py::dyn::field_list(o, static_cast<T*>(o)->fs, set, fill); }},
-    {"ss", [](Object* o) -> Any { return py::dyn::box_list(static_cast<T*>(o)->ss, "list[str]"); },
+         return py::dyn::field_list(o, static_cast<snk_h_type_T*>(o)->fs, set, fill); }},
+    {"ss",
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<snk_h_type_T*>(o)->ss,
+        "list[str]"); },
         [](Object* o, const Any& v) { const auto x =
         py::dyn::given<py::dyn::Given::Keep>(v,
         [](const Any& v) -> list<str> { return py::dyn::to_list_str(v); });
-        if (py::raised()) return; static_cast<T*>(o)->ss = py::stored<list<str>>(o, x); }, false,
-        [](Object* o, Object* set, bool fill) {
-         return py::dyn::field_list(o, static_cast<T*>(o)->ss, set, fill); }},
-    {"cs", [](Object* o) -> Any { return py::dyn::box_list(static_cast<T*>(o)->cs, "list[C]"); },
+        if (py::raised()) return; static_cast<snk_h_type_T*>(o)->ss = py::stored<list<str>>(o, x);
+        }, false, [](Object* o, Object* set,
+        bool fill) { return py::dyn::field_list(o, static_cast<snk_h_type_T*>(o)->ss, set, fill);
+        }},
+    {"cs",
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<snk_h_type_T*>(o)->cs,
+        "list[C]"); },
         [](Object* o, const Any& v) { const auto x =
         py::dyn::given<py::dyn::Given::Keep>(v,
         [](const Any& v) -> list<C*> { return py::dyn::to_list_by<C*>(v, "list[C]",
         [](const Any& x) -> C* { return py::dyn::to_object<C>(x, false); }); });
-        if (py::raised()) return; static_cast<T*>(o)->cs = py::stored<list<C*>>(o, x); }, false,
-        [](Object* o, Object* set, bool fill) {
-         return py::dyn::field_list(o, static_cast<T*>(o)->cs, set, fill); }},
+        if (py::raised()) return; static_cast<snk_h_type_T*>(o)->cs = py::stored<list<C*>>(o, x); },
+        false, [](Object* o, Object* set,
+        bool fill) { return py::dyn::field_list(o, static_cast<snk_h_type_T*>(o)->cs, set, fill);
+        }},
     {"os",
-        [](Object* o) -> Any { return py::dyn::box_list<true>(static_cast<T*>(o)->os,
+        [](Object* o) -> Any { return py::dyn::box_list<true>(static_cast<snk_h_type_T*>(o)->os,
         "list[C | None]"); }, [](Object* o,
         const Any& v) { const auto x = py::dyn::given<py::dyn::Given::Keep>(v,
         [](const Any& v) -> list<C*> { return py::dyn::to_list_by<C*>(v, "list[C | None]",
         [](const Any& x) -> C* { return py::dyn::to_object<C>(x, true); }); });
-        if (py::raised()) return; static_cast<T*>(o)->os = py::stored<list<C*>>(o, x); }, false,
-        [](Object* o, Object* set, bool fill) {
-         return py::dyn::field_list(o, static_cast<T*>(o)->os, set, fill); }},
+        if (py::raised()) return; static_cast<snk_h_type_T*>(o)->os = py::stored<list<C*>>(o, x); },
+        false, [](Object* o, Object* set,
+        bool fill) { return py::dyn::field_list(o, static_cast<snk_h_type_T*>(o)->os, set, fill);
+        }},
 };
 inline const py::dyn::Method snk_dyn_T_methods_[] = {
     {"__init__", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<T*>(o)->init_();
-        return Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<snk_h_type_T*>(o)->init_(); return Any(); }},
 };
-inline const py::dyn::ClassTable snk_dyn_T_{&T::descriptor, snk_dyn_T_fields_, 5,
+inline const py::dyn::ClassTable snk_dyn_T_{&snk_h_type_T::descriptor, snk_dyn_T_fields_, 5,
         snk_dyn_T_methods_, 1, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<T*>(o)->dyn_attrs_; }, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<snk_h_type_T*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init(py::make<T>()))); }, "T.__init__", 0,
-        nullptr, 0, &py::dyn::clone_object<T>};
+         return py::box(static_cast<const Object*>(py::init(py::make<snk_h_type_T>()))); },
+        "T.__init__", 0, nullptr, 0, &py::dyn::clone_object<snk_h_type_T>};
 inline const bool snk_dyn_T_registered_ = py::dyn::register_class(&snk_dyn_T_);
 
 // the names of class Q for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Q_fields_[] = {
-    {"items", [](Object* o) -> Any { return py::box(static_cast<Q*>(o)->items); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_list(v); if (py::raised()) return;
-        static_cast<Q*>(o)->items = py::stored<list<Any>>(o, x); }},
+    py::dyn::any_field("items", [](Object* o) -> Any* { return &static_cast<Q*>(o)->items; }),
 };
 inline const py::dyn::Param snk_dyn_Q_params0_[] = {{"a", 0, false}};
 inline const py::dyn::Param snk_dyn_Q_params1_[] = {{"x", 0, false}};
@@ -246,9 +372,8 @@ inline const py::dyn::Method snk_dyn_Q_methods_[] = {
          const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
         static_cast<Q*>(o)->init_(a0_); return Any(); }},
     {"add", snk_dyn_Q_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-        static_cast<Q*>(o)->add(a0_); return Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Q*>(o)->add(a[0]);
+        return Any(); }},
 };
 inline const py::dyn::Param snk_dyn_Q_init_[] = {{"a", 0, false}};
 inline const py::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, snk_dyn_Q_fields_, 1,

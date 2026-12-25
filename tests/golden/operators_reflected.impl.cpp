@@ -366,9 +366,11 @@ void snk_h_top()
             1)->operator+(std::variant<Delta*, Int>{std::in_place_index<1>, 4});
             SNK_KEEP(print_arg2_2); SNK_CHECK_GC(104);
     str print_text0_2 = print_arg0_2->str_();  SNK_DROP(print_arg0_2); SNK_CHECK(104);
+    py::print_with(" ", " ", print_text0_2);  SNK_CHECK_GC(104);
     str print_text1 = print_arg1_2->str_();  SNK_DROP(print_arg1_2); SNK_CHECK(104);
+    py::print_with(" ", " ", print_text1);  SNK_CHECK_GC(104);
     str print_text2 = print_arg2_2->str_();  SNK_DROP(print_arg2_2); SNK_CHECK(104);
-    py::print(print_text0_2, print_text1, print_text2);  SNK_CHECK_GC(104);
+    py::print(print_text2);  SNK_CHECK_GC(104);
     {
         auto&& held = list<Int>{0, 1};  SNK_KEEP(held);
         for (Int bad_item_1 : held) {  SNK_KEEP(bad_item_1); SNK_GC();

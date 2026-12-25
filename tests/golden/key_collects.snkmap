@@ -109,9 +109,9 @@ l 490 494
 497 93 print(min(ys, key=raising).name)
 l 496 500
 502 95 print("min:", e)
-l 501 504
-506 96 print(adding(fresh(8)))
-511 98 nested = sorted([[3, 1, 2], [9, 8], [0]], key=lambda v: "".join([str(i) for i in sorted(v, key=lambda i: str(i) + str(junk(1)))]))
-515 99 print(nested)
-517 100 print(rounds(60))
-f 393 519 73 main
+l 501 505
+507 96 print(adding(fresh(8)))
+512 98 nested = sorted([[3, 1, 2], [9, 8], [0]], key=lambda v: "".join([str(i) for i in sorted(v, key=lambda i: str(i) + str(junk(1)))]))
+516 99 print(nested)
+518 100 print(rounds(60))
+f 393 520 73 main

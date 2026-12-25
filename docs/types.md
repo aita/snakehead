@@ -272,8 +272,9 @@ results, locals, fields and list elements may hold one, and calling it calls the
 - A function of a module's top, or a method, may have any default value too, evaluated once where
   the `def` or the `class` statement runs and shared by the calls (`def f(w: int = W)`,
   `def f(xs: list[int] = [])`): one that is no constant goes into a module variable of a hidden
-  name, assigned just before the statement (`Semantic.Def_defaults`). Not yet: one of a parameter
-  without a hint, or whose type names a type parameter, and a method's that reads a name of its
+  name, assigned just before the statement (`Semantic.Def_defaults`). Of a parameter without a hint, one made
+  of the module's variables and operators (`def f(w=W)`): the variable's type is found, and so the parameter's.
+  Not yet: one of a parameter whose type names a type parameter, and a method's that reads a name of its
   own class body.
 - A lambda takes its parameter types from where it goes: an annotated variable, a parameter, a
   result.

@@ -333,15 +333,16 @@ void main()
             (py::stack<snk_u_ShapeZpBox<Int>>) shape_box_obj, (py::stack<Conf>) conf_obj,
             (py::stack<snk_u_ConfZpDb>) conf_db_obj, (Tree*) t, (Int) print_arg0,
             (snk_u_TreeZpNode*) print_arg1, (list<Int>) comp, (Int) elt,
-            (nested_classes::Tree_values*) Tree_values_1, (Int) print_arg2_2, (str) print_arg3,
-            (str) print_arg4, (str) print_arg5, (str) print_text1_2, (snk_u_TreeZpNode*) n,
-            (snk_u_TreeZpNode*) print_arg3_2, (const py::Descriptor*) print_arg1_2,
-            (str) print_text0_2, (str) print_text1_3, (snk_u_TreeZpNode*) part_left, (Circle*) c,
-            (Int) snk_u_1, (Int) snk_u_3, (snk_u_ShapeZpPoint*) origin_1,
-            (snk_u_ShapeZpKind) snk_u_4, (const py::Descriptor*) print_arg0_3,
-            (const py::Descriptor*) print_arg1_3, (const py::Descriptor*) print_arg2_4,
-            (const py::Descriptor*) print_arg3_3, (list<Int>) print_arg5_2,
-            (list<snk_u_ShapeZpKind>) comp_2, (py::shadow::ErasedWide) held, (snk_u_ShapeZpKind) k,
+            (nested_classes::Tree_values*) Tree_values_1, (list<Int>) print_arg2,
+            (Int) print_arg2_2, (str) print_arg3, (str) print_arg4, (str) print_arg5,
+            (str) print_text1_2, (snk_u_TreeZpNode*) n, (snk_u_TreeZpNode*) print_arg3_2,
+            (const py::Descriptor*) print_arg1_2, (str) print_text0_2, (str) print_text1_3,
+            (snk_u_TreeZpNode*) part_left, (Circle*) c, (Int) snk_u_1, (Int) snk_u_3,
+            (snk_u_ShapeZpPoint*) origin_1, (snk_u_ShapeZpKind) snk_u_4,
+            (const py::Descriptor*) print_arg0_3, (const py::Descriptor*) print_arg1_3,
+            (const py::Descriptor*) print_arg2_4, (const py::Descriptor*) print_arg3_3,
+            (list<Int>) print_arg5_2, (list<snk_u_ShapeZpKind>) comp_2,
+            (py::shadow::ErasedWide) held, (snk_u_ShapeZpKind) k,
             (list<snk_u_ShapeZpKind>) print_arg6, (str) print_text0_3, (str) print_text1_4,
             (str) print_text2, (str) print_text3_2, (str) tmp_1, (snk_u_ShapeZpKind) subject,
             (snk_u_ShapeZpRow*) row, (snk_u_ShapeZpBox<Int>*) box, (str) label_1,
@@ -381,9 +382,10 @@ void main()
         comp.append(elt);
     }
             SNK_KEEP(elt); SNK_DROP(Tree_values_1); SNK_CHECK(136);
-    list<Int> print_arg2 = comp;  SNK_DROP(comp);
+    list<Int> print_arg2 = comp;  SNK_KEEP(print_arg2); SNK_DROP(comp);
+    py::print_with(" ", " ", print_arg0);  SNK_CHECK_GC(136);
     str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(136);
-    py::print(print_arg0, print_text1, print_arg2);  SNK_CHECK_GC(136);
+    py::print(print_text1, print_arg2);  SNK_DROP(print_arg2); SNK_CHECK_GC(136);
     SNK_TRY {
         t->add(-1);  SNK_CHECK(138);
     } SNK_EXCEPT(snk_u_TreeZpError, e) {
@@ -392,8 +394,9 @@ void main()
         str print_arg3 = py::exception_repr(e);  SNK_KEEP(print_arg3); SNK_CHECK_GC(140);
         str print_arg4 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg4); SNK_GC();
         str print_arg5 = py::type_attr_qualname(py::type_of(e));  SNK_KEEP(print_arg5); SNK_GC();
+        py::print_with(" ", " ", "error");  SNK_GC();
         str print_text1_2 = py::exception_str(e);  SNK_KEEP(print_text1_2); SNK_CHECK_GC(140);
-        py::print("error", print_text1_2, print_arg2_2, print_arg3, print_arg4, print_arg5);
+        py::print(print_text1_2, print_arg2_2, print_arg3, print_arg4, print_arg5);
                 SNK_DROP(print_arg3, print_arg4, print_arg5, print_text1_2); SNK_CHECK_GC(140);
     } SNK_END_GUARD  SNK_DROP(t); SNK_PASS();
     snk_u_TreeZpNode* n = py::init_rooted(tree_node_obj.make(), 5,
@@ -409,17 +412,19 @@ void main()
     snk_u_TreeZpNode* print_arg3_2 = py::class_object<Tree>()->single(3);
             SNK_KEEP(print_arg3_2); SNK_GC();
     str print_text0 = n->str_();  SNK_CHECK(142);
+    py::print_with(" ", " ", print_text0, true, print_arg2_3);  SNK_CHECK_GC(142);
     str print_text3 = print_arg3_2->str_();  SNK_DROP(print_arg3_2); SNK_CHECK(142);
-    py::print(print_text0, true, print_arg2_3, print_text3);  SNK_CHECK_GC(142);
+    py::print(print_text3);  SNK_CHECK_GC(142);
     // L143: print(Tree.Node, type(n), Tree.Node.__name__, Tree.Node.__qualname__,
     //         Tree.Node.__module__)
     const py::Descriptor* print_arg0_2 = &snk_u_TreeZpNode::descriptor;
     const py::Descriptor* print_arg1_2 = py::type_of(n);  SNK_KEEP(print_arg1_2);
     str print_text0_2 = py::type_repr(print_arg0_2);  SNK_KEEP(print_text0_2); SNK_GC();
+    py::print_with(" ", " ", print_text0_2);  SNK_DROP(print_text0_2); SNK_CHECK_GC(143);
     str print_text1_3 = py::type_repr(print_arg1_2);
             SNK_KEEP(print_text1_3); SNK_DROP(print_arg1_2); SNK_GC();
-    py::print(print_text0_2, print_text1_3, "Node", "Tree.Node", "__main__");
-            SNK_DROP(print_text0_2, print_text1_3); SNK_CHECK_GC(143);
+    py::print(print_text1_3, "Node", "Tree.Node", "__main__");
+            SNK_DROP(print_text1_3); SNK_CHECK_GC(143);
     snk_u_TreeZpNode* part_left = n->left;  SNK_KEEP(part_left);
     if (part_left != none) {
         Int v = n->value;
@@ -469,16 +474,17 @@ void main()
     list<snk_u_ShapeZpKind> print_arg6 = comp_2;  SNK_KEEP(print_arg6); SNK_DROP(comp_2);
     str print_text0_3 = py::type_repr(print_arg0_3);
             SNK_KEEP(print_text0_3); SNK_DROP(print_arg0_3); SNK_GC();
+    py::print_with(" ", " ", print_text0_3);  SNK_DROP(print_text0_3); SNK_CHECK_GC(150);
     str print_text1_4 = py::type_repr(print_arg1_3);
             SNK_KEEP(print_text1_4); SNK_DROP(print_arg1_3); SNK_GC();
+    py::print_with(" ", " ", print_text1_4);  SNK_DROP(print_text1_4); SNK_CHECK_GC(150);
     str print_text2 = py::type_repr(print_arg2_4);
             SNK_KEEP(print_text2); SNK_DROP(print_arg2_4); SNK_GC();
+    py::print_with(" ", " ", print_text2);  SNK_DROP(print_text2); SNK_CHECK_GC(150);
     str print_text3_2 = py::type_repr(print_arg3_3);
             SNK_KEEP(print_text3_2); SNK_DROP(print_arg3_3); SNK_GC();
-    py::print(print_text0_3, print_text1_4, print_text2, print_text3_2, snk_h_class_ShapeZd_DEFAULT,
-            print_arg5_2, print_arg6);
-            SNK_DROP(print_arg5_2, print_arg6, print_text0_3, print_text1_4, print_text2);
-            SNK_DROP(print_text3_2); SNK_CHECK_GC(150);
+    py::print(print_text3_2, snk_h_class_ShapeZd_DEFAULT, print_arg5_2, print_arg6);
+            SNK_DROP(print_arg5_2, print_arg6, print_text3_2); SNK_CHECK_GC(150);
     SNK_TRY {
         // L152: print(Shape.Kind("zz"))
         int member_2 = enum_index_(snk_u_ShapeZpKind{}, "zz");  SNK_GC();

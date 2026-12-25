@@ -37,7 +37,8 @@ constexpr const char* snk_file_ = "os_pread.py";
 void shown(str name, fn<std::variant<bytes, Int>()> call)
 {
     SNK_DEF("shown", 14, void);
-    SNK_ROOTS(name, call, (std::variant<bytes, Int>) result_1, (Optional<Int>) tmp_1, (str) tmp_2);
+    SNK_ROOTS(name, call, (std::variant<bytes, Int>) result_1, (Optional<Int>) print_arg2,
+            (str) print_text3);
 
     SNK_TRY {
         // L16: print(name, call())
@@ -45,10 +46,11 @@ void shown(str name, fn<std::variant<bytes, Int>()> call)
         py::print(name, os_pread::union_text_(result_1));  SNK_DROP(result_1); SNK_CHECK_GC(16);
     } SNK_EXCEPT(OSError, e) {
         // L18: print(name, "OSError", e.errno, e)
-        Optional<Int> tmp_1 = py::os_error_errno(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(18);
-        py::print(name, "OSError", os_pread::union_text_(tmp_1), tmp_2);
-                SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(18);
+        Optional<Int> print_arg2 = py::os_error_errno(e);  SNK_KEEP(print_arg2); SNK_CHECK_GC(18);
+        py::print_with(" ", " ", name, "OSError", os_pread::union_text_(print_arg2));
+                SNK_DROP(print_arg2); SNK_CHECK_GC(18);
+        str print_text3 = py::exception_str(e);  SNK_KEEP(print_text3); SNK_CHECK_GC(18);
+        py::print(print_text3);  SNK_DROP(print_text3); SNK_CHECK_GC(18);
     } SNK_END_TRY
 }
 

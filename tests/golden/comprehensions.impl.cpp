@@ -20,8 +20,8 @@ import snakehead;
 namespace snk::comprehensions {
 
 namespace py = snakehead;
-using py::BaseException, py::Exception, py::Generator, py::Int, py::dict, py::fn, py::list, py::set,
-        py::str;
+using py::BaseException, py::Exception, py::Generator, py::Int, py::Iterator, py::dict, py::fn,
+        py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "comprehensions.py";
 
@@ -208,7 +208,11 @@ void main()
             (comprehensions::gen*) gen_1, (Box*) b, (list<Int>) big_1, (Int) count_1,
             (list<Int>) comp_26, (list<P*>) comp_27),
             ((Int) x_25, (P*) p, (list<list<Int>>) comp_28, (list<Int>) comp_29,
-            (Int) sum_of_comp_4, (py::shadow::ErasedWide) held_7, (list<Int>) r_2));
+            (Int) sum_of_comp_4, (py::shadow::ErasedWide) held_7, (list<Int>) r_2,
+            (list<Int>) comp_of, (Int) elt_3, (list<Iterator<Int>*>) comp_30,
+            (py::shadow::ErasedWide) held_8, (list<Int>) w, (Iterator<Int>*) generator_1,
+            (list<Int>) comp_of_2, (Int) elt_4, (list<Iterator<Int>*>) comp_31,
+            (py::shadow::ErasedWide) held_9, (list<Int>) w_2, (Iterator<Int>*) generator_2));
 
     py::stack<Box> box_obj;  SNK_KEEP(box_obj);
     list<Int> xs = [] {
@@ -548,7 +552,6 @@ void main()
     for (Int x_25 : ws) {  SNK_KEEP(x_25); SNK_GC_POLL(82);
         comp_27.append(py::init_rooted(py::make<P>(), x_25));
     }
-            SNK_DROP(ws);
     for (P* p : comp_27) {  SNK_KEEP(p); SNK_GC_POLL(82);
         comp_26.append(p->x);
     }
@@ -577,6 +580,45 @@ void main()
         }
     }
     py::print(comp_28, sum_of_comp_4);  SNK_DROP(comp_28); SNK_CHECK_GC(83);
+    // L84: print(list([gen(w) for w in [ws]][0]), sorted([gen(w) for w in [ws]][0]))
+    list<Int> comp_of;  SNK_KEEP(comp_of);
+    Int elt_3;  SNK_KEEP(elt_3);
+    list<Iterator<Int>*> comp_30;  SNK_KEEP(comp_30);
+    {
+        auto&& held_8 = list<list<Int>>{ws};  SNK_KEEP(held_8);
+        for (list<Int> w : held_8) {  SNK_KEEP(w); SNK_GC_POLL(84);
+            comp_30.append(py::make<comprehensions::gen>(w));
+        }
+    }
+    Iterator<Int>* generator_1 = comp_30.unchecked(0);  SNK_KEEP(generator_1); SNK_DROP(comp_30);
+    SNK_TRY {
+        while (generator_1->next(elt_3)) {  SNK_KEEP(elt_3); SNK_GC_POLL(84);
+            comp_of.append(elt_3);
+        }
+                SNK_KEEP(elt_3);
+    } SNK_FINALLY {
+        py::close_generator(generator_1);  SNK_GC();
+    } SNK_END_GUARD  SNK_DROP(generator_1); SNK_CHECK(84);
+    list<Int> comp_of_2;  SNK_KEEP(comp_of_2);
+    Int elt_4;  SNK_KEEP(elt_4);
+    list<Iterator<Int>*> comp_31;  SNK_KEEP(comp_31);
+    {
+        auto&& held_9 = list<list<Int>>{ws};  SNK_KEEP(held_9);
+        for (list<Int> w_2 : held_9) {  SNK_KEEP(w_2); SNK_GC_POLL(84);
+            comp_31.append(py::make<comprehensions::gen>(w_2));
+        }
+    }
+    Iterator<Int>* generator_2 = comp_31.unchecked(0);  SNK_KEEP(generator_2); SNK_DROP(comp_31);
+    SNK_TRY {
+        while (generator_2->next(elt_4)) {  SNK_KEEP(elt_4); SNK_GC_POLL(84);
+            comp_of_2.append(elt_4);
+        }
+                SNK_KEEP(elt_4);
+    } SNK_FINALLY {
+        py::close_generator(generator_2);  SNK_GC();
+    } SNK_END_GUARD  SNK_DROP(generator_2); SNK_CHECK(84);
+    comp_of_2.sort(false);  SNK_GC();
+    py::print(comp_of, comp_of_2);  SNK_DROP(comp_of, comp_of_2); SNK_CHECK_GC(84);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

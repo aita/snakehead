@@ -249,10 +249,10 @@ void nexts()
     // L24: k = filter(p, source(5))
     fn<bool(Int)> snk_u = map_stop_iteration::p;
     Iterator<Int>* snk_u_1 = py::make<map_stop_iteration::source>(5);
-            SNK_ROOTS((Iterator<Int>*) k, (Int) tmp_1, (Int) tmp_2, (Int) tmp_3, (str) tmp_4,
+            SNK_ROOTS((Iterator<Int>*) k, (Int) tmp_1, (Int) tmp_2, (Int) tmp_3, (str) print_text1,
                     (fn<Int(Int, Int)>) snk_u_2, (Iterator<Int>*) m, (Int) max_of_comp, (Int) elt,
-                    (Iterator<Int>*) generator_1, (fn<Int(Int)>) snk_u_3, (Iterator<Int>*) tmp_5,
-                    (Iterator<Int>*) tmp_6, (std::variant<Int, str>) tmp_7);
+                    (Iterator<Int>*) generator_1, (fn<Int(Int)>) snk_u_3, (Iterator<Int>*) tmp_4,
+                    (Iterator<Int>*) tmp_5, (std::variant<Int, str>) tmp_6);
     Iterator<Int>* k = py::filter_iter(snk_u, snk_u_1);  SNK_KEEP(k); SNK_CHECK_GC(24);
     // L25: print(next(k), next(k))
     Int tmp_1 = py::next_or_stop(k);  SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
@@ -264,8 +264,9 @@ void nexts()
         py::print(tmp_3);  SNK_CHECK_GC(27);
     } SNK_EXCEPT(StopIteration, e) {
         // L29: print("StopIteration", e)
-        str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(29);
-        py::print("StopIteration", tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(29);
+        py::print_with(" ", " ", "StopIteration");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(29);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(29);
     } SNK_END_GUARD  SNK_DROP(k); SNK_PASS();
     // L30: m = map(lambda a, b: f(a + b), [0, 1, 2], [0, 0, 0])
     fn<Int(Int, Int)> snk_u_2 = lambda_closure_0{};  SNK_KEEP(snk_u_2);
@@ -289,31 +290,31 @@ void nexts()
         max_of_comp = py::list_max(list<Int>());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(31);
     }
     fn<Int(Int)> snk_u_3 = map_stop_iteration::f;  SNK_KEEP(snk_u_3);
-    Iterator<Int>* tmp_5 = py::map_iter(map_stop_iteration::f, py::iter_list(list<Int>{2, 3}));
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(31);
-    Iterator<Int>* tmp_6 = py::map_iter(snk_u_3, tmp_5);
-            SNK_KEEP(tmp_6); SNK_DROP(snk_u_3, tmp_5); SNK_CHECK_GC(31);
-    std::variant<Int, str> tmp_7 = py::next_or(tmp_6,
+    Iterator<Int>* tmp_4 = py::map_iter(map_stop_iteration::f, py::iter_list(list<Int>{2, 3}));
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(31);
+    Iterator<Int>* tmp_5 = py::map_iter(snk_u_3, tmp_4);
+            SNK_KEEP(tmp_5); SNK_DROP(snk_u_3, tmp_4); SNK_CHECK_GC(31);
+    std::variant<Int, str> tmp_6 = py::next_or(tmp_5,
             std::variant<Int, str>{std::in_place_index<1>, "none"});
-            SNK_KEEP(tmp_7); SNK_DROP(tmp_6); SNK_CHECK_GC(31);
-    py::print(max_of_comp, map_stop_iteration::union_text_(tmp_7));
-            SNK_DROP(tmp_7); SNK_CHECK_GC(31);
+            SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK_GC(31);
+    py::print(max_of_comp, map_stop_iteration::union_text_(tmp_6));
+            SNK_DROP(tmp_6); SNK_CHECK_GC(31);
 }
 
 // L42: def main() -> None:
 void main()
 {
     SNK_DEF("main", 42, void);
-    SNK_ROOTS((Iterator<Int>*) g, (Int) tmp_1, (Int) tmp_2, (Int) tmp_3, (str) tmp_4,
+    SNK_ROOTS((Iterator<Int>*) g, (Int) tmp_1, (Int) tmp_2, (Int) tmp_3, (str) print_text1,
             (list<Int>) xs, (Int) x, (Iterator<Int>*) generator_1, (list<Int>) comp, (Int) elt,
             (Iterator<Int>*) generator_2, (Int) y, (Iterator<Int>*) generator_3, (list<Int>) comp_2,
-            (Int) a, (Iterator<Int>*) generator_4, (Iterator<Int>*) m, (Int) tmp_9, (Int) tmp_10,
+            (Int) a, (Iterator<Int>*) generator_4, (Iterator<Int>*) m, (Int) tmp_8, (Int) tmp_9,
             (Int) count63_28, (Int) counted63_28, (Iterator<Int>*) generator_5,
-            (py::shadow::ErasedWide) held, (std::pair<Int, Int>) item65_20, (Iterator<Int>*) tmp_13,
+            (py::shadow::ErasedWide) held, (std::pair<Int, Int>) item65_20, (Iterator<Int>*) tmp_12,
             (Iterator<std::pair<Int, Int>>*) generator_6, (py::shadow::ErasedWide) held_2,
             (Int) sum_of_comp, (Int) elt_2, (Iterator<Int>*) generator_7, (list<Int>) comp_3,
             (Int) elt_3, (Iterator<Int>*) generator_8, (list<Int>) comp_4, (Int) elt_4,
-            (Iterator<Int>*) generator_9, (str) snk_u);
+            (Iterator<Int>*) generator_9);
 
     map_stop_iteration::nexts();  SNK_CHECK_GC(43);
     Iterator<Int>* g = py::make<map_stop_iteration::inside>(list<Int>{1, 2, 3});  SNK_KEEP(g);
@@ -327,8 +328,9 @@ void main()
         py::print(tmp_3);  SNK_CHECK_GC(47);
     } SNK_EXCEPT(RuntimeError, e) {
         // L49: print("RuntimeError", e)
-        str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(49);
-        py::print("RuntimeError", tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(49);
+        py::print_with(" ", " ", "RuntimeError");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(49);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(49);
     } SNK_END_GUARD  SNK_DROP(g); SNK_PASS();
     list<Int> xs{0, 1, 2, 3};  SNK_KEEP(xs);
     for (std::int64_t how = 0; how < 9; ) {  SNK_GC_POLL(51);
@@ -338,9 +340,9 @@ void main()
                 if (how == 0) {
                     Int x;  SNK_KEEP(x);
                     // L54: for x in map(f, xs): print(x)
-                    Iterator<Int>* tmp_5 = py::map_iter(map_stop_iteration::f, py::iter_list(xs));
+                    Iterator<Int>* tmp_4 = py::map_iter(map_stop_iteration::f, py::iter_list(xs));
                             SNK_CHECK(54);
-                    Iterator<Int>* generator_1 = tmp_5;  SNK_KEEP(generator_1);
+                    Iterator<Int>* generator_1 = tmp_4;  SNK_KEEP(generator_1);
                     while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(54);
                         py::print(x);  SNK_CHECK(54);
                     }
@@ -349,9 +351,9 @@ void main()
                     // L55: print(list(map(f, xs)))
                     list<Int> comp;  SNK_KEEP(comp);
                     Int elt;  SNK_KEEP(elt);
-                    Iterator<Int>* tmp_6 = py::map_iter(map_stop_iteration::f, py::iter_list(xs));
+                    Iterator<Int>* tmp_5 = py::map_iter(map_stop_iteration::f, py::iter_list(xs));
                             SNK_CHECK(55);
-                    Iterator<Int>* generator_2 = tmp_6;  SNK_KEEP(generator_2);
+                    Iterator<Int>* generator_2 = tmp_5;  SNK_KEEP(generator_2);
                     while (generator_2->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(55);
                         comp.append(elt);
                     }
@@ -360,9 +362,9 @@ void main()
                 } else if (how == 2) {
                     Int y;  SNK_KEEP(y);
                     // L57: for y in filter(p, xs): print(y)
-                    Iterator<Int>* tmp_7 = py::filter_iter(map_stop_iteration::p,
+                    Iterator<Int>* tmp_6 = py::filter_iter(map_stop_iteration::p,
                             py::iter_list(xs));  SNK_CHECK(57);
-                    Iterator<Int>* generator_3 = tmp_7;  SNK_KEEP(generator_3);
+                    Iterator<Int>* generator_3 = tmp_6;  SNK_KEEP(generator_3);
                     while (generator_3->next(y)) {  SNK_KEEP(y); SNK_GC_POLL(57);
                         py::print(y);  SNK_CHECK(57);
                     }
@@ -371,9 +373,9 @@ void main()
                     // L58: print([a + 1 for a in map(f, xs)])
                     list<Int> comp_2;  SNK_KEEP(comp_2);
                     Int a;  SNK_KEEP(a);
-                    Iterator<Int>* tmp_8 = py::map_iter(map_stop_iteration::f, py::iter_list(xs));
+                    Iterator<Int>* tmp_7 = py::map_iter(map_stop_iteration::f, py::iter_list(xs));
                             SNK_CHECK(58);
-                    Iterator<Int>* generator_4 = tmp_8;  SNK_KEEP(generator_4);
+                    Iterator<Int>* generator_4 = tmp_7;  SNK_KEEP(generator_4);
                     while (generator_4->next(a)) {  SNK_KEEP(a); SNK_GC_POLL(58);
                         comp_2.append(a + 1);
                     }
@@ -383,17 +385,17 @@ void main()
                     Iterator<Int>* m = py::map_iter(map_stop_iteration::f, py::iter_list(xs));
                             SNK_KEEP(m); SNK_CHECK(60);
                     // L61: print(next(m), next(m), next(m, -1))
+                    Int tmp_8 = py::next_or_stop(m);  SNK_KEEP(tmp_8); SNK_CHECK(61);
                     Int tmp_9 = py::next_or_stop(m);  SNK_KEEP(tmp_9); SNK_CHECK(61);
-                    Int tmp_10 = py::next_or_stop(m);  SNK_KEEP(tmp_10); SNK_CHECK(61);
-                    Int tmp_11 = py::next_or(m, -1);  SNK_DROP(m); SNK_CHECK(61);
-                    py::print(tmp_9, tmp_10, tmp_11);  SNK_CHECK(61);
+                    Int tmp_10 = py::next_or(m, -1);  SNK_DROP(m); SNK_CHECK(61);
+                    py::print(tmp_8, tmp_9, tmp_10);  SNK_CHECK(61);
                 } else if (how == 5) {
                     Int count63_28 = 0;  SNK_KEEP(count63_28);
                     Int counted63_28;  SNK_KEEP(counted63_28);
                     // L63: for i, z in enumerate(map(f, xs)): print(i, z)
-                    Iterator<Int>* tmp_12 = py::map_iter(map_stop_iteration::f, py::iter_list(xs));
+                    Iterator<Int>* tmp_11 = py::map_iter(map_stop_iteration::f, py::iter_list(xs));
                             SNK_CHECK(63);
-                    Iterator<Int>* generator_5 = tmp_12;  SNK_KEEP(generator_5);
+                    Iterator<Int>* generator_5 = tmp_11;  SNK_KEEP(generator_5);
                     while (generator_5->next(counted63_28)) {
                                 SNK_KEEP(counted63_28); SNK_GC_POLL(63);
                         auto held = std::pair<Int, Int>{count63_28, counted63_28};  SNK_KEEP(held);
@@ -405,11 +407,11 @@ void main()
                 } else if (how == 6) {
                     std::pair<Int, Int> item65_20;  SNK_KEEP(item65_20);
                     // L65: for u, w in zip(map(f, xs), xs): print(u, w)
-                    Iterator<Int>* tmp_13 = py::map_iter(map_stop_iteration::f, py::iter_list(xs));
-                            SNK_KEEP(tmp_13); SNK_CHECK(65);
+                    Iterator<Int>* tmp_12 = py::map_iter(map_stop_iteration::f, py::iter_list(xs));
+                            SNK_KEEP(tmp_12); SNK_CHECK(65);
                     Iterator<std::pair<Int, Int>>* generator_6 =
-                            py::zip_iter(tmp_13, py::iter_list(xs));
-                            SNK_KEEP(generator_6); SNK_DROP(tmp_13);
+                            py::zip_iter(tmp_12, py::iter_list(xs));
+                            SNK_KEEP(generator_6); SNK_DROP(tmp_12);
                     while (generator_6->next(item65_20)) {  SNK_KEEP(item65_20); SNK_GC_POLL(65);
                         auto held_2 = item65_20;  SNK_KEEP(held_2);
                         auto& [u, w] = held_2;
@@ -420,9 +422,9 @@ void main()
                     // L66: print(sum(map(f, xs)))
                     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
                     Int elt_2;  SNK_KEEP(elt_2);
-                    Iterator<Int>* tmp_14 = py::map_iter(map_stop_iteration::f, py::iter_list(xs));
+                    Iterator<Int>* tmp_13 = py::map_iter(map_stop_iteration::f, py::iter_list(xs));
                             SNK_CHECK(66);
-                    Iterator<Int>* generator_7 = tmp_14;  SNK_KEEP(generator_7);
+                    Iterator<Int>* generator_7 = tmp_13;  SNK_KEEP(generator_7);
                     while (generator_7->next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(66);
                         sum_of_comp += elt_2;  SNK_KEEP(sum_of_comp);
                     }
@@ -432,9 +434,9 @@ void main()
                     // L67: print(sorted(map(f, xs)), tuple(filter(p, xs)))
                     list<Int> comp_3;  SNK_KEEP(comp_3);
                     Int elt_3;  SNK_KEEP(elt_3);
-                    Iterator<Int>* tmp_15 = py::map_iter(map_stop_iteration::f, py::iter_list(xs));
+                    Iterator<Int>* tmp_14 = py::map_iter(map_stop_iteration::f, py::iter_list(xs));
                             SNK_CHECK(67);
-                    Iterator<Int>* generator_8 = tmp_15;  SNK_KEEP(generator_8);
+                    Iterator<Int>* generator_8 = tmp_14;  SNK_KEEP(generator_8);
                     while (generator_8->next(elt_3)) {  SNK_KEEP(elt_3); SNK_GC_POLL(67);
                         comp_3.append(elt_3);
                     }
@@ -442,9 +444,9 @@ void main()
                     comp_3.sort(false);
                     list<Int> comp_4;  SNK_KEEP(comp_4);
                     Int elt_4;  SNK_KEEP(elt_4);
-                    Iterator<Int>* tmp_16 = py::filter_iter(map_stop_iteration::p,
+                    Iterator<Int>* tmp_15 = py::filter_iter(map_stop_iteration::p,
                             py::iter_list(xs));  SNK_CHECK(67);
-                    Iterator<Int>* generator_9 = tmp_16;  SNK_KEEP(generator_9);
+                    Iterator<Int>* generator_9 = tmp_15;  SNK_KEEP(generator_9);
                     while (generator_9->next(elt_4)) {  SNK_KEEP(elt_4); SNK_GC_POLL(67);
                         comp_4.append(elt_4);
                     }
@@ -455,9 +457,10 @@ void main()
                 py::print("after", how);
             } SNK_EXCEPT_OF(Exception, (StopIteration, RuntimeError), e) {
                 // L70: print(how, type(e).__name__, e)
-                str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u);
-                str tmp_17 = py::exception_str(e);  SNK_CHECK(70);
-                py::print(how, snk_u, tmp_17);  SNK_DROP(snk_u); SNK_CHECK(70);
+                str print_arg1 = py::type_attr_name(py::type_of(e));
+                py::print_with(" ", " ", how, print_arg1);  SNK_CHECK(70);
+                str print_text2 = py::exception_str(e);  SNK_CHECK(70);
+                py::print(print_text2);  SNK_CHECK(70);
             } SNK_END_TRY
         }
     }

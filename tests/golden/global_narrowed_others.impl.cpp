@@ -143,8 +143,9 @@ str go(Int k)
         SNK_REQUIRE(py::holds_member<0>(global_narrowed_others::s, nullptr, "str", "str|NoneType"),
                 46);
         str print_arg4 = (*global_narrowed_others::s).upper();  SNK_KEEP(print_arg4); SNK_GC();
+        py::print_with(" ", " ", print_arg0);  SNK_CHECK_GC(46);
         str print_text1 = py::exception_str(print_arg1);  SNK_KEEP(print_text1); SNK_CHECK_GC(46);
-        py::print(print_arg0, print_text1, print_arg2, print_arg3, print_arg4);  SNK_CHECK_GC(46);
+        py::print(print_text1, print_arg2, print_arg3, print_arg4);  SNK_CHECK_GC(46);
         global_narrowed_others::clear();
         if (k == 0) {
             // L49: return str(next(it))

@@ -167,11 +167,11 @@ f 527 540 149 <lambda>
 869 142 print(
 877 147 Version(1, 1) >= Pre(1, 1),
 891 142 print(
-897 149 print(largest([ByLe(4), ByLe(7)]).n, reduce(lambda a, b: a if a >= b else b, vs))
-907 150 try:
-909 151 print(Raises() >= Raises())
-l 908 915
-917 153 print(e)
-l 916 919
-f 544 920 1 <module>
-924 4 import functools
+899 149 print(largest([ByLe(4), ByLe(7)]).n, reduce(lambda a, b: a if a >= b else b, vs))
+911 150 try:
+913 151 print(Raises() >= Raises())
+l 912 919
+921 153 print(e)
+l 920 923
+f 544 924 1 <module>
+928 4 import functools

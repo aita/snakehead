@@ -561,35 +561,35 @@ f 173 190 53 minmax
 201 74 b = make(4, tag=9)
 202 75 c = make(5, weight=0.25)
 204 76 print(a, b, c)
-209 77 print(tick("ab", 2) + tick("cde", 3) * tick("f", 1))
-214 78 print(length(chain(5)), length(None))
-218 79 lo, hi = minmax([5, -3, 9, 0, 9, -7])
-220 80 print("minmax", lo, hi)
-221 81 for x in [-7, -1, 0, 1, 7]:
-224 82 print(x // 2, x % 3, -x // 3, x % -4)
-229 83 for v in evens(7):
-231 84 print("even", v)
-234 85 y = 2.0
-235 86 print(1 < y < 3, 0 < y < 1, f"{y * SCALE:.2f}", LIMIT)
-237 87 random.seed(7)
-238 88 first = random.random()
-239 89 second = random.random()
-240 90 print(first < 1.0, second < 1.0, first != second)
-241 91 items: list[Item] = []
-242 92 for i in range(LIMIT):
-243 93 if i % 4 == 1:
-244 94 continue
-246 95 items.append(Item(i, float(i) * SCALE))
-248 96 if len(items) > 6:
-249 97 break
-252 98 s = 0.0
-253 99 for it in items:
-254 100 s += it.weight
-257 101 print("items", len(items), s, items[-1])
-262 102 flag = len(items) > 3 and s > 1.0 or len(items) == 0
-263 103 print("flag", flag, not flag)
-f 194 264 72 main
-267 4 import random
-f 268 272 1 <module>
-290 72 def main() -> None:
-295 107 main()
+211 77 print(tick("ab", 2) + tick("cde", 3) * tick("f", 1))
+216 78 print(length(chain(5)), length(None))
+220 79 lo, hi = minmax([5, -3, 9, 0, 9, -7])
+222 80 print("minmax", lo, hi)
+223 81 for x in [-7, -1, 0, 1, 7]:
+226 82 print(x // 2, x % 3, -x // 3, x % -4)
+231 83 for v in evens(7):
+233 84 print("even", v)
+236 85 y = 2.0
+237 86 print(1 < y < 3, 0 < y < 1, f"{y * SCALE:.2f}", LIMIT)
+239 87 random.seed(7)
+240 88 first = random.random()
+241 89 second = random.random()
+242 90 print(first < 1.0, second < 1.0, first != second)
+243 91 items: list[Item] = []
+244 92 for i in range(LIMIT):
+245 93 if i % 4 == 1:
+246 94 continue
+248 95 items.append(Item(i, float(i) * SCALE))
+250 96 if len(items) > 6:
+251 97 break
+254 98 s = 0.0
+255 99 for it in items:
+256 100 s += it.weight
+259 101 print("items", len(items), s, items[-1])
+267 102 flag = len(items) > 3 and s > 1.0 or len(items) == 0
+268 103 print("flag", flag, not flag)
+f 194 269 72 main
+272 4 import random
+f 273 277 1 <module>
+295 72 def main() -> None:
+300 107 main()

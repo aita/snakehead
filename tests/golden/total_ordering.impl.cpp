@@ -586,9 +586,9 @@ void snk_h_top()
             (Inherits*) part_ordered_23, (Int) j_23, (Int) i_24, (Inherits*) part_ordered_24,
             (Int) j_24), ((Version*) print_arg0, (Version*) print_arg1, (list<Version*>) print_arg2,
             (Pre*) part_ordered_25, (Version*) part_ordered_with_25, (Version*) part_ordered_26,
-            (Pre*) part_ordered_with_26, (Int) snk_u, (fn<Version*(Version*, Version*)>) function,
-            (Version*) reduce_1, (Raises*) part_ordered_27, (Raises*) part_ordered_with_27,
-            (str) tmp_1));
+            (Pre*) part_ordered_with_26, (Int) print_arg0_2,
+            (fn<Version*(Version*, Version*)>) function, (Version*) print_arg1_2,
+            (Raises*) part_ordered_27, (Raises*) part_ordered_with_27, (str) tmp_1));
 
     py::stack<ByLt> bylt_obj;  SNK_KEEP(bylt_obj);
     py::stack<ByLt> bylt_obj_1;  SNK_KEEP(bylt_obj_1);
@@ -890,20 +890,24 @@ void snk_h_top()
     bool part_order_26 = value_1;
     bool print_arg4 = part_order_26;
     str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(142);
+    py::print_with(" ", " ", print_text0);  SNK_CHECK_GC(142);
     str print_text1 = print_arg1->str_();  SNK_DROP(print_arg1); SNK_CHECK(142);
-    py::print(print_text0, print_text1, print_arg2, print_arg3, print_arg4);
-            SNK_DROP(print_arg2); SNK_CHECK_GC(142);
+    py::print_with(" ", " ", print_text1);  SNK_CHECK_GC(142);
+    py::print(print_arg2, print_arg3, print_arg4);  SNK_DROP(print_arg2); SNK_CHECK_GC(142);
+    // L149: print(largest([ByLe(4), ByLe(7)]).n, reduce(lambda a, b: a if a >= b else b, vs))
     // L149: print(largest([ByLe(4), ByLe(7)]).n, reduce(lambda a, b: a if a >= b else b, vs))
     ByLe* largest_1 = total_ordering::largest<ByLe*>(
             list<ByLe*>{py::init(py::make<ByLe>(), 4), py::init(py::make<ByLe>(), 7)});
             SNK_CHECK(149);
-    Int snk_u = largest_1->n;  SNK_KEEP(snk_u);
+    Int print_arg0_2 = largest_1->n;  SNK_KEEP(print_arg0_2);
+    // L149: print(largest([ByLe(4), ByLe(7)]).n, reduce(lambda a, b: a if a >= b else b, vs))
     fn<Version*(Version*, Version*)> function = lambda_closure_2{};  SNK_KEEP(function);
-    Version* reduce_1 = ::snk::functools::reduce<Version*>(function,
+    Version* print_arg1_2 = ::snk::functools::reduce<Version*>(function,
             py::iter_list(total_ordering::vs), tuple_of<Version*>());
-            SNK_KEEP(reduce_1); SNK_DROP(function); SNK_CHECK_GC(149);
-    str _str_1 = reduce_1->str_();  SNK_DROP(reduce_1); SNK_CHECK(149);
-    py::print(snk_u, _str_1);  SNK_CHECK_GC(149);
+            SNK_KEEP(print_arg1_2); SNK_DROP(function); SNK_CHECK_GC(149);
+    py::print_with(" ", " ", print_arg0_2);  SNK_CHECK_GC(149);
+    str print_text1_2 = print_arg1_2->str_();  SNK_DROP(print_arg1_2); SNK_CHECK(149);
+    py::print(print_text1_2);  SNK_CHECK_GC(149);
     SNK_TRY {
         // L151: print(Raises() >= Raises())
         Raises* part_ordered_27 = raises_obj.make();  SNK_KEEP(part_ordered_27); SNK_GC();

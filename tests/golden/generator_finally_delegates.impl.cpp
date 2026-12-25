@@ -39,15 +39,16 @@ SNK_SMALL void Log::enter_()
 }
 
 // L14: def __exit__(self, kind: object, e: BaseException | None, tb: object) -> None:
-SNK_SMALL bool Log::exit_(BaseException* e)
+bool Log::exit_(BaseException* e)
 {
     SNK_DEF("__exit__", 14, bool);
 
     py::Unrooted unrooted_;
     // L15: print("exit", self.name, e)
-    str snk_u = this->name;  SNK_ROOTS(snk_u, (str) tmp_1);
-    str tmp_1 = py::exception_str_or_none(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
-    py::print("exit", snk_u, tmp_1);  SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(15);
+    str print_arg1 = this->name;  SNK_ROOTS((str) print_text2);
+    py::print_with(" ", " ", "exit", print_arg1);  SNK_CHECK_GC(15);
+    str print_text2 = py::exception_str_or_none(e);  SNK_KEEP(print_text2); SNK_CHECK_GC(15);
+    py::print(print_text2);  SNK_DROP(print_text2); SNK_CHECK_GC(15);
     return false;
 }
 
@@ -208,13 +209,16 @@ bool outer::body_2(Int& out)
             e = py::take_raised<ValueError>();
             py::generator_handle(this, e, hprev_3);
             // L35: print("caught", e)
+            py::print_with(" ", " ", "caught");
+            // L35: print("caught", e)
             tmp_1 = py::exception_str(e);
             if (py::raised()) {
                 py::tb_here(&fn_, 35);
                 tstate_2 = 0;
                 return false;
             }
-            py::print("caught", tmp_1);
+            snk_h_print_text1_35_12 = tmp_1;
+            py::print(snk_h_print_text1_35_12);
             if (py::raised()) {
                 py::tb_here(&fn_, 35);
                 tstate_2 = 0;
@@ -391,7 +395,7 @@ void run(Int i)
     SNK_DEF("run", 43, void);
 
     Iterator<Int>* g = py::make<generator_finally_delegates::outer>(list<Int>{1, 2}, i);
-            SNK_ROOTS(g, (Int) v, (Iterator<Int>*) generator_1, (str) tmp_1);
+            SNK_ROOTS(g, (Int) v, (Iterator<Int>*) generator_1, (str) print_text1);
     SNK_TRY {
         Int v;  SNK_KEEP(v);
         // L46: for v in g:
@@ -403,8 +407,9 @@ void run(Int i)
                 SNK_KEEP(v); SNK_DROP(generator_1); SNK_CHECK_GC(46);
     } SNK_EXCEPT(IndexError, e) {
         // L49: print("IndexError", e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(49);
-        py::print("IndexError", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(49);
+        py::print_with(" ", " ", "IndexError");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(49);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(49);
     } SNK_END_GUARD  SNK_DROP(g); SNK_PASS();
     py::print("--");  SNK_GC();
 }
@@ -413,7 +418,7 @@ void run(Int i)
 void main()
 {
     SNK_DEF("main", 53, void);
-    SNK_ROOTS((dict<str, Int>) d, (Iterator<Int>*) g, (Int) tmp_1, (str) tmp_2, (Int) v,
+    SNK_ROOTS((dict<str, Int>) d, (Iterator<Int>*) g, (Int) tmp_1, (str) print_text1, (Int) v,
             (Iterator<Int>*) generator_1);
 
     generator_finally_delegates::run(0);  SNK_CHECK_GC(54);
@@ -430,8 +435,9 @@ void main()
         py::print(item_1);  SNK_CHECK_GC(60);
     } SNK_EXCEPT(KeyError, e) {
         // L62: print("KeyError", e)
-        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(62);
-        py::print("KeyError", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(62);
+        py::print_with(" ", " ", "KeyError");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(62);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(62);
     } SNK_END_GUARD  SNK_DROP(d); SNK_PASS();
     Int v;  SNK_KEEP(v);
     // L63: for v in g:
@@ -504,6 +510,7 @@ void outer::trace_fields(py::Tracer& t) const
     py::trace(t, this->xs);
     py::trace(t, this->i);
     py::trace(t, this->e);
+    py::trace(t, this->snk_h_print_text1_35_12);
     py::trace(t, this->item_1);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tstate_1);

@@ -188,8 +188,9 @@ void main()
     str print_arg3 = py::format(Suit_str_1);  SNK_KEEP(print_arg3); SNK_GC();
     str print_arg4 = enum_features::Suit_str_(Suit::HEARTS);  SNK_KEEP(print_arg4); SNK_CHECK(93);
     str print_text0 = enum_features::Suit_str_(print_arg0);  SNK_DROP(print_arg0); SNK_CHECK(93);
-    py::print(print_text0, print_arg1, print_arg2, print_arg3, print_arg4);
-            SNK_DROP(print_arg1, print_arg2, print_arg3, print_arg4); SNK_CHECK_GC(93);
+    py::print_with(" ", " ", print_text0, print_arg1);  SNK_DROP(print_arg1); SNK_CHECK_GC(93);
+    py::print(print_arg2, print_arg3, print_arg4);
+            SNK_DROP(print_arg2, print_arg3, print_arg4); SNK_CHECK_GC(93);
     // L94: print(Perm(8))
     std::int64_t member_6 = enum_index_(Perm{}, 8);  SNK_GC();
     if (member_6 < 0) {

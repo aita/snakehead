@@ -76,47 +76,47 @@ f 80 125 26 words
 457 87 print(x + s)
 l 456 459
 461 89 print("TypeError:", e)
-l 460 463
-464 90 try:
-466 91 print(xs[10])
-l 465 468
-470 93 print("IndexError:", e)
-l 469 472
-473 94 try:
-475 95 print(d["dog"])
-l 474 478
-480 97 print("KeyError:", e)
-l 479 482
-483 98 try:
-485 99 print(x < s)
-l 484 487
-489 101 print("TypeError:", e)
-l 488 491
-492 102 try:
-494 103 print(x / 0)
-l 493 496
-498 105 print("ZeroDivisionError:", e)
+l 460 464
+465 90 try:
+467 91 print(xs[10])
+l 466 469
+471 93 print("IndexError:", e)
+l 470 474
+475 94 try:
+477 95 print(d["dog"])
+l 476 480
+482 97 print("KeyError:", e)
+l 481 485
+486 98 try:
+488 99 print(x < s)
+l 487 490
+492 101 print("TypeError:", e)
+l 491 495
+496 102 try:
+498 103 print(x / 0)
 l 497 500
-501 106 try:
-503 107 print(s.nope())
-l 502 505
-507 109 print("AttributeError:", e)
-l 506 509
-510 110 try:
-512 111 print(sorted([1, "a"]))
-l 511 516
-518 113 print("TypeError:", e)
-l 517 520
-521 114 try:
-523 115 print(max([]))
-l 522 526
-528 117 print("ValueError:", e)
-l 527 530
-543 118 try:
-545 119 print(int("x1"))
-l 544 547
-549 121 print("ValueError:", e)
-l 548 551
-f 129 553 37 main
-556 124 main()
-f 557 561 1 <module>
+502 105 print("ZeroDivisionError:", e)
+l 501 505
+506 106 try:
+508 107 print(s.nope())
+l 507 510
+512 109 print("AttributeError:", e)
+l 511 515
+516 110 try:
+518 111 print(sorted([1, "a"]))
+l 517 522
+524 113 print("TypeError:", e)
+l 523 527
+528 114 try:
+530 115 print(max([]))
+l 529 533
+535 117 print("ValueError:", e)
+l 534 538
+551 118 try:
+553 119 print(int("x1"))
+l 552 555
+557 121 print("ValueError:", e)
+l 556 560
+f 129 562 37 main
+565 124 main()
+f 566 570 1 <module>

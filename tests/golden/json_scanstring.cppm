@@ -17,14 +17,14 @@ import snakehead;
 namespace snk::json_scanstring {
 
 namespace py = snakehead;
-using py::Any, py::str;
+using py::Int, py::str;
 
 }  // namespace snk::json_scanstring
 
 export namespace snk::json_scanstring {
 
 // L8: def at(s, n):
-void at(str s, Any n);
+void at(str s, Int n);
 
 // L16: def main():
 void main();

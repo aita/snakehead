@@ -32,7 +32,7 @@ void main()
 
     list<Int> xs{1, 2, 3};
             SNK_ROOTS(xs, (Int) x, (Iterator<Int>*) islice_1, (Iterator<Int>*) generator_1,
-                    (str) tmp_1);
+                    (str) print_text1);
     std::int64_t stop = (-std::int64_t{9223372036854775807} - 1);  SNK_GC();
     SNK_TRY {
         Int x;  SNK_KEEP(x);
@@ -52,8 +52,9 @@ void main()
         } SNK_END_GUARD  SNK_CHECK(11);
     } SNK_EXCEPT(ValueError, e) {
         // L14: print("ValueError", e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
-        py::print("ValueError", tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(14);
+        py::print_with(" ", " ", "ValueError");  SNK_GC();
+        str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(14);
+        py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(14);
     } SNK_END_TRY
 }
 

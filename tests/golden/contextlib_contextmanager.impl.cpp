@@ -275,13 +275,16 @@ bool _contextmanager_reraise::snk_h_step(Int& out)
             e = py::take_raised<ValueError>();  SNK_GC();
             py::generator_handle(this, e, hprev_1);  SNK_GC();
             // L36: print("seen", e)
+            py::print_with(" ", " ", "seen");  SNK_GC();
+            // L36: print("seen", e)
             tmp_1 = py::exception_str(e);  SNK_GC();
             if (py::raised()) {
                 py::tb_here(&fn_, 36);  SNK_GC();
                 state = -1;
                 return py::raised_out(this);
             }
-            py::print("seen", tmp_1);  SNK_GC();
+            snk_h_print_text1_36_8 = tmp_1;
+            py::print(snk_h_print_text1_36_8);  SNK_GC();
             if (py::raised()) {
                 py::tb_here(&fn_, 36);  SNK_GC();
                 state = -1;
@@ -1682,9 +1685,10 @@ void show(BaseException* e)
             SNK_KEEP(print_arg2); SNK_CHECK_GC(162);
     str print_arg3 = py::exception_repr_or_none(py::exception_cause(e));
             SNK_KEEP(print_arg3); SNK_CHECK_GC(162);
+    py::print_with(" ", " ", print_arg0);  SNK_DROP(print_arg0); SNK_CHECK_GC(162);
     str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_DROP(e); SNK_CHECK_GC(162);
-    py::print(print_arg0, print_text1, print_arg2, print_arg3);
-            SNK_DROP(print_arg0, print_arg2, print_arg3, print_text1); SNK_CHECK_GC(162);
+    py::print(print_text1, print_arg2, print_arg3);
+            SNK_DROP(print_arg2, print_arg3, print_text1); SNK_CHECK_GC(162);
 }
 
 // L165: def main() -> None:
@@ -2074,6 +2078,7 @@ void _contextmanager_reraise::trace_fields(py::Tracer& t) const
 {
     Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
     py::trace(t, this->e);
+    py::trace(t, this->snk_h_print_text1_36_8);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tstate_1);
     py::trace(t, this->hexc_1);

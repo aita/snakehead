@@ -30,10 +30,10 @@ f 34 43 29 main
 71 22 del c.d["zz"]
 l 71 72
 74 24 print("KeyError", e)
-l 73 76
-77 25 if len(a) == 1:
-78 26 del a[0]
-80 27 print(a)
-82 35 main()
-f 47 83 1 <module>
-87 6 a: list[int] = [1, 2, 3, 4]
+l 73 77
+78 25 if len(a) == 1:
+79 26 del a[0]
+81 27 print(a)
+83 35 main()
+f 47 84 1 <module>
+88 6 a: list[int] = [1, 2, 3, 4]

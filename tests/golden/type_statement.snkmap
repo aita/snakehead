@@ -36,10 +36,10 @@ f 121 126 50 first
 134 73 print(total([c, Rect(2.0, 3.0)]), speed("fast"), twice(lambda x: x * 3, 2), first(), first(c))
 140 69 type = 3
 145 70 type += 1
-149 71 print(type)
-150 72 c: Same = Circle(1.0)
-154 73 print(total([c, Rect(2.0, 3.0)]), speed("fast"), twice(lambda x: x * 3, 2), first(), first(c))
-168 74 h = Held({"a": (1, "x")})
-172 75 print(h.put("b", (2, "y")), h.t, size(1), size(1.5))
-f 141 179 1 <module>
-183 69 type = 3
+148 71 print(type)
+149 72 c: Same = Circle(1.0)
+153 73 print(total([c, Rect(2.0, 3.0)]), speed("fast"), twice(lambda x: x * 3, 2), first(), first(c))
+167 74 h = Held({"a": (1, "x")})
+171 75 print(h.put("b", (2, "y")), h.t, size(1), size(1.5))
+f 141 177 1 <module>
+181 69 type = 3

@@ -153,8 +153,9 @@ void main()
         // L52: print("caught", e, e.errno == 2)
         Optional<Int> tmp_1 = py::os_error_errno(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
         bool print_arg2 = tmp_1 == Optional<Int>{py::some, 2};  SNK_DROP(tmp_1);
+        py::print_with(" ", " ", "caught");  SNK_GC();
         str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(52);
-        py::print("caught", print_text1, print_arg2);  SNK_DROP(print_text1); SNK_CHECK_GC(52);
+        py::print(print_text1, print_arg2);  SNK_DROP(print_text1); SNK_CHECK_GC(52);
     } SNK_END_TRY
     SNK_TRY {
         // L54: raise OSError(17, "File exists")
