@@ -78,7 +78,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/bin/repl.ml`, `compiler/lib/term/` | the REPL's host side ([design/repl.md](design/repl.md)): what was typed as cells, compiled again when a name in them is bound anew; the line editor, its keys, its history file, the columns of characters (`width_data.ml`, written by `tools/unicode_tables.py`) |
 | `compiler/lib/fmt/` | `snakehead fmt`: the layout IR and printer (`doc.ml`), what the formatter reads of the source besides the tree (`src.ml`), literals (`strings.ml`), the AST printer (`pyfmt.ml`), `--diff` (`udiff.ml`) |
 | `compiler/bin/` | the `snakehead` command: `main.ml`; `kinds.ml`: `--kind` and `--pack`; `vm_cmd.ml`: `vm` and `repl`; `complete.ml`, `help.ml`, `interface.ml`: the REPL's completion, its `help()`, and a module as it checks one whose code the device has |
-| `selfhost/` | parts of the compiler ported to Snakehead, which the compiler does not use: the C++ printer (its input is what `snakehead cpp --dump-cpp-tree FILE` writes, `compiler/lib/driver/tree_dump.ml`), the lexer and passes over the tree, parts of the checker, analyses over the HIR, the VM's generator ([design/self-hosting.md](design/self-hosting.md), [design/self-hosting-checker.md](design/self-hosting-checker.md), [design/self-hosting-vm.md](design/self-hosting-vm.md)) |
+| `pycompiler/` | parts of the compiler ported to Snakehead, which the compiler does not use: the C++ printer (its input is what `snakehead cpp --dump-cpp-tree FILE` writes, `compiler/lib/driver/tree_dump.ml`), the lexer and passes over the tree, parts of the checker, analyses over the HIR, the VM's generator ([design/self-hosting.md](design/self-hosting.md), [design/self-hosting-checker.md](design/self-hosting-checker.md), [design/self-hosting-vm.md](design/self-hosting-vm.md)) |
 | `runtime/` | the runtime: headers (`include/snakehead/`), sources (`src/`, with the generated Unicode tables), the C++ module (`modules/`) |
 | `runtime/native/` | the bindings of the standard modules over C libraries, each compiled only for a program that imports its module; `NAME_vm.cpp` its natives for the VM, `NAME_notice.inc` the library's licence |
 | `runtime/vm/`, `runtime/mcu/` | the register VM and `shvm` with its build; the boards: their builds and their checks |
@@ -88,7 +88,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `tools/buildbench.py` | build speed: generates the chain and wide programs and their Rust twin, times clean builds and edits ("Build speed") |
 | `cpython-compat/snakehead/` | the support package user code and stubs import: `types.py` (the fixed-width types, `Ordered`, `narrow`), `pragma.py` (`noalloc`, `noraise`, `cpp`, `reenters`, `virtual`...), `runtime.py` (`third_party_notices`), `reflect.py`, `futures.py`; the package itself keeps 0.2's names |
 | `stdlib/` | the standard modules Snakehead ships, in Snakehead (Standard modules); `_dyn_NAME.py`: NAME's generic functions and classes as dynamic code gets them (`compiler/lib/syntax/twins.ml`), `_enum.py` its Enum, `_dyn_builtins.py` the built-in functions as values |
-| `compiler/tests/` | what `dune test` runs, and the programs that print the compiler's answers for the tests of `selfhost/` |
+| `compiler/tests/` | what `dune test` runs, and the programs that print the compiler's answers for the tests of `pycompiler/` |
 | `bench/`, `demos/`, `backend/` | the benchmarks (bench/README.md); demos; an experiment with a back end (backend/README.md) |
 | `tests/` | parser differential test, corpus and feature cases (`tests/cases`) against CPython, rejects, golden C++ of the cases, host API tests, mypy, the support package |
 
@@ -289,12 +289,12 @@ python tests/log_env_test.py [--cc gcc] [--no-vm]    # snakehead.log under SNAKE
 python tests/notices_test.py [--cc clang] [--cc wasm]  # THIRD-PARTY-NOTICES.txt beside a built program: the runtime's, then notices(...) files
 python tests/native_test.py [--fetch]                # the C libraries of zlib and sqlite3: each --libs mode, none there, a wrong archive, the notices, the VM
 python tests/cache_test.py [--cc msvc] [--modules]  # the build cache recompiles exactly what each edit concerns
-python tests/lexer_test.py [--compiled] [--stdlib]  # selfhost/lexer.py: its tokens and errors against lexer.ml's
-python tests/syntax_passes_test.py [--compiled]     # selfhost/: the passes over the syntax tree right after the parse, against the OCaml ones
-python tests/checker_parts_test.py [--compiled]     # selfhost/: constant folding and the ranges' operations against the checker's
-python tests/checker_replay_test.py [--compiled]    # selfhost/: parts of the checker of bodies, each with the others' answers from the compiler
-python tests/analyses_test.py [--compiled]          # selfhost/: the analyses over the HIR after the checker, against the compiler's
-python tests/selfhost_test.py [--compiled]          # selfhost/: the ports (the C++ printer, the effects pass, a part of the VM's
+python tests/lexer_test.py [--compiled] [--stdlib]  # pycompiler/lexer.py: its tokens and errors against lexer.ml's
+python tests/syntax_passes_test.py [--compiled]     # pycompiler/: the passes over the syntax tree right after the parse, against the OCaml ones
+python tests/checker_parts_test.py [--compiled]     # pycompiler/: constant folding and the ranges' operations against the checker's
+python tests/checker_replay_test.py [--compiled]    # pycompiler/: parts of the checker of bodies, each with the others' answers from the compiler
+python tests/analyses_test.py [--compiled]          # pycompiler/: the analyses over the HIR after the checker, against the compiler's
+python tests/selfhost_test.py [--compiled]          # pycompiler/: the ports (the C++ printer, the effects pass, a part of the VM's
                                                     # generator) give what the OCaml ones give, byte for byte
 python tests/vm_test.py [--corpus] [--repl]         # the register VM against CPython; the REPL's sessions (--repl: those alone)
 python tests/repl_tty_test.py [NAME ...] [--show]   # the REPL in a pseudo-terminal: keys typed, the screen compared (not on Windows)

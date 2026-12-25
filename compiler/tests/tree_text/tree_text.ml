@@ -1,5 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
-(* A syntax tree as text, for the tests of the port: the form selfhost/ast_text.py writes and reads *)
+(* A syntax tree as text, for the tests of the port: the form pycompiler/ast_text.py writes and reads *)
 
 open Syntax
 open Ast

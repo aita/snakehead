@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 """The register VM's natives (compiler/lib/vm/natives.def): sorts the file, and writes the port's table of them,
-selfhost/vm_native_table.py. Run it after a change of natives.def or a merge; tests/selfhost_test.py checks that it was.
+pycompiler/vm_native_table.py. Run it after a change of natives.def or a merge; tests/selfhost_test.py checks that it was.
 
     python tools/natives.py            # rewrite both
     python tools/natives.py --check    # say whether they are as it writes them
@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DEF = ROOT / "compiler" / "lib" / "vm" / "natives.def"
-TABLE = ROOT / "selfhost" / "vm_native_table.py"
+TABLE = ROOT / "pycompiler" / "vm_native_table.py"
 HEAD = '''# SPDX-License-Identifier: MIT
 """The VM's natives, as compiler/lib/vm/natives.def has them: written by tools/natives.py, not by hand."""
 

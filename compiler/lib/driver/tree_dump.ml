@@ -1,7 +1,7 @@
 (* SPDX-License-Identifier: MIT *)
 (* `snakehead cpp --dump-cpp-tree FILE`: the C++ trees the lowering made for a program (Cppgen.Cpp),
    before they are split and printed, as JSON, with what Build.generate reads beside them to write
-   the program's files: the input of the printer's port in selfhost/ (docs/design/self-hosting.md).
+   the program's files: the input of the printer's port in pycompiler/ (docs/design/self-hosting.md).
 
    A node of the tree is an array: its constructor's name, then its arguments in the order of
    cpp.ml; a constructor without arguments is an array of one. A record of cpp.ml is an array of

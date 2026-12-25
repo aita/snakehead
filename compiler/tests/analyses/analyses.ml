@@ -1,6 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
 (* What the whole-program analyses find on a program's HIR (its document, docs/design/hir-json.md), as text:
-   selfhost/print_analyses.py writes the same with their ports, and tests/analyses_test.py compares.
+   pycompiler/print_analyses.py writes the same with their ports, and tests/analyses_test.py compares.
 
      analyses LIST              lines "DOCUMENT OUTPUT": the fields that may be unset, the levels, the small functions,
                                 what escapes

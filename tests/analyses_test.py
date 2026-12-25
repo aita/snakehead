@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: MIT
-"""The ports of the whole-program analyses after the checker (selfhost/unset.py: the fields that may be read before they are
+"""The ports of the whole-program analyses after the checker (pycompiler/unset.py: the fields that may be read before they are
 set; levels.py: side-effect levels; small.py: the functions to inline; escape.py: which objects live in a frame;
 instances.py: generic functions whose instances have no end; cpp_shape.py and cpp_place.py: how an expression's C++ is written
 and where a local is declared; restrictions.py: what the lowering cannot write; names.py: C++ names;
 allocations.py and claims.py: what allocates and what @noalloc and @noraise would say) against the compiler's (compiler/lib/semantic/), on the HIR of
 the test programs. No program that compiles has instances without an end, so instances.py is asked about documents
 whose generic calls are changed at random: another generic function, other type arguments
-(compiler/tests/analyses/analyses.ml and selfhost/print_analyses.py write the answers).
+(compiler/tests/analyses/analyses.ml and pycompiler/print_analyses.py write the answers).
 
     python tests/analyses_test.py                # the port under CPython
     python tests/analyses_test.py --compiled     # and compiled by Snakehead (the release profile)
@@ -168,10 +168,10 @@ def main() -> int:
     ap.add_argument("--changed", type=int, default=5, metavar="N", help="how many changed documents of each program with generic calls (eight times as many of a small one)")
     args = ap.parse_args()
     env = {**os.environ, "PYTHONPATH": str(ROOT / "cpython-compat")}
-    port = str(ROOT / "selfhost" / "print_analyses.py")
+    port = str(ROOT / "pycompiler" / "print_analyses.py")
     sides = {"ocaml": [str(args.analyses)], "cpython": [sys.executable, port]}
     if args.compiled:
-        r = subprocess.run([str(args.snakehead), "build", "--release", "--no-cpython-may-diff-warnings", "-o", str(ROOT / "build" / "selfhost"), port],
+        r = subprocess.run([str(args.snakehead), "build", "--release", "--no-cpython-may-diff-warnings", "-o", str(ROOT / "build" / "pycompiler"), port],
                            capture_output=True, text=True, cwd=ROOT)
         if r.returncode != 0:
             print(f"FAIL snakehead build: {r.stdout}{r.stderr}")
@@ -184,7 +184,7 @@ def main() -> int:
         out = Path(tmp)
         tests = ROOT / "tests"
         programs = [p for d in ("cases", "escapes", "ranges", "ffi", "warnings") for p in sorted((tests / d).glob("*.py"))]
-        programs += [tests / "analyses" / "leaves.py", *sorted((tests / "hosts").glob("*/*.py")), *(ROOT / "selfhost" / f"{n}.py" for n in ("vmgen", "print_passes", "print_analyses"))]
+        programs += [tests / "analyses" / "leaves.py", *sorted((tests / "hosts").glob("*/*.py")), *(ROOT / "pycompiler" / f"{n}.py" for n in ("vmgen", "print_passes", "print_analyses"))]
 
         def hir(p: Path) -> Path | None:
             to = out / f"{p.parent.name}.{p.stem}.json"

@@ -78,7 +78,7 @@ DRIVER = r"compiler/(lib/driver|bin)/"
 STDLIB = r"stdlib/"
 RUNTIME = r"runtime/(include|src)/"
 VM = r"runtime/(include|src|vm)/"
-SELFHOST = r"selfhost/"
+SELFHOST = r"pycompiler/"
 
 
 @dataclass(frozen=True)
@@ -131,7 +131,7 @@ SUITES = [
     suite("infer_roundtrip", 300, CHECK, r"tests/(cases|corpus)/.*\.py$", files=r"tests/(cases|corpus)/.*\.py$"),
     suite("hir_json", 200, r"compiler/lib/(hir|hirjson|semantic|lower|opt)/", r"compiler/bin/main\.ml", files=r"compiler/lib/lower/"),
     # the compiler's parts written in Python, against the OCaml ones
-    suite("lexer", 60, r"compiler/lib/syntax/(lexer|diag)\.ml", r"compiler/tests/tokens/", r"selfhost/(lexer|chars|print_tokens|small|texts)"),
+    suite("lexer", 60, r"compiler/lib/syntax/(lexer|diag)\.ml", r"compiler/tests/tokens/", r"pycompiler/(lexer|chars|print_tokens|small|texts)"),
     suite("syntax_passes", 45, SYNTAX, r"compiler/lib/semantic/dynamic\.ml", r"compiler/tests/syntax_passes/", SELFHOST),
     suite("checker_parts", 270, r"compiler/lib/(syntax|hir|semantic)/", r"compiler/tests/checker_parts/", SELFHOST),
     suite("checker_replay", 300, CHECK, r"compiler/tests/crossings/", SELFHOST),

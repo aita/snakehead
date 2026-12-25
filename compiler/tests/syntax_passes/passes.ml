@@ -1,7 +1,7 @@
 (* SPDX-License-Identifier: MIT *)
 (* Writes programs' syntax trees, and what the passes over the tree that run right after the parse make of
-   them, for tests/syntax_passes_test.py: the port (selfhost/print_passes.py) reads the first and must write
-   the second. The form of a tree: selfhost/ast_text.py; before it a line, `dynamic` or `static`: whether the
+   them, for tests/syntax_passes_test.py: the port (pycompiler/print_passes.py) reads the first and must write
+   the second. The form of a tree: pycompiler/ast_text.py; before it a line, `dynamic` or `static`: whether the
    program is dynamic code.
 
        passes LIST       LIST: lines of `SOURCE TREE OUTPUT`

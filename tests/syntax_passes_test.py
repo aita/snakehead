@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: MIT
-"""The port of the passes over the syntax tree that run right after the parse (selfhost/cpython_warnings.py, walrus.py,
+"""The port of the passes over the syntax tree that run right after the parse (pycompiler/cpython_warnings.py, walrus.py,
 suspend.py, ctxmgr.py, threads.py, decorate.py, mangle.py, dynamic.py) against the OCaml ones (compiler/lib/syntax, semantic/dynamic.ml): of each program's tree, which the OCaml
 parser makes, each pass must give the same tree, every place included, or the same error at the same place
-(compiler/tests/syntax_passes/passes.ml and selfhost/print_passes.py write them). The programs are those of
+(compiler/tests/syntax_passes/passes.ml and pycompiler/print_passes.py write them). The programs are those of
 tests/lexer_test.py that parse, and CASES below.
 
     python tests/syntax_passes_test.py                # the port under CPython
@@ -127,10 +127,10 @@ def main() -> int:
     ap.add_argument("--damaged", type=int, default=2000, metavar="N", help="how many damaged programs")
     args = ap.parse_args()
     env = {**os.environ, "PYTHONPATH": str(ROOT / "cpython-compat")}
-    port = str(ROOT / "selfhost" / "print_passes.py")
+    port = str(ROOT / "pycompiler" / "print_passes.py")
     ports = {"cpython": [sys.executable, port]}
     if args.compiled:
-        r = subprocess.run([str(args.snakehead), "build", "--release", "--no-cpython-may-diff-warnings", "-o", str(ROOT / "build" / "selfhost"), port],
+        r = subprocess.run([str(args.snakehead), "build", "--release", "--no-cpython-may-diff-warnings", "-o", str(ROOT / "build" / "pycompiler"), port],
                            capture_output=True, text=True, cwd=ROOT)
         if r.returncode != 0:
             print(f"FAIL snakehead build: {r.stdout}{r.stderr}")

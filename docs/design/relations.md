@@ -443,7 +443,7 @@ Linux, 4 cores, clang 18.1.3, CPython 3.14.6; against the compiler before this w
 |---|---|---|---|
 | `tests/corpus` | 16 | 14 | 4 |
 | `tests/cases` (332 programs) | 560 | 530 | 309 |
-| `selfhost/` (3,500 lines) | 65 | 65 | 31 |
+| `pycompiler/` (3,500 lines) | 65 | 65 | 31 |
 | `bench/shadow_stack/interp.py` | 6 | 6 | 3 |
 | `tools/bench_drafts/langs/snakehead/nbody.py` | 6 | 2 | 1 |
 | `bench/relations/index.py` | 52 | 48 | 5 |
@@ -451,11 +451,11 @@ Linux, 4 cores, clang 18.1.3, CPython 3.14.6; against the compiler before this w
 What stays, in `tests/cases`: a list that came from a call or was changed by one, a list a function
 value may have changed, a generator's after its `yield`, an index that is an element of another list.
 
-**Why the others stay.** Counted with 0.2 at `731d4c82` merged, over `selfhost/`, `tests/corpus`, `bench/` and the drafts of `tools/`, with the
+**Why the others stay.** Counted with 0.2 at `731d4c82` merged, over `pycompiler/`, `tests/corpus`, `bench/` and the drafts of `tools/`, with the
 parts of `stdlib/` that they and `tests/cases` use, each index once: 244 of 422 keep their check. The reasons were
 given by hand from `--checks` and the source, one for each index, the first where several hold:
 
-| Reason | programs | `selfhost/` | `stdlib/` | all |
+| Reason | programs | `pycompiler/` | `stdlib/` | all |
 |---|---|---|---|---|
 | the index was read from a list or a field, or is a call's result (`values[h[0]]`, a number of a JSON file) | 11 | 65 | 24 | 100 |
 | something between may change the list: a comparison of a type parameter's values, a `yield`, a call | 0 | 3 | 44 | 47 |
@@ -466,7 +466,7 @@ given by hand from `--checks` and the source, one for each index, the first wher
 | the index may be outside, and the program catches the `IndexError` | 1 | 0 | 0 | 1 |
 | **kept, of the indexes** | 35 of 116 | 116 of 171 | 93 of 135 | 244 of 422 |
 
-39 of `selfhost/`'s are the reader of the HIR's JSON, whose indexes are data; 64 of `stdlib/`'s are `heapq`, where
+39 of `pycompiler/`'s are the reader of the HIR's JSON, whose indexes are data; 64 of `stdlib/`'s are `heapq`, where
 each `<` of two elements may run code that holds the list.
 
 **Speed**, release build, medians of 9 runs of `bench/relations/index.py 4` (`measure.py`), whose loops
@@ -492,12 +492,12 @@ not in list indexes).
 
 | | before, ms | now, ms |
 |---|---|---|
-| `selfhost/print_cpp.py` (11 modules, 3,500 lines) | 155 | 209 |
+| `pycompiler/print_cpp.py` (11 modules, 3,500 lines) | 155 | 209 |
 | `tests/cases/std_itertools.py` | 39 | 54 |
 | `bench/relations/index.py` | 19 | 33 |
 | `tests/corpus/aobench.py` | 26 | 29 |
 
-A whole build of `selfhost/print_cpp.py` from nothing takes 8.6 to 9.0 s before and 8.7 to 9.6 s now: the
+A whole build of `pycompiler/print_cpp.py` from nothing takes 8.6 to 9.0 s before and 8.7 to 9.6 s now: the
 C++ compiler's time hides the difference. The worst made on purpose: 6,000 statements of `if`s over 20
 ints, 238 ms before and 326 ms now; eight `while` loops inside each other, 16 ms and 523 ms, which the
 limits of section 4 bound.

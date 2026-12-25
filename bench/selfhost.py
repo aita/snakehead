@@ -45,7 +45,7 @@ def main() -> int:
     ap.add_argument("--runs", type=int, default=3, help="passes over each program (default 3)")
     ap.add_argument("--compiled", action="append", default=[], type=Path, help="the port as Snakehead compiled it (several are compared)")
     args = ap.parse_args()
-    built = args.compiled or sorted((ROOT / "build" / "selfhost").glob("*-release/print_cpp.exe"))
+    built = args.compiled or sorted((ROOT / "build" / "pycompiler").glob("*-release/print_cpp.exe"))
     main_exe = DUNE / "bin" / "main.exe"
     implementations = {
         "OCaml": [str(DUNE / "tests" / "cpp_tree" / "replay.exe")],

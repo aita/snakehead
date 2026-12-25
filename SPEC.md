@@ -46,7 +46,7 @@ snakehead/
   tests/corpus/                          Python programs: compiler input and test oracle
   tests/                                 the other test suites (section 8)
   cpython-compat/snakehead/              the small Python support package user programs import
-  selfhost/, backend/, formal/           parts of the compiler in Snakehead; an experimental back end; the formal model
+  pycompiler/, backend/, formal/           parts of the compiler in Snakehead; an experimental back end; the formal model
   bench/, tools/                         benchmarks; scripts that generate tables and measure builds
   docs/                                  how the compiler implements this text (`COMPILER.md` is its index)
 ```

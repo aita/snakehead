@@ -14,7 +14,7 @@ and the host glue (`host_glue.ml`) are left out: no document describes them.
 
 ## Where it stands
 
-`selfhost/vmgen.py` made 871 of 913 documents' images when this was measured, each byte for byte the OCaml's, under
+`pycompiler/vmgen.py` made 871 of 913 documents' images when this was measured, each byte for byte the OCaml's, under
 CPython and compiled (`tests/selfhost_vm_same.txt` lists 1,199 programs now). Of the other 42 it refused 35 for a host
 (the glue of `host_glue.ml`; the OCaml refuses some of these too), 4 for `reflect.fields()`, whose record classes no
 document describes, and 3 as the OCaml does.
@@ -37,7 +37,7 @@ an alias of a union with a class of another module (`P = D | other.C`); `d.get(k
 function, by far the most often. Two are closed: `case Not(a) | Test("is_none", a)`, where the last alternative takes a part out and
 tests another, and `is` between two lists.
 
-## Modules (`selfhost/`)
+## Modules (`pycompiler/`)
 
 | Module | From `vmgen.ml` | Holds |
 |---|---|---|

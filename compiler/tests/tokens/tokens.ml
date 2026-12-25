@@ -1,6 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
 (* Prints the tokens the lexer finds in programs, for tests/lexer_test.py: the port of the lexer
-   (selfhost/print_tokens.py) must print the same.
+   (pycompiler/print_tokens.py) must print the same.
 
        tokens LIST       LIST: lines of `SOURCE OUTPUT`
 

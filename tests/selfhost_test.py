@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""The port of the C++ printer to Snakehead (selfhost/, docs/design/self-hosting.md) against the
+"""The port of the C++ printer to Snakehead (pycompiler/, docs/design/self-hosting.md) against the
 OCaml one: for every program of the corpus (tests/corpus_test.py: tests/cases, tests/modules,
 tests/cycles, tests/corpus, the hosts'...), in the header form and with --modules, `snakehead cpp`
 writes the program's files and its C++ trees (--dump-cpp-tree), the port prints the trees, and each
@@ -11,13 +11,13 @@ splitting the member functions from their classes (a release build without link-
 does not), and compared with compiler/tests/cpp_tree/replay.ml, which does the same with the OCaml
 printer.
 
-The effects pass (selfhost/effects.py: which exceptions each function may raise, and whether a call
+The effects pass (pycompiler/effects.py: which exceptions each function may raise, and whether a call
 of it may fail) is run on every program's HIR as JSON (`snakehead hir`, docs/design/hir-json.md) and
 compared with what the OCaml pass found, which the document holds.
 The document is made with --no-relations: the port has no prover, and the compiler's pass drops an exception that
 relations between values prove away (docs/design/relations.md).
 
-The VM's generator (selfhost/vmgen.py, docs/design/self-hosting-vm.md; all but the host glue is ported)
+The VM's generator (pycompiler/vmgen.py, docs/design/self-hosting-vm.md; all but the host glue is ported)
 makes the images of the same documents: each must be byte for byte the one `snakehead vm --from-hir`
 writes, or the port says what it does not generate yet (tests/selfhost_vm_same.txt has the programs
 whose images are the same: none may be lost), and refuses the programs the compiler refuses.
@@ -54,7 +54,7 @@ import vm_image
 from oracle import require_oracle
 
 ROOT = Path(__file__).resolve().parent.parent
-PORT = ROOT / "selfhost"
+PORT = ROOT / "pycompiler"
 FORMS = {"headers": "--no-modules", "modules": "--modules"}
 
 # what `snakehead cpp --modules` rejects, by design: a host header that includes the runtime's
@@ -226,7 +226,7 @@ def effects(snakehead: Path, ports: dict[str, list[str]], out: Path, corpus: lis
     return ok
 
 
-# The keys of the HIR's records that the port's reader leaves out (selfhost/hir_json.py). No pass ported
+# The keys of the HIR's records that the port's reader leaves out (pycompiler/hir_json.py). No pass ported
 # or next to be reads one: they are of the C++ back end, the checker, the pages of documentation and
 # the claims' messages, or syntax as written.
 UNREAD = {
@@ -311,7 +311,7 @@ def images(snakehead: Path, ports: dict[str, list[str]], out: Path, update: bool
 
     ok = {k: v for k, v in vars(vm_ops).items() if k.isupper()} == {k: i for i, k in enumerate(vm_image.opcodes())}
     if not ok:
-        print("FAIL selfhost/vm_ops.py is not runtime/vm/opcodes.def")
+        print("FAIL pycompiler/vm_ops.py is not runtime/vm/opcodes.def")
     # the natives' table, and the dynamic operations copied from the OCaml
     r = run([sys.executable, str(ROOT / "tools" / "natives.py"), "--check"])
     if r.returncode != 0:
@@ -320,7 +320,7 @@ def images(snakehead: Path, ports: dict[str, list[str]], out: Path, update: bool
     found = re.search(r"let ops =\s*List\.mapi \(fun i n -> \(n, i\)\)\s*\[(.*?)\]", (ROOT / "compiler" / "lib" / "semantic" / "dynamic.ml").read_text(encoding="utf-8"), flags=re.S)
     if not found or re.findall(r'"([^"]*)"', found.group(1)) != list(vm_natives.OPS):
         ok = False
-        print("FAIL selfhost/vm_natives.py: OPS is not the list of compiler/lib/semantic/dynamic.ml")
+        print("FAIL pycompiler/vm_natives.py: OPS is not the list of compiler/lib/semantic/dynamic.ml")
     listed = set(SAME.read_text(encoding="utf-8").split())
     for what, port in ports.items():
         jobs = hir / f"images.{what}.list"
@@ -434,7 +434,7 @@ def main() -> int:
         effects_ports = {"cpython": [sys.executable, effects_py]}
         vmgen_ports = {"cpython": [sys.executable, vmgen_py]}
         if args.compiled:
-            build = ROOT / "build" / "selfhost"
+            build = ROOT / "build" / "pycompiler"
             for file, built in ((main_py, ports), (effects_py, effects_ports), (vmgen_py, vmgen_ports)):
                 r = run([str(args.snakehead), "build", f"--{args.profile}", "--no-cpython-may-diff-warnings", "-o", str(build), file], cwd=ROOT)
                 if r.returncode != 0:

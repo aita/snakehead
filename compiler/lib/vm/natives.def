@@ -1,12 +1,12 @@
 # The natives of the register VM, one on a line: a function of the VM (native_table in runtime/vm/vm.cpp) that an image calls
 # by its name. After "=", the runtime's C++ functions whose call is a call of the native with the same arguments, whatever
 # they are: a new such function needs its line here and its entry in vm.cpp. A native that takes other arguments, or is
-# chosen by their types, has its case in vmgen.ml (and selfhost/vm_builtin.py).
+# chosen by their types, has its case in vmgen.ml (and pycompiler/vm_builtin.py).
 #
 # "sys:" are the natives of stdlib/'s own C functions (runtime/vm/system.py).
 #
 # The compiler reads this file when it is built (natives.ml); `python tools/natives.py` sorts it and writes the port's table,
-# selfhost/vm_native_table.py. A merge keeps the lines of both sides (.gitattributes): run the tool after one.
+# pycompiler/vm_native_table.py. A merge keeps the lines of both sides (.gitattributes): run the tool after one.
 
 arr.add
 arr.append

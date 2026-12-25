@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
-"""The port of the lexer to Snakehead (selfhost/lexer.py) against the OCaml one
+"""The port of the lexer to Snakehead (pycompiler/lexer.py) against the OCaml one
 (compiler/lib/syntax/lexer.ml): the tokens of a program with their places and values, the comments, and an
-error's place and text must be the same (compiler/tests/tokens/tokens.ml and selfhost/print_tokens.py print
+error's place and text must be the same (compiler/tests/tokens/tokens.ml and pycompiler/print_tokens.py print
 them). The programs:
 
 - every .py file of the repository, and CASES below;
@@ -84,10 +84,10 @@ def main() -> int:
     ap.add_argument("--damaged", type=int, default=2000, metavar="N", help="how many damaged programs")
     args = ap.parse_args()
     env = {**os.environ, "PYTHONPATH": str(ROOT / "cpython-compat")}
-    port = str(ROOT / "selfhost" / "print_tokens.py")
+    port = str(ROOT / "pycompiler" / "print_tokens.py")
     ports = {"cpython": [sys.executable, port]}
     if args.compiled:
-        r = subprocess.run([str(args.snakehead), "build", "--release", "--no-cpython-may-diff-warnings", "-o", str(ROOT / "build" / "selfhost"), port],
+        r = subprocess.run([str(args.snakehead), "build", "--release", "--no-cpython-may-diff-warnings", "-o", str(ROOT / "build" / "pycompiler"), port],
                            capture_output=True, text=True, cwd=ROOT)
         if r.returncode != 0:
             print(f"FAIL snakehead build: {r.stdout}{r.stderr}")

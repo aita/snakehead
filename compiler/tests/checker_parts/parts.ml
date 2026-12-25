@@ -1,6 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
 (* What the parts of the checker that depend on nothing else of it give, for tests/checker_parts_test.py: the
-   port (selfhost/print_checker_parts.py) must write the same.
+   port (pycompiler/print_checker_parts.py) must write the same.
 
        parts [--int N] QUESTIONS OUTPUT      a line each: `fold OP A B`, `big OP A B`, `range OP LO HI LO HI N`,
                                                  `template TEXT`, `percent TEXT`, `spec TEXT` (TEXT in hex)

@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 OUT = ROOT / "build" / "bench" / "relations"
-CHECKED = ["selfhost/print_cpp.py", "tests/cases/std_itertools.py", "bench/relations/index.py", "tests/corpus/aobench.py"]
+CHECKED = ["pycompiler/print_cpp.py", "tests/cases/std_itertools.py", "bench/relations/index.py", "tests/corpus/aobench.py"]
 
 
 def main() -> int:
