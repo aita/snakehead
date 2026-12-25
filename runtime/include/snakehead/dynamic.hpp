@@ -934,6 +934,7 @@ struct Field {
     // of a property (`set` is property_set): its setter, or null
     void (*put)(Object* self, const Any& v) = nullptr;
     Any* (*slot)(Object* self) = nullptr;   // a field that is an Any: where it is (get and set are then null)
+    const Any* global = nullptr;   // a class attribute that is an Any: where it is
 };
 constexpr Field any_field(const char* name, Any* (*slot)(Object* self)) { return {name, nullptr, nullptr, false, nullptr, nullptr, nullptr, slot}; }
 template <class T>
@@ -1338,6 +1339,7 @@ constexpr std::uint32_t name_hash(std::string_view s)
 // it is first asked for, never changed nor freed, so that any thread may read one.
 struct Answer {
     const Descriptor* type;
+    const Descriptor* slots;    // the type again where `what` is Slot, else no value's: one test for both
     std::uint32_t hash;
     // Slot: a field that is an Any, at `offset`; Fixed: a field of a frozen class or a NamedTuple
     enum What : std::uint8_t { Nothing, Slot, ByCall, OfClass, IsMethod, Fixed } what;
@@ -1346,6 +1348,7 @@ struct Answer {
     std::int32_t offset;
     std::int32_t extras;        // where the object keeps the attributes set after __init__, or -1
     const Field* field;         // ByCall, OfClass, Fixed
+    const Any* global;          // OfClass, of one that is an Any: where it is
     const Method* method;
     Any (*call)(Object* self, const Any* args);
     const char* name;
@@ -1366,11 +1369,23 @@ Any getattr_of(const Site& s, Any o);
 SNAKEHEAD_INLINE Any getattr(const Site& s, Any o)
 {
     const Answer* const a = s.last.load(std::memory_order_acquire);
-    if (o.type() == a->type && a->what == Answer::Slot) [[likely]]
+    if (o.type() == a->slots) [[likely]]
         return load(*reinterpret_cast<const Any*>(reinterpret_cast<const char*>(o.object_unchecked()) + a->offset));
     return getattr_of(s, o);
 }
-void setattr(const Site& s, Any o, Any v);
+void setattr_of(const Site& s, Any o, Any v);
+SNAKEHEAD_INLINE void setattr(const Site& s, Any o, Any v)
+{
+#if !defined(SNAKEHEAD_THREADS)
+    const Answer* const a = s.last.load(std::memory_order_acquire);
+    if (o.type() == a->slots) [[likely]] {
+        Object* const p = o.object_unchecked();
+        *reinterpret_cast<Any*>(reinterpret_cast<char*>(p) + a->offset) = stored<Any>(p, v);
+        return;
+    }
+#endif
+    setattr_of(s, o, v);
+}
 // o.name(args...), all of them by position
 Any callmethod(const Site& s, Any o, std::initializer_list<Any> args);
 // f(args...), all of them by position

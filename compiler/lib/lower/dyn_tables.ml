@@ -130,7 +130,11 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
         | Some (kind, [ cls; name ]) when kind = Syntax.Made.class_attr && cls = c.cname ->
           (* the object is not read: the lambdas name no parameter *)
           let e = field_entry ~cn:(Syntax.Nested.own_name c.cname) ~self_of:"" name v.vty (Lexpr.var_id v) in
-          Some e
+          (* (an Any: its place too, so that a read needs no call) *)
+          let entry = "}," in
+          if v.vty = TAny && String.ends_with ~suffix:("; }" ^ entry) e then
+            Some (Printf.sprintf "%s, false, nullptr, nullptr, nullptr, nullptr, &%s}," (String.sub e 0 (String.length e - 2)) (Lexpr.var_id v))
+          else Some e
         | _ -> None) mod_vars in
     (* a read-only @property: a class attribute whose get runs its getter on the object *)
     let props = List.filter_map (fun (me : meth) ->
