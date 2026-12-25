@@ -3160,7 +3160,8 @@ void dyn_delitem(Word v, Word key)
     Word out;
     if (dunder(v, "__delitem__", &key, 1, &out))
         return;
-    return throw_text<TypeError>(std::string("'") + any_type_name(v) + "' object doesn't support item deletion");
+    const std::string name = any_type_name(v);
+    return throw_text<TypeError>("'" + name + "' object " + snakehead::dyn::no_item_deletion(name, any_kind(key) == A_INT || any_kind(key) == A_BOOL));
 }
 
 void dyn_delslice(Word v, Word lo, Word hi, Word st)
@@ -3752,7 +3753,7 @@ void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
         if (c->frozen)
             return throw_text<snakehead::FrozenInstanceError>("cannot assign to field '" + std::string(name) + "'");
     }
-    return snakehead::dyn::attribute_error(to_any(v), name);
+    return snakehead::dyn::attribute_store_error(to_any(v), name);
 }
 
 // (own_natives, vm.cpp, names those asked for here: a VM for one program keeps them)

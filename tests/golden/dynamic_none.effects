@@ -1,0 +1,189 @@
+noisy: noraise; noalloc
+said: noraise; noalloc
+Vec.__init__: noraise; noalloc
+Vec.__add__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 21 runs a dynamic operation, which may do anything
+Vec.__radd__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 24 runs a dynamic operation, which may do anything
+Vec.__lt__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 27 runs a dynamic operation, which may do anything
+Vec.__eq__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 30 runs a dynamic operation, which may do anything
+Item.__init__: noraise; noalloc
+Item.heavy: noraise; noalloc
+Box.__init__: noraise; noalloc
+Box.fill: noraise; may allocate: line 57 allocates a list
+Box.e0: may raise AttributeError; noalloc
+Box.e1: may raise AttributeError; noalloc
+Box.e2: may raise AttributeError; noalloc
+Box.e3: may raise AttributeError; may allocate: line 79 makes an int that has no range (`self.item.w` is a field of plain int), which may be a big int, which allocates
+Box.e4: may raise IndexError, TypeError; noalloc
+Box.e5: may raise IndexError, TypeError; noalloc
+Box.e6: may raise IndexError, TypeError; noalloc
+Box.e7: may raise TypeError; may allocate: line 91 allocates a list
+Box.e8: may raise TypeError; may allocate: line 94 allocates a list
+Box.e9: may raise AttributeError, IndexError, TypeError; may allocate: line 97 makes an int that has no range (`self.item.w` is a field of plain int), which may be a big int, which allocates
+Box.e10: may raise KeyError, TypeError; noalloc
+Box.e11: may raise AttributeError; noalloc
+Box.e12: may raise TypeError; may allocate: line 106 makes an int that has no range (`self.n` is an int out of a union), which may be a big int, which allocates
+Box.e13: may raise TypeError; may allocate: line 109 makes an int that has no range (`self.n` is an int out of a union), which may be a big int, which allocates
+Box.e14: may raise TypeError; may allocate: line 112 makes an int that has no range (`self.n` is an int out of a union), which may be a big int, which allocates
+Box.e15: may raise TypeError; may allocate: line 115 makes an int that has no range (`self.n` is an int out of a union), which may be a big int, which allocates
+Box.e16: may raise TypeError; may allocate: line 118 makes an int that has no range (`noisy(1)` is a call's result of plain int), which may be a big int, which allocates
+Box.e17: may raise ZeroDivisionError, TypeError; may allocate: line 121 makes an int that has no range (`self.n` is an int out of a union), which may be a big int, which allocates
+Box.e18: may raise TypeError; may allocate: line 124 makes an int that has no range (`self.n` is an int out of a union), which may be a big int, which allocates
+Box.e19: may raise TypeError; may allocate: line 127 makes an int that has no range (`self.n` is an int out of a union), which may be a big int, which allocates
+Box.e20: may raise OverflowError, TypeError; may allocate: line 130 makes an int that has no range (`self.n` is an int out of a union), which may be a big int, which allocates
+Box.e21: may raise TypeError; may allocate: line 133 makes an int that has no range (`self.m` is an int out of a union), which may be a big int, which allocates
+Box.e22: may raise TypeError; may allocate: line 136 makes an int that has no range (`self.n` is an int out of a union), which may be a big int, which allocates
+Box.e23: may raise TypeError, OverflowError; noalloc
+Box.e24: may raise TypeError; may allocate: line 142 allocates a str
+Box.e25: may raise TypeError; may allocate: line 145 allocates a str
+Box.e26: may raise MemoryError, OverflowError, TypeError; may allocate: line 148 allocates a str
+Box.e27: may raise MemoryError, OverflowError, TypeError; may allocate: line 151 allocates a str
+Box.e28: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 154 makes an object of what it stores as Any, which allocates
+Box.e29: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 157 runs a dynamic operation, which may do anything
+Box.e30: may raise TypeError; may allocate: line 160 allocates a bytes
+Box.e31: may raise TypeError; may allocate: line 163 allocates a bytes
+Box.e32: may raise TypeError; may allocate: line 166 allocates a list
+Box.e33: may raise TypeError; may allocate: line 169 allocates a list
+Box.e34: may raise MemoryError, TypeError; may allocate: line 172 allocates a list
+Box.e35: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 175 makes an object of what it stores as Any, which allocates
+Box.e36: may raise TypeError; noalloc
+Box.e37: may raise TypeError; noalloc
+Box.e38: may raise TypeError; noalloc
+Box.e39: may raise TypeError; noalloc
+Box.e40: may raise TypeError; noalloc
+Box.e41: may raise TypeError; noalloc
+Box.e42: may raise TypeError; noalloc
+Box.e43: noraise; noalloc
+Box.e44: may raise TypeError; noalloc
+Box.e45: may raise TypeError; noalloc
+Box.e46: may raise TypeError; noalloc
+Box.e47: may raise TypeError; noalloc
+Box.e48: may raise TypeError, ValueError; may allocate: line 214 makes an int that has no range (`sum(self.xs)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+Box.e49: may raise TypeError, OverflowError; may allocate: line 217 makes an int that has no range (`self.n` is an int out of a union), which may be a big int, which allocates
+Box.e50: noraise; may allocate: line 220 allocates a str
+Box.e51: may raise TypeError; may allocate: line 223 allocates a list
+Box.e52: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 226 calls a function value, which may do anything
+Box.e53: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 229 calls a function value, which may do anything
+Box.e54: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 232 allocates a Vec object (it escapes: passed to a built-in at line 232)
+Box.e55: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 235 allocates a Vec object (it escapes: passed to a built-in at line 235)
+Box.e56: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 238 allocates a Vec object (it escapes: passed to a built-in at line 238)
+Box.e57: may raise IndexError, AttributeError; may allocate: line 241 allocates a str
+Box.e58: may raise TypeError; noalloc
+Box.e59: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 247 runs a dynamic operation, which may do anything
+Box.e60: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 250 runs a dynamic operation, which may do anything
+Box.s0: may raise TypeError; may allocate: line 253 makes an int that has no range (`self.n += 1` is an int out of a union), which may be a big int, which allocates
+Box.s1: may raise TypeError; may allocate: line 257 makes an int that has no range (`self.n -= noisy(1)` is an int out of a union), which may be a big int, which allocates
+Box.s2: may raise TypeError, OverflowError; noalloc
+Box.s3: may raise TypeError; may allocate: line 265 allocates a str
+Box.s4: may raise TypeError; may allocate: line 269 allocates a bytes
+Box.s5: may raise TypeError; may allocate: line 273 allocates a list
+Box.s6: may raise TypeError, IndexError; may allocate: line 277 makes an int that has no range (an element of plain int), which may be a big int, which allocates
+Box.s7: may raise TypeError, IndexError; may allocate: line 281 makes an int that has no range (an element of plain int), which may be a big int, which allocates
+Box.s8: may raise TypeError, IndexError; noalloc
+Box.s9: may raise TypeError, IndexError; noalloc
+Box.s10: may raise TypeError, ValueError; may allocate: line 293 allocates a list
+Box.s11: may raise TypeError; may allocate: line 297 stores into a dict, which can allocate
+Box.s12: may raise TypeError; may allocate: line 301 stores into a dict, which can allocate
+Box.s13: may raise TypeError, KeyError; may allocate: line 305 makes an int that has no range (an element of plain int), which may be a big int, which allocates
+Box.s14: may raise TypeError, IndexError, KeyError, ValueError; noalloc
+Box.s15: may raise TypeError, IndexError, KeyError, ValueError; noalloc
+Box.s16: may raise TypeError, ValueError; noalloc
+Box.s17: may raise TypeError, IndexError, KeyError, ValueError; noalloc
+Box.s18: may raise AttributeError, TypeError; may allocate: line 325 appends to a list, which can allocate
+Box.s19: may raise AttributeError; noalloc
+Box.s20: may raise AttributeError; may allocate: line 333 makes an int that has no range (`self.item.w` is a field of plain int), which may be a big int, which allocates
+Box.s21: may raise AttributeError; noalloc
+Box.s22: may raise AttributeError; may allocate: line 341 makes an int that has no range (`self.item.owner.w` is a field of plain int), which may be a big int, which allocates
+Box.s23: noraise; noalloc
+Box.loop: may raise TypeError; may allocate: line 351 makes an int that has no range (`t` has no range), which may be a big int, which allocates
+Box.show: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 364 runs a dynamic operation, which may do anything
+tried: may raise IndexError, KeyError, ValueError, OverflowError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError; may allocate: line 371 calls a function value, which may do anything
+run: may raise IndexError, KeyError, ValueError, OverflowError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError, TypeError, AttributeError; may allocate: line 377 makes a function value, which allocates
+$init: may raise IndexError, KeyError, ValueError, OverflowError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError, TypeError, AttributeError; may allocate: line 466 allocates a Box object (its field xs is a list[int] | None)
+$start: may raise IndexError, KeyError, ValueError, OverflowError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError, TypeError, AttributeError; may allocate: line 466 calls $init, which allocates a Box object (its field xs is a list[int] | None) (line 466)
+lambda (line 377): may raise AttributeError; noalloc
+lambda (line 378): may raise AttributeError; noalloc
+lambda (line 379): may raise AttributeError; noalloc
+lambda (line 380): may raise AttributeError; may allocate: line 380 calls Box.e3, which makes an int that has no range (`self.item.w` is a field of plain int), which may be a big int, which allocates (line 79)
+lambda (line 381): may raise IndexError, TypeError; noalloc
+lambda (line 382): may raise IndexError, TypeError; noalloc
+lambda (line 383): may raise IndexError, TypeError; noalloc
+lambda (line 384): may raise TypeError; may allocate: line 384 calls Box.e7, which allocates a list (line 91)
+lambda (line 385): may raise TypeError; may allocate: line 385 calls Box.e8, which allocates a list (line 94)
+lambda (line 386): may raise AttributeError, IndexError, TypeError; may allocate: line 386 calls Box.e9, which makes an int that has no range (`self.item.w` is a field of plain int), which may be a big int, which allocates (line 97)
+lambda (line 387): may raise KeyError, TypeError; noalloc
+lambda (line 388): may raise AttributeError; noalloc
+lambda (line 389): may raise TypeError; may allocate: line 389 calls Box.e12, which makes an int that has no range (`self.n` is an int out of a union), which may be a big int, which allocates (line 106)
+lambda (line 390): may raise TypeError; may allocate: line 390 calls Box.e13, which makes an int that has no range (`self.n` is an int out of a union), which may be a big int, which allocates (line 109)
+lambda (line 391): may raise TypeError; may allocate: line 391 calls Box.e14, which makes an int that has no range (`self.n` is an int out of a union), which may be a big int, which allocates (line 112)
+lambda (line 392): may raise TypeError; may allocate: line 392 calls Box.e15, which makes an int that has no range (`self.n` is an int out of a union), which may be a big int, which allocates (line 115)
+lambda (line 393): may raise TypeError; may allocate: line 393 calls Box.e16, which makes an int that has no range (`noisy(1)` is a call's result of plain int), which may be a big int, which allocates (line 118)
+lambda (line 394): may raise ZeroDivisionError, TypeError; may allocate: line 394 calls Box.e17, which makes an int that has no range (`self.n` is an int out of a union), which may be a big int, which allocates (line 121)
+lambda (line 395): may raise TypeError; may allocate: line 395 calls Box.e18, which makes an int that has no range (`self.n` is an int out of a union), which may be a big int, which allocates (line 124)
+lambda (line 396): may raise TypeError; may allocate: line 396 calls Box.e19, which makes an int that has no range (`self.n` is an int out of a union), which may be a big int, which allocates (line 127)
+lambda (line 397): may raise OverflowError, TypeError; may allocate: line 397 calls Box.e20, which makes an int that has no range (`self.n` is an int out of a union), which may be a big int, which allocates (line 130)
+lambda (line 398): may raise TypeError; may allocate: line 398 calls Box.e21, which makes an int that has no range (`self.m` is an int out of a union), which may be a big int, which allocates (line 133)
+lambda (line 399): may raise TypeError; may allocate: line 399 calls Box.e22, which makes an int that has no range (`self.n` is an int out of a union), which may be a big int, which allocates (line 136)
+lambda (line 400): may raise TypeError, OverflowError; noalloc
+lambda (line 401): may raise TypeError; may allocate: line 401 calls Box.e24, which allocates a str (line 142)
+lambda (line 402): may raise TypeError; may allocate: line 402 calls Box.e25, which allocates a str (line 145)
+lambda (line 403): may raise MemoryError, OverflowError, TypeError; may allocate: line 403 calls Box.e26, which allocates a str (line 148)
+lambda (line 404): may raise MemoryError, OverflowError, TypeError; may allocate: line 404 calls Box.e27, which allocates a str (line 151)
+lambda (line 405): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 405 calls Box.e28, which makes an object of what it stores as Any, which allocates (line 154)
+lambda (line 406): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 406 calls Box.e29, which runs a dynamic operation, which may do anything (line 157)
+lambda (line 407): may raise TypeError; may allocate: line 407 calls Box.e30, which allocates a bytes (line 160)
+lambda (line 408): may raise TypeError; may allocate: line 408 calls Box.e31, which allocates a bytes (line 163)
+lambda (line 409): may raise TypeError; may allocate: line 409 calls Box.e32, which allocates a list (line 166)
+lambda (line 410): may raise TypeError; may allocate: line 410 calls Box.e33, which allocates a list (line 169)
+lambda (line 411): may raise MemoryError, TypeError; may allocate: line 411 calls Box.e34, which allocates a list (line 172)
+lambda (line 412): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 412 calls Box.e35, which makes an object of what it stores as Any, which allocates (line 175)
+lambda (line 413): may raise TypeError; noalloc
+lambda (line 414): may raise TypeError; noalloc
+lambda (line 415): may raise TypeError; noalloc
+lambda (line 416): may raise TypeError; noalloc
+lambda (line 417): may raise TypeError; noalloc
+lambda (line 418): may raise TypeError; noalloc
+lambda (line 419): may raise TypeError; noalloc
+lambda (line 420): noraise; noalloc
+lambda (line 421): may raise TypeError; noalloc
+lambda (line 422): may raise TypeError; noalloc
+lambda (line 423): may raise TypeError; noalloc
+lambda (line 424): may raise TypeError; noalloc
+lambda (line 425): may raise TypeError, ValueError; may allocate: line 425 calls Box.e48, which makes an int that has no range (`sum(self.xs)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 214)
+lambda (line 426): may raise TypeError, OverflowError; may allocate: line 426 calls Box.e49, which makes an int that has no range (`self.n` is an int out of a union), which may be a big int, which allocates (line 217)
+lambda (line 427): noraise; may allocate: line 427 calls Box.e50, which allocates a str (line 220)
+lambda (line 428): may raise TypeError; may allocate: line 428 calls Box.e51, which allocates a list (line 223)
+lambda (line 429): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 429 calls Box.e52, which calls a function value, which may do anything (line 226)
+lambda (line 430): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 430 calls Box.e53, which calls a function value, which may do anything (line 229)
+lambda (line 431): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 431 calls Box.e54, which allocates a Vec object (it escapes: passed to a built-in at line 232) (line 232)
+lambda (line 432): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 432 calls Box.e55, which allocates a Vec object (it escapes: passed to a built-in at line 235) (line 235)
+lambda (line 433): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 433 calls Box.e56, which allocates a Vec object (it escapes: passed to a built-in at line 238) (line 238)
+lambda (line 434): may raise IndexError, AttributeError; may allocate: line 434 calls Box.e57, which allocates a str (line 241)
+lambda (line 435): may raise TypeError; noalloc
+lambda (line 436): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 436 calls Box.e59, which runs a dynamic operation, which may do anything (line 247)
+lambda (line 437): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 437 calls Box.e60, which runs a dynamic operation, which may do anything (line 250)
+lambda (line 438): may raise TypeError; may allocate: line 438 calls Box.s0, which makes an int that has no range (`self.n += 1` is an int out of a union), which may be a big int, which allocates (line 253)
+lambda (line 439): may raise TypeError; may allocate: line 439 calls Box.s1, which makes an int that has no range (`self.n -= noisy(1)` is an int out of a union), which may be a big int, which allocates (line 257)
+lambda (line 440): may raise TypeError, OverflowError; noalloc
+lambda (line 441): may raise TypeError; may allocate: line 441 calls Box.s3, which allocates a str (line 265)
+lambda (line 442): may raise TypeError; may allocate: line 442 calls Box.s4, which allocates a bytes (line 269)
+lambda (line 443): may raise TypeError; may allocate: line 443 calls Box.s5, which allocates a list (line 273)
+lambda (line 444): may raise TypeError, IndexError; may allocate: line 444 calls Box.s6, which makes an int that has no range (an element of plain int), which may be a big int, which allocates (line 277)
+lambda (line 445): may raise TypeError, IndexError; may allocate: line 445 calls Box.s7, which makes an int that has no range (an element of plain int), which may be a big int, which allocates (line 281)
+lambda (line 446): may raise TypeError, IndexError; noalloc
+lambda (line 447): may raise TypeError, IndexError; noalloc
+lambda (line 448): may raise TypeError, ValueError; may allocate: line 448 calls Box.s10, which allocates a list (line 293)
+lambda (line 449): may raise TypeError; may allocate: line 449 calls Box.s11, which stores into a dict, which can allocate (line 297)
+lambda (line 450): may raise TypeError; may allocate: line 450 calls Box.s12, which stores into a dict, which can allocate (line 301)
+lambda (line 451): may raise TypeError, KeyError; may allocate: line 451 calls Box.s13, which makes an int that has no range (an element of plain int), which may be a big int, which allocates (line 305)
+lambda (line 452): may raise TypeError, IndexError, KeyError, ValueError; noalloc
+lambda (line 453): may raise TypeError, IndexError, KeyError, ValueError; noalloc
+lambda (line 454): may raise TypeError, ValueError; noalloc
+lambda (line 455): may raise TypeError, IndexError, KeyError, ValueError; noalloc
+lambda (line 456): may raise AttributeError, TypeError; may allocate: line 456 calls Box.s18, which appends to a list, which can allocate (line 325)
+lambda (line 457): may raise AttributeError; noalloc
+lambda (line 458): may raise AttributeError; may allocate: line 458 calls Box.s20, which makes an int that has no range (`self.item.w` is a field of plain int), which may be a big int, which allocates (line 333)
+lambda (line 459): may raise AttributeError; noalloc
+lambda (line 460): may raise AttributeError; may allocate: line 460 calls Box.s22, which makes an int that has no range (`self.item.owner.w` is a field of plain int), which may be a big int, which allocates (line 341)
+lambda (line 461): noraise; noalloc
+lambda (line 462): may raise TypeError; may allocate: line 462 calls Box.loop, which makes an int that has no range (`t` has no range), which may be a big int, which allocates (line 351)
+lambda (line 65): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 65 runs a dynamic operation, which may do anything

@@ -1611,6 +1611,13 @@ let iterate_object (e : expr) : expr option =
     | Some m -> Some (mk (Call (Method m, [ e ], [ 0 ])) (member_ty c m.msig.ret) e.loc)
     | None -> None)
   | _ -> None
+(* Whether the module's names without hints have types that are looked for: a dynamic module that is not all Anys *)
+let types_looked_for () = mixed_now () || Hashtbl.mem marked_mods !cur_mod
+
+(* A `T | None` of dynamic code, whose operations are T's behind one test of None *)
+let but_none = function TOptional t | TUnion [ t; TNone ] -> Some t | _ -> None
+let may_be_none (e : expr) = types_looked_for () && but_none e.ty <> None
+
 (* A value of type `T | Any` (TMaybe), read as the `T | None` it is held as *)
 let maybe_none (e : expr) = match e.e with Widen { ty = TMaybe _; _ } -> true | _ -> false
 
@@ -1618,7 +1625,9 @@ let maybe_none (e : expr) = match e.e with Widen { ty = TMaybe _; _ } -> true | 
 let settle (use : none_use) (e : expr) =
   match e.e with
   | Widen ({ ty = TMaybe t; _ } as x) -> mk (NotNone ({ x with ty = or_none t }, use)) t e.loc
-  | _ -> e
+  | _ -> match but_none e.ty with
+    | Some t when may_be_none e -> mk (NotNone (e, use)) t e.loc
+    | _ -> e
 
 (* The scope being checked, for what expect_ty makes of a value there (settled_items) *)
 let scope : fscope option ref = ref None

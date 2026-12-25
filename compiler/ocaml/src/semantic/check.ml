@@ -443,6 +443,7 @@ and checked fs ?expected (e : A.expr) : expr =
   | l ->
     match x.e, List.assq_opt e l with
     | Widen { ty = TMaybe t; _ }, Some (Raises text) -> settle (Raises (String.concat (type_word t) (split_on_type text))) x
+    | _, Some (Raises text) when may_be_none x -> settle (Raises (String.concat (type_word (Option.get (but_none x.ty))) (split_on_type text))) x
     | _, Some use -> settle use x
     | _, None -> x
 
@@ -1201,8 +1202,37 @@ and sliced_by_ints fs (v : expr) lo hi st (build : expr -> expr -> expr -> expr)
           hold "from" lo (fun lo -> hold "to" hi (fun hi ->
               build v (as_int "from" 0L lo) (as_int "to" (Syntax.Int_mode.max_value ()) hi)))))
 
+(* Whether evaluating [e] raises nothing and changes nothing: a name, a constant, a field of self's, or a slice of them *)
+and quiet_syntax (e : A.expr) = match e.desc with
+  | A.Name _ | A.Constant _ | A.Lambda _ | A.Attribute ({ desc = A.Name "self"; _ }, _) -> true
+  | A.UnaryOp (A.USub, { desc = A.Constant _; _ }) -> true
+  | A.BinOp (a, (A.Add | A.Sub | A.Mult), b) -> quiet_syntax a && quiet_syntax b
+  | A.Slice (a, b, c) -> List.for_all (Option.fold ~none:true ~some:quiet_syntax) [ a; b; c ]
+  | _ -> false
+
+(* An index, or a slice's bounds, evaluated into hidden locals: the statements, and the index of those *)
+and held_index fs loc (i : A.expr) =
+  let part k (e : A.expr) =
+    if quiet_syntax e then ([], e)
+    else let v, s = hold_hidden fs loc (Printf.sprintf "none_index%d" k) loc (as_bound (check_expr fs e)) in ([ s ], a_name v.vname e.loc) in
+  match i.desc with
+  | A.Slice (a, b, c) ->
+    let one k = function None -> ([], None) | Some e -> let s, e = part k e in (s, Some e) in
+    let s, a = one 0 a in let t, b = one 1 b in let u, c = one 2 c in
+    (s @ t @ u, { i with desc = A.Slice (a, b, c) })
+  | _ -> part 0 i
+
 (* v[i] and slices *)
 and check_subscript fs loc (v : A.expr) (i : A.expr) =
+  match (if types_looked_for () && not (quiet_syntax i) then Some (check_expr fs v) else None) with
+  | Some x when may_be_none x ->
+    (* (the index is evaluated before None raises) *)
+    let o, first = hold_hidden fs loc "none_of" loc x in
+    let more, i = held_index fs loc i in
+    let r = check_subscript fs loc (a_name o.vname v.loc) i in
+    let res, last = hold_hidden fs loc "none_item" loc r in
+    mk (Comp ((first :: more) @ [ last ], res)) r.ty loc
+  | _ ->
   let v = enum_class_value fs (settle (Raises "'NoneType' object is not subscriptable") (check_expr fs v)) in
   let index what = [ (i, Raises (what ^ " indices must be integers or slices, not NoneType")) ] in
   let uses = match v.ty with
@@ -2469,8 +2499,11 @@ and check_attribute fs loc (base : A.expr) attr =
     | None -> error loc "reflect.Kind has no member %s" attr)
   | _ -> field_access fs loc (check_expr fs base) attr
 
+(* What `b.attr` is read from: a T of a `T | None` of dynamic code, but for what None has too *)
+and none_attr (b : expr) attr = if may_be_none b && String.starts_with ~prefix:"__" attr then b else settle (Attr attr) b
+
 and field_access fs loc (b : expr) attr =
-  let b = settle (Attr attr) b in
+  let b = none_attr b attr in
   let given = b in
   let b = attribute_read (as_bound b) attr in
   match b.ty with
@@ -2948,21 +2981,55 @@ and host_operands_error : 'a. A.loc -> A.binop -> ty -> ty -> 'a = fun loc op a 
    raising CPython's TypeError *)
 and none_operands op (a : expr) (b : expr) =
   if not (maybe_none a || maybe_none b) || (op = A.Mod && a.ty = TStr && not (maybe_none a)) then (a, b)
-  else begin
-    let sign = match op with
-      | A.Add -> "+" | A.Sub -> "-" | A.Mult -> "*" | A.Div -> "/" | A.FloorDiv -> "//" | A.Mod -> "%" | A.Pow -> "** or pow()"
-      | A.LShift -> "<<" | A.RShift -> ">>" | A.BitAnd -> "&" | A.BitOr -> "|" | A.BitXor -> "^" | A.MatMult -> "@" in
+  else
     let word (x : expr) = match x.e with Widen { ty = TMaybe t; _ } -> type_word t | _ -> type_word x.ty in
-    let wa = word a and wb = word b in
+    let left, right, _ = none_texts ~aug:false op (word a) (word b) in
+    (settle (Raises left) a, settle (Raises right) b)
+
+(* CPython's text for `a op b` ([aug]: `a op= b`) of types [wa] and [wb], where a is None, b is, or both are *)
+and none_texts ~aug op wa wb =
+    let sign = match op with
+      | A.Add -> "+" | A.Sub -> "-" | A.Mult -> "*" | A.Div -> "/" | A.FloorDiv -> "//" | A.Mod -> "%" | A.Pow -> if aug then "**" else "** or pow()"
+      | A.LShift -> "<<" | A.RShift -> ">>" | A.BitAnd -> "&" | A.BitOr -> "|" | A.BitXor -> "^" | A.MatMult -> "@" in
+    let sign = if aug then sign ^ "=" else sign in
     let unsupported = Printf.sprintf "unsupported operand type(s) for %s: '%s' and '%s'" sign in
     let left = if op = A.Mult && List.mem wb [ "str"; "list"; "tuple"; "bytes" ] then "can't multiply sequence by non-int of type 'NoneType'"
       else unsupported "NoneType" wb in
     let right = match op, wa with
       | A.Add, ("str" | "list" | "tuple") -> Printf.sprintf "can only concatenate %s (not \"NoneType\") to %s" wa wa
-      | A.Add, "bytes" -> "can't concat NoneType to bytes"
+      | A.Add, ("bytes" | "bytearray") -> "can't concat NoneType to " ^ wa
       | A.Mult, ("str" | "list" | "tuple" | "bytes") -> "can't multiply sequence by non-int of type 'NoneType'"
       | _ -> unsupported wa "NoneType" in
-    (settle (Raises left) a, settle (Raises right) b)
+    (left, right, unsupported "NoneType" "NoneType")
+
+(* [k] of the operands [a] and [b] of dynamic code, one or both a `T | None`: Ts by then, None raising [left], [right]
+   or [both] once both operands are evaluated, as CPython does. Of the built-in types alone: a class's own method may
+   take the None, so that such operands stay as they are. *)
+and none_checked fs loc ~texts (a : expr) (b : expr) k =
+  let na = may_be_none a and nb = may_be_none b in
+  let own t = Option.value (but_none t) ~default:t in
+  let rec builtin t = match own t with
+    | TInt | TFloat | TBool | TStr | TBytes | TByteArray | TList _ | TDict _ | TSet _ | TFrozenSet _ | TTuple _ | TTupleOf _ -> true
+    | TLiteral (t, _) -> builtin t
+    | _ -> false in
+  let class_ t = match own t with TClass _ -> true | _ -> false in
+  if not ((na || nb) && builtin b.ty && (builtin a.ty || (class_ a.ty && not nb))) then k a b
+  else begin
+    let left, right, both = texts (type_word (own a.ty)) (type_word (own b.ty)) in
+    let left x = settle (Raises left) x and right x = settle (Raises right) x in
+    (* evaluated again, or not at all, it changes nothing and raises nothing *)
+    let quiet (x : expr) = match x.e with
+      | Local _ | Self | Int _ | Float _ | Str _ | Bytes _ | Bool _ | Const _ | EnumMember _ -> true
+      | _ -> false in
+    if not na then k a (right b)
+    else if not nb && quiet b then k (left a) b
+    else
+      bind_first ~always:true fs "none_left" loc a (fun a ->
+          bind_first ~always:true fs "none_right" loc b (fun b ->
+              if not nb then k (left a) b
+              else
+                let twice = mk (IfExp (mk (IsNone ({ b with ty = b.ty }, true)) TBool loc, settle (Raises both) { a with ty = a.ty }, left a)) (own a.ty) loc in
+                k twice (right b)))
   end
 
 (* Whether a op b is a call of the reflected method of b's class, a host's (as mypy chooses: the left
@@ -2981,8 +3048,13 @@ and reflects fs loc op (a : expr) (b : expr) =
     not (takes a.ty (Option.get (Dunders.binop op)) (unwiden b)))
   | _ -> false
 
-and check_binop ?(direct = false) fs loc op (a : expr) (b : expr) =
+and check_binop ?(direct = false) ?(aug = false) fs loc op (a : expr) (b : expr) =
   let a, b = none_operands op a b in
+  (* (str % None is its text; a list's += takes any iterable) *)
+  if (op = A.Mod && (a.ty = TStr || a.ty = TBytes)) || (aug && not (may_be_none a) && match a.ty with TList _ | TByteArray -> true | _ -> false) then check_operands ~direct fs loc op a b
+  else none_checked fs loc ~texts:(none_texts ~aug op) a b (check_operands ~direct fs loc op)
+
+and check_operands ~direct fs loc op (a : expr) (b : expr) =
   if (of_dynamic_class a || of_dynamic_class b) && a.ty <> TAny && b.ty <> TAny && for_dynamic (fun () -> dyn_boxable [ a; b ]) then
     for_dynamic (fun () -> dyn (dyn_binop op) TAny loc [ a; b ])
   else
@@ -3471,7 +3543,19 @@ and check_chain fs loc (a : A.expr) ops (cs : A.expr list) =
       | A.Dict _, Some _, _ -> as_bound (check_expr fs ?expected x)
       | A.List _, _, Some (TList _) | A.Tuple _, _, Some (TTuple _) -> as_bound (check_expr fs ?expected:list_expected x)
       | _ -> as_bound (check_any fs x)) cs in
+  if List.length ops > 1 && List.exists may_be_none xs && List.for_all quiet_syntax (List.tl (List.rev cs)) then
+    (* a < b < c of dynamic code's that may be None, b read twice: a < b and b < c *)
+    let pairs = List.mapi (fun i (op, c) -> A.mk (A.Compare ((if i = 0 then a else List.nth cs (i - 1)), [ op ], [ c ])) loc) (List.combine ops cs) in
+    check_expr fs (A.mk (A.BoolOp (A.And, pairs)) loc)
+  else
   let xs = none_ordered ops xs in
+  let text = match ops with [ A.Lt ] -> Some "<" | [ A.LtE ] -> Some "<=" | [ A.Gt ] -> Some ">" | [ A.GtE ] -> Some ">=" | _ -> None in
+  (match text, xs with
+   | Some s, [ a; b ] ->
+     let text = Printf.sprintf "'%s' not supported between instances of '%s' and '%s'" s in
+     none_checked fs loc ~texts:(fun wa wb -> (text "NoneType" wb, text wa "NoneType", text "NoneType" "NoneType")) a b
+   | _ -> fun k -> match xs with a :: b :: _ -> k a b | _ -> assert false) @@ fun a b ->
+  let xs = a :: b :: List.tl (List.tl xs) in
   (* a tuple[T, ...] compared with a fixed tuple of Ts: both tuple[T, ...]s, as mypy compares them *)
   let xs = match (ops, xs) with
     | [ (A.Eq | A.NotEq | A.Lt | A.LtE | A.Gt | A.GtE) ], [ ({ ty = TTupleOf _; _ } as x); ({ ty = TTuple _; _ } as y) ] ->
@@ -4435,8 +4519,10 @@ and check_call_ fs ?expected loc (f : A.expr) args kws : expr =
                  && (match global_of fs n with Some (GVar { vty = TAny | TClass _ | TOptional (TClass _) | TUnion _; _ }) -> false | _ -> true) -> call_global fs ?expected loc n args kws
   | A.Attribute (base, attr) -> call_attribute fs loc f base attr args kws
   | _ -> (
-    let c = settle (Raises "'NoneType' object is not callable") (check_expr fs f) in
+    let c = check_expr fs f in
+    let c = if may_be_none c then c else settle (Raises "'NoneType' object is not callable") c in
     match c.ty with
+    | _ when may_be_none c && (match but_none c.ty with Some (TFunc _) -> true | _ -> false) && not (spreads_args args kws) -> none_call fs loc c args kws
     | TFunc _ -> call_value fs loc c args kws
     | TAny when dynamic_now () -> call_of_any fs loc c args kws
     | TClass k when dynamic_now () && find_method k "__call__" <> None -> call_of_any fs loc (to_any loc c) args kws   (* itemgetter(1)(xs) *)
@@ -7034,8 +7120,6 @@ and thread_pool (c : cls) =
   if g.cname = "ThreadPoolExecutor" && Hashtbl.find_opt mod_pynames g.cmod = Some pool_module && Stdmods.is_std_module g.cmod then Some g.cmod
   else Option.bind c.base thread_pool
 and struct_module m = Hashtbl.find_opt mod_pynames m = Some "struct" && Stdmods.is_std_module m
-(* (a module of dynamic code whose names without hints have types that are looked for) *)
-and types_looked_for () = mixed_now () || Hashtbl.mem marked_mods !cur_mod
 and struct_typed m = struct_module m && !cur_mod <> m && not (dynamic_now ())
 
 (* What the module [m] assigns its variable [n], where it does once, at its top: the expression
@@ -7330,6 +7414,27 @@ and builtin_exception fs loc (c : cls) args kws =
 
 (* A call of base.attr: a module's function, an Enum's static method, str.format(), a
    method. *)
+(* The call of a function that may be None, in dynamic code: the arguments are evaluated before None raises *)
+and none_call fs loc (c : expr) args (kws : A.keyword list) =
+  let none = Raises "'NoneType' object is not callable" in
+  if List.for_all quiet_syntax args && List.for_all (fun (k : A.keyword) -> quiet_syntax k.value) kws then call_value fs loc (settle none c) args kws
+  else begin
+    let v, first = hold_hidden fs loc "none_called" loc c in
+    let pre = ref [ first ] in
+    let held k (a : A.expr) =
+      if quiet_syntax a then a
+      else let v, s = hold_hidden fs loc (Printf.sprintf "none_argument%d" k) loc (as_bound (check_expr fs a)) in pre := s :: !pre; a_name v.vname a.loc in
+    let args = List.mapi held args in
+    let kws = List.mapi (fun i (k : A.keyword) -> { k with value = held (List.length args + i) k.value }) kws in
+    let r = call_value fs loc (settle none (mk (Local v) c.ty loc)) args kws in
+    if r.ty = TNone then begin
+      let res = new_var (Hidden.part "none_result" loc) TNone in
+      mk (Comp (List.rev !pre @ [ mk_stmt (ExprStmt r) loc; mk_stmt (Assign (res, mk None_ TNone loc)) loc ], res)) TNone loc
+    end else
+      let res, last = hold_hidden fs loc "none_result" loc r in
+      mk (Comp (List.rev !pre @ [ last ], res)) r.ty loc
+  end
+
 and call_attribute fs loc (f : A.expr) (base : A.expr) attr args kws =
   (* of a generic class without its type arguments (`Box.of(1)`): from the call's arguments *)
   let generic = match base.desc with
@@ -7562,7 +7667,7 @@ and cdata_call fs loc (c : expr) (args : A.expr list) kws =
 
 (* A call of method [attr] of [b] (checked; [f] is the call's function, b.attr). *)
 and method_call fs loc (f : A.expr) (b : expr) attr args kws =
-  let b = settle (Attr attr) b in
+  let b = none_attr b attr in
   let given = b in
   let b = attribute_read (as_bound b) attr in
   (* (a copy of a method for a constant the call passes, Const_params: only its own class has it) *)
@@ -8082,6 +8187,9 @@ and own_method_call fs loc (f : A.expr) (b : expr) (c : cls) (found : meth optio
   | None -> (
     match find_field c attr with
     | Some { fty = TFunc _; _ } -> call_value fs loc (field_access fs f.loc b attr) args kws   (* a field holding a function *)
+    | Some { fty; _ } when types_looked_for () && (match but_none fty with Some (TFunc _) -> true | _ -> false)
+                           && not (spreads_args args kws) ->
+      none_call fs loc (field_access fs f.loc b attr) args kws
     | Some { fty = TClass k; _ } when find_method k "__call__" <> None -> object_method_call fs loc f (field_access fs f.loc b attr) k "__call__" args kws
     | Some { fty = TType (TClass k); _ } -> type_call fs loc (field_access fs f.loc b attr) k args kws   (* a field holding a class *)
     | Some { fty = TAny; _ } when dynamic_now () -> call_of_any fs loc (to_any f.loc (field_access fs f.loc b attr)) args kws   (* (narrowed by a test: not the field's own path) *)
@@ -10360,7 +10468,14 @@ and module_menv fs m = match Hashtbl.find_opt pctx.module_globals m with Some g 
 (* A type of the inference's records read back; one that names a class [menv]'s module does not
    import is an error at [at], the place that needs the type *)
 and parse_ty ~at menv text =
-  try ann_ty menv (Syntax.Parse.expr_of_string text 0 (String.length text) 1 0)
+  let read menv = ann_ty menv (Syntax.Parse.expr_of_string text 0 (String.length text) 1 0) in
+  try
+    try read menv
+    with Syntax.Diag.Error (l, _) when l.line = 1 && types_looked_for () ->
+      (* (typing's names that inference writes, which dynamic code need not import) *)
+      let globals = Hashtbl.copy menv.globals in
+      List.iter (fun n -> if not (Hashtbl.mem globals n) then Hashtbl.replace globals n (GTyping n)) [ "Any"; "Callable"; "Iterator"; "Generator"; "Literal" ];
+      read { globals }
   with Syntax.Diag.Error (l, _) when l.line = 1 ->
     error at "the type here is %s, and this module does not import a class it names: import it, or write the type as a hint (`ms: list[re.Match[str]] = []` with `import re`)" text
 
@@ -11019,7 +11134,10 @@ and check_stmt_ fs (st : A.stmt) : stmt list =
     (* taken when the nested function's scope was made *)
     List.iter (fun n -> if not (List.mem n fs.nonlocals) then error loc "nonlocal %s outside a nested function" n) names;
     []
-  | A.Delete [ { desc = A.Subscript (v, { desc = A.Slice (lo, hi, st); _ }); _ } ] -> del_slice fs loc v lo hi st
+  | A.Delete [ { desc = A.Subscript (v, { desc = A.Slice (lo, hi, st); _ }); _ } as t ] ->
+    (match none_place fs loc t "'NoneType' object does not support item deletion" with
+     | Some (pre, place) -> pre @ check_stmt fs { A.s = A.Delete [ place ]; sloc = loc }
+     | None -> del_slice fs loc v lo hi st)
   | A.Delete [ ({ desc = A.Subscript _; _ } as t) ] -> del_item fs loc t
   | A.Delete [ ({ desc = A.Attribute (_, f); _ } as t) ]
     when (match (check_expr_ fs t).e with Call (Method m, [ _ ], _) -> is_property m | _ -> false) ->
@@ -11526,11 +11644,41 @@ and narrowed_container fs (target : A.expr) =
       | (TList _ | TSet _ | TDict _ | TByteArray), (UnionGet _ | NotNone _ | Call (Builtin { bk = AnyGet _; _ }, _, _)) -> true
       | _ -> false)
 
+(* `x op= v` of an x that is a `T | None` of dynamic code: a list or another object that changes in place is held as a
+   T and changed; another's result is stored where it was *)
+and none_target fs loc (target : A.expr) op (value : A.expr) =
+  let quiet = match target.desc with A.Name _ | A.Attribute ({ desc = A.Name _; _ }, _) -> true | _ -> false in
+  if not (types_looked_for () && quiet) then None else
+  let x = check_expr fs target in
+  match but_none x.ty with
+  | Some t when may_be_none x && (match t with TInt | TFloat | TStr | TBytes | TTuple _ | TTupleOf _ | TList _ | TByteArray | TDict _ | TSet _ -> true | _ -> false) ->
+    let st s = { A.s; sloc = loc } in
+    let before, first = hold_hidden fs loc "none_before" loc x in
+    let given = as_bound (check_expr fs ?expected:(match t with TList _ when op = A.Add && list_display value -> Some t | _ -> None) value) in
+    let v, second = hold_hidden fs loc "none_given" value.loc given in
+    let local (v : var) = mk (Local v) v.vty loc in
+    (match t with
+     | TList _ | TByteArray | TDict _ | TSet _ ->
+       let left, _, _ = none_texts ~aug:true op (type_word t) (type_word given.ty) in
+       let held, third = hold_hidden fs loc "none_held" loc (settle (Raises left) (local before)) in
+       Some (first :: second :: third :: check_stmt fs (st (A.AugAssign (a_name held.vname target.loc, op, a_name v.vname value.loc))))
+     | _ ->
+       let r = check_binop ~aug:true fs loc op (local before) (local v) in
+       let r, third = hold_hidden fs loc "none_after" loc r in
+       Some (first :: second :: third :: check_stmt fs (st (A.Assign ([ target ], a_name r.vname target.loc)))))
+  | _ -> None
+
 and check_aug_assign_ fs loc (target : A.expr) op (value : A.expr) =
   let target = Option.value (class_attr_target fs target) ~default:target in
   no_const_target fs loc target;
   match enum_member_set fs loc target (inplace_call loc op target value) with
   | Some raised -> raised
+  | None ->
+  match none_place fs loc target "'NoneType' object is not subscriptable" with
+  | Some (pre, place) -> pre @ check_aug_assign fs loc place op value
+  | None ->
+  match none_target fs loc target op value with
+  | Some stmts -> stmts
   | None ->
   match dyn_class_target fs target with
   | Some var ->
@@ -11583,7 +11731,7 @@ and check_aug_assign_ fs loc (target : A.expr) op (value : A.expr) =
      | _ -> ());
     let flag = match (op, t.ty) with (A.BitOr | A.BitAnd | A.BitXor), TEnum en -> is_flag en | _ -> false in
     (* x |= F.A of a Flag value combines Flag values, as x | F.A does *)
-    let r = if flag then flag_binop loc op t v else check_binop fs loc op t v in
+    let r = if flag then flag_binop loc op t v else check_binop ~aug:true fs loc op t v in
     if not (equal_ty r.ty t.ty) then
       error loc "this would change the type of the target from %s to %s" (ty_name t.ty) (ty_name r.ty);
     match r.e with
@@ -11635,18 +11783,18 @@ and check_aug_assign_ fs loc (target : A.expr) op (value : A.expr) =
       let _, x = assign_var fs loc n (Option.get (dunder_iop fs loc t op v)) in
       one (Assign (var, x))
     else if Dunders.aug t.ty op || reflected t then
-      let _, x = assign_var fs loc n (check_binop fs loc op t v) in
+      let _, x = assign_var fs loc n (check_binop ~aug:true fs loc op t v) in
       one (Assign (var, x))
     else
     let v' = combine t in
     (match t.e with
      | Call (Builtin { bk = AnyGet _; _ }, _, _) ->
        (* an Any narrowed by isinstance: var = var op v, boxed again *)
-       let _, x = assign_var fs loc n (check_binop fs loc op t v) in
+       let _, x = assign_var fs loc n (check_binop ~aug:true fs loc op t v) in
        one (Assign (var, x))
      | UnionGet _ ->
        (* a local narrowed to one member of its union: var = var op v, stored as that member *)
-       let _, x = assign_var fs loc n (check_binop fs loc op t v) in
+       let _, x = assign_var fs loc n (check_binop ~aug:true fs loc op t v) in
        one (Assign (var, x))
      | _ -> one (AugLocal (var, op, v')))
   | A.Attribute (b, f) when (match (check_expr_ fs b).ty with TClass c -> has_class_value c f | _ -> false) ->
@@ -13295,6 +13443,9 @@ and del_slice fs loc (v : A.expr) lo hi st =
 (* del d[k] and del xs[i] *)
 and del_item fs loc (t : A.expr) =
   let one s = [ mk_stmt s loc ] in
+  match none_place fs loc t "'NoneType' object does not support item deletion" with
+  | Some (pre, place) -> pre @ del_item fs loc place
+  | None ->
   match t.desc with
   | A.Subscript (dv, kx) when dynamic_now () && (check_expr fs dv).ty = TAny ->
     one (ExprStmt (dyn "delitem" TNone loc [ check_expr fs dv; as_bound (check_any fs kx) ]))
@@ -14028,7 +14179,10 @@ and check_assign fs loc (target : A.expr) (value : A.expr) =
     error loc "field %s of %s gets %s here, and %s from another call: Snakehead infers one type for a field, and these have no join (a common base class or T | None); add a hint, e.g. `self.%s: %s | %s = ...`"
       f c.cname (ty_name t) (ty_name fld.fty) f (ty_name fld.fty) (ty_name t)
   | A.Attribute (_, f) -> assign_field fs loc target f value
-  | A.Subscript (v, { desc = A.Slice (lo, hi, st); _ }) -> assign_slice fs loc v lo hi st value
+  | A.Subscript (_, { desc = A.Slice _; _ }) ->
+    into_none_place fs loc target value (fun fs loc (target : A.expr) value -> match target.desc with
+        | A.Subscript (v, { desc = A.Slice (lo, hi, st); _ }) -> assign_slice fs loc v lo hi st value
+        | _ -> assert false)
   | A.Subscript _ -> assign_item fs loc target value
   | A.Tuple names | A.List names -> assign_unpack fs loc names value
   | _ -> error loc "unsupported assignment target"
@@ -14226,7 +14380,43 @@ and assign_slice fs loc (v : A.expr) lo hi st (value : A.expr) =
   | t -> error loc "assigning to a slice of a %s is not supported" (ty_name t)
 
 (* d[k] = v, xs[i] = v *)
-and assign_item fs loc (target : A.expr) (value : A.expr) =
+(* What `c[k]` is of a [c] that is a `T | None` of dynamic code, in a statement that stores into it, deletes from it or
+   changes it: the container held as a T, None raising [text] once the index is evaluated: the statements, and the
+   place. None for another target *)
+and none_place fs loc (target : A.expr) text =
+  match target.desc with
+  | A.Subscript (c, k) when types_looked_for () ->
+    let x = check_expr fs c in
+    if not (may_be_none x) then None
+    else begin
+      let hold what (x : expr) = let (v : var), s = hold_hidden fs loc ("none_" ^ what) loc x in (v, s) in
+      let settled (x : expr) before k =
+        let v, s = hold "held" (settle (Raises text) x) in
+        Some (before @ [ s ], { target with desc = A.Subscript (a_name v.vname c.loc, k) }) in
+      if quiet_syntax k then settled x [] k
+      else
+        let v, s = hold "of" x in
+        let more, k = held_index fs loc k in
+        settled (mk (Local v) x.ty c.loc) (s :: more) k
+    end
+  | _ -> None
+
+and assign_item fs loc (target : A.expr) (value : A.expr) = into_none_place fs loc target value assign_item_
+and into_none_place fs loc (target : A.expr) (value : A.expr) store =
+  match none_place fs loc target "'NoneType' object does not support item assignment" with
+  | Some (pre, place) when quiet_syntax value -> pre @ store fs loc place value
+  | Some (pre, place) ->
+    (* (the value is evaluated first, for the items' type) *)
+    let item = match (match place.desc with A.Subscript (c, _) -> (check_expr fs c).ty | _ -> TNone) with
+      | TList _ as xs when (match place.desc with A.Subscript (_, { desc = A.Slice _; _ }) -> true | _ -> false) -> if list_display value then Some xs else None
+      | TList t -> Some t
+      | TDict (_, t) -> Some t
+      | _ -> None in
+    let v, first = hold_hidden fs loc "none_value" value.loc (as_bound (check_expr fs ?expected:item value)) in
+    (first :: pre) @ store fs loc place (a_name v.vname value.loc)
+  | None -> store fs loc target value
+
+and assign_item_ fs loc (target : A.expr) (value : A.expr) =
   let one s = [ mk_stmt s loc ] in
   match target.desc with
   | A.Subscript (dv, kx) when (match (check_expr fs dv).ty with TClass c -> is_typeddict c | _ -> false) ->

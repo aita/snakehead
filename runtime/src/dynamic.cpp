@@ -1233,13 +1233,23 @@ std::string builtin_names(std::string_view type)
     return names;
 }
 
-void attribute_error(const Any& a, std::string_view name)
+void missing_attribute(const Any& a, std::string_view name, const char* more)
 {
     if (builtin_attribute(a, name))   // one CPython has: never its AttributeError
         return type_error("'" + std::string(name) + "' of a " + quoted(a) + " is not supported in dynamic code yet");
     return raise_built(FaultKind::AttributeError, [&] {
-        return quoted(a) + " object has no attribute '" + std::string(name) + "'";
+        return quoted(a) + " object has no attribute '" + std::string(name) + "'" + more;
     });
+}
+void attribute_error(const Any& a, std::string_view name) { missing_attribute(a, name, ""); }
+// ... for a store: a value of a built-in type has no __dict__ to take it
+void attribute_store_error(const Any& a, std::string_view name)
+{
+    const std::string_view type = type_name(a);
+    for (const std::string_view plain : {"NoneType", "int", "float", "bool", "str", "bytes", "bytearray", "list", "tuple", "dict", "set", "frozenset", "range"})
+        if (type == plain)
+            return missing_attribute(a, name, " and no __dict__ for setting new attributes");
+    missing_attribute(a, name, "");
 }
 
 void no_setter(const Any& a, std::string_view name)
@@ -7207,7 +7217,7 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
         }
         if (dunder(x[0], "__delitem__"_site, x + 1, 1, r))
             return Any();
-        return type_error(quoted(x[0]) + " object doesn't support item deletion"), Any();
+        return type_error(quoted(x[0]) + " object " + no_item_deletion(type_name(x[0]), is_int(x[1]) || any_is_bool(x[1]))), Any();
     case Op::AsList: case Op::BoxList: return list_any(values_of(x[0]));
     case Op::Iter: return make_iter(x[0]);
     case Op::Next: {
@@ -7284,7 +7294,7 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
                 return "'method' object has no attribute '" + std::string(name) + "' and no __dict__ for setting new attributes";
             }), Any();
         if (has_table(x[0]) || known(x[0]) || is_seq(x[0]) || is_dict(x[0]) || is_set(x[0]) || is_func(x[0]))
-            return attribute_error(x[0], name), Any();
+            return attribute_store_error(x[0], name), Any();
         return not_yet(std::string("an attribute of a '") + type_name(x[0]) + "'"), Any();
     case Op::Call: {
         if (!spreads(name))

@@ -170,6 +170,13 @@ A method has copies where one class alone defines its name; one called on an `An
 The copies are made before the types are looked for, so the program is loaded again once they are known, which costs a program
 without such a function nothing. Of the hints written into a source (`snakehead annotate`) none come from copies.
 
+**What may be None** (`Types.may_be_none`). A field that starts as None and gets an object later is a `T | None`. In a
+dynamic module an attribute, a method call, an index, a call or an operator on one is that operation of T behind one test of
+None (`Hir.NotNone`), which raises CPython's error where CPython does: once the index, the arguments of a function
+or the other operand are evaluated. So no name becomes an `Any` for it; typed code keeps asking for the test. An operator
+whose operand is of a class stays as it was where the class's own method would be given the None, and a value of more
+types than `T | None` is not one of these.
+
 ## 3. What the program does not show
 
 Inference is sound for the values that reach a name through code the compiler sees. The rest:

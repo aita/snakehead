@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::dynamic_set_small_table {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::str;
+using py::Any, py::Int, py::Object, py::fn, py::list, py::str;
 
 }  // namespace snk::dynamic_set_small_table
 
@@ -43,8 +43,8 @@ struct K : Object {
 inline std::uint64_t hash_key(K* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(K* a, K* b) { return py::py_eq(a, b); }
 
-inline Any ACT{};
 inline Any LOG{};
+inline list<fn<void()>> ACT = list<fn<void()>>::of_object(nullptr);
 
 // L25: def show(a, b=""):
 SNK_SMALL void show(Any a, Any b = py::box(str("")));
@@ -64,8 +64,8 @@ void main();
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, ACT);
     py::trace(tracer, LOG);
+    py::trace(tracer, ACT);
 }
 
 // dynamic_set_small_table.py's top, which the initialisation runs.

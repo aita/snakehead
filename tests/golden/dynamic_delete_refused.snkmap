@@ -1,0 +1,35 @@
+snakehead-sourcemap 1
+file dynamic_delete_refused.cppm dynamic_delete_refused.py
+30 7 class P(NamedTuple):
+48 11 class C:
+g 103
+104 11 class C:
+file dynamic_delete_refused.impl.cpp dynamic_delete_refused.py
+34 7 class P(NamedTuple):
+f 35 50 7 _make
+53 15 def drop(o, k):
+57 16 del o[k]
+f 54 58 15 drop
+61 27 def store(o, v):
+66 28 o.zz = v
+f 62 67 27 store
+70 0 
+87 7 class P(NamedTuple):
+96 19 for v in (None, 5, "a", (1,), P(1), C(), 2.5, True, drop, {1}, range(3)):
+g 110
+111 19 for v in (None, 5, "a", (1,), P(1), C(), 2.5, True, drop, {1}, range(3)):
+128 20 for k in (0, "k", True):
+136 21 try:
+137 22 drop(v, k)
+l 137 139
+141 24 print(e)
+l 140 143
+155 31 for v in (None, 5, "a", (1,), C(), 2.5, True, {1}, [1], {"a": 1}, b"x"):
+179 32 try:
+180 33 store(v, 1)
+183 34 print(type(v).__name__, v.zz)
+l 180 188
+190 36 print(e)
+l 189 192
+f 71 195 1 <module>
+199 0 
