@@ -151,7 +151,7 @@ def _last_use(live: bytearray, /) -> bool: ...
 
 @final
 class memoryview:
-    __slots__ = ("_fixed", "_data", "_where", "_export", "_live", "_start", "_stop", "_kind", "_format", "_readonly", "_released", "_hash")
+    __slots__ = ("_fixed", "_data", "_where", "_export", "_live", "_start", "_stop", "_kind", "_format", "_readonly", "_released", "_hashed", "_hash")
 
     def __init__(self, object: bytes | bytearray | memoryview | Memory) -> None:
         self._fixed = b""
@@ -165,7 +165,8 @@ class memoryview:
         self._format = "B"
         self._readonly = True
         self._released = False
-        self._hash: int | None = None
+        self._hashed = False
+        self._hash = 0
         if isinstance(object, bytes):
             self._fixed = object
             self._stop = i64(len(object))
@@ -479,7 +480,7 @@ class memoryview:
 
     def __hash__(self) -> int:
         h = self._hash
-        if h is None:
+        if not self._hashed:
             self._check()
             if not self._readonly:
                 raise ValueError("cannot hash writable memoryview object")
@@ -489,6 +490,7 @@ class memoryview:
                 raise TypeError("unhashable type: 'bytearray'")
             h = hash(self.tobytes())
             self._hash = h
+            self._hashed = True
         return h
 
     # -- struct's reads and writes (Struct_expand): of bytes, whatever the items are

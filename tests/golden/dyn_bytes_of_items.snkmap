@@ -1,0 +1,20 @@
+snakehead-sourcemap 1
+file dyn_bytes_of_items.cppm dyn_bytes_of_items.py
+file dyn_bytes_of_items.impl.cpp dyn_bytes_of_items.py
+25 3 def f(row):
+33 4 a = bytes((row[0], 66))
+37 5 b = bytes([row[0], 1])
+41 6 c = bytearray((row[0], 67))
+45 7 print(a, b, c, bytes(row), bytes(x + 1 for x in row))
+l 49 59
+l 60 66
+f 26 70 3 f
+73 10 f([65, 66])
+85 11 for bad in ([300], ["a"]):
+92 12 try:
+94 13 f(bad)
+l 93 96
+98 15 print(type(e).__name__, e)
+l 97 102
+f 74 105 1 <module>
+109 10 f([65, 66])

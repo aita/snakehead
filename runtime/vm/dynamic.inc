@@ -22,6 +22,9 @@ void throw_text(std::string_view text)
 
 // raise KeyError(key): its args the key itself, as CPython's
 // a key as the runtime's Any (a tuple as the runtime's tuple, which its repr knows)
+#if SNAKEHEAD_VM_BORDER
+snakehead::Any key_any(Word key) { return argument_over(key); }
+#else
 snakehead::Any key_any(Word key)
 {
     if (any_kind(key) != A_OBJ || key.p == nullptr || !is_tuple_object(key.p))
@@ -31,6 +34,7 @@ snakehead::Any key_any(Word key)
         t.append(key_any(fields_of(key.p)[i]));
     return snakehead::Any::of_object(&snakehead::tuple_type, t.object());
 }
+#endif
 
 void throw_key(Word key)
 {
@@ -2362,15 +2366,15 @@ bool seq_compare(DOp op, Object* a, Object* b)
         return false;
     auto size = [](Object* o) { return is_tuple_object(o) ? tuple_size(o) : list_size(o); };
     auto at = [](Object* o, std::int64_t i) { return is_tuple_object(o) ? fields_of(o)[i] : any_of_element(o, i); };
-    const std::int64_t n = size(a), m = size(b);
     const CompareDepth depth;
     if (raised())
         return false;
-    for (std::int64_t i = 0; i < n && i < m; i++) {
+    for (std::int64_t i = 0; i < size(a) && i < size(b); i++) {   // (as they are now: an __eq__ may shorten one)
         const Word x = at(a, i), y = at(b, i);
         if (!any_equal(x, y))
             return !raised() && dyn_compare(op, x, y);
     }
+    const std::int64_t n = size(a), m = size(b);
     switch (op) {
     case DOp::Lt: return n < m;
     case DOp::Le: return n <= m;
@@ -2477,6 +2481,8 @@ Word dyn_binary(DOp op, Word a, Word b, bool inplace = false)
     Word out;
     if (binary_dunder_call(op, a, b, &out))
         return out;
+    SNAKEHEAD_VM_OWN(own_container, a);
+    SNAKEHEAD_VM_OWN(own_container, b);
     a = as_tuple_w(a);
     if (!raised())
         b = as_tuple_w(b);
@@ -2656,6 +2662,17 @@ int ranges_or_views_equal(Word a, Word b)
     return views(a, b) ? view_compare(DOp::Eq, a, b) : -1;
 }
 
+// Whether two objects are one to `is` by their value, as in PyPy: ints that are too large for a word, whose boxes come and go,
+// and the empty tuple and bytes
+bool same_value(Word a, Word b)
+{
+    if (any_kind(a) == A_INT)
+        return any_kind(b) == A_INT && is_intbox(a) && is_intbox(b) && any_Int(a) == any_Int(b);
+    if (any_kind(a) != A_OBJ || any_kind(b) != A_OBJ || a.p->type != b.p->type)
+        return false;
+    return is_tuple_object(a.p) ? tuple_size(a.p) == 0 && tuple_size(b.p) == 0 : a.p->type == &BytesObject::gc_type && bview(a).size == 0 && bview(b).size == 0;
+}
+
 bool dyn_compare(DOp op, Word a, Word b)
 {
     SNAKEHEAD_VM_DEFER((foreign(a) || foreign(b)) && op != DOp::Is && op != DOp::IsNot, defer_truth(op, {a, b}))
@@ -2665,7 +2682,7 @@ bool dyn_compare(DOp op, Word a, Word b)
             snakehead::dyn::check_same_list(other.p, static_cast<FieldListW*>(typed.p)->of);
     }
     if (op == DOp::Is || op == DOp::IsNot)
-        return (a.u == b.u || same_typebox(a, b) || (any_kind(a) == A_INT && any_kind(b) == A_INT && any_Int(a) == any_Int(b))   // (two big ones)
+        return (a.u == b.u || same_typebox(a, b) || same_value(a, b)
                 || (is_field_list(a) && is_field_list(b) && static_cast<FieldListW*>(a.p)->of == static_cast<FieldListW*>(b.p)->of))
             == (op == DOp::Is);
     if ((op == DOp::Eq || op == DOp::Ne) && a.u == b.u && is_set(a))   // s == s looks its elements up, as set_richcompare
@@ -4031,8 +4048,10 @@ Object* spread_args(const Word* first, std::uint32_t nfirst, const Word* x, Name
     const std::int64_t n = list_size(x[0].p);
     for (std::int64_t i = 0; i < n; i++)
         all.append(any_of_element(x[0].p, i));
-    SNAKEHEAD_VM_HOLD(x[1].p);
-    for (auto [k, v] : dict_a(x[1]).items()) {
+    Word named = x[1];
+    SNAKEHEAD_VM_OWN(own_mapping, named);
+    SNAKEHEAD_VM_HOLD(named.p);
+    for (auto [k, v] : dict_a(named).items()) {
         kws.push_back(as_str(k.w).view());
         all.append(v);
     }
@@ -4067,7 +4086,10 @@ Word spread_display(std::string_view name, const Word* x, std::uint32_t n)
                 at += 2;
                 continue;
             }
-            const Word m = x[at++];
+            Word m = x[at++];
+            SNAKEHEAD_VM_OWN(own_mapping, m);
+            if (raised())
+                return Word();
             if (is_dict_a(m) && !call) {   // (by the hashes it keeps)
                 d.update(dict_a(m));
                 if (raised())
@@ -4307,6 +4329,9 @@ Word index_of_value(const Word* args, std::uint32_t n)
 // d.update(other): another dict, or (key, value) pairs
 void dict_update(Word d, Word other)
 {
+    SNAKEHEAD_VM_OWN(own_mapping, other);
+    if (raised())
+        return;
     if (is_dict_w(other)) {
         if (is_dict_a(other) && is_dict_a(d) && (!is_dict_a_strs(d.p) || is_dict_a_strs(other.p))) {
             dict_a(d).update(dict_a(other));   // (by the hashes it keeps)
@@ -4401,6 +4426,7 @@ snakehead::Any shared_any(Word w)
 // A dict's keys and values by turns, for str.maketrans; None for another value
 snakehead::Any flat_dict(Word w)
 {
+    SNAKEHEAD_VM_OWN(own_mapping, w);
     if (any_kind(w) != A_OBJ || (!is_dict_a(w) && !is_dict_s(w.p)))
         return snakehead::Any();
     list<snakehead::Any> flat;
@@ -4459,7 +4485,10 @@ Word str_call(Word self, Word* args, std::uint32_t n, std::string_view name, con
 {
     const str s = as_str(self);
     if (name == "translate" && n == 2 && kws.empty()) {
-        const Word table = args[1];
+        Word table = args[1];
+        SNAKEHEAD_VM_OWN(own_mapping, table);
+        if (raised())
+            return Word();
         return of_str(str(snakehead::dyn::translate(s, [&](const snakehead::Any& code, snakehead::Any& to) {
             const Word k = from_any(code);
             if (is_dict_a(table)) {
@@ -5077,7 +5106,7 @@ void gen_ended(Word returned)
     auto* const stop = make<StopIteration>();
     if (any_kind(returned) != A_NONE) {
         tuple_of<snakehead::Any> args;
-        args.append(to_any(returned));
+        args.append(argument_over(returned));
         stop->args_ = snakehead::stored(stop, static_cast<Object*>(args.object()));
     }
     snakehead::raise(stop);
@@ -6247,6 +6276,15 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         if (n == 1 && any_kind(x[0]) == A_OBJ && is_frozenset_object(x[0].p))
             return x[0];
         return wp(freeze(n == 0 ? new_set() : set_of(x[0])));
+    }
+    if (name == "module_attribute")   // (m, name): a name that module m does not have
+        return throw_text<AttributeError>("module '" + std::string(as_str(x[0]).view()) + "' has no attribute '" + std::string(as_str(x[1]).view()) + "'"), Word();
+    if (name == "bytes_like") {   // a standard module's parameter `data`: the bytes of what holds bytes, as they are now
+        if (any_kind(x[0]) == A_OBJ && x[0].p->type == &BytesObject::gc_type)
+            return x[0];
+        if (any_kind(x[0]) == A_OBJ && x[0].p->type == &ByteArrayObject::gc_type)
+            return wbytes(bytes(std::string(bview(x[0]).view())));
+        return throw_text<TypeError>("a bytes-like object is required, not '" + std::string(any_type_name(x[0])) + "'"), Word();
     }
     if (name == "__clone__") {
         if (any_kind(x[0]) == A_OBJ && x[0].p->type == &ByteArrayObject::gc_type)

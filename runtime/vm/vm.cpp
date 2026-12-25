@@ -2006,6 +2006,11 @@ Word set_inplace(Word s, Word t, std::int64_t code)
 
 snakehead::Any to_any(Word w);
 Word from_any(const snakehead::Any& a);
+#if SNAKEHEAD_VM_BORDER
+snakehead::Any argument_over(Word w);   // (border.inc)
+#else
+#define argument_over(w) to_any(w)
+#endif
 
 // BaseException.__init__(self, *args) and an exception made with its arguments: args (a[1..n),
 // Anys) become e's (a[0]) args, a tuple of Anys of the shared runtime; none, (). The tuple is
@@ -2016,7 +2021,7 @@ void set_exception_args_from(Word* a, std::uint32_t n)
     if (n > 1) {
         tuple_of<snakehead::Any> t;
         for (std::uint32_t i = 1; i < n; i++)
-            t.append(to_any(a[i]));
+            t.append(argument_over(a[i]));
         args = t.object();
         // UnicodeEncodeError(encoding, object, start, end, reason): its own attributes too
         if (n == 6 && is_instance(static_cast<BaseException*>(a[0].p), &UnicodeError::descriptor))
@@ -3440,12 +3445,20 @@ Word list_of_foreign(Word v);
 bool step_foreign_dict(struct DynIter* it, Word* out);
 bool step_foreign_set(struct DynIter* it, Word* out);
 Word builtin_foreign(std::string_view spec, const Word* x, std::uint32_t n);
+Word own_mapping(Word m);
+Word own_container(Word w);
+bool foreign_list(Word w);
+Word back(const snakehead::Any& a);
 struct DynIter;
+// w as the VM's own from here on: a mapping that is read, and a container that the program's code may have been given meanwhile
+#define SNAKEHEAD_VM_OWN(make, w) static_cast<void>(w = make(w))
 #define SNAKEHEAD_VM_DEFER(is, ...) \
     if (is) [[unlikely]]             \
         return __VA_ARGS__;
 #else
 #define SNAKEHEAD_VM_DEFER(is, ...)
+#define SNAKEHEAD_VM_OWN(make, w) static_cast<void>(0)
+#define foreign_list(w) false
 #endif
 bool any_truth(Word w);
 inline std::int64_t tuple_size(const Object* o);
@@ -3497,8 +3510,12 @@ bool vm_exception_text(BaseException* e, bool as_repr, std::string* out)
     const auto& items = static_cast<ListObject<snakehead::Any>*>(e->args_)->items;
     bool own = false;
     for (const snakehead::Any& a : items)
+#if SNAKEHEAD_VM_BORDER
+        own = own || a.object() != nullptr;   // (the program's containers have a text of dynamic code's alone, too)
+#else
         if (a.object() != nullptr && is_own_object(a.object()))
             own = true;
+#endif
     if (!own)
         return false;
     const std::size_t n = items.size();
@@ -3913,9 +3930,9 @@ bool object_equal(Object* a, Object* b, bool direct = false)
     if (!c->dataclass_eq)
         return false;
     // field by field, as CPython 3.13's (self.x == other.x and ...): a field not set raises
-    // AttributeError where the comparison reaches it; one object in both is asked all the same
+    // AttributeError where the comparison reaches it; one object in both is asked all the same (but in a NamedTuple, a tuple)
     for (const std::uint32_t i : c->eq_fields) {
-        if (!unset_field_check(a, &i, 1) || !unset_field_check(b, &i, 1) || !equal(field_value(a, i), field_value(b, i), c->image, c->field_types[i], true))
+        if (!unset_field_check(a, &i, 1) || !unset_field_check(b, &i, 1) || !equal(field_value(a, i), field_value(b, i), c->image, c->field_types[i], !c->namedtuple))
             return false;
     }
     return true;
@@ -4187,6 +4204,9 @@ void init_typebox_class()
     typebox_class.field_offset = align8(sizeof(VObj));
     typebox_class.gctype.trace = [](snakehead::gc::Object*, Tracer&) noexcept {};
     typebox_class.gctype.extension = &snakehead::type_type;
+#if SNAKEHEAD_VM_BORDER
+    typebox_class.gctype.id = snakehead::detail::variant_type;   // (type_type is no type of objects: descriptor_of)
+#endif
 }
 
 inline bool is_typebox(Word w) { return anyw::is_ref(w) && w.p->type == &typebox_class.gctype; }
@@ -4574,6 +4594,10 @@ Word from_any(const snakehead::Any& a)
     case Kind::Float: return box_float(a.float_value());
     case Kind::Type: return box_type(a.type_value());
     default:
+#if SNAKEHEAD_VM_BORDER
+        if (a.object() != nullptr && a.type() != &BytesObject::descriptor)
+            return back(a);
+#endif
         if (a.type() == &snakehead::tuple_type) {   // the runtime's tuple (a KeyError's key): the VM's
             const auto items = list<snakehead::Any>::of_object(static_cast<ListObject<snakehead::Any>*>(a.object()));
             const std::int64_t n = items.size().value();
@@ -5215,7 +5239,7 @@ bool any_isinstance(Word w, const Image* im, bool cls, std::uint32_t what)
     case T_BOOL: return k == A_BOOL;
     case T_NONE: return k == A_NONE;
     case T_STR: { Word x; return k == A_OBJ && (w.p->type == &StrObject::gc_type || enum_prim(w, true, &x)); }
-    case T_LIST: return k == A_OBJ && is_list_object(w.p);
+    case T_LIST: return k == A_OBJ && (is_list_object(w.p) || foreign_list(w));
     case T_DICT: return k == A_OBJ && is_dict_object(w.p);
     case T_ENUM: { const EnumBox* e = enum_box(w); return (e != nullptr && e->im == im && e->t == what) || enum_twin_position(w, im, what) >= 0; }
     case T_TUPOF:
@@ -5291,6 +5315,13 @@ bool any_unbox(Word w, const Image* im, bool cls, std::uint32_t what, bool narro
                 : &ListObject<Object*>::gc_type;
             // (or, of a fixed-width type, at its width)
             const snakehead::gc::Type* narrow = im->types[what].b != 0 ? list_type_of(static_cast<int>(im->types[what].b)) : want;
+#if SNAKEHEAD_VM_BORDER
+            if (e == T_ANY && k == A_OBJ && foreign_list(w)) {   // (the program's list of Anys as it is; a typed one's items now)
+                *out = w.p->type == &ListObject<snakehead::Any>::gc_type ? w : list_of_foreign(w);
+                ok = true;
+                break;
+            }
+#endif
             if (k == A_OBJ && is_typed_ref(w.p))
                 w = wp(want == &ListObject<Word>::gc_type ? any_list_of(w.p) : typed_ref_of(w.p));
             ok = k == A_OBJ && (plain_type(w.p) == want || plain_type(w.p) == narrow || is_any_list(w.p));   // (or a list of dynamic code)
@@ -7748,7 +7779,7 @@ SNAKEHEAD_VM_HOT LoopEnd dispatch(int stop)
                     const Word boxed = box_as(v, g->fn->image, gt - 1);
                     if (boxed.u != 0) {   // (an Optional's None: no value)
                         tuple_of<snakehead::Any> args;
-                        args.append(to_any(boxed));
+                        args.append(argument_over(boxed));
                         stop_exc->args_ = shaded(static_cast<Object*>(args.object()));
                     }
                 }
@@ -8741,11 +8772,11 @@ int run(Image* image, bool program)
     const StackTop top;   // (what this holds while a dropped generator's cleanup runs)
 #endif
     exit_asked = false;
+    own_register_file();   // (also of a program with nothing at its top: a host calls its functions)
     if (image->entry == nullptr)
         return 0;
     if (program)
         set_stand_alone();
-    own_register_file();
     nframes = 0;
     if (!push_frame(image->entry, regs, 0)) {
         take_raised();

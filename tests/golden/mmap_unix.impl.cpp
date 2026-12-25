@@ -149,17 +149,19 @@ void made(Int fd)
 void dropped(Int fd)
 {
     SNK_DEF("dropped", 31, void);
-    SNK_ROOTS(fd, (::snk::mmap::mmap*) mmap_1, (::snk::snakehead_memoryview::memoryview*) parts,
+    SNK_ROOTS(fd, (py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj,
+            (::snk::mmap::mmap*) mmap_1, (::snk::snakehead_memoryview::memoryview*) parts,
             (::snk::snakehead_memoryview::memoryview*) _part_1,
             (::snk::snakehead_memoryview::memoryview*) cast_1, (Int) _item_1,
             (::snk::snakehead_memoryview::memoryview*) _part_2);
 
+    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;  SNK_KEEP(memoryview_obj);
     // L32: parts = memoryview(mmap.mmap(fd, 0))   # (never closed: parts of it are let go of)
     ::snk::mmap::mmap* mmap_1 = py::init_rooted(py::make<::snk::mmap::mmap>(), fd, 0,
             Optional<Int>{py::nothing}, Optional<Int>{py::nothing}, ::snk::mmap::ACCESS_DEFAULT, 0);
             SNK_KEEP(mmap_1); SNK_DROP(fd); SNK_CHECK_GC(32);
     ::snk::snakehead_memoryview::memoryview* parts =
-            py::init_rooted(py::make<::snk::snakehead_memoryview::memoryview>(),
+            py::init_rooted(memoryview_obj.make(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<0>, mmap_1});
             SNK_KEEP(parts); SNK_DROP(mmap_1); SNK_CHECK_GC(32);

@@ -248,7 +248,9 @@ Any lambda_closure_2::operator()()
 void parts(::snk::snakehead_memoryview::memoryview* v)
 {
     SNK_DEF("parts", 36, void);
-    SNK_ROOTS(v, (::snk::snakehead_memoryview::memoryview*) c,
+    SNK_ROOTS(v, (py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj,
+            (py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj_1,
+            (::snk::snakehead_memoryview::memoryview*) c,
             (::snk::snakehead_memoryview::memoryview*) _part_1, (list<Int>) tolist_1,
             (::snk::snakehead_memoryview::memoryview*) _part_2, (bytes) tobytes_1,
             (::snk::snakehead_memoryview::memoryview*) _part_3, (list<Int>) tolist_2,
@@ -268,6 +270,9 @@ void parts(::snk::snakehead_memoryview::memoryview* v)
             (Int) index_1, (Int) count_1, (::snk::snakehead_memoryview::memoryview*) self_1,
             (Int) index_2);
 
+    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;  SNK_KEEP(memoryview_obj);
+    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj_1;
+            SNK_KEEP(memoryview_obj_1);
     ::snk::snakehead_memoryview::memoryview* c = v->cast("I");  SNK_KEEP(c); SNK_CHECK_GC(37);
     // L38: print(c[1:3].tolist(), c[1:3].tobytes(), c[-1:].tolist(), c[2:1].tolist(),
     //         c[1:][1:].tolist(), c[1:3].cast("B").tolist())
@@ -333,14 +338,14 @@ void parts(::snk::snakehead_memoryview::memoryview* v)
     // L40: print(memoryview(c).format, memoryview(c)[1] == c[1], c.toreadonly().format, c.readonly,
     //         c.contiguous)
     ::snk::snakehead_memoryview::memoryview* memoryview_1 =
-            py::init_rooted(py::make<::snk::snakehead_memoryview::memoryview>(),
+            py::init_rooted(memoryview_obj.make(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<3>, c});
             SNK_KEEP(memoryview_1); SNK_CHECK_GC(40);
     str format_1 = memoryview_1->format();
             SNK_KEEP(format_1); SNK_DROP(memoryview_1); SNK_CHECK(40);
     ::snk::snakehead_memoryview::memoryview* memoryview_2 =
-            py::init_rooted(py::make<::snk::snakehead_memoryview::memoryview>(),
+            py::init_rooted(memoryview_obj_1.make(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<3>, c});
             SNK_KEEP(memoryview_2); SNK_CHECK_GC(40);
@@ -519,12 +524,15 @@ Any lambda_closure_11::operator()()
 Any lambda_closure_12::operator()()
 {
     SNK_DEF("<lambda>", 74, Any);
+    SNK_ROOTS((py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj,
+            (::snk::snakehead_memoryview::memoryview*) v,
+            (::snk::snakehead_memoryview::memoryview*) memoryview_1);
 
+    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;  SNK_KEEP(memoryview_obj);
     // L74: put(c, memoryview(b"abcd").cast("i"))
-    ::snk::snakehead_memoryview::memoryview* v = c->value;
-            SNK_ROOTS(v, (::snk::snakehead_memoryview::memoryview*) memoryview_1);
+    ::snk::snakehead_memoryview::memoryview* v = c->value;  SNK_KEEP(v);
     ::snk::snakehead_memoryview::memoryview* memoryview_1 =
-            py::init_rooted(py::make<::snk::snakehead_memoryview::memoryview>(),
+            py::init_rooted(memoryview_obj.make(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<2>,
             py::bytes_literal<"abcd">()});  SNK_KEEP(memoryview_1); SNK_CHECK_GC(74);
@@ -559,12 +567,15 @@ Any lambda_closure_13::operator()()
 Any lambda_closure_14::operator()()
 {
     SNK_DEF("<lambda>", 76, Any);
+    SNK_ROOTS((py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj,
+            (::snk::snakehead_memoryview::memoryview*) v,
+            (::snk::snakehead_memoryview::memoryview*) memoryview_1);
 
+    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;  SNK_KEEP(memoryview_obj);
     // L76: put(c, memoryview(b"abcdefgh").cast("I"))
-    ::snk::snakehead_memoryview::memoryview* v = c->value;
-            SNK_ROOTS(v, (::snk::snakehead_memoryview::memoryview*) memoryview_1);
+    ::snk::snakehead_memoryview::memoryview* v = c->value;  SNK_KEEP(v);
     ::snk::snakehead_memoryview::memoryview* memoryview_1 =
-            py::init_rooted(py::make<::snk::snakehead_memoryview::memoryview>(),
+            py::init_rooted(memoryview_obj.make(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<2>,
             py::bytes_literal<"abcdefgh">()});  SNK_KEEP(memoryview_1); SNK_CHECK_GC(76);
@@ -616,15 +627,23 @@ void stores(bytearray a)
             py::make<py::Cell<::snk::snakehead_memoryview::memoryview*>>();
     py::Cell<Int>* low = py::make<py::Cell<Int>>();
     py::Cell<Int>* high = py::make<py::Cell<Int>>();
-            SNK_ROOTS(a, c, low, high, (::snk::snakehead_memoryview::memoryview*) v,
-                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
-                    (std::pair<Int, Int>) value_1, (py::shadow::ErasedWide) held_3, (Int) _item_1,
-                    (Int) _item_2, (Int) _item_3,
+            SNK_ROOTS(a, c, low, high,
+                    (py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj,
+                    (py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj_1,
+                    (py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj_2,
+                    (::snk::snakehead_memoryview::memoryview*) v, (py::shadow::ErasedWide) held,
+                    (py::shadow::ErasedWide) held_2, (std::pair<Int, Int>) value_1,
+                    (py::shadow::ErasedWide) held_3, (Int) _item_1, (Int) _item_2, (Int) _item_3,
                     (::snk::snakehead_memoryview::memoryview*) memoryview_1,
                     (::snk::snakehead_memoryview::memoryview*) memoryview_2,
                     (::snk::snakehead_memoryview::memoryview*) ro);
+    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;  SNK_KEEP(memoryview_obj);
+    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj_1;
+            SNK_KEEP(memoryview_obj_1);
+    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj_2;
+            SNK_KEEP(memoryview_obj_2);
     ::snk::snakehead_memoryview::memoryview* v =
-            py::init_rooted(py::make<::snk::snakehead_memoryview::memoryview>(),
+            py::init_rooted(memoryview_obj.make(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<1>, a});
             SNK_KEEP(v); SNK_CHECK_GC(56);
@@ -684,7 +703,7 @@ void stores(bytearray a)
     c->value = py::stored<::snk::snakehead_memoryview::memoryview*>(c, cast_2);  SNK_CHECK(68);
     // L69: c[:1] = memoryview(b"abcd").cast("I")
     ::snk::snakehead_memoryview::memoryview* memoryview_1 =
-            py::init_rooted(py::make<::snk::snakehead_memoryview::memoryview>(),
+            py::init_rooted(memoryview_obj_1.make(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<2>,
             py::bytes_literal<"abcd">()});  SNK_KEEP(memoryview_1); SNK_CHECK_GC(69);
@@ -711,7 +730,7 @@ void stores(bytearray a)
     memoryview_cast::error("too long", lambda_closure_14{c});  SNK_CHECK(76);
     // L77: ro = memoryview(b"abcd").cast("H")
     ::snk::snakehead_memoryview::memoryview* memoryview_2 =
-            py::init_rooted(py::make<::snk::snakehead_memoryview::memoryview>(),
+            py::init_rooted(memoryview_obj_2.make(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<2>,
             py::bytes_literal<"abcd">()});  SNK_KEEP(memoryview_2); SNK_CHECK_GC(77);
@@ -739,24 +758,47 @@ Any lambda_closure_18::operator()()
 void equal()
 {
     SNK_DEF("equal", 85, void);
+    SNK_ROOTS((py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj,
+            (py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj_1,
+            (py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj_2,
+            (py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj_3,
+            (py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj_4,
+            (py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj_5,
+            (py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj_6,
+            (py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj_7, (list<Int>) comp,
+            (bytearray) tmp_1, (bytearray) tmp_2, (bytearray) a,
+            (::snk::snakehead_memoryview::memoryview*) memoryview_1,
+            (::snk::snakehead_memoryview::memoryview*) i,
+            (::snk::snakehead_memoryview::memoryview*) memoryview_2,
+            (::snk::snakehead_memoryview::memoryview*) one,
+            (::snk::snakehead_memoryview::memoryview*) memoryview_3,
+            (::snk::snakehead_memoryview::memoryview*) memoryview_4,
+            (::snk::snakehead_memoryview::memoryview*) cast_2,
+            (::snk::snakehead_memoryview::memoryview*) memoryview_5,
+            (::snk::snakehead_memoryview::memoryview*) memoryview_6,
+            (::snk::snakehead_memoryview::memoryview*) memoryview_7,
+            (::snk::snakehead_memoryview::memoryview*) memoryview_8,
+            (::snk::snakehead_memoryview::memoryview*) cast_4, (Int) tmp_3,
+            (::snk::snakehead_memoryview::memoryview*) _part_1, (Int) snk_u_2,
+            (::snk::snakehead_memoryview::memoryview*) _part_2, (Int) tmp_4, (Int) _item_1);
 
+    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;  SNK_KEEP(memoryview_obj);
+    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj_1;
+            SNK_KEEP(memoryview_obj_1);
+    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj_2;
+            SNK_KEEP(memoryview_obj_2);
+    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj_3;
+            SNK_KEEP(memoryview_obj_3);
+    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj_4;
+            SNK_KEEP(memoryview_obj_4);
+    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj_5;
+            SNK_KEEP(memoryview_obj_5);
+    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj_6;
+            SNK_KEEP(memoryview_obj_6);
+    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj_7;
+            SNK_KEEP(memoryview_obj_7);
     // L86: a = bytearray(range(250, 256)) + bytearray(10)
-    list<Int> comp;
-            SNK_ROOTS(comp, (bytearray) tmp_1, (bytearray) tmp_2, (bytearray) a,
-                    (::snk::snakehead_memoryview::memoryview*) memoryview_1,
-                    (::snk::snakehead_memoryview::memoryview*) i,
-                    (::snk::snakehead_memoryview::memoryview*) memoryview_2,
-                    (::snk::snakehead_memoryview::memoryview*) one,
-                    (::snk::snakehead_memoryview::memoryview*) memoryview_3,
-                    (::snk::snakehead_memoryview::memoryview*) memoryview_4,
-                    (::snk::snakehead_memoryview::memoryview*) cast_2,
-                    (::snk::snakehead_memoryview::memoryview*) memoryview_5,
-                    (::snk::snakehead_memoryview::memoryview*) memoryview_6,
-                    (::snk::snakehead_memoryview::memoryview*) memoryview_7,
-                    (::snk::snakehead_memoryview::memoryview*) memoryview_8,
-                    (::snk::snakehead_memoryview::memoryview*) cast_4, (Int) tmp_3,
-                    (::snk::snakehead_memoryview::memoryview*) _part_1, (Int) snk_u_2,
-                    (::snk::snakehead_memoryview::memoryview*) _part_2, (Int) tmp_4, (Int) _item_1);
+    list<Int> comp;  SNK_KEEP(comp);
     for (std::int64_t elt = 250; elt < 256; elt++) {  SNK_GC();
         comp.append(py::small(elt));
     }
@@ -765,7 +807,7 @@ void equal()
     bytearray a = tmp_1 + tmp_2;  SNK_KEEP(a); SNK_DROP(tmp_1, tmp_2); SNK_GC();
     // L87: i = memoryview(a).cast("I")
     ::snk::snakehead_memoryview::memoryview* memoryview_1 =
-            py::init_rooted(py::make<::snk::snakehead_memoryview::memoryview>(),
+            py::init_rooted(memoryview_obj.make(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<1>, a});
             SNK_KEEP(memoryview_1); SNK_CHECK_GC(87);
@@ -773,7 +815,7 @@ void equal()
             SNK_KEEP(i); SNK_DROP(memoryview_1); SNK_CHECK(87);
     // L88: one = memoryview(b"\x01\0\0\0").cast("I")
     ::snk::snakehead_memoryview::memoryview* memoryview_2 =
-            py::init_rooted(py::make<::snk::snakehead_memoryview::memoryview>(),
+            py::init_rooted(memoryview_obj_1.make(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<2>,
             py::bytes_literal<"\001\000\000\000">()});  SNK_KEEP(memoryview_2); SNK_CHECK_GC(88);
@@ -787,7 +829,7 @@ void equal()
     bool _same_as_left_1 = i->_same_as_left(
             std::variant<bytearray, bytes>{std::in_place_index<0>, a});  SNK_CHECK(89);
     ::snk::snakehead_memoryview::memoryview* memoryview_3 =
-            py::init_rooted(py::make<::snk::snakehead_memoryview::memoryview>(),
+            py::init_rooted(memoryview_obj_2.make(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<1>, a});
             SNK_KEEP(memoryview_3); SNK_CHECK_GC(89);
@@ -795,20 +837,20 @@ void equal()
             SNK_DROP(memoryview_3); SNK_CHECK(89);
     bool eq_2 = i->eq_(cast_1);  SNK_CHECK(89);
     ::snk::snakehead_memoryview::memoryview* memoryview_4 =
-            py::init_rooted(py::make<::snk::snakehead_memoryview::memoryview>(),
+            py::init_rooted(memoryview_obj_3.make(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<1>, a});
             SNK_KEEP(memoryview_4); SNK_CHECK_GC(89);
     ::snk::snakehead_memoryview::memoryview* cast_2 = memoryview_4->cast("b");
             SNK_KEEP(cast_2); SNK_DROP(memoryview_4); SNK_CHECK(89);
     ::snk::snakehead_memoryview::memoryview* memoryview_5 =
-            py::init_rooted(py::make<::snk::snakehead_memoryview::memoryview>(),
+            py::init_rooted(memoryview_obj_4.make(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<1>, a});
             SNK_KEEP(memoryview_5); SNK_CHECK_GC(89);
     bool eq_3 = cast_2->eq_(memoryview_5);  SNK_DROP(cast_2, memoryview_5); SNK_CHECK(89);
     ::snk::snakehead_memoryview::memoryview* memoryview_6 =
-            py::init_rooted(py::make<::snk::snakehead_memoryview::memoryview>(),
+            py::init_rooted(memoryview_obj_5.make(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<2>, bytes::of_view(a)});
             SNK_KEEP(memoryview_6); SNK_CHECK_GC(89);
@@ -818,7 +860,7 @@ void equal()
     py::print(eq_1, _same_bytes_1, _same_as_left_1, eq_2, eq_3, eq_4);  SNK_GC();
     // L90: print(one == memoryview(b"\x01"), one == b"\x01", one == b"\x01\0\0\0", one != b"\x01")
     ::snk::snakehead_memoryview::memoryview* memoryview_7 =
-            py::init_rooted(py::make<::snk::snakehead_memoryview::memoryview>(),
+            py::init_rooted(memoryview_obj_6.make(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<2>,
             py::bytes_literal<"\001">()});  SNK_KEEP(memoryview_7); SNK_CHECK_GC(90);
@@ -835,7 +877,7 @@ void equal()
     py::print(eq_5, _same_bytes_2, _same_bytes_3, !_same_bytes_4);  SNK_GC();
     // L91: print(hash(memoryview(b"ab").cast("b")) == hash(b"ab"))
     ::snk::snakehead_memoryview::memoryview* memoryview_8 =
-            py::init_rooted(py::make<::snk::snakehead_memoryview::memoryview>(),
+            py::init_rooted(memoryview_obj_7.make(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<2>,
             py::bytes_literal<"ab">()});  SNK_KEEP(memoryview_8); SNK_CHECK_GC(91);
@@ -869,21 +911,29 @@ void equal()
 void main()
 {
     SNK_DEF("main", 96, void);
+    SNK_ROOTS((py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj,
+            (py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj_1,
+            (py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj_2, (list<Int>) comp,
+            (bytearray) a, (::snk::snakehead_memoryview::memoryview*) memoryview_1,
+            (list<Int>) comp_2, (bytes) tmp_1,
+            (::snk::snakehead_memoryview::memoryview*) memoryview_2,
+            (::snk::snakehead_memoryview::memoryview*) memoryview_3,
+            (::snk::snakehead_memoryview::memoryview*) memoryview_4);
 
+    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;  SNK_KEEP(memoryview_obj);
+    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj_1;
+            SNK_KEEP(memoryview_obj_1);
+    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj_2;
+            SNK_KEEP(memoryview_obj_2);
     // L97: a = bytearray(range(1, 17))
-    list<Int> comp;
-            SNK_ROOTS(comp, (bytearray) a, (::snk::snakehead_memoryview::memoryview*) memoryview_1,
-                    (list<Int>) comp_2, (bytes) tmp_1,
-                    (::snk::snakehead_memoryview::memoryview*) memoryview_2,
-                    (::snk::snakehead_memoryview::memoryview*) memoryview_3,
-                    (::snk::snakehead_memoryview::memoryview*) memoryview_4);
+    list<Int> comp;  SNK_KEEP(comp);
     for (std::int64_t elt = 1; elt < 17; elt++) {  SNK_GC();
         comp.append(py::small(elt));
     }
     bytearray a = bytearray::of_ints(comp);  SNK_KEEP(a); SNK_DROP(comp); SNK_CHECK_GC(97);
     // L98: kinds(memoryview(a))
     ::snk::snakehead_memoryview::memoryview* memoryview_1 =
-            py::init_rooted(py::make<::snk::snakehead_memoryview::memoryview>(),
+            py::init_rooted(memoryview_obj.make(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<1>, a});
             SNK_KEEP(memoryview_1); SNK_CHECK_GC(98);
@@ -895,14 +945,14 @@ void main()
     }
     bytes tmp_1 = bytes::of_ints(comp_2);  SNK_KEEP(tmp_1); SNK_DROP(comp_2); SNK_CHECK_GC(99);
     ::snk::snakehead_memoryview::memoryview* memoryview_2 =
-            py::init_rooted(py::make<::snk::snakehead_memoryview::memoryview>(),
+            py::init_rooted(memoryview_obj_1.make(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<2>, tmp_1});
             SNK_KEEP(memoryview_2); SNK_DROP(tmp_1); SNK_CHECK_GC(99);
     memoryview_cast::kinds(memoryview_2);  SNK_DROP(memoryview_2); SNK_CHECK(99);
     // L100: parts(memoryview(a))
     ::snk::snakehead_memoryview::memoryview* memoryview_3 =
-            py::init_rooted(py::make<::snk::snakehead_memoryview::memoryview>(),
+            py::init_rooted(memoryview_obj_2.make(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<1>, a});
             SNK_KEEP(memoryview_3); SNK_CHECK_GC(100);

@@ -195,7 +195,7 @@ bool module_getattr(Word w, std::string_view name, Word* out)
         default: break;
         }
     }
-    if (ModuleEntry* const x = module_named(m->name + "." + std::string(name)); x != nullptr && x->imported) {   // a package's module
+    if (ModuleEntry* const x = module_named(m->name + "." + std::string(name)); x != nullptr && (x->imported || (x->im == nullptr && x->shown))) {   // a package's module
         *out = module_object(x);
         return true;
     }
@@ -388,6 +388,10 @@ Word import_module(const std::string& name, bool first)
             next->imported = next->running = true;
             if (next->init != nullptr)
                 (void)call_function(next->init, nullptr, 0);
+#if SNAKEHEAD_VM_BORDER
+            if (next->im == nullptr)
+                (void)given(next, "");   // (its top runs now, where the program has not imported it yet)
+#endif
             next->running = false;
             if (raised()) {
                 next->imported = false;   // (CPython forgets it too: the next import runs it again)
@@ -428,7 +432,6 @@ void provide_module(const str& name, const str& names, const snakehead::Any& get
 {
     auto* const m = new ModuleEntry;
     m->name = name.text();
-    m->imported = true;
     m->shown = !get.is_none();
     m->get = get;
     const std::string_view given = names.view();

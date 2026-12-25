@@ -1737,7 +1737,7 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
     let compare ca cb =
       if (match b.ty with TOptional _ -> true | _ -> false) then
         (* b may be None, which no eq_ takes *)
-        let eq = C.Call (C.Id "snakehead::py_eq", [ ca; cb ]) in
+        let eq = C.Call (C.Id "snakehead::objects_eq", [ ca; cb ]) in
         if op = NotEq then C.Un ("!", eq) else eq
       else
       match find_method c "__eq__" with
@@ -2414,7 +2414,9 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
   match callee with
   | Builtin { bk = DictLit | SetLit; _ } when Semantic.Cpp_shape.is_table e -> ([], table fx sx e, KNone)
   | Builtin { bk = EnumOf _ | EnumNamed _ | StoreFixed _ | WrapFixed _; _ } -> lexpr_k fx sx e   (* checked where they are *)
-  | Builtin { info = { bcall = CFunc "snakehead::int_text"; _ }; _ } when machine64 fx.place (List.hd args) -> lexpr_k fx sx (List.hd args)
+  (* (not where it is tested, as Cpp_shape.needs_pre has it: a loop's body lowered again for bounds past 64 bits has a counter of any size) *)
+  | Builtin { info = { bcall = CFunc "snakehead::int_text"; _ }; _ }
+    when machine64 fx.place (List.hd args) && Semantic.Effects.call_raises e = [] -> lexpr_k fx sx (List.hd args)
   | Builtin { bk = Print _ | StrOf | ReprOf; _ } when List.exists is_u64_read args ->
     (* a u64 printed: to_text(std::uint64_t), the whole range *)
     lcall_k fx sx ~top { e with e = Call (callee, List.map u64_unread args, order) } callee (List.map u64_unread args) order

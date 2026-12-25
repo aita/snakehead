@@ -9,8 +9,18 @@
 
 using snakehead::Any;
 
-// The collector's types of the objects that came from the program: what the VM has no operation of its own for
-std::vector<const snakehead::gc::Type*> foreign_types;
+// Whether o is one of the VM's own kinds, or one of the runtime's that it has operations for: all that is not is the program's
+bool own_kind(const Object* o)
+{
+    const auto* const t = o->type;
+    if (is_instance(o, &BaseException::descriptor)) {   // (a class of the program's has fields of its own)
+        const Descriptor* const d = descriptor_of(o);
+        return t->trace == trace_vobj || d->module == nullptr || std::string_view(d->module) == "builtins";
+    }
+    return t == &StrObject::gc_type || t == &BytesObject::gc_type || t == &snakehead::ByteArrayObject::gc_type || t->trace == trace_vobj || t->trace == trace_words
+           || t->trace == trace_dyniter || t->trace == trace_nothing || t == &gen_class_gctype() || t == &fn_class_gctype() || t == &intbox_class.gctype || is_typebox(o)
+           || is_own_object(o) || is_list_object(o) || is_array(o);
+}
 const snakehead::gc::Type *last_foreign = nullptr, *last_own = nullptr;   // the last one asked about of each
 
 // A class of the program's, as a value: none of a loaded image's, and no built-in
@@ -30,7 +40,9 @@ bool foreign(Word w)
         return true;
     if (is_typebox(w))
         return foreign_class(reinterpret_cast<const Descriptor*>(fields_of(w.p)[0].p));
-    const bool is = std::find(foreign_types.begin(), foreign_types.end(), t) != foreign_types.end();
+    if (dview_kind(w.p) >= 0)   // (made before its dict went over: the runtime has the operations of one, over() makes it)
+        return foreign(fields_of(w.p)[0]);
+    const bool is = !own_kind(w.p);
     (is ? last_foreign : last_own) = t;
     return is;
 }
@@ -481,21 +493,19 @@ void file_class(const VClass* c)
 
 // -- values ----------------------------------------------------------------------------------
 
-// The tuples of one crossing that went over already: one that a list in it holds is one tuple there too
+// One crossing. A container has its new form at once, and what it holds follows (`rest`), so that no depth of nesting takes the
+// C stack. (No collection runs meanwhile.) copies: the tuples and frozensets that went over already: one that is there twice is
+// one object there too.
 struct Crossing {
-    std::vector<std::pair<const Object*, Object*>> tuples;
+    std::unordered_map<const Object*, Object*> copies;
+    struct Rest {
+        void (*fill)(Object* to, Object* from, Crossing& c);
+        Object *to, *from;
+    };
+    std::vector<Rest> rest;
 };
 Any over(Word w, Crossing& c);
 bool is_vm_generator(const Object* o) { return o->type == &VmIterator::gc_type && static_cast<const VmIterator*>(o)->of->type == &gen_class_gctype(); }
-
-// A container that went over: its type is the program's from now on (also where it never comes back)
-void note_foreign(const snakehead::gc::Type* t)
-{
-    if (std::find(foreign_types.begin(), foreign_types.end(), t) != foreign_types.end())
-        return;
-    foreign_types.push_back(t);
-    last_own = nullptr;
-}
 
 // Whether w may go over with all that it holds, asked before anything of it changes its form: a list half converted would lose
 // what cannot. Not while the VM works on a container of them (Holding), and not one that typed code of the module holds.
@@ -557,18 +567,19 @@ bool can_go(Word w)
 }
 
 static_assert(sizeof(ListObject<Word>) == sizeof(ListObject<Any>));
-// A list of the VM's becomes the runtime's list[Any]. (Its type first: it may hold itself. What it held stays in a list
-// of the VM's meanwhile, for the collector.)
+// A list of the VM's becomes the runtime's list[Any]. What it held is in a list of the VM's meanwhile.
 Any list_over(Object* o, Crossing& c)
 {
     const list<Word> held;
     held.object()->items.swap(static_cast<ListObject<Word>*>(o)->items);
     o->type = &ListObject<Any>::gc_type;
-    note_foreign(o->type);
-    const auto l = list<Any>::of_object(static_cast<ListObject<Any>*>(o));
-    for (std::int64_t i = 0; i < held.size().value(); i++)
-        l.append(over(held.unchecked(i), c));
-    return snakehead::box(l);
+    c.rest.push_back({[](Object* to, Object* from, Crossing& k) {
+                          const auto l = list<Any>::of_object(static_cast<ListObject<Any>*>(to));
+                          for (const Word& w : static_cast<ListObject<Word>*>(from)->items)
+                              l.append(over(w, k));
+                      },
+                      o, held.object()});
+    return snakehead::box(list<Any>::of_object(static_cast<ListObject<Any>*>(o)));
 }
 
 // (a table holds the addresses of its blocks and counts: it moves as its bytes)
@@ -590,12 +601,15 @@ Any dict_over(Object* o, Crossing& c)
     auto& from = held.object()->table;
     swap_tables(from, static_cast<VDictA*>(o)->table);
     dict_begin(o);
-    note_foreign(o->type);
-    for (std::size_t i = 0; i < from.entries.size(); i++) {
-        const auto e = from.entries[i];
-        dict_entry(o, e.live ? over(e.key.w, c) : Any(), e.live ? over(e.value, c) : Any(), e.live, e.hash);
-    }
-    dict_end(o, {&from.index, from.used, from.spent, from.front, from.changes});
+    c.rest.push_back({[](Object* to, Object* of, Crossing& k) {
+                          auto& t = static_cast<VDictA*>(of)->table;
+                          for (std::size_t i = 0; i < t.entries.size(); i++) {
+                              const auto e = t.entries[i];
+                              dict_entry(to, e.live ? over(e.key.w, k) : Any(), e.live ? over(e.value, k) : Any(), e.live, e.hash);
+                          }
+                          dict_end(to, {&t.index, t.used, t.spent, t.front, t.changes});
+                      },
+                      o, held.object()});
     return Any::of_object(descriptor_of(o), o);
 }
 // A dict of strs (a function's **kwargs), whose values are Anys
@@ -606,19 +620,22 @@ Any str_dict_over(Object* o, Crossing& c)
     swap_tables(from, static_cast<VDictS*>(o)->table);
     auto* const d = static_cast<DictObject<str, Any>*>(o);
     d->type = &DictObject<str, Any>::gc_type;
-    note_foreign(d->type);
-    auto& to = d->table;
-    for (std::size_t i = 0; i < from.entries.size(); i++) {
-        const auto e = from.entries[i];
-        to.entries.push_back({snakehead::stored(o, e.key), snakehead::stored(o, e.live ? over(e.value, c) : Any()), e.live});
-    }
-    to.index.swap(from.index);
-    Tracer barrier;
-    to.index.trace_buffer(barrier);
-    to.used = from.used;
-    to.size = from.size;
-    to.filled = from.filled;
-    to.front = from.front;
+    c.rest.push_back({[](Object* made, Object* of, Crossing& k) {
+                          auto& to = static_cast<DictObject<str, Any>*>(made)->table;
+                          auto& t = static_cast<VDictS*>(of)->table;
+                          for (std::size_t i = 0; i < t.entries.size(); i++) {
+                              const auto e = t.entries[i];
+                              to.entries.push_back({snakehead::stored(made, e.key), snakehead::stored(made, e.live ? over(e.value, k) : Any()), e.live});
+                          }
+                          to.index.swap(t.index);
+                          Tracer barrier;
+                          to.index.trace_buffer(barrier);
+                          to.used = t.used;
+                          to.size = t.size;
+                          to.filled = t.filled;
+                          to.front = t.front;
+                      },
+                      o, held.object()});
     return snakehead::box(snakehead::dict<str, Any>::of_object(d));
 }
 static_assert(sizeof(VDictS) == sizeof(DictObject<str, Any>));
@@ -629,20 +646,21 @@ Any set_over(Object* o, Crossing& c)
     using namespace snakehead::dyn::border;
     const bool frozen = is_frozenset_object(o);
     Object* const to = frozen ? new_set() : o;
-    Object* const table = sf(o)[SF_TABLE].p;
-    const std::uint64_t mask = sf(o)[SF_MASK].u, finger = sf(o)[SF_FINGER].u;
-    const std::int64_t fill = sf(o)[SF_FILL].i, used = set_used(o);
-    Object* const held = new_set();   // (the table's, for the collector)
-    shade_word(sf(held)[SF_TABLE] = wp(table));
-    sf(held)[SF_MASK].u = mask;
+    Object* const held = new_set();   // (the table's, and its counts)
+    shade_word(sf(held)[SF_TABLE] = sf(o)[SF_TABLE]);
+    for (const int f : {SF_MASK, SF_FILL, SF_USED, SF_FINGER})
+        sf(held)[f] = sf(o)[f];
     if (frozen)
-        c.tuples.push_back({o, to});
-    set_begin(to, mask + 1);
-    note_foreign(to->type);
-    for (std::uint64_t i = 0; i <= mask; i++)
-        if (const Word k = fields_of(table)[2 * i]; k.u != SLOT_EMPTY)
-            set_slot(to, i, k.u == SLOT_DUMMY ? Any() : over(k, c), fields_of(table)[2 * i + 1].i, k.u == SLOT_DUMMY);
-    set_end(to, fill, used, finger);
+        c.copies.emplace(o, to);
+    set_begin(to, sf(held)[SF_MASK].u + 1);
+    c.rest.push_back({[](Object* made, Object* of, Crossing& k) {
+                          const Word* const t = st(of);
+                          for (std::uint64_t i = 0; i <= sf(of)[SF_MASK].u; i++)
+                              if (const Word w = t[2 * i]; w.u != SLOT_EMPTY)
+                                  set_slot(made, i, w.u == SLOT_DUMMY ? Any() : over(w, k), t[2 * i + 1].i, w.u == SLOT_DUMMY);
+                          set_end(made, sf(of)[SF_FILL].i, set_used(of), sf(of)[SF_FINGER].u);
+                      },
+                      to, held});
     return set_value(to, frozen);
 }
 bool step_foreign_dict(DynIter* it, Word* out)
@@ -702,7 +720,7 @@ Any over(Word w, Crossing& c)
     if (any_kind(w) != A_OBJ || w.p == nullptr)
         return to_any(w);
     Object* const o = w.p;
-    if (foreign(w))
+    if (foreign(w) && dview_kind(o) < 0)
         return is_vm_generator(o) ? Any::of_object(&VmIterator::generator, o) : to_any(w);
     if (is_typebox(w)) {
         for (const auto& [name, k] : linker.classes)
@@ -724,19 +742,21 @@ Any over(Word w, Crossing& c)
     if (const int k = dview_kind(o); k >= 0)
         return snakehead::dyn::eval(DOp::CallMethod, k == 0 ? "keys" : k == 1 ? "values" : "items", {over(fields_of(o)[0], c)});
     if (is_set_object(o)) {
-        for (const auto& [from, to] : c.tuples)
-            if (from == o)
-                return snakehead::dyn::border::set_value(to, true);
+        if (const auto it = c.copies.find(o); it != c.copies.end())
+            return snakehead::dyn::border::set_value(it->second, true);
         return set_over(o, c);
     }
     if (is_tuple_object(o)) {
-        for (const auto& [from, to] : c.tuples)
-            if (from == o)
-                return Any::of_object(&snakehead::tuple_type, to);
-        list<Any> t;
-        c.tuples.push_back({o, t.object()});
-        for (std::int64_t i = 0; i < tuple_size(o); i++)
-            t.append(over(fields_of(o)[i], c));
+        if (const auto it = c.copies.find(o); it != c.copies.end())
+            return Any::of_object(&snakehead::tuple_type, it->second);
+        const list<Any> t;
+        c.copies.emplace(o, t.object());
+        c.rest.push_back({[](Object* to, Object* from, Crossing& k) {
+                              const auto made = list<Any>::of_object(static_cast<ListObject<Any>*>(to));
+                              for (std::int64_t i = 0; i < tuple_size(from); i++)
+                                  made.append(over(fields_of(from)[i], k));
+                          },
+                          t.object(), o});
         return Any::of_object(&snakehead::tuple_type, t.object());
     }
     if (const VClass* const k = is_module_object(w) ? class_of(o) : script_class(w)) {
@@ -745,14 +765,20 @@ Any over(Word w, Crossing& c)
     }
     if (is_own_object(o) || is_gen(w) || is_dyniter(w))
         return throw_text<TypeError>(std::string("a ") + any_type_name(w) + " of a loaded module does not go to the program yet"), Any();
-    return to_any(w);   // (a str, bytes, an exception)
+    return to_any(w);   // (a str, bytes, an exception, whose args have the runtime's form always: argument_over)
 }
 Any over(Word w)
 {
     if (any_kind(w) == A_OBJ && w.p != nullptr && !foreign(w) && is_own_object(w.p) && script_class(w) == nullptr && !can_go(w))
         return Any();
     Crossing c;
-    return over(w, c);
+    const Any made = over(w, c);
+    while (!c.rest.empty() && !raised()) {
+        const Crossing::Rest x = c.rest.back();
+        c.rest.pop_back();
+        x.fill(x.to, x.from, c);
+    }
+    return made;
 }
 
 Word back(const Any& a)
@@ -764,6 +790,8 @@ Word back(const Any& a)
     if (a.kind() == Kind::None || a.object() == nullptr)
         return from_any(a);
     if (a.type() == &snakehead::tuple_type) {
+        if (nested_check())
+            return Word();
         const auto items = list<Any>::of_object(static_cast<ListObject<Any>*>(a.object()));
         const std::int64_t n = items.size().value();
         Object* const t = new_tuple(static_cast<std::uint32_t>(n), TREF_ANY);
@@ -779,16 +807,61 @@ Word back(const Any& a)
                 set_add(made, back(key));
         return wp(freeze(made));
     }
-    const Word w = from_any(a);
-    if (any_kind(w) != A_OBJ || w.p == nullptr || foreign(w))
+    return a.kind() == Kind::Type || a.type() == &BytesObject::descriptor ? from_any(a) : wp(a.object());
+}
+// An argument of an exception that the VM makes: in the runtime's form from the start, as both sides read an exception's args
+// wherever it goes. What cannot go over now is copied; what never can is its text.
+Any argument_over(Word w)
+{
+    const Any there = over(w);
+    if (!raised())
+        return there;
+    (void)take_raised();
+    const bool l = is_list_object(w.p);
+    if ((!l && !is_tuple_w(w)) || c_stack_low()) {
+        ctx().raised = nullptr;
+        return snakehead::box(str(any_text(w, false)));
+    }
+    list<Any> made;
+    for (std::int64_t i = 0; i < (l ? list_size(w.p) : tuple_size(w.p)); i++)
+        made.append(argument_over(l ? any_of_element(w.p, i) : fields_of(w.p)[i]));
+    return l ? snakehead::box(made) : Any::of_object(&snakehead::tuple_type, made.object());
+}
+// A mapping of the program's as a dict of the VM's: a copy, for an operation that reads one. Any other value itself
+Word own_mapping(Word m)
+{
+    if (!foreign(m) || raised())
+        return m;
+    const Word keys = defer(DOp::CallMethod, "keys", {m});
+    if (raised()) {
+        if (snakehead::raised_is<snakehead::AttributeError>())
+            (void)take_raised();
+        return m;
+    }
+    const Word names = dyn_aslist(keys);
+    const dict<AnyKey, Word> made;
+    for (std::int64_t i = 0; !raised() && i < list_size(names.p); i++) {
+        const Word k = any_of_element(names.p, i), v = dyn_getitem(m, k);
+        if (!raised())
+            made.set(AnyKey{k}, v);
+    }
+    return wp(made.object());
+}
+// A container that went to the program while an operation asked the program's code about it: a copy with the VM's form, for the rest
+// of the operation. Any other value itself
+Word own_container(Word w)
+{
+    if (!foreign(w))
         return w;
-    const auto* const t = w.p->type;
-    if (t == &StrObject::gc_type || t == &BytesObject::gc_type || t == &snakehead::ByteArrayObject::gc_type || t->trace == trace_vobj || is_typebox(w) || is_module_object(w)
-        || is_instance(w.p, &BaseException::descriptor))
-        return w;
-    note_foreign(t);
+    if (w.p->type == &ListObject<Any>::gc_type)
+        return list_of_foreign(w);
+    if (snakehead::dyn::instance_of(over(w), snakehead::dyn::builtin_type("dict")))
+        return own_mapping(w);
+    if (snakehead::dyn::instance_of(over(w), snakehead::dyn::builtin_type("set")))
+        return wp(set_of(list_of_foreign(w)));
     return w;
 }
+bool foreign_list(Word w) { return foreign(w) && dview_kind(w.p) < 0 && (w.p->type == &ListObject<Any>::gc_type || snakehead::dyn::instance_of(to_any(w), snakehead::dyn::builtin_type("list"))); }
 
 // An operation on an object of the program's: the runtime's
 constexpr std::size_t max_operands = 16;

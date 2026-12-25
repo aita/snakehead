@@ -39,7 +39,7 @@ void Data::init_(Int n, C* next)
 // (the __eq__ @dataclass generates)
 bool Data::eq_(const Data* other) const
 {
-    return this == other || n == other->n && py::py_eq(next, other->next);
+    return this == other || n == other->n && py::objects_eq(next, other->next);
 }
 
 // (the __eq__ @dataclass generates)

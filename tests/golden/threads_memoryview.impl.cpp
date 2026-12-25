@@ -105,26 +105,27 @@ void total(::snk::snakehead_memoryview::memoryview* v, list<Int> out_, Int at)
 void main()
 {
     SNK_DEF("main", 18, void);
+    SNK_ROOTS((py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj, (bytearray) data,
+            (::snk::snakehead_memoryview::memoryview*) whole,
+            (list<::snk::snakehead_memoryview::memoryview*>) comp,
+            (list<::snk::snakehead_memoryview::memoryview*>) parts,
+            (list<::snk::threading::Thread*>) comp_2,
+            (fn<void(::snk::snakehead_memoryview::memoryview*, Int)>) function,
+            (::snk::snakehead_memoryview::memoryview*) item_1, (fn<void()>) _call2_1,
+            (list<::snk::threading::Thread*>) threads, (::snk::threading::Thread*) t,
+            (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
+            (list<Int>) out_, (list<::snk::threading::Thread*>) comp_3,
+            (fn<void(::snk::snakehead_memoryview::memoryview*, list<Int>, Int)>) function_1,
+            (::snk::snakehead_memoryview::memoryview*) item_2, (fn<void()>) _call3_1,
+            (::snk::threading::Thread*) t_item_3, (::snk::threading::Thread*) t_item_4,
+            (list<bytes>) comp_4, (list<Int>) comp_5, (list<bytes>) want, (list<bool>) comp_6,
+            (::snk::snakehead_memoryview::memoryview*) self_1, (bytes) item_4);
 
+    py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;  SNK_KEEP(memoryview_obj);
     std::int64_t n = 2000;
-            SNK_ROOTS((bytearray) data, (::snk::snakehead_memoryview::memoryview*) whole,
-                    (list<::snk::snakehead_memoryview::memoryview*>) comp,
-                    (list<::snk::snakehead_memoryview::memoryview*>) parts,
-                    (list<::snk::threading::Thread*>) comp_2,
-                    (fn<void(::snk::snakehead_memoryview::memoryview*, Int)>) function,
-                    (::snk::snakehead_memoryview::memoryview*) item_1, (fn<void()>) _call2_1,
-                    (list<::snk::threading::Thread*>) threads, (::snk::threading::Thread*) t,
-                    (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
-                    (list<Int>) out_, (list<::snk::threading::Thread*>) comp_3,
-                    (fn<void(::snk::snakehead_memoryview::memoryview*, list<Int>, Int)>) function_1,
-                    (::snk::snakehead_memoryview::memoryview*) item_2, (fn<void()>) _call3_1,
-                    (::snk::threading::Thread*) t_item_3, (::snk::threading::Thread*) t_item_4,
-                    (list<bytes>) comp_4, (list<Int>) comp_5, (list<bytes>) want,
-                    (list<bool>) comp_6, (::snk::snakehead_memoryview::memoryview*) self_1,
-                    (bytes) item_4);
     bytearray data = bytearray::of_count(4 * n);  SNK_KEEP(data); SNK_CHECK_GC(20);
     ::snk::snakehead_memoryview::memoryview* whole =
-            py::init_rooted(py::make<::snk::snakehead_memoryview::memoryview>(),
+            py::init_rooted(memoryview_obj.make(),
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<1>, data});
             SNK_KEEP(whole); SNK_CHECK_GC(21);
