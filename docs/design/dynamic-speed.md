@@ -6,9 +6,6 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 the smaller tables of section 10.
 
 Section 9 has the measurements.
-State: sections 1 to 3 are built, for every kind of name, and section 8 (the operations on values of no
-known type, on the C++ path). Of section 4, lists and dicts are built: a list that would be copied makes its name an
-`Any`, a written `list[int]` is held by reference, and a dict is one for both sides. Section 5 is not built, and of section 6 the slowest operations are. Section 9 has the measurements.
 
 `# snakehead: dynamic` made every name without a hint an `Any`
 ([microcontroller.md](microcontroller.md), 9.8). That was slow, and it was also wrong: the marker
@@ -290,8 +287,6 @@ name was an `Any`; its rows are of another run, in which CPython took 0.0125 to 
 The VM is 1.3 to 3.5 times as fast as CPython, C++ 6.5 to 52 times. No name of the five is an `Any`: their code is that of
 their twins with hints (`typed/`), and so are their times.
 
-One operation on values of no known type, an empty loop's instructions taken off (`measure.py --ops`). Attributes, class
-attributes and the VM's operations on ints and lists have been made shorter since; their rows are from before that:
 One operation on values of no known type, an empty loop's instructions taken off (`measure.py --ops`). The loop itself is the first
 row, so the whole of a step is the sum of two:
 
