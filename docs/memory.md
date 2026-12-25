@@ -14,7 +14,27 @@ A second implementation of the same API, the mini collector, is selected with
 `-DSNAKEHEAD_GC_MINI` (`snakehead run --gc mini`). It is for microcontrollers. At a safe point of compiled
 code it scans no memory for roots, unless it compacts or the port has other tasks (FreeRTOS); elsewhere (inside
 an allocation, in a host's entry) it scans the stacks, static data and the C heap. It is described in [design/microcontroller.md](design/microcontroller.md) section 2;
-the rest of this section describes the default collector.
+the rest of this section, but for the comparison that follows, describes the default collector, a compiled program's.
+
+### The two collectors
+
+A program compiled to C++ has the default one, `incremental`, unless `--gc mini` is given; the register VM (`snakehead vm --run`, `repl`, a bundle) has
+`mini`, unless `--gc incremental` is ([usage.md](usage.md), "The register VM and the REPL"). The answers of a program are the same with both.
+
+A tree program on the VM, with its JIT, on x86-64 Linux (2026-12-25): it drops 200 trees of 8,191 objects beside a live set; the range of three runs.
+The pause is what `heap_info().longest_pause_us` says, the memory the process's peak:
+
+| live objects | longest pause: mini | incremental | memory: mini | incremental | ns an object: mini | incremental |
+|---|---|---|---|---|---|---|
+| none | 1.3 to 1.6 ms | 0.1 ms | 59 MB | 13 MB | 28 to 39 | 19 to 31 |
+| 262,000 | 8 to 9 ms | 0.2 to 0.3 ms | 67 MB | 27 MB | 39 to 42 | 45 to 60 |
+| 1 million | 29 to 34 ms | 0.1 to 0.2 ms | 70 MB | 67 to 72 MB | 39 to 44 | 42 to 58 |
+| 2 million | 66 to 83 ms | 0.1 to 1.1 ms | 124 MB | 120 MB | 38 to 51 | 49 to 66 |
+
+So `incremental` is for a program that must not stop: a game's frame, a prompt. `mini` takes less time for a large live set, and its shvm has 164 KB less code. Over
+the seven programs of the VM's benchmarks `incremental` is 1.1 times as fast (0.97 to 1.56 times, by program: [design/vm-in-programs.md](design/vm-in-programs.md), section 4).
+
+### The default collector
 
 The collector is Snakehead's `snakehead::gc`, in the runtime's tree:
 `runtime/include/snakehead/gc/gc.hpp`, `ref.hpp` and `shared.hpp`,

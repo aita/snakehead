@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // The VM in a program compiled to C++ (docs/design/vm-in-programs.md, 3): vm.cpp and the runtime compiled with
-// SNAKEHEAD_VM_BORDER=1, and with SNAKEHEAD_GC_CONSERVATIVE for the desktop's collector.
+// SNAKEHEAD_VM_BORDER=1, and with SNAKEHEAD_GC_CONSERVATIVE for the incremental collector.
 #pragma once
 
 #include <cstddef>

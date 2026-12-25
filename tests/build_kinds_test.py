@@ -78,6 +78,21 @@ import zlib
 packed = zlib.compress(b"snake" * 100)
 print(zlib.decompress(packed) == b"snake" * 100, hashlib.sha256(b"snake").hexdigest())
 """
+PAUSES = """from snakehead.runtime import heap_info
+
+
+class Node:
+    def __init__(self, i: int) -> None:
+        self.xs = [i] * 8
+
+
+kept: list[Node] = []
+for i in range(1_000_000):
+    n = Node(i)
+    if i % 500 == 0:
+        kept.append(n)
+print(len(kept), heap_info().collections > 0 and heap_info().longest_pause_us > 0)
+"""
 WARNS = "x: float = 1\nprint(x)\n"
 
 ODD_DIRECTORY = "a dir \xe9 \u65e5"
@@ -211,6 +226,35 @@ class Test:
         self.refused("--no-bigint of bytecode", plain, ["--no-bigint", "--kind=bytecode"],
                      "snakehead: error: bytecode runs on the register VM, which has Python's int only: --int 64, 32 or native "
                      "(--no-bigint; build(int=...) in the project file) is of programs compiled to C++")
+
+        self.refused("--gc of an image", plain, ["--gc", "incremental", "--kind=bytecode"],
+                     "snakehead: error: --gc is of the VM that runs the program, not of its image: --kind=bytecode makes an image alone")
+        self.refused("--gc with --shvm", plain, ["--gc", "incremental", "--kind=bundle", "--shvm", str(self.shvm)],
+                     f"snakehead: error: --gc incremental: the VM is given, {self.shvm}, and has the collector that it was built with (runtime/vm/build.py --gc incremental builds one)")
+
+    def collectors(self, tmp: Path) -> None:
+        """--gc: the program on the VM with either collector, by option and by project file"""
+        (tmp / "pauses.py").write_text(PAUSES, encoding="utf-8")
+        env = {k: v for k, v in os.environ.items() if k != "SNAKEHEAD_SHVM"}
+
+        def run(what: str, *options: str, ends: str = "2000 True") -> None:
+            r = subprocess.run([str(self.snakehead), *options], cwd=tmp, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8", timeout=1200)
+            got = last_line(r.stdout) if r.returncode == 0 else last_line(r.stderr)
+            if got != ends:
+                self.fail(f"--gc: {what}: {got!r}, not {ends!r}")
+            else:
+                print(f"ok   --gc: {what}", flush=True)
+        for gc in ("mini", "incremental", "default"):
+            run(f"vm --run, {gc}", "vm", "pauses.py", "--run", "--gc", gc)
+        run("run --kind=bytecode, incremental", "run", "--kind=bytecode", "--gc", "incremental", "pauses.py")
+        (tmp / "incremental.build").write_text('build(vm_options=["gc=incremental"])\n', encoding="utf-8")
+        (tmp / "board.build").write_text('build(vm_profile="mcu")\n', encoding="utf-8")
+        run("the project file's", "vm", "--project", "incremental.build", "pauses.py", "--run")
+        run("a board's VM", "vm", "--project", "board.build", "pauses.py", "--run", "--gc", "incremental",
+            ends="snakehead: error: --gc incremental: the VM's profile is mcu, a board's, which has the mini collector: the incremental one needs more memory than a board has")
+        run("a device", "repl", "--gc", "incremental", "--device", "none",
+            ends="snakehead: error: --gc incremental: --device names a machine that has its VM already, a board's with the mini collector: the incremental one needs more memory than a board has")
+        run("an unknown one", "vm", "pauses.py", "--run", "--gc", "big", ends="--gc takes mini, incremental or default, not big")
 
     def wasm(self, tmp: Path) -> None:
         """--kind=wasm: what it refuses, `run`, and build(kind="wasm")"""
@@ -483,6 +527,8 @@ def main() -> int:
             t.wasm(tmp)
         if on_vm:
             t.errors(tmp)
+        if "bytecode" in t.kinds:
+            t.collectors(tmp)
         if "bundle" in t.kinds:
             t.libraries(tmp)
             t.damaged(tmp)

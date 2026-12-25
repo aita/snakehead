@@ -430,6 +430,8 @@ std::map<std::tuple<const VClass*, const Func*, std::uint32_t>, Target> targets;
 const Target* target_of(const VClass* c, const Func* f)
 {
     const std::lock_guard<std::mutex> held(targets_lock);
+    if (snakehead::load(c->hides))   // (set by another thread since h_fill asked: hides() voids what is here, and no more after)
+        return &no_target;
     const auto bytes = [](std::uint32_t n) { return n * static_cast<std::uint32_t>(sizeof(Word)); };
     return &targets.try_emplace({c, f, f->nregs}, Target{&c->gctype, f, bytes(f->nregs), bytes(f->nparams)}).first->second;
 }
@@ -447,8 +449,9 @@ std::uint64_t h_fill(Word* R, std::uint32_t ins, const std::uint32_t* ip, Cell* 
     const Func* f = dyn_direct(DOp::CallMethod, R + opB(ins), opC(ins), im, dyn_word(im, ip), nullptr, &skip, &fn_value, &flags);
     if (f == nullptr || flags != D_DIRECT)
         return 0;
-    __atomic_store_n(&cell->target, target_of(c, f), __ATOMIC_RELEASE);
-    return 1;
+    const Target* const to = target_of(c, f);
+    __atomic_store_n(&cell->target, to, __ATOMIC_RELEASE);
+    return to != &no_target ? 1 : 0;
 }
 // PUSHED's: the frame of a call of f from the instruction at ip (its `words` with it), its
 // arguments at base, what the stencil goes on to as its answer
@@ -1179,7 +1182,12 @@ void Compiler::instruction(std::uint32_t pc)
             emit(now.in_f(c) ? ST_SETF_F : now.in_t(c) ? ST_SETF_T : ST_SETF_M, pc).v[H_OFS] = reg(b);
         SNAKEHEAD_VM_STORES(pieces.back(), ST_STORE);
         break;
-    case LGET: case LGETI: case LGETR: { static constexpr StencilId t[] = T6(LGET); binary(pc, t, b, c); wrote_t(a); break; }
+#if SNAKEHEAD_VM_BORDER
+    case LGET: { static constexpr StencilId t[] = T6(LGETW); binary(pc, t, b, c); wrote_t(a); break; }
+#else
+    case LGET:
+#endif
+    case LGETI: case LGETR: { static constexpr StencilId t[] = T6(LGET); binary(pc, t, b, c); wrote_t(a); break; }
     case LGETF: { static constexpr StencilId t[] = T6(LGETF); binary(pc, t, b, c); wrote_f(a); break; }
     case LGETB: { static constexpr StencilId t[] = T6(LGETB); binary(pc, t, b, c); wrote_t(a); break; }
     case LSET: {
@@ -1259,13 +1267,13 @@ bool Compiler::run(FnCode* out)
         const std::uint32_t ins = fn->code[pc];
         const auto op = static_cast<Op>(ins & 0xff);
         const std::uint32_t next = pc + 1 + words_after(op);
-        std::int64_t to = -1;
+        std::int64_t to = INT64_MAX;   // (none)
         if (op == JMP || op == JT || op == JF || op == LOOP)
             to = std::int64_t{pc} + 1 + opsBx(ins);
         else if ((op >= JFEQI && op <= FORGT))
             to = std::int64_t{next} + static_cast<std::int32_t>(fn->code[pc + 1]);
-        if (to >= 0) {
-            if (to >= fn->ncode)
+        if (to != INT64_MAX) {
+            if (to < 0 || to >= fn->ncode)
                 return false;
             leader[static_cast<std::size_t>(to)] = 1;
         }

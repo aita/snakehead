@@ -1097,6 +1097,8 @@ struct ClassTable {
     std::uint16_t ndata = 0;
     // an object like o, its fields holding the same values (copy.copy); null: of no plain class
     Any (*clone)(const Object* o) = nullptr;
+    // whether its objects may have attributes that border::hooks alone know (a class of a VM's program)
+    bool asks = false;
 };
 template <class T>
 Any clone_object(const Object* o)
@@ -1179,6 +1181,29 @@ Any function(fn<Sig> f, const FuncInfo* info, typename FnBox<Sig>::Thunk thunk)
     FnBox<Sig>* b = make<FnBox<Sig>>(f, info, thunk);
     return Any::of_object(&FnBox<Sig>::descriptor, b);
 }
+
+#if defined(SNAKEHEAD_VM_BORDER)   // (a program that loads modules, whose functions typed code takes)
+bool is_callable(const Any& a);
+template <class R, class... A>
+struct AnyCallable {
+    using How = R (*)(const Any& f, A... a);
+    Any f;
+    How how;
+    R operator()(A... a) const { return how(f, a...); }
+    void trace_fields(Tracer& t) const { trace(t, f); }
+};
+// An Any where typed code takes a Callable: the function itself, where it is typed code's own of that type, else one that
+// calls it as dynamic code does (how: the arguments boxed, the result converted)
+template <class R, class... A>
+fn<R(A...)> to_callable(const Any& a, const char* want, typename AnyCallable<R, A...>::How how)
+{
+    if (a.type() == &FnBox<R(A...)>::descriptor)
+        return static_cast<const FnBox<R(A...)>*>(a.object())->f;
+    if (!is_callable(a))
+        return expected(a, want), fn<R(A...)>();
+    return fn<R(A...)>(AnyCallable<R, A...>{a, how});
+}
+#endif
 
 // The object of a module's function as a value, one for all who read it, as CPython's (h is h):
 // Tag is a type of the function's own, the slot is filled where it is first read.
@@ -1435,6 +1460,7 @@ struct Answer {
     enum What : std::uint8_t { Nothing, Slot, ByCall, OfClass, IsMethod, Fixed, Asked } what;
     bool plain;                 // a method that takes its arguments as they come
     bool generated;             // a method that @dataclass generated
+    bool asks;                  // an object may have attributes that border::hooks know
     std::uint16_t nparams;
     std::int32_t offset;
     std::int32_t extras;        // where the object keeps the attributes set after __init__, or -1

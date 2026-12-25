@@ -24,7 +24,6 @@ namespace snk::value_optional_fields {
 
 namespace py = snakehead;
 using py::Int, py::Optional, py::none, py::str;
-using py::operator*;
 
 constexpr const char* snk_file_ = "value_optional_fields.py";
 
@@ -100,9 +99,8 @@ SNK_SMALL str describe(Mem* m)
         return "no base";
     }
     // L32: return "base " + str(m.base.num)
-    SNK_REQUIRE(py::holds_member<0>(m->base, "field 'base' of 'Mem'", "Reg", "Reg|NoneType"), 32);
-            SNK_ROOTS(m, (str) value_1);
-    str value_1 = py::format("base ", (*m->base).num);
+    SNK_REQUIRE(py::not_none_attr_ok(m->base, "num"), 32);  SNK_ROOTS(m, (str) value_1);
+    str value_1 = py::format("base ", py::not_none(m->base).num);
             SNK_KEEP(value_1); SNK_DROP(m); SNK_CHECK_GC(32);
     return value_1;
 }

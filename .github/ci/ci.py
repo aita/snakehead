@@ -175,6 +175,10 @@ JOBS = [
         py("tests/loading_test.py", "--fuzz", "20000"),
         py("tests/loading_test.py", "--sanitize", "address", "--fuzz", "6000", "--seed", "2", "--corpus", "12"),
         py("tests/loading_test.py", "--gc", "checked", "--fuzz", "300", "--corpus", "12"),
+        # the same with programs compiled to C++, which hold the VM
+        py("tests/loading_test.py", "--compiled", "--fuzz", "2000", "--corpus", "2", SNAKEHEAD_VM_JIT="1"),
+        py("tests/loading_test.py", "--compiled", "--release", "--fuzz", "300", "--corpus", "12"),
+        py("tests/loading_test.py", "--compiled", "--stress", "--fuzz", "0", "--corpus", "40"),
     ]),
     Job("ffi-linux", FAST, FFI, [
         py("tests/ffi_test.py", "--cc", "clang", "--cc", "gcc"),

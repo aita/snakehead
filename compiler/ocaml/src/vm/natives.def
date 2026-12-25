@@ -176,6 +176,7 @@ flag.members
 flag.name_t
 flag.of
 flush = snakehead::flush_printed
+fn.typed
 format_bool = snakehead::format_bool
 format_float = snakehead::format_float
 format_int = snakehead::format_int snakehead::format_u64

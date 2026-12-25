@@ -171,6 +171,7 @@ KNOWN = {
     "flag.name_t": True,
     "flag.of": True,
     "flush": True,
+    "fn.typed": True,
     "format_bool": True,
     "format_float": True,
     "format_int": True,

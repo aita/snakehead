@@ -49,11 +49,12 @@ SNK_SMALL Int Shape::_cached_cachelib_5_Shape_area(Int k) const
 // L27: cache def area(self, k: int = 1) -> int:
 SNK_SMALL Int Shape::area(Int k) const
 {
-    SNK_DEF("area", 27, Int);  SNK_ROOTS((Int) cached_ShapeZd_area_1);
+    SNK_DEF("area", 27, Int);
 
+    const Shape self = *this;  SNK_ROOTS((Int) cached_ShapeZd_area_1);
     // L27: cache
 
-    Int cached_ShapeZd_area_1 = cachelib::snk_h_cached_ShapeZd_area(3, *this, k);
+    Int cached_ShapeZd_area_1 = cachelib::snk_h_cached_ShapeZd_area(3, self, k);
             SNK_KEEP(cached_ShapeZd_area_1); SNK_CHECK_GC(27);
     return cached_ShapeZd_area_1;
 }

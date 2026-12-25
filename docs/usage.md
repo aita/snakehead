@@ -33,6 +33,7 @@ snakehead run app.py --assert-ranges          # check every proven int range whe
 snakehead run app.py --no-eager-free          # leave every big int to the collector (none given back at once)
 snakehead run app.py --no-opt                 # without the rewrites of the checked program (below)
 snakehead check --opts app.py                 # what they rewrite, and what they leave and why
+snakehead check --values app.py               # the ordinary classes held by value, and why the others are not
 ```
 
 Before it writes C++ or bytecode, the compiler rewrites the checked program where that is cheaper and
@@ -283,9 +284,10 @@ a host with a build of its own that includes a generated header needs the option
 
   A release build that breaks one of the left column goes on, and what it does then is undefined.
   So test a host in the dev profile, or with `--debug-checks`, before it is shipped.
-- `--gc mini` builds with the mini collector, the microcontroller's, instead of the
-  default one (`-DSNAKEHEAD_GC_MINI`; `--gc default` goes back). It is for testing that collector
-  on a desktop: see [design/microcontroller.md](design/microcontroller.md).
+- `--gc mini` builds with the mini collector, the microcontroller's, instead of the incremental one, which is the
+  default (`-DSNAKEHEAD_GC_MINI`; `--gc incremental` or `--gc default` goes back). It is for testing that collector
+  on a desktop: see [design/microcontroller.md](design/microcontroller.md). With `--kind=bytecode` (in `run`) and `--kind=bundle` it is
+  the VM's collector: "The register VM and the REPL", below.
 - `--libs=auto|system|static|source` (or `build(libs="source")` in snakehead.build) says where the C
   library of a standard module comes from, in a program that imports one (`zlib`, `sqlite3`, `bz2`, `lzma`, `compression.zstd`): `auto`, the
   default, takes the system's (Debian and Ubuntu: `zlib1g-dev`, `libsqlite3-dev`, `libbz2-dev`, `liblzma-dev`, `libzstd-dev`) where a small test program links with it, else
@@ -357,6 +359,12 @@ A prototype, for microcontrollers first: [design/microcontroller.md](design/micr
 - `snakehead vm FILE` compiles FILE to an image for the register VM (FILE.shbc, or `-o PATH`).
   With `--run` it also runs it with `shvm`, the VM on this machine. The VM covers a subset;
   anything else is an error saying "not supported by the VM yet".
+- `--gc incremental` gives the VM the collector of programs compiled to C++, which works in small steps beside the program:
+  `snakehead vm FILE --run --gc incremental`, `snakehead repl --gc incremental`, `snakehead run --kind=bytecode --gc incremental FILE`,
+  `snakehead build --kind=bundle --gc incremental FILE`, or `build(vm_options=["gc=incremental"])` in the project file. The default, `--gc default`, is
+  `mini`, the boards' collector, which stops the program for each collection. [memory.md](memory.md), "The two collectors", compares them.
+  It is another `shvm`, built when it is first asked for (about 45 seconds on four cores) and kept beside the first. A board has the mini collector alone, so
+  `--gc incremental` is an error with `--device` and with a board's `vm_profile`; so is `--gc` where the VM is given (`SNAKEHEAD_SHVM`, `--shvm`).
 - `snakehead vm --module FILE.py` (or a package's directory) compiles a module alone, for a program to load while it
   runs: "Modules loaded while a program runs", below.
 - `snakehead repl` is the REPL. Each chunk you type is compiled on the host, with what is defined so
@@ -417,8 +425,9 @@ A prototype, for microcontrollers first: [design/microcontroller.md](design/micr
 
 ## Modules loaded while a program runs
 
-A program that runs on the register VM (`snakehead vm --run`, `--kind=bytecode`, `--kind=bundle`) can load modules that it
-did not know when it was compiled: plug-ins, a user's scripts ([design/loading.md](design/loading.md), section 3).
+A program can load modules that it did not know when it was compiled: plug-ins, a user's scripts
+([design/loading.md](design/loading.md), section 3). They are bytecode. A program compiled to C++ holds the register VM to run them; one that
+runs on the VM (`snakehead vm --run`, `--kind=bytecode`, `--kind=bundle`) has it already.
 
 ```python
 # app.py
@@ -448,7 +457,7 @@ build(register=["api"])
 
 ```bash
 snakehead vm --module plugins/greet.py    # plugins/greet.shbc
-snakehead vm app.py --run                 # or: snakehead build app.py --kind=bundle
+snakehead run app.py                      # compiled to C++; or: snakehead vm app.py --run
 ```
 
 CPython runs the same files, from `greet.py`.
@@ -458,7 +467,8 @@ CPython runs the same files, from `greet.py`.
   `plugins/pack.shbc` of `plugins/pack/__init__.py` and all its modules.
 - **What it gives** is a module whose attributes are read when the program runs: a module of the program that imports
   `importlib` is taken as with `--dynamic`. Its functions, classes and variables are the module's own; an exception
-  of a class of its own is caught with `except Exception` and tested with `isinstance(e, m.Error)`.
+  of a class of its own is caught with `except Exception` and tested with `isinstance(e, m.Error)`. A class of its own derives from another of
+  its own or a built-in exception, not from one of the program's yet.
 - **What a loaded module is**: dynamic code. Its hints are not read, as CPython does not either, so an argument
   of another type than a hint says is no error of the call; the functions of the program that it calls check theirs. It has of the
   standard library `typing`, `dataclasses`, `enum`, `abc`, `collections`, `functools`, `itertools`, `operator`, `bisect`, `heapq`,
@@ -470,7 +480,15 @@ CPython runs the same files, from `greet.py`.
   damaged file, one made by another version, or one that is not what `vm --module` writes, is an `ImportError` naming the file and what is wrong; it
   never reads or writes memory that is not its. That is no sandbox: a module that is loaded calls whatever the program exports, may
   run without end, and may take all the memory there is.
-- A program compiled to C++ loads none: `importlib.import_module` is an error when it is compiled. Nor does a board's firmware.
+- **In a program compiled to C++** the loaded module works on the program's own objects: a list, a dict or an object that goes over is the
+  same one on both sides. Hot functions of the module are compiled to machine code as they run, on x86-64 Linux (`SNAKEHEAD_VM_JIT=off`: not). The executable
+  grows by the VM, about 3 MB; a program that loads nothing has none of it. Not yet, each an error that says so:
+  - with `import threading`; with `--int 64`, `32` or `native`; with `--gc mini`; as C++ modules (`--modules`); built by MSVC or for the web;
+  - setting a variable of the program's module from the loaded one (`api.LIMIT = 5`): give it a function that does;
+  - what dynamic code in C++ cannot take of an exported module: a generic function, a coroutine, a type it has no form for. The error names it.
+- **A function of the module where the program's typed code takes a `Callable`** is called with its arguments, and its result is converted, a
+  `TypeError` where it is of another type. On the VM typed code cannot give one to a function that calls it itself, such as `sort(key=...)`.
+- A loaded module cannot have the name of the program's first file on the VM. A board's firmware loads none.
 
 ## The formatter
 
