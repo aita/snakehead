@@ -1253,6 +1253,24 @@ SNAKEHEAD_INLINE void note_entry(const Context* c)
     if (first_entered.load(std::memory_order_relaxed) != c) [[unlikely]]
         other_thread_entered(c);
 }
+// A host's thread between two entries of the outermost depth runs no script code and may not come back for long: no stop of the
+// collector's waits for it then (threads.cpp; docs/design/threads-gc.md section 3).
+void leave_outermost() noexcept;
+void enter_outermost();
+// (from the entry's begin to its end; no destructor: a fatal error jumps out of it)
+SNAKEHEAD_INLINE void at_entry(std::uint32_t depth)
+{
+    if (depth == 0)
+        enter_outermost();
+}
+SNAKEHEAD_INLINE void after_entry(std::uint32_t depth) noexcept
+{
+    if (depth == 0)
+        leave_outermost();
+}
+#else
+SNAKEHEAD_INLINE void at_entry(std::uint32_t) noexcept {}
+SNAKEHEAD_INLINE void after_entry(std::uint32_t) noexcept {}
 #endif
 
 // A host entry (main: run_main's): f() under its record, at one more script depth. The exception it
@@ -1271,6 +1289,8 @@ SNAKEHEAD_NOINLINE Outcome enter_as(bool main, F& f)
 #if defined(SNAKEHEAD_THREADS)
     note_entry(&ctx());
 #endif
+    if (!main)
+        at_entry(snakehead::gc::unrooted_frames());
     // (set before setjmp and not changed after: read after a longjmp)
     const std::uint32_t host = save_host();
     const std::uint32_t rooted = ctx().rooted_depth;
@@ -1295,6 +1315,8 @@ SNAKEHEAD_NOINLINE Outcome enter_as(bool main, F& f)
     restore_host(host);
     ctx().rooted_depth = rooted;
     detail::leave_stack(stack);
+    if (!main)
+        after_entry(r.script_depth);
     return out;
 }
 
@@ -1321,6 +1343,10 @@ SNAKEHEAD_NOINLINE Fatal enter_each(std::int64_t n, B&& body, E&& on_raised)
 #endif
     if (ctx().stopped != Fatal::none) [[unlikely]]
         return ctx().stopped;
+#if defined(SNAKEHEAD_THREADS)
+    detail::note_entry(&ctx());
+#endif
+    detail::at_entry(snakehead::gc::unrooted_frames());
     const std::uint32_t host = detail::save_host();
     const std::uintptr_t stack = detail::enter_stack();
     ctx().fault_object = nullptr;
@@ -1328,6 +1354,7 @@ SNAKEHEAD_NOINLINE Fatal enter_each(std::int64_t n, B&& body, E&& on_raised)
         const Fatal kind = ctx().stopped;
         detail::leave_stack(stack);
         detail::restore_host(host);
+        detail::after_entry(r.script_depth);
         return kind;
     }
     push_recovery(&r);
@@ -1341,6 +1368,7 @@ SNAKEHEAD_NOINLINE Fatal enter_each(std::int64_t n, B&& body, E&& on_raised)
     pop_recovery(&r);
     detail::leave_stack(stack);
     detail::restore_host(host);
+    detail::after_entry(r.script_depth);
     return Fatal::none;
 }
 

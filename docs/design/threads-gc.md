@@ -119,6 +119,25 @@ it as blocked is right to go on. What the collection or the claim wrote in the r
 `tests/stop_model_test.py` goes through every interleaving of a worker that waits twice, a helper that claims and a
 stopper, and through seven protocols with one line left out, each of which it finds wrong.
 
+**A host's threads.** Between two outermost entries a host's thread runs no script code, and may draw or wait for the screen for as long as it
+likes. (Its record stayed running at first, so a stop that a worker asked for held every worker until the host's next call.)
+
+- *The first thread* may make and store objects there, so it cannot count as stopped. Its state is unrooted: whoever wants a stop finds that before
+  it asks, and goes on. The shared heap is then collected by the host's `collect_step()`, or while the host says by
+  `snakehead::HostWaits` that it touches nothing, which is the blocked state.
+- *A thread that the host made* gets a record and a heap at its first entry or first Handle (`open_other`), and hands the heap over when it
+  ends (a destructor of a thread's variable). Outside its entries it is blocked, as it may touch no object there but by a Handle: one made there
+  leaves the state for the moment, and one let go of there takes the queue of T6. It takes a step of the collector when it enters.
+  (At first it used the first thread's heap beside that one: `tests/hosts/own_threads` ended in a crash each time.)
+- *Inside an entry* the host's frames above the script's are unrooted, as they always were, so a stop is withdrawn there.
+
+`tests/hosts/waits` and `own_threads`.
+
+**A thread that a fatal error stopped** under a host left its entry by a jump, and what it held of the program's locks stays held. A `Lock`'s word
+has the number of the thread that holds it, and the thread a new number after such a stop: who waits for a lock of an old number takes it
+over (`holder_stopped`). So do the claims of files, and the import of a module that the stopped thread was running, which runs again. What such a
+thread was in the middle of changing is as it left it; a thread that waits for it to *do* something (an Event, a Condition) waits on.
+
 ## 4. Where a thread can stop
 
 0.2's safe points are only in functions that may allocate. A long loop that allocates nothing would
