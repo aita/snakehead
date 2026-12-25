@@ -175,7 +175,14 @@ constinit MT generator;
 }  // namespace
 
 #if defined(SNAKEHEAD_THREADS)
-static snakehead::os::mutex generator_lock;
+// (the word that a container's lock is, not a mutex: a number takes less time than a mutex's two calls)
+static std::atomic<snakehead::detail::LockWord> generator_lock{0};
+struct HoldGenerator {
+    HoldGenerator() noexcept { snakehead::detail::lock_acquire(generator_lock); }
+    ~HoldGenerator() { snakehead::detail::lock_release(generator_lock, 0); }
+    HoldGenerator(const HoldGenerator&) = delete;
+    HoldGenerator& operator=(const HoldGenerator&) = delete;
+};
 #endif
 
 void seed(Int seed_value)
@@ -192,7 +199,7 @@ void seed(Int seed_value)
     } while (a != Int(0));
 #endif
 #if defined(SNAKEHEAD_THREADS)
-    std::lock_guard<snakehead::os::mutex> hold(generator_lock);
+    const HoldGenerator hold;
 #endif
     generator.init_by_array(key.data(), key.size());
 }
@@ -200,7 +207,7 @@ void seed(Int seed_value)
 Int word()
 {
 #if defined(SNAKEHEAD_THREADS)
-    std::lock_guard<snakehead::os::mutex> hold(generator_lock);
+    const HoldGenerator hold;
 #endif
     return Int::wrapped(static_cast<std::int64_t>(generator.next()));
 }
@@ -215,7 +222,7 @@ Int entropy()
     std::uint64_t n;
     {
 #if defined(SNAKEHEAD_THREADS)
-        std::lock_guard<snakehead::os::mutex> hold(generator_lock);
+        const HoldGenerator hold;
 #endif
         n = ++calls;
     }
@@ -230,7 +237,7 @@ double random()
 {
 #if defined(SNAKEHEAD_THREADS)
     // (one generator for the program: a number is one operation, as CPython's)
-    std::lock_guard<snakehead::os::mutex> hold(generator_lock);
+    const HoldGenerator hold;
 #endif
     const std::uint32_t a = generator.next() >> 5;
     const std::uint32_t b = generator.next() >> 6;
