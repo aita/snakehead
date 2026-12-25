@@ -12,7 +12,7 @@ ffibuilder.cdef("""
     typedef enum { DL_RED, DL_GREEN = 0xFFFFFFFF } dl_color;
     typedef enum { DL_DOWN = -5, DL_UP } dl_way;
     typedef struct { dl_color color; dl_way way; int after; } dl_paint;
-    enum { DL_FAR = 0x100000000 };
+    #define DL_FAR 0x100000000
     typedef uint32_t tiny_flags;
     typedef struct tiny_box tiny_box;
     typedef struct tiny_point {
