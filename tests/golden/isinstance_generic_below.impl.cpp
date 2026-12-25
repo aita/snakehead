@@ -36,11 +36,16 @@ SNK_SMALL snakehead::str kind(Base<snakehead::Int>* b)
     static constexpr snakehead::Function fn_{"kind", "isinstance_generic_below.py", 50};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(b));
+    SNK_ROOTS(depth_.context(), decltype(b), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, b);
     if (snakehead::is_of_generic(b, snakehead::type_id("__main__", "Sub"))) {
         snakehead::shadow::root<0>(snk_roots_, b);
-        return snakehead::format("sub ", b->look());
+        // L52: return f"sub {b.look()}"
+        snakehead::str value_1 = snakehead::format("sub ", b->look());
+        snakehead::shadow::root<1>(snk_roots_, value_1);
+        SNK_CHECK(52);
+        snakehead::shadow::safe_point();
+        return value_1;
     } else {
         snakehead::shadow::root<0>(snk_roots_, b);
     }
@@ -48,7 +53,12 @@ SNK_SMALL snakehead::str kind(Base<snakehead::Int>* b)
     if (snakehead::is_of_generic(b,
                                  snakehead::type_id("__main__", "Fixed")) || snakehead::is_of_generic(b, snakehead::type_id("__main__", "Lst"))) {
         snakehead::shadow::root<0>(snk_roots_, b);
-        return snakehead::format("fixed ", b->look());
+        // L54: return f"fixed {b.look()}"
+        snakehead::str value_2 = snakehead::format("fixed ", b->look());
+        snakehead::shadow::root<2>(snk_roots_, value_2);
+        SNK_CHECK(54);
+        snakehead::shadow::safe_point();
+        return value_2;
     } else {
         snakehead::shadow::root<0>(snk_roots_, b);
     }
@@ -158,6 +168,7 @@ void main()
     snakehead::shadow::root<9>(snk_roots_, kind_1);
     snakehead::shadow::root<10>(snk_roots_, kind_2);
     snakehead::shadow::root<11>(snk_roots_, kind_3);
+    SNK_CHECK(79);
     snakehead::shadow::safe_point();
     // L80: print([isinstance(x, (Sub, Fixed)) for x in [a, b]])
     snakehead::list<bool> snk_h_comp_80_10;

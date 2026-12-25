@@ -33,32 +33,32 @@ file isinstance_generic_below.impl.cpp isinstance_generic_below.py
 30 47 return len(s)
 34 50 def kind(b: Base[int] | None) -> str:
 41 51 if isinstance(b, Sub):
-43 52 return f"sub {b.look()}"
-48 53 if isinstance(b, (Fixed, Lst)):
-51 54 return f"fixed {b.look()}"
-57 55 return "none"
-f 35 58 50 kind
-61 58 def main() -> None:
-78 59 a: Base[int] = Sub(1, "x")
-82 60 print(isinstance(a, Sub), isinstance(a, Fixed), isinstance(a, Base))
-87 61 b: Base[int] = Fixed("x")
-90 62 print(isinstance(b, Sub), isinstance(b, Fixed))
-94 63 c: Base[list[int]] = Lst(3)
-98 64 print(isinstance(c, Lst))
-101 65 d: Base[Callable[[str], int]] = Fn(num, "a")
-107 66 print(isinstance(d, Fn))
-110 67 e: Plain = G(3)
-113 68 print(isinstance(e, G))
-116 69 if isinstance(a, Sub):
-118 70 print("sub")
-124 72 case Fixed():
-126 73 print("fixed")
-130 74 case Sub():
-132 75 print("match")
-136 77 print("none")
-142 78 f: Base[int] | None = b
-145 79 print(isinstance(f, Sub), isinstance(f, Fixed), kind(a), kind(b), kind(None))
-163 80 print([isinstance(x, (Sub, Fixed)) for x in [a, b]])
-f 62 188 58 main
-191 83 main()
-f 192 199 1 <module>
+44 52 return f"sub {b.look()}"
+53 53 if isinstance(b, (Fixed, Lst)):
+57 54 return f"fixed {b.look()}"
+67 55 return "none"
+f 35 68 50 kind
+71 58 def main() -> None:
+88 59 a: Base[int] = Sub(1, "x")
+92 60 print(isinstance(a, Sub), isinstance(a, Fixed), isinstance(a, Base))
+97 61 b: Base[int] = Fixed("x")
+100 62 print(isinstance(b, Sub), isinstance(b, Fixed))
+104 63 c: Base[list[int]] = Lst(3)
+108 64 print(isinstance(c, Lst))
+111 65 d: Base[Callable[[str], int]] = Fn(num, "a")
+117 66 print(isinstance(d, Fn))
+120 67 e: Plain = G(3)
+123 68 print(isinstance(e, G))
+126 69 if isinstance(a, Sub):
+128 70 print("sub")
+134 72 case Fixed():
+136 73 print("fixed")
+140 74 case Sub():
+142 75 print("match")
+146 77 print("none")
+152 78 f: Base[int] | None = b
+155 79 print(isinstance(f, Sub), isinstance(f, Fixed), kind(a), kind(b), kind(None))
+174 80 print([isinstance(x, (Sub, Fixed)) for x in [a, b]])
+f 72 199 58 main
+202 83 main()
+f 203 210 1 <module>
