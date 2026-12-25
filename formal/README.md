@@ -798,7 +798,7 @@ decorator's wrapper (27, a closure that captures a function value) and a class w
    inference"), and a generic function's signature as one judgement (done, `Generic.v`; what a bounded
    parameter does through its bound is an opaque part).
 6. The checker itself written in Rocq.
-7. The parser through Menhir's Rocq backend.
+7. The parser.
 
 ## Building
 

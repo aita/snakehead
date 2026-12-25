@@ -9,14 +9,13 @@
    are kept, and stand in the tree the lexer makes as a name that is their number. *)
 
 open Syntax
-module P = Parser
 
 let fields : (int, Lexer.tok array) Hashtbl.t = Hashtbl.create 64
 
 let rec field src start stop line bol =
   let toks = Lexer.tokenize_expr ~parse_expr:field src ~start ~stop ~line ~bol in
   let n = Hashtbl.length fields in
-  Hashtbl.replace fields n toks;
+  Hashtbl.replace fields n (Lexer.named toks);
   Ast.mk (Ast.Name (string_of_int n)) Ast.no_loc
 
 let binop : Ast.binop -> string = function
@@ -26,7 +25,7 @@ let binop : Ast.binop -> string = function
 let hex s = String.concat "" (List.map (fun c -> Printf.sprintf "%02x" (Char.code c)) (List.of_seq (String.to_seq s)))
 
 (* the token's name, what it is, its text *)
-let shown : P.token -> string * string * string = function
+let shown : Token.t -> string * string * string = function
   | NAME s -> ("NAME", "", s)
   | NUMBER (Int s) -> ("NUMBER", "int", s)
   | NUMBER (Float (f, s)) -> ("NUMBER", "float", Printf.sprintf "%s %.17e" s f)
@@ -59,7 +58,7 @@ let rec show b (toks : Lexer.tok array) =
   Array.iter (fun (t : Lexer.tok) ->
       let at = place (Lexer.loc_of t.s t.e) in
       match t.t with
-      | P.FSTRING ps -> Printf.bprintf b "FSTRING %s [\n" at; List.iter (part b) ps; Buffer.add_string b "]\n"
+      | Token.FSTRING ps -> Printf.bprintf b "FSTRING %s [\n" at; List.iter (part b) ps; Buffer.add_string b "]\n"
       | t -> let name, what, text = shown t in Printf.bprintf b "%s %s %s %s\n" name at what text) toks
 
 and part b (e : Ast.expr) = match e.desc with
@@ -85,8 +84,8 @@ let () =
         (match Lexer.tokenize_with_trivia ~parse_expr:field src with
          | toks, comments ->
            seconds := !seconds +. Unix.gettimeofday () -. start;
-           count := !count + Array.length toks;
-           show b toks;
+           count := !count + List.length toks;
+           show b (Lexer.named toks);
            List.iter (fun (c : Lexer.comment) -> Printf.bprintf b "comment %s %s\n" (place (Lexer.loc_of c.cs c.ce)) (hex c.ctext)) comments
          | exception Diag.Error (l, msg) -> Printf.bprintf b "error %s %s\n" (place l) msg);
         Out_channel.with_open_bin out (fun oc -> Buffer.output_buffer oc b);

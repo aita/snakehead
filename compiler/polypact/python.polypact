@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
-// The grammar of compiler/ocaml/src/syntax/parser.mly for polypact (docs/design/parser-generator.md): a trial, no part
-// of the compiler. The tokens come from the hand-written lexer.
+// The grammar of the subset, from which polypact makes the parsers of both compilers (docs/design/parser-generator.md):
+// compiler/polypact/generate.py writes them. The tokens come from the hand-written lexers. The types are those of
+// compiler/ocaml/src/syntax/ast.ml.
 grammar Pygram
 
 type Constant =
@@ -156,7 +157,7 @@ token DEDENT
 token AUGASSIGN(Binop)
 token MATCH
 token CASE
-token TYPE
+token TYPE(Expr)  // what the annotation of `type X = T`, held as `X: TypeAlias = T`, is
 token FALSE      = "False"
 token NONE       = "None"
 token TRUE       = "True"
@@ -465,8 +466,7 @@ rule small_stmt =
   | t=testlist_star_expr ":" a=test v=preceded("=", rhs)? ->
       check_ann(t)
       AnnAssign(t, a, v, is_name(t) && same_start(loc_of(t), $loc))
-  // the annotation of `type X = T` has a place of its own in the tree, which trial.ml gives it by this name
-  | TYPE n=NAME "=" v=test -> AnnAssign(at($loc(n), Name(n)), Name("type statement"), Some(v), true)
+  | a=TYPE n=NAME "=" v=test -> AnnAssign(at($loc(n), Name(n)), a, Some(v), true)
   | TYPE NAME "[" ->
       fail("a type alias with type parameters (type Name[T] = ...) is not supported yet")
   | t=testlist_star_expr op=AUGASSIGN v=rhs          -> check_aug(t); AugAssign(t, op, v)
