@@ -37,6 +37,7 @@ constexpr const char* snk_file_ = "std_subprocess.py";
 // L12: def runs() -> None:
 void runs()
 {
+    SNK_LARGE_FRAME(264064, void);
     SNK_DEF("runs", 12, void);
     SNK_ROOTS(
             (
@@ -443,6 +444,7 @@ void runs()
         str print_text0_4 = e->str_();  SNK_CHECK(33);
         py::print(print_text0_4, print_arg1_4);  SNK_DROP(print_arg1_4); SNK_CHECK_GC(33);
     } SNK_END_TRY
+    SNK_LARGE_FRAME_END();
 }
 
 // L36: def environment() -> None:

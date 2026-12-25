@@ -234,6 +234,7 @@ SNK_SMALL list<bytes> parts()
 // L101: def run(b):
 void run(Any b)
 {
+    SNK_LARGE_FRAME(267720, void);
     SNK_DEF("run", 101, void);
 
     static constinit const py::dyn::Site site_buf_1{"buf"};
@@ -813,6 +814,7 @@ void run(Any b)
             SNK_CHECK_GC(158);
     py::print(tmp_100, snk_u_10, tmp_102, tmp_103, tmp_104, tmp_105);
             SNK_DROP(tmp_103, tmp_104, tmp_105); SNK_CHECK_GC(158);
+    SNK_LARGE_FRAME_END();
 }
 
 // dynamic_bytes.py's top, which the initialisation runs.

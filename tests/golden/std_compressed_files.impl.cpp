@@ -542,6 +542,7 @@ str lambda_closure_22::operator()()
 // L56: def main() -> None:
 void main()
 {
+    SNK_LARGE_FRAME(370880, void);
     SNK_DEF("main", 56, void);
 
     py::Cell<bytearray>* wrong = py::make<py::Cell<bytearray>>();
@@ -1506,6 +1507,7 @@ void main()
         str mode_2 = closed->mode();  SNK_KEEP(mode_2);
         py::print(mode_2, closed_zstd->mode());  SNK_DROP(mode_2); SNK_CHECK_GC(178);
     } SNK_END_WITH  SNK_PASS();
+    SNK_LARGE_FRAME_END();
 }
 
 // std_compressed_files.py's top, which the initialisation runs.

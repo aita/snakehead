@@ -38,7 +38,7 @@ enum class Fatal : std::uint8_t {
     memory = 1,          // the heap ran out (4.3)
     native_stack = 2,    // the native stack ran out (4.3)
     host_contract = 3,   // a host broke its contract (5.2), or the runtime's own invariant broke
-    value = 4,           // a value the subset cannot represent (4.3, rows 17 and 18)
+    value = 4,           // a value the subset cannot represent (4.3): an int read as a narrower one
 };
 
 // Writes "fatal: <text>" (flushing stdout first) and stops as above.
@@ -629,6 +629,28 @@ SNAKEHEAD_INLINE void expect_clear([[maybe_unused]] const char* where = "here")
 
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_recursion();   // (exceptions.hpp)
 
+// What a frame counted for a build without optimisation takes in this one: an optimised build keeps
+// few of the values (measured: a hundredth); AddressSanitizer puts a zone around each.
+constexpr std::size_t frame_room(std::size_t bytes)
+{
+#if defined(__SANITIZE_ADDRESS__)
+    return bytes * 4;
+#elif defined(__OPTIMIZE__) || (defined(_MSC_VER) && defined(NDEBUG))
+    return bytes / 8;
+#else
+#if defined(__has_feature)
+#if __has_feature(address_sanitizer)
+    return bytes * 4;
+#endif
+#endif
+    return bytes;
+#endif
+}
+// Before a call whose frame may take so many bytes: whether the stack has them beside what is kept
+// free; else RecursionError is pending. More than half of the thread's stack is not asked for: the
+// count is an upper bound, and such a function would never run.
+[[nodiscard]] bool enter_room(std::size_t bytes);
+
 [[nodiscard]] SNAKEHEAD_INLINE bool enter()
 {
     Context& c = ctx();
@@ -713,9 +735,11 @@ SNAKEHEAD_INLINE void expect_only_exit_left()
 // pending there by design (close() and throw() resume it with the exception they deliver), so
 // only the depth is tested, with no expect_clear. Past the limit, RecursionError replaces what
 // was pending.
-[[nodiscard]] SNAKEHEAD_INLINE bool resume()
+[[nodiscard]] SNAKEHEAD_INLINE bool resume(std::size_t room = 0)
 {
     Context& c = ctx();
+    if (room != 0 && !enter_room(room)) [[unlikely]]
+        return false;
     if (!count_in(c)) [[unlikely]] {
         raise_recursion();
         return false;

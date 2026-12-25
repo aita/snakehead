@@ -6,6 +6,8 @@
 // does not know: a type, a native or a dynamic operation without a rule here is a refusal, with its name.
 // Each function is then run over abstract values (Val), a state of its registers at each place that a jump
 // or a handler reaches. What is checked of each instruction is what its case in vm.cpp's `dispatch` relies on.
+// Code that nothing reaches (the compiler leaves some) never runs, but the JIT reads it all the same: its jumps
+// and its indexes into the image's tables are checked, not its values (`unreached`).
 //
 // The limits on size (states, steps) keep the time and the memory of a hostile image within bounds.
 //
@@ -1634,6 +1636,7 @@ struct Verifier {
         todo.clear();
         held = 0;
         pc = 0;
+        checked.assign(f.ncode, false);
         // where each instruction starts
         std::vector<bool> starts(f.ncode, false);
         for (std::uint32_t i = 0; i < f.ncode;) {
@@ -1670,6 +1673,53 @@ struct Verifier {
             now = states.at(from);
             run(f, from, starts);
         }
+        for (std::uint32_t i = 0; i < f.ncode; i++)
+            if (starts[i] && !checked[i]) {
+                pc = i;
+                jump = nothing;
+                unreached(f.word(i), i, i + 1 + words_after(static_cast<Op>(f.word(i) & 0xff)));
+                if (jump != nothing && !starts[jump])
+                    bad("a jump to no instruction");
+            }
+    }
+
+    // what is read of an instruction without running it
+    void unreached(std::uint32_t ins, std::uint32_t here, std::uint32_t next)
+    {
+        const std::uint32_t c = ins >> 24, bx = ins >> 16;
+        const std::uint32_t w = next > here + 1 ? fn->word(here + 1) : 0;
+        const auto named = [&](std::uint32_t k) { need(k == 0 || k - 1 < consts.size(), "a name that is no constant"); };
+        switch (static_cast<Op>(ins & 0xff)) {
+        case LOADK: (void)constant(bx); break;
+        case GETG: case SETG: (void)global_type(bx); break;
+        case NEW: (void)class_ref(bx); break;
+        case JMP: case JT: case JF: case LOOP: goes(std::int64_t{next} + opsBx(ins)); break;
+        case JFEQI: case JFNEI: case JFLTI: case JFLEI: case JFGTI: case JFGEI:
+        case JFEQF: case JFNEF: case JFLTF: case JFLEF: case JFGTF: case JFGEF:
+        case FORLT: case FORGT: goes(std::int64_t{next} + static_cast<std::int32_t>(w)); break;
+        case CALL: case FUNC: case BIND: (void)function_at(w); break;
+        case CALLN: need(w < natives.size(), "a native out of range"); break;
+        case EQT: (void)type_of_word(w & 0x7fffffffu); break;
+        case ORD: (void)type_of_word(w & 0x1fffffffu); break;
+        case LFIND: (void)type_of_word(w & 0x3fffffffu); break;
+        case LIN: case TOSTR: case REPR: case TRUTH: case ECHO: case BOX: case DYNTO: (void)type_of_word(w); break;
+        case NEWEXC: case ISINST: (void)class_ref(w); break;
+        case ANYIS: case UNBOX:
+            if ((c & 1) != 0)
+                (void)class_ref(w);
+            else
+                (void)type_of_word(w);
+            if (next > here + 2)
+                named(fn->word(here + 2));
+            break;
+        case NOTNONE: case CALLM: (void)constant(w); break;
+        case DYN: case DYN2:
+            need((w & 0xff) < static_cast<std::uint32_t>(DOp::Count), "an unknown operation");
+            if ((w >> 8) != 0)
+                (void)const_text((w >> 8) - 1);
+            break;
+        default: break;
+        }
     }
 
     // from a place that is jumped to, until the next one or the end of what runs on
@@ -1685,6 +1735,7 @@ struct Verifier {
             if (steps < 0)
                 refuse("too much code to check");
             const std::uint32_t size = 1 + words_after(static_cast<Op>(f.word(i) & 0xff));
+            checked[i] = true;
             const State before = f.handlers.empty() ? State() : now;
             jump = nothing;
             disturbed = false;
@@ -1718,6 +1769,7 @@ struct Verifier {
             i += size;
         }
     }
+    std::vector<bool> checked;      // the instructions that `run` came to
     std::uint32_t jump = nothing;   // where the instruction may go but on, and the registers there
     State jumped;
     State at_raise;   // the registers where an instruction that changed its operands' raises

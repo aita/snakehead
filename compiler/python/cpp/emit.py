@@ -1489,6 +1489,15 @@ def head_of(body: list[Stmt]) -> Head:
 
 def func_body(o: Out, ind: int, body: list[Stmt]) -> None:
     global slot_names, framed
+    if body:
+        match body[0].st:
+            # (a large frame's: the whole body is a lambda's, whose head follows)
+            case ExprS(Call(Id("SNK_LARGE_FRAME"), _)):
+                stmt(o, ind, body[0])
+                func_body(o, ind, body[1:])
+                return
+            case _:
+                pass
     names = SlotNames()
     names.block(body)
     slot_names = names.names

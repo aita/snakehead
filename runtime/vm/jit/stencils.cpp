@@ -46,6 +46,13 @@ u64 J_holds(W* R, u32 ins);
 u64 J_resume(W* R, u32 ins, const u32* ip, void* on);
 u64 J_suspend(W* R, F* fr);
 extern u64 J_left;            // J_suspend's answer 1: what the stencil answers
+#if SNAKEHEAD_VM_GC_DESKTOP
+extern bool J_marking;        // the collector marks: what is stored into the heap is told to it (J_SLOW, STORE)
+extern i64 J_to_step;         // not negative: a step of the collector is due
+u64 J_store(W* R, u32 ins);
+u64 J_store_item(W* R, u32 ins);
+u64 J_store_append(W* R, u32 ins);
+#endif
 }
 
 #define STENCIL(name) extern "C" u64 name(W* R, F* fr, i64 t, double f)
@@ -55,6 +62,14 @@ extern u64 J_left;            // J_suspend's answer 1: what the stencil answers
 #define JUMP [[clang::musttail]] return J_TARGET(R, fr, t, f)
 #define EXIT return H(PC)
 #define SLOW [[clang::musttail]] return J_SLOW(R, fr, t, f)
+// a store of what may be a reference, and what a loop's back edge waits for, on the desktop's collector
+#if SNAKEHEAD_VM_GC_DESKTOP
+#define BARRIER if (unlikely(J_marking)) SLOW
+#define STOP (J_interrupt != 0 || J_to_step >= 0)
+#else
+#define BARRIER
+#define STOP (J_interrupt != 0)
+#endif
 #define likely(x) __builtin_expect(!!(x), 1)
 #define unlikely(x) __builtin_expect(!!(x), 0)
 #define AI [[gnu::always_inline]] static inline
@@ -203,7 +218,7 @@ STENCIL(DIVI)
 // -- jumps --------------------------------------------------------------------------------------
 
 STENCIL(JMP) { JUMP; }
-STENCIL(LOOP) { if (unlikely(J_interrupt != 0)) EXIT; JUMP; }
+STENCIL(LOOP) { if (unlikely(STOP)) EXIT; JUMP; }
 STENCIL(JT_M) { if (REG(A).i != 0) JUMP; NEXT; }
 STENCIL(JT_T) { if (t != 0) JUMP; NEXT; }
 STENCIL(JF_M) { if (REG(A).i == 0) JUMP; NEXT; }
@@ -224,7 +239,7 @@ VARIANTS_F(JFCOMPARE, JFLEF, <=) VARIANTS_F(JFCOMPARE, JFGTF, >) VARIANTS_F(JFCO
     { \
         const i64 a = REG(A).i, b = REG(B).i, c = REG(C).i; \
         i64 r; \
-        if (unlikely(((a | b | c) & 1) != 0 || J_interrupt != 0 || __builtin_add_overflow(a, c, &r))) \
+        if (unlikely(((a | b | c) & 1) != 0 || STOP || __builtin_add_overflow(a, c, &r))) \
             EXIT; \
         t = r; \
         REG(A).i = r; \
@@ -343,6 +358,24 @@ STENCIL(ARITH)
     t = REG(A).i;
     NEXT;
 }
+#if SNAKEHEAD_VM_GC_DESKTOP
+// a store while the collector marks, whole, by the VM; what t and f hold stays
+STENCIL(STORE)
+{
+    if (unlikely(J_store(R, static_cast<u32>(H64(J_INS))) != 0))
+        EXIT;
+    NEXT;
+}
+#define STORE_ANY(NAME, HOW) \
+    STENCIL(NAME) \
+    { \
+        if (unlikely(HOW(R, static_cast<u32>(H64(J_INS))) != 0)) \
+            EXIT; \
+        t = 0; \
+        NEXT; \
+    }
+STORE_ANY(STORE_ITEM, J_store_item) STORE_ANY(STORE_APPEND, J_store_append)
+#endif
 // JFEQI and its like where one is a big int
 STENCIL(COMPARE_JUMP)
 {
@@ -434,11 +467,11 @@ FIELD(M) FIELD(T)
     STENCIL(GETFK_##B_) { t = *reinterpret_cast<i64*>(static_cast<char*>(P_##B_(B)) + H(OFS)); REG(A).i = t; NEXT; } \
     STENCIL(GETFFK_##B_) { f = *reinterpret_cast<double*>(static_cast<char*>(P_##B_(B)) + H(OFS)); REG(A).f = f; NEXT; }
 FIELD_AT(M) FIELD_AT(T)
-STENCIL(SETFK_M) { const i64 v = REG(C).i; *reinterpret_cast<i64*>(static_cast<char*>(REG(A).p) + H(OFS)) = v; NEXT; }
-STENCIL(SETFK_T) { *reinterpret_cast<i64*>(static_cast<char*>(REG(A).p) + H(OFS)) = t; NEXT; }
+STENCIL(SETFK_M) { BARRIER; const i64 v = REG(C).i; *reinterpret_cast<i64*>(static_cast<char*>(REG(A).p) + H(OFS)) = v; NEXT; }
+STENCIL(SETFK_T) { BARRIER; *reinterpret_cast<i64*>(static_cast<char*>(REG(A).p) + H(OFS)) = t; NEXT; }
 STENCIL(SETFK_F) { *reinterpret_cast<double*>(static_cast<char*>(REG(A).p) + H(OFS)) = f; NEXT; }
-STENCIL(SETF_M) { const i64 v = REG(C).i; fields(REG(A).p)->i = v; NEXT; }
-STENCIL(SETF_T) { fields(REG(A).p)->i = t; NEXT; }
+STENCIL(SETF_M) { BARRIER; const i64 v = REG(C).i; fields(REG(A).p)->i = v; NEXT; }
+STENCIL(SETF_T) { BARRIER; fields(REG(A).p)->i = t; NEXT; }
 STENCIL(SETF_F) { fields(REG(A).p)->f = f; NEXT; }
 
 // an index's word into the elements' offset (its word is twice the index); false: leave
@@ -485,18 +518,18 @@ VARIANTS_BC(LISTGET, LGETB, t = i64{*reinterpret_cast<const std::uint8_t*>(d + (
         STORE; \
         NEXT; \
     }
-LISTSET(LSET_MM, REG(B).i, *reinterpret_cast<i64*>(d + at * 4) = REG(C).i)
-LISTSET(LSET_MT, REG(B).i, *reinterpret_cast<i64*>(d + at * 4) = t)
+LISTSET(LSET_MM, REG(B).i, BARRIER; *reinterpret_cast<i64*>(d + at * 4) = REG(C).i)
+LISTSET(LSET_MT, REG(B).i, BARRIER; *reinterpret_cast<i64*>(d + at * 4) = t)
 LISTSET(LSET_MF, REG(B).i, *reinterpret_cast<double*>(d + at * 4) = f)
-LISTSET(LSET_TM, t, *reinterpret_cast<i64*>(d + at * 4) = REG(C).i)
+LISTSET(LSET_TM, t, BARRIER; *reinterpret_cast<i64*>(d + at * 4) = REG(C).i)
 LISTSET(LSET_TF, t, *reinterpret_cast<double*>(d + at * 4) = f)
 LISTSET(LSETB_MM, REG(B).i, *reinterpret_cast<std::uint8_t*>(d + (at >> 1)) = REG(C).i != 0)
 LISTSET(LSETB_TM, t, *reinterpret_cast<std::uint8_t*>(d + (at >> 1)) = REG(C).i != 0)
 LISTSET(LSETB_MT, REG(B).i, *reinterpret_cast<std::uint8_t*>(d + (at >> 1)) = t != 0)
-LISTSET_IF(LSETW_MM, ANY_CHANGE, REG(B).i, *reinterpret_cast<i64*>(d + at * 4) = REG(C).i)
-LISTSET_IF(LSETW_MT, ANY_CHANGE, REG(B).i, *reinterpret_cast<i64*>(d + at * 4) = t)
+LISTSET_IF(LSETW_MM, ANY_CHANGE, REG(B).i, BARRIER; *reinterpret_cast<i64*>(d + at * 4) = REG(C).i)
+LISTSET_IF(LSETW_MT, ANY_CHANGE, REG(B).i, BARRIER; *reinterpret_cast<i64*>(d + at * 4) = t)
 LISTSET_IF(LSETW_MF, ANY_CHANGE, REG(B).i, *reinterpret_cast<double*>(d + at * 4) = f)
-LISTSET_IF(LSETW_TM, ANY_CHANGE, t, *reinterpret_cast<i64*>(d + at * 4) = REG(C).i)
+LISTSET_IF(LSETW_TM, ANY_CHANGE, t, BARRIER; *reinterpret_cast<i64*>(d + at * 4) = REG(C).i)
 LISTSET_IF(LSETW_TF, ANY_CHANGE, t, *reinterpret_cast<double*>(d + at * 4) = f)
 #define LISTAPPEND(NAME, STORE) LISTAPPEND_IF(NAME, false, STORE)
 #define LISTAPPEND_IF(NAME, REFUSED, STORE) \
@@ -511,12 +544,12 @@ LISTSET_IF(LSETW_TF, ANY_CHANGE, t, *reinterpret_cast<double*>(d + at * 4) = f)
         l->size = n + 1; \
         NEXT; \
     }
-LISTAPPEND(LAPPEND_M, reinterpret_cast<i64*>(d)[n] = REG(B).i)
-LISTAPPEND(LAPPEND_T, reinterpret_cast<i64*>(d)[n] = t)
+LISTAPPEND(LAPPEND_M, BARRIER; reinterpret_cast<i64*>(d)[n] = REG(B).i)
+LISTAPPEND(LAPPEND_T, BARRIER; reinterpret_cast<i64*>(d)[n] = t)
 LISTAPPEND(LAPPEND_F, reinterpret_cast<double*>(d)[n] = f)
 LISTAPPEND(LAPPENDB_M, d[n] = REG(B).i != 0)
-LISTAPPEND_IF(LAPPENDW_M, ANY_CHANGE, reinterpret_cast<i64*>(d)[n] = REG(B).i)
-LISTAPPEND_IF(LAPPENDW_T, ANY_CHANGE, reinterpret_cast<i64*>(d)[n] = t)
+LISTAPPEND_IF(LAPPENDW_M, ANY_CHANGE, BARRIER; reinterpret_cast<i64*>(d)[n] = REG(B).i)
+LISTAPPEND_IF(LAPPENDW_T, ANY_CHANGE, BARRIER; reinterpret_cast<i64*>(d)[n] = t)
 LISTAPPEND_IF(LAPPENDW_F, ANY_CHANGE, reinterpret_cast<double*>(d)[n] = f)
 STENCIL(LLEN_M) { t = static_cast<i64>(static_cast<const L*>(REG(B).p)->size) * 2; REG(A).i = t; NEXT; }
 STENCIL(LLEN_T) { t = static_cast<i64>(reinterpret_cast<const L*>(t)->size) * 2; REG(A).i = t; NEXT; }
@@ -682,6 +715,7 @@ STENCIL(DSETITEM)
     const L* const l = any_list(x[0].u, x[1].u, &at);
     if (unlikely(l == nullptr))
         EXIT;
+    BARRIER;
     static_cast<u64*>(l->data)[at] = x[2].u;
     t = 0;
     REG(A).i = 0;
@@ -697,6 +731,7 @@ STENCIL(DAPPEND)
     const std::size_t n = l->size;
     if (unlikely(reinterpret_cast<u64>(l->type) != NEAR(J_list_word_type) || n == l->capacity))
         EXIT;
+    BARRIER;
     static_cast<u64*>(l->data)[n] = x[1].u;
     l->size = n + 1;
     t = 0;
@@ -728,6 +763,7 @@ STENCIL(DSETATTR)
     if (unlikely(!is_ref(b) || !same_class(b, place))) {
         [[clang::musttail]] return J_SLOW(R, fr, t, f);
     }
+    BARRIER;
     reinterpret_cast<i64*>(b)[place >> 48] = REG(C).i;
     REG(A).i = 0;
     t = 0;

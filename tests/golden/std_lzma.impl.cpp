@@ -98,6 +98,7 @@ str chain(Optional<list<Any>> filters, Int format)
 // L28: def main() -> None:
 void main()
 {
+    SNK_LARGE_FRAME(278720, void);
     SNK_DEF("main", 28, void);
     SNK_ROOTS_GROUPS(((py::stack<::snk::_lzma::LZMACompressor>) lzmacompressor_obj,
             (py::stack<::snk::_lzma::LZMADecompressor>) lzmadecompressor_obj,
@@ -532,6 +533,7 @@ void main()
             } SNK_END_TRY
         }
     }
+    SNK_LARGE_FRAME_END();
 }
 
 // std_lzma.py's top, which the initialisation runs.

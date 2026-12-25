@@ -25,6 +25,7 @@ constexpr const char* snk_file_ = "long_chain.py";
 // L5: def ints(n: int, m: int) -> int:
 Int ints(Int n, Int m)
 {
+    SNK_LARGE_FRAME(268152, Int);
     SNK_DEF("ints", 5, Int);
 
     // L6: return (
@@ -648,11 +649,13 @@ Int ints(Int n, Int m)
             m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n),
             m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n), m), n),
             m), n), m);
+    SNK_LARGE_FRAME_END();
 }
 
 // L410: def mixed(n: int) -> int:
 Int mixed(Int n)
 {
+    SNK_LARGE_FRAME(448240, Int);
     SNK_DEF("mixed", 410, Int);
 
     // L411: return (
@@ -1341,11 +1344,13 @@ Int mixed(Int n)
             py::own::mul<1>(n * 2, Int(3))), n), Int(1)), py::own::mul<1>(n * 2, Int(3))), n),
             Int(1)), py::own::mul<1>(n * 2, Int(3)));
     return py::own::sub<1>(part_4, n);
+    SNK_LARGE_FRAME_END();
 }
 
 // L816: def floats(x: float) -> float:
 double floats(double x)
 {
+    SNK_LARGE_FRAME(268144, double);
     SNK_DEF("floats", 816, double);
 
     return x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x +
@@ -1367,6 +1372,7 @@ double floats(double x)
             x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x +
             x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x + x +
             x + x + x + x;
+    SNK_LARGE_FRAME_END();
 }
 
 // L1221: def strs(s: str) -> str:

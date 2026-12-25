@@ -856,7 +856,7 @@ namespace detail {
 namespace {
 
 // What a bad status becomes.
-enum class Outcome : std::uint8_t { raise, frozen, fatal };
+enum class Outcome : std::uint8_t { raise, frozen };
 
 // A value's type, as type(v).__name__ gives it
 std::string type_text(const Descriptor* d)
@@ -896,7 +896,7 @@ const FieldType* field_type_of(const Object* o, std::string_view name)
 }
 
 // What a bad status becomes
-enum class Becomes : std::uint8_t { raise, frozen, fatal };
+enum class Becomes : std::uint8_t { raise, frozen };
 // The message of a bad status, its kind, and what to do with them
 Becomes message_of(Status s, const Object* o, const str& name, bool raw, FaultKind* kind, std::string& m)
 {
@@ -945,9 +945,8 @@ Becomes message_of(Status s, const Object* o, const str& name, bool raw, FaultKi
                                          "the compiled object does not record")
                            : std::string());
             break;
-        // the steps of 3.6 not built yet (rows 17 and 18): the fatal error for the raw calls
+        // the steps of 3.6 not built yet (rows 17 and 18)
         case Status::property:
-            outcome = Becomes::fatal;
             m = q + " is a property of '" + cls + "' whose type reflection does not read by name yet (reflection's step 2)";
             break;
         case Status::no_setter:
@@ -955,12 +954,9 @@ Becomes message_of(Status s, const Object* o, const str& name, bool raw, FaultKi
             m = "property " + q + " of '" + cls + "' object has no setter";
             break;
         case Status::method:
-            outcome = Becomes::fatal;
             m = q + " is a method of '" + cls + "': getattr() of a method, the bound method, is not supported yet (reflection's step 3)";
             break;
         case Status::unreadable:
-            if (raw)
-                outcome = Becomes::fatal;
             if (raw)
                 m = (n.empty() ? "vars() of a '" + cls + "' reaches " + (field.empty() ? std::string("a field") : "field '" + field + "'") + ","
                                : "field " + q + " of '" + cls + "' is") +
@@ -969,8 +965,6 @@ Becomes message_of(Status s, const Object* o, const str& name, bool raw, FaultKi
                 m = "field " + q + " of '" + cls + "' is of a type reflection reads by name from step 2 on (4.3)";
             break;
         case Status::unwritable:
-            if (raw)
-                outcome = Becomes::fatal;
             m = "field " + q + " of '" + cls + "' is of a type reflection " +
                 (raw ? std::string("does not write by name yet (reflection's step 2)") : std::string("writes by name from step 2 on (4.3)"));
             break;
@@ -1021,7 +1015,6 @@ void raise_status(Status s, const Object* o, const str& name, bool raw)
     FaultKind kind;
     std::string message;
     switch (message_of(s, o, name, raw, &kind, message)) {
-    case Becomes::fatal: fatal(Fatal::value, message.c_str());
     case Becomes::frozen: raise(exception_of<FrozenInstanceError>(message.data(), message.size())); break;
     case Becomes::raise: raise_kind(kind, message.data(), message.size()); break;
     }

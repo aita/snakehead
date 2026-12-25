@@ -1592,6 +1592,9 @@ bool number_attr(const Any& x, std::string_view name, Any& out);
 // An exception's args, and an OSError's errno, strerror and filename: its arguments, where it has two
 // to five of them, as CPython's OSError reads them; None otherwise
 bool exception_attr(Object* e, std::string_view name, Any& out);
+// e.args = v (`items`: v's values, a list or a tuple of Anys, asked for that name alone), and __cause__, __context__ and
+// __suppress_context__; false for another name
+bool set_exception_attr(Object* e, std::string_view name, const Any& v, const Any& items);
 struct NumberResult {
     Any value, second;
     bool pair = false;

@@ -82,7 +82,7 @@ browsers, and jit.inc refuses to compile for them.
 - **Dynamic code.** Arithmetic and comparisons test for two 48-bit ints, then for floats. An
   attribute or a method call has an inline cache of the last class, in a cell of data.
 - **What each cache and each fast path of dynamic code tests** ("Guards" below).
-- **The collector** needs nothing new. VM registers are always written, and what a stencil holds
+- **The collector**, the mini one, needs nothing new (on the desktop's, stores and loops test it: [vm-in-programs.md](vm-in-programs.md), 4). VM registers are always written, and what a stencil holds
   across a helper is on the C stack, which is scanned conservatively and pins what it finds.
   Compiled code never holds the address of a heap object; a constant is read from the image's table.
 - **Write xor execute.** The cache is 32 MiB of address space reserved near the VM's own code, so
