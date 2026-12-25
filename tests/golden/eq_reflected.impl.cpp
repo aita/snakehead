@@ -121,7 +121,7 @@ void Holder::init_(Base* b)
 // (the __eq__ @dataclass generates)
 bool Holder::eq_(const Holder* other) const
 {
-    return this == other || py::py_eq(b, other->b);
+    return this == other || py::objects_eq(b, other->b);
 }
 
 // (made from a dict literal or keyword arguments: the keys given, in the order given)

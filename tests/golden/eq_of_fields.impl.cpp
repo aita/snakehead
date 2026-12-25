@@ -34,7 +34,7 @@ bool Node::eq_(const Node* other) const
     py::recursion_guard recursion_depth_;
     if (!recursion_depth_)
         return false;
-    return this == other || v == other->v && py::py_eq(next, other->next);
+    return this == other || v == other->v && py::objects_eq(next, other->next);
 }
 
 // (the __init__ @dataclass generates)
@@ -116,9 +116,9 @@ str L::has(Node* n)
     // L50: return f"{n == self.head} {self.head != n} {n != self.head} {self.head == None} {None ==
     //         self.head} {self.head == self.head} {n in self.items} {n not in self.items} {n in
     //         [self.head]}"
-    bool eq_1 = py::py_eq(n, this->head);  SNK_CHECK_GC(50);
+    bool eq_1 = py::objects_eq(n, this->head);  SNK_CHECK_GC(50);
     bool value_1 = !py::py_eq(this->head, n);  SNK_CHECK_GC(50);
-    bool ne_1 = !py::py_eq(n, this->head);  SNK_CHECK_GC(50);
+    bool ne_1 = !py::objects_eq(n, this->head);  SNK_CHECK_GC(50);
     bool value_2 = this->head == none;  SNK_CHECK(50);
     bool tmp_1 = this->head == none;
     bool value_3 = py::py_eq(this->head, this->head);  SNK_CHECK_GC(50);
@@ -138,13 +138,13 @@ void go(L* l, P* b, P* ob)
     py::print(
             l->p->eq_(b),
             l->p->eq_(l->p), b->eq_(
-            py::line_arg(l->p)), !py::py_eq(
+            py::line_arg(l->p)), !py::objects_eq(
             py::line_arg(l->p), ob), py::py_eq(ob,
             py::line_arg(l->p)), py::py_eq(
-            py::line_arg(l->op), b), py::py_eq(b,
+            py::line_arg(l->op), b), py::objects_eq(b,
             py::line_arg(l->op)), py::py_eq(
             py::line_arg(l->op), ob), py::py_eq(
-            py::line_arg(l->op), l->p), py::py_eq(
+            py::line_arg(l->op), l->p), py::objects_eq(
             py::line_arg(l->p), l->op));
     py::print(l->q->eq_(l->p), l->p->eq_(l->q), l->q->eq_(l->qq), l->qq->eq_(l->q), l->qq->eq_(b));
     Own* o = py::init(own_obj.make(), 1, nullptr);
@@ -195,10 +195,10 @@ void snk_h_top()
         py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK_GC(77);
     }
     // L78: print(n == nn.next, nn.next == n, nn.next == n.next, n == n.next, n.next != None)
-    bool eq_1 = py::py_eq(eq_of_fields::n, eq_of_fields::nn->next);  SNK_CHECK_GC(78);
+    bool eq_1 = py::objects_eq(eq_of_fields::n, eq_of_fields::nn->next);  SNK_CHECK_GC(78);
     bool value_1 = py::py_eq(eq_of_fields::nn->next, eq_of_fields::n);  SNK_CHECK_GC(78);
     bool value_2 = py::py_eq(eq_of_fields::nn->next, eq_of_fields::n->next);  SNK_CHECK_GC(78);
-    bool eq_2 = py::py_eq(eq_of_fields::n, eq_of_fields::n->next);  SNK_CHECK_GC(78);
+    bool eq_2 = py::objects_eq(eq_of_fields::n, eq_of_fields::n->next);  SNK_CHECK_GC(78);
     bool value_3 = eq_of_fields::n->next != none;  SNK_CHECK(78);
     py::print(eq_1, value_1, value_2, eq_2, value_3);  SNK_GC();
     eq_of_fields::go(eq_of_fields::l, py::init_rooted(p_obj.make(), 1), nullptr);  SNK_CHECK_GC(79);

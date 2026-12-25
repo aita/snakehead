@@ -83,7 +83,7 @@ void Box::init_(Key* k)
 // (the __eq__ @dataclass generates)
 bool Box::eq_(const Box* other) const
 {
-    return this == other || py::py_eq(k, other->k);
+    return this == other || py::objects_eq(k, other->k);
 }
 
 // L35: def main() -> None:

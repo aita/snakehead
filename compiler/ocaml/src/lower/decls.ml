@@ -1198,9 +1198,12 @@ let field_eq (c : cls) (f : field) =
   let n = Semantic.Names.cpp f.fname in
   match base_ty f.fty with
   | TClass k when k.value -> C.Call (C.Dot (C.Id n, "eq_"), [ other_field c f ])
+  (* (a NamedTuple is a tuple, which asks whether each two are the same object first, as py_eq does) *)
+  | TClass _ when is_namedtuple c -> C.Call (C.Id "snakehead::py_eq", [ C.Id n; other_field c f ])
   (* (py_eq: the other operand's method first where its class is a proper subclass:) *)
-  | TClass k when reflects_eq k || eq_declines k -> C.Call (C.Id "snakehead::py_eq", [ C.Id n; other_field c f ])
+  | TClass k when reflects_eq k || eq_declines k -> C.Call (C.Id "snakehead::objects_eq", [ C.Id n; other_field c f ])
   | TClass k when Semantic.Types.has_gen_eq k || find_method k "__eq__" <> None -> C.Call (C.Arrow (C.Id n, "eq_"), [ eq_other k (other_field c f) ])
+  | TOptional (TClass _) when not (is_namedtuple c) -> C.Call (C.Id "snakehead::objects_eq", [ C.Id n; other_field c f ])
   (* containers, other objects (identity), optional ones, unions, a type parameter's value:
      as Python compares them *)
   | TList _ | TTupleOf _ | TDict _ | TSet _ | TTuple _ | TOptional _ | TUnion _ | TClass _ | TVar _ -> C.Call (C.Id "snakehead::py_eq", [ C.Id n; other_field c f ])
