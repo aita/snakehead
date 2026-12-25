@@ -1,5 +1,9 @@
 // SPDX-License-Identifier: MIT
 // Part of runtime/src/dynamic.cpp in a program that holds the VM (border_objects.hpp)
+namespace snakehead::dyn {
+bool is_callable(const Any& a) { return callable(a); }
+}  // namespace snakehead::dyn
+
 namespace snakehead::dyn::border {
 Hooks hooks;
 namespace {

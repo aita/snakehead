@@ -1029,7 +1029,8 @@ let set fc d (t : ty) =
     word fc (type_index A.no_loc t);
     word fc 0
   end
-  else if !verified && kind_of t = KR && (match base_ty t with TOptional _ -> false | _ -> true) then begin
+  (* (an Any may well be None) *)
+  else if !verified && kind_of t = KR && (match base_ty t with TOptional _ | TAny -> false | _ -> true) then begin
     abc fc "NOTNONE" d 3 0;
     word fc (const_index (KStr "it is used before the module has set it"))
   end
@@ -1041,8 +1042,12 @@ let cell_ty (v : var) = TTuple [ if !verified && kind_of v.vty = KR then (match 
 let known_function fc (e : expr) =
   match e.e with
   | Closure _ | FuncRef _ | GenericRef _ -> true
+  | Local _ when not !verified -> false   (* (of a program that loads modules: a variable may hold one of a module's) *)
   | Local v -> v.vglobal = None && not v.boxed && (match Hashtbl.find_opt fc.vars v.vid with Some r -> r >= fc.nparams | None -> false)
   | _ -> false
+
+(* whether a value of the type becomes an Any and an Any one, in a call that dynamic code could make *)
+let passes (t : ty) = t = TNone || (Semantic.Types.unboxable t = None && match base_ty t with TFunc _ | TGen _ | TIter _ | TSet _ | TFrozenSet _ -> false | _ -> true)
 
 (* a read of field [name] of [o]: checked (GETFC) where it may not be set *)
 let getf_op loc (o : expr) name =
@@ -1266,8 +1271,9 @@ and into fc (x : expr) d =
      let r = expr fc o in
      if m.mvirtual || !late_bind then (abc fc "BINDV" d r 0; word fc (vslot loc m))
      else (abc fc "BIND" d r 0; word fc (funcref (link_on o m)))
-   | CallValue (c, args, order) when !verified && not (known_function fc c) ->
-     (* (what signature the value has is not known where the image is verified: called as dynamic code calls it) *)
+   | CallValue (c, args, order) when (!verified || (!Semantic.Front.loads && List.for_all passes (x.ty :: List.map (fun (a : expr) -> a.ty) args))) && not (known_function fc c) ->
+     (* (what signature the value has is not known where the image is verified, nor where it may be a loaded module's:
+        called as dynamic code calls it) *)
      let base = temps loc fc (1 + List.length args) in
      into fc c base;
      let arr = Array.of_list args in
@@ -1284,6 +1290,14 @@ and into fc (x : expr) d =
      let arr = Array.of_list args in
      let order = full_order (Array.length arr) order in
      List.iter (fun i -> into fc arr.(i) (base + 1 + i)) order;
+     if !Semantic.Front.loads && not (known_function fc c) then begin
+       let saved = fc.top in
+       let t = temp loc fc in
+       abc fc "MOV" t base 0;
+       abx fc "CALLN" t 1;
+       word fc (native "fn.typed");
+       fc.top <- saved
+     end;
      abc fc "CALLF" base (List.length args) 0;
      if base <> d then abc fc "MOV" d base 0
    | Field (o, c, f) when host_field_owner c f <> None ->

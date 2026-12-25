@@ -489,12 +489,13 @@ AI bool place(const L* l, i64 w, i64* at)
     return true;
 }
 // (a list from memory or t, an index from memory, t or a constant)
-#define LISTGET(B_, C_, NAME, LOAD) \
+#define LISTGET(B_, C_, NAME, LOAD) LISTGET_IF(B_, C_, NAME, false, LOAD)
+#define LISTGET_IF(B_, C_, NAME, REFUSED, LOAD) \
     STENCIL(NAME##_##B_##C_) \
     { \
         const L* const l = static_cast<const L*>(P_##B_(B)); \
         i64 at; \
-        if (unlikely(!place(l, I_##C_(C), &at))) \
+        if (REFUSED || unlikely(!place(l, I_##C_(C), &at))) \
             EXIT; \
         const char* const d = static_cast<const char*>(l->data); \
         LOAD; \
@@ -506,6 +507,9 @@ VARIANTS_BC(LISTGET, LGETB, t = i64{*reinterpret_cast<const std::uint8_t*>(d + (
 // R[A][R[B]] = R[C] (the holes: list J_A, index J_B, value J_C)
 // (LSETW, LAPPENDW: a list of Anys, which the interpreter refuses to change while typed code holds a copy of it)
 #define ANY_CHANGE unlikely(reinterpret_cast<u64>(l->type) != NEAR(J_list_word_type))
+#if SNAKEHEAD_VM_BORDER   // (a list of Anys that has gone to the program is the runtime's: the interpreter asks there)
+VARIANTS_BC(LISTGET_IF, LGETW, ANY_CHANGE, t = *reinterpret_cast<const i64*>(d + at * 4); REG(A).i = t)
+#endif
 #define LISTSET(NAME, INDEX, STORE) LISTSET_IF(NAME, false, INDEX, STORE)
 #define LISTSET_IF(NAME, REFUSED, INDEX, STORE) \
     STENCIL(NAME) \

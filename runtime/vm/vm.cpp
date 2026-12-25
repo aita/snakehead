@@ -258,6 +258,7 @@ const snakehead::gc::Type* dict_variant()
     static snakehead::gc::Type v = [] {
         snakehead::gc::Type x = DictObject<K, Word>::gc_type;
         x.trace = &trace_dict_variant<K, V>;
+        x.id = snakehead::detail::variant_type;
         x.trace_range = nullptr;
         return x;
     }();
@@ -345,7 +346,11 @@ using VDictA = DictObject<AnyKey, Word>;
 // type from then on: it takes no other key.
 const snakehead::gc::Type* dict_a_strs()
 {
-    static const snakehead::gc::Type t = VDictA::gc_type;
+    static const snakehead::gc::Type t = [] {
+        snakehead::gc::Type x = VDictA::gc_type;
+        x.id = snakehead::detail::variant_type;
+        return x;
+    }();
     return &t;
 }
 inline bool is_dict_a_strs(const Object* o) { return o->type == dict_a_strs(); }
@@ -578,6 +583,7 @@ inline void hold_raw(list<Word>& l)
     static snakehead::gc::Type v = [] {
         snakehead::gc::Type x = ListObject<Word>::gc_type;
         x.trace = &trace_raw_list;
+        x.id = snakehead::detail::variant_type;
         x.trace_range = nullptr;
         return x;
     }();
@@ -1759,6 +1765,8 @@ bool less_s(const Word& a, const Word& b) { return as_str(a) < as_str(b); }
 
 // Calls a function value (a FnObj) from a native; an exception leaving it stays pending (raised())
 Word call_value(Word fn, const Word* args, std::uint32_t n);
+// The same from a native of typed code (a sort's key), whose words are not what a loaded module's function takes: a TypeError
+Word call_typed(Word fn, const Word* args, std::uint32_t n);
 
 // The keys of a list's elements, key(x) for each, until one raises (pending)
 void keys_of(Object* o, Word key, list<Word>& elems, list<Word>& keys)
@@ -1767,7 +1775,7 @@ void keys_of(Object* o, Word key, list<Word>& elems, list<Word>& keys)
     const std::int64_t n = elems.size().value();
     for (std::int64_t i = 0; i < n && !raised(); i++) {
         Word x = elems.unchecked(i);
-        keys.append(call_value(key, &x, 1));
+        keys.append(call_typed(key, &x, 1));
     }
 }
 
@@ -1794,7 +1802,7 @@ void sort_by(Object* o, Word key, Less less, bool reverse)
     };
     for (std::int64_t i = 0; i < elems.size().value(); i++) {
         Word x = elems.unchecked(i);
-        const Word k = call_value(key, &x, 1);
+        const Word k = call_typed(key, &x, 1);
         if (raised()) {
             put_back(nullptr);
             return;
@@ -1841,7 +1849,7 @@ void sort_less(Object* o, Word less, bool reverse)
                 if (raised())
                     return false;   // (one before raised: nothing is compared after it)
                 const Word two[2] = {elems.unchecked(x), elems.unchecked(y)};
-                const Word r = call_value(less, two, 2);
+                const Word r = call_typed(less, two, 2);
                 return !raised() && r.i != 0;
             });
         const bool failed = raised();
@@ -1874,7 +1882,7 @@ Word extreme_less(Object* o, Word first, bool max, const Word* dflt)
     best.append(list_get(o, 0));
     for (std::int64_t i = 1; i < list_size(o) && !raised(); i++) {
         const Word two[2] = {list_get(o, i), best.unchecked(0)};
-        if (call_value(first, two, 2).i != 0 && !raised())
+        if (call_typed(first, two, 2).i != 0 && !raised())
             best.set_unchecked(0, two[0]);
     }
     return best.unchecked(0);
@@ -2210,6 +2218,12 @@ inline Bound bnd(Word* a, std::uint32_t n, std::uint32_t i)
     return Bound(iv(a[i]));
 }
 
+#if SNAKEHEAD_VM_BORDER
+void set_recursion_limit(Int n);
+#endif
+#if SNAKEHEAD_VM_LOADING
+bool foreign_to_typed(Word fn);
+#endif
 #if SNAKEHEAD_VM_LOADING
 // importlib.import_module and what stands for a module (loading.inc)
 Word import_module(const std::string& name, bool first);
@@ -3286,12 +3300,16 @@ constexpr NativeEntry native_table[] = {
     {"exc.leave", NV(x) handling_leave(a[0]); *r = wi(0); NE},
     {"sys.getrecursionlimit", NV(x) *r = wI(snakehead::sys::getrecursionlimit()); NE},
     {"sys.setrecursionlimit", NV(x)
+#if SNAKEHEAD_VM_BORDER
+        set_recursion_limit(iv(a[0]));
+#else
         snakehead::sys::set_limit_at(iv(a[0]), static_cast<std::uint32_t>(nframes - 1));
         if (!raised()) {
             const std::uint32_t limit = snakehead::depth_limit.load(std::memory_order_relaxed);
             frame_limit = static_cast<int>((std::min)(limit, std::uint32_t{SNAKEHEAD_VM_FRAMES - 1})) + 1;
             frame_last = &frames[frame_limit - 1];
         }
+#endif
         *r = wp(nullptr); NE},
     {"exc.handling", NV(x) *r = wp(ctx().handling); NE},
     // a bare raise outside an except clause: the exception being handled (RERAISE raises it on,
@@ -3307,6 +3325,9 @@ constexpr NativeEntry native_table[] = {
     {"exc.own_repr", NV(x) *r = of_str(str(std::string_view(exc_own_text(static_cast<BaseException*>(a[0].p), false)))); NE},
     {"exc.str_or_none", NV(x) *r = of_str(exception_str_or_none(static_cast<BaseException*>(a[0].p))); NE},
     {"flush", NV(x) snakehead::flush_printed(a[0].u != 0); *r = wi(0); NE},   // print(flush=True)
+#if SNAKEHEAD_VM_LOADING
+    {"fn.typed", NV(x) (void)foreign_to_typed(a[0]); *r = wi(0); NE},   // (before typed code calls a function of types that no Any becomes)
+#endif
     {"vm.collect", NV(x) collect_now(); snakehead::detail::run_cleanups(false); *r = wi(0); NE},
     {"vm.live_bytes", NV(x) *r = wi(static_cast<std::int64_t>(live_bytes())); NE},
 };
@@ -3345,9 +3366,9 @@ std::string gen_text(Object* o);
 std::string fn_text(Object* o);
 bool equal(Word a, Word b, const Image* im, std::uint32_t t, bool direct = false);
 Word call_function(const Func* f, Word* args, std::uint32_t n);
-Word call_function(const Func* f, Word* args, std::uint32_t n);
 #if SNAKEHEAD_VM_LOADING
 bool is_module(Word w);
+bool is_module_class(const VClass* c);
 std::string module_text(Word w);
 bool module_getattr(Word m, std::string_view name, Word* out);
 void module_setattr(Word m, std::string_view name, Word x);
@@ -8533,6 +8554,23 @@ Word call_value(Word fn, const Word* args, std::uint32_t n)
     }
     return w;
 }
+#if SNAKEHEAD_VM_LOADING
+bool foreign_to_typed(Word fn)
+{
+    if (!static_cast<FnObj*>(fn.p)->fn->image->loaded || (native_image != nullptr && native_image->loaded))
+        return false;
+    throw_text<TypeError>("typed code cannot give a loaded module's function to a function that calls it itself, a sort() or a min(), yet (Snakehead)");
+    return true;
+}
+#endif
+Word call_typed(Word fn, const Word* args, std::uint32_t n)
+{
+#if SNAKEHEAD_VM_LOADING
+    if (foreign_to_typed(fn))
+        return Word();
+#endif
+    return call_value(fn, args, n);
+}
 }  // namespace
 
 // -- dropped generators (SPEC.md 5.2 A8; docs/design/microcontroller.md 9.4) ---------------
@@ -9001,7 +9039,7 @@ std::uint64_t call_value_word(std::uint64_t fn, const std::uint64_t* args, std::
         vm_fatal("snakehead::vm::call_value_word: too many arguments");
     for (std::uint32_t i = 0; i < n; i++)
         w[i].u = args[i];
-    return call_value(f, w, n).u;
+    return call_typed(f, w, n).u;
 }
 
 std::uint64_t get_field(const Object* o, const char* name)
@@ -9200,8 +9238,27 @@ namespace {
 #include "loading.inc"
 }  // namespace
 std::string verify(const std::uint8_t* bytes, std::size_t size, const std::string& name) { return verify_image(bytes, size, name, known); }
+#if SNAKEHEAD_VM_BORDER
+namespace border {
+snakehead::Any import_module(const str& name)
+{
+    const Entered entered;
+    const Word m = vm::import_module(name.text(), false);
+    return raised() ? snakehead::Any() : over(m);
+}
+}  // namespace border
+#endif
 #else
 std::string verify(const std::uint8_t*, std::size_t, const std::string&) { return "this VM was built without the loading of modules"; }
 #endif
 
 }  // namespace snakehead::vm
+
+#if SNAKEHEAD_VM_BORDER && SNAKEHEAD_VM_LOADING
+// importlib of a program compiled to C++ (modules.hpp)
+namespace snakehead::loading {
+Any import_module(const str& name) { return vm::border::import_module(name); }
+list<str> search_path() { return list<str>::of_object(static_cast<ListObject<str>*>(vm::search_path())); }
+void provide(const str& name, const str& names, const Any& get) { vm::provide_module(name, names, get); }
+}  // namespace snakehead::loading
+#endif

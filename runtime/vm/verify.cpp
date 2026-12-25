@@ -1636,6 +1636,7 @@ struct Verifier {
         pc = 0;
         // where each instruction starts
         std::vector<bool> starts(f.ncode, false);
+        reached.assign(f.ncode, false);
         for (std::uint32_t i = 0; i < f.ncode;) {
             pc = i;
             if ((f.word(i) & 0xff) >= op_count)
@@ -1670,7 +1671,13 @@ struct Verifier {
             now = states.at(from);
             run(f, from, starts);
         }
+        for (std::uint32_t i = 0; unreached != nullptr && i < f.ncode; i++)
+            if (starts[i] && !reached[i])
+                for (std::uint32_t k = 0; k <= words_after(static_cast<Op>(f.word(i) & 0xff)); k++)
+                    unreached->push_back(static_cast<std::size_t>(f.code - start) + std::size_t{i + k} * 4);
     }
+    std::vector<bool> reached;                       // the instructions of this function that a run may come to
+    std::vector<std::size_t>* unreached = nullptr;   // (verify_image)
 
     // from a place that is jumped to, until the next one or the end of what runs on
     void run(const Fn& f, std::uint32_t from, const std::vector<bool>& starts)
@@ -1681,6 +1688,7 @@ struct Verifier {
             if (i != from && states.contains(i))
                 return reaches(i, now);
             pc = i;
+            reached[i] = true;
             steps -= 4 + static_cast<std::int64_t>(f.handlers.size()) + f.nregs / 8;
             if (steps < 0)
                 refuse("too much code to check");
@@ -2309,10 +2317,11 @@ bool Verifier::step(std::uint32_t ins, std::uint32_t here, std::uint32_t next)
 
 }  // namespace
 
-std::string verify_image(const std::uint8_t* bytes, std::size_t size, const std::string& name, const Known& known)
+std::string verify_image(const std::uint8_t* bytes, std::size_t size, const std::string& name, const Known& known, std::vector<std::size_t>* unreached)
 {
     try {
         Verifier v(bytes, size, known);
+        v.unreached = unreached;
         v.own = name + ".";
         v.apart = name + ":";
         v.run();

@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <string>
 #include <string_view>
+#include <vector>
 
 namespace snakehead::vm {
 
@@ -35,7 +36,9 @@ struct Known {
     bool (*type)(std::string_view name);             // whether a built-in type has that name
 };
 
-// Why the image may not be loaded as the module (or the package) `name`; empty: it may
-std::string verify_image(const std::uint8_t* bytes, std::size_t size, const std::string& name, const Known& known);
+// Why the image may not be loaded as the module (or the package) `name`; empty: it may.
+// unreached: gets where the words are, in bytes from the image's start, of the instructions that no run comes to. The
+// check says nothing of those, and the JIT compiles a function whole: the loader writes NOPs over them.
+std::string verify_image(const std::uint8_t* bytes, std::size_t size, const std::string& name, const Known& known, std::vector<std::size_t>* unreached = nullptr);
 
 }  // namespace snakehead::vm

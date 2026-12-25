@@ -34,12 +34,19 @@ struct ModuleEntry {
     bool running = false;
     struct Name {
         std::string_view name;   // (where the image is)
-        std::uint8_t kind;       // 0 a variable, 1 a function, 2 a class, 3 a module, 4 a constant, 5 none that is dynamic code's
+        std::uint8_t kind;       // 0 a variable, 1 a function, 2 a class, 3 a module, 4 a constant, 5 none that is dynamic code's;
+                                 // of a program compiled to C++: 6 a variable, 7 what stays the same, 8 a module
         std::uint32_t at;
         std::uint32_t line;      // that binds it in the module; of a constant its type
     };
     std::vector<Name> names;
     Word object{};   // (the module's: trace_modules)
+#if SNAKEHEAD_VM_BORDER
+    snakehead::Any get;        // of a module compiled to C++: gives the value of a name (Driver.Exports)
+    std::vector<Word> got;     // the values of what stays the same, once they were asked for (UNBOUND: not yet)
+    std::vector<std::string> about;   // the modules that names are, and why a name cannot be used
+    std::vector<char> text;    // the names
+#endif
 };
 
 std::vector<ModuleEntry*>& module_entries()
@@ -89,6 +96,7 @@ void note_modules(const Image* im, const std::string& file)
 
 VClass module_class;   // its words: the attributes given to it from outside (a dict of strs, or None), its place among the entries
 
+bool is_module_class(const VClass* c) { return c == &module_class; }
 bool is_module(Word w) { return any_kind(w) == A_OBJ && w.p->type == &module_class.gctype; }
 ModuleEntry* entry_of(Word m) { return module_entries()[static_cast<std::size_t>(any_Int(fields_of(m.p)[1]).value())]; }
 
@@ -135,6 +143,11 @@ bool not_bound_yet(const ModuleEntry* m, const ModuleEntry::Name& n)
     return false;
 }
 
+#if SNAKEHEAD_VM_BORDER
+// The value of `name` in a module compiled to C++
+Word given(const ModuleEntry* m, std::string_view name) { return defer(DOp::Call, "call:", {back(m->get), of_str(str(name))}); }
+#endif
+
 // m.name where it exists (true too with an exception pending)
 bool module_getattr(Word w, std::string_view name, Word* out)
 {
@@ -164,6 +177,21 @@ bool module_getattr(Word w, std::string_view name, Word* out)
             }
             break;
         case 4: *out = box_as(m->im->consts[n->at], m->im, n->line); return true;
+#if SNAKEHEAD_VM_BORDER
+        case 6: *out = given(m, name); return true;
+        case 7:
+            if (m->got[n->at].u == UNBOUND)
+                if (const Word x = given(m, name); !raised())
+                    m->got[n->at] = x;
+            *out = m->got[n->at];
+            return true;
+        case 8:
+            if (ModuleEntry* const x = module_named(m->about[n->at]); x != nullptr && x->shown) {
+                *out = module_object(x);
+                return true;
+            }
+            break;
+#endif
         default: break;
         }
     }
@@ -178,12 +206,22 @@ bool module_getattr(Word w, std::string_view name, Word* out)
     return false;
 }
 
+// Why a loaded module cannot use a name of the program's, where that is known
+std::string why_unused([[maybe_unused]] const ModuleEntry* m, [[maybe_unused]] const ModuleEntry::Name* n)
+{
+#if SNAKEHEAD_VM_BORDER
+    if (m->im == nullptr && !m->about[n->at].empty())
+        return ": " + m->about[n->at];
+#endif
+    return "";
+}
+
 void no_module_attribute(Word w, std::string_view name)
 {
     const ModuleEntry* m = entry_of(w);
     const ModuleEntry::Name* n = module_name(m, name);
     throw_text<AttributeError>((m->running && n != nullptr ? "partially initialized module '" : "module '") + m->name + "' has no attribute '" + std::string(name) + "'"
-                               + (n != nullptr && n->kind == 5 ? " that a loaded module can use (Snakehead)" : m->running && n != nullptr ? " (most likely due to a circular import)" : ""));
+                               + (n != nullptr && n->kind == 5 ? " that a loaded module can use" + why_unused(m, n) + " (Snakehead)" : m->running && n != nullptr ? " (most likely due to a circular import)" : ""));
 }
 
 // m.name = x
@@ -198,6 +236,10 @@ void module_setattr(Word w, std::string_view name, Word x)
             *m->im->globals[n->at] = made;
         return;
     }
+#if SNAKEHEAD_VM_BORDER
+    if (n != nullptr && n->kind == 6)
+        return throw_text<AttributeError>("'" + std::string(name) + "' of the module '" + m->name + "' cannot be set by a loaded module in a program compiled to C++ (Snakehead)");
+#endif
     if (n != nullptr)   // (its code has it by its place, not by its name)
         return throw_text<AttributeError>("'" + std::string(name) + "' of the module '" + m->name + "' cannot be replaced (Snakehead)");
     if (fields_of(w.p)[0].p == nullptr) {
@@ -245,8 +287,14 @@ Object* search_path()
 // What this file holds outside the heap: the modules' objects and sys.path (the mini collector scans the C heap)
 void trace_modules(Tracer& t) noexcept
 {
-    for (const ModuleEntry* m : module_entries())
+    for (const ModuleEntry* m : module_entries()) {
         mark_raw(t, m->object);
+#if SNAKEHEAD_VM_BORDER
+        trace(t, m->get);
+        for (const Word& w : m->got)
+            mark_raw(t, w);
+#endif
+    }
     mark_raw(t, search_path_slot());
 }
 #endif
@@ -291,11 +339,21 @@ bool find_image(const std::string& name)
     }
     const std::string bytes = snakehead::detail::read_rest(f);
     snakehead::detail::close_file(f);
+    // (what an image defines goes by its module's name; the program's first module is __main__ to Python, but not there)
+    if (std::any_of(linker.funcs.begin(), linker.funcs.end(), [&](const auto& k) { return std::string_view(k.first).starts_with(name + "."); })) {
+        not_loaded(file, "the program's first file has the same name, " + name + ".py: rename one");
+        return false;
+    }
     // (kept, where it is loaded: its code and its names are read there)
     auto* const words = new std::uint32_t[bytes.size() / 4 + 1];
     std::memcpy(words, bytes.data(), bytes.size());
     const auto* const at = reinterpret_cast<const std::uint8_t*>(words);
-    std::string why = verify_image(at, bytes.size(), name, known);
+    std::vector<std::size_t> unreached;
+    std::string why = verify_image(at, bytes.size(), name, known, &unreached);
+    for (const std::size_t i : unreached) {
+        const std::uint32_t nop = NOP;
+        std::memcpy(reinterpret_cast<std::uint8_t*>(words) + i, &nop, 4);
+    }
     Image* im = nullptr;
     if (why.empty())
         if (const char* err = load(at, bytes.size(), &im))
@@ -364,5 +422,50 @@ Word import_from(const std::string& module, const std::string& name)
         return throw_text<ImportError>("cannot import name '" + name + "' from partially initialized module '" + module + "' (most likely due to a circular import) ("
                                        + (e->file.empty() ? "unknown location" : e->file) + ")"), Word();
     return throw_text<ImportError>("cannot import name '" + name + "' from '" + module + "' (" + (e->file.empty() ? "unknown location" : e->file) + ")"
-                                   + (n != nullptr && n->kind == 5 ? ": a loaded module cannot use it (Snakehead)" : "")), Word();
+                                   + (n != nullptr && n->kind == 5 ? ": a loaded module cannot use it" + why_unused(e, n) + " (Snakehead)" : "")), Word();
 }
+
+#if SNAKEHEAD_VM_BORDER
+// -- the program compiled to C++ ------------------------------------------------------------------
+
+// One of its modules, `names` what a loaded module may ask of it: "KIND LINE NAME ABOUT;" each (Driver.Exports)
+void provide_module(const str& name, const str& names, const snakehead::Any& get)
+{
+    auto* const m = new ModuleEntry;
+    m->name = name.text();
+    m->imported = true;
+    m->shown = !get.is_none();
+    m->get = get;
+    const std::string_view given = names.view();
+    m->text.assign(given.begin(), given.end());
+    const std::string_view text(m->text.data(), m->text.size());
+    for (std::size_t i = 0; i < text.size();) {
+        const std::size_t line = i + 2, at = text.find(' ', line) + 1, end = text.find(' ', at), last = text.find(';', end);
+        ModuleEntry::Name n;
+        n.name = text.substr(at, end - at);
+        n.line = 0;
+        for (std::size_t k = line; k + 1 < at; k++)
+            n.line = n.line * 10 + static_cast<std::uint32_t>(text[k] - '0');
+        n.at = 0;
+        switch (text[i]) {
+        case 'v': n.kind = 6; break;
+        case 'f': {
+            n.kind = 7;
+            n.at = static_cast<std::uint32_t>(m->got.size());
+            Word none;
+            none.u = UNBOUND;
+            m->got.push_back(none);
+            break;
+        }
+        default:
+            n.kind = text[i] == 'm' ? 8 : 5;
+            n.at = static_cast<std::uint32_t>(m->about.size());
+            m->about.emplace_back(text.substr(end + 1, last - end - 1));
+            break;
+        }
+        m->names.push_back(n);
+        i = last + 1;
+    }
+    module_entries().push_back(m);
+}
+#endif

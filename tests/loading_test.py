@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: MIT
 """Modules loaded while a program runs (docs/design/loading.md, 3): importlib.import_module on the register VM.
 
-    python tests/loading_test.py [--snakehead EXE] [--shvm EXE] [--sanitize address] [--gc checked] [--fuzz N] [--seed S]
-        [--corpus K]
+    python tests/loading_test.py [--snakehead EXE] [--shvm EXE] [--sanitize address] [--gc checked] [--compiled] [--release]
+        [--stress] [--fuzz N] [--seed S] [--corpus K]
 
 - tests/loading/app.py imports the modules of tests/loading/plugins, under CPython from their .py files and on the VM from
   the images `snakehead vm --module` makes: the output is the same.
@@ -10,6 +10,8 @@
   the program's that it does not export; what `vm --module` does not compile; a program compiled to C++.
 - The programs of tests/cases (every Kth: --corpus) as modules: what compiles, the VM's check accepts, or it names what
   a loaded module may not use.
+- Those of them that it accepts are imported by a program: they print what they do under CPython.
+- With --compiled, the programs that load are compiled to C++ and hold the VM; the rest is the same.
 - Whole images that lie (LIED): one function given code written here, honest and with one thing wrong. The honest one runs, the
   other is refused by name.
 - --fuzz: N damaged images (default 3000), each loaded and its functions called in a process of its own. It is refused
@@ -38,7 +40,7 @@ from oracle import require_oracle
 
 ROOT = Path(__file__).resolve().parent.parent
 HERE = ROOT / "tests" / "loading"
-PLUGINS = ("hello.py", "maths.py", "pack", "fails.py", "needs.py", "shapes.py", "one.py", "two.py")
+PLUGINS = ("hello.py", "maths.py", "pack", "fails.py", "needs.py", "shapes.py", "one.py", "two.py", "both.py", "calls.py")
 
 # (a module that does not compile, what the error says)
 NOT_COMPILED = {
@@ -50,8 +52,31 @@ NOT_COMPILED = {
                     "e is the exception of this except clause, and a variable of the same function too"),
     "base": ("import api\n\n\nclass C(api.Base):\n    pass\n", "class C: its base is of a module that is imported while the program runs"),
 }
+# What a program compiled to C++ cannot be, that loads modules
+NOT_BUILT = {
+    "threads": ("import importlib\nimport threading\n\nlock = threading.Lock()\nimportlib.import_module('x')\n", [],
+                "threads.py:1:1: error: a program that imports threading cannot load modules (importlib.import_module, sys.path) yet: the bytecode they are in runs on one thread"),
+    "wraps": ("import sys\n\nsys.path.append('x')\n", ["--int", "64"], "wraps.py:3:1: error: importlib.import_module and sys.path load bytecode, whose int is Python's"),
+    "mini": ("import importlib\n\nimportlib.import_module('x')\n", ["--gc", "mini"], "needs the desktop's collector (not --gc mini)"),
+    "modules": ("import importlib\n\nimportlib.import_module('x')\n", ["--modules"], "is not built as C++ modules yet (--no-modules)"),
+}
 # The programs of tests/cases whose code the check does not follow as modules, though nothing is wrong with it
 NOT_FOLLOWED = {"std_itertools_inline"}
+# The program that imports one of them, and those whose output is another than CPython's
+IMPORTS = """import importlib
+import sys
+
+sys.path.insert(0, sys.argv[1])
+importlib.import_module(sys.argv[2])
+"""
+NOT_THE_SAME = {   # (dynamic code's limits, which `--dynamic` has too: X | Y and list[X] as values, throw() and close(), ...)
+    "str_padding_huge", "alias_beside_module_var", "dataclass_key_object_field", "dict_get_union", "dynamic_exit", "exit_object_parameters", "exit_star_args",
+    "functools_cache", "generator_throw_context", "global_narrowed_again", "heapq_raising", "int_big_containers", "int_huge_positions",
+    "map_goes_on", "match_or_nested", "match_or_tested", "module_var_augmented_unassigned", "nan_elements_dynamic", "narrow_unions",
+    "numeric_bound", "numeric_class", "order_reflected", "range_nested_big", "recursion_caught", "sorting_objects", "star_args_order",
+    "std_chainmap", "std_ordered_dict", "taken_after_arguments", "taken_source_first", "type_name_union", "type_statement_dynamic", "union_classes",
+    "union_many", "unpack_counted", "unpack_wide_loops", "value_optional_alias",
+}
 # A module whose function victim(x) is given other code: whole images that lie
 LIES = """import math
 
@@ -200,6 +225,26 @@ class Suite:
         # (AddressSanitizer's own limit on the memory a process holds: an address space's would not leave it room)
         self.env = {**os.environ, "SNAKEHEAD_SHVM": str(shvm), "ASAN_OPTIONS": "hard_rss_limit_mb=1500"}
         self.failures = 0
+        self.compiled: list[str] | None = None   # (the options of `snakehead build`, where the programs are compiled to C++)
+        self.stress = False
+        self.programs: dict[str, list[str]] = {}
+
+    def program(self, directory: Path, name: str, project: str = "") -> list[str]:
+        """The command that runs the program `name` of a directory: on the VM, or compiled to C++."""
+        if name not in self.programs:
+            options = ["--project", project] if project else []
+            if self.compiled is None:
+                image = self.out / f"{name}.shbc"
+                r = subprocess.run([str(self.snakehead), "vm", *options, f"{name}.py", "-o", str(image)], cwd=directory, capture_output=True, text=True, timeout=120)
+                self.programs[name] = [str(self.shvm), str(image)]
+            else:
+                # (a build directory for all of them: it has the VM's objects)
+                r = subprocess.run([str(self.snakehead), "build", *self.compiled, *options, f"{name}.py", "-o", str(self.out / "build")], cwd=directory, capture_output=True, text=True,
+                                   encoding="utf-8", timeout=1200)
+                self.programs[name] = r.stdout.splitlines()[-1:]
+            if r.returncode != 0:
+                sys.exit(f"the program {name} does not compile:\n{r.stdout[-3000:]}{r.stderr[-6000:]}")
+        return self.programs[name]
 
     def fail(self, what: str, detail: str = "") -> None:
         self.failures += 1
@@ -222,10 +267,23 @@ class Suite:
             if r.returncode != 0:
                 self.fail(f"plugins/{p}", r.stderr)
         want = subprocess.run([sys.executable, "-B", "app.py", "plugins"], cwd=HERE, capture_output=True, text=True, encoding="utf-8", timeout=60)
-        got = subprocess.run([str(self.snakehead), "vm", "app.py", "-o", str(self.out / "app.shbc"), "--run", "--", str(images)], cwd=HERE, env=self.env,
-                             capture_output=True, text=True, encoding="utf-8", timeout=600)
+        got = subprocess.run([*self.program(HERE, "app"), str(images)], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=600)
         if (want.returncode, want.stdout) != (got.returncode, got.stdout) or want.returncode != 0:
-            self.fail("app.py", f"CPython ({want.returncode}):\n{want.stdout}{want.stderr}\nthe VM ({got.returncode}):\n{got.stdout}{got.stderr}")
+            self.fail("app.py", f"CPython ({want.returncode}):\n{want.stdout}{want.stderr}\nhere ({got.returncode}):\n{got.stdout}{got.stderr}")
+        # calls and exceptions through both, with their tracebacks (without the files' directories, and the marks under a line)
+        def plain(text: str) -> str:
+            return re.sub(r"(?m)^ +[~^]+\n", "", re.sub(r'File "[^"]*?([^"/\\]+)"', r'File "\1"', text))
+        through = self.program(HERE, "through", "sides.build")
+        for what in ("through", "cause", "own") if self.stress else ("depths", "through", "cause", "own"):   # (depths: each level collects)
+            w = subprocess.run([sys.executable, "-B", "through.py", "plugins", what], cwd=HERE, capture_output=True, text=True, encoding="utf-8", timeout=60)
+            g = subprocess.run([*through, str(images), what], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=600)
+            if (w.returncode, w.stdout, plain(w.stderr)) != (g.returncode, g.stdout, plain(g.stderr)):
+                self.fail(f"through.py {what}", f"CPython ({w.returncode}):\n{w.stdout}{plain(w.stderr)}\nhere ({g.returncode}):\n{g.stdout}{g.stderr}")
+        # functions of a module that typed code of the program calls
+        w = subprocess.run([sys.executable, "-B", "callbacks.py", "plugins"], cwd=HERE, capture_output=True, text=True, encoding="utf-8", timeout=60)
+        g = subprocess.run([*self.program(HERE, "callbacks", "typed.build"), str(images)], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=600)
+        if (w.returncode, w.stdout) != (g.returncode, g.stdout):
+            self.fail("callbacks.py", f"CPython ({w.returncode}):\n{w.stdout}{w.stderr}\nhere ({g.returncode}):\n{g.stdout}{g.stderr}")
         # what CPython has no word for: a source without its image, and what the file's name is
         shutil.copy(HERE / "plugins" / "maths.py", images / "only_source.py")
         for name, says in [("only_source", f"ModuleNotFoundError No module named 'only_source' ({images}/only_source.py is there, but a program loads bytecode: "
@@ -245,17 +303,18 @@ class Suite:
         shutil.copy(HERE / "snakehead.build", d)
         (d / "other.py").write_text('WHAT = "x"\n', encoding="utf-8")
         (d / "caller.py").write_text(CALLER, encoding="utf-8")
-        r = subprocess.run([str(self.snakehead), "vm", "caller.py", "-o", str(self.out / "caller.shbc")], cwd=d, capture_output=True, text=True, timeout=120)
-        if r.returncode != 0:
-            sys.exit(f"the program that loads does not compile:\n{r.stderr}")
-        r = subprocess.run([str(self.snakehead), "cpp", "caller.py", "-o", str(d / "cpp")], cwd=d, capture_output=True, text=True, timeout=120)
-        self.expect("a program compiled to C++", r.stderr, "caller.py:1:1: error: importlib.import_module and sys.path load bytecode, which is not supported yet in a program compiled to C++")
+        self.program(d, "caller")
+        for what, (source, options, says) in NOT_BUILT.items():
+            (d / f"{what}.py").write_text(source, encoding="utf-8")
+            (d / f"{what}.build").write_text("", encoding="utf-8")
+            r = subprocess.run([str(self.snakehead), "build", "--project", f"{what}.build", *options, f"{what}.py", "-o", str(d / "none")], cwd=d, capture_output=True, text=True, timeout=120)
+            self.expect(what, r.stderr, says)
 
     def run(self, directory: Path, name: str, functions: str, timeout: float = 60, limit: int = 0) -> subprocess.CompletedProcess[bytes]:
         def bounded() -> None:
             import resource
             resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
-        return subprocess.run([str(self.shvm), str(self.out / "caller.shbc"), str(directory), name, functions], capture_output=True, stdin=subprocess.DEVNULL, env=self.env,
+        return subprocess.run([*self.program(self.out / "caller", "caller"), str(directory), name, functions], capture_output=True, stdin=subprocess.DEVNULL, env=self.env,
                               timeout=timeout, preexec_fn=bounded if limit and os.name != "nt" else None)
 
     def call(self, directory: Path, name: str, functions: str) -> str:
@@ -278,6 +337,7 @@ class Suite:
                 self.fail(name, r.stderr)
             self.expect(name, self.call(d, name, "f"), says)
         good = (self.out / "images" / "hello.shbc").read_bytes()
+        subprocess.run([str(self.snakehead), "vm", "caller.py"], cwd=self.out / "caller", capture_output=True, timeout=120)
         image = image_listing.read_image(good)
         end = image.parts[-1][2]
         first = next(f for f in image.funcs if f.name == "hello.cube")
@@ -286,7 +346,7 @@ class Suite:
         damaged = {
             "version": (good[:4] + b"\x07\0" + good[6:], "it is an image of version 7, where this program runs version "),
             "instructions": (good[:end] + b"\0\0\0\0" + good[end + 4:], "it is made for another set of instructions"),
-            "program": ((self.out / "caller.shbc").read_bytes(), "it is a program, not a module"),
+            "program": ((self.out / "caller" / "caller.shbc").read_bytes(), "it is a program, not a module"),
             "text": (b"print('hello')\n", "it is no image (it has no SHBC header)"),
             "short": (good[: len(good) // 2], "the image is truncated"),
             "types": (bytes(code), "hello.cube, instruction 0 (ADDF): register 0 holds an Any, not a float"),
@@ -327,6 +387,32 @@ class Suite:
                     self.fail(f"tests/cases/{f.name} as a module", why)
         print("the corpus as modules:", ", ".join(f"{n} {k}" for k, n in counts.items()))
         return accepted
+
+    def run_corpus(self, images: list[Path]) -> None:
+        """The accepted ones imported by a program: what they print is what CPython prints that imports them."""
+        d = self.out / "imports"
+        d.mkdir()
+        (d / "imports.py").write_text(IMPORTS, encoding="utf-8")
+        run = self.program(d, "imports")
+
+        def one(image: Path) -> str:
+            f = ROOT / "tests" / "cases" / f"{image.stem}.py"
+            want = subprocess.run([sys.executable, "-B", str(d / "imports.py"), str(f.parent), f.stem], capture_output=True, text=True, encoding="utf-8", stdin=subprocess.DEVNULL,
+                                  env={**os.environ, "PYTHONHASHSEED": "0", "PYTHONPATH": str(ROOT / "cpython-compat")}, timeout=120)
+            got = subprocess.run([*run, str(image.parent), f.stem], capture_output=True, text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, env=self.env, timeout=300)
+            if want.returncode == got.returncode and want.stdout == got.stdout:
+                return ""
+            w, g = want.stdout.splitlines(), got.stdout.splitlines()
+            at = next((i for i, (a, b) in enumerate(zip(w, g)) if a != b), min(len(w), len(g)))
+            return f"  line {at + 1}\n  CPython ({want.returncode}): {''.join(w[at:at + 1])}\n  here ({got.returncode}):    {''.join(g[at:at + 1])}\n{got.stderr[-600:]}"
+        same = 0
+        with ThreadPoolExecutor(max(1, (os.cpu_count() or 2) - 1)) as ex:
+            for image, why in zip(images, ex.map(one, images)):
+                if not why:
+                    same += 1
+                elif image.stem not in NOT_THE_SAME:
+                    self.fail(f"tests/cases/{image.stem}.py, imported", why)
+        print(f"imported, as CPython: {same} of {len(images)}")
 
     # -- lies -------------------------------------------------------------------------------------
 
@@ -457,6 +543,9 @@ def main() -> int:
     ap.add_argument("--fuzz", type=int, default=3000)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--corpus", type=int, default=6)
+    ap.add_argument("--compiled", action="store_true", help="the programs that load are compiled to C++ (docs/design/vm-in-programs.md)")
+    ap.add_argument("--release", action="store_true", help="with --compiled: in the release profile")
+    ap.add_argument("--stress", action="store_true", help="with --compiled: a whole collection at every safe point, and freed cells poisoned")
     ap.add_argument("--gc", choices=["mini", "checked"], default="mini", help="checked: the desktop's collector, at work at every safe point, each mark "
                     "checked by a second one (runtime/vm/build.py --gc-stress)")
     a = ap.parse_args()
@@ -473,11 +562,17 @@ def main() -> int:
         shvm = Path(r.stdout.strip().splitlines()[-1])
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         s = Suite(a.snakehead.resolve(), shvm.resolve(), Path(tmp).resolve())
+        if a.compiled:
+            s.compiled = ["--release"] if a.release else []
+            s.stress = a.stress
+            if a.stress:
+                os.environ["SNAKEHEAD_CLANG_FLAGS"] = os.environ.get("SNAKEHEAD_CLANG_FLAGS", "") + " -DSNAKEHEAD_GC_STRESS=1 -DSNAKEHEAD_GC_POISON=1"
         s.caller()
         s.compare()
         s.refusals()
         s.lies()
         accepted = s.corpus(a.corpus)
+        s.run_corpus(accepted)
         if a.fuzz:
             # (not those that end the program themselves, or take long)
             calm = [p for p in accepted if not re.match(r"int_|system_exit|keyboard_|time_|heap_|threads", p.stem)]

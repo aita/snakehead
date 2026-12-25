@@ -158,8 +158,11 @@ let interface_cstdint (i : Cppgen.Cpp.file) text =
    another member's class a method uses may be defined after its own. [program]: [file]'s program,
    checked and analysed already (read back from its JSON, Hirjson.Read). *)
 let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(header_hosts = false) ?(split_members = true) file : generated =
-  let p = match program with Some p -> p | None -> Semantic.Front.load_program ~project file in
-  Semantic.Loading.refuse_compiled p;
+  let p = match program with
+    | Some (p : Hir.program) when List.exists (fun (m : Hir.module_) -> List.mem m.mod_name [ "importlib"; "_snakehead_path" ]) p.modules ->
+      failwith "a program that loads modules (importlib.import_module) is compiled from its source: its HIR does not say what its modules export"
+    | Some p -> p
+    | None -> Exports.load ~project file in
   check_cycle_reads ();
   ignore (Opt.run p);
   if not modules then check_no_module_hosts project p else if not header_hosts || project.runner <> None || project.main <> None then check_header_hosts_in_modules p;
@@ -569,12 +572,12 @@ let norm_path p = String.lowercase_ascii (String.map (fun c -> if c = '\\' then 
 
 (* The runtime's cache directory for this build, or None (MSVC's IFC has no name this enumerates;
    with no cache directory). *)
-let runtime_cache_dir (t : Toolchain.t) ~runtime ~newest ~modules =
+let runtime_cache_dir (t : Toolchain.t) ~runtime ~newest ~modules ~vm =
   match (t.kind, cache_root ()) with
   | Msvc _, _ | _, None -> None
   | _, Some root ->
     let identity = String.concat "\n"
-        [ Toolchain.flags_key t; "modules " ^ string_of_bool modules;
+        [ Toolchain.flags_key t; "modules " ^ string_of_bool modules ^ vm;
           "runtime " ^ norm_path runtime; Printf.sprintf "newest %.6f" newest;
           "snakehead " ^ digest_file Sys.executable_name ] in
     let key = String.sub (Summary.digest identity) 0 24 in
@@ -604,6 +607,48 @@ let reads_headers src =
     | _ :: rest -> go rest in
   go (String.split_on_char '\n' (Syntax.Parse.read_file src))
 
+(* The register VM's units in a program that holds it (docs/design/vm-in-programs.md) *)
+let vm_sources = [ "vm.cpp"; "verify.cpp"; "linked.cpp" ]
+let vm_flags = [ "-DSNAKEHEAD_VM_BORDER=1"; "-DSNAKEHEAD_VM_LOADING=1"; "-DSNAKEHEAD_GC_CONSERVATIVE=1" ]
+(* (vm.cpp's own: the desktop's profile, runtime/vm/profiles.py) *)
+let vm_options = [ "-DSNAKEHEAD_VM_IMAGE_RAM=1"; "-DSNAKEHEAD_VM_QUICKEN=1"; "-DSNAKEHEAD_VM_CACHES=1"; "-DSNAKEHEAD_VM_NARROW_LISTS=1" ]
+
+(* The flags of vm.cpp for its JIT, whose stencils a Python script and clang make (docs/design/jit.md), once for each
+   clang: none where the JIT is not for the system, or where they cannot be made, which is said. *)
+let jit_flags (t : Toolchain.t) ~runtime ~dir =
+  let out prog args = match Toolchain.capture prog args with
+    | text -> String.trim text
+    | exception (Failure _ | Sys_error _ | Unix.Unix_error _) -> "" in
+  match t.kind with
+  | Clang clang when (match String.split_on_char '-' (out clang [ "-dumpmachine" ]) with
+      | "x86_64" :: rest -> List.mem "linux" rest && not (List.exists (String.starts_with ~prefix:"android") rest)
+      | _ -> false) ->
+    let jit = Filename.concat runtime "vm/jit" in
+    let script = Filename.concat jit "build_stencils.py" in
+    let key = Summary.digest (String.concat "\n" (out clang [ "--version" ] :: List.map digest_file [ script; Filename.concat jit "stencils.cpp"; Filename.concat jit "abi.hpp" ])) in
+    let place = Filename.concat (match cache_root () with Some root -> Filename.concat root "stencils" | None -> Filename.concat dir "stencils") (String.sub key 0 24) in
+    let header = Filename.concat place "jit_stencils.h" in
+    if not (Sys.file_exists header) then begin
+      Toolchain.mkdir_p place;
+      let python = Option.value (Sys.getenv_opt "PYTHON") ~default:"python3" in
+      let made = Printf.sprintf "%s.%d" header (Unix.getpid ()) in
+      ignore (out python [ script; "-o"; made; "--cxx"; clang; "--gc"; "desktop"; "--border" ]);
+      if Sys.file_exists made then Sys.rename made header
+      else prerr_endline "note: the register VM that runs loaded modules is built without its JIT, so it only interprets: its stencils were not made (docs/design/jit.md)"
+    end;
+    if Sys.file_exists header then [ "-DSNAKEHEAD_VM_JIT=1"; "-I" ^ place ] else []
+  | _ -> []
+
+(* What the VM in a program needs of the build *)
+let check_loads (t : Toolchain.t) ~modules =
+  let no fmt = Printf.ksprintf (fun s -> failwith ("importlib.import_module: a program compiled to C++ holds the register VM for it, which " ^ s)) fmt in
+  (match t.kind with
+   | Msvc _ -> no "MSVC does not compile (--cc clang)"
+   | Emscripten _ -> no "a WebAssembly build cannot have yet: build it with --kind=bytecode"
+   | Clang _ | Gcc _ -> ());
+  if modules then no "is not built as C++ modules yet (--no-modules)";
+  if List.mem "-DSNAKEHEAD_GC_MINI" (Toolchain.extra_clang_flags ()) then no "needs the desktop's collector (not --gc mini)"
+
 (* The runtime: the module `snakehead` (its interface and implementation unit), or in the header
    form its sources (runtime/src) as ordinary translation units, each runtime object defined
    once, in them; and the collector's source (runtime/src/gc/gc.cpp), an ordinary translation unit
@@ -611,8 +656,9 @@ let reads_headers src =
    object with its stamp (what its <object>.key will hold: the key, and when it was built, a
    line that changes at each compile, so that the program's objects, keyed by it, are compiled
    again against a new BMI) and the jobs that compile those not up to date.
-   [pch]: its headers precompiled, for the sources that read them: each would parse them otherwise. *)
-let runtime_jobs ?(modules = true) ?runtime_time ?pch (t : Toolchain.t) ~runtime ~dir =
+   [pch]: its headers precompiled, for the sources that read them: each would parse them otherwise.
+   [vm]: the register VM too, for a program that loads modules (runtime/vm), and the flags of vm.cpp alone. *)
+let runtime_jobs ?(modules = true) ?vm ?runtime_time ?pch (t : Toolchain.t) ~runtime ~dir =
   let include_dir = Filename.concat runtime "include" in
   (* [runtime_time], when a build has it already: runtime_mtime walks the runtime's tree (the collector's and Class's
      files among them), and the build's keys and its objects want the same value *)
@@ -622,6 +668,7 @@ let runtime_jobs ?(modules = true) ?runtime_time ?pch (t : Toolchain.t) ~runtime
     else
       List.map (fun n -> (Filename.concat "src" n, false, [], "snakehead_rt_"))
         (List.sort compare (List.filter (fun n -> Filename.check_suffix n ".cpp") (Array.to_list (Sys.readdir (Filename.concat runtime "src"))))) in
+  let units = units @ (if vm <> None then List.map (fun n -> ("vm/" ^ n, false, [], "snakehead_vm_")) vm_sources else []) in
   let units = List.map (fun (src, interface, waits, prefix) -> (Filename.concat runtime src, interface, waits, prefix)) units
               @ [ (gc_source runtime, false, [], "snakehead_") ] in
   (* a runtime object is rebuilt when the runtime changed (its newest file) or when it was built
@@ -629,7 +676,8 @@ let runtime_jobs ?(modules = true) ?runtime_time ?pch (t : Toolchain.t) ~runtime
      the debug checks, SNAKEHEAD_CLANG_FLAGS): a bitcode runtime is no use to a link without lld, and an object built
      without SNAKEHEAD_DEBUG is not one the program's may be linked with. Another runtime's (a
      build directory used from two checkouts) is not this one's either, however new *)
-  let key = Toolchain.flags_key t ^ " modules " ^ string_of_bool modules ^ " runtime " ^ norm_path runtime in
+  let vm_key = match vm with Some flags -> " vm " ^ String.concat " " flags | None -> "" in
+  let key = Toolchain.flags_key t ^ " modules " ^ string_of_bool modules ^ " runtime " ^ norm_path runtime ^ vm_key in
   let obj_of (src, _, _, prefix) =
     Filename.concat dir (prefix ^ Filename.remove_extension (Filename.basename src) ^ Toolchain.obj_ext t) in
   (* each unit's files: its object, its key, and a clang module interface's BMI *)
@@ -640,7 +688,7 @@ let runtime_jobs ?(modules = true) ?runtime_time ?pch (t : Toolchain.t) ~runtime
         | (src, true, _, _), true -> Option.to_list (Toolchain.bmi_file t ~bmi:dir src)
         | _ -> []) in
   let all_files = List.concat_map files_of units in
-  let cache = runtime_cache_dir t ~runtime ~newest ~modules in
+  let cache = runtime_cache_dir t ~runtime ~newest ~modules ~vm:vm_key in
   (* a complete cache entry: every file there, its keys this build's -- copied into the build
      directory unless it holds this key already *)
   let from_cache () =
@@ -682,10 +730,15 @@ let runtime_jobs ?(modules = true) ?runtime_time ?pch (t : Toolchain.t) ~runtime
           (* the key goes first: a build stopped before the object is written leaves none *)
           if Sys.file_exists kf then Sys.remove kf;
           let stamp = Printf.sprintf "%s\nbuilt %.6f %d" key (Unix.gettimeofday ()) (Unix.getpid ()) in
-          let pch = if Option.is_some pch && reads_headers src then pch else None in
+          let of_vm = Filename.basename (Filename.dirname src) = "vm" in
+          let pch = if Option.is_some pch && not of_vm && reads_headers src then pch else None in
+          (* (the VM is optimised in every profile; the check of an image ends by an exception) *)
+          let cflags = if not of_vm then [] else
+              (if t.profile = Toolchain.Dev then [ "-O2" ] else [])
+              @ (match Filename.basename src with "verify.cpp" -> [ "-fexceptions" ] | "vm.cpp" -> Option.value vm ~default:[] | _ -> []) in
           let waits = if Option.is_some pch then pch_name :: waits else waits in
           let steps = Toolchain.compile_steps t ~include_dir
-              ~bmi:dir ~bmi_dirs:[ dir ] ~interface ~modules ?pch src obj in
+              ~bmi:dir ~bmi_dirs:[ dir ] ~interface ~modules ~engine:of_vm ~cflags ?pch src obj in
           (obj, stamp, unit_jobs ~label:("compile (runtime) " ^ Filename.basename src) ?bmi_name:(if interface then Some runtime_bmi else None)
              ~waits ~on_success:(fun () -> Toolchain.write_file_atomic kf stamp) steps)) units in
     (* after the compiles: what was built goes into the cache, atomically per file (two builds
@@ -1055,6 +1108,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
   let compiler = match t.kind with Toolchain.Clang c | Toolchain.Gcc c -> c | Toolchain.Emscripten e -> e | Toolchain.Msvc { cl; _ } -> cl in
   (* what every object is keyed by: the compiler, the profile and the linker (their flags, and
      whether an object is LLVM bitcode for ThinLTO), the form and the project's options *)
+  Toolchain.vm_flags := [];   (* (known once the program is loaded) *)
   let object_opts = [ "toolchain " ^ t.name ^ " " ^ compiler; "debug " ^ string_of_bool t.debug; "checks " ^ string_of_bool t.checks; "int " ^ (if !Syntax.Int_mode.bigint then "big" else string_of_int !Syntax.Int_mode.bits); "racy " ^ string_of_bool !Syntax.Threads.racy;
                "profile " ^ Toolchain.profile_name t.profile ^ " lto " ^ string_of_bool (Toolchain.lto t)
                ^ " lld " ^ Option.value t.lld ~default:"-" ^ " " ^ String.concat " " (Toolchain.opt_flags t);
@@ -1105,6 +1159,9 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
     Syntax.Threads.whole := not (Semantic.Project.has_host project);
     Syntax.Threads.host_keeps := Semantic.Project.host_keeps project;
     let g = Fun.protect ~finally:(fun () -> Syntax.Threads.whole := false) @@ fun () -> generate ~project ~modules ~header_hosts:(Toolchain.runtime_global t) ~split_members:(t.profile = Toolchain.Dev || Toolchain.lto t) file in
+    let loads = !Semantic.Front.loads in
+    if loads then check_loads t ~modules;
+    Toolchain.vm_flags := (if loads then vm_flags else []);
     if !Syntax.Threads.on then begin
       (match t.kind with
        | Toolchain.Emscripten _ ->
@@ -1127,7 +1184,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
     (* (not on Windows, where some of the runtime's sources read windows.h before its headers; nor with defines of the
        project's, which the runtime is not compiled with) *)
     let runtime_objs, runtime_stamps, runtime_jobs, publish_runtime =
-      runtime_jobs ~modules ~runtime_time ?pch:(if Sys.win32 || project.defines <> [] then None else pch) t ~runtime ~dir in
+      runtime_jobs ~modules ?vm:(if loads then Some (vm_options @ jit_flags t ~runtime ~dir) else None) ~runtime_time ?pch:(if Sys.win32 || project.defines <> [] then None else pch) t ~runtime ~dir in
     let include_dir = Filename.concat runtime "include" in
     let host_includes = List.sort_uniq compare (g.header_dirs @ List.map Filename.dirname project.sources
                                                  @ List.filter_map (fun (sp : Semantic.Project.stubspec) ->
