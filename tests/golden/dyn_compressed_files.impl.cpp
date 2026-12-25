@@ -59,7 +59,7 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 40, Any);  SNK_ROOTS((Any) tmp_1);
 
-    // L40: open_(path, "rb", encoding="utf-8"))
+    // L40: open_(path, "rb", encoding="utf-8")
     Any tmp_1 = py::dyn::run(py::dyn::Op(37), "/encoding",
             {open_->value, path->value, py::box(str("rb")), py::box(str("utf-8"))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(40);
@@ -70,7 +70,7 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 41, Any);  SNK_ROOTS((Any) tmp_1);
 
-    // L41: open_(path, "rb", newline=""))
+    // L41: open_(path, "rb", newline="")
     Any tmp_1 = py::dyn::run(py::dyn::Op(37), "/newline",
             {open_->value, path->value, py::box(str("rb")), py::box(str(""))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(41);
@@ -81,7 +81,7 @@ Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 42, Any);  SNK_ROOTS((Any) tmp_1);
 
-    // L42: open_(path, "wbt"))
+    // L42: open_(path, "wbt")
     Any tmp_1 = py::dyn::call(open_->value, {path->value, py::box(str("wbt"))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(42);
     return tmp_1;
@@ -94,7 +94,7 @@ Any lambda_closure_3::operator()()
             (std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*, str>) file,
             (std::variant<::snk::io::TextIOWrapper*, ::snk::compression::zstd::ZstdFile*>) open_1);
 
-    // L50: zstd.open(path, "rb", encoding="utf-8"))
+    // L50: zstd.open(path, "rb", encoding="utf-8")
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
             {path->value, py::box(str("_BinaryBase | str")),
             py::box(&::snk::io::BinaryBase_::descriptor), py::box(&py::StrObject::descriptor)});
@@ -749,7 +749,7 @@ Any snk_h_called_open_of_gzip(Any filename, Any mode, Any compresslevel, Any enc
             (Any) tmp_7, (Optional<str>) tmp_8, (Any) tmp_9, (Optional<str>) tmp_10,
             (std::variant<::snk::gzip::GzipFile*, ::snk::io::TextIOWrapper*>) open_1);
 
-    // L33: gzip.open, bz2.open, lzma.open):
+    // L33: gzip.open
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
             {filename, py::box(str("_BinaryBase | str")),
             py::box(&::snk::io::BinaryBase_::descriptor), py::box(&py::StrObject::descriptor)});
@@ -797,7 +797,7 @@ Any snk_h_called_open_of_bz2(Any filename, Any mode, Any compresslevel, Any enco
             (Any) tmp_7, (Optional<str>) tmp_8, (Any) tmp_9, (Optional<str>) tmp_10,
             (std::variant<::snk::bz2::BZ2File*, ::snk::io::TextIOWrapper*>) open_1);
 
-    // L33: bz2.open, lzma.open):
+    // L33: bz2.open
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
             {filename, py::box(str("_BinaryBase | str")),
             py::box(&::snk::io::BinaryBase_::descriptor), py::box(&py::StrObject::descriptor)});
@@ -847,8 +847,8 @@ Any snk_h_called_open_of_lzma(Any filename, Any mode, Any format, Any check, Any
             (std::variant<::snk::lzma::LZMAFile*, ::snk::io::TextIOWrapper*>) gives33,
             (std::variant<::snk::lzma::LZMAFile*, ::snk::io::TextIOWrapper*>) gave33);
 
-    // L33: lzma.open):
-    // L33: lzma.open):
+    // L33: lzma.open
+    // L33: lzma.open
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
             {filename, py::box(str("_BinaryBase | str")),
             py::box(&::snk::io::BinaryBase_::descriptor), py::box(&py::StrObject::descriptor)});
@@ -861,14 +861,14 @@ Any snk_h_called_open_of_lzma(Any filename, Any mode, Any format, Any check, Any
              return std::variant<::snk::snakehead_files::PathLike*, ::snk::io::BinaryBase_*, str>{
             std::in_place_type<std::decay_t<decltype(x)>>, x}; }, tmp_2);  SNK_KEEP(arg33);
     str arg33_2 = py::dyn::to_str(mode);  SNK_KEEP(arg33_2); SNK_CHECK(33);
-    // L33: lzma.open):
+    // L33: lzma.open
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "union",
             {format, py::box(str("int | None")), py::box(&py::int_type), py::box(&py::none_type)});
             SNK_KEEP(tmp_3); SNK_CHECK(33);
     Optional<Int> arg33_3 = py::dyn::to_union<Optional<Int>>(tmp_3, "int | None");
             SNK_KEEP(arg33_3); SNK_CHECK(33);
     Int arg33_4 = py::dyn::to_int(check);  SNK_KEEP(arg33_4); SNK_CHECK(33);
-    // L33: lzma.open):
+    // L33: lzma.open
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "union",
             {preset, py::box(str("int | None")), py::box(&py::int_type), py::box(&py::none_type)});
             SNK_KEEP(tmp_4); SNK_CHECK(33);
@@ -877,19 +877,19 @@ Any snk_h_called_open_of_lzma(Any filename, Any mode, Any format, Any check, Any
     Any from33 = py::dyn::run(py::dyn::Op(49), "union",
             {filters, py::box(str("list[Any] | None")), py::box(&py::list_type),
             py::box(&py::none_type)});  SNK_KEEP(from33); SNK_CHECK(33);
-    // L33: lzma.open):
+    // L33: lzma.open
     Any tmp_5 = py::dyn::run(py::dyn::Op(49), "union",
             {encoding, py::box(str("str | None")), py::box(&py::StrObject::descriptor),
             py::box(&py::none_type)});  SNK_KEEP(tmp_5); SNK_CHECK(33);
     Optional<str> arg33_6 = py::dyn::to_union<Optional<str>>(tmp_5, "str | None");
             SNK_KEEP(arg33_6); SNK_CHECK(33);
-    // L33: lzma.open):
+    // L33: lzma.open
     Any tmp_6 = py::dyn::run(py::dyn::Op(49), "union",
             {errors, py::box(str("str | None")), py::box(&py::StrObject::descriptor),
             py::box(&py::none_type)});  SNK_KEEP(tmp_6); SNK_CHECK(33);
     Optional<str> arg33_7 = py::dyn::to_union<Optional<str>>(tmp_6, "str | None");
             SNK_KEEP(arg33_7); SNK_CHECK(33);
-    // L33: lzma.open):
+    // L33: lzma.open
     Any tmp_7 = py::dyn::run(py::dyn::Op(49), "union",
             {newline, py::box(str("str | None")), py::box(&py::StrObject::descriptor),
             py::box(&py::none_type)});  SNK_KEEP(tmp_7); SNK_CHECK(33);

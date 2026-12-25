@@ -484,7 +484,6 @@ void snk_h_top()
     }
     list<str> comp_7;  SNK_KEEP(comp_7);
     std::pair<E, S> item142_51;  SNK_KEEP(item142_51);
-    // L142: [a.name + b.name for a, b in zip([e for e in E], [s for s in S])][:2])
     list<E> comp_8;  SNK_KEEP(comp_8);
     {
         auto&& held_8 = enum_members_(E{});  SNK_KEEP(held_8); SNK_GC();

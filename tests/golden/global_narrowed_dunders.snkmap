@@ -395,48 +395,48 @@ f 1013 1030 512 augmented
 1037 525 cur = N(5)
 1040 526 if cur is not None:
 1042 527 return sum([x for x in bag]) + cur.k
-l 1049 1053
-l 1054 1055
-1059 528 return 0
-f 1034 1060 523 comprehension
-1063 531 def kept(w: int) -> int:
-1067 533 cur = N(5)
-1068 534 if cur is not None:
-1069 535 a = 1 + 2
-1070 536 b = a < 3 or cur.k > 4
-1071 537 if b and w >= 0:
-1072 538 a += cur.k
-1074 539 return a + cur.k
-1076 540 return 0
-f 1064 1077 531 kept
-1080 543 def kept_text(w: int) -> int:
-1084 545 cur = N(5)
-1086 546 if cur is not None:
-1087 547 s = "a" + "b"
-1089 548 return len(s + str(cur.k))
-1093 549 return 0
-f 1081 1094 543 kept_text
-1097 27 def rank(self) -> int:
-1101 28 clear()
-1102 29 return 1
-f 1098 1103 27 Mode_rank
-1106 18 def __str__(self) -> str:
-1110 19 clear()
-1111 20 return "fast"
-f 1107 1112 18 Mode_str_
-1115 22 def __repr__(self) -> str:
-1119 23 clear()
-1120 24 return "FAST"
-f 1116 1121 22 Mode_repr_
-1124 117 cur: N | None = None
-1129 118 bag = Bag()
-1130 119 sized = Sized()
-1131 120 shown = Shown()
-1134 552 for f in [
-1165 600 try:
-1167 601 print(f(1))
-l 1166 1170
-1172 603 print(e)
-l 1171 1174
-f 1125 1177 1 <module>
-1181 117 cur: N | None = None
+l 1048 1052
+l 1053 1054
+1058 528 return 0
+f 1034 1059 523 comprehension
+1062 531 def kept(w: int) -> int:
+1066 533 cur = N(5)
+1067 534 if cur is not None:
+1068 535 a = 1 + 2
+1069 536 b = a < 3 or cur.k > 4
+1070 537 if b and w >= 0:
+1071 538 a += cur.k
+1073 539 return a + cur.k
+1075 540 return 0
+f 1063 1076 531 kept
+1079 543 def kept_text(w: int) -> int:
+1083 545 cur = N(5)
+1085 546 if cur is not None:
+1086 547 s = "a" + "b"
+1088 548 return len(s + str(cur.k))
+1092 549 return 0
+f 1080 1093 543 kept_text
+1096 27 def rank(self) -> int:
+1100 28 clear()
+1101 29 return 1
+f 1097 1102 27 Mode_rank
+1105 18 def __str__(self) -> str:
+1109 19 clear()
+1110 20 return "fast"
+f 1106 1111 18 Mode_str_
+1114 22 def __repr__(self) -> str:
+1118 23 clear()
+1119 24 return "FAST"
+f 1115 1120 22 Mode_repr_
+1123 117 cur: N | None = None
+1128 118 bag = Bag()
+1129 119 sized = Sized()
+1130 120 shown = Shown()
+1133 552 for f in [
+1164 600 try:
+1166 601 print(f(1))
+l 1165 1169
+1171 603 print(e)
+l 1170 1173
+f 1124 1176 1 <module>
+1180 117 cur: N | None = None

@@ -251,15 +251,15 @@ f 127 145 34 feed
 173 30 shared = zlib.compressobj()
 179 31 pieces: list[bytes] = []
 184 44 threads = [threading.Thread(target=pack, args=(s,)) for s in (3, 5, 7)] + [threading.Thread(target=churn, args=(20000,))]
-213 45 threads += [threading.Thread(target=feed, args=(n,)) for n in range(3)]
-232 46 for t in threads:
-241 47 t.start()
-245 48 for t in threads:
-254 49 t.join()
-260 50 print(len(results), all(len(zlib.decompress(r)) == 120000 for r in results))
-l 263 274
-l 275 279
-282 51 last = shared.flush()
-285 52 print(len(pieces), zlib.decompress(b"".join(pieces) + last) == b"%" * 600)
-f 149 293 1 <module>
-297 3 import threading
+211 45 threads += [threading.Thread(target=feed, args=(n,)) for n in range(3)]
+229 46 for t in threads:
+238 47 t.start()
+242 48 for t in threads:
+251 49 t.join()
+257 50 print(len(results), all(len(zlib.decompress(r)) == 120000 for r in results))
+l 260 270
+l 271 274
+277 51 last = shared.flush()
+280 52 print(len(pieces), zlib.decompress(b"".join(pieces) + last) == b"%" * 600)
+f 149 288 1 <module>
+292 3 import threading

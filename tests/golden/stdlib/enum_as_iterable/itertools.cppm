@@ -750,7 +750,6 @@ template <class T> bool _combinations<T>::snk_h_step(tuple_of<T>& out)
         while (snk_h_v_i_530_21_it_1 != snk_h_v_i_530_21_seq_1.end()) {
             snk_h_v_i_530_21 = *snk_h_v_i_530_21_it_1;
             ++snk_h_v_i_530_21_it_1;
-            // L530: [pool[i] for i in indices])
             item_1 = py::unfilled<T>();
             if (!pool.item(snk_h_v_i_530_21, item_1)) {
                 state = -1;
@@ -815,7 +814,6 @@ template <class T> bool _combinations<T>::snk_h_step(tuple_of<T>& out)
             while (snk_h_v_i_542_25_it_1 != snk_h_v_i_542_25_seq_1.end()) {
                 snk_h_v_i_542_25 = *snk_h_v_i_542_25_it_1;
                 ++snk_h_v_i_542_25_it_1;
-                // L542: [pool[i] for i in indices])
                 item_4 = py::unfilled<T>();
                 if (!pool.item(snk_h_v_i_542_25, item_4)) {
                     state = -1;
@@ -1043,7 +1041,6 @@ template <class T> Iterator<tuple_of<T>>* product(tuple_of<Iterator<T>*> iterabl
         // L452: pools.append([x for x in it])
         list<T> comp;  SNK_KEEP(comp);
         T x = py::unset<T>();  SNK_KEEP(x);
-        // L452: [x for x in it])
         Iterator<T>* generator_1 = it;  SNK_KEEP(generator_1);
         while (generator_1->next(x)) {  SNK_KEEP(x);
             comp.append(x);
@@ -1070,7 +1067,6 @@ template <class T> Iterator<tuple_of<T>>* combinations(Iterator<T>* iterable, In
     // L522: return _combinations([x for x in iterable], r)
     list<T> comp;  SNK_KEEP(comp);
     T x = py::unset<T>();  SNK_KEEP(x);
-    // L522: [x for x in iterable], r)
     Iterator<T>* generator_1 = iterable;  SNK_KEEP(generator_1); SNK_DROP(iterable);
     while (generator_1->next(x)) {  SNK_KEEP(x);
         comp.append(x);

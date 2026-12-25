@@ -1925,77 +1925,77 @@ l 6202 6203
 6360 1798 return seen
 6364 1801 def _shown_line_ends(seen: int) -> str | None:
 6368 1802 found = [end for bit, end in [(_CR, "\r"), (_LF, "\n"), (_CRLF, "\r\n")] if seen & bit]
-6380 1803 if not found:
-6381 1804 return None
-6383 1805 if len(found) > 1:
-6386 1807 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
-6392 1808 return found[0]
-6396 1811 def _check_newline(newline: str | None) -> None:
-6400 1812 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
-6403 1813 raise ValueError(f"illegal newline value: {newline}")
-6410 2479 def _write_output(which: int, data: bytes, /) -> int:
-6416 2485 def _flush_output(which: int, /) -> int: ...
-6423 2489 def _output_lines(which: int, on: bool, /) -> None:
-6429 2595 def _buffered(raw: FileIO, mode: str, buffering: int) -> BufferedIOBase:
-6435 2596 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
-6437 2597 if "+" in mode:
-6438 2598 try:
-6440 2599 return BufferedRandom(raw, size)
-l 6439 6444
-6446 2601 raw.close()   # (a pipe: not seekable)
-6448 2602 raise
-l 6445 6449
-6450 2598 try:
-6454 2603 if "r" in mode:
-6456 2604 return BufferedReader(raw, size)
-6461 2605 return BufferedWriter(raw, size)
-6474 2621 def open_as(file: str | PathLike | int, mode: str, buffering: int, encoding: str | None, errors: str | None,
-6482 2624 for i, c in enumerate(mode):
-6493 2625 if c not in "rwxabt+" or c in mode[:i]:
-6495 2626 raise ValueError(f"invalid mode: {mode!r}")
-6500 2627 binary = "b" in mode
-6501 2628 if binary and "t" in mode:
-6503 2629 raise ValueError("can't have text and binary mode at once")
-6508 2630 if len([c for c in mode if c in "rwxa"]) > 1:
-6519 2631 raise ValueError("must have exactly one of create/read/write/append mode")
-6522 2632 if binary and encoding is not None:
-6524 2633 raise ValueError("binary mode doesn't take an encoding argument")
-6527 2634 if binary and errors is not None:
-6529 2635 raise ValueError("binary mode doesn't take an errors argument")
-6532 2636 if binary and newline is not None:
-6534 2637 raise ValueError("binary mode doesn't take a newline argument")
-6537 2638 if buffering == 0 and not binary:
-6539 2639 raise ValueError("can't have unbuffered text I/O")
-6542 2640 raw = FileIO(file, mode.replace("t", ""), closefd)
-6544 2641 if buffering == 0:
-6545 2642 return raw
-6548 2643 if not binary:
-6550 2644 line_buffering = buffering == 1 or (buffering < 0 and raw.isatty())
-6561 2645 try:
-6564 2646 f = TextIOWrapper(_buffered(raw, mode, buffering), encoding, errors, newline, line_buffering)
-l 6562 6570
-6571 2648 raw.close()
-6573 2649 raise
-l 6571 6574
-6575 2650 f.mode = mode
-6576 2651 return f
-6580 2652 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
-6582 2653 if "+" in mode:
-6584 2654 return BufferedRandom(raw, size)
-6589 2655 if "r" in mode:
-6591 2656 return BufferedReader(raw, size)
-6597 2657 return BufferedWriter(raw, size)
-6607 2660 def open_dynamic(file: str, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
-6616 2663 return open_as(file, mode, buffering, encoding, errors, newline, True)
-6646 2687 def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
-6656 2710 if closefd and isinstance(file, str):
-6658 2711 return open_dynamic(file, mode, buffering, encoding, errors, newline)
-6665 2712 return open_as(file, mode, buffering, encoding, errors, newline, closefd)
-6672 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-6674 2528 _stdin: TextIOWrapper | None = None
-6675 2529 _stdout: TextIOWrapper | None = None
-6676 2530 _stderr: TextIOWrapper | None = None
-6681 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+6381 1803 if not found:
+6382 1804 return None
+6384 1805 if len(found) > 1:
+6387 1807 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
+6393 1808 return found[0]
+6397 1811 def _check_newline(newline: str | None) -> None:
+6401 1812 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
+6404 1813 raise ValueError(f"illegal newline value: {newline}")
+6411 2479 def _write_output(which: int, data: bytes, /) -> int:
+6417 2485 def _flush_output(which: int, /) -> int: ...
+6424 2489 def _output_lines(which: int, on: bool, /) -> None:
+6430 2595 def _buffered(raw: FileIO, mode: str, buffering: int) -> BufferedIOBase:
+6436 2596 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
+6438 2597 if "+" in mode:
+6439 2598 try:
+6441 2599 return BufferedRandom(raw, size)
+l 6440 6445
+6447 2601 raw.close()   # (a pipe: not seekable)
+6449 2602 raise
+l 6446 6450
+6451 2598 try:
+6455 2603 if "r" in mode:
+6457 2604 return BufferedReader(raw, size)
+6462 2605 return BufferedWriter(raw, size)
+6475 2621 def open_as(file: str | PathLike | int, mode: str, buffering: int, encoding: str | None, errors: str | None,
+6483 2624 for i, c in enumerate(mode):
+6494 2625 if c not in "rwxabt+" or c in mode[:i]:
+6496 2626 raise ValueError(f"invalid mode: {mode!r}")
+6501 2627 binary = "b" in mode
+6502 2628 if binary and "t" in mode:
+6504 2629 raise ValueError("can't have text and binary mode at once")
+6509 2630 if len([c for c in mode if c in "rwxa"]) > 1:
+6520 2631 raise ValueError("must have exactly one of create/read/write/append mode")
+6523 2632 if binary and encoding is not None:
+6525 2633 raise ValueError("binary mode doesn't take an encoding argument")
+6528 2634 if binary and errors is not None:
+6530 2635 raise ValueError("binary mode doesn't take an errors argument")
+6533 2636 if binary and newline is not None:
+6535 2637 raise ValueError("binary mode doesn't take a newline argument")
+6538 2638 if buffering == 0 and not binary:
+6540 2639 raise ValueError("can't have unbuffered text I/O")
+6543 2640 raw = FileIO(file, mode.replace("t", ""), closefd)
+6545 2641 if buffering == 0:
+6546 2642 return raw
+6549 2643 if not binary:
+6551 2644 line_buffering = buffering == 1 or (buffering < 0 and raw.isatty())
+6562 2645 try:
+6565 2646 f = TextIOWrapper(_buffered(raw, mode, buffering), encoding, errors, newline, line_buffering)
+l 6563 6571
+6572 2648 raw.close()
+6574 2649 raise
+l 6572 6575
+6576 2650 f.mode = mode
+6577 2651 return f
+6581 2652 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
+6583 2653 if "+" in mode:
+6585 2654 return BufferedRandom(raw, size)
+6590 2655 if "r" in mode:
+6592 2656 return BufferedReader(raw, size)
+6598 2657 return BufferedWriter(raw, size)
+6608 2660 def open_dynamic(file: str, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+6617 2663 return open_as(file, mode, buffering, encoding, errors, newline, True)
+6647 2687 def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+6657 2710 if closefd and isinstance(file, str):
+6659 2711 return open_dynamic(file, mode, buffering, encoding, errors, newline)
+6666 2712 return open_as(file, mode, buffering, encoding, errors, newline, closefd)
+6673 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+6675 2528 _stdin: TextIOWrapper | None = None
+6676 2529 _stdout: TextIOWrapper | None = None
+6677 2530 _stderr: TextIOWrapper | None = None
+6682 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file json._scan.cppm ../../stdlib/json/_scan.py
 47 36 class ScanError(Exception):
 60 56 class Scanner:
@@ -2315,257 +2315,257 @@ file json.decoder.impl.cpp ../../stdlib/json/decoder.py
 88 314 def __init__(self, *, object_hook: Any = None, parse_float: Any = None,
 94 349 self.object_hook = object_hook
 96 350 self.parse_float = parse_float or float
-107 351 self.parse_int = parse_int or int
-116 352 self.parse_constant = parse_constant or _CONSTANTS.__getitem__
-124 353 self.strict = strict
-125 354 self.object_pairs_hook = object_pairs_hook
-128 355 self.memo = {}   # (always empty between calls, as CPython's: json._scan keeps the keys)
-133 357 self._plain: bool = not (object_hook or parse_float or parse_int or parse_constant or object_pairs_hook)
-155 359 def decode(self, s: str) -> Any:
-166 360 """Return the Python representation of ``s`` (a ``str`` instance
-172 364 if self._plain:
-174 365 scanner = Scanner(s, self.strict)
-178 366 try:
-180 367 obj = scanner.value(scanner.space(0))
-l 179 184
-187 369 raise JSONDecodeError(e.msg or "Expecting value", s, scanner.place(e.pos)) from None
-l 185 201
-203 370 stop = scanner.space(scanner.end)
-207 371 if stop != scanner.size:
-211 372 raise JSONDecodeError("Extra data", s, scanner.place(stop))
-218 373 return obj
-221 374 obj, end = self.raw_decode(s, idx=_space(s, 0))
-229 375 end = _space(s, end)
-234 376 if end != len(s):
-237 377 raise JSONDecodeError("Extra data", s, end)
-243 378 return obj
-247 380 def scan_once(self, s, idx):
-257 381 if not self._plain:
-263 382 return _scan_once(self, s, idx)
-268 383 if idx < 0:
-271 384 raise ValueError("idx cannot be negative")
-274 385 scanner = Scanner(s, self.strict)
-280 386 try:
-282 387 obj = scanner.value(scanner.byte_at(idx))
-l 281 285
-286 389 if not e.msg:
-288 390 raise StopIteration(scanner.place(e.pos)) from None
-293 391 raise JSONDecodeError(e.msg, s, scanner.place(e.pos)) from None
-l 286 301
-303 392 return obj, scanner.place(scanner.end)
-310 394 def raw_decode(self, s: str, idx: int = 0) -> tuple[Any, int]:
-314 395 """Decode a JSON document from ``s`` (a ``str`` beginning with
-317 403 try:
-319 404 obj, end = self.scan_once(s, idx)
-l 318 325
-327 406 raise JSONDecodeError("Expecting value", s, err.value) from None
-l 326 332
-334 407 return obj, end
-343 60 def _space(s: str, end: int) -> int:
-347 62 size: int = len(s)
-348 63 if end > size:
-349 64 return size
-354 65 while end < size and s[end] in WHITESPACE_STR:
-366 66 end += 1
-368 67 return end
-376 70 def py_scanstring(s, end, strict=True):
-385 71 """Scan the string s for a JSON string. End is the index of the
-391 79 if end > sys.maxsize:
-395 80 raise OverflowError("Python int too large to convert to C ssize_t")
-400 81 if end < 0 or end > len(s):
-409 82 raise ValueError("end is out of bounds")
-412 83 scanner = Scanner(s, bool(strict))
-418 84 try:
-420 85 text = scanner.string(scanner.byte_at(end))
-l 419 423
-425 87 raise JSONDecodeError(e.msg, s, scanner.place(e.pos)) from None
-l 424 433
-435 88 return text, scanner.place(scanner.end)
-446 94 def JSONObject(decoder, s, end):
-454 95 object_hook = decoder.object_hook
-475 96 object_pairs_hook = decoder.object_pairs_hook
-477 97 _ws = WHITESPACE_STR
-478 98 pairs = []
-480 101 nextchar = s[end:end + 1]
-499 103 if nextchar != '"':
-504 104 if nextchar and nextchar in _ws:
-510 105 end = _space(s, end)
-515 106 nextchar = s[end:end + 1]
-531 108 if nextchar == '}':
-533 109 if object_pairs_hook is not None:
-534 110 result = object_pairs_hook(pairs)
-537 111 return result, end + 1
-541 112 pairs = {}
-543 113 if object_hook is not None:
-544 114 pairs = object_hook(pairs)
-548 115 return pairs, end + 1
-554 116 elif nextchar != '"':
-558 118 "Expecting property name enclosed in double quotes", s, end)
-559 117 raise JSONDecodeError(
-563 118 "Expecting property name enclosed in double quotes", s, end)
-565 117 raise JSONDecodeError(
-569 119 end += 1
-570 120 while True:
-572 121 key, end = scanstring(s, end, decoder.strict)
-583 124 if s[end:end + 1] != ':':
-589 125 end = _space(s, end)
-595 126 if s[end:end + 1] != ':':
-601 127 raise JSONDecodeError("Expecting ':' delimiter", s, end)
-609 128 end += 1
-611 130 try:
-616 131 if s[end] in _ws:
-621 132 end += 1
-625 133 if s[end] in _ws:
-630 134 end = _space(s, end + 1)
-l 612 639
-l 640 640
-642 138 try:
-644 139 value, end = _scan_once(decoder, s, end)
-l 643 650
-652 141 raise JSONDecodeError("Expecting value", s, err.value) from None
-l 651 659
-660 142 pairs.append((key, value))
-662 143 try:
-664 144 nextchar = s[end]
-669 145 if nextchar in _ws:
-673 146 end = _space(s, end + 1)
-679 147 nextchar = s[end]
-l 663 682
-683 149 nextchar = ''
-l 683 684
-685 150 end += 1
-691 152 if nextchar == '}':
-693 153 break
-697 154 elif nextchar != ',':
-700 155 raise JSONDecodeError("Expecting ',' delimiter", s, end - 1)
-709 156 comma_idx = end - 1
-711 157 end = _space(s, end)
-716 158 nextchar = s[end:end + 1]
-720 159 end += 1
-727 160 if nextchar != '"':
-732 161 if nextchar == '}':
-736 162 raise JSONDecodeError("Illegal trailing comma before end of object", s, comma_idx)
-746 164 "Expecting property name enclosed in double quotes", s, end - 1)
-747 163 raise JSONDecodeError(
-752 164 "Expecting property name enclosed in double quotes", s, end - 1)
-753 163 raise JSONDecodeError(
-756 165 if object_pairs_hook is not None:
-757 166 result = object_pairs_hook(pairs)
-758 167 return result, end
-761 168 pairs = dict(pairs)
-763 169 if object_hook is not None:
-764 170 pairs = object_hook(pairs)
-767 171 return pairs, end
-771 174 def JSONArray(decoder, s, end):
-776 175 _ws = WHITESPACE_STR
-788 176 values = []
-790 177 nextchar = s[end:end + 1]
-796 178 if nextchar in _ws:
-800 179 end = _space(s, end + 1)
-806 180 nextchar = s[end:end + 1]
-812 182 if nextchar == ']':
-815 183 return values, end + 1
-818 184 while True:
-819 185 try:
-821 186 value, end = _scan_once(decoder, s, end)
-l 820 827
-829 188 raise JSONDecodeError("Expecting value", s, err.value) from None
-l 828 836
-837 189 values.append(value)
-839 190 nextchar = s[end:end + 1]
-845 191 if nextchar in _ws:
-849 192 end = _space(s, end + 1)
-855 193 nextchar = s[end:end + 1]
-859 194 end += 1
-864 195 if nextchar == ']':
-866 196 break
-870 197 elif nextchar != ',':
-873 198 raise JSONDecodeError("Expecting ',' delimiter", s, end - 1)
-882 199 comma_idx = end - 1
-883 200 try:
-888 201 if s[end] in _ws:
-893 202 end += 1
-897 203 if s[end] in _ws:
-902 204 end = _space(s, end + 1)
-911 205 nextchar = s[end:end + 1]
-l 884 915
-l 916 916
-920 208 if nextchar == ']':
-924 209 raise JSONDecodeError("Illegal trailing comma before end of array", s, comma_idx)
-935 211 return values, end
-939 214 def _number(s, idx):
-943 215 """NUMBER_RE.match(s, idx): the end of the number at idx and whether it has a fraction or an
-953 217 size = len(s)
-955 218 digits = "0123456789"
-956 219 pos = idx
-959 220 if s[pos:pos + 1] == "-":
-964 221 pos += 1
-968 222 if pos >= size or s[pos] not in digits:
-977 223 return None
-984 224 if s[pos] == "0":
-987 225 pos += 1
-991 227 while pos < size and s[pos] in digits:
-1002 228 pos += 1
-1005 229 real = False
-1011 230 if s[pos:pos + 1] == "." and pos + 1 < size and s[pos + 1] in digits:
-1024 231 real = True
-1025 232 pos += 1
-1028 233 while pos < size and s[pos] in digits:
-1040 234 pos += 1
-1056 235 if pos < size and s[pos] in "eE":
-1061 236 at = pos + 1
-1064 237 if at < size and s[at] in "+-":
-1069 238 at += 1
-1078 239 if at < size and s[at] in digits:
-1084 240 real = True
-1087 241 while at < size and s[at] in digits:
-1099 242 at += 1
-1101 243 pos = at
-1109 244 return pos, real
-1113 247 def _scan_once(decoder, string, idx):
-1123 248 if idx < 0:
-1141 249 raise ValueError("idx cannot be negative")
-1144 250 nextchar = string[idx:idx + 1]
-1149 251 if not nextchar:
-1152 252 raise StopIteration(idx)
-1167 254 if nextchar == '"':
-1170 255 return scanstring(string, idx + 1, decoder.strict)
-1186 256 elif nextchar == '{':
-1189 257 return JSONObject(decoder, string, idx + 1)
-1202 258 elif nextchar == '[':
-1205 259 return JSONArray(decoder, string, idx + 1)
-1217 260 elif nextchar == 'n' and string[idx:idx + 4] == 'null':
-1230 261 return None, idx + 4
-1239 262 elif nextchar == 't' and string[idx:idx + 4] == 'true':
-1253 263 return True, idx + 4
-1260 264 elif nextchar == 'f' and string[idx:idx + 5] == 'false':
-1271 265 return False, idx + 5
-1283 267 m = _number(string, idx)
-1284 268 if m is not None:
-1286 269 end, real = m
-1290 270 text = string[idx:end]
-1294 271 if real:
-1297 272 return decoder.parse_float(text), end
-1302 273 return decoder.parse_int(text), end
-1314 274 elif nextchar == 'N' and string[idx:idx + 3] == 'NaN':
-1326 275 return decoder.parse_constant('NaN'), idx + 3
-1337 276 elif nextchar == 'I' and string[idx:idx + 8] == 'Infinity':
-1350 277 return decoder.parse_constant('Infinity'), idx + 8
-1360 278 elif nextchar == '-' and string[idx:idx + 9] == '-Infinity':
-1373 279 return decoder.parse_constant('-Infinity'), idx + 9
-1380 281 raise StopIteration(idx)
-1385 268 if m is not None:
-1393 19 from json._scan import ScanError, Scanner
-1398 0 
-1407 24 NaN = float("nan")
-1410 25 PosInf = float("inf")
-1413 26 NegInf = float("-inf")
-1421 51 _CONSTANTS = {
-1426 57 WHITESPACE_STR = ' \t\n\r'
-1429 91 scanstring = py_scanstring
-g 1436
-1437 91 scanstring = py_scanstring
-1444 19 from json._scan import ScanError, Scanner
+106 351 self.parse_int = parse_int or int
+114 352 self.parse_constant = parse_constant or _CONSTANTS.__getitem__
+121 353 self.strict = strict
+122 354 self.object_pairs_hook = object_pairs_hook
+125 355 self.memo = {}   # (always empty between calls, as CPython's: json._scan keeps the keys)
+130 357 self._plain: bool = not (object_hook or parse_float or parse_int or parse_constant or object_pairs_hook)
+152 359 def decode(self, s: str) -> Any:
+163 360 """Return the Python representation of ``s`` (a ``str`` instance
+169 364 if self._plain:
+171 365 scanner = Scanner(s, self.strict)
+175 366 try:
+177 367 obj = scanner.value(scanner.space(0))
+l 176 181
+184 369 raise JSONDecodeError(e.msg or "Expecting value", s, scanner.place(e.pos)) from None
+l 182 197
+199 370 stop = scanner.space(scanner.end)
+203 371 if stop != scanner.size:
+207 372 raise JSONDecodeError("Extra data", s, scanner.place(stop))
+214 373 return obj
+217 374 obj, end = self.raw_decode(s, idx=_space(s, 0))
+225 375 end = _space(s, end)
+230 376 if end != len(s):
+233 377 raise JSONDecodeError("Extra data", s, end)
+239 378 return obj
+243 380 def scan_once(self, s, idx):
+253 381 if not self._plain:
+259 382 return _scan_once(self, s, idx)
+264 383 if idx < 0:
+267 384 raise ValueError("idx cannot be negative")
+270 385 scanner = Scanner(s, self.strict)
+276 386 try:
+278 387 obj = scanner.value(scanner.byte_at(idx))
+l 277 281
+282 389 if not e.msg:
+284 390 raise StopIteration(scanner.place(e.pos)) from None
+289 391 raise JSONDecodeError(e.msg, s, scanner.place(e.pos)) from None
+l 282 297
+299 392 return obj, scanner.place(scanner.end)
+306 394 def raw_decode(self, s: str, idx: int = 0) -> tuple[Any, int]:
+310 395 """Decode a JSON document from ``s`` (a ``str`` beginning with
+313 403 try:
+315 404 obj, end = self.scan_once(s, idx)
+l 314 321
+323 406 raise JSONDecodeError("Expecting value", s, err.value) from None
+l 322 328
+330 407 return obj, end
+339 60 def _space(s: str, end: int) -> int:
+343 62 size: int = len(s)
+344 63 if end > size:
+345 64 return size
+350 65 while end < size and s[end] in WHITESPACE_STR:
+362 66 end += 1
+364 67 return end
+372 70 def py_scanstring(s, end, strict=True):
+381 71 """Scan the string s for a JSON string. End is the index of the
+387 79 if end > sys.maxsize:
+391 80 raise OverflowError("Python int too large to convert to C ssize_t")
+396 81 if end < 0 or end > len(s):
+405 82 raise ValueError("end is out of bounds")
+408 83 scanner = Scanner(s, bool(strict))
+414 84 try:
+416 85 text = scanner.string(scanner.byte_at(end))
+l 415 419
+421 87 raise JSONDecodeError(e.msg, s, scanner.place(e.pos)) from None
+l 420 429
+431 88 return text, scanner.place(scanner.end)
+442 94 def JSONObject(decoder, s, end):
+450 95 object_hook = decoder.object_hook
+471 96 object_pairs_hook = decoder.object_pairs_hook
+473 97 _ws = WHITESPACE_STR
+474 98 pairs = []
+476 101 nextchar = s[end:end + 1]
+495 103 if nextchar != '"':
+500 104 if nextchar and nextchar in _ws:
+506 105 end = _space(s, end)
+511 106 nextchar = s[end:end + 1]
+527 108 if nextchar == '}':
+529 109 if object_pairs_hook is not None:
+530 110 result = object_pairs_hook(pairs)
+533 111 return result, end + 1
+537 112 pairs = {}
+539 113 if object_hook is not None:
+540 114 pairs = object_hook(pairs)
+544 115 return pairs, end + 1
+550 116 elif nextchar != '"':
+554 118 "Expecting property name enclosed in double quotes", s, end)
+555 117 raise JSONDecodeError(
+559 118 "Expecting property name enclosed in double quotes", s, end)
+561 117 raise JSONDecodeError(
+565 119 end += 1
+566 120 while True:
+568 121 key, end = scanstring(s, end, decoder.strict)
+579 124 if s[end:end + 1] != ':':
+585 125 end = _space(s, end)
+591 126 if s[end:end + 1] != ':':
+597 127 raise JSONDecodeError("Expecting ':' delimiter", s, end)
+605 128 end += 1
+607 130 try:
+612 131 if s[end] in _ws:
+617 132 end += 1
+621 133 if s[end] in _ws:
+626 134 end = _space(s, end + 1)
+l 608 635
+l 636 636
+638 138 try:
+640 139 value, end = _scan_once(decoder, s, end)
+l 639 646
+648 141 raise JSONDecodeError("Expecting value", s, err.value) from None
+l 647 655
+656 142 pairs.append((key, value))
+658 143 try:
+660 144 nextchar = s[end]
+665 145 if nextchar in _ws:
+669 146 end = _space(s, end + 1)
+675 147 nextchar = s[end]
+l 659 678
+679 149 nextchar = ''
+l 679 680
+681 150 end += 1
+687 152 if nextchar == '}':
+689 153 break
+693 154 elif nextchar != ',':
+696 155 raise JSONDecodeError("Expecting ',' delimiter", s, end - 1)
+705 156 comma_idx = end - 1
+707 157 end = _space(s, end)
+712 158 nextchar = s[end:end + 1]
+716 159 end += 1
+723 160 if nextchar != '"':
+728 161 if nextchar == '}':
+732 162 raise JSONDecodeError("Illegal trailing comma before end of object", s, comma_idx)
+742 164 "Expecting property name enclosed in double quotes", s, end - 1)
+743 163 raise JSONDecodeError(
+748 164 "Expecting property name enclosed in double quotes", s, end - 1)
+749 163 raise JSONDecodeError(
+752 165 if object_pairs_hook is not None:
+753 166 result = object_pairs_hook(pairs)
+754 167 return result, end
+757 168 pairs = dict(pairs)
+759 169 if object_hook is not None:
+760 170 pairs = object_hook(pairs)
+763 171 return pairs, end
+767 174 def JSONArray(decoder, s, end):
+772 175 _ws = WHITESPACE_STR
+784 176 values = []
+786 177 nextchar = s[end:end + 1]
+792 178 if nextchar in _ws:
+796 179 end = _space(s, end + 1)
+802 180 nextchar = s[end:end + 1]
+808 182 if nextchar == ']':
+811 183 return values, end + 1
+814 184 while True:
+815 185 try:
+817 186 value, end = _scan_once(decoder, s, end)
+l 816 823
+825 188 raise JSONDecodeError("Expecting value", s, err.value) from None
+l 824 832
+833 189 values.append(value)
+835 190 nextchar = s[end:end + 1]
+841 191 if nextchar in _ws:
+845 192 end = _space(s, end + 1)
+851 193 nextchar = s[end:end + 1]
+855 194 end += 1
+860 195 if nextchar == ']':
+862 196 break
+866 197 elif nextchar != ',':
+869 198 raise JSONDecodeError("Expecting ',' delimiter", s, end - 1)
+878 199 comma_idx = end - 1
+879 200 try:
+884 201 if s[end] in _ws:
+889 202 end += 1
+893 203 if s[end] in _ws:
+898 204 end = _space(s, end + 1)
+907 205 nextchar = s[end:end + 1]
+l 880 911
+l 912 912
+916 208 if nextchar == ']':
+920 209 raise JSONDecodeError("Illegal trailing comma before end of array", s, comma_idx)
+931 211 return values, end
+935 214 def _number(s, idx):
+939 215 """NUMBER_RE.match(s, idx): the end of the number at idx and whether it has a fraction or an
+949 217 size = len(s)
+951 218 digits = "0123456789"
+952 219 pos = idx
+955 220 if s[pos:pos + 1] == "-":
+960 221 pos += 1
+964 222 if pos >= size or s[pos] not in digits:
+973 223 return None
+980 224 if s[pos] == "0":
+983 225 pos += 1
+987 227 while pos < size and s[pos] in digits:
+998 228 pos += 1
+1001 229 real = False
+1007 230 if s[pos:pos + 1] == "." and pos + 1 < size and s[pos + 1] in digits:
+1020 231 real = True
+1021 232 pos += 1
+1024 233 while pos < size and s[pos] in digits:
+1036 234 pos += 1
+1052 235 if pos < size and s[pos] in "eE":
+1057 236 at = pos + 1
+1060 237 if at < size and s[at] in "+-":
+1065 238 at += 1
+1074 239 if at < size and s[at] in digits:
+1080 240 real = True
+1083 241 while at < size and s[at] in digits:
+1095 242 at += 1
+1097 243 pos = at
+1105 244 return pos, real
+1109 247 def _scan_once(decoder, string, idx):
+1119 248 if idx < 0:
+1137 249 raise ValueError("idx cannot be negative")
+1140 250 nextchar = string[idx:idx + 1]
+1145 251 if not nextchar:
+1148 252 raise StopIteration(idx)
+1163 254 if nextchar == '"':
+1166 255 return scanstring(string, idx + 1, decoder.strict)
+1182 256 elif nextchar == '{':
+1185 257 return JSONObject(decoder, string, idx + 1)
+1198 258 elif nextchar == '[':
+1201 259 return JSONArray(decoder, string, idx + 1)
+1213 260 elif nextchar == 'n' and string[idx:idx + 4] == 'null':
+1226 261 return None, idx + 4
+1235 262 elif nextchar == 't' and string[idx:idx + 4] == 'true':
+1249 263 return True, idx + 4
+1256 264 elif nextchar == 'f' and string[idx:idx + 5] == 'false':
+1267 265 return False, idx + 5
+1279 267 m = _number(string, idx)
+1280 268 if m is not None:
+1282 269 end, real = m
+1286 270 text = string[idx:end]
+1290 271 if real:
+1293 272 return decoder.parse_float(text), end
+1298 273 return decoder.parse_int(text), end
+1310 274 elif nextchar == 'N' and string[idx:idx + 3] == 'NaN':
+1322 275 return decoder.parse_constant('NaN'), idx + 3
+1333 276 elif nextchar == 'I' and string[idx:idx + 8] == 'Infinity':
+1346 277 return decoder.parse_constant('Infinity'), idx + 8
+1356 278 elif nextchar == '-' and string[idx:idx + 9] == '-Infinity':
+1369 279 return decoder.parse_constant('-Infinity'), idx + 9
+1376 281 raise StopIteration(idx)
+1381 268 if m is not None:
+1389 19 from json._scan import ScanError, Scanner
+1394 0 
+1403 24 NaN = float("nan")
+1406 25 PosInf = float("inf")
+1409 26 NegInf = float("-inf")
+1417 51 _CONSTANTS = {
+1422 57 WHITESPACE_STR = ' \t\n\r'
+1425 91 scanstring = py_scanstring
+g 1432
+1433 91 scanstring = py_scanstring
+1440 19 from json._scan import ScanError, Scanner
 file json._encode.cppm ../../stdlib/json/_encode.py
 49 23 class _Other(Exception):
 61 94 class PlainEncoder:
@@ -2670,68 +2670,68 @@ l 162 164
 263 186 first = True
 264 187 if self.sort_keys:
 265 188 items = {k: items[k] for k in sorted(items)}
-277 189 for k, v in items.items():
-281 190 if first:
-282 191 first = False
-284 193 out.append(separator)
-286 194 self.string(k)
-287 195 out.append(self.key_separator)
-288 196 self.value(v, level + 1)
-292 197 if indent is not None:
-294 198 out.append("\n" + indent * level)
-297 199 out.append("}")
-305 27 def _escape(c: int) -> str:
-309 28 if c == 34:
-310 29 return '\\"'
-312 30 if c == 92:
-313 31 return "\\\\"
-315 32 if c == 10:
-316 33 return "\\n"
-318 34 if c == 13:
-319 35 return "\\r"
-321 36 if c == 9:
-322 37 return "\\t"
-324 38 if c == 12:
-325 39 return "\\f"
-327 40 if c == 8:
-328 41 return "\\b"
-331 42 return "\\u" + _HEX[c >> 12 & 15] + _HEX[c >> 8 & 15] + _HEX[c >> 4 & 15] + _HEX[c & 15]
-351 45 def _plain(s: str) -> bool:
-353 48 return s.isprintable() and '"' not in s and "\\" not in s
-357 51 def _plain_ascii(s: str) -> bool:
-359 52 return s.isascii() and _plain(s)
-368 55 def encode_basestring(s: str) -> str:
-374 57 if _plain(s):
-375 58 return '"' + s + '"'
-379 59 return '"' + "".join([_escape(ord(ch)) if ch < " " or ch == '"' or ch == "\\" else ch for ch in s]) + '"'
-401 62 def encode_basestring_ascii(s: str) -> str:
-406 64 if _plain_ascii(s):
-407 65 return '"' + s + '"'
-409 66 out: list[str] = []
-410 67 for ch in s:
-414 68 n = ord(ch)
-416 69 if n < 32 or n == 34 or n == 92 or 126 < n < 0x10000:
-418 70 out.append(_escape(n))
-420 71 elif n < 127:
-421 72 out.append(ch)
-423 74 n -= 0x10000
-425 75 out.append(_escape(0xD800 | n >> 10))
-429 76 out.append(_escape(0xDC00 | n & 0x3FF))
-434 77 return '"' + "".join(out) + '"'
-438 80 def float_text(o: float, allow_nan: bool) -> str:
-443 81 if o != o:
-444 82 text = "NaN"
-452 83 elif o == float("inf"):
-454 84 text = "Infinity"
-460 85 elif o == float("-inf"):
-462 86 text = "-Infinity"
-464 88 return repr(o)
-468 89 if not allow_nan:
-470 90 raise ValueError("Out of range float values are not JSON compliant: " + repr(o))
-473 91 return text
-477 17 _HEX = "0123456789abcdef"
-480 20 _DEPTH = 50
-485 17 _HEX = "0123456789abcdef"
+278 189 for k, v in items.items():
+282 190 if first:
+283 191 first = False
+285 193 out.append(separator)
+287 194 self.string(k)
+288 195 out.append(self.key_separator)
+289 196 self.value(v, level + 1)
+293 197 if indent is not None:
+295 198 out.append("\n" + indent * level)
+298 199 out.append("}")
+306 27 def _escape(c: int) -> str:
+310 28 if c == 34:
+311 29 return '\\"'
+313 30 if c == 92:
+314 31 return "\\\\"
+316 32 if c == 10:
+317 33 return "\\n"
+319 34 if c == 13:
+320 35 return "\\r"
+322 36 if c == 9:
+323 37 return "\\t"
+325 38 if c == 12:
+326 39 return "\\f"
+328 40 if c == 8:
+329 41 return "\\b"
+332 42 return "\\u" + _HEX[c >> 12 & 15] + _HEX[c >> 8 & 15] + _HEX[c >> 4 & 15] + _HEX[c & 15]
+352 45 def _plain(s: str) -> bool:
+354 48 return s.isprintable() and '"' not in s and "\\" not in s
+358 51 def _plain_ascii(s: str) -> bool:
+360 52 return s.isascii() and _plain(s)
+369 55 def encode_basestring(s: str) -> str:
+375 57 if _plain(s):
+376 58 return '"' + s + '"'
+380 59 return '"' + "".join([_escape(ord(ch)) if ch < " " or ch == '"' or ch == "\\" else ch for ch in s]) + '"'
+400 62 def encode_basestring_ascii(s: str) -> str:
+405 64 if _plain_ascii(s):
+406 65 return '"' + s + '"'
+408 66 out: list[str] = []
+409 67 for ch in s:
+413 68 n = ord(ch)
+415 69 if n < 32 or n == 34 or n == 92 or 126 < n < 0x10000:
+417 70 out.append(_escape(n))
+419 71 elif n < 127:
+420 72 out.append(ch)
+422 74 n -= 0x10000
+424 75 out.append(_escape(0xD800 | n >> 10))
+428 76 out.append(_escape(0xDC00 | n & 0x3FF))
+433 77 return '"' + "".join(out) + '"'
+437 80 def float_text(o: float, allow_nan: bool) -> str:
+442 81 if o != o:
+443 82 text = "NaN"
+451 83 elif o == float("inf"):
+453 84 text = "Infinity"
+459 85 elif o == float("-inf"):
+461 86 text = "-Infinity"
+463 88 return repr(o)
+467 89 if not allow_nan:
+469 90 raise ValueError("Out of range float values are not JSON compliant: " + repr(o))
+472 91 return text
+476 17 _HEX = "0123456789abcdef"
+479 20 _DEPTH = 50
+484 17 _HEX = "0123456789abcdef"
 file json.encoder.cppm ../../stdlib/json/encoder.py
 67 25 class JSONEncoder:
 106 187 class _Writer:
@@ -3211,58 +3211,58 @@ file snakehead_osbase.impl.cpp ../../stdlib/snakehead_osbase.py
 1938 214 del self[key]
 1939 215 return value
 1943 217 def update(self, other: dict[str, str]) -> None:
-1949 218 for key, value in other.items():
-1953 219 self[key] = value
-1956 218 for key, value in other.items():
-1961 32 def getcwd() -> str:
-1965 34 n = lib.sys_getcwd()
-1967 35 if n < 0:
-1969 36 raise os_error(n)
-1973 37 return decode_name(taken(n))
-1983 77 def _seconds(ns: int) -> float:
-1988 78 return float(ns // 1000000000) + 1e-9 * float(ns % 1000000000)
-1994 81 def _stat(path: str, follow: int) -> stat_result:
-1998 82 name = encode_path(path)
-1999 83 r = lib.sys_stat(name, follow)
-2002 84 while r == EINTR:
-2003 85 check_signals()
-2004 86 r = lib.sys_stat(name, follow)
-2009 87 if r < 0:
-2011 88 raise path_error(r, path)
-2015 89 return stat_result()
-2033 92 def stat(path: StrPath | int, *, follow_symlinks: bool = True) -> stat_result:
-2038 103 if isinstance(path, int):
-2039 104 r = lib.sys_fstat(path)
-2042 105 if r < 0:
-2044 106 raise os_error(r)
-2048 107 return stat_result()
-2052 108 return _stat(fspath(path), 1 if follow_symlinks else 0)
-2062 111 def isjunction(path: StrPath) -> bool:
-2067 113 return lib.sys_is_junction(encode_path(fspath(path))) > 0
-2082 116 def lstat(path: StrPath) -> stat_result:
-2087 122 return _stat(fspath(path), 0)
-2094 125 def readlink(path: StrPath) -> str:
-2098 127 name = fspath(path)
-2101 128 n = lib.sys_readlink(encode_path(name))
-2107 129 if n < 0:
-2109 130 raise path_error(n, name)
-2114 131 return decode_name(taken(n))
-2124 222 def put(name: str, value: str) -> None:
-2129 223 if not name or "=" in name:
-2131 224 raise ValueError("illegal environment variable name")
-2135 225 r = lib.sys_setenv(encode_path(name), encode_path(value), 0)
-2143 226 if r < 0:
-2145 227 raise os_error(r)
-2151 230 def remove(name: str) -> None:
-2157 231 none = b""
-2159 232 r = lib.sys_setenv(encode_path(name), none, 1)
-2165 233 if r < 0:
-2167 234 raise os_error(r)
-2177 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
-2182 19 on_windows: bool = lib.sys_is_windows() != 0
-2186 29 ALLOW_MISSING = AllowMissing()
-2189 237 environ = Environ()
-2195 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+1950 218 for key, value in other.items():
+1954 219 self[key] = value
+1957 218 for key, value in other.items():
+1962 32 def getcwd() -> str:
+1966 34 n = lib.sys_getcwd()
+1968 35 if n < 0:
+1970 36 raise os_error(n)
+1974 37 return decode_name(taken(n))
+1984 77 def _seconds(ns: int) -> float:
+1989 78 return float(ns // 1000000000) + 1e-9 * float(ns % 1000000000)
+1995 81 def _stat(path: str, follow: int) -> stat_result:
+1999 82 name = encode_path(path)
+2000 83 r = lib.sys_stat(name, follow)
+2003 84 while r == EINTR:
+2004 85 check_signals()
+2005 86 r = lib.sys_stat(name, follow)
+2010 87 if r < 0:
+2012 88 raise path_error(r, path)
+2016 89 return stat_result()
+2034 92 def stat(path: StrPath | int, *, follow_symlinks: bool = True) -> stat_result:
+2039 103 if isinstance(path, int):
+2040 104 r = lib.sys_fstat(path)
+2043 105 if r < 0:
+2045 106 raise os_error(r)
+2049 107 return stat_result()
+2053 108 return _stat(fspath(path), 1 if follow_symlinks else 0)
+2063 111 def isjunction(path: StrPath) -> bool:
+2068 113 return lib.sys_is_junction(encode_path(fspath(path))) > 0
+2083 116 def lstat(path: StrPath) -> stat_result:
+2088 122 return _stat(fspath(path), 0)
+2095 125 def readlink(path: StrPath) -> str:
+2099 127 name = fspath(path)
+2102 128 n = lib.sys_readlink(encode_path(name))
+2108 129 if n < 0:
+2110 130 raise path_error(n, name)
+2115 131 return decode_name(taken(n))
+2125 222 def put(name: str, value: str) -> None:
+2130 223 if not name or "=" in name:
+2132 224 raise ValueError("illegal environment variable name")
+2136 225 r = lib.sys_setenv(encode_path(name), encode_path(value), 0)
+2144 226 if r < 0:
+2146 227 raise os_error(r)
+2152 230 def remove(name: str) -> None:
+2158 231 none = b""
+2160 232 r = lib.sys_setenv(encode_path(name), none, 1)
+2166 233 if r < 0:
+2168 234 raise os_error(r)
+2178 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+2183 19 on_windows: bool = lib.sys_is_windows() != 0
+2187 29 ALLOW_MISSING = AllowMissing()
+2190 237 environ = Environ()
+2196 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
 file ntpath.cppm ../../stdlib/ntpath.py
 file ntpath.impl.cpp ../../stdlib/ntpath.py
 1587 37 def normcase(s: StrPath) -> str:
@@ -3790,90 +3790,90 @@ l 1980 1981
 2002 267 p = "." if path is None else fspath(path)
 2015 268 kinds, names = _entries(p)
 2018 269 return ScandirIterator([DirEntry(p, names[i], kinds[i]) for i in range(len(names))])
-2054 369 def unlink(path: StrPath) -> None:
-2058 371 p = fspath(path)
-2061 372 r = lib.sys_unlink(encode_path(p))
-2067 373 if r < 0:
-2069 374 raise path_error(r, p)
-2076 382 def rename(src: StrPath, dst: StrPath) -> None:
-2081 384 a = fspath(src)
-2082 385 b = fspath(dst)
-2086 386 r = lib.sys_rename(encode_path(a), encode_path(b), 0)
-2092 387 if r < 0:
-2094 388 raise two_path_error(r, a, b)
-2102 391 def replace(src: StrPath, dst: StrPath) -> None:
-2107 393 a = fspath(src)
-2108 394 b = fspath(dst)
-2112 395 r = lib.sys_rename(encode_path(a), encode_path(b), 1)
-2118 396 if r < 0:
-2120 397 raise two_path_error(r, a, b)
-2128 422 def link(src: StrPath, dst: StrPath) -> None:
-2133 424 a = fspath(src)
-2134 425 b = fspath(dst)
-2138 426 r = lib.sys_link(encode_path(a), encode_path(b))
-2144 427 if r < 0:
-2146 428 raise two_path_error(r, a, b)
-2159 431 def symlink(src: StrPath, dst: StrPath, target_is_directory: bool = False) -> None:
-2164 439 a = fspath(src)
-2165 440 b = fspath(dst)
-2168 441 directory = target_is_directory or (on_windows and path.isdir(path.join(path.dirname(b), a)))
-2193 442 r = lib.sys_symlink(encode_path(a), encode_path(b), 1 if directory else 0)
-2200 443 if r < 0:
-2202 444 raise two_path_error(r, a, b)
-2210 447 def chmod(path: StrPath, mode: int) -> None:
-2214 449 p = fspath(path)
-2217 450 r = lib.sys_chmod(encode_path(p), mode)
-2223 451 if r < 0:
-2225 452 raise path_error(r, p)
-2241 460 def utime(path: StrPath, times: tuple[float, float] | None = None, *, ns: tuple[int, int] | None = None) -> None:
-2246 471 p = fspath(path)
-2250 472 if times is not None and ns is not None:
-2252 473 raise ValueError("utime: you may specify either 'times' or 'ns' but not both")
-2256 474 if ns is not None:
-2258 475 r = lib.sys_utime(encode_path(p), ns[0], ns[1], 0)
-2264 476 elif times is not None:
-2267 477 r = lib.sys_utime(encode_path(p), _nanoseconds(times[0]), _nanoseconds(times[1]), 0)
-2279 479 r = lib.sys_utime(encode_path(p), 0, 0, 1)
-2287 480 if r < 0:
-2289 481 raise path_error(r, p)
-2299 484 def _nanoseconds(seconds: float) -> int:
-2303 485 whole = int(seconds // 1.0)
-2305 486 return whole * 1000000000 + int((seconds - float(whole)) * 1e9)
-2317 501 def open(path: StrPath, flags: int, mode: int = 0o777) -> int:
-2321 503 p = fspath(path)
-2323 504 encoded = encode_path(p)
-2324 505 r = lib.sys_open_as(encoded, flags, mode)
-2327 506 while r == EINTR:
-2328 507 check_signals()
-2329 508 r = lib.sys_open_as(encoded, flags, mode)
-2334 509 if r < 0:
-2336 510 raise path_error(r, p)
-2339 511 return r
-2344 514 def close(fd: int) -> None:
-2348 516 r = lib.sys_close(fd)
-2350 517 if r < 0:
-2352 518 raise os_error(r)
-2362 705 def fsencode(filename: StrPath) -> bytes:
-2366 711 p = fspath(filename)
-2369 712 return p.encode("utf-8", "surrogatepass") if on_windows else p.encode("utf-8", "surrogateescape")
-2381 19 from io import open as fdopen
-2386 20 from os import path as path
-2387 32 from snakehead_osbase import environ as environ
-2389 53 name = "nt" if on_windows else "posix"
-2391 54 linesep = "\r\n" if on_windows else "\n"
-2395 66 O_RDONLY = lib.sys_open_flag(0)
-2399 67 O_WRONLY = lib.sys_open_flag(1)
-2403 68 O_RDWR = lib.sys_open_flag(2)
-2407 69 O_APPEND = lib.sys_open_flag(3)
-2411 70 O_CREAT = lib.sys_open_flag(4)
-2415 71 O_EXCL = lib.sys_open_flag(5)
-2419 72 O_TRUNC = lib.sys_open_flag(6)
-2424 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
-2428 74 O_CLOEXEC = lib.sys_open_flag(8)
-2432 75 O_NOFOLLOW = lib.sys_open_flag(9)
-2436 76 O_DIRECTORY = lib.sys_open_flag(10)
-2440 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
-2447 19 from io import open as fdopen
+2051 369 def unlink(path: StrPath) -> None:
+2055 371 p = fspath(path)
+2058 372 r = lib.sys_unlink(encode_path(p))
+2064 373 if r < 0:
+2066 374 raise path_error(r, p)
+2073 382 def rename(src: StrPath, dst: StrPath) -> None:
+2078 384 a = fspath(src)
+2079 385 b = fspath(dst)
+2083 386 r = lib.sys_rename(encode_path(a), encode_path(b), 0)
+2089 387 if r < 0:
+2091 388 raise two_path_error(r, a, b)
+2099 391 def replace(src: StrPath, dst: StrPath) -> None:
+2104 393 a = fspath(src)
+2105 394 b = fspath(dst)
+2109 395 r = lib.sys_rename(encode_path(a), encode_path(b), 1)
+2115 396 if r < 0:
+2117 397 raise two_path_error(r, a, b)
+2125 422 def link(src: StrPath, dst: StrPath) -> None:
+2130 424 a = fspath(src)
+2131 425 b = fspath(dst)
+2135 426 r = lib.sys_link(encode_path(a), encode_path(b))
+2141 427 if r < 0:
+2143 428 raise two_path_error(r, a, b)
+2156 431 def symlink(src: StrPath, dst: StrPath, target_is_directory: bool = False) -> None:
+2161 439 a = fspath(src)
+2162 440 b = fspath(dst)
+2165 441 directory = target_is_directory or (on_windows and path.isdir(path.join(path.dirname(b), a)))
+2190 442 r = lib.sys_symlink(encode_path(a), encode_path(b), 1 if directory else 0)
+2197 443 if r < 0:
+2199 444 raise two_path_error(r, a, b)
+2207 447 def chmod(path: StrPath, mode: int) -> None:
+2211 449 p = fspath(path)
+2214 450 r = lib.sys_chmod(encode_path(p), mode)
+2220 451 if r < 0:
+2222 452 raise path_error(r, p)
+2238 460 def utime(path: StrPath, times: tuple[float, float] | None = None, *, ns: tuple[int, int] | None = None) -> None:
+2243 471 p = fspath(path)
+2247 472 if times is not None and ns is not None:
+2249 473 raise ValueError("utime: you may specify either 'times' or 'ns' but not both")
+2253 474 if ns is not None:
+2255 475 r = lib.sys_utime(encode_path(p), ns[0], ns[1], 0)
+2261 476 elif times is not None:
+2264 477 r = lib.sys_utime(encode_path(p), _nanoseconds(times[0]), _nanoseconds(times[1]), 0)
+2276 479 r = lib.sys_utime(encode_path(p), 0, 0, 1)
+2284 480 if r < 0:
+2286 481 raise path_error(r, p)
+2296 484 def _nanoseconds(seconds: float) -> int:
+2300 485 whole = int(seconds // 1.0)
+2302 486 return whole * 1000000000 + int((seconds - float(whole)) * 1e9)
+2314 501 def open(path: StrPath, flags: int, mode: int = 0o777) -> int:
+2318 503 p = fspath(path)
+2320 504 encoded = encode_path(p)
+2321 505 r = lib.sys_open_as(encoded, flags, mode)
+2324 506 while r == EINTR:
+2325 507 check_signals()
+2326 508 r = lib.sys_open_as(encoded, flags, mode)
+2331 509 if r < 0:
+2333 510 raise path_error(r, p)
+2336 511 return r
+2341 514 def close(fd: int) -> None:
+2345 516 r = lib.sys_close(fd)
+2347 517 if r < 0:
+2349 518 raise os_error(r)
+2359 705 def fsencode(filename: StrPath) -> bytes:
+2363 711 p = fspath(filename)
+2366 712 return p.encode("utf-8", "surrogatepass") if on_windows else p.encode("utf-8", "surrogateescape")
+2378 19 from io import open as fdopen
+2383 20 from os import path as path
+2384 32 from snakehead_osbase import environ as environ
+2386 53 name = "nt" if on_windows else "posix"
+2388 54 linesep = "\r\n" if on_windows else "\n"
+2392 66 O_RDONLY = lib.sys_open_flag(0)
+2396 67 O_WRONLY = lib.sys_open_flag(1)
+2400 68 O_RDWR = lib.sys_open_flag(2)
+2404 69 O_APPEND = lib.sys_open_flag(3)
+2408 70 O_CREAT = lib.sys_open_flag(4)
+2412 71 O_EXCL = lib.sys_open_flag(5)
+2416 72 O_TRUNC = lib.sys_open_flag(6)
+2421 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
+2425 74 O_CLOEXEC = lib.sys_open_flag(8)
+2429 75 O_NOFOLLOW = lib.sys_open_flag(9)
+2433 76 O_DIRECTORY = lib.sys_open_flag(10)
+2437 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
+2444 19 from io import open as fdopen
 file snakehead_pattern.cppm ../../stdlib/snakehead_pattern.py
 37 22 class Piece:
 57 88 class Pattern:
@@ -4022,14 +4022,14 @@ file snakehead_pattern.impl.cpp ../../stdlib/snakehead_pattern.py
 364 182 return i == len(names)
 369 185 def match_parts(path: str, pattern: str, sep: str, fold: bool, recursive: bool) -> bool:
 377 187 return match_from(path.split(sep), 0, [Segment(p, fold, recursive) for p in pattern.split(sep)], 0)
-393 14 ANY = 0       # ?
-396 15 STAR = 1      # *
-397 16 LITERAL = 2   # a character
-398 17 SET = 3       # [seq]
-399 18 NOT = 4       # [!seq]
-400 19 NEVER = 5     # [seq] with nothing in it, as [b-a]
-402 193 SPECIAL = "()[]{}?*+-|^$\\.&~# \t\n\r\v\f"
-407 14 ANY = 0       # ?
+391 14 ANY = 0       # ?
+394 15 STAR = 1      # *
+395 16 LITERAL = 2   # a character
+396 17 SET = 3       # [seq]
+397 18 NOT = 4       # [!seq]
+398 19 NEVER = 5     # [seq] with nothing in it, as [b-a]
+400 193 SPECIAL = "()[]{}?*+-|^$\\.&~# \t\n\r\v\f"
+405 14 ANY = 0       # ?
 file fnmatch.cppm ../../stdlib/fnmatch.py
 file fnmatch.impl.cpp ../../stdlib/fnmatch.py
 33 2 """Filename matching with shell patterns.
@@ -4228,13 +4228,13 @@ file snakehead_glob.impl.cpp ../../stdlib/snakehead_glob.py
 468 95 def _entries(path: str) -> list[os.DirEntry[str]]:
 476 96 try:
 478 97 return list(os.scandir(path))
-l 477 493
-494 99 return []
-l 494 495
-496 96 try:
-504 12 import os
-510 15 from snakehead_pattern import Pattern, Segment, has_magic, match_from
-515 12 import os
+l 477 492
+493 99 return []
+l 493 494
+495 96 try:
+503 12 import os
+509 15 from snakehead_pattern import Pattern, Segment, has_magic, match_from
+514 12 import os
 file pathlib.cppm ../../stdlib/pathlib.py
 77 67 class PurePath:
 295 416 class PurePosixPath(PurePath):

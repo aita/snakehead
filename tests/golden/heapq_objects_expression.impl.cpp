@@ -110,7 +110,6 @@ void main()
             SNK_CHECK(27);
     Int snk_u = part_heap_result_2->n;  SNK_KEEP(snk_u);
     list<V*> part_heap_3 = h->get();  SNK_CHECK(27);
-    // L27: heapq.heapreplace(h.get(), V(9)).n)
     V* item_1 = py::init(py::make<V>(), 9);
     fn<bool(V*, V*)> less_1 = lambda_closure_2{};
     V* part_heap_result_3 = ::snk::heapq::_heapreplace_objects<V*>(part_heap_3, item_1, less_1);
@@ -121,7 +120,6 @@ void main()
             {"a", list<V*>{py::init(py::make<V>(), 4), py::init(py::make<V>(), 2)}}};
             SNK_KEEP(rows);
     // L29: heapq.heapify(rows["a" + ""])
-    // L29: rows["a" + ""])
     list<V*> item_2 = py::unfilled<list<V*>>();
     SNK_REQUIRE(rows.item(str("a") + str(""), item_2), 29);  SNK_KEEP(item_2); SNK_GC();
     list<V*> part_heap_4 = item_2;  SNK_DROP(item_2);
@@ -134,7 +132,6 @@ void main()
     SNK_REQUIRE(item_3.item(0, item_4), 30);
     Int snk_u_2 = item_4->n;  SNK_KEEP(snk_u_2);
     list<V*> part_heap_5 = h->get();  SNK_DROP(h); SNK_CHECK(30);
-    // L30: heapq.heappushpop(h.get(), V(0)).n)
     V* item_5 = py::init(py::make<V>(), 0);
     fn<bool(V*, V*)> less_2 = lambda_closure_4{};
     V* part_heap_result_5 = ::snk::heapq::_heappushpop_objects<V*>(part_heap_5, item_5, less_2);

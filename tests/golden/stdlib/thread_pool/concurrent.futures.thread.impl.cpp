@@ -333,7 +333,6 @@ void ThreadPoolExecutor::shutdown(bool wait, bool cancel_futures)
                 // L149: dropped = list(self._work)
                 list<Work_*> comp;  SNK_KEEP(comp);
                 Work_* elt = nullptr;
-                // L149: self._work)
                 Iterator<Work_*>* _iter_1 = py::load(this->_work)->snk_u_ZuZuiter_Zu();
                 Iterator<Work_*>* generator_1 = _iter_1;  SNK_KEEP(generator_1);
                 SNK_TRY {

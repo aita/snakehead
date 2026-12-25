@@ -557,7 +557,6 @@ double dist(Iterator<double>* p, Iterator<double>* q)
     // L329: ps = list(p)
     list<double> comp;
     double elt;
-    // L329: p)
     Iterator<double>* generator_1 = p;
             SNK_ROOTS_IN(py::ctx(), q, comp, generator_1, (list<double>) ps, (list<double>) comp_2,
                     (Iterator<double>*) generator_2, (list<double>) qs, (list<double>) vec,
@@ -570,7 +569,6 @@ double dist(Iterator<double>* p, Iterator<double>* q)
     // L330: qs = list(q)
     list<double> comp_2;  SNK_KEEP(comp_2);
     double elt_2;
-    // L330: q)
     Iterator<double>* generator_2 = q;  SNK_KEEP(generator_2); SNK_DROP(q);
     while (generator_2->next(elt_2)) {
         comp_2.append(elt_2);

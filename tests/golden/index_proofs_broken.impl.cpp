@@ -346,7 +346,6 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
             for (std::int64_t j_2 = 0; j_2 < 1; ) {  SNK_GC_POLL(101);
                 const std::int64_t j_end_1_2 = py::range_block_end(j_2, 1, 1);
                 for (; j_2 < j_end_1_2; j_2++) {  SNK_GC();
-                    // L101: f(j) for j in range(1)])
                     Int result_2 = f(Int(j_2));  SNK_CHECK(101);
                     sum_of_comp = py::own::add<1>(sum_of_comp, result_2);  SNK_KEEP(sum_of_comp);
                 }
@@ -679,7 +678,6 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
                 // L188: t += sum(map(f, [1]))
                 Int sum_of_comp_2 = 0;  SNK_KEEP(sum_of_comp_2);
                 Int elt;  SNK_KEEP(elt);
-                // L188: map(f, [1]))
                 Iterator<Int>* tmp_14 = py::map_iter(f, py::iter_list(list<Int>{1}));
                         SNK_CHECK(188);
                 Iterator<Int>* generator_1 = tmp_14;  SNK_KEEP(generator_1);

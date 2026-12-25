@@ -682,7 +682,6 @@ void Row::init_(Cursor* cursor, tuple_of<Any> data)
         {
             auto&& held = *described;  SNK_KEEP(held);
             for (Any d : held) {  SNK_KEEP(d);
-                // L470: [str(d[0]) for d in described]
                 Any tmp_1 = py::dyn::getitem(d, py::box(Int(0)));  SNK_KEEP(tmp_1); SNK_CHECK(470);
                 str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(29), "", {tmp_1}));
                         SNK_DROP(tmp_1); SNK_CHECK(470);
@@ -1143,7 +1142,6 @@ void Cursor::_bind_all(Statement_* statement, Any parameters)
         // L593: name = statement.names[i - 1]
         list<str> tmp_17 = statement->names;  SNK_KEEP(tmp_17);
         Any part_index = py::dyn::sub(i, py::box(Int(1)));  SNK_KEEP(part_index); SNK_CHECK(593);
-        // L593: i - 1]
         Int value_1;  SNK_KEEP(value_1);
         if (py::any_is_int(part_index)) {
             Int tmp_18 = py::dyn::to_int(part_index);  SNK_CHECK(593);
@@ -1399,9 +1397,6 @@ void Cursor::_run_locked(str sql, Any sets, bool many)
                     //         None, None, None, None, None)
                     //                                 for i in range(columns)])
                     list<Any> comp;  SNK_KEEP(comp);
-                    // L639: [(_column_name(statement.handle, i), None, None, None, None, None,
-                    //         None)
-                    //        for i in range(columns)])
                     Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
                     Any tmp_33 = py::box(py::dyn::index_value(columns));
                             SNK_KEEP(tmp_33); SNK_CHECK(640);
@@ -1419,9 +1414,6 @@ void Cursor::_run_locked(str sql, Any sets, bool many)
                         Int i_big_1;  SNK_KEEP(i_big_1);
                         for (; i_range_1.next(i_big_1); ) {
                                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
-                            // L639: [(_column_name(statement.handle, i), None, None, None, None,
-                            //         None, None)
-                            //        for i in range(columns)])
                             Any tmp_35 = py::dyn::getattr(site_handle_9, statement);
                                     SNK_CHECK(639);
                             str tmp_36 = py::sqlite3::column_name(tmp_35, i_big_1);  SNK_CHECK(639);
@@ -1433,9 +1425,6 @@ void Cursor::_run_locked(str sql, Any sets, bool many)
                         }
                     } else {
                         for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-                            // L639: [(_column_name(statement.handle, i), None, None, None, None,
-                            //         None, None)
-                            //        for i in range(columns)])
                             Any tmp_38 = py::dyn::getattr(site_handle_8, statement);
                                     SNK_CHECK(639);
                             str tmp_39 = py::sqlite3::column_name(tmp_38, i);  SNK_CHECK(639);
@@ -2325,10 +2314,8 @@ void snk_h_top()
     // L326: sqlite_version_info: tuple[Any, ...] = tuple([int(x) for x in
     //         sqlite_version.split(".")])
     list<Any> comp;  SNK_KEEP(comp);
-    // L326: [int(x) for x in sqlite_version.split(".")])
     list<str> tmp_1 = sqlite3::sqlite_version.split(".");  SNK_KEEP(tmp_1); SNK_CHECK(326);
     for (str x : tmp_1) {  SNK_KEEP(x);
-        // L326: [int(x) for x in sqlite_version.split(".")])
         Int tmp_2 = py::parse_int(x);  SNK_KEEP(tmp_2); SNK_CHECK(326);
         comp.append(py::box(tmp_2));  SNK_CHECK(326);
     }

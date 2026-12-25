@@ -1245,7 +1245,6 @@ void RawConfigParser::init_(Optional<dict<str, str>> defaults, bool allow_no_val
         // L479: delim = "|".join([re.escape(d) for d in self._delimiters])
         list<str> comp_2;  SNK_KEEP(comp_2);
         for (str d_2 : this->_delimiters) {  SNK_KEEP(d_2);
-            // L479: [re.escape(d) for d in self._delimiters])
             str escape_1 = ::snk::re::escape<str>(d_2);  SNK_CHECK(479);
             comp_2.append(escape_1);
         }
@@ -1336,6 +1335,7 @@ void RawConfigParser::_read_defaults(dict<str, str> defaults)
     SNK_ROOTS_IN(py::ctx(), this, defaults, (py::shadow::ErasedWide) held,
             (py::shadow::ErasedWide) held_2, (dict<str, Optional<str>>) snk_u);
 
+    // L514: for key, value in defaults.items():
     {
         auto&& held = defaults.items();  SNK_KEEP(held);
         for (auto held_2 : held) {  SNK_KEEP(held_2);
@@ -1480,7 +1480,6 @@ void RawConfigParser::read_file(std::variant<::snk::io::TextIOBase*, list<str>> 
         // L563: lines = list(f)
         list<str> comp;  SNK_KEEP(comp);
         str elt;  SNK_KEEP(elt);
-        // L563: f)
         Iterator<str>* _iter_1 = (*std::get_if<0>(&f))->snk_u_ZuZuiter_Zu();
         Iterator<str>* generator_1 = _iter_1;  SNK_KEEP(generator_1);
         SNK_TRY {
@@ -1530,6 +1529,7 @@ void RawConfigParser::read_dict(dict<str, dict<str, str>> dictionary, str source
             SNK_ROOTS_IN(py::ctx(), this, dictionary, source, sections_added, added,
                     (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
                     (py::shadow::ErasedWide) held_3, (py::shadow::ErasedWide) held_4, (str) key);
+    // L578: for section, keys in dictionary.items():
     {
         auto&& held = dictionary.items();  SNK_KEEP(held);
         for (auto held_2 : held) {  SNK_KEEP(held_2);
@@ -1548,6 +1548,7 @@ void RawConfigParser::read_dict(dict<str, dict<str, str>> dictionary, str source
                 }
             } SNK_END_TRY
             sections_added.add(section);
+            // L588: for name, value in keys.items():
             {
                 auto&& held_3 = keys.items();  SNK_KEEP(held_3);
                 for (auto held_4 : held_3) {  SNK_KEEP(held_4);
@@ -1596,6 +1597,7 @@ list<dict<str, Optional<str>>> RawConfigParser::_maps(str section, Optional<dict
     list<dict<str, Optional<str>>> maps;  SNK_KEEP(maps);
     if (vars != none) {
         dict<str, Optional<str>> given;  SNK_KEEP(given);
+        // L605: for key, value in vars.items():
         {
             auto&& held = (*vars).items();  SNK_KEEP(held);
             for (auto held_2 : held) {  SNK_KEEP(held_2);
@@ -1831,6 +1833,7 @@ list<std::pair<str, str>> RawConfigParser::items(str section, bool raw,
     dict<str, Optional<str>> d = _merged(section);  SNK_KEEP(d); SNK_CHECK(709);
     list<str> orig_keys = d.keys_view().list();  SNK_KEEP(orig_keys);
     if (vars != none) {
+        // L712: for key, value in vars.items():
         {
             auto&& held = (*vars).items();  SNK_KEEP(held);
             for (auto held_2 : held) {  SNK_KEEP(held_2);
@@ -1957,6 +1960,7 @@ void RawConfigParser::write(::snk::io::TextIOBase* fp, bool space_around_delimit
     if (py::len(this->_defaults) != 0) {
         _write_section(fp, this->default_section, this->_defaults, d);  SNK_CHECK(758);
     }
+    // L759: for section, options in self._sections.items():
     {
         auto&& held = this->_sections.items();  SNK_KEEP(held);
         for (auto held_2 : held) {  SNK_KEEP(held_2);
@@ -1977,6 +1981,7 @@ void RawConfigParser::_write_section(::snk::io::TextIOBase* fp, str section_name
             (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (str) text);
 
     fp->write(py::format("[", section_name, "]\n"));  SNK_CHECK(763);
+    // L764: for key, value in options.items():
     {
         auto&& held = options.items();  SNK_KEEP(held);
         for (auto held_2 : held) {  SNK_KEEP(held_2);
@@ -2339,6 +2344,7 @@ void RawConfigParser::_join_multiline_values(dict<str, dict<str, list<str>>> par
             (dict<str, Optional<str>>) store, (py::shadow::ErasedWide) held_3,
             (py::shadow::ErasedWide) held_4);
 
+    // L917: for section, options in parsed.items():
     {
         auto&& held = parsed.items();  SNK_KEEP(held);
         for (auto held_2 : held) {  SNK_KEEP(held_2);
@@ -2355,6 +2361,7 @@ void RawConfigParser::_join_multiline_values(dict<str, dict<str, list<str>>> par
                 value_1 = item_1;  SNK_KEEP(value_1);
             }
             dict<str, Optional<str>> store = value_1;  SNK_KEEP(store); SNK_DROP(value_1);
+            // L919: for name, lines in options.items():
             {
                 auto&& held_3 = options.items();  SNK_KEEP(held_3);
                 for (auto held_4 : held_3) {  SNK_KEEP(held_4);

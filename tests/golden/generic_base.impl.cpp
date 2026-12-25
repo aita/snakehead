@@ -255,7 +255,6 @@ void main()
     // L174: print([x.is_int() for x in boxes], IntBox(2).same().get(), Deep(3).same().show())
     list<bool> comp;  SNK_KEEP(comp);
     for (Box<Int>* x_2 : boxes) {  SNK_KEEP(x_2); SNK_GC_POLL(174);
-        // L174: [x.is_int() for x in boxes], IntBox(2).same().get(), Deep(3).same().show())
         bool is_int_1 = x_2->is_int();  SNK_CHECK(174);
         comp.append(is_int_1);
     }

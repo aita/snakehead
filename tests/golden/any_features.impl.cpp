@@ -396,7 +396,6 @@ void main()
     // L155: print([kind_of(x) for x in again])
     list<str> comp_2;  SNK_KEEP(comp_2);
     for (Any x_3 : again) {  SNK_KEEP(x_3); SNK_GC_POLL(155);
-        // L155: [kind_of(x) for x in again])
         str kind_of_9 = any_features::kind_of(x_3);  SNK_CHECK(155);
         comp_2.append(kind_of_9);
     }

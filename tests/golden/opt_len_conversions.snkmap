@@ -7,25 +7,25 @@ file opt_len_conversions.impl.cpp opt_len_conversions.py
 31 5 try:
 32 6 if k == 0:
 34 7 return str(len([float(x) for x in xs]))
-46 8 if k == 1:
-48 9 return str(len([x * 1.0 for x in xs]))
-60 10 if k == 2:
-62 11 return str(len([x / 3 for x in xs]))
-74 12 if k == 3:
-76 13 return str(len([str(x) for x in xs]))
-85 14 if k == 4:
-87 15 return str(len([f"<{x}>" for x in xs]))
-98 16 if k == 5:
-100 17 return str(sum([float(x) for x in xs], 0.0))
-122 18 return str(len([x + 1 for x in xs]))
-l 32 128
-130 20 return "OverflowError " + str(e)
-l 129 132
-134 22 return "ValueError " + str(e)[:40]
-l 133 136
-137 5 try:
-f 24 138 4 tried
-141 25 def main() -> None:
-145 26 for k in range(7):
-149 27 print(k, tried(k, [1, 2]), tried(k, [3, 10**5000]))
-f 142 233 25 main
+45 8 if k == 1:
+47 9 return str(len([x * 1.0 for x in xs]))
+58 10 if k == 2:
+60 11 return str(len([x / 3 for x in xs]))
+71 12 if k == 3:
+73 13 return str(len([str(x) for x in xs]))
+82 14 if k == 4:
+84 15 return str(len([f"<{x}>" for x in xs]))
+94 16 if k == 5:
+96 17 return str(sum([float(x) for x in xs], 0.0))
+117 18 return str(len([x + 1 for x in xs]))
+l 32 123
+125 20 return "OverflowError " + str(e)
+l 124 127
+129 22 return "ValueError " + str(e)[:40]
+l 128 131
+132 5 try:
+f 24 133 4 tried
+136 25 def main() -> None:
+140 26 for k in range(7):
+144 27 print(k, tried(k, [1, 2]), tried(k, [3, 10**5000]))
+f 137 228 25 main

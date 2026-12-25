@@ -388,31 +388,31 @@ f 249 309 142 add
 339 157 print(
 342 158 two_names(a, a), two_names(a, Node(4, 0.0)), through_calls(a), big(a), chain(a)
 344 160 print([branches(Node(0, 0.0), k) for k in range(5)])
-355 161 s = ALL
-357 162 t = Thread(target=finish, args=(s,))
-362 163 t.start()
-364 164 print(poll(s))
-366 165 t.join()
-368 166 t = Thread(target=answer, args=(s,))
-372 167 t.start()
-374 168 print(poll_counted(s))
-376 169 t.join()
-377 170 s.box = Node(0, 0.0)
-379 171 t = Thread(target=publish, args=(s,))
-383 172 t.start()
-385 173 print(published(s))
-387 174 t.join()
-388 175 s.count = 0
-389 176 ts = [Thread(target=add, args=(s, 2000)) for _ in range(3)]
-403 177 for t in ts:
-405 178 t.start()
-407 179 for t in ts:
-409 180 t.join()
-412 181 print(s.count, s.total, s.last.n == s.count)
-f 319 414 155 main
-417 2 """A field read again right after it was read or stored (the compiler keeps the value), and where it may not be kept:
-424 29 ALL = Shared()
-427 30 BIG = 1 << 62
-430 184 main()
-f 418 431 1 <module>
-435 2 """A field read again right after it was read or stored (the compiler keeps the value), and where it may not be kept:
+354 161 s = ALL
+356 162 t = Thread(target=finish, args=(s,))
+361 163 t.start()
+363 164 print(poll(s))
+365 165 t.join()
+367 166 t = Thread(target=answer, args=(s,))
+371 167 t.start()
+373 168 print(poll_counted(s))
+375 169 t.join()
+376 170 s.box = Node(0, 0.0)
+378 171 t = Thread(target=publish, args=(s,))
+382 172 t.start()
+384 173 print(published(s))
+386 174 t.join()
+387 175 s.count = 0
+388 176 ts = [Thread(target=add, args=(s, 2000)) for _ in range(3)]
+402 177 for t in ts:
+404 178 t.start()
+406 179 for t in ts:
+408 180 t.join()
+411 181 print(s.count, s.total, s.last.n == s.count)
+f 319 413 155 main
+416 2 """A field read again right after it was read or stored (the compiler keeps the value), and where it may not be kept:
+423 29 ALL = Shared()
+426 30 BIG = 1 << 62
+429 184 main()
+f 417 430 1 <module>
+434 2 """A field read again right after it was read or stored (the compiler keeps the value), and where it may not be kept:

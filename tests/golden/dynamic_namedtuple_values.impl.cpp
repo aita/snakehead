@@ -35,7 +35,7 @@ SNK_SMALL Any P::_make(Any iterable)
 
     const py::Descriptor* made = py::type_of(this);
             SNK_ROOTS(this, iterable, made, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
-    // L8: NamedTuple):
+    // L8: NamedTuple
 
     Any snk_u = py::box(made);  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {iterable});
@@ -52,7 +52,7 @@ SNK_SMALL str P::repr_()
     SNK_DEF("__repr__", 8, str);
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) tmp_1, (Int) tmp_2, (str) tmp_3, (str) value_1);
-    // L8: NamedTuple):
+    // L8: NamedTuple
 
     str tmp_1 = py::type_attr_name(py::type_of(this));  SNK_KEEP(tmp_1); SNK_GC();
     Int tmp_2 = py::int_text(this->a);  SNK_KEEP(tmp_2); SNK_CHECK_GC(8);
@@ -147,7 +147,7 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 59, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
 
-    // L59: mk(1)[2])
+    // L59: mk(1)[2]
     Any tmp_1 = py::dyn::call(mk->value, {py::box(Int(1))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(59);
     Any tmp_2 = py::dyn::getitem(tmp_1, py::box(Int(2)));
             SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(59);
@@ -159,7 +159,7 @@ Any lambda_closure_1::operator()()
     SNK_DEF("<lambda>", 60, Any);
 
     static constinit const py::dyn::Site site_c_1{"c"};  SNK_ROOTS((Any) tmp_1);
-    // L60: mk(1).c)
+    // L60: mk(1).c
     Any tmp_1 = py::dyn::call(mk->value, {py::box(Int(1))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(60);
     Any tmp_2 = py::dyn::getattr(site_c_1, tmp_1);  SNK_CHECK(60);
     return tmp_2;
@@ -169,7 +169,7 @@ Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 61, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
 
-    // L61: mk(1) + [1])
+    // L61: mk(1) + [1]
     Any tmp_1 = py::dyn::call(mk->value, {py::box(Int(1))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(61);
     Any tmp_2 = py::dyn::box_copy(list<Int>{1});  SNK_KEEP(tmp_2); SNK_CHECK_GC(61);
     Any tmp_3 = py::dyn::add(tmp_1, tmp_2);  SNK_CHECK(61);
@@ -180,7 +180,7 @@ Any lambda_closure_3::operator()()
 {
     SNK_DEF("<lambda>", 62, Any);  SNK_ROOTS((Any) tmp_1);
 
-    // L62: mk(1) < 3)
+    // L62: mk(1) < 3
     Any tmp_1 = py::dyn::call(mk->value, {py::box(Int(1))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(62);
     bool tmp_2 = py::dyn::lt(tmp_1, py::box(Int(3)));  SNK_DROP(tmp_1); SNK_CHECK_GC(62);
     return py::box(tmp_2);
@@ -190,7 +190,7 @@ Any lambda_closure_4::operator()()
 {
     SNK_DEF("<lambda>", 63, Any);  SNK_ROOTS((Any) tmp_1);
 
-    // L63: q["a"])
+    // L63: q["a"]
     Any tmp_1 = py::dyn::getitem(q->value, py::box(str("a")));  SNK_KEEP(tmp_1); SNK_CHECK_GC(63);
     return tmp_1;
 }
@@ -199,7 +199,7 @@ Any lambda_closure_5::operator()()
 {
     SNK_DEF("<lambda>", 64, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
 
-    // L64: mq(1, []) < mk(1))
+    // L64: mq(1, []) < mk(1)
     Any tmp_1 = py::dyn::call(mq->value, {py::box(Int(1)), py::box(list<Any>())});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(64);
     Any tmp_2 = py::dyn::call(mk->value, {py::box(Int(1))});  SNK_KEEP(tmp_2); SNK_CHECK_GC(64);
@@ -211,7 +211,7 @@ Any lambda_closure_6::operator()()
 {
     SNK_DEF("<lambda>", 65, Any);  SNK_ROOTS((Any) tmp_1);
 
-    // L65: hash(q))
+    // L65: hash(q)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash", {q->value});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(65);
     return tmp_1;
@@ -221,7 +221,7 @@ Any lambda_closure_7::operator()()
 {
     SNK_DEF("<lambda>", 71, Any);  SNK_ROOTS((Any) tmp_1);
 
-    // L71: isinstance(mk(1), tuple))
+    // L71: isinstance(mk(1), tuple)
     Any tmp_1 = py::dyn::call(mk->value, {py::box(Int(1))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(71);
     bool tmp_2 =
             py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "isinstance_builtin",
@@ -422,7 +422,6 @@ void main()
     Any tmp_53 = py::dyn::mod(snk_u_5, tmp_52);  SNK_KEEP(tmp_53); SNK_CHECK(54);
     Any arg0 = py::dyn::call(mk->value, {py::box(Int(1)), py::box(Int(2))});
             SNK_KEEP(arg0); SNK_CHECK_GC(54);
-    // L54: "{0.a}{0}".format(mk(1, 2)), f"{mk(1, 2)!s:>12}|")
     Any tmp_54 = py::dyn::getattr(site_a_1, arg0);  SNK_KEEP(tmp_54); SNK_CHECK(54);
     str tmp_55 = py::dyn::as_str(py::dyn::run(py::dyn::Op(33), "", {tmp_54}));
             SNK_KEEP(tmp_55); SNK_CHECK_GC(54);

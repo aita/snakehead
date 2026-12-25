@@ -333,7 +333,6 @@ void collections()
     Int pop_1 = od->pop("y", tuple_of<Int>{7});  SNK_KEEP(pop_1); SNK_CHECK(103);
     list<str> comp;  SNK_KEEP(comp);
     str elt;  SNK_KEEP(elt);
-    // L103: od), od.get("q", None))
     Iterator<str>* _iter_1 = od->snk_u_ZuZuiter_Zu();
     Iterator<str>* generator_1 = _iter_1;  SNK_KEEP(generator_1);
     SNK_TRY {

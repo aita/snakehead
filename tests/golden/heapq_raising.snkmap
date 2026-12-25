@@ -234,9 +234,9 @@ f 320 326 94 <lambda>
 357 92 heapq.heapify(good)
 359 93 print(names(good))
 362 94 print([heapq.heappop(good).name for _ in range(11)])
-f 330 374 85 main
-377 4 import heapq
-381 18 held: list["Grows"] = []
-383 97 main()
-f 378 384 1 <module>
-388 4 import heapq
+f 330 373 85 main
+376 4 import heapq
+380 18 held: list["Grows"] = []
+382 97 main()
+f 377 383 1 <module>
+387 4 import heapq

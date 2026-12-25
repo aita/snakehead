@@ -1571,77 +1571,77 @@ l 6327 6328
 6486 1798 return seen
 6490 1801 def _shown_line_ends(seen: int) -> str | None:
 6494 1802 found = [end for bit, end in [(_CR, "\r"), (_LF, "\n"), (_CRLF, "\r\n")] if seen & bit]
-6507 1803 if not found:
-6508 1804 return None
-6512 1805 if len(found) > 1:
-6515 1807 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
-6522 1808 return found[0]
-6528 1811 def _check_newline(newline: str | None) -> None:
-6532 1812 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
-6535 1813 raise ValueError(f"illegal newline value: {newline}")
-6542 2479 def _write_output(which: int, data: bytes, /) -> int:
-6548 2485 def _flush_output(which: int, /) -> int: ...
-6555 2489 def _output_lines(which: int, on: bool, /) -> None:
-6561 2595 def _buffered(raw: FileIO, mode: str, buffering: int) -> BufferedIOBase:
-6567 2596 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
-6569 2597 if "+" in mode:
-6570 2598 try:
-6572 2599 return BufferedRandom(raw, size)
-l 6571 6576
-6578 2601 raw.close()   # (a pipe: not seekable)
-6580 2602 raise
-l 6577 6581
-6582 2598 try:
-6586 2603 if "r" in mode:
-6588 2604 return BufferedReader(raw, size)
-6593 2605 return BufferedWriter(raw, size)
-6606 2621 def open_as(file: str | PathLike | int, mode: str, buffering: int, encoding: str | None, errors: str | None,
-6614 2624 for i, c in enumerate(mode):
-6625 2625 if c not in "rwxabt+" or c in mode[:i]:
-6627 2626 raise ValueError(f"invalid mode: {mode!r}")
-6632 2627 binary = "b" in mode
-6633 2628 if binary and "t" in mode:
-6635 2629 raise ValueError("can't have text and binary mode at once")
-6640 2630 if len([c for c in mode if c in "rwxa"]) > 1:
-6651 2631 raise ValueError("must have exactly one of create/read/write/append mode")
-6654 2632 if binary and encoding is not None:
-6656 2633 raise ValueError("binary mode doesn't take an encoding argument")
-6659 2634 if binary and errors is not None:
-6661 2635 raise ValueError("binary mode doesn't take an errors argument")
-6664 2636 if binary and newline is not None:
-6666 2637 raise ValueError("binary mode doesn't take a newline argument")
-6669 2638 if buffering == 0 and not binary:
-6671 2639 raise ValueError("can't have unbuffered text I/O")
-6674 2640 raw = FileIO(file, mode.replace("t", ""), closefd)
-6676 2641 if buffering == 0:
-6677 2642 return raw
-6680 2643 if not binary:
-6682 2644 line_buffering = buffering == 1 or (buffering < 0 and raw.isatty())
-6693 2645 try:
-6696 2646 f = TextIOWrapper(_buffered(raw, mode, buffering), encoding, errors, newline, line_buffering)
-l 6694 6702
-6703 2648 raw.close()
-6705 2649 raise
-l 6703 6706
-6707 2650 f.mode = mode
-6708 2651 return f
-6712 2652 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
-6714 2653 if "+" in mode:
-6716 2654 return BufferedRandom(raw, size)
-6721 2655 if "r" in mode:
-6723 2656 return BufferedReader(raw, size)
-6729 2657 return BufferedWriter(raw, size)
-6739 2660 def open_dynamic(file: str, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
-6748 2663 return open_as(file, mode, buffering, encoding, errors, newline, True)
-6778 2687 def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
-6788 2710 if closefd and isinstance(file, str):
-6790 2711 return open_dynamic(file, mode, buffering, encoding, errors, newline)
-6797 2712 return open_as(file, mode, buffering, encoding, errors, newline, closefd)
-6804 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-6806 2528 _stdin: TextIOWrapper | None = None
-6807 2529 _stdout: TextIOWrapper | None = None
-6808 2530 _stderr: TextIOWrapper | None = None
-6813 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+6508 1803 if not found:
+6509 1804 return None
+6513 1805 if len(found) > 1:
+6516 1807 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
+6523 1808 return found[0]
+6529 1811 def _check_newline(newline: str | None) -> None:
+6533 1812 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
+6536 1813 raise ValueError(f"illegal newline value: {newline}")
+6543 2479 def _write_output(which: int, data: bytes, /) -> int:
+6549 2485 def _flush_output(which: int, /) -> int: ...
+6556 2489 def _output_lines(which: int, on: bool, /) -> None:
+6562 2595 def _buffered(raw: FileIO, mode: str, buffering: int) -> BufferedIOBase:
+6568 2596 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
+6570 2597 if "+" in mode:
+6571 2598 try:
+6573 2599 return BufferedRandom(raw, size)
+l 6572 6577
+6579 2601 raw.close()   # (a pipe: not seekable)
+6581 2602 raise
+l 6578 6582
+6583 2598 try:
+6587 2603 if "r" in mode:
+6589 2604 return BufferedReader(raw, size)
+6594 2605 return BufferedWriter(raw, size)
+6607 2621 def open_as(file: str | PathLike | int, mode: str, buffering: int, encoding: str | None, errors: str | None,
+6615 2624 for i, c in enumerate(mode):
+6626 2625 if c not in "rwxabt+" or c in mode[:i]:
+6628 2626 raise ValueError(f"invalid mode: {mode!r}")
+6633 2627 binary = "b" in mode
+6634 2628 if binary and "t" in mode:
+6636 2629 raise ValueError("can't have text and binary mode at once")
+6641 2630 if len([c for c in mode if c in "rwxa"]) > 1:
+6652 2631 raise ValueError("must have exactly one of create/read/write/append mode")
+6655 2632 if binary and encoding is not None:
+6657 2633 raise ValueError("binary mode doesn't take an encoding argument")
+6660 2634 if binary and errors is not None:
+6662 2635 raise ValueError("binary mode doesn't take an errors argument")
+6665 2636 if binary and newline is not None:
+6667 2637 raise ValueError("binary mode doesn't take a newline argument")
+6670 2638 if buffering == 0 and not binary:
+6672 2639 raise ValueError("can't have unbuffered text I/O")
+6675 2640 raw = FileIO(file, mode.replace("t", ""), closefd)
+6677 2641 if buffering == 0:
+6678 2642 return raw
+6681 2643 if not binary:
+6683 2644 line_buffering = buffering == 1 or (buffering < 0 and raw.isatty())
+6694 2645 try:
+6697 2646 f = TextIOWrapper(_buffered(raw, mode, buffering), encoding, errors, newline, line_buffering)
+l 6695 6703
+6704 2648 raw.close()
+6706 2649 raise
+l 6704 6707
+6708 2650 f.mode = mode
+6709 2651 return f
+6713 2652 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
+6715 2653 if "+" in mode:
+6717 2654 return BufferedRandom(raw, size)
+6722 2655 if "r" in mode:
+6724 2656 return BufferedReader(raw, size)
+6730 2657 return BufferedWriter(raw, size)
+6740 2660 def open_dynamic(file: str, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+6749 2663 return open_as(file, mode, buffering, encoding, errors, newline, True)
+6779 2687 def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+6789 2710 if closefd and isinstance(file, str):
+6791 2711 return open_dynamic(file, mode, buffering, encoding, errors, newline)
+6798 2712 return open_as(file, mode, buffering, encoding, errors, newline, closefd)
+6805 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+6807 2528 _stdin: TextIOWrapper | None = None
+6808 2529 _stdout: TextIOWrapper | None = None
+6809 2530 _stderr: TextIOWrapper | None = None
+6814 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file snakehead_sys.cppm ../../stdlib/snakehead_sys.py
 40 29 class float_info:
 file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
@@ -1845,48 +1845,48 @@ file snakehead_osbase.impl.cpp ../../stdlib/snakehead_osbase.py
 2000 214 del self[key]
 2001 215 return value
 2005 217 def update(self, other: dict[str, str]) -> None:
-2011 218 for key, value in other.items():
-2015 219 self[key] = value
-2018 218 for key, value in other.items():
-2023 32 def getcwd() -> str:
-2027 34 n = lib.sys_getcwd()
-2029 35 if n < 0:
-2031 36 raise os_error(n)
-2035 37 return decode_name(taken(n))
-2045 77 def _seconds(ns: int) -> float:
-2050 78 return float(ns // 1000000000) + 1e-9 * float(ns % 1000000000)
-2056 81 def _stat(path: str, follow: int) -> stat_result:
-2060 82 name = encode_path(path)
-2061 83 r = lib.sys_stat(name, follow)
-2064 84 while r == EINTR:
-2065 85 check_signals()
-2066 86 r = lib.sys_stat(name, follow)
-2071 87 if r < 0:
-2073 88 raise path_error(r, path)
-2077 89 return stat_result()
-2095 92 def stat(path: StrPath | int, *, follow_symlinks: bool = True) -> stat_result:
-2100 103 if isinstance(path, int):
-2101 104 r = lib.sys_fstat(path)
-2104 105 if r < 0:
-2106 106 raise os_error(r)
-2110 107 return stat_result()
-2114 108 return _stat(fspath(path), 1 if follow_symlinks else 0)
-2126 222 def put(name: str, value: str) -> None:
-2131 223 if not name or "=" in name:
-2133 224 raise ValueError("illegal environment variable name")
-2137 225 r = lib.sys_setenv(encode_path(name), encode_path(value), 0)
-2145 226 if r < 0:
-2147 227 raise os_error(r)
-2153 230 def remove(name: str) -> None:
-2159 231 none = b""
-2161 232 r = lib.sys_setenv(encode_path(name), none, 1)
-2167 233 if r < 0:
-2169 234 raise os_error(r)
-2179 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
-2184 19 on_windows: bool = lib.sys_is_windows() != 0
-2188 29 ALLOW_MISSING = AllowMissing()
-2192 237 environ = Environ()
-2199 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+2012 218 for key, value in other.items():
+2016 219 self[key] = value
+2019 218 for key, value in other.items():
+2024 32 def getcwd() -> str:
+2028 34 n = lib.sys_getcwd()
+2030 35 if n < 0:
+2032 36 raise os_error(n)
+2036 37 return decode_name(taken(n))
+2046 77 def _seconds(ns: int) -> float:
+2051 78 return float(ns // 1000000000) + 1e-9 * float(ns % 1000000000)
+2057 81 def _stat(path: str, follow: int) -> stat_result:
+2061 82 name = encode_path(path)
+2062 83 r = lib.sys_stat(name, follow)
+2065 84 while r == EINTR:
+2066 85 check_signals()
+2067 86 r = lib.sys_stat(name, follow)
+2072 87 if r < 0:
+2074 88 raise path_error(r, path)
+2078 89 return stat_result()
+2096 92 def stat(path: StrPath | int, *, follow_symlinks: bool = True) -> stat_result:
+2101 103 if isinstance(path, int):
+2102 104 r = lib.sys_fstat(path)
+2105 105 if r < 0:
+2107 106 raise os_error(r)
+2111 107 return stat_result()
+2115 108 return _stat(fspath(path), 1 if follow_symlinks else 0)
+2127 222 def put(name: str, value: str) -> None:
+2132 223 if not name or "=" in name:
+2134 224 raise ValueError("illegal environment variable name")
+2138 225 r = lib.sys_setenv(encode_path(name), encode_path(value), 0)
+2146 226 if r < 0:
+2148 227 raise os_error(r)
+2154 230 def remove(name: str) -> None:
+2160 231 none = b""
+2162 232 r = lib.sys_setenv(encode_path(name), none, 1)
+2168 233 if r < 0:
+2170 234 raise os_error(r)
+2180 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+2185 19 on_windows: bool = lib.sys_is_windows() != 0
+2189 29 ALLOW_MISSING = AllowMissing()
+2193 237 environ = Environ()
+2200 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
 file ntpath.cppm ../../stdlib/ntpath.py
 file ntpath.impl.cpp ../../stdlib/ntpath.py
 1637 44 def isabs(s: StrPath) -> bool:
@@ -2281,79 +2281,79 @@ file tempfile.impl.cpp ../../stdlib/tempfile.py
 1647 47 def _random_name() -> str:
 1651 48 characters = "abcdefghijklmnopqrstuvwxyz0123456789_"
 1653 49 return "".join([characters[b % 37] for b in os.urandom(8)])
-1669 52 def _candidate_tempdir_list() -> list[str]:
-1673 55 dirlist: list[str] = []
-1674 57 for envname in ("TMPDIR", "TEMP", "TMP"):
-1680 58 dirname = os.getenv(envname)
-1682 59 if dirname is not None and dirname:
-1683 60 dirlist.append(dirname)
-1688 62 if os.name == "nt":
-1692 63 dirlist.extend([os.path.expanduser(r"~\AppData\Local\Temp"), os.path.expandvars(r"%SYSTEMROOT%\Temp"),
-1701 66 dirlist.extend(["/tmp", "/var/tmp", "/usr/tmp"])
-1703 68 try:
-1705 69 dirlist.append(os.getcwd())
-l 1704 1707
-1708 71 dirlist.append(os.curdir)
-l 1708 1709
-1710 72 return dirlist
-1715 75 def _usable(directory: str) -> bool:
-1722 77 for _ in range(TMP_MAX):
-1725 78 filename = os.path.join(directory, _random_name())
-1733 79 try:
-1735 80 fd = os.open(filename, os.O_RDWR | os.O_CREAT | os.O_EXCL | _BINARY, 0o600)
-l 1734 1743
-1744 82 continue
-l 1744 1745
-1746 84 return False   # no point trying more names in this directory
-l 1746 1748
-1749 79 try:
-1753 85 written = True
-1754 86 try:
-1755 87 os.write(fd, b"blat")
+1667 52 def _candidate_tempdir_list() -> list[str]:
+1671 55 dirlist: list[str] = []
+1672 57 for envname in ("TMPDIR", "TEMP", "TMP"):
+1678 58 dirname = os.getenv(envname)
+1680 59 if dirname is not None and dirname:
+1681 60 dirlist.append(dirname)
+1686 62 if os.name == "nt":
+1690 63 dirlist.extend([os.path.expanduser(r"~\AppData\Local\Temp"), os.path.expandvars(r"%SYSTEMROOT%\Temp"),
+1699 66 dirlist.extend(["/tmp", "/var/tmp", "/usr/tmp"])
+1701 68 try:
+1703 69 dirlist.append(os.getcwd())
+l 1702 1705
+1706 71 dirlist.append(os.curdir)
+l 1706 1707
+1708 72 return dirlist
+1713 75 def _usable(directory: str) -> bool:
+1720 77 for _ in range(TMP_MAX):
+1723 78 filename = os.path.join(directory, _random_name())
+1731 79 try:
+1733 80 fd = os.open(filename, os.O_RDWR | os.O_CREAT | os.O_EXCL | _BINARY, 0o600)
+l 1732 1741
+1742 82 continue
+l 1742 1743
+1744 84 return False   # no point trying more names in this directory
+l 1744 1746
+1747 79 try:
+1751 85 written = True
+1752 86 try:
+1753 87 os.write(fd, b"blat")
+l 1753 1754
+1755 89 written = False
 l 1755 1756
-1757 89 written = False
-l 1757 1758
-1759 90 os.close(fd)
-1760 91 os.unlink(filename)
-1762 92 return written
-1764 93 return False
-1773 96 def gettempdir() -> str:
-1777 99 known = tempdir
-1780 100 if known is not None:
-1781 101 return known
-1784 102 dirlist = _candidate_tempdir_list()
-1785 103 for name in dirlist:
-1787 104 directory = name if name == os.curdir else os.path.abspath(name)
-1800 105 if _usable(directory):
-1802 106 tempdir = directory
-1804 107 return directory
-1809 108 raise FileNotFoundError(2, f"No usable temporary directory found in {dirlist}")
-1818 116 def _place(dir: StrPath | None) -> str:
-1823 117 return gettempdir() if dir is None else os.fspath(dir)
-1851 166 def mkdtemp(suffix: str | None = None, prefix: str | None = None, dir: StrPath | None = None) -> str:
-1858 178 pre = "tmp" if prefix is None else prefix
-1859 179 suf = "" if suffix is None else suffix
-1860 180 directory = _place(dir)
-1861 181 for seq in range(TMP_MAX):
-1864 182 file = os.path.join(directory, pre + _random_name() + suf)
-1871 183 try:
-1872 184 os.mkdir(file, 0o700)
-l 1872 1874
-1875 186 continue    # try again
-l 1875 1876
-1879 195 if os.name == "nt" and os.path.isdir(directory) and seq < TMP_MAX - 1:
-1884 196 continue
-1889 197 raise
-l 1877 1890
-1891 183 try:
-1894 198 return os.path.abspath(file)
-1901 199 raise FileExistsError(17, "No usable temporary directory name found")
-1906 19 import os
-1912 24 from io import BufferedRandom, FileIO, TextIOWrapper, UnsupportedOperation
-1913 25 from shutil import rmtree as _remove_tree
-1916 39 _BINARY = lib.sys_open_flag(11)
-1920 44 tempdir: str | None = None
-1926 19 import os
+1757 90 os.close(fd)
+1758 91 os.unlink(filename)
+1760 92 return written
+1762 93 return False
+1771 96 def gettempdir() -> str:
+1775 99 known = tempdir
+1778 100 if known is not None:
+1779 101 return known
+1782 102 dirlist = _candidate_tempdir_list()
+1783 103 for name in dirlist:
+1785 104 directory = name if name == os.curdir else os.path.abspath(name)
+1798 105 if _usable(directory):
+1800 106 tempdir = directory
+1802 107 return directory
+1807 108 raise FileNotFoundError(2, f"No usable temporary directory found in {dirlist}")
+1816 116 def _place(dir: StrPath | None) -> str:
+1821 117 return gettempdir() if dir is None else os.fspath(dir)
+1849 166 def mkdtemp(suffix: str | None = None, prefix: str | None = None, dir: StrPath | None = None) -> str:
+1856 178 pre = "tmp" if prefix is None else prefix
+1857 179 suf = "" if suffix is None else suffix
+1858 180 directory = _place(dir)
+1859 181 for seq in range(TMP_MAX):
+1862 182 file = os.path.join(directory, pre + _random_name() + suf)
+1869 183 try:
+1870 184 os.mkdir(file, 0o700)
+l 1870 1872
+1873 186 continue    # try again
+l 1873 1874
+1877 195 if os.name == "nt" and os.path.isdir(directory) and seq < TMP_MAX - 1:
+1882 196 continue
+1887 197 raise
+l 1875 1888
+1889 183 try:
+1892 198 return os.path.abspath(file)
+1899 199 raise FileExistsError(17, "No usable temporary directory name found")
+1904 19 import os
+1910 24 from io import BufferedRandom, FileIO, TextIOWrapper, UnsupportedOperation
+1911 25 from shutil import rmtree as _remove_tree
+1914 39 _BINARY = lib.sys_open_flag(11)
+1918 44 tempdir: str | None = None
+1924 19 import os
 file threading.cppm ../../stdlib/threading.py
 56 92 class Lock:
 96 577 class Thread:
@@ -2467,56 +2467,56 @@ f 113 124 49 run
 l 163 168
 181 57 with open(PATH, "rb") as f:
 194 58 some = [Pieces(f) for _ in range(3)]
-205 59 for p in some:
-207 60 p.start()
-209 61 for p in some:
-211 62 p.join()
-213 63 pieces: list[bytes] = []
-214 64 for p in some:
-217 65 pieces.extend(p.pieces)
-221 66 print(len(pieces), sorted(b.decode() for b in pieces) == sorted(data[i : i + 10].decode() for i in range(0, len(data), 10)))
-l 191 267
-278 68 with open(PATH, "w+b") as g:
-290 69 writers = [Appends(g, who) for who in range(1, 4)]
-302 70 for a in writers:
-304 71 a.start()
-306 72 for a in writers:
-308 73 a.join()
-310 74 g.seek(0)
-311 75 records = [g.read(9) for _ in range(900)]
-322 76 print(g.read(), [records.count(bytes([who]) * 9) for who in range(1, 4)])
-l 288 333
-335 79 out, into = os.pipe()
-337 80 first = Waits(out)
-338 81 first.start()
-341 82 with open(PATH, "rb") as f:
-355 83 print(len(f.read()))
-l 351 357
-363 84 with open(into, "wb") as end:
-374 85 for i in range(300):
-378 86 end.write(f"{i % 10}\n".encode())
-380 87 if i % 50 == 0:
-381 88 end.flush()
-l 372 385
-386 89 first.join()
-387 90 first.file.close()
-388 91 print(first.lines)
-389 92 os.remove(PATH)
-391 93 os.rmdir(ROOT)
-f 128 393 54 main
-396 1 """Threads that share one file object: each piece of a file they read goes to one of them, a record one of
-404 6 import os
-405 7 import tempfile
-406 8 import threading
-409 10 ROOT = tempfile.mkdtemp()
-413 11 PATH = os.path.join(ROOT, "shared.bin")
-420 12 LINES = 1500
-425 14 with open(PATH, "wb") as w:
-442 15 for i in range(LINES):
-459 16 w.write(f"{i} {'x' * (i % 70)}\n".encode())
-472 15 for i in range(LINES):
-475 16 w.write(f"{i} {'x' * (i % 70)}\n".encode())
-l 435 485
-487 96 main()
-f 397 488 1 <module>
-492 1 """Threads that share one file object: each piece of a file they read goes to one of them, a record one of
+204 59 for p in some:
+206 60 p.start()
+208 61 for p in some:
+210 62 p.join()
+212 63 pieces: list[bytes] = []
+213 64 for p in some:
+216 65 pieces.extend(p.pieces)
+220 66 print(len(pieces), sorted(b.decode() for b in pieces) == sorted(data[i : i + 10].decode() for i in range(0, len(data), 10)))
+l 191 261
+272 68 with open(PATH, "w+b") as g:
+284 69 writers = [Appends(g, who) for who in range(1, 4)]
+295 70 for a in writers:
+297 71 a.start()
+299 72 for a in writers:
+301 73 a.join()
+303 74 g.seek(0)
+304 75 records = [g.read(9) for _ in range(900)]
+314 76 print(g.read(), [records.count(bytes([who]) * 9) for who in range(1, 4)])
+l 282 324
+326 79 out, into = os.pipe()
+328 80 first = Waits(out)
+329 81 first.start()
+332 82 with open(PATH, "rb") as f:
+346 83 print(len(f.read()))
+l 342 348
+354 84 with open(into, "wb") as end:
+365 85 for i in range(300):
+369 86 end.write(f"{i % 10}\n".encode())
+371 87 if i % 50 == 0:
+372 88 end.flush()
+l 363 376
+377 89 first.join()
+378 90 first.file.close()
+379 91 print(first.lines)
+380 92 os.remove(PATH)
+382 93 os.rmdir(ROOT)
+f 128 384 54 main
+387 1 """Threads that share one file object: each piece of a file they read goes to one of them, a record one of
+395 6 import os
+396 7 import tempfile
+397 8 import threading
+400 10 ROOT = tempfile.mkdtemp()
+404 11 PATH = os.path.join(ROOT, "shared.bin")
+411 12 LINES = 1500
+416 14 with open(PATH, "wb") as w:
+433 15 for i in range(LINES):
+450 16 w.write(f"{i} {'x' * (i % 70)}\n".encode())
+463 15 for i in range(LINES):
+466 16 w.write(f"{i} {'x' * (i % 70)}\n".encode())
+l 426 476
+478 96 main()
+f 388 479 1 <module>
+483 1 """Threads that share one file object: each piece of a file they read goes to one of them, a record one of

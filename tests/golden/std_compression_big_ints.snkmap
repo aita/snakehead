@@ -1635,22 +1635,22 @@ l 5531 5532
 5688 1798 return seen
 5692 1801 def _shown_line_ends(seen: int) -> str | None:
 5696 1802 found = [end for bit, end in [(_CR, "\r"), (_LF, "\n"), (_CRLF, "\r\n")] if seen & bit]
-5708 1803 if not found:
-5709 1804 return None
-5711 1805 if len(found) > 1:
-5714 1807 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
-5720 1808 return found[0]
-5724 1811 def _check_newline(newline: str | None) -> None:
-5728 1812 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
-5731 1813 raise ValueError(f"illegal newline value: {newline}")
-5738 2479 def _write_output(which: int, data: bytes, /) -> int:
-5744 2485 def _flush_output(which: int, /) -> int: ...
-5751 2489 def _output_lines(which: int, on: bool, /) -> None:
-5761 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-5763 2528 _stdin: TextIOWrapper | None = None
-5764 2529 _stdout: TextIOWrapper | None = None
-5765 2530 _stderr: TextIOWrapper | None = None
-5770 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+5709 1803 if not found:
+5710 1804 return None
+5712 1805 if len(found) > 1:
+5715 1807 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
+5721 1808 return found[0]
+5725 1811 def _check_newline(newline: str | None) -> None:
+5729 1812 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
+5732 1813 raise ValueError(f"illegal newline value: {newline}")
+5739 2479 def _write_output(which: int, data: bytes, /) -> int:
+5745 2485 def _flush_output(which: int, /) -> int: ...
+5752 2489 def _output_lines(which: int, on: bool, /) -> None:
+5762 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+5764 2528 _stdin: TextIOWrapper | None = None
+5765 2529 _stdout: TextIOWrapper | None = None
+5766 2530 _stderr: TextIOWrapper | None = None
+5771 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file _lzma.cppm ../../stdlib/_lzma.py
 88 75 class LZMAError(Exception):
 122 213 class LZMACompressor:
@@ -1803,46 +1803,46 @@ file _lzma.impl.cpp ../../stdlib/_lzma.py
 672 202 if known != len(spec):   # (a key that is no option of this filter's)
 675 203 given |= _WRONG
 679 204 return b"".join([n.to_bytes(8, "little") for n in [filter_id, given, *values]])
-703 207 def _packed_chain(filters: list[Any]) -> bytes:
-710 208 if len(filters) > 4:
-712 209 raise ValueError("Too many filters - liblzma supports a maximum of 4")
-716 210 return b"".join([_packed(spec) for spec in filters])
-736 368 def compress(data: bytes, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
-742 370 """Compress a block of data.
-745 377 comp = LZMACompressor(format, check, preset, filters)
-750 378 return comp.compress(data) + comp.flush()
-760 381 def decompress(data: bytes, format: int = FORMAT_AUTO, memlimit: int | None = None,
-767 383 """Decompress a block of data.
-769 390 results: list[bytes] = []
-771 391 while True:
-774 392 decomp = LZMADecompressor(format, memlimit, filters)
-778 393 try:
-780 394 res = decomp.decompress(data)
-l 779 783
-784 396 if results:
-785 397 break  # Leftover data is not a valid LZMA/XZ stream; ignore it.
-789 398 raise  # Error on the first iteration; bail out.
-l 784 790
-791 393 try:
-794 399 results.append(res)
-799 400 if not decomp.eof:
-804 401 raise LZMAError("Compressed data ended before the end-of-stream marker was reached")
-810 402 data = decomp.unused_data
-812 403 if not data:
-813 404 break
-817 405 return b"".join(results)
-824 408 def is_check_supported(check_id: int, /) -> bool:
-829 413 return _is_check_supported(_c_int(check_id))
-834 0 
-842 164 _LZMA_OPTIONS = ("preset", "dict_size", "lc", "lp", "pb", "mode", "nice_len", "mf", "depth")
-847 165 _DELTA_OPTIONS = ("dist",)
-848 166 _BCJ_OPTIONS = ("start_offset",)
-850 167 _WRONG = 1 << 9
-852 242 def __init__(self, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
-854 305 def __init__(self, format: int = FORMAT_AUTO, memlimit: int | None = None,
-857 368 def compress(data: bytes, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
-859 381 def decompress(data: bytes, format: int = FORMAT_AUTO, memlimit: int | None = None,
-864 0 
+701 207 def _packed_chain(filters: list[Any]) -> bytes:
+708 208 if len(filters) > 4:
+710 209 raise ValueError("Too many filters - liblzma supports a maximum of 4")
+714 210 return b"".join([_packed(spec) for spec in filters])
+733 368 def compress(data: bytes, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
+739 370 """Compress a block of data.
+742 377 comp = LZMACompressor(format, check, preset, filters)
+747 378 return comp.compress(data) + comp.flush()
+757 381 def decompress(data: bytes, format: int = FORMAT_AUTO, memlimit: int | None = None,
+764 383 """Decompress a block of data.
+766 390 results: list[bytes] = []
+768 391 while True:
+771 392 decomp = LZMADecompressor(format, memlimit, filters)
+775 393 try:
+777 394 res = decomp.decompress(data)
+l 776 780
+781 396 if results:
+782 397 break  # Leftover data is not a valid LZMA/XZ stream; ignore it.
+786 398 raise  # Error on the first iteration; bail out.
+l 781 787
+788 393 try:
+791 399 results.append(res)
+796 400 if not decomp.eof:
+801 401 raise LZMAError("Compressed data ended before the end-of-stream marker was reached")
+807 402 data = decomp.unused_data
+809 403 if not data:
+810 404 break
+814 405 return b"".join(results)
+821 408 def is_check_supported(check_id: int, /) -> bool:
+826 413 return _is_check_supported(_c_int(check_id))
+831 0 
+839 164 _LZMA_OPTIONS = ("preset", "dict_size", "lc", "lp", "pb", "mode", "nice_len", "mf", "depth")
+844 165 _DELTA_OPTIONS = ("dist",)
+845 166 _BCJ_OPTIONS = ("start_offset",)
+847 167 _WRONG = 1 << 9
+849 242 def __init__(self, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
+851 305 def __init__(self, format: int = FORMAT_AUTO, memlimit: int | None = None,
+854 368 def compress(data: bytes, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
+856 381 def decompress(data: bytes, format: int = FORMAT_AUTO, memlimit: int | None = None,
+861 0 
 file compression.cppm ../../stdlib/compression/__init__.py
 file compression.impl.cpp ../../stdlib/compression/__init__.py
 file compression._streams.cppm ../../stdlib/compression/_streams.py
@@ -2434,71 +2434,71 @@ file _zstd.impl.cpp ../../stdlib/_zstd.py
 763 293 if not chunks:
 766 294 raise ValueError(empty)
 769 295 return chunks, b"".join([len(sample).to_bytes(8, "little") for sample in each])
-798 298 def train_dict(samples: Iterable[bytes], dict_size: int) -> ZstdDict:
-802 299 """Return a ZstdDict representing a trained Zstandard dictionary.
-809 306 chunks, sizes = _samples(samples, "samples contained no data; can't train dictionary.")
-818 307 if _c_size(dict_size) <= 0:
-821 308 raise ValueError("dict_size argument should be positive number.")
-825 309 reply = _train(chunks, sizes, dict_size)
-828 310 _raise(reply)
-830 311 return ZstdDict(_data(reply))
-837 314 def finalize_dict(zstd_dict: ZstdDict, /, samples: Iterable[bytes], dict_size: int, level: int) -> ZstdDict:
-841 315 """Return a ZstdDict representing a finalized Zstandard dictionary.
-849 333 chunks, sizes = _samples(samples, "The samples are empty content, can't finalize the dictionary.")
-859 334 if _c_size(dict_size) <= 0:
-862 335 raise ValueError("dict_size argument should be positive number.")
-866 336 reply = _finalize(zstd_dict.dict_content, chunks, sizes, dict_size, _c_int(level))
-872 337 _raise(reply)
-874 338 return ZstdDict(_data(reply))
-884 407 def _bounds(parameter: int, compressing: bool) -> tuple[int, int]:
-888 408 lowest = _bound(parameter, compressing, False)
-891 409 _raise(lowest)
-893 410 return _left(lowest), _left(_bound(parameter, compressing, True))
-899 413 def _c_size(value: int) -> int:
-903 414 if value > 9223372036854775807 or value < -9223372036854775808:
-906 415 raise OverflowError("Python int too large to convert to C ssize_t")
-909 416 return value
-913 419 def _c_int(value: int) -> int:
-917 420 if not -2147483648 <= value <= 2147483647:
-919 421 raise OverflowError("Python int too large to convert to C int")
-922 422 return value
-926 425 def _set_options(stream: Any, options: dict[int, int]) -> None:
-930 426 for key, value in options.items():
-941 427 _raise(_set_parameter(stream, _c_int(key), _c_int(value)))
-949 426 for key, value in options.items():
-953 430 def _set_dict(stream: Any, zstd_dict: Any, how: int) -> None:
-957 431 given = zstd_dict
-964 432 if isinstance(zstd_dict, tuple) and len(zstd_dict) == 2 and zstd_dict[1] in (0, 1, 2):
-978 433 given = zstd_dict[0]
-981 434 how = zstd_dict[1]
-986 435 if not isinstance(given, ZstdDict):
-988 436 raise TypeError("zstd_dict argument should be a ZstdDict object.")
-992 437 _raise(_load_dict(stream, given._dict, how))
-1004 606 def compress(data: bytes, level: int | None = None, options: dict[int, int] | None = None, zstd_dict: Any = None) -> bytes:
-1009 607 """Return Zstandard compressed *data* as bytes.
-1013 618 comp = ZstdCompressor(level=level, options=options, zstd_dict=zstd_dict)
-1018 619 return comp.compress(data, mode=2)
-1027 622 def decompress(data: bytes, zstd_dict: Any = None, options: dict[int, int] | None = None) -> bytes:
-1034 623 """Decompress one or more frames of Zstandard compressed *data*.
-1035 632 results: list[bytes] = []
-1036 633 while True:
-1038 634 decomp = ZstdDecompressor(options=options, zstd_dict=zstd_dict)
-1042 635 results.append(decomp.decompress(data))
-1049 636 if not decomp.eof:
-1054 637 raise ZstdError("Compressed data ended before the end-of-stream marker was reached")
-1060 638 data = decomp.unused_data
-1062 639 if not data:
-1063 640 break
-1067 641 return b"".join(results)
-1074 367 def bounds(self) -> tuple[int, int]:
-1079 372 return _bounds(self.value, True)
-1087 380 def bounds(self) -> tuple[int, int]:
-1092 385 return _bounds(self.value, False)
-1097 0 
-1103 150 zstd_version: str = _version()
-1107 153 zstd_version_info: tuple[int, int, int] = (_version_number() // 10000, _version_number() // 100 % 100, _version_number() % 100)
-1114 156 COMPRESSION_LEVEL_DEFAULT: int = _default_level()
-1119 0 
+796 298 def train_dict(samples: Iterable[bytes], dict_size: int) -> ZstdDict:
+800 299 """Return a ZstdDict representing a trained Zstandard dictionary.
+807 306 chunks, sizes = _samples(samples, "samples contained no data; can't train dictionary.")
+816 307 if _c_size(dict_size) <= 0:
+819 308 raise ValueError("dict_size argument should be positive number.")
+823 309 reply = _train(chunks, sizes, dict_size)
+826 310 _raise(reply)
+828 311 return ZstdDict(_data(reply))
+835 314 def finalize_dict(zstd_dict: ZstdDict, /, samples: Iterable[bytes], dict_size: int, level: int) -> ZstdDict:
+839 315 """Return a ZstdDict representing a finalized Zstandard dictionary.
+847 333 chunks, sizes = _samples(samples, "The samples are empty content, can't finalize the dictionary.")
+857 334 if _c_size(dict_size) <= 0:
+860 335 raise ValueError("dict_size argument should be positive number.")
+864 336 reply = _finalize(zstd_dict.dict_content, chunks, sizes, dict_size, _c_int(level))
+870 337 _raise(reply)
+872 338 return ZstdDict(_data(reply))
+882 407 def _bounds(parameter: int, compressing: bool) -> tuple[int, int]:
+886 408 lowest = _bound(parameter, compressing, False)
+889 409 _raise(lowest)
+891 410 return _left(lowest), _left(_bound(parameter, compressing, True))
+897 413 def _c_size(value: int) -> int:
+901 414 if value > 9223372036854775807 or value < -9223372036854775808:
+904 415 raise OverflowError("Python int too large to convert to C ssize_t")
+907 416 return value
+911 419 def _c_int(value: int) -> int:
+915 420 if not -2147483648 <= value <= 2147483647:
+917 421 raise OverflowError("Python int too large to convert to C int")
+920 422 return value
+924 425 def _set_options(stream: Any, options: dict[int, int]) -> None:
+928 426 for key, value in options.items():
+940 427 _raise(_set_parameter(stream, _c_int(key), _c_int(value)))
+948 426 for key, value in options.items():
+952 430 def _set_dict(stream: Any, zstd_dict: Any, how: int) -> None:
+956 431 given = zstd_dict
+963 432 if isinstance(zstd_dict, tuple) and len(zstd_dict) == 2 and zstd_dict[1] in (0, 1, 2):
+977 433 given = zstd_dict[0]
+980 434 how = zstd_dict[1]
+985 435 if not isinstance(given, ZstdDict):
+987 436 raise TypeError("zstd_dict argument should be a ZstdDict object.")
+991 437 _raise(_load_dict(stream, given._dict, how))
+1003 606 def compress(data: bytes, level: int | None = None, options: dict[int, int] | None = None, zstd_dict: Any = None) -> bytes:
+1008 607 """Return Zstandard compressed *data* as bytes.
+1012 618 comp = ZstdCompressor(level=level, options=options, zstd_dict=zstd_dict)
+1017 619 return comp.compress(data, mode=2)
+1026 622 def decompress(data: bytes, zstd_dict: Any = None, options: dict[int, int] | None = None) -> bytes:
+1033 623 """Decompress one or more frames of Zstandard compressed *data*.
+1034 632 results: list[bytes] = []
+1035 633 while True:
+1037 634 decomp = ZstdDecompressor(options=options, zstd_dict=zstd_dict)
+1041 635 results.append(decomp.decompress(data))
+1048 636 if not decomp.eof:
+1053 637 raise ZstdError("Compressed data ended before the end-of-stream marker was reached")
+1059 638 data = decomp.unused_data
+1061 639 if not data:
+1062 640 break
+1066 641 return b"".join(results)
+1073 367 def bounds(self) -> tuple[int, int]:
+1078 372 return _bounds(self.value, True)
+1086 380 def bounds(self) -> tuple[int, int]:
+1091 385 return _bounds(self.value, False)
+1096 0 
+1102 150 zstd_version: str = _version()
+1106 153 zstd_version_info: tuple[int, int, int] = (_version_number() // 10000, _version_number() // 100 % 100, _version_number() % 100)
+1113 156 COMPRESSION_LEVEL_DEFAULT: int = _default_level()
+1118 0 
 file compression.zstd.cppm ../../stdlib/compression/zstd.py
 40 34 class _ZstdDecoder(Decoder):
 80 56 class ZstdFile(CompressedFile):

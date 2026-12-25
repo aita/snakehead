@@ -679,14 +679,12 @@ bytes _packed(Any spec)
     Any snk_u = py::box(py::bytes_literal<"">());  SNK_KEEP(snk_u);
     list<Any> comp;  SNK_KEEP(comp);
     Any n;  SNK_KEEP(n);
-    // L204: [n.to_bytes(8, "little") for n in [filter_id, given, *values]])
     Any tmp_13 = py::dyn::run(py::dyn::Op(49), "list*001", {filter_id, given, values});
             SNK_KEEP(tmp_13); SNK_CHECK(204);
     Iterator<Any>* tmp_14 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_13}));
             SNK_DROP(generator_1, counted191_19, tmp_13, tmp_3, tmp_5); SNK_CHECK(204);
     Iterator<Any>* generator_2 = tmp_14;  SNK_KEEP(generator_2);
     while (generator_2->next(n)) {  SNK_KEEP(n);
-        // L204: [n.to_bytes(8, "little") for n in [filter_id, given, *values]])
         Any tmp_15 = py::dyn::callmethod(site_to_bytes_1, n,
                 {py::box(Int(8)), py::box(str("little"))});  SNK_CHECK(204);
         comp.append(tmp_15);  SNK_CHECK(204);
@@ -716,7 +714,6 @@ bytes _packed_chain(list<Any> filters)
     Any snk_u = py::box(py::bytes_literal<"">());  SNK_KEEP(snk_u);
     list<Any> comp;  SNK_KEEP(comp);
     for (Any spec : filters) {  SNK_KEEP(spec);
-        // L210: [_packed(spec) for spec in filters])
         bytes _packed_1 = _lzma::_packed(spec);  SNK_KEEP(_packed_1); SNK_CHECK(210);
         comp.append(py::box(_packed_1));  SNK_DROP(_packed_1); SNK_CHECK(210);
     }

@@ -117,7 +117,6 @@ void main()
     const bool outs_own_1 = outs.unshared();
     for (list<Int> out_Zu47_12 : outs.each_asked(outs_own_1)) {
                 SNK_KEEP(out_Zu47_12); SNK_POLL(47);
-        // L47: out[0] for out in outs]),
         Int item_1{};
         SNK_REQUIRE(out_Zu47_12.item(0, item_1), 47);
         sum_of_comp += item_1;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
@@ -126,7 +125,6 @@ void main()
     const bool outs_own_2 = outs.unshared();
     for (list<Int> out_Zu48_12 : outs.each_asked(outs_own_2)) {
                 SNK_KEEP(out_Zu48_12); SNK_POLL(48);
-        // L48: out[1] for out in outs]),
         Int item_2{};
         SNK_REQUIRE(out_Zu48_12.item(1, item_2), 48);
         sum_of_comp_2 += item_2;  SNK_KEEP(sum_of_comp_2); SNK_GC_BIG(sum_of_comp_2);

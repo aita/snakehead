@@ -250,7 +250,7 @@ bool lambda_closure_0::operator()(U* left, U* right)
 {
     SNK_DEF("<lambda>", 100, bool);  SNK_ROOTS(left);
 
-    // L100: orted([a, b]), str(a))
+    // L100: sorted([a, b])
     bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_DROP(left); SNK_CHECK_GC(100);
     return _lt_1;
 }

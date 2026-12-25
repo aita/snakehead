@@ -562,6 +562,8 @@ str _flags_text(Int flags)
 {
     list<str> names;
     const bool names_own_1 = names.unshared();
+    // L193: for value, name in ((2, "re.IGNORECASE"), (4, "re.LOCALE"), (8, "re.MULTILINE"), (16,
+    //         "re.DOTALL"),
     {
         auto held = [] {
             static constexpr std::pair<std::int32_t, py::TextRow> snk_rows_[] = {

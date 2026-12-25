@@ -73,7 +73,6 @@ list<str> Pooled::run()
     {
         auto held = str("abc").chars();  SNK_KEEP(held); SNK_GC();
         for (str c : held) {  SNK_KEEP(c); SNK_GC_POLL(43);
-            // L43: [self.pool.submit(self.times, c) for c in "abc"]]
             ::snk::concurrent::futures::thread::ThreadPoolExecutor* part_pool2 =
                     py::load(this->pool);  SNK_KEEP(part_pool2);
             ::snk::concurrent::futures::_base::Future<str>* part_pool2_result =
@@ -195,7 +194,7 @@ void lambda_closure_6::operator()(::snk::concurrent::futures::_base::Future<Any>
 {
     SNK_DEF("<lambda>", 85, void);  SNK_ROOTS(f);
 
-    // L85: print("left", f.done()))
+    // L85: print("left", f.done())
     bool done_1 = f->done();  SNK_CHECK_GC(85);
     py::print("left", done_1);  SNK_GC();
 }
@@ -281,7 +280,6 @@ void main()
         // L50: nothing: Future[None] = ex.submit(note, "a", 1)
         ::snk::concurrent::futures::thread::ThreadPoolExecutor* part_pool = ex;
                 SNK_KEEP(part_pool);
-        // L50: ex.submit(note, "a", 1)
         py::fn<Any(str, Int)> _none2_1 =
                 ::snk::concurrent::futures::thread::_none2<str, Int>(thread_pool_calls::note);
         ::snk::concurrent::futures::_base::Future<Any>* part_pool_result =
@@ -319,8 +317,6 @@ void main()
         //         5])), deep(ex, 5))
         list<Int> comp;  SNK_KEEP(comp);
         Int elt;  SNK_KEEP(elt);
-        // L54: ex.map(nap, [3, 1, 2])), list(ex.map(lambda a, b: a * b, [2, 3], [4, 5])), deep(ex,
-        //         5))
         ::snk::concurrent::futures::thread::ThreadPoolExecutor* part_pool5 = ex;
                 SNK_KEEP(part_pool5);
         Iterator<Int>* part_pool5_result =
@@ -340,10 +336,8 @@ void main()
         } SNK_END_GUARD  SNK_DROP(generator_1); SNK_CHECK(54);
         list<Int> comp_2;  SNK_KEEP(comp_2);
         Int elt_2;  SNK_KEEP(elt_2);
-        // L54: ex.map(lambda a, b: a * b, [2, 3], [4, 5])), deep(ex, 5))
         ::snk::concurrent::futures::thread::ThreadPoolExecutor* part_pool5_2 = ex;
                 SNK_KEEP(part_pool5_2);
-        // L54: ex.map(lambda a, b: a * b, [2, 3], [4, 5])), deep(ex, 5))
         py::fn<Int(Int, Int)> fn = lambda_closure_5{};  SNK_KEEP(fn);
         Iterator<Int>* part_pool5_result_2 =
                 ::snk::concurrent::futures::thread::_map2<Int, Int, Int>(part_pool5_2, fn,
@@ -367,7 +361,6 @@ void main()
         //          pass
         ::snk::concurrent::futures::thread::ThreadPoolExecutor* part_pool2 = ex;
                 SNK_KEEP(part_pool2);
-        // L55: ex.map(note, ["x", "y"], range(5, 9)):
         py::fn<Any(str, Int)> _none2_2 =
                 ::snk::concurrent::futures::thread::_none2<str, Int>(thread_pool_calls::note);
                 SNK_KEEP(_none2_2);
@@ -444,7 +437,6 @@ void main()
             SNK_TRY {
                 while (as_completed_1->snk_h_next(f_2)) {  SNK_KEEP(f_2); SNK_GC_POLL(65);
                     part_running = true;
-                    // L65: f.result() * by[f] for f in cf.as_completed(by)))
                     Int result_3 = f_2->result(Optional<double>{py::nothing});
                             SNK_KEEP(result_3); SNK_CHECK(65);
                     Int item_1{};
@@ -457,10 +449,8 @@ void main()
             } SNK_END_GUARD  SNK_DROP(as_completed_1, f_2); SNK_PASS();
         } SNK_EXCEPT(StopIteration, part_stop) {
             if (!part_running) {
-                // L65: (f.result() * by[f] for f in cf.as_completed(by)))
                 py::raise(part_stop);  SNK_PASS(); SNK_GC();
             }
-            // L65: (f.result() * by[f] for f in cf.as_completed(by)))
             SNK_RAISE(
                     py::with_cause(py::exception_with<RuntimeError>(
                     py::box(str("generator raised StopIteration"))), part_stop), 65);
@@ -537,12 +527,8 @@ void main()
         for (; i < i_end_1; i++) {  SNK_GC();
             // L85: left.submit(note, "left", i).add_done_callback(lambda f: print("left",
             //         f.done()))
-            // L85: left.submit(note, "left", i).add_done_callback(lambda f: print("left",
-            //         f.done()))
             ::snk::concurrent::futures::thread::ThreadPoolExecutor* part_pool_8 = left;
                     SNK_KEEP(part_pool_8);
-            // L85: left.submit(note, "left", i).add_done_callback(lambda f: print("left",
-            //         f.done()))
             py::fn<Any(str, Int)> _none2_3 =
                     ::snk::concurrent::futures::thread::_none2<str, Int>(thread_pool_calls::note);
                     SNK_KEEP(_none2_3);

@@ -84,7 +84,6 @@ void main()
     {
         auto&& held_2 = list<Int>{33, 99, 77, 70, 89, 90, 100};  SNK_KEEP(held_2);
         for (Int s : held_2) {  SNK_KEEP(s); SNK_GC_POLL(19);
-            // L19: [grade(s) for s in [33, 99, 77, 70, 89, 90, 100]])
             str grade_1 = std_bisect::grade(s);  SNK_CHECK(19);
             comp.append(grade_1);
         }

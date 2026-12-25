@@ -829,7 +829,6 @@ void memory()
     // L169: print([x for x in b], b.readable(), b.writable(), b.seekable(), b.isatty(), b.closed)
     list<bytes> comp;  SNK_KEEP(comp);
     bytes x;  SNK_KEEP(x);
-    // L169: [x for x in b], b.readable(), b.writable(), b.seekable(), b.isatty(), b.closed)
     Iterator<bytes>* _iter_1 = b->snk_u_ZuZuiter_Zu();
     Iterator<bytes>* generator_1 = _iter_1;  SNK_KEEP(generator_1);
     SNK_TRY {

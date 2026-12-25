@@ -470,7 +470,7 @@ std::pair<str, str> lambda_closure_0::operator()(str p)
 {
     SNK_LIB_FRAME(std::pair<str, str>);  SNK_ROOTS_IN(py::ctx(), p);
 
-    // L399: posixpath.splitext(p))
+    // L399: posixpath.splitext(p)
 
     std::pair<str, str> splitext_1 =
             ::snk::posixpath::splitext(std::variant<::snk::snakehead_files::PathLike*, str>{
@@ -483,7 +483,7 @@ std::pair<str, str> lambda_closure_1::operator()(str p)
 {
     SNK_LIB_FRAME(std::pair<str, str>);  SNK_ROOTS_IN(py::ctx(), p);
 
-    // L407: os.path.splitext(p))
+    // L407: os.path.splitext(p)
     std::pair<str, str> splitext_1 =
             ::snk::os::path::splitext(std::variant<::snk::snakehead_files::PathLike*, str>{
             std::in_place_index<1>, p});  SNK_CHECK(407);

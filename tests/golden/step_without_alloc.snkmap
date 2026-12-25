@@ -167,23 +167,23 @@ f 385 392 19 step
 414 213 e = Enters()
 415 215 derived = [Derived(i) for i in range(100, 105)]
 427 216 print([x.k for x in derived])
-435 217 below = [Below(i) for i in range(100, 105)]
-446 218 print([x.k for x in below])
-454 219 posts = [PostBelow(i) for i in range(100, 105)]
-466 220 print([x.k for x in posts])
-472 221 operators = [Operators(i, o, p) for i in range(100, 105)]
-484 222 print([x.k for x in operators])
-490 223 calls = [Calls(i, p) for i in range(100, 105)]
-501 224 print([x.k for x in calls])
-507 225 withs = [Withs(i, e) for i in range(100, 105)]
-519 226 print([x.k for x in withs])
-525 227 runtime = [Runtime(i, o, [p, o], [3, 4]) for i in range(100, 105)]
-537 228 print([x.k for x in runtime])
-543 229 makes = [Makes(i) for i in range(100, 105)]
-554 230 print([x.k for x in makes])
-560 231 control = [Control(i, o) for i in range(100, 105)]
-572 232 print([x.k for x in control])
-f 396 578 211 main
-581 16 quiet = Quiet()
-607 211 def main() -> None:
-612 236 main()
+434 217 below = [Below(i) for i in range(100, 105)]
+445 218 print([x.k for x in below])
+452 219 posts = [PostBelow(i) for i in range(100, 105)]
+464 220 print([x.k for x in posts])
+470 221 operators = [Operators(i, o, p) for i in range(100, 105)]
+482 222 print([x.k for x in operators])
+488 223 calls = [Calls(i, p) for i in range(100, 105)]
+499 224 print([x.k for x in calls])
+505 225 withs = [Withs(i, e) for i in range(100, 105)]
+517 226 print([x.k for x in withs])
+523 227 runtime = [Runtime(i, o, [p, o], [3, 4]) for i in range(100, 105)]
+535 228 print([x.k for x in runtime])
+541 229 makes = [Makes(i) for i in range(100, 105)]
+552 230 print([x.k for x in makes])
+558 231 control = [Control(i, o) for i in range(100, 105)]
+570 232 print([x.k for x in control])
+f 396 576 211 main
+579 16 quiet = Quiet()
+605 211 def main() -> None:
+610 236 main()

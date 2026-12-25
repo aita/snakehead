@@ -1097,516 +1097,516 @@ file re._compiler.impl.cpp ../../stdlib/re/_compiler.py
 402 800 at = i + 6
 403 801 prefix = code[at:at + prefix_len]
 405 802 text = "".join([chr(x) for x in prefix])
-414 803 self.more("  prefix [" + ", ".join([f"{x:#02x}" for x in prefix]) + f"] ({text!r})")
-421 804 at += prefix_len
-423 805 self.more(f"  overlap {code[at:at + prefix_len]}")
-426 806 at += prefix_len
-429 807 if flags & SRE_INFO_CHARSET != 0:
-430 808 self.level += 1
-431 809 self.more("in")
-432 810 self.dis(at, i + skip)
-433 811 self.level -= 1
-435 812 i += skip
-438 814 raise ValueError(name)
-444 816 self.level -= 1
-452 34 def unicode_tolower(c: int, /) -> int: ...
-458 38 def unicode_iscased(c: int, /) -> bool: ...
-468 41 def _tolower(mode: int, c: int) -> int:
-470 42 if mode == UNICODE_CASE:
-471 43 return unicode_tolower(c)
-473 44 return c + 32 if 65 <= c <= 90 else c
-477 47 def _iscased(mode: int, c: int) -> bool:
-479 48 if mode == UNICODE_CASE:
-480 49 return unicode_iscased(c)
-482 50 return 65 <= c <= 90 or 97 <= c <= 122
-486 53 def _case_mode(flags: int) -> int:
-488 55 if flags & SRE_FLAG_IGNORECASE == 0 or flags & SRE_FLAG_LOCALE != 0:
-490 56 return CASED
-492 57 return UNICODE_CASE if flags & SRE_FLAG_UNICODE != 0 else ASCII_CASE
-497 60 def _is_charset_all(charset: list[Item]) -> bool:
-499 61 return len(charset) == 1 and charset[0].op == NEGATE
-503 64 def _combine_flags(flags: int, add_flags: int, del_flags: int) -> int:
-505 65 if add_flags & TYPE_FLAGS != 0:
-506 66 flags &= ~TYPE_FLAGS
-508 67 return (flags | add_flags) & ~del_flags
-512 70 def _compile_literal(code: list[int], op: int, av: int, flags: int, mode: int) -> None:
-516 71 if flags & SRE_FLAG_IGNORECASE == 0:
-517 72 code.append(op)
-518 73 code.append(av)
-519 74 elif flags & SRE_FLAG_LOCALE != 0:
-520 75 code.append(op_locale_ignore(op))
-521 76 code.append(av)
-522 77 elif not _iscased(mode, av):
-523 78 code.append(op)
-524 79 code.append(av)
-526 81 lo = _tolower(mode, av)
-527 82 if mode == ASCII_CASE:
-528 83 code.append(op_ignore(op))
-529 84 code.append(lo)
-530 85 elif lo not in EXTRA_CASES:
-531 86 code.append(op_unicode_ignore(op))
-532 87 code.append(lo)
-534 89 code.append(IN_UNI_IGNORE)
-535 90 skip = len(code)
-536 91 code.append(0)
-537 92 if op == NOT_LITERAL:
-538 93 code.append(NEGATE)
-540 94 code.append(LITERAL)
-541 95 code.append(lo)
-545 96 for k in EXTRA_CASES[lo]:
-548 97 code.append(LITERAL)
-549 98 code.append(k)
-551 99 code.append(FAILURE)
-552 100 code[skip] = len(code) - skip
-558 103 def _compile_in(code: list[int], items: list[Item], flags: int, mode: int) -> None:
-562 104 charset, hascased = _optimize_charset(items, mode)
-564 105 if not charset:
-565 106 code.append(FAILURE)
-566 107 elif _is_charset_all(charset):
-567 108 code.append(ANY_ALL)
-569 110 if flags & SRE_FLAG_IGNORECASE != 0 and flags & SRE_FLAG_LOCALE != 0:
-571 111 code.append(IN_LOC_IGNORE)
-572 112 elif not hascased:
-573 113 code.append(IN)
-574 114 elif mode == ASCII_CASE:
-575 115 code.append(IN_IGNORE)
-577 117 code.append(IN_UNI_IGNORE)
-579 118 skip = len(code)
-580 119 code.append(0)
-581 120 _compile_charset(charset, flags, code)
-582 121 code[skip] = len(code) - skip
-587 124 def _compile(code: list[int], pattern: SubPattern, flags: int) -> None:
-591 126 mode = _case_mode(flags)
-599 127 for item in pattern.data:
-602 128 op = item.op
-603 129 if op == LITERAL or op == NOT_LITERAL:
-605 130 _compile_literal(code, op, item.arg, flags, mode)
-606 131 elif op == IN:
-608 132 _compile_in(code, item.get_items(), flags, mode)
-610 133 elif op == ANY:
-611 134 code.append(ANY_ALL if flags & SRE_FLAG_DOTALL != 0 else ANY)
-616 135 elif op == MIN_REPEAT or op == MAX_REPEAT or op == POSSESSIVE_REPEAT:
-619 136 sub = item.get_sub()
-620 137 simple = _simple(sub)
-621 138 if op == POSSESSIVE_REPEAT:
-622 139 code.append(POSSESSIVE_REPEAT_ONE if simple else POSSESSIVE_REPEAT)
-624 140 elif not simple:
-625 141 code.append(REPEAT)
-627 143 code.append(MIN_REPEAT_ONE if op == MIN_REPEAT else REPEAT_ONE)
-631 144 skip = len(code)
-632 145 code.append(0)
-633 146 code.append(item.lo)
-634 147 code.append(item.hi)
-635 148 _compile(code, sub, flags)
-636 149 if simple:
-637 150 code.append(SUCCESS)
-638 151 code[skip] = len(code) - skip
-640 153 code[skip] = len(code) - skip
-641 154 if op == POSSESSIVE_REPEAT:
-642 155 code.append(SUCCESS)
-644 157 code.append(MIN_UNTIL if op == MIN_REPEAT else MAX_UNTIL)
-649 158 elif op == SUBPATTERN:
-650 159 group = item.arg
-651 160 if group != 0:
-652 161 code.append(MARK)
-653 162 code.append((group - 1) * 2)
-656 163 _compile(code, item.get_sub(), _combine_flags(flags, item.lo, item.hi))
-661 164 if group != 0:
-662 165 code.append(MARK)
-663 166 code.append((group - 1) * 2 + 1)
-665 167 elif op == ATOMIC_GROUP:
-666 173 code.append(ATOMIC_GROUP)
-667 174 skip = len(code)
-668 175 code.append(0)
-670 176 _compile(code, item.get_sub(), flags)
-672 177 code.append(SUCCESS)
-673 178 code[skip] = len(code) - skip
-674 179 elif op == SUCCESS or op == FAILURE:
-676 180 code.append(op)
-677 181 elif op == ASSERT or op == ASSERT_NOT:
-679 182 code.append(op)
-680 183 skip = len(code)
-681 184 code.append(0)
-682 185 sub = item.get_sub()
-683 186 if item.arg >= 0:
-684 187 code.append(0)   # look ahead
-686 189 lo, hi = sub.getwidth()
-688 190 if lo > MAXCODE:
-690 191 raise PatternError("looks too much behind")
-698 192 if lo != hi:
-700 193 raise PatternError("look-behind requires fixed-width pattern")
-708 194 code.append(lo)   # look behind
-710 195 _compile(code, sub, flags)
-711 196 code.append(SUCCESS)
-712 197 code[skip] = len(code) - skip
-713 198 elif op == AT:
-714 199 code.append(op)
-715 200 at = item.arg
-716 201 if flags & SRE_FLAG_MULTILINE != 0:
-717 202 at = at_multiline(at)
-719 203 if flags & SRE_FLAG_LOCALE != 0:
-720 204 at = at_locale(at)
-721 205 elif flags & SRE_FLAG_UNICODE != 0:
-722 206 at = at_unicode(at)
-724 207 code.append(at)
-725 208 elif op == BRANCH:
-726 209 code.append(op)
-727 210 tails: list[int] = []
-736 211 for branch in item.get_branches():
-740 212 skip = len(code)
-741 213 code.append(0)
-742 214 _compile(code, branch, flags)
-743 215 code.append(JUMP)
-744 216 tails.append(len(code))
-745 217 code.append(0)
-746 218 code[skip] = len(code) - skip
-749 219 code.append(FAILURE)   # end of branch
-750 220 for tail in tails:
-751 221 code[tail] = len(code) - tail
-754 222 elif op == CATEGORY:
-755 223 code.append(op)
-756 224 code.append(_category_code(item.arg, flags))
-757 225 elif op == GROUPREF:
-758 226 if flags & SRE_FLAG_IGNORECASE == 0:
-759 227 code.append(op)
-760 228 elif flags & SRE_FLAG_LOCALE != 0:
-761 229 code.append(GROUPREF_LOC_IGNORE)
-762 230 elif mode == ASCII_CASE:
-763 231 code.append(GROUPREF_IGNORE)
-765 233 code.append(GROUPREF_UNI_IGNORE)
-767 234 code.append(item.arg - 1)
-768 235 elif op == GROUPREF_EXISTS:
-769 236 code.append(op)
-770 237 code.append(item.arg - 1)
-771 238 skipyes = len(code)
-772 239 code.append(0)
-774 240 _compile(code, item.get_sub(), flags)
-776 241 item_no = item.other
-777 242 if item_no is not None and len(item_no.data) > 0:
-778 243 code.append(JUMP)
-779 244 skipno = len(code)
-780 245 code.append(0)
-781 246 code[skipyes] = len(code) - skipyes + 1
-783 247 _compile(code, item_no, flags)
-784 248 code[skipno] = len(code) - skipno
-787 250 code[skipyes] = len(code) - skipyes + 1
-794 252 raise PatternError(f"internal: unsupported operand type {opnames()[op]}")
-811 255 def _category_code(ch: int, flags: int) -> int:
-813 256 if flags & SRE_FLAG_LOCALE != 0:
-814 257 return ch_locale(ch)
-816 258 if flags & SRE_FLAG_UNICODE != 0:
-817 259 return ch_unicode(ch)
-819 260 return ch
-823 263 def _compile_charset(charset: list[Item], flags: int, code: list[int]) -> None:
-829 265 for item in charset:
-830 266 op = item.op
-831 267 code.append(op)
-832 268 if op == NEGATE:
-833 270 elif op == LITERAL:
-834 271 code.append(item.arg)
-835 272 elif op == RANGE or op == RANGE_UNI_IGNORE:
-837 273 code.append(item.lo)
-838 274 code.append(item.hi)
-839 275 elif op == CHARSET or op == BIGCHARSET:
-842 276 code.extend(item.get_data())
-844 277 elif op == CATEGORY:
-845 278 code.append(_category_code(item.arg, flags))
-848 280 raise PatternError(f"internal: unsupported set operator {opnames()[op]}")
-858 281 code.append(FAILURE)
-862 284 def _put(charmap: bytearray, c: int, mode: int) -> None:
-866 287 charmap[c] = 1
-867 288 if mode == UNICODE_CASE and c in EXTRA_CASES:
-870 289 for k in EXTRA_CASES[c]:
-873 290 charmap[k] = 1
-879 293 def _put_range(charmap: bytearray, lo: int, hi: int, mode: int) -> bool:
-883 295 size = len(charmap)
-887 296 if mode == CASED:
-888 297 for i in range(lo, min(hi + 1, size)):
-893 298 charmap[i] = 1
-895 299 return hi < size
-897 300 for i in range(lo, hi + 1):
-901 301 c = _tolower(mode, i)
-902 302 if c >= size:
-903 303 return False
-905 304 charmap[c] = 1
-906 305 if mode == UNICODE_CASE and c in EXTRA_CASES:
-911 306 for k in EXTRA_CASES[c]:
-914 307 if k >= size:
-915 308 return False
-917 309 charmap[k] = 1
-921 310 return True
-925 313 def _range_iscased(mode: int, lo: int, hi: int) -> bool:
-927 314 for i in range(lo, hi + 1):
-933 315 if _iscased(mode, i):
-934 316 return True
-938 317 return False
-942 320 def _in_map(charmap: bytearray, c: int, mode: int) -> bool:
-946 322 size = len(charmap)
-947 323 if c >= size:
-948 324 return False
-950 325 if mode == UNICODE_CASE and c in EXTRA_CASES:
-954 326 for k in EXTRA_CASES[c]:
-957 327 if k >= size:
-958 328 return False
-962 329 return True
-966 332 def _optimize_charset(charset: list[Item], mode: int) -> tuple[list[Item], bool]:
-971 334 out: list[Item] = []
-972 335 tail: list[Item] = []
-978 336 charmap = bytearray(256)
-979 337 hascased = False
-980 338 for item in charset:
-981 339 op = item.op
-982 340 while True:
-984 341 if op == LITERAL:
-985 342 av = item.arg
-986 343 if mode != CASED:   # IGNORECASE and not LOCALE
-987 344 av = _tolower(mode, av)
-989 345 fits = _in_map(charmap, av, mode)
-990 346 if fits:
-991 347 _put(charmap, av, mode)
-992 348 if mode != CASED and not hascased and _iscased(mode, av):
-993 349 hascased = True
-995 350 elif av != item.arg:
-996 351 item = Item(LITERAL, av)
-1002 352 elif op == RANGE:
-1003 353 fits = _put_range(charmap, item.lo, item.hi, mode)
-1004 354 if fits and mode != CASED and not hascased:
-1005 355 hascased = _range_iscased(mode, item.lo, item.hi)
-1007 356 elif op == NEGATE:
-1008 357 fits = True
-1009 358 out.append(item)
-1011 360 fits = True
-1012 361 if op == CATEGORY:
-1013 362 for t in tail:
-1014 363 if t.op == CATEGORY and t.arg == ch_negate(item.arg):
-1016 365 return ([] if out else [Item(NEGATE)]), False
-1027 366 tail.append(item)
-1029 367 if fits:
-1030 368 break
-1032 369 if len(charmap) == 256:
-1034 371 charmap += bytes(0xff00)
-1036 372 continue
-1038 376 if mode != CASED:   # IGNORECASE and not LOCALE
-1039 386 if op == RANGE:
-1040 387 if mode == UNICODE_CASE:
-1041 388 item = Item(RANGE_UNI_IGNORE, 0, item.lo, item.hi)
-1048 389 hascased = True
-1049 390 elif not hascased and _iscased(mode, item.arg):
-1050 391 hascased = True
-1053 392 tail.append(item)
-1054 393 break
-1059 396 runs: list[tuple[int, int]] = []
-1060 397 q = 0
-1061 398 few = True
-1063 399 while True:
-1064 400 p = charmap.find(1, q)
-1065 401 if p < 0:
-1066 402 break
-1068 403 if len(runs) >= 2:
-1069 404 few = False
-1070 405 break
-1072 406 q = charmap.find(0, p)
-1073 407 if q < 0:
-1074 408 runs.append((p, len(charmap)))
-1075 409 break
-1077 410 runs.append((p, q))
-1079 411 if few:
-1080 413 for p, q in runs:
-1085 414 if q - p == 1:
-1086 415 out.append(Item(LITERAL, p))
-1092 417 out.append(Item(RANGE, 0, p, q - 1))
-1099 418 out.extend(tail)
-1100 420 if hascased or len(out) < len(charset):
-1101 421 return out, hascased
-1103 423 return charset, hascased
-1107 426 if len(charmap) == 256:
-1109 427 out.append(Item(CHARSET, data=_mk_bitmap(charmap)))
-1114 428 out.extend(tail)
-1115 429 return out, hascased
-1118 451 whole = bytes(charmap)
-1119 452 comps: dict[bytes, int] = {}
-1120 453 mapping: list[int] = []
-1121 454 chunks = bytearray()
-1123 455 for i in range(0, 65536, 256):
-1124 456 chunk = whole[i:i + 256]
-1125 457 block = comps.get(chunk, -1)
-1126 458 if block < 0:
-1127 459 block = len(comps)
-1128 460 comps[chunk] = block
-1129 461 chunks += chunk
-1132 462 mapping.append(block)
-1135 463 data = [len(comps)]
-1136 465 for i in range(0, 256, 4):
-1139 466 data.append(mapping[i] | mapping[i + 1] << 8 | mapping[i + 2] << 16 | mapping[i + 3] << 24)
-1152 467 data.extend(_mk_bitmap(chunks))
-1154 468 out.append(Item(BIGCHARSET, data=data))
-1158 469 out.extend(tail)
-1159 470 return out, hascased
-1163 473 def _mk_bitmap(bits: bytearray) -> list[int]:
-1167 474 data: list[int] = []
-1174 475 for i in range(0, len(bits), 32):
-1184 476 word = 0
-1185 477 for j in range(32):
-1188 478 if bits[i + j] != 0:
-1191 479 word |= 1 << j
-1194 480 data.append(word)
-1198 476 word = 0
-1199 477 for j in range(32):
-1202 478 if bits[i + j] != 0:
-1205 479 word |= 1 << j
-1208 480 data.append(word)
-1211 481 return data
-1215 484 def _simple(p: SubPattern) -> bool:
-1219 486 if len(p.data) != 1:
-1220 487 return False
-1222 488 item = p.data[0]
-1223 489 op = item.op
-1224 490 if op == SUBPATTERN:
-1226 491 return item.arg == 0 and _simple(item.get_sub())
-1234 492 return op == LITERAL or op == NOT_LITERAL or op == ANY or op == IN
-1245 495 def _generate_overlap_table(prefix: list[int]) -> list[int]:
-1250 504 table = [0] * len(prefix)
-1261 505 for i in range(1, len(prefix)):
-1271 506 idx = table[i - 1]
-1272 507 while prefix[i] != prefix[idx]:
-1286 508 if idx == 0:
-1287 509 table[i] = 0
-1288 510 break
-1292 511 idx = table[idx - 1]
-1296 507 while prefix[i] != prefix[idx]:
-1297 513 table[i] = idx + 1
-1302 506 idx = table[i - 1]
-1303 507 while prefix[i] != prefix[idx]:
-1317 508 if idx == 0:
-1318 509 table[i] = 0
-1319 510 break
-1323 511 idx = table[idx - 1]
-1327 507 while prefix[i] != prefix[idx]:
-1328 513 table[i] = idx + 1
-1332 514 return table
-1336 527 def _get_literal_prefix(pattern: SubPattern, flags: int) -> _Prefix:
-1342 529 r = _Prefix()
-1343 530 mode = _ignore_mode(flags)
-1344 531 for item in pattern.data:
-1348 532 if item.op == LITERAL:
-1349 533 if mode != CASED and _iscased(mode, item.arg):
-1350 534 break
-1353 535 r.prefix.append(item.arg)
-1354 536 elif item.op == SUBPATTERN:
-1355 537 flags1 = _combine_flags(flags, item.lo, item.hi)
-1356 538 if flags1 & SRE_FLAG_IGNORECASE != 0 and flags1 & SRE_FLAG_LOCALE != 0:
-1358 539 break
-1362 540 r1 = _get_literal_prefix(item.get_sub(), flags1)
-1365 541 if r.skip < 0:
-1366 542 if item.arg != 0:
-1367 543 r.skip = len(r.prefix)
-1368 544 elif r1.skip >= 0:
-1369 545 r.skip = len(r.prefix) + r1.skip
-1372 546 r.prefix.extend(r1.prefix)
-1373 547 if not r1.got_all:
-1374 548 break
-1379 550 break
-1384 531 for item in pattern.data:
-1385 552 r.got_all = True
-1387 553 return r
-1391 556 def _ignore_mode(flags: int) -> int:
-1393 558 if flags & SRE_FLAG_IGNORECASE == 0:
-1394 559 return CASED
-1396 560 return UNICODE_CASE if flags & SRE_FLAG_UNICODE != 0 else ASCII_CASE
-1401 563 def _get_charset_prefix(pattern: SubPattern, flags: int) -> list[Item] | None:
-1410 564 while True:
-1411 565 if not pattern.data:
-1412 566 return None
-1414 567 first = pattern.data[0]
-1415 568 if first.op != SUBPATTERN:
-1416 569 break
-1418 570 flags = _combine_flags(flags, first.lo, first.hi)
-1419 571 pattern = first.get_sub()
-1420 572 if flags & SRE_FLAG_IGNORECASE != 0 and flags & SRE_FLAG_LOCALE != 0:
-1422 573 return None
-1427 575 mode = _ignore_mode(flags)
-1428 576 if first.op == LITERAL:
-1429 577 if mode != CASED and _iscased(mode, first.arg):
-1430 578 return None
-1432 579 return [first]
-1436 580 elif first.op == BRANCH:
-1437 581 charset: list[Item] = []
-1446 582 for p in first.get_branches():
-1449 583 if not p.data:
-1450 584 return None
-1452 585 item = p.data[0]
-1453 586 if item.op == LITERAL and not (mode != CASED and _iscased(mode, item.arg)):
-1455 587 charset.append(item)
-1457 589 return None
-1460 590 return charset
-1461 591 elif first.op == IN:
-1462 592 members = first.get_items()
-1464 593 if mode != CASED:
-1465 594 for item in members:
-1467 595 if item.op == LITERAL:
-1468 596 if _iscased(mode, item.arg):
-1469 597 return None
-1471 598 elif item.op == RANGE:
-1472 599 if item.hi > 0xffff:
-1473 600 return None
-1475 601 if _range_iscased(mode, item.lo, item.hi):
-1476 602 return None
-1481 603 return members
-1484 604 return None
-1488 607 def _compile_info(code: list[int], pattern: SubPattern, flags: int) -> None:
-1497 611 lo, hi = pattern.getwidth()
-1499 612 if hi > MAXCODE:
-1500 613 hi = MAXCODE
-1502 614 if lo == 0:
-1503 615 code.extend([INFO, 4, 0, lo, hi])
-1504 616 return
-1506 618 found = _Prefix()
-1507 619 charset: list[Item] = []   # not used
-1508 620 if not (flags & SRE_FLAG_IGNORECASE != 0 and flags & SRE_FLAG_LOCALE != 0):
-1510 622 found = _get_literal_prefix(pattern, flags)
-1511 624 if not found.prefix:
-1512 625 first = _get_charset_prefix(pattern, flags)
-1515 626 if first is not None and len(first) > 0:
-1517 627 charset, hascased = _optimize_charset(first, CASED)
-1521 628 assert not hascased
-1524 629 if _is_charset_all(charset):
-1525 630 charset = []
-1532 631 prefix = found.prefix
-1533 633 code.append(INFO)
-1534 634 skip = len(code)
-1535 635 code.append(0)
-1536 637 mask = 0
-1537 638 if prefix:
-1538 639 mask = SRE_INFO_PREFIX
-1539 640 if found.skip < 0 and found.got_all:
-1540 641 mask = mask | SRE_INFO_LITERAL
-1542 642 elif charset:
-1543 643 mask = mask | SRE_INFO_CHARSET
-1545 644 code.append(mask)
-1546 646 code.append(min(lo, MAXCODE))
-1547 647 code.append(hi)
-1548 649 if prefix:
-1549 650 code.append(len(prefix))   # length
-1550 651 code.append(found.skip if found.skip >= 0 else len(prefix))   # skip
-1551 652 code.extend(prefix)
-1553 654 code.extend(_generate_overlap_table(prefix))
-1556 655 elif charset:
-1557 656 _compile_charset(charset, flags, code)
-1559 657 code[skip] = len(code) - skip
-1568 660 def make_code(p: SubPattern, flags: int) -> list[int]:
-1572 662 flags = p.state.flags | flags
-1573 663 code: list[int] = []
-1575 666 _compile_info(code, p, flags)
-1577 669 _compile(code, p, flags)
-1579 671 code.append(SUCCESS)
-1581 673 return code
-1589 676 def _hex_code(code: list[int]) -> str:
-1592 677 return "[" + ", ".join([f"{x:#010x}" for x in code]) + "]"
-1601 819 def _count(n: int) -> str:
-1606 820 return "MAXREPEAT" if n == MAXREPEAT else str(n)
-1621 823 def dis(code: list[int]) -> None:
-1626 824 _Dis(code).dis(0, len(code))
-1630 23 from ._casefix import EXTRA_CASES
+413 803 self.more("  prefix [" + ", ".join([f"{x:#02x}" for x in prefix]) + f"] ({text!r})")
+420 804 at += prefix_len
+422 805 self.more(f"  overlap {code[at:at + prefix_len]}")
+425 806 at += prefix_len
+428 807 if flags & SRE_INFO_CHARSET != 0:
+429 808 self.level += 1
+430 809 self.more("in")
+431 810 self.dis(at, i + skip)
+432 811 self.level -= 1
+434 812 i += skip
+437 814 raise ValueError(name)
+443 816 self.level -= 1
+451 34 def unicode_tolower(c: int, /) -> int: ...
+457 38 def unicode_iscased(c: int, /) -> bool: ...
+467 41 def _tolower(mode: int, c: int) -> int:
+469 42 if mode == UNICODE_CASE:
+470 43 return unicode_tolower(c)
+472 44 return c + 32 if 65 <= c <= 90 else c
+476 47 def _iscased(mode: int, c: int) -> bool:
+478 48 if mode == UNICODE_CASE:
+479 49 return unicode_iscased(c)
+481 50 return 65 <= c <= 90 or 97 <= c <= 122
+485 53 def _case_mode(flags: int) -> int:
+487 55 if flags & SRE_FLAG_IGNORECASE == 0 or flags & SRE_FLAG_LOCALE != 0:
+489 56 return CASED
+491 57 return UNICODE_CASE if flags & SRE_FLAG_UNICODE != 0 else ASCII_CASE
+496 60 def _is_charset_all(charset: list[Item]) -> bool:
+498 61 return len(charset) == 1 and charset[0].op == NEGATE
+502 64 def _combine_flags(flags: int, add_flags: int, del_flags: int) -> int:
+504 65 if add_flags & TYPE_FLAGS != 0:
+505 66 flags &= ~TYPE_FLAGS
+507 67 return (flags | add_flags) & ~del_flags
+511 70 def _compile_literal(code: list[int], op: int, av: int, flags: int, mode: int) -> None:
+515 71 if flags & SRE_FLAG_IGNORECASE == 0:
+516 72 code.append(op)
+517 73 code.append(av)
+518 74 elif flags & SRE_FLAG_LOCALE != 0:
+519 75 code.append(op_locale_ignore(op))
+520 76 code.append(av)
+521 77 elif not _iscased(mode, av):
+522 78 code.append(op)
+523 79 code.append(av)
+525 81 lo = _tolower(mode, av)
+526 82 if mode == ASCII_CASE:
+527 83 code.append(op_ignore(op))
+528 84 code.append(lo)
+529 85 elif lo not in EXTRA_CASES:
+530 86 code.append(op_unicode_ignore(op))
+531 87 code.append(lo)
+533 89 code.append(IN_UNI_IGNORE)
+534 90 skip = len(code)
+535 91 code.append(0)
+536 92 if op == NOT_LITERAL:
+537 93 code.append(NEGATE)
+539 94 code.append(LITERAL)
+540 95 code.append(lo)
+544 96 for k in EXTRA_CASES[lo]:
+547 97 code.append(LITERAL)
+548 98 code.append(k)
+550 99 code.append(FAILURE)
+551 100 code[skip] = len(code) - skip
+557 103 def _compile_in(code: list[int], items: list[Item], flags: int, mode: int) -> None:
+561 104 charset, hascased = _optimize_charset(items, mode)
+563 105 if not charset:
+564 106 code.append(FAILURE)
+565 107 elif _is_charset_all(charset):
+566 108 code.append(ANY_ALL)
+568 110 if flags & SRE_FLAG_IGNORECASE != 0 and flags & SRE_FLAG_LOCALE != 0:
+570 111 code.append(IN_LOC_IGNORE)
+571 112 elif not hascased:
+572 113 code.append(IN)
+573 114 elif mode == ASCII_CASE:
+574 115 code.append(IN_IGNORE)
+576 117 code.append(IN_UNI_IGNORE)
+578 118 skip = len(code)
+579 119 code.append(0)
+580 120 _compile_charset(charset, flags, code)
+581 121 code[skip] = len(code) - skip
+586 124 def _compile(code: list[int], pattern: SubPattern, flags: int) -> None:
+590 126 mode = _case_mode(flags)
+598 127 for item in pattern.data:
+601 128 op = item.op
+602 129 if op == LITERAL or op == NOT_LITERAL:
+604 130 _compile_literal(code, op, item.arg, flags, mode)
+605 131 elif op == IN:
+607 132 _compile_in(code, item.get_items(), flags, mode)
+609 133 elif op == ANY:
+610 134 code.append(ANY_ALL if flags & SRE_FLAG_DOTALL != 0 else ANY)
+615 135 elif op == MIN_REPEAT or op == MAX_REPEAT or op == POSSESSIVE_REPEAT:
+618 136 sub = item.get_sub()
+619 137 simple = _simple(sub)
+620 138 if op == POSSESSIVE_REPEAT:
+621 139 code.append(POSSESSIVE_REPEAT_ONE if simple else POSSESSIVE_REPEAT)
+623 140 elif not simple:
+624 141 code.append(REPEAT)
+626 143 code.append(MIN_REPEAT_ONE if op == MIN_REPEAT else REPEAT_ONE)
+630 144 skip = len(code)
+631 145 code.append(0)
+632 146 code.append(item.lo)
+633 147 code.append(item.hi)
+634 148 _compile(code, sub, flags)
+635 149 if simple:
+636 150 code.append(SUCCESS)
+637 151 code[skip] = len(code) - skip
+639 153 code[skip] = len(code) - skip
+640 154 if op == POSSESSIVE_REPEAT:
+641 155 code.append(SUCCESS)
+643 157 code.append(MIN_UNTIL if op == MIN_REPEAT else MAX_UNTIL)
+648 158 elif op == SUBPATTERN:
+649 159 group = item.arg
+650 160 if group != 0:
+651 161 code.append(MARK)
+652 162 code.append((group - 1) * 2)
+655 163 _compile(code, item.get_sub(), _combine_flags(flags, item.lo, item.hi))
+660 164 if group != 0:
+661 165 code.append(MARK)
+662 166 code.append((group - 1) * 2 + 1)
+664 167 elif op == ATOMIC_GROUP:
+665 173 code.append(ATOMIC_GROUP)
+666 174 skip = len(code)
+667 175 code.append(0)
+669 176 _compile(code, item.get_sub(), flags)
+671 177 code.append(SUCCESS)
+672 178 code[skip] = len(code) - skip
+673 179 elif op == SUCCESS or op == FAILURE:
+675 180 code.append(op)
+676 181 elif op == ASSERT or op == ASSERT_NOT:
+678 182 code.append(op)
+679 183 skip = len(code)
+680 184 code.append(0)
+681 185 sub = item.get_sub()
+682 186 if item.arg >= 0:
+683 187 code.append(0)   # look ahead
+685 189 lo, hi = sub.getwidth()
+687 190 if lo > MAXCODE:
+689 191 raise PatternError("looks too much behind")
+697 192 if lo != hi:
+699 193 raise PatternError("look-behind requires fixed-width pattern")
+707 194 code.append(lo)   # look behind
+709 195 _compile(code, sub, flags)
+710 196 code.append(SUCCESS)
+711 197 code[skip] = len(code) - skip
+712 198 elif op == AT:
+713 199 code.append(op)
+714 200 at = item.arg
+715 201 if flags & SRE_FLAG_MULTILINE != 0:
+716 202 at = at_multiline(at)
+718 203 if flags & SRE_FLAG_LOCALE != 0:
+719 204 at = at_locale(at)
+720 205 elif flags & SRE_FLAG_UNICODE != 0:
+721 206 at = at_unicode(at)
+723 207 code.append(at)
+724 208 elif op == BRANCH:
+725 209 code.append(op)
+726 210 tails: list[int] = []
+735 211 for branch in item.get_branches():
+739 212 skip = len(code)
+740 213 code.append(0)
+741 214 _compile(code, branch, flags)
+742 215 code.append(JUMP)
+743 216 tails.append(len(code))
+744 217 code.append(0)
+745 218 code[skip] = len(code) - skip
+748 219 code.append(FAILURE)   # end of branch
+749 220 for tail in tails:
+750 221 code[tail] = len(code) - tail
+753 222 elif op == CATEGORY:
+754 223 code.append(op)
+755 224 code.append(_category_code(item.arg, flags))
+756 225 elif op == GROUPREF:
+757 226 if flags & SRE_FLAG_IGNORECASE == 0:
+758 227 code.append(op)
+759 228 elif flags & SRE_FLAG_LOCALE != 0:
+760 229 code.append(GROUPREF_LOC_IGNORE)
+761 230 elif mode == ASCII_CASE:
+762 231 code.append(GROUPREF_IGNORE)
+764 233 code.append(GROUPREF_UNI_IGNORE)
+766 234 code.append(item.arg - 1)
+767 235 elif op == GROUPREF_EXISTS:
+768 236 code.append(op)
+769 237 code.append(item.arg - 1)
+770 238 skipyes = len(code)
+771 239 code.append(0)
+773 240 _compile(code, item.get_sub(), flags)
+775 241 item_no = item.other
+776 242 if item_no is not None and len(item_no.data) > 0:
+777 243 code.append(JUMP)
+778 244 skipno = len(code)
+779 245 code.append(0)
+780 246 code[skipyes] = len(code) - skipyes + 1
+782 247 _compile(code, item_no, flags)
+783 248 code[skipno] = len(code) - skipno
+786 250 code[skipyes] = len(code) - skipyes + 1
+793 252 raise PatternError(f"internal: unsupported operand type {opnames()[op]}")
+810 255 def _category_code(ch: int, flags: int) -> int:
+812 256 if flags & SRE_FLAG_LOCALE != 0:
+813 257 return ch_locale(ch)
+815 258 if flags & SRE_FLAG_UNICODE != 0:
+816 259 return ch_unicode(ch)
+818 260 return ch
+822 263 def _compile_charset(charset: list[Item], flags: int, code: list[int]) -> None:
+828 265 for item in charset:
+829 266 op = item.op
+830 267 code.append(op)
+831 268 if op == NEGATE:
+832 270 elif op == LITERAL:
+833 271 code.append(item.arg)
+834 272 elif op == RANGE or op == RANGE_UNI_IGNORE:
+836 273 code.append(item.lo)
+837 274 code.append(item.hi)
+838 275 elif op == CHARSET or op == BIGCHARSET:
+841 276 code.extend(item.get_data())
+843 277 elif op == CATEGORY:
+844 278 code.append(_category_code(item.arg, flags))
+847 280 raise PatternError(f"internal: unsupported set operator {opnames()[op]}")
+857 281 code.append(FAILURE)
+861 284 def _put(charmap: bytearray, c: int, mode: int) -> None:
+865 287 charmap[c] = 1
+866 288 if mode == UNICODE_CASE and c in EXTRA_CASES:
+869 289 for k in EXTRA_CASES[c]:
+872 290 charmap[k] = 1
+878 293 def _put_range(charmap: bytearray, lo: int, hi: int, mode: int) -> bool:
+882 295 size = len(charmap)
+886 296 if mode == CASED:
+887 297 for i in range(lo, min(hi + 1, size)):
+892 298 charmap[i] = 1
+894 299 return hi < size
+896 300 for i in range(lo, hi + 1):
+900 301 c = _tolower(mode, i)
+901 302 if c >= size:
+902 303 return False
+904 304 charmap[c] = 1
+905 305 if mode == UNICODE_CASE and c in EXTRA_CASES:
+910 306 for k in EXTRA_CASES[c]:
+913 307 if k >= size:
+914 308 return False
+916 309 charmap[k] = 1
+920 310 return True
+924 313 def _range_iscased(mode: int, lo: int, hi: int) -> bool:
+926 314 for i in range(lo, hi + 1):
+932 315 if _iscased(mode, i):
+933 316 return True
+937 317 return False
+941 320 def _in_map(charmap: bytearray, c: int, mode: int) -> bool:
+945 322 size = len(charmap)
+946 323 if c >= size:
+947 324 return False
+949 325 if mode == UNICODE_CASE and c in EXTRA_CASES:
+953 326 for k in EXTRA_CASES[c]:
+956 327 if k >= size:
+957 328 return False
+961 329 return True
+965 332 def _optimize_charset(charset: list[Item], mode: int) -> tuple[list[Item], bool]:
+970 334 out: list[Item] = []
+971 335 tail: list[Item] = []
+977 336 charmap = bytearray(256)
+978 337 hascased = False
+979 338 for item in charset:
+980 339 op = item.op
+981 340 while True:
+983 341 if op == LITERAL:
+984 342 av = item.arg
+985 343 if mode != CASED:   # IGNORECASE and not LOCALE
+986 344 av = _tolower(mode, av)
+988 345 fits = _in_map(charmap, av, mode)
+989 346 if fits:
+990 347 _put(charmap, av, mode)
+991 348 if mode != CASED and not hascased and _iscased(mode, av):
+992 349 hascased = True
+994 350 elif av != item.arg:
+995 351 item = Item(LITERAL, av)
+1001 352 elif op == RANGE:
+1002 353 fits = _put_range(charmap, item.lo, item.hi, mode)
+1003 354 if fits and mode != CASED and not hascased:
+1004 355 hascased = _range_iscased(mode, item.lo, item.hi)
+1006 356 elif op == NEGATE:
+1007 357 fits = True
+1008 358 out.append(item)
+1010 360 fits = True
+1011 361 if op == CATEGORY:
+1012 362 for t in tail:
+1013 363 if t.op == CATEGORY and t.arg == ch_negate(item.arg):
+1015 365 return ([] if out else [Item(NEGATE)]), False
+1026 366 tail.append(item)
+1028 367 if fits:
+1029 368 break
+1031 369 if len(charmap) == 256:
+1033 371 charmap += bytes(0xff00)
+1035 372 continue
+1037 376 if mode != CASED:   # IGNORECASE and not LOCALE
+1038 386 if op == RANGE:
+1039 387 if mode == UNICODE_CASE:
+1040 388 item = Item(RANGE_UNI_IGNORE, 0, item.lo, item.hi)
+1047 389 hascased = True
+1048 390 elif not hascased and _iscased(mode, item.arg):
+1049 391 hascased = True
+1052 392 tail.append(item)
+1053 393 break
+1058 396 runs: list[tuple[int, int]] = []
+1059 397 q = 0
+1060 398 few = True
+1062 399 while True:
+1063 400 p = charmap.find(1, q)
+1064 401 if p < 0:
+1065 402 break
+1067 403 if len(runs) >= 2:
+1068 404 few = False
+1069 405 break
+1071 406 q = charmap.find(0, p)
+1072 407 if q < 0:
+1073 408 runs.append((p, len(charmap)))
+1074 409 break
+1076 410 runs.append((p, q))
+1078 411 if few:
+1079 413 for p, q in runs:
+1084 414 if q - p == 1:
+1085 415 out.append(Item(LITERAL, p))
+1091 417 out.append(Item(RANGE, 0, p, q - 1))
+1098 418 out.extend(tail)
+1099 420 if hascased or len(out) < len(charset):
+1100 421 return out, hascased
+1102 423 return charset, hascased
+1106 426 if len(charmap) == 256:
+1108 427 out.append(Item(CHARSET, data=_mk_bitmap(charmap)))
+1113 428 out.extend(tail)
+1114 429 return out, hascased
+1117 451 whole = bytes(charmap)
+1118 452 comps: dict[bytes, int] = {}
+1119 453 mapping: list[int] = []
+1120 454 chunks = bytearray()
+1122 455 for i in range(0, 65536, 256):
+1123 456 chunk = whole[i:i + 256]
+1124 457 block = comps.get(chunk, -1)
+1125 458 if block < 0:
+1126 459 block = len(comps)
+1127 460 comps[chunk] = block
+1128 461 chunks += chunk
+1131 462 mapping.append(block)
+1134 463 data = [len(comps)]
+1135 465 for i in range(0, 256, 4):
+1138 466 data.append(mapping[i] | mapping[i + 1] << 8 | mapping[i + 2] << 16 | mapping[i + 3] << 24)
+1151 467 data.extend(_mk_bitmap(chunks))
+1153 468 out.append(Item(BIGCHARSET, data=data))
+1157 469 out.extend(tail)
+1158 470 return out, hascased
+1162 473 def _mk_bitmap(bits: bytearray) -> list[int]:
+1166 474 data: list[int] = []
+1173 475 for i in range(0, len(bits), 32):
+1183 476 word = 0
+1184 477 for j in range(32):
+1187 478 if bits[i + j] != 0:
+1190 479 word |= 1 << j
+1193 480 data.append(word)
+1197 476 word = 0
+1198 477 for j in range(32):
+1201 478 if bits[i + j] != 0:
+1204 479 word |= 1 << j
+1207 480 data.append(word)
+1210 481 return data
+1214 484 def _simple(p: SubPattern) -> bool:
+1218 486 if len(p.data) != 1:
+1219 487 return False
+1221 488 item = p.data[0]
+1222 489 op = item.op
+1223 490 if op == SUBPATTERN:
+1225 491 return item.arg == 0 and _simple(item.get_sub())
+1233 492 return op == LITERAL or op == NOT_LITERAL or op == ANY or op == IN
+1244 495 def _generate_overlap_table(prefix: list[int]) -> list[int]:
+1249 504 table = [0] * len(prefix)
+1260 505 for i in range(1, len(prefix)):
+1270 506 idx = table[i - 1]
+1271 507 while prefix[i] != prefix[idx]:
+1285 508 if idx == 0:
+1286 509 table[i] = 0
+1287 510 break
+1291 511 idx = table[idx - 1]
+1295 507 while prefix[i] != prefix[idx]:
+1296 513 table[i] = idx + 1
+1301 506 idx = table[i - 1]
+1302 507 while prefix[i] != prefix[idx]:
+1316 508 if idx == 0:
+1317 509 table[i] = 0
+1318 510 break
+1322 511 idx = table[idx - 1]
+1326 507 while prefix[i] != prefix[idx]:
+1327 513 table[i] = idx + 1
+1331 514 return table
+1335 527 def _get_literal_prefix(pattern: SubPattern, flags: int) -> _Prefix:
+1341 529 r = _Prefix()
+1342 530 mode = _ignore_mode(flags)
+1343 531 for item in pattern.data:
+1347 532 if item.op == LITERAL:
+1348 533 if mode != CASED and _iscased(mode, item.arg):
+1349 534 break
+1352 535 r.prefix.append(item.arg)
+1353 536 elif item.op == SUBPATTERN:
+1354 537 flags1 = _combine_flags(flags, item.lo, item.hi)
+1355 538 if flags1 & SRE_FLAG_IGNORECASE != 0 and flags1 & SRE_FLAG_LOCALE != 0:
+1357 539 break
+1361 540 r1 = _get_literal_prefix(item.get_sub(), flags1)
+1364 541 if r.skip < 0:
+1365 542 if item.arg != 0:
+1366 543 r.skip = len(r.prefix)
+1367 544 elif r1.skip >= 0:
+1368 545 r.skip = len(r.prefix) + r1.skip
+1371 546 r.prefix.extend(r1.prefix)
+1372 547 if not r1.got_all:
+1373 548 break
+1378 550 break
+1383 531 for item in pattern.data:
+1384 552 r.got_all = True
+1386 553 return r
+1390 556 def _ignore_mode(flags: int) -> int:
+1392 558 if flags & SRE_FLAG_IGNORECASE == 0:
+1393 559 return CASED
+1395 560 return UNICODE_CASE if flags & SRE_FLAG_UNICODE != 0 else ASCII_CASE
+1400 563 def _get_charset_prefix(pattern: SubPattern, flags: int) -> list[Item] | None:
+1409 564 while True:
+1410 565 if not pattern.data:
+1411 566 return None
+1413 567 first = pattern.data[0]
+1414 568 if first.op != SUBPATTERN:
+1415 569 break
+1417 570 flags = _combine_flags(flags, first.lo, first.hi)
+1418 571 pattern = first.get_sub()
+1419 572 if flags & SRE_FLAG_IGNORECASE != 0 and flags & SRE_FLAG_LOCALE != 0:
+1421 573 return None
+1426 575 mode = _ignore_mode(flags)
+1427 576 if first.op == LITERAL:
+1428 577 if mode != CASED and _iscased(mode, first.arg):
+1429 578 return None
+1431 579 return [first]
+1435 580 elif first.op == BRANCH:
+1436 581 charset: list[Item] = []
+1445 582 for p in first.get_branches():
+1448 583 if not p.data:
+1449 584 return None
+1451 585 item = p.data[0]
+1452 586 if item.op == LITERAL and not (mode != CASED and _iscased(mode, item.arg)):
+1454 587 charset.append(item)
+1456 589 return None
+1459 590 return charset
+1460 591 elif first.op == IN:
+1461 592 members = first.get_items()
+1463 593 if mode != CASED:
+1464 594 for item in members:
+1466 595 if item.op == LITERAL:
+1467 596 if _iscased(mode, item.arg):
+1468 597 return None
+1470 598 elif item.op == RANGE:
+1471 599 if item.hi > 0xffff:
+1472 600 return None
+1474 601 if _range_iscased(mode, item.lo, item.hi):
+1475 602 return None
+1480 603 return members
+1483 604 return None
+1487 607 def _compile_info(code: list[int], pattern: SubPattern, flags: int) -> None:
+1496 611 lo, hi = pattern.getwidth()
+1498 612 if hi > MAXCODE:
+1499 613 hi = MAXCODE
+1501 614 if lo == 0:
+1502 615 code.extend([INFO, 4, 0, lo, hi])
+1503 616 return
+1505 618 found = _Prefix()
+1506 619 charset: list[Item] = []   # not used
+1507 620 if not (flags & SRE_FLAG_IGNORECASE != 0 and flags & SRE_FLAG_LOCALE != 0):
+1509 622 found = _get_literal_prefix(pattern, flags)
+1510 624 if not found.prefix:
+1511 625 first = _get_charset_prefix(pattern, flags)
+1514 626 if first is not None and len(first) > 0:
+1516 627 charset, hascased = _optimize_charset(first, CASED)
+1520 628 assert not hascased
+1523 629 if _is_charset_all(charset):
+1524 630 charset = []
+1531 631 prefix = found.prefix
+1532 633 code.append(INFO)
+1533 634 skip = len(code)
+1534 635 code.append(0)
+1535 637 mask = 0
+1536 638 if prefix:
+1537 639 mask = SRE_INFO_PREFIX
+1538 640 if found.skip < 0 and found.got_all:
+1539 641 mask = mask | SRE_INFO_LITERAL
+1541 642 elif charset:
+1542 643 mask = mask | SRE_INFO_CHARSET
+1544 644 code.append(mask)
+1545 646 code.append(min(lo, MAXCODE))
+1546 647 code.append(hi)
+1547 649 if prefix:
+1548 650 code.append(len(prefix))   # length
+1549 651 code.append(found.skip if found.skip >= 0 else len(prefix))   # skip
+1550 652 code.extend(prefix)
+1552 654 code.extend(_generate_overlap_table(prefix))
+1555 655 elif charset:
+1556 656 _compile_charset(charset, flags, code)
+1558 657 code[skip] = len(code) - skip
+1567 660 def make_code(p: SubPattern, flags: int) -> list[int]:
+1571 662 flags = p.state.flags | flags
+1572 663 code: list[int] = []
+1574 666 _compile_info(code, p, flags)
+1576 669 _compile(code, p, flags)
+1578 671 code.append(SUCCESS)
+1580 673 return code
+1588 676 def _hex_code(code: list[int]) -> str:
+1591 677 return "[" + ", ".join([f"{x:#010x}" for x in code]) + "]"
+1600 819 def _count(n: int) -> str:
+1605 820 return "MAXREPEAT" if n == MAXREPEAT else str(n)
+1620 823 def dis(code: list[int]) -> None:
+1625 824 _Dis(code).dis(0, len(code))
+1629 23 from ._casefix import EXTRA_CASES
 file re._engine.cppm ../../stdlib/re/_engine.py
 121 172 class _Node:
 148 332 class _Linker:
@@ -2970,279 +2970,279 @@ file re.cppm ../../stdlib/re/__init__.py
 990 300 return tuple(out)
 998 302 def groupdict(self, default: AnyStr | None = None) -> dict[str, AnyStr | Any]:
 1003 307 out: dict[str, AnyStr | Any] = {}
-1006 308 for name, i in self.re._names.items():
-1010 309 part = self._part(i)
-1011 310 out[name] = default if part is None else part
-1014 308 for name, i in self.re._names.items():
-1015 311 return out
-1020 313 def start(self, group: int | str = 0, /) -> int:
-1025 315 return _place(self.string, self._from(self._index(group)))
-1033 317 def end(self, group: int | str = 0, /) -> int:
-1037 319 i = self._index(group)
-1039 320 return _place(self.string, self._to(i)) if self._from(i) >= 0 else -1
-1053 322 def span(self, group: int | str = 0, /) -> tuple[int, int]:
-1057 324 i = self._index(group)
-1058 325 a = self._from(i)
-1059 326 if a < 0:
-1060 327 return -1, -1
-1063 328 return _place(self.string, a), _place(self.string, self._to(i))
-1072 330 def expand(self, template: AnyStr) -> AnyStr:
-1077 332 return self._expand(self.re._template(template))
-1083 334 def _expand(self, t: _Template[AnyStr]) -> AnyStr:
-1088 335 out: list[AnyStr] = [t.literals[0]]
-1096 336 for k in range(len(t.groups)):
-1109 337 part = self._part(t.groups[k])
-1111 338 if part is not None:
-1112 339 out.append(part)
-1116 340 out.append(t.literals[k + 1])
-1122 337 part = self._part(t.groups[k])
-1123 338 if part is not None:
-1124 339 out.append(part)
-1128 340 out.append(t.literals[k + 1])
-1134 341 return _joined(self.string, out)
-1138 344 def regs(self) -> tuple[tuple[int, int], ...]:
-1143 345 return tuple([self.span(i) for i in range(self.re.groups + 1)])
-1176 348 def lastgroup(self) -> str | None:
-1178 350 last = self.lastindex
-1179 351 if last is not None:
-1180 352 for name, i in self.re._names.items():
-1181 353 if i == last:
-1182 354 return name
-1186 355 return None
-1190 357 def __repr__(self) -> str:
-1195 358 a, b = self.span()
-1201 359 return f"<re.Match object; span=({a}, {b}), match={repr(self._part(0))[:50]}>"
-1212 365 def __init__(self, pattern: AnyStr, flags: int, code: list[int], groups: int, names: dict[str, int]) -> None:
-1217 366 self.pattern: AnyStr = pattern   # The pattern string from which the RE object was compiled.
-1218 367 self.flags: int = flags   # The regex matching flags.
-1219 368 self.groups: int = groups   # The number of capturing groups in the pattern.
-1220 369 self._names: dict[str, int] = names
-1221 370 self._code: list[int] = code
-1222 371 self._istext: bool = _is_text(pattern)
-1224 372 self._program: Program = Program(code, groups, self._istext)
-1228 373 self._templates: dict[AnyStr, _Template[AnyStr]] = {}
-1230 374 self._nothing: list[i64] = []   # the list of marks of a match that needs none
-1231 375 self._states: list[State] = []   # what matches run in, kept for the next ones
-1236 378 def groupindex(self) -> dict[str, int]:
-1240 380 return dict(self._names)
-1244 382 def _state(self, string: AnyStr, pos: int, endpos: int) -> State:
-1252 384 if len(self._states) > 0:
-1254 385 try:
-1255 386 st = self._states.pop()
-l 1255 1256
-1258 388 return _state_of(self._program, None, string, pos, endpos)
-l 1257 1263
-1264 385 try:
-1267 389 return _state_of(self._program, st, string, pos, endpos)
-1273 390 return _state_of(self._program, None, string, pos, endpos)
-1279 392 def _left(self, st: State) -> None:
-1283 394 st.text = None
-1284 395 if len(self._states) < 4:
-1285 396 self._states.append(st)
-1298 402 def match(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Match[AnyStr] | None:
-1304 404 st = self._state(string, pos, endpos)
-1306 405 found = self._found(string, pos, endpos, st) if st.match() else None
-1316 406 self._left(st)
-1317 407 return found
-1323 409 def fullmatch(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Match[AnyStr] | None:
-1330 411 st = self._state(string, pos, endpos)
-1331 412 st.match_all = True
-1333 413 found = self._found(string, pos, endpos, st) if st.match() else None
-1343 414 self._left(st)
-1344 415 return found
-1352 417 def search(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Match[AnyStr] | None:
-1358 421 st = self._state(string, pos, endpos)
-1360 422 found = self._found(string, pos, endpos, st) if st.search() else None
-1370 423 self._left(st)
-1371 424 return found
-1379 426 def finditer(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Iterator[Match[AnyStr]]:
-1394 450 def _counted(self, right: bool) -> None:
-1398 452 if not right:
-1401 453 raise RuntimeError(f"re: the compiler counted the groups of {self.pattern!r} wrong; it has {self.groups}")
-1410 455 def _findall_texts(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> list[AnyStr]:
-1415 457 self._counted(self.groups <= 1)
-1417 458 st = self._state(string, pos, endpos)
-1418 459 out: list[AnyStr] = []
-1425 460 while st.search():
-1429 461 if self.groups == 0:
-1430 462 out.append(_cut(string, st.start - st.begin, st.ptr - st.begin))
-1434 464 out.append(_marked(string, st, 0))
-1437 465 st.advance()
-1440 466 self._left(st)
-1441 467 return out
-1446 469 def _findall_groups(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> list[tuple[AnyStr, ...]]:
-1451 471 self._counted(self.groups > 1)
-1455 472 st = self._state(string, pos, endpos)
-1456 473 out: list[tuple[AnyStr, ...]] = []
-1463 474 while st.search():
-1467 475 parts: list[AnyStr] = []
-1470 476 for i in range(self.groups):
-1483 477 parts.append(_marked(string, st, i))
-1493 478 out.append(tuple(parts))
-1494 479 st.advance()
-1497 480 self._left(st)
-1498 481 return out
-1503 483 def split(self, string: AnyStr, maxsplit: int = 0) -> list[AnyStr | Any]:
-1510 485 st = self._state(string, 0, _FAR)
-1511 486 out: list[AnyStr | Any] = []
-1512 487 last = st.begin
-1513 488 n = 0
-1525 489 while (maxsplit == 0 or n < maxsplit) and st.search():
-1533 490 out.append(_cut(string, last - st.begin, st.start - st.begin))
-1541 492 for i in range(self.groups):
-1558 493 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
-1571 494 out.append(_marked(string, st, i))
-1574 496 out.append(None)
-1584 493 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
-1597 494 out.append(_marked(string, st, i))
-1600 496 out.append(None)
-1604 497 n += 1
-1605 498 last = st.ptr
-1606 499 st.advance()
-1609 500 out.append(_cut(string, last - st.begin, st.end - st.begin))
-1612 501 self._left(st)
-1613 502 return out
-1617 504 def _split_texts(self, string: AnyStr, maxsplit: int = 0) -> list[AnyStr]:
-1621 506 self._counted(self.groups == 0)
-1624 507 st = self._state(string, 0, _FAR)
-1625 508 out: list[AnyStr] = []
-1626 509 last = st.begin
-1627 510 n = 0
-1633 511 while (maxsplit == 0 or n < maxsplit) and st.search():
-1641 512 out.append(_cut(string, last - st.begin, st.start - st.begin))
-1643 513 n += 1
-1644 514 last = st.ptr
-1645 515 st.advance()
-1648 516 out.append(_cut(string, last - st.begin, st.end - st.begin))
-1650 517 self._left(st)
-1651 518 return out
-1658 520 def sub(self, repl: AnyStr | Callable[[Match[AnyStr]], AnyStr], string: AnyStr, count: int = 0) -> AnyStr:
-1664 522 return self.subn(repl, string, count)[0]
-1681 559 def _template(self, repl: AnyStr) -> _Template[AnyStr]:
-1687 560 known = self._templates.get(repl)
-1688 561 if known is not None:
-1689 562 return known
-1691 563 literals, groups = parse_template(_decoded(repl), self._istext, self.groups, self._names)
-1695 564 t = _Template([_encoded(repl, x) for x in literals], groups)
-1703 565 if len(self._templates) >= _MAXTEMPLATES:
-1704 566 self._templates.clear()
-1706 567 self._templates[repl] = t
-1707 568 return t
-1719 578 def __repr__(self) -> str:
-1724 580 flags = self.flags
-1725 581 if self._istext and flags & (4 | 32 | 256) == 32:
-1726 582 flags &= ~32
-1730 583 text = repr(self.pattern)[:200]
-1734 584 return f"re.compile({text}, {_flags_text(flags)})" if flags != 0 else f"re.compile({text})"
-1754 589 def _is_text[AnyStr: (str, bytes)](s: AnyStr) -> bool:
-1756 591 return True
-1759 589 def _is_text[AnyStr: (str, bytes)](s: AnyStr) -> bool:
-1761 593 return False
-1767 596 def _state_of[AnyStr: (str, bytes)](program: Program, st: State | None, string: AnyStr, pos: int, endpos: int) -> State:
-1772 597 n = len(string)
-1774 599 text = text_of_str(string)
-1775 600 begin = str_start()
-1776 601 start = begin
-1777 602 end = begin + str_size(string)
-1778 603 if pos > 0:
-1779 604 start = begin + offset_of_index(string, i64(min(pos, n)))
-1784 605 if endpos < n:
-1785 606 end = begin + offset_of_index(string, i64(max(0, endpos)))
-1790 612 if st is None:
-1792 613 return State(program, text, begin, start, end)
-1796 614 st.again(text, begin, start, end)
-1797 615 return st
-1800 596 def _state_of[AnyStr: (str, bytes)](program: Program, st: State | None, string: AnyStr, pos: int, endpos: int) -> State:
-1805 597 n = len(string)
-1807 608 text = text_of_bytes(string)
-1808 609 begin = bytes_start()
-1809 610 start = begin + i64(max(0, min(pos, n)))
-1812 611 end = begin + i64(max(0, min(endpos, n)))
-1815 612 if st is None:
-1817 613 return State(program, text, begin, start, end)
-1821 614 st.again(text, begin, start, end)
-1822 615 return st
-1827 618 def _cut[AnyStr: (str, bytes)](string: AnyStr, a: i64, b: i64) -> AnyStr:
-1829 621 return part_of(string, a, b)
-1832 618 def _cut[AnyStr: (str, bytes)](string: AnyStr, a: i64, b: i64) -> AnyStr:
-1836 623 return string[int(a):int(b)]
-1841 626 def _marked[AnyStr: (str, bytes)](string: AnyStr, st: State, i: int) -> AnyStr:
-1847 628 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
-1854 629 return _cut(string, st.marks[2 * i] - st.begin, st.marks[2 * i + 1] - st.begin)
-1861 630 return string[:0]
-1864 626 def _marked[AnyStr: (str, bytes)](string: AnyStr, st: State, i: int) -> AnyStr:
-1870 628 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
-1877 629 return _cut(string, st.marks[2 * i] - st.begin, st.marks[2 * i + 1] - st.begin)
-1884 630 return string[:0]
-1889 633 def _place[AnyStr: (str, bytes)](string: AnyStr, at: i64) -> int:
-1891 635 if at < 0:
-1892 636 return -1
-1894 638 return int(index_of_offset(string, at))
-1897 633 def _place[AnyStr: (str, bytes)](string: AnyStr, at: i64) -> int:
-1899 635 if at < 0:
-1900 636 return -1
-1902 640 return int(at)
-1907 643 def _joined[AnyStr: (str, bytes)](like: AnyStr, parts: list[AnyStr]) -> AnyStr:
-1909 644 if len(parts) == 1:
-1910 645 return parts[0]
-1913 646 return like[:0].join(parts)
-1916 643 def _joined[AnyStr: (str, bytes)](like: AnyStr, parts: list[AnyStr]) -> AnyStr:
-1918 644 if len(parts) == 1:
-1919 645 return parts[0]
-1922 646 return like[:0].join(parts)
-1927 649 def _decoded[AnyStr: (str, bytes)](s: AnyStr) -> str:
-1929 651 return s
-1932 649 def _decoded[AnyStr: (str, bytes)](s: AnyStr) -> str:
-1936 653 return s.decode("latin-1")
-1941 656 def _encoded[AnyStr: (str, bytes)](like: AnyStr, s: str) -> AnyStr:
-1943 658 return s
-1946 656 def _encoded[AnyStr: (str, bytes)](like: AnyStr, s: str) -> AnyStr:
-1951 660 return s.encode("latin-1")
-1962 739 def compile[AnyStr: (str, bytes)](pattern: AnyStr | Pattern[AnyStr], flags: int = 0) -> Pattern[AnyStr]:
-1967 741 if isinstance(pattern, Pattern):
-1968 742 if flags != 0:
-1970 743 raise ValueError("cannot process flags argument with a compiled pattern")
-1973 744 return pattern
-1976 745 return _compile(pattern, flags)
-1983 754 def escape[AnyStr: (str, bytes)](pattern: AnyStr) -> AnyStr:
-1987 762 out: list[str] = []
-1988 763 for c in _decoded(pattern):
-1991 764 if c in "()[]{}?*+-|^$\\.&~# \t\n\r\v\f":
-1992 765 out.append("\\")
-1994 766 out.append(c)
-1998 767 return _encoded(pattern, "".join(out))
-2007 780 def _oldest[V](cache: dict[tuple[str, int], V]) -> tuple[str, int]:
-2011 781 for key in cache:
-2012 782 return key
-2015 783 raise KeyError("an empty cache")
-2020 786 def _compile[AnyStr: (str, bytes)](pattern: AnyStr, flags: int) -> Pattern[AnyStr]:
-2025 789 known = _strs.get((pattern, flags))
-2027 790 if known is not None:
-2028 791 return known
-2030 792 p = _make(pattern, pattern, flags)
-2031 793 if flags & SRE_FLAG_DEBUG == 0:
-2032 794 if len(_strs) >= _MAXCACHE:
-2034 796 del _strs[_oldest(_strs)]
-2037 797 _strs[(pattern, flags)] = p
-2039 798 return p
-2042 786 def _compile[AnyStr: (str, bytes)](pattern: AnyStr, flags: int) -> Pattern[AnyStr]:
-2048 800 text = pattern.decode("latin-1")
-2049 801 found = _bytes.get((text, flags))
-2051 802 if found is not None:
-2052 803 return found
-2054 804 q = _make(pattern, text, flags)
-2056 805 if flags & SRE_FLAG_DEBUG == 0:
-2057 806 if len(_bytes) >= _MAXCACHE:
-2059 807 del _bytes[_oldest(_bytes)]
-2063 808 _bytes[(text, flags)] = q
-2065 809 return q
-2069 812 def _make[AnyStr: (str, bytes)](pattern: AnyStr, text: str, flags: int) -> Pattern[AnyStr]:
-2074 813 p = parse(text, _is_text(pattern), flags)
-2076 814 code = make_code(p, flags)
-2077 815 if flags & SRE_FLAG_DEBUG != 0:
-2078 816 print()
-2079 817 dis(code)
-2083 818 return Pattern(pattern, flags | p.state.flags, code, p.state.groups() - 1, p.state.groupdict)
+1007 308 for name, i in self.re._names.items():
+1011 309 part = self._part(i)
+1012 310 out[name] = default if part is None else part
+1015 308 for name, i in self.re._names.items():
+1016 311 return out
+1021 313 def start(self, group: int | str = 0, /) -> int:
+1026 315 return _place(self.string, self._from(self._index(group)))
+1034 317 def end(self, group: int | str = 0, /) -> int:
+1038 319 i = self._index(group)
+1040 320 return _place(self.string, self._to(i)) if self._from(i) >= 0 else -1
+1054 322 def span(self, group: int | str = 0, /) -> tuple[int, int]:
+1058 324 i = self._index(group)
+1059 325 a = self._from(i)
+1060 326 if a < 0:
+1061 327 return -1, -1
+1064 328 return _place(self.string, a), _place(self.string, self._to(i))
+1073 330 def expand(self, template: AnyStr) -> AnyStr:
+1078 332 return self._expand(self.re._template(template))
+1084 334 def _expand(self, t: _Template[AnyStr]) -> AnyStr:
+1089 335 out: list[AnyStr] = [t.literals[0]]
+1097 336 for k in range(len(t.groups)):
+1110 337 part = self._part(t.groups[k])
+1112 338 if part is not None:
+1113 339 out.append(part)
+1117 340 out.append(t.literals[k + 1])
+1123 337 part = self._part(t.groups[k])
+1124 338 if part is not None:
+1125 339 out.append(part)
+1129 340 out.append(t.literals[k + 1])
+1135 341 return _joined(self.string, out)
+1139 344 def regs(self) -> tuple[tuple[int, int], ...]:
+1144 345 return tuple([self.span(i) for i in range(self.re.groups + 1)])
+1174 348 def lastgroup(self) -> str | None:
+1176 350 last = self.lastindex
+1177 351 if last is not None:
+1179 352 for name, i in self.re._names.items():
+1180 353 if i == last:
+1181 354 return name
+1185 355 return None
+1189 357 def __repr__(self) -> str:
+1194 358 a, b = self.span()
+1200 359 return f"<re.Match object; span=({a}, {b}), match={repr(self._part(0))[:50]}>"
+1211 365 def __init__(self, pattern: AnyStr, flags: int, code: list[int], groups: int, names: dict[str, int]) -> None:
+1216 366 self.pattern: AnyStr = pattern   # The pattern string from which the RE object was compiled.
+1217 367 self.flags: int = flags   # The regex matching flags.
+1218 368 self.groups: int = groups   # The number of capturing groups in the pattern.
+1219 369 self._names: dict[str, int] = names
+1220 370 self._code: list[int] = code
+1221 371 self._istext: bool = _is_text(pattern)
+1223 372 self._program: Program = Program(code, groups, self._istext)
+1227 373 self._templates: dict[AnyStr, _Template[AnyStr]] = {}
+1229 374 self._nothing: list[i64] = []   # the list of marks of a match that needs none
+1230 375 self._states: list[State] = []   # what matches run in, kept for the next ones
+1235 378 def groupindex(self) -> dict[str, int]:
+1239 380 return dict(self._names)
+1243 382 def _state(self, string: AnyStr, pos: int, endpos: int) -> State:
+1251 384 if len(self._states) > 0:
+1253 385 try:
+1254 386 st = self._states.pop()
+l 1254 1255
+1257 388 return _state_of(self._program, None, string, pos, endpos)
+l 1256 1262
+1263 385 try:
+1266 389 return _state_of(self._program, st, string, pos, endpos)
+1272 390 return _state_of(self._program, None, string, pos, endpos)
+1278 392 def _left(self, st: State) -> None:
+1282 394 st.text = None
+1283 395 if len(self._states) < 4:
+1284 396 self._states.append(st)
+1297 402 def match(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Match[AnyStr] | None:
+1303 404 st = self._state(string, pos, endpos)
+1305 405 found = self._found(string, pos, endpos, st) if st.match() else None
+1315 406 self._left(st)
+1316 407 return found
+1322 409 def fullmatch(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Match[AnyStr] | None:
+1329 411 st = self._state(string, pos, endpos)
+1330 412 st.match_all = True
+1332 413 found = self._found(string, pos, endpos, st) if st.match() else None
+1342 414 self._left(st)
+1343 415 return found
+1351 417 def search(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Match[AnyStr] | None:
+1357 421 st = self._state(string, pos, endpos)
+1359 422 found = self._found(string, pos, endpos, st) if st.search() else None
+1369 423 self._left(st)
+1370 424 return found
+1378 426 def finditer(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Iterator[Match[AnyStr]]:
+1393 450 def _counted(self, right: bool) -> None:
+1397 452 if not right:
+1400 453 raise RuntimeError(f"re: the compiler counted the groups of {self.pattern!r} wrong; it has {self.groups}")
+1409 455 def _findall_texts(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> list[AnyStr]:
+1414 457 self._counted(self.groups <= 1)
+1416 458 st = self._state(string, pos, endpos)
+1417 459 out: list[AnyStr] = []
+1424 460 while st.search():
+1428 461 if self.groups == 0:
+1429 462 out.append(_cut(string, st.start - st.begin, st.ptr - st.begin))
+1433 464 out.append(_marked(string, st, 0))
+1436 465 st.advance()
+1439 466 self._left(st)
+1440 467 return out
+1445 469 def _findall_groups(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> list[tuple[AnyStr, ...]]:
+1450 471 self._counted(self.groups > 1)
+1454 472 st = self._state(string, pos, endpos)
+1455 473 out: list[tuple[AnyStr, ...]] = []
+1462 474 while st.search():
+1466 475 parts: list[AnyStr] = []
+1469 476 for i in range(self.groups):
+1482 477 parts.append(_marked(string, st, i))
+1492 478 out.append(tuple(parts))
+1493 479 st.advance()
+1496 480 self._left(st)
+1497 481 return out
+1502 483 def split(self, string: AnyStr, maxsplit: int = 0) -> list[AnyStr | Any]:
+1509 485 st = self._state(string, 0, _FAR)
+1510 486 out: list[AnyStr | Any] = []
+1511 487 last = st.begin
+1512 488 n = 0
+1524 489 while (maxsplit == 0 or n < maxsplit) and st.search():
+1532 490 out.append(_cut(string, last - st.begin, st.start - st.begin))
+1540 492 for i in range(self.groups):
+1557 493 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
+1570 494 out.append(_marked(string, st, i))
+1573 496 out.append(None)
+1583 493 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
+1596 494 out.append(_marked(string, st, i))
+1599 496 out.append(None)
+1603 497 n += 1
+1604 498 last = st.ptr
+1605 499 st.advance()
+1608 500 out.append(_cut(string, last - st.begin, st.end - st.begin))
+1611 501 self._left(st)
+1612 502 return out
+1616 504 def _split_texts(self, string: AnyStr, maxsplit: int = 0) -> list[AnyStr]:
+1620 506 self._counted(self.groups == 0)
+1623 507 st = self._state(string, 0, _FAR)
+1624 508 out: list[AnyStr] = []
+1625 509 last = st.begin
+1626 510 n = 0
+1632 511 while (maxsplit == 0 or n < maxsplit) and st.search():
+1640 512 out.append(_cut(string, last - st.begin, st.start - st.begin))
+1642 513 n += 1
+1643 514 last = st.ptr
+1644 515 st.advance()
+1647 516 out.append(_cut(string, last - st.begin, st.end - st.begin))
+1649 517 self._left(st)
+1650 518 return out
+1657 520 def sub(self, repl: AnyStr | Callable[[Match[AnyStr]], AnyStr], string: AnyStr, count: int = 0) -> AnyStr:
+1663 522 return self.subn(repl, string, count)[0]
+1680 559 def _template(self, repl: AnyStr) -> _Template[AnyStr]:
+1686 560 known = self._templates.get(repl)
+1687 561 if known is not None:
+1688 562 return known
+1690 563 literals, groups = parse_template(_decoded(repl), self._istext, self.groups, self._names)
+1694 564 t = _Template([_encoded(repl, x) for x in literals], groups)
+1701 565 if len(self._templates) >= _MAXTEMPLATES:
+1702 566 self._templates.clear()
+1704 567 self._templates[repl] = t
+1705 568 return t
+1717 578 def __repr__(self) -> str:
+1722 580 flags = self.flags
+1723 581 if self._istext and flags & (4 | 32 | 256) == 32:
+1724 582 flags &= ~32
+1728 583 text = repr(self.pattern)[:200]
+1732 584 return f"re.compile({text}, {_flags_text(flags)})" if flags != 0 else f"re.compile({text})"
+1752 589 def _is_text[AnyStr: (str, bytes)](s: AnyStr) -> bool:
+1754 591 return True
+1757 589 def _is_text[AnyStr: (str, bytes)](s: AnyStr) -> bool:
+1759 593 return False
+1765 596 def _state_of[AnyStr: (str, bytes)](program: Program, st: State | None, string: AnyStr, pos: int, endpos: int) -> State:
+1770 597 n = len(string)
+1772 599 text = text_of_str(string)
+1773 600 begin = str_start()
+1774 601 start = begin
+1775 602 end = begin + str_size(string)
+1776 603 if pos > 0:
+1777 604 start = begin + offset_of_index(string, i64(min(pos, n)))
+1782 605 if endpos < n:
+1783 606 end = begin + offset_of_index(string, i64(max(0, endpos)))
+1788 612 if st is None:
+1790 613 return State(program, text, begin, start, end)
+1794 614 st.again(text, begin, start, end)
+1795 615 return st
+1798 596 def _state_of[AnyStr: (str, bytes)](program: Program, st: State | None, string: AnyStr, pos: int, endpos: int) -> State:
+1803 597 n = len(string)
+1805 608 text = text_of_bytes(string)
+1806 609 begin = bytes_start()
+1807 610 start = begin + i64(max(0, min(pos, n)))
+1810 611 end = begin + i64(max(0, min(endpos, n)))
+1813 612 if st is None:
+1815 613 return State(program, text, begin, start, end)
+1819 614 st.again(text, begin, start, end)
+1820 615 return st
+1825 618 def _cut[AnyStr: (str, bytes)](string: AnyStr, a: i64, b: i64) -> AnyStr:
+1827 621 return part_of(string, a, b)
+1830 618 def _cut[AnyStr: (str, bytes)](string: AnyStr, a: i64, b: i64) -> AnyStr:
+1834 623 return string[int(a):int(b)]
+1839 626 def _marked[AnyStr: (str, bytes)](string: AnyStr, st: State, i: int) -> AnyStr:
+1845 628 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
+1852 629 return _cut(string, st.marks[2 * i] - st.begin, st.marks[2 * i + 1] - st.begin)
+1859 630 return string[:0]
+1862 626 def _marked[AnyStr: (str, bytes)](string: AnyStr, st: State, i: int) -> AnyStr:
+1868 628 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
+1875 629 return _cut(string, st.marks[2 * i] - st.begin, st.marks[2 * i + 1] - st.begin)
+1882 630 return string[:0]
+1887 633 def _place[AnyStr: (str, bytes)](string: AnyStr, at: i64) -> int:
+1889 635 if at < 0:
+1890 636 return -1
+1892 638 return int(index_of_offset(string, at))
+1895 633 def _place[AnyStr: (str, bytes)](string: AnyStr, at: i64) -> int:
+1897 635 if at < 0:
+1898 636 return -1
+1900 640 return int(at)
+1905 643 def _joined[AnyStr: (str, bytes)](like: AnyStr, parts: list[AnyStr]) -> AnyStr:
+1907 644 if len(parts) == 1:
+1908 645 return parts[0]
+1911 646 return like[:0].join(parts)
+1914 643 def _joined[AnyStr: (str, bytes)](like: AnyStr, parts: list[AnyStr]) -> AnyStr:
+1916 644 if len(parts) == 1:
+1917 645 return parts[0]
+1920 646 return like[:0].join(parts)
+1925 649 def _decoded[AnyStr: (str, bytes)](s: AnyStr) -> str:
+1927 651 return s
+1930 649 def _decoded[AnyStr: (str, bytes)](s: AnyStr) -> str:
+1934 653 return s.decode("latin-1")
+1939 656 def _encoded[AnyStr: (str, bytes)](like: AnyStr, s: str) -> AnyStr:
+1941 658 return s
+1944 656 def _encoded[AnyStr: (str, bytes)](like: AnyStr, s: str) -> AnyStr:
+1949 660 return s.encode("latin-1")
+1960 739 def compile[AnyStr: (str, bytes)](pattern: AnyStr | Pattern[AnyStr], flags: int = 0) -> Pattern[AnyStr]:
+1965 741 if isinstance(pattern, Pattern):
+1966 742 if flags != 0:
+1968 743 raise ValueError("cannot process flags argument with a compiled pattern")
+1971 744 return pattern
+1974 745 return _compile(pattern, flags)
+1981 754 def escape[AnyStr: (str, bytes)](pattern: AnyStr) -> AnyStr:
+1985 762 out: list[str] = []
+1986 763 for c in _decoded(pattern):
+1989 764 if c in "()[]{}?*+-|^$\\.&~# \t\n\r\v\f":
+1990 765 out.append("\\")
+1992 766 out.append(c)
+1996 767 return _encoded(pattern, "".join(out))
+2005 780 def _oldest[V](cache: dict[tuple[str, int], V]) -> tuple[str, int]:
+2009 781 for key in cache:
+2010 782 return key
+2013 783 raise KeyError("an empty cache")
+2018 786 def _compile[AnyStr: (str, bytes)](pattern: AnyStr, flags: int) -> Pattern[AnyStr]:
+2023 789 known = _strs.get((pattern, flags))
+2025 790 if known is not None:
+2026 791 return known
+2028 792 p = _make(pattern, pattern, flags)
+2029 793 if flags & SRE_FLAG_DEBUG == 0:
+2030 794 if len(_strs) >= _MAXCACHE:
+2032 796 del _strs[_oldest(_strs)]
+2035 797 _strs[(pattern, flags)] = p
+2037 798 return p
+2040 786 def _compile[AnyStr: (str, bytes)](pattern: AnyStr, flags: int) -> Pattern[AnyStr]:
+2046 800 text = pattern.decode("latin-1")
+2047 801 found = _bytes.get((text, flags))
+2049 802 if found is not None:
+2050 803 return found
+2052 804 q = _make(pattern, text, flags)
+2054 805 if flags & SRE_FLAG_DEBUG == 0:
+2055 806 if len(_bytes) >= _MAXCACHE:
+2057 807 del _bytes[_oldest(_bytes)]
+2061 808 _bytes[(text, flags)] = q
+2063 809 return q
+2067 812 def _make[AnyStr: (str, bytes)](pattern: AnyStr, text: str, flags: int) -> Pattern[AnyStr]:
+2072 813 p = parse(text, _is_text(pattern), flags)
+2074 814 code = make_code(p, flags)
+2075 815 if flags & SRE_FLAG_DEBUG != 0:
+2076 816 print()
+2077 817 dis(code)
+2081 818 return Pattern(pattern, flags | p.state.flags, code, p.state.groups() - 1, p.state.groupdict)
 file re.impl.cpp ../../stdlib/re/__init__.py
 147 398 def _found(self, string: AnyStr, pos: int, endpos: int, st: State) -> Match[AnyStr]:
 152 399 n = len(string)
@@ -3346,21 +3346,21 @@ file re.impl.cpp ../../stdlib/re/__init__.py
 538 576 return hash(self.pattern) ^ self.flags
 546 191 def _flags_text(flags: int) -> str:
 548 192 names: list[str] = []
-549 193 for value, name in ((2, "re.IGNORECASE"), (4, "re.LOCALE"), (8, "re.MULTILINE"), (16, "re.DOTALL"),
-565 195 if flags & value != 0:
-566 196 names.append(name)
-567 197 flags &= ~value
-573 198 if flags != 0:
-574 199 names.append(hex(flags))
-577 200 return "|".join(names)
-585 167 def __str__(self) -> str:
-587 168 return repr(self)
-591 164 def __repr__(self) -> str:
-594 165 return _flags_text(self.value) if self.value != 0 else "re.NOFLAG"
-605 127 from ._compiler import dis, make_code
-608 776 _strs: dict[tuple[str, int], Pattern[str]] = {}
-610 777 _bytes: dict[tuple[str, int], Pattern[bytes]] = {}
-616 127 from ._compiler import dis, make_code
+551 193 for value, name in ((2, "re.IGNORECASE"), (4, "re.LOCALE"), (8, "re.MULTILINE"), (16, "re.DOTALL"),
+567 195 if flags & value != 0:
+568 196 names.append(name)
+569 197 flags &= ~value
+575 198 if flags != 0:
+576 199 names.append(hex(flags))
+579 200 return "|".join(names)
+587 167 def __str__(self) -> str:
+589 168 return repr(self)
+593 164 def __repr__(self) -> str:
+596 165 return _flags_text(self.value) if self.value != 0 else "re.NOFLAG"
+607 127 from ._compiler import dis, make_code
+610 776 _strs: dict[tuple[str, int], Pattern[str]] = {}
+612 777 _bytes: dict[tuple[str, int], Pattern[bytes]] = {}
+618 127 from ._compiler import dis, make_code
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1582 34 def fspath(path: StrPath) -> str:
@@ -4826,22 +4826,22 @@ l 5155 5156
 5312 1798 return seen
 5316 1801 def _shown_line_ends(seen: int) -> str | None:
 5320 1802 found = [end for bit, end in [(_CR, "\r"), (_LF, "\n"), (_CRLF, "\r\n")] if seen & bit]
-5332 1803 if not found:
-5333 1804 return None
-5335 1805 if len(found) > 1:
-5338 1807 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
-5344 1808 return found[0]
-5348 1811 def _check_newline(newline: str | None) -> None:
-5352 1812 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
-5355 1813 raise ValueError(f"illegal newline value: {newline}")
-5362 2479 def _write_output(which: int, data: bytes, /) -> int:
-5368 2485 def _flush_output(which: int, /) -> int: ...
-5375 2489 def _output_lines(which: int, on: bool, /) -> None:
-5385 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-5387 2528 _stdin: TextIOWrapper | None = None
-5388 2529 _stdout: TextIOWrapper | None = None
-5389 2530 _stderr: TextIOWrapper | None = None
-5394 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+5333 1803 if not found:
+5334 1804 return None
+5336 1805 if len(found) > 1:
+5339 1807 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
+5345 1808 return found[0]
+5349 1811 def _check_newline(newline: str | None) -> None:
+5353 1812 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
+5356 1813 raise ValueError(f"illegal newline value: {newline}")
+5363 2479 def _write_output(which: int, data: bytes, /) -> int:
+5369 2485 def _flush_output(which: int, /) -> int: ...
+5376 2489 def _output_lines(which: int, on: bool, /) -> None:
+5386 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+5388 2528 _stdin: TextIOWrapper | None = None
+5389 2529 _stdout: TextIOWrapper | None = None
+5390 2530 _stderr: TextIOWrapper | None = None
+5395 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file csv._core.cppm ../../stdlib/csv/_core.py
 54 23 class Error(Exception):
 64 27 class Dialect:
@@ -4875,177 +4875,177 @@ file csv._core.impl.cpp ../../stdlib/csv/_core.py
 228 97 def make_dialect(dialect: "str | Dialect", delimiter: str | None, quotechar: str | None, escapechar: str | None,
 242 102 base = get_dialect(dialect) if isinstance(dialect, str) else dialect
 253 103 if lineterminator is None and not base.lineterminator:
-265 104 raise TypeError('"lineterminator" must be a string')
-272 105 if quoting is None and base.quoting == -1:
-284 106 raise TypeError('"quoting" must be an integer, not NoneType')
-289 107 d = _one_char("delimiter", base.delimiter if delimiter is None else delimiter, "")
-307 108 q = base.quotechar
-317 109 if q is not None:
-318 110 _one_char("quotechar", q, " or None")
-322 111 if base.escapechar is not None:
-333 112 _one_char("escapechar", base.escapechar, " or None")
-348 113 if quotechar is None:
-349 114 q = None
-350 115 elif quotechar != "":
-352 116 q = _one_char("quotechar", quotechar, " or None")
-356 117 e = base.escapechar
-366 118 if escapechar is None:
-367 119 e = None
-368 120 elif escapechar != "":
-370 121 e = _one_char("escapechar", escapechar, " or None")
-374 122 term = base.lineterminator if lineterminator is None else lineterminator
-392 123 how = base.quoting if quoting is None else quoting
-409 124 skip = base.skipinitialspace if skipinitialspace is None else skipinitialspace
-425 125 if how < 0 or how > 5:
-427 126 raise TypeError('bad "quoting" value')
-429 127 if quotechar is None and quoting is None:
-430 128 how = QUOTE_NONE
-432 129 if how != QUOTE_NONE and q is None:
-434 130 raise TypeError("quotechar must be set if quoting enabled")
-438 131 _check_char("delimiter", d, term, True)
-439 132 if e is not None:
-440 133 _check_char("escapechar", e, term, not skip)
-442 134 if q is not None:
-443 135 _check_char("quotechar", q, term, not skip)
-445 136 if e is not None and d == e:
-447 137 raise ValueError("bad delimiter or escapechar value")
-450 138 if q is not None and d == q:
-452 139 raise ValueError("bad delimiter or quotechar value")
-456 140 if q is not None and e is not None and e == q:
-458 141 raise ValueError("bad escapechar or quotechar value")
-465 142 return _settings(d, q, e, base.doublequote if doublequote is None else doublequote, skip, term, how,
-483 143 base.strict if strict is None else strict)
-496 142 return _settings(d, q, e, base.doublequote if doublequote is None else doublequote, skip, term, how,
-504 146 def _check_char(name: str, c: str, terminator: str, allow_space: bool) -> None:
-508 147 if c == "\r" or c == "\n" or (c == " " and not allow_space):
-510 148 raise ValueError(f"bad {name} value")
-512 149 if c in terminator:
-514 150 raise ValueError(f"bad {name} or lineterminator value")
-528 153 def register_dialect(name: str, dialect: "str | Dialect" = "excel", *, delimiter: str | None = None, quotechar: str | None = "",
-538 158 _dialects[name] = make_dialect(dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace,
-545 169 def list_dialects() -> list[str]:
-547 171 return list(_dialects)
-552 177 def field_size_limit(new_limit: int | None = None) -> int:
-557 179 old = _limit[0]
-560 180 if new_limit is not None:
-561 181 _limit[0] = new_limit
-563 182 return old
-568 185 def join_strs(row: list[str], d: Dialect) -> str:
-573 187 how = d.quoting
-583 188 wrap = how == QUOTE_ALL or how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS or how == QUOTE_NOTNULL
-585 189 n = len(row)
-588 190 return join_row(row, [wrap] * n, [False] * n, d)
-597 193 def join_row(fields: list[str], quoted: list[bool], nulls: list[bool], d: Dialect) -> str:
-601 196 out: list[str] = []
-603 197 delimiter = d.delimiter
-614 198 quote = d.quotechar
-625 199 escape = d.escapechar
-636 200 terminator = d.lineterminator
-697 201 for i in range(len(fields)):
-717 202 field = fields[i]
-719 203 wrap = quoted[i]
-728 204 if not field and delimiter == " " and d.skipinitialspace:
-744 205 if d.quoting == QUOTE_NONE or (nulls[i] and (d.quoting == QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
-791 206 raise Error("empty field must be quoted if delimiter is a space and skipinitialspace is true")
-797 207 wrap = True
-800 208 special = (delimiter in field or "\n" in field or "\r" in field
-804 210 if not special and terminator != "\r\n" and terminator != "\n":
-805 211 for c in terminator:
-809 212 if c in field:
-810 213 special = True
-815 214 if special:
-819 216 simple = (d.quoting != QUOTE_NONE and (escape is None or escape not in field)
-836 217 and (quote is None or d.doublequote or quote not in field))
-852 216 simple = (d.quoting != QUOTE_NONE and (escape is None or escape not in field)
-853 218 if simple:
-854 219 if quote is not None and quote in field:
-855 220 field = field.replace(quote, quote + quote)
-857 221 wrap = True
-859 223 chars: list[str] = []
-860 224 for c in field:
-864 225 if (c == delimiter or c == escape or c == quote or c == "\n" or c == "\r" or c in terminator):
-867 226 want_escape = False
-880 227 if d.quoting == QUOTE_NONE:
-893 228 want_escape = True
-895 230 if c == quote:
-900 231 if d.doublequote:
-912 232 chars.append(c)
-914 234 want_escape = True
-916 235 elif c == escape:
-917 236 want_escape = True
-919 237 if not want_escape:
-920 238 wrap = True
-923 239 if want_escape:
-924 240 if escape is None:
-927 241 raise Error("need to escape, but no escapechar set")
-932 242 chars.append(escape)
-935 243 chars.append(c)
-938 244 field = "".join(chars)
-942 245 if wrap and quote is not None:
-943 246 field = quote + field + quote
-945 247 out.append(field)
-949 202 field = fields[i]
-951 203 wrap = quoted[i]
-960 204 if not field and delimiter == " " and d.skipinitialspace:
-976 205 if d.quoting == QUOTE_NONE or (nulls[i] and (d.quoting == QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
-1023 206 raise Error("empty field must be quoted if delimiter is a space and skipinitialspace is true")
-1029 207 wrap = True
-1032 208 special = (delimiter in field or "\n" in field or "\r" in field
-1036 210 if not special and terminator != "\r\n" and terminator != "\n":
-1037 211 for c in terminator:
-1041 212 if c in field:
-1042 213 special = True
-1047 214 if special:
+264 104 raise TypeError('"lineterminator" must be a string')
+271 105 if quoting is None and base.quoting == -1:
+282 106 raise TypeError('"quoting" must be an integer, not NoneType')
+287 107 d = _one_char("delimiter", base.delimiter if delimiter is None else delimiter, "")
+304 108 q = base.quotechar
+313 109 if q is not None:
+314 110 _one_char("quotechar", q, " or None")
+318 111 if base.escapechar is not None:
+328 112 _one_char("escapechar", base.escapechar, " or None")
+342 113 if quotechar is None:
+343 114 q = None
+344 115 elif quotechar != "":
+346 116 q = _one_char("quotechar", quotechar, " or None")
+350 117 e = base.escapechar
+359 118 if escapechar is None:
+360 119 e = None
+361 120 elif escapechar != "":
+363 121 e = _one_char("escapechar", escapechar, " or None")
+367 122 term = base.lineterminator if lineterminator is None else lineterminator
+384 123 how = base.quoting if quoting is None else quoting
+400 124 skip = base.skipinitialspace if skipinitialspace is None else skipinitialspace
+415 125 if how < 0 or how > 5:
+417 126 raise TypeError('bad "quoting" value')
+419 127 if quotechar is None and quoting is None:
+420 128 how = QUOTE_NONE
+422 129 if how != QUOTE_NONE and q is None:
+424 130 raise TypeError("quotechar must be set if quoting enabled")
+428 131 _check_char("delimiter", d, term, True)
+429 132 if e is not None:
+430 133 _check_char("escapechar", e, term, not skip)
+432 134 if q is not None:
+433 135 _check_char("quotechar", q, term, not skip)
+435 136 if e is not None and d == e:
+437 137 raise ValueError("bad delimiter or escapechar value")
+440 138 if q is not None and d == q:
+442 139 raise ValueError("bad delimiter or quotechar value")
+446 140 if q is not None and e is not None and e == q:
+448 141 raise ValueError("bad escapechar or quotechar value")
+455 142 return _settings(d, q, e, base.doublequote if doublequote is None else doublequote, skip, term, how,
+472 143 base.strict if strict is None else strict)
+484 142 return _settings(d, q, e, base.doublequote if doublequote is None else doublequote, skip, term, how,
+492 146 def _check_char(name: str, c: str, terminator: str, allow_space: bool) -> None:
+496 147 if c == "\r" or c == "\n" or (c == " " and not allow_space):
+498 148 raise ValueError(f"bad {name} value")
+500 149 if c in terminator:
+502 150 raise ValueError(f"bad {name} or lineterminator value")
+516 153 def register_dialect(name: str, dialect: "str | Dialect" = "excel", *, delimiter: str | None = None, quotechar: str | None = "",
+526 158 _dialects[name] = make_dialect(dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace,
+533 169 def list_dialects() -> list[str]:
+535 171 return list(_dialects)
+540 177 def field_size_limit(new_limit: int | None = None) -> int:
+545 179 old = _limit[0]
+548 180 if new_limit is not None:
+549 181 _limit[0] = new_limit
+551 182 return old
+556 185 def join_strs(row: list[str], d: Dialect) -> str:
+561 187 how = d.quoting
+570 188 wrap = how == QUOTE_ALL or how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS or how == QUOTE_NOTNULL
+572 189 n = len(row)
+575 190 return join_row(row, [wrap] * n, [False] * n, d)
+584 193 def join_row(fields: list[str], quoted: list[bool], nulls: list[bool], d: Dialect) -> str:
+588 196 out: list[str] = []
+590 197 delimiter = d.delimiter
+600 198 quote = d.quotechar
+610 199 escape = d.escapechar
+620 200 terminator = d.lineterminator
+680 201 for i in range(len(fields)):
+700 202 field = fields[i]
+702 203 wrap = quoted[i]
+711 204 if not field and delimiter == " " and d.skipinitialspace:
+726 205 if d.quoting == QUOTE_NONE or (nulls[i] and (d.quoting == QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
+769 206 raise Error("empty field must be quoted if delimiter is a space and skipinitialspace is true")
+775 207 wrap = True
+778 208 special = (delimiter in field or "\n" in field or "\r" in field
+782 210 if not special and terminator != "\r\n" and terminator != "\n":
+783 211 for c in terminator:
+787 212 if c in field:
+788 213 special = True
+793 214 if special:
+797 216 simple = (d.quoting != QUOTE_NONE and (escape is None or escape not in field)
+813 217 and (quote is None or d.doublequote or quote not in field))
+828 216 simple = (d.quoting != QUOTE_NONE and (escape is None or escape not in field)
+829 218 if simple:
+830 219 if quote is not None and quote in field:
+831 220 field = field.replace(quote, quote + quote)
+833 221 wrap = True
+835 223 chars: list[str] = []
+836 224 for c in field:
+840 225 if (c == delimiter or c == escape or c == quote or c == "\n" or c == "\r" or c in terminator):
+843 226 want_escape = False
+856 227 if d.quoting == QUOTE_NONE:
+868 228 want_escape = True
+870 230 if c == quote:
+875 231 if d.doublequote:
+886 232 chars.append(c)
+888 234 want_escape = True
+890 235 elif c == escape:
+891 236 want_escape = True
+893 237 if not want_escape:
+894 238 wrap = True
+897 239 if want_escape:
+898 240 if escape is None:
+901 241 raise Error("need to escape, but no escapechar set")
+906 242 chars.append(escape)
+909 243 chars.append(c)
+912 244 field = "".join(chars)
+916 245 if wrap and quote is not None:
+917 246 field = quote + field + quote
+919 247 out.append(field)
+923 202 field = fields[i]
+925 203 wrap = quoted[i]
+934 204 if not field and delimiter == " " and d.skipinitialspace:
+949 205 if d.quoting == QUOTE_NONE or (nulls[i] and (d.quoting == QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
+992 206 raise Error("empty field must be quoted if delimiter is a space and skipinitialspace is true")
+998 207 wrap = True
+1001 208 special = (delimiter in field or "\n" in field or "\r" in field
+1005 210 if not special and terminator != "\r\n" and terminator != "\n":
+1006 211 for c in terminator:
+1010 212 if c in field:
+1011 213 special = True
+1016 214 if special:
+1020 216 simple = (d.quoting != QUOTE_NONE and (escape is None or escape not in field)
+1036 217 and (quote is None or d.doublequote or quote not in field))
 1051 216 simple = (d.quoting != QUOTE_NONE and (escape is None or escape not in field)
-1068 217 and (quote is None or d.doublequote or quote not in field))
-1084 216 simple = (d.quoting != QUOTE_NONE and (escape is None or escape not in field)
-1085 218 if simple:
-1086 219 if quote is not None and quote in field:
-1087 220 field = field.replace(quote, quote + quote)
-1089 221 wrap = True
-1091 223 chars: list[str] = []
-1092 224 for c in field:
-1096 225 if (c == delimiter or c == escape or c == quote or c == "\n" or c == "\r" or c in terminator):
-1099 226 want_escape = False
-1112 227 if d.quoting == QUOTE_NONE:
-1125 228 want_escape = True
-1127 230 if c == quote:
-1132 231 if d.doublequote:
-1144 232 chars.append(c)
-1146 234 want_escape = True
-1148 235 elif c == escape:
-1149 236 want_escape = True
-1151 237 if not want_escape:
-1152 238 wrap = True
-1155 239 if want_escape:
-1156 240 if escape is None:
-1159 241 raise Error("need to escape, but no escapechar set")
-1164 242 chars.append(escape)
-1167 243 chars.append(c)
-1170 244 field = "".join(chars)
-1174 245 if wrap and quote is not None:
-1175 246 field = quote + field + quote
-1177 247 out.append(field)
-1181 248 line = delimiter.join(out)
-1182 250 if len(fields) > 0 and not line:
-1187 251 if d.quoting == QUOTE_NONE or (
-1198 252 nulls[len(nulls) - 1] and (d.quoting == QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
-1229 251 if d.quoting == QUOTE_NONE or (
-1231 253 raise Error("single empty field record must be quoted")
-1234 254 if quote is not None:
-1235 255 line = quote + quote
-1239 256 return line + terminator
-1243 32 delimiter: str = ""
-1246 33 quotechar: str | None = None
-1248 34 escapechar: str | None = None
-1250 35 doublequote: bool = False
-1251 36 skipinitialspace: bool = False
-1252 37 lineterminator: str = ""
-1253 38 quoting: int = -1
-1254 39 strict: bool = False
-1256 82 _dialects: dict[str, Dialect] = {"excel": excel(), "excel-tab": excel_tab(), "unix": unix_dialect()}
-1260 174 _limit: list[int] = [131072]
-1265 32 delimiter: str = ""
+1052 218 if simple:
+1053 219 if quote is not None and quote in field:
+1054 220 field = field.replace(quote, quote + quote)
+1056 221 wrap = True
+1058 223 chars: list[str] = []
+1059 224 for c in field:
+1063 225 if (c == delimiter or c == escape or c == quote or c == "\n" or c == "\r" or c in terminator):
+1066 226 want_escape = False
+1079 227 if d.quoting == QUOTE_NONE:
+1091 228 want_escape = True
+1093 230 if c == quote:
+1098 231 if d.doublequote:
+1109 232 chars.append(c)
+1111 234 want_escape = True
+1113 235 elif c == escape:
+1114 236 want_escape = True
+1116 237 if not want_escape:
+1117 238 wrap = True
+1120 239 if want_escape:
+1121 240 if escape is None:
+1124 241 raise Error("need to escape, but no escapechar set")
+1129 242 chars.append(escape)
+1132 243 chars.append(c)
+1135 244 field = "".join(chars)
+1139 245 if wrap and quote is not None:
+1140 246 field = quote + field + quote
+1142 247 out.append(field)
+1146 248 line = delimiter.join(out)
+1147 250 if len(fields) > 0 and not line:
+1152 251 if d.quoting == QUOTE_NONE or (
+1162 252 nulls[len(nulls) - 1] and (d.quoting == QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
+1191 251 if d.quoting == QUOTE_NONE or (
+1193 253 raise Error("single empty field record must be quoted")
+1196 254 if quote is not None:
+1197 255 line = quote + quote
+1201 256 return line + terminator
+1205 32 delimiter: str = ""
+1208 33 quotechar: str | None = None
+1210 34 escapechar: str | None = None
+1212 35 doublequote: bool = False
+1213 36 skipinitialspace: bool = False
+1214 37 lineterminator: str = ""
+1215 38 quoting: int = -1
+1216 39 strict: bool = False
+1218 82 _dialects: dict[str, Dialect] = {"excel": excel(), "excel-tab": excel_tab(), "unix": unix_dialect()}
+1222 174 _limit: list[int] = [131072]
+1227 32 delimiter: str = ""
 file csv._writer.cppm ../../stdlib/csv/_writer.py
 34 17 class Writer:
 g 95
@@ -5110,130 +5110,130 @@ file csv.cppm ../../stdlib/csv/__init__.py
 388 346 if wrong:
 390 347 raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
 397 348 how = self._dialect.quoting
-409 349 fields: list[str] = []
-410 350 quoted: list[bool] = []
-411 351 nulls: list[bool] = []
-412 352 for name in self.fieldnames:
-413 353 is_str = True
-414 354 text = self.restval
-415 355 if name in rowdict:
-417 356 value = rowdict[name]
-420 357 text = str(value)
-421 358 is_str = _is_str(value)
-424 359 if how == QUOTE_ALL or how == QUOTE_NOTNULL:
-425 360 wrap = True
-426 361 elif how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS:
-427 362 wrap = is_str
-429 364 wrap = False
-431 365 fields.append(text)
-432 366 quoted.append(wrap)
-433 367 nulls.append(False)
-437 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-443 343 def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
-450 344 if self.extrasaction == "raise":
-451 345 wrong = [repr(k) for k in rowdict if k not in self.fieldnames]
-458 346 if wrong:
-460 347 raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
-467 348 how = self._dialect.quoting
-479 349 fields: list[str] = []
-480 350 quoted: list[bool] = []
-481 351 nulls: list[bool] = []
-482 352 for name in self.fieldnames:
-483 353 is_str = True
-484 354 text = self.restval
-485 355 if name in rowdict:
-487 356 value = rowdict[name]
-490 357 text = str(value)
-491 358 is_str = _is_str(value)
-494 359 if how == QUOTE_ALL or how == QUOTE_NOTNULL:
-495 360 wrap = True
-496 361 elif how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS:
-497 362 wrap = is_str
-499 364 wrap = False
-501 365 fields.append(text)
-502 366 quoted.append(wrap)
-503 367 nulls.append(False)
-507 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-513 343 def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
-520 344 if self.extrasaction == "raise":
-521 345 wrong = [repr(k) for k in rowdict if k not in self.fieldnames]
-528 346 if wrong:
-530 347 raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
-537 348 how = self._dialect.quoting
-549 349 fields: list[str] = []
-550 350 quoted: list[bool] = []
-551 351 nulls: list[bool] = []
-552 352 for name in self.fieldnames:
-553 353 is_str = True
-554 354 text = self.restval
-555 355 if name in rowdict:
-557 356 value = rowdict[name]
-560 357 text = str(value)
-561 358 is_str = _is_str(value)
-564 359 if how == QUOTE_ALL or how == QUOTE_NOTNULL:
-565 360 wrap = True
-566 361 elif how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS:
-567 362 wrap = is_str
-569 364 wrap = False
-571 365 fields.append(text)
-572 366 quoted.append(wrap)
-573 367 nulls.append(False)
-577 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-583 343 def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
-590 344 if self.extrasaction == "raise":
-591 345 wrong = [repr(k) for k in rowdict if k not in self.fieldnames]
-598 346 if wrong:
-600 347 raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
-607 348 how = self._dialect.quoting
-619 349 fields: list[str] = []
-620 350 quoted: list[bool] = []
-621 351 nulls: list[bool] = []
-622 352 for name in self.fieldnames:
-623 353 is_str = True
-624 354 text = self.restval
-625 355 if name in rowdict:
-627 356 value = rowdict[name]
-630 357 text = str(value)
-631 358 is_str = _is_str(value)
-634 359 if how == QUOTE_ALL or how == QUOTE_NOTNULL:
-635 360 wrap = True
-636 361 elif how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS:
-637 362 wrap = is_str
-639 364 wrap = False
-641 365 fields.append(text)
-642 366 quoted.append(wrap)
-643 367 nulls.append(False)
-647 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+408 349 fields: list[str] = []
+409 350 quoted: list[bool] = []
+410 351 nulls: list[bool] = []
+411 352 for name in self.fieldnames:
+412 353 is_str = True
+413 354 text = self.restval
+414 355 if name in rowdict:
+416 356 value = rowdict[name]
+419 357 text = str(value)
+420 358 is_str = _is_str(value)
+423 359 if how == QUOTE_ALL or how == QUOTE_NOTNULL:
+424 360 wrap = True
+425 361 elif how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS:
+426 362 wrap = is_str
+428 364 wrap = False
+430 365 fields.append(text)
+431 366 quoted.append(wrap)
+432 367 nulls.append(False)
+436 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+442 343 def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
+449 344 if self.extrasaction == "raise":
+450 345 wrong = [repr(k) for k in rowdict if k not in self.fieldnames]
+457 346 if wrong:
+459 347 raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
+466 348 how = self._dialect.quoting
+477 349 fields: list[str] = []
+478 350 quoted: list[bool] = []
+479 351 nulls: list[bool] = []
+480 352 for name in self.fieldnames:
+481 353 is_str = True
+482 354 text = self.restval
+483 355 if name in rowdict:
+485 356 value = rowdict[name]
+488 357 text = str(value)
+489 358 is_str = _is_str(value)
+492 359 if how == QUOTE_ALL or how == QUOTE_NOTNULL:
+493 360 wrap = True
+494 361 elif how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS:
+495 362 wrap = is_str
+497 364 wrap = False
+499 365 fields.append(text)
+500 366 quoted.append(wrap)
+501 367 nulls.append(False)
+505 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+511 343 def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
+518 344 if self.extrasaction == "raise":
+519 345 wrong = [repr(k) for k in rowdict if k not in self.fieldnames]
+526 346 if wrong:
+528 347 raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
+535 348 how = self._dialect.quoting
+546 349 fields: list[str] = []
+547 350 quoted: list[bool] = []
+548 351 nulls: list[bool] = []
+549 352 for name in self.fieldnames:
+550 353 is_str = True
+551 354 text = self.restval
+552 355 if name in rowdict:
+554 356 value = rowdict[name]
+557 357 text = str(value)
+558 358 is_str = _is_str(value)
+561 359 if how == QUOTE_ALL or how == QUOTE_NOTNULL:
+562 360 wrap = True
+563 361 elif how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS:
+564 362 wrap = is_str
+566 364 wrap = False
+568 365 fields.append(text)
+569 366 quoted.append(wrap)
+570 367 nulls.append(False)
+574 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+580 343 def writerow[V: (str, int, float, bool)](self, rowdict: dict[str, V]) -> int:
+587 344 if self.extrasaction == "raise":
+588 345 wrong = [repr(k) for k in rowdict if k not in self.fieldnames]
+595 346 if wrong:
+597 347 raise ValueError("dict contains fields not in fieldnames: " + ", ".join(wrong))
+604 348 how = self._dialect.quoting
+615 349 fields: list[str] = []
+616 350 quoted: list[bool] = []
+617 351 nulls: list[bool] = []
+618 352 for name in self.fieldnames:
+619 353 is_str = True
+620 354 text = self.restval
+621 355 if name in rowdict:
+623 356 value = rowdict[name]
+626 357 text = str(value)
+627 358 is_str = _is_str(value)
+630 359 if how == QUOTE_ALL or how == QUOTE_NOTNULL:
+631 360 wrap = True
+632 361 elif how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS:
+633 362 wrap = is_str
+635 364 wrap = False
+637 365 fields.append(text)
+638 366 quoted.append(wrap)
+639 367 nulls.append(False)
+643 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+g 756
+757 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
 g 760
 761 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-g 764
-765 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+g 763
+764 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
 g 767
 768 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-g 771
-772 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-g 774
-775 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-g 813
-814 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-g 816
-817 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-g 819
-820 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-g 863
-864 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-g 922
-923 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-g 959
-960 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-g 962
-963 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-g 969
-970 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-g 975
-976 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
-g 981
-982 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+g 770
+771 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+g 809
+810 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+g 812
+813 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+g 815
+816 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+g 859
+860 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+g 918
+919 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+g 955
+956 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+g 958
+959 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+g 965
+966 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+g 971
+972 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
+g 977
+978 368 return self._file.write(join_row(fields, quoted, nulls, self._dialect))
 file csv.impl.cpp ../../stdlib/csv/__init__.py
 52 322 def __init__(self, f: SupportsWrite, fieldnames: list[str], restval: str = "", extrasaction: str = "raise",
 62 327 self.fieldnames = list(fieldnames)
@@ -5292,360 +5292,360 @@ l 261 262
 416 87 self.save()
 417 88 self.state = _START_RECORD if eol else _EAT_CRNL
 430 89 elif c == d.quotechar and d.quoting != QUOTE_NONE:
-457 90 self.state = _IN_QUOTED_FIELD
-468 91 elif c == d.escapechar:
-481 92 self.state = _ESCAPED_CHAR
-490 93 elif c == " " and d.skipinitialspace:
-512 95 elif c == d.delimiter:
-525 96 self.save()
-527 98 self._add(c)
-528 99 self.state = _IN_FIELD
-536 100 return
-538 101 if state == _ESCAPED_CHAR:
-539 102 if c == "\n" or c == "\r":
-540 103 self._add(c)
-541 104 self.state = _AFTER_ESCAPED_CRNL
-542 105 return
-544 106 self._add("\n" if eol else c)
-545 107 self.state = _IN_FIELD
-546 108 return
-548 109 if state == _AFTER_ESCAPED_CRNL:
-549 110 if eol:
-550 111 return
-552 112 state = _IN_FIELD
-554 113 if state == _IN_FIELD:
-555 114 if c == "\n" or c == "\r" or eol:
-556 115 self.save()
-557 116 self.state = _START_RECORD if eol else _EAT_CRNL
-566 117 elif c == d.escapechar:
-579 118 self.state = _ESCAPED_CHAR
-586 119 elif c == d.delimiter:
-598 120 self.save()
-599 121 self.state = _START_FIELD
-601 123 self._add(c)
-605 124 elif state == _IN_QUOTED_FIELD:
-606 125 if eol:
-614 127 elif c == d.escapechar:
-627 128 self.state = _ESCAPE_IN_QUOTED_FIELD
-633 129 elif c == d.quotechar and d.quoting != QUOTE_NONE:
-661 130 self.state = _QUOTE_IN_QUOTED_FIELD if d.doublequote else _IN_FIELD
-674 132 self._add(c)
-678 133 elif state == _ESCAPE_IN_QUOTED_FIELD:
-679 134 self._add("\n" if eol else c)
-680 135 self.state = _IN_QUOTED_FIELD
-681 136 elif state == _QUOTE_IN_QUOTED_FIELD:
-696 137 if d.quoting != QUOTE_NONE and c == d.quotechar:
-720 138 self._add(c)
-721 139 self.state = _IN_QUOTED_FIELD
-734 140 elif c == d.delimiter:
-746 141 self.save()
-747 142 self.state = _START_FIELD
-748 143 elif c == "\n" or c == "\r" or eol:
-749 144 self.save()
-750 145 self.state = _START_RECORD if eol else _EAT_CRNL
-757 146 elif not d.strict:
-768 147 self._add(c)
-769 148 self.state = _IN_FIELD
-772 150 raise Error(f"'{d.delimiter}' expected after '{d.quotechar}'")
-802 151 elif state == _EAT_CRNL:
-803 152 if c == "\n" or c == "\r":
-804 154 elif eol:
-805 155 self.state = _START_RECORD
-810 157 raise Error("new-line character seen in unquoted field - do you need to open the file with "
-824 213 def __init__(self, lines: Iterable[str], dialect: Dialect) -> None:
-826 214 self._lines = iter(lines)
-828 215 self._parser = _Parser(dialect)
-829 216 self.dialect = dialect
-830 217 self.line_num = 0
-834 219 def __iter__(self) -> "Reader":
-836 220 return self
-840 222 def __next__(self) -> list[str]:
-844 223 parser = self._parser
-845 224 dialect = self.dialect
-848 225 parser.reset()
-849 226 while True:
-850 227 line = next(self._lines, None)
-852 228 if line is None:
-853 229 if parser.size or parser.state == _IN_QUOTED_FIELD:
-856 230 if dialect.strict:
-868 231 raise Error("unexpected end of data")
-871 232 parser.save()
-872 233 fields = parser.fields
-873 234 parser.reset()
-874 235 return fields
-877 236 raise StopIteration
-879 237 self.line_num += 1
-880 238 if parser.state == _START_RECORD:
-881 239 whole = _whole_line(line, dialect)
-883 240 if whole is not None:
-884 241 return whole
-888 242 for c in line:
-891 243 parser.process(c)
-894 244 parser.process("")  # the end of the line
-895 245 if parser.state == _START_RECORD:
-896 246 return parser.fields
-904 222 def __next__(self) -> list[str]:
-916 266 def __init__(self, f: Iterable[str], fieldnames: list[str] | None = None, restval: str | None = None,
-926 271 self._fieldnames: list[str] | None = None if fieldnames is None else list(fieldnames)
-929 272 self.restval = restval
-934 273 self.reader = reader(f, dialect, delimiter=delimiter, quotechar=quotechar, escapechar=escapechar,
-937 276 self.line_num = 0
-941 279 def fieldnames(self) -> list[str] | None:
-946 280 if self._fieldnames is None:
-948 281 self._fieldnames = next(self.reader, None)
-954 282 self.line_num = self.reader.line_num
-955 283 return self._fieldnames
-959 285 def __iter__(self) -> "DictReader":
-961 286 return self
-965 288 def __next__(self) -> dict[str, str]:
-972 289 if self.line_num == 0:
-973 290 _ = self.fieldnames  # read for its effect
-975 291 row = next(self.reader)
-976 292 self.line_num = self.reader.line_num
-977 294 while not row:
-978 295 row = next(self.reader)
-980 296 names = self.fieldnames
-981 297 assert names is not None
-984 298 if len(row) > len(names):
-987 300 raise Error(f"line {self.line_num} has {len(row)} fields, {len(names)} expected: "
-994 302 restval = self.restval
-995 303 if len(row) < len(names) and restval is None:
-998 305 raise Error(f"line {self.line_num} has {len(row)} fields, {len(names)} expected: pass restval")
-1004 306 d: dict[str, str] = {}
-1010 307 for i in range(len(names)):
-1023 308 if i < len(row):
-1024 309 d[names[i]] = row[i]
-1025 310 elif restval is not None:
-1026 311 d[names[i]] = restval
-1034 308 if i < len(row):
-1035 309 d[names[i]] = row[i]
-1036 310 elif restval is not None:
-1037 311 d[names[i]] = restval
-1042 312 return d
-1046 288 def __next__(self) -> dict[str, str]:
-1052 381 def __init__(self) -> None:
-1054 383 self.preferred: list[str] = [",", "\t", ";", " ", ":"]
-1059 385 def sniff(self, sample: str, delimiters: str | None = None) -> Dialect:
-1064 389 quotechar, doublequote, delimiter, skipinitialspace = self._guess_quote_and_delimiter(sample, delimiters)
-1066 390 if not delimiter:
-1068 391 delimiter, skipinitialspace = self._guess_delimiter(sample, delimiters)
-1074 393 if not delimiter:
-1076 394 raise Error("Could not determine delimiter")
-1080 396 dialect = Dialect()
-1081 397 dialect.lineterminator = "\r\n"
-1083 398 dialect.quoting = QUOTE_MINIMAL
-1085 399 dialect.doublequote = doublequote
-1087 400 dialect.delimiter = delimiter
-1089 402 dialect.quotechar = quotechar or '"'
-1092 403 dialect.skipinitialspace = skipinitialspace
-1094 404 return dialect
-1107 406 def _guess_quote_and_delimiter(self, data: str, delimiters: str | None) -> tuple[str, bool, str, bool]:
-1112 417 matches: list[re.Match[str]] = []
-1113 418 delimited = False  # the pattern found has a delimiter
-1114 419 spaced = False
-1123 420 for restr in [r'(?P<delim>[^\w\n"\'])(?P<space> ?)(?P<quote>["\']).*?(?P=quote)(?P=delim)',  # ,".*?",
-1131 424 regexp = re.compile(restr, re.DOTALL | re.MULTILINE)
-1137 425 matches = list(regexp.finditer(data))
-l 1144 1148
-l 1149 1150
-1152 426 if matches:
-1153 427 delimited = "delim" in regexp.groupindex
-1154 428 spaced = "space" in regexp.groupindex
-1155 429 break
-1160 431 if not matches:
-1161 433 return ("", False, "", False)
-1163 434 quotes: dict[str, int] = {}
-1164 435 delims: dict[str, int] = {}
-1165 436 spaces = 0
-1166 437 for m in matches:
-1168 438 key = str(m.group("quote"))
-1171 439 if key:
-1172 440 quotes[key] = quotes.get(key, 0) + 1
-1174 441 if not delimited:
-1175 442 continue
-1178 443 key = str(m.group("delim"))
-1181 444 if key and (delimiters is None or key in delimiters):
-1182 445 delims[key] = delims.get(key, 0) + 1
-1184 446 if not spaced:
-1185 447 continue
-1190 448 if m.group("space"):
-1195 449 spaces += 1
-1199 451 quotechar = _most(quotes)
-1201 453 skipinitialspace = False
-1202 454 delim = ""
-1203 455 if delims:
-1204 456 delim = _most(delims)
-1206 457 skipinitialspace = delims[delim] == spaces
-1209 458 if delim == "\n":  # most likely a file with a single column
-1210 459 delim = ""
-1214 463 d = re.escape(delim)
-1215 464 q = quotechar
-1216 465 dq_regexp = re.compile(rf"(({d})|^)\W*{q}[^{d}\n]*{q}[^{d}\n]*{q}\W*(({d})|$)", re.MULTILINE)
-1223 467 doublequote = dq_regexp.search(data) is not None
-1227 469 return (quotechar, doublequote, delim, skipinitialspace)
-1246 471 def _guess_delimiter(self, data: str, delimiters: str | None) -> tuple[str, bool]:
-1250 489 lines = [line for line in data.split("\n") if line]
-1273 491 ascii = [chr(c) for c in range(127)]  # 7-bit ASCII
-1283 494 chunk = min(10, len(lines))
-1284 495 iteration = 0
-1285 496 frequency: dict[str, dict[int, int]] = {}
-1286 497 modes: dict[str, tuple[int, int]] = {}
-1287 498 delims: dict[str, tuple[int, int]] = {}
-1288 499 start, end = 0, chunk
-1293 500 while start < len(lines):
-1294 501 iteration += 1
-1296 502 for line in lines[start:end]:
-1299 503 for char in ascii:
-1301 504 meta = frequency.setdefault(char, {})
-1303 506 freq = line.count(char)
-1304 508 meta[freq] = meta.get(freq, 0) + 1
-1310 510 for char in frequency:
-1313 511 items = list(frequency[char].items())
-1317 512 if len(items) == 1 and items[0][0] == 0:
-1318 513 continue
-1320 515 best = 0
-1321 516 rest = 0
-1326 517 for i in range(len(items)):
-1338 518 if items[i][1] > items[best][1]:
-1340 519 best = i
-1342 520 rest += items[i][1]
-1347 518 if items[i][1] > items[best][1]:
-1348 519 best = i
-1350 520 rest += items[i][1]
-1354 521 rest -= items[best][1]
-1357 524 modes[char] = (items[best][0], items[best][1] - rest)
-1363 527 total = float(min(chunk * iteration, len(lines)))
-1367 529 consistency = 1.0
-1368 531 threshold = 0.9
-1369 532 while len(delims) == 0 and consistency >= threshold:
-1370 533 for k, v in modes.items():
-1378 534 if v[0] > 0 and v[1] > 0:
-1382 535 if (v[1] / total) >= consistency and (delimiters is None or k in delimiters):
-1388 536 delims[k] = v
-1393 533 for k, v in modes.items():
-1394 537 consistency -= 0.01
-1397 539 if len(delims) == 1:
-1399 540 delim = list(delims.keys())[0]
-1403 541 return (delim, lines[0].count(delim) == lines[0].count(delim + " "))
-1408 544 start = end
-1409 545 end += chunk
-1413 547 if not delims:
-1414 548 return ("", False)
-1417 551 if len(delims) > 1:
-1418 552 for d in self.preferred:
-1419 553 if d in delims:
-1421 554 return (d, lines[0].count(d) == lines[0].count(d + " "))
-1428 558 delim = ""
-1429 559 most = (0, 0)
-1430 560 for k, v in delims.items():
-1437 561 if not delim or v > most or (v == most and k > delim):
-1438 562 delim = k
-1439 563 most = v
-1446 565 return (delim, lines[0].count(delim) == lines[0].count(delim + " "))
-1452 567 def has_header(self, sample: str) -> bool:
-1465 577 rdr = reader(StringIO(sample), self.sniff(sample))
-1479 579 header = next(rdr)  # assume first row is header
-1481 581 columns = len(header)
-1482 582 kinds: dict[int, int | None] = {}  # -1 a number, else the length
-1483 583 for i in range(columns):
-1484 584 kinds[i] = None
-1487 586 checked = 0
-1490 587 for row in rdr:
-1494 589 if checked > 20:
-1495 590 break
-1497 591 checked += 1
-1499 593 if len(row) != columns:
-1500 594 continue  # skip rows that have irregular number of columns
-1503 596 for col in list(kinds.keys()):
-1509 597 kind = -1 if _is_number(row[col]) else len(row[col])
-1514 598 before = kinds[col]
-1517 599 if before is None:  # add new column type
-1518 600 kinds[col] = kind
-1519 601 elif before != kind:
-1520 604 del kinds[col]
-1528 608 votes = 0
-1529 609 for col, column in kinds.items():
-1536 610 if column is None:
-1537 611 votes += 1
-1538 612 elif column >= 0:  # it's a length
-1540 613 votes += 1 if len(header[col]) != column else -1
-1545 615 votes += -1 if _is_number(header[col]) else 1
-1553 609 for col, column in kinds.items():
-1555 617 return votes > 0
-1565 161 def _whole_line(line: str, d: Dialect) -> list[str] | None:
-1569 164 n = len(line)
-1570 165 if n > 0 and line[n - 1] == "\n":
-1571 166 n -= 1
-1572 167 if n > 0 and line[n - 1] == "\r":
-1573 168 n -= 1
-1575 169 elif n > 0 and line[n - 1] == "\r":
-1576 170 n -= 1
-1582 171 body = line[:n]
-1586 172 if not body or d.skipinitialspace or "\n" in body or "\r" in body or n > field_size_limit():
-1612 173 return None
-1615 174 escape = d.escapechar
-1626 175 if escape is not None and escape in body:
-1627 176 return None
-1631 177 quote = d.quotechar
-1642 178 delimiter = d.delimiter
-1654 179 if quote is None or d.quoting == QUOTE_NONE or quote not in body:
-1672 180 return body.split(delimiter)
-1675 181 fields: list[str] = []
-1676 182 at = 0
-1677 183 pair = quote + quote
-1679 184 double = d.doublequote
-1690 185 while True:
-1692 186 if at < n and body[at] == quote:
-1693 188 start = at + 1
-1694 189 end = body.find(quote, start)
-1695 190 doubled = False
-1696 191 while double and 0 <= end < n - 1 and body[end + 1] == quote:
-1698 192 doubled = True
-1699 193 end = body.find(quote, end + 2)
-1701 194 if end < 0 or (end + 1 < n and body[end + 1] != delimiter):
-1702 195 return None
-1704 196 text = body[start:end]
-1705 197 fields.append(text.replace(pair, quote) if doubled else text)
-1706 198 at = end + 1
-1708 200 end = body.find(delimiter, at)
-1709 201 if end < 0:
-1710 202 end = n
-1712 203 fields.append(body[at:end])
-1713 204 at = end
-1715 205 if at >= n:
-1716 206 return fields
-1718 207 at += 1  # the delimiter
-1733 249 def reader(csvfile: Iterable[str], dialect: "str | Dialect" = "excel", *, delimiter: str | None = None,
-1742 254 made = make_dialect(dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace, lineterminator,
-1746 256 how = made.quoting
-1757 257 if how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS or how == QUOTE_NOTNULL:
-1761 259 raise Error("reading with QUOTE_NONNUMERIC, QUOTE_STRINGS or QUOTE_NOTNULL is not supported: a field is a str")
-1767 260 return Reader(csvfile, made)
-1775 315 def _is_str(value: object) -> bool:
-1777 316 return isinstance(value, str)
-1781 620 def _is_number(text: str) -> bool:
-1785 622 try:
-1787 623 float(text)
-l 1786 1788
-1789 625 return False
-l 1789 1791
-1792 622 try:
-1794 626 return True
-1799 629 def _most(counts: dict[str, int]) -> str:
-1801 631 found = ""
-1802 632 largest = 0
-1803 633 for key, n in counts.items():
-1804 634 if n > largest:
-1806 635 found, largest = key, n
-1811 636 return found
-1819 20 import re
-1825 22 from io import StringIO
-1827 25 from ._core import (QUOTE_ALL, QUOTE_MINIMAL, QUOTE_NONE, QUOTE_NONNUMERIC, QUOTE_NOTNULL, QUOTE_STRINGS,
-1828 28 from ._writer import Writer, writer
-1831 40 _START_RECORD, _START_FIELD, _ESCAPED_CHAR, _IN_FIELD = 0, 1, 2, 3
-1839 41 _IN_QUOTED_FIELD, _ESCAPE_IN_QUOTED_FIELD, _QUOTE_IN_QUOTED_FIELD, _EAT_CRNL = 4, 5, 6, 7
-1845 42 _AFTER_ESCAPED_CRNL = 8
-1850 20 import re
+455 90 self.state = _IN_QUOTED_FIELD
+466 91 elif c == d.escapechar:
+478 92 self.state = _ESCAPED_CHAR
+487 93 elif c == " " and d.skipinitialspace:
+508 95 elif c == d.delimiter:
+520 96 self.save()
+522 98 self._add(c)
+523 99 self.state = _IN_FIELD
+531 100 return
+533 101 if state == _ESCAPED_CHAR:
+534 102 if c == "\n" or c == "\r":
+535 103 self._add(c)
+536 104 self.state = _AFTER_ESCAPED_CRNL
+537 105 return
+539 106 self._add("\n" if eol else c)
+540 107 self.state = _IN_FIELD
+541 108 return
+543 109 if state == _AFTER_ESCAPED_CRNL:
+544 110 if eol:
+545 111 return
+547 112 state = _IN_FIELD
+549 113 if state == _IN_FIELD:
+550 114 if c == "\n" or c == "\r" or eol:
+551 115 self.save()
+552 116 self.state = _START_RECORD if eol else _EAT_CRNL
+561 117 elif c == d.escapechar:
+573 118 self.state = _ESCAPED_CHAR
+580 119 elif c == d.delimiter:
+591 120 self.save()
+592 121 self.state = _START_FIELD
+594 123 self._add(c)
+598 124 elif state == _IN_QUOTED_FIELD:
+599 125 if eol:
+607 127 elif c == d.escapechar:
+619 128 self.state = _ESCAPE_IN_QUOTED_FIELD
+625 129 elif c == d.quotechar and d.quoting != QUOTE_NONE:
+651 130 self.state = _QUOTE_IN_QUOTED_FIELD if d.doublequote else _IN_FIELD
+663 132 self._add(c)
+667 133 elif state == _ESCAPE_IN_QUOTED_FIELD:
+668 134 self._add("\n" if eol else c)
+669 135 self.state = _IN_QUOTED_FIELD
+670 136 elif state == _QUOTE_IN_QUOTED_FIELD:
+685 137 if d.quoting != QUOTE_NONE and c == d.quotechar:
+707 138 self._add(c)
+708 139 self.state = _IN_QUOTED_FIELD
+721 140 elif c == d.delimiter:
+732 141 self.save()
+733 142 self.state = _START_FIELD
+734 143 elif c == "\n" or c == "\r" or eol:
+735 144 self.save()
+736 145 self.state = _START_RECORD if eol else _EAT_CRNL
+743 146 elif not d.strict:
+753 147 self._add(c)
+754 148 self.state = _IN_FIELD
+757 150 raise Error(f"'{d.delimiter}' expected after '{d.quotechar}'")
+785 151 elif state == _EAT_CRNL:
+786 152 if c == "\n" or c == "\r":
+787 154 elif eol:
+788 155 self.state = _START_RECORD
+793 157 raise Error("new-line character seen in unquoted field - do you need to open the file with "
+807 213 def __init__(self, lines: Iterable[str], dialect: Dialect) -> None:
+809 214 self._lines = iter(lines)
+811 215 self._parser = _Parser(dialect)
+812 216 self.dialect = dialect
+813 217 self.line_num = 0
+817 219 def __iter__(self) -> "Reader":
+819 220 return self
+823 222 def __next__(self) -> list[str]:
+827 223 parser = self._parser
+828 224 dialect = self.dialect
+831 225 parser.reset()
+832 226 while True:
+833 227 line = next(self._lines, None)
+835 228 if line is None:
+836 229 if parser.size or parser.state == _IN_QUOTED_FIELD:
+839 230 if dialect.strict:
+850 231 raise Error("unexpected end of data")
+853 232 parser.save()
+854 233 fields = parser.fields
+855 234 parser.reset()
+856 235 return fields
+859 236 raise StopIteration
+861 237 self.line_num += 1
+862 238 if parser.state == _START_RECORD:
+863 239 whole = _whole_line(line, dialect)
+865 240 if whole is not None:
+866 241 return whole
+870 242 for c in line:
+873 243 parser.process(c)
+876 244 parser.process("")  # the end of the line
+877 245 if parser.state == _START_RECORD:
+878 246 return parser.fields
+886 222 def __next__(self) -> list[str]:
+898 266 def __init__(self, f: Iterable[str], fieldnames: list[str] | None = None, restval: str | None = None,
+908 271 self._fieldnames: list[str] | None = None if fieldnames is None else list(fieldnames)
+911 272 self.restval = restval
+916 273 self.reader = reader(f, dialect, delimiter=delimiter, quotechar=quotechar, escapechar=escapechar,
+919 276 self.line_num = 0
+923 279 def fieldnames(self) -> list[str] | None:
+928 280 if self._fieldnames is None:
+930 281 self._fieldnames = next(self.reader, None)
+936 282 self.line_num = self.reader.line_num
+937 283 return self._fieldnames
+941 285 def __iter__(self) -> "DictReader":
+943 286 return self
+947 288 def __next__(self) -> dict[str, str]:
+954 289 if self.line_num == 0:
+955 290 _ = self.fieldnames  # read for its effect
+957 291 row = next(self.reader)
+958 292 self.line_num = self.reader.line_num
+959 294 while not row:
+960 295 row = next(self.reader)
+962 296 names = self.fieldnames
+963 297 assert names is not None
+966 298 if len(row) > len(names):
+969 300 raise Error(f"line {self.line_num} has {len(row)} fields, {len(names)} expected: "
+976 302 restval = self.restval
+977 303 if len(row) < len(names) and restval is None:
+980 305 raise Error(f"line {self.line_num} has {len(row)} fields, {len(names)} expected: pass restval")
+986 306 d: dict[str, str] = {}
+992 307 for i in range(len(names)):
+1005 308 if i < len(row):
+1006 309 d[names[i]] = row[i]
+1007 310 elif restval is not None:
+1008 311 d[names[i]] = restval
+1016 308 if i < len(row):
+1017 309 d[names[i]] = row[i]
+1018 310 elif restval is not None:
+1019 311 d[names[i]] = restval
+1024 312 return d
+1028 288 def __next__(self) -> dict[str, str]:
+1034 381 def __init__(self) -> None:
+1036 383 self.preferred: list[str] = [",", "\t", ";", " ", ":"]
+1041 385 def sniff(self, sample: str, delimiters: str | None = None) -> Dialect:
+1046 389 quotechar, doublequote, delimiter, skipinitialspace = self._guess_quote_and_delimiter(sample, delimiters)
+1048 390 if not delimiter:
+1050 391 delimiter, skipinitialspace = self._guess_delimiter(sample, delimiters)
+1056 393 if not delimiter:
+1058 394 raise Error("Could not determine delimiter")
+1062 396 dialect = Dialect()
+1063 397 dialect.lineterminator = "\r\n"
+1065 398 dialect.quoting = QUOTE_MINIMAL
+1067 399 dialect.doublequote = doublequote
+1069 400 dialect.delimiter = delimiter
+1071 402 dialect.quotechar = quotechar or '"'
+1074 403 dialect.skipinitialspace = skipinitialspace
+1076 404 return dialect
+1089 406 def _guess_quote_and_delimiter(self, data: str, delimiters: str | None) -> tuple[str, bool, str, bool]:
+1094 417 matches: list[re.Match[str]] = []
+1095 418 delimited = False  # the pattern found has a delimiter
+1096 419 spaced = False
+1105 420 for restr in [r'(?P<delim>[^\w\n"\'])(?P<space> ?)(?P<quote>["\']).*?(?P=quote)(?P=delim)',  # ,".*?",
+1113 424 regexp = re.compile(restr, re.DOTALL | re.MULTILINE)
+1119 425 matches = list(regexp.finditer(data))
+l 1125 1129
+l 1130 1131
+1133 426 if matches:
+1134 427 delimited = "delim" in regexp.groupindex
+1135 428 spaced = "space" in regexp.groupindex
+1136 429 break
+1141 431 if not matches:
+1142 433 return ("", False, "", False)
+1144 434 quotes: dict[str, int] = {}
+1145 435 delims: dict[str, int] = {}
+1146 436 spaces = 0
+1147 437 for m in matches:
+1149 438 key = str(m.group("quote"))
+1152 439 if key:
+1153 440 quotes[key] = quotes.get(key, 0) + 1
+1155 441 if not delimited:
+1156 442 continue
+1159 443 key = str(m.group("delim"))
+1162 444 if key and (delimiters is None or key in delimiters):
+1163 445 delims[key] = delims.get(key, 0) + 1
+1165 446 if not spaced:
+1166 447 continue
+1170 448 if m.group("space"):
+1175 449 spaces += 1
+1179 451 quotechar = _most(quotes)
+1181 453 skipinitialspace = False
+1182 454 delim = ""
+1183 455 if delims:
+1184 456 delim = _most(delims)
+1186 457 skipinitialspace = delims[delim] == spaces
+1189 458 if delim == "\n":  # most likely a file with a single column
+1190 459 delim = ""
+1194 463 d = re.escape(delim)
+1195 464 q = quotechar
+1196 465 dq_regexp = re.compile(rf"(({d})|^)\W*{q}[^{d}\n]*{q}[^{d}\n]*{q}\W*(({d})|$)", re.MULTILINE)
+1203 467 doublequote = dq_regexp.search(data) is not None
+1207 469 return (quotechar, doublequote, delim, skipinitialspace)
+1226 471 def _guess_delimiter(self, data: str, delimiters: str | None) -> tuple[str, bool]:
+1230 489 lines = [line for line in data.split("\n") if line]
+1253 491 ascii = [chr(c) for c in range(127)]  # 7-bit ASCII
+1263 494 chunk = min(10, len(lines))
+1264 495 iteration = 0
+1265 496 frequency: dict[str, dict[int, int]] = {}
+1266 497 modes: dict[str, tuple[int, int]] = {}
+1267 498 delims: dict[str, tuple[int, int]] = {}
+1268 499 start, end = 0, chunk
+1273 500 while start < len(lines):
+1274 501 iteration += 1
+1276 502 for line in lines[start:end]:
+1279 503 for char in ascii:
+1281 504 meta = frequency.setdefault(char, {})
+1283 506 freq = line.count(char)
+1284 508 meta[freq] = meta.get(freq, 0) + 1
+1290 510 for char in frequency:
+1293 511 items = list(frequency[char].items())
+1297 512 if len(items) == 1 and items[0][0] == 0:
+1298 513 continue
+1300 515 best = 0
+1301 516 rest = 0
+1306 517 for i in range(len(items)):
+1318 518 if items[i][1] > items[best][1]:
+1320 519 best = i
+1322 520 rest += items[i][1]
+1327 518 if items[i][1] > items[best][1]:
+1328 519 best = i
+1330 520 rest += items[i][1]
+1334 521 rest -= items[best][1]
+1337 524 modes[char] = (items[best][0], items[best][1] - rest)
+1343 527 total = float(min(chunk * iteration, len(lines)))
+1347 529 consistency = 1.0
+1348 531 threshold = 0.9
+1349 532 while len(delims) == 0 and consistency >= threshold:
+1350 533 for k, v in modes.items():
+1358 534 if v[0] > 0 and v[1] > 0:
+1362 535 if (v[1] / total) >= consistency and (delimiters is None or k in delimiters):
+1368 536 delims[k] = v
+1373 533 for k, v in modes.items():
+1374 537 consistency -= 0.01
+1377 539 if len(delims) == 1:
+1379 540 delim = list(delims.keys())[0]
+1383 541 return (delim, lines[0].count(delim) == lines[0].count(delim + " "))
+1388 544 start = end
+1389 545 end += chunk
+1393 547 if not delims:
+1394 548 return ("", False)
+1397 551 if len(delims) > 1:
+1398 552 for d in self.preferred:
+1399 553 if d in delims:
+1401 554 return (d, lines[0].count(d) == lines[0].count(d + " "))
+1408 558 delim = ""
+1409 559 most = (0, 0)
+1410 560 for k, v in delims.items():
+1417 561 if not delim or v > most or (v == most and k > delim):
+1418 562 delim = k
+1419 563 most = v
+1426 565 return (delim, lines[0].count(delim) == lines[0].count(delim + " "))
+1432 567 def has_header(self, sample: str) -> bool:
+1445 577 rdr = reader(StringIO(sample), self.sniff(sample))
+1459 579 header = next(rdr)  # assume first row is header
+1461 581 columns = len(header)
+1462 582 kinds: dict[int, int | None] = {}  # -1 a number, else the length
+1463 583 for i in range(columns):
+1464 584 kinds[i] = None
+1467 586 checked = 0
+1470 587 for row in rdr:
+1474 589 if checked > 20:
+1475 590 break
+1477 591 checked += 1
+1479 593 if len(row) != columns:
+1480 594 continue  # skip rows that have irregular number of columns
+1483 596 for col in list(kinds.keys()):
+1489 597 kind = -1 if _is_number(row[col]) else len(row[col])
+1494 598 before = kinds[col]
+1497 599 if before is None:  # add new column type
+1498 600 kinds[col] = kind
+1499 601 elif before != kind:
+1500 604 del kinds[col]
+1508 608 votes = 0
+1509 609 for col, column in kinds.items():
+1516 610 if column is None:
+1517 611 votes += 1
+1518 612 elif column >= 0:  # it's a length
+1520 613 votes += 1 if len(header[col]) != column else -1
+1525 615 votes += -1 if _is_number(header[col]) else 1
+1533 609 for col, column in kinds.items():
+1535 617 return votes > 0
+1545 161 def _whole_line(line: str, d: Dialect) -> list[str] | None:
+1549 164 n = len(line)
+1550 165 if n > 0 and line[n - 1] == "\n":
+1551 166 n -= 1
+1552 167 if n > 0 and line[n - 1] == "\r":
+1553 168 n -= 1
+1555 169 elif n > 0 and line[n - 1] == "\r":
+1556 170 n -= 1
+1562 171 body = line[:n]
+1566 172 if not body or d.skipinitialspace or "\n" in body or "\r" in body or n > field_size_limit():
+1591 173 return None
+1594 174 escape = d.escapechar
+1604 175 if escape is not None and escape in body:
+1605 176 return None
+1609 177 quote = d.quotechar
+1619 178 delimiter = d.delimiter
+1630 179 if quote is None or d.quoting == QUOTE_NONE or quote not in body:
+1647 180 return body.split(delimiter)
+1650 181 fields: list[str] = []
+1651 182 at = 0
+1652 183 pair = quote + quote
+1654 184 double = d.doublequote
+1664 185 while True:
+1666 186 if at < n and body[at] == quote:
+1667 188 start = at + 1
+1668 189 end = body.find(quote, start)
+1669 190 doubled = False
+1670 191 while double and 0 <= end < n - 1 and body[end + 1] == quote:
+1672 192 doubled = True
+1673 193 end = body.find(quote, end + 2)
+1675 194 if end < 0 or (end + 1 < n and body[end + 1] != delimiter):
+1676 195 return None
+1678 196 text = body[start:end]
+1679 197 fields.append(text.replace(pair, quote) if doubled else text)
+1680 198 at = end + 1
+1682 200 end = body.find(delimiter, at)
+1683 201 if end < 0:
+1684 202 end = n
+1686 203 fields.append(body[at:end])
+1687 204 at = end
+1689 205 if at >= n:
+1690 206 return fields
+1692 207 at += 1  # the delimiter
+1707 249 def reader(csvfile: Iterable[str], dialect: "str | Dialect" = "excel", *, delimiter: str | None = None,
+1716 254 made = make_dialect(dialect, delimiter, quotechar, escapechar, doublequote, skipinitialspace, lineterminator,
+1720 256 how = made.quoting
+1730 257 if how == QUOTE_NONNUMERIC or how == QUOTE_STRINGS or how == QUOTE_NOTNULL:
+1734 259 raise Error("reading with QUOTE_NONNUMERIC, QUOTE_STRINGS or QUOTE_NOTNULL is not supported: a field is a str")
+1740 260 return Reader(csvfile, made)
+1748 315 def _is_str(value: object) -> bool:
+1750 316 return isinstance(value, str)
+1754 620 def _is_number(text: str) -> bool:
+1758 622 try:
+1760 623 float(text)
+l 1759 1761
+1762 625 return False
+l 1762 1764
+1765 622 try:
+1767 626 return True
+1772 629 def _most(counts: dict[str, int]) -> str:
+1774 631 found = ""
+1775 632 largest = 0
+1777 633 for key, n in counts.items():
+1778 634 if n > largest:
+1780 635 found, largest = key, n
+1785 636 return found
+1793 20 import re
+1799 22 from io import StringIO
+1801 25 from ._core import (QUOTE_ALL, QUOTE_MINIMAL, QUOTE_NONE, QUOTE_NONNUMERIC, QUOTE_NOTNULL, QUOTE_STRINGS,
+1802 28 from ._writer import Writer, writer
+1805 40 _START_RECORD, _START_FIELD, _ESCAPED_CHAR, _IN_FIELD = 0, 1, 2, 3
+1813 41 _IN_QUOTED_FIELD, _ESCAPE_IN_QUOTED_FIELD, _QUOTE_IN_QUOTED_FIELD, _EAT_CRNL = 4, 5, 6, 7
+1819 42 _AFTER_ESCAPED_CRNL = 8
+1824 20 import re
 file std_csv_sniffer.cppm std_csv_sniffer.py
 55 6 class Pipes(csv.Dialect):
 76 14 class Semi(csv.excel):
@@ -5667,83 +5667,83 @@ file std_csv_sniffer.impl.cpp std_csv_sniffer.py
 136 38 print(r.line_num)
 138 39 for row in r:
 143 40 print(row, r.line_num, r.dialect.delimiter)
-163 41 print(list(csv.reader(["a|b"], Pipes())), list(csv.reader(["a; b"], Semi())), list(csv.reader(["a;b"], delimiter=";")))
-213 42 csv.register_dialect("pipes", delimiter="|", lineterminator="\n")
-218 43 csv.register_dialect("semi", delimiter=";", skipinitialspace=True, lineterminator="!")
-226 44 print(sorted(csv.list_dialects()), csv.get_dialect("semi").delimiter, csv.get_dialect("semi").lineterminator == "!")
-259 45 out = Out()
-260 46 for dialect in ["excel", "excel-tab", "unix", "pipes"]:
-264 47 csv.writer(out, dialect).writerow(["a", "b c", 'd"e', "f|g", ""])
-278 48 csv.writer(out, Semi()).writerow(["a", "b;c"])
-288 49 csv.writer(out, csv.unix_dialect()).writerow(["x"])
-297 50 w = csv.DictWriter(out, ["k", "v"], dialect=csv.excel_tab())
-304 51 w.writeheader()
-305 52 w.writerow({"k": "1", "v": "2"})
-306 53 print(repr(out.text))
-307 54 d = csv.DictReader(["a,b", "1,2", "", "3,4"])
-316 55 print(d.fieldnames, d.line_num)
-320 56 for item in d:
-324 57 print(item, d.line_num)
-327 58 empty = csv.DictReader([])
-336 59 print(empty.fieldnames, list(empty))
-348 60 named = csv.DictReader(["1|2"], ["x", "y"], dialect=Pipes())
-357 61 print(next(named), next(named, {}))
-362 62 for bad in ["", "ab"]:
-365 63 try:
-366 64 csv.reader([], delimiter=bad)
-l 366 372
-374 66 print(e)
-l 373 376
-379 67 sniffer = csv.Sniffer()
-383 68 for sample in SAMPLES:
-387 69 try:
-389 70 found = sniffer.sniff(sample)
-395 71 print(repr(sample), repr(found.delimiter), repr(found.quotechar), found.doublequote,
+162 41 print(list(csv.reader(["a|b"], Pipes())), list(csv.reader(["a; b"], Semi())), list(csv.reader(["a;b"], delimiter=";")))
+208 42 csv.register_dialect("pipes", delimiter="|", lineterminator="\n")
+213 43 csv.register_dialect("semi", delimiter=";", skipinitialspace=True, lineterminator="!")
+221 44 print(sorted(csv.list_dialects()), csv.get_dialect("semi").delimiter, csv.get_dialect("semi").lineterminator == "!")
+252 45 out = Out()
+253 46 for dialect in ["excel", "excel-tab", "unix", "pipes"]:
+257 47 csv.writer(out, dialect).writerow(["a", "b c", 'd"e', "f|g", ""])
+271 48 csv.writer(out, Semi()).writerow(["a", "b;c"])
+281 49 csv.writer(out, csv.unix_dialect()).writerow(["x"])
+290 50 w = csv.DictWriter(out, ["k", "v"], dialect=csv.excel_tab())
+297 51 w.writeheader()
+298 52 w.writerow({"k": "1", "v": "2"})
+299 53 print(repr(out.text))
+300 54 d = csv.DictReader(["a,b", "1,2", "", "3,4"])
+309 55 print(d.fieldnames, d.line_num)
+313 56 for item in d:
+317 57 print(item, d.line_num)
+320 58 empty = csv.DictReader([])
+329 59 print(empty.fieldnames, list(empty))
+341 60 named = csv.DictReader(["1|2"], ["x", "y"], dialect=Pipes())
+350 61 print(next(named), next(named, {}))
+355 62 for bad in ["", "ab"]:
+358 63 try:
+359 64 csv.reader([], delimiter=bad)
+l 359 365
+367 66 print(e)
+l 366 369
+372 67 sniffer = csv.Sniffer()
+376 68 for sample in SAMPLES:
+380 69 try:
+382 70 found = sniffer.sniff(sample)
+388 71 print(repr(sample), repr(found.delimiter), repr(found.quotechar), found.doublequote,
+428 72 found.skipinitialspace, found.lineterminator == "\r\n", found.quoting)
+437 71 print(repr(sample), repr(found.delimiter), repr(found.quotechar), found.doublequote,
 438 72 found.skipinitialspace, found.lineterminator == "\r\n", found.quoting)
-448 71 print(repr(sample), repr(found.delimiter), repr(found.quotechar), found.doublequote,
-449 72 found.skipinitialspace, found.lineterminator == "\r\n", found.quoting)
-461 71 print(repr(sample), repr(found.delimiter), repr(found.quotechar), found.doublequote,
-463 72 found.skipinitialspace, found.lineterminator == "\r\n", found.quoting)
-473 71 print(repr(sample), repr(found.delimiter), repr(found.quotechar), found.doublequote,
-476 73 print(list(csv.reader(sample.split("\n"), found)))
-497 74 print(sniffer.has_header(sample))
-l 388 499
-501 76 print(repr(sample), e)
-l 500 504
-506 78 print(repr(sample), e)
-l 505 509
-510 80 print("stop")
-l 510 511
-514 81 try:
-516 82 print(sniffer.sniff("a,b;c\n1,2;3\n4,5;6\n", ";").delimiter)
-l 515 533
-535 84 print(e)
-l 534 537
-539 86 state = 3
-540 87 pieces = ["a", "1", ",", ";", "\t", " ", "|", ":", "\"", "'", "\n", "\n", "b", "."]
-559 88 for n in range(120):
-562 89 sample = ""
-563 90 for k in range(n % 40 + 1):
-566 91 state = (state * 1103515245 + 12345) % 2147483648
-568 92 sample += pieces[(state >> 16) % len(pieces)]
-576 93 try:
-578 94 found = sniffer.sniff(sample)
-583 95 print(n, repr(found.delimiter), repr(found.quotechar), found.doublequote, found.skipinitialspace)
-639 96 print(sniffer.has_header(sample))
-642 97 print(list(csv.reader(sample.split("\n"), found)))
-l 577 662
-664 99 print(n, e)
-l 663 666
-668 101 print(n, e)
-l 667 670
-672 103 print(n, e)
-l 671 674
-675 105 print("stop")
-l 675 676
-f 94 679 36 main
-682 3 import csv
-687 11 quoting = csv.QUOTE_MINIMAL
-690 28 SAMPLES = [
-711 108 main()
-f 683 712 1 <module>
-716 3 import csv
+449 71 print(repr(sample), repr(found.delimiter), repr(found.quotechar), found.doublequote,
+451 72 found.skipinitialspace, found.lineterminator == "\r\n", found.quoting)
+460 71 print(repr(sample), repr(found.delimiter), repr(found.quotechar), found.doublequote,
+463 73 print(list(csv.reader(sample.split("\n"), found)))
+483 74 print(sniffer.has_header(sample))
+l 381 485
+487 76 print(repr(sample), e)
+l 486 490
+492 78 print(repr(sample), e)
+l 491 495
+496 80 print("stop")
+l 496 497
+500 81 try:
+502 82 print(sniffer.sniff("a,b;c\n1,2;3\n4,5;6\n", ";").delimiter)
+l 501 518
+520 84 print(e)
+l 519 522
+524 86 state = 3
+525 87 pieces = ["a", "1", ",", ";", "\t", " ", "|", ":", "\"", "'", "\n", "\n", "b", "."]
+544 88 for n in range(120):
+547 89 sample = ""
+548 90 for k in range(n % 40 + 1):
+551 91 state = (state * 1103515245 + 12345) % 2147483648
+553 92 sample += pieces[(state >> 16) % len(pieces)]
+561 93 try:
+563 94 found = sniffer.sniff(sample)
+568 95 print(n, repr(found.delimiter), repr(found.quotechar), found.doublequote, found.skipinitialspace)
+619 96 print(sniffer.has_header(sample))
+622 97 print(list(csv.reader(sample.split("\n"), found)))
+l 562 641
+643 99 print(n, e)
+l 642 645
+647 101 print(n, e)
+l 646 649
+651 103 print(n, e)
+l 650 653
+654 105 print("stop")
+l 654 655
+f 94 658 36 main
+661 3 import csv
+666 11 quoting = csv.QUOTE_MINIMAL
+669 28 SAMPLES = [
+690 108 main()
+f 662 691 1 <module>
+695 3 import csv

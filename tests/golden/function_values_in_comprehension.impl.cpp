@@ -79,7 +79,7 @@ Int lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 35, Int);
 
-    // L35: index(xs, 2))]
+    // L35: index(xs, 2)
     Int index_1 = function_values_in_comprehension::index(xs, 2);  SNK_CHECK(35);
     return index_1;
 }
@@ -88,7 +88,7 @@ Int lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 36, Int);
 
-    // L36: index(xs, 1)) for _ in range(2)] + [Task(lambda: parse("6")), Task(lambda: parse("x"))]
+    // L36: index(xs, 1)
     Int index_1 = function_values_in_comprehension::index(xs, 1);  SNK_CHECK(36);
     return index_1;
 }
@@ -97,7 +97,7 @@ Int lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 36, Int);
 
-    // L36: parse("6")), Task(lambda: parse("x"))]
+    // L36: parse("6")
     Int parse_1 = function_values_in_comprehension::parse("6");  SNK_CHECK(36);
     return parse_1;
 }
@@ -106,7 +106,7 @@ Int lambda_closure_3::operator()()
 {
     SNK_DEF("<lambda>", 36, Int);
 
-    // L36: parse("x"))]
+    // L36: parse("x")
     Int parse_1 = function_values_in_comprehension::parse("x");  SNK_CHECK(36);
     return parse_1;
 }
@@ -137,7 +137,6 @@ void main()
     // L37: print([result(t) for t in tasks])
     list<str> comp_2;  SNK_KEEP(comp_2);
     for (Task* t : tasks) {  SNK_KEEP(t); SNK_GC_POLL(37);
-        // L37: [result(t) for t in tasks])
         str result_2 = function_values_in_comprehension::result(t);  SNK_CHECK(37);
         comp_2.append(result_2);
     }

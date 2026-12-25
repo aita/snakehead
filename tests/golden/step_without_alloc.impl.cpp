@@ -426,7 +426,6 @@ void main()
     // L216: print([x.k for x in derived])
     list<Int> comp_2;  SNK_KEEP(comp_2);
     for (Derived* x : derived) {  SNK_KEEP(x); SNK_GC_POLL(216);
-        // L216: [x.k for x in derived])
         SNK_REQUIRE(py::field_set_ok(x, &Base::fields_set_, 0, "k"), 216);
         comp_2.append(py::get_field(x, &Base::k, &Base::fields_set_, 0, "k"));
     }
@@ -445,7 +444,6 @@ void main()
     // L218: print([x.k for x in below])
     list<Int> comp_4;  SNK_KEEP(comp_4);
     for (Below* x_2 : below) {  SNK_KEEP(x_2); SNK_GC_POLL(218);
-        // L218: [x.k for x in below])
         SNK_REQUIRE(py::field_set_ok(x_2, &Base::fields_set_, 0, "k"), 218);
         comp_4.append(py::get_field(x_2, &Base::k, &Base::fields_set_, 0, "k"));
     }

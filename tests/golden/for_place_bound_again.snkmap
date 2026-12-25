@@ -70,9 +70,9 @@ f 178 191 72 of_module
 194 81 def main() -> None:
 205 82 print(World(3000).run(), World(8).big())
 211 83 print(Pile([str(i) * 3 for i in range(9)]).walk())
-221 84 print(local(), numbered(), keys(), of_module())
-f 195 226 81 main
-229 69 shared = [Node(i) for i in range(1, 9)]
-f 230 245 1 <module>
-268 81 def main() -> None:
-273 88 main()
+220 84 print(local(), numbered(), keys(), of_module())
+f 195 225 81 main
+228 69 shared = [Node(i) for i in range(1, 9)]
+f 229 244 1 <module>
+267 81 def main() -> None:
+272 88 main()

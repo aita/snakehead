@@ -167,7 +167,6 @@ void main()
     {
         auto&& held_3 = list<Int>{0, 1, 31, 32, 63, 64, 200};  SNK_KEEP(held_3);
         for (Int n : held_3) {  SNK_KEEP(n); SNK_GC_POLL(63);
-            // L63: [shifted(5, n) for n in (0, 1, 31, 32, 63, 64, 200)], shifted(-(2**70) - 1, 3))
             Int shifted_1 = int_low_bits::shifted(5, n);  SNK_CHECK(63);
             comp.append(shifted_1);
         }
@@ -197,7 +196,6 @@ void main()
     for (std::int64_t ZuZu70_13 = 0; ZuZu70_13 < 1000; ) {  SNK_GC_POLL(70);
         const std::int64_t ZuZu70_13_end_1 = py::range_block_end(ZuZu70_13, 1000, 1);
         for (; ZuZu70_13 < ZuZu70_13_end_1; ZuZu70_13++) {  SNK_GC();
-            // L70: xs[rng.below(len(xs))] for _ in range(1000)), rng.state)
             Int below_1 = rng->below(py::len(xs));  SNK_CHECK(70);
             Int item_1{};
             SNK_REQUIRE(xs.item(below_1, item_1), 70);
@@ -218,7 +216,6 @@ void main()
                 &py::bigint::Big::gc_type, 3, -3, {0u, 0u, 32u}};
                 return py::bigint::constant_int(k); }())};  SNK_KEEP(held_4);
         for (Int n_2 : held_4) {  SNK_KEEP(n_2); SNK_GC_POLL(71);
-            // L71: [rng.below(n) for n in (1, -7, 2**40, 2**65, -(2**65))])
             Int below_2 = rng->below(n_2);  SNK_CHECK(71);
             comp_2.append(below_2);
         }

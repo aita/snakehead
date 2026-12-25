@@ -41,7 +41,6 @@ P* make(const py::Descriptor* t, Int v)
         tcall_value = py::init(py::make<P>(), py::box(tcall_arg0));
                 SNK_KEEP(tcall_value); SNK_GC();
     } else {
-        // L12: t(v)
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(
                 str(

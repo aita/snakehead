@@ -118,6 +118,7 @@ void main()
                     (Part*) p_2, (list<Strict*>) strict, (list<Int>) comp_2, (Strict*) s,
                     (Int) snk_u, (Int) sum_of_comp, (Part*) p_3, (Int) sum_of_comp_2, (Part*) p_4);
     Part* p;
+    // L51: for name, size in [("a", 1), ("b", -1), ("s1", 3), ("s2", 30), ("c", 2)]:
     {
         auto&& held = list<std::pair<str, Int>>{std::pair<str, Int>{"a", 1},
                 std::pair<str, Int>{"b", -1}, std::pair<str, Int>{"s1", 3},

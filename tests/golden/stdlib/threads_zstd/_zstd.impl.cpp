@@ -775,12 +775,10 @@ std::pair<bytes, bytes> _samples(Iterator<bytes>* samples, str empty)
     Any snk_u_1 = py::box(py::bytes_literal<"">());  SNK_KEEP(snk_u_1);
     list<Any> comp_2;  SNK_KEEP(comp_2);
     Any sample_2;  SNK_KEEP(sample_2);
-    // L295: [len(sample).to_bytes(8, "little") for sample in each])
     Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {each}));
             SNK_DROP(empty, generator_1, comp, sample); SNK_CHECK(295);
     Iterator<Any>* generator_2 = tmp_3;  SNK_KEEP(generator_2);
     while (generator_2->next(sample_2)) {  SNK_KEEP(sample_2);
-        // L295: [len(sample).to_bytes(8, "little") for sample in each])
         Int tmp_4 = py::dyn::len(sample_2);  SNK_CHECK(295);
         Any snk_u = py::box(tmp_4);  SNK_KEEP(snk_u);
         Any tmp_5 = py::dyn::callmethod(site_to_bytes_1, snk_u,
@@ -936,6 +934,7 @@ void _set_options(Any stream, dict<Int, Int> options)
     Any value = py::dyn::unbound();  SNK_CHECK(426);
             SNK_ROOTS_IN(py::ctx(), stream, options, key, value, (py::shadow::ErasedWide) held,
                     (py::shadow::ErasedWide) held_2);
+    // L426: for key, value in options.items():
     {
         auto held = options.items();  SNK_KEEP(held);
         for (auto held_2 : held) {  SNK_KEEP(held_2);

@@ -46,14 +46,14 @@ f 86 131 27 near
 145 43 for xs in lists:
 146 44 for i in (0, 1, 2, 3, -1, -2, -3, -4, far, -far, -far - 1, far + 1, 10**30, -(10**30)):
 159 45 print(i, at(xs, i), put(list(xs), i), part([(x, f"<{x}>") for x in xs], i))
-171 46 for k in range(-4, 5):
-175 47 print(k, at(xs, k), end=" ")
-179 48 print()
-182 49 ys = [0, 1, 0, 0, 3, 0]
-184 50 print([near(ys, i, {2: 2, 4: 1, 1: 7}) for i in range(len(ys))])
-217 51 try:
-218 52 near(ys, 6, {})
-l 218 219
-221 54 print(e)
-l 220 223
-f 135 224 40 main
+170 46 for k in range(-4, 5):
+174 47 print(k, at(xs, k), end=" ")
+178 48 print()
+181 49 ys = [0, 1, 0, 0, 3, 0]
+183 50 print([near(ys, i, {2: 2, 4: 1, 1: 7}) for i in range(len(ys))])
+213 51 try:
+214 52 near(ys, 6, {})
+l 214 215
+217 54 print(e)
+l 216 219
+f 135 220 40 main

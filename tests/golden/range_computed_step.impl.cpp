@@ -491,28 +491,22 @@ void snk_h_top()
             list<Int> down_1 = range_computed_step::down(a_2, b_2, k_2);
                     SNK_KEEP(down_1); SNK_CHECK(55);
             list<Int> comp;  SNK_KEEP(comp);
-            // L56: [i * i for i in range(a, b, k)],
             Int a_3 = range_computed_step::a;  SNK_KEEP(a_3);
             Int part_range_start_2 = a_3;  SNK_KEEP(part_range_start_2);
-            // L56: [i * i for i in range(a, b, k)],
             Int b_3 = range_computed_step::b;  SNK_KEEP(b_3);
             Int part_range_stop_2 = b_3;  SNK_KEEP(part_range_stop_2);
-            // L56: [i * i for i in range(a, b, k)],
             Int k_3 = range_computed_step::k;  SNK_KEEP(k_3);
             Int part_range_step_2 = k_3;  SNK_KEEP(part_range_step_2);
             if (part_range_step_2 == 0) {
-                // L56: [i * i for i in range(a, b, k)],
                 SNK_RAISE(py::exception_with<ValueError>(
                         py::box(str("range() arg 3 must not be zero"))), 56);
             }
-            // L56: [i * i for i in range(a, b, k)],
             Int floordiv_1{};
             SNK_REQUIRE(py::own::floordiv<1>(
                     py::own::sub<1>(py::own::add<1>(part_range_stop_2 - part_range_start_2,
                     part_range_step_2), part_range_step_2 > 0 ? Int(1) : Int(0 - 1)),
                     part_range_step_2, floordiv_1), 56);  SNK_KEEP(floordiv_1);
             Int part_range_count_2 = floordiv_1;  SNK_KEEP(part_range_count_2);
-            // L56: [i * i for i in range(a, b, k)],
             Int part_range_at_56_24_from_1 = Int(0);  SNK_KEEP(part_range_at_56_24_from_1);
             Int part_range_at_56_24_to_1 = part_range_count_2;  SNK_KEEP(part_range_at_56_24_to_1);
             std::int64_t part_range_at_56_24_a_1 = 0;
@@ -533,7 +527,6 @@ void snk_h_top()
                     range_computed_step::i = py::stored_global<Int>(
                             py::own::add<2>(part_range_start_2,
                             part_range_at_56_24_big_1 * part_range_step_2));
-                    // L56: [i * i for i in range(a, b, k)],
                     Int i_3 = range_computed_step::i;
                     Int i_4 = range_computed_step::i;
                     comp.append(i_3 * i_4);
@@ -548,7 +541,6 @@ void snk_h_top()
                         range_computed_step::i = py::stored_global<Int>(
                                 py::own::add<2>(part_range_start_2,
                                 Int(part_range_at_56_24) * part_range_step_2));
-                        // L56: [i * i for i in range(a, b, k)],
                         Int i_5 = range_computed_step::i;
                         Int i_6 = range_computed_step::i;
                         comp.append(i_5 * i_6);
@@ -556,29 +548,23 @@ void snk_h_top()
                 }
             }
             Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-            // L57: (i for i in range(a, b, k)),
             Int a_4 = range_computed_step::a;  SNK_KEEP(a_4);
             Int part_range_start_3 = a_4;  SNK_KEEP(part_range_start_3);
-            // L57: (i for i in range(a, b, k)),
             Int b_4 = range_computed_step::b;  SNK_KEEP(b_4);
             Int part_range_stop_3 = b_4;  SNK_KEEP(part_range_stop_3);
-            // L57: (i for i in range(a, b, k)),
             Int k_4 = range_computed_step::k;  SNK_KEEP(k_4);
             Int part_range_step_3 = k_4;  SNK_KEEP(part_range_step_3);
             if (part_range_step_3 == 0) {
-                // L57: (i for i in range(a, b, k)),
                 SNK_RAISE(py::exception_with<ValueError>(
                         py::box(str("range() arg 3 must not be zero"))), 57);
             }
                     SNK_DROP(values_1);
-            // L57: (i for i in range(a, b, k)),
             Int floordiv_2{};
             SNK_REQUIRE(py::own::floordiv<1>(
                     py::own::sub<1>(py::own::add<1>(part_range_stop_3 - part_range_start_3,
                     part_range_step_3), part_range_step_3 > 0 ? Int(1) : Int(0 - 1)),
                     part_range_step_3, floordiv_2), 57);
             Int part_range_count_3 = floordiv_2;
-            // L57: (i for i in range(a, b, k)),
             Int part_range_at_57_23_from_1 = Int(0);  SNK_KEEP(part_range_at_57_23_from_1);
             Int part_range_at_57_23_to_1 = part_range_count_3;  SNK_KEEP(part_range_at_57_23_to_1);
             std::int64_t part_range_at_57_23_a_1 = 0;
@@ -599,7 +585,6 @@ void snk_h_top()
                     range_computed_step::i = py::stored_global<Int>(
                             py::own::add<2>(part_range_start_3,
                             part_range_at_57_23_big_1 * part_range_step_3));
-                    // L57: i for i in range(a, b, k)),
                     Int i_7 = range_computed_step::i;
                     sum_of_comp += i_7;  SNK_KEEP(sum_of_comp);
                 }
@@ -613,7 +598,6 @@ void snk_h_top()
                         range_computed_step::i = py::stored_global<Int>(
                                 py::own::add<2>(part_range_start_3,
                                 Int(part_range_at_57_23) * part_range_step_3));
-                        // L57: i for i in range(a, b, k)),
                         Int i_8 = range_computed_step::i;
                         sum_of_comp += i_8;  SNK_KEEP(sum_of_comp);
                     }
@@ -638,7 +622,6 @@ void snk_h_top()
     std::int64_t part_range_stop_4 = 4;
     Int part_range_step_4 = range_computed_step::size;  SNK_KEEP(part_range_step_4);
     if (part_range_step_4 == 0) {
-        // L59: [(i, j) for i in range(0, 4, size) for j in range(i, 4, i + 1)])
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("range() arg 3 must not be zero"))),
                 59);
     }
@@ -646,7 +629,6 @@ void snk_h_top()
             py::own::sub<1>(py::small(part_range_stop_4 - part_range_start_4) + part_range_step_4,
             part_range_step_4 > 0 ? Int(1) : Int(0 - 1)), part_range_step_4);
             SNK_KEEP(part_range_count_4, part_range_step_4);
-    // L59: [(i, j) for i in range(0, 4, size) for j in range(i, 4, i + 1)])
     Int part_range_at_59_41_from_1 = Int(0);  SNK_KEEP(part_range_at_59_41_from_1);
     Int part_range_at_59_41_to_1 = part_range_count_4;  SNK_KEEP(part_range_at_59_41_to_1);
     std::int64_t part_range_at_59_41_a_1 = 0;
@@ -665,15 +647,12 @@ void snk_h_top()
                     SNK_KEEP_MOVED(part_range_at_59_41_range_1); SNK_GC_POLL(59);
             range_computed_step::i = py::stored_global<Int>(part_range_start_4 +
                     (part_range_at_59_41_big_1 * part_range_step_4).value());
-            // L59: [(i, j) for i in range(0, 4, size) for j in range(i, 4, i + 1)])
             Int i_9 = range_computed_step::i;  SNK_KEEP(i_9);
             Int part_range_start_5 = i_9;  SNK_KEEP(part_range_start_5);
             std::int64_t part_range_stop_5 = 4;
-            // L59: [(i, j) for i in range(0, 4, size) for j in range(i, 4, i + 1)])
             Int i_10 = range_computed_step::i;  SNK_KEEP(i_10);
             std::int64_t part_range_step_5 = i_10.value() + 1;
             if (part_range_step_5 == 0) {
-                // L59: [(i, j) for i in range(0, 4, size) for j in range(i, 4, i + 1)])
                 SNK_RAISE(py::exception_with<ValueError>(
                         py::box(str("range() arg 3 must not be zero"))), 59);
             }
@@ -689,7 +668,6 @@ void snk_h_top()
                             SNK_GC();
                     std::int64_t j = part_range_start_5.value() + part_range_at_59_68 *
                             part_range_step_5;
-                    // L59: [(i, j) for i in range(0, 4, size) for j in range(i, 4, i + 1)])
                     Int i_11 = range_computed_step::i;
                     comp_3.append(std::pair<Int, Int>{i_11, j});
                 }
@@ -705,15 +683,12 @@ void snk_h_top()
                         SNK_GC();
                 range_computed_step::i = py::stored_global<Int>(part_range_start_4 +
                         (py::small(part_range_at_59_41) * part_range_step_4).value());
-                // L59: [(i, j) for i in range(0, 4, size) for j in range(i, 4, i + 1)])
                 Int i_12 = range_computed_step::i;  SNK_KEEP(i_12);
                 Int part_range_start_5 = i_12;  SNK_KEEP(part_range_start_5);
                 std::int64_t part_range_stop_5 = 4;
-                // L59: [(i, j) for i in range(0, 4, size) for j in range(i, 4, i + 1)])
                 Int i_13 = range_computed_step::i;  SNK_KEEP(i_13);
                 std::int64_t part_range_step_5 = i_13.value() + 1;
                 if (part_range_step_5 == 0) {
-                    // L59: [(i, j) for i in range(0, 4, size) for j in range(i, 4, i + 1)])
                     SNK_RAISE(py::exception_with<ValueError>(
                             py::box(str("range() arg 3 must not be zero"))), 59);
                 }
@@ -729,7 +704,6 @@ void snk_h_top()
                                 SNK_GC();
                         std::int64_t j = part_range_start_5.value() + part_range_at_59_68 *
                                 part_range_step_5;
-                        // L59: [(i, j) for i in range(0, 4, size) for j in range(i, 4, i + 1)])
                         Int i_14 = range_computed_step::i;
                         comp_3.append(std::pair<Int, Int>{i_14, j});
                     }

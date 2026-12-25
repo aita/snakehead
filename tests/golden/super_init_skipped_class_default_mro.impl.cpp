@@ -364,7 +364,7 @@ SNK_SMALL str shape(B* o)
     SNK_DEF("shape", 175, str);
 
     if (py::field_is_readable(o, &B::fields_set_, 1, 1)) {
-        // L177: yy):
+        // L177: yy
         SNK_REQUIRE(py::field_readable_ok(o, &B::fields_set_, 1, 1, "y"), 177);
         str yy = py::get_field_d(o, &B::y, &B::fields_set_, 1, 1, "y");
         return "y=" + yy;

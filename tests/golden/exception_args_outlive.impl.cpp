@@ -167,7 +167,6 @@ void main()
                         {
                             auto&& held = py::exception_args(e);  SNK_KEEP(held);
                             for (Any a : held) {  SNK_KEEP(a); SNK_GC_POLL(66);
-                                // L66: [show(a) for a in e.args])
                                 str show_1 = exception_args_outlive::show(a);  SNK_CHECK(66);
                                 comp.append(show_1);
                             }

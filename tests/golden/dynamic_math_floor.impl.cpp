@@ -79,7 +79,7 @@ Any lambda_closure_0::operator()(Any v)
 {
     SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS(v, (Any) tmp_1);
 
-    // L43: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
+    // L43: math.floor(v)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "floor", {v});
             SNK_KEEP(tmp_1); SNK_DROP(v); SNK_CHECK_GC(43);
     return tmp_1;
@@ -89,7 +89,7 @@ Any lambda_closure_1::operator()(Any v)
 {
     SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS(v, (Any) tmp_1);
 
-    // L43: math.ceil(v), lambda v: math.trunc(v)]
+    // L43: math.ceil(v)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "ceil", {v});
             SNK_KEEP(tmp_1); SNK_DROP(v); SNK_CHECK_GC(43);
     return tmp_1;
@@ -99,7 +99,7 @@ Any lambda_closure_2::operator()(Any v)
 {
     SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS(v, (Any) tmp_1);
 
-    // L43: math.trunc(v)]
+    // L43: math.trunc(v)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "trunc", {v});
             SNK_KEEP(tmp_1); SNK_DROP(v); SNK_CHECK_GC(43);
     return tmp_1;
@@ -109,7 +109,7 @@ Any lambda_closure_3::operator()(Any v)
 {
     SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS(v, (Any) tmp_1);
 
-    // L43: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
+    // L43: math.floor(v)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "floor", {v});
             SNK_KEEP(tmp_1); SNK_DROP(v); SNK_CHECK_GC(43);
     return tmp_1;
@@ -119,7 +119,7 @@ Any lambda_closure_4::operator()(Any v)
 {
     SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS(v, (Any) tmp_1);
 
-    // L43: math.ceil(v), lambda v: math.trunc(v)]
+    // L43: math.ceil(v)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "ceil", {v});
             SNK_KEEP(tmp_1); SNK_DROP(v); SNK_CHECK_GC(43);
     return tmp_1;
@@ -129,7 +129,7 @@ Any lambda_closure_5::operator()(Any v)
 {
     SNK_DEF("<lambda>", 43, Any);  SNK_ROOTS(v, (Any) tmp_1);
 
-    // L43: math.trunc(v)]
+    // L43: math.trunc(v)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "trunc", {v});
             SNK_KEEP(tmp_1); SNK_DROP(v); SNK_CHECK_GC(43);
     return tmp_1;
@@ -262,8 +262,7 @@ Any snk_h_called_floor_of_math(Any x)
 {
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), x);
 
-    // L43: math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v),
-    //         lambda v: math.trunc(v)]
+    // L43: math.floor
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "floor", {x});  SNK_CHECK(43);
     return tmp_1;
 }
@@ -273,8 +272,7 @@ Any snk_h_called_ceil_of_math(Any x)
 {
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), x);
 
-    // L43: math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v:
-    //         math.trunc(v)]
+    // L43: math.ceil
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "ceil", {x});  SNK_CHECK(43);
     return tmp_1;
 }
@@ -284,7 +282,7 @@ Any snk_h_called_trunc_of_math(Any x)
 {
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), x);
 
-    // L43: math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
+    // L43: math.trunc
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "trunc", {x});  SNK_CHECK(43);
     return tmp_1;
 }

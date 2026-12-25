@@ -194,7 +194,6 @@ str rows(::snk::sqlite3::Cursor* cur)
             py::make<::snk::sqlite3::Cursor_ZuZuiter_Zu>(cur);
             SNK_ROOTS(comp, row, Cursor_iter_1, (list<str>) values_of_1);
     while (Cursor_iter_1->snk_h_next(row)) {  SNK_KEEP(row); SNK_GC_POLL(31);
-        // L31: [", ".join(values_of(row)) for row in cur])
         list<str> values_of_1 = std_sqlite3::values_of(row);  SNK_KEEP(values_of_1); SNK_CHECK(31);
         comp.append(str(", ").join(values_of_1));  SNK_DROP(values_of_1);
     }
@@ -588,8 +587,6 @@ void nones()
     // L158: print([v is None for v in con.execute(sql).fetchall()],
     //         len(con.execute(sql).fetchmany(2)), len([1 for _ in con.execute(sql)]))
     list<bool> comp;  SNK_KEEP(comp);
-    // L158: [v is None for v in con.execute(sql).fetchall()], len(con.execute(sql).fetchmany(2)),
-    //         len([1 for _ in con.execute(sql)]))
     ::snk::sqlite3::Cursor* execute_1 =
             con->execute(sql, ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
             SNK_KEEP(execute_1); SNK_CHECK(158);
@@ -607,7 +604,6 @@ void nones()
     Int snk_u = py::len(fetchmany_1);  SNK_KEEP(snk_u);
     Int len_of_comp = 0;  SNK_KEEP(len_of_comp);
     Any ZuZu158_100;  SNK_KEEP(ZuZu158_100);
-    // L158: [1 for _ in con.execute(sql)]))
     ::snk::sqlite3::Cursor* execute_3 =
             con->execute(sql, ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);
             SNK_CHECK(158);
@@ -1163,14 +1159,12 @@ void factories()
                 str show_2 = std_sqlite3::show(_getitem_4);  SNK_KEEP(show_2); SNK_CHECK(346);
                 list<str> comp;  SNK_KEEP(comp);
                 Any v;  SNK_KEEP(v);
-                // L346: [show(v) for v in row][:2])
                 ::snk::sqlite3::Row* tmp_9 = py::unbox_object<::snk::sqlite3::Row>(row, nullptr);
                         SNK_CHECK(346);
                 ::snk::sqlite3::Row_ZuZuiter_Zu* Row_iter_1 =
                         py::make<::snk::sqlite3::Row_ZuZuiter_Zu>(tmp_9);  SNK_KEEP(Row_iter_1);
                 SNK_TRY {
                     while (Row_iter_1->snk_h_next(v)) {  SNK_KEEP(v); SNK_GC_POLL(346);
-                        // L346: [show(v) for v in row][:2])
                         str show_3 = std_sqlite3::show(v);  SNK_CHECK(346);
                         comp.append(show_3);
                     }
@@ -1275,10 +1269,8 @@ void factories()
     if (py::any_is_list(got)) {
         // L360: print([show(v) for v in got])
         list<str> comp_3;  SNK_KEEP(comp_3);
-        // L360: [show(v) for v in got])
         list<Any> tmp_18 = py::unbox_list(got, nullptr);  SNK_KEEP(tmp_18); SNK_CHECK_GC(360);
         for (Any v_2 : tmp_18) {  SNK_KEEP(v_2); SNK_GC_POLL(360);
-            // L360: [show(v) for v in got])
             str show_5 = std_sqlite3::show(v_2);  SNK_CHECK(360);
             comp_3.append(show_5);
         }

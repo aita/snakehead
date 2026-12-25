@@ -76,69 +76,69 @@ f 166 189 34 __getitem__
 192 40 def show(s: slice) -> None:
 196 41 start, stop, step = s.indices(5)
 202 42 print(s, start, stop, step, s == slice(1, 2), s != slice(1, 2), [i for i in range(*s.indices(6))])
-f 193 277 40 show
-280 45 def noisy(n: int) -> int:
-284 46 print("noisy", n)
-285 47 return n
-f 281 286 45 noisy
-289 50 def every() -> None:
-293 51 bounds: list[int | None] = [None, -7, -5, -2, -1, 0, 1, 3, 5, 9]
-297 52 steps: list[int | None] = [None, 1, 2, -1, -2, -9]
-300 53 xs = [0, 1, 2, 3, 4]
-301 54 total = 0
-319 55 for a in bounds:
-320 56 for b in bounds:
-321 57 for c in steps:
-322 58 k = slice(a, b, c)
-326 59 got = xs[k]
-337 60 assert got == [xs[i] for i in range(*k.indices(5))]
-405 61 assert "01234"[k] == "".join([str(x) for x in got])
-425 62 assert bytes(xs)[k] == bytes(got)
-441 63 assert tuple(xs)[k] == tuple(got)
-455 64 total = (total * 31 + sum(got) * 7 + len(got)) % 1000003
-459 65 ys = xs[:]
-461 66 del ys[k]
-469 67 total = (total * 31 + sum(ys)) % 1000003
-471 68 if c is None or c == 1:
-472 69 ys = xs[:]
-474 70 ys[k] = [7, 8, 9]
-490 71 total = (total * 31 + sum(ys) + ys[0]) % 1000003
-500 72 print(total)
-f 290 501 50 every
-504 75 def main() -> None:
-533 76 r = Row([1, 2, 3, 4, 5])
-535 77 print(r[1], r[1:], r[::-1], r[:-1], r[noisy(0):noisy(3):noisy(2)])
-581 78 r[1:3] = 9
-587 79 r[0] = 8
-589 80 print(r.d)
-591 81 del r[::2]
-596 82 print(r.d)
-597 83 t = Text("hello")
-599 84 print(t[1], t[1:3].s, t[::-1][0])
-632 85 for s in [slice(1, 2), slice(3), slice(None), slice(None, None, -1), slice(4, 0, -2), slice(-2, None)]:
-657 86 show(s)
-660 87 every()
-661 88 ba = bytearray(b"abcdef")
-662 89 k = slice(1, 3)
-665 90 ba[k] = b"XYZ"
-679 91 print(ba, ba[k])
-689 92 xs = [1, 2, 3, 4]
-690 93 xs[slice(None, None, 2)] = [10, 30]
-707 94 print(xs)
-714 95 for bad in [slice(None, None, 0), slice(0, 1, 2)]:
-725 96 try:
-727 97 print(xs[bad])
-737 98 xs[bad] = [1, 2, 3]
-l 726 752
-754 100 print("ValueError", e)
-l 753 756
-760 101 try:
-762 102 print(slice(1).indices(-1))
-l 761 768
-770 104 print("ValueError", e)
-l 769 772
-f 505 773 75 main
+f 193 274 40 show
+277 45 def noisy(n: int) -> int:
+281 46 print("noisy", n)
+282 47 return n
+f 278 283 45 noisy
+286 50 def every() -> None:
+290 51 bounds: list[int | None] = [None, -7, -5, -2, -1, 0, 1, 3, 5, 9]
+294 52 steps: list[int | None] = [None, 1, 2, -1, -2, -9]
+297 53 xs = [0, 1, 2, 3, 4]
+298 54 total = 0
+316 55 for a in bounds:
+317 56 for b in bounds:
+318 57 for c in steps:
+319 58 k = slice(a, b, c)
+323 59 got = xs[k]
+334 60 assert got == [xs[i] for i in range(*k.indices(5))]
+397 61 assert "01234"[k] == "".join([str(x) for x in got])
+416 62 assert bytes(xs)[k] == bytes(got)
+432 63 assert tuple(xs)[k] == tuple(got)
+446 64 total = (total * 31 + sum(got) * 7 + len(got)) % 1000003
+450 65 ys = xs[:]
+452 66 del ys[k]
+460 67 total = (total * 31 + sum(ys)) % 1000003
+462 68 if c is None or c == 1:
+463 69 ys = xs[:]
+465 70 ys[k] = [7, 8, 9]
+481 71 total = (total * 31 + sum(ys) + ys[0]) % 1000003
+491 72 print(total)
+f 287 492 50 every
+495 75 def main() -> None:
+524 76 r = Row([1, 2, 3, 4, 5])
+526 77 print(r[1], r[1:], r[::-1], r[:-1], r[noisy(0):noisy(3):noisy(2)])
+572 78 r[1:3] = 9
+578 79 r[0] = 8
+580 80 print(r.d)
+582 81 del r[::2]
+587 82 print(r.d)
+588 83 t = Text("hello")
+590 84 print(t[1], t[1:3].s, t[::-1][0])
+623 85 for s in [slice(1, 2), slice(3), slice(None), slice(None, None, -1), slice(4, 0, -2), slice(-2, None)]:
+648 86 show(s)
+651 87 every()
+652 88 ba = bytearray(b"abcdef")
+653 89 k = slice(1, 3)
+656 90 ba[k] = b"XYZ"
+670 91 print(ba, ba[k])
+680 92 xs = [1, 2, 3, 4]
+681 93 xs[slice(None, None, 2)] = [10, 30]
+698 94 print(xs)
+705 95 for bad in [slice(None, None, 0), slice(0, 1, 2)]:
+716 96 try:
+718 97 print(xs[bad])
+728 98 xs[bad] = [1, 2, 3]
+l 717 743
+745 100 print("ValueError", e)
+l 744 747
+751 101 try:
+753 102 print(slice(1).indices(-1))
+l 752 759
+761 104 print("ValueError", e)
+l 760 763
+f 496 764 75 main
+767 1 """slice as a type: a parameter, isinstance(), slice(...), xs[k] of one, and o[a:b:c] given to a class's methods."""
+771 107 main()
+f 768 772 1 <module>
 776 1 """slice as a type: a parameter, isinstance(), slice(...), xs[k] of one, and o[a:b:c] given to a class's methods."""
-780 107 main()
-f 777 781 1 <module>
-785 1 """slice as a type: a parameter, isinstance(), slice(...), xs[k] of one, and o[a:b:c] given to a class's methods."""

@@ -449,7 +449,6 @@ void walking()
     list<std::tuple<str, list<str>, list<str>>> comp;  SNK_KEEP(comp);
     std::tuple<str, list<str>, list<str>> elt = py::unset<std::tuple<str, list<str>, list<str>>>();
             SNK_KEEP(elt);
-    // L96: os.walk(os.path.join(ROOT, "none"))))
     str join_1 = ::snk::os::path::join(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             os_files::ROOT},

@@ -36,11 +36,11 @@ bool g::snk_h_step(Int& out)
         return py::detail::already_running();
     case 0:
         x = 1;
-        // L10: x + (x := 2) + (yield x) + x
+        // L10: x + (x := 2)
         snk_h_held_read10_8 = x;
         x = 2;
         operand_1 = snk_h_held_read10_8 + x;
-        // L10: yield x) + x
+        // L10: yield x
         out = x;  SNK_KEEP(out);
         state = 1;
         return true;
@@ -63,7 +63,7 @@ bool g::snk_h_step(Int& out)
             state = -1;
             return py::raised_out(this);
         }
-        // L12: yield 5)) + y, y)
+        // L12: yield 5
         out = 5;  SNK_KEEP(out);
         state = 2;
         return true;
@@ -88,10 +88,10 @@ bool g::snk_h_step(Int& out)
             return py::raised_out(this);
         }
         operand_2 = x;
-        // L13: x := 7), (yield x), x)
+        // L13: x := 7
         x = 7;
         operand_3 = x;
-        // L13: yield x), x)
+        // L13: yield x
         out = x;  SNK_KEEP(out);
         state = 3;
         return true;
@@ -113,7 +113,7 @@ bool g::snk_h_step(Int& out)
             state = -1;
             return py::raised_out(this);
         }
-        // L14: yield 6)) > 3 and z < 9:
+        // L14: yield 6
         out = 6;  SNK_KEEP(out);
         state = 4;
         return true;
@@ -141,13 +141,13 @@ bool g::snk_h_step(Int& out)
             }
         }
         while (true) {  SNK_GC(); SNK_LEAVE_POLL();
-            // L16: yield 8)) < 3:
+            // L16: yield 8
             out = 8;  SNK_KEEP(out);
             state = 5;
             return true;
         case 5:;  SNK_LEAVE_CHECK(16);
             SNK_LEAVE_REQUIRE(py::take_sent<false>(sent_5, sent, "int"), 16);
-            // L16: (w := (yield 8)) < 3:
+            // L16: (w := (yield 8)) < 3
             w = sent_5;
             if (w < 3) {
             } else {
@@ -162,10 +162,10 @@ bool g::snk_h_step(Int& out)
             return py::raised_out(this);
         }
         operand_4 = x;
-        // L19: x := 3), (yield x), x, max(x, (x := 4) + (yield x)))
+        // L19: x := 3
         x = 3;
         operand_5 = x;
-        // L19: yield x), x, max(x, (x := 4) + (yield x)))
+        // L19: yield x
         out = x;  SNK_KEEP(out);
         state = 6;
         return true;
@@ -183,10 +183,10 @@ bool g::snk_h_step(Int& out)
                 SNK_GC();
         operand_6 = x;
         operand_7 = x;
-        // L19: x := 4) + (yield x)))
+        // L19: x := 4
         x = 4;
         operand_8 = x;
-        // L19: yield x)))
+        // L19: yield x
         out = x;  SNK_KEEP(out);
         state = 7;
         return true;
@@ -210,10 +210,10 @@ bool g::snk_h_step(Int& out)
             return py::raised_out(this);
         }
         current_1 = x;
-        // L20: x := 5) + (yield x)
+        // L20: x := 5
         x = 5;
         operand_9 = x;
-        // L20: yield x)
+        // L20: yield x
         out = x;  SNK_KEEP(out);
         state = 8;
         return true;
@@ -235,7 +235,7 @@ bool g::snk_h_step(Int& out)
         i = 0;
         operand_10 = i;
         current_2 = xs.unchecked(operand_10.value());
-        // L23: yield i))
+        // L23: yield i
         out = i;  SNK_KEEP(out);
         state = 9;
         return true;
@@ -261,7 +261,7 @@ bool g::snk_h_step(Int& out)
             state = -1;
             return py::raised_out(this);
         }
-        // L25: yield i))
+        // L25: yield i
         out = i;  SNK_KEEP(out);
         state = 10;
         return true;

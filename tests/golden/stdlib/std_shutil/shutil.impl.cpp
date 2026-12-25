@@ -2108,7 +2108,6 @@ str _copytree(list<std::tuple<str, str, str>> errors, str src, str dst, bool sym
                     (::snk::os::DirEntry*) srcentry, (str) srcname, (str) dstname, (str) readlink_1,
                     (str) readlink_2, (str) tmp_2);
     ::snk::os::DirEntry* elt = nullptr;
-    // L254: os.scandir(src))
     ::snk::os::ScandirIterator* scandir_1 =
             ::snk::os::scandir(std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
             std::in_place_index<1>, src});  SNK_KEEP(scandir_1); SNK_CHECK_GC(254);
@@ -2825,7 +2824,6 @@ Optional<str> which(std::variant<::snk::snakehead_files::PathLike*, str> cmd, In
         bool or_1 = !(static_cast<std::int64_t>(mode.low_bits() & 1ULL) != 0);
         if (!or_1) {
             bool comp_3 = false;
-            // L544: any([normcmd.endswith(ext.upper()) for ext in pathext]):
             list<bool> comp_4;  SNK_KEEP(comp_4);
             for (str ext_3 : pathext) {  SNK_KEEP(ext_3);
                 comp_4.append(normcmd.endswith(ext_3.upper()));

@@ -474,7 +474,6 @@ void main()
     // L167: print(list(g))
     list<Int> comp;  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
-    // L167: g))
     Iterator<Int>* generator_1 = g;  SNK_KEEP(generator_1); SNK_DROP(g);
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(167);
         comp.append(elt);

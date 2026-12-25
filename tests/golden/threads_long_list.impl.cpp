@@ -152,7 +152,6 @@ void slices(Int k)
             Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
             const bool cut_own_1 = cut.unshared();
             for (Node* x_2 : cut.each_asked(cut_own_1)) {  SNK_KEEP(x_2); SNK_GC_POLL(71);
-                // L71: whole(x) for x in cut])
                 Int whole_1 = threads_long_list::whole(x_2);  SNK_CHECK(71);
                 sum_of_comp = py::own::add<1>(sum_of_comp, whole_1);  SNK_KEEP(sum_of_comp);
             }
@@ -326,7 +325,6 @@ void main()
         for (; k < k_end_1; k++) {  SNK_GC();
             // L110: OWN.append([fresh(i) for i in range(SIZE)])
             list<Node*> comp;  SNK_KEEP(comp);
-            // L110: [fresh(i) for i in range(SIZE)])
             Int i_from_1_2 = Int(0);  SNK_KEEP(i_from_1_2);
             Int i_to_1_2 = py::load_own_global(threads_long_list::SIZE);  SNK_KEEP(i_to_1_2);
             std::int64_t i_a_1_2 = 0;
@@ -340,7 +338,6 @@ void main()
                 Int i_big_1_2;  SNK_KEEP(i_big_1_2);
                 for (; i_range_1_2.next(i_big_1_2); ) {
                             SNK_KEEP(i_big_1_2); SNK_KEEP_MOVED(i_range_1_2); SNK_GC_POLL(110);
-                    // L110: [fresh(i) for i in range(SIZE)])
                     Node* fresh_3 = threads_long_list::fresh(i_big_1_2);  SNK_CHECK(110);
                     comp.append(fresh_3);
                 }
@@ -348,7 +345,6 @@ void main()
                 for (std::int64_t i_2 = i_a_1_2; i_2 < i_b_1_2; ) {  SNK_GC_POLL(110);
                     const std::int64_t i_end_1_2 = py::range_block_end(i_2, i_b_1_2, 1);
                     for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
-                        // L110: [fresh(i) for i in range(SIZE)])
                         Node* fresh_4 = threads_long_list::fresh(i_2);  SNK_CHECK(110);
                         comp.append(fresh_4);
                     }
@@ -360,7 +356,6 @@ void main()
             for (std::int64_t i_3 = 0; i_3 < 50; ) {  SNK_GC_POLL(111);
                 const std::int64_t i_end_1_3 = py::range_block_end(i_3, 50, 1);
                 for (; i_3 < i_end_1_3; i_3++) {  SNK_GC();
-                    // L111: [(i * 7 % 50, fresh(i)) for i in range(50)])
                     Node* fresh_5 = threads_long_list::fresh(py::small(i_3));  SNK_CHECK(111);
                     comp_2.append(std::pair<Int, Node*>{py::mod64(i_3 * 7, 50), fresh_5});
                 }
@@ -387,7 +382,6 @@ void main()
     for (std::int64_t k_3 = 0; k_3 < 3; ) {  SNK_GC_POLL(113);
         const std::int64_t k_end_1_3 = py::range_block_end(k_3, 3, 1);
         for (; k_3 < k_end_1_3; k_3++) {  SNK_GC();
-            // L113: [Thread(target=slices, args=(k,)) for k in range(3)]
             fn<void()> _call1_2 = ::snk::threading::_call1<Int>(threads_long_list::slices,
                     py::small(k_3));  SNK_KEEP(_call1_2);
             ::snk::threading::Thread* thread_2 =
@@ -414,7 +408,6 @@ void main()
     {
         auto held = py::load_global(threads_long_list::MIDDLE);  SNK_KEEP(held);
         for (Node* x : held) {  SNK_KEEP(x); SNK_GC_POLL(118);
-            // L118: whole(x) for x in MIDDLE]) == list(range(SIZE)))
             Int whole_1 = threads_long_list::whole(x);  SNK_CHECK(118);
             comp_5.append(whole_1, py::Asked{comp_own_1});
         }
@@ -422,7 +415,6 @@ void main()
     comp_5.sort(false);  SNK_GC();
     list<Int> comp_6;  SNK_KEEP(comp_6);
     const bool comp_own_1_2 = comp_6.unshared();
-    // L118: range(SIZE)))
     Int elt_from_1 = Int(0);  SNK_KEEP(elt_from_1);
     Int elt_to_1 = py::load_own_global(threads_long_list::SIZE);  SNK_KEEP(elt_to_1);
     std::int64_t elt_a_1 = 0;

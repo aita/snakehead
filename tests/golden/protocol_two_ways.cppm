@@ -115,7 +115,6 @@ template <Sized2_protocol Sized2_extra> Int measure(list<Sized2*> xs, Sized2_ext
     // L32: return sum(x.size() for x in xs) + extra.size()
     Int sum_of_comp = 0;
     for (Sized2* x : xs) {  SNK_GC_WITH(xs, extra, sum_of_comp, x); SNK_POLL(32);
-        // L32: x.size() for x in xs) + extra.size()
         Int size_1 = x->size();  SNK_CHECK(32);
         sum_of_comp = py::own::add<1>(sum_of_comp, size_1);
     }

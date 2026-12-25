@@ -38,7 +38,6 @@ void show(::snk::collections::Counter<str>* c)
     // L8: print(c, len(c), c.total(), list(c))
     list<str> comp;  SNK_KEEP(comp);
     str elt;  SNK_KEEP(elt);
-    // L8: c))
     Iterator<str>* generator_1 = c->snk_u_ZuZuiter_Zu();  SNK_KEEP(generator_1);
     SNK_TRY {
         while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(8);
@@ -182,7 +181,6 @@ void main()
     //         -1}).elements()))
     list<str> comp;  SNK_KEEP(comp);
     str elt;  SNK_KEEP(elt);
-    // L30: Counter("hello").elements()), list(Counter({"x": 2, "y": 0, "z": -1}).elements()))
     ::snk::collections::Counter<str>* counter_4 =
             py::init_rooted(py::make<::snk::collections::Counter<str>>(),
             py::iter_list(str("hello").chars()), Optional<dict<str, Int>>{py::nothing});
@@ -200,7 +198,6 @@ void main()
     comp.sort(false);  SNK_GC();
     list<str> comp_2;  SNK_KEEP(comp_2);
     str elt_2;  SNK_KEEP(elt_2);
-    // L30: Counter({"x": 2, "y": 0, "z": -1}).elements()))
     ::snk::collections::Counter<str>* counter_5 =
             py::init_rooted(py::make<::snk::collections::Counter<str>>(), nullptr,
             Optional<dict<str, Int>>{py::some, dict<str, Int>{{"x", 2}, {"y", 0}, {"z", -1}}});
@@ -292,7 +289,6 @@ void main()
             SNK_KEEP(snk_u_7); SNK_GC();
     list<str> comp_3;  SNK_KEEP(comp_3);
     str elt_3;  SNK_KEEP(elt_3);
-    // L44: x), max(x.values()))
     Iterator<str>* generator_3 = x->snk_u_ZuZuiter_Zu();  SNK_KEEP(generator_3);
     SNK_TRY {
         while (generator_3->next(elt_3)) {  SNK_KEEP(elt_3); SNK_GC_POLL(44);
@@ -345,7 +341,6 @@ void main()
     // L50: print(ints, ints[3], ints[99], sum(ints.values()), list(reversed(ints)))
     list<Int> comp_4;  SNK_KEEP(comp_4);
     Int elt_4;  SNK_KEEP(elt_4);
-    // L50: reversed(ints)))
     Iterator<Int>* generator_4 = ints->snk_u_ZuZureversed_Zu();  SNK_KEEP(generator_4);
     SNK_TRY {
         while (generator_4->next(elt_4)) {  SNK_KEEP(elt_4); SNK_GC_POLL(50);

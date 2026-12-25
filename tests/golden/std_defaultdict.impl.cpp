@@ -89,7 +89,7 @@ Int lambda_closure_4::operator()()
     SNK_DEF("<lambda>", 47, ::snk::collections::defaultdict<str, Int>*);
     SNK_ROOTS((::snk::collections::defaultdict<str, Int>*) defaultdict_1);
 
-    // L47: defaultdict(int))
+    // L47: defaultdict(int)
     ::snk::collections::defaultdict<str, Int>* defaultdict_1 =
             py::init_rooted(py::make<::snk::collections::defaultdict<str, Int>>(),
             lambda_closure_4{}, nullptr, Optional<dict<str, Int>>{py::nothing}, "<class 'int'>");
@@ -109,7 +109,7 @@ P* lambda_closure_6::operator()()
     SNK_DEF("<lambda>", 53, ::snk::collections::deque<Int>*);
     SNK_ROOTS((::snk::collections::deque<Int>*) deque_1);
 
-    // L53: deque)
+    // L53: deque
     ::snk::collections::deque<Int>* deque_1 =
             py::init_rooted(py::make<::snk::collections::deque<Int>>(), nullptr,
             Optional<Int>{py::nothing});  SNK_KEEP(deque_1); SNK_CHECK_GC(53);
@@ -238,7 +238,6 @@ void main()
     // L26: print(d, len(d), list(d), "h" in d, "z" in d, d.get("z"), d["z"], "z" in d)
     list<str> comp;  SNK_KEEP(comp);
     str elt;  SNK_KEEP(elt);
-    // L26: d), "h" in d, "z" in d, d.get("z"), d["z"], "z" in d)
     Iterator<str>* _iter_1 = d->snk_u_ZuZuiter_Zu();  SNK_CHECK(26);
     Iterator<str>* generator_1 = _iter_1;  SNK_KEEP(generator_1);
     SNK_TRY {
@@ -267,7 +266,6 @@ void main()
     // L28: print(g, g[2], g[9], sorted(g), dict(g))
     list<Int> comp_2;  SNK_KEEP(comp_2);
     Int elt_2;  SNK_KEEP(elt_2);
-    // L28: g), dict(g))
     Iterator<Int>* _iter_2 = g->snk_u_ZuZuiter_Zu();  SNK_CHECK(28);
     Iterator<Int>* generator_2 = _iter_2;  SNK_KEEP(generator_2);
     SNK_TRY {

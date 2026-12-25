@@ -24,25 +24,25 @@ f 50 56 4 pair
 139 24 for left, right in [["a", "b"], ["c", "d"]]:
 157 25 print(left + right)
 161 26 print([x + y for x, y in [pair("1=2"), pair("3=4")]])
-188 27 print({name: value for name, value in [line.split(":") for line in ["p:1", "q:2"]]})
-218 28 x, (y, z) = "head", ["t1", "t2"]
-236 29 print(x, y, z)
-237 30 for text in ["1", "1,2", "1,2,3"]:
-242 31 try:
-243 32 i, j = text.split(",")
-258 33 print(i, j)
-l 243 259
-261 35 print(e)
-l 260 263
-264 36 try:
-266 37 i, j = tuple(text.split(","))
-283 38 print(i, j)
-l 265 284
-286 40 print(e)
-l 285 288
-291 41 try:
-293 42 print([m + n for m, n in [[1, 2], [3]]])
-l 292 316
-318 44 print(e)
-l 317 320
-f 60 321 13 main
+185 27 print({name: value for name, value in [line.split(":") for line in ["p:1", "q:2"]]})
+211 28 x, (y, z) = "head", ["t1", "t2"]
+229 29 print(x, y, z)
+230 30 for text in ["1", "1,2", "1,2,3"]:
+235 31 try:
+236 32 i, j = text.split(",")
+251 33 print(i, j)
+l 236 252
+254 35 print(e)
+l 253 256
+257 36 try:
+259 37 i, j = tuple(text.split(","))
+276 38 print(i, j)
+l 258 277
+279 40 print(e)
+l 278 281
+284 41 try:
+286 42 print([m + n for m, n in [[1, 2], [3]]])
+l 285 307
+309 44 print(e)
+l 308 311
+f 60 312 13 main

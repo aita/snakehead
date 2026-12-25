@@ -326,7 +326,6 @@ void main()
     list<str> comp;  SNK_KEEP(comp);
     for (std::variant<Circle*, Rect*, std::monostate> s : subjects) {
                 SNK_KEEP(s); SNK_GC_POLL(193);
-        // L193: [nested(s) for s in subjects])
         str nested_1 = exhausted_cases::nested(s);  SNK_CHECK(193);
         comp.append(nested_1);
     }

@@ -48,21 +48,21 @@ f 130 134 60 <lambda>
 156 51 print(h.a(5), h.f("Abc"), s("Xyz"))
 160 52 hs: list[Callable[[str], str]] = [Shout(), Whisper(), s]
 164 53 print([f("Mixed") for f in hs])
-173 54 print(list(map(h.a, [1, 2])), sorted(["b", "A", "c"], key=Whisper()))
-190 55 print(list(filter(lambda x: x > 1, [1, 2, 3])))
-201 56 m: Add | None = Add(1)
-202 57 if m is not None:
-204 58 print(m(1))
-209 59 print(either(Add(1)), either(lambda x: x + 1))
-217 60 g: Callable[[int, int], int] = make(7)
-223 61 print(g(1, 2), g(1, 2))
-f 138 226 48 main
-228 44 print(a(1), a(1, y=2), a(1, 2), apply(a), a.n)
-f 229 233 44 <lambda>
-f 236 240 44 <lambda>
-243 43 a = Add(3)
-249 44 print(a(1), a(1, y=2), a(1, 2), apply(a), a.n)
-258 45 print(make(5)(1), a.__call__(4))
-263 64 main()
-f 244 264 1 <module>
-268 43 a = Add(3)
+172 54 print(list(map(h.a, [1, 2])), sorted(["b", "A", "c"], key=Whisper()))
+188 55 print(list(filter(lambda x: x > 1, [1, 2, 3])))
+198 56 m: Add | None = Add(1)
+199 57 if m is not None:
+201 58 print(m(1))
+206 59 print(either(Add(1)), either(lambda x: x + 1))
+214 60 g: Callable[[int, int], int] = make(7)
+220 61 print(g(1, 2), g(1, 2))
+f 138 223 48 main
+225 44 print(a(1), a(1, y=2), a(1, 2), apply(a), a.n)
+f 226 230 44 <lambda>
+f 233 237 44 <lambda>
+240 43 a = Add(3)
+246 44 print(a(1), a(1, y=2), a(1, 2), apply(a), a.n)
+255 45 print(make(5)(1), a.__call__(4))
+260 64 main()
+f 241 261 1 <module>
+265 43 a = Add(3)

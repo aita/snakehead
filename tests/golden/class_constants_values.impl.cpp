@@ -82,7 +82,6 @@ Int Calls::make()
         tcall_value = py::init(dog_obj.make(), py::small(tcall_arg0));
                 SNK_KEEP(tcall_value); SNK_GC();
     } else {
-        // L65: self.kind(3).n
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(
                 str(
@@ -185,7 +184,6 @@ void snk_h_top()
         tcall_value = py::init(dog_obj.make(), py::small(tcall_arg0));
                 SNK_KEEP(tcall_value); SNK_GC();
     } else {
-        // L70: Calls.kind(5).n)
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(
                 str(

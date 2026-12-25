@@ -154,7 +154,6 @@ void main()
             {
                 auto&& held_2 = std_glob::NAMES;  SNK_KEEP(held_2);
                 for (str n : held_2) {  SNK_KEEP(n); SNK_GC_POLL(38);
-                    // L38: [n for n in NAMES if fnmatch.fnmatchcase(n, pat)])
                     bool fnmatchcase_1 = ::snk::fnmatch::fnmatchcase(n, pat);  SNK_CHECK(38);
                     if (fnmatchcase_1) {
                         comp.append(n);

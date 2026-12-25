@@ -319,7 +319,6 @@ void show(Int i)
         auto&& held_2 = escape_kept_operands::KEPT.slice(-1,
                 py::int_constant<std::int64_t{9223372036854775807}>());  SNK_KEEP(held_2); SNK_GC();
         for (Base* k_2 : held_2) {  SNK_KEEP(k_2); SNK_GC_POLL(135);
-            // L135: [k.name() for k in KEPT[-1:]])
             str name_1 = k_2->name();
             comp_2.append(name_1);
         }
@@ -385,7 +384,6 @@ void main()
     for (std::int64_t i_2 = 0; i_2 < 3; ) {  SNK_GC_POLL(153);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 3, 1);
         for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
-            // L153: [key_of(i) for i in range(3)])
             str key_of_1 = escape_kept_operands::key_of(py::small(i_2));  SNK_CHECK(153);
             comp.append(key_of_1);
         }

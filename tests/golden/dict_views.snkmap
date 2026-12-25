@@ -40,39 +40,39 @@ file dict_views.impl.cpp dict_views.py
 l 193 201
 l 202 203
 205 36 print(list(reversed(ks)), list(map(len, ks)))
-l 210 214
-l 215 216
-l 224 228
-l 229 230
-232 37 nums: dict[int, float] = {1: 0.5, 2: 1.5}
-233 38 print(nums.keys(), nums.values(), nums.items(), 1 in nums.keys())
-235 39 it = iter(vs)
-237 40 print(next(it), list(it), list(enumerate(its)), list(filter(lambda k: k > "b", ks)))
-l 262 266
-l 267 268
-270 41 try:
+l 209 213
+l 214 215
+l 222 226
+l 227 228
+230 37 nums: dict[int, float] = {1: 0.5, 2: 1.5}
+231 38 print(nums.keys(), nums.values(), nums.items(), 1 in nums.keys())
+233 39 it = iter(vs)
+235 40 print(next(it), list(it), list(enumerate(its)), list(filter(lambda k: k > "b", ks)))
+l 258 262
+l 263 264
+266 41 try:
+267 42 for k in ks:
+269 43 d["new" + k] = 0
 271 42 for k in ks:
-273 43 d["new" + k] = 0
-275 42 for k in ks:
-l 271 276
-278 45 print("RuntimeError:", err)
-l 277 280
-281 46 try:
-285 47 for k, v in zip(ks, vs):
-294 48 del d[k]
-l 289 297
-l 298 299
-l 282 300
-302 50 print("RuntimeError:", err, len(d))
-l 301 306
-307 51 try:
-310 52 for k in reversed(d.keys()):
-314 53 d.pop(k)
-l 313 317
-l 318 319
-l 308 320
-322 55 print("RuntimeError:", err, len(d))
-l 321 326
-f 34 327 4 main
-330 58 main()
-f 331 335 1 <module>
+l 267 272
+274 45 print("RuntimeError:", err)
+l 273 276
+277 46 try:
+281 47 for k, v in zip(ks, vs):
+290 48 del d[k]
+l 285 293
+l 294 295
+l 278 296
+298 50 print("RuntimeError:", err, len(d))
+l 297 302
+303 51 try:
+306 52 for k in reversed(d.keys()):
+310 53 d.pop(k)
+l 309 313
+l 314 315
+l 304 316
+318 55 print("RuntimeError:", err, len(d))
+l 317 322
+f 34 323 4 main
+326 58 main()
+f 327 331 1 <module>

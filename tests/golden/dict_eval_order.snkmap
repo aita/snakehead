@@ -20,5 +20,5 @@ f 33 38 6 v
 89 17 print(e, xs, k(1) + v(2), k(1) < v(2), (k(1), v(2)), [k(1), v(2)], max(k(1), v(2)))
 104 18 f: dict[int, list[int]] = {k(i): [v(i)] for i in range(2) if v(i) >= 0}
 120 19 print(f, {str(k(i)): v(i) for i in range(2)})
-f 42 132 1 <module>
-136 9 d = {k(i): v(i + 10) for i in range(2)}
+f 42 131 1 <module>
+135 9 d = {k(i): v(i + 10) for i in range(2)}

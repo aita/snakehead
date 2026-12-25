@@ -44,6 +44,6 @@ f 75 80 32 plain
 120 61 @tagged("u")
 127 60 @tagged("t")
 130 66 print(sorted(registry), [registry[k]().hi() for k in sorted(registry)], order)
-174 67 print(A().hi(), P(2), P().x)
-f 84 179 1 <module>
-183 13 registry: dict[str, type[Base]] = {}
+171 67 print(A().hi(), P(2), P().x)
+f 84 176 1 <module>
+180 13 registry: dict[str, type[Base]] = {}

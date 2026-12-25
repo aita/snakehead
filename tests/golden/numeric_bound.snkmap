@@ -48,41 +48,41 @@ f 122 130 10 total
 f 133 141 10 total
 145 17 def dot[T: Numeric](a: list[T], b: list[T], zero: T) -> T:
 150 18 return total([x * y for x, y in zip(a, b)], zero)
-f 146 165 17 dot
-167 17 def dot[T: Numeric](a: list[T], b: list[T], zero: T) -> T:
-173 18 return total([x * y for x, y in zip(a, b)], zero)
-f 169 190 17 dot
-194 21 def clamp[T: Numeric](x: T, lo: T, hi: T) -> T:
-196 22 return lo if x < lo else hi if x > hi else x
-199 21 def clamp[T: Numeric](x: T, lo: T, hi: T) -> T:
-201 22 return lo if x < lo else hi if x > hi else x
-206 25 def sign[T: Numeric](x: T) -> int:
-208 26 return -1 if x < 0 else 1 if x > 0 else 0
-211 25 def sign[T: Numeric](x: T) -> int:
-213 26 return -1 if x < 0 else 1 if x > 0 else 0
-216 25 def sign[T: Numeric](x: T) -> int:
-218 26 return -1 if x < 0 else 1 if x > 0 else 0
-223 29 def flip[T: Numeric](x: T) -> T:
-227 30 y: T = -x
-228 31 return 10 - y
-f 224 229 29 flip
-231 29 def flip[T: Numeric](x: T) -> T:
-235 30 y: T = -x
-236 31 return 10 - y
-f 232 237 29 flip
-239 29 def flip[T: Numeric](x: T) -> T:
-243 30 y: T = -x
-244 31 return 10 - y
-f 240 245 29 flip
-249 34 def scaled[S: Numeric, T: Numeric](x: S, y: T) -> tuple[S, T]:
-253 35 return 2 * x, y * 3
-f 250 254 34 scaled
-256 34 def scaled[S: Numeric, T: Numeric](x: S, y: T) -> tuple[S, T]:
-261 35 return 2 * x, y * 3
-f 258 262 34 scaled
-265 38 def largest[T: Ordered](a: T, b: T) -> T:
-269 39 return a if a > b else b
-f 266 270 38 largest
+f 146 164 17 dot
+166 17 def dot[T: Numeric](a: list[T], b: list[T], zero: T) -> T:
+172 18 return total([x * y for x, y in zip(a, b)], zero)
+f 168 188 17 dot
+192 21 def clamp[T: Numeric](x: T, lo: T, hi: T) -> T:
+194 22 return lo if x < lo else hi if x > hi else x
+197 21 def clamp[T: Numeric](x: T, lo: T, hi: T) -> T:
+199 22 return lo if x < lo else hi if x > hi else x
+204 25 def sign[T: Numeric](x: T) -> int:
+206 26 return -1 if x < 0 else 1 if x > 0 else 0
+209 25 def sign[T: Numeric](x: T) -> int:
+211 26 return -1 if x < 0 else 1 if x > 0 else 0
+214 25 def sign[T: Numeric](x: T) -> int:
+216 26 return -1 if x < 0 else 1 if x > 0 else 0
+221 29 def flip[T: Numeric](x: T) -> T:
+225 30 y: T = -x
+226 31 return 10 - y
+f 222 227 29 flip
+229 29 def flip[T: Numeric](x: T) -> T:
+233 30 y: T = -x
+234 31 return 10 - y
+f 230 235 29 flip
+237 29 def flip[T: Numeric](x: T) -> T:
+241 30 y: T = -x
+242 31 return 10 - y
+f 238 243 29 flip
+247 34 def scaled[S: Numeric, T: Numeric](x: S, y: T) -> tuple[S, T]:
+251 35 return 2 * x, y * 3
+f 248 252 34 scaled
+254 34 def scaled[S: Numeric, T: Numeric](x: S, y: T) -> tuple[S, T]:
+259 35 return 2 * x, y * 3
+f 256 260 34 scaled
+263 38 def largest[T: Ordered](a: T, b: T) -> T:
+267 39 return a if a > b else b
+f 264 268 38 largest
 file numeric_bound.impl.cpp numeric_bound.py
 19 43 def __init__(self) -> None:
 21 44 self.calls = 0

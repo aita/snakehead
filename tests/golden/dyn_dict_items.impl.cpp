@@ -144,7 +144,6 @@ void numbers()
     Int tmp_1 = py::dyn::len(d);  SNK_KEEP(tmp_1); SNK_CHECK(44);
     list<Any> comp;  SNK_KEEP(comp);
     for (Int i_2 : ints) {  SNK_KEEP(i_2); SNK_GC_POLL(44);
-        // L44: [lookup(d, i) == "i" + str(i) for i in ints])
         Any lookup_1 = dyn_dict_items::lookup(d, py::box(i_2));  SNK_KEEP(lookup_1); SNK_CHECK(44);
         str value_2 = py::format("i", i_2);  SNK_KEEP(value_2); SNK_CHECK(44);
         bool tmp_2 = py::dyn::eq(lookup_1, py::box(value_2));

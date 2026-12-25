@@ -319,7 +319,7 @@ template <class T> bool lambda_closure_0<T>::operator()(T a, T b)
 {
     SNK_DEF("<lambda>", 89, bool);
 
-    // L89: a > b)
+    // L89: a > b
     bool order_1 = py::param_gt<T>(a, b);  SNK_CHECK(89);
     return order_1;
 }

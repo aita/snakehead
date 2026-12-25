@@ -109,7 +109,6 @@ Int total(::snk::collections::deque<Int>* q)
     Int sum_of_comp = 0;
     Int elt;
             SNK_ROOTS(q, sum_of_comp, elt, (Iterator<Int>*) _iter_1, (Iterator<Int>*) generator_1);
-    // L33: q)
     Iterator<Int>* _iter_1 = q->snk_u_ZuZuiter_Zu();  SNK_KEEP(_iter_1); SNK_DROP(q); SNK_GC();
     Iterator<Int>* generator_1 = _iter_1;  SNK_KEEP(generator_1); SNK_DROP(_iter_1);
     SNK_TRY {
@@ -154,7 +153,7 @@ SNK_SMALL void remember(str s)
     SNK_DEF("<lambda>", 66, ::snk::collections::deque<str>*);
     SNK_ROOTS((::snk::collections::deque<str>*) deque_1);
 
-    // L66: deque(maxlen=2))
+    // L66: deque(maxlen=2)
     ::snk::collections::deque<str>* deque_1 =
             py::init_rooted(py::make<::snk::collections::deque<str>>(), nullptr,
             Optional<Int>{py::some, 2});  SNK_KEEP(deque_1); SNK_CHECK_GC(66);
@@ -293,7 +292,6 @@ void snk_h_top()
     double sum_of_comp = 0.0;
     double low_of_comp = 0.0;
     double elt;
-    // L62: fl, 0.0))
     Iterator<double>* _iter_1 = std_collections::fl->snk_u_ZuZuiter_Zu();
     Iterator<double>* generator_1 = _iter_1;  SNK_KEEP(generator_1);
     SNK_TRY {
@@ -403,7 +401,6 @@ void snk_h_top()
     // L74: print(deque(gen), deque(HISTORY), deque(sorted(HISTORY)), deque(reversed(HISTORY)))
     list<str> comp;  SNK_KEEP(comp);
     str elt_2;  SNK_KEEP(elt_2);
-    // L74: HISTORY)), deque(reversed(HISTORY)))
     Iterator<str>* _iter_3 = std_collections::HISTORY->snk_u_ZuZuiter_Zu();
     Iterator<str>* generator_2 = _iter_3;  SNK_KEEP(generator_2);
     SNK_TRY {

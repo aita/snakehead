@@ -61,7 +61,7 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 33, Any);  SNK_ROOTS((Any) tmp_1);
 
-    // L33: xs[At(7)])
+    // L33: xs[At(7)]
     Any tmp_1 = py::dyn::getitem(xs->value, py::box(py::init(py::make<At>(), 7)));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
     return tmp_1;
@@ -71,7 +71,7 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 34, Any);  SNK_ROOTS((Any) tmp_1);
 
-    // L34: xs[pick("a")])
+    // L34: xs[pick("a")]
     Any tmp_1 = py::dyn::getitem(xs->value, dynamic_object_index::pick(py::box(str("a"))));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(34);
     return tmp_1;
@@ -82,9 +82,8 @@ Any lambda_closure_2::operator()()
     SNK_DEF("<lambda>", 35, Any);
     SNK_ROOTS((Any) part_index, (Int) value_1, (Any) tmp_2, (Int) part_index_result, (str) item_1);
 
-    // L35: "abc"[pick(1.5)])
+    // L35: "abc"[pick(1.5)]
     Any part_index = dynamic_object_index::pick(py::box(1.5));  SNK_KEEP(part_index); SNK_GC();
-    // L35: pick(1.5)])
     Int value_1;  SNK_KEEP(value_1);
     if (py::any_is_int(part_index)) {
         Int tmp_1 = py::dyn::to_int(part_index);  SNK_CHECK(35);
@@ -106,11 +105,10 @@ Any lambda_closure_3::operator()()
 {
     SNK_DEF("<lambda>", 36, Any);
 
-    // L36: [1, 2][pick(None)])
+    // L36: [1, 2][pick(None)]
     list<Int> tmp_1 = list<Int>{1, 2};
             SNK_ROOTS(tmp_1, (Any) part_index, (Int) value_1, (Any) tmp_3);
     Any part_index = dynamic_object_index::pick(Any());  SNK_KEEP(part_index); SNK_GC();
-    // L36: pick(None)])
     Int value_1;  SNK_KEEP(value_1);
     if (py::any_is_int(part_index)) {
         Int tmp_2 = py::dyn::to_int(part_index);  SNK_CHECK(36);
@@ -198,7 +196,6 @@ void main()
     Any tmp_13 = py::dyn::getitem(xs->value, dynamic_object_index::pick(py::box(true)));
             SNK_KEEP(tmp_13); SNK_CHECK_GC(32);
     Any part_index = dynamic_object_index::pick(py::box(Int(-1)));  SNK_KEEP(part_index); SNK_GC();
-    // L32: pick(-1)])
     Int value_3;  SNK_KEEP(value_3);
     if (py::any_is_int(part_index)) {
         Int tmp_14 = py::dyn::to_int(part_index);  SNK_CHECK(32);

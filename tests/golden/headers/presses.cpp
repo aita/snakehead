@@ -240,7 +240,6 @@ void buttons()
     for (std::int64_t i = 0; i < 20; ) {  SNK_GC_POLL(67);
         const std::int64_t i_end_1 = py::range_block_end(i, 20, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            // L67: [name(i) for i in range(20)]).text())
             str name_1 = presses::name(py::small(i));  SNK_CHECK(67);
             comp.append(name_1);
         }
@@ -379,7 +378,6 @@ void buttons()
     // L80: print([controls.button(k, pad=k + "!").text() for k in names])
     list<str> comp_3;  SNK_KEEP(comp_3);
     for (str k : names) {  SNK_KEEP(k); SNK_GC_POLL(80);
-        // L80: [controls.button(k, pad=k + "!").text() for k in names])
         controls::Button* button_15 = py::host_call_allocating(
                 [](const auto& o, auto... a) { return o->button(a...); }, controls,
                 py::host_array<std::string_view, 1>{{k.view()}}.span(),
@@ -728,7 +726,6 @@ void derived()
         for (Int more : held_2) {  SNK_KEEP(more); SNK_GC_POLL(136);
             // L137: combos += [Combo(["up"]) for _ in range(more)]
             list<Combo*> comp_2;  SNK_KEEP(comp_2);
-            // L137: [Combo(["up"]) for _ in range(more)]
             Int ZuZu137_18_from_1 = Int(0);  SNK_KEEP(ZuZu137_18_from_1);
             Int ZuZu137_18_to_1 = more;  SNK_KEEP(ZuZu137_18_to_1);
             std::int64_t ZuZu137_18_a_1 = 0;
@@ -744,7 +741,6 @@ void derived()
                 for (; ZuZu137_18_range_1.next(ZuZu137_18_big_1); ) {
                             SNK_KEEP(ZuZu137_18_big_1); SNK_KEEP_MOVED(ZuZu137_18_range_1);
                             SNK_GC_POLL(137);
-                    // L137: [Combo(["up"]) for _ in range(more)]
                     Combo* combo_2 = py::init(py::make<Combo>(), list<str>{"up"});  SNK_CHECK(137);
                     comp_2.append(combo_2);
                 }
@@ -754,7 +750,6 @@ void derived()
                     const std::int64_t ZuZu137_18_end_1 =
                             py::range_block_end(ZuZu137_18, ZuZu137_18_b_1, 1);
                     for (; ZuZu137_18 < ZuZu137_18_end_1; ZuZu137_18++) {  SNK_GC();
-                        // L137: [Combo(["up"]) for _ in range(more)]
                         Combo* combo_3 = py::init(py::make<Combo>(), list<str>{"up"});
                                 SNK_CHECK(137);
                         comp_2.append(combo_3);

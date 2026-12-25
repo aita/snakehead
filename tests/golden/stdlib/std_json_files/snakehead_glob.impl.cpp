@@ -477,7 +477,6 @@ list<::snk::os::DirEntry*> _entries(str path)
         // L97: return list(os.scandir(path))
         list<::snk::os::DirEntry*> comp;  SNK_KEEP(comp);
         ::snk::os::DirEntry* elt = nullptr;
-        // L97: os.scandir(path))
         ::snk::os::ScandirIterator* scandir_1 =
                 ::snk::os::scandir(
                 std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{

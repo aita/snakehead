@@ -130,57 +130,57 @@ f 431 435 56 _snk_iterate
 l 471 478
 l 479 480
 482 67 print([x * 10 for x in c], next(c, -1))
-l 488 492
-l 493 494
-498 68 try:
-499 69 next(c)
-l 499 500
-501 71 print("stop")
-l 501 502
-505 72 for x in Doubled(3):
-510 73 print("doubled", x)
-l 509 513
-l 514 515
-517 74 print(sum(Count(4)), max(Count(3)), sorted(Doubled(2)), list(Count(2)))
-l 524 528
-l 529 530
-l 539 548
-l 549 550
-l 561 565
-l 566 567
-l 576 580
-l 581 582
-585 75 lines = Lines("a\nb\nc")
-588 76 print(next(lines))
-593 77 for line in lines:
-597 78 print("line", line)
-l 596 600
-l 601 602
-603 79 bag = Bag(2)
-605 80 print([(a, b) for a in bag for b in bag])
-l 620 624
-l 625 626
-l 612 629
-l 630 631
-633 81 for i, x in enumerate(Count(2)):
-647 82 print(i, x)
-l 641 650
-l 651 652
-654 83 print(list(itertools.islice(Count(100), 3)))
-l 663 667
-l 668 669
-671 84 try:
-672 85 for x in Broken():
-676 86 print(x)
-l 672 679
-681 88 print("caught", e)
-l 680 683
-684 89 shared: Count = Doubled(2)
-686 90 print([x for x in shared])
-l 693 697
-l 698 699
-f 439 701 60 main
+l 487 491
+l 492 493
+497 68 try:
+498 69 next(c)
+l 498 499
+500 71 print("stop")
+l 500 501
+504 72 for x in Doubled(3):
+509 73 print("doubled", x)
+l 508 512
+l 513 514
+516 74 print(sum(Count(4)), max(Count(3)), sorted(Doubled(2)), list(Count(2)))
+l 522 526
+l 527 528
+l 536 545
+l 546 547
+l 557 561
+l 562 563
+l 571 575
+l 576 577
+580 75 lines = Lines("a\nb\nc")
+583 76 print(next(lines))
+588 77 for line in lines:
+592 78 print("line", line)
+l 591 595
+l 596 597
+598 79 bag = Bag(2)
+600 80 print([(a, b) for a in bag for b in bag])
+l 613 617
+l 618 619
+l 606 622
+l 623 624
+626 81 for i, x in enumerate(Count(2)):
+640 82 print(i, x)
+l 634 643
+l 644 645
+647 83 print(list(itertools.islice(Count(100), 3)))
+l 655 659
+l 660 661
+663 84 try:
+664 85 for x in Broken():
+668 86 print(x)
+l 664 671
+673 88 print("caught", e)
+l 672 675
+676 89 shared: Count = Doubled(2)
+678 90 print([x for x in shared])
+l 684 688
+l 689 690
+f 439 692 60 main
+695 3 import itertools
+699 93 main()
+f 696 700 1 <module>
 704 3 import itertools
-708 93 main()
-f 705 709 1 <module>
-713 3 import itertools

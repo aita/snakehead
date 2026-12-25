@@ -102,17 +102,17 @@ f 202 208 35 swap
 255 112 print(x.run())
 259 113 g = Grand().go
 261 114 print(g(7), list(map(Base().go, [1, 2])))
-273 115 Grand().fail()
-f 212 274 102 main
-277 73 @chk
-281 75 return self.value * 2
-f 278 282 73 E__decorated_decorators_methods_classes_1_E_twice
-285 73 @chk
-289 11 print(f.__name__)
-291 12 return f(*args, **kwargs)
-f 286 295 73 E_twice
-297 48 @swap
-f 298 302 48 <lambda>
-309 118 main()
-f 306 310 1 <module>
-314 48 @swap
+272 115 Grand().fail()
+f 212 273 102 main
+276 73 @chk
+280 75 return self.value * 2
+f 277 281 73 E__decorated_decorators_methods_classes_1_E_twice
+284 73 @chk
+288 11 print(f.__name__)
+290 12 return f(*args, **kwargs)
+f 285 294 73 E_twice
+296 48 @swap
+f 297 301 48 <lambda>
+308 118 main()
+f 305 309 1 <module>
+313 48 @swap

@@ -15,17 +15,17 @@ c 82 111 8 sgen
 f 138 142 15 <lambda>
 144 16 print(list(filter(lambda v: v > 0, gen(3))))
 150 12 print(list(filter(None, [0, 1, 2])))
-175 13 print(list(filter(None, gen(3))))
-l 181 185
-l 186 187
-190 14 print(list(filter(None, sgen(3))))
-l 196 200
-l 201 202
-205 15 print(list(map(abs, gen(3))))
-l 213 217
-l 218 219
-222 16 print(list(filter(lambda v: v > 0, gen(3))))
-l 230 234
-l 235 236
-f 151 238 1 <module>
-242 12 print(list(filter(None, [0, 1, 2])))
+174 13 print(list(filter(None, gen(3))))
+l 179 183
+l 184 185
+188 14 print(list(filter(None, sgen(3))))
+l 193 197
+l 198 199
+202 15 print(list(map(abs, gen(3))))
+l 209 213
+l 214 215
+218 16 print(list(filter(lambda v: v > 0, gen(3))))
+l 225 229
+l 230 231
+f 151 233 1 <module>
+237 12 print(list(filter(None, [0, 1, 2])))

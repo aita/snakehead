@@ -55,24 +55,24 @@ f 148 152 81 <lambda>
 167 70 late.append(lambda: n * 10)
 170 72 shapes = [Square(), Circle(), Square()]
 173 73 print([s.area() for s in shapes])
-183 74 maybe = [Square(), None, Circle()]
-185 75 print(len(maybe), maybe[1] is None)
-186 76 none_first = [None, Square()]
-188 77 print(len(none_first), none_first[0] is None)
-190 78 mixed = [1, 2.5, 3]
-191 79 print(sum(mixed, 0.0), mixed[1])
-193 80 g: Callable[[], int] = scaled
-197 81 h: Callable[[int], int] = add
-201 82 print(g(), h(1), [f() for f in makers()])
-214 83 print([f() for f in late])
-224 84 print(" ".join("abc"), "-".join("xyz"[1:]))
-226 85 c = len(sys.argv) > 5
-227 86 x = 1.5 if c else 2
-228 87 y = 2 if not c else 1.5
-229 88 print(x + 0.5, y + 0.5)
-230 89 bump(None)
-233 90 print(bump(3))
-237 91 print(parse("3"), parse("x"))
-240 92 print(Color.RED == Color.RED, Color.GREEN is Color.GREEN, Color.RED != Color.RED)
-f 156 241 1 <module>
-245 68 late: list[Callable[[], int]] = []
+182 74 maybe = [Square(), None, Circle()]
+184 75 print(len(maybe), maybe[1] is None)
+185 76 none_first = [None, Square()]
+187 77 print(len(none_first), none_first[0] is None)
+189 78 mixed = [1, 2.5, 3]
+190 79 print(sum(mixed, 0.0), mixed[1])
+192 80 g: Callable[[], int] = scaled
+196 81 h: Callable[[int], int] = add
+200 82 print(g(), h(1), [f() for f in makers()])
+211 83 print([f() for f in late])
+220 84 print(" ".join("abc"), "-".join("xyz"[1:]))
+222 85 c = len(sys.argv) > 5
+223 86 x = 1.5 if c else 2
+224 87 y = 2 if not c else 1.5
+225 88 print(x + 0.5, y + 0.5)
+226 89 bump(None)
+229 90 print(bump(3))
+233 91 print(parse("3"), parse("x"))
+236 92 print(Color.RED == Color.RED, Color.GREEN is Color.GREEN, Color.RED != Color.RED)
+f 156 237 1 <module>
+241 68 late: list[Callable[[], int]] = []

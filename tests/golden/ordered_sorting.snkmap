@@ -124,16 +124,16 @@ g 140
 255 114 for v in vs:
 261 115 b.add(v)
 266 116 print(b.low().tag, [v.tag for v in b.take()], b.top().tag)
-278 117 try:
-279 118 middle([V(1), Bad(2), Bad(3)])
-l 279 282
-284 120 print("ValueError", e)
-l 283 286
-287 121 try:
-288 122 empty: list[V] = []
-291 123 ends(empty)
-l 288 293
-295 125 print("ValueError", e)
-l 294 297
-f 156 298 1 <module>
-302 91 vs = [V(3, "c"), V(1, "a"), V(3, "d"), V(2, "b"), Loud(3, "l"), V(1, "z")]
+277 117 try:
+278 118 middle([V(1), Bad(2), Bad(3)])
+l 278 281
+283 120 print("ValueError", e)
+l 282 285
+286 121 try:
+287 122 empty: list[V] = []
+290 123 ends(empty)
+l 287 292
+294 125 print("ValueError", e)
+l 293 296
+f 156 297 1 <module>
+301 91 vs = [V(3, "c"), V(1, "a"), V(3, "d"), V(2, "b"), Loud(3, "l"), V(1, "z")]

@@ -210,9 +210,6 @@ void main()
             return py::of_rows<list<str>>(snk_rows_);
         }();  SNK_KEEP(held_2);
         for (str p_2 : held_2) {  SNK_KEEP(p_2); SNK_GC_POLL(25);
-            // L25: [p for p in ["nul", "nul .txt", "a/NUL", "com1.x", "com0", "a.", "a ", "..",
-            //         "a:b", "a\x1f", "a*", "lpt\xb9", "c:/x", "conin$", "con1"] if
-            //         ntpath.isreserved(p)])
             bool isreserved_1 = ::snk::ntpath::isreserved(
                     std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
                     p_2});  SNK_CHECK(25);

@@ -97,7 +97,7 @@ g 297
 437 156 print(c.r, c.area())
 439 157 print(replace(p, y=9), astuple(p), asdict(p))
 446 158 print([f.name for f in fields(Point)])
-455 159 print(Point(1) is Point(1), c is c, c is not s)
-f 310 458 118 main
-461 162 main()
-f 462 466 1 <module>
+454 159 print(Point(1) is Point(1), c is c, c is not s)
+f 310 457 118 main
+460 162 main()
+f 461 465 1 <module>

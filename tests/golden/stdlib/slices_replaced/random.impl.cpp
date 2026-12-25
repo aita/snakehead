@@ -722,7 +722,6 @@ list<Int> Random::_sample_indices(Int n, Int k)
     if (n <= setsize) {
         // L305: pool = list(range(n))
         list<Int> comp;  SNK_KEEP(comp);
-        // L305: range(n))
         Int elt_from_1 = Int(0);  SNK_KEEP(elt_from_1);
         Int elt_to_1 = n;  SNK_KEEP(elt_to_1);
         std::int64_t elt_a_1 = 0;

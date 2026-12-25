@@ -248,7 +248,6 @@ str ascii_only(str s)
     {
         auto&& held = s.chars();  SNK_KEEP(held); SNK_GC();
         for (str c : held) {  SNK_KEEP(c); SNK_GC_POLL(58);
-            // L58: [c if " " <= c <= "~" else f"<{ord(c):x}>" for c in s])
             str value_1;  SNK_KEEP(value_1);
             if (" " <= c && c <= "~") {
                 value_1 = c;  SNK_KEEP(value_1);

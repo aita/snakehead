@@ -89,37 +89,37 @@ file threads_given_iterator.impl.cpp threads_given_iterator.py
 44 23 return x * len(SCALE)
 48 26 def total(it: Iterator[int]) -> None:
 53 27 OUT.append(sum(it))
-f 49 62 26 total
-65 30 def totals(its: dict[str, Iterator[int]]) -> None:
-71 31 for it in its.values():
-75 32 OUT.append(sum(it))
-86 31 for it in its.values():
-f 66 87 30 totals
-90 35 def pairs(it: Iterator[tuple[int, int]]) -> None:
-95 36 OUT.append(sum(a * b for a, b in it))
-f 91 107 35 pairs
-110 39 def main() -> None:
-120 40 mapped = map(add, [1, 2])
-122 41 kept: dict[str, Iterator[int]] = {}
-123 42 kept["a"] = filter(keep, [1, 2, 3, 4])
-125 43 numbered = enumerate(map(scale, [1, 2]))
-135 45 Thread(target=total, args=(mapped,)),
-141 46 Thread(target=totals, args=(kept,)),
-147 47 Thread(target=pairs, args=(numbered,)),
-153 44 for t in [
-155 45 Thread(target=total, args=(mapped,)),
-156 46 Thread(target=totals, args=(kept,)),
-157 47 Thread(target=pairs, args=(numbered,)),
-158 44 for t in [
-159 49 t.start()
-160 50 t.join()
-164 51 print(OUT, len(ADD), len(KEEP), len(SCALE))
-f 111 168 39 main
-171 2 """Iterators given to a thread by way of a variable, a dict and another iterator: the functions they call run on that
-177 8 ADD: list[int] = [1, 2]
-178 9 KEEP: list[int] = [1, 2, 3]
-180 10 SCALE: list[int] = [1, 2, 3, 4]
-182 11 OUT: list[int] = []
-185 54 main()
-f 172 186 1 <module>
-190 2 """Iterators given to a thread by way of a variable, a dict and another iterator: the functions they call run on that
+f 49 61 26 total
+64 30 def totals(its: dict[str, Iterator[int]]) -> None:
+70 31 for it in its.values():
+74 32 OUT.append(sum(it))
+84 31 for it in its.values():
+f 65 85 30 totals
+88 35 def pairs(it: Iterator[tuple[int, int]]) -> None:
+93 36 OUT.append(sum(a * b for a, b in it))
+f 89 104 35 pairs
+107 39 def main() -> None:
+117 40 mapped = map(add, [1, 2])
+119 41 kept: dict[str, Iterator[int]] = {}
+120 42 kept["a"] = filter(keep, [1, 2, 3, 4])
+122 43 numbered = enumerate(map(scale, [1, 2]))
+132 45 Thread(target=total, args=(mapped,)),
+138 46 Thread(target=totals, args=(kept,)),
+144 47 Thread(target=pairs, args=(numbered,)),
+150 44 for t in [
+152 45 Thread(target=total, args=(mapped,)),
+153 46 Thread(target=totals, args=(kept,)),
+154 47 Thread(target=pairs, args=(numbered,)),
+155 44 for t in [
+156 49 t.start()
+157 50 t.join()
+161 51 print(OUT, len(ADD), len(KEEP), len(SCALE))
+f 108 165 39 main
+168 2 """Iterators given to a thread by way of a variable, a dict and another iterator: the functions they call run on that
+174 8 ADD: list[int] = [1, 2]
+175 9 KEEP: list[int] = [1, 2, 3]
+177 10 SCALE: list[int] = [1, 2, 3, 4]
+179 11 OUT: list[int] = []
+182 54 main()
+f 169 183 1 <module>
+187 2 """Iterators given to a thread by way of a variable, a dict and another iterator: the functions they call run on that

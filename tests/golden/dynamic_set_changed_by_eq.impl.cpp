@@ -77,7 +77,7 @@ Any lambda_closure_0::operator()()
     SNK_DEF("<lambda>", 25, Any);
 
     static constinit const py::dyn::Site site_clear_1{"clear"};  SNK_ROOTS((Any) tmp_1);
-    // L25: big.clear())
+    // L25: big.clear()
     Any tmp_1 = py::dyn::callmethod(site_clear_1, big->value, {});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
     return tmp_1;
@@ -88,8 +88,7 @@ Any lambda_closure_1::operator()()
     SNK_DEF("<lambda>", 33, Any);
 
     static constinit const py::dyn::Site site_clear_1{"clear"};  SNK_ROOTS((Any) tmp_1);
-    // L33: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 +
-    //         i, i)) for i in range(20)]]
+    // L33: s.clear()
     Any tmp_1 = py::dyn::callmethod(site_clear_1, s->value, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
     return tmp_1;
 }
@@ -99,8 +98,7 @@ Any lambda_closure_2::operator()()
     SNK_DEF("<lambda>", 33, Any);
 
     static constinit const py::dyn::Site site_add_1{"add"};
-    // L33: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in
-    //         range(20)]]
+    // L33: s.add(K(50, 1))
     Any snk_u = s->value;  SNK_ROOTS(snk_u, (Any) tmp_1);
     Any tmp_1 = py::box(py::init(py::make<K>(), py::box(Int(50)), py::box(Int(1))));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
@@ -113,7 +111,7 @@ Any lambda_closure_3::operator()()
     SNK_DEF("<lambda>", 33, Any);
 
     static constinit const py::dyn::Site site_discard_1{"discard"};
-    // L33: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
+    // L33: s.discard(K(1, 1))
     Any snk_u = s->value;  SNK_ROOTS(snk_u, (Any) tmp_1);
     Any tmp_1 = py::box(py::init(py::make<K>(), py::box(Int(1)), py::box(Int(1))));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
@@ -126,12 +124,12 @@ Any lambda_closure_4::operator()()
     SNK_DEF("<lambda>", 33, Any);
 
     static constinit const py::dyn::Site site_add_1{"add"};
-    // L33: [s.add(K(100 + i, i)) for i in range(20)]]
+    // L33: [s.add(K(100 + i, i)) for i in range(20)]
     list<Any> comp;  SNK_ROOTS(comp, (Any) snk_u);
     for (std::int64_t i = 0; i < 20; ) {  SNK_GC_POLL(33);
         const std::int64_t i_end_1 = py::range_block_end(i, 20, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            // L33: [s.add(K(100 + i, i)) for i in range(20)]]
+            // L33: [s.add(K(100 + i, i)) for i in range(20)]
             Any snk_u = s->value;  SNK_KEEP(snk_u);
             Any tmp_1 = py::box(py::init(py::make<K>(), py::box(Int(100 + i)), py::box(Int(i))));
                     SNK_CHECK(33);
@@ -177,7 +175,6 @@ void main()
     for (std::int64_t i = 0; i < 3000; ) {  SNK_GC_POLL(24);
         const std::int64_t i_end_1 = py::range_block_end(i, 3000, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            // L24: {K(i, i) for i in range(3000)}
             Any tmp_3 = py::box(py::init(py::make<K>(), py::box(Int(i)), py::box(Int(i))));
                     SNK_CHECK(24);
             comp.append(tmp_3);  SNK_CHECK(24);
@@ -263,7 +260,6 @@ void main()
                 for (std::int64_t i_2 = 0; i_2 < 5; ) {  SNK_GC_POLL(31);
                     const std::int64_t i_end_1_2 = py::range_block_end(i_2, 5, 1);
                     for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
-                        // L31: {K(i, i % 3) for i in range(5)}
                         Any tmp_9 =
                                 py::box(py::init(py::make<K>(), py::box(Int(i_2)),
                                 py::box(Int(py::mod64(i_2, 3)))));  SNK_CHECK(31);
@@ -278,7 +274,6 @@ void main()
                 for (std::int64_t i_3 = 3; i_3 < 9; ) {  SNK_GC_POLL(32);
                     const std::int64_t i_end_1_3 = py::range_block_end(i_3, 9, 1);
                     for (; i_3 < i_end_1_3; i_3++) {  SNK_GC();
-                        // L32: {K(i, i % 3) for i in range(3, 9)}
                         Any tmp_11 =
                                 py::box(py::init(py::make<K>(), py::box(Int(i_3)),
                                 py::box(Int(py::mod64(i_3, 3)))));  SNK_CHECK(32);

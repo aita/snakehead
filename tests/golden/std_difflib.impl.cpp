@@ -88,7 +88,6 @@ void main()
     // L19: delta: list[str] = list(difflib.ndiff(a, b))
     list<str> comp;  SNK_KEEP(comp);
     str elt;  SNK_KEEP(elt);
-    // L19: difflib.ndiff(a, b))
     Any tmp_2 = py::dyn::box_list(a, "list[str]");  SNK_KEEP(tmp_2); SNK_CHECK_GC(19);
     Any tmp_3 = py::dyn::box_list(b, "list[str]");  SNK_KEEP(tmp_3); SNK_CHECK_GC(19);
     Iterator<str>* ndiff_1 = ::snk::difflib::ndiff(tmp_2, tmp_3, Any(),
@@ -107,7 +106,6 @@ void main()
     // L21: print("".join(difflib.restore(delta, 1)), end="")
     list<str> comp_2;  SNK_KEEP(comp_2);
     str elt_2;  SNK_KEEP(elt_2);
-    // L21: difflib.restore(delta, 1)), end="")
     Any tmp_4 = py::dyn::box_list(delta, "list[str]");  SNK_KEEP(tmp_4); SNK_CHECK_GC(21);
     ::snk::difflib::restore* restore_1 = py::make<::snk::difflib::restore>(tmp_4, 1);
             SNK_KEEP(restore_1);
@@ -139,7 +137,6 @@ void main()
     // L24: print("".join(list(difflib.context_diff(a, b, "x", "y"))), end="")
     list<str> comp_3;  SNK_KEEP(comp_3);
     str elt_3;  SNK_KEEP(elt_3);
-    // L24: difflib.context_diff(a, b, "x", "y"))), end="")
     Any tmp_7 = py::dyn::box_list(a, "list[str]");  SNK_KEEP(tmp_7); SNK_CHECK_GC(24);
     Any tmp_8 = py::dyn::box_list(b, "list[str]");  SNK_KEEP(tmp_8); SNK_CHECK_GC(24);
     ::snk::difflib::context_diff* context_diff_1 =

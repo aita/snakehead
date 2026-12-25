@@ -177,7 +177,7 @@ double lambda_closure_0::operator()(str s)
 {
     SNK_DEF("<lambda>", 85, double);
 
-    // L85: keys[names.index(s)]))
+    // L85: keys[names.index(s)]
     Int tmp_1 = names.index(s);  SNK_CHECK(85);
     double item_1{};
     SNK_REQUIRE(keys.item(tmp_1, item_1), 85);
@@ -188,7 +188,7 @@ double lambda_closure_1::operator()(str s)
 {
     SNK_DEF("<lambda>", 86, double);
 
-    // L86: keys[names.index(s)], reverse=True))
+    // L86: keys[names.index(s)]
     Int tmp_1 = names.index(s);  SNK_CHECK(86);
     double item_1{};
     SNK_REQUIRE(keys.item(tmp_1, item_1), 86);
@@ -199,7 +199,7 @@ double lambda_closure_2::operator()(Int i)
 {
     SNK_DEF_LEAF("<lambda>", 88, double);
 
-    // L88: keys[i])
+    // L88: keys[i]
     double item_1{};
     SNK_REQUIRE(keys.item(i, item_1), 88);
     return item_1;
@@ -334,7 +334,7 @@ double lambda_closure_8::operator()(Int i)
 {
     SNK_DEF_LEAF("<lambda>", 113, double);
 
-    // L113: xs[i])
+    // L113: xs[i]
     double item_1{};
     SNK_REQUIRE(xs->value.item(i, item_1), 113);
     return item_1;
@@ -344,7 +344,7 @@ double lambda_closure_9::operator()(Int i)
 {
     SNK_DEF_LEAF("<lambda>", 116, double);
 
-    // L116: xs[i], reverse=True)
+    // L116: xs[i]
     double item_1{};
     SNK_REQUIRE(xs->value.item(i, item_1), 116);
     return item_1;

@@ -42,7 +42,6 @@ Tally* tally(str name, Int n)
     }
     // L23: return Tally(name, sum(range(n)))
     Int sum_of_comp = 0;
-    // L23: range(n)))
     Int elt_from_1 = Int(0);
     Int elt_to_1 = n;
     std::int64_t elt_a_1 = 0;

@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parent.parent
 GOLDEN = ROOT / "tests" / "golden"
 
 WINDOWS = 44.0   # about this share or more, in percent
-LONG_LINES = 35.0   # about so many of 100,000 lines, or fewer
+LONG_LINES = 22.8   # about so many of 100,000 lines, or fewer
 # how far a share may move without a word, either way: a new test program changes them a little
 SLACK_WINDOWS, SLACK_LINES = 0.5, 3.0
 

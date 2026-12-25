@@ -765,67 +765,67 @@ file _snakehead_log.impl.cpp ../../stdlib/_snakehead_log.py
 225 503 def bind(self) -> Logger:
 230 505 return self._bind({})
 235 507 def _bind(self, values: dict[str, Any]) -> Logger:
-241 509 for k, v in self._values.items():
-245 510 if k not in values:
-246 511 values[k] = v
-250 509 for k, v in self._values.items():
-251 512 return Logger(self._name, values)
-260 32 def _level(n: int) -> int:
-262 34 return max(1 - _NEVER, min(n, _NEVER - 1))
-267 43 def _set_level(level: int) -> None: ...
-273 47 def _set_levels(spec: str) -> None: ...
-279 51 def _set_redact(keys: str) -> None: ...
-285 55 def _set_values(values: dict[str, Any]) -> None: ...
-293 59 def _plan(kind: int, stream: int, color: bool, time: bool) -> int: ...
-299 75 def _set_route(plan: int, low: int) -> None: ...
-305 79 def _set_deliver(f: Callable[[dict[str, Any], str, int, str, str, int, str], None]) -> None: ...
-311 91 def _enter_sink() -> bool: ...
-317 95 def _leave_sink() -> None: ...
-323 99 def _complain(kind: int, text: str) -> None: ...
-329 103 def _wanted(name: str, level: int) -> bool: ...
-335 107 def _now() -> int: ...
-341 111 def _thread() -> int: ...
-349 115 def _write(plan: int, time_ns: int, level: int, logger: str, msg: str, values: dict[str, Any], file: str, line: int, func: str,
-359 125 def _safe_str(exc: BaseException, /) -> str: ...
-365 190 def _same(a: Sink, b: Sink) -> bool: ...
-371 193 def _known(sink: Sink) -> _BuiltIn:
-375 194 for b in _made:
-378 195 if _same(b.sink, sink):
-379 196 return b
-383 197 return _BuiltIn(sink, 0, -_NEVER)
-388 200 def _remember(sink: Sink, plan: int, low: int) -> Sink:
-392 201 if len(_made) >= _KEPT:
-393 202 del _made[0]
-395 203 _made.append(_BuiltIn(sink, plan, low))
-396 204 return sink
-400 215 def _planned(kind: int, stream: int, color: bool, time: bool) -> Sink:
-405 216 return _sink_of(_plan(kind, stream, color, time))
-411 219 def _sink_of(plan: int) -> Sink:
-415 220 for b in _made:
-416 221 if b.plan == plan and b.low == _NEVER:
-417 222 return b.sink
-422 223 return _remember(_Planned(plan).write, plan, _NEVER)
-434 248 def stderr() -> Sink:
-439 250 return _planned(1, 2, False, True)
-448 280 def _said(e: Exception) -> str:
-452 281 name, text = type(e).__name__, _safe_str(e)
-455 282 return f"{name}: {text}" if text else name
-459 285 def _sink_raised(e: Exception) -> None:
-463 286 _complain(0, f"a sink raised {_said(e)}; later errors of sinks are not shown")
-475 352 def configure(*, level: int | None = None, levels: dict[str, int] | None = None, sink: Sink | None = None, redact: list[str] | None = None,
-484 355 if values is not None:
-485 356 for k in values:
-488 357 if k in _OWN_KEYS:
-491 358 raise ValueError(f"log.configure(values=): {k} is a key of every record's own; name the value otherwise")
-497 356 for k in values:
-499 359 if redact is not None:
-501 360 _set_redact("".join([k.lower() + "\n" for k in redact]))
-511 361 if values is not None:
-512 362 _set_values(values)
-514 363 if level is not None:
-515 364 _set_level(level)
-517 365 if levels is not None:
-519 366 _set_levels("".join([f"{_level(n)}={name}\0" for name, n in levels.items()]))
+242 509 for k, v in self._values.items():
+246 510 if k not in values:
+247 511 values[k] = v
+251 509 for k, v in self._values.items():
+252 512 return Logger(self._name, values)
+261 32 def _level(n: int) -> int:
+263 34 return max(1 - _NEVER, min(n, _NEVER - 1))
+268 43 def _set_level(level: int) -> None: ...
+274 47 def _set_levels(spec: str) -> None: ...
+280 51 def _set_redact(keys: str) -> None: ...
+286 55 def _set_values(values: dict[str, Any]) -> None: ...
+294 59 def _plan(kind: int, stream: int, color: bool, time: bool) -> int: ...
+300 75 def _set_route(plan: int, low: int) -> None: ...
+306 79 def _set_deliver(f: Callable[[dict[str, Any], str, int, str, str, int, str], None]) -> None: ...
+312 91 def _enter_sink() -> bool: ...
+318 95 def _leave_sink() -> None: ...
+324 99 def _complain(kind: int, text: str) -> None: ...
+330 103 def _wanted(name: str, level: int) -> bool: ...
+336 107 def _now() -> int: ...
+342 111 def _thread() -> int: ...
+350 115 def _write(plan: int, time_ns: int, level: int, logger: str, msg: str, values: dict[str, Any], file: str, line: int, func: str,
+360 125 def _safe_str(exc: BaseException, /) -> str: ...
+366 190 def _same(a: Sink, b: Sink) -> bool: ...
+372 193 def _known(sink: Sink) -> _BuiltIn:
+376 194 for b in _made:
+379 195 if _same(b.sink, sink):
+380 196 return b
+384 197 return _BuiltIn(sink, 0, -_NEVER)
+389 200 def _remember(sink: Sink, plan: int, low: int) -> Sink:
+393 201 if len(_made) >= _KEPT:
+394 202 del _made[0]
+396 203 _made.append(_BuiltIn(sink, plan, low))
+397 204 return sink
+401 215 def _planned(kind: int, stream: int, color: bool, time: bool) -> Sink:
+406 216 return _sink_of(_plan(kind, stream, color, time))
+412 219 def _sink_of(plan: int) -> Sink:
+416 220 for b in _made:
+417 221 if b.plan == plan and b.low == _NEVER:
+418 222 return b.sink
+423 223 return _remember(_Planned(plan).write, plan, _NEVER)
+435 248 def stderr() -> Sink:
+440 250 return _planned(1, 2, False, True)
+449 280 def _said(e: Exception) -> str:
+453 281 name, text = type(e).__name__, _safe_str(e)
+456 282 return f"{name}: {text}" if text else name
+460 285 def _sink_raised(e: Exception) -> None:
+464 286 _complain(0, f"a sink raised {_said(e)}; later errors of sinks are not shown")
+476 352 def configure(*, level: int | None = None, levels: dict[str, int] | None = None, sink: Sink | None = None, redact: list[str] | None = None,
+485 355 if values is not None:
+486 356 for k in values:
+489 357 if k in _OWN_KEYS:
+492 358 raise ValueError(f"log.configure(values=): {k} is a key of every record's own; name the value otherwise")
+498 356 for k in values:
+500 359 if redact is not None:
+502 360 _set_redact("".join([k.lower() + "\n" for k in redact]))
+512 361 if values is not None:
+513 362 _set_values(values)
+515 363 if level is not None:
+516 364 _set_level(level)
+518 365 if levels is not None:
+520 366 _set_levels("".join([f"{_level(n)}={name}\0" for name, n in levels.items()]))
 534 367 if sink is not None:
 535 368 b = _known(sink)
 536 369 _state.sink = sink

@@ -168,7 +168,6 @@ void submits(py::Executor* pool, Int k, ::snk::threading::Lock* lock, list<Int> 
     // L55: total = sum(len(f.result()) for f in fs)
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     for (py::Future<list<str>>* f : fs) {  SNK_KEEP(f); SNK_GC_POLL(55);
-        // L55: len(f.result()) for f in fs)
         list<str> tmp_2 = f->result();  SNK_CHECK(55);
         sum_of_comp += py::len(tmp_2);  SNK_KEEP(sum_of_comp);
     }
@@ -206,7 +205,7 @@ Int lambda_closure_0::operator()(Int x)
 {
     SNK_DEF("<lambda>", 70, Int);  SNK_ROOTS(x, (py::Future<list<str>>*) tmp_1);
 
-    // L70: len(pool.submit(job, x).result()))
+    // L70: len(pool.submit(job, x).result())
     py::Future<list<str>>* tmp_1 = py::submit_job(pool,
             +[](Int a0) -> list<str> { return threads_futures::job(a0); }, x);
             SNK_KEEP(tmp_1); SNK_DROP(x); SNK_CHECK_GC(70);
@@ -295,7 +294,6 @@ void main()
                 for (std::int64_t ZuZu84_18 = 0; ZuZu84_18 < 2; ) {  SNK_GC_POLL(84);
                     const std::int64_t ZuZu84_18_end_1 = py::range_block_end(ZuZu84_18, 2, 1);
                     for (; ZuZu84_18 < ZuZu84_18_end_1; ZuZu84_18++) {  SNK_GC();
-                        // L84: [Thread(target=take_error, args=(e, errors)) for _ in range(2)]
                         fn<void()> _call2_2 = ::snk::threading::_call2<py::Future<Int>*, list<str>>(
                                 threads_futures::take_error, e, errors);  SNK_KEEP(_call2_2);
                         ::snk::threading::Thread* thread_3 =
@@ -358,7 +356,6 @@ void main()
         for (std::int64_t ZuZu97_14 = 0; ZuZu97_14 < 2; ) {  SNK_GC_POLL(97);
             const std::int64_t ZuZu97_14_end_1 = py::range_block_end(ZuZu97_14, 2, 1);
             for (; ZuZu97_14 < ZuZu97_14_end_1; ZuZu97_14++) {  SNK_GC();
-                // L97: [Thread(target=churn, args=(made,)) for _ in range(2)]
                 fn<void()> _call1_1 = ::snk::threading::_call1<list<Int>>(threads_futures::churn,
                         made);  SNK_KEEP(_call1_1);
                 ::snk::threading::Thread* thread_5 =

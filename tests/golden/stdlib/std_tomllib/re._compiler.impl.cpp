@@ -404,7 +404,6 @@ void Dis_::dis(Int start, Int end)
                     // L802: text = "".join([chr(x) for x in prefix])
                     list<str> comp;  SNK_KEEP(comp);
                     for (Int x : prefix) {  SNK_KEEP(x); SNK_GC_POLL(802);
-                        // L802: [chr(x) for x in prefix])
                         str tmp_14 = py::chr(x);  SNK_CHECK(802);
                         comp.append(tmp_14);
                     }

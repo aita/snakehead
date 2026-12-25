@@ -290,7 +290,6 @@ void main()
     } SNK_END_GUARD  SNK_DROP(merge_4, x_5); SNK_PASS();
     list<Int> comp_5;  SNK_KEEP(comp_5);
     Int x_6;  SNK_KEEP(x_6);
-    // L50: [x for x in heapq.merge(sevens(4), [2, 3])])
     Iterator<Int>* sevens_1 = py::make<std_heapq::sevens>(4);  SNK_KEEP(sevens_1);
     ::snk::heapq::merge<Int>* merge_5 =
             py::make<::snk::heapq::merge<Int>>(

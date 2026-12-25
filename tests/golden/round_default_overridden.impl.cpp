@@ -97,7 +97,6 @@ void snk_h_top()
     {
         auto&& held = round_default_overridden::xs;  SNK_KEEP(held);
         for (A* x : held) {  SNK_KEEP(x); SNK_GC_POLL(14);
-            // L14: [round(x) for x in xs], [round(x, 3) for x in xs], round(B()))
             Int dflt_ZuZuround_Zu_1 = x->snk_h_dflt_ZuZuround_Zu(1, 1);  SNK_CHECK(14);
             comp.append(dflt_ZuZuround_Zu_1);
         }
@@ -106,7 +105,6 @@ void snk_h_top()
     {
         auto&& held_2 = round_default_overridden::xs;  SNK_KEEP(held_2);
         for (A* x_2 : held_2) {  SNK_KEEP(x_2); SNK_GC_POLL(14);
-            // L14: [round(x, 3) for x in xs], round(B()))
             Int _round_1 = x_2->snk_u_ZuZuround_Zu(3);  SNK_CHECK(14);
             comp_2.append(_round_1);
         }
@@ -122,7 +120,6 @@ void snk_h_top()
     {
         auto&& held_3 = round_default_overridden::ys;  SNK_KEEP(held_3);
         for (B* y : held_3) {  SNK_KEEP(y); SNK_GC_POLL(27);
-            // L27: [round(y) for y in ys], [round(y, 4) for y in ys])
             Int dflt_ZuZuround_Zu_3 = y->snk_h_dflt_ZuZuround_Zu(1, 7);  SNK_CHECK(27);
             comp_3.append(dflt_ZuZuround_Zu_3);
         }
@@ -131,7 +128,6 @@ void snk_h_top()
     {
         auto&& held_4 = round_default_overridden::ys;  SNK_KEEP(held_4);
         for (B* y_2 : held_4) {  SNK_KEEP(y_2); SNK_GC_POLL(27);
-            // L27: [round(y, 4) for y in ys])
             Int _round_2 = y_2->snk_u_ZuZuround_Zu(4);  SNK_CHECK(27);
             comp_4.append(_round_2);
         }

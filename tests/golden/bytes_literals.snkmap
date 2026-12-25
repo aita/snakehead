@@ -45,13 +45,13 @@ f 113 119 32 in_a_job
 197 52 with InterpreterPoolExecutor(max_workers=2) as pool:
 200 53 jobs = [pool.submit(in_a_job, k) for k in range(4)]
 211 54 print([j.result() for j in jobs])
-l 199 219
-220 52 with InterpreterPoolExecutor(max_workers=2) as pool:
-l 220 221
-f 123 222 37 main
-225 6 MAGIC = b"\x89PNG\r\n\x1a\n"
-231 7 TABLE = {b"one": 1, b"\0": 0, b"": -1}
-f 226 234 1 <module>
-238 6 MAGIC = b"\x89PNG\r\n\x1a\n"
-257 37 def main() -> None:
-262 58 main()
+l 199 218
+219 52 with InterpreterPoolExecutor(max_workers=2) as pool:
+l 219 220
+f 123 221 37 main
+224 6 MAGIC = b"\x89PNG\r\n\x1a\n"
+230 7 TABLE = {b"one": 1, b"\0": 0, b"": -1}
+f 225 233 1 <module>
+237 6 MAGIC = b"\x89PNG\r\n\x1a\n"
+256 37 def main() -> None:
+261 58 main()

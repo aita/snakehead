@@ -41,31 +41,31 @@ f 111 122 15 early
 132 22 if (v := d.get(k)) is not None:
 134 23 return v
 140 24 if k in d and (w := d[k]) > 3:
-146 25 return w
-150 26 return -1
-f 126 151 21 find
-154 29 def attr(p: P | None) -> int:
-162 30 if p is not None and (n := p.nxt) is not None and (q := n.v) > 2:
-167 31 return p.v + n.v + q
-171 32 return 0
-f 155 172 29 attr
-175 61 def main() -> None:
-187 62 print(early(0), early(3))
-191 63 print(find({"a": 1, "b": 5}, "b"), find({}, "a"))
-197 64 print(attr(None), attr(mk(4)), attr(P(1)))
-204 65 print([z.v for x in range(5) if (z := mk(x)) is not None])
-219 66 print({x: y for x in range(5) if (y := x * x) % 2 == 0})
-232 67 lx = Lexer("abcdab")
-234 68 print(lx.all(), lx.load(4), lx.load(5))
-240 69 r = g.v if (g := mk(3)) is not None else 0
-242 70 print(r)
-243 71 total, sq = 0, 0
-245 72 for i in range(3):
-249 73 total += (sq := i * i) + sq
-253 74 print(total, sq if total else 0)
-257 75 print(max(xs := [3, 1, 2]), xs, len(s := "abc"), s)
-261 76 text = "a,b;c"
-263 77 print([p for part in text.split(";") if len(p := part.strip()) > 1])
-f 176 277 61 main
-280 80 main()
-f 281 285 1 <module>
+145 25 return w
+149 26 return -1
+f 126 150 21 find
+153 29 def attr(p: P | None) -> int:
+161 30 if p is not None and (n := p.nxt) is not None and (q := n.v) > 2:
+166 31 return p.v + n.v + q
+170 32 return 0
+f 154 171 29 attr
+174 61 def main() -> None:
+186 62 print(early(0), early(3))
+190 63 print(find({"a": 1, "b": 5}, "b"), find({}, "a"))
+196 64 print(attr(None), attr(mk(4)), attr(P(1)))
+203 65 print([z.v for x in range(5) if (z := mk(x)) is not None])
+217 66 print({x: y for x in range(5) if (y := x * x) % 2 == 0})
+229 67 lx = Lexer("abcdab")
+231 68 print(lx.all(), lx.load(4), lx.load(5))
+237 69 r = g.v if (g := mk(3)) is not None else 0
+239 70 print(r)
+240 71 total, sq = 0, 0
+242 72 for i in range(3):
+246 73 total += (sq := i * i) + sq
+250 74 print(total, sq if total else 0)
+254 75 print(max(xs := [3, 1, 2]), xs, len(s := "abc"), s)
+258 76 text = "a,b;c"
+260 77 print([p for part in text.split(";") if len(p := part.strip()) > 1])
+f 175 272 61 main
+275 80 main()
+f 276 280 1 <module>

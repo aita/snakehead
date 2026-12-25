@@ -352,7 +352,7 @@ bool lambda_closure_9::operator()(Loud* left, Loud* right)
 {
     SNK_DEF("<lambda>", 74, bool);  SNK_ROOTS(left);
 
-    // L74: orted(loud), min(loud), max(loud))
+    // L74: sorted(loud)
     bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_DROP(left); SNK_CHECK_GC(74);
     return _lt_1;
 }
@@ -361,7 +361,7 @@ bool lambda_closure_10::operator()(Loud* left, Loud* right)
 {
     SNK_DEF("<lambda>", 74, bool);  SNK_ROOTS(left);
 
-    // L74: in(loud), max(loud))
+    // L74: min(loud)
     bool _lt_1 = left->snk_u_ZuZult_Zu(right);  SNK_DROP(left); SNK_CHECK_GC(74);
     return _lt_1;
 }
@@ -370,7 +370,7 @@ bool lambda_closure_11::operator()(Loud* left, Loud* right)
 {
     SNK_DEF("<lambda>", 74, bool);  SNK_ROOTS(right);
 
-    // L74: ax(loud))
+    // L74: max(loud)
     bool _lt_1 = right->snk_u_ZuZult_Zu(left);  SNK_DROP(right); SNK_CHECK_GC(74);
     return _lt_1;
 }
@@ -379,7 +379,7 @@ bool lambda_closure_12::operator()(Picky* left, Picky* right)
 {
     SNK_DEF("<lambda>", 77, bool);
 
-    // L77: orted(ps)], max(ps).n, min(ps).n)
+    // L77: sorted(ps)
     bool _gt_1 = right->snk_u_ZuZugt_Zu(left);  SNK_CHECK(77);
     return _gt_1;
 }
@@ -388,7 +388,7 @@ bool lambda_closure_13::operator()(Picky* left, Picky* right)
 {
     SNK_DEF("<lambda>", 77, bool);
 
-    // L77: ax(ps).n, min(ps).n)
+    // L77: max(ps)
     bool _gt_1 = left->snk_u_ZuZugt_Zu(right);  SNK_CHECK(77);
     return _gt_1;
 }
@@ -397,7 +397,7 @@ bool lambda_closure_14::operator()(Picky* left, Picky* right)
 {
     SNK_DEF("<lambda>", 77, bool);
 
-    // L77: in(ps).n)
+    // L77: min(ps)
     bool _gt_1 = right->snk_u_ZuZugt_Zu(left);  SNK_CHECK(77);
     return _gt_1;
 }
@@ -406,7 +406,7 @@ bool lambda_closure_15::operator()(Picky* left, Picky* right)
 {
     SNK_DEF("<lambda>", 79, bool);
 
-    // L79: orted(ps + [Picky(13)])))
+    // L79: sorted(ps + [Picky(13)])
     bool _gt_1 = right->snk_u_ZuZugt_Zu(left);  SNK_CHECK(79);
     return _gt_1;
 }
@@ -415,7 +415,7 @@ bool lambda_closure_16::operator()(Picky* left, Picky* right)
 {
     SNK_DEF("<lambda>", 83, bool);
 
-    // L83: ax([Picky(13), Picky(1)]).n)
+    // L83: max([Picky(13), Picky(1)])
     bool _gt_1 = left->snk_u_ZuZugt_Zu(right);  SNK_CHECK(83);
     return _gt_1;
 }
@@ -566,14 +566,12 @@ void snk_h_top()
             Int n_2 = sorting_objects::n;  SNK_KEEP(n_2);
             Int snk_u_4 = sorting_objects::calls;  SNK_KEEP(snk_u_4);
             list<Int> comp;  SNK_KEEP(comp);
-            // L72: [y.n for y in ys] == sorted([y.n for y in fresh(n)]))
             list<V*> ys_1 = sorting_objects::ys;  SNK_KEEP(ys_1);
             for (V* y : ys_1) {  SNK_KEEP(y); SNK_GC_POLL(72);
                 comp.append(y->n);
             }
                     SNK_DROP(ys_1);
             list<Int> comp_2;  SNK_KEEP(comp_2);
-            // L72: [y.n for y in fresh(n)]))
             Int n_3 = sorting_objects::n;
             list<V*> fresh_2 = sorting_objects::fresh(n_3);  SNK_KEEP(fresh_2); SNK_CHECK(72);
             for (V* y_2 : fresh_2) {  SNK_KEEP(y_2); SNK_GC_POLL(72);
@@ -610,7 +608,6 @@ void snk_h_top()
             py::init(py::make<Picky>(), 2)});
     // L77: print([p.n for p in sorted(ps)], max(ps).n, min(ps).n)
     list<Int> comp_3;  SNK_KEEP(comp_3);
-    // L77: [p.n for p in sorted(ps)], max(ps).n, min(ps).n)
     list<Picky*> tmp_4 = py::sorted_less(sorting_objects::ps, lambda_closure_12{}, false);
             SNK_KEEP(tmp_4); SNK_CHECK_GC(77);
     for (Picky* p : tmp_4) {  SNK_KEEP(p); SNK_GC_POLL(77);

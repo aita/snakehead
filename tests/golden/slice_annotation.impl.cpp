@@ -102,19 +102,16 @@ void main()
     Int part_range_stop = std::get<1>(part_range_2);  SNK_KEEP(part_range_stop); SNK_GC();
     Int part_range_step = std::get<2>(part_range_2);  SNK_KEEP(part_range_step); SNK_GC();
     if (part_range_step == 0) {
-        // L18: [j for j in range(*(6, 0, -2))])
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("range() arg 3 must not be zero"))),
                 18);
     }
             SNK_DROP(_getitem_1, _getitem_2, _getitem_3, pair, r, slice_1, slice_2, slice_3);
             SNK_DROP(part_range, part_range_2);
-    // L18: [j for j in range(*(6, 0, -2))])
     Int floordiv_1{};
     SNK_REQUIRE(py::own::floordiv<1>(
             py::own::sub<1>(py::own::add<1>(part_range_stop - part_range_start, part_range_step),
             part_range_step > 0 ? Int(1) : Int(0 - 1)), part_range_step, floordiv_1), 18);
     Int part_range_count = floordiv_1;
-    // L18: [j for j in range(*(6, 0, -2))])
     Int part_range_at_18_22_from_1 = Int(0);  SNK_KEEP(part_range_at_18_22_from_1);
     Int part_range_at_18_22_to_1 = part_range_count;  SNK_KEEP(part_range_at_18_22_to_1);
     std::int64_t part_range_at_18_22_a_1 = 0;

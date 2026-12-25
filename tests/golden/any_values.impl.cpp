@@ -97,10 +97,8 @@ str describe(Any v)
         list<Any> tmp_5 = py::unbox_list(v, nullptr);  SNK_KEEP(tmp_5); SNK_CHECK_GC(40);
         Int tmp_6 = py::len(tmp_5);  SNK_KEEP(tmp_6); SNK_DROP(tmp_5);
         list<str> comp;  SNK_KEEP(comp);
-        // L40: [describe(x) for x in v])
         list<Any> tmp_7 = py::unbox_list(v, nullptr);  SNK_KEEP(tmp_7); SNK_CHECK_GC(40);
         for (Any x : tmp_7) {  SNK_KEEP(x); SNK_GC_POLL(40);
-            // L40: [describe(x) for x in v])
             str describe_1 = any_values::describe(x);  SNK_CHECK(40);
             comp.append(describe_1);
         }
@@ -112,10 +110,8 @@ str describe(Any v)
     if (py::any_is_dict(v)) {
         // L42: return "dict " + ", ".join([k + "=" + describe(v[k]) for k in v])
         list<str> comp_2;  SNK_KEEP(comp_2);
-        // L42: [k + "=" + describe(v[k]) for k in v])
         dict<str, Any> tmp_9 = py::unbox_dict(v, nullptr);  SNK_KEEP(tmp_9); SNK_CHECK_GC(42);
         for (str k : tmp_9) {  SNK_KEEP(k); SNK_GC_POLL(42);
-            // L42: [k + "=" + describe(v[k]) for k in v])
             dict<str, Any> tmp_10 = py::unbox_dict(v, nullptr);  SNK_CHECK(42);
             Any item_1{};
             SNK_REQUIRE(tmp_10.item(k, item_1), 42);
@@ -231,6 +227,7 @@ void main()
             SNK_DROP(title); SNK_GC();
     Any missing = config.get("depth", Any());  SNK_KEEP(missing); SNK_GC();
     py::print("depth missing", missing.is_none());  SNK_DROP(missing); SNK_GC();
+    // L85: for key, value in config.items():
     {
         auto&& held = config.items();  SNK_KEEP(held); SNK_GC();
         for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();

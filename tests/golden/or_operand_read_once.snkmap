@@ -22,20 +22,20 @@ f 47 52 38 change
 55 26 def main() -> None:
 65 28 other = T("other", True)
 67 29 print((holder.t or other).name)
-72 30 holder.t = T("field", False)
-74 31 print((holder.t and other).name)
-80 32 current = T("global", True)
-82 33 print((current or other).name)
-88 34 current = T("global", False)
-90 35 print((current and other).name)
-96 36 local = T("local", True)
-98 38 def change() -> bool:
-101 43 print((local and other).name, change(), (local or other).name)
-f 56 117 26 main
-120 22 holder = Holder(T("field", True))
-126 23 current = T("global", True)
-129 46 main()
-130 47 top = T("top", True)
-132 48 print((current or top).name, (top or current).name)
-f 121 144 1 <module>
-148 22 holder = Holder(T("field", True))
+71 30 holder.t = T("field", False)
+73 31 print((holder.t and other).name)
+78 32 current = T("global", True)
+80 33 print((current or other).name)
+85 34 current = T("global", False)
+87 35 print((current and other).name)
+92 36 local = T("local", True)
+94 38 def change() -> bool:
+97 43 print((local and other).name, change(), (local or other).name)
+f 56 111 26 main
+114 22 holder = Holder(T("field", True))
+120 23 current = T("global", True)
+123 46 main()
+124 47 top = T("top", True)
+126 48 print((current or top).name, (top or current).name)
+f 115 136 1 <module>
+140 22 holder = Holder(T("field", True))

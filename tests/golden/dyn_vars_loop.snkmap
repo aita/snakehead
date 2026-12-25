@@ -48,15 +48,15 @@ f 107 137 35 pairs
 191 51 k.extra = (1, 2)
 194 52 print(k.shown(), pairs(P(1)))
 201 53 for name in vars(n):
-211 54 print(name)
-213 53 for name in vars(n):
-216 55 for v in vars(k).values():
-229 56 print(v)
-232 57 for bad in (3, "s", [1], None):
-241 58 try:
-242 59 pairs(bad)
-l 242 243
-245 61 print(e)
-l 244 247
-f 141 250 1 <module>
-254 0 
+210 54 print(name)
+212 53 for name in vars(n):
+215 55 for v in vars(k).values():
+227 56 print(v)
+230 57 for bad in (3, "s", [1], None):
+239 58 try:
+240 59 pairs(bad)
+l 240 241
+243 61 print(e)
+l 242 245
+f 141 248 1 <module>
+252 0 

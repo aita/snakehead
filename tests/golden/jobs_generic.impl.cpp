@@ -85,7 +85,6 @@ void main()
         // L39: print([x.get() for x in hs])
         list<str> comp_2;  SNK_KEEP(comp_2);
         for (Holder<str>* x : hs) {  SNK_KEEP(x); SNK_GC_POLL(39);
-            // L39: [x.get() for x in hs])
             str get_2 = x->get();  SNK_CHECK(39);
             comp_2.append(get_2);
         }

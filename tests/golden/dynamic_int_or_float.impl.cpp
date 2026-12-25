@@ -150,7 +150,7 @@ str lambda_closure_0::operator()(std::variant<double, Int> shorter_arg0)
 {
     SNK_DEF("<lambda>", 59, str);  SNK_ROOTS((str) result_2);
 
-    // L59: show_default, back, result]:
+    // L59: show_default
     str result_2 = snk_h_shorter_fn_59_41(shorter_arg0,
             std::variant<double, Int>{std::in_place_index<1>, 2});
             SNK_KEEP(result_2); SNK_CHECK_GC(59);

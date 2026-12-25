@@ -63,7 +63,6 @@ void snk_h_top()
     // L10: print(list(reversed(d)), [k + "!" for k in reversed(d)], next(reversed(d)))
     list<str> comp;  SNK_KEEP(comp);
     str elt;  SNK_KEEP(elt);
-    // L10: reversed(d)), [k + "!" for k in reversed(d)], next(reversed(d)))
     Iterator<str>* generator_2 = py::reversed_view(dict_reversed::d.keys_view());
             SNK_KEEP(generator_2); SNK_GC();
     SNK_TRY {
@@ -76,7 +75,6 @@ void snk_h_top()
     } SNK_END_GUARD  SNK_DROP(generator_2, elt); SNK_CHECK(10);
     list<str> comp_2;  SNK_KEEP(comp_2);
     str k_2;  SNK_KEEP(k_2);
-    // L10: [k + "!" for k in reversed(d)], next(reversed(d)))
     Iterator<str>* generator_3 = py::reversed_view(dict_reversed::d.keys_view());
             SNK_KEEP(generator_3); SNK_GC();
     SNK_TRY {
@@ -94,7 +92,6 @@ void snk_h_top()
     // L12: print(list(reversed(e)))
     list<Int> comp_3;  SNK_KEEP(comp_3);
     Int elt_2;  SNK_KEEP(elt_2);
-    // L12: reversed(e)))
     Iterator<Int>* generator_4 = py::reversed_view(dict_reversed::e.keys_view());
             SNK_KEEP(generator_4); SNK_GC();
     SNK_TRY {
@@ -144,7 +141,6 @@ void snk_h_top()
     // L22: print(dict(zip(reversed(d), [1, 2])))
     dict<str, Int> comp_4;  SNK_KEEP(comp_4);
     std::pair<str, Int> item22_11;  SNK_KEEP(item22_11);
-    // L22: dict(zip(reversed(d), [1, 2])))
     Iterator<std::pair<str, Int>>* generator_6 =
             py::zip_iter(py::reversed_view(dict_reversed::d.keys_view()),
             py::iter_list(list<Int>{1, 2}));  SNK_KEEP(generator_6); SNK_GC();
@@ -177,7 +173,6 @@ void snk_h_top()
     // L26: print(list(reversed(c)))
     list<str> comp_5;  SNK_KEEP(comp_5);
     str elt_3;  SNK_KEEP(elt_3);
-    // L26: reversed(c)))
     Iterator<str>* generator_7 = dict_reversed::c->snk_u_ZuZureversed_Zu();  SNK_KEEP(generator_7);
     SNK_TRY {
         while (generator_7->next(elt_3)) {  SNK_KEEP(elt_3); SNK_GC_POLL(26);

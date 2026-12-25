@@ -218,13 +218,13 @@ f 362 393 142 work
 450 161 print(
 451 162 len(s.items),
 452 163 all([x.whole() == 0 for x in s.items]),
-469 164 all([x.whole() == 0 for x in s.names.values()]),
-486 161 print(
-487 165 s.count == BIG,
-f 397 490 152 main
-493 2 """Threads that change what they share under locks alone, while the collector marks it: also built with --threads=racy,
-499 9 BIG: int = 1 << 70
-505 56 STORES = [Store(k) for k in range(3)]
-521 169 main()
-f 494 522 1 <module>
-526 2 """Threads that change what they share under locks alone, while the collector marks it: also built with --threads=racy,
+468 164 all([x.whole() == 0 for x in s.names.values()]),
+484 161 print(
+485 165 s.count == BIG,
+f 397 488 152 main
+491 2 """Threads that change what they share under locks alone, while the collector marks it: also built with --threads=racy,
+497 9 BIG: int = 1 << 70
+503 56 STORES = [Store(k) for k in range(3)]
+519 169 main()
+f 492 520 1 <module>
+524 2 """Threads that change what they share under locks alone, while the collector marks it: also built with --threads=racy,

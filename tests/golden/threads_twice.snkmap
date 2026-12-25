@@ -468,52 +468,52 @@ f 578 616 120 grow_global
 638 128 xs.remove(Key(1))
 f 620 649 126 take_out
 651 145 readers = [Thread(target=lambda: print(sum(each.xs[-1] for held in HELD for each in held.values())))]
-f 652 675 145 <lambda>
-678 131 def main() -> None:
-696 132 changer = Thread(target=change, args=(BOX,))
-702 133 changer.start()
-703 134 BOX.began.wait()
-707 135 print(joined(BOX.words, 150), extremes(BOX.nums, 150), collected(BOX.nums, BOX.floats, 100))
-714 136 BOX.stop = True
-715 137 changer.join()
-717 139 for n in range(3):
-721 140 d: dict[Key, Value] = {Key(0): Value([0]), Key(3): Value([3])}
-725 141 SHARES.append(d)
-726 142 v = d.setdefault(Key(6), Value([6]))
-728 143 v.xs.append(n)
-730 144 d.setdefault(Key(6), Value([7])).xs.append(n)
-737 145 readers = [Thread(target=lambda: print(sum(each.xs[-1] for held in HELD for each in held.values())))]
-745 146 for t in readers:
-747 147 t.start()
-749 148 for t in readers:
-751 149 t.join()
-755 150 print(len(HELD), [len(held) for held in HELD])
-768 152 alias = BOX.raw
-769 153 top = RAW
-772 154 ts = [Thread(target=grow, args=(BOX, 1000)) for _ in range(3)] + [Thread(target=grow_global, args=(1000,)) for _ in range(3)]
-801 155 for t in ts:
-803 156 t.start()
-805 157 for t in ts:
-807 158 t.join()
-809 159 print(len(BOX.raw), len(alias), len(RAW), len(top))
-813 161 keys = [Key(1) for _ in range(300)]
-826 162 HELD.append({k: Value([]) for k in keys[:1]})
-834 163 shared: list[list[Key]] = [keys]
-835 164 ts = [Thread(target=take_out, args=(shared[0], 100)) for _ in range(3)]
-850 165 for t in ts:
-852 166 t.start()
-854 167 for t in ts:
-856 168 t.join()
-860 169 print(len(keys))
-f 679 862 131 main
-865 1 """One operation is one question (SPEC.md 5.3 T7): the runtime's functions that need a container's length
-870 5 import math
-873 38 BOX = Box()
-876 39 RAW = bytearray()
-877 40 LOCK = threading.Lock()
-880 41 SHARES: list[dict[Key, Value]] = []
-882 42 HELD: list[dict[Key, Value]] = []
-f 866 884 1 <module>
-888 1 """One operation is one question (SPEC.md 5.3 T7): the runtime's functions that need a container's length
-905 131 def main() -> None:
-910 173 main()
+f 652 674 145 <lambda>
+677 131 def main() -> None:
+695 132 changer = Thread(target=change, args=(BOX,))
+701 133 changer.start()
+702 134 BOX.began.wait()
+706 135 print(joined(BOX.words, 150), extremes(BOX.nums, 150), collected(BOX.nums, BOX.floats, 100))
+713 136 BOX.stop = True
+714 137 changer.join()
+716 139 for n in range(3):
+720 140 d: dict[Key, Value] = {Key(0): Value([0]), Key(3): Value([3])}
+724 141 SHARES.append(d)
+725 142 v = d.setdefault(Key(6), Value([6]))
+727 143 v.xs.append(n)
+729 144 d.setdefault(Key(6), Value([7])).xs.append(n)
+736 145 readers = [Thread(target=lambda: print(sum(each.xs[-1] for held in HELD for each in held.values())))]
+744 146 for t in readers:
+746 147 t.start()
+748 148 for t in readers:
+750 149 t.join()
+754 150 print(len(HELD), [len(held) for held in HELD])
+766 152 alias = BOX.raw
+767 153 top = RAW
+770 154 ts = [Thread(target=grow, args=(BOX, 1000)) for _ in range(3)] + [Thread(target=grow_global, args=(1000,)) for _ in range(3)]
+796 155 for t in ts:
+798 156 t.start()
+800 157 for t in ts:
+802 158 t.join()
+804 159 print(len(BOX.raw), len(alias), len(RAW), len(top))
+808 161 keys = [Key(1) for _ in range(300)]
+821 162 HELD.append({k: Value([]) for k in keys[:1]})
+828 163 shared: list[list[Key]] = [keys]
+829 164 ts = [Thread(target=take_out, args=(shared[0], 100)) for _ in range(3)]
+844 165 for t in ts:
+846 166 t.start()
+848 167 for t in ts:
+850 168 t.join()
+854 169 print(len(keys))
+f 678 856 131 main
+859 1 """One operation is one question (SPEC.md 5.3 T7): the runtime's functions that need a container's length
+864 5 import math
+867 38 BOX = Box()
+870 39 RAW = bytearray()
+871 40 LOCK = threading.Lock()
+874 41 SHARES: list[dict[Key, Value]] = []
+876 42 HELD: list[dict[Key, Value]] = []
+f 860 878 1 <module>
+882 1 """One operation is one question (SPEC.md 5.3 T7): the runtime's functions that need a container's length
+899 131 def main() -> None:
+904 173 main()

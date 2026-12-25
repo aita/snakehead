@@ -39,7 +39,6 @@ void tried(bytes b, Int o)
         if (0 <= o && 0 <= py::small(py::len(b).value() - 4) - o) {
             part_struct_at = o;  SNK_KEEP(part_struct_at);
         } else {
-            // L8: struct.unpack_from("<I", b, o))
             Int _start_1 = ::snk::struct_::_start(py::len(b), o, 4);  SNK_CHECK(8);
             part_struct_at =
                     py::small(static_cast<std::int64_t>(_start_1.low_bits() & 281474976710655ULL));
@@ -59,7 +58,6 @@ void tried(bytes b, Int o)
     if (0 <= o && 0 <= py::small(py::len(b).value() - 1) - o) {
         part_bytes_word = py::structs::read_uint(b, o, 1, true).value();
     } else {
-        // L11: int.from_bytes(b[o : o + 1], "little"), int.from_bytes(b[o - 1 : o + 1], "little"))
         Int tmp_2 = py::int_from_bytes(b.slice(o, o + 1), "little", false);
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
         part_bytes_word = static_cast<std::int64_t>(tmp_2.low_bits() & 255ULL);

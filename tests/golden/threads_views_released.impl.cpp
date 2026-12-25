@@ -498,8 +498,6 @@ void of_bytes(Int rounds)
                     for (std::int64_t i = 0; i < 2; ) {  SNK_GC_POLL(68);
                         const std::int64_t i_end_2 = py::range_block_end(i, 2, 1);
                         for (; i < i_end_2; i++) {  SNK_GC();
-                            // L68: [threading.Thread(target=items, args=(w, out, i)) for i in
-                            //         range(2)]
                             fn<void()> _call3_1 =
                                     ::snk::threading::_call3<::snk::snakehead_memoryview::memoryview*,
                                     list<str>, Int>(threads_views_released::items, w, out_,

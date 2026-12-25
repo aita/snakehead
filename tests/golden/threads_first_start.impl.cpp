@@ -205,14 +205,11 @@ void work(Int k)
                             py::stored_global<Int>(py::load_global(threads_first_start::BIG) + 1));
                     if (py::mod64(i, 100) == 0) {
                         // L76: EITHER = [Node(k), *listed(EITHER)]
-                        // L76: [Node(k), *listed(EITHER)]
                         Node* node_2 = py::init_rooted(py::make<Node>(), k, nullptr);
                                 SNK_CHECK(76);
                         list<Node*> part_display{node_2};  SNK_KEEP(part_display);
-                        // L76: [Node(k), *listed(EITHER)]
                         list<Node*> comp;  SNK_KEEP(comp);
                         const bool comp_own_1 = comp.unshared();
-                        // L76: listed(EITHER)]
                         list<Node*> listed_1 = threads_first_start::listed(
                                 py::load_global(threads_first_start::EITHER));
                                 SNK_KEEP(listed_1); SNK_CHECK(76);
@@ -260,7 +257,6 @@ Int garbage()
     for (std::int64_t i = 0; i < 20000; ) {  SNK_GC_POLL(85);
         const std::int64_t i_end_1 = py::range_block_end(i, 20000, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            // L85: len([Node(i), Node(i + 1)]) for i in range(20000))
             Node* node_1 = py::init_rooted(py::make<Node>(), py::small(i), nullptr);
                     SNK_KEEP(node_1); SNK_CHECK(85);
             Node* node_2 = py::init_rooted(py::make<Node>(), py::small(i + 1), nullptr);

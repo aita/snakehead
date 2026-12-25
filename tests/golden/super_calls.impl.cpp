@@ -67,7 +67,6 @@ list<str> Player::lines()
     // L63: b = sorted(p for p in super().parts())
     list<str> comp_2;  SNK_KEEP(comp_2);
     str p;  SNK_KEEP(p);
-    // L63: (p for p in super().parts())
     Iterator<str>* parts_1 = Mover::parts();  SNK_KEEP(parts_1); SNK_CHECK_GC(63);
     Iterator<str>* generator_1 = parts_1;  SNK_KEEP(generator_1); SNK_DROP(parts_1);
     SNK_TRY {

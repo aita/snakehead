@@ -1275,22 +1275,22 @@ l 5420 5421
 5577 1798 return seen
 5581 1801 def _shown_line_ends(seen: int) -> str | None:
 5585 1802 found = [end for bit, end in [(_CR, "\r"), (_LF, "\n"), (_CRLF, "\r\n")] if seen & bit]
-5597 1803 if not found:
-5598 1804 return None
-5600 1805 if len(found) > 1:
-5603 1807 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
-5609 1808 return found[0]
-5613 1811 def _check_newline(newline: str | None) -> None:
-5617 1812 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
-5620 1813 raise ValueError(f"illegal newline value: {newline}")
-5627 2479 def _write_output(which: int, data: bytes, /) -> int:
-5633 2485 def _flush_output(which: int, /) -> int: ...
-5640 2489 def _output_lines(which: int, on: bool, /) -> None:
-5650 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-5652 2528 _stdin: TextIOWrapper | None = None
-5653 2529 _stdout: TextIOWrapper | None = None
-5654 2530 _stderr: TextIOWrapper | None = None
-5659 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+5598 1803 if not found:
+5599 1804 return None
+5601 1805 if len(found) > 1:
+5604 1807 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
+5610 1808 return found[0]
+5614 1811 def _check_newline(newline: str | None) -> None:
+5618 1812 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
+5621 1813 raise ValueError(f"illegal newline value: {newline}")
+5628 2479 def _write_output(which: int, data: bytes, /) -> int:
+5634 2485 def _flush_output(which: int, /) -> int: ...
+5641 2489 def _output_lines(which: int, on: bool, /) -> None:
+5651 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+5653 2528 _stdin: TextIOWrapper | None = None
+5654 2529 _stdout: TextIOWrapper | None = None
+5655 2530 _stderr: TextIOWrapper | None = None
+5660 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file _snakehead_protocols.cppm ../../stdlib/_snakehead_protocols.py
 file _snakehead_protocols.impl.cpp ../../stdlib/_snakehead_protocols.py
 file types_closable.cppm types_closable.py

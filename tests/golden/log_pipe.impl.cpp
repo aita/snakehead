@@ -275,7 +275,6 @@ void main()
     }
             SNK_PASS();
     // L57: r = cap.records[0].with_values(b=3, c=4)
-    // L57: cap.records[0].with_values(b=3, c=4)
     ::snk::_snakehead_log::Record* item_1 = nullptr;
     SNK_REQUIRE(cap->records.item(0, item_1), 57);
     ::snk::_snakehead_log::Record* logger_57_44_ = item_1;  SNK_KEEP(logger_57_44_);

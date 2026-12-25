@@ -537,7 +537,6 @@ void snk_h_top()
         py::store_global(threads_dynamic_shared::_dyn_t_87_0,
                 py::stored_global<Any>(_dyn_t_87_0_value));
         py::store_global(threads_dynamic_shared::snk_h_set_Zudyn_t_87_0, true);
-        // L87: t in ts:
         Any _dyn_t_87_0_1 = py::load_global(threads_dynamic_shared::_dyn_t_87_0);
         py::store_global(threads_dynamic_shared::t, py::stored_global<Any>(_dyn_t_87_0_1));
         py::dyn::callmethod(site_start_1, py::load_global(threads_dynamic_shared::t), {});
@@ -559,7 +558,6 @@ void snk_h_top()
         py::store_global(threads_dynamic_shared::_dyn_t_89_0,
                 py::stored_global<Any>(_dyn_t_89_0_value));
         py::store_global(threads_dynamic_shared::snk_h_set_Zudyn_t_89_0, true);
-        // L89: t in ts:
         Any _dyn_t_89_0_1 = py::load_global(threads_dynamic_shared::_dyn_t_89_0);
         py::store_global(threads_dynamic_shared::t, py::stored_global<Any>(_dyn_t_89_0_1));
         py::dyn::callmethod(site_join_1, py::load_global(threads_dynamic_shared::t), {});

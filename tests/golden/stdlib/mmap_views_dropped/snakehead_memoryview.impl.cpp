@@ -791,7 +791,6 @@ str memoryview::hex(Optional<str> sep, Int bytes_per_sep)
     std::int64_t part_range_stop = py::len(text).value();
     Int part_range_step = size;  SNK_KEEP(part_range_step);
     if (part_range_step == 0) {
-        // L424: [text[i:i + size] for i in range(first, len(text), size)]
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("range() arg 3 must not be zero"))),
                 424);
     }

@@ -1571,77 +1571,77 @@ l 6202 6203
 6359 1798 return seen
 6363 1801 def _shown_line_ends(seen: int) -> str | None:
 6367 1802 found = [end for bit, end in [(_CR, "\r"), (_LF, "\n"), (_CRLF, "\r\n")] if seen & bit]
-6379 1803 if not found:
-6380 1804 return None
-6382 1805 if len(found) > 1:
-6385 1807 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
-6391 1808 return found[0]
-6395 1811 def _check_newline(newline: str | None) -> None:
-6399 1812 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
-6402 1813 raise ValueError(f"illegal newline value: {newline}")
-6409 2479 def _write_output(which: int, data: bytes, /) -> int:
-6415 2485 def _flush_output(which: int, /) -> int: ...
-6422 2489 def _output_lines(which: int, on: bool, /) -> None:
-6428 2595 def _buffered(raw: FileIO, mode: str, buffering: int) -> BufferedIOBase:
-6434 2596 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
-6436 2597 if "+" in mode:
-6437 2598 try:
-6439 2599 return BufferedRandom(raw, size)
-l 6438 6443
-6445 2601 raw.close()   # (a pipe: not seekable)
-6447 2602 raise
-l 6444 6448
-6449 2598 try:
-6453 2603 if "r" in mode:
-6455 2604 return BufferedReader(raw, size)
-6460 2605 return BufferedWriter(raw, size)
-6473 2621 def open_as(file: str | PathLike | int, mode: str, buffering: int, encoding: str | None, errors: str | None,
-6481 2624 for i, c in enumerate(mode):
-6492 2625 if c not in "rwxabt+" or c in mode[:i]:
-6494 2626 raise ValueError(f"invalid mode: {mode!r}")
-6499 2627 binary = "b" in mode
-6500 2628 if binary and "t" in mode:
-6502 2629 raise ValueError("can't have text and binary mode at once")
-6507 2630 if len([c for c in mode if c in "rwxa"]) > 1:
-6518 2631 raise ValueError("must have exactly one of create/read/write/append mode")
-6521 2632 if binary and encoding is not None:
-6523 2633 raise ValueError("binary mode doesn't take an encoding argument")
-6526 2634 if binary and errors is not None:
-6528 2635 raise ValueError("binary mode doesn't take an errors argument")
-6531 2636 if binary and newline is not None:
-6533 2637 raise ValueError("binary mode doesn't take a newline argument")
-6536 2638 if buffering == 0 and not binary:
-6538 2639 raise ValueError("can't have unbuffered text I/O")
-6541 2640 raw = FileIO(file, mode.replace("t", ""), closefd)
-6543 2641 if buffering == 0:
-6544 2642 return raw
-6547 2643 if not binary:
-6549 2644 line_buffering = buffering == 1 or (buffering < 0 and raw.isatty())
-6560 2645 try:
-6563 2646 f = TextIOWrapper(_buffered(raw, mode, buffering), encoding, errors, newline, line_buffering)
-l 6561 6569
-6570 2648 raw.close()
-6572 2649 raise
-l 6570 6573
-6574 2650 f.mode = mode
-6575 2651 return f
-6579 2652 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
-6581 2653 if "+" in mode:
-6583 2654 return BufferedRandom(raw, size)
-6588 2655 if "r" in mode:
-6590 2656 return BufferedReader(raw, size)
-6596 2657 return BufferedWriter(raw, size)
-6606 2660 def open_dynamic(file: str, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
-6615 2663 return open_as(file, mode, buffering, encoding, errors, newline, True)
-6645 2687 def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
-6655 2710 if closefd and isinstance(file, str):
-6657 2711 return open_dynamic(file, mode, buffering, encoding, errors, newline)
-6664 2712 return open_as(file, mode, buffering, encoding, errors, newline, closefd)
-6671 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-6673 2528 _stdin: TextIOWrapper | None = None
-6674 2529 _stdout: TextIOWrapper | None = None
-6675 2530 _stderr: TextIOWrapper | None = None
-6680 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+6380 1803 if not found:
+6381 1804 return None
+6383 1805 if len(found) > 1:
+6386 1807 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
+6392 1808 return found[0]
+6396 1811 def _check_newline(newline: str | None) -> None:
+6400 1812 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
+6403 1813 raise ValueError(f"illegal newline value: {newline}")
+6410 2479 def _write_output(which: int, data: bytes, /) -> int:
+6416 2485 def _flush_output(which: int, /) -> int: ...
+6423 2489 def _output_lines(which: int, on: bool, /) -> None:
+6429 2595 def _buffered(raw: FileIO, mode: str, buffering: int) -> BufferedIOBase:
+6435 2596 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
+6437 2597 if "+" in mode:
+6438 2598 try:
+6440 2599 return BufferedRandom(raw, size)
+l 6439 6444
+6446 2601 raw.close()   # (a pipe: not seekable)
+6448 2602 raise
+l 6445 6449
+6450 2598 try:
+6454 2603 if "r" in mode:
+6456 2604 return BufferedReader(raw, size)
+6461 2605 return BufferedWriter(raw, size)
+6474 2621 def open_as(file: str | PathLike | int, mode: str, buffering: int, encoding: str | None, errors: str | None,
+6482 2624 for i, c in enumerate(mode):
+6493 2625 if c not in "rwxabt+" or c in mode[:i]:
+6495 2626 raise ValueError(f"invalid mode: {mode!r}")
+6500 2627 binary = "b" in mode
+6501 2628 if binary and "t" in mode:
+6503 2629 raise ValueError("can't have text and binary mode at once")
+6508 2630 if len([c for c in mode if c in "rwxa"]) > 1:
+6519 2631 raise ValueError("must have exactly one of create/read/write/append mode")
+6522 2632 if binary and encoding is not None:
+6524 2633 raise ValueError("binary mode doesn't take an encoding argument")
+6527 2634 if binary and errors is not None:
+6529 2635 raise ValueError("binary mode doesn't take an errors argument")
+6532 2636 if binary and newline is not None:
+6534 2637 raise ValueError("binary mode doesn't take a newline argument")
+6537 2638 if buffering == 0 and not binary:
+6539 2639 raise ValueError("can't have unbuffered text I/O")
+6542 2640 raw = FileIO(file, mode.replace("t", ""), closefd)
+6544 2641 if buffering == 0:
+6545 2642 return raw
+6548 2643 if not binary:
+6550 2644 line_buffering = buffering == 1 or (buffering < 0 and raw.isatty())
+6561 2645 try:
+6564 2646 f = TextIOWrapper(_buffered(raw, mode, buffering), encoding, errors, newline, line_buffering)
+l 6562 6570
+6571 2648 raw.close()
+6573 2649 raise
+l 6571 6574
+6575 2650 f.mode = mode
+6576 2651 return f
+6580 2652 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
+6582 2653 if "+" in mode:
+6584 2654 return BufferedRandom(raw, size)
+6589 2655 if "r" in mode:
+6591 2656 return BufferedReader(raw, size)
+6597 2657 return BufferedWriter(raw, size)
+6607 2660 def open_dynamic(file: str, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+6616 2663 return open_as(file, mode, buffering, encoding, errors, newline, True)
+6646 2687 def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+6656 2710 if closefd and isinstance(file, str):
+6658 2711 return open_dynamic(file, mode, buffering, encoding, errors, newline)
+6665 2712 return open_as(file, mode, buffering, encoding, errors, newline, closefd)
+6672 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+6674 2528 _stdin: TextIOWrapper | None = None
+6675 2529 _stdout: TextIOWrapper | None = None
+6676 2530 _stderr: TextIOWrapper | None = None
+6681 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file snakehead_sys.cppm ../../stdlib/snakehead_sys.py
 40 29 class float_info:
 file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
@@ -2072,47 +2072,47 @@ file snakehead_osbase.impl.cpp ../../stdlib/snakehead_osbase.py
 1938 214 del self[key]
 1939 215 return value
 1943 217 def update(self, other: dict[str, str]) -> None:
-1949 218 for key, value in other.items():
-1953 219 self[key] = value
-1956 218 for key, value in other.items():
-1964 77 def _seconds(ns: int) -> float:
-1969 78 return float(ns // 1000000000) + 1e-9 * float(ns % 1000000000)
-1975 81 def _stat(path: str, follow: int) -> stat_result:
-1979 82 name = encode_path(path)
-1980 83 r = lib.sys_stat(name, follow)
-1983 84 while r == EINTR:
-1984 85 check_signals()
-1985 86 r = lib.sys_stat(name, follow)
-1990 87 if r < 0:
-1992 88 raise path_error(r, path)
-1996 89 return stat_result()
-2014 92 def stat(path: StrPath | int, *, follow_symlinks: bool = True) -> stat_result:
-2019 103 if isinstance(path, int):
-2020 104 r = lib.sys_fstat(path)
-2023 105 if r < 0:
-2025 106 raise os_error(r)
-2029 107 return stat_result()
-2033 108 return _stat(fspath(path), 1 if follow_symlinks else 0)
-2042 111 def isjunction(path: StrPath) -> bool:
-2047 113 return lib.sys_is_junction(encode_path(fspath(path))) > 0
-2060 116 def lstat(path: StrPath) -> stat_result:
-2065 122 return _stat(fspath(path), 0)
-2075 222 def put(name: str, value: str) -> None:
-2080 223 if not name or "=" in name:
-2082 224 raise ValueError("illegal environment variable name")
-2086 225 r = lib.sys_setenv(encode_path(name), encode_path(value), 0)
-2094 226 if r < 0:
-2096 227 raise os_error(r)
-2102 230 def remove(name: str) -> None:
-2108 231 none = b""
-2110 232 r = lib.sys_setenv(encode_path(name), none, 1)
-2116 233 if r < 0:
-2118 234 raise os_error(r)
-2128 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
-2133 19 on_windows: bool = lib.sys_is_windows() != 0
-2137 29 ALLOW_MISSING = AllowMissing()
-2140 237 environ = Environ()
-2146 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+1950 218 for key, value in other.items():
+1954 219 self[key] = value
+1957 218 for key, value in other.items():
+1965 77 def _seconds(ns: int) -> float:
+1970 78 return float(ns // 1000000000) + 1e-9 * float(ns % 1000000000)
+1976 81 def _stat(path: str, follow: int) -> stat_result:
+1980 82 name = encode_path(path)
+1981 83 r = lib.sys_stat(name, follow)
+1984 84 while r == EINTR:
+1985 85 check_signals()
+1986 86 r = lib.sys_stat(name, follow)
+1991 87 if r < 0:
+1993 88 raise path_error(r, path)
+1997 89 return stat_result()
+2015 92 def stat(path: StrPath | int, *, follow_symlinks: bool = True) -> stat_result:
+2020 103 if isinstance(path, int):
+2021 104 r = lib.sys_fstat(path)
+2024 105 if r < 0:
+2026 106 raise os_error(r)
+2030 107 return stat_result()
+2034 108 return _stat(fspath(path), 1 if follow_symlinks else 0)
+2043 111 def isjunction(path: StrPath) -> bool:
+2048 113 return lib.sys_is_junction(encode_path(fspath(path))) > 0
+2061 116 def lstat(path: StrPath) -> stat_result:
+2066 122 return _stat(fspath(path), 0)
+2076 222 def put(name: str, value: str) -> None:
+2081 223 if not name or "=" in name:
+2083 224 raise ValueError("illegal environment variable name")
+2087 225 r = lib.sys_setenv(encode_path(name), encode_path(value), 0)
+2095 226 if r < 0:
+2097 227 raise os_error(r)
+2103 230 def remove(name: str) -> None:
+2109 231 none = b""
+2111 232 r = lib.sys_setenv(encode_path(name), none, 1)
+2117 233 if r < 0:
+2119 234 raise os_error(r)
+2129 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+2134 19 on_windows: bool = lib.sys_is_windows() != 0
+2138 29 ALLOW_MISSING = AllowMissing()
+2141 237 environ = Environ()
+2147 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
 file ntpath.cppm ../../stdlib/ntpath.py
 file ntpath.impl.cpp ../../stdlib/ntpath.py
 1585 37 def normcase(s: StrPath) -> str:
@@ -2434,31 +2434,31 @@ l 2210 2211
 2234 267 p = "." if path is None else fspath(path)
 2238 268 kinds, names = _entries(p)
 2241 269 return ScandirIterator([DirEntry(p, names[i], kinds[i]) for i in range(len(names))])
-2277 369 def unlink(path: StrPath) -> None:
-2281 371 p = fspath(path)
-2284 372 r = lib.sys_unlink(encode_path(p))
-2290 373 if r < 0:
-2292 374 raise path_error(r, p)
-2299 377 def remove(path: StrPath) -> None:
-2303 379 unlink(path)
-2307 19 from io import open as fdopen
-2312 20 from os import path as path
-2313 32 from snakehead_osbase import environ as environ
-2315 53 name = "nt" if on_windows else "posix"
-2317 54 linesep = "\r\n" if on_windows else "\n"
-2321 66 O_RDONLY = lib.sys_open_flag(0)
-2325 67 O_WRONLY = lib.sys_open_flag(1)
-2329 68 O_RDWR = lib.sys_open_flag(2)
-2333 69 O_APPEND = lib.sys_open_flag(3)
-2337 70 O_CREAT = lib.sys_open_flag(4)
-2341 71 O_EXCL = lib.sys_open_flag(5)
-2345 72 O_TRUNC = lib.sys_open_flag(6)
-2350 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
-2354 74 O_CLOEXEC = lib.sys_open_flag(8)
-2358 75 O_NOFOLLOW = lib.sys_open_flag(9)
-2362 76 O_DIRECTORY = lib.sys_open_flag(10)
-2366 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
-2373 19 from io import open as fdopen
+2274 369 def unlink(path: StrPath) -> None:
+2278 371 p = fspath(path)
+2281 372 r = lib.sys_unlink(encode_path(p))
+2287 373 if r < 0:
+2289 374 raise path_error(r, p)
+2296 377 def remove(path: StrPath) -> None:
+2300 379 unlink(path)
+2304 19 from io import open as fdopen
+2309 20 from os import path as path
+2310 32 from snakehead_osbase import environ as environ
+2312 53 name = "nt" if on_windows else "posix"
+2314 54 linesep = "\r\n" if on_windows else "\n"
+2318 66 O_RDONLY = lib.sys_open_flag(0)
+2322 67 O_WRONLY = lib.sys_open_flag(1)
+2326 68 O_RDWR = lib.sys_open_flag(2)
+2330 69 O_APPEND = lib.sys_open_flag(3)
+2334 70 O_CREAT = lib.sys_open_flag(4)
+2338 71 O_EXCL = lib.sys_open_flag(5)
+2342 72 O_TRUNC = lib.sys_open_flag(6)
+2347 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
+2351 74 O_CLOEXEC = lib.sys_open_flag(8)
+2355 75 O_NOFOLLOW = lib.sys_open_flag(9)
+2359 76 O_DIRECTORY = lib.sys_open_flag(10)
+2363 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
+2370 19 from io import open as fdopen
 file glob.cppm ../../stdlib/glob.py
 38 82 def _iglob(pathname: str, root_dir: str, recursive: bool, dironly: bool, include_hidden: bool) -> Iterator[str]:
 109 48 def iglob(pathname: str, *, root_dir: StrPath | None = None, recursive: bool = False,
@@ -2593,35 +2593,35 @@ f 89 130 26 clean
 133 36 def main() -> None:
 147 37 for pat in PATTERNS:
 152 38 print(repr(pat), [n for n in NAMES if fnmatch.fnmatchcase(n, pat)])
-169 39 print(fnmatch.filter(["a.py", "b.txt", "c.py"], "*.py"), fnmatch.filterfalse(["a.py", "b.txt"], "*.py"), fnmatch.fnmatch("a.py", "a.*"))
-176 40 clean()
-177 41 for name in ["a.py", "b.py", "c.txt", ".hidden.py", "sub/d.py", "sub/deep/e.py", "sub/deep/f.txt", ".dot/g.py", "[x]/h.py"]:
-193 42 write(os.path.join(ROOT, name))
-201 43 for pattern in ["*.py", "*", ".*", "sub/*", "*/*.py", "*/", "sub", "sub/", "none", "none/*", "s*/d*/*.txt", "**", "**/", "**/*.py",
-230 45 for recursive in (False, True):
-233 46 show(pattern, recursive, False, ROOT)
-239 47 show("**", True, True, ROOT)
-240 48 show("**/*.py", True, True, ROOT)
-241 49 show(ROOT + "/*.py")
-243 50 show(ROOT + "/**/*.txt", True)
-246 51 show(os.path.join(glob.escape(ROOT + "/[x]"), "*"))
-254 52 for pat in ["*.py", "**/*.py", "a/**/b", "?x[!a-c]/.y", "[]-a]", "a+b/**", "[b-a]", "[!]", "**", "x//y/", "[a-c&&d]"]:
-276 53 print(fnmatch.translate(pat), glob.translate(pat, seps="/"), glob.translate(pat, recursive=True, seps="/\\"),
-281 54 glob.translate(pat, recursive=True, include_hidden=True, seps="/"))
-283 53 print(fnmatch.translate(pat), glob.translate(pat, seps="/"), glob.translate(pat, recursive=True, seps="/\\"),
-284 54 glob.translate(pat, recursive=True, include_hidden=True, seps="/"))
-290 55 print(glob.escape("a*b?[c]"), glob.has_magic("a*"), glob.has_magic("a"))
-293 56 it = glob.iglob("*.txt", root_dir=ROOT)
-297 57 print(next(it), next(it, "end"))
-300 58 clean()
-f 134 301 36 main
-304 1 """fnmatch and glob, against CPython's: the patterns, hidden names, ** and root_dir."""
-310 3 import fnmatch
-311 4 import glob
-312 5 import os
-314 7 ROOT = "build/std_glob.tmp"
-316 9 NAMES = ["", "a", "b", "ab", "abc", "a.txt", ".a", "A", "-", "]", "!", "[", "a-b", "x\ny", "é", "^", "\\", "z9", "[a]"]
-340 10 PATTERNS = ["", "*", "?", "??", "a*", "*b", "*.txt", "a*c", "**", "[ab]", "[!ab]", "[a-c]", "[!a-c]", "[]]", "[!]]", "[]a]",
-389 61 main()
-f 305 390 1 <module>
-394 1 """fnmatch and glob, against CPython's: the patterns, hidden names, ** and root_dir."""
+168 39 print(fnmatch.filter(["a.py", "b.txt", "c.py"], "*.py"), fnmatch.filterfalse(["a.py", "b.txt"], "*.py"), fnmatch.fnmatch("a.py", "a.*"))
+175 40 clean()
+176 41 for name in ["a.py", "b.py", "c.txt", ".hidden.py", "sub/d.py", "sub/deep/e.py", "sub/deep/f.txt", ".dot/g.py", "[x]/h.py"]:
+192 42 write(os.path.join(ROOT, name))
+200 43 for pattern in ["*.py", "*", ".*", "sub/*", "*/*.py", "*/", "sub", "sub/", "none", "none/*", "s*/d*/*.txt", "**", "**/", "**/*.py",
+229 45 for recursive in (False, True):
+232 46 show(pattern, recursive, False, ROOT)
+238 47 show("**", True, True, ROOT)
+239 48 show("**/*.py", True, True, ROOT)
+240 49 show(ROOT + "/*.py")
+242 50 show(ROOT + "/**/*.txt", True)
+245 51 show(os.path.join(glob.escape(ROOT + "/[x]"), "*"))
+253 52 for pat in ["*.py", "**/*.py", "a/**/b", "?x[!a-c]/.y", "[]-a]", "a+b/**", "[b-a]", "[!]", "**", "x//y/", "[a-c&&d]"]:
+275 53 print(fnmatch.translate(pat), glob.translate(pat, seps="/"), glob.translate(pat, recursive=True, seps="/\\"),
+280 54 glob.translate(pat, recursive=True, include_hidden=True, seps="/"))
+282 53 print(fnmatch.translate(pat), glob.translate(pat, seps="/"), glob.translate(pat, recursive=True, seps="/\\"),
+283 54 glob.translate(pat, recursive=True, include_hidden=True, seps="/"))
+289 55 print(glob.escape("a*b?[c]"), glob.has_magic("a*"), glob.has_magic("a"))
+292 56 it = glob.iglob("*.txt", root_dir=ROOT)
+296 57 print(next(it), next(it, "end"))
+299 58 clean()
+f 134 300 36 main
+303 1 """fnmatch and glob, against CPython's: the patterns, hidden names, ** and root_dir."""
+309 3 import fnmatch
+310 4 import glob
+311 5 import os
+313 7 ROOT = "build/std_glob.tmp"
+315 9 NAMES = ["", "a", "b", "ab", "abc", "a.txt", ".a", "A", "-", "]", "!", "[", "a-b", "x\ny", "é", "^", "\\", "z9", "[a]"]
+339 10 PATTERNS = ["", "*", "?", "??", "a*", "*b", "*.txt", "a*c", "**", "[ab]", "[!ab]", "[a-c]", "[!a-c]", "[]]", "[!]]", "[]a]",
+388 61 main()
+f 304 389 1 <module>
+393 1 """fnmatch and glob, against CPython's: the patterns, hidden names, ** and root_dir."""

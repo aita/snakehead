@@ -252,7 +252,6 @@ void percent()
             SNK_CHECK_GC(73);
     // L74: print("%*d|%-*d|%0*d|" % (5, 3, 4, 7, 6, -42))
     std::int64_t arg6 = -42;
-    // L74: "%*d|%-*d|%0*d|" % (5, 3, 4, 7, 6, -42))
     str tmp_1 = py::format_int(3, py::format(py::percent_spec("", "d", "d", 5, false, 0)));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(74);
     str tmp_2 = py::format_int(7, py::format(py::percent_spec("-", "d", "d", 4, false, 0)));
@@ -264,7 +263,6 @@ void percent()
     py::print(formatted);  SNK_DROP(formatted); SNK_CHECK_GC(74);
     // L75: print("%*d|" % (-5, 3))
     std::int64_t arg1 = -5;
-    // L75: "%*d|" % (-5, 3))
     str tmp_4 = py::format_int(3, py::format(py::percent_spec("", "d", "d", arg1, false, 0)));
             SNK_KEEP(tmp_4); SNK_CHECK_GC(75);
     str formatted_2 = py::format(tmp_4, "|");  SNK_KEEP(formatted_2); SNK_DROP(tmp_4); SNK_GC();
@@ -277,7 +275,6 @@ void percent()
     py::print(py::format(tmp_5, "|", tmp_6, "|"));  SNK_DROP(tmp_5, tmp_6); SNK_CHECK_GC(76);
     // L77: print("%.*f|" % (-1, 1.5))
     std::int64_t arg1_2 = -1;
-    // L77: "%.*f|" % (-1, 1.5))
     str tmp_7 = py::format_float(1.5, py::format(py::percent_spec("", "f", "f", 0, true, arg1_2)));
             SNK_KEEP(tmp_7); SNK_CHECK_GC(77);
     str formatted_3 = py::format(tmp_7, "|");  SNK_KEEP(formatted_3); SNK_DROP(tmp_7); SNK_GC();
@@ -294,7 +291,6 @@ void percent()
     std::int64_t width = 7;
     // L80: print("[%*s]" % (width, label(1)))
     str arg2 = str_tables::label(1);  SNK_KEEP(arg2); SNK_CHECK(80);
-    // L80: "[%*s]" % (width, label(1)))
     str tmp_11 = py::format_str(arg2, py::format(py::percent_spec("", "s", "", width, false, 0)));
             SNK_KEEP(tmp_11); SNK_DROP(arg2); SNK_CHECK_GC(80);
     str formatted_4 = py::format("[", tmp_11, "]");
@@ -311,7 +307,6 @@ void percent()
             std::get<2>(names)));  SNK_DROP(names); SNK_CHECK_GC(84);
     // L85: print("%d:%s" % pair(4))
     std::pair<Int, str> arg0 = str_tables::pair(4);  SNK_KEEP(arg0); SNK_CHECK(85);
-    // L85: "%d:%s" % pair(4))
     str tmp_13 = py::format_int(std::get<0>(arg0), "d");
             SNK_KEEP(tmp_13); SNK_DROP(d); SNK_CHECK_GC(85);
     str formatted_5 = py::format(tmp_13, ":", std::get<1>(arg0));
@@ -337,7 +332,7 @@ double lambda_closure_2::operator()(std::pair<double, Int> q)
 {
     SNK_DEF("<lambda>", 100, double);
 
-    // L100: q[0] * q[1])
+    // L100: q[0] * q[1]
     double tmp_1 = std::get<0>(q);
     double value_1{};
     SNK_REQUIRE(py::to_float(std::get<1>(q), value_1), 100);

@@ -159,7 +159,6 @@ void make(list<Iterator<Int>*> box, list<Iterator<Int>*> back, Holder* h,
         // L36: out.append(sum(g))
         Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
         Int elt;  SNK_KEEP(elt);
-        // L36: g))
         Iterator<Int>* generator_1 = g;  SNK_KEEP(generator_1);
         while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(36);
             sum_of_comp += elt;  SNK_KEEP(sum_of_comp);

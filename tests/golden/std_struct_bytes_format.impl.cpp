@@ -37,7 +37,6 @@ void main()
     bytearray part_struct_out = bytearray::of_count(8);
             SNK_KEEP(part_struct_out); SNK_CHECK_GC(10);
     py::structs::write_bytes(part_struct_out, 0, 4, py::bytes_literal<"abcd">());  SNK_GC();
-    // L10: H.pack(b"abcd", 7)
     Int _int_1 = ::snk::struct_::_int(7, "I", 4, false);  SNK_CHECK(10);
     py::structs::write_int(part_struct_out, 4, 4, true, _int_1);
     bytes part_struct_struct = bytes::of_view(part_struct_out);
@@ -47,7 +46,6 @@ void main()
     bytes part_struct_buffer = data;  SNK_KEEP(part_struct_buffer);
     Int part_struct_at = ::snk::struct_::_exact(py::len(part_struct_buffer), 8);
             SNK_KEEP(part_struct_at); SNK_CHECK(11);
-    // L11: H.unpack(data)
     bytes tmp_1 = py::structs::read_bytes(part_struct_buffer, part_struct_at, 4);
             SNK_KEEP(tmp_1); SNK_GC();
     Int tmp_2 = py::structs::read_uint(part_struct_buffer, part_struct_at + 4, 4, true);
@@ -79,7 +77,6 @@ void main()
     std::int64_t snk_u = part_struct_item + 1;
     bytearray part_struct_out_2 = bytearray::of_count(2);
             SNK_KEEP(part_struct_out_2); SNK_CHECK_GC(13);
-    // L13: struct.pack(b"<h", 3), [struct.Struct("=i2H")])
     Int _int_2 = ::snk::struct_::_int(3, "h", 2, true);  SNK_CHECK(13);
     py::structs::write_int(part_struct_out_2, 0, 2, true, _int_2);
     bytes part_struct_struct_3 = bytes::of_view(part_struct_out_2);

@@ -101,7 +101,6 @@ void str_ops()
             SNK_CHECK_GC(22);
     // L23: print("{a}-{b}".format_map({"a": "1", "b": "z"}), "%s=%d" % ("n", 7))
     dict<str, str> arg0 = dict<str, str>{{"a", "1"}, {"b", "z"}};
-    // L23: "{a}-{b}".format_map({"a": "1", "b": "z"}), "%s=%d" % ("n", 7))
     str item_2{};
     SNK_REQUIRE(arg0.item("a", item_2), 23);
     str item_3{};

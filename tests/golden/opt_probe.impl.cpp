@@ -230,6 +230,7 @@ void main()
     opt_probe::counted(list<str>{"fig", "pear", "fig", "apple", "pear", "fig"});  SNK_CHECK(94);
     Tally* tally = py::init_rooted(tally_obj.make(), dict<str, Int>(),
             dict<std::pair<Int, bool>, double>());  SNK_KEEP(tally); SNK_GC();
+    // L96: for w, x in [("a", 0.5), ("bb", -1.5), ("c", 2.0), ("a", -0.0)]:
     {
         auto&& held = list<std::pair<str, double>>{std::pair<str, double>{"a", 0.5},
                 std::pair<str, double>{"bb", -1.5}, std::pair<str, double>{"c", 2.0},

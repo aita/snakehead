@@ -156,7 +156,6 @@ double garbage(Int n)
 
     // L15: return float(len([str(i) for i in range(n)]))
     Int len_of_comp = 0;
-    // L15: [str(i) for i in range(n)]))
     Int i_from_1 = Int(0);
     Int i_to_1 = n;
     std::int64_t i_a_1 = 0;
@@ -235,8 +234,6 @@ void tracks()
     //         text(Loop(3.0).twice()))
     list<str> comp_2;  SNK_KEEP(comp_2);
     for (Lap* t : laps) {  SNK_KEEP(t); SNK_GC_POLL(63);
-        // L63: [text(t.end()) for t in laps], laps[-1].laps, text(Track().end()),
-        //         text(Loop(3.0).twice()))
         vectors::Vec* end_1 = py::host_call([](const auto& o, auto... a) { return o->end(a...); },
                 t);  SNK_CHECK(63);
         str text_1 = motion::text(end_1);  SNK_CHECK(63);
@@ -591,7 +588,6 @@ void arithmetic()
     for (std::int64_t k_2 = 0; k_2 < 4; ) {  SNK_GC_POLL(128);
         const std::int64_t k_end_1_2 = py::range_block_end(k_2, 4, 1);
         for (; k_2 < k_end_1_2; k_2++) {  SNK_GC();
-            // L128: [text(a + b * float(k)) for k in range(4) if (a + b * float(k)).x > 1.0])
             vectors::Vec* _mul_9 = py::host_call_allocating(
                     [](vectors::Vec* o, auto... a) { return o->mul(a...); }, b,
                     static_cast<double>(k_2));  SNK_KEEP(_mul_9); SNK_CHECK(128);
@@ -599,7 +595,6 @@ void arithmetic()
                     [](vectors::Vec* o, auto... a) { return o->add(a...); }, a, _mul_9);
                     SNK_KEEP(_add_8); SNK_CHECK(128);
             if (_add_8->x > 1.0) {
-                // L128: [text(a + b * float(k)) for k in range(4) if (a + b * float(k)).x > 1.0])
                 vectors::Vec* _mul_10 = py::host_call_allocating(
                         [](vectors::Vec* o, auto... a) { return o->mul(a...); }, b,
                         static_cast<double>(k_2));  SNK_KEEP(_mul_10); SNK_CHECK(128);
@@ -620,8 +615,6 @@ void arithmetic()
     for (std::int64_t k_3 = 0; k_3 < 5; ) {  SNK_GC_POLL(129);
         const std::int64_t k_end_1_3 = py::range_block_end(k_3, 5, 1);
         for (; k_3 < k_end_1_3; k_3++) {  SNK_GC();
-            // L129: (made(float(k)) + b * c).x for k in range(5)], 0.0), max([(k * a - b).y for k
-            //         in [1.0, 5.0]]))
             vectors::Vec* made_6 = motion::made(static_cast<double>(k_3));
                     SNK_KEEP(made_6); SNK_CHECK(129);
             vectors::Vec* self_5 = made_6;  SNK_KEEP(self_5);
@@ -649,7 +642,6 @@ void arithmetic()
     {
         auto&& held_4 = list<double>{1.0, 5.0};  SNK_KEEP(held_4);
         for (double k_4 : held_4) {  SNK_GC_POLL(129);
-            // L129: (k * a - b).y for k in [1.0, 5.0]]))
             vectors::Vec* _rmul_2 = py::host_call_allocating(
                     [](vectors::Vec* o, auto... a) { return o->rmul(a...); }, a, k_4);
                     SNK_KEEP(_rmul_2); SNK_CHECK(129);
@@ -806,7 +798,6 @@ void in_place()
     // L158: print([text(p) for p in path])
     list<str> comp;  SNK_KEEP(comp);
     for (vectors::Vec* p : path) {  SNK_KEEP(p); SNK_GC_POLL(158);
-        // L158: [text(p) for p in path])
         str text_6 = motion::text(p);  SNK_CHECK(158);
         comp.append(text_6);
     }
@@ -1130,7 +1121,6 @@ void unpacking()
     }
     // L196: print([py for _, py in [Vec(1.0, 2.0), Vec(3.0, 4.0)]])
     list<double> comp;  SNK_KEEP(comp);
-    // L196: [py for _, py in [Vec(1.0, 2.0), Vec(3.0, 4.0)]])
     vectors::Vec* vec_3 = py::host_call_allocating(
             py::host_noraise([](auto... a) { return py::make<vectors::Vec>(a...); }), 1.0, 2.0);
             SNK_KEEP(vec_3); SNK_GC();
@@ -1144,13 +1134,11 @@ void unpacking()
             Int index196_18 = py::host_call([](vectors::Vec* o, auto... a) { return o->len(a...); },
                     container196_18);  SNK_KEEP(index196_18); SNK_CHECK(196);
             if (index196_18 < 2) {
-                // L196: [py for _, py in [Vec(1.0, 2.0), Vec(3.0, 4.0)]])
                 str value_5 = py::format("not enough values to unpack (expected 2, got ",
                         index196_18, ")");  SNK_KEEP(value_5); SNK_CHECK(196);
                 SNK_RAISE(py::exception_with<ValueError>(py::box(value_5)), 196);
             }
             if (index196_18 > 2) {
-                // L196: [py for _, py in [Vec(1.0, 2.0), Vec(3.0, 4.0)]])
                 SNK_RAISE(py::exception_with<ValueError>(
                         py::box(str("too many values to unpack (expected 2)"))), 196);
             }
@@ -1198,7 +1186,6 @@ void unpacking()
     // L200: first, *rest = row
     list<vectors::Cell*> comp_2;  SNK_KEEP(comp_2);
     vectors::Row* container200_19 = unpacked200_4;  SNK_KEEP(container200_19);
-    // L200: row
     Int index200_19_from_1 = Int(0);  SNK_KEEP(index200_19_from_1);
     Int index200_19_to_1 = py::int_constant<std::int64_t{9223372036854775807}>();
             SNK_KEEP(index200_19_to_1);
@@ -1215,7 +1202,6 @@ void unpacking()
         for (; index200_19_range_1.next(index200_19_big_1); ) {
                     SNK_KEEP(index200_19_big_1); SNK_KEEP_MOVED(index200_19_range_1);
                     SNK_GC_POLL(200);
-            // L200: row
             std::int64_t _len_1 = py::host_call(
                     [](vectors::Row* o, auto... a) { return o->len(a...); }, container200_19);
                     SNK_CHECK(200);
@@ -1231,7 +1217,6 @@ void unpacking()
     } else {
         for (std::int64_t index200_19 = index200_19_a_1; index200_19 < index200_19_b_1;
                 index200_19++) {  SNK_GC_POLL(200);
-            // L200: row
             std::int64_t _len_2 = py::host_call(
                     [](vectors::Row* o, auto... a) { return o->len(a...); }, container200_19);
                     SNK_CHECK(200);
@@ -1307,7 +1292,6 @@ void unpacking()
     vectors::Vec* container208_22 = py::host_call_allocating(
             py::host_noraise([](auto... a) { return py::make<vectors::Vec>(a...); }), 5.0, 6.0);
             SNK_KEEP(container208_22); SNK_GC();
-    // L208: Vec(5.0, 6.0)), len(Vec()), 6.0 in Vec(5.0, 6.0))
     Int index208_22_from_1 = Int(0);  SNK_KEEP(index208_22_from_1);
     Int index208_22_to_1 = py::int_constant<std::int64_t{9223372036854775807}>();
             SNK_KEEP(index208_22_to_1);
@@ -1324,7 +1308,6 @@ void unpacking()
         for (; index208_22_range_1.next(index208_22_big_1); ) {
                     SNK_KEEP(index208_22_big_1); SNK_KEEP_MOVED(index208_22_range_1);
                     SNK_GC_POLL(208);
-            // L208: Vec(5.0, 6.0)), len(Vec()), 6.0 in Vec(5.0, 6.0))
             std::int64_t _len_3 = py::host_call(
                     [](vectors::Vec* o, auto... a) { return o->len(a...); }, container208_22);
                     SNK_CHECK(208);
@@ -1339,7 +1322,6 @@ void unpacking()
     } else {
         for (std::int64_t index208_22 = index208_22_a_1; index208_22 < index208_22_b_1;
                 index208_22++) {  SNK_GC_POLL(208);
-            // L208: Vec(5.0, 6.0)), len(Vec()), 6.0 in Vec(5.0, 6.0))
             std::int64_t _len_4 = py::host_call(
                     [](vectors::Vec* o, auto... a) { return o->len(a...); }, container208_22);
                     SNK_CHECK(208);
@@ -1361,7 +1343,6 @@ void unpacking()
             SNK_KEEP(taken208_50); SNK_GC();
     bool comp_4 = false;
     vectors::Vec* container208_50 = taken208_50;  SNK_KEEP(container208_50);
-    // L208: 6.0 in Vec(5.0, 6.0))
     Int index208_50_from_1 = Int(0);  SNK_KEEP(index208_50_from_1);
     Int index208_50_to_1 = py::int_constant<std::int64_t{9223372036854775807}>();
             SNK_KEEP(index208_50_to_1);
@@ -1378,7 +1359,6 @@ void unpacking()
         for (; index208_50_range_1.next(index208_50_big_1); ) {
                     SNK_KEEP(index208_50_big_1); SNK_KEEP_MOVED(index208_50_range_1);
                     SNK_GC_POLL(208);
-            // L208: 6.0 in Vec(5.0, 6.0))
             std::int64_t _len_6 = py::host_call(
                     [](vectors::Vec* o, auto... a) { return o->len(a...); }, container208_50);
                     SNK_CHECK(208);
@@ -1396,7 +1376,6 @@ void unpacking()
     } else {
         for (std::int64_t index208_50 = index208_50_a_1; index208_50 < index208_50_b_1;
                 index208_50++) {  SNK_GC_POLL(208);
-            // L208: 6.0 in Vec(5.0, 6.0))
             std::int64_t _len_7 = py::host_call(
                     [](vectors::Vec* o, auto... a) { return o->len(a...); }, container208_50);
                     SNK_CHECK(208);

@@ -51,7 +51,7 @@ void lambda_closure_0::operator()(::snk::concurrent::futures::_base::Future<Int>
 {
     SNK_DEF("<lambda>", 26, void);  SNK_ROOTS(f);
 
-    // L26: log.append("b cancelled " + str(f.cancelled())))
+    // L26: log.append("b cancelled " + str(f.cancelled()))
     bool cancelled_1 = f->cancelled();  SNK_CHECK_GC(26);
     log.append(py::format("b cancelled ", cancelled_1));  SNK_GC();
 }
@@ -60,7 +60,7 @@ void lambda_closure_1::operator()(::snk::concurrent::futures::_base::Future<Int>
 {
     SNK_DEF("<lambda>", 27, void);  SNK_ROOTS(f, (Int) result_1, (str) value_1);
 
-    // L27: log.append("a done " + str(f.result())))
+    // L27: log.append("a done " + str(f.result()))
     Int result_1 = f->result(Optional<double>{py::nothing});  SNK_KEEP(result_1); SNK_CHECK_GC(27);
     str value_1 = py::format("a done ", result_1);  SNK_KEEP(value_1); SNK_CHECK_GC(27);
     log.append(value_1);
@@ -207,7 +207,6 @@ void main()
         // L51: wait([ex.submit(time.sleep, 0.05)], return_when="X")
         ::snk::concurrent::futures::thread::ThreadPoolExecutor* part_pool_6 = ex;
                 SNK_KEEP(part_pool_6);
-        // L51: ex.submit(time.sleep, 0.05)], return_when="X")
         fn<Any(std::variant<double, Int>)> _none1_3 =
                 ::snk::concurrent::futures::thread::_none1<std::variant<double, Int>>(
                 ::snk::time::sleep);

@@ -163,7 +163,6 @@ str use(Int how, Int n, set<K*> s, dict<K*, Int> d, frozenset<K*> fs, list<K*> x
     if (how == 13) {
         // L56: return "{}".format(R(n))
         R* arg0 = py::init(py::make<R>(), n);
-        // L56: "{}".format(R(n))
         str _format_5 = arg0->format_("");  SNK_CHECK(56);
         str formatted = py::format(_format_5);  SNK_KEEP(formatted); SNK_GC();
         return formatted;

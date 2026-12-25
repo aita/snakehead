@@ -167,25 +167,25 @@ file snakehead_osbase.impl.cpp ../../stdlib/snakehead_osbase.py
 1816 214 del self[key]
 1817 215 return value
 1821 217 def update(self, other: dict[str, str]) -> None:
-1827 218 for key, value in other.items():
-1831 219 self[key] = value
-1834 218 for key, value in other.items():
-1842 222 def put(name: str, value: str) -> None:
-1847 223 if not name or "=" in name:
-1849 224 raise ValueError("illegal environment variable name")
-1853 225 r = lib.sys_setenv(encode_path(name), encode_path(value), 0)
-1861 226 if r < 0:
-1863 227 raise os_error(r)
-1869 230 def remove(name: str) -> None:
-1875 231 none = b""
-1877 232 r = lib.sys_setenv(encode_path(name), none, 1)
-1883 233 if r < 0:
-1885 234 raise os_error(r)
-1895 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
-1900 19 on_windows: bool = lib.sys_is_windows() != 0
-1904 29 ALLOW_MISSING = AllowMissing()
-1907 237 environ = Environ()
-1913 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+1828 218 for key, value in other.items():
+1832 219 self[key] = value
+1835 218 for key, value in other.items():
+1843 222 def put(name: str, value: str) -> None:
+1848 223 if not name or "=" in name:
+1850 224 raise ValueError("illegal environment variable name")
+1854 225 r = lib.sys_setenv(encode_path(name), encode_path(value), 0)
+1862 226 if r < 0:
+1864 227 raise os_error(r)
+1870 230 def remove(name: str) -> None:
+1876 231 none = b""
+1878 232 r = lib.sys_setenv(encode_path(name), none, 1)
+1884 233 if r < 0:
+1886 234 raise os_error(r)
+1896 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
+1901 19 on_windows: bool = lib.sys_is_windows() != 0
+1905 29 ALLOW_MISSING = AllowMissing()
+1908 237 environ = Environ()
+1914 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
 file posixpath.cppm ../../stdlib/posixpath.py
 file posixpath.impl.cpp ../../stdlib/posixpath.py
 37 34 def normcase(s: StrPath) -> str:
@@ -256,37 +256,37 @@ file posixpath.impl.cpp ../../stdlib/posixpath.py
 227 292 return i
 236 295 def commonpath(paths: Iterable[str]) -> str:
 241 297 names = list(paths)
-253 298 if not names:
-255 299 raise ValueError("commonpath() arg is an empty sequence")
-259 300 absolute = names[0].startswith("/")
-261 301 for path in names:
-263 302 if path.startswith("/") != absolute:
-265 303 raise ValueError("Can't mix absolute and relative paths")
-270 304 common = [c for c in names[0].split("/") if c and c != "."]
-279 305 for path in names[1:]:
-286 306 common = common[: _common(common, [c for c in path.split("/") if c and c != "."])]
-299 307 return ("/" if absolute else "") + "/".join(common)
-304 404 def commonprefix(m: Iterable[str]) -> str:
-309 406 names = list(m)
-321 407 if not names:
-322 408 return ""
-324 409 s1 = min(names)
-325 410 s2 = max(names)
-326 411 for i, c in enumerate(s1):
-333 412 if i >= len(s2) or c != s2[i]:
-334 413 return s1[:i]
-338 414 return s1
-342 12 from errno import ELOOP, ENOENT, ENOTDIR
-347 15 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
-349 24 curdir = "."
-350 25 pardir = ".."
-351 26 extsep = "."
-352 27 sep = "/"
-353 28 pathsep = ":"
-354 29 defpath = "/bin:/usr/bin"
-355 30 altsep: str | None = None
-356 31 devnull = "/dev/null"
-361 12 from errno import ELOOP, ENOENT, ENOTDIR
+252 298 if not names:
+254 299 raise ValueError("commonpath() arg is an empty sequence")
+258 300 absolute = names[0].startswith("/")
+260 301 for path in names:
+262 302 if path.startswith("/") != absolute:
+264 303 raise ValueError("Can't mix absolute and relative paths")
+269 304 common = [c for c in names[0].split("/") if c and c != "."]
+278 305 for path in names[1:]:
+285 306 common = common[: _common(common, [c for c in path.split("/") if c and c != "."])]
+297 307 return ("/" if absolute else "") + "/".join(common)
+302 404 def commonprefix(m: Iterable[str]) -> str:
+307 406 names = list(m)
+318 407 if not names:
+319 408 return ""
+321 409 s1 = min(names)
+322 410 s2 = max(names)
+323 411 for i, c in enumerate(s1):
+330 412 if i >= len(s2) or c != s2[i]:
+331 413 return s1[:i]
+335 414 return s1
+339 12 from errno import ELOOP, ENOENT, ENOTDIR
+344 15 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
+346 24 curdir = "."
+347 25 pardir = ".."
+348 26 extsep = "."
+349 27 sep = "/"
+350 28 pathsep = ":"
+351 29 defpath = "/bin:/usr/bin"
+352 30 altsep: str | None = None
+353 31 devnull = "/dev/null"
+358 12 from errno import ELOOP, ENOENT, ENOTDIR
 file std_posixpath.cppm std_posixpath.py
 file std_posixpath.impl.cpp std_posixpath.py
 26 2 import posixpath

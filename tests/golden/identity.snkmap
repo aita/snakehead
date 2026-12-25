@@ -29,10 +29,10 @@ f 42 51 20 root_of
 87 35 print(leaf.parent is a, a.parent is leaf, b.parent is a)
 92 36 seen: list[Node] = [a, b]
 94 37 print([n.name for n in seen if n is b])
-104 38 same = seen[0] is a
-105 39 print(same)
-106 41 p = Node("p")
-107 42 q = p
-108 43 r = Leaf("r")
-110 44 print(p is q, p is r, r is not q)
-f 55 114 26 main
+103 38 same = seen[0] is a
+104 39 print(same)
+105 41 p = Node("p")
+106 42 q = p
+107 43 r = Leaf("r")
+109 44 print(p is q, p is r, r is not q)
+f 55 113 26 main

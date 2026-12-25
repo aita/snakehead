@@ -180,7 +180,6 @@ void main()
     //         waiting[499].done())
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
     for (py::Future<std::pair<str, Int>>* j_2 : waiting) {  SNK_KEEP(j_2); SNK_GC_POLL(50);
-        // L50: j.result()[1] for j in waiting), waiting[499].result()[0], waiting[499].done())
         std::pair<str, Int> tmp_4 = j_2->result();  SNK_CHECK(50);
         sum_of_comp += std::get<1>(tmp_4);  SNK_KEEP(sum_of_comp);
     }

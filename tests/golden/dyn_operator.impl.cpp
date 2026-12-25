@@ -151,7 +151,7 @@ Any lambda_closure_0::operator()()
 {
     SNK_DEF("<lambda>", 47, Any);  SNK_ROOTS((Any) add_1);
 
-    // L47: operator.add(1, "a"), lambda: operator.getitem([1], 4), lambda: operator.concat(1, 2),
+    // L47: operator.add(1, "a")
     Any add_1 = ::snk::_dyn_operator::add(py::box(Int(1)), py::box(str("a")));
             SNK_KEEP(add_1); SNK_CHECK_GC(47);
     return add_1;
@@ -161,7 +161,7 @@ Any lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 47, Any);  SNK_ROOTS((Any) getitem_1);
 
-    // L47: operator.getitem([1], 4), lambda: operator.concat(1, 2),
+    // L47: operator.getitem([1], 4)
     Any getitem_1 = ::snk::_dyn_operator::getitem(py::box(list<Any>{py::box(Int(1))}),
             py::box(Int(4)));  SNK_KEEP(getitem_1); SNK_CHECK_GC(47);
     return getitem_1;
@@ -171,7 +171,7 @@ Any lambda_closure_2::operator()()
 {
     SNK_DEF("<lambda>", 47, Any);  SNK_ROOTS((Any) concat_1);
 
-    // L47: operator.concat(1, 2),
+    // L47: operator.concat(1, 2)
     Any concat_1 = ::snk::_dyn_operator::concat(py::box(Int(1)), py::box(Int(2)));
             SNK_KEEP(concat_1); SNK_CHECK_GC(47);
     return concat_1;
@@ -181,7 +181,7 @@ Any lambda_closure_3::operator()()
 {
     SNK_DEF("<lambda>", 48, Any);  SNK_ROOTS((Any) indexOf_1);
 
-    // L48: operator.indexOf([1], 3), lambda: operator.attrgetter(3), lambda: operator.neg("a")):
+    // L48: operator.indexOf([1], 3)
     Any indexOf_1 = ::snk::_dyn_operator::indexOf(py::box(list<Any>{py::box(Int(1))}),
             py::box(Int(3)));  SNK_KEEP(indexOf_1); SNK_CHECK_GC(48);
     return indexOf_1;
@@ -191,7 +191,7 @@ Any lambda_closure_4::operator()()
 {
     SNK_DEF("<lambda>", 48, Any);  SNK_ROOTS((::snk::_dyn_operator::attrgetter*) attrgetter_1);
 
-    // L48: operator.attrgetter(3), lambda: operator.neg("a")):
+    // L48: operator.attrgetter(3)
     ::snk::_dyn_operator::attrgetter* attrgetter_1 =
             py::init_rooted(py::make<::snk::_dyn_operator::attrgetter>(), py::box(Int(3)),
             tuple_of<Any>());  SNK_KEEP(attrgetter_1); SNK_CHECK_GC(48);
@@ -202,7 +202,7 @@ Any lambda_closure_5::operator()()
 {
     SNK_DEF("<lambda>", 48, Any);  SNK_ROOTS((Any) neg_1);
 
-    // L48: operator.neg("a")):
+    // L48: operator.neg("a")
     Any neg_1 = ::snk::_dyn_operator::neg(py::box(str("a")));  SNK_KEEP(neg_1); SNK_CHECK_GC(48);
     return neg_1;
 }
@@ -211,7 +211,7 @@ Any lambda_closure_6::operator()(Any a, Any b)
 {
     SNK_DEF("<lambda>", 68, Any);  SNK_ROOTS((Any) tmp_1);
 
-    // L68: a + b, (1.5, 2)), ft.reduce(operator.or_, [{1}, {2}]), [reduce, r][0] is r)
+    // L68: a + b
     Any tmp_1 = py::dyn::add(a, b);  SNK_KEEP(tmp_1); SNK_CHECK_GC(68);
     return tmp_1;
 }
@@ -220,7 +220,7 @@ Any lambda_closure_7::operator()()
 {
     SNK_DEF("<lambda>", 69, Any);  SNK_ROOTS((Any) tmp_1, (Any) iterable, (Any) tmp_2);
 
-    // L69: reduce(add, []), lambda: reduce(add, 5)):
+    // L69: reduce(add, [])
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_operator::add>,
             fn<Any(Any, Any)>>(::snk::_dyn_operator::add,
@@ -239,7 +239,7 @@ Any lambda_closure_8::operator()()
 {
     SNK_DEF("<lambda>", 69, Any);  SNK_ROOTS((Any) tmp_1, (Any) iterable, (Any) tmp_2);
 
-    // L69: reduce(add, 5)):
+    // L69: reduce(add, 5)
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_operator::add>,
             fn<Any(Any, Any)>>(::snk::_dyn_operator::add,
@@ -370,10 +370,8 @@ void snk_h_top()
         dyn_operator::_dyn_f_32_0 = py::stored_global<Any>(values_1.second);
         dyn_operator::snk_h_set_Zudyn_k_32_0 = true;
         dyn_operator::snk_h_set_Zudyn_f_32_0 = true;
-        // L32: k, f in ops.items():
         Any _dyn_k_32_0_1 = dyn_operator::_dyn_k_32_0;
         dyn_operator::k = py::stored_global<Any>(_dyn_k_32_0_1);
-        // L32: k, f in ops.items():
         Any _dyn_f_32_0_1 = dyn_operator::_dyn_f_32_0;
         dyn_operator::f = py::stored_global<Any>(_dyn_f_32_0_1);
         // L33: print(k, f(7, 2), f(7.5, 2))
@@ -549,8 +547,6 @@ void snk_h_top()
         for (Any _dyn_g_47_0_item_1 : held) {  SNK_KEEP(_dyn_g_47_0_item_1); SNK_GC();
             dyn_operator::_dyn_g_47_0 = _dyn_g_47_0_item_1;  SNK_POLL(47);
             dyn_operator::snk_h_set_Zudyn_g_47_0 = true;
-            // L47: g in (lambda: operator.add(1, "a"), lambda: operator.getitem([1], 4), lambda:
-            //         operator.concat(1, 2),
             Any _dyn_g_47_0_1 = dyn_operator::_dyn_g_47_0;
             dyn_operator::g = py::stored_global<Any>(_dyn_g_47_0_1);
             SNK_TRY {
@@ -722,7 +718,6 @@ void snk_h_top()
         for (Any _dyn_h_69_0_item_1 : held_2) {  SNK_KEEP(_dyn_h_69_0_item_1); SNK_GC();
             dyn_operator::_dyn_h_69_0 = _dyn_h_69_0_item_1;  SNK_POLL(69);
             dyn_operator::snk_h_set_Zudyn_h_69_0 = true;
-            // L69: h in (lambda: reduce(add, []), lambda: reduce(add, 5)):
             Any _dyn_h_69_0_1 = dyn_operator::_dyn_h_69_0;
             dyn_operator::h = py::stored_global<Any>(_dyn_h_69_0_1);
             SNK_TRY {
@@ -787,8 +782,6 @@ void snk_h_top()
 
     list<Any> comp;  SNK_KEEP(comp);
 
-    // L78: [f([5, 1, 3]) for f in (max, min, sum, len)], sorted([[1, 2], [3]], key=max),
-    //         reduce(max, ["a", "c"], "b"))
     Any tmp_62 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::max_>,
             fn<Any(tuple_of<Any>, dict<str, Any>)>>(::snk::_dyn_builtins::max_,
@@ -837,8 +830,6 @@ void snk_h_top()
         for (Any f_2 : held_3) {  SNK_KEEP(f_2); SNK_GC_POLL(78);
 
 
-            // L78: [f([5, 1, 3]) for f in (max, min, sum, len)], sorted([[1, 2], [3]], key=max),
-            //         reduce(max, ["a", "c"], "b"))
             Any tmp_66 = py::dyn::call(f_2,
                     {py::box(list<Any>{py::box(Int(5)), py::box(Int(1)), py::box(Int(3))})});
                     SNK_CHECK(78);

@@ -56,7 +56,7 @@ str lambda_closure_1::operator()(str w)
 {
     SNK_DEF_LEAF("<lambda>", 50, str);
 
-    // L50: w[-1], reverse=True)
+    // L50: w[-1]
     str item_1{};
     SNK_REQUIRE(w.item(-1, item_1), 50);
     return item_1;
@@ -213,7 +213,6 @@ void main()
             py::init_rooted(py::make<Unit>(), "d", 1, 2.5)};  SNK_KEEP(units); SNK_GC();
     // L54: print([u.name for u in sorted(units, key=lambda u: u.hp)])
     list<str> comp;  SNK_KEEP(comp);
-    // L54: [u.name for u in sorted(units, key=lambda u: u.hp)])
     list<Unit*> tmp_19 = py::sorted_by(units, lambda_closure_3{}, false);
             SNK_KEEP(tmp_19); SNK_CHECK_GC(54);
     for (Unit* u : tmp_19) {  SNK_KEEP(u); SNK_GC_POLL(54);
@@ -223,7 +222,6 @@ void main()
     py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(54);
     // L55: print([u.name for u in sorted(units, key=lambda u: u.speed, reverse=True)])
     list<str> comp_2;  SNK_KEEP(comp_2);
-    // L55: [u.name for u in sorted(units, key=lambda u: u.speed, reverse=True)])
     list<Unit*> tmp_20 = py::sorted_by(units, lambda_closure_4{}, true);
             SNK_KEEP(tmp_20); SNK_CHECK_GC(55);
     for (Unit* u_2 : tmp_20) {  SNK_KEEP(u_2); SNK_GC_POLL(55);

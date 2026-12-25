@@ -278,7 +278,7 @@ bool lambda_closure_1::operator()(Version* left, Version* right)
 {
     SNK_DEF("<lambda>", 148, bool);
 
-    // L148: isect.bisect_left(vs, Version(3)), bisect.bisect(vs, Version(3)))
+    // L148: bisect.bisect_left(vs, Version(3))
     bool value_1;
     if (py::reflected_first(left, right)) {
         bool _gt_1 = right->snk_u_ZuZugt_Zu(left);  SNK_CHECK(148);
@@ -294,7 +294,7 @@ bool lambda_closure_2::operator()(Version* left, Version* right)
 {
     SNK_DEF("<lambda>", 148, bool);
 
-    // L148: isect.bisect(vs, Version(3)))
+    // L148: bisect.bisect(vs, Version(3))
     bool value_1;
     if (py::reflected_first(left, right)) {
         bool _gt_1 = right->snk_u_ZuZugt_Zu(left);  SNK_CHECK(148);

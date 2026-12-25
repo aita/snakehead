@@ -410,7 +410,6 @@ void main()
             SNK_CHECK_GC(83);
     // L84: if m.group(2):
     //          print("two", m.group(2).upper())
-    // L84: m.group(2):
     Optional<str> group_9 = m->group(std::variant<Int, str>{std::in_place_index<0>, 2});
             SNK_KEEP(group_9); SNK_CHECK(84);
     Optional<str> tested84_7 = group_9;  SNK_KEEP(tested84_7);
@@ -424,7 +423,6 @@ void main()
     }
     // L86: if m.group(1):
     //          print("never")
-    // L86: m.group(1):
     Optional<str> group_11 = m->group(std::variant<Int, str>{std::in_place_index<0>, 1});
             SNK_KEEP(group_11); SNK_CHECK(86);
     Optional<str> tested86_7 = group_11;  SNK_KEEP(tested86_7);
@@ -491,28 +489,22 @@ void main()
     SNK_REQUIRE(ws.item(0, item_3), 99);  SNK_KEEP(item_3);
     py::print(ws, py::len(item_3));  SNK_CHECK_GC(99);
     // L100: ps: list[tuple[str, str]] = re.findall(r"(\w)-(\d)", "a-1 b-2")
-    // L100: re.findall(r"(\w)-(\d)", "a-1 b-2")
     ::snk::re::Pattern<str>* compile_5 =
             ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "(\\w)-(\\d)"}, 0);  SNK_KEEP(compile_5); SNK_CHECK_GC(100);
     list<tuple_of<str>> part_settled =
             compile_5->_findall_groups("a-1 b-2", 0, std::int64_t{4611686018427387903});
             SNK_KEEP(part_settled); SNK_CHECK(100);
-    // L100: re.findall(r"(\w)-(\d)", "a-1 b-2")
     list<std::pair<str, str>> comp_3;  SNK_KEEP(comp_3);
     for (tuple_of<str> elt : part_settled) {  SNK_KEEP(elt); SNK_GC_POLL(100);
-        // L100: re.findall(r"(\w)-(\d)", "a-1 b-2")
         tuple_of<str> part_settled2 = elt;  SNK_KEEP(part_settled2);
-        // L100: re.findall(r"(\w)-(\d)", "a-1 b-2")
         tuple_of<str> unpacked100_32 = part_settled2;  SNK_KEEP(unpacked100_32);
         if (py::len(unpacked100_32) < 2) {
-            // L100: re.findall(r"(\w)-(\d)", "a-1 b-2")
             SNK_RAISE(py::exception_with<ValueError>(
                     py::box(py::format("not enough values to unpack (expected 2, got ",
                     py::len(unpacked100_32), ")"))), 100);
         }
         if (py::len(unpacked100_32) > 2) {
-            // L100: re.findall(r"(\w)-(\d)", "a-1 b-2")
             SNK_RAISE(py::exception_with<ValueError>(
                     py::box(py::format("too many values to unpack (expected 2, got ",
                     py::len(unpacked100_32), ")"))), 100);
@@ -582,7 +574,6 @@ void main()
     list<str> comp_4;  SNK_KEEP(comp_4);
     for (Any a : anys) {  SNK_KEEP(a); SNK_GC_POLL(108);
         if (py::any_is_str(a)) {
-            // L108: [a for a in anys if isinstance(a, str)])
             str tmp_4 = py::unbox_str(a, nullptr);  SNK_CHECK(108);
             comp_4.append(tmp_4);
         }
@@ -590,27 +581,23 @@ void main()
     py::print(snk_u_4, comp_4);  SNK_CHECK_GC(108);
     // L109: print({k: int(v) for k, v in PAIR.findall("a-1 b-2")})
     dict<str, Int> comp_5;  SNK_KEEP(comp_5);
-    // L109: {k: int(v) for k, v in PAIR.findall("a-1 b-2")})
     list<tuple_of<str>> _findall_groups_3 =
             std_re_types::PAIR->_findall_groups("a-1 b-2", 0, std::int64_t{4611686018427387903});
             SNK_KEEP(_findall_groups_3); SNK_CHECK(109);
     for (tuple_of<str> item109_25 : _findall_groups_3) {  SNK_KEEP(item109_25); SNK_GC_POLL(109);
         tuple_of<str> unpacked109_25 = item109_25;  SNK_KEEP(unpacked109_25);
         if (py::len(unpacked109_25) < 2) {
-            // L109: {k: int(v) for k, v in PAIR.findall("a-1 b-2")})
             SNK_RAISE(py::exception_with<ValueError>(
                     py::box(py::format("not enough values to unpack (expected 2, got ",
                     py::len(unpacked109_25), ")"))), 109);
         }
         if (py::len(unpacked109_25) > 2) {
-            // L109: {k: int(v) for k, v in PAIR.findall("a-1 b-2")})
             SNK_RAISE(py::exception_with<ValueError>(
                     py::box(py::format("too many values to unpack (expected 2, got ",
                     py::len(unpacked109_25), ")"))), 109);
         }
         str k_2 = unpacked109_25[0];  SNK_KEEP(k_2);
         str v_2 = unpacked109_25[1];  SNK_DROP(unpacked109_25);
-        // L109: {k: int(v) for k, v in PAIR.findall("a-1 b-2")})
         Int tmp_5 = py::parse_int(v_2);  SNK_CHECK(109);
         comp_5.set(k_2, tmp_5);  SNK_DROP(k_2);
     }
@@ -627,7 +614,6 @@ void main()
     // L110: print(max(int(x) for x in re.findall(r"\d+", "3 10 2")))
     Int max_of_comp = 0;  SNK_KEEP(max_of_comp);
     bool seen_of_comp = false;
-    // L110: (int(x) for x in re.findall(r"\d+", "3 10 2")))
     ::snk::re::Pattern<str>* compile_8 =
             ::snk::re::compile<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "\\d+"}, 0);  SNK_KEEP(compile_8); SNK_DROP(d); SNK_CHECK(110);
@@ -651,7 +637,6 @@ void main()
     // L111: print(sorted(re.finditer(r"\w", "cab"), key=lambda q: q.group())[0].group())
     list<::snk::re::Match<str>*> comp_6;  SNK_KEEP(comp_6);
     ::snk::re::Match<str>* elt_2 = nullptr;
-    // L111: re.finditer(r"\w", "cab"), key=lambda q: q.group())[0].group())
     Iterator<::snk::re::Match<str>*>* finditer_1 =
             ::snk::re::finditer<str>(std::variant<::snk::re::Pattern<str>*, str>{
             std::in_place_index<1>, "\\w"}, "cab", 0);  SNK_CHECK(111);

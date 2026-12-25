@@ -31,10 +31,10 @@ f 42 63 11 __eq__
 145 29 print(LOG)
 146 30 LOG.clear()
 148 31 d2 = {(K(i, 1), 1): i for i in range(9)}
-166 32 print(LOG)
-f 67 167 21 main
-170 0 
-176 18 LOG = []
-178 35 main()
-f 171 179 1 <module>
-183 0 
+165 32 print(LOG)
+f 67 166 21 main
+169 0 
+175 18 LOG = []
+177 35 main()
+f 170 178 1 <module>
+182 0 

@@ -356,7 +356,6 @@ str op(Int k, Int n, Int z, str s, list<Int> xs, double f)
                 }
             }
             if (!seen_of_comp) {
-                // L55: min([x for x in xs if x > 99]))
                 Int tmp_35 = py::list_min(list<Int>());  SNK_KEEP(tmp_35); SNK_CHECK_GC(55);
                 min_of_comp = tmp_35;  SNK_KEEP(min_of_comp);
             }
@@ -531,7 +530,6 @@ double direct(Int k, Int n, Int z)
                     {
                         auto&& held = list<Int>{1, n, 2};  SNK_KEEP(held);
                         for (Int x : held) {  SNK_KEEP(x); SNK_GC_POLL(101);
-                            // L101: x / 3 for x in [1, n, 2]], 0.0)
                             double truediv_9{};
                             SNK_REQUIRE(py::truediv(x, 3, truediv_9), 101);
                             double item_of_comp = truediv_9;

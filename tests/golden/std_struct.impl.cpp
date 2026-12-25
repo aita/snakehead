@@ -60,12 +60,10 @@ void snk_h_top()
             str prefix_3 = std_struct::prefix;
             str snk_u = py::repr(prefix_3);  SNK_KEEP(snk_u);
             list<Int> comp;  SNK_KEEP(comp);
-            // L8: [struct.calcsize(prefix + c) for c in codes])
             str codes_1 = std_struct::codes;  SNK_KEEP(codes_1);
             {
                 auto&& held_2 = codes_1.chars();  SNK_KEEP(held_2);
                 for (str c : held_2) {  SNK_KEEP(c); SNK_GC_POLL(8);
-                    // L8: [struct.calcsize(prefix + c) for c in codes])
                     str prefix_4 = std_struct::prefix;  SNK_KEEP(prefix_4);
                     Int calcsize_1 = ::snk::struct_::calcsize(
                             std::variant<bytes, str>{std::in_place_index<1>, prefix_4 + c});
@@ -76,12 +74,10 @@ void snk_h_top()
             py::print(snk_u, comp);  SNK_DROP(comp, snk_u); SNK_CHECK(8);
             // L9: print([struct.calcsize(prefix + "c" + c) for c in codes])
             list<Int> comp_2;  SNK_KEEP(comp_2);
-            // L9: [struct.calcsize(prefix + "c" + c) for c in codes])
             str codes_2 = std_struct::codes;  SNK_KEEP(codes_2);
             {
                 auto&& held_3 = codes_2.chars();  SNK_KEEP(held_3);
                 for (str c_2 : held_3) {  SNK_KEEP(c_2); SNK_GC_POLL(9);
-                    // L9: [struct.calcsize(prefix + "c" + c) for c in codes])
                     str prefix_5 = std_struct::prefix;  SNK_KEEP(prefix_5);
                     Int calcsize_2 = ::snk::struct_::calcsize(
                             std::variant<bytes, str>{std::in_place_index<1>,
@@ -92,12 +88,10 @@ void snk_h_top()
             py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK(9);
             // L10: print([struct.calcsize(prefix + "B3" + c + "0" + c) for c in codes])
             list<Int> comp_3;  SNK_KEEP(comp_3);
-            // L10: [struct.calcsize(prefix + "B3" + c + "0" + c) for c in codes])
             str codes_3 = std_struct::codes;  SNK_KEEP(codes_3);
             {
                 auto&& held_4 = codes_3.chars();  SNK_KEEP(held_4);
                 for (str c_3 : held_4) {  SNK_KEEP(c_3); SNK_GC_POLL(10);
-                    // L10: [struct.calcsize(prefix + "B3" + c + "0" + c) for c in codes])
                     str prefix_6 = std_struct::prefix;  SNK_KEEP(prefix_6);
                     Int calcsize_3 = ::snk::struct_::calcsize(
                             std::variant<bytes, str>{std::in_place_index<1>,
