@@ -4,7 +4,8 @@
    The VM that it holds has to find `api.note` by name in a module of the program's. So the program has one more module,
    of dynamic code, written here: a function for each module that build(register=...) names, which gives a name's value as
    dynamic code reads it, and a call that hands it to the VM (importlib._provide). The program's first module imports it
-   after the imports at its top, so that what it reads has been set.
+   before all others, as one of them may load a module at its top. So it imports none of the program's modules itself: the
+   function does, when a loaded module imports one (then with no name, ""), and that runs it where the program has not yet.
 
    Its text needs the program's names, so the program is loaded twice. *)
 module A = Syntax.Ast
@@ -20,7 +21,8 @@ let kind (t : Front.export_target) =
   match t with
   | Module m -> ('m', m)
   | Defined (m, x) ->
-    let boxed t = Lowering.Dyn_conv.box_text t "x" <> None in
+    (* (by both: the checker boxes what the made module reads, and the lowering writes it) *)
+    let boxed t = Lowering.Dyn_conv.box_text t "x" <> None && Semantic.Types.boxed_in_dynamic t in
     match Option.bind (Hashtbl.find_opt Semantic.Context.pctx.module_globals m) (fun g -> Hashtbl.find_opt g x) with
     | Some (GVar v) -> if boxed v.vty then ('v', "") else ('x', "it is of type " ^ ty_name v.vty)
     | Some (GConst c) -> if boxed c.kty then ('f', "") else ('x', "it is of type " ^ ty_name c.kty)
@@ -39,12 +41,15 @@ let kind (t : Front.export_target) =
     | _ -> ('x', "")
 
 let text () =
+  (* (asked for the made module, as if it were there) *)
+  let fresh = not (Hashtbl.mem Semantic.Types.dynamic_mods name) in
+  if fresh then Hashtbl.replace Semantic.Types.dynamic_mods name ();
+  Fun.protect ~finally:(fun () -> if fresh then Hashtbl.remove Semantic.Types.dynamic_mods name) @@ fun () ->
   let b = Buffer.create 1024 in
   let line fmt = Printf.ksprintf (fun s -> Buffer.add_string b s; Buffer.add_char b '\n') fmt in
   line "# snakehead: dynamic";
   line "from importlib import _provide";
   let shown = List.mapi (fun i (e : Front.export) -> (i, e)) (List.filter (fun (e : Front.export) -> e.of_module <> "__main__" && not (Semantic.Enum_twins.is_twin e.of_module)) !Front.exports) in
-  List.iter (fun (i, (e : Front.export)) -> if e.shown then line "import %s as _m%d" e.of_module i) shown;
   List.iter (fun (i, (e : Front.export)) ->
       if e.shown then begin
         let plain = String.map (fun c -> if c = ';' then ',' else c) in
@@ -52,7 +57,8 @@ let text () =
         line "";
         line "";
         line "def _get%d(n):" i;
-        List.iter (fun (n, k, _, _) -> if k = 'v' || k = 'f' then (line "    if n == %S:" n; line "        return _m%d.%s" i n)) names;
+        line "    import %s as _m" e.of_module;
+        List.iter (fun (n, k, _, _) -> if k = 'v' || k = 'f' then (line "    if n == %S:" n; line "        return _m.%s" n)) names;
         line "    return None";
         line "";
         line "";
@@ -61,17 +67,17 @@ let text () =
   List.iter (fun (_, (e : Front.export)) -> if not e.shown then line "_provide(%S, \"\", None)" e.of_module) shown;
   Buffer.contents b
 
-(* [tree], a program's first module, with the import: after those that it starts with *)
+(* [tree], a program's first module, with the import: before those that it starts with *)
 let with_import (tree : A.module_) =
   let import (s : A.stmt) = match s.s with
-    | A.Import _ | A.ImportFrom _ -> true
+    | A.ImportFrom (Some "__future__", _, _) -> true
     | _ -> false in
   let doc (s : A.stmt) = match s.s with A.Expr { desc = A.Constant (A.Str _); _ } -> true | _ -> false in
   let rec split = function
     | s :: rest when import s || doc s -> let a, b = split rest in (s :: a, b)
     | rest -> ([], rest) in
   let first, rest = split tree.body in
-  let loc = match List.rev first with s :: _ -> s.sloc | [] -> A.no_loc in
+  let loc = match rest with s :: _ -> s.sloc | [] -> A.no_loc in
   let own = List.map (fun (s : A.stmt) -> { s with sloc = loc }) (Syntax.Parse.module_ ("import " ^ name ^ "\n")).body in
   ({ body = first @ own @ rest } : A.module_)
 

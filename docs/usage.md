@@ -486,6 +486,7 @@ CPython runs the same files, from `greet.py`.
   - with `import threading`; with `--int 64`, `32` or `native`; with `--gc mini`; as C++ modules (`--modules`); built by MSVC or for the web;
   - setting a variable of the program's module from the loaded one (`api.LIMIT = 5`): give it a function that does;
   - what dynamic code in C++ cannot take of an exported module: a generic function, a coroutine, a type it has no form for. The error names it.
+  - `itertools.islice`, `tee` and `compress` in a loaded module (an error of `vm --module`, on the VM too).
 - **A function of the module where the program's typed code takes a `Callable`** is called with its arguments, and its result is converted, a
   `TypeError` where it is of another type. On the VM typed code cannot give one to a function that calls it itself, such as `sort(key=...)`.
 - A loaded module cannot have the name of the program's first file on the VM. A board's firmware loads none.

@@ -40,7 +40,10 @@ from oracle import require_oracle
 
 ROOT = Path(__file__).resolve().parent.parent
 HERE = ROOT / "tests" / "loading"
-PLUGINS = ("hello.py", "maths.py", "pack", "fails.py", "needs.py", "shapes.py", "one.py", "two.py", "both.py", "calls.py", "held.py")
+# (what goes from one side to the other: across_app.py with each)
+ACROSS = ("function", "keywords", "views", "kinds", "errors", "types", "deep", "operands", "iterators")
+PLUGINS = ("hello.py", "maths.py", "pack", "fails.py", "needs.py", "shapes.py", "one.py", "two.py", "both.py", "calls.py", "held.py",
+           "early.py", "early2.py", "early_late.py", *(f"across_{n}.py" for n in ACROSS))
 
 # (a module that does not compile, what the error says)
 NOT_COMPILED = {
@@ -50,6 +53,8 @@ NOT_COMPILED = {
     "files": ("def f(p):\n    with open(p) as g:\n        return g.read()\n", "import of io: a module that is loaded"),
     "named_twice": ("import api\n\n\ndef f():\n    e = 1\n    try:\n        api.fail(1)\n    except api.ApiError as e:\n        print(e)\n    return e\n",
                     "e is the exception of this except clause, and a variable of the same function too"),
+    "islice": ("import itertools\n\nprint(list(itertools.islice([1, 2], 1)))\n", "itertools.islice: a module that is loaded while the program runs cannot use it yet"),
+    "tee": ("from itertools import tee\n", "itertools.tee: a module that is loaded"),
     "base": ("import api\n\n\nclass C(api.Base):\n    pass\n", "class C: its base is of a module that is imported while the program runs"),
 }
 # What a program compiled to C++ cannot be, that loads modules
@@ -296,6 +301,13 @@ class Suite:
             g = subprocess.run([*self.program(HERE, name, project), str(images)], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=600)
             if (w.returncode, w.stdout) != (g.returncode, g.stdout):
                 self.fail(f"{name}.py", f"CPython ({w.returncode}):\n{w.stdout}{w.stderr}\nhere ({g.returncode}):\n{g.stdout}{g.stderr}")
+        # what each side takes for granted of the other; and modules that are loaded, or that import one of the program's, before
+        # the program has run that itself
+        for name, project, args in [("early_app", "early.build", []), *(("across_app", "across.build", [n]) for n in ACROSS)]:
+            w = subprocess.run([sys.executable, "-B", f"{name}.py", "plugins", *args], cwd=HERE, capture_output=True, text=True, encoding="utf-8", timeout=60)
+            g = subprocess.run([*self.program(HERE, name, project), str(images), *args], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=600)
+            if (w.returncode, w.stdout) != (g.returncode, g.stdout) or w.returncode != 0:
+                self.fail(" ".join([f"{name}.py", *args]), f"CPython ({w.returncode}):\n{w.stdout}{w.stderr}\nhere ({g.returncode}):\n{g.stdout}{g.stderr}")
         # what CPython has no word for: a source without its image, and what the file's name is
         shutil.copy(HERE / "plugins" / "maths.py", images / "only_source.py")
         for name, says in [("only_source", f"ModuleNotFoundError No module named 'only_source' ({images}/only_source.py is there, but a program loads bytecode: "

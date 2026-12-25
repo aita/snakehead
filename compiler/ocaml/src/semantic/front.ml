@@ -566,7 +566,7 @@ type export = { of_module : string; in_cpp : string; shown : bool; binds : (stri
 let exports : export list ref = ref []
 
 (* Whether the program loads modules while it runs (importlib.import_module, sys.path). Lifetime: as [exports]'. *)
-let loads = ref false
+let loads = Effects.loads
 
 (* The source of the module whose file is [path], and its tree if it does not have to be parsed *)
 let given_or_made path =
