@@ -6248,6 +6248,13 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
             return x[0];
         return wp(freeze(n == 0 ? new_set() : set_of(x[0])));
     }
+    if (name == "bytes_like") {   // a standard module's parameter `data`: the bytes of what holds bytes, as they are now
+        if (any_kind(x[0]) == A_OBJ && x[0].p->type == &BytesObject::gc_type)
+            return x[0];
+        if (any_kind(x[0]) == A_OBJ && x[0].p->type == &ByteArrayObject::gc_type)
+            return wbytes(bytes(std::string(bview(x[0]).view())));
+        return throw_text<TypeError>("a bytes-like object is required, not '" + std::string(any_type_name(x[0])) + "'"), Word();
+    }
     if (name == "__clone__") {
         if (any_kind(x[0]) == A_OBJ && x[0].p->type == &ByteArrayObject::gc_type)
             return wbytes(ba(x[0]).copy());

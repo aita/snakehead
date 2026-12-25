@@ -162,7 +162,8 @@ void main()
                     std::variant<::snk::snakehead_files::PathLike*, str,
                     std::monostate>) filename_1, (::snk::io::BinaryBase_*) tmp_51,
                     (::snk::gzip::GzipFile*) gzipfile_1, (::snk::gzip::GzipFile*) _dyn_as_53_64,
-                    (Any) tmp_52, (bytes) tmp_54, (bytes) decompress_1));
+                    (Any) tmp_52, (Any) tmp_53, (Any) tmp_54, (bytes) tmp_55,
+                    (bytes) decompress_1));
     py::stack<::snk::bz2::BZ2File> bz2file_obj;  SNK_KEEP(bz2file_obj);
     static constinit const py::dyn::Site site_seek_1{"seek"};
     static constinit const py::dyn::Site site_seek_2{"seek"};
@@ -720,14 +721,17 @@ void main()
                 } SNK_END_WITH  SNK_PASS();
             }
         }
-                SNK_DROP(tmp_23, tmp_47, what_3);
         // L55: print(gzip.decompress(files[1].getvalue()) == b"z" * 200)
         Any tmp_52 = py::dyn::getitem(files, py::box(Int(1)));  SNK_KEEP(tmp_52); SNK_CHECK_GC(55);
         Any tmp_53 = py::dyn::callmethod(site_getvalue_1, tmp_52, {});
-                SNK_DROP(tmp_52); SNK_CHECK(55);
-        bytes tmp_54 = py::dyn::to_bytes(tmp_53);  SNK_KEEP(tmp_54); SNK_CHECK_GC(55);
-        bytes decompress_1 = ::snk::_gzip::decompress(tmp_54);
-                SNK_KEEP(decompress_1); SNK_DROP(tmp_54); SNK_CHECK(55);
+                SNK_KEEP(tmp_53); SNK_CHECK(55);
+        Any tmp_54 = py::dyn::run(py::dyn::Op(49), "bytes_like", {tmp_53});
+                SNK_KEEP(tmp_54); SNK_DROP(tmp_23, tmp_47, tmp_52, tmp_53, what_3);
+                SNK_CHECK_GC(55);
+        bytes tmp_55 = py::dyn::to_bytes(tmp_54);
+                SNK_KEEP(tmp_55); SNK_DROP(tmp_54); SNK_CHECK_GC(55);
+        bytes decompress_1 = ::snk::_gzip::decompress(tmp_55);
+                SNK_KEEP(decompress_1); SNK_DROP(tmp_55); SNK_CHECK(55);
         py::print(decompress_1 == py::bytes_literal<"z">() * 200);
                 SNK_DROP(decompress_1); SNK_GC();
     } SNK_END_WITH  SNK_PASS();
