@@ -242,6 +242,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   answers with `True`. The error may come where the loop with the change begins, before its first turn. A list written where typed
   code is given it (`s.items = [1]`, `s.rows.append([2])`, `f([3])`) is nobody else's, and there is no error; one with a
   name first is (`t = [1]`, `s.items = t`), though `t` is not used again.
+  `s.items = [0] * x` counts as written there too: where `x` is an object whose own `__rmul__` gives back a list that it
+  holds, a later change of `s.items` does not reach that list, without an error.
 - A dict that dynamic code made is a copy too where typed code reads it as a `dict[str, Any]`, a dict nested in
   one it was given among them (`s = make()["s"]`, then `isinstance(s, dict)`): each read of `s` makes one, so
   `s["n"] = 3` is lost, without an error. Change it in dynamic code, or build a `dict[str, Any]` of your own
