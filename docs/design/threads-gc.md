@@ -767,7 +767,7 @@ safe point, AddressSanitizer. The first found that `sort(key=)` sorted a block a
 | a microsecond under a `Lock` and one outside of it, a hundredth of the two | 19 | 40, now 12 | 37, now 17 |
 
 - *The containers' lock* costs what the machine asks. A model of it (a lock word, a length and a pointer in one cache line, a store under it) takes as
-  long with the waiting that is built, and longer with each of three others: looking all the time, with and without a pause, and one atomic
+  long with the waiting that is built, and mostly longer with each of three others: looking all the time, with and without a pause, and one atomic
   operation in place of a look and a compare and exchange. What is left is two cache lines that go from core to core for each write.
   Fewer would take another container.
 - *A `threading.Lock`* went to sleep as soon as it found itself held. It looks again for some four microseconds first now (`detail::acquire`), also where
