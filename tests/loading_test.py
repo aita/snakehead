@@ -9,6 +9,8 @@
   the program's that it does not export; what `vm --module` does not compile; a program compiled to C++.
 - The programs of tests/cases (every Kth: --corpus) as modules: what compiles, the VM's check accepts, or it names what
   a loaded module may not use.
+- Whole images that lie (LIED): one function given code written here, honest and with one thing wrong. The honest one runs, the
+  other is refused by name.
 - --fuzz: N damaged images (default 3000), each loaded and its functions called in a process of its own. It is refused
   with an ImportError or it runs: it never ends the VM.
 
@@ -49,8 +51,88 @@ NOT_COMPILED = {
 }
 # The programs of tests/cases whose code the check does not follow as modules, though nothing is wrong with it
 NOT_FOLLOWED = {"std_itertools_inline"}
-# `or` and `and` 40 deep: the compiler's walks of dynamic code meet each twice, and take 2**n steps
-TOO_DEEP = {"or_nested"}
+# A module whose function victim(x) is given other code: whole images that lie
+LIES = """import math
+
+WORD = "abc"
+
+
+class Thing:
+    def __init__(self, n):
+        self.n = n
+        self.word = "w"
+
+    def show(self):
+        return self.n
+
+
+def numbers():
+    yield 1
+    yield 2
+
+
+def second(a, b):
+    return b
+
+
+def victim(x):
+    global WORD
+    t = Thing(x)
+    for i in numbers():
+        WORD = second(t.show(), math.sqrt(2.5))
+    try:
+        xs = [1, "a"]
+        d = {"a": 1}
+        print(xs, d, x.name)
+    except ValueError as e:
+        print(e)
+    return len(WORD)
+"""
+# Code of victim(x: Any) -> Any in tests/image_listing.py's notation, x in register 0: honest code that runs, and the same
+# with a lie, `{honest;lie}` (or several lies, each an image), and what the refusal says of it. `try:`, `out:` and `caught:` are
+# the range of a handler of any exception (register 9) and its target.
+JOIN = "LOADB 1 1\nJF 1 >other\nLOADK 2 K=abc\nJMP 0 >meet\nother:\n"
+LIED: list[tuple[str, str, list[str]]] = [
+    ("a number used as a reference", "LOADK 1 K=abc\n{;LOADI 1 4096}\nSTRLEN 2 1\nBOX 3 2 | T=int\nRET 3", ["holds an int, not a str"]),
+    ("a number returned as an Any", "LOADI 1 4096\nBOX 2 1 | T=int\nRET {2;1}", ["a result of another type"]),
+    ("a float used as a list", "LOADK 1 K=abc\nBOX 2 1 | T=Any\nLOADI 3 5\nI2F 4 3\n{;LLEN 5 4}\nBOX 2 3 | T=int\nRET 2", ["the length of what is no list"]),
+    ("a box of another type", "LOADI 1 4096\nBOX 2 1 | {T=int;T=list;T=exc;T=gen;T=bool}\nRET 2", ["holds an int, not a value of type list[Any]", "holds an int, not a value of type BaseException", "holds an int, not a value of type generator", "holds an int, not a value of type bool"]),
+    ("two paths that meet", JOIN + "{LOADK 2 K=w;LOADI 2 77;NOP 0}\nmeet:\nSTRLEN 3 2\nBOX 4 3 | T=int\nRET 4", ["(STRLEN): register 2 holds nothing known, not a str", "(STRLEN): register 2 holds an object or None of type str, not a str"]),
+    ("two bools and an int", "LOADB 1 1\nLOADB 2 0\n{;LOADI 2 77}\nBOR 3 1 2\nBOX 4 3 | T=bool\nRET 4", ["holds an int, not a value of type bool"]),
+    ("an exception's edge", "LOADK 2 K=abc\ntry:\nDYN 3 0 1 | {len}\n{;LOADI 2 77}\nDYN 3 0 1 | {len}\nout:\nRET 0\ncaught:\nSTRLEN 3 2\nBOX 4 3 | T=int\nRET 4", ["(STRLEN): register 2 holds nothing known, not a str"]),
+    ("a loop's jump back", "LOADK 1 K=abc\nLOADI 4 0\nLOADI 5 3\nLOADI 6 1\nagain:\nSTRLEN 2 1\nLOADK 1 K=w\n{;LOADI 1 77}\nFORLT 4 5 6 | >again\nBOX 3 2 | T=int\nRET 3", ["(STRLEN): register 1 holds"]),
+    ("a field's offset", "NEW 7 C=lies.Thing\nMOV 8 7\nMOV 9 0\nCALL 8 2 | F=lies.Thing.__init__\nGETF 1 7 {0;2;3;200}\nNOTNONE 1 3 | 0\nRET 1", ["a field out of range"] * 3),
+    ("a field set to another type", "NEW 7 C=lies.Thing\nLOADI 1 4096\nBOX 2 1 | T=int\nSETF 7 0 {2;1}\nRET 0", ["holds an int, not a value of type Any"]),
+    ("a field of what is no object", "NEW 7 C=lies.Thing\nMOV 8 7\nMOV 9 0\nCALL 8 2 | F=lies.Thing.__init__\nGETF 1 {7;0} 0\nRET 0", ["holds an Any, not an object of a class of the module's"]),
+    ("a field used as another type", "NEW 7 C=lies.Thing\nMOV 8 7\nMOV 9 0\nCALL 8 2 | F=lies.Thing.__init__\nGETF 1 7 1\n{;STRLEN 2 1}\nRET 0", ["holds an Any, not a str"]),
+    ("the constants' end", "LOADK 1 {K=abc;K=+;K=+9000}\nRET 0", ["a constant out of range", "a constant out of range"]),
+    ("the variables' end", "GETG 1 {G=lies.WORD;G=+;G=+9000}\nSETG 0 G=lies.WORD\nRET 0", ["a variable out of range", "a variable out of range"]),
+    ("the variables' end, set", "SETG 0 {G=lies.WORD;G=+;G=lies.$done}\nRET 0", ["a variable out of range", "holds an Any, not a value of type bool"]),
+    ("the functions' end", "MOV 8 0\nMOV 9 0\nCALL 8 2 | {F=lies.second;F=+;F=+90000}\nRET 8", ["a function out of range", "a function out of range"]),
+    ("the natives' end", "LOADK 8 K=abc\nLOADI 1 2\nI2F 8 1\nCALLN 8 1 | {N=math.sqrt;N=+;N=+90000}\nRET 0", ["a native out of range", "a native out of range"]),
+    ("the classes' end", "NEW 7 {C=lies.Thing;C=+;C=+9000}\nRET 0", ["a class out of range", "a class out of range"]),
+    ("the types' end", "LOADI 1 1\nBOX 2 1 | {T=int;T=+;T=+90000}\nRET 2", ["a type out of range", "a type out of range"]),
+    ("the methods' end", "NEW 7 C=lies.Thing\nMOV 8 7\nMOV 9 0\nCALL 8 2 | F=lies.Thing.__init__\nMOV 8 7\nCALLV 8 1 | {1;2;-1}\nRET 0", ["a method out of range", "a method out of range"]),
+    ("the registers' end", "MOV {8;16;255} 0\nRET 0", ["a register out of range"] * 2),
+    ("the code's end", "LOADB 1 1\nJF 1 {0;2;-3;9000}\nRET 0", ["a jump out of the function"] * 3),
+    ("a jump into an instruction", "LOADB 1 1\nJF 1 {2;1}\nBOX 2 0 | T=Any\nRET 0", ["a jump to no instruction"]),
+    ("no return", "MOV 1 0\n{RET 0;MOV 2 0}", ["its code runs past its end"]),
+    ("too few arguments", "MOV 8 0\nMOV 9 0\nCALL 8 {2;1;0;3} | F=lies.second\nRET 8", ["another number of arguments"] * 3),
+    ("arguments past the registers", "MOV 14 0\nMOV 15 0\nCALL {14;15} 2 | F=lies.second\nRET 0", ["arguments out of range"]),
+    ("arguments of another type", "MOV 8 0\nMOV 9 0\n{;LOADI 9 4096}\nCALL 8 2 | F=lies.second\nRET 8", ["holds an int, not a value of type Any"]),
+    ("a native's signature", "LOADI 1 2\nI2F 8 1\n{;LOADK 8 K=abc;MOV 8 1;MOV 8 0}\nCALLN 8 1 | N=math.sqrt\nRET 0", ["not what the native takes (f)"] * 3),
+    ("a native's arguments", "LOADI 1 2\nI2F 8 1\nI2F 9 1\nCALLN 8 {1;0;2} | N=math.sqrt\nRET 0", ["a native with too few arguments", "a native with too many arguments"]),
+    ("a native's result", "LOADI 1 2\nI2F 8 1\nCALLN 8 1 | N=math.sqrt\nBOX 2 8 | {T=float;T=Any}\nRET 2", ["holds a float"]),
+    ("a generator that is none", "CALL 8 0 | F=lies.numbers\nLOADNIL 7 0\nRESUME 9 {8;0;7} 7 | 1\nRET 0", ["what is no generator"] * 2),
+    ("a generator's own object", "NEW 7 C=lies.Thing\nCALL 8 0 | F=lies.numbers\nLOADNIL 6 0\nRESUME 9 {8;7} 6 | 1\nRET 0", ["what is no generator"]),
+    ("a generator's value", "CALL 8 0 | F=lies.numbers\nLOADNIL 7 0\nRESUME 9 8 7 | 1\nJT 10 >end\n{;STRLEN 1 9}\nend:\nRET 0", ["not a str"]),
+    ("a generator's frame", "{MOV 1 0;GEN 0;YIELD 0}\nRET 0", ["a generator that says not what it yields", "a yield outside a generator"]),
+    ("a generator's frame, later", "MOV 1 0\n{;GEN 0}\nRET 0", ["a generator that begins elsewhere"]),
+    ("a resumption's end", "CALL 8 0 | F=lies.numbers\nLOADNIL 7 0\nRESUME {14;15} 8 7 | 1\nRET 0", ["a resumption's result out of range"]),
+    ("an operation's window", "MOV 14 0\nMOV 15 0\nDYN 1 {14;15} 2 | 0\nRET 0", ["operands out of range"]),
+    ("a list's items", "LOADI 1 4096\nBOX 2 1 | T=int\nNEWLIST 3 {2;1} 1 | 0\nNOP 3 T=list\nBOX 4 3 1 | T=list\nRET 4", ["holds an int, not a value of type Any"]),
+    ("a list's kind", "NEWLIST 3 0 1 | {0;1;4;900}\nNOP 3 T=list\nBOX 4 3 1 | T=list\nRET 4", ["a list of another kind than its type's"] * 3),
+]
 # (a module that is refused when it is loaded, what the ImportError says)
 NOT_LOADED = {
     "aside": ("import other\n", "ImportError the program has the module 'other' but does not export it: name it in snakehead.build's register="),
@@ -221,7 +303,7 @@ class Suite:
     def corpus(self, every: int) -> list[Path]:
         d = self.out / "corpus"
         d.mkdir()
-        files = [f for f in sorted((ROOT / "tests" / "cases").glob("*.py"))[::every] if f.stem not in TOO_DEEP]
+        files = sorted((ROOT / "tests" / "cases").glob("*.py"))[::every]
 
         def one(f: Path) -> tuple[Path | None, str]:
             image = d / f"{f.stem}.shbc"
@@ -243,6 +325,46 @@ class Suite:
                     self.fail(f"tests/cases/{f.name} as a module", why)
         print("the corpus as modules:", ", ".join(f"{n} {k}" for k, n in counts.items()))
         return accepted
+
+    # -- lies -------------------------------------------------------------------------------------
+
+    def lies(self) -> None:
+        """Whole images whose code is wrong: each is refused, and the same code without the lie is loaded and runs."""
+        d = self.out / "lies"
+        d.mkdir()
+        (d / "lies.py").write_text(LIES, encoding="utf-8")
+        r = self.module(d / "lies.py", d / "lies.shbc")
+        if r.returncode != 0:
+            return self.fail("lies", r.stderr)
+        data = (d / "lies.shbc").read_bytes()
+        image = image_listing.read_image(data)
+        length = str(image_listing.dyn_names().index("Len"))
+        jobs = []
+        for what, code, says in LIED:
+            code = code.replace("{len}", length)
+            count = max(len(m.split(";")) for m in re.findall(r"\{(.*?)\}", code))
+            assert count == len(says) + 1, what
+            for i in range(count):
+                text = re.sub(r"\{(.*?)\}", lambda m, i=i: m[1].split(";")[i], code)
+                handlers = [("try", "out", "caught", -1, 9)] if "try:" in code else []
+                jobs.append((what if i == 0 else f"{what}, {i}", image_listing.with_code(data, image, "lies.victim", text, handlers, []), says[i - 1] if i else None))
+
+        def one(job: tuple[int, tuple[str, bytes, str | None]]) -> str:
+            i, (_, changed, _) = job
+            place = d / str(i)
+            place.mkdir()
+            (place / "lies.shbc").write_bytes(changed)
+            r = self.run(place, "lies", "victim")
+            return (f"exit status {r.returncode}: " if r.returncode != 0 else "") + (r.stdout + r.stderr).decode("utf-8", "replace")
+        with ThreadPoolExecutor(os.cpu_count() or 2) as ex:
+            results = list(ex.map(one, enumerate(jobs)))
+        for (what, _, says), got in zip(jobs, results, strict=True):
+            if says is None:
+                if got.strip().splitlines()[-1:] != ["called"]:
+                    self.fail(f"lies: {what}: the honest code", got)
+            elif not got.startswith(f"ImportError cannot load {d}") or not says or says not in got:
+                self.fail(f"lies: {what}", f"{got}\nnot: {says}")
+        print("images that lie:", sum(1 for _, _, says in jobs if says is not None), "and", len(LIED), "without the lie")
 
     # -- damage ------------------------------------------------------------------------------------
 
@@ -268,7 +390,9 @@ class Suite:
                 shutil.rmtree(place)
                 return "ran on"
             out = r.stdout + r.stderr
-            if b"memory exhaustion" in out or b"hard rss limit exhausted" in out:
+            exhausted = b"memory exhaustion" in out or b"hard rss limit exhausted" in out
+            # (a str as long as a damaged number says: the program's own, where the check itself accepts the image)
+            if exhausted or b"std::bad_alloc" in out and self.verify(name, place / f"{name}.shbc") == "":
                 shutil.rmtree(place)
                 return "ran out of memory"
             if r.returncode in (0, 1) and b"Sanitizer" not in out and b"Fatal error" not in out:
@@ -346,6 +470,7 @@ def main() -> int:
         s.caller()
         s.compare()
         s.refusals()
+        s.lies()
         accepted = s.corpus(a.corpus)
         if a.fuzz:
             # (not those that end the program themselves, or take long)

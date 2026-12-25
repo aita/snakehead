@@ -1893,7 +1893,13 @@ bool Verifier::step(std::uint32_t ins, std::uint32_t here, std::uint32_t next)
     case LOADB: write(a, bool_); return true;
     case GETG: write(a, value_of(global_type(bx), true)); return true;
     case SETG: want_type(a, global_type(bx), true); return true;
-    case ADDI: case SUBI: case MULI: case FDIVI: case MODI: case POWI: case BAND: case BOR: case BXOR: case SHL: case SHR: ints(); write(a, integer_); return true;
+    case ADDI: case SUBI: case MULI: case FDIVI: case MODI: case POWI: case SHL: case SHR: ints(); write(a, integer_); return true;
+    case BAND: case BOR: case BXOR: {   // (of two bools: a bool)
+        ints();
+        const bool bools = at(b).k == V_BOOL && at(c).k == V_BOOL;
+        write(a, bools ? bool_ : integer_);
+        return true;
+    }
     case NEGI: case ABSI: case INVI: {
         want(b, T_INT);
         const Val& v = at(b);

@@ -254,9 +254,8 @@ def type_name(im: Image, i: int, depth: int = 0) -> str:
 
 
 def dyn_names() -> list[str]:
-    text = (ROOT / "compiler" / "ocaml" / "src" / "semantic" / "dynamic.ml").read_text(encoding="utf-8")
-    found = re.search(r"let ops\s*(?::[^=]*)?=\s*\[\|?(.*?)\|?\]", text, re.S)
-    return re.findall(r'"([^"]+)"', found.group(1)) if found else []
+    text = (ROOT / "runtime" / "vm" / "verify.hpp").read_text(encoding="utf-8")
+    return re.findall(r"X\((\w+)\)", text[text.index("#define SNAKEHEAD_DYN_OPS"):text.index("enum class CheckedOp")])
 
 
 def listing(im: Image, f: Func) -> list[str]:
@@ -306,6 +305,68 @@ def listing(im: Image, f: Func) -> list[str]:
     for s, e, t, k, reg in f.handlers:
         out.append(f"  handler {s}..{e} -> {t} r{reg} {'any' if k == -1 else 'goes on' if k == -2 else im.classrefs[k]}")
     return out
+
+
+def assembled(im: Image, text: str) -> tuple[list[int], dict[str, int]]:
+    """Code written as a line an instruction, `OP A B C | WORD...` (`OP A BX` where it has one), and its labels, `name:`.
+    An operand is a number, or an entry of the image's tables: K=constant, T=type, F=function, C=class, G=variable,
+    N=native, `X=+` the first index past that table, `X=+3` the third after it; `>name` is a jump to a label."""
+    named: dict[str, list[object]] = {"K": im.consts, "T": [t[0] for t in im.types], "F": list(im.funcrefs), "C": list(im.classrefs),
+                                      "G": [n for n, _ in im.globals], "N": list(im.natives)}
+    lines, labels, pc = [], {}, 0
+    for line in filter(None, (x.strip() for x in text.splitlines())):
+        if line.endswith(":"):
+            labels[line[:-1]] = pc
+            continue
+        head, _, words = line.partition("|")
+        op, *operands = head.split()
+        lines.append((pc, op, operands, words.split()))
+        pc += 1 + len(words.split())
+    code: list[int] = []
+    for at, op, operands, words in lines:
+        after = at + 1 + len(words)
+
+        def value(x: str) -> int:
+            if x.startswith(">"):
+                return labels[x[1:]] - after
+            table, eq, name = x.partition("=")
+            if not eq:
+                return int(x)
+            return len(named[table]) + int(name[1:] or 0) if name.startswith("+") else named[table].index(name)
+
+        v = [value(x) for x in operands]
+        if op in ("LOADI", "JMP", "JT", "JF", "LOOP"):
+            v[1] += 32768
+        if op in ("LOADK", "LOADI", "GETG", "SETG", "NEW", "JMP", "JT", "JF", "LOOP") or op == "NOP" and len(v) == 2:
+            code.append(OPS.index(op) | v[0] << 8 | v[1] << 16)
+        else:
+            a, b, c = (*v, 0, 0, 0)[:3]
+            code.append(OPS.index(op) | a << 8 | b << 16 | c << 24)
+        code += [value(x) & 0xFFFFFFFF for x in words]
+    return code, labels
+
+
+def with_code(data: bytes, im: Image, name: str, text: str, handlers: list[tuple[str, str, str, int, int]], rtypes: list[tuple[int, int]]) -> bytes:
+    """The image with other code in the function of that name: its handlers (from, to and target as labels, a class
+    or -1 for any, a register) and its registers' types (indexes of the type table) are these, its lines none."""
+    f = next(f for f in im.funcs if f.name == name)
+    code, labels = assembled(im, text)
+    old = Reader(data)
+    old.at = f.code_at + 4 * len(f.code)
+    for size in (8, 20, 8):
+        n = old.u32()
+        old.at += size * n
+    out = bytearray(data[:f.code_at])
+    at = next(i for i in range(f.code_at - 4, f.code_at - 8, -1) if data[i:i + 4] == struct.pack("<I", len(f.code)) and not any(data[i + 4:f.code_at]))
+    out[at:at + 4] = struct.pack("<I", len(code))
+    out += struct.pack(f"<{len(code)}I", *code)
+    out += struct.pack("<II", 0, len(handlers))
+    for start, end, target, cls, reg in handlers:
+        out += struct.pack("<IIIiHH", labels[start], labels[end], labels[target], cls, reg, 0)
+    out += struct.pack("<I", len(rtypes))
+    for reg, t in rtypes:
+        out += struct.pack("<HHI", reg, 0, t + 1)
+    return bytes(out) + data[old.at:]
 
 
 def main() -> int:

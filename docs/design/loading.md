@@ -179,7 +179,8 @@ program's release build ([SPEC.md](../../SPEC.md), section 10): the record of wh
 **B**, as built (**[Proposed]** too):
 
 1. **Only a program that runs on the VM loads modules** (`--kind=bytecode`, `--kind=bundle`, `snakehead vm --run`): a program compiled
-   to C++ has no VM in it, and the two keep objects differently. There `importlib.import_module` and `sys.path` are errors when
+   to C++ has no VM in it, and the two keep objects differently. This is the first stage; the next is
+   item 5 of 0.4 in SPEC.md section 10 (section 10 below). In a compiled program `importlib.import_module` and `sys.path` are errors when
    compiling. Section 1's "with the VM linked in" waits for one that shares the runtime's objects. The VM that loads is built with
    `runtime/vm/build.py --loading`, for a program that imports `importlib.import_module` and no other: others' VMs have neither the
    import nor the check in them. That is the build option of section 6 so far; `loading=` and a host's list of refused modules are not built.

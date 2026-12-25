@@ -82,7 +82,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   runs"). There is no `sys.modules`, a program's module is not replaced by a file of its name, and a module that was
   loaded stays until the program ends. A loaded module's functions and classes are not replaced from outside
   (`m.f = g` is an `AttributeError`; its variables are), and it has standard modules of its own: `isinstance(x, defaultdict)` is
-  False there for one that the program made (`tests/loading`). **Its hints are not checked**, neither when it is compiled nor
+  False there for one that the program made (`tests/loading`). The `ImportError` of an import that fails has
+  no `name` and no `path` (no exception has: `e.name` is an `AttributeError`). **Its hints are not checked**, neither when it is compiled nor
   at a call, as in CPython; the program's own are.
 - `open()` and `TextIOWrapper` take utf-8 where no encoding is given, on every system: CPython 3.14
   under `-X utf8`. Without it CPython takes the locale's, the ANSI code page on Windows.
