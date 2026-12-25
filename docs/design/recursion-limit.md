@@ -116,3 +116,6 @@ build) would write below the stack before its entry test runs. Where `frame_byte
 function first tests the stack with room for the frame (`SNK_LARGE_FRAME`, `snakehead::enter_room`), and its body is a
 lambda that is not inlined; a generator's resumption tests the same before it calls its machine. An optimised build asks for an eighth of the
 count, and no build for more than half of the thread's stack, since the count is far above what most frames take. `tests/corpus/large_frames.py`.
+With MSVC nothing keeps the lambda apart: its documentation gives a place for `__declspec(noinline)` and `[[msvc::noinline]]`
+before a function's declaration, and none in a lambda. A dev build does not inline; a release build may, and then the
+function's prologue takes the frame before the test, as it did.
