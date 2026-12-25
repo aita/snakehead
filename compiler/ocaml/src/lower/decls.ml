@@ -1475,7 +1475,8 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
       (* no class of its family has a __hash__ or an __eq__: by its identity (Types.identity_root) *)
       need "cstdint";
       [ C.DText (Printf.sprintf "%sinline std::uint64_t hash_key(%s o) { return snakehead::hash_key(snakehead::Int(o == nullptr ? 0 : snakehead::identity_hash(o))); }" head t);
-        C.DText (Printf.sprintf "%sinline bool key_equal(%s a, %s b) { return a == b; }" head t t) ]
+        C.DText (Printf.sprintf "%sinline bool key_equal(%s a, %s b) { return a == b; }" head t t);
+        C.DText (Printf.sprintf "%sinline void hashes_by_identity(%s) {}" head t) ]
     | None when c.hashed && c.dhash ->
       (* the __hash__ @dataclass generates (frozen, or unsafe_hash): of the fields __eq__
          compares, which hash as CPython's tuple of them would agree *)

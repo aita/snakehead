@@ -5,11 +5,11 @@ file functools.impl.cpp ../../stdlib/functools.py
 g 51
 file identity_keys.cppm identity_keys.py
 38 7 class Repo:
-69 29 class Sub(Repo):
-77 33 class Node:
-88 37 class Box[T]:
-101 38 def __init__(self, x: T) -> None:
-103 39 self.x = x
+70 29 class Sub(Repo):
+78 33 class Node:
+90 37 class Box[T]:
+103 38 def __init__(self, x: T) -> None:
+105 39 self.x = x
 file identity_keys.impl.cpp identity_keys.py
 30 8 def __init__(self, name: str) -> None:
 32 9 self.name = name

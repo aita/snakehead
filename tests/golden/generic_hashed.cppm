@@ -82,6 +82,7 @@ struct P : Object {
 inline std::uint64_t hash_key(P* o) {
          return py::hash_key(Int(o == nullptr ? 0 : py::identity_hash(o))); }
 inline bool key_equal(P* a, P* b) { return a == b; }
+inline void hashes_by_identity(P*) {}
 
 // L22: class Q:
 struct Q : Object {
@@ -93,6 +94,7 @@ struct Q : Object {
 inline std::uint64_t hash_key(Q* o) {
          return py::hash_key(Int(o == nullptr ? 0 : py::identity_hash(o))); }
 inline bool key_equal(Q* a, Q* b) { return a == b; }
+inline void hashes_by_identity(Q*) {}
 
 // L26: class R:
 struct R : Object {
@@ -104,6 +106,7 @@ struct R : Object {
 inline std::uint64_t hash_key(R* o) {
          return py::hash_key(Int(o == nullptr ? 0 : py::identity_hash(o))); }
 inline bool key_equal(R* a, R* b) { return a == b; }
+inline void hashes_by_identity(R*) {}
 
 // L46: class Repo[K, V]:
 template <class K, class V>
