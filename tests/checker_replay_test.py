@@ -136,8 +136,10 @@ def main() -> int:
     ok = True
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp)
-        dirs = ["tests/cases", "tests/rejects", "tests/infer", "tests/modules", "tests/cycles", "tests/hosts", "tests/ffi", "tests/checker_parts", "tests/analyses", "compiler/python"]
+        dirs = ["tests/cases", "tests/rejects", "tests/infer", "tests/modules", "tests/cycles", "tests/hosts", "tests/ffi", "tests/checker_parts", "tests/analyses"]
         sources = [p for d in dirs for p in sorted((ROOT / d).rglob("*.py")) if re.search(r"^\s*match .*:$", p.read_text(encoding="utf-8", errors="replace"), re.M)]
+        # the ports by their programs, which import the files in the directories: none of those is a program
+        sources += sorted((ROOT / "compiler" / "python").glob("*.py"))
         for i, snippet in enumerate(SNIPPETS):
             p = out / f"snippet{i}.py"
             p.write_text(PRELUDE % "\n".join("    " + line.replace(" ", "    ", len(line) - len(line.lstrip())) for line in snippet.split("\n")), encoding="utf-8")
@@ -150,6 +152,10 @@ def main() -> int:
             print(f"FAIL crossings: {r.stdout[-1000:]}{r.stderr[-3000:]}")
             return 1
         found = [w for w in written if w.exists()]
+        missing = [s for w, s in zip(written, sources) if not w.exists() and "tests/rejects" not in str(s)]
+        if missing:
+            print(f"FAIL: no program: {' '.join(str(s) for s in missing)}")
+            ok = False
         print(f"{len(found)} programs of {len(sources)}, {len(SNIPPETS)} of them written here")
         parts = max(1, os.cpu_count() or 1)
 
