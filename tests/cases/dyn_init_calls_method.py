@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: MIT
 # snakehead: dynamic
 # An __init__ that calls a method before it has assigned each field: only a read of one that is not there raises
-import os
 
 class Store:
     def __init__(self, name):
@@ -11,7 +10,7 @@ class Store:
         self.count = len(self.parts)
 
     def _place(self, name):
-        return os.path.join("root", name)
+        return "root/" + name
 
     def _scan(self):
         for k in ("A", "B"):

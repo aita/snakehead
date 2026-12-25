@@ -24,7 +24,7 @@ export namespace snk::dyn_module_attribute {
 inline Int k{};
 inline bool snk_h_set_k{};
 
-// L8: def f(k):
+// L7: def f(k):
 Any f(Int k);
 
 // The module variables that hold references: roots of the collector.
@@ -40,7 +40,7 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L4: import math import os.path as path def f(k):
+// L4: import math def f(k):
 void snk_h_start();
 
 }  // namespace snk::dyn_module_attribute

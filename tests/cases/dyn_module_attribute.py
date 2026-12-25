@@ -2,7 +2,6 @@
 # snakehead: dynamic
 # A name that a module does not have: AttributeError where it is read
 import math
-import os.path as path
 
 
 def f(k):

@@ -13,8 +13,6 @@ module dyn_module_attribute;
 
 import snakehead;
 import math;
-import os;
-import os.path;
 
 namespace snk::dyn_module_attribute {
 
@@ -23,10 +21,10 @@ using py::Any, py::AttributeError, py::Int, py::str;
 
 constexpr const char* snk_file_ = "dyn_module_attribute.py";
 
-// L8: def f(k):
+// L7: def f(k):
 Any f(Int k)
 {
-    SNK_DEF("f", 8, Any);
+    SNK_DEF("f", 7, Any);
 
     static constinit const py::dyn::Site site_more_1{"more"};
     Any result = {};
@@ -34,31 +32,31 @@ Any f(Int k)
             SNK_ROOTS(k, result, (Any) tmp_1, (Any) genexpr, (Any) tmp_3, (str) tmp_5);
     SNK_TRY {
         if (k == 0) {
-            // L11: return math.nope(print("not run"))
+            // L10: return math.nope(print("not run"))
             Any tmp_1 = py::dyn::run(py::dyn::Op(49), "module_attribute",
                     {py::box(str("math")), py::box(str("nope"))});
-                    SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
+                    SNK_KEEP(tmp_1); SNK_CHECK_GC(10);
             py::print("not run");  SNK_GC();
             Any genexpr = Any();  SNK_KEEP(genexpr); SNK_GC();
-            Any tmp_2 = py::dyn::call(tmp_1, {genexpr});  SNK_DROP(genexpr, tmp_1); SNK_CHECK(11);
+            Any tmp_2 = py::dyn::call(tmp_1, {genexpr});  SNK_DROP(genexpr, tmp_1); SNK_CHECK(10);
             result = tmp_2;  SNK_KEEP(result);
             returning = true;
             return;
         }
         if (k == 1) {
-            // L13: return math.nope.more
+            // L12: return math.nope.more
             Any tmp_3 = py::dyn::run(py::dyn::Op(49), "module_attribute",
                     {py::box(str("math")), py::box(str("nope"))});
-                    SNK_KEEP(tmp_3); SNK_CHECK_GC(13);
-            Any tmp_4 = py::dyn::getattr(site_more_1, tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(13);
+                    SNK_KEEP(tmp_3); SNK_CHECK_GC(12);
+            Any tmp_4 = py::dyn::getattr(site_more_1, tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(12);
             result = tmp_4;  SNK_KEEP(result);
             returning = true;
             return;
         }
     } SNK_EXCEPT(AttributeError, e) {
         returning = false;
-        // L15: return str(e)
-        str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(15);
+        // L14: return str(e)
+        str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(14);
         result = py::box(tmp_5);  SNK_KEEP(result); SNK_DROP(tmp_5); SNK_GC();
         returning = true;
     } SNK_END_GUARD  SNK_DROP(k); SNK_PASS();
@@ -73,20 +71,18 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     ::snk::math::snk_h_init();  SNK_CHECK(4);
-    ::snk::os::snk_h_init();  SNK_CHECK_GC(5);
-    ::snk::os::path::snk_h_init();  SNK_CHECK(5);
 
-    for (std::int64_t k_i_1 = 0; k_i_1 < 3; ) {  SNK_GC_POLL(18);
+    for (std::int64_t k_i_1 = 0; k_i_1 < 3; ) {  SNK_GC_POLL(17);
 
         const std::int64_t k_i_1_end_1 = py::range_block_end(k_i_1, 3, 1);
         for (; k_i_1 < k_i_1_end_1; k_i_1++) {  SNK_GC();
             dyn_module_attribute::k = k_i_1;
 
             dyn_module_attribute::snk_h_set_k = true;
-            // L19: print(f(k))
+            // L18: print(f(k))
             Int k_1 = dyn_module_attribute::k;
-            Any f_1 = dyn_module_attribute::f(k_1);  SNK_CHECK(19);
-            py::print(f_1);  SNK_CHECK(19);
+            Any f_1 = dyn_module_attribute::f(k_1);  SNK_CHECK(18);
+            py::print(f_1);  SNK_CHECK(18);
         }
     }
 }
@@ -111,7 +107,7 @@ void snk_h_init()
     }
 }
 
-// L4: import math import os.path as path def f(k):
+// L4: import math def f(k):
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
