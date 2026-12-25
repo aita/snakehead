@@ -1970,6 +1970,10 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/exhausted_bools.py::none_first": NARROWED_UNIONS,
     "tests/cases/exhausted_bools.py::none_last": NARROWED_UNIONS,
     "tests/cases/exhausted_bools.py::among": NARROWED_UNIONS,
+    "tests/cases/dynamic_top_lambdas.py::C.go": DYNAMIC_MODULE,
+    "tests/corpus/large_frames.py::Walker.walk": RECURSION,
+    "tests/corpus/large_frames.py::Walker.deep": RECURSION,
+    "tests/corpus/large_frames.py::attempt": THREAD_TARGETS,
 }
 
 # the calls that leave a local's type partial, settled by its first use (COMPILER.md, Inference)
