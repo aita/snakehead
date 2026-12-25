@@ -2509,13 +2509,11 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
     let is_ n = xp (F.PCmp F.Eq0) [ nm; str n ] in
     let q = [ str "'"; nm; str "'" ] in
     let type_err parts = raise_ (new_exc "TypeError" [ F.Format parts ]) in
-    (* the fatal error of a reflective call the runtime does not support yet (Fatal::value) *)
-    let fatal parts = F.ExprStmt (xp F.PFatal [ F.Format (str "Fatal error: a value the subset cannot represent\n" :: parts) ]) in
     let dunder_name = type_err ([ str "cannot answer for " ] @ q @ [ str ": a dunder name is not looked up by name (SPEC.md 4.3)" ]) in
     let rec closed (c : cls) =
       c.ckind = CKPlain && c.chost = None && not c.cbuiltin && (match c.base with None -> true | Some b -> closed (canon b)) in
     (* a field's type as the runtime's FieldType reads (and strictly writes) it by name: `Yes, a
-       fatal error (`No: opaque, a Literal's write, an Enum), or not modelled (`Unsure) *)
+       TypeError (`No: opaque, a Literal's write, an Enum), or not modelled (`Unsure) *)
     let table_class (c : cls) =
       let c = canon c in
       not (c.value || is_typeddict c || is_protocol c || c.chost <> None || c.origin <> None || c.cbuiltin
@@ -2549,7 +2547,7 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
             let absent = match dflt with Some d -> [ F.Assign (r, d) ] | None -> if op = "getattr" then [ attr_err ] else [ F.Assign (r, List.nth vals 2) ] in
             let read = match readable f.fty with
               | `Yes -> [ F.Assign (r, cur) ]
-              | `No -> [ fatal ([ str "field " ] @ q @ [ str (" of '" ^ k.cname ^ "' is of a type reflection does not read by name yet (reflection's step 2)") ]) ]
+              | `No -> [ type_err ([ str "field " ] @ q @ [ str (" of '" ^ k.cname ^ "' is of a type reflection does not read by name yet (reflection's step 2)") ]) ]
               | `Unsure -> [ stuck ] in
             (match unset with Some u -> [ F.If (u, absent, read) ] | None -> read)
           | _ ->
@@ -2557,7 +2555,7 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
             let value = List.nth vals 2 in
             let store e = set_field k ci v fi f.fname e @ [ F.Assign (r, F.None_) ] in
             let wrong text = type_err ([ str "field " ] @ q @ [ str (" of '" ^ k.cname ^ "' takes " ^ text ^ ", not "); xp F.PTypeName [ value ] ]) in
-            let unwritable = fatal ([ str "field " ] @ q @ [ str (" of '" ^ k.cname ^ "' is of a type reflection does not write by name yet (reflection's step 2)") ]) in
+            let unwritable = type_err ([ str "field " ] @ q @ [ str (" of '" ^ k.cname ^ "' is of a type reflection does not write by name yet (reflection's step 2)") ]) in
             if k.frozen then [ stuck ]
             else (match f.fty with
                 | TInt -> [ F.If (xp (F.PTypeIs 0) [ value ], store value, [ wrong "int" ]) ]
@@ -2617,12 +2615,12 @@ and builtin env ctx pre (x : expr) (b : builtin) args order =
             | "getattr", Some None -> [ attr_err ]
             | "getattr_or", Some None -> [ F.Assign (r, List.nth vals 2) ]
             | _, Some _ -> [ stuck ])) initvars in
-      let method_fatal = fatal (q @ [ str (" is a method of '" ^ k.cname ^ "': getattr() of a method, the bound method, is not supported yet (reflection's step 3)") ]) in
+      let method_gap = type_err (q @ [ str (" is a method of '" ^ k.cname ^ "': getattr() of a method, the bound method, is not supported yet (reflection's step 3)") ]) in
       let others = initvar_cases @ List.concat_map (fun (c : cls) ->
           List.map (fun (m : meth) -> (is_ m.mname, match op with
             | "hasattr" -> [ F.Assign (r, F.Bool true) ]
             | "setattr" -> [ read_only ]
-            | _ -> [ method_fatal ])) c.methods
+            | _ -> [ method_gap ])) c.methods
           @ List.map (fun (q : const) ->
               (is_ q.kname, match (op, q.kint) with
                 | "hasattr", _ -> [ F.Assign (r, F.Bool true) ]
