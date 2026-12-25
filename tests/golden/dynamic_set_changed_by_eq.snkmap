@@ -3,94 +3,96 @@ file dynamic_set_changed_by_eq.cppm dynamic_set_changed_by_eq.py
 26 3 class K:
 49 25 ACT.append(lambda: big.clear())
 57 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
-g 116
-117 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
-g 119
-120 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
-g 122
-123 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
-g 125
-126 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
+g 152
+153 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
+g 156
+157 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
+g 159
+160 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
+g 162
+163 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
 file dynamic_set_changed_by_eq.impl.cpp dynamic_set_changed_by_eq.py
 24 4 def __init__(self, x, h):
 26 5 self.x = x
 27 6 self.h = h
 31 8 def __repr__(self):
 37 9 return f"K{self.x}"
-f 32 40 8 __repr__
-43 11 def __hash__(self):
-48 12 return self.h
-f 44 50 11 __hash__
-53 14 def __eq__(self, other):
-62 15 if ACT:
-65 16 ACT.pop()()
-70 17 return self.x == other.x
-f 54 74 14 __eq__
-76 25 ACT.append(lambda: big.clear())
-f 77 85 25 <lambda>
-87 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
-f 88 95 33 <lambda>
-f 98 108 33 <lambda>
-f 111 121 33 <lambda>
-f 124 143 33 <lambda>
-146 23 def main():
-157 24 big = {K(i, i) for i in range(3000)}
-188 25 ACT.append(lambda: big.clear())
-g 192
-193 25 ACT.append(lambda: big.clear())
-196 26 big.add(K(-1, 2900))
-201 27 print(big, len(big))
-204 28 ops = ["add", "discard", "in", "|=", "&=", "-=", "^=", "|", "&", "-", "^", "<=", "=="]
-250 29 for op in ops:
-255 30 for act in range(4):
-260 31 s = {K(i, i % 3) for i in range(5)}
-274 32 t = {K(i, i % 3) for i in range(3, 9)}
-288 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
-g 292
-293 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
-g 298
-299 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
-g 304
-305 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
-g 310
-311 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
-314 34 ACT[:] = [acts[act]]
-319 35 x = K(77, 1)
-321 36 r = None
-322 37 try:
-349 38 if op == "add":
-351 39 s.add(x)
-377 40 elif op == "discard":
-379 41 s.discard(x)
-403 42 elif op == "in":
-406 43 r = x in s
-431 44 elif op == "|=":
-434 45 s |= t
-456 46 elif op == "&=":
-460 47 s &= t
-480 48 elif op == "-=":
-484 49 s -= t
-501 50 elif op == "^=":
-505 51 s ^= t
-522 52 elif op == "|":
-526 53 r = s | t
-540 54 elif op == "&":
-544 55 r = s & t
-556 56 elif op == "-":
-560 57 r = s - t
-570 58 elif op == "^":
-575 59 r = s ^ t
-584 60 elif op == "<=":
-590 61 r = s <= t
-597 63 r = s == t
-l 323 614
-616 65 print(e)
-l 615 618
-619 66 ACT[:] = []
-624 67 print(op, act, s, t, r)
-f 147 629 23 main
-632 0 
-638 20 ACT = []
-640 70 main()
-f 633 641 1 <module>
-645 0 
+f 32 39 8 __repr__
+42 11 def __hash__(self):
+44 12 return self.h
+48 14 def __eq__(self, other):
+55 15 if ACT:
+57 16 ACT.pop()()
+61 17 return self.x == other.x
+f 49 65 14 __eq__
+67 25 ACT.append(lambda: big.clear())
+f 68 76 25 <lambda>
+78 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
+f 79 86 33 <lambda>
+f 89 98 33 <lambda>
+f 101 110 33 <lambda>
+f 113 132 33 <lambda>
+f 135 142 33 <lambda>
+f 145 154 33 <lambda>
+f 157 166 33 <lambda>
+f 169 188 33 <lambda>
+191 23 def main():
+204 24 big = {K(i, i) for i in range(3000)}
+226 25 ACT.append(lambda: big.clear())
+g 230
+231 25 ACT.append(lambda: big.clear())
+234 26 big.add(K(-1, 2900))
+238 27 print(big, len(big))
+241 28 ops = ["add", "discard", "in", "|=", "&=", "-=", "^=", "|", "&", "-", "^", "<=", "=="]
+259 29 for op in ops:
+260 30 for act in range(4):
+263 31 s = {K(i, i % 3) for i in range(5)}
+276 32 t = {K(i, i % 3) for i in range(3, 9)}
+291 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
+g 295
+296 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
+g 301
+302 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
+g 307
+308 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
+g 313
+314 33 acts = [lambda: s.clear(), lambda: s.add(K(50, 1)), lambda: s.discard(K(1, 1)), lambda: [s.add(K(100 + i, i)) for i in range(20)]]
+316 34 ACT[:] = [acts[act]]
+318 35 x = K(77, 1)
+319 36 r = None
+320 37 try:
+321 38 if op == "add":
+323 39 s.add(x)
+327 40 elif op == "discard":
+329 41 s.discard(x)
+333 42 elif op == "in":
+335 43 r = x in s
+340 44 elif op == "|=":
+342 45 s |= t
+344 46 elif op == "&=":
+346 47 s &= t
+348 48 elif op == "-=":
+350 49 s -= t
+352 50 elif op == "^=":
+354 51 s ^= t
+356 52 elif op == "|":
+358 53 r = s | t
+360 54 elif op == "&":
+362 55 r = s & t
+364 56 elif op == "-":
+366 57 r = s - t
+368 58 elif op == "^":
+370 59 r = s ^ t
+372 60 elif op == "<=":
+374 61 r = s <= t
+378 63 r = s == t
+l 321 381
+383 65 print(e)
+l 382 385
+388 66 ACT[:] = []
+390 67 print(op, act, s, t, r)
+f 192 394 23 main
+397 20 ACT = []
+403 70 main()
+f 398 404 1 <module>
+408 20 ACT = []

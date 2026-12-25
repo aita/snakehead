@@ -755,14 +755,9 @@ and check_display fs ?expected (e : A.expr) : expr =
     List.iter (fun (x : expr) -> if x.ty = TNone then error x.loc "None in this tuple needs a type: annotate the variable, with T | None in its place (x: tuple[str, int | None] = ...)") es;
     mk (TupleLit es) (TTuple (List.map (fun (x : expr) -> x.ty) es)) loc
   | A.JoinedStr parts -> fstring fs loc parts
-  (* a dict comprehension of dynamic code: dict() of its (key, value) pairs *)
-  | A.DictComp (k, v, gens) when (expected = None || expected = Some TAny) && displays_any expected ->
-    let pairs = A.mk (A.ListComp (A.mk (A.Tuple [ k; v ]) loc, gens)) loc in
-    dyn "builtin:dict" TAny loc [ as_bound (check_expr fs ~expected:(TList TAny) pairs) ]
-  (* a set comprehension or display of dynamic code: the VM's set of Anys, CPython's table *)
-  | A.SetComp (x, gens) when (expected = None || expected = Some TAny) && displays_any expected ->
-    let items = A.mk (A.ListComp (x, gens)) loc in
-    dyn "builtin:set" TAny loc [ as_bound (check_expr fs ~expected:(TList TAny) items) ]
+  (* a dict or set comprehension of dynamic code: an Any that each value is put in as it comes (comp_append) *)
+  | A.DictComp _ | A.SetComp _ when (expected = None || expected = Some TAny) && displays_any expected -> comp_expr fs ~expected:TAny e
+  (* a set display of dynamic code: the VM's set of Anys, CPython's table *)
   | A.Set elts when (expected = None || expected = Some TAny) && displays_any expected
                     && not (List.exists (fun (x : A.expr) -> match x.desc with A.Starred _ -> true | _ -> false) elts) ->
     (* of constants only, CPython merges a frozenset constant into set(): its own order *)
@@ -4731,10 +4726,10 @@ and call_builtin_values fs loc n args kws =
            && List.for_all (fun (a : A.expr) -> match a.desc with A.Starred _ -> false | _ -> true) args
            && List.for_all (fun (k : A.keyword) -> k.arg <> None) kws ->
       (* a generator expression that the built-in consumes whole: a list comprehension (the
-         values and their effects are the same, in the same order) *)
+         values and their effects are the same, in the same order). Not a set's: it hashes each value as it comes *)
       let eager = List.mem n [ "sorted"; "sum"; "min"; "max"; "list"; "tuple"; "dict"; "set"; "frozenset"; "bytes"; "bytearray" ] in
       let genexp = List.exists (fun (a : A.expr) -> match a.desc with A.GeneratorExp _ -> true | _ -> false) args in
-      if genexp && not eager then None else
+      if genexp && (not eager || (n = "set" && kws = [] && List.length args = 1)) then None else
       let args = List.map (fun (a : A.expr) -> match a.desc with A.GeneratorExp _ -> genexp_as_list a | _ -> a) args in
       let xs = List.map (fun a -> as_bound (check_any fs a)) args in
       let ks = List.map (fun (k : A.keyword) -> (Option.get k.arg, as_bound (check_any fs k.value))) kws in
@@ -4749,6 +4744,8 @@ and call_builtin_values fs loc n args kws =
         | "str" -> List.length all > 1
         | _ -> true in
       if of_any && (all <> [] || List.mem n [ "list"; "tuple"; "dict"; "set"; "object"; "frozenset" ]) && dyn_boxable all then
+        (* (a list that nothing else has: the tuple is made of it as it is) *)
+        let n = if n = "tuple" && genexp && ks = [] && List.map (fun (x : expr) -> x.ty) all = [ TList TAny ] then "tuple_of" else n in
         Some (dyn ("builtin:" ^ n ^ (if ks = [] then "" else "/" ^ String.concat "," (List.map fst ks))) TAny loc all)
       else None
     | _ -> None in
@@ -4870,7 +4867,9 @@ and call_builtin_values fs loc n args kws =
     check_expr fs (genexp_as_list (List.hd args))
   | "set" when kws = [] && (match args with [ { desc = A.GeneratorExp _; _ } ] -> true | _ -> false) -> (
     match (List.hd args).desc with
-    | A.GeneratorExp (x, gens) -> no_super_in_genexp (List.hd args); comp_of fs loc `Set [ x ] (as_genexp gens)
+    | A.GeneratorExp (x, gens) ->
+      no_super_in_genexp (List.hd args);
+      comp_of fs ?expected:(if displays_any None then Some TAny else None) loc `Set [ x ] (as_genexp gens)
     | _ -> assert false)
   | ("bytes" | "bytearray") as n ->
     let t = if n = "bytes" then TBytes else TByteArray in
@@ -10966,6 +10965,7 @@ and comp_append fs (cs : comp_state) loc =
   let res_ty_of xs = match (cs.cs_kind, xs) with
     | (`List | `First), [ (x : expr) ] ->
       TList (match (cs.cs_elt, x.ty) with Some (TClass a as t), TClass b when subclass b a -> t | _ -> held x cs.cs_elt)
+    | (`Set | `Dict), _ when cs.cs_any -> TAny
     | `Set, [ x ] -> require_hashable `Elt x.loc x.ty; TSet (held x cs.cs_elt)
     | `Dict, [ k; v ] -> require_hashable `Key k.loc k.ty; TDict (held k cs.cs_elt, held v cs.cs_val)
     | _ -> assert false in
@@ -10988,11 +10988,13 @@ and comp_append fs (cs : comp_state) loc =
       r in
   let target = mk (Local res) res.vty loc in
   (* a set's __hash__ and __eq__ of an element: its consumer's work, once the element is made *)
-  let runs_code = cs.cs_running <> None && cs.cs_kind = `Set && List.exists (fun (x : expr) -> classes_in_ty [] x.ty <> []) xs in
+  let runs_code = cs.cs_running <> None && cs.cs_kind = `Set && (cs.cs_any || List.exists (fun (x : expr) -> classes_in_ty [] x.ty <> []) xs) in
   let held, xs = if not runs_code then ([], xs)
     else List.split (List.map (fun (x : expr) ->
         let v, s = hold_hidden fs loc "element" x.loc x in (s, mk (Local v) x.ty x.loc)) xs) in
   let stmt = match (res.vty, xs) with
+    | TAny, [ x ] -> ExprStmt (dyn "callmethod:add" TAny loc [ target; as_bound x ])
+    | TAny, [ k; v ] -> ExprStmt (dyn_ordered "setitem" TNone loc [ target; as_bound k; as_bound v ] [ 1; 2; 0 ])
     | TList t, [ x ] -> ExprStmt (call_builtin Append TNone loc [ target; expect_ty x.loc ~target:t x ])
     | TSet t, [ x ] -> ExprStmt (call_rt_ (container_method_info res.vty "add" ~nargs:1 ~ret:TNone ~writes:true ~fails:false) TNone loc [ target; expect_ty x.loc ~target:t x ] [ 0; 1 ])
     | TDict (kt, vt), [ k; v ] ->
@@ -13694,13 +13696,15 @@ and desugar_comp fs ~expected (loc : A.loc) kind (elts : A.expr list) (gens : A.
     | (`List | `First), (None | Some TAny) when dynamic_now () -> (Some TAny, None)   (* (anything may be put in it later) *)
     | (`List | `First), Some (TList t) | `Set, Some (TSet t) -> (Some t, None)
     | `Dict, Some (TDict (k, v)) -> (Some k, Some v)
+    | (`Set | `Dict), Some TAny -> (Some TAny, Some TAny)
     | _ -> (None, None) in
   (* the list is made before the loops: its statement id comes first (placement goes by ids) *)
   let init_id = fresh_id () in
   let running_id = fresh_id () in
   List.iter (fun id -> Hashtbl.replace pctx.stmt_ids id loc) [ init_id; running_id ];
   fs.comp_state <- Some { cs_result = result; cs_kind = kind; cs_elt = elt_ty; cs_val = val_ty; cs_name = name; cs_loc = loc;
-                          cs_elts = elts; cs_append = append; cs_done = done_; cs_running = running };
+                          cs_elts = elts; cs_append = append; cs_done = done_; cs_running = running;
+                          cs_any = (match (kind, expected) with (`Set | `Dict), Some TAny -> true | _ -> false) };
   let stmts = Fun.protect ~finally:(fun () -> fs.comp_state <- saved_state; fs.scoped <- saved_scoped)
       (fun () ->
          let stmts = check_block fs body in
@@ -13711,6 +13715,7 @@ and desugar_comp fs ~expected (loc : A.loc) kind (elts : A.expr list) (gens : A.
   Hashtbl.replace fs.vars name res;
   let empty = match res.vty with
     | TBool -> mk (Bool (kind = `All)) TBool loc
+    | TAny -> dyn (if kind = `Set then "builtin:set" else "builtin:dict") TAny loc []
     | TSet _ -> call_builtin_ SetLit res.vty loc [] []
     | TDict _ -> call_builtin_ DictLit res.vty loc [] []
     | _ -> mk (ListLit []) res.vty loc in

@@ -2084,6 +2084,7 @@ Answer* make_answer(const Descriptor* type, const Site& s, Object* o)
     if (const Field* f = find_field(type, name)) {
         if (f->has != nullptr) {   // (it may not be there yet: asked each time)
             a->extras = -1;
+            a->field = is_fixed(type) ? nullptr : f;   // (a store needs no asking: setattr_of)
             a->what = Answer::Asked;
             return a;
         }
@@ -3184,6 +3185,29 @@ SetObj* set_copy(SetObj* s)
 }
 
 list<Any> values_of(const Any& v);
+Any make_iter(const Any& v, bool stepped);
+
+// fn(x) of each value of an iterable until it gives false or an exception is pending. An iterator's come one at a time, so that
+// what it does and what fn does alternate as in CPython, with no list between
+template <class F>
+void each_value(const Any& v, F fn)
+{
+    if (is_iter(v) || (has_table(v) && !is_tuple(v) && has_method(v, "__iter__"_site))) {
+        const Any it = is_iter(v) ? v : make_iter(v, true);
+        if (raised())
+            return;
+        for (Any x; next_of(it, x);)
+            if (!fn(x) || raised())
+                return;
+        return;
+    }
+    const list<Any> items = values_of(v);
+    if (raised())
+        return;
+    for (const Any& x : items)
+        if (!fn(x) || raised())
+            return;
+}
 
 // room for n elements more, as set_update_dict makes it
 void set_expect(SetObj* s, std::int64_t n)
@@ -3213,16 +3237,9 @@ void set_update(SetObj* s, const Any& other)
             }
         return;
     }
-    const list<Any> items = values_of(other);
-    if (raised())
-        return;
     if (is_dict(other))
-        set_expect(s, items.size().value());
-    for (const Any& x : items) {
-        set_add(s, x);
-        if (raised())
-            return;
-    }
+        set_expect(s, dict_len(other));
+    each_value(other, [&](const Any& x) { return set_add(s, x), true; });
 }
 
 SetObj* set_of(const Any& iterable)
@@ -3265,10 +3282,9 @@ bool set_isdisjoint(SetObj* so, const Any& other)
         set_each(b, [&](const Any& k, std::int64_t h) { return none = !set_has_h(a, k, h); });
         return none;
     }
-    for (const Any& k : values_of(other))
-        if (set_has(so, k) || raised())
-            return false;
-    return true;
+    bool none = true;
+    each_value(other, [&](const Any& k) { return none = !set_has(so, k); });
+    return none && !raised();
 }
 
 SetObj* set_intersection(SetObj* so, const Any& other)
@@ -3287,18 +3303,13 @@ SetObj* set_intersection(SetObj* so, const Any& other)
         });
         return r;
     }
-    for (const Any& k : values_of(other)) {
+    each_value(other, [&](const Any& k) {
         const std::int64_t h = py_hash(k, nullptr);
-        if (raised())
-            return r;
-        if (set_has_h(so, k, h)) {
-            set_add_h(r, k, h);
-            if (set_len(r) >= set_len(so))
-                break;
-        }
-        if (raised())
-            return r;
-    }
+        if (raised() || !set_has_h(so, k, h) || raised())
+            return true;
+        set_add_h(r, k, h);
+        return set_len(r) < set_len(so);
+    });
     return r;
 }
 
@@ -3316,11 +3327,7 @@ void set_difference_update(SetObj* so, const Any& other)
             return;
         set_each(o, [&](const Any& k, std::int64_t h) { set_discard_h(so, k, h); });
     } else {
-        for (const Any& k : values_of(other)) {
-            set_discard(so, k);
-            if (raised())
-                return;
-        }
+        each_value(other, [&](const Any& k) { return set_discard(so, k), true; });
     }
     if (raised())
         return;
@@ -3408,10 +3415,9 @@ bool set_issuperset(SetObj* so, const Any& other)
 {
     if (is_set(other))
         return set_issubset(set_obj(other), set_any(so));
-    for (const Any& k : values_of(other))
-        if (!set_has(so, k) || raised())
-            return false;
-    return true;
+    bool all = true;
+    each_value(other, [&](const Any& k) { return all = set_has(so, k); });
+    return all && !raised();
 }
 
 // -- ranges and iterators --
@@ -3756,6 +3762,8 @@ list<Any> values_of(const Any& v)
     } else if (is_range(v)) {
         const RangeObj* r = range_obj(v);
         const std::uint64_t n = range_len(r);
+        if (n <= 4096)
+            out.object()->items.reserve(static_cast<std::size_t>(n));
         for (std::uint64_t i = 0; i < n; i++)
             out.append(Any::of_int(range_at(r->start, r->step, i)));
     } else if (is_iter(v)) {
@@ -4843,33 +4851,25 @@ Any dict_method(const Any& self, std::string_view name, const Any* args, std::si
             }
             return Any();
         }
-        const list<Any> pairs = is_dict(args[0]) ? dict_list(args[0], 2) : values_of(args[0]);
-        if (raised())
-            return Any();
-        for (std::int64_t i = 0; i < pairs.size().value(); i++) {
-            const Any kv = pairs[Int(i)];
+        each_value(is_dict(args[0]) ? list_any(dict_list(args[0], 2)) : args[0], [&, i = std::int64_t{0}](const Any& kv) mutable {
             if (known(kv) && kv.kind() != Kind::Str && !is_bytes_like(kv))
-                return type_error("object is not iterable"), Any();
+                return type_error("object is not iterable"), false;
             const list<Any> p = is_seq(kv) ? list_of(kv) : values_of(kv);
             if (raised())
-                return Any();
+                return false;
             if (p.size() != 2)
                 return raise_built(FaultKind::ValueError, [&] {
                     return "dictionary update sequence element #" + std::to_string(i) + " has length " + std::to_string(p.size().value()) + "; 2 is required";
-                }), Any();
+                }), false;
             dict_set(self, p[Int(0)], p[Int(1)]);
-            if (raised())
-                return Any();
-        }
+            i++;
+            return true;
+        });
         return Any();
     }
     if (name == "fromkeys" && (n == 1 || n == 2)) {
         const Any d = box_adict(ADict());
-        for (const Any& k : values_of(args[0])) {
-            dict_set(d, k, n == 2 ? args[1] : Any());
-            if (raised())
-                break;
-        }
+        each_value(args[0], [&](const Any& k) { return dict_set(d, k, n == 2 ? args[1] : Any()), true; });
         return d;
     }
     if (name == "popitem" && n == 0) {
@@ -5746,6 +5746,8 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             return raise_kind(FaultKind::ValueError, "cannot hash a nan"), Any();
         return Any::of_int(h);
     }
+    if (is("tuple_of"))   // a list that nothing else has, made a tuple
+        return is_list(x[0]) ? tuple_any(list_of(x[0])) : tuple_any(values_of(x[0]));
     if (is("list") || is("tuple")) {
         if (s.nkw != 0)
             return type_error(std::string(name) + "() takes no keyword arguments"), Any();
@@ -7557,7 +7559,7 @@ void setattr_of(const Site& s, Any o, Any v)
         store(*reinterpret_cast<Any*>(reinterpret_cast<char*>(p) + a->offset), stored<Any>(p, v));
         return;
     }
-    if (a->what == Answer::ByCall && a->field->set != nullptr && a->field->set != &property_set) {
+    if ((a->what == Answer::ByCall || (a->what == Answer::Asked && a->field != nullptr)) && a->field->set != nullptr && a->field->set != &property_set) {
         a->field->set(p, v);   // (a typed field: the value converted, or CPython's TypeError)
         settle();
         return;
@@ -7572,17 +7574,26 @@ void setattr_of(const Site& s, Any o, Any v)
 
 Any callmethod_of(const Site& s, Any o, std::initializer_list<Any> args)
 {
+    if (args.size() == 1) {   // (the two that loops call most, of types whose methods are the runtime's)
+        if (o.type() == list_desc() && s.hash == name_hash("append") && std::string_view(s.name, s.size) == "append") {
+            list_of(o).append(*args.begin());
+            settle();
+            return Any();
+        }
+        if (o.type() == &SetObj::descriptor && s.hash == name_hash("add") && std::string_view(s.name, s.size) == "add") {
+            set_dynamic_repr(repr_dynamic);
+            dyn_dict_hook = str_dict;
+            set_add(set_obj(o), *args.begin());
+            settle();
+            return Any();
+        }
+    }
     const Answer* const a = answer_of(s, o);
     if (Any own; a->what == Answer::IsMethod && !extra_at(a, s, o, own)) {
         // (the arguments are the callee's to keep, as any call's: what is held here is not read again)
         if (a->plain && args.size() == a->nparams && !is_special(s.name))
             return a->call(o.object_unchecked(), args.begin());
         return settled(call_bound(o, a->method, args.begin(), args.size(), nullptr, 0, false));
-    }
-    if (o.type() == list_desc() && args.size() == 1 && s.hash == name_hash("append") && std::string_view(s.name, s.size) == "append") {
-        list_of(o).append(*args.begin());
-        settle();
-        return Any();
     }
     Spec spec;
     spec.name = std::string_view(s.name, s.size);

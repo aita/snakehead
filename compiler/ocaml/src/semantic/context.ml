@@ -325,6 +325,7 @@ type comp_state = {
   cs_elts : A.expr list;  (** the element; a dict's key and value *)
   cs_append : A.stmt;
   cs_done : A.stmt;
+  cs_any : bool;  (** a set or a dict of dynamic code: an Any *)
   cs_running : var option ref option;
       (** of a generator expression: whether its own code runs, not its consumer's (a set's hash of
           an element, the truth any() tests), once something needs to know (Check.genexp_body) *)
