@@ -86,7 +86,7 @@ def questions(n: int) -> list[str]:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     build = ROOT / "_build" / "default" / "compiler" / "ocaml"
-    ap.add_argument("--snakehead", type=Path, default=build / "bin" / "main.exe")
+    ap.add_argument("--snakehead", type=Path, default=build / "src" / "cli" / "main.exe")
     ap.add_argument("--parts", type=Path, default=build / "tests" / "checker_parts" / "parts.exe")
     ap.add_argument("--compiled", action="store_true", help="the port compiled by Snakehead as well")
     ap.add_argument("--random", type=int, default=20_000, metavar="N", help="how many random questions of each kind")

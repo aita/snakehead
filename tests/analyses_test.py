@@ -162,7 +162,7 @@ def some_names() -> list[str]:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     build = ROOT / "_build" / "default" / "compiler" / "ocaml"
-    ap.add_argument("--snakehead", type=Path, default=build / "bin" / "main.exe")
+    ap.add_argument("--snakehead", type=Path, default=build / "src" / "cli" / "main.exe")
     ap.add_argument("--analyses", type=Path, default=build / "tests" / "analyses" / "analyses.exe")
     ap.add_argument("--compiled", action="store_true", help="the port compiled by Snakehead as well")
     ap.add_argument("--changed", type=int, default=5, metavar="N", help="how many changed documents of each program with generic calls (eight times as many of a small one)")

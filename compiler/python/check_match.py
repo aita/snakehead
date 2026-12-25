@@ -17,6 +17,7 @@ from check_state import BClass, BEnum, BodyState, Place, TestNarrowing
 from defassign import completes
 from hir import (
     Cls,
+    FieldRec,
     TAny,
     TBool,
     TByteArray,
@@ -308,14 +309,6 @@ def derives(c: Cls, g: Cls) -> bool:
             return True
         k = k.base
     return False
-
-
-def match_args(c: Cls) -> list[str]:
-    """A dataclass's __match_args__: the fields that its __init__ takes by position, its bases' first; a NamedTuple's: its fields.
-
-    (One of match_args=False has those of the dataclass above, the first of these: its checker refuses more of them.)"""
-    g = generic_of(c)
-    return [f.name for f in g.dfields if f.init and not f.keyword_only] if g.dataclass else [f.name for f in g.fields]
 
 
 def members_of(t: Ty) -> list[Ty]:
@@ -805,6 +798,18 @@ class Matching:
                 pass
         raise SourceError(l, f"{n}() never matches a {self.name(t)}")
 
+    def match_args(self, c: Cls) -> list[FieldRec]:
+        """A dataclass's __match_args__: the fields that its __init__ takes by position, its bases' first; with
+        match_args=False, those of the dataclass above, as any attribute's."""
+        k: Cls | None = c
+        while k is not None:
+            g = generic_of(k)
+            modules = self.body.program.modules
+            if g.dataclass and not (g.module in modules and g.name in modules[g.module].no_match_args):
+                return [f for f in g.dfields if f.init and not f.keyword_only]
+            k = k.base
+        return []
+
     def object_pattern(self, path: Expr, t: Ty, p: MatchClass, d: Cls, n: str, l: Loc) -> list[Step]:
         tests, c = self.object_test(path, t, p, d, n, l)
         self.knot.fields(self.body, c)
@@ -814,7 +819,12 @@ class Matching:
                 only = "only a dataclass or a NamedTuple has one here"
                 what = f"{d.name} has no __match_args__ ({only}): match its fields by keyword, {d.name}(name=...)"
                 raise SourceError(l, what)
-            names = match_args(d)
+            matched = generic_of(d).fields if is_kind(d, "named_tuple") else self.match_args(d)
+            for given in matched[: len(p.patterns)]:
+                if given.init_var:
+                    what = f"a positional sub-pattern of {d.name}() that is for the InitVar {given.name}, which the object does not have"
+                    raise SourceError(l, f"{what}, is not supported: name the fields")
+            names = [m.name for m in matched]
             if len(p.patterns) > len(names):
                 k = len(names)
                 what = f"{d.name}() accepts {k} positional sub-pattern{'' if k == 1 else 's'} (its __match_args__)"

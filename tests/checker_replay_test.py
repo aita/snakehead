@@ -118,7 +118,7 @@ SNIPPETS = [
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     build = ROOT / "_build" / "default" / "compiler" / "ocaml"
-    ap.add_argument("--snakehead", type=Path, default=build / "bin" / "main.exe")
+    ap.add_argument("--snakehead", type=Path, default=build / "src" / "cli" / "main.exe")
     ap.add_argument("--crossings", type=Path, default=build / "tests" / "crossings" / "crossings.exe")
     ap.add_argument("--compiled", action="store_true", help="the port compiled by Snakehead as well")
     args = ap.parse_args()
@@ -136,7 +136,7 @@ def main() -> int:
     ok = True
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp)
-        dirs = ["tests/cases", "tests/rejects", "tests/infer", "tests/modules", "tests/cycles", "tests/hosts", "tests/ffi", "tests/checker_parts", "tests/analyses", "selfhost"]
+        dirs = ["tests/cases", "tests/rejects", "tests/infer", "tests/modules", "tests/cycles", "tests/hosts", "tests/ffi", "tests/checker_parts", "tests/analyses", "compiler/python"]
         sources = [p for d in dirs for p in sorted((ROOT / d).rglob("*.py")) if re.search(r"^\s*match .*:$", p.read_text(encoding="utf-8", errors="replace"), re.M)]
         for i, snippet in enumerate(SNIPPETS):
             p = out / f"snippet{i}.py"

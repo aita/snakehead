@@ -195,7 +195,9 @@ let beside result w =
           | n, GClass c when c.cmod = md && c.cname = n -> Option.map (fun ms -> (n, ms)) (Dynamic.enum_members c)
           | _ -> None) (pairs names) in
       let member (n, first) = W.obj [ ("name", W.str n); ("first", W.str first) ] in
-      W.obj [ ("module", W.str md); ("tree", W.str tree); ("names", W.list (named (global w)) (pairs names));
+      W.obj [ ("module", W.str md); ("tree", W.str tree);
+              ("no_match_args", W.list W.str (List.filter_map (fun (c : cls) -> if c.cmod = md then Some c.cname else None) !Semantic.Decl.dc_no_match_args));
+              ("names", W.list (named (global w)) (pairs names));
               ("enums", W.list (fun (n, ms) -> W.obj [ ("name", W.str n); ("members", W.list member ms) ]) enums) ])
       (pairs pctx.module_globals) in
   [ ("environment", environment);

@@ -120,7 +120,7 @@ CASES = [*CONTEXT_MANAGERS, *THREADS, *DECORATORS, *KEPT, *CACHES, *DYNAMIC] + [
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     build = ROOT / "_build" / "default" / "compiler" / "ocaml"
-    ap.add_argument("--snakehead", type=Path, default=build / "bin" / "main.exe")
+    ap.add_argument("--snakehead", type=Path, default=build / "src" / "cli" / "main.exe")
     ap.add_argument("--passes", type=Path, default=build / "tests" / "syntax_passes" / "passes.exe")
     ap.add_argument("--compiled", action="store_true", help="the port compiled by Snakehead as well")
     ap.add_argument("--stdlib", action="store_true", help="the files of this Python's library too")
