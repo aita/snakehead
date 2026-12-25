@@ -16,6 +16,7 @@ class Store:
         for k in ("A", "B"):
             self.parts[k] = self.root + k
 
+
 class Sheets:
     def __init__(self, store, early=False):
         self.store = store
@@ -35,6 +36,7 @@ class Sheets:
             self.cache[k] = self.store.parts[k]
         return self.cache[k]
 
+
 w = Store("main")
 t = Sheets(w)
 print(w.root, w.count, t.names, t.width, t.get("A"), t.cache)
@@ -44,11 +46,13 @@ except AttributeError as e:
     print(e)
 print(hasattr(t, "cache"), hasattr(t, "other"))
 
+
 def peek(o):
     try:
         return o.last
     except AttributeError as e:
         return str(e)
+
 
 class Reg:
     all = []
@@ -68,6 +72,7 @@ class Reg:
         self.items = [self.n]
         self.count = 0
 
+
 class Sub(Reg):
     def __init__(self, n):
         super().__init__(n)
@@ -84,10 +89,12 @@ class Sub(Reg):
         except AttributeError as e:
             return repr(e)
 
+
 s = Sub(3)
 print(s.extra, s.count, s.items)
 Reg(1)
 print(len(Reg.all), Reg.all[0] is s)
+
 
 class Num:
     def __init__(self, k):
@@ -101,7 +108,9 @@ class Num:
         except AttributeError as e:
             print(e)
 
+
 print(Num(4).cb())
+
 
 class C:
     def __init__(self, f):
@@ -113,11 +122,13 @@ class C:
     def start(self, f):
         self.x = f
 
+
 print(C(True).late, C(False).end)
 try:
     print(C(False).late)
 except AttributeError as e:
     print(e)
+
 
 class A:
     def __init__(self, n):
@@ -128,6 +139,7 @@ class A:
     def setup(self):
         self.x = self.n + 1
 
+
 class B:
     def __init__(self):
         self.look()
@@ -136,9 +148,9 @@ class B:
     def look(self):
         print(self.y)
 
+
 print(A(1).x, A(2).done)
 try:
     B()
 except AttributeError as e:
     print(e)
-
