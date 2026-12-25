@@ -377,6 +377,11 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   annotation. A field that `__init__` does not assign, or of a class that has none (a base that only says what its
   subclasses have, dataclasses too), may be read before it is set: such a read is CPython's `AttributeError`
   (`Unset.late_fields`). A subclass that declares it again, in the same type, has the one field; in another type, an error.
+  With its value after it in the same body (`x: int`, then `x = 3`) it is a constant with a hint. Otherwise a name is not
+  both: a field declared here that this class or one above it has as a constant, a method or a property, and a constant,
+  method or property of a class below the one that declares it, are errors (`tests/rejects/class_declared_*.py`), since a
+  read of the field does not look in the classes (`Decl.no_declared_twice`). Give it a value where it is declared, `n: int = 0`, for
+  subclasses to set `n = 5`.
 - **Constants of a class** (`tests/cases/class_constants.py`, `class_constants_values.py`, `tests/modules/classconsts`): a
   name bound in the class body (`NAMES = ["a", "b"]`, `sides = 3`, `limit: int | None = None`),
   a class-level `Final` and a `ClassVar` of any type, in ordinary classes, exception classes, generic

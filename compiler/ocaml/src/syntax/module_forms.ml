@@ -103,13 +103,24 @@ let module_ (m : A.module_) : A.module_ =
       match e.desc with
       | A.Constant (A.Str s) when List.exists (fun (n, _) -> W.mentions_word n s) named -> h (W.parse_string_annotation e.loc s)
       | A.Subscript (({ desc = A.Name "Literal" | A.Attribute (_, "Literal"); _ } as a), b) -> { e with desc = A.Subscript (expr ~hidden ~scopes a, b) }
+      | A.Subscript (({ desc = A.Name "Annotated" | A.Attribute (_, "Annotated"); _ } as a), ({ desc = A.Tuple (t :: extras); _ } as b)) ->
+        let x = expr ~hidden ~scopes in
+        { e with desc = A.Subscript (x a, { b with desc = A.Tuple (h t :: List.map x extras) }) }
       | A.Subscript (a, b) -> { e with desc = A.Subscript (h a, h b) }
       | A.BinOp (a, o, b) -> { e with desc = A.BinOp (h a, o, h b) }
       | A.Tuple xs -> { e with desc = A.Tuple (List.map h xs) }
       | A.List xs -> { e with desc = A.List (List.map h xs) }
       | _ -> expr ~hidden ~scopes e in
-    let rec stmt ~hidden ~scopes (s : A.stmt) : A.stmt =
-      let x = expr ~hidden ~scopes and h = hint ~hidden ~scopes in
+    (* [own]: what the class body around the statement gives a value, which its expressions read *)
+    let rec stmt ?(own = []) ~hidden ~scopes (s : A.stmt) : A.stmt =
+      let x = expr ~hidden:(own @ hidden) ~scopes and h = hint ~hidden ~scopes in
+      (* what is bound is no read of the module *)
+      let rec target (t : A.expr) = match t.desc with
+        | A.Name _ -> t
+        | A.Tuple ts -> { t with desc = A.Tuple (List.map target ts) }
+        | A.List ts -> { t with desc = A.List (List.map target ts) }
+        | A.Starred u -> { t with desc = A.Starred (target u) }
+        | _ -> x t in
       let xo = Option.map x and xs = List.map x in
       let kws = List.map (fun (k : A.keyword) -> { k with value = x k.value }) in
       let params = List.map (fun (p : A.type_param) -> { p with tbound = Option.map h p.tbound }) in
@@ -139,24 +150,26 @@ let module_ (m : A.module_) : A.module_ =
           A.FunctionDef { f with fargs; body; decorators = xs f.decorators; returns = Option.map h f.returns; type_params = params f.type_params }
         | A.ClassDef c ->
           A.ClassDef { c with bases = xs c.bases; keywords = kws c.keywords; cdecorators = xs c.cdecorators; ctype_params = params c.ctype_params;
-                              cbody = List.map (stmt ~hidden ~scopes:(bindings c.cbody :: scopes)) c.cbody }
+                              cbody = (
+                                let valued = bindings (List.filter (fun (s : A.stmt) -> match s.s with A.AnnAssign (_, _, None, _) -> false | _ -> true) c.cbody) in
+                                List.map (stmt ~own:[ valued ] ~hidden ~scopes:(bindings c.cbody :: scopes)) c.cbody) }
         | A.Return v -> A.Return (xo v)
-        | A.Delete ts -> A.Delete (xs ts)
-        | A.Assign (ts, v) -> A.Assign (xs ts, x v)
-        | A.AugAssign (t, o, v) -> A.AugAssign (x t, o, x v)
-        | A.AnnAssign (t, a, v, simple) -> A.AnnAssign (x t, h a, xo v, simple)
-        | A.For (t, it, a, b) -> A.For (x t, x it, a, b)
+        | A.Delete ts -> A.Delete (List.map target ts)
+        | A.Assign (ts, v) -> A.Assign (List.map target ts, x v)
+        | A.AugAssign (t, o, v) -> A.AugAssign (target t, o, x v)
+        | A.AnnAssign (t, a, v, simple) -> A.AnnAssign (target t, h a, xo v, simple)
+        | A.For (t, it, a, b) -> A.For (target t, x it, a, b)
         | A.While (c, a, b) -> A.While (x c, a, b)
         | A.If (c, a, b) -> A.If (x c, a, b)
         | A.With (items, b) ->
-          A.With (List.map (fun (i : A.withitem) -> { A.context_expr = x i.context_expr; optional_vars = xo i.optional_vars }) items, b)
+          A.With (List.map (fun (i : A.withitem) -> { A.context_expr = x i.context_expr; optional_vars = Option.map target i.optional_vars }) items, b)
         | A.Raise (a, b) -> A.Raise (xo a, xo b)
         | A.Try (b, hs, o, f) -> A.Try (b, List.map (fun (k : A.handler) -> { k with htype = xo k.htype }) hs, o, f)
         | A.Assert (a, b) -> A.Assert (x a, xo b)
         | A.Expr e -> A.Expr (x e)
         | A.Match (e, cs) -> A.Match (x e, List.map (fun (c : A.match_case) -> { c with pattern = pattern c.pattern; guard = xo c.guard }) cs)
         | A.Import _ | A.ImportFrom _ | A.Global _ | A.Nonlocal _ | A.Pass | A.Break | A.Continue as d -> d in
-      W.map_blocks (List.map (stmt ~hidden ~scopes)) { s with s = desc } in
+      W.map_blocks (List.map (stmt ~own ~hidden ~scopes)) { s with s = desc } in
     let body = List.map (stmt ~hidden:[] ~scopes:[ top_names ]) m.body in
     (* the imports: each module's names where it was first imported *)
     let left = ref (List.filter (fun (k, _) -> not (List.mem k direct)) !used) in

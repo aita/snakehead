@@ -78,6 +78,22 @@ class Failure(Exception):
         self.code = code
 
 
+class Shape:
+    """A declaration with its value after it is the class's constant, which a subclass may give another."""
+
+    sides: int
+    label: str
+    sides = 0
+    label = "shape"
+
+    def shown(self) -> str:
+        return f"{self.label} {self.sides}"
+
+
+class Square(Shape):
+    sides = 4
+
+
 def where(e: Expr) -> int:
     return e.loc
 
@@ -101,6 +117,7 @@ def main() -> None:
     print(where(a), where(a.left))
     for e in [Bare("b"), Own(5), Expr(), a]:
         print(try_where(e))
+    print(Shape().shown(), Square().shown(), Square.sides)
     b = Bare("c")
     d = Bare("d")
     b.loc = 7
