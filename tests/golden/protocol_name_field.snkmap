@@ -23,5 +23,5 @@ f 55 63 27 Shape_protocol
 f 81 107 35 big
 110 39 h = Holder(Sq(3))
 122 40 print(h.Shape.area(), h.Shape_protocol(), one(Sq(4), 1), big([Sq(5), Sq(2)]), h.Size)
-f 111 141 1 <module>
-144 39 h = Holder(Sq(3))
+f 111 142 1 <module>
+145 39 h = Holder(Sq(3))

@@ -38,64 +38,64 @@ f 159 166 92 __init__
 174 97 match self:
 175 98 case Later(late=v):
 181 99 print("late is", v)
-182 100 case Later(ready=True):
-183 101 print("ready, late not set yet")
-185 103 print("neither")
-f 170 187 96 show
-204 33 def first(v: Say | int) -> str:
-211 35 case Say(n=m):
-221 36 return "say " + str(m)
-224 37 case int():
-225 38 return "int"
-227 40 return "a Say without n"
-f 205 230 33 first
-233 43 def last(v: Say | None) -> str:
-240 45 case None:
-241 46 return "none"
-242 47 case Say(n=m):
-246 48 return "say " + str(m)
-248 49 return "no case matched"
-f 234 249 43 last
-252 52 def again(v: Say) -> str:
-258 54 case Say(n=0):
-266 55 return "zero"
-267 56 case Say(n=m):
-271 57 return "say " + str(m)
-273 59 return "a Say all the same"
-f 253 275 52 again
-278 62 def of_any(v: Any) -> str:
-283 63 match v:
-286 64 case Say(n=m):
-300 65 return "say " + str(m)
-308 64 case Say(n=m):
-309 67 return "other"
-311 63 match v:
-f 279 313 62 of_any
-316 106 def main() -> None:
-334 107 vs: list[Say | int] = [Say(1), Quiet(2), Quiet(0), 7]
-347 108 for v in vs:
-352 109 print(first(v))
-358 110 ws: list[Say | None] = [Say(0), Quiet(3), Quiet(0), None]
-365 111 for w in ws:
-370 112 print(last(w))
-377 113 for x in [Say(0), Say(5), Quiet(1), Quiet(0)]:
-395 114 print(again(x))
-400 115 match Quiet(0):
-405 116 case Say(n=m) if m > 0:
-413 117 print("guarded")
-419 116 case Say(n=m) if m > 0:
-420 118 case Quiet(k=k):
-421 119 print("quiet", k)
-426 120 for k in [0, 1]:
-434 121 d: Base = Child(k)
-438 123 case Base(n=0):
-444 124 print("zero")
-447 125 case Base(n=5):
-453 126 print("five")
-455 128 print("other")
-461 129 o = Later()
-465 130 o.show()
-469 131 anys: list[Any] = [Say(1), Quiet(0), 3]
-482 132 for y in anys:
-487 133 print(of_any(y))
-f 317 491 106 main
+183 100 case Later(ready=True):
+184 101 print("ready, late not set yet")
+186 103 print("neither")
+f 170 188 96 show
+205 33 def first(v: Say | int) -> str:
+212 35 case Say(n=m):
+223 36 return "say " + str(m)
+230 37 case int():
+231 38 return "int"
+233 40 return "a Say without n"
+f 206 236 33 first
+239 43 def last(v: Say | None) -> str:
+246 45 case None:
+247 46 return "none"
+248 47 case Say(n=m):
+253 48 return "say " + str(m)
+259 49 return "no case matched"
+f 240 260 43 last
+263 52 def again(v: Say) -> str:
+269 54 case Say(n=0):
+277 55 return "zero"
+278 56 case Say(n=m):
+283 57 return "say " + str(m)
+289 59 return "a Say all the same"
+f 264 291 52 again
+294 62 def of_any(v: Any) -> str:
+299 63 match v:
+302 64 case Say(n=m):
+317 65 return "say " + str(m)
+329 64 case Say(n=m):
+330 67 return "other"
+332 63 match v:
+f 295 334 62 of_any
+337 106 def main() -> None:
+355 107 vs: list[Say | int] = [Say(1), Quiet(2), Quiet(0), 7]
+368 108 for v in vs:
+373 109 print(first(v))
+380 110 ws: list[Say | None] = [Say(0), Quiet(3), Quiet(0), None]
+387 111 for w in ws:
+392 112 print(last(w))
+400 113 for x in [Say(0), Say(5), Quiet(1), Quiet(0)]:
+418 114 print(again(x))
+424 115 match Quiet(0):
+429 116 case Say(n=m) if m > 0:
+437 117 print("guarded")
+443 116 case Say(n=m) if m > 0:
+444 118 case Quiet(k=k):
+445 119 print("quiet", k)
+451 120 for k in [0, 1]:
+459 121 d: Base = Child(k)
+463 123 case Base(n=0):
+469 124 print("zero")
+472 125 case Base(n=5):
+478 126 print("five")
+480 128 print("other")
+486 129 o = Later()
+490 130 o.show()
+494 131 anys: list[Any] = [Say(1), Quiet(0), 3]
+507 132 for y in anys:
+512 133 print(of_any(y))
+f 338 517 106 main

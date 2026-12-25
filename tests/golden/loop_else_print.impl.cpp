@@ -44,6 +44,7 @@ snakehead::Int find(snakehead::list<snakehead::Int> xs, snakehead::Int x)
             SNK_SAFEPOINT(8);
             if (xs.unchecked(i_big_1.value()) == x) {
                 snakehead::print("found at", i_big_1);
+                SNK_CHECK(10);
                 snk_h_broke8_4 = true;
                 break;
             }
@@ -106,11 +107,13 @@ void main()
               snakehead::shadow::ErasedWide, snakehead::Int, snakehead::shadow::ErasedWide,
               snakehead::list<snakehead::Int>, snakehead::Int, snakehead::Int);
     snakehead::print(find_1, find_2);
+    SNK_CHECK(29);
     snakehead::shadow::safe_point();
     // L30: print(first_square_above(10))
     snakehead::Int first_square_above_1 = ::snk::loop_else_print::first_square_above(10);
     SNK_CHECK(30);
     snakehead::print(first_square_above_1);
+    SNK_CHECK(30);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_1 = snakehead::list<snakehead::list<snakehead::Int>>{snakehead::list<snakehead::Int>{1, 2},
@@ -131,6 +134,7 @@ void main()
             if (!snk_h_broke32_8) {
                 snakehead::print("row without 2:", row);
                 snakehead::shadow::root<1>(snk_roots_, row);
+                SNK_CHECK(36);
             }
         }
     }
@@ -156,6 +160,7 @@ void main()
             }
             snakehead::print("after inner", a);
             snakehead::shadow::root<3>(snk_roots_, a);
+            SNK_CHECK(43);
         }
     }
     if (!snk_h_broke37_4) {
@@ -170,6 +175,7 @@ void main()
         SNK_SAFEPOINT(47);
         snakehead::print(x);
         snakehead::shadow::root<6>(snk_roots_, x);
+        SNK_CHECK(48);
     }
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::print("empty loop: else runs");
@@ -185,9 +191,11 @@ void main()
         }
         snakehead::print("n", n);
         snakehead::shadow::root<7>(snk_roots_, n);
+        SNK_CHECK(56);
     }
     snakehead::print("while done", n);
     snakehead::shadow::root<7>(snk_roots_, n);
+    SNK_CHECK(58);
     snakehead::shadow::safe_point();
     snakehead::print_with("-", "\n", "a", "b", "c");
     snakehead::shadow::safe_point();
@@ -210,6 +218,7 @@ void main()
     for (std::int64_t i = 0; i < 3; i++) {
         snakehead::shadow::safe_point();
         snakehead::print_with(" ", i < 2 ? " " : "\n", i);
+        SNK_CHECK(69);
     }
     snakehead::print_stderr_with("_", "!\n", "to", "stderr");
     snakehead::shadow::safe_point();

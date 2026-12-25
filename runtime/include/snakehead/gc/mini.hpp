@@ -21,6 +21,9 @@
  * - **Roots.** Those of gc.hpp (Root, root tracers), and every word of the ranges
  *   it scans (the program's data and bss, the C heap, the stacks): a word that
  *   points into an allocated block, at its start or inside it, keeps the block.
+ *   At a safe point of compiled code (set_roots_known) no word is scanned: every
+ *   reference is in a Root, a tracer or a frame of the shadow stack then, so an int
+ *   that looks like an address keeps nothing.
  *   The arena itself is never scanned as a root. Its own tables (finalizable
  *   objects, rescans) hold their pointers complemented, so a scan does not take
  *   them for references.
@@ -111,6 +114,12 @@ void scan_block(const void *p) noexcept;
    none): memory a root tracer traces itself, by the types it knows (the register VM's register
    file, docs/design/moving_gc.md, 4.5). */
 void exclude_range(const void *lo, const void *hi) noexcept;
+
+/* Whether every reference that the program holds is in a Root or a root tracer now, so that a collection asked
+   for need not scan: at a safe point of compiled code, whose frames are the shadow stack's (core.cpp). One that
+   compacts scans all the same, as the locals in registers are not rewritten; so does one under a port with other
+   tasks (stop_world). */
+void set_roots_known(bool known) noexcept;
 
 /* Whether p could be a precise reference: null, outside the arena, or the start of an allocated
    block (its object's header). A check of a value a precise trace is about to follow. */

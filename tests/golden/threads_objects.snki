@@ -19,7 +19,7 @@ class Worker(threading.Thread): heap
   field account: Account
   field n: int
   field seen: dict[str, int]
-  def __init__(account: Account, n: int) -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError; may allocate; escapes account, n
+  def __init__(account: Account, n: int) -> None: may raise ValueError, KeyboardInterrupt, RuntimeError, RecursionError; may allocate; escapes account, n
   def run() -> None: may raise KeyboardInterrupt, RuntimeError, OverflowError, AssertionError, RecursionError; may allocate
 class Queue: heap
   field items: list[str]
@@ -34,7 +34,7 @@ def produce(q: Queue, k: int) -> None: may raise ValueError, OverflowError, Keyb
 def consume(q: Queue, name: str) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, IndexError, RecursionError; may allocate; escapes name
 def spin() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
 def fail(n: int) -> None: may raise ValueError, RecursionError; noalloc
-def main() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError, TypeError; may allocate
+def main() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError, UnicodeEncodeError, TypeError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
-def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError, TypeError; may allocate
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, AssertionError, IndexError, KeyError, UnicodeEncodeError, TypeError; may allocate
 cpp-interface a61da21dc33c14dd0c6c4c38e8f049e9

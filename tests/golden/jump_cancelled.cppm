@@ -69,9 +69,6 @@ struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sna
     // L20: try (finally): the body, to its next yield (false when it ends)
     bool body_2(snakehead::Int& out);
 
-    // L20: finally: (when an error that stays a fault unwinds the try)
-    void finally_2();
-
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
@@ -112,9 +109,6 @@ struct gen_continue final : snakehead::Generator<snakehead::Int, snakehead::None
 
     // L33: try (finally): the body, to its next yield (false when it ends)
     bool body_2(snakehead::Int& out);
-
-    // L33: finally: (when an error that stays a fault unwinds the try)
-    void finally_2();
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
@@ -158,9 +152,6 @@ struct gen_with final : snakehead::Generator<snakehead::Int, snakehead::NoneType
     // L110: try (finally): the body, to its next yield (false when it ends)
     bool body_2(snakehead::Int& out);
 
-    // L110: finally: (when an error that stays a fault unwinds the try)
-    void finally_2();
-
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
@@ -202,9 +193,6 @@ struct gen_with_continue final : snakehead::Generator<snakehead::Int, snakehead:
 
     // L123: try (finally): the body, to its next yield (false when it ends)
     bool body_2(snakehead::Int& out);
-
-    // L123: finally: (when an error that stays a fault unwinds the try)
-    void finally_2();
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);

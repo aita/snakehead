@@ -18,22 +18,22 @@ f 86 97 6 f
 151 23 del d[k]
 155 24 d[k] = -1
 156 25 print(k, d)
-160 26 del d[49995]
-163 27 del d[49990]
-166 28 d.popitem()
-169 29 for k in d:
-174 30 print(k, end=" ")
-177 31 d.clear()
-179 32 d[1] = 2
-180 33 print(d)
-f 120 184 17 queue
-187 1 """A full lru_cache, and a dict used as a queue: the oldest entry is found at once."""
-193 6 @lru_cache(maxsize=10000)
-199 11 s = 0
-200 12 for i in range(80000):
-209 13 s += f(i)
-216 14 print(s, f.cache_info())
-219 15 print(f(79999), f(70000), f(69999), f.cache_info())
-234 36 queue()
-f 188 236 1 <module>
-239 1 """A full lru_cache, and a dict used as a queue: the oldest entry is found at once."""
+161 26 del d[49995]
+164 27 del d[49990]
+167 28 d.popitem()
+170 29 for k in d:
+175 30 print(k, end=" ")
+179 31 d.clear()
+181 32 d[1] = 2
+182 33 print(d)
+f 120 187 17 queue
+190 1 """A full lru_cache, and a dict used as a queue: the oldest entry is found at once."""
+196 6 @lru_cache(maxsize=10000)
+202 11 s = 0
+203 12 for i in range(80000):
+212 13 s += f(i)
+219 14 print(s, f.cache_info())
+223 15 print(f(79999), f(70000), f(69999), f.cache_info())
+239 36 queue()
+f 191 241 1 <module>
+244 1 """A full lru_cache, and a dict used as a queue: the oldest entry is found at once."""

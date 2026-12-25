@@ -34,6 +34,7 @@ void main()
     SNK_CHECK(13);
     snakehead::shadow::safe_point();
     snakehead::print(lines.unchecked(0));
+    SNK_CHECK(14);
     snakehead::shadow::safe_point();
     snakehead::print(text.contains("Copyright (c) 2001 Python Software Foundation; All Rights Reserved."));
     snakehead::shadow::unroot<1>(snk_roots_);

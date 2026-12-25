@@ -88,7 +88,7 @@ void snk_h_start();
 // the names of class Box for dynamic code (snakehead::dyn::ClassTable)
 inline const snakehead::dyn::Field snk_dyn_Box_fields_[] = {
     snakehead::dyn::any_field("v", [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Box*>(o)->v; }),
-    {"items", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(snakehead::load(static_cast<Box*>(o)->items)); }, [](snakehead::Object* o, const snakehead::Any& v) { snakehead::store(static_cast<Box*>(o)->items, snakehead::stored<snakehead::list<snakehead::Any>>(o, snakehead::dyn::to_list(v))); }},
+    {"items", [](snakehead::Object* o) -> snakehead::Any { return snakehead::box(snakehead::load(static_cast<Box*>(o)->items)); }, [](snakehead::Object* o, const snakehead::Any& v) { const auto x = snakehead::dyn::to_list(v); if (snakehead::raised()) return; snakehead::store(static_cast<Box*>(o)->items, snakehead::stored<snakehead::list<snakehead::Any>>(o, x)); }},
 };
 inline const snakehead::dyn::Param snk_dyn_Box_params0_[] = {{"v", 0, false}};
 inline const snakehead::dyn::Param snk_dyn_Box_params1_[] = {{"k", 0, false}};

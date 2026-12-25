@@ -14,6 +14,6 @@ def convert[S, T](xs: list[S], f: Callable[[S], T]) -> list[T]: may raise ValueE
 def first[S, T](f: Callable[[S], T], xs: list[S]) -> T: may raise IndexError, ValueError, RecursionError, OverflowError; may allocate
 def make[T](f: Callable[[], T]) -> T: may raise RecursionError; may allocate
 def maybe[T](text: str, f: Callable[[str], T] | None) -> T | None: may raise ValueError, RecursionError; may allocate; escapes text
-def $init() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, OverflowError, IndexError, KeyError; may allocate
-def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, OverflowError, IndexError, KeyError; may allocate
-cpp-interface af059138c787b92d1002843baf0166f7
+def $init() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, OverflowError, IndexError, KeyError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, OverflowError, IndexError, KeyError, UnicodeEncodeError; may allocate
+cpp-interface 2beea3d9fdd8ac708e20901c18f9f27e

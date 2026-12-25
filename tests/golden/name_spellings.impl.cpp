@@ -221,6 +221,7 @@ void nested()
     snakehead::shadow::root<0>(snk_roots_, inner);
     snakehead::print(inner());
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(52);
     snakehead::shadow::safe_point();
 }
 
@@ -310,6 +311,7 @@ void classes()
     snakehead::shadow::safe_point();
     snakehead::str snk_h_print_text0_102_4 = s->str_();
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(102);
     snakehead::print(snk_h_print_text0_102_4, snk_h_print_arg1_102_4, snk_h_print_arg2_102_4,
                      snk_h_print_arg3_102_4);
     snakehead::shadow::root<1>(snk_roots_, snk_h_print_arg1_102_4);
@@ -317,6 +319,7 @@ void classes()
     snakehead::shadow::root<6>(snk_roots_, snk_h_print_arg3_102_4);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
+    SNK_CHECK(102);
     snakehead::shadow::safe_point();
     // L103: print(_Color.GREEN, _Color(1) is _Color.GREEN, [c.name for c in _Color])
     Color_ snk_u = Color_::GREEN;
@@ -348,6 +351,7 @@ void classes()
     snakehead::shadow::root<7>(snk_roots_, snk_u);
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
+    SNK_CHECK(103);
     snakehead::shadow::safe_point();
 }
 
@@ -364,6 +368,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(::snk::name_spellings::params(1, 2), OFFSET_, snk_u_OFFSET_,
                      ::snk::name_spellings::Foo_(), ::snk::name_spellings::snk_u_Foo_());
+    SNK_CHECK(109);
     snakehead::shadow::safe_point();
     ::snk::name_spellings::escapes();
     SNK_CHECK(110);

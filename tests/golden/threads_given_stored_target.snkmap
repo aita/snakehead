@@ -68,12 +68,12 @@ file threading.impl.cpp ../../stdlib/threading.py
 l 353 358
 360 569 with _counter_lock:
 361 572 if target != "":
-362 573 return f"Thread-{n} ({target})"
-365 574 return f"Thread-{n}"
-373 30 TIMEOUT_MAX: float = 9223372036.0
-376 400 _counter_lock = Lock()
-378 401 _counter: int = 0
+363 573 return f"Thread-{n} ({target})"
+371 574 return f"Thread-{n}"
 382 30 TIMEOUT_MAX: float = 9223372036.0
+385 400 _counter_lock = Lock()
+387 401 _counter: int = 0
+391 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_given_stored_target.cppm threads_given_stored_target.py
 21 19 class Own(Thread):
 file threads_given_stored_target.impl.cpp threads_given_stored_target.py
@@ -92,5 +92,5 @@ f 22 34 20 __init__
 87 26 t.start()
 89 27 t.join()
 92 28 print(SEEN, MINE)
-f 65 95 1 <module>
-98 5 from threading import Thread
+f 65 96 1 <module>
+99 5 from threading import Thread

@@ -87,31 +87,34 @@ file numeric_bound.impl.cpp numeric_bound.py
 19 43 def __init__(self) -> None:
 21 44 self.calls = 0
 37 51 print(poly(3), poly(2.5), poly(i32(70000)), poly(u8(20)), poly(10**20))
-73 53 total([1, 2], 0),
-77 54 total([1.5, 2.5], 0.0),
-79 55 total([u8(200), u8(100)], u8(0)),
-82 56 dot([1, 2], [3, 4], 0),
-87 57 dot([i8(100)], [i8(2)], i8(0)),
-91 52 print(
-92 53 total([1, 2], 0),
-93 54 total([1.5, 2.5], 0.0),
-94 55 total([u8(200), u8(100)], u8(0)),
-95 56 dot([1, 2], [3, 4], 0),
-96 57 dot([i8(100)], [i8(2)], i8(0)),
-108 59 print(
-117 65 flip(3),
-120 66 flip(1.5),
-122 67 flip(i8(-120)),
-124 59 print(
-125 65 flip(3),
-126 66 flip(1.5),
-127 67 flip(i8(-120)),
-134 69 print(scaled(i8(100), 1.5), scaled(2, u8(100)))
-142 70 s = Sums()
-150 71 print(
-156 75 s.calls,
-158 76 largest(i32(4), i32(7)),
-161 71 print(
+74 53 total([1, 2], 0),
+78 54 total([1.5, 2.5], 0.0),
+80 55 total([u8(200), u8(100)], u8(0)),
+83 56 dot([1, 2], [3, 4], 0),
+88 57 dot([i8(100)], [i8(2)], i8(0)),
+92 52 print(
+93 53 total([1, 2], 0),
+94 54 total([1.5, 2.5], 0.0),
+95 55 total([u8(200), u8(100)], u8(0)),
+96 56 dot([1, 2], [3, 4], 0),
+97 57 dot([i8(100)], [i8(2)], i8(0)),
+98 52 print(
+110 59 print(
+119 65 flip(3),
+122 66 flip(1.5),
+124 67 flip(i8(-120)),
+126 59 print(
+127 65 flip(3),
+128 66 flip(1.5),
+129 67 flip(i8(-120)),
+134 59 print(
+137 69 print(scaled(i8(100), 1.5), scaled(2, u8(100)))
+146 70 s = Sums()
+154 71 print(
+160 75 s.calls,
 162 76 largest(i32(4), i32(7)),
-f 38 166 1 <module>
-169 51 print(poly(3), poly(2.5), poly(i32(70000)), poly(u8(20)), poly(10**20))
+165 71 print(
+166 76 largest(i32(4), i32(7)),
+169 71 print(
+f 38 171 1 <module>
+174 51 print(poly(3), poly(2.5), poly(i32(70000)), poly(u8(20)), poly(10**20))

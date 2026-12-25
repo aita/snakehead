@@ -47,6 +47,7 @@ void main()
     snakehead::shadow::root<2>(snk_roots_, add_all_1);
     snakehead::shadow::root<3>(snk_roots_, add_all_2);
     snakehead::shadow::root<4>(snk_roots_, snk_u);
+    SNK_CHECK(8);
     snakehead::shadow::safe_point();
     // L9: print(label(t.name), share(4))
     snakehead::str label_1 = snakehead::str(snakehead::host_call(counter::label, t->name.view()));
@@ -60,6 +61,7 @@ void main()
     snakehead::print(label_1, share_1);
     snakehead::shadow::root<5>(snk_roots_, label_1);
     snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(9);
     snakehead::shadow::safe_point();
 }
 

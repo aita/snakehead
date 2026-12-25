@@ -47,8 +47,7 @@ template <class T> snakehead::Int Box<T>::hash_()
 {
     static constexpr snakehead::Function fn_{"__hash__", "hashable_listed.py", 6};
     SNK_FRAME(snakehead::Int);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     // L7: return hash(self.x)
     snakehead::Int tmp_1 = snakehead::hash_param(x);
     SNK_CHECK(7);

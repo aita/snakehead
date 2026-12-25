@@ -73,19 +73,35 @@ template <> void Grid<double, double>::init_(double x, double y)
 // L29: def total(self) -> float:
 template <> double Grid<snakehead::Int, snakehead::Int>::total()
 {
-    return snakehead::to_float(x * y) * 1.0;
+    static constexpr snakehead::Function fn_{"total", "boxes.py", 29};
+    SNK_FRAME(double);
+    // L30: return self.x * self.y * 1.0
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(x * y, value_1), 30);
+    return value_1 * 1.0;
 }
 
 // L29: def total(self) -> float:
 template <> double Grid<snakehead::Int, double>::total()
 {
-    return snakehead::to_float(x) * y * 1.0;
+    static constexpr snakehead::Function fn_{"total", "boxes.py", 29};
+    SNK_FRAME(double);
+    // L30: return self.x * self.y * 1.0
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(x, value_1), 30);
+    return value_1 * y * 1.0;
 }
 
 // L29: def total(self) -> float:
 template <> double Grid<double, snakehead::Int>::total()
 {
-    return x * snakehead::to_float(y) * 1.0;
+    static constexpr snakehead::Function fn_{"total", "boxes.py", 29};
+    SNK_FRAME(double);
+    // L30: return self.x * self.y * 1.0
+    double tmp_1 = x;
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(y, value_1), 30);
+    return tmp_1 * value_1 * 1.0;
 }
 
 // L29: def total(self) -> float:
@@ -103,7 +119,12 @@ template <> snakehead::Int Point<snakehead::Int>::scaled(snakehead::Int x) const
 // L41: def scaled(self, x: T) -> T:
 template <> double Point<double>::scaled(double x) const
 {
-    return x * 2.0 + snakehead::to_float(n);
+    static constexpr snakehead::Function fn_{"scaled", "boxes.py", 41};
+    SNK_FRAME(double);
+    // L42: return x * 2 + self.n
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(n, value_1), 42);
+    return x * 2.0 + value_1;
 }
 
 // L49: def local_use() -> None:
@@ -132,6 +153,7 @@ void local_use()
     snakehead::shadow::root<4>(snk_roots_, bump_1);
     snakehead::shadow::root<3>(snk_roots_, snk_u);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(51);
     snakehead::shadow::safe_point();
     Grid<snakehead::Int, double>* g = snakehead::init(grid_obj.make(), 1, 2.5);
     snakehead::shadow::root<5>(snk_roots_, g);
@@ -143,6 +165,7 @@ void local_use()
     snakehead::shadow::unroot<5>(snk_roots_);
     SNK_CHECK(53);
     snakehead::print(scale_1, total_1);
+    SNK_CHECK(53);
     snakehead::shadow::safe_point();
     Point<snakehead::Int> p{1};
     snakehead::shadow::root<6>(snk_roots_, p);
@@ -155,6 +178,7 @@ void local_use()
     SNK_CHECK(55);
     snakehead::print(scaled_1, tagged_1);
     snakehead::shadow::root<7>(snk_roots_, scaled_1);
+    SNK_CHECK(55);
     snakehead::shadow::safe_point();
 }
 

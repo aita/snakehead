@@ -51,7 +51,7 @@ snakehead::str caught()
     SNK_ENTER();
     snakehead::str result = {};
     bool returning = false;
-    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, result);
     ::snk::subprocess::snk_h_init();
     SNK_CHECK(18);
@@ -67,8 +67,14 @@ snakehead::str caught()
             SNK_CHECK(19);
         },
         snakehead::except<snakehead::ImportError>([&](snakehead::ImportError* e) {
-            snakehead::shadow::root<0>(snk_roots_, result = snakehead::exception_own_str(e));
+            SNK_FRAME(void);
+            // L21: return str(e)
+            snakehead::str tmp_1 = snakehead::exception_own_str(e);
+            snakehead::shadow::root<1>(snk_roots_, tmp_1);
+            SNK_CHECK(21);
             snakehead::shadow::safe_point();
+            snakehead::shadow::root<0>(snk_roots_, result = tmp_1);
+            snakehead::shadow::unroot<1>(snk_roots_);
             returning = true;
         }));
     SNK_PASS
@@ -149,7 +155,8 @@ snakehead::str told()
     static constexpr snakehead::Function fn_{"told", "some_systems.py", 38};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Runner>, snakehead::str, snakehead::Int);
+    SNK_ROOTS(depth_.context(), snakehead::stack<Runner>, snakehead::str, snakehead::Int,
+              snakehead::str);
     snakehead::stack<Runner> runner_obj;
     snakehead::shadow::root<0>(snk_roots_, runner_obj);
     snakehead::str result = {};
@@ -167,8 +174,13 @@ snakehead::str told()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ImportError>([&](snakehead::ImportError* e) {
-            snakehead::shadow::root<1>(snk_roots_, result = snakehead::exception_own_str(e));
+            SNK_FRAME(void);
+            // L42: return str(e)
+            snakehead::str tmp_1 = snakehead::exception_own_str(e);
+            snakehead::shadow::root<3>(snk_roots_, tmp_1);
+            SNK_CHECK(42);
             snakehead::shadow::safe_point();
+            snakehead::shadow::root<1>(snk_roots_, result = tmp_1);
         }));
     SNK_PASS
     return result;
@@ -197,10 +209,10 @@ void main()
             ::snk::some_systems::lazy();
             SNK_CHECK(48);
         },
-        snakehead::quiet(snakehead::except_as<snakehead::Exception, snakehead::ImportError, snakehead::IndexError, snakehead::ValueError, snakehead::OSError>([&](snakehead::Exception*) {
+        snakehead::except_as<snakehead::Exception, snakehead::ImportError, snakehead::IndexError, snakehead::ValueError, snakehead::OSError>([&](snakehead::Exception*) {
             snakehead::print("not started");
             snakehead::shadow::safe_point();
-        })));
+        }));
     SNK_PASS
     if (snakehead::len(::snk::some_systems::missing) == 0) {
         // L53: print(subprocess.list2cmdline(["a b", 'c"d']))
@@ -208,6 +220,7 @@ void main()
                                                                                                         "c\"d"});
         SNK_CHECK(53);
         snakehead::print(list2cmdline_1);
+        SNK_CHECK(53);
         snakehead::shadow::safe_point();
     } else {
         snakehead::print("\"a b\" c\\\"d");
@@ -221,6 +234,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "some_systems.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
+    SNK_ROOTS(depth_.context(), snakehead::str);
     ::snk::subprocess::snk_h_init();
     SNK_CHECK(1);
     snakehead::shadow::safe_point();
@@ -232,8 +246,15 @@ void snk_h_top()
             ::snk::some_systems::missing = snakehead::stored_global<snakehead::str>("");
         },
         snakehead::except<snakehead::ImportError>([&](snakehead::ImportError* e) {
-            ::snk::some_systems::missing = snakehead::stored_global<snakehead::str>(snakehead::exception_own_str(e));
+            SNK_FRAME(void);
+            // L9: missing = str(e)
+            snakehead::str tmp_1 = snakehead::exception_own_str(e);
+            snakehead::shadow::root<0>(snk_roots_, tmp_1);
+            SNK_CHECK(9);
             snakehead::shadow::safe_point();
+            ::snk::some_systems::missing = snakehead::stored_global<snakehead::str>(tmp_1);
+            snakehead::shadow::unroot<0>(snk_roots_);
+            SNK_CHECK(9);
         }),
         snakehead::finally([&] {
             snakehead::print("imported");

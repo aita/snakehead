@@ -94,6 +94,7 @@ struct C_it final : snakehead::Generator<snakehead::str, snakehead::NoneType, sn
     snakehead::Int i_from_1;
     snakehead::Int i_to_1;
     snakehead::RangeLoop<true> i_range_1;
+    snakehead::str tmp_1;
 
     explicit C_it(C* self);
 

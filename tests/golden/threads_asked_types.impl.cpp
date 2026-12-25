@@ -204,8 +204,10 @@ snakehead::Int picks(snakehead::list<Item*> items)
             snakehead::shadow::root_moved<4>(snk_roots_, i_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(61);
-            snakehead::kept_t<decltype(snakehead::load_global(::snk::threads_asked_types::WORLD)->last)> snk_kept_1 = items.unchecked_asked(items_own_1,
-                                                                                                                                            i_big_1.value());
+            // L62: WORLD.last = items[i]
+            Item* item_1 = nullptr;
+            SNK_REQUIRE(items.item_proven(items_own_1, i_big_1.value(), item_1), 62);
+            snakehead::kept_t<decltype(snakehead::load_global(::snk::threads_asked_types::WORLD)->last)> snk_kept_1 = item_1;
             snakehead::store(snakehead::load_global(::snk::threads_asked_types::WORLD)->last,
                              snk_kept_1);
             snakehead::shadow::root<1>(snk_roots_,
@@ -219,8 +221,10 @@ snakehead::Int picks(snakehead::list<Item*> items)
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
                 snakehead::shadow::safe_point();
-                snakehead::kept_t<decltype(snakehead::load_global(::snk::threads_asked_types::WORLD)->last)> snk_kept_2 = items.unchecked_asked(items_own_1,
-                                                                                                                                                i);
+                // L62: WORLD.last = items[i]
+                Item* item_2 = nullptr;
+                SNK_REQUIRE(items.item_proven(items_own_1, i, item_2), 62);
+                snakehead::kept_t<decltype(snakehead::load_global(::snk::threads_asked_types::WORLD)->last)> snk_kept_2 = item_2;
                 snakehead::store(snakehead::load_global(::snk::threads_asked_types::WORLD)->last,
                                  snk_kept_2);
                 snakehead::shadow::root<1>(snk_roots_,
@@ -289,12 +293,16 @@ snakehead::Int by_subclass(snakehead::list<Item*> items, Bag* bag, snakehead::In
             }
             snakehead::try_(
                 [&] {
-                    good += (snakehead::load(items[i_big_1]->n) >= 0 ? snakehead::Int(1) : snakehead::Int(0)).value();
+                    SNK_FRAME(void);
+                    // L77: good += 1 if items[i].n >= 0 else 0
+                    Item* item_1 = nullptr;
+                    SNK_REQUIRE(items.item(i_big_1, item_1), 77);
+                    good += (snakehead::load(item_1->n) >= 0 ? snakehead::Int(1) : snakehead::Int(0)).value();
                 },
-                snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
+                snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
                     good += 1;
-                })));
-            snakehead::onward_if_raised();
+                }));
+            snakehead::expect_none_left();
         }
         snakehead::shadow::safe_point();
     } else {
@@ -312,12 +320,16 @@ snakehead::Int by_subclass(snakehead::list<Item*> items, Bag* bag, snakehead::In
                 }
                 snakehead::try_(
                     [&] {
-                        good += (snakehead::load(items[i]->n) >= 0 ? snakehead::Int(1) : snakehead::Int(0)).value();
+                        SNK_FRAME(void);
+                        // L77: good += 1 if items[i].n >= 0 else 0
+                        Item* item_2 = nullptr;
+                        SNK_REQUIRE(items.item(i, item_2), 77);
+                        good += (snakehead::load(item_2->n) >= 0 ? snakehead::Int(1) : snakehead::Int(0)).value();
                     },
-                    snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
+                    snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
                         good += 1;
-                    })));
-                snakehead::onward_if_raised();
+                    }));
+                snakehead::expect_none_left();
             }
         }
     }
@@ -373,12 +385,16 @@ snakehead::Int by_base(snakehead::list<Item*> items, SmallBag* bag, snakehead::I
             }
             snakehead::try_(
                 [&] {
-                    good += (snakehead::load(items[i_big_1]->n) >= 0 ? snakehead::Int(1) : snakehead::Int(0)).value();
+                    SNK_FRAME(void);
+                    // L90: good += 1 if items[i].n >= 0 else 0
+                    Item* item_1 = nullptr;
+                    SNK_REQUIRE(items.item(i_big_1, item_1), 90);
+                    good += (snakehead::load(item_1->n) >= 0 ? snakehead::Int(1) : snakehead::Int(0)).value();
                 },
-                snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
+                snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
                     good += 1;
-                })));
-            snakehead::onward_if_raised();
+                }));
+            snakehead::expect_none_left();
         }
         snakehead::shadow::safe_point();
     } else {
@@ -396,12 +412,16 @@ snakehead::Int by_base(snakehead::list<Item*> items, SmallBag* bag, snakehead::I
                 }
                 snakehead::try_(
                     [&] {
-                        good += (snakehead::load(items[i]->n) >= 0 ? snakehead::Int(1) : snakehead::Int(0)).value();
+                        SNK_FRAME(void);
+                        // L90: good += 1 if items[i].n >= 0 else 0
+                        Item* item_2 = nullptr;
+                        SNK_REQUIRE(items.item(i, item_2), 90);
+                        good += (snakehead::load(item_2->n) >= 0 ? snakehead::Int(1) : snakehead::Int(0)).value();
                     },
-                    snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
+                    snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
                         good += 1;
-                    })));
-                snakehead::onward_if_raised();
+                    }));
+                snakehead::expect_none_left();
             }
         }
     }
@@ -457,12 +477,16 @@ snakehead::Int deeper(snakehead::list<Item*> items, Link* link, snakehead::Int t
             }
             snakehead::try_(
                 [&] {
-                    good += (snakehead::load(items[i_big_1]->n) >= 0 ? snakehead::Int(1) : snakehead::Int(0)).value();
+                    SNK_FRAME(void);
+                    // L103: good += 1 if items[i].n >= 0 else 0
+                    Item* item_1 = nullptr;
+                    SNK_REQUIRE(items.item(i_big_1, item_1), 103);
+                    good += (snakehead::load(item_1->n) >= 0 ? snakehead::Int(1) : snakehead::Int(0)).value();
                 },
-                snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
+                snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
                     good += 1;
-                })));
-            snakehead::onward_if_raised();
+                }));
+            snakehead::expect_none_left();
         }
         snakehead::shadow::safe_point();
     } else {
@@ -480,12 +504,16 @@ snakehead::Int deeper(snakehead::list<Item*> items, Link* link, snakehead::Int t
                 }
                 snakehead::try_(
                     [&] {
-                        good += (snakehead::load(items[i]->n) >= 0 ? snakehead::Int(1) : snakehead::Int(0)).value();
+                        SNK_FRAME(void);
+                        // L103: good += 1 if items[i].n >= 0 else 0
+                        Item* item_2 = nullptr;
+                        SNK_REQUIRE(items.item(i, item_2), 103);
+                        good += (snakehead::load(item_2->n) >= 0 ? snakehead::Int(1) : snakehead::Int(0)).value();
                     },
-                    snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
+                    snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
                         good += 1;
-                    })));
-                snakehead::onward_if_raised();
+                    }));
+                snakehead::expect_none_left();
             }
         }
     }
@@ -542,12 +570,16 @@ snakehead::Int by_object(snakehead::list<Item*> items, Bag* bag, snakehead::Int 
             }
             snakehead::try_(
                 [&] {
-                    good += (snakehead::load(items[i_big_1]->n) >= 0 ? snakehead::Int(1) : snakehead::Int(0)).value();
+                    SNK_FRAME(void);
+                    // L116: good += 1 if items[i].n >= 0 else 0
+                    Item* item_1 = nullptr;
+                    SNK_REQUIRE(items.item(i_big_1, item_1), 116);
+                    good += (snakehead::load(item_1->n) >= 0 ? snakehead::Int(1) : snakehead::Int(0)).value();
                 },
-                snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
+                snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
                     good += 1;
-                })));
-            snakehead::onward_if_raised();
+                }));
+            snakehead::expect_none_left();
         }
         snakehead::shadow::safe_point();
     } else {
@@ -566,12 +598,16 @@ snakehead::Int by_object(snakehead::list<Item*> items, Bag* bag, snakehead::Int 
                 }
                 snakehead::try_(
                     [&] {
-                        good += (snakehead::load(items[i]->n) >= 0 ? snakehead::Int(1) : snakehead::Int(0)).value();
+                        SNK_FRAME(void);
+                        // L116: good += 1 if items[i].n >= 0 else 0
+                        Item* item_2 = nullptr;
+                        SNK_REQUIRE(items.item(i, item_2), 116);
+                        good += (snakehead::load(item_2->n) >= 0 ? snakehead::Int(1) : snakehead::Int(0)).value();
                     },
-                    snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
+                    snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
                         good += 1;
-                    })));
-                snakehead::onward_if_raised();
+                    }));
+                snakehead::expect_none_left();
             }
         }
     }
@@ -619,7 +655,10 @@ snakehead::Int grid(snakehead::list<snakehead::list<Item*>> rows)
             snakehead::shadow::root_moved<4>(snk_roots_, y_range_1);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(125);
-            snakehead::list<Item*> row = rows.unchecked_asked(rows_own_1, y_big_1.value());
+            // L126: row = rows[y]
+            snakehead::list<Item*> item_1 = snakehead::unfilled<snakehead::list<Item*>>();
+            SNK_REQUIRE(rows.item_proven(rows_own_1, y_big_1.value(), item_1), 126);
+            snakehead::list<Item*> row = item_1;
             snakehead::shadow::root<6>(snk_roots_, row);
             const bool row_own_2 = row.unshared();
             // L127: for x in range(len(row)):
@@ -648,8 +687,10 @@ snakehead::Int grid(snakehead::list<snakehead::list<Item*>> rows)
                     snakehead::shadow::root_moved<9>(snk_roots_, x_range_2);
                     snakehead::shadow::safe_point();
                     SNK_SAFEPOINT(127);
-                    snakehead::kept_t<decltype(snakehead::load_global(::snk::threads_asked_types::WORLD)->last)> snk_kept_1 = row.unchecked_asked(row_own_2,
-                                                                                                                                                  x_big_2.value());
+                    // L128: WORLD.last = row[x]
+                    Item* item_2 = nullptr;
+                    SNK_REQUIRE(row.item_proven(row_own_2, x_big_2.value(), item_2), 128);
+                    snakehead::kept_t<decltype(snakehead::load_global(::snk::threads_asked_types::WORLD)->last)> snk_kept_1 = item_2;
                     snakehead::store(snakehead::load_global(::snk::threads_asked_types::WORLD)->last,
                                      snk_kept_1);
                     snakehead::shadow::root<1>(snk_roots_,
@@ -666,7 +707,10 @@ snakehead::Int grid(snakehead::list<snakehead::list<Item*>> rows)
             const std::int64_t y_end_1 = snakehead::range_block_end(y, y_b_1, 1);
             for (; y < y_end_1; y++) {
                 snakehead::shadow::safe_point();
-                snakehead::list<Item*> row = rows.unchecked_asked(rows_own_1, y);
+                // L126: row = rows[y]
+                snakehead::list<Item*> item_3 = snakehead::unfilled<snakehead::list<Item*>>();
+                SNK_REQUIRE(rows.item_proven(rows_own_1, y, item_3), 126);
+                snakehead::list<Item*> row = item_3;
                 snakehead::shadow::root<6>(snk_roots_, row);
                 const bool row_own_1 = row.unshared();
                 // L127: for x in range(len(row)):
@@ -695,8 +739,10 @@ snakehead::Int grid(snakehead::list<snakehead::list<Item*>> rows)
                         snakehead::shadow::root_moved<13>(snk_roots_, x_range_1);
                         snakehead::shadow::safe_point();
                         SNK_SAFEPOINT(127);
-                        snakehead::kept_t<decltype(snakehead::load_global(::snk::threads_asked_types::WORLD)->last)> snk_kept_2 = row.unchecked_asked(row_own_1,
-                                                                                                                                                      x_big_1.value());
+                        // L128: WORLD.last = row[x]
+                        Item* item_4 = nullptr;
+                        SNK_REQUIRE(row.item_proven(row_own_1, x_big_1.value(), item_4), 128);
+                        snakehead::kept_t<decltype(snakehead::load_global(::snk::threads_asked_types::WORLD)->last)> snk_kept_2 = item_4;
                         snakehead::store(snakehead::load_global(::snk::threads_asked_types::WORLD)->last,
                                          snk_kept_2);
                         snakehead::shadow::root<1>(snk_roots_,
@@ -709,8 +755,10 @@ snakehead::Int grid(snakehead::list<snakehead::list<Item*>> rows)
                         const std::int64_t x_end_1 = snakehead::range_block_end(x, x_b_1, 1);
                         for (; x < x_end_1; x++) {
                             snakehead::shadow::safe_point();
-                            snakehead::kept_t<decltype(snakehead::load_global(::snk::threads_asked_types::WORLD)->last)> snk_kept_3 = row.unchecked_asked(row_own_1,
-                                                                                                                                                          x);
+                            // L128: WORLD.last = row[x]
+                            Item* item_5 = nullptr;
+                            SNK_REQUIRE(row.item_proven(row_own_1, x, item_5), 128);
+                            snakehead::kept_t<decltype(snakehead::load_global(::snk::threads_asked_types::WORLD)->last)> snk_kept_3 = item_5;
                             snakehead::store(snakehead::load_global(::snk::threads_asked_types::WORLD)->last,
                                              snk_kept_3);
                             snakehead::shadow::root<1>(snk_roots_,
@@ -731,8 +779,8 @@ snakehead::list<Item*> found(snakehead::Int which)
     static constexpr snakehead::Function fn_{"found", "threads_asked_types.py", 133};
     SNK_FRAME(snakehead::list<Item*>);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(which), Shape*, SmallBag*, Link*, SmallBag*,
-              snakehead::Any, snakehead::list<Item*>, Bag*);
+    SNK_ROOTS(depth_.context(), decltype(which), Shape*, SmallBag*, std::pair<snakehead::Int,
+              Link*>, Link*, SmallBag*, snakehead::Any, snakehead::list<Item*>, Bag*);
     snakehead::shadow::root<0>(snk_roots_, which);
     if (which == 0) {
         Shape* shape = snakehead::load(snakehead::load_global(::snk::threads_asked_types::WORLD)->shape);
@@ -745,35 +793,42 @@ snakehead::list<Item*> found(snakehead::Int which)
         return small != nullptr ? snakehead::load(small->items) : snakehead::list<Item*>();
     }
     if (which == 2) {
-        Link* below = snakehead::load(std::get<1>(snakehead::load(snakehead::load_global(::snk::threads_asked_types::WORLD)->pairs)[-1])->below);
-        snakehead::shadow::root<3>(snk_roots_, below);
+        // L141: below = WORLD.pairs[-1][1].below
+        std::pair<snakehead::Int, Link*> item_1{};
+        SNK_REQUIRE(snakehead::load(snakehead::load_global(::snk::threads_asked_types::WORLD)->pairs).item(-1, item_1),
+                    141);
+        snakehead::shadow::root<3>(snk_roots_, item_1);
+        Link* below = snakehead::load(std::get<1>(item_1)->below);
+        snakehead::shadow::root<4>(snk_roots_, below);
+        snakehead::shadow::root<3>(snk_roots_, item_1);
+        snakehead::shadow::unroot<3>(snk_roots_);
         snakehead::shadow::safe_point();
         SmallBag* bag = below != nullptr ? static_cast<SmallBag*>(snakehead::load(below->bag)) : nullptr;
-        snakehead::shadow::root<4>(snk_roots_, bag);
-        snakehead::shadow::unroot<3>(snk_roots_);
+        snakehead::shadow::root<5>(snk_roots_, bag);
+        snakehead::shadow::unroot<4>(snk_roots_);
         return bag != nullptr ? snakehead::load(bag->items) : snakehead::list<Item*>();
     }
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::Any held = snakehead::load(snakehead::load_global(::snk::threads_asked_types::WORLD)->any);
-    snakehead::shadow::root<5>(snk_roots_, held);
+    snakehead::shadow::root<6>(snk_roots_, held);
     // L145: return held.items if isinstance(held, Bag) else []
     snakehead::list<Item*> value_1 = snakehead::unset<snakehead::list<Item*>>();
-    snakehead::shadow::root<6>(snk_roots_, value_1);
+    snakehead::shadow::root<7>(snk_roots_, value_1);
     if (snakehead::any_is_object<Bag>(held)) {
-        snakehead::shadow::root<5>(snk_roots_, held);
+        snakehead::shadow::root<6>(snk_roots_, held);
         Bag* tmp_1 = snakehead::unbox_object<Bag>(held, nullptr);
-        snakehead::shadow::root<7>(snk_roots_, tmp_1);
-        snakehead::shadow::root<5>(snk_roots_, held);
+        snakehead::shadow::root<8>(snk_roots_, tmp_1);
+        snakehead::shadow::root<6>(snk_roots_, held);
         SNK_CHECK(145);
         snakehead::shadow::safe_point();
-        snakehead::shadow::root<6>(snk_roots_, value_1 = snakehead::load(tmp_1->items));
-        snakehead::shadow::unroot<7>(snk_roots_);
+        snakehead::shadow::root<7>(snk_roots_, value_1 = snakehead::load(tmp_1->items));
+        snakehead::shadow::unroot<8>(snk_roots_);
     } else {
-        snakehead::shadow::root<5>(snk_roots_, held);
-        snakehead::shadow::root<6>(snk_roots_, value_1 = snakehead::list<Item*>());
+        snakehead::shadow::root<6>(snk_roots_, held);
+        snakehead::shadow::root<7>(snk_roots_, value_1 = snakehead::list<Item*>());
         snakehead::shadow::safe_point();
     }
-    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::safe_point();
     return value_1;
 }
@@ -848,6 +903,7 @@ void main()
     snakehead::print(picks_1, grid_1);
     snakehead::shadow::root<3>(snk_roots_, grid_1);
     snakehead::shadow::root<2>(snk_roots_, picks_1);
+    SNK_CHECK(158);
     snakehead::shadow::safe_point();
     for (std::int64_t round_ = 0; round_ < 3; ) {
         snakehead::shadow::safe_point();
@@ -923,6 +979,7 @@ void main()
                     snakehead::print(round_, which, good, snakehead::len(own));
                     snakehead::shadow::root<9>(snk_roots_, good);
                     snakehead::shadow::unroot<7>(snk_roots_);
+                    SNK_CHECK(175);
                 }
             }
         }

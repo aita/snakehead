@@ -56,10 +56,10 @@ run (line 652): may raise IndexError, KeyError, ValueError, OverflowError, Asser
 Node.__init__: noraise; may allocate: line 12 makes an int that has no range (`v` is a parameter of plain int), which may be a big int, which allocates
 Box.__init__: noraise; may allocate: line 17 allocates a list
 of_list: noraise; may allocate: line 27 is a generator, whose call allocates its frame
-of_values: noraise; may allocate: line 33 is a generator, whose call allocates its frame
-of_items: noraise; may allocate: line 39 is a generator, whose call allocates its frame
+of_values: may raise RuntimeError; may allocate: line 33 is a generator, whose call allocates its frame
+of_items: may raise RuntimeError; may allocate: line 39 is a generator, whose call allocates its frame
 replace: may raise IndexError; may allocate: line 48 makes an int that has no range (`k` has no range), which may be a big int, which allocates
-walk: noraise; may allocate: line 55 creates a generator, which allocates its frame
+walk: may raise RuntimeError; may allocate: line 55 creates a generator, which allocates its frame
 Held.__init__: noraise; may allocate: line 68 allocates a list
 Key.__init__: noraise; noalloc
 Key.__eq__: may raise ValueError, OverflowError, AssertionError, RuntimeError, IndexError, KeyError; may allocate: line 86 calls Event.set, which calls Condition.__enter__, which calls Condition.acquire, which calls RLock.acquire, which makes an int that has no range (`get_ident()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates (line 143)

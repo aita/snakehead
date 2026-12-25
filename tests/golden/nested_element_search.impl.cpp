@@ -29,7 +29,7 @@ void nested()
     // L8: print(xs.index(["b"]), xs.count(["b"]), ["b", "c"] in xs)
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::list<snakehead::str>>, snakehead::Int,
               snakehead::list<snakehead::dict<snakehead::str, snakehead::Int>>, snakehead::Int,
-              snakehead::Int);
+              snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::Int tmp_1 = snakehead::py_index(xs, snakehead::list<snakehead::str>{"b"});
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
@@ -40,6 +40,7 @@ void nested()
                      snakehead::py_contains(xs, snakehead::list<snakehead::str>{"b", "c"}));
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     snakehead::shadow::root<0>(snk_roots_, xs);
+    SNK_CHECK(8);
     snakehead::shadow::safe_point();
     snakehead::py_remove(xs, snakehead::list<snakehead::str>{"b"});
     snakehead::shadow::root<0>(snk_roots_, xs);
@@ -47,6 +48,7 @@ void nested()
     snakehead::shadow::safe_point();
     snakehead::print(xs);
     snakehead::shadow::root<0>(snk_roots_, xs);
+    SNK_CHECK(10);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::dict<snakehead::str, snakehead::Int>> ds{snakehead::dict<snakehead::str,
                                                                         snakehead::Int>{{"a", 1}},
@@ -62,6 +64,7 @@ void nested()
     snakehead::shadow::safe_point();
     snakehead::print(tmp_2);
     snakehead::shadow::root<3>(snk_roots_, tmp_2);
+    SNK_CHECK(12);
     snakehead::shadow::safe_point();
     snakehead::py_remove(ds, snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}});
     snakehead::shadow::root<2>(snk_roots_, ds);
@@ -70,6 +73,7 @@ void nested()
     snakehead::print(ds);
     snakehead::shadow::root<2>(snk_roots_, ds);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(14);
     snakehead::shadow::safe_point();
     snakehead::list<std::pair<snakehead::Int, snakehead::list<snakehead::Int>>> ts{std::pair<snakehead::Int,
                                                                                    snakehead::list<snakehead::Int>>{1, snakehead::list<snakehead::Int>{2}},
@@ -83,6 +87,7 @@ void nested()
     snakehead::shadow::safe_point();
     snakehead::print(tmp_3);
     snakehead::shadow::root<4>(snk_roots_, tmp_3);
+    SNK_CHECK(16);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -93,12 +98,19 @@ void nested()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-            snakehead::print(snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L20: print(e)
+            snakehead::str tmp_4 = snakehead::exception_str(e);
+            snakehead::shadow::root<5>(snk_roots_, tmp_4);
+            SNK_CHECK(20);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_4);
+            snakehead::shadow::root<5>(snk_roots_, tmp_4);
+            snakehead::shadow::unroot<5>(snk_roots_);
+            SNK_CHECK(20);
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
 }
 
 // L23: def long_text() -> None:
@@ -107,7 +119,7 @@ void long_text()
     static constexpr snakehead::Function fn_{"long_text", "nested_element_search.py", 23};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::Int);
+    SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::str, snakehead::Int, snakehead::str);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -118,15 +130,31 @@ void long_text()
             snakehead::shadow::safe_point();
             snakehead::print(tmp_1);
             snakehead::shadow::root<0>(snk_roots_, tmp_1);
+            SNK_CHECK(26);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-            snakehead::print(snakehead::len(snakehead::exception_str(e)),
-                             snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L28: print(len(str(e)), e)
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<1>(snk_roots_, tmp_2);
+            SNK_CHECK(28);
+            snakehead::shadow::safe_point();
+            snakehead::Int snk_u = snakehead::len(tmp_2);
+            snakehead::shadow::root<2>(snk_roots_, snk_u);
+            snakehead::shadow::unroot<1>(snk_roots_);
+            snakehead::str tmp_3 = snakehead::exception_str(e);
+            snakehead::shadow::root<3>(snk_roots_, tmp_3);
+            SNK_CHECK(28);
+            snakehead::shadow::safe_point();
+            snakehead::print(snk_u, tmp_3);
+            snakehead::shadow::root<2>(snk_roots_, snk_u);
+            snakehead::shadow::root<3>(snk_roots_, tmp_3);
+            snakehead::shadow::unroot<3>(snk_roots_);
+            SNK_CHECK(28);
             snakehead::shadow::safe_point();
         }));
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
 }
 
 // nested_element_search.py's top, which the initialisation runs.

@@ -102,7 +102,11 @@ template <class T> snakehead::Iterator<T>* Bag<T>::snk_u_ZuZuiter_Zu()
 template <class T> T Bag<T>::snk_u_ZuZugetitem_Zu(snakehead::Int i)
 {
     static constexpr snakehead::Function fn_{"__getitem__", "generic_base_operators.py", 21};
-    return xs[i];
+    SNK_FRAME(T);
+    // L22: return self.xs[i]
+    T item_1 = snakehead::unfilled<T>();
+    SNK_REQUIRE(xs.item(i, item_1), 22);
+    return item_1;
 }
 
 // L24: def __contains__(self, x: object) -> bool:
@@ -116,8 +120,7 @@ template <class T> Bag<T>* Bag<T>::operator+(Bag<T>* o)
 {
     static constexpr snakehead::Function fn_{"__add__", "generic_base_operators.py", 27};
     SNK_FRAME(Bag<T>*);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     snakehead::Unrooted unrooted_;
     return snakehead::init(snakehead::make<Bag<T>>(), xs + o->xs);
 }

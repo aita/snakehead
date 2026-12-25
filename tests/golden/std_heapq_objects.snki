@@ -5,7 +5,7 @@ class Job: heap
   field at: int
   field name: str
   def __init__(at: int, name: str) -> None: noalloc; escapes at, name
-  def __repr__() -> str: may raise RecursionError; may allocate
+  def __repr__() -> str: may raise ValueError, RecursionError; may allocate
   def __lt__(other: Job) -> bool: may raise ValueError, RecursionError; noalloc
 class Task: heap dataclass
   field priority: int
@@ -16,6 +16,6 @@ class Queue: heap
   def __init__() -> None: may raise RecursionError; may allocate
   def push(job: Job) -> None: may raise IndexError, ValueError, RecursionError, RuntimeError; may allocate; escapes job
   def pop() -> Job: may raise IndexError, ValueError, RecursionError, RuntimeError; may allocate
-def $init() -> None: may raise RecursionError, ValueError, KeyboardInterrupt, IndexError, RuntimeError; may allocate
-def $start() -> None: may raise RecursionError, ValueError, KeyboardInterrupt, IndexError, RuntimeError; may allocate
+def $init() -> None: may raise RecursionError, NameError, ValueError, KeyboardInterrupt, UnicodeEncodeError, IndexError, RuntimeError, OverflowError; may allocate
+def $start() -> None: may raise RecursionError, NameError, ValueError, KeyboardInterrupt, UnicodeEncodeError, IndexError, RuntimeError, OverflowError; may allocate
 cpp-interface 75907e296152cf859e29ff84bbc489c7

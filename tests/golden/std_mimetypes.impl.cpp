@@ -48,8 +48,9 @@ void main()
               std::monostate>>, std::pair<std::variant<snakehead::str, std::monostate>,
               std::variant<snakehead::str, std::monostate>>, snakehead::list<snakehead::str>,
               std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>,
-              std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate>,
-              ::snk::mimetypes::MimeTypes*);
+              snakehead::str, snakehead::str, std::variant<snakehead::dict<snakehead::str,
+              snakehead::str>, std::monostate>, ::snk::mimetypes::MimeTypes*, snakehead::str,
+              snakehead::str, snakehead::str);
     snakehead::stack<::snk::mimetypes::MimeTypes> mimetypes_obj;
     snakehead::shadow::root<0>(snk_roots_, mimetypes_obj);
     snakehead::stack<::snk::mimetypes::MimeTypes> mimetypes_obj_1;
@@ -116,6 +117,7 @@ void main()
         snakehead::shadow::root<5>(snk_roots_, url);
         snakehead::shadow::unroot<6>(snk_roots_);
         snakehead::shadow::unroot<7>(snk_roots_);
+        SNK_CHECK(14);
     }
     snakehead::shadow::unroot<3>(snk_roots_);
     {
@@ -149,6 +151,7 @@ void main()
             snakehead::shadow::unroot<11>(snk_roots_);
             snakehead::shadow::unroot<12>(snk_roots_);
             snakehead::shadow::unroot<10>(snk_roots_);
+            SNK_CHECK(16);
         }
     }
     ::snk::mimetypes::add_type("application/x-mine", ".mine", true);
@@ -185,6 +188,7 @@ void main()
     snakehead::shadow::unroot<16>(snk_roots_);
     snakehead::shadow::unroot<13>(snk_roots_);
     snakehead::shadow::unroot<15>(snk_roots_);
+    SNK_CHECK(19);
     snakehead::shadow::safe_point();
     ::snk::os::makedirs(std::variant<::snk::snakehead_files::PathLike*,
                         snakehead::str>{std::in_place_index<1>, "build"}, 511, true);
@@ -228,6 +232,7 @@ void main()
                                                                                                                                         true);
     SNK_CHECK(24);
     snakehead::print(guess_type_5);
+    SNK_CHECK(24);
     snakehead::shadow::safe_point();
     db->read("build/std_mimetypes.types", true);
     SNK_CHECK(25);
@@ -252,42 +257,80 @@ void main()
     snakehead::shadow::unroot<23>(snk_roots_);
     snakehead::shadow::unroot<21>(snk_roots_);
     snakehead::shadow::unroot<22>(snk_roots_);
+    SNK_CHECK(26);
     snakehead::shadow::safe_point();
     std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> made = ::snk::mimetypes::read_mime_types("build/std_mimetypes.types");
     snakehead::shadow::root<24>(snk_roots_, made);
     SNK_CHECK(27);
     if (made.index() != 1) {
-        snakehead::print((*std::get_if<0>(&made))[".foo"], (*std::get_if<0>(&made))[".html"]);
+        // L29: print(made[".foo"], made[".html"])
+        snakehead::str item_1{};
+        SNK_REQUIRE((*std::get_if<0>(&made)).item(".foo", item_1), 29);
+        snakehead::shadow::root<25>(snk_roots_, item_1);
         snakehead::shadow::root<24>(snk_roots_, made);
+        snakehead::shadow::safe_point();
+        snakehead::str item_2{};
+        SNK_REQUIRE((*std::get_if<0>(&made)).item(".html", item_2), 29);
+        snakehead::shadow::root<26>(snk_roots_, item_2);
+        snakehead::shadow::root<24>(snk_roots_, made);
+        snakehead::shadow::safe_point();
+        snakehead::print(item_1, item_2);
+        snakehead::shadow::root<25>(snk_roots_, item_1);
+        snakehead::shadow::root<26>(snk_roots_, item_2);
+        snakehead::shadow::unroot<25>(snk_roots_);
+        snakehead::shadow::unroot<26>(snk_roots_);
+        SNK_CHECK(29);
         snakehead::shadow::safe_point();
     }
     snakehead::shadow::unroot<24>(snk_roots_);
     // L30: print(mimetypes.read_mime_types("does-not-exist"))
     std::variant<snakehead::dict<snakehead::str, snakehead::str>, std::monostate> read_mime_types_1 = ::snk::mimetypes::read_mime_types("does-not-exist");
-    snakehead::shadow::root<25>(snk_roots_, read_mime_types_1);
+    snakehead::shadow::root<27>(snk_roots_, read_mime_types_1);
     SNK_CHECK(30);
     snakehead::print(::snk::std_mimetypes::union_text_(read_mime_types_1));
-    snakehead::shadow::unroot<25>(snk_roots_);
+    snakehead::shadow::unroot<27>(snk_roots_);
+    SNK_CHECK(30);
     snakehead::shadow::safe_point();
     // L31: print(mimetypes.MimeTypes(["build/std_mimetypes.types"], strict=False).guess_type("a.bar", strict=False))
     ::snk::mimetypes::MimeTypes* mimetypes_1 = snakehead::init_rooted(mimetypes_obj_2.make(),
                                                                       std::variant<snakehead::list<snakehead::str>,
                                                                       std::monostate>{std::in_place_index<0>, snakehead::list<snakehead::str>{"build/std_mimetypes.types"}},
                                                                       false);
-    snakehead::shadow::root<26>(snk_roots_, mimetypes_1);
+    snakehead::shadow::root<28>(snk_roots_, mimetypes_1);
     SNK_CHECK(31);
     snakehead::shadow::safe_point();
     std::pair<std::variant<snakehead::str, std::monostate>, std::variant<snakehead::str, std::monostate>> guess_type_8 = mimetypes_1->guess_type("a.bar",
                                                                                                                                                  false);
-    snakehead::shadow::unroot<26>(snk_roots_);
+    snakehead::shadow::unroot<28>(snk_roots_);
     SNK_CHECK(31);
     snakehead::print(guess_type_8);
+    SNK_CHECK(31);
     snakehead::shadow::safe_point();
     ::snk::mimetypes::init(std::variant<snakehead::list<snakehead::str>,
                            std::monostate>{std::in_place_index<1>});
     SNK_CHECK(32);
-    snakehead::print(::snk::mimetypes::inited, ::snk::mimetypes::types_map.contains(".py"), ::snk::mimetypes::encodings_map[".gz"], ::snk::mimetypes::suffix_map[".tgz"],
-            snakehead::line_arg(::snk::mimetypes::common_types[".pic"]), snakehead::len(::snk::mimetypes::knownfiles));
+    // L33: print(mimetypes.inited, ".py" in mimetypes.types_map, mimetypes.encodings_map[".gz"], mimetypes.suffix_map[".tgz"],
+    //            mimetypes.common_types[".pic"], len(mimetypes.knownfiles))
+    bool snk_u_1 = ::snk::mimetypes::inited;
+    bool snk_u_2 = ::snk::mimetypes::types_map.contains(".py");
+    snakehead::shadow::safe_point();
+    snakehead::str item_3{};
+    SNK_REQUIRE(::snk::mimetypes::encodings_map.item(".gz", item_3), 33);
+    snakehead::shadow::root<29>(snk_roots_, item_3);
+    snakehead::str item_4{};
+    SNK_REQUIRE(::snk::mimetypes::suffix_map.item(".tgz", item_4), 33);
+    snakehead::shadow::root<30>(snk_roots_, item_4);
+    snakehead::str item_5{};
+    SNK_REQUIRE(::snk::mimetypes::common_types.item(".pic", item_5), 34);
+    snakehead::shadow::root<31>(snk_roots_, item_5);
+    snakehead::print(snk_u_1, snk_u_2, item_3, item_4,
+            snakehead::line_arg(item_5), snakehead::len(::snk::mimetypes::knownfiles));
+    snakehead::shadow::root<29>(snk_roots_, item_3);
+    snakehead::shadow::root<30>(snk_roots_, item_4);
+    snakehead::shadow::unroot<29>(snk_roots_);
+    snakehead::shadow::unroot<30>(snk_roots_);
+    snakehead::shadow::unroot<31>(snk_roots_);
+    SNK_CHECK(34);
     snakehead::shadow::safe_point();
     ::snk::os::remove(std::variant<::snk::snakehead_files::PathLike*,
                       snakehead::str>{std::in_place_index<1>, "build/std_mimetypes.types"});

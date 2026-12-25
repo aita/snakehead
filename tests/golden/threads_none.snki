@@ -6,7 +6,7 @@ class Node: heap
   def __init__(n: int) -> None: noalloc; escapes n
   def twice() -> int: may allocate
 def flips(rounds: int) -> None: may raise KeyboardInterrupt, RecursionError; may allocate
-def reads(kinds: set[str], wrong: list[int]) -> None: may raise KeyboardInterrupt, RecursionError; may allocate
+def reads(kinds: set[str], wrong: list[int]) -> None: may raise ValueError, RecursionError, KeyboardInterrupt; may allocate
 def main() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, RecursionError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError; may allocate

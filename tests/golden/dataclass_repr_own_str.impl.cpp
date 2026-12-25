@@ -120,12 +120,15 @@ void main()
     snakehead::stack<C> c_obj_1;
     snakehead::shadow::root<3>(snk_roots_, c_obj_1);
     snakehead::print(snakehead::str(repr_text(snakehead::init_rooted(a_obj.make(), 1))));
+    SNK_CHECK(31);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::format(snakehead::str(repr_text(snakehead::init_rooted(b_obj.make(),
                                                                                        1)))));
+    SNK_CHECK(32);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::format(snakehead::str(repr_text(snakehead::init_rooted(c_obj.make(), 1)))),
                      snakehead::init_rooted(c_obj_1.make(), 2)->str_());
+    SNK_CHECK(33);
     snakehead::shadow::safe_point();
 }
 

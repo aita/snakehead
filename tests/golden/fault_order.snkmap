@@ -5,9 +5,9 @@ file fault_order.impl.cpp fault_order.py
 0 16 main()
 20 5 def say(v: int) -> int:
 25 6 print("say", v)
-26 7 return v
-f 21 27 5 say
-30 10 def main() -> None:
-35 11 ys = [1, 2]
-37 12 print(say(1) + ys[5])
-f 31 45 10 main
+27 7 return v
+f 21 28 5 say
+31 10 def main() -> None:
+36 11 ys = [1, 2]
+38 12 print(say(1) + ys[5])
+f 32 48 10 main

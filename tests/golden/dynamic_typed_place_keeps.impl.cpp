@@ -160,6 +160,7 @@ void main()
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(58);
             snk_h_comp_58_17.append(snakehead::box(snk_h_v_o_58_17->n));
+            SNK_CHECK(58);
         }
     }
     snakehead::Any snk_u = snakehead::box(snk_h_comp_58_17);
@@ -174,6 +175,7 @@ void main()
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(58);
         snk_h_comp_58_38.append(snakehead::box(snk_h_v_o_58_38->n));
+        SNK_CHECK(58);
     }
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::Any snk_u_1 = snakehead::box(snk_h_comp_58_38);
@@ -187,6 +189,7 @@ void main()
     snakehead::shadow::root<1>(snk_roots_, total);
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);
+    SNK_CHECK(58);
     snakehead::shadow::safe_point();
 }
 

@@ -26,13 +26,19 @@ SNK_SMALL V* V::operator+(V* other)
 {
     static constexpr snakehead::Function fn_{"__add__", "sum_objects.py", 10};
     SNK_FRAME(V*);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(other));
+    // L11: print(f"{self.n}+{other.n}", end=" ")
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, other);
-    snakehead::print_with(" ", " ", snakehead::format(n, "+", other->n));
+    snakehead::str value_1 = snakehead::format(n, "+", other->n);
+    snakehead::shadow::root<2>(snk_roots_, value_1);
+    SNK_CHECK(11);
+    snakehead::shadow::safe_point();
+    snakehead::print_with(" ", " ", value_1);
+    snakehead::shadow::root<2>(snk_roots_, value_1);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
     return snakehead::init(snakehead::make<V>(), n + other->n);
 }
@@ -43,11 +49,18 @@ SNK_SMALL V* V::snk_u_ZuZuradd_Zu(snakehead::Int other)
     static constexpr snakehead::Function fn_{"__radd__", "sum_objects.py", 14};
     SNK_FRAME(V*);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(this), decltype(other));
+    // L15: print(f"{other}+r{self.n}", end=" ")
+    SNK_ROOTS(depth_.context(), decltype(this), decltype(other), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, other);
-    snakehead::print_with(" ", " ", snakehead::format(other, "+r", n));
+    snakehead::str value_1 = snakehead::format(other, "+r", n);
+    snakehead::shadow::root<2>(snk_roots_, value_1);
     snakehead::shadow::root<1>(snk_roots_, other);
+    SNK_CHECK(15);
+    snakehead::shadow::safe_point();
+    snakehead::print_with(" ", " ", value_1);
+    snakehead::shadow::root<2>(snk_roots_, value_1);
+    snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::safe_point();
     return snakehead::init(snakehead::make<V>(), n + other);
 }
@@ -75,8 +88,7 @@ SNK_SMALL Num* Num::operator+(std::variant<Num*, snakehead::Int> other)
 {
     static constexpr snakehead::Function fn_{"__add__", "sum_objects.py", 23};
     SNK_FRAME(Num*);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     snakehead::Unrooted unrooted_;
     if (other.index() == 1) {
         return snakehead::init(snakehead::make<Num>(), n + *std::get_if<1>(&other));
@@ -138,8 +150,7 @@ Strict* Strict::operator+(Strict* other)
 {
     static constexpr snakehead::Function fn_{"__add__", "sum_objects.py", 42};
     SNK_FRAME(Strict*);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     // L43: raise ValueError("no sums")
     SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("no sums"))),
               43);
@@ -235,7 +246,7 @@ void snk_h_top()
               snakehead::list<snakehead::list<snakehead::Int>>, snakehead::list<snakehead::Int>,
               snakehead::list<snakehead::Int>, snakehead::list<snakehead::list<double>>,
               snakehead::list<double>, snakehead::list<double>, snakehead::list<Strict*>, Strict*,
-              snakehead::Int);
+              snakehead::str, snakehead::Int);
     snakehead::stack<V> v_obj;
     snakehead::shadow::root<0>(snk_roots_, v_obj);
     snakehead::stack<V> v_obj_1;
@@ -268,6 +279,7 @@ void snk_h_top()
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::print(snk_h_part_sum_of_47_6->n);
     snakehead::shadow::unroot<7>(snk_roots_);
+    SNK_CHECK(47);
     snakehead::shadow::safe_point();
     // L48: total = sum(vs)
     snakehead::list<V*> snk_h_part_sum_items_48_8 = ::snk::sum_objects::vs;
@@ -298,6 +310,7 @@ void snk_h_top()
     snakehead::shadow::unroot<10>(snk_roots_);
     ::snk::sum_objects::total = snakehead::stored_global<std::variant<V*, snakehead::Int>>(snk_h_part_sum_48_8);
     snakehead::print(::snk::sum_objects::total.index() == 0 ? (*std::get_if<0>(&::snk::sum_objects::total))->n : *std::get_if<1>(&::snk::sum_objects::total));
+    SNK_CHECK(49);
     snakehead::shadow::safe_point();
     // L50: none = sum(vs[:0])
     snakehead::list<V*> snk_h_part_sum_items_50_7 = ::snk::sum_objects::vs.slice(0, 0);
@@ -351,6 +364,7 @@ void snk_h_top()
     snakehead::shadow::unroot<19>(snk_roots_);
     snakehead::print("none", snk_u, snk_u_1);
     snakehead::shadow::root<17>(snk_roots_, snk_u);
+    SNK_CHECK(51);
     snakehead::shadow::safe_point();
     // L52: print(
     //          sum([Num(x) for x in range(4)], Num(0)).n,
@@ -421,6 +435,7 @@ void snk_h_top()
     snakehead::shadow::unroot<28>(snk_roots_);
     snakehead::print(snk_u_2, snk_u_3);
     snakehead::shadow::root<25>(snk_roots_, snk_u_2);
+    SNK_CHECK(54);
     snakehead::shadow::safe_point();
     // L56: print(
     //          sum([P(1.0, 2.0), P(0.5, 0.5)], P(0.0, 0.0)),
@@ -471,6 +486,7 @@ void snk_h_top()
     snakehead::shadow::unroot<31>(snk_roots_);
     snakehead::shadow::unroot<34>(snk_roots_);
     snakehead::shadow::unroot<37>(snk_roots_);
+    SNK_CHECK(56);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -492,18 +508,28 @@ void snk_h_top()
             snakehead::shadow::unroot<40>(snk_roots_);
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-            snakehead::print(snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L64: print(e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<41>(snk_roots_, tmp_1);
+            SNK_CHECK(64);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_1);
+            snakehead::shadow::root<41>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<41>(snk_roots_);
+            SNK_CHECK(64);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     // L74: print(over(vs, V(0)))
     snakehead::Int over_1 = ::snk::sum_objects::over(::snk::sum_objects::vs,
                                                      snakehead::init(v_obj_3.make(), 0));
-    snakehead::shadow::root<41>(snk_roots_, over_1);
+    snakehead::shadow::root<42>(snk_roots_, over_1);
     SNK_CHECK(74);
     snakehead::shadow::safe_point();
     snakehead::print(over_1);
-    snakehead::shadow::root<41>(snk_roots_, over_1);
+    snakehead::shadow::root<42>(snk_roots_, over_1);
+    SNK_CHECK(74);
     snakehead::shadow::safe_point();
 }
 

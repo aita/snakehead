@@ -2,7 +2,7 @@ snakehead-interface 1
 module std_graphlib (std_graphlib.py)
 imports graphlib
 def order(graph: dict[str, Any]) -> list[str]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, graphlib.CycleError, KeyboardInterrupt; may allocate; escapes graph
-def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, graphlib.CycleError, KeyboardInterrupt; may allocate
+def main() -> None: may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, graphlib.CycleError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise RecursionError; noalloc
-def $start() -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, graphlib.CycleError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise RecursionError, UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, graphlib.CycleError, KeyboardInterrupt; may allocate
 cpp-interface b761fbf996fda8bca0840f1b614eafec

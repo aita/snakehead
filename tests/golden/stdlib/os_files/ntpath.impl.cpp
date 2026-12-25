@@ -1702,7 +1702,7 @@ snakehead::str relpath(std::variant<::snk::snakehead_files::PathLike*, snakehead
               snakehead::shadow::ErasedWide, snakehead::str, snakehead::str,
               snakehead::list<snakehead::str>, snakehead::list<snakehead::str>,
               snakehead::list<snakehead::str>, snakehead::list<snakehead::str>, snakehead::str,
-              snakehead::list<snakehead::str>);
+              snakehead::list<snakehead::str>, snakehead::list<snakehead::str>);
     snakehead::shadow::root<0>(snk_roots_, path);
     snakehead::shadow::root<1>(snk_roots_, start);
     snakehead::str name = ::snk::snakehead_files::fspath(path);
@@ -1818,11 +1818,17 @@ snakehead::str relpath(std::variant<::snk::snakehead_files::PathLike*, snakehead
             break;
         i += 1;
     }
-    snakehead::list<snakehead::str> parts = snakehead::list<snakehead::str>{".."} * (snakehead::len(start_parts).value() - i) + path_parts.slice(i,
-                                                                                                                                                 snakehead::int_constant<std::int64_t{9223372036854775807}>());
-    snakehead::shadow::root<16>(snk_roots_, parts);
-    snakehead::shadow::unroot<14>(snk_roots_);
+    // L362: parts = [".."] * (len(start_parts) - i) + path_parts[i:]
+    snakehead::list<snakehead::str> value_4 = snakehead::list<snakehead::str>{".."} *
+                                              (snakehead::len(start_parts).value() - i);
+    snakehead::shadow::root<16>(snk_roots_, value_4);
     snakehead::shadow::unroot<12>(snk_roots_);
+    SNK_CHECK(362);
+    snakehead::list<snakehead::str> parts = value_4 + path_parts.slice(i,
+                                                                       snakehead::int_constant<std::int64_t{9223372036854775807}>());
+    snakehead::shadow::root<17>(snk_roots_, parts);
+    snakehead::shadow::unroot<14>(snk_roots_);
+    snakehead::shadow::unroot<16>(snk_roots_);
     return snakehead::len(parts) != 0 ? snakehead::str("\\").join(parts) : ".";
 }
 

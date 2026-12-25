@@ -8,33 +8,33 @@ file dict_get_union.impl.cpp dict_get_union.py
 47 14 if v is None:
 48 15 return "None"
 52 16 if isinstance(v, P):
-53 17 return f"P{v.n}"
-55 18 if isinstance(v, str):
-56 19 return "str " + v
-58 20 if isinstance(v, list):
-59 21 return f"list {v}"
-61 22 return f"int {v}"
-f 43 62 13 show
-65 25 def main() -> None:
-70 26 d: dict[str, Value] = {"a": 1, "b": "x", "c": P(3), "d": [4]}
-75 27 print([show(d.get(k)) for k in ["a", "b", "c", "d", "e"]])
-114 28 print(show(d.get("a", None)), show(d.get("e", None)), show(d.get("e", "other")))
-136 29 v = d.get("a")
-139 30 if isinstance(v, int):
-140 31 print(v + 1)
-149 32 if (w := d.get("e")) is None:
-152 33 print("no e")
-156 34 print(show(w), type(d.get("b")).__name__)
-187 35 print(show(d.pop("b", None)), show(d.pop("b", None)), len(d))
-201 36 e: dict[int, int | None] = {1: 5, 2: None}
-205 37 print(e.get(1), e.get(2), e.get(3), e.get(1, 9), e.get(3, 9), e.pop(1, None), e.pop(1, None))
-248 38 f: dict[int, int | str | None] = {1: 5, 2: None, 3: "x"}
-253 39 print([f.get(k) for k in range(5)])
-265 40 g: dict[int, list[int] | None] = {1: [5], 2: None}
-268 41 print(g.get(1), g.get(2), g.get(3))
-273 42 h: dict[int, P | None] = {1: P(6), 2: None}
-276 43 p = h.get(1)
-279 44 print(p.n if p is not None else 0, h.get(2) is None, h.get(3) is None)
-f 66 284 25 main
-287 47 main()
-f 288 295 1 <module>
+54 17 return f"P{v.n}"
+61 18 if isinstance(v, str):
+62 19 return "str " + v
+64 20 if isinstance(v, list):
+66 21 return f"list {v}"
+74 22 return f"int {v}"
+f 43 81 13 show
+84 25 def main() -> None:
+89 26 d: dict[str, Value] = {"a": 1, "b": "x", "c": P(3), "d": [4]}
+94 27 print([show(d.get(k)) for k in ["a", "b", "c", "d", "e"]])
+134 28 print(show(d.get("a", None)), show(d.get("e", None)), show(d.get("e", "other")))
+157 29 v = d.get("a")
+160 30 if isinstance(v, int):
+161 31 print(v + 1)
+171 32 if (w := d.get("e")) is None:
+174 33 print("no e")
+178 34 print(show(w), type(d.get("b")).__name__)
+210 35 print(show(d.pop("b", None)), show(d.pop("b", None)), len(d))
+225 36 e: dict[int, int | None] = {1: 5, 2: None}
+229 37 print(e.get(1), e.get(2), e.get(3), e.get(1, 9), e.get(3, 9), e.pop(1, None), e.pop(1, None))
+273 38 f: dict[int, int | str | None] = {1: 5, 2: None, 3: "x"}
+278 39 print([f.get(k) for k in range(5)])
+291 40 g: dict[int, list[int] | None] = {1: [5], 2: None}
+294 41 print(g.get(1), g.get(2), g.get(3))
+300 42 h: dict[int, P | None] = {1: P(6), 2: None}
+303 43 p = h.get(1)
+306 44 print(p.n if p is not None else 0, h.get(2) is None, h.get(3) is None)
+f 85 312 25 main
+315 47 main()
+f 316 323 1 <module>

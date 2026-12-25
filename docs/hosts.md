@@ -716,11 +716,9 @@ implemented and tested.
   are tested by `tests/hosts/attrs` (`Point.area`, `Labeled.label`) and in whole games by
   tests/test_api.py.
 - **Host entries.** The host runs script code under `snakehead::guarded_call` or
-  `snakehead::guarded_loop`, which report "faulted" for a fault and also for a user exception
-  the script code left uncaught; `snakehead::fault_name()` then gives the fault's kind or the
-  exception's type. Nothing stays pending for later script code: recovery from a fault
-  clears a pending exception, as SPEC.md says (4.3), and an uncaught one is
-  taken at the entry (tests/hosts/entries).
+  `snakehead::guarded_loop`, which say whether an exception left it; `snakehead::fault_name()` then
+  gives its class and `snakehead::fault_exception()` the object. Nothing stays pending for later script
+  code: the entry takes it (tests/hosts/entries).
 - **The host API names only the host's own types** (handles, host classes deriving from
   `snakehead::Object`), never the script's: the script module imports the host, so the host cannot
   import the script (C++ modules have no cycles, and a header cannot declare an entity of a
@@ -750,7 +748,7 @@ implemented and tested.
   or range shows that it fits (a constant, `len()`, `n` after `if 0 <= n < 1000:`), or in a `try`; any other is an error that names
   the argument (`Effects.converted`; `tests/rejects/host/host_noraise_int*.py`). A class whose stub has no `__init__` is made with its default constructor, which must
   report nothing.
-- **Host code never faults by `longjmp`** (SPEC.md 5.2 B4, B6, B7). **A host function raises any
+- **Host code never jumps** (SPEC.md 5.2 B4, B6, B7). **A host function raises any
   exception class** through the C API in `snakehead/host.h` (which needs no module import):
   `snakehead_host_fault("PermissionError", text, size)` names a built-in class (any of
   CPython's hierarchy the runtime has; another name is a RuntimeError) with its message, and
@@ -763,8 +761,8 @@ implemented and tested.
   object the host gives goes on as it is: what script code left uncaught under a host entry,
   handed on by a host function that ran it, keeps its traceback and chain, and the calling
   frames add theirs (`gate::run_hook`; a `@reenters` function that returns true after handing
-  the exception on lets it go on from the calling frame, `snakehead::reentry_failed`, and one
-  that hands nothing on lets the fault it reported go on as before). A host entry keeps an
+  the exception on lets it go on from the calling frame, and one that hands nothing on lets the
+  exception that left its host entry go on, `snakehead::reentry_failed`). A host entry keeps an
   exception a host function raised and the caller has not taken yet aside while it runs
   (`detail::save_host`), and what host code raised inside it that no script code took (the
   host's own implementation of a virtual, called by the host) is the entry's outcome
@@ -814,11 +812,10 @@ implemented and tested.
   removed, the test mode's check stops the program.
 - **Host calls are counted.** Generated code calls a host function (or a host class's
   non-virtual method, above) through
-  `snakehead::host_call(host::f, args)`, which counts the host functions under way; each recovery
-  record keeps the count it was pushed at. If a fault would unwind past a host function (one
-  that calls script code without being marked `@reenters`, or host code that faulted), the
-  runtime stops the program with "fatal: a fault crossed a host function" and the fault's
-  report, in release builds too (SPEC.md 5.2 I3; `tests/expect/crossing`). Host entries
+  `snakehead::host_call(host::f, args)`, which counts the host functions under way; each host
+  entry keeps the count it was opened at. An exception raised inside a host function with no host entry
+  of its own (one that calls script code without being marked `@reenters`) stops the program with "an
+  exception (IndexError) was raised where nothing can test for it", in release builds too (SPEC.md 5.2 I3; `tests/expect/crossing`). Host entries
   also count the script depth (`snakehead::script_depth()`, 0 at an idle point).
 - **No `__del__`** (SPEC.md 5.2 A6): a class defining it is rejected.
 - **`snakehead stubgen`** generates the stub from a header or a module interface unit, read by

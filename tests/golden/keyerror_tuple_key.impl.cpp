@@ -28,42 +28,85 @@ void main()
                                                                                                                                                                snakehead::Int>{1, 2},
                                                                                                                                                                1}};
     SNK_ROOTS(depth_.context(), snakehead::dict<std::pair<snakehead::Int, snakehead::Int>,
-              snakehead::Int>, snakehead::dict<std::tuple<snakehead::Int, snakehead::str, bool>,
-              snakehead::Int>);
+              snakehead::Int>, snakehead::str, snakehead::str,
+              snakehead::dict<std::tuple<snakehead::Int, snakehead::str, bool>, snakehead::Int>,
+              snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, d);
     snakehead::try_(
         [&] {
-            snakehead::print(d[std::pair<snakehead::Int, snakehead::Int>{2, 1}]);
+            SNK_FRAME(void);
+            // L8: print(d[(2, 1)])
+            snakehead::Int item_1{};
+            SNK_REQUIRE(d.item(std::pair<snakehead::Int, snakehead::Int>{2, 1}, item_1), 8);
+            snakehead::print(item_1);
+            SNK_CHECK(8);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
-            snakehead::print(snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L10: print(str(e))
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<1>(snk_roots_, tmp_1);
+            SNK_CHECK(10);
             snakehead::shadow::safe_point();
-            snakehead::print(snakehead::exception_repr(e));
+            snakehead::print(tmp_1);
+            snakehead::shadow::root<1>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<1>(snk_roots_);
+            SNK_CHECK(10);
+            snakehead::shadow::safe_point();
+            // L11: print(repr(e))
+            snakehead::str tmp_2 = snakehead::exception_repr(e);
+            snakehead::shadow::root<2>(snk_roots_, tmp_2);
+            SNK_CHECK(11);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_2);
+            snakehead::shadow::root<2>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<2>(snk_roots_);
+            SNK_CHECK(11);
             snakehead::shadow::safe_point();
         }));
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
     snakehead::dict<std::tuple<snakehead::Int, snakehead::str, bool>, snakehead::Int> d3 = snakehead::dict<std::tuple<snakehead::Int, snakehead::str, bool>, snakehead::Int>{{std::tuple<snakehead::Int,
                                                                                                                                                                               snakehead::str,
                                                                                                                                                                               bool>{1, "a", true},
                                                                                                                                                                               1}};
-    snakehead::shadow::root<1>(snk_roots_, d3);
+    snakehead::shadow::root<3>(snk_roots_, d3);
     snakehead::try_(
         [&] {
-            snakehead::print(d3[std::tuple<snakehead::Int, snakehead::str, bool>{1, "b", false}]);
+            SNK_FRAME(void);
+            // L14: print(d3[(1, "b", False)])
+            snakehead::Int item_2{};
+            SNK_REQUIRE(d3.item(std::tuple<snakehead::Int, snakehead::str, bool>{1, "b", false}, item_2),
+                        14);
+            snakehead::print(item_2);
+            SNK_CHECK(14);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
-            snakehead::print(snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L16: print(str(e))
+            snakehead::str tmp_3 = snakehead::exception_str(e);
+            snakehead::shadow::root<4>(snk_roots_, tmp_3);
+            SNK_CHECK(16);
             snakehead::shadow::safe_point();
-            snakehead::print(snakehead::exception_repr(e));
+            snakehead::print(tmp_3);
+            snakehead::shadow::root<4>(snk_roots_, tmp_3);
+            snakehead::shadow::unroot<4>(snk_roots_);
+            SNK_CHECK(16);
+            snakehead::shadow::safe_point();
+            // L17: print(repr(e))
+            snakehead::str tmp_4 = snakehead::exception_repr(e);
+            snakehead::shadow::root<5>(snk_roots_, tmp_4);
+            SNK_CHECK(17);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_4);
+            snakehead::shadow::root<5>(snk_roots_, tmp_4);
+            snakehead::shadow::unroot<5>(snk_roots_);
+            SNK_CHECK(17);
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
 }
 
 }  // namespace snk::keyerror_tuple_key

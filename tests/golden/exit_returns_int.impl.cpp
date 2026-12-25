@@ -97,11 +97,17 @@ SNK_SMALL snakehead::list<snakehead::str> Items::exit_(snakehead::BaseException*
     SNK_FRAME(snakehead::list<snakehead::str>);
     SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(this));
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::list<snakehead::str>, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     if (v != nullptr && snakehead::len(seen) != 0) {
-        seen.append(snakehead::exception_str(v));
+        // L36: self.seen.append(str(v))
+        snakehead::list<snakehead::str> snk_u = seen;
+        snakehead::shadow::root<1>(snk_roots_, snk_u);
+        snakehead::str tmp_1 = snakehead::exception_str(v);
+        snakehead::shadow::root<2>(snk_roots_, tmp_1);
+        SNK_CHECK(36);
         snakehead::shadow::safe_point();
+        snk_u.append(tmp_1);
     }
     return seen;
 }
@@ -185,7 +191,8 @@ void snk_h_top()
     SNK_ENTER();
     ::snk::exit_returns_int::t = snakehead::stored_global<Tries*>(snakehead::init(snakehead::make<Tries>(),
                                                                                   3));
-    SNK_ROOTS(depth_.context(), snakehead::str, Items*, snakehead::shadow::ErasedWide);
+    SNK_ROOTS(depth_.context(), snakehead::str, snakehead::str, Items*,
+              snakehead::shadow::ErasedWide);
     for (std::int64_t _i_1 = 0; _i_1 < 4; ) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(56);
@@ -201,9 +208,15 @@ void snk_h_top()
                     snakehead::Int tries_1 = ::snk::exit_returns_int::tries(::snk::exit_returns_int::t);
                     SNK_CHECK(58);
                     snakehead::print(tries_1);
+                    SNK_CHECK(58);
                 },
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-                    snakehead::print("out", snakehead::exception_str(e));
+                    SNK_FRAME(void);
+                    // L60: print("out", e)
+                    snakehead::str tmp_1 = snakehead::exception_str(e);
+                    SNK_CHECK(60);
+                    snakehead::print("out", tmp_1);
+                    SNK_CHECK(60);
                 }));
             SNK_PASS
         }
@@ -216,6 +229,7 @@ void snk_h_top()
     snakehead::print(text_1);
     snakehead::shadow::root<0>(snk_roots_, text_1);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(61);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -224,22 +238,31 @@ void snk_h_top()
             SNK_CHECK(63);
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
-            snakehead::print("out", snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L65: print("out", e)
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<1>(snk_roots_, tmp_2);
+            SNK_CHECK(65);
+            snakehead::shadow::safe_point();
+            snakehead::print("out", tmp_2);
+            snakehead::shadow::root<1>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<1>(snk_roots_);
+            SNK_CHECK(65);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
     // L66: items = Items()
     Items* items_1 = snakehead::init_rooted(snakehead::make<Items>());
-    snakehead::shadow::root<1>(snk_roots_, items_1);
+    snakehead::shadow::root<2>(snk_roots_, items_1);
     SNK_CHECK(66);
     snakehead::shadow::safe_point();
     ::snk::exit_returns_int::items = snakehead::stored_global<Items*>(items_1);
-    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(66);
     ::snk::exit_returns_int::items->seen.append("first");
     {
         auto&& snk_held_2 = ::snk::exit_returns_int::items;
-        snakehead::shadow::root<2>(snk_roots_, snk_held_2);
+        snakehead::shadow::root<3>(snk_roots_, snk_held_2);
         snakehead::with_(snk_fn_, 68, snk_held_2, [&](void) {
             SNK_FRAME(void);
             // L69: raise OSError("second")
@@ -249,6 +272,7 @@ void snk_h_top()
     }
     SNK_PASS
     snakehead::print(::snk::exit_returns_int::items->seen);
+    SNK_CHECK(70);
     snakehead::shadow::safe_point();
 }
 

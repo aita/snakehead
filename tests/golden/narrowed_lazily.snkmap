@@ -34,14 +34,14 @@ f 127 136 46 loc
 139 11 cur: N | None = None
 149 14 g: N | None = None
 151 30 print(lazy(), lazy(), lazy_g())
-164 31 if g is None:
-165 32 g = N(8)
-168 33 if g is not None:
-169 34 print(g.k)
-172 35 C.cur = None
-173 36 if C.cur is None:
-174 37 C.cur = N(9)
-178 38 print(C.cur.k)
-182 62 print(loc(None), H().f())
-f 140 193 1 <module>
-196 11 cur: N | None = None
+165 31 if g is None:
+166 32 g = N(8)
+169 33 if g is not None:
+170 34 print(g.k)
+174 35 C.cur = None
+175 36 if C.cur is None:
+176 37 C.cur = N(9)
+180 38 print(C.cur.k)
+185 62 print(loc(None), H().f())
+f 140 197 1 <module>
+200 11 cur: N | None = None

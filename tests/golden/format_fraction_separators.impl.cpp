@@ -48,10 +48,12 @@ void main()
                                        snakehead::format_float(x, ".3_%"), " ",
                                        snakehead::format_float(x, "._"), " ",
                                        snakehead::format_float(x, ".12,")));
+    SNK_CHECK(9);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::format(snakehead::format_float(x, ".>20.1f"), " ",
                                        snakehead::format_int(5, ".>6"), " ",
                                        snakehead::format_str("ab", ".<5")));
+    SNK_CHECK(10);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_1 = [] {
@@ -89,6 +91,7 @@ void main()
             snakehead::shadow::root<1>(snk_roots_, spec);
             snakehead::shadow::unroot<2>(snk_roots_);
             snakehead::shadow::unroot<3>(snk_roots_);
+            SNK_CHECK(12);
         }
     }
 }

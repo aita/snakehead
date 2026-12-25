@@ -315,7 +315,10 @@ void read(::snk::threading::Event* stop)
                 SNK_SAFEPOINT(58);
                 if (!snakehead::py_eq(snakehead::load(x->twice),
                                       snakehead::list<snakehead::Int>{snakehead::load(x->n), snakehead::load(x->n)})) {
-                    snakehead::load_global(::snk::threads_globals::bad).append(snakehead::format(snakehead::load(x->n)));
+                    // L60: bad.append(f"{x.n}")
+                    snakehead::str value_1 = snakehead::format(snakehead::load(x->n));
+                    SNK_CHECK(60);
+                    snakehead::load_global(::snk::threads_globals::bad).append(value_1);
                 }
             }
         }
@@ -455,6 +458,7 @@ void main()
                      snakehead::load(snakehead::load_global(::snk::threads_globals::cur)->n),
                      snakehead::load(snakehead::load_global(::snk::threads_globals::held)->n),
                      snakehead::load_global(::snk::threads_globals::count));
+    SNK_CHECK(76);
     snakehead::shadow::safe_point();
 }
 

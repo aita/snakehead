@@ -109,7 +109,7 @@ snakehead::str failing(double x, snakehead::Int how)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     snakehead::str result = {};
-    SNK_ROOTS(depth_.context(), decltype(how), snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(how), snakehead::str, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, how);
     snakehead::shadow::root<1>(snk_roots_, result);
     snakehead::try_(
@@ -164,13 +164,23 @@ snakehead::str failing(double x, snakehead::Int how)
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::OverflowError>([&](snakehead::Exception* e) {
-            snakehead::shadow::root<1>(snk_roots_,
-                                       result = snakehead::format(snakehead::type_attr_name(snakehead::type_of(e)), ": ", snakehead::exception_str(e)));
+            SNK_FRAME(void);
+            // L43: return type(e).__name__ + ": " + str(e)
+            snakehead::str tmp_6 = snakehead::type_attr_name(snakehead::type_of(e));
+            snakehead::shadow::root<2>(snk_roots_, tmp_6);
+            snakehead::shadow::safe_point();
+            snakehead::str tmp_7 = snakehead::exception_str(e);
+            snakehead::shadow::root<3>(snk_roots_, tmp_7);
+            SNK_CHECK(43);
+            snakehead::shadow::safe_point();
+            snakehead::shadow::root<1>(snk_roots_, result = snakehead::format(tmp_6, ": ", tmp_7));
+            snakehead::shadow::root<2>(snk_roots_, tmp_6);
+            snakehead::shadow::root<3>(snk_roots_, tmp_7);
+            snakehead::shadow::unroot<2>(snk_roots_);
+            snakehead::shadow::unroot<3>(snk_roots_);
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
     return result;
 }
 
@@ -224,8 +234,10 @@ snakehead::list<double> values()
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(48);
             // L49: p = 2.0**power
+            double value_1{};
+            SNK_REQUIRE(snakehead::to_float(power, value_1), 49);
             double fpow_1{};
-            SNK_REQUIRE(snakehead::fpow(2.0, snakehead::to_float(power), fpow_1), 49);
+            SNK_REQUIRE(snakehead::fpow(2.0, value_1, fpow_1), 49);
             double p = fpow_1;
             // L50: out += [p, math.nextafter(p, 0.0), math.nextafter(p, math.inf), p + 0.5, p * 1.5]
             double nextafter_1 = ::snk::math::nextafter(p, 0.0, std::variant<snakehead::Int,
@@ -317,6 +329,7 @@ void main()
             snakehead::shadow::unroot<1>(snk_roots_);
             snakehead::shadow::unroot<2>(snk_roots_);
             snakehead::shadow::unroot<3>(snk_roots_);
+            SNK_CHECK(61);
         }
     }
 }

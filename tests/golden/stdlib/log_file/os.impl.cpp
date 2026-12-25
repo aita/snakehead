@@ -1442,8 +1442,8 @@ void makedirs(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> na
                                     snakehead::str>{std::in_place_index<1>, head}, 511, exist_ok);
                 SNK_CHECK(114);
             },
-            snakehead::quiet(snakehead::except<snakehead::FileExistsError>([&](snakehead::FileExistsError*) {
-            })));
+            snakehead::except<snakehead::FileExistsError>([&](snakehead::FileExistsError*) {
+            }));
         SNK_PASS
         if (tail == ::snk::os::path::curdir) {
             return;

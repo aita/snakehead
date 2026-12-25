@@ -11,33 +11,33 @@ file format_spec_checks.impl.cpp format_spec_checks.py
 61 11 return f"{'ab':{spec}}"
 73 12 return f"{True:{spec}}"
 l 31 82
-84 14 return str(e)
-l 83 86
-88 16 return str(e)
-l 87 90
-93 5 try:
-f 20 96 4 one
-99 19 def mix(h: int, r: str) -> int:
-105 20 return (h * 31 + sum([ord(c) * (j + 1) for j, c in enumerate(r)])) & 0xFFFFFFFF
-f 100 135 19 mix
-138 23 def main() -> None:
-151 24 for spec in [",s", "+,", " ", "#_", "z.3", "._", ".,_", ",_", ",.3y", "é", "\t", ".3,n", "c,", "+c"]:
-177 25 print(spec, [one(k, spec) for k in range(4)])
-199 26 n = 0
-201 27 h1 = 0
-203 28 for a in ["", "="]:
-210 29 for s in ["", "+", " "]:
-217 30 for z in ["", "z"]:
-224 31 for h in ["", "#"]:
-231 32 for w in ["", "07"]:
-239 33 for g in ["", ",", "_", ",,", "_,", ",_"]:
-251 34 for p in ["", ".3", ".", "._"]:
-263 35 for t in ["", "d", "x", "c", "n", "s", "f", "%", "y", "ss", "é"]:
-287 36 for k in range(4):
-295 37 r = one(k, a + s + z + h + w + g + p + t)
-314 38 n += 1
-316 39 h1 = mix(h1, r)
-337 40 print(n, h1)
-f 139 341 23 main
-344 43 main()
-f 345 352 1 <module>
+86 14 return str(e)
+l 83 91
+95 16 return str(e)
+l 92 100
+101 5 try:
+f 20 103 4 one
+106 19 def mix(h: int, r: str) -> int:
+112 20 return (h * 31 + sum([ord(c) * (j + 1) for j, c in enumerate(r)])) & 0xFFFFFFFF
+f 107 142 19 mix
+145 23 def main() -> None:
+158 24 for spec in [",s", "+,", " ", "#_", "z.3", "._", ".,_", ",_", ",.3y", "é", "\t", ".3,n", "c,", "+c"]:
+184 25 print(spec, [one(k, spec) for k in range(4)])
+207 26 n = 0
+209 27 h1 = 0
+211 28 for a in ["", "="]:
+218 29 for s in ["", "+", " "]:
+225 30 for z in ["", "z"]:
+232 31 for h in ["", "#"]:
+239 32 for w in ["", "07"]:
+247 33 for g in ["", ",", "_", ",,", "_,", ",_"]:
+259 34 for p in ["", ".3", ".", "._"]:
+271 35 for t in ["", "d", "x", "c", "n", "s", "f", "%", "y", "ss", "é"]:
+295 36 for k in range(4):
+303 37 r = one(k, a + s + z + h + w + g + p + t)
+322 38 n += 1
+324 39 h1 = mix(h1, r)
+345 40 print(n, h1)
+f 146 350 23 main
+353 43 main()
+f 354 361 1 <module>

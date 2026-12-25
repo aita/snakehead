@@ -20,7 +20,9 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "bytearray_repr_quotes.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::bytes);
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, snakehead::bytes, snakehead::bytes,
+              snakehead::bytearray, snakehead::bytes, snakehead::str, snakehead::bytes,
+              snakehead::str, snakehead::bytes);
     {
         auto&& snk_held_1 = snakehead::list<snakehead::bytes>{snakehead::bytes_literal<"'">(),
                                                               snakehead::bytes_literal<"\"">(),
@@ -39,11 +41,39 @@ void snk_h_top()
             ::snk::bytearray_repr_quotes::b = b_item_1;
             SNK_SAFEPOINT(3);
             ::snk::bytearray_repr_quotes::snk_h_set_b = true;
-            snakehead::print(::snk::bytearray_repr_quotes::b,
-                             snakehead::bytearray::of_view(::snk::bytearray_repr_quotes::b),
-                             snakehead::str(repr_text(snakehead::bytearray::of_view(::snk::bytearray_repr_quotes::b))),
-                             snakehead::format(snakehead::bytearray::of_view(::snk::bytearray_repr_quotes::b)),
-                             snakehead::list<snakehead::bytearray>{snakehead::bytearray::of_view(::snk::bytearray_repr_quotes::b)});
+            // L4: print(b, bytearray(b), repr(bytearray(b)), f"{bytearray(b)}", [bytearray(b)])
+            snakehead::bytes b_1 = ::snk::bytearray_repr_quotes::b;
+            snakehead::shadow::root<2>(snk_roots_, b_1);
+            snakehead::bytes b_2 = ::snk::bytearray_repr_quotes::b;
+            snakehead::bytearray snk_u = snakehead::bytearray::of_view(b_2);
+            snakehead::shadow::root<3>(snk_roots_, snk_u);
+            snakehead::bytes b_3 = ::snk::bytearray_repr_quotes::b;
+            snakehead::shadow::root<4>(snk_roots_, b_3);
+            snakehead::str snk_u_1 = snakehead::str(repr_text(snakehead::bytearray::of_view(b_3)));
+            snakehead::shadow::root<5>(snk_roots_, snk_u_1);
+            snakehead::shadow::root<4>(snk_roots_, b_3);
+            snakehead::shadow::unroot<4>(snk_roots_);
+            snakehead::bytes b_4 = ::snk::bytearray_repr_quotes::b;
+            snakehead::shadow::root<6>(snk_roots_, b_4);
+            snakehead::str snk_u_2 = snakehead::format(snakehead::bytearray::of_view(b_4));
+            snakehead::shadow::root<7>(snk_roots_, snk_u_2);
+            snakehead::shadow::root<6>(snk_roots_, b_4);
+            snakehead::shadow::unroot<6>(snk_roots_);
+            snakehead::bytes b_5 = ::snk::bytearray_repr_quotes::b;
+            snakehead::shadow::root<8>(snk_roots_, b_5);
+            snakehead::print(b_1, snk_u, snk_u_1, snk_u_2,
+                             snakehead::list<snakehead::bytearray>{snakehead::bytearray::of_view(b_5)});
+            snakehead::shadow::root<2>(snk_roots_, b_1);
+            snakehead::shadow::root<8>(snk_roots_, b_5);
+            snakehead::shadow::root<3>(snk_roots_, snk_u);
+            snakehead::shadow::root<5>(snk_roots_, snk_u_1);
+            snakehead::shadow::root<7>(snk_roots_, snk_u_2);
+            snakehead::shadow::unroot<2>(snk_roots_);
+            snakehead::shadow::unroot<8>(snk_roots_);
+            snakehead::shadow::unroot<3>(snk_roots_);
+            snakehead::shadow::unroot<5>(snk_roots_);
+            snakehead::shadow::unroot<7>(snk_roots_);
+            SNK_CHECK(4);
         }
     }
 }

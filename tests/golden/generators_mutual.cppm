@@ -102,6 +102,7 @@ struct walk_item final : snakehead::Generator<snakehead::str, snakehead::NoneTyp
     Item* it = nullptr;
     snakehead::Int depth;
     Group* g = nullptr;
+    snakehead::str value_1;
     snakehead::list<Group*> g_seq_1;
     snakehead::iterator_of<snakehead::list<Group*>> g_it_1;
     ::snk::generators_mutual::walk_group* inner_1 = nullptr;
@@ -126,6 +127,7 @@ struct walk_group final : snakehead::Generator<snakehead::str, snakehead::NoneTy
     snakehead::Int depth;
     Item* it = nullptr;
     snakehead::str line;
+    snakehead::str value_1;
     snakehead::list<Item*> it_seq_1;
     snakehead::iterator_of<snakehead::list<Item*>> it_it_1;
     int tstate_1 = 0;
@@ -140,9 +142,6 @@ struct walk_group final : snakehead::Generator<snakehead::str, snakehead::NoneTy
 
     // L31: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::str& out);
-
-    // L31: finally: (when an error that stays a fault unwinds the try)
-    void finally_1();
 
     // L34: for: the body, to its next yield (false when it ends)
     bool body_2(snakehead::str& out);

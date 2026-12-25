@@ -192,7 +192,10 @@ const snakehead::Descriptor Grade::descriptor{"Grade", nullptr, &Grade::gc_type,
 // (the __repr__ @dataclass generates)
 snakehead::str Marked::repr_() const
 {
-    return snakehead::format("Marked(at=", at.repr_(), ", rank=", rank, ")");
+    const auto snk_h_text_at = at.repr_();
+    if (snakehead::raised())
+        return snakehead::str();
+    return snakehead::format("Marked(at=", snk_h_text_at, ", rank=", rank, ")");
 }
 
 // (the __eq__ @dataclass generates)
@@ -300,8 +303,10 @@ void main()
     snakehead::print(p, q, norm1_1, q.y);
     snakehead::shadow::root<7>(snk_roots_, p);
     snakehead::shadow::root<8>(snk_roots_, q);
+    SNK_CHECK(42);
     snakehead::shadow::safe_point();
     snakehead::print(p.x, p.y, p.y, 2);
+    SNK_CHECK(43);
     snakehead::shadow::safe_point();
     auto snk_held_1 = as_tuple_(p);
     snakehead::shadow::root<9>(snk_roots_, snk_held_1);
@@ -309,6 +314,7 @@ void main()
     snakehead::shadow::safe_point();
     auto& [x, y] = snk_held_1;
     snakehead::print(x + y);
+    SNK_CHECK(45);
     snakehead::shadow::safe_point();
     snakehead::print(p.eq_(Point{3, -4}), !p.eq_(q), p.lt_(q), q.lt_(p), p.le_(p), q.ge_(p),
                      p.gt_(q));
@@ -316,6 +322,7 @@ void main()
     snakehead::shadow::root<8>(snk_roots_, q);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::named_tuples::shift(p, 2), Point{p.x, 9});
+    SNK_CHECK(47);
     snakehead::shadow::safe_point();
     snakehead::list<Point> points{Point{2, 1}, Point{1, 5}, Point{2, 0}};
     snakehead::shadow::root<10>(snk_roots_, points);
@@ -336,6 +343,7 @@ void main()
                      snakehead::init_rooted(grade_obj.make(), "math", 3)->lt_(snakehead::init_rooted(grade_obj_1.make(), "math", 4)),
                      snakehead::init_rooted(grade_obj_2.make(), "art", 9)->gt_(snakehead::init_rooted(grade_obj_3.make(), "math", 1)));
     snakehead::shadow::root<11>(snk_roots_, total);
+    SNK_CHECK(52);
     snakehead::shadow::safe_point();
     snakehead::set<Point> seen = snakehead::set<Point>{p, Point{3, -4}, q};
     snakehead::shadow::root<14>(snk_roots_, seen);
@@ -352,6 +360,7 @@ void main()
     snakehead::print(best);
     snakehead::shadow::root<15>(snk_roots_, best);
     snakehead::shadow::unroot<15>(snk_roots_);
+    SNK_CHECK(57);
     snakehead::shadow::safe_point();
     Person* ann = snakehead::init_rooted(person_obj.make(), "Ann", 31,
                                          snakehead::list<snakehead::str>{"a"});
@@ -361,6 +370,7 @@ void main()
     snakehead::print(ann, ann->name,
                      ann->eq_(snakehead::init_rooted(person_obj_1.make(), "Ann", 31, snakehead::list<snakehead::str>{"a", "b"})));
     snakehead::shadow::root<16>(snk_roots_, ann);
+    SNK_CHECK(60);
     snakehead::shadow::safe_point();
     Person* older = snakehead::init_rooted(person_obj_2.make(), ann->name, 32, ann->tags);
     snakehead::shadow::root<17>(snk_roots_, older);
@@ -369,12 +379,14 @@ void main()
     snakehead::shadow::root<16>(snk_roots_, ann);
     snakehead::shadow::unroot<16>(snk_roots_);
     snakehead::shadow::unroot<17>(snk_roots_);
+    SNK_CHECK(62);
     snakehead::shadow::safe_point();
     Marked m{Point{1, 2}, 1};
     snakehead::shadow::root<18>(snk_roots_, m);
     snakehead::print(m, m.lt_(Marked{Point{1, 3}, 0}), m.ge_(Marked{Point{1, 2}, 1}),
                      m.eq_(Marked{Point{1, 2}, 1}));
     snakehead::shadow::root<18>(snk_roots_, m);
+    SNK_CHECK(64);
     snakehead::shadow::safe_point();
     snakehead::set<Marked> marks = snakehead::set<Marked>{m, Marked{Point{1, 2}, 1}, Marked{q, 0}};
     snakehead::shadow::root<19>(snk_roots_, marks);

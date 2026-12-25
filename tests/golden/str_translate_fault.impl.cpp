@@ -54,6 +54,7 @@ void main()
     snakehead::print(tmp_1);
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(10);
     snakehead::shadow::safe_point();
     // L11: print("xyz".translate(table(0x110000)))
     snakehead::dict<snakehead::Int, snakehead::Int> table_2 = ::snk::str_translate_fault::table(1114112);
@@ -65,6 +66,7 @@ void main()
     snakehead::print(tmp_2);
     snakehead::shadow::root<2>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(11);
     snakehead::shadow::safe_point();
 }
 

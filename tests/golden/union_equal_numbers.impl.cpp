@@ -40,11 +40,11 @@ snakehead::Int where(std::variant<double, snakehead::Int, snakehead::str> v)
             snakehead::shadow::safe_point();
             snakehead::shadow::root<1>(snk_roots_, result = tmp_1);
         },
-        snakehead::quiet(snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
+        snakehead::except<snakehead::ValueError>([&](snakehead::ValueError*) {
             snakehead::shadow::root<1>(snk_roots_, result = -1);
-        })));
+        }));
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::onward_if_raised();
+    snakehead::expect_none_left();
     snakehead::shadow::safe_point();
     return result;
 }
@@ -65,7 +65,7 @@ void snk_h_top()
                                                                                                                     snakehead::Int,
                                                                                                                     snakehead::str>{std::in_place_index<0>, 2.0});
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int,
-              snakehead::Int);
+              snakehead::Int, snakehead::str);
     snakehead::print(snakehead::py_contains(::snk::union_equal_numbers::xs, std::variant<double, snakehead::Int, snakehead::str>{std::in_place_index<1>, 2}),
                      snakehead::py_contains(::snk::union_equal_numbers::xs, std::variant<double, snakehead::Int, snakehead::str>{std::in_place_index<0>, 1.0}),
                      snakehead::py_contains(::snk::union_equal_numbers::xs, std::variant<double, snakehead::Int, snakehead::str>{std::in_place_index<2>, "3"}),
@@ -78,6 +78,7 @@ void snk_h_top()
                      snakehead::py_count(::snk::union_equal_numbers::xs, std::variant<double, snakehead::Int, snakehead::str>{std::in_place_index<0>, 1.0}),
                      snakehead::py_count(::snk::union_equal_numbers::xs, ::snk::union_equal_numbers::two),
                      snakehead::py_count(::snk::union_equal_numbers::xs, ::snk::union_equal_numbers::tf));
+    SNK_CHECK(7);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::py_eq(::snk::union_equal_numbers::two, ::snk::union_equal_numbers::tf),
                      snakehead::py_eq(::snk::union_equal_numbers::two, std::variant<double, snakehead::Int, snakehead::str>{std::in_place_index<0>, 2.0}),
@@ -125,6 +126,7 @@ void snk_h_top()
     snakehead::shadow::root<2>(snk_roots_, where_3);
     snakehead::shadow::root<3>(snk_roots_, where_4);
     snakehead::shadow::root<4>(snk_roots_, where_5);
+    SNK_CHECK(20);
     snakehead::shadow::safe_point();
     ::snk::union_equal_numbers::zs = snakehead::stored_global<snakehead::list<std::variant<double, snakehead::Int, snakehead::str>>>(::snk::union_equal_numbers::xs.copy());
     snakehead::shadow::safe_point();
@@ -141,12 +143,21 @@ void snk_h_top()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-            snakehead::print(snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L26: print(e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<5>(snk_roots_, tmp_1);
+            SNK_CHECK(26);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_1);
+            snakehead::shadow::root<5>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<5>(snk_roots_);
+            SNK_CHECK(26);
             snakehead::shadow::safe_point();
         }));
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
     snakehead::print(::snk::union_equal_numbers::zs);
+    SNK_CHECK(27);
     snakehead::shadow::safe_point();
     ::snk::union_equal_numbers::o = snakehead::stored_global<std::variant<double, snakehead::Int, std::monostate>>(std::variant<double,
                                                                                                                    snakehead::Int,
@@ -168,12 +179,13 @@ void snk_h_top()
     snakehead::print(snakehead::py_eq(::snk::union_equal_numbers::big, ::snk::union_equal_numbers::fl),
                      snakehead::py_count(snakehead::list<std::variant<double, snakehead::Int>>{::snk::union_equal_numbers::big}, ::snk::union_equal_numbers::fl),
                      snakehead::py_count(snakehead::list<std::variant<double, snakehead::Int>>{::snk::union_equal_numbers::fl}, ::snk::union_equal_numbers::big));
+    SNK_CHECK(33);
     snakehead::shadow::safe_point();
     // L34: nan = float("nan")
-    double tmp_1 = snakehead::parse_float("nan");
+    double tmp_2 = snakehead::parse_float("nan");
     SNK_CHECK(34);
     snakehead::shadow::safe_point();
-    ::snk::union_equal_numbers::nan = tmp_1;
+    ::snk::union_equal_numbers::nan = tmp_2;
     SNK_CHECK(34);
     ::snk::union_equal_numbers::ns = snakehead::stored_global<snakehead::list<std::variant<double, snakehead::Int, snakehead::str>>>(snakehead::list<std::variant<double,
                                                                                                                                      snakehead::Int,
@@ -181,6 +193,7 @@ void snk_h_top()
     snakehead::print(snakehead::py_count(::snk::union_equal_numbers::ns, std::variant<double,
                                          snakehead::Int,
                                          snakehead::str>{std::in_place_index<0>, 1.0}));
+    SNK_CHECK(36);
     snakehead::shadow::safe_point();
 }
 

@@ -97,6 +97,7 @@ void snk_h_top()
     SNK_CHECK(16);
     snakehead::print(tmp_1, ::snk::dynamic_type_values::t);
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    SNK_CHECK(16);
     snakehead::shadow::safe_point();
     // L17: print(type(Q(1)) is t, t == Q, t is P)
     bool tmp_2 = snakehead::dyn::as_bool(snakehead::dyn::run(snakehead::dyn::Op(21), "",
@@ -114,9 +115,11 @@ void snk_h_top()
     snakehead::shadow::root<2>(snk_roots_, make_1);
     SNK_CHECK(18);
     snakehead::print(make_1->x);
+    SNK_CHECK(18);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(&P::descriptor),
                                                                     snakehead::box(&Q::descriptor)}));
+    SNK_CHECK(19);
     snakehead::shadow::safe_point();
     // L20: d = {P: 1, Q: 2}
     snakehead::Any tmp_4 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of",
@@ -134,6 +137,7 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     snakehead::print(tmp_5);
     snakehead::shadow::root<4>(snk_roots_, tmp_5);
+    SNK_CHECK(21);
     snakehead::shadow::safe_point();
     // L22: print(hasattr(t, "nothing"))
     snakehead::Any tmp_6 = snakehead::dyn::run(snakehead::dyn::Op(49), "hasattr",
@@ -148,6 +152,7 @@ void snk_h_top()
     snakehead::print(tmp_6);
     snakehead::shadow::root<5>(snk_roots_, tmp_6);
     snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(22);
     snakehead::shadow::safe_point();
 }
 

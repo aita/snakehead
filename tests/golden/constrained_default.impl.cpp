@@ -41,6 +41,7 @@ void main()
     snakehead::shadow::root<1>(snk_roots_, scale_2);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(14);
     snakehead::shadow::safe_point();
     // L15: print(shift(1, 2), shift(1.5, 2.0, 2), shift(2, 3, label="t"))
     snakehead::Int shift_1 = ::snk::constrained_default::shift<snakehead::Int>(1, 2, 1, "s");
@@ -50,6 +51,7 @@ void main()
     snakehead::Int shift_3 = ::snk::constrained_default::shift<snakehead::Int>(2, 3, 1, "t");
     SNK_CHECK(15);
     snakehead::print(shift_1, shift_2, shift_3);
+    SNK_CHECK(15);
     snakehead::shadow::safe_point();
 }
 

@@ -16,14 +16,14 @@ _siftup_objects: may raise IndexError, ValueError, RuntimeError; may allocate: l
 [../../stdlib/bisect.py]
 bisect_right: may raise ValueError, IndexError; may allocate: line 42 makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates
 bisect_left: may raise ValueError, IndexError; may allocate: line 68 makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates
-insort_right: may raise ValueError, IndexError; may allocate: line 88 calls bisect_right, which makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates (line 42)
-insort_left: may raise ValueError, IndexError; may allocate: line 103 calls bisect_left, which makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates (line 68)
+insort_right: may raise OverflowError, ValueError, IndexError; may allocate: line 88 calls bisect_right, which makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates (line 42)
+insort_left: may raise OverflowError, ValueError, IndexError; may allocate: line 103 calls bisect_left, which makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates (line 68)
 bisect: may raise ValueError, IndexError; may allocate: line 120 calls bisect_right, which makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates (line 42)
-insort: may raise ValueError, IndexError; may allocate: line 135 calls insort_right, which calls bisect_right, which makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates (line 42)
+insort: may raise OverflowError, ValueError, IndexError; may allocate: line 135 calls insort_right, which calls bisect_right, which makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates (line 42)
 _bisect_right_objects: may raise ValueError, IndexError; may allocate: line 143 makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates
 _bisect_left_objects: may raise ValueError, IndexError; may allocate: line 156 makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates
-_insort_right_objects: may raise ValueError, IndexError; may allocate: line 165 calls _bisect_right_objects, which makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates (line 143)
-_insort_left_objects: may raise ValueError, IndexError; may allocate: line 169 calls _bisect_left_objects, which makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates (line 156)
+_insort_right_objects: may raise OverflowError, ValueError, IndexError; may allocate: line 165 calls _bisect_right_objects, which makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates (line 143)
+_insort_left_objects: may raise OverflowError, ValueError, IndexError; may allocate: line 169 calls _bisect_left_objects, which makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates (line 156)
 [std_heapq_objects.py]
 Job.__init__: noraise; noalloc
 Job.__repr__: noraise; may allocate: line 16 allocates a str
@@ -31,8 +31,8 @@ Job.__lt__: may raise ValueError; noalloc
 Queue.__init__: noraise; may allocate: line 32 allocates a list
 Queue.push: may raise IndexError, ValueError, RuntimeError; may allocate: line 35 makes a function value, which allocates
 Queue.pop: may raise IndexError, ValueError, RuntimeError; may allocate: line 38 makes a function value, which allocates
-$init: may raise ValueError, IndexError, RuntimeError; may allocate: line 41 allocates a Queue object (it escapes: stored in a module variable at line 41)
-$start: may raise ValueError, IndexError, RuntimeError; may allocate: line 5 calls $init, which allocates a Queue object (it escapes: stored in a module variable at line 41) (line 41)
+$init: may raise NameError, ValueError, IndexError, RuntimeError, OverflowError; may allocate: line 41 allocates a Queue object (it escapes: stored in a module variable at line 41)
+$start: may raise NameError, ValueError, IndexError, RuntimeError, OverflowError; may allocate: line 5 calls $init, which allocates a Queue object (it escapes: stored in a module variable at line 41) (line 41)
 lambda (line 47): may raise ValueError; noalloc
 lambda (line 50): may raise ValueError; noalloc
 lambda (line 51): may raise ValueError; noalloc

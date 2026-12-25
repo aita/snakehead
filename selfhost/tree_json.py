@@ -340,7 +340,7 @@ def stmt_node(r: Reader, tag: str) -> StmtDesc:
         r.expect("[")
         while not r.accept("]"):
             r.expect("[")
-            excepts.append(ExceptClause(r.strings(), r.optional_string(), r.boolean(), read_stmts(r)))
+            excepts.append(ExceptClause(r.strings(), r.optional_string(), read_stmts(r)))
             r.expect("]")
         otherwise = None if r.null() else read_stmts(r)
         return TryGuard(body, excepts, otherwise, None if r.null() else read_stmts(r))

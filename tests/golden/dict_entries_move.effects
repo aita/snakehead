@@ -1,4 +1,4 @@
 churn: may raise IndexError, KeyError, ValueError; may allocate: line 6 allocates a list
 again: may raise IndexError, KeyError, ValueError; may allocate: line 28 makes an int that has no range (`d.pop(k)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
-$init: may raise IndexError, KeyError, ValueError, RuntimeError; may allocate: line 34 allocates a list
-$start: may raise IndexError, KeyError, ValueError, RuntimeError; may allocate: line 34 calls $init, which allocates a list (line 34)
+$init: may raise NameError, IndexError, KeyError, ValueError, RuntimeError; may allocate: line 34 allocates a list
+$start: may raise NameError, IndexError, KeyError, ValueError, RuntimeError; may allocate: line 34 calls $init, which allocates a list (line 34)

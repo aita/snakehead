@@ -210,6 +210,7 @@ void main()
     SNK_CHECK(55);
     snakehead::print(held_1, ::snk::gc::isenabled());
     snakehead::shadow::root<2>(snk_roots_, held_1);
+    SNK_CHECK(55);
     snakehead::shadow::safe_point();
     ::snk::gc::disable();
     ::snk::gc::disable();
@@ -235,6 +236,7 @@ void main()
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::print(snk_u_2, snk_h_sum_of_comp_62_26);
     snakehead::shadow::root<3>(snk_roots_, snk_h_sum_of_comp_62_26);
+    SNK_CHECK(62);
     snakehead::shadow::safe_point();
     ::snk::gc::enable();
     // L64: print(isenabled(), churn(50000))
@@ -242,6 +244,7 @@ void main()
     snakehead::Int churn_1 = ::snk::gc_module::churn(50000);
     SNK_CHECK(64);
     snakehead::print(snk_u_3, churn_1);
+    SNK_CHECK(64);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_1 = snakehead::list<snakehead::Int>{-1, 3};
@@ -257,7 +260,12 @@ void main()
                     SNK_CHECK(67);
                 },
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-                    snakehead::print("ValueError:", snakehead::exception_str(e));
+                    SNK_FRAME(void);
+                    // L69: print("ValueError:", e)
+                    snakehead::str tmp_1 = snakehead::exception_str(e);
+                    SNK_CHECK(69);
+                    snakehead::print("ValueError:", tmp_1);
+                    SNK_CHECK(69);
                 }));
             SNK_PASS
         }

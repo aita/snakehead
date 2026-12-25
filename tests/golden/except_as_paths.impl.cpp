@@ -89,22 +89,32 @@ void assigned_each_pass(snakehead::list<snakehead::str> words)
         SNK_SAFEPOINT(28);
         snakehead::ValueError* e = snakehead::exception_with<snakehead::ValueError>(snakehead::box("before " + w));
         snakehead::shadow::root<2>(snk_roots_, e);
-        snakehead::print(snakehead::exception_str(e));
+        // L30: print(e)
+        snakehead::str tmp_1 = snakehead::exception_str(e);
         snakehead::shadow::root<2>(snk_roots_, e);
+        SNK_CHECK(30);
+        snakehead::print(tmp_1);
+        SNK_CHECK(30);
         snakehead::try_(
             [&] {
                 SNK_FRAME(void);
                 // L32: print(int(w))
-                snakehead::Int tmp_1 = snakehead::parse_int(w);
+                snakehead::Int tmp_2 = snakehead::parse_int(w);
                 snakehead::shadow::root<1>(snk_roots_, w);
                 SNK_CHECK(32);
-                snakehead::print(tmp_1);
+                snakehead::print(tmp_2);
+                SNK_CHECK(32);
             },
             snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-                snakehead::print("caught", snakehead::exception_str(e));
+                SNK_FRAME(void);
+                // L34: print("caught", e)
+                snakehead::str tmp_3 = snakehead::exception_str(e);
+                SNK_CHECK(34);
+                snakehead::print("caught", tmp_3);
+                SNK_CHECK(34);
             }));
         snakehead::shadow::unroot<2>(snk_roots_);
-        snakehead::onward_if_raised();
+        SNK_PASS
     }
 }
 
@@ -187,6 +197,7 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     snakehead::print(quiet_1);
     snakehead::shadow::root<2>(snk_roots_, quiet_1);
+    SNK_CHECK(52);
     snakehead::shadow::safe_point();
     // L53: print(swallowed(Node(5)), swallowed(None))
     snakehead::Int swallowed_1 = ::snk::except_as_paths::swallowed(snakehead::init(node_obj_1.make(),
@@ -198,6 +209,7 @@ void snk_h_top()
     SNK_CHECK(53);
     snakehead::print(swallowed_1, swallowed_2);
     snakehead::shadow::root<3>(snk_roots_, swallowed_1);
+    SNK_CHECK(53);
     snakehead::shadow::safe_point();
 }
 

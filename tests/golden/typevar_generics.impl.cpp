@@ -62,6 +62,7 @@ SNK_SMALL snakehead::str _decorated_show(snakehead::Int a, snakehead::str b)
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
     snakehead::print(a, b);
+    SNK_CHECK(76);
     return b;
 }
 
@@ -112,6 +113,7 @@ void main()
     double double_2 = ::snk::typevar_generics::double_<double>(1.5);
     SNK_CHECK(83);
     snakehead::print(first_1, first_2, swap_1, double_1, double_2);
+    SNK_CHECK(83);
     snakehead::shadow::safe_point();
     // L84: print(named(Dog("rex")).name, joined("a", "b"), joined(b"a", b"b"))
     Dog* named_1 = ::snk::typevar_generics::named<Dog*>(snakehead::init(snakehead::make<Dog>(),
@@ -134,6 +136,7 @@ void main()
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(84);
     snakehead::shadow::safe_point();
     Box<snakehead::Int>* b = snakehead::init(box_obj.make(), 3);
     snakehead::shadow::root<6>(snk_roots_, b);
@@ -144,11 +147,13 @@ void main()
                      snakehead::init(named_obj.make(), "n")->get(),
                      snakehead::init(named_obj_1.make(), 1)->label());
     snakehead::shadow::unroot<6>(snk_roots_);
+    SNK_CHECK(86);
     snakehead::shadow::safe_point();
     // L87: print(show(1, "z"))
     snakehead::str show_1 = ::snk::typevar_generics::show(1, "z");
     SNK_CHECK(87);
     snakehead::print(show_1);
+    SNK_CHECK(87);
     snakehead::shadow::safe_point();
 }
 

@@ -9,7 +9,7 @@ class Bad(Exception): heap
 class Wrap(Exception): heap
   field n: int
   def __init__(e: Exception, n: int) -> None: may raise RecursionError; may allocate; escapes e, n
-def show(e: Exception) -> None: may raise TypeError, AttributeError, RecursionError, KeyError; may allocate
-def $init() -> None: may raise RecursionError, TypeError, AttributeError, KeyError, KeyboardInterrupt, ValueError; may allocate
-def $start() -> None: may raise RecursionError, TypeError, AttributeError, KeyError, KeyboardInterrupt, ValueError; may allocate
+def show(e: Exception) -> None: may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, RecursionError, KeyError; may allocate
+def $init() -> None: may raise RecursionError, NameError, UnicodeEncodeError, TypeError, AttributeError, KeyError, KeyboardInterrupt, ValueError; may allocate
+def $start() -> None: may raise RecursionError, NameError, UnicodeEncodeError, TypeError, AttributeError, KeyError, KeyboardInterrupt, ValueError; may allocate
 cpp-interface 537bd20e4118859df48e044d24fe1662

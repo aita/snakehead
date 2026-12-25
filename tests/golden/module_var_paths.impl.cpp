@@ -48,11 +48,22 @@ SNK_SMALL snakehead::str report()
     static constexpr snakehead::Function fn_{"report", "module_var_paths.py", 32};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return snakehead::format(snakehead::module_var(::snk::module_var_paths::MODE, ::snk::module_var_paths::snk_h_set_MODE, snakehead::FaultKind::NameError, "name 'MODE' is not defined"),
-                             " ",
-                             snakehead::module_var(::snk::module_var_paths::ITEM, ::snk::module_var_paths::snk_h_set_ITEM, snakehead::FaultKind::NameError, "name 'ITEM' is not defined"),
-                             " ", ::snk::module_var_paths::VALUE, " ",
-                             ::snk::module_var_paths::WHOLE);
+    // L33: return f"{MODE} {ITEM} {VALUE} {WHOLE}"
+    SNK_ROOTS(depth_.context(), snakehead::str);
+    SNK_REQUIRE(snakehead::var_is_set(::snk::module_var_paths::snk_h_set_MODE, snakehead::FaultKind::NameError, "name 'MODE' is not defined"),
+                33);
+    SNK_REQUIRE(snakehead::var_is_set(::snk::module_var_paths::snk_h_set_ITEM, snakehead::FaultKind::NameError, "name 'ITEM' is not defined"),
+                33);
+    snakehead::shadow::safe_point();
+    snakehead::shadow::safe_point();
+    snakehead::str value_1 = snakehead::format(::snk::module_var_paths::MODE, " ",
+                                               ::snk::module_var_paths::ITEM, " ",
+                                               ::snk::module_var_paths::VALUE, " ",
+                                               ::snk::module_var_paths::WHOLE);
+    snakehead::shadow::root<0>(snk_roots_, value_1);
+    SNK_CHECK(33);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 // L36: def main() -> None:
@@ -70,6 +81,7 @@ SNK_SMALL void main()
     snakehead::print(report_1, ::snk::module_var_paths::CFG);
     snakehead::shadow::root<0>(snk_roots_, report_1);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(37);
     snakehead::shadow::safe_point();
 }
 
@@ -107,9 +119,9 @@ void snk_h_top()
             ::snk::module_var_paths::VALUE = snakehead::stored_global<snakehead::Int>(parse_1);
             SNK_CHECK(24);
         },
-        snakehead::quiet(snakehead::except<Skip>([&](Skip*) {
+        snakehead::except<Skip>([&](Skip*) {
             ::snk::module_var_paths::VALUE = snakehead::stored_global<snakehead::Int>(-1);
-        })));
+        }));
     SNK_PASS
     ::snk::module_var_paths::WHOLE = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>());
     snakehead::shadow::safe_point();

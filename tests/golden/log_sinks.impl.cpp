@@ -32,6 +32,7 @@ SNK_SMALL snakehead::Int Out::write(snakehead::str s)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::print_with(" ", "", name, s);
+    SNK_CHECK(14);
     return snakehead::len(s);
 }
 
@@ -61,6 +62,7 @@ SNK_SMALL void Counter::count(::snk::_snakehead_log::Record* r)
     SNK_ENTER();
     n += 1;
     snakehead::print("counted", n, r->msg);
+    SNK_CHECK(24);
 }
 
 void Counter::trace_fields(snakehead::Tracer& t) const
@@ -87,6 +89,7 @@ void shown(::snk::_snakehead_log::Record* r)
                      snakehead::sorted(r->values.keys_view().list(), false), r->file, r->line,
                      r->func, snakehead::repr(r->span), snakehead::repr(r->trace_id),
                      snakehead::repr(r->span_id));
+    SNK_CHECK(28);
     snakehead::shadow::safe_point();
     snakehead::print(r->time_ns > std::int64_t{1700000000000000000}, r->thread != 0);
     snakehead::shadow::unroot<0>(snk_roots_);
@@ -119,6 +122,7 @@ void lambda_closure_2::operator()(::snk::_snakehead_log::Record* r)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::print("lambda", r->msg);
+    SNK_CHECK(35);
 }
 
 void lambda_closure_2::trace_fields(snakehead::Tracer&) const {}
@@ -241,6 +245,7 @@ void kinds()
     snakehead::shadow::root<11>(snk_roots_, snk_h_comp_40_10);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(40);
     snakehead::shadow::safe_point();
     snakehead::fn<void(::snk::_snakehead_log::Record*)> again = ::snk::_snakehead_log::Text(snakehead::make<::snk::_snakehead_log::SupportsWrite_of<Out*>>(snakehead::init(snakehead::make<Out>(), "again")),
                                                                                             false,
@@ -436,6 +441,7 @@ void tees()
     }
     snakehead::print(snk_h_comp_55_10);
     snakehead::shadow::root<13>(snk_roots_, snk_h_comp_55_10);
+    SNK_CHECK(55);
     snakehead::shadow::safe_point();
     // L56: log.configure(sink=log.tee())
     snakehead::fn<void(::snk::_snakehead_log::Record*)> tee_3 = ::snk::_snakehead_log::tee(snakehead::tuple_of<std::pair<snakehead::Int,
@@ -745,9 +751,11 @@ void standard()
                                                                                              false);
     snakehead::shadow::root<13>(snk_roots_, Text_5);
     SNK_CHECK(75);
-    Text_5(kept[0]);
-    snakehead::shadow::unroot<13>(snk_roots_);
+    ::snk::_snakehead_log::Record* item_1 = nullptr;
+    SNK_REQUIRE(kept.item(0, item_1), 75);
     snakehead::shadow::unroot<7>(snk_roots_);
+    Text_5(item_1);
+    snakehead::shadow::unroot<13>(snk_roots_);
     SNK_CHECK(75);
     snakehead::shadow::safe_point();
 }
@@ -758,7 +766,10 @@ SNK_SMALL bool is_masked(::snk::_snakehead_log::Record* r, snakehead::str key)
     static constexpr snakehead::Function fn_{"is_masked", "log_sinks.py", 78};
     SNK_FRAME(bool);
     SNK_ENTER();
-    snakehead::Any v = r->values[key];
+    // L79: v = r.values[key]
+    snakehead::Any item_1{};
+    SNK_REQUIRE(r->values.item(key, item_1), 79);
+    snakehead::Any v = item_1;
     // L80: return isinstance(v, str) and v == "***"
     bool and_1 = snakehead::any_is_str(v);
     if (and_1) {
@@ -979,9 +990,12 @@ void blocks()
             snakehead::shadow::safe_point();
             // L94: print(cap.messages(), is_masked(cap.records[0], "secret"))
             snakehead::list<snakehead::str> messages_1 = cap->messages();
-            bool is_masked_1 = ::snk::log_sinks::is_masked(cap->records[0], "secret");
+            ::snk::_snakehead_log::Record* item_1 = nullptr;
+            SNK_REQUIRE(cap->records.item(0, item_1), 94);
+            bool is_masked_1 = ::snk::log_sinks::is_masked(item_1, "secret");
             SNK_CHECK(94);
             snakehead::print(messages_1, is_masked_1);
+            SNK_CHECK(94);
             snakehead::shadow::safe_point();
         });
     }
@@ -1052,6 +1066,7 @@ void blocks()
     snakehead::list<snakehead::str> messages_2 = cap->messages();
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::print(messages_2);
+    SNK_CHECK(101);
     snakehead::shadow::safe_point();
 }
 
@@ -1098,6 +1113,7 @@ void logs_closure_8::operator()(::snk::_snakehead_log::Record* r)
     snakehead::shadow::safe_point();
     snakehead::print("handled", r->msg);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(110);
     snakehead::shadow::safe_point();
 }
 
@@ -1109,6 +1125,7 @@ void lambda_closure_9::operator()(::snk::_snakehead_log::Record* r)
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::print("after it", r->msg);
+    SNK_CHECK(116);
 }
 
 void lambda_closure_9::trace_fields(snakehead::Tracer&) const {}

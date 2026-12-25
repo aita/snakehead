@@ -15,16 +15,16 @@ file reflect_method_values.impl.cpp reflect_method_values.py
 58 17 for op in ops:
 65 18 f = reflect.method(c, op, int, int)
 91 19 print(op, f(2))
-f 49 95 16 run
-98 22 def main() -> None:
-103 23 c = Counter()
-107 24 run(c, ["bump", "bump"])
-110 25 try:
-113 26 run(c, ["name"])
-l 111 115
-117 28 print(e)
-l 116 119
-120 25 try:
-124 29 handlers: dict[str, reflect.Method0[str]] = {"n": reflect.method(c, "name", str)}
-153 30 print(handlers["n"]())
-f 99 156 22 main
+f 49 96 16 run
+99 22 def main() -> None:
+104 23 c = Counter()
+108 24 run(c, ["bump", "bump"])
+111 25 try:
+114 26 run(c, ["name"])
+l 112 116
+120 28 print(e)
+l 117 129
+130 25 try:
+134 29 handlers: dict[str, reflect.Method0[str]] = {"n": reflect.method(c, "name", str)}
+163 30 print(handlers["n"]())
+f 100 170 22 main

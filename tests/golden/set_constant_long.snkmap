@@ -3,13 +3,13 @@ file set_constant_long.cppm set_constant_long.py
 file set_constant_long.impl.cpp set_constant_long.py
 21 4 s29 = {
 60 35 print(s29)
-62 36 s30 = {
-97 68 print(s30)
-99 69 s31 = {
-135 102 print(s31)
-137 103 s32 = {
-174 137 print(s32)
-176 138 s100 = {
-281 240 print(s100)
-f 22 283 1 <module>
-286 4 s29 = {
+63 36 s30 = {
+98 68 print(s30)
+101 69 s31 = {
+137 102 print(s31)
+140 103 s32 = {
+177 137 print(s32)
+180 138 s100 = {
+285 240 print(s100)
+f 22 288 1 <module>
+291 4 s29 = {

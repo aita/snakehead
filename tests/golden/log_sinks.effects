@@ -85,7 +85,7 @@ Counter.count: noraise; may allocate: line 23 makes an int that has no range (`s
 shown: noraise; may allocate: line 28 allocates a list
 kinds: may raise IndexError, KeyError, ValueError, RuntimeError; may allocate: line 33 allocates a list
 tees: may raise IndexError, KeyError, ValueError, RuntimeError; may allocate: line 48 allocates a list
-standard: may raise ValueError, RuntimeError, IndexError, KeyError; may allocate: line 63 allocates a _Std object (it escapes: passed to SupportsWrite_of(), which keeps it at line 63)
+standard: may raise IndexError, KeyError, ValueError, RuntimeError; may allocate: line 63 allocates a _Std object (it escapes: passed to SupportsWrite_of(), which keeps it at line 63)
 is_masked: may raise KeyError, TypeError, AttributeError; noalloc
 blocks: may raise ValueError, RuntimeError, IndexError, KeyError, TypeError, AttributeError; may allocate: line 84 allocates a Out object (it escapes: passed to SupportsWrite_of(), which keeps it at line 84)
 raising: may raise ValueError, RuntimeError, IndexError, KeyError; may allocate: line 105 makes a function value, which allocates

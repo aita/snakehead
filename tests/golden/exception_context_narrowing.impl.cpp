@@ -23,8 +23,8 @@ void chain()
     SNK_FRAME(void);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), snakehead::BaseException*, snakehead::str,
-              snakehead::BaseException*, snakehead::str, snakehead::BaseException*,
-              snakehead::BaseException*);
+              snakehead::BaseException*, snakehead::str, snakehead::str, snakehead::BaseException*,
+              snakehead::str, snakehead::BaseException*);
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
@@ -64,52 +64,67 @@ void chain()
                 snakehead::shadow::root<0>(snk_roots_, value_1);
                 snakehead::shadow::safe_point();
                 snakehead::shadow::safe_point();
-                snakehead::str snk_u = snakehead::exception_repr(snakehead::not_none(value_1));
-                snakehead::shadow::root<1>(snk_roots_, snk_u);
+                snakehead::str tmp_1 = snakehead::exception_repr(snakehead::not_none(value_1));
+                snakehead::shadow::root<1>(snk_roots_, tmp_1);
                 snakehead::shadow::unroot<0>(snk_roots_);
+                SNK_CHECK(14);
                 snakehead::shadow::safe_point();
                 snakehead::BaseException* value_2 = snakehead::exception_context(e);
                 snakehead::shadow::root<2>(snk_roots_, value_2);
                 SNK_REQUIRE(snakehead::not_none_attr_ok(value_2, "__context__"), 14);
                 snakehead::shadow::safe_point();
-                snakehead::print(snk_u,
-                                 snakehead::exception_repr_or_none(snakehead::exception_context(snakehead::not_none(value_2))));
-                snakehead::shadow::root<1>(snk_roots_, snk_u);
-                snakehead::shadow::unroot<1>(snk_roots_);
+                snakehead::str tmp_2 = snakehead::exception_repr_or_none(snakehead::exception_context(snakehead::not_none(value_2)));
+                snakehead::shadow::root<3>(snk_roots_, tmp_2);
                 snakehead::shadow::unroot<2>(snk_roots_);
+                SNK_CHECK(14);
+                snakehead::shadow::safe_point();
+                snakehead::print(tmp_1, tmp_2);
+                snakehead::shadow::root<1>(snk_roots_, tmp_1);
+                snakehead::shadow::root<3>(snk_roots_, tmp_2);
+                snakehead::shadow::unroot<1>(snk_roots_);
+                snakehead::shadow::unroot<3>(snk_roots_);
+                SNK_CHECK(14);
                 snakehead::shadow::safe_point();
             }
             snakehead::shadow::safe_point();
             // L15: print(repr(e.__cause__.__context__) if e.__cause__ is not None else "none")
             snakehead::str value_3;
-            snakehead::shadow::root<3>(snk_roots_, value_3);
+            snakehead::shadow::root<4>(snk_roots_, value_3);
             if (snakehead::exception_cause(e) != nullptr) {
                 snakehead::BaseException* value_4 = snakehead::exception_cause(e);
-                snakehead::shadow::root<4>(snk_roots_, value_4);
+                snakehead::shadow::root<5>(snk_roots_, value_4);
                 SNK_REQUIRE(snakehead::not_none_attr_ok(value_4, "__context__"), 15);
                 snakehead::shadow::safe_point();
-                snakehead::shadow::root<3>(snk_roots_,
-                                           value_3 = snakehead::exception_repr_or_none(snakehead::exception_context(snakehead::not_none(value_4))));
-                snakehead::shadow::unroot<4>(snk_roots_);
+                snakehead::str tmp_3 = snakehead::exception_repr_or_none(snakehead::exception_context(snakehead::not_none(value_4)));
+                snakehead::shadow::root<6>(snk_roots_, tmp_3);
+                snakehead::shadow::unroot<5>(snk_roots_);
+                SNK_CHECK(15);
                 snakehead::shadow::safe_point();
+                snakehead::shadow::root<4>(snk_roots_, value_3 = tmp_3);
+                snakehead::shadow::unroot<6>(snk_roots_);
             } else {
-                snakehead::shadow::root<3>(snk_roots_, value_3 = "none");
+                snakehead::shadow::root<4>(snk_roots_, value_3 = "none");
             }
             snakehead::shadow::safe_point();
             snakehead::print(value_3);
-            snakehead::shadow::root<3>(snk_roots_, value_3);
-            snakehead::shadow::unroot<3>(snk_roots_);
+            snakehead::shadow::root<4>(snk_roots_, value_3);
+            snakehead::shadow::unroot<4>(snk_roots_);
+            SNK_CHECK(15);
             snakehead::shadow::safe_point();
             snakehead::BaseException* c = snakehead::exception_cause(e);
-            snakehead::shadow::root<5>(snk_roots_, c);
+            snakehead::shadow::root<7>(snk_roots_, c);
             snakehead::shadow::safe_point();
             while (c != nullptr) {
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(17);
-                snakehead::print("cause chain", snakehead::exception_repr(c));
-                snakehead::shadow::root<5>(snk_roots_, c);
-                snakehead::shadow::root<5>(snk_roots_, c = snakehead::exception_context(c));
-                snakehead::shadow::root<5>(snk_roots_, c);
+                // L18: print("cause chain", repr(c))
+                snakehead::str tmp_4 = snakehead::exception_repr(c);
+                snakehead::shadow::root<7>(snk_roots_, c);
+                SNK_CHECK(18);
+                snakehead::print("cause chain", tmp_4);
+                SNK_CHECK(18);
+                snakehead::shadow::root<7>(snk_roots_, c = snakehead::exception_context(c));
+                snakehead::shadow::root<7>(snk_roots_, c);
             }
         }));
     SNK_PASS
@@ -121,7 +136,7 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "exception_context_narrowing.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::BaseException*);
+    SNK_ROOTS(depth_.context(), snakehead::BaseException*, snakehead::str);
     ::snk::exception_context_narrowing::e = snakehead::stored_global<snakehead::BaseException*>(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("a"))));
     snakehead::shadow::safe_point();
     if (snakehead::exception_context(::snk::exception_context_narrowing::e) != nullptr) {
@@ -130,8 +145,15 @@ void snk_h_top()
         snakehead::shadow::root<0>(snk_roots_, value_1);
         SNK_REQUIRE(snakehead::not_none_attr_ok(value_1, "__context__"), 24);
         snakehead::shadow::safe_point();
-        snakehead::print(snakehead::exception_repr_or_none(snakehead::exception_context(snakehead::not_none(value_1))));
+        snakehead::str tmp_1 = snakehead::exception_repr_or_none(snakehead::exception_context(snakehead::not_none(value_1)));
+        snakehead::shadow::root<1>(snk_roots_, tmp_1);
         snakehead::shadow::unroot<0>(snk_roots_);
+        SNK_CHECK(24);
+        snakehead::shadow::safe_point();
+        snakehead::print(tmp_1);
+        snakehead::shadow::root<1>(snk_roots_, tmp_1);
+        snakehead::shadow::unroot<1>(snk_roots_);
+        SNK_CHECK(24);
         snakehead::shadow::safe_point();
     } else {
         snakehead::print("no context");

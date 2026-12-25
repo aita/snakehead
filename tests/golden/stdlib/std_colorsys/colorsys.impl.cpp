@@ -211,7 +211,10 @@ std::tuple<double, double, double> hsv_to_rgb(double h, double s, double v)
     }
     snakehead::Int i = snakehead::to_int(h * 6.0);
     SNK_CHECK(153);
-    double f = h * 6.0 - snakehead::to_float(i);
+    // L154: f = (h*6.0) - i
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(i, value_1), 154);
+    double f = h * 6.0 - value_1;
     double p = v * (1.0 - s);
     double q = v * (1.0 - s * f);
     double t = v * (1.0 - s * (1.0 - f));

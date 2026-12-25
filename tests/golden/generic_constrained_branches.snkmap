@@ -46,16 +46,16 @@ file generic_constrained_branches.impl.cpp generic_constrained_branches.py
 18 16 def code(self, i: int) -> int:
 23 17 s = self.s
 25 20 return ord(s[i])
-f 19 28 16 code
-31 16 def code(self, i: int) -> int:
-36 17 s = self.s
-37 19 return s[i]
-f 32 38 16 code
-41 52 def main() -> None:
-65 53 print(Text("abc").plain(), Text(b"abc").plain(), Text("abc").part(1), Text(b"abc").part(2))
-94 54 print(Text("abc").code(1), Text(b"abc").code(1))
-108 55 print(ends("hello"), ends(b"hello"), encoded("", "xé"), encoded(b"", "xé"))
-135 56 print(kind("a"), kind(b"a"))
-f 42 148 52 main
-151 59 main()
-f 152 159 1 <module>
+f 19 30 16 code
+33 16 def code(self, i: int) -> int:
+38 17 s = self.s
+40 19 return s[i]
+f 34 43 16 code
+46 52 def main() -> None:
+70 53 print(Text("abc").plain(), Text(b"abc").plain(), Text("abc").part(1), Text(b"abc").part(2))
+100 54 print(Text("abc").code(1), Text(b"abc").code(1))
+115 55 print(ends("hello"), ends(b"hello"), encoded("", "xé"), encoded(b"", "xé"))
+143 56 print(kind("a"), kind(b"a"))
+f 47 157 52 main
+160 59 main()
+f 161 168 1 <module>

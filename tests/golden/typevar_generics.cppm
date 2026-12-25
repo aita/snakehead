@@ -193,7 +193,11 @@ template <class T> const snakehead::Descriptor Named<T>::descriptor{"Named", &Bo
 template <class T> T first(snakehead::list<T> xs)
 {
     static constexpr snakehead::Function fn_{"first", "typevar_generics.py", 23};
-    return xs[0];
+    SNK_FRAME(T);
+    // L24: return xs[0]
+    T item_1 = snakehead::unfilled<T>();
+    SNK_REQUIRE(xs.item(0, item_1), 24);
+    return item_1;
 }
 
 // L27: def swap(p: tuple[T, K]) -> "tuple[K, T]":
@@ -221,6 +225,7 @@ template <class A> A named(A a)
     SNK_FRAME(A);
     SNK_ENTER();
     snakehead::print(a->name);
+    SNK_CHECK(36);
     return a;
 }
 

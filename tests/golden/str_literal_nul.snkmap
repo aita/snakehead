@@ -3,36 +3,38 @@ file str_literal_nul.cppm str_literal_nul.py
 file str_literal_nul.impl.cpp str_literal_nul.py
 21 4 def f(s: str) -> None:
 28 5 print(
-36 13 print(f"a\0b{s}")
-f 22 40 4 f
-43 19 def g(s: str) -> str:
-49 20 out = ""
-54 21 for i in range(3):
-56 22 out += "\0"
-59 23 out += f"a\0{s}"
-63 24 out += "x\0y" + s
-68 25 return out
-f 44 69 19 g
-72 16 f("x")
-83 28 print(len(g("k")), repr(g("k")))
-95 29 print("p\0q", 1, sep="\0", end="\0\n")
-99 30 try:
-103 31 raise ValueError("a\0b")
-l 100 105
-107 33 print(len(str(e)))
-l 106 109
-110 30 try:
-112 34 try:
-116 35 raise ValueError(f"a\0b{len('x')}")
-l 113 118
-120 37 print(len(str(e)))
-l 119 122
-123 34 try:
-125 38 d = {"a\0b": 1, "a": 2}
-138 39 print(
-141 41 d["a\0b"],
-144 42 "a\0b".split("\0"),
-149 39 print(
-150 42 "a\0b".split("\0"),
-f 73 156 1 <module>
-159 16 f("x")
+37 13 print(f"a\0b{s}")
+f 22 42 4 f
+45 19 def g(s: str) -> str:
+51 20 out = ""
+56 21 for i in range(3):
+58 22 out += "\0"
+61 23 out += f"a\0{s}"
+65 24 out += "x\0y" + s
+70 25 return out
+f 46 71 19 g
+74 16 f("x")
+85 28 print(len(g("k")), repr(g("k")))
+98 29 print("p\0q", 1, sep="\0", end="\0\n")
+102 30 try:
+106 31 raise ValueError("a\0b")
+l 103 108
+112 33 print(len(str(e)))
+l 109 119
+120 30 try:
+121 34 try:
+125 35 raise ValueError(f"a\0b{len('x')}")
+l 122 127
+131 37 print(len(str(e)))
+l 128 138
+139 34 try:
+140 38 d = {"a\0b": 1, "a": 2}
+153 39 print(
+155 41 d["a\0b"],
+160 42 "a\0b".split("\0"),
+165 39 print(
+166 41 d["a\0b"],
+167 42 "a\0b".split("\0"),
+171 39 print(
+f 75 173 1 <module>
+176 16 f("x")

@@ -104,6 +104,7 @@ void totals(snakehead::dict<snakehead::str, snakehead::Iterator<snakehead::Int>*
             snakehead::load_global(::snk::threads_given_iterator::OUT_).append(snk_h_sum_of_comp_32_23);
         }
     }
+    SNK_CHECK(31);
 }
 
 // L35: def pairs(it: Iterator[tuple[int, int]]) -> None:
@@ -235,6 +236,7 @@ void main()
                      snakehead::len(snakehead::load_global(::snk::threads_given_iterator::ADD)),
                      snakehead::len(snakehead::load_global(::snk::threads_given_iterator::KEEP)),
                      snakehead::len(snakehead::load_global(::snk::threads_given_iterator::SCALE)));
+    SNK_CHECK(51);
     snakehead::shadow::safe_point();
 }
 

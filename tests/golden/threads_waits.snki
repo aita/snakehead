@@ -22,7 +22,7 @@ def let_go_and_new_lock() -> None: may raise RuntimeError, RecursionError; may a
 def new_rlock() -> None: may raise RecursionError; may allocate
 def new_condition() -> None: may raise RecursionError; may allocate
 def new_event() -> None: may raise RecursionError; may allocate
-def new_thread() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError; may allocate
+def new_thread() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, RecursionError; may allocate
 def new_future() -> None: may raise ValueError, OverflowError, RecursionError, RuntimeError; may allocate
 def main() -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, RecursionError, IndexError; may allocate
 def $init() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, RecursionError; may allocate

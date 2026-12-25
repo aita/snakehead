@@ -31,53 +31,53 @@ f 80 92 70 __or__
 200 8 s -= {4}
 208 9 s ^= {9}
 218 10 print(a == s, sorted(a), sorted(s))
-232 11 d = {1: 2}
-236 12 e = d
-238 13 d |= {3: 4}
-247 14 print(e, d)
-251 15 xs = [1]
-254 16 ys = xs
-255 17 xs += [2]
-259 18 xs *= 2
-263 19 print(xs, ys)
-268 20 q = [{1}]
-276 21 r = q[0]
-280 22 q[0] |= {5}
-298 23 print(q, r)
-303 24 h = Holder()
-310 25 h.s |= {4}
-325 26 h.xs += [2]
-335 27 print(h.s, h.xs, h.first == h.xs)
-353 28 q[pick()] |= {6}
-371 29 n = 5
-373 30 n -= 2
-377 31 n *= 3
-381 32 n |= 8
-385 33 n ^= 1
-389 34 n &= 13
-393 35 print(q, n)
-397 36 v = V(1)
-400 37 w = v
-401 38 v -= 2
-405 39 v |= 7
-410 40 print(v.x, w.x)
-420 41 for bad in [1, "a", None]:
-431 42 try:
-435 43 t = {1}
-441 44 t |= bad
-445 45 print(t)
-l 432 447
-450 46 except TypeError as e:
-454 47 print("TypeError")
-l 451 455
-460 46 except TypeError as e:
-l 456 463
-l 448 465
-466 42 try:
-f 109 469 3 main
-472 50 def pick():
-477 51 print("pick")
-478 52 return 0
-f 473 479 50 pick
-482 74 main()
-f 483 490 1 <module>
+233 11 d = {1: 2}
+237 12 e = d
+239 13 d |= {3: 4}
+248 14 print(e, d)
+253 15 xs = [1]
+256 16 ys = xs
+257 17 xs += [2]
+261 18 xs *= 2
+265 19 print(xs, ys)
+271 20 q = [{1}]
+279 21 r = q[0]
+283 22 q[0] |= {5}
+301 23 print(q, r)
+307 24 h = Holder()
+314 25 h.s |= {4}
+329 26 h.xs += [2]
+339 27 print(h.s, h.xs, h.first == h.xs)
+358 28 q[pick()] |= {6}
+376 29 n = 5
+378 30 n -= 2
+382 31 n *= 3
+386 32 n |= 8
+390 33 n ^= 1
+394 34 n &= 13
+398 35 print(q, n)
+403 36 v = V(1)
+406 37 w = v
+407 38 v -= 2
+411 39 v |= 7
+416 40 print(v.x, w.x)
+427 41 for bad in [1, "a", None]:
+438 42 try:
+442 43 t = {1}
+448 44 t |= bad
+452 45 print(t)
+l 439 455
+458 46 except TypeError as e:
+462 47 print("TypeError")
+l 459 463
+468 46 except TypeError as e:
+l 464 471
+l 456 473
+474 42 try:
+f 109 477 3 main
+480 50 def pick():
+485 51 print("pick")
+486 52 return 0
+f 481 487 50 pick
+490 74 main()
+f 491 498 1 <module>

@@ -38,8 +38,8 @@ g 136
 170 54 def run() -> None:
 186 55 w = W()
 189 56 print(w.gc_type, w.trace_fields, w.init_, w.descriptor)
-191 57 print(repr(w), str(w), w.repr_(), w.str_())
-196 58 print(NoInit().init_(), K().make()())
-211 59 p = P(1, 2)
-214 60 print(p, p == P(1, 2), p.eq_ + p.hash_, p.lt_, p.format_())
-f 171 219 54 run
+192 57 print(repr(w), str(w), w.repr_(), w.str_())
+198 58 print(NoInit().init_(), K().make()())
+214 59 p = P(1, 2)
+217 60 print(p, p == P(1, 2), p.eq_ + p.hash_, p.lt_, p.format_())
+f 171 223 54 run

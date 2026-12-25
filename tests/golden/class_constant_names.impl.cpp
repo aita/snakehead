@@ -169,11 +169,14 @@ void snk_h_top()
     snakehead::print(::snk::class_constant_names::b->x, B::snk_h_value_x,
                      ::snk::class_constant_names::b->get(), snakehead::init(ib_obj.make(), 4)->v,
                      IB::snk_h_value_v, snakehead::init(ib_obj_1.make(), 3)->get());
+    SNK_CHECK(33);
     snakehead::shadow::safe_point();
     ::snk::class_constant_names::b->x = 5;
     snakehead::print(::snk::class_constant_names::b->x, B::snk_h_value_x);
+    SNK_CHECK(36);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::init_rooted(low_obj.make(), 1, 9)->b, Low::snk_h_value_b);
+    SNK_CHECK(49);
     snakehead::shadow::safe_point();
     ::snk::class_constant_names::snk_h_class_TagZd_made = 0;
     // L64: print(Tag().id, Tag().id)
@@ -192,6 +195,7 @@ void snk_h_top()
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::print(snk_u, snk_u_1);
     snakehead::shadow::root<6>(snk_roots_, snk_u);
+    SNK_CHECK(64);
     snakehead::shadow::safe_point();
     snakehead::print(snk_h_type_Own::snk_h_value_Own);
     snakehead::shadow::safe_point();

@@ -22,13 +22,29 @@ snakehead::str f_closure_0::operator()(snakehead::Int a, snakehead::tuple_of<sna
     static constexpr snakehead::Function fn_{"f", "closure_varargs.py", 8};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(a), decltype(rest), decltype(k), decltype(m));
-    snakehead::shadow::root<0>(snk_roots_, a);
-    snakehead::shadow::root<1>(snk_roots_, rest);
-    snakehead::shadow::root<2>(snk_roots_, k);
-    snakehead::shadow::root<3>(snk_roots_, m);
-    return snakehead::format(snakehead::int_text(a), " ", snakehead::list_sum(rest), " ", k, " ",
-                             m);
+    // L9: return f"{a} {sum(rest)} {k} {m}"
+    SNK_ROOTS(depth_.context(), decltype(rest), decltype(k), decltype(m), snakehead::Int,
+              snakehead::str);
+    snakehead::shadow::root<0>(snk_roots_, rest);
+    snakehead::shadow::root<1>(snk_roots_, k);
+    snakehead::shadow::root<2>(snk_roots_, m);
+    snakehead::Int tmp_1 = snakehead::int_text(a);
+    snakehead::shadow::root<3>(snk_roots_, tmp_1);
+    SNK_CHECK(9);
+    snakehead::shadow::safe_point();
+    snakehead::str value_1 = snakehead::format(tmp_1, " ", snakehead::list_sum(rest), " ", k, " ",
+                                               m);
+    snakehead::shadow::root<4>(snk_roots_, value_1);
+    snakehead::shadow::root<3>(snk_roots_, tmp_1);
+    snakehead::shadow::root<0>(snk_roots_, rest);
+    snakehead::shadow::root<1>(snk_roots_, k);
+    snakehead::shadow::root<2>(snk_roots_, m);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::shadow::unroot<2>(snk_roots_);
+    snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(9);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 void f_closure_0::trace_fields(snakehead::Tracer&) const {}
@@ -61,6 +77,7 @@ void outer(snakehead::Int base)
     snakehead::print(result_1);
     snakehead::shadow::root<3>(snk_roots_, result_1);
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(11);
     snakehead::shadow::safe_point();
     // L12: print(f(1, 2, 3, k=5))
     snakehead::str result_2 = f(snakehead::Int(1), snakehead::tuple_of<snakehead::Int>{2, 3},
@@ -71,6 +88,7 @@ void outer(snakehead::Int base)
     snakehead::print(result_2);
     snakehead::shadow::root<4>(snk_roots_, result_2);
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(12);
     snakehead::shadow::safe_point();
     // L13: print(f(1, m="y"))
     snakehead::str result_3 = f(snakehead::Int(1), snakehead::tuple_of<snakehead::Int>(),
@@ -82,6 +100,7 @@ void outer(snakehead::Int base)
     snakehead::print(result_3);
     snakehead::shadow::root<5>(snk_roots_, result_3);
     snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(13);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> xs{4, 5};
     snakehead::shadow::root<6>(snk_roots_, xs);
@@ -99,6 +118,7 @@ void outer(snakehead::Int base)
     snakehead::print(result_4);
     snakehead::shadow::root<7>(snk_roots_, result_4);
     snakehead::shadow::unroot<7>(snk_roots_);
+    SNK_CHECK(15);
     snakehead::shadow::safe_point();
 }
 

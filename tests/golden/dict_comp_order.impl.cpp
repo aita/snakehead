@@ -23,6 +23,7 @@ SNK_SMALL snakehead::Int f(snakehead::str s, snakehead::Int x)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::print(s, x);
+    SNK_CHECK(6);
     return x;
 }
 
@@ -54,6 +55,7 @@ void main()
     snakehead::print(snk_h_comp_11_10);
     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_11_10);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(11);
     snakehead::shadow::safe_point();
     snakehead::dict<snakehead::Int, snakehead::Int> d;
     // L13: d[f("key", 1)] = f("value", 2)
@@ -63,6 +65,7 @@ void main()
     SNK_CHECK(13);
     d.set(f_4, f_3);
     snakehead::print(d);
+    SNK_CHECK(14);
     snakehead::shadow::safe_point();
 }
 

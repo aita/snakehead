@@ -27,16 +27,19 @@ void main()
                      snakehead::int_bit_count(snakehead::Int(true)),
                      snakehead::int_bit_count(([]() noexcept { static constexpr snakehead::bigint::Constant<4> k{&snakehead::bigint::Big::gc_type, 4, 4, {1073741823u, 1073741823u, 1073741823u, 1023u}}; return snakehead::bigint::constant_int(k); }())),
                      snakehead::int_bit_count(([]() noexcept { static constexpr snakehead::bigint::Constant<7> k{&snakehead::bigint::Big::gc_type, 7, -7, {5u, 0u, 0u, 0u, 0u, 0u, 1048576u}}; return snakehead::bigint::constant_int(k); }())));
+    SNK_CHECK(4);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::int_bit_count((-std::int64_t{9223372036854775807} - 1)),
                      snakehead::int_bit_count(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {0u, 0u, 8u}}; return snakehead::bigint::constant_int(k); }())),
                      snakehead::int_bit_count(std::int64_t{9223372036854775807}),
                      snakehead::int_bit_count(snakehead::int_constant<std::int64_t{4611686018427387904}>()));
+    SNK_CHECK(5);
     snakehead::shadow::safe_point();
     for (std::int64_t i = -3; i < 4; i++) {
         snakehead::shadow::safe_point();
         snakehead::print_with(" ", " ",
                               snakehead::int_bit_count(snakehead::small(i) * ([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, 3, {826426571u, 182008281u, 10708u}}; return snakehead::bigint::constant_int(k); }())));
+        SNK_CHECK(7);
     }
     snakehead::print();
     snakehead::shadow::safe_point();

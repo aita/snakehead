@@ -38,8 +38,8 @@ f 242 253 32 scale
 f 261 272 44 tagged
 273 44 def tagged[V](self, v: V, x: T) -> T:
 281 45 print(len([v, v, v]))
-284 46 return x * 3 + self.n
-f 275 285 44 tagged
+285 46 return x * 3 + self.n
+f 275 288 44 tagged
 file boxes.impl.cpp boxes.py
 22 9 def __init__(self, x: T) -> None:
 24 10 self.x: T = x * 2
@@ -62,25 +62,29 @@ file boxes.impl.cpp boxes.py
 69 26 self.x: T = x * 2
 70 27 self.y: U = y * 3
 74 29 def total(self) -> float:
-76 30 return self.x * self.y * 1.0
-80 29 def total(self) -> float:
-82 30 return self.x * self.y * 1.0
-86 29 def total(self) -> float:
-88 30 return self.x * self.y * 1.0
-92 29 def total(self) -> float:
-94 30 return self.x * self.y * 1.0
-98 41 def scaled(self, x: T) -> T:
-100 42 return x * 2 + self.n
-104 41 def scaled(self, x: T) -> T:
-106 42 return x * 2 + self.n
-110 49 def local_use() -> None:
-122 50 b = Box(1)
-126 51 print(b.twice(), b.bump("s"), b.label())
-136 52 g = Grid(1, 2.5)
-140 53 print(g.scale("v"), g.total())
-147 54 p: Point[int] = Point(1)
-150 55 print(p.scaled(2), p.tagged(0.5, 3))
-f 111 159 49 local_use
+79 30 return self.x * self.y * 1.0
+f 75 82 29 total
+85 29 def total(self) -> float:
+90 30 return self.x * self.y * 1.0
+f 86 93 29 total
+96 29 def total(self) -> float:
+101 30 return self.x * self.y * 1.0
+f 97 105 29 total
+108 29 def total(self) -> float:
+110 30 return self.x * self.y * 1.0
+114 41 def scaled(self, x: T) -> T:
+116 42 return x * 2 + self.n
+120 41 def scaled(self, x: T) -> T:
+125 42 return x * 2 + self.n
+f 121 128 41 scaled
+131 49 def local_use() -> None:
+143 50 b = Box(1)
+147 51 print(b.twice(), b.bump("s"), b.label())
+158 52 g = Grid(1, 2.5)
+162 53 print(g.scale("v"), g.total())
+170 54 p: Point[int] = Point(1)
+173 55 print(p.scaled(2), p.tagged(0.5, 3))
+f 132 183 49 local_use
 file constrained.cppm constrained.py
 0 24 main()
 file constrained.impl.cpp constrained.py
@@ -89,13 +93,13 @@ file constrained.impl.cpp constrained.py
 45 9 local_use()
 48 10 b = Box(3)
 52 11 print(b.x, b.twice(), b.bump([1, 2]), b.label())
-66 12 f: Box[float] = Box(1.5)
-70 13 print(f.x, f.twice(), f.bump(7), f.bump("t"))
-79 14 g = Grid(2, 3)
-82 15 h: Grid[float, int] = Grid(0.5, 4)
-86 16 print(g.total(), h.total())
-93 17 print(g.scale([1]), h.scale("s"))
-103 18 p: Point[int] = Point(2)
-105 19 q: Point[float] = Point(5)
-108 20 print(p, p.scaled(3), p.tagged("x", 4), q.scaled(0.5), q.tagged(4, 1.5))
-f 24 125 8 main
+67 12 f: Box[float] = Box(1.5)
+71 13 print(f.x, f.twice(), f.bump(7), f.bump("t"))
+80 14 g = Grid(2, 3)
+83 15 h: Grid[float, int] = Grid(0.5, 4)
+87 16 print(g.total(), h.total())
+94 17 print(g.scale([1]), h.scale("s"))
+105 18 p: Point[int] = Point(2)
+107 19 q: Point[float] = Point(5)
+110 20 print(p, p.scaled(3), p.tagged("x", 4), q.scaled(0.5), q.tagged(4, 1.5))
+f 24 128 8 main

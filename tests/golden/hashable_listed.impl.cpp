@@ -22,8 +22,7 @@ template <> snakehead::Int Two<snakehead::str>::hash_()
 {
     static constexpr snakehead::Function fn_{"__hash__", "hashable_listed.py", 17};
     SNK_FRAME(snakehead::Int);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     return snakehead::hash_str(x) ^ 1;
 }
 
@@ -32,8 +31,7 @@ template <> snakehead::Int Two<snakehead::bytes>::hash_()
 {
     static constexpr snakehead::Function fn_{"__hash__", "hashable_listed.py", 17};
     SNK_FRAME(snakehead::Int);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     return snakehead::hash_bytes(x) ^ 1;
 }
 
@@ -81,6 +79,7 @@ void snk_h_top()
     SNK_CHECK(24);
     snakehead::print(snk_u, code_1, snk_u_1,
                      snakehead::hash_result(_hash_2) == snakehead::hash_str("a"));
+    SNK_CHECK(24);
     // L25: print(hash(Two("a")) == hash("a") ^ 1, Two(b"a").code() == hash(b"a"))
     snakehead::Int _hash_3 = snakehead::init(two_obj.make(), "a")->hash_();
     SNK_CHECK(25);

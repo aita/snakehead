@@ -1,13 +1,13 @@
 snakehead-interface 1
 module cachelib (cachelib.py)
 imports functools
-def _decorated_square(x: int, name: str) -> int: may raise RecursionError; may allocate
-def $cached_square($how: int, x: int, name: str) -> int: may raise KeyError, RecursionError; may allocate; escapes $how, x, name
-def $value_square(x: int, name: str) -> int: may raise KeyError, RecursionError; may allocate; escapes x, name
-def square(x: int, name: str) -> int: may raise KeyError, RecursionError; may allocate; escapes x, name
+def _decorated_square(x: int, name: str) -> int: may raise ValueError, RecursionError; may allocate
+def $cached_square($how: int, x: int, name: str) -> int: may raise KeyError, ValueError, RecursionError; may allocate; escapes $how, x, name
+def $value_square(x: int, name: str) -> int: may raise KeyError, ValueError, RecursionError; may allocate; escapes x, name
+def square(x: int, name: str) -> int: may raise KeyError, ValueError, RecursionError; may allocate; escapes x, name
 def $info_square() -> CacheInfo: may allocate
 def $clear_square() -> None: noalloc
-def _decorated__private(x: int) -> int: may raise RecursionError; noalloc; escapes x
+def _decorated__private(x: int) -> int: may raise ValueError, RecursionError; noalloc; escapes x
 def $cached__private($how: int, x: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError; may allocate; escapes $how, x
 def $value__private(x: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError; may allocate; escapes x
 def _private(x: int) -> int: may raise IndexError, KeyError, ValueError, RecursionError; may allocate; escapes x
@@ -17,10 +17,10 @@ def through(x: int) -> int: may raise IndexError, KeyError, ValueError, Recursio
 class Shape: value dataclass frozen
   field n: int
   dataclass eq hash repr; init(n: int)
-  def _cached_cachelib_5_Shape_area(k: int) -> int: may raise RecursionError; may allocate
-  def area(k: int) -> int: may raise KeyError, RecursionError; may allocate; escapes self, k
-def $cached_Shape$_area($how: int, $self: Shape, k: int) -> int: may raise KeyError, RecursionError; may allocate; escapes $how, $self, k
-def $value_Shape$_area($self: Shape, k: int) -> int: may raise KeyError, RecursionError; may allocate; escapes $self, k
+  def _cached_cachelib_5_Shape_area(k: int) -> int: may raise ValueError, RecursionError; may allocate
+  def area(k: int) -> int: may raise KeyError, ValueError, RecursionError; may allocate; escapes self, k
+def $cached_Shape$_area($how: int, $self: Shape, k: int) -> int: may raise KeyError, ValueError, RecursionError; may allocate; escapes $how, $self, k
+def $value_Shape$_area($self: Shape, k: int) -> int: may raise KeyError, ValueError, RecursionError; may allocate; escapes $self, k
 def $info_Shape$_area() -> CacheInfo: may allocate
 def $clear_Shape$_area() -> None: noalloc
 def $init() -> None: may raise RecursionError; may allocate

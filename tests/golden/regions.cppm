@@ -117,9 +117,6 @@ struct held final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sn
     // L49: try (finally): the body, to its next yield (false when it ends)
     bool body_2(snakehead::Int& out);
 
-    // L49: finally: (when an error that stays a fault unwinds the try, without suspending at its yields)
-    void finally_2();
-
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
@@ -183,6 +180,8 @@ struct inner final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
     Payload* p = nullptr;
     snakehead::Int v;
     Payload* payload_1 = nullptr;
+    snakehead::str snk_u;
+    snakehead::Int total_1;
     snakehead::list<snakehead::Int> v_seq_1;
     snakehead::iterator_of<snakehead::list<snakehead::Int>> v_it_1;
     int tstate_1 = 0;
@@ -194,9 +193,6 @@ struct inner final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
 
     // L69: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
-
-    // L69: finally: (when an error that stays a fault unwinds the try)
-    void finally_1();
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
@@ -237,9 +233,6 @@ struct outer final : snakehead::Generator<snakehead::Int, snakehead::NoneType, s
 
     // L79: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
-
-    // L79: finally: (when an error that stays a fault unwinds the try)
-    void finally_1();
 
     // L80: for: the body, to its next yield (false when it ends)
     bool body_2(snakehead::Int& out);
@@ -288,9 +281,6 @@ struct dropped final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     // L105: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
-    // L105: finally: (when an error that stays a fault unwinds the try)
-    void finally_1();
-
     // L106: with: the body, to its next yield (false when it ends)
     bool body_2(snakehead::Int& out);
 
@@ -331,9 +321,6 @@ struct nest final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sn
     // L116: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
-    // L116: finally: (when an error that stays a fault unwinds the try)
-    void finally_1();
-
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
@@ -362,6 +349,7 @@ struct faulty final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
     snakehead::Int seed;
     Saved* sink = nullptr;
     std::int64_t k = 0;
+    Payload* item_1 = nullptr;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* held_1 = nullptr;
@@ -371,9 +359,6 @@ struct faulty final : snakehead::Generator<snakehead::Int, snakehead::NoneType, 
 
     // L125: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
-
-    // L125: finally: (when an error that stays a fault unwinds the try)
-    void finally_1();
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);

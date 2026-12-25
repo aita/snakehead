@@ -73,12 +73,12 @@ file threading.impl.cpp ../../stdlib/threading.py
 l 353 358
 360 569 with _counter_lock:
 361 572 if target != "":
-362 573 return f"Thread-{n} ({target})"
-365 574 return f"Thread-{n}"
-373 30 TIMEOUT_MAX: float = 9223372036.0
-376 400 _counter_lock = Lock()
-378 401 _counter: int = 0
+363 573 return f"Thread-{n} ({target})"
+371 574 return f"Thread-{n}"
 382 30 TIMEOUT_MAX: float = 9223372036.0
+385 400 _counter_lock = Lock()
+387 401 _counter: int = 0
+391 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_dataclass.cppm threads_dataclass.py
 0 71 main()
 22 9 class P:
@@ -92,53 +92,53 @@ g 64
 g 81
 g 98
 g 139
-g 148
-169 22 def work(q: Q, r: Q, k: int, out: list[int]) -> None:
-174 23 n = 0
-181 24 for i in range(400):
-186 25 if k == 0:
-188 26 q.a[i % 3] = [i, i]
-190 27 q.b["k"] = [i]
-191 28 q.p = P(i, i, ["t"])
-193 29 elif k == 1:
-195 30 r.a[i % 3] = [i, i]
-197 31 r.b["k"] = [i]
-198 32 r.p.tags.append("u")
-199 33 r.p.tags.pop()
-201 34 elif k == 2:
-203 35 if q == r:
-205 36 n += 1
-209 37 if q.a == r.a:
-210 38 n += 1
-212 39 if r.a == q.a:
-213 40 n += 1
-215 41 if q.p < r.p or q.p >= r.p:
-216 42 n += 1
-220 44 if r == q:
-222 45 n += 1
-226 46 if r.b == q.b:
-227 47 n += 1
-229 48 if len(repr(q)) > 5:
-231 49 n += 1
-235 50 if q.a < r.a:
-236 51 n += 1
-238 52 c = [q.a, r.a]
-241 53 if c == [r.a, q.a]:
-244 54 n += 1
-252 55 out.append(1)
-f 170 253 22 work
-256 58 def main() -> None:
-265 59 q = Q([[1], [2], [3]], {"k": [1]}, P(1, 2))
-272 60 r = Q([[1], [2], [3]], {"k": [1]}, P(1, 2))
-279 61 out: list[int] = []
-281 62 ts = [Thread(target=work, args=(q, r, k, out)) for k in range(4)]
-310 63 for t in ts:
-315 64 t.start()
-318 65 for t in ts:
-323 66 t.join()
-328 67 print(len(out), len(q.a), len(r.a), len(r.p.tags))
-f 257 335 58 main
-338 1 """The methods a dataclass gets (==, order, repr) and nested lists compared, while other threads change
-f 339 345 1 <module>
-359 58 def main() -> None:
-364 71 main()
+g 151
+172 22 def work(q: Q, r: Q, k: int, out: list[int]) -> None:
+177 23 n = 0
+184 24 for i in range(400):
+189 25 if k == 0:
+191 26 q.a[i % 3] = [i, i]
+193 27 q.b["k"] = [i]
+194 28 q.p = P(i, i, ["t"])
+196 29 elif k == 1:
+198 30 r.a[i % 3] = [i, i]
+200 31 r.b["k"] = [i]
+201 32 r.p.tags.append("u")
+202 33 r.p.tags.pop()
+204 34 elif k == 2:
+206 35 if q == r:
+208 36 n += 1
+212 37 if q.a == r.a:
+213 38 n += 1
+215 39 if r.a == q.a:
+216 40 n += 1
+218 41 if q.p < r.p or q.p >= r.p:
+219 42 n += 1
+223 44 if r == q:
+225 45 n += 1
+229 46 if r.b == q.b:
+230 47 n += 1
+234 48 if len(repr(q)) > 5:
+238 49 n += 1
+240 50 if q.a < r.a:
+241 51 n += 1
+243 52 c = [q.a, r.a]
+246 53 if c == [r.a, q.a]:
+249 54 n += 1
+257 55 out.append(1)
+f 173 258 22 work
+261 58 def main() -> None:
+270 59 q = Q([[1], [2], [3]], {"k": [1]}, P(1, 2))
+277 60 r = Q([[1], [2], [3]], {"k": [1]}, P(1, 2))
+284 61 out: list[int] = []
+286 62 ts = [Thread(target=work, args=(q, r, k, out)) for k in range(4)]
+315 63 for t in ts:
+320 64 t.start()
+323 65 for t in ts:
+328 66 t.join()
+333 67 print(len(out), len(q.a), len(r.a), len(r.p.tags))
+f 262 340 58 main
+343 1 """The methods a dataclass gets (==, order, repr) and nested lists compared, while other threads change
+f 344 350 1 <module>
+364 58 def main() -> None:
+369 71 main()

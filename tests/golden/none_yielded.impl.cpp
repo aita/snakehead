@@ -34,12 +34,16 @@ SNK_SMALL snakehead::str Node::repr_()
 {
     static constexpr snakehead::Function fn_{"__repr__", "none_yielded.py", 10};
     SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     snakehead::Unrooted unrooted_;
-    SNK_ROOTS(depth_.context(), decltype(this));
+    // L11: return f"Node({self.n})"
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
-    return snakehead::format("Node(", n, ")");
+    snakehead::str value_1 = snakehead::format("Node(", n, ")");
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    SNK_CHECK(11);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 void Node::trace_fields(snakehead::Tracer& t) const
@@ -174,6 +178,12 @@ bool snk_u_sent::snk_h_step(Node*& out)
         snakehead::shadow::safe_point();
         snakehead::print("got", got);
         snakehead::shadow::safe_point();
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 23);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
         // L24: got = yield Node(2)
         snakehead::shadow::root<1>(snk_roots_, out = snakehead::init(snakehead::make<Node>(), 2));
         state = 2;
@@ -189,6 +199,12 @@ bool snk_u_sent::snk_h_step(Node*& out)
         snakehead::shadow::safe_point();
         snakehead::print("got", got);
         snakehead::shadow::safe_point();
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 25);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
         // L26: return None
         returned = nullptr;
         state = -1;
@@ -535,6 +551,7 @@ void snk_h_top()
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
+    SNK_CHECK(36);
     snakehead::shadow::safe_point();
     ::snk::none_yielded::g = snakehead::stored_global<snakehead::Generator<Node*, Node*, Node*>*>(snakehead::make<::snk::none_yielded::snk_u_sent>());
     // L38: print(next(g), g.send(Node(5)))
@@ -552,6 +569,7 @@ void snk_h_top()
     snakehead::shadow::root<8>(snk_roots_, tmp_3);
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(38);
     snakehead::shadow::safe_point();
     ::snk::none_yielded::count = 0;
     ::snk::none_yielded::beats* beats_1 = snakehead::make<::snk::none_yielded::beats>();
@@ -619,6 +637,7 @@ void snk_h_top()
     snakehead::shadow::root<10>(snk_roots_, snk_h_comp_42_13);
     snakehead::shadow::root<13>(snk_roots_, snk_h_sum_of_comp_42_38);
     snakehead::shadow::unroot<10>(snk_roots_);
+    SNK_CHECK(42);
     snakehead::shadow::safe_point();
     ::snk::none_yielded::h = snakehead::stored_global<snakehead::Iterator<snakehead::NoneType>*>(snakehead::make<::snk::none_yielded::beats>());
     snakehead::next_or(::snk::none_yielded::h, nullptr);
@@ -643,6 +662,7 @@ void snk_h_top()
     snakehead::print(snk_h_comp_58_11);
     snakehead::shadow::root<18>(snk_roots_, snk_h_comp_58_11);
     snakehead::shadow::unroot<18>(snk_roots_);
+    SNK_CHECK(58);
     snakehead::shadow::safe_point();
 }
 

@@ -104,7 +104,12 @@ void nested()
                     }
                 },
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-                    snakehead::print("caught", snakehead::exception_str(e));
+                    SNK_FRAME(void);
+                    // L34: print("caught", e)
+                    snakehead::str tmp_1 = snakehead::exception_str(e);
+                    SNK_CHECK(34);
+                    snakehead::print("caught", tmp_1);
+                    SNK_CHECK(34);
                 }),
                 snakehead::finally([&] {
                     for (std::int64_t j = 0; j < 5; j++) {
@@ -115,7 +120,7 @@ void nested()
                         snakehead::print(round, j);
                     }
                 }));
-            snakehead::onward_if_raised();
+            SNK_PASS
         }
     }
 }
@@ -138,6 +143,7 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     snakehead::print(cleanup_1);
     snakehead::shadow::root<0>(snk_roots_, cleanup_1);
+    SNK_CHECK(42);
     snakehead::shadow::safe_point();
     // L43: print(cleanup([]))
     snakehead::Int cleanup_2 = ::snk::finally_inner_loop::cleanup(snakehead::list<snakehead::Int>());
@@ -146,6 +152,7 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     snakehead::print(cleanup_2);
     snakehead::shadow::root<1>(snk_roots_, cleanup_2);
+    SNK_CHECK(43);
     snakehead::shadow::safe_point();
     ::snk::finally_inner_loop::nested();
     SNK_CHECK(44);

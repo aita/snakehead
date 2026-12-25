@@ -31,6 +31,7 @@ SNK_SMALL void main()
     snakehead::shadow::safe_point();
     snakehead::print(count_1);
     snakehead::shadow::root<0>(snk_roots_, count_1);
+    SNK_CHECK(24);
     snakehead::shadow::safe_point();
     // L25: print(count({"a": 1}, 4))
     snakehead::Int snk_h_ov1_count_1 = ::snk::overload_shadowed::snk_h_ov1_count<snakehead::Int>(snakehead::dict<snakehead::str,
@@ -38,6 +39,7 @@ SNK_SMALL void main()
                                                                                                  4);
     SNK_CHECK(25);
     snakehead::print(snk_h_ov1_count_1);
+    SNK_CHECK(25);
     snakehead::shadow::safe_point();
 }
 

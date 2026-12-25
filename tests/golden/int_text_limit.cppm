@@ -63,6 +63,7 @@ struct gen final : snakehead::Generator<snakehead::str, snakehead::NoneType, sna
     static constexpr bool holds_exc = true;
     void close_dropped() override { snakehead::close_generator(this); }
     snakehead::Int n;
+    snakehead::str tmp_1;
     int tstate_1 = 0;
     snakehead::BaseException* hexc_1 = nullptr;
     snakehead::BaseException* held_1 = nullptr;
@@ -72,9 +73,6 @@ struct gen final : snakehead::Generator<snakehead::str, snakehead::NoneType, sna
 
     // L51: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::str& out);
-
-    // L51: finally: (when an error that stays a fault unwinds the try)
-    void finally_1();
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::str& out);

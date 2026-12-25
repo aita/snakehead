@@ -68,6 +68,7 @@ SNK_SMALL void Text::close()
     SNK_FRAME(void);
     SNK_ENTER();
     snakehead::print("close", name);
+    SNK_CHECK(54);
 }
 
 // L56: def flush(self) -> None:
@@ -104,6 +105,7 @@ SNK_SMALL snakehead::str Loud::read(snakehead::Int n)
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::print("read", n);
     snakehead::shadow::root<0>(snk_roots_, n);
+    SNK_CHECK(62);
     snakehead::shadow::safe_point();
     // L63: return super().read(n)
     snakehead::str read_1 = Text::read(n);
@@ -152,6 +154,7 @@ void snk_h_top()
     snakehead::print(twice_1, snk_u, snk_u_1, finish_1);
     snakehead::shadow::root<1>(snk_roots_, twice_1);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(93);
     snakehead::shadow::safe_point();
     // L94: print(twice(Loud("xyzw")))
     snakehead::str twice_2 = ::snk::protocol_bases::twice<Loud*>(snakehead::init(loud_obj.make(),
@@ -162,6 +165,7 @@ void snk_h_top()
     snakehead::print(twice_2);
     snakehead::shadow::root<2>(snk_roots_, twice_2);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(94);
     snakehead::shadow::safe_point();
     ::snk::protocol_bases::files = snakehead::stored_global<snakehead::list<File*>>(snakehead::list<File*>{snakehead::make<File_of<Text*>>(snakehead::init(snakehead::make<Text>(), "12345")),
                                                                                                            snakehead::make<File_of<Loud*>>(snakehead::init(snakehead::make<Loud>(), "6789"))});
@@ -175,16 +179,20 @@ void snk_h_top()
             SNK_SAFEPOINT(96);
             ::snk::protocol_bases::snk_h_set_f = true;
             // L97: print(twice(f), head(f), finish(f))
-            snakehead::str twice_3 = ::snk::protocol_bases::twice<File*>(::snk::protocol_bases::f);
+            File* f_1 = ::snk::protocol_bases::f;
+            snakehead::str twice_3 = ::snk::protocol_bases::twice<File*>(f_1);
             snakehead::shadow::root<5>(snk_roots_, twice_3);
             SNK_CHECK(97);
-            snakehead::str head_1 = ::snk::protocol_bases::head<File*>(::snk::protocol_bases::f);
+            File* f_2 = ::snk::protocol_bases::f;
+            snakehead::str head_1 = ::snk::protocol_bases::head<File*>(f_2);
             SNK_CHECK(97);
-            snakehead::Int finish_2 = ::snk::protocol_bases::finish<File*>(::snk::protocol_bases::f);
+            File* f_3 = ::snk::protocol_bases::f;
+            snakehead::Int finish_2 = ::snk::protocol_bases::finish<File*>(f_3);
             SNK_CHECK(97);
             snakehead::print(twice_3, head_1, finish_2);
             snakehead::shadow::root<5>(snk_roots_, twice_3);
             snakehead::shadow::unroot<5>(snk_roots_);
+            SNK_CHECK(97);
         }
     }
     ::snk::protocol_bases::kept = snakehead::stored_global<ReadSeeker*>(snakehead::make<ReadSeeker_of<File*>>(::snk::protocol_bases::files.unchecked(1)));
@@ -202,7 +210,9 @@ void snk_h_top()
             ::snk::protocol_bases::c = c_item_1;
             SNK_SAFEPOINT(102);
             ::snk::protocol_bases::snk_h_set_c = true;
-            ::snk::protocol_bases::c->close();
+            // L103: c.close()
+            Closable* c_1 = ::snk::protocol_bases::c;
+            c_1->close();
             SNK_CHECK(103);
         }
     }

@@ -28,8 +28,7 @@ SNK_SMALL bool Tag::eq_(Tag* other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "contains_eq.py", 11};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(this), decltype(other));
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -63,46 +62,64 @@ void main()
     Tag* b = snakehead::init(snakehead::make<Tag>(), "b", log);
     Tag* c = snakehead::init(snakehead::make<Tag>(), "c", log);
     snakehead::list<Tag*> tags{a, b, c};
+    // L24: print(Tag("B", log) in tags, log)
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::str>, Tag*, snakehead::list<Tag*>,
-              snakehead::Int, snakehead::list<snakehead::str>, Tag*);
+              snakehead::Int, snakehead::Int, snakehead::list<snakehead::str>, Tag*);
     snakehead::shadow::root<0>(snk_roots_, log);
     snakehead::shadow::root<1>(snk_roots_, c);
     snakehead::shadow::root<2>(snk_roots_, tags);
-    snakehead::print(snakehead::py_contains(tags, snakehead::init(snakehead::make<Tag>(), "B", log)),
-                     log);
-    snakehead::shadow::root<0>(snk_roots_, log);
+    bool tmp_1 = snakehead::py_contains(tags, snakehead::init(snakehead::make<Tag>(), "B", log));
     snakehead::shadow::root<2>(snk_roots_, tags);
+    SNK_CHECK(24);
+    snakehead::shadow::safe_point();
+    snakehead::print(tmp_1, log);
+    snakehead::shadow::root<0>(snk_roots_, log);
+    SNK_CHECK(24);
     snakehead::shadow::safe_point();
     log.clear();
     snakehead::shadow::safe_point();
-    snakehead::print(snakehead::py_contains(tags, c), log);
-    snakehead::shadow::root<1>(snk_roots_, c);
-    snakehead::shadow::root<0>(snk_roots_, log);
+    // L26: print(c in tags, log)
+    bool tmp_2 = snakehead::py_contains(tags, c);
     snakehead::shadow::root<2>(snk_roots_, tags);
+    snakehead::shadow::root<1>(snk_roots_, c);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(26);
+    snakehead::shadow::safe_point();
+    snakehead::print(tmp_2, log);
+    snakehead::shadow::root<0>(snk_roots_, log);
+    SNK_CHECK(26);
     snakehead::shadow::safe_point();
     log.clear();
     snakehead::shadow::safe_point();
-    snakehead::print(!snakehead::py_contains(tags, snakehead::init(snakehead::make<Tag>(), "x", log)),
-                     log);
-    snakehead::shadow::root<0>(snk_roots_, log);
+    // L28: print(Tag("x", log) not in tags, log)
+    bool tmp_3 = snakehead::py_contains(tags, snakehead::init(snakehead::make<Tag>(), "x", log));
     snakehead::shadow::root<2>(snk_roots_, tags);
+    SNK_CHECK(28);
+    snakehead::shadow::safe_point();
+    snakehead::print(!tmp_3, log);
+    snakehead::shadow::root<0>(snk_roots_, log);
+    SNK_CHECK(28);
     snakehead::shadow::safe_point();
     log.clear();
     snakehead::shadow::safe_point();
     // L30: print(tags.index(Tag("C", log)), tags.count(Tag("A", log)), log)
-    snakehead::Int tmp_1 = snakehead::py_index(tags,
+    snakehead::Int tmp_4 = snakehead::py_index(tags,
                                                snakehead::init(snakehead::make<Tag>(), "C", log));
-    snakehead::shadow::root<3>(snk_roots_, tmp_1);
+    snakehead::shadow::root<3>(snk_roots_, tmp_4);
     snakehead::shadow::root<2>(snk_roots_, tags);
     SNK_CHECK(30);
     snakehead::shadow::safe_point();
-    snakehead::print(tmp_1,
-                     snakehead::py_count(tags, snakehead::init(snakehead::make<Tag>(), "A", log)),
-                     log);
-    snakehead::shadow::root<0>(snk_roots_, log);
+    snakehead::Int tmp_5 = snakehead::py_count(tags,
+                                               snakehead::init(snakehead::make<Tag>(), "A", log));
+    snakehead::shadow::root<4>(snk_roots_, tmp_5);
     snakehead::shadow::root<2>(snk_roots_, tags);
-    snakehead::shadow::root<3>(snk_roots_, tmp_1);
+    SNK_CHECK(30);
+    snakehead::shadow::safe_point();
+    snakehead::print(tmp_4, tmp_5, log);
+    snakehead::shadow::root<0>(snk_roots_, log);
+    snakehead::shadow::root<3>(snk_roots_, tmp_4);
+    snakehead::shadow::root<4>(snk_roots_, tmp_5);
+    SNK_CHECK(30);
     snakehead::shadow::safe_point();
     log.clear();
     snakehead::shadow::safe_point();
@@ -112,9 +129,9 @@ void main()
     snakehead::shadow::safe_point();
     // L33: print([t.name for t in tags], log)
     snakehead::list<snakehead::str> snk_h_comp_33_10;
-    snakehead::shadow::root<4>(snk_roots_, snk_h_comp_33_10);
+    snakehead::shadow::root<5>(snk_roots_, snk_h_comp_33_10);
     for (Tag* snk_h_v_t_33_10 : tags) {
-        snakehead::shadow::root<5>(snk_roots_, snk_h_v_t_33_10);
+        snakehead::shadow::root<6>(snk_roots_, snk_h_v_t_33_10);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(33);
         snk_h_comp_33_10.append(snk_h_v_t_33_10->name);
@@ -122,9 +139,10 @@ void main()
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::print(snk_h_comp_33_10, log);
     snakehead::shadow::root<0>(snk_roots_, log);
-    snakehead::shadow::root<4>(snk_roots_, snk_h_comp_33_10);
+    snakehead::shadow::root<5>(snk_roots_, snk_h_comp_33_10);
     snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(33);
     snakehead::shadow::safe_point();
 }
 

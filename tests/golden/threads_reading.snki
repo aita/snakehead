@@ -4,12 +4,12 @@ imports io os tempfile threading os.path
 class Pieces(threading.Thread): heap
   field file: BufferedReader
   field pieces: list[bytes]
-  def __init__(file: BufferedReader) -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError; may allocate; escapes file
+  def __init__(file: BufferedReader) -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, RecursionError; may allocate; escapes file
   def run() -> None: may raise ValueError, RuntimeError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, io.UnsupportedOperation, KeyboardInterrupt, RecursionError; may allocate
 class Appends(threading.Thread): heap
   field file: BufferedRandom
   field who: int
-  def __init__(file: BufferedRandom, who: int) -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError; may allocate; escapes file, who
+  def __init__(file: BufferedRandom, who: int) -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, RecursionError; may allocate; escapes file, who
   def run() -> None: may raise MemoryError, OverflowError, ValueError, Exception, RuntimeError, IndexError, TypeError, UnicodeDecodeError, LookupError, OSError, KeyboardInterrupt, RecursionError; may allocate
 class Waits(threading.Thread): heap
   field file: BufferedReader
@@ -17,6 +17,6 @@ class Waits(threading.Thread): heap
   def __init__(fd: int) -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, BaseException, io.UnsupportedOperation, RecursionError; may allocate; escapes fd
   def run() -> None: may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, ZeroDivisionError, BaseException, UnicodeEncodeError; may allocate
 def main() -> None: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, BaseException, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, ZeroDivisionError; may allocate
-def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, ZeroDivisionError; may allocate
-def $start() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, ZeroDivisionError; may allocate
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, NameError, ZeroDivisionError; may allocate
+def $start() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, OSError, KeyError, UnicodeEncodeError, FileNotFoundError, BaseException, FileExistsError, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, NameError, ZeroDivisionError; may allocate
 cpp-interface 1423c9d6b95d1e37220987a0d82164c4

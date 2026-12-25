@@ -15,8 +15,8 @@ file closure_default_captures.cppm closure_default_captures.py
 164 47 return rep() + rep(1)
 f 155 174 43 get
 192 44 def rep(m: int = 2) -> list[T]:
-197 45 return [self.v] * (m + n)
-f 193 198 44 rep
+198 45 return [self.v] * (m + n)
+f 193 202 44 rep
 file closure_default_captures.impl.cpp closure_default_captures.py
 47 5 def __init__(self) -> None:
 49 6 self.k = 1
@@ -41,18 +41,18 @@ f 131 150 32 cm
 168 11 return n + yellow + self.k
 172 16 def show(n: int, sep: str = ", ", *, end: str = "!", f: float = 0.5, o: int | None = None) -> str:
 178 17 n = n + 1
-184 18 return f"{self.name}{extra}{n}{sep}{f}{o}{end}"
-f 174 186 16 show
-189 24 def inner(b: int = 3) -> int:
-191 25 return a * b + self.k
-195 23 def outer(a: int = 2) -> int:
-200 24 def inner(b: int = 3) -> int:
-205 27 return inner() + inner(4)
-f 196 215 23 outer
-218 33 def h(z: int = 4) -> int:
-220 34 return z + q
-224 50 b = Base()
-233 51 print(b.go(), b.texts("x"), b.made(), Base.cm(1))
-255 52 print(Box("a").get(1), Box(3).get(0))
-f 225 266 1 <module>
-269 50 b = Base()
+186 18 return f"{self.name}{extra}{n}{sep}{f}{o}{end}"
+f 174 200 16 show
+203 24 def inner(b: int = 3) -> int:
+205 25 return a * b + self.k
+209 23 def outer(a: int = 2) -> int:
+214 24 def inner(b: int = 3) -> int:
+219 27 return inner() + inner(4)
+f 210 229 23 outer
+232 33 def h(z: int = 4) -> int:
+234 34 return z + q
+238 50 b = Base()
+247 51 print(b.go(), b.texts("x"), b.made(), Base.cm(1))
+270 52 print(Box("a").get(1), Box(3).get(0))
+f 239 282 1 <module>
+285 50 b = Base()

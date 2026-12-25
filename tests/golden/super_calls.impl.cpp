@@ -379,8 +379,7 @@ snakehead::str Entity::str_()
 {
     static constexpr snakehead::Function fn_{"__str__", "super_calls.py", 24};
     SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     snakehead::Unrooted unrooted_;
     SNK_ROOTS(depth_.context(), decltype(this));
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -431,8 +430,7 @@ snakehead::str Mover::str_()
 {
     static constexpr snakehead::Function fn_{"__str__", "super_calls.py", 41};
     SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     snakehead::Unrooted unrooted_;
     // L42: return "mover " + super().__str__()
     SNK_ROOTS(depth_.context(), snakehead::str);
@@ -471,6 +469,7 @@ void main()
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(68);
     snakehead::print(lines_1);
+    SNK_CHECK(68);
     snakehead::shadow::safe_point();
     Player* p = snakehead::init_rooted(snakehead::make<Player>(), "ann", 3.0);
     snakehead::shadow::root<2>(snk_roots_, p);
@@ -484,11 +483,13 @@ void main()
     p->tick();
     SNK_CHECK(71);
     snakehead::print(p->log);
+    SNK_CHECK(72);
     snakehead::shadow::safe_point();
     // L73: print(p.describe())
     snakehead::str describe_1 = p->describe();
     SNK_CHECK(73);
     snakehead::print(describe_1);
+    SNK_CHECK(73);
     snakehead::shadow::safe_point();
     // L74: print(str(p), f"{p}")
     snakehead::str _str_1 = p->str_();
@@ -502,6 +503,7 @@ void main()
     snakehead::shadow::root<3>(snk_roots_, _str_1);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(74);
     snakehead::shadow::safe_point();
     snakehead::str part;
     snakehead::shadow::root<5>(snk_roots_, part);
@@ -517,6 +519,7 @@ void main()
                 SNK_SAFEPOINT(75);
                 snakehead::print(part);
                 snakehead::shadow::root<5>(snk_roots_, part);
+                SNK_CHECK(76);
             }
             snakehead::shadow::root<5>(snk_roots_, part);
             SNK_CHECK(75);
@@ -538,6 +541,7 @@ void main()
     SNK_CHECK(78);
     snakehead::print(update_2, m->log);
     snakehead::shadow::unroot<7>(snk_roots_);
+    SNK_CHECK(78);
     snakehead::shadow::safe_point();
 }
 

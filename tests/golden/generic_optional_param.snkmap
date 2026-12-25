@@ -27,10 +27,10 @@ file generic_optional_param.impl.cpp generic_optional_param.py
 0 46 main()
 17 35 def main() -> None:
 36 36 print(get(Box(3), 0), get(None, "d"), get(Box("x"), "y"))
-40 37 n = Node(1, Node(2, Node(3)))
-45 38 print(n.v, n.total(), n.nxt is None)
-53 39 s = Node("a")
-56 40 print(s.v, s.nxt is None)
-59 41 h = Holder(Box(2.5))
-64 42 print(h.b is None, h.b.v if h.b is not None else 0.0)
-f 18 75 35 main
+41 37 n = Node(1, Node(2, Node(3)))
+46 38 print(n.v, n.total(), n.nxt is None)
+55 39 s = Node("a")
+58 40 print(s.v, s.nxt is None)
+62 41 h = Holder(Box(2.5))
+67 42 print(h.b is None, h.b.v if h.b is not None else 0.0)
+f 18 78 35 main

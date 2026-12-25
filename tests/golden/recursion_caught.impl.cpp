@@ -68,12 +68,11 @@ SNK_SMALL snakehead::str Deep::repr_()
 {
     static constexpr snakehead::Function fn_{"__repr__", "recursion_caught.py", 115};
     SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     snakehead::Unrooted unrooted_;
     // L116: return "Deep" + str(down(0) if self.n == 2 else self.n)
     snakehead::Int value_1;
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Int, snakehead::Int);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::Int, snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, value_1);
     if (n == 2) {
@@ -85,7 +84,12 @@ SNK_SMALL snakehead::str Deep::repr_()
     } else {
         snakehead::shadow::root<1>(snk_roots_, value_1 = n);
     }
-    return snakehead::format("Deep", value_1);
+    snakehead::str value_2 = snakehead::format("Deep", value_1);
+    snakehead::shadow::root<3>(snk_roots_, value_2);
+    snakehead::shadow::root<1>(snk_roots_, value_1);
+    SNK_CHECK(116);
+    snakehead::shadow::safe_point();
+    return value_2;
 }
 
 // L118: def __eq__(self, other: object) -> bool:
@@ -93,8 +97,7 @@ SNK_SMALL bool Deep::eq_(Deep* other)
 {
     static constexpr snakehead::Function fn_{"__eq__", "recursion_caught.py", 118};
     SNK_FRAME(bool);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     snakehead::Unrooted unrooted_;
     // L119: return isinstance(other, Deep) and down(0) == other.n
     SNK_ROOTS(depth_.context(), decltype(other), snakehead::Int);
@@ -244,14 +247,6 @@ bool closing::body_1(snakehead::Int& out)
     return false;
 }
 
-// L139: finally: (when an error that stays a fault unwinds the try)
-void closing::finally_1()
-{
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"closing", "recursion_caught.py",
-                                                              138};
-    snakehead::print("closed, then", ::snk::recursion_caught::helper(3));
-}
-
 // The machine: runs to the next yield (true) or to the end (false).
 bool closing::snk_h_step(snakehead::Int& out)
 {
@@ -268,8 +263,7 @@ bool closing::snk_h_step(snakehead::Int& out)
     case 0:
         // L139: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                   [&] { finally_1(); })) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -278,8 +272,15 @@ bool closing::snk_h_step(snakehead::Int& out)
         snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
         snakehead::shadow::safe_point();
-        finally_1();
+        // finally:
+        snakehead::print("closed, then", ::snk::recursion_caught::helper(3));
         snakehead::shadow::safe_point();
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 143);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
         snakehead::generator_unhandle(this, fprev_1);
         snakehead::shadow::safe_point();
         if (snakehead::after_finally(held_1)) {
@@ -372,10 +373,12 @@ void plain()
             SNK_CHECK(19);
             snakehead::shadow::safe_point();
         },
-        snakehead::quiet(snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
+        snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
+            SNK_FRAME(void);
             snakehead::print("caught at", ::snk::recursion_caught::reached);
+            SNK_CHECK(21);
             snakehead::shadow::safe_point();
-        })));
+        }));
     SNK_PASS
     snakehead::try_(
         [&] {
@@ -385,8 +388,10 @@ void plain()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError* e) {
+            SNK_FRAME(void);
             snakehead::print("again at", ::snk::recursion_caught::reached,
                              snakehead::type_attr_name(snakehead::type_of(e)));
+            SNK_CHECK(25);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -410,10 +415,10 @@ void method()
             w->walk(0);
             SNK_CHECK(40);
         },
-        snakehead::quiet(snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
+        snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
             snakehead::print("method caught", w->steps > 100);
             snakehead::shadow::safe_point();
-        })));
+        }));
     SNK_PASS
     w->steps = 0;
     snakehead::try_(
@@ -422,10 +427,10 @@ void method()
             w->walk(0);
             SNK_CHECK(45);
         },
-        snakehead::quiet(snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError*) {
+        snakehead::except<snakehead::RuntimeError>([&](snakehead::RuntimeError*) {
             snakehead::print("method caught as RuntimeError", w->steps > 100);
             snakehead::shadow::safe_point();
-        })));
+        }));
     SNK_PASS
 }
 
@@ -492,10 +497,10 @@ void through_value()
             SNK_CHECK(60);
             snakehead::shadow::safe_point();
         },
-        snakehead::quiet(snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
+        snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
             snakehead::print("function value caught");
             snakehead::shadow::safe_point();
-        })));
+        }));
     SNK_PASS
     snakehead::try_(
         [&] {
@@ -504,10 +509,10 @@ void through_value()
             SNK_CHECK(64);
             snakehead::shadow::safe_point();
         },
-        snakehead::quiet(snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
+        snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
             snakehead::print("lambda caught");
             snakehead::shadow::safe_point();
-        })));
+        }));
     SNK_PASS
 }
 
@@ -566,11 +571,13 @@ void cleanup()
             SNK_CHECK(80);
             snakehead::shadow::safe_point();
         },
-        snakehead::quiet(snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
+        snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
+            SNK_FRAME(void);
             snakehead::print("cleanup caught", log);
             snakehead::shadow::root<1>(snk_roots_, log);
+            SNK_CHECK(82);
             snakehead::shadow::safe_point();
-        })));
+        }));
     SNK_PASS
 }
 
@@ -601,10 +608,10 @@ void generators()
             SNK_CHECK(93);
             snakehead::shadow::safe_point();
         },
-        snakehead::quiet(snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
+        snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
             snakehead::print("generator caught", last > 100);
             snakehead::shadow::safe_point();
-        })));
+        }));
     SNK_PASS
 }
 
@@ -658,12 +665,13 @@ void key_function()
             snakehead::print(tmp_1);
             snakehead::shadow::root<0>(snk_roots_, tmp_1);
             snakehead::shadow::unroot<0>(snk_roots_);
+            SNK_CHECK(105);
             snakehead::shadow::safe_point();
         },
-        snakehead::quiet(snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
+        snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
             snakehead::print("key caught");
             snakehead::shadow::safe_point();
-        })));
+        }));
     SNK_PASS
     // L108: print(sorted([3, 1, 4], key=lambda n: -n))
     snakehead::list<snakehead::Int> snk_u = snakehead::list<snakehead::Int>{3, 1, 4};
@@ -675,6 +683,7 @@ void key_function()
     snakehead::print(tmp_2);
     snakehead::shadow::root<1>(snk_roots_, tmp_2);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(108);
     snakehead::shadow::safe_point();
 }
 
@@ -689,31 +698,40 @@ void dunders()
     snakehead::shadow::root<0>(snk_roots_, deep_obj);
     snakehead::try_(
         [&] {
+            SNK_FRAME(void);
             snakehead::print(snakehead::list<Deep*>{snakehead::init(snakehead::make<Deep>(), 1),
                                                     snakehead::init(snakehead::make<Deep>(), 2),
                                                     snakehead::init(snakehead::make<Deep>(), 3)});
+            SNK_CHECK(127);
             snakehead::shadow::safe_point();
         },
-        snakehead::quiet(snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
+        snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
             snakehead::print("repr caught");
             snakehead::shadow::safe_point();
-        })));
+        }));
     SNK_PASS
     snakehead::dict<Deep*, snakehead::str> d = snakehead::dict<Deep*, snakehead::str>{{snakehead::init(snakehead::make<Deep>(), 1),
                                                                                        "one"}};
     snakehead::shadow::root<1>(snk_roots_, d);
+    SNK_CHECK(130);
     snakehead::try_(
         [&] {
-            snakehead::print(d.contains(snakehead::init(deep_obj.make(), 5)));
+            SNK_FRAME(void);
+            // L132: print(Deep(5) in d)
+            bool tmp_1 = d.contains(snakehead::init(deep_obj.make(), 5));
+            SNK_CHECK(132);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_1);
             snakehead::shadow::safe_point();
         },
-        snakehead::quiet(snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
+        snakehead::except<snakehead::RecursionError>([&](snakehead::RecursionError*) {
             snakehead::print("eq caught");
             snakehead::shadow::safe_point();
-        })));
+        }));
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_PASS
     snakehead::print(snakehead::list<Deep*>{snakehead::init(snakehead::make<Deep>(), 1)});
+    SNK_CHECK(135);
     snakehead::shadow::safe_point();
 }
 
@@ -741,6 +759,7 @@ SNK_SMALL void close_runs_code()
     snakehead::shadow::safe_point();
     snakehead::print(tmp_1);
     snakehead::shadow::root<1>(snk_roots_, tmp_1);
+    SNK_CHECK(152);
     snakehead::shadow::safe_point();
     snakehead::close_by_hand(g);
     snakehead::shadow::root<0>(snk_roots_, g);
@@ -773,6 +792,7 @@ void main()
     ::snk::recursion_caught::close_runs_code();
     SNK_CHECK(164);
     snakehead::print("after", ::snk::recursion_caught::helper(4));
+    SNK_CHECK(165);
     snakehead::shadow::safe_point();
 }
 

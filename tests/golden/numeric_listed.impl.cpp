@@ -62,6 +62,7 @@ void snk_h_top()
     snakehead::print(both_1, both_2, static_cast<std::int64_t>(poly_1), made_1, made_2);
     snakehead::shadow::root<0>(snk_roots_, both_1);
     snakehead::shadow::root<1>(snk_roots_, made_1);
+    SNK_CHECK(26);
     snakehead::shadow::safe_point();
 }
 

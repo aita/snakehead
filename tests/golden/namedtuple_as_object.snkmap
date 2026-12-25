@@ -8,30 +8,30 @@ file namedtuple_as_object.cppm namedtuple_as_object.py
 97 39 class Listed(NamedTuple):
 file namedtuple_as_object.impl.cpp namedtuple_as_object.py
 137 29 def n(o: object) -> str:
-147 30 if isinstance(o, tuple):
-151 31 if len(o) == 0:
-157 32 return "empty"
-161 33 first = o[0]
-169 34 kinds = ["int" if isinstance(x, int) else "P" if isinstance(x, P) else "tuple" if isinstance(x, tuple) else "other" for x in o]
-189 35 return f"{len(o)} {kinds} {first if isinstance(first, int) else -1}"
-219 36 return "no tuple"
-f 138 220 29 n
-223 44 def main() -> None:
-241 45 p = P(1, "a")
-246 46 for o in [n(p), n((1, 2, 3)), n(V(2, "v")), n(One("o")), n(Deep(p, (1, 2), None)), n(Deep(p, (1, 2), p)), n([1]), n(Plain()), n(())]:
-304 47 print(o)
-308 48 held: object = p
-312 49 if isinstance(held, P):
-315 50 print(held.x, held is p)
-337 51 held = Listed([1], 2)
-340 52 print(isinstance(held, tuple), isinstance(held, list))
-f 224 344 44 main
-347 55 def first(o: object) -> str:
-352 57 case tuple():
-353 58 return "tuple"
-355 60 return "no"
-f 348 357 55 first
-360 63 main()
-373 64 print(first(P(1, "b")), first((1,)), first([1]))
-f 361 395 1 <module>
-398 63 main()
+148 30 if isinstance(o, tuple):
+152 31 if len(o) == 0:
+158 32 return "empty"
+162 33 first = o[0]
+172 34 kinds = ["int" if isinstance(x, int) else "P" if isinstance(x, P) else "tuple" if isinstance(x, tuple) else "other" for x in o]
+192 35 return f"{len(o)} {kinds} {first if isinstance(first, int) else -1}"
+230 36 return "no tuple"
+f 138 231 29 n
+234 44 def main() -> None:
+252 45 p = P(1, "a")
+257 46 for o in [n(p), n((1, 2, 3)), n(V(2, "v")), n(One("o")), n(Deep(p, (1, 2), None)), n(Deep(p, (1, 2), p)), n([1]), n(Plain()), n(())]:
+315 47 print(o)
+320 48 held: object = p
+324 49 if isinstance(held, P):
+327 50 print(held.x, held is p)
+350 51 held = Listed([1], 2)
+353 52 print(isinstance(held, tuple), isinstance(held, list))
+f 235 357 44 main
+360 55 def first(o: object) -> str:
+365 57 case tuple():
+366 58 return "tuple"
+368 60 return "no"
+f 361 370 55 first
+373 63 main()
+386 64 print(first(P(1, "b")), first((1,)), first([1]))
+f 374 409 1 <module>
+412 63 main()

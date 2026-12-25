@@ -83,7 +83,7 @@ and sdesc = function
     | "Case", [ l ] -> Case (str l)
     | "TryGuard", [ b; excepts; otherwise; finally ] ->
       let clause = function
-        | `List [ cs; n; q; b ] -> (strs cs, opt str n, bool q, stmts b)
+        | `List [ cs; n; b ] -> (strs cs, opt str n, stmts b)
         | j -> bad j in
       TryGuard (stmts b, list clause excepts, opt stmts otherwise, opt stmts finally)
     | "WithGuard", [ m; t; v; b; s; l ] -> WithGuard (expr m, str t, opt str v, stmts b, stmts s, int l)

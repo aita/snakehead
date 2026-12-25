@@ -5,7 +5,7 @@ class Node: heap
   field key: int
   field below: Node | None
   field names: list[str]
-  def __init__(key: int, below: Node | None) -> None: may raise RecursionError; may allocate; escapes key, below
+  def __init__(key: int, below: Node | None) -> None: may raise ValueError, RecursionError; may allocate; escapes key, below
 class Account: heap
   field lock: RLock
   field total: int

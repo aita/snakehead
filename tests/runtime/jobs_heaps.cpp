@@ -281,15 +281,13 @@ int main()
         Future<Int>* f = submit_job(&key_fault, Int(1));
         kept.push_back(f);
         Outcome o1 = enter([&] { (void)f->result(); });
-        expect(f->state == nullptr && settle_to(base), "3: a faulting job's state let go of");
+        expect(f->state == nullptr && settle_to(base), "3: a KeyError's job's state let go of");
         (void)snakehead::gc::collect();
         Outcome o2 = enter([&] { (void)f->result(); });
         expect(!o1 && o1.raised != nullptr && descriptor_of(o1.raised) == &KeyError::descriptor,
-               "3: result() faulted with the KeyError");
+               "3: result() raised the KeyError");
         expect(o1.raised == o2.raised, "3: the same KeyError the second time");
-        expect(!o2 && ctx().fault.kind == FaultKind::KeyError && ctx().fault.message != nullptr &&
-                   std::strstr(ctx().fault.message, "missing key") != nullptr,
-               "3: the fault's kind and message the second time");
+        expect(!o2 && exception_str(o2.raised).view().find("missing key") != std::string_view::npos, "3: its key the second time");
     }
 
     // 4. a job that has not ended is not freed, dropped or not; dropped, it goes when it ends

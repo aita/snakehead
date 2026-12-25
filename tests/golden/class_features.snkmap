@@ -29,35 +29,35 @@ g 90
 156 51 def __hash__(self) -> int:
 158 52 return self.x + self.y
 175 59 def __str__(self) -> str:
-182 60 return "$" + str(self.cents // 100) + "." + str(self.cents % 100).zfill(2)
-f 176 184 59 __str__
-187 62 def __repr__(self) -> str:
-194 63 return "Money(" + str(self.cents) + ")"
-f 188 195 62 __repr__
-206 66 def main() -> None:
-243 67 a = Item("  Apple ", ["red"], 0)
-249 68 print(a, a.name, a.qty)
-254 69 b = Item("apple", ["red"])
-259 70 c = Item("apple", ["green"])
-264 71 print(a == b, a == c, a != c)
-268 72 bag1 = Bag([a, c], {"x": 1})
-274 73 bag2 = Bag([b, Item("APPLE", ["green"])], {"x": 1})
-285 74 bag3 = Bag([b], {"x": 2})
-290 75 print(bag1 == bag2, bag1 == bag3, bag1 == Bag([a, c], {"x": 1}, a))
-298 76 items = [a, c]
-302 77 print(b in items, Item("pear", []) in items, Item("pear", []) not in items)
-327 78 print(items.index(Item("apple", ["green"])), items.count(b), items.count(Item("x", [])))
-357 79 items.remove(Item("apple", ["red"]))
-368 80 print(items)
-371 81 k1 = Key(1, "a")
-373 82 print(k1 == Key(1, "a"), k1 == Key(2, "a"), k1 != Key(1, "b"))
-377 83 seen: dict[Key, str] = {k1: "first"}
-381 84 seen[Key(1, "a")] = "again"
-382 85 seen[Key(2, "b")] = "other"
-383 86 print(len(seen), seen[Key(1, "a")], Key(2, "b") in seen)
-389 87 pts: set[Point] = {Point(1, 2), Point(2, 1), Point(0, 5)}
-394 88 print(len(pts), Point(3, 0) in pts, Point(1, 1) in pts, Point(1, 2) == Point(3, 0))
-400 89 m = Money(1234)
-403 90 print(m, repr(m), str(m), f"{m}", [m, Money(5)])
-433 91 items.remove(Item("pear", []))
-f 207 445 66 main
+183 60 return "$" + str(self.cents // 100) + "." + str(self.cents % 100).zfill(2)
+f 176 189 59 __str__
+192 62 def __repr__(self) -> str:
+200 63 return "Money(" + str(self.cents) + ")"
+f 193 205 62 __repr__
+216 66 def main() -> None:
+253 67 a = Item("  Apple ", ["red"], 0)
+259 68 print(a, a.name, a.qty)
+266 69 b = Item("apple", ["red"])
+271 70 c = Item("apple", ["green"])
+276 71 print(a == b, a == c, a != c)
+280 72 bag1 = Bag([a, c], {"x": 1})
+286 73 bag2 = Bag([b, Item("APPLE", ["green"])], {"x": 1})
+297 74 bag3 = Bag([b], {"x": 2})
+302 75 print(bag1 == bag2, bag1 == bag3, bag1 == Bag([a, c], {"x": 1}, a))
+310 76 items = [a, c]
+314 77 print(b in items, Item("pear", []) in items, Item("pear", []) not in items)
+339 78 print(items.index(Item("apple", ["green"])), items.count(b), items.count(Item("x", [])))
+370 79 items.remove(Item("apple", ["red"]))
+381 80 print(items)
+385 81 k1 = Key(1, "a")
+387 82 print(k1 == Key(1, "a"), k1 == Key(2, "a"), k1 != Key(1, "b"))
+391 83 seen: dict[Key, str] = {k1: "first"}
+395 84 seen[Key(1, "a")] = "again"
+396 85 seen[Key(2, "b")] = "other"
+398 86 print(len(seen), seen[Key(1, "a")], Key(2, "b") in seen)
+413 87 pts: set[Point] = {Point(1, 2), Point(2, 1), Point(0, 5)}
+418 88 print(len(pts), Point(3, 0) in pts, Point(1, 1) in pts, Point(1, 2) == Point(3, 0))
+424 89 m = Money(1234)
+427 90 print(m, repr(m), str(m), f"{m}", [m, Money(5)])
+459 91 items.remove(Item("pear", []))
+f 217 471 66 main

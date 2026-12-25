@@ -26,12 +26,12 @@ c 134 176 19 watcher
 216 28 def main() -> None:
 222 29 for t in counter(4):
 232 30 print("total", t)
-237 29 for t in counter(4):
-239 31 peeks: list[Callable[[], int]] = []
-243 32 for p in watcher():
-249 33 print("peek now", p())
-250 34 peeks.append(p)
-254 32 for p in watcher():
-255 35 for p in peeks:
-260 36 print("peek after", p())
-f 217 262 28 main
+238 29 for t in counter(4):
+240 31 peeks: list[Callable[[], int]] = []
+244 32 for p in watcher():
+250 33 print("peek now", p())
+252 34 peeks.append(p)
+256 32 for p in watcher():
+257 35 for p in peeks:
+262 36 print("peek after", p())
+f 217 265 28 main

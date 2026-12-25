@@ -112,7 +112,9 @@ template <class T> T middle(snakehead::list<T> xs)
     snakehead::shadow::root<0>(snk_roots_, xs);
     SNK_CHECK(36);
     snakehead::shadow::safe_point();
-    return tmp_1[snakehead::floordiv64(snakehead::len(xs).value(), 2)];
+    T item_1 = snakehead::unfilled<T>();
+    SNK_REQUIRE(tmp_1.item(snakehead::floordiv64(snakehead::len(xs).value(), 2), item_1), 36);
+    return item_1;
 }
 
 // L39: def of_list[T: (int, D, V)](xs: list[T]) -> T:

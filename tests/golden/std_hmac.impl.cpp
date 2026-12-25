@@ -33,7 +33,7 @@ void main()
               std::monostate>, snakehead::Any, ::snk::hmac::HMAC*, snakehead::bytes,
               snakehead::bytes, snakehead::bytes, std::variant<snakehead::bytes, std::monostate>,
               snakehead::Any, ::snk::hmac::HMAC*, snakehead::str, ::snk::hmac::HMAC*,
-              snakehead::bytes);
+              snakehead::bytes, snakehead::str);
     snakehead::stack<::snk::hmac::HMAC> hmac_obj;
     snakehead::shadow::root<0>(snk_roots_, hmac_obj);
     snakehead::list<snakehead::bytes> keys{snakehead::bytes_literal<"">(),
@@ -90,6 +90,7 @@ void main()
                 snakehead::shadow::root<7>(snk_roots_, snk_u_1);
                 snakehead::shadow::root<8>(snk_roots_, snk_u_2);
                 snakehead::shadow::unroot<6>(snk_roots_);
+                SNK_CHECK(12);
                 ::snk::hmac::HMAC* other = h->copy();
                 snakehead::shadow::root<9>(snk_roots_, other);
                 SNK_CHECK(13);
@@ -127,6 +128,7 @@ void main()
                 snakehead::shadow::unroot<12>(snk_roots_);
                 snakehead::shadow::unroot<14>(snk_roots_);
                 snakehead::shadow::unroot<9>(snk_roots_);
+                SNK_CHECK(15);
             }
         }
     }
@@ -134,13 +136,13 @@ void main()
     snakehead::bytes key_1 = snakehead::bytes_literal<"key">();
     snakehead::shadow::root<15>(snk_roots_, key_1);
     snakehead::shadow::safe_point();
-    snakehead::Any digestmod = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::hashlib::sha256>, snakehead::fn<::snk::hashlib::Hash_*(snakehead::bytes,
-                                                                                                                                                          bool)>>(::snk::hashlib::sha256, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"data", 0, true}, {"usedforsecurity", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"sha256", ps, 2}; return &info; }(), [](const snakehead::fn<::snk::hashlib::Hash_*(snakehead::bytes, bool)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(f((snakehead::dyn::missing(a[0]) ? static_cast<snakehead::bytes>(snakehead::bytes_literal<"">()) : snakehead::dyn::to_bytes(a[0])), (snakehead::dyn::missing(a[1]) ? static_cast<bool>(true) : snakehead::dyn::to_bool(a[1])))); });
-    snakehead::shadow::root<16>(snk_roots_, digestmod);
+    snakehead::Any tmp_1 = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::hashlib::sha256>, snakehead::fn<::snk::hashlib::Hash_*(snakehead::bytes,
+                                                                                                                                                      bool)>>(::snk::hashlib::sha256, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"data", 0, true}, {"usedforsecurity", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"sha256", ps, 2}; return &info; }(), [](const snakehead::fn<::snk::hashlib::Hash_*(snakehead::bytes, bool)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::bytes>(snakehead::bytes_literal<"">()) : snakehead::dyn::to_bytes(a[0])); const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<bool>(true) : snakehead::dyn::to_bool(a[1])); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(f(a0_, a1_)); });
+    snakehead::shadow::root<16>(snk_roots_, tmp_1);
+    SNK_CHECK(17);
     snakehead::shadow::safe_point();
     ::snk::hmac::HMAC* new_2 = ::snk::hmac::new_(key_1, std::variant<snakehead::bytes,
-                                                 std::monostate>{std::in_place_index<1>},
-                                                 digestmod);
+                                                 std::monostate>{std::in_place_index<1>}, tmp_1);
     snakehead::shadow::root<17>(snk_roots_, new_2);
     SNK_CHECK(17);
     snakehead::str hexdigest_3 = new_2->hexdigest();
@@ -153,11 +155,12 @@ void main()
                                                                                                         snakehead::bytes_literal<"m">()};
     snakehead::shadow::root<20>(snk_roots_, msg);
     snakehead::shadow::safe_point();
-    snakehead::Any digestmod_1 = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::hashlib::sha256>, snakehead::fn<::snk::hashlib::Hash_*(snakehead::bytes,
-                                                                                                                                                            bool)>>(::snk::hashlib::sha256, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"data", 0, true}, {"usedforsecurity", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"sha256", ps, 2}; return &info; }(), [](const snakehead::fn<::snk::hashlib::Hash_*(snakehead::bytes, bool)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(f((snakehead::dyn::missing(a[0]) ? static_cast<snakehead::bytes>(snakehead::bytes_literal<"">()) : snakehead::dyn::to_bytes(a[0])), (snakehead::dyn::missing(a[1]) ? static_cast<bool>(true) : snakehead::dyn::to_bool(a[1])))); });
-    snakehead::shadow::root<21>(snk_roots_, digestmod_1);
+    snakehead::Any tmp_2 = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::hashlib::sha256>, snakehead::fn<::snk::hashlib::Hash_*(snakehead::bytes,
+                                                                                                                                                      bool)>>(::snk::hashlib::sha256, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"data", 0, true}, {"usedforsecurity", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"sha256", ps, 2}; return &info; }(), [](const snakehead::fn<::snk::hashlib::Hash_*(snakehead::bytes, bool)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::bytes>(snakehead::bytes_literal<"">()) : snakehead::dyn::to_bytes(a[0])); const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<bool>(true) : snakehead::dyn::to_bool(a[1])); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(f(a0_, a1_)); });
+    snakehead::shadow::root<21>(snk_roots_, tmp_2);
+    SNK_CHECK(17);
     snakehead::shadow::safe_point();
-    ::snk::hmac::HMAC* new_3 = ::snk::hmac::new_(key_2, msg, digestmod_1);
+    ::snk::hmac::HMAC* new_3 = ::snk::hmac::new_(key_2, msg, tmp_2);
     snakehead::shadow::root<22>(snk_roots_, new_3);
     SNK_CHECK(17);
     snakehead::bytes digest_4 = new_3->digest();
@@ -171,6 +174,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(hexdigest_3, digest_4 == digest_5);
     snakehead::shadow::root<18>(snk_roots_, hexdigest_3);
+    SNK_CHECK(17);
     snakehead::shadow::safe_point();
     // L18: print(hmac.new(b"key", b"m", hashlib.sha3_256).name, hmac.HMAC(b"key", None, "md5").hexdigest())
     snakehead::bytes key_3 = snakehead::bytes_literal<"key">();
@@ -180,13 +184,11 @@ void main()
                                                                                                           snakehead::bytes_literal<"m">()};
     snakehead::shadow::root<26>(snk_roots_, msg_1);
     snakehead::shadow::safe_point();
-    snakehead::Any digestmod_2 = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::hashlib::sha3_256>, snakehead::fn<::snk::hashlib::Hash_*(snakehead::bytes,
-                                                                                                                                                              bool)>>(::snk::hashlib::sha3_256, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"data", 0, true}, {"usedforsecurity", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"sha3_256", ps, 2}; return &info; }(), [](const snakehead::fn<::snk::hashlib::Hash_*(snakehead::bytes, bool)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(f((snakehead::dyn::missing(a[0]) ? static_cast<snakehead::bytes>(snakehead::bytes_literal<"">()) : snakehead::dyn::to_bytes(a[0])), (snakehead::dyn::missing(a[1]) ? static_cast<bool>(true) : snakehead::dyn::to_bool(a[1])))); });
-    snakehead::shadow::root<27>(snk_roots_, digestmod_2);
+    snakehead::Any tmp_3 = snakehead::dyn::module_function<snakehead::dyn::FunctionTag<&::snk::hashlib::sha3_256>, snakehead::fn<::snk::hashlib::Hash_*(snakehead::bytes,
+                                                                                                                                                        bool)>>(::snk::hashlib::sha3_256, []() -> const snakehead::dyn::FuncInfo* { static constexpr snakehead::dyn::Param ps[] = {{"data", 0, true}, {"usedforsecurity", 0, true}}; static constexpr snakehead::dyn::FuncInfo info{"sha3_256", ps, 2}; return &info; }(), [](const snakehead::fn<::snk::hashlib::Hash_*(snakehead::bytes, bool)>& f, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { const auto a0_ = (snakehead::dyn::missing(a[0]) ? static_cast<snakehead::bytes>(snakehead::bytes_literal<"">()) : snakehead::dyn::to_bytes(a[0])); const auto a1_ = (snakehead::dyn::missing(a[1]) ? static_cast<bool>(true) : snakehead::dyn::to_bool(a[1])); if (snakehead::raised()) return snakehead::Any(); return snakehead::box(f(a0_, a1_)); });
+    snakehead::shadow::root<27>(snk_roots_, tmp_3);
     snakehead::shadow::unroot<23>(snk_roots_);
     snakehead::shadow::unroot<24>(snk_roots_);
-    snakehead::shadow::unroot<16>(snk_roots_);
-    snakehead::shadow::unroot<21>(snk_roots_);
     snakehead::shadow::unroot<18>(snk_roots_);
     snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::shadow::unroot<19>(snk_roots_);
@@ -194,12 +196,15 @@ void main()
     snakehead::shadow::unroot<20>(snk_roots_);
     snakehead::shadow::unroot<17>(snk_roots_);
     snakehead::shadow::unroot<22>(snk_roots_);
+    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::shadow::unroot<21>(snk_roots_);
+    SNK_CHECK(18);
     snakehead::shadow::safe_point();
-    ::snk::hmac::HMAC* new_4 = ::snk::hmac::new_(key_3, msg_1, digestmod_2);
+    ::snk::hmac::HMAC* new_4 = ::snk::hmac::new_(key_3, msg_1, tmp_3);
     snakehead::shadow::root<28>(snk_roots_, new_4);
-    snakehead::shadow::unroot<27>(snk_roots_);
     snakehead::shadow::unroot<25>(snk_roots_);
     snakehead::shadow::unroot<26>(snk_roots_);
+    snakehead::shadow::unroot<27>(snk_roots_);
     SNK_CHECK(18);
     snakehead::str snk_u_4 = new_4->name();
     snakehead::shadow::root<29>(snk_roots_, snk_u_4);
@@ -218,6 +223,7 @@ void main()
     snakehead::print(snk_u_4, hexdigest_4);
     snakehead::shadow::root<29>(snk_roots_, snk_u_4);
     snakehead::shadow::unroot<29>(snk_roots_);
+    SNK_CHECK(18);
     snakehead::shadow::safe_point();
     // L19: print(hmac.compare_digest(b"abc", b"abc"), hmac.compare_digest(b"abc", b"abd"), hmac.compare_digest(b"abc", b"ab"), hmac.compare_digest(b"", b""))
     bool compare_digest_1 = ::snk::hmac::compare_digest(snakehead::box(snakehead::bytes_literal<"abc">()),
@@ -291,12 +297,21 @@ void main()
                         SNK_CHECK(30);
                         snakehead::print(digest_6.hex());
                         snakehead::shadow::unroot<31>(snk_roots_);
+                        SNK_CHECK(30);
                     }
                     snakehead::print("no error");
                 },
                 snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::TypeError>([&](snakehead::Exception* e) {
-                    snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
-                                     snakehead::exception_str(e));
+                    SNK_FRAME(void);
+                    // L33: print(type(e).__name__, e)
+                    snakehead::str snk_u_5 = snakehead::type_attr_name(snakehead::type_of(e));
+                    snakehead::shadow::root<32>(snk_roots_, snk_u_5);
+                    snakehead::str tmp_4 = snakehead::exception_str(e);
+                    SNK_CHECK(33);
+                    snakehead::print(snk_u_5, tmp_4);
+                    snakehead::shadow::root<32>(snk_roots_, snk_u_5);
+                    snakehead::shadow::unroot<32>(snk_roots_);
+                    SNK_CHECK(33);
                 }));
             SNK_PASS
         }

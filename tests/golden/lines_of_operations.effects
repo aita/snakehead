@@ -9,5 +9,5 @@ extract_tb: may raise ValueError; may allocate: line 143 allocates a list
 $init: noraise; noalloc
 [lines_of_operations.py]
 fails: may raise OverflowError, ZeroDivisionError, IndexError, ValueError; may allocate: line 8 allocates a str
-$init: may raise IndexError, ValueError; may allocate: line 47 allocates a list
-$start: may raise IndexError, ValueError; may allocate: line 3 calls $init, which allocates a list (line 47)
+$init: may raise NameError, IndexError, ValueError; may allocate: line 47 allocates a list
+$start: may raise NameError, IndexError, ValueError; may allocate: line 3 calls $init, which allocates a list (line 47)

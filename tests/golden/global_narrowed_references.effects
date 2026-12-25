@@ -4,5 +4,5 @@ clear: noraise; noalloc
 t1: may raise TypeError; may allocate: line 32 calls a function value, which may do anything
 t2: may raise TypeError; may allocate: line 41 calls a function value, which may do anything
 t3: may raise TypeError; may allocate: line 47 makes a function value, which allocates
-$init: noraise; may allocate: line 13 makes a function value, which allocates
-$start: noraise; may allocate: line 13 calls $init, which makes a function value, which allocates (line 13)
+$init: may raise NameError; may allocate: line 13 makes a function value, which allocates
+$start: may raise NameError; may allocate: line 13 calls $init, which makes a function value, which allocates (line 13)

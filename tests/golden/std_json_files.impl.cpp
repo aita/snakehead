@@ -75,6 +75,7 @@ void main()
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::print(snk_u, p->name());
+    SNK_CHECK(11);
     snakehead::shadow::safe_point();
     // L12: with p.open("rb") as f:
     //          print([len(line) for line in f], isinstance(f, io.BufferedReader))
@@ -118,6 +119,7 @@ void main()
         snakehead::print(snk_h_comp_13_14, true);
         snakehead::shadow::root<7>(snk_roots_, snk_h_comp_13_14);
         snakehead::shadow::unroot<7>(snk_roots_);
+        SNK_CHECK(13);
         snakehead::shadow::safe_point();
     });
     SNK_PASS

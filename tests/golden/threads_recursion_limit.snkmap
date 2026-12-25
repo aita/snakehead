@@ -78,12 +78,12 @@ file threading.impl.cpp ../../stdlib/threading.py
 l 353 358
 360 569 with _counter_lock:
 361 572 if target != "":
-362 573 return f"Thread-{n} ({target})"
-365 574 return f"Thread-{n}"
-373 30 TIMEOUT_MAX: float = 9223372036.0
-376 400 _counter_lock = Lock()
-378 401 _counter: int = 0
+363 573 return f"Thread-{n} ({target})"
+371 574 return f"Thread-{n}"
 382 30 TIMEOUT_MAX: float = 9223372036.0
+385 400 _counter_lock = Lock()
+387 401 _counter: int = 0
+391 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_recursion_limit.cppm threads_recursion_limit.py
 file threads_recursion_limit.impl.cpp threads_recursion_limit.py
 23 8 def down(n: int) -> int:
@@ -93,47 +93,47 @@ f 24 43 8 down
 54 13 return endless(n + 1) + 1
 f 47 60 12 endless
 63 16 def ask(n: int, out: list[str]) -> None:
-71 17 try:
-75 18 out.append(str(down(n)))
-l 72 82
-84 20 out.append(type(e).__name__)
-l 83 86
-88 17 try:
-90 21 out.append(str(down(100)))
-f 64 98 16 ask
-101 24 def run_off(out: list[str]) -> None:
-108 25 try:
-112 26 out.append(str(endless(0)))
-l 109 119
-121 28 out.append(type(e).__name__)
-l 120 123
-124 25 try:
-126 29 out.append(str(down(100)))
-f 102 134 24 run_off
-137 32 def in_threads(n: int) -> None:
-142 33 outs: list[list[str]] = [[] for _ in range(3)]
-159 34 ts = [Thread(target=ask, args=(n, out)) for out in outs]
-184 35 for t in ts:
-189 36 t.start()
-192 37 for t in ts:
-197 38 t.join()
-202 39 print(sys.getrecursionlimit(), outs)
-f 138 206 32 in_threads
-209 42 def main() -> None:
-219 43 in_threads(3000)
-222 44 sys.setrecursionlimit(5000)
-225 45 in_threads(3000)
-227 46 in_threads(9000)
-229 47 sys.setrecursionlimit(100_000)
-232 48 outs: list[list[str]] = [[] for _ in range(3)]
-243 49 ts = [Thread(target=run_off, args=(out,)) for out in outs]
-266 50 for t in ts:
-271 51 t.start()
-274 52 for t in ts:
-279 53 t.join()
-284 54 print(outs)
-f 210 288 42 main
-291 1 """sys.setrecursionlimit holds for every thread, and a thread past the limit or past its own stack
-298 57 main()
-f 292 300 1 <module>
-303 1 """sys.setrecursionlimit holds for every thread, and a thread past the limit or past its own stack
+72 17 try:
+76 18 out.append(str(down(n)))
+l 73 87
+89 20 out.append(type(e).__name__)
+l 88 91
+93 17 try:
+95 21 out.append(str(down(100)))
+f 64 105 16 ask
+108 24 def run_off(out: list[str]) -> None:
+116 25 try:
+120 26 out.append(str(endless(0)))
+l 117 131
+133 28 out.append(type(e).__name__)
+l 132 135
+136 25 try:
+138 29 out.append(str(down(100)))
+f 109 148 24 run_off
+151 32 def in_threads(n: int) -> None:
+156 33 outs: list[list[str]] = [[] for _ in range(3)]
+173 34 ts = [Thread(target=ask, args=(n, out)) for out in outs]
+198 35 for t in ts:
+203 36 t.start()
+206 37 for t in ts:
+211 38 t.join()
+216 39 print(sys.getrecursionlimit(), outs)
+f 152 221 32 in_threads
+224 42 def main() -> None:
+234 43 in_threads(3000)
+237 44 sys.setrecursionlimit(5000)
+240 45 in_threads(3000)
+242 46 in_threads(9000)
+244 47 sys.setrecursionlimit(100_000)
+247 48 outs: list[list[str]] = [[] for _ in range(3)]
+258 49 ts = [Thread(target=run_off, args=(out,)) for out in outs]
+281 50 for t in ts:
+286 51 t.start()
+289 52 for t in ts:
+294 53 t.join()
+299 54 print(outs)
+f 225 304 42 main
+307 1 """sys.setrecursionlimit holds for every thread, and a thread past the limit or past its own stack
+314 57 main()
+f 308 316 1 <module>
+319 1 """sys.setrecursionlimit holds for every thread, and a thread past the limit or past its own stack

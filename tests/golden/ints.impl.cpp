@@ -98,7 +98,9 @@ double mixed(snakehead::Int n)
             // L26: acc += i / n + float(i * STEP)
             double truediv_1{};
             SNK_REQUIRE(snakehead::truediv(i_big_1, n, truediv_1), 26);
-            acc += truediv_1 + snakehead::to_float(i_big_1 * snakehead::Int(STEP));
+            double value_1{};
+            SNK_REQUIRE(snakehead::to_float(i_big_1 * snakehead::Int(STEP), value_1), 26);
+            acc += truediv_1 + value_1;
         }
         snakehead::shadow::safe_point();
     } else {
@@ -133,6 +135,7 @@ void floors()
             SNK_SAFEPOINT(31);
             snakehead::print(snakehead::floordiv(a, snakehead::Int(2)), a % 3,
                              snakehead::own::floordiv<1>(-a, snakehead::Int(3)), a % -4);
+            SNK_CHECK(32);
         }
     }
 }
@@ -258,6 +261,7 @@ void main()
     SNK_CHECK(58);
     snakehead::print(triangle_1, mixed_1, weighted_1);
     snakehead::shadow::root<0>(snk_roots_, triangle_1);
+    SNK_CHECK(58);
     snakehead::shadow::safe_point();
     ::snk::ints::floors();
     SNK_CHECK(59);
@@ -270,12 +274,14 @@ void main()
     SNK_CHECK(60);
     snakehead::print(last_index_1, countdown_1, LIMIT * 2);
     snakehead::shadow::root<1>(snk_roots_, last_index_1);
+    SNK_CHECK(60);
     snakehead::shadow::safe_point();
     std::int64_t k = -7;
     for (std::int64_t i = -2; i < 3; i++) {
         snakehead::shadow::safe_point();
         snakehead::print(snakehead::abs_int(i), snakehead::abs_int(k * i),
                          snakehead::abs_int(-LIMIT));
+        SNK_CHECK(63);
     }
 }
 

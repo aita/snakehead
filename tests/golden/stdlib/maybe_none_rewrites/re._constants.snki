@@ -10,7 +10,7 @@ class PatternError(Exception): heap
   field pos: int | None
   field lineno: int | None
   field colno: int | None
-  def __init__(msg: str, pattern: bytes | str | None, pos: int | None) -> None: may allocate; escapes msg, pattern, pos
+  def __init__(msg: str, pattern: bytes | str | None, pos: int | None) -> None: may raise ValueError; may allocate; escapes msg, pattern, pos
 const FAILURE: int = 0
 const SUCCESS: int = 1
 const ANY: int = 2

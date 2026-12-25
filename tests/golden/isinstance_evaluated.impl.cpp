@@ -56,6 +56,7 @@ SNK_SMALL Node* made(snakehead::Int n)
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::print("made", n);
     snakehead::shadow::root<0>(snk_roots_, n);
+    SNK_CHECK(14);
     snakehead::shadow::safe_point();
     return n > 1 ? static_cast<Node*>(snakehead::init(snakehead::make<Leaf>(),
                                                       n)) : snakehead::init(snakehead::make<Node>(), n);
