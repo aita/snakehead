@@ -45,6 +45,7 @@ void u0()
         SNK_SAFEPOINT(10);
         if (f1 < f4) {
             snakehead::print("a", f1, f1 > 0.0 ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(12);
         } else if (f3 < f1 && f1 < f4) {
             snakehead::print("b0", f1, f3 < f1 && f1 < f4);
         } else if (!(f1 >= 1e308) || f1 <= f4) {
@@ -91,6 +92,7 @@ void u0()
         if (f8 <= f5) {
             snakehead::shadow::safe_point();
             snakehead::print("a", f5, f7 <= f5 && f5 <= f8 ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(27);
         } else {
             snakehead::shadow::safe_point();
             snakehead::print("c", f5);
@@ -132,6 +134,7 @@ void u0()
         SNK_SAFEPOINT(33);
         if (f9 != f9) {
             snakehead::print("a", f9, f9 != f9 ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(35);
         } else if (!(f9 <= f12)) {
             snakehead::print("b0", f9, snakehead::math::isnan(f9));
         } else {
@@ -196,6 +199,7 @@ void u1()
             SNK_CHECK(51);
             snakehead::print("a", f1,
                              f1 < tmp_4 || f3 < f1 && f1 <= f4 ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(51);
         } else {
             snakehead::shadow::safe_point();
             snakehead::print("c", f1);
@@ -239,6 +243,7 @@ void u1()
             double tmp_8 = snakehead::parse_float("inf");
             SNK_CHECK(59);
             snakehead::print("a", f5, !(f5 < tmp_8) ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(59);
         } else {
             snakehead::shadow::safe_point();
             snakehead::print("c", f5);
@@ -277,6 +282,7 @@ void u1()
         if (!(f9 != -1.5)) {
             snakehead::print("a", f9,
                              snakehead::math::isfinite(f9) || f11 <= f9 && f9 < f12 ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(67);
         } else if (f9 == 1e308 && f9 != f12) {
             snakehead::print("b0", f9, f12 <= f9);
         } else if (f11 < f9 && f9 < f12) {
@@ -335,6 +341,7 @@ void u2()
         SNK_SAFEPOINT(83);
         if (snakehead::math::isfinite(f1) || f1 < f3) {
             snakehead::print("a", f1, f1 != f1 ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(85);
         } else {
             snakehead::print("c", f1);
         }
@@ -372,6 +379,7 @@ void u2()
         if (snakehead::math::isfinite(f5)) {
             snakehead::print("a", f5,
                              f5 != f5 || -1.5 >= f5 ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(93);
         } else if (f5 > f7 || f5 == f5) {
             snakehead::print("b0", f5, !(f5 <= 1e308) && snakehead::math::isnan(f5));
         } else {
@@ -414,6 +422,7 @@ void u2()
         SNK_SAFEPOINT(101);
         if (f9 != f9) {
             snakehead::print("a", f9, !(f9 <= f11) ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(103);
         } else if (f11 <= f9 && f9 < f12) {
             snakehead::print("b0", f9, f9 == f12);
         } else {
@@ -470,6 +479,7 @@ void u3()
         SNK_SAFEPOINT(117);
         if (snakehead::math::isfinite(f1) || snakehead::math::isinf(f1)) {
             snakehead::print("a", f1, f1 * 0.0 != f1 - f1 ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(119);
         } else if (snakehead::math::isinf(f1) || !(f1 != -1.5)) {
             // L121: print('b0', f1, f1 < float('inf'))
             double tmp_3 = snakehead::parse_float("inf");
@@ -512,6 +522,7 @@ void u3()
         if (f7 < f5 && f5 <= f8) {
             snakehead::print("a", f5,
                              f5 * 0.0 >= f5 - f5 && 0.0 > f5 ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(129);
         } else {
             snakehead::print("c", f5);
         }
@@ -559,6 +570,7 @@ void u3()
             snakehead::shadow::safe_point();
             snakehead::print("a", f9,
                              f11 < f9 && f9 < f12 && (f11 <= f9 && f9 <= f12) ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(140);
         } else {
             snakehead::shadow::safe_point();
             snakehead::print("c", f9);
@@ -616,6 +628,7 @@ void u4()
             snakehead::shadow::safe_point();
             snakehead::print("a", f1,
                              f1 < f3 && f1 != -1.5 ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(151);
         } else {
             snakehead::shadow::safe_point();
             snakehead::print("c", f1);
@@ -656,6 +669,7 @@ void u4()
         if (f5 == f7) {
             snakehead::shadow::safe_point();
             snakehead::print("a", f5, f5 >= 1e308 ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(159);
         } else {
             snakehead::shadow::safe_point();
             // L160: elif f7 != f5 and f5 != float('inf'):
@@ -711,6 +725,7 @@ void u4()
         if (!(f9 != 1e308)) {
             snakehead::shadow::safe_point();
             snakehead::print("a", f9, f9 == f9 ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(171);
         } else {
             snakehead::shadow::safe_point();
             // L172: elif f9 < float('inf') or not f9 == -1.5:
@@ -777,6 +792,7 @@ void u5()
             snakehead::shadow::safe_point();
             snakehead::print("a", f1,
                              f1 < f4 || f3 < f1 && f1 < f4 ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(184);
         } else {
             snakehead::shadow::safe_point();
             // L185: elif f1 == f1 and f1 != float('inf'):
@@ -835,6 +851,7 @@ void u5()
         if (-1.5 < f5 || f5 > 1e308) {
             snakehead::print("a", f5,
                              snakehead::math::isfinite(f5) ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(194);
         } else {
             snakehead::print("c", f5);
         }
@@ -892,6 +909,7 @@ void u5()
         if (f9 != f9) {
             snakehead::print("a", f9,
                              f11 <= f9 && f9 <= f12 ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(205);
         } else if (f9 != f9) {
             snakehead::print("b0", f9, f9 != f9);
         } else if (f9 == f9 || f9 != f9) {
@@ -951,6 +969,7 @@ void u6()
             snakehead::shadow::safe_point();
             snakehead::print("a", f1,
                              !(f1 != f3) && (f3 < f1 && f1 < f4) ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(223);
         } else if (f1 <= 0.0) {
             snakehead::shadow::safe_point();
             snakehead::print("b0", f1, snakehead::math::isfinite(f1));
@@ -995,6 +1014,7 @@ void u6()
             SNK_CHECK(233);
             snakehead::print("a", f5,
                              f5 <= tmp_5 && f5 <= f7 ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(233);
         } else {
             snakehead::print("c", f5);
         }
@@ -1049,6 +1069,7 @@ void u6()
         if (f9 >= tmp_9) {
             snakehead::print("a", f9,
                              !(f9 != 0.0) && (f11 < f9 && f9 < f12) ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(244);
         } else if (0.0 <= f9) {
             snakehead::print("b0", f9, !(f9 != f12));
         } else {
@@ -1102,6 +1123,7 @@ void u7()
         SNK_SAFEPOINT(255);
         if (f1 >= 0.0 || !(f1 != -1.5)) {
             snakehead::print("a", f1, 0.0 < f1 || f1 > f4 ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(257);
         } else if (f1 == 0.0 && f1 < -1.5) {
             snakehead::print("b0", f1, -1.5 == f1);
         } else {
@@ -1156,6 +1178,7 @@ void u7()
         if (f5 == f5 && f5 == f5) {
             snakehead::shadow::safe_point();
             snakehead::print("a", f5, f5 == -1.5 ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(272);
         } else if (!(f5 > 0.0)) {
             snakehead::shadow::safe_point();
             snakehead::print("b0", f5, f5 * 0.0 < f5 - f5);
@@ -1205,6 +1228,7 @@ void u7()
             double tmp_9 = snakehead::parse_float("inf");
             SNK_CHECK(284);
             snakehead::print("a", f9, !(f9 > tmp_9) ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(284);
         } else if (f9 * 0.0 > f9 - f9 || f9 == f9) {
             snakehead::print("b0", f9, f11 <= f9 && f9 <= f12 || f11 <= f9);
         } else if (!(f9 <= -1.5)) {
@@ -1230,17 +1254,15 @@ void u7()
     snakehead::list<double> snk_h_comp_294_10;
     snakehead::shadow::root<8>(snk_roots_, snk_h_comp_294_10);
     for (double snk_h_v_f9_294_10 : l10) {
-        snakehead::shadow::safe_point();
         SNK_SAFEPOINT(294);
         // L294: [f9 for f9 in l10 if f11 <= f9 < f12 and f9 >= float('inf')])
-        bool and_1 = f11 <= snk_h_v_f9_294_10 && snk_h_v_f9_294_10 < f12;
-        if (and_1) {
+        if (f11 <= snk_h_v_f9_294_10 && snk_h_v_f9_294_10 < f12) {
+            snakehead::shadow::safe_point();
             double tmp_11 = snakehead::parse_float("inf");
             SNK_CHECK(294);
-            and_1 = snk_h_v_f9_294_10 >= tmp_11;
-        }
-        if (and_1) {
-            snk_h_comp_294_10.append(snk_h_v_f9_294_10);
+            if (snk_h_v_f9_294_10 >= tmp_11) {
+                snk_h_comp_294_10.append(snk_h_v_f9_294_10);
+            }
         }
     }
     snakehead::shadow::unroot<7>(snk_roots_);
@@ -1284,6 +1306,7 @@ void u8()
         if (f1 != f1 && (f3 < f1 && f1 < f4)) {
             snakehead::shadow::safe_point();
             snakehead::print("a", f1, f3 <= f1 && f1 <= f4 ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(302);
         } else if (0.0 >= f1 || f1 != f1) {
             snakehead::shadow::safe_point();
             snakehead::print("b0", f1, f3 < f1 && f1 < f4 || f1 != f1);
@@ -1327,6 +1350,7 @@ void u8()
         if (f5 == f5 && snakehead::math::isinf(f5)) {
             snakehead::shadow::safe_point();
             snakehead::print("a", f5, f5 != f5 && f5 <= f7 ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(314);
         } else {
             snakehead::shadow::safe_point();
             // L315: elif float('inf') != f5:
@@ -1382,6 +1406,7 @@ void u8()
         if (f11 < f9 && f9 <= f12) {
             snakehead::print("a", f9,
                              snakehead::math::isinf(f9) ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(324);
         } else {
             snakehead::print("c", f9);
         }
@@ -1448,6 +1473,7 @@ void u9()
         if (f1 == f1 && snakehead::math::isfinite(f1)) {
             snakehead::print("a", f1,
                              f1 < 0.0 && (f3 <= f1 && f1 <= f4) ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(338);
         } else {
             snakehead::print("c", f1);
         }
@@ -1490,6 +1516,7 @@ void u9()
         if (f5 == f5 && f5 != f5) {
             snakehead::shadow::safe_point();
             snakehead::print("a", f5, f5 != f5 ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(349);
         } else if (f5 != f5) {
             snakehead::shadow::safe_point();
             // L351: print('b0', f5, not f5 != float('inf') or math.isfinite(f5))
@@ -1553,6 +1580,7 @@ void u9()
         }
         if (and_1) {
             snakehead::print("a", f9, f11 < f9 && f9 < f12 ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(361);
         } else {
             snakehead::print("c", f9);
         }
@@ -1607,6 +1635,7 @@ void u10()
         if (f3 <= f1 && f1 < f4) {
             snakehead::shadow::safe_point();
             snakehead::print("a", f1, f1 > f3 ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(372);
         } else if (f1 * 0.0 <= f1 - f1 || f3 <= f1 && f1 <= f4) {
             snakehead::shadow::safe_point();
             snakehead::print("b0", f1, !(f1 != -1.5) && f3 != f1);
@@ -1650,6 +1679,7 @@ void u10()
         if (f5 != f5 || f5 * 0.0 != f5 - f5) {
             snakehead::shadow::safe_point();
             snakehead::print("a", f5, f5 <= f7 ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(384);
         } else {
             snakehead::shadow::safe_point();
             snakehead::print("c", f5);
@@ -1701,6 +1731,7 @@ void u10()
         if (tmp_9 < f9 || f11 != f9) {
             snakehead::print("a", f9,
                              f11 <= f9 && f9 < f12 ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(392);
         } else if (f11 <= f9 && f9 <= f12 && f9 != f9) {
             snakehead::print("b0", f9, f9 <= f12);
         } else if (f11 <= f9 && f9 <= f12) {
@@ -1754,6 +1785,7 @@ void u11()
             snakehead::shadow::safe_point();
             snakehead::print("a", f1,
                              !(f1 <= f3) || snakehead::math::isnan(f1) ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(407);
         } else if (f1 != 1e308 && (f3 <= f1 && f1 < f4)) {
             snakehead::shadow::safe_point();
             snakehead::print("b0", f1, f1 == f1);
@@ -1798,6 +1830,7 @@ void u11()
         if (snakehead::math::isnan(f5)) {
             snakehead::shadow::safe_point();
             snakehead::print("a", f5, f7 < f5 && f5 < f8 ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(417);
         } else if (f5 <= -1.5) {
             snakehead::shadow::safe_point();
             snakehead::print("b0", f5, !(f5 <= 1e308));
@@ -1842,6 +1875,7 @@ void u11()
         if (f9 != f9) {
             snakehead::print("a", f9,
                              f9 * 0.0 >= f9 - f9 && !(f9 <= 0.0) ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(429);
         } else {
             snakehead::print("c", f9);
         }
@@ -1904,6 +1938,7 @@ void u12()
         if (f3 <= f1 && f1 < f4) {
             snakehead::print("a", f1,
                              f1 != -1.5 || snakehead::math::isinf(f1) ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(443);
         } else if (f4 < f1) {
             snakehead::print("b0", f1, 0.0 < f1 || f1 >= f4);
         } else {
@@ -1948,6 +1983,7 @@ void u12()
         if (f7 <= f5 && f5 < f8) {
             snakehead::shadow::safe_point();
             snakehead::print("a", f5, f5 != f5 ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(456);
         } else {
             snakehead::shadow::safe_point();
             // L457: elif not f5 > float('inf'):
@@ -1996,6 +2032,7 @@ void u12()
             snakehead::shadow::safe_point();
             snakehead::print("a", f9,
                              f9 * 0.0 == f9 - f9 || f11 < f9 && f9 < f12 ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(466);
         } else {
             snakehead::shadow::safe_point();
             snakehead::print("c", f9);
@@ -2045,6 +2082,7 @@ void u13()
         if (!(f1 >= 0.0)) {
             snakehead::shadow::safe_point();
             snakehead::print("a", f1, f1 == f1 ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(477);
         } else if (f1 < f3) {
             snakehead::shadow::safe_point();
             snakehead::print("b0", f1, f1 * 0.0 < f1 - f1);
@@ -2088,6 +2126,7 @@ void u13()
         SNK_SAFEPOINT(487);
         if (f5 * 0.0 <= f5 - f5 || snakehead::math::isnan(f5)) {
             snakehead::print("a", f5, f5 == f5 || f5 != f5 ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(489);
         } else if (!(f5 <= 0.0) && f5 == f5) {
             snakehead::print("b0", f5, f5 != f5);
         } else if (snakehead::math::isfinite(f5) && f5 != f5) {
@@ -2144,6 +2183,7 @@ void u13()
             SNK_CHECK(504);
             snakehead::print("a", f9,
                              !(f9 > tmp_9) || 0.0 < f9 ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(504);
         } else {
             snakehead::print("c", f9);
         }
@@ -2198,6 +2238,7 @@ void u14()
         SNK_SAFEPOINT(516);
         if (f4 != f1) {
             snakehead::print("a", f1, f1 == f3 && f1 != f3 ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(518);
         } else if (f1 != f1) {
             // L520: print('b0', f1, f1 < float('inf') or f1 <= 1e308)
             double tmp_3 = snakehead::parse_float("inf");
@@ -2254,6 +2295,7 @@ void u14()
         SNK_SAFEPOINT(531);
         if (f5 * 0.0 >= f5 - f5) {
             snakehead::print("a", f5, !(f5 > f7) ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(533);
         } else if (f7 > f5) {
             snakehead::print("b0", f5, f5 != f5);
         } else if (snakehead::math::isinf(f5) || f7 < f5 && f5 < f8) {
@@ -2311,6 +2353,7 @@ void u14()
         if (f9 == tmp_10) {
             snakehead::print("a", f9,
                              f11 <= f9 && f9 != f9 ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(548);
         } else {
             snakehead::print("c", f9);
         }
@@ -2362,6 +2405,7 @@ void u15()
         SNK_SAFEPOINT(557);
         if (f1 * 0.0 <= f1 - f1 || f1 <= f3) {
             snakehead::print("a", f1, 0.0 > f1 ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(559);
         } else if (f3 <= f1 && f1 <= f4 && snakehead::math::isfinite(f1)) {
             snakehead::print("b0", f1, f1 == f1 && f1 >= 0.0);
         } else {
@@ -2410,6 +2454,7 @@ void u15()
             SNK_CHECK(572);
             snakehead::print("a", f5,
                              tmp_6 != f5 || f5 >= -1.5 ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(572);
         } else if (snakehead::math::isfinite(f5)) {
             snakehead::print("b0", f5, f5 * 0.0 == f5 - f5);
         } else {
@@ -2454,6 +2499,7 @@ void u15()
         if (f9 == f9) {
             snakehead::shadow::safe_point();
             snakehead::print("a", f9, 0.0 == f9 ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(585);
         } else {
             snakehead::shadow::safe_point();
             snakehead::print("c", f9);
@@ -2507,6 +2553,7 @@ void u16()
         if (f3 < f1 && f1 < f4) {
             snakehead::print("a", f1,
                              f1 != f1 && (f3 < f1 && f1 <= f4) ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(596);
         } else {
             snakehead::print("c", f1);
         }
@@ -2556,6 +2603,7 @@ void u16()
         if (f7 < f5 && f5 <= f8 && -1.5 != f5) {
             snakehead::print("a", f5,
                              f5 == 0.0 || f7 < f5 && f5 <= f8 ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(607);
         } else if (f7 <= f5 && f5 <= f8) {
             snakehead::print("b0", f5, 1e308 != f5);
         } else {
@@ -2611,6 +2659,7 @@ void u16()
         if (f11 < f9) {
             snakehead::shadow::safe_point();
             snakehead::print("a", f9, f9 <= f11 ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(620);
         } else if (f9 != -1.5 || f11 < f9 && f9 < f12) {
             snakehead::shadow::safe_point();
             snakehead::print("b0", f9, -1.5 > f9 || f11 < f9 && f9 <= f12);
@@ -2667,6 +2716,7 @@ void u17()
         SNK_SAFEPOINT(631);
         if (f3 <= f1 && f1 <= f4 || f1 <= 1e308) {
             snakehead::print("a", f1, f1 == f1 ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(633);
         } else if (f1 != f1 && f1 != f1) {
             snakehead::print("b0", f1, -1.5 <= f1 || snakehead::math::isfinite(f1));
         } else {
@@ -2711,6 +2761,7 @@ void u17()
         SNK_SAFEPOINT(644);
         if (f5 != f7 || f5 != f5) {
             snakehead::print("a", f5, f5 == f5 ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(646);
         } else {
             snakehead::print("c", f5);
         }
@@ -2764,6 +2815,7 @@ void u17()
                 or_1 = tmp_9 != f9;
             }
             snakehead::print("a", f9, or_1 ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(657);
         } else if (f9 > f12) {
             // L659: print('b0', f9, f9 == f12 and float('inf') != f9)
             bool and_1 = f9 == f12;
@@ -2833,6 +2885,7 @@ void u18()
         if (f3 <= f1 && f1 < f4 || f1 >= 0.0) {
             snakehead::shadow::safe_point();
             snakehead::print("a", f1, !(f1 == f3) ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(675);
         } else {
             snakehead::shadow::safe_point();
             snakehead::print("c", f1);
@@ -2877,6 +2930,7 @@ void u18()
         SNK_SAFEPOINT(681);
         if (f5 != f5) {
             snakehead::print("a", f5, f5 == -1.5 ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(683);
         } else if (f5 != f5) {
             snakehead::print("b0", f5, snakehead::math::isinf(f5));
         } else {
@@ -2921,6 +2975,7 @@ void u18()
         if (f11 < f9 && f9 < f12 && f9 <= f12) {
             snakehead::shadow::safe_point();
             snakehead::print("a", f9, f9 == f9 ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(696);
         } else {
             snakehead::shadow::safe_point();
             snakehead::print("c", f9);
@@ -2970,6 +3025,7 @@ void u19()
         SNK_SAFEPOINT(705);
         if (f1 >= 0.0 && f3 > f1) {
             snakehead::print("a", f1, f1 * 0.0 != f1 - f1 ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(707);
         } else if (f1 != f1) {
             snakehead::print("b0", f1, f3 < f1 && f1 <= f4);
         } else if (f1 > 1e308) {
@@ -3019,6 +3075,7 @@ void u19()
         SNK_SAFEPOINT(720);
         if (-1.5 != f5) {
             snakehead::print("a", f5, f5 != f5 || f5 == f5 ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(722);
         } else if (f5 == f5 || !(f5 != 1e308)) {
             snakehead::print("b0", f5, f7 > f5 || snakehead::math::isnan(f5));
         } else {
@@ -3064,6 +3121,7 @@ void u19()
             snakehead::shadow::safe_point();
             snakehead::print("a", f9,
                              f9 != f9 && (f11 < f9 && f9 < f12) ? snakehead::Int(1) : snakehead::Int(2));
+            SNK_CHECK(735);
         } else if (f11 < f9 && f9 <= f12) {
             snakehead::shadow::safe_point();
             snakehead::print("b0", f9, !(f9 != 0.0) || f11 < f9 && f9 <= f12);

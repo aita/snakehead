@@ -85,28 +85,28 @@ c 72 113 18 tx
 187 8 x = x + 1
 l 186 191
 193 7 with suppress(ValueError):
-195 9 return str(x + 1)
-197 10 return x
-f 171 198 5 f
-201 19 def tx(db: DB) -> Iterator[DB]:
-f 202 208 19 tx
-211 30 def use(db: DB, n: int | None) -> int:
-225 31 with tx(db) as d:
-232 32 if n is None:
-234 33 raise ValueError("none")
-237 34 r = n + 1
-l 229 241
-242 31 with tx(db) as d:
-243 35 return r + n
-f 212 244 30 use
-247 1 from collections.abc import Iterator
-255 38 db = DB()
-263 39 print(f(1), f("a"), use(db, 3), db.log)
-281 40 try:
-284 41 use(db, None)
-l 282 288
-291 43 print(e, db.log)
-l 289 302
-303 40 try:
-f 248 304 1 <module>
-307 1 from collections.abc import Iterator
+196 9 return str(x + 1)
+203 10 return x
+f 171 204 5 f
+207 19 def tx(db: DB) -> Iterator[DB]:
+f 208 214 19 tx
+217 30 def use(db: DB, n: int | None) -> int:
+231 31 with tx(db) as d:
+238 32 if n is None:
+240 33 raise ValueError("none")
+243 34 r = n + 1
+l 235 247
+248 31 with tx(db) as d:
+249 35 return r + n
+f 218 250 30 use
+253 1 from collections.abc import Iterator
+261 38 db = DB()
+269 39 print(f(1), f("a"), use(db, 3), db.log)
+288 40 try:
+291 41 use(db, None)
+l 289 295
+299 43 print(e, db.log)
+l 296 312
+313 40 try:
+f 254 314 1 <module>
+317 1 from collections.abc import Iterator

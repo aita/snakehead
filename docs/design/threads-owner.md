@@ -1,6 +1,10 @@
 # An owner for shared objects
 
-Status: **not pursued.** Written as a proposal, reviewed, and set aside before anything was built. A lock word in the
+Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
+
+**Status: dropped** (checked 2026-12-25). Nothing of it was built.
+
+This was a proposal, set aside after a review. A lock word in the
 container and reads in place (`threads-gc.md`, section 9) come as near, without a third state of every container:
 
 | | lcg | entities | tiles | churn | pool |
@@ -122,7 +126,7 @@ The cost of a program where the main thread builds the data and workers use it i
 
 - `corpus_test --threads` under ThreadSanitizer, which sees the owner's plain accesses against a missing order.
 - A stress mode that disowns at random, and one in which every safe point gives up.
-- A model of section 5 with two and three threads (as `tests/runtime` has for the stop): each order of the ask, the safe point,
+- A model of section 5 with two and three threads (as `tests/stop_model_test.py` is for the stop): each order of the ask, the safe point,
   a block, an end of the thread, and a stop for a shared cycle.
 - The lines that keep it right left out one at a time (the fence, the World's lock in step 2, serving while waiting),
   each of which a test has to notice.

@@ -10,8 +10,8 @@ file exception_in_args.impl.cpp exception_in_args.py
 53 13 e = A("x")
 62 14 b = B(e)
 65 15 print(str(b), repr(b), b)
-82 16 c = B(e, 1)
-86 17 print(str(c), repr(c))
-99 18 print(repr(B([e])), KeyError(e), repr(B(KeyError(e))))
-f 54 121 1 <module>
-124 13 e = A("x")
+86 16 c = B(e, 1)
+90 17 print(str(c), repr(c))
+106 18 print(repr(B([e])), KeyError(e), repr(B(KeyError(e))))
+f 54 132 1 <module>
+135 13 e = A("x")

@@ -44,15 +44,15 @@ f 280 299 54 rebound
 f 313 351 61 shared
 354 6 first, *rest = [1, 2, 3]
 378 7 print(first, rest)
-380 8 *lead, tail = "a", "b", "c"
-391 9 print(lead, tail)
-393 10 for a, *b in [[1, 2], [3]]:
-414 11 print(a, b)
-418 12 xs, i = [0, 1, 2], 0
-423 13 i, *xs[1:] = [7, 8, 9]
-446 14 print(xs, i)
-449 43 print(list(g([[1, 2], [3]])), outer([5, 6, 7]), summed(1, 2, 3), rest)
-479 51 print(same([1, 2]), same(["a", "b"]))
-491 71 print(rebound(), first, rest, shared(), rest)
-f 355 506 1 <module>
-509 6 first, *rest = [1, 2, 3]
+381 8 *lead, tail = "a", "b", "c"
+392 9 print(lead, tail)
+395 10 for a, *b in [[1, 2], [3]]:
+417 11 print(a, b)
+424 12 xs, i = [0, 1, 2], 0
+429 13 i, *xs[1:] = [7, 8, 9]
+452 14 print(xs, i)
+456 43 print(list(g([[1, 2], [3]])), outer([5, 6, 7]), summed(1, 2, 3), rest)
+487 51 print(same([1, 2]), same(["a", "b"]))
+500 71 print(rebound(), first, rest, shared(), rest)
+f 355 516 1 <module>
+519 6 first, *rest = [1, 2, 3]

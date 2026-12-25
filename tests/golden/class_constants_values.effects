@@ -6,6 +6,6 @@ Other.$get0_RATIO: noraise; noalloc
 Other.$get0_n: noraise; noalloc
 Calls.through: noraise; may allocate: line 62 calls a function value, which may do anything
 Calls.make: may raise TypeError; noalloc
-$init: may raise TypeError; may allocate: line 48 allocates a Values object (it escapes: stored in a literal at line 48)
-$start: may raise TypeError; may allocate: line 22 calls $init, which allocates a Values object (it escapes: stored in a literal at line 48) (line 48)
+$init: may raise NameError, TypeError; may allocate: line 48 allocates a Values object (it escapes: stored in a literal at line 48)
+$start: may raise NameError, TypeError; may allocate: line 22 calls $init, which allocates a Values object (it escapes: stored in a literal at line 48) (line 48)
 lambda (line 54): noraise; may allocate: line 54 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates

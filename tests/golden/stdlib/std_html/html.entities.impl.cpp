@@ -2534,6 +2534,7 @@ void snk_h_top()
             snk_h_comp_2510_33.set(snk_h_v_codepoint_2510_33, snk_h_v_name_2510_33);
         }
     }
+    SNK_CHECK(2510);
     ::snk::html::entities::codepoint2name = snakehead::stored_global<snakehead::dict<snakehead::Int, snakehead::str>>(snk_h_comp_2510_33);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::dict<snakehead::str, snakehead::str> snk_h_comp_2514_29;
@@ -2550,6 +2551,7 @@ void snk_h_top()
             snk_h_comp_2514_29.set(snk_h_v_name_2514_29, tmp_1);
         }
     }
+    SNK_CHECK(2514);
     ::snk::html::entities::entitydefs = snakehead::stored_global<snakehead::dict<snakehead::str, snakehead::str>>(snk_h_comp_2514_29);
 }
 

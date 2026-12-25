@@ -25,10 +25,10 @@ void work(snakehead::Int n, snakehead::list<snakehead::str> out_)
     static constexpr snakehead::Function fn_{"work", "std_re_threads.py", 9};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(n), decltype(out_), ::snk::re::Match<snakehead::str>*,
-              std::variant<snakehead::str, std::monostate>, snakehead::str,
-              std::variant<snakehead::str, std::monostate>, snakehead::str,
-              ::snk::re::Pattern<snakehead::str>*, snakehead::str);
+    SNK_ROOTS(depth_.context(), decltype(n), decltype(out_), snakehead::str,
+              ::snk::re::Match<snakehead::str>*, std::variant<snakehead::str, std::monostate>,
+              snakehead::str, std::variant<snakehead::str, std::monostate>, snakehead::str,
+              ::snk::re::Pattern<snakehead::str>*, snakehead::str, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, out_);
     for (std::int64_t i = 0; i < 400; ) {
@@ -37,50 +37,58 @@ void work(snakehead::Int n, snakehead::list<snakehead::str> out_)
         const std::int64_t i_end_1 = snakehead::range_block_end(i, 400, 1);
         for (; i < i_end_1; i++) {
             snakehead::shadow::safe_point();
-            ::snk::re::Match<snakehead::str>* m = snakehead::load_global(::snk::std_re_threads::NUM)->search(snakehead::format("xx ", i, "-ab", n, " yy"),
+            // L11: m = NUM.search(f"xx {i}-ab{n} yy")
+            snakehead::str value_1 = snakehead::format("xx ", i, "-ab", n, " yy");
+            snakehead::shadow::root<2>(snk_roots_, value_1);
+            snakehead::shadow::root<0>(snk_roots_, n);
+            SNK_CHECK(11);
+            ::snk::re::Match<snakehead::str>* m = snakehead::load_global(::snk::std_re_threads::NUM)->search(value_1,
                                                                                                              0,
                                                                                                              std::int64_t{4611686018427387903});
-            snakehead::shadow::root<2>(snk_roots_, m);
-            snakehead::shadow::root<0>(snk_roots_, n);
+            snakehead::shadow::root<3>(snk_roots_, m);
             SNK_CHECK(11);
             if (m != nullptr && snakehead::small(snakehead::mod64(i, 100)) == n) {
                 // L13: out.append(m.group(1) + m.group(2))
                 std::variant<snakehead::str, std::monostate> group_1 = m->group(std::variant<snakehead::Int,
                                                                                 snakehead::str>{std::in_place_index<0>, 1});
-                snakehead::shadow::root<3>(snk_roots_, group_1);
+                snakehead::shadow::root<4>(snk_roots_, group_1);
                 SNK_CHECK(13);
                 SNK_REQUIRE(snakehead::not_none_or(group_1, "unsupported operand type(s) for +: 'NoneType' and 'str'"),
                             13);
-                snakehead::shadow::root<3>(snk_roots_, group_1);
+                snakehead::shadow::root<4>(snk_roots_, group_1);
                 snakehead::str tmp_1 = snakehead::not_none(group_1);
-                snakehead::shadow::root<4>(snk_roots_, tmp_1);
+                snakehead::shadow::root<5>(snk_roots_, tmp_1);
                 std::variant<snakehead::str, std::monostate> group_2 = m->group(std::variant<snakehead::Int,
                                                                                 snakehead::str>{std::in_place_index<0>, 2});
-                snakehead::shadow::root<5>(snk_roots_, group_2);
+                snakehead::shadow::root<6>(snk_roots_, group_2);
                 SNK_CHECK(13);
                 SNK_REQUIRE(snakehead::not_none_or(group_2, "can only concatenate str (not \"NoneType\") to str"),
                             13);
-                snakehead::shadow::root<5>(snk_roots_, group_2);
-                snakehead::shadow::unroot<3>(snk_roots_);
-                snakehead::str tmp_2 = snakehead::not_none(group_2);
-                snakehead::shadow::root<6>(snk_roots_, tmp_2);
-                snakehead::shadow::unroot<5>(snk_roots_);
-                out_.append(tmp_1 + tmp_2);
+                snakehead::shadow::root<6>(snk_roots_, group_2);
                 snakehead::shadow::unroot<4>(snk_roots_);
+                snakehead::str tmp_2 = snakehead::not_none(group_2);
+                snakehead::shadow::root<7>(snk_roots_, tmp_2);
                 snakehead::shadow::unroot<6>(snk_roots_);
+                out_.append(tmp_1 + tmp_2);
+                snakehead::shadow::unroot<5>(snk_roots_);
+                snakehead::shadow::unroot<7>(snk_roots_);
             }
+            snakehead::shadow::unroot<3>(snk_roots_);
             snakehead::shadow::unroot<2>(snk_roots_);
             ::snk::re::Pattern<snakehead::str>* p = ::snk::re::compile<snakehead::str>(std::variant<::snk::re::Pattern<snakehead::str>*,
                                                                                        snakehead::str>{std::in_place_index<1>, snakehead::format("a{", snakehead::format_int(snakehead::mod64(i, 50), "d"), "}b")},
                                                                                        0);
-            snakehead::shadow::root<7>(snk_roots_, p);
+            snakehead::shadow::root<8>(snk_roots_, p);
             SNK_CHECK(14);
             // L15: if not p.match("a" * (i % 50) + "b"):
             //          out.append("bad")
-            ::snk::re::Match<snakehead::str>* match_1 = p->match(snakehead::str("a") * snakehead::mod64(i, 50) + "b",
-                                                                 0,
+            snakehead::str value_2 = snakehead::str("a") * snakehead::mod64(i, 50);
+            snakehead::shadow::root<9>(snk_roots_, value_2);
+            SNK_CHECK(15);
+            ::snk::re::Match<snakehead::str>* match_1 = p->match(value_2 + "b", 0,
                                                                  std::int64_t{4611686018427387903});
-            snakehead::shadow::unroot<7>(snk_roots_);
+            snakehead::shadow::unroot<8>(snk_roots_);
+            snakehead::shadow::unroot<9>(snk_roots_);
             SNK_CHECK(15);
             if (!(match_1 != nullptr)) {
                 out_.append("bad");
@@ -92,12 +100,17 @@ void work(snakehead::Int n, snakehead::list<snakehead::str> out_)
                                                                   std::variant<snakehead::fn<snakehead::str(::snk::re::Match<snakehead::str>*)>,
                                                                   snakehead::str>{std::in_place_index<1>, "#"},
                                                                   snakehead::format("k", i), 0, 0);
-            snakehead::shadow::root<8>(snk_roots_, sub_1);
+            snakehead::shadow::root<10>(snk_roots_, sub_1);
             SNK_CHECK(17);
-            if (sub_1 != "k" + snakehead::str("#") * snakehead::len(snakehead::to_str(snakehead::Int(i)))) {
+            snakehead::str value_3 = snakehead::str("#") *
+                                     snakehead::len(snakehead::to_str(snakehead::Int(i)));
+            snakehead::shadow::root<11>(snk_roots_, value_3);
+            SNK_CHECK(17);
+            if (sub_1 != "k" + value_3) {
                 out_.append("bad sub");
             }
-            snakehead::shadow::unroot<8>(snk_roots_);
+            snakehead::shadow::unroot<10>(snk_roots_);
+            snakehead::shadow::unroot<11>(snk_roots_);
         }
     }
 }
@@ -112,7 +125,9 @@ void main()
     const bool snk_h_comp_22_28_own_1 = snk_h_comp_22_28.unshared();
     SNK_ROOTS(depth_.context(), snakehead::list<snakehead::list<snakehead::str>>,
               snakehead::list<snakehead::list<snakehead::str>>,
-              snakehead::list<::snk::threading::Thread*>, snakehead::fn<void()>,
+              snakehead::list<::snk::threading::Thread*>,
+              snakehead::fn<void(snakehead::Int, snakehead::list<snakehead::str>)>,
+              snakehead::list<snakehead::str>, snakehead::fn<void()>,
               snakehead::list<::snk::threading::Thread*>, ::snk::threading::Thread*,
               ::snk::threading::Thread*, ::snk::threading::Thread*);
     snakehead::shadow::root<0>(snk_roots_, snk_h_comp_22_28);
@@ -133,45 +148,54 @@ void main()
         for (; snk_h_v_n_23_9 < snk_h_v_n_23_9_end_1; snk_h_v_n_23_9++) {
             snakehead::shadow::safe_point();
             // L23: [Thread(target=work, args=(n, outs[n])) for n in range(6)]
-            snakehead::fn<void()> _call2_1 = ::snk::threading::_call2<snakehead::Int, snakehead::list<snakehead::str>>(::snk::std_re_threads::work,
+            snakehead::fn<void(snakehead::Int,
+                               snakehead::list<snakehead::str>)> function = ::snk::std_re_threads::work;
+            snakehead::shadow::root<3>(snk_roots_, function);
+            snakehead::list<snakehead::str> item_1 = snakehead::unfilled<snakehead::list<snakehead::str>>();
+            SNK_REQUIRE(outs.item(snk_h_v_n_23_9, item_1), 23);
+            snakehead::shadow::root<4>(snk_roots_, item_1);
+            snakehead::fn<void()> _call2_1 = ::snk::threading::_call2<snakehead::Int, snakehead::list<snakehead::str>>(function,
                                                                                                                        snakehead::small(snk_h_v_n_23_9),
-                                                                                                                       outs[snk_h_v_n_23_9]);
-            snakehead::shadow::root<3>(snk_roots_, _call2_1);
+                                                                                                                       item_1);
+            snakehead::shadow::root<5>(snk_roots_, _call2_1);
+            snakehead::shadow::unroot<3>(snk_roots_);
+            snakehead::shadow::unroot<4>(snk_roots_);
             ::snk::threading::Thread* thread_1 = snakehead::init_rooted(snakehead::make<::snk::threading::Thread>(),
                                                                         _call2_1,
                                                                         std::variant<snakehead::str,
                                                                         std::monostate>{std::in_place_index<1>},
                                                                         "work");
-            snakehead::shadow::unroot<3>(snk_roots_);
+            snakehead::shadow::unroot<5>(snk_roots_);
             SNK_CHECK(23);
             snk_h_comp_23_9.append(thread_1);
         }
     }
     snakehead::list<::snk::threading::Thread*> ts = snk_h_comp_23_9;
-    snakehead::shadow::root<4>(snk_roots_, ts);
+    snakehead::shadow::root<6>(snk_roots_, ts);
     snakehead::shadow::unroot<2>(snk_roots_);
     ::snk::threading::Thread* t;
     for (::snk::threading::Thread* t_item_1 : ts) {
-        snakehead::shadow::root<6>(snk_roots_, t_item_1);
+        snakehead::shadow::root<8>(snk_roots_, t_item_1);
         snakehead::shadow::safe_point();
-        snakehead::shadow::root<5>(snk_roots_, t = t_item_1);
+        snakehead::shadow::root<7>(snk_roots_, t = t_item_1);
         SNK_SAFEPOINT(24);
         t->start();
         SNK_CHECK(25);
     }
     for (::snk::threading::Thread* t_item_2 : ts) {
-        snakehead::shadow::root<7>(snk_roots_, t_item_2);
+        snakehead::shadow::root<9>(snk_roots_, t_item_2);
         snakehead::shadow::safe_point();
-        snakehead::shadow::root<5>(snk_roots_, t = t_item_2);
+        snakehead::shadow::root<7>(snk_roots_, t = t_item_2);
         SNK_SAFEPOINT(26);
         t->join(std::variant<double, std::monostate>{std::in_place_index<1>});
         SNK_CHECK(27);
     }
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::print(outs);
     snakehead::shadow::root<1>(snk_roots_, outs);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(28);
     snakehead::shadow::safe_point();
 }
 

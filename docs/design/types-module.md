@@ -2,8 +2,11 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
+**Status: built in part** (checked 2026-12-25). The part for 0.3 is built. What is for 0.4 (generic Protocols and what needs
+them, `Additive`, a body in a Protocol's method and others) is decided and listed in section 6.
+
 Which types belong in `snakehead.types` so that a program need not write them, which of CPython's own should work first, and which
-parts of a trait system earn a place. Decided; what is built is marked so. The operators
+parts of a trait system earn a place. What is built is marked so. The operators
 under a bound are [operator-protocols.md](operator-protocols.md).
 
 The rules for every name here: the program runs under CPython 3.14 with the support package and passes `mypy --strict` and
@@ -27,8 +30,8 @@ the result's type.
 
 ## 1. CPython's own types come first
 
-All but the marked ones are refused at the import with one text, `from collections.abc import Sequence is not supported (a host API needs
-its stub in snakehead.build)`; it should name what to write instead until the type works.
+What is refused is refused at the import, most with what to write instead: `from collections.abc import Sized is not supported yet: write
+the type the values have (list[T], dict[K, V], set[T], str)`. All of `typing` by name is in [types.md](../types.md).
 
 | Type | Today | Worth it | As a bound | As a plain parameter's type | What it takes (estimates) |
 |---|---|---|---|---|---|
@@ -38,11 +41,12 @@ its stub in snakehead.build)`; it should name what to write instead until the ty
 | `Mapping[K, V]` | works | 0.3 | rarely | yes, the usual form | built: a dict, read only |
 | `Hashable` | works | 0.3 | yes, the only use | no: `==` and a dict's keys want one type | built: what a call gives must be a key; `hash(x)` of any `T`; a base of a Protocol, beside `Ordered` too |
 | `Sized`, `Container`, `Collection`, `Reversible` | refused | 0.4 | yes | yes, `len(x)` and `in` ask one object | bounds with one or two operations each. Small, rarely written |
-| `MutableSequence`, `MutableMapping`, `Set` | refused | no | | | the concrete type says more; the refusal should say `list[T]`, `dict[K, V]`, `set[T]` |
-| `SupportsInt`, `SupportsFloat`, `SupportsIndex`, `SupportsAbs` | refused | 0.4 | yes | yes, but one instance per type either way | bounds by one special method, on the operators' work |
-| `io.Reader[T]`, `io.Writer[T]` (3.14) | the module `io` is refused | with files | yes | yes | generic Protocols of `str` and `bytes`: section 2 |
-| `typing.IO`, `TextIO`, `BinaryIO` | refused | with files | no | yes | as names of the io classes' common face; `Reader` and `Writer` fit new code better |
-| `os.PathLike`, `Buffer` | refused | with files | no | yes | `str \| PathLike[str]` as `open()`'s parameter; `Buffer` as `bytes \| bytearray` |
+| `MutableSequence`, `MutableMapping`, `Set` | refused | no | | | the concrete type says more; the refusal says `list[T]`, `dict[K, V]`, `set[T]` |
+| `SupportsInt`, `SupportsFloat`, `SupportsIndex`, `SupportsAbs` | work, of a parameter | 0.3 | no | yes, one instance per type | built: the first two take the types of `Numeric`, `SupportsIndex` is an int, `SupportsAbs` is of int or float. A class with an `__int__` of its own is not taken |
+| `io.Reader[T]`, `io.Writer[T]` (3.14) | refused | 0.4 | yes | yes | generic Protocols of `str` and `bytes`: section 2 |
+| `typing.IO`, `TextIO`, `BinaryIO` | work | 0.3 | no | yes | built: names of the io classes' common face; `Reader` and `Writer` fit new code better |
+| `os.PathLike[str]` | works | 0.3 | no | yes | built: `str \| PathLike[str]` as `open()`'s parameter |
+| `Buffer` | refused | open | no | yes | as `bytes \| bytearray` |
 | `contextlib.AbstractContextManager[T]` | refused | 0.4 | yes | yes | a bound or a stored value; `with` on a T |
 
 ## 2. Types of ours
@@ -93,7 +97,7 @@ Protocols, refused today (section 4).
 | `Clone` | `copy.copy`, `dataclasses.replace` | no: both work today |
 | `Iterator`, `IntoIterator` | `Iterator`, `Iterable` | CPython's, built |
 | `FromIterator`, `Extend` | `list(xs)`, `xs.extend(ys)` | no |
-| `Read`, `Write` | `io.Reader`, `io.Writer` | CPython's, with files |
+| `Read`, `Write` | `io.Reader`, `io.Writer` | CPython's, 0.4 with generic Protocols |
 | `Seek`, `BufRead` | nothing | `Seekable`, built; `ReadSeeker`, `LineReader`, 0.4 |
 | `Error` | `Exception` | no |
 | `Drop` | `with`; `close()` has no name | `Closable`, built |
@@ -106,7 +110,7 @@ Protocols, refused today (section 4).
 |---|---|---|
 | Default methods | an ABC with a body works, as a base and as a bound. In a Protocol: `a Protocol's method has no body here: write ...` | the ABC is the way: a class names it as its base. A Protocol's body, taken by a class that names it: 0.4, small |
 | Several bounds | works: the members of all bases; `class Key(Ordered, Hashable, Protocol)` is both bounds. `Ordered` beside members of its own not yet | `Ordered` with members: 0.4 |
-| Associated types, generic Protocols | `a generic Protocol is not supported yet` | with files, at least for a Protocol given its argument where it is written (`io.Reader[str]`); inference of the argument 0.4 |
+| Associated types, generic Protocols | `a generic Protocol is not supported yet` | 0.4: a Protocol given its argument where it is written (`io.Reader[str]`), and inference of the argument |
 | Defaults in a Protocol's method | works: a call through it gives them, and the class's method must have the same | built. `...` as the value (`read(size=...)`): 0.4 |
 | `T.parse(s)` | Python has no T at run time. `cls: type[T]` with a base class as the bound: `type[T] has no method parse` | 0.4. `parse: Callable[[str], T]` does it today |
 | A trait for a type one does not own | no form: neither checker lets a program add a method to `int` | no. The best form is an object of functions, below; it works today. `functools.singledispatch` finds the function at run time: 0.4 |
@@ -138,20 +142,17 @@ total(Monoid(0, lambda a, b: a + b), [1, 2])
 
 | | Items |
 |---|---|
-| **0.3** | `Ordered` (built); `total_ordering` (built); `int` and `float` as `Callable[[str], T]` (built); Protocols with several bases (built); `Hashable`, `Iterable`, `Mapping`, `Sequence` (built); `Numeric` as a closed list (built); `Seekable`, `Closable`, defaults in a Protocol (built) |
-| **0.4** | generic Protocols, and with them `io.Reader`, `io.Writer`, `LineReader`, `ReadSeeker`; operators on an open T and `Additive`; `Sized` and its kin; `SupportsInt` and its kin; a body in a Protocol's method; `cls: type[T]`; `singledispatch` |
+| **0.3** | `Ordered` (built); `total_ordering` (built); `int` and `float` as `Callable[[str], T]` (built); Protocols with several bases (built); `Hashable`, `Iterable`, `Mapping`, `Sequence` (built); `Numeric` as a closed list (built); `Seekable`, `Closable`, defaults in a Protocol (built); `SupportsInt` and its kin, of a parameter (built) |
+| **0.4** | generic Protocols, and with them `io.Reader`, `io.Writer`, `LineReader`, `ReadSeeker`; operators on an open T and `Additive`; `Sized` and its kin; a body in a Protocol's method; `cls: type[T]`; `singledispatch` |
 | **no** | everything marked so above |
 
-An `Iterable[T]` takes what section 1 lists for it but a set, whose order is not CPython's: a list, a tuple and a
-generator always, a dict, a str, a range and a view where the body reads the parameter once. `Numeric` has `Decimal` and
-`Fraction`.
-
-Not yet of the three: `__init__` with such a parameter, a default other than None, a `list[Derived]` for a `Sequence[Base]`.
+What `Iterable`, `Sequence`, `Mapping`, `Numeric` and `Hashable` take, and what they do not yet, is in [stdlib.md](../stdlib.md);
+`SupportsInt` and its kin are in [types.md](../types.md).
 
 Decided:
 
 1. **`Numeric` is closed in 0.3**: the numbers of section 2, no class of a program. It may open with the operators on an open T of 0.4
    ([operator-protocols.md](operator-protocols.md)).
-2. **`Seekable`, `Closable`, `LineReader` and `ReadSeeker` are the names**, and come with files, the last two with the generic Protocols they need; `Additive` comes in 0.4. `Ordered` keeps its name.
+2. **`Seekable`, `Closable`, `LineReader` and `ReadSeeker` are the names**; the first two are built, the last two come with the generic Protocols they need; `Additive` comes in 0.4. `Ordered` keeps its name.
 3. **The order of 0.3**: `total_ordering`; `int` and `float` as `Callable[[str], T]`; Protocols with several bases; `Hashable`, `Iterable`, `Mapping`,
    `Sequence`; `Numeric`.

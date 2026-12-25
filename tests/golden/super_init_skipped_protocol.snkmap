@@ -14,10 +14,10 @@ f 244 251 57 show
 f 255 260 61 rename
 263 65 def both(x: Labelled) -> str:
 271 66 return x.name + " " + str(x.size)
-f 264 282 65 both
-285 69 def keep(x: Labelled) -> Named:
-290 70 return x
-f 286 291 69 keep
+f 264 291 65 both
+294 69 def keep(x: Labelled) -> Named:
+299 70 return x
+f 295 300 69 keep
 file super_init_skipped_protocol.impl.cpp super_init_skipped_protocol.py
 0 91 main()
 40 21 def __init__(self, name: str) -> None:
@@ -45,17 +45,17 @@ f 134 142 49 __init__
 f 146 151 53 show
 168 73 def main() -> None:
 194 74 print(show(Lazy(True)), show(Plain()), show(Later()))
-220 75 a: Named = Lazy(True)
-226 76 print(a.name)
-233 77 p: Named = Plain()
-237 78 print(p.name)
-244 79 late = Lazy(False)
-248 80 rename(late, "set later")
-251 81 print(late.name, show(late))
-258 82 held: list[Labelled] = [Lazy(True), Plain(), Later()]
-267 83 for h in held:
-272 84 print(both(h), keep(h).name, show(h))
-291 85 b: Named = Lazy(False)
-296 86 b.name = "via the protocol"
-300 87 print(b.name, hasattr(late, "size"))
-f 169 309 73 main
+221 75 a: Named = Lazy(True)
+227 76 print(a.name)
+235 77 p: Named = Plain()
+239 78 print(p.name)
+247 79 late = Lazy(False)
+251 80 rename(late, "set later")
+254 81 print(late.name, show(late))
+262 82 held: list[Labelled] = [Lazy(True), Plain(), Later()]
+271 83 for h in held:
+276 84 print(both(h), keep(h).name, show(h))
+296 85 b: Named = Lazy(False)
+301 86 b.name = "via the protocol"
+305 87 print(b.name, hasattr(late, "size"))
+f 169 315 73 main

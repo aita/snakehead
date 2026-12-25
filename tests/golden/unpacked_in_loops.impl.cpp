@@ -39,7 +39,10 @@ SNK_SMALL Box* pick(snakehead::list<Box*> boxes, snakehead::Int i)
     static constexpr snakehead::Function fn_{"pick", "unpacked_in_loops.py", 10};
     SNK_FRAME(Box*);
     SNK_ENTER();
-    return snakehead::init(snakehead::make<Box>(), boxes[i]->n + 1);
+    // L11: return Box(boxes[i].n + 1)
+    Box* item_1 = nullptr;
+    SNK_REQUIRE(boxes.item(i, item_1), 11);
+    return snakehead::init(snakehead::make<Box>(), item_1->n + 1);
 }
 
 // L14: def run(steps: int) -> int:
@@ -148,7 +151,7 @@ snakehead::Int run(snakehead::Int steps)
             }
             snakehead::shadow::root<2>(snk_roots_,
                                        total = snakehead::own::add<3>(total, snakehead::own::add<2>(snakehead::len(a), p->n * q->n)));
-            boxes.set(step_big_1 % 3, p);
+            SNK_REQUIRE(boxes.put(step_big_1 % 3, p), 32);
         }
         snakehead::shadow::safe_point();
     } else {
@@ -205,7 +208,7 @@ snakehead::Int run(snakehead::Int steps)
                 }
                 snakehead::shadow::root<2>(snk_roots_,
                                            total = snakehead::own::add<3>(total, snakehead::own::add<2>(snakehead::len(a), p->n * q->n)));
-                boxes.set(snakehead::Int(step) % 3, p);
+                SNK_REQUIRE(boxes.put(snakehead::Int(step) % 3, p), 32);
             }
         }
     }
@@ -226,11 +229,13 @@ SNK_SMALL void main()
     snakehead::shadow::safe_point();
     snakehead::print(run_1);
     snakehead::shadow::root<0>(snk_roots_, run_1);
+    SNK_CHECK(37);
     snakehead::shadow::safe_point();
     // L38: print(run(40))
     snakehead::Int run_2 = ::snk::unpacked_in_loops::run(40);
     SNK_CHECK(38);
     snakehead::print(run_2);
+    SNK_CHECK(38);
     snakehead::shadow::safe_point();
 }
 

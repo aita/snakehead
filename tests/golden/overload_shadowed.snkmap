@@ -23,7 +23,7 @@ f 155 252 11 count
 file overload_shadowed.impl.cpp overload_shadowed.py
 20 23 def main() -> None:
 27 24 print(count([1, 2], 3))
-36 25 print(count({"a": 1}, 4))
-f 21 42 23 main
-45 28 main()
-f 46 53 1 <module>
+37 25 print(count({"a": 1}, 4))
+f 21 44 23 main
+47 28 main()
+f 48 55 1 <module>

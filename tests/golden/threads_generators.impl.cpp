@@ -54,8 +54,16 @@ bool gen::snk_h_step(snakehead::Int& out)
     case snakehead::running_state:
         return snakehead::detail::already_running();
     case 0:
-        word = snakehead::format("g", n);
+        // L8: word = f"g{n}"
+        value_1 = snakehead::format("g", n);
         snakehead::shadow::safe_point();
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 8);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
+        word = value_1;
         for (i = 0; i < 3; i++) {
             snakehead::shadow::safe_point();
             // L10: yield n + i + len(word)
@@ -108,6 +116,7 @@ void gen::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->n);
     snakehead::trace(t, this->word);
     snakehead::trace(t, this->i);
+    snakehead::trace(t, this->value_1);
 }
 
 const snakehead::GcType gen::gc_type{sizeof(gen), &snakehead::trace_object<gen>, nullptr, true, 0,
@@ -356,6 +365,7 @@ void main()
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(62);
     snakehead::shadow::safe_point();
 }
 

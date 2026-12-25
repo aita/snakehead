@@ -62,6 +62,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(::snk::alias_beside_module_var::count(::snk::alias_beside_module_var::history),
                      ::snk::alias_beside_module_var::history);
+    SNK_CHECK(26);
     snakehead::shadow::safe_point();
 }
 

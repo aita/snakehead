@@ -17,38 +17,38 @@ file typevar_generics.cppm typevar_generics.py
 170 62 def label(self) -> str:
 172 63 return "named"
 193 23 def first(xs: list[T]) -> T:
-196 24 return xs[0]
-f 194 197 23 first
-200 27 def swap(p: tuple[T, K]) -> "tuple[K, T]":
-205 28 return p[1], p[0]
-f 201 206 27 swap
-209 31 def double(x: N) -> N:
-214 32 return x + x
-f 210 215 31 double
-218 35 def named(a: A) -> A:
-223 36 print(a.name)
-224 37 return a
-f 219 225 35 named
-228 40 def joined(a: AnyStr, b: AnyStr) -> AnyStr:
-236 41 return a + b
-f 229 237 40 joined
+198 24 return xs[0]
+f 194 201 23 first
+204 27 def swap(p: tuple[T, K]) -> "tuple[K, T]":
+209 28 return p[1], p[0]
+f 205 210 27 swap
+213 31 def double(x: N) -> N:
+218 32 return x + x
+f 214 219 31 double
+222 35 def named(a: A) -> A:
+227 36 print(a.name)
+229 37 return a
+f 223 230 35 named
+233 40 def joined(a: AnyStr, b: AnyStr) -> AnyStr:
+241 41 return a + b
+f 234 242 40 joined
 file typevar_generics.impl.cpp typevar_generics.py
 24 12 def __init__(self, name: str) -> None:
 26 13 self.name = name
 59 74 @twice
 64 76 print(a, b)
-65 77 return b
-f 60 66 74 show
-73 74 @twice
-78 68 f(*args, **kwargs)
-81 69 return f(*args, **kwargs)
-f 74 84 74 inner
-87 82 def main() -> None:
-102 83 print(first([1, 2]), first(["a"]), swap((1, "b")), double(2), double(1.5))
-117 84 print(named(Dog("rex")).name, joined("a", "b"), joined(b"a", b"b"))
-138 85 b = Box(3)
-141 86 print(b.get(), b.both("k"), Pair("k", 2).v, Pair[int, str](1).v, Named("n").get(), Named(1).label())
-149 87 print(show(1, "z"))
-f 88 153 82 main
-156 90 main()
-f 157 164 1 <module>
+66 77 return b
+f 60 67 74 show
+74 74 @twice
+79 68 f(*args, **kwargs)
+82 69 return f(*args, **kwargs)
+f 75 85 74 inner
+88 82 def main() -> None:
+103 83 print(first([1, 2]), first(["a"]), swap((1, "b")), double(2), double(1.5))
+119 84 print(named(Dog("rex")).name, joined("a", "b"), joined(b"a", b"b"))
+141 85 b = Box(3)
+144 86 print(b.get(), b.both("k"), Pair("k", 2).v, Pair[int, str](1).v, Named("n").get(), Named(1).label())
+153 87 print(show(1, "z"))
+f 89 158 82 main
+161 90 main()
+f 162 169 1 <module>

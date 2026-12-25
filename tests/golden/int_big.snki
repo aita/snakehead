@@ -14,13 +14,13 @@ def first(a: int, b: int, step: int) -> list[int]: may raise KeyboardInterrupt, 
 def counted(a: int, b: int) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; noalloc; escapes a, b
 def wide(a: int, b: int) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; noalloc; escapes a, b
 def down(a: int, b: int) -> list[int]: may raise KeyboardInterrupt, RecursionError; may allocate
-def ranges() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
-def main() -> None: may raise KeyboardInterrupt, RecursionError, ZeroDivisionError, ValueError, OverflowError, IndexError, KeyError, MemoryError; may allocate
+def ranges() -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
+def main() -> None: may raise KeyboardInterrupt, RecursionError, ZeroDivisionError, UnicodeEncodeError, ValueError, OverflowError, IndexError, KeyError, MemoryError; may allocate
 def walk(a: int, b: int, keep: list[int]) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
 def walk_down(a: int, b: int, keep: list[int]) -> int: may raise KeyboardInterrupt, RecursionError; may allocate
 def leap(a: int, b: int) -> list[int]: may raise KeyboardInterrupt, RecursionError; may allocate
 def first_past(a: int, b: int, limit: int) -> int: may raise KeyboardInterrupt, RecursionError; noalloc
-def edges() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
+def edges() -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
 def $init() -> None: may raise ValueError, RecursionError; noalloc
-def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, ZeroDivisionError, OverflowError, IndexError, KeyError, MemoryError; may allocate
+def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, ZeroDivisionError, UnicodeEncodeError, OverflowError, IndexError, KeyError, MemoryError; may allocate
 cpp-interface aba35545f50e00b338cef3144a7b147a

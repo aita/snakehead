@@ -125,13 +125,16 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print(box->s, box->b, box->t, box->fs.sorted());
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(29);
     snakehead::shadow::safe_point();
     snakehead::print(ba, l);
+    SNK_CHECK(30);
     snakehead::shadow::safe_point();
     ::snk::field_aug_stores::name += "n";
     ::snk::field_aug_stores::name = snakehead::stored_global<snakehead::str>(::snk::field_aug_stores::name);
     ::snk::field_aug_stores::parts.append(::snk::field_aug_stores::name);
     snakehead::print(::snk::field_aug_stores::name, ::snk::field_aug_stores::parts);
+    SNK_CHECK(34);
     snakehead::shadow::safe_point();
     text->value = snakehead::stored<snakehead::str>(text, "c");
     data->value = snakehead::stored<snakehead::bytearray>(data,
@@ -153,6 +156,7 @@ void main()
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(46);
     snakehead::shadow::safe_point();
 }
 

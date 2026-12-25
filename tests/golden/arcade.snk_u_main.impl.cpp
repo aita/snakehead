@@ -38,6 +38,7 @@ void main()
                                                        snakehead::list<::snk::arcade::rules::Move>{::snk::arcade::rules::Move::RIGHT, ::snk::arcade::rules::Move::DOWN, ::snk::arcade::rules::Move::DOWN, ::snk::arcade::rules::Move::RIGHT});
     SNK_CHECK(11);
     snakehead::print(walk_1);
+    SNK_CHECK(11);
     snakehead::shadow::safe_point();
     // L12: print(b.get(0, 1), b.get(2, 2), b.score())
     snakehead::Int get_1 = b->get(0, 1);
@@ -47,12 +48,14 @@ void main()
     snakehead::Int score_1 = b->score();
     SNK_CHECK(12);
     snakehead::print(get_1, get_2, score_1);
+    SNK_CHECK(12);
     snakehead::shadow::safe_point();
     // L13: print(b.get(4, 0))
     snakehead::Int get_3 = b->get(4, 0);
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(13);
     snakehead::print(get_3);
+    SNK_CHECK(13);
     snakehead::shadow::safe_point();
 }
 

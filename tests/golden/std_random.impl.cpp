@@ -92,6 +92,7 @@ void shared(snakehead::Int seed)
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(18);
     snakehead::print(floats_1);
+    SNK_CHECK(18);
     snakehead::shadow::safe_point();
     // L19: print([random.getrandbits(k) for k in [0, 1, 7, 31, 32, 33, 64, 65, 200]])
     snakehead::list<snakehead::Int> snk_h_comp_19_10;
@@ -125,6 +126,7 @@ void shared(snakehead::Int seed)
     snakehead::print(snk_h_comp_19_10);
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_19_10);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(19);
     snakehead::shadow::safe_point();
     // L20: print([randint(1, 6) for _ in range(12)], [random.randint(-10**30, 10**30) for _ in range(3)])
     snakehead::list<snakehead::Int> snk_h_comp_20_10;
@@ -163,6 +165,7 @@ void shared(snakehead::Int seed)
     snakehead::shadow::root<6>(snk_roots_, snk_h_comp_20_46);
     snakehead::shadow::unroot<5>(snk_roots_);
     snakehead::shadow::unroot<6>(snk_roots_);
+    SNK_CHECK(20);
     snakehead::shadow::safe_point();
     // L21: print([random.randrange(10) for _ in range(8)], [random.randrange(5, 50, 7) for _ in range(6)],
     //            [random.randrange(20, -20, -3) for _ in range(6)], random.randrange(10**25))
@@ -231,6 +234,7 @@ void shared(snakehead::Int seed)
     snakehead::shadow::unroot<7>(snk_roots_);
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);
+    SNK_CHECK(22);
     snakehead::shadow::safe_point();
     // L23: xs = list(range(20))
     snakehead::list<snakehead::Int> snk_h_comp_23_14;
@@ -264,6 +268,7 @@ void shared(snakehead::Int seed)
     snakehead::shadow::unroot<14>(snk_roots_);
     snakehead::shadow::unroot<15>(snk_roots_);
     snakehead::shadow::unroot<12>(snk_roots_);
+    SNK_CHECK(25);
     snakehead::shadow::safe_point();
     // L26: print(random.sample(range(100), 5), random.sample(range(30), 25), random.sample(list("abcdefgh"), 3),
     //            random.sample("snakehead", 4), random.sample(range(10), 0), random.sample((5, 6, 7), 3))
@@ -334,6 +339,7 @@ void shared(snakehead::Int seed)
     snakehead::shadow::unroot<21>(snk_roots_);
     snakehead::shadow::unroot<23>(snk_roots_);
     snakehead::shadow::unroot<24>(snk_roots_);
+    SNK_CHECK(27);
     snakehead::shadow::safe_point();
     // L28: print(random.choices(["x", "y", "z"], k=10), random.choices([1, 2, 3], [1, 5, 2], k=12),
     //            random.choices([1, 2, 3], cum_weights=[0.1, 0.9, 1.0], k=8), random.choices([4]))
@@ -366,6 +372,7 @@ void shared(snakehead::Int seed)
     snakehead::shadow::unroot<25>(snk_roots_);
     snakehead::shadow::unroot<26>(snk_roots_);
     snakehead::shadow::unroot<27>(snk_roots_);
+    SNK_CHECK(29);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> weights{3, 1};
     snakehead::shadow::root<28>(snk_roots_, weights);
@@ -393,6 +400,7 @@ void shared(snakehead::Int seed)
     snakehead::shadow::root<31>(snk_roots_, choices_6);
     snakehead::shadow::unroot<30>(snk_roots_);
     snakehead::shadow::unroot<31>(snk_roots_);
+    SNK_CHECK(31);
     snakehead::shadow::safe_point();
     // L32: print(random.randbytes(0), random.randbytes(13))
     snakehead::bytes randbytes_1 = ::snk::random::randbytes(0);
@@ -424,6 +432,7 @@ void shared(snakehead::Int seed)
             triangular_2, triangular_3, triangular_4});
     SNK_CHECK(34);
     snakehead::print(floats_2);
+    SNK_CHECK(34);
     snakehead::shadow::safe_point();
     // L35: print(floats([random.gauss() for _ in range(5)] + [random.gauss(10, 2.5), random.normalvariate(),
     //                    random.normalvariate(5, 0.1), random.lognormvariate(0, 0.5)]))
@@ -459,6 +468,7 @@ void shared(snakehead::Int seed)
     snakehead::print(floats_3);
     snakehead::shadow::root<34>(snk_roots_, floats_3);
     snakehead::shadow::unroot<34>(snk_roots_);
+    SNK_CHECK(36);
     snakehead::shadow::safe_point();
     // L37: print(floats([random.expovariate(), random.expovariate(3.5), random.vonmisesvariate(0, 4),
     //                    random.vonmisesvariate(1, 0), random.paretovariate(2.5), random.weibullvariate(1, 1.5)]))
@@ -478,6 +488,7 @@ void shared(snakehead::Int seed)
             vonmisesvariate_2, paretovariate_1, weibullvariate_1});
     SNK_CHECK(38);
     snakehead::print(floats_4);
+    SNK_CHECK(38);
     snakehead::shadow::safe_point();
     // L39: print(floats([random.gammavariate(a, 2) for a in [0.3, 1.0, 2.7, 9.0]] + [random.betavariate(2, 3),
     //                    random.betavariate(0.5, 0.5)]))
@@ -508,6 +519,7 @@ void shared(snakehead::Int seed)
     snakehead::print(floats_5);
     snakehead::shadow::root<37>(snk_roots_, floats_5);
     snakehead::shadow::unroot<37>(snk_roots_);
+    SNK_CHECK(40);
     snakehead::shadow::safe_point();
 }
 
@@ -519,7 +531,7 @@ void binomial(snakehead::Int seed)
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(seed), snakehead::list<snakehead::Int>,
               snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide, ::snk::random::Random*,
-              snakehead::Int, ::snk::random::Random*);
+              snakehead::Int, ::snk::random::Random*, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, seed);
     ::snk::random::seed(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, seed});
     snakehead::shadow::safe_point();
@@ -568,6 +580,7 @@ void binomial(snakehead::Int seed)
     snakehead::print(snk_h_comp_45_10);
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_45_10);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(45);
     snakehead::shadow::safe_point();
     // L47: print(Random(seed).binomialvariate(), Random(seed).binomialvariate(50))
     ::snk::random::Random* random_1 = snakehead::init_rooted(snakehead::make<::snk::random::Random>(),
@@ -592,6 +605,7 @@ void binomial(snakehead::Int seed)
     SNK_CHECK(47);
     snakehead::print(binomialvariate_2, binomialvariate_3);
     snakehead::shadow::root<5>(snk_roots_, binomialvariate_2);
+    SNK_CHECK(47);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -600,7 +614,16 @@ void binomial(snakehead::Int seed)
             SNK_CHECK(49);
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-            snakehead::print(snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L51: print(e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<7>(snk_roots_, tmp_1);
+            SNK_CHECK(51);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_1);
+            snakehead::shadow::root<7>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<7>(snk_roots_);
+            SNK_CHECK(51);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -671,6 +694,7 @@ void own(snakehead::Int seed)
     snakehead::shadow::root<5>(snk_roots_, getrandbits_1);
     snakehead::shadow::root<6>(snk_roots_, randint_1);
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(58);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> xs{1, 2, 3, 4, 5, 6, 7};
     snakehead::shadow::root<8>(snk_roots_, xs);
@@ -706,6 +730,7 @@ void own(snakehead::Int seed)
     snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::unroot<11>(snk_roots_);
     snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(61);
     snakehead::shadow::safe_point();
     // L62: print(floats([r.uniform(0, 1), r.gauss(), r.gauss(), r.normalvariate(), r.expovariate(2),
     //                    r.betavariate(1, 1), r.triangular(1, 2)]))
@@ -728,6 +753,7 @@ void own(snakehead::Int seed)
             betavariate_1, triangular_1});
     SNK_CHECK(63);
     snakehead::print(floats_2);
+    SNK_CHECK(63);
     snakehead::shadow::safe_point();
     double total = 0.0;
     for (std::int64_t _ = 0; _ < 3000; ) {
@@ -751,6 +777,7 @@ void own(snakehead::Int seed)
     snakehead::print(snk_u, getrandbits_2);
     snakehead::shadow::root<13>(snk_roots_, snk_u);
     snakehead::shadow::unroot<13>(snk_roots_);
+    SNK_CHECK(67);
     snakehead::shadow::safe_point();
     r->seed(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, seed});
     snakehead::shadow::unroot<0>(snk_roots_);
@@ -769,7 +796,8 @@ void errors()
     static constexpr snakehead::Function fn_{"errors", "std_random.py", 72};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>);
+    SNK_ROOTS(depth_.context(), snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
+              snakehead::str);
     ::snk::random::seed(std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, 1});
     snakehead::shadow::safe_point();
     for (std::int64_t case_ = 0; case_ < 8; ) {
@@ -825,7 +853,12 @@ void errors()
                     }
                 },
                 snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-                    snakehead::print(snakehead::exception_str(e));
+                    SNK_FRAME(void);
+                    // L93: print(e)
+                    snakehead::str tmp_1 = snakehead::exception_str(e);
+                    SNK_CHECK(93);
+                    snakehead::print(tmp_1);
+                    SNK_CHECK(93);
                 }));
             SNK_PASS
         }
@@ -841,7 +874,16 @@ void errors()
             SNK_CHECK(97);
         },
         snakehead::except<snakehead::IndexError>([&](snakehead::IndexError* e) {
-            snakehead::print(snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L99: print(e)
+            snakehead::str tmp_2 = snakehead::exception_str(e);
+            snakehead::shadow::root<2>(snk_roots_, tmp_2);
+            SNK_CHECK(99);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_2);
+            snakehead::shadow::root<2>(snk_roots_, tmp_2);
+            snakehead::shadow::unroot<2>(snk_roots_);
+            SNK_CHECK(99);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -871,11 +913,17 @@ void snk_h_top()
             ::snk::std_random::seed = seed_item_1;
             SNK_SAFEPOINT(102);
             ::snk::std_random::snk_h_set_seed = true;
-            ::snk::std_random::shared(::snk::std_random::seed);
+            // L103: shared(seed)
+            snakehead::Int seed_1 = ::snk::std_random::seed;
+            ::snk::std_random::shared(seed_1);
             SNK_CHECK(103);
-            ::snk::std_random::own(::snk::std_random::seed);
+            // L104: own(seed)
+            snakehead::Int seed_2 = ::snk::std_random::seed;
+            ::snk::std_random::own(seed_2);
             SNK_CHECK(104);
-            ::snk::std_random::binomial(::snk::std_random::seed);
+            // L105: binomial(seed)
+            snakehead::Int seed_3 = ::snk::std_random::seed;
+            ::snk::std_random::binomial(seed_3);
             SNK_CHECK(105);
         }
     }

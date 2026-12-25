@@ -1,8 +1,9 @@
 # Files and the operating system
 
-Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md). The design for
-Snakehead 0.3, written before the work; section 12 says what is built. **[Decided]** marks a decision of
-the owner's.
+Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
+
+**Status: built** (checked 2026-12-25). What stays out is in section 11, and what a program sees is in
+[stdlib.md](../stdlib.md). **[Decided]** marks a decision.
 
 Goal: an ordinary command-line tool, written for CPython 3.14, compiles and behaves the same on
 Linux, macOS and Windows: `open()`, `input()`, `io`, `os`, `os.path`, `pathlib`, `glob`, the basic
@@ -122,7 +123,7 @@ too; inside a larger expression, or on a `Path.open()`, such a file is case 3's
 
 The text layer uses the runtime's codecs, through `bytes.decode` and `str.encode`: utf-8, latin-1
 and ascii. utf-8-sig is utf-8 with its mark dropped or written, in the module. `errors=` takes the
-four handlers the runtime has and `surrogateescape`. Between two chunks the bytes of a character cut
+handlers the runtime has ([builtins.md](../builtins.md)). Between two chunks the bytes of a character cut
 in two are kept (three at most), so no codec needs a state of its own. `newline=` is CPython's in
 its five values. `tell()` gives the byte position of the next character, CPython's number for these
 codecs, and an opaque one where CPython's is.
@@ -200,12 +201,12 @@ modules written in Snakehead.
 - `typing.TextIO` and `IO[str]` are `TextIOBase`; `BinaryIO` and `IO[bytes]` are `IOBase` with the
   methods of bytes. A function so annotated takes a file, a `StringIO` or `BytesIO`, or `sys.stdin`.
 - A path is a `str` or an `os.PathLike[str]`; `open()` also takes a descriptor. Paths of `bytes` are
-  left out: a bytes is not a member of a union yet.
+  left out.
 
-**What the language lacks for this**, each to be built with the step that needs it: overloads whose
-results are different classes; an iterator class (`next(f)`, `iter(f) is f`); a Protocol with
-`__fspath__`; `sys.stdin`, `sys.stdout` and `sys.stderr` as values. `Path.cwd()` and `Path.home()`
-need class methods, which are being built elsewhere.
+**What this asked of the language**, all built: overloads whose
+results are different classes; an iterator class (`next(f)`; `iter(f)` is a generator over `f`, not `f` itself as in CPython); `os.PathLike`, with
+`__fspath__`; `sys.stdin`, `sys.stdout` and `sys.stderr` as values; class methods, for `Path.cwd()` and
+`Path.home()`.
 
 ## 9. Which builds have files
 
@@ -213,7 +214,7 @@ need class methods, which are being built elsewhere.
 
 - Not given, it is True for a program with a generated `main`, and False for one that runs under a
   host (`build(main=...)` or `build(runner=...)`).
-- False is today's compile error at the import or the call, with its hint; a host that wants its
+- False is a compile error at the import or the call, with its hint; a host that wants its
   scripts to have files says `files=True`, and a sandboxed program says `files=False`.
 - It covers `open()`, `input()` and every module of section 1. It is no sandbox by itself: a program
   may still name C functions through `snakehead.ffi`, so a build that must be closed also names no
@@ -241,7 +242,8 @@ that take a file only call `read()` or `write()`, which these classes have.
 
 In 0.3: codecs other than section 5's; `bytes` paths; `opener=`; `memoryview` and `readinto()` of
 anything but a bytearray; `dir_fd=` and `follow_symlinks=` where the first version does not need
-them; processes (`os.fork`, `exec*`, `system`, `popen`), users and permissions beyond `chmod`,
+them; processes in `os` (`fork`, `exec*`, `system`, `popen`;
+[subprocess.md](subprocess.md) is apart), users and permissions beyond `chmod`,
 extended attributes; archives and `copystat`'s flags in `shutil`;
 `SpooledTemporaryFile`; `mmap`, `select`, `fcntl`; subclasses of the `io` classes that replace the
 raw layer. Each is a compile error that names it.
@@ -257,4 +259,4 @@ raw layer. Each is a compile error that names it.
 | 5 | `fnmatch`, `glob`, `shutil`, `tempfile` | in |
 
 Each step: cases against CPython on the C++ path and in the VM, CPython's own tests of the module
-(`tests/cpython_lib_test.py`, when it is merged), and a benchmark against CPython.
+(`tests/cpython_lib_test.py`; not those of `io`, `os`, `sys`, `errno`, `stat` and `tempfile`), and a benchmark against CPython.

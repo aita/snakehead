@@ -10,5 +10,5 @@ j: noraise; may allocate: line 55 allocates a set
 k: noraise; may allocate: line 59 allocates a list
 m: noraise; may allocate: line 63 allocates a list
 o: noraise; may allocate: line 67 allocates a list
-$init: may raise IndexError; may allocate: line 70 calls a, which allocates a list (line 23)
-$start: may raise IndexError; may allocate: line 70 calls $init, which calls a, which allocates a list (line 23)
+$init: may raise NameError, IndexError; may allocate: line 70 calls a, which allocates a list (line 23)
+$start: may raise NameError, IndexError; may allocate: line 70 calls $init, which calls a, which allocates a list (line 23)

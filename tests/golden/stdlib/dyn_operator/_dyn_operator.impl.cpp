@@ -5,7 +5,7 @@
 // does not read like the Python.
 //
 // operator for dynamic code: the operators as functions of any values, itemgetter, attrgetter and
-// methodcaller (compiler/lib/syntax/twins.ml).
+// methodcaller (compiler/ocaml/src/syntax/twins.ml).
 //
 // itemgetter, attrgetter and methodcaller are adapted from CPython 3.14's Lib/operator.py.
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
@@ -81,6 +81,7 @@ snakehead::Any itemgetter::snk_u_ZuZucall_Zu(snakehead::Any obj)
         snakehead::Any tmp_5 = snakehead::dyn::getitem(obj, snk_h_v_i_305_21);
         SNK_CHECK(305);
         snk_h_comp_305_21.append(tmp_5);
+        SNK_CHECK(305);
     }
     snakehead::shadow::root<4>(snk_roots_, snk_h_v_i_305_21);
     SNK_CHECK(305);
@@ -95,7 +96,6 @@ snakehead::Any itemgetter::snk_u_ZuZucall_Zu(snakehead::Any obj)
 snakehead::str itemgetter::repr_()
 {
     SNK_LIB_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     // L308: return f"operator.itemgetter({', '.join([repr(i) for i in self._items])})"
     snakehead::list<snakehead::str> snk_h_comp_308_48;
@@ -236,6 +236,7 @@ snakehead::Any attrgetter::snk_u_ZuZucall_Zu(snakehead::Any obj)
         snakehead::Any _resolve_2 = ::snk::_dyn_operator::_resolve(obj, snk_h_v_a_335_21);
         SNK_CHECK(335);
         snk_h_comp_335_21.append(_resolve_2);
+        SNK_CHECK(335);
     }
     snakehead::shadow::root<4>(snk_roots_, snk_h_v_a_335_21);
     SNK_CHECK(335);
@@ -250,7 +251,6 @@ snakehead::Any attrgetter::snk_u_ZuZucall_Zu(snakehead::Any obj)
 snakehead::str attrgetter::repr_()
 {
     SNK_LIB_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     // L338: return f"operator.attrgetter({', '.join([repr(a) for a in self._attrs])})"
     snakehead::list<snakehead::str> snk_h_comp_338_48;
@@ -341,7 +341,6 @@ SNK_SMALL snakehead::Any methodcaller::snk_u_ZuZucall_Zu(snakehead::Any obj)
 snakehead::str methodcaller::repr_()
 {
     SNK_LIB_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
     snakehead::Unrooted unrooted_;
     static constinit const snakehead::dyn::Site site_extend_1{"extend"};
     static constinit const snakehead::dyn::Site site_items_1{"items"};
@@ -388,6 +387,7 @@ snakehead::str methodcaller::repr_()
         snk_h_comp_361_20.append(snakehead::box(tmp_3));
         snakehead::shadow::root<7>(snk_roots_, tmp_3);
         snakehead::shadow::unroot<7>(snk_roots_);
+        SNK_CHECK(361);
     }
     snakehead::shadow::root<4>(snk_roots_, snk_h_v_a_361_20);
     SNK_CHECK(361);
@@ -431,6 +431,7 @@ snakehead::str methodcaller::repr_()
         snakehead::shadow::root<15>(snk_roots_, tmp_7);
         snakehead::shadow::unroot<14>(snk_roots_);
         snakehead::shadow::unroot<15>(snk_roots_);
+        SNK_CHECK(362);
     }
     snakehead::shadow::root<9>(snk_roots_, snk_h_item362_38_362_20);
     SNK_CHECK(362);

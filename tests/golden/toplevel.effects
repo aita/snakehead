@@ -11,6 +11,6 @@ $init: noraise; may allocate: line 3 allocates a list
 [stage/lights.py]
 $init: noraise; may allocate: line 1 calls $init, which allocates a list (line 3)
 [toplevel.py]
-main: noraise; may allocate: line 37 makes the text it prints, which allocates
-$init: may raise ValueError, AssertionError; may allocate: line 4 calls $init, which allocates a list (line 1)
-$start: may raise ValueError, AssertionError; may allocate: line 4 calls $init, which calls $init, which allocates a list (line 1)
+main: may raise NameError; may allocate: line 37 makes the text it prints, which allocates
+$init: may raise NameError, ValueError, AssertionError; may allocate: line 4 calls $init, which allocates a list (line 1)
+$start: may raise NameError, ValueError, AssertionError; may allocate: line 4 calls $init, which calls $init, which allocates a list (line 1)

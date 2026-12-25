@@ -192,8 +192,10 @@ static int format(struct target *o, const char *f, va_list *a)
                 v = 0 - v;
             }
             char *p = end;
+            /* (a pointer: GCC 13 with -fsanitize=undefined reads a wrong character of the chosen literal itself) */
+            const char *const figures = kind == 'X' ? "0123456789ABCDEF" : "0123456789abcdef";
             for (; v != 0 || (p == end && precision != 0); v /= base)
-                *--p = (kind == 'X' ? "0123456789ABCDEF" : "0123456789abcdef")[v % base];
+                *--p = figures[v % base];
             text = p;
             n = (size_t)(end - p);
             const char *const prefix = kind == 'p' || (alternate && base == 16 && n != 0 && *p != '0') ? kind == 'X' ? "0X" : "0x" : "";

@@ -77,27 +77,41 @@ void main()
     static constexpr snakehead::Function fn_{"main", "dataclass_key_no_repr.py", 22};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::dict<P*, snakehead::Int>);
+    SNK_ROOTS(depth_.context(), snakehead::dict<P*, snakehead::Int>, snakehead::Int,
+              snakehead::Int);
     snakehead::dict<P*, snakehead::Int> d = snakehead::dict<P*, snakehead::Int>{{snakehead::init_rooted(snakehead::make<P>(), snakehead::init(snakehead::make<K>(), 1), 1),
                                                                                  1}};
     snakehead::shadow::root<0>(snk_roots_, d);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
-            snakehead::print(d[snakehead::init_rooted(snakehead::make<P>(),
-                                                      snakehead::init(snakehead::make<K>(), 2),
-                                                      1)]);
+            SNK_FRAME(void);
+            // L25: print(d[P(K(2), 1)])
+            snakehead::Int item_1{};
+            SNK_REQUIRE(d.item(snakehead::init_rooted(snakehead::make<P>(), snakehead::init(snakehead::make<K>(), 2), 1), item_1),
+                        25);
+            snakehead::shadow::root<1>(snk_roots_, item_1);
+            snakehead::shadow::safe_point();
+            snakehead::print(item_1);
+            snakehead::shadow::root<1>(snk_roots_, item_1);
+            SNK_CHECK(25);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
             snakehead::print("KeyError");
             snakehead::shadow::safe_point();
         }));
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
-    snakehead::print(d[snakehead::init_rooted(snakehead::make<P>(),
-                                              snakehead::init(snakehead::make<K>(), 1), 1)]);
+    SNK_PASS
+    // L28: print(d[P(K(1), 1)])
+    snakehead::Int item_2{};
+    SNK_REQUIRE(d.item(snakehead::init_rooted(snakehead::make<P>(), snakehead::init(snakehead::make<K>(), 1), 1), item_2),
+                28);
+    snakehead::shadow::root<2>(snk_roots_, item_2);
     snakehead::shadow::unroot<0>(snk_roots_);
+    snakehead::shadow::safe_point();
+    snakehead::print(item_2);
+    snakehead::shadow::root<2>(snk_roots_, item_2);
+    SNK_CHECK(28);
     snakehead::shadow::safe_point();
 }
 

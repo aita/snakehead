@@ -213,9 +213,6 @@ struct guarded final : snakehead::Generator<snakehead::Int, snakehead::NoneType,
     // L48: try (finally): the body, to its next yield (false when it ends)
     bool body_1(snakehead::Int& out);
 
-    // L48: finally: (when an error that stays a fault unwinds the try)
-    void finally_1();
-
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(snakehead::Int& out);
 
@@ -239,7 +236,9 @@ template <class T> T pick(snakehead::list<T> xs, snakehead::Int i)
     // L56: return xs[i % len(xs)]
     snakehead::Int mod_1{};
     SNK_REQUIRE(snakehead::mod(i, snakehead::len(xs), mod_1), 56);
-    return xs[mod_1];
+    T item_1 = snakehead::unfilled<T>();
+    SNK_REQUIRE(xs.item(mod_1, item_1), 56);
+    return item_1;
 }
 
 // L59: @noalloc

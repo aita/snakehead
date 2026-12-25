@@ -1,9 +1,9 @@
-# indexes: 2437 of 2862; 2224 of 2662; 1176 of 1296
-# divisors: 104 of 105; 79 of 80; 56 of 56
-# shift counts: 297 of 299; 195 of 195; 47 of 51
-# pop()s: 97 of 117; 96 of 116; 60 of 64
-# bounds: 19335 of 20230; none claimed; none claimed
-# programs with threads, not checked: 85 of 1257; 85 of 1243; 75 of 1147
+# indexes: 2571 of 3017; 2190 of 2634; 1186 of 1314
+# divisors: 116 of 117; 80 of 81; 47 of 47
+# shift counts: 321 of 323; 195 of 195; 44 of 48
+# pop()s: 101 of 121; 90 of 110; 60 of 64
+# bounds: 20479 of 21428; none claimed; none claimed
+# programs with threads, not checked: 91 of 1314; 90 of 1294; 78 of 1192
 tests/cases/alias_beside_module_var.py:
 tests/cases/any_bytes.py:
 tests/cases/any_bytes_tuples.py:
@@ -148,10 +148,12 @@ tests/cases/decorators_state.py:
 tests/cases/decorators_traceback.py:
 tests/cases/decorators_values.py:
 tests/cases/decorators_wrappers.py:
+tests/cases/default_text_raises.py:
 tests/cases/default_values_computed.py:
 tests/cases/del_module_top.py:
 tests/cases/dict_changed_in_eq.py:
 tests/cases/dict_changed_in_loop.py:
+tests/cases/dict_changed_raises.py:
 tests/cases/dict_comp_order.py:
 tests/cases/dict_display_probes.py:
 tests/cases/dict_dunder_calls.py:
@@ -177,6 +179,7 @@ tests/cases/dict_union_other_keys.py:
   main: index
 tests/cases/dict_unpack.py:
 tests/cases/dict_views.py:
+tests/cases/dict_views_key_errors.py:
 tests/cases/display_tables.py:
 tests/cases/dyn_compressed_files.py:
   BZ2Decompressor.decompress: bound 0 to 562949953421312
@@ -202,6 +205,7 @@ tests/cases/dyn_compressed_files.py:
   _GzipReader._read_eof: bound 0 to 4294967295
   _GzipReader._take: bound  to 281474976710655
   decompress: bound 0 to 4294967295
+tests/cases/dyn_dict_items.py:
 tests/cases/dyn_int_of_bool.py:
 tests/cases/dyn_operator.py:
 tests/cases/dyn_slice_texts.py:
@@ -228,12 +232,14 @@ tests/cases/dynamic_except_as_closures.py:
 tests/cases/dynamic_except_as_global.py:
 tests/cases/dynamic_except_as_module.py:
 tests/cases/dynamic_except_as_nested.py:
+tests/cases/dynamic_exception_args.py:
 tests/cases/dynamic_exception_containers.py:
 tests/cases/dynamic_exception_in_args.py:
 tests/cases/dynamic_exit.py:
 tests/cases/dynamic_exit_any.py:
 tests/cases/dynamic_fall_off.py:
 tests/cases/dynamic_free_unbound.py:
+tests/cases/dynamic_generator_send.py:
 tests/cases/dynamic_genexp_reads.py:
 tests/cases/dynamic_genexp_stop.py:
 tests/cases/dynamic_hash_of_large.py:
@@ -242,14 +248,17 @@ tests/cases/dynamic_inplace.py:
 tests/cases/dynamic_int_or_float.py:
 tests/cases/dynamic_item_equality.py:
 tests/cases/dynamic_list_of_tuples.py:
+tests/cases/dynamic_lists_by_reference.py:
 tests/cases/dynamic_map_function_stops.py:
 tests/cases/dynamic_math_floor.py:
+  main: index (x4)
 tests/cases/dynamic_math_log.py:
 tests/cases/dynamic_mul_errors.py:
 tests/cases/dynamic_namedtuple.py:
 tests/cases/dynamic_namedtuple_class.py:
 tests/cases/dynamic_namedtuple_eq.py:
 tests/cases/dynamic_namedtuple_values.py:
+tests/cases/dynamic_nested_class_names.py:
 tests/cases/dynamic_object_identity.py:
 tests/cases/dynamic_object_index.py:
 tests/cases/dynamic_operator_order.py:
@@ -259,10 +268,19 @@ tests/cases/dynamic_repr_cycles.py:
 tests/cases/dynamic_set_changed_by_eq.py:
 tests/cases/dynamic_set_small_table.py:
 tests/cases/dynamic_set_strs.py:
+tests/cases/dynamic_slices_raise.py:
 tests/cases/dynamic_sort_changed.py:
 tests/cases/dynamic_special_results.py:
 tests/cases/dynamic_type_values.py:
+tests/cases/dynamic_typed_list_changes.py:
+tests/cases/dynamic_typed_list_places.py:
+  fill: index (x2)
+tests/cases/dynamic_typed_list_raises.py:
+tests/cases/dynamic_typed_list_reads.py:
 tests/cases/dynamic_typed_place_keeps.py:
+tests/cases/dynamic_when_run.py:
+tests/cases/dynamic_when_run_mixed.py:
+tests/cases/element_errors.py:
 tests/cases/enum_as_iterable.py:
   _combinations: index
 tests/cases/enum_features.py:
@@ -308,6 +326,9 @@ tests/cases/exception_in_args_text.py:
 tests/cases/exception_objects.py:
 tests/cases/exception_reraise.py:
 tests/cases/exception_text_deep.py:
+tests/cases/exception_text_raises.py:
+tests/cases/exhausted_bools.py:
+tests/cases/exhausted_cases.py:
 tests/cases/exit_arguments.py:
 tests/cases/exit_literal.py:
 tests/cases/exit_object_parameters.py:
@@ -349,7 +370,9 @@ tests/cases/float_nan_branches.py:
 tests/cases/float_nan_conditions.py:
 tests/cases/float_percent_inf.py:
 tests/cases/for_concat.py:
+tests/cases/for_place_bound_again.py:
 tests/cases/for_tuple_items.py:
+tests/cases/format_conversions.py:
 tests/cases/format_digits_limit.py:
 tests/cases/format_fraction_separators.py:
 tests/cases/format_spec_checks.py:
@@ -390,6 +413,7 @@ tests/cases/generator_fault_inside.py:
 tests/cases/generator_fault_outside.py:
   main: bound 0 to 0
   main: bound 1 to 1
+tests/cases/generator_finally_delegates.py:
 tests/cases/generator_finally_suspends.py:
   looping: bound -281474976710656 to 281474976710655
 tests/cases/generator_generic.py:
@@ -401,6 +425,7 @@ tests/cases/generator_local_rename_collision.py:
 tests/cases/generator_method_later.py:
 tests/cases/generator_nested.py:
 tests/cases/generator_over_enum.py:
+tests/cases/generator_range_edge.py:
 tests/cases/generator_regions.py:
 tests/cases/generator_scope_exit.py:
 tests/cases/generator_send_type.py:
@@ -659,11 +684,14 @@ tests/cases/io_unnamed.py:
   TextIOWrapper.read: bound 0 to
 tests/cases/isinstance_evaluated.py:
 tests/cases/isinstance_generic.py:
+tests/cases/isinstance_generic_below.py:
 tests/cases/isinstance_value_call.py:
 tests/cases/item_aug_values.py:
   main: index
 tests/cases/items_contains.py:
 tests/cases/iterator_classes.py:
+tests/cases/iterators_after_arguments.py:
+tests/cases/job_errors_caught.py:
 tests/cases/jobs_basic.py:
 tests/cases/jobs_generic.py:
 tests/cases/jobs_many.py:
@@ -713,6 +741,7 @@ tests/cases/log_pipe.py:
   main: index
 tests/cases/log_sinks.py:
 tests/cases/log_values.py:
+tests/cases/log_values_raise.py:
 tests/cases/long_chain.py:
 tests/cases/long_line_string_brackets.py:
 tests/cases/loop_else_print.py:
@@ -720,6 +749,7 @@ tests/cases/loop_over_made_list.py:
 tests/cases/loop_variable_comprehension.py:
 tests/cases/many_locals.py:
 tests/cases/map_function_stops.py:
+tests/cases/map_goes_on.py:
 tests/cases/map_stop_iteration.py:
 tests/cases/masked_shift.py:
   main: bound 0 to 101130240
@@ -786,6 +816,8 @@ tests/cases/maybe_none_rewrites.py:
   _simple: index
 tests/cases/member_spellings.py:
 tests/cases/memory_sizes.py:
+tests/cases/method_object_dropped.py:
+tests/cases/methods_collect.py:
 tests/cases/min_max_empty.py:
 tests/cases/mixed.py:
   --int 32 Random._step_below: shift count
@@ -814,15 +846,20 @@ tests/cases/narrowed_none_attribute.py:
 tests/cases/narrowing_after_calls.py:
 tests/cases/ne_default_virtual.py:
 tests/cases/neg_of_big_part.py:
+tests/cases/nested_classes.py:
 tests/cases/nested_element_search.py:
+tests/cases/new_types.py:
+tests/cases/new_types_dynamic.py:
 tests/cases/next_default_order.py:
 tests/cases/next_genexp.py:
 tests/cases/next_genexp_order.py:
+tests/cases/noalloc_generic_local.py:
 tests/cases/none_again_attribute.py:
 tests/cases/none_in_displays.py:
 tests/cases/none_yielded.py:
 tests/cases/nonlocal_narrowed.py:
 tests/cases/nonlocal_narrowed_lazily.py:
+tests/cases/noraise_dict_pop.py:
 tests/cases/notices.py:
 tests/cases/number_methods.py:
 tests/cases/number_space.py:
@@ -987,6 +1024,7 @@ tests/cases/rtti.py:
 tests/cases/runtime_called_raises.py:
 tests/cases/runtime_calls_order.py:
 tests/cases/runtime_calls_ordered.py:
+tests/cases/runtime_errors_caught.py:
 tests/cases/runtime_hunt.py:
 tests/cases/sequence_reflected_declined.py:
 tests/cases/sequences.py:
@@ -1012,6 +1050,11 @@ tests/cases/shift_constants.py:
 tests/cases/slice_annotation.py:
 tests/cases/slice_big.py:
 tests/cases/slice_objects.py:
+tests/cases/slices_replaced.py:
+  --int 32 Random._step_below: shift count
+  --int 64 Random._init_by_array: index
+  Random._init_by_array: bound 624 to 281474976710656
+  Random._sample_indices: index
 tests/cases/snakehead_types.py:
 tests/cases/some_systems.py:
   BufferedReader._long_line: bound 0 to 281474976710656
@@ -1122,6 +1165,20 @@ tests/cases/std_compressed_files.py:
   _GzipReader._exactly: bound 0 to 281474976710656
   _GzipReader._read_eof: bound 0 to 4294967295
   _GzipReader._take: bound  to 281474976710655
+  main: bound 1 to 3
+  main: bound 2 to 3
+tests/cases/std_compression_big_ints.py:
+  BufferedReader._long_line: bound 0 to 281474976710656
+  BufferedReader.read: bound  to 281474976710656 (x2)
+  DecompressReader.readline: bound 0 to 281474976710656
+  DecompressReader.seek: bound 0 to 281474976710656
+  DecompressReader.seek: bound 1 to
+  TextIOWrapper._line: bound 0 to 281474976710656
+  TextIOWrapper._some: bound -281474976710656 to
+  TextIOWrapper._some: bound 0 to (x2)
+  TextIOWrapper._some: bound 0 to 281474976710656
+  TextIOWrapper.read: bound  to 281474976710656 (x2)
+  TextIOWrapper.read: bound 0 to
 tests/cases/std_configparser.py:
   BufferedReader._long_line: bound 0 to 281474976710656
   BufferedReader.read: bound  to 281474976710656 (x2)
@@ -1600,6 +1657,9 @@ tests/cases/std_textwrap_wrap.py:
   TextWrapper._wrap_chunks: bound 1 to
 tests/cases/std_time.py:
 tests/cases/std_tomllib.py:
+  $init: bound 0 to
+  $init: bound 0 to 2147483647 (x2)
+  $init: bound 0 to 32767
   Match._expand: index
   Pattern._state: pop()
   Tokenizer._advance: bound -281474976710655 to 281474976710656
@@ -1670,8 +1730,6 @@ tests/cases/std_zlib.py:
   pieces: bound 0 to 562949953421312
   pieces: bound 100000 to 562949953521312
 tests/cases/std_zstd.py:
-  --int 32 Random._step_below: shift count
-  --int 64 Random._init_by_array: index
   BufferedReader._long_line: bound 0 to 281474976710656
   BufferedReader.read: bound  to 281474976710656 (x2)
   DecompressReader.readline: bound 0 to 281474976710656
@@ -1700,6 +1758,13 @@ tests/cases/str_grow.py:
   wide: bound 1 to 562949953421313
   wide: bound 3 to 281474976710659
   wide: bound 65 to 281474976710721
+tests/cases/str_hash_kept.py:
+  TextIOWrapper._line: bound 0 to 281474976710656
+  TextIOWrapper._some: bound -281474976710656 to
+  TextIOWrapper._some: bound 0 to (x2)
+  TextIOWrapper._some: bound 0 to 281474976710656
+  TextIOWrapper.read: bound  to 281474976710656 (x2)
+  TextIOWrapper.read: bound 0 to
 tests/cases/str_index_compare.py:
   --int 64 grow: index
   after: bound 0 to 281474976710656
@@ -1738,6 +1803,7 @@ tests/cases/taken_after_arguments.py:
 tests/cases/taken_source_first.py:
 tests/cases/text.py:
 tests/cases/text_changes_container.py:
+tests/cases/text_dunders_raise_caught.py:
 tests/cases/thread_pool.py:
   a program with threads, not checked
 tests/cases/thread_pool_calls.py:
@@ -1808,6 +1874,8 @@ tests/cases/threads_globals.py:
   a program with threads, not checked
 tests/cases/threads_identity.py:
   a program with threads, not checked
+tests/cases/threads_kept_functions.py:
+  a program with threads, not checked
 tests/cases/threads_kept_values.py:
   a program with threads, not checked
 tests/cases/threads_key_errors.py:
@@ -1817,6 +1885,8 @@ tests/cases/threads_limit_lowered.py:
 tests/cases/threads_log.py:
   a program with threads, not checked
 tests/cases/threads_log_file.py:
+  a program with threads, not checked
+tests/cases/threads_log_sink.py:
   a program with threads, not checked
 tests/cases/threads_long_list.py:
   a program with threads, not checked
@@ -1856,6 +1926,8 @@ tests/cases/threads_repeat.py:
   a program with threads, not checked
 tests/cases/threads_roots.py:
   a program with threads, not checked
+tests/cases/threads_setattr_names.py:
+  a program with threads, not checked
 tests/cases/threads_sets.py:
   a program with threads, not checked
 tests/cases/threads_sort.py:
@@ -1874,6 +1946,12 @@ tests/cases/threads_top_targets.py:
   a program with threads, not checked
 tests/cases/threads_twice.py:
   a program with threads, not checked
+tests/cases/threads_unshared.py:
+  a program with threads, not checked
+tests/cases/threads_unshared_bound.py:
+  a program with threads, not checked
+tests/cases/threads_untyped.py:
+  a program with threads, not checked
 tests/cases/threads_vars.py:
   a program with threads, not checked
 tests/cases/threads_waits.py:
@@ -1889,6 +1967,7 @@ tests/cases/threads_zstd.py:
 tests/cases/total_ordering.py:
 tests/cases/trace_pair_value_structs.py:
   main: index
+tests/cases/traceback_field.py:
 tests/cases/tuple_concat.py:
 tests/cases/tuple_len_truth.py:
 tests/cases/tuple_of_ops.py:
@@ -1901,6 +1980,8 @@ tests/cases/type_as_function.py:
 tests/cases/type_checking_annotations.py:
 tests/cases/type_checking_reads.py:
 tests/cases/type_name_union.py:
+tests/cases/type_statement.py:
+tests/cases/type_statement_dynamic.py:
 tests/cases/type_values.py:
 tests/cases/typed_dicts.py:
 tests/cases/types_closable.py:
@@ -1926,7 +2007,10 @@ tests/cases/types_closable_files.py:
   TextIOWrapper._some: bound 0 to 281474976710656
   TextIOWrapper.read: bound  to 281474976710656 (x2)
   TextIOWrapper.read: bound 0 to
+tests/cases/typevar_generics.py:
 tests/cases/typing_cast.py:
+tests/cases/typing_forms.py:
+tests/cases/typing_names.py:
 tests/cases/typing_self.py:
 tests/cases/typing_self_more.py:
 tests/cases/uncaught.py:
@@ -1967,11 +2051,19 @@ tests/cases/unpacked_in_loops.py:
 tests/cases/unpacked_loop_roots.py:
   enumerated: index
   pairs: index
+tests/cases/unset_field_of_field.py:
+  TextIOWrapper._line: bound 0 to 281474976710656
+  TextIOWrapper._some: bound -281474976710656 to
+  TextIOWrapper._some: bound 0 to (x2)
+  TextIOWrapper._some: bound 0 to 281474976710656
+  TextIOWrapper.read: bound  to 281474976710656 (x2)
+  TextIOWrapper.read: bound 0 to
 tests/cases/value_aug_operator.py:
 tests/cases/value_operator_keeps.py:
 tests/cases/value_operators.py:
 tests/cases/value_optional_alias.py:
 tests/cases/value_optional_fields.py:
+tests/cases/values_not_read.py:
 tests/cases/varargs.py:
 tests/cases/varargs_builtins.py:
 tests/cases/vars_assignment_order.py:
@@ -2350,6 +2442,7 @@ tests/infer/forward.py:
 tests/infer/generic_calls.py:
 tests/infer/generic_constrained.py:
 tests/infer/joins.py:
+tests/infer/made_later.py:
 tests/infer/module_vars.py:
 tests/infer/optional.py:
 tests/infer/union_field.py:
@@ -2359,6 +2452,32 @@ tests/corpus/aobench.py:
   Random._init_by_array: bound 624 to 281474976710656
   Random._sample_indices: index
   main: index (x2)
+tests/corpus/big_int_arguments.py:
+  Random._init_by_array: bound 624 to 281474976710656
+  Random._sample_indices: index
+  TextIOWrapper._line: bound 0 to 281474976710656
+  TextIOWrapper._some: bound -281474976710656 to
+  TextIOWrapper._some: bound 0 to (x2)
+  TextIOWrapper._some: bound 0 to 281474976710656
+  TextIOWrapper.read: bound  to 281474976710656 (x2)
+  TextIOWrapper.read: bound 0 to
+  TextWrapper._wrap_chunks: bound -281474976710655 to
+  TextWrapper._wrap_chunks: bound 1 to
+  _blake2: bound 0 to
+  _blake2: bound 0 to 4294967295
+  _combinations: index
+  comb: bound 3 to
+  deque.__getitem__: index (x2)
+  deque.__setitem__: index (x2)
+  deque._fill_left: index
+  deque._fill_right: index
+  perm: bound 0 to
+  perm: bound 1 to (x2)
+tests/corpus/dunder_raises.py:
+  deque.__getitem__: index (x2)
+  deque.__setitem__: index (x2)
+  deque._fill_left: index
+  deque._fill_right: index
 tests/corpus/mandel_jobs.py:
   main: index (x3)
 tests/corpus/paths.py:

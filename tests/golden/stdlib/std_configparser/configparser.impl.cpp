@@ -119,9 +119,10 @@ void DuplicateSectionError::init_(snakehead::str section, std::variant<snakehead
                                   std::monostate> source, std::variant<snakehead::Int,
                                   std::monostate> lineno)
 {
+    SNK_LIB_FRAME(void);
     snakehead::str msg;
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(section), decltype(source),
-              decltype(lineno), snakehead::str, snakehead::str);
+              decltype(lineno), snakehead::str, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, section);
     snakehead::shadow::root<2>(snk_roots_, source);
@@ -132,17 +133,27 @@ void DuplicateSectionError::init_(snakehead::str section, std::variant<snakehead
                                    msg = snakehead::format("Section ", snakehead::repr(section), " already exists"));
         snakehead::shadow::root<1>(snk_roots_, section);
     } else {
-        snakehead::str where = lineno.index() == 1 ? "" : snakehead::format(" [line ",
-                                                                            snakehead::format_int(*std::get_if<0>(&lineno), "2d"),
-                                                                            "]");
-        snakehead::shadow::root<5>(snk_roots_, where);
-        snakehead::shadow::root<3>(snk_roots_, lineno);
+        // L68: where = "" if lineno is None else f" [line {lineno:2d}]"
+        snakehead::str value_1;
+        snakehead::shadow::root<5>(snk_roots_, value_1);
+        if (lineno.index() == 1) {
+            snakehead::shadow::root<5>(snk_roots_, value_1 = "");
+        } else {
+            snakehead::str tmp_1 = snakehead::format_int(*std::get_if<0>(&lineno), "2d");
+            snakehead::shadow::root<3>(snk_roots_, lineno);
+            SNK_CHECK(68);
+            snakehead::shadow::root<5>(snk_roots_,
+                                       value_1 = snakehead::format(" [line ", tmp_1, "]"));
+        }
+        snakehead::str where = value_1;
+        snakehead::shadow::root<6>(snk_roots_, where);
+        snakehead::shadow::unroot<5>(snk_roots_);
         snakehead::shadow::root<4>(snk_roots_,
                                    msg = snakehead::format("While reading from ", snakehead::repr(*std::get_if<0>(&source)), where, ": section ", snakehead::repr(section), " already exists"));
         snakehead::shadow::root<1>(snk_roots_, section);
         snakehead::shadow::root<2>(snk_roots_, source);
-        snakehead::shadow::root<5>(snk_roots_, where);
-        snakehead::shadow::unroot<5>(snk_roots_);
+        snakehead::shadow::root<6>(snk_roots_, where);
+        snakehead::shadow::unroot<6>(snk_roots_);
     }
     Error::init_(msg);
     snakehead::shadow::root<4>(snk_roots_, msg);
@@ -182,9 +193,10 @@ void DuplicateOptionError::init_(snakehead::str section, snakehead::str option,
                                  std::variant<snakehead::str, std::monostate> source,
                                  std::variant<snakehead::Int, std::monostate> lineno)
 {
+    SNK_LIB_FRAME(void);
     snakehead::str msg;
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(section), decltype(option),
-              decltype(source), decltype(lineno), snakehead::str, snakehead::str);
+              decltype(source), decltype(lineno), snakehead::str, snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, section);
     snakehead::shadow::root<2>(snk_roots_, option);
@@ -197,18 +209,28 @@ void DuplicateOptionError::init_(snakehead::str section, snakehead::str option,
         snakehead::shadow::root<2>(snk_roots_, option);
         snakehead::shadow::root<1>(snk_roots_, section);
     } else {
-        snakehead::str where = lineno.index() == 1 ? "" : snakehead::format(" [line ",
-                                                                            snakehead::format_int(*std::get_if<0>(&lineno), "2d"),
-                                                                            "]");
-        snakehead::shadow::root<6>(snk_roots_, where);
-        snakehead::shadow::root<4>(snk_roots_, lineno);
+        // L83: where = "" if lineno is None else f" [line {lineno:2d}]"
+        snakehead::str value_1;
+        snakehead::shadow::root<6>(snk_roots_, value_1);
+        if (lineno.index() == 1) {
+            snakehead::shadow::root<6>(snk_roots_, value_1 = "");
+        } else {
+            snakehead::str tmp_1 = snakehead::format_int(*std::get_if<0>(&lineno), "2d");
+            snakehead::shadow::root<4>(snk_roots_, lineno);
+            SNK_CHECK(83);
+            snakehead::shadow::root<6>(snk_roots_,
+                                       value_1 = snakehead::format(" [line ", tmp_1, "]"));
+        }
+        snakehead::str where = value_1;
+        snakehead::shadow::root<7>(snk_roots_, where);
+        snakehead::shadow::unroot<6>(snk_roots_);
         snakehead::shadow::root<5>(snk_roots_,
                                    msg = snakehead::format("While reading from ", snakehead::repr(*std::get_if<0>(&source)), where, ": option ", snakehead::repr(option), " in section ", snakehead::repr(section), " already exists"));
         snakehead::shadow::root<2>(snk_roots_, option);
         snakehead::shadow::root<1>(snk_roots_, section);
         snakehead::shadow::root<3>(snk_roots_, source);
-        snakehead::shadow::root<6>(snk_roots_, where);
-        snakehead::shadow::unroot<6>(snk_roots_);
+        snakehead::shadow::root<7>(snk_roots_, where);
+        snakehead::shadow::unroot<7>(snk_roots_);
     }
     Error::init_(msg);
     snakehead::shadow::root<5>(snk_roots_, msg);
@@ -442,14 +464,17 @@ SNK_SMALL void ParsingError::append(snakehead::Int lineno, snakehead::str line)
     SNK_REQUIRE(snakehead::field_set_ok(this, &ParsingError::fields_set_, 1, "errors"), 145);
     snakehead::get_field(this, &ParsingError::errors, &ParsingError::fields_set_, 1,
                          "errors").append(std::pair<snakehead::Int, snakehead::str>{lineno, line});
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(lineno), decltype(line));
+    // L146: self.message += f"\n\t[line {lineno:2d}]: {line!r}"
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(line), snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
-    snakehead::shadow::root<1>(snk_roots_, lineno);
-    snakehead::shadow::root<2>(snk_roots_, line);
+    snakehead::shadow::root<1>(snk_roots_, line);
+    snakehead::str tmp_1 = snakehead::format_int(lineno, "2d");
+    snakehead::shadow::root<2>(snk_roots_, tmp_1);
+    SNK_CHECK(146);
     message = snakehead::stored<snakehead::str>(this,
-                                                message + snakehead::format("\n\t[line ", snakehead::format_int(lineno, "2d"), "]: ", snakehead::repr(line)));
-    snakehead::shadow::root<2>(snk_roots_, line);
-    snakehead::shadow::root<1>(snk_roots_, lineno);
+                                                message + snakehead::format("\n\t[line ", tmp_1, "]: ", snakehead::repr(line)));
+    snakehead::shadow::root<1>(snk_roots_, line);
+    snakehead::shadow::root<2>(snk_roots_, tmp_1);
 }
 
 // L148: def combine(self, others: "list[ParsingError]") -> "ParsingError":
@@ -466,12 +491,12 @@ ParsingError* ParsingError::combine(snakehead::list<ParsingError*> others)
         //           self.append(lineno, line)
         SNK_REQUIRE(snakehead::field_set_ok(other, &ParsingError::fields_set_, 1, "errors"), 150);
         {
-            auto&& snk_held_36 = snakehead::get_field(other, &ParsingError::errors,
+            auto&& snk_held_34 = snakehead::get_field(other, &ParsingError::errors,
                                                       &ParsingError::fields_set_, 1, "errors");
-            snakehead::shadow::root<3>(snk_roots_, snk_held_36);
-            for (auto snk_held_35 : snk_held_36) {
-                snakehead::shadow::root<4>(snk_roots_, snk_held_35);
-                auto& [lineno, line] = snk_held_35;
+            snakehead::shadow::root<3>(snk_roots_, snk_held_34);
+            for (auto snk_held_33 : snk_held_34) {
+                snakehead::shadow::root<4>(snk_roots_, snk_held_33);
+                auto& [lineno, line] = snk_held_33;
                 append(lineno, line);
                 SNK_CHECK(151);
             }
@@ -506,7 +531,7 @@ SNK_SMALL void MissingSectionHeaderError::init_(snakehead::str filename, snakehe
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(filename), decltype(lineno),
-              decltype(line));
+              decltype(line), snakehead::str, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, filename);
     snakehead::shadow::root<2>(snk_roots_, lineno);
@@ -515,11 +540,22 @@ SNK_SMALL void MissingSectionHeaderError::init_(snakehead::str filename, snakehe
                         std::monostate>{std::in_place_index<1>}, "");
     snakehead::shadow::root<1>(snk_roots_, filename);
     SNK_CHECK(159);
-    message = snakehead::stored<snakehead::str>(this,
-                                                snakehead::format("File contains no section headers.\nfile: ", snakehead::repr(filename), ", line: ", snakehead::int_text(lineno), "\n", snakehead::repr(line)));
+    // L160: self.message = f"File contains no section headers.\nfile: {filename!r}, line: {lineno}\n{line!r}"
+    snakehead::str tmp_1 = snakehead::repr(filename);
+    snakehead::shadow::root<4>(snk_roots_, tmp_1);
     snakehead::shadow::root<1>(snk_roots_, filename);
-    snakehead::shadow::root<3>(snk_roots_, line);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::Int tmp_2 = snakehead::int_text(lineno);
+    snakehead::shadow::root<5>(snk_roots_, tmp_2);
     snakehead::shadow::root<2>(snk_roots_, lineno);
+    SNK_CHECK(160);
+    snakehead::str value_1 = snakehead::format("File contains no section headers.\nfile: ", tmp_1,
+                                               ", line: ", tmp_2, "\n", snakehead::repr(line));
+    snakehead::shadow::root<4>(snk_roots_, tmp_1);
+    snakehead::shadow::root<5>(snk_roots_, tmp_2);
+    snakehead::shadow::root<3>(snk_roots_, line);
+    SNK_CHECK(160);
+    message = snakehead::stored<snakehead::str>(this, value_1);
     snakehead::set_field(this, &MissingSectionHeaderError::lineno,
                          &MissingSectionHeaderError::fields_set_,
                          0) = snakehead::stored<snakehead::Int>(this, lineno);
@@ -557,7 +593,7 @@ SNK_SMALL void MultilineContinuationError::init_(snakehead::str filename, snakeh
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(filename), decltype(lineno),
-              decltype(line));
+              decltype(line), snakehead::str, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, filename);
     snakehead::shadow::root<2>(snk_roots_, lineno);
@@ -566,11 +602,23 @@ SNK_SMALL void MultilineContinuationError::init_(snakehead::str filename, snakeh
                         std::monostate>{std::in_place_index<1>}, "");
     snakehead::shadow::root<1>(snk_roots_, filename);
     SNK_CHECK(169);
-    message = snakehead::stored<snakehead::str>(this,
-                                                snakehead::format("Key without value continued with an indented line.\nfile: ", snakehead::repr(filename), ", line: ", snakehead::int_text(lineno), "\n", snakehead::repr(line)));
+    // L170: self.message = f"Key without value continued with an indented line.\nfile: {filename!r}, line: {lineno}\n{line!r}"
+    snakehead::str tmp_1 = snakehead::repr(filename);
+    snakehead::shadow::root<4>(snk_roots_, tmp_1);
     snakehead::shadow::root<1>(snk_roots_, filename);
-    snakehead::shadow::root<3>(snk_roots_, line);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::Int tmp_2 = snakehead::int_text(lineno);
+    snakehead::shadow::root<5>(snk_roots_, tmp_2);
     snakehead::shadow::root<2>(snk_roots_, lineno);
+    SNK_CHECK(170);
+    snakehead::str value_1 = snakehead::format("Key without value continued with an indented line.\nfile: ",
+                                               tmp_1, ", line: ", tmp_2, "\n",
+                                               snakehead::repr(line));
+    snakehead::shadow::root<4>(snk_roots_, tmp_1);
+    snakehead::shadow::root<5>(snk_roots_, tmp_2);
+    snakehead::shadow::root<3>(snk_roots_, line);
+    SNK_CHECK(170);
+    message = snakehead::stored<snakehead::str>(this, value_1);
     snakehead::set_field(this, &MultilineContinuationError::lineno,
                          &MultilineContinuationError::fields_set_,
                          0) = snakehead::stored<snakehead::Int>(this, lineno);
@@ -1248,7 +1296,7 @@ bool RawConfigParser_keys::snk_h_step(snakehead::str& out)
                 return snakehead::raised_out(this);
             }
         }
-        snakehead::onward_unless_closing();
+        snakehead::expect_only_exit_left();
     }
     state = -1;
     return false;
@@ -1320,7 +1368,7 @@ bool RawConfigParser_values::snk_h_step(SectionProxy*& out)
                 return snakehead::raised_out(this);
             }
         }
-        snakehead::onward_unless_closing();
+        snakehead::expect_only_exit_left();
     }
     state = -1;
     return false;
@@ -1367,16 +1415,37 @@ const snakehead::Descriptor RawConfigParser_values::descriptor{"RawConfigParser_
 void InterpolationDepthError::init_(snakehead::str option, snakehead::str section,
                                     snakehead::str rawval)
 {
+    SNK_LIB_FRAME(void);
+    // L128: super().__init__(option, section,
+    //                        f"Recursion limit exceeded in value substitution: option {option!r} in section {section!r} "
+    //                        f"contains an interpolation key which cannot be substituted in {MAX_INTERPOLATION_DEPTH} "
+    //                        f"steps. Raw value: {rawval!r}")
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(option), decltype(section),
-              decltype(rawval));
+              decltype(rawval), snakehead::str, snakehead::str, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, option);
     snakehead::shadow::root<2>(snk_roots_, section);
     snakehead::shadow::root<3>(snk_roots_, rawval);
-    InterpolationError::init_(option, section, snakehead::format("Recursion limit exceeded in value substitution: option ", snakehead::repr(option), " in section ", snakehead::repr(section), " contains an interpolation key which cannot be substituted in ",
-            snakehead::line_arg(snakehead::int_text(::snk::configparser::MAX_INTERPOLATION_DEPTH)), " steps. Raw value: ", snakehead::repr(rawval)));
+    snakehead::str tmp_1 = snakehead::repr(option);
+    snakehead::shadow::root<4>(snk_roots_, tmp_1);
     snakehead::shadow::root<1>(snk_roots_, option);
+    snakehead::str tmp_2 = snakehead::repr(section);
+    snakehead::shadow::root<5>(snk_roots_, tmp_2);
+    snakehead::shadow::root<2>(snk_roots_, section);
+    snakehead::Int tmp_3 = snakehead::int_text(::snk::configparser::MAX_INTERPOLATION_DEPTH);
+    snakehead::shadow::root<6>(snk_roots_, tmp_3);
+    SNK_CHECK(130);
+    snakehead::str value_1 = snakehead::format("Recursion limit exceeded in value substitution: option ", tmp_1, " in section ", tmp_2, " contains an interpolation key which cannot be substituted in ",
+            snakehead::line_arg(tmp_3), " steps. Raw value: ", snakehead::repr(rawval));
+    snakehead::shadow::root<4>(snk_roots_, tmp_1);
+    snakehead::shadow::root<5>(snk_roots_, tmp_2);
     snakehead::shadow::root<3>(snk_roots_, rawval);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(130);
+    InterpolationError::init_(option, section, value_1);
+    snakehead::shadow::root<1>(snk_roots_, option);
     snakehead::shadow::root<2>(snk_roots_, section);
 }
 
@@ -1403,7 +1472,7 @@ snakehead::str BasicInterpolation::before_set(RawConfigParser* parser, snakehead
                                               snakehead::str option, snakehead::str value)
 {
     SNK_LIB_FRAME(snakehead::str);
-    SNK_ROOTS(snakehead::ctx(), decltype(parser), decltype(value), snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), decltype(parser), decltype(value), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, parser);
     snakehead::shadow::root<1>(snk_roots_, value);
     snakehead::str rest = ::snk::configparser::PERCENT_KEY_->sub(std::variant<snakehead::fn<snakehead::str(::snk::re::Match<snakehead::str>*)>,
@@ -1413,8 +1482,13 @@ snakehead::str BasicInterpolation::before_set(RawConfigParser* parser, snakehead
     SNK_CHECK(212);
     if (rest.contains("%")) {
         // L214: raise ValueError(f"invalid interpolation syntax in {value!r} at position {rest.find('%')}")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("invalid interpolation syntax in ", snakehead::repr(value), " at position ", rest.find("%")))),
-                  214);
+        snakehead::str value_1 = snakehead::format("invalid interpolation syntax in ",
+                                                   snakehead::repr(value), " at position ",
+                                                   rest.find("%"));
+        snakehead::shadow::root<3>(snk_roots_, value_1);
+        snakehead::shadow::root<1>(snk_roots_, value);
+        SNK_CHECK(214);
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(value_1)), 214);
     }
     return value;
 }
@@ -1431,10 +1505,10 @@ void BasicInterpolation::_interpolate_some(RawConfigParser* parser, snakehead::s
     SNK_ENTER_POLL();
     SNK_ROOTS(depth_.context(), decltype(this), decltype(parser), decltype(option), decltype(accum),
               decltype(rest), decltype(section), decltype(maps), decltype(depth), snakehead::str,
-              snakehead::Int, snakehead::str, ::snk::re::Match<snakehead::str>*,
-              std::variant<snakehead::str, std::monostate>, snakehead::str, snakehead::Int,
-              std::variant<snakehead::str, std::monostate>, snakehead::dict<snakehead::str,
-              std::variant<snakehead::str, std::monostate>>);
+              InterpolationDepthError*, snakehead::Int, snakehead::str,
+              ::snk::re::Match<snakehead::str>*, std::variant<snakehead::str, std::monostate>,
+              snakehead::str, snakehead::Int, std::variant<snakehead::str, std::monostate>,
+              snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>>);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, parser);
     snakehead::shadow::root<2>(snk_roots_, option);
@@ -1449,33 +1523,38 @@ void BasicInterpolation::_interpolate_some(RawConfigParser* parser, snakehead::s
     snakehead::shadow::safe_point();
     if (depth > ::snk::configparser::MAX_INTERPOLATION_DEPTH) {
         // L221: raise InterpolationDepthError(option, section, rawval)
-        SNK_RAISE(snakehead::init_rooted(snakehead::make<InterpolationDepthError>(), option, section, rawval),
-                  221);
+        InterpolationDepthError* interpolationdeptherror_1 = snakehead::init_rooted(snakehead::make<InterpolationDepthError>(),
+                                                                                    option, section,
+                                                                                    rawval);
+        snakehead::shadow::root<9>(snk_roots_, interpolationdeptherror_1);
+        SNK_CHECK(221);
+        snakehead::shadow::safe_point();
+        SNK_RAISE(interpolationdeptherror_1, 221);
     }
     while (snakehead::len(rest) != 0) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(222);
         snakehead::Int p = rest.find("%");
-        snakehead::shadow::root<9>(snk_roots_, p);
+        snakehead::shadow::root<10>(snk_roots_, p);
         if (p < 0) {
             accum.append(rest);
             return;
         }
         if (p > 0) {
             accum.append(rest.slice(0, p));
-            snakehead::shadow::root<9>(snk_roots_, p);
+            snakehead::shadow::root<10>(snk_roots_, p);
             snakehead::shadow::root<4>(snk_roots_, rest = rest.slice(p, snakehead::len(rest)));
-            snakehead::shadow::root<9>(snk_roots_, p);
+            snakehead::shadow::root<10>(snk_roots_, p);
         }
         snakehead::str c = rest.slice(1, 2);
-        snakehead::shadow::root<10>(snk_roots_, c);
+        snakehead::shadow::root<11>(snk_roots_, c);
         if (c == "%") {
             accum.append("%");
             snakehead::shadow::root<4>(snk_roots_, rest = rest.slice(2, snakehead::len(rest)));
         } else if (c == "(") {
             ::snk::re::Match<snakehead::str>* m = ::snk::configparser::PERCENT_KEY_->match(rest, 0,
                                                                                            std::int64_t{4611686018427387903});
-            snakehead::shadow::root<11>(snk_roots_, m);
+            snakehead::shadow::root<12>(snk_roots_, m);
             SNK_CHECK(235);
             if (m == nullptr) {
                 // L237: raise InterpolationSyntaxError(option, section, f"bad interpolation variable reference {rest!r}")
@@ -1485,35 +1564,38 @@ void BasicInterpolation::_interpolate_some(RawConfigParser* parser, snakehead::s
             // L238: var = parser.optionxform(m.group(1))
             std::variant<snakehead::str, std::monostate> group_1 = m->group(std::variant<snakehead::Int,
                                                                             snakehead::str>{std::in_place_index<0>, 1});
-            snakehead::shadow::root<12>(snk_roots_, group_1);
+            snakehead::shadow::root<13>(snk_roots_, group_1);
             SNK_CHECK(238);
             SNK_REQUIRE(snakehead::not_none_or(group_1, "expected str, got NoneType"), 238);
-            snakehead::shadow::root<12>(snk_roots_, group_1);
+            snakehead::shadow::root<13>(snk_roots_, group_1);
             snakehead::str var = parser->optionxform(snakehead::not_none(group_1));
-            snakehead::shadow::root<13>(snk_roots_, var);
-            snakehead::shadow::unroot<12>(snk_roots_);
+            snakehead::shadow::root<14>(snk_roots_, var);
+            snakehead::shadow::unroot<13>(snk_roots_);
             // L239: rest = rest[m.end():]
             snakehead::Int end_1 = m->end(std::variant<snakehead::Int,
                                           snakehead::str>{std::in_place_index<0>, 0});
-            snakehead::shadow::root<14>(snk_roots_, end_1);
+            snakehead::shadow::root<15>(snk_roots_, end_1);
             SNK_CHECK(239);
             snakehead::shadow::root<4>(snk_roots_, rest = rest.slice(end_1, snakehead::len(rest)));
-            snakehead::shadow::root<14>(snk_roots_, end_1);
+            snakehead::shadow::root<15>(snk_roots_, end_1);
             bool found = false;
             std::variant<snakehead::str, std::monostate> v = std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
-            snakehead::shadow::root<15>(snk_roots_, v);
+            snakehead::shadow::root<16>(snk_roots_, v);
             for (snakehead::dict<snakehead::str, std::variant<snakehead::str,
                  std::monostate>> mapping : maps) {
-                snakehead::shadow::root<16>(snk_roots_, mapping);
+                snakehead::shadow::root<17>(snk_roots_, mapping);
                 snakehead::shadow::safe_point();
                 SNK_SAFEPOINT(242);
                 if (mapping.contains(var)) {
-                    snakehead::shadow::root<13>(snk_roots_, var);
-                    snakehead::shadow::root<15>(snk_roots_, v = mapping[var]);
+                    snakehead::shadow::root<14>(snk_roots_, var);
+                    // L244: v = mapping[var]
+                    std::variant<snakehead::str, std::monostate> item_1{};
+                    SNK_REQUIRE(mapping.item(var, item_1), 244);
+                    snakehead::shadow::root<16>(snk_roots_, v = item_1);
                     found = true;
                     break;
                 } else {
-                    snakehead::shadow::root<13>(snk_roots_, var);
+                    snakehead::shadow::root<14>(snk_roots_, var);
                 }
             }
             if (!found) {
@@ -1526,26 +1608,26 @@ void BasicInterpolation::_interpolate_some(RawConfigParser* parser, snakehead::s
                 SNK_RAISE(snakehead::exception_with<snakehead::TypeError>(snakehead::box(snakehead::format("option ", snakehead::repr(var), " in section ", snakehead::repr(section), " has no value"))),
                           250);
             }
-            snakehead::shadow::unroot<13>(snk_roots_);
+            snakehead::shadow::unroot<14>(snk_roots_);
             if ((*std::get_if<0>(&v)).contains("%")) {
-                snakehead::shadow::root<15>(snk_roots_, v);
+                snakehead::shadow::root<16>(snk_roots_, v);
                 _interpolate_some(parser, option, accum, *std::get_if<0>(&v), section, maps,
                                   depth + 1);
-                snakehead::shadow::root<15>(snk_roots_, v);
+                snakehead::shadow::root<16>(snk_roots_, v);
                 SNK_CHECK(252);
             } else {
-                snakehead::shadow::root<15>(snk_roots_, v);
+                snakehead::shadow::root<16>(snk_roots_, v);
                 accum.append(*std::get_if<0>(&v));
-                snakehead::shadow::root<15>(snk_roots_, v);
+                snakehead::shadow::root<16>(snk_roots_, v);
             }
-            snakehead::shadow::unroot<15>(snk_roots_);
+            snakehead::shadow::unroot<16>(snk_roots_);
         } else {
             // L256: raise InterpolationSyntaxError(option, section,
             //                                      f"'%' must be followed by '%' or '(', found: {rest!r}")
             SNK_RAISE(snakehead::init_rooted(snakehead::make<InterpolationSyntaxError>(), option, section, snakehead::format("'%' must be followed by '%' or '(', found: ", snakehead::repr(rest))),
                       256);
         }
-        snakehead::shadow::unroot<10>(snk_roots_);
+        snakehead::shadow::unroot<11>(snk_roots_);
     }
 }
 
@@ -1572,7 +1654,7 @@ snakehead::str ExtendedInterpolation::before_set(RawConfigParser* parser, snakeh
                                                  snakehead::str option, snakehead::str value)
 {
     SNK_LIB_FRAME(snakehead::str);
-    SNK_ROOTS(snakehead::ctx(), decltype(parser), decltype(value), snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), decltype(parser), decltype(value), snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, parser);
     snakehead::shadow::root<1>(snk_roots_, value);
     snakehead::str rest = ::snk::configparser::DOLLAR_KEY_->sub(std::variant<snakehead::fn<snakehead::str(::snk::re::Match<snakehead::str>*)>,
@@ -1582,8 +1664,13 @@ snakehead::str ExtendedInterpolation::before_set(RawConfigParser* parser, snakeh
     SNK_CHECK(270);
     if (rest.contains("$")) {
         // L272: raise ValueError(f"invalid interpolation syntax in {value!r} at position {rest.find('$')}")
-        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("invalid interpolation syntax in ", snakehead::repr(value), " at position ", rest.find("$")))),
-                  272);
+        snakehead::str value_1 = snakehead::format("invalid interpolation syntax in ",
+                                                   snakehead::repr(value), " at position ",
+                                                   rest.find("$"));
+        snakehead::shadow::root<3>(snk_roots_, value_1);
+        snakehead::shadow::root<1>(snk_roots_, value);
+        SNK_CHECK(272);
+        SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(value_1)), 272);
     }
     return value;
 }
@@ -1600,15 +1687,16 @@ void ExtendedInterpolation::_interpolate_some(RawConfigParser* parser, snakehead
     SNK_ENTER_POLL();
     SNK_ROOTS(depth_.context(), decltype(this), decltype(parser), decltype(option), decltype(accum),
               decltype(rest), decltype(section), decltype(maps), decltype(depth), snakehead::str,
-              snakehead::Int, snakehead::str, ::snk::re::Match<snakehead::str>*,
-              std::variant<snakehead::str, std::monostate>, snakehead::list<snakehead::str>,
-              snakehead::Int, snakehead::str, snakehead::str, std::variant<snakehead::str,
-              std::monostate>, snakehead::dict<snakehead::str, std::variant<snakehead::str,
-              std::monostate>>, snakehead::dict<snakehead::str, std::variant<snakehead::str,
-              std::monostate>>, snakehead::list<snakehead::dict<snakehead::str,
-              std::variant<snakehead::str, std::monostate>>>, snakehead::dict<snakehead::str,
-              std::variant<snakehead::str, std::monostate>>, snakehead::str,
-              snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>>);
+              InterpolationDepthError*, snakehead::Int, snakehead::str,
+              ::snk::re::Match<snakehead::str>*, std::variant<snakehead::str, std::monostate>,
+              snakehead::list<snakehead::str>, snakehead::Int, snakehead::str, snakehead::str,
+              std::variant<snakehead::str, std::monostate>, snakehead::dict<snakehead::str,
+              std::variant<snakehead::str, std::monostate>>, snakehead::dict<snakehead::str,
+              std::variant<snakehead::str, std::monostate>>,
+              snakehead::list<snakehead::dict<snakehead::str, std::variant<snakehead::str,
+              std::monostate>>>, snakehead::dict<snakehead::str, std::variant<snakehead::str,
+              std::monostate>>, snakehead::str, snakehead::dict<snakehead::str,
+              std::variant<snakehead::str, std::monostate>>);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, parser);
     snakehead::shadow::root<2>(snk_roots_, option);
@@ -1623,33 +1711,38 @@ void ExtendedInterpolation::_interpolate_some(RawConfigParser* parser, snakehead
     snakehead::shadow::safe_point();
     if (depth > ::snk::configparser::MAX_INTERPOLATION_DEPTH) {
         // L279: raise InterpolationDepthError(option, section, rawval)
-        SNK_RAISE(snakehead::init_rooted(snakehead::make<InterpolationDepthError>(), option, section, rawval),
-                  279);
+        InterpolationDepthError* interpolationdeptherror_1 = snakehead::init_rooted(snakehead::make<InterpolationDepthError>(),
+                                                                                    option, section,
+                                                                                    rawval);
+        snakehead::shadow::root<9>(snk_roots_, interpolationdeptherror_1);
+        SNK_CHECK(279);
+        snakehead::shadow::safe_point();
+        SNK_RAISE(interpolationdeptherror_1, 279);
     }
     while (snakehead::len(rest) != 0) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(280);
         snakehead::Int p = rest.find("$");
-        snakehead::shadow::root<9>(snk_roots_, p);
+        snakehead::shadow::root<10>(snk_roots_, p);
         if (p < 0) {
             accum.append(rest);
             return;
         }
         if (p > 0) {
             accum.append(rest.slice(0, p));
-            snakehead::shadow::root<9>(snk_roots_, p);
+            snakehead::shadow::root<10>(snk_roots_, p);
             snakehead::shadow::root<4>(snk_roots_, rest = rest.slice(p, snakehead::len(rest)));
-            snakehead::shadow::root<9>(snk_roots_, p);
+            snakehead::shadow::root<10>(snk_roots_, p);
         }
         snakehead::str c = rest.slice(1, 2);
-        snakehead::shadow::root<10>(snk_roots_, c);
+        snakehead::shadow::root<11>(snk_roots_, c);
         if (c == "$") {
             accum.append("$");
             snakehead::shadow::root<4>(snk_roots_, rest = rest.slice(2, snakehead::len(rest)));
         } else if (c == "{") {
             ::snk::re::Match<snakehead::str>* m = ::snk::configparser::DOLLAR_KEY_->match(rest, 0,
                                                                                           std::int64_t{4611686018427387903});
-            snakehead::shadow::root<11>(snk_roots_, m);
+            snakehead::shadow::root<12>(snk_roots_, m);
             SNK_CHECK(293);
             if (m == nullptr) {
                 // L295: raise InterpolationSyntaxError(option, section, f"bad interpolation variable reference {rest!r}")
@@ -1659,50 +1752,53 @@ void ExtendedInterpolation::_interpolate_some(RawConfigParser* parser, snakehead
             // L296: path = m.group(1).split(":")
             std::variant<snakehead::str, std::monostate> group_1 = m->group(std::variant<snakehead::Int,
                                                                             snakehead::str>{std::in_place_index<0>, 1});
-            snakehead::shadow::root<12>(snk_roots_, group_1);
+            snakehead::shadow::root<13>(snk_roots_, group_1);
             SNK_CHECK(296);
             SNK_REQUIRE(snakehead::not_none_attr_ok(group_1, "split"), 296);
             snakehead::list<snakehead::str> path = snakehead::not_none(group_1).split(":");
-            snakehead::shadow::root<13>(snk_roots_, path);
-            snakehead::shadow::unroot<12>(snk_roots_);
+            snakehead::shadow::root<14>(snk_roots_, path);
+            snakehead::shadow::unroot<13>(snk_roots_);
             SNK_CHECK(296);
             // L297: rest = rest[m.end():]
             snakehead::Int end_1 = m->end(std::variant<snakehead::Int,
                                           snakehead::str>{std::in_place_index<0>, 0});
-            snakehead::shadow::root<14>(snk_roots_, end_1);
+            snakehead::shadow::root<15>(snk_roots_, end_1);
             SNK_CHECK(297);
             snakehead::shadow::root<4>(snk_roots_, rest = rest.slice(end_1, snakehead::len(rest)));
-            snakehead::shadow::root<14>(snk_roots_, end_1);
+            snakehead::shadow::root<15>(snk_roots_, end_1);
             snakehead::str sect = section;
-            snakehead::shadow::root<15>(snk_roots_, sect);
+            snakehead::shadow::root<16>(snk_roots_, sect);
             snakehead::str opt = option;
-            snakehead::shadow::root<16>(snk_roots_, opt);
+            snakehead::shadow::root<17>(snk_roots_, opt);
             std::variant<snakehead::str, std::monostate> v = std::variant<snakehead::str, std::monostate>{std::in_place_index<1>};
-            snakehead::shadow::root<17>(snk_roots_, v);
+            snakehead::shadow::root<18>(snk_roots_, v);
             bool found = false;
             snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> mapping = snakehead::unset<snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>>>();
-            snakehead::shadow::root<18>(snk_roots_, mapping);
+            snakehead::shadow::root<19>(snk_roots_, mapping);
             if (snakehead::len(path) == 1) {
-                snakehead::shadow::root<16>(snk_roots_,
+                snakehead::shadow::root<17>(snk_roots_,
                                             opt = parser->optionxform(path.unchecked(0)));
                 for (snakehead::dict<snakehead::str, std::variant<snakehead::str,
                      std::monostate>> mapping_item_1 : maps) {
-                    snakehead::shadow::root<19>(snk_roots_, mapping_item_1);
+                    snakehead::shadow::root<20>(snk_roots_, mapping_item_1);
                     snakehead::shadow::safe_point();
-                    snakehead::shadow::root<18>(snk_roots_, mapping = mapping_item_1);
+                    snakehead::shadow::root<19>(snk_roots_, mapping = mapping_item_1);
                     SNK_SAFEPOINT(304);
                     if (mapping.contains(opt)) {
-                        snakehead::shadow::root<16>(snk_roots_, opt);
-                        snakehead::shadow::root<17>(snk_roots_, v = mapping[opt]);
+                        snakehead::shadow::root<17>(snk_roots_, opt);
+                        // L306: v = mapping[opt]
+                        std::variant<snakehead::str, std::monostate> item_1{};
+                        SNK_REQUIRE(mapping.item(opt, item_1), 306);
+                        snakehead::shadow::root<18>(snk_roots_, v = item_1);
                         found = true;
                         break;
                     } else {
-                        snakehead::shadow::root<16>(snk_roots_, opt);
+                        snakehead::shadow::root<17>(snk_roots_, opt);
                     }
                 }
             } else if (snakehead::len(path) == 2) {
-                snakehead::shadow::root<15>(snk_roots_, sect = path.unchecked(0));
-                snakehead::shadow::root<16>(snk_roots_,
+                snakehead::shadow::root<16>(snk_roots_, sect = path.unchecked(0));
+                snakehead::shadow::root<17>(snk_roots_,
                                             opt = parser->optionxform(path.unchecked(1)));
                 if (parser->has_section(sect) || sect == parser->default_section) {
                     // L313: for mapping in parser._maps(sect, None):
@@ -1714,77 +1810,79 @@ void ExtendedInterpolation::_interpolate_some(RawConfigParser* parser, snakehead
                                                                                                                                            std::variant<snakehead::dict<snakehead::str,
                                                                                                                                            snakehead::str>,
                                                                                                                                            std::monostate>{std::in_place_index<1>});
-                    snakehead::shadow::root<20>(snk_roots_, _maps_1);
+                    snakehead::shadow::root<21>(snk_roots_, _maps_1);
                     SNK_CHECK(313);
                     for (snakehead::dict<snakehead::str, std::variant<snakehead::str,
                          std::monostate>> mapping_item_2 : _maps_1) {
-                        snakehead::shadow::root<21>(snk_roots_, mapping_item_2);
+                        snakehead::shadow::root<22>(snk_roots_, mapping_item_2);
                         snakehead::shadow::safe_point();
-                        snakehead::shadow::root<18>(snk_roots_, mapping = mapping_item_2);
+                        snakehead::shadow::root<19>(snk_roots_, mapping = mapping_item_2);
                         SNK_SAFEPOINT(313);
                         // L314: if parser.optionxform(opt) in mapping:
                         //           v = mapping[parser.optionxform(opt)]
                         //           found = True
                         //           break
                         snakehead::str optionxform_1 = parser->optionxform(opt);
-                        snakehead::shadow::root<22>(snk_roots_, optionxform_1);
+                        snakehead::shadow::root<23>(snk_roots_, optionxform_1);
                         if (mapping.contains(optionxform_1)) {
-                            snakehead::shadow::root<22>(snk_roots_, optionxform_1);
+                            snakehead::shadow::root<23>(snk_roots_, optionxform_1);
                             // L315: v = mapping[parser.optionxform(opt)]
                             snakehead::str optionxform_2 = parser->optionxform(opt);
-                            snakehead::shadow::root<17>(snk_roots_, v = mapping[optionxform_2]);
+                            std::variant<snakehead::str, std::monostate> item_2{};
+                            SNK_REQUIRE(mapping.item(optionxform_2, item_2), 315);
+                            snakehead::shadow::root<18>(snk_roots_, v = item_2);
                             found = true;
                             break;
                         } else {
-                            snakehead::shadow::root<22>(snk_roots_, optionxform_1);
+                            snakehead::shadow::root<23>(snk_roots_, optionxform_1);
                         }
-                        snakehead::shadow::unroot<22>(snk_roots_);
+                        snakehead::shadow::unroot<23>(snk_roots_);
                     }
-                    snakehead::shadow::unroot<20>(snk_roots_);
+                    snakehead::shadow::unroot<21>(snk_roots_);
                 }
             } else {
                 // L319: raise InterpolationSyntaxError(option, section, f"More than one ':' found: {rest!r}")
                 SNK_RAISE(snakehead::init_rooted(snakehead::make<InterpolationSyntaxError>(), option, section, snakehead::format("More than one ':' found: ", snakehead::repr(rest))),
                           319);
             }
-            snakehead::shadow::unroot<18>(snk_roots_);
+            snakehead::shadow::unroot<19>(snk_roots_);
             if (!found) {
                 // L321: raise InterpolationMissingOptionError(option, section, rawval, ":".join(path))
                 SNK_RAISE(snakehead::init_rooted(snakehead::make<InterpolationMissingOptionError>(), option, section, rawval, snakehead::str(":").join(path)),
                           321);
             }
-            snakehead::shadow::unroot<13>(snk_roots_);
+            snakehead::shadow::unroot<14>(snk_roots_);
             if (v.index() == 1) {
                 continue;
             }
             if ((*std::get_if<0>(&v)).contains("$")) {
-                snakehead::shadow::root<17>(snk_roots_, v);
+                snakehead::shadow::root<18>(snk_roots_, v);
                 // L325: self._interpolate_some(parser, opt, accum, v, sect, [parser._merged(sect)], depth + 1)
                 snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> _merged_1 = parser->_merged(sect);
-                snakehead::shadow::root<23>(snk_roots_, _merged_1);
+                snakehead::shadow::root<24>(snk_roots_, _merged_1);
                 SNK_CHECK(325);
                 _interpolate_some(parser, opt, accum, *std::get_if<0>(&v), sect,
                                   snakehead::list<snakehead::dict<snakehead::str,
                                   std::variant<snakehead::str, std::monostate>>>{_merged_1},
                                   depth + 1);
-                snakehead::shadow::root<17>(snk_roots_, v);
-                snakehead::shadow::unroot<23>(snk_roots_);
+                snakehead::shadow::root<18>(snk_roots_, v);
+                snakehead::shadow::unroot<24>(snk_roots_);
                 SNK_CHECK(325);
             } else {
-                snakehead::shadow::root<17>(snk_roots_, v);
+                snakehead::shadow::root<18>(snk_roots_, v);
                 accum.append(*std::get_if<0>(&v));
-                snakehead::shadow::root<17>(snk_roots_, v);
+                snakehead::shadow::root<18>(snk_roots_, v);
             }
-            snakehead::shadow::unroot<16>(snk_roots_);
-            snakehead::shadow::unroot<15>(snk_roots_);
             snakehead::shadow::unroot<17>(snk_roots_);
+            snakehead::shadow::unroot<16>(snk_roots_);
+            snakehead::shadow::unroot<18>(snk_roots_);
         } else {
             // L329: raise InterpolationSyntaxError(option, section,
             //                                      f"'$' must be followed by '$' or '{{', found: {rest!r}")
             SNK_RAISE(snakehead::init_rooted(snakehead::make<InterpolationSyntaxError>(), option, section, snakehead::format("'$' must be followed by '$' or '{', found: ", snakehead::repr(rest))),
                       329);
         }
-        snakehead::shadow::unroot<10>(snk_roots_);
+        snakehead::shadow::unroot<11>(snk_roots_);
     }
 }
 
@@ -2225,17 +2323,18 @@ Interpolation* RawConfigParser::_chosen(Interpolation* given)
 // L513: def _read_defaults(self, defaults: dict[str, str]) -> None:
 void RawConfigParser::_read_defaults(snakehead::dict<snakehead::str, snakehead::str> defaults)
 {
+    SNK_LIB_FRAME(void);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(defaults), snakehead::shadow::ErasedWide,
               snakehead::shadow::ErasedWide, snakehead::dict<snakehead::str,
               std::variant<snakehead::str, std::monostate>>);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, defaults);
     {
-        auto&& snk_held_58 = defaults.items();
-        snakehead::shadow::root<2>(snk_roots_, snk_held_58);
-        for (auto snk_held_57 : snk_held_58) {
-            snakehead::shadow::root<3>(snk_roots_, snk_held_57);
-            auto& [key, value] = snk_held_57;
+        auto&& snk_held_56 = defaults.items();
+        snakehead::shadow::root<2>(snk_roots_, snk_held_56);
+        for (auto snk_held_55 : snk_held_56) {
+            snakehead::shadow::root<3>(snk_roots_, snk_held_55);
+            auto& [key, value] = snk_held_55;
             // L515: self._defaults[self.optionxform(key)] = value
             snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> snk_u = _defaults;
             snakehead::shadow::root<4>(snk_roots_, snk_u);
@@ -2245,6 +2344,7 @@ void RawConfigParser::_read_defaults(snakehead::dict<snakehead::str, snakehead::
             snakehead::shadow::unroot<4>(snk_roots_);
         }
     }
+    SNK_CHECK(514);
 }
 
 // L517: def defaults(self) -> dict[str, str | None]:
@@ -2278,8 +2378,14 @@ void RawConfigParser::add_section(snakehead::str section)
     if (_sections.contains(section)) {
         snakehead::shadow::root<1>(snk_roots_, section);
         // L529: raise DuplicateSectionError(section)
-        SNK_RAISE(snakehead::init_rooted(snakehead::make<DuplicateSectionError>(), section, std::variant<snakehead::str, std::monostate>{std::in_place_index<1>}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}),
-                  529);
+        DuplicateSectionError* duplicatesectionerror_1 = snakehead::init_rooted(snakehead::make<DuplicateSectionError>(),
+                                                                                section,
+                                                                                std::variant<snakehead::str,
+                                                                                std::monostate>{std::in_place_index<1>},
+                                                                                std::variant<snakehead::Int,
+                                                                                std::monostate>{std::in_place_index<1>});
+        SNK_CHECK(529);
+        SNK_RAISE(duplicatesectionerror_1, 529);
     } else {
         snakehead::shadow::root<1>(snk_roots_, section);
     }
@@ -2300,6 +2406,7 @@ snakehead::list<snakehead::str> RawConfigParser::options(snakehead::str section)
 {
     SNK_LIB_FRAME(snakehead::list<snakehead::str>);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(section), snakehead::dict<snakehead::str,
+              std::variant<snakehead::str, std::monostate>>, snakehead::dict<snakehead::str,
               std::variant<snakehead::str, std::monostate>>);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, section);
@@ -2310,9 +2417,14 @@ snakehead::list<snakehead::str> RawConfigParser::options(snakehead::str section)
     } else {
         snakehead::shadow::root<1>(snk_roots_, section);
     }
-    snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> opts = _sections[section].copy();
-    snakehead::shadow::root<2>(snk_roots_, opts);
+    // L540: opts = dict(self._sections[section])
+    snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> item_1 = snakehead::unfilled<snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>>>();
+    SNK_REQUIRE(_sections.item(section, item_1), 540);
+    snakehead::shadow::root<2>(snk_roots_, item_1);
     snakehead::shadow::unroot<1>(snk_roots_);
+    snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> opts = item_1.copy();
+    snakehead::shadow::root<3>(snk_roots_, opts);
+    snakehead::shadow::unroot<2>(snk_roots_);
     opts.update(_defaults);
     return opts.keys_view().list();
 }
@@ -2387,9 +2499,9 @@ snakehead::list<snakehead::str> RawConfigParser::read(std::variant<snakehead::li
                 });
                 SNK_PASS
             },
-            snakehead::quiet(snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
+            snakehead::except<snakehead::OSError>([&](snakehead::OSError*) {
                 continuing = true;
-            })));
+            }));
         SNK_PASS
         if (continuing)
             continue;
@@ -2502,11 +2614,11 @@ void RawConfigParser::read_dict(snakehead::dict<snakehead::str, snakehead::dict<
     snakehead::shadow::root<3>(snk_roots_, sections_added);
     snakehead::shadow::root<4>(snk_roots_, added);
     {
-        auto&& snk_held_60 = dictionary.items();
-        snakehead::shadow::root<5>(snk_roots_, snk_held_60);
-        for (auto snk_held_59 : snk_held_60) {
-            snakehead::shadow::root<6>(snk_roots_, snk_held_59);
-            auto& [section, keys] = snk_held_59;
+        auto&& snk_held_58 = dictionary.items();
+        snakehead::shadow::root<5>(snk_roots_, snk_held_58);
+        for (auto snk_held_57 : snk_held_58) {
+            snakehead::shadow::root<6>(snk_roots_, snk_held_57);
+            auto& [section, keys] = snk_held_57;
             snakehead::try_(
                 [&] {
                     SNK_LIB_FRAME(void);
@@ -2532,18 +2644,25 @@ void RawConfigParser::read_dict(snakehead::dict<snakehead::str, snakehead::dict<
             SNK_PASS
             sections_added.add(section);
             {
-                auto&& snk_held_62 = keys.items();
-                snakehead::shadow::root<7>(snk_roots_, snk_held_62);
-                for (auto snk_held_61 : snk_held_62) {
-                    snakehead::shadow::root<8>(snk_roots_, snk_held_61);
-                    auto& [name, value] = snk_held_61;
+                auto&& snk_held_60 = keys.items();
+                snakehead::shadow::root<7>(snk_roots_, snk_held_60);
+                for (auto snk_held_59 : snk_held_60) {
+                    snakehead::shadow::root<8>(snk_roots_, snk_held_59);
+                    auto& [name, value] = snk_held_59;
                     snakehead::str key = optionxform(name);
                     snakehead::shadow::root<9>(snk_roots_, key);
                     if (_strict && added.contains(std::pair<snakehead::str,
                                                   snakehead::str>{section, key})) {
                         // L591: raise DuplicateOptionError(section, key, source)
-                        SNK_RAISE(snakehead::init_rooted(snakehead::make<DuplicateOptionError>(), section, key, std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, source}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<1>}),
-                                  591);
+                        DuplicateOptionError* duplicateoptionerror_1 = snakehead::init_rooted(snakehead::make<DuplicateOptionError>(),
+                                                                                              section,
+                                                                                              key,
+                                                                                              std::variant<snakehead::str,
+                                                                                              std::monostate>{std::in_place_index<0>, source},
+                                                                                              std::variant<snakehead::Int,
+                                                                                              std::monostate>{std::in_place_index<1>});
+                        SNK_CHECK(591);
+                        SNK_RAISE(duplicateoptionerror_1, 591);
                     }
                     added.add(std::pair<snakehead::str, snakehead::str>{section, key});
                     set(std::variant<snakehead::str,
@@ -2554,8 +2673,10 @@ void RawConfigParser::read_dict(snakehead::dict<snakehead::str, snakehead::dict<
                     SNK_CHECK(593);
                 }
             }
+            SNK_CHECK(588);
         }
     }
+    SNK_CHECK(578);
 }
 
 // L595: def _maps(self, section: str, vars: dict[str, str] | None) -> "list[dict[str, str | None]]":
@@ -2579,7 +2700,10 @@ snakehead::list<snakehead::dict<snakehead::str, std::variant<snakehead::str, std
     snakehead::shadow::root<3>(snk_roots_, found);
     if (_sections.contains(section)) {
         snakehead::shadow::root<1>(snk_roots_, section);
-        snakehead::shadow::root<3>(snk_roots_, found = _sections[section]);
+        // L599: found = self._sections[section]
+        snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> item_1 = snakehead::unfilled<snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>>>();
+        SNK_REQUIRE(_sections.item(section, item_1), 599);
+        snakehead::shadow::root<3>(snk_roots_, found = item_1);
     } else {
         snakehead::shadow::root<1>(snk_roots_, section);
         if (section != default_section) {
@@ -2594,18 +2718,19 @@ snakehead::list<snakehead::dict<snakehead::str, std::variant<snakehead::str, std
         snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> given;
         snakehead::shadow::root<5>(snk_roots_, given);
         {
-            auto&& snk_held_64 = (*std::get_if<0>(&vars)).items();
-            snakehead::shadow::root<6>(snk_roots_, snk_held_64);
+            auto&& snk_held_62 = (*std::get_if<0>(&vars)).items();
+            snakehead::shadow::root<6>(snk_roots_, snk_held_62);
             snakehead::shadow::root<2>(snk_roots_, vars);
-            for (auto snk_held_63 : snk_held_64) {
-                snakehead::shadow::root<7>(snk_roots_, snk_held_63);
-                auto& [key, value] = snk_held_63;
+            for (auto snk_held_61 : snk_held_62) {
+                snakehead::shadow::root<7>(snk_roots_, snk_held_61);
+                auto& [key, value] = snk_held_61;
                 // L606: given[self.optionxform(key)] = value
                 snakehead::str optionxform_1 = optionxform(key);
                 given.set(optionxform_1, std::variant<snakehead::str,
                           std::monostate>{std::in_place_index<0>, value});
             }
         }
+        SNK_CHECK(605);
         maps.append(given);
     }
     maps.append(found);
@@ -2616,6 +2741,7 @@ snakehead::list<snakehead::dict<snakehead::str, std::variant<snakehead::str, std
 // L612: def _merged(self, section: str) -> "dict[str, str | None]":
 snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> RawConfigParser::_merged(snakehead::str section)
 {
+    SNK_LIB_FRAME(snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>>);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(section), snakehead::dict<snakehead::str,
               std::variant<snakehead::str, std::monostate>>);
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -2624,7 +2750,10 @@ snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> Ra
     snakehead::shadow::root<2>(snk_roots_, merged);
     if (_sections.contains(section)) {
         snakehead::shadow::root<1>(snk_roots_, section);
-        merged.update(_sections[section]);
+        // L615: merged.update(self._sections[section])
+        snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> item_1 = snakehead::unfilled<snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>>>();
+        SNK_REQUIRE(_sections.item(section, item_1), 615);
+        merged.update(item_1);
     } else {
         snakehead::shadow::root<1>(snk_roots_, section);
     }
@@ -2671,7 +2800,10 @@ snakehead::str RawConfigParser::_raw(snakehead::str section, snakehead::str opti
         snakehead::shadow::root<6>(snk_roots_, mapping);
         if (mapping.contains(name)) {
             snakehead::shadow::root<4>(snk_roots_, name);
-            std::variant<snakehead::str, std::monostate> value = mapping[name];
+            // L625: value = mapping[name]
+            std::variant<snakehead::str, std::monostate> item_1{};
+            SNK_REQUIRE(mapping.item(name, item_1), 625);
+            std::variant<snakehead::str, std::monostate> value = item_1;
             snakehead::shadow::root<7>(snk_roots_, value);
             return value.index() == 1 ? fallback : *std::get_if<0>(&value);
         } else {
@@ -2722,14 +2854,17 @@ std::variant<snakehead::str, std::monostate> RawConfigParser::get(snakehead::str
     snakehead::str name = optionxform(option);
     snakehead::shadow::root<6>(snk_roots_, name);
     {
-        auto&& snk_held_65 = maps;
-        snakehead::shadow::root<7>(snk_roots_, snk_held_65);
+        auto&& snk_held_63 = maps;
+        snakehead::shadow::root<7>(snk_roots_, snk_held_63);
         for (snakehead::dict<snakehead::str, std::variant<snakehead::str,
-             std::monostate>> mapping : snk_held_65) {
+             std::monostate>> mapping : snk_held_63) {
             snakehead::shadow::root<8>(snk_roots_, mapping);
             if (mapping.contains(name)) {
                 snakehead::shadow::root<6>(snk_roots_, name);
-                std::variant<snakehead::str, std::monostate> value = mapping[name];
+                // L648: value = mapping[name]
+                std::variant<snakehead::str, std::monostate> item_1{};
+                SNK_REQUIRE(mapping.item(name, item_1), 648);
+                std::variant<snakehead::str, std::monostate> value = item_1;
                 snakehead::shadow::root<9>(snk_roots_, value);
                 if (value.index() == 1) {
                     // L650: raise TypeError(f"option {name!r} in section {section!r} has no value")
@@ -2775,7 +2910,6 @@ std::variant<snakehead::Int, std::monostate> RawConfigParser::getint(snakehead::
     SNK_LIB_FRAME(std::variant<snakehead::Int, std::monostate>);
     // L668: if fallback is not None and self._missing(section, option, vars):
     //           return fallback
-    bool and_1 = fallback.index() != 1;
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(section), decltype(option), decltype(vars),
               decltype(fallback));
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -2783,13 +2917,12 @@ std::variant<snakehead::Int, std::monostate> RawConfigParser::getint(snakehead::
     snakehead::shadow::root<2>(snk_roots_, option);
     snakehead::shadow::root<3>(snk_roots_, vars);
     snakehead::shadow::root<4>(snk_roots_, fallback);
-    if (and_1) {
+    if (fallback.index() != 1) {
         bool _missing_1 = _missing(section, option, vars);
         SNK_CHECK(668);
-        and_1 = _missing_1;
-    }
-    if (and_1) {
-        return fallback;
+        if (_missing_1) {
+            return fallback;
+        }
     }
     snakehead::shadow::unroot<4>(snk_roots_);
     // L670: return int(self.get(section, option, raw=raw, vars=vars))
@@ -2861,20 +2994,18 @@ double RawConfigParser::getfloat(snakehead::str section, snakehead::str option, 
     SNK_LIB_FRAME(double);
     // L689: if fallback is not None and self._missing(section, option, vars):
     //           return fallback
-    bool and_1 = fallback.index() != 1;
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(section), decltype(option),
               decltype(vars));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, section);
     snakehead::shadow::root<2>(snk_roots_, option);
     snakehead::shadow::root<3>(snk_roots_, vars);
-    if (and_1) {
+    if (fallback.index() != 1) {
         bool _missing_1 = _missing(section, option, vars);
         SNK_CHECK(689);
-        and_1 = _missing_1;
-    }
-    if (and_1) {
-        return *std::get_if<0>(&fallback);
+        if (_missing_1) {
+            return *std::get_if<0>(&fallback);
+        }
     }
     // L691: return float(self.get(section, option, raw=raw, vars=vars))
     std::variant<snakehead::str, std::monostate> get_1 = get(section, option, raw, vars,
@@ -2899,20 +3030,18 @@ bool RawConfigParser::getboolean(snakehead::str section, snakehead::str option, 
     SNK_LIB_FRAME(bool);
     // L701: if fallback is not None and self._missing(section, option, vars):
     //           return fallback
-    bool and_1 = fallback.index() != 1;
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(section), decltype(option),
               decltype(vars));
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, section);
     snakehead::shadow::root<2>(snk_roots_, option);
     snakehead::shadow::root<3>(snk_roots_, vars);
-    if (and_1) {
+    if (fallback.index() != 1) {
         bool _missing_1 = _missing(section, option, vars);
         SNK_CHECK(701);
-        and_1 = _missing_1;
-    }
-    if (and_1) {
-        return *std::get_if<0>(&fallback);
+        if (_missing_1) {
+            return *std::get_if<0>(&fallback);
+        }
     }
     // L703: return self._convert_to_boolean(self.get(section, option, raw=raw, vars=vars))
     std::variant<snakehead::str, std::monostate> get_1 = get(section, option, raw, vars,
@@ -2960,24 +3089,28 @@ snakehead::list<std::pair<snakehead::str, snakehead::str>> RawConfigParser::item
     snakehead::shadow::root<4>(snk_roots_, orig_keys);
     if (vars.index() != 1) {
         {
-            auto&& snk_held_67 = (*std::get_if<0>(&vars)).items();
-            snakehead::shadow::root<5>(snk_roots_, snk_held_67);
+            auto&& snk_held_65 = (*std::get_if<0>(&vars)).items();
+            snakehead::shadow::root<5>(snk_roots_, snk_held_65);
             snakehead::shadow::root<2>(snk_roots_, vars);
-            for (auto snk_held_66 : snk_held_67) {
-                snakehead::shadow::root<6>(snk_roots_, snk_held_66);
-                auto& [key, value] = snk_held_66;
+            for (auto snk_held_64 : snk_held_65) {
+                snakehead::shadow::root<6>(snk_roots_, snk_held_64);
+                auto& [key, value] = snk_held_64;
                 // L713: d[self.optionxform(key)] = value
                 snakehead::str optionxform_1 = optionxform(key);
                 d.set(optionxform_1, std::variant<snakehead::str,
                       std::monostate>{std::in_place_index<0>, value});
             }
         }
+        SNK_CHECK(712);
     }
     snakehead::list<std::pair<snakehead::str, snakehead::str>> pairs;
     snakehead::shadow::root<7>(snk_roots_, pairs);
     for (snakehead::str option : orig_keys) {
         snakehead::shadow::root<8>(snk_roots_, option);
-        std::variant<snakehead::str, std::monostate> found = d[option];
+        // L716: found = d[option]
+        std::variant<snakehead::str, std::monostate> item_1{};
+        SNK_REQUIRE(d.item(option, item_1), 716);
+        std::variant<snakehead::str, std::monostate> found = item_1;
         snakehead::shadow::root<9>(snk_roots_, found);
         if (found.index() == 1) {
             // L718: raise TypeError(f"option {option!r} in section {section!r} has no value")
@@ -3011,9 +3144,9 @@ std::pair<snakehead::str, SectionProxy*> RawConfigParser::popitem()
     SNK_ROOTS(snakehead::ctx(), decltype(this), snakehead::shadow::ErasedWide, SectionProxy*);
     snakehead::shadow::root<0>(snk_roots_, this);
     {
-        auto&& snk_held_68 = sections();
-        snakehead::shadow::root<1>(snk_roots_, snk_held_68);
-        for (snakehead::str key : snk_held_68) {
+        auto&& snk_held_66 = sections();
+        snakehead::shadow::root<1>(snk_roots_, snk_held_66);
+        for (snakehead::str key : snk_held_66) {
             SectionProxy* value = snk_u_ZuZugetitem_Zu(key);
             snakehead::shadow::root<2>(snk_roots_, value);
             SNK_CHECK(727);
@@ -3031,8 +3164,9 @@ std::pair<snakehead::str, SectionProxy*> RawConfigParser::popitem()
 bool RawConfigParser::has_option(std::variant<snakehead::str, std::monostate> section,
                                  snakehead::str option)
 {
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(section), decltype(option),
-              snakehead::str);
+    SNK_LIB_FRAME(bool);
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(section), decltype(option), snakehead::str,
+              snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>>);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, section);
     snakehead::shadow::root<2>(snk_roots_, option);
@@ -3053,7 +3187,13 @@ bool RawConfigParser::has_option(std::variant<snakehead::str, std::monostate> se
     snakehead::str name = optionxform(option);
     snakehead::shadow::root<3>(snk_roots_, name);
     snakehead::shadow::unroot<2>(snk_roots_);
-    return _sections[*std::get_if<0>(&section)].contains(name) || _defaults.contains(name);
+    // L739: return name in self._sections[section] or name in self._defaults
+    snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> item_1 = snakehead::unfilled<snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>>>();
+    SNK_REQUIRE(_sections.item(*std::get_if<0>(&section), item_1), 739);
+    snakehead::shadow::root<4>(snk_roots_, item_1);
+    snakehead::shadow::root<1>(snk_roots_, section);
+    snakehead::shadow::unroot<1>(snk_roots_);
+    return item_1.contains(name) || _defaults.contains(name);
 }
 
 // L741: def set(self, section: str | None, option: str, value: str | None = None) -> None:
@@ -3105,12 +3245,13 @@ void RawConfigParser::set(std::variant<snakehead::str, std::monostate> section,
         snakehead::shadow::root<1>(snk_roots_, section);
     }
     // L750: self._sections[section][self.optionxform(option)] = value
-    snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> snk_u_1 = _sections[*std::get_if<0>(&section)];
-    snakehead::shadow::root<5>(snk_roots_, snk_u_1);
+    snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> item_1 = snakehead::unfilled<snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>>>();
+    SNK_REQUIRE(_sections.item(*std::get_if<0>(&section), item_1), 750);
+    snakehead::shadow::root<5>(snk_roots_, item_1);
     snakehead::shadow::root<1>(snk_roots_, section);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::str optionxform_2 = optionxform(option);
-    snk_u_1.set(optionxform_2, value);
+    item_1.set(optionxform_2, value);
 }
 
 // L752: def write(self, fp: TextIO, space_around_delimiters: bool = True) -> None:
@@ -3118,7 +3259,10 @@ void RawConfigParser::set(std::variant<snakehead::str, std::monostate> section,
 void RawConfigParser::write(::snk::io::TextIOBase* fp, bool space_around_delimiters)
 {
     SNK_LIB_FRAME(void);
-    snakehead::str d = _delimiters[0];
+    // L754: d = self._delimiters[0]
+    snakehead::str item_1{};
+    SNK_REQUIRE(_delimiters.item(0, item_1), 754);
+    snakehead::str d = item_1;
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(fp), snakehead::str,
               snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, this);
@@ -3133,15 +3277,16 @@ void RawConfigParser::write(::snk::io::TextIOBase* fp, bool space_around_delimit
         SNK_CHECK(758);
     }
     {
-        auto&& snk_held_70 = _sections.items();
-        snakehead::shadow::root<3>(snk_roots_, snk_held_70);
-        for (auto snk_held_69 : snk_held_70) {
-            snakehead::shadow::root<4>(snk_roots_, snk_held_69);
-            auto& [section, options] = snk_held_69;
+        auto&& snk_held_68 = _sections.items();
+        snakehead::shadow::root<3>(snk_roots_, snk_held_68);
+        for (auto snk_held_67 : snk_held_68) {
+            snakehead::shadow::root<4>(snk_roots_, snk_held_67);
+            auto& [section, options] = snk_held_67;
             _write_section(fp, section, options, d);
             SNK_CHECK(760);
         }
     }
+    SNK_CHECK(759);
 }
 
 // L762: def _write_section(self, fp: TextIO, section_name: str, options: "dict[str, str | None]", delimiter: str) -> None:
@@ -3162,11 +3307,11 @@ void RawConfigParser::_write_section(::snk::io::TextIOBase* fp, snakehead::str s
     snakehead::shadow::root<2>(snk_roots_, section_name);
     SNK_CHECK(763);
     {
-        auto&& snk_held_72 = options.items();
-        snakehead::shadow::root<5>(snk_roots_, snk_held_72);
-        for (auto snk_held_71 : snk_held_72) {
-            snakehead::shadow::root<6>(snk_roots_, snk_held_71);
-            auto& [key, value] = snk_held_71;
+        auto&& snk_held_70 = options.items();
+        snakehead::shadow::root<5>(snk_roots_, snk_held_70);
+        for (auto snk_held_69 : snk_held_70) {
+            snakehead::shadow::root<6>(snk_roots_, snk_held_69);
+            auto& [key, value] = snk_held_69;
             _validate_key_contents(key);
             SNK_CHECK(765);
             snakehead::str text = "";
@@ -3185,6 +3330,7 @@ void RawConfigParser::_write_section(::snk::io::TextIOBase* fp, snakehead::str s
     }
     snakehead::shadow::unroot<4>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(764);
     fp->write("\n");
     SNK_CHECK(772);
 }
@@ -3210,7 +3356,10 @@ bool RawConfigParser::remove_option(snakehead::str section, snakehead::str optio
         } else {
             snakehead::shadow::root<1>(snk_roots_, section);
         }
-        snakehead::shadow::root<3>(snk_roots_, sectdict = _sections[section]);
+        // L780: sectdict = self._sections[section]
+        snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> item_1 = snakehead::unfilled<snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>>>();
+        SNK_REQUIRE(_sections.item(section, item_1), 780);
+        snakehead::shadow::root<3>(snk_roots_, sectdict = item_1);
     }
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::str name = optionxform(option);
@@ -3249,7 +3398,10 @@ SectionProxy* RawConfigParser::snk_u_ZuZugetitem_Zu(snakehead::str key)
         // L797: raise KeyError(key)
         SNK_RAISE(snakehead::exception_with<snakehead::KeyError>(snakehead::box(key)), 797);
     }
-    return _proxies[key];
+    // L798: return self._proxies[key]
+    SectionProxy* item_1 = nullptr;
+    SNK_REQUIRE(_proxies.item(key, item_1), 798);
+    return item_1;
 }
 
 // L800: def __setitem__(self, key: str, value: dict[str, str]) -> None:
@@ -3257,7 +3409,8 @@ void RawConfigParser::snk_u_ZuZusetitem_Zu(snakehead::str key, snakehead::dict<s
                                            snakehead::str> value)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(key), decltype(value));
+    SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(key), decltype(value),
+              snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>>);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, key);
     snakehead::shadow::root<2>(snk_roots_, value);
@@ -3265,7 +3418,12 @@ void RawConfigParser::snk_u_ZuZusetitem_Zu(snakehead::str key, snakehead::dict<s
         _defaults.clear();
     } else if (_sections.contains(key)) {
         snakehead::shadow::root<1>(snk_roots_, key);
-        _sections[key].clear();
+        // L804: self._sections[key].clear()
+        snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> item_1 = snakehead::unfilled<snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>>>();
+        SNK_REQUIRE(_sections.item(key, item_1), 804);
+        snakehead::shadow::root<3>(snk_roots_, item_1);
+        item_1.clear();
+        snakehead::shadow::unroot<3>(snk_roots_);
     } else {
         snakehead::shadow::root<1>(snk_roots_, key);
     }
@@ -3379,11 +3537,15 @@ snakehead::list<ParsingError*> RawConfigParser::_read_inner(snakehead::list<snak
               std::variant<snakehead::str, std::monostate>, snakehead::str, snakehead::Int,
               snakehead::str, snakehead::str, snakehead::str, snakehead::str,
               std::variant<snakehead::dict<snakehead::str, snakehead::list<snakehead::str>>,
-              std::monostate>, ::snk::re::Match<snakehead::str>*, snakehead::Int, snakehead::Int,
+              std::monostate>, snakehead::list<snakehead::str>, ::snk::re::Match<snakehead::str>*,
+              snakehead::Int, snakehead::Int, snakehead::list<snakehead::str>,
               ::snk::re::Match<snakehead::str>*, std::variant<snakehead::str, std::monostate>,
               snakehead::str, ::snk::re::Match<snakehead::str>*, std::variant<snakehead::str,
               std::monostate>, std::variant<snakehead::str, std::monostate>,
-              snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>>);
+              snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>>,
+              snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>>,
+              snakehead::dict<snakehead::str, snakehead::list<snakehead::str>>,
+              snakehead::dict<snakehead::str, snakehead::list<snakehead::str>>);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, lines);
     snakehead::shadow::root<2>(snk_roots_, fpname);
@@ -3419,8 +3581,13 @@ snakehead::list<ParsingError*> RawConfigParser::_read_inner(snakehead::list<snak
                     if (values.index() != 1 && (*std::get_if<0>(&values)).contains(optname)) {
                         snakehead::shadow::root<8>(snk_roots_, optname);
                         snakehead::shadow::root<14>(snk_roots_, values);
-                        (*std::get_if<0>(&values))[optname].append("");
+                        // L862: values[optname].append("")  # newlines added at join
+                        snakehead::list<snakehead::str> item_1 = snakehead::unfilled<snakehead::list<snakehead::str>>();
+                        SNK_REQUIRE((*std::get_if<0>(&values)).item(optname, item_1), 862);
+                        snakehead::shadow::root<15>(snk_roots_, item_1);
                         snakehead::shadow::root<14>(snk_roots_, values);
+                        item_1.append("");
+                        snakehead::shadow::unroot<15>(snk_roots_);
                     } else {
                         snakehead::shadow::root<8>(snk_roots_, optname);
                         snakehead::shadow::root<14>(snk_roots_, values);
@@ -3435,21 +3602,21 @@ snakehead::list<ParsingError*> RawConfigParser::_read_inner(snakehead::list<snak
         snakehead::shadow::unroot<11>(snk_roots_);
         ::snk::re::Match<snakehead::str>* first = ::snk::configparser::NONSPACE_->search(line, 0,
                                                                                          std::int64_t{4611686018427387903});
-        snakehead::shadow::root<15>(snk_roots_, first);
+        snakehead::shadow::root<16>(snk_roots_, first);
         SNK_CHECK(866);
         // L867: cur_indent = first.start() if first is not None else 0
         snakehead::Int value_1;
-        snakehead::shadow::root<16>(snk_roots_, value_1);
+        snakehead::shadow::root<17>(snk_roots_, value_1);
         if (first != nullptr) {
             snakehead::Int start_1 = first->start(std::variant<snakehead::Int,
                                                   snakehead::str>{std::in_place_index<0>, 0});
             SNK_CHECK(867);
-            snakehead::shadow::root<16>(snk_roots_, value_1 = start_1);
+            snakehead::shadow::root<17>(snk_roots_, value_1 = start_1);
         } else {
-            snakehead::shadow::root<16>(snk_roots_, value_1 = snakehead::Int(0));
+            snakehead::shadow::root<17>(snk_roots_, value_1 = snakehead::Int(0));
         }
         snakehead::Int cur_indent = value_1;
-        snakehead::shadow::root<17>(snk_roots_, cur_indent);
+        snakehead::shadow::root<18>(snk_roots_, cur_indent);
         if (sectname.index() != 1 && snakehead::len(optname) != 0 && cur_indent > indent_level) {
             snakehead::shadow::root<14>(snk_roots_,
                                         values = parsed.get_or_none(*std::get_if<0>(&sectname)));
@@ -3468,15 +3635,20 @@ snakehead::list<ParsingError*> RawConfigParser::_read_inner(snakehead::list<snak
                 snakehead::shadow::root<8>(snk_roots_, optname);
                 snakehead::shadow::root<14>(snk_roots_, values);
             }
-            (*std::get_if<0>(&values))[optname].append(clean);
+            // L872: values[optname].append(clean)
+            snakehead::list<snakehead::str> item_2 = snakehead::unfilled<snakehead::list<snakehead::str>>();
+            SNK_REQUIRE((*std::get_if<0>(&values)).item(optname, item_2), 872);
+            snakehead::shadow::root<19>(snk_roots_, item_2);
             snakehead::shadow::root<14>(snk_roots_, values);
+            item_2.append(clean);
+            snakehead::shadow::unroot<19>(snk_roots_);
             continue;
         }
         snakehead::shadow::unroot<14>(snk_roots_);
         snakehead::shadow::root<9>(snk_roots_, indent_level = cur_indent);
         ::snk::re::Match<snakehead::str>* header = SECTCRE->match(clean, 0,
                                                                   std::int64_t{4611686018427387903});
-        snakehead::shadow::root<18>(snk_roots_, header);
+        snakehead::shadow::root<20>(snk_roots_, header);
         SNK_CHECK(875);
         if (header == nullptr && sectname.index() == 1) {
             // L877: raise MissingSectionHeaderError(fpname, lineno, line)
@@ -3490,19 +3662,26 @@ snakehead::list<ParsingError*> RawConfigParser::_read_inner(snakehead::list<snak
         if (header != nullptr) {
             std::variant<snakehead::str, std::monostate> found = header->group(std::variant<snakehead::Int,
                                                                                snakehead::str>{std::in_place_index<1>, "header"});
-            snakehead::shadow::root<19>(snk_roots_, found);
+            snakehead::shadow::root<21>(snk_roots_, found);
             SNK_CHECK(879);
             snakehead::shadow::root<7>(snk_roots_, sectname = std::variant<snakehead::str,
                                        std::monostate>{std::in_place_index<0>, found.index() == 1 ? "" : *std::get_if<0>(&found)});
-            snakehead::shadow::root<19>(snk_roots_, found);
-            snakehead::shadow::unroot<19>(snk_roots_);
+            snakehead::shadow::root<21>(snk_roots_, found);
+            snakehead::shadow::unroot<21>(snk_roots_);
             if (_sections.contains(*std::get_if<0>(&sectname))) {
                 snakehead::shadow::root<7>(snk_roots_, sectname);
                 if (_strict && sections_added.contains(*std::get_if<0>(&sectname))) {
                     snakehead::shadow::root<7>(snk_roots_, sectname);
                     // L883: raise DuplicateSectionError(sectname, fpname, lineno)
-                    SNK_RAISE(snakehead::init_rooted(snakehead::make<DuplicateSectionError>(), *std::get_if<0>(&sectname), std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, fpname}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, lineno}),
-                              883);
+                    DuplicateSectionError* duplicatesectionerror_1 = snakehead::init_rooted(snakehead::make<DuplicateSectionError>(),
+                                                                                            *std::get_if<0>(&sectname),
+                                                                                            std::variant<snakehead::str,
+                                                                                            std::monostate>{std::in_place_index<0>, fpname},
+                                                                                            std::variant<snakehead::Int,
+                                                                                            std::monostate>{std::in_place_index<0>, lineno});
+                    snakehead::shadow::root<7>(snk_roots_, sectname);
+                    SNK_CHECK(883);
+                    SNK_RAISE(duplicatesectionerror_1, 883);
                 } else {
                     snakehead::shadow::root<7>(snk_roots_, sectname);
                 }
@@ -3528,11 +3707,11 @@ snakehead::list<ParsingError*> RawConfigParser::_read_inner(snakehead::list<snak
             continue;
         }
         snakehead::str section = sectname.index() == 1 ? "" : *std::get_if<0>(&sectname);
-        snakehead::shadow::root<20>(snk_roots_, section);
+        snakehead::shadow::root<22>(snk_roots_, section);
         snakehead::shadow::root<7>(snk_roots_, sectname);
         ::snk::re::Match<snakehead::str>* mo = _optcre->match(clean, 0,
                                                               std::int64_t{4611686018427387903});
-        snakehead::shadow::root<21>(snk_roots_, mo);
+        snakehead::shadow::root<23>(snk_roots_, mo);
         snakehead::shadow::unroot<13>(snk_roots_);
         SNK_CHECK(892);
         if (mo == nullptr) {
@@ -3548,14 +3727,14 @@ snakehead::list<ParsingError*> RawConfigParser::_read_inner(snakehead::list<snak
         }
         std::variant<snakehead::str, std::monostate> name = mo->group(std::variant<snakehead::Int,
                                                                       snakehead::str>{std::in_place_index<1>, "option"});
-        snakehead::shadow::root<22>(snk_roots_, name);
+        snakehead::shadow::root<24>(snk_roots_, name);
         SNK_CHECK(896);
         std::variant<snakehead::str, std::monostate> optval = mo->group(std::variant<snakehead::Int,
                                                                         snakehead::str>{std::in_place_index<1>, "value"});
-        snakehead::shadow::root<23>(snk_roots_, optval);
+        snakehead::shadow::root<25>(snk_roots_, optval);
         SNK_CHECK(897);
         if (!(name.index() != 1 && snakehead::len(*std::get_if<0>(&name)) != 0)) {
-            snakehead::shadow::root<22>(snk_roots_, name);
+            snakehead::shadow::root<24>(snk_roots_, name);
             // L899: errors.append(ParsingError(fpname, lineno, line))
             ParsingError* parsingerror_2 = snakehead::init_rooted(snakehead::make<ParsingError>(),
                                                                   fpname,
@@ -3565,51 +3744,85 @@ snakehead::list<ParsingError*> RawConfigParser::_read_inner(snakehead::list<snak
             SNK_CHECK(899);
             errors.append(parsingerror_2);
         } else {
-            snakehead::shadow::root<22>(snk_roots_, name);
+            snakehead::shadow::root<24>(snk_roots_, name);
         }
         snakehead::shadow::root<8>(snk_roots_,
                                    optname = optionxform(name.index() == 1 ? "" : (*std::get_if<0>(&name)).rstrip()));
-        snakehead::shadow::root<22>(snk_roots_, name);
-        snakehead::shadow::unroot<22>(snk_roots_);
+        snakehead::shadow::root<24>(snk_roots_, name);
+        snakehead::shadow::unroot<24>(snk_roots_);
         if (_strict && elements_added.contains(std::pair<snakehead::str,
                                                snakehead::str>{section, optname})) {
             // L902: raise DuplicateOptionError(section, optname, fpname, lineno)
-            SNK_RAISE(snakehead::init_rooted(snakehead::make<DuplicateOptionError>(), section, optname, std::variant<snakehead::str, std::monostate>{std::in_place_index<0>, fpname}, std::variant<snakehead::Int, std::monostate>{std::in_place_index<0>, lineno}),
-                      902);
+            DuplicateOptionError* duplicateoptionerror_1 = snakehead::init_rooted(snakehead::make<DuplicateOptionError>(),
+                                                                                  section, optname,
+                                                                                  std::variant<snakehead::str,
+                                                                                  std::monostate>{std::in_place_index<0>, fpname},
+                                                                                  std::variant<snakehead::Int,
+                                                                                  std::monostate>{std::in_place_index<0>, lineno});
+            SNK_CHECK(902);
+            SNK_RAISE(duplicateoptionerror_1, 902);
         }
         elements_added.add(std::pair<snakehead::str, snakehead::str>{section, optname});
-        snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> store = section == default_section ? _defaults : _sections[section];
-        snakehead::shadow::root<24>(snk_roots_, store);
+        // L904: store = self._defaults if section == self.default_section else self._sections[section]
+        snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> value_2 = snakehead::unset<snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>>>();
+        snakehead::shadow::root<26>(snk_roots_, value_2);
+        if (section == default_section) {
+            snakehead::shadow::root<26>(snk_roots_, value_2 = _defaults);
+        } else {
+            snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> item_3 = snakehead::unfilled<snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>>>();
+            SNK_REQUIRE(_sections.item(section, item_3), 904);
+            snakehead::shadow::root<26>(snk_roots_, value_2 = item_3);
+        }
+        snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> store = value_2;
+        snakehead::shadow::root<27>(snk_roots_, store);
+        snakehead::shadow::unroot<26>(snk_roots_);
         if (optval.index() != 1) {
             store.set(optname, std::variant<snakehead::str,
                       std::monostate>{std::in_place_index<0>, ""});
             if (!parsed.contains(section)) {
-                snakehead::shadow::root<20>(snk_roots_, section);
+                snakehead::shadow::root<22>(snk_roots_, section);
                 parsed.set(section, snakehead::dict<snakehead::str,
                            snakehead::list<snakehead::str>>());
             } else {
-                snakehead::shadow::root<20>(snk_roots_, section);
+                snakehead::shadow::root<22>(snk_roots_, section);
             }
-            parsed[section].set(optname,
-                                snakehead::list<snakehead::str>{(*std::get_if<0>(&optval)).strip()});
-            snakehead::shadow::root<23>(snk_roots_, optval);
+            // L909: parsed[section][optname] = [optval.strip()]
+            snakehead::list<snakehead::str> snk_u = snakehead::list<snakehead::str>{(*std::get_if<0>(&optval)).strip()};
+            snakehead::shadow::root<25>(snk_roots_, optval);
+            snakehead::dict<snakehead::str, snakehead::list<snakehead::str>> item_4 = snakehead::unfilled<snakehead::dict<snakehead::str, snakehead::list<snakehead::str>>>();
+            SNK_REQUIRE(parsed.item(section, item_4), 909);
+            item_4.set(optname, snk_u);
         } else {
             store.set(optname, std::variant<snakehead::str,
                       std::monostate>{std::in_place_index<1>});
-            if (parsed.contains(section) && parsed[section].contains(optname)) {
-                snakehead::shadow::root<8>(snk_roots_, optname);
-                snakehead::shadow::root<20>(snk_roots_, section);
-                parsed[section].erase(optname);
-                snakehead::shadow::root<8>(snk_roots_, optname);
-                SNK_CHECK(913);
+            // L912: if section in parsed and optname in parsed[section]:
+            //           del parsed[section][optname]
+            if (parsed.contains(section)) {
+                snakehead::shadow::root<22>(snk_roots_, section);
+                snakehead::dict<snakehead::str, snakehead::list<snakehead::str>> item_5 = snakehead::unfilled<snakehead::dict<snakehead::str, snakehead::list<snakehead::str>>>();
+                SNK_REQUIRE(parsed.item(section, item_5), 912);
+                snakehead::shadow::root<28>(snk_roots_, item_5);
+                if (item_5.contains(optname)) {
+                    snakehead::shadow::root<8>(snk_roots_, optname);
+                    // L913: del parsed[section][optname]
+                    snakehead::dict<snakehead::str, snakehead::list<snakehead::str>> item_6 = snakehead::unfilled<snakehead::dict<snakehead::str, snakehead::list<snakehead::str>>>();
+                    SNK_REQUIRE(parsed.item(section, item_6), 913);
+                    snakehead::shadow::root<29>(snk_roots_, item_6);
+                    item_6.erase(optname);
+                    snakehead::shadow::root<8>(snk_roots_, optname);
+                    snakehead::shadow::unroot<29>(snk_roots_);
+                    SNK_CHECK(913);
+                } else {
+                    snakehead::shadow::root<8>(snk_roots_, optname);
+                }
+                snakehead::shadow::unroot<28>(snk_roots_);
             } else {
-                snakehead::shadow::root<8>(snk_roots_, optname);
-                snakehead::shadow::root<20>(snk_roots_, section);
+                snakehead::shadow::root<22>(snk_roots_, section);
             }
         }
-        snakehead::shadow::unroot<23>(snk_roots_);
-        snakehead::shadow::unroot<20>(snk_roots_);
-        snakehead::shadow::unroot<24>(snk_roots_);
+        snakehead::shadow::unroot<25>(snk_roots_);
+        snakehead::shadow::unroot<22>(snk_roots_);
+        snakehead::shadow::unroot<27>(snk_roots_);
     }
     return errors;
 }
@@ -3619,34 +3832,49 @@ void RawConfigParser::_join_multiline_values(snakehead::dict<snakehead::str,
                                              snakehead::dict<snakehead::str,
                                              snakehead::list<snakehead::str>>> parsed)
 {
+    SNK_LIB_FRAME(void);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(parsed), snakehead::shadow::ErasedWide,
               snakehead::shadow::ErasedWide, snakehead::dict<snakehead::str,
+              std::variant<snakehead::str, std::monostate>>, snakehead::dict<snakehead::str,
               std::variant<snakehead::str, std::monostate>>, snakehead::shadow::ErasedWide,
               snakehead::shadow::ErasedWide);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, parsed);
     {
-        auto&& snk_held_74 = parsed.items();
-        snakehead::shadow::root<2>(snk_roots_, snk_held_74);
-        for (auto snk_held_73 : snk_held_74) {
-            snakehead::shadow::root<3>(snk_roots_, snk_held_73);
-            auto& [section, options] = snk_held_73;
-            snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> store = section == default_section ? _defaults : _sections[section];
-            snakehead::shadow::root<4>(snk_roots_, store);
+        auto&& snk_held_72 = parsed.items();
+        snakehead::shadow::root<2>(snk_roots_, snk_held_72);
+        for (auto snk_held_71 : snk_held_72) {
+            snakehead::shadow::root<3>(snk_roots_, snk_held_71);
+            auto& [section, options] = snk_held_71;
+            // L918: store = self._defaults if section == self.default_section else self._sections[section]
+            snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> value_1 = snakehead::unset<snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>>>();
+            snakehead::shadow::root<4>(snk_roots_, value_1);
+            if (section == default_section) {
+                snakehead::shadow::root<4>(snk_roots_, value_1 = _defaults);
+            } else {
+                snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> item_1 = snakehead::unfilled<snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>>>();
+                SNK_REQUIRE(_sections.item(section, item_1), 918);
+                snakehead::shadow::root<4>(snk_roots_, value_1 = item_1);
+            }
+            snakehead::dict<snakehead::str, std::variant<snakehead::str, std::monostate>> store = value_1;
+            snakehead::shadow::root<5>(snk_roots_, store);
+            snakehead::shadow::unroot<4>(snk_roots_);
             {
-                auto&& snk_held_76 = options.items();
-                snakehead::shadow::root<5>(snk_roots_, snk_held_76);
-                for (auto snk_held_75 : snk_held_76) {
-                    snakehead::shadow::root<6>(snk_roots_, snk_held_75);
-                    auto& [name, lines] = snk_held_75;
+                auto&& snk_held_74 = options.items();
+                snakehead::shadow::root<6>(snk_roots_, snk_held_74);
+                for (auto snk_held_73 : snk_held_74) {
+                    snakehead::shadow::root<7>(snk_roots_, snk_held_73);
+                    auto& [name, lines] = snk_held_73;
                     snakehead::str value = snakehead::str("\n").join(lines).rstrip();
                     store.set(name, std::variant<snakehead::str,
                               std::monostate>{std::in_place_index<0>, _interpolation->before_read(this, section, name, value)});
                 }
             }
-            snakehead::shadow::unroot<4>(snk_roots_);
+            snakehead::shadow::unroot<5>(snk_roots_);
+            SNK_CHECK(919);
         }
     }
+    SNK_CHECK(917);
 }
 
 // L923: def _convert_to_boolean(self, value: str) -> bool:
@@ -3662,7 +3890,10 @@ bool RawConfigParser::_convert_to_boolean(snakehead::str value)
         SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box("Not a boolean: " + value)),
                   926);
     }
-    return BOOLEAN_STATES[value.lower()];
+    // L927: return self.BOOLEAN_STATES[value.lower()]
+    bool item_1{};
+    SNK_REQUIRE(BOOLEAN_STATES.item(value.lower(), item_1), 927);
+    return item_1;
 }
 
 // L929: def _validate_key_contents(self, key: str) -> None:

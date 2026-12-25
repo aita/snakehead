@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 # The programs that tests/corpus_test.py --int 64 (and --no-bigint) does not run, and why. "ints past 64 bits": of the program's own source.
 assignment_expr_shared: ints past 64 bits
+big_int_arguments: ints past 64 bits
 big_int_owners: ints past 64 bits
 bigint_exception_args: ints past 64 bits
 bigint_ranges_of_values: ints past 64 bits
@@ -15,6 +16,7 @@ fixed_abs_int: ints past 64 bits
 fixed_from_big_int: a literal past 64 bits
 fixed_of_big: ints past 64 bits
 fixed_of_float: a fixed width of a float past 64 bits goes through an int, whose conversion fails
+fixed_u64_past_int64: ints past 64 bits
 format_spec_runtime: ints past 64 bits
 hash_of_large: hash() of an int past 64 bits
 hashes: hash() of an int past 64 bits
@@ -41,6 +43,7 @@ intword: indexes past 64 bits
 key_collects: ints past 64 bits
 lines_of_operations: an int of 5,000 digits
 log_limits: ints past 64 bits
+log_shown: decimal needs ints of any size
 log_values: ints past 64 bits
 long_chain: ints past 64 bits
 math_log_bigint: ints past 64 bits
@@ -107,3 +110,4 @@ vm_dynamic_huge_ints: ints past 64 bits
 vm_dynamic_numbers: a float's ratio past 64 bits
 vm_dynamic_range_ends: ints past 64 bits
 wrap_i64_big: ints past 64 bits
+threads_zstd: compression.zstd's own source has an int past 64 bits

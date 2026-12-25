@@ -53,7 +53,7 @@ def main() -> int:
     ap.add_argument(
         "--snakehead",
         type=Path,
-        default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe",
+        default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe",
     )
     args = ap.parse_args()
     with tempfile.TemporaryDirectory() as tmp:

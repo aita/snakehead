@@ -46,7 +46,7 @@ void Template::_invalid(snakehead::Int i)
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS(snakehead::ctx(), decltype(this), decltype(i), snakehead::list<snakehead::str>,
-              snakehead::Int);
+              snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, i);
     snakehead::list<snakehead::str> lines = template_.slice(0, i).splitlines(true);
@@ -66,8 +66,12 @@ void Template::_invalid(snakehead::Int i)
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
     // L89: raise ValueError(f"Invalid placeholder in string: line {lineno}, col {colno}")
-    SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::format("Invalid placeholder in string: line ", lineno, ", col ", colno))),
-              89);
+    snakehead::str value_1 = snakehead::format("Invalid placeholder in string: line ", lineno,
+                                               ", col ", colno);
+    snakehead::shadow::root<4>(snk_roots_, value_1);
+    snakehead::shadow::root<3>(snk_roots_, colno);
+    SNK_CHECK(89);
+    SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(value_1)), 89);
 }
 
 // L91: def _match(self, i: int) -> tuple[str, str, int]:
@@ -75,12 +79,16 @@ void Template::_invalid(snakehead::Int i)
 // kind is "escaped", "named", "braced" or "invalid" (which matches the empty string).
 std::tuple<snakehead::str, snakehead::str, snakehead::Int> Template::_match(snakehead::Int i)
 {
+    SNK_LIB_FRAME(std::tuple<snakehead::str, snakehead::str, snakehead::Int>);
     snakehead::str t = template_;
     std::int64_t n = snakehead::len(t).value();
     if (i >= snakehead::small(n)) {
         return {"invalid", "", i};
     }
-    snakehead::str c = t[i];
+    // L98: c = t[i]
+    snakehead::str item_1{};
+    SNK_REQUIRE(t.item(i, item_1), 98);
+    snakehead::str c = item_1;
     if (c == "$") {
         return {"escaped", "", i.value() + 1};
     }
@@ -154,12 +162,18 @@ snakehead::str Template::_substitute(snakehead::dict<snakehead::str, snakehead::
                 SNK_CHECK(135);
             }
         } else if (mapping.contains(name)) {
-            out_.append(mapping[name]);
+            // L137: out.append(str(mapping[name]))
+            snakehead::str item_1{};
+            SNK_REQUIRE(mapping.item(name, item_1), 137);
+            out_.append(item_1);
         } else if (safe) {
             out_.append(template_.slice(j, k));
             snakehead::shadow::root<4>(snk_roots_, j);
         } else {
-            out_.append(mapping[name]);
+            // L141: out.append(str(mapping[name]))
+            snakehead::str item_2{};
+            SNK_REQUIRE(mapping.item(name, item_2), 141);
+            out_.append(item_2);
         }
         snakehead::shadow::root<3>(snk_roots_, i = k);
     }

@@ -48,7 +48,7 @@ template <class T> snakehead::Int bisect_right(snakehead::list<T> a, T x, snakeh
 {
     SNK_LIB_FRAME(snakehead::Int);
     SNK_ROOTS(snakehead::ctx(), decltype(a), decltype(x), decltype(lo), decltype(hi),
-              snakehead::Int, snakehead::Int);
+              snakehead::Int, snakehead::Int, T);
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, x);
     snakehead::shadow::root<2>(snk_roots_, lo);
@@ -66,13 +66,23 @@ template <class T> snakehead::Int bisect_right(snakehead::list<T> a, T x, snakeh
     while (lo < end) {
         snakehead::Int mid = snakehead::own::floordiv<1>(lo + end, snakehead::Int(2));
         snakehead::shadow::root<5>(snk_roots_, mid);
-        if (snakehead::param_lt<T>(x, a[mid])) {
+        // L43: if x < a[mid]:
+        //          end = mid
+        //      else:
+        //          lo = mid + 1
+        T item_1 = snakehead::unfilled<T>();
+        SNK_REQUIRE(a.item(mid, item_1), 43);
+        snakehead::shadow::root<6>(snk_roots_, item_1);
+        if (snakehead::param_lt<T>(x, item_1)) {
+            snakehead::shadow::root<6>(snk_roots_, item_1);
             snakehead::shadow::root<1>(snk_roots_, x);
             snakehead::shadow::root<4>(snk_roots_, end = mid);
         } else {
+            snakehead::shadow::root<6>(snk_roots_, item_1);
             snakehead::shadow::root<1>(snk_roots_, x);
             snakehead::shadow::root<2>(snk_roots_, lo = snakehead::small(mid.value() + 1));
         }
+        snakehead::shadow::unroot<6>(snk_roots_);
     }
     return lo;
 }
@@ -97,7 +107,7 @@ template <class T> snakehead::Int bisect_left(snakehead::list<T> a, T x, snakehe
 {
     SNK_LIB_FRAME(snakehead::Int);
     SNK_ROOTS(snakehead::ctx(), decltype(a), decltype(x), decltype(lo), decltype(hi),
-              snakehead::Int, snakehead::Int);
+              snakehead::Int, snakehead::Int, T);
     snakehead::shadow::root<0>(snk_roots_, a);
     snakehead::shadow::root<1>(snk_roots_, x);
     snakehead::shadow::root<2>(snk_roots_, lo);
@@ -115,13 +125,23 @@ template <class T> snakehead::Int bisect_left(snakehead::list<T> a, T x, snakehe
     while (lo < end) {
         snakehead::Int mid = snakehead::own::floordiv<1>(lo + end, snakehead::Int(2));
         snakehead::shadow::root<5>(snk_roots_, mid);
-        if (snakehead::param_lt<T>(a[mid], x)) {
+        // L69: if a[mid] < x:
+        //          lo = mid + 1
+        //      else:
+        //          end = mid
+        T item_1 = snakehead::unfilled<T>();
+        SNK_REQUIRE(a.item(mid, item_1), 69);
+        snakehead::shadow::root<6>(snk_roots_, item_1);
+        if (snakehead::param_lt<T>(item_1, x)) {
+            snakehead::shadow::root<6>(snk_roots_, item_1);
             snakehead::shadow::root<1>(snk_roots_, x);
             snakehead::shadow::root<2>(snk_roots_, lo = snakehead::small(mid.value() + 1));
         } else {
+            snakehead::shadow::root<6>(snk_roots_, item_1);
             snakehead::shadow::root<1>(snk_roots_, x);
             snakehead::shadow::root<4>(snk_roots_, end = mid);
         }
+        snakehead::shadow::unroot<6>(snk_roots_);
     }
     return lo;
 }
@@ -151,6 +171,7 @@ template <class T> void insort_right(snakehead::list<T> a, T x, snakehead::Int l
     SNK_CHECK(88);
     a.insert(bisect_right_1, x);
     snakehead::shadow::root<1>(snk_roots_, x);
+    SNK_CHECK(88);
 }
 
 // L91: def insort_left[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> None:
@@ -178,6 +199,7 @@ template <class T> void insort_left(snakehead::list<T> a, T x, snakehead::Int lo
     SNK_CHECK(103);
     a.insert(bisect_left_1, x);
     snakehead::shadow::root<1>(snk_roots_, x);
+    SNK_CHECK(103);
 }
 
 // L106: def bisect[T: Ordered](a: list[T], x: T, lo: int = 0, hi: int | None = None) -> int:
@@ -258,7 +280,9 @@ template <class T> snakehead::Int _bisect_right_objects(snakehead::list<T> a, T 
         //           end = mid
         //       else:
         //           lo = mid + 1
-        bool result_1 = less(x, a[mid]);
+        T item_1 = snakehead::unfilled<T>();
+        SNK_REQUIRE(a.item(mid, item_1), 144);
+        bool result_1 = less(x, item_1);
         snakehead::shadow::root<1>(snk_roots_, x);
         SNK_CHECK(144);
         if (result_1) {
@@ -301,7 +325,9 @@ template <class T> snakehead::Int _bisect_left_objects(snakehead::list<T> a, T x
         //           lo = mid + 1
         //       else:
         //           end = mid
-        bool result_1 = less(a[mid], x);
+        T item_1 = snakehead::unfilled<T>();
+        SNK_REQUIRE(a.item(mid, item_1), 157);
+        bool result_1 = less(item_1, x);
         snakehead::shadow::root<1>(snk_roots_, x);
         SNK_CHECK(157);
         if (result_1) {
@@ -328,6 +354,7 @@ template <class T> void _insort_right_objects(snakehead::list<T> a, T x, snakehe
     SNK_CHECK(165);
     a.insert(_bisect_right_objects_1, x);
     snakehead::shadow::root<1>(snk_roots_, x);
+    SNK_CHECK(165);
 }
 
 // L168: def _insort_left_objects[T](a: list[T], x: T, lo: int = 0, hi: int | None = None, *, less: Callable[[T, T], bool]) -> None:
@@ -345,6 +372,7 @@ template <class T> void _insort_left_objects(snakehead::list<T> a, T x, snakehea
     SNK_CHECK(169);
     a.insert(_bisect_left_objects_1, x);
     snakehead::shadow::root<1>(snk_roots_, x);
+    SNK_CHECK(169);
 }
 
 }  // namespace snk::bisect

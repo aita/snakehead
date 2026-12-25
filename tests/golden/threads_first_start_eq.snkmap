@@ -73,56 +73,56 @@ file threading.impl.cpp ../../stdlib/threading.py
 l 353 358
 360 569 with _counter_lock:
 361 572 if target != "":
-362 573 return f"Thread-{n} ({target})"
-365 574 return f"Thread-{n}"
-373 30 TIMEOUT_MAX: float = 9223372036.0
-376 400 _counter_lock = Lock()
-378 401 _counter: int = 0
+363 573 return f"Thread-{n} ({target})"
+371 574 return f"Thread-{n}"
 382 30 TIMEOUT_MAX: float = 9223372036.0
+385 400 _counter_lock = Lock()
+387 401 _counter: int = 0
+391 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_first_start_eq.cppm threads_first_start_eq.py
 24 26 class W:
 file threads_first_start_eq.impl.cpp threads_first_start_eq.py
 23 27 def __init__(self, n: int) -> None:
 25 28 self.n = n
 29 30 def __eq__(self, other: object) -> bool:
-39 31 start()
-42 32 return isinstance(other, W) and self.n == other.n
-f 30 43 30 __eq__
-58 12 def grow() -> None:
-63 13 while not STOP[0]:
-66 14 TABLE.append(1)
-67 15 if len(TABLE) > 3000:
-68 16 del TABLE[8:]
-f 59 72 12 grow
-75 19 def start() -> None:
-81 20 if not STARTED:
-83 21 t = Thread(target=grow)
-95 22 STARTED.append(t)
-96 23 t.start()
-f 76 99 19 start
-102 35 def work(ws: list[W], w: W) -> int:
-107 36 xs = TABLE
-108 37 bad = 0
-113 38 for i in range(200000):
-119 39 if i == 1000 and w in ws:
-122 40 bad += 1
-127 41 xs[0] = i
-128 42 if xs[0] != i:
-129 43 bad += 1
-133 44 return bad
-f 103 134 35 work
-137 47 def main() -> None:
-142 48 w = W(1)
-147 49 print(work([W(2)], w))
-156 50 STOP[0] = True
-157 51 for t in STARTED:
-164 52 t.join()
-168 53 print(len(STARTED))
-f 138 170 47 main
-173 2 """The first thread is started by an __eq__ that a built-in calls in the middle of a loop which stores into a
-180 7 TABLE: list[int] = [0] * 8
-183 8 STOP: list[bool] = [False]
-185 9 STARTED: list[Thread] = []
-188 56 main()
-f 174 190 1 <module>
-193 2 """The first thread is started by an __eq__ that a built-in calls in the middle of a loop which stores into a
+38 31 start()
+41 32 return isinstance(other, W) and self.n == other.n
+f 30 42 30 __eq__
+57 12 def grow() -> None:
+66 13 while not STOP[0]:
+74 14 TABLE.append(1)
+75 15 if len(TABLE) > 3000:
+76 16 del TABLE[8:]
+f 58 80 12 grow
+83 19 def start() -> None:
+89 20 if not STARTED:
+91 21 t = Thread(target=grow)
+103 22 STARTED.append(t)
+104 23 t.start()
+f 84 107 19 start
+110 35 def work(ws: list[W], w: W) -> int:
+115 36 xs = TABLE
+116 37 bad = 0
+121 38 for i in range(200000):
+129 39 if i == 1000 and w in ws:
+135 40 bad += 1
+138 41 xs[0] = i
+141 42 if xs[0] != i:
+144 43 bad += 1
+148 44 return bad
+f 111 149 35 work
+152 47 def main() -> None:
+157 48 w = W(1)
+162 49 print(work([W(2)], w))
+171 50 STOP[0] = True
+173 51 for t in STARTED:
+180 52 t.join()
+184 53 print(len(STARTED))
+f 153 186 47 main
+189 2 """The first thread is started by an __eq__ that a built-in calls in the middle of a loop which stores into a
+196 7 TABLE: list[int] = [0] * 8
+199 8 STOP: list[bool] = [False]
+201 9 STARTED: list[Thread] = []
+204 56 main()
+f 190 206 1 <module>
+209 2 """The first thread is started by an __eq__ that a built-in calls in the middle of a loop which stores into a

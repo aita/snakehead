@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: MIT
 """The ports of parts of the checker of bodies, each run without the others (docs/design/checker-replay.md):
-compiler/tests/crossings writes what the compiler's part was asked on the test programs, what it asked the others and what they
-answered, and the port (selfhost/run_replay.py) must ask the same and give the same HIR, or the same error, and leave the
-same state. Now: match statements (selfhost/check_match.py), on every program with one and on those below.
+compiler/ocaml/tests/crossings writes what the compiler's part was asked on the test programs, what it asked the others and what they
+answered, and the port (compiler/python/run_replay.py) must ask the same and give the same HIR, or the same error, and leave the
+same state. Now: match statements (compiler/python/semantic/check_match.py), on every program with one and on those below.
 
     python tests/checker_replay_test.py                # the port under CPython
     python tests/checker_replay_test.py --compiled     # and compiled by Snakehead (the release profile)
@@ -15,6 +15,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -116,16 +117,16 @@ SNIPPETS = [
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    build = ROOT / "_build" / "default" / "compiler"
-    ap.add_argument("--snakehead", type=Path, default=build / "bin" / "main.exe")
+    build = ROOT / "_build" / "default" / "compiler" / "ocaml"
+    ap.add_argument("--snakehead", type=Path, default=build / "src" / "cli" / "main.exe")
     ap.add_argument("--crossings", type=Path, default=build / "tests" / "crossings" / "crossings.exe")
     ap.add_argument("--compiled", action="store_true", help="the port compiled by Snakehead as well")
     args = ap.parse_args()
     env = {**os.environ, "PYTHONPATH": str(ROOT / "cpython-compat")}
-    port = str(ROOT / "selfhost" / "run_replay.py")
+    port = str(ROOT / "compiler" / "python" / "run_replay.py")
     sides = {"cpython": [sys.executable, port]}
     if args.compiled:
-        r = subprocess.run([str(args.snakehead), "build", "--release", "--no-cpython-may-diff-warnings", "-o", str(ROOT / "build" / "selfhost"), port],
+        r = subprocess.run([str(args.snakehead), "build", "--release", "--no-cpython-may-diff-warnings", "-o", str(ROOT / "build" / "compiler" / "python"), port],
                            capture_output=True, text=True, cwd=ROOT)
         if r.returncode != 0:
             print(f"FAIL snakehead build: {r.stdout}{r.stderr}")
@@ -135,8 +136,10 @@ def main() -> int:
     ok = True
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp)
-        dirs = ["tests/cases", "tests/rejects", "tests/infer", "tests/modules", "tests/cycles", "tests/hosts", "tests/ffi", "tests/checker_parts", "tests/analyses", "selfhost"]
+        dirs = ["tests/cases", "tests/rejects", "tests/infer", "tests/modules", "tests/cycles", "tests/hosts", "tests/ffi", "tests/checker_parts", "tests/analyses"]
         sources = [p for d in dirs for p in sorted((ROOT / d).rglob("*.py")) if re.search(r"^\s*match .*:$", p.read_text(encoding="utf-8", errors="replace"), re.M)]
+        # the ports by their programs, which import the files in the directories: none of those is a program
+        sources += sorted((ROOT / "compiler" / "python").glob("*.py"))
         for i, snippet in enumerate(SNIPPETS):
             p = out / f"snippet{i}.py"
             p.write_text(PRELUDE % "\n".join("    " + line.replace(" ", "    ", len(line) - len(line.lstrip())) for line in snippet.split("\n")), encoding="utf-8")
@@ -149,15 +152,27 @@ def main() -> int:
             print(f"FAIL crossings: {r.stdout[-1000:]}{r.stderr[-3000:]}")
             return 1
         found = [w for w in written if w.exists()]
+        missing = [s for w, s in zip(written, sources) if not w.exists() and "tests/rejects" not in str(s)]
+        if missing:
+            print(f"FAIL: no program: {' '.join(str(s) for s in missing)}")
+            ok = False
         print(f"{len(found)} programs of {len(sources)}, {len(SNIPPETS)} of them written here")
-        listed = out / "list"
-        listed.write_text("".join(f"{w}\n" for w in found), encoding="utf-8")
+        parts = max(1, os.cpu_count() or 1)
+
+        def replay(cmd: list[str], k: int) -> subprocess.CompletedProcess[str]:
+            """Every `parts`-th program: one process takes long."""
+            listed = out / f"list.{k}"
+            listed.write_text("".join(f"{w}\n" for w in found[k::parts]), encoding="utf-8")
+            return subprocess.run([*cmd, str(listed)], capture_output=True, text=True, env=env)
+
         for side, cmd in sides.items():
-            r = subprocess.run([*cmd, str(listed)], capture_output=True, text=True, env=env)
-            for w, s in reversed(list(zip(written, sources))):
-                r.stdout = r.stdout.replace(f"{w}:", f"{s}:")
-            print(f"{side}: {r.stdout[-6000:].strip()}{r.stderr[-3000:]}")
-            ok &= r.returncode == 0 and "0 not ported" in r.stdout
+            with ThreadPoolExecutor(parts) as pool:
+                ends = list(pool.map(lambda k: replay(cmd, k), range(parts)))
+            for r in ends:
+                for w, s in reversed(list(zip(written, sources))):
+                    r.stdout = r.stdout.replace(f"{w}:", f"{s}:")
+                print(f"{side}: {r.stdout[-6000:].strip()}{r.stderr[-3000:]}")
+                ok &= r.returncode == 0 and re.search(r"\b0 not ported", r.stdout) is not None
     print("checker replay: the same answers" if ok else "checker replay: FAILED")
     return 0 if ok else 1
 

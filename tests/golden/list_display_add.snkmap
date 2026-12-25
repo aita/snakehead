@@ -19,21 +19,21 @@ f 99 105 17 f
 f 109 117 21 g
 120 25 xs: list[A | B] = [A(0)]
 132 26 print(f(xs), g(xs))
-142 27 xs += [B("z")]
-146 28 xs.extend([A(4)])
-149 29 ys: list[int | None] = [1]
-151 30 print(xs, ys + [None], [None] + ys)
-157 31 n = 3
-159 32 print([1, 2] + [n], ys + ([None] if n > 2 else []), xs + [] == xs, g([]) + [A(7)])
-185 40 h = H()
-192 41 h.xs += [A(1)]
-195 42 h.xs = [B("q")] + h.xs
-199 43 d: dict[str, list[A | B]] = {"k": []}
-204 44 d["k"] += [B("v")]
-211 45 zs: list[tuple[str, int | None]] = []
-215 46 zs += [("a", None)]
-220 47 zs = zs + [("b", 1)]
-224 48 fl: list[float] = [1.5] + [2.5]
-226 49 print(h.xs, d, zs, fl)
-f 121 229 1 <module>
-232 25 xs: list[A | B] = [A(0)]
+143 27 xs += [B("z")]
+147 28 xs.extend([A(4)])
+150 29 ys: list[int | None] = [1]
+152 30 print(xs, ys + [None], [None] + ys)
+159 31 n = 3
+161 32 print([1, 2] + [n], ys + ([None] if n > 2 else []), xs + [] == xs, g([]) + [A(7)])
+188 40 h = H()
+195 41 h.xs += [A(1)]
+198 42 h.xs = [B("q")] + h.xs
+202 43 d: dict[str, list[A | B]] = {"k": []}
+207 44 d["k"] += [B("v")]
+216 45 zs: list[tuple[str, int | None]] = []
+220 46 zs += [("a", None)]
+225 47 zs = zs + [("b", 1)]
+229 48 fl: list[float] = [1.5] + [2.5]
+231 49 print(h.xs, d, zs, fl)
+f 121 235 1 <module>
+238 25 xs: list[A | B] = [A(0)]

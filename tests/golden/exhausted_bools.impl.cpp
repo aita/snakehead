@@ -218,6 +218,7 @@ void main()
             snakehead::shadow::root<3>(snk_roots_, tested_1);
             snakehead::shadow::unroot<7>(snk_roots_);
             snakehead::shadow::unroot<4>(snk_roots_);
+            SNK_CHECK(87);
         }
     }
     // L88: print(none_first(None), none_last(None), among(2.5), among("s"))
@@ -242,6 +243,7 @@ void main()
     snakehead::shadow::root<8>(snk_roots_, none_first_2);
     snakehead::shadow::root<9>(snk_roots_, none_last_2);
     snakehead::shadow::unroot<10>(snk_roots_);
+    SNK_CHECK(88);
     snakehead::shadow::safe_point();
 }
 

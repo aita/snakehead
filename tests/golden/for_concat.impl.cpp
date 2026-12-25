@@ -70,6 +70,7 @@ void main()
     }
     snakehead::print(total);
     snakehead::shadow::root<2>(snk_roots_, total);
+    SNK_CHECK(16);
     snakehead::shadow::safe_point();
 }
 

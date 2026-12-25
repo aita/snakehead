@@ -73,12 +73,12 @@ file threading.impl.cpp ../../stdlib/threading.py
 l 353 358
 360 569 with _counter_lock:
 361 572 if target != "":
-362 573 return f"Thread-{n} ({target})"
-365 574 return f"Thread-{n}"
-373 30 TIMEOUT_MAX: float = 9223372036.0
-376 400 _counter_lock = Lock()
-378 401 _counter: int = 0
+363 573 return f"Thread-{n} ({target})"
+371 574 return f"Thread-{n}"
 382 30 TIMEOUT_MAX: float = 9223372036.0
+385 400 _counter_lock = Lock()
+387 401 _counter: int = 0
+391 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_given_variable.cppm threads_given_variable.py
 file threads_given_variable.impl.cpp threads_given_variable.py
 21 11 def touch() -> None:
@@ -94,5 +94,5 @@ file threads_given_variable.impl.cpp threads_given_variable.py
 67 22 t.start()
 69 23 t.join()
 72 24 print(SEEN, MINE)
-f 34 75 1 <module>
-78 2 """The function a thread runs comes from a module variable, which was assigned again."""
+f 34 76 1 <module>
+79 2 """The function a thread runs comes from a module variable, which was assigned again."""

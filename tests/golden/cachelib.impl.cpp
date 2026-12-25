@@ -39,6 +39,7 @@ SNK_SMALL snakehead::Int Shape::_cached_cachelib_5_Shape_area(snakehead::Int k) 
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::print("area", n, k);
+    SNK_CHECK(29);
     return n * k;
 }
 
@@ -78,6 +79,7 @@ SNK_SMALL snakehead::Int _decorated_square(snakehead::Int x, snakehead::str name
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::print("square", x, name);
+    SNK_CHECK(9);
     return x * x;
 }
 
@@ -101,7 +103,10 @@ snakehead::Int snk_h_cached_square(snakehead::Int snk_h_how, snakehead::Int x, s
         snakehead::shadow::root<2>(snk_roots_, snk_h_key);
         ::snk::cachelib::snk_h_hits_square += 1;
         ::snk::cachelib::snk_h_hits_square = snakehead::stored_global<snakehead::Int>(::snk::cachelib::snk_h_hits_square);
-        return ::snk::cachelib::snk_h_cache_square[snk_h_key];
+        // L7: cache
+        snakehead::Int item_1{};
+        SNK_REQUIRE(::snk::cachelib::snk_h_cache_square.item(snk_h_key, item_1), 7);
+        return item_1;
     } else {
         snakehead::shadow::root<2>(snk_roots_, snk_h_key);
     }
@@ -167,6 +172,7 @@ SNK_SMALL snakehead::Int snk_u_Zudecorated_Zuprivate(snakehead::Int x)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::print("private", x);
+    SNK_CHECK(15);
     return x;
 }
 
@@ -296,7 +302,7 @@ snakehead::Int snk_h_cached_ShapeZd_area(snakehead::Int snk_h_how, const Shape& 
                                                                                                                     snk_h_self,
                                                                                                                     k};
     SNK_ROOTS(snakehead::ctx(), decltype(snk_h_self), decltype(k), std::tuple<snakehead::Int, Shape,
-              snakehead::Int>);
+              snakehead::Int>, snakehead::Int);
     snakehead::shadow::root<0>(snk_roots_, snk_h_self);
     snakehead::shadow::root<1>(snk_roots_, k);
     snakehead::shadow::root<2>(snk_roots_, snk_h_key);
@@ -304,7 +310,11 @@ snakehead::Int snk_h_cached_ShapeZd_area(snakehead::Int snk_h_how, const Shape& 
         snakehead::shadow::root<2>(snk_roots_, snk_h_key);
         ::snk::cachelib::snk_h_hits_ShapeZd_area += 1;
         ::snk::cachelib::snk_h_hits_ShapeZd_area = snakehead::stored_global<snakehead::Int>(::snk::cachelib::snk_h_hits_ShapeZd_area);
-        return ::snk::cachelib::snk_h_cache_ShapeZd_area[snk_h_key];
+        // L27: cache
+        snakehead::Int item_1{};
+        SNK_REQUIRE(::snk::cachelib::snk_h_cache_ShapeZd_area.item(snk_h_key, item_1), 27);
+        snakehead::shadow::root<3>(snk_roots_, item_1);
+        return item_1;
     } else {
         snakehead::shadow::root<2>(snk_roots_, snk_h_key);
     }

@@ -45,6 +45,7 @@ void main()
     double largest_3 = ::snk::claims_generic::largest<double>(snakehead::list<double>{0.5, 0.25});
     SNK_CHECK(32);
     snakehead::print(largest_1, largest_2, largest_3);
+    SNK_CHECK(32);
     snakehead::shadow::safe_point();
 }
 

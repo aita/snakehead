@@ -1341,9 +1341,9 @@ void snk_h_top()
     snakehead::list<snakehead::str> snk_h_comp_170_30;
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_170_30);
     {
-        auto&& snk_held_87 = snakehead::str("123456789¹²³").chars();
-        snakehead::shadow::root<2>(snk_roots_, snk_held_87);
-        for (snakehead::str snk_h_v_c_170_30 : snk_held_87) {
+        auto&& snk_held_85 = snakehead::str("123456789¹²³").chars();
+        snakehead::shadow::root<2>(snk_roots_, snk_held_85);
+        for (snakehead::str snk_h_v_c_170_30 : snk_held_85) {
             snakehead::shadow::root<3>(snk_roots_, snk_h_v_c_170_30);
             snk_h_comp_170_30.append(snakehead::format("COM", snk_h_v_c_170_30));
             snakehead::shadow::root<3>(snk_roots_, snk_h_v_c_170_30);
@@ -1356,9 +1356,9 @@ void snk_h_top()
     snakehead::list<snakehead::str> snk_h_comp_170_77;
     snakehead::shadow::root<5>(snk_roots_, snk_h_comp_170_77);
     {
-        auto&& snk_held_88 = snakehead::str("123456789¹²³").chars();
-        snakehead::shadow::root<6>(snk_roots_, snk_held_88);
-        for (snakehead::str snk_h_v_c_170_77 : snk_held_88) {
+        auto&& snk_held_86 = snakehead::str("123456789¹²³").chars();
+        snakehead::shadow::root<6>(snk_roots_, snk_held_86);
+        for (snakehead::str snk_h_v_c_170_77 : snk_held_86) {
             snakehead::shadow::root<7>(snk_roots_, snk_h_v_c_170_77);
             snk_h_comp_170_77.append(snakehead::format("LPT", snk_h_v_c_170_77));
             snakehead::shadow::root<7>(snk_roots_, snk_h_v_c_170_77);

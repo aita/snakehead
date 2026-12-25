@@ -14,53 +14,54 @@ file dynamic_sort_changed.impl.cpp dynamic_sort_changed.py
 f 18 40 4 key
 48 3 def grow(xs):
 53 4 def key(x):
-57 8 return key
-f 49 60 3 grow
-g 59
-60 8 return key
-62 12 def key(x):
-70 13 xs.clear()
-74 14 return -x
-f 63 77 12 key
-85 11 def clear(xs):
-90 12 def key(x):
-94 15 return key
-f 86 97 11 clear
-g 96
-97 15 return key
-100 18 def bad(x):
-109 19 if x == 2:
-114 20 raise KeyError("two")
-117 21 return x
-f 101 118 18 bad
-121 24 def main():
-126 25 for make in [grow, clear]:
-g 144
-145 25 for make in [grow, clear]:
-g 149
-150 25 for make in [grow, clear]:
-160 26 xs = [3, 1, 2]
-162 27 try:
-166 28 xs.sort(key=make(xs))
-172 29 print("sorted", xs)
-l 163 174
-176 31 print(e, xs)
-l 175 178
-179 27 try:
-182 32 xs = [3, 1, 2]
-185 33 try:
-188 34 xs.sort(key=bad)
-g 189
-l 186 192
-194 36 print(repr(e), xs)
-l 193 197
-198 33 try:
-199 37 xs.sort(reverse=True)
-203 38 print(xs, sorted(xs), sorted({2: 1, 1: 2}), sorted("bca", key=ord, reverse=True))
-g 221
-222 38 print(xs, sorted(xs), sorted({2: 1, 1: 2}), sorted("bca", key=ord, reverse=True))
-f 122 243 24 main
-246 0 
-251 41 main()
-f 247 254 1 <module>
-257 0 
+59 8 return key
+g 61
+62 8 return key
+f 49 68 3 grow
+70 12 def key(x):
+78 13 xs.clear()
+82 14 return -x
+f 71 85 12 key
+93 11 def clear(xs):
+98 12 def key(x):
+104 15 return key
+g 106
+107 15 return key
+f 94 113 11 clear
+116 18 def bad(x):
+125 19 if x == 2:
+130 20 raise KeyError("two")
+133 21 return x
+f 117 134 18 bad
+137 24 def main():
+142 25 for make in [grow, clear]:
+g 161
+162 25 for make in [grow, clear]:
+g 167
+168 25 for make in [grow, clear]:
+179 26 xs = [3, 1, 2]
+181 27 try:
+185 28 xs.sort(key=make(xs))
+191 29 print("sorted", xs)
+l 182 194
+198 31 print(e, xs)
+l 195 203
+204 27 try:
+207 32 xs = [3, 1, 2]
+210 33 try:
+214 34 xs.sort(key=bad)
+g 216
+217 34 xs.sort(key=bad)
+l 211 224
+228 36 print(repr(e), xs)
+l 225 238
+239 33 try:
+240 37 xs.sort(reverse=True)
+244 38 print(xs, sorted(xs), sorted({2: 1, 1: 2}), sorted("bca", key=ord, reverse=True))
+g 262
+263 38 print(xs, sorted(xs), sorted({2: 1, 1: 2}), sorted("bca", key=ord, reverse=True))
+f 138 286 24 main
+289 0 
+294 41 main()
+f 290 297 1 <module>
+300 0 

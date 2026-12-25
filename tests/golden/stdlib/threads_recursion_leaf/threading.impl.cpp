@@ -922,10 +922,19 @@ snakehead::str _newname(snakehead::str target)
     }
     SNK_PASS
     if (target != "") {
-        return snakehead::format("Thread-", n, " (", target, ")");
+        // L410: return f"Thread-{n} ({target})"
+        snakehead::str value_1 = snakehead::format("Thread-", n, " (", target, ")");
+        snakehead::shadow::root<1>(snk_roots_, n);
+        snakehead::shadow::root<0>(snk_roots_, target);
+        SNK_CHECK(410);
+        return value_1;
     }
     snakehead::shadow::unroot<0>(snk_roots_);
-    return snakehead::format("Thread-", n);
+    // L411: return f"Thread-{n}"
+    snakehead::str value_2 = snakehead::format("Thread-", n);
+    snakehead::shadow::root<1>(snk_roots_, n);
+    SNK_CHECK(411);
+    return value_2;
 }
 
 }  // namespace snk::threading

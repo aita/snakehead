@@ -129,19 +129,12 @@ bool fits_double(word a, double& out)
     return true;
 }
 
-double to_double(word a)
-{
-    double r = 0.0;
-    if (!fits_double(a, r))
-        fault(FaultKind::OverflowError, "int too large to convert to float");
-    return r;
-}
 
 double truediv(word a, word b)
 {
     const snk_int_float r = snk_int_truediv(a, b);
     if (r.status == SNK_ERR_FLOAT_OVERFLOW) [[unlikely]]
-        fault(FaultKind::OverflowError, "integer division result too large for a float");
+        return raise_kind(FaultKind::OverflowError, "integer division result too large for a float"), 0.0;
     return checked(r);
 }
 
@@ -152,8 +145,10 @@ std::string to_decimal(word w)
     if (!is_big(w))
         return std::to_string(is_bool(w) ? (w == true_word) : small_value(w));
     snk_int_decimal d;
-    if (snk_int_decimal_begin(&d, w) != SNK_OK) [[unlikely]]   // (it holds nothing then: a fault jumps over the destructors)
-        fault_built(FaultKind::ValueError, exceeds_to_str);
+    if (snk_int_decimal_begin(&d, w) != SNK_OK) [[unlikely]] {
+        raise_built(FaultKind::ValueError, exceeds_to_str);
+        return "0";
+    }
     std::string out(d.length, '0');
     snk_int_decimal_finish(&d, out.data());
     return out;
@@ -200,45 +195,37 @@ std::int64_t big_to_i64(bigint::word w)
     std::int64_t v = 0;
     if (bigint::to_i64(w, v))
         return v;
-    fault(FaultKind::OverflowError, "Python int too large to convert to C ssize_t");
+    // (what may be larger was asked first: value_fits, index_fits, count_fits)
+    fatal(Fatal::value, "an int past 64 bits was read as a machine integer");
 }
 
-double big_to_float(bigint::word w)
+bool big_to_float(bigint::word w, double& out)
 {
-    double r = 0.0;
-    if (!bigint::fits_double(w, r)) [[unlikely]]
-        fault(FaultKind::OverflowError, "int too large to convert to float");
-    return r;
+    if (bigint::fits_double(w, out)) [[likely]]
+        return true;
+    raise_kind(FaultKind::OverflowError, "int too large to convert to float");
+    return false;
 }
 
-std::int64_t big_to_index(bigint::word w)
+#if SNAKEHEAD_BIGINT   // (without, every int is small: int.hpp)
+bool big_value_fits(Int v, std::int64_t& out, FaultKind kind, const char* why)
 {
-    std::int64_t v = 0;
-    if (bigint::to_i64(w, v))
-        return v;
-    fault(FaultKind::IndexError, "cannot fit 'int' into an index-sized integer");
+    if (bigint::to_i64(v.word(), out))
+        return true;
+    raise_kind(kind, why);
+    return false;
 }
-
-std::int64_t big_to_count(bigint::word w)
-{
-    std::int64_t v = 0;
-    if (bigint::to_i64(w, v))
-        return v;
-    fault(FaultKind::OverflowError, "cannot fit 'int' into an index-sized integer");
-}
+#endif
 
 bigint::word big_lshift(bigint::word a, bigint::word n)
 {
-    const bigint::word r = bigint::lshift(a, n);
-    onward_if_raised();
-    return r;
+    return bigint::lshift(a, n);
 }
 
-double big_truediv(bigint::word a, bigint::word b)
+bool big_truediv(bigint::word a, bigint::word b, double& out)
 {
-    const double r = bigint::truediv(a, b);
-    onward_if_raised();
-    return r;
+    out = bigint::truediv(a, b);
+    return !raised();
 }
 
 void range_unsound(Int v, std::int64_t lo, std::int64_t hi, int line)

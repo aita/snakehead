@@ -23,8 +23,8 @@ f 24 34 9 get
 49 26 def main() -> None:
 56 27 b = Box(5)
 58 28 print(b.get(10))
-61 29 p = Pair("x", 3)
-63 30 print(p.first(5))
-67 31 print(b.get(5))
-71 32 print(p.first(1))
-f 50 74 26 main
+62 29 p = Pair("x", 3)
+64 30 print(p.first(5))
+69 31 print(b.get(5))
+74 32 print(p.first(1))
+f 50 78 26 main

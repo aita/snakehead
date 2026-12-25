@@ -38,14 +38,22 @@ struct Unit : snakehead::Object {
 template <class T> T first(snakehead::list<T> xs)
 {
     static constexpr snakehead::Function fn_{"first", "generics.py", 16};
-    return xs[0];
+    SNK_FRAME(T);
+    // L17: return xs[0]
+    T item_1 = snakehead::unfilled<T>();
+    SNK_REQUIRE(xs.item(0, item_1), 17);
+    return item_1;
 }
 
 // L20: def last[T](xs: list[T]) -> T:
 template <class T> T last(snakehead::list<T> xs)
 {
     static constexpr snakehead::Function fn_{"last", "generics.py", 20};
-    return xs[snakehead::len(xs).value() - 1];
+    SNK_FRAME(T);
+    // L21: return xs[len(xs) - 1]
+    T item_1 = snakehead::unfilled<T>();
+    SNK_REQUIRE(xs.item(snakehead::len(xs).value() - 1, item_1), 21);
+    return item_1;
 }
 
 // L24: def map_list[T, U](xs: list[T], f: Callable[[T], U]) -> list[U]:
@@ -114,8 +122,15 @@ template <class K, class V> V get_or(snakehead::dict<K, V> d, K k, V default_)
     static constexpr snakehead::Function fn_{"get_or", "generics.py", 44};
     SNK_FRAME(V);
     SNK_ENTER();
-    if (d.contains(k)) {
-        return d[k];
+    // L45: if k in d:
+    //          return d[k]
+    bool tmp_1 = d.contains(k);
+    SNK_CHECK(45);
+    if (tmp_1) {
+        // L46: return d[k]
+        V item_1 = snakehead::unfilled<V>();
+        SNK_REQUIRE(d.item(k, item_1), 46);
+        return item_1;
     }
     return default_;
 }

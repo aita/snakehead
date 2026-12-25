@@ -23,12 +23,12 @@ f 77 88 25 b
 91 10 cur: N | None = None
 97 11 lim: int | None = 3
 100 32 print(a(), a())
-106 33 b()
-108 34 print(C.cur is None, C.lim)
-111 35 C.cur = N(4)
-113 36 if C.cur is not None:
-114 37 print(C.cur.k)
-116 38 C.cur = None
-118 39 print(C.cur is None)
-f 92 120 1 <module>
-123 10 cur: N | None = None
+107 33 b()
+109 34 print(C.cur is None, C.lim)
+113 35 C.cur = N(4)
+115 36 if C.cur is not None:
+116 37 print(C.cur.k)
+119 38 C.cur = None
+121 39 print(C.cur is None)
+f 92 123 1 <module>
+126 10 cur: N | None = None

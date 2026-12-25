@@ -112,16 +112,27 @@ class ListSort {
             std::reverse(s.values, s.values + n);
     }
 
+    template <class X>
+    static SNAKEHEAD_INLINE void moved_to(std::vector<X>& area, X* from, std::ptrdiff_t n)
+    {
+        area.clear();
+#if defined(_MSC_VER) && !defined(__clang__)   // (MSVC's module form does not find std::move_iterator's operator-)
+        area.reserve(static_cast<std::size_t>(n));
+        for (std::ptrdiff_t i = 0; i < n; ++i)
+            area.push_back(std::move(from[i]));
+#else
+        area.insert(area.end(), std::make_move_iterator(from), std::make_move_iterator(from + n));
+#endif
+    }
+
     // The n elements at s moved into the merge area (MERGE_GETMEM and the sortslice_memcpy into
     // ms->a): the area as a slice
     Slice to_area(Slice s, std::ptrdiff_t n)
     {
-        tmp_keys_.clear();
-        tmp_keys_.insert(tmp_keys_.end(), std::make_move_iterator(s.keys), std::make_move_iterator(s.keys + n));
+        moved_to(tmp_keys_, s.keys, n);
         Slice a{tmp_keys_.data(), nullptr};
         if constexpr (has_values) {
-            tmp_values_.clear();
-            tmp_values_.insert(tmp_values_.end(), std::make_move_iterator(s.values), std::make_move_iterator(s.values + n));
+            moved_to(tmp_values_, s.values, n);
             a.values = tmp_values_.data();
         }
         return a;

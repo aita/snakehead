@@ -441,7 +441,7 @@ class Test:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="snakehead build --kind: the same programs in each form")
-    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "bin" / "main.exe")
+    ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
     ap.add_argument("--shvm", type=Path)
     ap.add_argument("--kind", action="append", choices=KINDS, help=f"these kinds only (default: {', '.join(DEFAULT)})")
     ap.add_argument("--vm-cases", action="store_true", help="also some of tests/vm/cases, as bytecode")

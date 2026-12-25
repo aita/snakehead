@@ -142,7 +142,8 @@ snakehead::str n(snakehead::Any o)
     SNK_ROOTS(depth_.context(), decltype(o), snakehead::list<snakehead::Any>,
               snakehead::tuple_of<snakehead::Any>, snakehead::Any, snakehead::list<snakehead::str>,
               snakehead::list<snakehead::Any>, snakehead::Any, snakehead::list<snakehead::str>,
-              snakehead::list<snakehead::Any>, snakehead::Int, snakehead::Int, snakehead::Int);
+              snakehead::list<snakehead::Any>, snakehead::Int, snakehead::Int, snakehead::Int,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, o);
     if (snakehead::any_is_tuple(o)) {
         snakehead::shadow::root<0>(snk_roots_, o);
@@ -163,9 +164,11 @@ snakehead::str n(snakehead::Any o)
         snakehead::shadow::root<0>(snk_roots_, o);
         SNK_CHECK(33);
         snakehead::shadow::safe_point();
-        snakehead::Any first = tmp_2[0];
-        snakehead::shadow::root<3>(snk_roots_, first);
+        snakehead::Any item_1{};
+        SNK_REQUIRE(tmp_2.item(0, item_1), 33);
         snakehead::shadow::unroot<2>(snk_roots_);
+        snakehead::Any first = item_1;
+        snakehead::shadow::root<3>(snk_roots_, first);
         snakehead::list<snakehead::str> snk_h_comp_34_16;
         snakehead::shadow::root<4>(snk_roots_, snk_h_comp_34_16);
         // L34: ["int" if isinstance(x, int) else "P" if isinstance(x, P) else "tuple" if isinstance(x, tuple) else "other" for x in o]
@@ -210,7 +213,15 @@ snakehead::str n(snakehead::Any o)
         }
         snakehead::shadow::unroot<3>(snk_roots_);
         snakehead::shadow::safe_point();
-        return snakehead::format(tmp_5, " ", kinds, " ", value_1);
+        snakehead::str value_2 = snakehead::format(tmp_5, " ", kinds, " ", value_1);
+        snakehead::shadow::root<12>(snk_roots_, value_2);
+        snakehead::shadow::root<9>(snk_roots_, tmp_5);
+        snakehead::shadow::root<7>(snk_roots_, kinds);
+        snakehead::shadow::root<10>(snk_roots_, value_1);
+        snakehead::shadow::unroot<7>(snk_roots_);
+        SNK_CHECK(35);
+        snakehead::shadow::safe_point();
+        return value_2;
     } else {
         snakehead::shadow::root<0>(snk_roots_, o);
     }
@@ -303,6 +314,7 @@ void main()
             SNK_SAFEPOINT(46);
             snakehead::print(o);
             snakehead::shadow::root<15>(snk_roots_, o);
+            SNK_CHECK(47);
         }
     }
     snakehead::Any held = snakehead::box(p);
@@ -328,6 +340,7 @@ void main()
         snakehead::print(snk_u, snakehead::same_object(tmp_2, p));
         snakehead::shadow::root<18>(snk_roots_, snk_u);
         snakehead::shadow::unroot<19>(snk_roots_);
+        SNK_CHECK(50);
         snakehead::shadow::safe_point();
     } else {
         snakehead::shadow::root<16>(snk_roots_, held);
@@ -391,6 +404,7 @@ void snk_h_top()
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(64);
     snakehead::shadow::safe_point();
 }
 

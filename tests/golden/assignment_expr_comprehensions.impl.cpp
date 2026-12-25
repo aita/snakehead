@@ -79,6 +79,7 @@ void main()
     snakehead::print(snk_h_comp_12_10, y);
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_12_10);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(12);
     snakehead::shadow::safe_point();
     snakehead::Int total = 0;
     snakehead::shadow::root<2>(snk_roots_, total);
@@ -101,6 +102,7 @@ void main()
     snakehead::shadow::root<3>(snk_roots_, snk_h_comp_14_10);
     snakehead::shadow::root<2>(snk_roots_, total);
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(14);
     snakehead::shadow::safe_point();
     snakehead::Int last = -1;
     snakehead::shadow::root<6>(snk_roots_, last);
@@ -123,6 +125,7 @@ void main()
     }
     snakehead::print(snk_h_comp_16_10, last);
     snakehead::shadow::root<6>(snk_roots_, last);
+    SNK_CHECK(16);
     snakehead::shadow::safe_point();
     // L17: print(all((last := v) < 3 for v in [1, 2, 3, 4]), last)
     bool snk_h_comp_17_10 = true;
@@ -143,6 +146,7 @@ void main()
     }
     snakehead::print(snk_h_comp_17_10, last);
     snakehead::shadow::root<6>(snk_roots_, last);
+    SNK_CHECK(17);
     snakehead::shadow::safe_point();
     // L18: print({(k := v): k + 1 for v in range(3)}, k)
     snakehead::dict<snakehead::Int, snakehead::Int> snk_h_comp_18_10;
@@ -163,6 +167,7 @@ void main()
     snakehead::print(snk_h_comp_18_10, k);
     snakehead::shadow::root<11>(snk_roots_, snk_h_comp_18_10);
     snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(18);
     snakehead::shadow::safe_point();
     // L19: print([[(j := a * b) for a in range(3)] for b in range(3)], j)
     snakehead::list<snakehead::list<snakehead::Int>> snk_h_comp_19_10;
@@ -196,6 +201,7 @@ void main()
     snakehead::print(snk_h_comp_19_10, j);
     snakehead::shadow::root<12>(snk_roots_, snk_h_comp_19_10);
     snakehead::shadow::unroot<12>(snk_roots_);
+    SNK_CHECK(19);
     snakehead::shadow::safe_point();
     // L20: print(sum((t := t0) for t0 in [1, 2, 3]), t)
     snakehead::Int snk_h_sum_of_comp_20_13 = 0;
@@ -215,12 +221,14 @@ void main()
     }
     snakehead::print(snk_h_sum_of_comp_20_13, t);
     snakehead::shadow::root<14>(snk_roots_, snk_h_sum_of_comp_20_13);
+    SNK_CHECK(20);
     snakehead::shadow::safe_point();
     std::int64_t z;
     // L21: ys = [z := 5, z**2]
     z = 5;
     snakehead::list<snakehead::Int> ys{z, snakehead::pow64(z, 2)};
     snakehead::print(ys, z);
+    SNK_CHECK(22);
     snakehead::shadow::safe_point();
     // L23: print(sorted([3, 1, 2], key=lambda q: (r := -q) + r))
     snakehead::list<snakehead::Int> snk_u = snakehead::list<snakehead::Int>{3, 1, 2};
@@ -232,6 +240,7 @@ void main()
     snakehead::print(tmp_1);
     snakehead::shadow::root<17>(snk_roots_, tmp_1);
     snakehead::shadow::unroot<17>(snk_roots_);
+    SNK_CHECK(23);
     snakehead::shadow::safe_point();
     snakehead::Int n = 0;
     snakehead::shadow::root<18>(snk_roots_, n);
@@ -249,9 +258,11 @@ void main()
         SNK_SAFEPOINT(25);
         snakehead::print("n", n);
         snakehead::shadow::root<18>(snk_roots_, n);
+        SNK_CHECK(26);
     }
     snakehead::print(n);
     snakehead::shadow::root<18>(snk_roots_, n);
+    SNK_CHECK(27);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> words{"a", "bb", "ccc"};
     snakehead::shadow::root<19>(snk_roots_, words);
@@ -273,6 +284,7 @@ void main()
     snakehead::print(snk_h_comp_29_10, ln);
     snakehead::shadow::root<20>(snk_roots_, snk_h_comp_29_10);
     snakehead::shadow::unroot<20>(snk_roots_);
+    SNK_CHECK(29);
     snakehead::shadow::safe_point();
 }
 

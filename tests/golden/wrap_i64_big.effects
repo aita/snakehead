@@ -1,4 +1,4 @@
 f: noraise; may allocate: line 7 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
 g: noraise; may allocate: line 17 may make an int outside the small range ([-2**63, 2**63 - 1]), a big int, which allocates
-$init: noraise; may allocate: line 10 allocates a list
-$start: noraise; may allocate: line 10 calls $init, which allocates a list (line 10)
+$init: may raise NameError; may allocate: line 10 allocates a list
+$start: may raise NameError; may allocate: line 10 calls $init, which allocates a list (line 10)

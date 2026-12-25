@@ -1,12 +1,17 @@
 # Rewrites of the HIR
 
-Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md). A design note:
-the plan, the measurements it rests on, and each rewrite's preconditions, written as lemmas to be
+Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
+
+**Status: built** (checked 2026-12-25). `presize` was tried and dropped.
+
+The plan, the measurements it rests on, and each rewrite's preconditions, written as lemmas to be
 proven later on a formal model of the HIR.
 
 A stage between the analyses and the two back ends rewrites the checked program into a cheaper one
 that does the same. Both back ends (the lowering to C++ and the register VM's code generator) take
-its result, in the dev profile as in the release profile: what is tested is what ships.
+its result, in the dev profile as in the release profile: what is tested is what ships. `lend.ml`, beside
+the rewrites, is none of them: it writes what the lists of dynamic code need where they meet typed code
+([dynamic-speed.md](dynamic-speed.md), section 4), when the program is checked and whatever the switches say.
 
 ## Where it runs
 
@@ -100,8 +105,8 @@ Which of them hold something to rewrite, and how much of their instructions it i
 
 | program | instructions | |
 |---|---|---|
-| `selfhost/print_cpp.py --trees`, 5 trees | 802 M | `str` + `str`: 243,464 calls, 7.3%, most in chains; `bytes` literals: 187,600 objects, 3.1% and their share of the collector; 6 `join` of a comprehension |
-| `selfhost/check_effects.py`, 5 programs | 285 M | `bytes` literals: 111,656 objects, 5.2%; 15 comprehensions given to `any` or `all`, which build no list already |
+| `compiler/python/print_cpp.py --trees`, 5 trees | 802 M | `str` + `str`: 243,464 calls, 7.3%, most in chains; `bytes` literals: 187,600 objects, 3.1% and their share of the collector; 6 `join` of a comprehension |
+| `compiler/python/check_effects.py`, 5 programs | 285 M | `bytes` literals: 111,656 objects, 5.2%; 15 comprehensions given to `any` or `all`, which build no list already |
 | `bench/shadow_stack/words.py` | 85 M | dict lookups 15%, two for each `counts[w] = counts.get(w, 0) + 1` |
 | `bench/vm_jit/typed.py` | 679 M | dict lookups 10%, the same statement; three comprehensions over a `range` |
 | aobench, nbody, bintrees, `interp.py` | 113 M, 178 M, 139 M, 35 M | nothing |
@@ -159,8 +164,8 @@ the first that fails.
 - **The other arguments** run where the call's order of evaluation has them. Where the elements come from an
   iterator that is before they are taken: an argument that is not settled is then held in a hidden local before the
   loops.
-- **sum of ints** is exact, or modulo 2\*\*64 with `--no-bigint`, so a start that is not settled (a literal,
-  or a local nothing assigns meanwhile) is evaluated after the loops, as before, and added last.
+- **sum of ints** is exact, or modulo 2\*\*64 or 2\*\*32 where the program's int wraps (`--int`), so a start that is
+  not settled (a literal, or a local nothing assigns meanwhile) is evaluated after the loops, as before, and added last.
 - **sum of floats** makes the operations of `snakehead::list_fsum` in its order: the compensated sum of
   CPython 3.12. *Precondition*: the start is settled, since it is the first operand.
 - **min and max** keep the first element and replace it by one that compares less (greater): the same
@@ -191,11 +196,11 @@ Instructions an element, on the kernels above, the program's own set-up taken of
 | `len` | 52 | 20 | -62% |
 | `sorted` | 253 | 246 | -3% |
 
-The programs measured above take the same instructions as before, to within 200: `selfhost/print_cpp.py`
+The programs measured above take the same instructions as before, to within 200: `compiler/python/print_cpp.py`
 has one candidate, run once a program, and the others none. `fuse` is worth its place for programs that
 use these built-ins on comprehensions; the compiler's own port waits for the next steps.
 
-- **Compile time**: on `selfhost/print_cpp.py` (11 modules) the stage takes 0.06 s, all but a little of
+- **Compile time**: on `compiler/python/print_cpp.py` (11 modules) the stage takes 0.06 s, all but a little of
   it the second run of the analyses, where the front end takes 0.4 s and the C++ compiler 11 s (dev
   profile). A program with nothing to rewrite does not pay the second run.
 - **Code size**: `print_cpp.exe` 1,265,056 bytes (1,265,368 without), `check_effects.exe` 1,520,912
@@ -225,7 +230,7 @@ the template only lists its parts.
 ### Literals (built, not a rewrite)
 
 A `bytes` literal is one object in the program's data (`snakehead::bytes_literal<"...">`), outside every
-heap, as the one-character strs are. In the VM it is a constant of the image (version 26), made when the
+heap, as the one-character strs are. In the VM it is a constant of the image (since version 26), made when the
 image is loaded; it was made of hex digits at each evaluation. `str` literals of more than 64 bytes are
 still made each time: no program measured evaluates one often.
 
@@ -235,8 +240,8 @@ Instructions, each step on top of the one before:
 
 | | without | `bytes` literals | `concat` | |
 |---|---|---|---|---|
-| `selfhost/print_cpp.py --trees`, 5 trees | 802.2 M | 769.3 M | 730.7 M | -8.9% |
-| `selfhost/check_effects.py`, 5 programs | 285.5 M | 260.0 M | 258.9 M | -9.3% |
+| `compiler/python/print_cpp.py --trees`, 5 trees | 802.2 M | 769.3 M | 730.7 M | -8.9% |
+| `compiler/python/check_effects.py`, 5 programs | 285.5 M | 260.0 M | 258.9 M | -9.3% |
 | `print_cpp.exe` | 1,265,056 bytes | 1,266,208 | 1,247,856 | -1.4% |
 | `check_effects.exe` | 1,520,912 bytes | 1,520,400 | 1,509,536 | -0.7% |
 
@@ -279,8 +284,8 @@ its loop. Correct everywhere it was tried, and no gain where it counts:
 |---|---|---|---|
 | a list of 200 `x * 2`, a new one each round, set-up included | 5.2 M | 4.3 M | -18% |
 | the same, of 8 | 5.0 M | 4.7 M | -7% |
-| `selfhost/print_cpp.py --trees`, the collector's instructions apart | 657.2 M | 659.1 M | +0.3% |
-| `selfhost/check_effects.py`, the same | 220.4 M | 220.3 M | -0.05% |
+| `compiler/python/print_cpp.py --trees`, the collector's instructions apart | 657.2 M | 659.1 M | +0.3% |
+| `compiler/python/check_effects.py`, the same | 220.4 M | 220.3 M | -0.05% |
 
 The lists programs make this way are short: up to four elements take one block either way, and the
 request costs what a longer one's second block does. For a dict, room for a key a round costs up to 68%
@@ -342,5 +347,5 @@ gives one of the runs the program had:
 ## Left
 
 - `str` literals of more than 64 bytes are made at each evaluation.
-- The port of the VM's generator (`selfhost/vmgen.py`) is compared with `snakehead vm --no-opt`: the stage itself
+- The port of the VM's generator (`compiler/python/vm/vmgen.py`) is compared with `snakehead vm --no-opt`: the stage itself
   is not ported.

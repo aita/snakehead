@@ -178,7 +178,7 @@ bool doubled::snk_h_step(snakehead::Int& out)
         // L30: for x in src:
         generator_1 = src;
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); }, [] {})) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -325,8 +325,7 @@ bool all_corners::snk_h_step(snakehead::Int& out)
             }
             generator_1 = corners_1;
         case 1:;
-            if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                       [&] { snakehead::close_generator(generator_1); })) {
+            if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
                 state = 1;
                 return true;
             }
@@ -420,14 +419,6 @@ bool Shape_corners::body_1(snakehead::Int& out)
     return false;
 }
 
-// L9: finally: (when an error that stays a fault unwinds the try)
-void Shape_corners::finally_1()
-{
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"Shape_corners",
-                                                              "generator_value_loops.py", 8};
-    snakehead::print("shape done");
-}
-
 // The machine: runs to the next yield (true) or to the end (false).
 bool Shape_corners::snk_h_step(snakehead::Int& out)
 {
@@ -444,8 +435,7 @@ bool Shape_corners::snk_h_step(snakehead::Int& out)
     case 0:
         // L9: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                   [&] { finally_1(); })) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -454,7 +444,8 @@ bool Shape_corners::snk_h_step(snakehead::Int& out)
         snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
         snakehead::shadow::safe_point();
-        finally_1();
+        // finally:
+        snakehead::print("shape done");
         snakehead::shadow::safe_point();
         snakehead::generator_unhandle(this, fprev_1);
         snakehead::shadow::safe_point();
@@ -546,14 +537,6 @@ bool Square_corners::body_1(snakehead::Int& out)
     return false;
 }
 
-// L17: finally: (when an error that stays a fault unwinds the try)
-void Square_corners::finally_1()
-{
-    [[maybe_unused]] static constexpr snakehead::Function fn_{"Square_corners",
-                                                              "generator_value_loops.py", 16};
-    snakehead::print("square done");
-}
-
 // The machine: runs to the next yield (true) or to the end (false).
 bool Square_corners::snk_h_step(snakehead::Int& out)
 {
@@ -570,8 +553,7 @@ bool Square_corners::snk_h_step(snakehead::Int& out)
     case 0:
         // L17: try:
     case 1:;
-        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                   [&] { finally_1(); })) {
+        if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
             return true;
         }
@@ -580,7 +562,8 @@ bool Square_corners::snk_h_step(snakehead::Int& out)
         snakehead::shadow::safe_point();
         snakehead::generator_handle(this, held_1, fprev_1);
         snakehead::shadow::safe_point();
-        finally_1();
+        // finally:
+        snakehead::print("square done");
         snakehead::shadow::safe_point();
         snakehead::generator_unhandle(this, fprev_1);
         snakehead::shadow::safe_point();
@@ -692,6 +675,7 @@ void main()
                 SNK_SAFEPOINT(47);
                 snakehead::print("doubled", v);
                 snakehead::shadow::root<1>(snk_roots_, v);
+                SNK_CHECK(48);
             }
             snakehead::shadow::root<1>(snk_roots_, v);
             SNK_CHECK(47);
@@ -713,6 +697,7 @@ void main()
     snakehead::shadow::safe_point();
     snakehead::print("left", tmp_1);
     snakehead::shadow::root<3>(snk_roots_, tmp_1);
+    SNK_CHECK(49);
     snakehead::shadow::safe_point();
     snakehead::list<Shape*> shapes{snakehead::make<Shape>(), snakehead::make<Square>()};
     snakehead::shadow::root<4>(snk_roots_, shapes);
@@ -729,6 +714,7 @@ void main()
                 SNK_SAFEPOINT(51);
                 snakehead::print("all", c);
                 snakehead::shadow::root<5>(snk_roots_, c);
+                SNK_CHECK(52);
             }
             snakehead::shadow::root<5>(snk_roots_, c);
             SNK_CHECK(51);
@@ -752,6 +738,7 @@ void main()
                 SNK_SAFEPOINT(53);
                 snakehead::print("first", c);
                 snakehead::shadow::root<5>(snk_roots_, c);
+                SNK_CHECK(54);
                 break;
             }
             snakehead::shadow::root<5>(snk_roots_, c);

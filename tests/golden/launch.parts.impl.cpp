@@ -21,7 +21,13 @@ SNK_SMALL snakehead::str describe(snakehead::Int n)
     static constexpr snakehead::Function fn_{"describe", "launch/parts.py", 5};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return snakehead::format("part ", n);
+    // L6: return "part " + str(n)
+    SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::str value_1 = snakehead::format("part ", n);
+    snakehead::shadow::root<0>(snk_roots_, value_1);
+    SNK_CHECK(6);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 // launch/parts.py's top, which the initialisation runs.

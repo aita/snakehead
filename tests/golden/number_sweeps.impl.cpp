@@ -28,11 +28,13 @@ SNK_SMALL void quotient(snakehead::Int a, snakehead::Int b)
     SNK_ENTER();
     if (b == 0) {
         snakehead::print(a, b, "ZeroDivisionError");
+        SNK_CHECK(19);
     } else {
         // L21: print(a, b, a / b)
         double truediv_1{};
         SNK_REQUIRE(snakehead::truediv(a, b, truediv_1), 21);
         snakehead::print(a, b, truediv_1);
+        SNK_CHECK(21);
     }
 }
 
@@ -60,6 +62,7 @@ SNK_SMALL void compare(snakehead::Int a, double x)
     SNK_ENTER();
     snakehead::print(a, x, a == x, a != x, a < x, a <= x, a > x, a >= x, x == a, x != a, x < a,
                      x <= a, x > a, x >= a);
+    SNK_CHECK(32);
 }
 
 // L35: def main() -> None:
@@ -113,7 +116,10 @@ void main()
             snakehead::shadow::safe_point();
             snakehead::shadow::root<0>(snk_roots_, a = a_item_2);
             SNK_SAFEPOINT(42);
-            double f = snakehead::to_float(a);
+            // L43: f = float(a)
+            double value_1{};
+            SNK_REQUIRE(snakehead::to_float(a, value_1), 43);
+            double f = value_1;
             // L44: for x in [f, f * (1.0 + 2.0**-52), f * (1.0 - 2.0**-53), f + 0.5,
             //                INF, -INF, NAN, 2.0**63, -(2.0**63), 0.0, -0.0]:
             //          compare(a, x)

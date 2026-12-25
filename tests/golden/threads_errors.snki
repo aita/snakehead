@@ -2,7 +2,7 @@ snakehead-interface 1
 module threads_errors (threads_errors.py)
 imports threading
 class Oops(Exception): heap
-def divide(out: list[str], n: int) -> None: may raise RecursionError; may allocate
+def divide(out: list[str], n: int) -> None: may raise ValueError, RecursionError; may allocate
 def deep(n: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate
 def endless(n: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate
 def recurse(out: list[str], gate: Event) -> None: may raise ValueError, OverflowError, KeyboardInterrupt, AssertionError, RuntimeError, TypeError, KeyError, RecursionError; may allocate
@@ -10,10 +10,10 @@ def leave(done: Event) -> None: may raise SystemExit, ValueError, OverflowError,
 class Worker(threading.Thread): heap
   field n: int
   field result: int
-  def __init__(n: int) -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError; may allocate; escapes n
+  def __init__(n: int) -> None: may raise ValueError, KeyboardInterrupt, RuntimeError, RecursionError; may allocate; escapes n
   def run() -> None: may raise KeyboardInterrupt, RecursionError; may allocate
 def chain(lock: Lock) -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, RecursionError; noalloc
-def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, SystemExit, ValueError, OverflowError, AssertionError, TypeError, KeyError, IndexError; may allocate
+def main() -> None: may raise KeyboardInterrupt, RuntimeError, RecursionError, SystemExit, ValueError, OverflowError, AssertionError, TypeError, KeyError, IndexError, UnicodeEncodeError; may allocate
 def $init() -> None: may raise RecursionError; may allocate
-def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, SystemExit, ValueError, OverflowError, AssertionError, TypeError, KeyError, IndexError; may allocate
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, SystemExit, ValueError, OverflowError, AssertionError, TypeError, KeyError, IndexError, UnicodeEncodeError; may allocate
 cpp-interface b1c468ca692d0fdf5b1458f40a0add93

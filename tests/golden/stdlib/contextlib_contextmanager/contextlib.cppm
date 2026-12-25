@@ -208,10 +208,10 @@ template <class T> bool GeneratorContextManager_<T>::_finish()
             SNK_CHECK(95);
             snakehead::shadow::safe_point();
         },
-        snakehead::quiet(snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
+        snakehead::except<snakehead::StopIteration>([&](snakehead::StopIteration*) {
             result = false;
             returning = true;
-        })));
+        }));
     SNK_PASS
     if (returning)
         return result;

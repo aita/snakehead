@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Snakehead runtime: the test macros of generated code (COMPILER.md "Exceptions (planned)",
+// Snakehead runtime: the test macros of generated code (COMPILER.md "Exceptions",
 // question 7, decided the return form, the prefix SNK_, a test on a line of its own).
 // Macros only, so a generated module includes this header in its global module fragment (a macro
 // does not cross a module boundary) and the header form includes it directly. The lowering
@@ -38,10 +38,10 @@
 #define SNK_ALWAYS_INLINE
 #endif
 
-// On a small function (compiler/lib/lower/small.ml), which an optimised build inlines although its
+// On a small function (compiler/ocaml/src/semantic/small.ml), which an optimised build inlines although its
 // slow paths count against it. Not in a build for size (--size=small); nor in one with no
-// optimisation, whose stack frames a debugger shows as written; nor on WebAssembly, where a fault's
-// traceback is read from the engine's stack of functions: in a release build it lost the callers
+// optimisation, whose stack frames a debugger shows as written; nor on WebAssembly, where a fatal
+// error's traceback is read from the engine's stack of functions: in a release build it lost the callers
 // inlined. clang only, as SNK_ALWAYS_INLINE.
 #if defined(__clang__) && defined(__OPTIMIZE__) && !defined(__OPTIMIZE_SIZE__) && !defined(__wasm__)
 #define SNK_SMALL __attribute__((always_inline))
@@ -78,14 +78,6 @@
         return snk_ret_();                                                                         \
     snakehead::activation depth_
 
-// The same in a method the runtime calls, under its `snakehead::runtime_called snk_onward_`.
-#define SNK_ENTER_CALLED()                                                                         \
-    if (!snakehead::enter()) [[unlikely]] {                                                        \
-        snk_onward_.refuse();                                                                      \
-        return snk_ret_();                                                                         \
-    }                                                                                              \
-    snakehead::activation depth_
-
 // The safe points of 4.6 (interrupt.hpp): the entry of a function on a cycle of calls
 // (SNK_ENTER_POLL instead of SNK_ENTER) and a loop's back edge (SNK_SAFEPOINT). A shipping build
 // under a host (SNAKEHEAD_NO_INTERRUPT_CHECKS, which the driver defines for every unit it
@@ -94,18 +86,11 @@
 // generated code is the same in every kind of build.
 #if defined(SNAKEHEAD_NO_INTERRUPT_CHECKS)
 #define SNK_ENTER_POLL() SNK_ENTER()
-#define SNK_ENTER_POLL_CALLED() SNK_ENTER_CALLED()
 #define SNK_POLL() true
 #else
 #define SNK_ENTER_POLL()                                                                           \
     if (!snakehead::enter_and_poll()) [[unlikely]]                                                 \
         return snk_ret_();                                                                         \
-    snakehead::activation depth_
-#define SNK_ENTER_POLL_CALLED()                                                                    \
-    if (!snakehead::enter_and_poll()) [[unlikely]] {                                               \
-        snk_onward_.refuse();                                                                      \
-        return snk_ret_();                                                                         \
-    }                                                                                              \
     snakehead::activation depth_
 #define SNK_POLL() snakehead::safepoint()
 #endif

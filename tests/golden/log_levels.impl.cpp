@@ -25,6 +25,7 @@ SNK_SMALL snakehead::Int Out::write(snakehead::str s)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::print_with(" ", "", s);
+    SNK_CHECK(8);
     return snakehead::len(s);
 }
 
@@ -51,6 +52,7 @@ void each(snakehead::str what)
               snakehead::Any>, std::monostate>, std::variant<snakehead::dict<snakehead::str,
               snakehead::Any>, std::monostate>);
     snakehead::print("--", what);
+    SNK_CHECK(16);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_11 = ::snk::log_levels::NAMES;

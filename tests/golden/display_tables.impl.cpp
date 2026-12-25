@@ -158,6 +158,7 @@ SNK_SMALL snakehead::Int noisy(snakehead::Int n)
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     snakehead::print("noisy", n);
+    SNK_CHECK(69);
     return n;
 }
 
@@ -213,14 +214,16 @@ void main()
     SNK_ROOTS(depth_.context(), snakehead::list<double>, snakehead::shadow::ErasedWide,
               snakehead::list<snakehead::Int>, snakehead::shadow::ErasedWide, snakehead::str,
               snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::str>,
-              snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::str>, Table*,
-              Table*, snakehead::shadow::ErasedWide,
-              snakehead::list<snakehead::list<snakehead::Int>>, snakehead::Int,
-              snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide,
-              snakehead::list<snakehead::Int>, snakehead::Int);
+              snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::str>,
+              std::pair<snakehead::Int, snakehead::Int>, Table*, Table*,
+              snakehead::shadow::ErasedWide, snakehead::list<snakehead::list<snakehead::Int>>,
+              snakehead::Int, snakehead::shadow::ErasedWide, snakehead::shadow::ErasedWide,
+              snakehead::str, snakehead::str);
     snakehead::print(::snk::display_tables::CODES, snakehead::len(::snk::display_tables::CODES));
+    SNK_CHECK(86);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::display_tables::WIDE, ::snk::display_tables::BIG);
+    SNK_CHECK(87);
     snakehead::shadow::safe_point();
     // L88: print(RATIOS, [x / 2 for x in MIXED], FLAGS)
     snakehead::list<double> snk_h_comp_88_18;
@@ -256,11 +259,13 @@ void main()
     snakehead::print(snk_h_comp_90_10);
     snakehead::shadow::root<2>(snk_roots_, snk_h_comp_90_10);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(90);
     snakehead::shadow::safe_point();
     // L91: print(points())
     snakehead::list<std::tuple<snakehead::Int, snakehead::str, std::pair<double, bool>>> points_1 = ::snk::display_tables::points();
     SNK_CHECK(91);
     snakehead::print(points_1);
+    SNK_CHECK(91);
     snakehead::shadow::safe_point();
     // L92: print(grid(), list(grid())[0])
     snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::str> grid_1 = ::snk::display_tables::grid();
@@ -269,36 +274,52 @@ void main()
     snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::str> grid_2 = ::snk::display_tables::grid();
     snakehead::shadow::root<6>(snk_roots_, grid_2);
     SNK_CHECK(92);
-    snakehead::print(grid_1, grid_2.keys_view().list()[0]);
-    snakehead::shadow::root<5>(snk_roots_, grid_1);
-    snakehead::shadow::unroot<5>(snk_roots_);
+    std::pair<snakehead::Int, snakehead::Int> item_1{};
+    SNK_REQUIRE(grid_2.keys_view().list().item(0, item_1), 92);
+    snakehead::shadow::root<7>(snk_roots_, item_1);
     snakehead::shadow::unroot<6>(snk_roots_);
+    snakehead::shadow::safe_point();
+    snakehead::print(grid_1, item_1);
+    snakehead::shadow::root<5>(snk_roots_, grid_1);
+    snakehead::shadow::root<7>(snk_roots_, item_1);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    snakehead::shadow::unroot<7>(snk_roots_);
+    SNK_CHECK(92);
     snakehead::shadow::safe_point();
     // L93: print(fixed())
     std::tuple<snakehead::list<std::int32_t>, snakehead::list<std::uint8_t>, snakehead::list<std::uint64_t>> fixed_1 = ::snk::display_tables::fixed();
     SNK_CHECK(93);
     snakehead::print(fixed_1);
+    SNK_CHECK(93);
     snakehead::shadow::safe_point();
     // L94: a, b = Table(), Table()
     Table* table_1 = snakehead::init_rooted(snakehead::make<Table>());
-    snakehead::shadow::root<7>(snk_roots_, table_1);
+    snakehead::shadow::root<8>(snk_roots_, table_1);
     SNK_CHECK(94);
     snakehead::shadow::safe_point();
     Table* table_2 = snakehead::init_rooted(snakehead::make<Table>());
-    snakehead::shadow::root<8>(snk_roots_, table_2);
+    snakehead::shadow::root<9>(snk_roots_, table_2);
     SNK_CHECK(94);
     snakehead::shadow::safe_point();
     auto snk_held_3 = std::pair<Table*, Table*>{table_1, table_2};
-    snakehead::shadow::root<9>(snk_roots_, snk_held_3);
-    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::root<10>(snk_roots_, snk_held_3);
     snakehead::shadow::unroot<8>(snk_roots_);
+    snakehead::shadow::unroot<9>(snk_roots_);
     auto& [a, b] = snk_held_3;
     a->primes.append(23);
     a->names.set("x", 0);
-    snakehead::print(a->primes, b->primes, a->names["x"], b->names["x"]);
+    // L97: print(a.primes, b.primes, a.names["x"], b.names["x"])
+    snakehead::list<snakehead::Int> snk_u = a->primes;
+    snakehead::list<snakehead::Int> snk_u_1 = b->primes;
+    snakehead::Int item_2{};
+    SNK_REQUIRE(a->names.item("x", item_2), 97);
+    snakehead::Int item_3{};
+    SNK_REQUIRE(b->names.item("x", item_3), 97);
+    snakehead::print(snk_u, snk_u_1, item_2, item_3);
+    SNK_CHECK(97);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::list<snakehead::Int>> seen;
-    snakehead::shadow::root<10>(snk_roots_, seen);
+    snakehead::shadow::root<11>(snk_roots_, seen);
     for (std::int64_t i = 0; i < 3; i++) {
         snakehead::shadow::safe_point();
         snakehead::list<snakehead::Int> row = [] {
@@ -318,8 +339,9 @@ void main()
         seen.append(row);
     }
     snakehead::print(seen);
-    snakehead::shadow::root<10>(snk_roots_, seen);
-    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::shadow::root<11>(snk_roots_, seen);
+    snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(104);
     snakehead::shadow::safe_point();
     // L106: print(total([1, 2, 3, 4, 5, 6, 7, 8], noisy(5)), [noisy(1), 2, 3, 4, 5, 6, 7, 8])
     snakehead::list<snakehead::Int> xs = [] {
@@ -340,9 +362,10 @@ void main()
     snakehead::Int total_1 = ::snk::display_tables::total(xs, noisy_1);
     SNK_CHECK(106);
     snakehead::Int noisy_2 = ::snk::display_tables::noisy(1);
-    snakehead::shadow::root<11>(snk_roots_, noisy_2);
+    snakehead::shadow::root<12>(snk_roots_, noisy_2);
     SNK_CHECK(106);
     snakehead::print(total_1, snakehead::list<snakehead::Int>{noisy_2, 2, 3, 4, 5, 6, 7, 8});
+    SNK_CHECK(106);
     snakehead::shadow::safe_point();
     snakehead::print([] {
         static constexpr std::int32_t snk_rows_[] = {
@@ -370,6 +393,7 @@ void main()
         };
         return snakehead::constant_of_rows<snakehead::set<snakehead::str>>(snk_rows_);
     }().sorted());
+    SNK_CHECK(107);
     snakehead::shadow::safe_point();
     snakehead::print([] {
         static constexpr std::int32_t snk_rows_[] = {
@@ -398,6 +422,7 @@ void main()
         };
         return snakehead::constant_of_rows<snakehead::set<double>>(snk_rows_);
     }());
+    SNK_CHECK(111);
     snakehead::shadow::safe_point();
     {
         auto&& snk_held_5 = [] {
@@ -413,18 +438,21 @@ void main()
             };
             return snakehead::of_rows<snakehead::list<std::pair<snakehead::Int, snakehead::str>>>(snk_rows_);
         }();
-        snakehead::shadow::root<12>(snk_roots_, snk_held_5);
+        snakehead::shadow::root<13>(snk_roots_, snk_held_5);
         for (auto snk_held_4 : snk_held_5) {
-            snakehead::shadow::root<13>(snk_roots_, snk_held_4);
+            snakehead::shadow::root<14>(snk_roots_, snk_held_4);
             snakehead::shadow::safe_point();
             auto& [n, name] = snk_held_4;
             SNK_SAFEPOINT(114);
             if (n % 3 == 0) {
                 snakehead::print(n, name);
+                SNK_CHECK(125);
             }
         }
     }
-    snakehead::print([] {
+    // L126: print({"a": 1, "b": 2, "c": 3, "d": 4, "e": 5, "f": 6, "g": 7, "h": 8}["d"])
+    snakehead::Int item_4{};
+    SNK_REQUIRE(([] {
         static constexpr std::pair<snakehead::TextRow, std::int32_t> snk_rows_[] = {
             {"a", 1},
             {"b", 2},
@@ -436,12 +464,15 @@ void main()
             {"h", 8},
         };
         return snakehead::of_rows<snakehead::dict<snakehead::str, snakehead::Int>>(snk_rows_);
-    }()["d"]);
+    }().item("d", item_4)), 126);
+    snakehead::print(item_4);
+    SNK_CHECK(126);
     snakehead::shadow::safe_point();
     // L127: print(rows_of_words())
     snakehead::list<snakehead::list<snakehead::str>> rows_of_words_1 = ::snk::display_tables::rows_of_words();
     SNK_CHECK(127);
     snakehead::print(rows_of_words_1);
+    SNK_CHECK(127);
     snakehead::shadow::safe_point();
     snakehead::try_(
         [&] {
@@ -451,16 +482,24 @@ void main()
                       129);
         },
         snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-            snakehead::print(snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L131: print(e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<15>(snk_roots_, tmp_1);
+            SNK_CHECK(131);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_1);
+            snakehead::shadow::root<15>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<15>(snk_roots_);
+            SNK_CHECK(131);
             snakehead::shadow::safe_point();
         }));
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
     snakehead::try_(
         [&] {
             SNK_FRAME(void);
             // L133: print([1, 2, 3, 4, 5, 6, 7, 8][noisy(9)])
-            snakehead::list<snakehead::Int> tmp_1 = [] {
+            snakehead::list<snakehead::Int> tmp_2 = [] {
                 static constexpr std::int32_t snk_rows_[] = {
                     1,
                     2,
@@ -473,16 +512,25 @@ void main()
                 };
                 return snakehead::of_rows<snakehead::list<snakehead::Int>>(snk_rows_);
             }();
-            snakehead::shadow::root<14>(snk_roots_, tmp_1);
             snakehead::Int noisy_3 = ::snk::display_tables::noisy(9);
-            snakehead::shadow::root<15>(snk_roots_, noisy_3);
             SNK_CHECK(133);
-            snakehead::print(tmp_1[noisy_3]);
-            snakehead::shadow::unroot<14>(snk_roots_);
+            snakehead::Int item_5{};
+            SNK_REQUIRE(tmp_2.item(noisy_3, item_5), 133);
+            snakehead::print(item_5);
+            SNK_CHECK(133);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::IndexError>([&](snakehead::IndexError* e) {
-            snakehead::print(snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L135: print(e)
+            snakehead::str tmp_3 = snakehead::exception_str(e);
+            snakehead::shadow::root<16>(snk_roots_, tmp_3);
+            SNK_CHECK(135);
+            snakehead::shadow::safe_point();
+            snakehead::print(tmp_3);
+            snakehead::shadow::root<16>(snk_roots_, tmp_3);
+            snakehead::shadow::unroot<16>(snk_roots_);
+            SNK_CHECK(135);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS

@@ -3,47 +3,47 @@ file generator_fault_outside.cppm generator_fault_outside.py
 0 51 main()
 21 8 class Scope:
 40 21 def leaf() -> Iterator[int]:
-76 29 def stack() -> Iterator[int]:
+73 29 def stack() -> Iterator[int]:
 file generator_fault_outside.impl.cpp generator_fault_outside.py
 0 51 main()
 22 9 def __init__(self, name: str) -> None:
 24 10 self.name = name
 28 12 def __enter__(self) -> "Scope":
 33 13 print("enter", self.name)
-34 14 return self
-f 29 35 12 __enter__
-38 16 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
-43 18 print("exit", self.name, exc is not None)
-f 39 45 16 __exit__
-69 23 yield 1
-79 24 yield 2
-c 63 91 21 leaf
-98 26 print("leaf finally")
-c 95 99 21 leaf
-117 22 try:
-c 103 139 21 leaf
-201 31 try:
-209 36 print("stack sees it")
-211 37 raise e
-216 31 try:
-c 194 223 29 stack
-230 39 print("stack finally")
-c 227 231 29 stack
-241 32 for v in leaf():
-c 235 256 29 stack
-271 33 with Scope("stack"):
-c 260 297 29 stack
-307 34 yield v
-c 301 319 29 stack
-337 30 try:
-c 323 359 29 stack
-426 42 def main() -> None:
-431 43 xs = [10]
-432 44 k = 0
-434 45 for s in stack():
-447 46 print("got", s, xs[k])
-449 47 k += 1
-l 441 454
-l 455 459
-460 45 for s in stack():
-f 427 461 42 main
+35 14 return self
+f 29 36 12 __enter__
+39 16 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
+44 18 print("exit", self.name, exc is not None)
+f 40 47 16 __exit__
+71 23 yield 1
+81 24 yield 2
+c 65 93 21 leaf
+111 22 try:
+121 26 print("leaf finally")
+123 22 try:
+c 97 133 21 leaf
+195 31 try:
+203 36 print("stack sees it")
+205 37 raise e
+210 31 try:
+c 188 217 29 stack
+227 32 for v in leaf():
+c 221 241 29 stack
+256 33 with Scope("stack"):
+c 245 281 29 stack
+291 34 yield v
+c 285 303 29 stack
+321 30 try:
+331 39 print("stack finally")
+333 30 try:
+c 307 343 29 stack
+410 42 def main() -> None:
+415 43 xs = [10]
+416 44 k = 0
+418 45 for s in stack():
+432 46 print("got", s, xs[k])
+437 47 k += 1
+l 425 442
+l 443 447
+448 45 for s in stack():
+f 411 449 42 main

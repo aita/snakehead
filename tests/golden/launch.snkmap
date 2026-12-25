@@ -8,10 +8,10 @@ f 22 29 1 <module>
 file launch.parts.cppm launch/parts.py
 file launch.parts.impl.cpp launch/parts.py
 19 5 def describe(n: int) -> str:
-24 6 return "part " + str(n)
-f 20 25 5 describe
-28 2 print("launch.parts: loaded")
-f 29 34 1 <module>
+26 6 return "part " + str(n)
+f 20 31 5 describe
+34 2 print("launch.parts: loaded")
+f 35 40 1 <module>
 file launch.snk_u_main.cppm launch/__main__.py
 0 13 main()
 file launch.snk_u_main.impl.cpp launch/__main__.py
@@ -20,10 +20,10 @@ file launch.snk_u_main.impl.cpp launch/__main__.py
 27 7 from launch.parts import describe
 32 8 import launch
 35 9 print(describe(2), launch.STEPS)
-f 23 39 6 main
-42 1 """The program's first module (python -m launch): the package's __init__.py has run before
-50 3 print("launch.__main__: starts")
-f 43 52 1 <module>
-55 1 """The program's first module (python -m launch): the package's __init__.py has run before
-69 6 def main() -> None:
-74 13 main()
+f 23 40 6 main
+43 1 """The program's first module (python -m launch): the package's __init__.py has run before
+51 3 print("launch.__main__: starts")
+f 44 53 1 <module>
+56 1 """The program's first module (python -m launch): the package's __init__.py has run before
+70 6 def main() -> None:
+75 13 main()

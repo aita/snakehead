@@ -60,4 +60,4 @@ class CompressedFile(io.BufferedIOBase): heap
   def seek(offset: int, whence: int) -> int: virtual; may raise ValueError, io.UnsupportedOperation, Exception, RecursionError, KeyboardInterrupt, NotImplementedError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, LookupError, OSError, EOFError, zlib.error, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, struct.error, _gzip.BadGzipFile, _lzma.LZMAError, _zstd.ZstdError, BaseException, UnicodeEncodeError; may allocate; escapes offset; overridden in gzip.GzipFile, compression.zstd.ZstdFile
   def tell() -> int: may raise ValueError; may allocate
 def $init() -> None: noalloc
-cpp-interface fd9c28c942a5a552dd3df245b65827ca
+cpp-interface 2517d1bad6cc272f81eb136b7bae3f77

@@ -37,6 +37,6 @@ f 145 158 23 callback
 f 162 180 46 total
 183 53 def main() -> None:
 190 54 print(apply_int(callback, 1), apply_str(shout, "a"))
-201 55 shapes: list[Shape] = [Square(2), Circle(), Shape()]
-204 56 print(total(shapes))
-f 184 208 53 main
+202 55 shapes: list[Shape] = [Square(2), Circle(), Shape()]
+205 56 print(total(shapes))
+f 184 210 53 main

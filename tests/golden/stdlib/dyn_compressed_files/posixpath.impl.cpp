@@ -74,8 +74,10 @@ snakehead::str join(std::variant<::snk::snakehead_files::PathLike*, snakehead::s
 std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_files::PathLike*,
                                                 snakehead::str> p)
 {
+    SNK_LIB_FRAME(std::pair<snakehead::str, snakehead::str>);
     snakehead::str name = ::snk::snakehead_files::fspath(p);
-    SNK_ROOTS(snakehead::ctx(), decltype(p), snakehead::str, snakehead::Int, snakehead::str);
+    SNK_ROOTS(snakehead::ctx(), decltype(p), snakehead::str, snakehead::Int, snakehead::str,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, p);
     snakehead::shadow::root<1>(snk_roots_, name);
     snakehead::Int i = name.rfind("/") + 1;
@@ -83,8 +85,16 @@ std::pair<snakehead::str, snakehead::str> split(std::variant<::snk::snakehead_fi
     snakehead::str head = name.slice(0, i);
     snakehead::shadow::root<3>(snk_roots_, head);
     snakehead::shadow::root<2>(snk_roots_, i);
-    if (snakehead::len(head) != 0 && head != snakehead::str("/") * snakehead::len(head)) {
-        snakehead::shadow::root<3>(snk_roots_, head = head.rstrip("/"));
+    // L67: if head and head != "/" * len(head):
+    //          head = head.rstrip("/")
+    if (snakehead::len(head) != 0) {
+        snakehead::str value_1 = snakehead::str("/") * snakehead::len(head);
+        snakehead::shadow::root<4>(snk_roots_, value_1);
+        SNK_CHECK(67);
+        if (head != value_1) {
+            snakehead::shadow::root<3>(snk_roots_, head = head.rstrip("/"));
+        }
+        snakehead::shadow::unroot<4>(snk_roots_);
     }
     return {head, name.slice(i, snakehead::len(name))};
 }
@@ -329,10 +339,10 @@ bool lexists(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> pat
             ::snk::snakehead_osbase::lstat(path);
             SNK_CHECK(325);
         },
-        snakehead::quiet(snakehead::except_as<snakehead::Exception, snakehead::OSError, snakehead::ValueError>([&](snakehead::Exception*) {
+        snakehead::except_as<snakehead::Exception, snakehead::OSError, snakehead::ValueError>([&](snakehead::Exception*) {
             result = false;
             returning = true;
-        })));
+        }));
     SNK_PASS
     if (returning)
         return result;
@@ -357,10 +367,10 @@ bool isdir(std::variant<::snk::snakehead_files::PathLike*, snakehead::Int, snake
             SNK_CHECK(343);
             snakehead::shadow::root<1>(snk_roots_, st = stat_1);
         },
-        snakehead::quiet(snakehead::except_as<snakehead::Exception, snakehead::OSError, snakehead::ValueError>([&](snakehead::Exception*) {
+        snakehead::except_as<snakehead::Exception, snakehead::OSError, snakehead::ValueError>([&](snakehead::Exception*) {
             result = false;
             returning = true;
-        })));
+        }));
     SNK_PASS
     if (returning)
         return result;
@@ -385,10 +395,10 @@ bool islink(std::variant<::snk::snakehead_files::PathLike*, snakehead::str> path
             SNK_CHECK(359);
             snakehead::shadow::root<1>(snk_roots_, st = lstat_1);
         },
-        snakehead::quiet(snakehead::except_as<snakehead::Exception, snakehead::OSError, snakehead::ValueError>([&](snakehead::Exception*) {
+        snakehead::except_as<snakehead::Exception, snakehead::OSError, snakehead::ValueError>([&](snakehead::Exception*) {
             result = false;
             returning = true;
-        })));
+        }));
     SNK_PASS
     if (returning)
         return result;

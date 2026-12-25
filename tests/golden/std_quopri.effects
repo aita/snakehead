@@ -13,5 +13,5 @@ encodestring: may raise IndexError, ValueError; may allocate: line 20 calls b2a_
 decodestring: may raise ValueError; may allocate: line 25 calls a2b_qp, which allocates a bytearray (line 196)
 $init: noraise; may allocate: line 13 calls $init, which calls _values, which allocates a list (line 36)
 [std_quopri.py]
-$init: may raise UnicodeEncodeError, IndexError, ValueError; may allocate: line 2 calls $init, which calls _values, which allocates a list (line 36)
-$start: may raise UnicodeEncodeError, IndexError, ValueError; may allocate: line 2 calls $init, which calls $init, which calls _values, which allocates a list (line 36)
+$init: may raise UnicodeEncodeError, NameError, IndexError, ValueError; may allocate: line 2 calls $init, which calls _values, which allocates a list (line 36)
+$start: may raise UnicodeEncodeError, NameError, IndexError, ValueError; may allocate: line 2 calls $init, which calls $init, which calls _values, which allocates a list (line 36)

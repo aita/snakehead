@@ -28,6 +28,7 @@ SNK_SMALL void main()
     snakehead::print(std::int64_t{9223372036854775807} == std::int64_t{9223372036854775807},
                      std::int64_t{9223372036854775807} > 0,
                      snakehead::type_attr_name(&snakehead::int_type));
+    SNK_CHECK(9);
     snakehead::shadow::safe_point();
     snakehead::print(std::int64_t{4611686018427387903},
                      snakehead::int_constant<std::int64_t{9223372036854775806}>(), 7);

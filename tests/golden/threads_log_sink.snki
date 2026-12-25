@@ -3,7 +3,7 @@ module threads_log_sink (threads_log_sink.py)
 imports threading _snakehead_log
 def sink(r: Record) -> None: may allocate
 def work() -> None: may raise RecursionError; may allocate
-def main() -> None: may raise ValueError, RuntimeError, KeyboardInterrupt, OverflowError, RecursionError; may allocate
-def $init() -> None: may raise IndexError, KeyError, ValueError, RuntimeError, KeyboardInterrupt, OverflowError, RecursionError; may allocate
-def $start() -> None: may raise IndexError, KeyError, ValueError, RuntimeError, KeyboardInterrupt, OverflowError, RecursionError; may allocate
+def main() -> None: may raise RuntimeError, ValueError, TypeError, KeyboardInterrupt, OverflowError, RecursionError; may allocate
+def $init() -> None: may raise IndexError, KeyError, ValueError, RuntimeError, TypeError, KeyboardInterrupt, OverflowError, RecursionError; may allocate
+def $start() -> None: may raise IndexError, KeyError, ValueError, RuntimeError, TypeError, KeyboardInterrupt, OverflowError, RecursionError; may allocate
 cpp-interface 9cf1adbd53f8dd0754e309877d362f2f

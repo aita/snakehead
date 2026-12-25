@@ -54,16 +54,16 @@ f 254 266 25 copy
 297 3 from abc import ABC, abstractmethod
 310 8 names = ["a"]
 312 29 print(type(A.make(1)).__name__, A.count())
-329 34 names = ["l", "m"]
-332 70 print(type(Last.make(2)).__name__, type(Last.own(3)).__name__, Last.count())
-366 71 print(type(Low.make(2)).__name__, Low.own(3).twice(), Low.low().x)
-399 72 print(Square.unit().sides())
-412 73 shape: Shape = Square()
-414 74 print(shape.another().sides())
-420 75 kept: list[A] = [A(1), Mid(3), Low(5), Last(7)]
-424 76 for a in kept:
-434 77 c = a.copy()
-439 78 print(type(c).__name__, c.x)
-444 79 print(Mid(4).copy().twice(), Low(1).copy().twice())
-f 298 466 1 <module>
-469 3 from abc import ABC, abstractmethod
+330 34 names = ["l", "m"]
+333 70 print(type(Last.make(2)).__name__, type(Last.own(3)).__name__, Last.count())
+368 71 print(type(Low.make(2)).__name__, Low.own(3).twice(), Low.low().x)
+402 72 print(Square.unit().sides())
+416 73 shape: Shape = Square()
+418 74 print(shape.another().sides())
+425 75 kept: list[A] = [A(1), Mid(3), Low(5), Last(7)]
+429 76 for a in kept:
+439 77 c = a.copy()
+448 78 print(type(c).__name__, c.x)
+460 79 print(Mid(4).copy().twice(), Low(1).copy().twice())
+f 298 483 1 <module>
+486 3 from abc import ABC, abstractmethod

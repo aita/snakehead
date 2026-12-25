@@ -62,7 +62,7 @@ f 145 168 58 among
 171 85 def main() -> None:
 181 86 for b in (True, False):
 188 87 print(matched(b), tested(b), not_first(b), none_first(b), none_last(b), among(b), Switch(b).text())
-224 88 print(none_first(None), none_last(None), among(2.5), among("s"))
-f 172 246 85 main
-249 91 main()
-f 250 257 1 <module>
+225 88 print(none_first(None), none_last(None), among(2.5), among("s"))
+f 172 248 85 main
+251 91 main()
+f 252 259 1 <module>

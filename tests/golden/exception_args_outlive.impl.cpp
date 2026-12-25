@@ -216,7 +216,7 @@ SNK_SMALL snakehead::str show(snakehead::Any a)
     static constexpr snakehead::Function fn_{"show", "exception_args_outlive.py", 52};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(a), K*);
+    SNK_ROOTS(depth_.context(), decltype(a), K*, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, a);
     if (snakehead::any_is_object<K>(a)) {
         snakehead::shadow::root<0>(snk_roots_, a);
@@ -226,7 +226,12 @@ SNK_SMALL snakehead::str show(snakehead::Any a)
         snakehead::shadow::root<0>(snk_roots_, a);
         SNK_CHECK(53);
         snakehead::shadow::safe_point();
-        return snakehead::format("K", tmp_1->n);
+        snakehead::str value_1 = snakehead::format("K", tmp_1->n);
+        snakehead::shadow::root<2>(snk_roots_, value_1);
+        snakehead::shadow::unroot<1>(snk_roots_);
+        SNK_CHECK(53);
+        snakehead::shadow::safe_point();
+        return value_1;
     } else {
         snakehead::shadow::root<0>(snk_roots_, a);
     }
@@ -301,6 +306,7 @@ void main()
                             snakehead::shadow::root<0>(snk_roots_, s);
                             snakehead::shadow::root<1>(snk_roots_, snk_h_comp_66_30);
                             snakehead::shadow::unroot<1>(snk_roots_);
+                            SNK_CHECK(66);
                         }));
                     SNK_PASS
                 }

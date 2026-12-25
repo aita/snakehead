@@ -1,3 +1,4 @@
+abstract_class_methods
 adl
 alias_beside_module_var
 any_bytes
@@ -29,6 +30,7 @@ aug_reflected
 aug_stores_back
 aug_target_first
 big_displays
+big_int_arguments
 big_int_owners
 bigint_exception_args
 bigint_ranges_of_values
@@ -170,11 +172,13 @@ decorators_values
 decorators_wrappers
 decorplaces
 deep
+default_text_raises
 default_values_computed
 defaults
 del_module_top
 dict_changed_in_eq
 dict_changed_in_loop
+dict_changed_raises
 dict_comp_order
 dict_display_probes
 dict_dunder_calls
@@ -195,9 +199,13 @@ dict_reversed
 dict_union_other_keys
 dict_unpack
 dict_views
+dict_views_key_errors
 display_tables
 driven
+dunder_raises
 dyn_compressed_files
+dyn_dict_items
+dyn_eq_object
 dyn_int_of_bool
 dyn_operator
 dyn_slice_texts
@@ -231,6 +239,7 @@ dynamic_exit
 dynamic_exit_any
 dynamic_fall_off
 dynamic_free_unbound
+dynamic_generator_send
 dynamic_genexp_reads
 dynamic_genexp_stop
 dynamic_hash_of_large
@@ -274,8 +283,11 @@ dynbaseinit
 dynconst
 dyneq
 dynexit
+dynextras
 dynfrozen
+dynhanded
 dyniters
+dynkept
 dynlists
 dynlists_tuples
 dynnesteddict
@@ -287,8 +299,10 @@ dyntop
 dyntuple
 dyntyped
 dyntyped_refusals
+dynunions
 dynvalueclasses
 dynvalues
+element_errors
 entry
 enum_as_iterable
 enum_crossing
@@ -327,6 +341,7 @@ except_as_parameter
 except_as_parameter_rebound
 except_as_paths
 except_name_closure
+exception_args_inherited_text
 exception_args_kinds
 exception_args_objects
 exception_args_outlive
@@ -338,6 +353,7 @@ exception_in_args_text
 exception_objects
 exception_reraise
 exception_text_deep
+exception_text_raises
 excshown
 exhausted_bools
 exhausted_cases
@@ -375,6 +391,7 @@ fixed_from_big_int
 fixed_of_big
 fixed_of_float
 fixed_u64
+fixed_u64_past_int64
 fixed_width
 fixed_wrap
 float_nan_branches
@@ -417,6 +434,7 @@ generator_except_as_twice
 generator_expressions
 generator_fault_inside
 generator_fault_outside
+generator_finally_delegates
 generator_finally_suspends
 generator_generic
 generator_generic_close_raises
@@ -427,6 +445,7 @@ generator_local_rename_collision
 generator_method_later
 generator_nested
 generator_over_enum
+generator_range_edge
 generator_regions
 generator_scope_exit
 generator_send_type
@@ -469,6 +488,9 @@ generics
 genexp_stop_consumer
 genexp_stop_iteration
 genexpat
+givendicts
+givendicts_keys
+givendicts_raises
 global_aug_order
 global_narrowed_again
 global_narrowed_calls
@@ -568,10 +590,13 @@ io_unclosed
 io_unnamed
 isinstance_evaluated
 isinstance_generic
+isinstance_generic_below
 isinstance_value_call
 item_aug_values
 items_contains
 iterator_classes
+iterators_after_arguments
+job_errors_caught
 jobs_basic
 jobs_generic
 jobs_many
@@ -594,6 +619,7 @@ launch
 layout_and_literals
 lazyimport
 lentlists
+lentlists_changes
 lentlists_refusals
 libcnames
 lines_of_operations
@@ -618,8 +644,10 @@ log_levels
 log_limits
 log_names
 log_pipe
+log_shown
 log_sinks
 log_values
+log_values_raise
 long_chain
 long_line_string_brackets
 loop_else_print
@@ -632,6 +660,7 @@ map_function_stops
 map_goes_on
 map_stop_iteration
 masked_shift
+match_args_fields
 match_classes
 match_closures
 match_flow
@@ -692,6 +721,7 @@ none_in_displays
 none_yielded
 nonlocal_narrowed
 nonlocal_narrowed_lazily
+noraise_dict_pop
 notices
 number_methods
 number_space
@@ -704,6 +734,7 @@ numeric_bound
 numeric_called_early
 numeric_class
 numeric_decimal
+numeric_fraction
 numeric_listed
 object_annotation
 object_part_after_vtable
@@ -747,6 +778,7 @@ ownlists
 parsing
 paths
 pixels
+places_in_lists
 poison
 print_argument_order
 print_file_order
@@ -819,6 +851,7 @@ rtti
 runtime_called_raises
 runtime_calls_order
 runtime_calls_ordered
+runtime_errors_caught
 runtime_hunt
 selfmodules
 sepmain
@@ -876,6 +909,7 @@ std_collections
 std_collections_more
 std_colorsys
 std_compressed_files
+std_compression_big_ints
 std_configparser
 std_copy
 std_counted_args
@@ -883,6 +917,7 @@ std_counter
 std_csv
 std_csv_sniffer
 std_datetime
+std_datetime_order
 std_decimal
 std_decimal_eq_dynamic
 std_decimal_eq_other
@@ -968,11 +1003,13 @@ std_traceback_text
 std_urllib_parse
 std_zlib
 std_zstd
+stdliblists
 step_without_alloc
 stop_iteration_value
 storage_given_back
 str_find_periodic
 str_grow
+str_hash_kept
 str_index_compare
 str_literal_nul
 str_padding_huge
@@ -1006,6 +1043,7 @@ taken_after_arguments
 taken_source_first
 text
 text_changes_container
+text_dunders_raise_caught
 timeclash
 toplevel
 total_ordering
@@ -1077,6 +1115,7 @@ value_operator_keeps
 value_operators
 value_optional_alias
 value_optional_fields
+values_not_read
 varargs
 varargs_builtins
 vars_assignment_order

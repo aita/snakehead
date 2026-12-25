@@ -4,11 +4,11 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 
 ## Building and running
 
-Needs OCaml 5.1 or later, dune and Menhir (opam), and clang++, MSVC, Emscripten or (Linux, the
-header form) g++ 13 or later for `build`.
+Needs OCaml 5.1 or later, dune, Menhir and yojson (opam), and clang++, MSVC, Emscripten or (Linux,
+the header form) g++ 13 or later for `build`.
 
 ```
-dune build                                          # _build/default/compiler/bin/main.exe is `snakehead`
+dune build                                          # _build/default/compiler/ocaml/src/cli/main.exe is `snakehead`
 snakehead check app.py                        # parse, check (every restriction; no lowering), compare the tree with CPython's ast
 snakehead cpp app.py -o out                   # app.hpp, app.cpp, app_main.cpp, app.snkmap
 snakehead cpp app.py -o out --modules         # the module form: app.cppm, app.impl.cpp, ...
@@ -16,7 +16,7 @@ snakehead hir app.py -o app.hir.json          # the checked program as JSON, for
 snakehead cpp --from-hir app.hir.json -o out  # the C++ from that JSON
 snakehead build app.py --cc msvc              # build/msvc-dev/app.exe (clang++ by default)
 snakehead build app.py --kind=native,bytecode  # and build/bytecode/app.shbc, for the register VM (below)
-snakehead build app.py --release              # build/clang-18-release/app.exe: optimised (below)
+snakehead build app.py --release              # build/clang-18-linux-release/app.exe (Windows: clang-18-release): optimised (below)
 snakehead stubgen tests/hosts/reentry/host.snkstub         # host.pyi from host.cppm
 snakehead build tests/hosts/reentry/reentry.py              # as tests/hosts/reentry/snakehead.build says
 snakehead stubgen --check --project tests/hosts/counter/snakehead.build
@@ -108,23 +108,12 @@ results differ from CPython's (`std_math`). The supported GCC target is Linux (t
 
 `--cc wasm` builds with em++ (WebAssembly's own setjmp/longjmp) into
 `build/wasm-<profile>/<program>.js` and `.wasm`, which node runs (`-O0` or `-O2`, without
-link-time optimisation). WebAssembly has no return address: under node the runtime takes the
-frames a jump leaves from V8's JavaScript stack (their wasm offsets) and, when it reports them
-or a script reads `__traceback__`, turns them into C++ lines with `llvm-symbolizer` (emsdk's,
-under `EMSDK`, else the first on the PATH; what an address counts from differs between its
-versions, so the runtime checks it with a line of its own) and those into Python lines and their
-source text with the `.snkmap` beside the `.js`, as the native toolchains do with their debug
-information (SPEC.md 4.4). So a function of the program that the compiler marks for inlining elsewhere (`SNK_SMALL`: a
-small one) is not marked here: V8 has no frame for a function inlined into its caller, and in the release profile the
-traceback lost a caller. Where that cannot run (a browser, no symboliser), the runtime
-reports a fault's generated function and wasm offset; `snakehead run` turns the
-offset into the C++ line with Emscripten's `emsymbolizer` and that into the Python line with
-the source map, so the report reads as on the native toolchains; it rewrites
-the program's stderr line by line as it passes, so a long-running program's report is not held
-back. A report printed where `snakehead run` did not run the program (node directly, a browser, a
-host embedding it) goes through `snakehead symbolize PROG.js [REPORT]` (stdin by default), which
-reads the `.wasm` and `.snkmap` beside the `.js`. Without `emsymbolizer` beside em++, or without a
-source map, a line is left as the runtime wrote it. Under
+link-time optimisation). A traceback's lines are constants the compiler wrote, as on the native
+toolchains, with their source text from the `.snkmap` beside the `.js`. A fatal error's report, which
+names the frames of the stack, takes them from V8's JavaScript stack under node (their wasm offsets)
+and turns them into lines with `llvm-symbolizer` (emsdk's, under `EMSDK`, else the first on the PATH;
+what an address counts from differs between its versions, so the runtime checks it with a line of its
+own); where that cannot run (a browser, no symboliser) it names none. Under
 node the runtime writes its output with `fs.writeSync`: Emscripten's own stdout would end a
 line at a NUL byte.
 
@@ -230,7 +219,7 @@ the optimised build, the one to ship and to time:
 
 | toolchain | dev | release |
 |---|---|---|
-| clang (Linux) | `-O0` (a standard module that is an engine `-O1`: stdlib.md); linked by ld.lld (`-fuse-ld=lld`) when found | `-O3 -flto=thin`, linked by lld with ThinLTO (`-O3`, a ThinLTO cache beside the executable) |
+| clang (Linux) | `-O0` (a standard module that is an engine `-O1`: stdlib.md); linked by ld.lld (`-fuse-ld=lld`) when found | `-O3 -flto=thin`, linked by lld with ThinLTO (`-O3`, a ThinLTO cache in the shared cache) |
 | clang (Windows) | `-O0`; linked by link.exe, incremental (`-Wl,/INCREMENTAL`) | as on Linux, with lld-link |
 | clang, no lld | `-O0`; the platform's linker, with a note (not on Windows, where dev does not use lld) | `-O3` without link-time optimisation, with a note |
 | MSVC | `/Od /Ob1`; `link.exe /INCREMENTAL` | `/O2 /GL`; `link.exe /LTCG` |
@@ -259,11 +248,11 @@ the optimised build, the one to ship and to time:
   `bench/host_frames` away, nothing of most programs', for 7 to 10% more code (GCC: 12%) and a build that takes as long
   for a small program and a quarter longer for one of 7,000 lines. Emscripten keeps `-O2`, as its code is downloaded.
 - **Debug information is a separate choice**, `--no-debug`, in both profiles: `-g` (and on Windows
-  `-gcodeview`; `/Zi` with MSVC) by default. It is what gives a traceback its line numbers, in the
-  release profile as in dev; it costs no instruction a program runs, but the size of the executable.
+  `-gcodeview`; `/Zi` with MSVC) by default. It is what gives a fatal error's report its line
+  numbers, in the release profile as in dev (a traceback has its own without it); it costs no instruction a program runs, but the size of the executable.
   A release build without it is linked for size too on Linux: the symbol table is left out, and with
-  lld what nothing refers to: `print("hi")` is 324 KB instead of 460, `tests/corpus/aobench.py` 448
-  instead of 559, at the same speed. A profiler or a debugger then has no names: profile a build with
+  lld what nothing refers to: `print("hello")` is 306 KB instead of 438, `tests/corpus/aobench.py` 434
+  instead of 546, at the same speed. A profiler or a debugger then has no names: profile a build with
   debug information, whose code is the same but for tail merging.
 - **The runtime's debug checks** (`SNAKEHEAD_DEBUG`) are the dev profile's. `--release` leaves them
   out; **`--release --debug-checks`** has the optimiser and the checks together, for a host's own
@@ -283,8 +272,8 @@ the optimised build, the one to ship and to time:
 
   A release build that breaks one of the left column goes on, and what it does then is undefined.
   So test a host in the dev profile, or with `--debug-checks`, before it is shipped.
-- `--gc mini` builds with the mini conservative collector, the microcontroller's, instead of the
-  precise one (`-DSNAKEHEAD_GC_MINI`; `--gc default` goes back). It is for testing that collector
+- `--gc mini` builds with the mini collector, the microcontroller's, instead of the
+  default one (`-DSNAKEHEAD_GC_MINI`; `--gc default` goes back). It is for testing that collector
   on a desktop: see [design/microcontroller.md](design/microcontroller.md).
 - `--libs=auto|system|static|source` (or `build(libs="source")` in snakehead.build) says where the C
   library of a standard module comes from, in a program that imports one (`zlib`, `sqlite3`, `bz2`, `lzma`, `compression.zstd`): `auto`, the
@@ -301,28 +290,21 @@ the optimised build, the one to ship and to time:
 - **The runtime's fault checks stay inlined at `-O0`**: they are `SNAKEHEAD_INLINE`, which clang
   honours without optimisation; MSVC's `/Od` alone ignores `__forceinline`, so dev adds `/Ob1`
   (without it every fault was reported at a line of `list.hpp`, not the program's).
-- **Known difference (MSVC, one corpus program in the release profile; clang has none). Accepted**
-  until P1:
-  - release, `/GL /LTCG`: `tests/cases/formatting.py`'s fault (`f"{n:{code}}"` with an unknown
-    format code) is reported at a line of MSVC's `__msvc_string_view.hpp`, not the program's
-    line 55. Link-time code generation inlines across the runtime's units, so the return
-    address the report starts from lies in library code.
-  - It is right with `/O2`. It is not fixed here: the runtime's fault paths are being
-    changed by other work, and P1 (frames from constants the compiler writes) takes away
-    the dependence on return addresses.
+- **A traceback's lines are constants the compiler wrote**, in every profile. Only a fatal error's report
+  starts from return addresses, so only its lines depend on what the C++ compiler inlined.
 - **MSVC's dev build must not inline generated code**. `/Od` writes no inline-frame
-  records (`/Zo` does not change it), so code that `/Ob1` inlined is reported at the line of
-  its call. Until B4 a generator's methods were defined in its class, so implicitly
+  records (`/Zo` does not change it), so a fatal error's report would give code that `/Ob1` inlined the line of
+  its call. Tracebacks were once read so too: until B4 a generator's methods were defined in its class, so implicitly
   inline, and `/Ob1` inlined `finally_1` into `next()`: `tests/cases/generator_close_raises.py`'s
   `raise Oops()` in the generator's `finally` (line 21) was reported at its `try:` (line 16),
   in both forms. A dev build now defines member functions outside their classes in both forms
   (B4, B4b: `split_members`), and `/Ob1` inlines none of them. A generic class's stayed inside
-  it until, and so did a generic generator's `finally_1`, reported at its `try:` the same
+  it at first, and so did a generic generator's `finally_1`, reported at its `try:` the same
   way; they are now defined after the class, beside it (`template <class T> R C<T>::f(...)`, in
   the header or the interface, which an importer instantiates), wherever a class that is not a
   template is split. The MSVC corpus checks both lines (`generator_close_raises.py`,
   `generator_generic_close_raises.py`). Putting generated bodies back in their classes in
-  MSVC's dev profile would bring the difference back; inline and constexpr functions, and
+  MSVC's dev profile would bring the difference back in a fatal error's report; inline and constexpr functions, and
   member templates (a generic method), still stay in their classes.
 - **Windows clang's dev link is link.exe** (after B1's measurement): lld-link
   writing a PDB took 0.57 s for a program's five objects, link.exe 0.23 s and 0.12 s incremental,
@@ -338,12 +320,11 @@ the optimised build, the one to ship and to time:
 - **ThinLTO generates the code in the link**, so the options that keep a fault's line apart from
   another's go to lld as well: with debug information, `-enable-tail-merge=false`
   (`-Wl,-mllvm,...`, or `/mllvm:` for lld-link; clang's driver does not pass `-mllvm` on to
-  lld-link). `tests/corpus_test.py --release` checks the fault lines of every program in the
-  release profile, as the plain run checks them in dev, until a traceback's frames come from
-  constants the compiler writes (P1). The ThinLTO cache (in the shared cache,
+  lld-link). `tests/corpus_test.py --release` checks the lines of every program's traceback in the
+  release profile, as the plain run checks them in dev. The ThinLTO cache (in the shared cache,
   [build.md](build.md)) keeps a link from generating again the code of what did not change, the runtime's most of all.
 - **Each profile builds in its own directory**, `<toolchain>-dev` or `<toolchain>-release` under
-  `-o` (`build/clang-18-dev`, `build/msvc-release`), with its own runtime objects and cache, so
+  `-o` (`build/clang-18-linux-dev`, `build/msvc-release`), with its own runtime objects and cache, so
   switching profiles throws neither cache away. The profile, its optimisation flags, whether the
   build uses link-time optimisation and the lld found are also among the options every object's key and
   `<program>.inputs` hold ("The build cache"). The runtime's objects are keyed by the same
@@ -422,7 +403,7 @@ A prototype, for microcontrollers first: [design/microcontroller.md](design/micr
 
 ## The formatter
 
-`snakehead fmt FILE...` (`compiler/lib/fmt/`) formats each file in place as `ruff format` does:
+`snakehead fmt FILE...` (`compiler/ocaml/src/fmt/`) formats each file in place as `ruff format` does:
 black's style, line length 88, double quotes, magic trailing commas, two blank lines around
 top-level definitions and one around nested ones. `--check` lists the files that would change
 and exits 1; `--diff` prints the change as a unified diff (and exits 1 when there is one);

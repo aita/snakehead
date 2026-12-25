@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT AND PSF-2.0
 # snakehead: dynamic
 """operator for dynamic code: the operators as functions of any values, itemgetter, attrgetter and
-methodcaller (compiler/lib/syntax/twins.ml).
+methodcaller (compiler/ocaml/src/syntax/twins.ml).
 
 itemgetter, attrgetter and methodcaller are adapted from CPython 3.14's Lib/operator.py.
 Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License

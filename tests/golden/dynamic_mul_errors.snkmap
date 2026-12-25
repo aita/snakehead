@@ -28,14 +28,14 @@ f 106 117 29 <lambda>
 187 29 for f in (lambda: s * x, lambda: x * s):
 g 189
 190 29 for f in (lambda: s * x, lambda: x * s):
-g 193
-194 29 for f in (lambda: s * x, lambda: x * s):
-202 30 try:
-206 31 print(f())
-l 203 209
-211 33 print(e)
-l 210 212
-213 30 try:
-f 127 219 25 main
-222 36 main()
-f 223 230 1 <module>
+g 194
+195 29 for f in (lambda: s * x, lambda: x * s):
+204 30 try:
+208 31 print(f())
+l 205 212
+216 33 print(e)
+l 213 220
+221 30 try:
+f 127 227 25 main
+230 36 main()
+f 231 238 1 <module>

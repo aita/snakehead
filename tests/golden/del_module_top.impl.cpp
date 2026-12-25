@@ -66,6 +66,7 @@ SNK_SMALL void main()
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(33);
     snakehead::shadow::safe_point();
 }
 
@@ -79,11 +80,12 @@ void snk_h_top()
                                                                                                                          2,
                                                                                                                          3,
                                                                                                                          4});
-    SNK_ROOTS(depth_.context(), C*);
+    SNK_ROOTS(depth_.context(), C*, snakehead::str);
     ::snk::del_module_top::a.erase_slice(1, nullptr);
     SNK_CHECK(7);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::del_module_top::a);
+    SNK_CHECK(8);
     snakehead::shadow::safe_point();
     ::snk::del_module_top::b = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>{1,
                                                                                                                          2,
@@ -99,6 +101,7 @@ void snk_h_top()
     SNK_CHECK(11);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::del_module_top::b);
+    SNK_CHECK(12);
     snakehead::shadow::safe_point();
     ::snk::del_module_top::b.erase_slice(-1, nullptr);
     SNK_CHECK(13);
@@ -107,6 +110,7 @@ void snk_h_top()
     SNK_CHECK(13);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::del_module_top::b);
+    SNK_CHECK(14);
     snakehead::shadow::safe_point();
     // L15: c = C()
     C* c_1 = snakehead::init_rooted(snakehead::make<C>());
@@ -120,6 +124,7 @@ void snk_h_top()
     SNK_CHECK(16);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::del_module_top::c->d);
+    SNK_CHECK(17);
     snakehead::shadow::safe_point();
     ::snk::del_module_top::ba = snakehead::stored_global<snakehead::bytearray>(snakehead::bytearray::of_view(snakehead::bytes_literal<"abcdef">()));
     snakehead::shadow::safe_point();
@@ -136,7 +141,16 @@ void snk_h_top()
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::KeyError>([&](snakehead::KeyError* e) {
-            snakehead::print("KeyError", snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L24: print("KeyError", e)
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<1>(snk_roots_, tmp_1);
+            SNK_CHECK(24);
+            snakehead::shadow::safe_point();
+            snakehead::print("KeyError", tmp_1);
+            snakehead::shadow::root<1>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<1>(snk_roots_);
+            SNK_CHECK(24);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -146,6 +160,7 @@ void snk_h_top()
         snakehead::shadow::safe_point();
     }
     snakehead::print(::snk::del_module_top::a);
+    SNK_CHECK(27);
     snakehead::shadow::safe_point();
     ::snk::del_module_top::main();
     SNK_CHECK(35);

@@ -355,6 +355,12 @@ bool wide::snk_h_step(snakehead::Int& out)
         }
         snakehead::print(40, std::get<3>(ps)->n);
         snakehead::shadow::safe_point();
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 122);
+            snakehead::shadow::safe_point();
+            state = -1;
+            return snakehead::raised_out(this);
+        }
     }
     state = -1;
     return false;
@@ -506,17 +512,18 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "enum_many_members.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, E, snakehead::shadow::ErasedWide, S,
-              snakehead::list<E>, snakehead::shadow::ErasedWide, E, snakehead::list<snakehead::str>,
-              snakehead::shadow::ErasedWide, S, snakehead::list<snakehead::str>, snakehead::dict<S,
-              snakehead::str>, snakehead::shadow::ErasedWide, S, snakehead::Int, E,
-              ::snk::enum_many_members::walk*, snakehead::list<snakehead::str>, snakehead::str,
-              ::snk::enum_many_members::texts*, snakehead::str, snakehead::Int, snakehead::Int,
-              snakehead::Int, ::snk::enum_many_members::wide*, snakehead::list<E>,
-              snakehead::shadow::ErasedWide, E, snakehead::Iterator<E>*,
-              snakehead::shadow::ErasedWide, E, snakehead::list<snakehead::str>, std::pair<E, S>,
-              snakehead::list<E>, snakehead::shadow::ErasedWide, E, snakehead::Iterator<E>*,
-              snakehead::list<S>, snakehead::shadow::ErasedWide, S, snakehead::Iterator<S>*,
+    SNK_ROOTS(depth_.context(), snakehead::shadow::ErasedWide, E, E, snakehead::shadow::ErasedWide,
+              S, snakehead::Int, S, snakehead::list<E>, snakehead::shadow::ErasedWide, E,
+              snakehead::list<snakehead::str>, snakehead::shadow::ErasedWide, S,
+              snakehead::list<snakehead::str>, snakehead::dict<S, snakehead::str>,
+              snakehead::shadow::ErasedWide, S, snakehead::Int, E, ::snk::enum_many_members::walk*,
+              snakehead::list<snakehead::str>, snakehead::str, ::snk::enum_many_members::texts*,
+              snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int,
+              ::snk::enum_many_members::wide*, snakehead::list<E>, snakehead::shadow::ErasedWide, E,
+              snakehead::Iterator<E>*, E, snakehead::shadow::ErasedWide, E,
+              snakehead::list<snakehead::str>, std::pair<E, S>, snakehead::list<E>,
+              snakehead::shadow::ErasedWide, E, snakehead::Iterator<E>*, snakehead::list<S>,
+              snakehead::shadow::ErasedWide, S, snakehead::Iterator<S>*,
               snakehead::Iterator<std::pair<E, S>>*, snakehead::shadow::ErasedWide);
     {
         auto&& snk_held_2 = enum_members_(E{});
@@ -528,7 +535,13 @@ void snk_h_top()
             ::snk::enum_many_members::e = e_item_1;
             SNK_SAFEPOINT(130);
             ::snk::enum_many_members::snk_h_set_e = true;
-            snakehead::print_with(" ", " ", enum_value_(::snk::enum_many_members::e));
+            // L131: print(e.value, end=" ")
+            E e_1 = ::snk::enum_many_members::e;
+            snakehead::shadow::root<2>(snk_roots_, e_1);
+            snakehead::print_with(" ", " ", enum_value_(e_1));
+            snakehead::shadow::root<2>(snk_roots_, e_1);
+            snakehead::shadow::unroot<2>(snk_roots_);
+            SNK_CHECK(131);
         }
     }
     snakehead::print();
@@ -536,10 +549,10 @@ void snk_h_top()
     std::int64_t snk_h_count133_12 = 0;
     {
         auto&& snk_held_3 = enum_members_(S{});
-        snakehead::shadow::root<2>(snk_roots_, snk_held_3);
+        snakehead::shadow::root<3>(snk_roots_, snk_held_3);
         snakehead::shadow::safe_point();
         for (S snk_h_counted133_12 : snk_held_3) {
-            snakehead::shadow::root<3>(snk_roots_, snk_h_counted133_12);
+            snakehead::shadow::root<4>(snk_roots_, snk_h_counted133_12);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(133);
             // L133: for i, s in enumerate(S):
@@ -550,252 +563,272 @@ void snk_h_top()
             ::snk::enum_many_members::snk_h_set_i = true;
             ::snk::enum_many_members::snk_h_set_s = true;
             snk_h_count133_12 += 1;
-            snakehead::print_with(" ", " ", ::snk::enum_many_members::i,
-                                  snakehead::str(enum_name_(::snk::enum_many_members::s)),
-                                  ::snk::enum_many_members::s);
+            // L134: print(i, s.name, s, end=" ")
+            snakehead::Int i_1 = ::snk::enum_many_members::i;
+            snakehead::shadow::root<5>(snk_roots_, i_1);
+            S s_1 = ::snk::enum_many_members::s;
+            snakehead::shadow::root<6>(snk_roots_, s_1);
+            snakehead::str snk_u = snakehead::str(enum_name_(s_1));
+            snakehead::shadow::root<6>(snk_roots_, s_1);
+            snakehead::shadow::unroot<6>(snk_roots_);
+            S s_2 = ::snk::enum_many_members::s;
+            snakehead::print_with(" ", " ", i_1, snk_u, s_2);
+            snakehead::shadow::root<5>(snk_roots_, i_1);
+            SNK_CHECK(134);
         }
     }
     // L135: print([e for e in E if e % 7 == 0], [s.value for s in S][:3], {s: s.value for s in S}[S.B4])
     snakehead::list<E> snk_h_comp_135_6;
-    snakehead::shadow::root<4>(snk_roots_, snk_h_comp_135_6);
+    snakehead::shadow::root<7>(snk_roots_, snk_h_comp_135_6);
     {
         auto&& snk_held_4 = enum_members_(E{});
-        snakehead::shadow::root<5>(snk_roots_, snk_held_4);
+        snakehead::shadow::root<8>(snk_roots_, snk_held_4);
         snakehead::shadow::safe_point();
         for (E snk_h_v_e_135_6 : snk_held_4) {
-            snakehead::shadow::root<6>(snk_roots_, snk_h_v_e_135_6);
+            snakehead::shadow::root<9>(snk_roots_, snk_h_v_e_135_6);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(135);
             if (enum_value_(snk_h_v_e_135_6) % 7 == 0) {
-                snakehead::shadow::root<6>(snk_roots_, snk_h_v_e_135_6);
+                snakehead::shadow::root<9>(snk_roots_, snk_h_v_e_135_6);
                 snk_h_comp_135_6.append(snk_h_v_e_135_6);
             } else {
-                snakehead::shadow::root<6>(snk_roots_, snk_h_v_e_135_6);
+                snakehead::shadow::root<9>(snk_roots_, snk_h_v_e_135_6);
             }
         }
     }
     snakehead::list<snakehead::str> snk_h_comp_135_36;
-    snakehead::shadow::root<7>(snk_roots_, snk_h_comp_135_36);
+    snakehead::shadow::root<10>(snk_roots_, snk_h_comp_135_36);
     {
         auto&& snk_held_5 = enum_members_(S{});
-        snakehead::shadow::root<8>(snk_roots_, snk_held_5);
+        snakehead::shadow::root<11>(snk_roots_, snk_held_5);
         snakehead::shadow::safe_point();
         for (S snk_h_v_s_135_36 : snk_held_5) {
-            snakehead::shadow::root<9>(snk_roots_, snk_h_v_s_135_36);
+            snakehead::shadow::root<12>(snk_roots_, snk_h_v_s_135_36);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(135);
             snk_h_comp_135_36.append(enum_value_(snk_h_v_s_135_36));
-            snakehead::shadow::root<9>(snk_roots_, snk_h_v_s_135_36);
+            snakehead::shadow::root<12>(snk_roots_, snk_h_v_s_135_36);
         }
     }
-    snakehead::list<snakehead::str> snk_u = snk_h_comp_135_36.slice(0, 3);
-    snakehead::shadow::root<10>(snk_roots_, snk_u);
-    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::list<snakehead::str> snk_u_1 = snk_h_comp_135_36.slice(0, 3);
+    snakehead::shadow::root<13>(snk_roots_, snk_u_1);
+    snakehead::shadow::unroot<10>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::dict<S, snakehead::str> snk_h_comp_135_62;
-    snakehead::shadow::root<11>(snk_roots_, snk_h_comp_135_62);
+    snakehead::shadow::root<14>(snk_roots_, snk_h_comp_135_62);
     {
         auto&& snk_held_6 = enum_members_(S{});
-        snakehead::shadow::root<12>(snk_roots_, snk_held_6);
+        snakehead::shadow::root<15>(snk_roots_, snk_held_6);
         snakehead::shadow::safe_point();
         for (S snk_h_v_s_135_62 : snk_held_6) {
-            snakehead::shadow::root<13>(snk_roots_, snk_h_v_s_135_62);
+            snakehead::shadow::root<16>(snk_roots_, snk_h_v_s_135_62);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(135);
             snk_h_comp_135_62.set(snk_h_v_s_135_62, enum_value_(snk_h_v_s_135_62));
-            snakehead::shadow::root<13>(snk_roots_, snk_h_v_s_135_62);
+            snakehead::shadow::root<16>(snk_roots_, snk_h_v_s_135_62);
         }
     }
-    snakehead::str snk_u_1 = snk_h_comp_135_62[S::B4];
-    snakehead::shadow::unroot<11>(snk_roots_);
-    snakehead::print(snk_h_comp_135_6, snk_u, snk_u_1);
-    snakehead::shadow::root<4>(snk_roots_, snk_h_comp_135_6);
-    snakehead::shadow::root<10>(snk_roots_, snk_u);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<10>(snk_roots_);
+    snakehead::str item_1{};
+    SNK_REQUIRE(snk_h_comp_135_62.item(S::B4, item_1), 135);
+    snakehead::shadow::unroot<14>(snk_roots_);
+    snakehead::print(snk_h_comp_135_6, snk_u_1, item_1);
+    snakehead::shadow::root<7>(snk_roots_, snk_h_comp_135_6);
+    snakehead::shadow::root<13>(snk_roots_, snk_u_1);
+    snakehead::shadow::unroot<7>(snk_roots_);
+    snakehead::shadow::unroot<13>(snk_roots_);
+    SNK_CHECK(135);
     snakehead::shadow::safe_point();
     snakehead::print(40, 40);
     snakehead::shadow::safe_point();
     // L137: print(sum(int(e) for e in walk()), "".join(texts()), objs(), sum(wide()))
     snakehead::Int snk_h_sum_of_comp_137_9 = 0;
-    snakehead::shadow::root<14>(snk_roots_, snk_h_sum_of_comp_137_9);
+    snakehead::shadow::root<17>(snk_roots_, snk_h_sum_of_comp_137_9);
     E snk_h_v_e_137_9 = snakehead::unset<E>();
-    snakehead::shadow::root<15>(snk_roots_, snk_h_v_e_137_9);
+    snakehead::shadow::root<18>(snk_roots_, snk_h_v_e_137_9);
     ::snk::enum_many_members::walk* walk_1 = snakehead::make<::snk::enum_many_members::walk>();
-    snakehead::shadow::root<16>(snk_roots_, walk_1);
+    snakehead::shadow::root<19>(snk_roots_, walk_1);
     while (walk_1->snk_h_next(snk_h_v_e_137_9)) {
-        snakehead::shadow::root<15>(snk_roots_, snk_h_v_e_137_9);
+        snakehead::shadow::root<18>(snk_roots_, snk_h_v_e_137_9);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(137);
-        snakehead::shadow::root<14>(snk_roots_,
+        snakehead::shadow::root<17>(snk_roots_,
                                     snk_h_sum_of_comp_137_9 += enum_value_(snk_h_v_e_137_9));
-        snakehead::shadow::root<15>(snk_roots_, snk_h_v_e_137_9);
+        snakehead::shadow::root<18>(snk_roots_, snk_h_v_e_137_9);
     }
-    snakehead::shadow::root<15>(snk_roots_, snk_h_v_e_137_9);
-    snakehead::shadow::unroot<15>(snk_roots_);
-    snakehead::shadow::unroot<16>(snk_roots_);
+    snakehead::shadow::root<18>(snk_roots_, snk_h_v_e_137_9);
+    snakehead::shadow::unroot<18>(snk_roots_);
+    snakehead::shadow::unroot<19>(snk_roots_);
     SNK_CHECK(137);
     snakehead::list<snakehead::str> snk_h_comp_137_43;
-    snakehead::shadow::root<17>(snk_roots_, snk_h_comp_137_43);
+    snakehead::shadow::root<20>(snk_roots_, snk_h_comp_137_43);
     snakehead::str snk_h_elt_137_43;
-    snakehead::shadow::root<18>(snk_roots_, snk_h_elt_137_43);
+    snakehead::shadow::root<21>(snk_roots_, snk_h_elt_137_43);
     ::snk::enum_many_members::texts* texts_1 = snakehead::make<::snk::enum_many_members::texts>();
-    snakehead::shadow::root<19>(snk_roots_, texts_1);
+    snakehead::shadow::root<22>(snk_roots_, texts_1);
     while (texts_1->snk_h_next(snk_h_elt_137_43)) {
-        snakehead::shadow::root<18>(snk_roots_, snk_h_elt_137_43);
+        snakehead::shadow::root<21>(snk_roots_, snk_h_elt_137_43);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(137);
         snk_h_comp_137_43.append(snk_h_elt_137_43);
     }
-    snakehead::shadow::root<18>(snk_roots_, snk_h_elt_137_43);
-    snakehead::shadow::unroot<18>(snk_roots_);
-    snakehead::shadow::unroot<19>(snk_roots_);
+    snakehead::shadow::root<21>(snk_roots_, snk_h_elt_137_43);
+    snakehead::shadow::unroot<21>(snk_roots_);
+    snakehead::shadow::unroot<22>(snk_roots_);
     SNK_CHECK(137);
     snakehead::str snk_u_2 = snakehead::str("").join(snk_h_comp_137_43);
-    snakehead::shadow::root<20>(snk_roots_, snk_u_2);
-    snakehead::shadow::root<17>(snk_roots_, snk_h_comp_137_43);
-    snakehead::shadow::unroot<17>(snk_roots_);
+    snakehead::shadow::root<23>(snk_roots_, snk_u_2);
+    snakehead::shadow::root<20>(snk_roots_, snk_h_comp_137_43);
+    snakehead::shadow::unroot<20>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::Int objs_1 = ::snk::enum_many_members::objs();
-    snakehead::shadow::root<21>(snk_roots_, objs_1);
+    snakehead::shadow::root<24>(snk_roots_, objs_1);
     SNK_CHECK(137);
     snakehead::Int snk_h_sum_of_comp_137_65 = 0;
-    snakehead::shadow::root<22>(snk_roots_, snk_h_sum_of_comp_137_65);
+    snakehead::shadow::root<25>(snk_roots_, snk_h_sum_of_comp_137_65);
     snakehead::Int snk_h_elt_137_65;
-    snakehead::shadow::root<23>(snk_roots_, snk_h_elt_137_65);
+    snakehead::shadow::root<26>(snk_roots_, snk_h_elt_137_65);
     ::snk::enum_many_members::wide* wide_1 = snakehead::make<::snk::enum_many_members::wide>();
-    snakehead::shadow::root<24>(snk_roots_, wide_1);
+    snakehead::shadow::root<27>(snk_roots_, wide_1);
     while (wide_1->snk_h_next(snk_h_elt_137_65)) {
-        snakehead::shadow::root<23>(snk_roots_, snk_h_elt_137_65);
+        snakehead::shadow::root<26>(snk_roots_, snk_h_elt_137_65);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(137);
-        snakehead::shadow::root<22>(snk_roots_, snk_h_sum_of_comp_137_65 += snk_h_elt_137_65);
+        snakehead::shadow::root<25>(snk_roots_, snk_h_sum_of_comp_137_65 += snk_h_elt_137_65);
     }
-    snakehead::shadow::root<23>(snk_roots_, snk_h_elt_137_65);
-    snakehead::shadow::unroot<24>(snk_roots_);
+    snakehead::shadow::root<26>(snk_roots_, snk_h_elt_137_65);
+    snakehead::shadow::unroot<27>(snk_roots_);
     SNK_CHECK(137);
     snakehead::print(snk_h_sum_of_comp_137_9, snk_u_2, objs_1, snk_h_sum_of_comp_137_65);
-    snakehead::shadow::root<21>(snk_roots_, objs_1);
-    snakehead::shadow::root<22>(snk_roots_, snk_h_sum_of_comp_137_65);
-    snakehead::shadow::root<14>(snk_roots_, snk_h_sum_of_comp_137_9);
-    snakehead::shadow::root<20>(snk_roots_, snk_u_2);
-    snakehead::shadow::unroot<20>(snk_roots_);
+    snakehead::shadow::root<24>(snk_roots_, objs_1);
+    snakehead::shadow::root<25>(snk_roots_, snk_h_sum_of_comp_137_65);
+    snakehead::shadow::root<17>(snk_roots_, snk_h_sum_of_comp_137_9);
+    snakehead::shadow::root<23>(snk_roots_, snk_u_2);
+    snakehead::shadow::unroot<23>(snk_roots_);
+    SNK_CHECK(137);
     snakehead::shadow::safe_point();
     ::snk::enum_many_members::m = snakehead::stored_global<std::tuple<snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str, snakehead::str>>(::snk::enum_many_members::many());
     snakehead::print(std::get<0>(::snk::enum_many_members::m),
                      std::get<39>(::snk::enum_many_members::m), 40,
                      snakehead::py_contains(::snk::enum_many_members::m, "t3"));
+    SNK_CHECK(139);
     snakehead::shadow::safe_point();
     // L140: for x in reversed([e for e in E]):
     //           print(int(x), end=",")
     snakehead::list<E> snk_h_comp_140_18;
-    snakehead::shadow::root<25>(snk_roots_, snk_h_comp_140_18);
+    snakehead::shadow::root<28>(snk_roots_, snk_h_comp_140_18);
     {
         auto&& snk_held_7 = enum_members_(E{});
-        snakehead::shadow::root<26>(snk_roots_, snk_held_7);
+        snakehead::shadow::root<29>(snk_roots_, snk_held_7);
         snakehead::shadow::safe_point();
         for (E snk_h_v_e_140_18 : snk_held_7) {
-            snakehead::shadow::root<27>(snk_roots_, snk_h_v_e_140_18);
+            snakehead::shadow::root<30>(snk_roots_, snk_h_v_e_140_18);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(140);
             snk_h_comp_140_18.append(snk_h_v_e_140_18);
         }
     }
     snakehead::Iterator<E>* generator_1 = snakehead::reversed_list(snk_h_comp_140_18);
-    snakehead::shadow::root<28>(snk_roots_, generator_1);
-    snakehead::shadow::root<25>(snk_roots_, snk_h_comp_140_18);
-    snakehead::shadow::unroot<25>(snk_roots_);
+    snakehead::shadow::root<31>(snk_roots_, generator_1);
+    snakehead::shadow::root<28>(snk_roots_, snk_h_comp_140_18);
+    snakehead::shadow::unroot<28>(snk_roots_);
     snakehead::shadow::safe_point();
     while (generator_1->next(x)) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(140);
         ::snk::enum_many_members::snk_h_set_x = true;
-        snakehead::print_with(" ", ",", enum_value_(::snk::enum_many_members::x));
+        // L141: print(int(x), end=",")
+        E x_1 = ::snk::enum_many_members::x;
+        snakehead::shadow::root<32>(snk_roots_, x_1);
+        snakehead::print_with(" ", ",", enum_value_(x_1));
+        snakehead::shadow::root<32>(snk_roots_, x_1);
+        snakehead::shadow::unroot<32>(snk_roots_);
+        SNK_CHECK(141);
     }
-    snakehead::shadow::unroot<28>(snk_roots_);
+    snakehead::shadow::unroot<31>(snk_roots_);
     SNK_CHECK(140);
     // L142: print(any(e > 39 for e in E), [a.name + b.name for a, b in zip([e for e in E], [s for s in S])][:2])
     bool snk_h_comp_142_6 = false;
     {
         auto&& snk_held_8 = enum_members_(E{});
-        snakehead::shadow::root<29>(snk_roots_, snk_held_8);
+        snakehead::shadow::root<33>(snk_roots_, snk_held_8);
         snakehead::shadow::safe_point();
         for (E snk_h_v_e_142_6 : snk_held_8) {
-            snakehead::shadow::root<30>(snk_roots_, snk_h_v_e_142_6);
+            snakehead::shadow::root<34>(snk_roots_, snk_h_v_e_142_6);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(142);
             if (enum_value_(snk_h_v_e_142_6) > 39) {
-                snakehead::shadow::root<30>(snk_roots_, snk_h_v_e_142_6);
+                snakehead::shadow::root<34>(snk_roots_, snk_h_v_e_142_6);
                 snk_h_comp_142_6 = true;
                 break;
             } else {
-                snakehead::shadow::root<30>(snk_roots_, snk_h_v_e_142_6);
+                snakehead::shadow::root<34>(snk_roots_, snk_h_v_e_142_6);
             }
         }
     }
     snakehead::list<snakehead::str> snk_h_comp_142_30;
-    snakehead::shadow::root<31>(snk_roots_, snk_h_comp_142_30);
+    snakehead::shadow::root<35>(snk_roots_, snk_h_comp_142_30);
     std::pair<E, S> snk_h_item142_51_142_30;
-    snakehead::shadow::root<32>(snk_roots_, snk_h_item142_51_142_30);
+    snakehead::shadow::root<36>(snk_roots_, snk_h_item142_51_142_30);
     // L142: [a.name + b.name for a, b in zip([e for e in E], [s for s in S])][:2])
     snakehead::list<E> snk_h_comp_142_63;
-    snakehead::shadow::root<33>(snk_roots_, snk_h_comp_142_63);
+    snakehead::shadow::root<37>(snk_roots_, snk_h_comp_142_63);
     {
         auto&& snk_held_9 = enum_members_(E{});
-        snakehead::shadow::root<34>(snk_roots_, snk_held_9);
+        snakehead::shadow::root<38>(snk_roots_, snk_held_9);
         snakehead::shadow::safe_point();
         for (E snk_h_v_e_142_63 : snk_held_9) {
-            snakehead::shadow::root<35>(snk_roots_, snk_h_v_e_142_63);
+            snakehead::shadow::root<39>(snk_roots_, snk_h_v_e_142_63);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(142);
             snk_h_comp_142_63.append(snk_h_v_e_142_63);
         }
     }
     snakehead::Iterator<E>* snk_u_3 = snakehead::iter_list(snk_h_comp_142_63);
-    snakehead::shadow::root<36>(snk_roots_, snk_u_3);
-    snakehead::shadow::root<33>(snk_roots_, snk_h_comp_142_63);
-    snakehead::shadow::unroot<33>(snk_roots_);
+    snakehead::shadow::root<40>(snk_roots_, snk_u_3);
+    snakehead::shadow::root<37>(snk_roots_, snk_h_comp_142_63);
+    snakehead::shadow::unroot<37>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::list<S> snk_h_comp_142_79;
-    snakehead::shadow::root<37>(snk_roots_, snk_h_comp_142_79);
+    snakehead::shadow::root<41>(snk_roots_, snk_h_comp_142_79);
     {
         auto&& snk_held_10 = enum_members_(S{});
-        snakehead::shadow::root<38>(snk_roots_, snk_held_10);
+        snakehead::shadow::root<42>(snk_roots_, snk_held_10);
         snakehead::shadow::safe_point();
         for (S snk_h_v_s_142_79 : snk_held_10) {
-            snakehead::shadow::root<39>(snk_roots_, snk_h_v_s_142_79);
+            snakehead::shadow::root<43>(snk_roots_, snk_h_v_s_142_79);
             snakehead::shadow::safe_point();
             SNK_SAFEPOINT(142);
             snk_h_comp_142_79.append(snk_h_v_s_142_79);
         }
     }
     snakehead::Iterator<S>* snk_u_4 = snakehead::iter_list(snk_h_comp_142_79);
-    snakehead::shadow::root<40>(snk_roots_, snk_u_4);
-    snakehead::shadow::root<37>(snk_roots_, snk_h_comp_142_79);
-    snakehead::shadow::unroot<37>(snk_roots_);
+    snakehead::shadow::root<44>(snk_roots_, snk_u_4);
+    snakehead::shadow::root<41>(snk_roots_, snk_h_comp_142_79);
+    snakehead::shadow::unroot<41>(snk_roots_);
     snakehead::shadow::safe_point();
     snakehead::Iterator<std::pair<E, S>>* generator_2 = snakehead::zip_iter(snk_u_3, snk_u_4);
-    snakehead::shadow::root<41>(snk_roots_, generator_2);
-    snakehead::shadow::root<36>(snk_roots_, snk_u_3);
-    snakehead::shadow::root<40>(snk_roots_, snk_u_4);
-    snakehead::shadow::unroot<36>(snk_roots_);
+    snakehead::shadow::root<45>(snk_roots_, generator_2);
+    snakehead::shadow::root<40>(snk_roots_, snk_u_3);
+    snakehead::shadow::root<44>(snk_roots_, snk_u_4);
     snakehead::shadow::unroot<40>(snk_roots_);
+    snakehead::shadow::unroot<44>(snk_roots_);
     snakehead::shadow::safe_point();
     while (generator_2->next(snk_h_item142_51_142_30)) {
-        snakehead::shadow::root<32>(snk_roots_, snk_h_item142_51_142_30);
+        snakehead::shadow::root<36>(snk_roots_, snk_h_item142_51_142_30);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(142);
         auto snk_held_11 = snk_h_item142_51_142_30;
-        snakehead::shadow::root<42>(snk_roots_, snk_held_11);
+        snakehead::shadow::root<46>(snk_roots_, snk_held_11);
         auto& [snk_h_v_a_142_30, snk_h_v_b_142_30] = snk_held_11;
         snk_h_comp_142_30.append(snakehead::str(enum_name_(snk_h_v_a_142_30)) + snakehead::str(enum_name_(snk_h_v_b_142_30)));
     }
-    snakehead::shadow::root<32>(snk_roots_, snk_h_item142_51_142_30);
-    snakehead::shadow::unroot<41>(snk_roots_);
-    snakehead::shadow::unroot<32>(snk_roots_);
+    snakehead::shadow::root<36>(snk_roots_, snk_h_item142_51_142_30);
+    snakehead::shadow::unroot<45>(snk_roots_);
+    snakehead::shadow::unroot<36>(snk_roots_);
     SNK_CHECK(142);
     snakehead::print(snk_h_comp_142_6, snk_h_comp_142_30.slice(0, 2));
-    snakehead::shadow::unroot<31>(snk_roots_);
+    snakehead::shadow::unroot<35>(snk_roots_);
+    SNK_CHECK(142);
     snakehead::shadow::safe_point();
 }
 

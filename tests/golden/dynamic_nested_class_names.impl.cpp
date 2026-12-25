@@ -153,7 +153,8 @@ void attempt(snakehead::fn<snakehead::Any()> f)
     static constexpr snakehead::Function fn_{"attempt", "dynamic_nested_class_names.py", 34};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(f), snakehead::Any);
+    SNK_ROOTS(depth_.context(), decltype(f), snakehead::Any, snakehead::str, snakehead::str,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, f);
     snakehead::try_(
         [&] {
@@ -166,17 +167,33 @@ void attempt(snakehead::fn<snakehead::Any()> f)
             snakehead::print(result_1);
             snakehead::shadow::root<1>(snk_roots_, result_1);
             snakehead::shadow::unroot<1>(snk_roots_);
+            SNK_CHECK(36);
             snakehead::shadow::safe_point();
         },
         snakehead::except<snakehead::Exception>([&](snakehead::Exception* e) {
-            snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
-                             snakehead::type_attr_name(snakehead::type_of(e)),
-                             snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L38: print(type(e).__name__, type(e).__qualname__, e)
+            snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
+            snakehead::shadow::root<2>(snk_roots_, snk_u);
+            snakehead::shadow::safe_point();
+            snakehead::str snk_u_1 = snakehead::type_attr_name(snakehead::type_of(e));
+            snakehead::shadow::root<3>(snk_roots_, snk_u_1);
+            snakehead::shadow::safe_point();
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<4>(snk_roots_, tmp_1);
+            SNK_CHECK(38);
+            snakehead::shadow::safe_point();
+            snakehead::print(snk_u, snk_u_1, tmp_1);
+            snakehead::shadow::root<2>(snk_roots_, snk_u);
+            snakehead::shadow::root<3>(snk_roots_, snk_u_1);
+            snakehead::shadow::root<4>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<2>(snk_roots_);
+            snakehead::shadow::unroot<3>(snk_roots_);
+            snakehead::shadow::unroot<4>(snk_roots_);
+            SNK_CHECK(38);
             snakehead::shadow::safe_point();
         }));
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
 }
 
 snakehead::Any lambda_closure_0::operator()()
@@ -243,7 +260,8 @@ void main()
     SNK_ROOTS(depth_.context(), snakehead::Cell<snakehead::Any>*,
               snakehead::stack<snk_u_OuterZpItemZpDeep>, snakehead::stack<snk_u_OuterZpItemZpDeep>,
               snakehead::Any, snakehead::shadow::ErasedWide, snakehead::Any, snakehead::Any,
-              snakehead::str, snakehead::str, snakehead::Any, snakehead::str);
+              snakehead::str, snakehead::str, snakehead::Any, snakehead::str, snakehead::str,
+              snakehead::str, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, color);
     snakehead::stack<snk_u_OuterZpItemZpDeep> outer_item_deep_obj;
     snakehead::shadow::root<1>(snk_roots_, outer_item_deep_obj);
@@ -304,11 +322,13 @@ void main()
             snakehead::shadow::unroot<8>(snk_roots_);
             snakehead::shadow::unroot<9>(snk_roots_);
             snakehead::shadow::unroot<10>(snk_roots_);
+            SNK_CHECK(43);
         }
     }
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::print(snakehead::type_attr_qualname(snakehead::type_of(snakehead::init(outer_item_deep_obj_1.make(),
                                                                                       snakehead::box(snakehead::Int(1))))));
+    SNK_CHECK(44);
     snakehead::shadow::safe_point();
     color->value = snakehead::stored<snakehead::Any>(color,
                                                      snakehead::box(snakehead::list<const snakehead::Descriptor*>{&snk_u_OuterZpColor::descriptor}.unchecked(0)));
@@ -328,13 +348,29 @@ void main()
                       50);
         },
         snakehead::except<snk_u_OuterZpError>([&](snk_u_OuterZpError* e) {
-            snakehead::print(snakehead::type_attr_name(snakehead::type_of(e)),
-                             snakehead::type_attr_qualname(snakehead::type_of(e)),
-                             snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L52: print(type(e).__name__, type(e).__qualname__, e)
+            snakehead::str snk_u_2 = snakehead::type_attr_name(snakehead::type_of(e));
+            snakehead::shadow::root<11>(snk_roots_, snk_u_2);
+            snakehead::shadow::safe_point();
+            snakehead::str snk_u_3 = snakehead::type_attr_qualname(snakehead::type_of(e));
+            snakehead::shadow::root<12>(snk_roots_, snk_u_3);
+            snakehead::shadow::safe_point();
+            snakehead::str tmp_8 = snakehead::exception_str(e);
+            snakehead::shadow::root<13>(snk_roots_, tmp_8);
+            SNK_CHECK(52);
+            snakehead::shadow::safe_point();
+            snakehead::print(snk_u_2, snk_u_3, tmp_8);
+            snakehead::shadow::root<11>(snk_roots_, snk_u_2);
+            snakehead::shadow::root<12>(snk_roots_, snk_u_3);
+            snakehead::shadow::root<13>(snk_roots_, tmp_8);
+            snakehead::shadow::unroot<11>(snk_roots_);
+            snakehead::shadow::unroot<12>(snk_roots_);
+            snakehead::shadow::unroot<13>(snk_roots_);
+            SNK_CHECK(52);
             snakehead::shadow::safe_point();
         }));
-    snakehead::onward_if_raised();
-    snakehead::shadow::safe_point();
+    SNK_PASS
 }
 
 // dynamic_nested_class_names.py's top, which the initialisation runs.
@@ -343,7 +379,8 @@ void snk_h_top()
     static constexpr snakehead::Function fn_{"<module>", "dynamic_nested_class_names.py", 1};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any);
+    SNK_ROOTS(depth_.context(), snakehead::Any, snk_u_OuterZpColor*, snakehead::Any, snakehead::Any,
+              snakehead::Any, snakehead::Any);
     ::snk::dynamic_nested_class_names::snk_u_Zudyncls_OuterZpItemZd_Deep = snakehead::stored_global<snakehead::Any>(snakehead::Any());
     snakehead::shadow::safe_point();
     ::snk::dynamic_nested_class_names::snk_u_Zudyncls_OuterZpColorZd_ZuZumembers_Zu = snakehead::stored_global<snakehead::Any>(snakehead::Any());
@@ -373,32 +410,48 @@ void snk_h_top()
     ::snk::dynamic_nested_class_names::snk_u_Zudyncls_OuterZpColorZd_ZuZumembers_Zu = snakehead::stored_global<snakehead::Any>(tmp_1);
     SNK_CHECK(19);
     // L20: RED = 1
-    snakehead::Any _add_1 = snk_u_OuterZpColor::_add_(::snk::dynamic_nested_class_names::snk_u_Zudyncls_OuterZpColorZd_ZuZumembers_Zu,
-                                                      snakehead::box(snakehead::init(snakehead::make<snk_u_OuterZpColor>(), snakehead::box(snakehead::str("RED")), snakehead::box(snakehead::Int(1)))));
-    snakehead::shadow::root<1>(snk_roots_, _add_1);
+    snk_u_OuterZpColor* self_1 = snakehead::class_object<snk_u_OuterZpColor>();
+    snakehead::shadow::root<1>(snk_roots_, self_1);
+    snakehead::shadow::safe_point();
+    snakehead::Any tmp_2 = snakehead::box(snakehead::init(snakehead::make<snk_u_OuterZpColor>(),
+                                                          snakehead::box(snakehead::str("RED")),
+                                                          snakehead::box(snakehead::Int(1))));
+    snakehead::shadow::root<2>(snk_roots_, tmp_2);
     SNK_CHECK(20);
     snakehead::shadow::safe_point();
+    snakehead::Any _add_1 = snk_u_OuterZpColor::_add_(::snk::dynamic_nested_class_names::snk_u_Zudyncls_OuterZpColorZd_ZuZumembers_Zu,
+                                                      tmp_2);
+    snakehead::shadow::root<3>(snk_roots_, _add_1);
+    SNK_CHECK(20);
     ::snk::dynamic_nested_class_names::snk_u_Zudyncls_OuterZpColorZd_RED = snakehead::stored_global<snakehead::Any>(_add_1);
     SNK_CHECK(20);
     // L22: class Num(IntEnum):
     //          ONE = 1
-    snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of", {});
-    snakehead::shadow::root<2>(snk_roots_, tmp_2);
+    snakehead::Any tmp_3 = snakehead::dyn::run(snakehead::dyn::Op(49), "dict_of", {});
+    snakehead::shadow::root<4>(snk_roots_, tmp_3);
+    snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<0>(snk_roots_);
-    SNK_CHECK(22);
-    snakehead::shadow::safe_point();
-    ::snk::dynamic_nested_class_names::snk_u_Zudyncls_OuterZpNumZd_ZuZumembers_Zu = snakehead::stored_global<snakehead::Any>(tmp_2);
     snakehead::shadow::unroot<2>(snk_roots_);
     SNK_CHECK(22);
+    snakehead::shadow::safe_point();
+    ::snk::dynamic_nested_class_names::snk_u_Zudyncls_OuterZpNumZd_ZuZumembers_Zu = snakehead::stored_global<snakehead::Any>(tmp_3);
+    snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(22);
     // L23: ONE = 1
-    snakehead::Any _add_2 = snk_u_OuterZpNum::_add_(::snk::dynamic_nested_class_names::snk_u_Zudyncls_OuterZpNumZd_ZuZumembers_Zu,
-                                                    snakehead::box(snakehead::init(snakehead::make<snk_u_OuterZpNum>(), snakehead::box(snakehead::str("ONE")), snakehead::box(snakehead::Int(1)))));
-    snakehead::shadow::root<3>(snk_roots_, _add_2);
+    snk_u_OuterZpNum* self_2 = snakehead::class_object<snk_u_OuterZpNum>();
+    snakehead::shadow::safe_point();
+    snakehead::Any tmp_4 = snakehead::box(snakehead::init(snakehead::make<snk_u_OuterZpNum>(),
+                                                          snakehead::box(snakehead::str("ONE")),
+                                                          snakehead::box(snakehead::Int(1))));
+    snakehead::shadow::root<5>(snk_roots_, tmp_4);
     SNK_CHECK(23);
     snakehead::shadow::safe_point();
+    snakehead::Any _add_2 = snk_u_OuterZpNum::_add_(::snk::dynamic_nested_class_names::snk_u_Zudyncls_OuterZpNumZd_ZuZumembers_Zu,
+                                                    tmp_4);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(23);
     ::snk::dynamic_nested_class_names::snk_u_Zudyncls_OuterZpNumZd_ONE = snakehead::stored_global<snakehead::Any>(_add_2);
-    snakehead::shadow::unroot<3>(snk_roots_);
     SNK_CHECK(23);
     ::snk::dynamic_nested_class_names::snk_u_Zudyncls_OuterZd_Item = snakehead::stored_global<snakehead::Any>(snakehead::box(&snk_u_OuterZpItem::descriptor));
     snakehead::shadow::safe_point();

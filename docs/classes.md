@@ -42,7 +42,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     the base's `__init__` calls, or, when the base's `__init__` raised after storing `self`, by
     the code that caught the exception; one assigned after a `return` may never be set. Within
     one class the checker rules it out (`Decl.init_shape`). Such a field is in its class's
-    `maybe_unset` (`Unset.classes`, `compiler/lib/semantic/unset.ml`) and has a bit in the class's
+    `maybe_unset` (`Unset.classes`, `compiler/ocaml/src/semantic/unset.ml`) and has a bit in the class's
     `fields_set_`: a write sets it (`snakehead::set_field(this, &Child::late, &Child::fields_set_,
     0) = 1`, and a reflective `setattr` too), a read checks it (`snakehead::get_field(o,
     &Child::late, &Child::fields_set_, 0, "late")`: CPython's AttributeError, `'Child' object
@@ -50,12 +50,12 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     possible fault (`tests/cases/init_late_fields.py`, `tests/expect/init/`). Every other field
     is read and written directly. Past 64 such fields in one class, `fields_set_` is an array
     of 64-bit words, `std::uint64_t fields_set_[W]`, bit i being word i / 64's bit i % 64
-    (decision 4; `Hir.set_words`, `tests/cases/super_init_skipped_wide.py` with 130
+    (`Hir.set_words`, `tests/cases/super_init_skipped_wide.py` with 130
     and 70 of them): the runtime's `get_field`, `field_is_set` and `set_field` are generic over
     the member's type, so the call sites are the same, and `<f>_set_bit_()` and the reflection
     tables name the word that holds the bit. A class with 64 or fewer has one `std::uint64_t`.
-  - Two such reads in one expression are evaluated in Python's order, left to right (item
-    6, decision t12a; `tests/expect/init/checked_order.py`, `checked_order_args.py`): an
+  - Two such reads in one expression are evaluated in Python's order, left to right
+    (`tests/expect/init/checked_order.py`, `checked_order_args.py`): an
     operand that reads through a bit, with a later operand that does too, becomes a temporary
     (`Lexpr.seq_k`, `Cpp_shape.seq_needs_pre`, `Effects.has_checked_read`), and so does a
     method's receiver before such arguments and an augmented assignment's target before such a
@@ -100,7 +100,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   and its arguments may use `self`. Called once at the top level of a subclass's `__init__`, it
   gives every object the base's fields; twice at the top level is rejected.
   - Under an `if`, a loop, a `with`, a `try` or a `match`, after a `return` that may run
-    first, or not at all (item 6; `tests/cases/super_init_skipped.py`,
+    first, or not at all (`tests/cases/super_init_skipped.py`,
     `super_init_branches.py`, `super_init_skipped_reads.py`, `tests/expect/init/`), the base's
     `__init__` may not run: the base and the classes above it are `init_skipped`
     (`Decl.base_init_shape`). Every field of such a class may be read before it is set, so all
@@ -130,8 +130,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
       they were first set on that object (Reflection, the `vars()` order). So does a class with
       a late field (`tests/cases/reflect_late_field_vars.py`);
     - bound to a Protocol (stored as one, `P_of[T]`, or passed to a function's Protocol
-      parameter, a template of the class), as CPython allows (decision 6;
-      `tests/cases/super_init_skipped_protocol.py`, `tests/expect/init/protocol_unset_*.py`):
+      parameter, a template of the class), as CPython allows
+      (`tests/cases/super_init_skipped_protocol.py`, `tests/expect/init/protocol_unset_*.py`):
       the Protocol's attribute that names such a field is read through the bit. Which
       attributes are is `Unset.protocol_bindings` (`Hir.proto_checked`): a binding of a class
       whose field may not be set, or of a Protocol value whose attribute is checked, to a fixed
@@ -146,8 +146,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
       `snakehead::proto_set(P_n_(o)) = v` (sets the bit). An ordinary Protocol, and an attribute no
       such class is bound to, is read as before (the reference, or the plain member in the
       template). A late field seen through a Protocol is read the same way.
-    - a dataclass above such a subclass (decision 3;
-      `tests/cases/super_init_skipped_dataclass.py`, `super_init_skipped_class_default.py`,
+    - a dataclass above such a subclass
+      (`tests/cases/super_init_skipped_dataclass.py`, `super_init_skipped_class_default.py`,
       `tests/expect/init/dataclass_*_unset.py`): its fields have bits, which its generated
       `__init__` sets (`snakehead::set_field`), and its generated `__repr__` and `__eq__` test them
       first (`snakehead::require_set`) in CPython's order of reads: `__repr__` its fields in order,
@@ -181,20 +181,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
       the `vars()` order); a dataclass in a chain without set bits still lists them from the
       start, as before.
       A `default_factory` field has no class attribute and is tested as any other.
-      The fault of such a test is reported at the program's line that called the method, as
-      CPython's traceback ends there, its generated methods having no line of the program:
-      `snakehead::detail::unset_fault_in_caller` walks the stack (glibc `backtrace`,
-      `CaptureStackBackTrace`) to the first frame, inline frames included, that the source map
-      places in the program's code (`program_line`): runtime templates (`to_text`), object's
-      `__str__` and `__format__` (`print(x)`, `str(x)`, f-strings) and other generated methods (a
-      field's `__repr__` or `__eq__` inside a dataclass's) are passed. Generated methods are
-      marked by a `g <C++ line>` record in the source map (`Decls.generated_method`), which reads
-      as the record before it (the class's line) for any other report. On WebAssembly, where the
-      runtime cannot read return addresses, the fault's location lists the offset of every frame
-      outside the runtime (`wasm_all_frames`), and the driver's rewriting (`Driver.Wasm`,
-      `snakehead run` and `snakehead symbolize`) takes the first frame, inline frames included, that is
-      not in a `g` region (`compiler/tests/wasm/symbolize_test.ml`). Checked with clang 18 (modules and
-      the header form) and GCC 13 on Linux, clang 18 and MSVC on Windows, and Emscripten 7. Ordering and hashing of a dataclass with subclasses are
+      The exception of such a test has the traceback entries of the program's functions alone, as
+      CPython's ends there, a generated method having no line of the program. Ordering and hashing of a dataclass with subclasses are
       not supported, so they need no check.
 - `__post_init__` of a dataclass runs after the fields are set, as the generated `__init__`
   calls it.
@@ -221,8 +209,10 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     `default_factory=` and a field with `init=False` and no default. `metadata=` is a dict
     literal of constants (Reflection).
   - `@dataclass(eq=, order=, frozen=, unsafe_hash=, repr=, kw_only=)`. `slots=True` and
-    `match_args=` are accepted and change nothing: `__slots__` only stops attributes outside
-    the fields from being added, which the subset never does, and there is no `match`.
+    `match_args=` are accepted: `__slots__` only stops attributes outside the fields from being
+    added, which the subset never does (`vars()` of such an object is an error). A class pattern's
+    positional sub-patterns are the fields that `__init__` takes by position; with `match_args=False`
+    those of the dataclass above, or none.
     `init=False` generates no `__init__`; the class writes its own, which the checker and the
     lowering handle as any class's (`cls.dnoinit`; no `dinit`), and the generated `repr`/`eq`/
     ordering and `fields()` still see the fields. Without its own `__init__` it is rejected
@@ -421,7 +411,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     too (`C.x = v`), in a class pattern, through a Protocol, with a computed name or `vars()`, and
     `self.xs += v` of a list, dict or set.
   - Not yet, and rejected: `B.X = v` where only a base of B binds X (CPython gives B its own), `cls.X = v`
-    and `type(self).X = v`. Nor are a name bound twice in one body, `A, B = 1, 2` there, an annotation without a
+    and `type(self).X = v`. Nor are a name bound twice in one body, an annotation without a
     value, `x = None` without a type (write `x: T | None = None`), and one that is a method in the
     base or the subclass.
   - One that holds a function is read and called on the class (`C.key(3)`, `cls.key`); reading it
@@ -517,7 +507,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 
 ## Classes defined inside classes
 
-`class A: class B: ...` (`compiler/lib/syntax/nested.ml`; `tests/cases/nested_classes.py`,
+`class A: class B: ...` (`compiler/ocaml/src/syntax/nested.ml`; `tests/cases/nested_classes.py`,
 `tests/modules/innerclasses`, `tests/vm/cases/dynamic_nested_classes.py`): the inner class is a plain class, a
 dataclass, an exception, an Enum or a Flag, a Protocol, a TypedDict or a generic class, to any depth. It is no closure, as in CPython.
 
@@ -680,7 +670,8 @@ addresses tell them apart.
   narrowing.
 - *`match`.* A class pattern `case C(...)` on a class-typed
   subject is `InstanceOf (subject, C)` and binds the narrowed subject as above.
-- *Runtime-checkable Protocols.* The compiler sees every class (and host class), so for each
+- *Runtime-checkable Protocols* (not built: `isinstance()` with a Protocol is an error). The
+  compiler sees every class (and host class), so for each
   `@runtime_checkable` protocol an `isinstance` tests it can compute the conforming types and
   emit their ids, sorted, as a `snakehead::ProtocolTable`; the test is `snakehead::conforms(x, table)`
   (a binary search of `x`'s type id). A table on the protocol's side, rather than a bit on each
@@ -688,7 +679,7 @@ addresses tell them apart.
   later would be in no table.
 - *Reflection* (Reflection, SPEC.md 3.6). `members` is where a class's member table attaches
   (names, kinds, fields with types, offsets and tags), one constant table per class, its address in
-  the descriptor; nothing fills or reads it before step 1b.
+  the descriptor ("The member tables" under Reflection).
 
 **A generic class** (`isinstance(x, Box)`, `x` of a class Box derives from, a `T | None` or a
 union): an object of any instance of it is one. The instances (`Box[int]`, `Box[str]`) are types
@@ -699,9 +690,8 @@ test says nothing of the type arguments (mypy reads `Box[Any]`: reading `x.v` is
 `tests/cases/isinstance_generic.py`.
 
 **Not yet:** `isinstance` of an `Any` with a generic class (no instance of one is stored as an
-`Any`); `isinstance` of a union with a subclass of a
-member; `type()` of a union, a function or a generator; `type[C]` in annotations (a type object
-as a parameter or a field); `getattr` and
+`Any`); `isinstance` of a union with a class derived from several of its
+members; `type()` of a union, a function or a generator; `getattr` and
 `setattr` of an attribute several unrelated subclasses have; `hasattr` and `getattr` on values
 that are not objects.
 
@@ -709,9 +699,9 @@ that are not objects.
 
 Decided (revision 2, decisions
 N1–N10); the rules, the decisions and the steps are in SPEC.md 3.6, the design. **Steps
-1a and 1b are implemented**: descriptors for every script-visible type, and fields by name
-(`tests/cases/reflect_fields.py`, `tests/expect/reflect`, `tests/hosts/reflect_gc`). Properties,
-methods, construction by name and build options are later steps; constant names are answered
+1a, 1b, 2, 3 and 4 are built**, 2 and 3 but for what a raw `getattr` does not read (the known gap below): descriptors for every script-visible type, fields, properties and
+methods by name, type values, and classes by name (`tests/cases/reflect_*.py`,
+`tests/expect/reflect`, `tests/hosts/reflect_gc`). Build options are a later step; constant names are answered
 when compiling, as "Runtime type information" describes.
 
 **Where it hangs.** Every heap object's header points to its `snakehead::gc::Type` (the collector's
@@ -723,7 +713,7 @@ cannot see) or names another collector type. Every reflective read of an object 
 Values of the types no heap object has (`int`, a value struct, an Enum) have descriptors with a
 null `type`.
 
-**The member tables** (`compiler/lib/lower/reflect_tables.ml`, `runtime/include/snakehead/reflect.hpp`). Once a
+**The member tables** (`compiler/ocaml/src/lower/reflect_tables.ml`, `runtime/include/snakehead/reflect.hpp`). Once a
 program reflects at all (a computed name, a `snakehead.reflect` call, `dataclasses.fields()` or
 `vars()` anywhere: R2 = b), every class that is not generic gets a constant `snakehead::TypeTable`,
 emitted after its struct and before its descriptor, whose `members` points to it; a program that
@@ -754,7 +744,7 @@ index) pairs into the classes of the object's display.
   reads are checked too, see Classes). Such a field is `maybe_unset`, and its member carries
   its bit in `fields_set_` (`set_offset`, `set_bit`: past 64 fields, the word that holds it),
   which `setattr` sets; a class without one, nor one above it, is `complete`. A dataclass's
-  field is unset where a subclass's `__init__` skipped the dataclass's (decision 3), or
+  field is unset where a subclass's `__init__` skipped the dataclass's, or
   for a field outside `__init__` with a constant default, which CPython's `__init__` does not
   assign; where some class gives such a field a class default, its member carries
   `default_words` too, and a read finds it where the object's own class gives one (Classes; a
@@ -778,11 +768,10 @@ index) pairs into the classes of the object's display.
   the root, at once in their construction's order (`Unset.above_root_order`), where the root's
   `__init__` calls `super().__init__()`: those classes have no bits, so all their fields are
   assigned before anything can see the object. `vars()` lists the set fields by their stamps,
-  then any set field without one in the order above; it allocates nothing (a fault's jump runs
-  no destructor). The record's stamps are 16-bit, so a layout has at most 65534 fields (a
+  then any set field without one in the order above; it allocates nothing. The record's stamps are 16-bit, so a layout has at most 65534 fields (a
   larger one is rejected; no class table could list it anyway). Classes without bits and
   programs that do not reflect keep no record. A class whose construction may skip a base's
-  `__init__` (item 6) counts its `super().__init__()` and its writes of a base's fields
+  `__init__` counts its `super().__init__()` and its writes of a base's fields
   under an `if`, a loop and the like in the order above, where they first come, and a field no
   path sets comes last; the record overrides that order for its objects.
 
@@ -801,11 +790,12 @@ for a name a class that is not closed may have (row 14) and for a dunder name (r
 CPython would answer, they raise `TypeError: cannot answer for 'n': 'C' is not a closed class
 (SPEC.md 4.3)` (or `... a dunder name is not looked up by name ...`); `__dict__` of a closed
 class is answered from its table (absent for a `slots=True` dataclass). `setattr` of such a
-name is CPython's `AttributeError` text. The steps of 3.6 not built yet are the fatal error "a value the subset cannot represent"
-(`Fatal::value`, rows 17 and 18): `getattr` of a method (the bound method, step 3), a property by
-name, and a field kind step 1 does not read or write (a typed container, a union, a value
+name is CPython's `AttributeError` text. What is not built yet (a known gap, for 0.4) is the fatal error
+"a value the subset cannot represent" (`Fatal::value`, rows 17 and 18): a raw `getattr` of a method (the bound method, step 3), a property by
+name whose type reflection does not box, and a field kind reflection does not read or write
+(a typed container, a union, a value
 struct, an Enum in an `Any`, an InitVar whose default is not a literal). A `maybe_unset` field
-answers from the object's own bit in `fields_set_` (item 6): not set, `hasattr` is False
+answers from the object's own bit in `fields_set_`: not set, `hasattr` is False
 and `getattr` CPython's AttributeError (or the default). `setattr` is a strict store (R4)
 through the field's own store (the write barrier); every class is answered as CPython answers
 for a `slots=True` dataclass (row 20): a name that is no field is `AttributeError: 'C' object
@@ -897,7 +887,7 @@ are not the program's: None).
 generator, a coroutine, generic, or in a Protocol; `@x.deleter` is rejected, and
 so is a property overriding a method or the reverse, or a field hiding one), is read as
 `o.name`, by `super().name`, and by name. With a setter (`@x.setter`, "Static and class methods, properties"
-below) `o.name = v` runs it; `setattr` with a computed name is rejected where the object may have
+above) `o.name = v` runs it; `setattr` with a computed name is rejected where the object may have
 such a property. The reflection tables list it with the kind `Property` and a
 `PropertyAccess` (`Cls` + `prop_<name>_`: a `get` that runs the getter and boxes its result, and
 whether the result is a type reflection boxes); the VM's member table gives it the kind 5 and
@@ -914,7 +904,7 @@ class's attributes (`snakehead::dyn::property_set` marks it), so `o.name` there 
 `name`, `init`, `repr`, `compare`, `hash` (None unless given), `kw_only` and `metadata`. A class
 that is no dataclass, with none above or below it, is CPython's TypeError, rejected.
 `field(metadata={...})` takes a dict literal of str keys and literal values (an Enum member or a
-value struct would be boxed as `Any`: step 2). An `Annotated[T, ...]` field is a `T`; its extras
+value struct would be boxed as `Any`: not supported yet). An `Annotated[T, ...]` field is a `T`; its extras
 are constants (N5): literals, Enum members, frozen value dataclasses whose arguments have their
 fields' types exactly (CPython keeps `Range(0, 1)`'s ints, compiled code would hold floats).
 
@@ -960,11 +950,12 @@ classifies annotations the same way.
   object whose collector type has no extension pointer (`tests/expect/unseen`).
 - **1b (done).** The member tables, `closed`, `complete` and `maybe_unset`, computed names on
   fields, `snakehead.reflect`, `dataclasses.fields()`, `Annotated` constants and `vars()`, as above.
-  Not yet: an Enum's table (its members' names and values; step 2 with type values), value
+  Not yet: an Enum's table (its members' names and values), value
   structs read by name.
 - **2 (done).** `get_list` and `get_dict`; read-only properties of script classes by name;
   type values, `FieldInfo.cls` and `typing.get_type_hints` (above); `id()` (SPEC.md N9).
-- **3 (done).** Methods by name, `reflect.method` and `reflect.as_method` (below).
-- **4 (done).** `reflect.find_type` (below); construction is a call of a `type[C]` value.
-- **1c and later.** The CPython side for host classes, setters, build options and registration
-  output for hosts, in SPEC.md 3.6's order.
+- **3 (done).** Methods by name, `reflect.method` and `reflect.as_method` (above).
+- **4 (done).** `reflect.find_type` (above); construction is a call of a `type[C]` value.
+- **1c and later.** The CPython side for host classes, `setattr` by a computed name of a property
+  with a setter, and build options, in SPEC.md 3.6's order. Registration output for hosts (step 6)
+  is built.

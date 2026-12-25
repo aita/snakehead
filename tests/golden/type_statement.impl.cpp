@@ -201,6 +201,7 @@ void snk_h_top()
     SNK_ROOTS(depth_.context(), snakehead::Int, snakehead::Int, snakehead::str,
               snakehead::list<std::variant<Circle*, Rect*>>);
     snakehead::print(::snk::type_statement::type_);
+    SNK_CHECK(71);
     snakehead::shadow::safe_point();
     ::snk::type_statement::c = snakehead::stored_global<Circle*>(snakehead::init_rooted(snakehead::make<Circle>(),
                                                                                         1.0));
@@ -227,6 +228,7 @@ void snk_h_top()
     snakehead::shadow::root<0>(snk_roots_, snk_u);
     snakehead::shadow::root<1>(snk_roots_, twice_1);
     snakehead::shadow::unroot<2>(snk_roots_);
+    SNK_CHECK(73);
     snakehead::shadow::safe_point();
     ::snk::type_statement::h = snakehead::stored_global<Held*>(snakehead::init(snakehead::make<Held>(),
                                                                                snakehead::dict<snakehead::str,
@@ -243,6 +245,7 @@ void snk_h_top()
                      ::snk::type_statement::size(std::variant<double, snakehead::Int>{std::in_place_index<0>, 1.5}));
     snakehead::shadow::root<3>(snk_roots_, put_1);
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(75);
     snakehead::shadow::safe_point();
 }
 

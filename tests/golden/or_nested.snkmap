@@ -5,6 +5,6 @@ file or_nested.impl.cpp or_nested.py
 19 3 return s
 23 6 def main() -> None:
 28 7 print(
-f 24 29 6 main
-32 12 main()
-f 33 39 1 <module>
+f 24 30 6 main
+33 12 main()
+f 34 40 1 <module>

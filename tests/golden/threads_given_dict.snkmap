@@ -73,12 +73,12 @@ file threading.impl.cpp ../../stdlib/threading.py
 l 353 358
 360 569 with _counter_lock:
 361 572 if target != "":
-362 573 return f"Thread-{n} ({target})"
-365 574 return f"Thread-{n}"
-373 30 TIMEOUT_MAX: float = 9223372036.0
-376 400 _counter_lock = Lock()
-378 401 _counter: int = 0
+363 573 return f"Thread-{n} ({target})"
+371 574 return f"Thread-{n}"
 382 30 TIMEOUT_MAX: float = 9223372036.0
+385 400 _counter_lock = Lock()
+387 401 _counter: int = 0
+391 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_given_dict.cppm threads_given_dict.py
 file threads_given_dict.impl.cpp threads_given_dict.py
 21 11 def touch() -> None:
@@ -88,10 +88,10 @@ file threads_given_dict.impl.cpp threads_given_dict.py
 33 2 """The function a thread runs comes from a module variable's dict."""
 41 7 SEEN: list[str] = []
 44 8 MINE: list[str] = ["main"]
-46 19 CALLBACKS: dict[str, Callable[[], None]] = {"a": touch, "b": other}
-50 20 t = Thread(target=CALLBACKS["a"])
-66 21 t.start()
-68 22 t.join()
-71 23 print(SEEN, MINE)
-f 34 74 1 <module>
-77 2 """The function a thread runs comes from a module variable's dict."""
+47 19 CALLBACKS: dict[str, Callable[[], None]] = {"a": touch, "b": other}
+55 20 t = Thread(target=CALLBACKS["a"])
+72 21 t.start()
+74 22 t.join()
+77 23 print(SEEN, MINE)
+f 34 81 1 <module>
+84 2 """The function a thread runs comes from a module variable's dict."""

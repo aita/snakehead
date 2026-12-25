@@ -12,7 +12,7 @@ namespace snakehead::vm {
 
 struct Image;
 
-// The version of the images this VM runs, and no other (compiler/lib/vm/vmgen.ml writes it).
+// The version of the images this VM runs, and no other (compiler/ocaml/src/vm/vmgen.ml writes it).
 constexpr std::uint16_t image_version = 32;
 
 // Loads an image (its bytes must stay where they are while it is loaded: in flash, or a
@@ -38,7 +38,7 @@ void repl(bool (*read)(void* data, std::uint8_t* buf, std::size_t n), void* data
 // For a host that drives the program itself (build(main=...)): the program's image, which
 // `snakehead vm` links into the executable, is loaded and its modules' top level run at the
 // first call; then the function `name` ("mod.f") is called with its arguments' words, and its
-// result's word returned. An exception leaving it is raised on, as a fault (the host's
+// result's word returned. An exception leaving it stays pending (for the host's
 // guarded_call), as one leaving a C++ path's function is.
 std::uint64_t call(const char* name, const std::uint64_t* args, std::uint32_t n);
 // A host's resumption of a coroutine (a generator) of the program, as its word: 1 when it

@@ -145,7 +145,7 @@ def _unsigned(value: Any, bits: int, ctype: str) -> int:
         raise TypeError(f"'{type(value).__name__}' object cannot be interpreted as an integer")
     if value < 0:
         raise ValueError("Cannot convert negative int")
-    if bits < 64 and value >> bits != 0:
+    if value >> bits != 0:
         raise OverflowError("Python int too large for C " + ctype)
     return value
 
@@ -342,6 +342,8 @@ class LZMADecompressor:
         raises an EOFError.  Any data found after the end of the stream is
         ignored and saved in the unused_data attribute.
         """
+        if max_length > 9223372036854775807 or max_length < -9223372036854775808:
+            raise OverflowError("Python int too large to convert to C ssize_t")
         if self.eof:
             raise EOFError("Already at end of stream")
         given = self._input + data if self._input else data

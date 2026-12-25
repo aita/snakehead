@@ -343,7 +343,7 @@ class DoneAndNotDoneFutures[T]:
         self.not_done = not_done
 
     def _pair(self) -> tuple[set[Future[T]], set[Future[T]]]:
-        """What `done, not_done = wait(fs)` unpacks (compiler/lib/semantic/check.ml)."""
+        """What `done, not_done = wait(fs)` unpacks (compiler/ocaml/src/semantic/check.ml)."""
         return (self.done, self.not_done)
 
     def __iter__(self) -> Iterator[set[Future[T]]]:

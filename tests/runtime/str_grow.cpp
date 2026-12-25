@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// strs that grow in place (snakehead::own::append, compiler/lib/lower/eager.ml), the offsets an
+// strs that grow in place (snakehead::own::append, compiler/ocaml/src/lower/eager.ml), the offsets an
 // indexed str keeps after its text, and the one-character strs of static storage, against a
 // std::u32string that is built the slow way.
 // Built and run by tests/runtime_test.py; exits 0 when every check holds.

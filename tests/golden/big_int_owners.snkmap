@@ -40,9 +40,9 @@ f 79 145 17 shared
 185 40 t = c
 186 41 c = t * 2
 188 42 print(a, b, c)
-f 149 193 31 rotated
-196 45 def main() -> None:
-202 46 twice(1)
-206 47 print(shared(1)() % 1000003)
-212 48 rotated(1)
-f 197 214 45 main
+f 149 194 31 rotated
+197 45 def main() -> None:
+203 46 twice(1)
+207 47 print(shared(1)() % 1000003)
+213 48 rotated(1)
+f 198 215 45 main

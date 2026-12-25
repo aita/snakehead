@@ -7,10 +7,10 @@ class Grid: value dataclass frozen
   dataclass eq hash repr; init(w: int, h: int)
   def _cached_functools_cache_methods_4_Grid_ways(x: int, y: int) -> int: may raise KeyError, RecursionError, KeyboardInterrupt; may allocate; escapes self, x, y
   def ways(x: int, y: int) -> int: may raise KeyError, RecursionError, KeyboardInterrupt; may allocate; escapes self, x, y
-  def _cached_functools_cache_methods_4_Grid_name(p: str, n: int) -> str: may raise MemoryError, OverflowError, RecursionError; may allocate
+  def _cached_functools_cache_methods_4_Grid_name(p: str, n: int) -> str: may raise ValueError, MemoryError, OverflowError, RecursionError; may allocate
   def name(p: str, n: int) -> str: may raise IndexError, KeyError, ValueError, MemoryError, OverflowError, RecursionError; may allocate; escapes self, p, n
-  def _cached_functools_cache_methods_4_Grid_show() -> None: may raise RecursionError; noalloc
-  def show() -> None: may raise RecursionError; may allocate; escapes self
+  def _cached_functools_cache_methods_4_Grid_show() -> None: may raise ValueError, RecursionError; noalloc
+  def show() -> None: may raise ValueError, RecursionError; may allocate; escapes self
 def $cached_Grid$_ways($how: int, $self: Grid, x: int, y: int) -> int: may raise KeyError, RecursionError, KeyboardInterrupt; may allocate; escapes $how, $self, x, y
 def $value_Grid$_ways($self: Grid, x: int, y: int) -> int: may raise KeyError, RecursionError, KeyboardInterrupt; may allocate; escapes $self, x, y
 def $info_Grid$_ways() -> CacheInfo: may allocate
@@ -19,8 +19,8 @@ def $cached_Grid$_name($how: int, $self: Grid, p: str, n: int) -> str: may raise
 def $value_Grid$_name($self: Grid, p: str, n: int) -> str: may raise IndexError, KeyError, ValueError, MemoryError, OverflowError, RecursionError; may allocate; escapes $self, p, n
 def $info_Grid$_name() -> CacheInfo: may allocate
 def $clear_Grid$_name() -> None: noalloc
-def $cached_Grid$_show($how: int, $self: Grid) -> None: may raise RecursionError; may allocate; escapes $how, $self
-def $value_Grid$_show($self: Grid) -> None: may raise RecursionError; may allocate; escapes $self
+def $cached_Grid$_show($how: int, $self: Grid) -> None: may raise ValueError, RecursionError; may allocate; escapes $how, $self
+def $value_Grid$_show($self: Grid) -> None: may raise ValueError, RecursionError; may allocate; escapes $self
 def $info_Grid$_show() -> CacheInfo: may allocate
 def $clear_Grid$_show() -> None: noalloc
 class Node: heap
@@ -38,7 +38,7 @@ def $clear_Node$_total() -> None: noalloc
 class Leaf(Node): heap
   def go() -> int: may raise KeyError, RecursionError; may allocate; escapes self
 def apply(f: Callable[[int], int], n: int) -> int: may raise KeyError, RecursionError; may allocate; escapes n
-def main() -> None: may raise KeyError, RecursionError, KeyboardInterrupt, IndexError, ValueError, MemoryError, OverflowError; may allocate
-def $init() -> None: may raise KeyError, RecursionError, KeyboardInterrupt, IndexError, ValueError, MemoryError, OverflowError; may allocate
-def $start() -> None: may raise KeyError, RecursionError, KeyboardInterrupt, IndexError, ValueError, MemoryError, OverflowError; may allocate
+def main() -> None: may raise KeyError, RecursionError, KeyboardInterrupt, UnicodeEncodeError, IndexError, ValueError, MemoryError, OverflowError; may allocate
+def $init() -> None: may raise KeyError, RecursionError, KeyboardInterrupt, UnicodeEncodeError, IndexError, ValueError, MemoryError, OverflowError; may allocate
+def $start() -> None: may raise KeyError, RecursionError, KeyboardInterrupt, UnicodeEncodeError, IndexError, ValueError, MemoryError, OverflowError; may allocate
 cpp-interface c7e279b5900a3ab86a766e371c527f27

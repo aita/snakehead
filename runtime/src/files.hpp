@@ -46,6 +46,35 @@ inline void close_file(int fd)
 #endif
 }
 
+#if defined(_WIN32)
+// The same, to read, of a name in the system's own characters.
+inline int open_file(const wchar_t* name)
+{
+    int fd = -1;
+    return _wsopen_s(&fd, name, _O_RDONLY | _O_BINARY | _O_NOINHERIT, _SH_DENYNO, _S_IREAD) == 0 ? fd : -1;
+}
+#endif
+
+// The next n bytes of it: how many there were before its end or an error.
+inline std::size_t read_bytes(int fd, void* to, std::size_t n)
+{
+    std::size_t have = 0;
+    while (have < n) {
+#if defined(_WIN32)
+        const std::size_t left = n - have;
+        const int got = _read(fd, static_cast<char*>(to) + have, static_cast<unsigned>(left < 0x40000000 ? left : 0x40000000));
+#else
+        const ssize_t got = ::read(fd, static_cast<char*>(to) + have, n - have);
+        if (got < 0 && errno == EINTR)
+            continue;
+#endif
+        if (got <= 0)
+            break;
+        have += static_cast<std::size_t>(got);
+    }
+    return have;
+}
+
 // What is left to read of it; after an error, what came before.
 inline std::string read_rest(int fd)
 {

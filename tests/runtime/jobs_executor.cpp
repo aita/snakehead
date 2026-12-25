@@ -73,7 +73,7 @@ Int on_caller(Int k)
 
 bool message_is(const char* m)
 {
-    return ctx().fault.message != nullptr && std::string(ctx().fault.message, ctx().fault.message_size) == m;
+    return fault_exception() != nullptr && exception_str(fault_exception()).view() == m;
 }
 
 }  // namespace

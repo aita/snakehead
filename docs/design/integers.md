@@ -2,49 +2,51 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-In Snakehead 0.2 (SPEC.md 10): in Snakehead 0.1 `int` stays a 64-bit integer whose
+**Status: built in part** (checked 2026-12-25). Not built: a bool held in an `int`
+(section 1, rule 5; open, for 0.4) and one integer type in the compiler ("After 0.2").
+"What C9a, C9c and C9b built" near the end says what is.
+
+An `int` has any size since Snakehead 0.2. In Snakehead 0.1 `int` was a 64-bit integer whose
 arithmetic wraps modulo 2**64, as `i64`'s does, with no OverflowError (SPEC.md 3.3, 8.1 item 20;
 `snakehead::Int`'s `+ - *` are unsigned 64-bit operations, `<<` keeps the low bits, `//` and
 `%` define the most negative int `// -1` as itself and `% -1` as 0; a constant expression folds
 the same way, `Types.fold_int`, with a cpython-diff warning where its value is not CPython's);
-this note and its tasks I1, I2, I4 and C9 come after that release. Below, "today"
-predates that: `Int` then checked for overflow and faulted.
+that is `--int 64` now ([int-size.md](int-size.md)). Below, "today"
+predates both: `Int` then checked for overflow and faulted.
 
-A design note; "What C9a, C9c and C9b built" near the end says what of it is implemented. Built:
+Built:
 I0 (the comparisons of `Int` with a C++ integer, `int.hpp`), I3
-(`compiler/lib/syntax/bigint.ml`, our own module, not zarith: point 12), I1
+(`compiler/ocaml/src/syntax/bigint.ml`, our own module, not zarith), I1
 (`runtime/include/snakehead/bigint.hpp`, `runtime/src/bigint.cpp`; since [c-core.md](c-core.md) the
 arithmetic is `runtime/src/core_bigint.cpp`; adapted from CPython's
-`longobject.c`), I2 (`compiler/lib/semantic/ranges.ml`, `snakehead check --ranges`), C9a (the
+`longobject.c`), I2 (`compiler/ocaml/src/semantic/ranges.ml`, `snakehead check --ranges`), C9a (the
 word, the default), C9c (literals and constants past 64 bits, the debugger views) and C9b
-(machine integers where I2 proves a range, the host boundary, `--assert-ranges`). Built as a
-on by default: I4 and I5, section 7's eager freeing (`compiler/lib/lower/eager.ml`,
-`snakehead::gc::release`, building in place); what a redesigned collector would change of it is
-point 20.
+(machine integers where I2 proves a range, the host boundary, `--assert-ranges`). Built and
+on by default: I4 and I5, section 7's eager freeing (`compiler/ocaml/src/lower/eager.ml`,
+`snakehead::gc::release`, building in place).
 Decided since: big integers can be turned off by a build option ("Turning big integers off"
 below; SPEC.md 3.3). It is task P2,
 for decision 3 ("Integers") as SPEC.md section 3.3 has it (read at
 68cfb0b9), with 4.3 (its table's rows 1 to 4, the memory rule), 4.5 (`@noalloc`) and 5. The
 tasks I1, I2, C9 and I4 follow it; "What each task takes" at the end says how. An
 integer operation that raises reports as the exception mechanism has it (the pending
-exception; read at 54ac25a3), and the containers are those. Section numbers are SPEC.md's
-after; `int.hpp` is the file task A0 gives `Int`. Then
+exception; read at 54ac25a3). Section numbers are SPEC.md's
+unless a section of this note is named; `int.hpp` is the file task A0 gives `Int`. Then
 `snakehead::Int` was one `std::int64_t` whose `+`, `-`, `*` and `<<` check for overflow and fault.
 
 This is the fourth version, after three rounds of independent review (the pull request has
-them). The fourth stops refining section 7: eager freeing is now an open design with its
-holes and its real measurement written down, a task of its own after the collector plan, and
-an open point (20); and it corrects four tilts in point 11's table. Before that: the
+them). The fourth stopped refining section 7: eager freeing was an open design then, with its
+holes and its real measurement written down, and a task of its own (built since). Before that: the
 third version, after two rounds. The third restates section 7 as "at most once on every path, by
 one owner" (the second
 still freed a returned value under a `finally`, and one value twice), measures the `range()`
 loop as designed (the body's counter tagged: the headline for `ints` is +37% to +65%, not +43% to
 +51%), lists what assumes one mutator thread, and lays out the alternatives for the
-cost and for `@noalloc` (points 11 and 17) without choosing. What the second changed: the
+cost and for `@noalloc` without choosing. What the second changed: the
 choices stood. What changed: section 7's rule for what may be freed (the first freed a value
 a `max()` still held) and the interface rules it needs; three rules of section 2 written so
 that they read one way (2.4, 2.6); the rules this note adds to 3.3 are no longer written as
-settled but left open (points 14 to 18, and wider points 2, 3, 5, 6, 7); the
+settled but left open; the
 `range()` loop behind the headline figure is designed (section 8) and both of C9a's bounds
 are given; a game-shaped program, code size and what `@noalloc` would accept are measured;
 and the task split is set against file ownership. Decided since the first version and
@@ -55,12 +57,12 @@ The choices, one line each:
 | | Question | Choice |
 |---|---|---|
 | 1 | The tagged word | 64 bits on every target, 32-bit WebAssembly too. Bit 0 clear: a small integer, the value times two, -2**62 to 2**62 - 1. Low bits `01`: the address of a big integer plus one. The words 3 and 7: `False` and `True`. The collector is told by the type's trace function, which tests `(word & 3) == 1` |
-| 2 | The range rules | One range per local, from its definitions, found in dependency order (strongly connected components, in rounds), cut where it is read by facts from the conditions in force; a formula per operation (a table, which is the rule); rule 3 as a count over the loops around each `v += e`, stopped by an assignment `v = e` at the top of a loop's body. Much of this fills gaps of 3.3 and is still to be accepted (points 1, 2, 6, 7, 14, 15) |
+| 2 | The range rules | One range per local, from its definitions, found in dependency order (strongly connected components, in rounds), cut where it is read by facts from the conditions in force; a formula per operation (a table, which is the rule); rule 3 as a count over the loops around each `v += e`, stopped by an assignment `v = e` at the top of a loop's body. Much of this fills gaps of 3.3 and is still to be accepted, where section 2 says so |
 | 3 | 128 bits | `snakehead::i128`: `__int128` with clang, g++ and Emscripten, two words and intrinsics with MSVC; 128-bit division is the runtime's own on Windows, with clang too. A proven value is an `int64_t` when its range fits, else an `i128` |
 | 4 | `list[int]`, `dict[int, V]` | They store the word; their trace tests each element's tag (0.26 to 0.42 ns each natively). A host's API keeps fixed-width integers (option (a)), for a reason that does not expire |
 | 5 | Conversions | I1's library behind the slow paths: CPython's hash, the 4300 digits counted exactly, correctly rounded `float()` and `/`; the texts are in a table. `+`, `-`, `*` and the bit operations cannot raise an exception |
-| 6 | The host boundary | Converted at the call, after the arguments are evaluated: `OverflowError`, pending. The width comes from the stub; the text is the 64-bit conversion's (point 9, settled in section 6) |
-| 7 | Eager freeing | **Built, on by default.** Three reviewed versions of a rule each failed; the built rule narrows until the examples they failed on hold (an owned temporary is an int operation's result used as an operand of `+ - * & \| ^`, `-`, `//` or `%`; an exclusive local's old value is given back at its next assignment, never at a `return`, and a returned local needs a function with no `finally` and no `with`; `v = w` moves `w`'s value where `w` is not read again; a local a loop's body declares is declared before the loop), builds `v = v op e` in `v`'s cell where it fits, gives back large objects too, and the loop that grew 510 MB stays at 13 MB, as CPython's does; five programs that grew to 48-627 MB stay at 12 MB. A heap shared by threads, if the collector plan brings one, changes `release` only (point 20) |
+| 6 | The host boundary | Converted at the call, after the arguments are evaluated: `OverflowError`, pending. The width comes from the stub; the text is the 64-bit conversion's (section 6) |
+| 7 | Eager freeing | **Built, on by default.** Three reviewed versions of a rule each failed; the built rule narrows until the examples they failed on hold (an owned temporary is an int operation's result used as an operand of `+ - * & \| ^`, `-`, `//` or `%`; an exclusive local's old value is given back at its next assignment, never at a `return`, and a returned local needs a function with no `finally` and no `with`; `v = w` moves `w`'s value where `w` is not read again; a local a loop's body declares is declared before the loop), builds `v = v op e` in `v`'s cell where it fits, gives back large objects too, and the loop that grew 510 MB stays at 13 MB, as CPython's does; five programs that grew to 48-627 MB stay at 12 MB. With threads on a shared heap `release` leaves what is shared to the collector |
 | 8 | The cost with no range | Against today's code with its comparisons repaired: programs with no integer work in their loops, under 8% (the spread); code whose hot statements are arithmetic on plain `int`s, +37% to +65% natively (`ints`, with the `range()` loop of section 8 as designed) and +33% to +58% (a game-shaped loop: 2.1 to 3.5 ns more per object per frame natively) |
 
 ## What was measured
@@ -298,7 +300,7 @@ All five claimed functions that do integer work would be rejected (`Body.step`: 
 range. The counts are of (program, function) pairs: a function of a module that several test
 programs import, a `stdlib/` one included, is counted once per program. Half of the operations are
 proven, but a function is accepted only if all
-of its own and its callees' are. Point 17.
+of its own and its callees' are.
 
 **Found on the way:**
 
@@ -332,7 +334,7 @@ of its own and its callees' are. Point 17.
 ```
 bit 0 == 0             a small integer: the word is the value * 2      -2**62 ... 2**62 - 1
 (word & 3) == 1        a big integer: the word is its address + 1
-word == 3, word == 7   False, True: a bool held where an int is expected
+word == 3, word == 7   False, True: a bool held where an int is expected (not made yet: rule 5)
 ```
 
 **Why.**
@@ -355,7 +357,7 @@ word == 3, word == 7   False, True: a bool held where an int is expected
    on 32-bit WebAssembly too (a wasm `i64`, as today's `Int` is): the address is its low 32 bits
    plus the tag. A word of 32 bits there would send every value above 2**30 to the heap (a
    colour, a time in milliseconds) and would make the points where a program allocates differ
-   between targets. Open point 3 says why this range is more than "the
+   between targets. Section 2.7 says why this range is more than "the
    implementation's".
 3. **The collector tells a pointer by `(word & 3) == 1`**, in the type's trace function, which
    then marks `word - 1`. The layout needs the two low bits of an address to be clear: cells
@@ -376,7 +378,10 @@ word == 3, word == 7   False, True: a bool held where an int is expected
    stores into the heap (`self.n = shaded(e)`, `xs.assign(i, shaded(e))`), where today it does
    for references only. A store of a value the compiler holds as a machine integer needs
    neither (it is encoded small or freshly allocated; a new object is grey already).
-5. **A bool in an `int`** (4.3's table, row 1) comes from two places only: an `Any` narrowed
+5. **A bool in an `int`** (4.3's table, row 1). **Not built; open, for 0.4** (SPEC.md 11). As it is, a bool given where
+   an `int` is declared is a compile error in typed code, and an `Any` that holds a bool, narrowed to `int`, raises
+   TypeError when it is read (`tests/expect/any/bool_narrowed_to_int.py`). The runtime's words 3 and 7 are
+   there, and nothing makes them. The design: such an `int` comes from two places only, an `Any` narrowed
    by `isinstance(x, int)` while it holds a bool, and a `bool` assigned or passed where an
    `int` is declared. Arithmetic takes it as 0 or 1 and gives an int, on the slow path (the
    fast path's test `((a | b) & 1) == 0` already fails for it), unary plus included (the
@@ -385,7 +390,8 @@ word == 3, word == 7   False, True: a bool held where an int is expected
    `isinstance(x, bool)` read the tag. A value the compiler holds as a machine integer is
    never a bool: see "Held as a machine integer" in section 2.
 6. **`Any`** keeps its 16 bytes: its `int` alternative holds the word (and is traced by rule
-   4); its `bool` alternative stays, and narrowing it to `int` gives the word 3 or 7.
+   4); its `bool` alternative stays, and narrowing it to `int` would give the word 3 or 7 (rule 5; a TypeError
+   today).
 7. **A constant outside the small range** (a literal, a `Final`, a folded expression such as
    `2**100`) is an object the compiler writes into the program's data: the same header and
    limbs as a heap one, immortal, outside the heap. Reading it is loading a word: no
@@ -398,8 +404,7 @@ word == 3, word == 7   False, True: a bool held where an int is expected
    replaced while the heap lives (hot reload in development), a word in the heap may
    outlive the image's data: such a module's big constants are instead made on the heap when
    the module is loaded and held by a root of the module (one allocation per constant per
-   load, none per evaluation). Which modules are of that kind is the reload design's to say
-   (point 19).
+   load, none per evaluation). Which modules are of that kind is the reload design's to say.
 8. **What a person sees.** A fatal report and every text the runtime prints go through the
    decimal conversion, so they show the number. A debugger shows the raw word unless told
    otherwise: C9a ships a `snakehead.natvis` entry and a gdb / lldb summary for `snakehead::Int`
@@ -445,10 +450,10 @@ computed, a bound may also be missing (`-inf` for `lo`, `+inf` for `hi`): `min(x
 has a range when both bounds are present.** A bound below -2**127 becomes `-inf` and one
 above 2**127 - 1 becomes `+inf`, as soon as it is computed: nothing is tracked beyond 128
 bits (so `(a * b * c) % m` has the range `%` gives it, and the product in it has none; and
-`(a * b) // c` has no range when the product leaves 128 bits, though the quotient may fit:
-point 15). The
+`(a * b) // c` has no range when the product leaves 128 bits, though the quotient may
+fit). The
 compiler computes bounds exactly: products of two 128-bit bounds need 256 bits before they are
-cut, so I2 brings a small exact integer type of its own (point 12).
+cut, so I2 brings a small exact integer type of its own.
 
 ### 2.2 What has a range by itself (rule 1)
 
@@ -456,7 +461,7 @@ cut, so I2 brings a small exact integer type of its own (point 12).
 operations. The rows on `IntEnum` and `Literal`, on a `bool`, and (in 2.3) on a conditional
 expression and `pow(a, n, m)`, and 2.5's row on a `for` over a container of fixed-width
 elements, are this note's additions: each follows from a type or from another row, and each is
-still to be accepted (point 6).
+still to be accepted.
 
 | Expression | Range |
 |---|---|
@@ -466,7 +471,8 @@ still to be accepted (point 6).
 | `len(x)` of a list, tuple, str, bytes, dict, set or frozenset | `[0, 2**48]`: an element takes a byte of the heap at least, and a heap reserves less (`core.hpp` checks it), so that `i * 8` of an index is a small int. These are the only things `len()` takes today; `len(range(...))` (up to 2**63 - 1 in CPython) and a user `__len__` are not in the subset and would need rows of their own |
 | the variable of `for v in range(a, b, s)`, `s` a constant | for `s > 0`: `[lo(a), hi(b) - 1]`; for `s < 0`: `[lo(b) + 1, hi(a)]` |
 | a local | its range (2.5), cut by the facts in force (2.4) |
-| a parameter, a field, an element, a dict value, a call's result of plain `int`; an `int` out of an `Any` or a union; `int()`, `round()`, `sum()`, `hash()`, `ord()`, `divmod()`, `list.index()` and every other built-in not in this table | none (rule 4; point 6 lists the built-ins that could have one) |
+| a parameter, a field, an element, a dict value, a call's result of plain `int`; an `int` out of an `Any` or a union; `int()`, `round()`, `sum()`, `hash()`, `divmod()`, `list.index()` and every other built-in not in this table | none (rule 4) |
+| `ord(c)` | `[0, 0x10FFFF]` |
 
 ### 2.3 Operations (rule 2)
 
@@ -474,7 +480,7 @@ still to be accepted (point 6).
 `<<`, `>>`, unary minus, `abs` and `**` that is what the table below computes. For `%`, `&`,
 `|` and `^` the exact interval of two intervals has no closed form (the smallest `x % y` over
 two intervals is a number-theory question), so **the formulas here are the rule**, not their
-exactness (point 1). `a`, `b` are the operands' bounds; arithmetic with a missing bound gives
+exactness. `a`, `b` are the operands' bounds; arithmetic with a missing bound gives
 a missing bound, except that 0 times anything is 0.
 
 | Operation | Result |
@@ -581,15 +587,14 @@ def h(n: int) -> int:
     return n * 2                     # no range: h(500) gets here with n == 500
 ```
 
-All of 2.4 is this note's reading of five words of 3.3 ("a comparison on the branch taken"):
-point 14.
+All of 2.4 is this note's reading of five words of 3.3 ("a comparison on the branch taken").
 
 ### 2.5 The range of a local
 
 A local has **one range for the whole function**: the hull of what its definitions give.
 (3.3 does not say whether a range belongs to a variable or to a point of the program; a range
 per point needs a fixed point over loops, whose widening would have to be part of the
-language. Point 2.) Facts are what makes a read narrower than that.
+language.) Facts are what makes a read narrower than that.
 
 The definitions of an `int` local `v`:
 
@@ -636,7 +641,7 @@ It applies to an unsettled local `v` when:
 
 - every definition of `v` is either a *base* definition (any row of 2.5's table but an
   augmented assignment) that has a range with `v` and the other unsettled locals having none,
-  or `v += e` / `v -= e` (the augmented statements, not `v = v + e`: point 7) whose `e` has a
+  or `v += e` / `v -= e` (the augmented statements, not `v = v + e`) whose `e` has a
   range under the same condition; and there is at least one base definition;
 - each `v += e` has a finite *count*: walk outward from the statement through the loops around
   it. At each loop, first look at that loop's body: if an **assignment statement `v = e`**
@@ -659,11 +664,11 @@ The count is right because between two runs of an assignment that stands at the 
 loop's body, the statement runs at most the product of the bounds of the loops inside that
 one; and a base definition that is not such an assignment only adds its range to the hull.
 
-This is wider than 3.3's sentence in three ways, each still to be accepted (point 7): it
+This is wider than 3.3's sentence in three ways, each still to be accepted: it
 applies outside any loop (count 1), with several base definitions, and to an `e` that reads
 `v` under a fact.
 
-C9b widened it twice more (point 7; accepted, with `ord()`'s range, in December 2026). An augmented assignment whose value
+C9b widened it twice more (accepted, with `ord()`'s range, in December 2026). An augmented assignment whose value
 has a range with `v` having none (`v %= 97`, `v &= 0xFF`, by the table of 2.3) counts as a
 base definition. And `v //= e` with `lo(e) >= 1` and `v >>= e` with `lo(e) >= 0` move `v`
 toward 0 and never past it, so they are not counted: 0 joins the hull of the base definitions
@@ -673,14 +678,15 @@ instead. Both keep the argument above: every value `v` takes lies between the hu
 ### 2.7 Held as a machine integer; the small range
 
 For the generated code, an `int` expression with a range is held in a machine integer:
-`std::int64_t` when the range fits it, else `snakehead::i128` (section 3); without a range it is
+`std::int64_t` when the range fits it, else `snakehead::i128` (section 3; as built, only the operation
+itself, whose result is made an `Int` at once); without a range it is
 the tagged word. Three refinements:
 
 - **A selection keeps what it selects.** `min`, `max`, a conditional expression, a plain
   read and a `bool` passed where an `int` is declared give one of their operands back. They
   have the range of 2.2 and 2.3 (the claims read it), but they are held as a machine integer
   only if every operand they can give back is. Otherwise the result is the tagged word it
-  selected, which may be a bool (section 1, rule 5): `max(0, min(x, 1))` of `x == True`
+  selected, which could be a bool if an `int` held one (section 1, rule 5, not built): `max(0, min(x, 1))` of `x == True`
   prints `True` in CPython. A local is held as a machine integer
   when it has a range and every one of its definitions is; this is settled after the ranges,
   by clearing locals until nothing changes.
@@ -693,7 +699,7 @@ the tagged word. Three refinements:
   a test and, outside the small range, an allocation. **That conversion is an allocation
   site**, which 4.5 does not name: `self.n = h & 0xFFFFFFFFFFFFFFFF` on a plain `int` field
   allocates for half of the possible values. So the small range, -2**62 to 2**62 - 1, has to
-  be part of the rules, and the same on every target (point 3).
+  be part of the rules, and the same on every target.
 
 What `@noalloc` then rejects in the `int` domain: (1) an operation of 2.3's table, or an
 `int()`, `round()`, `sum()`, `divmod()`, that has no range (not `min`, `max`, a conditional
@@ -724,7 +730,7 @@ def bounded(xs: list[int], n: int, m: i32) -> int:
             count += 1        # count 2**48 (a loop over a list), under an if: [0, 2**48]
     low = n & 0xFF            # [0, 255] whatever n is
     k = n % 10                # [0, 9]
-    c = max(0, min(n, 100))   # [0, 100]; held tagged: it gives n back, which may be a bool
+    c = max(0, min(n, 100))   # [0, 100]; held tagged: it gives n back
     area = m * m              # [-2**62, 2**62]: 64 bits
     cube = area * m * m * 2   # [-2**125, 2**125]: 128 bits
     seventh = cube * cube     # leaves 128 bits: none
@@ -756,7 +762,7 @@ x = 12345
 for _ in range(n):
     x = (x * 1103515245 + 12345) & 0x7FFFFFFF  # round 1 settles x at [0, 2**31 - 1]; the
                                                # product is then [0, 2**61.04]: 64 bits
-    acc ^= x                                   # `^=` is no rule: none (point 7)
+    acc ^= x                                   # `^=` is no rule: none
 ```
 
 ## 3. 128-bit machine integers
@@ -790,7 +796,7 @@ and a program accepted on one toolchain is accepted on all (3.3).
   where it is only compared, masked or stored back), and the store into a fixed-width type,
   which is a range test of the wide value (`i64(3 * x + 1)`: the product in 128 bits, then
   the test; measured as collatz's machine form).
-- A local, a parameter of a generated helper and a temporary may be an `i128` (16 bytes); a
+- A temporary may be an `i128` (16 bytes); a local is not (decided, "What C9a, C9c and C9b built"); a
   field, an element and a host value never are (they are plain `int`, tagged, or fixed-width).
 
 ## 4. `list[int]`, `dict[int, V]` and the collector
@@ -807,16 +813,15 @@ integer arrives.
 **Choice: (a) now.** Measured: 0.26 to 0.46 ns per element (1.0 to 1.9 ms for 4 million
 elements, against nothing today, where the loop compiles away); an object with three `int`
 fields costs nothing measurable more to mark than one with three `i32` fields (the difference
-is inside the spread of the 7 to 20 ms that marking a million objects takes). A mark's work
-is counted in objects, and a list is one object, so a list of 10 million plain ints is a step
-of 2.6 to 4.6 ms that cannot be split today; that is true of a list of 10 million
-references too, and worse there. (b) is the way out if it shows in a game; `list[i64]` is the
+is inside the spread of the 7 to 20 ms that marking a million objects takes). A list
+of 10 million plain ints takes 2.6 to 4.6 ms; its trace is cut in pieces over several steps (built
+since: `gc::Type::trace_range`), as that of a list of references is. (b) is the way out if it shows in a game; `list[i64]` is the
 program's own way out.
 
 **A `dict[int, V]` or `set[int]`** stores the word as the key. Its hash is CPython's (section
 5): for a small word the value itself reduced modulo 2**61 - 1, with -1 becoming -2; equality
-is equality of words unless one side is a big integer or a bool. In terms `KeyOps<Int>`
-"cannot fail", so the table pays nothing for the mechanism of user keys. The trace tests each
+is equality of words unless one side is a big integer or a bool. A comparison of such keys
+cannot fail, so the table pays nothing for the mechanism of user keys. The trace tests each
 key's tag (and each value's, for `dict[K, int]`).
 
 **Host C++ and `int`** (option (a): a host's API takes fixed-width integers). This design supports it and gives it a reason that does not expire:
@@ -860,7 +865,7 @@ today's code. The behaviours below were read off CPython 3.14.4 (`probe.py`).
 **The limit is not configurable.** `sys.set_int_max_str_digits` is not in the subset, so the
 limit is always 4300 (CPython's default, which 3.1 names as the reference configuration).
 
-**How an operation that raises reports** : by the pending exception. Every function of
+**How an operation that raises reports**: by the pending exception. Every function of
 `bigint.hpp` that can raise is marked `SNAKEHEAD_RAISES`, makes the exception object, leaves it
 pending and returns a value nobody reads (a zero word); generated code tests after it, as
 after any operation that can raise (question 1; one such operation per C++ statement,
@@ -877,17 +882,17 @@ on machine integers raises nothing except by a zero divisor, a negative shift, o
 ## 6. The host boundary
 
 A host function's `int` parameters and results and a host class's integer fields are machine
-integers of a declared width (3.3). The stub declares it: `def scale(n: i32) -> i64`. What a
-stub's plain `int` means is not decided here (point 16): if it is `i64`, a host result
-declared `-> int` (19 of them in the stubs under `tests/hosts`) has a range outside the small
-one, and storing it in a plain `int` field is an allocation site that `@noalloc` rejects.
+integers of a declared width (3.3). The stub declares it: `def scale(n: i32) -> i64`. A
+stub's plain `int` crosses as 64 bits (below). As built, a host result declared `-> int` (19 of them in
+the stubs under `tests/hosts`) has no range by the rules, so the call itself is an allocation site that
+`@noalloc` rejects.
 
 - **Into the host:** the call's argument is converted where the call stands, after all the
   arguments are evaluated and before the host function is entered, in parameter order: an
   argument held as a machine integer by its range test (none, when the range fits the width);
   a tagged one by its tag and then the range. Outside the width, big integer or not:
-  `OverflowError`, pending, with this call's traceback entry. It is one ordered
-  checks.
+  `OverflowError`, pending, with this call's traceback entry. It is one of the
+  ordered checks ([exceptions.md](exceptions.md), question 6).
 - **Out of the host:** a result or a field read has the type's range (2.2) and no check. A
   `u64` above 2**63 - 1 is that integer (4.3's row 4).
 - **The message** cannot be "the one the desktop CPython binding gives" as 3.3 words it,
@@ -895,7 +900,7 @@ one, and storing it in a plain `int` field is an allocation site that `@noalloc`
   of its 29 `PyLong_As...` calls; `Python int too large to convert to C long`, and a C `long`
   is 32 bits on Windows and 64 on Linux), `PyLong_AsLongLong` (`int too big to convert`),
   `PyLong_AsSsize_t` and the `"i"`, `"n"`, `"K"` formats of `PyArg_ParseTuple`, each with its
-  own text and width. Point 9, settled with C9b and accepted: a host's plain `int` crosses as
+  own text and width. Settled with C9b and accepted: a host's plain `int` crosses as
   `std::int64_t` alone (a narrower host type is a fixed-width type in the stub, which script
   code converts itself, with `i32()` and the like), so there is one width and one text, the
   64-bit one's: `OverflowError: int too big to convert` (`PyLong_AsLongLong`'s), on every
@@ -911,7 +916,7 @@ one, and storing it in a plain `int` field is an allocation site that `@noalloc`
 ## 7. Eager freeing
 
 **Built, on by default** (`--no-eager-free` turns it off): the rule below, in
-`compiler/lib/lower/eager.ml`, the lowering's uses of it, the runtime's helpers in `int.hpp`
+`compiler/ocaml/src/lower/eager.ml`, the lowering's uses of it, the runtime's helpers in `int.hpp`
 (`drop`, `replace`, `own::add` and the others), building in place (`bigint::add_into`,
 `sub_into`, `mul_into`) and the collector's entry `snakehead::gc::release` (I5). It runs the
 examples the three reviewed versions failed on (`tests/cases/int_eager.py`, and in jobs
@@ -1009,7 +1014,7 @@ is never needed for correctness.
   `w_ = 0`), on every path and for a fresh variable in each iteration of a loop; `drop` of 0
   does nothing.
 
-**Threads.** Every heap is one thread's (S1: a job runs on a heap of its own), and `release`
+**Threads.** A job runs on a heap of its own and a thread allocates in a region of its own (S1, T1), and `release`
 acts only on a cell of the calling thread's current heap (`gc::contains`), so a big integer
 made by another thread, or promoted to the shared heap, is never given back by this one; a
 job's arguments and its result cross heaps by copy (`send`, which copies a big integer's
@@ -1056,10 +1061,9 @@ by every value, since a program that does not return to depth 0 never collects);
 instructions (callgrind), Fibonacci's arithmetic was CPython's within 2%. What is left of the
 difference in Fibonacci is the copy of each sum from its buffer into its cell.
 
-**What depends on the collector plan** (point 20): if a heap stops being one thread's (a
-concurrent marker, mutators sharing a heap), `release`'s test of `marking` and its unlocked
-rewrite of a page's bitmaps and a size class's free list must follow the plan's
-synchronisation. Nothing of the rule changes then: which values nothing holds is decided
+**With threads on a shared heap** (0.3), `release` still needs no synchronisation: it gives back only a cell of
+the thread's own region that was never promoted, and nothing while a mark or a sweep is under way.
+Nothing of the rule changed: which values nothing holds is decided
 when compiling.
 
 **Before the prototype.** Three versions of this section each gave a rule, and three rounds
@@ -1104,7 +1108,7 @@ that raises has consumed nothing; the object carries its allocated size, which i
 - **One statement the third version added was not verified:** that an unassigned slot holds
   the word 0 on every path, when a local declared inside a loop's body is a fresh C++
   variable in each iteration. (The other one is verified: a generator's frame is a
-  rescanned object, `snakehead/lib/lower/decls.ml`, the comment near line 344, so the `range()`
+  rescanned object, `compiler/ocaml/src/lower/decls.ml`, so the `range()`
   loop's `next()` / `more()` need no barrier there, as section 8 says.)
 - **Everything about `release` assumes one mutator thread**: it tests `marking` and then
   frees; it rewrites a page's bitmaps and a size class's free list with no synchronisation;
@@ -1168,7 +1172,7 @@ repaired (the like-for-like baseline), for the state after C9a (everything tagge
 
 **The `range()` loop when the bound has no range.** The counter of `for i in range(a, b, s)`
 can stay a machine integer although `i` has no range by the rules. The design, which 3.3
-neither asks for nor forbids (point 8):
+neither asks for nor forbids:
 
 ```cpp
 snakehead::RangeLoop r(a, b, s);      // reads the bounds once: one test of each tag
@@ -1225,7 +1229,7 @@ a busier machine than the first (absolute times 20% to 40% higher; rows compare 
 +51%.** That figure was the cost of a loop whose body keeps a machine counter, which the
 design does not give: a machine `i` in the body needs either a range for `i` (the bound is
 an `i32`, or the function tests it: `if n > LIMIT: return`), or a second copy of the body
-for the cold path, which point 8 would allow a later optimisation to make and which is not
+for the cold path, which a later optimisation may make and which is not
 designed here. Where the counter indexes lists (matmul) the designed loop is close to the
 fully tagged one; where it is only a counter it is close to the machine one.
 
@@ -1255,7 +1259,7 @@ depends on how much of a frame is integer bookkeeping on fields; `game`, written
 one, is nearer `ints`. No game script exists to measure, and this note does not predict one.
 What can be said: after C9a and before C9b a script pays for every operation on a plain `int`
 field; after C9b it pays where fields are left plain, and a claimed function may not leave
-them plain at all (point 17).
+them plain at all.
 ## 9. What a program pays by default
 
 Measured on five loads a C++ host drives frame by frame (`bench/host_frames`: draws of a linear
@@ -1286,7 +1290,7 @@ the figures now are at the end of the section.
 - **Values known to be small** go into an `Int` with no test (`snakehead::small`, `Lexpr.int_value`, by section 2's
   ranges), comparisons with one compare words, `len()` is always one, and the write barrier tests a value for
   smallness before it asks for a mark. A list takes a machine integer as an index as it is. `// 2**k` is a shift.
-- **Small functions are inlined** (`compiler/lib/semantic/small.ml`, `SNK_SMALL`): the C++ compiler's inliner counts the
+- **Small functions are inlined** (`compiler/ocaml/src/semantic/small.ml`, `SNK_SMALL`): the C++ compiler's inliner counts the
   slow paths, which nearly never run, and refused `below` (285 against a limit of 225) and a tile's `at` (510) for
   them. A function of at most 48 expressions and statements, those of the small functions it calls counted in it,
   with no loop, guard or recursion, is marked always inline in an optimised build with clang (not on
@@ -1310,11 +1314,12 @@ the figures now are at the end of the section.
   `small_sub`). With a small word as the other operand both say the same, so the C++ compiler need not keep the operand
   and the overflow flag beside the sum: 5 instructions fewer on a field.
 - **A field counted and tested** (`b.life -= 1`, then `if b.life <= 0 or ...`) is one operation,
-  `snakehead::shadow::update_test` (`compiler/lib/lower/fuse.ml`), with one slow path, which holds the safe point for a big
+  `snakehead::shadow::update_test` (`compiler/ocaml/src/lower/fuse.ml`), with one slow path, which holds the safe point for a big
   result too (docs/memory.md). As two statements the test asks again whether the value is small, since the paths of the update
   have met before it: 6 instructions of the 15. The update stays a statement at its own line.
 - **Judged and not built: ranges of fields, parameters and results** over the whole program (`self.state` is always 0
-  to 2**31 - 1). A field would stay a word, so what a range saves on a read is its tag test: 2 of the 51 instructions of a
+  to 2**31 - 1); a design for 0.4 is in [program-ranges.md](program-ranges.md), whose simulation gives
+  parameters and results ranges too. A field would stay a word, so what a range saves on a read is its tag test: 2 of the 51 instructions of a
   draw, the slow path being out of line. It would ask that no host stores into a script object's fields, a rule
   there is none of today.
 - **Judged and not built: one test for a whole expression**, its slow path computing it again. Each operation's tag test
@@ -1347,53 +1352,50 @@ frames, the field stores, list reads and calls of these loads count what 0.1's d
 
 ## What each task takes
 
-Files as gives them. Against this proposes two small tasks in front (I0, I3), one that
-waits (I5),
-C9 cut in two, and I4 reduced; "The split against " below says what moves and why, and
-point 18 leaves it open.
+The tasks the work was cut into, all done: two small ones in front (I0, I3), one that
+waited (I5),
+C9 cut in two, and I4 reduced; "The split" below says what moved and why.
 
 - **I0, new: the comparison overloads of today's `Int`** (S; a bug fix, which deserves an
   issue of its own). In the runtime of the time, `x == 0`, `x != 1` and the bound test of every `for i in
   range(n)` (`i < n`, a `std::int64_t` against an `Int`) compile to the `(Int, double)`
   overloads and `compare_exact`, because an `int` or `std::int64_t` converts to `double` by a
-  standard conversion and to `Int` only by a user-defined one. **It gives wrong results
-  today**, not only slow ones: `n == 9007199254740993` is true for `n = 2**53` (CPython:
-  false), and a `range()` loop that counts `i < n` near 2**53 counts one too many (the
+  standard conversion and to `Int` only by a user-defined one. **It gave wrong results**,
+  not only slow ones: `n == 9007199254740993` was true for `n = 2**53` (CPython:
+  false), and a `range()` loop that counts `i < n` near 2**53 counted one too many (the
   review of this note ran both). Twenty-four one-line overloads (six comparisons, `int` and
   `std::int64_t`, either side) repair it and make `ints` 14% to 29% faster in total. `Int` is
   in `core.hpp` today and in `int.hpp` once A0 is merged; A0 moves text without editing it,
   so I0 does not wait: it edits whichever file holds the class when it starts, and the one of
   A0 and I0 that lands second rebases a move. Every number of this note that says "repaired"
   has these overloads.
-- **I3, new: exact integers for the compiler** (S; one new file, `compiler/lib/syntax/bigint.ml`, and
+- **I3, new: exact integers for the compiler** (S; one new file, `compiler/ocaml/src/syntax/bigint.ml`, and
   its tests; nothing else; can start now). Sign and magnitude; add, subtract, multiply,
   floor-divide, compare, shifts, powers, decimal text in and out. I2 needs it for bounds (128
-  bits, and their 256-bit products), C9a for literals and constant folding. Point 12 is
-  whether it is ours or zarith. **Built**: ours (no new opam dependency: the module needs the
+  bits, and their 256-bit products), C9a for literals and constant folding.
+  **Built**: ours (no new opam dependency: the module needs the
   standard library alone), limbs of 30 bits; besides the
   list above it has Python's bit operations on negative values, `hex`/`oct`/`bin` text, the
   literals with their prefixes and underscores, the nearest float (ties to even) and the
   int64 views, exact and wrapped. Division is Knuth's algorithm D. Tested against CPython by
-  `compiler/tests/bigint` (cases written by its `gen_cases.py`, and division checked by
+  `compiler/ocaml/tests/bigint` (cases written by its `gen_cases.py`, and division checked by
   `q * b + r` over divisors made to hit the rare correction step).
 - **I5, new: the collector's entry** (S; `gc/gc.hpp`, `gc.cpp` and the collector's
   tests). **Built** (section 7): `snakehead::gc::release(p)` gives a small cell
   back (`tests/runtime/int_release.cpp`). A task of its own, so that I4 stays out of `gc/`,
   where G1 works; the collector plan decides what it becomes with several mutator threads.
-- **I1** (`bigint.hpp`, `bigint.cpp`, their unit tests; parallel with everything, as 
-  has it). It defines the word's layout as constants (section 1), so that it can be tested
+- **I1** (`bigint.hpp`, `bigint.cpp`, their unit tests; parallel with everything). It defines the word's layout as constants (section 1), so that it can be tested
   before `Int` changes: its functions take and return `std::int64_t` words. One function per
   operation of section 5 (`add`, `sub`, `mul`, `floordiv`, `mod`, `divmod`, `pow`, `pow_mod`,
   `lshift`, `rshift`, `and_`, `or_`, `xor_`, `neg`, `abs`, `compare` with a word and with a
   double, `hash`, `to_double`, `truediv`, `from_double`, `to_str` with a base, `parse`,
   `bit_length`, `from_i128`, `to_i64` and `to_i128` saying whether it fits, `as_index`), each
-  one written **without an `own` argument**: eager freeing is an open design (section 7),
-  and a session taking I1 from this bullet does not build `own`, `release` or building in
-  place. Every big integer I1 makes is the collector's. The object: header,
+  one written **without an `own` argument**: eager freeing (section 7) was an open design then,
+  and wraps these functions in `int.hpp` now. Every big integer I1 makes is the collector's. The object: header,
   capacity, signed limb count, limbs; the limb width is I1's to choose and measure. The
   functions that can raise are marked `SNAKEHEAD_RAISES`: written returning form if E1
   is merged when I1 starts; otherwise with today's `fault()`, and then `bigint.cpp` joins the
-  list conversion task R1. The 4300 digits bound the decimal conversions, so the
+  list of conversion task R1. The 4300 digits bound the decimal conversions, so the
   quadratic algorithms are enough there; multiplication and division are not bounded. Tested
   against CPython 3.14 with generated cases: bools, the boundaries of the small range, the
   results that equal an operand (`a + 0`, `a * 1`, `abs`, `a << 0`: a new object each time).
@@ -1412,16 +1414,16 @@ point 18 leaves it open.
   result is computed into a `std::vector` and then copied into its `Big`, except a sum or a
   difference of operands under 64 digits (a buffer on the stack) and `&` of a big int with a
   small one not negative (its low bits); measured in section 7 on five programs.
-- **I2** (`ranges.ml`, `snakehead check --ranges`, `compiler/bin/main.ml` for the flag; after I3): section
+- **I2** (`ranges.ml`, `snakehead check --ranges`, `compiler/ocaml/src/cli/main.ml` for the flag; after I3): section
   2 as written, with exact bounds. The prototype's `ranges.ml` is its starting point; what it
   lacks: exact integers (it uses doubles), 2.7's "held as a machine integer", the conversion
-  sites, and the built-ins of point 6 if they are added. It offers the compiler
+  sites, and more built-ins if they are added. It offers the compiler
   `Ranges.of_expr` (the range or none, with the reason), `Ranges.held` (64 bits, 128 bits or
   tagged) and `Ranges.conversions` (the sites of 2.7 that may allocate). Tests: the worked
   examples, the three programs of 2.4, and a directory of cases with their expected
   `--ranges` output.
-  **Built** (`compiler/lib/semantic/ranges.ml`; `snakehead check --ranges`; tested by
-  `compiler/tests/ranges`, every operation of 2.3 against every pair of values of the ranges
+  **Built** (`compiler/ocaml/src/semantic/ranges.ml`; `snakehead check --ranges`; tested by
+  `compiler/ocaml/tests/ranges`, every operation of 2.3 against every pair of values of the ranges
   of [-7, 7] and of ranges missing a bound, exact where 2.3 says the result is, sound for `%`,
   `&`, `|`, `^`, and by `tests/ranges_test.py`, four programs with their expected output: 2.8's
   examples and 2.4's three programs (`examples.py`), facts, locals and operations). The
@@ -1453,24 +1455,24 @@ point 18 leaves it open.
   at the loop's head, so a fact one statement's definition dropped still held in the next
   (unsound: `while i < 10: i = i + 5` then read `i` as at most 9); fixed, with a case in
   `tests/ranges/facts.py`.
-  Not in it: point 6's built-ins, and the readers: `effects.ml`'s `@noalloc` rule (C9a) and
+  Built after it: `ord()`'s range, and the readers: `effects.ml`'s `@noalloc` rule (C9a) and
   the lowering's kinds by `held` (C9b). Its cost is not measured on large programs (the largest
   files of the corpus and `tests/cases` check in about the same time with `--ranges`); it
   runs over all of them without failing.
 - **C9a, the word** (after I1, **I2**, V1, K5 and the end of track C, which includes
   conversion R1 and R2: `Int`'s operators are then already in the returning form, and
-  C9a rewrites them once). C9's files, **plus** `compiler/lib/hir/hir.ml` (`Int of int64`
-  becomes an exact integer), the literal's path through `compiler/lib/syntax` and `check.ml`
+  C9a rewrites them once). C9's files, **plus** `compiler/ocaml/src/hir/hir.ml` (`Int of int64`
+  becomes an exact integer), the literal's path through `compiler/ocaml/src/syntax` and `check.ml`
   (constant folding of any size), and `effects.ml`. `check.ml`, `hir.ml` and `effects.ml`
   are the chain's files and C9a is the chain's last task, so it owns them in its turn. What
   it does: `Int` becomes the word, with I1 behind its slow paths; `value()` becomes
   `as_index()` through the runtime; `trace` and `shaded` of an `Int`, and the lowering's
-  `shaded()` on `int` stores into the heap; the bool tag in `any.hpp`; `KeyOps<Int>` and the
+  `shaded()` on `int` stores into the heap; the bool tag in `any.hpp`; the key operations and the
   element trait for the containers; `str`, `repr`, formatting, `hash`, `int()`,
   `float()` through I1; big constants in the program's data (section 1, rule 7); the
   `range()` loop of section 8; `fault_overflow` and its expect tests go; rows 1 to 4 of 4.3's
   table; the debugger views. **And the `@noalloc` rule of 2.7 in `effects.ml`, from I2's
-  ranges**: had that check arrive with C9, and it must, or between C9a and a later task
+  ranges**: that check has to arrive with C9a, or between C9a and a later task
   `@noalloc` would accept functions that allocate. Everything else in the lowering is
   unchanged: what is not a `range()` counter is tagged. After C9a every program has CPython's
   results; it is the slowest state (the "tagged" rows). Measure the corpus, `ints`, `game`
@@ -1482,19 +1484,19 @@ point 18 leaves it open.
   6); `--ranges` in the build's header comment. And a build mode for the tests that asserts
   every proven range at run time (`lo <= value <= hi` after each proven operation): the
   soundness test of I2's rules, run over the corpus and the cases.
-- **I4, eager freeing in the compiler** (`compiler/lib/lower/eager.ml`, the lowering).
+- **I4, eager freeing in the compiler** (`compiler/ocaml/src/lower/eager.ml`, the lowering).
   **Built** (section 7), with the helpers in `int.hpp` in place of an `own` argument for
   I1's functions, and building in place; `--no-eager-free` turns it off.
 
-**The split against .**
+**The split.**
 
 | | Here | Why |
 |---|---|---|
-| I4 owns `gc/` (give one cell back) | **I5**, a task of its own (not "G0": that name is the collector plan's), which waits for the eager-freeing design | G1 owns those files later; nothing needs the entry before that design exists |
+| I4 owns `gc/` (give one cell back) | **I5**, a task of its own (not "G0": that name is the collector plan's), which waited for the eager-freeing design (built) | G1 owns those files later; nothing needs the entry before that design exists |
 | I4 owns `effects.ml` (the promotion counts as an allocation) | in **C9a** | no window in which `@noalloc` accepts what allocates |
 | I1 "nothing else" than its two files | unchanged; written without `own`, keeping the capacity field | nothing in I1 depends on eager freeing |
 | C9 after I1, I2, C5 and every other C task | **C9a** (needs I1, I2, I3) then **C9b** | C9a alone makes Snakehead correct; C9b makes it fast and can slip |
-| C9's file list | plus `hir.ml`, the literal's path in `compiler/lib/syntax`, `check.ml`, `effects.ml` | literals and constants of any size; the claim |
+| C9's file list | plus `hir.ml`, the literal's path in `compiler/ocaml/src/syntax`, `check.ml`, `effects.ml` | literals and constants of any size; the claim |
 | (no task) | **I3** | I2 and C9a both need exact integers; neither should own the other's dependency |
 | (no task) | **I0** | a wrong result in the runtime of the time |
 | R1 converts `Int`'s raising operators | before C9a (R1 is in track C) | C9a rewrites converted code once; I1's sites join R1's list unless E1 is merged first |
@@ -1512,7 +1514,7 @@ in `int.hpp` give operands back around I1's calls, and build in place through th
 field). I0, I3, I1, I2, C9a, C9c and C9b depend on none of it, and
 `--no-eager-free` builds without it.
 
-**C9a is larger than L**, by what the reviews and added to it (literals and
+**C9a is larger than L**, by what the reviews added to it (literals and
 constants of any size, the claim's rule, the `range()` loop, the debugger views). Cut in two,
 both in C9's place in the chain: **C9a** as described but without big literals and constants
 (a literal outside 64 bits stays a compile error, as today) and without the debugger views:
@@ -1530,10 +1532,10 @@ wrap, for a program that wants no tag test and no allocation in its integer arit
 name is `--no-bigint`, and `build(bigint=False)` in the project file. What it means for the
 tasks:
 
-- **The runtime** chooses `Int` by a macro (`SNAKEHEAD_BIGINT`, 1 by default): 1 is the word
-  of section 1 with I1 behind its slow paths, 0 is today's `Int`, unchanged. `bigint.hpp` and
+- **The runtime** chooses `Int` by a macro (`SNAKEHEAD_INT_BITS`, 0 by default): 0 is the word
+  of section 1 with I1 behind its slow paths, 64 or 32 the `Int` of that size. `bigint.hpp` and
   `bigint.cpp` build either way (I1 does not read the macro), so the runtime's sources stay one
-  list; with 0 nothing calls them. The driver builds the runtime with the program's setting,
+  list; with a fixed size nothing calls them. The driver builds the runtime with the program's setting,
   and the build cache keys it, so the two never mix in one program.
 - **The compiler** keeps both lowerings: with the option, `int` is lowered as today (no
   `shaded()` on `int` stores, no `range()` loop of section 8, literals limited to 64 bits,
@@ -1582,8 +1584,7 @@ tasks:
   machine arithmetic (measured: a nested loop of `(i ^ j) & 3`, 3.16 ms raw against 6.53 ms as
   a `RangeLoop`), and the values past the edge are CPython's (`tests/cases/int_range_edge.py`).
   In a generator, whose body cannot be lowered twice (its resumption points), a counter is
-  raw only for a stop proven 64-bit; the cut flag stays there as a fault that cannot be
-  reached.
+  raw too, and ends with an OverflowError where its values pass 64 bits (`range_cut`).
 - **The debugger views** (section 1, item 8; C9c): `runtime/debug/snakehead.natvis` for
   Visual Studio, `snakehead_gdb.py` (a pretty-printer) and `snakehead_lldb.py` (a summary),
   which show a big int's whole value, read from its digits; `tests/debug_test.py` runs gdb and
@@ -1600,7 +1601,7 @@ tasks:
   `+ - *` of two 64-bit values whose result I2 proves to fit 128
   bits are computed on `snakehead::i128` (section 3: `__int128`, or a struct of two words where
   the compiler lacks it, `SNAKEHEAD_I128_STRUCT`) and made an int once (`Int::from_i128`).
-  Two rules give these locals a range beyond 2.6 (point 7, accepted): `ord()` is
+  Two rules give these locals a range beyond 2.6 (accepted): `ord()` is
   `[0, 0x10FFFF]`, and in rule 3 an augmented assignment whose value has a range whatever `v`
   is (`v %= 97`, `v &= 0xFF`) counts as a base definition, and `v //= e` with `e` at least 1
   and `v >>= e` with `e` not negative (which move `v` toward 0) put 0 into the hull of the
@@ -1635,12 +1636,12 @@ Eager freeing (section 7) is built after these: an owned temporary and the old v
 exclusive local are given back at once, `v = v op e` built in `v`'s cell where it fits, so the loop that adds
 products to a total no longer grows the heap inside a call; other dropped big integers stay
 until the next collection (SPEC.md 8.1 item 2). The host boundary's message is one, the
-64-bit conversion's (point 9, section 6), and a host class's virtual method taking or giving
+64-bit conversion's (section 6), and a host class's virtual method taking or giving
 `std::int64_t` is in its stub with `i64` (section 6).
 
 ## After 0.2: one integer type in the compiler
 
-Decided for 0.3. The compiler holds an integer constant as an `Int64` or, past 64 bits, as a
+Decided, for 0.4 or later; not built. The compiler holds an integer constant as an `Int64` or, past 64 bits, as a
 `Bigint` (two constructors of the HIR, `Int` and `BigInt`, and two folding functions,
 `const_value` and `const_big`), left from the time when `int` was 64 bits. One abstract type
 takes their place: a native OCaml `int` where the value fits (63 bits, exactly the small
@@ -1697,9 +1698,10 @@ code that writes 64-bit words (the VM's image, C++ literals). The HIR JSON does 
   measured against a raw counter (the `range()` item of "What C9a, C9c and C9b built"); a
   loop with a big bound runs on big integers past the small range, exact
   (`tests/cases/int_big.py`).
-- **Several mutator threads, a concurrent marker**: nothing here was designed or measured
-  for them; section 7 lists what assumes their absence.
-- **The design's own lowering.** No compiler emits machine integers by range: the "machine"
+- **Several threads, a concurrent mark** (0.3): nothing here was designed or measured
+  for them; [threads-gc.md](threads-gc.md) has what they cost, and section 7 what `release` does with them.
+- **The design's own lowering**, in "What was measured": no compiler emitted machine integers by range
+  then (C9b does). The "machine"
   rows are hand-written C++ of what C9b would emit, for four kernels, and `game_i32` is
   today's compiler on `i32` fields (64-bit checked arithmetic and a checked store, which is
   close to, not the same as, C9b's code). The prototype's runtime keeps `Int::value()` (it
@@ -1714,8 +1716,8 @@ code that writes 64-bit words (the VM's image, C++ literals). The HIR JSON does 
   values), and no soundness test was run on it (C9b's assertion mode is that test).
 - **Code size** was measured for two programs' own object files with clang and g++, not for
   a runtime with a real library, not with `own` arguments, not with MSVC or Emscripten.
-- **Toolchains:** Windows 11 on x64 and WSL2 on the same machine; node for WebAssembly. No
-  arm64, no Android, no browser, no MSVC for arm64 (section 3's `__mulh` form is unbuilt). The
+- **Toolchains** of "What was measured": Windows 11 on x64 and WSL2 on the same machine; node for WebAssembly. No
+  arm64 (checked since, not timed: above), no Android, no browser, no MSVC for arm64 (section 3's `__mulh` form is unbuilt). The
   MSVC builds are without `/GL`, as the driver builds.
 - **The collector's entry** is tested by `tests/runtime/int_release.cpp`: given back outside a
   mark and a sweep, a small cell and a large object's (a medium cell and a run), and nothing
@@ -1725,6 +1727,4 @@ code that writes 64-bit words (the VM's image, C++ literals). The HIR JSON does 
 - **CPython's own limits for integers too big to exist** (`1 << 2**70` is `OverflowError: too
   many digits in integer`; where that turns into `MemoryError`) were probed at one point
   only. I1 probes the boundary.
-- **Whether `n: int = flag`, a bool assigned to an `int`, prints `True` today** (it must
-  after C9a, by the bool tag): not run.
-- CI: not run (the runner is offline); the suites were run by hand.
+- **`n: int = flag`**, a bool assigned to an `int`, is a compile error (section 1, rule 5).

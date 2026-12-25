@@ -249,6 +249,7 @@ template <class K, class V> V Memo<K, V>::put(K k, V v)
     SNK_FRAME(V);
     SNK_ENTER();
     known.set(k, v);
+    SNK_CHECK(97);
     return v;
 }
 
@@ -288,13 +289,18 @@ template <class T> snakehead::list<T> unique(snakehead::list<T> xs)
         snakehead::shadow::root<3>(snk_roots_, x);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(61);
-        if (!seen.contains(x)) {
-            snakehead::shadow::root<3>(snk_roots_, x);
+        // L62: if x not in seen:
+        //          seen.add(x)
+        //          out.append(x)
+        bool tmp_1 = !seen.contains(x);
+        snakehead::shadow::root<3>(snk_roots_, x);
+        SNK_CHECK(62);
+        if (tmp_1) {
             seen.add(x);
             snakehead::shadow::root<3>(snk_roots_, x);
+            SNK_CHECK(63);
             out_.append(x);
-        } else {
-            snakehead::shadow::root<3>(snk_roots_, x);
+            SNK_CHECK(64);
         }
     }
     return out_;
@@ -344,6 +350,7 @@ template <class T> snakehead::dict<T, snakehead::Int> ranks(snakehead::list<T> x
         auto& [snk_h_v_i_69_11, snk_h_v_x_69_11] = snk_held_1;
         snk_h_count69_29_69_11 += 1;
         snk_h_comp_69_11.set(snk_h_v_x_69_11, snk_h_v_i_69_11);
+        SNK_CHECK(69);
     }
     return snk_h_comp_69_11;
 }
@@ -378,18 +385,18 @@ template <class T> T top(snakehead::list<T> xs)
     snakehead::shadow::root<0>(snk_roots_, ranks_1);
     SNK_CHECK(73);
     snakehead::shadow::safe_point();
-    snakehead::list<T> snk_u = ranks_1.keys_view().list();
-    snakehead::shadow::root<1>(snk_roots_, snk_u);
+    snakehead::list<T> tmp_1 = ranks_1.keys_view().list();
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(73);
     snakehead::shadow::safe_point();
-    snakehead::fn<bool(T, T)> snk_u_1 = lambda_closure_1<T>{};
-    T tmp_1 = snakehead::list_max_less(snk_u, snk_u_1);
-    snakehead::shadow::root<2>(snk_roots_, tmp_1);
-    snakehead::shadow::root<1>(snk_roots_, snk_u);
+    T tmp_2 = snakehead::list_max_less(tmp_1, lambda_closure_1<T>{});
+    snakehead::shadow::root<2>(snk_roots_, tmp_2);
+    snakehead::shadow::root<1>(snk_roots_, tmp_1);
     snakehead::shadow::unroot<1>(snk_roots_);
     SNK_CHECK(73);
     snakehead::shadow::safe_point();
-    return tmp_1;
+    return tmp_2;
 }
 
 // L76: def buckets[T: Hashable](xs: list[T], n: int) -> list[int]:
@@ -398,24 +405,32 @@ template <class T> snakehead::list<snakehead::Int> buckets(snakehead::list<T> xs
     static constexpr snakehead::Function fn_{"buckets", "hashable_bound.py", 76};
     SNK_FRAME(snakehead::list<snakehead::Int>);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(xs), decltype(n), snakehead::list<snakehead::Int>, T);
+    // L77: out = [0] * n
+    SNK_ROOTS(depth_.context(), decltype(xs), decltype(n), snakehead::list<snakehead::Int>,
+              snakehead::list<snakehead::Int>, T);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, n);
-    snakehead::list<snakehead::Int> out_ = snakehead::list<snakehead::Int>{0} * n;
-    snakehead::shadow::root<2>(snk_roots_, out_);
+    snakehead::list<snakehead::Int> value_1 = snakehead::list<snakehead::Int>{0} * n;
+    snakehead::shadow::root<2>(snk_roots_, value_1);
+    SNK_CHECK(77);
     snakehead::shadow::safe_point();
+    snakehead::list<snakehead::Int> out_ = value_1;
+    snakehead::shadow::root<3>(snk_roots_, out_);
+    snakehead::shadow::unroot<2>(snk_roots_);
     for (T x : xs) {
-        snakehead::shadow::root<3>(snk_roots_, x);
+        snakehead::shadow::root<4>(snk_roots_, x);
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(78);
         // L79: out[hash(x) % n] += 1
         snakehead::Int tmp_1 = snakehead::hash_param(x);
-        snakehead::shadow::root<3>(snk_roots_, x);
+        snakehead::shadow::root<4>(snk_roots_, x);
         SNK_CHECK(79);
         snakehead::Int mod_1{};
         SNK_REQUIRE(snakehead::mod(tmp_1, n, mod_1), 79);
         snakehead::Int target_1 = mod_1;
-        out_.set(target_1, out_[target_1] + 1);
+        snakehead::Int item_1{};
+        SNK_REQUIRE(out_.item(target_1, item_1), 79);
+        SNK_REQUIRE(out_.put(target_1, item_1 + 1), 79);
     }
     return out_;
 }
@@ -442,7 +457,7 @@ template <class T> snakehead::list<snakehead::str> names(snakehead::list<T> xs)
     SNK_ENTER();
     snakehead::dict<T, snakehead::str> snk_h_comp_88_12;
     SNK_ROOTS(depth_.context(), decltype(xs), snakehead::dict<T, snakehead::str>, T,
-              snakehead::dict<T, snakehead::str>);
+              snakehead::dict<T, snakehead::str>, snakehead::list<snakehead::str>);
     snakehead::shadow::root<0>(snk_roots_, xs);
     snakehead::shadow::root<1>(snk_roots_, snk_h_comp_88_12);
     for (T snk_h_v_x_88_12 : xs) {
@@ -450,12 +465,19 @@ template <class T> snakehead::list<snakehead::str> names(snakehead::list<T> xs)
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(88);
         snk_h_comp_88_12.set(snk_h_v_x_88_12, snk_h_v_x_88_12->name);
+        SNK_CHECK(88);
     }
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::dict<T, snakehead::str> known = snk_h_comp_88_12;
     snakehead::shadow::root<3>(snk_roots_, known);
     snakehead::shadow::unroot<1>(snk_roots_);
-    return known.values_view().list();
+    // L89: return list(known.values())
+    snakehead::list<snakehead::str> tmp_1 = known.values_view().list();
+    snakehead::shadow::root<4>(snk_roots_, tmp_1);
+    snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(89);
+    snakehead::shadow::safe_point();
+    return tmp_1;
 }
 
 // The module variables that hold references: roots of the collector.

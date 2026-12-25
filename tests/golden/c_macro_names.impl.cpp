@@ -101,7 +101,12 @@ SNK_SMALL void Based_::init_(snakehead::Int snk_u_Zusuper)
 SNK_SMALL snakehead::Int Based_::snk_u_Zuraise(snakehead::Int snk_u_Zuinline)
 {
     static constexpr snakehead::Function fn_{"_raise", "c_macro_names.py", 50};
-    return snakehead::own::add<1>(snk_u_Zuasm + snk_u_Zuinline, snk_u_Zuexcept[0]);
+    SNK_FRAME(snakehead::Int);
+    // L51: return self._asm + _inline + self._except[0]
+    snakehead::Int tmp_1 = snk_u_Zuasm + snk_u_Zuinline;
+    snakehead::Int item_1{};
+    SNK_REQUIRE(snk_u_Zuexcept.item(0, item_1), 51);
+    return snakehead::own::add<1>(tmp_1, item_1);
 }
 
 void Based_::trace_fields(snakehead::Tracer& t) const
@@ -182,25 +187,30 @@ void main()
     snakehead::print(snk_u, snk_u_1, _raise_1);
     snakehead::shadow::root<4>(snk_roots_, snk_u);
     snakehead::shadow::root<5>(snk_roots_, snk_u_1);
+    SNK_CHECK(55);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::c_macro_names::M_PI_, ::snk::c_macro_names::DBL_MAX_,
                      ::snk::c_macro_names::EINVAL_, ::snk::c_macro_names::SEEK_SET_,
                      ::snk::c_macro_names::PATH_MAX_);
+    SNK_CHECK(56);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::c_macro_names::FLT_MAX_(1, 7), ::snk::c_macro_names::FLT_MAX_(1, 2),
                      ::snk::c_macro_names::errno_(21));
+    SNK_CHECK(57);
     snakehead::shadow::safe_point();
     CLOCK_REALTIME_* c = snakehead::init(clock_realtime_obj.make(), 5);
     snakehead::shadow::root<7>(snk_roots_, c);
     snakehead::shadow::safe_point();
     snakehead::print(c->EACCES_, c->M_E_, c->stdout_(10));
     snakehead::shadow::unroot<7>(snk_roots_);
+    SNK_CHECK(59);
     snakehead::shadow::safe_point();
     INTPTR_MAX_* d = snakehead::init(intptr_max_obj.make(), 1);
     snakehead::shadow::root<8>(snk_roots_, d);
     snakehead::shadow::safe_point();
     snakehead::print(d->EACCES_, snakehead::init(path_max_obj.make())->LC_ALL_);
     snakehead::shadow::unroot<8>(snk_roots_);
+    SNK_CHECK(61);
     snakehead::shadow::safe_point();
     std::int64_t snk_u_Zuenviron = 1;
     std::int64_t snk_u_Zudoserrno = snk_u_Zuenviron + 1;
@@ -221,6 +231,7 @@ void main()
     snakehead::shadow::root<10>(snk_roots_, snk_h_comp_66_24);
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<10>(snk_roots_);
+    SNK_CHECK(66);
     snakehead::shadow::safe_point();
 }
 

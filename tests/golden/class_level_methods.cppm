@@ -349,7 +349,9 @@ struct Counter_named final : snakehead::Generator<snakehead::str, snakehead::Non
     snakehead::Int i_from_1;
     snakehead::Int i_to_1;
     snakehead::RangeLoop<true> i_range_1;
+    snakehead::str value_1;
     Counter* snk_h_new_0_Counter_1_1 = nullptr;
+    snakehead::str tmp_1;
 
     Counter_named(Counter* snk_h_class_object, snakehead::Int n);
 

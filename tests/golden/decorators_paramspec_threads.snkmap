@@ -73,12 +73,12 @@ file threading.impl.cpp ../../stdlib/threading.py
 l 353 358
 360 569 with _counter_lock:
 361 572 if target != "":
-362 573 return f"Thread-{n} ({target})"
-365 574 return f"Thread-{n}"
-373 30 TIMEOUT_MAX: float = 9223372036.0
-376 400 _counter_lock = Lock()
-378 401 _counter: int = 0
+363 573 return f"Thread-{n} ({target})"
+371 574 return f"Thread-{n}"
 382 30 TIMEOUT_MAX: float = 9223372036.0
+385 400 _counter_lock = Lock()
+387 401 _counter: int = 0
+391 30 TIMEOUT_MAX: float = 9223372036.0
 file time.cppm ../../stdlib/time.py
 file time.impl.cpp ../../stdlib/time.py
 33 23 def perf_counter() -> float:
@@ -89,62 +89,62 @@ file decorators_paramspec_threads.impl.cpp decorators_paramspec_threads.py
 34 40 @locked
 41 18 start = perf_counter()
 43 19 with lock:
-47 20 if STEP > 0:
-48 23 calls += STEP
-51 24 seen[f.__name__] = calls
-53 25 pair[0] += 1
-55 26 if calls % 50 == 0:
-56 27 print(f.__name__, seen, pair)
-l 46 61
-63 19 with lock:
-64 28 try:
-66 29 return f(*args, **kwargs)
-l 65 67
-70 31 total += perf_counter() - start
-73 32 assert total >= 0
-l 68 78
-79 28 try:
-f 35 80 40 wrapper
-87 46 @locked
-95 48 return total * (k + pair)
-f 89 96 46 other
-103 46 @locked
-115 18 start = perf_counter()
-117 19 with lock:
-121 20 if STEP > 0:
-122 23 calls += STEP
-125 24 seen[f.__name__] = calls
-127 25 pair[0] += 1
-129 26 if calls % 50 == 0:
-130 27 print(f.__name__, seen, pair)
-l 120 135
-137 19 with lock:
-138 28 try:
-142 29 return f(*args, **kwargs)
-l 139 147
-150 31 total += perf_counter() - start
-153 32 assert total >= 0
-l 148 158
-159 28 try:
-f 104 161 46 wrapper
-164 54 def run() -> None:
-169 55 for _ in range(25):
-175 56 work(0)
-f 165 179 54 run
-182 59 def main() -> None:
-187 60 ts = [Thread(target=run) for _ in range(4)]
-217 61 for t in ts:
-222 62 t.start()
-225 63 for t in ts:
-230 64 t.join()
-235 65 work(5)
-239 66 print(other(1, pair=1, total="x"), done)
-f 183 243 59 main
-246 1 """ParamSpec decorators whose variables several threads use, one assigned in a block."""
-253 37 STEP = 1
-254 40 @locked
-266 46 @locked
-279 51 done = 0
-280 69 main()
-f 247 282 1 <module>
-285 1 """ParamSpec decorators whose variables several threads use, one assigned in a block."""
+48 20 if STEP > 0:
+49 23 calls += STEP
+52 24 seen[f.__name__] = calls
+55 25 pair[0] += 1
+60 26 if calls % 50 == 0:
+61 27 print(f.__name__, seen, pair)
+l 46 67
+69 19 with lock:
+70 28 try:
+72 29 return f(*args, **kwargs)
+l 71 73
+76 31 total += perf_counter() - start
+79 32 assert total >= 0
+l 74 84
+85 28 try:
+f 35 86 40 wrapper
+93 46 @locked
+103 48 return total * (k + pair)
+f 95 106 46 other
+113 46 @locked
+125 18 start = perf_counter()
+127 19 with lock:
+132 20 if STEP > 0:
+133 23 calls += STEP
+136 24 seen[f.__name__] = calls
+139 25 pair[0] += 1
+144 26 if calls % 50 == 0:
+145 27 print(f.__name__, seen, pair)
+l 130 151
+153 19 with lock:
+154 28 try:
+158 29 return f(*args, **kwargs)
+l 155 163
+166 31 total += perf_counter() - start
+169 32 assert total >= 0
+l 164 174
+175 28 try:
+f 114 177 46 wrapper
+180 54 def run() -> None:
+185 55 for _ in range(25):
+191 56 work(0)
+f 181 195 54 run
+198 59 def main() -> None:
+203 60 ts = [Thread(target=run) for _ in range(4)]
+233 61 for t in ts:
+238 62 t.start()
+241 63 for t in ts:
+246 64 t.join()
+251 65 work(5)
+255 66 print(other(1, pair=1, total="x"), done)
+f 199 260 59 main
+263 1 """ParamSpec decorators whose variables several threads use, one assigned in a block."""
+270 37 STEP = 1
+271 40 @locked
+283 46 @locked
+296 51 done = 0
+297 69 main()
+f 264 299 1 <module>
+302 1 """ParamSpec decorators whose variables several threads use, one assigned in a block."""

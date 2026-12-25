@@ -2,8 +2,10 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: steps 1 and 3 are built, and step 2 but for traces.** `print()`, `sys.stdout` and `sys.stderr`, reports and fatal errors go through one small stream of the runtime's own, with its own buffer, and no longer through C's `FILE`. In the end the
-runtime and the generated C++ need neither `<cstdio>` nor `<iostream>`. (The files of a program, `stdlib/io.py`, have buffers of their own over descriptors already.)
+**Status: built** (checked 2026-12-25). A few files still use C's streams (step 4).
+
+`print()`, `sys.stdout` and `sys.stderr`, reports and fatal errors go through one small stream of the runtime's own, with its own buffer, and no longer through C's `FILE`. The
+runtime and the generated C++ need neither `<cstdio>` nor `<iostream>`, but for those files. (The files of a program, `stdlib/io.py`, have buffers of their own over descriptors already.)
 
 ## Before
 
@@ -71,7 +73,7 @@ prints what each of a million calls gives would make a million writes.
 
 ## Errors of a write
 
-As the branch for files and the system has them, unchanged; the stream only gives the error's number instead of `ferror` and `errno`:
+As they were before the stream, which only gives the error's number instead of `ferror` and `errno`:
 
 - `print()` itself cannot raise: a function that only prints stays `noraise` for the compiler. The first error is kept (`note_output`) and raised at the next safe point, as an interrupt is, or by `sys.stdout.flush()` and `write()`;
 - what is still kept at the program's end gives CPython's text, `Exception ignored while flushing sys.stdout:`, and status 120 (`finish_output`);
@@ -80,16 +82,16 @@ As the branch for files and the system has them, unchanged; the stream only give
 
 ## Beside `os` and `io`
 
-What the branch for files (read at e695b0527; `print(flush=True)` calls `flush_printed` since b8f753246) has, and what becomes of it:
+What `io` and `os` had before the stream, and what became of it:
 
-| There now | With the stream |
+| Before | With the stream |
 |---|---|
 | `write_output`, `flush_output` (`bytes.cpp`): `stdlib/io.py` calls them and gets 0 or minus the error's number | the same from outside |
 | `note_output`, `take_output_error`, `output_lost`, the interrupt's bit `interrupt_output`, `finish_output` | kept; the error's number comes from the stream's result, not from `errno` and `ferror` |
 | `write_raw`: on Windows it flushes, sets the descriptor to binary, writes, flushes and sets it back | a mark on the call: the bytes go in without `\n` made `\r\n`. No flush, and no moment in which another thread's `print()` would meet the other mode |
 | `flush_stream`: `fflush`, outside `output_lock` | under the stream's lock, as the buffer is ours |
 | `set_stand_alone`: `SIGPIPE` ignored, a closed descriptor 1 or 2 opened on the null device | kept |
-| `main_status` and the VM: flush standard output, `fwrite` the report to standard error | step 2: the report through the stream |
+| `main_status` and the VM: flush standard output, `fwrite` the report to standard error | the report through the stream |
 | `sys.stdout` is a `TextIOWrapper` that keeps nothing back and gives each text to `write_output` | nothing to do: `print()` and `sys.stdout.write()` meet in one buffer, in order |
 | `os._exit()`: what is in the buffer is lost | the same, as in CPython |
 
@@ -121,8 +123,7 @@ The generated C++ names no stream: it calls `print`, `print_stderr`, `print_with
 
 ## Hosts
 
-A line sink is told the stream as `snakehead::Stream::out` or `err` (`set_stream_sink`). `set_line_sink`, with a `std::FILE*`, stays, in a header of its own, `snakehead/stdio.hpp`, which `str.hpp` still includes, so that hosts build unchanged. Traces take a path
-or a write function, and a `FILE*` through the same header (not built).
+A line sink is told the stream as `snakehead::Stream::out` or `err` (`set_stream_sink`). `set_line_sink`, with a `std::FILE*`, stays, in a header of its own, `snakehead/stdio.hpp`, which `str.hpp` still includes, so that hosts build unchanged.
 
 ## Windows
 
@@ -138,7 +139,7 @@ size (`snakehead/core/message.hpp`), with no allocation and no lock, as a fatal 
 - a position is a number of 64 bits on every target (`%lu` has 32 on Windows);
 - the address in an object's `repr()` is `0x...` everywhere, on Windows with CPython's digits: the C library there writes no `0x`.
 
-The core's functions are never inlined: put into each message's place by the link, they made a program 11 KB larger, now 3 (1.1%). A board's program is 0.7 KB smaller. newlib's `printf` stays in it until the steps before are done.
+The core's functions are never inlined: put into each message's place by the link, they made a program 11 KB larger, now 3 (1.1%). A board's program is 0.7 KB smaller.
 
 ## Steps
 
@@ -146,7 +147,7 @@ The core's functions are never inlined: put into each message's place by the lin
 2. Reports, fatal errors and the pauses' table (`SNAKEHEAD_PAUSE_REPORT`) on it; the host trace, and what `report.cpp` reads of a source map and a symboliser, by descriptor (`runtime/src/files.hpp`). *Built.*
 3. No `snprintf`. *Built.*
 4. A test that `runtime/src`, `runtime/include` and the generated C++ have no `<cstdio>`, `<iostream>`, `<sstream>`, `<fstream>`, `printf` or `FILE` outside a list of exceptions, which is meant to be empty but for the header for hosts.
-   *Built*: `tests/no_stdio_test.py`. On the list still: the mini collector's reports, the JIT's figures, and `shvm`'s own reads (the REPL's standard input, the image's file).
+   *Built*: `tests/no_stdio_test.py`. On the list still: the mini collector's reports and the last words of `operator new` over its `malloc`.
 
 **Measured before and after each**: 1,000,000 short lines to a file and to a pipe, the start of a program, and the size of one that prints a line: dynamic, static, and for a board. A step that is slower says so and why.
 

@@ -145,14 +145,20 @@ snakehead::Int peak(snakehead::list<snakehead::Int> xs, snakehead::Int n)
         snakehead::Int i_big_1;
         for (; i_range_1.next(i_big_1); ) {
             SNK_SAFEPOINT(67);
-            s = snakehead::max_of<snakehead::Int>(s, xs[i_big_1]);
+            // L68: s = max(s, xs[i])
+            snakehead::Int item_1{};
+            SNK_REQUIRE(xs.item(i_big_1, item_1), 68);
+            s = snakehead::max_of<snakehead::Int>(s, item_1);
         }
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; ) {
             SNK_SAFEPOINT(67);
             const std::int64_t i_end_1 = snakehead::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
-                s = snakehead::max_of<snakehead::Int>(s, xs[i]);
+                // L68: s = max(s, xs[i])
+                snakehead::Int item_2{};
+                SNK_REQUIRE(xs.item(i, item_2), 68);
+                s = snakehead::max_of<snakehead::Int>(s, item_2);
             }
         }
     }
@@ -192,8 +198,14 @@ snakehead::Int count_in(snakehead::dict<snakehead::str, snakehead::Int> d,
     std::int64_t found = 0;
     for (snakehead::str k : keys) {
         SNK_SAFEPOINT(82);
-        if (d.contains(k) && d[k] > 0) {
-            found += 1;
+        // L83: if k in d and d[k] > 0:
+        //          found += 1
+        if (d.contains(k)) {
+            snakehead::Int item_1{};
+            SNK_REQUIRE(d.item(k, item_1), 83);
+            if (item_1 > 0) {
+                found += 1;
+            }
         }
     }
     return snakehead::small(found);
@@ -218,11 +230,16 @@ snakehead::Int count_safe(snakehead::dict<snakehead::str, snakehead::Int> d,
         SNK_SAFEPOINT(92);
         snakehead::try_(
             [&] {
-                snakehead::shadow::root<2>(snk_roots_, found = snakehead::own::add<1>(found, d[k]));
+                SNK_FRAME(void);
+                // L94: found += d[k]
+                snakehead::Int item_1{};
+                SNK_REQUIRE(d.item(k, item_1), 94);
+                snakehead::shadow::root<2>(snk_roots_,
+                                           found = snakehead::own::add<1>(found, item_1));
             },
-            snakehead::quiet(snakehead::except<snakehead::KeyError>([&](snakehead::KeyError*) {
-            })));
-        snakehead::onward_if_raised();
+            snakehead::except<snakehead::KeyError>([&](snakehead::KeyError*) {
+            }));
+        snakehead::expect_none_left();
     }
     return found;
 }
@@ -243,9 +260,9 @@ snakehead::Int at(snakehead::list<snakehead::Int> xs, snakehead::Int i)
             SNK_CHECK(103);
             result = peak_1;
         },
-        snakehead::quiet(snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
+        snakehead::except<snakehead::IndexError>([&](snakehead::IndexError*) {
             result = -1;
-        })));
+        }));
     SNK_PASS
     return result;
 }
@@ -274,6 +291,7 @@ void main()
         }
     }
     snakehead::print(b->pos.x, b->pos.y, b->steps);
+    SNK_CHECK(112);
     snakehead::shadow::safe_point();
     snakehead::print(::snk::claims::clamp(3.5, 0.0, 1.0), ::snk::claims::clamp(-2.0, 0.0, 1.0),
                      ::snk::claims::clamp(0.25, 0.0, 1.0));
@@ -282,6 +300,7 @@ void main()
     snakehead::Int fib_1 = ::snk::claims::fib(20);
     SNK_CHECK(114);
     snakehead::print(fib_1);
+    SNK_CHECK(114);
     snakehead::shadow::safe_point();
     // L115: print(count_in({"a": 1, "b": 2}, ["a", "c", "b", "b"]))
     snakehead::Int count_in_1 = ::snk::claims::count_in(snakehead::dict<snakehead::str,
@@ -289,6 +308,7 @@ void main()
                                                         snakehead::list<snakehead::str>{"a", "c", "b", "b"});
     SNK_CHECK(115);
     snakehead::print(count_in_1);
+    SNK_CHECK(115);
     snakehead::shadow::safe_point();
     // L116: print(count_safe({"a": 1, "b": 2}, ["a", "c", "b", "b"]))
     snakehead::Int count_safe_1 = ::snk::claims::count_safe(snakehead::dict<snakehead::str,
@@ -296,6 +316,7 @@ void main()
                                                             snakehead::list<snakehead::str>{"a", "c", "b", "b"});
     SNK_CHECK(116);
     snakehead::print(count_safe_1);
+    SNK_CHECK(116);
     snakehead::shadow::safe_point();
     // L117: print(at([1, 2], 3), at([1, 2], 2))
     snakehead::Int at_1 = ::snk::claims::at(snakehead::list<snakehead::Int>{1, 2}, 3);
@@ -305,6 +326,7 @@ void main()
     SNK_CHECK(117);
     snakehead::print(at_1, at_2);
     snakehead::shadow::root<3>(snk_roots_, at_1);
+    SNK_CHECK(117);
     snakehead::shadow::safe_point();
     Rock* r = snakehead::init(rock_obj.make(), Vec{1.0, 1.0}, Vec{-2.0, 0.5});
     snakehead::shadow::root<4>(snk_roots_, r);
@@ -316,6 +338,7 @@ void main()
     snakehead::str label_1 = b->label();
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::print(snk_u, snk_u_1, label_1);
+    SNK_CHECK(119);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::Int> xs{1, 2, 3};
     snakehead::shadow::root<5>(snk_roots_, xs);
@@ -323,12 +346,14 @@ void main()
     snakehead::Int peak_1 = ::snk::claims::peak(xs, 3);
     SNK_CHECK(121);
     snakehead::print(peak_1);
+    SNK_CHECK(121);
     snakehead::shadow::safe_point();
     // L122: print(peak(xs, 4))
     snakehead::Int peak_2 = ::snk::claims::peak(xs, 4);
     snakehead::shadow::unroot<5>(snk_roots_);
     SNK_CHECK(122);
     snakehead::print(peak_2);
+    SNK_CHECK(122);
     snakehead::shadow::safe_point();
 }
 

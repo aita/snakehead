@@ -66,8 +66,10 @@ void main()
         snakehead::shadow::root<2>(snk_roots_, snk_held_1);
         snakehead::shadow::safe_point();
         snakehead::with_(snk_fn_, 41, snk_held_1, [&](Resource_* same) {
+            SNK_FRAME(void);
             snakehead::shadow::root<3>(snk_roots_, same);
             snakehead::print(same->name, snakehead::same_object(same, r));
+            SNK_CHECK(42);
             snakehead::shadow::safe_point();
         });
     }
@@ -80,6 +82,7 @@ void main()
     k->close();
     snakehead::print(k->name, k->closed);
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(46);
     snakehead::shadow::safe_point();
 }
 

@@ -1,6 +1,10 @@
 # Large displays of literals as constant tables
 
-A `dict`, `set` or `list` display is a braced C++ initialiser: every item is a temporary in the frame of the
+Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
+
+**Status: built** (checked 2026-12-25).
+
+A `dict`, `set` or `list` display is otherwise a braced C++ initialiser: every item is a temporary in the frame of the
 function around it, all at once. `html.entities` has two dicts of 252 and 2,231 entries, and its top function needed
 a frame of 19.8 KB, more than the whole stack of a small machine, which no recursion guard can see coming. Clang
 took 22 seconds for a dict of 5,000 entries.

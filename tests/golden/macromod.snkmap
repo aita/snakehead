@@ -10,5 +10,5 @@ file macromod.cppm macromod.py
 file macromod.impl.cpp macromod.py
 21 3 import EDOM
 27 5 print(EDOM.code(), EDOM.Err(4).n)
-f 22 28 1 <module>
-31 3 import EDOM
+f 22 29 1 <module>
+32 3 import EDOM

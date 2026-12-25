@@ -97,7 +97,7 @@ std::pair<snakehead::list<std::pair<snakehead::str, snakehead::str>>, snakehead:
     snakehead::list<snakehead::str> names;
     SNK_ROOTS(snakehead::ctx(), decltype(args), decltype(shortopts), decltype(longopts),
               snakehead::list<std::pair<snakehead::str, snakehead::str>>,
-              snakehead::list<snakehead::str>, snakehead::Int);
+              snakehead::list<snakehead::str>, snakehead::Int, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, args);
     snakehead::shadow::root<1>(snk_roots_, shortopts);
     snakehead::shadow::root<2>(snk_roots_, longopts);
@@ -110,7 +110,28 @@ std::pair<snakehead::list<std::pair<snakehead::str, snakehead::str>>, snakehead:
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::Int at = 0;
     snakehead::shadow::root<5>(snk_roots_, at);
-    while (at < snakehead::len(args) && args[at].startswith("-") && args[at] != "-") {
+    // L58: while at < len(args) and args[at].startswith("-") and args[at] != "-":
+    //          if args[at] == "--":
+    //              at += 1
+    //              break
+    //          if args[at].startswith("--"):
+    //              at = _do_longs(opts, args[at][2:], names, args, at + 1)
+    //          else:
+    //              at = _do_shorts(opts, args[at][1:], shortopts, args, at + 1)
+    while (true) {
+        bool and_1 = at < snakehead::len(args);
+        if (and_1) {
+            snakehead::str item_1{};
+            SNK_REQUIRE(args.item(at, item_1), 58);
+            snakehead::shadow::root<6>(snk_roots_, item_1);
+            and_1 = item_1.startswith("-");
+            snakehead::shadow::unroot<6>(snk_roots_);
+        }
+        if (and_1) {
+            and_1 = args[at] != "-";
+        }
+        if (!and_1)
+            break;
         if (args[at] == "--") {
             snakehead::shadow::root<5>(snk_roots_, at += 1);
             break;
@@ -178,7 +199,10 @@ std::pair<snakehead::list<std::pair<snakehead::str, snakehead::str>>, snakehead:
     snakehead::Int at = 0;
     snakehead::shadow::root<6>(snk_roots_, at);
     while (at < snakehead::len(args)) {
-        snakehead::str arg = args[at];
+        // L92: arg = args[at]
+        snakehead::str item_1{};
+        SNK_REQUIRE(args.item(at, item_1), 92);
+        snakehead::str arg = item_1;
         snakehead::shadow::root<7>(snk_roots_, arg);
         if (arg == "--") {
             prog_args.extend(args.slice(at.value() + 1,
@@ -253,7 +277,10 @@ snakehead::Int _do_longs(snakehead::list<std::pair<snakehead::str, snakehead::st
                 SNK_RAISE(snakehead::init_rooted(snakehead::make<GetoptError>(), snakehead::format("option --", opt, " requires argument"), opt),
                           124);
             }
-            snakehead::shadow::root<6>(snk_roots_, optarg = args[at]);
+            // L125: optarg = args[at]
+            snakehead::str item_1{};
+            SNK_REQUIRE(args.item(at, item_1), 125);
+            snakehead::shadow::root<6>(snk_roots_, optarg = item_1);
             snakehead::shadow::root<4>(snk_roots_, at += 1);
         }
     } else if (given) {
@@ -333,7 +360,8 @@ snakehead::Int _do_shorts(snakehead::list<std::pair<snakehead::str, snakehead::s
 {
     SNK_LIB_FRAME(snakehead::Int);
     SNK_ROOTS(snakehead::ctx(), decltype(opts), decltype(optstring), decltype(shortopts),
-              decltype(args), decltype(at), snakehead::str, snakehead::Int, snakehead::str);
+              decltype(args), decltype(at), snakehead::str, snakehead::str, snakehead::Int,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, opts);
     snakehead::shadow::root<1>(snk_roots_, optstring);
     snakehead::shadow::root<2>(snk_roots_, shortopts);
@@ -341,16 +369,20 @@ snakehead::Int _do_shorts(snakehead::list<std::pair<snakehead::str, snakehead::s
     snakehead::shadow::root<4>(snk_roots_, at);
     while (optstring != "") {
         // L159: opt, optstring = optstring[0], optstring[1:]
-        std::pair<snakehead::str, snakehead::str> values_1 = std::pair<snakehead::str, snakehead::str>{optstring[0],
+        snakehead::str item_1{};
+        SNK_REQUIRE(optstring.item(0, item_1), 159);
+        snakehead::shadow::root<5>(snk_roots_, item_1);
+        std::pair<snakehead::str, snakehead::str> values_1 = std::pair<snakehead::str, snakehead::str>{item_1,
                                                                                                        optstring.slice(1, snakehead::len(optstring))};
+        snakehead::shadow::unroot<5>(snk_roots_);
         snakehead::str opt = values_1.first;
-        snakehead::shadow::root<5>(snk_roots_, opt);
+        snakehead::shadow::root<6>(snk_roots_, opt);
         snakehead::shadow::root<1>(snk_roots_, optstring = values_1.second);
         snakehead::Int has_arg = ::snk::getopt::_short_has_arg(opt, shortopts);
-        snakehead::shadow::root<6>(snk_roots_, has_arg);
+        snakehead::shadow::root<7>(snk_roots_, has_arg);
         SNK_CHECK(160);
         snakehead::str optarg = "";
-        snakehead::shadow::root<7>(snk_roots_, optarg);
+        snakehead::shadow::root<8>(snk_roots_, optarg);
         if (has_arg != ::snk::getopt::NONE_) {
             if (optstring == "" && has_arg != ::snk::getopt::MAYBE_) {
                 if (at >= snakehead::len(args)) {
@@ -358,18 +390,21 @@ snakehead::Int _do_shorts(snakehead::list<std::pair<snakehead::str, snakehead::s
                     SNK_RAISE(snakehead::init_rooted(snakehead::make<GetoptError>(), snakehead::format("option -", opt, " requires argument"), opt),
                               165);
                 }
-                snakehead::shadow::root<1>(snk_roots_, optstring = args[at]);
+                // L166: optstring = args[at]
+                snakehead::str item_2{};
+                SNK_REQUIRE(args.item(at, item_2), 166);
+                snakehead::shadow::root<1>(snk_roots_, optstring = item_2);
                 snakehead::shadow::root<4>(snk_roots_, at += 1);
             }
             // L168: optarg, optstring = optstring, ""
             std::pair<snakehead::str, snakehead::str> values_2 = std::pair<snakehead::str, snakehead::str>{optstring,
                                                                                                            ""};
-            snakehead::shadow::root<7>(snk_roots_, optarg = values_2.first);
+            snakehead::shadow::root<8>(snk_roots_, optarg = values_2.first);
             snakehead::shadow::root<1>(snk_roots_, optstring = values_2.second);
         }
         opts.append(std::pair<snakehead::str, snakehead::str>{"-" + opt, optarg});
-        snakehead::shadow::unroot<5>(snk_roots_);
-        snakehead::shadow::unroot<7>(snk_roots_);
+        snakehead::shadow::unroot<6>(snk_roots_);
+        snakehead::shadow::unroot<8>(snk_roots_);
     }
     return at;
 }

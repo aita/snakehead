@@ -485,6 +485,7 @@ void main()
             snakehead::shadow::unroot<3>(snk_roots_);
             snakehead::shadow::unroot<4>(snk_roots_);
             snakehead::shadow::unroot<5>(snk_roots_);
+            SNK_CHECK(47);
             // L48: print(back(base, base), by(base, base - 1), reassigned(base, base - 5), [i for i in gen(base, base)])
             snakehead::list<snakehead::Int> back_2 = ::snk::range_reversed_big::back(base, base);
             snakehead::shadow::root<8>(snk_roots_, back_2);
@@ -521,6 +522,7 @@ void main()
             snakehead::shadow::unroot<9>(snk_roots_);
             snakehead::shadow::unroot<10>(snk_roots_);
             snakehead::shadow::unroot<11>(snk_roots_);
+            SNK_CHECK(48);
         }
     }
     // L49: print(total(6), total(2**62 + 1), total(2**70))
@@ -541,6 +543,7 @@ void main()
     snakehead::shadow::root<14>(snk_roots_, total_1);
     snakehead::shadow::root<15>(snk_roots_, total_2);
     snakehead::shadow::root<16>(snk_roots_, total_3);
+    SNK_CHECK(49);
     snakehead::shadow::safe_point();
     // L50: print(back(-(2**70), 3), back(3, 2**70), back(-(2**63), 2**63), back(-(2**63) - 1, 2**63 - 1))
     snakehead::list<snakehead::Int> back_3 = ::snk::range_reversed_big::back(([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type, 3, -3, {0u, 0u, 1024u}}; return snakehead::bigint::constant_int(k); }()),
@@ -566,6 +569,7 @@ void main()
     snakehead::shadow::unroot<17>(snk_roots_);
     snakehead::shadow::unroot<18>(snk_roots_);
     snakehead::shadow::unroot<19>(snk_roots_);
+    SNK_CHECK(50);
     snakehead::shadow::safe_point();
     std::int64_t snk_h_start51_22 = std::int64_t{9223372036854775805};
     // L51: for i in reversed(range(2**63 - 3, 2**63 + 2)):
@@ -600,6 +604,7 @@ void main()
             SNK_SAFEPOINT(51);
             snakehead::print_with(" ", " ", i_big_1);
             snakehead::shadow::root<24>(snk_roots_, i_big_1);
+            SNK_CHECK(52);
         }
         snakehead::shadow::safe_point();
     } else {
@@ -660,6 +665,7 @@ void main()
     snakehead::print(snk_h_comp_55_10);
     snakehead::shadow::root<26>(snk_roots_, snk_h_comp_55_10);
     snakehead::shadow::unroot<26>(snk_roots_);
+    SNK_CHECK(55);
     snakehead::shadow::safe_point();
 }
 

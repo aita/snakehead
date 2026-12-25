@@ -20,7 +20,10 @@ snakehead::Int lambda_closure_0::operator()(snakehead::str k)
     static constexpr snakehead::Function fn_{"<lambda>", "dict_keys_taken.py", 6};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
-    return d[k];
+    // L6: d[k]))
+    snakehead::Int item_1{};
+    SNK_REQUIRE(d.item(k, item_1), 6);
+    return item_1;
 }
 
 void lambda_closure_0::trace_fields(snakehead::Tracer& t) const
@@ -70,6 +73,7 @@ void main()
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<4>(snk_roots_);
+    SNK_CHECK(6);
     snakehead::shadow::safe_point();
     // L7: print(list(d), tuple(d), sorted(set(d)), min(d), max(d))
     snakehead::list<snakehead::str> snk_u_4 = d.keys_view().list();
@@ -105,6 +109,7 @@ void main()
     snakehead::shadow::unroot<8>(snk_roots_);
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<10>(snk_roots_);
+    SNK_CHECK(7);
     snakehead::shadow::safe_point();
     snakehead::list<snakehead::str> ks = d.keys_view().list();
     snakehead::shadow::root<11>(snk_roots_, ks);
@@ -114,6 +119,7 @@ void main()
     snakehead::shadow::root<11>(snk_roots_, ks);
     snakehead::shadow::unroot<0>(snk_roots_);
     snakehead::shadow::unroot<11>(snk_roots_);
+    SNK_CHECK(10);
     snakehead::shadow::safe_point();
     snakehead::dict<snakehead::Int, double> e = snakehead::dict<snakehead::Int, double>{{3, 0.5},
                                                                                         {1, 1.5}};
@@ -131,11 +137,13 @@ void main()
     snakehead::shadow::root<14>(snk_roots_, tmp_5);
     snakehead::shadow::unroot<12>(snk_roots_);
     snakehead::shadow::unroot<13>(snk_roots_);
+    SNK_CHECK(12);
     snakehead::shadow::safe_point();
     snakehead::dict<snakehead::Int, snakehead::Int> empty;
     snakehead::shadow::root<15>(snk_roots_, empty);
     snakehead::print(empty.keys_view().list(), snakehead::sorted(empty.keys_view().list(), false));
     snakehead::shadow::unroot<15>(snk_roots_);
+    SNK_CHECK(14);
     snakehead::shadow::safe_point();
 }
 

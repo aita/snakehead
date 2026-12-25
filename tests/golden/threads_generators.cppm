@@ -42,6 +42,7 @@ struct gen final : snakehead::Generator<snakehead::Int, snakehead::NoneType, sna
     snakehead::Int n;
     snakehead::str word;
     std::int64_t i = 0;
+    snakehead::str value_1;
 
     explicit gen(snakehead::Int n);
 

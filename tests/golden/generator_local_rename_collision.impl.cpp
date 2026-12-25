@@ -35,7 +35,13 @@ bool steps::body_1(snakehead::str& out)
             tstate_1 = 0;
             return false;
         }
-        out = snakehead::to_str(tmp_1);
+        tmp_2 = snakehead::to_str(tmp_1);
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 11);
+            tstate_1 = 0;
+            return false;
+        }
+        out = tmp_2;
         tstate_1 = 1;
         return true;
     case 1:;
@@ -58,7 +64,19 @@ bool steps::body_2(snakehead::str& out)
     switch (tstate_2) {
     case 0:
         // L15: yield str({"a": 1}[w])
-        out = snakehead::to_str(snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}[w]);
+        item_1 = snakehead::Int{};
+        if (!snakehead::dict<snakehead::str, snakehead::Int>{{"a", 1}}.item(w, item_1)) {
+            snakehead::tb_here(&fn_, 15);
+            tstate_2 = 0;
+            return false;
+        }
+        tmp_4 = snakehead::to_str(item_1);
+        if (snakehead::raised()) {
+            snakehead::tb_here(&fn_, 15);
+            tstate_2 = 0;
+            return false;
+        }
+        out = tmp_4;
         tstate_2 = 1;
         return true;
     case 1:;
@@ -100,8 +118,7 @@ bool steps::snk_h_step(snakehead::str& out)
             }
             // L10: try:
         case 1:;
-            if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); },
-                                       [] {})) {
+            if (snakehead::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
                 state = 1;
                 return true;
             }
@@ -110,8 +127,13 @@ bool steps::snk_h_step(snakehead::str& out)
                 e = snakehead::take_raised<snakehead::ValueError>();
                 snakehead::generator_handle(this, e, hprev_1);
                 // L13: yield "value " + str(e)
-                snakehead::shadow::root<1>(snk_roots_,
-                                           out = "value " + snakehead::exception_str(e));
+                tmp_3 = snakehead::exception_str(e);
+                if (snakehead::raised()) {
+                    snakehead::tb_here(&fn_, 13);
+                    state = -1;
+                    return snakehead::raised_out(this);
+                }
+                snakehead::shadow::root<1>(snk_roots_, out = "value " + tmp_3);
                 state = 2;
                 return true;
             case 2:;
@@ -127,8 +149,7 @@ bool steps::snk_h_step(snakehead::str& out)
             }
             // L14: try:
         case 3:;
-            if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); },
-                                       [] {})) {
+            if (snakehead::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); })) {
                 state = 3;
                 return true;
             }
@@ -138,8 +159,20 @@ bool steps::snk_h_step(snakehead::str& out)
                 snakehead::generator_handle(this, e_2, hprev_2);
                 e_1 = snakehead::exception_with<snakehead::KeyError>(snakehead::box(snakehead::str("mine")));
                 // L18: yield "key " + str(e) + " " + str(e_1)
+                tmp_5 = snakehead::exception_str(e_2);
+                if (snakehead::raised()) {
+                    snakehead::tb_here(&fn_, 18);
+                    state = -1;
+                    return snakehead::raised_out(this);
+                }
+                tmp_6 = snakehead::exception_str(e_1);
+                if (snakehead::raised()) {
+                    snakehead::tb_here(&fn_, 18);
+                    state = -1;
+                    return snakehead::raised_out(this);
+                }
                 snakehead::shadow::root<1>(snk_roots_,
-                                           out = snakehead::format("key ", snakehead::exception_str(e_2), " ", snakehead::exception_str(e_1)));
+                                           out = snakehead::format("key ", tmp_5, " ", tmp_6));
                 state = 4;
                 return true;
             case 4:;
@@ -204,7 +237,13 @@ void steps::trace_fields(snakehead::Tracer& t) const
     snakehead::trace(t, this->e_1);
     snakehead::trace(t, this->w_seq_1);
     snakehead::trace(t, this->w_it_1);
+    snakehead::trace(t, this->tmp_3);
+    snakehead::trace(t, this->tmp_5);
+    snakehead::trace(t, this->tmp_6);
     snakehead::trace(t, this->tmp_1);
+    snakehead::trace(t, this->tmp_2);
+    snakehead::trace(t, this->item_1);
+    snakehead::trace(t, this->tmp_4);
     snakehead::trace(t, this->tstate_1);
     snakehead::trace(t, this->hexc_1);
     snakehead::trace(t, this->hprev_1);
@@ -238,6 +277,7 @@ void main()
         SNK_SAFEPOINT(22);
         snakehead::print(s);
         snakehead::shadow::root<0>(snk_roots_, s);
+        SNK_CHECK(23);
     }
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::shadow::unroot<0>(snk_roots_);

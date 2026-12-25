@@ -1,0 +1,530 @@
+(* SPDX-License-Identifier: MIT *)
+(* The whole-program passes after the checker, in their order. Each reads what the ones
+   before it left in the HIR (or in their tables):
+
+   1. definite assignment (Defassign), each function and method on its own; the fields that may
+      be read before they are set (Unset.classes), which the effects and the lowering read;
+   2. raises and fails (Effects.raises_and_fails): what each function may raise, whether it
+      may fail, which functions are recursive, which classes are made in two phases;
+   3. escapes (Escape.run): which objects live in their function's frame; it needs the
+      recursive functions (their frame budget) and what making an object may raise;
+   4. the claims and the rules on effects (Effects.claims_and_rules): an object in the frame is
+      no allocation, so it needs the escapes;
+   5. side-effect levels (Levels.compute), which the lowering's evaluation order reads;
+   6. the restrictions that depend on how the lowering writes C++ (Restrictions.program),
+      which read all of the above;
+   7. a call returning None used as a value (none_values).
+
+   Before them, the generic functions whose instances would have no end (Instances), and the
+   dataclasses hashed by their fields (check_hashed), wherever the program uses them as keys.
+
+   They run over all modules at once: a subclass in an importing module can override a method
+   of an imported one, which changes what a call of it in the imported module may do. *)
+
+open Hir
+
+let definite_assignment (p : program) =
+  Hashtbl.reset Defassign.unbound_globals;
+  List.iter (fun (m : module_) ->
+      List.iter (function
+          | IFunc f when f.name = Names.hidden "init" -> Defassign.note_unbound_globals f
+          | _ -> ()) m.items) p.modules;
+  Hashtbl.reset Defassign.maybe_free;
+  let check () = List.iter (fun (m : module_) ->
+      enter_mod m.mod_name;
+      List.iter (function
+          | IFunc f -> Defassign.check_func f
+          | IClass c -> List.iter Defassign.check_meth c.methods
+          | IConst _ | IEnum _ -> ()) m.items;
+      List.iter (fun ((c : func), _) -> Defassign.check_func c) m.closures;
+      List.iter (fun ((c : func), _) -> Defassign.check_func c) m.method_closures) p.modules in
+  (* again while a function shows one more local its closures may read unbound (dynamic code's) *)
+  let rec go known =
+    check ();
+    let n = Hashtbl.length Defassign.maybe_free in
+    if n > known then go n in
+  go 0
+
+(* A call that returns None as an operand (`print(xs.remove(x))`, `str(f())`): C++ has no
+   value of a void call, and mypy rejects it too (func-returns-value). Only as a statement,
+   or as what a function returning None returns (a lambda's body). After the restrictions,
+   whose messages say more of the cases they know (a raising call, a re-entering host call). *)
+let none_values (m : module_) =
+  let returns_none (x : expr) = match x.e with Call _ | CallValue _ | Comp _ -> x.ty = TNone | _ -> false in
+  let rec operand (x : expr) =
+    if returns_none x then
+      Syntax.Diag.error x.loc "this call returns None, which is not a value: make the call a statement of its own";
+    List.iter operand (children x)
+  in
+  let top (x : expr) = if returns_none x then List.iter operand (children x) else operand x in
+  let body (b : stmt list) =
+    List.iter (iter_stmt (fun (s : stmt) ->
+        match s.s with
+        | ExprStmt x | Return (Some x) -> top x
+        | _ -> List.iter operand (stmt_exprs s))) b
+  in
+  List.iter (function
+      | IFunc f -> body f.body
+      | IClass c -> List.iter (fun me -> body me.mbody) c.methods
+      | IConst _ | IEnum _ -> ()) m.items;
+  List.iter (fun ((f : func), _) -> body f.body) m.closures;
+  List.iter (fun ((f : func), _) -> body f.body) m.method_closures
+
+(* The types that generic code hashes: a type parameter that is a dict key or a set element in a
+   generic function or class (in its signature, its fields, its bodies) must stand for a hashable type
+   wherever it is given one, whose hash is then generated as for `dict[Key, V]` written out
+   (Types.require_hashable). A generic body is checked once, whatever its parameters stand for, so
+   that is followed here over the whole program, through generic code that gives its own type
+   parameter on, and through the bases of classes (`class Rows(Repo[Key, Row])`). *)
+type generic = GFunc of string * string * int | GClass of string * string
+
+let hashed_type_args (p : program) =
+  let fkey (f : func) = GFunc (f.fmod, f.name, f.floc_.line)
+  and mkey (m : meth) = GFunc (m.mcls.cmod, m.mcls.cname ^ "." ^ m.mname, m.mloc.line)
+  and ckey (c : cls) = let g = generic_of c in GClass (g.cmod, g.cname) in
+  let names tps = List.map (fun (t : Syntax.Ast.type_param) -> t.tname) tps in
+  (* the type parameters hashed, and what each generic is given: at which place, by which one *)
+  let hashed = Hashtbl.create 16 and work = Queue.create () in
+  let given = Hashtbl.create 64 in
+  let hash scope n =
+    match List.find_opt (fun (_, ns) -> List.mem n ns) scope with
+    | Some (k, _) when not (Hashtbl.mem hashed (k, n)) -> Hashtbl.replace hashed (k, n) (); Queue.add (k, n) work
+    | _ -> () in
+  let give target ns tys scope loc =
+    if List.length ns = List.length tys then
+      List.iter2 (fun n t -> Hashtbl.add given (target, n) (t, scope, loc, !cur_mod)) ns tys in
+  let rec has_var = function
+    | TVar _ -> true
+    | TTuple ts | TUnion ts -> List.exists has_var ts
+    | TTupleOf t | TOptional t | TFrozenSet t -> has_var t
+    | _ -> false in
+  (* a key of type [t]: its type parameters are hashed; a part without one, where the generic code
+     is given it (at [loc]), must be hashable *)
+  let rec key ?(check = true) scope loc t =
+    if not (has_var t) then (if check then Types.require_hashable `Either loc t)
+    else match t with
+      | TVar n -> hash scope n
+      | TTuple ts | TUnion ts -> List.iter (key ~check scope loc) ts
+      | TTupleOf t | TOptional t | TFrozenSet t -> key ~check scope loc t
+      | _ -> () in
+  (* hash(x) of a type parameter's value: what it stands for is of a type whose hash is CPython's *)
+  let valued = Hashtbl.create 4 and value_work = Queue.create () in
+  let rec value scope loc t = match t with
+    | TVar n ->
+      (match List.find_opt (fun (_, ns) -> List.mem n ns) scope with
+       | Some (k, _) when not (Hashtbl.mem valued (k, n)) -> Hashtbl.replace valued (k, n) (); Queue.add (k, n) value_work
+       | _ -> ())
+    | TInt | TFloat | TBool | TStr | TBytes -> ()
+    | TTuple ts -> List.iter (value scope loc) ts
+    | TFrozenSet t -> value scope loc t
+    | TClass c when find_method c "__hash__" <> None && c.chost = None -> ()
+    | t -> Syntax.Diag.error loc "hash() of a %s, which a type parameter stands for here, is not supported yet" (ty_name t) in
+  let bounds scope (tps : Syntax.Ast.type_param list) =
+    match Hashtbl.find_opt Context.pctx.module_globals !cur_mod with
+    | Some g -> List.iter (fun (p : Syntax.Ast.type_param) -> match p.tbound with
+        | Some b when (Types.traits_of g b).hashed -> hash scope p.tname
+        | _ -> ()) tps
+    | None -> () in
+  let seen = Hashtbl.create 64 in
+  let rec ty scope loc t =
+    match t with
+    | TInt | TFloat | TBool | TStr | TNone | TVar _ | TAny -> ()
+    | _ ->
+      (* (each type once in a scope) *)
+      let k = List.map fst scope in
+      let met = Option.value (Hashtbl.find_opt seen k) ~default:[] in
+      if not (List.exists (equal_ty t) met) then begin
+        Hashtbl.replace seen k (t :: met);
+        (match t with
+         | TDict (k, _) | TDictView (_, k, _) | TSet k | TFrozenSet k -> key ~check:false scope loc k
+         | TClass ({ origin = Some g; targs; _ } as c) when not c.cself ->
+           give (ckey g) (names g.tparams) targs scope loc;
+           Option.iter (fun b -> ty scope loc (TClass b)) c.base
+         | _ -> ());
+        ignore (Types.map_ty (fun u -> ty scope loc u; u) t)
+      end in
+  let expr scope (x : expr) =
+    ty scope x.loc x.ty;
+    match x.e with
+    | Call (Generic (f, tys), _, _) | GenericRef (f, tys) -> give (fkey f) (names f.fast.type_params) tys scope x.loc
+    | Call (GenericMethod (m, tys), _, _) -> give (mkey m) (names m.mast.type_params) tys scope x.loc
+    | Call (Builtin { bk = Hash t; _ }, [ y ], _) -> key ~check:false scope x.loc y.ty; (match t with TVar _ -> value scope x.loc t | _ -> ())
+    | _ -> () in
+  let body scope (b : stmt list) =
+    List.iter (iter_stmt (fun s -> List.iter (iter_expr (expr scope)) (stmt_exprs s))) b;
+    List.iter (fun (v : var) -> ty scope Syntax.Ast.no_loc v.vty) (Cpp_shape.collect_vars [] b) in
+  let sig_ scope loc (s : signature) = List.iter (fun p -> ty scope loc p.pty) s.params; ty scope loc s.ret in
+  let func scope (f : func) =
+    let scope = if f.fast.type_params = [] then scope else (fkey f, names f.fast.type_params) :: scope in
+    bounds scope f.fast.type_params;
+    sig_ scope f.floc_ f.fsig; body scope f.body in
+  let of_class (c : cls) = if c.tparams = [] then [] else [ (ckey c, names c.tparams) ] in
+  List.iter (fun (m : module_) ->
+      enter_mod m.mod_name;
+      List.iter (function
+          | IFunc f -> func [] f
+          | IClass c ->
+            let scope = of_class c in
+            bounds scope c.tparams;
+            Option.iter (fun b -> ty scope c.cloc (TClass b)) c.base;
+            List.iter (fun (f : field) -> ty scope f.floc f.fty) c.fields;
+            List.iter (fun (me : meth) ->
+                let scope = if me.mast.type_params = [] then scope else (mkey me, names me.mast.type_params) :: scope in
+                bounds scope me.mast.type_params;
+                sig_ scope me.mloc me.msig; body scope me.mbody) c.methods
+          | IConst _ | IEnum _ -> ()) m.items;
+      List.iter (fun ((f : func), (o : func)) -> sig_ [ (fkey o, names o.fast.type_params) ] f.floc_ f.fsig;
+                  body [ (fkey o, names o.fast.type_params) ] f.body) m.closures;
+      List.iter (fun ((f : func), (o : cls)) -> sig_ (of_class o) f.floc_ f.fsig; body (of_class o) f.body) m.method_closures) p.modules;
+  while not (Queue.is_empty work) do
+    let k = Queue.pop work in
+    List.iter (fun (t, scope, loc, md) -> enter_mod md; key scope loc t) (Hashtbl.find_all given k)
+  done;
+  while not (Queue.is_empty value_work) do
+    let k = Queue.pop value_work in
+    List.iter (fun (t, scope, loc, md) -> enter_mod md; value scope loc t) (Hashtbl.find_all given k)
+  done
+
+(* Functions compared inside a container (`f in fs`, fs.index(f), fs == gs, a deque's), which the checker refuses
+   where they are compared themselves: refused with the same text. Generic code is checked once, whatever its type
+   parameters stand for, and may compare them (a deque's index): so each function that does is noted, and what its
+   callers give those parameters is followed, through generic code that gives its own on. *)
+let compared_functions (p : program) =
+  let fkey (f : func) = GFunc (f.fmod, f.name, f.floc_.line)
+  and mkey (m : meth) = GFunc (m.mcls.cmod, m.mcls.cname ^ "." ^ m.mname, m.mloc.line) in
+  let names tps = List.map (fun (t : Syntax.Ast.type_param) -> t.tname) tps in
+  let compared = Hashtbl.create 16 and work = Queue.create () and given = Hashtbl.create 64 in
+  (* values of type [t] are compared in [owner], at [loc] *)
+  let rec compare owner loc t = match t with
+    | TFunc _ -> Syntax.Diag.error loc "comparing %s is not supported yet" (ty_name t)
+    | TVar n when not (Hashtbl.mem compared (owner, n)) -> Hashtbl.replace compared (owner, n) (); Queue.add (owner, n) work
+    | TOptional t | TMaybe t | TList t | TTupleOf t | TDict (_, t) -> compare owner loc t
+    | TTuple ts | TUnion ts -> List.iter (compare owner loc) ts
+    | TClass c -> Option.iter (fun m -> meth owner loc m t) (find_method c "__eq__")
+    | _ -> ()
+  and give target ns tys owner loc =
+    if List.length ns = List.length tys then
+      List.iter2 (fun n t ->
+          Hashtbl.add given (target, n) (t, owner, loc, !cur_mod);
+          if Hashtbl.mem compared (target, n) then compare owner loc t) ns tys
+  (* a method's class type parameters, as its receiver, of type [t], has them *)
+  and meth owner loc (m : meth) t = match t with
+    | TClass c ->
+      let ns = names (generic_of m.mcls).tparams in
+      if ns <> [] then give (mkey m) ns (List.map (fun n -> Types.member_ty c (TVar n)) ns) owner loc
+    | _ -> () in
+  let expr owner (x : expr) =
+    let meth m (recv : expr) = meth owner x.loc m recv.ty in
+    let container (c : expr) = match c.ty with
+      | TList _ | TTuple _ | TTupleOf _ | TDictView (VValues, _, _) -> true
+      | _ -> false in
+    let items (c : expr) = match c.ty with TDictView (_, _, v) -> v | t -> t in
+    match x.e with
+    | Compare ((Syntax.Ast.Eq | Syntax.Ast.NotEq), a, _) -> compare owner x.loc a.ty
+    | Call (Generic (f, tys), _, _) | GenericRef (f, tys) -> give (fkey f) (names f.fast.type_params) tys owner x.loc
+    | Call (GenericMethod (m, tys), recv :: _, _) -> give (mkey m) (names m.mast.type_params) tys owner x.loc; meth m recv
+    | Call ((Method m | Super m), recv :: _, _) | BoundMethod (recv, m) | Operator (_, _, m, recv, _) -> meth m recv
+    | Call (Builtin { bk = Contains _; _ }, c :: _, _) when container c -> compare owner x.loc (items c)
+    | Call (Builtin { info = { bcall = CMethod ("contains" | "index" | "count" | "remove"); _ }; _ }, c :: _, _) when container c ->
+      compare owner x.loc (items c)
+    | Call (Builtin { info = { bcall = CFunc ("snakehead::py_contains" | "snakehead::py_index" | "snakehead::py_count" | "snakehead::py_remove"); _ }; _ }, c :: _, _)
+      when container c -> compare owner x.loc (items c)
+    | Call (Builtin { info = { bcall = CFunc ("snakehead::py_eq" | "snakehead::py_ne"); _ }; _ }, a :: _, _) -> compare owner x.loc a.ty
+    | _ -> () in
+  let body owner (b : stmt list) = List.iter (iter_stmt (fun s -> List.iter (iter_expr (expr owner)) (stmt_exprs s))) b in
+  List.iter (fun (m : module_) ->
+      enter_mod m.mod_name;
+      List.iter (function
+          | IFunc f -> body (fkey f) f.body
+          | IClass c -> List.iter (fun (me : meth) -> body (mkey me) me.mbody) c.methods
+          | IConst _ | IEnum _ -> ()) m.items;
+      List.iter (fun ((f : func), (o : func)) -> body (fkey o) f.body) m.closures;
+      List.iter (fun ((f : func), _) -> body (fkey f) f.body) m.method_closures) p.modules;
+  while not (Queue.is_empty work) do
+    let k = Queue.pop work in
+    List.iter (fun (t, owner, loc, md) -> enter_mod md; compare owner loc t) (Hashtbl.find_all given k)
+  done
+
+(* A dataclass hashed by its fields (a dict key or set element) hashes them as CPython's tuple
+   of them would, which the runtime can do for ints, strs, bools, Enums and objects hashed so
+   themselves; a float field is left out yet (CPython finds a nan only as the same object). *)
+let check_hashed (p : program) =
+  let seen = ref [] in
+  let rec hashed (cls : cls) =
+    if not (List.memq cls !seen) then begin
+      seen := cls :: !seen;
+      if cls.subclasses <> [] then
+        Syntax.Diag.error cls.cloc "%s, a class with subclasses, as a dict key or set element (hashed by its fields) is not supported yet" cls.cname;
+      if cls.tparams <> [] then Syntax.Diag.error cls.cloc "a generic dataclass as a dict key or set element (hashed by its fields) is not supported yet";
+      cls.hashed <- true;
+      List.iter (fun (f : field) ->
+          let ok = match (match f.fty with TMaybe t -> or_none t | t -> t) with
+            | TInt | TStr | TBool | TEnum _ -> true
+            | TClass k when find_method k "__hash__" <> None -> true
+            | TClass k when is_namedtuple k -> Types.hashable f.fty   (* as its tuple (Structural.nt_decls) *)
+            | TClass k when (generic_of k).dhash -> hashed (generic_of k); true
+            | (TTuple _ | TTupleOf _ | TUnion _ | TOptional _) as t when Types.hashable t -> parts t; true
+            | _ -> false in
+          if not ok then
+            Syntax.Diag.error f.floc "%s is a dict key or set element, hashed by its fields, but its field %s is a %s: not supported yet (int, str, bool, Enum and hashable objects are)"
+              cls.cname f.fname (ty_name f.fty)) (List.filter hash_field (dc_fields cls));
+      Builtins.mark_compared (TClass cls);
+      (* a missing key's KeyError shows its repr: generated where it can be *)
+      (try Builtins.printable_check ~try_:true ~as_repr:true cls.cloc (TClass cls) with Syntax.Diag.Error _ -> ())
+    end
+  (* the dataclasses a tuple or a union holds, hashed with it *)
+  and parts = function
+    | TClass k when Types.hashed_by_fields k -> hashed (generic_of k)
+    | TTuple ts | TUnion ts -> List.iter parts ts
+    | TTupleOf t | TOptional t | TMaybe t -> parts t
+    | _ -> () in
+  List.iter (fun (cls : cls) ->
+      if cls.hashed && cls.dhash then (enter_mod cls.cmod; hashed cls)
+      else if cls.hashed && find_method cls "__hash__" <> None && Types.has_gen_eq cls then begin
+        enter_mod cls.cmod;
+        if not (Builtins.eq_comparable (TClass cls)) then
+          Syntax.Diag.error cls.cloc "%s is a dict key or set element, compared by its fields, but a field of it cannot be compared as CPython does yet: write an __eq__ on it" cls.cname;
+        Builtins.mark_compared (TClass cls);
+        (try Builtins.printable_check ~try_:true ~as_repr:true cls.cloc (TClass cls) with Syntax.Diag.Error _ -> ())
+      end) (program_classes p)
+
+(* What generic code does with the classes its type parameters stand for (Type_args): the
+   __eq__ and __repr__ dataclasses generate are written where it may run them, and an instance
+   printed through a __repr__ that shows values of its type parameters shows printable ones. *)
+let check_type_args (p : program) =
+  if !Type_args.compared then
+    List.iter (fun (c : cls) ->
+        if (not c.cbuiltin) && c.tparams = [] then
+          if Builtins.eq_comparable (TClass c) then Builtins.mark_compared (TClass c)
+          else if c.dataclass && c.deq then begin
+            enter_mod c.cmod;
+            Syntax.Diag.warn Syntax.Diag.May_diff c.cloc ~hint:"write an __eq__ on it"
+              "%s is held by a generic class or function, where it is compared as the same object: a field of it cannot be compared as CPython does" c.cname
+          end) !Type_args.classes;
+  let seen : cls list ref = ref [] in   (* a class may hold itself: @dataclass class N: c: deque["N"] *)
+  let rec shown () =
+    match !Type_args.printed with
+    | (_, _, c) :: rest when List.exists (fun (k : cls) -> generic_of k == generic_of c && List.for_all2 equal_ty k.targs c.targs) !seen ->
+      Type_args.printed := rest;
+      shown ()
+    | [] -> ()
+    | (m, loc, c) :: rest ->
+      Type_args.printed := rest;
+      seen := c :: !seen;
+      if List.memq (generic_of c) !Type_args.showing then begin
+        enter_mod m;
+        List.iter (Builtins.printable_check loc) c.targs
+      end;
+      shown () in
+  shown ();
+  ignore p
+
+(* The differences from CPython (SPEC.md 8.1) the compiler can see at a site, as warnings
+   (Syntax.Diag.warn; COMPILER.md, Warnings): after the analyses, which say which functions are
+   recursive. *)
+module W = Syntax.Ast_walk
+
+let cpython_diffs (p : program) =
+  let may ?once loc ~hint fmt = Syntax.Diag.warn ?once Syntax.Diag.May_diff loc ~hint fmt in
+  let rec holds_float = function
+    | TFloat -> true
+    | TTuple ts -> List.exists holds_float ts
+    | TTupleOf t | TList t | TOptional t | TMaybe t | TDict (_, t) -> holds_float t
+    | TUnion ts -> List.exists holds_float ts
+    | _ -> false in
+  (* a container of floats, itself or a union's member (a float alone compares by value in CPython
+     too) *)
+  let rec float_container = function
+    | (TTuple _ | TTupleOf _ | TList _) as t -> holds_float t
+    | TUnion ts -> List.exists (function TDict (_, t) -> holds_float t | t -> float_container t) ts
+    | _ -> false in
+  (* a tuple holding a float, which CPython compares with an identity test first (4.3 row 8),
+     or a NamedTuple (a tuple) or a dataclass ordered as a tuple of its fields with one *)
+  let rec tuple_float = function
+    | TTuple ts -> List.exists holds_float ts || List.exists tuple_float ts
+    | TTupleOf t | TList t -> holds_float t   (* a list ordered item by item *)
+    | TClass c when is_namedtuple c -> List.exists (fun (f : field) -> holds_float f.fty || tuple_float f.fty) c.fields
+    | TClass c when c.dataclass ->
+      List.exists (fun (f : field) -> f.fopts.fcompare && (holds_float f.fty || tuple_float f.fty)) (dc_fields c)
+    | _ -> false in
+  let row8 loc =
+    may loc ~hint:"compare the floats themselves, testing math.isnan() first"
+      "comparing tuples of floats compares a nan by value, where CPython finds the same nan object equal (SPEC.md 4.3 row 8)" in
+  let row8a loc =
+    may loc ~hint:"compare the floats themselves, testing math.isnan() first"
+      "comparing floats compares a nan by value, where CPython finds the same nan object (SPEC.md 4.3 row 8a)" in
+  (* a float base [base] (its value when constant) to the power [b]: maybe negative and fractional *)
+  let frac_pow base (b : expr) =
+    b.ty = TFloat
+    && (match (b.e, Builtins.const_float b) with
+        | ToFloat _, _ -> false
+        | _, Some f -> not (Float.is_integer f)
+        | _, None -> true)
+    && (match base with Some f -> f < 0.0 | None -> true) in
+  let row5 loc =
+    may loc ~hint:"use math.sqrt() or math.pow(), which raise ValueError as CPython's do, or test the base first"
+      "a negative float to a fractional power is a nan, where CPython gives a complex number (SPEC.md 4.3 row 5)" in
+  let rec has_str = function
+    | TStr -> true
+    | TTuple ts -> List.exists has_str ts
+    | TTupleOf t | TFrozenSet t -> has_str t
+    | _ -> false in
+  (* a set of strs printed (alone or in a container): 8.1 item 11, as hash() of a str *)
+  let rec str_set = function
+    | TSet t | TFrozenSet t -> has_str t || str_set t
+    | TList t | TTupleOf t | TOptional t | TMaybe t | TDictView (_, _, t) -> str_set t
+    | TDict (k, v) -> str_set k || str_set v
+    | TTuple ts | TUnion ts -> List.exists str_set ts
+    | _ -> false in
+  let set_text (x : expr) (shown : expr list) =
+    if List.exists (fun (y : expr) -> str_set y.ty) shown then
+      may ~once:"str-set-order" x.loc ~hint:"print sorted(s); CPython's order of a set of strs changes from run to run too (PYTHONHASHSEED)"
+        "a set of strs prints in the order CPython gives it under PYTHONHASHSEED=0" in
+  let exprs (x : expr) =
+    match x.e with
+    | Call (Builtin { bk = Print _ | StrOf | ReprOf; _ }, args, _) -> set_text x args
+    | Format ps -> set_text x (List.filter_map (function FLit _ -> None | FValue y | FFixed (y, _) -> Some y) ps)
+    | Call (Builtin { bk = Hash t; _ }, _, _) when has_str t ->
+      (* 8.1 item 11: once per build *)
+      may ~once:"str-hash" x.loc ~hint:"do not keep or print the hash of a str; CPython's changes from run to run too (PYTHONHASHSEED)"
+        "hash() of a str is not CPython's value"
+    | Call (Builtin { bk = Hash TFloat; _ }, [ a ], _) when Builtins.const_float a = None ->
+      may x.loc ~hint:"test math.isnan(x) first" "hash() of a float raises ValueError for a nan, which CPython hashes by the object (SPEC.md 4.3 row 7)"
+    | Call (Builtin { bk = Runtime; info = { bcall = CFunc ("snakehead::math::sin" | "snakehead::math::cos"); _ } }, _, _) ->
+      (* math.sin, math.cos: @cpp functions of stdlib/math.py *)
+      (* 8.1 item 11: once per module *)
+      may ~once:("math-ulp:" ^ !Syntax.Diag.file) x.loc ~hint:"compare the results with math.isclose(), not =="
+        "math.sin and math.cos come from the platform's libm, which can be an ulp off CPython's results"
+    | Arith (Syntax.Ast.Pow, a, b) when a.ty = TFloat && frac_pow (Builtins.const_float a) b -> row5 x.loc
+    | Compare (_, a, _) when float_container a.ty ->
+      may x.loc ~hint:"compare the floats themselves, testing math.isnan() first"
+        "comparing containers of floats compares a nan by value, where CPython finds the same nan object equal (SPEC.md 4.3 rows 8, 8a)"
+    | Chain (a :: _, _) when (match a.ty with TTuple _ | TTupleOf _ | TList _ -> holds_float a.ty | _ -> false) ->
+      may x.loc ~hint:"compare the floats themselves, testing math.isnan() first"
+        "comparing containers of floats compares a nan by value, where CPython finds the same nan object equal (SPEC.md 4.3 rows 8, 8a)"
+    | Call (Builtin { bk = Runtime; info = { bcall = (CFunc n | CMethod n); _ } }, args, _)
+      when List.mem n [ "snakehead::sorted"; "snakehead::sorted_by"; "sort"; "sort_by"; "snakehead::list_min"; "snakehead::list_max";
+                        "snakehead::list_min_or"; "snakehead::list_max_or"; "snakehead::list_min_by"; "snakehead::list_max_by";
+                        "snakehead::min_by"; "snakehead::max_by" ]
+           && List.exists (fun (a : expr) -> match a.ty with TList t -> tuple_float t | TFunc (_, r) -> tuple_float r | _ -> false) args ->
+      (* sort, sorted, min, max of tuples holding floats, or by such keys *)
+      row8 x.loc
+    | Call (Builtin { bk = Runtime; info = { bcall = (CFunc n | CMethod n); _ } }, ({ ty = TList t; _ } :: _), _)
+      when List.mem n [ "index"; "count"; "remove"; "snakehead::py_index"; "snakehead::py_count"; "snakehead::py_remove" ] && holds_float t ->
+      row8a x.loc
+    | Compare ((Syntax.Ast.Eq | NotEq), a, _) when (match a.ty with TDict (_, v) -> holds_float v | TClass c -> is_namedtuple c && tuple_float a.ty | _ -> false) ->
+      row8a x.loc
+    | Compare ((Syntax.Ast.Lt | LtE | Gt | GtE), a, _) when (match a.ty with TClass _ -> tuple_float a.ty | _ -> false) -> row8 x.loc
+    | Call (Func fn, _, _) when fn.fmod = "traceback" && List.mem fn.name [ "format_exception"; "format_exc"; "format_tb"; "extract_tb"; "print_exception"; "print_exc" ] ->
+      (* 8.1 item 4: once per module *)
+      may ~once:("traceback-text:" ^ !Syntax.Diag.file) x.loc
+        ~hint:"read a frame's name and line (extract_tb, tb_lineno), not the file's path or the whole text"
+        "the traceback module's text has no caret lines and names files as the build does, where CPython writes carets and the paths it ran (SPEC.md 8.1 item 4)"
+    | Call (Builtin { bk = Contains _; _ }, [ c; _ ], _) when (match c.ty with TList t | TTupleOf t -> holds_float t | TTuple ts -> List.exists holds_float ts | _ -> false) ->
+      may x.loc ~hint:"compare the floats themselves, testing math.isnan() first"
+        "`in` on floats compares a nan by value, where CPython finds the same nan object (SPEC.md 4.3 row 8a)"
+    | Call (Builtin { bk = Runtime; info = { bcall = CFunc "snakehead::py_contains"; _ } }, [ c; _ ], _)
+      when (match c.ty with TTuple ts -> List.exists holds_float ts | _ -> false) ->
+      (* x in t of a fixed tuple is a runtime call (Check.check_in), where a list's or a
+         tuple[T, ...]'s is the Contains built-in *)
+      may x.loc ~hint:"compare the floats themselves, testing math.isnan() first"
+        "`in` on floats compares a nan by value, where CPython finds the same nan object (SPEC.md 4.3 row 8a)"
+    | _ -> () in
+  let stmt (st : stmt) =
+    (match st.s with
+     | AugLocal (v, Syntax.Ast.Pow, b) when v.vty = TFloat && frac_pow None b -> row5 st.sloc
+     | AugField (_, _, f, Syntax.Ast.Pow, b) when f.fty = TFloat && frac_pow None b -> row5 st.sloc
+     | AugIndex ({ ty = TList TFloat; _ }, _, Syntax.Ast.Pow, b) when frac_pow None b -> row5 st.sloc
+     | _ -> ());
+    List.iter (iter_expr exprs) (stmt_exprs st) in
+  let body (b : stmt list) = List.iter (iter_stmt stmt) b in
+  (* a method's warning once, under its own name: a generator method's or an Enum's method's
+     function (Tree_walk) and the method itself (Tree.walk) are both on a cycle *)
+  let recursion_warned = Hashtbl.create 16 in
+  let func ~recursive ~loc ~name (fast : Syntax.Ast.funcdef) ~generator b =
+    if recursive && not (Names.is_made name) && not (Hashtbl.mem recursion_warned (!cur_mod, loc)) then begin
+      Hashtbl.replace recursion_warned (!cur_mod, loc) ();
+      (* 8.1 item 3 *)
+      may loc ~hint:"keep the depth well below CPython's limit (1000), or make it a loop"
+        "%s is on a cycle of calls (direct, through a function value or a method's dispatch): the depth at which RecursionError is raised differs from CPython's"
+        (if name = "lambda" then "this lambda" else Option.value (Syntax.Ctxmgr.source_name name loc.line) ~default:name)
+    end;
+    (* a @contextmanager function's generator: its __exit__ finishes or closes it (Syntax.Ctxmgr) *)
+    if generator && W.yield_in_cleanup fast.body && not (Syntax.Ctxmgr.is_generated loc) then
+      (* 8.1 item 1 *)
+      may loc ~hint:"close it (g.close()) or run it to its end where it is dropped; a for loop left early closes it"
+        "generator %s yields inside try/finally or with: dropped unfinished, it is closed later than CPython closes it (when the collector reclaims it, or at the program's end)" name;
+    body b in
+  let shown (me : meth) = Option.value (Syntax.Ctxmgr.source_name me.mname me.mloc.line) ~default:me.mname in
+  (* the standard modules (stdlib/) are not the program's: their differences are SPEC.md 4.3's *)
+  List.iter (fun (m : module_) ->
+      enter_mod m.mod_name;
+      (* the functions that implement a method, by the method's place: Class.method *)
+      let method_names = Hashtbl.create 16 in
+      List.iter (function
+          | IClass c -> List.iter (fun (me : meth) -> Hashtbl.replace method_names me.mloc (c.cname ^ "." ^ shown me)) c.methods
+          | IEnum en ->
+            List.iter (fun (n, (fn : func)) -> Hashtbl.replace method_names fn.floc_ (en.ename ^ "." ^ n)) en.emethods;
+            List.iter (fun (n, fn) -> Option.iter (fun (fn : func) -> Hashtbl.replace method_names fn.floc_ (en.ename ^ "." ^ n)) fn)
+              [ ("__str__", en.estr); ("__repr__", en.erepr) ]
+          | IFunc _ | IConst _ -> ()) m.items;
+      let f (fn : func) =
+        let name = Option.value (Hashtbl.find_opt method_names fn.floc_) ~default:fn.name in
+        func ~recursive:(Effects.is_script_recursive_func fn) ~loc:fn.floc_ ~name fn.fast ~generator:(fn.generator <> None) fn.body in
+      List.iter (function
+          | IFunc fn -> f fn
+          | IClass c -> List.iter (fun (me : meth) ->
+              func ~recursive:(Effects.is_script_recursive_meth me) ~loc:me.mloc ~name:(c.cname ^ "." ^ shown me) me.mast ~generator:false me.mbody) c.methods
+          | IConst _ | IEnum _ -> ()) m.items;
+      List.iter (fun ((fn : func), _) -> f fn) m.closures;
+      List.iter (fun ((fn : func), _) -> f fn) m.method_closures) (List.filter (fun (m : module_) -> not (Stdmods.is_std_module m.mod_name)) p.modules)
+
+(* The program the analyses began on last: of one they reject, all a test has of it. *)
+let given : program option ref = ref None
+
+(* [trial]: a program whose set of Anys is still being looked for (Anys.trial): what may add to it *)
+let analyse ?(trial = false) (p : program) =
+  given := Some p;
+  Instances.check p;   (* first: what follows the instances ends *)
+  Eq_object.program p;
+  Numeric_args.program p;
+  hashed_type_args p;
+  compared_functions p;
+  check_hashed p;
+  Ordered_args.program p ~order_check:Check.order_check;
+  check_type_args p;
+  definite_assignment p;
+  if not trial then begin
+  Jobs_check.program p;
+  Unset.classes p;
+  Cdata_views.program p;
+  Relations.program p ~text:Ranges.source_text;
+  Effects.raises_and_fails p;
+  Escape.run p ~is_recursive:(function `F f -> Effects.is_recursive_func f | `M m -> Effects.is_recursive_meth m)
+    ~may_raise:(fun e -> Effects.expr_raises e <> []);
+  if Hashtbl.length Types.dynamic_mods > 0 || Sys.getenv_opt "SNAKEHEAD_GIVEN" <> None then Given.run p;
+  Effects.claims_and_rules p;
+  Effects.find_stops (program_funcs p) (program_meths p);
+  Thread_vars.program p;
+  Thread_vars.find_alone p;
+  Thread_types.program p;
+  Small.reset ();
+  (* before the lowering reads the C++ names: a generator's fields must differ *)
+  List.iter Cpp_shape.unique_generator_locals (program_funcs p);
+  Levels.compute p;
+  Restrictions.program p;
+  List.iter (fun (m : module_) -> enter_mod m.mod_name; none_values m) p.modules;
+  cpython_diffs p
+  end
+
+(* The analyses once more, of a program they ran on whose bodies a rewrite changed (Opt), or read
+   back from its JSON (Hirjson): the facts in the HIR again (what each function raises, why it may
+   allocate...), and the tables the lowering reads. Effects computes both from what a function
+   had, which is nothing after the checker: what it has is forgotten first, or a function that
+   changed would keep facts of its old body. No warnings: they were given when the program was
+   checked. *)
+let analyse_again (p : program) =
+  List.iter (fun (f : func) -> f.raises <- []; f.fails <- false; f.unsafe <- None) (program_funcs p);
+  List.iter (fun (m : meth) -> m.mraises <- []; m.mfails <- false; m.munsafe <- None) (program_meths p);
+  analyse p;
+  Syntax.Diag.reset_warnings ()

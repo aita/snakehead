@@ -2,15 +2,16 @@
 
 Machine-checked proofs about Snakehead's front end, in [Rocq](https://rocq-prover.org)
 (formerly Coq). The scope is the compiler up to the typed HIR and the analysis passes on the
-HIR; the C++ lowering is out of scope.
+HIR. Of the C++ lowering only some rules are covered (`LowBits.v`, `Frames.v`, `Owner.v`), not the C++ it
+writes.
 
 The compiler (`snakehead`) neither runs nor links any of this. The checks, the inference and the
 interpreter are extracted to OCaml, and `snakehead-formal`, an executable of its own that the tests
-and development build, runs them on the compiler's HIR (`compiler/formal`, "Building" below).
+and development build, runs them on the compiler's HIR (`compiler/ocaml/formal`, "Building" below).
 
 ## What is here
 
-A slice of the HIR (`compiler/lib/hir/hir.ml`): `int`, `bool`, `None`, `str` and `float` (its
+A slice of the HIR (`compiler/ocaml/src/hir/hir.ml`): `int`, `bool`, `None`, `str` and `float` (its
 literals; its arithmetic, comparisons and conversions from `int` are opaque parts), tuples of those types (literals, an item at a
 constant index, unpacking into locals), unions whose members a run-time test tells apart
 (`int | str`, `int | None`, `C | float`; not `int | bool`): a member is the union by
@@ -66,7 +67,9 @@ bind the exception (`except E as e`) and there is no bare `raise` yet.
 | File | |
 |---|---|
 | `theories/Syntax.v` | the core HIR |
+| `theories/Vec.v`, `theories/Values.v` | arrays with a list view; the values, the heap and the interpreter's helpers |
 | `theories/Semantics.v` | the HIR interpreter: a function with fuel, the dynamic semantics the proofs are about |
+| `theories/Prims.v`, `theories/Listsort.v` | the operations only the interpreter runs; CPython's list sort |
 | `theories/Typing.v` | the typing rules, as relations |
 | `theories/Soundness.v` | type soundness: a well-typed program never gets stuck, and its values have their types |
 | `theories/Checker.v` | an executable typed-HIR checker, proved to accept only well-typed programs |
@@ -76,6 +79,9 @@ bind the exception (`except E as e`) and there is no bare `raise` yet.
 | `theories/Effects.v` | what a call leaves as it was: side-effect levels, and functions that allocate nothing |
 | `theories/Unset.v` | the fields that may be read before an `__init__` has set them |
 | `theories/Owner.v` | objects given back early or changed in place: only by the one reference to them |
+| `theories/Bounds.v`, `theories/Ranges.v` | the ranges of ints: the rule of each operation; a function |
+| `theories/Linear.v`, `theories/Relations.v` | inequalities between ints: a proof of one from others; the walk that proves what the compiler leaves unchecked |
+| `theories/LowBits.v`, `theories/Frames.v` | two rules of the lowering: the low 64 bits of an int; which functions need a frame of the shadow stack |
 | `theories/Generic.v` | a generic function checked once, its type parameters abstract: every instance is well typed |
 | `theories/Examples.v` | the interpreter against CPython's results; the checker accepting and rejecting programs |
 | `theories/Inference.v` | inference of unannotated locals, parameters, return types, class fields and displays' element types, proved sound |
@@ -102,7 +108,7 @@ their types.
   not proved, nor is that the two agree on programs the tests do not have;
 - that the verified inference finds types at all where the compiler does.
 
-**Trusted**: that `compiler/lib/formal/bridge.ml` states the HIR faithfully; and, for a part of a
+**Trusted**: that `compiler/ocaml/src/formal/bridge.ml` states the HIR faithfully; and, for a part of a
 function the slice has no rule for (a call of a built-in, say), the type the compiler gives it,
 as for the result of a virtual call or of a call of a function value. The report counts them
 (`inferred the same (5 holes, beside 1 part typed by the compiler)`): what is proved of such a
@@ -112,14 +118,14 @@ the slice make of it are given as the compiler types them, and only guide the se
 
 What the figures are: `tests/formal_test.py --hint-free` takes the hints out of the test programs
 (as `tests/infer_roundtrip_test.py` does, as many as the compiler still infers) and compares.
-Over 1000 programs, 41388 functions are typed the same, 16861 of them with something to infer and
-4135 of those with no part typed by the compiler; 149 are not inferred; 223 definitions (418 types) are left to the
+Over 1057 programs, 44721 functions are typed the same, 18331 of them with something to infer and
+4616 of those with no part typed by the compiler; 157 are not inferred; 241 definitions (444 types) are left to the
 compiler's inference (functions the verified checker does not accept with their opaque parts,
 generic functions instantiated only by way of another's constraints, reflection). The
 functions that are typed otherwise are named in the test with why (`NARROWER`, `DISPLAYS`): `typing.cast`, which
 the HIR does not keep, the instances of a function without hints, a list display in `[x] * n`, a field that only a
 function outside the slice fills. On the programs as they are
-written (`--corpus`) one definition is left to the compiler's inference, and eight functions, named in the
+written (`--corpus`) one definition is left to the compiler's inference, and 39 functions, named in the
 test (`UNTYPED`), are not inferred.
 
 Inference runs in three steps:
@@ -202,8 +208,8 @@ inference's: its hints are inferred per instantiation.
 
 `extraction/Extract.v` extracts the checker and the interpreter to OCaml (`Z` as zarith's big
 integers, as Python's `int`; `nat` as OCaml's `int`). The extracted `formal_hir.ml` and `.mli`
-are kept, generated, in `compiler/lib/formal/extracted/`, so `snakehead-formal` builds without Rocq.
-`compiler/lib/formal/bridge.ml` translates the compiler's HIR into the Rocq HIR, and
+are kept, generated, in `compiler/ocaml/src/formal/extracted/`, so `snakehead-formal` builds without Rocq.
+`compiler/ocaml/src/formal/bridge.ml` translates the compiler's HIR into the Rocq HIR, and
 `snakehead-formal check FILE` runs the extracted checker on it:
 
 ```
@@ -265,9 +271,10 @@ operation takes; and a value put into a union outside the slice is an opaque par
 type. Two things the typing rules cannot see leave a function out rather than fail, each named in
 `tests/formal/corpus.txt`; a function accepted there that is left out now fails the test:
 
-- a `match` that covers every value, or a `while True` with no `break`, has no way past it (28 functions of
-  the test programs: the check must pass with those places taken as not reached, and no others);
-- a type the slice has no rules for passes for another, a `Generator` for an `Iterator`, one instance of a protocol's method for another (12 functions).
+- a `match` that covers every value, or a `while True` with no `break`, has no way past it (449 in the list,
+  which has a standard module's function under each program that imports it; 42 different names). The check must pass with
+  those places taken as not reached, and no others;
+- a type the slice has no rules for passes for another, a `Generator` for an `Iterator`, one instance of a protocol's method for another (23 in the list, 16 different names).
 
 A function that makes an object at a frame site whose `__init__` is outside the slice is left out too.
 
@@ -313,8 +320,8 @@ method that names an instance of a larger type (the slice takes every method of 
 called or not, so these would have no end). A union with a parameter in it (`T | None`, a `Callable[[],
 T] | None` field) is a union of an abstract type; where an instance's is another type of the core HIR
 than that one with `T`'s type put in (`T` a class, or a union itself), the function is translated
-once more with the union a parameter of its own, and a member read from it is an opaque part. Of the test programs' 2079 generic functions and methods
-of this kind, 1814 are checked once. (Where the slice leaves out an instance by itself, its signature is
+once more with the union a parameter of its own, and a member read from it is an opaque part. Of the test programs' 2425 generic functions and methods
+of this kind, 2135 are checked once. (Where the slice leaves out an instance by itself, its signature is
 compared with nothing; the report counts those, and names what is beyond the limits of 64 instances and four levels.) The instances' own checks stay: raise sets, frame
 placements and the rest are verified on them.
 
@@ -428,7 +435,7 @@ a change of that decision needs the loans held to the end in `ownership` first.
 Bringing the check to these strs led to `s *= 2`, which left the room of the object before (`tests/cases/str_grow.py`,
 `multiplied`), so that the next `+=` wrote past the end of the new one.
 
-The ranges the compiler gives ints (`compiler/lib/semantic/ranges.ml`) decide what is computed in a
+The ranges the compiler gives ints (`compiler/ocaml/src/semantic/ranges.ml`) decide what is computed in a
 machine integer with no test, and what `@noalloc` accepts. `theories/Bounds.v` has its rule for each
 operation as that file computes it, with missing bounds and the cut at 128 bits, and proves each
 (`binop_sound`, `unop_sound`): the value of an operation on values in their ranges is in the range the
@@ -439,13 +446,13 @@ them, and asks that none is wider than the compiler's and that no definition of 
 range: each definition alone, or the counted ones together. Theorem `ranges_sound`: in a function the
 check accepts, no run gives an int local a value outside its range, and each expression has, whenever
 it is computed, a value in its range. A bound that a relation between values gives is taken as known (`EMeet`: in a run, the value is in it):
-where the walk of `Relations.v` proves it, that is so; the others are counted (`N of them given M bounds by relations between values, not proven`: 1697 in 588 functions, most of them in the programs with threads, where the walk proves none). Both hold with ints of any size and with ints of `n` bits, for every `n` (`--int 64`, `--int 32`),
-which wrap modulo 2^`n`: there a result that may leave the `n` bits has no range (`op_range_sound`). `compiler/lib/formal/range_bridge.ml` states each function in these terms
-and runs the check: every function of the test programs passes (25031 functions, 287761 expressions; 24616 functions with ints
-of 64 bits, 13141 of 32, where a literal past the bits is an error), and a range narrower by one is refused
+where the walk of `Relations.v` proves it, that is so; the others are counted (`N of them given M bounds by relations between values, not proven`: 1772 in 614 functions, most of them in the programs with threads, where the walk proves none). Both hold with ints of any size and with ints of `n` bits, for every `n` (`--int 64`, `--int 32`),
+which wrap modulo 2^`n`: there a result that may leave the `n` bits has no range (`op_range_sound`). `compiler/ocaml/src/formal/range_bridge.ml` states each function in these terms
+and runs the check: every function of the test programs passes (26990 functions, 304042 expressions; 24496 functions with ints
+of 64 bits, 13614 of 32, where a literal past the bits is an error), and a range narrower by one is refused
 (a control in the tree: one end of one local passes, where the compiler's range is wider than the rules'). The mode was brought to light
 by a review, not by the proof, which first knew ints of any size alone; the check then refused what the compiler said in it. A function with an
-assignment expression (`x := e`), which gives a local a value in the middle of an expression, is not checked (246
+assignment expression (`x := e`), which gives a local a value in the middle of an expression, is not checked (273
 functions). Taken as given: the bridge; that
 a value read by its type (a fixed width, a `bool`, `len()`, `ord()`) is in the type's range; that a
 container has at most 2^60 elements. A comprehension's loops are placed before the statement that
@@ -463,7 +470,7 @@ hold again at the end of the body), `break`, `continue` and `try` are in it. The
 function comes to a claim (`i` is inside `xs`, a divisor is not 0, an int is between two bounds), the claim is true or the walk
 has named it as not proven. Any statement may raise in these runs, so that one cut short anywhere is a run too.
 What holds in a loop, and the proofs, are found by an oracle of which the theorem assumes nothing (`Oracle` in
-`compiler/lib/formal/relations_bridge.ml`, by the compiler's own prover): a wrong guess is a claim not proven. The bridge
+`compiler/ocaml/src/formal/relations_bridge.ml`, by the compiler's own prover): a wrong guess is a claim not proven. The bridge
 gives the walk each place where the compiler leaves a check out by relations between values, and reads nothing of the
 compiler's proofs.
 
@@ -482,12 +489,12 @@ bridge, with which bodies a call may run; that a container has at most 2^48 item
 <!-- relations: written by tests/formal_test.py --corpus --update -->
 | | proven, ints of any size | `--int 64` | `--int 32` |
 |---|---|---|---|
-| an index inside its container | 2437 of 2862 | 2224 of 2662 | 1176 of 1296 |
-| a divisor not 0 | 104 of 105 | 79 of 80 | 56 of 56 |
-| a shift's count not negative | 297 of 299 | 195 of 195 | 47 of 51 |
-| a `pop()` of a list not empty | 97 of 117 | 96 of 116 | 60 of 64 |
-| an int between two bounds | 19335 of 20230 | none claimed | none claimed |
-| programs with threads, not checked | 85 of 1257 | 85 of 1243 | 75 of 1147 |
+| an index inside its container | 2571 of 3017 | 2190 of 2634 | 1186 of 1314 |
+| a divisor not 0 | 116 of 117 | 80 of 81 | 47 of 47 |
+| a shift's count not negative | 321 of 323 | 195 of 195 | 44 of 48 |
+| a `pop()` of a list not empty | 101 of 121 | 90 of 110 | 60 of 64 |
+| an int between two bounds | 20479 of 21428 | none claimed | none claimed |
+| programs with threads, not checked | 91 of 1314 | 90 of 1294 | 78 of 1192 |
 <!-- /relations -->
 
 What it does not prove is in `tests/formal/relations_left.txt`, by program and function. A place that is proven and is no longer fails
@@ -524,7 +531,7 @@ an int's range does not hold by the rules. It exits 0 where a claim is only not 
 left out: `tests/formal/corpus.txt` has their counts, a line for each program, which may not get worse; a program it does
 not list yet is checked the same and only told of.
 
-A build rewrites the HIR before its back end (`compiler/lib/opt`). `snakehead-formal check --opt` and `interp --opt` read
+A build rewrites the HIR before its back end (`compiler/ocaml/src/opt`). `snakehead-formal check --opt` and `interp --opt` read
 the program after that, and `tests/formal_test.py --corpus` does both for each program a rewrite changes: the same checks
 must hold, and the interpreter must do what it does with the program as written. That is a test, program by program, of
 each rewrite against the verified semantics, not a proof of the rewrite.
@@ -537,7 +544,7 @@ verdict changes, exit 0) and of no effect (the claim is not needed, such as a pa
 
 | the claim made wrong | refused | silent | no effect |
 |---|---|---|---|
-| a class left out of a raise set | 111 | 0 | 9 |
+| a class left out of a raise set | 153 | 0 | 72 |
 | another return type | 387 | 0 | 0 |
 | another parameter type | 408 | 0 | 3 |
 | a parameter said to be lent | 179 | 3 | 74 |
@@ -568,7 +575,7 @@ By sorting the cases and looking at samples:
 `RecursionError` and `KeyboardInterrupt`, which no statement of the slice raises, are not tried.
 
 `snakehead-formal interp FILE` runs the whole program (its initialisation and `main`) through the
-extracted interpreter. `compiler/lib/formal/interp.ml` translates every function and method the
+extracted interpreter. `compiler/ocaml/src/formal/interp.ml` translates every function and method the
 program reaches into the Rocq HIR; what the typed slice leaves out (float operations, containers,
 exceptions as objects, closures, generators, `with`, enums, reflection...) becomes the
 interpreter-only node `X` (`Syntax.v`), whose operations `Prims.v` defines. That translation is
@@ -616,7 +623,7 @@ program beside a stub that the interpreter does not run alone.
 
 Floats are Rocq's primitive floats (IEEE 754 binary64, as CPython's `float`); their text
 (`repr`, `str`, format specs) is computed exactly from the binary value in
-`compiler/lib/formal/runtime.ml` (shortest round-trip digits, round-half-even), not by C's
+`compiler/ocaml/src/formal/runtime.ml` (shortest round-trip digits, round-half-even), not by C's
 `printf`.
 
 Generators are state machines: the generator object is a list of a resume function, its state
@@ -628,13 +635,13 @@ reference counting).
 
 `tests/formal_test.py --corpus` runs every test program under both and compares their output and
 exit code. CPython runs each program with `cpython-compat/` on its path (the `snakehead`
-module as plain Python), as `tests/corpus_test.py` does. The corpus (1277
-programs) gives: 823 identical to CPython, 33 stopping as their
+module as plain Python), as `tests/corpus_test.py` does. The corpus (1334
+programs) gives: 850 identical to CPython, 33 stopping as their
 `# expect:` line and the compiled program do (some of them replaying a host), 20 rejected by the
-compiler's checker (programs the compiler refuses, exit 1), 24 different, named with why in the test
+compiler's checker (programs the compiler refuses, exit 1), 27 different, named with why in the test
 (`INTERP_GAPS`: five print a set, which the interpreter keeps in insertion order and the runtime in CPython's
 table order; the others meet what the runtime has learned since, such as the limit of 4300 digits or an
-`__eq__` that changes the list being searched), 8 that take more than its 60 s, and 369 not run: they
+`__eq__` that changes the list being searched), 8 that take more than its 60 s, and 396 not run: they
 use what the interpreter does not model (dynamic code, type objects as values, reflection of
 properties and containers, a class attribute read through an object, a set or dict of what has the program's
 own `__eq__`, threads, host code beyond the trace), reach a value it cannot use, or are the demos, which are only checked. In a program built with 64-bit ints
@@ -756,16 +763,16 @@ the ranges; one it does not prove is taken on the compiler's word, and the verdi
 walk's statements, `raises_sound` and `ranges_sound` of theirs, all three made from the same HIR.
 For a place the walk does not prove, and for every one of a program with threads, there are the compiler's certificates, which
 `tests/certificates.py --programs`, a checker that shares nothing with the compiler and is not itself proved, checks in
-CI at every push: a removal without one fails it. It counts them again in the 1130 programs of the corpus test: 2761 checks removed
+CI at every push: a removal without one fails it. It counts them again in the programs of the corpus test. When the test had 1130 of them: 2761 checks removed
 (2274 of an index, 152 of a divisor, 250 of a shift's count, 85 of a `pop()`) and 6389 ranges narrowed, each with its certificate. What a certificate does not say (that a fact holds where it is used) is then tested,
 not proved: `tests/relations_test.py`, and `tests/corpus_test.py --assert-ranges`.
 
-How much that is, in plain figures (`tests/formal/corpus.txt` has them all). Of the 983 programs of
-`tests/cases`, 430 have every function in the slice and every raise set and frame placement verified, 412 of
-them given the compiler's word for some opaque part and 18 without it. In the
-others the theorems speak of a part of the program, with the rest as opaque parts. Over all 1277 test
-programs, 42735 functions are accepted, 28001 of them with opaque parts, and 3465 are outside the slice; 11178
-raise sets are verified and 31557 given the compiler's; 35880 frame placements are verified and 6855 given the
+How much that is, in plain figures (`tests/formal/corpus.txt` has them all). Of the 1037 programs of
+`tests/cases`, 451 have every function in the slice and every raise set and frame placement verified, 432 of
+them given the compiler's word for some opaque part and 19 without it. In the
+others the theorems speak of a part of the program, with the rest as opaque parts. Over all 1334 test
+programs, 45952 functions are accepted, 30063 of them with opaque parts, and 3657 are outside the slice; 12011
+raise sets are verified and 33941 given the compiler's; 38531 frame placements are verified and 7421 given the
 compiler's; none of either is not verified. Of the programs about class
 attributes, inherited generic classes and decorators, 502 functions were accepted and 76 left out when they came (not counted again since): mostly a
 decorator's wrapper (27, a closure that captures a function value) and a class whose base is outside the slice.
@@ -799,7 +806,7 @@ out, and the compiler builds without zarith:
 
 ```
 opam install ./snakehead-formal.opam --deps-only
-dune build compiler/formal/main.exe
+dune build compiler/ocaml/formal/main.exe
 ```
 
 The proofs need Rocq 9 and dune 3.21 or later. The CI has Rocq 9.2.1 with its standard library 9.2.0:

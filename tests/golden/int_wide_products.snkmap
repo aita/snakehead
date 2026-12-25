@@ -10,6 +10,6 @@ file int_wide_products.impl.cpp int_wide_products.py
 35 18 print(x * 2654435761, 2654435761 * x, x * -2654435761)
 37 19 print(x * GOLDEN, GOLDEN * x)
 38 20 print(mix(1), mix(12345))
-39 21 for i in range(3000000000, 3000000002):
-40 22 print(i * x, x * i, 3 * i, i * 3)
-f 30 42 16 main
+40 21 for i in range(3000000000, 3000000002):
+41 22 print(i * x, x * i, 3 * i, i * 3)
+f 30 43 16 main

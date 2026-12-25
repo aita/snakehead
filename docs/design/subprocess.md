@@ -1,7 +1,9 @@
 # subprocess
 
-Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md). **Status: built for POSIX. Windows comes later
-(section 6): there, and on WebAssembly, the import raises ImportError.** It stands on [files.md](files.md): the same C unit, the same errors, the same builds.
+Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
+
+**Status: built in part** (checked 2026-12-25). It is built for POSIX; Windows (section 6, step 3) and CPython's own tests (step 4) are not:
+on Windows and on WebAssembly the import raises ImportError. It stands on [files.md](files.md): the same C unit, the same errors, the same builds.
 
 Goal: a program that runs other programs, written for CPython 3.14, compiles and behaves the same on Linux, macOS and
 Windows: `run`, `call`, `check_call`, `check_output`, `getoutput`, `getstatusoutput`, `list2cmdline`, `Popen` with its

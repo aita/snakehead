@@ -25,7 +25,8 @@ void at(snakehead::str s, snakehead::Any n)
     static constexpr snakehead::Function fn_{"at", "json_scanstring.py", 8};
     SNK_FRAME(void);
     SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(s), decltype(n), snakehead::Any);
+    SNK_ROOTS(depth_.context(), decltype(s), decltype(n), snakehead::Any, snakehead::str,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, s);
     snakehead::shadow::root<1>(snk_roots_, n);
     snakehead::try_(
@@ -41,12 +42,26 @@ void at(snakehead::str s, snakehead::Any n)
             snakehead::shadow::root<1>(snk_roots_, n);
             snakehead::shadow::root<2>(snk_roots_, r);
             snakehead::shadow::unroot<2>(snk_roots_);
+            SNK_CHECK(11);
             snakehead::shadow::safe_point();
         },
         snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::OverflowError>([&](snakehead::Exception* e) {
-            snakehead::print(n, snakehead::type_attr_name(snakehead::type_of(e)),
-                             snakehead::exception_str(e));
+            SNK_FRAME(void);
+            // L13: print(n, type(e).__name__, e)
+            snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
+            snakehead::shadow::root<3>(snk_roots_, snk_u);
+            snakehead::shadow::safe_point();
+            snakehead::str tmp_1 = snakehead::exception_str(e);
+            snakehead::shadow::root<4>(snk_roots_, tmp_1);
+            SNK_CHECK(13);
+            snakehead::shadow::safe_point();
+            snakehead::print(n, snk_u, tmp_1);
             snakehead::shadow::root<1>(snk_roots_, n);
+            snakehead::shadow::root<3>(snk_roots_, snk_u);
+            snakehead::shadow::root<4>(snk_roots_, tmp_1);
+            snakehead::shadow::unroot<3>(snk_roots_);
+            snakehead::shadow::unroot<4>(snk_roots_);
+            SNK_CHECK(13);
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
@@ -68,7 +83,7 @@ void main()
     SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
               snakehead::Any, snakehead::Any, snakehead::Iterator<snakehead::Any>*,
               snakehead::Iterator<snakehead::Any>*, ::snk::json::decoder::JSONDecoder*,
-              std::pair<snakehead::Any, snakehead::Int>);
+              std::pair<snakehead::Any, snakehead::Int>, snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, n);
     snakehead::shadow::root<1>(snk_roots_, _dyn_n_17_4);
     snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "range",
@@ -151,11 +166,20 @@ void main()
                     snakehead::shadow::root<0>(snk_roots_, n);
                     snakehead::shadow::root<9>(snk_roots_, raw_decode_1);
                     snakehead::shadow::unroot<9>(snk_roots_);
+                    SNK_CHECK(23);
                 },
                 snakehead::except_as<snakehead::ValueError, ::snk::json::decoder::JSONDecodeError, snakehead::ValueError>([&](snakehead::ValueError* e) {
-                    snakehead::print(n, snakehead::type_attr_name(snakehead::type_of(e)),
-                                     snakehead::exception_str(e));
+                    SNK_FRAME(void);
+                    // L25: print(n, type(e).__name__, e)
+                    snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
+                    snakehead::shadow::root<10>(snk_roots_, snk_u);
+                    snakehead::str tmp_7 = snakehead::exception_str(e);
+                    SNK_CHECK(25);
+                    snakehead::print(n, snk_u, tmp_7);
                     snakehead::shadow::root<0>(snk_roots_, n);
+                    snakehead::shadow::root<10>(snk_roots_, snk_u);
+                    snakehead::shadow::unroot<10>(snk_roots_);
+                    SNK_CHECK(25);
                 }));
             SNK_PASS
         }

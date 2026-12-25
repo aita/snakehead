@@ -37,5 +37,5 @@ Mosaic.$own_7___add___Square: noraise; may allocate: line 72 calls Mosaic.$own_7
 Mosaic.$own_7___add___Mosaic: noraise; may allocate: line 73 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
 through_shape: may raise NotImplementedError; may allocate: line 77 calls Square.grown, which calls Square.$own_5_grown_Square, which makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates (line 34)
 through_square: noraise; may allocate: line 86 calls Square.$own_5_grown_Square, which makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates (line 34)
-$init: may raise NotImplementedError; may allocate: line 96 allocates a Square object (it escapes: stored in a literal at line 96)
-$start: may raise NotImplementedError; may allocate: line 5 calls $init, which allocates a Square object (it escapes: stored in a literal at line 96) (line 96)
+$init: may raise NameError, NotImplementedError; may allocate: line 96 allocates a Square object (it escapes: stored in a literal at line 96)
+$start: may raise NameError, NotImplementedError; may allocate: line 5 calls $init, which allocates a Square object (it escapes: stored in a literal at line 96) (line 96)

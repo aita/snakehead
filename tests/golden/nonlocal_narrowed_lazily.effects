@@ -2,8 +2,8 @@ outer: may raise TypeError; may allocate: line 6 makes a function value, which a
 two: may raise TypeError; may allocate: line 21 makes a function value, which allocates
 f: may raise TypeError; may allocate: line 37 makes a function value, which allocates
 g: may raise TypeError; may allocate: line 51 makes a function value, which allocates
-$init: may raise TypeError; may allocate: line 17 calls outer, which makes a function value, which allocates (line 6)
-$start: may raise TypeError; may allocate: line 17 calls $init, which calls outer, which makes a function value, which allocates (line 6)
+$init: may raise TypeError, NameError; may allocate: line 17 calls outer, which makes a function value, which allocates (line 6)
+$start: may raise TypeError, NameError; may allocate: line 17 calls $init, which calls outer, which makes a function value, which allocates (line 6)
 f (line 6): noraise; noalloc
 f (line 21): noraise; noalloc
 clear (line 37): noraise; noalloc

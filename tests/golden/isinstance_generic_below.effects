@@ -1,0 +1,12 @@
+Base.__init__: noraise; noalloc
+Base.look: noraise; noalloc
+Sub.__init__: noraise; noalloc
+Fixed.__init__: noraise; noalloc
+Lst.__init__: noraise; may allocate: line 28 allocates a list
+Fn.__init__: noraise; noalloc
+G.__init__: noraise; noalloc
+num: noraise; noalloc
+kind: noraise; may allocate: line 52 allocates a str
+main: noraise; may allocate: line 59 allocates a Sub object (it escapes: stored in a literal at line 80)
+$init: noraise; may allocate: line 83 calls main, which allocates a Sub object (it escapes: stored in a literal at line 80) (line 59)
+$start: noraise; may allocate: line 83 calls $init, which calls main, which allocates a Sub object (it escapes: stored in a literal at line 80) (line 59)

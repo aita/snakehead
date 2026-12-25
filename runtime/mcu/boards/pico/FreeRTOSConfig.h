@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // FreeRTOS on the Raspberry Pi Pico (RP2040, 125 MHz): one core runs the program's tasks
-// (docs/design/microcontroller.md, "Two cores").
+// (docs/design/microcontroller.md, "Limits").
 #ifndef FREERTOS_CONFIG_H
 #define FREERTOS_CONFIG_H
 

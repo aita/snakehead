@@ -29,8 +29,8 @@ f 26 32 21 bump
 65 14 return n + 1
 73 26 def lookup(key: str) -> int:
 78 27 table = {"one": 1, "two": 2}
-80 28 return table[key]
-f 74 81 26 lookup
+81 28 return table[key]
+f 74 84 26 lookup
 file colors.cppm colors.py
 file colors.impl.cpp colors.py
 22 15 def mix(a: int, b: int) -> int:
@@ -70,13 +70,13 @@ f 89 94 49 inner
 f 103 117 46 nested
 120 55 def main() -> None:
 131 56 print(RED, GREEN, mix(RED, GREEN), Shade.DARK, Shade.LIGHT.value)
-136 57 print(double(4), triple(2), Counter(3).bump(), tools.double(5))
-150 58 print(count_items([1, 2, 3]), shadowed(), lazy_area(2.0, 3.5), lazy_root(16.0), lazy_module(21), nested(4))
-172 59 print([tools * 2 for tools in range(3)], [measures for measures in "ab"])
-197 60 print(measures.UNIT, measures.area(1.0, 2.0), measures.Box(2.0).volume())
-200 61 tools.lookup("missing")
-f 121 202 55 main
-205 5 import math as m
-f 206 212 1 <module>
-229 55 def main() -> None:
-234 65 main()
+137 57 print(double(4), triple(2), Counter(3).bump(), tools.double(5))
+152 58 print(count_items([1, 2, 3]), shadowed(), lazy_area(2.0, 3.5), lazy_root(16.0), lazy_module(21), nested(4))
+175 59 print([tools * 2 for tools in range(3)], [measures for measures in "ab"])
+201 60 print(measures.UNIT, measures.area(1.0, 2.0), measures.Box(2.0).volume())
+204 61 tools.lookup("missing")
+f 121 206 55 main
+209 5 import math as m
+f 210 216 1 <module>
+233 55 def main() -> None:
+238 65 main()

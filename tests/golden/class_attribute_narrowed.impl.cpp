@@ -61,8 +61,7 @@ snakehead::str Temp::str_()
 {
     static constexpr snakehead::Function fn_{"__str__", "class_attribute_narrowed.py", 83};
     SNK_FRAME(snakehead::str);
-    snakehead::runtime_called snk_onward_;
-    SNK_ENTER_CALLED();
+    SNK_ENTER();
     snakehead::Unrooted unrooted_;
     // L84: return f"{self.value}{self.unit}"
     double snk_h_attribute_value_0;
@@ -132,6 +131,7 @@ void Node::link(Node* n)
     SNK_REQUIRE(snakehead::not_none_attr_ok(snk_h_attribute_value_1, "v"), 18);
     snakehead::print(snakehead::not_none(snk_h_attribute_value_1)->v);
     snakehead::shadow::unroot<0>(snk_roots_);
+    SNK_CHECK(18);
     snakehead::shadow::safe_point();
 }
 
@@ -202,7 +202,8 @@ snakehead::str Node::bad()
     //              return str(self.next.v)
     //          except AttributeError as e:
     //              return str(e)
-    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str, Node*, Node*);
+    SNK_ROOTS(depth_.context(), decltype(this), snakehead::str, Node*, Node*, snakehead::str,
+              snakehead::str);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::shadow::root<1>(snk_roots_, result);
     Node* snk_h_attribute_value_0;
@@ -232,22 +233,28 @@ snakehead::str Node::bad()
                                                snk_h_attribute_value_1 = ::snk::class_attribute_narrowed::snk_h_class_NodeZd_next);
                 }
                 SNK_REQUIRE(snakehead::not_none_attr_ok(snk_h_attribute_value_1, "v"), 33);
-                snakehead::shadow::root<1>(snk_roots_,
-                                           result = snakehead::to_str(snakehead::not_none(snk_h_attribute_value_1)->v));
+                snakehead::str tmp_1 = snakehead::to_str(snakehead::not_none(snk_h_attribute_value_1)->v);
+                snakehead::shadow::root<4>(snk_roots_, tmp_1);
                 snakehead::shadow::unroot<3>(snk_roots_);
+                SNK_CHECK(33);
                 snakehead::shadow::safe_point();
+                snakehead::shadow::root<1>(snk_roots_, result = tmp_1);
                 returning = true;
             },
             snakehead::except<snakehead::AttributeError>([&](snakehead::AttributeError* e) {
+                SNK_FRAME(void);
                 returning = false;
-                snakehead::shadow::root<1>(snk_roots_, result = snakehead::exception_str(e));
+                // L35: return str(e)
+                snakehead::str tmp_2 = snakehead::exception_str(e);
+                snakehead::shadow::root<5>(snk_roots_, tmp_2);
+                SNK_CHECK(35);
                 snakehead::shadow::safe_point();
+                snakehead::shadow::root<1>(snk_roots_, result = tmp_2);
                 returning = true;
             }));
-        snakehead::onward_if_raised();
+        SNK_PASS
         if (returning)
             return result;
-        snakehead::shadow::safe_point();
     }
     return "none";
 }
@@ -306,11 +313,11 @@ snakehead::Int Node::tagged()
                 snakehead::shadow::safe_point();
                 returning = true;
             },
-            snakehead::quiet(snakehead::except<snakehead::TypeError>([&](snakehead::TypeError*) {
+            snakehead::except<snakehead::TypeError>([&](snakehead::TypeError*) {
                 returning = false;
                 snakehead::shadow::root<1>(snk_roots_, result = -1);
                 returning = true;
-            })));
+            }));
         SNK_PASS
         if (returning)
             return result;
@@ -360,7 +367,7 @@ void snk_h_top()
               snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>,
               snakehead::list<snakehead::Int>, snakehead::list<snakehead::Int>, Node*, Node*,
               snakehead::Int, snakehead::list<Node*>, std::pair<Node*, Node*>,
-              snakehead::Iterator<std::pair<Node*, Node*>>*, Temp*, Temp*, snakehead::str,
+              snakehead::Iterator<std::pair<Node*, Node*>>*, Node*, Temp*, Temp*, snakehead::str,
               snakehead::str, snakehead::str);
     ::snk::class_attribute_narrowed::snk_h_class_NodeZd_items = snakehead::stored_global<snakehead::list<snakehead::Int>>(snakehead::list<snakehead::Int>());
     snakehead::shadow::safe_point();
@@ -413,6 +420,7 @@ void snk_h_top()
     snakehead::print(total_1, total_2, snk_h_attribute_value_6, snk_h_attribute_value_7,
                      snk_h_attribute_value_8, snk_h_class_NodeZd_ready);
     snakehead::shadow::root<0>(snk_roots_, total_1);
+    SNK_CHECK(57);
     snakehead::shadow::safe_point();
     // L58: print(a.bad(), a.bad())
     snakehead::str bad_1 = ::snk::class_attribute_narrowed::a->bad();
@@ -423,6 +431,7 @@ void snk_h_top()
     snakehead::print(bad_1, bad_2);
     snakehead::shadow::root<1>(snk_roots_, bad_1);
     snakehead::shadow::unroot<1>(snk_roots_);
+    SNK_CHECK(58);
     snakehead::shadow::safe_point();
     // L59: print(a.tag, b.tag, b.tagged(), b.tag)
     std::variant<snakehead::Int, snakehead::str> snk_h_attribute_value_10;
@@ -472,6 +481,7 @@ void snk_h_top()
     snakehead::shadow::unroot<2>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
     snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(59);
     snakehead::shadow::safe_point();
     ::snk::class_attribute_narrowed::a->add(3);
     SNK_CHECK(60);
@@ -509,6 +519,7 @@ void snk_h_top()
     snakehead::shadow::root<7>(snk_roots_, snk_h_attribute_value_14);
     snakehead::shadow::unroot<6>(snk_roots_);
     snakehead::shadow::unroot<7>(snk_roots_);
+    SNK_CHECK(63);
     snakehead::shadow::safe_point();
     // L64: a.items.append(5)
     snakehead::list<snakehead::Int> snk_h_attribute_value_15 = snakehead::unset<snakehead::list<snakehead::Int>>();
@@ -556,12 +567,14 @@ void snk_h_top()
     snakehead::shadow::root<10>(snk_roots_, snk_h_attribute_value_17);
     snakehead::shadow::unroot<9>(snk_roots_);
     snakehead::shadow::unroot<10>(snk_roots_);
+    SNK_CHECK(65);
     snakehead::shadow::safe_point();
     ::snk::class_attribute_narrowed::n = snakehead::stored_global<Node*>(::snk::class_attribute_narrowed::a);
     while (::snk::class_attribute_narrowed::n != nullptr) {
         snakehead::shadow::safe_point();
         SNK_SAFEPOINT(67);
         snakehead::print(::snk::class_attribute_narrowed::n->v);
+        SNK_CHECK(68);
         // L69: n = n.next
         Node* snk_h_attribute_of_19 = ::snk::class_attribute_narrowed::n;
         Node* snk_h_attribute_value_19;
@@ -613,6 +626,7 @@ void snk_h_top()
         SNK_CHECK(72);
         snakehead::print(snk_u, total_3);
         snakehead::shadow::root<13>(snk_roots_, snk_u);
+        SNK_CHECK(72);
         snakehead::shadow::safe_point();
     }
     snakehead::shadow::unroot<11>(snk_roots_);
@@ -648,17 +662,24 @@ void snk_h_top()
         ::snk::class_attribute_narrowed::y = snakehead::stored_global<Node*>(values_2.second);
         ::snk::class_attribute_narrowed::snk_h_set_x = true;
         ::snk::class_attribute_narrowed::snk_h_set_y = true;
-        snakehead::set_field(::snk::class_attribute_narrowed::x, &Node::next, &Node::fields_set_,
-                             0) = ::snk::class_attribute_narrowed::y;
+        // L75: x.next = y
+        Node* y_1 = ::snk::class_attribute_narrowed::y;
+        Node* x_1 = ::snk::class_attribute_narrowed::x;
+        snakehead::set_field(x_1, &Node::next, &Node::fields_set_, 0) = y_1;
     }
     snakehead::shadow::root<15>(snk_roots_, snk_h_item74_4);
     snakehead::shadow::unroot<16>(snk_roots_);
     snakehead::shadow::unroot<15>(snk_roots_);
     SNK_CHECK(74);
     // L76: print(nodes[0].total())
-    snakehead::Int total_4 = ::snk::class_attribute_narrowed::nodes[0]->total();
+    Node* item_1 = nullptr;
+    SNK_REQUIRE(::snk::class_attribute_narrowed::nodes.item(0, item_1), 76);
+    snakehead::shadow::root<17>(snk_roots_, item_1);
+    snakehead::Int total_4 = item_1->total();
+    snakehead::shadow::unroot<17>(snk_roots_);
     SNK_CHECK(76);
     snakehead::print(total_4);
+    SNK_CHECK(76);
     snakehead::shadow::safe_point();
     ::snk::class_attribute_narrowed::t = snakehead::stored_global<Temp*>(snakehead::make<Temp>());
     // L88: t.value += 1.0
@@ -680,45 +701,46 @@ void snk_h_top()
     ::snk::class_attribute_narrowed::u = snakehead::stored_global<Temp*>(snakehead::make<Temp>());
     // L91: print(t, u, t.unit == u.unit)
     Temp* snk_h_print_arg0_91_0 = ::snk::class_attribute_narrowed::t;
-    snakehead::shadow::root<17>(snk_roots_, snk_h_print_arg0_91_0);
+    snakehead::shadow::root<18>(snk_roots_, snk_h_print_arg0_91_0);
     Temp* snk_h_print_arg1_91_0 = ::snk::class_attribute_narrowed::u;
-    snakehead::shadow::root<18>(snk_roots_, snk_h_print_arg1_91_0);
+    snakehead::shadow::root<19>(snk_roots_, snk_h_print_arg1_91_0);
     // L91: print(t, u, t.unit == u.unit)
     snakehead::str snk_h_attribute_value_34;
-    snakehead::shadow::root<19>(snk_roots_, snk_h_attribute_value_34);
+    snakehead::shadow::root<20>(snk_roots_, snk_h_attribute_value_34);
     if (snakehead::field_is_set(::snk::class_attribute_narrowed::t, &Temp::fields_set_, 0)) {
         // L91: t.unit == u.unit)
         SNK_REQUIRE(snakehead::field_set_ok(::snk::class_attribute_narrowed::t, &Temp::fields_set_, 0, "unit"),
                     91);
-        snakehead::shadow::root<19>(snk_roots_,
+        snakehead::shadow::root<20>(snk_roots_,
                                     snk_h_attribute_value_34 = snakehead::get_field(::snk::class_attribute_narrowed::t, &Temp::unit, &Temp::fields_set_, 0, "unit"));
     } else {
-        snakehead::shadow::root<19>(snk_roots_, snk_h_attribute_value_34 = "C");
+        snakehead::shadow::root<20>(snk_roots_, snk_h_attribute_value_34 = "C");
     }
     snakehead::str snk_h_attribute_value_35;
-    snakehead::shadow::root<20>(snk_roots_, snk_h_attribute_value_35);
+    snakehead::shadow::root<21>(snk_roots_, snk_h_attribute_value_35);
     if (snakehead::field_is_set(::snk::class_attribute_narrowed::u, &Temp::fields_set_, 0)) {
         // L91: u.unit)
         SNK_REQUIRE(snakehead::field_set_ok(::snk::class_attribute_narrowed::u, &Temp::fields_set_, 0, "unit"),
                     91);
-        snakehead::shadow::root<20>(snk_roots_,
+        snakehead::shadow::root<21>(snk_roots_,
                                     snk_h_attribute_value_35 = snakehead::get_field(::snk::class_attribute_narrowed::u, &Temp::unit, &Temp::fields_set_, 0, "unit"));
     } else {
-        snakehead::shadow::root<20>(snk_roots_, snk_h_attribute_value_35 = "C");
+        snakehead::shadow::root<21>(snk_roots_, snk_h_attribute_value_35 = "C");
     }
     bool snk_h_print_arg2_91_0 = snk_h_attribute_value_34 == snk_h_attribute_value_35;
-    snakehead::shadow::unroot<19>(snk_roots_);
     snakehead::shadow::unroot<20>(snk_roots_);
+    snakehead::shadow::unroot<21>(snk_roots_);
     snakehead::str snk_h_print_text0_91_0 = snk_h_print_arg0_91_0->str_();
-    snakehead::shadow::root<21>(snk_roots_, snk_h_print_text0_91_0);
-    snakehead::shadow::unroot<17>(snk_roots_);
-    SNK_CHECK(91);
-    snakehead::str snk_h_print_text1_91_0 = snk_h_print_arg1_91_0->str_();
+    snakehead::shadow::root<22>(snk_roots_, snk_h_print_text0_91_0);
     snakehead::shadow::unroot<18>(snk_roots_);
     SNK_CHECK(91);
+    snakehead::str snk_h_print_text1_91_0 = snk_h_print_arg1_91_0->str_();
+    snakehead::shadow::unroot<19>(snk_roots_);
+    SNK_CHECK(91);
     snakehead::print(snk_h_print_text0_91_0, snk_h_print_text1_91_0, snk_h_print_arg2_91_0);
-    snakehead::shadow::root<21>(snk_roots_, snk_h_print_text0_91_0);
-    snakehead::shadow::unroot<21>(snk_roots_);
+    snakehead::shadow::root<22>(snk_roots_, snk_h_print_text0_91_0);
+    snakehead::shadow::unroot<22>(snk_roots_);
+    SNK_CHECK(91);
     snakehead::shadow::safe_point();
 }
 

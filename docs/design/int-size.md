@@ -1,6 +1,10 @@
 # The size of `int` as an option
 
-Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md). It extends
+Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
+
+**Status: built** (checked 2026-12-25).
+
+This note extends
 "Turning big integers off" of [integers.md](integers.md); the rules are SPEC.md 3.3 and 8.1 item 20.
 
 `--int big | native | 64 | 32`, and `build(int="big" | "native" | 64 | 32)` in the project file:
@@ -35,7 +39,7 @@ the value raises.** Only N differs between the sizes.
 | `random.randint`, `randrange`, `randbytes` | CPython's values, for spans past an int too |
 | `random.getrandbits(k)` | `OverflowError` for `k` above 31 (63 with `64`), whatever the draw: a number of `k` bits has no sign |
 | `int(s)` of a str past 32 bits | `ValueError` ("int() result does not fit in 32 bits") |
-| `int(x)` of an `i64`, `u64` or `u32` that does not fit | `OverflowError`, a fault |
+| `int(x)` of an `i64`, `u64` or `u32` that does not fit | `OverflowError` |
 | `i64`, `u64` | 64 bits on every target; an int beside one is widened |
 | `str`, `repr`, formatting | of the value; `f"{n:x}"` of a negative one is `-...`, as CPython's |
 | `math.factorial`, `comb`, `perm`, `gcd`, `lcm` | CPython's value modulo 2\*\*32, with item 11's reserve on `lcm` |

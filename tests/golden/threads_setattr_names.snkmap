@@ -85,12 +85,12 @@ file threading.impl.cpp ../../stdlib/threading.py
 l 353 358
 360 569 with _counter_lock:
 361 572 if target != "":
-362 573 return f"Thread-{n} ({target})"
-365 574 return f"Thread-{n}"
-373 30 TIMEOUT_MAX: float = 9223372036.0
-376 400 _counter_lock = Lock()
-378 401 _counter: int = 0
+363 573 return f"Thread-{n} ({target})"
+371 574 return f"Thread-{n}"
 382 30 TIMEOUT_MAX: float = 9223372036.0
+385 400 _counter_lock = Lock()
+387 401 _counter: int = 0
+391 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_setattr_names.cppm threads_setattr_names.py
 20 8 class Cell:
 g 57
@@ -140,8 +140,8 @@ f 175 303 19 read
 493 43 t.join()
 500 42 for t in ts:
 501 44 print(out)
-f 307 505 30 main
-508 3 """Fields of an object set and read by names computed when they run, from several threads."""
-515 47 main()
-f 509 517 1 <module>
-520 3 """Fields of an object set and read by names computed when they run, from several threads."""
+f 307 506 30 main
+509 3 """Fields of an object set and read by names computed when they run, from several threads."""
+516 47 main()
+f 510 518 1 <module>
+521 3 """Fields of an object set and read by names computed when they run, from several threads."""

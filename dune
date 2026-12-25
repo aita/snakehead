@@ -5,11 +5,10 @@
 
 (dirs compiler)
 
-; what `dune build` builds: all but compiler/formal, which needs zarith (formal/README.md)
+; what `dune build` builds: all but compiler/ocaml/formal, which needs zarith (formal/README.md)
 
 (alias
  (name default)
  (deps
-  (alias_rec compiler/bin/all)
-  (alias_rec compiler/lib/all)
-  (alias_rec compiler/tests/all)))
+  (alias_rec compiler/ocaml/src/all)
+  (alias_rec compiler/ocaml/tests/all)))

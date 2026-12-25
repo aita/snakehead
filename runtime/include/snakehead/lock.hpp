@@ -10,9 +10,8 @@
 // program, and under --threads=racy (SNAKEHEAD_THREADS_RACY, T2), Locked is empty and a field is
 // read as it is.
 //
-// The rule of a lock: while a Locked lives, no user code runs, nothing is raised and nothing
-// faults (a jump would leave the lock taken), no safe point is passed, and no other lock is
-// taken but the second of a LockedPair. A fault all the same (no memory for a list that grows) lets
+// The rule of a lock: while a Locked lives, no user code runs, nothing is raised, no safe point is passed, and no other lock is
+// taken but the second of a LockedPair. A fatal error (no memory for a list that grows) lets
 // go of what its thread holds (held_locks), so that the object stays usable by the others.
 #pragma once
 
@@ -36,7 +35,7 @@ SNAKEHEAD_COLD void lock_wait(std::atomic<LockWord>& b) noexcept;   // threads.c
 SNAKEHEAD_COLD void read_again_after(int tries) noexcept;
 SNAKEHEAD_COLD void lock_wake(std::atomic<LockWord>& b) noexcept;
 // A lock this thread holds, in the frame of the operation that took it, and the one it took before:
-// what a fault that jumps out of the operation lets go (drop_held_locks).
+// what a fatal error inside the operation (the heap ran out) lets go (drop_held_locks).
 struct HeldLock {
     std::atomic<LockWord>* b;
     HeldLock* before;
@@ -54,8 +53,17 @@ SNAKEHEAD_INLINE void lock_release(std::atomic<LockWord>& b, LockWord counted) n
     if ((b.exchange(free, std::memory_order_release) & lock_state) == lock_waited) [[unlikely]]
         lock_wake(b);
 }
+// While one thread is there an object's lock is not taken: nobody would look at it (snakehead::gc::one_thread_left(),
+// which becomes false in a call that makes the second thread, a Thread's start() or a host's begin_sharing() and
+// Handle::share(): so inside no operation that found it true).
+void others_come() noexcept;   // threads.cpp: a host's threads may be there from now on
+bool others_came() noexcept;
 SNAKEHEAD_INLINE void lock_take(HeldLock& h) noexcept
 {
+    if (snakehead::gc::one_thread_left()) {
+        h.b = nullptr;   // (nothing to let go)
+        return;
+    }
     lock_acquire(*h.b);
     h.before = held_locks;
     held_locks = &h;
@@ -109,7 +117,7 @@ SNAKEHEAD_INLINE void read_went_well(const std::atomic<LockWord>* b) noexcept
     if (f.of == b && --f.failed <= 0) [[unlikely]]
         f = {};
 }
-// On a fault's way out, before the jump: no Locked that it leaves is destroyed.
+// Before a fatal error's jump to the host entry: no Locked that it leaves is destroyed.
 inline void drop_held_locks() noexcept
 {
     while (held_locks != nullptr)
@@ -202,7 +210,7 @@ public:
     Locked(const Locked&) = delete;
     Locked& operator=(const Locked&) = delete;
 
-    // (the object is shared, and its lock taken)
+    // Whether it is held here: the object is shared, and more than one thread may be there
     SNAKEHEAD_INLINE bool taken() const noexcept { return held_.b != nullptr; }
 
 private:
@@ -321,3 +329,51 @@ using LockedPairWrite = LockedPair;
 #endif
 
 }  // namespace snakehead
+
+// How the program is built with threads, for the linker: names that say it, as of the int's size (int.hpp), which
+// the runtime defines (core.cpp) and each object of the header form refers to. A host's library
+// compiled another way would lay out a list, or take an object's lock, as the rest of the program does not.
+#if defined(SNAKEHEAD_NO_MODULES) && !defined(SNAKEHEAD_MCU)
+#if !defined(SNAKEHEAD_THREADS)
+#define SNAKEHEAD_THREADS_NAME snakehead_program_does_not_import_threading
+#define SNAKEHEAD_THREADS_TEXT "none: the program does not import threading"
+#elif defined(SNAKEHEAD_THREADS_ALONE)
+#define SNAKEHEAD_THREADS_NAME snakehead_program_imports_threading_and_starts_no_thread
+#define SNAKEHEAD_THREADS_TEXT "threading is imported, and no thread started"
+#elif defined(SNAKEHEAD_THREADS_RACY)
+#define SNAKEHEAD_THREADS_NAME snakehead_option_threads_racy
+#define SNAKEHEAD_THREADS_TEXT "--threads=racy"
+#else
+#define SNAKEHEAD_THREADS_NAME snakehead_option_threads_atomic
+#define SNAKEHEAD_THREADS_TEXT "--threads=atomic"
+#endif
+#if defined(SNAKEHEAD_HOST_KEEPS)
+#define SNAKEHEAD_SHARES_NAME snakehead_build_without_host_shares
+#define SNAKEHEAD_SHARES_TEXT "False"
+#else
+#define SNAKEHEAD_SHARES_NAME snakehead_build_with_host_shares
+#define SNAKEHEAD_SHARES_TEXT "True"
+#endif
+extern "C" const char SNAKEHEAD_THREADS_NAME;
+#if defined(SNAKEHEAD_THREADS)
+extern "C" const char SNAKEHEAD_SHARES_NAME;
+#endif
+#if defined(_MSC_VER)
+#pragma detect_mismatch("snakehead --threads", SNAKEHEAD_THREADS_TEXT)
+#if defined(SNAKEHEAD_THREADS)
+#pragma detect_mismatch("snakehead build(host_shares=)", SNAKEHEAD_SHARES_TEXT)
+#endif
+#else
+#if defined(__ELF__) && defined(__has_attribute)
+#if __has_attribute(retain)
+[[gnu::retain]]   // (or --gc-sections drops it, and with it the check)
+#endif
+#endif
+[[gnu::used]] static const char* const snakehead_threads_wanted[] = {
+    &SNAKEHEAD_THREADS_NAME,
+#if defined(SNAKEHEAD_THREADS)
+    &SNAKEHEAD_SHARES_NAME,
+#endif
+};
+#endif
+#endif

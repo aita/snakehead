@@ -64,17 +64,31 @@ snakehead::Int snk_h_type_A::go()
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
     SNK_ROOTS(depth_.context(), decltype(this), snakehead::stack<snk_h_type_B>, snk_h_type_B*,
-              snk_h_type_B*);
+              snakehead::Int, snakehead::Int, snakehead::str, snk_h_type_B*);
     snakehead::shadow::root<0>(snk_roots_, this);
     snakehead::stack<snk_h_type_B> b_obj;
     snakehead::shadow::root<1>(snk_roots_, b_obj);
     snk_h_type_B* b = snakehead::init(b_obj.make());
     snakehead::shadow::root<2>(snk_roots_, b);
     snakehead::shadow::safe_point();
-    snakehead::print(print, snakehead::len("abc"), snakehead::format(std_));
+    // L39: print(self.print, len("abc"), f"{self.std}")
+    snakehead::Int snk_u = print;
+    snakehead::shadow::root<3>(snk_roots_, snk_u);
+    snakehead::Int snk_u_1 = snakehead::len("abc");
+    snakehead::shadow::root<4>(snk_roots_, snk_u_1);
+    snakehead::str value_1 = snakehead::format(std_);
+    snakehead::shadow::root<5>(snk_roots_, value_1);
+    SNK_CHECK(39);
+    snakehead::shadow::safe_point();
+    snakehead::print(snk_u, snk_u_1, value_1);
+    snakehead::shadow::root<3>(snk_roots_, snk_u);
+    snakehead::shadow::root<4>(snk_roots_, snk_u_1);
+    snakehead::shadow::root<5>(snk_roots_, value_1);
+    snakehead::shadow::unroot<5>(snk_roots_);
+    SNK_CHECK(39);
     snakehead::shadow::safe_point();
     snk_h_type_B* c = this->b;
-    snakehead::shadow::root<3>(snk_roots_, c);
+    snakehead::shadow::root<6>(snk_roots_, c);
     if (!(c != nullptr)) {
         snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
         SNK_CHECK(41);
@@ -330,13 +344,16 @@ void snk_h_top()
     snakehead::shadow::root<4>(snk_roots_, go_1);
     snakehead::shadow::root<5>(snk_roots_, snk_u);
     snakehead::shadow::root<6>(snk_roots_, snk_u_1);
+    SNK_CHECK(63);
     snakehead::shadow::safe_point();
     ::snk::names_of_classes::d = snakehead::stored_global<D*>(snakehead::init_rooted(snakehead::make<D>(),
                                                                                      3, "x"));
     snakehead::shadow::safe_point();
     snakehead::print(::snk::names_of_classes::d->A, ::snk::names_of_classes::d->helper);
+    SNK_CHECK(65);
     snakehead::shadow::safe_point();
     snakehead::print(snk_h_type_Color::Color, enum_value_(snk_h_type_Color::RED));
+    SNK_CHECK(66);
     snakehead::shadow::safe_point();
     // L85: print(f(1), g())
     snakehead::Int f_1 = ::snk::names_of_classes::f(1);
@@ -346,9 +363,11 @@ void snk_h_top()
     SNK_CHECK(85);
     snakehead::print(f_1, g_1);
     snakehead::shadow::root<9>(snk_roots_, f_1);
+    SNK_CHECK(85);
     snakehead::shadow::safe_point();
     snakehead::print(snakehead::init(fib_obj.make(), 1)->Fib(),
                      snakehead::init(fib_obj_1.make(), 2)->int_());
+    SNK_CHECK(99);
     snakehead::shadow::safe_point();
     // L110: print(S().again())
     snakehead::Int again_1 = snakehead::init(s_obj.make())->again();
@@ -357,6 +376,7 @@ void snk_h_top()
     snakehead::shadow::safe_point();
     snakehead::print(again_1);
     snakehead::shadow::root<10>(snk_roots_, again_1);
+    SNK_CHECK(110);
     snakehead::shadow::safe_point();
 }
 

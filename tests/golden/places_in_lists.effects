@@ -1,0 +1,5 @@
+at: noraise; may allocate: line 7 allocates a str
+put: noraise; may allocate: line 15 allocates a str
+part: noraise; may allocate: line 24 allocates a str
+near: may raise IndexError, KeyError; may allocate: line 29 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+main: may raise IndexError, KeyError; may allocate: line 42 allocates a list

@@ -4,6 +4,6 @@ imports
 class Shape: heap
   field sides: int
   def __init__(sides: int) -> None: noalloc; escapes sides
-  def label() -> str: may raise RecursionError; may allocate
+  def label() -> str: may raise ValueError, RecursionError; may allocate
 def $init() -> None: may raise RecursionError; noalloc
 cpp-interface f5a351135e9346a0279b26ab52de69c2

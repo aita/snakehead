@@ -45,7 +45,13 @@ SNK_SMALL snakehead::str label(::snk::shapes_a::Shape* s)
     static constexpr snakehead::Function fn_{"label", "shapes_b.py", 17};
     SNK_FRAME(snakehead::str);
     SNK_ENTER();
-    return snakehead::format("shape #", ::snk::shapes_a::count);
+    // L18: return "shape #" + str(shapes_a.count)
+    SNK_ROOTS(depth_.context(), snakehead::str);
+    snakehead::str value_1 = snakehead::format("shape #", ::snk::shapes_a::count);
+    snakehead::shadow::root<0>(snk_roots_, value_1);
+    SNK_CHECK(18);
+    snakehead::shadow::safe_point();
+    return value_1;
 }
 
 // shapes_b.py's top, which the initialisation runs.

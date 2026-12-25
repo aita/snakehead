@@ -8,5 +8,5 @@ class Node: heap
 def churn(rounds: int) -> int: may raise AssertionError, AttributeError, KeyboardInterrupt, RecursionError; may allocate
 def held(rounds: int) -> int: may raise AssertionError, AttributeError, KeyboardInterrupt, RecursionError; may allocate
 def figures() -> None: may raise AssertionError, AttributeError, KeyboardInterrupt, RecursionError, ValueError; may allocate
-def main() -> None: may raise KeyboardInterrupt, AssertionError, AttributeError, RecursionError, ValueError; may allocate
+def main() -> None: may raise KeyboardInterrupt, AssertionError, AttributeError, RecursionError, ValueError, UnicodeEncodeError; may allocate
 cpp-interface 58f8319c6134be25011d712fa7032222

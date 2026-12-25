@@ -2,8 +2,9 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: decided; step 1 is built.** `logging` on it and `adopt_logging()` are 0.4's (section 12), as spans are. What a program and a host write is in [stdlib.md](../stdlib.md) ("The log
-library") and [hosts.md](../hosts.md) ("A host's log"). A design for Snakehead 0.3 and after. Every point is
+**Status: built in part** (checked 2026-12-25). Step 1 is built; spans, `traced`, `on_error`, `logging` on it and
+`adopt_logging()` (sections 12 and 15) are decided, for 0.4, and step 3 comes after it. What a program and a host write is in [stdlib.md](../stdlib.md) ("The log
+library") and [hosts.md](../hosts.md) ("A host's log"). Every point is
 decided here, with what it gives up; section 14 lists what was refused.
 
 `snakehead.log` is a log library of Snakehead's own: a message and typed values, to stderr without
@@ -139,9 +140,10 @@ class Capture:
     records: list[Record]
     def messages(self) -> list[str]: ...
 
-def adopt_logging(level: int = DEBUG, /) -> None: ...  # section 12
+def File(path: str, /, *, text: bool = False, max_bytes: int = 0, keep: int = 3) -> Sink: ...
 
 # step 2
+def adopt_logging(level: int = DEBUG, /) -> None: ...  # section 12
 @final
 class Span:
     @property
@@ -152,7 +154,6 @@ def span(name: str, level: int = INFO, /, *, parent: Span | None = None,
 def current_span() -> Span | None: ...
 def traced[**P, R](f: Callable[P, R], /) -> Callable[P, R]: ...
 def on_error(sink: Sink, /, *, keep: int = 200, level: int = INFO) -> Sink: ...
-def File(path: str, /, *, text: bool = False, max_bytes: int = 0, keep: int = 3) -> Sink: ...
 ```
 
 ### 2.2 By example
@@ -294,8 +295,7 @@ so that the two agree.
 - **No hook like slog's `LogValuer`** and no dataclass as a group. A dataclass with a field
   `password` would then be written field by field past its own `__repr__`. The few types of the
   standard library with a text everyone means (the table's dates, `Path`, `UUID`, `Decimal`) are
-  a closed list, not a hook; of them 0.3 has the module `datetime`, and the others come with
-  their modules. Given up:
+  a closed list, not a hook; of them 0.3 has all but `UUID`, whose module it does not have. Given up:
   `user=user` as a JSON object; write `user={"id": user.id, "name": user.name}`.
 - **Secrets by key.** A value whose key (at any depth) is in the redact list is written as
   `"***"`. The list starts as `password`, `passwd`, `secret`, `authorization`, `cookie`,
@@ -352,7 +352,8 @@ if (snakehead::log::on<"app", 20>()) {
 
 A site is one of the logger's name and the level, not one of the call: every `info` of a module tests the
 same byte, and there is a byte for each pair. The call's place goes to `emit` as arguments, which cost
-nothing where the record is off. The text below is the design this came from.
+nothing where the record is off. The rest of this section to "What follows from these" is the design this came from: there is no `Site` for each call
+(the runtime's `Site` is a name and a level), no `site()` and no table of keys.
 
 **C1. The call site as a parameter.** A function of a standard module may end its parameters
 with `_site: Site = site()` (`snakehead.site`, a marker). A call that leaves it out passes the
@@ -409,7 +410,7 @@ What follows from these, with nothing more to build:
 - **`with log.span(...)`** without `as` is an object in its function's frame (SPEC.md 5.1): the
   manager is a `@final` class whose `__enter__` and `__exit__` borrow `self`.
 - **`@log.traced`** is a `ParamSpec` decorator of another module, which docs/design/decorators.md
-  lists first among what is left for 0.3; it expands to the `with` above. It needs the
+  lists first among what is not built; it expands to the `with` above. It needs the
   function's name: C1's site of the `def`.
 - **Dynamic code** (`# snakehead: dynamic`) has `**kwargs` already: there the keys are a dict's
   and each value is converted by its box's tag, which is the twin's rule. The site comes from
@@ -469,7 +470,7 @@ whole by `configure`.
   `SNAKEHEAD_LOG` says which. Colour only on a terminal and not when `NO_COLOR` is set
   (section 6). It writes through one function of the runtime, a whole line to stderr
   (`snakehead::detail::write_whole`), so a record, a `print` to stderr and a traceback keep
-  their order; the runtime's own stream (docs/design/output.md) takes that function's place.
+  their order: it goes through the runtime's own stream (docs/design/output.md).
 - **A record is one write.** `Text` and `Json` build the whole line and call `write()` once;
   `File` and the runtime's stderr make it one `write(2)`. Nothing is kept in a buffer of the
   library's, so there is nothing to flush at the end and nothing lost in a crash. Given up:
@@ -660,6 +661,9 @@ The goals, as they were set before the code:
 | A span that is off | 2 instructions on entry, 2 on exit |
 | A span that is on | two clock reads, one record |
 
+The two items that follow are the design from before the code: a site is now a name and a level (section 4), and a
+`Logger` looks its name up at each record that its byte lets through.
+
 - **The byte.** Each site has `on`, one byte: 0 off, 1 on, 2 not yet known. The first run of a
   site finds 2, registers the site in a list and sets the byte from the configuration; a
   `configure` sets every registered site's byte again. This is `tracing`'s interest cache.
@@ -742,10 +746,10 @@ Making its default output the structured line would be exactly the silent differ
 forbids. Decided:
 
 1. **`logging` keeps CPython's behaviour and is built on the parts of `snakehead.log`.** The
-   port (`stdlib/logging/`, the dynamic tier; commits "stdlib: logging, the loggers, handlers
-   and formats" and "stdlib: logging takes filters, LoggerAdapter and extra=, and threads") stays
-   the wrapper, and its tests, `tests/cases/std_logging.py`, `threads_logging.py` and
-   `tests/expect/stdlib/logging_lineno.py`, are its specification, the last one turned round:
+   port (`stdlib/logging/`, the dynamic tier) stays the wrapper (filters, `LoggerAdapter`, `extra=` and
+   threads are in the history alone: commit 11020a95d, which ac86d67f3 took back until this
+   is built), and its tests, `tests/cases/std_logging.py` and
+   `tests/expect/stdlib/logging_lineno.py`, are its specification, the second one turned round:
    - the call site (C1) gives a `LogRecord` its `pathname`, `filename`, `module`, `lineno` and
      `funcName`, so `%(lineno)d` and the others are supported, where today they are a
      `ValueError`;
@@ -770,7 +774,7 @@ word. What it needs: the compiler hands each call of `logging` its place (C1), t
 too, which gives `%(lineno)d` and the others by the same work; and the port with filters and `extra=`. Nothing of
 `snakehead.log` changes for it.
 
-The mapping, and where it stops:
+The mapping, and where it stops (for 0.4; what `logging` has now is in [stdlib.md](../stdlib.md)):
 
 | `logging` | Compiled |
 |---|---|
@@ -846,13 +850,13 @@ Each is useful alone and is tested against CPython on the same source.
 - The compiler: C1, C2, C3; the reserved and repeated keys; the set and dict-key errors.
   `tests/rejects/log_*.py` for each compile error, `tests/golden` for a call's C++.
 - The runtime: `log.hpp`, `log.cpp`; `stderr()` with one write of a whole line, through one
-  function that the runtime's own stream will take over.
+  function.
 - `stdlib/_snakehead_log.py` and the twin: the functions, `Logger`, `Record`, `Sink`, `Text`,
   `Json`, `tee`, `pipe`, `Capture`, `configure`, `to`, `capture`, `enabled`.
 - `tests/cases/log_values.py` (every row of section 3, text and JSON; a list and an exception
   that hold themselves; ints of 30 and of 5,000 digits; a lone surrogate), `log_inject.py`
   (newlines, escape sequences and U+2028 in a message, a logger's name and a value: one line
-  each), `log_main_name.py` (the main module's name, as a file and as a package), `log_bind.py`
+  each), `tests/modules/log_names` (the main module's name), `log_bind.py`
   (with a `Logger` of a name whose level is lower than the module's),
   `log_levels.py` (prefixes, `configure`), `log_sinks.py` (a list's `append`, a lambda, a bound
   method, a def; a built-in sink called by the program's; `tee`; a sink that raises, one that
@@ -868,7 +872,7 @@ Each is useful alone and is tested against CPython on the same source.
   `logging.FileHandler` on it waits for `logging`.
 - `bench/log/`: section 9's figures, stored.
 
-**Step 2 (0.4).** `logging` (section 12). Spans, `traced`, `on_error`: the largest piece left, which nothing else of 0.3 needs. A `Record` has
+**Step 2 (0.4).** `logging` (section 12), spans, `traced`, `on_error`. A `Record` has
 the fields of a span already, empty, so no line changes its form.
 
 - `span`, `Span.set`, `current_span`, `parent=`, ids; `@log.traced` (waits on decorators of another

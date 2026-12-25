@@ -13,8 +13,8 @@
 // its exact sum (Shewchuk's partials, then its rounding correction).
 //
 // The int functions (factorial, gcd, lcm, isqrt, comb, perm) are written here, with CPython's
-// argument checks. Snakehead's ints are 64-bit: a result past that wraps modulo 2**64, as int
-// arithmetic does, where CPython gives a larger int (SPEC.md 8.1 items 11 and 20). An int passed where a float is
+// argument checks and results. With an int of a fixed size (--int) a result past it wraps, as int
+// arithmetic does there (SPEC.md 8.1 items 11 and 20). An int passed where a float is
 // taken is converted, as CPython converts it. Not yet: prod() and sumprod() (a result whose type
 // depends on the arguments': int or float).
 //
@@ -447,18 +447,18 @@ snakehead::Int factorial(snakehead::Int n);
 
 namespace snk::math {
 
-// L682: def _gcd2(a: int, b: int, /) -> int:
+// L684: def _gcd2(a: int, b: int, /) -> int:
 SNK_SMALL snakehead::Int _gcd2(snakehead::Int a, snakehead::Int b);
 
 }  // namespace snk::math
 
 export namespace snk::math {
 
-// L685: def gcd(*integers: int) -> int:
+// L687: def gcd(*integers: int) -> int:
 // Greatest Common Divisor.
 snakehead::Int gcd(snakehead::tuple_of<snakehead::Int> integers);
 
-// L694: def lcm(*integers: int) -> int:
+// L696: def lcm(*integers: int) -> int:
 // Least Common Multiple.
 snakehead::Int lcm(snakehead::tuple_of<snakehead::Int> integers);
 
@@ -466,7 +466,7 @@ snakehead::Int lcm(snakehead::tuple_of<snakehead::Int> integers);
 
 namespace snk::math {
 
-// L710: def _bit_length(n: int) -> int:
+// L712: def _bit_length(n: int) -> int:
 // n.bit_length() of an n >= 0.
 SNK_SMALL snakehead::Int _bit_length(snakehead::Int n);
 
@@ -474,11 +474,11 @@ SNK_SMALL snakehead::Int _bit_length(snakehead::Int n);
 
 export namespace snk::math {
 
-// L715: def isqrt(n: int, /) -> int:
+// L717: def isqrt(n: int, /) -> int:
 // Return the integer part of the square root of the input.
 snakehead::Int isqrt(snakehead::Int n);
 
-// L732: def comb(n: int, k: int, /) -> int:
+// L734: def comb(n: int, k: int, /) -> int:
 // Number of ways to choose k items from n items without repetition and without order.
 //
 // Evaluates to n! / (k! * (n - k)!) when k <= n and evaluates
@@ -492,7 +492,7 @@ snakehead::Int isqrt(snakehead::Int n);
 // Raises ValueError if either of the arguments are negative.
 snakehead::Int comb(snakehead::Int n, snakehead::Int k);
 
-// L783: def perm(n: int, k: int | None = None, /) -> int:
+// L785: def perm(n: int, k: int | None = None, /) -> int:
 // Number of ways to choose k items from n items without repetition and with order.
 //
 // Evaluates to n! / (n - k)! when k <= n and evaluates

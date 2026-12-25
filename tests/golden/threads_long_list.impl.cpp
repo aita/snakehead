@@ -174,8 +174,14 @@ void slices(snakehead::Int k)
     static constexpr snakehead::Function fn_{"slices", "threads_long_list.py", 62};
     SNK_FRAME(void);
     SNK_ENTER();
-    snakehead::list<Node*> mine = snakehead::load_global(::snk::threads_long_list::OWN)[k];
-    snakehead::list<std::pair<snakehead::Int, Node*>> pairs = snakehead::load_global(::snk::threads_long_list::PAIRS)[k];
+    // L64: mine = OWN[k]
+    snakehead::list<Node*> item_1 = snakehead::unfilled<snakehead::list<Node*>>();
+    SNK_REQUIRE(snakehead::load_global(::snk::threads_long_list::OWN).item(k, item_1), 64);
+    snakehead::list<Node*> mine = item_1;
+    // L65: pairs = PAIRS[k]
+    snakehead::list<std::pair<snakehead::Int, Node*>> item_2 = snakehead::unfilled<snakehead::list<std::pair<snakehead::Int, Node*>>>();
+    SNK_REQUIRE(snakehead::load_global(::snk::threads_long_list::PAIRS).item(k, item_2), 65);
+    snakehead::list<std::pair<snakehead::Int, Node*>> pairs = item_2;
     snakehead::Int total = 0;
     SNK_ROOTS(depth_.context(), snakehead::list<Node*>, snakehead::list<std::pair<snakehead::Int,
               Node*>>, snakehead::Int, snakehead::list<Node*>, snakehead::Int, Node*, Node*, Node*,
@@ -218,19 +224,24 @@ void slices(snakehead::Int k)
             snakehead::shadow::unroot<3>(snk_roots_);
             SNK_CHECK(72);
             // L73: mine[20:22] = [mine[21], mine[20], fresh(i)]
-            Node* tmp_1 = mine[21];
-            snakehead::shadow::root<6>(snk_roots_, tmp_1);
-            Node* tmp_2 = mine[20];
-            snakehead::shadow::root<7>(snk_roots_, tmp_2);
+            Node* item_3 = nullptr;
+            SNK_REQUIRE(mine.item(21, item_3), 73);
+            snakehead::shadow::root<6>(snk_roots_, item_3);
+            Node* item_4 = nullptr;
+            SNK_REQUIRE(mine.item(20, item_4), 73);
+            snakehead::shadow::root<7>(snk_roots_, item_4);
             Node* fresh_1 = ::snk::threads_long_list::fresh(snakehead::small(i));
             snakehead::shadow::root<8>(snk_roots_, fresh_1);
             SNK_CHECK(73);
-            mine.set_slice(20, 22, snakehead::list<Node*>{tmp_1, tmp_2, fresh_1});
+            mine.set_slice(20, 22, snakehead::list<Node*>{item_3, item_4, fresh_1});
             snakehead::shadow::unroot<8>(snk_roots_);
             snakehead::shadow::unroot<6>(snk_roots_);
             snakehead::shadow::unroot<7>(snk_roots_);
             SNK_CHECK(73);
-            Node* gone = mine[580];
+            // L75: gone = mine[580]
+            Node* item_5 = nullptr;
+            SNK_REQUIRE(mine.item(580, item_5), 75);
+            Node* gone = item_5;
             snakehead::shadow::root<9>(snk_roots_, gone);
             mine.set_slice(570, 590, mine.slice(570, 580) + mine.slice(581, 589));
             SNK_CHECK(76);
@@ -241,7 +252,10 @@ void slices(snakehead::Int k)
             snakehead::shadow::unroot<9>(snk_roots_);
             SNK_CHECK(78);
             snakehead::shadow::root<2>(snk_roots_, total += whole_2);
-            Node* last = mine[-1];
+            // L79: last = mine[-1]
+            Node* item_6 = nullptr;
+            SNK_REQUIRE(mine.item(-1, item_6), 79);
+            Node* last = item_6;
             snakehead::shadow::root<10>(snk_roots_, last);
             mine.erase_slice(-1, -61, -2);
             SNK_CHECK(80);
@@ -257,9 +271,9 @@ void slices(snakehead::Int k)
             // L83: [fresh(j) for j in range(len(mine[1::50]))]
             snakehead::Int snk_h_v_j_83_22_from_1 = snakehead::Int(0);
             snakehead::shadow::root<12>(snk_roots_, snk_h_v_j_83_22_from_1);
-            snakehead::list<Node*> tmp_3 = mine.slice(1, nullptr, 50);
+            snakehead::list<Node*> tmp_1 = mine.slice(1, nullptr, 50);
             SNK_CHECK(83);
-            snakehead::Int snk_h_v_j_83_22_to_1 = snakehead::len(tmp_3);
+            snakehead::Int snk_h_v_j_83_22_to_1 = snakehead::len(tmp_1);
             snakehead::shadow::root<13>(snk_roots_, snk_h_v_j_83_22_to_1);
             std::int64_t snk_h_v_j_83_22_a_1 = 0;
             std::int64_t snk_h_v_j_83_22_b_1 = 0;
@@ -320,7 +334,10 @@ void slices(snakehead::Int k)
                     mine.append(fresh_4);
                 }
             }
-            mine.remove(mine[7]);
+            // L86: mine.remove(mine[7])
+            Node* item_7 = nullptr;
+            SNK_REQUIRE(mine.item(7, item_7), 86);
+            mine.remove(item_7);
             SNK_CHECK(86);
             pairs.sort_by(lambda_closure_0{}, snakehead::mod64(i, 2) == 0);
             SNK_CHECK(88);
@@ -329,16 +346,19 @@ void slices(snakehead::Int k)
             SNK_CHECK(89);
             pairs.append(std::pair<snakehead::Int, Node*>{i, fresh_5});
             // L90: total += whole(pairs.pop(3)[1])
-            std::pair<snakehead::Int, Node*> tmp_4 = pairs.pop(3);
-            snakehead::shadow::root<16>(snk_roots_, tmp_4);
+            std::pair<snakehead::Int, Node*> tmp_2 = pairs.pop(3);
+            snakehead::shadow::root<16>(snk_roots_, tmp_2);
             SNK_CHECK(90);
-            snakehead::Int whole_4 = ::snk::threads_long_list::whole(std::get<1>(tmp_4));
-            snakehead::shadow::root<16>(snk_roots_, tmp_4);
+            snakehead::Int whole_4 = ::snk::threads_long_list::whole(std::get<1>(tmp_2));
+            snakehead::shadow::root<16>(snk_roots_, tmp_2);
             snakehead::shadow::unroot<16>(snk_roots_);
             SNK_CHECK(90);
             snakehead::shadow::root<2>(snk_roots_, total += whole_4);
             if (snakehead::mod64(i, 4) == 3) {
-                Node* kept = mine[-1];
+                // L92: kept = mine[-1]
+                Node* item_8 = nullptr;
+                SNK_REQUIRE(mine.item(-1, item_8), 92);
+                Node* kept = item_8;
                 snakehead::shadow::root<17>(snk_roots_, kept);
                 snakehead::list<Node*> again = mine.slice(0,
                                                           snakehead::int_constant<std::int64_t{9223372036854775807}>());
@@ -692,8 +712,9 @@ void main()
     snakehead::Int snk_u_3 = snakehead::len(tmp_1);
     snakehead::shadow::root<29>(snk_roots_, snk_u_3);
     snakehead::shadow::unroot<28>(snk_roots_);
-    snakehead::Int snk_u_4 = snakehead::load_global(::snk::threads_long_list::TOTAL)[0];
-    snakehead::shadow::root<30>(snk_roots_, snk_u_4);
+    snakehead::Int item_1{};
+    SNK_REQUIRE(snakehead::load_global(::snk::threads_long_list::TOTAL).item(0, item_1), 119);
+    snakehead::shadow::root<30>(snk_roots_, item_1);
     snakehead::list<snakehead::Int> snk_h_comp_119_49;
     snakehead::shadow::root<31>(snk_roots_, snk_h_comp_119_49);
     const bool snk_h_comp_119_49_own_1 = snk_h_comp_119_49.unshared();
@@ -708,12 +729,13 @@ void main()
                                      snakehead::Asked{snk_h_comp_119_49_own_1});
         }
     }
-    snakehead::print(snk_u_2, snk_u_3, snk_u_4, snk_h_comp_119_49);
+    snakehead::print(snk_u_2, snk_u_3, item_1, snk_h_comp_119_49);
+    snakehead::shadow::root<30>(snk_roots_, item_1);
     snakehead::shadow::root<31>(snk_roots_, snk_h_comp_119_49);
     snakehead::shadow::root<27>(snk_roots_, snk_u_2);
     snakehead::shadow::root<29>(snk_roots_, snk_u_3);
-    snakehead::shadow::root<30>(snk_roots_, snk_u_4);
     snakehead::shadow::unroot<31>(snk_roots_);
+    SNK_CHECK(119);
     snakehead::shadow::safe_point();
 }
 

@@ -67,6 +67,7 @@ void f(std::variant<snakehead::Int, std::monostate> a, std::variant<snakehead::I
     }
     snakehead::print(::snk::unpack_other_types::union_text_(a),
                      ::snk::unpack_other_types::union_text_(b));
+    SNK_CHECK(9);
     snakehead::shadow::safe_point();
     if (a.index() != 1 && b.index() != 1) {
         auto snk_held_1 = std::pair<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>{std::pair<snakehead::Int,
@@ -90,6 +91,7 @@ void f(std::variant<snakehead::Int, std::monostate> a, std::variant<snakehead::I
         snakehead::shadow::root<0>(snk_roots_, a);
         snakehead::shadow::root<1>(snk_roots_, b);
         snakehead::shadow::root<5>(snk_roots_, c);
+        SNK_CHECK(12);
         snakehead::shadow::safe_point();
     }
 }
@@ -110,6 +112,7 @@ SNK_SMALL A* g(A* p)
         snakehead::shadow::root<1>(snk_roots_, q);
         snakehead::print(snakehead::type_attr_name(snakehead::type_of(q)));
         snakehead::shadow::unroot<1>(snk_roots_);
+        SNK_CHECK(26);
         snakehead::shadow::safe_point();
     }
     return p;
@@ -133,16 +136,25 @@ void h(std::variant<snakehead::Int, snakehead::str> s, double x,
                                                          snk_h_unpacked39_11_1};
     }
     snakehead::print(n, *std::get_if<1>(&s));
+    SNK_CHECK(40);
     // L41: x, n = n, 7
     std::pair<snakehead::Int, snakehead::Int> values_2 = std::pair<snakehead::Int, snakehead::Int>{n,
                                                                                                    7};
     snakehead::Int snk_h_unpacked41_4_0 = values_2.first;
     n = values_2.second;
-    x = snakehead::to_float(snk_h_unpacked41_4_0);
+    // L41: x, n = n, 7
+    double value_1{};
+    SNK_REQUIRE(snakehead::to_float(snk_h_unpacked41_4_0, value_1), 41);
+    x = value_1;
     snakehead::print(x > 1, n);
-    auto [snk_h_unpacked43_4_0, t] = xs[0];
+    SNK_CHECK(42);
+    // L43: s, t = xs[0]
+    std::pair<snakehead::Int, snakehead::str> item_1{};
+    SNK_REQUIRE(xs.item(0, item_1), 43);
+    auto [snk_h_unpacked43_4_0, t] = item_1;
     s = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>, snk_h_unpacked43_4_0};
     snakehead::print(*std::get_if<0>(&s), t);
+    SNK_CHECK(44);
     auto [snk_h_unpacked45_4_0, snk_h_unpacked45_7_1] = std::pair<snakehead::str, std::pair<snakehead::Int, snakehead::Int>>{"k",
                                                                                                                              std::pair<snakehead::Int,
                                                                                                                              snakehead::Int>{n + 1, 2}};
@@ -151,8 +163,12 @@ void h(std::variant<snakehead::Int, snakehead::str> s, double x,
     std::pair<snakehead::Int, snakehead::Int> values_3 = snk_h_unpacked45_7_1;
     n = values_3.first;
     snakehead::Int snk_h_unpacked45_11_1 = values_3.second;
-    x = snakehead::to_float(snk_h_unpacked45_11_1);
+    // L45: s, (n, x) = "k", (n + 1, 2)
+    double value_2{};
+    SNK_REQUIRE(snakehead::to_float(snk_h_unpacked45_11_1, value_2), 45);
+    x = value_2;
     snakehead::print(*std::get_if<1>(&s), n, x == 2.0);
+    SNK_CHECK(46);
     if (s.index() == 1) {
         // L48: s, n = len(s), n
         std::pair<snakehead::Int, snakehead::Int> values_4 = std::pair<snakehead::Int, snakehead::Int>{snakehead::len(*std::get_if<1>(&s)),
@@ -162,6 +178,7 @@ void h(std::variant<snakehead::Int, snakehead::str> s, double x,
         s = std::variant<snakehead::Int, snakehead::str>{std::in_place_index<0>,
                                                          snk_h_unpacked48_8_0};
         snakehead::print(*std::get_if<0>(&s), n);
+        SNK_CHECK(49);
     }
 }
 
@@ -209,6 +226,7 @@ void snk_h_top()
     snakehead::shadow::root<3>(snk_roots_, snk_u_1);
     snakehead::shadow::unroot<1>(snk_roots_);
     snakehead::shadow::unroot<3>(snk_roots_);
+    SNK_CHECK(33);
     snakehead::shadow::safe_point();
     ::snk::unpack_other_types::h(std::variant<snakehead::Int,
                                  snakehead::str>{std::in_place_index<0>, 3}, 1.5,
@@ -238,6 +256,7 @@ void snk_h_top()
     }
     snakehead::print(::snk::unpack_other_types::union_text_(::snk::unpack_other_types::o),
                      ::snk::unpack_other_types::union_text_(::snk::unpack_other_types::w));
+    SNK_CHECK(58);
     snakehead::shadow::safe_point();
 }
 

@@ -32,7 +32,7 @@ NOTICES = (ROOT / "runtime" / "THIRD-PARTY-NOTICES.txt", ROOT / "formal" / "THIR
 # only, not the directories of inputs below them)
 TREES = ("backend", "bench", "compiler", "cpython-compat", "demos", "formal", "runtime", "stdlib", "tools")
 DRIVERS = (":(glob)tests/*.py", ":(glob)tests/parser/*.py")
-SKIP = ("tools/bench_drafts/", "runtime/native/hacl/")
+SKIP = ("tools/bench_drafts/", "runtime/native/hacl/", "compiler/python/base/hostio.pyi")  # (the last: as `snakehead stubgen` writes it)
 
 COMMENT = {
     ".py": ("# ", ""), ".pyi": ("# ", ""), ".sh": ("# ", ""),
@@ -44,11 +44,11 @@ COMMENT = {
 }
 
 OTHER = {
-    "compiler/lib/term/width_data.ml": "MIT AND Unicode-3.0",
+    "compiler/ocaml/src/term/width_data.ml": "MIT AND Unicode-3.0",
     "runtime/include/snakehead/core/unicode.hpp": "MIT AND Unicode-3.0",
     "runtime/src/core_unicode.cpp": "MIT AND Unicode-3.0",
     "runtime/src/core_number.cpp": "MIT AND PSF-2.0 AND BSL-1.0",   # (and MIT is fast_float's too)
-    "compiler/lib/formal/unicode_tables.ml": "MIT AND Unicode-3.0",
+    "compiler/ocaml/src/formal/unicode_tables.ml": "MIT AND Unicode-3.0",
     "bench/bintrees_gc/bintrees.py": "MIT AND BSD-3-Clause",
     "runtime/native/zlib_notice.inc": "Zlib",
     "runtime/native/sqlite3_notice.inc": "blessing",

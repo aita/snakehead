@@ -1,11 +1,12 @@
-# Build speed (planned)
+# Build speed
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-A design note, not a description of what is built: only S1, S2 and S3 are implemented (task B1,
-"Build profiles" under "Building and running", with its measurements below in S1; task B4, the
-interface and implementation units, under S2 and "The build cache"; task B3, the parallel
-build, under S3). The goal
+**Status: built in part** (checked 2026-12-25). Not built: S4, S5, S7, and of S6b the cache on disk and
+inference by component. Of S6a, a function does not keep its key: the call graph compares unformatted ones (`Callgraph.key`). What is built is described in [build.md](../build.md) and in
+[usage.md](../usage.md), "Build profiles"; where this note differs, they are right.
+
+The goal
 is **a snakehead build that is faster than Rust's** on the same
 code. This note measures where Snakehead stands, says where the time goes, and proposes the steps
 B0 to B8 with the questions Q1 to Q5, answered since
@@ -38,9 +39,10 @@ change.
 
 Measured on Linux (a 4-core cloud container), clang 18.1.3, Snakehead of the time, Rust
 1.97.0. The times are wall-clock seconds of a single run each. A Snakehead clean build includes the
-runtime module (about 13 s, once per build directory).
+runtime module (about 13 s, once per build directory). This is the state before the plan, and so is
+"today" in the rest of the note.
 
-| chain program | Snakehead today | Rust debug | Rust release |
+| chain program | Snakehead before the plan | Rust debug | Rust release |
 |---|---|---|---|
 | 100 modules, 9.5k lines: clean | 77 | 2.8 | 4.7 |
 | 100: function body edit | 1.2 | 0.50 | 4.9 |
@@ -117,8 +119,8 @@ imported BMIs already built):
 **5. The front end's quadratic part.** `perf` on `snakehead check` of the wide 400-module program
 puts the top samples in `Effects` (`e`, `st`: `callees_of`'s walk), `Hir.children`, `compare_val`,
 string building (`Buffer.add_string`, `CamlinternalFormat`: the keys `meth_key` and `func_key`
-are made with `Printf`), and hashing them. The cause is in `Effects.raises_and_faults`
-(`compiler/lib/semantic/effects.ml`, the recursion test before "the function values the program makes").
+are made with `Printf`), and hashing them. The cause was in `Effects.raises_and_faults`, now `raises_and_fails`
+(`compiler/ocaml/src/semantic/effects.ml`, the recursion test before "the function values the program makes").
 For every function and method, it walks the call graph again from that node with a fresh
 table. It also walks the body again (`callees_of (body_of x)`) at every node it visits. That is
 O(N × (N + total body size)) for N functions. The fixed points after it walk every body again
@@ -134,18 +136,16 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
 
 - `dev` compiles with `-O0 -g -DSNAKEHEAD_DEBUG` (the debug flags as today), and links with lld
   when it is found (`ld.lld` on Linux, `lld-link` with clang on Windows).
-- `release` is today's `-O2`, with the link-time optimisation SPEC.md 7.6 already says release
-  builds use (ThinLTO with clang, `/GL /LTCG` with MSVC; not built today).
+- `release` is `-O2` (`-O3` since, with clang and GCC), with the link-time optimisation SPEC.md 7.6
+  says release builds use (ThinLTO with clang, `/GL /LTCG` with MSVC).
 - The profile is one of the build's options, so it is part of every key and of
   `<program>.inputs`. The two profiles use separate directories (`<toolchain>-dev`,
   `<toolchain>-release`), so switching profiles does not throw either cache away.
 - `dev` is the default, and `--release` asks for the optimised build (decision 1).
-- A fault's location does not depend on optimisation: since (P1, "The frames of a
-  traceback") the frames come from constants the compiler writes, not from return addresses.
-  Until that lands, the check of the fault location runs in both profiles (corpus_test).
-  Run times are measured on `release`; the step-0 tool did not go through
+- A traceback's lines do not depend on optimisation: they are constants the compiler writes, not read
+  from return addresses. corpus_test checks them in both profiles. Run times are measured on `release`.
 - Estimate: a module compile drops from 0.70 to 0.43 s, and a link from 0.5 to 0.21 s.
-- **Built (B1).** As above, with a ThinLTO cache beside the executable (a release
+- **Built (B1).** As above, with a ThinLTO cache, now in the shared cache (a release
   link after an edit generated the whole runtime's code again, about 40% longer than
   with the cache). Measured in WSL2 (16 threads), clang 21.1.8 with ld.lld 21, median of three,
   seconds; "before" is the earlier build (`-O2 -g`, GNU ld):
@@ -193,7 +193,7 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
 - `Cppgen.Split` already makes this split for the header form, and the header form keeps
   member functions inside classes only to make them inline. In this form they move out like
   any other body: the split is `Split.split` with one more rule.
-- Only generic classes keep their members inside the class.
+- A generic class's members are defined after the class, in the same file, since an importer instantiates them.
 - **The key.**
   - The interface unit is keyed by its text and the interface units of its import closure. A
     method edit does not change it, so its BMI is not rebuilt.
@@ -331,7 +331,7 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
 - The critical path is the deepest chain of `precompile` jobs. A BMI without bodies (S2) is
   smaller, and so is its import chain. In the chain program that path is 400 deep, which is the
   case that needs S5 or S7 to beat Rust's clean build.
-- **Built (B3).** As above (`compiler/lib/driver/jobs.ml`), with these details:
+- **Built (B3).** As above (`compiler/ocaml/src/driver/jobs.ml`), with these details:
   - **The jobs.** A unit's compile is one job, or with clang a module interface's two:
     `--precompile` (the BMI, which importers wait for) and `-c` from the BMI (the object).
     The runtime's units are jobs of the same graph, so the program's modules start once
@@ -463,8 +463,7 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
     independent of where a function is: a line moved above `tests/cases/closures.py` used to
     change 16 functions' digests and rename 30 closure entries, and now changes none. The
     change is described under "Timings". The cache itself (the disk state, cross-module
-    relinking, the facts-read record, inference per component) is not built; it is the next
-    part of B6, discussed.
+    relinking, inference per component) is not built.
   - **Built (B6, part 2).** The key plan (the "plan" stage: the keys and what is up
     to date) recomputed each unit's *whole* import closure, and each interface unit's digest
     for every (unit, imported unit) pair, on every build, and re-read the runtime's newest
@@ -500,7 +499,7 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
     built. Keying a lowering cache on the interface summaries alone would be unsound: the
     summaries leave out the recursion and safe-point facts (`counts_func`, `polls_at_entry_*`)
     and the unset facts that lowering reads, so a change there would not invalidate the
-    module. It needs the facts-read record (point 2) before it can be safe.
+    module. It needs the facts-read record (part 3, below) before it can be safe.
   - **Built (B6, part 3).** The facts-read record itself: `Semantic.Facts` records,
     per function, method and class, each whole-program fact its lowering read and the value it
     read (the recursion/counts/safe-point facts, raises and fails of callees, a loop's poll, a
@@ -520,7 +519,7 @@ the C++ path. Step S7 is a direction, decided only if S1 to S6 fall short.
     is not enabled: its key also needs a resolver that re-derives each recorded value from the
     freshly checked program without lowering, and the record does not yet cover
     `Cpp_shape`'s rebound-variable facts, constants, `Effects.runtime_text` or reflection.
-    Those and the cache format are the next part;.
+    Those and the cache's format are not built.
   - **Where an edit's time goes now** (Windows, clang 18.1.7, `tools/buildbench.py --generate`
     wide 100 modules, default jobs, `build --timings`; one run): an edit that compiles one
     implementation unit takes 1.35 s. The front end is 0.52 s (parse 0.16, check 0.05,
@@ -602,8 +601,7 @@ The questions this note asked, answered one by one:
    falling back to the platform's linker with a one-line note. MSVC builds keep `link.exe`, with
    `/INCREMENTAL` in `dev`. Amended after B1's measurement: clang's `dev` builds
    on Windows link with `link.exe`, incremental (lld-link writing a PDB was slower), and lld-link
-   links its `release` builds, for ThinLTO; Linux uses lld in both profiles. The two MSVC
-   fault-line differences B1 found ("Build profiles") are accepted until P1.
+   links its `release` builds, for ThinLTO; Linux uses lld in both profiles.
 4. **S6b keeps its state in a cache on disk**, not first in a resident process: separate
    `snakehead build` runs share it. S6b above says what the cache holds and how it is keyed. A
    resident `snakehead watch` may come later on top of it.
@@ -611,7 +609,8 @@ The questions this note asked, answered one by one:
    and a method body edit under 1 s on the 400-module chain and wide programs, `dev` profile,
    faster than Rust's debug build on the same machine) are a release criterion of the compiled
    export. The clean build is a goal, not a criterion, until S5 or S7 is
-   decided.
+   decided. The last measurement of the 400-module programs (B4b, under S2) has about 5 s for an edit:
+   not met then.
 
 ## Limits of this note
 
