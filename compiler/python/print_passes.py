@@ -13,19 +13,12 @@ from __future__ import annotations
 import sys
 from time import perf_counter
 
-import cpython_warnings
-import ctxmgr
-import decorate
-import dynamic
-import mangle
-import suspend
-import threads
-import walrus
-from ast_text import read_module, write_module
-from ast_walk import blocks, contains_yield, yield_in_cleanup
-from hostio import read_text, write_text
-from image import NotPorted
-from pyast import ClassDef, FunctionDef, SourceError, Stmt
+from base.hostio import read_text, write_text
+from base.not_ported import NotPorted
+from syntax import cpython_warnings, ctxmgr, decorate, dynamic, mangle, suspend, threads, walrus
+from syntax.ast_text import read_module, write_module
+from syntax.ast_walk import blocks, contains_yield, yield_in_cleanup
+from syntax.pyast import ClassDef, FunctionDef, SourceError, Stmt
 
 PASSES = ["cpython_warnings", "walrus", "suspend", "ctxmgr", "threads", "decorate", "mangle", "dynamic"]
 

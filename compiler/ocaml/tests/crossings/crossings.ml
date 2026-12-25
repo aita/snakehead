@@ -1,7 +1,7 @@
 (* SPDX-License-Identifier: MIT *)
 (* Writes a program's environment and what one part of the checker of bodies asks the others
    (docs/design/self-hosting-checker.md, "The contract"; the form: docs/design/checker-replay.md), for the port of that part
-   to be run against (compiler/python/check_replay.py).
+   to be run against (compiler/python/semantic/check_replay.py).
 
      crossings PART LIST     lines "SOURCE OUTPUT". PART: match, statements, expressions, calls, or none (the
                              environment alone) *)

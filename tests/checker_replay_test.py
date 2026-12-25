@@ -2,7 +2,7 @@
 """The ports of parts of the checker of bodies, each run without the others (docs/design/checker-replay.md):
 compiler/ocaml/tests/crossings writes what the compiler's part was asked on the test programs, what it asked the others and what they
 answered, and the port (compiler/python/run_replay.py) must ask the same and give the same HIR, or the same error, and leave the
-same state. Now: match statements (compiler/python/check_match.py), on every program with one and on those below.
+same state. Now: match statements (compiler/python/semantic/check_match.py), on every program with one and on those below.
 
     python tests/checker_replay_test.py                # the port under CPython
     python tests/checker_replay_test.py --compiled     # and compiled by Snakehead (the release profile)

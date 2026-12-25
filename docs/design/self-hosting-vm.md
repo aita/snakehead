@@ -14,7 +14,7 @@ and the host glue (`host_glue.ml`) are left out: no document describes them.
 
 ## Where it stands
 
-`compiler/python/vmgen.py` made 871 of 913 documents' images when this was measured, each byte for byte the OCaml's, under
+`compiler/python/vm/vmgen.py` made 871 of 913 documents' images when this was measured, each byte for byte the OCaml's, under
 CPython and compiled (`tests/selfhost_vm_same.txt` lists 1,199 programs now). Of the other 42 it refused 35 for a host
 (the glue of `host_glue.ml`; the OCaml refuses some of these too), 4 for `reflect.fields()`, whose record classes no
 document describes, and 3 as the OCaml does.
@@ -51,7 +51,7 @@ tests another, and `is` between two lists.
 | `vm_dyn.py`, `vm_natives.py` | the `Dyn` arms, `view_*`, `adict_view`, `bytes_native`, `type_ref`, `hash_of`, `flag_members`, the jobs, `Reflect`; the natives are in `vm_native_table.py`, which `tools/natives.py` writes from `compiler/ocaml/src/vm/natives.def` | what the VM does as dynamic code does: sets, dicts of other keys, views; and `bytes`, type objects, Flags, jobs, reflection |
 | `defassign.py` | `semantic/defassign.ml` | dynamic code's locals that may be read before they are assigned (the checker's own run is not in the document) |
 | `vm_class.py` | `emit_class`, `compile_dc_init`, `class_fields`, `tag_value` | the classes' records |
-| `vmgen.py` | `compile`, the instances' queue | the program, and `main()`: documents in, images out |
+| `vmgen.py`, `run_vmgen.py` | `compile`, the instances' queue | the program; documents in, images out |
 
 - **State** is one object (`Gen`) passed on, where the OCaml has references at the top level (`img`, `cur_self`,
   `pending_instances`): a program's run must not see another's, and a module cannot assign another's variable.

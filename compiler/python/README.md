@@ -12,20 +12,25 @@ The OCaml compiler stays as the reference. Its lowering to C++ stays too, at lea
 
 ## What is ported
 
-| Part | Main files | In OCaml |
+The directories are named as those of `compiler/ocaml/src/`. Each uses only itself and those above it, but for `cpp/`, which uses `base/` alone:
+
+| Directory | What | In OCaml |
 |---|---|---|
-| The lexer | `lexer.py` | `syntax/lexer.ml` |
-| The passes over the syntax tree, right after the parse | `print_passes.py` runs them | `syntax/`, `semantic/` |
-| Of the checker: constant folding, ranges, operations on types, `match` | `folding.py`, `ranges.py`, `range_walk.py`, `type_ops.py`, `check_match.py` | `semantic/` |
-| Exceptions and allocations of each function | `effects.py`, `allocations.py`, `claims.py` | `semantic/effects.ml` |
-| The analyses over the whole program | `print_analyses.py` runs them | `semantic/` |
-| The code of the register VM | `vmgen.py`, `vm_*.py` | `vm/vmgen.ml` |
-| The C++ tree's printer, and its files | `cpp.py`, `emit.py`, `split.py`, `cycle_unit.py`, `generate.py` | `cpp/` |
+| `base/` | characters, MD5, JSON, files (host functions, `hostio.hpp`) | |
+| `syntax/` | the lexer; the syntax tree and the passes over it, right after the parse | `syntax/`, `semantic/dynamic.ml` |
+| `hir/` | the HIR and its reader, types, constant folding, the call graph | `hir/`, `hirjson/`, `semantic/` |
+| `semantic/` | of the checker, `match` statements and ranges; exceptions and allocations of each function (`effects.py`, `allocations.py`, `claims.py`); the analyses over the whole program | `semantic/` |
+| `vm/` | the code of the register VM | `vm/vmgen.ml` |
+| `cpp/` | the C++ tree's printer, and its files | `cpp/` |
+
+The programs are beside them, since CPython and Snakehead look for modules from the first program's directory: each runs some of the
+ports for a test. `run_vmgen.py` makes the VM's images, `print_cpp.py` the C++, `print_passes.py` and `print_tokens.py` run what is in `syntax/`,
+`check_effects.py`, `print_analyses.py`, `print_checker_parts.py` and `run_replay.py` what is in `hir/` and `semantic/`.
 
 Not ported: the parser, the rest of the checker, the relations between values, the rewrites of the HIR (`opt/`), the
 lowering of the HIR to the C++ tree (`lower/`), the VM's glue for hosts, the formatter and the driver.
 
-`vm_native_table.py` and `c_macros.py` are written by `tools/natives.py` and `tools/gen_c_macros.sh`. Do not edit them, and do
+`vm/vm_native_table.py` and `semantic/c_macros.py` are written by `tools/natives.py` and `tools/gen_c_macros.sh`. Do not edit them, and do
 not run `snakehead fmt` on this directory.
 
 ## Tests

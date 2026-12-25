@@ -32,7 +32,7 @@ NOTICES = (ROOT / "runtime" / "THIRD-PARTY-NOTICES.txt", ROOT / "formal" / "THIR
 # only, not the directories of inputs below them)
 TREES = ("backend", "bench", "compiler", "cpython-compat", "demos", "formal", "runtime", "stdlib", "tools")
 DRIVERS = (":(glob)tests/*.py", ":(glob)tests/parser/*.py")
-SKIP = ("tools/bench_drafts/", "runtime/native/hacl/")
+SKIP = ("tools/bench_drafts/", "runtime/native/hacl/", "compiler/python/base/hostio.pyi")  # (the last: as `snakehead stubgen` writes it)
 
 COMMENT = {
     ".py": ("# ", ""), ".pyi": ("# ", ""), ".sh": ("# ", ""),

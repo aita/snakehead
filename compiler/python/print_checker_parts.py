@@ -11,11 +11,11 @@ from __future__ import annotations
 
 import sys
 
-import jobs_check
-import type_ops
-from folding import Folded, Folding, Ints
-from format_parse import Argument, Conversion, End, FormatError, Lookup, Percent, Template, Text, spec_error
-from hir import (
+from base.hostio import read_text, write_text
+from base.json_value import parse
+from hir import type_ops
+from hir.folding import Folded, Folding, Ints
+from hir.hir import (
     Arith,
     Cls,
     ConstRef,
@@ -55,15 +55,15 @@ from hir import (
     stmt_exprs,
     sub_blocks,
 )
-from hir_json import read_document
-from hostio import read_text, write_text
-from jobs_check import JobError, check_job
-from json_value import parse
-from pyast import Loc, SourceError
-from range_walk import Analysis, Info
-from ranges import NEG_INF, POS_INF, Bound, Range, Ranges, fin, show_bound
-from type_names import ty_name
-from type_ops import OneOf, Ordered, Types, Unifier, Upper, is_plain, maybe_item
+from hir.hir_json import read_document
+from hir.type_names import ty_name
+from hir.type_ops import OneOf, Ordered, Types, Unifier, Upper, is_plain, maybe_item
+from semantic import jobs_check
+from semantic.format_parse import Argument, Conversion, End, FormatError, Lookup, Percent, Template, Text, spec_error
+from semantic.jobs_check import JobError, check_job
+from semantic.range_walk import Analysis, Info
+from semantic.ranges import NEG_INF, POS_INF, Bound, Range, Ranges, fin, show_bound
+from syntax.pyast import Loc, SourceError
 
 
 def number(n: int | None) -> str:

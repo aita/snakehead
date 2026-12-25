@@ -347,5 +347,5 @@ gives one of the runs the program had:
 ## Left
 
 - `str` literals of more than 64 bytes are made at each evaluation.
-- The port of the VM's generator (`compiler/python/vmgen.py`) is compared with `snakehead vm --no-opt`: the stage itself
+- The port of the VM's generator (`compiler/python/vm/vmgen.py`) is compared with `snakehead vm --no-opt`: the stage itself
   is not ported.

@@ -15,12 +15,16 @@ from __future__ import annotations
 import sys
 from collections.abc import Callable
 
-import cpp_shape
-import unset
-from allocations import Allocations, describe
-from callgraph import func_id, func_key, meth_id, meth_key
-from claims import Claims
-from cpp_place import (
+from base.hostio import read_text, write_text
+from base.json_value import parse
+from hir.callgraph import func_id, func_key, meth_id, meth_key
+from hir.hidden import hidden, holds_operand, is_hidden, is_made
+from hir.hir import Cls, Const, Expr, Func, Meth, Module, Param, Program, Stmt, Var, children, stmt_exprs, sub_blocks
+from hir.hir_json import read_document
+from semantic import cpp_shape, unset
+from semantic.allocations import Allocations, describe
+from semantic.claims import Claims
+from semantic.cpp_place import (
     ClassOrder,
     GeneratorOrder,
     Place,
@@ -33,24 +37,19 @@ from cpp_place import (
     place_params,
     unique_generator_locals,
 )
-from cpp_shape import Shape
-from effects import FOLDING, Effects
-from escape import Escape
-from hashed_keys import HashedClasses, HashedTypes
-from hidden import hidden, holds_operand, is_hidden, is_made
-from hir import Cls, Const, Expr, Func, Meth, Module, Param, Program, Stmt, Var, children, stmt_exprs, sub_blocks
-from hir_json import read_document
-from hostio import read_text, write_text
-from instances import Instances
-from json_value import parse
-from levels import Levels
-from may_differ import MayDiffer
-from names import cpp, escape, join, reserved, type_cpp
-from pyast import SourceError
-from ranges import Ranges
-from restrictions import PrivateNames, Restrictions
-from small import Small
-from unset import ProtocolReads, Unset
+from semantic.cpp_shape import Shape
+from semantic.effects import FOLDING, Effects
+from semantic.escape import Escape
+from semantic.hashed_keys import HashedClasses, HashedTypes
+from semantic.instances import Instances
+from semantic.levels import Levels
+from semantic.may_differ import MayDiffer
+from semantic.names import cpp, escape, join, reserved, type_cpp
+from semantic.ranges import Ranges
+from semantic.restrictions import PrivateNames, Restrictions
+from semantic.small import Small
+from semantic.unset import ProtocolReads, Unset
+from syntax.pyast import SourceError
 
 LEVELS = ["pure", "ordered", "heap"]
 
