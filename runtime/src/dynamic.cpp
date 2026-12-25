@@ -7328,7 +7328,7 @@ Any getattr_of(const Site& s, Any o)
     // a class attribute of the class seen last, of an object without attributes of its own
     if (const Answer* const a = s.last.load(std::memory_order_acquire); a->type == o.type() && a->global != nullptr) [[likely]]
         if (const Any* const own = extras_at(a, o); own == nullptr || load(*own).is_none()) [[likely]]
-            return load(*a->global);
+            return load_global(*a->global);
     return getattr_by_answer(s, o);
 }
 
