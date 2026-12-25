@@ -84,6 +84,8 @@ import snakehead;
 #define NOMINMAX
 #endif
 #include <windows.h>
+// (excpt.h, through it, defines exception_code as _exception_code: the runtime's keeps its name)
+#undef exception_code
 #define SNAKEHEAD_VM_BACKSLASH true
 #else
 #include <fcntl.h>
