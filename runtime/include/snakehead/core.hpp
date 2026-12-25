@@ -1306,6 +1306,31 @@ SNAKEHEAD_INLINE void store(const snakehead::gc::Ref<H>& holder, F& f, V&& v) no
     store(static_cast<const H*>(static_cast<H*>(holder)), f, std::forward<V>(v));
 }
 #endif
+// A store into a field of an object that the compiler proved no other thread reaches (its pass Thread_types): the barrier of the
+// thread's own mark, and nothing asked.
+template <class T>
+SNAKEHEAD_INLINE void store_own(T& f, std::type_identity_t<T> v) noexcept
+{
+    (void)detail::only_shaded(v);
+    f = std::move(v);
+}
+template <class T>
+SNAKEHEAD_INLINE void store_own(snakehead::gc::Ref<T>& f, std::type_identity_t<T>* v) noexcept
+{
+    static_assert(sizeof(f) == sizeof(T*));
+    (void)detail::only_shaded(v);
+    reinterpret_cast<T*&>(f) = v;
+}
+namespace detail {
+[[noreturn]] void shared_against_proof(snakehead::gc::Object* o) noexcept;   // core.cpp
+}
+// The type of such a class: a promotion of an object of it would let two threads at plain fields, and is the fatal error
+// instead, in every build (the proof has a hole then).
+constexpr GcType never_shared(GcType type)
+{
+    type.on_share = &detail::shared_against_proof;
+    return type;
+}
 template <class T>
 SNAKEHEAD_INLINE T load_global(const T& f) noexcept
 {
