@@ -74,6 +74,14 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
     code cannot skip the `__init__` (`T* x = snakehead::make<T>();` does not compile). A script
     class deriving from a host class is allocated with the host class's default constructor
     (its `super().__init__()` takes no arguments) and runs its own `__init__` as `init_`.
+  - An ordinary class is held by value too where nothing in the program can tell its objects from copies of them
+    (docs/design/value-classes.md): its `__init__` only copies its parameters into fields of their names, all of them
+    values; it has no base, subclass or decorator; no field is assigned later; nothing compares its objects by identity or
+    looks for one in a container, shows their default text or takes one as an `Any`, an `object` or a dict's key. It may have
+    32 bytes, or 64 where only locals and parameters hold its objects. `snakehead check --values` lists each class with what became
+    of it and why, and so does `snakehead build --explain`. Only the speed differs: a store added anywhere makes such a class an
+    object again. One that must stay a value is written `@dataclass(frozen=True)`, for which the store is an error. Not in a program with a
+    host, dynamic code or threads, nor in `stdlib/`, nor on the VM.
 - An override may have another signature than its base's, where mypy takes it: a result of a
   subclass or of one member of the base's union (`-> "B"` under `-> "A"`), parameters of wider types,
   and more parameters, with defaults. C++ needs one signature for a virtual function, so such an

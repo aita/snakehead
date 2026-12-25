@@ -1,0 +1,39 @@
+Stored.__init__: noraise; noalloc
+Counted.__init__: noraise; noalloc
+Looped.__init__: noraise; noalloc
+Unpacked.__init__: noraise; noalloc
+ByField.__init__: noraise; noalloc
+Holds.__init__: noraise; noalloc
+Same.__init__: noraise; noalloc
+InList.__init__: noraise; noalloc
+NeverEqual.__init__: noraise; noalloc
+NeverEqual.__eq__: noraise; noalloc
+NeverEqual.__hash__: noraise; noalloc
+Lists.__init__: noraise; noalloc
+Lists.__eq__: noraise; noalloc
+Key.__init__: noraise; noalloc
+Member.__init__: noraise; noalloc
+Seen.__init__: noraise; noalloc
+Anything.__init__: noraise; noalloc
+Generic1.__init__: noraise; noalloc
+Typed.__init__: noraise; noalloc
+SetByName.__init__: noraise; noalloc
+Made.__init__: noraise; noalloc
+Base.__init__: noraise; noalloc
+Base.who: noraise; noalloc
+Below.who: noraise; noalloc
+Self1.__init__: noraise; noalloc
+Self1.grow: noraise; may allocate: line 134 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+Aliased.__init__: noraise; noalloc
+Aliased.grow: noraise; may allocate: line 144 makes an int that has no range (`me.x` is a field of plain int), which may be a big int, which allocates
+Next.__init__: noraise; noalloc
+Text.__init__: noraise; noalloc
+pick: noraise; noalloc
+set_x: noraise; noalloc
+each: noraise; may allocate: line 166 is a generator, whose call allocates its frame
+named: noraise; noalloc
+through: noraise; noalloc
+main: may raise ValueError, KeyError, AttributeError; may allocate: line 186 creates a generator, which allocates its frame
+$init: may raise ValueError, KeyError, AttributeError; may allocate: line 262 calls main, which creates a generator, which allocates its frame (line 186)
+$start: may raise ValueError, KeyError, AttributeError; may allocate: line 262 calls $init, which calls main, which creates a generator, which allocates its frame (line 186)
+lambda (line 241): noraise; may allocate: line 241 allocates a Made object (it escapes: returned at line 241)

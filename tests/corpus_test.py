@@ -114,6 +114,9 @@ from oracle import require_oracle
 from reports import first_difference, has_report, normalize
 
 ROOT = Path(__file__).resolve().parent.parent
+# an ordinary class chosen to be held by value with which the program then does not check is the compiler's
+# fault (docs/design/value-classes.md); a build falls back to objects
+os.environ.setdefault("SNAKEHEAD_VALUE_CLASSES", "check")
 BUILD = ROOT / "build" / "corpus"
 
 # (name, the file CPython runs, the file Snakehead builds, arguments). A file under a

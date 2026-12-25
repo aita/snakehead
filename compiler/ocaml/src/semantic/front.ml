@@ -3008,12 +3008,12 @@ and load_program_once ~again ~project source : program =
   (* type inference fills the hints the program leaves out (Infer); the checker then checks the
      filled trees as if the hints were written *)
   Implicit.join_any := Hashtbl.length Types.mixed_mods > 0;
-  let snapshot = (!next_id, !next_site, Context.pctx.var_count, Context.pctx.generic_count) in
+  let snapshot = ref (!next_id, !next_site, Context.pctx.var_count, Context.pctx.generic_count) in
   let fresh = ref true in
   let reset_check () =
     (* each run of the checker starts from the state a first run starts from *)
     if not !fresh then begin
-      let id, site, vars, gens = snapshot in
+      let id, site, vars, gens = !snapshot in
       next_id := id; next_site := site; Context.pctx.var_count <- vars; Context.pctx.generic_count <- gens;
       Context.pctx.instances <- []; Hashtbl.reset Context.pctx.stmt_ids; Hashtbl.reset Context.pctx.module_globals;
       Hashtbl.reset mod_private; Hashtbl.reset nt_order_used; Hashtbl.reset protocol_tvars; Hashtbl.reset pattern_fields; Hashtbl.reset Context.erased; Hashtbl.reset Context.mod_inits;
@@ -3119,19 +3119,51 @@ and load_program_once ~again ~project source : program =
       List.filter_map (fun (s : A.stmt) -> match s.s with
           | A.FunctionDef f when List.mem s.sloc inferred.dropped -> Some (u.py ^ "." ^ f.fname)
           | _ -> None) u.ast.body) units in
+  (* the ordinary classes held by value: none in the first check, which finds them (Value_classes) *)
+  let by_value = ref [] in
+  let tree (u : Infer.unit_in) = Value_classes.rewrite !by_value { cname = u.cname; ast = Infer.apply inferred u } in
   (* a function whose hints have several forms is written in its first; where the checker
      rejects it inside the function, in the next *)
   let rec attempt () =
-    try check_all ~dropped (List.map (Infer.apply inferred) units)
+    try check_all ~dropped (List.map tree units)
     with Syntax.Diag.Error (l, _) as ex ->
       if Infer.retry_at inferred ~file:!Syntax.Diag.file l then attempt () else raise ex in
-  let modules = Syntax.Timing.phase "check" attempt in
-  type_only_guards (List.combine st.order modules);
-  if cycles <> [] then Syntax.Timing.phase "cycle guards" (fun () -> cycle_guards st cycles (List.combine st.order modules));
-  let root_m = List.nth modules (List.length modules - 1) in
-  let p = { name = prog_name; root = root_m; modules } in
-  Hold.program p;
-  Syntax.Timing.phase "analyses" (fun () -> Passes.analyse ~trial:!Anys.trial p);
+  let checked () =
+    let modules = Syntax.Timing.phase "check" attempt in
+    type_only_guards (List.combine st.order modules);
+    if cycles <> [] then Syntax.Timing.phase "cycle guards" (fun () -> cycle_guards st cycles (List.combine st.order modules));
+    let p = { name = prog_name; root = List.nth modules (List.length modules - 1); modules } in
+    Hold.program p;
+    Syntax.Timing.phase "analyses" (fun () -> Passes.analyse ~trial:!Anys.trial p);
+    p in
+  let p = checked () in
+  let seen_whole = !Value_classes.enabled && Value_classes.setting () <> Some "off" && (not !Anys.trial) && (not (Project.has_host project))
+                   && project.register = Project.Reg_none && not !Syntax.Threads.on
+                   && Hashtbl.length Types.dynamic_mods = 0 && Hashtbl.length Types.mixed_mods = 0 in
+  Value_classes.report := [];
+  let p =
+    if not seen_whole then p
+    else match Syntax.Timing.phase "value classes" (fun () ->
+        Value_classes.choose p (List.map (fun (u : unit_) -> { Value_classes.cname = u.cname; ast = u.ast }) st.order)) with
+      | [] -> p
+      | names ->
+        (* checked again with them; what the program is warned for is the first check's *)
+        let warnings = !Syntax.Diag.warnings and file = !Syntax.Diag.file in
+        let checked_with names =
+          by_value := names;
+          (* (numbered on from the check before: the analyses keep tables by these numbers) *)
+          let _, _, _, gens = !snapshot in
+          snapshot := (!next_id, !next_site, Context.pctx.var_count, gens);
+          checked () in
+        let p = match checked_with names with
+          | p -> p
+          | exception ((Syntax.Diag.Error _ | Failure _) as e) when Value_classes.setting () <> Some "check" ->
+            Value_classes.gave_up (match e with Syntax.Diag.Error (_, m) | Failure m -> m | _ -> "");
+            Syntax.Diag.file := file;
+            checked_with [] in
+        Syntax.Diag.warnings := warnings;
+        p in
+  let root_m = p.root in
   Anys.finish_run ();
   enter_mod root_m.mod_name;
   p

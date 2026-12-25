@@ -2,7 +2,8 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: proposed** (2026-12-25). For 0.4 (SPEC.md section 10, item 2).
+**Status: built** (2026-12-25), but for an `__init__` that computes. For 0.4 (SPEC.md section 10, item 2).
+The compiler's part is `compiler/ocaml/src/semantic/value_classes.ml`.
 
 A frozen dataclass whose fields are all values (ints, floats, bools, plain Enum members, fixed widths, other such classes) is a C++
 struct held by value. The same class written with an `__init__` is an object on the heap, though nothing may tell the two apart.
@@ -14,7 +15,7 @@ struct held by value. The same class written with an `__init__` is an object on 
 | ordinary, with hints | 171.7M | 0.36 s |
 | ordinary, without | 174.6M | 0.41 s |
 
-The compiler shall see that nothing tells them apart, and hold such a class by value.
+The compiler sees that nothing tells them apart, and holds such a class by value: all three rows then take 86.7M.
 
 ## How it is decided
 
@@ -54,9 +55,10 @@ outside `__init__` in the repository's programs 389 only copy, 8 rename and 255 
 
 ## What may be done with an object
 
-Allowed: made by its class; held by a local, a parameter, a result, a module variable, a field, an element of a `list` or an item of a
-tuple; a field read; a method of the class called (its operators and its own `==` among them); tested for None; `list` display, `append`,
-`xs[i]`, `xs[i] = v`, `len(xs)`, `for v in xs`.
+Allowed: made by its class; held by a local, a parameter, a result, a module variable, a field, an element of a `list`, an item of a
+tuple or a value of a dict; a field read; a method of the class called (its operators and its own `==` among them); tested for None,
+and read again after that test; lists and dicts of them built, indexed, stored into, sliced, copied, grown, shrunk, reversed, joined
+and iterated (`enumerate`, `zip`, `reversed`, `map`, `filter`); `sort`, `sorted`, `min` and `max` with a `key=`; shown, where the class has a `__repr__`.
 
 Everything else drops the class. What that covers, by name:
 
@@ -90,9 +92,12 @@ only gives back objects it was given takes 1.6 to 1.8 times as long.
 
 - **Which programs are accepted.** The first check decides. For `@noalloc` making such an object counts as an allocation, although it is none:
   a store added in one module must not make a claim in another fail.
+- **Errors**. `v.x` of a `C | None` that is None again since its test was a TypeError where C is held by value; it is CPython's
+  AttributeError now, for a frozen dataclass too.
 - **Output**, tracebacks included. `__init__` cannot raise, so no traceback has a line for it. The depth at which `RecursionError` comes may differ, as it may
   by inlining (docs/differences.md has it).
-- **The VM**, which keeps objects: the walk is not run for an image. `snakehead hir` writes what the first check found.
+- **The VM**, which keeps objects: the walk is not run for an image. Only `build` and `run` hold a class so; `check`, `hir` and `cpp`,
+  which do not know whether a host will use the program, show and write what the first check found.
 - **The port** (`compiler/python`) reads the HIR and the C++ tree; it needs nothing.
 
 Memory does: a list of a million references to one object is a million copies.
@@ -104,21 +109,21 @@ Memory does: a list of a million references to one object is a million copies.
 ```
 app.py:12: Vec is held by value (24 bytes)
 app.py:40: Body is an object: a field is assigned outside __init__ (app.py:77)
-app.py:60: Key is an object: it is compared by identity, by `in` (app.py:91)
+app.py:60: Key is an object: a built-in that may show its identity takes it (app.py:91)
 ```
 
 `snakehead build --explain` prints the same lines. A class that must stay a value is written `@dataclass(frozen=True)`: then a store
-is an error and not a loss of speed. The documentation says so where it tells of speed.
+is an error and not a loss of speed ([classes.md](../classes.md) says so).
 
 ## Cost
 
-A program with a class left after step 2 is checked twice, others are not; to be measured on `compiler/python/print_cpp.py`, with 1.05 times today's
-front end as the bound for programs without such classes. An edit in one module can change how a class of another is held, and so recompile its
+A program with a class left after step 2 is checked twice: aobench's front end takes 0.12 s for 0.08. Others are not: the walk over
+`compiler/python/print_cpp.py`, which keeps none, is not to be seen in 0.66 s. An edit in one module can change how a class of another is held, and so recompile its
 users, as any change of a class's layout does. In the dev profile the classes are held as in release: what is tested is what ships.
 
 ## Tests
 
-- `tests/cases/value_classes.py`: each allowed use; aobench's four classes as ordinary ones.
-- `tests/cases/value_classes_kept.py`: one class for each row of the lists above, where a value would print something else than CPython.
-- `tests/checks/`: the report, with every reason.
-- The corpus with `SNAKEHEAD_VALUE_CLASSES=check`, and with `--stress`.
+- `tests/cases/value_classes.py`: the allowed uses. `tests/cases/value_classes_kept.py`: a class for each use that needs an object, where a
+  value would print something else than CPython.
+- `tests/checks/values`: the report of both.
+- `corpus_test.py` and `expect_test.py` build with `SNAKEHEAD_VALUE_CLASSES=check`: 85 classes of the test programs are values.

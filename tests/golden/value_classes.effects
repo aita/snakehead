@@ -1,0 +1,40 @@
+[../../stdlib/math.py]
+sqrt: may raise ValueError, OverflowError; noalloc
+$init: may raise ValueError; noalloc
+[value_classes.py]
+Vec.__init__: noraise; noalloc
+Vec.__add__: noraise; may allocate: line 18 allocates a Vec object (it escapes: returned at line 18)
+Vec.__neg__: noraise; may allocate: line 21 allocates a Vec object (it escapes: returned at line 21)
+Vec.dot: noraise; noalloc
+Vec.unit: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 29 allocates a Vec object (it escapes: returned at line 29)
+Vec.__repr__: noraise; may allocate: line 33 allocates a str
+Ray.__init__: noraise; noalloc
+Ray.at: noraise; may allocate: line 42 allocates a Vec object (it escapes: returned at line 42)
+Big.__init__: noraise; noalloc
+Big.times: noraise; may allocate: line 53 allocates a list
+Big.__eq__: noraise; noalloc
+Money.__init__: noraise; noalloc
+Money.__eq__: noraise; noalloc
+Money.__lt__: noraise; noalloc
+Money.__str__: may raise OverflowError; may allocate: line 71 allocates a str
+Money.__repr__: noraise; may allocate: line 74 allocates a str
+Bare.__init__: noraise; noalloc
+Bare.swapped: noraise; may allocate: line 83 allocates a Bare object (it escapes: returned at line 83)
+Body.__init__: noraise; may allocate: line 92 allocates a list
+Body.move: noraise; may allocate: line 95 appends to a list, which can allocate
+Slot.__init__: noraise; may allocate: line 109 allocates a Vec object (it escapes: stored in a field at line 109)
+Slot.clear: noraise; noalloc
+Slot.read: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 119 calls Vec.unit, which allocates a Vec object (it escapes: returned at line 29) (line 29)
+far: noraise; may allocate: line 135 calls Ray.at, which allocates a Vec object (it escapes: returned at line 42) (line 42)
+pair: may raise OverflowError; may allocate: line 139 allocates a Vec object (it escapes: stored in a literal at line 139)
+fails: may raise ValueError; may allocate: line 145 allocates a Vec object (it escapes: returned at line 145)
+P.__init__: noraise; noalloc
+lists: may raise IndexError, KeyError, ValueError; may allocate: line 155 allocates a list
+main: may raise IndexError, AttributeError, ValueError, OverflowError, ZeroDivisionError, TypeError, KeyError; may allocate: line 195 calls Body.__init__, which allocates a list (line 92)
+$init: may raise ValueError, IndexError, AttributeError, OverflowError, ZeroDivisionError, TypeError, KeyError; may allocate: line 131 allocates a Vec object (it escapes: stored in a module variable at line 131)
+$start: may raise ValueError, IndexError, AttributeError, OverflowError, ZeroDivisionError, TypeError, KeyError; may allocate: line 5 calls $init, which allocates a Vec object (it escapes: stored in a module variable at line 131) (line 131)
+lambda (line 178): noraise; noalloc
+lambda (line 179): noraise; may allocate: line 179 makes an int that has no range (`p.x` is a field of plain int), which may be a big int, which allocates
+lambda (line 180): noraise; noalloc
+lambda (line 188): noraise; noalloc
+lambda (line 189): noraise; noalloc

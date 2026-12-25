@@ -1,0 +1,62 @@
+snakehead-interface 1
+module value_classes (value_classes.py)
+imports math
+class Vec: heap
+  field x: float
+  field y: float
+  field z: float
+  def __init__(x: float, y: float, z: float) -> None: noalloc; escapes x, y, z
+  def __add__(o: Vec) -> Vec: may raise RecursionError; may allocate
+  def __neg__() -> Vec: may raise RecursionError; may allocate
+  def dot(o: Vec) -> float: noalloc
+  def unit() -> Vec: may raise ValueError, OverflowError, ZeroDivisionError, RecursionError; may allocate; escapes self
+  def __repr__() -> str: may raise RecursionError; may allocate
+class Ray: heap
+  field org: Vec
+  field dir: Vec
+  def __init__(org: Vec, dir: Vec) -> None: noalloc; escapes org, dir
+  def at(t: float) -> Vec: may raise RecursionError; may allocate
+class Big: heap
+  field n: int
+  field on: bool
+  def __init__(n: int, on: bool) -> None: noalloc; escapes n, on
+  def times(k: int) -> Big: may raise RecursionError; may allocate
+  def __eq__(o: Big) -> bool: noalloc
+class Money: heap
+  field cents: int
+  def __init__(cents: int) -> None: noalloc; escapes cents
+  def __eq__(o: Money) -> bool: noalloc
+  def __lt__(o: Money) -> bool: noalloc
+  def __str__() -> str: may raise OverflowError, RecursionError; may allocate
+  def __repr__() -> str: may raise ValueError, RecursionError; may allocate
+class Bare: heap
+  field b: float
+  field a: float
+  def __init__(a: float, b: float) -> None: noalloc; escapes a, b
+  def swapped() -> Bare: may raise RecursionError; may allocate
+class Body: heap
+  field at: Vec
+  field last: Vec | None
+  field trail: list[Vec]
+  def __init__(at: Vec) -> None: may raise RecursionError; may allocate; escapes at
+  def move(by: Vec) -> None: may raise RecursionError; may allocate
+class Tag: value dataclass frozen
+  field n: int
+  dataclass eq hash repr; init(n: int)
+class Slot: heap
+  field at: Vec | None
+  field tag: Tag | None
+  def __init__() -> None: may raise RecursionError; may allocate
+  def clear() -> None: noalloc
+  def read(how: int) -> None: may raise ValueError, OverflowError, ZeroDivisionError, RecursionError, UnicodeEncodeError; may allocate
+def far(r: Ray, n: int) -> Vec: may raise RecursionError, KeyboardInterrupt; may allocate
+def pair(n: int) -> tuple[Vec, Big]: may raise OverflowError, RecursionError; may allocate; escapes n
+def fails(x: float) -> Vec: may raise ValueError, RecursionError; may allocate; escapes x
+class P: heap
+  field x: int
+  def __init__(x: int) -> None: noalloc; escapes x
+def lists() -> None: may raise KeyboardInterrupt, IndexError, KeyError, ValueError, RecursionError; may allocate
+def main() -> None: may raise RecursionError, KeyboardInterrupt, IndexError, UnicodeEncodeError, AttributeError, ValueError, OverflowError, ZeroDivisionError, TypeError, KeyError; may allocate
+def $init() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, IndexError, UnicodeEncodeError, AttributeError, OverflowError, ZeroDivisionError, TypeError, KeyError; may allocate
+def $start() -> None: may raise ValueError, RecursionError, KeyboardInterrupt, IndexError, UnicodeEncodeError, AttributeError, OverflowError, ZeroDivisionError, TypeError, KeyError; may allocate
+cpp-interface a997b3d1b08cb4f868cb68e6dff67601
