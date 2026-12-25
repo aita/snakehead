@@ -24,6 +24,7 @@ CPP_KEYWORDS = [
     "repr_text", "to_text",
     # the test macros (snakehead/check.hpp)
     "SNK_FRAME", "SNK_LIB_FRAME", "SNK_ENTER", "SNK_ENTER_POLL",
+    "SNK_LARGE_FRAME", "SNK_LARGE_FRAME_END",
     "SNK_SAFEPOINT", "SNK_POLL", "SNK_CHECK",
     "SNK_REQUIRE", "SNK_PASS", "SNK_RAISE",
     # members every class struct has

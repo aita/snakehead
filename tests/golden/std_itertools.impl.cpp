@@ -142,6 +142,7 @@ void lambda_closure_5::trace_fields(snakehead::Tracer& t) const
 // L15: def main() -> None:
 void main()
 {
+    SNK_LARGE_FRAME(290000, void);
     static constexpr snakehead::Function fn_{"main", "std_itertools.py", 15};
     SNK_FRAME(void);
     SNK_ENTER();
@@ -2208,6 +2209,7 @@ void main()
     snakehead::shadow::unroot<214>(snk_roots_);
     SNK_CHECK(71);
     snakehead::shadow::safe_point();
+    SNK_LARGE_FRAME_END();
 }
 
 // L74: def larger(a: int, b: int) -> int:

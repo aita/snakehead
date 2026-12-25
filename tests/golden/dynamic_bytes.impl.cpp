@@ -408,6 +408,7 @@ SNK_SMALL snakehead::list<snakehead::bytes> parts()
 // L101: def run(b):
 void run(snakehead::Any b)
 {
+    SNK_LARGE_FRAME(267720, void);
     static constexpr snakehead::Function fn_{"run", "dynamic_bytes.py", 101};
     SNK_FRAME(void);
     SNK_ENTER();
@@ -1524,6 +1525,7 @@ void run(snakehead::Any b)
     snakehead::shadow::unroot<139>(snk_roots_);
     SNK_CHECK(158);
     snakehead::shadow::safe_point();
+    SNK_LARGE_FRAME_END();
 }
 
 // dynamic_bytes.py's top, which the initialisation runs.

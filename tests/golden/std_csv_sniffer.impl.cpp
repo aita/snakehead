@@ -131,6 +131,7 @@ snakehead::str Pipes::snk_h_get1_quotechar()
 // L36: def main() -> None:
 void main()
 {
+    SNK_LARGE_FRAME(266416, void);
     static constexpr snakehead::Function fn_{"main", "std_csv_sniffer.py", 36};
     SNK_FRAME(void);
     SNK_ENTER();
@@ -1208,6 +1209,7 @@ void main()
             SNK_PASS
         }
     }
+    SNK_LARGE_FRAME_END();
 }
 
 // std_csv_sniffer.py's top, which the initialisation runs.

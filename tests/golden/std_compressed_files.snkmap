@@ -5612,172 +5612,172 @@ f 1025 1041 86 <lambda>
 f 1049 1069 88 <lambda>
 f 1074 1094 88 <lambda>
 1099 56 def main() -> None:
-1165 57 reading("gzip", gzip.GzipFile(fileobj=io.BytesIO(gzip.compress(TEXT, mtime=0))))
-1189 58 reading("bz2", bz2.BZ2File(io.BytesIO(bz2.compress(TEXT))))
-1205 59 reading("lzma", lzma.LZMAFile(io.BytesIO(lzma.compress(TEXT, preset=0))))
-1231 60 reading("zstd", zstd.ZstdFile(io.BytesIO(zstd.compress(TEXT))))
-1261 62 small = b"some words, " * 9
-1265 63 cut("gzip", gzip.compress(small, mtime=0), lambda data: gzip.open(io.BytesIO(data)).read())
-1271 64 cut("bz2", bz2.compress(small), lambda data: bz2.open(io.BytesIO(data)).read())
-1276 65 cut("lzma", lzma.compress(small), lambda data: lzma.open(io.BytesIO(data)).read())
-1286 66 cut("zstd", zstd.compress(small), lambda data: zstd.open(io.BytesIO(data)).read())
-1299 68 print(bz2.open(io.BytesIO(bz2.compress(small) + b"and more")).read() == small, lzma.open(io.BytesIO(lzma.compress(small) + b"and more")).read() == small)
-1372 69 print(shown(lambda: str(zstd.open(io.BytesIO(zstd.compress(small) + b"and more")).read())))
-1377 70 packed = gzip.compress(small, mtime=0)
-1382 71 print(gzip.open(io.BytesIO(packed + b"\0" * 30 + packed + b"\0")).read() == small * 2, shown(lambda: str(gzip.open(io.BytesIO(packed + b"and more")).read())))
-1420 72 for at in (-8, -4, 2):
-1427 73 wrong = bytearray(packed)
-1431 74 wrong[at] ^= 1
-1436 75 print(shown(lambda: str(gzip.open(io.BytesIO(bytes(wrong))).read())))
-1444 78 out = io.BytesIO()
-1454 79 with gzip.GzipFile("dir/été.txt.gz", "wb", 9, out, 1234567890) as g:
-1471 80 print(g.write(b"hello "), g.write(b"world"), g.tell(), g.name, g.mode, g.writable(), g.readable())
-1489 81 g.seek(20)   # (what it gives, CPython counts before what waits is packed)
-1491 82 g.seek(5, 1)
-1494 83 print(g.tell(), shown(lambda: str(g.seek(3))), shown(lambda: str(g.seek(0, 2))), shown(lambda: str(g.read())))
-l 1465 1513
-1514 79 with gzip.GzipFile("dir/été.txt.gz", "wb", 9, out, 1234567890) as g:
-1516 84 print(out.closed, out.getvalue()[:24], len(out.getvalue()))
-1533 85 back = gzip.GzipFile(fileobj=io.BytesIO(out.getvalue()))
-1551 86 print(back.mtime, back.read(), back.mtime, back.peek(1), shown(lambda: str(back.write(b"x"))))
-1579 87 back.rewind()
-1582 88 print(back.read(5), shown(lambda: repr(gzip.GzipFile("x", "rt"))), shown(lambda: repr(gzip.GzipFile("x", "zb"))))
-1598 89 odd = io.BytesIO()
-1606 90 with gzip.GzipFile("名.gz", "wb", 1, odd, 0) as g:
-1622 91 g.write(b"a")
-1625 92 g.flush()
-1628 93 print(odd.getvalue()[:10], len(odd.getvalue()) > 10)
-l 1617 1642
-1644 90 with gzip.GzipFile("名.gz", "wb", 1, odd, 0) as g:
-1729 95 with tempfile.TemporaryDirectory() as folder:
-1745 96 path = pathlib.Path(folder) / "words"
-1761 97 lines = ["one\n", "zwei\n", "trois ü\n"]
-1766 98 with gzip.open(path, "wt", encoding="utf-8", newline="\r\n") as t:
-1788 99 t.writelines(lines)
-l 1784 1792
-1793 98 with gzip.open(path, "wt", encoding="utf-8", newline="\r\n") as t:
-1796 100 with gzip.open(path, "at", 1) as t:
-1818 101 t.write("four")
-l 1814 1820
-1821 100 with gzip.open(path, "at", 1) as t:
-1824 102 with gzip.open(path, "rt", encoding="utf-8") as t:
-1847 103 print([line for line in t], t.encoding)
-l 1842 1868
-1869 102 with gzip.open(path, "rt", encoding="utf-8") as t:
-1872 104 with gzip.open(path) as gz:
-1893 105 print(gz.read(), os.path.basename(gz.name), gz.mode)
-l 1889 1907
-1908 104 with gzip.open(path) as gz:
-1911 106 with bz2.open(path, "wt") as t:
-1933 107 t.writelines(lines)
-l 1929 1937
-1938 106 with bz2.open(path, "wt") as t:
-1941 108 with bz2.open(path, "ab", 3) as b:
-1962 109 print(b.write(b"x\n"), b.tell(), b.mode, os.path.basename(b.name), b.fileno() > 0)
-l 1958 1987
-1988 108 with bz2.open(path, "ab", 3) as b:
-1991 110 with bz2.open(path, "rt") as t:
-2014 111 print(t.read())
-l 2009 2020
-2021 110 with bz2.open(path, "rt") as t:
-2024 112 with lzma.open(path, "wt", preset=1) as t:
-2052 113 t.writelines(lines)
-l 2048 2056
-2057 112 with lzma.open(path, "wt", preset=1) as t:
-2060 114 with lzma.open(path, "a", format=lzma.FORMAT_ALONE) as x:
-2086 115 x.write(b"y\n")
-l 2083 2089
-2090 114 with lzma.open(path, "a", format=lzma.FORMAT_ALONE) as x:
-2093 116 with lzma.open(path, "rt") as t:
-2122 117 print(t.readline(), t.read())
-l 2117 2133
-2134 116 with lzma.open(path, "rt") as t:
-2135 118 raw = [{"id": lzma.FILTER_DELTA, "dist": 2}, {"id": lzma.FILTER_LZMA2, "preset": 2}]
-2140 119 print(len(raw))
-2145 120 with zstd.open(path, "wt", level=5) as t:
-2176 121 t.writelines(lines)
-l 2172 2180
-2182 120 with zstd.open(path, "wt", level=5) as t:
-2188 122 with zstd.ZstdFile(path, "a", options={zstd.CompressionParameter.checksum_flag: 1}) as z:
-2205 123 a = z.write(b"z\n")
-2209 124 z.flush()
-2211 125 z.flush(2)
-2214 126 print(a, z.write(b"zz\n"), z.tell(), z.mode)
-l 2202 2227
-2228 122 with zstd.ZstdFile(path, "a", options={zstd.CompressionParameter.checksum_flag: 1}) as z:
-2231 127 with zstd.open(path, "rt") as t:
-2263 128 print(t.readlines())
-l 2258 2269
-2270 127 with zstd.open(path, "rt") as t:
-2271 129 size = os.path.getsize(path)
-2277 130 for turn in range(9):
-2283 131 try:
-2286 132 if turn == 0:
-2287 133 bz2.BZ2File(path, "x")
-2293 134 elif turn == 1:
-2295 135 bz2.open(os.path.join(folder, "none"))
-2322 136 elif turn == 2:
-2324 137 bz2.open(path, "rt", newline="x")
-2345 138 elif turn == 3:
-2346 139 bz2.BZ2File(path, "w", compresslevel=0)
-2352 140 elif turn == 4:
-2353 141 lzma.LZMAFile(path, "r", preset=3)
-2364 142 elif turn == 5:
-2365 143 lzma.LZMAFile(path, "w", format=lzma.FORMAT_RAW)
-2376 144 elif turn == 6:
-2377 145 lzma.LZMAFile(path, "x")
-2388 146 elif turn == 7:
-2389 147 zstd.ZstdFile(path, "x")
-2401 149 zstd.ZstdFile(path, "w", level=300)
-2413 150 print("no error")
-l 2284 2414
-2418 152 print(turn, type(e).__name__, str(e).split(": ")[0])
-l 2415 2432
-2433 131 try:
-2437 153 print(os.path.getsize(path) == size, os.listdir(folder))
-2454 155 with open(path, "rb") as plain:
-2478 156 descriptor = plain.fileno()
-l 2473 2481
-2482 155 with open(path, "rb") as plain:
-2483 157 for turn in range(8):
-2489 158 newline, encoding = ("x", "utf-8") if turn < 4 else ("", "no-such-encoding")
-2493 159 try:
-2496 160 if turn % 4 == 0:
-2498 161 gzip.open(path, "rt", encoding=encoding, newline=newline)
-2519 162 elif turn % 4 == 1:
-2521 163 bz2.open(path, "rt", encoding=encoding, newline=newline)
-2542 164 elif turn % 4 == 2:
-2544 165 lzma.open(path, "rt", encoding=encoding, newline=newline)
-2573 167 zstd.open(path, "rt", encoding=encoding, newline=newline)
-2600 168 print("no error")
-l 2494 2601
-2604 170 print(turn, type(e).__name__)
-l 2602 2606
-2607 159 try:
-2610 172 with open(path, "rb") as plain:
-2633 173 print(plain.fileno() == descriptor)
-l 2628 2637
-2638 172 with open(path, "rb") as plain:
-2644 174 with bz2.BZ2File(path, "w") as closed:
-2656 175 closed.write(b"x")
-l 2652 2659
-2660 174 with bz2.BZ2File(path, "w") as closed:
-2664 176 with zstd.ZstdFile(path, "w") as closed_zstd:
-2683 177 closed_zstd.write(b"x")
-l 2679 2686
-2687 176 with zstd.ZstdFile(path, "w") as closed_zstd:
-2689 178 print(closed.mode, closed_zstd.mode)
-l 1741 2696
-2697 95 with tempfile.TemporaryDirectory() as folder:
-f 1100 2698 56 main
-2701 3 import bz2
-2709 4 import gzip
-2712 6 import lzma
-2713 7 import os
-2715 8 import pathlib
-2717 9 import tempfile
-2719 11 from compression import zstd
-2721 13 TEXT = b"".join([f"line {i}: {'x' * (i % 90)}\n".encode() for i in range(6000)])
-2749 181 main()
-f 2702 2751 1 <module>
-2754 3 import bz2
+1166 57 reading("gzip", gzip.GzipFile(fileobj=io.BytesIO(gzip.compress(TEXT, mtime=0))))
+1190 58 reading("bz2", bz2.BZ2File(io.BytesIO(bz2.compress(TEXT))))
+1206 59 reading("lzma", lzma.LZMAFile(io.BytesIO(lzma.compress(TEXT, preset=0))))
+1232 60 reading("zstd", zstd.ZstdFile(io.BytesIO(zstd.compress(TEXT))))
+1262 62 small = b"some words, " * 9
+1266 63 cut("gzip", gzip.compress(small, mtime=0), lambda data: gzip.open(io.BytesIO(data)).read())
+1272 64 cut("bz2", bz2.compress(small), lambda data: bz2.open(io.BytesIO(data)).read())
+1277 65 cut("lzma", lzma.compress(small), lambda data: lzma.open(io.BytesIO(data)).read())
+1287 66 cut("zstd", zstd.compress(small), lambda data: zstd.open(io.BytesIO(data)).read())
+1300 68 print(bz2.open(io.BytesIO(bz2.compress(small) + b"and more")).read() == small, lzma.open(io.BytesIO(lzma.compress(small) + b"and more")).read() == small)
+1373 69 print(shown(lambda: str(zstd.open(io.BytesIO(zstd.compress(small) + b"and more")).read())))
+1378 70 packed = gzip.compress(small, mtime=0)
+1383 71 print(gzip.open(io.BytesIO(packed + b"\0" * 30 + packed + b"\0")).read() == small * 2, shown(lambda: str(gzip.open(io.BytesIO(packed + b"and more")).read())))
+1421 72 for at in (-8, -4, 2):
+1428 73 wrong = bytearray(packed)
+1432 74 wrong[at] ^= 1
+1437 75 print(shown(lambda: str(gzip.open(io.BytesIO(bytes(wrong))).read())))
+1445 78 out = io.BytesIO()
+1455 79 with gzip.GzipFile("dir/été.txt.gz", "wb", 9, out, 1234567890) as g:
+1472 80 print(g.write(b"hello "), g.write(b"world"), g.tell(), g.name, g.mode, g.writable(), g.readable())
+1490 81 g.seek(20)   # (what it gives, CPython counts before what waits is packed)
+1492 82 g.seek(5, 1)
+1495 83 print(g.tell(), shown(lambda: str(g.seek(3))), shown(lambda: str(g.seek(0, 2))), shown(lambda: str(g.read())))
+l 1466 1514
+1515 79 with gzip.GzipFile("dir/été.txt.gz", "wb", 9, out, 1234567890) as g:
+1517 84 print(out.closed, out.getvalue()[:24], len(out.getvalue()))
+1534 85 back = gzip.GzipFile(fileobj=io.BytesIO(out.getvalue()))
+1552 86 print(back.mtime, back.read(), back.mtime, back.peek(1), shown(lambda: str(back.write(b"x"))))
+1580 87 back.rewind()
+1583 88 print(back.read(5), shown(lambda: repr(gzip.GzipFile("x", "rt"))), shown(lambda: repr(gzip.GzipFile("x", "zb"))))
+1599 89 odd = io.BytesIO()
+1607 90 with gzip.GzipFile("名.gz", "wb", 1, odd, 0) as g:
+1623 91 g.write(b"a")
+1626 92 g.flush()
+1629 93 print(odd.getvalue()[:10], len(odd.getvalue()) > 10)
+l 1618 1643
+1645 90 with gzip.GzipFile("名.gz", "wb", 1, odd, 0) as g:
+1730 95 with tempfile.TemporaryDirectory() as folder:
+1746 96 path = pathlib.Path(folder) / "words"
+1762 97 lines = ["one\n", "zwei\n", "trois ü\n"]
+1767 98 with gzip.open(path, "wt", encoding="utf-8", newline="\r\n") as t:
+1789 99 t.writelines(lines)
+l 1785 1793
+1794 98 with gzip.open(path, "wt", encoding="utf-8", newline="\r\n") as t:
+1797 100 with gzip.open(path, "at", 1) as t:
+1819 101 t.write("four")
+l 1815 1821
+1822 100 with gzip.open(path, "at", 1) as t:
+1825 102 with gzip.open(path, "rt", encoding="utf-8") as t:
+1848 103 print([line for line in t], t.encoding)
+l 1843 1869
+1870 102 with gzip.open(path, "rt", encoding="utf-8") as t:
+1873 104 with gzip.open(path) as gz:
+1894 105 print(gz.read(), os.path.basename(gz.name), gz.mode)
+l 1890 1908
+1909 104 with gzip.open(path) as gz:
+1912 106 with bz2.open(path, "wt") as t:
+1934 107 t.writelines(lines)
+l 1930 1938
+1939 106 with bz2.open(path, "wt") as t:
+1942 108 with bz2.open(path, "ab", 3) as b:
+1963 109 print(b.write(b"x\n"), b.tell(), b.mode, os.path.basename(b.name), b.fileno() > 0)
+l 1959 1988
+1989 108 with bz2.open(path, "ab", 3) as b:
+1992 110 with bz2.open(path, "rt") as t:
+2015 111 print(t.read())
+l 2010 2021
+2022 110 with bz2.open(path, "rt") as t:
+2025 112 with lzma.open(path, "wt", preset=1) as t:
+2053 113 t.writelines(lines)
+l 2049 2057
+2058 112 with lzma.open(path, "wt", preset=1) as t:
+2061 114 with lzma.open(path, "a", format=lzma.FORMAT_ALONE) as x:
+2087 115 x.write(b"y\n")
+l 2084 2090
+2091 114 with lzma.open(path, "a", format=lzma.FORMAT_ALONE) as x:
+2094 116 with lzma.open(path, "rt") as t:
+2123 117 print(t.readline(), t.read())
+l 2118 2134
+2135 116 with lzma.open(path, "rt") as t:
+2136 118 raw = [{"id": lzma.FILTER_DELTA, "dist": 2}, {"id": lzma.FILTER_LZMA2, "preset": 2}]
+2141 119 print(len(raw))
+2146 120 with zstd.open(path, "wt", level=5) as t:
+2177 121 t.writelines(lines)
+l 2173 2181
+2183 120 with zstd.open(path, "wt", level=5) as t:
+2189 122 with zstd.ZstdFile(path, "a", options={zstd.CompressionParameter.checksum_flag: 1}) as z:
+2206 123 a = z.write(b"z\n")
+2210 124 z.flush()
+2212 125 z.flush(2)
+2215 126 print(a, z.write(b"zz\n"), z.tell(), z.mode)
+l 2203 2228
+2229 122 with zstd.ZstdFile(path, "a", options={zstd.CompressionParameter.checksum_flag: 1}) as z:
+2232 127 with zstd.open(path, "rt") as t:
+2264 128 print(t.readlines())
+l 2259 2270
+2271 127 with zstd.open(path, "rt") as t:
+2272 129 size = os.path.getsize(path)
+2278 130 for turn in range(9):
+2284 131 try:
+2287 132 if turn == 0:
+2288 133 bz2.BZ2File(path, "x")
+2294 134 elif turn == 1:
+2296 135 bz2.open(os.path.join(folder, "none"))
+2323 136 elif turn == 2:
+2325 137 bz2.open(path, "rt", newline="x")
+2346 138 elif turn == 3:
+2347 139 bz2.BZ2File(path, "w", compresslevel=0)
+2353 140 elif turn == 4:
+2354 141 lzma.LZMAFile(path, "r", preset=3)
+2365 142 elif turn == 5:
+2366 143 lzma.LZMAFile(path, "w", format=lzma.FORMAT_RAW)
+2377 144 elif turn == 6:
+2378 145 lzma.LZMAFile(path, "x")
+2389 146 elif turn == 7:
+2390 147 zstd.ZstdFile(path, "x")
+2402 149 zstd.ZstdFile(path, "w", level=300)
+2414 150 print("no error")
+l 2285 2415
+2419 152 print(turn, type(e).__name__, str(e).split(": ")[0])
+l 2416 2433
+2434 131 try:
+2438 153 print(os.path.getsize(path) == size, os.listdir(folder))
+2455 155 with open(path, "rb") as plain:
+2479 156 descriptor = plain.fileno()
+l 2474 2482
+2483 155 with open(path, "rb") as plain:
+2484 157 for turn in range(8):
+2490 158 newline, encoding = ("x", "utf-8") if turn < 4 else ("", "no-such-encoding")
+2494 159 try:
+2497 160 if turn % 4 == 0:
+2499 161 gzip.open(path, "rt", encoding=encoding, newline=newline)
+2520 162 elif turn % 4 == 1:
+2522 163 bz2.open(path, "rt", encoding=encoding, newline=newline)
+2543 164 elif turn % 4 == 2:
+2545 165 lzma.open(path, "rt", encoding=encoding, newline=newline)
+2574 167 zstd.open(path, "rt", encoding=encoding, newline=newline)
+2601 168 print("no error")
+l 2495 2602
+2605 170 print(turn, type(e).__name__)
+l 2603 2607
+2608 159 try:
+2611 172 with open(path, "rb") as plain:
+2634 173 print(plain.fileno() == descriptor)
+l 2629 2638
+2639 172 with open(path, "rb") as plain:
+2645 174 with bz2.BZ2File(path, "w") as closed:
+2657 175 closed.write(b"x")
+l 2653 2660
+2661 174 with bz2.BZ2File(path, "w") as closed:
+2665 176 with zstd.ZstdFile(path, "w") as closed_zstd:
+2684 177 closed_zstd.write(b"x")
+l 2680 2687
+2688 176 with zstd.ZstdFile(path, "w") as closed_zstd:
+2690 178 print(closed.mode, closed_zstd.mode)
+l 1742 2697
+2698 95 with tempfile.TemporaryDirectory() as folder:
+f 1100 2700 56 main
+2703 3 import bz2
+2711 4 import gzip
+2714 6 import lzma
+2715 7 import os
+2717 8 import pathlib
+2719 9 import tempfile
+2721 11 from compression import zstd
+2723 13 TEXT = b"".join([f"line {i}: {'x' * (i % 90)}\n".encode() for i in range(6000)])
+2751 181 main()
+f 2704 2753 1 <module>
+2756 3 import bz2

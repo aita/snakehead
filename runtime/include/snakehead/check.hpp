@@ -78,6 +78,22 @@
         return snk_ret_();                                                                         \
     snakehead::activation depth_
 
+// Around the whole body of a function whose own frame may be larger than what a counted entry keeps
+// free of the stack (compiler/ocaml/src/semantic/effects.ml, frame_bytes): the function tests for the
+// room, and the body, whose first instructions take it, is a lambda that is not inlined.
+#if defined(__clang__) || defined(__GNUC__)
+#define SNK_APART_ __attribute__((noinline))
+#else
+#define SNK_APART_
+#endif
+#define SNK_LARGE_FRAME(bytes, ...)                                                                \
+    if (!snakehead::enter_room(snakehead::frame_room(bytes))) [[unlikely]]                         \
+        return __VA_ARGS__();                                                                      \
+    return [&]() SNK_APART_ -> __VA_ARGS__ {
+#define SNK_LARGE_FRAME_END()                                                                      \
+    }                                                                                              \
+    ()
+
 // The safe points of 4.6 (interrupt.hpp): the entry of a function on a cycle of calls
 // (SNK_ENTER_POLL instead of SNK_ENTER) and a loop's back edge (SNK_SAFEPOINT). A shipping build
 // under a host (SNAKEHEAD_NO_INTERRUPT_CHECKS, which the driver defines for every unit it

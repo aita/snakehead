@@ -5509,93 +5509,93 @@ file std_csv_sniffer.impl.cpp std_csv_sniffer.py
 80 25 return len(s)
 96 6 class Pipes(csv.Dialect):
 132 36 def main() -> None:
-173 37 r = csv.reader(['a,b', '"c', 'd",e', "", "f"])
-195 38 print(r.line_num)
-200 39 for row in r:
-207 40 print(row, r.line_num, r.dialect.delimiter)
-231 39 for row in r:
-233 41 print(list(csv.reader(["a|b"], Pipes())), list(csv.reader(["a; b"], Semi())), list(csv.reader(["a;b"], delimiter=";")))
-362 42 csv.register_dialect("pipes", delimiter="|", lineterminator="\n")
-378 43 csv.register_dialect("semi", delimiter=";", skipinitialspace=True, lineterminator="!")
-396 44 print(sorted(csv.list_dialects()), csv.get_dialect("semi").delimiter, csv.get_dialect("semi").lineterminator == "!")
-439 45 out = Out()
-441 46 for dialect in ["excel", "excel-tab", "unix", "pipes"]:
-449 47 csv.writer(out, dialect).writerow(["a", "b c", 'd"e', "f|g", ""])
-481 48 csv.writer(out, Semi()).writerow(["a", "b;c"])
-510 49 csv.writer(out, csv.unix_dialect()).writerow(["x"])
-537 50 w = csv.DictWriter(out, ["k", "v"], dialect=csv.excel_tab())
-562 51 w.writeheader()
-564 52 w.writerow({"k": "1", "v": "2"})
-567 53 print(repr(out.text))
-571 54 d = csv.DictReader(["a,b", "1,2", "", "3,4"])
-599 55 print(d.fieldnames, d.line_num)
-608 56 for item in d:
-614 57 print(item, d.line_num)
-621 56 for item in d:
-622 58 empty = csv.DictReader([])
-650 59 print(empty.fieldnames, list(empty))
-675 60 named = csv.DictReader(["1|2"], ["x", "y"], dialect=Pipes())
-703 61 print(next(named), next(named, {}))
-723 62 for bad in ["", "ab"]:
-730 63 try:
-733 64 csv.reader([], delimiter=bad)
-l 731 750
-754 66 print(e)
-l 751 758
-759 63 try:
-762 67 sniffer = csv.Sniffer()
-768 68 for sample in SAMPLES:
-776 69 try:
-780 70 found = sniffer.sniff(sample)
-787 71 print(repr(sample), repr(found.delimiter), repr(found.quotechar), found.doublequote,
-836 72 found.skipinitialspace, found.lineterminator == "\r\n", found.quoting)
-848 71 print(repr(sample), repr(found.delimiter), repr(found.quotechar), found.doublequote,
-850 72 found.skipinitialspace, found.lineterminator == "\r\n", found.quoting)
-861 71 print(repr(sample), repr(found.delimiter), repr(found.quotechar), found.doublequote,
-865 72 found.skipinitialspace, found.lineterminator == "\r\n", found.quoting)
-876 71 print(repr(sample), repr(found.delimiter), repr(found.quotechar), found.doublequote,
-885 73 print(list(csv.reader(sample.split("\n"), found)))
-932 74 print(sniffer.has_header(sample))
-l 777 935
-939 76 print(repr(sample), e)
-l 936 948
-952 78 print(repr(sample), e)
-l 949 961
-963 80 print("stop")
-l 962 964
-965 69 try:
-968 81 try:
-972 82 print(sniffer.sniff("a,b;c\n1,2;3\n4,5;6\n", ";").delimiter)
-l 969 994
-998 84 print(e)
-l 995 1007
-1008 81 try:
-1009 86 state = 3
-1010 87 pieces = ["a", "1", ",", ";", "\t", " ", "|", ":", "\"", "'", "\n", "\n", "b", "."]
-1030 88 for n in range(120):
-1036 89 sample = ""
-1037 90 for k in range(n % 40 + 1):
-1045 91 state = (state * 1103515245 + 12345) % 2147483648
-1048 92 sample += pieces[(state >> 16) % len(pieces)]
-1056 93 try:
-1060 94 found = sniffer.sniff(sample)
-1066 95 print(n, repr(found.delimiter), repr(found.quotechar), found.doublequote, found.skipinitialspace)
-1130 96 print(sniffer.has_header(sample))
-1134 97 print(list(csv.reader(sample.split("\n"), found)))
-l 1057 1180
-1184 99 print(n, e)
-l 1181 1188
-1192 101 print(n, e)
-l 1189 1196
-1200 103 print(n, e)
-l 1197 1204
-1206 105 print("stop")
-l 1205 1207
-1208 93 try:
-f 133 1211 36 main
-1214 3 import csv
-1221 11 quoting = csv.QUOTE_MINIMAL
-1222 28 SAMPLES = [
-1242 108 main()
-f 1215 1244 1 <module>
-1247 3 import csv
+174 37 r = csv.reader(['a,b', '"c', 'd",e', "", "f"])
+196 38 print(r.line_num)
+201 39 for row in r:
+208 40 print(row, r.line_num, r.dialect.delimiter)
+232 39 for row in r:
+234 41 print(list(csv.reader(["a|b"], Pipes())), list(csv.reader(["a; b"], Semi())), list(csv.reader(["a;b"], delimiter=";")))
+363 42 csv.register_dialect("pipes", delimiter="|", lineterminator="\n")
+379 43 csv.register_dialect("semi", delimiter=";", skipinitialspace=True, lineterminator="!")
+397 44 print(sorted(csv.list_dialects()), csv.get_dialect("semi").delimiter, csv.get_dialect("semi").lineterminator == "!")
+440 45 out = Out()
+442 46 for dialect in ["excel", "excel-tab", "unix", "pipes"]:
+450 47 csv.writer(out, dialect).writerow(["a", "b c", 'd"e', "f|g", ""])
+482 48 csv.writer(out, Semi()).writerow(["a", "b;c"])
+511 49 csv.writer(out, csv.unix_dialect()).writerow(["x"])
+538 50 w = csv.DictWriter(out, ["k", "v"], dialect=csv.excel_tab())
+563 51 w.writeheader()
+565 52 w.writerow({"k": "1", "v": "2"})
+568 53 print(repr(out.text))
+572 54 d = csv.DictReader(["a,b", "1,2", "", "3,4"])
+600 55 print(d.fieldnames, d.line_num)
+609 56 for item in d:
+615 57 print(item, d.line_num)
+622 56 for item in d:
+623 58 empty = csv.DictReader([])
+651 59 print(empty.fieldnames, list(empty))
+676 60 named = csv.DictReader(["1|2"], ["x", "y"], dialect=Pipes())
+704 61 print(next(named), next(named, {}))
+724 62 for bad in ["", "ab"]:
+731 63 try:
+734 64 csv.reader([], delimiter=bad)
+l 732 751
+755 66 print(e)
+l 752 759
+760 63 try:
+763 67 sniffer = csv.Sniffer()
+769 68 for sample in SAMPLES:
+777 69 try:
+781 70 found = sniffer.sniff(sample)
+788 71 print(repr(sample), repr(found.delimiter), repr(found.quotechar), found.doublequote,
+837 72 found.skipinitialspace, found.lineterminator == "\r\n", found.quoting)
+849 71 print(repr(sample), repr(found.delimiter), repr(found.quotechar), found.doublequote,
+851 72 found.skipinitialspace, found.lineterminator == "\r\n", found.quoting)
+862 71 print(repr(sample), repr(found.delimiter), repr(found.quotechar), found.doublequote,
+866 72 found.skipinitialspace, found.lineterminator == "\r\n", found.quoting)
+877 71 print(repr(sample), repr(found.delimiter), repr(found.quotechar), found.doublequote,
+886 73 print(list(csv.reader(sample.split("\n"), found)))
+933 74 print(sniffer.has_header(sample))
+l 778 936
+940 76 print(repr(sample), e)
+l 937 949
+953 78 print(repr(sample), e)
+l 950 962
+964 80 print("stop")
+l 963 965
+966 69 try:
+969 81 try:
+973 82 print(sniffer.sniff("a,b;c\n1,2;3\n4,5;6\n", ";").delimiter)
+l 970 995
+999 84 print(e)
+l 996 1008
+1009 81 try:
+1010 86 state = 3
+1011 87 pieces = ["a", "1", ",", ";", "\t", " ", "|", ":", "\"", "'", "\n", "\n", "b", "."]
+1031 88 for n in range(120):
+1037 89 sample = ""
+1038 90 for k in range(n % 40 + 1):
+1046 91 state = (state * 1103515245 + 12345) % 2147483648
+1049 92 sample += pieces[(state >> 16) % len(pieces)]
+1057 93 try:
+1061 94 found = sniffer.sniff(sample)
+1067 95 print(n, repr(found.delimiter), repr(found.quotechar), found.doublequote, found.skipinitialspace)
+1131 96 print(sniffer.has_header(sample))
+1135 97 print(list(csv.reader(sample.split("\n"), found)))
+l 1058 1181
+1185 99 print(n, e)
+l 1182 1189
+1193 101 print(n, e)
+l 1190 1197
+1201 103 print(n, e)
+l 1198 1205
+1207 105 print("stop")
+l 1206 1208
+1209 93 try:
+f 133 1213 36 main
+1216 3 import csv
+1223 11 quoting = csv.QUOTE_MINIMAL
+1224 28 SAMPLES = [
+1244 108 main()
+f 1217 1246 1 <module>
+1249 3 import csv

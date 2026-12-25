@@ -211,6 +211,7 @@ void call0(Shape* s, snakehead::str name)
 // L47: def main() -> None:
 void main()
 {
+    SNK_LARGE_FRAME(285448, void);
     static constexpr snakehead::Function fn_{"main", "reflect_methods.py", 47};
     SNK_FRAME(void);
     SNK_ENTER();
@@ -760,6 +761,7 @@ void main()
     snakehead::shadow::unroot<39>(snk_roots_);
     SNK_CHECK(74);
     snakehead::shadow::safe_point();
+    SNK_LARGE_FRAME_END();
 }
 
 }  // namespace snk::reflect_methods

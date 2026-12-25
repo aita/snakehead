@@ -193,6 +193,7 @@ snakehead::Any words(snakehead::Any text)
 // L37: def main():
 void main()
 {
+    SNK_LARGE_FRAME(274472, void);
     static constexpr snakehead::Function fn_{"main", "dynamic_cpp.py", 37};
     SNK_FRAME(void);
     SNK_ENTER();
@@ -1315,6 +1316,7 @@ void main()
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
+    SNK_LARGE_FRAME_END();
 }
 
 // dynamic_cpp.py's top, which the initialisation runs.

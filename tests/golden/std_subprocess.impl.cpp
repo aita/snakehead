@@ -30,6 +30,7 @@ namespace snk::std_subprocess {
 // L12: def runs() -> None:
 void runs()
 {
+    SNK_LARGE_FRAME(264064, void);
     static constexpr snakehead::Function fn_{"runs", "std_subprocess.py", 12};
     SNK_FRAME(void);
     SNK_ENTER();
@@ -1088,6 +1089,7 @@ void runs()
             snakehead::shadow::safe_point();
         }));
     SNK_PASS
+    SNK_LARGE_FRAME_END();
 }
 
 // L36: def environment() -> None:

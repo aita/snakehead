@@ -111,7 +111,8 @@ too many for 8 MiB with MSVC in the dev profile: `RecursionError`, as it should 
 is made to a size given in `snakehead.build`. 64 MiB of address space would give the dev profile some
 28,000 levels of the `match` above.
 
-**Known gap: a function whose own frame is larger than what is kept free** (256 KiB) crashes at the end of the stack: its
-prologue writes below the stack before its entry test runs. In a dev build that takes some 350 operators in one
-function (`k ** k // k`, clang). The mending: a function that `has_small_frame`'s count puts above 128 KiB tests the
-stack with room for its frame, and then calls its body out of line. For 0.4.
+**A function whose own frame may be larger than what is kept free** (256 KiB: some 350 operators in one function in a dev
+build) would write below the stack before its entry test runs. Where `frame_bytes`, an upper bound, says so, the
+function first tests the stack with room for the frame (`SNK_LARGE_FRAME`, `snakehead::enter_room`), and its body is a
+lambda that is not inlined; a generator's resumption tests the same before it calls its machine. An optimised build asks for an eighth of the
+count, and no build for more than half of the thread's stack, since the count is far above what most frames take. `tests/corpus/large_frames.py`.

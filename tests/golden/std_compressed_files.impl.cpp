@@ -1098,6 +1098,7 @@ void lambda_closure_22::trace_fields(snakehead::Tracer&) const {}
 // L56: def main() -> None:
 void main()
 {
+    SNK_LARGE_FRAME(370880, void);
     static constexpr snakehead::Function fn_{"main", "std_compressed_files.py", 56};
     SNK_FRAME(void);
     SNK_ENTER();
@@ -2695,6 +2696,7 @@ void main()
         snakehead::shadow::safe_point();
     });
     SNK_PASS
+    SNK_LARGE_FRAME_END();
 }
 
 // std_compressed_files.py's top, which the initialisation runs.

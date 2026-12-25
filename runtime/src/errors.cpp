@@ -1753,6 +1753,26 @@ bool detail::stack_short_slow(Context& c)
     return below_stack_low(c);
 }
 
+bool enter_room([[maybe_unused]] std::size_t bytes)
+{
+#if !defined(__EMSCRIPTEN__)
+    Context& c = ctx();
+    std::uintptr_t low = c.stack_low.load(std::memory_order_relaxed);
+    if (low == UINTPTR_MAX) {   // (another thread's sys.setrecursionlimit())
+        set_stack_low(c);
+        low = c.stack_low.load(std::memory_order_relaxed);
+    }
+    if (low == 0)
+        return true;
+    const std::uintptr_t here = stack_address(), need = (std::min)(static_cast<std::uintptr_t>(bytes), (stack_bounds.high - stack_bounds.low) / 2);
+    if (here < low || here - low < need) {
+        raise_recursion();
+        return false;
+    }
+#endif
+    return true;
+}
+
 bool detail::count_slow(Context& c)
 {
     const bool is_short = stack_short(c);

@@ -1059,8 +1059,7 @@ Each is tested against a mock host first (`tests/hosts`).
   2. More than one thread, and the code of functions that are defined anew is freed (the REPL).
   3. arm64 (Linux, macOS), then macOS's rules for memory that code is made in. Windows comes after these. Where code may not be made at run time (microcontrollers, iOS, browsers) the VM interprets, as now.
 - **0.4: the hash of a str and of a bytes takes a random secret** (decided, 2026-12-25), drawn once for a process, as CPython's; 0.3 has a fixed one (8.1 item 11). The hash that a str keeps goes with it ([docs/design/core-tables.md](docs/design/core-tables.md), "The hashes, and their secret").
-- **0.4: a function whose own frame is larger than the stack that is kept free** (256 KiB) raises `RecursionError` at the stack's end; now it crashes there ([docs/design/recursion-limit.md](docs/design/recursion-limit.md), "Known gap").
-- **0.4: known gaps of reflection** (decided, 2026-12-25): the fatal errors of 4.3 rows 17 and 18 become CPython's answers.
+- **0.4: known gaps of reflection** (decided, 2026-12-25): the `TypeError`s of 4.3 rows 17 and 18 become CPython's answers.
 - **Planned: atomicity given up for single objects** (decided, 2026-12-25; the form is 5.3 T8's, still a proposal). One program then has both: T7's guarantee for all of it, and none of its cost where the program says so. In this order:
   1. What the compiler proves by itself comes first (0.3: classes of which no object is ever shared). It is measured before a marker is built, as it gives much of what `confined` would without one.
   2. `seal`: an object that is only read once it is shared.

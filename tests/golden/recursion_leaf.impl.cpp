@@ -233,6 +233,7 @@ double fall(snakehead::Int n, Point* p, const Large& x)
 // is free where a RecursionError is caught at the end of the native stack: it tests the stack itself too.
 snakehead::Int wide(snakehead::Int k)
 {
+    SNK_LARGE_FRAME(450944, snakehead::Int);
     static constexpr snakehead::Function fn_{"wide", "recursion_leaf.py", 90};
     SNK_FRAME(snakehead::Int);
     SNK_ENTER();
@@ -1250,6 +1251,7 @@ snakehead::Int wide(snakehead::Int k)
             snakehead::line_arg(floordiv_217)), floordiv_218), floordiv_219), floordiv_220),
             snakehead::line_arg(floordiv_221)), floordiv_222), floordiv_223), floordiv_224);
     return total;
+    SNK_LARGE_FRAME_END();
 }
 
 // L152: def ended(n: int) -> int:

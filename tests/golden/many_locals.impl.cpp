@@ -18,6 +18,7 @@ namespace snk::many_locals {
 // L4: def many(n: int) -> list[str]:
 snakehead::list<snakehead::str> many(snakehead::Int n)
 {
+    SNK_LARGE_FRAME(409376, snakehead::list<snakehead::str>);
     static constexpr snakehead::Function fn_{"many", "many_locals.py", 4};
     SNK_FRAME(snakehead::list<snakehead::str>);
     SNK_ENTER();
@@ -1622,6 +1623,7 @@ snakehead::list<snakehead::str> many(snakehead::Int n)
     SNK_CHECK(306);
     snakehead::shadow::safe_point();
     return tmp_1;
+    SNK_LARGE_FRAME_END();
 }
 
 // many_locals.py's top, which the initialisation runs.

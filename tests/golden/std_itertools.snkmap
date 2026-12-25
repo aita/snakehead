@@ -351,135 +351,135 @@ c 26 59 8 squares
 125 48 print([(k, [x for x in g]) for k, g in itertools.groupby([1, 3, 2, 4, 5, 7, 9], key=lambda x: x % 2)])
 132 66 print([len([x for x in g]) for _, g in itertools.groupby([0.5, 1.5, 2.5, 3.5], key=lambda x: x * nan)])
 143 15 def main() -> None:
-148 16 c = count(10, 5)
-298 17 print(next(c), next(c), next(c))
-320 18 first = islice(squares(), 5)
-326 19 print([x for x in first])
-347 20 some = islice([1, 2, 3, 4, 5, 6, 7, 8, 9], 2, 8, 3)
-370 21 print([x for x in some])
-392 22 tail = islice("abcdefg", 4, None)
-399 23 print([x for x in tail])
-422 24 cyc = itertools.cycle("ab")
-426 25 print([next(cyc) for _ in range(5)])
-443 26 print([x for x in itertools.repeat("x", 3)], [x for x in itertools.repeat(1, -2)])
-488 27 print([x for x in chain([1, 2], [3], [4, 5])])
-l 498 508
-l 509 513
-522 28 print([x for x in accumulate([1, 2, 3, 4])], [x for x in accumulate([3, 1, 4], larger)])
-l 533 543
-l 544 548
-l 562 572
-l 573 577
-588 29 print([x for x in accumulate([1.5, 2.5], initial=10.0)], [x for x in accumulate(["a", "b", "c"])])
-l 598 606
-l 607 611
-l 626 636
-l 637 641
-653 30 print([x for x in accumulate([1, 2, 3], lambda a, b: a * b)])
-l 671 681
-l 682 686
-695 31 print([p for p in pairwise("abcd")], [p for p in pairwise([1])])
-l 703 713
-l 714 718
-l 730 740
-l 741 745
-757 32 print([b for b in itertools.batched([1, 2, 3, 4, 5], 2)])
-l 772 781
-l 782 786
-796 33 print([x for x in itertools.takewhile(lambda x: x < 5, [1, 4, 6, 3])])
-l 809 819
-l 820 824
-833 34 print([x for x in itertools.dropwhile(lambda x: x < 5, [1, 4, 6, 3])])
-l 846 856
-l 857 861
-870 35 print([x for x in itertools.filterfalse(lambda x: x % 2 == 0, range_list(10))])
-l 888 898
-l 899 903
-912 36 print([x for x in itertools.compress("abcdef", [True, False, True, True])])
-l 921 931
-l 932 936
-946 37 print([p for p in permutations([1, 2, 3], 2)])
-l 961 970
-l 971 975
-985 38 print([p for p in permutations("abc")])
-l 1000 1009
-l 1010 1014
-1024 39 print([p for p in itertools.combinations("abcd", 2)], [p for p in itertools.combinations([1], 2)])
-l 1038 1047
-l 1048 1052
-l 1070 1079
-l 1080 1084
-1096 40 print([p for p in itertools.combinations_with_replacement("abc", 2)])
-l 1110 1119
-l 1120 1124
-1134 41 print([p for p in itertools.product([1, 2], [3, 4])])
-l 1148 1157
-l 1158 1162
-1172 42 print([p for p in itertools.product("ab", repeat=2)])
-l 1186 1195
-l 1196 1200
-1209 43 ts = itertools.tee([1, 2, 3], 3)
-1215 44 print(next(ts[0]), next(ts[0]), [x for x in ts[1]], next(ts[0]), [x for x in ts[2]])
-l 1235 1244
-l 1245 1249
-l 1267 1276
-l 1277 1281
-1294 46 none: list[int] = []
-1297 47 print([(k, [x for x in g]) for k, g in itertools.groupby("aabbbcaa")])
-l 1310 1342
-l 1343 1347
-1357 48 print([(k, [x for x in g]) for k, g in itertools.groupby([1, 3, 2, 4, 5, 7, 9], key=lambda x: x % 2)])
-l 1378 1409
-l 1410 1414
-1424 49 print([(k, [x for x in g]) for k, g in itertools.groupby([0.0, -0.0, 1.5, 1.5])])
-l 1437 1465
-l 1466 1470
-1480 50 print([k for k, _ in itertools.groupby([(1, "a"), (1, "a"), (2, "b")])], [k for k, _ in itertools.groupby(none)])
-l 1493 1505
-l 1506 1510
-l 1528 1540
-l 1541 1545
-1556 51 groups = itertools.groupby([1, 1, 2, 2, 2, 3])
-1560 52 g1 = next(groups)
-1565 53 g2 = next(groups)
-1571 54 print(g1[0], [x for x in g1[1]], g2[0], next(g2[1]), [x for x in groups][0][0], [x for x in g2[1]])
-l 1586 1595
-l 1596 1600
-l 1645 1654
-l 1655 1659
-1673 56 held = itertools.groupby("aabbcc")
-1677 57 ka = next(held)
-1683 58 print(ka[0], next(ka[1]))
-1699 59 kb = next(held)
-1705 60 print(kb[0], [x for x in ka[1]], next(kb[1]), [x for x in ka[1]], [x for x in kb[1]])
-l 1719 1728
-l 1729 1733
-l 1753 1762
-l 1763 1767
-l 1781 1790
-l 1791 1795
-1812 61 kc = next(held)
-1818 62 print(kc[0], [x for x in kb[1]], [x for x in kc[1]], [k for k, _ in held])
-l 1833 1842
-l 1843 1847
-l 1862 1871
-l 1872 1876
-1912 64 nan = float("nan")
-1916 65 print([(k, [x for x in g]) for k, g in itertools.groupby([nan, 1.0, 1.0, -nan, nan * 0.0, 2.0])])
-l 1929 1957
-l 1958 1962
-1972 66 print([len([x for x in g]) for _, g in itertools.groupby([0.5, 1.5, 2.5, 3.5], key=lambda x: x * nan)])
-l 1989 2015
-l 2016 2020
-2030 67 print([k for k, _ in itertools.groupby([float("inf") - float("inf"), 0.0 * float("inf")])])
-l 2052 2064
-l 2065 2069
-2078 69 print([p for p in itertools.zip_longest([1, 2, 3], [4], fillvalue=0)], [p for p in itertools.zip_longest("ab", "wxyz")])
-2126 70 print([p for p in itertools.zip_longest(none, [5])], [p for p in itertools.zip_longest(none, none)])
-2177 71 print([p for p in itertools.zip_longest(islice(itertools.count(), 3), [10], fillvalue=-1)])
-f 144 2211 15 main
-2214 74 def larger(a: int, b: int) -> int:
-2216 75 return a if a > b else b
-2220 78 def range_list(n: int) -> list[int]:
-2225 79 return [i for i in range(n)]
-f 2221 2261 78 range_list
+149 16 c = count(10, 5)
+299 17 print(next(c), next(c), next(c))
+321 18 first = islice(squares(), 5)
+327 19 print([x for x in first])
+348 20 some = islice([1, 2, 3, 4, 5, 6, 7, 8, 9], 2, 8, 3)
+371 21 print([x for x in some])
+393 22 tail = islice("abcdefg", 4, None)
+400 23 print([x for x in tail])
+423 24 cyc = itertools.cycle("ab")
+427 25 print([next(cyc) for _ in range(5)])
+444 26 print([x for x in itertools.repeat("x", 3)], [x for x in itertools.repeat(1, -2)])
+489 27 print([x for x in chain([1, 2], [3], [4, 5])])
+l 499 509
+l 510 514
+523 28 print([x for x in accumulate([1, 2, 3, 4])], [x for x in accumulate([3, 1, 4], larger)])
+l 534 544
+l 545 549
+l 563 573
+l 574 578
+589 29 print([x for x in accumulate([1.5, 2.5], initial=10.0)], [x for x in accumulate(["a", "b", "c"])])
+l 599 607
+l 608 612
+l 627 637
+l 638 642
+654 30 print([x for x in accumulate([1, 2, 3], lambda a, b: a * b)])
+l 672 682
+l 683 687
+696 31 print([p for p in pairwise("abcd")], [p for p in pairwise([1])])
+l 704 714
+l 715 719
+l 731 741
+l 742 746
+758 32 print([b for b in itertools.batched([1, 2, 3, 4, 5], 2)])
+l 773 782
+l 783 787
+797 33 print([x for x in itertools.takewhile(lambda x: x < 5, [1, 4, 6, 3])])
+l 810 820
+l 821 825
+834 34 print([x for x in itertools.dropwhile(lambda x: x < 5, [1, 4, 6, 3])])
+l 847 857
+l 858 862
+871 35 print([x for x in itertools.filterfalse(lambda x: x % 2 == 0, range_list(10))])
+l 889 899
+l 900 904
+913 36 print([x for x in itertools.compress("abcdef", [True, False, True, True])])
+l 922 932
+l 933 937
+947 37 print([p for p in permutations([1, 2, 3], 2)])
+l 962 971
+l 972 976
+986 38 print([p for p in permutations("abc")])
+l 1001 1010
+l 1011 1015
+1025 39 print([p for p in itertools.combinations("abcd", 2)], [p for p in itertools.combinations([1], 2)])
+l 1039 1048
+l 1049 1053
+l 1071 1080
+l 1081 1085
+1097 40 print([p for p in itertools.combinations_with_replacement("abc", 2)])
+l 1111 1120
+l 1121 1125
+1135 41 print([p for p in itertools.product([1, 2], [3, 4])])
+l 1149 1158
+l 1159 1163
+1173 42 print([p for p in itertools.product("ab", repeat=2)])
+l 1187 1196
+l 1197 1201
+1210 43 ts = itertools.tee([1, 2, 3], 3)
+1216 44 print(next(ts[0]), next(ts[0]), [x for x in ts[1]], next(ts[0]), [x for x in ts[2]])
+l 1236 1245
+l 1246 1250
+l 1268 1277
+l 1278 1282
+1295 46 none: list[int] = []
+1298 47 print([(k, [x for x in g]) for k, g in itertools.groupby("aabbbcaa")])
+l 1311 1343
+l 1344 1348
+1358 48 print([(k, [x for x in g]) for k, g in itertools.groupby([1, 3, 2, 4, 5, 7, 9], key=lambda x: x % 2)])
+l 1379 1410
+l 1411 1415
+1425 49 print([(k, [x for x in g]) for k, g in itertools.groupby([0.0, -0.0, 1.5, 1.5])])
+l 1438 1466
+l 1467 1471
+1481 50 print([k for k, _ in itertools.groupby([(1, "a"), (1, "a"), (2, "b")])], [k for k, _ in itertools.groupby(none)])
+l 1494 1506
+l 1507 1511
+l 1529 1541
+l 1542 1546
+1557 51 groups = itertools.groupby([1, 1, 2, 2, 2, 3])
+1561 52 g1 = next(groups)
+1566 53 g2 = next(groups)
+1572 54 print(g1[0], [x for x in g1[1]], g2[0], next(g2[1]), [x for x in groups][0][0], [x for x in g2[1]])
+l 1587 1596
+l 1597 1601
+l 1646 1655
+l 1656 1660
+1674 56 held = itertools.groupby("aabbcc")
+1678 57 ka = next(held)
+1684 58 print(ka[0], next(ka[1]))
+1700 59 kb = next(held)
+1706 60 print(kb[0], [x for x in ka[1]], next(kb[1]), [x for x in ka[1]], [x for x in kb[1]])
+l 1720 1729
+l 1730 1734
+l 1754 1763
+l 1764 1768
+l 1782 1791
+l 1792 1796
+1813 61 kc = next(held)
+1819 62 print(kc[0], [x for x in kb[1]], [x for x in kc[1]], [k for k, _ in held])
+l 1834 1843
+l 1844 1848
+l 1863 1872
+l 1873 1877
+1913 64 nan = float("nan")
+1917 65 print([(k, [x for x in g]) for k, g in itertools.groupby([nan, 1.0, 1.0, -nan, nan * 0.0, 2.0])])
+l 1930 1958
+l 1959 1963
+1973 66 print([len([x for x in g]) for _, g in itertools.groupby([0.5, 1.5, 2.5, 3.5], key=lambda x: x * nan)])
+l 1990 2016
+l 2017 2021
+2031 67 print([k for k, _ in itertools.groupby([float("inf") - float("inf"), 0.0 * float("inf")])])
+l 2053 2065
+l 2066 2070
+2079 69 print([p for p in itertools.zip_longest([1, 2, 3], [4], fillvalue=0)], [p for p in itertools.zip_longest("ab", "wxyz")])
+2127 70 print([p for p in itertools.zip_longest(none, [5])], [p for p in itertools.zip_longest(none, none)])
+2178 71 print([p for p in itertools.zip_longest(islice(itertools.count(), 3), [10], fillvalue=-1)])
+f 144 2213 15 main
+2216 74 def larger(a: int, b: int) -> int:
+2218 75 return a if a > b else b
+2222 78 def range_list(n: int) -> list[int]:
+2227 79 return [i for i in range(n)]
+f 2223 2263 78 range_list

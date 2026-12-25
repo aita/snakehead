@@ -162,6 +162,7 @@ snakehead::str chain(std::variant<snakehead::list<snakehead::Any>, std::monostat
 // L28: def main() -> None:
 void main()
 {
+    SNK_LARGE_FRAME(278720, void);
     static constexpr snakehead::Function fn_{"main", "std_lzma.py", 28};
     SNK_FRAME(void);
     SNK_ENTER();
@@ -896,6 +897,7 @@ void main()
             SNK_PASS
         }
     }
+    SNK_LARGE_FRAME_END();
 }
 
 // std_lzma.py's top, which the initialisation runs.
