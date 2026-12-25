@@ -1,7 +1,7 @@
 # `--pedantic`: compile errors for code that is likely broken
 
 Status: **decided**, 2026-12-09, and the tag `untyped` (section 2.7) on 2026-12-25; a part of 0.4. Steps 1 to
-3a are built; section 7 is the order of the steps.
+4 are built; section 7 is the order of the steps.
 
 Snakehead's baseline is mypy `--strict` (SPEC.md 3.1). Today the compiler warns with three
 tags (`cpython-diff`, `cpython-may-diff`, `always-raises`; SPEC.md 8.1, COMPILER.md
@@ -236,7 +236,8 @@ bug. Against: it does not change what the program does; in a library shared by s
 programs it is normal, and the fix (hints on every parameter) is the burden inference exists to
 remove; the C and OCaml analogues apply to private functions only. The tag gets
 `--never-called-warnings=error|warn|off`, `# snakehead: ignore[never-called]` on the `def`
-line, and the once-per-build grouping. C6 (an unused `_private` annotated function) joins the
+line. Each function has a warning of its own: one for a build would name the first alone, and the others would be left out
+of the program without a word. C6 (an unused `_private` annotated function) joins the
 same tag, as "functions nothing calls".
 
 ## 4. Options, tags and ignore comments
@@ -341,7 +342,7 @@ Sizes: **S** under a day, **M** one to three days, **L** more. Each step updates
 | 2 | (built) **B16**: a method defined twice in a class is a compile error | S | — |
 | 3 | (built) **Tag machinery**: `Diag.tag` generalised to a list of tags with name, heading and default; `--pedantic` / `--no-pedantic`; per-tag options winning over pedantic; `build(pedantic=True)` and `warnings(...)` in snakehead.build; unknown ignore tag an error (C9); `unused-ignore` (C8); `tests/pedantic_test.py` | M | — |
 | 3a | (built) **`untyped`** (2.7) | M | 3 |
-| 4 | **`never-called`**: the D7 warning moved into the machinery (tag, ignore, options) | S | 3 |
+| 4 | (built, but for C6) **`never-called`**: the D7 warning moved into the machinery (tag, ignore, options) | S | 3 |
 | 5 | **`unused-value`** (B1, B2, B3): the statement's type and `Levels` in `Check` | S | 3 |
 | 6 | **`unreachable`** (C1 from `Defassign`; A8 handler order) | M | 3 |
 | 7 | **`suspicious`** (B4, B5, B6, B7, B9, B15): syntactic checks in the checker | M | 3 |

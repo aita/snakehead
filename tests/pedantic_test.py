@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CASES = ROOT / "tests" / "pedantic"
 
-TAGS = ["cpython-diff", "cpython-may-diff", "always-raises", "unused-ignore", "untyped"]
+TAGS = ["cpython-diff", "cpython-may-diff", "always-raises", "unused-ignore", "untyped", "never-called"]
 
 # A project file, options, and what the error says
 WRONG = [
@@ -82,7 +82,7 @@ def main() -> int:
         warn = ["--pedantic", *(f"--{t}-warnings=warn" for t in TAGS)]
         for case, a, b in zip(cases, pool.map(lambda c: generated(args.snakehead, c, off), cases),
                               pool.map(lambda c: generated(args.snakehead, c, warn), cases)):
-            if isinstance(a, str) or a != b:
+            if (isinstance(a, str) or a != b) and case.stem != "never_called_error":   # (an error with any option)
                 print(f"FAIL {case.relative_to(ROOT)}: the C++ or the inferred types differ with the options"
                       + (f"\n{a}" if isinstance(a, str) else ""))
                 failed += 1

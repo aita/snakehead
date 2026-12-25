@@ -386,6 +386,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   | `always-raises` | always raises | warn | error |
   | `unused-ignore` | unused ignore | off | error |
   | `untyped` | no type found | off | error |
+  | `never-called` | never called | warn | warn |
 
 - `cpython-diff` is where the behaviour certainly differs, and `cpython-may-diff`
   ("may differ from CPython"), where it depends on the run; and `always-raises` ("always
@@ -407,6 +408,9 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   unbound; an attribute whose name is computed. A name whose value is another's has that one's cause. Not reported: what
   follows from an `Any` that the program wrote, so that `x: Any` settles `x` and all that comes of it; a
   function that nothing calls; the result of a lambda, which has no name; `stdlib/` and installed packages.
+- `never-called`: a function or method without hints that nothing in the program calls, so that it is not compiled (types.md,
+  "Inference"), at the `def` of each. Where the program has an error, it is given
+  before that, as it may explain it. Dynamic code gives none.
 - `--no-TAG-warnings` / `--TAG-warnings=off|warn|error` for `check`, `cpp`, `build` and `run`;
   `error` prints them as errors and stops. In `snakehead.build`, `warnings(cpython_diff="off",
   always_raises="error")`, the tags with `_` for `-`.
@@ -441,8 +445,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   SPEC.md 8.1 says, item by item, what is warned about and what is not visible.
 - `tests/warnings_test.py` checks what `tests/warnings/*.py` print (`*.expected`) and the
   options; `tests/pedantic_test.py` what `tests/pedantic/*.py` give without an option, with `--pedantic` and with
-  options of single tags, and that the C++ is the same. The inference's warning of a function never called is printed as before (not one of
-  these tags).
+  options of single tags, and that the C++ is the same.
 
 ## Not yet
 

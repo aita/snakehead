@@ -50,9 +50,10 @@ let format ~file (loc : Ast.loc) msg =
    what CPython would not (an int converted where a float is expected prints 2.0); [May_diff]: it may,
    depending on the run (a recursion's depth). [Raises]: code that raises whenever it runs, as it does in
    CPython (a read the order of initialisation shows always fails, D1). [Unused_ignore]: an ignore comment
-   that silences nothing. [Untyped]: a name of dynamic code whose type inference leaves open (Untyped). Each prints as "WHERE: warning: HEADING: WHAT [NAME]", then a hint line that says
+   that silences nothing. [Untyped]: a name of dynamic code whose type inference leaves open (Untyped).
+   [Never_called]: a function without hints that nothing calls, so that it is not compiled (Infer, D7). Each prints as "WHERE: warning: HEADING: WHAT [NAME]", then a hint line that says
    what to write instead. *)
-type tag = Diff | May_diff | Raises | Unused_ignore | Untyped
+type tag = Diff | May_diff | Raises | Unused_ignore | Untyped | Never_called
 
 (* Each tag on its own: printed, off, or an error that stops the build. *)
 type mode = Warn | Off | As_error
@@ -66,6 +67,7 @@ let kinds = [
   { tag = Raises; name = "always-raises"; heading = "always raises"; default = Warn; pedantic = true };
   { tag = Unused_ignore; name = "unused-ignore"; heading = "unused ignore"; default = Off; pedantic = true };
   { tag = Untyped; name = "untyped"; heading = "no type found"; default = Off; pedantic = true };
+  { tag = Never_called; name = "never-called"; heading = "never called"; default = Warn; pedantic = false };
 ]
 
 let kind_of tag = List.find (fun k -> k.tag = tag) kinds
@@ -177,8 +179,8 @@ let unused_ignores judged ws =
     List.filter (fun w -> ignored_by w = []) found @ find own found
   end
 
-(* [judged]: the ignores that silence nothing unless a warning says otherwise (unused_ignores) *)
-let flush_warnings ?(judged = []) ~default () =
+(* The warnings given, as they are to be shown: each once, in the order of their places *)
+let take_warnings ~judged ~default =
   let ws = List.map (fun w -> if w.wfile = "" then { w with wfile = default } else w) !warnings in
   (* a copy's (Ast.copied) once, at the place in the file *)
   let ws = List.fold_left (fun acc w ->
@@ -198,12 +200,20 @@ let flush_warnings ?(judged = []) ~default () =
           if rest = [] then Some w
           else Some { w with what = Printf.sprintf "%s (and %d more site%s)" w.what (List.length rest) (if List.length rest = 1 then "" else "s") }
         | _ -> None) ws in
+  ws
+
+let print_warning w =
+  let text = format_warning ~severity:"warning" w in
+  match !printed with
+  | Some seen when Hashtbl.mem seen text -> ()
+  | seen -> Option.iter (fun seen -> Hashtbl.replace seen text ()) seen; prerr_endline text
+
+(* [judged]: the ignores that silence nothing unless a warning says otherwise (unused_ignores) *)
+let flush_warnings ?(judged = []) ~default () =
+  let ws = take_warnings ~judged ~default in
   warned := ws <> [];
   let errors = List.filter (fun w -> mode_of w.wtag = As_error) ws in
-  let print text = match !printed with
-    | Some seen when Hashtbl.mem seen text -> ()
-    | seen -> Option.iter (fun seen -> Hashtbl.replace seen text ()) seen; prerr_endline text in
-  List.iter (fun w -> if mode_of w.wtag = Warn then print (format_warning ~severity:"warning" w)) ws;
+  List.iter (fun w -> if mode_of w.wtag = Warn then print_warning w) ws;
   match List.rev errors with
   | [] -> ()
   | first :: earlier ->
@@ -213,6 +223,15 @@ let flush_warnings ?(judged = []) ~default () =
     (* as an Error: "WHERE: error: " is printed before the rest *)
     let prefix = (if first.wloc = Ast.no_loc then first.wfile else Printf.sprintf "%s:%d:%d" first.wfile first.wloc.line (first.wloc.col + 1)) ^ ": error: " in
     raise (Error (first.wloc, String.sub msg (String.length prefix) (String.length msg - String.length prefix)))
+
+(* The warnings [f] gives, shown before the error of a program that does not compile, which they may explain *)
+let warn_before_error ~default f =
+  let saved = !file in
+  warnings := [];
+  f ();
+  List.iter (fun w -> if mode_of w.wtag = Warn then print_warning w else prerr_endline (format_warning ~severity:"error" w))
+    (take_warnings ~judged:[] ~default);
+  file := saved
 
 (* [f ()] without the warnings it gives: a probe whose code is not compiled. *)
 let quietly f =

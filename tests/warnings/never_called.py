@@ -1,4 +1,4 @@
-"""The warning of an unannotated function never called (inference, D7) prints as before."""
+"""The warning of an unannotated function never called (inference, D7)."""
 
 
 def unused(a, b):

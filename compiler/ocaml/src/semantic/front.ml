@@ -3105,9 +3105,17 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
       if not (ordinary || widened) || !runs > 200 then ignore (Anys.all_of_them "(no name to add)");
       Anys.trial := Hashtbl.length Anys.some > Hashtbl.length Anys.whole;
       go false in
-  let notes () = List.iter prerr_endline !Infer.notes; Infer.notes := [] in
+  (* the functions without hints that nothing calls (D7) *)
+  let never_called () =
+    let file = !Syntax.Diag.file in
+    List.iter (fun (display, loc, name) ->
+        Syntax.Diag.file := display;
+        Syntax.Diag.warn Syntax.Diag.Never_called loc ~hint:"add hints to its parameters, or call it"
+          "nothing in the program calls %s, so its types are not inferred and it is not compiled" name) !Infer.notes;
+    Infer.notes := [];
+    Syntax.Diag.file := file in
   let finish p =
-    notes ();
+    never_called ();
     Untyped.warn p;
     Syntax.Diag.flush_warnings ~judged:(judged_ignores p) ~default:source ();
     if Hashtbl.length Types.dynamic_mods > 0 then !lend p;
@@ -3123,7 +3131,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     (match go false with
      | p -> finish p
      | exception _ -> Syntax.Diag.file := file; raise e)
-  | exception e -> notes (); raise e
+  | exception e -> Syntax.Diag.warn_before_error ~default:source never_called; raise e
 
 (* Fields and results an Any reaches whose value would be copied to become one, or cannot: Anys *)
 and dynamic_copies () =

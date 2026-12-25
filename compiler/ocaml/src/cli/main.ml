@@ -137,6 +137,8 @@ options:
                                          (default: off)
                        untyped           names of dynamic code without a hint that inference finds
                                          no type for (default: off)
+                       never-called      a function without hints that nothing calls, which is not
+                                         compiled (default: warn; not one of --pedantic's)
   --effects          check: print each function's effects, as the claims @noraise and @noalloc judge
                      them: "noraise" or what it may raise (not RecursionError or KeyboardInterrupt,
                      which every call of the program's functions may raise), "noalloc" or where
