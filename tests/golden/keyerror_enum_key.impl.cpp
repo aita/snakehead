@@ -30,9 +30,9 @@ constexpr const char* snk_file_ = "keyerror_enum_key.py";
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Int) i_1, (Int) i_2, (Int) i_3, (Int) i_4, (Int) i_5, (Int) i_6, (Int) i_7,
-            (Int) i_8, (Int) i_9, (Int) i_10, (Int) i_11, (Int) print_arg0, (str) print_arg2,
-            (frozenset<Col>) tmp_4, (frozenset<Col>) tmp_5, (Int) snk_u, (set<Col>) tmp_6);
+    SNK_ROOTS((Int) i_1, (Int) i_2, (Int) i_3, (Int) i_4, (Int) item_4, (Int) i_5, (Int) i_6,
+            (Int) i_7, (Int) i_8, (Int) i_9, (Int) i_10, (Int) i_11, (Int) print_arg0,
+            (str) print_arg2, (Int) snk_u, (set<Col>) tmp_3);
 
     keyerror_enum_key::de = py::stored_global<dict<Col, Int>>(dict<Col, Int>());  SNK_GC();
     keyerror_enum_key::dn = py::stored_global<dict<N, Int>>(dict<N, Int>());  SNK_GC();
@@ -157,10 +157,10 @@ void snk_h_top()
                             Int i_4 = keyerror_enum_key::i;  SNK_KEEP(i_4);
                             if (i_4 == 3) {
                                 // L32: print(df[frozenset([Col.G])])
-                                frozenset<Col> tmp_1 = py::frozenset_of(list<Col>{Col::G});
-                                        SNK_CHECK(32);
                                 Int item_4{};
-                                SNK_REQUIRE(keyerror_enum_key::df.item(tmp_1, item_4), 32);
+                                SNK_REQUIRE(keyerror_enum_key::df.item(
+                                        py::frozenset_of(list<Col>{Col::G}), item_4), 32);
+                                        SNK_KEEP(item_4);
                                 py::print(item_4);  SNK_CHECK(32);
                             } else {
                                 // L33: elif i == 4:
@@ -220,9 +220,9 @@ void snk_h_top()
                                         Int i_7 = keyerror_enum_key::i;  SNK_KEEP(i_7);
                                         if (i_7 == 6) {
                                             // L38: print(de.pop(Col.R))
-                                            Int tmp_2 = keyerror_enum_key::de.pop(Col::R);
+                                            Int tmp_1 = keyerror_enum_key::de.pop(Col::R);
                                                     SNK_CHECK(38);
-                                            py::print(tmp_2);  SNK_CHECK(38);
+                                            py::print(tmp_1);  SNK_CHECK(38);
                                         } else {
                                             // L39: elif i == 7:
                                             //          del de[Col.R]
@@ -279,9 +279,9 @@ void snk_h_top()
                                                                     SNK_CHECK(46);
                                                         } else {
                                                             // L48: print(db.pop(True))
-                                                            Int tmp_3 = keyerror_enum_key::db.pop(
+                                                            Int tmp_2 = keyerror_enum_key::db.pop(
                                                                     true);  SNK_CHECK(48);
-                                                            py::print(tmp_3);  SNK_CHECK(48);
+                                                            py::print(tmp_2);  SNK_CHECK(48);
                                                         }
                                                     }
                                                 }
@@ -306,22 +306,18 @@ void snk_h_top()
         }
     }
 
-    // L52: fs = frozenset([Col.G])
-    frozenset<Col> tmp_4 = py::frozenset_of(list<Col>{Col::G});  SNK_KEEP(tmp_4); SNK_CHECK_GC(52);
-    keyerror_enum_key::fs = py::stored_global<frozenset<Col>>(tmp_4);
-            SNK_DROP(tmp_4); SNK_CHECK(52);
+    keyerror_enum_key::fs = py::stored_global<frozenset<Col>>(py::frozenset_of(list<Col>{Col::G}));
+            SNK_GC();
     keyerror_enum_key::s2 = py::stored_global<set<Col>>(set<Col>{Col::R});
-    // L54: t = frozenset({Col.G})
-    frozenset<Col> tmp_5 = py::frozenset_of(set<Col>{Col::G});  SNK_KEEP(tmp_5); SNK_CHECK_GC(54);
-    keyerror_enum_key::t = py::stored_global<frozenset<Col>>(tmp_5);
-            SNK_DROP(tmp_5); SNK_CHECK(54);
+    keyerror_enum_key::t = py::stored_global<frozenset<Col>>(py::frozenset_of(set<Col>{Col::G}));
+            SNK_GC();
     py::print(py::len(keyerror_enum_key::s2), keyerror_enum_key::fs == keyerror_enum_key::t,
             keyerror_enum_key::fs.contains(Col::G), py::len(keyerror_enum_key::fs));  SNK_GC();
     // L56: print(len({fs, t}), set([Col.G]) == {Col.G})
     Int snk_u = py::len(set<frozenset<Col>>{keyerror_enum_key::fs, keyerror_enum_key::t});
             SNK_KEEP(snk_u);
-    set<Col> tmp_6 = py::set_of(list<Col>{Col::G});  SNK_KEEP(tmp_6); SNK_CHECK_GC(56);
-    py::print(snk_u, py::py_eq(tmp_6, set<Col>{Col::G}));  SNK_DROP(tmp_6); SNK_GC();
+    set<Col> tmp_3 = py::set_of(list<Col>{Col::G});  SNK_KEEP(tmp_3); SNK_CHECK_GC(56);
+    py::print(snk_u, py::py_eq(tmp_3, set<Col>{Col::G}));  SNK_DROP(tmp_3); SNK_GC();
 }
 
 // The module's initialisation (keyerror_enum_key.py's top): it runs once, at the first import of

@@ -160,28 +160,28 @@ f 141 145 51 <lambda>
 419 46 print(list(map(lambda c: c.name.lower(), Color)), list(filter(lambda c: c.value > 1, Color)))
 459 47 print(max(Color, key=lambda c: c.value), min(Color, key=lambda c: c.value))
 479 48 print(len(set(Color)), Color.RED in set(Color), len(frozenset(Color)))
-510 49 print([*Color], [Color.RED, *Color][1:], [*Level, Level.LOW])
-545 50 print(sorted(Level), sorted(Level, reverse=True), min(Level), max(Level), sorted(Word), min(Word), max(Word))
-608 51 print(sorted([Level.HIGH, Level.LOW, Level.HIGH]), max([Level.LOW, Level.MID]))
-617 52 it = iter(Color)
-627 53 print(next(it), next(it), next(it, None), next(it, None))
-636 54 xs = [Color.BLUE]
-637 55 print(xs)
-639 56 members = list(Color)
-648 57 members.pop()
-650 58 print(members, list(Color))
-659 59 print(list(Perm), len(Perm), list(zip(Perm, "xyz")))
-687 60 print(list(map(pair, Color, [1, 2, 3])))
-708 61 print({c: i for i, c in enumerate(Color)}, dict(zip(Color, [7, 8, 9])))
-742 62 print(len(list(itertools.product(Color, Color))), len(list(itertools.combinations(Color, 2))))
-l 767 771
-l 772 773
-l 789 793
-l 794 795
-798 63 print(list(itertools.chain(Color, [Color.RED])), list(itertools.islice(Level, 2)))
-l 814 818
-l 819 820
-l 837 841
-l 842 843
-f 149 845 1 <module>
-849 2 import itertools
+509 49 print([*Color], [Color.RED, *Color][1:], [*Level, Level.LOW])
+544 50 print(sorted(Level), sorted(Level, reverse=True), min(Level), max(Level), sorted(Word), min(Word), max(Word))
+607 51 print(sorted([Level.HIGH, Level.LOW, Level.HIGH]), max([Level.LOW, Level.MID]))
+616 52 it = iter(Color)
+626 53 print(next(it), next(it), next(it, None), next(it, None))
+635 54 xs = [Color.BLUE]
+636 55 print(xs)
+638 56 members = list(Color)
+647 57 members.pop()
+649 58 print(members, list(Color))
+658 59 print(list(Perm), len(Perm), list(zip(Perm, "xyz")))
+686 60 print(list(map(pair, Color, [1, 2, 3])))
+707 61 print({c: i for i, c in enumerate(Color)}, dict(zip(Color, [7, 8, 9])))
+741 62 print(len(list(itertools.product(Color, Color))), len(list(itertools.combinations(Color, 2))))
+l 766 770
+l 771 772
+l 788 792
+l 793 794
+797 63 print(list(itertools.chain(Color, [Color.RED])), list(itertools.islice(Level, 2)))
+l 813 817
+l 818 819
+l 836 840
+l 841 842
+f 149 844 1 <module>
+848 2 import itertools

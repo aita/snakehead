@@ -12,6 +12,7 @@
 // same bits are one here, as in PyPy.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 

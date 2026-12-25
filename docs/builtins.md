@@ -564,7 +564,6 @@ program still walks a set through `sorted()` only (SPEC.md 3.1). `tests/cases/se
 `set_order.py` (random changes), `set_dunder_calls.py`, `set_constants_shared.py`. A nan key or element (alone
 or in a tuple) is found by its bits, as PyPy finds it: CPython finds one only as the same float object, which
 compiled code cannot tell (`snakehead::detail::same_float`; `nan_containers.py`, `nan_containers_dynamic.py`).
-The compiler still counts a `ValueError` among what such an operation may raise: no run raises it.
 
 A dict's methods are `d[k]`, `d[k] = v`, `del d[k]`, `k in d`, `len(d)`, `d.get(k, default)`,
 `d.pop(k)`/`d.pop(k, default)`, `d.popitem()`, `d.setdefault(k, v)`, `d.clear()`, iteration over its keys and

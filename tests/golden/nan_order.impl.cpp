@@ -140,7 +140,6 @@ void main()
             (py::stack<Box>) box_obj_3, (list<std::pair<double, Int>>) ps,
             (list<std::pair<double, Int>>) snk_u_1, (std::pair<double, Int>) tmp_1,
             (std::pair<double, Int>) tmp_2, (list<Int>) tmp_3, (Int) tmp_4,
-            (list<std::tuple<double, Int, str>>) snk_u_5, (set<std::pair<double, Int>>) tmp_5,
             (list<std::pair<double, Int>>) h, (py::shadow::ErasedWide) held, (Int) i,
             (list<std::pair<double, Int>>) comp, (dict<double, Int>) d);
 
@@ -188,27 +187,24 @@ void main()
     Int tmp_4 = py::list_max_by(snk_u_3, snk_u_4);  SNK_KEEP(tmp_4); SNK_CHECK_GC(28);
     py::print(snk_u_1, tmp_1, tmp_2, tmp_3, tmp_4);
             SNK_DROP(snk_u_1, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(28);
-    // L29: print(sorted([(n, 2, "x"), (n, 1, "y")]), sorted({(n, 2), (n, 1)}))
-    list<std::tuple<double, Int, str>> snk_u_5 =
+    py::print(
             py::sorted(list<std::tuple<double, Int, str>>{std::tuple<double, Int, str>{n, 2, "x"},
-            std::tuple<double, Int, str>{n, 1, "y"}}, false);  SNK_KEEP(snk_u_5); SNK_GC();
-    set<std::pair<double, Int>> tmp_5 =
-            set<std::pair<double, Int>>{std::pair<double, Int>{n, 2}, std::pair<double, Int>{n, 1}};
-            SNK_KEEP(tmp_5); SNK_CHECK(29);
-    py::print(snk_u_5, tmp_5.sorted());  SNK_DROP(snk_u_5, tmp_5); SNK_CHECK_GC(29);
+            std::tuple<double, Int, str>{n, 1, "y"}}, false),
+            set<std::pair<double, Int>>{std::pair<double, Int>{n, 2},
+            std::pair<double, Int>{n, 1}}.sorted());  SNK_CHECK_GC(29);
     py::print(Vec{n, 1}.lt_(Vec{n, 2}), Vec{n, 1}.ge_(Vec{n, 1}),
             py::init_rooted(box_obj.make(), n, 1)->lt_(py::init_rooted(box_obj_1.make(), n, 2)),
             py::init_rooted(box_obj_2.make(), n, 3)->le_(py::init_rooted(box_obj_3.make(), n, 2)));
             SNK_GC();
     // L31: print([(n, 1)] < [(n, 2)], [[n, 1.0], [n, 0.5]] > [[n, 0.5]], less(n, n), less(1.0,
     //         2.0))
-    bool snk_u_6 = list<std::pair<double, Int>>{std::pair<double, Int>{n, 1}} <
+    bool snk_u_5 = list<std::pair<double, Int>>{std::pair<double, Int>{n, 1}} <
             list<std::pair<double, Int>>{std::pair<double, Int>{n, 2}};
-    bool snk_u_7 = list<list<double>>{list<double>{n, 1.0}, list<double>{n, 0.5}} >
+    bool snk_u_6 = list<list<double>>{list<double>{n, 1.0}, list<double>{n, 0.5}} >
             list<list<double>>{list<double>{n, 0.5}};
     bool less_1 = nan_order::less<double>(n, n);  SNK_CHECK(31);
     bool less_2 = nan_order::less<double>(1.0, 2.0);  SNK_CHECK(31);
-    py::print(snk_u_6, snk_u_7, less_1, less_2);  SNK_GC();
+    py::print(snk_u_5, snk_u_6, less_1, less_2);  SNK_GC();
     list<std::pair<double, Int>> h;  SNK_KEEP(h);
     {
         auto&& held = list<Int>{5, 2, 9, 1};  SNK_KEEP(held);
@@ -229,7 +225,7 @@ void main()
     }
             SNK_DROP(h);
     py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(35);
-    dict<double, Int> d = dict<double, Int>{{n, 2}};  SNK_KEEP(d); SNK_CHECK(36);
+    dict<double, Int> d = dict<double, Int>{{n, 2}};  SNK_KEEP(d);
     py::print(py::sorted(d.items_view().list(), false),
             py::py_lt<std::pair<Int, double>>(std::pair<Int, double>{2, 1.0},
             std::pair<Int, double>{2, 1.0}));  SNK_DROP(d); SNK_CHECK_GC(37);

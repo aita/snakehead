@@ -393,7 +393,7 @@ let rec hash_or_eq_below (c : cls) =
                                 || List.exists (fun (m : meth) -> m.mname = "__eq__" || m.mname = "__hash__") k.methods) (generic_of c).subclasses
 
 (* What can be a dict key or a set element yet: values whose CPython equality is what the
-   runtime compares (a float nan, which CPython finds only as the same object, fails); a
+   runtime compares (a float nan by its bits); a
    tuple of them too, nested or not; an object by its own __hash__ (and __eq__); a union of
    members no value of one compares equal to a value of another (an IntEnum member equals its
    int, as 1 == 1.0). *)
@@ -407,12 +407,11 @@ let rec hashable = function
         | TClass c -> hashed_by_fields c
         | TInt | TFloat | TStr | TBool | TEnum _ | TFixed _ -> true
         | _ -> false) ts
-  | TTupleOf (TFloat | TFixed F32) -> false   (* (a nan in one: check_key looks at a fixed tuple's items only) *)
   | TTupleOf t -> hashable (TTuple [ t ])
   | TFrozenSet _ -> true   (* its elements are hashable already *)
   | TClass c when is_namedtuple c ->
     (* by its fields, as a tuple (snakehead::hash_key of its as_tuple_) *)
-    List.for_all (fun f -> match base_ty (member_ty c f.fty) with TInt | TStr | TBool | TEnum _ -> true | _ -> false) (generic_of c).fields
+    List.for_all (fun f -> match base_ty (member_ty c f.fty) with TInt | TFloat | TStr | TBool | TEnum _ -> true | _ -> false) (generic_of c).fields
   | TClass c -> find_method c "__hash__" <> None || identity_root c <> None || (generic_of c).dhash   (* the __hash__ @dataclass generates *)
   (* of those values and of frozen dataclasses, each hashed by its fields *)
   | TUnion ts ->

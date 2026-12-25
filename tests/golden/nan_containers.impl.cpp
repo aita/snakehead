@@ -8,6 +8,7 @@
 // object (SPEC.md 4.3 rows 7 to 8a); so is an object that equals nothing, in a deque too.
 module;
 
+#include <cstdint>
 #include <string>
 #include <tuple>
 #include <type_traits>
@@ -24,8 +25,7 @@ import functools;
 namespace snk::nan_containers {
 
 namespace py = snakehead;
-using py::Int, py::KeyError, py::Optional, py::dict, py::frozenset, py::list, py::set, py::str,
-        py::tuple_of;
+using py::Int, py::KeyError, py::Optional, py::dict, py::list, py::set, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "nan_containers.py";
 
@@ -75,16 +75,14 @@ double snk_h_cached_half(Int how, double x)
 
     std::pair<Int, double> key = std::pair<Int, double>{how, x};
     double result;  SNK_ROOTS_IN(py::ctx(), key);
-    // L22: lru_cache(maxsize=2)
 
-    bool tmp_1 = nan_containers::snk_h_cache_half.contains(key);  SNK_CHECK(22);
-    if (tmp_1) {
+    if (nan_containers::snk_h_cache_half.contains(key)) {
         nan_containers::snk_h_hits_half += 1;
         nan_containers::snk_h_hits_half = py::stored_global<Int>(nan_containers::snk_h_hits_half);
 
         result = nan_containers::snk_h_cache_half.pop(key);  SNK_CHECK(22);
 
-        nan_containers::snk_h_cache_half.set(key, result);  SNK_CHECK(22);
+        nan_containers::snk_h_cache_half.set(key, result);
 
         return result;
     }
@@ -94,14 +92,12 @@ double snk_h_cached_half(Int how, double x)
 
     result = nan_containers::_decorated_half(x);
 
-    // L22: lru_cache(maxsize=2)
-    bool tmp_2 = !nan_containers::snk_h_cache_half.contains(key);  SNK_CHECK(22);
-    if (tmp_2) {
+    if (!nan_containers::snk_h_cache_half.contains(key)) {
         if (py::len(nan_containers::snk_h_cache_half) >= 2) {
             nan_containers::snk_h_cache_half.drop_first();
         }
 
-        nan_containers::snk_h_cache_half.set(key, result);  SNK_CHECK(22);
+        nan_containers::snk_h_cache_half.set(key, result);
     }
 
     return result;
@@ -167,10 +163,8 @@ Int snk_h_cached_pair(Int how, double x, Int n)
 
     std::tuple<Int, double, Int> key = std::tuple<Int, double, Int>{how, x, n};
             SNK_ROOTS_IN(py::ctx(), n, key);
-    // L28: cache
 
-    bool tmp_1 = nan_containers::snk_h_cache_pair.contains(key);  SNK_CHECK(28);
-    if (tmp_1) {
+    if (nan_containers::snk_h_cache_pair.contains(key)) {
         nan_containers::snk_h_hits_pair += 1;
         nan_containers::snk_h_hits_pair = py::stored_global<Int>(nan_containers::snk_h_hits_pair);
 
@@ -185,7 +179,7 @@ Int snk_h_cached_pair(Int how, double x, Int n)
 
     Int result = nan_containers::_decorated_pair(x, n);
 
-    nan_containers::snk_h_cache_pair.set(key, result);  SNK_CHECK(28);
+    nan_containers::snk_h_cache_pair.set(key, result);
 
     return result;
 }
@@ -235,35 +229,27 @@ void dicts(double n)
 {
     SNK_DEF("dicts", 39, void);
 
-    dict<double, Int> d = dict<double, Int>{{1.0, 1}};  SNK_CHECK(40);
-    d.set(n, 2);  SNK_CHECK(41);
-            SNK_ROOTS(d, (Int) snk_u, (Int) item_2, (Optional<Int>) tmp_1, (Int) tmp_3,
-                    (dict<double, Int>) tmp_4, (dict<double, Int>) tmp_5, (Int) tmp_6,
-                    (Int) snk_u_1, (Int) tmp_7, (str) print_text1, (dict<double, Int>) tmp_8,
-                    (dict<std::pair<double, Int>, str>) t);
+    dict<double, Int> d = dict<double, Int>{{1.0, 1}};
+    d.set(n, 2);
+            SNK_ROOTS(d, (Int) snk_u, (Int) item_2, (Optional<Int>) snk_u_1, (Int) snk_u_3,
+                    (Int) tmp_1, (str) print_text1, (dict<std::pair<double, Int>, str>) t);
     SNK_REQUIRE(d.update(n, py::aug_add{}, 5), 42);  SNK_GC();
     // L43: print(d, len(d), d[n], d.get(n), n in d, d.setdefault(n, 9))
     Int snk_u = py::len(d);  SNK_KEEP(snk_u);
     Int item_2{};
     SNK_REQUIRE(d.item(n, item_2), 43);  SNK_KEEP(item_2);
-    Optional<Int> tmp_1 = d.get_or_none(n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
-    bool tmp_2 = d.contains(n);  SNK_CHECK_GC(43);
-    Int tmp_3 = d.setdefault(n, 9);  SNK_KEEP(tmp_3); SNK_CHECK_GC(43);
-    py::print(d, snk_u, item_2, nan_containers::union_text_(tmp_1), tmp_2, tmp_3);
-            SNK_DROP(tmp_1); SNK_CHECK_GC(43);
-    // L44: print({n: 1, 2.0: 3} == {2.0: 3, n: 1}, {1: n} == {1: n}, {1: (n, 2)} == {1: (n, 2)})
-    dict<double, Int> tmp_4 = dict<double, Int>{{n, 1}, {2.0, 3}};  SNK_KEEP(tmp_4); SNK_CHECK(44);
-    dict<double, Int> tmp_5 = dict<double, Int>{{2.0, 3}, {n, 1}};  SNK_KEEP(tmp_5); SNK_CHECK(44);
-    py::print(py::py_eq(tmp_4, tmp_5),
+    Optional<Int> snk_u_1 = d.get_or_none(n);  SNK_KEEP(snk_u_1); SNK_GC();
+    bool snk_u_2 = d.contains(n);  SNK_GC();
+    Int snk_u_3 = d.setdefault(n, 9);  SNK_KEEP(snk_u_3); SNK_GC();
+    py::print(d, snk_u, item_2, nan_containers::union_text_(snk_u_1), snk_u_2, snk_u_3);
+            SNK_DROP(snk_u_1); SNK_CHECK_GC(43);
+    py::print(py::py_eq(dict<double, Int>{{n, 1}, {2.0, 3}}, dict<double, Int>{{2.0, 3}, {n, 1}}),
             py::py_eq(dict<Int, double>{{1, n}}, dict<Int, double>{{1, n}}),
             py::py_eq(dict<Int, std::pair<double, Int>>{{1, std::pair<double, Int>{n, 2}}},
-            dict<Int, std::pair<double, Int>>{{1, std::pair<double, Int>{n, 2}}}));
-            SNK_DROP(tmp_4, tmp_5); SNK_GC();
+            dict<Int, std::pair<double, Int>>{{1, std::pair<double, Int>{n, 2}}}));  SNK_GC();
     // L45: print(d.pop(n), len(d), d.get(n, -1))
-    Int tmp_6 = d.pop(n);  SNK_KEEP(tmp_6); SNK_CHECK_GC(45);
-    Int snk_u_1 = py::len(d);  SNK_KEEP(snk_u_1);
-    Int tmp_7 = d.get(n, -1);  SNK_KEEP(tmp_7); SNK_CHECK_GC(45);
-    py::print(tmp_6, snk_u_1, tmp_7);  SNK_CHECK_GC(45);
+    Int tmp_1 = d.pop(n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(45);
+    py::print(tmp_1, py::len(d), d.get(n, -1));  SNK_CHECK_GC(45);
     SNK_TRY {
         // L47: print(d[n])
         Int item_3{};
@@ -275,22 +261,18 @@ void dicts(double n)
         str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(49);
         py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(49);
     } SNK_END_TRY
-    d.set(n, 4);  SNK_CHECK(50);
+    d.set(n, 4);
     d.erase(n);  SNK_CHECK_GC(51);
     // L52: print(d, n in d.keys(), (n, 1) in d.items(), n in {1: n}.values())
-    dict<double, Int> tmp_8 = d.keys_view().mapping();  SNK_KEEP(tmp_8); SNK_CHECK_GC(52);
-    bool tmp_9 = tmp_8.contains(n);  SNK_DROP(tmp_8); SNK_CHECK_GC(52);
-    bool tmp_10 = d.items_view().contains(std::pair<double, Int>{n, 1});  SNK_CHECK_GC(52);
-    py::print(d, tmp_9, tmp_10, dict<Int, double>{{1, n}}.values_view().list().contains(n));
+    bool snk_u_4 = d.keys_view().mapping().contains(n);  SNK_GC();
+    bool tmp_2 = d.items_view().contains(std::pair<double, Int>{n, 1});  SNK_CHECK_GC(52);
+    py::print(d, snk_u_4, tmp_2, dict<Int, double>{{1, n}}.values_view().list().contains(n));
             SNK_DROP(d); SNK_CHECK_GC(52);
     dict<std::pair<double, Int>, str> t =
-            dict<std::pair<double, Int>, str>{{std::pair<double, Int>{n, 1}, "a"}};
-            SNK_KEEP(t); SNK_CHECK(53);
-    t.set(std::pair<double, Int>{n, 1}, "b");  SNK_CHECK(54);
-    // L55: print(t, (n, 1) in t, (n, 2) in t)
-    bool tmp_11 = t.contains(std::pair<double, Int>{n, 1});  SNK_CHECK_GC(55);
-    bool tmp_12 = t.contains(std::pair<double, Int>{n, 2});  SNK_CHECK_GC(55);
-    py::print(t, tmp_11, tmp_12);  SNK_DROP(t); SNK_CHECK_GC(55);
+            dict<std::pair<double, Int>, str>{{std::pair<double, Int>{n, 1}, "a"}};  SNK_KEEP(t);
+    t.set(std::pair<double, Int>{n, 1}, "b");
+    py::print(t, t.contains(std::pair<double, Int>{n, 1}),
+            t.contains(std::pair<double, Int>{n, 2}));  SNK_DROP(t); SNK_CHECK_GC(55);
 }
 
 // L58: def sets(n: float) -> None:
@@ -298,34 +280,14 @@ void sets(double n)
 {
     SNK_DEF("sets", 58, void);
 
-    set<double> s = set<double>{n, 1.0};  SNK_CHECK(59);
-            SNK_ROOTS(s, (Int) snk_u, (set<double>) tmp_3, (set<double>) snk_u_2,
-                    (set<double>) tmp_4, (Int) snk_u_3, (set<double>) tmp_5,
-                    (frozenset<double>) tmp_7, (Int) snk_u_4, (frozenset<double>) tmp_8,
-                    (str) print_text1);
-    s.add(n);  SNK_CHECK_GC(60);
-    // L61: print(len(s), n in s, s == {1.0, n}, s & {n}, len(s | {n, 3.0}), len({n, n}))
-    Int snk_u = py::len(s);  SNK_KEEP(snk_u);
-    bool tmp_1 = s.contains(n);  SNK_CHECK_GC(61);
-    set<double> tmp_2 = set<double>{1.0, n};  SNK_CHECK(61);
-    bool snk_u_1 = py::py_eq(s, tmp_2);  SNK_GC();
-    set<double> tmp_3 = set<double>{n};  SNK_KEEP(tmp_3); SNK_CHECK(61);
-    set<double> snk_u_2 = s & tmp_3;  SNK_KEEP(snk_u_2); SNK_DROP(tmp_3); SNK_GC();
-    set<double> tmp_4 = set<double>{n, 3.0};  SNK_KEEP(tmp_4); SNK_CHECK(61);
-    Int snk_u_3 = py::len(s | tmp_4);  SNK_KEEP(snk_u_3); SNK_DROP(tmp_4); SNK_GC();
-    set<double> tmp_5 = set<double>{n, n};  SNK_KEEP(tmp_5); SNK_CHECK(61);
-    py::print(snk_u, tmp_1, snk_u_1, snk_u_2, snk_u_3, py::len(tmp_5));
-            SNK_DROP(snk_u_2, tmp_5); SNK_CHECK_GC(61);
+    set<double> s = set<double>{n, 1.0};  SNK_ROOTS(s, (str) print_text1);
+    s.add(n);  SNK_GC();
+    py::print(py::len(s), s.contains(n), py::py_eq(s, set<double>{1.0, n}), s & set<double>{n},
+            py::len(s | set<double>{n, 3.0}), py::len(set<double>{n, n}));  SNK_CHECK_GC(61);
     s.remove(n);  SNK_CHECK_GC(62);
-    s.discard(n);  SNK_CHECK_GC(63);
-    // L64: print(s, n in s, len(frozenset([n, n, 1.0])), n in frozenset([n]))
-    bool tmp_6 = s.contains(n);  SNK_CHECK_GC(64);
-    frozenset<double> tmp_7 = py::frozenset_of(list<double>{n, n, 1.0});
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(64);
-    Int snk_u_4 = py::len(tmp_7);  SNK_KEEP(snk_u_4); SNK_DROP(tmp_7);
-    frozenset<double> tmp_8 = py::frozenset_of(list<double>{n});  SNK_KEEP(tmp_8); SNK_CHECK_GC(64);
-    bool tmp_9 = tmp_8.contains(n);  SNK_DROP(tmp_8); SNK_CHECK_GC(64);
-    py::print(s, tmp_6, snk_u_4, tmp_9);  SNK_CHECK_GC(64);
+    s.discard(n);  SNK_GC();
+    py::print(s, s.contains(n), py::len(py::frozenset_of(list<double>{n, n, 1.0})),
+            py::frozenset_of(list<double>{n}).contains(n));  SNK_CHECK_GC(64);
     SNK_TRY {
         s.remove(n);  SNK_CHECK_GC(66);
     } SNK_EXCEPT(KeyError, e) {
@@ -408,8 +370,8 @@ void lists(double n)
     ::snk::collections::Counter<double>* counter_1 =
             py::init_rooted(counter_obj.make(), py::iter_list(list<double>{n, n, 1.0}),
             Optional<dict<double, Int>>{py::nothing});  SNK_KEEP(counter_1); SNK_CHECK_GC(87);
-    Int _getitem_1 = counter_1->snk_u_ZuZugetitem_Zu(n);  SNK_DROP(counter_1); SNK_CHECK(87);
-    py::print(_contains_1, count_1, _getitem_1);  SNK_CHECK_GC(87);
+    py::print(_contains_1, count_1, counter_1->snk_u_ZuZugetitem_Zu(n));
+            SNK_DROP(counter_1); SNK_CHECK_GC(87);
 }
 
 // L90: def main() -> None:
@@ -418,8 +380,7 @@ void main()
     SNK_DEF("main", 90, void);
     SNK_ROOTS((py::stack<::snk::collections::deque<Odd*>>) deque_obj,
             (py::stack<::snk::collections::deque<Odd*>>) deque_obj_1, (Odd*) o,
-            (::snk::collections::deque<Odd*>*) deque_1, (::snk::collections::deque<Odd*>*) deque_2,
-            (Int) tmp_1, (Int) tmp_2, (Int) tmp_3, (Int) tmp_4);
+            (::snk::collections::deque<Odd*>*) deque_1, (::snk::collections::deque<Odd*>*) deque_2);
 
     py::stack<::snk::collections::deque<Odd*>> deque_obj;  SNK_KEEP(deque_obj);
     py::stack<::snk::collections::deque<Odd*>> deque_obj_1;  SNK_KEEP(deque_obj_1);
@@ -446,12 +407,9 @@ void main()
     bool _contains_2 = deque_2->snk_u_ZuZucontains_Zu(o);  SNK_DROP(deque_2); SNK_CHECK(102);
     py::print(_contains_1, _contains_2, py::py_contains(list<Odd*>{o}, o), o->eq_(o));
             SNK_DROP(o); SNK_GC();
-    // L103: print(hash(n) == hash(n), hash((n, 1)) == hash((n, 1)))
-    Int tmp_1 = py::hash_float(n);  SNK_KEEP(tmp_1); SNK_CHECK(103);
-    Int tmp_2 = py::hash_float(n);  SNK_KEEP(tmp_2); SNK_CHECK(103);
-    Int tmp_3 = py::hash_tuple(std::pair<double, Int>{n, 1});  SNK_KEEP(tmp_3); SNK_CHECK_GC(103);
-    Int tmp_4 = py::hash_tuple(std::pair<double, Int>{n, 1});  SNK_KEEP(tmp_4); SNK_CHECK_GC(103);
-    py::print(tmp_1 == tmp_2, tmp_3 == tmp_4);  SNK_GC();
+    py::print(py::hash_float(n) == py::hash_float(n),
+            py::hash_tuple(std::pair<double, Int>{n, 1}) ==
+            py::hash_tuple(std::pair<double, Int>{n, 1}));  SNK_GC();
 }
 
 // nan_containers.py's top, which the initialisation runs.

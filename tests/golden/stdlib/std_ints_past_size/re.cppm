@@ -1539,7 +1539,7 @@ template <class AnyStr> Template_<AnyStr>* Pattern<AnyStr>::_template(AnyStr rep
     SNK_ROOTS_IN(py::ctx(), this, repl, (py::shadow::ErasedWide) held, (list<AnyStr>) comp, (str) x,
             (Template_<AnyStr>*) t);
 
-    Template_<AnyStr>* known = this->_templates.get_or_none(repl);  SNK_CHECK(563);
+    Template_<AnyStr>* known = this->_templates.get_or_none(repl);
     if (known != none) {
         return known;
     }
@@ -1557,7 +1557,7 @@ template <class AnyStr> Template_<AnyStr>* Pattern<AnyStr>::_template(AnyStr rep
     if (py::len(this->_templates) >= MAXTEMPLATES_) {
         this->_templates.clear();
     }
-    this->_templates.set(repl, t);  SNK_CHECK(570);
+    this->_templates.set(repl, t);
     return t;
 }
 // L573: def __eq__(self, other: object) -> bool:

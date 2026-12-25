@@ -866,11 +866,7 @@ template <class K, class V> Iterator<K>* odict_keys<K, V>::snk_u_ZuZureversed_Zu
 // L523: def __contains__(self, key: K, /) -> bool:
 template <class K, class V> bool odict_keys<K, V>::snk_u_ZuZucontains_Zu(K key)
 {
-    SNK_LIB_FRAME(bool);
-
-    // L524: return key in self._od
-    bool _contains_1 = this->_od->snk_u_ZuZucontains_Zu(key);  SNK_CHECK(524);
-    return _contains_1;
+    return this->_od->snk_u_ZuZucontains_Zu(key);
 }
 
 // L526: def __repr__(self) -> str:
@@ -1020,7 +1016,7 @@ template <class K, class V> dict<K, V> OrderedDict<K, V>::_as_dict()
         // L591: {key: self._d[key] for key in _links(self, self._first, self._state)}
         V item_1 = py::unfilled<V>();
         SNK_REQUIRE(this->_d.item(key, item_1), 591);
-        comp.set(key, item_1);  SNK_CHECK(591);
+        comp.set(key, item_1);
     }
             SNK_KEEP(key); SNK_CHECK(591);
     return comp;
@@ -1080,11 +1076,7 @@ template <class K, class V> Iterator<K>* OrderedDict<K, V>::snk_u_ZuZureversed_Z
 // L626: def __contains__(self, key: K, /) -> bool:
 template <class K, class V> bool OrderedDict<K, V>::snk_u_ZuZucontains_Zu(K key)
 {
-    SNK_LIB_FRAME(bool);
-
-    // L627: return key in self._d
-    bool tmp_1 = this->_d.contains(key);  SNK_CHECK(627);
-    return tmp_1;
+    return this->_d.contains(key);
 }
 
 // L629: def __getitem__(self, key: K, /) -> V:
@@ -1101,19 +1093,14 @@ template <class K, class V> V OrderedDict<K, V>::snk_u_ZuZugetitem_Zu(K key)
 // L632: def __setitem__(self, key: K, value: V, /) -> None:
 template <class K, class V> void OrderedDict<K, V>::snk_u_ZuZusetitem_Zu(K key, V value)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, key, value);
+    SNK_ROOTS_IN(py::ctx(), this, key, value);
 
-    // L633: if key not in self._d:
-    //           link = _Link(key)
-    //           self._map[key] = link
-    //           self._append(link)
-    bool tmp_1 = !this->_d.contains(key);  SNK_CHECK(633);
-    if (tmp_1) {
+    if (!this->_d.contains(key)) {
         Link_<K>* link = py::init(py::make<Link_<K>>(), key);
-        this->_map.set(key, link);  SNK_CHECK(635);
+        this->_map.set(key, link);
         _append(link);
     }
-    this->_d.set(key, value);  SNK_CHECK(637);
+    this->_d.set(key, value);
 }
 
 // L639: def __delitem__(self, key: K, /) -> None:
@@ -1197,7 +1184,7 @@ template <class K, class V> void OrderedDict<K, V>::update(Iterator<std::pair<K,
             std::pair<K, V> values_1 = item669_16;
             key = values_1.first;  SNK_KEEP(key);
             value = values_1.second;  SNK_KEEP(value);
-            snk_u_ZuZusetitem_Zu(key, value);  SNK_CHECK(670);
+            snk_u_ZuZusetitem_Zu(key, value);
         }
                 SNK_DROP(generator_1, item669_16); SNK_CHECK(669);
     }
@@ -1210,7 +1197,7 @@ template <class K, class V> void OrderedDict<K, V>::update(Iterator<std::pair<K,
                 std::pair<K, V> values_2 = item672_16;
                 key = values_2.first;  SNK_KEEP(key);
                 value = values_2.second;  SNK_KEEP(value);
-                snk_u_ZuZusetitem_Zu(key, value);  SNK_CHECK(673);
+                snk_u_ZuZusetitem_Zu(key, value);
             }
         }
                 SNK_CHECK(672);
@@ -1237,16 +1224,13 @@ template <class K, class V> V OrderedDict<K, V>::pop(K key, tuple_of<V> default_
 {
     SNK_LIB_FRAME(V);
 
-    // L689: if key not in self._d and default:
-    //           return default[0]
-    bool tmp_1 = !this->_d.contains(key);  SNK_CHECK(689);
-    if (tmp_1 && py::len(default_) != 0) {
+    if (!this->_d.contains(key) && py::len(default_) != 0) {
         return default_[0];
     }
     V value = this->_d.pop(key);  SNK_CHECK(691);
     // L692: self._unlink(self._map.pop(key))
-    Link_<K>* tmp_2 = this->_map.pop(key);  SNK_CHECK(692);
-    _unlink(tmp_2);
+    Link_<K>* tmp_1 = this->_map.pop(key);  SNK_CHECK(692);
+    _unlink(tmp_1);
     return value;
 }
 
@@ -1255,16 +1239,13 @@ template <class K, class V> dict<Int, V> OrderedDict<K, V>::_taken(K key)
 {
     SNK_LIB_FRAME(dict<Int, V>);  SNK_ROOTS_IN(py::ctx(), this, key, (V) value);
 
-    // L698: if key not in self._d:
-    //           return {}
-    bool tmp_1 = !this->_d.contains(key);  SNK_CHECK(698);
-    if (tmp_1) {
+    if (!this->_d.contains(key)) {
         return dict<Int, V>();
     }
     V value = this->_d.pop(key);  SNK_KEEP(value); SNK_CHECK(700);
     // L701: self._unlink(self._map.pop(key))
-    Link_<K>* tmp_2 = this->_map.pop(key);  SNK_CHECK(701);
-    _unlink(tmp_2);
+    Link_<K>* tmp_1 = this->_map.pop(key);  SNK_CHECK(701);
+    _unlink(tmp_1);
     return dict<Int, V>{{0, value}};
 }
 
@@ -1331,11 +1312,8 @@ template <class K, class V> V OrderedDict<K, V>::setdefault(K key, V default_)
 {
     SNK_LIB_FRAME(V);  SNK_ROOTS_IN(py::ctx(), this, key, default_);
 
-    // L743: if key not in self._d:
-    //           self[key] = default
-    bool tmp_1 = !this->_d.contains(key);  SNK_CHECK(743);
-    if (tmp_1) {
-        snk_u_ZuZusetitem_Zu(key, default_);  SNK_CHECK(744);
+    if (!this->_d.contains(key)) {
+        snk_u_ZuZusetitem_Zu(key, default_);
     }
     // L745: return self._d[key]
     V item_1 = py::unfilled<V>();

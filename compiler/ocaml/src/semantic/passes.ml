@@ -246,8 +246,8 @@ let compared_functions (p : program) =
   done
 
 (* A dataclass hashed by its fields (a dict key or set element) hashes them as CPython's tuple
-   of them would, which the runtime can do for ints, strs, bools, Enums and objects hashed so
-   themselves; a float field is left out yet (CPython finds a nan only as the same object). *)
+   of them would, which the runtime can do for ints, floats, strs, bools, Enums and objects hashed so
+   themselves. *)
 let check_hashed (p : program) =
   let seen = ref [] in
   let rec hashed (cls : cls) =
@@ -259,14 +259,14 @@ let check_hashed (p : program) =
       cls.hashed <- true;
       List.iter (fun (f : field) ->
           let ok = match (match f.fty with TMaybe t -> or_none t | t -> t) with
-            | TInt | TStr | TBool | TEnum _ -> true
+            | TInt | TFloat | TStr | TBool | TEnum _ -> true
             | TClass k when find_method k "__hash__" <> None -> true
             | TClass k when is_namedtuple k -> Types.hashable f.fty   (* as its tuple (Structural.nt_decls) *)
             | TClass k when (generic_of k).dhash -> hashed (generic_of k); true
             | (TTuple _ | TTupleOf _ | TUnion _ | TOptional _) as t when Types.hashable t -> parts t; true
             | _ -> false in
           if not ok then
-            Syntax.Diag.error f.floc "%s is a dict key or set element, hashed by its fields, but its field %s is a %s: not supported yet (int, str, bool, Enum and hashable objects are)"
+            Syntax.Diag.error f.floc "%s is a dict key or set element, hashed by its fields, but its field %s is a %s: not supported yet (int, float, str, bool, Enum and hashable objects are)"
               cls.cname f.fname (ty_name f.fty)) (List.filter hash_field (dc_fields cls));
       Builtins.mark_compared (TClass cls);
       (* a missing key's KeyError shows its repr: generated where it can be *)

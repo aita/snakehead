@@ -26,7 +26,7 @@ countOf: noraise; noalloc
 indexOf: may raise ValueError; noalloc
 getitem: may raise IndexError; noalloc
 setitem: may raise IndexError; noalloc
-delitem: may raise IndexError, KeyError, ValueError; noalloc
+delitem: may raise IndexError, KeyError; noalloc
 [../../stdlib/string.py]
 capwords: may raise ValueError; may allocate: line 46 allocates a list
 [../../stdlib/functools.py]

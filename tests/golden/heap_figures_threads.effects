@@ -26,7 +26,7 @@ _call0: noraise; may allocate: line 652 makes a function value, which allocates
 _call1: noraise; may allocate: line 658 makes a function value, which allocates
 $init: noraise; may allocate: line 400 allocates a Lock object (it escapes: stored in a module variable at line 400)
 run (line 652): may raise ValueError, IndexError, KeyError; may allocate: line 653 calls a function value, which may do anything
-run (line 658): may raise IndexError, KeyError, ValueError; may allocate: line 659 calls a function value, which may do anything
+run (line 658): may raise IndexError, KeyError; may allocate: line 659 calls a function value, which may do anything
 [../../stdlib/time.py]
 sleep: may raise ValueError, OverflowError; noalloc
 [../../stdlib/_snakehead_heap.py]
@@ -43,7 +43,7 @@ collect_for: noraise; noalloc
 bisect_left: may raise ValueError, IndexError; may allocate: line 68 makes an int that has no range (`lo` is a parameter of plain int), which may be a big int, which allocates
 [heap_figures_threads.py]
 Node.__init__: noraise; may allocate: line 14 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
-work: may raise IndexError, KeyError, ValueError; may allocate: line 23 allocates a list
+work: may raise IndexError, KeyError; may allocate: line 23 allocates a list
 late: may raise ValueError, IndexError; may allocate: line 37 calls Node.__init__, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 14)
 main: may raise RuntimeError, ValueError, IndexError, KeyError, OverflowError; may allocate: line 43 allocates a list
 $init: noraise; may allocate: line 2 calls $init, which allocates a Lock object (it escapes: stored in a module variable at line 400) (line 400)

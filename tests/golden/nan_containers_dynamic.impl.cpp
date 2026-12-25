@@ -9,6 +9,7 @@
 // object (SPEC.md 4.3 rows 7 to 8a).
 module;
 
+#include <cstdint>
 #include <string>
 #include <tuple>
 #include <type_traits>
@@ -98,48 +99,45 @@ void dicts(double n)
 {
     SNK_DEF("dicts", 34, void);
 
-    dict<double, Int> d = dict<double, Int>{{1.0, 1}};  SNK_CHECK(35);
-    d.set(n, 2);  SNK_CHECK(36);
-            SNK_ROOTS(d, (Int) snk_u, (Int) item_2, (Optional<Int>) tmp_1, (Int) tmp_3, (Any) tmp_4,
-                    (Any) tmp_5, (Any) tmp_7, (Any) tmp_8, (Any) tmp_10, (Any) tmp_11, (Int) tmp_13,
-                    (Int) snk_u_1, (Int) tmp_14, (str) print_text1, (dict<double, Int>) tmp_15,
-                    (dict<std::pair<double, Int>, str>) t);
+    dict<double, Int> d = dict<double, Int>{{1.0, 1}};
+    d.set(n, 2);
+            SNK_ROOTS(d, (Int) snk_u, (Int) item_2, (Optional<Int>) snk_u_1, (Int) snk_u_3,
+                    (Any) tmp_1, (Any) tmp_2, (Any) tmp_4, (Any) tmp_5, (Any) tmp_7, (Any) tmp_8,
+                    (Int) tmp_10, (str) print_text1, (dict<std::pair<double, Int>, str>) t);
     SNK_REQUIRE(d.update(n, py::aug_add{}, 5), 37);  SNK_GC();
     // L38: print(d, len(d), d[n], d.get(n), n in d, d.setdefault(n, 9))
     Int snk_u = py::len(d);  SNK_KEEP(snk_u);
     Int item_2{};
     SNK_REQUIRE(d.item(n, item_2), 38);  SNK_KEEP(item_2);
-    Optional<Int> tmp_1 = d.get_or_none(n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(38);
-    bool tmp_2 = d.contains(n);  SNK_CHECK_GC(38);
-    Int tmp_3 = d.setdefault(n, 9);  SNK_KEEP(tmp_3); SNK_CHECK_GC(38);
-    py::print(d, snk_u, item_2, nan_containers_dynamic::union_text_(tmp_1), tmp_2, tmp_3);
+    Optional<Int> snk_u_1 = d.get_or_none(n);  SNK_KEEP(snk_u_1); SNK_GC();
+    bool snk_u_2 = d.contains(n);  SNK_GC();
+    Int snk_u_3 = d.setdefault(n, 9);  SNK_KEEP(snk_u_3); SNK_GC();
+    py::print(d, snk_u, item_2, nan_containers_dynamic::union_text_(snk_u_1), snk_u_2, snk_u_3);
             SNK_CHECK_GC(38);
     // L39: print({n: 1, 2.0: 3} == {2.0: 3, n: 1}, {1: n} == {1: n}, {1: (n, 2)} == {1: (n, 2)})
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict_of",
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(n), py::box(Int(1)), py::box(2.0), py::box(Int(3))});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(39);
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "dict_of",
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(39);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(2.0), py::box(Int(3)), py::box(n), py::box(Int(1))});
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(39);
+    bool tmp_3 = py::dyn::eq(tmp_1, tmp_2);  SNK_CHECK(39);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(Int(1)), py::box(n)});
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(39);
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(Int(1)), py::box(n)});
             SNK_KEEP(tmp_5); SNK_CHECK_GC(39);
     bool tmp_6 = py::dyn::eq(tmp_4, tmp_5);  SNK_CHECK(39);
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(Int(1)), py::box(n)});
+    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "dict_of",
+            {py::box(Int(1)), py::box(std::pair<Any, Any>{py::box(n), py::box(Int(2))})});
             SNK_KEEP(tmp_7); SNK_CHECK_GC(39);
-    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(Int(1)), py::box(n)});
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(39);
-    bool tmp_9 = py::dyn::eq(tmp_7, tmp_8);  SNK_CHECK(39);
-    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "dict_of",
+    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(Int(1)), py::box(std::pair<Any, Any>{py::box(n), py::box(Int(2))})});
-            SNK_KEEP(tmp_10); SNK_CHECK_GC(39);
-    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "dict_of",
-            {py::box(Int(1)), py::box(std::pair<Any, Any>{py::box(n), py::box(Int(2))})});
-            SNK_KEEP(tmp_11); SNK_DROP(tmp_1, tmp_4, tmp_5, tmp_7, tmp_8); SNK_CHECK_GC(39);
-    bool tmp_12 = py::dyn::eq(tmp_10, tmp_11);  SNK_DROP(tmp_10, tmp_11); SNK_CHECK(39);
-    py::print(tmp_6, tmp_9, tmp_12);  SNK_GC();
+            SNK_KEEP(tmp_8); SNK_DROP(snk_u_1, tmp_1, tmp_2, tmp_4, tmp_5); SNK_CHECK_GC(39);
+    bool tmp_9 = py::dyn::eq(tmp_7, tmp_8);  SNK_DROP(tmp_7, tmp_8); SNK_CHECK(39);
+    py::print(tmp_3, tmp_6, tmp_9);  SNK_GC();
     // L40: print(d.pop(n), len(d), d.get(n, -1))
-    Int tmp_13 = d.pop(n);  SNK_KEEP(tmp_13); SNK_CHECK_GC(40);
-    Int snk_u_1 = py::len(d);  SNK_KEEP(snk_u_1);
-    Int tmp_14 = d.get(n, -1);  SNK_KEEP(tmp_14); SNK_CHECK_GC(40);
-    py::print(tmp_13, snk_u_1, tmp_14);  SNK_CHECK_GC(40);
+    Int tmp_10 = d.pop(n);  SNK_KEEP(tmp_10); SNK_CHECK_GC(40);
+    py::print(tmp_10, py::len(d), d.get(n, -1));  SNK_CHECK_GC(40);
     SNK_TRY {
         // L42: print(d[n])
         Int item_3{};
@@ -151,22 +149,18 @@ void dicts(double n)
         str print_text1 = py::exception_str(e);  SNK_KEEP(print_text1); SNK_CHECK_GC(44);
         py::print(print_text1);  SNK_DROP(print_text1); SNK_CHECK_GC(44);
     } SNK_END_TRY
-    d.set(n, 4);  SNK_CHECK(45);
+    d.set(n, 4);
     d.erase(n);  SNK_CHECK_GC(46);
     // L47: print(d, n in d.keys(), (n, 1) in d.items(), n in {1: n}.values())
-    dict<double, Int> tmp_15 = d.keys_view().mapping();  SNK_KEEP(tmp_15); SNK_CHECK_GC(47);
-    bool tmp_16 = tmp_15.contains(n);  SNK_DROP(tmp_15); SNK_CHECK_GC(47);
-    bool tmp_17 = d.items_view().contains(std::pair<double, Int>{n, 1});  SNK_CHECK_GC(47);
-    py::print(d, tmp_16, tmp_17, dict<Int, double>{{1, n}}.values_view().list().contains(n));
+    bool snk_u_4 = d.keys_view().mapping().contains(n);  SNK_GC();
+    bool tmp_11 = d.items_view().contains(std::pair<double, Int>{n, 1});  SNK_CHECK_GC(47);
+    py::print(d, snk_u_4, tmp_11, dict<Int, double>{{1, n}}.values_view().list().contains(n));
             SNK_DROP(d); SNK_CHECK_GC(47);
     dict<std::pair<double, Int>, str> t =
-            dict<std::pair<double, Int>, str>{{std::pair<double, Int>{n, 1}, "a"}};
-            SNK_KEEP(t); SNK_CHECK(48);
-    t.set(std::pair<double, Int>{n, 1}, "b");  SNK_CHECK(49);
-    // L50: print(t, (n, 1) in t, (n, 2) in t)
-    bool tmp_18 = t.contains(std::pair<double, Int>{n, 1});  SNK_CHECK_GC(50);
-    bool tmp_19 = t.contains(std::pair<double, Int>{n, 2});  SNK_CHECK_GC(50);
-    py::print(t, tmp_18, tmp_19);  SNK_DROP(t); SNK_CHECK_GC(50);
+            dict<std::pair<double, Int>, str>{{std::pair<double, Int>{n, 1}, "a"}};  SNK_KEEP(t);
+    t.set(std::pair<double, Int>{n, 1}, "b");
+    py::print(t, t.contains(std::pair<double, Int>{n, 1}),
+            t.contains(std::pair<double, Int>{n, 2}));  SNK_DROP(t); SNK_CHECK_GC(50);
 }
 
 // L53: def sets(n):

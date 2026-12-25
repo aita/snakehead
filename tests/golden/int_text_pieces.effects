@@ -1,6 +1,6 @@
 boom: may raise KeyError; noalloc
 g: noraise; may allocate: line 17 allocates a str
-loc: may raise IndexError, KeyError, ValueError; may allocate: line 38 allocates a str
+loc: may raise IndexError, KeyError; may allocate: line 38 allocates a str
 h: noraise; may allocate: line 54 calls D.__format__, which allocates a str (line 45)
-$init: may raise IndexError, KeyError, ValueError; may allocate: line 32 calls g, which allocates a str (line 17)
-$start: may raise IndexError, KeyError, ValueError; may allocate: line 6 calls $init, which calls g, which allocates a str (line 17)
+$init: may raise IndexError, KeyError; may allocate: line 32 calls g, which allocates a str (line 17)
+$start: may raise IndexError, KeyError; may allocate: line 6 calls $init, which calls g, which allocates a str (line 17)

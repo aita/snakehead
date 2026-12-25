@@ -10,6 +10,7 @@
 // are the same object first, a NamedTuple is a tuple, and a dataclass asks for itself alone.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"

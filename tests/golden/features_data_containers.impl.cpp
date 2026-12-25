@@ -193,7 +193,7 @@ void sets()
     SNK_DEF("sets", 64, void);
 
     set<Int> s = set<Int>{1, 2};
-            SNK_ROOTS(s, (frozenset<Int>) fs, (dict<frozenset<Int>, str>) m, (frozenset<Int>) tmp_1,
+            SNK_ROOTS(s, (frozenset<Int>) fs, (dict<frozenset<Int>, str>) m, (str) item_1,
                     (frozenset<Int>) u, (frozenset<Int>) v);
     s.add(3);  SNK_GC();
     s.discard(1);  SNK_GC();
@@ -201,16 +201,16 @@ void sets()
     py::print(s.sorted(), s.contains(3));  SNK_CHECK_GC(69);
     s.clear();  SNK_GC();
     py::print(s.sorted());  SNK_DROP(s); SNK_CHECK_GC(71);
-    frozenset<Int> fs = py::frozenset_of(list<Int>{1, 2, 3});  SNK_KEEP(fs); SNK_CHECK_GC(72);
+    frozenset<Int> fs = py::frozenset_of(list<Int>{1, 2, 3});  SNK_KEEP(fs); SNK_GC();
     py::print(fs.sorted(), py::len(fs), fs.contains(2));  SNK_CHECK_GC(73);
     dict<frozenset<Int>, str> m = dict<frozenset<Int>, str>{{fs, "set"}};  SNK_KEEP(m);
     // L75: print(m[frozenset([3, 2, 1])])
-    frozenset<Int> tmp_1 = py::frozenset_of(list<Int>{3, 2, 1});  SNK_KEEP(tmp_1); SNK_CHECK_GC(75);
     str item_1{};
-    SNK_REQUIRE(m.item(tmp_1, item_1), 75);  SNK_DROP(m, tmp_1);
-    py::print(item_1);  SNK_CHECK_GC(75);
-    frozenset<Int> u = py::frozenset_of(list<Int>{3, 4});  SNK_KEEP(u); SNK_CHECK_GC(76);
-    frozenset<Int> v = py::frozenset_of(list<Int>{3, 5});  SNK_KEEP(v); SNK_CHECK_GC(77);
+    SNK_REQUIRE(m.item(py::frozenset_of(list<Int>{3, 2, 1}), item_1), 75);
+            SNK_KEEP(item_1); SNK_DROP(m); SNK_GC();
+    py::print(item_1);  SNK_DROP(item_1); SNK_CHECK_GC(75);
+    frozenset<Int> u = py::frozenset_of(list<Int>{3, 4});  SNK_KEEP(u); SNK_GC();
+    frozenset<Int> v = py::frozenset_of(list<Int>{3, 5});  SNK_KEEP(v); SNK_GC();
     py::print((fs | u).sorted(), (fs & v).sorted(), (fs - u).sorted(), fs <= fs);
             SNK_DROP(fs, u, v); SNK_CHECK_GC(78);
 }
@@ -351,9 +351,8 @@ void iterators()
                     (py::shadow::ErasedWide) held_3, (Int) elt_6, (list<Int>) comp_7, (Int) elt_7,
                     (Iterator<Int>*) generator_4, (dict<str, Int>) comp_8,
                     (std::pair<str, Int>) item105_15, (Iterator<std::pair<str, Int>>*) generator_5,
-                    (py::shadow::ErasedWide) held_4, (Int) tmp_1, (Int) tmp_2,
-                    (frozenset<Int>) tmp_3, (list<Int>) comp_9, (Int) elt_8,
-                    (Iterator<Int>*) generator_6);
+                    (py::shadow::ErasedWide) held_4, (Int) tmp_1, (Int) tmp_2, (list<Int>) comp_9,
+                    (Int) elt_8, (Iterator<Int>*) generator_6);
     {
         auto&& held = list<str>{"a", "b"};  SNK_KEEP(held);
         for (str counted100_15 : held) {  SNK_KEEP(counted100_15); SNK_GC_POLL(100);
@@ -441,9 +440,7 @@ void iterators()
             SNK_KEEP(tmp_1); SNK_CHECK_GC(106);
     Int tmp_2 = py::next_or(py::iter_list(list<Int>{7}), -1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(106);
     py::print(tmp_1, tmp_2);  SNK_CHECK_GC(106);
-    // L107: print(sorted(frozenset([1, 2])))
-    frozenset<Int> tmp_3 = py::frozenset_of(list<Int>{1, 2});  SNK_KEEP(tmp_3); SNK_CHECK_GC(107);
-    py::print(tmp_3.sorted());  SNK_DROP(tmp_3); SNK_CHECK_GC(107);
+    py::print(py::frozenset_of(list<Int>{1, 2}).sorted());  SNK_CHECK_GC(107);
     Iterator<Int>* g = py::make<features_data_containers::numbers>(3);
     // L109: print(list(g))
     list<Int> comp_9;  SNK_KEEP(comp_9);

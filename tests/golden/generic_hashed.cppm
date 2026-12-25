@@ -134,7 +134,7 @@ template <class K, class V> Int Repo<K, V>::put(K k, V v)
 {
     SNK_DEF("put", 50, Int);
 
-    this->d.set(k, v);  SNK_CHECK(51);
+    this->d.set(k, v);
     return py::len(this->d);
 }
 
@@ -218,7 +218,7 @@ template <class E> Int Bag<E>::add(E x)
     // L73: return len({y for y in self.xs})
     set<E> comp;  SNK_ROOTS(this, comp, (E) y);
     for (E y : this->xs) {  SNK_KEEP(y); SNK_GC_POLL(73);
-        comp.add(y);  SNK_CHECK(73);
+        comp.add(y);
     }
     return py::len(comp);
 }
@@ -246,7 +246,7 @@ template <class T> Int uniq(list<T> xs)
 
     set<T> s;  SNK_ROOTS(xs, s, (T) x);
     for (T x : xs) {  SNK_KEEP(x); SNK_GC_POLL(32);
-        s.add(x);  SNK_CHECK(33);
+        s.add(x);
     }
     return py::len(s);
 }
@@ -256,7 +256,7 @@ template <class T> Int inner(T x, T y)
 {
     SNK_DEF("inner", 37, Int);
 
-    dict<T, Int> d = dict<T, Int>{{x, 1}, {y, 2}};  SNK_CHECK(38);
+    dict<T, Int> d = dict<T, Int>{{x, 1}, {y, 2}};
     return py::len(d);
 }
 

@@ -454,8 +454,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((str) cached_show_1, (str) cached_show_2, (str) cached_show_3, (str) cached_show_4,
             (str) cached_show_5, (Int) twice_1, (Int) twice_2, (Int) cached_double_1,
-            (list<Int>) cached_edges_2, (std::pair<str, Int>) xs, (frozenset<Int>) tmp_1,
-            (Int) cached_words_1, (std::pair<str, Int>) xs_1, (frozenset<Int>) tmp_2);
+            (list<Int>) cached_edges_2, (Int) cached_words_1, (Int) cached_words_2);
 
     functools_cache_objects::snk_h_cache_show =
             py::stored_global<dict<std::tuple<Int, P*, Int>, str>>(
@@ -531,14 +530,10 @@ void snk_h_top()
     list<Int> cached_edges_3 = functools_cache_objects::snk_h_cached_edges(2, 2);  SNK_CHECK(59);
     py::print(cached_edges_2, cached_edges_3);  SNK_DROP(cached_edges_2); SNK_CHECK_GC(59);
     // L60: print(words(("a", 1), frozenset([1, 2])), words(("a", 1), frozenset([2, 1])))
-    std::pair<str, Int> xs = std::pair<str, Int>{"a", 1};  SNK_KEEP(xs);
-    frozenset<Int> tmp_1 = py::frozenset_of(list<Int>{1, 2});  SNK_KEEP(tmp_1); SNK_CHECK_GC(60);
-    Int cached_words_1 = functools_cache_objects::snk_h_cached_words(3, xs, tmp_1);
-            SNK_KEEP(cached_words_1); SNK_DROP(tmp_1, xs); SNK_CHECK(60);
-    std::pair<str, Int> xs_1 = std::pair<str, Int>{"a", 1};  SNK_KEEP(xs_1);
-    frozenset<Int> tmp_2 = py::frozenset_of(list<Int>{2, 1});  SNK_KEEP(tmp_2); SNK_CHECK_GC(60);
-    Int cached_words_2 = functools_cache_objects::snk_h_cached_words(3, xs_1, tmp_2);
-            SNK_DROP(tmp_2, xs_1); SNK_CHECK(60);
+    Int cached_words_1 = functools_cache_objects::snk_h_cached_words(3, std::pair<str, Int>{"a", 1},
+            py::frozenset_of(list<Int>{1, 2}));  SNK_KEEP(cached_words_1); SNK_CHECK_GC(60);
+    Int cached_words_2 = functools_cache_objects::snk_h_cached_words(3, std::pair<str, Int>{"a", 1},
+            py::frozenset_of(list<Int>{2, 1}));  SNK_KEEP(cached_words_2); SNK_CHECK_GC(60);
     py::print(cached_words_1, cached_words_2);  SNK_CHECK_GC(60);
 }
 

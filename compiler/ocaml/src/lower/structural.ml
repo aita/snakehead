@@ -111,6 +111,7 @@ let td_eq (c : cls) : C.member =
     let eq = match base_ty f.fty with
       | TClass k when k.value -> C.Call (C.Dot (C.Id n, "eq_"), [ other ])
       (* (a dict's ==: py_eq, the same object first) *)
+      | TOptional TFloat | TFloat | TUnion _ -> C.Call (C.Id "snakehead::item_eq", [ C.Id n; other ])
       | TList _ | TDict _ | TTuple _ | TOptional _ | TClass _ -> C.Call (C.Id "snakehead::py_eq", [ C.Id n; other ])
       | _ -> C.Bin ("==", C.Id n, other) in
     if td_required c f.fname then eq else C.Bin ("||", C.Un ("!", C.Call (C.Id "keys_.has", [ C.Id (string_of_int i) ])), eq) in

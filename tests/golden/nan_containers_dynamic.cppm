@@ -9,6 +9,7 @@
 // object (SPEC.md 4.3 rows 7 to 8a).
 module;
 
+#include <cstdint>
 #include <string>
 #include <tuple>
 #include <type_traits>
@@ -72,6 +73,9 @@ struct Vec : Object {
     void trace_fields(py::Tracer& t) const;
 };
 inline std::pair<double, Int> as_tuple_(const Vec* o) { return {o->x, o->y}; }
+inline std::uint64_t hash_key(const Vec* o) { return py::hash_key(as_tuple_(o)); }
+inline bool key_equal(const Vec* a,
+        const Vec* b) { return py::key_equal(as_tuple_(a), as_tuple_(b)); }
 
 // L14: @dataclass
 // L15: class Box:

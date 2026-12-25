@@ -241,7 +241,7 @@ bool Release::ge_(const Release* other) const
 // (the __eq__ @dataclass generates)
 bool Stamp::eq_(const Stamp& other) const
 {
-    return day == other.day && hour == other.hour;
+    return day == other.day && py::item_eq(hour, other.hour);
 }
 
 // (the __lt__ @dataclass(order=True) generates)

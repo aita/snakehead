@@ -11,7 +11,7 @@ class Key: heap
   def __hash__() -> int: may raise ValueError, RecursionError; noalloc
   def __eq__(other: Key) -> bool: noalloc
 def missing() -> str: may raise RecursionError; noalloc
-def values() -> None: may raise RecursionError, UnicodeEncodeError, ValueError; may allocate
+def values() -> None: may raise ValueError, RecursionError, UnicodeEncodeError; may allocate
 def objects() -> None: may raise ValueError, RecursionError; may allocate
 def with_none() -> None: may raise ValueError, RecursionError; may allocate
 def defaults() -> None: may raise ValueError, RecursionError; may allocate

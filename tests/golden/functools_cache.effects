@@ -7,15 +7,15 @@ fib: may raise KeyError; may allocate: line 7 calls $cached_fib, which makes an 
 $info_fib: noraise; may allocate: line 7 allocates a CacheInfo object (its field maxsize is a int | None)
 $clear_fib: noraise; noalloc
 _decorated_small: noraise; may allocate: line 15 allocates a str
-$cached_small: may raise ValueError, IndexError, KeyError; may allocate: line 12 makes an int that has no range (`$hits_small` is a module variable), which may be a big int, which allocates
-$value_small: may raise ValueError, IndexError, KeyError; may allocate: line 12 calls $cached_small, which makes an int that has no range (`$hits_small` is a module variable), which may be a big int, which allocates (line 12)
-small: may raise ValueError, IndexError, KeyError; may allocate: line 12 calls $cached_small, which makes an int that has no range (`$hits_small` is a module variable), which may be a big int, which allocates (line 12)
+$cached_small: may raise IndexError, KeyError; may allocate: line 12 makes an int that has no range (`$hits_small` is a module variable), which may be a big int, which allocates
+$value_small: may raise IndexError, KeyError; may allocate: line 12 calls $cached_small, which makes an int that has no range (`$hits_small` is a module variable), which may be a big int, which allocates (line 12)
+small: may raise IndexError, KeyError; may allocate: line 12 calls $cached_small, which makes an int that has no range (`$hits_small` is a module variable), which may be a big int, which allocates (line 12)
 $info_small: noraise; may allocate: line 12 allocates a CacheInfo object (its field maxsize is a int | None)
 $clear_small: noraise; noalloc
 _decorated_say: noraise; noalloc
-$cached_say: may raise IndexError, KeyError, ValueError; may allocate: line 18 makes an int that has no range (`$hits_say` is a module variable), which may be a big int, which allocates
-$value_say: may raise IndexError, KeyError, ValueError; may allocate: line 18 calls $cached_say, which makes an int that has no range (`$hits_say` is a module variable), which may be a big int, which allocates (line 18)
-say: may raise IndexError, KeyError, ValueError; may allocate: line 18 calls $cached_say, which makes an int that has no range (`$hits_say` is a module variable), which may be a big int, which allocates (line 18)
+$cached_say: may raise IndexError, KeyError; may allocate: line 18 makes an int that has no range (`$hits_say` is a module variable), which may be a big int, which allocates
+$value_say: may raise IndexError, KeyError; may allocate: line 18 calls $cached_say, which makes an int that has no range (`$hits_say` is a module variable), which may be a big int, which allocates (line 18)
+say: may raise IndexError, KeyError; may allocate: line 18 calls $cached_say, which makes an int that has no range (`$hits_say` is a module variable), which may be a big int, which allocates (line 18)
 $info_say: noraise; may allocate: line 18 allocates a CacheInfo object (its field maxsize is a int | None)
 $clear_say: noraise; noalloc
 _decorated_zero: noraise; noalloc
@@ -25,10 +25,10 @@ zero: noraise; may allocate: line 23 calls $cached_zero, which makes an int that
 $info_zero: noraise; may allocate: line 23 allocates a CacheInfo object (its field maxsize is a int | None)
 $clear_zero: noraise; noalloc
 _decorated_bad: may raise ValueError; noalloc
-$cached_bad: may raise ValueError, KeyError; may allocate: line 29 makes an int that has no range (`$hits_bad` is a module variable), which may be a big int, which allocates
-$value_bad: may raise ValueError, KeyError; may allocate: line 29 calls $cached_bad, which makes an int that has no range (`$hits_bad` is a module variable), which may be a big int, which allocates (line 29)
-bad: may raise ValueError, KeyError; may allocate: line 29 calls $cached_bad, which makes an int that has no range (`$hits_bad` is a module variable), which may be a big int, which allocates (line 29)
+$cached_bad: may raise KeyError, ValueError; may allocate: line 29 makes an int that has no range (`$hits_bad` is a module variable), which may be a big int, which allocates
+$value_bad: may raise KeyError, ValueError; may allocate: line 29 calls $cached_bad, which makes an int that has no range (`$hits_bad` is a module variable), which may be a big int, which allocates (line 29)
+bad: may raise KeyError, ValueError; may allocate: line 29 calls $cached_bad, which makes an int that has no range (`$hits_bad` is a module variable), which may be a big int, which allocates (line 29)
 $info_bad: noraise; may allocate: line 29 allocates a CacheInfo object (its field maxsize is a int | None)
 $clear_bad: noraise; noalloc
-$init: may raise KeyError, ValueError, IndexError, NameError; may allocate: line 7 allocates a dict
-$start: may raise KeyError, ValueError, IndexError, NameError; may allocate: line 1 calls $init, which allocates a dict (line 7)
+$init: may raise KeyError, IndexError, NameError, ValueError; may allocate: line 7 allocates a dict
+$start: may raise KeyError, IndexError, NameError, ValueError; may allocate: line 1 calls $init, which allocates a dict (line 7)

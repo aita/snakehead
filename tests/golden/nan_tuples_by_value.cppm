@@ -12,6 +12,7 @@
 // same bits are one here, as in PyPy.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -49,6 +50,9 @@ struct Vec {
     void trace_fields(py::Tracer& t) const;
 };
 inline std::pair<double, double> as_tuple_(const Vec& o) { return {o.x, o.y}; }
+inline std::uint64_t hash_key(const Vec& o) { return py::hash_key(as_tuple_(o)); }
+inline bool key_equal(const Vec& a,
+        const Vec& b) { return py::key_equal(as_tuple_(a), as_tuple_(b)); }
 
 // L14: def nan() -> float:
 SNK_SMALL double nan();

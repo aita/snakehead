@@ -481,85 +481,50 @@ void text()
 void hashing()
 {
     SNK_DEF("hashing", 98, void);
-    SNK_ROOTS((Int) snk_u, (Int) snk_u_1, (Int) snk_u_2, (Int) tmp_6, (Int) tmp_8, (Int) tmp_10,
-            (Int) snk_u_3, (Int) snk_u_4, (Int) snk_u_5, (Int) tmp_14, (frozenset<Int>) tmp_15,
-            (Int) snk_u_6, (frozenset<Int>) tmp_16, (Int) snk_u_7, (frozenset<double>) tmp_17,
-            (Int) tmp_18, (frozenset<str>) tmp_19, (frozenset<Int>) empty, (Int) snk_u_8,
-            (Int) snk_u_9, (Int) snk_u_10, (Int) tmp_22);
+    SNK_ROOTS((Int) snk_u, (Int) snk_u_1, (Int) snk_u_2, (frozenset<Int>) empty, (Int) snk_u_3,
+            (Int) snk_u_4, (Int) snk_u_5, (Int) tmp_3, (Int) tmp_4);
 
     py::print(py::hash_int(0), py::hash_int(1), py::hash_int(-1), py::hash_int(-2),
             py::hash_int(std::int64_t{2305843009213693951}),
             py::hash_int(std::int64_t{2305843009213693952}),
             py::hash_int(-std::int64_t{2305843009213693952}),
             py::hash_int(py::int_constant<std::int64_t{9223372036854775807}>()));  SNK_CHECK_GC(99);
-    // L100: print(hash(-9223372036854775807 - 1), hash(True), hash(False), hash(1.0), hash(1.5),
-    //         hash(-1.5), hash(0.1), hash(-0.0))
-    Int snk_u = py::hash_int(py::int_constant<(-std::int64_t{9223372036854775807} - 1)>());
-            SNK_KEEP(snk_u);
-    Int snk_u_1 = py::hash_bool(true);  SNK_KEEP(snk_u_1); SNK_GC();
-    Int snk_u_2 = py::hash_bool(false);  SNK_KEEP(snk_u_2); SNK_GC();
-    Int tmp_1 = py::hash_float(1.0);  SNK_CHECK(100);
-    Int tmp_2 = py::hash_float(1.5);  SNK_CHECK(100);
-    Int tmp_3 = py::hash_float(-1.5);  SNK_CHECK(100);
-    Int tmp_4 = py::hash_float(0.1);  SNK_CHECK(100);
-    Int tmp_5 = py::hash_float(-0.0);  SNK_CHECK(100);
-    py::print(snk_u, snk_u_1, snk_u_2, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);  SNK_CHECK_GC(100);
+    py::print(py::hash_int(py::int_constant<(-std::int64_t{9223372036854775807} - 1)>()),
+            py::hash_bool(true), py::hash_bool(false), py::hash_float(1.0), py::hash_float(1.5),
+            py::hash_float(-1.5), py::hash_float(0.1), py::hash_float(-0.0));  SNK_CHECK_GC(100);
     // L101: print(hash(1e300), hash(float("inf")), hash(float("-inf")), hash(2.0 ** 70),
     //         hash(5e-324), hash(123456.789))
-    Int tmp_6 = py::hash_float(1e300);  SNK_KEEP(tmp_6); SNK_CHECK(101);
-    double tmp_7 = py::parse_float("inf");  SNK_CHECK_GC(101);
-    Int tmp_8 = py::hash_float(tmp_7);  SNK_KEEP(tmp_8); SNK_CHECK(101);
-    double tmp_9 = py::parse_float("-inf");  SNK_CHECK_GC(101);
-    Int tmp_10 = py::hash_float(tmp_9);  SNK_KEEP(tmp_10); SNK_CHECK(101);
+    Int snk_u = py::hash_float(1e300);  SNK_KEEP(snk_u);
+    double tmp_1 = py::parse_float("inf");  SNK_CHECK_GC(101);
+    Int snk_u_1 = py::hash_float(tmp_1);  SNK_KEEP(snk_u_1);
+    double tmp_2 = py::parse_float("-inf");  SNK_CHECK_GC(101);
+    Int snk_u_2 = py::hash_float(tmp_2);  SNK_KEEP(snk_u_2);
     double fpow_1{};
     SNK_REQUIRE(py::fpow(2.0, 70.0, fpow_1), 101);  SNK_GC();
-    Int tmp_11 = py::hash_float(fpow_1);  SNK_CHECK(101);
-    Int tmp_12 = py::hash_float(5e-324);  SNK_CHECK(101);
-    Int tmp_13 = py::hash_float(123456.789);  SNK_CHECK(101);
-    py::print(tmp_6, tmp_8, tmp_10, tmp_11, tmp_12, tmp_13);  SNK_CHECK_GC(101);
-    // L102: print(hash((1, 2)), hash((1, 2, 3)), hash(()), hash((1.5, "")), hash(((1, 2), 3)),
-    //         hash((True, False)))
-    Int snk_u_3 = py::hash_tuple(std::pair<Int, Int>{1, 2});  SNK_KEEP(snk_u_3); SNK_GC();
-    Int snk_u_4 = py::hash_tuple(std::tuple<Int, Int, Int>{1, 2, 3});  SNK_KEEP(snk_u_4); SNK_GC();
-    Int snk_u_5 = py::hash_tuple(std::tuple<>{});  SNK_KEEP(snk_u_5); SNK_GC();
-    Int tmp_14 = py::hash_tuple(std::pair<double, str>{1.5, ""});
-            SNK_KEEP(tmp_14); SNK_CHECK_GC(102);
-    py::print(snk_u_3, snk_u_4, snk_u_5, tmp_14,
+    py::print(snk_u, snk_u_1, snk_u_2, py::hash_float(fpow_1), py::hash_float(5e-324),
+            py::hash_float(123456.789));  SNK_CHECK_GC(101);
+    py::print(py::hash_tuple(std::pair<Int, Int>{1, 2}),
+            py::hash_tuple(std::tuple<Int, Int, Int>{1, 2, 3}), py::hash_tuple(std::tuple<>{}),
+            py::hash_tuple(std::pair<double, str>{1.5, ""}),
             py::hash_tuple(std::pair<std::pair<Int, Int>, Int>{std::pair<Int, Int>{1, 2}, 3}),
             py::hash_tuple(std::pair<bool, bool>{true, false}));  SNK_CHECK_GC(102);
     py::print(py::hash_str(""), py::hash_str("a"), py::hash_str("abc"), py::hash_str("héllo"),
             py::hash_str("日本語"), py::hash_str("😀"),
             py::hash_tuple(std::pair<str, Int>{"x", 1}));  SNK_CHECK_GC(103);
-    // L104: print(hash(frozenset([1, 2, 3])), hash(frozenset([3, 2, 1])), hash(frozenset([1.5])),
-    //         hash(frozenset(["a", "b"])))
-    frozenset<Int> tmp_15 = py::frozenset_of(list<Int>{1, 2, 3});
-            SNK_KEEP(tmp_15); SNK_CHECK_GC(104);
-    Int snk_u_6 = py::hash_frozenset(tmp_15);  SNK_KEEP(snk_u_6); SNK_DROP(tmp_15); SNK_GC();
-    frozenset<Int> tmp_16 = py::frozenset_of(list<Int>{3, 2, 1});
-            SNK_KEEP(tmp_16); SNK_CHECK_GC(104);
-    Int snk_u_7 = py::hash_frozenset(tmp_16);  SNK_KEEP(snk_u_7); SNK_DROP(tmp_16); SNK_GC();
-    frozenset<double> tmp_17 = py::frozenset_of(list<double>{1.5});
-            SNK_KEEP(tmp_17); SNK_CHECK_GC(104);
-    Int tmp_18 = py::hash_frozenset(tmp_17);  SNK_KEEP(tmp_18); SNK_DROP(tmp_17); SNK_CHECK_GC(104);
-    frozenset<str> tmp_19 = py::frozenset_of(list<str>{"a", "b"});
-            SNK_KEEP(tmp_19); SNK_CHECK_GC(104);
-    py::print(snk_u_6, snk_u_7, tmp_18, py::hash_frozenset(tmp_19));
-            SNK_DROP(tmp_19); SNK_CHECK_GC(104);
-    frozenset<Int> empty = py::frozenset_of(set<Int>());  SNK_KEEP(empty); SNK_CHECK_GC(105);
+    py::print(py::hash_frozenset(py::frozenset_of(list<Int>{1, 2, 3})),
+            py::hash_frozenset(py::frozenset_of(list<Int>{3, 2, 1})),
+            py::hash_frozenset(py::frozenset_of(list<double>{1.5})),
+            py::hash_frozenset(py::frozenset_of(list<str>{"a", "b"})));  SNK_CHECK_GC(104);
+    frozenset<Int> empty = py::frozenset_of(set<Int>());  SNK_KEEP(empty); SNK_GC();
     // L106: print(hash(empty), hash(Color.RED), hash(Level.HIGH), hash(1) == hash(1.0) ==
     //         hash(True))
-    Int snk_u_8 = py::hash_frozenset(empty);  SNK_KEEP(snk_u_8); SNK_DROP(empty); SNK_GC();
-    Int snk_u_9 = py::hash_str(str(enum_name_(Color::RED)));  SNK_KEEP(snk_u_9); SNK_GC();
-    Int snk_u_10 = py::hash_int(enum_value_(Level::HIGH));  SNK_KEEP(snk_u_10); SNK_GC();
-    Int tmp_20 = py::hash_int(1);
-    bool chain_1 = false;
-    Int tmp_21 = py::hash_float(1.0);  SNK_CHECK(106);
-    Int tmp_22 = tmp_21;  SNK_KEEP(tmp_22);
-    chain_1 = tmp_20 == tmp_22;
-    if (chain_1) {
-        chain_1 = tmp_22 == py::hash_bool(true);  SNK_GC();
-    }
-    py::print(snk_u_8, snk_u_9, snk_u_10, chain_1);  SNK_CHECK_GC(106);
+    Int snk_u_3 = py::hash_frozenset(empty);  SNK_KEEP(snk_u_3); SNK_DROP(empty); SNK_GC();
+    Int snk_u_4 = py::hash_str(str(enum_name_(Color::RED)));  SNK_KEEP(snk_u_4); SNK_GC();
+    Int snk_u_5 = py::hash_int(enum_value_(Level::HIGH));  SNK_KEEP(snk_u_5); SNK_GC();
+    Int tmp_3 = py::hash_int(1);  SNK_KEEP(tmp_3);
+    Int tmp_4 = py::hash_float(1.0);  SNK_KEEP(tmp_4);
+    py::print(snk_u_3, snk_u_4, snk_u_5, tmp_3 == tmp_4 && tmp_4 == py::hash_bool(true));
+            SNK_CHECK_GC(106);
 }
 
 // L109: def classes() -> None:
@@ -1187,53 +1152,35 @@ void iterators()
 void frozensets()
 {
     SNK_DEF("frozensets", 171, void);
-    SNK_ROOTS((frozenset<Int>) a, (frozenset<Int>) b, (frozenset<Int>) tmp_1,
-            (frozenset<Int>) tmp_2, (frozenset<Int>) tmp_3, (dict<frozenset<Int>, str>) d,
-            (frozenset<Int>) tmp_4, (str) item_1, (frozenset<Int>) tmp_5, (set<frozenset<str>>) s,
-            (frozenset<str>) tmp_6, (frozenset<str>) tmp_7, (Int) snk_u_2, (list<str>) comp,
-            (py::shadow::ErasedWide) held, (str) c, (frozenset<str>) tmp_8, (frozenset<str>) tmp_9,
-            (list<Int>) comp_2, (Int) elt, (Iterator<Int>*) tmp_10, (Iterator<Int>*) generator_1,
-            (frozenset<Int>) tmp_11, (list<Int>) snk_u_3, (list<Int>) comp_3,
-            (py::shadow::ErasedWide) held_2, (Int) x, (frozenset<Int>) tmp_12);
+    SNK_ROOTS((frozenset<Int>) a, (frozenset<Int>) b, (dict<frozenset<Int>, str>) d, (str) item_1,
+            (set<frozenset<str>>) s, (Int) snk_u, (list<str>) comp, (py::shadow::ErasedWide) held,
+            (str) c, (frozenset<str>) tmp_1, (list<Int>) comp_2, (Int) elt, (Iterator<Int>*) tmp_2,
+            (Iterator<Int>*) generator_1, (list<Int>) snk_u_2, (list<Int>) comp_3,
+            (py::shadow::ErasedWide) held_2, (Int) x);
 
-    frozenset<Int> a = py::frozenset_of(list<Int>{1, 2, 3});  SNK_KEEP(a); SNK_CHECK_GC(172);
-    frozenset<Int> b = py::frozenset_of(set<Int>{3, 4});  SNK_KEEP(b); SNK_CHECK_GC(173);
+    frozenset<Int> a = py::frozenset_of(list<Int>{1, 2, 3});  SNK_KEEP(a); SNK_GC();
+    frozenset<Int> b = py::frozenset_of(set<Int>{3, 4});  SNK_KEEP(b); SNK_GC();
     py::print(py::len(a), a.contains(2), !a.contains(5), (a | b).sorted(), (a & b).sorted(),
             (a - b).sorted(), (a ^ b).sorted());  SNK_CHECK_GC(174);
-    // L175: print(a == frozenset([3, 2, 1]), a != b, frozenset([1]) <= a, a < a, a >= frozenset([1,
-    //         2]), a.isdisjoint(b))
-    frozenset<Int> tmp_1 = py::frozenset_of(list<Int>{3, 2, 1});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(175);
-    bool snk_u = a == tmp_1;  SNK_DROP(tmp_1);
-    frozenset<Int> tmp_2 = py::frozenset_of(list<Int>{1});  SNK_KEEP(tmp_2); SNK_CHECK_GC(175);
-    bool snk_u_1 = tmp_2 <= a;  SNK_DROP(tmp_2);
-    frozenset<Int> tmp_3 = py::frozenset_of(list<Int>{1, 2});  SNK_KEEP(tmp_3); SNK_CHECK_GC(175);
-    py::print(snk_u, a != b, snk_u_1, a < a, a >= tmp_3, py::frozenset_isdisjoint(a, b));
-            SNK_DROP(tmp_3); SNK_GC();
+    py::print(a == py::frozenset_of(list<Int>{3, 2, 1}), a != b,
+            py::frozenset_of(list<Int>{1}) <= a, a < a, a >= py::frozenset_of(list<Int>{1, 2}),
+            py::frozenset_isdisjoint(a, b));  SNK_GC();
     py::print((a | b).sorted(), (a & b).sorted(), (a - b).sorted(), a <= (a | b), a >= b);
             SNK_CHECK_GC(176);
     dict<frozenset<Int>, str> d = dict<frozenset<Int>, str>{{a, "a"}, {b, "b"}};
             SNK_KEEP(d); SNK_DROP(b);
     // L178: print(d[frozenset([3, 1, 2])], frozenset([4, 3]) in d, len(d))
-    frozenset<Int> tmp_4 = py::frozenset_of(list<Int>{3, 1, 2});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(178);
     str item_1{};
-    SNK_REQUIRE(d.item(tmp_4, item_1), 178);  SNK_KEEP(item_1); SNK_DROP(tmp_4);
-    frozenset<Int> tmp_5 = py::frozenset_of(list<Int>{4, 3});  SNK_KEEP(tmp_5); SNK_CHECK_GC(178);
-    py::print(item_1, d.contains(tmp_5), py::len(d));
-            SNK_DROP(d, item_1, tmp_5); SNK_CHECK_GC(178);
+    SNK_REQUIRE(d.item(py::frozenset_of(list<Int>{3, 1, 2}), item_1), 178);
+            SNK_KEEP(item_1); SNK_GC();
+    py::print(item_1, d.contains(py::frozenset_of(list<Int>{4, 3})), py::len(d));
+            SNK_DROP(d, item_1); SNK_CHECK_GC(178);
     set<frozenset<str>> s;  SNK_KEEP(s);
-    // L180: s.add(frozenset(["x", "y"]))
-    frozenset<str> tmp_6 = py::frozenset_of(list<str>{"x", "y"});
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(180);
-    s.add(tmp_6);  SNK_DROP(tmp_6); SNK_GC();
-    // L181: s.add(frozenset(["y", "x"]))
-    frozenset<str> tmp_7 = py::frozenset_of(list<str>{"y", "x"});
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(181);
-    s.add(tmp_7);  SNK_DROP(tmp_7); SNK_GC();
+    s.add(py::frozenset_of(list<str>{"x", "y"}));  SNK_GC();
+    s.add(py::frozenset_of(list<str>{"y", "x"}));  SNK_GC();
     // L182: print(len(s), frozenset(c for c in "hello") == frozenset("leho"),
     //         sorted(frozenset(map(double, [1, 2, 1]))))
-    Int snk_u_2 = py::len(s);  SNK_KEEP(snk_u_2); SNK_DROP(s);
+    Int snk_u = py::len(s);  SNK_KEEP(snk_u); SNK_DROP(s);
     list<str> comp;  SNK_KEEP(comp);
     {
         auto&& held = str("hello").chars();  SNK_KEEP(held); SNK_GC();
@@ -1241,24 +1188,20 @@ void frozensets()
             comp.append(c);
         }
     }
-    frozenset<str> tmp_8 = py::frozenset_of(comp);
-            SNK_KEEP(tmp_8); SNK_DROP(comp); SNK_CHECK_GC(182);
-    frozenset<str> tmp_9 = py::frozenset_of(str("leho").chars());
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(182);
+    frozenset<str> tmp_1 = py::frozenset_of(comp);  SNK_KEEP(tmp_1); SNK_DROP(comp); SNK_GC();
+    bool snk_u_1 = tmp_1 == py::frozenset_of(str("leho").chars());  SNK_DROP(tmp_1); SNK_GC();
     list<Int> comp_2;  SNK_KEEP(comp_2);
     Int elt;  SNK_KEEP(elt);
-    Iterator<Int>* tmp_10 = py::map_iter(builtins_more::double_, py::iter_list(list<Int>{1, 2, 1}));
-            SNK_KEEP(tmp_10); SNK_CHECK_GC(182);
-    Iterator<Int>* generator_1 = tmp_10;  SNK_KEEP(generator_1); SNK_DROP(tmp_10);
+    Iterator<Int>* tmp_2 = py::map_iter(builtins_more::double_, py::iter_list(list<Int>{1, 2, 1}));
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(182);
+    Iterator<Int>* generator_1 = tmp_2;  SNK_KEEP(generator_1); SNK_DROP(tmp_2);
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(182);
         comp_2.append(elt);
     }
             SNK_KEEP(elt); SNK_DROP(generator_1); SNK_CHECK(182);
-    frozenset<Int> tmp_11 = py::frozenset_of(comp_2);
-            SNK_KEEP(tmp_11); SNK_DROP(comp_2); SNK_CHECK_GC(182);
-    list<Int> snk_u_3 = tmp_11.sorted();  SNK_KEEP(snk_u_3); SNK_DROP(tmp_11); SNK_GC();
-    py::print(snk_u_2, tmp_8 == tmp_9, snk_u_3);
-            SNK_DROP(snk_u_3, tmp_8, tmp_9); SNK_CHECK_GC(182);
+    list<Int> snk_u_2 = py::frozenset_of(comp_2).sorted();
+            SNK_KEEP(snk_u_2); SNK_DROP(comp_2); SNK_GC();
+    py::print(snk_u, snk_u_1, snk_u_2);  SNK_DROP(snk_u_2); SNK_CHECK_GC(182);
     // L183: if frozenset(x for x in [1] if x > 1):
     //           print("never")
     list<Int> comp_3;  SNK_KEEP(comp_3);
@@ -1270,12 +1213,10 @@ void frozensets()
             }
         }
     }
-    frozenset<Int> tmp_12 = py::frozenset_of(comp_3);
-            SNK_KEEP(tmp_12); SNK_DROP(comp_3); SNK_CHECK_GC(183);
-    if (py::len(tmp_12) != 0) {
+    if (py::len(py::frozenset_of(comp_3)) != 0) {
         py::print("never");  SNK_GC();
     }
-            SNK_DROP(tmp_12);
+            SNK_DROP(comp_3); SNK_GC();
     py::print(py::len(a) != 0, a == a);  SNK_DROP(a); SNK_GC();
 }
 

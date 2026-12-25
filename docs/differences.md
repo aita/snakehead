@@ -237,6 +237,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   CPython's results (`x in [x]`, `{x: 1}[x]`). Two nans made apart with the same bits count as one: `float("nan") in [float("nan")]` and
   `(float("nan"), 1) == (float("nan"), 1)` are True, and `len({float("nan"), float("nan")})` is 1, where CPython has False, False and 2. Nans of
   another sign or payload stay apart, and `==` of two floats is never true of a nan. SPEC.md 4.3 rows 7 to 8a.
+- A dataclass held by value (a frozen one, and one that `snakehead check --values` names) is the same as another whose fields
+  have the same bits: of `K(x: float)`, `K(n) == K(n)` is True of a nan `n` in C++, where CPython, and the register VM, have two objects and False.
 - In the VM an exception's `args` read twice by dynamic code are two equal tuples (`e.args is e.args` is `False`).
 - `g.send(x)` in dynamic code to a generator that delegates with `yield from` is a `TypeError` (`send() to this
   generator by dynamic code is not supported yet`): the value has to go to a variable of the generator's own (`got = yield v`).
@@ -526,9 +528,7 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   no `__format__` of its own or inherited (even where a subclass has one), a union or a
   `T | None` printed alone whose `__str__` may raise or formatted where its class has a
   `__format__`, `__post_init__` in a frozen
-  dataclass. A float field that is nan makes two dataclasses unequal
-  even when CPython finds the same float object in both (its identity check); the same object
-  is equal to itself. Static and class methods and properties: `cls(*args)`, `cls(...)` in a
+  dataclass. Static and class methods and properties: `cls(*args)`, `cls(...)` in a
   generic class, a static or class method called on a class deriving from a host class, one
   overriding another kind of method or in a Protocol, `C.m(obj)` of an object's method, a
   property's deleter, a property under the name of a base's field, a setter of another type than the getter's, a property in a Protocol, and

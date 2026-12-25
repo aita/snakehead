@@ -10,6 +10,7 @@
 //         functions.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
@@ -44,6 +45,9 @@ struct Vec {
     void trace_fields(py::Tracer& t) const;
 };
 inline std::pair<double, Int> as_tuple_(const Vec& o) { return {o.x, o.y}; }
+inline std::uint64_t hash_key(const Vec& o) { return py::hash_key(as_tuple_(o)); }
+inline bool key_equal(const Vec& a,
+        const Vec& b) { return py::key_equal(as_tuple_(a), as_tuple_(b)); }
 
 // L13: @dataclass(order=True)
 // L14: class Box:
