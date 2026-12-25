@@ -190,7 +190,7 @@ struct doubles<Int, U> final : Generator<Int, py::NoneType, py::NoneType> {
     using py::Generator<py::Int, py::NoneType, py::NoneType>::sent;
     using py::Generator<py::Int, py::NoneType, py::NoneType>::returned;
     Int x_1;
-    U y = py::unset<U>();
+    U y = snakehead::unset<U>();
 
     doubles(Int x_1, U y);
 
@@ -295,7 +295,7 @@ struct doubles<double, U> final : Generator<double, py::NoneType, py::NoneType> 
     using py::Generator<double, py::NoneType, py::NoneType>::sent;
     using py::Generator<double, py::NoneType, py::NoneType>::returned;
     double x_2;
-    U y = py::unset<U>();
+    U y = snakehead::unset<U>();
 
     doubles(double x_2, U y);
 

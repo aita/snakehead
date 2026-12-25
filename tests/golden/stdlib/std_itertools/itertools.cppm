@@ -187,7 +187,7 @@ struct cycle final : Generator<T, py::NoneType, py::NoneType> {
     using py::Generator<T, py::NoneType, py::NoneType>::returned;
     Iterator<T>* iterable = nullptr;
     list<T> saved;
-    T element = py::unset<T>();
+    T element = snakehead::unset<T>();
     list<T> element_seq_1;
     py::iterator_of<list<T>> element_it_1;
     Iterator<T>* generator_1 = nullptr;
@@ -337,14 +337,14 @@ struct repeat final : Generator<T, py::NoneType, py::NoneType> {
     using py::Generator<T, py::NoneType, py::NoneType>::state;
     using py::Generator<T, py::NoneType, py::NoneType>::sent;
     using py::Generator<T, py::NoneType, py::NoneType>::returned;
-    T object = py::unset<T>();
+    T object = snakehead::unset<T>();
     Optional<Int> times;
     Int _;
     Int _from_1;
     Int _to_1;
     py::RangeLoop<true> _range_1;
 
-    repeat(T object, Optional<Int> times = Optional<Int>{py::nothing});
+    repeat(T object, Optional<Int> times = snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(T& out);
@@ -449,16 +449,16 @@ struct accumulate final : Generator<T, py::NoneType, py::NoneType> {
     fn<T(T, T)> func;
     Optional<T> initial;
     Iterator<T>* it = nullptr;
-    T total = py::unset<T>();
+    T total = snakehead::unset<T>();
     list<T> first;
-    T element = py::unset<T>();
+    T element = snakehead::unset<T>();
     list<T> _take_1;
     Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
 
     accumulate(Iterator<T>* iterable, fn<T(T, T)> func = nullptr,
-            Optional<T> initial = Optional<T>{py::nothing});
+            Optional<T> initial = snakehead::Optional<T>{snakehead::nothing});
 
     // L103: for: the body, to its next yield (false when it ends)
     bool body_1(T& out);
@@ -621,7 +621,7 @@ struct _batched final : Generator<tuple_of<T>, py::NoneType, py::NoneType> {
     Int n;
     bool strict;
     list<T> batch;
-    T element = py::unset<T>();
+    T element = snakehead::unset<T>();
     Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
@@ -785,7 +785,7 @@ struct chain final : Generator<T, py::NoneType, py::NoneType> {
     using py::Generator<T, py::NoneType, py::NoneType>::returned;
     tuple_of<Iterator<T>*> iterables;
     Iterator<T>* it = nullptr;
-    T element = py::unset<T>();
+    T element = snakehead::unset<T>();
     list<Iterator<T>*> it_seq_1;
     py::iterator_of<list<Iterator<T>*>> it_it_1;
     Iterator<T>* generator_1 = nullptr;
@@ -931,7 +931,7 @@ struct compress final : Generator<T, py::NoneType, py::NoneType> {
     Iterator<T>* data = nullptr;
     Iterator<bool>* selectors = nullptr;
     Iterator<bool>* flags = nullptr;
-    T d = py::unset<T>();
+    T d = snakehead::unset<T>();
     Optional<bool> s;
     Optional<bool> tmp_1;
     bool returning = false;
@@ -1106,7 +1106,7 @@ struct dropwhile final : Generator<T, py::NoneType, py::NoneType> {
     fn<bool(T)> predicate;
     Iterator<T>* iterable = nullptr;
     Iterator<T>* it = nullptr;
-    T x = py::unset<T>();
+    T x = snakehead::unset<T>();
     Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
@@ -1295,7 +1295,7 @@ struct filterfalse final : Generator<T, py::NoneType, py::NoneType> {
     using py::Generator<T, py::NoneType, py::NoneType>::returned;
     fn<bool(T)> predicate;
     Iterator<T>* iterable = nullptr;
-    T x = py::unset<T>();
+    T x = snakehead::unset<T>();
     Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
@@ -1456,7 +1456,8 @@ struct zip_longest final
     list<T> _take_1;
     list<T> _take_2;
 
-    zip_longest(Iterator<T>* a, Iterator<T>* b, Optional<T> fillvalue = Optional<T>{py::nothing});
+    zip_longest(Iterator<T>* a, Iterator<T>* b,
+            Optional<T> fillvalue = snakehead::Optional<T>{snakehead::nothing});
 
     // The machine: runs to the next yield (true) or to the end (false).
     bool snk_h_step(std::pair<Optional<T>, Optional<T>>& out);
@@ -1733,8 +1734,8 @@ struct pairwise final : Generator<std::pair<T, T>, py::NoneType, py::NoneType> {
     Iterator<T>* iterable = nullptr;
     Iterator<T>* it = nullptr;
     list<T> first;
-    T a = py::unset<T>();
-    T b = py::unset<T>();
+    T a = snakehead::unset<T>();
+    T b = snakehead::unset<T>();
     list<T> _take_1;
     Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
@@ -1881,7 +1882,7 @@ struct takewhile final : Generator<T, py::NoneType, py::NoneType> {
     using py::Generator<T, py::NoneType, py::NoneType>::returned;
     fn<bool(T)> predicate;
     Iterator<T>* iterable = nullptr;
-    T x = py::unset<T>();
+    T x = snakehead::unset<T>();
     Iterator<T>* generator_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
@@ -2030,7 +2031,7 @@ struct _product final : Generator<tuple_of<T>, py::NoneType, py::NoneType> {
     list<T> pool;
     list<list<T>> grown;
     list<T> x;
-    T y = py::unset<T>();
+    T y = snakehead::unset<T>();
     list<T> prod;
     Int _from_1;
     Int _to_1;
@@ -2219,7 +2220,7 @@ struct _permutations final : Generator<tuple_of<T>, py::NoneType, py::NoneType> 
     std::int64_t snk_h_v_k_492_21_a_1;
     std::int64_t snk_h_v_k_492_21_b_1;
     bool snk_h_v_k_492_21_cut_1;
-    T item_1 = py::unset<T>();
+    T item_1 = snakehead::unset<T>();
     Int i_from_1;
     Int i_to_1;
     py::RangeLoop<false> i_range_1;
@@ -2232,7 +2233,7 @@ struct _permutations final : Generator<tuple_of<T>, py::NoneType, py::NoneType> 
     std::int64_t snk_h_v_k_508_33_b_1;
     bool snk_h_v_k_508_33_cut_1;
     Int item_7;
-    T item_8 = py::unset<T>();
+    T item_8 = snakehead::unset<T>();
     Int item_3;
     Int k_from_1;
     Int k_to_1;
@@ -2537,7 +2538,7 @@ struct _combinations final : Generator<tuple_of<T>, py::NoneType, py::NoneType> 
     bool snk_h_v_i_529_14_cut_1;
     list<Int> snk_h_v_i_530_21_seq_1;
     py::iterator_of<list<Int>> snk_h_v_i_530_21_it_1;
-    T item_1 = py::unset<T>();
+    T item_1 = snakehead::unset<T>();
     Int i_from_1;
     Int i_to_1;
     py::RangeLoop<false> i_range_1;
@@ -2550,7 +2551,7 @@ struct _combinations final : Generator<tuple_of<T>, py::NoneType, py::NoneType> 
     Int item_3;
     list<Int> snk_h_v_i_542_25_seq_1;
     py::iterator_of<list<Int>> snk_h_v_i_542_25_it_1;
-    T item_4 = py::unset<T>();
+    T item_4 = snakehead::unset<T>();
 
     _combinations(list<T> pool, Int r);
 
@@ -2781,7 +2782,7 @@ struct _combinations_with_replacement final : Generator<tuple_of<T>, py::NoneTyp
     py::RangeLoop<true> snk_h_v_ZuZu559_14_range_1;
     list<Int> snk_h_v_i_560_21_seq_1;
     py::iterator_of<list<Int>> snk_h_v_i_560_21_it_1;
-    T item_1 = py::unset<T>();
+    T item_1 = snakehead::unset<T>();
     Int i_from_1;
     Int i_to_1;
     py::RangeLoop<false> i_range_1;
@@ -2793,7 +2794,7 @@ struct _combinations_with_replacement final : Generator<tuple_of<T>, py::NoneTyp
     bool j_cut_1;
     list<Int> snk_h_v_i_572_25_seq_1;
     py::iterator_of<list<Int>> snk_h_v_i_572_25_it_1;
-    T item_3 = py::unset<T>();
+    T item_3 = snakehead::unset<T>();
 
     _combinations_with_replacement(list<T> pool, Int r);
 
@@ -3007,8 +3008,8 @@ struct GroupBy_Zugroups final : Generator<std::pair<T, Iterator<T>*>, py::NoneTy
     bool and_1;
     bool same_key_1;
     bool advance_1;
-    T item_1 = py::unset<T>();
-    T tmp_1 = py::unset<T>();
+    T item_1 = snakehead::unset<T>();
+    T tmp_1 = snakehead::unset<T>();
     Iterator<T>* grouper_1 = nullptr;
 
     explicit GroupBy_Zugroups(GroupBy_<T>* self);
@@ -3135,11 +3136,11 @@ struct GroupBy_Zugrouper final : Generator<T, py::NoneType, py::NoneType> {
     using py::Generator<T, py::NoneType, py::NoneType>::returned;
     GroupBy_<T>* self = nullptr;
     Int id;
-    T v = py::unset<T>();
+    T v = snakehead::unset<T>();
     bool and_1;
     bool advance_1;
     bool same_key_1;
-    T item_1 = py::unset<T>();
+    T item_1 = snakehead::unset<T>();
 
     GroupBy_Zugrouper(GroupBy_<T>* self, Int id);
 
@@ -3260,7 +3261,7 @@ struct TeeData_Zureader final : Generator<T, py::NoneType, py::NoneType> {
     TeeData_<T>* self = nullptr;
     std::int64_t i = 0;
     bool fill_1;
-    T item_1 = py::unset<T>();
+    T item_1 = snakehead::unset<T>();
 
     explicit TeeData_Zureader(TeeData_<T>* self);
 

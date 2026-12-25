@@ -729,7 +729,7 @@ struct Popen : Object {
 
     // L563: def wait(self, timeout: float | None = None) -> int:
     // Wait for child process to terminate; returns self.returncode.
-    Int wait(Optional<double> timeout = Optional<double>{py::nothing});
+    Int wait(Optional<double> timeout = snakehead::Optional<double>{snakehead::nothing});
 
     // L572: def send_signal(self, sig: int) -> None:
     // Send a signal to the process.

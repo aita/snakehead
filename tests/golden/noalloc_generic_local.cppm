@@ -87,10 +87,10 @@ struct both final : Generator<T, py::NoneType, py::NoneType> {
     using py::Generator<T, py::NoneType, py::NoneType>::state;
     using py::Generator<T, py::NoneType, py::NoneType>::sent;
     using py::Generator<T, py::NoneType, py::NoneType>::returned;
-    T a = py::unset<T>();
-    T b = py::unset<T>();
+    T a = snakehead::unset<T>();
+    T b = snakehead::unset<T>();
     bool c;
-    T r = py::unset<T>();
+    T r = snakehead::unset<T>();
     list<bool> c_seq_1;
     py::iterator_of<list<bool>> c_it_1;
 

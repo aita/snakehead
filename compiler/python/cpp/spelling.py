@@ -48,8 +48,10 @@ from cpp.cpp import (
     Lined,
     MField,
     MFunc,
+    Member,
     MText,
     Names,
+    NoInit,
     Post,
     Return,
     Rows,
@@ -249,7 +251,23 @@ def local(name: str) -> str:
     return in_force.locals.get(name, name)
 
 
+# What stands between these two in a text (or after the first) keeps its full names: in_full.
+FULL_FROM: Final = "\x06"  # (not those of the printer's own marks: emit)
+FULL_TO: Final = "\x07"
+
+
 def respell(text: str) -> str:
+    i = text.find(FULL_FROM)
+    if i < 0:
+        return respell_part(text)
+    j = text.find(FULL_TO, i)
+    if j < 0:
+        j = len(text)
+    rest = respell(text[j + 1 :]) if j + 1 < len(text) else ""
+    return respell_part(text[:i]) + optionals(text[i + 1 : j]) + rest
+
+
+def respell_part(text: str) -> str:
     text = optionals(text)
     s = in_force.names
     renamed = in_force.locals
@@ -606,6 +624,83 @@ def split_file_constant(header: File) -> WithoutFile:
     return WithoutFile(replace(header, decls=decls), constant)
 
 
+def full_defaults(t: str) -> str:
+    """A declaration's text (or a parameter's) with what stands after each " = " marked to keep its full names: up to
+    the ", ", the bracket or the semicolon that ends it."""
+    if " = " not in t:
+        return t
+    out: list[str] = []
+    depth = -1  # of the brackets open in the value under way, or -1 outside one
+    quoted = False
+    i = 0
+    while i < len(t):
+        c = t[i]
+        if quoted:
+            if c == "\\" and i + 1 < len(t):
+                out.append(c)
+                i += 1
+                c = t[i]
+            elif c == '"':
+                quoted = False
+        elif c == '"':
+            quoted = True
+        elif depth < 0:
+            if t.startswith(" = ", i):
+                out.append(" = " + FULL_FROM)
+                depth = 0
+                i += 3
+                continue
+        elif c in "([{<":
+            depth += 1
+        elif depth == 0 and c in "),;":
+            out.append(FULL_TO)
+            depth = -1
+        elif depth > 0 and c in ")]}>":
+            depth -= 1
+        out.append(c)
+        i += 1
+    if depth >= 0:
+        out.append(FULL_TO)
+    return "".join(out)
+
+
+def full_func(f: Func) -> Func:
+    return replace(f, params=[full_defaults(p) for p in f.params])
+
+
+def full_member(m: Member, template: bool) -> Member:
+    match m:
+        case MFunc(f) if template or f.prefix.startswith("template"):
+            return MFunc(full_func(f))
+        case MText(t) if (template or t.startswith("template")) and not t.startswith("//"):
+            return MText(full_defaults(t))
+        case MField(t, n, init) if template and not isinstance(init, NoInit):
+            return MField(t, n + FULL_FROM, init)
+        case _:
+            return m
+
+
+def in_full(ds: list[Decl]) -> list[Decl]:
+    """The default arguments of an interface's templates, and what the fields of its class templates start with, in
+    full names: MSVC (19.44) reads them anew in the unit that instantiates the template, and does not find the
+    interface's alias and using-declarations from there."""
+    out: list[Decl] = []
+    for d in ds:
+        match d:
+            case DNamespace(name, exported, decls):
+                out.append(DNamespace(name, exported, in_full(decls)))
+            case DFunc(f) if f.prefix.startswith("template"):
+                out.append(DFunc(full_func(f)))
+            case DText(t) if t.startswith("template"):
+                out.append(DText(full_defaults(t)))
+            case DStruct(comment, name, base, members, src):
+                template = name.startswith("template")
+                out.append(DStruct(comment, name, base, [full_member(m, template) for m in members], src))
+            case _:
+                out.append(d)
+    return out
+
+
 def give(all_: list[ModuleNames], m: ModuleNames, two: TwoFiles) -> TwoFiles:
     """A module's header and source with their short names, and the declarations of those at the top of their namespace."""
     without = split_file_constant(two.header)
@@ -642,6 +737,8 @@ def give(all_: list[ModuleNames], m: ModuleNames, two: TwoFiles) -> TwoFiles:
                 decls[i] = DNamespace(d.name, d.exported, top_lines + [DBlank()] + d.decls)
                 break
         source.decls = decls
+    if unit:
+        header.decls = in_full(header.decls)
     return TwoFiles(header, source)
 
 

@@ -81,7 +81,8 @@ struct deque : Object {
     // (object.__str__: its __repr__)
     str str_();
 
-    void init_(Iterator<T>* iterable = nullptr, Optional<Int> maxlen = Optional<Int>{py::nothing});
+    void init_(Iterator<T>* iterable = nullptr,
+            Optional<Int> maxlen = snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
     Optional<Int> maxlen();
 
@@ -135,7 +136,8 @@ struct deque : Object {
 
     Int count(T x);
 
-    Int index(T x, Int start = 0, Optional<Int> stop = Optional<Int>{py::nothing});
+    Int index(T x, Int start = 0, Optional<Int> stop =
+            snakehead::Optional<snakehead::Int>{snakehead::nothing});
 
     void remove(T value);
 
@@ -197,7 +199,8 @@ struct defaultdict : Object {
     //         Iterable[tuple[K, V]] | None = None, /, *, _mapping: dict[K, V] | None = None,
     //         _shown: str = "<function>") -> None:
     void init_(fn<V()> default_factory = nullptr, Iterator<std::pair<K, V>>* iterable = nullptr,
-            Optional<dict<K, V>> _mapping = Optional<dict<K, V>>{py::nothing},
+            Optional<dict<K, V>> _mapping =
+            snakehead::Optional<snakehead::dict<K, V>>{snakehead::nothing},
             str _shown = "<function>");
 
     // L383: def _dict(self) -> dict[K, V]:
@@ -514,7 +517,7 @@ struct _deque_items final : Generator<T, py::NoneType, py::NoneType> {
     Int state_;
     Int i;
     Int _len_1;
-    T _getitem_1 = py::unset<T>();
+    T _getitem_1 = snakehead::unset<T>();
 
     _deque_items(deque<T>* d, Int state_);
 
@@ -620,7 +623,7 @@ struct _deque_items_reversed final : Generator<T, py::NoneType, py::NoneType> {
     Int state_;
     Int i;
     Int _len_1;
-    T _getitem_1 = py::unset<T>();
+    T _getitem_1 = snakehead::unset<T>();
 
     _deque_items_reversed(deque<T>* d, Int state_);
 
