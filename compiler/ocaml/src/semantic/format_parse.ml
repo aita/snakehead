@@ -276,3 +276,23 @@ let spec_error t (s : string) =
       | Some ('c' | 'n') when group <> None -> Some "cannot specify ',' or '_' with 'c' or 'n'"
       | Some ('b' | 'o' | 'x' | 'X') when group = Some ',' -> Some "cannot specify ',' with 'b', 'o' or 'x'"
       | _ -> None)
+
+(* How many values a literal `%` format takes, where CPython 3.14 compiles it, over a tuple display with as many
+   items and none starred, as an f-string (Python/ast_preprocess.c, optimize_format): only %s, %r, %a and %%, each with
+   any flags, a width and a precision of two digits at most, none from an argument. The text of each value is
+   made before the next is read then; of any other format every value is read first. [ascii]: with %a or not. *)
+let as_fstring ?(ascii = true) (s : string) =
+  let n = String.length s in
+  let rec skip p i = if i < n && p s.[i] then skip p (i + 1) else i in
+  let digit c = c >= '0' && c <= '9' in
+  let rec go i count =
+    match String.index_from_opt s i '%' with
+    | None -> Some count
+    | Some i when i + 1 < n && s.[i + 1] = '%' -> go (i + 2) count
+    | Some i ->
+      let w = skip (fun c -> String.contains "-+ #0" c) (i + 1) in
+      let w' = skip digit w in
+      let p = if w' < n && s.[w'] = '.' then w' + 1 else w' in
+      let p' = if p > w' then skip digit p else p in
+      if w' - w <= 2 && p' - p <= 2 && p' < n && String.contains (if ascii then "sra" else "sr") s.[p'] then go (p' + 1) (count + 1) else None in
+  go 0 0
