@@ -65,19 +65,19 @@ f 110 117 43 <lambda>
 f 120 127 43 <lambda>
 f 130 137 43 <lambda>
 140 42 def main():
-144 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
-g 160
-161 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
-g 168
-169 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
-g 176
-177 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
-g 182
-183 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
-g 188
-189 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
-g 194
-195 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
+153 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
+g 159
+160 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
+g 167
+168 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
+g 175
+176 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
+g 181
+182 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
+g 187
+188 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
+g 193
+194 43 fs = [math.floor, math.ceil, math.trunc, lambda v: math.floor(v), lambda v: math.ceil(v), lambda v: math.trunc(v)]
 203 44 for v in (3.7, -3.7, 3, True, "3.7", "3", "x", b"3", bytearray(b"3"), None, [1], (1, 2), {}, 10**30, -0.5,
 224 45 float("inf"), float("nan"), Own(), Plain()):
 225 44 for v in (3.7, -3.7, 3, True, "3.7", "3", "x", b"3", bytearray(b"3"), None, [1], (1, 2), {}, 10**30, -0.5,

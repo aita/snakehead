@@ -17,36 +17,14 @@ import snakehead;
 namespace snk::dynamic_percent_huge_width {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::MemoryError, py::list, py::str;
-
-constexpr const char* snk_file_ = "dynamic_percent_huge_width.py";
-
-// L4: def shown(w, x, conv):
-str shown(Any w, Any x, Any conv)
-{
-    SNK_DEF("shown", 4, str);
-
-    str result = {};  SNK_ROOTS(w, x, conv, result, (Any) tmp_1, (Any) tmp_2, (str) tmp_3);
-    SNK_TRY {
-        // L6: return repr(("%*" + conv) % (w, x))
-        Any tmp_1 = py::dyn::add(py::box(str("%*")), conv);  SNK_KEEP(tmp_1); SNK_CHECK_GC(6);
-        Any tmp_2 = py::dyn::mod(tmp_1, py::box(std::pair<Any, Any>{w, x}));
-                SNK_KEEP(tmp_2); SNK_CHECK_GC(6);
-        str tmp_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(30), "", {tmp_2}));
-                SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(6);
-        result = tmp_3;  SNK_KEEP(result);
-    } SNK_EXCEPT(MemoryError) {
-        result = "MemoryError";  SNK_KEEP(result);
-    } SNK_END_TRY
-    return result;
-}
+using py::Int, py::list, py::str;
 
 // dynamic_percent_huge_width.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) w_item_1, (Int) w_1, (Int) w_2, (str) shown_1,
-            (Int) w_3, (str) shown_2, (Int) w_4);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (Int) w_item_1, (Int) w_1, (str) shown_1,
+            (str) shown_2);
 
     {
         auto&& held = list<Int>{5, -5, 0, std::int64_t{2305843009213693952},
@@ -61,15 +39,14 @@ void snk_h_top()
             dynamic_percent_huge_width::snk_h_set_w = true;
             // L12: print(w, shown(w, 7, "d"), shown(w, "é", "s"), shown(w, 7, "x"))
             Int w_1 = dynamic_percent_huge_width::w;  SNK_KEEP(w_1);
-            Int w_2 = dynamic_percent_huge_width::w;  SNK_KEEP(w_2);
-            str shown_1 = dynamic_percent_huge_width::shown(py::box(w_2), py::box(Int(7)),
-                    py::box(str("d")));  SNK_KEEP(shown_1); SNK_CHECK(12);
-            Int w_3 = dynamic_percent_huge_width::w;  SNK_KEEP(w_3);
-            str shown_2 = dynamic_percent_huge_width::shown(py::box(w_3), py::box(str("é")),
-                    py::box(str("s")));  SNK_KEEP(shown_2); SNK_CHECK(12);
-            Int w_4 = dynamic_percent_huge_width::w;  SNK_KEEP(w_4);
-            str shown_3 = dynamic_percent_huge_width::shown(py::box(w_4), py::box(Int(7)),
-                    py::box(str("x")));  SNK_CHECK(12);
+            Int w_2 = dynamic_percent_huge_width::w;
+            str shown_1 = dynamic_percent_huge_width::shown<Int>(w_2, 7, "d");
+                    SNK_KEEP(shown_1); SNK_CHECK(12);
+            Int w_3 = dynamic_percent_huge_width::w;
+            str shown_2 = dynamic_percent_huge_width::shown<str>(w_3, "é", "s");
+                    SNK_KEEP(shown_2); SNK_CHECK(12);
+            Int w_4 = dynamic_percent_huge_width::w;
+            str shown_3 = dynamic_percent_huge_width::shown<Int>(w_4, 7, "x");  SNK_CHECK(12);
             py::print(w_1, shown_1, shown_2, shown_3);  SNK_DROP(shown_1, shown_2); SNK_CHECK(12);
         }
     }

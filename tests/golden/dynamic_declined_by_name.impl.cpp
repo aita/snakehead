@@ -18,8 +18,6 @@ namespace snk::dynamic_declined_by_name {
 namespace py = snakehead;
 using py::Any, py::Int, py::TypeError, py::list, py::str;
 
-constexpr const char* snk_file_ = "dynamic_declined_by_name.py";
-
 // L8: def __init__(self, n):
 SNK_SMALL void A::init_(Int n)
 {
@@ -73,7 +71,7 @@ SNK_SMALL bool A::operator+(Any o)
 }
 
 // L26: def __eq__(self, o) -> bool:
-SNK_SMALL bool T::eq_(Any o)
+SNK_SMALL bool snk_h_type_T::eq_(Any o)
 {
     SNK_DEF("__eq__", 26, bool);
 
@@ -85,7 +83,7 @@ SNK_SMALL bool T::eq_(Any o)
 }
 
 // L29: def __lt__(self, o) -> bool:
-SNK_SMALL bool T::snk_u_ZuZult_Zu(Any o)
+SNK_SMALL bool snk_h_type_T::snk_u_ZuZult_Zu(Any o)
 {
     SNK_DEF("__lt__", 29, bool);
 
@@ -192,16 +190,6 @@ SNK_SMALL bool M::snk_u_ZuZule_Zu(Any o)
     return true;
 }
 
-// L35: def div(a, b):
-SNK_SMALL Any div(Any a, Any b)
-{
-    SNK_DEF("div", 35, Any);  SNK_ROOTS((Any) tmp_1);
-
-    // L36: return a / b
-    Any tmp_1 = py::dyn::truediv(a, b);  SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
-    return tmp_1;
-}
-
 // L39: def add(a, b):
 SNK_SMALL Any add(A* a, Int b)
 {
@@ -215,7 +203,7 @@ SNK_SMALL Any add(A* a, Int b)
 }
 
 // L43: def less(a, b):
-SNK_SMALL bool less(T* a, T* b)
+SNK_SMALL bool less(snk_h_type_T* a, snk_h_type_T* b)
 {
     SNK_DEF("less", 43, bool);  SNK_ROOTS(a, (Any) tmp_1);
 
@@ -296,11 +284,11 @@ SNK_SMALL Any taken(Any o)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((A*) a_1, (A*) a_2, (py::shadow::ErasedWide) held, (A*) a_item_1, (Any) tmp_1,
-            (Any) div_1, (Any) tmp_2, (Any) div_2, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
-            (Any) tmp_7, (py::shadow::ErasedWide) held_2, (Any) _dyn_x_86_0_item_1, (Any) lt_1,
-            (Any) lt_2, (M*) self_1, (Any) tmp_9, (Any) tmp_10, (Any) le_1,
-            (py::shadow::ErasedWide) held_3, (M*) o_item_1, (Any) tmp_12);
+    SNK_ROOTS((A*) a_1, (A*) a_2, (py::shadow::ErasedWide) held, (A*) a_item_1, (Any) div_1,
+            (Any) div_2, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
+            (py::shadow::ErasedWide) held_2, (Any) _dyn_x_86_0_item_1, (Any) lt_1, (Any) lt_2,
+            (M*) self_1, (Any) tmp_6, (Any) tmp_7, (Any) le_1, (py::shadow::ErasedWide) held_3,
+            (M*) o_item_1, (Any) tmp_9);
 
     dynamic_declined_by_name::x = py::stored_global<Any>(Any());  SNK_GC();
     dynamic_declined_by_name::f = py::stored_global<Any>(Any());  SNK_GC();
@@ -319,15 +307,11 @@ void snk_h_top()
             dynamic_declined_by_name::snk_h_set_a = true;
             // L48: print(div(a, 1), div(a, a), add(a, 1))
             A* a_3 = dynamic_declined_by_name::a;
-            Any tmp_1 = py::box(a_3);  SNK_KEEP(tmp_1); SNK_CHECK(48);
-            Any div_1 = dynamic_declined_by_name::div(tmp_1, py::box(Int(1)));
-                    SNK_KEEP(div_1); SNK_DROP(tmp_1); SNK_CHECK(48);
+            Any div_1 = dynamic_declined_by_name::div<Int>(a_3, 1);  SNK_KEEP(div_1); SNK_CHECK(48);
             A* a_4 = dynamic_declined_by_name::a;
-            Any tmp_2 = py::box(a_4);  SNK_KEEP(tmp_2); SNK_CHECK(48);
             A* a_5 = dynamic_declined_by_name::a;
-            Any tmp_3 = py::box(a_5);  SNK_CHECK(48);
-            Any div_2 = dynamic_declined_by_name::div(tmp_2, tmp_3);
-                    SNK_KEEP(div_2); SNK_DROP(tmp_2); SNK_CHECK(48);
+            Any div_2 = dynamic_declined_by_name::div<A*>(a_4, a_5);
+                    SNK_KEEP(div_2); SNK_CHECK(48);
             A* a_6 = dynamic_declined_by_name::a;
             Any add_1 = dynamic_declined_by_name::add(a_6, 1);  SNK_CHECK(48);
             py::print(div_1, div_2, add_1);  SNK_DROP(div_1, div_2); SNK_CHECK(48);
@@ -335,23 +319,24 @@ void snk_h_top()
     }
 
     // L51: print(less(T(), T()))
-    bool less_1 = dynamic_declined_by_name::less(py::make<T>(), py::make<T>());  SNK_CHECK(51);
+    bool less_1 = dynamic_declined_by_name::less(py::make<snk_h_type_T>(),
+            py::make<snk_h_type_T>());  SNK_CHECK(51);
     py::print(less_1);  SNK_GC();
     // L52: print(A(1) / 2)
     A* a_7 = py::init(py::make<A>(), 1);  SNK_CHECK(52);
-    Any tmp_4 = py::box(a_7);  SNK_KEEP(tmp_4); SNK_CHECK_GC(52);
-    Any tmp_5 = py::dyn::truediv(tmp_4, py::box(Int(2)));
-            SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(52);
-    py::print(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(52);
+    Any tmp_1 = py::box(a_7);  SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
+    Any tmp_2 = py::dyn::truediv(tmp_1, py::box(Int(2)));
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(52);
+    py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(52);
 
     // L86: for x in [M(1), M(2), 5]:
     //          print(eq(M(1), x))
-    Any tmp_6 = py::box(py::init(py::make<M>(), py::box(Int(1))));
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(86);
-    Any tmp_7 = py::box(py::init(py::make<M>(), py::box(Int(2))));
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(86);
+    Any tmp_3 = py::box(py::init(py::make<M>(), py::box(Int(1))));
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(86);
+    Any tmp_4 = py::box(py::init(py::make<M>(), py::box(Int(2))));
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(86);
     {
-        auto&& held_2 = list<Any>{tmp_6, tmp_7, py::box(Int(5))};  SNK_KEEP(held_2); SNK_GC();
+        auto&& held_2 = list<Any>{tmp_3, tmp_4, py::box(Int(5))};  SNK_KEEP(held_2); SNK_GC();
 
         for (Any _dyn_x_86_0_item_1 : held_2) {  SNK_KEEP(_dyn_x_86_0_item_1); SNK_GC();
             dynamic_declined_by_name::_dyn_x_86_0 = _dyn_x_86_0_item_1;  SNK_POLL(86);
@@ -362,8 +347,8 @@ void snk_h_top()
             Any _dyn_x_86_0_1 = dynamic_declined_by_name::_dyn_x_86_0;
             dynamic_declined_by_name::x = py::stored_global<Any>(_dyn_x_86_0_1);
             // L87: print(eq(M(1), x))
-            Any tmp_8 = py::box(py::init(py::make<M>(), py::box(Int(1))));  SNK_CHECK(87);
-            Any eq_1 = dynamic_declined_by_name::eq(tmp_8, dynamic_declined_by_name::x);
+            Any tmp_5 = py::box(py::init(py::make<M>(), py::box(Int(1))));  SNK_CHECK(87);
+            Any eq_1 = dynamic_declined_by_name::eq(tmp_5, dynamic_declined_by_name::x);
                     SNK_CHECK(87);
             py::print(eq_1);  SNK_CHECK(87);
         }
@@ -375,13 +360,13 @@ void snk_h_top()
     Any lt_2 = dynamic_declined_by_name::lt(py::init(py::make<M>(), py::box(Int(1))), nullptr);
             SNK_KEEP(lt_2); SNK_CHECK_GC(101);
     M* self_1 = py::init(py::make<M>(), py::box(Int(1)));  SNK_KEEP(self_1); SNK_GC();
-    Any tmp_9 = py::box(py::init(py::make<M>(), py::box(Int(1))));
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(101);
-    bool _le_1 = self_1->snk_u_ZuZule_Zu(tmp_9);  SNK_DROP(self_1, tmp_9); SNK_CHECK(101);
-    Any tmp_10 = py::box(py::init(py::make<M>(), py::box(Int(1))));
-            SNK_KEEP(tmp_10); SNK_CHECK_GC(101);
-    Any le_1 = dynamic_declined_by_name::le(tmp_10, py::box(Int(4)));
-            SNK_KEEP(le_1); SNK_DROP(tmp_10); SNK_CHECK_GC(101);
+    Any tmp_6 = py::box(py::init(py::make<M>(), py::box(Int(1))));
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(101);
+    bool _le_1 = self_1->snk_u_ZuZule_Zu(tmp_6);  SNK_DROP(self_1, tmp_6); SNK_CHECK(101);
+    Any tmp_7 = py::box(py::init(py::make<M>(), py::box(Int(1))));
+            SNK_KEEP(tmp_7); SNK_CHECK_GC(101);
+    Any le_1 = dynamic_declined_by_name::le(tmp_7, py::box(Int(4)));
+            SNK_KEEP(le_1); SNK_DROP(tmp_7); SNK_CHECK_GC(101);
     py::print(lt_1, lt_2, _le_1, le_1);  SNK_DROP(le_1, lt_1, lt_2); SNK_CHECK_GC(101);
 
     {
@@ -395,15 +380,15 @@ void snk_h_top()
             dynamic_declined_by_name::snk_h_set_o = true;
             // L109: f = taken(o)
             M* o_1 = dynamic_declined_by_name::o;
-            Any tmp_11 = py::box(o_1);  SNK_CHECK(109);
-            Any taken_1 = dynamic_declined_by_name::taken(tmp_11);  SNK_CHECK(109);
+            Any tmp_8 = py::box(o_1);  SNK_CHECK(109);
+            Any taken_1 = dynamic_declined_by_name::taken(tmp_8);  SNK_CHECK(109);
             dynamic_declined_by_name::f = py::stored_global<Any>(taken_1);  SNK_CHECK(109);
             // L110: print(f(3), f(M(1)))
-            Any tmp_12 = py::dyn::call(dynamic_declined_by_name::f, {py::box(Int(3))});
-                    SNK_KEEP(tmp_12); SNK_CHECK(110);
-            Any tmp_13 = py::box(py::init(py::make<M>(), py::box(Int(1))));  SNK_CHECK(110);
-            Any tmp_14 = py::dyn::call(dynamic_declined_by_name::f, {tmp_13});  SNK_CHECK(110);
-            py::print(tmp_12, tmp_14);  SNK_DROP(tmp_12); SNK_CHECK(110);
+            Any tmp_9 = py::dyn::call(dynamic_declined_by_name::f, {py::box(Int(3))});
+                    SNK_KEEP(tmp_9); SNK_CHECK(110);
+            Any tmp_10 = py::box(py::init(py::make<M>(), py::box(Int(1))));  SNK_CHECK(110);
+            Any tmp_11 = py::dyn::call(dynamic_declined_by_name::f, {tmp_10});  SNK_CHECK(110);
+            py::print(tmp_9, tmp_11);  SNK_DROP(tmp_9); SNK_CHECK(110);
         }
     }
 }
@@ -446,12 +431,12 @@ void A::trace_fields(py::Tracer& t) const
 
 SNK_CLASS_TABLES(A, "A", "__main__");
 
-void T::trace_fields(py::Tracer& t) const
+void snk_h_type_T::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(T, "T", "__main__");
+SNK_CLASS_TABLES(snk_h_type_T, "T", "__main__");
 
 void M::trace_fields(py::Tracer& t) const
 {

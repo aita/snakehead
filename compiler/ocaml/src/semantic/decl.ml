@@ -330,11 +330,18 @@ and plain_signature ~const ?(loc = A.no_loc) ?(none_params = false) menv (f : A.
         match d.desc with
         | A.Name n when Def_defaults.is_hidden n ->
           (* computed where the def runs: the module's variable that holds it *)
-          let v = match Hashtbl.find_opt menv.globals n with
+          let held () =
+            let v = new_var n ty in
+            v.vglobal <- Some !cur_mod; v in
+          (match ty with
+           | TVar _ when not (Implicit.is_placeholder ty) ->
+             error d.loc "a default value computed where the def runs, for parameter %s of %s, whose type is a type parameter, is not supported yet" x.name f.fname
+           | _ -> ());
+          (* (while types are looked for, the variable's is the default's: Check.implicit_args) *)
+          let v = if Implicit.is_placeholder ty then held () else match Hashtbl.find_opt menv.globals n with
             | Some (GVar v) -> v
             | _ ->
-              let v = new_var n ty in
-              v.vglobal <- Some !cur_mod;
+              let v = held () in
               Hashtbl.replace menv.globals n (GVar v);
               v in
           mk (Local v) v.vty d.loc

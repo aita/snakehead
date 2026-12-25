@@ -174,8 +174,10 @@ void main()
     static constinit const py::dyn::Site site_unpack_from_1{"unpack_from"};
     Any b = py::dyn::unbound();  SNK_CHECK(47);
     Any off = py::dyn::unbound();  SNK_CHECK(47);
-            SNK_ROOTS(b, off, (Any) tmp_1, (py::shadow::ErasedWide) held, (Any) _dyn_off_48_4,
-                    (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (bytearray) tmp_5,
+    // L47: b = bytes(range(16))
+    list<Int> comp;
+            SNK_ROOTS(b, off, comp, (bytes) tmp_1, (py::shadow::ErasedWide) held,
+                    (Any) _dyn_off_48_4, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (bytearray) tmp_5,
                     (::snk::struct_::Struct*) struct_1, (str) c, (Any) v,
                     (py::shadow::ErasedWide) held_2, (str) c_item_1,
                     (py::shadow::ErasedWide) held_3, (Any) v_item_1, (Any) tmp_7, (Any) tmp_8,
@@ -185,10 +187,11 @@ void main()
                     (py::shadow::ErasedWide) held_6, (Any) v_item_3, (Any) tmp_16,
                     (py::shadow::ErasedWide) held_7, (Any) v_item_4, (Any) tmp_17, (Any) tmp_18,
                     (Any) tmp_19);
-    // L47: b = bytes(range(16))
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(16))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(47);
-    b = py::dyn::run(py::dyn::Op(49), "bytes", {tmp_1});  SNK_KEEP(b); SNK_CHECK_GC(47);
+    for (std::int64_t elt = 0; elt < 16; elt++) {  SNK_GC();
+        comp.append(py::small(elt));
+    }
+    bytes tmp_1 = bytes::of_ints(comp);  SNK_KEEP(tmp_1); SNK_CHECK_GC(47);
+    b = py::box(tmp_1);  SNK_KEEP(b); SNK_GC();
     {
         auto&& held =
                 list<Any>{

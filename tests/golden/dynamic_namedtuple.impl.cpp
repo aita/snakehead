@@ -53,24 +53,6 @@ SNK_SMALL str M::str_()
 }
 
 // L15: NamedTuple
-SNK_SMALL Any M::_make(Any iterable)
-{
-    SNK_DEF("_make", 15, Any);
-
-    const py::Descriptor* made = py::type_of(this);
-            SNK_ROOTS(this, iterable, made, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
-    // L15: NamedTuple
-
-    Any snk_u = py::box(made);  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {iterable});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(15);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {snk_u, tmp_1, tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(iterable, made, snk_u, tmp_1, tmp_2); SNK_CHECK_GC(15);
-    return tmp_3;
-}
-
-// L15: NamedTuple
 SNK_SMALL str M::repr_()
 {
     SNK_DEF("__repr__", 15, str);
@@ -102,24 +84,6 @@ SNK_SMALL bool Q::eq_(Any other)
 SNK_SMALL Int Q::hash_()
 {
     return 7;
-}
-
-// L26: NamedTuple
-SNK_SMALL Any Q::_make(Any iterable)
-{
-    SNK_DEF("_make", 26, Any);
-
-    const py::Descriptor* made = py::type_of(this);
-            SNK_ROOTS(this, iterable, made, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
-    // L26: NamedTuple
-
-    Any snk_u = py::box(made);  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*1", {iterable});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(26);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {snk_u, tmp_1, tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(iterable, made, snk_u, tmp_1, tmp_2); SNK_CHECK_GC(26);
-    return tmp_3;
 }
 
 // L26: NamedTuple

@@ -21,6 +21,7 @@
 // Changes: a part of the module, written for the Snakehead subset.
 module;
 
+#include <cstdint>
 #include <tuple>
 #include <utility>
 #include <variant>
@@ -1006,8 +1007,8 @@ Logger* getLogger(Optional<str> name)
     //           return root
     bool or_1 = name == none;
             SNK_ROOTS_IN(py::ctx(), name, logger, i, above, prefix, other, child, (Any) snk_u,
-                    (Any) item_1, (Logger*) logger_1, (str) tmp_6, (py::shadow::ErasedWide) held,
-                    (str) _dyn_other_349_4, (Any) tmp_16);
+                    (Any) item_1, (Logger*) logger_1, (str) part_sliced, (Int) value_1, (str) tmp_9,
+                    (py::shadow::ErasedWide) held, (str) _dyn_other_349_4, (Any) tmp_19);
     if (!or_1) {
         or_1 = *name == "";
     }
@@ -1048,21 +1049,34 @@ Logger* getLogger(Optional<str> name)
         bool tmp_5 = py::dyn::gt(i, py::box(Int(0)));  SNK_CHECK(342);
         if (!tmp_5)
             break;
-        above = py::dyn::run(py::dyn::Op(44), "", {py::box(*name), Any(), i, Any()});
-                SNK_KEEP(above); SNK_CHECK(343);
+        // L343: above = name[:i]
+        str part_sliced = *name;  SNK_KEEP(part_sliced);
+        Int value_1;  SNK_KEEP(value_1);
+        if (py::any_is_int(i)) {
+            Int tmp_6 = py::dyn::to_int(i);  SNK_CHECK(343);
+            value_1 = tmp_6;  SNK_KEEP(value_1);
+        } else {
+            Any tmp_7 = py::dyn::run(py::dyn::Op(49), "slice_bound",
+                    {i, py::box(py::int_constant<std::int64_t{9223372036854775807}>())});
+                    SNK_CHECK(343);
+            Int tmp_8 = py::dyn::to_int(tmp_7);  SNK_CHECK(343);
+            value_1 = tmp_8;  SNK_KEEP(value_1);
+        }
+        str part_sliced_result = part_sliced.slice(0, value_1);  SNK_DROP(part_sliced);
+        above = py::box(part_sliced_result);  SNK_KEEP(above);
         // L344: if above in _loggers:
         //           logger.parent = _loggers[above]
         //           break
-        str tmp_6 = py::dyn::to_str(above);  SNK_KEEP(tmp_6); SNK_CHECK(344);
-        if (logging::_loggers.contains(tmp_6)) {
+        str tmp_9 = py::dyn::to_str(above);  SNK_KEEP(tmp_9); SNK_CHECK(344);
+        if (logging::_loggers.contains(tmp_9)) {
             // L345: logger.parent = _loggers[above]
-            str tmp_7 = py::dyn::to_str(above);  SNK_CHECK(345);
+            str tmp_10 = py::dyn::to_str(above);  SNK_CHECK(345);
             Any item_2{};
-            SNK_REQUIRE(logging::_loggers.item(tmp_7, item_2), 345);
+            SNK_REQUIRE(logging::_loggers.item(tmp_10, item_2), 345);
             py::dyn::setattr(site_parent_2, logger, item_2);  SNK_CHECK(345);
             break;
         }
-                SNK_DROP(tmp_6);
+                SNK_DROP(tmp_9);
         i = py::dyn::callmethod(site_rfind_1, py::box(*name),
                 {py::box(str(".")), py::box(Int(0)), i});  SNK_KEEP(i); SNK_CHECK(347);
     }
@@ -1073,28 +1087,28 @@ Logger* getLogger(Optional<str> name)
         for (str _dyn_other_349_4 : held) {  SNK_KEEP(_dyn_other_349_4);
             other = py::box(_dyn_other_349_4);  SNK_KEEP(other);
             // L350: child = _loggers[other]
-            str tmp_8 = py::dyn::to_str(other);  SNK_CHECK(350);
+            str tmp_11 = py::dyn::to_str(other);  SNK_CHECK(350);
             Any item_3{};
-            SNK_REQUIRE(logging::_loggers.item(tmp_8, item_3), 350);
+            SNK_REQUIRE(logging::_loggers.item(tmp_11, item_3), 350);
             child = item_3;  SNK_KEEP(child);
             // L351: if other.startswith(prefix) and not child.parent.name.startswith(prefix) and
             //         child.parent.name != name:
             //           child.parent = logger
-            Any tmp_9 = py::dyn::callmethod(site_startswith_1, other, {prefix});  SNK_CHECK(351);
-            bool tmp_10 = py::dyn::truth(tmp_9);  SNK_CHECK(351);
-            if (tmp_10) {
-                Any tmp_11 = py::dyn::getattr(site_parent_3, child);  SNK_CHECK(351);
-                Any tmp_12 = py::dyn::getattr(site_name_2, tmp_11);  SNK_CHECK(351);
-                Any tmp_13 = py::dyn::callmethod(site_startswith_2, tmp_12, {prefix});
+            Any tmp_12 = py::dyn::callmethod(site_startswith_1, other, {prefix});  SNK_CHECK(351);
+            bool tmp_13 = py::dyn::truth(tmp_12);  SNK_CHECK(351);
+            if (tmp_13) {
+                Any tmp_14 = py::dyn::getattr(site_parent_3, child);  SNK_CHECK(351);
+                Any tmp_15 = py::dyn::getattr(site_name_2, tmp_14);  SNK_CHECK(351);
+                Any tmp_16 = py::dyn::callmethod(site_startswith_2, tmp_15, {prefix});
                         SNK_CHECK(351);
-                bool tmp_14 = py::dyn::truth(tmp_13);  SNK_CHECK(351);
-                if (!tmp_14) {
-                    Any tmp_15 = py::dyn::getattr(site_parent_4, child);  SNK_CHECK(351);
-                    Any tmp_16 = py::dyn::getattr(site_name_3, tmp_15);
-                            SNK_KEEP(tmp_16); SNK_CHECK(351);
-                    bool tmp_17 = py::dyn::ne(tmp_16, py::box(*name));
-                            SNK_DROP(tmp_16); SNK_CHECK(351);
-                    if (tmp_17) {
+                bool tmp_17 = py::dyn::truth(tmp_16);  SNK_CHECK(351);
+                if (!tmp_17) {
+                    Any tmp_18 = py::dyn::getattr(site_parent_4, child);  SNK_CHECK(351);
+                    Any tmp_19 = py::dyn::getattr(site_name_3, tmp_18);
+                            SNK_KEEP(tmp_19); SNK_CHECK(351);
+                    bool tmp_20 = py::dyn::ne(tmp_19, py::box(*name));
+                            SNK_DROP(tmp_19); SNK_CHECK(351);
+                    if (tmp_20) {
                         py::dyn::setattr(site_parent_5, child, logger);  SNK_CHECK(352);
                     }
                 }
@@ -1103,8 +1117,8 @@ Logger* getLogger(Optional<str> name)
     }
             SNK_DROP(child, name, other, prefix);
     // L353: return logger
-    Logger* tmp_18 = py::dyn::to_object<Logger>(logger, false);  SNK_CHECK(353);
-    return tmp_18;
+    Logger* tmp_21 = py::dyn::to_object<Logger>(logger, false);  SNK_CHECK(353);
+    return tmp_21;
 }
 
 // L356: def disable(level: int = CRITICAL) -> None:

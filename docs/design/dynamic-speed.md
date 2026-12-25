@@ -97,6 +97,14 @@ same run; a statement that still fails is left out, and one that reads what it w
 nothing. A function that no call reaches is checked as one that anything calls (`Implicit.run_unseen`), one after the
 other, since each may call others with types. The next load writes the set into the trees.
 
+**What nothing can call says nothing.** Such a function has `Any`s for parameters, and what it stores would decide the
+types of fields. In a program that is seen whole, one whose name nothing that runs mentions is left out of the tree
+before types are looked for, as an ordinary module leaves out a function without hints that is never called
+(`Unreached`). A name is mentioned as a name, an attribute, an import, in a class pattern, or by a str that is it
+(`getattr(o, "x")`); what a function mentions counts once the function itself is mentioned; a special method is its
+class's. Every function is kept where a name may be computed (`getattr(o, n)`, `vars()`, `dir()`, `__dict__`), and in a
+program with a host, `register=`, or modules that it loads.
+
 While the set grows (`Anys.trial`) a load takes what the inference of the one before settled, the parsed files, and which
 names are reached, and runs only the analyses that can add to the set. The load whose result counts starts from nothing, so the result
 depends on the set alone. `SNAKEHEAD_DYNAMIC_WHY=1` prints each error with the names it added.
@@ -106,13 +114,31 @@ Else the first of these that adds any (`Anys.widen`):
 
 1. the names the statement gives a value; before them, where the error is deeper in the statement, what the expression at its place reads;
 2. what the statement reads;
-3. the results and the parameters of the functions it names;
+3. the results of the functions it names; then the displays in it, each made as dynamic code's object (a tuple whose
+   identity shows is one object from the display on); then the parameters of those functions;
 4. every name without a hint in the function;
-5. in the module.
+5. in the functions around it: those it names, that name it or are of its class, then those around them;
+6. in the program.
 
 The last step is the old mode, so whatever compiled still does, and the runs end: each adds at least one of
-finitely many names. There are places too where only the operation is dynamic, and the types stay: a method the object's class
-lacks, a comparison of types that have none, a display whose items have no one type (a `list[Any]`), the None of a call.
+finitely many names. Of 428 programs of the tests that compile with their hints taken out, it is reached by 4. A name that only a
+def, a class or an import binds, a comprehension's variable and an attribute that no code assigns are never added.
+
+A function that is called with several types has its hints in several forms (`Infer.forms_of`: a type parameter, then one with
+constraints); where its body does not check in one, the next is taken before any name is added.
+
+There are places too where only the operation is dynamic, or converts its operand, and the types stay:
+
+- a method the object's class lacks, a comparison of types that have none, a display or a list comprehension whose items have
+  no one type (a `list[Any]`), the None of a call;
+- an `Any` as an index or a slice's bound of a typed list, tuple, str, bytes or bytearray, or as a byte stored: the int it is,
+  what its `__index__` gives, or CPython's TypeError;
+- a built-in of typed values (`min(a, b)` of two ints, `sorted(xs)`, `sum(xs)`, `round(x, 2)`) is typed code's, its result
+  typed; where typed code refuses them (`min(1, 2.5)`, which gives back the object itself) it runs on boxed ones;
+- a loop over a typed tuple, and `*t` in a call or a display, read its items: the tuple is no object for it.
+
+A default that is no constant is the value of a variable set where the def runs (`Def_defaults`), and a parameter without a hint
+has that variable's type.
 
 **A type the module cannot name.** `def move(s): s.x += 1` in a module that does not import the class of `s`: the type is
 found, and the module gets the import a hint would need, for the types alone (`if TYPE_CHECKING: from shapes import Ship`,
@@ -369,7 +395,11 @@ frame for 699 million. The reasons for the `Any`s are not errors of the inferenc
 
 At the entry of `flat_col(x, y0, count, ...)` the arguments are ints and floats every time; section 5 says what testing them gives.
 
-Checking it takes 3.1 s (open: at most three times a check with every name an `Any`, which took 0.4 s).
+The tests' programs with every hint taken out (428 compile in dynamic mode): of 9,966 names without hints 2,242 are `Any`s,
+and 2,614 were before a name's blame stopped at its operation (0.4). A canvas that draws columns, boxes and blends into a
+bytearray (`tests/cases/dynamic_canvas.py`): 1 of 55, and 42 of 60 before.
+
+Checking the engine takes 3.1 s (open: at most three times a check with every name an `Any`, which took 0.4 s).
 
 ## 10. What the classes' tables hold in the program (open)
 

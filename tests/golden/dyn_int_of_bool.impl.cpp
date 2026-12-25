@@ -21,17 +21,17 @@ constexpr const char* snk_file_ = "dyn_int_of_bool.py";
 // L3: def f(a):
 Any f(Any a)
 {
-    SNK_DEF("f", 3, Any);
-    SNK_ROOTS(a, (Int) tmp_1, (Any) tmp_2, (Int) tmp_3, (Any) tmp_4, (Any) tmp_5);
+    SNK_DEF("f", 3, Any);  SNK_ROOTS(a, (Int) tmp_1, (Any) tmp_2, (Any) tmp_4, (Any) tmp_6);
 
     if (py::any_is_int(a)) {
         // L5: return [int(a), +a, round(a), a]
         Int tmp_1 = py::dyn::whole_of(a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
         Any tmp_2 = py::box(tmp_1);  SNK_KEEP(tmp_2); SNK_GC();
-        Int tmp_3 = py::dyn::whole_of(a);  SNK_KEEP(tmp_3); SNK_CHECK(5);
+        Int tmp_3 = py::dyn::whole_of(a);  SNK_CHECK(5);
         Any tmp_4 = py::box(tmp_3);  SNK_KEEP(tmp_4); SNK_GC();
-        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "round", {a});  SNK_KEEP(tmp_5); SNK_CHECK_GC(5);
-        return py::box(list<Any>{tmp_2, tmp_4, tmp_5, a});
+        Int tmp_5 = py::dyn::whole_of(a);  SNK_CHECK(5);
+        Any tmp_6 = py::box(tmp_5);  SNK_KEEP(tmp_6); SNK_GC();
+        return py::box(list<Any>{tmp_2, tmp_4, tmp_6, a});
     }
             SNK_DROP(a); SNK_GC();
     return Any();

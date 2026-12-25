@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::dyn_init_calls_method {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::str;
+using py::Any, py::Int, py::Object, py::fn, py::str;
 
 }  // namespace snk::dyn_init_calls_method
 
@@ -121,7 +121,7 @@ struct lambda_closure_0 {
 struct Num : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any cb{};
+    fn<Any()> cb{};
     Any v{};
     Any dyn_attrs_{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
@@ -388,9 +388,9 @@ inline const bool snk_dyn_Sub_registered_ = py::dyn::register_class(&snk_dyn_Sub
 
 // the names of class Num for dynamic code (snakehead::dyn::ClassTable)
 inline const py::dyn::Field snk_dyn_Num_fields_[] = {
-    {"cb", [](Object* o) -> Any { return static_cast<Num*>(o)->cb; },
-        [](Object* o, const Any& v) { py::set_field(static_cast<Num*>(o), &Num::cb,
-        &Num::fields_set_, 0) = py::stored<Any>(o, v); }, false, nullptr,
+    {"cb",
+        [](Object*) -> Any { return py::dyn::not_supported("reading the attribute 'cb' of a 'Num'"),
+        Any(); }, nullptr, true, nullptr,
         [](Object* o) -> bool { return py::field_is_set(static_cast<Num*>(o), &Num::fields_set_, 0);
         }},
     {"v", [](Object* o) -> Any { return static_cast<Num*>(o)->v; },

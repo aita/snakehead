@@ -5987,6 +5987,16 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         }
         return any_kind(a) == A_BOOL ? box_int(index_of(a)) : a;
     }
+    if (name == "slice_bound") {   // a bound of a slice of a typed value: (x, the bound where x is None)
+        if (any_kind(x[0]) == A_NONE)
+            return x[1];
+        const Word a = indexed(x[0]);
+        if (raised())
+            return Word();
+        if (any_kind(a) != A_INT && any_kind(a) != A_BOOL)
+            return throw_text<TypeError>("slice indices must be integers or None or have an __index__ method"), Word();
+        return any_kind(a) == A_BOOL ? box_int(index_of(a)) : a;
+    }
     if (name == "index_of") {   // a bound of range(), a start of enumerate(): the int x is, or its __index__'s
         const Word a = indexed(x[0]);
         if (raised())
