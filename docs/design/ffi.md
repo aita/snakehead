@@ -3,7 +3,7 @@
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md). What
 `snakehead.ffi` is, on the C++ path, is in [docs/hosts.md](../hosts.md).
 
-**Status: on paper.** `snakehead vm` refuses a program that calls a C function or makes a cdata, and
+**Status: proposed** (checked 2026-12-25). `snakehead vm` refuses a program that calls a C function or makes a cdata, and
 names the place ("not supported by the VM yet").
 
 **What is there.** A C function is a host function to the checker, so its call is one in the HIR, and the

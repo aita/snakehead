@@ -1,4 +1,4 @@
-// The exception objects E1 (COMPILER.md "Exceptions (planned)"): CPython's classes,
+// The exception objects E1 (COMPILER.md "Exceptions"): CPython's classes,
 // the object an operation raises (args, the class of its kind, a KeyError's key), the guards catching by
 // class and setting `handling`, __context__, __exit__'s three arguments, the depth count, the
 // traceback entries and the test macros, the host entry's outcome, and fatal errors under a host

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
-"""The VM's generator (compiler/lib/vm/vmgen.ml), in part: reads programs' HIR as JSON (`snakehead hir`)
-and makes the image `snakehead vm --from-hir` writes, byte for byte, or says what it does not
+"""The VM's generator (compiler/lib/vm/vmgen.ml), but for the host glue and reflect.fields(): reads
+programs' HIR as JSON (`snakehead hir`) and makes the image `snakehead vm --from-hir` writes, byte for byte, or says what it does not
 generate yet (docs/design/self-hosting-vm.md).
 
     vmgen.py [--repeat N] LIST       LIST: lines of `HIR.json IMAGE`, the image's hex digits written

@@ -167,7 +167,7 @@ let kept_vars (vars : Hir.var list) =
    no collection runs in one. *)
 let is_access f =
   match f with
-  | "snakehead::load" | "snakehead::load_global" | "snakehead::load_own_global" | "snakehead::store" | "snakehead::store_global" | "snakehead::store_set_field"
+  | "snakehead::load" | "snakehead::load_global" | "snakehead::load_own_global" | "snakehead::store" | "snakehead::store_own" | "snakehead::store_global" | "snakehead::store_set_field"
   | "snakehead::still_object" | "snakehead::set_field" | "snakehead::get_field" | "snakehead::get_field_d" -> Syntax.Threads.atomic_fields ()
   | _ -> false
 
@@ -605,6 +605,7 @@ let rec step_safe_points (xs : C.stmt list) : C.stmt list =
     | C.ExprS (C.Bin ("=", p, C.Call (C.Id f, [ _; r ]))) when is_stored f && place p && made r -> Some p
     (* a program with threads (Lexpr.stores): the place read again as any other is *)
     | C.ExprS (C.Call (C.Id "snakehead::store", ([ p; r ] | [ _; p; r ]))) when place p && made (value r) -> Some (C.Call (C.Id "snakehead::load", [ p ]))
+    | C.ExprS (C.Call (C.Id "snakehead::store_own", [ p; r ])) when place p && made r -> Some p
     | C.ExprS (C.Bin ("=", p, r)) when place p && made r -> Some p
     | C.Decl ("snakehead::Int", n, C.Eq r) when made r -> Some (C.Id n)
     | _ -> None in

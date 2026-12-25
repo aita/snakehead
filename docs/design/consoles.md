@@ -1,6 +1,9 @@
-# Game consoles without an operating system (experiment)
+# Game consoles without an operating system
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
+
+**Status: experiment** (checked 2026-12-25). Not built: a mark in steps (section 7) and a text builder
+with a growing buffer (section 8).
 
 Snakehead programs on a Game Boy Advance and on a PlayStation: the runtime and the mini collector
 of [microcontroller.md](microcontroller.md) without FreeRTOS. Both run compiled programs and the
@@ -344,7 +347,8 @@ lines from the image.
   They need one text builder: written once in the core's profile, used by hosted builds too (below).
 - Generated code does not change.
 
-**What the text builder needs.** It comes with the core, not with the boards:
+**What the text builder needs.** It comes with the core, not with the boards. The core has one
+for messages in a buffer of a fixed size (`snakehead/core/message.hpp`); the one that grows is not built:
 
 - One type that owns a growing buffer of bytes on the C heap, with room for a short text inside it, so
   that most messages allocate nothing. It moves and is not copied.

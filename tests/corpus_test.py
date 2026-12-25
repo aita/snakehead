@@ -84,8 +84,8 @@ proof is a fatal error naming its line. The soundness test of the range rules (C
 
 The programs are built in Snakehead's default profile, dev (no optimisation). With --release they are
 built in the release profile (`snakehead build --release`: -O3 with link-time optimisation), whose
-fault locations come from optimised code: until a traceback's frames come from constants the
-compiler writes (P1), the fault lines are checked in both profiles. With --require-lld a
+fatal errors are reported from optimised code (a traceback's lines are constants the compiler
+writes): the lines are checked in both profiles. With --require-lld a
 build whose executable was not linked with link-time optimisation fails, so that a release run
 tests ThinLTO and not the fallback: the build's record of its options (`<program>.inputs` beside
 the executable, "lto true") says so, also when the build found nothing to do and linked nothing
@@ -173,6 +173,8 @@ PROGRAMS = [
     ("roster", "tests/hosts/roster/run.py", "tests/hosts/roster/roster.py", []),
     # the same with lists that other threads change meanwhile
     ("shared_presses", "tests/hosts/controls/shared_presses.py", "tests/hosts/controls/shared_presses.py", []),
+    # a host whose steps collect the heap that threads share (tests/hosts/shared_frames)
+    ("shared_frames", "tests/hosts/shared_frames/run.py", "tests/hosts/shared_frames/shared_frames.py", []),
     # host functions and methods as values (lambdas calling them, SPEC.md 5.2 B19)
     ("host_values", "tests/vm/hosts/gauge/values.py", "tests/vm/hosts/gauge/values.py", []),
     # a host's own driver calling the program's functions (the VM's embedding too: tests/vm/hosts/driven)
@@ -225,7 +227,10 @@ PROGRAMS += [
     ("lentlists", "tests/modules/lentlists/lentlists.py", "tests/modules/lentlists/lentlists.py", []),
     ("lentlists_refusals", "tests/modules/lentlists/refusals.py", "tests/modules/lentlists/refusals.py", []),
     ("lentlists_changes", "tests/modules/lentlists/changes.py", "tests/modules/lentlists/changes.py", []),
-
+    ("givendicts", "tests/modules/givendicts/givendicts.py", "tests/modules/givendicts/givendicts.py", []),
+    ("givendicts_keys", "tests/modules/givendicts/givendicts_keys.py", "tests/modules/givendicts/givendicts_keys.py", []),
+    ("givendicts_threads", "tests/modules/givendicts/givendicts_threads.py", "tests/modules/givendicts/givendicts_threads.py", []),
+    ("givendicts_raises", "tests/modules/givendicts/givendicts_raises.py", "tests/modules/givendicts/givendicts_raises.py", []),
     ("stdliblists", "tests/modules/stdliblists/stdliblists.py", "tests/modules/stdliblists/stdliblists.py", []),
     ("typesonly", "tests/modules/typesonly/typesonly.py", "tests/modules/typesonly/typesonly.py", []),
     # a typed module's Enums in dynamic code (Semantic.Enum_twins)
@@ -536,6 +541,11 @@ def uses_threads(py_file: str) -> bool:
     return any(re.search(r"^\s*(import threading|from threading import|from concurrent\.futures import .*ThreadPoolExecutor)", f.read_text(encoding="utf-8"), re.M) for f in files)
 
 
+def threaded(program: tuple[str, str, str, list[str]]) -> bool:
+    """Whether a program imports threading: of a host's, whose oracle is another file, the script."""
+    return uses_threads(program[1]) or uses_threads(program[2])
+
+
 def program_env(py_file: str) -> dict[str, str]:
     """The environment variables a program's first line sets (`# env: NAME=VALUE ...`)."""
     path = ROOT / py_file
@@ -669,6 +679,16 @@ KNOWN_STDOUT: dict[str, tuple[str, str]] = {
     # a generator a named variable still holds is closed at the program's end, not when the
     # function holding the variable returns, so "closed" comes after the module's last statement
     "generator_scope_exit": ("after loop\nmodule end\nclosed\n", "after loop\nclosed\nmodule end\n"),
+    # a dict that typed code took as a dict[str, Any] takes str keys only (docs/differences.md)
+    "givendicts_keys": (
+        "this dict takes str keys only, not int: typed code holds it as a dict[str, Any] (give typed code dict(...) of it)\n"
+        "this dict takes str keys only, not int: typed code holds it as a dict[str, Any] (give typed code dict(...) of it)\n"
+        "this dict takes str keys only, not int: typed code holds it as a dict[str, Any] (give typed code dict(...) of it)\n"
+        "this dict takes str keys only, not int: typed code holds it as a dict[str, Any] (give typed code dict(...) of it)\n"
+        "True False None 1\nrefused\nrefused\nrefused\nrefused\n{'a': 1, 2: 3}\n",
+        "changed\nchanged\nchanged\nTrue False None 2\ntaken\ntaken\ntaken\ntaken\n"
+        "{'a': 1, 2: 3, 'x': 1, 'list': [1], 'pair': 1, 'maybe': 1}\n",
+    ),
     # a list that typed code holds or changes a copy of takes no change from dynamic code (docs/differences.md)
     "lentlists_changes": (LENT_CHANGES + "refused: 15\n", LENT_CHANGES + "refused: 0\n"),
     "lentlists_refusals": (
@@ -1046,10 +1066,10 @@ def main() -> int:
             ap.error(f"--programs: no program is named {', '.join(sorted(unknown))}")
         programs = [p for p in programs if p[0] in names]
     if args.threads:
-        programs = [p for p in programs if uses_threads(p[1])]
+        programs = [p for p in programs if threaded(p)]
     if args.racy:   # (with --all-threads, the programs of one thread as well, which races with nobody)
         programs = [p for p in programs if (uses_threads(p[1]) and (ROOT / p[1]).is_file() and RACY_MARK in (ROOT / p[1]).read_text(encoding="utf-8"))
-                    or (args.all_threads and not uses_threads(p[1]))]
+                    or (args.all_threads and not threaded(p))]
     require_oracle("tests/corpus_test.py")
     toolchains = args.cc or default_toolchains()
     if args.no_opt:

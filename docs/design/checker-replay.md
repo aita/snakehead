@@ -1,6 +1,10 @@
 # The checker's replay: the form of its files
 
-Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md). What `compiler/tests/crossings` writes and
+Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
+
+**Status: built** (checked 2026-12-25).
+
+What `compiler/tests/crossings` writes and
 `selfhost/check_replay.py` reads, to test the port of a part of the checker of bodies without the others
 ([self-hosting-checker.md](self-hosting-checker.md) has the plan and what came of it). It is a form between two programs of this repository's tests: it has no version, and
 changes with them.

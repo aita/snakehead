@@ -571,14 +571,21 @@ values asks the list's header at its end before it takes the lock to see whether
 the program's one generator, and takes a lock word. aobench, time against no threads: 1.37 to 1.31, and 1.22 to 1.16 with a generator of its own for each row (what
 is left of the first is two atomic operations a number, as every thread draws from one generator, whose numbers are in order as CPython's are).
 
-**What would take the rest (0.4): types that are never shared.** The compiler sees the whole of a stand-alone program, so it can name the
-classes of which no object can be promoted: those that nothing given to a Thread, no module variable a started thread
-touches, no closure's cell and nothing of an unknown type leads to, by the fields of the classes, of their bases and of every class below.
-Their fields could be plain ones, and in a build with it *entities* and *lcg* are the programs without threads.
-What it needs: that set, closed over subclasses and generic instances; the lowering of fields asking it by class (`Lexpr.loaded`, `stores`, Keep);
-a promotion of such an object made a fatal error in every build, as a hole in the analysis would be a data race otherwise; and
-a rule for a host, whose threads may reach any module variable. It is days, most of them for the tests, and gives nothing
-where the data is shared.
+**Classes that no other thread reaches. Built** (`Semantic.Thread_types`), for stand-alone programs. An object is shared when it is
+promoted, and that begins at three places: a module variable that a started thread may touch (`Thread_vars`), what a Thread is given,
+and what a C++ function keeps. The types of these lead to every class of which an object may be promoted: by the elements of
+containers, the fields of a class, its bases and every class below it, and what the program's function values hold.
+The fields of every other class are plain ones, and a store into one asks nothing.
+
+- What the walk cannot follow leaves no class out: an Any, a Protocol, an iterator, an exception, a type parameter
+  that is not its class's own, dynamic code, reflection, a C library, a job. `snakehead check --opts` says which it was, or the classes.
+- A field counts as its declaring class's, so that each access of it, through whichever class, is of one kind.
+- **A hole in the proof ends the program**, in a release build too: the type of such a class has an `on_share` that is a fatal error
+  naming the class (`snakehead::never_shared`), called before another thread can reach the object. It costs nothing otherwise.
+- **Under a host** nothing is left out: `Handle::share()` and `begin_sharing()` may share anything.
+
+`tests/cases/threads_unshared.py` has an object for each way to another thread, and `threads_unshared_bound.py` one more; with a rule of the
+walk left out the program ends with the fatal error (each of eight was tried).
 
 ## 10. Reads without the lock
 

@@ -1,12 +1,17 @@
 # Rewrites of the HIR
 
-Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md). A design note:
-the plan, the measurements it rests on, and each rewrite's preconditions, written as lemmas to be
+Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
+
+**Status: built** (checked 2026-12-25). `presize` was tried and dropped.
+
+The plan, the measurements it rests on, and each rewrite's preconditions, written as lemmas to be
 proven later on a formal model of the HIR.
 
 A stage between the analyses and the two back ends rewrites the checked program into a cheaper one
 that does the same. Both back ends (the lowering to C++ and the register VM's code generator) take
-its result, in the dev profile as in the release profile: what is tested is what ships.
+its result, in the dev profile as in the release profile: what is tested is what ships. `lend.ml`, beside
+the rewrites, is none of them: it gives a list of dynamic code back after a call of typed code, when the
+program is checked and whatever the switches say.
 
 ## Where it runs
 
@@ -159,8 +164,8 @@ the first that fails.
 - **The other arguments** run where the call's order of evaluation has them. Where the elements come from an
   iterator that is before they are taken: an argument that is not settled is then held in a hidden local before the
   loops.
-- **sum of ints** is exact, or modulo 2\*\*64 with `--no-bigint`, so a start that is not settled (a literal,
-  or a local nothing assigns meanwhile) is evaluated after the loops, as before, and added last.
+- **sum of ints** is exact, or modulo 2\*\*64 or 2\*\*32 where the program's int wraps (`--int`), so a start that is
+  not settled (a literal, or a local nothing assigns meanwhile) is evaluated after the loops, as before, and added last.
 - **sum of floats** makes the operations of `snakehead::list_fsum` in its order: the compensated sum of
   CPython 3.12. *Precondition*: the start is settled, since it is the first operand.
 - **min and max** keep the first element and replace it by one that compares less (greater): the same
@@ -225,7 +230,7 @@ the template only lists its parts.
 ### Literals (built, not a rewrite)
 
 A `bytes` literal is one object in the program's data (`snakehead::bytes_literal<"...">`), outside every
-heap, as the one-character strs are. In the VM it is a constant of the image (version 26), made when the
+heap, as the one-character strs are. In the VM it is a constant of the image (since version 26), made when the
 image is loaded; it was made of hex digits at each evaluation. `str` literals of more than 64 bytes are
 still made each time: no program measured evaluates one often.
 

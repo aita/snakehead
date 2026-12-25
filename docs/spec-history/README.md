@@ -15,7 +15,7 @@ history: it stays in `SPEC.md`, and the code cites it.
 | "row N", "rows N and M" beside a decision | a row of the first review's table of decisions; not a row of the table in 4.3 |
 | "option (a)", "(b)" | the option taken when the point was decided |
 | "revision 2", "proposal v2" | the version of the design text a rule came from |
-| B0 to B8, B4b; S1 to S7 | tasks and steps of the build-speed plan (`COMPILER.md`, "Build speed (planned)") |
-| E1, E3, C1 to C9, H1, M1, V1, V2, G1 | tasks of the exceptions plan (`COMPILER.md`, "Exceptions (planned)") |
-| I1, I2, I4, I5, P2 | tasks of the integers plan (`COMPILER.md`, "Integers (planned)") |
+| B0 to B8, B4b; S1 to S7 | tasks and steps of the build-speed plan (`COMPILER.md`, "Build speed") |
+| E1, E3, C1 to C9, H1, M1, V1, V2, G1 | tasks of the exceptions plan (`COMPILER.md`, "Exceptions") |
+| I1, I2, I4, I5, P2 | tasks of the integers plan (`COMPILER.md`, "Integers") |
 | PR 4a, 4b, 4c | the three pull requests that built programs of several modules |

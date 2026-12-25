@@ -1053,9 +1053,10 @@ let repr_running (c : cls) =
    program with threads (Lexpr.loaded); after their set bits were tested. *)
 let load_fields (c : cls) (fields : field list) =
   if c.value || not (Syntax.Threads.atomic_fields ()) then []
-  else List.map (fun (f : field) ->
+  else List.filter_map (fun (f : field) ->
       let n = Semantic.Names.cpp f.fname in
-      C.s (C.Decl ("const auto", n, C.Eq (Lexpr.loaded (C.Arrow (C.Id "this", n)))))) fields
+      if Semantic.Thread_types.own_field (TClass c) f then None
+      else Some (C.s (C.Decl ("const auto", n, C.Eq (Lexpr.loaded (C.Arrow (C.Id "this", n))))))) fields
 
 let repr_method (c : cls) : C.member =
   let fields = List.filter (fun (f : field) -> f.fopts.frepr) (dc_fields c) in
@@ -1156,20 +1157,21 @@ let default_text_methods (c : cls) : C.member list =
 let other = hidden_cpp "other"
 
 (* A field of [c] as `other` holds it. *)
-let other_field (c : cls) n = if c.value then C.Dot (C.Id other, n) else Lexpr.loaded (C.Arrow (C.Id other, n))
+let other_field (c : cls) (f : field) = let n = Semantic.Names.cpp f.fname in if c.value then C.Dot (C.Id other, n)
+  else let at = C.Arrow (C.Id other, n) in if Semantic.Thread_types.own_field (TClass c) f then at else Lexpr.loaded at
 
 (* == between two values of a field, as CPython's tuple of fields compares them *)
 let field_eq (c : cls) (f : field) =
   let n = Semantic.Names.cpp f.fname in
   match base_ty f.fty with
-  | TClass k when k.value -> C.Call (C.Dot (C.Id n, "eq_"), [ other_field c n ])
+  | TClass k when k.value -> C.Call (C.Dot (C.Id n, "eq_"), [ other_field c f ])
   (* (py_eq: the other operand's method first where its class is a proper subclass:) *)
-  | TClass k when reflects_eq k || eq_declines k -> C.Call (C.Id "snakehead::py_eq", [ C.Id n; other_field c n ])
-  | TClass k when Semantic.Types.has_gen_eq k || find_method k "__eq__" <> None -> C.Call (C.Arrow (C.Id n, "eq_"), [ eq_other k (other_field c n) ])
+  | TClass k when reflects_eq k || eq_declines k -> C.Call (C.Id "snakehead::py_eq", [ C.Id n; other_field c f ])
+  | TClass k when Semantic.Types.has_gen_eq k || find_method k "__eq__" <> None -> C.Call (C.Arrow (C.Id n, "eq_"), [ eq_other k (other_field c f) ])
   (* containers, other objects (identity), optional ones, unions, a type parameter's value:
      as Python compares them *)
-  | TList _ | TTupleOf _ | TDict _ | TSet _ | TTuple _ | TOptional _ | TUnion _ | TClass _ | TVar _ -> C.Call (C.Id "snakehead::py_eq", [ C.Id n; other_field c n ])
-  | _ -> C.Bin ("==", C.Id n, other_field c n)
+  | TList _ | TTupleOf _ | TDict _ | TSet _ | TTuple _ | TOptional _ | TUnion _ | TClass _ | TVar _ -> C.Call (C.Id "snakehead::py_eq", [ C.Id n; other_field c f ])
+  | _ -> C.Bin ("==", C.Id n, other_field c f)
 
 let other_param (c : cls) =
   let cn = cls_cpp c in
@@ -1183,7 +1185,7 @@ let eq_method (c : cls) : C.member =
      `self.x == other.x and ...` reads them (3.13 on; 3.12 builds two tuples first) *)
   (* (a program with threads: this one's field read once, as other_field's is) *)
   let field_eq c (f : field) =
-    if c.value || not (Syntax.Threads.atomic_fields ()) then field_eq c f
+    if c.value || not (Syntax.Threads.atomic_fields ()) || Semantic.Thread_types.own_field (TClass c) f then field_eq c f
     else
       let n = Semantic.Names.cpp f.fname in
       C.Call (C.Id (Printf.sprintf "[&](const auto& %s) { return %s; }" n (Cppgen.Emit.expr (field_eq c f))),
@@ -1222,7 +1224,7 @@ let order_methods (c : cls) : C.member list =
   List.concat_map (fun (name, op, py, on_equal) ->
       let step (f : field) =
         let n = Semantic.Names.cpp f.fname in
-        let o = other_field c n in
+        let o = other_field c f in
         let differs, decides = match f.fty with
           | TClass k when k.value -> (C.Un ("!", C.Call (C.Dot (C.Id n, "eq_"), [ o ])), C.Call (C.Dot (C.Id n, name), [ o ]))
           | TClass k -> (C.Un ("!", C.Call (C.Arrow (C.Id n, "eq_"), [ eq_other k o ])), C.Call (C.Arrow (C.Id n, name), [ o ]))
@@ -1535,10 +1537,12 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
            | [] -> "0"
            | fs -> String.concat " | " fs in
          let md = Hir.py_module_of c in
+         let unshared = Semantic.Thread_types.is_unshared c in
          (* the collector's type, whose extension pointer is the descriptor (what makes the
             class visible to script code), and the descriptor, which points back to it *)
-         [ C.DText (Printf.sprintf "%sconst snakehead::GcType %s::gc_type{sizeof(%s), %s, %s, false, 0, &%s::descriptor};"
-                      head cn cn (if refers_to_nothing c then "nullptr" else "&snakehead::trace_object<" ^ cn ^ ">") finalize cn);
+         [ C.DText (Printf.sprintf "%sconst snakehead::GcType %s::gc_type%s{sizeof(%s), %s, %s, false, 0, &%s::descriptor}%s;"
+                      head cn (if unshared then " = snakehead::never_shared(snakehead::GcType" else "") cn
+                      (if refers_to_nothing c then "nullptr" else "&snakehead::trace_object<" ^ cn ^ ">") finalize cn (if unshared then ")" else ""));
            C.DText (Printf.sprintf "%sconst snakehead::Descriptor %s::descriptor{\"%s\", %s, &%s::gc_type, \"%s\", snakehead::type_id(\"%s\", \"%s\"), snakehead::Kind::Class, %s, snakehead::object_offset_of<%s>%s};"
                       head cn (exc_type_name c) base_desc cn md md c.cname flags cn display) ])
    @ exc_str in

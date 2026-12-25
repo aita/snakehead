@@ -1,6 +1,10 @@
 # The size of `int` as an option
 
-Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md). It extends
+Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
+
+**Status: built** (checked 2026-12-25).
+
+This note extends
 "Turning big integers off" of [integers.md](integers.md); the rules are SPEC.md 3.3 and 8.1 item 20.
 
 `--int big | native | 64 | 32`, and `build(int="big" | "native" | 64 | 32)` in the project file:

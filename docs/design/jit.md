@@ -1,12 +1,14 @@
-# A baseline JIT for the register VM, by copy-and-patch (experiment)
+# A baseline JIT for the register VM, by copy-and-patch
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
+
+**Status: experiment** (checked 2026-12-25). It is a build option for x86-64 Linux, off by default; on by
+default is decided, for 0.4 (section 7).
 
 The register VM ([microcontroller.md](microcontroller.md)) interprets. This is an experiment that
 gives it a baseline JIT on x86-64 Linux: one stencil per instruction, compiled by clang when the
 VM is built, copied into a code cache and patched at run time, as CPython 3.13's JIT does. It
-measures what that gains, what it costs, and what a second target would need. It is behind a build
-option that is off by default, and is not part of a release.
+measures what that gains, what it costs, and what a second target would need.
 
 **Result.** Typed code runs 2.9 times as fast as interpreted (1.2 to 7.0), at twice the time of
 the compiled C++ path; dynamic code 4.4 times (3.7 to 4.7). Code that is mostly generators, str
@@ -112,8 +114,10 @@ ratios use the fastest. `nbody`, `bintrees` and `aobench` are bench/'s programs 
   `int_loop` 1.9.
 - What remains is the runtime's: `words` is dict lookups, `objects` and `bintrees` allocation. A
   faster JIT would not help those.
-- Dynamic code on the VM is about five times as fast as the same source through the C++ path, whose
-  dynamic operations are calls of the runtime (microcontroller.md, 9.8).
+- Dynamic code with the JIT was about five times as fast as the same source through the C++ path, whose
+  dynamic operations were calls of the runtime then. They are faster since: that path now takes less
+  time than the interpreting VM in four of the five programs of [dynamic-speed.md](dynamic-speed.md),
+  section 9. The JIT has not been measured against it again.
 - `generators`, `strings` and `big` are 7 to 9% slower than interpreted: they leave the compiled code
   every iteration. That is the worst case of this design in these programs.
 - `exceptions` takes 46 ms on the VM, with or without the JIT, against CPython's 7: raising is the
@@ -180,7 +184,7 @@ hid it up to 48 bits.
 ## 7. Recommendation
 
 **Worth keeping as an option, not yet as a default.** The gain on dynamic code is the reason: it is
-where the VM has no other way to be fast (the C++ path is slower there), and it needs no compiler
+where the VM has no other way to be fast (the C++ path was slower there when measured: section 3), and it needs no compiler
 on the user's machine and almost no warm-up. For typed code a desktop has the C++ path, twice as fast
 again; the JIT matters there only for code that arrives at run time.
 

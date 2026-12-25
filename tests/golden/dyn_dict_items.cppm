@@ -95,7 +95,7 @@ inline const snakehead::dyn::Method snk_dyn_Key_methods_[] = {
     {"__eq__", snk_dyn_Key_params2_, 1, [](snakehead::Object* o, [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<Key*>(o)->eq_(a[0])); }},
 };
 inline const snakehead::dyn::Field snk_dyn_Key_attrs_[] = {
-    {"calls", [](snakehead::Object* ) -> snakehead::Any { return ::snk::dyn_dict_items::snk_u_Zudyncls_KeyZd_calls; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::dyn_dict_items::snk_u_Zudyncls_KeyZd_calls = snakehead::stored_global<snakehead::Any>(v); }},
+    {"calls", [](snakehead::Object* ) -> snakehead::Any { return ::snk::dyn_dict_items::snk_u_Zudyncls_KeyZd_calls; }, [](snakehead::Object* , const snakehead::Any& v) { ::snk::dyn_dict_items::snk_u_Zudyncls_KeyZd_calls = snakehead::stored_global<snakehead::Any>(v); }, false, nullptr, nullptr, nullptr, nullptr, &::snk::dyn_dict_items::snk_u_Zudyncls_KeyZd_calls},
 };
 inline const snakehead::dyn::Param snk_dyn_Key_init_[] = {{"of", 0, false}};
 inline const snakehead::dyn::ClassTable snk_dyn_Key_{&Key::descriptor, snk_dyn_Key_fields_, 1, snk_dyn_Key_methods_, 3, snk_dyn_Key_attrs_, 1, [](snakehead::Object* o) -> snakehead::Any* { return &static_cast<Key*>(o)->dyn_attrs_; }, snk_dyn_Key_init_, 1, []([[maybe_unused]] const snakehead::Any* a) -> snakehead::Any { return snakehead::box(static_cast<const snakehead::Object*>(snakehead::init(snakehead::make<Key>(), a[0]))); }, "Key.__init__", 0, nullptr, 0, &snakehead::dyn::clone_object<Key>};

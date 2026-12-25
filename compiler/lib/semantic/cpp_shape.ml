@@ -55,7 +55,7 @@ let rec literal_item (x : expr) =
 (* From how many items a display of literals is a table. *)
 let table_from = 8
 
-(* Whether a list, set or dict display is made from a constant table in a loop (Lexpr.rows). *)
+(* Whether a list, set or dict display is made from a constant table in a loop (Lexpr.table). *)
 let is_table (x : expr) =
   let all n xs = List.compare_length_with xs (n * table_from) >= 0 && List.for_all literal_item xs in
   match x.e, x.ty with

@@ -96,7 +96,7 @@ void snk_h_top();
 // The module's initialisation (threads_reading.py's top): it runs once, at the first import of the module (again after one that raised).
 void snk_h_init();
 
-// L1: """Threads that share one file object: each piece of a file they read goes to one of them, a record one of them writes is not mixed with another's, and one that waits for a pipe holds up no other file. (Lines: tests/expect/threads/files_lines.py, as CPython's readline() may cut one, or give it twice.)""" import io import os import tempfile import threading ROOT = tempfile.mkdtemp() PATH = os.path.join(ROOT, "shared.bin") LINES = 6000 with open(PATH, "wb") as w:
+// L1: """Threads that share one file object: each piece of a file they read goes to one of them, a record one of them writes is not mixed with another's, and one that waits for a pipe holds up no other file. (Lines: tests/expect/threads/files_lines.py, as CPython's readline() may cut one, or give it twice.)""" import io import os import tempfile import threading ROOT = tempfile.mkdtemp() PATH = os.path.join(ROOT, "shared.bin") LINES = 1500 with open(PATH, "wb") as w:
 void snk_h_start();
 
 }  // namespace snk::threads_reading

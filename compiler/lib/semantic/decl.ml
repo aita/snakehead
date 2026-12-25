@@ -965,7 +965,7 @@ let class_header menv (cls, (c : A.classdef), (s : A.stmt)) =
             | Some "unsafe_hash" -> if flag () then dc_unsafe_hash := cls :: !dc_unsafe_hash
             | Some "kw_only" -> if flag () then dc_kw_only := cls :: !dc_kw_only
             (* __slots__ only keeps attributes outside the fields from being added, which the
-               subset never does; there is no match statement for __match_args__ *)
+               subset never does; match_args=False is not heeded by a class pattern yet *)
             | Some "slots" -> cls.dslots <- flag ()   (* vars() of one is CPython's TypeError *)
             | Some "match_args" -> ignore (flag ())
             | Some "init" -> cls.dnoinit <- not (flag ())

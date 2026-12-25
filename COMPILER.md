@@ -2,7 +2,7 @@
 
 The compiler of the specification (`SPEC.md`): Python, with or without type hints, to a header and a source per Python module (or, with `--modules`, one
 C++20 module per module), against the runtime in `runtime/`. Experimental, like the rest of
-this directory.
+Snakehead.
 
 This file is the index: each section is a file under `docs/`. A reference such as
 `COMPILER.md, "Unions"` names a section of the table below.
@@ -13,7 +13,7 @@ This file is the index: each section is a file under `docs/`. A reference such a
 |---|---|
 | Building and running | [docs/usage.md](docs/usage.md) |
 | The formatter | [docs/usage.md](docs/usage.md) |
-| The header form (the default) | [docs/build.md](docs/build.md) |
+| The header form | [docs/build.md](docs/build.md) |
 | Build speed: the header form by default | [docs/build.md](docs/build.md) |
 | The build cache | [docs/build.md](docs/build.md) |
 | Programs of several modules | [docs/modules.md](docs/modules.md) |
@@ -75,68 +75,71 @@ This file is the index: each section is a file under `docs/`. A reference such a
 ## Design notes
 
 Each is the note a piece of work was planned in, kept with its measurements and decisions. Where a
-note and the sections above disagree about what is built, the sections above are right.
+note and the sections above disagree about what is built, the sections above are right. The status
+is one of: built; built in part (the note's first lines say what is not); decided, for 0.4; proposed;
+experiment (made to measure, not a part of a release); dropped.
 
-| Section | File |
-|---|---|
-| Exceptions (planned) | [docs/design/exceptions.md](docs/design/exceptions.md) |
-| Integers (planned) | [docs/design/integers.md](docs/design/integers.md) |
-| Relations between values: the prover behind index checks, ranges and claims (built on its branch) | [docs/design/relations.md](docs/design/relations.md) |
-| Integers: where the work stands | [docs/design/integers-status.md](docs/design/integers-status.md) |
-| Build speed (planned) | [docs/design/build-speed.md](docs/design/build-speed.md) |
-| Threads: collecting the shared heap while they run | [docs/design/threads-gc.md](docs/design/threads-gc.md) |
-| Standard modules over C libraries (zlib, sqlite3) | [docs/design/native-libs.md](docs/design/native-libs.md) |
-| Threads: an owner for shared objects (proposed) | [docs/design/threads-owner.md](docs/design/threads-owner.md) |
-| Self-hosting: a pilot with the C++ printer (built, `selfhost/`) | [docs/design/self-hosting.md](docs/design/self-hosting.md) |
-| Self-hosting: porting the VM's generator (planned) | [docs/design/self-hosting-vm.md](docs/design/self-hosting-vm.md) |
-| Self-hosting: porting the checker | [docs/design/self-hosting-checker.md](docs/design/self-hosting-checker.md) |
-| Self-hosting: the files a part of the checker is tested with | [docs/design/checker-replay.md](docs/design/checker-replay.md) |
-| The recursion limit and the native stack | [docs/design/recursion-limit.md](docs/design/recursion-limit.md) |
-| The performance budget: what each mechanism costs against C++, and what could go | [docs/design/performance-budget.md](docs/design/performance-budget.md) |
-| Ranges of ints over the whole program (a design, for 0.4) | [docs/design/program-ranges.md](docs/design/program-ranges.md) |
-| Microcontrollers: FreeRTOS, mini collector, register VM, tethered REPL (prototype built) | [docs/design/microcontroller.md](docs/design/microcontroller.md) |
-| The size of `int` as an option: `--int big`, `native`, `64`, `32` | [docs/design/int-size.md](docs/design/int-size.md) |
-| Large displays of literals as constant tables, not temporaries in one frame | [docs/design/displays.md](docs/design/displays.md) |
-| Game consoles without an operating system: Game Boy Advance, PlayStation (experiment) | [docs/design/consoles.md](docs/design/consoles.md) |
-| Decorators | [docs/design/decorators.md](docs/design/decorators.md) |
-| `snakehead.log`: a log library, and `logging` over it (its first step built) | [docs/design/log.md](docs/design/log.md) |
-| The host API: containers, operators, parameters (built, 0.3) | [docs/design/host-api.md](docs/design/host-api.md) |
-| A baseline JIT for the register VM (experiment) | [docs/design/jit.md](docs/design/jit.md) |
-| Dynamic code: types where the program gives them (the operations built; the types decided) | [docs/design/dynamic-speed.md](docs/design/dynamic-speed.md) |
-| A moving mini collector: mostly-copying compaction (planned) | [docs/design/moving_gc.md](docs/design/moving_gc.md) |
-| The runtime's core in mini-C++: its first parts (big integers, Unicode, str and bytes, the texts of numbers, hash()), conventions and measurements | [docs/design/c-core.md](docs/design/c-core.md) |
-| The runtime's output without stdio (proposed) | [docs/design/output.md](docs/design/output.md) |
-| The tables of dict and set in the core (proposed) | [docs/design/core-tables.md](docs/design/core-tables.md) |
-| MIR ahead of the plan: a report (experiment) | [docs/design/backend-experiment.md](docs/design/backend-experiment.md) |
-| The extent of mini-C++: program and system profiles (the runtime's core in it: decided; the rest proposed) | [docs/design/mini-cpp.md](docs/design/mini-cpp.md) |
-| The module `re`: its sources, its engine, its types | [docs/design/re.md](docs/design/re.md) |
-| `utf8_view`: a str read as its UTF-8 bytes; measured with `json` and `re` (nothing built; recommended: not now) | [docs/design/utf8-view.md](docs/design/utf8-view.md) |
-| `memoryview`, and a str's UTF-8 as one: a proposal with a trial (nothing built) | [docs/design/memoryview.md](docs/design/memoryview.md) |
-| The runtime's output without stdio (proposed) | [docs/design/output.md](docs/design/output.md) |
-| Loading libraries while a program runs: C libraries, bytecode modules, development DLLs | [docs/design/loading.md](docs/design/loading.md) |
-| The kinds of build (native, bytecode, bundle, wasm) and their packing (.AppImage, .app) | [docs/design/build-kinds.md](docs/design/build-kinds.md) |
-| The REPL on a desktop: sessions, editing, completion, files, speed | [docs/design/repl.md](docs/design/repl.md) |
-| The HIR as JSON: the format for tools in other languages | [docs/design/hir-json.md](docs/design/hir-json.md) |
-| Files and the operating system (planned for 0.3) | [docs/design/files.md](docs/design/files.md) |
-| subprocess (POSIX built, Windows later) | [docs/design/subprocess.md](docs/design/subprocess.md) |
-| Rewrites of the HIR: the stage, `simplify`, `fuse`, `concat` and `probe` (built), what they gain, what comes next | [docs/design/hir-opt.md](docs/design/hir-opt.md) |
-| `snakehead.types`: which ready-made types, and what of Rust's traits (decided; `Ordered` built) | [docs/design/types-module.md](docs/design/types-module.md) |
-| Protocols of special methods as bounds of type parameters (`Ordered` for classes built, the rest a proposal) | [docs/design/operator-protocols.md](docs/design/operator-protocols.md) |
-| Contracts on functions and classes, proven by the compiler (notation and prover decided; not built) | [docs/design/contracts.md](docs/design/contracts.md) |
-| Records: C-like structs written in Python alone, views and arrays of them (proposed for 0.4; not built) | [docs/design/records.md](docs/design/records.md) |
-| Arenas: memory given back at one moment, and what a precise collection does for a scene already (proposed; not built) | [docs/design/arenas.md](docs/design/arenas.md) |
-| Compile-time decorators and bases, hints that combine, a mypy plugin (proposed for 0.4; not built) | [docs/design/comptime.md](docs/design/comptime.md) |
-| array.array: the element's width at run time, its speed, and a width in the type (later) | [docs/design/array.md](docs/design/array.md) |
-| snakehead.ffi in the register VM: what it would take (on paper) | [docs/design/ffi.md](docs/design/ffi.md) |
+| Section | Status | File |
+|---|---|---|
+| Exceptions | built in part | [docs/design/exceptions.md](docs/design/exceptions.md) |
+| Integers | built in part | [docs/design/integers.md](docs/design/integers.md) |
+| Integers: where the work stands | built | [docs/design/integers-status.md](docs/design/integers-status.md) |
+| The size of `int` as an option: `--int big`, `native`, `64`, `32` | built | [docs/design/int-size.md](docs/design/int-size.md) |
+| Relations between values: the prover behind index checks, ranges and claims | built | [docs/design/relations.md](docs/design/relations.md) |
+| Ranges of ints over the whole program | proposed | [docs/design/program-ranges.md](docs/design/program-ranges.md) |
+| Build speed | built in part | [docs/design/build-speed.md](docs/design/build-speed.md) |
+| The kinds of build (native, bytecode, bundle, wasm) and their packing (.AppImage, .app) | built | [docs/design/build-kinds.md](docs/design/build-kinds.md) |
+| The performance budget: what each mechanism costs against C++, and what could go | built in part | [docs/design/performance-budget.md](docs/design/performance-budget.md) |
+| Large displays of literals as constant tables, not temporaries in one frame | built | [docs/design/displays.md](docs/design/displays.md) |
+| Rewrites of the HIR: the stage, `simplify`, `fuse`, `concat` and `probe` | built | [docs/design/hir-opt.md](docs/design/hir-opt.md) |
+| The HIR as JSON: the format for tools in other languages | built | [docs/design/hir-json.md](docs/design/hir-json.md) |
+| The recursion limit and the native stack | built | [docs/design/recursion-limit.md](docs/design/recursion-limit.md) |
+| Threads: collecting the shared heap while they run | built | [docs/design/threads-gc.md](docs/design/threads-gc.md) |
+| Threads: an owner for shared objects | dropped | [docs/design/threads-owner.md](docs/design/threads-owner.md) |
+| A moving mini collector: mostly-copying compaction | built in part | [docs/design/moving_gc.md](docs/design/moving_gc.md) |
+| Arenas: memory given back at one moment, and what a precise collection does for a scene already | proposed | [docs/design/arenas.md](docs/design/arenas.md) |
+| Microcontrollers: FreeRTOS, mini collector, register VM, tethered REPL | built in part | [docs/design/microcontroller.md](docs/design/microcontroller.md) |
+| Game consoles without an operating system: Game Boy Advance, PlayStation | experiment | [docs/design/consoles.md](docs/design/consoles.md) |
+| A baseline JIT for the register VM (a build option; on by default: decided, for 0.4) | experiment | [docs/design/jit.md](docs/design/jit.md) |
+| The REPL on a desktop: sessions, editing, completion, files, speed | built in part | [docs/design/repl.md](docs/design/repl.md) |
+| Dynamic code: types where the program gives them | built in part | [docs/design/dynamic-speed.md](docs/design/dynamic-speed.md) |
+| The runtime's core in mini-C++: its first parts, conventions and measurements | built | [docs/design/c-core.md](docs/design/c-core.md) |
+| The extent of mini-C++: program and system profiles | built in part | [docs/design/mini-cpp.md](docs/design/mini-cpp.md) |
+| The tables of dict and set in the core | proposed | [docs/design/core-tables.md](docs/design/core-tables.md) |
+| The runtime's output without stdio | built | [docs/design/output.md](docs/design/output.md) |
+| MIR ahead of the plan: a report | experiment | [docs/design/backend-experiment.md](docs/design/backend-experiment.md) |
+| Self-hosting: what is ported, and what the pilot found | built in part | [docs/design/self-hosting.md](docs/design/self-hosting.md) |
+| Self-hosting: porting the VM's generator | built in part | [docs/design/self-hosting-vm.md](docs/design/self-hosting-vm.md) |
+| Self-hosting: porting the checker | built in part | [docs/design/self-hosting-checker.md](docs/design/self-hosting-checker.md) |
+| Self-hosting: the files a part of the checker is tested with | built | [docs/design/checker-replay.md](docs/design/checker-replay.md) |
+| The host API: containers, operators, parameters | built | [docs/design/host-api.md](docs/design/host-api.md) |
+| snakehead.ffi in the register VM: what it would take | proposed | [docs/design/ffi.md](docs/design/ffi.md) |
+| Loading libraries while a program runs: C libraries, bytecode modules, development DLLs | decided, for 0.4 | [docs/design/loading.md](docs/design/loading.md) |
+| Standard modules over C libraries: zlib, sqlite3, hashlib, bz2, lzma, zstd | built in part | [docs/design/native-libs.md](docs/design/native-libs.md) |
+| Files and the operating system | built | [docs/design/files.md](docs/design/files.md) |
+| subprocess (Windows: not built) | built in part | [docs/design/subprocess.md](docs/design/subprocess.md) |
+| The module `re`: its sources, its engine, its types | built | [docs/design/re.md](docs/design/re.md) |
+| array.array: the element's width at run time, its speed | built | [docs/design/array.md](docs/design/array.md) |
+| `snakehead.log`: a log library, and `logging` over it | built in part | [docs/design/log.md](docs/design/log.md) |
+| Decorators: the design | built in part | [docs/design/decorators.md](docs/design/decorators.md) |
+| Compile-time decorators and bases, hints that combine, a mypy plugin | proposed | [docs/design/comptime.md](docs/design/comptime.md) |
+| Contracts on functions and classes, proven by the compiler | proposed | [docs/design/contracts.md](docs/design/contracts.md) |
+| Records: C-like structs written in Python alone, views and arrays of them | proposed | [docs/design/records.md](docs/design/records.md) |
+| `snakehead.types`: which ready-made types, and what of Rust's traits | built in part | [docs/design/types-module.md](docs/design/types-module.md) |
+| Protocols of special methods as bounds of type parameters | built in part | [docs/design/operator-protocols.md](docs/design/operator-protocols.md) |
+| `memoryview`, and a str's UTF-8 as one: a proposal with a trial | proposed | [docs/design/memoryview.md](docs/design/memoryview.md) |
+| `utf8_view`: a str read as its UTF-8 bytes (recommended: not now) | proposed | [docs/design/utf8-view.md](docs/design/utf8-view.md) |
 
 ## Titles inside a section
 
 | Title | File |
 |---|---|
 | Build profiles | [docs/usage.md](docs/usage.md) |
-| Timings (`--timings`) | [docs/build.md](docs/build.md) |
+| Timings | [docs/build.md](docs/build.md) |
+| Import cycles | [docs/modules.md](docs/modules.md) |
 | Module variables | [docs/modules.md](docs/modules.md) |
 | Threads and jobs | [docs/memory.md](docs/memory.md) |
-| Protocols, NamedTuple, TypedDict, Literal, Overloads | [docs/types.md](docs/types.md) |
+| Protocols, NamedTuple, TypedDict, Literal | [docs/types.md](docs/types.md) |
+| Overloads | [docs/types.md](docs/types.md) |
 | Dict views | [docs/builtins.md](docs/builtins.md) |
 | Interrupt checks | [docs/design/exceptions.md](docs/design/exceptions.md) |

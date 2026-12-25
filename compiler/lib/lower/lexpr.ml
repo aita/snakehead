@@ -125,6 +125,10 @@ let stores ?holder ?(refs = false) (target : C.expr) (cv : C.expr) =
     | C.Call (C.Id "snakehead::set_field", args), _ -> C.ExprS (C.Call (C.Id "snakehead::store_set_field", cv :: args))
     | _, Some h -> C.ExprS (C.Call (C.Id "snakehead::store", [ h; target; cv ]))
     | _ -> C.ExprS (C.Call (C.Id "snakehead::store", [ target; cv ]))
+(* A store into a field of an object that no other thread reaches (Semantic.Thread_types): the barrier of the thread's own
+   mark, and a plain store *)
+let stores_own (ty : ty) (target : C.expr) (cv : C.expr) =
+  if holds_references ty then C.ExprS (C.Call (C.Id "snakehead::store_own", [ target; cv ])) else C.ExprS (C.Bin ("=", target, cv))
 let stores_global (target : C.expr) (cv : C.expr) =
   if Syntax.Threads.atomic_fields () then C.ExprS (C.Call (C.Id "snakehead::store_global", [ target; cv ])) else C.ExprS (C.Bin ("=", target, cv))
 
@@ -132,7 +136,7 @@ let stores_global (target : C.expr) (cv : C.expr) =
    thread's copy, the member. *)
 let field_read fx (obj : C.expr) (objh : expr) (f : field) =
   let c = field_cpp fx obj objh f in
-  match objh.ty with TClass c' when c'.value -> c | _ -> loaded c
+  match objh.ty with TClass c' when c'.value -> c | _ when Semantic.Thread_types.own_field objh.ty f -> c | _ -> loaded c
 
 (* The test before a read of a field that may be unset (Effects.checked, as field_cpp's): set,
    or given its class default; through a Protocol, its set bit. False leaves CPython's
@@ -1123,8 +1127,9 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
       let rest = String.sub text (at + 1) (String.length text - at - 2) in   (* ", more" of f(x, more) *)
       C.Call (C.Id (String.sub text 0 (at - 1)), cargs @ (if rest = "" then [] else [ C.Id (String.sub rest 2 (String.length rest - 2)) ]))
     else C.Call (C.Id (Printf.sprintf "[](const snakehead::Any& v) -> %s { return %s; }" (cty t) (Option.get (Dyn_conv.to_text t "v"))), cargs)
-  | CForm, DynTo (t, _) ->
+  | CForm, DynTo (t, l) ->
     let f = match t with
+      | TDict (TStr, TAny) when l = LRead -> "to_dict_read"
       | TInt -> "to_int" | TFloat -> "to_float" | TBool -> "to_bool" | TStr -> "to_str" | TBytes -> "to_bytes" | TByteArray -> "to_bytearray"
       | TList TAny -> "to_list"
       | TTupleOf TAny -> "to_tuple"

@@ -1,5 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
-(* A typed module's Enum in dynamic code (docs/design/microcontroller.md, "How the two kinds meet").
+(* A typed module's Enum in dynamic code (docs/design/microcontroller.md, 9.12).
    In typed code its member is a value of the compiler's own, a position; in dynamic code a member is an
    object, one for each, of a class like any other. So a typed module that dynamic code imports has a
    twin beside it, a module of dynamic code made here with a class for each of its Enums:

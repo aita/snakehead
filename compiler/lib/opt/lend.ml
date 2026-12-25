@@ -70,48 +70,6 @@ let of_argument (callee : callee) i (x : expr) =
     else if seen then (if flat x.ty then LHold else LKeep)
     else LRead
 
-(* The same for a dict, which has no such mark: the places where typed code changes the copy it is given, for a
-   warning each: the file, the place, what is called and the parameter *)
-let changed_dicts : (string * loc * string * string) list ref = ref []
-
-let rec is_dict (t : ty) = match t with
-  | TDict _ -> true
-  | TOptional t | TUnion [ TNone; t ] | TUnion [ t; TNone ] -> is_dict t
-  | _ -> false
-let rec dict_made_here (x : expr) = match x.e with
-  | Call (Builtin { bk = AnyBox; _ }, [ y ], _) -> dict_made_here y
-  | Call (Builtin { bk = Dyn ("builtin:dict" | "callmethod:copy") | DictLit; _ }, _, _) -> true
-  | IfExp (_, a, b) -> dict_made_here a && dict_made_here b
-  | _ -> result x
-
-let note_dicts (callee : callee) args =
-  let name = match callee with
-    | Func f | Generic (f, _) -> f.name
-    | Method m | GenericMethod (m, _) | Super m -> m.mcls.cname ^ "." ^ m.mname
-    | Ctor (c, _) -> c.cname
-    | _ -> "" in
-  match summaries callee with
-  | None -> ()
-  | Some (ss, first) ->
-    List.iteri (fun i (x : expr) -> match x.e with
-        | Call (Builtin { bk = DynTo (t, _); _ }, [ from ], _)
-          when is_dict t && not (dict_made_here from)
-            && List.exists (fun (s : G.summary) -> i + first < Array.length s.uses && s.uses.(i + first).changed) ss ->
-          let at = (!Syntax.Diag.file, x.loc, name, ty_name t) in
-          if not (List.mem at !changed_dicts) then changed_dicts := at :: !changed_dicts
-        | _ -> ()) args
-
-let warn_dicts () =
-  let file = !Syntax.Diag.file in
-  List.iter (fun (f, loc, name, ty) ->
-      Syntax.Diag.file := f;
-      Syntax.Diag.warn Syntax.Diag.May_diff loc
-        ~hint:"change the dict in dynamic code, or give typed code a dict of its own (dict(d))"
-        "%s() may change this dict, and is given a copy of it as a %s: the change does not reach the dict of dynamic code" name ty)
-    !changed_dicts;
-  Syntax.Diag.file := file;
-  changed_dicts := []
-
 let give_back loc from made =
   let call bk ty args = Semantic.Builtin_facts.call bk ty loc args in
   Rewrite.stmt_at loc (ExprStmt (call (Dyn "builtin:give_back") TAny [ from; call (Dyn "reflist") TAny [ made ] ]))
@@ -157,7 +115,6 @@ let lending (x : expr) callee args order lents (last : expr -> stmt) =
   List.rev !before @ convert (first @ rest)
 
 let body (cx : Rewrite.ctx) (b : stmt list) =
-  Rewrite.iter_exprs (fun x -> match x.e with Call (c, args, _) -> note_dicts c args | _ -> ()) b;
   let any = ref false in
   Rewrite.iter_exprs (fun x -> if conversion x <> None then any := true) b;
   if not !any then b
@@ -302,7 +259,7 @@ let rec read_again (x : expr) = match x.e with
   | _ -> false
 
 let owned (cx : Rewrite.ctx) (b : stmt list) =
-  if not (!copies && (Hashtbl.mem Semantic.Types.dynamic_mods !cur_mod || Hashtbl.mem Semantic.Types.marked_mods !cur_mod)) then b
+  if not (!copies && Hashtbl.mem Semantic.Types.dynamic_mods !cur_mod) then b
   else begin
     let made = made_locals b in
     let asked (x : expr) = typed_list x && not (Semantic.Types.fresh x || made_place x) && (match x.e with Local v -> not (made v) | _ -> true) in
@@ -448,7 +405,7 @@ let handed comps spec (args : expr list) order =
     | _ -> []
 
 let handing (cx : Rewrite.ctx) (b : stmt list) =
-  if not (!copies && (Hashtbl.mem Semantic.Types.dynamic_mods !cur_mod || Hashtbl.mem Semantic.Types.marked_mods !cur_mod)) then b
+  if not (!copies && Hashtbl.mem Semantic.Types.dynamic_mods !cur_mod) then b
   else begin
     let call name loc args =
       let info = Semantic.Builtin_facts.(runtime ~allocates:nothing ~level:Ordered ~escape:ArgsPassed (CFunc name)) in

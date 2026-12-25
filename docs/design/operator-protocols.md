@@ -2,9 +2,11 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
+**Status: built in part** (checked 2026-12-25). Built is form (b) of section 6, `snakehead.types.Ordered` for classes with the four
+order methods (docs/stdlib.md says what it takes). The Protocols a program writes itself, below, are not built.
+
 A generic function over anything that has `<`, or `+`, or can be a dict key: an `int`, a `str`, or a class of the
-program with the method. Built: form (b) of section 6, `snakehead.types.Ordered` for classes with the four order
-methods (docs/stdlib.md says what it takes). The Protocols a program writes itself, below, are a proposal.
+program with the method.
 
 ```python
 class Less(Protocol):
@@ -29,7 +31,8 @@ largest([1, 3]), largest(["a", "b"]), largest([Version(1), Version(3)])
 | `a + b` of two `T`, `T: Ordered` or without a bound | `operators on a value of a type parameter are not supported (give it a bound: def f[T: int])` |
 | `a == b` of two `T` without a bound | `comparing values of the type parameter T is not supported (give it constraints: def f[T: (int, str)])` |
 
-What works: `snakehead.types.Ordered` for the built-in types and classes with all four orders; constraints (`T: (int, str)`), whose list is closed; a base class
+What works: `snakehead.types.Ordered` for the built-in types and classes with all four orders; `snakehead.types.Numeric`
+for the numbers, with `+ - *` and unary `-` too; constraints (`T: (int, str)`), whose list is closed; a base class
 as the bound (`T: Base`, its operators included), which leaves out `int` and `str`; `dict[T, int]` of a `T` without a bound,
 checked where the function is called. `heapq` and `bisect` take objects by a second function each (`_heappush_objects`: 11
 functions with a `less` parameter), which the checker picks: a program cannot do that for its own functions.
@@ -96,7 +99,8 @@ the code there is. No opcode and no change of the image. The Python port (`selfh
 
 To decide:
 
-1. **Whether (a) at all.** Without it a program writes the function per type, or takes a `less: Callable[[T, T], bool]`.
+1. **Whether (a) at all.** Operators on an open T are for 0.4, with `Additive` ([types-module.md](types-module.md), section 6);
+   whether a program's own Protocols may name them is open. Without that a program writes the function per type, or takes a `less: Callable[[T, T], bool]`.
 2. **Which form.** (a) Protocols the program writes, as above. (b) Only `Ordered` widened to classes with the four orders, without
    `+`: built.
 3. **Lists and sets under `Less`**: refused (proposed), or as mypy has them.

@@ -288,6 +288,13 @@ void shared_boundary(bool force)
 }
 }  // namespace
 
+void detail::shared_against_proof(snakehead::gc::Object* o) noexcept
+{
+    const auto* const d = static_cast<const Descriptor*>(o->type->extension);
+    char text[200];
+    std::snprintf(text, sizeof text, "an object of the class %s becomes any thread's, which the compiler had proven impossible (Thread_types)", d != nullptr ? d->name : "?");
+    fatal(Fatal::host_contract, text);
+}
 void detail::new_holder_shared()
 {
     fatal(Fatal::host_contract, "stored_new() into an object that other threads reach: stored() is for that");
@@ -754,12 +761,30 @@ bool host_step(F&& f)
         gc_failed(status);
     return true;
 }
+#if defined(SNAKEHEAD_THREADS)
+// What is left of a step for the shared heap, of the thread that runs script code. Without it nobody would collect that in a
+// program whose host takes the steps: the thread's own heap is never due at a safe point then, which is
+// where a thread gives the shared one its time.
+void shared_part(std::int64_t until)
+{
+    if (threading::current() == nullptr || snakehead::gc::now_ns() >= until)
+        return;
+    detail::PauseTimer pause;
+    const bool under_way = detail::collecting();
+    threading::shared_step(until);
+    if (!under_way && !detail::collecting())
+        pause.drop();
+}
+#endif
 }  // namespace
 
 bool collect_step()
 {
     if (!host_step([] { return snakehead::gc::collect_step(); }))
         return false;
+#if defined(SNAKEHEAD_THREADS)
+    shared_part(threading::step_until());
+#endif
     close_dropped_generators();
     check_low_memory();
     return true;
@@ -767,8 +792,15 @@ bool collect_step()
 
 bool collect_within(std::int64_t ns)
 {
+#if defined(SNAKEHEAD_THREADS)
+    const std::int64_t until = snakehead::gc::now_ns() + ns;
+    if (!host_step([until] { return snakehead::gc::collect_within(threading::region_share(until)); }))
+        return false;
+    shared_part(until);
+#else
     if (!host_step([ns] { return snakehead::gc::collect_within(ns); }))
         return false;
+#endif
     close_dropped_generators();
     check_low_memory();
     return true;
@@ -792,13 +824,7 @@ bool collect_for(Int us)
         (void)host_step([ns] { return snakehead::gc::collect_within(ns); });
         snakehead::gc::set_unrooted_frames(depth);
 #if defined(SNAKEHEAD_THREADS)
-        if (snakehead::gc::now_ns() < until) {
-            detail::PauseTimer pause;
-            const bool under_way = detail::collecting();
-            threading::shared_step(until);
-            if (!under_way && !detail::collecting())
-                pause.drop();
-        }
+        shared_part(until);
 #endif
     }
     if (!safepoint()) [[unlikely]]   // (it may take a while: KeyboardInterrupt, as a sleep's)

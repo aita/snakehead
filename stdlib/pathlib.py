@@ -813,7 +813,7 @@ class Path(PurePath):
         return self
 
 
-# Path.open(): a method has no overloads yet, so the compiler calls this one (Check.object_method_call)
+# Path.open(): written before methods could be overloaded, so the compiler calls this one (Check.object_method_call)
 @overload
 def _snk_method_open(self: Path, mode: _Text = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
          newline: str | None = None) -> TextIOWrapper: ...
