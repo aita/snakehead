@@ -4,11 +4,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 
 **Status: decided, for 0.4** (checked 2026-12-25). Nothing of it is built.
 
-What a program may load after it has started, how it says so in Python, and what is checked. An earlier
-note, "Compiled modules seen from a VM, and loading them" (its branch is not merged), decided nine
-points about compiled modules as shared libraries. They stand. It was written before the register VM
-existed and before the runtime's core moved to mini-C++ ([mini-cpp.md](mini-cpp.md)); this note adds
-what those two change, and the case it left out: a C library chosen at run time.
+What a program may load after it has started, how it says so in Python, and what is checked: a C library
+chosen at run time, a module as bytecode, and a compiled module in a development build.
 
 ## 1. Four things are called loading
 
@@ -98,8 +95,8 @@ for name in names:
   `ImportError` that names the difference. Today's VM checks at load only the kind of value that some instructions write to a register
   (`verify_registers`); an image from outside the
   program must be verified, once, at load.
-- **What a plug-in may import** from compiled code is what the program exports (the earlier note,
-  section 6: the reflection configuration, by module).
+- **What a plug-in may import** from compiled code is what the program exports,
+  by module (the reflection configuration).
 - **Unloading**: none. An image's code is data of the heap: when neither `sys.modules` nor any object
   of its classes refers to it, it is collected. Images read in place from flash stay.
 - **With threads** (0.3): one import at a time under the module's lock, as CPython; the image is
@@ -108,8 +105,8 @@ for name in names:
 
 ## 4. C: a compiled module in a development build
 
-As decided: the executable keeps the runtime, the edited modules are shared libraries built by the same
-toolchain, checked by a key. Two additions:
+Decided: the executable keeps the runtime, the edited modules are shared libraries built by the same
+toolchain, checked by a key. And:
 
 - **The thunk takes the context**: `Any (*)(Context*, const Any* args, std::size_t n)`. The VM has the context in hand, and a
   module's code entered this way needs no thread-local read to find it. (Functions called directly
@@ -120,7 +117,7 @@ toolchain, checked by a key. Two additions:
 
 ## 5. D: what the new core changes for shipped native modules
 
-The earlier decision (none are built; one built later takes the executable's toolchain) had this
+Decided: none are built; one built later takes the executable's toolchain. The
 reason: the module and the runtime meet in C++. When the core is mini-C++ with a C ABI and can be
 translated to C, a module generated **as C** meets it in C: the object header, the context's first
 fields, and a versioned table of the core's functions. Then any C compiler would do.
