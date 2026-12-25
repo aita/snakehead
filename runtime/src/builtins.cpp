@@ -163,8 +163,14 @@ int detail::hash_double_32(double v)
 
 std::int64_t detail::hash_text(const str& s)
 {
-    const std::string_view text = s.view();
-    return snk_hash_text(text.data(), text.size());
+    StrObject* const o = s.object();
+    if (o == nullptr)
+        return snk_hash_text("", 0);
+    if (const std::int64_t h = o->kept_hash(); h != 0)
+        return h;
+    const std::int64_t h = snk_hash_text(o->data(), o->size);
+    o->keep_hash(h);
+    return h;
 }
 
 Int hash_str(const str& s) { return detail::hash_seen(detail::hash_text(s)); }

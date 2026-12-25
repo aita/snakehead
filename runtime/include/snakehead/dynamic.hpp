@@ -612,7 +612,7 @@ struct HeldText<std::variant<Ts...>> {
     static std::string of()
     {
         std::string s;
-        ((s += (s.empty() ? "" : " | ") + HeldText<Ts>::of()), ...);
+        ((s += s.empty() ? "" : " | ", s += HeldText<Ts>::of()), ...);   // (+= alone: as below)
         return s;
     }
 };
@@ -628,9 +628,10 @@ template <class... Ts>
 struct HeldText<std::tuple<Ts...>> {
     static std::string of()
     {
-        std::string s;
-        ((s += (s.empty() ? "" : ", ") + HeldText<Ts>::of()), ...);
-        return "tuple[" + s + "]";
+        std::string s = "tuple[";
+        const std::size_t none = s.size();
+        ((s += s.size() == none ? "" : ", ", s += HeldText<Ts>::of()), ...);
+        return s += "]";
     }
 };
 template <class A, class B>
@@ -1215,7 +1216,7 @@ Any module_function(F f, const FuncInfo* info, typename FnBox<typename fn_signat
 // current end.
 struct DynIterator : Iterator<Any> {
     // g.send(v) of a generator that takes Anys; false for another iterator
-    virtual inline bool send(const Any&, Any&) { return false; }
+    SNAKEHEAD_INLINE virtual bool send(const Any&, Any&) { return false; }
 };
 
 template <class T>

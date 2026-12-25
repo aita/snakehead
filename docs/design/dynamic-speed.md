@@ -219,7 +219,7 @@ function is under a size limit, since code size is itself a cost here.
 
 It compiles the same HIR, so inferred types give typed opcodes without a change to it. What is left dynamic uses its caches and quickening.
 A place that reads a class attribute keeps where it is, and `min`, `max` and unpacking have short paths. A list display (944
-instructions), dict access (626) and writing an attribute (254) are the slowest left. No change of the image or of the HIR's JSON is needed for sections 2 to 4.
+instructions), dict access (626, 171 since) and writing an attribute (254) were the slowest left. No change of the image or of the HIR's JSON is needed for sections 2 to 4.
 
 ## 7. Order of work, tests, and what is to be decided
 
@@ -254,6 +254,7 @@ them"), its operands and result in registers:
 - an item of a list by an int in its range is read and written at the place; `[a, b] * n` and `list(xs)` copy blocks;
 - a place that names an attribute (`Site`) keeps how the class it saw last answers: a field's offset, a method, a class attribute. The answers are
   made once for a class and a name, never changed, and read without a lock;
+- a dict is read and written by a str or a small int in one lookup that runs no code of the program (`place_of`);
 - a method or a function value called by position with every argument given gets them as they are, with nothing bound or copied;
 - a collection may run below a call made by compiled code. It could not before, so a program whose main loop ran in a method called on an `Any` freed nothing;
 - the safe point is inside these functions, not after each call of them;
@@ -294,12 +295,12 @@ One operation on values of no known type, an empty loop's instructions taken off
 | call a method | 259 | 224 | 224 | 952 | 94 |
 | call a function value | 221 | 306 | 306 | 423 | 95 |
 | `a[1]` of a list | 57 | 105 | 105 | 261 | 17 |
-| `d["b"]` | 120 | 626 | 626 | 802 | 390 |
-| `d["b"] = i` | 158 | 504 | 561 | 804 | 490 |
+| `d["b"]` | 120 | 626 | 171 | 802 | 80 |
+| `d["b"] = i` | 158 | 504 | 229 | 804 | 102 |
 | `x, y = t` | 82 | 448 | 278 | 323 | 29 |
 | `min(a, i)` | 394 | 1418 | 260 | 780 | 26 |
 
-A str's hash is computed at each lookup (CPython keeps it in the object), which is most of a dict access here.
+A str that is all ASCII keeps its hash, as CPython's do (in the word of its length, which is its size). A str or a small int is looked up in a dict of dynamic code by its hash and its bits alone, in the call or the VM's loop; every other key by `__hash__` and `__eq__`.
 
 **How many names are `Any`** (`snakehead check --show-inferred` prints it). A game engine of 3,400 lines without hints, which draws walls and floors into a list of ints:
 
@@ -322,3 +323,34 @@ it ran at 40 to 45 before the last parts of it (`--release --no-debug`; CPython 
 At the entry of `flat_col(x, y0, count, ...)` the arguments are ints and floats every time; section 5 says what testing them gives.
 
 Checking it takes 1.8 s and 20 loads of the program, where a check of it with every name an `Any` takes 0.4 s (open: at most three times that).
+
+## 10. What the classes' tables hold in the program (open)
+
+A program with a dynamic module has a table for each class of **every** module it imports, typed ones too
+(`Dyn_tables.reached`): an `Any` may hold an object of any of them, and is asked for a method by name. The tables
+are filed by a static initialiser, so the linker keeps each, and with it every method, property, operator and
+constructor, called or not. A program without a dynamic module has no tables.
+
+`tests/cases/std_calendar.py` shows it: calendar is dynamic and takes `datetime.date` alone from datetime, whose seven classes
+are typed. Clang 18, x86-64, `--release --no-debug`; the tables were cut from the generated C++ by hand, and the output
+stayed the same:
+
+| datetime's tables | the program |
+|---|---|
+| all, as today | 1,457 KB |
+| all, without the methods that have no double underscores | 1,376 KB |
+| of `date`, `timedelta` and `IsoCalendarDate` alone: `date`, and what its methods give | 1,321 KB |
+| both | 1,298 KB |
+| none (not possible: calendar has dates in `Any`s) | 1,220 KB |
+
+With all of them datetime has 225 KB of code in the program, without any 39 KB. Two rules would take most of it away:
+
+1. **Which classes**: a table only for a class whose objects can come into an `Any`: those of a type that is converted to one,
+   their subclasses, and the types of what a class with a table gives (fields, properties, results). 9% here.
+2. **Which methods**: of a typed module's class, an entry's function only where the program names the method on an `Any`,
+   and all of them where a name is computed (`getattr(o, name)`), or a host or the runtime may ask. 6% here, 2% after the first.
+
+Neither is a small change, as an entry that is missing by mistake is an AttributeError at run time, which no compiler
+reports. The first needs every place where an object becomes an `Any`: a conversion, an element of a list that does, an
+exception that is caught, a class used as a value, an argument a host gives. It should be tried with a check that ends the
+program when an object of a class without a table comes into an `Any`, run over the corpus and CPython's own tests.

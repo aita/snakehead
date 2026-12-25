@@ -1195,13 +1195,30 @@ SNAKEHEAD_INLINE void rearranging(const void* p) noexcept
 #endif
 }
 }  // namespace detail
+namespace detail {
+// A field of several words of an object that another thread may reach: under its lock. (Apart: in place, the lock's two
+// ends at each access keep the C++ compiler from inlining the function around them.)
+template <class T>
+SNAKEHEAD_NOINLINE T load_apart(const T& f) noexcept
+{
+    const Locked hold(&f);
+    return f;
+}
+template <class T>
+SNAKEHEAD_NOINLINE void store_apart(T& f, T v) noexcept
+{
+    const LockedWrite hold(&f);
+    f = std::move(v);
+}
+}  // namespace detail
 template <class T>
 SNAKEHEAD_INLINE T load(const T& f) noexcept
 {
     if constexpr (detail::one_word<T>) {
         return detail::load_word(f);
     } else {
-        const Locked hold(&f);
+        if (detail::shared_now(&f)) [[unlikely]]
+            return detail::load_apart(f);
         return f;
     }
 }
@@ -1218,8 +1235,10 @@ SNAKEHEAD_INLINE void store(T& f, std::type_identity_t<T> v) noexcept
     if constexpr (detail::one_word<T>) {
         detail::store_word(f, v);
     } else {
-        const LockedWrite hold(&f);
-        f = std::move(v);
+        if (detail::shared_now(&f)) [[unlikely]]
+            detail::store_apart(f, std::move(v));
+        else
+            f = std::move(v);
     }
 }
 // a member<T> field, which publishes what it is given itself
@@ -1291,6 +1310,31 @@ SNAKEHEAD_INLINE void store(const snakehead::gc::Ref<H>& holder, F& f, V&& v) no
     store(static_cast<const H*>(static_cast<H*>(holder)), f, std::forward<V>(v));
 }
 #endif
+// A store into a field of an object that the compiler proved no other thread reaches (its pass Thread_types): the barrier of the
+// thread's own mark, and nothing asked.
+template <class T>
+SNAKEHEAD_INLINE void store_own(T& f, std::type_identity_t<T> v) noexcept
+{
+    (void)detail::only_shaded(v);
+    f = std::move(v);
+}
+template <class T>
+SNAKEHEAD_INLINE void store_own(snakehead::gc::Ref<T>& f, std::type_identity_t<T>* v) noexcept
+{
+    static_assert(sizeof(f) == sizeof(T*));
+    (void)detail::only_shaded(v);
+    reinterpret_cast<T*&>(f) = v;
+}
+namespace detail {
+[[noreturn]] void shared_against_proof(snakehead::gc::Object* o) noexcept;   // core.cpp
+}
+// The type of such a class: a promotion of an object of it would let two threads at plain fields, and is the fatal error
+// instead, in every build (the proof has a hole then).
+constexpr GcType never_shared(GcType type)
+{
+    type.on_share = &detail::shared_against_proof;
+    return type;
+}
 template <class T>
 SNAKEHEAD_INLINE T load_global(const T& f) noexcept
 {

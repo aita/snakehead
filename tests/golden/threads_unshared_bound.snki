@@ -1,0 +1,17 @@
+snakehead-interface 1
+module threads_unshared_bound (threads_unshared_bound.py)
+imports threading
+class Held: heap
+  field n: int
+  def __init__() -> None: noalloc
+class Bound: heap
+  field held: Held
+  def __init__() -> None: may raise RecursionError; may allocate
+  def go() -> None: may allocate
+class Own: heap
+  field n: int
+  def __init__(n: int) -> None: noalloc; escapes n
+def main() -> None: may raise RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError; may allocate
+def $init() -> None: may raise RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError; may allocate
+def $start() -> None: may raise RecursionError, RuntimeError, KeyboardInterrupt, ValueError, OverflowError; may allocate
+cpp-interface 67a91d6b178571e2bc611162cd9accc9

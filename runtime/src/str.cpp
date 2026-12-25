@@ -142,11 +142,12 @@ std::size_t offset_of(const str& s, std::int64_t i)
     StrObject* const o = s.object();
     if (o == nullptr)
         return 0;
-    if (o->length == static_cast<std::int64_t>(o->size))   // all ASCII
+    if (o->all_ascii())
         return static_cast<std::size_t>(i);
     const std::string_view t(o->data(), o->size);
-    if (o->length - i <= index_step || (!o->indexed && i > o->length / 2))
-        return backward(t, o->length - i);
+    const std::int64_t length = o->points();
+    if (length - i <= index_step || (!o->indexed && i > length / 2))
+        return backward(t, length - i);
     if (o->indexed && i >= index_step)
         return forward(t, indexed_offset(o, i / index_step), i % index_step);
     return forward(t, 0, i);
@@ -227,14 +228,53 @@ struct Literal {
 };
 constexpr std::size_t literal_slots = 8192, literal_near = 64;
 constinit std::atomic<Literal*> literals[literal_slots] = {};
+
+std::size_t literal_slot(const char* text)
+{
+    const auto address = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(text));
+    return static_cast<std::size_t>((address * 0x9E3779B97F4A7C15u) >> 51);
+}
+// Whether n > 2 bytes are the same: a literal's few, without a call
+bool same_bytes(const char* a, const char* b, std::size_t n)
+{
+    const auto differ = [&]<class W>(W, std::size_t at) {
+        W x, y;
+        std::memcpy(&x, a + at, sizeof(W));
+        std::memcpy(&y, b + at, sizeof(W));
+        return x != y;
+    };
+    if (n > 32) [[unlikely]]
+        return std::memcmp(a, b, n) == 0;
+    if (n >= 8) {
+        for (std::size_t i = 0; i + 8 < n; i += 8)
+            if (differ(std::uint64_t{}, i))
+                return false;
+        return !differ(std::uint64_t{}, n - 8);
+    }
+    if (n >= 4)
+        return !differ(std::uint32_t{}, 0) && !differ(std::uint32_t{}, n - 4);
+    return !differ(std::uint16_t{}, 0) && !differ(std::uint16_t{}, n - 2);
+}
+#if defined(__clang__) || defined(__GNUC__)
+[[gnu::noinline]]
+#endif
+str make_literal(const char* text, std::size_t n);
 }  // namespace
 
 str str::of_literal(const char* text, std::size_t n)
 {
-    if (n < 2)
+    if (n < 2) [[unlikely]]
         return str(std::string_view(text));   // (one ASCII character, or none, is static already)
-    const auto address = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(text));
-    const auto first = static_cast<std::size_t>((address * 0x9E3779B97F4A7C15u) >> 51);
+    if (Literal* const l = literals[literal_slot(text)].load(std::memory_order_acquire); l != nullptr && l->address == text && l->o.size == n && same_bytes(l->o.data(), text, n + 1)) [[likely]]
+        return of_object(&l->o);
+    return make_literal(text, n);
+}
+
+namespace {
+// ... of one that is not made yet, or not in the first place it looks at
+str make_literal(const char* text, std::size_t n)
+{
+    const std::size_t first = literal_slot(text);
     for (std::size_t k = 0; k < literal_near; ++k) {
         std::atomic<Literal*>& slot = literals[(first + k) % literal_slots];
         Literal* l = slot.load(std::memory_order_acquire);
@@ -246,39 +286,33 @@ str str::of_literal(const char* text, std::size_t n)
             if (cell == nullptr)
                 break;
             Literal* const made = ::new (cell) Literal{text, StrObject(&StrObject::gc_type, n)};
-            made->o.length = code_points(t);
+            made->o.set_text(n, code_points(t));
             std::memcpy(made->o.data(), text, n + 1);
             if (slot.compare_exchange_strong(l, made, std::memory_order_acq_rel, std::memory_order_acquire))
-                return of_object(&made->o);
+                return str::of_object(&made->o);
             std::free(cell);   // another thread's is there now
         }
         if (l->address != text)
             continue;
         if (l->o.size == n && std::memcmp(l->o.data(), text, n + 1) == 0)
-            return of_object(&l->o);
+            return str::of_object(&l->o);
         break;   // (an array that has changed: no literal)
     }
     return str(std::string_view(text));
 }
+}  // namespace
 #endif
 
 namespace {
-
-// The strs of one ASCII character, and the empty one, in static storage: made once, whatever
-// makes them (s[i], for c in s, chr(), a literal).
-struct Ascii {
-    StrObject o;
-    char text[8];
-};
 template <std::size_t... I>
-constexpr std::array<Ascii, sizeof...(I)> ascii_strs(std::index_sequence<I...>)
+constexpr detail::ShortStrs ascii_strs(std::index_sequence<I...>)
 {
-    return {{{StrObject(&StrObject::gc_type, 1), {static_cast<char>(I)}}...}};
+    return {{{StrObject(&StrObject::gc_type, 1), {static_cast<char>(I)}}..., {StrObject(&StrObject::gc_type, 0), {}}}};
 }
-constinit const std::array<Ascii, 128> ascii = ascii_strs(std::make_index_sequence<128>());
-constinit const Ascii empty = {StrObject(&StrObject::gc_type, 0), {}};
-static_assert(sizeof(Ascii) == sizeof(StrObject) + 8);   // the text right after the header
+}  // namespace
+constinit std::conditional_t<StrObject::keeps_hash, detail::ShortStrs, const detail::ShortStrs> detail::short_strs = ascii_strs(std::make_index_sequence<detail::empty_str>());
 
+namespace {
 // The bytes of a str's cell.
 std::size_t cell_bytes(std::size_t size, std::int64_t length)
 {
@@ -289,24 +323,25 @@ std::size_t cell_bytes(std::size_t size, std::int64_t length)
 
 // A new str object in a cell of `bytes`, its text not written: the cell is zeroed, so the NUL
 // and the unknown offsets are there.
-StrObject* blank(std::size_t bytes, std::size_t size, std::int64_t length)
+StrObject* blank(std::size_t bytes, std::size_t size, std::int64_t length, bool index)
 {
     void* p = allocate(bytes);
     Object* typed = detail::typed_cell<StrObject>(p);
     detail::adopt(p, typed);
     auto* o = detail::construct_typed<StrObject>(p);
-    o->size = size;
-    o->length = length;
+    o->set_text(size, length, index);
     return o;
 }
+
+// ... with the room it needs, its offsets too
+StrObject* blank(std::size_t size, std::int64_t length) { return blank(cell_bytes(size, length), size, length, wants_index(size, length)); }
 
 StrObject* joined(const str& a, const str& b)
 {
     const std::string_view x = a.view(), y = b.view();
     const std::size_t size = x.size() + y.size();
     const std::int64_t length = a.size().value() + b.size().value();
-    StrObject* const o = blank(cell_bytes(size, length), size, length);
-    o->indexed = wants_index(size, length) ? 1 : 0;
+    StrObject* const o = blank(size, length);
     if (!x.empty())
         std::memcpy(o->data(), x.data(), x.size());
     if (!y.empty())
@@ -319,12 +354,11 @@ StrObject* new_str(std::string_view text, std::int64_t length)
 {
     if (text.size() <= 1) {
         if (text.empty())
-            return const_cast<StrObject*>(&empty.o);
+            return detail::short_str(detail::empty_str);
         if (static_cast<unsigned char>(text[0]) < 0x80)
-            return const_cast<StrObject*>(&ascii[static_cast<unsigned char>(text[0])].o);
+            return detail::short_str(static_cast<unsigned char>(text[0]));
     }
-    StrObject* const o = blank(cell_bytes(text.size(), length), text.size(), length);
-    o->indexed = wants_index(text.size(), length) ? 1 : 0;
+    StrObject* const o = blank(text.size(), length);
     std::memcpy(o->data(), text.data(), text.size());
     return o;
 }
@@ -334,7 +368,7 @@ StrObject* new_str(std::string_view text) { return new_str(text, code_points(tex
 str part_of(const str& whole, std::string_view text)
 {
     const StrObject* const o = whole.object();
-    const bool ascii_only = o == nullptr || o->length == static_cast<std::int64_t>(o->size);
+    const bool ascii_only = o == nullptr || o->all_ascii();
     return str::of_object(new_str(text, ascii_only ? static_cast<std::int64_t>(text.size()) : code_points(text)));
 }
 
@@ -347,8 +381,7 @@ str written(std::size_t size, std::int64_t length, Write write)
         write(one);
         return str::of_object(new_str(std::string_view(one, size), length));
     }
-    StrObject* const o = blank(cell_bytes(size, length), size, length);
-    o->indexed = wants_index(size, length) ? 1 : 0;
+    StrObject* const o = blank(size, length);
     write(o->data());
     return str::of_object(o);
 }
@@ -414,8 +447,7 @@ str replaced(const str& whole, const str& old, const str& replacement, std::int6
             kept += o.size();
         return str::of_object(new_str(size == 0 ? std::string_view() : rest == 0 ? r : t.substr(kept, 1)));
     }
-    StrObject* const made = blank(cell_bytes(size, length), size, length);
-    made->indexed = wants_index(size, length) ? 1 : 0;
+    StrObject* const made = blank(size, length);
     char* to = made->data();
     std::size_t from = 0;
     for (std::int64_t k = 0; k < n; ++k) {
@@ -448,7 +480,7 @@ str detail::join_parts(const TextPart* parts, std::size_t n)
         if (parts[k].size >= 0)
             length += code_points(t);
         else if (parts[k].at != nullptr)
-            length += static_cast<const StrObject*>(parts[k].at)->length;
+            length += static_cast<const StrObject*>(parts[k].at)->points();
     }
     if (size <= 1) {   // (an object of static storage)
         for (std::size_t k = 0; k < n; ++k)
@@ -456,8 +488,7 @@ str detail::join_parts(const TextPart* parts, std::size_t n)
                 return str::of_object(new_str(t));
         return str::of_object(new_str(std::string_view()));
     }
-    StrObject* const o = blank(cell_bytes(size, length), size, length);
-    o->indexed = wants_index(size, length) ? 1 : 0;
+    StrObject* const o = blank(size, length);
     char* at = o->data();
     for (std::size_t k = 0; k < n; ++k) {
         const std::string_view t = text(parts[k]);
@@ -488,7 +519,7 @@ str own::append_pieces(const str& s, std::uint64_t& room, const Piece* pieces, s
         held = std::max<std::size_t>(size + (room == 0 ? size / 4 : (size < 65536 ? size : size / 2)) + 1, 40);
         // (with the offsets settle() may leave to it)
         const std::size_t offsets = held / static_cast<std::size_t>(index_step) * sizeof(std::uint32_t) + 3;
-        o = blank(sizeof(StrObject) + held + offsets, had, s.size().value());
+        o = blank(sizeof(StrObject) + held + offsets, had, s.size().value(), false);
         if (had != 0)
             std::memcpy(o->data(), old->data(), had);
     }
@@ -498,8 +529,7 @@ str own::append_pieces(const str& s, std::uint64_t& room, const Piece* pieces, s
             std::memcpy(at, pieces[k].text.data(), pieces[k].text.size());
         at += pieces[k].text.size();
     }
-    o->size = size;
-    o->length += longer;
+    o->set_text(size, o->points() + longer);   // (and forgets the hash)
     if (!in_place && room != 0)   // no one else holds the old one
         snakehead::gc::release(old);
     room = held;
@@ -509,7 +539,7 @@ str own::append_pieces(const str& s, std::uint64_t& room, const Piece* pieces, s
 void own::settle(const str& s)
 {
     StrObject* const o = s.object();
-    o->indexed = wants_index(o->size, o->length) ? 1 : 0;
+    o->indexed = wants_index(o->size, o->points()) ? 1 : 0;
 }
 
 str::str(std::string text) : o_(new_str(text)) {}
@@ -684,8 +714,7 @@ str str::join(const list<str>& given) const
         past_the_heap();
     size += between.size() * static_cast<std::size_t>(n - 1);
     length += this->size().value() * (n - 1);
-    StrObject* const o = blank(cell_bytes(size, length), size, length);
-    o->indexed = wants_index(size, length) ? 1 : 0;
+    StrObject* const o = blank(size, length);
     char* at = o->data();
     for (const str& part : parts) {
         const std::string_view t = part.view();
@@ -1654,9 +1683,9 @@ namespace re {
 std::int64_t offset_of_index(const str& s, std::int64_t index)
 {
     const StrObject* o = s.object();
-    if (o == nullptr || o->length == static_cast<std::int64_t>(o->size))
+    if (o == nullptr || o->all_ascii())
         return index;
-    if (index >= o->length)
+    if (index >= o->points())
         return static_cast<std::int64_t>(o->size);
     return static_cast<std::int64_t>(offset_of(s, index));
 }
@@ -1664,12 +1693,12 @@ std::int64_t offset_of_index(const str& s, std::int64_t index)
 std::int64_t index_of_offset(const str& s, std::int64_t offset)
 {
     StrObject* o = s.object();
-    if (o == nullptr || o->length == static_cast<std::int64_t>(o->size))
+    if (o == nullptr || o->all_ascii())
         return offset;
     std::int64_t low = 0;   // the largest k whose code point k * index_step is not past the offset
     std::size_t from = 0;
     if (o->indexed) {
-        for (std::int64_t high = o->length / index_step; low < high;) {
+        for (std::int64_t high = o->points() / index_step; low < high;) {
             const std::int64_t k = low + (high - low + 1) / 2;
             const std::size_t at = indexed_offset(o, k);
             if (static_cast<std::int64_t>(at) <= offset) {

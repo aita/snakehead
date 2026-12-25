@@ -6,6 +6,7 @@
 #pragma once
 
 #ifndef SNAKEHEAD_IN_MODULE   // as the module snakehead, these are in its global module fragment
+#include <array>
 #include <cstdint>
 #include <cstring>
 #include <optional>
@@ -33,20 +34,80 @@ struct StrObject : Object {
     // (size first: on a 32-bit target it takes the 4 bytes the 8-aligned header leaves after
     // its type pointer, and the header is 16 bytes where it was 24; docs/design/microcontroller.md,
     // open point 2)
+#if UINTPTR_MAX > 0xFFFFFFFF
+    // One that is all ASCII has as many code points as bytes, so the word of its length keeps its hash
+    // instead, once something asked for it (0: not known). A str of other text is hashed each
+    // time. No str of such a target is in read-only memory. (A 32-bit one has none kept: a board's may be there, and
+    // the size has no bit to give.)
+    static constexpr bool keeps_hash = true;
+    std::size_t size : sizeof(std::size_t) * 8 - 2 = 0;   // in bytes
+    std::size_t indexed : 1 = 0;                          // the offsets follow the text
+    std::size_t wide : 1 = 0;                             // not all ASCII
+
+    inline constexpr std::int64_t points() const { return wide == 0 ? static_cast<std::int64_t>(size) : word_; }
+    inline constexpr bool all_ascii() const { return wide == 0; }
+    inline constexpr void set_text(std::size_t n, std::int64_t points, bool index = false)
+    {
+        const bool other = points != static_cast<std::int64_t>(n);
+        size = n;
+        indexed = index ? 1 : 0;
+        wide = other ? 1 : 0;
+        word_ = other ? points : 0;
+    }
+    // hash(s), or 0 where it is not known (or is 0). Any thread may find it, and all find the same.
+#if defined(SNAKEHEAD_THREADS)
+    SNAKEHEAD_INLINE std::int64_t kept_hash() const { return wide == 0 ? detail::word_ref(const_cast<std::int64_t&>(word_)).load(std::memory_order_relaxed) : 0; }
+    inline void keep_hash(std::int64_t h)
+    {
+        if (wide == 0)
+            detail::word_ref(word_).store(h, std::memory_order_relaxed);
+    }
+#else
+    SNAKEHEAD_INLINE std::int64_t kept_hash() const { return wide == 0 ? word_ : 0; }
+    inline void keep_hash(std::int64_t h) { word_ = wide == 0 ? h : word_; }
+#endif
+#else
+    static constexpr bool keeps_hash = false;
     std::size_t size : sizeof(std::size_t) * 8 - 1 = 0;   // in bytes
     std::size_t indexed : 1 = 0;                          // the offsets follow the text
-    std::int64_t length = 0;                              // in code points; size when all ASCII
+
+    inline constexpr std::int64_t points() const { return word_; }
+    inline constexpr bool all_ascii() const { return word_ == static_cast<std::int64_t>(size); }
+    inline constexpr void set_text(std::size_t n, std::int64_t points, bool index = false)
+    {
+        size = n;
+        indexed = index ? 1 : 0;
+        word_ = points;
+    }
+    inline std::int64_t kept_hash() const { return 0; }
+    inline void keep_hash(std::int64_t) {}
+#endif
     static constexpr std::int64_t index_step = 64;
 
     StrObject() = default;
     // one in static storage (the one-character strs, str.cpp)
     inline constexpr StrObject(const GcType* type, std::size_t n) noexcept
-        : Object(type), size(n), indexed(0), length(static_cast<std::int64_t>(n)) {}
+        : Object(type), size(n), indexed(0), word_(keeps_hash ? 0 : static_cast<std::int64_t>(n)) {}
     inline const char* data() const { return reinterpret_cast<const char*>(this + 1); }
     inline char* data() { return reinterpret_cast<char*>(this + 1); }
+
+private:
+    std::int64_t word_ = 0;   // the code points; of an all-ASCII one, its hash
 };
 
 namespace detail {
+// The strs of one ASCII character, by its code, and the empty one after them, in static storage: made
+// once, whatever makes them (s[i], for c in s, chr(), a literal). Written only where a str keeps its hash.
+struct ShortStr {
+    StrObject o;
+    char text[8];
+};
+static_assert(sizeof(ShortStr) == sizeof(StrObject) + 8);   // the text right after the header
+constexpr std::size_t empty_str = 128;
+using ShortStrs = std::array<ShortStr, empty_str + 1>;
+extern std::conditional_t<StrObject::keeps_hash, ShortStrs, const ShortStrs> short_strs;
+SNAKEHEAD_INLINE StrObject* short_str(std::size_t c) { return const_cast<StrObject*>(&short_strs[c].o); }
+
 template <class R>
 SNAKEHEAD_RAISES SNAKEHEAD_COLD SNAKEHEAD_NOINLINE R no_separator()
 {
@@ -71,7 +132,16 @@ public:
         requires(std::is_same_v<P, const char*> || std::is_same_v<P, char*>)
     str(P text) : str(std::string_view(text)) {}
     template <std::size_t N>
-    str(const char (&text)[N]) : str(of_literal(text, N - 1)) {}
+    str(const char (&text)[N])
+    {
+        if constexpr (N <= 2) {
+            if (const auto c = static_cast<unsigned char>(text[0]); c < 0x80) [[likely]] {
+                o_ = detail::short_str(N == 1 || c == 0 ? detail::empty_str : c);
+                return;
+            }
+        }
+        *this = of_literal(text, N - 1);
+    }
     // Explicit, so that std::string arithmetic inside the runtime never turns into
     // str arithmetic; a C string literal converts implicitly, as generated code needs.
     explicit str(std::string text);
@@ -85,7 +155,7 @@ public:
     std::string text() const;   // a copy (the bytes are view())
     std::string_view view() const;
 
-    inline Int size() const { return Int::of_size(o_ != nullptr ? static_cast<std::size_t>(o_->length) : 0); }   // in code points
+    inline Int size() const { return Int::of_size(o_ != nullptr ? static_cast<std::size_t>(o_->points()) : 0); }   // in code points
 
     // s[i]: the code point at i as a str; negative indexes; IndexError past either end
     SNAKEHEAD_INLINE str operator[](Int index) const { return unchecked(place(index)); }
@@ -317,7 +387,7 @@ private:
         return true;
     }
     char32_t code_past_ascii(std::int64_t i) const;   // (of a str that is not all ASCII)
-    inline bool all_ascii() const { return o_ == nullptr || o_->length == static_cast<std::int64_t>(o_->size); }
+    inline bool all_ascii() const { return o_ == nullptr || o_->all_ascii(); }
     bool all_have(std::uint16_t properties) const;   // non-empty, each code point one of them
     bool cased_as(std::uint16_t cased, std::uint16_t other) const;
     str padded(Int width, std::string_view fill, char how) const;
@@ -440,7 +510,7 @@ inline const str& share(const str& s, std::uint64_t& room)
 {
     if (room != 0) {
         room = 0;
-        if (s.object()->length != static_cast<std::int64_t>(s.object()->size)) [[unlikely]]
+        if (!s.object()->all_ascii()) [[unlikely]]
             settle(s);
     }
     return s;
