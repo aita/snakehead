@@ -38,7 +38,7 @@ enum class Fatal : std::uint8_t {
     memory = 1,          // the heap ran out (4.3)
     native_stack = 2,    // the native stack ran out (4.3)
     host_contract = 3,   // a host broke its contract (5.2), or the runtime's own invariant broke
-    value = 4,           // a value the subset cannot represent (4.3, rows 17 and 18)
+    value = 4,           // a value the subset cannot represent (4.3): an int read as a narrower one
 };
 
 // Writes "fatal: <text>" (flushing stdout first) and stops as above.
