@@ -188,8 +188,8 @@ code and the runtime have nothing of what follows. How the threads' side works:
 - **Proofs about objects that have not escaped stand across those calls.** An object made in
   the frame that escape analysis (SPEC.md 5.1) shows has not escaped is reachable by no other
   thread, so a range proof about a list the function made and still owns alone survives a
-  synchronisation point. This needs the escape result for lists, which v1 of 5.1 does not
-  compute (user classes only): designed with the shared heap.
+  synchronisation point. `Semantic.Relations` finds such a list by itself (`owned_vars`;
+  design/relations.md, section 3), as the escape analysis of 5.1 places objects of user classes only.
 - **The collector on the shared heap** (SPEC.md 5.3 T5; `gc/shared.hpp`, "the same cycle, marked
   while the threads run"; docs/design/threads-gc.md): two short stops, and between them pieces of
   the marking at the threads' safe points. A shared object's trace holds its lock. A field's
@@ -217,7 +217,7 @@ code and the runtime have nothing of what follows. How the threads' side works:
   containers and iterators give values instead of references into their storage (built: Lists,
   builtins.md; host code still has `dict::find()`'s pointer, 5.2 B15), and every store of a
   reference goes through the store entry (built, below), so no load needs the load check. A bounds proof holds only for an object that has not escaped, or that is unpromoted
-  when the loop starts and not published by it; a narrowed field is loaded once into a local.
+  when the loop starts and not published by it; a narrowed field is read again at each use and tested there (SPEC.md 5.3 T7).
   Generators stay on the thread that made them: one that another thread took out of a shared object is
   in its region's inbound set while anything refers to it, on whichever thread.
 - **What holds a collection up.** A thread that waits (a `Lock`, `join`, `result()`) under a frame of
@@ -230,8 +230,8 @@ code and the runtime have nothing of what follows. How the threads' side works:
   when the holder is shared (`snakehead::gc::shared_at`, which takes any address inside the
   object: a field's, a container's member), publishes each object `v` refers to with
   `snakehead::gc::promote_graph`: that object and every unpromoted data object it reaches are
-  promoted and marked scanned, a generator it reaches goes into the inbound set, and a local
-  object is refused (the fatal error). `stored_global(v)` is for a module variable, which every
+  promoted and marked scanned, a generator it reaches goes into the inbound set, and an
+  object marked local, which no program has today, is refused (the fatal error). `stored_global(v)` is for a module variable, which every
   thread can read. Generated code stores fields, globals and closure cells through them
   (`Lexpr.stored`, naming the target's type, so that a conversion that makes an object, a
   function to a `snakehead::fn`, runs before the publication and not after); the containers' own stores (`list::set`, `Table::insert`, `dict::update`,

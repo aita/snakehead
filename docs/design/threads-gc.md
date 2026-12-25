@@ -6,7 +6,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 
 Taken was first (b), the stop at safe points, and then (c), the marking while the threads run; the full stop stays as the
 reference (c) is tested against. D2 (b) and D3 (a) were taken with it. SPEC.md 5.3 T5 is the
-decision; sections 3 and 8 to 12 say what was built. Sections 1, 2 and 4 to 7 are the note as proposed, before any of it
+decision; sections 3 (its "The order" is the full stop's; the built cycle's is in section 8) and 8 to 12 say what was built. Sections 1, 2 and 4 to 7 are the note as proposed, before any of it
 was built.
 
 ## 1. The question
@@ -79,21 +79,21 @@ the key function. A withdrawn stop is asked for again after a further part of th
 allocated. A thread that is always unrooted (one that never leaves a host's entry) therefore still
 prevents collection. The steps a host takes between its calls (`collect_step()`, `collect_within()`) step the shared heap too.
 
-**Locks.** T7's byte locks are never held at a stopping point (no user code, no raise under one), so
+**Locks.** T7's locks of objects are never held at a stopping point (no user code, no raise under one), so
 a stopped thread holds none. A `threading.Lock` may be held by a stopped thread; the collecting
 thread takes none of those.
 
-**A wait for a byte lock is no blocked state.** A thread that waits for one holds references in no root (it is in the
-middle of an operation), so a stop cannot count it as stopped; the stop waits for it. That is short: the holder of a
-byte lock runs no code of the program, passes no stopping point and waits for nothing but the second lock of a
+**A wait for an object's lock is no blocked state.** A thread that waits for one holds references in no root (it is in the
+middle of an operation), so a stop cannot count it as stopped; the stop waits for it. That is short: the holder of
+such a lock runs no code of the program, passes no stopping point and waits for nothing but the second lock of a
 pair, so the wait is as long as one operation of a container.
 
 **T7 still holds.** T7 relies on "no buffer is freed while a thread is in compiled code". It becomes:
 no buffer is freed during an operation, as an operation has no stopping point inside it but where it
 calls user code, after which T7 already makes it read its state again.
 
-**Interrupts and fatal errors.** Both wake a stopped thread as they wake one that waits for a lock
-(T4). `KeyboardInterrupt` is raised after the stop, at the thread's next check.
+**Interrupts and fatal errors.** Neither wakes a stopped thread. `KeyboardInterrupt` is raised after the stop, at the
+main thread's next check.
 
 **Generators.** Bound to their thread and never promoted. A dropped one is closed where 0.2 closes it.
 
@@ -335,19 +335,18 @@ shared" holds until this thread next runs code that may publish the object.
 2. **Objects that never escape.** What the escape analysis keeps in a frame, and a container a function
    makes and hands to nobody, is unshared for its whole life: no test, no second copy. Little code, on
    top of an analysis that is there. Expected: 5 to 10 points on programs that build local lists.
-   (What contention costs is another matter. Every operation on one object that all threads use takes
-   its lock, a read too, and the lock's cache line goes from core to core: 3 writers and 2 readers of
+   (What contention costs is another matter. Every operation on one object that all threads use took
+   its lock, a read too, and the lock's cache line went from core to core: 3 writers and 2 readers of
    one object's list, dict and set take 1.0 to 1.6 s for 23 million operations on 4 cores; CPython, whose one
-   lock changes hands every 5 ms, 0.7 to 0.8 s. Reads without the lock, checked against a version, would
-   take the readers out of it: a freed buffer is the collector's and stays readable until the next
-   stop. Not built.)
-3. **A field read once between two safe points.** Two reads of `p.x` with no stopping point, no lock and
+   lock changes hands every 5 ms, 0.7 to 0.8 s. Reads without the lock, checked against a version,
+   take the readers out of it: section 10, built.)
+3. **A field read once between two safe points. Built** (`lower/keep.ml`, below). Two reads of `p.x` with no stopping point, no lock and
    no store to an `x` between them may give one value: the lowering keeps it in a local. Small by itself
    (nbody has none), more with 1, where it lets a loop's fields stay in registers.
 4. **Not proposed: plain loads everywhere.** Without the atomics a race is undefined behaviour in C++; and
    it won nothing when measured.
 
-2 comes next. Both leave the guarantee of T7 as it is. What a loop reads from a field (`self.xs[i]`), a set, and
+2 is not built. Both leave the guarantee of T7 as it is. What a loop reads from a field (`self.xs[i]`), a set, and
 a range-for over a dict still ask each time.
 
 **What runs the program's code in the middle.** An operation on a whole set (`a | b`, `a == b`) whose elements have an
@@ -422,7 +421,7 @@ What this rests on:
   is then shared, and its trace stops there; the shared heap's next cycle begins after this and has the variables as
   roots. No shared cycle can be under way, as nothing was shared.
 - **The host's edge.** `begin_sharing()` stops the program where it cannot be right: on another thread than the one that
-  has run the program, in a job, and in an interrupt poll's callback, which runs inside a loop that may hold an
+  has run the program, in a job, in a finalizer, and in an interrupt poll's callback, which runs inside a loop that may hold an
   answer. A Thread made in a job is an error of the
   compiler. *Tests:* `tests/runtime/threads_sharing.cpp`;
   `corpus_test --all-threads --share-at-call` shares the data in the middle of every program, at a construction or a
