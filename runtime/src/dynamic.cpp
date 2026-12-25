@@ -6187,9 +6187,9 @@ void refuse_lent(const LentType* t)
 // the types of the lists that are kept, by their text: a program has a few
 const LentType* kept_type(const Object* list, const std::string& text)
 {
-    static std::mutex guard;
+    static snakehead::os::mutex guard;
     static std::deque<LentType> types;   // (each stays where it is)
-    const std::lock_guard hold(guard);
+    const std::lock_guard<snakehead::os::mutex> hold(guard);
     const GcType* const plain = list->type;
     for (const LentType& t : types)
         if (t.text == text && t.trace == plain->trace)
