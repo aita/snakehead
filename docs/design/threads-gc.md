@@ -292,7 +292,7 @@ compaction of this one) the address is no identity, and the shared space needs a
 `snakehead::object_identity` (`core.hpp`) is the only door: nothing else takes an address, or asks
 `gc::identity()`, for an object's identity.
 
-**Open.** The bound on 8 cores (SPEC.md 5.3 T5). A handle to an unpromoted object used on another
+**Open.** The bound (SPEC.md 5.3 T5, decided) is not measured on 8 cores. A handle to an unpromoted object used on another
 thread (T6). Threads under a host. A thread in a long call into
 C is neither running compiled code nor blocked, and holds a stop up until it returns.
 
