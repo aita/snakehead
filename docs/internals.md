@@ -72,7 +72,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/ocaml/src/lower/decls.ml` | functions, closures, generators' structs, classes, constants, the module and its entry point |
 | `compiler/ocaml/src/vm/` | the register VM's back end ([design/microcontroller.md](design/microcontroller.md)): the HIR as an image (`vmgen.ml`), the VM's natives (`natives.def`, `natives.ml`), the glue of host calls (`host_glue.ml`), the REPL's chunks (`chunk.ml`, `repl_chunk.ml`) |
 | `compiler/ocaml/src/formal/`, `compiler/ocaml/formal/`, `formal/` | the checks extracted from the proofs, the program that runs them (`snakehead-formal`), and the proofs (formal/README.md) |
-| `compiler/ocaml/src/cpp/` | the C++ tree, its emitter, line records for the source map; `split.ml`: a module's tree as a header and a source (the header form) |
+| `compiler/ocaml/src/cpp/` | the C++ tree, its emitter, line records for the source map; `split.ml`: a module's tree as a header and a source (the header form); `spelling.ml`: the short names a file writes (`py::print`, `str`, a local's own name) |
 | `compiler/ocaml/src/driver/` | clang, MSVC, GCC (the header form) and Emscripten, the runtime (module or sources) built once per toolchain, the build (`build.ml`, `toolchain.ml`, `jobs.ml`), running a wasm build (`wasm.ml`); `bundle.ml`, `pack.ml`: `--kind=bundle` and `--pack`; `summary.ml`: the interface summaries; `timings.ml`: `--timings`; `stubgen.ml`, `annotate.ml`: those commands; `astcheck.ml`: `check`'s comparison with CPython's `ast` |
 | `compiler/ocaml/src/driver/native.ml` | the C libraries of standard modules (zlib, SQLite, HACL\*, libbzip2, liblzma, libzstd): the one table, the search for the system's, the sources fetched, checked and compiled (docs/design/native-libs.md) |
 | `compiler/ocaml/src/cli/repl.ml`, `compiler/ocaml/src/term/` | the REPL's host side ([design/repl.md](design/repl.md)): what was typed as cells, compiled again when a name in them is bound anew; the line editor, its keys, its history file, the columns of characters (`width_data.ml`, written by `tools/unicode_tables.py`) |
@@ -163,7 +163,7 @@ compiles one program, or `snakehead build` one program per run):
 | `Stubs.cache`, `Stubs.unusable` | stubs read, definitions left out | one program: `Front.load_program` resets the cache |
 | `Ffi.modules`, `Ffi.imports`, `Ffi.library_of`, `Ffi.web` | the modules the project's cffi build files generate, which of them each module imports, the library keys for the build's target (snakehead.ffi) | one program: `Front.load_program` sets them (`Ffi.web`: `Build.build`, before it) |
 | `Ffi.defined` | the program's functions under `@ffi.def_extern()`, which C calls | one program: `Ffi.reset`; `Cdata_check.callbacks` fills it as each module is loaded |
-| `Ffi.types_made`, `Cdata_check.classes` | the C types whose cdata each module makes (Ffi_cpp writes a `snakehead::ffi::CType` for each), and the class record of each C type | one program: `Ffi.reset` |
+| `Ffi.types_made`, `Cdata_check.classes` | the C types whose cdata each module makes (Ffi_cpp writes a `snakehead::ffi::CType` for each), and the class record of each C type, and of each module's library of `ffi.dlopen` | one program: `Ffi.reset` |
 | `Log_calls.places`, `scopes` | each module's Python name and file, and the functions of a file by their source ranges, for the place of a log call | one program: `Front.load_program_once` resets both |
 | `Opt.off` | the rewrites of the HIR left out (`--no-opt`) | the process: the command sets it |
 | `Facts.carried` | the facts a rewrite read, by the body it decided on | one program: `Opt.run` resets it |
@@ -249,6 +249,8 @@ python bench/host_frames/speed.py [--update]        # instructions a frame of lo
                                                     # release's (bench/README.md); the CI's job "speed"
 python tests/rejects_test.py                        # tests/rejects: the expected error at the expected place, by check and by cpp
 python tests/ffi_test.py [--cc msvc] [--cc wasm] [--modules]  # snakehead.ffi: tests/ffi against CPython's cffi (or tests/ffi/expected.json), with a library built from tests/ffi/tiny.c
+python tests/loading_test.py [--sanitize address] [--fuzz N] [--seed S]  # importlib.import_module on the VM: tests/loading as CPython, what is
+                                                    # refused, tests/cases as modules, whole images that lie, and damaged ones, which never end the VM
 python tests/io_test.py [--cc msvc] [--no-vm]        # tests/io: input(), a Ctrl+C while a read waits, few descriptors: as CPython
 python tests/expect_test.py [--cc msvc] [--modules] [--python EXE] [--stress]  # tests/expect: runtime checks that stop a program, at their line; CPython stops alike where marked
                                                     # (`# python: >= 3.14` among the header lines: an older CPython skips that check)
@@ -271,6 +273,7 @@ python tests/hir_json_test.py [NAME ...]            # the HIR as JSON: every cor
                                                     # again (the same bytes), and its C++ (both forms) and VM image the same from
                                                     # the JSON as from the source; the names in docs/design/hir-json.md
 python tests/golden_test.py [--update]              # tests/golden: generated C++ of tests/cases, tests/modules and the host tests (headers/: the header form)
+python tests/readability_test.py                    # the golden C++ stays readable: three statements seen at a glance, no management between them, long lines
 python tests/fmt_test.py                            # snakehead fmt --no-infer writes what ruff format writes (cases, corpus, tests/fmt); idempotent
 python tests/infer_test.py [--update]               # tests/infer (no hints): --show-inferred, mypy over the hints, the same C++, the record, D7
 python tests/infer_roundtrip_test.py                # the hints of typed programs taken out: what inference puts back
@@ -290,6 +293,8 @@ python tests/notices_test.py [--cc clang] [--cc wasm]  # THIRD-PARTY-NOTICES.txt
 python tests/native_test.py [--fetch]                # the C libraries of zlib and sqlite3: each --libs mode, none there, a wrong archive, the notices, the VM
 python tests/cache_test.py [--cc msvc] [--modules]  # the build cache recompiles exactly what each edit concerns
 python tests/lexer_test.py [--compiled] [--stdlib]  # compiler/python/syntax/lexer.py: its tokens and errors against lexer.ml's
+python tests/parser_port_test.py [--compiled] [--stdlib]  # compiler/python/syntax/parse.py: its trees and errors against parse.ml's
+python compiler/polypact/generate.py --check       # the parsers made by polypact are of their spec as it is
 python tests/syntax_passes_test.py [--compiled]     # compiler/python/: the passes over the syntax tree right after the parse, against the OCaml ones
 python tests/checker_parts_test.py [--compiled]     # compiler/python/: constant folding and the ranges' operations against the checker's
 python tests/checker_replay_test.py [--compiled]    # compiler/python/: parts of the checker of bodies, each with the others' answers from the compiler
@@ -323,7 +328,7 @@ python tests/gc_mini_test.py                        # the mini collector's own t
 python tests/system_profile_test.py                 # the runtime's core stays in mini-C++'s system profile (docs/design/mini-cpp.md)
 python tests/stop_model_test.py                     # the stop of all threads, as a model
 python tests/threads_alone_test.py                  # which programs that import threading are built for one thread
-python tests/vm_jit_test.py --shvm SHVM             # the VM's JIT at the edges of its stencils, SHVM built by runtime/vm/build.py --jit (docs/design/jit.md); not in the CI
+python tests/vm_jit_test.py [--shvm SHVM]           # the VM's JIT at the edges of its stencils (docs/design/jit.md); SNAKEHEAD_VM_JIT=1 runs vm_test with every function compiled
 python -m unittest discover -s tests/cpython-compat         # the support package
 python tools/unicode_tables.py --check              # the Unicode tables are what CPython 3.14 gives
 ```

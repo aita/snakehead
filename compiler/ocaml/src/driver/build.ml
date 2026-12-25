@@ -159,6 +159,7 @@ let interface_cstdint (i : Cppgen.Cpp.file) text =
    checked and analysed already (read back from its JSON, Hirjson.Read). *)
 let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(header_hosts = false) ?(split_members = true) file : generated =
   let p = match program with Some p -> p | None -> Semantic.Front.load_program ~project file in
+  Semantic.Loading.refuse_compiled p;
   check_cycle_reads ();
   ignore (Opt.run p);
   if not modules then check_no_module_hosts project p else if not header_hosts || project.runner <> None || project.main <> None then check_header_hosts_in_modules p;
@@ -214,8 +215,8 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
            ~cycles:(List.map (fun (u, ms) -> (u, ms, closure u)) cycles)
            (List.map (fun ((m : Hir.module_), out, imports) -> (m, out, imports, closure m.mod_name)) lowered))) !Tree_dump.path;
   (* What an interface unit's declarations read: every name from another module is written fully
-     qualified (Cnames.qualify, "::snk::m::"), so an import whose namespace the interface's text
-     does not name is one only its bodies use. Leaving it to the implementation unit is safe by
+     qualified (Cnames.qualify, "::snk::m::"; a package's own shorter, Cppgen.Spelling), so an
+     import whose namespace the interface's text does not name is one only its bodies use. Leaving it to the implementation unit is safe by
      construction and breaks the serial chain of interface BMIs (COMPILER.md "Build speed"). The
      module is still initialised in the same order: the generated code calls each imported
      module's snk_h_init itself; C++ import declarations only carry names. *)
@@ -223,16 +224,17 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
     match List.assoc_opt n cycles with
     | Some ms -> List.map (fun (m : Hir.module_) -> Hir.namespace_of m.mod_name) ms
     | None -> [ Hir.namespace_of n ] in
-  let uses_namespace text ns =
-    try ignore (Str.search_forward (Str.regexp_string ("::" ^ ns ^ "::")) text 0); true
-    with Not_found -> false in
   let interface_imports ~unit ~text imports =
     List.filter (fun n ->
         (not (List.mem n names)) || n = unit
-        || List.exists (uses_namespace text) (unit_namespaces n)) imports in
+        || List.exists (Cppgen.Spelling.mentions ~within:(unit_namespaces unit) text) (unit_namespaces n)) imports in
   let interface_imports_of : (string, string list) Hashtbl.t = Hashtbl.create 64 in
   let record_interface_imports unit imports =
     Hashtbl.replace interface_imports_of unit (List.filter (fun n -> List.mem n names) imports) in
+  (* each module's short names, in its header and in its source (Cppgen.Spelling) *)
+  let spelled = List.map (fun ((m : Hir.module_), (out : Lowering.Decls.output), _) ->
+      (m.mod_name, Cppgen.Spelling.module_of ~ns:(Hir.namespace_of m.mod_name) out.cppm)) lowered in
+  let named (m : Hir.module_) files = Cppgen.Spelling.give (List.map snd spelled) (List.assoc m.mod_name spelled) files in
   let outs = List.map (fun ((m : Hir.module_), (out : Lowering.Decls.output), imports) ->
       Syntax.Timing.phase ~m:m.mod_name "emit" @@ fun () ->
       (* the module form, or the header and the source with their own records *)
@@ -242,7 +244,7 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
         | None when modules ->
           (* the interface unit (the declarations) and the implementation unit (the bodies): an
              edit of a body changes the implementation unit alone, which no importer reads *)
-          let i, c = Cppgen.Split.split_module ~templates:split_members out.cppm in
+          let i, c = named m (Cppgen.Split.split_module ~templates:split_members out.cppm) in
           let it0, ir0 = Cppgen.Emit.file i in
           let needed = interface_imports ~unit:m.mod_name ~text:it0 i.imports in
           let slim = interface_cstdint { i with imports = needed } it0 in
@@ -255,6 +257,7 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
         | None ->
           let h, c = Cppgen.Split.split ~members:split_members out.cppm ~header_name:(m.mod_name ^ ".hpp")
               ~imports:(List.map (fun i -> i ^ ".hpp") imports) ~closure:(closure m.mod_name) in
+          let h, c = named m (h, c) in
           let h = with_cstdint h in
           let ht, hr = Cppgen.Emit.file h and ct, cr = Cppgen.Emit.file c in
           ([ (m.mod_name ^ ".hpp", ht, hr); (m.mod_name ^ ".cpp", ct, cr) ], None)
@@ -262,7 +265,7 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
           (* a module of an import cycle: its declarations go to the cycle's unit, its
              implementation unit belongs to that unit *)
           let ms = members_of u in
-          let i, c = Cppgen.Split.split_module ~templates:true out.cppm in
+          let i, c = named m (Cppgen.Split.split_module ~templates:true out.cppm) in
           let c = { c with module_name = Some u; imports = List.filter (fun x -> not (List.mem x ms) && x <> u) c.imports } in
           let ct, cr = Cppgen.Emit.file ~implementation:true c in
           ([ (impl_file m.mod_name, ct, cr) ], Some i)
@@ -270,6 +273,7 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
           let ms = members_of u in
           let h, c = Cppgen.Split.split ~members:true out.cppm ~header_name:(u ^ ".hpp")
               ~imports:(List.filter_map (fun i -> if List.mem i ms then None else Some (i ^ ".hpp")) imports) ~closure:(closure u) in
+          let h, c = named m (h, c) in
           let h = with_cstdint h in
           let ct, cr = Cppgen.Emit.file c in
           ([ (m.mod_name ^ ".cpp", ct, cr) ], Some h) in

@@ -19,176 +19,148 @@ import ipaddress;
 
 namespace snk::std_ipaddress {
 
+namespace py = snakehead;
+using py::Int, py::Optional, py::ValueError, py::bytes, py::dict, py::list, py::none, py::set,
+        py::str;
+
+constexpr const char* snk_file_ = "std_ipaddress.py";
+
 // L11: def flags(a: IPv4Address | IPv6Address) -> None:
 void flags(std::variant<::snk::ipaddress::IPv4Address*, ::snk::ipaddress::IPv6Address*> a)
 {
-    static constexpr snakehead::Function fn_{"flags", "std_ipaddress.py", 11};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    // L12: print(a.is_private, a.is_global, a.is_multicast, a.is_reserved, a.is_loopback, a.is_link_local, a.is_unspecified)
-    bool value_1;
-    SNK_ROOTS(depth_.context(), decltype(a));
-    snakehead::shadow::root<0>(snk_roots_, a);
+    SNK_DEF("flags", 11, void);
+
+    // L12: print(a.is_private, a.is_global, a.is_multicast, a.is_reserved, a.is_loopback,
+    //         a.is_link_local, a.is_unspecified)
+    bool value_1;  SNK_ROOTS(a);
     if (a.index() == 0) {
-        bool is_private_1 = (*std::get_if<0>(&a))->is_private();
-        snakehead::shadow::root<0>(snk_roots_, a);
-        SNK_CHECK(12);
-        snakehead::shadow::safe_point();
+        bool is_private_1 = (*std::get_if<0>(&a))->is_private();  SNK_CHECK_GC(12);
         value_1 = is_private_1;
     } else {
-        bool is_private_2 = (*std::get_if<1>(&a))->is_private();
-        snakehead::shadow::root<0>(snk_roots_, a);
-        SNK_CHECK(12);
-        snakehead::shadow::safe_point();
+        bool is_private_2 = (*std::get_if<1>(&a))->is_private();  SNK_CHECK_GC(12);
         value_1 = is_private_2;
     }
     bool value_2;
     if (a.index() == 0) {
-        bool is_global_1 = (*std::get_if<0>(&a))->is_global();
-        snakehead::shadow::root<0>(snk_roots_, a);
-        SNK_CHECK(12);
-        snakehead::shadow::safe_point();
+        bool is_global_1 = (*std::get_if<0>(&a))->is_global();  SNK_CHECK_GC(12);
         value_2 = is_global_1;
     } else {
-        bool is_global_2 = (*std::get_if<1>(&a))->is_global();
-        snakehead::shadow::root<0>(snk_roots_, a);
-        SNK_CHECK(12);
-        snakehead::shadow::safe_point();
+        bool is_global_2 = (*std::get_if<1>(&a))->is_global();  SNK_CHECK_GC(12);
         value_2 = is_global_2;
     }
     bool value_3;
     if (a.index() == 0) {
-        value_3 = (*std::get_if<0>(&a))->is_multicast();
-        snakehead::shadow::root<0>(snk_roots_, a);
-        snakehead::shadow::safe_point();
+        value_3 = (*std::get_if<0>(&a))->is_multicast();  SNK_GC();
     } else {
-        bool is_multicast_1 = (*std::get_if<1>(&a))->is_multicast();
-        snakehead::shadow::root<0>(snk_roots_, a);
-        SNK_CHECK(12);
-        snakehead::shadow::safe_point();
+        bool is_multicast_1 = (*std::get_if<1>(&a))->is_multicast();  SNK_CHECK_GC(12);
         value_3 = is_multicast_1;
     }
     bool value_4;
     if (a.index() == 0) {
-        value_4 = (*std::get_if<0>(&a))->is_reserved();
-        snakehead::shadow::root<0>(snk_roots_, a);
-        snakehead::shadow::safe_point();
+        value_4 = (*std::get_if<0>(&a))->is_reserved();  SNK_GC();
     } else {
-        bool is_reserved_1 = (*std::get_if<1>(&a))->is_reserved();
-        snakehead::shadow::root<0>(snk_roots_, a);
-        SNK_CHECK(12);
-        snakehead::shadow::safe_point();
+        bool is_reserved_1 = (*std::get_if<1>(&a))->is_reserved();  SNK_CHECK_GC(12);
         value_4 = is_reserved_1;
     }
     bool value_5;
     if (a.index() == 0) {
-        value_5 = (*std::get_if<0>(&a))->is_loopback();
-        snakehead::shadow::root<0>(snk_roots_, a);
-        snakehead::shadow::safe_point();
+        value_5 = (*std::get_if<0>(&a))->is_loopback();  SNK_GC();
     } else {
-        bool is_loopback_1 = (*std::get_if<1>(&a))->is_loopback();
-        snakehead::shadow::root<0>(snk_roots_, a);
-        SNK_CHECK(12);
-        snakehead::shadow::safe_point();
+        bool is_loopback_1 = (*std::get_if<1>(&a))->is_loopback();  SNK_CHECK_GC(12);
         value_5 = is_loopback_1;
     }
     bool value_6;
     if (a.index() == 0) {
-        value_6 = (*std::get_if<0>(&a))->is_link_local();
-        snakehead::shadow::root<0>(snk_roots_, a);
-        snakehead::shadow::safe_point();
+        value_6 = (*std::get_if<0>(&a))->is_link_local();  SNK_GC();
     } else {
-        bool is_link_local_1 = (*std::get_if<1>(&a))->is_link_local();
-        snakehead::shadow::root<0>(snk_roots_, a);
-        SNK_CHECK(12);
-        snakehead::shadow::safe_point();
+        bool is_link_local_1 = (*std::get_if<1>(&a))->is_link_local();  SNK_CHECK_GC(12);
         value_6 = is_link_local_1;
     }
     bool value_7;
     if (a.index() == 0) {
-        value_7 = (*std::get_if<0>(&a))->is_unspecified();
-        snakehead::shadow::root<0>(snk_roots_, a);
-        snakehead::shadow::safe_point();
+        value_7 = (*std::get_if<0>(&a))->is_unspecified();  SNK_GC();
     } else {
-        bool is_unspecified_1 = (*std::get_if<1>(&a))->is_unspecified();
-        snakehead::shadow::root<0>(snk_roots_, a);
-        SNK_CHECK(12);
-        snakehead::shadow::safe_point();
+        bool is_unspecified_1 = (*std::get_if<1>(&a))->is_unspecified();  SNK_CHECK_GC(12);
         value_7 = is_unspecified_1;
     }
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::print(value_1, value_2, value_3, value_4, value_5, value_6, value_7);
-    snakehead::shadow::safe_point();
+            SNK_DROP(a);
+    py::print(value_1, value_2, value_3, value_4, value_5, value_6, value_7);  SNK_GC();
 }
 
 // std_ipaddress.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "std_ipaddress.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<::snk::ipaddress::IPv4Address>,
-              snakehead::stack<::snk::ipaddress::IPv4Address>,
-              snakehead::stack<::snk::ipaddress::IPv4Address>,
-              snakehead::stack<::snk::ipaddress::IPv4Address>,
-              snakehead::stack<::snk::ipaddress::IPv4Address>,
-              snakehead::stack<::snk::ipaddress::IPv4Address>,
-              snakehead::stack<::snk::ipaddress::IPv4Address>,
-              snakehead::stack<::snk::ipaddress::IPv4Address>,
-              snakehead::stack<::snk::ipaddress::IPv4Address>, snakehead::shadow::ErasedWide,
-              snakehead::str, snakehead::str, ::snk::ipaddress::IPv4Address*,
-              ::snk::ipaddress::IPv4Address*, snakehead::str, snakehead::Int, snakehead::Int,
-              ::snk::ipaddress::IPv4Address*, snakehead::bytes, ::snk::ipaddress::IPv4Address*,
-              snakehead::str, ::snk::ipaddress::IPv4Address*, ::snk::ipaddress::IPv6Address*,
-              snakehead::str, ::snk::ipaddress::IPv4Address*, ::snk::ipaddress::IPv4Address*,
-              ::snk::ipaddress::IPv4Address*, snakehead::bytes, ::snk::ipaddress::IPv4Address*,
-              ::snk::ipaddress::IPv4Address*, snakehead::shadow::ErasedWide, snakehead::str,
-              snakehead::str, ::snk::ipaddress::IPv6Address*, ::snk::ipaddress::IPv6Address*,
-              snakehead::str, snakehead::Int, ::snk::ipaddress::IPv6Address*, snakehead::bytes,
-              ::snk::ipaddress::IPv6Address*, snakehead::str, std::variant<snakehead::str,
-              std::monostate>, snakehead::str, ::snk::ipaddress::IPv6Address*,
-              ::snk::ipaddress::IPv6Address*, ::snk::ipaddress::IPv4Address*,
-              ::snk::ipaddress::IPv6Address*, ::snk::ipaddress::IPv4Address*,
-              ::snk::ipaddress::IPv6Address*, std::variant<std::pair<::snk::ipaddress::IPv4Address*,
-              ::snk::ipaddress::IPv4Address*>, std::monostate>, ::snk::ipaddress::IPv6Address*,
-              ::snk::ipaddress::IPv6Address*, ::snk::ipaddress::IPv6Address*, snakehead::str,
-              ::snk::ipaddress::IPv6Address*, ::snk::ipaddress::IPv4Address*,
-              ::snk::ipaddress::IPv4Address*, ::snk::ipaddress::BaseAddress_*,
-              ::snk::ipaddress::IPv4Address*, ::snk::ipaddress::BaseAddress_*,
-              ::snk::ipaddress::IPv6Address*, ::snk::ipaddress::IPv6Address*,
-              ::snk::ipaddress::BaseAddress_*, snakehead::str, snakehead::str, snakehead::str,
-              snakehead::str, ::snk::ipaddress::IPv4Address*, ::snk::ipaddress::IPv4Address*,
-              ::snk::ipaddress::IPv4Address*, snakehead::Int, ::snk::ipaddress::IPv4Address*,
-              ::snk::ipaddress::IPv6Address*, snakehead::dict<::snk::ipaddress::IPv6Address*,
-              snakehead::str>, ::snk::ipaddress::IPv6Address*, snakehead::str,
-              snakehead::shadow::ErasedWide, snakehead::str, snakehead::shadow::ErasedWide,
-              snakehead::Int, snakehead::Int, snakehead::str, snakehead::str,
-              ::snk::ipaddress::IPv4Address*, snakehead::str, ::snk::ipaddress::IPv6Address*,
-              snakehead::str, std::variant<::snk::ipaddress::IPv4Address*,
-              ::snk::ipaddress::IPv6Address*>, snakehead::shadow::ErasedWide, snakehead::Int,
-              snakehead::Int, ::snk::ipaddress::IPv4Address*);
-    snakehead::stack<::snk::ipaddress::IPv4Address> ipv4address_obj;
-    snakehead::shadow::root<0>(snk_roots_, ipv4address_obj);
-    snakehead::stack<::snk::ipaddress::IPv4Address> ipv4address_obj_1;
-    snakehead::shadow::root<1>(snk_roots_, ipv4address_obj_1);
-    snakehead::stack<::snk::ipaddress::IPv4Address> ipv4address_obj_2;
-    snakehead::shadow::root<2>(snk_roots_, ipv4address_obj_2);
-    snakehead::stack<::snk::ipaddress::IPv4Address> ipv4address_obj_3;
-    snakehead::shadow::root<3>(snk_roots_, ipv4address_obj_3);
-    snakehead::stack<::snk::ipaddress::IPv4Address> ipv4address_obj_4;
-    snakehead::shadow::root<4>(snk_roots_, ipv4address_obj_4);
-    snakehead::stack<::snk::ipaddress::IPv4Address> ipv4address_obj_5;
-    snakehead::shadow::root<5>(snk_roots_, ipv4address_obj_5);
-    snakehead::stack<::snk::ipaddress::IPv4Address> ipv4address_obj_6;
-    snakehead::shadow::root<6>(snk_roots_, ipv4address_obj_6);
-    snakehead::stack<::snk::ipaddress::IPv4Address> ipv4address_obj_7;
-    snakehead::shadow::root<7>(snk_roots_, ipv4address_obj_7);
-    snakehead::stack<::snk::ipaddress::IPv4Address> ipv4address_obj_8;
-    snakehead::shadow::root<8>(snk_roots_, ipv4address_obj_8);
-    ::snk::ipaddress::snk_h_init();
-    snakehead::shadow::safe_point();
-    ::snk::std_ipaddress::FOURS = snakehead::stored_global<snakehead::list<snakehead::str>>([] {
-        static constexpr snakehead::TextRow snk_rows_[] = {
+    SNK_DEF("<module>", 1, void);
+    SNK_ROOTS_GROUPS(((py::stack<::snk::ipaddress::IPv4Address>) ipv4address_obj,
+            (py::stack<::snk::ipaddress::IPv4Address>) ipv4address_obj_1,
+            (py::stack<::snk::ipaddress::IPv4Address>) ipv4address_obj_2,
+            (py::stack<::snk::ipaddress::IPv4Address>) ipv4address_obj_3,
+            (py::stack<::snk::ipaddress::IPv4Address>) ipv4address_obj_4,
+            (py::stack<::snk::ipaddress::IPv4Address>) ipv4address_obj_5,
+            (py::stack<::snk::ipaddress::IPv4Address>) ipv4address_obj_6,
+            (py::stack<::snk::ipaddress::IPv4Address>) ipv4address_obj_7,
+            (py::stack<::snk::ipaddress::IPv4Address>) ipv4address_obj_8,
+            (py::shadow::ErasedWide) held, (str) text_item_1, (str) text_1,
+            (::snk::ipaddress::IPv4Address*) print_arg0, (::snk::ipaddress::IPv4Address*) four_2,
+            (str) print_arg1, (Int) print_arg2, (Int) print_arg3,
+            (::snk::ipaddress::IPv4Address*) four_5, (bytes) print_arg4,
+            (::snk::ipaddress::IPv4Address*) four_6, (str) print_arg5,
+            (::snk::ipaddress::IPv4Address*) four_7, (::snk::ipaddress::IPv6Address*) print_arg6,
+            (str) print_text0, (::snk::ipaddress::IPv4Address*) four_8,
+            (::snk::ipaddress::IPv4Address*) four_9, (::snk::ipaddress::IPv4Address*) four_10,
+            (bytes) packed_1, (::snk::ipaddress::IPv4Address*) part_ordered,
+            (::snk::ipaddress::IPv4Address*) part_ordered_2, (py::shadow::ErasedWide) held_2,
+            (str) text_item_2, (str) text_2, (::snk::ipaddress::IPv6Address*) print_arg0_2,
+            (::snk::ipaddress::IPv6Address*) six_2, (str) print_arg1_2, (Int) print_arg2_2,
+            (::snk::ipaddress::IPv6Address*) six_4, (bytes) print_arg3_2,
+            (::snk::ipaddress::IPv6Address*) six_5, (str) print_arg4_2,
+            (Optional<str>) print_arg5_2, (str) print_text0_2,
+            (::snk::ipaddress::IPv6Address*) six_7, (::snk::ipaddress::IPv6Address*) six_8,
+            (::snk::ipaddress::IPv4Address*) ipv4_mapped_1, (::snk::ipaddress::IPv6Address*) six_9,
+            (::snk::ipaddress::IPv4Address*) sixtofour_1, (::snk::ipaddress::IPv6Address*) six_10,
+            (
+            Optional<std::pair<::snk::ipaddress::IPv4Address*,
+            ::snk::ipaddress::IPv4Address*>>) teredo_1, (::snk::ipaddress::IPv6Address*) six_11,
+            (::snk::ipaddress::IPv6Address*) six_12, (::snk::ipaddress::IPv6Address*) six_13,
+            (str) exploded_1, (::snk::ipaddress::IPv6Address*) six_14,
+            (::snk::ipaddress::IPv4Address*) print_arg0_3,
+            (::snk::ipaddress::IPv4Address*) ipv4address_3,
+            (::snk::ipaddress::BaseAddress_*) print_arg1_3,
+            (::snk::ipaddress::IPv4Address*) ipv4address_4,
+            (::snk::ipaddress::BaseAddress_*) print_arg2_3,
+            (::snk::ipaddress::IPv6Address*) print_arg3_3,
+            (::snk::ipaddress::IPv6Address*) ipv6address_2,
+            (::snk::ipaddress::BaseAddress_*) print_arg4_3, (str) print_text0_3),
+            ((str) print_text1, (str) print_text2, (str) print_text3,
+            (::snk::ipaddress::IPv4Address*) ipv4address_5,
+            (::snk::ipaddress::IPv4Address*) ipv4address_6,
+            (::snk::ipaddress::IPv4Address*) ipv4address_7, (Int) tmp_2,
+            (::snk::ipaddress::IPv4Address*) ipv4address_8,
+            (::snk::ipaddress::IPv6Address*) ipv6address_3,
+            (dict<::snk::ipaddress::IPv6Address*, str>) tmp_4,
+            (::snk::ipaddress::IPv6Address*) ipv6address_4, (str) item_1,
+            (py::shadow::ErasedWide) held_3, (str) text_item_3, (py::shadow::ErasedWide) held_4,
+            (Int) which_item_1, (Int) which_1, (str) value_1, (str) text_3,
+            (::snk::ipaddress::IPv4Address*) ipv4address_9, (str) text_4,
+            (::snk::ipaddress::IPv6Address*) ipv6address_5, (str) text_5,
+            (
+            std::variant<::snk::ipaddress::IPv4Address*,
+            ::snk::ipaddress::IPv6Address*>) ip_address_1, (py::shadow::ErasedWide) held_5,
+            (Int) n_item_1, (Int) n_1, (::snk::ipaddress::IPv4Address*) ipv4address_10));
+
+    py::stack<::snk::ipaddress::IPv4Address> ipv4address_obj;  SNK_KEEP(ipv4address_obj);
+    py::stack<::snk::ipaddress::IPv4Address> ipv4address_obj_1;  SNK_KEEP(ipv4address_obj_1);
+    py::stack<::snk::ipaddress::IPv4Address> ipv4address_obj_2;  SNK_KEEP(ipv4address_obj_2);
+    py::stack<::snk::ipaddress::IPv4Address> ipv4address_obj_3;  SNK_KEEP(ipv4address_obj_3);
+    py::stack<::snk::ipaddress::IPv4Address> ipv4address_obj_4;  SNK_KEEP(ipv4address_obj_4);
+    py::stack<::snk::ipaddress::IPv4Address> ipv4address_obj_5;  SNK_KEEP(ipv4address_obj_5);
+    py::stack<::snk::ipaddress::IPv4Address> ipv4address_obj_6;  SNK_KEEP(ipv4address_obj_6);
+    py::stack<::snk::ipaddress::IPv4Address> ipv4address_obj_7;  SNK_KEEP(ipv4address_obj_7);
+    py::stack<::snk::ipaddress::IPv4Address> ipv4address_obj_8;  SNK_KEEP(ipv4address_obj_8);
+    ::snk::ipaddress::snk_h_init();  SNK_GC();
+
+    std_ipaddress::FOURS = py::stored_global<list<str>>([] {
+        static constexpr py::TextRow snk_rows_[] = {
             "127.0.0.1",
             "10.1.2.3",
             "8.8.8.8",
@@ -200,10 +172,10 @@ void snk_h_top()
             "240.1.2.3",
             "255.255.255.255",
         };
-        return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+        return py::of_rows<list<str>>(snk_rows_);
     }());
-    ::snk::std_ipaddress::SIXES = snakehead::stored_global<snakehead::list<snakehead::str>>([] {
-        static constexpr snakehead::TextRow snk_rows_[] = {
+    std_ipaddress::SIXES = py::stored_global<list<str>>([] {
+        static constexpr py::TextRow snk_rows_[] = {
             "::",
             "::1",
             "fe80::1%eth0",
@@ -217,442 +189,270 @@ void snk_h_top()
             "1:2:3:4:5:6:7:8",
             "fec0::",
         };
-        return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+        return py::of_rows<list<str>>(snk_rows_);
     }());
+
     {
-        auto&& snk_held_6 = ::snk::std_ipaddress::FOURS;
-        snakehead::shadow::root<9>(snk_roots_, snk_held_6);
-        for (snakehead::str text_item_1 : snk_held_6) {
-            snakehead::shadow::root<10>(snk_roots_, text_item_1);
-            snakehead::shadow::safe_point();
-            ::snk::std_ipaddress::text = text_item_1;
-            SNK_SAFEPOINT(15);
-            ::snk::std_ipaddress::snk_h_set_text = true;
+        auto&& held = std_ipaddress::FOURS;  SNK_KEEP(held);
+
+        for (str text_item_1 : held) {  SNK_KEEP(text_item_1); SNK_GC();
+            std_ipaddress::text = text_item_1;  SNK_POLL(15);
+
+
+            std_ipaddress::snk_h_set_text = true;
             // L16: four = IPv4Address(text)
-            snakehead::str text_1 = ::snk::std_ipaddress::text;
-            snakehead::shadow::root<11>(snk_roots_, text_1);
-            ::snk::ipaddress::IPv4Address* ipv4address_1 = snakehead::init_rooted(snakehead::make<::snk::ipaddress::IPv4Address>(),
-                                                                                  std::variant<snakehead::bytes,
-                                                                                  snakehead::Int,
-                                                                                  snakehead::str>{std::in_place_index<2>, text_1});
-            snakehead::shadow::unroot<11>(snk_roots_);
-            SNK_CHECK(16);
-            ::snk::std_ipaddress::four = snakehead::stored_global<::snk::ipaddress::IPv4Address*>(ipv4address_1);
-            SNK_CHECK(16);
-            ::snk::std_ipaddress::snk_h_set_four = true;
-            // L17: print(four, repr(four), four.version, four.max_prefixlen, four.packed, four.reverse_pointer, four.ipv6_mapped)
-            // L17: print(four, repr(four), four.version, four.max_prefixlen, four.packed, four.reverse_pointer, four.ipv6_mapped)
-            ::snk::ipaddress::IPv4Address* four_1 = ::snk::std_ipaddress::four;
-            ::snk::ipaddress::IPv4Address* snk_h_print_arg0_17_4 = four_1;
-            snakehead::shadow::root<12>(snk_roots_, snk_h_print_arg0_17_4);
-            // L17: print(four, repr(four), four.version, four.max_prefixlen, four.packed, four.reverse_pointer, four.ipv6_mapped)
-            ::snk::ipaddress::IPv4Address* four_2 = ::snk::std_ipaddress::four;
-            snakehead::shadow::root<13>(snk_roots_, four_2);
-            snakehead::str snk_h_print_arg1_17_4 = snakehead::str(repr_text(four_2));
-            snakehead::shadow::root<14>(snk_roots_, snk_h_print_arg1_17_4);
-            snakehead::shadow::root<13>(snk_roots_, four_2);
-            snakehead::shadow::unroot<13>(snk_roots_);
-            SNK_CHECK(17);
-            // L17: print(four, repr(four), four.version, four.max_prefixlen, four.packed, four.reverse_pointer, four.ipv6_mapped)
-            ::snk::ipaddress::IPv4Address* four_3 = ::snk::std_ipaddress::four;
-            snakehead::Int snk_h_print_arg2_17_4 = four_3->version();
-            snakehead::shadow::root<15>(snk_roots_, snk_h_print_arg2_17_4);
-            // L17: print(four, repr(four), four.version, four.max_prefixlen, four.packed, four.reverse_pointer, four.ipv6_mapped)
-            ::snk::ipaddress::IPv4Address* four_4 = ::snk::std_ipaddress::four;
-            snakehead::Int snk_h_print_arg3_17_4 = four_4->max_prefixlen();
-            snakehead::shadow::root<16>(snk_roots_, snk_h_print_arg3_17_4);
-            // L17: print(four, repr(four), four.version, four.max_prefixlen, four.packed, four.reverse_pointer, four.ipv6_mapped)
-            ::snk::ipaddress::IPv4Address* four_5 = ::snk::std_ipaddress::four;
-            snakehead::shadow::root<17>(snk_roots_, four_5);
-            snakehead::bytes snk_h_print_arg4_17_4 = four_5->packed();
-            snakehead::shadow::root<18>(snk_roots_, snk_h_print_arg4_17_4);
-            snakehead::shadow::unroot<17>(snk_roots_);
-            SNK_CHECK(17);
-            // L17: print(four, repr(four), four.version, four.max_prefixlen, four.packed, four.reverse_pointer, four.ipv6_mapped)
-            ::snk::ipaddress::IPv4Address* four_6 = ::snk::std_ipaddress::four;
-            snakehead::shadow::root<19>(snk_roots_, four_6);
-            snakehead::str snk_h_print_arg5_17_4 = four_6->reverse_pointer();
-            snakehead::shadow::root<20>(snk_roots_, snk_h_print_arg5_17_4);
-            snakehead::shadow::unroot<19>(snk_roots_);
-            SNK_CHECK(17);
-            // L17: print(four, repr(four), four.version, four.max_prefixlen, four.packed, four.reverse_pointer, four.ipv6_mapped)
-            ::snk::ipaddress::IPv4Address* four_7 = ::snk::std_ipaddress::four;
-            snakehead::shadow::root<21>(snk_roots_, four_7);
-            ::snk::ipaddress::IPv6Address* snk_h_print_arg6_17_4 = four_7->ipv6_mapped();
-            snakehead::shadow::root<22>(snk_roots_, snk_h_print_arg6_17_4);
-            snakehead::shadow::unroot<21>(snk_roots_);
-            SNK_CHECK(17);
-            snakehead::str snk_h_print_text0_17_4 = snk_h_print_arg0_17_4->str_();
-            snakehead::shadow::root<23>(snk_roots_, snk_h_print_text0_17_4);
-            snakehead::shadow::unroot<12>(snk_roots_);
-            SNK_CHECK(17);
-            snakehead::str snk_h_print_text6_17_4 = snk_h_print_arg6_17_4->str_();
-            snakehead::shadow::unroot<22>(snk_roots_);
-            SNK_CHECK(17);
-            snakehead::print(snk_h_print_text0_17_4, snk_h_print_arg1_17_4, snk_h_print_arg2_17_4,
-                             snk_h_print_arg3_17_4, snk_h_print_arg4_17_4, snk_h_print_arg5_17_4,
-                             snk_h_print_text6_17_4);
-            snakehead::shadow::root<14>(snk_roots_, snk_h_print_arg1_17_4);
-            snakehead::shadow::root<15>(snk_roots_, snk_h_print_arg2_17_4);
-            snakehead::shadow::root<16>(snk_roots_, snk_h_print_arg3_17_4);
-            snakehead::shadow::root<18>(snk_roots_, snk_h_print_arg4_17_4);
-            snakehead::shadow::root<20>(snk_roots_, snk_h_print_arg5_17_4);
-            snakehead::shadow::root<23>(snk_roots_, snk_h_print_text0_17_4);
-            snakehead::shadow::unroot<14>(snk_roots_);
-            snakehead::shadow::unroot<18>(snk_roots_);
-            snakehead::shadow::unroot<20>(snk_roots_);
-            snakehead::shadow::unroot<23>(snk_roots_);
-            SNK_CHECK(17);
+            str text_1 = std_ipaddress::text;  SNK_KEEP(text_1);
+            ::snk::ipaddress::IPv4Address* ipv4address_1 =
+                    py::init_rooted(py::make<::snk::ipaddress::IPv4Address>(),
+                    std::variant<bytes, Int, str>{std::in_place_index<2>, text_1});
+                    SNK_DROP(text_1); SNK_CHECK(16);
+            std_ipaddress::four = py::stored_global<::snk::ipaddress::IPv4Address*>(ipv4address_1);
+                    SNK_CHECK(16);
+            std_ipaddress::snk_h_set_four = true;
+            // L17: print(four, repr(four), four.version, four.max_prefixlen, four.packed,
+            //         four.reverse_pointer, four.ipv6_mapped)
+            // L17: print(four, repr(four), four.version, four.max_prefixlen, four.packed,
+            //         four.reverse_pointer, four.ipv6_mapped)
+            ::snk::ipaddress::IPv4Address* four_1 = std_ipaddress::four;
+            ::snk::ipaddress::IPv4Address* print_arg0 = four_1;  SNK_KEEP(print_arg0);
+            // L17: print(four, repr(four), four.version, four.max_prefixlen, four.packed,
+            //         four.reverse_pointer, four.ipv6_mapped)
+            ::snk::ipaddress::IPv4Address* four_2 = std_ipaddress::four;  SNK_KEEP(four_2);
+            str print_arg1 = str(repr_text(four_2));
+                    SNK_KEEP(print_arg1); SNK_DROP(four_2); SNK_CHECK(17);
+            // L17: print(four, repr(four), four.version, four.max_prefixlen, four.packed,
+            //         four.reverse_pointer, four.ipv6_mapped)
+            ::snk::ipaddress::IPv4Address* four_3 = std_ipaddress::four;
+            Int print_arg2 = four_3->version();  SNK_KEEP(print_arg2);
+            // L17: print(four, repr(four), four.version, four.max_prefixlen, four.packed,
+            //         four.reverse_pointer, four.ipv6_mapped)
+            ::snk::ipaddress::IPv4Address* four_4 = std_ipaddress::four;
+            Int print_arg3 = four_4->max_prefixlen();  SNK_KEEP(print_arg3);
+            // L17: print(four, repr(four), four.version, four.max_prefixlen, four.packed,
+            //         four.reverse_pointer, four.ipv6_mapped)
+            ::snk::ipaddress::IPv4Address* four_5 = std_ipaddress::four;  SNK_KEEP(four_5);
+            bytes print_arg4 = four_5->packed();
+                    SNK_KEEP(print_arg4); SNK_DROP(four_5); SNK_CHECK(17);
+            // L17: print(four, repr(four), four.version, four.max_prefixlen, four.packed,
+            //         four.reverse_pointer, four.ipv6_mapped)
+            ::snk::ipaddress::IPv4Address* four_6 = std_ipaddress::four;  SNK_KEEP(four_6);
+            str print_arg5 = four_6->reverse_pointer();
+                    SNK_KEEP(print_arg5); SNK_DROP(four_6); SNK_CHECK(17);
+            // L17: print(four, repr(four), four.version, four.max_prefixlen, four.packed,
+            //         four.reverse_pointer, four.ipv6_mapped)
+            ::snk::ipaddress::IPv4Address* four_7 = std_ipaddress::four;  SNK_KEEP(four_7);
+            ::snk::ipaddress::IPv6Address* print_arg6 = four_7->ipv6_mapped();
+                    SNK_KEEP(print_arg6); SNK_DROP(four_7); SNK_CHECK(17);
+            str print_text0 = print_arg0->str_();
+                    SNK_KEEP(print_text0); SNK_DROP(print_arg0); SNK_CHECK(17);
+            str print_text6 = print_arg6->str_();  SNK_DROP(print_arg6); SNK_CHECK(17);
+            py::print(print_text0, print_arg1, print_arg2, print_arg3, print_arg4, print_arg5,
+                    print_text6);
+                    SNK_DROP(print_arg1, print_arg4, print_arg5, print_text0); SNK_CHECK(17);
             // L18: flags(four)
-            ::snk::ipaddress::IPv4Address* four_8 = ::snk::std_ipaddress::four;
-            snakehead::shadow::root<24>(snk_roots_, four_8);
-            ::snk::std_ipaddress::flags(std::variant<::snk::ipaddress::IPv4Address*,
-                                        ::snk::ipaddress::IPv6Address*>{std::in_place_index<0>, four_8});
-            snakehead::shadow::unroot<24>(snk_roots_);
-            SNK_CHECK(18);
-            // L19: print(four == IPv4Address(four.packed), four < IPv4Address("128.0.0.0"), four >= IPv4Address("8.8.8.8"))
-            ::snk::ipaddress::IPv4Address* four_9 = ::snk::std_ipaddress::four;
-            snakehead::shadow::root<25>(snk_roots_, four_9);
-            ::snk::ipaddress::IPv4Address* four_10 = ::snk::std_ipaddress::four;
-            snakehead::shadow::root<26>(snk_roots_, four_10);
-            snakehead::bytes packed_1 = four_10->packed();
-            snakehead::shadow::root<27>(snk_roots_, packed_1);
-            snakehead::shadow::unroot<26>(snk_roots_);
-            SNK_CHECK(19);
-            ::snk::ipaddress::IPv4Address* ipv4address_2 = snakehead::init_rooted(ipv4address_obj.make(),
-                                                                                  std::variant<snakehead::bytes,
-                                                                                  snakehead::Int,
-                                                                                  snakehead::str>{std::in_place_index<0>, packed_1});
-            snakehead::shadow::unroot<27>(snk_roots_);
-            SNK_CHECK(19);
-            bool eq_1 = four_9->eq_(ipv4address_2);
-            snakehead::shadow::unroot<25>(snk_roots_);
-            SNK_CHECK(19);
-            // L19: four < IPv4Address("128.0.0.0"), four >= IPv4Address("8.8.8.8"))
-            ::snk::ipaddress::IPv4Address* four_11 = ::snk::std_ipaddress::four;
-            ::snk::ipaddress::IPv4Address* snk_h_part_ordered_19_44 = four_11;
-            snakehead::shadow::root<28>(snk_roots_, snk_h_part_ordered_19_44);
-            ::snk::ipaddress::IPv4Address* snk_h_part_ordered_with_19_44 = snakehead::init_rooted(ipv4address_obj_1.make(),
-                                                                                                  std::variant<snakehead::bytes,
-                                                                                                  snakehead::Int,
-                                                                                                  snakehead::str>{std::in_place_index<2>, "128.0.0.0"});
-            SNK_CHECK(19);
-            bool snk_h_part_order_19_44 = snk_h_part_ordered_19_44->snk_u_ZuZult_Zu(snk_h_part_ordered_with_19_44);
-            snakehead::shadow::unroot<28>(snk_roots_);
-            SNK_CHECK(19);
-            // L19: four >= IPv4Address("8.8.8.8"))
-            ::snk::ipaddress::IPv4Address* four_12 = ::snk::std_ipaddress::four;
-            ::snk::ipaddress::IPv4Address* snk_h_part_ordered_19_77 = four_12;
-            snakehead::shadow::root<29>(snk_roots_, snk_h_part_ordered_19_77);
-            ::snk::ipaddress::IPv4Address* snk_h_part_ordered_with_19_77 = snakehead::init_rooted(ipv4address_obj_2.make(),
-                                                                                                  std::variant<snakehead::bytes,
-                                                                                                  snakehead::Int,
-                                                                                                  snakehead::str>{std::in_place_index<2>, "8.8.8.8"});
-            SNK_CHECK(19);
-            bool snk_h_part_order_19_77 = snk_h_part_ordered_19_77->snk_u_ZuZuge_Zu(snk_h_part_ordered_with_19_77);
-            snakehead::shadow::unroot<29>(snk_roots_);
-            SNK_CHECK(19);
-            snakehead::print(eq_1, snk_h_part_order_19_44, snk_h_part_order_19_77);
+            ::snk::ipaddress::IPv4Address* four_8 = std_ipaddress::four;  SNK_KEEP(four_8);
+            std_ipaddress::flags(
+                    std::variant<::snk::ipaddress::IPv4Address*, ::snk::ipaddress::IPv6Address*>{
+                    std::in_place_index<0>, four_8});  SNK_DROP(four_8); SNK_CHECK(18);
+            // L19: print(four == IPv4Address(four.packed), four < IPv4Address("128.0.0.0"), four >=
+            //         IPv4Address("8.8.8.8"))
+            ::snk::ipaddress::IPv4Address* four_9 = std_ipaddress::four;  SNK_KEEP(four_9);
+            ::snk::ipaddress::IPv4Address* four_10 = std_ipaddress::four;  SNK_KEEP(four_10);
+            bytes packed_1 = four_10->packed();
+                    SNK_KEEP(packed_1); SNK_DROP(four_10); SNK_CHECK(19);
+            ::snk::ipaddress::IPv4Address* ipv4address_2 =
+                    py::init_rooted(ipv4address_obj.make(),
+                    std::variant<bytes, Int, str>{std::in_place_index<0>, packed_1});
+                    SNK_DROP(packed_1); SNK_CHECK(19);
+            bool eq_1 = four_9->eq_(ipv4address_2);  SNK_DROP(four_9); SNK_CHECK(19);
+            ::snk::ipaddress::IPv4Address* four_11 = std_ipaddress::four;
+            ::snk::ipaddress::IPv4Address* part_ordered = four_11;  SNK_KEEP(part_ordered);
+            ::snk::ipaddress::IPv4Address* part_ordered_with =
+                    py::init_rooted(ipv4address_obj_1.make(),
+                    std::variant<bytes, Int, str>{std::in_place_index<2>, "128.0.0.0"});
+                    SNK_CHECK(19);
+            bool part_order = part_ordered->snk_u_ZuZult_Zu(part_ordered_with);
+                    SNK_DROP(part_ordered); SNK_CHECK(19);
+            ::snk::ipaddress::IPv4Address* four_12 = std_ipaddress::four;
+            ::snk::ipaddress::IPv4Address* part_ordered_2 = four_12;  SNK_KEEP(part_ordered_2);
+            ::snk::ipaddress::IPv4Address* part_ordered_with_2 =
+                    py::init_rooted(ipv4address_obj_2.make(),
+                    std::variant<bytes, Int, str>{std::in_place_index<2>, "8.8.8.8"});
+                    SNK_CHECK(19);
+            bool part_order_2 = part_ordered_2->snk_u_ZuZuge_Zu(part_ordered_with_2);
+                    SNK_DROP(part_ordered_2); SNK_CHECK(19);
+            py::print(eq_1, part_order, part_order_2);
         }
     }
     {
-        auto&& snk_held_7 = ::snk::std_ipaddress::SIXES;
-        snakehead::shadow::root<30>(snk_roots_, snk_held_7);
-        for (snakehead::str text_item_2 : snk_held_7) {
-            snakehead::shadow::root<31>(snk_roots_, text_item_2);
-            snakehead::shadow::safe_point();
-            ::snk::std_ipaddress::text = text_item_2;
-            SNK_SAFEPOINT(20);
-            ::snk::std_ipaddress::snk_h_set_text = true;
+        auto&& held_2 = std_ipaddress::SIXES;  SNK_KEEP(held_2);
+        for (str text_item_2 : held_2) {  SNK_KEEP(text_item_2); SNK_GC();
+            std_ipaddress::text = text_item_2;  SNK_POLL(20);
+            std_ipaddress::snk_h_set_text = true;
             // L21: six = IPv6Address(text)
-            snakehead::str text_2 = ::snk::std_ipaddress::text;
-            snakehead::shadow::root<32>(snk_roots_, text_2);
-            ::snk::ipaddress::IPv6Address* ipv6address_1 = snakehead::init_rooted(snakehead::make<::snk::ipaddress::IPv6Address>(),
-                                                                                  std::variant<snakehead::bytes,
-                                                                                  snakehead::Int,
-                                                                                  snakehead::str>{std::in_place_index<2>, text_2});
-            snakehead::shadow::unroot<32>(snk_roots_);
-            SNK_CHECK(21);
-            ::snk::std_ipaddress::six = snakehead::stored_global<::snk::ipaddress::IPv6Address*>(ipv6address_1);
-            SNK_CHECK(21);
-            ::snk::std_ipaddress::snk_h_set_six = true;
+            str text_2 = std_ipaddress::text;  SNK_KEEP(text_2);
+            ::snk::ipaddress::IPv6Address* ipv6address_1 =
+                    py::init_rooted(py::make<::snk::ipaddress::IPv6Address>(),
+                    std::variant<bytes, Int, str>{std::in_place_index<2>, text_2});
+                    SNK_DROP(text_2); SNK_CHECK(21);
+            std_ipaddress::six = py::stored_global<::snk::ipaddress::IPv6Address*>(ipv6address_1);
+                    SNK_CHECK(21);
+            std_ipaddress::snk_h_set_six = true;
             // L22: print(six, repr(six), six.version, six.packed, six.compressed, six.scope_id)
             // L22: print(six, repr(six), six.version, six.packed, six.compressed, six.scope_id)
-            ::snk::ipaddress::IPv6Address* six_1 = ::snk::std_ipaddress::six;
-            ::snk::ipaddress::IPv6Address* snk_h_print_arg0_22_4 = six_1;
-            snakehead::shadow::root<33>(snk_roots_, snk_h_print_arg0_22_4);
+            ::snk::ipaddress::IPv6Address* six_1 = std_ipaddress::six;
+            ::snk::ipaddress::IPv6Address* print_arg0_2 = six_1;  SNK_KEEP(print_arg0_2);
             // L22: print(six, repr(six), six.version, six.packed, six.compressed, six.scope_id)
-            ::snk::ipaddress::IPv6Address* six_2 = ::snk::std_ipaddress::six;
-            snakehead::shadow::root<34>(snk_roots_, six_2);
-            snakehead::str snk_h_print_arg1_22_4 = snakehead::str(repr_text(six_2));
-            snakehead::shadow::root<35>(snk_roots_, snk_h_print_arg1_22_4);
-            snakehead::shadow::root<34>(snk_roots_, six_2);
-            snakehead::shadow::unroot<34>(snk_roots_);
-            SNK_CHECK(22);
+            ::snk::ipaddress::IPv6Address* six_2 = std_ipaddress::six;  SNK_KEEP(six_2);
+            str print_arg1_2 = str(repr_text(six_2));
+                    SNK_KEEP(print_arg1_2); SNK_DROP(six_2); SNK_CHECK(22);
             // L22: print(six, repr(six), six.version, six.packed, six.compressed, six.scope_id)
-            ::snk::ipaddress::IPv6Address* six_3 = ::snk::std_ipaddress::six;
-            snakehead::Int snk_h_print_arg2_22_4 = six_3->version();
-            snakehead::shadow::root<36>(snk_roots_, snk_h_print_arg2_22_4);
+            ::snk::ipaddress::IPv6Address* six_3 = std_ipaddress::six;
+            Int print_arg2_2 = six_3->version();  SNK_KEEP(print_arg2_2);
             // L22: print(six, repr(six), six.version, six.packed, six.compressed, six.scope_id)
-            ::snk::ipaddress::IPv6Address* six_4 = ::snk::std_ipaddress::six;
-            snakehead::shadow::root<37>(snk_roots_, six_4);
-            snakehead::bytes snk_h_print_arg3_22_4 = six_4->packed();
-            snakehead::shadow::root<38>(snk_roots_, snk_h_print_arg3_22_4);
-            snakehead::shadow::unroot<37>(snk_roots_);
-            SNK_CHECK(22);
+            ::snk::ipaddress::IPv6Address* six_4 = std_ipaddress::six;  SNK_KEEP(six_4);
+            bytes print_arg3_2 = six_4->packed();
+                    SNK_KEEP(print_arg3_2); SNK_DROP(six_4); SNK_CHECK(22);
             // L22: print(six, repr(six), six.version, six.packed, six.compressed, six.scope_id)
-            ::snk::ipaddress::IPv6Address* six_5 = ::snk::std_ipaddress::six;
-            snakehead::shadow::root<39>(snk_roots_, six_5);
-            snakehead::str snk_h_print_arg4_22_4 = six_5->compressed();
-            snakehead::shadow::root<40>(snk_roots_, snk_h_print_arg4_22_4);
-            snakehead::shadow::unroot<39>(snk_roots_);
-            SNK_CHECK(22);
+            ::snk::ipaddress::IPv6Address* six_5 = std_ipaddress::six;  SNK_KEEP(six_5);
+            str print_arg4_2 = six_5->compressed();
+                    SNK_KEEP(print_arg4_2); SNK_DROP(six_5); SNK_CHECK(22);
             // L22: print(six, repr(six), six.version, six.packed, six.compressed, six.scope_id)
-            ::snk::ipaddress::IPv6Address* six_6 = ::snk::std_ipaddress::six;
-            std::variant<snakehead::str, std::monostate> snk_h_print_arg5_22_4 = six_6->scope_id;
-            snakehead::shadow::root<41>(snk_roots_, snk_h_print_arg5_22_4);
-            snakehead::str snk_h_print_text0_22_4 = snk_h_print_arg0_22_4->str_();
-            snakehead::shadow::root<42>(snk_roots_, snk_h_print_text0_22_4);
-            snakehead::shadow::unroot<33>(snk_roots_);
-            SNK_CHECK(22);
-            snakehead::print(snk_h_print_text0_22_4, snk_h_print_arg1_22_4, snk_h_print_arg2_22_4,
-                             snk_h_print_arg3_22_4, snk_h_print_arg4_22_4,
-                             ::snk::std_ipaddress::union_text_(snk_h_print_arg5_22_4));
-            snakehead::shadow::root<35>(snk_roots_, snk_h_print_arg1_22_4);
-            snakehead::shadow::root<36>(snk_roots_, snk_h_print_arg2_22_4);
-            snakehead::shadow::root<38>(snk_roots_, snk_h_print_arg3_22_4);
-            snakehead::shadow::root<40>(snk_roots_, snk_h_print_arg4_22_4);
-            snakehead::shadow::root<42>(snk_roots_, snk_h_print_text0_22_4);
-            snakehead::shadow::unroot<35>(snk_roots_);
-            snakehead::shadow::unroot<38>(snk_roots_);
-            snakehead::shadow::unroot<40>(snk_roots_);
-            snakehead::shadow::unroot<41>(snk_roots_);
-            snakehead::shadow::unroot<42>(snk_roots_);
-            SNK_CHECK(22);
+            ::snk::ipaddress::IPv6Address* six_6 = std_ipaddress::six;
+            Optional<str> print_arg5_2 = six_6->scope_id;  SNK_KEEP(print_arg5_2);
+            str print_text0_2 = print_arg0_2->str_();
+                    SNK_KEEP(print_text0_2); SNK_DROP(print_arg0_2); SNK_CHECK(22);
+            py::print(print_text0_2, print_arg1_2, print_arg2_2, print_arg3_2, print_arg4_2,
+                    std_ipaddress::union_text_(print_arg5_2));
+                    SNK_DROP(print_arg1_2, print_arg3_2, print_arg4_2, print_arg5_2, print_text0_2);
+                    SNK_CHECK(22);
             // L23: flags(six)
-            ::snk::ipaddress::IPv6Address* six_7 = ::snk::std_ipaddress::six;
-            snakehead::shadow::root<43>(snk_roots_, six_7);
-            ::snk::std_ipaddress::flags(std::variant<::snk::ipaddress::IPv4Address*,
-                                        ::snk::ipaddress::IPv6Address*>{std::in_place_index<1>, six_7});
-            snakehead::shadow::unroot<43>(snk_roots_);
-            SNK_CHECK(23);
+            ::snk::ipaddress::IPv6Address* six_7 = std_ipaddress::six;  SNK_KEEP(six_7);
+            std_ipaddress::flags(
+                    std::variant<::snk::ipaddress::IPv4Address*, ::snk::ipaddress::IPv6Address*>{
+                    std::in_place_index<1>, six_7});  SNK_DROP(six_7); SNK_CHECK(23);
             // L24: print(six.ipv4_mapped, six.sixtofour, six.teredo, six.is_site_local)
-            ::snk::ipaddress::IPv6Address* six_8 = ::snk::std_ipaddress::six;
-            snakehead::shadow::root<44>(snk_roots_, six_8);
+            ::snk::ipaddress::IPv6Address* six_8 = std_ipaddress::six;  SNK_KEEP(six_8);
             ::snk::ipaddress::IPv4Address* ipv4_mapped_1 = six_8->ipv4_mapped();
-            snakehead::shadow::root<45>(snk_roots_, ipv4_mapped_1);
-            snakehead::shadow::unroot<44>(snk_roots_);
-            SNK_CHECK(24);
-            ::snk::ipaddress::IPv6Address* six_9 = ::snk::std_ipaddress::six;
-            snakehead::shadow::root<46>(snk_roots_, six_9);
+                    SNK_KEEP(ipv4_mapped_1); SNK_DROP(six_8); SNK_CHECK(24);
+            ::snk::ipaddress::IPv6Address* six_9 = std_ipaddress::six;  SNK_KEEP(six_9);
             ::snk::ipaddress::IPv4Address* sixtofour_1 = six_9->sixtofour();
-            snakehead::shadow::root<47>(snk_roots_, sixtofour_1);
-            snakehead::shadow::unroot<46>(snk_roots_);
-            SNK_CHECK(24);
-            ::snk::ipaddress::IPv6Address* six_10 = ::snk::std_ipaddress::six;
-            snakehead::shadow::root<48>(snk_roots_, six_10);
-            std::variant<std::pair<::snk::ipaddress::IPv4Address*, ::snk::ipaddress::IPv4Address*>, std::monostate> teredo_1 = six_10->teredo();
-            snakehead::shadow::root<49>(snk_roots_, teredo_1);
-            snakehead::shadow::unroot<48>(snk_roots_);
-            SNK_CHECK(24);
-            ::snk::ipaddress::IPv6Address* six_11 = ::snk::std_ipaddress::six;
-            snakehead::shadow::root<50>(snk_roots_, six_11);
-            snakehead::print(ipv4_mapped_1, sixtofour_1,
-                             ::snk::std_ipaddress::union_text_(teredo_1), six_11->is_site_local());
-            snakehead::shadow::root<45>(snk_roots_, ipv4_mapped_1);
-            snakehead::shadow::root<47>(snk_roots_, sixtofour_1);
-            snakehead::shadow::unroot<45>(snk_roots_);
-            snakehead::shadow::unroot<50>(snk_roots_);
-            snakehead::shadow::unroot<47>(snk_roots_);
-            snakehead::shadow::unroot<49>(snk_roots_);
-            SNK_CHECK(24);
+                    SNK_KEEP(sixtofour_1); SNK_DROP(six_9); SNK_CHECK(24);
+            ::snk::ipaddress::IPv6Address* six_10 = std_ipaddress::six;  SNK_KEEP(six_10);
+            Optional<std::pair<::snk::ipaddress::IPv4Address*,
+                    ::snk::ipaddress::IPv4Address*>> teredo_1 = six_10->teredo();
+                    SNK_KEEP(teredo_1); SNK_DROP(six_10); SNK_CHECK(24);
+            ::snk::ipaddress::IPv6Address* six_11 = std_ipaddress::six;  SNK_KEEP(six_11);
+            py::print(ipv4_mapped_1, sixtofour_1, std_ipaddress::union_text_(teredo_1),
+                    six_11->is_site_local());
+                    SNK_DROP(ipv4_mapped_1, six_11, sixtofour_1, teredo_1); SNK_CHECK(24);
             // L25: if six.scope_id is None:
             //          print(six.exploded, six.reverse_pointer)
-            ::snk::ipaddress::IPv6Address* six_12 = ::snk::std_ipaddress::six;
-            snakehead::shadow::root<51>(snk_roots_, six_12);
-            if (six_12->scope_id.index() == 1) {
+            ::snk::ipaddress::IPv6Address* six_12 = std_ipaddress::six;  SNK_KEEP(six_12);
+            if (six_12->scope_id == none) {
                 // L26: print(six.exploded, six.reverse_pointer)
-                ::snk::ipaddress::IPv6Address* six_13 = ::snk::std_ipaddress::six;
-                snakehead::shadow::root<52>(snk_roots_, six_13);
-                snakehead::str exploded_1 = six_13->exploded();
-                snakehead::shadow::root<53>(snk_roots_, exploded_1);
-                snakehead::shadow::unroot<52>(snk_roots_);
-                SNK_CHECK(26);
-                ::snk::ipaddress::IPv6Address* six_14 = ::snk::std_ipaddress::six;
-                snakehead::shadow::root<54>(snk_roots_, six_14);
-                snakehead::str reverse_pointer_1 = six_14->reverse_pointer();
-                snakehead::shadow::unroot<54>(snk_roots_);
-                SNK_CHECK(26);
-                snakehead::print(exploded_1, reverse_pointer_1);
-                snakehead::shadow::root<53>(snk_roots_, exploded_1);
-                snakehead::shadow::unroot<53>(snk_roots_);
-                SNK_CHECK(26);
+                ::snk::ipaddress::IPv6Address* six_13 = std_ipaddress::six;  SNK_KEEP(six_13);
+                str exploded_1 = six_13->exploded();
+                        SNK_KEEP(exploded_1); SNK_DROP(six_13); SNK_CHECK(26);
+                ::snk::ipaddress::IPv6Address* six_14 = std_ipaddress::six;  SNK_KEEP(six_14);
+                str reverse_pointer_1 = six_14->reverse_pointer();  SNK_DROP(six_14); SNK_CHECK(26);
+                py::print(exploded_1, reverse_pointer_1);  SNK_DROP(exploded_1); SNK_CHECK(26);
             }
-            snakehead::shadow::unroot<51>(snk_roots_);
+                    SNK_DROP(six_12);
         }
     }
-    // L27: print(IPv4Address(1), IPv4Address("10.0.0.255") + 1, IPv4Address("10.0.0.0") - 1, IPv6Address(2**127), IPv6Address("::") + 5)
-    ::snk::ipaddress::IPv4Address* snk_h_print_arg0_27_0 = snakehead::init_rooted(ipv4address_obj_3.make(),
-                                                                                  std::variant<snakehead::bytes,
-                                                                                  snakehead::Int,
-                                                                                  snakehead::str>{std::in_place_index<1>, 1});
-    snakehead::shadow::root<55>(snk_roots_, snk_h_print_arg0_27_0);
-    SNK_CHECK(27);
-    snakehead::shadow::safe_point();
-    // L27: print(IPv4Address(1), IPv4Address("10.0.0.255") + 1, IPv4Address("10.0.0.0") - 1, IPv6Address(2**127), IPv6Address("::") + 5)
-    ::snk::ipaddress::IPv4Address* ipv4address_3 = snakehead::init_rooted(ipv4address_obj_4.make(),
-                                                                          std::variant<snakehead::bytes,
-                                                                          snakehead::Int,
-                                                                          snakehead::str>{std::in_place_index<2>, "10.0.0.255"});
-    snakehead::shadow::root<56>(snk_roots_, ipv4address_3);
-    SNK_CHECK(27);
-    snakehead::shadow::safe_point();
-    ::snk::ipaddress::BaseAddress_* snk_h_print_arg1_27_0 = ipv4address_3->operator+(1);
-    snakehead::shadow::root<57>(snk_roots_, snk_h_print_arg1_27_0);
-    snakehead::shadow::unroot<56>(snk_roots_);
-    SNK_CHECK(27);
-    // L27: print(IPv4Address(1), IPv4Address("10.0.0.255") + 1, IPv4Address("10.0.0.0") - 1, IPv6Address(2**127), IPv6Address("::") + 5)
-    ::snk::ipaddress::IPv4Address* ipv4address_4 = snakehead::init_rooted(ipv4address_obj_5.make(),
-                                                                          std::variant<snakehead::bytes,
-                                                                          snakehead::Int,
-                                                                          snakehead::str>{std::in_place_index<2>, "10.0.0.0"});
-    snakehead::shadow::root<58>(snk_roots_, ipv4address_4);
-    SNK_CHECK(27);
-    snakehead::shadow::safe_point();
-    ::snk::ipaddress::BaseAddress_* snk_h_print_arg2_27_0 = ipv4address_4->operator-(1);
-    snakehead::shadow::root<59>(snk_roots_, snk_h_print_arg2_27_0);
-    snakehead::shadow::unroot<58>(snk_roots_);
-    SNK_CHECK(27);
-    ::snk::ipaddress::IPv6Address* snk_h_print_arg3_27_0 = snakehead::init_rooted(snakehead::make<::snk::ipaddress::IPv6Address>(),
-                                                                                  std::variant<snakehead::bytes,
-                                                                                  snakehead::Int,
-                                                                                  snakehead::str>{std::in_place_index<1>, ([]() noexcept { static constexpr snakehead::bigint::Constant<5> k{&snakehead::bigint::Big::gc_type, 5, 5, {0u, 0u, 0u, 0u, 128u}}; return snakehead::bigint::constant_int(k); }())});
-    snakehead::shadow::root<60>(snk_roots_, snk_h_print_arg3_27_0);
-    SNK_CHECK(27);
-    snakehead::shadow::safe_point();
-    // L27: print(IPv4Address(1), IPv4Address("10.0.0.255") + 1, IPv4Address("10.0.0.0") - 1, IPv6Address(2**127), IPv6Address("::") + 5)
-    ::snk::ipaddress::IPv6Address* ipv6address_2 = snakehead::init_rooted(snakehead::make<::snk::ipaddress::IPv6Address>(),
-                                                                          std::variant<snakehead::bytes,
-                                                                          snakehead::Int,
-                                                                          snakehead::str>{std::in_place_index<2>, "::"});
-    snakehead::shadow::root<61>(snk_roots_, ipv6address_2);
-    SNK_CHECK(27);
-    snakehead::shadow::safe_point();
-    ::snk::ipaddress::BaseAddress_* snk_h_print_arg4_27_0 = ipv6address_2->operator+(5);
-    snakehead::shadow::root<62>(snk_roots_, snk_h_print_arg4_27_0);
-    snakehead::shadow::unroot<61>(snk_roots_);
-    SNK_CHECK(27);
-    snakehead::str snk_h_print_text0_27_0 = snk_h_print_arg0_27_0->str_();
-    snakehead::shadow::root<63>(snk_roots_, snk_h_print_text0_27_0);
-    snakehead::shadow::unroot<55>(snk_roots_);
-    SNK_CHECK(27);
-    snakehead::str snk_h_print_text1_27_0 = snk_h_print_arg1_27_0->str_();
-    snakehead::shadow::root<64>(snk_roots_, snk_h_print_text1_27_0);
-    snakehead::shadow::unroot<57>(snk_roots_);
-    SNK_CHECK(27);
-    snakehead::str snk_h_print_text2_27_0 = snk_h_print_arg2_27_0->str_();
-    snakehead::shadow::root<65>(snk_roots_, snk_h_print_text2_27_0);
-    snakehead::shadow::unroot<59>(snk_roots_);
-    SNK_CHECK(27);
-    snakehead::str snk_h_print_text3_27_0 = snk_h_print_arg3_27_0->str_();
-    snakehead::shadow::root<66>(snk_roots_, snk_h_print_text3_27_0);
-    snakehead::shadow::unroot<60>(snk_roots_);
-    SNK_CHECK(27);
-    snakehead::str snk_h_print_text4_27_0 = snk_h_print_arg4_27_0->str_();
-    snakehead::shadow::unroot<62>(snk_roots_);
-    SNK_CHECK(27);
-    snakehead::print(snk_h_print_text0_27_0, snk_h_print_text1_27_0, snk_h_print_text2_27_0,
-                     snk_h_print_text3_27_0, snk_h_print_text4_27_0);
-    snakehead::shadow::root<63>(snk_roots_, snk_h_print_text0_27_0);
-    snakehead::shadow::root<64>(snk_roots_, snk_h_print_text1_27_0);
-    snakehead::shadow::root<65>(snk_roots_, snk_h_print_text2_27_0);
-    snakehead::shadow::root<66>(snk_roots_, snk_h_print_text3_27_0);
-    snakehead::shadow::unroot<63>(snk_roots_);
-    snakehead::shadow::unroot<64>(snk_roots_);
-    snakehead::shadow::unroot<65>(snk_roots_);
-    snakehead::shadow::unroot<66>(snk_roots_);
-    SNK_CHECK(27);
-    snakehead::shadow::safe_point();
+    // L27: print(IPv4Address(1), IPv4Address("10.0.0.255") + 1, IPv4Address("10.0.0.0") - 1,
+    //         IPv6Address(2**127), IPv6Address("::") + 5)
+    ::snk::ipaddress::IPv4Address* print_arg0_3 =
+            py::init_rooted(ipv4address_obj_3.make(),
+            std::variant<bytes, Int, str>{std::in_place_index<1>, 1});
+            SNK_KEEP(print_arg0_3); SNK_CHECK_GC(27);
+    // L27: print(IPv4Address(1), IPv4Address("10.0.0.255") + 1, IPv4Address("10.0.0.0") - 1,
+    //         IPv6Address(2**127), IPv6Address("::") + 5)
+    ::snk::ipaddress::IPv4Address* ipv4address_3 =
+            py::init_rooted(ipv4address_obj_4.make(),
+            std::variant<bytes, Int, str>{std::in_place_index<2>, "10.0.0.255"});
+            SNK_KEEP(ipv4address_3); SNK_CHECK_GC(27);
+    ::snk::ipaddress::BaseAddress_* print_arg1_3 = ipv4address_3->operator+(1);
+            SNK_KEEP(print_arg1_3); SNK_DROP(ipv4address_3); SNK_CHECK(27);
+    // L27: print(IPv4Address(1), IPv4Address("10.0.0.255") + 1, IPv4Address("10.0.0.0") - 1,
+    //         IPv6Address(2**127), IPv6Address("::") + 5)
+    ::snk::ipaddress::IPv4Address* ipv4address_4 =
+            py::init_rooted(ipv4address_obj_5.make(),
+            std::variant<bytes, Int, str>{std::in_place_index<2>, "10.0.0.0"});
+            SNK_KEEP(ipv4address_4); SNK_CHECK_GC(27);
+    ::snk::ipaddress::BaseAddress_* print_arg2_3 = ipv4address_4->operator-(1);
+            SNK_KEEP(print_arg2_3); SNK_DROP(ipv4address_4); SNK_CHECK(27);
+    ::snk::ipaddress::IPv6Address* print_arg3_3 =
+            py::init_rooted(py::make<::snk::ipaddress::IPv6Address>(),
+            std::variant<bytes, Int, str>{std::in_place_index<1>,
+            (
+            []() noexcept { static constexpr py::bigint::Constant<5> k{&py::bigint::Big::gc_type, 5,
+            5, {0u, 0u, 0u, 0u, 128u}}; return py::bigint::constant_int(k); }())});
+            SNK_KEEP(print_arg3_3); SNK_CHECK_GC(27);
+    // L27: print(IPv4Address(1), IPv4Address("10.0.0.255") + 1, IPv4Address("10.0.0.0") - 1,
+    //         IPv6Address(2**127), IPv6Address("::") + 5)
+    ::snk::ipaddress::IPv6Address* ipv6address_2 =
+            py::init_rooted(py::make<::snk::ipaddress::IPv6Address>(),
+            std::variant<bytes, Int, str>{std::in_place_index<2>, "::"});
+            SNK_KEEP(ipv6address_2); SNK_CHECK_GC(27);
+    ::snk::ipaddress::BaseAddress_* print_arg4_3 = ipv6address_2->operator+(5);
+            SNK_KEEP(print_arg4_3); SNK_DROP(ipv6address_2); SNK_CHECK(27);
+    str print_text0_3 = print_arg0_3->str_();
+            SNK_KEEP(print_text0_3); SNK_DROP(print_arg0_3); SNK_CHECK(27);
+    str print_text1 = print_arg1_3->str_();
+            SNK_KEEP(print_text1); SNK_DROP(print_arg1_3); SNK_CHECK(27);
+    str print_text2 = print_arg2_3->str_();
+            SNK_KEEP(print_text2); SNK_DROP(print_arg2_3); SNK_CHECK(27);
+    str print_text3 = print_arg3_3->str_();
+            SNK_KEEP(print_text3); SNK_DROP(print_arg3_3); SNK_CHECK(27);
+    str print_text4 = print_arg4_3->str_();  SNK_DROP(print_arg4_3); SNK_CHECK(27);
+    py::print(print_text0_3, print_text1, print_text2, print_text3, print_text4);
+            SNK_DROP(print_text0_3, print_text1, print_text2, print_text3); SNK_CHECK_GC(27);
     // L28: seen = {IPv4Address("1.2.3.4"), IPv4Address("1.2.3.4"), IPv4Address("4.3.2.1")}
-    ::snk::ipaddress::IPv4Address* ipv4address_5 = snakehead::init_rooted(snakehead::make<::snk::ipaddress::IPv4Address>(),
-                                                                          std::variant<snakehead::bytes,
-                                                                          snakehead::Int,
-                                                                          snakehead::str>{std::in_place_index<2>, "1.2.3.4"});
-    snakehead::shadow::root<67>(snk_roots_, ipv4address_5);
-    SNK_CHECK(28);
-    snakehead::shadow::safe_point();
-    ::snk::ipaddress::IPv4Address* ipv4address_6 = snakehead::init_rooted(snakehead::make<::snk::ipaddress::IPv4Address>(),
-                                                                          std::variant<snakehead::bytes,
-                                                                          snakehead::Int,
-                                                                          snakehead::str>{std::in_place_index<2>, "1.2.3.4"});
-    snakehead::shadow::root<68>(snk_roots_, ipv4address_6);
-    SNK_CHECK(28);
-    snakehead::shadow::safe_point();
-    ::snk::ipaddress::IPv4Address* ipv4address_7 = snakehead::init_rooted(snakehead::make<::snk::ipaddress::IPv4Address>(),
-                                                                          std::variant<snakehead::bytes,
-                                                                          snakehead::Int,
-                                                                          snakehead::str>{std::in_place_index<2>, "4.3.2.1"});
-    snakehead::shadow::root<69>(snk_roots_, ipv4address_7);
-    SNK_CHECK(28);
-    snakehead::shadow::safe_point();
-    snakehead::set<::snk::ipaddress::IPv4Address*> tmp_1 = snakehead::set<::snk::ipaddress::IPv4Address*>{ipv4address_5,
-                                                                                                          ipv4address_6,
-                                                                                                          ipv4address_7};
-    snakehead::shadow::unroot<67>(snk_roots_);
-    snakehead::shadow::unroot<68>(snk_roots_);
-    snakehead::shadow::unroot<69>(snk_roots_);
-    SNK_CHECK(28);
-    ::snk::std_ipaddress::seen = snakehead::stored_global<snakehead::set<::snk::ipaddress::IPv4Address*>>(tmp_1);
-    SNK_CHECK(28);
-    // L29: print(len(seen), IPv4Address("1.2.3.4") in seen, {IPv6Address("::1"): "a"}[IPv6Address("::1")])
-    snakehead::Int tmp_2 = snakehead::len(::snk::std_ipaddress::seen);
-    snakehead::shadow::root<70>(snk_roots_, tmp_2);
-    SNK_CHECK(29);
-    ::snk::ipaddress::IPv4Address* ipv4address_8 = snakehead::init_rooted(ipv4address_obj_6.make(),
-                                                                          std::variant<snakehead::bytes,
-                                                                          snakehead::Int,
-                                                                          snakehead::str>{std::in_place_index<2>, "1.2.3.4"});
-    snakehead::shadow::root<71>(snk_roots_, ipv4address_8);
-    SNK_CHECK(29);
-    snakehead::shadow::safe_point();
-    bool tmp_3 = ::snk::std_ipaddress::seen.contains(ipv4address_8);
-    snakehead::shadow::root<71>(snk_roots_, ipv4address_8);
-    snakehead::shadow::unroot<71>(snk_roots_);
-    SNK_CHECK(29);
-    snakehead::shadow::safe_point();
-    ::snk::ipaddress::IPv6Address* ipv6address_3 = snakehead::init_rooted(snakehead::make<::snk::ipaddress::IPv6Address>(),
-                                                                          std::variant<snakehead::bytes,
-                                                                          snakehead::Int,
-                                                                          snakehead::str>{std::in_place_index<2>, "::1"});
-    snakehead::shadow::root<72>(snk_roots_, ipv6address_3);
-    SNK_CHECK(29);
-    snakehead::shadow::safe_point();
-    snakehead::dict<::snk::ipaddress::IPv6Address*, snakehead::str> tmp_4 = snakehead::dict<::snk::ipaddress::IPv6Address*, snakehead::str>{{ipv6address_3,
-                                                                                                                                             "a"}};
-    snakehead::shadow::root<73>(snk_roots_, tmp_4);
-    snakehead::shadow::unroot<72>(snk_roots_);
-    SNK_CHECK(29);
-    ::snk::ipaddress::IPv6Address* ipv6address_4 = snakehead::init_rooted(snakehead::make<::snk::ipaddress::IPv6Address>(),
-                                                                          std::variant<snakehead::bytes,
-                                                                          snakehead::Int,
-                                                                          snakehead::str>{std::in_place_index<2>, "::1"});
-    snakehead::shadow::root<74>(snk_roots_, ipv6address_4);
-    SNK_CHECK(29);
-    snakehead::shadow::safe_point();
-    snakehead::str item_1{};
+    ::snk::ipaddress::IPv4Address* ipv4address_5 =
+            py::init_rooted(py::make<::snk::ipaddress::IPv4Address>(),
+            std::variant<bytes, Int, str>{std::in_place_index<2>, "1.2.3.4"});
+            SNK_KEEP(ipv4address_5); SNK_CHECK_GC(28);
+    ::snk::ipaddress::IPv4Address* ipv4address_6 =
+            py::init_rooted(py::make<::snk::ipaddress::IPv4Address>(),
+            std::variant<bytes, Int, str>{std::in_place_index<2>, "1.2.3.4"});
+            SNK_KEEP(ipv4address_6); SNK_CHECK_GC(28);
+    ::snk::ipaddress::IPv4Address* ipv4address_7 =
+            py::init_rooted(py::make<::snk::ipaddress::IPv4Address>(),
+            std::variant<bytes, Int, str>{std::in_place_index<2>, "4.3.2.1"});
+            SNK_KEEP(ipv4address_7); SNK_CHECK_GC(28);
+    set<::snk::ipaddress::IPv4Address*> tmp_1 =
+            set<::snk::ipaddress::IPv4Address*>{ipv4address_5, ipv4address_6, ipv4address_7};
+            SNK_DROP(ipv4address_5, ipv4address_6, ipv4address_7); SNK_CHECK(28);
+    std_ipaddress::seen = py::stored_global<set<::snk::ipaddress::IPv4Address*>>(tmp_1);
+            SNK_CHECK(28);
+    // L29: print(len(seen), IPv4Address("1.2.3.4") in seen, {IPv6Address("::1"):
+    //         "a"}[IPv6Address("::1")])
+    Int tmp_2 = py::len(std_ipaddress::seen);  SNK_KEEP(tmp_2); SNK_CHECK(29);
+    ::snk::ipaddress::IPv4Address* ipv4address_8 =
+            py::init_rooted(ipv4address_obj_6.make(),
+            std::variant<bytes, Int, str>{std::in_place_index<2>, "1.2.3.4"});
+            SNK_KEEP(ipv4address_8); SNK_CHECK_GC(29);
+    bool tmp_3 = std_ipaddress::seen.contains(ipv4address_8);
+            SNK_DROP(ipv4address_8); SNK_CHECK_GC(29);
+    ::snk::ipaddress::IPv6Address* ipv6address_3 =
+            py::init_rooted(py::make<::snk::ipaddress::IPv6Address>(),
+            std::variant<bytes, Int, str>{std::in_place_index<2>, "::1"});
+            SNK_KEEP(ipv6address_3); SNK_CHECK_GC(29);
+    dict<::snk::ipaddress::IPv6Address*, str> tmp_4 =
+            dict<::snk::ipaddress::IPv6Address*, str>{{ipv6address_3, "a"}};
+            SNK_KEEP(tmp_4); SNK_DROP(ipv6address_3); SNK_CHECK(29);
+    ::snk::ipaddress::IPv6Address* ipv6address_4 =
+            py::init_rooted(py::make<::snk::ipaddress::IPv6Address>(),
+            std::variant<bytes, Int, str>{std::in_place_index<2>, "::1"});
+            SNK_KEEP(ipv6address_4); SNK_CHECK_GC(29);
+    str item_1{};
     SNK_REQUIRE(tmp_4.item(ipv6address_4, item_1), 29);
-    snakehead::shadow::root<75>(snk_roots_, item_1);
-    snakehead::shadow::unroot<74>(snk_roots_);
-    snakehead::shadow::unroot<73>(snk_roots_);
-    snakehead::shadow::safe_point();
-    snakehead::print(tmp_2, tmp_3, item_1);
-    snakehead::shadow::root<75>(snk_roots_, item_1);
-    snakehead::shadow::root<70>(snk_roots_, tmp_2);
-    snakehead::shadow::unroot<75>(snk_roots_);
-    SNK_CHECK(29);
-    snakehead::shadow::safe_point();
-    ::snk::std_ipaddress::bad = snakehead::stored_global<snakehead::list<snakehead::str>>([] {
-        static constexpr snakehead::TextRow snk_rows_[] = {
+            SNK_KEEP(item_1); SNK_DROP(ipv6address_4, tmp_4); SNK_GC();
+    py::print(tmp_2, tmp_3, item_1);  SNK_DROP(item_1); SNK_CHECK_GC(29);
+    std_ipaddress::bad = py::stored_global<list<str>>([] {
+        static constexpr py::TextRow snk_rows_[] = {
             "",
             "1.2.3",
             "1.2.3.256",
@@ -667,163 +467,111 @@ void snk_h_top()
             "::1%",
             "1.2.3.4 ",
         };
-        return snakehead::of_rows<snakehead::list<snakehead::str>>(snk_rows_);
+        return py::of_rows<list<str>>(snk_rows_);
     }());
     {
-        auto&& snk_held_8 = ::snk::std_ipaddress::bad;
-        snakehead::shadow::root<76>(snk_roots_, snk_held_8);
-        for (snakehead::str text_item_3 : snk_held_8) {
-            snakehead::shadow::root<77>(snk_roots_, text_item_3);
-            snakehead::shadow::safe_point();
-            ::snk::std_ipaddress::text = text_item_3;
-            SNK_SAFEPOINT(32);
-            ::snk::std_ipaddress::snk_h_set_text = true;
+        auto&& held_3 = std_ipaddress::bad;  SNK_KEEP(held_3);
+        for (str text_item_3 : held_3) {  SNK_KEEP(text_item_3); SNK_GC();
+            std_ipaddress::text = text_item_3;  SNK_POLL(32);
+            std_ipaddress::snk_h_set_text = true;
             {
-                auto&& snk_held_9 = snakehead::list<snakehead::Int>{4, 6};
-                snakehead::shadow::root<78>(snk_roots_, snk_held_9);
-                for (snakehead::Int which_item_1 : snk_held_9) {
-                    snakehead::shadow::root<79>(snk_roots_, which_item_1);
-                    snakehead::shadow::safe_point();
-                    ::snk::std_ipaddress::which = which_item_1;
-                    SNK_SAFEPOINT(33);
-                    ::snk::std_ipaddress::snk_h_set_which = true;
-                    snakehead::try_(
-                        [&] {
-                            SNK_FRAME(void);
-                            // L35: print(str(IPv4Address(text)) if which == 4 else str(IPv6Address(text)))
-                            snakehead::Int which_1 = ::snk::std_ipaddress::which;
-                            snakehead::shadow::root<80>(snk_roots_, which_1);
-                            snakehead::str value_1;
-                            snakehead::shadow::root<81>(snk_roots_, value_1);
-                            if (which_1 == 4) {
-                                snakehead::str text_3 = ::snk::std_ipaddress::text;
-                                snakehead::shadow::root<82>(snk_roots_, text_3);
-                                ::snk::ipaddress::IPv4Address* ipv4address_9 = snakehead::init_rooted(ipv4address_obj_7.make(),
-                                                                                                      std::variant<snakehead::bytes,
-                                                                                                      snakehead::Int,
-                                                                                                      snakehead::str>{std::in_place_index<2>, text_3});
-                                snakehead::shadow::root<83>(snk_roots_, ipv4address_9);
-                                snakehead::shadow::unroot<82>(snk_roots_);
-                                SNK_CHECK(35);
-                                snakehead::str _str_1 = ipv4address_9->str_();
-                                snakehead::shadow::unroot<83>(snk_roots_);
-                                SNK_CHECK(35);
-                                snakehead::shadow::root<81>(snk_roots_, value_1 = _str_1);
-                            } else {
-                                snakehead::str text_4 = ::snk::std_ipaddress::text;
-                                snakehead::shadow::root<84>(snk_roots_, text_4);
-                                ::snk::ipaddress::IPv6Address* ipv6address_5 = snakehead::init_rooted(snakehead::make<::snk::ipaddress::IPv6Address>(),
-                                                                                                      std::variant<snakehead::bytes,
-                                                                                                      snakehead::Int,
-                                                                                                      snakehead::str>{std::in_place_index<2>, text_4});
-                                snakehead::shadow::root<85>(snk_roots_, ipv6address_5);
-                                snakehead::shadow::unroot<84>(snk_roots_);
-                                SNK_CHECK(35);
-                                snakehead::str _str_2 = ipv6address_5->str_();
-                                snakehead::shadow::unroot<85>(snk_roots_);
-                                SNK_CHECK(35);
-                                snakehead::shadow::root<81>(snk_roots_, value_1 = _str_2);
-                            }
-                            snakehead::print(value_1);
-                            snakehead::shadow::root<81>(snk_roots_, value_1);
-                            snakehead::shadow::unroot<81>(snk_roots_);
-                            SNK_CHECK(35);
-                        },
-                        snakehead::except<::snk::ipaddress::AddressValueError>([&](::snk::ipaddress::AddressValueError* e) {
-                            SNK_FRAME(void);
-                            // L37: print(e)
-                            snakehead::str tmp_5 = snakehead::exception_str(e);
-                            SNK_CHECK(37);
-                            snakehead::print(tmp_5);
-                            SNK_CHECK(37);
-                        }));
-                    SNK_PASS
+                auto&& held_4 = list<Int>{4, 6};  SNK_KEEP(held_4);
+                for (Int which_item_1 : held_4) {  SNK_KEEP(which_item_1); SNK_GC();
+                    std_ipaddress::which = which_item_1;  SNK_POLL(33);
+                    std_ipaddress::snk_h_set_which = true;
+                    SNK_TRY {
+                        // L35: print(str(IPv4Address(text)) if which == 4 else
+                        //         str(IPv6Address(text)))
+                        Int which_1 = std_ipaddress::which;  SNK_KEEP(which_1);
+                        str value_1;  SNK_KEEP(value_1);
+                        if (which_1 == 4) {
+                            str text_3 = std_ipaddress::text;  SNK_KEEP(text_3);
+                            ::snk::ipaddress::IPv4Address* ipv4address_9 =
+                                    py::init_rooted(ipv4address_obj_7.make(),
+                                    std::variant<bytes, Int, str>{std::in_place_index<2>, text_3});
+                                    SNK_KEEP(ipv4address_9); SNK_DROP(text_3); SNK_CHECK(35);
+                            str _str_1 = ipv4address_9->str_();
+                                    SNK_DROP(ipv4address_9); SNK_CHECK(35);
+                            value_1 = _str_1;  SNK_KEEP(value_1);
+                        } else {
+                            str text_4 = std_ipaddress::text;  SNK_KEEP(text_4);
+                            ::snk::ipaddress::IPv6Address* ipv6address_5 =
+                                    py::init_rooted(py::make<::snk::ipaddress::IPv6Address>(),
+                                    std::variant<bytes, Int, str>{std::in_place_index<2>, text_4});
+                                    SNK_KEEP(ipv6address_5); SNK_DROP(text_4); SNK_CHECK(35);
+                            str _str_2 = ipv6address_5->str_();
+                                    SNK_DROP(ipv6address_5); SNK_CHECK(35);
+                            value_1 = _str_2;  SNK_KEEP(value_1);
+                        }
+                        py::print(value_1);  SNK_DROP(value_1); SNK_CHECK(35);
+                    } SNK_EXCEPT(::snk::ipaddress::AddressValueError, e) {
+                        // L37: print(e)
+                        str tmp_5 = py::exception_str(e);  SNK_CHECK(37);
+                        py::print(tmp_5);  SNK_CHECK(37);
+                    } SNK_END_TRY
                 }
             }
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    // L39: print(ip_address(text))
-                    snakehead::str text_5 = ::snk::std_ipaddress::text;
-                    snakehead::shadow::root<86>(snk_roots_, text_5);
-                    std::variant<::snk::ipaddress::IPv4Address*, ::snk::ipaddress::IPv6Address*> ip_address_1 = ::snk::ipaddress::ip_address(std::variant<snakehead::bytes,
-                                                                                                                                             snakehead::Int,
-                                                                                                                                             snakehead::str>{std::in_place_index<2>, text_5});
-                    snakehead::shadow::root<87>(snk_roots_, ip_address_1);
-                    snakehead::shadow::unroot<86>(snk_roots_);
-                    SNK_CHECK(39);
-                    snakehead::print(::snk::std_ipaddress::union_text_(ip_address_1));
-                    snakehead::shadow::unroot<87>(snk_roots_);
-                    SNK_CHECK(39);
-                },
-                snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-                    SNK_FRAME(void);
-                    // L41: print(e)
-                    snakehead::str tmp_6 = snakehead::exception_str(e);
-                    SNK_CHECK(41);
-                    snakehead::print(tmp_6);
-                    SNK_CHECK(41);
-                }));
-            SNK_PASS
+            SNK_TRY {
+                // L39: print(ip_address(text))
+                str text_5 = std_ipaddress::text;  SNK_KEEP(text_5);
+                std::variant<::snk::ipaddress::IPv4Address*,
+                        ::snk::ipaddress::IPv6Address*> ip_address_1 =
+                        ::snk::ipaddress::ip_address(
+                        std::variant<bytes, Int, str>{std::in_place_index<2>, text_5});
+                        SNK_KEEP(ip_address_1); SNK_DROP(text_5); SNK_CHECK(39);
+                py::print(std_ipaddress::union_text_(ip_address_1));
+                        SNK_DROP(ip_address_1); SNK_CHECK(39);
+            } SNK_EXCEPT(ValueError, e) {
+                // L41: print(e)
+                str tmp_6 = py::exception_str(e);  SNK_CHECK(41);
+                py::print(tmp_6);  SNK_CHECK(41);
+            } SNK_END_TRY
         }
     }
     {
-        auto&& snk_held_10 = snakehead::list<snakehead::Int>{-1, std::int64_t{4294967296},
-                                                             ([]() noexcept { static constexpr snakehead::bigint::Constant<5> k{&snakehead::bigint::Big::gc_type, 5, 5, {0u, 0u, 0u, 0u, 256u}}; return snakehead::bigint::constant_int(k); }())};
-        snakehead::shadow::root<88>(snk_roots_, snk_held_10);
-        for (snakehead::Int n_item_1 : snk_held_10) {
-            snakehead::shadow::root<89>(snk_roots_, n_item_1);
-            snakehead::shadow::safe_point();
-            ::snk::std_ipaddress::n = n_item_1;
-            SNK_SAFEPOINT(42);
-            ::snk::std_ipaddress::snk_h_set_n = true;
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    // L44: print(IPv4Address(n))
-                    snakehead::Int n_1 = ::snk::std_ipaddress::n;
-                    snakehead::shadow::root<90>(snk_roots_, n_1);
-                    ::snk::ipaddress::IPv4Address* ipv4address_10 = snakehead::init_rooted(ipv4address_obj_8.make(),
-                                                                                           std::variant<snakehead::bytes,
-                                                                                           snakehead::Int,
-                                                                                           snakehead::str>{std::in_place_index<1>, n_1});
-                    snakehead::shadow::root<91>(snk_roots_, ipv4address_10);
-                    SNK_CHECK(44);
-                    snakehead::str _str_3 = ipv4address_10->str_();
-                    snakehead::shadow::unroot<91>(snk_roots_);
-                    SNK_CHECK(44);
-                    snakehead::print(_str_3);
-                    SNK_CHECK(44);
-                },
-                snakehead::except<::snk::ipaddress::AddressValueError>([&](::snk::ipaddress::AddressValueError* e) {
-                    SNK_FRAME(void);
-                    // L46: print(e)
-                    snakehead::str tmp_7 = snakehead::exception_str(e);
-                    SNK_CHECK(46);
-                    snakehead::print(tmp_7);
-                    SNK_CHECK(46);
-                }));
-            SNK_PASS
+        auto&& held_5 = list<Int>{-1, std::int64_t{4294967296},
+                (
+                []() noexcept { static constexpr py::bigint::Constant<5> k{
+                &py::bigint::Big::gc_type, 5, 5, {0u, 0u, 0u, 0u, 256u}};
+                return py::bigint::constant_int(k); }())};  SNK_KEEP(held_5);
+        for (Int n_item_1 : held_5) {  SNK_KEEP(n_item_1); SNK_GC();
+            std_ipaddress::n = n_item_1;  SNK_POLL(42);
+            std_ipaddress::snk_h_set_n = true;
+            SNK_TRY {
+                // L44: print(IPv4Address(n))
+                Int n_1 = std_ipaddress::n;  SNK_KEEP(n_1);
+                ::snk::ipaddress::IPv4Address* ipv4address_10 =
+                        py::init_rooted(ipv4address_obj_8.make(),
+                        std::variant<bytes, Int, str>{std::in_place_index<1>, n_1});
+                        SNK_KEEP(ipv4address_10); SNK_CHECK(44);
+                str _str_3 = ipv4address_10->str_();  SNK_DROP(ipv4address_10); SNK_CHECK(44);
+                py::print(_str_3);  SNK_CHECK(44);
+            } SNK_EXCEPT(::snk::ipaddress::AddressValueError, e) {
+                // L46: print(e)
+                str tmp_7 = py::exception_str(e);  SNK_CHECK(46);
+                py::print(tmp_7);  SNK_CHECK(46);
+            } SNK_END_TRY
         }
     }
 }
 
-// The module's initialisation (std_ipaddress.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_ipaddress.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -831,8 +579,8 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::std_ipaddress::snk_h_init();
-    SNK_CHECK(2);
+
+    std_ipaddress::snk_h_init();  SNK_CHECK(2);
 }
 
 }  // namespace snk::std_ipaddress

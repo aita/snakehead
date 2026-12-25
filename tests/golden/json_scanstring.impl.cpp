@@ -19,169 +19,85 @@ import json.decoder;
 
 namespace snk::json_scanstring {
 
+namespace py = snakehead;
+using py::Any, py::Exception, py::Int, py::Iterator, py::OverflowError, py::ValueError, py::list,
+        py::str;
+
+constexpr const char* snk_file_ = "json_scanstring.py";
+
 // L8: def at(s, n):
-void at(snakehead::str s, snakehead::Any n)
+void at(str s, Any n)
 {
-    static constexpr snakehead::Function fn_{"at", "json_scanstring.py", 8};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(s), decltype(n), snakehead::Any, snakehead::str,
-              snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, s);
-    snakehead::shadow::root<1>(snk_roots_, n);
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            snakehead::Any r = snakehead::dyn::call(::snk::json::decoder::scanstring,
-                                                    {snakehead::box(s), n});
-            snakehead::shadow::root<2>(snk_roots_, r);
-            snakehead::shadow::root<0>(snk_roots_, s);
-            SNK_CHECK(10);
-            snakehead::shadow::safe_point();
-            snakehead::print(n, r);
-            snakehead::shadow::root<1>(snk_roots_, n);
-            snakehead::shadow::root<2>(snk_roots_, r);
-            snakehead::shadow::unroot<2>(snk_roots_);
-            SNK_CHECK(11);
-            snakehead::shadow::safe_point();
-        },
-        snakehead::except_as<snakehead::Exception, snakehead::ValueError, snakehead::OverflowError>([&](snakehead::Exception* e) {
-            SNK_FRAME(void);
-            // L13: print(n, type(e).__name__, e)
-            snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
-            snakehead::shadow::root<3>(snk_roots_, snk_u);
-            snakehead::shadow::safe_point();
-            snakehead::str tmp_1 = snakehead::exception_str(e);
-            snakehead::shadow::root<4>(snk_roots_, tmp_1);
-            SNK_CHECK(13);
-            snakehead::shadow::safe_point();
-            snakehead::print(n, snk_u, tmp_1);
-            snakehead::shadow::root<1>(snk_roots_, n);
-            snakehead::shadow::root<3>(snk_roots_, snk_u);
-            snakehead::shadow::root<4>(snk_roots_, tmp_1);
-            snakehead::shadow::unroot<3>(snk_roots_);
-            snakehead::shadow::unroot<4>(snk_roots_);
-            SNK_CHECK(13);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
+    SNK_DEF("at", 8, void);  SNK_ROOTS(s, n, (Any) r, (str) snk_u, (str) tmp_1);
+
+    SNK_TRY {
+        Any r = py::dyn::call(::snk::json::decoder::scanstring, {py::box(s), n});
+                SNK_KEEP(r); SNK_CHECK_GC(10);
+        py::print(n, r);  SNK_DROP(r); SNK_CHECK_GC(11);
+    } SNK_EXCEPT_OF(Exception, (ValueError, OverflowError), e) {
+        // L13: print(n, type(e).__name__, e)
+        str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
+        py::print(n, snk_u, tmp_1);  SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(13);
+    } SNK_END_TRY
 }
 
 // L16: def main():
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "json_scanstring.py", 16};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    snakehead::Any n = snakehead::dyn::unbound();
-    SNK_CHECK(17);
-    snakehead::Any _dyn_n_17_4;
+    SNK_DEF("main", 16, void);
+
+    Any n = py::dyn::unbound();  SNK_CHECK(17);
+    Any _dyn_n_17_4;
+            SNK_ROOTS(n, _dyn_n_17_4, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
+                    (Iterator<Any>*) tmp_5, (Iterator<Any>*) generator_1,
+                    (::snk::json::decoder::JSONDecoder*) self_1, (std::pair<Any, Int>) raw_decode_1,
+                    (str) snk_u);
     // L17: for n in list(range(-9, 9)) + [10 ** 20]:
     //          at('ab"cd"', n)
     //          at('é"日本"', n)
     //          at("", n)
-    SNK_ROOTS(depth_.context(), snakehead::Any, snakehead::Any, snakehead::Any, snakehead::Any,
-              snakehead::Any, snakehead::Any, snakehead::Iterator<snakehead::Any>*,
-              snakehead::Iterator<snakehead::Any>*, ::snk::json::decoder::JSONDecoder*,
-              std::pair<snakehead::Any, snakehead::Int>, snakehead::str);
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::shadow::root<1>(snk_roots_, _dyn_n_17_4);
-    snakehead::Any tmp_1 = snakehead::dyn::run(snakehead::dyn::Op(49), "range",
-                                               {snakehead::box(snakehead::Int(-9)), snakehead::box(snakehead::Int(9))});
-    snakehead::shadow::root<2>(snk_roots_, tmp_1);
-    SNK_CHECK(17);
-    snakehead::shadow::safe_point();
-    snakehead::Any tmp_2 = snakehead::dyn::run(snakehead::dyn::Op(49), "list", {tmp_1});
-    snakehead::shadow::root<3>(snk_roots_, tmp_2);
-    SNK_CHECK(17);
-    snakehead::shadow::safe_point();
-    snakehead::Any tmp_3 = snakehead::dyn::box_copy(snakehead::list<snakehead::Int>{([]() noexcept { static constexpr snakehead::bigint::Constant<3> k{&snakehead::bigint::Big::gc_type,
-                                                                                                                                                       3,
-                                                                                                                                                       3,
-                                                                                                                                                       {588251136u, 790460597u, 86u}}; return snakehead::bigint::constant_int(k); }())});
-    snakehead::shadow::root<4>(snk_roots_, tmp_3);
-    SNK_CHECK(17);
-    snakehead::shadow::safe_point();
-    snakehead::Any tmp_4 = snakehead::dyn::add(tmp_2, tmp_3);
-    snakehead::shadow::root<5>(snk_roots_, tmp_4);
-    SNK_CHECK(17);
-    snakehead::Iterator<snakehead::Any>* tmp_5 = snakehead::dyn::iterate(snakehead::dyn::run(snakehead::dyn::Op(43),
-                                                                                             "",
-                                                                                             {tmp_4}));
-    snakehead::shadow::root<6>(snk_roots_, tmp_5);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<4>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    SNK_CHECK(17);
-    snakehead::shadow::safe_point();
-    snakehead::Iterator<snakehead::Any>* generator_1 = tmp_5;
-    snakehead::shadow::root<7>(snk_roots_, generator_1);
-    snakehead::shadow::unroot<6>(snk_roots_);
-    while (generator_1->next(_dyn_n_17_4)) {
-        snakehead::shadow::root<1>(snk_roots_, _dyn_n_17_4);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(17);
-        snakehead::shadow::root<0>(snk_roots_, n = _dyn_n_17_4);
-        ::snk::json_scanstring::at("ab\"cd\"", n);
-        SNK_CHECK(18);
-        ::snk::json_scanstring::at("é\"日本\"", n);
-        SNK_CHECK(19);
-        ::snk::json_scanstring::at("", n);
-        SNK_CHECK(20);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "range", {py::box(Int(-9)), py::box(Int(9))});
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {tmp_1});  SNK_KEEP(tmp_2); SNK_CHECK_GC(17);
+    Any tmp_3 =
+            py::dyn::box_copy(
+            list<Int>{
+            (
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {588251136u, 790460597u, 86u}}; return py::bigint::constant_int(k); }())});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(17);
+    Any tmp_4 = py::dyn::add(tmp_2, tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(17);
+    Iterator<Any>* tmp_5 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_4}));
+            SNK_KEEP(tmp_5); SNK_DROP(tmp_1, tmp_2, tmp_3, tmp_4); SNK_CHECK_GC(17);
+    Iterator<Any>* generator_1 = tmp_5;  SNK_KEEP(generator_1); SNK_DROP(tmp_5);
+    while (generator_1->next(_dyn_n_17_4)) {  SNK_KEEP(_dyn_n_17_4); SNK_GC_POLL(17);
+        n = _dyn_n_17_4;  SNK_KEEP(n);
+        json_scanstring::at("ab\"cd\"", n);  SNK_CHECK(18);
+        json_scanstring::at("é\"日本\"", n);  SNK_CHECK(19);
+        json_scanstring::at("", n);  SNK_CHECK(20);
     }
-    snakehead::shadow::root<1>(snk_roots_, _dyn_n_17_4);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    SNK_CHECK(17);
-    for (std::int64_t _dyn_n_21_4 = -3; _dyn_n_21_4 < 9; ) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(21);
-        const std::int64_t _dyn_n_21_4_end_1 = snakehead::range_block_end(_dyn_n_21_4, 9, 1);
-        for (; _dyn_n_21_4 < _dyn_n_21_4_end_1; _dyn_n_21_4++) {
-            snakehead::shadow::safe_point();
-            snakehead::shadow::root<0>(snk_roots_, n = snakehead::box(snakehead::Int(_dyn_n_21_4)));
-            snakehead::try_(
-                [&] {
-                    SNK_FRAME(void);
-                    // L23: print(n, JSONDecoder().raw_decode(' 1 "é"', n))
-                    ::snk::json::decoder::JSONDecoder* jsondecoder_1 = snakehead::init_rooted(snakehead::make<::snk::json::decoder::JSONDecoder>(),
-                                                                                              snakehead::Any(),
-                                                                                              snakehead::Any(),
-                                                                                              snakehead::Any(),
-                                                                                              snakehead::Any(),
-                                                                                              true,
-                                                                                              snakehead::Any());
-                    SNK_CHECK(23);
-                    ::snk::json::decoder::JSONDecoder* self_1 = jsondecoder_1;
-                    snakehead::shadow::root<8>(snk_roots_, self_1);
-                    snakehead::Int tmp_6 = snakehead::dyn::to_int(n);
-                    SNK_CHECK(23);
-                    std::pair<snakehead::Any, snakehead::Int> raw_decode_1 = self_1->raw_decode(" 1 \"é\"",
-                                                                                                tmp_6);
-                    snakehead::shadow::root<9>(snk_roots_, raw_decode_1);
-                    snakehead::shadow::unroot<8>(snk_roots_);
-                    SNK_CHECK(23);
-                    snakehead::print(n, snakehead::box(raw_decode_1));
-                    snakehead::shadow::root<0>(snk_roots_, n);
-                    snakehead::shadow::root<9>(snk_roots_, raw_decode_1);
-                    snakehead::shadow::unroot<9>(snk_roots_);
-                    SNK_CHECK(23);
-                },
-                snakehead::except_as<snakehead::ValueError, ::snk::json::decoder::JSONDecodeError, snakehead::ValueError>([&](snakehead::ValueError* e) {
-                    SNK_FRAME(void);
-                    // L25: print(n, type(e).__name__, e)
-                    snakehead::str snk_u = snakehead::type_attr_name(snakehead::type_of(e));
-                    snakehead::shadow::root<10>(snk_roots_, snk_u);
-                    snakehead::str tmp_7 = snakehead::exception_str(e);
-                    SNK_CHECK(25);
-                    snakehead::print(n, snk_u, tmp_7);
-                    snakehead::shadow::root<0>(snk_roots_, n);
-                    snakehead::shadow::root<10>(snk_roots_, snk_u);
-                    snakehead::shadow::unroot<10>(snk_roots_);
-                    SNK_CHECK(25);
-                }));
-            SNK_PASS
+            SNK_DROP(_dyn_n_17_4, generator_1); SNK_CHECK(17);
+    for (std::int64_t _dyn_n_21_4 = -3; _dyn_n_21_4 < 9; ) {  SNK_GC_POLL(21);
+        const std::int64_t _dyn_n_21_4_end_1 = py::range_block_end(_dyn_n_21_4, 9, 1);
+        for (; _dyn_n_21_4 < _dyn_n_21_4_end_1; _dyn_n_21_4++) {  SNK_GC();
+            n = py::box(Int(_dyn_n_21_4));  SNK_KEEP(n);
+            SNK_TRY {
+                // L23: print(n, JSONDecoder().raw_decode(' 1 "é"', n))
+                ::snk::json::decoder::JSONDecoder* jsondecoder_1 =
+                        py::init_rooted(py::make<::snk::json::decoder::JSONDecoder>(), Any(), Any(),
+                        Any(), Any(), true, Any());  SNK_CHECK(23);
+                ::snk::json::decoder::JSONDecoder* self_1 = jsondecoder_1;  SNK_KEEP(self_1);
+                Int tmp_6 = py::dyn::to_int(n);  SNK_CHECK(23);
+                std::pair<Any, Int> raw_decode_1 = self_1->raw_decode(" 1 \"é\"", tmp_6);
+                        SNK_KEEP(raw_decode_1); SNK_DROP(self_1); SNK_CHECK(23);
+                py::print(n, py::box(raw_decode_1));  SNK_DROP(raw_decode_1); SNK_CHECK(23);
+            } SNK_EXCEPT_OF(ValueError, (::snk::json::decoder::JSONDecodeError, ValueError), e) {
+                // L25: print(n, type(e).__name__, e)
+                str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u);
+                str tmp_7 = py::exception_str(e);  SNK_CHECK(25);
+                py::print(n, snk_u, tmp_7);  SNK_DROP(snk_u); SNK_CHECK(25);
+            } SNK_END_TRY
         }
     }
 }
@@ -189,27 +105,24 @@ void main()
 // json_scanstring.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "json_scanstring.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::json::snk_h_init();
-    SNK_CHECK(4);
-    snakehead::shadow::safe_point();
-    ::snk::json::decoder::snk_h_init();
-    SNK_CHECK(5);
+    SNK_DEF("<module>", 1, void);
+
+    ::snk::json::snk_h_init();  SNK_CHECK_GC(4);
+    ::snk::json::decoder::snk_h_init();  SNK_CHECK(5);
 }
 
-// The module's initialisation (json_scanstring.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (json_scanstring.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -217,10 +130,9 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::json_scanstring::snk_h_init();
-    SNK_CHECK(16);
-    ::snk::json_scanstring::main();
-    SNK_CHECK(29);
+
+    json_scanstring::snk_h_init();  SNK_CHECK(16);
+    json_scanstring::main();  SNK_CHECK(29);
 }
 
 }  // namespace snk::json_scanstring

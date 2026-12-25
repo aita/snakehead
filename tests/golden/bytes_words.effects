@@ -1,0 +1,50 @@
+[../../stdlib/struct.py]
+_snapshot: noraise; may allocate: line 59 allocates a bytearray
+_read_uint: noraise; may allocate: line 63 makes an int that has no range (`def _read_uint(buffer: bytes, at: int, size: int, little: bool, /) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_read_int: noraise; may allocate: line 67 makes an int that has no range (`def _read_int(buffer: bytes, at: int, size: int, little: bool, /) -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_read_bool: noraise; noalloc
+_read_float: noraise; noalloc
+_read_bytes: noraise; may allocate: line 79 allocates a bytes
+_read_pascal: noraise; may allocate: line 83 allocates a bytes
+_write_int: noraise; noalloc
+_write_float: may raise Exception; noalloc
+_write_bytes: noraise; noalloc
+_write_pascal: noraise; noalloc
+_native_long: noraise; may allocate: line 103 makes an int that has no range (`def _native_long() -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_native_pointer: noraise; may allocate: line 107 makes an int that has no range (`def _native_pointer() -> int: ...` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_number: may raise Exception; may allocate: line 111 runs an object's __index__, __float__ or __bool__
+_int: may raise ValueError, error; may allocate: line 125 makes an int that has no range (`size` is a parameter of plain int), which may be a big int, which allocates
+_char: may raise error; noalloc
+_count: may raise error; noalloc
+_name: may raise Exception, TypeError, AttributeError; may allocate: line 157 runs an object's __index__, __float__ or __bool__
+_index: may raise Exception, TypeError, AttributeError; may allocate: line 162 runs an object's __index__, __float__ or __bool__
+_start: may raise error; may allocate: line 173 makes an int that has no range (`offset` is a parameter of plain int), which may be a big int, which allocates
+_into_start: may raise error; may allocate: line 187 makes an int that has no range (`offset` is a parameter of plain int), which may be a big int, which allocates
+_item_size: noraise; may allocate: line 223 makes an int that has no range (`_native_long()` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_groups: may raise TypeError, error, ZeroDivisionError; may allocate: line 231 allocates a list
+_text: may raise UnicodeEncodeError, error; may allocate: line 272 allocates a str
+_items: may raise TypeError, error, ZeroDivisionError; may allocate: line 291 allocates a list
+_as_int: may raise TypeError, AttributeError, Exception, error; may allocate: line 318 runs an object's __index__, __float__ or __bool__
+_as_float: may raise TypeError, AttributeError, error; may allocate: line 331 runs an object's __index__, __float__ or __bool__
+_as_bytes: may raise TypeError, AttributeError, error; may allocate: line 345 allocates a bytes
+_truth: may raise TypeError, AttributeError, Exception, error; may allocate: line 370 runs an object's __index__, __float__ or __bool__
+_unchanged: may raise BufferError; noalloc
+_fill: may raise TypeError, error, ZeroDivisionError, IndexError, AttributeError, Exception, BufferError, ValueError; may allocate: line 386 calls _groups, which allocates a list (line 231)
+_expected: may raise TypeError, error, ZeroDivisionError; may allocate: line 417 calls _groups, which allocates a list (line 231)
+_held: noraise; may allocate: line 426 allocates a bytearray
+unpack_from: may raise UnicodeEncodeError, error, TypeError, ZeroDivisionError, Exception, AttributeError, OverflowError; may allocate: line 439 calls _text, which allocates a str (line 272)
+pack_into: may raise UnicodeEncodeError, error, TypeError, ZeroDivisionError, Exception, AttributeError, IndexError, BufferError, ValueError; may allocate: line 472 calls _text, which allocates a str (line 272)
+$init: noraise; noalloc
+[bytes_words.py]
+total: may raise error, ValueError; may allocate: line 10 calls _start, which makes an int that has no range (`offset` is a parameter of plain int), which may be a big int, which allocates (line 173)
+past_the_end: noraise; may allocate: line 21 calls _start, which makes an int that has no range (`offset` is a parameter of plain int), which may be a big int, which allocates (line 173)
+at: may raise ValueError; may allocate: line 28 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+add: may raise error, ValueError; may allocate: line 42 allocates a bytearray
+put: may raise ValueError, Exception; may allocate: line 50 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+Order.__init__: may raise ValueError; may allocate: line 68 allocates a list
+Order.step: may raise ValueError; may allocate: line 72 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+rebound: may raise error, ValueError; may allocate: line 78 calls Order.__init__, which allocates a list (line 68)
+by_steps: noraise; may allocate: line 86 allocates a list
+main: may raise ValueError, error, Exception; may allocate: line 90 allocates a list
+$init: may raise ValueError, error, Exception; may allocate: line 107 calls main, which allocates a list (line 90)
+$start: may raise ValueError, error, Exception; may allocate: line 4 calls $init, which calls main, which allocates a list (line 90)

@@ -1,82 +1,82 @@
 snakehead-sourcemap 1
 file protocol_isinstance.cppm protocol_isinstance.py
-125 17 class Square:
-141 26 class Tile(Square):
-152 31 class Dot:
-167 39 class Box:
-195 78 def again(s: Named) -> int:
+126 17 class Square:
+142 26 class Tile(Square):
+153 31 class Dot:
+168 39 class Box:
+196 78 def again(s: Named) -> int:
 201 80 return side(s)
-f 196 204 78 again
+f 197 203 78 again
 file protocol_isinstance.impl.cpp protocol_isinstance.py
-22 18 def __init__(self, side: int) -> None:
-27 19 self.side = side
-31 20 self.name = f"square {side}"
-f 23 36 18 __init__
-39 22 def area(self) -> int:
-41 23 return self.side * self.side
-58 27 def area(self) -> int:
-60 28 return 1
-77 32 def __init__(self) -> None:
-79 33 self.name = "dot"
-83 35 def area(self) -> int:
-85 36 return 0
-101 40 def __init__(self, item: HasArea, spare: HasArea | None) -> None:
-103 41 self.item = item
-104 42 self.spare = spare
-108 44 def kind(self) -> str:
-115 45 if isinstance(self.item, Tile):
-116 46 return "tile"
-119 47 if isinstance(self.item, Square):
-121 48 return f"side {self.item.side}"
-132 49 return "no square"
-f 109 133 44 kind
-136 51 def spare_side(self) -> int:
-141 52 if isinstance(self.spare, Square):
-143 53 self.spare.side += 1
-147 54 return self.spare.side
-151 55 return -1
-f 137 152 51 spare_side
-168 58 def side(s: HasArea) -> int:
-173 59 if isinstance(s, Square):
-174 60 return s.side
-177 61 return -s.area()
-f 169 180 58 side
-183 64 def many(*items: HasArea) -> list[int]:
-188 65 return [i.side for i in items if isinstance(i, Square)]
-f 184 205 64 many
-208 68 def pattern(s: HasArea) -> str:
-215 70 case Tile():
-217 71 return "Tile"
-220 72 case Square(side=n):
-227 73 return f"Square {n}"
-235 75 return "other"
-f 209 238 68 pattern
-241 83 def same(a: HasArea, b: Square) -> bool:
-246 84 return isinstance(a, Square) and a is b
-f 242 248 83 same
-251 87 def both(s: HasArea) -> str:
-260 88 if isinstance(s, (Tile, Dot)):
-262 89 return "tile or dot"
-267 90 if not isinstance(s, Square):
-269 91 return "other"
-274 92 s = Dot()
-277 93 return "a dot now" if isinstance(s, Dot) else "?"
-f 252 278 87 both
-281 96 def main() -> None:
-330 97 sq = Square(3)
-335 98 print(side(sq), side(Tile(4)), side(Dot()))
-361 99 print(many(sq, Dot(), Tile(7)), pattern(sq), pattern(Tile(1)), pattern(Dot()))
-408 100 print([Box(x, None).kind() for x in [Square(5), Tile(6)]], Box(Dot(), sq).kind())
-447 101 box = Box(Dot(), sq)
-453 102 print(box.spare_side(), sq.side, Box(sq, None).spare_side())
-472 103 print(again(sq), again(Dot()), same(sq, sq), same(Square(4), sq))
-497 104 print(both(sq), both(Dot()), both(Tile(2)))
-526 105 held: list[HasArea] = [sq, Dot(), Tile(8)]
-541 106 for h in held:
-545 107 if isinstance(h, Square) and h.side > 2:
-547 108 print(h.name)
-554 109 maybe: HasArea | None = held[0] if len(held) > 1 else None
-557 110 print(isinstance(maybe, Square), isinstance(maybe, Dot))
-f 282 562 96 main
-565 113 main()
-f 566 573 1 <module>
+26 18 def __init__(self, side: int) -> None:
+30 19 self.side = side
+32 20 self.name = f"square {side}"
+f 27 34 18 __init__
+37 22 def area(self) -> int:
+39 23 return self.side * self.side
+43 27 def area(self) -> int:
+45 28 return 1
+49 32 def __init__(self) -> None:
+51 33 self.name = "dot"
+55 35 def area(self) -> int:
+57 36 return 0
+61 40 def __init__(self, item: HasArea, spare: HasArea | None) -> None:
+63 41 self.item = item
+64 42 self.spare = spare
+68 44 def kind(self) -> str:
+72 45 if isinstance(self.item, Tile):
+73 46 return "tile"
+76 47 if isinstance(self.item, Square):
+78 48 return f"side {self.item.side}"
+87 49 return "no square"
+f 69 88 44 kind
+91 51 def spare_side(self) -> int:
+95 52 if isinstance(self.spare, Square):
+97 53 self.spare.side += 1
+102 54 return self.spare.side
+107 55 return -1
+f 92 108 51 spare_side
+111 58 def side(s: HasArea) -> int:
+115 59 if isinstance(s, Square):
+116 60 return s.side
+119 61 return -s.area()
+f 112 121 58 side
+124 64 def many(*items: HasArea) -> list[int]:
+128 65 return [i.side for i in items if isinstance(i, Square)]
+f 125 135 64 many
+138 68 def pattern(s: HasArea) -> str:
+142 70 case Tile():
+143 71 return "Tile"
+144 72 case Square(side=n):
+147 73 return f"Square {n}"
+150 75 return "other"
+f 139 152 68 pattern
+155 83 def same(a: HasArea, b: Square) -> bool:
+159 84 return isinstance(a, Square) and a is b
+f 156 161 83 same
+164 87 def both(s: HasArea) -> str:
+169 88 if isinstance(s, (Tile, Dot)):
+170 89 return "tile or dot"
+173 90 if not isinstance(s, Square):
+174 91 return "other"
+177 92 s = Dot()
+178 93 return "a dot now" if isinstance(s, Dot) else "?"
+f 165 179 87 both
+182 96 def main() -> None:
+221 97 sq = Square(3)
+223 98 print(side(sq), side(Tile(4)), side(Dot()))
+232 99 print(many(sq, Dot(), Tile(7)), pattern(sq), pattern(Tile(1)), pattern(Dot()))
+249 100 print([Box(x, None).kind() for x in [Square(5), Tile(6)]], Box(Dot(), sq).kind())
+264 101 box = Box(Dot(), sq)
+267 102 print(box.spare_side(), sq.side, Box(sq, None).spare_side())
+273 103 print(again(sq), again(Dot()), same(sq, sq), same(Square(4), sq))
+283 104 print(both(sq), both(Dot()), both(Tile(2)))
+292 105 held: list[HasArea] = [sq, Dot(), Tile(8)]
+299 106 for h in held:
+300 107 if isinstance(h, Square) and h.side > 2:
+302 108 print(h.name)
+305 109 maybe: HasArea | None = held[0] if len(held) > 1 else None
+307 110 print(isinstance(maybe, Square), isinstance(maybe, Dot))
+f 183 309 96 main
+312 113 main()
+f 313 317 1 <module>

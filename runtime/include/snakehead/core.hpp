@@ -81,6 +81,54 @@
 #include "snakehead/int.hpp"
 #include "snakehead/lock.hpp"
 
+// None and Optional[T] as generated code writes them (docs/design/readable-cpp.md).
+SNAKEHEAD_EXPORT namespace snakehead {
+// T | None where None is no null pointer.
+template <class T>
+using Optional = std::variant<T, std::monostate>;
+// Optional<T>{some, x} holds x, made in place; Optional<T>{nothing} is None.
+inline constexpr std::in_place_index_t<0> some{};
+inline constexpr std::in_place_index_t<1> nothing{};
+
+// None: compared with a pointer, a field that holds one and a union, and given where a pointer is expected.
+struct none_t {
+    template <class T>
+    SNAKEHEAD_INLINE constexpr operator T*() const noexcept
+    {
+        return nullptr;
+    }
+};
+inline constexpr none_t none{};
+SNAKEHEAD_INLINE constexpr bool operator==(std::nullptr_t, none_t) noexcept { return true; }
+template <class T>
+SNAKEHEAD_INLINE constexpr bool operator==(T* p, none_t) noexcept
+{
+    return p == nullptr;
+}
+template <class T>
+SNAKEHEAD_INLINE bool operator==(const snakehead::gc::Ref<T>& p, none_t) noexcept
+{
+    return p == nullptr;
+}
+template <class... Ts>
+SNAKEHEAD_INLINE constexpr bool operator==(const std::variant<Ts...>& v, none_t) noexcept
+{
+    return std::holds_alternative<std::monostate>(v);
+}
+
+// *x: the value of an Optional that holds one (a test before it says so).
+template <class T>
+SNAKEHEAD_INLINE constexpr T& operator*(std::variant<T, std::monostate>& v) noexcept
+{
+    return *std::get_if<0>(&v);
+}
+template <class T>
+SNAKEHEAD_INLINE constexpr const T& operator*(const std::variant<T, std::monostate>& v) noexcept
+{
+    return *std::get_if<0>(&v);
+}
+}  // namespace snakehead
+
 SNAKEHEAD_EXPORT namespace snakehead {
 
 // An argument of a call on a continuation line of its statement (a Lined operand, docs/build.md
@@ -2522,6 +2570,7 @@ public:
     fn(std::nullptr_t) {}
     friend bool operator==(const fn& f, std::nullptr_t) { return f.o_ == nullptr; }
     friend bool operator!=(const fn& f, std::nullptr_t) { return f.o_ != nullptr; }
+    friend bool operator==(const fn& f, none_t) { return f.o_ == nullptr; }
     // from a closure's struct or a function: a new heap object holding it
     template <class F, class = std::enable_if_t<!std::is_same_v<std::decay_t<F>, fn> &&
                                                 std::is_invocable_r_v<R, std::decay_t<F>&, A...>>>

@@ -17,6 +17,12 @@ export module notices;
 
 import snakehead;
 
+namespace snk::notices {
+
+namespace py = snakehead;
+
+}  // namespace snk::notices
+
 export namespace snk::notices {
 
 // L11: def main() -> None:

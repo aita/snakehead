@@ -17,276 +17,164 @@ import snakehead;
 
 namespace snk::print_top_order {
 
-void P::trace_fields(snakehead::Tracer&) const {}
+namespace py = snakehead;
+using py::Int, py::str;
 
-const snakehead::GcType P::gc_type{sizeof(P), nullptr, nullptr, false, 0, &P::descriptor};
-const snakehead::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "P"),
-                                          snakehead::Kind::Class, 0,
-                                          snakehead::object_offset_of<P>};
+constexpr const char* snk_file_ = "print_top_order.py";
 
 // (the __init__ @dataclass generates)
-void D::init_(snakehead::Int a, snakehead::Int b)
+void D::init_(Int a, Int b)
 {
-    this->a = snakehead::stored<snakehead::Int>(this, a);
-    this->b = snakehead::stored<snakehead::Int>(this, b);
+    this->a = py::stored<Int>(this, a);
+    this->b = py::stored<Int>(this, b);
 }
 
 // (the __repr__ @dataclass generates)
-snakehead::str D::repr_() const
+str D::repr_() const
 {
-    return snakehead::format("D(a=", a, ", b=", b, ")");
+    return py::format("D(a=", a, ", b=", b, ")");
 }
 
 // (object.__str__: its __repr__)
-snakehead::str D::str_()
+str D::str_()
 {
     return repr_();
 }
 
-void D::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->a);
-    snakehead::trace(t, this->b);
-}
-
-const snakehead::GcType D::gc_type{sizeof(D), &snakehead::trace_object<D>, nullptr, false, 0,
-                                   &D::descriptor};
-const snakehead::Descriptor D::descriptor{"D", nullptr, &D::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "D"),
-                                          snakehead::Kind::Class, 0,
-                                          snakehead::object_offset_of<D>};
-
-void Q::trace_fields(snakehead::Tracer&) const {}
-
-const snakehead::GcType Q::gc_type{sizeof(Q), nullptr, nullptr, false, 0, &Q::descriptor};
-const snakehead::Descriptor Q::descriptor{"Q", nullptr, &Q::gc_type, "__main__",
-                                          snakehead::type_id("__main__", "Q"),
-                                          snakehead::Kind::Class, 0,
-                                          snakehead::object_offset_of<Q>};
-
 // L8: def __str__(self) -> str:
-snakehead::str P::str_()
+str P::str_()
 {
-    static constexpr snakehead::Function fn_{"__str__", "print_top_order.py", 8};
-    SNK_FRAME(snakehead::str);
-    SNK_ENTER();
-    snakehead::Unrooted unrooted_;
+    SNK_DEF("__str__", 8, str);
+
+    py::Unrooted unrooted_;  SNK_ROOTS((str) value_1);
     // L9: return f"P{n}"
-    SNK_ROOTS(depth_.context(), snakehead::str);
-    snakehead::str value_1 = snakehead::format("P", ::snk::print_top_order::n);
-    snakehead::shadow::root<0>(snk_roots_, value_1);
-    SNK_CHECK(9);
-    snakehead::shadow::safe_point();
+    str value_1 = py::format("P", print_top_order::n);  SNK_KEEP(value_1); SNK_CHECK_GC(9);
     return value_1;
 }
 
 // L24: def v(self) -> int:
-snakehead::Int Q::v()
+Int Q::v()
 {
-    ::snk::print_top_order::d = snakehead::stored_global<D*>(snakehead::init_rooted(snakehead::make<D>(),
-                                                                                    5, 6));
+    print_top_order::d = py::stored_global<D*>(py::init_rooted(py::make<D>(), 5, 6));
     return 9;
 }
 
 // L30: def side() -> str:
-SNK_SMALL snakehead::str side()
+SNK_SMALL str side()
 {
-    ::snk::print_top_order::n += 1;
-    ::snk::print_top_order::n = snakehead::stored_global<snakehead::Int>(::snk::print_top_order::n);
+    print_top_order::n += 1;
+    print_top_order::n = py::stored_global<Int>(print_top_order::n);
     return "-";
 }
 
 // print_top_order.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "print_top_order.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<P>, snakehead::stack<P>, snakehead::stack<D>,
-              snakehead::stack<P>, snakehead::stack<P>, snakehead::stack<P>, snakehead::stack<P>,
-              P*, snakehead::Int, snakehead::str, snakehead::Int, P*, snakehead::str, D*,
-              snakehead::Int, D*, P*, snakehead::Int, snakehead::Int, snakehead::str, P*,
-              snakehead::str, P*, snakehead::Int, snakehead::Int, snakehead::str, P*,
-              snakehead::Int, snakehead::str);
-    snakehead::stack<P> p_obj;
-    snakehead::shadow::root<0>(snk_roots_, p_obj);
-    snakehead::stack<P> p_obj_1;
-    snakehead::shadow::root<1>(snk_roots_, p_obj_1);
-    snakehead::stack<D> d_obj;
-    snakehead::shadow::root<2>(snk_roots_, d_obj);
-    snakehead::stack<P> p_obj_2;
-    snakehead::shadow::root<3>(snk_roots_, p_obj_2);
-    snakehead::stack<P> p_obj_3;
-    snakehead::shadow::root<4>(snk_roots_, p_obj_3);
-    snakehead::stack<P> p_obj_4;
-    snakehead::shadow::root<5>(snk_roots_, p_obj_4);
-    snakehead::stack<P> p_obj_5;
-    snakehead::shadow::root<6>(snk_roots_, p_obj_5);
-    ::snk::print_top_order::n = 0;
-    ::snk::print_top_order::d = snakehead::stored_global<D*>(snakehead::init_rooted(snakehead::make<D>(),
-                                                                                    1, 2));
-    snakehead::shadow::safe_point();
-    ::snk::print_top_order::q = snakehead::stored_global<Q*>(snakehead::make<Q>());
+    SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((py::stack<P>) p_obj, (py::stack<P>) p_obj_1, (py::stack<D>) d_obj,
+            (py::stack<P>) p_obj_2, (py::stack<P>) p_obj_3, (py::stack<P>) p_obj_4,
+            (py::stack<P>) p_obj_5, (P*) print_arg0, (Int) print_arg1, (str) print_sep,
+            (Int) print_arg0_2, (P*) print_arg1_2, (str) print_sep_2, (D*) part_replaced, (Int) v_1,
+            (D*) part_replaced_result, (P*) print_arg0_4, (Int) print_arg1_3, (Int) print_arg2,
+            (str) print_arg3, (P*) print_arg4, (str) print_text0_3, (P*) print_arg0_5,
+            (Int) print_arg1_4, (Int) print_arg2_2, (str) print_arg3_2, (P*) print_arg0_6,
+            (Int) print_arg1_5, (str) print_arg2_3);
+
+    py::stack<P> p_obj;  SNK_KEEP(p_obj);
+    py::stack<P> p_obj_1;  SNK_KEEP(p_obj_1);
+    py::stack<D> d_obj;  SNK_KEEP(d_obj);
+    py::stack<P> p_obj_2;  SNK_KEEP(p_obj_2);
+    py::stack<P> p_obj_3;  SNK_KEEP(p_obj_3);
+    py::stack<P> p_obj_4;  SNK_KEEP(p_obj_4);
+    py::stack<P> p_obj_5;  SNK_KEEP(p_obj_5);
+
+    print_top_order::n = 0;
+    print_top_order::d = py::stored_global<D*>(py::init_rooted(py::make<D>(), 1, 2));  SNK_GC();
+
+    print_top_order::q = py::stored_global<Q*>(py::make<Q>());
     // L37: print(P(), n, sep=side())
-    P* snk_h_print_arg0_37_0 = p_obj.make();
-    snakehead::shadow::root<7>(snk_roots_, snk_h_print_arg0_37_0);
-    snakehead::shadow::safe_point();
-    snakehead::Int snk_h_print_arg1_37_0 = ::snk::print_top_order::n;
-    snakehead::shadow::root<8>(snk_roots_, snk_h_print_arg1_37_0);
-    snakehead::str snk_h_print_sep_37_0 = ::snk::print_top_order::side();
-    snakehead::shadow::root<9>(snk_roots_, snk_h_print_sep_37_0);
-    snakehead::str snk_h_print_text0_37_0 = snk_h_print_arg0_37_0->str_();
-    snakehead::shadow::unroot<7>(snk_roots_);
-    SNK_CHECK(37);
-    snakehead::print_with(snk_h_print_sep_37_0, "\n", snk_h_print_text0_37_0,
-                          snk_h_print_arg1_37_0);
-    snakehead::shadow::root<8>(snk_roots_, snk_h_print_arg1_37_0);
-    snakehead::shadow::root<9>(snk_roots_, snk_h_print_sep_37_0);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    SNK_CHECK(37);
-    snakehead::shadow::safe_point();
+    P* print_arg0 = p_obj.make();  SNK_KEEP(print_arg0); SNK_GC();
+    Int print_arg1 = print_top_order::n;  SNK_KEEP(print_arg1);
+    str print_sep = print_top_order::side();  SNK_KEEP(print_sep);
+    str print_text0 = print_arg0->str_();  SNK_DROP(print_arg0); SNK_CHECK(37);
+    py::print_with(print_sep, "\n", print_text0, print_arg1);
+            SNK_DROP(print_sep); SNK_CHECK_GC(37);
     // L38: print(n, P(), sep=side())
-    snakehead::Int snk_h_print_arg0_38_0 = ::snk::print_top_order::n;
-    snakehead::shadow::root<10>(snk_roots_, snk_h_print_arg0_38_0);
-    P* snk_h_print_arg1_38_0 = p_obj_1.make();
-    snakehead::shadow::root<11>(snk_roots_, snk_h_print_arg1_38_0);
-    snakehead::shadow::safe_point();
-    snakehead::str snk_h_print_sep_38_0 = ::snk::print_top_order::side();
-    snakehead::shadow::root<12>(snk_roots_, snk_h_print_sep_38_0);
-    snakehead::str snk_h_print_text1_38_0 = snk_h_print_arg1_38_0->str_();
-    snakehead::shadow::unroot<11>(snk_roots_);
-    SNK_CHECK(38);
-    snakehead::print_with(snk_h_print_sep_38_0, "\n", snk_h_print_arg0_38_0,
-                          snk_h_print_text1_38_0);
-    snakehead::shadow::root<10>(snk_roots_, snk_h_print_arg0_38_0);
-    snakehead::shadow::root<12>(snk_roots_, snk_h_print_sep_38_0);
-    snakehead::shadow::unroot<12>(snk_roots_);
-    SNK_CHECK(38);
-    snakehead::shadow::safe_point();
+    Int print_arg0_2 = print_top_order::n;  SNK_KEEP(print_arg0_2);
+    P* print_arg1_2 = p_obj_1.make();  SNK_KEEP(print_arg1_2); SNK_GC();
+    str print_sep_2 = print_top_order::side();  SNK_KEEP(print_sep_2);
+    str print_text1 = print_arg1_2->str_();  SNK_DROP(print_arg1_2); SNK_CHECK(38);
+    py::print_with(print_sep_2, "\n", print_arg0_2, print_text1);
+            SNK_DROP(print_sep_2); SNK_CHECK_GC(38);
     // L39: print(replace(d, a=q.v), d)
     // L39: print(replace(d, a=q.v), d)
-    D* snk_h_part_replaced_39_6 = ::snk::print_top_order::d;
-    snakehead::shadow::root<13>(snk_roots_, snk_h_part_replaced_39_6);
-    // L39: replace(d, a=q.v), d)
-    snakehead::Int v_1 = ::snk::print_top_order::q->v();
-    snakehead::shadow::root<14>(snk_roots_, v_1);
-    D* snk_h_part_replaced_result_39_6 = snakehead::init_rooted(d_obj.make(), v_1,
-                                                                snk_h_part_replaced_39_6->b);
-    snakehead::shadow::root<15>(snk_roots_, snk_h_part_replaced_result_39_6);
-    snakehead::shadow::unroot<13>(snk_roots_);
-    snakehead::shadow::safe_point();
-    D* snk_h_print_arg0_39_0 = snk_h_part_replaced_result_39_6;
-    snakehead::shadow::unroot<15>(snk_roots_);
-    snakehead::str snk_h_print_text0_39_0 = snk_h_print_arg0_39_0->str_();
-    SNK_CHECK(39);
-    snakehead::str snk_h_print_text1_39_0 = ::snk::print_top_order::d->str_();
-    SNK_CHECK(39);
-    snakehead::print(snk_h_print_text0_39_0, snk_h_print_text1_39_0);
-    SNK_CHECK(39);
-    snakehead::shadow::safe_point();
-    if (::snk::print_top_order::n > 0) {
-        ::snk::print_top_order::m = 4;
-        ::snk::print_top_order::snk_h_set_m = true;
+    D* part_replaced = print_top_order::d;  SNK_KEEP(part_replaced);
+    Int v_1 = print_top_order::q->v();  SNK_KEEP(v_1);
+    D* part_replaced_result = py::init_rooted(d_obj.make(), v_1, part_replaced->b);
+            SNK_KEEP(part_replaced_result); SNK_DROP(part_replaced); SNK_GC();
+    D* print_arg0_3 = part_replaced_result;  SNK_DROP(part_replaced_result);
+    str print_text0_2 = print_arg0_3->str_();  SNK_CHECK(39);
+    str print_text1_2 = print_top_order::d->str_();  SNK_CHECK(39);
+    py::print(print_text0_2, print_text1_2);  SNK_CHECK_GC(39);
+    if (print_top_order::n > 0) {
+        print_top_order::m = 4;
+        print_top_order::snk_h_set_m = true;
         // L42: print(P(), m, n, side(), P())
-        P* snk_h_print_arg0_42_4 = p_obj_2.make();
-        snakehead::shadow::root<16>(snk_roots_, snk_h_print_arg0_42_4);
-        snakehead::shadow::safe_point();
+        P* print_arg0_4 = p_obj_2.make();  SNK_KEEP(print_arg0_4); SNK_GC();
         // L42: print(P(), m, n, side(), P())
-        snakehead::Int m_1 = ::snk::print_top_order::m;
-        snakehead::Int snk_h_print_arg1_42_4 = m_1;
-        snakehead::shadow::root<17>(snk_roots_, snk_h_print_arg1_42_4);
-        snakehead::Int snk_h_print_arg2_42_4 = ::snk::print_top_order::n;
-        snakehead::shadow::root<18>(snk_roots_, snk_h_print_arg2_42_4);
-        snakehead::str snk_h_print_arg3_42_4 = ::snk::print_top_order::side();
-        snakehead::shadow::root<19>(snk_roots_, snk_h_print_arg3_42_4);
-        P* snk_h_print_arg4_42_4 = p_obj_3.make();
-        snakehead::shadow::root<20>(snk_roots_, snk_h_print_arg4_42_4);
-        snakehead::shadow::safe_point();
-        snakehead::str snk_h_print_text0_42_4 = snk_h_print_arg0_42_4->str_();
-        snakehead::shadow::root<21>(snk_roots_, snk_h_print_text0_42_4);
-        snakehead::shadow::unroot<16>(snk_roots_);
-        SNK_CHECK(42);
-        snakehead::str snk_h_print_text4_42_4 = snk_h_print_arg4_42_4->str_();
-        snakehead::shadow::unroot<20>(snk_roots_);
-        SNK_CHECK(42);
-        snakehead::print(snk_h_print_text0_42_4, snk_h_print_arg1_42_4, snk_h_print_arg2_42_4,
-                         snk_h_print_arg3_42_4, snk_h_print_text4_42_4);
-        snakehead::shadow::root<17>(snk_roots_, snk_h_print_arg1_42_4);
-        snakehead::shadow::root<18>(snk_roots_, snk_h_print_arg2_42_4);
-        snakehead::shadow::root<19>(snk_roots_, snk_h_print_arg3_42_4);
-        snakehead::shadow::root<21>(snk_roots_, snk_h_print_text0_42_4);
-        snakehead::shadow::unroot<19>(snk_roots_);
-        snakehead::shadow::unroot<21>(snk_roots_);
-        SNK_CHECK(42);
-        snakehead::shadow::safe_point();
+        Int m_1 = print_top_order::m;
+        Int print_arg1_3 = m_1;  SNK_KEEP(print_arg1_3);
+        Int print_arg2 = print_top_order::n;  SNK_KEEP(print_arg2);
+        str print_arg3 = print_top_order::side();  SNK_KEEP(print_arg3);
+        P* print_arg4 = p_obj_3.make();  SNK_KEEP(print_arg4); SNK_GC();
+        str print_text0_3 = print_arg0_4->str_();
+                SNK_KEEP(print_text0_3); SNK_DROP(print_arg0_4); SNK_CHECK(42);
+        str print_text4 = print_arg4->str_();  SNK_DROP(print_arg4); SNK_CHECK(42);
+        py::print(print_text0_3, print_arg1_3, print_arg2, print_arg3, print_text4);
+                SNK_DROP(print_arg3, print_text0_3); SNK_CHECK_GC(42);
     }
-    for (std::int64_t i_i_1 = 0; i_i_1 < 2; ) {
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(43);
-        const std::int64_t i_i_1_end_1 = snakehead::range_block_end(i_i_1, 2, 1);
-        for (; i_i_1 < i_i_1_end_1; i_i_1++) {
-            snakehead::shadow::safe_point();
-            ::snk::print_top_order::i = i_i_1;
-            ::snk::print_top_order::snk_h_set_i = true;
+    for (std::int64_t i_i_1 = 0; i_i_1 < 2; ) {  SNK_GC_POLL(43);
+        const std::int64_t i_i_1_end_1 = py::range_block_end(i_i_1, 2, 1);
+        for (; i_i_1 < i_i_1_end_1; i_i_1++) {  SNK_GC();
+            print_top_order::i = i_i_1;
+            print_top_order::snk_h_set_i = true;
             // L44: print(P(), i, n, side())
-            P* snk_h_print_arg0_44_4 = p_obj_4.make();
-            snakehead::shadow::root<22>(snk_roots_, snk_h_print_arg0_44_4);
+            P* print_arg0_5 = p_obj_4.make();  SNK_KEEP(print_arg0_5);
             // L44: print(P(), i, n, side())
-            snakehead::Int i_1 = ::snk::print_top_order::i;
-            snakehead::Int snk_h_print_arg1_44_4 = i_1;
-            snakehead::shadow::root<23>(snk_roots_, snk_h_print_arg1_44_4);
-            snakehead::Int snk_h_print_arg2_44_4 = ::snk::print_top_order::n;
-            snakehead::shadow::root<24>(snk_roots_, snk_h_print_arg2_44_4);
-            snakehead::str snk_h_print_arg3_44_4 = ::snk::print_top_order::side();
-            snakehead::shadow::root<25>(snk_roots_, snk_h_print_arg3_44_4);
-            snakehead::str snk_h_print_text0_44_4 = snk_h_print_arg0_44_4->str_();
-            snakehead::shadow::unroot<22>(snk_roots_);
-            SNK_CHECK(44);
-            snakehead::print(snk_h_print_text0_44_4, snk_h_print_arg1_44_4, snk_h_print_arg2_44_4,
-                             snk_h_print_arg3_44_4);
-            snakehead::shadow::root<23>(snk_roots_, snk_h_print_arg1_44_4);
-            snakehead::shadow::root<24>(snk_roots_, snk_h_print_arg2_44_4);
-            snakehead::shadow::root<25>(snk_roots_, snk_h_print_arg3_44_4);
-            snakehead::shadow::unroot<25>(snk_roots_);
-            SNK_CHECK(44);
+            Int i_1 = print_top_order::i;
+            Int print_arg1_4 = i_1;  SNK_KEEP(print_arg1_4);
+            Int print_arg2_2 = print_top_order::n;  SNK_KEEP(print_arg2_2);
+            str print_arg3_2 = print_top_order::side();  SNK_KEEP(print_arg3_2);
+            str print_text0_4 = print_arg0_5->str_();  SNK_DROP(print_arg0_5); SNK_CHECK(44);
+            py::print(print_text0_4, print_arg1_4, print_arg2_2, print_arg3_2);
+                    SNK_DROP(print_arg3_2); SNK_CHECK(44);
         }
     }
     // L45: print(P(), n, side())
-    P* snk_h_print_arg0_45_0 = p_obj_5.make();
-    snakehead::shadow::root<26>(snk_roots_, snk_h_print_arg0_45_0);
-    snakehead::shadow::safe_point();
-    snakehead::Int snk_h_print_arg1_45_0 = ::snk::print_top_order::n;
-    snakehead::shadow::root<27>(snk_roots_, snk_h_print_arg1_45_0);
-    snakehead::str snk_h_print_arg2_45_0 = ::snk::print_top_order::side();
-    snakehead::shadow::root<28>(snk_roots_, snk_h_print_arg2_45_0);
-    snakehead::str snk_h_print_text0_45_0 = snk_h_print_arg0_45_0->str_();
-    snakehead::shadow::unroot<26>(snk_roots_);
-    SNK_CHECK(45);
-    snakehead::print(snk_h_print_text0_45_0, snk_h_print_arg1_45_0, snk_h_print_arg2_45_0);
-    snakehead::shadow::root<27>(snk_roots_, snk_h_print_arg1_45_0);
-    snakehead::shadow::root<28>(snk_roots_, snk_h_print_arg2_45_0);
-    snakehead::shadow::unroot<28>(snk_roots_);
-    SNK_CHECK(45);
-    snakehead::shadow::safe_point();
+    P* print_arg0_6 = p_obj_5.make();  SNK_KEEP(print_arg0_6); SNK_GC();
+    Int print_arg1_5 = print_top_order::n;  SNK_KEEP(print_arg1_5);
+    str print_arg2_3 = print_top_order::side();  SNK_KEEP(print_arg2_3);
+    str print_text0_5 = print_arg0_6->str_();  SNK_DROP(print_arg0_6); SNK_CHECK(45);
+    py::print(print_text0_5, print_arg1_5, print_arg2_3);  SNK_DROP(print_arg2_3); SNK_CHECK_GC(45);
 }
 
-// The module's initialisation (print_top_order.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (print_top_order.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
-    static bool snk_h_rooted = false;
-    if (!snk_h_rooted) {
-        snk_h_rooted = true;
-        snakehead::add_root_tracer(&snk_h_trace, nullptr);
+    done = true;
+    static bool rooted = false;
+    if (!rooted) {
+        rooted = true;
+        py::add_root_tracer(&snk_h_trace, nullptr);
     }
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -294,8 +182,30 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::print_top_order::snk_h_init();
-    SNK_CHECK(18);
+
+    print_top_order::snk_h_init();  SNK_CHECK(18);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void P::trace_fields(py::Tracer&) const {}
+
+const py::GcType P::gc_type{sizeof(P), nullptr, nullptr, false, 0, &P::descriptor};
+const py::Descriptor P::descriptor{"P", nullptr, &P::gc_type, "__main__",
+        py::type_id("__main__", "P"), py::Kind::Class, 0, py::object_offset_of<P>};
+
+void D::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->a);
+    py::trace(t, this->b);
+}
+
+SNK_CLASS_TABLES(D, "D", "__main__");
+
+void Q::trace_fields(py::Tracer&) const {}
+
+const py::GcType Q::gc_type{sizeof(Q), nullptr, nullptr, false, 0, &Q::descriptor};
+const py::Descriptor Q::descriptor{"Q", nullptr, &Q::gc_type, "__main__",
+        py::type_id("__main__", "Q"), py::Kind::Class, 0, py::object_offset_of<Q>};
 
 }  // namespace snk::print_top_order

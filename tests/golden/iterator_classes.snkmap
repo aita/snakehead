@@ -1,61 +1,59 @@
 snakehead-sourcemap 1
 file itertools.cppm ../../stdlib/itertools.py
-62 48 def count(start: int = 0, step: int = 1) -> Iterator[int]:
-91 335 def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]:
-148 337 taken = 0
-149 338 at = start
-150 339 while True:
-151 340 while taken < at:
-153 341 skipped = _advance(it)
-159 342 if not skipped:
-160 343 return
-163 344 taken += 1
-165 345 if stop != -1 and taken >= stop:
-166 346 return
-170 347 found = _take(it)
-176 348 if len(found) == 0:
-177 349 return
-180 350 taken += 1
-181 351 old = at
-182 352 at += step
-183 353 if at < old or (stop != -1 and at > stop):
-184 354 at = stop
-187 355 yield found[0]
-258 298 def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
-263 313 count = len(args)
-269 314 if count < 1:
-271 315 raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
-274 316 if count > 3:
-276 317 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
-279 318 start: int | None = None if count == 1 else args[0]
-281 319 stop: int | None = args[0] if count == 1 else args[1]
-283 320 step: int | None = None if count < 3 else args[2]
-285 321 if stop is not None and stop < 0:
-287 323 if stop == -1:
-290 324 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-296 325 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-301 326 first = 0 if start is None else start
-304 327 by = 1 if step is None else step
-307 328 if first < 0:
-309 329 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
-312 330 if by < 1:
-314 331 raise ValueError("Step for islice() must be a positive integer or None.")
-320 332 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
-330 358 def _advance[T](it: Iterator[T]) -> bool:
-336 359 for _ in it:
-342 360 return True
-345 359 for _ in it:
-346 361 return False
-350 364 def _take[T](it: Iterator[T]) -> list[T]:
-356 365 for x in it:
-362 366 return [x]
-367 365 for x in it:
-368 367 return []
+68 48 def count(start: int = 0, step: int = 1) -> Iterator[int]:
+98 335 def _islice[T](it: Iterator[T], start: int, stop: int, step: int) -> Iterator[T]:
+151 337 taken = 0
+152 338 at = start
+153 339 while True:
+154 340 while taken < at:
+156 341 skipped = _advance(it)
+158 342 if not skipped:
+159 343 return
+162 344 taken += 1
+164 345 if stop != -1 and taken >= stop:
+165 346 return
+169 347 found = _take(it)
+171 348 if len(found) == 0:
+172 349 return
+175 350 taken += 1
+176 351 old = at
+177 352 at += step
+178 353 if at < old or (stop != -1 and at > stop):
+179 354 at = stop
+182 355 yield found[0]
+245 298 def islice[T](iterable: Iterable[T], /, *args: int | None) -> Iterator[T]:
+249 313 count = len(args)
+252 314 if count < 1:
+254 315 raise TypeError(f"islice expected at least 2 arguments, got {count + 1}")
+257 316 if count > 3:
+259 317 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
+262 318 start: int | None = None if count == 1 else args[0]
+263 319 stop: int | None = args[0] if count == 1 else args[1]
+264 320 step: int | None = None if count < 3 else args[2]
+265 321 if stop is not None and stop < 0:
+266 323 if stop == -1:
+269 324 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+277 325 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+282 326 first = 0 if start is None else start
+283 327 by = 1 if step is None else step
+284 328 if first < 0:
+287 329 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+292 330 if by < 1:
+294 331 raise ValueError("Step for islice() must be a positive integer or None.")
+298 332 return _islice(iter(iterable), first, -1 if stop is None else stop, by)
+306 358 def _advance[T](it: Iterator[T]) -> bool:
+313 359 for _ in it:
+315 360 return True
+318 361 return False
+322 364 def _take[T](it: Iterator[T]) -> list[T]:
+329 365 for x in it:
+331 366 return [x]
+334 367 return []
 file itertools.impl.cpp ../../stdlib/itertools.py
-59 58 n = start
-60 59 while True:
-62 60 yield n
-70 61 n += step
+60 58 n = start
+61 59 while True:
+63 60 yield n
+67 61 n += step
 file iterator_classes.cppm iterator_classes.py
 60 7 class Count:
 78 22 class Doubled(Count):
@@ -63,133 +61,126 @@ file iterator_classes.cppm iterator_classes.py
 109 42 class Bag:
 124 52 class Broken:
 139 15 def __next__(self) -> int:
-164 23 def __next__(self) -> int:
-189 36 def __next__(self) -> str:
-214 56 def __next__(self) -> int:
+165 23 def __next__(self) -> int:
+191 36 def __next__(self) -> str:
+217 56 def __next__(self) -> int:
 file iterator_classes.impl.cpp iterator_classes.py
-63 45 def __init__(self, n: int) -> None:
-65 46 self.n = n
-69 48 def __iter__(self) -> Count:
-74 49 return Count(self.n)
-f 70 75 48 __iter__
-112 15 def __next__(self) -> int:
-l 119 131
-l 132 134
-217 23 def __next__(self) -> int:
-l 224 233
-l 234 236
-316 36 def __next__(self) -> str:
-l 323 334
-l 335 337
-419 56 def __next__(self) -> int:
-l 426 435
-l 436 438
-505 8 def __init__(self, stop: int) -> None:
-507 9 self.i = 0
-508 10 self.stop = stop
-512 12 def __iter__(self) -> "Count":
-514 13 return self
-518 15 def __next__(self) -> int:
-523 16 if self.i >= self.stop:
-525 17 raise StopIteration
-527 18 self.i += 1
-528 19 return self.i
-f 519 529 15 __next__
-532 15 def __next__(self) -> int:
-f 533 538 15 _snk_iterate
-541 23 def __next__(self) -> int:
-547 24 return 2 * super().__next__()
-f 542 550 23 __next__
-553 23 def __next__(self) -> int:
-f 554 559 23 _snk_iterate
-562 30 def __init__(self, text: str) -> None:
-571 31 self.rest = text.split("\n")
-f 563 577 30 __init__
-580 33 def __iter__(self) -> Iterator[str]:
-588 34 return self
-f 581 593 33 __iter__
-596 36 def __next__(self) -> str:
-601 37 if not self.rest:
-603 38 raise StopIteration
-606 39 return self.rest.pop(0)
-f 597 609 36 __next__
-612 36 def __next__(self) -> str:
-f 613 618 36 _snk_iterate
-621 53 def __iter__(self) -> "Broken":
-623 54 return self
-627 56 def __next__(self) -> int:
-633 57 raise ValueError("broken")
-f 628 635 56 __next__
-638 56 def __next__(self) -> int:
-f 639 644 56 _snk_iterate
-647 60 def main() -> None:
-671 61 c = Count(6)
-674 62 print(next(c), next(c, None))
-700 63 for x in c:
-711 64 print(x)
-714 65 if x == 4:
-715 66 break
-l 705 719
-l 720 724
-726 63 for x in c:
-728 67 print([x * 10 for x in c], next(c, -1))
-l 738 747
-l 748 752
-767 68 try:
-770 69 next(c)
-l 768 772
-774 71 print("stop")
-l 773 776
-778 68 try:
-781 72 for x in Doubled(3):
-793 73 print("doubled", x)
-l 787 798
-l 799 803
-805 72 for x in Doubled(3):
-807 74 print(sum(Count(4)), max(Count(3)), sorted(Doubled(2)), list(Count(2)))
-l 818 827
-l 828 832
-l 847 863
-l 864 868
-l 888 897
-l 898 902
-l 918 927
-l 928 932
-945 75 lines = Lines("a\nb\nc")
-950 76 print(next(lines))
-959 77 for line in lines:
-971 78 print("line", line)
-l 965 976
-l 977 981
-984 77 for line in lines:
-985 79 bag = Bag(2)
-989 80 print([(a, b) for a in bag for b in bag])
-l 1021 1031
-l 1032 1035
-l 1003 1040
-l 1041 1045
-1054 81 for i, x in enumerate(Count(2)):
-1078 82 print(i, x)
-l 1066 1083
-l 1084 1088
-1090 81 for i, x in enumerate(Count(2)):
-1092 83 print(list(itertools.islice(Count(100), 3)))
-l 1107 1116
-l 1117 1121
-1129 84 try:
-1132 85 for x in Broken():
-1138 86 print(x)
-1144 85 for x in Broken():
-l 1130 1145
-1149 88 print("caught", e)
-l 1146 1158
-1159 84 try:
-1160 89 shared: Count = Doubled(2)
-1163 90 print([x for x in shared])
-l 1174 1183
-l 1184 1188
-f 648 1196 60 main
-1199 3 import itertools
-1204 93 main()
-f 1200 1207 1 <module>
-1210 3 import itertools
+31 45 def __init__(self, n: int) -> None:
+33 46 self.n = n
+37 48 def __iter__(self) -> Count:
+41 49 return Count(self.n)
+f 38 42 48 __iter__
+56 15 def __next__(self) -> int:
+l 60 71
+l 72 73
+129 23 def __next__(self) -> int:
+l 131 139
+l 140 141
+194 36 def __next__(self) -> str:
+l 198 208
+l 209 210
+266 56 def __next__(self) -> int:
+l 270 278
+l 279 280
+323 8 def __init__(self, stop: int) -> None:
+325 9 self.i = 0
+326 10 self.stop = stop
+330 12 def __iter__(self) -> "Count":
+332 13 return self
+336 15 def __next__(self) -> int:
+340 16 if self.i >= self.stop:
+342 17 raise StopIteration
+344 18 self.i += 1
+345 19 return self.i
+f 337 346 15 __next__
+349 15 def __next__(self) -> int:
+f 350 354 15 _snk_iterate
+357 23 def __next__(self) -> int:
+362 24 return 2 * super().__next__()
+f 358 364 23 __next__
+367 23 def __next__(self) -> int:
+f 368 372 23 _snk_iterate
+375 30 def __init__(self, text: str) -> None:
+380 31 self.rest = text.split("\n")
+f 376 382 30 __init__
+385 33 def __iter__(self) -> Iterator[str]:
+390 34 return self
+f 386 392 33 __iter__
+395 36 def __next__(self) -> str:
+399 37 if not self.rest:
+401 38 raise StopIteration
+404 39 return self.rest.pop(0)
+f 396 406 36 __next__
+409 36 def __next__(self) -> str:
+f 410 414 36 _snk_iterate
+417 53 def __iter__(self) -> "Broken":
+419 54 return self
+423 56 def __next__(self) -> int:
+428 57 raise ValueError("broken")
+f 424 429 56 __next__
+432 56 def __next__(self) -> int:
+f 433 437 56 _snk_iterate
+440 60 def main() -> None:
+458 61 c = Count(6)
+460 62 print(next(c), next(c, None))
+470 63 for x in c:
+474 64 print(x)
+475 65 if x == 4:
+476 66 break
+l 473 480
+l 481 482
+484 67 print([x * 10 for x in c], next(c, -1))
+l 489 493
+l 494 495
+499 68 try:
+500 69 next(c)
+l 500 501
+502 71 print("stop")
+l 502 503
+506 72 for x in Doubled(3):
+511 73 print("doubled", x)
+l 510 514
+l 515 516
+518 74 print(sum(Count(4)), max(Count(3)), sorted(Doubled(2)), list(Count(2)))
+l 524 528
+l 529 530
+l 538 547
+l 548 549
+l 559 563
+l 564 565
+l 573 577
+l 578 579
+582 75 lines = Lines("a\nb\nc")
+585 76 print(next(lines))
+590 77 for line in lines:
+594 78 print("line", line)
+l 593 597
+l 598 599
+600 79 bag = Bag(2)
+602 80 print([(a, b) for a in bag for b in bag])
+l 615 619
+l 620 621
+l 608 624
+l 625 626
+628 81 for i, x in enumerate(Count(2)):
+642 82 print(i, x)
+l 636 645
+l 646 647
+649 83 print(list(itertools.islice(Count(100), 3)))
+l 657 661
+l 662 663
+665 84 try:
+666 85 for x in Broken():
+670 86 print(x)
+l 666 673
+675 88 print("caught", e)
+l 674 677
+678 89 shared: Count = Doubled(2)
+680 90 print([x for x in shared])
+l 686 690
+l 691 692
+f 441 694 60 main
+697 3 import itertools
+701 93 main()
+f 698 702 1 <module>
+706 3 import itertools

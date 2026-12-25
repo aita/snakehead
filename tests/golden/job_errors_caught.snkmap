@@ -1,52 +1,48 @@
 snakehead-sourcemap 1
 file job_errors_caught.cppm job_errors_caught.py
 0 50 main()
-21 17 def gen(a: int, b: int) -> Iterator[int]:
+30 17 def gen(a: int, b: int) -> Iterator[int]:
 file job_errors_caught.impl.cpp job_errors_caught.py
 0 50 main()
-35 18 for i in range(a, b):
+41 18 for i in range(a, b):
 46 19 yield i
-c 24 60 17 gen
-104 8 def bad(n: int) -> int:
-109 9 xs = [1, 2]
-111 10 return xs[n]
-f 105 114 8 bad
-117 13 def key(k: str) -> int:
-123 14 return {"a": 1}[k]
-f 118 126 13 key
-129 22 def main() -> None:
-138 23 try:
-141 24 InterpreterPoolExecutor(0)
-l 139 144
-148 26 print(e)
-l 145 157
-158 23 try:
-159 27 with InterpreterPoolExecutor(2) as ex:
-168 28 a = ex.submit(bad, 1)
-175 29 b = ex.submit(bad, 5)
-182 30 c = ex.submit(key, "z")
-190 31 print(a.result())
-196 32 for k in range(2):
-198 33 try:
-202 34 print(b.result() if k == 0 else c.result())
-l 199 216
-220 36 print(type(e).__name__, e)
-l 217 228
-229 33 try:
-l 165 233
-235 27 with InterpreterPoolExecutor(2) as ex:
-l 234 236
-238 37 try:
-241 38 ex.submit(bad, 1)
-l 239 247
-251 40 print(e)
-l 248 260
-263 37 try:
-264 41 n = 0
-268 42 for v in gen(5, 10**30):
-275 43 n += v
-276 44 if v > 8:
-277 45 break
-282 42 for v in gen(5, 10**30):
-283 46 print(n)
-f 130 287 22 main
+c 32 55 17 gen
+82 8 def bad(n: int) -> int:
+86 9 xs = [1, 2]
+88 10 return xs[n]
+f 83 91 8 bad
+94 13 def key(k: str) -> int:
+99 14 return {"a": 1}[k]
+f 95 102 13 key
+105 22 def main() -> None:
+112 23 try:
+113 24 InterpreterPoolExecutor(0)
+l 113 114
+116 26 print(e)
+l 115 118
+119 27 with InterpreterPoolExecutor(2) as ex:
+123 28 a = ex.submit(bad, 1)
+126 29 b = ex.submit(bad, 5)
+129 30 c = ex.submit(key, "z")
+133 31 print(a.result())
+135 32 for k in range(2):
+136 33 try:
+138 34 print(b.result() if k == 0 else c.result())
+l 137 147
+149 36 print(type(e).__name__, e)
+l 148 152
+l 122 155
+156 27 with InterpreterPoolExecutor(2) as ex:
+l 156 157
+158 37 try:
+159 38 ex.submit(bad, 1)
+l 159 161
+163 40 print(e)
+l 162 165
+166 41 n = 0
+168 42 for v in gen(5, 10**30):
+174 43 n += v
+175 44 if v > 8:
+176 45 break
+180 46 print(n)
+f 106 181 22 main

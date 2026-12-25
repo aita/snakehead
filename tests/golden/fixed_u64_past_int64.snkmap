@@ -1,44 +1,42 @@
 snakehead-sourcemap 1
 file fixed_u64_past_int64.cppm fixed_u64_past_int64.py
 file fixed_u64_past_int64.impl.cpp fixed_u64_past_int64.py
-21 6 def main() -> None:
-26 7 b = 2**63
-29 8 big = [b, 2**64 - 1, 5, -1]
-32 9 u = u64(2**63)
-33 10 m = u64(2**64 - 1)
-40 11 print(u in big, m in big, u64(5) in big, u64(6) in big, i64(-1) in big)
-46 12 print(int(u) == b, u == b, b == u, m == 2**64 - 1, u == 2**64, m != -1, m == -1)
-53 13 d = {b: 1, 2**64 - 1: 2, 5: 3, -1: 4}
-58 14 print(d.get(u, 0), d.get(m, 0), d.get(u64(5), 0), d.get(i64(-1), 0), u in d, m in d)
-66 15 print(d[u], d[m])
-73 16 s = {b, 2**64 - 1, -1}
-77 17 print(u in s, m in s, u64(1) in s, i64(-1) in s)
-82 18 us = [u, m, u64(1)]
-83 19 ds = {u: "a", m: "b"}
+27 6 def main() -> None:
+31 7 b = 2**63
+35 8 big = [b, 2**64 - 1, 5, -1]
+39 9 u = u64(2**63)
+40 10 m = u64(2**64 - 1)
+44 11 print(u in big, m in big, u64(5) in big, u64(6) in big, i64(-1) in big)
+48 12 print(int(u) == b, u == b, b == u, m == 2**64 - 1, u == 2**64, m != -1, m == -1)
+58 13 d = {b: 1, 2**64 - 1: 2, 5: 3, -1: 4}
+64 14 print(d.get(u, 0), d.get(m, 0), d.get(u64(5), 0), d.get(i64(-1), 0), u in d, m in d)
+69 15 print(d[u], d[m])
+74 16 s = {b, 2**64 - 1, -1}
+80 17 print(u in s, m in s, u64(1) in s, i64(-1) in s)
+83 18 us = [u, m, u64(1)]
+84 19 ds = {u: "a", m: "b"}
 85 20 ss = {u, m}
 87 21 print(big.index(b), big.count(-1), hash(u) == hash(b), hash(m) == hash(2**64 - 1))
-97 22 t = (b, -1)
-98 23 print(u > 5, u > -1, u < 2**64, m > 2**63, max(b, 5) == u, u8(255) == -1, u32(2**32 - 1) == -1, u32(2**32 - 1) in big)
-107 25 d[m] += 5
-113 26 del d[u]
-118 27 print(d, d.pop(m, 0), d.pop(m, 0), len(d))
-132 28 s.discard(u)
-135 29 s.remove(m)
-139 30 big.remove(u)
-143 31 print(s, big)
-149 32 for x in [u, m]:
-155 33 try:
-159 34 print(d[x])
-l 156 163
-167 36 print("KeyError", e)
-l 164 171
-172 33 try:
-173 37 try:
-177 38 print(big.index(x))
-l 174 182
-186 40 print("ValueError", e)
-l 183 190
-191 37 try:
-f 22 194 6 main
-197 43 main()
-f 198 205 1 <module>
+94 22 t = (b, -1)
+95 23 print(u > 5, u > -1, u < 2**64, m > 2**63, max(b, 5) == u, u8(255) == -1, u32(2**32 - 1) == -1, u32(2**32 - 1) in big)
+111 25 d[m] += 5
+114 26 del d[u]
+116 27 print(d, d.pop(m, 0), d.pop(m, 0), len(d))
+119 28 s.discard(u)
+120 29 s.remove(m)
+121 30 big.remove(u)
+122 31 print(s, big)
+123 32 for x in [u, m]:
+126 33 try:
+128 34 print(d[x])
+l 127 131
+133 36 print("KeyError", e)
+l 132 135
+136 37 try:
+138 38 print(big.index(x))
+l 137 140
+142 40 print("ValueError", e)
+l 141 144
+f 28 147 6 main
+150 43 main()
+f 151 155 1 <module>

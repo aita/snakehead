@@ -1,44 +1,44 @@
 snakehead-sourcemap 1
 file field_aug_stores.cppm field_aug_stores.py
-23 6 class Box:
-43 39 def grow() -> None:
+31 6 class Box:
+51 39 def grow() -> None:
 file field_aug_stores.impl.cpp field_aug_stores.py
-23 7 def __init__(self) -> None:
-28 8 self.s = "a"
-31 9 self.b = b"x"
-33 10 self.t: tuple[int, ...] = (1,)
-36 11 self.fs: frozenset[int] = frozenset({1})
-42 12 self.ba = bytearray(b"q")
-45 13 self.l: list[int] = [1]
-f 24 47 7 __init__
-66 39 def grow() -> None:
-71 41 text += "!"
-73 42 data += b"e"
-f 67 75 39 grow
-84 20 def main() -> None:
-99 21 box = Box()
-103 22 ba, l = box.ba, box.l
-107 23 box.s += "b" * 2
-109 24 box.b += b"y"
-111 25 box.t += (2, 3)
-115 26 box.fs |= frozenset({2})
-122 27 box.ba += b"r"
-124 28 box.l += [2]
-126 29 print(box.s, box.b, box.t, sorted(box.fs))
-130 30 print(ba, l)
-133 32 name += "n"
-135 33 parts.append(name)
-136 34 print(name, parts)
-139 35 text = "c"
-140 36 data = bytearray(b"d")
-143 37 alias = data
-145 39 def grow() -> None:
-147 44 grow()
-150 45 grow()
-154 46 print(text, data, alias)
-f 85 161 20 main
-164 16 name = "m"
-170 17 parts: list[str] = []
-172 49 main()
-f 165 174 1 <module>
-177 16 name = "m"
+30 7 def __init__(self) -> None:
+34 8 self.s = "a"
+35 9 self.b = b"x"
+36 10 self.t: tuple[int, ...] = (1,)
+38 11 self.fs: frozenset[int] = frozenset({1})
+40 12 self.ba = bytearray(b"q")
+41 13 self.l: list[int] = [1]
+f 31 42 7 __init__
+44 39 def grow() -> None:
+48 41 text += "!"
+49 42 data += b"e"
+f 45 50 39 grow
+53 20 def main() -> None:
+63 21 box = Box()
+64 22 ba, l = box.ba, box.l
+66 23 box.s += "b" * 2
+67 24 box.b += b"y"
+68 25 box.t += (2, 3)
+70 26 box.fs |= frozenset({2})
+72 27 box.ba += b"r"
+73 28 box.l += [2]
+74 29 print(box.s, box.b, box.t, sorted(box.fs))
+75 30 print(ba, l)
+76 32 name += "n"
+78 33 parts.append(name)
+79 34 print(name, parts)
+80 35 text = "c"
+81 36 data = bytearray(b"d")
+83 37 alias = data
+85 39 def grow() -> None:
+87 44 grow()
+88 45 grow()
+89 46 print(text, data, alias)
+f 54 90 20 main
+93 16 name = "m"
+98 17 parts: list[str] = []
+100 49 main()
+f 94 101 1 <module>
+105 16 name = "m"

@@ -1,77 +1,77 @@
 snakehead-sourcemap 1
 file protocols.cppm protocols.py
 0 122 main()
-134 23 class Square:
-154 36 class Circle:
-173 47 class Ring(Square):
-184 52 class TooBig(Exception):
-192 56 class Fragile:
-210 67 class Scene:
-226 76 def describe(s: Shape) -> str:
-232 77 return s.name + " " + str(s.area())
-f 227 236 76 describe
-239 80 def label(n: Named) -> str:
-246 81 return "<" + n.name + ">"
-f 240 247 80 label
-250 84 def grow(s: Shape) -> Shape:
-255 85 s.scale(2.0)
-259 86 s.name = s.name.upper()
-261 87 return s
-f 251 262 84 grow
-268 97 def safe_area(s: Shape) -> float:
-274 98 try:
-278 99 return s.area()
-l 275 281
-283 101 return -1.0
-l 282 284
-285 98 try:
-f 269 287 97 safe_area
+133 23 class Square:
+153 36 class Circle:
+172 47 class Ring(Square):
+183 52 class TooBig(Exception):
+191 56 class Fragile:
+209 67 class Scene:
+225 76 def describe(s: Shape) -> str:
+230 77 return s.name + " " + str(s.area())
+f 226 233 76 describe
+236 80 def label(n: Named) -> str:
+240 81 return "<" + n.name + ">"
+f 237 241 80 label
+244 84 def grow(s: Shape) -> Shape:
+248 85 s.scale(2.0)
+249 86 s.name = s.name.upper()
+250 87 return s
+f 245 251 84 grow
+257 97 def safe_area(s: Shape) -> float:
+262 98 try:
+264 99 return s.area()
+l 263 266
+267 101 return -1.0
+l 267 268
+269 98 try:
+f 258 270 97 safe_area
 file protocols.impl.cpp protocols.py
 0 122 main()
-30 24 def __init__(self, side: float) -> None:
-32 25 self.name = "square"
-33 26 self.side = side
-37 28 def area(self) -> float:
-39 29 return self.side * self.side
-43 31 def scale(self, k: float) -> None:
-45 32 self.side *= k
-69 40 def area(self) -> float:
-71 41 return 3.0 * self.r * self.r
-75 43 def scale(self, k: float) -> None:
-77 44 self.r *= k
-94 48 def area(self) -> float:
-96 49 return 1.0
-125 57 def __init__(self) -> None:
-127 58 self.name = "fragile"
-131 60 def area(self) -> float:
-137 61 raise TooBig()
-f 132 138 60 area
-141 63 def scale(self, k: float) -> None:
-156 68 def __init__(self, main: Shape) -> None:
-161 69 self.main = main
-162 70 self.all: list[Shape] = [main]
-f 157 163 68 __init__
-166 72 def add(self, s: Shape) -> None:
-168 73 self.all.append(s)
-185 90 def total(shapes: list[Shape]) -> float:
-190 91 t = 0.0
-191 92 for s in shapes:
-194 93 t += s.area()
-198 94 return t
-f 186 199 90 total
-202 104 def main() -> None:
-214 105 sq = Square(2.0)
-216 106 c = Circle("circle", 1.0)
-220 107 print(describe(sq), describe(c), label(sq), label(c))
-240 108 scene = Scene(sq)
-244 109 scene.add(c)
-245 110 scene.add(Ring(5.0))
-247 111 print(total(scene.all), describe(scene.main))
-254 112 g = grow(c)
-257 113 print(g.name, c.name, c.r, g.area())
-267 114 first: Shape = scene.all[0]
-273 115 print(label(first), describe(first))
-285 116 print(safe_area(Fragile()), safe_area(sq))
-293 117 shapes: list[Shape] = [Square(1.0), Fragile()]
-297 118 print(safe_area(shapes[1]), len(shapes))
-f 203 302 104 main
+33 24 def __init__(self, side: float) -> None:
+35 25 self.name = "square"
+36 26 self.side = side
+40 28 def area(self) -> float:
+42 29 return self.side * self.side
+46 31 def scale(self, k: float) -> None:
+48 32 self.side *= k
+59 40 def area(self) -> float:
+61 41 return 3.0 * self.r * self.r
+65 43 def scale(self, k: float) -> None:
+67 44 self.r *= k
+71 48 def area(self) -> float:
+73 49 return 1.0
+77 57 def __init__(self) -> None:
+79 58 self.name = "fragile"
+83 60 def area(self) -> float:
+88 61 raise TooBig()
+f 84 89 60 area
+92 63 def scale(self, k: float) -> None:
+95 68 def __init__(self, main: Shape) -> None:
+99 69 self.main = main
+100 70 self.all: list[Shape] = [main]
+f 96 101 68 __init__
+104 72 def add(self, s: Shape) -> None:
+106 73 self.all.append(s)
+110 90 def total(shapes: list[Shape]) -> float:
+114 91 t = 0.0
+115 92 for s in shapes:
+117 93 t += s.area()
+120 94 return t
+f 111 121 90 total
+124 104 def main() -> None:
+133 105 sq = Square(2.0)
+134 106 c = Circle("circle", 1.0)
+136 107 print(describe(sq), describe(c), label(sq), label(c))
+142 108 scene = Scene(sq)
+144 109 scene.add(c)
+145 110 scene.add(Ring(5.0))
+147 111 print(total(scene.all), describe(scene.main))
+150 112 g = grow(c)
+152 113 print(g.name, c.name, c.r, g.area())
+158 114 first: Shape = scene.all[0]
+162 115 print(label(first), describe(first))
+166 116 print(safe_area(Fragile()), safe_area(sq))
+170 117 shapes: list[Shape] = [Square(1.0), Fragile()]
+173 118 print(safe_area(shapes[1]), len(shapes))
+f 125 175 104 main

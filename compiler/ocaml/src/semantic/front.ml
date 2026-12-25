@@ -544,6 +544,25 @@ let given : (string -> (string * A.module_) option) ref = ref (fun _ -> None)
 (* A module beside the first that runs as __main__ too: a file the REPL runs before it prompts *)
 let main_module = ref ""
 
+(* The files of a module or a package that is compiled alone, for a program to load while it runs
+   (`snakehead vm --module`; Syntax.Loaded), and the module's or the package's name; none for a program.
+   Lifetime: one command. *)
+let loaded : (string * string list) option ref = ref None
+let in_loaded path = match !loaded with Some (_, files) -> List.mem path files | None -> false
+let own_of_loaded m = match !loaded with
+  | Some (name, _) -> m = name || String.starts_with ~prefix:(name ^ ".") m || List.mem m Syntax.Loaded.compiled || String.starts_with ~prefix:"snakehead." m
+  | None -> true
+
+(* What a module's names stand for, for one that is loaded and those of the program that it may import
+   (build(register=...)), by Python's name: its own definitions and what its imports bind. The program's other modules
+   have none ([shown] false). For the image (Vmgen); lifetime: until the next program is loaded. *)
+type export_target = Defined of string * string  (** the C++ module's name, the definition's *) | Module of string
+type export = { of_module : string; in_cpp : string; shown : bool; binds : (string * export_target * int) list  (** each with the line that binds it *) }
+let exports : export list ref = ref []
+
+(* Whether the program loads modules while it runs (importlib.import_module, sys.path). Lifetime: as [exports]'. *)
+let loads = ref false
+
 (* The source of the module whose file is [path], and its tree if it does not have to be parsed *)
 let given_or_made path =
   match Hashtbl.fold (fun _ (p, (src, tree)) acc -> if p = path then Some (src, Some tree) else acc) Enum_twins.made None with
@@ -552,8 +571,16 @@ let given_or_made path =
 
 (* Whether a module, by its source and its tree, is dynamic code: one that says so, the REPL's, and one
    without hints that the REPL's prompt imports (what its functions take would be inferred from the calls
-   typed so far, another thing at each chunk) *)
+   typed so far, another thing at each chunk); and one of the program's that imports importlib: what
+   import_module gives has no type, and its names are read as dynamic code reads them *)
 let is_dynamic path src (tree : A.module_) =
+  let rec imports (s : A.stmt) = (match s.s with
+      | A.Import names -> List.exists (fun (a : A.alias) -> a.aname = "importlib") names
+      | A.ImportFrom (Some "importlib", _, 0) -> true
+      | A.FunctionDef f -> List.exists imports f.body
+      | A.ClassDef c -> List.exists imports c.cbody
+      | _ -> false) || List.exists (List.exists imports) (W.blocks s) in
+  (not (Stdmods.in_dir path) && List.exists imports tree.body) ||
   Dynamic.is_dynamic_source src || List.mem path !Dynamic.forced
   || (!Dynamic.late_names && not (Stdmods.in_dir path) && Dynamic.lacks_hints tree.body)
 
@@ -777,6 +804,8 @@ and load_unit ?(again = false) st (u : unit_) =
         let parsed = if u.pyname <> "io" && u.pyname <> "snakehead_sys" then Syntax.Implicit_import.files ~allowed:!Stdmods.files_allowed parsed else parsed in
         let parsed = if Stdmods.in_dir u.path then parsed else Syntax.Implicit_import.on_some_systems parsed in
         let parsed = if Stdmods.in_dir u.path then parsed else Syntax.Place.expand ~pyname:u.pyname ~path:u.path parsed in
+        let parsed = if in_loaded u.path then
+            Syntax.Loaded.module_ ~own:own_of_loaded ~standard:Stdmods.has ~absolute:(from_module u) parsed else parsed in
         let parsed = decided_imports st u parsed in
         if not (Stdmods.in_dir u.path) then Stdmods.check_any_size parsed.body;
         let ast = Syntax.Suspend.module_ parsed in
@@ -807,6 +836,8 @@ and load_unit ?(again = false) st (u : unit_) =
       let dynamic = whole || some in
       if dynamic then Option.iter (fun (l, why) -> error l "%s" why) (Hashtbl.find_opt pool_errors u.path);
       if marked && not dynamic then (Hashtbl.replace Types.marked_mods u.cname (); Hashtbl.replace Anys.marked u.display u.path);
+      (* `import typing as t` and the like (Syntax.Module_forms) *)
+      let ast = if dynamic then ast else Syntax.Module_forms.module_ ast in
       let ast = Syntax.New_types.module_ (if dynamic then ast else Syntax.Old_generics.module_ ast) in
       let ast = Syntax.Typing_forms.module_ ~dynamic ast in
       let ast = if marked then Anys.with_type_imports u.path ast else ast in
@@ -840,6 +871,10 @@ and load_unit ?(again = false) st (u : unit_) =
           (* the built-in slice as a name (a parameter's type, isinstance(k, slice), slice(1, 2)): stdlib/'s class *)
           let ast = if u.pyname <> "snakehead_slice" && Syntax.Implicit_import.(reads "slice" ast.body || annotates "slice" ast.body) && not (Syntax.Implicit_import.binds "slice" ast.body) then
               { A.body = Syntax.Implicit_import.add ~m:"snakehead_slice" "slice" ast.body } else ast in
+          (* the built-in memoryview, alike *)
+          let ast = if u.pyname <> "snakehead_memoryview" && Syntax.Implicit_import.(reads "memoryview" ast.body || annotates "memoryview" ast.body)
+                       && not (Syntax.Implicit_import.binds "memoryview" ast.body) then
+              { A.body = Syntax.Implicit_import.add ~m:"snakehead_memoryview" "memoryview" ast.body } else ast in
           (* __exit__(self, *exc: object) (Syntax.Exit_args) *)
           let ast = Syntax.Exit_args.module_ ast in
           Def_defaults.module_ ~const_shape:Decl.const_shape ~dynamic (Class_consts.module_ ~const_shape:Decl.const_shape ~md:u.cname ast) in
@@ -1801,6 +1836,8 @@ let reach ?(register = Project.Reg_none) st (root : unit_) =
   (* what a host finds by name: the public names of the registered modules *)
   List.iter (fun (u : unit_) ->
       if registered register u then Hashtbl.iter (fun k _ -> if not (is_private_in u k) then visit u k) u.defs) st.order;
+  (* all of a module that a program loads: what it reads of it is not known here *)
+  List.iter (fun (u : unit_) -> if in_loaded u.path then Hashtbl.iter (fun k _ -> visit u k) u.defs) st.order;
   (* the functions C calls (snakehead.ffi's extern "Python") *)
   List.iter (fun (d : Ffi.defined) ->
       List.iter (fun (u : unit_) -> if u.cname = d.in_module then visit u d.pyname) st.order) !Ffi.defined;
@@ -2999,6 +3036,20 @@ and load_program_once ~again ~project source : program =
       Hashtbl.replace Log_calls.places u.cname (u.pyname, u.rel, u.path);
       if u != root && u.pyname <> !main_module then Hashtbl.replace mod_pynames u.cname (Enum_twins.python_name (Syntax.Twins.python_name u.pyname))) st.order;
   let cname_of py = (Hashtbl.find st.units py).cname in
+  loads := List.exists (fun (u : unit_) ->
+      List.exists (fun (m, name) -> u.pyname = m && List.mem name (reached u)) [ ("importlib", "_import_module"); ("_snakehead_path", "_search_path") ]) st.order;
+  exports := List.filter_map (fun (u : unit_) ->
+      if Stdmods.in_dir u.path || (!loaded <> None && not (in_loaded u.path)) then None
+      else
+        let shown = in_loaded u.path || registered project.register u in
+        let plain n = not (String.exists (fun c -> c = '.' || c = '$') n || String.starts_with ~prefix:"_snk_" n || String.starts_with ~prefix:"_dyncls_" n) in
+        let own = Hashtbl.fold (fun n (d : A.stmt) acc -> if plain n && (in_loaded u.path || not (is_private_in u n)) then (n, Defined (u.cname, n), d.sloc.line) :: acc else acc) u.defs [] in
+        let bound = Hashtbl.fold (fun n (t, (l : A.loc)) acc ->
+            if not (plain n) || List.exists (fun (k, _, _) -> k = n) own then acc
+            else match t with
+              | Def (m, x) -> (n, Defined ((Hashtbl.find st.units m).cname, x), l.line) :: acc
+              | Mod m -> (n, Module m, l.line) :: acc) u.names [] in
+        Some { of_module = (if u == root && !loaded = None then "__main__" else u.pyname); in_cpp = u.cname; shown; binds = if shown then List.sort compare (own @ bound) else [] }) st.order;
   (* type inference fills the hints the program leaves out (Infer); the checker then checks the
      filled trees as if the hints were written *)
   Implicit.join_any := Hashtbl.length Types.mixed_mods > 0;

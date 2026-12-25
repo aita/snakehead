@@ -886,6 +886,12 @@ class Effects:
             return self.err("TypeError")
         if name.startswith("snakehead::format_"):
             return self.err("ValueError")
+        if name.startswith("snakehead::ffi::dlopen"):
+            return self.err("OSError", "TypeError", "UnicodeEncodeError", "MemoryError")
+        if name == "snakehead::ffi::dlclose":
+            return self.err("Exception")
+        if name.startswith("snakehead::ffi::library_function"):
+            return self.err("Exception", "MemoryError")
         if name.startswith("snakehead::ffi::"):
             return self.err("IndexError", "RuntimeError", "OverflowError", "TypeError", "ValueError", "MemoryError")
         if name.startswith("snakehead::array_"):

@@ -109,4 +109,4 @@ def at_unicode(at: int) -> int: noalloc; escapes at
 def ch_locale(ch: int) -> int: noalloc; escapes ch
 def ch_unicode(ch: int) -> int: may allocate; escapes ch
 def ch_negate(ch: int) -> int: may allocate
-cpp-interface a499c6574cb6a1736896fbd051803a3b
+cpp-interface 3cb5f85e9048bd6f90a160a30d61a8d7

@@ -71,6 +71,20 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   that finds it, or at the program's end, the last made first, where CPython's cffi ends it as its last
   reference goes; `with` and `ffi.release()` end it at once on both sides
   ([hosts.md](hosts.md); `tests/ffi/destructors_end.py`).
+- **A C library that `ffi.dlopen` opened** and the program lets go of without `ffi.dlclose` stays open until
+  the process ends, where cffi closes it as its last reference goes. A function of a closed one, kept in a variable,
+  raises `ffi.error` when it is called, where cffi calls into memory that is gone; on Windows a bare name is
+  looked for in the safe directories alone, never the current one or `PATH`
+  ([hosts.md](hosts.md), "snakehead.ffi").
+- **`sys.path` starts empty**, where CPython's holds the program's directory, `PYTHONPATH` and the standard library:
+  `importlib.import_module` finds the modules imported already, the program's own that `build(register=...)` names, and
+  then, in a directory that the program added, `NAME.shbc`, not `NAME.py` ([usage.md](usage.md), "Modules loaded while a program
+  runs"). There is no `sys.modules`, a program's module is not replaced by a file of its name, and a module that was
+  loaded stays until the program ends. A loaded module's functions and classes are not replaced from outside
+  (`m.f = g` is an `AttributeError`; its variables are), and it has standard modules of its own: `isinstance(x, defaultdict)` is
+  False there for one that the program made (`tests/loading`). The `ImportError` of an import that fails has
+  no `name` and no `path` (no exception has: `e.name` is an `AttributeError`). **Its hints are not checked**, neither when it is compiled nor
+  at a call, as in CPython; the program's own are.
 - `open()` and `TextIOWrapper` take utf-8 where no encoding is given, on every system: CPython 3.14
   under `-X utf8`. Without it CPython takes the locale's, the ANSI code page on Windows.
 - `os.stat()`'s result, `os.get_terminal_size()`'s and `sys.float_info` are read by their fields; they
@@ -195,6 +209,15 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   tell two readings of one field apart (`d.p is d.p` is False). `==`, `hash()` and `in` are CPython's.
 - A bool that dynamic code gives to typed code as an `int` (an argument, a field, an item of a `list[int]`) arrives
   as the int 1 or 0: read back, it prints so, where CPython keeps the `True`.
+- A bytearray is resized while a `memoryview` of it lives: CPython raises `BufferError`; here, as in PyPy, it is done and the view
+  shows the bytearray as it is then. A part keeps its place, and an index past the bytearray's new end is an `IndexError`.
+- `struct.pack_into()` of a view of an `mmap` writes nothing where a value does not fit; CPython has cleared the bytes, and written the items before it.
+- `mmap.close()` of a map that had views waits, in a program with threads, until each other thread was at a safe point (it may be reading a
+  released view). In a `--shipping` program a loop that neither allocates nor waits has none, so `close()` waits until the loop ends.
+- On the register VM, `mmap.close()` may raise `BufferError` for a view that the program is done with and never released: its collector scans
+  registers conservatively. After `release()` it does not; a compiled program knows exactly.
+- On WebAssembly a map of a file is a copy of its bytes, which goes back to the file at `flush()` and `close()`: two maps of one file, and a
+  map and `read()`, do not see each other's writes before that.
 - `x in b` of a bytearray `b` that `x.__index__()` resizes: CPython refuses the resize inside the test and then raises
   TypeError; here it is done, and the test goes on with the resized bytearray. (`b.find()`, `b.insert()`, `b[x]` and
   the others are CPython's.)

@@ -10,4 +10,4 @@ class Box: heap
   def __enter__() -> Box: may raise UnicodeEncodeError, RecursionError; noalloc; escapes self
   def __exit__(exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None: may raise UnicodeEncodeError, RecursionError; noalloc
 def $init() -> None: may raise UnicodeEncodeError, RecursionError; may allocate
-cpp-interface 6597cc4a3cc9c1d494515d984858768c
+cpp-interface 494ce232246c6c1b8195b47b4814a61f

@@ -160,6 +160,16 @@ let field_test (obj : C.expr) (objh : expr) (f : field) =
       | None -> internal "field %s: tested, but it has no set bit" f.fname)
     | _ -> internal "field %s: tested, but not of a class" f.fname
 
+(* None where it is a null pointer *)
+let none_pointer = C.Lined (C.mark_none, C.Id "nullptr")
+
+(* The address of member [k] of the union [c], of the type [t], which holds it *)
+let held_member (t : ty) k c =
+  let read = C.Call (C.Id (Printf.sprintf "std::get_if<%d>" k), [ C.Un ("&", c) ]) in
+  match t with
+  | TUnion [ other; TNone ] when other <> TNone && k = 0 -> C.Lined (C.mark_optional, read)
+  | _ -> read
+
 (* C++ that may be evaluated twice, with the same value and no effect: a name, a member of one,
    a field read through the runtime's accessors of such. *)
 let rec rereadable (c : C.expr) =
@@ -302,6 +312,39 @@ let low_step (x : expr) =
   | Arith (Syntax.Ast.LShift, a, n) -> a.ty = TInt && low_shift n <> None
   | Neg a -> a.ty = TInt
   | _ -> false
+
+(* An operation on machine integers whose result may leave 64 bits: + - *, and // and % by a positive constant.
+   An expression with several of them is computed in 64 bits, each with its overflow test, and in ints of any
+   size from where one fails (snakehead::Wide, docs/design/integers.md section 3). Its other operands are read
+   where they stand: a call among them could run a collection while the C++ expression alone holds a big int. *)
+let rec wide_step (place : Analysis.placement) (x : expr) =
+  let operand y = wide_step place y || constant64 y <> None || (machine64 place y && read_only y) in
+  !Syntax.Int_mode.bigint && (not !Syntax.Int_mode.assert_ranges) && x.ty = TInt && (not (Semantic.Types.int_folded x)) && (not (machine64 place x))
+  && match x.e with
+  | Arith (Syntax.Ast.(Add | Sub | Mult), a, b) -> operand a && operand b
+  | Arith (Syntax.Ast.(FloorDiv | Mod), a, b) -> positive_constant b && operand a
+  | _ -> false
+(* a constant of 64 bits *)
+and constant64 (y : expr) =
+  if y.ty = TInt && Semantic.Types.int_folded y then Option.bind (Semantic.Types.const_big y) Syntax.Bigint.to_int64 else None
+and positive_constant (b : expr) = match constant64 b with Some k -> Int64.compare k 0L > 0 | None -> false
+and read_only (y : expr) =
+  match y.e with
+  | Int _ | Local _ | Const _ | Self -> not (Semantic.Effects.expr_fails y)
+  | Field (o, _, _) | Widen o | Neg o -> (not (Semantic.Effects.expr_fails y)) && (not (Semantic.Effects.has_checked_read y)) && read_only o
+  | Call (Builtin { bk = Len; _ }, [ o ], _) -> (match o.ty with TList _ | TStr | TBytes | TDict _ | TSet _ -> read_only o | _ -> false)
+  | Arith (Syntax.Ast.(Add | Sub | Mult | BitAnd | BitOr | BitXor), a, b) -> a.ty = TInt && b.ty = TInt && read_only a && read_only b
+  | Arith (Syntax.Ast.(FloorDiv | Mod), a, b) -> a.ty = TInt && positive_constant b && read_only a
+  | _ -> false
+
+(* ... whose value is an int, where more than one operation gains by it *)
+let wide_tree place (x : expr) =
+  wide_step place x && match x.e with Arith (_, a, b) -> wide_step place a || wide_step place b | _ -> false
+
+(* ... // or % of one, whose result is a machine integer *)
+let wide_rest place (x : expr) =
+  x.ty = TInt && (not !Syntax.Int_mode.assert_ranges) && (not (Semantic.Types.int_folded x)) && machine64 place x
+  && match x.e with Arith (Syntax.Ast.(FloorDiv | Mod), a, b) -> positive_constant b && wide_step place a | _ -> false
 
 let low_literal (b : Syntax.Bigint.t) =
   need "cstdint";
@@ -1309,7 +1352,8 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
     ([], C.Call (C.Id "snakehead::str", [ text_with_nul s ]), KNone)
   | Str s -> ignore text; ([], C.Id (c_string s), KNone)
   | Bytes s -> ([], bytes_literal s, KNone)
-  | None_ -> ([], C.Id "nullptr", KNone)
+  (* (none for an object's pointer; the runtime's own parameters take nullptr) *)
+  | None_ -> ([], (match e.ty with TOptional _ when String.ends_with ~suffix:"*" (cty e.ty) -> none_pointer | _ -> C.Id "nullptr"), KNone)
   (* a local of dynamic code read where it may not be assigned yet: UnboundLocalError then (the
      read itself placed at line -1, so that it is not checked again) *)
   | Local v when e.loc.line >= 0 && Hashtbl.mem Semantic.Defassign.maybe_unbound (v.vid, e.loc) ->
@@ -1456,7 +1500,7 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
   | UnionGet (x, k) ->
     (* narrowed by a test of this member: it is there *)
     let pre, c = lexpr fx sx x in
-    (pre, C.Un ("*", C.Call (C.Id (Printf.sprintf "std::get_if<%d>" k), [ C.Un ("&", c) ])), int_k e)
+    (pre, C.Un ("*", held_member x.ty k c), int_k e)
   | IsInstance (x, k) ->
     let pre, c = lexpr fx sx x in
     (pre, C.Bin ("==", C.Call (C.Dot (c, "index"), []), C.Id (string_of_int k)), KNone)
@@ -1498,6 +1542,9 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
     let c = if B.equal m (B.pred (B.pow2 64)) then c else C.Bin ("&", c, C.Id (low_literal m)) in
     if B.fits_int64 m then (pre, C.Call (C.Id "static_cast<std::int64_t>", [ c ]), KRaw)
     else (pre, C.Call (C.Id "snakehead::Int::from_u64", [ c ]), KInt)
+  | Arith _ when wide_tree fx.place e -> ([], C.Call (C.Id "snakehead::Int", [ lwide fx sx e ]), KInt)
+  | Arith (op, a, b) when wide_rest fx.place e ->
+    ([], C.Call (C.Id (if op = Syntax.Ast.Mod then "snakehead::mod64" else "snakehead::floordiv64"), [ lwide fx sx a; lwide_constant b ]), KRaw)
   | Arith (Syntax.Ast.BitAnd, a, b) when masked_shift e a b <> None ->
     (* (x << n) & mask, the mask a constant that is not negative (Python's way to keep 32 bits
        of a shift): the mask's bits are below any overflow of x << n, so the shift is not
@@ -1548,11 +1595,13 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
               | _ -> C.Call (C.Id "snakehead::rshift", [ as_int_k ca ka; as_int_k cb kb ]) in
             let r = Semantic.Ranges.of_expr (Lazy.force fx.place.ranges) e in
             (pre, proven ~line:e.loc.line r call exact, KRaw)
-        | Syntax.Ast.(Add | Sub | Mult) when machine128 fx.place e && machine64 fx.place a && machine64 fx.place b ->
-          (* proven to fit 128 bits, its operands 64: on snakehead::i128, made an int once (a
-             product of two 64-bit values always fits) *)
-          (pre, C.Call (C.Id "snakehead::Int::from_i128",
-                        [ C.Bin (binop_text op, C.Call (C.Id "snakehead::i128", [ to64 ca ka ]), to64 cb kb) ]), KInt)
+        | Syntax.Ast.(Add | Sub | Mult)
+          when machine128 fx.place e && machine64 fx.place a && machine64 fx.place b && (ika = KRaw || ikb = KRaw) ->
+          (* proven to fit 128 bits, its operands 64: done in 64 bits with an overflow test, and in 128
+             only where that fails (snakehead::add64 and the others). Operands that are small ints take
+             the operation on snakehead::Int below, whose one test is of the small word *)
+          let f = match op with Add -> "add64" | Sub -> "sub64" | _ -> "mul64" in
+          (pre, C.Call (C.Id ("snakehead::" ^ f), [ to64 ca ka; to64 cb kb ]), KInt)
         | Syntax.Ast.(Add | Sub | Mult | BitAnd | BitOr | BitXor)
           when Eager.enabled () && ((Eager.owned a && ka = KInt) || (Eager.owned b && kb = KInt)) ->
           (* an operand that is a new integer nothing else holds: given back once the result is
@@ -1925,6 +1974,7 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
       (* the u64 itself, rounded once: above 2**63 - 1 too *)
       let pre, c = lexpr fx sx y in
       (pre, C.Call (C.Id "static_cast<double>", [ c ]), KNone)
+    | _ when wide_step fx.place x -> ([], C.Call (C.Id "snakehead::to_float", [ lwide fx sx x ]), KNone)
     | _ ->
       let pre, c, k = lexpr_k fx sx x in
       if k = KInt then (pre, C.Call (C.Id "snakehead::to_float", [ c ]), KNone)
@@ -1935,7 +1985,7 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
          | TInt -> C.Bin ("!=", c, C.Id "0")
          | TFloat -> C.Bin ("!=", c, C.Id "0.0")
          | TList _ | TTupleOf _ | TStr | TBytes | TByteArray | TArray _ | TDict _ | TDictView _ | TSet _ | TFrozenSet _ -> C.Bin ("!=", C.Call (C.Id "snakehead::len", [ c ]), C.Id "0")
-         | _ -> C.Bin ("!=", c, C.Id "nullptr")), KNone)
+         | _ -> C.Bin ("!=", c, none_pointer)), KNone)
   | HasField (x, f, opt) when has_field_static x f ->
     if opt then lexpr_k fx sx { e with e = IsNone (x, false) } else ([], C.Id "true", KNone)
   | HasField (x, f, opt) ->
@@ -1949,17 +1999,17 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
       if is_defaultable g f.fname then
         C.Call (C.Id "snakehead::field_is_readable", [ c; C.Id ("&" ^ cn ^ "::fields_set_"); C.Id (string_of_int bit); C.Id (string_of_int (default_words g)) ])
       else C.Call (C.Id "snakehead::field_is_set", [ c; C.Id ("&" ^ cn ^ "::fields_set_"); C.Id (string_of_int bit) ]) in
-    (pre, (if opt then C.Bin ("&&", C.Bin ("!=", c, C.Id "nullptr"), test) else test), KNone)
+    (pre, (if opt then C.Bin ("&&", C.Bin ("!=", c, none_pointer), test) else test), KNone)
   | IsNone ({ ty = TUnion ts; _ } as x, is) ->
     let pre, c = lexpr fx sx x in
-    (pre, C.Bin ((if is then "==" else "!="), C.Call (C.Dot (c, "index"), []), C.Id (string_of_int (union_index ts TNone))), KNone)
+    (pre, C.Bin ((if is then "==" else "!="), C.Call (C.Dot (c, "index"), []), C.Lined (C.mark_none, C.Id (string_of_int (union_index ts TNone)))), KNone)
   | IsNone (({ ty = TAny; _ } as x), is) ->
     let pre, c = lexpr fx sx x in
     let none = C.Call (C.Dot (c, "is_none"), []) in
     (pre, (if is then none else C.Un ("!", none)), KNone)
   | IsNone (x, is) ->
     let pre, c = lexpr fx sx x in
-    (pre, C.Bin ((if is then "==" else "!="), c, C.Id "nullptr"), KNone)
+    (pre, C.Bin ((if is then "==" else "!="), c, none_pointer), KNone)
   | Operator (sym, _, _, a, b) ->
     let pre, xs = seq fx sx [ (a, "", false); (b, "", false) ] in
     (pre, C.Bin (sym, bulk_operand (List.nth xs 0), List.nth xs 1), int_k e)
@@ -2020,6 +2070,25 @@ and llow_k fx sx (x : expr) : C.stmt list * C.expr * ik =
       (pre, C.Bin ("-", C.Id "0ULL", c), KLow)
     | _ -> assert false)
 
+(* The value of an expression of [wide_step]'s operations as a snakehead::Wide: C++'s operators do them, once one operand
+   of each is a Wide. Nothing in it needs a statement before it (read_only). *)
+and lwide fx sx (x : expr) : C.expr =
+  let operand (y : expr) =
+    if wide_step fx.place y then (lwide fx sx y, true)
+    else match constant64 y, lexpr_k fx sx y with
+      | Some _, _ -> (lwide_constant y, false)
+      | None, ([], c, k) -> (to64 c k, false)
+      | _ -> internal "line %d: an operand of a wide operation that needs a statement" y.loc.line in
+  let wide (c, is_wide) = if is_wide then c else C.Call (C.Id "snakehead::Wide", [ c ]) in
+  match x.e with
+  | Arith (Syntax.Ast.(Add | Sub | Mult) as op, a, b) ->
+    let a = operand a and b = operand b in
+    C.Bin (binop_text op, (if snd b then fst a else wide a), fst b)
+  | Arith (op, a, b) ->
+    C.Call (C.Id (if op = Syntax.Ast.Mod then "snakehead::mod" else "snakehead::floordiv"), [ wide (operand a); lwide_constant b ])
+  | _ -> internal "line %d: no wide operation" x.loc.line
+and lwide_constant (b : expr) = C.Id (int_literal (Option.get (constant64 b)))
+
 (* f32(x) rounds to the nearest float, checked where it is, so that an error is reported at
    this line (CPython raises OverflowError for a finite value beyond its range); f64(x) is x.
    The integer types wrap (WrapFixed). *)
@@ -2075,7 +2144,7 @@ and tested_read fx sx (e : expr) : C.stmt list * C.expr * ik =
     (* a field, or a local a nested function assigns: read again, it may hold another member by now *)
     let pre, c = operand x in
     (test pre (C.Call (C.Id (Printf.sprintf "snakehead::holds_member<%d>" k), [ c; field_where x; narrow_expected e.ty; union_names x.ty ])),
-     C.Un ("*", C.Call (C.Id (Printf.sprintf "std::get_if<%d>" k), [ C.Un ("&", c) ])), int_k e)
+     C.Un ("*", held_member x.ty k c), int_k e)
   | UnionCast ({ e = Call (Func fn, _, _); _ } as x) ->
     (* an overloaded function's result as the union its chosen overload gives (Check: a call
        is cast only there) *)
@@ -2149,7 +2218,7 @@ and tested_result fx sx ~text (e : expr) : C.stmt list * C.expr * ik =
   let t = fresh_temp fx "value" in
   match e.e with
   | ToFloat x -> (
-    let pre, c, k = lexpr_k fx sx x in
+    let pre, c, k = if wide_step fx.place x then ([], lwide fx sx x, KInt) else lexpr_k fx sx x in
     if k = KInt then
       (pre @ [ C.s (C.Decl ("double", t, C.Brace [])); require_stmt fx sx (C.Call (C.Id "snakehead::to_float", [ c; C.Id t ])) ], C.Id t, KNone)
     else (pre @ [ C.s (C.Decl ("double", t, C.Eq (C.Call (C.Id "static_cast<double>", [ c ])))) ], C.Id t, KNone))

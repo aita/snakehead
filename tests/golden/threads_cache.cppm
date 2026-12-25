@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// functools.cache and lru_cache called by several threads at once: every call gives its value, whatever
+// functools.cache and lru_cache called by several threads at once: every call gives its value,
+//         whatever
 // another one stores, moves or drops meanwhile (CPython's cache is one C object; a value may be
 // computed twice in both). A cached method is keyed by its object, whose class has no __hash__.
 module;
@@ -20,63 +21,73 @@ export module threads_cache;
 import snakehead;
 import functools;
 
+namespace snk::threads_cache {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::dict, py::list, py::str;
+
+}  // namespace snk::threads_cache
+
 export namespace snk::threads_cache {
 
 struct Shape;
-snakehead::Int snk_h_cached_every(snakehead::Int snk_h_how, snakehead::Int n);
-snakehead::Int snk_h_cached_ShapeZd_area(snakehead::Int snk_h_how, Shape* snk_h_self,
-                                         snakehead::Int times);
+Int snk_h_cached_every(Int snk_h_how, Int n);
+Int snk_h_cached_ShapeZd_area(Int snk_h_how, Shape* snk_h_self, Int times);
 
 // L18: class Shape:
-struct Shape : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int side{};
+struct Shape : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int side{};
 
     // L19: def __init__(self, side: int) -> None:
-    SNK_SMALL void init_(snakehead::Int side);
+    SNK_SMALL void init_(Int side);
 
     // L22: @cache def area(self, times: int) -> int:
-    SNK_SMALL snakehead::Int _cached_threads_cache_5_Shape_area(snakehead::Int times);
+    SNK_SMALL Int _cached_threads_cache_5_Shape_area(Int times);
 
     // L22: cache def area(self, times: int) -> int:
-    SNK_SMALL snakehead::Int area(snakehead::Int times);
+    SNK_SMALL Int area(Int times);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
-inline std::uint64_t hash_key(Shape* o) { return snakehead::hash_key(snakehead::Int(o == nullptr ? 0 : snakehead::identity_hash(o))); }
+inline std::uint64_t hash_key(Shape* o) {
+         return py::hash_key(Int(o == nullptr ? 0 : py::identity_hash(o))); }
 inline bool key_equal(Shape* a, Shape* b) { return a == b; }
 
-inline snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::str> snk_h_cache_small = snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::str>::of_object(nullptr);
-inline snakehead::Int snk_h_hits_small{};
-inline snakehead::Int snk_h_misses_small{};
-inline snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int> snk_h_cache_every = snakehead::dict<std::pair<snakehead::Int, snakehead::Int>, snakehead::Int>::of_object(nullptr);
-inline snakehead::Int snk_h_hits_every{};
-inline snakehead::Int snk_h_misses_every{};
-inline snakehead::dict<std::tuple<snakehead::Int, Shape*, snakehead::Int>, snakehead::Int> snk_h_cache_ShapeZd_area = snakehead::dict<std::tuple<snakehead::Int, Shape*, snakehead::Int>, snakehead::Int>::of_object(nullptr);
-inline snakehead::Int snk_h_hits_ShapeZd_area{};
-inline snakehead::Int snk_h_misses_ShapeZd_area{};
-inline snakehead::list<Shape*> SHAPES = snakehead::list<Shape*>::of_object(nullptr);
+inline dict<std::pair<Int, Int>, str> snk_h_cache_small =
+        dict<std::pair<Int, Int>, str>::of_object(nullptr);
+inline Int snk_h_hits_small{};
+inline Int snk_h_misses_small{};
+inline dict<std::pair<Int, Int>, Int> snk_h_cache_every =
+        dict<std::pair<Int, Int>, Int>::of_object(nullptr);
+inline Int snk_h_hits_every{};
+inline Int snk_h_misses_every{};
+inline dict<std::tuple<Int, Shape*, Int>, Int> snk_h_cache_ShapeZd_area =
+        dict<std::tuple<Int, Shape*, Int>, Int>::of_object(nullptr);
+inline Int snk_h_hits_ShapeZd_area{};
+inline Int snk_h_misses_ShapeZd_area{};
+inline list<Shape*> SHAPES = list<Shape*>::of_object(nullptr);
 
 }  // namespace snk::threads_cache
 
 namespace snk::threads_cache {
 
 // L8: @lru_cache(maxsize=8) def small(n: int) -> str:
-SNK_SMALL snakehead::str _decorated_small(snakehead::Int n);
+SNK_SMALL str _decorated_small(Int n);
 
 }  // namespace snk::threads_cache
 
 export namespace snk::threads_cache {
 
 // L8: cache(maxsize=8) def small(n: int) -> str:
-snakehead::str snk_h_cached_small(snakehead::Int snk_h_how, snakehead::Int n);
+str snk_h_cached_small(Int snk_h_how, Int n);
 
 // L8: ache(maxsize=8) def small(n: int) -> str:
-snakehead::str snk_h_value_small(snakehead::Int n);
+str snk_h_value_small(Int n);
 
 // L8: che(maxsize=8) def small(n: int) -> str:
-SNK_SMALL snakehead::str small(snakehead::Int n);
+SNK_SMALL str small(Int n);
 
 // L8: he(maxsize=8) def small(n: int) -> str:
 ::snk::functools::CacheInfo* snk_h_info_small();
@@ -89,20 +100,20 @@ void snk_h_clear_small();
 namespace snk::threads_cache {
 
 // L13: @cache def every(n: int) -> int:
-snakehead::Int _decorated_every(snakehead::Int n);
+Int _decorated_every(Int n);
 
 }  // namespace snk::threads_cache
 
 export namespace snk::threads_cache {
 
 // L13: e def every(n: int) -> int:
-snakehead::Int snk_h_cached_every(snakehead::Int snk_h_how, snakehead::Int n);
+Int snk_h_cached_every(Int snk_h_how, Int n);
 
 // L13: def every(n: int) -> int:
-snakehead::Int snk_h_value_every(snakehead::Int n);
+Int snk_h_value_every(Int n);
 
 // L13: def every(n: int) -> int:
-SNK_SMALL snakehead::Int every(snakehead::Int n);
+SNK_SMALL Int every(Int n);
 
 // L13: def every(n: int) -> int:
 ::snk::functools::CacheInfo* snk_h_info_every();
@@ -111,11 +122,10 @@ SNK_SMALL snakehead::Int every(snakehead::Int n);
 void snk_h_clear_every();
 
 // L22: e def area(self, times: int) -> int:
-snakehead::Int snk_h_cached_ShapeZd_area(snakehead::Int snk_h_how, Shape* snk_h_self,
-                                         snakehead::Int times);
+Int snk_h_cached_ShapeZd_area(Int snk_h_how, Shape* snk_h_self, Int times);
 
 // L22: def area(self, times: int) -> int:
-snakehead::Int snk_h_value_ShapeZd_area(Shape* snk_h_self, snakehead::Int times);
+Int snk_h_value_ShapeZd_area(Shape* snk_h_self, Int times);
 
 // L22: def area(self, times: int) -> int:
 ::snk::functools::CacheInfo* snk_h_info_ShapeZd_area();
@@ -124,30 +134,31 @@ snakehead::Int snk_h_value_ShapeZd_area(Shape* snk_h_self, snakehead::Int times)
 void snk_h_clear_ShapeZd_area();
 
 // L30: def work(seed: int, bad: list[str]) -> None:
-void work(snakehead::Int seed, snakehead::list<snakehead::str> bad);
+void work(Int seed, list<str> bad);
 
 // L42: def main() -> None:
 void main();
 
 // The module variables that hold references: roots of the collector.
-inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    snakehead::trace(snk_h_tracer, snk_h_cache_small);
-    snakehead::trace(snk_h_tracer, snk_h_hits_small);
-    snakehead::trace(snk_h_tracer, snk_h_misses_small);
-    snakehead::trace(snk_h_tracer, snk_h_cache_every);
-    snakehead::trace(snk_h_tracer, snk_h_hits_every);
-    snakehead::trace(snk_h_tracer, snk_h_misses_every);
-    snakehead::trace(snk_h_tracer, snk_h_cache_ShapeZd_area);
-    snakehead::trace(snk_h_tracer, snk_h_hits_ShapeZd_area);
-    snakehead::trace(snk_h_tracer, snk_h_misses_ShapeZd_area);
-    snakehead::trace(snk_h_tracer, SHAPES);
+    py::trace(tracer, snk_h_cache_small);
+    py::trace(tracer, snk_h_hits_small);
+    py::trace(tracer, snk_h_misses_small);
+    py::trace(tracer, snk_h_cache_every);
+    py::trace(tracer, snk_h_hits_every);
+    py::trace(tracer, snk_h_misses_every);
+    py::trace(tracer, snk_h_cache_ShapeZd_area);
+    py::trace(tracer, snk_h_hits_ShapeZd_area);
+    py::trace(tracer, snk_h_misses_ShapeZd_area);
+    py::trace(tracer, SHAPES);
 }
 
 // threads_cache.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (threads_cache.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (threads_cache.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L42: def main() -> None:

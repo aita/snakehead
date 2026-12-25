@@ -1,306 +1,303 @@
 snakehead-sourcemap 1
 file recursion_leaf.cppm recursion_leaf.py
 0 259 main()
-25 22 class Point:
-48 38 class Row:
-64 50 class Block:
-81 62 class Large:
-97 173 class Made:
-110 186 class Text:
-121 191 class Shown(Text):
-169 212 f: Callable[[int], int] = lambda v: v
+32 22 class Point:
+55 38 class Row:
+71 50 class Block:
+88 62 class Large:
+104 173 class Made:
+117 186 class Text:
+128 191 class Shown(Text):
+178 212 f: Callable[[int], int] = lambda v: v
 file recursion_leaf.impl.cpp recursion_leaf.py
 0 259 main()
-28 26 def total(self) -> int:
-30 27 return self.x + self.y
-34 29 def put(self, xs: list[int], i: int) -> None:
-38 30 xs[i] = self.x
-39 31 self.y += 1
-f 35 40 29 put
-43 33 def __eq__(self, other: object) -> bool:
-45 34 return isinstance(other, Point) and self.x == other.x
-127 187 def __str__(self) -> str:
-129 188 return "text"
-141 192 def __repr__(self) -> str:
-149 193 return "shown " + str(inner(3))
-f 142 154 192 __repr__
-170 9 def leaf(n: int) -> int:
-172 10 return n * 2 + 1
-176 13 def inner(n: int) -> int:
-178 14 return n
-182 17 def caller(n: int) -> int:
-187 18 return inner(n) + 1
-f 183 188 17 caller
-192 74 def turned(x: Large) -> Large:
-197 76 y = Large(x.b, x.a, x.d, x.c, x.f, x.e, x.h, x.g)
-198 77 return Large(y.h, y.g, y.f, y.e, y.d, y.c, y.b, y.a)
-f 193 199 74 turned
-203 80 def fall(n: int, p: Point, x: Large) -> float:
-208 82 if n < 0:
-209 83 return 0.0
-214 84 n = leaf(n) // 2 + 1
-217 85 s = pair(n).total() + p.total()
-220 86 t = turned(x).a.a.a
-224 87 return fall(n, p, x) + s + t
-f 204 229 80 fall
-234 90 def wide(k: int) -> int:
-296 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-312 94 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-316 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-328 95 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-332 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-344 96 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-348 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-360 97 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-364 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-376 98 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-380 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-392 99 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-396 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-408 100 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-412 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-424 101 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-428 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-440 102 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-444 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-456 103 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-460 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-472 104 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-476 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-488 105 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-492 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-504 106 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-508 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-520 107 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-524 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-536 108 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-540 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-552 109 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-556 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-568 110 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-572 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-584 111 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-588 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-600 112 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-604 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-616 113 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-620 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-632 114 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-636 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-648 115 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-652 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-664 116 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-668 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-680 117 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-684 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-694 94 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-695 95 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-696 96 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-697 97 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-698 98 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-699 99 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-700 100 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-701 101 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-702 102 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-703 103 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-704 104 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-705 105 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-706 106 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-707 107 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-708 108 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-709 109 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-710 110 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-711 111 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-712 112 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-713 113 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-714 114 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-715 115 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-716 116 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-717 117 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-718 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-722 118 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-726 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-738 119 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-742 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-754 120 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-758 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-770 121 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-774 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-786 122 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-790 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-802 123 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-806 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-818 124 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-822 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-834 125 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-838 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-850 126 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-854 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-866 127 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-870 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-882 128 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-886 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-898 129 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-902 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-914 130 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-918 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-930 131 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-934 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-946 132 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-950 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-962 133 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-966 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-978 134 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-982 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-994 135 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-998 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1010 136 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1014 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1026 137 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1030 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1042 138 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1046 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1058 139 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1062 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1074 140 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1078 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1090 141 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1094 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1106 142 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1110 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1120 118 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1121 119 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1122 120 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1123 121 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1124 122 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1125 123 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1126 124 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1127 125 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1128 126 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1129 127 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1130 128 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1131 129 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1132 130 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1133 131 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1134 132 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1135 133 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1136 134 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1137 135 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1138 136 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1139 137 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1140 138 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1141 139 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1142 140 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1143 141 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1144 142 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1145 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1149 143 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1153 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1165 144 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1169 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1181 145 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1185 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1197 146 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1201 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1213 147 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1217 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1229 148 + k ** k // k + k ** k // k + k ** k // k + k ** k // k)
-1233 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1247 143 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1248 144 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1249 145 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1250 146 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1251 147 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
-1252 148 + k ** k // k + k ** k // k + k ** k // k + k ** k // k)
-1253 149 return total
-f 235 1255 90 wide
-1258 152 def ended(n: int) -> int:
-1267 153 try:
-1271 154 return ended(n + 1)
-l 1268 1276
-1280 156 return wide(3)
-l 1277 1285
-1286 153 try:
-f 1259 1288 152 ended
-1291 159 def bottom() -> str:
-1301 160 r = Row(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0)
-1302 161 b = Block(r, r, r, r, r, r, r, r)
-1304 162 try:
-1308 163 return str(fall(0, Point(1, 2), Large(b, b, b, b, b, b, b, b)))
-l 1305 1315
-1317 165 return type(e).__name__
-l 1316 1320
-1321 162 try:
-f 1292 1323 159 bottom
-1326 168 def fresh() -> list[int]:
-1331 169 return [inner(1)]
-f 1327 1332 168 fresh
-1335 178 def pair(n: int) -> Point:
-1339 179 return Point(n, n)
-1343 182 def made(n: int) -> Made:
-1351 183 return Made(n)
-f 1344 1356 182 made
-1358 212 f: Callable[[int], int] = lambda v: v
-1367 196 def deepest(kind: int, p: Point, depth: int) -> int:
-1380 198 try:
-1383 199 if kind == 0:
-1384 200 leaf(depth)
-1386 201 elif kind == 1:
-1387 202 caller(depth)
-1390 203 elif kind == 2:
-1391 204 p.total()
-1393 205 elif kind == 3:
-1394 206 p.put([0], 0)
-1397 207 elif kind == 4:
-1398 208 pair(depth)
-1400 209 elif kind == 5:
-1401 210 made(depth)
-1405 212 f: Callable[[int], int] = lambda v: v
-1407 213 f(depth)
-l 1381 1412
-1414 215 return depth
-l 1413 1416
-1417 198 try:
-1420 216 try:
-1424 217 return deepest(kind, p, depth + 1)
-l 1421 1429
-1431 219 return depth
-l 1430 1432
-1433 216 try:
-f 1368 1435 196 deepest
-1438 222 def many_leaves(n: int) -> int:
-1443 223 total = 0
-1446 224 for i in range(n):
-1459 225 total += leaf(i)
-1465 224 for i in range(n):
-1469 225 total += leaf(i)
-1473 226 return total
-f 1439 1474 222 many_leaves
-1478 229 def at_the_limit(depth: int, p: Point) -> str:
-1489 231 try:
-1493 232 return at_the_limit(depth + 1, p)
-l 1490 1498
-1502 234 return str(e).split(" in ")[0]
-l 1499 1512
-1513 231 try:
-f 1479 1515 229 at_the_limit
-1518 237 def main() -> None:
-1540 238 p = Point(3, 4)
-1543 239 base = deepest(0, p, 0)
-1547 241 print([abs(deepest(k, p, 0) - base) <= 5 for k in range(7)], 990 < base < 1001)
-1568 242 print(many_leaves(5000), at_the_limit(0, p))
-1577 244 try:
-1580 245 p.put([], 2)
-l 1578 1583
-1587 247 print("IndexError", e)
-l 1584 1596
-1597 244 try:
-1599 248 print(deepest(0, p, 0) == base, p == Point(3, 9), p != Point(1, 1))
-1606 249 print(str(Text()), repr(Shown()), str(Shown()))
-1620 250 sys.setrecursionlimit(200)
-1624 251 print(base - deepest(0, p, 0))
-1630 252 sys.setrecursionlimit(1000)
-1634 253 print(deepest(0, p, 0) == base, bottom())
-1643 254 sys.setrecursionlimit(100_000)
-1647 255 print(bottom(), ended(0))
-f 1519 1657 237 main
+33 26 def total(self) -> int:
+35 27 return self.x + self.y
+39 29 def put(self, xs: list[int], i: int) -> None:
+43 30 xs[i] = self.x
+44 31 self.y += 1
+f 40 45 29 put
+48 33 def __eq__(self, other: object) -> bool:
+50 34 return isinstance(other, Point) and self.x == other.x
+61 187 def __str__(self) -> str:
+63 188 return "text"
+67 192 def __repr__(self) -> str:
+73 193 return "shown " + str(inner(3))
+f 68 76 192 __repr__
+79 9 def leaf(n: int) -> int:
+81 10 return n * 2 + 1
+85 13 def inner(n: int) -> int:
+87 14 return n
+91 17 def caller(n: int) -> int:
+95 18 return inner(n) + 1
+f 92 96 17 caller
+100 74 def turned(x: Large) -> Large:
+104 76 y = Large(x.b, x.a, x.d, x.c, x.f, x.e, x.h, x.g)
+105 77 return Large(y.h, y.g, y.f, y.e, y.d, y.c, y.b, y.a)
+f 101 106 74 turned
+110 80 def fall(n: int, p: Point, x: Large) -> float:
+114 82 if n < 0:
+115 83 return 0.0
+118 84 n = leaf(n) // 2 + 1
+120 85 s = pair(n).total() + p.total()
+122 86 t = turned(x).a.a.a
+125 87 return fall(n, p, x) + s + t
+f 111 129 80 fall
+136 90 def wide(k: int) -> int:
+197 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+213 94 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+217 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+229 95 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+233 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+245 96 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+249 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+261 97 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+265 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+277 98 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+281 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+293 99 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+297 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+309 100 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+313 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+325 101 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+329 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+341 102 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+345 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+357 103 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+361 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+373 104 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+377 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+389 105 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+393 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+405 106 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+409 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+421 107 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+425 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+437 108 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+441 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+453 109 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+457 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+469 110 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+473 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+485 111 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+489 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+501 112 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+505 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+517 113 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+521 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+533 114 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+537 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+549 115 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+553 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+565 116 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+569 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+581 117 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+585 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+643 94 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+644 95 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+645 96 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+646 97 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+647 98 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+648 99 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+649 100 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+650 101 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+651 102 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+652 103 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+653 104 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+654 105 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+655 106 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+656 107 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+657 108 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+658 109 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+659 110 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+660 111 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+661 112 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+662 113 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+663 114 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+664 115 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+665 116 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+666 117 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+667 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+671 118 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+675 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+687 119 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+691 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+703 120 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+707 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+719 121 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+723 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+735 122 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+739 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+751 123 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+755 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+767 124 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+771 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+783 125 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+787 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+799 126 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+803 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+815 127 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+819 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+831 128 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+835 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+847 129 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+851 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+863 130 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+867 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+879 131 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+883 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+895 132 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+899 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+911 133 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+915 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+927 134 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+931 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+943 135 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+947 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+959 136 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+963 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+975 137 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+979 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+991 138 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+995 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1007 139 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1011 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1023 140 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1027 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1039 141 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1043 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1055 142 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1059 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1117 118 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1118 119 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1119 120 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1120 121 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1121 122 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1122 123 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1123 124 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1124 125 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1125 126 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1126 127 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1127 128 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1128 129 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1129 130 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1130 131 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1131 132 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1132 133 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1133 134 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1134 135 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1135 136 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1136 137 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1137 138 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1138 139 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1139 140 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1140 141 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1141 142 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1142 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1146 143 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1150 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1162 144 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1166 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1178 145 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1182 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1194 146 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1198 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1210 147 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1214 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1226 148 + k ** k // k + k ** k // k + k ** k // k + k ** k // k)
+1230 93 total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1255 143 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1256 144 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1257 145 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1258 146 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1259 147 + k ** k // k + k ** k // k + k ** k // k + k ** k // k
+1260 148 + k ** k // k + k ** k // k + k ** k // k + k ** k // k)
+1261 149 return total
+f 137 1263 90 wide
+1266 152 def ended(n: int) -> int:
+1271 153 try:
+1273 154 return ended(n + 1)
+l 1272 1275
+1277 156 return wide(3)
+l 1276 1279
+1280 153 try:
+f 1267 1281 152 ended
+1284 159 def bottom() -> str:
+1290 160 r = Row(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0)
+1291 161 b = Block(r, r, r, r, r, r, r, r)
+1292 162 try:
+1294 163 return str(fall(0, Point(1, 2), Large(b, b, b, b, b, b, b, b)))
+l 1293 1297
+1298 165 return type(e).__name__
+l 1298 1299
+1300 162 try:
+f 1285 1301 159 bottom
+1304 168 def fresh() -> list[int]:
+1308 169 return [inner(1)]
+f 1305 1309 168 fresh
+1312 178 def pair(n: int) -> Point:
+1316 179 return Point(n, n)
+1320 182 def made(n: int) -> Made:
+1325 183 return Made(n)
+f 1321 1327 182 made
+1329 212 f: Callable[[int], int] = lambda v: v
+1336 196 def deepest(kind: int, p: Point, depth: int) -> int:
+1342 198 try:
+1343 199 if kind == 0:
+1344 200 leaf(depth)
+1345 201 elif kind == 1:
+1346 202 caller(depth)
+1347 203 elif kind == 2:
+1348 204 p.total()
+1349 205 elif kind == 3:
+1350 206 p.put([0], 0)
+1351 207 elif kind == 4:
+1352 208 pair(depth)
+1353 209 elif kind == 5:
+1354 210 made(depth)
+1356 212 f: Callable[[int], int] = lambda v: v
+1357 213 f(depth)
+l 1343 1359
+1360 215 return depth
+l 1360 1362
+1363 198 try:
+1365 216 try:
+1367 217 return deepest(kind, p, depth + 1)
+l 1366 1370
+1371 219 return depth
+l 1371 1372
+1373 216 try:
+f 1337 1374 196 deepest
+1377 222 def many_leaves(n: int) -> int:
+1381 223 total = 0
+1384 224 for i in range(n):
+1395 225 total += leaf(i)
+1406 226 return total
+f 1378 1407 222 many_leaves
+1411 229 def at_the_limit(depth: int, p: Point) -> str:
+1417 231 try:
+1419 232 return at_the_limit(depth + 1, p)
+l 1418 1422
+1424 234 return str(e).split(" in ")[0]
+l 1423 1427
+1428 231 try:
+f 1412 1429 229 at_the_limit
+1432 237 def main() -> None:
+1447 238 p = Point(3, 4)
+1448 239 base = deepest(0, p, 0)
+1450 241 print([abs(deepest(k, p, 0) - base) <= 5 for k in range(7)], 990 < base < 1001)
+1460 242 print(many_leaves(5000), at_the_limit(0, p))
+1463 244 try:
+1464 245 p.put([], 2)
+l 1464 1465
+1467 247 print("IndexError", e)
+l 1466 1469
+1471 248 print(deepest(0, p, 0) == base, p == Point(3, 9), p != Point(1, 1))
+1476 249 print(str(Text()), repr(Shown()), str(Shown()))
+1480 250 sys.setrecursionlimit(200)
+1482 251 print(base - deepest(0, p, 0))
+1484 252 sys.setrecursionlimit(1000)
+1486 253 print(deepest(0, p, 0) == base, bottom())
+1490 254 sys.setrecursionlimit(100_000)
+1492 255 print(bottom(), ended(0))
+f 1433 1495 237 main

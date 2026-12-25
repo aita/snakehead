@@ -1,29 +1,29 @@
 snakehead-sourcemap 1
 file placelib.cppm placelib.py
 file placelib.impl.cpp placelib.py
-19 11 def f(x: int) -> int:
-24 12 if x > 1:
-26 13 raise ValueError(x)
-28 14 return x
-f 20 29 11 f
+24 11 def f(x: int) -> int:
+28 12 if x > 1:
+30 13 raise ValueError(x)
+32 14 return x
+f 25 33 11 f
 file decorplaces.cppm decorplaces.py
-19 7 def wrapped(x: int) -> int:
+26 7 def wrapped(x: int) -> int:
 file decorplaces.impl.cpp decorplaces.py
-19 7 def wrapped(x: int) -> int:
-26 8 return f(x)
-f 20 31 7 wrapped
-39 6 def d(f: Callable[[int], int]) -> Callable[[int], int]:
-44 7 def wrapped(x: int) -> int:
-45 10 return wrapped
-f 40 46 6 d
-53 11 @d
-59 13 return placelib.f(x)
-f 54 62 11 f
-69 11 @d
-75 8 return f(x)
-f 70 78 11 wrapped
-81 2 import placelib
-87 16 print(f(1))
-92 17 print(f(2))
-f 82 96 1 <module>
-99 2 import placelib
+24 7 def wrapped(x: int) -> int:
+29 8 return f(x)
+f 25 31 7 wrapped
+34 6 def d(f: Callable[[int], int]) -> Callable[[int], int]:
+38 7 def wrapped(x: int) -> int:
+40 10 return wrapped
+f 35 41 6 d
+48 11 @d
+53 13 return placelib.f(x)
+f 49 55 11 f
+62 11 @d
+67 8 return f(x)
+f 63 69 11 wrapped
+72 2 import placelib
+77 16 print(f(1))
+80 17 print(f(2))
+f 73 82 1 <module>
+86 2 import placelib

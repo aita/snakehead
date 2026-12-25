@@ -4,7 +4,8 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// snakehead.log in a @noraise function, in a job, in a __repr__ that a log call runs, and in a generator that closes.
+// snakehead.log in a @noraise function, in a job, in a __repr__ that a log call runs, and in a
+//         generator that closes.
 module;
 
 #include <variant>
@@ -14,65 +15,74 @@ export module log_claims;
 
 import snakehead;
 
+namespace snk::log_claims {
+
+namespace py = snakehead;
+using py::Any, py::BaseException, py::Generator, py::Int, py::Object, py::Optional, py::dict,
+        py::str;
+
+}  // namespace snk::log_claims
+
 export namespace snk::log_claims {
 
 // L10: class Node:
-struct Node : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str name{};
-    snakehead::Int shown{};
+struct Node : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str name{};
+    Int shown{};
 
     // L11: def __init__(self, name: str) -> None:
-    SNK_SMALL void init_(snakehead::str name);
+    SNK_SMALL void init_(str name);
 
     // L15: def __repr__(self) -> str:
-    snakehead::str repr_();
+    str repr_();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L33: def walk() -> Iterator[int]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct walk final : snakehead::Generator<snakehead::Int, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct walk final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { snakehead::close_generator(this); }
-    std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_35_26_;
-    std::variant<snakehead::dict<snakehead::str, snakehead::Any>, std::monostate> made_39_26_;
+    void close_dropped() override { py::close_generator(this); }
+    Optional<dict<str, Any>> made_35_26_;
+    Optional<dict<str, Any>> made_39_26_;
     int tstate_1 = 0;
-    snakehead::BaseException* hexc_1 = nullptr;
-    snakehead::BaseException* held_1 = nullptr;
-    snakehead::BaseException* fprev_1 = nullptr;
+    BaseException* hexc_1 = nullptr;
+    BaseException* held_1 = nullptr;
+    BaseException* fprev_1 = nullptr;
 
     walk();
 
     // L34: try (finally): the body, to its next yield (false when it ends)
-    bool body_1(snakehead::Int& out);
+    bool body_1(Int& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Int& out);
+    bool snk_h_step(Int& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Int& out);
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Int& out) override;
+    bool next(Int& out) override;
 
     // Lets go of the exceptions it kept, when it has finished.
     void snk_h_release();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L21: @noraise
 // L22: def quiet(n: int) -> None:
-void quiet(snakehead::Int n);
+void quiet(Int n);
 
 // L27: def job(n: int) -> int:
-snakehead::Int job(snakehead::Int n);
+Int job(Int n);
 
 // L42: def main() -> None:
 void main();
@@ -80,7 +90,8 @@ void main();
 // log_claims.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (log_claims.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (log_claims.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 // L42: def main() -> None:

@@ -1,96 +1,94 @@
 snakehead-sourcemap 1
 file values_not_read.cppm values_not_read.py
-20 3 class P:
+27 3 class P:
 file values_not_read.impl.cpp values_not_read.py
-21 4 def __init__(self, v: int) -> None:
-23 5 self.v = v
-24 6 self.o: P | None = None
-41 9 def g(n: int) -> int:
-43 10 return n
-47 13 def f(a: int, b: int, t: tuple[int, str], p: P, xs: list[int], q: int | str, fl: float, d: dict[str, P], ys: list[tuple[int, P]]) -> None:
-55 14 a == b
-56 15 a + b
-57 16 -a
-58 17 not a
-59 18 a < b < 3
-70 20 t[0]
-73 22 [a, b]
-74 23 (a, b)
-75 24 {a: b}
-76 25 {a, b}
-79 28 f"{a}"
-83 29 a and b
-84 30 a or g(b)
-85 31 a if b else g(3)
-87 32 b // a
-89 33 fl * 2.0
-90 34 fl / 2.0
-92 35 xs[0]
-94 36 xs[0:1]
-96 37 xs[0] + 1
-99 39 d["a"].v
-102 40 d["a"]
-106 41 ys[0][0]
-111 42 ys[0][1].v
-114 43 if p.o is not None:
-116 44 p.o.v
-119 45 p.o
-124 46 if isinstance(q, int):
-125 47 q
-128 48 q + 1
-133 49 a in xs
-137 51 int("3")
-141 52 float(a)
-143 53 str(a)
-147 54 len(xs)
-148 55 abs(a)
-149 56 max(a, b)
-151 57 a**b
-157 58 a << b
-160 59 "x" * a
-163 60 "a" + "b"
-166 61 "abc"[a]
-172 62 "abc"[a] == "b"
-179 63 bool(a)
-181 64 round(fl)
-184 65 xs == [1]
-f 51 188 13 f
-191 69 def failing(k: int, z: int, s: str, xs: list[int], d: dict[str, int], ys: list[tuple[int, str]]) -> None:
-206 70 if k == 0:
-208 71 d["b"]
-210 72 elif k == 1:
-212 73 xs[7]
-214 74 elif k == 2:
-216 75 s[9]
-218 76 elif k == 3:
-220 77 1 // z
-222 78 elif k == 4:
-224 79 ys[4][1]
-228 80 elif k == 5:
-230 81 s[9] == "b"
-235 83 ys[0][0] % z
-f 194 240 69 failing
-243 86 def main() -> None:
-250 87 for k in range(7):
-256 88 try:
-259 89 failing(k, 0, "abc", [1, 2], {"a": 1}, [(1, "a"), (2, "b")])
-l 257 266
-270 91 print(k, type(e).__name__, e)
-l 267 278
-279 88 try:
-282 92 for v, w in [(300, 0), (300, 9), (3, 9), (300, -3), (65, -1)]:
-299 93 b = bytearray(b"ab")
-301 94 try:
-304 95 b[w] = v   # (the byte before the index)
-305 96 print(b)
-l 302 307
-311 98 print(type(e).__name__, e)
-l 308 319
-321 94 try:
-324 99 p = P(3)
-325 100 p.o = p
-326 101 f(1, 2, (1, "a"), p, [1, 2], 3, 2.5, {"a": p}, [(1, p)])
-334 102 print("done")
-f 244 336 86 main
-339 105 main()
-f 340 347 1 <module>
+27 4 def __init__(self, v: int) -> None:
+29 5 self.v = v
+30 6 self.o: P | None = None
+34 9 def g(n: int) -> int:
+36 10 return n
+41 13 def f(a: int, b: int, t: tuple[int, str], p: P, xs: list[int], q: int | str, fl: float, d: dict[str, P], ys: list[tuple[int, P]]) -> None:
+46 14 a == b
+47 15 a + b
+48 16 -a
+49 17 not a
+50 18 a < b < 3
+53 20 t[0]
+55 22 [a, b]
+56 23 (a, b)
+57 24 {a: b}
+58 25 {a, b}
+61 28 f"{a}"
+62 29 a and b
+63 30 a or g(b)
+64 31 a if b else g(3)
+66 32 b // a
+68 33 fl * 2.0
+69 34 fl / 2.0
+71 35 xs[0]
+73 36 xs[0:1]
+74 37 xs[0] + 1
+77 39 d["a"].v
+80 40 d["a"]
+83 41 ys[0][0]
+87 42 ys[0][1].v
+89 43 if p.o is not None:
+91 44 p.o.v
+94 45 p.o
+98 46 if isinstance(q, int):
+99 47 q
+100 48 q + 1
+103 49 a in xs
+105 51 int("3")
+107 52 float(a)
+109 53 str(a)
+110 54 len(xs)
+111 55 abs(a)
+112 56 max(a, b)
+114 57 a**b
+117 58 a << b
+120 59 "x" * a
+121 60 "a" + "b"
+123 61 "abc"[a]
+126 62 "abc"[a] == "b"
+129 63 bool(a)
+130 64 round(fl)
+131 65 xs == [1]
+f 43 132 13 f
+136 69 def failing(k: int, z: int, s: str, xs: list[int], d: dict[str, int], ys: list[tuple[int, str]]) -> None:
+140 70 if k == 0:
+142 71 d["b"]
+144 72 elif k == 1:
+146 73 xs[7]
+148 74 elif k == 2:
+150 75 s[9]
+152 76 elif k == 3:
+154 77 1 // z
+156 78 elif k == 4:
+158 79 ys[4][1]
+161 80 elif k == 5:
+163 81 s[9] == "b"
+168 83 ys[0][0] % z
+f 137 173 69 failing
+176 86 def main() -> None:
+182 87 for k in range(7):
+185 88 try:
+186 89 failing(k, 0, "abc", [1, 2], {"a": 1}, [(1, "a"), (2, "b")])
+l 186 190
+192 91 print(k, type(e).__name__, e)
+l 191 195
+199 92 for v, w in [(300, 0), (300, 9), (3, 9), (300, -3), (65, -1)]:
+205 93 b = bytearray(b"ab")
+206 94 try:
+207 95 b[w] = v   # (the byte before the index)
+208 96 print(b)
+l 207 209
+211 98 print(type(e).__name__, e)
+l 210 214
+217 99 p = P(3)
+218 100 p.o = p
+219 101 f(1, 2, (1, "a"), p, [1, 2], 3, 2.5, {"a": p}, [(1, p)])
+222 102 print("done")
+f 177 223 86 main
+226 105 main()
+f 227 231 1 <module>

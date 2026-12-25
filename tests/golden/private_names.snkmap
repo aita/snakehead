@@ -1,49 +1,49 @@
 snakehead-sourcemap 1
 file private_names.cppm private_names.py
-21 7 class P:
-46 27 class Q(P):
-71 43 class _Under:
-91 52 class D:
+28 7 class P:
+53 27 class Q(P):
+78 43 class _Under:
+98 52 class D:
 file private_names.impl.cpp private_names.py
-21 10 def __init__(self) -> None:
-23 11 self.__priv = 3
-27 14 def get(self) -> int:
-32 15 return self.__priv + self.__helper()
-f 28 33 14 get
-36 17 def __helper(self) -> int:
-38 18 return 100
-42 20 def __repr__(self) -> str:
-51 21 return f"P({self.__priv})"
-f 43 56 20 __repr__
-59 23 def count(self) -> int:
-61 24 return P.__count
-77 28 def __init__(self) -> None:
-82 29 super().__init__()
-83 30 self.__priv = 4
-f 78 84 28 __init__
-87 32 def get2(self) -> int:
-89 33 return self.__priv
-93 35 def __helper(self) -> int:
-95 36 return 200
-99 38 def peek(self, other: "Q") -> int:
-101 39 base: int = getattr(other, "_P__priv")   # (mypy does not mangle: getattr reads it)
-102 40 return other.__priv + base
-123 44 def __init__(self) -> None:
-125 45 self.__x = 7
-129 47 def x(self) -> int:
-131 48 return self.__x
-g 158
-g 164
-170 56 def total(self) -> int:
-172 57 return self.__a + self.b
-189 60 def run() -> None:
-207 61 q = Q()
-212 62 print(q.get(), q.get2(), q.peek(Q()), q.count())
-228 63 print(getattr(q, "_P__priv"), getattr(q, "_Q__priv"), repr(q))
-244 64 print(_Under().x(), getattr(_Under(), "_Under__x"))
-248 65 d = D(5)
-252 66 print(d.total(), d)
-259 67 print(getattr(q, "_Q__priv"), hasattr(q, "_P__helper"))
-f 190 263 60 run
-266 70 run()
-f 267 274 1 <module>
+26 10 def __init__(self) -> None:
+28 11 self.__priv = 3
+32 14 def get(self) -> int:
+36 15 return self.__priv + self.__helper()
+f 33 37 14 get
+40 17 def __helper(self) -> int:
+42 18 return 100
+46 20 def __repr__(self) -> str:
+52 21 return f"P({self.__priv})"
+f 47 55 20 __repr__
+58 23 def count(self) -> int:
+60 24 return P.__count
+64 28 def __init__(self) -> None:
+68 29 super().__init__()
+69 30 self.__priv = 4
+f 65 70 28 __init__
+73 32 def get2(self) -> int:
+75 33 return self.__priv
+79 35 def __helper(self) -> int:
+81 36 return 200
+85 38 def peek(self, other: "Q") -> int:
+87 39 base: int = getattr(other, "_P__priv")   # (mypy does not mangle: getattr reads it)
+88 40 return other.__priv + base
+96 44 def __init__(self) -> None:
+98 45 self.__x = 7
+102 47 def x(self) -> int:
+104 48 return self.__x
+g 119
+g 125
+131 56 def total(self) -> int:
+133 57 return self.__a + self.b
+137 60 def run() -> None:
+149 61 q = Q()
+151 62 print(q.get(), q.get2(), q.peek(Q()), q.count())
+156 63 print(getattr(q, "_P__priv"), getattr(q, "_Q__priv"), repr(q))
+160 64 print(_Under().x(), getattr(_Under(), "_Under__x"))
+162 65 d = D(5)
+164 66 print(d.total(), d)
+167 67 print(getattr(q, "_Q__priv"), hasattr(q, "_P__helper"))
+f 138 168 60 run
+171 70 run()
+f 172 176 1 <module>

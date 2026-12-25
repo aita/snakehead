@@ -361,6 +361,7 @@ def merge(unit: str, header: list[str], names: str, drop: list[str], members: li
         unit if any(m.file.module_name is not None for m in members) else None,
         imports,
         merge_decls(names, members),
+        [n for m in members for n in m.file.names],
     )
 
 

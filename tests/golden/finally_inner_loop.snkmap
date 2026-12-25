@@ -1,48 +1,46 @@
 snakehead-sourcemap 1
 file finally_inner_loop.cppm finally_inner_loop.py
-20 19 def first(xs: list[int]) -> int:
+28 19 def first(xs: list[int]) -> int:
 file finally_inner_loop.impl.cpp finally_inner_loop.py
-20 19 def first(xs: list[int]) -> int:
-25 20 for x in xs:
-27 21 return x
-29 22 return -1
-f 21 30 19 first
-35 5 def cleanup(items: list[int]) -> int:
-40 6 total = 0
-45 7 try:
-47 8 total = sum(items)
-l 46 50
-53 10 for i in items:
-56 11 if i < 0:
-57 12 continue
-59 13 if i > 10:
-60 14 break
-62 15 total += i
-66 16 while True:
-68 17 break
-70 19 def first(xs: list[int]) -> int:
-73 24 total += first(items)
-l 51 80
-81 7 try:
-82 25 return total
-f 36 83 5 cleanup
-86 28 def nested() -> None:
-91 29 for round in range(2):
-97 30 try:
-100 31 if round == 1:
-102 32 raise ValueError("boom")
-l 98 105
-109 34 print("caught", e)
-l 106 113
-115 36 for j in range(5):
-117 37 if j == 2:
-118 38 break
-120 39 print(round, j)
-l 114 122
-123 30 try:
-f 87 126 28 nested
-129 42 print(cleanup([1, -2, 3, 20, 4]))
-149 43 print(cleanup([]))
-157 44 nested()
-f 130 159 1 <module>
-162 42 print(cleanup([1, -2, 3, 20, 4]))
+26 19 def first(xs: list[int]) -> int:
+30 20 for x in xs:
+31 21 return x
+33 22 return -1
+f 27 34 19 first
+37 5 def cleanup(items: list[int]) -> int:
+41 6 total = 0
+42 7 try:
+43 8 total = sum(items)
+l 43 44
+45 10 for i in items:
+46 11 if i < 0:
+47 12 continue
+49 13 if i > 10:
+50 14 break
+52 15 total += i
+54 16 while True:
+55 17 break
+58 19 def first(xs: list[int]) -> int:
+61 24 total += first(items)
+l 45 63
+64 25 return total
+f 38 65 5 cleanup
+68 28 def nested() -> None:
+72 29 for round in range(2):
+75 30 try:
+76 31 if round == 1:
+78 32 raise ValueError("boom")
+l 76 80
+82 34 print("caught", e)
+l 81 84
+85 36 for j in range(5):
+86 37 if j == 2:
+87 38 break
+89 39 print(round, j)
+l 85 91
+f 69 94 28 nested
+97 42 print(cleanup([1, -2, 3, 20, 4]))
+107 43 print(cleanup([]))
+110 44 nested()
+f 98 111 1 <module>
+115 42 print(cleanup([1, -2, 3, 20, 4]))

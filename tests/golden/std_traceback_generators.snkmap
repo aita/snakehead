@@ -1,82 +1,75 @@
 snakehead-sourcemap 1
 file std_traceback_generators.cppm std_traceback_generators.py
-23 26 class Guard:
-38 34 class BadEnter:
-53 15 def gen(n: int) -> Iterator[int]:
-78 21 def gen2(n: int) -> Iterator[int]:
+31 26 class Guard:
+46 34 class BadEnter:
+62 15 def gen(n: int) -> Iterator[int]:
+88 21 def gen2(n: int) -> Iterator[int]:
 file std_traceback_generators.impl.cpp std_traceback_generators.py
-21 27 def __enter__(self) -> "Guard":
-23 28 return self
-27 30 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: TracebackType | None) -> None:
-36 31 print("exit", lines(tb), tb is None)
-f 29 46 30 __exit__
-58 35 def __enter__(self) -> "BadEnter":
-64 36 raise RuntimeError("enter")
-f 59 66 35 __enter__
-69 38 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: TracebackType | None) -> None:
-71 39 return None
-102 16 yield 1
-113 17 x = 10 // n
-122 18 yield x
-c 89 135 15 gen
-191 22 for v in gen(n):
-199 23 yield v + 1
-210 22 for v in gen(n):
-c 179 219 21 gen2
-260 7 def lines(tb: TracebackType | None) -> list[int]:
-265 8 out: list[int] = []
-269 9 while tb is not None:
-272 10 out.append(tb.tb_lineno)
-274 11 tb = tb.tb_next
-277 12 return out
-f 261 278 7 lines
-281 42 def main() -> None:
-297 43 try:
-300 44 for v in gen(0):
-306 45 print(v)
-312 44 for v in gen(0):
-l 298 314
-318 47 print(lines(e.__traceback__))
-l 315 327
-328 43 try:
-329 48 try:
-332 49 for v in gen2(0):
-338 50 print(v)
-344 49 for v in gen2(0):
-l 330 346
-350 52 print(lines(e.__traceback__))
-l 347 359
-360 48 try:
-361 53 g = gen(0)
-363 54 try:
-367 55 print(next(g))
-377 56 print(next(g))
-l 364 386
-390 58 print(lines(e.__traceback__))
-l 387 399
-401 54 try:
-402 59 try:
-405 60 with Guard():
-411 61 print(1 // 0)
-l 408 416
-418 60 with Guard():
-l 403 419
-423 63 print(lines(e.__traceback__))
-l 420 432
-433 59 try:
-434 64 with Guard():
-438 65 print("fine")
-l 437 440
-442 64 with Guard():
-443 66 try:
-446 67 with BadEnter():
-451 68 print("no")
-l 450 453
-455 67 with BadEnter():
-l 444 456
-460 70 print(lines(e.__traceback__))
-l 457 469
-470 66 try:
-f 282 471 42 main
-474 73 main()
-f 475 482 1 <module>
+28 27 def __enter__(self) -> "Guard":
+30 28 return self
+35 30 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: TracebackType | None) -> None:
+41 31 print("exit", lines(tb), tb is None)
+f 36 44 30 __exit__
+47 35 def __enter__(self) -> "BadEnter":
+52 36 raise RuntimeError("enter")
+f 48 53 35 __enter__
+57 38 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: TracebackType | None) -> None:
+59 39 return None
+77 16 yield 1
+87 17 x = 10 // n
+95 18 yield x
+c 67 107 15 gen
+146 22 for v in gen(n):
+149 23 yield v + 1
+155 22 for v in gen(n):
+c 137 163 21 gen2
+190 7 def lines(tb: TracebackType | None) -> list[int]:
+194 8 out: list[int] = []
+195 9 while tb is not None:
+196 10 out.append(tb.tb_lineno)
+197 11 tb = tb.tb_next
+199 12 return out
+f 191 200 7 lines
+203 42 def main() -> None:
+214 43 try:
+215 44 for v in gen(0):
+218 45 print(v)
+l 215 221
+223 47 print(lines(e.__traceback__))
+l 222 226
+227 48 try:
+228 49 for v in gen2(0):
+231 50 print(v)
+l 228 234
+236 52 print(lines(e.__traceback__))
+l 235 239
+240 53 g = gen(0)
+241 54 try:
+243 55 print(next(g))
+246 56 print(next(g))
+l 242 248
+250 58 print(lines(e.__traceback__))
+l 249 253
+254 59 try:
+255 60 with Guard():
+259 61 print(1 // 0)
+l 257 262
+264 60 with Guard():
+l 255 265
+267 63 print(lines(e.__traceback__))
+l 266 270
+271 64 with Guard():
+274 65 print("fine")
+l 273 275
+277 64 with Guard():
+278 66 try:
+279 67 with BadEnter():
+282 68 print("no")
+l 281 283
+285 67 with BadEnter():
+l 279 286
+288 70 print(lines(e.__traceback__))
+l 287 291
+f 204 292 42 main
+295 73 main()
+f 296 300 1 <module>

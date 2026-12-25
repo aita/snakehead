@@ -41,6 +41,13 @@ let in_dir path =
     let d = norm d ^ "/" and p = norm path in
     String.length p > String.length d && String.sub p 0 (String.length d) = d
 
+(* Whether the name [m] is a module's of the standard library, imported or not *)
+let has m =
+  List.mem m [ "types"; "concurrent"; "typing"; "sys"; "dataclasses"; "collections"; "enum"; "array" ]
+  || List.exists (fun d ->
+      let f = Filename.concat d (String.concat Filename.dir_sep (String.split_on_char '.' m)) in
+      Sys.file_exists (f ^ ".py") || Sys.file_exists (Filename.concat f "__init__.py")) (search_dirs ())
+
 (* Whether the C++ module [m] (Hir's module names) is a standard module. *)
 let is_std_module m = match Hashtbl.find_opt Hir.mod_files m with Some f -> in_dir f | None -> false
 
@@ -197,7 +204,7 @@ let top n = List.hd (String.split_on_char '.' n)
 (* Files and the operating system (docs/design/files.md): open() and these modules, for a program
    with a generated main, or as build(files=True | False) of snakehead.build says
    (Project.has_files; Front.load_program sets it). Without them, the import is the error above. *)
-let files_modules = [ "io"; "os"; "errno"; "ntpath"; "glob"; "shutil"; "tempfile"; "pathlib"; "subprocess" ]
+let files_modules = [ "io"; "os"; "errno"; "ntpath"; "glob"; "shutil"; "tempfile"; "pathlib"; "subprocess"; "mmap" ]
 let files_allowed = ref true
 
 (* What a build without files finds first: posixpath with the functions that read the string alone. *)

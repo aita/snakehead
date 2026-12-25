@@ -1,72 +1,72 @@
 snakehead-sourcemap 1
 file match_object_sequences.cppm match_object_sequences.py
-23 5 class P(NamedTuple):
-40 10 class Other:
+31 5 class P(NamedTuple):
+47 10 class Other:
 file match_object_sequences.impl.cpp match_object_sequences.py
-53 14 def shown(o: object) -> str:
-58 15 match o:
-74 16 case int(n):
-82 17 return str(n)
-90 18 case str(s):
-97 19 return repr(s)
-100 20 case float(x):
-106 21 return str(x)
-109 22 case bytes(b):
-116 23 return repr(b)
-119 24 case []:
-164 25 return "[]"
-170 24 case []:
-173 26 case [a]:
-222 27 return f"[{shown(a)}]"
-231 26 case [a]:
-232 28 case [a, *rest]:
-286 29 return f"{shown(a)}, " + shown(rest)
-302 28 case [a, *rest]:
-304 30 case {"k": [p, q]}:
-387 31 return f"map {shown(p)} {shown(q)}"
-410 30 case {"k": [p, q]}:
-411 33 return "other"
-426 15 match o:
-f 54 428 14 shown
-431 36 def kind(o: object) -> str:
-436 37 match o:
-459 38 case [int(a), str(b)]:
-521 39 return f"pair {a + 1} {b.upper()}"
-548 38 case [int(a), str(b)]:
-549 40 case (int(x), [int(y), *_]):
-661 41 return f"nested {x + y}"
-689 40 case (int(x), [int(y), *_]):
-690 42 case [*_, None]:
-734 43 return "ends in None"
-742 42 case [*_, None]:
-743 44 case [(str() | bytes()) as s, _, *more] if len(more) < 2:
-799 45 return f"{isinstance(s, str)} {len(more)}"
-815 44 case [(str() | bytes()) as s, _, *more] if len(more) < 2:
-816 46 case [_, _, _]:
-861 47 return "three"
-867 46 case [_, _, _]:
-868 48 case [*all_]:
-918 49 return f"any {len(all_)}"
-928 50 return "no sequence"
-f 432 929 36 kind
-932 53 def walk(x: Any) -> int:
-937 54 match x:
-945 55 case []:
-987 56 return 0
-993 55 case []:
-994 57 case [first, *rest]:
-1045 58 return walk(first) + walk(rest)
-1062 57 case [first, *rest]:
-1063 59 case int(n):
-1070 60 return n
-1073 62 return 100
-1078 54 match x:
-f 933 1080 53 walk
-1083 65 print(shown([]), shown([1]), shown([1, "a", 2.5]), shown((1, 2, 3)), shown("abc"), shown(b"ab"), shown(Other()), shown(None))
-1149 66 print(shown({"k": (1, 2)}), shown({"k": [1]}), shown([[1, 2], ("x",)]))
-1173 67 vs: list[object] = [[1, "z"], (1, "z"), [1, [2, 3, 4]], (1, (2, 3)), [4, 4, 4, None], [5, None], ["a", 1], ["b", 1, 2, 3, 4], [1, 2, 3], "ab", None, [], (), P(3, "w"), Other()]
-1189 68 for v in vs:
-1199 69 print(kind(v))
-1207 70 print(walk([1, [2, 3, [4]], (5, 6), "s"]))
-f 1084 1218 1 <module>
-1221 65 print(shown([]), shown([1]), shown([1, "a", 2.5]), shown((1, 2, 3)), shown("abc"), shown(b"ab"), shown(Other()), shown(None))
+36 14 def shown(o: object) -> str:
+40 15 match o:
+50 16 case int(n):
+53 17 return str(n)
+56 18 case str(s):
+58 19 return repr(s)
+60 20 case float(x):
+62 21 return str(x)
+64 22 case bytes(b):
+66 23 return repr(b)
+68 24 case []:
+92 25 return "[]"
+96 24 case []:
+98 26 case [a]:
+125 27 return f"[{shown(a)}]"
+131 26 case [a]:
+132 28 case [a, *rest]:
+162 29 return f"{shown(a)}, " + shown(rest)
+171 28 case [a, *rest]:
+173 30 case {"k": [p, q]}:
+218 31 return f"map {shown(p)} {shown(q)}"
+231 30 case {"k": [p, q]}:
+232 33 return "other"
+246 15 match o:
+f 37 247 14 shown
+250 36 def kind(o: object) -> str:
+254 37 match o:
+269 38 case [int(a), str(b)]:
+297 39 return f"pair {a + 1} {b.upper()}"
+309 38 case [int(a), str(b)]:
+310 40 case (int(x), [int(y), *_]):
+365 41 return f"nested {x + y}"
+380 40 case (int(x), [int(y), *_]):
+381 42 case [*_, None]:
+404 43 return "ends in None"
+409 42 case [*_, None]:
+410 44 case [(str() | bytes()) as s, _, *more] if len(more) < 2:
+442 45 return f"{isinstance(s, str)} {len(more)}"
+451 44 case [(str() | bytes()) as s, _, *more] if len(more) < 2:
+452 46 case [_, _, _]:
+476 47 return "three"
+480 46 case [_, _, _]:
+481 48 case [*all_]:
+507 49 return f"any {len(all_)}"
+515 50 return "no sequence"
+f 251 516 36 kind
+519 53 def walk(x: Any) -> int:
+523 54 match x:
+528 55 case []:
+549 56 return 0
+553 55 case []:
+554 57 case [first, *rest]:
+581 58 return walk(first) + walk(rest)
+590 57 case [first, *rest]:
+591 59 case int(n):
+593 60 return n
+595 62 return 100
+600 54 match x:
+f 520 601 53 walk
+604 65 print(shown([]), shown([1]), shown([1, "a", 2.5]), shown((1, 2, 3)), shown("abc"), shown(b"ab"), shown(Other()), shown(None))
+634 66 print(shown({"k": (1, 2)}), shown({"k": [1]}), shown([[1, 2], ("x",)]))
+645 67 vs: list[object] = [[1, "z"], (1, "z"), [1, [2, 3, 4]], (1, (2, 3)), [4, 4, 4, None], [5, None], ["a", 1], ["b", 1, 2, 3, 4], [1, 2, 3], "ab", None, [], (), P(3, "w"), Other()]
+660 68 for v in vs:
+666 69 print(kind(v))
+672 70 print(walk([1, [2, 3, [4]], (5, 6), "s"]))
+f 605 678 1 <module>
+682 65 print(shown([]), shown([1]), shown([1, "a", 2.5]), shown((1, 2, 3)), shown("abc"), shown(b"ab"), shown(Other()), shown(None))

@@ -362,8 +362,8 @@ All are catchable exceptions with the reference CPython's class, `args` and mess
   | 14. A name the table does not list, on a class that is not `closed` (a host class, a class CPython may give more attributes) | answers from the object | compile time when static; run time for a computed name | **(b)** a compile error; **(c)** at run time `TypeError` for `getattr` and `hasattr` (they raise `AttributeError` only where CPython does), `AttributeError` for `setattr` |
   | 15. A dunder name read or written by name | answers | as 14 | **(b)**; **(c)** at run time as 14; `__dict__` of a closed class is answered from its table (absent for a `slots=True` dataclass: CPython's `AttributeError` and `False`; else `hasattr` is `True`) |
   | 16. `getattr`/`hasattr` of a field that may not be set yet | `AttributeError` / `False` when it is not set, the value when it is | run time | **(a)** matched, from the field's set bit (4.2), where the class has set bits; `vars()` of such an object lists the fields set, in the order of assignment (4.2) |
-  | 17. A property whose type reflection does not box, or a method, read by a raw `getattr` (3.6, steps 2 and 3) | runs the getter; gives the bound method | as 14 | **(b)**; at run time **(c)** `TypeError`, a known gap, for 0.4: then **(a)** |
-  | 18. A field whose type reflection does not read or write by name yet (step 2) | answers | as 14 | **(b)**; at run time **(c)** `TypeError`, a known gap, for 0.4: then **(a)** |
+  | 17. A property whose type reflection does not box, or a method, read by a raw `getattr` (3.6, steps 2 and 3) | runs the getter; gives the bound method | as 14 | **(b)**; at run time **(c)** `TypeError`, a known gap, for 0.3.x: then **(a)** |
+  | 18. A field whose type reflection does not read or write by name yet (step 2) | answers | as 14 | **(b)**; at run time **(c)** `TypeError`, a known gap, for 0.3.x: then **(a)** |
   | 19. An `InitVar` read by name | the class default, or `AttributeError` | run time | **(a)** matched: both are known from the class |
   | 20. `setattr` of a name that is no field, or that is a `ClassVar` or a method | on a class with a `__dict__`: adds it, or shadows it on that one instance. On a `slots=True` dataclass: `AttributeError`. On a frozen dataclass: `FrozenInstanceError` | as 14 | **(b)**; at run time `AttributeError`, for every class as CPython raises it for a `slots=True` class (**(a)** there, **(c)** elsewhere); on a frozen dataclass CPython's `FrozenInstanceError`, **(a)** |
   | 21. Raw `setattr` of a value of another type than the field's, of a float an `f32` field would round, or (when the integers wrapped, 3.3) of an int a fixed-width field cannot hold | stores it; on a frozen dataclass, `FrozenInstanceError` whatever the value | as 14 | **(b)**; at run time **(c)** `TypeError` (another type) or `OverflowError` (a fixed-width field); **[Proposed]** a float an `f32` field would round is the `TypeError`; on a frozen dataclass CPython's `FrozenInstanceError`, before the value is looked at, **(a)**. `reflect.set` raises the same under CPython too |
@@ -436,37 +436,30 @@ All are catchable exceptions with the reference CPython's class, `args` and mess
 ### 4.7 How an exception propagates
 
 - **[Decided]** **The specification fixes one observable semantics, not the mechanism.** An implementation may choose another, as long as no program can tell which. Built: the exception is left pending and each caller tests it (docs/design/exceptions.md); a `longjmp` is a fatal error's alone.
-- **[Decided]** No C++ exceptions anywhere, and **no `goto` and no `setjmp` in generated code**: `try` / `except` / `else` / `finally` is the guard `snakehead::try_(body, snakehead::except<T>(handler), snakehead::otherwise(body), snakehead::finally(cleanup))`, and `with` is `snakehead::with_(manager, body)`. The body is a lambda that returns early after a call that raised, and the guard dispatches. A `setjmp` is in the host entries alone, for a fatal error.
+- **[Decided]** No C++ exceptions anywhere, and **no `goto` and no `setjmp` in generated code**: `try` / `except` / `else` / `finally` is the guard `snakehead::try_(body, snakehead::except<T>(handler), snakehead::otherwise(body), snakehead::finally(cleanup))`, and `with` is `snakehead::with_(manager, body)`, both written as blocks (`SNK_TRY { } SNK_EXCEPT(T, e) { } SNK_END_TRY`, `SNK_WITH(manager, line, T v) { } SNK_END_WITH`). The body is a lambda that returns early after a call that raised, and the guard dispatches. A `setjmp` is in the host entries alone, for a fatal error.
 - `break`, `continue` or `return` out of the enclosing function from inside a `try` set a flow variable acted on after the guard.
 - **[Decided]** **Across the host:** an exception crosses host frames as the same object, with its traceback and chain: never by a `longjmp` over a host frame, and never as a C++ exception (5.2 I3, B4). A host function can raise any exception class.
 - A generator's `finally` that yields while an exception passes through it suspends there, as in CPython (7.4).
 
-A test of the pending exception is one line, a macro of `snakehead/check.hpp`: the frame says once what a failed test returns, and a test adds the frame's traceback entry at its Python line (COMPILER.md, "Exceptions", question 7). `try_cast` of `app.py`:
+A test of the pending exception is one word behind its statement, a macro of `snakehead/check.hpp`: the function's head says once what a failed test returns, and a test adds the frame's traceback entry at its Python line (COMPILER.md, "Exceptions", question 7). `try_cast` of `app.py`:
 
 ```cpp
 // L53: def try_cast(self, cost: int) -> bool:
-bool Mage::try_cast(snakehead::Int cost)
+bool Mage::try_cast(Int cost)
 {
-    static constexpr snakehead::Function fn_{"try_cast", "app.py", 53};
-    SNK_FRAME(bool);                     // a failed test here returns bool()
-    SNK_ENTER();                         // the depth (4.3): RecursionError past the limit
+    SNK_DEF("try_cast", 53, bool);  // a failed test here returns bool(); the depth (4.3): RecursionError past the limit
+
     bool result = false;
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);             // a failed test in this lambda returns void
-            pay(cost);                   // may raise NotEnoughMana
-            SNK_CHECK(55);               // leave the body; the clauses decide
-            casts += 1;
-            result = true;
-        },
-        snakehead::except<NotEnoughMana>([&](NotEnoughMana* e) {
-            snakehead::print("  short by", e->need - e->have);
-            result = false;
-        }),
-        snakehead::finally([&] {
-            snakehead::print("  mana left", mana);
-        }));
-    SNK_PASS                             // a RecursionError of pay() escapes the clauses
+    SNK_TRY {
+        pay(cost);  SNK_CHECK(55);  // it may raise NotEnoughMana: leave the block; the clauses decide
+        this->casts += 1;
+        result = true;
+    } SNK_EXCEPT(NotEnoughMana, e) {
+        py::print("  short by", e->need - e->have);
+        result = false;
+    } SNK_FINALLY {
+        py::print("  mana left", this->mana);
+    } SNK_END_TRY  // a RecursionError of pay() escapes the clauses
     return result;
 }
 ```
@@ -851,7 +844,7 @@ IndexError: list index out of range
 7. **The point where `KeyboardInterrupt` is delivered** (4.6), and that a shipping build under a host never gets one.
 8. **Compile-time diagnostics** (what CPython prints when a program starts): printed when the program is built. What CPython 3.14 reports as a `SyntaxWarning` is a compile error instead (7.1).
 9. **`ImportError` at run time:** modules are linked when the program is built, and a missing one is a build error, but in a `try` with an `except ImportError` at a module's top, which is decided when the program is built. A module that some systems do not have yet (`subprocess`, on Windows and WebAssembly) raises it there when the import runs (docs/differences.md).
-10. **The fatal stops of 4.3** ("a value the subset cannot represent", outcome (d)): no row of 4.3's table is one any more. Rows 17 and 18, known gaps for 0.4, raise `TypeError` where the name is computed.
+10. **The fatal stops of 4.3** ("a value the subset cannot represent", outcome (d)): no row of 4.3's table is one any more. Rows 17 and 18, known gaps for 0.3.x, raise `TypeError` where the name is computed.
 11. **`math` results** across platforms by an ulp (libm, 3.3), and on every platform for `gamma` and `lgamma` (by design: the platform's libm, not CPython's own `m_tgamma` and `m_lgamma`), and **`hash()` of a str** (open in 3.4). With an `int` of N bits (`--int`), `math`'s int functions (`factorial`, `comb`, `perm`, `gcd`, `lcm`) give N-bit results: past that, they give CPython's value wrapped modulo `2**N` (item 20) where CPython gives a larger int (`comb` takes the primes of `k!` out of its factors before multiplying, so it divides nothing that wrapped; `lcm` is exact for two arguments, and with more a later step divides a wrapped value); with big integers on (the default) they give CPython's exact value.
 
 12. **[Decided]** **`id()` of a value struct** is that of the copy at hand (3.6 N9, which stands).
@@ -1045,7 +1038,21 @@ Each is tested against a mock host first (`tests/hosts`).
   - Also in 0.3: relations between values in the range analysis (`0 <= lo < hi <= len(xs)`: 3.3; built), the base of the contracts that come after it ([docs/design/contracts.md](docs/design/contracts.md)).
   - Also in 0.3: decorators written in the program, `array.array`, `csv`, `heap_info()` and `collect_for()`, the second step of `snakehead.ffi` (`from_buffer`, structs in place) and `--static-cxx` (built); standard modules over the C libraries that CPython's use, `zlib`, `sqlite3`, `hashlib`, `bz2`, `lzma` and `compression.zstd` (built; docs/design/native-libs.md).
   - Moved after 0.4 (decided, 2026-12-24): the standard library and packages shipped as compiled shared libraries (`.so`, `.dll`) that programs share. Nothing else waits for it. The module's record that a host reads (its registration of the program's classes) stays in 0.3.
-- **0.4, early: `pickle`** (decided, 2026-12-24). CPython's `pickle.py` ported, in CPython's own format, so that each reads what the other wrote: protocol 5 written, the older ones read too.
+- **0.4: what is in it, and its order** (decided, 2026-12-25). Each is told below or in the page named.
+  1. The generated C++ made readable again, no slower ([docs/design/readable-cpp.md](docs/design/readable-cpp.md)). It comes first: it changes every generated file.
+  2. Speed that needs no new analysis of the program: `memoryview`, `mmap` and words of bytes ([docs/design/memoryview.md](docs/design/memoryview.md)); an operation of two machine ints done in 64 bits with an overflow test, and in more only where that fails ([docs/design/program-ranges.md](docs/design/program-ranges.md)); an ordinary class whose objects are never changed after they are made, nor compared by identity, held by value as a frozen dataclass is.
+  3. Loading while a program runs.
+  4. The VM: its exceptions made faster, then its JIT on by default on x86-64 Linux.
+  5. **A program compiled to C++ holds the VM and loads bytecode** (decided, 2026-12-25; [docs/design/loading.md](docs/design/loading.md), section 1):
+     - the VM on the desktop's collector as well as on the mini collector, which boards keep;
+     - compiled code and the VM in one program: the lists, strs and ints are the runtime's in both already, an `Any` is converted at the border, and a loaded module, which is dynamic code, uses the program's objects through it. One form of `Any` for both is a question of speed, for later;
+     - then `importlib.import_module` in a compiled program.
+  6. Inline caches for the operations on `Any` in compiled code.
+  7. Typing: a second exception class among a class's bases, generic `Protocol`s, properties in a `Protocol`, `TypeIs`.
+  8. The parser made by polypact from one grammar for both compilers, in menhir's place, once Snakehead compiles the Python one.
+  - Where there is room: ranges over the whole program, or `pickle`. Between them: the secret of the hashes, and the documentation for users.
+- **0.5: the compiler compiles itself** (decided, 2026-12-25): the checker, inference, the relations between values and the lowering to C++ ported to Python; and the VM's JIT on arm64 and macOS.
+- **0.4 where there is room: `pickle`** (decided, 2026-12-24). CPython's `pickle.py` ported, in CPython's own format, so that each reads what the other wrote: protocol 5 written, the older ones read too.
   - `loads()` gives an `Any`, which typed code narrows; a value of another type than the field it is stored in raises `TypeError` while loading.
   - Only classes and functions that are in the program can be loaded: another name is an error, where CPython imports its module. Data from an untrusted source must not be loaded, as with CPython.
   - The order: `dumps()` and `loads()` of the built-in types, classes, dataclasses, enums and named tuples, with shared objects and cycles; `__reduce__`, `__getstate__` and `copyreg`; files, and classes derived from `Pickler` and `Unpickler`.
@@ -1054,27 +1061,27 @@ Each is tested against a mock host first (`tests/hosts`).
   - Loading: a C library chosen at run time (`ffi.dlopen`), a module as bytecode (`importlib.import_module`, verified at load), and a compiled module in a development build. The standard library as shared libraries stays after 0.4.
   - Tests against the release build: test code runs on the VM and calls the functions and classes that were compiled to C++ with `--release`, so that changing a test needs no C++ build and what is tested is the optimised code.
   - **[Proposed]** How. The build records what the VM may call, on 0.3's record of the program's classes for a host; a function that is called only from tests is kept by naming it, and that the build differs from the shipped one there is said in the documentation. A generic function or class is callable for the types the build holds, and any other is an error that names them. The command, `snakehead test --native`.
-- **0.4: the VM's JIT on by default** (decided, 2026-12-25; it is a build option in 0.3, for x86-64 Linux: [docs/design/jit.md](docs/design/jit.md), section 7). In this order:
+- **0.4: the VM's JIT on by default on x86-64 Linux** (decided, 2026-12-25; **1 and 2 are built**: [docs/design/jit.md](docs/design/jit.md)). In this order:
   1. Nothing gets slower by it: generators, exceptions, str building and big ints no slower than interpreted, and the interpreter of a VM with the JIT as fast as that of one without.
   2. More than one thread, and the code of functions that are defined anew is freed (the REPL).
-  3. arm64 (Linux, macOS), then macOS's rules for memory that code is made in. Windows comes after these. Where code may not be made at run time (microcontrollers, iOS, browsers) the VM interprets, as now.
+  3. In 0.5: arm64 (Linux, macOS), then macOS's rules for memory that code is made in. Windows comes after these. Where code may not be made at run time (microcontrollers, iOS, browsers) the VM interprets, as now.
 - **0.4: the hash of a str and of a bytes takes a random secret** (decided, 2026-12-25), drawn once for a process, as CPython's; 0.3 has a fixed one (8.1 item 11). The hash that a str keeps goes with it ([docs/design/core-tables.md](docs/design/core-tables.md), "The hashes, and their secret").
-- **0.4: known gaps of reflection** (decided, 2026-12-25): the `TypeError`s of 4.3 rows 17 and 18 become CPython's answers.
+- **0.3.x: known gaps of reflection** (decided, 2026-12-25): the `TypeError`s of 4.3 rows 17 and 18 become CPython's answers.
 - **Planned: atomicity given up for single objects** (decided, 2026-12-25; the form is 5.3 T8's, still a proposal). One program then has both: T7's guarantee for all of it, and none of its cost where the program says so. In this order:
   1. What the compiler proves by itself comes first (0.3: classes of which no object is ever shared). It is measured before a marker is built, as it gives much of what `confined` would without one.
   2. `seal`: an object that is only read once it is shared.
   3. `racy` on a class: an object that the program guards with a lock of its own, with the check of a debug build.
   4. `confined` only if 1 leaves a case for it.
-- **0.4: the relations between values in the Python port of the compiler** (2026-12-24). `relations.ml`, `linear.ml` and `touches.ml`, about 3,000 lines; until then the port is compared with a compiler that proves nothing by them ([docs/design/self-hosting.md](docs/design/self-hosting.md)).
+- **0.5: the relations between values in the Python port of the compiler** (2026-12-24). `relations.ml`, `linear.ml` and `touches.ml`, about 3,000 lines; until then the port is compared with a compiler that proves nothing by them ([docs/design/self-hosting.md](docs/design/self-hosting.md)).
 - **0.3.x: the faults of 0.3** (decided, 2026-12-25). What goes wrong when 0.3 is used, and its known gaps that end a program, are mended in 0.3's patches and do not wait for 0.4.
 - **The compiler in Python, and the OCaml one** (decided, 2026-12-25).
   - The OCaml compiler stays as the reference: a port in `compiler/python/` is right when it gives the same output.
   - The OCaml's lowering to C++ (`compiler/ocaml/src/lower`, `cpp`) stays until the compiler in Python compiles itself whole. Then it may go; the reference is from then on the path Python, AST, HIR, MIR, LIR to an abstract CPU (one of no real machine, with an interpreter), with proofs.
   - MIR, LIR and the abstract CPU are not built for that alone: they come with the C compiler, the JIT and the compiler ahead of time that need them. Of them there is an experiment today ([docs/design/backend-experiment.md](docs/design/backend-experiment.md)).
-  - The port of the lowering keeps the OCaml's output, byte for byte; its own structure is free. It begins when `lower/` changes little: after 0.3.0 and its first patches, and after loading.
+  - The port of the lowering keeps the OCaml's output, byte for byte; its own structure is free. It is in 0.5, when 0.4's changes to `lower/` are in.
   - **[Open]** Whether today's JIT of the VM moves onto that path. How the C++ that is shipped is held to the reference once the OCaml's lowering is gone: by running the same programs on both.
 - **After 0.4: dynamic code made faster, with a JIT beside the compiled code last** (decided, 2026-12-25). Code whose types are known stays compiled ahead of time; what follows is for the operations on `Any`. In this order:
-  1. Inline caches: each place in the program keeps what it found the last time. Attributes have one (docs/design/dynamic-speed.md); it is carried to method calls, operators and items where it gains.
+  1. Inline caches (in 0.4): each place in the program keeps what it found the last time. Attributes have one (docs/design/dynamic-speed.md); it is carried to method calls, operators and items where it gains.
   2. A build from a recorded run: a run tells which types came to each place, and the next build writes a test and the fast code for them, with today's path for any other. It needs no code made while the program runs, so it serves where a JIT is not allowed or not there (iOS, consoles, WebAssembly, boards).
   3. A JIT for what 1 and 2 leave, an option of the build: modules loaded while the program runs, and places whose types change with the input. It comes with MIR, and uses the tests of 2. Its code must keep the compiled code's rules for the collector's roots, exceptions and stopping threads.
   - **[Open]** How much 3 gains over 1 and 2: to be measured before it is begun.

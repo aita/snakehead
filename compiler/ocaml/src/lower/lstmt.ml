@@ -599,8 +599,11 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
       need_parts v.vty;
       let body = loop_flags lp (polled fx sx' s (lblock fx sx' rest)) in
       let names = "[" ^ String.concat ", " (List.map (fun (x : var) -> x.cname_) vs) ^ "]" in
-      split pre (C.s (
-        if wide_parts v.vty then
+      let wide = wide_parts v.vty in
+      (* (each value held beside the names: lines that do not read like the Python's) *)
+      (if pre = [] && (wide || Shadow.enabled () && Shadow.holds_value body) then [ C.s (C.Comment [ List.hd (stmt_comment fx.src s.sloc) ]) ] else [])
+      @ split pre (C.s (
+        if wide then
           let t = Shadow.fresh_held () in
           C.ForEach (cty v.vty, t, cl, C.s (C.Decl ("auto&", names, C.Eq (C.Id t))) :: body)
         else C.ForEach ("auto", names, cl, body)) :: after)
@@ -975,7 +978,8 @@ and lfor_range fx sx (s : stmt) v start stop step b =
     (* a length is in [0, 2**62): a counter below it plus a step below 2**62 fits, and a counter
        above it (> 0) plus a negative step fits too *)
     | Call (Builtin { bk = Len; _ }, _, _), _ -> Int64.compare step 0L < 0 || (Int64.compare step (Int64.shift_left 1L 62) < 0 && not (Syntax.Int_mode.narrow ()))
-    | _ -> false
+    (* `len(b) - 3`: by its range *)
+    | _ -> Semantic.Cpp_shape.stop_far fx.place.ranges stop step
   in
   let incr ?(stop = cb) n =
     let lit v = C.Id (int_literal v) in

@@ -1,24 +1,24 @@
 snakehead-sourcemap 1
 file dataclass_repr_inherited.cppm dataclass_repr_inherited.py
-18 5 class P:
-40 10 class Q(P):
-53 15 class R(Q):
-69 20 class T(R):
-81 24 class U(T):
-89 28 class V(P):
-104 34 class W(V):
+26 5 class P:
+48 10 class Q(P):
+61 15 class R(Q):
+77 20 class T(R):
+89 24 class U(T):
+97 28 class V(P):
+112 34 class W(V):
 file dataclass_repr_inherited.impl.cpp dataclass_repr_inherited.py
-g 23
 g 29
 g 35
-g 81
-g 134
-140 29 def __repr__(self) -> str:
-142 30 return "V!"
-178 38 def show(p: P) -> None:
-186 39 print(p, repr(p), [p], f"{p}")
-f 179 212 38 show
-215 42 for q in [P(0), Q(1, 2), R(1, 2, 3), T(1, 2, 3, 4), U(5, 6, 7, 8), V(9), W(1, 2)]:
-238 43 show(q)
-f 216 243 1 <module>
-246 42 for q in [P(0), Q(1, 2), R(1, 2, 3), T(1, 2, 3, 4), U(5, 6, 7, 8), V(9), W(1, 2)]:
+g 41
+g 62
+g 77
+83 29 def __repr__(self) -> str:
+85 30 return "V!"
+96 38 def show(p: P) -> None:
+102 39 print(p, repr(p), [p], f"{p}")
+f 97 110 38 show
+113 42 for q in [P(0), Q(1, 2), R(1, 2, 3), T(1, 2, 3, 4), U(5, 6, 7, 8), V(9), W(1, 2)]:
+130 43 show(q)
+f 114 134 1 <module>
+138 42 for q in [P(0), Q(1, 2), R(1, 2, 3), T(1, 2, 3, 4), U(5, 6, 7, 8), V(9), W(1, 2)]:

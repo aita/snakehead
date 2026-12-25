@@ -30,4 +30,4 @@ def finish[Both_b](b: Both) -> None: may raise RecursionError, ValueError; may a
 def main() -> None: may raise ValueError, OSError, RecursionError, UnicodeEncodeError, KeyboardInterrupt, MemoryError, OverflowError; may allocate
 def $init() -> None: may raise ValueError, OSError, RecursionError, UnicodeEncodeError, KeyboardInterrupt, MemoryError, OverflowError; may allocate
 def $start() -> None: may raise ValueError, OSError, RecursionError, UnicodeEncodeError, KeyboardInterrupt, MemoryError, OverflowError; may allocate
-cpp-interface c6b81c1b68b140e2af5f96c9b3499db7
+cpp-interface ca821a837ddacbe640155984aba0b8f8

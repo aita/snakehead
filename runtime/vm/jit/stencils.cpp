@@ -41,6 +41,11 @@ extern F* J_frames_last;
 u64 J_helper(W* R, u32 ins, const void* im, const u32* ip, Cell* cell);
 u64 J_fill(W* R, u32 ins, const u32* ip, Cell* cell);
 u64 J_new(void* cls);
+u64 J_arith(W* R, F* fr);
+u64 J_holds(W* R, u32 ins);
+u64 J_resume(W* R, u32 ins, const u32* ip, void* on);
+u64 J_suspend(W* R, F* fr);
+extern u64 J_left;            // J_suspend's answer 1: what the stencil answers
 }
 
 #define STENCIL(name) extern "C" u64 name(W* R, F* fr, i64 t, double f)
@@ -49,6 +54,7 @@ u64 J_new(void* cls);
 #define NEXT [[clang::musttail]] return J_CONT(R, fr, t, f)
 #define JUMP [[clang::musttail]] return J_TARGET(R, fr, t, f)
 #define EXIT return H(PC)
+#define SLOW [[clang::musttail]] return J_SLOW(R, fr, t, f)
 #define likely(x) __builtin_expect(!!(x), 1)
 #define unlikely(x) __builtin_expect(!!(x), 0)
 #define AI [[gnu::always_inline]] static inline
@@ -101,11 +107,13 @@ STENCIL(SETG_T) { *reinterpret_cast<i64*>(H64(J_P)) = t; NEXT; }
 
 // -- integers: small words (twice the value) ----------------------------------------------------
 
+// (what the fast path does not take, a big int's part above all, is ARITH's: a loop of big ints stays in
+// compiled code)
 #define BINARY(B_, C_, NAME, ...) \
-    STENCIL(NAME##_##B_##C_) { const i64 b = I_##B_(B), c = I_##C_(C); i64 r; if (!BOTH_SMALL(G_##B_(b), G_##C_(c))) EXIT; __VA_ARGS__; t = r; REG(A).i = r; NEXT; }
-VARIANTS_BC(BINARY, ADDI, if (unlikely(__builtin_add_overflow(b, c, &r))) EXIT)
-VARIANTS_BC(BINARY, SUBI, if (unlikely(__builtin_sub_overflow(b, c, &r))) EXIT)
-VARIANTS_BC(BINARY, MULI, if (unlikely(__builtin_mul_overflow(b >> 1, c, &r))) EXIT)
+    STENCIL(NAME##_##B_##C_) { const i64 b = I_##B_(B), c = I_##C_(C); i64 r; if (!BOTH_SMALL(G_##B_(b), G_##C_(c))) SLOW; __VA_ARGS__; t = r; REG(A).i = r; NEXT; }
+VARIANTS_BC(BINARY, ADDI, if (unlikely(__builtin_add_overflow(b, c, &r))) SLOW)
+VARIANTS_BC(BINARY, SUBI, if (unlikely(__builtin_sub_overflow(b, c, &r))) SLOW)
+VARIANTS_BC(BINARY, MULI, if (unlikely(__builtin_mul_overflow(b >> 1, c, &r))) SLOW)
 VARIANTS_BC(BINARY, BAND, r = b & c)
 VARIANTS_BC(BINARY, BOR, r = b | c)
 VARIANTS_BC(BINARY, BXOR, r = b ^ c)
@@ -125,15 +133,15 @@ AI bool div_small(i64 b, i64 c, u64* q, u64* m)
     }
     return true;
 }
-VARIANTS_BC(BINARY, MODI, u64 q; u64 m; if (unlikely(!div_small(b, c, &q, &m))) EXIT; r = static_cast<i64>(m << 1))
-VARIANTS_BC(BINARY, FDIVI, u64 q; u64 m; if (unlikely(!div_small(b, c, &q, &m))) EXIT; r = static_cast<i64>(q << 1))
+VARIANTS_BC(BINARY, MODI, u64 q; u64 m; if (unlikely(!div_small(b, c, &q, &m))) SLOW; r = static_cast<i64>(m << 1))
+VARIANTS_BC(BINARY, FDIVI, u64 q; u64 m; if (unlikely(!div_small(b, c, &q, &m))) SLOW; r = static_cast<i64>(q << 1))
 // by a power of two: a mask or a shift, floored as Python's for a negative one too
 #define BY_POWER(B_) \
     STENCIL(MODI_P32_##B_) { const i64 b = I_##B_(B); if (unlikely(b & 1)) EXIT; t = b & static_cast<i64>(H(M)); REG(A).i = t; NEXT; } \
     STENCIL(MODI_P64_##B_) { const i64 b = I_##B_(B); if (unlikely(b & 1)) EXIT; t = b & static_cast<i64>(H64(J_P)); REG(A).i = t; NEXT; }
 BY_POWER(M) BY_POWER(T)
-VARIANTS_BC(BINARY, SHR, if (unlikely(static_cast<u64>(c) > 126)) EXIT; r = (b >> (c >> 1)) & ~i64{1})
-VARIANTS_BC(BINARY, SHL, if (unlikely(static_cast<u64>(c) > 122)) EXIT; r = static_cast<i64>(static_cast<u64>(b) << (c >> 1)); if (unlikely((r >> (c >> 1)) != b)) EXIT)
+VARIANTS_BC(BINARY, SHR, if (unlikely(static_cast<u64>(c) > 126)) SLOW; r = (b >> (c >> 1)) & ~i64{1})
+VARIANTS_BC(BINARY, SHL, if (unlikely(static_cast<u64>(c) > 122)) SLOW; r = static_cast<i64>(static_cast<u64>(b) << (c >> 1)); if (unlikely((r >> (c >> 1)) != b)) SLOW)
 
 #define UNARY(B_) \
     STENCIL(NEGI_##B_) { const i64 b = I_##B_(B); i64 r; if (unlikely(b & 1)) EXIT; if (unlikely(__builtin_sub_overflow(i64{0}, b, &r))) EXIT; t = r; REG(A).i = r; NEXT; } \
@@ -145,7 +153,7 @@ VARIANTS_BC(BINARY, SHL, if (unlikely(static_cast<u64>(c) > 122)) EXIT; r = stat
 UNARY(M) UNARY(T)
 
 #define COMPARE(B_, C_, NAME, OP) \
-    STENCIL(NAME##_##B_##C_) { const i64 b = I_##B_(B), c = I_##C_(C); if (!BOTH_SMALL(G_##B_(b), G_##C_(c))) EXIT; t = i64{b OP c} << 1; REG(A).i = t; NEXT; }
+    STENCIL(NAME##_##B_##C_) { const i64 b = I_##B_(B), c = I_##C_(C); if (!BOTH_SMALL(G_##B_(b), G_##C_(c))) SLOW; t = i64{b OP c} << 1; REG(A).i = t; NEXT; }
 VARIANTS_BC(COMPARE, EQI, ==) VARIANTS_BC(COMPARE, NEI, !=) VARIANTS_BC(COMPARE, LTI, <)
 VARIANTS_BC(COMPARE, LEI, <=) VARIANTS_BC(COMPARE, GTI, >) VARIANTS_BC(COMPARE, GEI, >=)
 
@@ -202,7 +210,7 @@ STENCIL(JF_M) { if (REG(A).i == 0) JUMP; NEXT; }
 STENCIL(JF_T) { if (t == 0) JUMP; NEXT; }
 // (registers A and B: the holes J_B and J_C, as the binary operations')
 #define JCOMPARE(B_, C_, NAME, OP) \
-    STENCIL(NAME##_##B_##C_) { const i64 b = I_##B_(B), c = I_##C_(C); if (!BOTH_SMALL(G_##B_(b), G_##C_(c))) EXIT; if (likely(b OP c)) NEXT; JUMP; }
+    STENCIL(NAME##_##B_##C_) { const i64 b = I_##B_(B), c = I_##C_(C); if (!BOTH_SMALL(G_##B_(b), G_##C_(c))) SLOW; if (likely(b OP c)) NEXT; JUMP; }
 VARIANTS_BC(JCOMPARE, JFEQI, ==) VARIANTS_BC(JCOMPARE, JFNEI, !=) VARIANTS_BC(JCOMPARE, JFLTI, <)
 VARIANTS_BC(JCOMPARE, JFLEI, <=) VARIANTS_BC(JCOMPARE, JFGTI, >) VARIANTS_BC(JCOMPARE, JFGEI, >=)
 #define JFCOMPARE(B_, C_, NAME, OP) \
@@ -326,6 +334,22 @@ STENCIL(HELPER)
     t = REG(A).i;
     NEXT;
 }
+// an int operation whose fast path did not take it, by the runtime's own; what f holds stays
+STENCIL(ARITH)
+{
+    fr->ip = reinterpret_cast<const u32*>(H64(J_IP));
+    if (unlikely(J_arith(R, fr) != 0))
+        return H64(J_RAISED);
+    t = REG(A).i;
+    NEXT;
+}
+// JFEQI and its like where one is a big int
+STENCIL(COMPARE_JUMP)
+{
+    if (J_holds(R, static_cast<u32>(H64(J_INS))) != 0)
+        NEXT;
+    JUMP;
+}
 // a call whose frame J_helper pushes (a function value, a Protocol's method): it answers the
 // callee's code; 0 having done nothing (the interpreter makes the call), 1 when the callee is not
 // compiled (the interpreter runs the new frame, from its pc 0), 2 with an exception pending
@@ -342,6 +366,45 @@ STENCIL(PUSHED)
     fr++;
     R = fr->base;
     FORGET();
+    [[clang::musttail]] return reinterpret_cast<Code>(r)(R, fr, t, f);
+}
+// a step of an iterator. J_resume does it whole (a list, a range, enumerate()) and answers `on`, the
+// next instruction's code, or pushes a generator's frame and answers its code there; 0 having done
+// nothing (the interpreter does it), 2 with an exception pending
+STENCIL(RESUME)
+{
+    const u32* const ip = reinterpret_cast<const u32*>(H64(J_IP));
+    fr->ip = ip;
+    const int n = J_nframes;
+    const u64 r = J_resume(R, static_cast<u32>(H64(J_INS)), ip, reinterpret_cast<void*>(NEAR(J_CONT)));
+    if (unlikely(r <= 2)) {
+        if (r == 0)
+            EXIT;
+        return H64(J_RAISED);
+    }
+    t = REG(A).i;
+    fr += J_nframes - n;
+    R = fr->base;
+    __asm__("" : "=x"(f));
+    [[clang::musttail]] return reinterpret_cast<Code>(r)(R, fr, t, f);
+}
+// a yield, a generator's end, or a generator function's first instruction, in a frame that compiled code pushed: J_suspend
+// pops it and answers where its resumer or its caller goes on; 0 having done nothing, 1 with an exception
+// pending there
+STENCIL(SUSPEND)
+{
+    fr->ip = reinterpret_cast<const u32*>(H64(J_IP));
+    const u64 r = J_suspend(R, fr);
+    if (unlikely(r <= 1)) {
+        if (r == 0)
+            EXIT;
+        return J_left;
+    }
+    const u64 ret = fr->ret;
+    fr--;
+    R = fr->base;
+    t = R[ret].i;
+    __asm__("" : "=x"(f));
     [[clang::musttail]] return reinterpret_cast<Code>(r)(R, fr, t, f);
 }
 STENCIL(NEW)
@@ -642,15 +705,17 @@ STENCIL(DAPPEND)
 }
 // o.name and o.name = v of an object of the class the instruction's cell holds, a field of type
 // Any; else the helper, which fills the cell
+AI bool same_class(u64 object, u64 place) { return ((*reinterpret_cast<const u64*>(object) ^ place) << 16) == 0; }
 #define DGETATTR(B_) \
     STENCIL(DGETATTR_##B_) \
     { \
         const Cell* const cell = reinterpret_cast<const Cell*>(H64(J_CELL)); \
         const u64 b = U_##B_(B); \
-        if (unlikely(!is_ref(b) || *reinterpret_cast<const void* const*>(b) != cell->cls)) { \
+        const u64 place = cell->place; \
+        if (unlikely(!is_ref(b) || !same_class(b, place))) { \
             [[clang::musttail]] return J_SLOW(R, fr, t, f); \
         } \
-        t = *reinterpret_cast<const i64*>(b + cell->ofs); \
+        t = reinterpret_cast<const i64*>(b)[place >> 48]; \
         REG(A).i = t; \
         NEXT; \
     }
@@ -659,10 +724,11 @@ STENCIL(DSETATTR)
 {
     Cell* const cell = reinterpret_cast<Cell*>(H64(J_CELL));
     const u64 b = REG(B).u;
-    if (unlikely(!is_ref(b) || *reinterpret_cast<const void* const*>(b) != cell->cls)) {
+    const u64 place = cell->place;
+    if (unlikely(!is_ref(b) || !same_class(b, place))) {
         [[clang::musttail]] return J_SLOW(R, fr, t, f);
     }
-    *reinterpret_cast<i64*>(b + cell->ofs) = REG(C).i;
+    reinterpret_cast<i64*>(b)[place >> 48] = REG(C).i;
     REG(A).i = 0;
     t = 0;
     NEXT;
@@ -683,11 +749,12 @@ STENCIL(DCALL)
     Cell* const cell = reinterpret_cast<Cell*>(H64(J_CELL));
     W* const base = &REG(B);
     const u64 b = base->u;
-    if (unlikely(!is_ref(b) || *reinterpret_cast<const void* const*>(b) != cell->cls))
+    const Target* const to = cell->target;
+    if (unlikely(!is_ref(b) || *reinterpret_cast<const void* const*>(b) != to->cls))
         [[clang::musttail]] return J_SLOW(R, fr, t, f);
-    const char* const callee = static_cast<const char*>(cell->callee);
-    W* const end = reinterpret_cast<W*>(reinterpret_cast<char*>(base) + cell->end);
-    PUSH(static_cast<u32>(H(N)), clear(reinterpret_cast<W*>(reinterpret_cast<char*>(base) + cell->args), end));
+    const char* const callee = static_cast<const char*>(to->callee);
+    W* const end = reinterpret_cast<W*>(reinterpret_cast<char*>(base) + to->end);
+    PUSH(static_cast<u32>(H(N)), clear(reinterpret_cast<W*>(reinterpret_cast<char*>(base) + to->args), end));
 }
 
 // an int, a float or a bool into an Any, and back

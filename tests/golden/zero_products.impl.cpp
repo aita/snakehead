@@ -17,38 +17,28 @@ import snakehead;
 
 namespace snk::zero_products {
 
+namespace py = snakehead;
+using py::Int, py::list, py::str;
+
+constexpr const char* snk_file_ = "zero_products.py";
+
 // L6: def __init__(self, n: int) -> None:
-SNK_SMALL void Counter::init_(snakehead::Int n)
+SNK_SMALL void Counter::init_(Int n)
 {
-    this->n = snakehead::stored<snakehead::Int>(this, n);
+    this->n = py::stored<Int>(this, n);
 }
-
-void Counter::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->n);
-}
-
-const snakehead::GcType Counter::gc_type{sizeof(Counter), &snakehead::trace_object<Counter>,
-                                         nullptr, false, 0, &Counter::descriptor};
-const snakehead::Descriptor Counter::descriptor{"Counter", nullptr, &Counter::gc_type, "__main__",
-                                                snakehead::type_id("__main__", "Counter"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<Counter>};
 
 // L10: def total(xs: list[int]) -> int:
-snakehead::Int total(snakehead::list<snakehead::Int> xs)
+Int total(list<Int> xs)
 {
-    static constexpr snakehead::Function fn_{"total", "zero_products.py", 10};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
+    SNK_DEF("total", 10, Int);
+
     // L11: t = xs[0] * 0
-    snakehead::Int item_1{};
+    Int item_1{};
     SNK_REQUIRE(xs.item(0, item_1), 11);
-    snakehead::Int t = item_1 * 0;
-    for (snakehead::Int x : xs) {
-        snakehead::shadow::safe_point_with(xs, t, x);
-        SNK_SAFEPOINT(12);
-        t = snakehead::own::add<1>(t, x);
+    Int t = item_1 * 0;
+    for (Int x : xs) {  SNK_GC_WITH(xs, t, x); SNK_POLL(12);
+        t = py::own::add<1>(t, x);
     }
     return t;
 }
@@ -56,33 +46,27 @@ snakehead::Int total(snakehead::list<snakehead::Int> xs)
 // L17: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "zero_products.py", 17};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Counter>, snakehead::list<snakehead::Int>,
-              Counter*, snakehead::Int);
-    snakehead::stack<Counter> counter_obj;
-    snakehead::shadow::root<0>(snk_roots_, counter_obj);
-    snakehead::list<snakehead::Int> xs{3, 4, 5};
-    snakehead::shadow::root<1>(snk_roots_, xs);
+    SNK_DEF("main", 17, void);
+    SNK_ROOTS((py::stack<Counter>) counter_obj, (list<Int>) xs, (Counter*) c, (Int) total_1);
+
+    py::stack<Counter> counter_obj;  SNK_KEEP(counter_obj);
+    list<Int> xs{3, 4, 5};  SNK_KEEP(xs);
     std::int64_t n = 7;
-    Counter* c = snakehead::init(counter_obj.make(), 9);
-    snakehead::shadow::root<2>(snk_roots_, c);
-    snakehead::shadow::safe_point();
+    Counter* c = py::init(counter_obj.make(), 9);  SNK_KEEP(c); SNK_GC();
     // L21: print(total(xs), xs[1] * 0, 0 * xs[2], n * 0, 0 * n, c.n * 0, 0 * c.n)
-    snakehead::Int total_1 = ::snk::zero_products::total(xs);
-    snakehead::shadow::root<3>(snk_roots_, total_1);
-    SNK_CHECK(21);
-    snakehead::print(total_1, xs.unchecked(1) * 0, 0 * xs.unchecked(2), n * 0, 0 * n, c->n * 0,
-                     0 * c->n);
-    snakehead::shadow::root<3>(snk_roots_, total_1);
-    snakehead::shadow::unroot<2>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    SNK_CHECK(21);
-    snakehead::shadow::safe_point();
-    snakehead::print(snakehead::str("ab") * 0 == "",
-                     snakehead::len(snakehead::list<snakehead::Int>{1} * 0));
-    snakehead::shadow::safe_point();
+    Int total_1 = zero_products::total(xs);  SNK_KEEP(total_1); SNK_CHECK(21);
+    py::print(total_1, xs.unchecked(1) * 0, 0 * xs.unchecked(2), n * 0, 0 * n, c->n * 0, 0 * c->n);
+            SNK_DROP(c, xs); SNK_CHECK_GC(21);
+    py::print(str("ab") * 0 == "", py::len(list<Int>{1} * 0));  SNK_GC();
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Counter::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->n);
+}
+
+SNK_CLASS_TABLES(Counter, "Counter", "__main__");
 
 }  // namespace snk::zero_products

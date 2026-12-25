@@ -3,26 +3,24 @@ file fault_continuation_arg.cppm fault_continuation_arg.py
 0 32 main()
 file fault_continuation_arg.impl.cpp fault_continuation_arg.py
 0 32 main()
-17 7 def join(a: str, b: str) -> str:
-19 8 return a + b
-23 11 def total(a: int, b: int) -> int:
-25 12 return a + b
-29 15 def pick(xs: list[str], i: int) -> str:
-36 16 return join(xs[0],
-38 17 xs[i])
-42 16 return join(xs[0],
+23 7 def join(a: str, b: str) -> str:
+25 8 return a + b
+29 11 def total(a: int, b: int) -> int:
+31 12 return a + b
+35 15 def pick(xs: list[str], i: int) -> str:
+41 16 return join(xs[0],
 43 17 xs[i])
-f 30 44 15 pick
-47 20 def main() -> None:
-53 21 try:
-58 23 [1, 2][5]))
-61 22 print(total(1,
-62 23 [1, 2][5]))
-63 22 print(total(1,
-l 54 65
-69 25 print("caught", e)
-l 66 78
-79 21 try:
-82 26 print(pick(["a", "b"],
-93 28 print(pick(["a", "b"], 7))
-f 48 99 20 main
+45 16 return join(xs[0],
+46 17 xs[i])
+f 36 47 15 pick
+50 20 def main() -> None:
+54 21 try:
+57 23 [1, 2][5]))
+59 22 print(total(1,
+60 23 [1, 2][5]))
+l 55 61
+63 25 print("caught", e)
+l 62 65
+68 26 print(pick(["a", "b"],
+72 28 print(pick(["a", "b"], 7))
+f 51 74 20 main

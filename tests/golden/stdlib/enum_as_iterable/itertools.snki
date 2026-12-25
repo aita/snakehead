@@ -13,4 +13,4 @@ def product[T](iterables: tuple[Iterator[T], ...], repeat: int) -> Iterator[tupl
 def _product[T](given: list[list[T]], repeat: int) -> Iterator[tuple[T, ...]]: generator; may allocate; escapes given, repeat
 def combinations[T](iterable: Iterator[T], r: int) -> Iterator[tuple[T, ...]]: may raise ValueError, IndexError, MemoryError, OverflowError, RecursionError; may allocate; escapes r
 def _combinations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]: generator; may raise IndexError; may allocate; escapes pool, r
-cpp-interface 3a1c02ccb6e1e7b68ac63a4666ca47fb
+cpp-interface eb30f3869b15a3727d8018835c0d7f55

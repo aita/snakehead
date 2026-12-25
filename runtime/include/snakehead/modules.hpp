@@ -4,6 +4,7 @@
 #pragma once
 
 #ifndef SNAKEHEAD_IN_MODULE   // as the module snakehead, these are in its global module fragment
+#include <bit>
 #include <cfloat>
 #include <cmath>
 #include <cstdint>
@@ -376,31 +377,51 @@ SNAKEHEAD_INLINE Buffer snapshot(const Buffer& b) { return b.stable(); }
 // an array's length in bytes
 SNAKEHEAD_INLINE Int byte_length(ByteView b) { return Int(static_cast<std::int64_t>(b.size)); }
 
+// A place in a buffer, checked before: a machine integer stays one
+struct At {
+    std::int64_t v;
+    SNAKEHEAD_INLINE At(std::int64_t at) : v(at) {}
+    SNAKEHEAD_INLINE At(int at) : v(at) {}
+    SNAKEHEAD_INLINE At(Int at) : v(at.value()) {}
+    SNAKEHEAD_INLINE std::int64_t value() const { return v; }
+};
+
 // the size bytes at `at`, least significant first where little
-SNAKEHEAD_INLINE std::uint64_t load(ByteView b, Int at, Int size, bool little)
+SNAKEHEAD_INLINE std::uint64_t load(ByteView b, At at, Int size, bool little)
 {
     const unsigned char* p = b.data + at.value();
     const std::int64_t n = size.value();
     std::uint64_t v = 0;
+    // (one load, where the size is a constant: a loop of bytes is not vectorised)
+    if (std::endian::native == std::endian::little && little && (n == 4 || n == 8)) {
+        if (n == 8) {
+            std::memcpy(&v, p, 8);
+        } else {
+            std::uint32_t w;
+            std::memcpy(&w, p, 4);
+            v = w;
+        }
+        return v;
+    }
     for (std::int64_t i = 0; i < n; ++i)
         v |= static_cast<std::uint64_t>(p[little ? i : n - 1 - i]) << (8 * i);
     return v;
 }
 
-SNAKEHEAD_INLINE Int read_uint(ByteView b, Int at, Int size, bool little)
+SNAKEHEAD_INLINE Int read_uint(ByteView b, At at, Int size, bool little)
 {
     return Int::from_u64(load(b, at, size, little));
 }
 
-SNAKEHEAD_INLINE Int read_int(ByteView b, Int at, Int size, bool little)
+SNAKEHEAD_INLINE Int read_int(ByteView b, At at, Int size, bool little)
 {
     const int shift = 64 - 8 * static_cast<int>(size.value());
     return Int::fit(static_cast<std::int64_t>(load(b, at, size, little) << shift) >> shift);
 }
 
-SNAKEHEAD_INLINE bool read_bool(ByteView b, Int at) { return b.data[at.value()] != 0; }
+SNAKEHEAD_INLINE bool read_bool(ByteView b, At at) { return b.data[at.value()] != 0; }
 
-SNAKEHEAD_INLINE double read_float(ByteView b, Int at, Int size, bool little)
+SNAKEHEAD_INLINE double read_float(ByteView b, At at, Int size, bool little)
 {
     const std::uint64_t v = load(b, at, size, little);
     if (size == Int(8)) {
@@ -428,20 +449,20 @@ SNAKEHEAD_INLINE double read_float(ByteView b, Int at, Int size, bool little)
 }
 
 // n bytes from `at` ('s', 'c')
-SNAKEHEAD_INLINE bytes read_bytes(ByteView b, Int at, Int n)
+SNAKEHEAD_INLINE bytes read_bytes(ByteView b, At at, Int n)
 {
     return bytes(std::string_view(reinterpret_cast<const char*>(b.data) + at.value(), static_cast<std::size_t>(n.value())));
 }
 
 // 'p': a length byte, then at most n - 1 bytes
-SNAKEHEAD_INLINE bytes read_pascal(ByteView b, Int at, Int n)
+SNAKEHEAD_INLINE bytes read_pascal(ByteView b, At at, Int n)
 {
     if (n == Int(0))
         return bytes(std::string_view());
     std::int64_t length = b.data[at.value()];
     if (length > n.value() - 1)
         length = n.value() - 1;
-    return read_bytes(b, at + Int(1), Int(length));
+    return read_bytes(b, at.value() + 1, Int(length));
 }
 
 // n bytes to `at` of a bytearray or of an array's own bytes, in one write under its lock. (The place was checked
@@ -464,7 +485,7 @@ SNAKEHEAD_INLINE void put(const Out& out, std::int64_t at, const unsigned char* 
 }
 
 template <class Out>
-SNAKEHEAD_INLINE void store(const Out& out, Int at, Int size, bool little, std::uint64_t v)
+SNAKEHEAD_INLINE void store(const Out& out, At at, Int size, bool little, std::uint64_t v)
 {
     const std::int64_t n = size.value();
     unsigned char raw[8];
@@ -473,20 +494,16 @@ SNAKEHEAD_INLINE void store(const Out& out, Int at, Int size, bool little, std::
     put(out, at.value(), raw, n);
 }
 
-// an int already known to fit: its low size bytes (two's complement)
+// an int already known to fit: its low size bytes (two's complement). Allocates nothing, for a 'Q' of 2**63 and
+// more neither (Shadow.no_room says so).
 template <class Out>
-SNAKEHEAD_INLINE void write_int(const Out& out, Int at, Int size, bool little, Int value)
+SNAKEHEAD_INLINE void write_int(const Out& out, At at, Int size, bool little, Int value)
 {
-    std::uint64_t bits;
-    if (value < Int(0) || value <= INT64_MAX)
-        bits = static_cast<std::uint64_t>(value.value());
-    else
-        bits = static_cast<std::uint64_t>((value - Int::wrapped(INT64_MAX) - Int(1)).value()) + (std::uint64_t{1} << 63);
-    store(out, at, size, little, bits);
+    store(out, at, size, little, value.low_bits());
 }
 
 template <class Out>
-SNAKEHEAD_RAISES SNAKEHEAD_INLINE void write_float(const Out& out, Int at, Int size, bool little, double x)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE void write_float(const Out& out, At at, Int size, bool little, double x)
 {
     expect_clear();
     std::uint64_t bits = 0;
@@ -535,7 +552,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE void write_float(const Out& out, Int at, Int s
 
 // at most n bytes of value, the rest of the n zero ('s'; value empty: pad bytes)
 template <class Out>
-SNAKEHEAD_INLINE void write_bytes(const Out& out, Int at, Int n, ByteView value)
+SNAKEHEAD_INLINE void write_bytes(const Out& out, At at, Int n, ByteView value)
 {
     static constexpr unsigned char zeros[64] = {};
     const std::int64_t given = std::min(n.value(), static_cast<std::int64_t>(value.size));
@@ -545,14 +562,14 @@ SNAKEHEAD_INLINE void write_bytes(const Out& out, Int at, Int n, ByteView value)
 }
 
 template <class Out>
-SNAKEHEAD_INLINE void write_pascal(const Out& out, Int at, Int n, ByteView value)
+SNAKEHEAD_INLINE void write_pascal(const Out& out, At at, Int n, ByteView value)
 {
     if (n == Int(0))
         return;
     std::int64_t length = static_cast<std::int64_t>(value.size);
     if (length > n.value() - 1)
         length = n.value() - 1;
-    write_bytes(out, at + Int(1), n - Int(1), value);
+    write_bytes(out, at.value() + 1, n - Int(1), value);
     const auto count = static_cast<unsigned char>(length > 255 ? 255 : length);
     put(out, at.value(), &count, 1);
 }
@@ -568,6 +585,150 @@ SNAKEHEAD_RAISES Any number(const Any& value, Int kind);
 extern Any (*number_of_object)(const Any& value, std::int64_t kind);   // (dynamic.cpp's, where the program has dynamic code)
 
 }  // namespace snakehead::structs
+
+// memoryview (snakehead/stdlib/snakehead_memoryview.py): one byte of the part [start, stop) of a bytes, or of a
+// bytearray, which the view follows: what is there now counts. An index below zero counts from the end.
+SNAKEHEAD_EXPORT namespace snakehead::views {
+
+// Where the index is in the bytes, or -1. A part's start is at most its stop, and neither is below zero.
+SNAKEHEAD_INLINE std::int64_t place(std::int64_t start, std::int64_t stop, Int index)
+{
+    if (!index.is_small()) [[unlikely]]
+        return -1;
+    const std::int64_t n = stop > start ? stop - start : 0;
+    const std::int64_t i = index.value() < 0 ? index.value() + n : index.value();
+    return static_cast<std::uint64_t>(i) < static_cast<std::uint64_t>(n) ? start + i : -1;
+}
+// Where a view's bytes are: in `fixed`, in `data`, or at addresses outside the heap (a mapped file), which start and stop
+// are then
+enum : std::int64_t { in_fixed = 0, in_data = 1, at_address = 2 };
+SNAKEHEAD_INLINE unsigned char* address(std::int64_t at) { return reinterpret_cast<unsigned char*>(static_cast<std::uintptr_t>(at)); }
+
+SNAKEHEAD_INLINE Int item(const bytes& fixed, const bytearray& data, structs::At where, structs::At start, structs::At stop, Int index)
+{
+    if (where.value() != in_data) {
+        const std::int64_t at = place(start.value(), stop.value(), index);
+        if (at < 0)
+            return Int(-1);
+        return where.value() == in_fixed ? fixed.unchecked(at) : Int(static_cast<std::int64_t>(*address(at)));
+    }
+    const std::int64_t at = place(start.value(), std::min(stop.value(), data.size().value()), index);
+    return at < 0 ? Int(-1) : Int(data.at_or_none(at));
+}
+SNAKEHEAD_INLINE bool store(const bytearray& data, structs::At where, structs::At start, structs::At stop, Int index, Int value)
+{
+    if (where.value() == at_address) {
+        const std::int64_t at = place(start.value(), stop.value(), index);
+        if (at >= 0)
+            *address(at) = static_cast<unsigned char>(value.value());
+        return at >= 0;
+    }
+    const std::int64_t at = place(start.value(), std::min(stop.value(), data.size().value()), index);
+    return at >= 0 && data.set_if_there(at, static_cast<std::uint8_t>(value.value()));
+}
+
+// The items of a cast view: words of this machine's order. Their kind is their size, 1, 2, 4 or 8, below zero for a
+// signed one. `use` is called with a word of the size, and with the type that the item has.
+template <class F>
+SNAKEHEAD_INLINE auto of_kind(std::int64_t kind, F use)
+{
+    switch (kind) {
+    case -1: return use(std::int8_t{});
+    case 2: return use(std::uint16_t{});
+    case -2: return use(std::int16_t{});
+    case 4: return use(std::uint32_t{});
+    case -4: return use(std::int32_t{});
+    case 8: return use(std::uint64_t{});
+    case -8: return use(std::int64_t{});
+    default: return use(std::uint8_t{});
+    }
+}
+
+// -1 also where the index is outside, and `there` is false then
+SNAKEHEAD_INLINE Int word_if_there(const bytes& fixed, const bytearray& data, structs::At where, structs::At start, structs::At stop, structs::At kind, Int index, bool& there)
+{
+    there = false;
+    return of_kind(kind.value(), [&](auto w) -> Int {
+        constexpr std::int64_t size = sizeof w;
+        const std::int64_t end = where.value() == in_data ? std::min(stop.value(), data.size().value()) : stop.value();
+        const std::int64_t i = place(0, (end - start.value()) / size, index);
+        if (i < 0)
+            return Int(-1);
+        const std::int64_t at = start.value() + i * size;
+        unsigned char raw[size];
+        if (where.value() == in_fixed)
+            std::memcpy(raw, ByteView(fixed).data + at, size);
+        else if (where.value() == at_address)
+            std::memcpy(raw, address(at), size);
+        else if (!data.template load_if_there<size>(at, raw)) [[unlikely]]
+            return Int(-1);
+        there = true;
+        std::memcpy(&w, raw, size);
+        if constexpr (std::is_unsigned_v<decltype(w)>)
+            return Int::from_u64(w);
+        else
+            return Int::fit(static_cast<std::int64_t>(w));
+    });
+}
+SNAKEHEAD_INLINE Int word(const bytes& fixed, const bytearray& data, structs::At where, structs::At start, structs::At stop, structs::At kind, Int index)
+{
+    bool there;
+    return word_if_there(fixed, data, where, start, stop, kind, index, there);
+}
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int word_there(const bytes& fixed, const bytearray& data, structs::At where, structs::At start, structs::At stop, structs::At kind, Int index)
+{
+    expect_clear();
+    bool there;
+    const Int x = word_if_there(fixed, data, where, start, stop, kind, index, there);
+    if (!there) [[unlikely]]
+        raise_kind(FaultKind::IndexError, "index out of bounds on dimension 1");
+    return x;
+}
+
+// A value that fits the kind
+SNAKEHEAD_INLINE bool store_word(const bytearray& data, structs::At where, structs::At start, structs::At stop, structs::At kind, Int index, Int value)
+{
+    return of_kind(kind.value(), [&](auto w) -> bool {
+        constexpr std::int64_t size = sizeof w;
+        const std::int64_t end = where.value() == at_address ? stop.value() : std::min(stop.value(), data.size().value());
+        const std::int64_t i = place(0, (end - start.value()) / size, index);
+        if (i < 0)
+            return false;
+        w = static_cast<decltype(w)>(value.low_bits());
+        unsigned char raw[size];
+        std::memcpy(raw, &w, size);
+        if (where.value() == at_address) {
+            std::memcpy(address(start.value() + i * size), raw, size);
+            return true;
+        }
+        return data.template store_if_there<size>(start.value() + i * size, raw);
+    });
+}
+
+// The n bytes at an address, and a bytes put there
+SNAKEHEAD_INLINE bytes copied(structs::At at, structs::At n)
+{
+    return bytes(std::string_view(reinterpret_cast<const char*>(address(at.value())), static_cast<std::size_t>(n.value())));
+}
+SNAKEHEAD_INLINE void put(structs::At at, const bytes& from)
+{
+    const ByteView b(from);
+    if (b.size != 0)
+        std::memcpy(address(at.value()), b.data, b.size);
+}
+// ... and into the bytearray that a view follows, at `at`: false where it has not so many bytes there (now)
+bool put_into(const bytearray& data, structs::At at, const bytes& from);
+// Waits until no other thread is in item(), store(), word() or store_word() of memory that no view shows any more.
+// False: a request to interrupt came first
+bool wait_for_readers();
+// The first n bytes of `from` (which no other thread has), to where a view writes them: at an address, or into its
+// bytearray. False where there are not so many bytes
+bool fill_from(const bytearray& data, structs::At where, structs::At at, const bytearray& from, structs::At n);
+// Of several threads that release one view, true for one: `live` holds a byte, 1 until then. (Atomic with --threads=racy
+// too: what is counted wrongly would be unmapped under a view.)
+bool last_use(const bytearray& live);
+
+}  // namespace snakehead::views
 
 // time (snakehead/stdlib/time.py declares these with @cpp): the monotonic clock (perf_counter and
 // monotonic, as CPython's on Linux: one clock), the system clock, and sleep

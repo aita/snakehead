@@ -17,46 +17,53 @@ export module any_features;
 
 import snakehead;
 
+namespace snk::any_features {
+
+namespace py = snakehead;
+using py::Any, py::Generator, py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::any_features
+
 export namespace snk::any_features {
 
 // L11: @dataclass
 // L12: class Event:
-struct Event : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str kind{};
-    snakehead::Any payload{};
+struct Event : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str kind{};
+    Any payload{};
 
     // (the __init__ @dataclass generates)
-    void init_(snakehead::str kind, snakehead::Any payload = snakehead::Any());
+    void init_(str kind, Any payload = Any());
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L17: class Node:
-struct Node : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::str label{};
-    snakehead::Any data{};
+struct Node : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str label{};
+    Any data{};
 
     // L18: def __init__(self, label: str) -> None:
-    SNK_SMALL void init_(snakehead::str label);
+    SNK_SMALL void init_(str label);
 
     // L22: def take(self, v: Any) -> None:
-    SNK_SMALL void take(snakehead::Any v);
+    SNK_SMALL void take(Any v);
 
     // L25: def data_or(self, default: int) -> int:
-    SNK_SMALL snakehead::Int data_or(snakehead::Int default_);
+    SNK_SMALL Int data_or(Int default_);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L61: class Holder[T]:
 template <class T>
-struct Holder : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct Holder : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     T v{};
 
     // L62: def __init__(self, v: T) -> None:
@@ -65,61 +72,57 @@ struct Holder : snakehead::Object {
     // L65: def get(self) -> T:
     T get();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L62: def __init__(self, v: T) -> None:
 template <class T> void Holder<T>::init_(T v)
 {
-    this->v = snakehead::stored<T>(this, v);
+    this->v = py::stored<T>(this, v);
 }
 
 // L65: def get(self) -> T:
 template <class T> T Holder<T>::get()
 {
-    return v;
+    return this->v;
 }
 
-template <class T> void Holder<T>::trace_fields(snakehead::Tracer& t) const
+template <class T> void Holder<T>::trace_fields(py::Tracer& t) const
 {
-    snakehead::trace(t, this->v);
+    py::trace(t, this->v);
 }
 
-template <class T> const snakehead::GcType Holder<T>::gc_type{sizeof(Holder<T>),
-                                                              &snakehead::trace_object<Holder<T>>,
-                                                              nullptr, false, 0,
-                                                              &Holder<T>::descriptor};
-template <class T> const snakehead::Descriptor Holder<T>::descriptor{"Holder", nullptr,
-                                                                     &Holder<T>::gc_type,
-                                                                     "__main__",
-                                                                     snakehead::type_id("__main__", "Holder"),
-                                                                     snakehead::Kind::Class, 0,
-                                                                     snakehead::object_offset_of<Holder<T>>};
+template <class T> const py::GcType Holder<T>::gc_type{sizeof(Holder<T>),
+        &py::trace_object<Holder<T>>, nullptr, false, 0, &Holder<T>::descriptor};
+template <class T> const py::Descriptor Holder<T>::descriptor{"Holder", nullptr,
+        &Holder<T>::gc_type, "__main__", py::type_id("__main__", "Holder"), py::Kind::Class, 0,
+        py::object_offset_of<Holder<T>>};
 
 // L51: def values() -> Iterator[Any]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct values final : snakehead::Generator<snakehead::Any, snakehead::NoneType, snakehead::NoneType> {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
+struct values final : Generator<Any, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
 
     values();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(snakehead::Any& out);
+    bool snk_h_step(Any& out);
 
-    // next() without the running link: for a loop over the generator call, which nothing else holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(snakehead::Any& out);
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(snakehead::Any& out) override;
+    bool next(Any& out) override;
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L31: def kind_of(v: Any = None) -> str:
-snakehead::str kind_of(snakehead::Any v = snakehead::Any());
+str kind_of(Any v = Any());
 
 // L57: def keep[T](x: T) -> T:
 template <class T> T keep(T x)
@@ -129,24 +132,24 @@ template <class T> T keep(T x)
 
 // L69: @noalloc
 // L70: def tag(n: int) -> Any:
-SNK_SMALL snakehead::Any tag(snakehead::Int n);
+SNK_SMALL Any tag(Int n);
 
 // L76: def maybe(n: int) -> int | str | None:
-SNK_SMALL std::variant<snakehead::Int, snakehead::str, std::monostate> maybe(snakehead::Int n);
+SNK_SMALL std::variant<Int, str, std::monostate> maybe(Int n);
 
 // L104: lambda x:
 struct lambda_closure_0 {
-    snakehead::str operator()(snakehead::Any x);
+    str operator()(Any x);
 
-    void trace_fields(snakehead::Tracer&) const;
+    void trace_fields(py::Tracer&) const;
 };
 
 // L109: def note(v: Any) -> None:
 struct note_closure_1 {
-    snakehead::list<snakehead::str> seen;
-    void operator()(snakehead::Any v);
+    list<str> seen;
+    void operator()(Any v);
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // L84: def main() -> None:

@@ -15,10 +15,17 @@ export module std_json;
 
 import snakehead;
 
+namespace snk::std_json {
+
+namespace py = snakehead;
+using py::Any;
+
+}  // namespace snk::std_json
+
 export namespace snk::std_json {
 
 // L9: def total(x: Any) -> float:
-double total(snakehead::Any x);
+double total(Any x);
 
 // L23: def main() -> None:
 void main();
@@ -26,7 +33,8 @@ void main();
 // std_json.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (std_json.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_json.py's top): it runs once, at the first import of the module
+//         (again after one that raised).
 void snk_h_init();
 
 // L23: def main() -> None:

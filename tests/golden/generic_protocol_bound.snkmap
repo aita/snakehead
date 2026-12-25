@@ -1,32 +1,32 @@
 snakehead-sourcemap 1
 file generic_protocol_bound.cppm generic_protocol_bound.py
 0 50 main()
-75 14 class _Resource:
-95 27 class closing[T: _SupportsClose]:
-114 28 def __init__(self, thing: T) -> None:
-116 29 self.thing = thing
-120 31 def __enter__(self) -> T:
-122 32 return self.thing
-126 34 def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
-131 36 self.thing.close()
-f 127 134 34 __exit__
-153 23 def keep[T: _SupportsClose](x: T) -> T:
-155 24 return x
+85 14 class _Resource:
+105 27 class closing[T: _SupportsClose]:
+125 28 def __init__(self, thing: T) -> None:
+127 29 self.thing = thing
+131 31 def __enter__(self) -> T:
+133 32 return self.thing
+138 34 def __exit__(self, typ: type[BaseException] | None, value: BaseException | None,
+142 36 self.thing.close()
+f 139 144 34 __exit__
+158 23 def keep[T: _SupportsClose](x: T) -> T:
+160 24 return x
 file generic_protocol_bound.impl.cpp generic_protocol_bound.py
 0 50 main()
-22 15 def __init__(self, name: str) -> None:
-24 16 self.name = name
-25 17 self.closed = False
-29 19 def close(self) -> None:
-31 20 self.closed = True
-53 39 def main() -> None:
-62 40 r = _Resource("a")
-64 41 with closing(r) as same:
-71 42 print(same.name, same is r)
-l 68 74
-76 41 with closing(r) as same:
-77 43 print(r.closed)
-79 44 k = keep(_Resource("b"))
-82 45 k.close()
-83 46 print(k.name, k.closed)
-f 54 87 39 main
+26 15 def __init__(self, name: str) -> None:
+28 16 self.name = name
+29 17 self.closed = False
+33 19 def close(self) -> None:
+35 20 self.closed = True
+43 39 def main() -> None:
+50 40 r = _Resource("a")
+51 41 with closing(r) as same:
+55 42 print(same.name, same is r)
+l 53 56
+58 41 with closing(r) as same:
+59 43 print(r.closed)
+60 44 k = keep(_Resource("b"))
+62 45 k.close()
+63 46 print(k.name, k.closed)
+f 44 64 39 main

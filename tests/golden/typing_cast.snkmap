@@ -1,81 +1,76 @@
 snakehead-sourcemap 1
 file typing_cast.cppm typing_cast.py
-52 9 class Shape:
-63 14 class Square(Shape):
-78 22 class Circle(Shape):
+55 9 class Shape:
+66 14 class Square(Shape):
+81 22 class Circle(Shape):
 file typing_cast.impl.cpp typing_cast.py
-24 10 def area(self) -> float:
-26 11 return 0.0
-39 15 def __init__(self, side: float) -> None:
-41 16 self.side = side
-45 18 def area(self) -> float:
-47 19 return self.side * self.side
-65 23 def __init__(self, r: float) -> None:
-67 24 self.r = r
-85 27 def pick(s: Square) -> Shape:
-87 28 return cast(Shape, s)
-91 31 def maybe(s: Square) -> Shape | None:
-93 32 return cast(Shape | None, s)
-97 35 def widen(n: int) -> int | str:
-99 36 return cast(int | str, n)
-103 39 def describe(v: int | str | None) -> str:
-111 40 return f"{v}"
-f 104 117 39 describe
-120 43 def as_square(s: Shape) -> Square:
-126 44 return narrow(Square, s)
-f 121 129 43 as_square
-132 47 def as_int(v: Any) -> int:
-138 48 return narrow(int, v)
-f 133 141 47 as_int
-144 51 def main() -> None:
-158 52 print(pick(Square(2.0)).area(), type(pick(Square(1.0))).__name__)
-164 53 print(maybe(Square(3.0)) is not None)
-167 54 w = widen(4)
-170 55 print(describe(w), describe(cast(int | str | None, "x")))
-187 56 print(as_square(Square(1.5)).side)
-194 57 try:
-197 58 as_square(Circle(1.0))
-l 195 199
-203 60 print("TypeError:", e)
-l 200 212
-213 57 try:
-214 61 o: Shape | None = None
-216 62 try:
-219 63 narrow(Shape, o)
-l 217 223
-227 65 print("TypeError:", e)
-l 224 236
-238 62 try:
-239 66 box: Any = 41
-243 67 print(as_int(box) + 1)
-249 68 values: list[Any] = ["s", 2.5, None, [1], Square(1.0)]
-255 69 for a in values:
-259 70 try:
-262 71 as_int(a)
-l 260 264
-268 73 print("TypeError:", e)
-l 265 272
-273 70 try:
-276 74 s: Any = "text"
-280 75 print(narrow(str, s).upper(), narrow(float, 2.5) * 2)
-290 76 xs: Any = [1, "a"]
-295 77 print(len(narrow(list, xs)))
-304 78 u: int | str = "u"
-308 79 print(narrow(str, u) + "!")
-317 80 try:
-320 81 narrow(int, u)
-l 318 324
-328 83 print("TypeError:", e)
-l 325 337
-339 80 try:
-340 84 sq: Any = Square(2.0)
-345 85 print(narrow(Square, sq).area())
-353 86 try:
-356 87 narrow(Circle, sq)
-l 354 360
-364 89 print("TypeError:", e)
-l 361 373
-374 86 try:
-f 145 375 51 main
-378 92 main()
-f 379 386 1 <module>
+29 10 def area(self) -> float:
+31 11 return 0.0
+35 15 def __init__(self, side: float) -> None:
+37 16 self.side = side
+41 18 def area(self) -> float:
+43 19 return self.side * self.side
+47 23 def __init__(self, r: float) -> None:
+49 24 self.r = r
+53 27 def pick(s: Square) -> Shape:
+55 28 return cast(Shape, s)
+59 31 def maybe(s: Square) -> Shape | None:
+61 32 return cast(Shape | None, s)
+65 35 def widen(n: int) -> int | str:
+67 36 return cast(int | str, n)
+71 39 def describe(v: int | str | None) -> str:
+76 40 return f"{v}"
+f 72 79 39 describe
+82 43 def as_square(s: Shape) -> Square:
+87 44 return narrow(Square, s)
+f 83 89 43 as_square
+92 47 def as_int(v: Any) -> int:
+97 48 return narrow(int, v)
+f 93 99 47 as_int
+102 51 def main() -> None:
+113 52 print(pick(Square(2.0)).area(), type(pick(Square(1.0))).__name__)
+117 53 print(maybe(Square(3.0)) is not None)
+118 54 w = widen(4)
+120 55 print(describe(w), describe(cast(int | str | None, "x")))
+129 56 print(as_square(Square(1.5)).side)
+132 57 try:
+133 58 as_square(Circle(1.0))
+l 133 134
+136 60 print("TypeError:", e)
+l 135 138
+139 61 o: Shape | None = None
+140 62 try:
+141 63 narrow(Shape, o)
+l 141 142
+144 65 print("TypeError:", e)
+l 143 146
+147 66 box: Any = 41
+149 67 print(as_int(box) + 1)
+151 68 values: list[Any] = ["s", 2.5, None, [1], Square(1.0)]
+153 69 for a in values:
+154 70 try:
+155 71 as_int(a)
+l 155 156
+158 73 print("TypeError:", e)
+l 157 160
+163 74 s: Any = "text"
+165 75 print(narrow(str, s).upper(), narrow(float, 2.5) * 2)
+167 76 xs: Any = [1, "a"]
+169 77 print(len(narrow(list, xs)))
+171 78 u: int | str = "u"
+173 79 print(narrow(str, u) + "!")
+175 80 try:
+176 81 narrow(int, u)
+l 176 177
+179 83 print("TypeError:", e)
+l 178 181
+182 84 sq: Any = Square(2.0)
+184 85 print(narrow(Square, sq).area())
+186 86 try:
+187 87 narrow(Circle, sq)
+l 187 188
+190 89 print("TypeError:", e)
+l 189 192
+f 103 193 51 main
+196 92 main()
+f 197 201 1 <module>

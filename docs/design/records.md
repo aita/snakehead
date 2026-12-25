@@ -265,7 +265,7 @@ reads with no plugin, and a library over records where that is possible, not a n
 | When | Type | What it is |
 |---|---|---|
 | 0.4, with records | `Array[T, N]` as a value of its own | a fixed number of elements of a fixed-width type or a record, in one block; `Grid[T]` (two dimensions, row by row) and `Ring[T]` (the oldest is overwritten) are small classes over it |
-| 0.4, with records | `Span[T]` | a borrowed part of an array: no copy, bounds checked, `span[a:b]` another span. It is `memoryview` with an element type; it keeps its owner alive, so it is never dangling |
+| 0.4, with records | `Span[T]` | a borrowed part of an array: no copy, bounds checked, `span[a:b]` another span. It is `memoryview` with an element type; it keeps its owner alive, so it is never dangling. Proposed in full in [span.md](span.md) |
 | 0.4, after the two | `Pool[T]` and `Handle[T]` | objects kept side by side and named by an index with a generation. `pool.get(h)` is `T \| None`: None when the object is gone, though its place is in use again. For what refers to things that disappear (entities, connections), without a pointer that keeps them |
 | Later | `f32x4`, `i32x4`; `Vec2`, `Vec3`, `Vec4`, `Mat4` | SIMD values and the vectors over them, as frozen records. Large, and slow under CPython; a loop over an `Array[f32, N]` that the C++ compiler vectorizes comes first, and is measured before |
 

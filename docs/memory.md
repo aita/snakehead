@@ -468,15 +468,17 @@ above. Built (the four steps of its order), and on by default: the compiler buil
 `ctx` names too) unless its environment sets `SNAKEHEAD_SHADOW_STACK` to another mode (`off`:
 none, Snakehead 0.1's code; `alloc`, `all`: measured above):
 
-- **Typed slots** (`runtime/include/snakehead/gc/shadow.hpp`). `SNK_ROOTS(context, T0, T1, ...)`
-  declares a frame whose slot k holds a local of C++ type Tk, as its bytes: a reference is one
+- **Typed slots** (`runtime/include/snakehead/gc/shadow.hpp`; the words, `roots.hpp`). `SNK_ROOTS(this, p, (T) x)`
+  declares a frame with a slot for each local, by its name: `p`, a parameter or a local declared above, is stored at once,
+  and x, of the type T, is declared later. A slot holds its local's bytes: a reference is one
   word, a tuple, a union, an `Any` or a value class's value is copied whole, and nothing is
   constructed (a `list` made by its default constructor would allocate). The compiler spells
   each slot's type from the local's declaration, `decltype(p)` for a parameter and
   `decltype(this)`; a local declared `auto`, or a name declared with two types, has an `Erased`
   slot (up to 24 bytes and the function that traces them; 64 for a value the pass bound itself,
-  below). `root<k>(frame, x)` stores x. The macro is also in `check.hpp`, which a module of the
-  module form then includes, as a macro does not cross a module boundary.
+  below). `SNK_KEEP(x)` stores x and `SNK_DROP(x)` empties its slot (`root<k>` and `unroot<k>`, k the slot's number). The words
+  are macros of `check.hpp`, which a module of the module form then includes, as a macro does not cross a module boundary.
+  The passes write calls of `root<k>`; the printer writes the words and the names ([readable-cpp.md](design/readable-cpp.md)).
 - **Objects in their function's frame** (`snakehead::stack<T>`, 5.1): the storage is a slot from
   its declaration, whatever the liveness of the pointers to it, and the declaration clears its
   type, so a collection before `make()` traces nothing there; then the object's fields are
@@ -485,7 +487,7 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   of the collecting thread's list. A job's heap traces only the frames above the job's start
   (`JobState::shadow_base`): below it, on the caller's thread, they are the caller's heap's.
 - **Safe points** (`compiler/ocaml/src/lower/shadow.ml`, `with_safe_points`), in a function that may
-  allocate and counts its depth (below): `snakehead::shadow::safe_point()` at the head of each
+  allocate and counts its depth (below): `snakehead::shadow::safe_point()`, written `SNK_GC()`, at the head of each
   loop's body that calls anything, before its statements (step 4), and outside loops after the
   first statement on each path that makes a call which may come back to the function (a call of
   the program's code), which covers a recursion with no loop. A later one follows only a statement
@@ -647,7 +649,9 @@ none, Snakehead 0.1's code; `alloc`, `all`: measured above):
   a fatal error that names the function. So each collection of the stress mode tests what `Effects.func_steps`
   and the list of quiet runtime functions claim. Its programs are compiled with
   `-ftrivial-auto-var-init=pattern`, and a slot refuses a local that holds that pattern, naming the
-  C++ function and line (`shadow::refuse_unset`): a declaration that left a pointer unset. A new
+  C++ function and line (`shadow::refuse_unset`): a declaration that left a pointer unset. A local that a call of the runtime's is given is
+  stored again after it only where the call writes it (`Shadow.written` lists those): in this mode the others are given as `std::as_const(x)`,
+  so that the C++ compiler refuses a call that would write one. A new
   object's storage is filled with it too, and its fields are looked at once its constructor has run. What it
   found, in this order, and what fixed each: the locals above (a default `list`, a generator's
   `out`, `+=`), a range-for over a list display, a structured binding's tuple (`auto [a, b] =

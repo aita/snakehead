@@ -19,364 +19,183 @@ import difflib;
 
 namespace snk::std_difflib {
 
+namespace py = snakehead;
+using py::Any, py::Int, py::Iterator, py::Optional, py::list, py::str;
+
+constexpr const char* snk_file_ = "std_difflib.py";
+
 // L7: def main() -> None:
 void main()
 {
-    static constexpr snakehead::Function fn_{"main", "std_difflib.py", 7};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), ::snk::difflib::SequenceMatcher*,
-              snakehead::list<std::tuple<snakehead::str, snakehead::Int, snakehead::Int,
-              snakehead::Int, snakehead::Int>>, snakehead::shadow::ErasedWide,
-              snakehead::list<::snk::difflib::Match*>, ::snk::difflib::Match*,
-              ::snk::difflib::Match*, snakehead::Int, snakehead::str,
-              snakehead::list<snakehead::str>, snakehead::list<snakehead::str>,
-              snakehead::list<snakehead::str>, snakehead::list<snakehead::str>, snakehead::str,
-              snakehead::Any, snakehead::Any, snakehead::Iterator<snakehead::str>*,
-              snakehead::Iterator<snakehead::str>*, snakehead::list<snakehead::str>,
-              snakehead::list<snakehead::str>, snakehead::str, snakehead::Any,
-              ::snk::difflib::restore*, snakehead::str, snakehead::Any, snakehead::Any,
-              ::snk::difflib::unified_diff*, snakehead::list<snakehead::str>, snakehead::str,
-              snakehead::Any, snakehead::Any, ::snk::difflib::context_diff*,
-              ::snk::difflib::HtmlDiff*, snakehead::Any, snakehead::Any, snakehead::str);
-    ::snk::difflib::SequenceMatcher* s = snakehead::init_rooted(snakehead::make<::snk::difflib::SequenceMatcher>(),
-                                                                snakehead::Any(),
-                                                                snakehead::box(snakehead::str("private Thread currentThread;")),
-                                                                snakehead::box(snakehead::str("private volatile Thread currentThread;")),
-                                                                true);
-    snakehead::shadow::root<0>(snk_roots_, s);
-    SNK_CHECK(8);
-    snakehead::shadow::safe_point();
-    // L9: print(round(s.ratio(), 3), s.quick_ratio() >= s.ratio(), s.real_quick_ratio() >= s.quick_ratio())
-    double ratio_1 = s->ratio();
-    SNK_CHECK(9);
-    double tmp_1 = snakehead::round_float_digits(ratio_1, 3);
-    SNK_CHECK(9);
-    snakehead::shadow::safe_point();
-    double quick_ratio_1 = s->quick_ratio();
-    SNK_CHECK(9);
-    double ratio_2 = s->ratio();
-    SNK_CHECK(9);
-    double real_quick_ratio_1 = s->real_quick_ratio();
-    SNK_CHECK(9);
-    double quick_ratio_2 = s->quick_ratio();
-    SNK_CHECK(9);
-    snakehead::print(tmp_1, quick_ratio_1 >= ratio_2, real_quick_ratio_1 >= quick_ratio_2);
-    snakehead::shadow::safe_point();
+    SNK_DEF("main", 7, void);
+    SNK_ROOTS((::snk::difflib::SequenceMatcher*) s,
+            (list<std::tuple<str, Int, Int, Int, Int>>) get_opcodes_1,
+            (py::shadow::ErasedWide) held, (list<::snk::difflib::Match*>) get_matching_blocks_1,
+            (::snk::difflib::Match*) block, (::snk::difflib::Match*) longest, (Int) snk_u,
+            (str) _str_1, (list<str>) get_close_matches_1, (list<str>) a, (list<str>) b,
+            (list<str>) comp, (str) elt, (Any) tmp_2, (Any) tmp_3, (Iterator<str>*) ndiff_1,
+            (Iterator<str>*) generator_1, (list<str>) delta, (list<str>) comp_2, (str) elt_2,
+            (Any) tmp_4, (::snk::difflib::restore*) restore_1, (str) line, (Any) tmp_5, (Any) tmp_6,
+            (::snk::difflib::unified_diff*) unified_diff_1, (list<str>) comp_3, (str) elt_3,
+            (Any) tmp_7, (Any) tmp_8, (::snk::difflib::context_diff*) context_diff_1,
+            (::snk::difflib::HtmlDiff*) self_1, (Any) tmp_9, (Any) tmp_10, (str) make_file_1);
+
+    ::snk::difflib::SequenceMatcher* s =
+            py::init_rooted(py::make<::snk::difflib::SequenceMatcher>(), Any(),
+            py::box(str("private Thread currentThread;")),
+            py::box(str("private volatile Thread currentThread;")), true);
+            SNK_KEEP(s); SNK_CHECK_GC(8);
+    // L9: print(round(s.ratio(), 3), s.quick_ratio() >= s.ratio(), s.real_quick_ratio() >=
+    //         s.quick_ratio())
+    double ratio_1 = s->ratio();  SNK_CHECK(9);
+    double tmp_1 = py::round_float_digits(ratio_1, 3);  SNK_CHECK_GC(9);
+    double quick_ratio_1 = s->quick_ratio();  SNK_CHECK(9);
+    double ratio_2 = s->ratio();  SNK_CHECK(9);
+    double real_quick_ratio_1 = s->real_quick_ratio();  SNK_CHECK(9);
+    double quick_ratio_2 = s->quick_ratio();  SNK_CHECK(9);
+    py::print(tmp_1, quick_ratio_1 >= ratio_2, real_quick_ratio_1 >= quick_ratio_2);  SNK_GC();
     // L10: for tag, i1, i2, j1, j2 in s.get_opcodes():
     //          print(tag, i1, i2, j1, j2)
-    snakehead::list<std::tuple<snakehead::str, snakehead::Int, snakehead::Int, snakehead::Int, snakehead::Int>> get_opcodes_1 = s->get_opcodes();
-    snakehead::shadow::root<1>(snk_roots_, get_opcodes_1);
-    SNK_CHECK(10);
-    for (auto snk_held_19 : get_opcodes_1) {
-        snakehead::shadow::root<2>(snk_roots_, snk_held_19);
-        snakehead::shadow::safe_point();
-        auto& [tag, i1, i2, j1, j2] = snk_held_19;
-        SNK_SAFEPOINT(10);
-        snakehead::print(tag, i1, i2, j1, j2);
-        SNK_CHECK(11);
+    list<std::tuple<str, Int, Int, Int, Int>> get_opcodes_1 = s->get_opcodes();
+            SNK_KEEP(get_opcodes_1); SNK_CHECK(10);
+    for (auto held : get_opcodes_1) {  SNK_KEEP(held); SNK_GC();
+        auto& [tag, i1, i2, j1, j2] = held;  SNK_POLL(10);
+        py::print(tag, i1, i2, j1, j2);  SNK_CHECK(11);
     }
     // L12: for block in s.get_matching_blocks():
     //          print(block, block.a + block.size)
-    snakehead::list<::snk::difflib::Match*> get_matching_blocks_1 = s->get_matching_blocks();
-    snakehead::shadow::root<3>(snk_roots_, get_matching_blocks_1);
-    SNK_CHECK(12);
-    for (::snk::difflib::Match* block : get_matching_blocks_1) {
-        snakehead::shadow::root<4>(snk_roots_, block);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(12);
+    list<::snk::difflib::Match*> get_matching_blocks_1 = s->get_matching_blocks();
+            SNK_KEEP(get_matching_blocks_1); SNK_CHECK(12);
+    for (::snk::difflib::Match* block : get_matching_blocks_1) {  SNK_KEEP(block); SNK_GC_POLL(12);
         // L13: print(block, block.a + block.size)
-        snakehead::Int snk_h_print_arg1_13_8 = block->a + block->size;
-        snakehead::str snk_h_print_text0_13_8 = block->str_();
-        SNK_CHECK(13);
-        snakehead::print(snk_h_print_text0_13_8, snk_h_print_arg1_13_8);
-        SNK_CHECK(13);
+        Int print_arg1 = block->a + block->size;
+        str print_text0 = block->str_();  SNK_CHECK(13);
+        py::print(print_text0, print_arg1);  SNK_CHECK(13);
     }
-    ::snk::difflib::Match* longest = s->find_longest_match(0, std::variant<snakehead::Int,
-                                                           std::monostate>{std::in_place_index<0>, 5},
-                                                           0, std::variant<snakehead::Int,
-                                                           std::monostate>{std::in_place_index<1>});
-    snakehead::shadow::root<5>(snk_roots_, longest);
-    SNK_CHECK(14);
+    ::snk::difflib::Match* longest =
+            s->find_longest_match(0, Optional<Int>{py::some, 5}, 0, Optional<Int>{py::nothing});
+            SNK_KEEP(longest); SNK_CHECK(14);
     // L15: print(longest.size, longest)
-    snakehead::Int snk_u = longest->size;
-    snakehead::shadow::root<6>(snk_roots_, snk_u);
-    snakehead::str _str_1 = longest->str_();
-    snakehead::shadow::root<7>(snk_roots_, _str_1);
-    SNK_CHECK(15);
-    snakehead::print(snk_u, _str_1);
-    snakehead::shadow::root<7>(snk_roots_, _str_1);
-    snakehead::shadow::root<6>(snk_roots_, snk_u);
-    SNK_CHECK(15);
-    snakehead::shadow::safe_point();
+    Int snk_u = longest->size;  SNK_KEEP(snk_u);
+    str _str_1 = longest->str_();  SNK_KEEP(_str_1); SNK_CHECK(15);
+    py::print(snk_u, _str_1);  SNK_CHECK_GC(15);
     // L16: print(difflib.get_close_matches("appel", ["ape", "apple", "peach", "puppy"]))
-    snakehead::list<snakehead::str> get_close_matches_1 = ::snk::difflib::get_close_matches("appel",
-                                                                                            snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("ape")), snakehead::box(snakehead::str("apple")), snakehead::box(snakehead::str("peach")), snakehead::box(snakehead::str("puppy"))}),
-                                                                                            3, 0.6);
-    snakehead::shadow::root<8>(snk_roots_, get_close_matches_1);
-    SNK_CHECK(16);
-    snakehead::shadow::safe_point();
-    snakehead::print(get_close_matches_1);
-    snakehead::shadow::root<8>(snk_roots_, get_close_matches_1);
-    SNK_CHECK(16);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::str> a = snakehead::str("one\ntwo\nthree\n").splitlines(true);
-    snakehead::shadow::root<9>(snk_roots_, a);
-    snakehead::shadow::safe_point();
-    snakehead::list<snakehead::str> b = snakehead::str("ore\ntree\nemu\n").splitlines(true);
-    snakehead::shadow::root<10>(snk_roots_, b);
-    snakehead::shadow::safe_point();
+    list<str> get_close_matches_1 = ::snk::difflib::get_close_matches("appel",
+            py::box(list<Any>{py::box(str("ape")), py::box(str("apple")), py::box(str("peach")),
+            py::box(str("puppy"))}), 3, 0.6);  SNK_KEEP(get_close_matches_1); SNK_CHECK_GC(16);
+    py::print(get_close_matches_1);  SNK_CHECK_GC(16);
+    list<str> a = str("one\ntwo\nthree\n").splitlines(true);  SNK_KEEP(a); SNK_GC();
+    list<str> b = str("ore\ntree\nemu\n").splitlines(true);  SNK_KEEP(b); SNK_GC();
     // L19: delta: list[str] = list(difflib.ndiff(a, b))
-    snakehead::list<snakehead::str> snk_h_comp_19_28;
-    snakehead::shadow::root<11>(snk_roots_, snk_h_comp_19_28);
-    snakehead::str snk_h_elt_19_28;
-    snakehead::shadow::root<12>(snk_roots_, snk_h_elt_19_28);
-    // L19: difflib.ndiff(a, b))
-    snakehead::Any tmp_2 = snakehead::dyn::box_list(a, "list[str]");
-    snakehead::shadow::root<13>(snk_roots_, tmp_2);
-    SNK_CHECK(19);
-    snakehead::shadow::safe_point();
-    snakehead::Any tmp_3 = snakehead::dyn::box_list(b, "list[str]");
-    snakehead::shadow::root<14>(snk_roots_, tmp_3);
-    SNK_CHECK(19);
-    snakehead::shadow::safe_point();
-    snakehead::Iterator<snakehead::str>* ndiff_1 = ::snk::difflib::ndiff(tmp_2, tmp_3,
-                                                                         snakehead::Any(),
-                                                                         ::snk::difflib::snk_h_default_ndiffZd_charjunk);
-    snakehead::shadow::root<15>(snk_roots_, ndiff_1);
-    snakehead::shadow::safe_point();
-    snakehead::Iterator<snakehead::str>* generator_1 = ndiff_1;
-    snakehead::shadow::root<16>(snk_roots_, generator_1);
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            while (generator_1->next(snk_h_elt_19_28)) {
-                snakehead::shadow::root<12>(snk_roots_, snk_h_elt_19_28);
-                snakehead::shadow::safe_point();
-                SNK_SAFEPOINT(19);
-                snk_h_comp_19_28.append(snk_h_elt_19_28);
-            }
-            snakehead::shadow::root<12>(snk_roots_, snk_h_elt_19_28);
-        },
-        snakehead::finally([&] {
-            snakehead::close_generator(generator_1);
-            snakehead::shadow::root<16>(snk_roots_, generator_1);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_CHECK(19);
-    snakehead::list<snakehead::str> delta = snk_h_comp_19_28;
-    snakehead::shadow::root<17>(snk_roots_, delta);
-    snakehead::print_with(" ", "", snakehead::str("").join(delta));
-    snakehead::shadow::root<17>(snk_roots_, delta);
-    SNK_CHECK(20);
-    snakehead::shadow::safe_point();
+    list<str> comp;  SNK_KEEP(comp);
+    str elt;  SNK_KEEP(elt);
+    Any tmp_2 = py::dyn::box_list(a, "list[str]");  SNK_KEEP(tmp_2); SNK_CHECK_GC(19);
+    Any tmp_3 = py::dyn::box_list(b, "list[str]");  SNK_KEEP(tmp_3); SNK_CHECK_GC(19);
+    Iterator<str>* ndiff_1 = ::snk::difflib::ndiff(tmp_2, tmp_3, Any(),
+            ::snk::difflib::snk_h_default_ndiffZd_charjunk);  SNK_KEEP(ndiff_1); SNK_GC();
+    Iterator<str>* generator_1 = ndiff_1;  SNK_KEEP(generator_1);
+    SNK_TRY {
+        while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(19);
+            comp.append(elt);
+        }
+                SNK_KEEP(elt);
+    } SNK_FINALLY {
+        py::close_generator(generator_1);  SNK_GC();
+    } SNK_END_GUARD  SNK_CHECK(19);
+    list<str> delta = comp;  SNK_KEEP(delta);
+    py::print_with(" ", "", str("").join(delta));  SNK_CHECK_GC(20);
     // L21: print("".join(difflib.restore(delta, 1)), end="")
-    snakehead::list<snakehead::str> snk_h_comp_21_18;
-    snakehead::shadow::root<18>(snk_roots_, snk_h_comp_21_18);
-    snakehead::str snk_h_elt_21_18;
-    snakehead::shadow::root<19>(snk_roots_, snk_h_elt_21_18);
-    // L21: difflib.restore(delta, 1)), end="")
-    snakehead::Any tmp_4 = snakehead::dyn::box_list(delta, "list[str]");
-    snakehead::shadow::root<20>(snk_roots_, tmp_4);
-    SNK_CHECK(21);
-    snakehead::shadow::safe_point();
-    ::snk::difflib::restore* restore_1 = snakehead::make<::snk::difflib::restore>(tmp_4, 1);
-    snakehead::shadow::root<21>(snk_roots_, restore_1);
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            while (restore_1->snk_h_next(snk_h_elt_21_18)) {
-                snakehead::shadow::root<19>(snk_roots_, snk_h_elt_21_18);
-                snakehead::shadow::safe_point();
-                SNK_SAFEPOINT(21);
-                snk_h_comp_21_18.append(snk_h_elt_21_18);
-            }
-            snakehead::shadow::root<19>(snk_roots_, snk_h_elt_21_18);
-            SNK_CHECK(21);
-        },
-        snakehead::finally([&] {
-            snakehead::close_generator(restore_1);
-            snakehead::shadow::root<21>(snk_roots_, restore_1);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
-    snakehead::print_with(" ", "", snakehead::str("").join(snk_h_comp_21_18));
-    snakehead::shadow::root<18>(snk_roots_, snk_h_comp_21_18);
-    SNK_CHECK(21);
-    snakehead::shadow::safe_point();
-    snakehead::str line;
-    snakehead::shadow::root<22>(snk_roots_, line);
+    list<str> comp_2;  SNK_KEEP(comp_2);
+    str elt_2;  SNK_KEEP(elt_2);
+    Any tmp_4 = py::dyn::box_list(delta, "list[str]");  SNK_KEEP(tmp_4); SNK_CHECK_GC(21);
+    ::snk::difflib::restore* restore_1 = py::make<::snk::difflib::restore>(tmp_4, 1);
+            SNK_KEEP(restore_1);
+    SNK_TRY {
+        while (restore_1->snk_h_next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(21);
+            comp_2.append(elt_2);
+        }
+                SNK_KEEP(elt_2); SNK_CHECK(21);
+    } SNK_FINALLY {
+        py::close_generator(restore_1);  SNK_GC();
+    } SNK_END_TRY
+    py::print_with(" ", "", str("").join(comp_2));  SNK_CHECK_GC(21);
+    str line;  SNK_KEEP(line);
     // L22: for line in difflib.unified_diff(a, b, "before", "after", n=1):
     //          print(line, end="")
-    snakehead::Any tmp_5 = snakehead::dyn::box_list(a, "list[str]");
-    snakehead::shadow::root<23>(snk_roots_, tmp_5);
-    SNK_CHECK(22);
-    snakehead::shadow::safe_point();
-    snakehead::Any tmp_6 = snakehead::dyn::box_list(b, "list[str]");
-    snakehead::shadow::root<24>(snk_roots_, tmp_6);
-    SNK_CHECK(22);
-    snakehead::shadow::safe_point();
-    ::snk::difflib::unified_diff* unified_diff_1 = snakehead::make<::snk::difflib::unified_diff>(tmp_5,
-                                                                                                 tmp_6,
-                                                                                                 "before",
-                                                                                                 "after",
-                                                                                                 "",
-                                                                                                 "",
-                                                                                                 1,
-                                                                                                 "\n");
-    snakehead::shadow::root<25>(snk_roots_, unified_diff_1);
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            while (unified_diff_1->snk_h_next(line)) {
-                snakehead::shadow::root<22>(snk_roots_, line);
-                snakehead::shadow::safe_point();
-                SNK_SAFEPOINT(22);
-                snakehead::print_with(" ", "", line);
-                snakehead::shadow::root<22>(snk_roots_, line);
-                SNK_CHECK(23);
-            }
-            snakehead::shadow::root<22>(snk_roots_, line);
-            SNK_CHECK(22);
-        },
-        snakehead::finally([&] {
-            snakehead::close_generator(unified_diff_1);
-            snakehead::shadow::root<25>(snk_roots_, unified_diff_1);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
+    Any tmp_5 = py::dyn::box_list(a, "list[str]");  SNK_KEEP(tmp_5); SNK_CHECK_GC(22);
+    Any tmp_6 = py::dyn::box_list(b, "list[str]");  SNK_KEEP(tmp_6); SNK_CHECK_GC(22);
+    ::snk::difflib::unified_diff* unified_diff_1 =
+            py::make<::snk::difflib::unified_diff>(tmp_5, tmp_6, "before", "after", "", "", 1,
+            "\n");  SNK_KEEP(unified_diff_1);
+    SNK_TRY {
+        while (unified_diff_1->snk_h_next(line)) {  SNK_KEEP(line); SNK_GC_POLL(22);
+            py::print_with(" ", "", line);  SNK_CHECK(23);
+        }
+                SNK_KEEP(line); SNK_CHECK(22);
+    } SNK_FINALLY {
+        py::close_generator(unified_diff_1);  SNK_GC();
+    } SNK_END_TRY
     // L24: print("".join(list(difflib.context_diff(a, b, "x", "y"))), end="")
-    snakehead::list<snakehead::str> snk_h_comp_24_23;
-    snakehead::shadow::root<26>(snk_roots_, snk_h_comp_24_23);
-    snakehead::str snk_h_elt_24_23;
-    snakehead::shadow::root<27>(snk_roots_, snk_h_elt_24_23);
-    // L24: difflib.context_diff(a, b, "x", "y"))), end="")
-    snakehead::Any tmp_7 = snakehead::dyn::box_list(a, "list[str]");
-    snakehead::shadow::root<28>(snk_roots_, tmp_7);
-    SNK_CHECK(24);
-    snakehead::shadow::safe_point();
-    snakehead::Any tmp_8 = snakehead::dyn::box_list(b, "list[str]");
-    snakehead::shadow::root<29>(snk_roots_, tmp_8);
-    SNK_CHECK(24);
-    snakehead::shadow::safe_point();
-    ::snk::difflib::context_diff* context_diff_1 = snakehead::make<::snk::difflib::context_diff>(tmp_7,
-                                                                                                 tmp_8,
-                                                                                                 "x",
-                                                                                                 "y",
-                                                                                                 "",
-                                                                                                 "",
-                                                                                                 3,
-                                                                                                 "\n");
-    snakehead::shadow::root<30>(snk_roots_, context_diff_1);
-    snakehead::try_(
-        [&] {
-            SNK_FRAME(void);
-            while (context_diff_1->snk_h_next(snk_h_elt_24_23)) {
-                snakehead::shadow::root<27>(snk_roots_, snk_h_elt_24_23);
-                snakehead::shadow::safe_point();
-                SNK_SAFEPOINT(24);
-                snk_h_comp_24_23.append(snk_h_elt_24_23);
-            }
-            snakehead::shadow::root<27>(snk_roots_, snk_h_elt_24_23);
-            SNK_CHECK(24);
-        },
-        snakehead::finally([&] {
-            snakehead::close_generator(context_diff_1);
-            snakehead::shadow::root<30>(snk_roots_, context_diff_1);
-            snakehead::shadow::safe_point();
-        }));
-    SNK_PASS
-    snakehead::print_with(" ", "", snakehead::str("").join(snk_h_comp_24_23));
-    snakehead::shadow::root<26>(snk_roots_, snk_h_comp_24_23);
-    SNK_CHECK(24);
-    snakehead::shadow::safe_point();
-    // L25: print(difflib.HtmlDiff(wrapcolumn=20).make_table(a, b, "x", "y", context=True, numlines=1))
-    ::snk::difflib::HtmlDiff* self_1 = snakehead::init_rooted(snakehead::make<::snk::difflib::HtmlDiff>(),
-                                                              8, std::variant<snakehead::Int,
-                                                              std::monostate>{std::in_place_index<0>, 20},
-                                                              snakehead::Any(),
-                                                              snakehead::box(snakehead::str("IS_CHARACTER_JUNK")));
-    snakehead::shadow::root<31>(snk_roots_, self_1);
-    snakehead::shadow::safe_point();
-    snakehead::Any tmp_9 = snakehead::dyn::box_list(a, "list[str]");
-    snakehead::shadow::root<32>(snk_roots_, tmp_9);
-    SNK_CHECK(25);
-    snakehead::shadow::safe_point();
-    snakehead::Any tmp_10 = snakehead::dyn::box_list(b, "list[str]");
-    snakehead::shadow::root<33>(snk_roots_, tmp_10);
-    snakehead::shadow::unroot<7>(snk_roots_);
-    snakehead::shadow::unroot<9>(snk_roots_);
-    snakehead::shadow::unroot<10>(snk_roots_);
-    snakehead::shadow::unroot<30>(snk_roots_);
-    snakehead::shadow::unroot<17>(snk_roots_);
-    snakehead::shadow::unroot<16>(snk_roots_);
-    snakehead::shadow::unroot<8>(snk_roots_);
-    snakehead::shadow::unroot<3>(snk_roots_);
-    snakehead::shadow::unroot<1>(snk_roots_);
-    snakehead::shadow::unroot<22>(snk_roots_);
-    snakehead::shadow::unroot<5>(snk_roots_);
-    snakehead::shadow::unroot<15>(snk_roots_);
-    snakehead::shadow::unroot<21>(snk_roots_);
-    snakehead::shadow::unroot<0>(snk_roots_);
-    snakehead::shadow::unroot<11>(snk_roots_);
-    snakehead::shadow::unroot<18>(snk_roots_);
-    snakehead::shadow::unroot<26>(snk_roots_);
-    snakehead::shadow::unroot<12>(snk_roots_);
-    snakehead::shadow::unroot<19>(snk_roots_);
-    snakehead::shadow::unroot<27>(snk_roots_);
-    snakehead::shadow::unroot<13>(snk_roots_);
-    snakehead::shadow::unroot<14>(snk_roots_);
-    snakehead::shadow::unroot<20>(snk_roots_);
-    snakehead::shadow::unroot<23>(snk_roots_);
-    snakehead::shadow::unroot<24>(snk_roots_);
-    snakehead::shadow::unroot<28>(snk_roots_);
-    snakehead::shadow::unroot<29>(snk_roots_);
-    snakehead::shadow::unroot<25>(snk_roots_);
-    SNK_CHECK(25);
-    snakehead::shadow::safe_point();
-    snakehead::str make_table_1 = self_1->make_table(tmp_9, tmp_10, "x", "y", true, 1);
-    snakehead::shadow::unroot<31>(snk_roots_);
-    snakehead::shadow::unroot<33>(snk_roots_);
-    snakehead::shadow::unroot<32>(snk_roots_);
-    SNK_CHECK(25);
-    snakehead::print(make_table_1);
-    SNK_CHECK(25);
-    snakehead::shadow::safe_point();
+    list<str> comp_3;  SNK_KEEP(comp_3);
+    str elt_3;  SNK_KEEP(elt_3);
+    Any tmp_7 = py::dyn::box_list(a, "list[str]");  SNK_KEEP(tmp_7); SNK_CHECK_GC(24);
+    Any tmp_8 = py::dyn::box_list(b, "list[str]");  SNK_KEEP(tmp_8); SNK_CHECK_GC(24);
+    ::snk::difflib::context_diff* context_diff_1 =
+            py::make<::snk::difflib::context_diff>(tmp_7, tmp_8, "x", "y", "", "", 3, "\n");
+            SNK_KEEP(context_diff_1);
+    SNK_TRY {
+        while (context_diff_1->snk_h_next(elt_3)) {  SNK_KEEP(elt_3); SNK_GC_POLL(24);
+            comp_3.append(elt_3);
+        }
+                SNK_KEEP(elt_3); SNK_CHECK(24);
+    } SNK_FINALLY {
+        py::close_generator(context_diff_1);  SNK_GC();
+    } SNK_END_TRY
+    py::print_with(" ", "", str("").join(comp_3));  SNK_CHECK_GC(24);
+    // L25: print(difflib.HtmlDiff(wrapcolumn=20).make_table(a, b, "x", "y", context=True,
+    //         numlines=1))
+    ::snk::difflib::HtmlDiff* self_1 =
+            py::init_rooted(py::make<::snk::difflib::HtmlDiff>(), 8, Optional<Int>{py::some, 20},
+            Any(), py::box(str("IS_CHARACTER_JUNK")));  SNK_KEEP(self_1); SNK_GC();
+    Any tmp_9 = py::dyn::box_list(a, "list[str]");  SNK_KEEP(tmp_9); SNK_CHECK_GC(25);
+    Any tmp_10 = py::dyn::box_list(b, "list[str]");
+            SNK_KEEP(tmp_10);
+            SNK_DROP(_str_1, a, b, context_diff_1, delta, generator_1, get_close_matches_1);
+            SNK_DROP(get_matching_blocks_1, get_opcodes_1, line, longest, ndiff_1, restore_1, s);
+            SNK_DROP(comp, comp_2, comp_3, elt, elt_2, elt_3, tmp_2, tmp_3);
+            SNK_DROP(tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, unified_diff_1); SNK_CHECK_GC(25);
+    str make_table_1 = self_1->make_table(tmp_9, tmp_10, "x", "y", true, 1);
+            SNK_DROP(self_1, tmp_10, tmp_9); SNK_CHECK(25);
+    py::print(make_table_1);  SNK_CHECK_GC(25);
     // L26: print(len(difflib.HtmlDiff().make_file(["é\n"], ["e\n"], charset="us-ascii")))
-    snakehead::str make_file_1 = snakehead::init_rooted(snakehead::make<::snk::difflib::HtmlDiff>(),
-                                                        8, std::variant<snakehead::Int,
-                                                        std::monostate>{std::in_place_index<1>},
-                                                        snakehead::Any(),
-                                                        snakehead::box(snakehead::str("IS_CHARACTER_JUNK")))->make_file(snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("é\n"))}), snakehead::box(snakehead::list<snakehead::Any>{snakehead::box(snakehead::str("e\n"))}), "", "", false, 5, "us-ascii");
-    snakehead::shadow::root<34>(snk_roots_, make_file_1);
-    SNK_CHECK(26);
-    snakehead::shadow::safe_point();
-    snakehead::print(snakehead::len(make_file_1));
-    snakehead::shadow::unroot<34>(snk_roots_);
-    snakehead::shadow::safe_point();
+    str make_file_1 = py::init_rooted(py::make<::snk::difflib::HtmlDiff>(), 8,
+            Optional<Int>{py::nothing}, Any(),
+            py::box(str("IS_CHARACTER_JUNK")))->make_file(py::box(list<Any>{py::box(str("é\n"))}),
+            py::box(list<Any>{py::box(str("e\n"))}), "", "", false, 5, "us-ascii");
+            SNK_KEEP(make_file_1); SNK_CHECK_GC(26);
+    py::print(py::len(make_file_1));  SNK_DROP(make_file_1); SNK_GC();
 }
 
 // std_difflib.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "std_difflib.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    ::snk::difflib::snk_h_init();
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+
+    ::snk::difflib::snk_h_init();  SNK_GC();
 }
 
-// The module's initialisation (std_difflib.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (std_difflib.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
@@ -384,10 +203,9 @@ void snk_h_init()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::std_difflib::snk_h_init();
-    SNK_CHECK(7);
-    ::snk::std_difflib::main();
-    SNK_CHECK(30);
+
+    std_difflib::snk_h_init();  SNK_CHECK(7);
+    std_difflib::main();  SNK_CHECK(30);
 }
 
 }  // namespace snk::std_difflib

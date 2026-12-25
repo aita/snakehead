@@ -48,15 +48,18 @@ let emit st t s =
 
 let emit_synthetic st t = st.toks <- { t; s = st.last_end; e = st.last_end } :: st.toks
 
-let keywords =
-  [ ("False", FALSE); ("None", NONE); ("True", TRUE); ("and", AND); ("as", AS);
-    ("assert", ASSERT); ("async", ASYNC); ("await", AWAIT); ("break", BREAK);
-    ("class", CLASS); ("continue", CONTINUE); ("def", DEF); ("del", DEL); ("elif", ELIF);
-    ("else", ELSE); ("except", EXCEPT); ("finally", FINALLY); ("for", FOR); ("from", FROM);
-    ("global", GLOBAL); ("if", IF); ("import", IMPORT); ("in", IN); ("is", IS);
-    ("lambda", LAMBDA); ("nonlocal", NONLOCAL); ("not", NOT); ("or", OR); ("pass", PASS);
-    ("raise", RAISE); ("return", RETURN); ("try", TRY); ("while", WHILE); ("with", WITH);
-    ("yield", YIELD) ]
+(* A word: a keyword, or a name *)
+let word_token = function
+  | "False" -> FALSE | "None" -> NONE | "True" -> TRUE | "and" -> AND | "as" -> AS | "assert" -> ASSERT
+  | "async" -> ASYNC | "await" -> AWAIT | "break" -> BREAK | "class" -> CLASS | "continue" -> CONTINUE
+  | "def" -> DEF | "del" -> DEL | "elif" -> ELIF | "else" -> ELSE | "except" -> EXCEPT | "finally" -> FINALLY
+  | "for" -> FOR | "from" -> FROM | "global" -> GLOBAL | "if" -> IF | "import" -> IMPORT | "in" -> IN
+  | "is" -> IS | "lambda" -> LAMBDA | "nonlocal" -> NONLOCAL | "not" -> NOT | "or" -> OR | "pass" -> PASS
+  | "raise" -> RAISE | "return" -> RETURN | "try" -> TRY | "while" -> WHILE | "with" -> WITH
+  | "yield" -> YIELD
+  | word -> NAME word
+
+let is_keyword word = match word_token word with NAME _ -> false | _ -> true
 
 let is_ident_start c = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c = '_' || Char.code c >= 0x80
 let is_ident_char c = is_ident_start c || (c >= '0' && c <= '9')
@@ -432,34 +435,44 @@ let read_fstring st start ~raw =
 
 (* -- operators -------------------------------------------------------------------- *)
 
-let operators =
-  [ ("**=", AUGASSIGN Ast.Pow); ("//=", AUGASSIGN Ast.FloorDiv); (">>=", AUGASSIGN Ast.RShift);
-    ("<<=", AUGASSIGN Ast.LShift); ("...", ELLIPSIS); ("**", DSTAR); ("//", DSLASH);
-    (">>", RSHIFT); ("<<", LSHIFT); ("<=", LESSEQ); (">=", GREATEREQ); ("==", EQEQ);
-    ("!=", NOTEQ); ("->", ARROW); (":=", COLONEQUAL); ("+=", AUGASSIGN Ast.Add);
-    ("-=", AUGASSIGN Ast.Sub); ("*=", AUGASSIGN Ast.Mult); ("/=", AUGASSIGN Ast.Div);
-    ("%=", AUGASSIGN Ast.Mod); ("&=", AUGASSIGN Ast.BitAnd); ("|=", AUGASSIGN Ast.BitOr);
-    ("^=", AUGASSIGN Ast.BitXor); ("@=", AUGASSIGN Ast.MatMult); ("+", PLUS); ("-", MINUS);
-    ("*", STAR); ("/", SLASH); ("%", PERCENT); ("&", AMPER); ("|", VBAR); ("^", CIRCUMFLEX);
-    ("~", TILDE); ("<", LESS); (">", GREATER); ("(", LPAR); (")", RPAR); ("[", LSQB);
-    ("]", RSQB); ("{", LBRACE); ("}", RBRACE); (",", COMMA); (":", COLON); (";", SEMI);
-    (".", DOT); ("=", EQUAL); ("@", AT) ]
+(* The operator that starts with these characters (\000: the end of what is read), the longest, and its length *)
+let operator c c2 c3 =
+  let assign op one = if c2 = '=' then (AUGASSIGN op, 2) else (one, 1) in
+  let twice op2 two op one =
+    if c2 = c then (if c3 = '=' then (AUGASSIGN op2, 3) else (two, 2)) else assign op one in
+  match c with
+  | '(' -> (LPAR, 1) | ')' -> (RPAR, 1) | '[' -> (LSQB, 1) | ']' -> (RSQB, 1) | '{' -> (LBRACE, 1) | '}' -> (RBRACE, 1)
+  | ',' -> (COMMA, 1) | ';' -> (SEMI, 1) | '~' -> (TILDE, 1)
+  | '.' -> if c2 = '.' && c3 = '.' then (ELLIPSIS, 3) else (DOT, 1)
+  | ':' -> if c2 = '=' then (COLONEQUAL, 2) else (COLON, 1)
+  | '=' -> if c2 = '=' then (EQEQ, 2) else (EQUAL, 1)
+  | '-' when c2 = '>' -> (ARROW, 2)
+  | '!' when c2 = '=' -> (NOTEQ, 2)
+  | '<' when c2 = '=' -> (LESSEQ, 2)
+  | '>' when c2 = '=' -> (GREATEREQ, 2)
+  | '<' -> if c2 <> '<' then (LESS, 1) else if c3 = '=' then (AUGASSIGN Ast.LShift, 3) else (LSHIFT, 2)
+  | '>' -> if c2 <> '>' then (GREATER, 1) else if c3 = '=' then (AUGASSIGN Ast.RShift, 3) else (RSHIFT, 2)
+  | '*' -> twice Ast.Pow DSTAR Ast.Mult STAR
+  | '/' -> twice Ast.FloorDiv DSLASH Ast.Div SLASH
+  | '+' -> assign Ast.Add PLUS
+  | '-' -> assign Ast.Sub MINUS
+  | '%' -> assign Ast.Mod PERCENT
+  | '&' -> assign Ast.BitAnd AMPER
+  | '|' -> assign Ast.BitOr VBAR
+  | '^' -> assign Ast.BitXor CIRCUMFLEX
+  | '@' -> assign Ast.MatMult AT
+  | _ -> (EOF, 0)
 
 let read_operator st =
   let start = pos st in
-  let matches (s, _) =
-    let n = String.length s in
-    st.i + n <= st.stop && String.sub st.src st.i n = s
-  in
-  match List.find_opt matches operators with
-  | None -> err st start (Printf.sprintf "invalid character %C" (peek st 0))
-  | Some (s, t) ->
-    st.i <- st.i + String.length s;
-    (match t with
-     | LPAR | LSQB | LBRACE -> st.depth <- st.depth + 1
-     | RPAR | RSQB | RBRACE -> st.depth <- max 0 (st.depth - 1)
-     | _ -> ());
-    emit st t start
+  let t, n = operator (peek st 0) (peek st 1) (peek st 2) in
+  if n = 0 then err st start (Printf.sprintf "invalid character %C" (peek st 0));
+  st.i <- st.i + n;
+  (match t with
+   | LPAR | LSQB | LBRACE -> st.depth <- st.depth + 1
+   | RPAR | RSQB | RBRACE -> st.depth <- max 0 (st.depth - 1)
+   | _ -> ());
+  emit st t start
 
 (* -- the main loop ---------------------------------------------------------------- *)
 
@@ -555,7 +568,7 @@ let rec scan st =
        let word = String.sub st.src i0 (st.i - i0) in
        if String.exists (fun c -> Char.code c >= 0x80) word then
          err st start "non-ASCII identifiers are not supported";
-       let emit_word () = emit st (match List.assoc_opt word keywords with Some k -> k | None -> NAME word) start in
+       let emit_word () = emit st (word_token word) start in
        let q = peek st 0 in
        if (q = '\'' || q = '"') && String.length word <= 2 then begin
          match String.lowercase_ascii word with

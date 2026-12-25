@@ -9,4 +9,4 @@ def statements(path: str) -> None: may raise Exception, IndexError, RuntimeError
 def main() -> None: may raise MemoryError, OverflowError, Exception, IndexError, RuntimeError, TypeError, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, io.UnsupportedOperation, ZeroDivisionError, KeyError, NotImplementedError, StopIteration; may allocate
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, UnicodeEncodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, io.UnsupportedOperation, ZeroDivisionError, KeyError, NotImplementedError, StopIteration; may allocate
 def $start() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, LookupError, UnicodeEncodeError, BaseException, RecursionError, KeyboardInterrupt, OSError, io.UnsupportedOperation, ZeroDivisionError, KeyError, NotImplementedError, StopIteration; may allocate
-cpp-interface bbcff22179961e0d71b1e824fcb8d6f6
+cpp-interface 678f91fd480d46fbe5bf0f6bc4d8e3bb

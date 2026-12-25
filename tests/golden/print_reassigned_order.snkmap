@@ -1,28 +1,28 @@
 snakehead-sourcemap 1
 file print_reassigned_order.cppm print_reassigned_order.py
 0 34 main()
-22 7 class P:
+30 7 class P:
 file print_reassigned_order.impl.cpp print_reassigned_order.py
 0 34 main()
-22 8 def __init__(self, n: int) -> None:
-24 9 self.n = n
-28 11 def __str__(self) -> str:
-37 12 return "P" + str(self.n)
-f 29 42 11 __str__
-57 19 def bump() -> P:
-62 21 p = P(p.n + 1)
-64 22 n = n + 1
-65 23 return p
-f 58 66 19 bump
-69 26 def main() -> None:
-75 27 print(p, bump())
-96 28 print(p, bump(), sep="-")
-114 29 print(n, bump(), n)
-127 30 print(n, p, end=str(bump()) + "\n")
-f 70 152 26 main
-155 15 p = P(1)
-162 16 n = 1
-f 156 163 1 <module>
-166 15 p = P(1)
-185 26 def main() -> None:
-190 34 main()
+28 8 def __init__(self, n: int) -> None:
+30 9 self.n = n
+34 11 def __str__(self) -> str:
+40 12 return "P" + str(self.n)
+f 35 42 11 __str__
+45 19 def bump() -> P:
+49 21 p = P(p.n + 1)
+51 22 n = n + 1
+52 23 return p
+f 46 53 19 bump
+56 26 def main() -> None:
+61 27 print(p, bump())
+72 28 print(p, bump(), sep="-")
+80 29 print(n, bump(), n)
+85 30 print(n, p, end=str(bump()) + "\n")
+f 57 94 26 main
+97 15 p = P(1)
+102 16 n = 1
+f 98 103 1 <module>
+107 15 p = P(1)
+126 26 def main() -> None:
+131 34 main()

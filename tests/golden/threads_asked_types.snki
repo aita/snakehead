@@ -37,4 +37,4 @@ def drain(which: int, turn: int) -> None: may raise ValueError, OverflowError, K
 def main() -> None: may raise KeyboardInterrupt, IndexError, RecursionError, RuntimeError, ValueError, OverflowError, TypeError, AttributeError, KeyError; may allocate
 def $init() -> None: may raise RecursionError, KeyboardInterrupt, IndexError, RuntimeError, ValueError, OverflowError, TypeError, AttributeError, KeyError; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, IndexError, RuntimeError, ValueError, OverflowError, TypeError, AttributeError, KeyError; may allocate
-cpp-interface cdc505e11fcf585a6fd822ae806102cb
+cpp-interface c01ea098c763b256be94e8c685612da5

@@ -17,222 +17,166 @@ import snakehead;
 
 namespace snk::except_as_paths {
 
+namespace py = snakehead;
+using py::BaseException, py::Int, py::ValueError, py::list, py::none, py::str;
+
+constexpr const char* snk_file_ = "except_as_paths.py";
+
 // L7: def __enter__(self) -> None:
 SNK_SMALL void Quiet::enter_() {}
 
 // L10: def __exit__(self, t: object, v: object, tb: object) -> None:
-SNK_SMALL bool Quiet::exit_(snakehead::BaseException*)
+SNK_SMALL bool Quiet::exit_(BaseException*)
 {
-    static constexpr snakehead::Function fn_{"__exit__", "except_as_paths.py", 10};
-    SNK_FRAME(bool);
-    SNK_ENTER();
-    snakehead::print("exit");
+    SNK_DEF("__exit__", 10, bool);
+
+    py::print("exit");
     return false;
 }
-
-void Quiet::trace_fields(snakehead::Tracer&) const {}
-
-const snakehead::GcType Quiet::gc_type{sizeof(Quiet), nullptr, nullptr, false, 0,
-                                       &Quiet::descriptor};
-const snakehead::Descriptor Quiet::descriptor{"Quiet", nullptr, &Quiet::gc_type, "__main__",
-                                              snakehead::type_id("__main__", "Quiet"),
-                                              snakehead::Kind::Class, 0,
-                                              snakehead::object_offset_of<Quiet>};
 
 // L15: def __enter__(self) -> None:
 SNK_SMALL void Swallow::enter_() {}
 
 // L18: def __exit__(self, t: object, v: object, tb: object) -> bool:
-SNK_SMALL bool Swallow::exit_(snakehead::BaseException*)
+SNK_SMALL bool Swallow::exit_(BaseException*)
 {
     return true;
 }
 
-void Swallow::trace_fields(snakehead::Tracer&) const {}
-
-const snakehead::GcType Swallow::gc_type{sizeof(Swallow), nullptr, nullptr, false, 0,
-                                         &Swallow::descriptor};
-const snakehead::Descriptor Swallow::descriptor{"Swallow", nullptr, &Swallow::gc_type, "__main__",
-                                                snakehead::type_id("__main__", "Swallow"),
-                                                snakehead::Kind::Class, 0,
-                                                snakehead::object_offset_of<Swallow>};
-
 // L23: def __init__(self, v: int) -> None:
-SNK_SMALL void Node::init_(snakehead::Int v)
+SNK_SMALL void Node::init_(Int v)
 {
-    this->v = snakehead::stored<snakehead::Int>(this, v);
+    this->v = py::stored<Int>(this, v);
 }
-
-void Node::trace_fields(snakehead::Tracer& t) const
-{
-    snakehead::trace(t, this->v);
-}
-
-const snakehead::GcType Node::gc_type{sizeof(Node), &snakehead::trace_object<Node>, nullptr, false,
-                                      0, &Node::descriptor};
-const snakehead::Descriptor Node::descriptor{"Node", nullptr, &Node::gc_type, "__main__",
-                                             snakehead::type_id("__main__", "Node"),
-                                             snakehead::Kind::Class, 0,
-                                             snakehead::object_offset_of<Node>};
 
 // L27: def assigned_each_pass(words: list[str]) -> None:
-void assigned_each_pass(snakehead::list<snakehead::str> words)
+void assigned_each_pass(list<str> words)
 {
-    static constexpr snakehead::Function fn_{"assigned_each_pass", "except_as_paths.py", 27};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(words), snakehead::str, snakehead::ValueError*);
-    snakehead::shadow::root<0>(snk_roots_, words);
-    for (snakehead::str w : words) {
-        snakehead::shadow::root<1>(snk_roots_, w);
-        snakehead::shadow::safe_point();
-        SNK_SAFEPOINT(28);
-        snakehead::ValueError* e = snakehead::exception_with<snakehead::ValueError>(snakehead::box("before " + w));
-        snakehead::shadow::root<2>(snk_roots_, e);
+    SNK_DEF("assigned_each_pass", 27, void);  SNK_ROOTS(words, (str) w, (ValueError*) e);
+
+    for (str w : words) {  SNK_KEEP(w); SNK_GC_POLL(28);
+        ValueError* e = py::exception_with<ValueError>(py::box("before " + w));  SNK_KEEP(e);
         // L30: print(e)
-        snakehead::str tmp_1 = snakehead::exception_str(e);
-        snakehead::shadow::root<2>(snk_roots_, e);
-        SNK_CHECK(30);
-        snakehead::print(tmp_1);
-        SNK_CHECK(30);
-        snakehead::try_(
-            [&] {
-                SNK_FRAME(void);
-                // L32: print(int(w))
-                snakehead::Int tmp_2 = snakehead::parse_int(w);
-                snakehead::shadow::root<1>(snk_roots_, w);
-                SNK_CHECK(32);
-                snakehead::print(tmp_2);
-                SNK_CHECK(32);
-            },
-            snakehead::except<snakehead::ValueError>([&](snakehead::ValueError* e) {
-                SNK_FRAME(void);
-                // L34: print("caught", e)
-                snakehead::str tmp_3 = snakehead::exception_str(e);
-                SNK_CHECK(34);
-                snakehead::print("caught", tmp_3);
-                SNK_CHECK(34);
-            }));
-        snakehead::shadow::unroot<2>(snk_roots_);
-        SNK_PASS
+        str tmp_1 = py::exception_str(e);  SNK_CHECK(30);
+        py::print(tmp_1);  SNK_CHECK(30);
+        SNK_TRY {
+            // L32: print(int(w))
+            Int tmp_2 = py::parse_int(w);  SNK_CHECK(32);
+            py::print(tmp_2);  SNK_CHECK(32);
+        } SNK_EXCEPT(ValueError, e) {
+            // L34: print("caught", e)
+            str tmp_3 = py::exception_str(e);  SNK_CHECK(34);
+            py::print("caught", tmp_3);  SNK_CHECK(34);
+        } SNK_END_GUARD  SNK_DROP(e); SNK_PASS();
     }
 }
 
 // L37: def quiet(n: Node | None) -> int:
-snakehead::Int quiet(Node* n)
+Int quiet(Node* n)
 {
-    static constexpr snakehead::Function fn_{"quiet", "except_as_paths.py", 37};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::stack<Quiet>,
-              snakehead::shadow::ErasedWide);
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::stack<Quiet> quiet_obj;
-    snakehead::shadow::root<1>(snk_roots_, quiet_obj);
+    SNK_DEF("quiet", 37, Int);
+    SNK_ROOTS(n, (py::stack<Quiet>) quiet_obj, (py::shadow::ErasedWide) held);
+
+    py::stack<Quiet> quiet_obj;  SNK_KEEP(quiet_obj);
     {
-        auto&& snk_held_1 = quiet_obj.make();
-        snakehead::shadow::root<2>(snk_roots_, snk_held_1);
-        snakehead::shadow::safe_point();
-        snakehead::with_(snk_fn_, 38, snk_held_1, [&](void) {
-            SNK_FRAME(void);
-            if (!(n != nullptr)) {
-                snakehead::raise_kind(snakehead::FaultKind::AssertionError, "");
-                SNK_CHECK(39);
-                snakehead::shadow::safe_point();
+        auto&& held = quiet_obj.make();  SNK_KEEP(held); SNK_GC();
+        SNK_WITH(held, 38, void) {
+            if (!(n != none)) {
+                py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK_GC(39);
             }
-        });
+        } SNK_END_WITH
     }
-    SNK_PASS
+            SNK_PASS();
     return n->v;
 }
 
 // L43: def swallowed(n: Node | None) -> int:
-snakehead::Int swallowed(Node* n)
+Int swallowed(Node* n)
 {
-    static constexpr snakehead::Function fn_{"swallowed", "except_as_paths.py", 43};
-    SNK_FRAME(snakehead::Int);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), decltype(n), snakehead::stack<Swallow>,
-              snakehead::shadow::ErasedWide);
-    snakehead::shadow::root<0>(snk_roots_, n);
-    snakehead::stack<Swallow> swallow_obj;
-    snakehead::shadow::root<1>(snk_roots_, swallow_obj);
-    if (n == nullptr) {
+    SNK_DEF("swallowed", 43, Int);
+    SNK_ROOTS(n, (py::stack<Swallow>) swallow_obj, (py::shadow::ErasedWide) held);
+
+    py::stack<Swallow> swallow_obj;  SNK_KEEP(swallow_obj);
+    if (n == none) {
         return -1;
     }
     {
-        auto&& snk_held_2 = swallow_obj.make();
-        snakehead::shadow::root<2>(snk_roots_, snk_held_2);
-        snakehead::shadow::safe_point();
-        snakehead::with_(snk_fn_, 46, snk_held_2, [&](void) {
-            SNK_FRAME(void);
+        auto&& held = swallow_obj.make();  SNK_KEEP(held); SNK_GC();
+        SNK_WITH(held, 46, void) {
             // L47: raise ValueError("lost")
-            SNK_RAISE(snakehead::exception_with<snakehead::ValueError>(snakehead::box(snakehead::str("lost"))),
-                      47);
-        });
+            SNK_RAISE(py::exception_with<ValueError>(py::box(str("lost"))), 47);
+        } SNK_END_WITH
     }
-    SNK_PASS
+            SNK_PASS();
     return n->v;
 }
 
 // except_as_paths.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    static constexpr snakehead::Function fn_{"<module>", "except_as_paths.py", 1};
-    SNK_FRAME(void);
-    SNK_ENTER();
-    SNK_ROOTS(depth_.context(), snakehead::stack<Node>, snakehead::stack<Node>, snakehead::Int,
-              snakehead::Int);
-    snakehead::stack<Node> node_obj;
-    snakehead::shadow::root<0>(snk_roots_, node_obj);
-    snakehead::stack<Node> node_obj_1;
-    snakehead::shadow::root<1>(snk_roots_, node_obj_1);
-    ::snk::except_as_paths::assigned_each_pass(snakehead::list<snakehead::str>{"1", "x"});
-    SNK_CHECK(51);
-    snakehead::shadow::safe_point();
+    SNK_DEF("<module>", 1, void);
+    SNK_ROOTS((py::stack<Node>) node_obj, (py::stack<Node>) node_obj_1, (Int) quiet_1,
+            (Int) swallowed_1);
+
+    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
+    py::stack<Node> node_obj_1;  SNK_KEEP(node_obj_1);
+
+    except_as_paths::assigned_each_pass(list<str>{"1", "x"});  SNK_CHECK_GC(51);
     // L52: print(quiet(Node(4)))
-    snakehead::Int quiet_1 = ::snk::except_as_paths::quiet(snakehead::init(node_obj.make(), 4));
-    snakehead::shadow::root<2>(snk_roots_, quiet_1);
-    SNK_CHECK(52);
-    snakehead::shadow::safe_point();
-    snakehead::print(quiet_1);
-    snakehead::shadow::root<2>(snk_roots_, quiet_1);
-    SNK_CHECK(52);
-    snakehead::shadow::safe_point();
+    Int quiet_1 = except_as_paths::quiet(py::init(node_obj.make(), 4));
+            SNK_KEEP(quiet_1); SNK_CHECK_GC(52);
+    py::print(quiet_1);  SNK_CHECK_GC(52);
     // L53: print(swallowed(Node(5)), swallowed(None))
-    snakehead::Int swallowed_1 = ::snk::except_as_paths::swallowed(snakehead::init(node_obj_1.make(),
-                                                                                   5));
-    snakehead::shadow::root<3>(snk_roots_, swallowed_1);
-    SNK_CHECK(53);
-    snakehead::shadow::safe_point();
-    snakehead::Int swallowed_2 = ::snk::except_as_paths::swallowed(nullptr);
-    SNK_CHECK(53);
-    snakehead::print(swallowed_1, swallowed_2);
-    snakehead::shadow::root<3>(snk_roots_, swallowed_1);
-    SNK_CHECK(53);
-    snakehead::shadow::safe_point();
+    Int swallowed_1 = except_as_paths::swallowed(py::init(node_obj_1.make(), 5));
+            SNK_KEEP(swallowed_1); SNK_CHECK_GC(53);
+    Int swallowed_2 = except_as_paths::swallowed(nullptr);  SNK_CHECK(53);
+    py::print(swallowed_1, swallowed_2);  SNK_CHECK_GC(53);
 }
 
-// The module's initialisation (except_as_paths.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (except_as_paths.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init()
 {
-    static bool snk_h_done = false;
-    if (snk_h_done) {
+    static bool done = false;
+    if (done) {
         return;
     }
-    snk_h_done = true;
+    done = true;
     snk_h_top();
-    if (snakehead::raised()) {
-        snk_h_done = false;
+    if (py::raised()) {
+        done = false;
     }
 }
 
-// L51: assigned_each_pass(["1", "x"]) print(quiet(Node(4))) print(swallowed(Node(5)), swallowed(None))
+// L51: assigned_each_pass(["1", "x"]) print(quiet(Node(4))) print(swallowed(Node(5)),
+//         swallowed(None))
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
-    ::snk::except_as_paths::snk_h_init();
-    SNK_CHECK(51);
+
+    except_as_paths::snk_h_init();  SNK_CHECK(51);
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Quiet::trace_fields(py::Tracer&) const {}
+
+const py::GcType Quiet::gc_type{sizeof(Quiet), nullptr, nullptr, false, 0, &Quiet::descriptor};
+const py::Descriptor Quiet::descriptor{"Quiet", nullptr, &Quiet::gc_type, "__main__",
+        py::type_id("__main__", "Quiet"), py::Kind::Class, 0, py::object_offset_of<Quiet>};
+
+void Swallow::trace_fields(py::Tracer&) const {}
+
+const py::GcType Swallow::gc_type{sizeof(Swallow), nullptr, nullptr, false, 0,
+        &Swallow::descriptor};
+const py::Descriptor Swallow::descriptor{"Swallow", nullptr, &Swallow::gc_type, "__main__",
+        py::type_id("__main__", "Swallow"), py::Kind::Class, 0, py::object_offset_of<Swallow>};
+
+void Node::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->v);
+}
+
+SNK_CLASS_TABLES(Node, "Node", "__main__");
 
 }  // namespace snk::except_as_paths

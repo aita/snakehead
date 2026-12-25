@@ -1,0 +1,353 @@
+// SPDX-License-Identifier: MIT
+// Part of vm.cpp, where the VM is built to load modules (build.py --loading): importlib.import_module and the
+// imports of a loaded module (docs/design/loading.md, 3).
+//
+// An image ends with a table of its modules (compiler/ocaml/src/vm/vmgen.ml, exports_table): a program's, with the
+// names of those that it exports, or a loaded module's own. A module of the table is an object of dynamic
+// code (`module_class`), whose attributes are the module's variables where they are, its functions and its classes.
+
+// What the check of an image asks of the runtime (verify.hpp)
+const Known known{
+    [](std::string_view name, bool* makes) -> const void* {
+        for (const BuiltinExc& e : builtin_excs)
+            if (name == e.name) {
+                *makes = e.make != nullptr;
+                return e.desc;
+            }
+        return nullptr;
+    },
+    [](const void* a, const void* b) { return is_subtype(static_cast<const Descriptor*>(a), static_cast<const Descriptor*>(b)); },
+    [](std::string_view name) { return snakehead::dyn::builtin_type(name) != nullptr; },
+};
+#define X(name) static_assert(static_cast<int>(CheckedOp::name) == static_cast<int>(DOp::name));
+SNAKEHEAD_DYN_OPS(X)
+#undef X
+static_assert(given_ways == static_cast<std::uint32_t>(Given::Refuse) + 1);
+
+struct ModuleEntry {
+    std::string name;
+    std::string file;   // the image's, of a module that was loaded; else empty
+    const Image* im = nullptr;
+    const Func* init = nullptr;
+    bool shown = false;      // whether it may be imported: a program's only where build(register=...) names it
+    bool imported = false;   // its code ran, or is running (`running`)
+    bool running = false;
+    struct Name {
+        std::string_view name;   // (where the image is)
+        std::uint8_t kind;       // 0 a variable, 1 a function, 2 a class, 3 a module, 4 a constant, 5 none that is dynamic code's
+        std::uint32_t at;
+        std::uint32_t line;      // that binds it in the module; of a constant its type
+    };
+    std::vector<Name> names;
+    Word object{};   // (the module's; the collector scans the C heap)
+};
+
+std::vector<ModuleEntry*>& module_entries()
+{
+    static std::vector<ModuleEntry*> entries;
+    return entries;
+}
+ModuleEntry* module_named(std::string_view name)
+{
+    for (ModuleEntry* m : module_entries())
+        if (m->name == name)
+            return m;
+    return nullptr;
+}
+
+// The modules of an image that was loaded, by its table (checked, of one from outside the program)
+void note_modules(const Image* im, const std::string& file)
+{
+    if (im->table == nullptr || (file.empty() && im != linker.images.front()))
+        return;
+    Reader r{im->table, im->table_end};
+    (void)r.u32();
+    (void)r.text();
+    const std::uint32_t n = r.u32();
+    for (std::uint32_t i = 0; i < n && r.error == nullptr; i++) {
+        auto* m = new ModuleEntry;
+        m->name = r.text();
+        m->file = file;
+        m->im = im;
+        if (const std::uint32_t init = r.u32(); init != 0)
+            m->init = im->funcrefs[init - 1];
+        m->shown = r.u8() != 0;
+        const std::uint32_t count = r.u32();
+        for (std::uint32_t k = 0; k < count && r.error == nullptr; k++) {
+            ModuleEntry::Name name;
+            name.name = r.vtext();
+            name.kind = r.u8();
+            name.at = r.u32();
+            name.line = r.u32();
+            m->names.push_back(name);
+        }
+        module_entries().push_back(m);
+    }
+}
+
+// -- a module's object ------------------------------------------------------------------------
+
+VClass module_class;   // its words: the attributes given to it from outside (a dict of strs, or None), its place among the entries
+
+bool is_module(Word w) { return any_kind(w) == A_OBJ && w.p->type == &module_class.gctype; }
+ModuleEntry* entry_of(Word m) { return module_entries()[static_cast<std::size_t>(any_Int(fields_of(m.p)[1]).value())]; }
+
+Word module_object(ModuleEntry* m)
+{
+    if (m->object.p == nullptr) {
+        Object* o = new_words(module_class, "module", 2, 0);
+        const auto at = std::find(module_entries().begin(), module_entries().end(), m) - module_entries().begin();
+        fields_of(o)[1] = box_int(at);
+        m->object = wp(o);
+    }
+    return m->object;
+}
+
+std::string module_text(Word w)
+{
+    const ModuleEntry* m = entry_of(w);
+    return "<module " + repr(str(std::string_view(m->name))).text() + (m->file.empty() ? ">" : " from " + repr(str(std::string_view(m->file))).text() + ">");
+}
+
+const ModuleEntry::Name* module_name(const ModuleEntry* m, std::string_view name)
+{
+    for (const ModuleEntry::Name& n : m->names)
+        if (n.name == name)
+            return &n;
+    return nullptr;
+}
+
+Word* module_extra(Word m, std::string_view name)
+{
+    Object* const more = fields_of(m.p)[0].p;
+    return more == nullptr ? nullptr : dict<str, Word>::of_object(static_cast<VDictS*>(more)).find(str(name));
+}
+
+// Whether the module's own code, which is running, has not come to what binds n yet: its functions and classes are
+// there from the start, and its variables hold None
+bool not_bound_yet(const ModuleEntry* m, const ModuleEntry::Name& n)
+{
+    if (!m->running || n.kind > 3)
+        return false;
+    for (int i = nframes - 1; i >= 0; i--)
+        if (frames[i].fn == m->init)
+            return frames[i].fn->line_at(static_cast<std::uint32_t>(frames[i].ip - frames[i].fn->code) - 1) <= n.line;
+    return false;
+}
+
+// m.name where it exists (true too with an exception pending)
+bool module_getattr(Word w, std::string_view name, Word* out)
+{
+    ModuleEntry* m = entry_of(w);
+    if (const Word* x = module_extra(w, name)) {
+        *out = *x;
+        return true;
+    }
+    if (const ModuleEntry::Name* n = module_name(m, name); n != nullptr && !not_bound_yet(m, *n)) {
+        switch (n->kind) {
+        case 0: {
+            const Word x = *m->im->globals[n->at];
+            const std::uint32_t t = m->im->global_types[n->at];
+            const TypeTag tag = m->im->types[t].tag;
+            const bool object = tag != T_INT && tag != T_FLOAT && tag != T_BOOL && tag != T_NONE && tag != T_ENUM && tag != T_ANY && tag != T_OPT;
+            if (tag == T_ANY ? x.u == UNBOUND : object && x.u == 0)
+                break;   // (not set yet)
+            *out = box_field(x, m->im, t);
+            return true;
+        }
+        case 1: *out = wp(function_value(m->im->funcrefs[n->at])); return true;
+        case 2: *out = box_type(m->im->classrefs[n->at].desc); return true;
+        case 3:
+            if (ModuleEntry* const x = module_named(as_str_text(m->im->consts[n->at])); x != nullptr && x->imported) {
+                *out = module_object(x);
+                return true;
+            }
+            break;
+        case 4: *out = box_as(m->im->consts[n->at], m->im, n->line); return true;
+        default: break;
+        }
+    }
+    if (ModuleEntry* const x = module_named(m->name + "." + std::string(name)); x != nullptr && x->imported) {   // a package's module
+        *out = module_object(x);
+        return true;
+    }
+    if (name == "__name__" || (name == "__file__" && !m->file.empty())) {
+        *out = of_str(str(std::string_view(name == "__name__" ? m->name : m->file)));
+        return true;
+    }
+    return false;
+}
+
+void no_module_attribute(Word w, std::string_view name)
+{
+    const ModuleEntry* m = entry_of(w);
+    const ModuleEntry::Name* n = module_name(m, name);
+    throw_text<AttributeError>((m->running && n != nullptr ? "partially initialized module '" : "module '") + m->name + "' has no attribute '" + std::string(name) + "'"
+                               + (n != nullptr && n->kind == 5 ? " that a loaded module can use (Snakehead)" : m->running && n != nullptr ? " (most likely due to a circular import)" : ""));
+}
+
+// m.name = x
+void module_setattr(Word w, std::string_view name, Word x)
+{
+    const ModuleEntry* m = entry_of(w);
+    const ModuleEntry::Name* n = module_name(m, name);
+    if (n != nullptr && n->kind == 0) {
+        const std::string where = "'" + std::string(name) + "' of the module '" + m->name + "'";
+        const Word made = dyn_convert(x, m->im, m->im->global_types[n->at], where.c_str(), Given::Keep);
+        if (!raised())
+            *m->im->globals[n->at] = made;
+        return;
+    }
+    if (n != nullptr)   // (its code has it by its place, not by its name)
+        return throw_text<AttributeError>("'" + std::string(name) + "' of the module '" + m->name + "' cannot be replaced (Snakehead)");
+    if (fields_of(w.p)[0].p == nullptr) {
+        dict<str, Word> d;
+        d.object()->type = dict_variant<str, v_refs>();   // (its values Anys)
+        fields_of(w.p)[0] = wp(d.object());
+    }
+    dict<str, Word>::of_object(static_cast<VDictS*>(fields_of(w.p)[0].p)).set(str(name), x);
+}
+
+// dir(m)
+std::vector<std::string> module_names(Word w)
+{
+    const ModuleEntry* m = entry_of(w);
+    std::vector<std::string> names{"__name__"};
+    if (!m->file.empty())
+        names.emplace_back("__file__");
+    for (const ModuleEntry::Name& n : m->names)
+        if (n.kind != 5)
+            names.emplace_back(n.name);
+    if (Object* const more = fields_of(w.p)[0].p)
+        for (const str& k : dict<str, Word>::of_object(static_cast<VDictS*>(more)).keys())
+            names.push_back(k.text());
+    std::sort(names.begin(), names.end());
+    return names;
+}
+
+// -- importing ----------------------------------------------------------------------------------
+
+// sys.path: a list[str], empty until the program adds to it
+Object* search_path()
+{
+    static Word* const slot = new Word{};
+    if (slot->p == nullptr)
+        *slot = wp(new_list(K_R));
+    return slot->p;
+}
+
+// The file NAME.ENDING on sys.path: its descriptor, or -1 where there is none
+int found_on_path(const std::string& name, const char* ending, std::string* file)
+{
+    const list<str> dirs = list<str>::of_object(static_cast<ListObject<str>*>(search_path()));
+    for (std::int64_t i = 0; i < dirs.size().value(); i++) {
+        const std::string dir = dirs[Int(i)].text();
+        if (dir.find('\0') != std::string::npos)
+            continue;
+        *file = dir + (dir.empty() || dir.back() == '/' || (SNAKEHEAD_VM_BACKSLASH && dir.back() == '\\') ? "" : "/") + name + ending;
+#if defined(_WIN32)
+        wchar_t wide[4096];
+        const int f = MultiByteToWideChar(CP_UTF8, 0, file->c_str(), -1, wide, 4096) == 0 ? -1 : snakehead::detail::open_file(wide);
+#else
+        const int f = snakehead::detail::open_file(file->c_str(), false);
+#endif
+        if (f >= 0)
+            return f;
+    }
+    return -1;
+}
+
+void not_loaded(const std::string& file, const std::string& why) { throw_text<ImportError>("cannot load " + file + ": " + why); }
+
+// The modules of the image NAME.shbc on sys.path among the entries; false: an exception is pending
+bool find_image(const std::string& name)
+{
+    std::string file;
+    const int f = found_on_path(name, ".shbc", &file);
+    if (f < 0) {
+        if (const int source = found_on_path(name, ".py", &file); source >= 0) {
+            snakehead::detail::close_file(source);
+            throw_text<ModuleNotFoundError>("No module named '" + name + "' (" + file + " is there, but a program loads bytecode: make it with `snakehead vm --module "
+                                            + file + "`)");
+        } else {
+            throw_text<ModuleNotFoundError>("No module named '" + name + "'");
+        }
+        return false;
+    }
+    const std::string bytes = snakehead::detail::read_rest(f);
+    snakehead::detail::close_file(f);
+    // (kept, where it is loaded: its code and its names are read there)
+    auto* const words = new std::uint32_t[bytes.size() / 4 + 1];
+    std::memcpy(words, bytes.data(), bytes.size());
+    const auto* const at = reinterpret_cast<const std::uint8_t*>(words);
+    std::string why = verify_image(at, bytes.size(), name, known);
+    Image* im = nullptr;
+    if (why.empty())
+        if (const char* err = load(at, bytes.size(), &im))
+            why = err;
+    if (!why.empty()) {
+        delete[] words;
+        not_loaded(file, why);
+        return false;
+    }
+    note_modules(im, file);
+    return true;
+}
+
+// The module `name` with its packages, imported (first: the first of them given back)
+Word import_module(const std::string& name, bool first)
+{
+    ModuleEntry* m = nullptr;
+    ModuleEntry* top = nullptr;
+    for (std::size_t end = 0; end != std::string::npos;) {
+        end = name.find('.', end == 0 ? 0 : end + 1);
+        const std::string part = name.substr(0, end);
+        ModuleEntry* next = module_named(part);
+        if (next == nullptr && m == nullptr) {
+            if (part.empty() || part.find_first_of("/\\") != std::string::npos || part.find('\0') != std::string::npos)
+                return throw_text<ModuleNotFoundError>("No module named '" + part + "'"), Word();
+            if (!find_image(part))
+                return Word();
+            next = module_named(part);
+        }
+        if (next == nullptr) {
+            const bool package = std::any_of(module_entries().begin(), module_entries().end(), [&](const ModuleEntry* e) { return e->name.starts_with(m->name + "."); });
+            return throw_text<ModuleNotFoundError>("No module named '" + part + "'" + (package ? "" : "; '" + m->name + "' is not a package")), Word();
+        }
+        if (!next->shown)
+            return throw_text<ImportError>("the program has the module '" + part + "' but does not export it: name it in snakehead.build's register="), Word();
+        if (!next->imported) {
+            next->imported = next->running = true;
+            if (next->init != nullptr)
+                (void)call_function(next->init, nullptr, 0);
+            next->running = false;
+            if (raised()) {
+                next->imported = false;   // (CPython forgets it too: the next import runs it again)
+                return Word();
+            }
+        }
+        m = next;
+        top = top == nullptr ? m : top;
+    }
+    return module_object(first ? top : m);
+}
+
+// from module import name
+Word import_from(const std::string& module, const std::string& name)
+{
+    const Word m = import_module(module, false);
+    if (raised())
+        return Word();
+    Word out{};
+    if (module_getattr(m, name, &out))
+        return out;
+    if (module_named(module + "." + name) != nullptr)
+        return import_module(module + "." + name, false);
+    const ModuleEntry* e = entry_of(m);
+    const ModuleEntry::Name* n = module_name(e, name);
+    if (e->running)
+        return throw_text<ImportError>("cannot import name '" + name + "' from partially initialized module '" + module + "' (most likely due to a circular import) ("
+                                       + (e->file.empty() ? "unknown location" : e->file) + ")"), Word();
+    return throw_text<ImportError>("cannot import name '" + name + "' from '" + module + "' (" + (e->file.empty() ? "unknown location" : e->file) + ")"
+                                   + (n != nullptr && n->kind == 5 ? ": a loaded module cannot use it (Snakehead)" : "")), Word();
+}

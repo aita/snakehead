@@ -2,4 +2,4 @@ snakehead-interface 1
 module counts (counts.py)
 imports 
 def $init() -> None: may raise RecursionError; may allocate
-cpp-interface b8995cdbefccd4076cb016a7d20ec1f3
+cpp-interface abc57f4e99a15e2c28f4b888de7c5747

@@ -13,27 +13,35 @@ export module tcheck_shapes;
 
 import snakehead;
 
+namespace snk::tcheck_shapes {
+
+namespace py = snakehead;
+using py::Int, py::Object, py::str;
+
+}  // namespace snk::tcheck_shapes
+
 export namespace snk::tcheck_shapes {
 
 // L5: class Shape:
-struct Shape : snakehead::Object {
-    static const snakehead::GcType gc_type;
-    static const snakehead::Descriptor descriptor;
-    snakehead::Int sides{};
+struct Shape : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int sides{};
 
     // L6: def __init__(self, sides: int) -> None:
-    SNK_SMALL void init_(snakehead::Int sides);
+    SNK_SMALL void init_(Int sides);
 
     // L9: def label(self) -> str:
-    SNK_SMALL snakehead::str label();
+    SNK_SMALL str label();
 
-    void trace_fields(snakehead::Tracer& t) const;
+    void trace_fields(py::Tracer& t) const;
 };
 
 // tcheck_shapes.py's top, which the initialisation runs.
 void snk_h_top();
 
-// The module's initialisation (tcheck_shapes.py's top): it runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (tcheck_shapes.py's top): it runs once, at the first import of the
+//         module (again after one that raised).
 void snk_h_init();
 
 }  // namespace snk::tcheck_shapes
