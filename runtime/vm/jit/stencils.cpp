@@ -46,7 +46,7 @@ u64 J_holds(W* R, u32 ins);
 u64 J_resume(W* R, u32 ins, const u32* ip, void* on);
 u64 J_suspend(W* R, F* fr);
 extern u64 J_left;            // J_suspend's answer 1: what the stencil answers
-#if SNAKEHEAD_VM_GC_DESKTOP
+#if SNAKEHEAD_VM_GC_INCREMENTAL
 extern bool J_marking;        // the collector marks: what is stored into the heap is told to it (J_SLOW, STORE)
 extern i64 J_to_step;         // not negative: a step of the collector is due
 u64 J_store(W* R, u32 ins);
@@ -62,8 +62,8 @@ u64 J_store_append(W* R, u32 ins);
 #define JUMP [[clang::musttail]] return J_TARGET(R, fr, t, f)
 #define EXIT return H(PC)
 #define SLOW [[clang::musttail]] return J_SLOW(R, fr, t, f)
-// a store of what may be a reference, and what a loop's back edge waits for, on the desktop's collector
-#if SNAKEHEAD_VM_GC_DESKTOP
+// a store of what may be a reference, and what a loop's back edge waits for, on the incremental collector
+#if SNAKEHEAD_VM_GC_INCREMENTAL
 #define BARRIER if (unlikely(J_marking)) SLOW
 #define STOP (J_interrupt != 0 || J_to_step >= 0)
 #else
@@ -358,7 +358,7 @@ STENCIL(ARITH)
     t = REG(A).i;
     NEXT;
 }
-#if SNAKEHEAD_VM_GC_DESKTOP
+#if SNAKEHEAD_VM_GC_INCREMENTAL
 // a store while the collector marks, whole, by the VM; what t and f hold stays
 STENCIL(STORE)
 {

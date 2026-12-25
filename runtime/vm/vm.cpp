@@ -96,14 +96,14 @@ import snakehead;
 // the natives of the standard modules over C libraries that shvm was built with
 constinit snakehead::vm::host::Natives* snakehead::vm::host::added_natives = nullptr;
 
-// The collector: the mini one (SNAKEHEAD_GC_MINI; the boards'), or the desktop's, which has to be told of what only
+// The collector: the mini one (SNAKEHEAD_GC_MINI; the boards'), or the incremental one, which has to be told of what only
 // the VM knows (docs/design/vm-in-programs.md, 4)
 #if SNAKEHEAD_VM_BORDER && defined(SNAKEHEAD_GC_MINI)
-#error "a program that holds the VM has the desktop's collector: the mini one scans no stack at compiled code's safe points"
+#error "a program that holds the VM has the incremental collector: the mini one scans no stack at compiled code's safe points"
 #endif
 #if !defined(SNAKEHEAD_GC_MINI)
 #if !defined(SNAKEHEAD_GC_CONSERVATIVE)
-#error "the register VM on the desktop's collector: build it, and gc.cpp, with SNAKEHEAD_GC_CONSERVATIVE"
+#error "the register VM on the incremental collector: build it, and gc.cpp, with SNAKEHEAD_GC_CONSERVATIVE"
 #endif
 #include "snakehead/gc/conservative.hpp"
 #if defined(__has_feature)

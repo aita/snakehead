@@ -632,7 +632,7 @@ let jit_flags (t : Toolchain.t) ~runtime ~dir =
       Toolchain.mkdir_p place;
       let python = Option.value (Sys.getenv_opt "PYTHON") ~default:"python3" in
       let made = Printf.sprintf "%s.%d" header (Unix.getpid ()) in
-      ignore (out python [ script; "-o"; made; "--cxx"; clang; "--gc"; "desktop"; "--border" ]);
+      ignore (out python [ script; "-o"; made; "--cxx"; clang; "--gc"; "incremental"; "--border" ]);
       if Sys.file_exists made then Sys.rename made header
       else prerr_endline "note: the register VM that runs loaded modules is built without its JIT, so it only interprets: its stencils were not made (docs/design/jit.md)"
     end;
@@ -647,7 +647,7 @@ let check_loads (t : Toolchain.t) ~modules =
    | Emscripten _ -> no "a WebAssembly build cannot have yet: build it with --kind=bytecode"
    | Clang _ | Gcc _ -> ());
   if modules then no "is not built as C++ modules yet (--no-modules)";
-  if List.mem "-DSNAKEHEAD_GC_MINI" (Toolchain.extra_clang_flags ()) then no "needs the desktop's collector (not --gc mini)"
+  if List.mem "-DSNAKEHEAD_GC_MINI" (Toolchain.extra_clang_flags ()) then no "needs the incremental collector (not --gc mini)"
 
 (* The runtime: the module `snakehead` (its interface and implementation unit), or in the header
    form its sources (runtime/src) as ordinary translation units, each runtime object defined

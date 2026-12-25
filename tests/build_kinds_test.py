@@ -227,10 +227,10 @@ class Test:
                      "snakehead: error: bytecode runs on the register VM, which has Python's int only: --int 64, 32 or native "
                      "(--no-bigint; build(int=...) in the project file) is of programs compiled to C++")
 
-        self.refused("--gc of an image", plain, ["--gc", "desktop", "--kind=bytecode"],
+        self.refused("--gc of an image", plain, ["--gc", "incremental", "--kind=bytecode"],
                      "snakehead: error: --gc is of the VM that runs the program, not of its image: --kind=bytecode makes an image alone")
-        self.refused("--gc with --shvm", plain, ["--gc", "desktop", "--kind=bundle", "--shvm", str(self.shvm)],
-                     f"snakehead: error: --gc desktop: the VM is given, {self.shvm}, and has the collector that it was built with (runtime/vm/build.py --gc desktop builds one)")
+        self.refused("--gc with --shvm", plain, ["--gc", "incremental", "--kind=bundle", "--shvm", str(self.shvm)],
+                     f"snakehead: error: --gc incremental: the VM is given, {self.shvm}, and has the collector that it was built with (runtime/vm/build.py --gc incremental builds one)")
 
     def collectors(self, tmp: Path) -> None:
         """--gc: the program on the VM with either collector, by option and by project file"""
@@ -244,17 +244,17 @@ class Test:
                 self.fail(f"--gc: {what}: {got!r}, not {ends!r}")
             else:
                 print(f"ok   --gc: {what}", flush=True)
-        for gc in ("mini", "desktop", "default"):
+        for gc in ("mini", "incremental", "default"):
             run(f"vm --run, {gc}", "vm", "pauses.py", "--run", "--gc", gc)
-        run("run --kind=bytecode, desktop", "run", "--kind=bytecode", "--gc", "desktop", "pauses.py")
-        (tmp / "desktop.build").write_text('build(vm_options=["gc=desktop"])\n', encoding="utf-8")
+        run("run --kind=bytecode, incremental", "run", "--kind=bytecode", "--gc", "incremental", "pauses.py")
+        (tmp / "incremental.build").write_text('build(vm_options=["gc=incremental"])\n', encoding="utf-8")
         (tmp / "board.build").write_text('build(vm_profile="mcu")\n', encoding="utf-8")
-        run("the project file's", "vm", "--project", "desktop.build", "pauses.py", "--run")
-        run("a board's VM", "vm", "--project", "board.build", "pauses.py", "--run", "--gc", "desktop",
-            ends="snakehead: error: --gc desktop: the VM's profile is mcu, a board's, which has the mini collector: the desktop's needs more memory than a board has")
-        run("a device", "repl", "--gc", "desktop", "--device", "none",
-            ends="snakehead: error: --gc desktop: --device names a machine that has its VM already, a board's with the mini collector: the desktop's needs more memory than a board has")
-        run("an unknown one", "vm", "pauses.py", "--run", "--gc", "big", ends="--gc takes mini, desktop or default, not big")
+        run("the project file's", "vm", "--project", "incremental.build", "pauses.py", "--run")
+        run("a board's VM", "vm", "--project", "board.build", "pauses.py", "--run", "--gc", "incremental",
+            ends="snakehead: error: --gc incremental: the VM's profile is mcu, a board's, which has the mini collector: the incremental one needs more memory than a board has")
+        run("a device", "repl", "--gc", "incremental", "--device", "none",
+            ends="snakehead: error: --gc incremental: --device names a machine that has its VM already, a board's with the mini collector: the incremental one needs more memory than a board has")
+        run("an unknown one", "vm", "pauses.py", "--run", "--gc", "big", ends="--gc takes mini, incremental or default, not big")
 
     def wasm(self, tmp: Path) -> None:
         """--kind=wasm: what it refuses, `run`, and build(kind="wasm")"""

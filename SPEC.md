@@ -1044,7 +1044,7 @@ Each is tested against a mock host first (`tests/hosts`).
   3. Loading while a program runs.
   4. The VM: its exceptions made faster, then its JIT on by default on x86-64 Linux.
   5. **A program compiled to C++ holds the VM and loads bytecode** (decided, 2026-12-25; [docs/design/loading.md](docs/design/loading.md), section 1):
-     - the VM on the desktop's collector as well as on the mini collector, which boards keep;
+     - the VM on the incremental collector as well as on the mini collector, which boards keep;
      - compiled code and the VM in one program: the lists, strs and ints are the runtime's in both already, an `Any` is converted at the border, and a loaded module, which is dynamic code, uses the program's objects through it. One form of `Any` for both is a question of speed, for later;
      - then `importlib.import_module` in a compiled program.
   6. Inline caches for the operations on `Any` in compiled code.

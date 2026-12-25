@@ -41,8 +41,8 @@ let with_gc ?runtime ?given ~gc (project : Semantic.Project.t) =
      | Some p, Some _ -> failwith (Printf.sprintf "--gc %s: the VM is given, %s, and has the collector that it was built with (runtime/vm/build.py --gc %s builds one)" g p g)
      | _ -> ());
     (match project.vm_profile with
-     | Some (("mcu" | "mcu-fast") as p) when g = "desktop" ->
-       failwith (Printf.sprintf "--gc desktop: the VM's profile is %s, a board's, which has the mini collector: the desktop's needs more memory than a board has" p)
+     | Some (("mcu" | "mcu-fast") as p) when g = "incremental" ->
+       failwith (Printf.sprintf "--gc incremental: the VM's profile is %s, a board's, which has the mini collector: the incremental one needs more memory than a board has" p)
      | _ -> ());
     { project with vm_options = (if g = default_gc ?runtime () then others else others @ [ "gc=" ^ g ]) }
 

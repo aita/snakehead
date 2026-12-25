@@ -96,12 +96,12 @@ options:
                      missing test of an exception, freed objects filled with a pattern) in the
                      release profile too, which leaves them out; the dev profile has them unless
                      --no-debug is given
-  --gc mini|desktop|default
+  --gc mini|incremental|default
                      the collector. mini: the microcontrollers', which stops the program while it collects
-                     (docs/design/microcontroller.md); desktop: in small steps beside the program. default: what no
-                     option gives, desktop for a program compiled to C++ (build, run; clang), mini for one on the
+                     (docs/design/microcontroller.md); incremental: in small steps beside the program. default: what no
+                     option gives, incremental for a program compiled to C++ (build, run; clang), mini for one on the
                      register VM (vm --run, repl, and build and run with --kind=bytecode or bundle; or
-                     build(vm_options=["gc=desktop"]) in the project file). docs/memory.md compares them
+                     build(vm_options=["gc=incremental"]) in the project file). docs/memory.md compares them
   --threads=racy     a program that imports threading: no lock and no atomic read, for one that
                      synchronises its shared use itself (SPEC.md 5.3 T2: a data race has no guarantee)
   --int big|native|64|32
@@ -187,7 +187,7 @@ type opts = {
   mutable cc : string;
   mutable cc_given : string option;  (** --cc, where it is given *)
   mutable pack : string option;  (** --pack *)
-  mutable gc : string option;  (** --gc: mini or desktop (default: None, or the default one asked for by name) *)
+  mutable gc : string option;  (** --gc: mini or incremental (default: None, or the default one asked for by name) *)
   mutable shvm : string option;  (** --shvm *)
   mutable kind : string option;  (** --kind *)
   mutable cpp_options : string list;  (** the options given that only a program compiled to C++ has *)
@@ -311,8 +311,8 @@ let parse_opts args =
     | "--size" :: s :: _ -> prerr_endline ("--size takes small or normal, not " ^ s); exit 2
     | "--static-cxx" :: rest -> o.static_cxx <- true; go rest
     | "--shipping" :: rest -> o.shipping <- true; go rest
-    | "--gc" :: ("mini" | "desktop" | "default" as g) :: rest -> o.gc <- Some g; go rest
-    | "--gc" :: g :: _ -> prerr_endline ("--gc takes mini, desktop or default, not " ^ g); exit 2
+    | "--gc" :: ("mini" | "incremental" | "default" as g) :: rest -> o.gc <- Some g; go rest
+    | "--gc" :: g :: _ -> prerr_endline ("--gc takes mini, incremental or default, not " ^ g); exit 2
     | "--no-ast-compare" :: rest -> o.ast_compare <- false; go rest
     | "--effects" :: rest -> o.effects <- true; go rest
     | "--escapes" :: rest -> o.escapes <- true; go rest
@@ -513,8 +513,8 @@ let () =
       (match o.int_size, project.int_size with
        | (Some (Native | Bits _), _ | None, Some (Native | Bits _)) -> failwith vm_without_bigint
        | _ -> ());
-      if o.gc = Some "desktop" && o.device <> None then
-        failwith "--gc desktop: --device names a machine that has its VM already, a board's with the mini collector: the desktop's needs more memory than a board has";
+      if o.gc = Some "incremental" && o.device <> None then
+        failwith "--gc incremental: --device names a machine that has its VM already, a board's with the mini collector: the incremental one needs more memory than a board has";
       let project = if o.device <> None then project else Vm_cmd.with_gc ?runtime:o.runtime ~gc:o.gc project in
       Vm_cmd.repl ~project ?runtime:o.runtime ~device:o.device ~dynamic:(not o.typed_repl) ~program ()
     with Failure msg | Sys_error msg -> prerr_endline (Syntax.Diag.format ~file:"snakehead" Syntax.Ast.no_loc msg); exit 1

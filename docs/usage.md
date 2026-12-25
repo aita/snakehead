@@ -283,8 +283,8 @@ a host with a build of its own that includes a generated header needs the option
 
   A release build that breaks one of the left column goes on, and what it does then is undefined.
   So test a host in the dev profile, or with `--debug-checks`, before it is shipped.
-- `--gc mini` builds with the mini collector, the microcontroller's, instead of the desktop's, which is the
-  default (`-DSNAKEHEAD_GC_MINI`; `--gc desktop` or `--gc default` goes back). It is for testing that collector
+- `--gc mini` builds with the mini collector, the microcontroller's, instead of the incremental one, which is the
+  default (`-DSNAKEHEAD_GC_MINI`; `--gc incremental` or `--gc default` goes back). It is for testing that collector
   on a desktop: see [design/microcontroller.md](design/microcontroller.md). With `--kind=bytecode` (in `run`) and `--kind=bundle` it is
   the VM's collector: "The register VM and the REPL", below.
 - `--libs=auto|system|static|source` (or `build(libs="source")` in snakehead.build) says where the C
@@ -358,12 +358,12 @@ A prototype, for microcontrollers first: [design/microcontroller.md](design/micr
 - `snakehead vm FILE` compiles FILE to an image for the register VM (FILE.shbc, or `-o PATH`).
   With `--run` it also runs it with `shvm`, the VM on this machine. The VM covers a subset;
   anything else is an error saying "not supported by the VM yet".
-- `--gc desktop` gives the VM the collector of programs compiled to C++, which works in small steps beside the program:
-  `snakehead vm FILE --run --gc desktop`, `snakehead repl --gc desktop`, `snakehead run --kind=bytecode --gc desktop FILE`,
-  `snakehead build --kind=bundle --gc desktop FILE`, or `build(vm_options=["gc=desktop"])` in the project file. The default, `--gc default`, is
+- `--gc incremental` gives the VM the collector of programs compiled to C++, which works in small steps beside the program:
+  `snakehead vm FILE --run --gc incremental`, `snakehead repl --gc incremental`, `snakehead run --kind=bytecode --gc incremental FILE`,
+  `snakehead build --kind=bundle --gc incremental FILE`, or `build(vm_options=["gc=incremental"])` in the project file. The default, `--gc default`, is
   `mini`, the boards' collector, which stops the program for each collection. [memory.md](memory.md), "The two collectors", compares them.
-  It is another `shvm`, built when it is first asked for (about a minute) and kept beside the first. A board has the mini collector alone, so
-  `--gc desktop` is an error with `--device` and with a board's `vm_profile`; so is `--gc` where the VM is given (`SNAKEHEAD_SHVM`, `--shvm`).
+  It is another `shvm`, built when it is first asked for (about 45 seconds on four cores) and kept beside the first. A board has the mini collector alone, so
+  `--gc incremental` is an error with `--device` and with a board's `vm_profile`; so is `--gc` where the VM is given (`SNAKEHEAD_SHVM`, `--shvm`).
 - `snakehead vm --module FILE.py` (or a package's directory) compiles a module alone, for a program to load while it
   runs: "Modules loaded while a program runs", below.
 - `snakehead repl` is the REPL. Each chunk you type is compiled on the host, with what is defined so
