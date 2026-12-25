@@ -343,6 +343,7 @@ void finish_running(Context& c, const Recovery* r)
 #if defined(__EMSCRIPTEN__)
     wasm_forget_stack();
 #endif
+    snakehead::handed_now = 0;
     std::longjmp(r->jump, 2);
 }
 
@@ -1556,6 +1557,7 @@ namespace {
     }
     snakehead::gc::set_unrooted_frames(r->script_depth);
     c.raised = nullptr;   // a fault replaces a pending user exception (specification 4.3)
+    snakehead::handed_now = 0;
     std::longjmp(r->jump, 1);
 }
 
@@ -1727,6 +1729,7 @@ void raise(BaseException* e)
     }
     set_context(e, c.handling);
     c.raised = e;
+    snakehead::handed_now = 0;
     if (load(e->raised_at) != nullptr)
         return;   // raised again (a bare raise, or after a finally): CPython's frame stays the first
 #if defined(__EMSCRIPTEN__)

@@ -187,31 +187,31 @@ l 93 101
 107 12 print("after")
 f 21 109 7 use
 112 15 def make(cls: Any) -> Any:
-120 16 return cls("x", [1], ks=["b"]), cls(name="y", n=4, xs=[], ks=["c"])
-f 113 132 15 make
-135 19 def show(x: Any) -> None:
-140 20 print(x)
-f 136 142 19 show
-145 23 def reads(o: Any) -> None:
-171 24 xs = o.xs
-210 25 print(xs, len(xs), xs[0], xs[-1], xs[1:], xs + [9], xs == [3, 1, 2], [9] + xs, xs * 2, 3 in xs, xs.index(1), xs.count(2), sorted(xs), max(xs))
-282 26 print(xs is o.xs, xs is o.ys, id(xs) == id(o.xs), xs == o.ys, type(xs) is list, isinstance(xs, list), str(xs), repr(xs), f"{xs}")
-349 27 for x in xs:
-362 28 print(x, end=" ")
-366 27 for x in xs:
-367 29 a, *b = xs
-382 30 print(a, b, list(xs), tuple(xs), [x + 1 for x in xs], ",".join(o.ss), dict(o.ps), o.ps, xs.copy(), {1: xs})
-459 31 ys = list(xs)
-506 32 ys.append(7)
-509 33 zs = xs.copy()
-511 34 zs.append(8)
-515 35 print(ys, zs, o.xs)
-523 36 o.xs = o.xs + [4]
-535 37 o.ys = ys
-539 38 print(o.xs, o.ys)
-549 39 t = [xs, xs]
-553 40 print(t, xs < [4], [1] < xs, bool(xs), not xs)
-f 146 570 23 reads
+122 16 return cls("x", [1], ks=["b"]), cls(name="y", n=4, xs=[], ks=["c"])
+f 113 176 15 make
+179 19 def show(x: Any) -> None:
+184 20 print(x)
+f 180 186 19 show
+189 23 def reads(o: Any) -> None:
+215 24 xs = o.xs
+254 25 print(xs, len(xs), xs[0], xs[-1], xs[1:], xs + [9], xs == [3, 1, 2], [9] + xs, xs * 2, 3 in xs, xs.index(1), xs.count(2), sorted(xs), max(xs))
+326 26 print(xs is o.xs, xs is o.ys, id(xs) == id(o.xs), xs == o.ys, type(xs) is list, isinstance(xs, list), str(xs), repr(xs), f"{xs}")
+393 27 for x in xs:
+406 28 print(x, end=" ")
+410 27 for x in xs:
+411 29 a, *b = xs
+426 30 print(a, b, list(xs), tuple(xs), [x + 1 for x in xs], ",".join(o.ss), dict(o.ps), o.ps, xs.copy(), {1: xs})
+503 31 ys = list(xs)
+550 32 ys.append(7)
+553 33 zs = xs.copy()
+555 34 zs.append(8)
+559 35 print(ys, zs, o.xs)
+567 36 o.xs = o.xs + [4]
+579 37 o.ys = ys
+583 38 print(o.xs, o.ys)
+593 39 t = [xs, xs]
+597 40 print(t, xs < [4], [1] < xs, bool(xs), not xs)
+f 190 614 23 reads
 file dyntyped.cppm dyntyped.py
 21 13 class Guard:
 40 26 class Bag:

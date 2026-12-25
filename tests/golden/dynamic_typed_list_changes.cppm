@@ -107,7 +107,7 @@ void change(snakehead::Any l, snakehead::Any n);
 SNK_SMALL void steps(snakehead::Any l);
 
 // L65: def ends(l):
-SNK_SMALL void ends(snakehead::list<std::pair<snakehead::Int, snakehead::str>> l);
+void ends(snakehead::list<std::pair<snakehead::Int, snakehead::str>> l);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(snakehead::Tracer& snk_h_tracer, void*) noexcept

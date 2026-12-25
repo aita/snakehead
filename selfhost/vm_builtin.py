@@ -799,8 +799,35 @@ def box(g: Gen, code: Code, line: int, x: Expr, d: int) -> None:
                     into(g, code, x, d)
                     return
     r = expr(g, code, x)
-    code.abc(BOX, d, r, 0)
+    # (a tuple's lists by reference: BOX's third form)
+    code.abc(BOX, d, r, 2 if in_dynamic(g) and shares_lists(x.ty) else 0)
     code.word(type_index(g, x.ty, line))
+
+
+def shares_lists(t: Ty) -> bool:
+    """Whether a tuple holds a typed list, which dynamic code changes where it is, and no typed dict, which it
+    does not read."""
+    match base_ty(t):
+        case TTuple() | TTupleOf():
+            return holds_typed(t, False) and not holds_typed(t, True)
+        case _:
+            return False
+
+
+def holds_typed(t: Ty, dicts: bool) -> bool:
+    match t:
+        case TList(TAny()):
+            return False
+        case TList(e):
+            return not dicts or holds_typed(e, dicts)
+        case TDict():
+            return dicts
+        case TTuple(ts):
+            return any(holds_typed(u, dicts) for u in ts)
+        case TTupleOf(e) | TOptional(e):
+            return holds_typed(e, dicts)
+        case _:
+            return False
 
 
 # -- the runtime's functions and methods ----------------------------------------------------------------------

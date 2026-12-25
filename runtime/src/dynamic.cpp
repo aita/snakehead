@@ -1495,6 +1495,7 @@ const Any& item_for(const Any& a, const Any& x)
     const FieldList* const f = field_list(a);
     if (f->kind->fits == nullptr)
         refuse_field_list("a change");
+    changing_typed(f->of);
     if (!f->kind->fits(x))
         type_error(std::string("a ") + f->text + " takes no " + type_name(x) + " (typed code holds the list, whose hint gives its items' type)");
     return x;
@@ -1505,12 +1506,14 @@ void splice(const Any& a, Bound lo, Bound hi, Int step, const list<Any>& xs)
     const FieldList* const f = field_list(a);
     if (f->kind->fits == nullptr)
         refuse_field_list("a change");
+    changing_typed(f->of);
     for (const Any& x : xs)
         (void)item_for(a, x);
     f->kind->splice(f->of, lo, hi, step, xs);
 }
 void erase_at(const Any& a, std::int64_t i)
 {
+    changing_typed(field_list(a)->of);
     field_list(a)->kind->erase(field_list(a)->of, Bound(Int(i)), Bound(Int(i + 1)), Int(1));
 }
 // A change of a whole typed list, by f of a list of Anys with its items, which go back into it
@@ -1520,6 +1523,7 @@ Any change_typed(const Any& a, F&& f)
     const FieldList* const typed = field_list(a);
     if (typed->kind->fits == nullptr)
         refuse_field_list("a change");
+    changing_typed(typed->of);
     const list<Any> items = field_list_items(a);
     const Any r = f(box(items));
     if (raised())
@@ -4075,6 +4079,7 @@ Any list_method(const Any& self, std::string_view name, const Any* args, std::si
             }
         }
         if (name == "clear" && n == 0) {
+            changing_typed(field_list(self)->of);
             field_list(self)->kind->erase(field_list(self)->of, nullptr, nullptr, Int(1));
             return Any();
         }
@@ -5941,6 +5946,20 @@ const LentType* lent(const Object* list)
                                                      : "typed code holds a copy of this list, " + *t->text + ", which a change would not reach";
     type_error(what + " (give the variable that hint, or give typed code list(...) of it)");
 }
+// The type of the copies of lists of dynamic code, as typed code has them: one for each type of list
+const CopyType* copy_type_of(const Object* list, const std::string& text)
+{
+    static std::mutex guard;
+    static std::deque<CopyType> types;   // (each stays where it is)
+    const std::lock_guard hold(guard);
+    const GcType* const plain = list->type;
+    for (const CopyType& t : types)
+        if (t.plain == plain && t.text == text)
+            return &t;
+    types.push_back(CopyType{*plain, text, plain});
+    types.back().id = detail::copy_type;
+    return &types.back();
+}
 // the types of the lists that are kept, by their text: a program has a few
 const LentType* kept_type(const GcType& plain, std::string_view text)
 {
@@ -5958,6 +5977,73 @@ const LentType* kept_type(const GcType& plain, std::string_view text)
 }
 }  // namespace
 bool is_lent(const Object* list) { return lent(list) != nullptr; }
+namespace {
+struct Handed {
+    const Object* list;
+    int levels;
+};
+constexpr std::uint32_t most_handed = 4;   // (one more is a list like any other)
+constinit thread_local Handed handed_lists[most_handed] = {};
+constinit thread_local std::int64_t handed_at = 0;
+constinit thread_local int handed_inside = -1;   // the levels left of the list whose items are converted, or -1
+}  // namespace
+void hand_list(const Object* list, int levels, std::int64_t at)
+{
+    std::uint32_t& n = snakehead::handed_now;
+    if (handed_at != at)
+        n = 0;
+    if (n == most_handed)
+        return;
+    if (n == 0)
+        handed_inside = -1;   // (a raise left it)
+    handed_at = at;
+    handed_lists[n++] = {list, levels};
+}
+int is_handed(const Object* list, std::int64_t at)
+{
+    if (handed_at != at)
+        return 0;
+    if (handed_inside > 0)
+        return handed_inside;
+    for (std::uint32_t i = 0; i < snakehead::handed_now; i++) {
+        if (handed_lists[i].levels < 0)
+            return -handed_lists[i].levels;
+        if (handed_lists[i].list == list)
+            return handed_lists[i].levels;
+    }
+    return 0;
+}
+int is_handed(const Any& a) { return is_handed(a.object(), ctx().depth_left); }
+HandedItems::HandedItems(int levels) : before(handed_inside)
+{
+    if (levels >= 0)
+        handed_inside = levels;
+}
+HandedItems::~HandedItems() { handed_inside = before; }
+Any hand(Any x, Int levels)
+{
+    if (is_list(x) && !is_field_list(x))
+        hand_list(x.object(), static_cast<int>(levels.value()), ctx().depth_left);
+    return x;
+}
+Any handed_over(Any r)
+{
+    snakehead::handed_now = 0;
+    return r;
+}
+void check_same_list(const Object* list, const Object* typed)
+{
+    const LentType* const t = lent(list);
+    if (t != nullptr && t->how == Given::Keep && is_copy(typed) && static_cast<const CopyType*>(static_cast<const GcType*>(typed->type))->text == *t->text)
+        type_error("`is` of a list of dynamic code and one that typed code made of such a list, " + *t->text
+                   + ": they may be one list in CPython (give the variable that hint, or compare with ==)");
+}
+void refuse_copy(const Object* list)
+{
+    const std::string what = "typed code made this list, " + static_cast<const CopyType*>(static_cast<const GcType*>(list->type))->text
+                             + ", of one of dynamic code, which a change would not reach";
+    type_error(what + " (give the variable that hint, or give typed code list(...) of it)");
+}
 void check_change(const Object* list)
 {
     if (const LentType* t = lent(list))
@@ -5976,6 +6062,8 @@ void lend_list(Object* list, const Object* typed, Given how, const char* type, b
     if (how == Given::Keep) {
         if (now == nullptr || now->how != Given::Keep)
             snakehead::gc::replace_type(list->type, kept_type(*list->type, type));
+        if (auto* const copy = const_cast<Object*>(typed); !is_copy(copy))
+            snakehead::gc::replace_type(copy->type, copy_type_of(copy, type));
     } else if (now == nullptr)
         snakehead::gc::replace_type(list->type, new_lent(*list->type, type, typed, how));
 }
@@ -5994,7 +6082,7 @@ bool take_back(Object* list, const Object* typed, const GcType* plain, bool* cha
 }
 void lend(const Any& a, const Object* typed, Given how, const char* type, bool same)
 {
-    if (is_field_list(a)) {   // (one of another type)
+    if (is_field_list(a)) {   // (one of another type; the same: Lending)
         if (how != Given::Read && how != Given::Hold)
             type_error(std::string("a ") + field_list(a)->text + " given where typed code keeps or changes a " + type);
         return;
@@ -6102,6 +6190,8 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
                           && (x[0].object() != nullptr || x[1].object() != nullptr ? identity(x[0]) == identity(x[1])
                               : x[0].kind() == Kind::None || equal(x[0], x[1])
                                     || (x[0].kind() == Kind::Float && std::isnan(x[0].float_value()) && std::isnan(x[1].float_value())));
+        if (!same && is_list(x[0]) && is_list(x[1]) && is_field_list(x[0]) != is_field_list(x[1])) [[unlikely]]
+            is_field_list(x[0]) ? check_same_list(x[1].object(), field_list(x[0])->of) : check_same_list(x[0].object(), field_list(x[1])->of);
         return Any::of_bool(same == (op == Op::Is));
     }
     case Op::Eq: case Op::Ne: {
@@ -6275,6 +6365,7 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
         const Int step = slice_step(x[3]);
         if (is_field_list(x[0])) {
             const Bound lo = slice_bound(x[1]), hi = slice_bound(x[2]);
+            changing_typed(field_list(x[0])->of);
             field_list(x[0])->kind->erase(field_list(x[0])->of, lo, hi, step);
             return Any();
         }
@@ -6762,7 +6853,7 @@ void setitem_other(Any a, Any key, Any v)
     if (is_field_list(a) && is_index(key)) {
         const FieldList* const f = field_list(a);
         const std::int64_t k = key.int_value().value(), n = static_cast<std::int64_t>(f->kind->size(f->of)), i = k < 0 ? k + n : k;
-        if (i >= 0 && i < n && f->kind->fits != nullptr && f->kind->fits(v)) [[likely]] {
+        if (i >= 0 && i < n && f->kind->fits != nullptr && f->kind->fits(v) && !is_copy(f->of)) [[likely]] {
             f->kind->set(f->of, static_cast<std::size_t>(i), v);
             return;
         }
