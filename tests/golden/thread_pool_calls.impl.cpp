@@ -191,7 +191,12 @@ Int lambda_closure_5::operator()(Int a, Int b)
     return a * b;
 }
 
-void lambda_closure_6::operator()(::snk::concurrent::futures::_base::Future<Any>* f)
+Int lambda_closure_6::operator()(Int a, Int b)
+{
+    return a * b;
+}
+
+void lambda_closure_7::operator()(::snk::concurrent::futures::_base::Future<Any>* f)
 {
     SNK_DEF("<lambda>", 85, void);  SNK_ROOTS(f);
 
@@ -211,10 +216,10 @@ void main()
             (::snk::concurrent::futures::_base::Future<Any>*) nothing, (str) tmp_1,
             (::snk::concurrent::futures::_base::Future<str>*) part_pool_result_2, (str) result_1,
             (::snk::concurrent::futures::_base::Future<Int>*) part_pool_result_3, (list<Int>) comp,
-            (Int) elt, (::snk::concurrent::futures::thread::ThreadPoolExecutor*) part_pool5,
-            (Iterator<Int>*) part_pool5_result, (Iterator<Int>*) generator_1, (list<Int>) comp_2,
-            (Int) elt_2, (::snk::concurrent::futures::thread::ThreadPoolExecutor*) part_pool5_2,
-            (py::fn<Int(Int, Int)>) fn, (Iterator<Int>*) part_pool5_result_2,
+            (Int) elt, (::snk::concurrent::futures::thread::ThreadPoolExecutor*) part_pool6,
+            (Iterator<Int>*) part_pool6_result, (Iterator<Int>*) generator_1, (list<Int>) comp_2,
+            (Int) elt_2, (::snk::concurrent::futures::thread::ThreadPoolExecutor*) part_pool6_2,
+            (py::fn<Int(Int, Int)>) fn, (Iterator<Int>*) part_pool6_result_2,
             (Iterator<Int>*) generator_2, (Any) _,
             (::snk::concurrent::futures::thread::ThreadPoolExecutor*) part_pool2,
             (py::fn<Any(str, Int)>) _none2_2, (Iterator<str>*) xs, (list<Int>) comp_3,
@@ -318,15 +323,15 @@ void main()
         //         5])), deep(ex, 5))
         list<Int> comp;  SNK_KEEP(comp);
         Int elt;  SNK_KEEP(elt);
-        ::snk::concurrent::futures::thread::ThreadPoolExecutor* part_pool5 = ex;
-                SNK_KEEP(part_pool5);
-        Iterator<Int>* part_pool5_result =
-                ::snk::concurrent::futures::thread::_map1<Int, Int>(part_pool5,
+        ::snk::concurrent::futures::thread::ThreadPoolExecutor* part_pool6 = ex;
+                SNK_KEEP(part_pool6);
+        Iterator<Int>* part_pool6_result =
+                ::snk::concurrent::futures::thread::_map1<Int, Int>(part_pool6,
                 thread_pool_calls::nap, py::iter_list(list<Int>{3, 1, 2}),
                 Optional<double>{py::nothing}, 1);
-                SNK_KEEP(part_pool5_result); SNK_DROP(part_pool5); SNK_CHECK_GC(54);
-        Iterator<Int>* generator_1 = part_pool5_result;
-                SNK_KEEP(generator_1); SNK_DROP(part_pool5_result);
+                SNK_KEEP(part_pool6_result); SNK_DROP(part_pool6); SNK_CHECK_GC(54);
+        Iterator<Int>* generator_1 = part_pool6_result;
+                SNK_KEEP(generator_1); SNK_DROP(part_pool6_result);
         SNK_TRY {
             while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(54);
                 comp.append(elt);
@@ -337,16 +342,16 @@ void main()
         } SNK_END_GUARD  SNK_DROP(generator_1); SNK_CHECK(54);
         list<Int> comp_2;  SNK_KEEP(comp_2);
         Int elt_2;  SNK_KEEP(elt_2);
-        ::snk::concurrent::futures::thread::ThreadPoolExecutor* part_pool5_2 = ex;
-                SNK_KEEP(part_pool5_2);
-        py::fn<Int(Int, Int)> fn = lambda_closure_5{};  SNK_KEEP(fn);
-        Iterator<Int>* part_pool5_result_2 =
-                ::snk::concurrent::futures::thread::_map2<Int, Int, Int>(part_pool5_2, fn,
+        ::snk::concurrent::futures::thread::ThreadPoolExecutor* part_pool6_2 = ex;
+                SNK_KEEP(part_pool6_2);
+        py::fn<Int(Int, Int)> fn = lambda_closure_6{};  SNK_KEEP(fn);
+        Iterator<Int>* part_pool6_result_2 =
+                ::snk::concurrent::futures::thread::_map2<Int, Int, Int>(part_pool6_2, fn,
                 py::iter_list(list<Int>{2, 3}), py::iter_list(list<Int>{4, 5}),
                 Optional<double>{py::nothing}, 1);
-                SNK_KEEP(part_pool5_result_2); SNK_DROP(fn, part_pool5_2); SNK_CHECK_GC(54);
-        Iterator<Int>* generator_2 = part_pool5_result_2;
-                SNK_KEEP(generator_2); SNK_DROP(part_pool5_result_2);
+                SNK_KEEP(part_pool6_result_2); SNK_DROP(fn, part_pool6_2); SNK_CHECK_GC(54);
+        Iterator<Int>* generator_2 = part_pool6_result_2;
+                SNK_KEEP(generator_2); SNK_DROP(part_pool6_result_2);
         SNK_TRY {
             while (generator_2->next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(54);
                 comp_2.append(elt_2);
@@ -543,7 +548,7 @@ void main()
             //         f.done()))
             py::fn<Any(::snk::concurrent::futures::_base::Future<Any>*)> _none1_1 =
                     ::snk::concurrent::futures::thread::_none1<::snk::concurrent::futures::_base::Future<Any>*>(
-                    lambda_closure_6{});
+                    lambda_closure_7{});
             ::snk::concurrent::futures::thread::_done1<Any, Any>(part_pool2_2, _none1_1);
                     SNK_DROP(part_pool2_2); SNK_CHECK(85);
             py::NoneType part_pool2_result_2 = nullptr;
@@ -611,5 +616,7 @@ void lambda_closure_4::trace_fields(py::Tracer&) const {}
 void lambda_closure_5::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_6::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_7::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::thread_pool_calls

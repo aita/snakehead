@@ -292,9 +292,9 @@ void main()
     py::print(tmp_12, tmp_13, tmp_14);  SNK_CHECK_GC(36);
     Iterator<Int>* unpacked37_4 = py::map_iter(map_function_stops::stop, py::iter_list(xs));
             SNK_KEEP(unpacked37_4); SNK_CHECK_GC(37);
-    // L37: a, *b = map(stop, xs)
     list<Int> comp_9;  SNK_KEEP(comp_9);
     Int elt_9;  SNK_KEEP(elt_9);
+    // L37: map(stop, xs)
     Iterator<Int>* generator_12 = unpacked37_4;  SNK_KEEP(generator_12);
     while (generator_12->next(elt_9)) {  SNK_KEEP(elt_9); SNK_GC_POLL(37);
         comp_9.append(elt_9);

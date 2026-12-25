@@ -104,7 +104,8 @@ void main()
             (list<Int>) comp, (D*) d, (Iterator<D*>*) generator_1, (Box<str>*) print_arg0,
             (Box<Box<Int>*>*) print_arg1_2, (Box<std::pair<Int, double>>*) print_arg2_2,
             (Box<Int>*) ns, (Int) sum_of_comp, (Int) elt, (Iterator<Int>*) generator_2,
-            (Int) print_arg1_3, (list<Int>) comp_2, (Int) elt_2, (Iterator<Int>*) generator_3,
+            (Int) print_arg1_3, (list<Int>) comp_2, (Int) elt_2, (Box<Int>*) part_sized,
+            (Iterator<Int>*) part_sized_iter, (Iterator<Int>*) generator_3,
             (Table<str, fn<Int(Int)>>*) fs, (fn<Int(Int)>) _getitem_2, (Int) snk_u_2,
             (Table<str, Int>*) counts, (Table<str, list<Int>>*) lists, (list<Int>) alias,
             (list<Int>) aug_item96_4, (fn<str()>) make, (fn<str(Int)>) convert, (str) snk_u_3,
@@ -198,8 +199,11 @@ void main()
     // L88: print(ns, sum(ns), list(ns))
     list<Int> comp_2;  SNK_KEEP(comp_2);
     Int elt_2;  SNK_KEEP(elt_2);
-    Iterator<Int>* _iter_3 = ns->snk_u_ZuZuiter_Zu();  SNK_CHECK(88);
-    Iterator<Int>* generator_3 = _iter_3;  SNK_KEEP(generator_3);
+    Box<Int>* part_sized = ns;  SNK_KEEP(part_sized);
+    Iterator<Int>* part_sized_iter = part_sized->snk_u_ZuZuiter_Zu();
+            SNK_KEEP(part_sized_iter); SNK_CHECK(88);
+    py::len_result(part_sized->snk_u_ZuZulen_Zu());  SNK_DROP(part_sized); SNK_CHECK_GC(88);
+    Iterator<Int>* generator_3 = part_sized_iter;  SNK_KEEP(generator_3); SNK_DROP(part_sized_iter);
     SNK_TRY {
         while (generator_3->next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(88);
             comp_2.append(elt_2);

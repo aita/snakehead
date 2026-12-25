@@ -10,9 +10,9 @@ class P: heap dataclass
   field y: str
   dataclass eq repr; init(x: int, y: str)
 def show(what: str, d: deque[int]) -> None: may raise ValueError, RecursionError, KeyboardInterrupt, IndexError, KeyError; may allocate
-def mutate(how: int) -> None: may raise ValueError, RuntimeError, RecursionError, KeyboardInterrupt, IndexError, KeyError, OverflowError, UnicodeEncodeError; may allocate
-def errors() -> None: may raise ValueError, IndexError, RuntimeError, UnicodeEncodeError, RecursionError, KeyError, KeyboardInterrupt, OverflowError; may allocate
-def main() -> None: may raise ValueError, IndexError, KeyError, KeyboardInterrupt, RecursionError, OverflowError, RuntimeError, UnicodeEncodeError, StopIteration; may allocate
-def $init() -> None: may raise ValueError, IndexError, KeyError, KeyboardInterrupt, RecursionError, OverflowError, RuntimeError, UnicodeEncodeError, StopIteration; may allocate
-def $start() -> None: may raise ValueError, IndexError, KeyError, KeyboardInterrupt, RecursionError, OverflowError, RuntimeError, UnicodeEncodeError, StopIteration; may allocate
+def mutate(how: int) -> None: may raise OverflowError, ValueError, RuntimeError, RecursionError, KeyboardInterrupt, IndexError, KeyError, UnicodeEncodeError; may allocate
+def errors() -> None: may raise OverflowError, ValueError, IndexError, RuntimeError, UnicodeEncodeError, RecursionError, KeyError, KeyboardInterrupt; may allocate
+def main() -> None: may raise OverflowError, ValueError, IndexError, KeyError, KeyboardInterrupt, RecursionError, RuntimeError, UnicodeEncodeError, StopIteration; may allocate
+def $init() -> None: may raise OverflowError, ValueError, IndexError, KeyError, KeyboardInterrupt, RecursionError, RuntimeError, UnicodeEncodeError, StopIteration; may allocate
+def $start() -> None: may raise OverflowError, ValueError, IndexError, KeyError, KeyboardInterrupt, RecursionError, RuntimeError, UnicodeEncodeError, StopIteration; may allocate
 cpp-interface 73c00353843a0fdeab3354755c641c24

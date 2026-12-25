@@ -20,15 +20,13 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 
 - The module `re` gives CPython 3.14's results, but for these: there is no `FutureWarning` ("Possible nested set")
   and no `DeprecationWarning` (`count` and `maxsplit` by position), as there is no `warnings` module; `\N{NAME}`
-  in a pattern is a `PatternError`; the text is a `str` or a `bytes`, a `bytearray` is a compile-time error; a `pos` or
-  `endpos` past 64 bits (`p.match(s, 10**30)`) counts as the text's end, where CPython raises OverflowError.
+  in a pattern is a `PatternError`; the text is a `str` or a `bytes`, a `bytearray` is a compile-time error.
 
-- An int past 64 bits where CPython raises `OverflowError` for the C integer it does not fit: `itertools.islice()`,
-  `combinations()`, `batched()` and `deque.rotate()` take it as the number it is (a negative one is the `ValueError` of the first three);
+- An int past 64 bits where CPython raises `OverflowError` for the C integer it does not fit:
   `datetime.date()` and `date.fromordinal()`, `hashlib.blake2b(digest_size=...)`, `shake_*().digest()`,
   `pbkdf2_hmac()` and `os.urandom()` of a negative one raise the `ValueError` of a number out of range,
   `struct.unpack_from()` its `struct.error`; and the text of the `OverflowError` of `os.close()`, `os.strerror()`,
-  `os.urandom()` and `pbkdf2_hmac(dklen=...)`, and of the `IndexError` of a deque's index, is another.
+  `os.urandom()` and `pbkdf2_hmac(dklen=...)` is another.
 
 - `(x << n) & m` with a constant mask `m` that is not negative gives 0 for a count so large that CPython
   cannot make `x << n`, which raises there (`(5 << 2**62) & 7`: MemoryError): the shift itself is never made
@@ -169,7 +167,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   `dict(d)` is one), and `isinstance(d, dict)` is not True of it (in dynamic code it is). A `defaultdict` whose factory is
   a function or a lambda shows it as `<function>` in its repr, where CPython shows its name and
   address. An iterator that raised "deque mutated during iteration" (or OrderedDict's) is over: a
-  `next()` after that raises StopIteration, where CPython raises the RuntimeError again.
+  `next()` after that raises StopIteration, where CPython raises the RuntimeError again (an iterator that
+  is no generator makes a `for` over a deque a fifth slower).
 - Reflection (section 6; Reflection): where the member table cannot prove CPython's
   answer, a computed name faults (a class that is not closed, a field that may not be set yet, a
   method's bound method, an InitVar's class default, a dunder name, `setattr` of an unknown name
@@ -194,8 +193,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   the loop. (The negation of the whole condition, with `break` leaving the loop where it holds,
   is left out.)
 - Where a built-in calls the program's code (SPEC.md 8.1 item 32): `max()` and `min()` of an iterator
-  with `key=` take all its elements before the first call of the key; `list(o)` and `sorted(o)` do
-  not call `o.__len__()` for a length hint; `set(d)` hashes the keys again; `print()` makes the
+  with `key=` take all its elements before the first call of the key; `set(d)` hashes the keys again; `print()` makes the
   texts of all its arguments before it writes the first. Each saves a step or an iterator that
   nearly no program can tell from CPython's.
 - `list.sort()` of dynamic code whose key or `__lt__` changes the list may call the program's `__lt__`
@@ -291,9 +289,8 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
   `__add__`, the function's own name.
 - `a += b` whose class's `__add__` returns NotImplemented (it has no `__iadd__`) raises the TypeError of
   `a + b`, "unsupported operand type(s) for +: ...", where CPython's names `+=`.
-- An object of a class that defines `__eq__` and no `__hash__`, under a base class with a `__hash__`, is
-  taken as a dict's key, a set's element and a cached function's argument by the base's `__hash__`,
-  where CPython raises `TypeError` (the class has none).
+- The TypeError of an unhashable object as a dict's key or a set's element says `unhashable type: 'E'`, as PyPy's; CPython 3.14
+  puts `cannot use 'E' as a dict key` before it.
 - A function under `functools.cache` or `lru_cache`: a call with a nan for a `float` parameter is
   counted as a miss and not kept (CPython keeps it, and finds it by the same float object), and a
   nan inside a tuple argument is the `ValueError` it is as any dict's key; an argument's own

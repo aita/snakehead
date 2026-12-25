@@ -1,65 +1,65 @@
 snakehead-sourcemap 1
 file collections.cppm ../../stdlib/collections.py
-62 356 class defaultdict[K, V]:
-139 371 def __init__(self, default_factory: Callable[[], V] | None = None, iterable: Iterable[tuple[K, V]] | None = None, /,
-144 373 self.default_factory = default_factory
-145 374 self._shown = _shown
-146 375 self._in_repr = False
-149 376 self._d: dict[K, V] = {}
-150 377 if iterable is not None:
-154 378 for k, v in iterable:
-158 379 self._d[k] = v
-163 380 if _mapping is not None:
-164 381 self._d.update(_mapping)
-169 383 def _dict(self) -> dict[K, V]:
-171 384 return self._d
-175 386 def _as_dict(self) -> dict[K, V]:
-177 387 return self._d
-181 389 def __len__(self) -> int:
-183 390 return len(self._d)
-187 392 def __iter__(self) -> Iterator[K]:
-191 393 return iter(self._d.keys())
-195 395 def __reversed__(self) -> Iterator[K]:
-199 396 return reversed(self._d.keys())
-203 398 def __contains__(self, key: K, /) -> bool:
-208 399 return key in self._d
-213 401 def __getitem__(self, key: K, /) -> V:
-217 402 factory = self.default_factory
-220 403 if key in self._d or factory is None:
-223 404 return self._d[key]
-227 405 value = factory()
-228 406 self._d[key] = value
-229 407 return value
-233 409 def __setitem__(self, key: K, value: V, /) -> None:
-237 410 self._d[key] = value
-241 412 def __delitem__(self, key: K, /) -> None:
-245 413 del self._d[key]
-249 415 def __repr__(self) -> str:
-255 416 shown = "None" if self.default_factory is None else self._shown
-257 417 if self._in_repr:   # it holds itself, as a value whose repr shows it
-258 418 return f"defaultdict({shown}, {{...}})"
-260 419 self._in_repr = True
-261 420 try:
-263 421 return f"defaultdict({shown}, {self._d!r})"
+62 371 class defaultdict[K, V]:
+139 386 def __init__(self, default_factory: Callable[[], V] | None = None, iterable: Iterable[tuple[K, V]] | None = None, /,
+144 388 self.default_factory = default_factory
+145 389 self._shown = _shown
+146 390 self._in_repr = False
+149 391 self._d: dict[K, V] = {}
+150 392 if iterable is not None:
+154 393 for k, v in iterable:
+158 394 self._d[k] = v
+163 395 if _mapping is not None:
+164 396 self._d.update(_mapping)
+169 398 def _dict(self) -> dict[K, V]:
+171 399 return self._d
+175 401 def _as_dict(self) -> dict[K, V]:
+177 402 return self._d
+181 404 def __len__(self) -> int:
+183 405 return len(self._d)
+187 407 def __iter__(self) -> Iterator[K]:
+191 408 return iter(self._d.keys())
+195 410 def __reversed__(self) -> Iterator[K]:
+199 411 return reversed(self._d.keys())
+203 413 def __contains__(self, key: K, /) -> bool:
+208 414 return key in self._d
+213 416 def __getitem__(self, key: K, /) -> V:
+217 417 factory = self.default_factory
+220 418 if key in self._d or factory is None:
+223 419 return self._d[key]
+227 420 value = factory()
+228 421 self._d[key] = value
+229 422 return value
+233 424 def __setitem__(self, key: K, value: V, /) -> None:
+237 425 self._d[key] = value
+241 427 def __delitem__(self, key: K, /) -> None:
+245 428 del self._d[key]
+249 430 def __repr__(self) -> str:
+255 431 shown = "None" if self.default_factory is None else self._shown
+257 432 if self._in_repr:   # it holds itself, as a value whose repr shows it
+258 433 return f"defaultdict({shown}, {{...}})"
+260 434 self._in_repr = True
+261 435 try:
+263 436 return f"defaultdict({shown}, {self._d!r})"
 l 262 265
-266 423 self._in_repr = False
+266 438 self._in_repr = False
 l 266 267
-268 420 try:
-276 425 def popitem(self) -> tuple[K, V]:
-281 431 return self._d.popitem()
-287 433 def copy(self) -> "defaultdict[K, V]":
-292 435 return defaultdict(self.default_factory, _mapping=self._d, _shown=self._shown)
-300 437 def __copy__(self) -> "defaultdict[K, V]":
-305 439 return self.copy()
-310 441 def __eq__(self, other: object) -> bool:
-312 444 return self._d == other._d
-316 446 def __or__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
-321 447 d = self.copy()
-322 448 d._d.update(value)
-323 449 return d
-327 451 def __ior__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
-331 452 self._d.update(value)
-332 453 return self
+268 435 try:
+276 440 def popitem(self) -> tuple[K, V]:
+281 446 return self._d.popitem()
+287 448 def copy(self) -> "defaultdict[K, V]":
+292 450 return defaultdict(self.default_factory, _mapping=self._d, _shown=self._shown)
+300 452 def __copy__(self) -> "defaultdict[K, V]":
+305 454 return self.copy()
+310 456 def __eq__(self, other: object) -> bool:
+312 459 return self._d == other._d
+316 461 def __or__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
+321 462 d = self.copy()
+322 463 d._d.update(value)
+323 464 return d
+327 466 def __ior__(self, value: dict[K, V], /) -> "defaultdict[K, V]":
+331 467 self._d.update(value)
+332 468 return self
 file collections.impl.cpp ../../stdlib/collections.py
 file dict_reversed.cppm dict_reversed.py
 38 23 c: defaultdict[str, int] = defaultdict(int)

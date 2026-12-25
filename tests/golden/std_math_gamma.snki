@@ -1,0 +1,7 @@
+snakehead-interface 1
+module std_math_gamma (std_math_gamma.py)
+imports math
+def main() -> None: may raise ValueError, UnicodeEncodeError, RecursionError, OverflowError, KeyboardInterrupt; may allocate
+def $init() -> None: may raise ValueError, UnicodeEncodeError, RecursionError, OverflowError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise ValueError, UnicodeEncodeError, RecursionError, OverflowError, KeyboardInterrupt; may allocate
+cpp-interface 8a74b11603e344cab823b41ef9e92247

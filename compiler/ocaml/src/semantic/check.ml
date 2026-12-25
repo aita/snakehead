@@ -4809,7 +4809,15 @@ and call_builtin_fn_ fs loc n args kws =
   | "enumerate" -> builtin_enumerate fs loc args kws
   | "frozenset" -> builtin_frozenset fs loc args kws
   | "list" when kws = [] && (match args with [ a ] -> iterator_arg fs a | _ -> false) ->
-    check_expr fs (as_list_arg fs (List.hd args))
+    check_expr fs (as_list_arg fs (sized fs (List.hd args)))
+  (* (a name that no program has: [sized]) *)
+  | "iter and len" ->
+    let hold what e = hold_hidden fs loc what loc e in
+    let x, first = hold "sized" (check_expr fs (List.hd args)) in
+    let o = mk (Local x) x.vty loc in
+    let it, second = hold "sized_iter" (fst (iter_source fs o)) in
+    let c = match x.vty with TClass c -> c | _ -> assert false in
+    mk (Comp ([ first; second; mk_stmt (ExprStmt (dunder_len fs loc o c)) loc ], it)) it.vty loc
   | "set" when kws = [] && (match args with [ a ] -> iterator_arg fs a | _ -> false) -> (
     match (as_list_arg fs (List.hd args)).desc with
     | A.ListComp (x, gens) -> comp_of fs loc `Set [ x ] gens
@@ -5906,9 +5914,21 @@ and order_lambda (loc : A.loc) op =
 and order_fn fs (loc : A.loc) (t : ty) op = check_expr fs ~expected:(TFunc ([ t; t ], TBool)) (order_lambda loc op)
 
 and builtin_sorted fs loc args kws =
-  match args with
+  match List.map (sized fs) args with
   | [ a ] when kws <> [] -> taken_after fs loc a (List.map (fun (k : A.keyword) -> k.value) kws) (fun a -> sorted_of fs loc [ a ] kws)
-  | _ -> sorted_of fs loc (List.map (as_list_arg fs) args) kws
+  | args -> sorted_of fs loc (List.map (as_list_arg fs) args) kws
+
+(* The argument of list() and sorted(): of an object of the program's with an __iter__ and a __len__, CPython takes the
+   iterator and then asks for the length, to make room *)
+and sized fs (e : A.expr) =
+  let asks (t : ty) = match t with
+    | TClass c when not (Dunders.trusted c) ->
+      let own n = match find_method c n with Some m -> m.mcls.chost = None && not (Dunders.trusted m.mcls) | None -> false in
+      own "__iter__" && own "__len__"
+    | _ -> false in
+  if Dunders.may_iterate ~builtin:(builtin_name fs) e && asks (check_expr fs e).ty then
+    A.mk (A.Call (A.mk (A.Name (Hidden.builtin "iter and len")) e.loc, [ e ], [])) e.loc
+  else e
 
 and sorted_of fs loc args kws =
   match List.map as_seq_keys (simple_args fs loc "sorted" args [] 1) with
@@ -13570,6 +13590,7 @@ and items_taken fs (x : expr) : expr =
    map(), filter() or a generator function, or a local holding an iterator; and a range(...),
    whose values the comprehension takes as a loop over it does *)
 and iterator_arg fs (e : A.expr) =
+  (match e.desc with A.Call ({ desc = A.Name n; _ }, _, _) -> n = Hidden.builtin "iter and len" | _ -> false) ||
   (Dunders.may_iterate ~builtin:(builtin_name fs) e
    && (match (check_expr fs e).ty with
        | TIter _ | TGen _ -> true
@@ -14054,7 +14075,8 @@ and assign_starred fs loc (names : A.expr list) (value : A.expr) =
   Hashtbl.replace fs.local_names whole ();
   let v = a_name whole value.loc in
   let set x = check_stmt fs { A.s = A.Assign ([ v ], x); sloc = loc } in
-  let as_list (x : A.expr) = a_call (Hidden.builtin "list") [ x ] x.loc in
+  let as_list (x : A.expr) =   (* (not list(): that asks an object for its length) *)
+    if iterator_arg fs x then as_list_arg fs x else a_call (Hidden.builtin "list") [ x ] x.loc in
   let ty () = (Option.get (lookup_local fs whole)).vty in
   let first = match value.desc with
     | A.Call ({ desc = A.Name "range"; _ }, _, _) when builtin_name fs "range" -> set (as_list value)

@@ -4,6 +4,7 @@ Num.__hash__: noraise; noalloc
 Num.$eq_object: may raise TypeError, AttributeError; may allocate: line 10 calls convert, which allocates a Num object (it escapes: returned at line 63) (line 63)
 Sub.__eq__: may raise TypeError, AttributeError; may allocate: line 25 calls Num.__eq__, which calls convert, which allocates a Num object (it escapes: returned at line 63) (line 63)
 Sub.$eq_object: may raise TypeError, AttributeError; may allocate: line 25 calls Num.$eq_object, which calls convert, which allocates a Num object (it escapes: returned at line 63) (line 63)
+Sub.__hash__: may raise TypeError; noalloc
 Text.__init__: noraise; noalloc
 Text.__eq__: noraise; noalloc
 Text.$eq_object: may raise TypeError, AttributeError; may allocate: line 39 allocates a str

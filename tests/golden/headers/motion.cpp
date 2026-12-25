@@ -1183,9 +1183,9 @@ void unpacking()
     vectors::Cell* c = unpacked198_3;  SNK_KEEP(c);
     py::print(a->row, b->row, c->row);  SNK_CHECK_GC(199);
     vectors::Row* unpacked200_4 = row;  SNK_KEEP(unpacked200_4);
-    // L200: first, *rest = row
     list<vectors::Cell*> comp_2;  SNK_KEEP(comp_2);
     vectors::Row* container200_19 = unpacked200_4;  SNK_KEEP(container200_19);
+    // L200: row
     Int index200_19_from_1 = Int(0);  SNK_KEEP(index200_19_from_1);
     Int index200_19_to_1 = py::int_constant<std::int64_t{9223372036854775807}>();
             SNK_KEEP(index200_19_to_1);
@@ -1202,6 +1202,7 @@ void unpacking()
         for (; index200_19_range_1.next(index200_19_big_1); ) {
                     SNK_KEEP(index200_19_big_1); SNK_KEEP_MOVED(index200_19_range_1);
                     SNK_GC_POLL(200);
+            // L200: row
             std::int64_t _len_1 = py::host_call(
                     [](vectors::Row* o, auto... a) { return o->len(a...); }, container200_19);
                     SNK_CHECK(200);
@@ -1217,6 +1218,7 @@ void unpacking()
     } else {
         for (std::int64_t index200_19 = index200_19_a_1; index200_19 < index200_19_b_1;
                 index200_19++) {  SNK_GC_POLL(200);
+            // L200: row
             std::int64_t _len_2 = py::host_call(
                     [](vectors::Row* o, auto... a) { return o->len(a...); }, container200_19);
                     SNK_CHECK(200);

@@ -169,23 +169,23 @@ f 925 979 178 numbers
 1158 198 a, b, c = row
 1184 199 print(a.row, b.row, c.row)
 1185 200 first, *rest = row
-1243 201 print(first.col, len(rest))
-1246 202 for n in (2, 5):
-1249 203 row.resize(n)
-1251 204 try:
-1252 205 a, b, c = row
-l 1252 1282
-1284 207 print("ValueError:", e)
-l 1283 1286
-1290 208 print(c.row, list(Vec(5.0, 6.0)), len(Vec()), 6.0 in Vec(5.0, 6.0))
-f 983 1399 186 unpacking
-1402 211 def main() -> None:
-1406 212 arithmetic()
-1407 213 in_place()
-1408 214 equality()
-1409 215 numbers()
-1410 216 unpacking()
-1411 217 tracks()
-1412 218 heading()
-1413 219 mixed()
-f 1403 1414 211 main
+1245 201 print(first.col, len(rest))
+1248 202 for n in (2, 5):
+1251 203 row.resize(n)
+1253 204 try:
+1254 205 a, b, c = row
+l 1254 1284
+1286 207 print("ValueError:", e)
+l 1285 1288
+1292 208 print(c.row, list(Vec(5.0, 6.0)), len(Vec()), 6.0 in Vec(5.0, 6.0))
+f 983 1401 186 unpacking
+1404 211 def main() -> None:
+1408 212 arithmetic()
+1409 213 in_place()
+1410 214 equality()
+1411 215 numbers()
+1412 216 unpacking()
+1413 217 tracks()
+1414 218 heading()
+1415 219 mixed()
+f 1405 1416 211 main

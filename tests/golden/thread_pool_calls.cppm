@@ -136,8 +136,15 @@ struct lambda_closure_5 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L85: lambda f:
+// L54: lambda a, b:
 struct lambda_closure_6 {
+    Int operator()(Int a, Int b);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L85: lambda f:
+struct lambda_closure_7 {
     void operator()(::snk::concurrent::futures::_base::Future<Any>* f);
 
     void trace_fields(py::Tracer&) const;

@@ -1601,6 +1601,28 @@ let no_declared_twice (cls : cls) =
               n what cls.cname (match field_owner b n with Some o -> o.cname | None -> b.cname)
           | _ -> ()) bound) above
 
+(* A class that writes an __eq__ and no __hash__ has none, though a class above it has one (CPython sets its
+   __hash__ to None): it gets one that says so. *)
+let with_no_hash (cls : cls) (c : A.classdef) =
+  let defines n = List.find_opt (fun (s : A.stmt) -> match s.s with
+      | A.FunctionDef f -> f.fname = n
+      | A.Assign (ts, _) -> List.exists (fun (t : A.expr) -> t.desc = A.Name n) ts
+      | _ -> false) c.cbody in
+  let above = match Option.bind cls.base (fun b -> find_method b "__hash__") with
+    | Some m -> m.mcls.chost = None && not m.mcls.cbuiltin
+    | None -> false in
+  match defines "__eq__", defines "__hash__" with
+  | Some { s = A.FunctionDef eq; sloc }, None when above && cls.ckind = CKPlain && not cls.dhash && not (dynamic_now ()) -> (
+    match eq.fargs.posonlyargs @ eq.fargs.args with
+    | self :: _ :: _ ->
+      let e d = A.mk d sloc and st d = { A.s = d; sloc } in
+      let raised = e (A.Call (e (A.Name (Hidden.builtin "TypeError")), [ e (A.Constant (A.Str (Printf.sprintf "unhashable type: '%s'" c.cname))) ], [])) in
+      let fargs = { eq.fargs with posonlyargs = []; args = [ { self with annotation = None } ] } in
+      let hash = st (A.FunctionDef { eq with fname = "__hash__"; fargs; returns = Some (e (A.Name "int")); body = [ st (A.Raise (Some raised, None)) ]; decorators = [] }) in
+      { c with cbody = c.cbody @ [ hash ] }
+    | _ -> c)
+  | _ -> c
+
 (* A class's members: dataclass fields (with their InitVars and KW_ONLY), ClassVars, and
    methods (their signatures), with its generic type parameters in scope; then what a
    dataclass and a subclass's __init__ need. Gives the generator methods (declare_method). *)
@@ -1610,6 +1632,7 @@ let class_members menv ~const (cls, (c : A.classdef), (_ : A.stmt)) =
   fctx.type_bounds <- type_param_bounds menv cls.tparams;
   Fun.protect ~finally:(fun () -> fctx.type_vars <- []; fctx.type_bounds <- []; fctx.cls <- None) @@ fun () ->
   if cls.ckind = CKProtocol && cls.tparams <> [] then error cls.cloc "a generic Protocol is not supported yet";
+  let c = with_no_hash cls c in
   let own = ref [] and kw_marker = ref false in
   let class_kw = List.memq cls !dc_kw_only in
   let gens = List.concat (List.mapi (fun i (s : A.stmt) ->

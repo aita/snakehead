@@ -42,3 +42,37 @@ module;
 module collections;
 
 import snakehead;
+
+namespace snk::collections {
+
+namespace py = snakehead;
+using py::IndexError, py::Int, py::OverflowError, py::str;
+
+// L37: def _size(n: int) -> int:
+// n, which a C integer holds (a Py_ssize_t)
+Int _size(Int n)
+{
+    SNK_LIB_FRAME(Int);
+
+    if (!((-std::int64_t{9223372036854775807} - 1) <= n &&
+            n <= std::int64_t{9223372036854775807})) {
+        // L40: raise OverflowError("Python int too large to convert to C ssize_t")
+        SNK_RAISE(py::exception_with<OverflowError>(
+                py::box(str("Python int too large to convert to C ssize_t"))), 40);
+    }
+    return n;
+}
+
+// L44: def _bad_index(i: int) -> IndexError:
+SNK_SMALL IndexError* _bad_index(Int i)
+{
+    SNK_ROOTS_IN(py::ctx(), i);
+
+    bool fits = (-std::int64_t{9223372036854775807} - 1) <= i &&
+            i <= std::int64_t{9223372036854775807};  SNK_DROP(i);
+    return py::exception_with<IndexError>(
+            py::box(fits ? str("deque index out of range")
+            : str("cannot fit 'int' into an index-sized integer")));
+}
+
+}  // namespace snk::collections
