@@ -727,6 +727,13 @@ bool crowded() noexcept
         }
     return free < all / 8;
 }
+#elif defined(SNAKEHEAD_MCU)
+/* On a board whose port has more memory: whether the last collection left less than a quarter free. With more the next one is
+   further off, and an allocation is less likely to need a compaction. */
+bool crowded() noexcept
+{
+    return port.more != nullptr && narenas != max_arenas && fig.arena_bytes - fig.live_bytes < fig.arena_bytes / 4;
+}
 #endif
 
 /* -- marking ----------------------------------------------------------------- */
@@ -804,13 +811,13 @@ void mark_word(std::uintptr_t p) noexcept
         overflowed(*A, s);
 }
 
-/* mark_word() of a field that refers to an object, where it is quick to say: in the only arena,
+/* mark_word() of a field that refers to an object, where it is quick to say: in the first arena,
  * in the granule its block starts at (a header after a vtable is in the same one). It pins
  * nothing. False: mark_word() is to say. */
 SNAKEHEAD_GC_INLINE bool mark_reference(std::uintptr_t p) noexcept
 {
     Arena &a = arenas[0];
-    if (narenas != 1 || p < arenas_lo || p >= arenas_hi)
+    if (p < reinterpret_cast<std::uintptr_t>(a.lo) || p >= reinterpret_cast<std::uintptr_t>(a.hi))
         return false;
     const std::uint32_t g = static_cast<std::uint32_t>((p - reinterpret_cast<std::uintptr_t>(a.lo)) / gran);
     const std::uint32_t w = g >> 5, bit = 1u << (g & 31);
@@ -2079,7 +2086,7 @@ Status mini_allocate(Heap &h, std::size_t bytes, void **out) noexcept
         if (p == nullptr)
 #endif
         collect_locked();
-#if defined(SNAKEHEAD_GC_MINI_HOST_GROW)
+#if defined(SNAKEHEAD_GC_MINI_HOST_GROW) || defined(SNAKEHEAD_MCU)
         if (!large && crowded())
             grow(n, large);
 #endif
@@ -2453,6 +2460,10 @@ Status collect_step() noexcept
     if (detail::current->state.sweeping) {
         sweep_some(test_mode ? 1 : SNAKEHEAD_GC_MINI_STEP_RUNS * steps_due());
     } else if (!s.marking) {
+#if defined(SNAKEHEAD_MCU)
+        if (crowded())
+            grow(min_gran, false);
+#endif
         /* the mark begins: from the roots, which its end reads again */
         live_objects = 0;
         work_done = 0;

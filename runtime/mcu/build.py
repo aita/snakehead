@@ -76,8 +76,10 @@ def bare_setup(board: str, arena: int | None, measure: bool, stats: bool, vm: bo
         prefix = "mipsel-none-elf-"
         default_arena = (384 if vm else 512) * 1024
         sources = [bdir / "start.s", bdir / "board.c"]
-    # (its own arena and a large one: these ports give the collector no more)
+    # (its own arena and one more: what the C heap leaves, bare/snakehead_bare.cpp)
     defines = [f"-DSNAKEHEAD_GC_MINI_ARENA={arena or default_arena}u", "-DSNAKEHEAD_GC_MINI_ARENAS=2u"]
+    if arena:
+        defines.append("-DSNAKEHEAD_BARE_KEEP_HEAP")   # (the collector takes none of the C heap's either)
     if measure:
         defines.append("-DSNAKEHEAD_GC_MINI_MEASURE")
     return {
@@ -222,7 +224,8 @@ def main() -> int:
     ap.add_argument("--board", default="qemu-mps2")
     ap.add_argument("-o", "--out", default=None)
     ap.add_argument("--run", action="store_true")
-    ap.add_argument("--arena", type=int, default=None, help="the collector's arena in bytes")
+    ap.add_argument("--arena", type=int, default=None, help="the collector's arena in bytes (default: the board's; without the option a "
+                    "board without FreeRTOS adds what the C heap leaves, when that arena is full by three quarters)")
     ap.add_argument("--gc-measure", action="store_true",
                     help="build the collector's measurement of what moving objects would gain (docs/design/moving_gc.md)")
     ap.add_argument("--int", choices=["big", "native", "64", "32"], default=None,

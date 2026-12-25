@@ -49,7 +49,10 @@ In `runtime/mcu/`:
 KiB of code: the collector in ARM code, `memcpy` and `memset`, and the compiler's helpers for
 64-bit multiplication, 32-bit division, floats and bit scans. The slow RAM holds the arena (208
 KiB, `--arena`) and the C heap. The VM's tables and registers are in the slow RAM too, with an
-arena of 160 KiB, since its loader takes some 35 KiB of C heap. Its dispatch loop stays in the
+arena of 160 KiB, since its loader takes some 35 KiB of C heap. What the C heap has not taken is not idle: when a collection
+leaves less than a quarter of the arena free, all but 12 KiB of it becomes a second arena (`more_arena` in `bare/snakehead_bare.cpp`; not with
+`--arena`, which says the size). `bench/frames.py` with 5,600 objects then has 230 KB instead of 198 and 3 collections instead of 8, its mean frame 1.8 ms instead of 3.2; on
+the VM, 212 KB instead of 152, 4,600 objects fit where 4,000 ended for want of memory. Its dispatch loop stays in the
 cartridge (`--hot-sram off`): it is larger than the fast RAM left.
 
 **What the emulators need.** No console's ROM is used. mGBA has a replacement of its own. OpenBIOS
