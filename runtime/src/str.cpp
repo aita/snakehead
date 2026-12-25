@@ -228,14 +228,53 @@ struct Literal {
 };
 constexpr std::size_t literal_slots = 8192, literal_near = 64;
 constinit std::atomic<Literal*> literals[literal_slots] = {};
+
+std::size_t literal_slot(const char* text)
+{
+    const auto address = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(text));
+    return static_cast<std::size_t>((address * 0x9E3779B97F4A7C15u) >> 51);
+}
+// Whether n > 2 bytes are the same: a literal's few, without a call
+bool same_bytes(const char* a, const char* b, std::size_t n)
+{
+    const auto differ = [&]<class W>(W, std::size_t at) {
+        W x, y;
+        std::memcpy(&x, a + at, sizeof(W));
+        std::memcpy(&y, b + at, sizeof(W));
+        return x != y;
+    };
+    if (n > 32) [[unlikely]]
+        return std::memcmp(a, b, n) == 0;
+    if (n >= 8) {
+        for (std::size_t i = 0; i + 8 < n; i += 8)
+            if (differ(std::uint64_t{}, i))
+                return false;
+        return !differ(std::uint64_t{}, n - 8);
+    }
+    if (n >= 4)
+        return !differ(std::uint32_t{}, 0) && !differ(std::uint32_t{}, n - 4);
+    return !differ(std::uint16_t{}, 0) && !differ(std::uint16_t{}, n - 2);
+}
+#if defined(__clang__) || defined(__GNUC__)
+[[gnu::noinline]]
+#endif
+str make_literal(const char* text, std::size_t n);
 }  // namespace
 
 str str::of_literal(const char* text, std::size_t n)
 {
-    if (n < 2)
+    if (n < 2) [[unlikely]]
         return str(std::string_view(text));   // (one ASCII character, or none, is static already)
-    const auto address = static_cast<std::uint64_t>(reinterpret_cast<std::uintptr_t>(text));
-    const auto first = static_cast<std::size_t>((address * 0x9E3779B97F4A7C15u) >> 51);
+    if (Literal* const l = literals[literal_slot(text)].load(std::memory_order_acquire); l != nullptr && l->address == text && l->o.size == n && same_bytes(l->o.data(), text, n + 1)) [[likely]]
+        return of_object(&l->o);
+    return make_literal(text, n);
+}
+
+namespace {
+// ... of one that is not made yet, or not in the first place it looks at
+str make_literal(const char* text, std::size_t n)
+{
+    const std::size_t first = literal_slot(text);
     for (std::size_t k = 0; k < literal_near; ++k) {
         std::atomic<Literal*>& slot = literals[(first + k) % literal_slots];
         Literal* l = slot.load(std::memory_order_acquire);
@@ -250,17 +289,18 @@ str str::of_literal(const char* text, std::size_t n)
             made->o.set_text(n, code_points(t));
             std::memcpy(made->o.data(), text, n + 1);
             if (slot.compare_exchange_strong(l, made, std::memory_order_acq_rel, std::memory_order_acquire))
-                return of_object(&made->o);
+                return str::of_object(&made->o);
             std::free(cell);   // another thread's is there now
         }
         if (l->address != text)
             continue;
         if (l->o.size == n && std::memcmp(l->o.data(), text, n + 1) == 0)
-            return of_object(&l->o);
+            return str::of_object(&l->o);
         break;   // (an array that has changed: no literal)
     }
     return str(std::string_view(text));
 }
+}  // namespace
 #endif
 
 namespace {
