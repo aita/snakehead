@@ -14,6 +14,7 @@ A figure is the milliseconds of one call, the fastest of all. A run is a process
 program for --seconds, after a run of three calls that says how many fit; the engines take turns.
 --before measures a second checkout of Snakehead in the same turns. A program that does not build,
 fails or gives another result than CPython has a word in the table and the reason below it.
+`no-bigint` is Snakehead with --no-bigint (ints of 64 bits that wrap), `VM with JIT` and `VM` the register VM.
 """
 from __future__ import annotations
 
@@ -78,7 +79,7 @@ def main():
 if __name__ == "__main__":
     main()
 """
-ENGINES = ["Snakehead", "before", "PyPy", "CPython"]
+ENGINES = ["Snakehead", "before", "no-bigint", "VM with JIT", "VM", "PyPy", "CPython"]
 LINE = re.compile(r"^(\d+\.\d{9}) (.*)$", re.M)
 TIMEOUT = 300
 
@@ -92,9 +93,9 @@ class Failed(Exception):
         self.why = why
 
 
-def run(cmd: list[str], word: str) -> str:
+def run(cmd: list[str], word: str, engine: str = "") -> str:
     try:
-        r = subprocess.run(cmd, capture_output=True, text=True, errors="replace", cwd=ROOT, timeout=TIMEOUT)
+        r = subprocess.run(cmd, capture_output=True, text=True, errors="replace", cwd=ROOT, timeout=TIMEOUT, env=fetch.environment(engine))
     except subprocess.TimeoutExpired:
         raise Failed("too slow", f"more than {TIMEOUT} s") from None
     if r.returncode != 0:
@@ -124,9 +125,9 @@ def source(name: str) -> Path:
     return path
 
 
-def call(command: list[str], count: int) -> tuple[list[float], list[str]]:
+def call(command: list[str], count: int, engine: str = "") -> tuple[list[float], list[str]]:
     """The milliseconds and the results of each call, in a process of their own."""
-    found = LINE.findall(run([*command, str(count)], "fails"))
+    found = LINE.findall(run([*command, str(count)], "fails", engine))
     if len(found) != count:
         raise Failed("fails", "it printed no times")
     return [float(s) * 1000 for s, _ in found], [r for _, r in found]
@@ -142,9 +143,9 @@ def main() -> int:
     ap.add_argument("--tree", type=Path, default=ROOT, help="the checkout of Snakehead to measure (default: this one)")
     ap.add_argument("--before", type=Path, help="another checkout, measured in the same turns")
     a = ap.parse_args()
-    trees = {"Snakehead": a.tree, "before": a.before}
     engines = [e for e in a.engines if (e != "before" or a.before) and (e != "PyPy" or fetch.pypy())]
-    builds = {e: fetch.snakehead(t) for e, t in trees.items() if e in engines and t}
+    trees = {e: a.before if e == "before" else a.tree for e in engines if e in fetch.WAYS}
+    builds = {e: fetch.Snakehead(t, e) for e, t in trees.items()}
     cells = [(n, e) for n in a.only for e in engines]
     failed: dict[tuple[str, str], Failed] = {}
     commands: dict[tuple[str, str], list[str]] = {}
@@ -154,10 +155,10 @@ def main() -> int:
     def prepare(cell: tuple[str, str]) -> None:
         name, engine = cell
         if engine in builds:
-            out = OUT / engine / name
+            out = OUT / engine.lower().replace(" ", "-") / name
             try:
-                run([*builds[engine], str(sources[name]), "--dynamic", "-o", str(out)], "does not build")
-                commands[cell] = [str(next(out.glob(f"*-release/{name}.exe")))]
+                run(builds[engine].build(sources[name], out, "--dynamic"), "does not build")
+                commands[cell] = builds[engine].command(sources[name], out)
             except Failed as problem:
                 failed[cell] = problem
         else:
@@ -171,19 +172,20 @@ def main() -> int:
             if (n, e) in failed:
                 continue
             try:
-                times, results = call(commands[n, e], 3)
+                times, results = call(commands[n, e], 3, e)
                 if results != expected:
-                    raise Failed("wrong result", f"{results}, not {expected}")
+                    raise Failed("needs big ints" if e == "no-bigint" else "wrong result", f"{results}, not {expected}")
                 best[n, e] = min(times)
             except Failed as problem:
                 failed[n, e] = problem
     for _ in range(a.runs):
         for c in cells:
             if c not in failed:
-                best[c] = min([best[c], *call(commands[c], max(3, int(a.seconds * 1000 / best[c])))[0]])
+                best[c] = min([best[c], *call(commands[c], max(3, int(a.seconds * 1000 / best[c])), c[1])[0]])
 
-    for e in builds:
-        print(f"{e}: {fetch.version(trees[e] or ROOT)}. ", end="")
+    for e in ("Snakehead", "before"):
+        if e in trees:
+            print(f"{e}: {fetch.version(trees[e])}. ", end="")
     print(f"{fetch.machine()}. pyperformance {COMMIT[:12]}. Milliseconds a call, the fastest.\n")
     ratios = [("Snakehead", other) for other in ("PyPy", "before") if {"Snakehead", other} <= set(engines)]
     head = ["program", *engines, *(f"{x} / {y}" for x, y in ratios)]
@@ -200,7 +202,7 @@ def main() -> int:
         print(f"\n{n}, {e}: {f.word}: {f.why}")
     if a.json:
         a.json.write_text(json.dumps({
-            "machine": fetch.machine(), "versions": {e: fetch.version(trees[e] or ROOT) for e in builds}, "commit": COMMIT,
+            "machine": fetch.machine(), "versions": {e: fetch.version(t) for e, t in trees.items()}, "commit": COMMIT,
             "ms": {n: {e: best[n, e] for e in engines if (n, e) not in failed} for n in a.only},
             "failed": {n: {e: failed[n, e].why for e in engines if (n, e) in failed} for n in a.only},
         }, indent=1) + "\n")

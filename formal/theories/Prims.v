@@ -149,7 +149,8 @@ Definition same_nan (a b : value) : bool :=
   end.
 
 (** [a == b]. The items of a tuple, a list, a set and a dict are the same nan or equal; the fields of a
-    NamedTuple too, a dataclass's equal alone (its generated [__eq__] asks [==] of each). *)
+    NamedTuple too, and of a dataclass held by value, which has nothing else to be told by; another
+    dataclass's are equal alone (its generated [__eq__] asks [==] of each). *)
 Fixpoint veq (p : program) (d : nat) (h : heap) (a b : value) {struct d} : bool :=
   match d with
   | O => false
@@ -206,46 +207,28 @@ Definition veqd (p : program) (h : heap) (a b : value) : bool := veq p depth h a
     lookup and a set ask. *)
 Definition vsame (p : program) (h : heap) (a b : value) : bool := same_nan a b || veqd p h a b.
 
-(** [==] as the order of tuples asks it: a nan equals nothing there, itself included (row 8), in a
-    tuple of a tuple too; a list or an object in the tuple is compared by its own [==]. *)
-Fixpoint tuple_eq (p : program) (d : nat) (h : heap) (a b : value) {struct d} : bool :=
-  match d with
-  | O => false
-  | S d' =>
-    let fix eqs (xs ys : list value) : bool :=
-        match xs, ys with
-        | [], [] => true
-        | x :: xs', y :: ys' => tuple_eq p d' h x y && eqs xs' ys'
-        | _, _ => false
-        end in
-    match a, b with VTuple xs, VTuple ys => eqs xs ys | _, _ => veq p d h a b end
-  end.
-
-(** [==] as the order of lists asks it, of their items *)
-Definition item_eq (p : program) (d : nat) (h : heap) (a b : value) : bool := same_nan a b || veq p d h a b.
-
 (** [a < b] (and the other orderings) of two values, as CPython's: [None] when they do not
     compare (a [TypeError]). *)
 Fixpoint vcmp (p : program) (d : nat) (h : heap) (a b : value) {struct d} : option comparison :=
   match d with
   | O => None
   | S d' =>
-    let fix cmps (eq : value -> value -> bool) (xs ys : list value) : option comparison :=
+    let fix cmps (xs ys : list value) : option comparison :=
         match xs, ys with
         | [], [] => Some Datatypes.Eq
         | [], _ => Some Datatypes.Lt
         | _, [] => Some Datatypes.Gt
-        | x :: xs', y :: ys' => if eq x y then cmps eq xs' ys' else vcmp p d' h x y
+        | x :: xs', y :: ys' => if same_nan x y || veq p d' h x y then cmps xs' ys' else vcmp p d' h x y
         end in
     match bytes_of h a, bytes_of h b with
     | Some x, Some y => Some (str_cmp x y)
     | _, _ =>
     match a, b with
     | VStr x, VStr y => Some (str_cmp x y)
-    | VTuple xs, VTuple ys => cmps (tuple_eq p d' h) xs ys
+    | VTuple xs, VTuple ys => cmps xs ys
     | VRef l, VRef m =>
       match oget h l, oget h m with
-      | Some (OList _, xs), Some (OList _, ys) => cmps (item_eq p d' h) xs ys
+      | Some (OList _, xs), Some (OList _, ys) => cmps xs ys
       | _, _ => None
       end
     | _, _ =>
@@ -319,14 +302,14 @@ Fixpoint too_deep (p : program) (d : nat) (h : heap) (v : value) {struct d} : bo
 
 (** CPython's ordering [a op b]: tuples and lists at their first unequal items (by [op] there),
     else by their lengths; with a float, a nan makes it false; [None] for values it cannot order
-    (TypeError). In tuples a nan equals nothing ([tuple_eq]), in lists it is the same as a nan ([item_eq]). *)
+    (TypeError). An item that is the same nan is passed over, as [==] of the two takes it. *)
 Fixpoint vord (p : program) (d : nat) (h : heap) (op : cmpop) (a b : value) {struct d} : option bool :=
   match d with
   | O => None
   | S d' =>
-    let fix seq (eq : value -> value -> bool) (xs ys : list value) : option bool :=
+    let fix seq (xs ys : list value) : option bool :=
         match xs, ys with
-        | x :: xs', y :: ys' => if eq x y then seq eq xs' ys' else vord p d' h op x y
+        | x :: xs', y :: ys' => if same_nan x y || veq p d' h x y then seq xs' ys' else vord p d' h op x y
         | _, _ => Some (cmp_holds op (Nat.compare (length xs) (length ys)))
         end in
     let scalar :=
@@ -343,10 +326,10 @@ Fixpoint vord (p : program) (d : nat) (h : heap) (op : cmpop) (a b : value) {str
           end
         end in
     match a, b with
-    | VTuple xs, VTuple ys => seq (tuple_eq p d' h) xs ys
+    | VTuple xs, VTuple ys => seq xs ys
     | VRef l, VRef m =>
       match oget h l, oget h m with
-      | Some (OList _, xs), Some (OList _, ys) => seq (item_eq p d' h) xs ys
+      | Some (OList _, xs), Some (OList _, ys) => seq xs ys
       | _, _ => scalar
       end
     | _, _ => scalar
