@@ -52,12 +52,12 @@ The contract is there, and the replay holds: B, C and D can be ported apart, onc
 
 | Piece | What |
 |---|---|
-| `compiler/python/check_state.py` | `ProgramState`, `ModuleState`, `BodyState`, `Report`, `Options`, and what a module's name is bound to. Objects given as arguments, no module's variable: two bodies can be checked beside each other |
-| `compiler/python/check_knot.py` | `Knot`: the questions the parts ask one another. A part's functions take it first |
-| `compiler/python/check_replay.py`, `hir_same.py`, `run_replay.py` | the knot that answers as the compiler did; two pieces of HIR but for their numbering; the count of *same*, *not ported* and *differs* |
+| `compiler/python/semantic/check_state.py` | `ProgramState`, `ModuleState`, `BodyState`, `Report`, `Options`, and what a module's name is bound to. Objects given as arguments, no module's variable: two bodies can be checked beside each other |
+| `compiler/python/semantic/check_knot.py` | `Knot`: the questions the parts ask one another. A part's functions take it first |
+| `compiler/python/semantic/check_replay.py`, `hir_same.py`, `run_replay.py` | the knot that answers as the compiler did; two pieces of HIR but for their numbering; the count of *same*, *not ported* and *differs* |
 | `compiler/ocaml/src/semantic/crossing.ml` | where `check.ml` asks: seven of its functions pass through it. Nothing listens in the compiler |
 | `compiler/ocaml/tests/crossings` | the test's program that listens and writes the files ([checker-replay.md](checker-replay.md)) |
-| `compiler/python/check_match.py` | the trial: `check_match`, 566 lines of OCaml |
+| `compiler/python/semantic/check_match.py` | the trial: `check_match`, 566 lines of OCaml |
 
 - **On `match`:** `tests/checker_replay_test.py`, 2,852 questions of 188 programs, 57 of them errors with their text and place; 30,242 questions of the part to
   the others. All the same, under CPython and compiled.
@@ -75,7 +75,7 @@ The contract is there, and the replay holds: B, C and D can be ported apart, onc
   by one of the seven where that is the same. `match` calls none of the 61.
 - **How many at once.** A, C, D, B and E's `cdef` wait for nothing of one another: five. D is the largest and falls in two by its functions (calls and methods; built-ins and
   reflection), so six. F waits for B and D. `check_state.py`, `check_knot.py`, `crossing.ml` and `crossings.ml` are common: a change to them is a commit of its own.
-- **What it costs the compiler:** nothing that shows. With nothing listening a marked function tests one reference: `snakehead check` of `compiler/python/vmgen.py` took 1.52 s before and 1.49 s after, of
+- **What it costs the compiler:** nothing that shows. With nothing listening a marked function tests one reference: `snakehead check` of `compiler/python/vm/vmgen.py` took 1.52 s before and 1.49 s after, of
   `run_replay.py` 1.02 s and 1.00 s (the best of 12 runs, user time).
 - **Texts of errors:** each is written once, in the function of the rule. A part that needs a rule of another asks the knot or calls the leaf (`type_ops`), and so has no wording of it.
 

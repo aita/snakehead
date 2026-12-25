@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
-"""The port of the checker's parts that depend on nothing else of it (compiler/python/folding.py: constant int expressions, and
-compiler/python/ranges.py: the operations on ranges; range_walk.py: the range of every int of a function; format_parse.py: the languages of str.format, % and format specs; jobs_check.py: what a
+"""The port of the checker's parts that depend on nothing else of it (compiler/python/hir/folding.py: constant int expressions, and
+compiler/python/semantic/ranges.py: the operations on ranges; range_walk.py: the range of every int of a function; format_parse.py: the languages of str.format, % and format specs; jobs_check.py: what a
 job may reach; type_ops.py: operations on types) against the OCaml ones (compiler/ocaml/src/semantic/types.ml, ranges.ml, format_parse.ml, jobs_check.ml): the answers to the
 questions made here, every operation on the edges of a word and of the tracked bits and on random numbers, and random format strings; what the
 constant expressions of the test programs fold to, what keeps each of their functions from being a job, the ranges of their ints, and the operations on their types, alone and in pairs; with ints of any size, of 64 bits and of 32 (compiler/ocaml/tests/checker_parts/parts.ml and
@@ -111,7 +111,7 @@ def main() -> int:
         tests = ROOT / "tests"
         # (hosts' and C's functions too: a job reaches none)
         programs = [*sorted((tests / "cases").glob("*.py")), *sorted((tests / "ffi").glob("*.py")), *sorted((tests / "hosts").glob("*/*.py")),
-                    tests / "checker_parts" / "leaves.py", *sorted((tests / "ranges").glob("*.py")), ROOT / "compiler" / "python" / "vmgen.py", ROOT / "compiler" / "python" / "print_passes.py"]
+                    tests / "checker_parts" / "leaves.py", *sorted((tests / "ranges").glob("*.py")), ROOT / "compiler" / "python" / "run_vmgen.py", ROOT / "compiler" / "python" / "print_passes.py"]
 
         # (what the program's int holds: the operands of a fold are such)
         narrow = [" ".join(str((int(w) + 2**31) % 2**32 - 2**31) if w.lstrip("-").isdigit() else w for w in q.split(" ")) if q.startswith(("fold", "nested", "big")) else q for q in asked]

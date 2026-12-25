@@ -5,7 +5,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 **Status: built** (checked 2026-12-25).
 
 What `compiler/ocaml/tests/crossings` writes and
-`compiler/python/check_replay.py` reads, to test the port of a part of the checker of bodies without the others
+`compiler/python/semantic/check_replay.py` reads, to test the port of a part of the checker of bodies without the others
 ([self-hosting-checker.md](self-hosting-checker.md) has the plan and what came of it). It is a form between two programs of this repository's tests: it has no version, and
 changes with them.
 
@@ -16,7 +16,7 @@ the document's tables. Of a program with an error the document has no modules, a
 
 | Key | What |
 |---|---|
-| `environment` | for each `module`, its `tree` after the passes over it (the text form of `compiler/python/ast_text.py`) and its `names`: what each is bound to. `is`: `class`, `function`, `const`, `variable`, `enum`, `alias` (a `type`), `typing` (a name the checker knows itself), `module` (random, sys, array), or `cffi` (what a generated module gives) |
+| `environment` | for each `module`, its `tree` after the passes over it (the text form of `compiler/python/syntax/ast_text.py`) and its `names`: what each is bound to. `is`: `class`, `function`, `const`, `variable`, `enum`, `alias` (a `type`), `typing` (a name the checker knows itself), `module` (random, sys, array), or `cffi` (what a generated module gives) |
 | `checked` | `whole`, or the `error` the program was rejected with |
 | `crossings` | the questions the part was asked, in the order they were answered |
 | `states` | the states of bodies the crossings name, each once |
@@ -37,5 +37,5 @@ the document's tables. Of a program with an error the document has no modules, a
 What a part asks itself is not written, nor what the others ask one another. A body asked for in the middle of a neighbour's answer (a
 lambda's, say) is a question to the part of its own. Runs of inference are left out.
 
-**A state** has the fields of `BodyState` in `compiler/python/check_state.py`, which says what each is. `narrowed` names places, not the numbers the
+**A state** has the fields of `BodyState` in `compiler/python/semantic/check_state.py`, which says what each is. `narrowed` names places, not the numbers the
 compiler gives them: a local by its id (0: `self`) and the `fields` of the path from it.

@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: MIT
-# Writes compiler/ocaml/src/semantic/c_macros.ml and its port compiler/python/c_macros.py: the names of the preprocessor macros a
+# Writes compiler/ocaml/src/semantic/c_macros.ml and its port compiler/python/semantic/c_macros.py: the names of the preprocessor macros a
 # program's C++ would meet.
 # Every identifier of the generated code that is one of them is escaped (Names.cpp), so a
 # Python `M_PI`, `EINVAL` or `DBL_MAX` builds. The list is the union of the macros defined once the
@@ -23,7 +23,7 @@
 # (TARGET_OS_*, ...) is not escaped there.
 #
 #     tools/gen_c_macros.sh [CLANG]        (from snakehead/, rewrites both files)
-#     tools/gen_c_macros.sh --port         (only compiler/python/c_macros.py, of the names c_macros.ml has)
+#     tools/gen_c_macros.sh --port         (only compiler/python/semantic/c_macros.py, of the names c_macros.ml has)
 set -e
 cd "$(dirname "$0")/.."
 tmp=$(mktemp -d)
@@ -39,7 +39,7 @@ port() {   # as many names on a line as fit
     echo "NAMES = ["
     { known | tr '\n' ' '; echo; } | fold -s -w 120 | sed 's/ *$//; s/.*/    "&",/'
     echo "]"
-  } > compiler/python/c_macros.py
+  } > compiler/python/semantic/c_macros.py
 }
 if [ "$1" = --port ]; then port; exit; fi
 CC=${1:-clang}

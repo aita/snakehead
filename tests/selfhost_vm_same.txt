@@ -1,3 +1,4 @@
+abstract_class_methods
 adl
 alias_beside_module_var
 any_bytes
@@ -204,6 +205,7 @@ driven
 dunder_raises
 dyn_compressed_files
 dyn_dict_items
+dyn_eq_object
 dyn_int_of_bool
 dyn_operator
 dyn_slice_texts
@@ -389,6 +391,7 @@ fixed_from_big_int
 fixed_of_big
 fixed_of_float
 fixed_u64
+fixed_u64_past_int64
 fixed_width
 fixed_wrap
 float_nan_branches
@@ -641,6 +644,7 @@ log_levels
 log_limits
 log_names
 log_pipe
+log_shown
 log_sinks
 log_values
 log_values_raise
@@ -656,6 +660,7 @@ map_function_stops
 map_goes_on
 map_stop_iteration
 masked_shift
+match_args_fields
 match_classes
 match_closures
 match_flow
@@ -716,6 +721,7 @@ none_in_displays
 none_yielded
 nonlocal_narrowed
 nonlocal_narrowed_lazily
+noraise_dict_pop
 notices
 number_methods
 number_space
@@ -772,6 +778,7 @@ ownlists
 parsing
 paths
 pixels
+places_in_lists
 poison
 print_argument_order
 print_file_order
@@ -910,6 +917,7 @@ std_counter
 std_csv
 std_csv_sniffer
 std_datetime
+std_datetime_order
 std_decimal
 std_decimal_eq_dynamic
 std_decimal_eq_other

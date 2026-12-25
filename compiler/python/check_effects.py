@@ -13,11 +13,11 @@ from __future__ import annotations
 import sys
 from time import perf_counter
 
-from effects import Effects
-from hir import Cls
-from hir_json import Found, read_document
-from hostio import read_text
-from json_value import parse
+from base.hostio import read_text
+from base.json_value import parse
+from hir.hir import Cls
+from hir.hir_json import Found, read_document
+from semantic.effects import Effects
 
 
 def names(cs: list[Cls]) -> str:

@@ -15,11 +15,11 @@ from __future__ import annotations
 import sys
 from time import perf_counter
 
-from emit import FuncRecord, LambdaRecord, Printed, StmtRecord, function_digests, print_file
-from generate import Generator, OutFile
-from hostio import read_text, write_text
-from split import split, split_module
-from tree_json import Module, Program, read_program
+from base.hostio import read_text, write_text
+from cpp.emit import FuncRecord, LambdaRecord, Printed, StmtRecord, function_digests, print_file
+from cpp.generate import Generator, OutFile
+from cpp.split import split, split_module
+from cpp.tree_json import Module, Program, read_program
 
 
 def with_records(p: Printed) -> str:

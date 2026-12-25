@@ -121,7 +121,7 @@ the list of writers, which no proof covers.
 
 ## The ports, the formal gate, the VM
 
-- **The port** (`compiler/python/ranges.py`) gets the fixed point with the same order and thresholds, compared
+- **The port** (`compiler/python/semantic/ranges.py`) gets the fixed point with the same order and thresholds, compared
   place by place as the analyses are now. `leaves`, `Effects` and the rest read nothing of it.
 - **The gate** need not know how a fact was found. The facts are a certificate, a range for each place; the checker
   goes once over every write and shows its range, by the rules already proved and given the facts, to be

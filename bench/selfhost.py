@@ -46,7 +46,7 @@ def main() -> int:
     ap.add_argument("--compiled", action="append", default=[], type=Path, help="the port as Snakehead compiled it (several are compared)")
     args = ap.parse_args()
     built = args.compiled or sorted((ROOT / "build" / "compiler" / "python").glob("*-release/print_cpp.exe"))
-    main_exe = DUNE / "bin" / "main.exe"
+    main_exe = DUNE / "src" / "cli" / "main.exe"
     implementations = {
         "OCaml": [str(DUNE / "tests" / "cpp_tree" / "replay.exe")],
         **{f"Snakehead ({exe})" if len(built) > 1 else "Snakehead": [str(exe), "--trees"] for exe in built},

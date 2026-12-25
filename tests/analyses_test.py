@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""The ports of the whole-program analyses after the checker (compiler/python/unset.py: the fields that may be read before they are
+"""The ports of the whole-program analyses after the checker (compiler/python/semantic/unset.py: the fields that may be read before they are
 set; levels.py: side-effect levels; small.py: the functions to inline; escape.py: which objects live in a frame;
 instances.py: generic functions whose instances have no end; cpp_shape.py and cpp_place.py: how an expression's C++ is written
 and where a local is declared; restrictions.py: what the lowering cannot write; names.py: C++ names;
@@ -184,7 +184,7 @@ def main() -> int:
         out = Path(tmp)
         tests = ROOT / "tests"
         programs = [p for d in ("cases", "escapes", "ranges", "ffi", "warnings") for p in sorted((tests / d).glob("*.py"))]
-        programs += [tests / "analyses" / "leaves.py", *sorted((tests / "hosts").glob("*/*.py")), *(ROOT / "compiler" / "python" / f"{n}.py" for n in ("vmgen", "print_passes", "print_analyses"))]
+        programs += [tests / "analyses" / "leaves.py", *sorted((tests / "hosts").glob("*/*.py")), *(ROOT / "compiler" / "python" / f"{n}.py" for n in ("run_vmgen", "print_passes", "print_analyses"))]
 
         def hir(p: Path) -> Path | None:
             to = out / f"{p.parent.name}.{p.stem}.json"

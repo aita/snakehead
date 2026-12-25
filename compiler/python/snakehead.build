@@ -1,2 +1,2 @@
 """The port of the C++ printer (docs/design/self-hosting.md) and its host functions."""
-stubgen_files("hostio.snkstub")
+stubgen_files("base/hostio.snkstub")
