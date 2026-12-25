@@ -242,6 +242,7 @@ def main() -> int:
                     help="a board without FreeRTOS: the program's time, stack, heap and collections on its output, at its end")
     ap.add_argument("--cpu", default="cortex-m3", choices=["cortex-m3", "cortex-m0plus"],
                     help="qemu-mps2's instruction set: cortex-m0plus builds for ARMv6-M, the RP2040's")
+    ap.add_argument("--gc-steps", action="store_true", help="an experiment: the mini collector marks and sweeps in short steps (docs/design/mini-steps.md)")
     ap.add_argument("--freertos", default=os.environ.get("FREERTOS_KERNEL_PATH"))
     ap.add_argument("--snakehead", default=str(ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe"))
     profiles.add_arguments(ap, "mcu")
@@ -313,6 +314,8 @@ def main() -> int:
 
     b = (bare_setup(a.board, a.arena, a.gc_measure, a.stats, a.vm, libstdcxx) if bare
          else board_setup(a.board, freertos, a.arena, a.gc_measure, a.cpu))
+    if a.gc_steps:
+        b["cflags"].append("-DSNAKEHEAD_GC_MINI_STEPS")
     cflags: list[str] = b["cflags"]
     jobs: list[tuple[list[str], pathlib.Path, pathlib.Path]] = []
     for src in b["c_sources"]:
