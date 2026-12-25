@@ -15,6 +15,10 @@
 #include <optional>
 #include <string>
 #include <unordered_set>
+#include <utility>
+#if defined(__APPLE__)
+#include <TargetConditionals.h>
+#endif
 #if defined(_WIN32)
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
@@ -1159,6 +1163,15 @@ void set_buffer_slice(const Buffer* b, Int start, Int stop, ByteView v)
 
 namespace {
 
+// The systems whose programs load no library while they run: ffi.dlopen raises OSError. (1 anywhere, for the tests.)
+#ifndef SNAKEHEAD_FFI_NO_LIBRARIES
+#if defined(__EMSCRIPTEN__) || defined(SNAKEHEAD_MCU) || (defined(__APPLE__) && TARGET_OS_IPHONE)
+#define SNAKEHEAD_FFI_NO_LIBRARIES 1
+#else
+#define SNAKEHEAD_FFI_NO_LIBRARIES 0
+#endif
+#endif
+
 // The system's loader, with cffi's flags and its text of what went wrong
 #if defined(_WIN32)
 
@@ -1194,9 +1207,13 @@ bool unload_library(void* library, std::string& why)
     return false;
 }
 
-#elif defined(__EMSCRIPTEN__) || defined(SNAKEHEAD_MCU)   // (refused when compiling: dlopen())
+#elif SNAKEHEAD_FFI_NO_LIBRARIES
 
-void* load_library(const char*, std::string&) { return nullptr; }
+void* load_library(const char*, std::string& why)
+{
+    why = "a program loads no C library while it runs on this system";
+    return nullptr;
+}
 void* find_symbol(void*, const char*, std::string&) { return nullptr; }
 bool unload_library(void*, std::string&) { return true; }
 
@@ -1239,6 +1256,15 @@ std::string closed_text(const Library* l) { return std::string("library '") + l-
 
 }  // namespace
 
+// Two locks, for two threads that look a function up and close the library at once. A thread takes `loading` only
+// as one that waits (threading::Blocked): the system's loader may run a library's own code meanwhile, or
+// have another thread do so, and a collection does not wait for it. `storing` is held for a few loads and stores.
+struct OpenLibrary {
+    snakehead::os::mutex loading;
+    void* handle = nullptr;   // null once closed: no lookup uses it from then on
+    snakehead::os::mutex storing;   // Library::open and the functions' slots
+};
+
 Library* detail::open_library(const LibraryType& of, const str* path)
 {
     std::string name = "<None>";
@@ -1264,49 +1290,76 @@ Library* detail::open_library(const LibraryType& of, const str* path)
         const std::string text = "cannot load library '" + name + "': " + why;
         return snakehead::raise_text<OSError>(text.data(), text.size()), nullptr;
     }
+    static_assert(sizeof(OpenLibrary) % alignof(CData*) == 0);
     const std::size_t slots = static_cast<std::size_t>(of.count) * sizeof(CData*);
-    char* const block = static_cast<char*>(std::calloc(slots + name.size() + 1, 1));
+    char* block = static_cast<char*>(std::calloc(sizeof(OpenLibrary) + slots + name.size() + 1, 1));
     if (block == nullptr) [[unlikely]]
         gc_failed(snakehead::gc::Status::out_of_memory);
+    auto* const opened = new (block) OpenLibrary;
+    opened->handle = handle;
+    block += sizeof(OpenLibrary);
     std::memcpy(block + slots, name.data(), name.size());
     Library* l = make<Library>();
+    l->opened = opened;
     l->of = &of;
     l->functions = reinterpret_cast<CData**>(block);
     l->name = block + slots;
-    l->handle.store(handle, std::memory_order_release);
+    l->open.store(true, std::memory_order_release);
     return l;
 }
 
 CData* detail::find_function(const Library* l, int k)
 {
     const LibraryFunction& f = l->of->functions[k];
-    void* const handle = l->handle.load(std::memory_order_acquire);
-    if (handle == nullptr) {
-        const std::string text = closed_text(l);
-        return snakehead::raise_text<FfiError>(text.data(), text.size()), nullptr;
-    }
+    OpenLibrary& opened = *l->opened;
     std::string why;
-    void* const address = find_symbol(handle, f.name, why);
-    if (address == nullptr) {
+    void* address = nullptr;
+    bool closed;
+    {
+        const snakehead::threading::Blocked waiting;
+        const std::lock_guard<snakehead::os::mutex> hold(opened.loading);
+        closed = opened.handle == nullptr;
+        if (!closed)
+            address = find_symbol(opened.handle, f.name, why);
+    }
+    if (!closed && address == nullptr) {
         const std::string text = std::string("symbol '") + f.name + "' not found in library '" + l->name + "': " + why;
         return snakehead::raise_text<FfiError>(text.data(), text.size()), nullptr;
     }
-    CData* const c = make_cdata(*f.type, address, -1, const_cast<Library*>(l));
-    snakehead::store(l->functions[k], snakehead::stored(l, c));
-    return c;
+    if (!closed) {
+        CData* const c = make_cdata(*f.type, address, -1, const_cast<Library*>(l));
+        const std::lock_guard<snakehead::os::mutex> hold(opened.storing);
+        closed = !l->open.load(std::memory_order_acquire);
+        if (!closed) {
+            if (CData* const first = snakehead::load(l->functions[k]); first != nullptr)   // (another thread's lookup)
+                return first;
+            snakehead::store(l->functions[k], snakehead::stored(l, c));
+            return c;
+        }
+    }
+    const std::string text = closed_text(l);
+    return snakehead::raise_text<FfiError>(text.data(), text.size()), nullptr;
 }
 
 void dlclose(const Library* l)
 {
-    void* const handle = l->handle.exchange(nullptr, std::memory_order_acq_rel);
-    if (handle == nullptr)
-        return;
-    for (int k = 0; k < l->of->count; ++k)
-        snakehead::store(l->functions[k], nullptr);
+    OpenLibrary& opened = *l->opened;
+    {
+        const std::lock_guard<snakehead::os::mutex> hold(opened.storing);
+        if (!l->open.exchange(false, std::memory_order_acq_rel))
+            return;
+        for (int k = 0; k < l->of->count; ++k)
+            snakehead::store(l->functions[k], nullptr);
+    }
     std::string why;
     bool closed;
     {
         const snakehead::threading::Blocked waiting;   // (the library's own destructors run here)
+        void* handle;
+        {
+            const std::lock_guard<snakehead::os::mutex> hold(opened.loading);
+            handle = std::exchange(opened.handle, nullptr);
+        }
         closed = unload_library(handle, why);
     }
     if (!closed) {
@@ -1326,7 +1379,7 @@ bool detail::refuse_call(const CData* f)
     if (from == nullptr || from->type != &Library::gc_type)
         return true;
     const Library* const l = static_cast<const Library*>(from);
-    if (l->handle.load(std::memory_order_acquire) != nullptr)
+    if (l->open.load(std::memory_order_acquire))
         return true;
     const std::string text = closed_text(l);
     host_raise(exception_of<FfiError>(text.data(), text.size()));
@@ -1335,7 +1388,13 @@ bool detail::refuse_call(const CData* f)
 
 str Library::repr_() const { return str(std::string("<Lib object for '") + name + "'>"); }
 
-void Library::finalize(Object* o) noexcept { std::free(static_cast<Library*>(o)->functions); }
+void Library::finalize(Object* o) noexcept
+{
+    if (OpenLibrary* const opened = static_cast<Library*>(o)->opened; opened != nullptr) {
+        opened->~OpenLibrary();
+        std::free(opened);
+    }
+}
 
 const GcType Library::gc_type = heap_type<Library, &Library::finalize>();
 const Descriptor Library::descriptor = snakehead::detail::runtime_descriptor<Library>("_cffi_backend.Lib");

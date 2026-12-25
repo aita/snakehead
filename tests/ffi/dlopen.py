@@ -81,6 +81,16 @@ def pointers(lib: Tiny) -> None:
     print(q.x, q.y, list(q.history), ffi.offsetof("tiny_point", "history"))
 
 
+def enums(lib: Tiny) -> None:
+    # enums of a typedef alone, in a struct: what the C compiler takes for one, by its values
+    p = ffi.new("dl_paint *")
+    p.color = lib.DL_GREEN
+    p.way = lib.DL_DOWN
+    p.after = 7
+    print(ffi.sizeof("dl_paint"), ffi.offsetof("dl_paint", "way"), ffi.offsetof("dl_paint", "after"), p.color, p.way, p.after)
+    print(lib.DL_RED, lib.DL_UP, lib.DL_FAR)
+
+
 def values(lib: Tiny) -> None:
     add = lib.tiny_add_i32
     print(add(3, 4), add is lib.tiny_add_i32, repr(add).startswith("<cdata 'int32_t(*)(int32_t, int32_t)' 0x"))
@@ -149,6 +159,7 @@ def main() -> None:
     print(repr(lib).replace(PATH, "TINY"), lib is not None, lib in [lib], len({lib: 1}))
     numbers(lib)
     pointers(lib)
+    enums(lib)
     values(lib)
     boxes(lib)
     missing(lib)

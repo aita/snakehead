@@ -164,19 +164,16 @@ program's release build ([SPEC.md](../../SPEC.md), section 10): the record of wh
 
 **A**, as built. What the text above left open, or says otherwise (**[Proposed]**, each the smallest safe reading):
 
-1. **The web and boards refuse `ffi.dlopen` when compiling**, with an error that says so, where section 2 has
-   an `OSError` when the program runs. A program for both writes its optional library in a module that
-   the web build does not import.
-2. **A library's hint** is `Annotated[Any, ffi.dlopen]`: cffi has no public name for its type, and this one can be evaluated
+1. **A library's hint** is `Annotated[Any, ffi.dlopen]`: cffi has no public name for its type, and this one can be evaluated
    by CPython and means nothing to a type checker, as `Annotated[ffi.CData, ...]`. Section 2's example needs it: a
    variable that is first a library and then `None` is an error without a hint, as any object's, so the pattern is a function that returns
    `Annotated[Any, ffi.dlopen] | None`.
-3. **`lib.NAME` is a pointer cdata**, as in cffi, made at the first read and kept by the library, so
+2. **`lib.NAME` is a pointer cdata**, as in cffi, made at the first read and kept by the library, so
    `lib.f is lib.f`. One wrapper serves all functions of one C type. That makes any
    pointer of such a type callable; others stay an error.
-4. **`ffi.dlopen` takes no flags yet.** Without them cffi passes `RTLD_NOW` alone, and so does this.
-5. **`ffi.error` is read in an `except` clause alone**; raising it, or `isinstance` with it, is an error.
-6. The effects take what a lookup raises for an `Exception`, not for an `ffi.error`: a
+3. **`ffi.dlopen` takes no flags yet.** Without them cffi passes `RTLD_NOW` alone, and so does this.
+4. **`ffi.error` is read in an `except` clause alone**; raising it, or `isinstance` with it, is an error.
+5. The effects take what a lookup raises for an `Exception`, not for an `ffi.error`: a
    function that catches `ffi.error` around one is not proven `@noraise`.
 
 **B**, as built (**[Proposed]** too):
@@ -209,3 +206,69 @@ program's release build ([SPEC.md](../../SPEC.md), section 10): the record of wh
    and classes cannot, as its own code calls them directly. There is no `sys.modules`.
 10. **A name read before the module that is running has bound it** is an `AttributeError`, as in CPython, by the line that binds it: an import
     cycle between two loaded modules behaves the same.
+
+## 10. What a program compiled to C++ would need to load modules
+
+**[Proposed]**: B as built is a first stage, for programs that run on the VM. In a program compiled to C++,
+`importlib.import_module` says that it is not supported yet. This section is what the second stage takes, for
+the owner to decide.
+
+The verifier (`runtime/vm/verify.cpp`), the checks of the image's head and the search on `sys.path` assume nothing that only a
+VM program has: the verifier includes no header of the runtime's and is told what the program exports by names. They
+serve both. What is missing is on the VM's side of the border:
+
+1. **The collector.** The VM is built for the mini collector: one heap, one thread, no safe points of other threads.
+   A compiled program has the threaded one (`gc.cpp`). The VM needs from it:
+   - its register file as a root of each thread (`trace_register_file`), precise by the functions' register types, and conservative for
+     temporaries, which `gc.hpp`'s root tracers allow;
+   - write barriers wherever it stores a reference in an object, a list's or a dict's words, and at a new object's fields;
+   - a poll at a loop's back jump and at a call, and `threading::Blocked` around a native that waits;
+   - `mark_raw`, for words whose kind is not recorded, on the threaded collector: that has to pin and to find an object from any word.
+2. **State of a thread.** Registers, frames and the pending exception are the VM's static data. They become one object
+   for each thread that runs loaded code, and the inline caches in the code must bear being written by two threads. The tables of functions and
+   classes grow under the import lock, and are published after linking.
+3. **The layouts.** The runtime's own objects (`str`, `int`, `bytes`, exceptions, `Any`) are the same in both. These are not:
+   - *A list or a dict*: the VM has one `ListObject` over 8-byte words, C++ one for each element type (`list[int]`
+     over ints, `list[Any]` over 16-byte `Any`s).
+   - *An object of a class*: the VM's `VObj` has words by its image's field table, C++ a struct.
+   - *A function value*: an index of the VM's table and captures, against a C++ closure.
+   - *`Any` itself*: a word in the VM, 16 bytes in C++.
+
+   Two ways. **(a) A border:** each side keeps its own and an object of the other is an opaque reference with a descriptor, whose
+   attributes, items and calls go through the runtime's dynamic operations (`dyn::`). A loaded module is dynamic code, so all it does with the program's objects is such an
+   operation already, and no layout is shared. **(b) One layout:** the VM takes the C++ program's. Every typed instruction
+   on a list, a dict or a field changes, and with them the JIT and the images of programs that run on the VM. (a) is the proposal.
+4. **What crosses the border**, with (a):
+   - *Program to module*: reading a variable of the module, calling its function, making its object, all on an `Any`. The
+     module's functions and classes need descriptors that `dyn::` calls, with a trampoline that runs the VM's loop on
+     the caller's stack.
+   - *Module to program*: what `build(register=...)` names. `register_cpp.ml` makes the tables of functions and classes by name already, for a host; the VM
+     takes them as its natives.
+   - *A subclass in a module of a class of the program*: a C++ object whose virtual functions call the VM. The glue for
+     host classes does this at build time (`hostsub:`), for subclasses known then. Here a class that may be derived from has to
+     export an adapter. It can wait: an `ImportError` that says so until then.
+   - *Lists and dicts* go by reference, never copied: `list.append` in the module must be seen by the program. The VM's dynamic code therefore needs its list and dict
+     operations to take a foreign one, through `dyn::`.
+   - *An exception* passes in both directions as the runtime's object. The VM returns with it pending, as compiled code does, and the entries of its traceback
+     are the runtime's.
+   - *A callback in another thread*, and a deep recursion through both: the stack limit is one, the C++ stack's.
+5. **The build.** The VM is compiled for the program's own flags and collector, and linked only where the program names `importlib.import_module`,
+   so another program gets no larger. `mark_raw` and the JIT are left out at first.
+
+**Estimate**, with (a). Sizes are lines changed or new, and guesses, not measurements:
+
+| Step | Lines | Risk |
+|---|---|---|
+| The VM on the threaded collector, one thread: roots, barriers, polls, `mark_raw` | 1,500–2,500 of `vm.cpp` and `dynamic.inc` | high: a missed barrier is a rare crash; needs the stress modes from the start |
+| State of a thread, caches, publishing | 500–1,000 | high |
+| Objects of the VM in `dyn::`, and foreign ones in the VM's dynamic code | 1,500–2,500 | middle: many small operations, each compared with CPython |
+| The exports as the VM's natives; the build; errors | 500–800, some of it in the compiler | low |
+| Tests: `tests/loading` run in a compiled program too, with collections forced and threads | 500 | low |
+| Subclasses of the program's classes | 500–1,000 | middle; can come later |
+
+That is 4,500 to 7,300 lines without the last row, the size of B as built or twice it. The program that loads grows by the VM's code (`vm.cpp` and `verify.cpp` are 1.2 MB of machine code on x86-64 today, the JIT apart);
+others not at all. The first step alone decides whether the rest is worth it, so it should be done and measured first:
+the VM's tests on the threaded collector, with no C++ program yet.
+
+**A smaller answer** is to stay with B: a program that wants plug-ins is built with `--kind=bundle`, and what must be fast in it is
+a C library (A) or a native module that its VM is linked with.

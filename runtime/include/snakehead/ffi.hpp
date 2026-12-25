@@ -1222,12 +1222,15 @@ struct LibraryType {
     int count;
 };
 
+struct OpenLibrary;   // the system's handle and the locks (ffi.cpp)
+
 struct Library : Object {
     static const GcType gc_type;
     static const Descriptor descriptor;
     const LibraryType* of = nullptr;
-    mutable std::atomic<void*> handle{nullptr};   // null once closed
-    CData** functions = nullptr;                  // of->count of them, in C's memory with the name after them
+    mutable std::atomic<bool> open{false};
+    OpenLibrary* opened = nullptr;                // in C's memory, with what follows
+    CData** functions = nullptr;                  // of->count of them, with the name after them
     const char* name = "";
     inline void trace_fields(Tracer& t) const
     {
@@ -1253,25 +1256,15 @@ SNAKEHEAD_RAISES CData* find_function(const Library* l, int k);
 bool refuse_call(const CData* f);
 }  // namespace detail
 
-// ffi.dlopen(path): OSError where the system does not load it; without a path (None), what the process holds
+// ffi.dlopen(path): OSError where the system does not load it, as on the web, on iOS and on a board, which load none; without a path (None), what the process holds
 template <const LibraryType& T>
 SNAKEHEAD_RAISES Library* dlopen(const str& path)
 {
-#if defined(__EMSCRIPTEN__)
-    static_assert(T.count < 0, "ffi.dlopen: a WebAssembly program loads no C library while it runs");
-#elif defined(SNAKEHEAD_MCU)
-    static_assert(T.count < 0, "ffi.dlopen: a board's program loads no C library while it runs");
-#endif
     return detail::open_library(T, &path);
 }
 template <const LibraryType& T>
 SNAKEHEAD_RAISES Library* dlopen()
 {
-#if defined(__EMSCRIPTEN__)
-    static_assert(T.count < 0, "ffi.dlopen: a WebAssembly program loads no C library while it runs");
-#elif defined(SNAKEHEAD_MCU)
-    static_assert(T.count < 0, "ffi.dlopen: a board's program loads no C library while it runs");
-#endif
     return detail::open_library(T, nullptr);
 }
 template <const LibraryType& T>
@@ -1301,7 +1294,7 @@ SNAKEHEAD_INLINE Int library_constant(const Library*) { return Int::fit(V); }
 SNAKEHEAD_INLINE bool callable(const CData* f)
 {
     const Object* const from = f->owner;
-    if (f->data != nullptr && (from == nullptr || (from->type == &Library::gc_type && static_cast<const Library*>(from)->handle.load(std::memory_order_acquire) != nullptr))) [[likely]]
+    if (f->data != nullptr && (from == nullptr || (from->type == &Library::gc_type && static_cast<const Library*>(from)->open.load(std::memory_order_acquire)))) [[likely]]
         return true;
     return detail::refuse_call(f);
 }

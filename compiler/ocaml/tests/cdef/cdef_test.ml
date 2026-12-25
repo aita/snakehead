@@ -164,6 +164,9 @@ let () =
   rejects "an enumerator twice" "enum a { X }; enum b { X };" "X is declared twice";
   rejects "an enum not declared" "void f(enum color c);" "enum color is not declared";
   rejects "an unknown constant" "enum a { X = Y };" "Y is not a constant";
+  let wide = " has a value past 32 bits: as a type it is not supported (its size is the C compiler's own); write the integer type, int64_t or uint64_t" in
+  rejects "a wide enum as a type" "enum a { X, Y = 0x100000000 }; void f(enum a x);" ("enum a" ^ wide);
+  rejects "a wide enum in a struct" "enum a { X = -1, Y = 0xFFFFFFFF }; struct s { enum a x; };" ("enum a" ^ wide);
   rejects "a bit field" "struct s { int x : 3; };" "bit fields are not supported";
   rejects "a flexible array" "struct s { int n; int data[]; };" "a flexible array member";
   rejects "an anonymous member" "struct s { struct { int a; } in; };" "an anonymous struct or union inside a struct";

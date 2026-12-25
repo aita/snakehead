@@ -1306,11 +1306,16 @@ print(lib.tiny_add(1, 2))
     is lost is the check against the header: a cdef that is wrong is not found, and a call through it
     does what C does. What a cdef leaves to the header (`...` in a struct, a constant without its value)
     and `extern "Python"` are errors in such a build file.
+  - *An enum* is the integer type cffi gives it, `unsigned int`, or `int` when a value is negative, on every system.
+    One whose values need more than 32 bits gives its constants, and is an error as a type, with a header too: write the
+    integer type (`int64_t`), as compilers differ about its size.
   - *`ffi.dlopen(path)`* gives an object, which can be stored, passed and compared with `is`. Its
     hint is `Annotated[Any, ffi.dlopen]`, of the module's own `ffi`; type inference writes it. `None`, or no
     argument, is what the process holds already (an `OSError` on Windows, as cffi's). One that
     does not load is an `OSError` with cffi's message. A path with a separator is opened as it is; a bare name goes to
-    the system's loader, on Windows in the safe directories alone. The flags (`ffi.RTLD_GLOBAL`)
+    the system's loader, on Windows in the safe directories alone. Windows takes a path with a separator only when it is
+    absolute, as with cffi: `"plugins/libtiny.so"` above is for Linux and macOS, and
+    `os.path.abspath("plugins/tiny.dll")` finds the one of the current directory. The flags (`ffi.RTLD_GLOBAL`)
     are not supported.
   - *A function is looked up when `lib.NAME` is first read*, before the arguments of its call are
     evaluated; one the library does not have raises `ffi.error`, which `except ffi.error` catches. `lib.NAME` is a
@@ -1322,7 +1327,8 @@ print(lib.tiny_add(1, 2))
     generated C++ has the table of the cdef's functions and one wrapper for each type of function,
     which takes the function first and tests that its library is open. The C translation unit has the
     cdef's structs alone, for their layout and for calls that pass one by value.
-  - *Where*: Windows, Linux and macOS. A WebAssembly build and a board's refuse the call when they are compiled.
+  - *Where*: Windows, Linux and macOS. On the web, on iOS and on a board `ffi.dlopen` raises `OSError` (`None` too),
+    so a program with an optional library goes on without it there.
 - **Callbacks** (`extern "Python"`). `@ffi.def_extern()` on a function of a module's top makes it
   the C function of its name (or of `name=`); `lib.NAME` is a pointer to that C function, which
   C takes where a pointer to a function goes, and `set_source`'s code calls it by name.

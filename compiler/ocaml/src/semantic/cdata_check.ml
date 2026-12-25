@@ -877,7 +877,6 @@ let ffi_call (chk : chk) ~(lib_module : string -> Ffi.cmod option) ~(modules : F
   | "dlopen" -> (
     if not (Ffi.by_dlopen m) then
       error loc "%s: the program links the libraries of %s: for one that is opened while it runs, write set_source(\"%s\", None) in %s" what m.mname m.mname (Filename.basename m.build_file);
-    if !Ffi.web then error loc "%s: a WebAssembly program loads no C library while it runs: name it in the build file's set_source and ffi_library(web=...)" what;
     let opened args = rt ~fails:true ~allocates:(Some "loads a library, whose own code may do anything") ~waits:true "dlopen" [ Ffi.library_cpp m ] (TClass (library_class m)) loc args (seq (List.length args)) in
     match args, kws with
     | [], [] -> opened []

@@ -27,6 +27,6 @@ let refuse_compiled (p : Hir.program) =
         if Stdmods.is_std_module m.mod_name then None else Option.map (fun loc -> (m, loc)) (place m)) p.modules in
     (match places with (m, _) :: _ -> Syntax.Diag.file := m.file | [] -> ());
     raise (Syntax.Diag.Error ((match places with (_, loc) :: _ -> loc | [] -> A.no_loc),
-                              "importlib.import_module and sys.path load bytecode, and a program compiled to C++ does not run any: "
+                              "importlib.import_module and sys.path load bytecode, which is not supported yet in a program compiled to C++: "
                               ^ "build it with --kind=bytecode or --kind=bundle, or run it with snakehead vm --run"))
   end

@@ -165,7 +165,7 @@ class Suite:
         if r.returncode != 0:
             sys.exit(f"the program that loads does not compile:\n{r.stderr}")
         r = subprocess.run([str(self.snakehead), "cpp", "caller.py", "-o", str(d / "cpp")], cwd=d, capture_output=True, text=True, timeout=120)
-        self.expect("a program compiled to C++", r.stderr, "caller.py:1:1: error: importlib.import_module and sys.path load bytecode, and a program compiled to C++ does not run any")
+        self.expect("a program compiled to C++", r.stderr, "caller.py:1:1: error: importlib.import_module and sys.path load bytecode, which is not supported yet in a program compiled to C++")
 
     def run(self, directory: Path, name: str, functions: str, timeout: float = 60, limit: int = 0) -> subprocess.CompletedProcess[bytes]:
         def bounded() -> None:

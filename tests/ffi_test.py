@@ -49,8 +49,9 @@ toolchain (default: clang++ on PATH, MSVC if found), it builds the programs of t
 - shared_lists.py, C arrays made of a list that another thread changes: the same as CPython;
 - dlopen.py, the library opened by the program itself, at the path in TINY_LIBRARY (ffi.dlopen; a build
   file without C source): its functions, a missing one, a closed library, one that is not there: the same as
-  CPython, and with collections as above, the mini collector too; dlopen_threads.py, in several threads. A
-  WebAssembly build refuses it;
+  CPython, and with collections as above, the mini collector too; dlopen_threads.py, in several threads;
+  dlopen_race.py, looked up in some while another closes the library's only opening; dlopen_optional.py, which goes
+  on without the library, as the web does (there, and with the runtime compiled as for such a system);
 - apart/apart.py, which calls C through another module's functions without hints: the same as
   CPython;
 - args.py WHAT N, an int argument that does not fit its C type: the same stdout, exit status
@@ -118,12 +119,12 @@ CPYTHON_BUILD_FILES = ("crt_build.py", "tiny_build.py", "helper_build.py", "poin
                        "callbacks_build.py", "edges_build.py", "words_build.py", "macros_build.py", "destructors_build.py", "destructor_calls_build.py",
                        "waits_build.py", "dlopen_build.py")
 COMPARED = ("crt", "tiny", "helper", "pointers", "pointer_errors", "constants", "structs", "hints", "callbacks", "edges", "words", "macros", "handles", "handles_threads", "lend", "slices", "lend_threads", "untyped", "apart", "shared_lists",
-            "destructors", "destructor_calls", "destructors_threads", "waits_threads", "dlopen", "dlopen_threads")
+            "destructors", "destructor_calls", "destructors_threads", "waits_threads", "dlopen", "dlopen_threads", "dlopen_race", "dlopen_optional")
 # those of them that end with an error, on purpose
 FAILING = ("pointer_errors", "dlopen")
 # those run again with a collection at every safe point: what the collector frees under C
 STRESSED = ("pointers", "constants", "structs", "hints", "callbacks", "edges", "handles", "handles_threads", "lend", "slices", "lend_threads",
-            "destructors", "destructor_calls", "destructors_threads", "waits_threads", "dlopen", "dlopen_threads")
+            "destructors", "destructor_calls", "destructors_threads", "waits_threads", "dlopen", "dlopen_threads", "dlopen_race", "dlopen_optional")
 # (and, on every system, with the enums of MSVC's target: ENUMS)
 STRESS = "-DSNAKEHEAD_GC_STRESS -ftrivial-auto-var-init=pattern -DSNAKEHEAD_GC_POISON=1 -DSNAKEHEAD_FFI_SIGNED_ENUMS=1"
 
@@ -390,8 +391,24 @@ def main() -> int:
                 r = run([str(args.snakehead), "run", str(src), "--cc", cc, "-o", str(out), *form, "--", *pargs])
             return r
 
+        def without_libraries(exe: str, src: Path, cc: str, out: Path, wasm: bool) -> None:
+            """A system whose programs load no library: ffi.dlopen raises OSError (elsewhere than on the web, the
+            runtime compiled as for such a system)."""
+            if not wasm:
+                if not sys.platform.startswith("linux"):
+                    return
+                env = {**os.environ, "SNAKEHEAD_CLANG_FLAGS": "-DSNAKEHEAD_FFI_NO_LIBRARIES=1"}
+                b = run([str(args.snakehead), "build", str(src), "--cc", cc, "-o", str(out) + "-none", *form], env=env)
+                if b.returncode != 0:
+                    row("dlopen_optional (no libraries)", cc, False, "BUILD FAILED", b.stdout + b.stderr)
+                    return
+                exe = b.stdout.strip().splitlines()[-1]
+            r = run_exe(exe, src)
+            good = r.returncode == 0 and r.stdout == "without OSError\n42\nwithout OSError\nTrue\nwithout OSError\nend\n"
+            row("dlopen_optional (no libraries)", cc, good, "OSError when it runs" if good else "OTHER", r.stdout + r.stderr)
+
         for program in (*COMPARED, "args", "missing", "overflow", "released", "stale", "destructors_end", "drift", "archive"):
-            if program in ("shared_lists", "lend_threads", "handles_threads", "destructors_threads", "waits_threads", "dlopen_threads") and wasm:   # no threads there (SPEC.md 5.3)
+            if program in ("shared_lists", "lend_threads", "handles_threads", "destructors_threads", "waits_threads", "dlopen_threads", "dlopen_race") and wasm:   # no threads there (SPEC.md 5.3)
                 continue
             if program == "macros" and not wasm and not sys.platform.startswith("linux"):   # (looked up: on ELF alone)
                 continue
@@ -405,9 +422,12 @@ def main() -> int:
                 row(program, cc, good, "a link error (as cffi's)" if good else "LINKED", b.stdout + b.stderr)
                 continue
             if program == "dlopen" and wasm:
-                good = b.returncode != 0 and "a WebAssembly program loads no C library while it runs" in b.stdout + b.stderr
-                row(program, cc, good, "refused when compiling" if good else "NOT REFUSED", b.stdout + b.stderr)
+                # (dlopen_optional.py is the program that goes on without the library)
                 continue
+            if program == "dlopen_optional" and b.returncode == 0:
+                without_libraries(b.stdout.strip().splitlines()[-1], src, cc, out, wasm)
+                if wasm:
+                    continue
             if program == "drift":
                 # the C of the module checks the cdef against the header: each line that differs
                 text = b.stdout + b.stderr

@@ -9,6 +9,10 @@ ffibuilder.cdef("""
     #define LEAST -9223372036854775807
     enum tiny_shape { TINY_DOT, TINY_LINE };
     enum dl_sign { DL_LESS = -1, DL_SAME, DL_MORE };
+    typedef enum { DL_RED, DL_GREEN = 0xFFFFFFFF } dl_color;
+    typedef enum { DL_DOWN = -5, DL_UP } dl_way;
+    typedef struct { dl_color color; dl_way way; int after; } dl_paint;
+    enum { DL_FAR = 0x100000000 };
     typedef uint32_t tiny_flags;
     typedef struct tiny_box tiny_box;
     typedef struct tiny_point {
@@ -53,6 +57,7 @@ ffibuilder.cdef("""
     int tiny_point_sum(tiny_point p);
     void tiny_point_move(tiny_point *p, int dx, int dy);
     int tiny_each(int n, tiny_visit visit, void *data);
+    int tiny_nowhere_else(dl_color c, dl_way w);
     int tiny_nowhere(enum tiny_shape a, enum dl_sign b);
 """)
 ffibuilder.set_source("_tiny_dl", None)
