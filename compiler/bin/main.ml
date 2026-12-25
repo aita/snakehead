@@ -84,13 +84,14 @@ options:
   --dump-cpp-tree FILE
                      cpp: also write the C++ trees of the program, before they are printed, to
                      FILE as JSON (docs/design/self-hosting.md)
-  --no-debug         build without debug information (error reports then lack the Python line)
+  --no-debug         build without debug information (the report of a fatal error may then lack the Python
+                     line; a traceback has its lines all the same)
   --debug-checks     build, run: the runtime's debug checks (a host that breaks its contract, a
                      missing test of an exception, freed objects filled with a pattern) in the
                      release profile too, which leaves them out; the dev profile has them unless
                      --no-debug is given
-  --gc mini          build, run (clang): the mini collector, the microcontrollers' (stop-the-world,
-                     scans RAM conservatively; docs/design/microcontroller.md) instead of the
+  --gc mini          build, run (clang): the mini collector, the microcontrollers' (stop-the-world;
+                     docs/design/microcontroller.md) instead of the
                      default one; the same as SNAKEHEAD_CLANG_FLAGS=-DSNAKEHEAD_GC_MINI
   --threads=racy     a program that imports threading: no lock and no atomic read, for one that
                      synchronises its shared use itself (SPEC.md 5.3 T2: a data race has no guarantee)
